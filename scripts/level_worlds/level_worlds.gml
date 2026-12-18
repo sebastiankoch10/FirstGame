@@ -9,7 +9,7 @@ function level_forest_base() {
         {id:"forest",name:"Verzauberter Wald",room_name:"RoomWorld3D",preview:"spr_lv_forest_preview",
          desc:"Daemmriger Waldruinen-Grund mit Feuerschalen, Moos und alten Mauern. Skelettkrieger, -spaeher und -wachen.",
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
-         hp_mult:1,damage_mult:1,music:"mus_fg_level1_main",music_late:"mus_fg_level1_phase25",ambient_loop:"",world:"w3",w3_key:"wald",layout:"",
+         hp_mult:1,damage_mult:1,ambient_loop:"",world:"w3",w3_key:"wald",layout:"",
          weather:{fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)},
          ambient_min:[152,165,183],ambient_max:[210,220,235],boss_weights:{storm_warden:1,twins:1,behemoth:1}, // main bosses per level: campaign_config().levels[i].bosses
          elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
@@ -104,13 +104,10 @@ function level_enter(_index) {var r=level_room(_index);if(room==r)room_restart()
 /// Rooms whose figures follow the level rules: the skeleton cast, soft shadows under figures and bosses (the 3D levels,
 /// which keep the forest enemies until their own exist).
 function level_actor_room() {return room==RoomWorld3D;}
-/// Music of the level. Level 1 (prototypes of Codex, 29.11.2026): the main theme, and from minute 25 on (the forest
-/// closes) the variation of the same theme; fg_music_set cross-fades between them.
+/// Music of the level (K74): the piece of its world (mus_fg_<w3_key>); a world without one plays the forest's.
 function level_music_asset() {
-    var d=level_def(),name=d.music;
-    if(variable_struct_exists(d,"music_late") && variable_global_exists("dwp") && is_struct(global.dwp) && global.dwp.phase!="open")name=d.music_late;
-    var a=asset_get_index(name);
-    return audio_exists(a) ? a : mus_fg_level1_main;
+    var d=level_def(),a=asset_get_index("mus_fg_"+(variable_struct_exists(d,"w3_key") ? d.w3_key : "wald"));
+    return audio_exists(a) ? a : mus_fg_wald;
 }
 
 /// Sprite scale divisor (monster_art_div below): forest skeletons with baked role sets are drawn 1:1.

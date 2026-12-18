@@ -13,4 +13,5 @@ depth=-10000;
 
 
 atmosphere_init();
+run_resume_early(); // a resumed run: seed and stage of its map, its time (scripts/run_resume, K74)
 w3_room_start(); // the 3D world of level 2 (scripts/world3d); off in every other room

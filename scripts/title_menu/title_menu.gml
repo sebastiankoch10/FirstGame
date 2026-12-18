@@ -1,7 +1,10 @@
 /// Title menu in the style of the game menus (user 30.11.2026; building blocks of scripts/menu_v3):
 ///   splash  : "FirstGame" with a loading bar while the texture pages are unpacked, so the first run does not stutter
 ///   slots   : three save games, saved automatically (scripts/savegame); an empty slot starts a new game
-///   main    : Spielen, Talente, Einstellungen, Spielstand wechseln, Beenden (and the development entries)
+///   main    : Spiel fortsetzen (while a run is saved, scripts/run_resume), Neues Spiel, Talente, Einstellungen, Musik und
+///             Lizenzen, Spielstand wechseln, Beenden (and the development entries)
+///   new_confirm : "Neues Spiel" while a run is saved asks before the saved run is dropped (K74)
+///   credits : the music and its licences (K74, music_credits in scripts/audio_manager)
 ///   characters / levels : choice of class and level, then the run starts
 ///   talents : the talent tree of a class; talents are only spent here, between runs (in a run the tab is an overview)
 ///   settings: the list of settings
@@ -39,6 +42,7 @@ function title_step() {
         case "talents":title_talents_step();return;
         case "talent_editor":tte_step();return;
         case "levels":texture_warmup_step();title_levels_step();return;
+        case "credits":texture_warmup_step();title_credits_step();return;
     }
     texture_warmup_step();
     var previous_menu_index=menu_index,labels=menu_labels(menu_mode),count=array_length(labels);
@@ -197,10 +201,16 @@ function title_draw() {
     title_backdrop();
     if(menu_mode=="slots"){title_slots_draw();title_note_draw();return;}
     if(menu_mode=="levels"){title_levels_draw();title_note_draw();return;}
+    if(menu_mode=="credits"){title_credits_draw();title_note_draw();return;}
     var labels=menu_labels(menu_mode),count=array_length(labels),wide=menu_mode=="characters" || menu_mode=="levels";
     var ui=menu_geometry(count,wide),mx=ui_mx(),my=ui_my();
     // long lists start high: the heading keeps about 20 px above the first button
-    title_heading(menu_mode=="characters" ? "CHARAKTER" : (menu_mode=="levels" ? "LEVEL" : (menu_mode=="settings" ? "EINSTELLUNGEN" : "FIRSTGAME")),min(gh*.11,ui.y-66));
+    title_heading(menu_mode=="characters" ? "CHARAKTER" : (menu_mode=="levels" ? "LEVEL" : (menu_mode=="settings" ? "EINSTELLUNGEN" : (menu_mode=="new_confirm" ? "NEUES SPIEL" : "FIRSTGAME"))),min(gh*.11,ui.y-66));
+    if(menu_mode=="new_confirm") { // what would be lost
+        var S=run_resume_read();
+        mv3_text(gw/2,ui.y-104,"Ein neues Spiel ersetzt den gespeicherten Lauf:",mv3_col("ivory"),1,fa_center);
+        mv3_text(gw/2,ui.y-74,run_resume_info(S),mv3_col("gold_light"),1,fa_center);
+    }
     for(var i=0;i<count;i++) {
         var by=ui.y+i*62,hovered=point_in_rectangle(mx,my,ui.x,by,ui.x+ui.w,by+ui.h),text_label=labels[i];
         if(menu_mode=="settings" && i>=1 && i<=3)text_label+=fg_audio_volume_label(i);
@@ -236,8 +246,8 @@ function title_look_rect(_ui) {
 function title_account_draw(_ui) {
     var gw=display_get_gui_width(),s=savegame_state(),p=savegame_progress(s.xp),x0=_ui.x+_ui.w+36,w=min(330,gw-x0-40);
     if(w<220)return;
-    var y0=_ui.y;
-    mv3_card(x0,y0,w,236);
+    var y0=_ui.y,R=run_resume_read();
+    mv3_card(x0,y0,w,is_struct(R) ? 290 : 236);
     mv3_ribbon(x0+14,y0+14,w-28,"Spielstand "+string(s.slot),26);
     mv3_text(x0+22,y0+52,"Kontostufe "+string(p.level),mv3_col("ink"),1.25);
     mv3_rect(x0+22,y0+84,w-44,10,make_color_rgb(200,192,170));mv3_rect(x0+22,y0+84,(w-44)*clamp(p.into/max(1,p.need),0,1),10,mv3_col("blue"));mv3_line_rect(x0+22,y0+84,w-44,10,mv3_col("gold"));
@@ -252,6 +262,28 @@ function title_account_draw(_ui) {
         ex+=24+ui_text_w(mv3_number(e.total[i]),.85)+14;n++;if(ex>x0+w-60)break;
     }
     if(n==0)mv3_text(x0+22,y0+189,"Noch keine Elemente gesammelt",mv3_col("ink_soft"),.85);
+    if(is_struct(R)){mv3_text(x0+22,y0+226,"Gespeicherter Lauf:",mv3_col("ink"),.9);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(x0+22,y0+246,run_resume_info(R),18,(w-44)/.8,.8);} // K74
+}
+// ---------------------------------------------------------------- music and licences (K74)
+function title_credits_back_rect() {var gw=display_get_gui_width(),gh=display_get_gui_height(),w=min(420,gw*.6);return {x:(gw-w)/2,y:gh-118,w:w,h:52};}
+function title_credits_step() {
+    var r=title_credits_back_rect(),hover=point_in_rectangle(ui_mx(),ui_my(),r.x,r.y,r.x+r.w,r.y+r.h);
+    if(keyboard_check_pressed(vk_escape) || pad_pressed("back") || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || pad_pressed("confirm") || (mouse_check_button_pressed(mb_left) && hover)){fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Musik");}
+}
+function title_credits_draw() {
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),C=music_credits(),w=min(760,gw-80),x0=(gw-w)/2,y0=gh*.11+70,rows=array_length(C),h=min(gh-y0-150,96+rows*34+90);
+    title_heading("MUSIK UND LIZENZEN",gh*.11);
+    mv3_card(x0,y0,w,h);
+    mv3_ribbon(x0+16,y0+14,w-32,"Musik: Kevin MacLeod (incompetech.com)",26);
+    for(var i=0;i<rows;i++) {
+        var yy=y0+62+i*34;
+        mv3_text(x0+30,yy,C[i][0],mv3_col("ink_soft"),.95);
+        mv3_text(x0+w*.42,yy,"\""+C[i][1]+"\"",mv3_col("ink"),1);
+    }
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
+    ui_text_ext(x0+30,y0+62+rows*34+12,music_credit_line(),20,(w-60)/.8,.8);
+    var r=title_credits_back_rect(); // the only entry, so always the chosen one (blue like the chosen entry of every menu)
+    mv3_button(r.x,r.y,r.w,r.h,"Zurueck",2,1);
 }
 function title_splash_draw() {
     var gw=display_get_gui_width(),gh=display_get_gui_height(),T=title_state(),pages=texture_warmup_pages(),n=max(1,array_length(pages));

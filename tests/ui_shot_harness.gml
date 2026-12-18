@@ -26,7 +26,7 @@ function us_menu_tick() {
     us_init();global.us_press_key=-1;
     if(global.us_done){show_debug_message("UISHOT_RESULT "+json_stringify({passed:true,checks:global.us_count,failures:[]}));game_end();return;}
     if(global.us_stage!=0)return;
-    menu_mode="main";menu_activate(0);menu_activate(global.us_class);
+    menu_mode="main";run_resume_delete();menu_activate(0);menu_activate(global.us_class); // a new run, not the kept one (K74)
     global.us_stage=1;global.us_frame=0;menu_activate(0);
 }
 /// Mouse on a node of the talent map (screen position, also when zoomed).

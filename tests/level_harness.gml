@@ -41,7 +41,7 @@ function lv_menu_tick() {
         if(global.lv_level>=1){global.lv_done=true;return;} // the suite plays the forest once; the further campaign levels are the same world with factors
     }
     // Title screens (30.11.2026): each one is shown for a few frames and captured; the talent screen also takes a click.
-    var screens=["splash","slots","main","characters","talents","levels"];
+    var screens=["splash","slots","main","credits","characters","talents","levels"];
     if(!variable_global_exists("lv_menu_k"))global.lv_menu_k=0;
     if(global.lv_stage==10) {
         global.lv_menu_wait--;
@@ -59,7 +59,8 @@ function lv_menu_tick() {
         var scr=screens[global.lv_menu_k];
         if(scr=="talents"){global.selected_character="Sword";title_talents_open();lv_check(menu_mode=="talents","the title opens the talent screen");}
         else {menu_mode=scr;menu_index=scr=="levels" ? global.lv_level : 0;if(scr=="splash")title_state().splash=.9;} // the splash fades in: capture it fully shown
-        if(scr=="main")lv_check(menu_labels("main")[0]=="Spielen" && title_main_index("Talente")==1 && title_main_index("Beenden")>title_main_index("Spielstand wechseln"),"main list: play, talents, settings, save games, quit");
+        if(scr=="main"){run_resume_delete();lv_check(menu_labels("main")[0]=="Neues Spiel" && title_main_index("Talente")==1 && title_main_index("Musik und Lizenzen")==3 && title_main_index("Beenden")>title_main_index("Spielstand wechseln"),"main list without a saved run: new game, talents, settings, music and licences, save games, quit");}
+        if(scr=="credits")lv_check(array_length(music_credits())==8 && string_pos("Creative Commons",music_credit_line())>0,"the title names every piece of music and its licence (K74)");
         if(scr=="slots") {
             lv_check(SAVE_SLOTS==3 && !savegame_peek(2).exists,"three save games, an unused one is empty");
             // the files of a save game: written, read back, deleted (in the save folder of this test copy)
@@ -166,7 +167,7 @@ function lv_controller_tick() {
             lv_check(room==level_room(global.lv_level),"selected level opens its own room ("+room_get_name(room)+")");
             lv_check(instance_exists(pl) && instance_number(ObjectPlayer)==1,"exactly one player");
             lv_check(global.round_seconds<1 && global.current_level==1 && global.xp==0,"fresh run state (time, level, coins)");
-            lv_check(audio_exists(level_music_asset()),"level music resolves");
+            lv_check(audio_exists(level_music_asset()) && level_music_asset()==asset_get_index("mus_fg_"+lv.w3_key),"level music is the piece of its world (K74: mus_fg_"+lv.w3_key+")");
             ObjectSpawner.population_timer=999;
         }
         if(f==40)lv_capture("start-"+lv.id);
@@ -200,7 +201,28 @@ function lv_controller_tick() {
         if(f==30)global.lv_press_key=vk_escape;
         if(f==32)lv_check(global.game_paused && global.normal_pause_active,"escape pauses the round");
         if(f==34)global.lv_press_key=vk_escape;
-        if(f==36){lv_check(!global.game_paused,"escape resumes the round");global.lv_stage=7;global.lv_frame=0;}
+        if(f==36){lv_check(!global.game_paused,"escape resumes the round");global.lv_stage=12;global.lv_frame=0;}
+        return;
+    }
+    if(global.lv_stage==12) { // K74: the run is saved, the title offers it, resuming puts it back
+        if(f==0) {
+            lv_clear_enemies();global.round_seconds=95.5;global.run_kills=37;pl.hp=round(pl.max_hp*.5);
+            var p=run_progress(),ok=run_resume_write();
+            lv_check(ok && run_resume_exists() && menu_labels("main")[0]=="Spiel fortsetzen" && title_main_index("Neues Spiel")==1,"a running run is saved; the title offers \"Spiel fortsetzen\" above \"Neues Spiel\"");
+            var S=run_resume_read();
+            lv_check(is_struct(S) && S.cls==global.selected_character && S.lvl==global.selected_level && S.seconds==95.5 && S.level==global.current_level && array_length(S.active)==array_length(global.active_spells) && S.seed==p.seed,"the saved run holds class, level, time, player level, abilities and the seed of the map");
+            global.lv_resume={level:global.current_level,points:lv_skill_points(),seed:p.seed,pois:array_length(p.pois),xp:global.xp,lives:global.run_lives};
+            // what the room start of a resumed run does (run_resume_start, ObjectController Create): a new round, then the saved run
+            run_resume_forget();reset_round();
+            lv_check(!run_resume_exists(),"a new start drops the saved run");
+            global.rr_snap=S;run_resume_early();
+        }
+        if(f==2) {
+            var R=global.lv_resume,p=run_progress();
+            lv_check(global.current_level==R.level && lv_skill_points()==R.points && global.xp==R.xp && abs(global.round_seconds-95.5)<1 && global.run_kills==37 && global.run_lives==R.lives,"resuming puts back the player level, every ability rank, experience, time, kills and lives ("+string(global.current_level)+", "+string(lv_skill_points())+"/"+string(R.points)+")");
+            lv_check(p.seed==R.seed && array_length(p.pois)==R.pois && abs(pl.hp/pl.max_hp-.5)<.02,"resuming keeps the map, its places and the share of life");
+            run_resume_delete();global.lv_stage=7;global.lv_frame=0;
+        }
         return;
     }
     if(global.lv_stage==7) { // schedule of every level since 28.11.: minibosses of minute 5/15/25, main bosses of minute 10/20/30 with abilities 3/6/9 by encounter

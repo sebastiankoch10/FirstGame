@@ -4,6 +4,11 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K74 Musik und Fortsetzen
+- Alle Musik neu: acht Stücke von Kevin MacLeod unter CC BY 4.0 (Titel, je Welt eines, zwei Bossthemen im Wechsel, Endboss), gebaut mit `Audio/Sources/build_music.py`, Namensnennung im Titel unter „Musik und Lizenzen“. Die Waldmusik von Codex und die Musik vom November samt Werkzeugen sind entfernt.
+- Gespeicherter Lauf je Spielstand (`scripts/run_resume`): Titel und Alt+F4 halten den Lauf fest, „Spiel fortsetzen“ steht über „Neues Spiel“, das vor dem Verwerfen nachfragt; Tod, Sieg und Neustart löschen ihn.
+- Dateien: `run_resume`, `savegame`, `gameplay`, `title_menu`, `audio_manager`, `level_worlds`, `boss_combat`, `world_progression`, `ObjectController` (Create, Step, Game End), `sounds/mus_fg_*`, `tests/level_harness.gml`, die Teststarts in `world`, `feature`, `scene`, `visual`, `ui_shot` und `boss_v2` (verwerfen vorher einen gespeicherten Lauf), `ide_folders.py`, Doku ([[Audio]], [[Spielstände & Titelmenü]]).
+
 ### 2026-12-18 · Claude · K73 Karten, Etagen und Ereignisse
 - Im echten Spiel setzt jeder Lauf seine Karte aus dem Bausatz der Welt zusammen (`scripts/w3_gen`): 3 × 3 Zonen mit Wänden, Öffnungen, Wegen und Lichtungen, oben der Bossplatz des Grundrisses; Raum `RoomWorld3D` 6912.
 - Ereignisse (`scripts/map_events`): Arena mit Miniboss ohne Horde, Wellenkreis, Weg nach unten zur nächsten Etage (+20 % je Etage); Kugeln zur Wahl, Ausrüstung selten aus Arenen; Ziele, Karte und Minimap kennen sie.

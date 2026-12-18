@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-17
+updated: 2026-12-18
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -236,11 +236,8 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - Seit 25.11. senkt sich die Musik weich auf 72 %, solange eine Bossgefahr in ihrer Warnphase ist (`fg_audio_tick`).
   - Damit sind Drosselung, Priorität, Variation und Musikabsenkung vorhanden. Es fehlen noch Band-Varianten der Klänge und eine Hörabnahme.
 - **Seit 14.12.2026 (K63) sind alle Effekte echte Aufnahmen** (Sonniss GDC Bundles, Quelle je Datei, [[Audio]]); die berechneten 8-Bit-Klänge sind ersetzt. Eine Hörabnahme durch den Nutzer steht aus.
-- Musik für Menü, Level und Boss.
-- **Musikrichtung für den Wald (Nutzervorgabe 06.12.):** Mystisch und verwunschen in E-Moll, mit dunklem Motiv, zurückhaltender Dynamik und glaubwürdigem Instrumentenklang. Dur-Kadenzen mit fröhlicher Wirkung und heroische Fanfaren entfallen. Ab etwa Minute 25 verdichtet sich dasselbe Thema. Das Arrangement lässt den Kampfklängen Platz und eignet sich für wiederholtes Hören. Die Komposition ist eigenständig.
-  - **Rhythmus (Nutzervorgabe 07.12.):** Der Takt ist klar hörbar. Ein tiefer elektronischer Bass und eine gleichmäßige Kick ergänzen das akustische Motiv mit einem dezenten Trance-/Techno-Groove.
-  - Hauptthema und Variante ab Minute 25 laufen als Schleifen. Der Transfer in die Variante erfolgt über die 2,5 s Überblendung ([[Audio]]).
-  - **Im ersten Level läuft immer diese Musik, auch im Bosskampf; die frühere Menü-, Level- und Bossmusik ist entfernt (Nutzerentscheidung 29.11.).** Der Titelbildschirm spielt bis zu einem eigenen Stück das Hauptthema (Agent).
+- **Musik (Nutzer 17.12.2026, K74: „Musik, mach alles neu“):** nur Stücke mit freier Lizenz, von Menschen gemacht (keine KI, nichts Kostenpflichtiges), mit Namensnennung im Titelmenü. Ein Stück für den Titel, eines je Welt, zwei Bossthemen im Wechsel, ein Endbossthema. Erste Auswahl des Agenten (Nutzer: „mach erstmal irgendwas“), Hörabnahme offen ([[Audio]]).
+  - Ersetzt: die Waldmusik von Codex (Richtung vom 06. und 07.12.: E-Moll, verwunschen, Takt mit elektronischem Bass; Variante ab Minute 25) und die Entscheidung vom 29.11., dass im Bosskampf die Levelmusik weiterläuft.
 
 **Soll:**
 1. **Gemeinsam entworfen:** Ton und Bild einer Fähigkeit werden zusammen spezifiziert (Phasentabelle oben) und aus derselben Zeitachse ausgelöst.
@@ -263,7 +260,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
    - **Varianten:** 2–3 je Baustein, kurz geschnitten und gleich laut gepegelt; Bosse und große Schläge lauter als Oberfläche.
    - **Lücken** behalten eine nahe Aufnahme und stehen in [[Bugs & Ideen]], bis eine bessere gefunden ist.
 
-### Musik: Bestand geprüft (29.11.2026)
+### Musik: Bestand geprüft (29.11.2026, überholt durch K74)
 - Vorhanden und unverändert: Hauptthema und Variante ab Minute 25 als Schleifen (Prototypen von Codex), Überblendung, getrennte Lautstärken, Schutz vor doppelter Musik, Hover-Ton nur bei Auswahlwechsel.
 - Nichts ergänzt: Für Menü- und Bossstücke gibt es keine Quelle; laut Nutzerentscheidung vom selben Tag läuft im Wald durchgehend die Levelmusik.
 

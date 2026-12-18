@@ -264,7 +264,7 @@ function dwp_spawn_mini() {
 function dwp_spawn_boss() {
     var s=global.dwp,pl=ObjectPlayer,pick=boss_v2_pick(BOSS_SLOT_FINAL);
     if(pick=="" || instance_exists(ObjectBossMonster))return false;
-    var b=boss_spawn(pick);if(!instance_exists(b))return false;
+    global.boss_music_final=true;var b=boss_spawn(pick);global.boss_music_final=false;if(!instance_exists(b))return false; // the end boss theme from the first frame (K74)
     // opposite the player across the middle, inside the boss place
     var a=point_direction(pl.x,pl.y,s.cx,s.cy),ox=b.x,oy=b.y;
     b.x=clamp(s.cx+lengthdir_x(260,a),s.ix0+220,s.ix1-220);b.y=clamp(s.cy+lengthdir_y(170,a)+60,s.iy0+300,s.iy1-60);

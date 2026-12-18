@@ -1,11 +1,11 @@
 ---
 tags: [system, audio]
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 # Audio
 
 ## Zweck
-Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer.
+Musik (seit K74, 18.12.: Titel, ein Stück je Welt, zwei Bossthemen im Wechsel, ein Endbossthema) und Soundeffekte mit zentralem Mixer.
 
 ## Wichtige Dateien
 - `scripts/audio_manager`:
@@ -17,10 +17,12 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
   - Musikabsenkung: in der Pause auf 45 %; solange eine Bossgefahr in der Warnphase ist, weich auf 72 % (`danger_duck`), damit Warntöne herausstechen ([[Bosse]]).
 - Dateien: `sounds/` (registriert), `Audio/` (Quellen). Die Umgebungsklänge von Sumpf und Ruinen (`amb_fg_swamp`, `amb_fg_ruins`) sind seit 02.12. nicht mehr registriert; Quellen in `Audio/Ambience/`.
 
-- **Musik (Waldmusik von Codex, seit 14.12.):** `mus_fg_level1_main` („Mondpilzpfad“, Schleife 137,1429 s) und `mus_fg_level1_phase25` („Das Tor im Nebel“, 68,5714 s) als Ogg sind die einzige Musik; `mus_fg_menu`, `mus_fg_level` und `mus_fg_boss` sind entfernt (Nutzerentscheidung). `fg_music_set` spielt das Hauptthema im Titel und im Level und wechselt im Bosskampf nicht mehr; derselbe Titel läuft über den Wechsel Titel → Run ohne Neustart weiter. `level_music_asset` (`scripts/level_worlds`) wählt die Variante, sobald der Wald sich schließt (Minute 25), mit 2,5 s Überblendung (`fade_time`).
-  - Quelle: die Lieferung von Codex (Revision 07.12.) in `Audio/Music/wald_2026-12/`, unverändert als Ogg übernommen. E-Moll, 112 BPM, 4/4. Kick und Synthbass der späten Fassung setzen erst nach der 2,5-s-Überblendung ein. Reproduzierbar mit `Audio/Sources/compose_wald_music.py [--check]` und `wald_samples.json`.
-  - Pegel: Codex mastert auf −19 LUFS (Hauptthema) und −18 LUFS (Variante). Das ist rund 5 dB leiser als die Prototypen vom 29.11. (RMS 0,09/0,10 statt 0,16) und lässt den Effekten mehr Raum. Die Hörprobe im Spiel steht aus.
-  - Die Prototypen vom 29.11. und ihr Bauwerkzeug `build_level1_music.py` sind am 14.12. entfallen.
+- **Musik (seit K74, 18.12.2026, Nutzer 17.12.: „Musik, mach alles neu“, nur freie Lizenzen, von Menschen gemacht):** acht Stücke von Kevin MacLeod (incompetech.com), Lizenz Creative Commons BY 4.0. Die Namensnennung steht im Titelmenü unter „Musik und Lizenzen“ (`music_credits`, `music_credit_line`).
+  - `mus_fg_title` „Crusade“ (Titelmenü); je Welt `mus_fg_wald` „Willow and the Light“, `mus_fg_tempel` „Temple of the Manes“, `mus_fg_schrein` „Shadowlands 1 - Horizon“, `mus_fg_nebelgrat` „Lord of the Land“ (`level_music_asset`: `mus_fg_<w3_key>`, sonst der Wald).
+  - Bosskämpfe: `mus_fg_boss_a` „Clash Defiant“ und `mus_fg_boss_b` „Volatile Reaction“ im Wechsel (`boss_music_asset`, `global.boss_music_n` zählt die Kämpfe in `boss_spawn`); der Endboss eines Levels (`dwp_final`) `mus_fg_endboss` „Five Armies“. Seit K74 hat der Bosskampf wieder eigene Musik (ersetzt die Entscheidung vom 29.11.).
+  - Bau: `Audio/Sources/build_music.py build` lädt die MP3s in einen Zwischenspeicher außerhalb von Git, pegelt auf −16 LUFS und schreibt Ogg (q4, 44,1 kHz) nach `sounds/mus_fg_*` (IDE-Ordner Audio/Music); `check` vergleicht Stücke, Ressourcen und Namensnennung. Zusammen etwa 24 MB.
+  - Entfernt mit K74: die Waldmusik von Codex (`mus_fg_level1_main`, `mus_fg_level1_phase25`, `Audio/Music/wald_2026-12/`, `compose_wald_music.py`, `wald_samples.json`) und die Reste der Musik vom November (`compose.py`, `import_sounds.py`, Partituren, `Audio/manifest.json`, `Audio/Music/*.wav`, `tests/tools/validate_audio.py`). Die Variante ab Minute 25 entfällt.
+  - Gehört hat der Agent die Stücke nicht; Auswahl nach Titel, Stimmung und Länge, Pegel gemessen. Hörabnahme offen ([[Bugs & Ideen]] K74).
 
 
 ## Klänge aus echten Aufnahmen (K63, 14.12.2026)
@@ -32,7 +34,7 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
   - `listen_page.py`: Hörseite alt gegen neu unter `%LOCALAPPDATA%\FirstGame-Tests\hoerprobe\`.
 - **Quellenbuch:** `Audio/Recorded/sources.json`, je Datei Teil der Sammlung, Originaldatei, Take, Ausschnitt, Prüfsumme.
 - **Bausteine (91, zusammen 186 Klänge, 1–3 Varianten):** Waffen `w_*`, Elemente `e_<steel|fire|ice|bolt|wind|earth|light|dark>_<cast|hit|big>`, Formen `f_*`, Tiere `b_*`, Lauf und Oberfläche, Drache, Hydra, Sumpf.
-- **Ersetzt:** die berechneten Klänge `sfx_fg_*` vom 22.11., 01.12. (8-Bit) und 07.12. samt ihren Skripten (`compose_cues_2026_12.py`, `compose_samurai_heavy.py`, `compose_hydra.py`, `compose_boss_v2.py`, `compose_combat_cues.py`, `compose_spell_v2.py`) und Quell-WAVs. `compose.py` bleibt nur als Quelle der alten Musik.
+- **Ersetzt:** die berechneten Klänge `sfx_fg_*` vom 22.11., 01.12. (8-Bit) und 07.12. samt ihren Skripten (`compose_cues_2026_12.py`, `compose_samurai_heavy.py`, `compose_hydra.py`, `compose_boss_v2.py`, `compose_combat_cues.py`, `compose_spell_v2.py`) und Quell-WAVs. `compose.py`, die Quelle der alten Musik, ist seit K74 entfernt.
 
 ## Abhängigkeiten
 [[Level & Welten]] (Musik und Ambience je Level) · [[Speichern & Einstellungen]] · [[UI, HUD & Menüs]]

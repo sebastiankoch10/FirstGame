@@ -1,6 +1,6 @@
 # FirstGame – Audio
 
-Stand: 14.12.2026 (K63). Maßgeblich für das Ist ist `docs/Systeme/Audio.md`, für das Soll `docs/Design/Fähigkeiten, VFX & Audio.md` Abschnitt 5.
+Stand: 18.12.2026 (K74). Maßgeblich für das Ist ist `docs/Systeme/Audio.md`, für das Soll `docs/Design/Fähigkeiten, VFX & Audio.md` Abschnitt 5.
 
 ## Effekte: echte Aufnahmen (seit 14.12.2026)
 
@@ -32,8 +32,16 @@ python Audio/Sources/listen_page.py
 
 GameMaker muss beim Bauen geschlossen sein oder danach „Neu laden“ wählen.
 
-## Musik
+## Musik (seit 18.12.2026, K74)
 
-- Im Spiel laufen nur `mus_fg_level1_main` und `mus_fg_level1_phase25`, seit 14.12.2026 die Waldmusik von Codex aus `Music/wald_2026-12/` (`Sources/compose_wald_music.py`), unverändert übernommen.
-- `Sources/compose.py`, `import_sounds.py`, die Partituren `*.score.json`, `manifest.json` und `Music/menu|level|boss.wav` gehören zur Musik vom November, die seit 29.11.2026 keine Ressource mehr ist.
+- Acht Stücke von Kevin MacLeod (incompetech.com), Lizenz **Creative Commons BY 4.0**: frei nutzbar, auch kommerziell, mit Namensnennung. Die Namensnennung steht im Titelmenü unter „Musik und Lizenzen“ (`music_credits` in `scripts/audio_manager`).
+- `Sources/build_music.py` nennt Stück und Einsatzort (Titel, je Welt, zwei Bossthemen im Wechsel, Endboss). `build` lädt die MP3s in einen Zwischenspeicher außerhalb von Git (`%LOCALAPPDATA%\FirstGame-Work\music-cache`), pegelt auf −16 LUFS und schreibt Ogg nach `sounds/mus_fg_*`; `check` vergleicht Stücke, Ressourcen und die Namensnennung im Spiel. Braucht ffmpeg.
+
+```powershell
+python Audio/Sources/build_music.py build
+python Audio/Sources/build_music.py check
+```
+
+- Ein neues Stück: Zeile in `TRACKS`, `build`, die Ressource in `FirstGame.yyp` registrieren (IDE-Ordner Audio/Music) und die Zeile in `music_credits` ergänzen.
+- Die Waldmusik von Codex (14.12.) und die Musik vom November samt Werkzeugen sind mit K74 entfernt.
 - `Ambience/` enthält die Umgebungsklänge von Sumpf und Ruinen, seit 02.12.2026 nicht registriert.

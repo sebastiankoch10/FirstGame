@@ -2,6 +2,7 @@
 /// save button. A slot holds the experience of the account (all classes share it), the talents of every class and the
 /// elemental stock. Everything collected counts, however a run ends (win, death, back to the title, Alt+F4): the account
 /// is updated while the run goes on and written every few seconds, the end of the run only shows what came in.
+/// A run that is left (title, Alt+F4) is kept and can be resumed (K74, scripts/run_resume); it counts once it ends.
 /// One talent point per account level; talents are spent between runs in the title menu (scripts/title_menu).
 /// Test builds, test mode and review scenarios keep the account in memory and never read or write a file.
 /// All numbers are first, untested design values.
@@ -101,9 +102,10 @@ function savegame_adopt_old(_s) {
 /// Delete a slot for good (only from the title menu, after the player confirmed it).
 function savegame_delete(_slot) {
     if(!savegame_persistent())return false;
-    var files=[savegame_file(_slot),"firstgame_slot"+string(_slot)+"_talents.ini","firstgame_slot"+string(_slot)+"_elements.ini"];
+    var files=[savegame_file(_slot),"firstgame_slot"+string(_slot)+"_talents.ini","firstgame_slot"+string(_slot)+"_elements.ini",run_resume_file(_slot)];
     var gear_classes=["sword","mage","ranger","samurai"];for(var i=0;i<array_length(gear_classes);i++)array_push(files,"firstgame_slot"+string(_slot)+"_gear_"+gear_classes[i]+".json");
     for(var i=0;i<array_length(files);i++)if(file_exists(files[i]))file_delete(files[i]);
+    run_resume_forget(); // the saved run of the slot went with it (K74)
     if(savegame_state().slot==_slot){global.save=savegame_blank(_slot);element_state().loaded="";}
     return true;
 }
@@ -120,6 +122,7 @@ function savegame_xp_add(_xp) {
     feedback_toast_add("Kontostufe "+string(n1)+": +"+string(n1-n0)+" Talentpunkt"+(n1-n0>1 ? "e" : "")+"  [T]",make_color_rgb(242,206,120));
 }
 function savegame_step(_dt) {
+    run_resume_step(_dt); // the saved run (K74)
     var s=savegame_state();if(!s.dirty)return;
     s.timer+=_dt;if(s.timer>=savegame_config().save_interval)savegame_write();
 }
@@ -131,29 +134,32 @@ function savegame_run_begin() {
     s.run_open=true;s.run_xp=0;s.run_level=savegame_level_of(s.xp);s.run_counts=!dev_session_active();
     global.run_summary=undefined;
 }
-/// Close the run, however it ended ("death", "victory", "abort", "quit"): count it, write the save and return what the
-/// end screen shows: {reason, xp, level0, level1, points, elements[], seconds, kills, run_level, t}. Returns undefined
+/// Close the run, however it ended ("death", "victory", "abort", "quit", "suspend"): count it, write the save and return
+/// what the end screen shows. "suspend" keeps the run for "Spiel fortsetzen" (K74) and does not count it yet; every other
+/// end removes the saved run. Returns {reason, xp, level0, level1, points, elements[], seconds, kills, run_level, t}. Returns undefined
 /// when no run was open (so every exit path may call it).
 function savegame_run_end(_reason) {
     var s=savegame_state();if(!s.run_open)return undefined;
     s.run_open=false;
     // a round reset that never became a run (double reset at room start, reset on the way to the title) is no run
     if((variable_global_exists("round_seconds") ? global.round_seconds : 0)<1 && s.run_xp<=0)return undefined;
+    if(_reason!="suspend")run_resume_delete(); // the run is over: nothing to resume (K74)
     var e=element_state(),gains=array_create(ELEMENT_COUNT,0);for(var i=0;i<ELEMENT_COUNT;i++)gains[i]=e.run[i];
     var opened=_reason=="victory" && campaign_level_cleared();
     var sum={reason:_reason,opened:opened,xp:s.run_xp,level0:s.run_level,level1:savegame_level_of(s.xp),points:0,elements:gains,
         seconds:variable_global_exists("round_seconds") ? global.round_seconds : 0,kills:variable_global_exists("run_kills") ? global.run_kills : 0,
         run_level:variable_global_exists("current_level") ? global.current_level : 1,xp0:s.xp-s.run_xp,xp1:s.xp,t:0,counts:s.run_counts};
     sum.points=sum.level1-sum.level0;
-    if(s.run_counts){s.runs++;s.seconds+=sum.seconds;s.dirty=true;}
+    if(s.run_counts && _reason!="suspend"){s.runs++;s.seconds+=sum.seconds;s.dirty=true;} // a kept run counts when it ends
     element_save();talent_account_sync();if(talent_persistent())talent_save();
     savegame_write();
     global.run_summary=sum;
     return sum;
 }
-/// Closing the window or Alt+F4 (Game End event): the running run counts like a death, everything is written.
+/// Closing the window or Alt+F4 (Game End event): the running run is kept (K74; a run that cannot be kept counts like a
+/// death), everything is written.
 function savegame_flush() {
-    if(savegame_state().run_open)savegame_run_end("quit");
+    if(savegame_state().run_open){if(!run_resume_suspend())savegame_run_end("quit");}
     else {element_save();equipment_save();if(savegame_state().dirty)savegame_write();}
 }
 /// Test helper (title talent screen): extra talent points for trying builds; -1 takes all of them back again.

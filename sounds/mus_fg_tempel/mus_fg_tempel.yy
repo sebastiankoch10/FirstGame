@@ -1,6 +1,6 @@
 {
   "$GMSound":"v2",
-  "%Name":"mus_fg_level1_phase25",
+  "%Name":"mus_fg_tempel",
   "audioGroupId":{
     "name":"audiogroup_default",
     "path":"audiogroups/audiogroup_default",
@@ -10,9 +10,9 @@
   "compression":3,
   "compressionQuality":6,
   "conversionMode":0,
-  "duration":68.5714,
+  "duration":155.6,
   "exportDir":"",
-  "name":"mus_fg_level1_phase25",
+  "name":"mus_fg_tempel",
   "parent":{
     "name":"Music",
     "path":"folders/Audio/Music.yy",
@@ -20,7 +20,7 @@
   "preload":false,
   "resourceType":"GMSound",
   "resourceVersion":"2.0",
-  "sampleRate":48000,
-  "soundFile":"mus_fg_level1_phase25.ogg",
+  "sampleRate":44100,
+  "soundFile":"mus_fg_tempel.ogg",
   "volume":1.0,
 }

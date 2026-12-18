@@ -28,7 +28,7 @@ function ft_menu_tick() {
     global.ft_press_key=-1;global.ft_hold_key=-1;global.ft_mouse_press=-1;
     if(global.ft_done){show_debug_message("FEATURE_RESULT "+json_stringify({passed:!global.ft_failed,checks:global.ft_checks,failures:global.ft_failures,metrics:global.ft_metrics}));game_end();return;}
     if(global.ft_stage!=0)return;
-    menu_mode="main";menu_activate(0);menu_activate(global.ft_class);
+    menu_mode="main";run_resume_delete();menu_activate(0);menu_activate(global.ft_class); // a new run, not the kept one (K74)
     global.ft_stage=1;global.ft_frame=0;menu_activate(0);
 }
 function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;var _es=element_state();for(var _i=0;_i<ELEMENT_COUNT;_i++){_es.orb_full[_i]=false;_es.orb_p[_i]=0;} // K54: no orb step opens after a test's level-up

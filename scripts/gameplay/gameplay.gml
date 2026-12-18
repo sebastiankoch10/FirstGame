@@ -448,9 +448,12 @@ function menu_labels(_mode) {
         case "levels": return level_names();
         case "settings": return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zum Titelbildschirm"];
         case "boss_test":return boss_test_menu_labels();
+        case "new_confirm":return ["Gespeicherten Lauf verwerfen","Zurueck"]; // K74: a new game would replace the saved run
+        case "credits":return ["Zurueck"];
         default: {
-            // entry 0 always starts the way into a run (class, level); the others are found by their label
-            var l=["Spielen","Talente","Einstellungen","Spielstand wechseln","Beenden"];
+            // the entries are found by their label (K74: "Spiel fortsetzen" stands first while a run is saved)
+            var l=["Neues Spiel","Talente","Einstellungen","Musik und Lizenzen","Spielstand wechseln","Beenden"];
+            if(run_resume_exists())array_insert(l,0,"Spiel fortsetzen");
             if(boss_test_enabled())array_push(l,"Testmodus","Talentbaum-Entwurf"); // the editor of the tree layout (scripts/talent_tree_v4)
             if(review_enabled())array_push(l,"Review-Center ("+string(review_open_count())+" offen)"); // dynamic to-do list (review_center)
             return l;
@@ -475,6 +478,11 @@ function menu_activate(_choice) {
         pending_new_game=false;
         reset_round();
         room_goto(level_room(global.selected_level));
+    } else if (menu_mode=="new_confirm") {
+        if (_choice==0) {run_resume_delete(); title_note("Gespeicherter Lauf verworfen"); menu_mode="characters"; menu_index=title_class_index(); pending_new_game=true;}
+        else {menu_mode="main"; menu_index=title_main_index("Neues Spiel");}
+    } else if (menu_mode=="credits") {
+        menu_mode="main"; menu_index=title_main_index("Musik");
     } else if (menu_mode=="settings") {
         if (_choice==0) render_set_fullscreen(!window_get_fullscreen());
         if (_choice>=1 && _choice<=3) {var volume_keys=["master_volume","music_volume","effects_volume"]; fg_audio_cycle_volume(volume_keys[_choice-1]);}
@@ -484,7 +492,12 @@ function menu_activate(_choice) {
         if (_choice==7) {menu_mode="main"; menu_index=title_main_index("Einstellungen");}
     } else {
         var main_label=menu_labels("main")[_choice];
-        if (_choice==0) {menu_mode="characters"; menu_index=title_class_index(); pending_new_game=true;}
+        if (main_label=="Spiel fortsetzen") run_resume_start();
+        else if (main_label=="Neues Spiel") {
+            if (run_resume_exists()) {menu_mode="new_confirm"; menu_index=1;} // ask first: the saved run would be lost
+            else {menu_mode="characters"; menu_index=title_class_index(); pending_new_game=true;}
+        }
+        else if (main_label=="Musik und Lizenzen") {menu_mode="credits"; menu_index=0;}
         else if (main_label=="Talente") title_talents_open();
         else if (main_label=="Einstellungen") {menu_mode="settings"; menu_index=0;}
         else if (main_label=="Spielstand wechseln") {menu_mode="slots"; menu_index=savegame_state().slot-1;}
@@ -519,15 +532,19 @@ function round_menu_activate(_choice) {
         if (instance_exists(ObjectPlayer)) ObjectPlayer.mouse_move_armed=false; ObjectPlayer.menu_input_guard=1;
     } else if (action=="Einstellungen") pause_tab_set(PAUSE_TAB_OPTIONS); // settings are the options tab since 29.11.
     else if (string_pos("Talente",action)==1) pause_tab_set(PAUSE_TAB_TALENTS); // review list: jump to the talent tab
-    else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); savegame_run_end("abort"); if(test_restart())return; reset_round(); room_restart();}
+    else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); savegame_run_end("abort"); run_resume_delete(); if(test_restart())return; reset_round(); room_restart();} // a new start drops the saved run (K74)
     else if (action=="Naechstes Level") {fg_sfx("game_start"); instance_activate_all(); global.selected_level=min(global.selected_level+1,level_count()-1); reset_round(); level_enter(global.selected_level);}
     else if(action=="Beenden") game_end();
     else round_end_to_title();
 }
 function round_end_to_title() {
-    // leaving a run counts like a death: everything collected goes to the account (user 30.11.2026, scripts/savegame)
-    var left=savegame_run_end("abort");
-    if(is_struct(left) && left.counts && left.xp>0)title_note("Lauf gutgeschrieben: +"+mv3_number(left.xp)+" Erfahrung"+(left.points>0 ? ", +"+string(left.points)+" Talentpunkt"+(left.points>1 ? "e" : "") : ""));
+    // a run that is left is kept for "Spiel fortsetzen" (K74, scripts/run_resume); what was collected is on the account
+    // already (user 30.11.2026). A run that cannot be kept (test mode, after its end) counts like a death.
+    if(run_resume_suspend())title_note("Lauf gespeichert: im Titel mit \"Spiel fortsetzen\" weiterspielen");
+    else {
+        var left=savegame_run_end("abort");
+        if(is_struct(left) && left.counts && left.xp>0)title_note("Lauf gutgeschrieben: +"+mv3_number(left.xp)+" Erfahrung"+(left.points>0 ? ", +"+string(left.points)+" Talentpunkt"+(left.points>1 ? "e" : "") : ""));
+    }
     boss_test_end();review_end();
     fg_sfx("ui_back");
     instance_activate_all(); reset_round(); global.round_active=false; room_goto(RoomMenu);

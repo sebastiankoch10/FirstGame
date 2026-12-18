@@ -8,7 +8,7 @@ updated: 2026-12-18
 Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbildschirm.
 
 ## Wichtige Dateien
-- `objects/ObjectMainMenu`: seit 30.11. nur noch Aufrufe von `title_step` / `title_draw` ([[Spielstände & Titelmenü]]: Ladebildschirm, Spielstände, Hauptliste, Talente im Stil der Spielmenüs). Ablauf Spielen → Charakter → Level, dazu Einstellungen und „Testmodus“ (bis 25.11. „Boss testen“, siehe [[Boss-Testmodus]]). Einstellungen seit 25.11. mit „Effektqualitaet“ (Index 5, „Zurueck“ jetzt 6 bzw. im Pausenmenü 6/7).
+- `objects/ObjectMainMenu`: seit 30.11. nur noch Aufrufe von `title_step` / `title_draw` ([[Spielstände & Titelmenü]]: Ladebildschirm, Spielstände, Hauptliste, Talente im Stil der Spielmenüs). Ablauf „Neues Spiel“ → Charakter → Level (seit K74 darüber „Spiel fortsetzen“, solange ein Lauf gespeichert ist, und „Musik und Lizenzen“), dazu Einstellungen und „Testmodus“ (bis 25.11. „Boss testen“, siehe [[Boss-Testmodus]]). Einstellungen seit 25.11. mit „Effektqualitaet“ (Index 5, „Zurueck“ jetzt 6 bzw. im Pausenmenü 6/7).
 - `scripts/gameplay`:
   - Hauptmenü: `menu_labels`, `menu_activate`
   - Pausenmenü: `round_menu_labels`, `round_menu_activate`, `round_menu_step`, `round_menu_draw` (seit 29.11. Knopfleiste unten über `pause_button_rect`; „Einstellungen“ öffnet den Reiter Optionen)

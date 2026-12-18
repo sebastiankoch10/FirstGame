@@ -1,3 +1,4 @@
+run_resume_apply(); // the first step of a resumed run puts back the rest of it (scripts/run_resume, K74)
 fg_audio_tick(max(0,delta_time/1000000));
 enemy_cull_step(); // view rectangle of the enemy draw and separation (scripts/gameplay)
 boss_test_pending_start();

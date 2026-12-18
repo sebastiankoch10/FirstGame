@@ -29,7 +29,7 @@ function vh_menu_tick() {
         game_end(); return;
     }
     if (global.vh_stage != 0) return;
-    menu_mode = "main"; menu_activate(0); menu_activate(global.vh_class);
+    menu_mode = "main"; run_resume_delete(); menu_activate(0); menu_activate(global.vh_class); // a new run, not the kept one (K74)
     global.vh_stage = 1; global.vh_frame = 0; menu_activate(0);
 }
 /// The live figure and the eight directions of every state (five drawn sprites, three mirrored).

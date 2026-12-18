@@ -62,7 +62,7 @@ function wp_menu_tick() {
         var started=run_test_start({level:0,run_minute:24,class_name:"Sword",seed:1337,build:1,run_talents:0,run_gear:0});
         wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
     }
-    menu_mode="main";menu_activate(0);menu_activate(0);
+    menu_mode="main";run_resume_delete();menu_activate(0);menu_activate(0); // a new run, not the one the last case left (K74)
     var nm=global.wp_names[global.wp_case],gen=string_pos("gen_",nm)==1;
     // K73: the generated maps; a fixed seed per world, the places of the run on
     if(gen){global.w3g_force=true;global.run_progress_force=true;global.w3g_seed_override=7001+global.wp_case;}

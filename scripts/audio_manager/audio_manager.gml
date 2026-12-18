@@ -136,14 +136,14 @@ function fg_sfx(_event) {
 function fg_music_set(_context) {
     fg_audio_init();
     var a=global.fg_audio,asset=-1;
-    // User decision 29.11.2026: the music of level 1 plays all the time, also through boss fights; the earlier menu,
-    // level and boss tracks are gone. The title screen plays the main theme too until it gets a track of its own.
-    if(_context=="boss") _context="level";
-    if(_context=="menu") asset=mus_fg_level1_main;
+    // K74 (user 17.12.2026: "Musik, mach alles neu"): the title, one piece per world, two boss themes in turn and
+    // one for the end boss (Audio/Sources/build_music.py; names in music_credits).
+    if(_context=="menu") asset=mus_fg_title;
     if(_context=="level") asset=level_music_asset();
+    if(_context=="boss") asset=boss_music_asset();
     // the same track keeps playing across contexts (title -> run) without a restart
     if(a.asset==asset && (asset==-1 || audio_is_playing(a.current))) {a.context=_context;return;}
-    // a new track inside the same context (level 1: the variation from minute 25 on) cross-fades slowly, 2.5 s
+    // a new track inside the same context (the end boss theme taking over from a boss theme) cross-fades slowly, 2.5 s
     a.fade_time=(a.context==_context && a.asset!=asset && asset!=-1 && a.asset!=-1) ? 2.5 : .65;
     if(a.retiring!=-1) audio_stop_sound(a.retiring);
     a.retiring=a.current;a.retire_level=a.fade;
@@ -154,6 +154,21 @@ function fg_music_set(_context) {
         a.music_starts++;
     }
 }
+/// Music of a boss fight: the end boss of a level has its own theme, every other boss one of two in turn
+/// (global.boss_music_n counts the fights, boss_spawn).
+function boss_music_asset() {
+    var b=variable_global_exists("active_boss") ? global.active_boss : noone;
+    if((variable_global_exists("boss_music_final") && global.boss_music_final) || (instance_exists(b) && variable_instance_exists(b,"dwp_final") && b.dwp_final))return mus_fg_endboss; // dwp_spawn_boss sets the flag around boss_spawn
+    return (variable_global_exists("boss_music_n") ? global.boss_music_n : 0) mod 2==0 ? mus_fg_boss_a : mus_fg_boss_b;
+}
+/// Credits of the music (title menu, "Musik"): every piece by Kevin MacLeod under CC BY 4.0, as the licence asks.
+/// Audio/Sources/build_music.py check compares this list with its table.
+function music_credits() {
+    static c=[["Titel","Crusade"],["Wald","Willow and the Light"],["Tempel","Temple of the Manes"],["Versunkener Tempel","Shadowlands 1 - Horizon"],
+        ["Burg Nebelgrat","Lord of the Land"],["Bosskampf","Clash Defiant"],["Bosskampf","Volatile Reaction"],["Endboss","Five Armies"]];
+    return c;
+}
+function music_credit_line() {return "Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/";}
 function fg_audio_tick(_dt) {
     fg_audio_init();
     var a=global.fg_audio;

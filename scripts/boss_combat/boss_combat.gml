@@ -112,6 +112,7 @@ function boss_spawn(_id) {
     boss_configure(b,d);
     if(b.dragon_enabled) {b.x=clamp(px+245,140,room_width-140);b.y=clamp(py+200,310,room_height-24);if(w3_on() && w3_blocked(b.x,b.y,90)){b.x=best_x;b.y=best_y;}}
     global.active_boss=b; global.boss_exists=true;
+    global.boss_music_n=(variable_global_exists("boss_music_n") ? global.boss_music_n : -1)+1; // the two boss themes take turns (K74)
     fg_sfx("boss_spawn"); fg_music_set("boss");
     return b;
 }
