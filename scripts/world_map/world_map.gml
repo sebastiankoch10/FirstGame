@@ -29,11 +29,14 @@ function world_map_step() {
     if((keyboard_check_pressed(vk_tab) || pad_pressed("map")) && !global.levelup_active && !global.chest_collected)return world_map_open();
     return false;
 }
+/// The land the maps show: the world of a 3D level (its floor plan or generated map, w3_size), else the room.
+function map_land_w() {return w3_level_room() ? w3_size() : room_width;}
+function map_land_h() {return w3_level_room() ? w3_size() : room_height;}
 function world_map_layout() {
-    var w=display_get_gui_width(),h=display_get_gui_height(),fx=40,fy=14,fw=w-80,fh=h-28;
-    var mx=fx+20,my=fy+56,mw=fw-40,mh=fh-76,k=min(mw/room_width,mh/room_height),dw=room_width*k,dh=room_height*k;
+    var w=display_get_gui_width(),h=display_get_gui_height(),fx=40,fy=14,fw=w-80,fh=h-28,lw=map_land_w(),lh=map_land_h();
+    var mx=fx+20,my=fy+56,mw=fw-40,mh=fh-76,k=min(mw/lw,mh/lh),dw=lw*k,dh=lh*k;
     return {fx:fx,fy:fy,fw:fw,fh:fh,mx:mx,my:my,mw:mw,mh:mh,k:k,ox:mx+(mw-dw)/2,oy:my+(mh-dh)/2,dw:dw,dh:dh,close:{x:fx+fw-190,y:fy+14,w:170,h:30},
-        legend:{x:mx+12,y:my+12,w:210,h:171},stats:{x:mx+mw-282,y:my+mh-187,w:270,h:175}};
+        legend:{x:mx+12,y:my+12,w:210,h:w3g_on() ? 234 : 171},stats:{x:mx+mw-282,y:my+mh-187,w:270,h:175}};
 }
 /// A GUI point lies on the drawn land and under neither card (legend, run statistics).
 function world_map_on_land(_L,_x,_y) {
@@ -47,7 +50,7 @@ function world_map_point(_L,_x,_y) {return {x:_L.ox+_x*_L.k,y:_L.oy+_y*_L.k};}
 function world_map_surface(_L) {
     if(!variable_global_exists("world_map_cache"))global.world_map_cache={surf:-1,room:-1,w:0,h:0,tag:""};
     var c=global.world_map_cache,w=max(1,round(_L.dw)),h=max(1,round(_L.dh));
-    var tag=w3_level_room() ? w3_level().key+string(w3_on() ? array_length(global.w3.gates_shut) : 0) : ""; // the 3D worlds share one room
+    var tag=w3_level_room() ? w3_level().key+string(w3_on() ? array_length(global.w3.gates_shut) : 0)+(w3g_on() ? "_"+string(w3_level().gen.seed)+"_"+string(w3_level().gen.stage) : "") : ""; // the 3D worlds share one room; a generated map per stage
     if(surface_exists(c.surf) && c.room==room && c.w==w && c.h==h && c.tag==tag)return c.surf;
     if(surface_exists(c.surf))surface_free(c.surf);
     c.surf=surface_create(w,h);c.room=room;c.w=w;c.h=h;c.tag=tag;
@@ -65,6 +68,7 @@ function world_map_surface(_L) {
             for(var r=0;r<K2.wrows;r++){var c0=-1;for(var q=0;q<=K2.wcols;q++){var on=q<K2.wcols && buffer_peek(K2.wgrid,r*K2.wcols+q,buffer_u8)>0;if(on && c0<0)c0=q;else if(!on && c0>=0){draw_rectangle(c0*cs,r*cs,q*cs,(r+1)*cs,false);c0=-1;}}}
         }
         draw_set_alpha(1);
+        if(variable_struct_exists(L2,"gen")){var P=L2.gen.paths;draw_set_color(wet ? make_color_rgb(96,140,150) : make_color_rgb(150,138,112));for(var i=0;i<array_length(P);i++){var e=P[i];draw_line_width(e[0]*k,e[1]*k,e[2]*k,e[3]*k,max(1.5,e[4]*k*.8));}} // the paths of a generated map
         draw_set_color(make_color_rgb(168,170,152));draw_rectangle(a[0]*k,a[1]*k,a[2]*k,a[3]*k,false);
         draw_set_color(make_color_rgb(40,48,60));
         for(var i=0;i<array_length(L2.boxes);i++){var e=L2.boxes[i];draw_rectangle(e[0]*k,e[1]*k,max(e[0]*k+1,e[2]*k),max(e[1]*k+1,e[3]*k),false);}
@@ -98,6 +102,10 @@ function world_map_icon(_kind,_x,_y,_s=1) {
         case "goal":draw_set_color(make_color_rgb(40,30,10));draw_triangle(_x,_y-11*_s,_x-11*_s,_y,_x+11*_s,_y,false);draw_triangle(_x-11*_s,_y,_x+11*_s,_y,_x,_y+11*_s,false);draw_set_color(make_color_rgb(250,200,40));draw_triangle(_x,_y-9*_s,_x-9*_s,_y,_x+9*_s,_y,false);draw_triangle(_x-9*_s,_y,_x+9*_s,_y,_x,_y+9*_s,false);draw_set_color(c_black);draw_rectangle(_x-1*_s,_y-5*_s,_x+1*_s,_y+1*_s,false);draw_rectangle(_x-1*_s,_y+3*_s,_x+1*_s,_y+5*_s,false);break;
         case "player":draw_set_color(make_color_rgb(250,250,255));draw_circle(_x,_y,7*_s,false);draw_set_color(make_color_rgb(60,140,240));draw_circle(_x,_y,5*_s,false);draw_triangle(_x-5*_s,_y+7*_s,_x+5*_s,_y+7*_s,_x,_y+14*_s,false);break;
         case "marker":draw_sprite(spr_ui_marker,0,round(_x),round(_y)+8);break; // the first colour, its foot under the middle of the row
+        // events of the generated maps (K73): arena (ring), wave circle (rings), the way down (arch); grey when done
+        case "arena":case "arena_done":draw_set_color(_kind=="arena" ? make_color_rgb(150,56,44) : make_color_rgb(120,116,110));draw_circle(_x,_y,8*_s,false);draw_set_color(_kind=="arena" ? make_color_rgb(250,206,140) : make_color_rgb(190,186,176));draw_circle(_x,_y,4*_s,false);break;
+        case "wave":case "wave_done":draw_set_color(_kind=="wave" ? make_color_rgb(48,140,166) : make_color_rgb(120,126,130));draw_circle(_x,_y,8*_s,false);draw_set_color(_kind=="wave" ? make_color_rgb(190,236,246) : make_color_rgb(196,200,204));draw_circle(_x,_y,5*_s,true);draw_circle(_x,_y,2*_s,false);break;
+        case "portal":case "portal_open":draw_set_color(make_color_rgb(110,72,160));draw_rectangle(_x-7*_s,_y-9*_s,_x+7*_s,_y+7*_s,false);draw_set_color(_kind=="portal_open" ? make_color_rgb(220,190,255) : make_color_rgb(34,24,44));draw_rectangle(_x-4*_s,_y-5*_s,_x+4*_s,_y+7*_s,false);break;
         case "fog":draw_set_color(make_color_rgb(214,204,180));draw_rectangle(_x-7*_s,_y-5*_s,_x+7*_s,_y+5*_s,false);draw_set_color(make_color_rgb(180,170,146));draw_rectangle(_x-7*_s,_y-5*_s,_x+7*_s,_y+5*_s,true);break;
     }
 }
@@ -128,6 +136,7 @@ function world_map_draw() {
         var q=world_map_point(L,o.x,o.y);world_map_icon(o.kind,q.x,q.y,1.1);
         if(o.done){draw_set_color(mv3_col("green"));draw_line_width(q.x+6,q.y+6,q.x+9,q.y+10,2);draw_line_width(q.x+9,q.y+10,q.x+15,q.y+2,2);}
     }
+    mev_map_icons(L.ox,L.oy,L.k,1.1); // events and the way down of a generated map, once found
     var goal=world_map_goal();
     if(is_struct(goal)){var q=world_map_point(L,goal.x,goal.y);world_map_icon("goal",q.x,q.y,1.2);mv3_text(q.x,q.y+14,goal.label,mv3_col("ink"),.8,fa_center);}
     var M=map_markers();for(var i=0;i<array_length(M);i++){var q=world_map_point(L,M[i].x,M[i].y);map_marker_draw(M[i],q.x,q.y);} // the player's own marks over the goal
@@ -136,6 +145,7 @@ function world_map_draw() {
     var lx=L.legend.x,ly=L.legend.y,lw=L.legend.w,lh=L.legend.h;
     mv3_card(lx,ly,lw,lh);
     var legend=[["player","Spieler"],["goal","Ziel"],["chest","Truhe"],["ruin","Ruine (optional)"],["guard","Waechter (optional)"],["marker","Marker"],["fog","Unerkundetes Gebiet"]];
+    if(w3g_on())array_push(legend,["arena","Arena"],["wave","Wellenkreis"],["portal_open","Weg zur naechsten Etage"]);
     for(var i=0;i<array_length(legend);i++){world_map_icon(legend[i][0],lx+24,ly+22+i*21,.8);mv3_text(lx+42,ly+14+i*21,legend[i][1],mv3_col("ink"),.82);}
     // run statistics, bottom right (concept: stays at its place); without the count of spell casts since 06.12.2026 (user, play test 21)
     var t=run_totals(),sw=L.stats.w,sh=L.stats.h,sx=L.stats.x,sy=L.stats.y;

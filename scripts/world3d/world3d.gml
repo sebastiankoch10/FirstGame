@@ -39,6 +39,9 @@ function w3_level() {
     if(is_undefined(global.w3_data))global.w3_data=w3_world_data(w3_level_key());
     return global.w3_data;
 }
+/// Side of the land of the running world: 4096 for the floor plans of Codex, more for a generated map (scripts/w3_gen).
+/// The room is as large as the largest map; ground map, water map, world map and the places of a run span this.
+function w3_size() {var L=w3_level();return variable_struct_exists(L,"size") ? L.size : 4096;}
 /// Is a 3D world running in this room?
 function w3_on() {return variable_global_exists("w3") && is_struct(global.w3) && global.w3.on && room==RoomWorld3D;}
 /// The room of the 3D levels (shadows, collision and enemies follow the forest rules there).
@@ -163,9 +166,11 @@ function w3_room_start() {
     global.w3_draw=false;global.w3_fx=false;global.w3_nav_on=false;
     if(variable_global_exists("w3") && is_struct(global.w3))w3_free();
     global.w3=undefined;
-    global.w3_data=w3_world_data(w3_level_key()); // the world of the chosen level
+    // the world of the chosen level: a map generated for this run and stage (scripts/w3_gen, K73) or the floor plan
+    global.w3_data=(w3_level_room() && w3_level_key()!="" && w3g_enabled()) ? w3g_world(w3_level_key()) : w3_world_data(w3_level_key());
     if(!w3_level_room())return;
     var L=w3_level();
+    if(variable_struct_exists(L,"gen") && instance_exists(ObjectPlayer)){ObjectPlayer.x=L.start[0];ObjectPlayer.y=L.start[1];} // the start of the generated map
     vertex_format_begin();vertex_format_add_position_3d();vertex_format_add_normal();vertex_format_add_colour();vertex_format_add_texcoord();
     var fmt=vertex_format_end(),vb=vertex_create_buffer();
     var sf=surface_create(4,4);surface_set_target(sf);draw_clear(c_white);surface_reset_target();
@@ -298,10 +303,12 @@ function w3_water_round(_x,_y,_r) {
 /// matrix (place, rotation about the vertical, scale per axis) and a cell of the grid the view picks from (w3_visible).
 #macro W3_CELL 256
 function w3_kit_load(_fmt,_white) {
-    var dir=working_directory+"world3d/"+w3_level().key+"/",fn=dir+"kit.json";
+    var dir=working_directory+"world3d/"+w3_level().key+"/",fn=dir+"kit.json",L=w3_level(),GN=variable_struct_exists(L,"gen") ? L.gen : undefined;
     if(!file_exists(fn))return undefined;
-    var b=buffer_load(fn),txt=buffer_read(b,buffer_text);buffer_delete(b);
-    var k=json_parse(txt),out={pieces:[],names:[],sprites:[],tex:{},spr:{},vbs:[],stone:_white,net:[],lights:[],flames:[],n:0,pm:[],pp:[],pf:[],px:[],py:[],cells:[],cols:0,rows:0,idx:{},flag:[],
+    var k;
+    if(is_struct(GN) && is_struct(GN.kit))k=GN.kit; // a generated map read the kit already (scripts/w3_gen)
+    else {var b=buffer_load(fn),txt=buffer_read(b,buffer_text);buffer_delete(b);k=json_parse(txt);}
+    var out={pieces:[],names:[],sprites:[],tex:{},spr:{},vbs:[],stone:_white,net:[],lights:[],flames:[],n:0,pm:[],pp:[],pf:[],px:[],py:[],cells:[],cols:0,rows:0,idx:{},flag:[],
         marks:[],isles:[],gates:[],sites:{},holes:[],deep:[],ground:undefined,wmask:-1,wspr:-1,wuv:[0,0,0,0],wgrid:-1,wcols:0,wrows:0,wcell:1};
     for(var i=0;i<array_length(k.pieces);i++) {
         var src=k.pieces[i].parts,opaque=[],over=[];
@@ -318,7 +325,7 @@ function w3_kit_load(_fmt,_white) {
     var st=w3_kit_texture(out,dir,k.stone);if(st!=-1)out.stone=st;
     for(var i=0;i<array_length(k.net);i++){var t=w3_kit_texture(out,dir,k.net[i]);if(t!=-1)array_push(out.net,t);}
     // instances: 9 numbers each (piece, x, y, z, rotation as in Blender, scale x, y, z, flags)
-    var P=k.place,n=array_length(P) div 9,C=W3_CELL,cols=ceil(room_width/C),rows=ceil(room_height/C),cells=array_create(cols*rows);
+    var P=is_struct(GN) ? w3g_kit_place(k,out,GN) : k.place,n=array_length(P) div 9,C=W3_CELL,cols=ceil(room_width/C),rows=ceil(room_height/C),cells=array_create(cols*rows);
     for(var i=0;i<cols*rows;i++)cells[i]=[];
     var pm=array_create(n),pp=array_create(n),pf=array_create(n),px=array_create(n),py=array_create(n);
     for(var i=0;i<n;i++) {
@@ -329,8 +336,11 @@ function w3_kit_load(_fmt,_white) {
         array_push(cells[clamp(floor(P[o+2]/C),0,rows-1)*cols+clamp(floor(P[o+1]/C),0,cols-1)],i);
     }
     out.n=n;out.pm=pm;out.pp=pp;out.pf=pf;out.px=px;out.py=py;out.cells=cells;out.cols=cols;out.rows=rows;
-    for(var i=0;i+3<array_length(k.lights);i+=4)array_push(out.lights,[k.lights[i],k.lights[i+1],k.lights[i+2],k.lights[i+3]]);
-    for(var i=0;i+3<array_length(k.flames);i+=4)array_push(out.flames,[k.flames[i],k.flames[i+1],k.flames[i+2],k.flames[i+3]]);
+    if(is_struct(GN)){out.lights=w3g_kit_marks(k.lights,GN,GN.lights);out.flames=w3g_kit_marks(k.flames,GN,GN.flames);}
+    else {
+        for(var i=0;i+3<array_length(k.lights);i+=4)array_push(out.lights,[k.lights[i],k.lights[i+1],k.lights[i+2],k.lights[i+3]]);
+        for(var i=0;i+3<array_length(k.flames);i+=4)array_push(out.flames,[k.flames[i],k.flames[i+1],k.flames[i+2],k.flames[i+3]]);
+    }
     // what a world adds (build_kit.py): closures of the gates, the pieces of the places of a run, openings in the
     // ground, water below the floor, the ground of a world without slabs (atlas of its materials and map of their
     // cover; the atlas sprite need not fill its texture, so its uvs go into the numbers), the water map
@@ -338,23 +348,32 @@ function w3_kit_load(_fmt,_white) {
     if(variable_struct_exists(k,"sites"))out.sites=k.sites;
     if(variable_struct_exists(k,"holes"))out.holes=k.holes;
     if(variable_struct_exists(k,"deep"))out.deep=k.deep;
+    if(is_struct(GN)) { // a generated map: what lies in the boss block moves with it, the rest is left out
+        var X=GN.src,ga=[],ho=[];
+        for(var i=0;i<array_length(out.gates);i++){var c=out.gates[i];array_push(ga,[c[0],c[1],c[2]+GN.dx,c[3]+GN.dy,c[4]]);}
+        for(var i=0;i<array_length(out.holes);i++){var h=out.holes[i];if(h[2]>X[0] && h[0]<X[2] && h[3]>X[1] && h[1]<X[3])array_push(ho,[h[0]+GN.dx,h[1]+GN.dy,h[2]+GN.dx,h[3]+GN.dy]);}
+        out.gates=ga;out.holes=ho;
+        if(array_length(out.deep)==5){var d=out.deep;out.deep=(d[2]>X[0] && d[0]<X[2] && d[3]>X[1] && d[1]<X[3]) ? [d[0]+GN.dx,d[1]+GN.dy,d[2]+GN.dx,d[3]+GN.dy,d[4]] : [];}
+    }
     if(variable_struct_exists(k,"ground")) {
         var g=k.ground,at=w3_kit_texture(out,dir,g.atlas),mp=w3_kit_texture(out,dir,g.map);
+        if(at!=-1 && mp!=-1 && is_struct(GN)){var gs=w3g_ground(out,dir,g,GN);array_push(out.sprites,gs);out.spr[$ "gen_ground"]=gs;mp=sprite_get_texture(gs,0);} // the painted map of the generated land
         if(at!=-1 && mp!=-1) {
             var uv=sprite_get_uvs(out.spr[$ g.atlas],0),ur=uv[2]-uv[0],vr=uv[3]-uv[1];
-            var mv=sprite_get_uvs(out.spr[$ g.map],0);
+            var mv=sprite_get_uvs(is_struct(GN) ? out.spr[$ "gen_ground"] : out.spr[$ g.map],0);
             var gc=variable_struct_exists(g,"cols") ? g.cols : 1; // tiles in a grid of gc columns (build_kit.py)
             out.ground={atlas:at,map:mp,layers:g.layers,tile:g.tile,a0:uv[0]+g.gutter/g.w*ur,au:g.size/g.w*ur,a1:uv[1]+g.gutter/g.h*vr,av:g.size/g.h*vr,step:(g.size+2*g.gutter)/g.h*vr,
                 ustep:(g.size+2*g.gutter)/g.w*ur,cols:gc,
-                muv:[mv[0],mv[1],(mv[2]-mv[0])/room_width,(mv[3]-mv[1])/room_height]};
+                muv:[mv[0],mv[1],(mv[2]-mv[0])/w3_size(),(mv[3]-mv[1])/w3_size()]};
         }
     }
-    if(variable_struct_exists(k,"water")) {
+    if(variable_struct_exists(k,"water") && !is_struct(GN)) { // a generated map has no pools
         var wa=k.water,gf=dir+wa.grid;
         out.wmask=w3_kit_texture(out,dir,wa.mask);
-        if(out.wmask!=-1){out.wspr=out.spr[$ wa.mask];var mv=sprite_get_uvs(out.wspr,0);out.wuv=[mv[0],mv[1],(mv[2]-mv[0])/room_width,(mv[3]-mv[1])/room_height];}
+        if(out.wmask!=-1){out.wspr=out.spr[$ wa.mask];var mv=sprite_get_uvs(out.wspr,0);out.wuv=[mv[0],mv[1],(mv[2]-mv[0])/w3_size(),(mv[3]-mv[1])/w3_size()];}
         if(file_exists(gf)){out.wgrid=buffer_load(gf);out.wcols=wa.cols;out.wrows=wa.rows;out.wcell=wa.cell;}
     }
+    if(is_struct(GN))GN.kit=undefined; // the parsed file is not needed any more
     return out;
 }
 /// A piece of the kit placed while the level runs (the places of a run, run_progress_w3_build): it joins the lists of
@@ -755,7 +774,7 @@ function w3_shade_build() {
     gpu_set_blendmode(bm_normal);
     // green: where the water lies, from the water map of the kit (a data texture, not an effect)
     var K=W.kit;
-    if(is_struct(K) && K.wspr!=-1){gpu_set_colorwriteenable(false,true,false,false);draw_sprite_stretched(K.wspr,0,0,0,room_width*k,room_height*k);}
+    if(is_struct(K) && K.wspr!=-1){gpu_set_colorwriteenable(false,true,false,false);draw_sprite_stretched(K.wspr,0,0,0,w3_size()*k,w3_size()*k);}
     gpu_set_colorwriteenable(true,true,true,true);surface_reset_target();
     gpu_set_blendenable(false);gpu_set_texfilter(true);fx_blur(a,b,1.4);gpu_set_blendenable(true);
     surface_free(b);W.shade=a;

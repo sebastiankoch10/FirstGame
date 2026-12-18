@@ -1840,7 +1840,7 @@ function ft_controller_tick() {
                 // the minimap
                 var G=hud_minimap_geometry();global.ft_mx=hud_gx(G.ox+G.dw/2);global.ft_my=hud_gy(G.oy+G.dh/2); // the map lies on the HUD grid since K55
                 global.ft_mouse_press=mb_left;pl.mouse_move_armed=true;hud_minimap_step();
-                var M2=map_markers(),ok=array_length(M2)==1 && abs(M2[0].x-room_width/2)<2/G.k && abs(M2[0].y-room_height/2)<2/G.k && !pl.mouse_move_armed;
+                var M2=map_markers(),ok=array_length(M2)==1 && abs(M2[0].x-map_land_w()/2)<2/G.k && abs(M2[0].y-map_land_h()/2)<2/G.k && !pl.mouse_move_armed;
                 global.ft_mouse_press=mb_right;hud_minimap_step();global.ft_mouse_press=-1;
                 ft_check(ok && array_length(map_markers())==0,"minimap: a left click sets a marker at that place of the level (the hero does not walk there), a right click removes it");
                 // the arrow at the edge of the screen, the level the markers belong to

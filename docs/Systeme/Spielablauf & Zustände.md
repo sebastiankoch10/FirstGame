@@ -1,6 +1,6 @@
 ---
 tags: [system, ablauf]
-updated: 2026-12-11
+updated: 2026-12-18
 ---
 # Spielablauf & Zustände
 
@@ -22,7 +22,7 @@ Zentrale Schleife und Spielzustände. Sie legt fest, was in welchem Frame läuft
   - `texture_warmup_finish` (`ObjectController/Create_0`) lädt beim Run-Start den Rest nach (Log `TEXTURE_PREFETCH ms … pages n of 20`).
   - Gemessen: alle Seiten nach 161 Menübildern. Beim Run-Start 0 ms statt 5,1 s, im Kampf kein Entpacken mehr. Das längste Menübild dauert etwa 0,55 s, das Menü ruckelt also in den ersten Sekunden spürbar.
   - Die Levelgruppen lädt `level_world_create`. Vorher entpackte GameMaker die bz2-Seiten erst beim ersten Gebrauch mitten im Kampf, mit Einzelbildern bis etwa 350 ms. Die Levelgruppen `Level_Swamp` und `Level_Ashfrost` lädt `level_world_create`.
-- `scripts/reset_round`: setzt alles für einen neuen Run zurück (Klassenwerte, Talente, Ausrüstung, Bosse, Level-Schwierigkeit).
+- `scripts/reset_round`: setzt alles für einen neuen Run zurück (Klassenwerte, Talente, Ausrüstung, Bosse, Level-Schwierigkeit; seit K73 Etage und Ereignisse, `mev_reset`).
 - `objects/ObjectRender` (persistent, vom Hauptmenü erzeugt): Raumstart setzt Ansicht und GUI-Größe, Post-Draw gibt die Welt-Surface pixelgenau aus ([[Rendering & Pixelraster]]).
 - Globale Zustände: `global.game_paused`, `normal_pause_active`, `levelup_active`, `chest_collected`, `talent_menu_active`, `game_over`, `round_active`.
 - **Level-Ende (seit 27.11., nur Wald):** `dwp_level_complete` setzt `global.level_complete` und nutzt den Game-Over-Pfad (`round_menu_draw` zeigt „WALD BEZWUNGEN“ mit Zeit, Gegnern und Bossen; Auswahl Neustart oder Hauptmenü). `reset_round` setzt den Weltverlauf zurück (`dwp_reset`).

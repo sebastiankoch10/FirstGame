@@ -252,7 +252,7 @@ function pause_row_pitch(_count) {var ui=pause_geometry(),bottom=display_get_gui
 /// its land fitted to the square, the unexplored part dark, the found places, the goal, the dropped gear, the hero's
 /// pin with his view and the markers (scripts/map_markers); a left click sets a marker, a right click removes one.
 function hud_minimap_geometry() {
-    var c=hud_corner(),s=c.size-4,k=min(s/room_width,s/room_height),dw=room_width*k,dh=room_height*k;
+    var c=hud_corner(),s=c.size-4,lw=map_land_w(),lh=map_land_h(),k=min(s/lw,s/lh),dw=lw*k,dh=lh*k;
     return {x:c.mx,y:c.my,size:c.size,k:k,ox:c.mx+(c.size-dw)/2,oy:c.my+(c.size-dh)/2,dw:dw,dh:dh};
 }
 function hud_minimap_hit(_x,_y) {
@@ -292,6 +292,7 @@ function hud_minimap() {
         hud_minimap_fog(G);
         var p=run_progress();
         if(p.room==room)for(var i=0;i<array_length(p.pois);i++){var o=p.pois[i];if(o.found)world_map_icon(o.kind,G.ox+o.x*G.k,G.oy+o.y*G.k,.34);}
+        mev_map_icons(G.ox,G.oy,G.k,.34);
         var goal=world_map_goal();if(is_struct(goal))world_map_icon("goal",G.ox+goal.x*G.k,G.oy+goal.y*G.k,.38);
     }
     draw_set_alpha(1);equipment_minimap_draw(G.ox,G.oy,G.k);
@@ -304,10 +305,10 @@ function hud_minimap() {
     draw_line(xx,yy+size-k,xx,yy+size);draw_line(xx,yy+size,xx+k,yy+size);draw_line(xx+size-k,yy+size,xx+size,yy+size);draw_line(xx+size,yy+size-k,xx+size,yy+size);
     var r=combat_view_rect();
     draw_set_alpha(0.4);draw_set_color(make_color_rgb(179,200,194));
-    draw_rectangle(G.ox+max(0,r.left)*G.k,G.oy+max(0,r.top)*G.k,G.ox+min(room_width,r.right)*G.k,G.oy+min(room_height,r.bottom)*G.k,true);
+    draw_rectangle(G.ox+max(0,r.left)*G.k,G.oy+max(0,r.top)*G.k,G.ox+min(map_land_w(),r.right)*G.k,G.oy+min(map_land_h(),r.bottom)*G.k,true);
     draw_set_alpha(1);
     if(lvl){var M=map_markers();for(var i=0;i<array_length(M);i++)map_marker_draw(M[i],clamp(G.ox+M[i].x*G.k,G.x+6,G.x+G.size-6),clamp(G.oy+M[i].y*G.k,G.y+12,G.y+G.size-1),true);} // inside the frame
-    world_map_icon("player",G.ox+clamp(pl.x,0,room_width)*G.k,G.oy+clamp(pl.y,0,room_height)*G.k-2,.34); // the pin of the world map
+    world_map_icon("player",G.ox+clamp(pl.x,0,map_land_w())*G.k,G.oy+clamp(pl.y,0,map_land_h())*G.k-2,.34); // the pin of the world map
     draw_set_alpha(1);draw_set_color(c_white);
 }
 

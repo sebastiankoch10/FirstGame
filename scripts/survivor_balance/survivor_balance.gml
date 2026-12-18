@@ -162,9 +162,9 @@ function population_step(_spawner,_dt) {
     }
     if(!is_struct(enc))horde_event_step(_spawner);
     var minute=global.round_seconds/60;
-    global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+minute*0.07);
+    global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+minute*0.07)*w3g_stage_factor(); // deeper stages of a generated map (K73)
     global.horde_speed_k=horde_config().speed; // enemies 1.1 (03.12.2026), 1.485 since 04.12.2026 (user: +35 %), read in enemy_pursue
-    global.monster_damage_multiplier=global.base_monster_damage_multiplier*(1+minute*0.06);
+    global.monster_damage_multiplier=global.base_monster_damage_multiplier*(1+minute*0.06)*w3g_stage_factor();
     elite_guards_refresh(); // guarding elites protect their neighbours (scripts/survivor_balance, elite_guard_factor)
     global.population_metrics=population_counts();
     global.population_metrics.minimum=profile.minimum;global.population_metrics.cap=_spawner.runtime_cap;
@@ -179,6 +179,7 @@ function progression_config() {static cfg={first:[1,16,24],early_end:14,early_ba
 /// the arena, pause between waves in seconds, clear: free distance around the line player-boss}.
 function population_encounter() {
     if(variable_global_exists("population_encounter_off") && global.population_encounter_off)return undefined; // tests compare with the old refill
+    var a=mev_population();if(is_struct(a))return a; // an arena of a generated map: only its guardian (scripts/map_events)
     return dwp_population();
 }
 /// Encounter mode (user order 29.11.2026): no steady refill. At most `cap` enemies live; a new wave only comes when the

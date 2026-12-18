@@ -13,6 +13,7 @@ function run_progress_config() {
     static c={reveal:520,discover:380,margin:320,start_gap:700,gap:420,chests:2,ruins:2,guards:2,altars:2,springs:1,shrines:1,camps:2,regions:[4,3],
         ruin_radius:95,ruin_seconds:1.5,ruin_particles:8,guard_escorts:3,clearing:150,
         altar_seconds:60,altar_haste:.3,altar_move:.2,shrine_particles:16,
+        gen_counts:[3,2,3,2,2,2,2], // places of a generated map (K73): chests, ruins, guards, altars, springs, shrines, camps
         goals:2,goal_xp:600,kill_goal:400,particle_goal:300}; // goal_xp: experience of the account for a goal (a run gives no talent points since 30.11.2026)
     return c;
 }
@@ -112,16 +113,17 @@ function run_progress_w3_sites(_K) {
 function run_progress_place() {
     var p=run_progress(),c=run_progress_config(),pl=ObjectPlayer,kinds=[];
     p.placed=true;p.room=room;p.pois=[];
-    p.cols=ceil(room_width/RP_CELL);p.rows=ceil(room_height/RP_CELL);p.explored=array_create(p.cols*p.rows,false);
+    p.cols=ceil(map_land_w()/RP_CELL);p.rows=ceil(map_land_h()/RP_CELL);p.explored=array_create(p.cols*p.rows,false);
+    if(w3g_on()){run_progress_place_gen(p,c);return;} // a generated map offers its clearings (scripts/w3_gen)
     repeat(c.chests)array_push(kinds,"chest");repeat(c.ruins)array_push(kinds,"ruin");repeat(c.guards)array_push(kinds,"guard");
     repeat(c.altars)array_push(kinds,"altar");repeat(c.springs)array_push(kinds,"spring");repeat(c.shrines)array_push(kinds,"shrine");repeat(c.camps)array_push(kinds,"camp");
     // one place per region of the map (4 x 3), the kinds shuffled with the run's own generator: something everywhere
     for(var k=array_length(kinds)-1;k>0;k--){var j=floor(run_progress_rand()*(k+1)),tk=kinds[k];kinds[k]=kinds[j];kinds[j]=tk;}
-    var rc=c.regions[0],rr=c.regions[1],rw=(room_width-2*c.margin)/rc,rh=(room_height-2*c.margin)/rr;
+    var lw=map_land_w(),lh=map_land_h(),rc=c.regions[0],rr=c.regions[1],rw=(lw-2*c.margin)/rc,rh=(lh-2*c.margin)/rr;
     for(var k=0;k<array_length(kinds);k++) {
         var reg=k mod (rc*rr),gx=c.margin+(reg mod rc)*rw,gy=c.margin+(reg div rc)*rh;
         for(var tries=0;tries<500;tries++) {
-            var wide=tries>=250,xx=wide ? c.margin+run_progress_rand()*(room_width-2*c.margin) : gx+run_progress_rand()*rw,yy=wide ? c.margin+run_progress_rand()*(room_height-2*c.margin) : gy+run_progress_rand()*rh; // a full region lets the place move elsewhere
+            var wide=tries>=250,xx=wide ? c.margin+run_progress_rand()*(lw-2*c.margin) : gx+run_progress_rand()*rw,yy=wide ? c.margin+run_progress_rand()*(lh-2*c.margin) : gy+run_progress_rand()*rh; // a full region lets the place move elsewhere
             xx=round(xx);yy=round(yy); // test the spot as it is stored, so every distance below holds for it exactly (flaky map check 08.12.)
             if(point_distance(xx,yy,pl.x,pl.y)<c.start_gap)continue;
             var near=false;for(var j=0;j<array_length(p.pois);j++)if(point_distance(xx,yy,p.pois[j].x,p.pois[j].y)<c.gap)near=true;
@@ -132,7 +134,19 @@ function run_progress_place() {
     }
     run_progress_pick_goals();
 }
-/// Two goals of the run, drawn from the pool with the run's own generator.
+/// Places of a generated map (K73): on the clearings its generator left off the paths, three times the area of a
+/// floor plan, so more of each kind (gen_counts); the kinds shuffled with the run's own generator.
+function run_progress_place_gen(_p,_c) {
+    var S=w3_level().gen.sites,kinds=[],n=_c.gen_counts;
+    repeat(n[0])array_push(kinds,"chest");repeat(n[1])array_push(kinds,"ruin");repeat(n[2])array_push(kinds,"guard");repeat(n[3])array_push(kinds,"altar");
+    repeat(n[4])array_push(kinds,"spring");repeat(n[5])array_push(kinds,"shrine");repeat(n[6])array_push(kinds,"camp");
+    for(var k=array_length(kinds)-1;k>0;k--){var j=floor(run_progress_rand()*(k+1)),tk=kinds[k];kinds[k]=kinds[j];kinds[j]=tk;}
+    for(var k=0;k<min(array_length(kinds),array_length(S));k++)array_push(_p.pois,{kind:kinds[k],x:S[k][0],y:S[k][1],found:false,done:false,t:0,inst:noone,built:false});
+    run_progress_pick_goals();
+}
+/// Two goals of the run, drawn from the pool with the run's own generator. On a generated map they are the tasks of
+/// the stage (the way down opens when both are done, scripts/map_events), counted from the start of the stage (base),
+/// and the arenas and wave circles of the map join the pool.
 function run_progress_pick_goals() {
     var p=run_progress(),c=run_progress_config(),pool=[
         {id:"guard",text:"Besiege die Elite-Wache.",target:1},
@@ -141,10 +155,12 @@ function run_progress_pick_goals() {
         {id:"explore",text:"Erkunde vier Orte (Ruine, Altar, Quelle, Schrein, Lager).",target:4},
         {id:"kills",text:"Besiege "+string(c.kill_goal)+" Monster.",target:c.kill_goal},
         {id:"particles",text:"Sammle "+string(c.particle_goal)+" Elementarpartikel.",target:c.particle_goal}];
+    if(mev_has("arena"))array_push(pool,{id:"arena",text:"Bezwinge eine Arena.",target:1});
+    if(mev_has("wave"))array_push(pool,{id:"wave",text:"Halte einen Wellenkreis.",target:1});
     p.goals=[];
     while(array_length(p.goals)<c.goals && array_length(pool)>0) {
         var i=min(array_length(pool)-1,floor(run_progress_rand()*array_length(pool)));
-        var g=pool[i];g.progress=0;g.done=false;array_push(p.goals,g);array_delete(pool,i,1);
+        var g=pool[i];g.progress=0;g.done=false;g.base=(g.id=="kills" || g.id=="particles") ? run_progress_goal_value(g.id) : 0;array_push(p.goals,g);array_delete(pool,i,1);
     }
 }
 function run_progress_goal_value(_id) {
@@ -152,6 +168,7 @@ function run_progress_goal_value(_id) {
     switch(_id) {
         case "kills":return global.run_kills;
         case "particles":return run_totals().particles;
+        case "arena":case "wave":return mev_done(_id);
         case "explore":for(var i=0;i<array_length(p.pois);i++)if(run_progress_explore_kind(p.pois[i].kind) && p.pois[i].done)n++;return n;
         default:for(var i=0;i<array_length(p.pois);i++)if(p.pois[i].kind==_id && p.pois[i].done)n++;return n;
     }
@@ -192,9 +209,10 @@ function run_progress_step(_dt) {
     }
     for(var g=0;g<array_length(p.goals);g++) {
         var goal=p.goals[g];if(goal.done)continue;
-        goal.progress=min(goal.target,run_progress_goal_value(goal.id));
+        goal.progress=min(goal.target,run_progress_goal_value(goal.id)-(variable_struct_exists(goal,"base") ? goal.base : 0));
         if(goal.progress>=goal.target){goal.done=true;savegame_xp_add(c.goal_xp);feedback_toast_add("Ziel erfuellt: "+goal.text+" (+"+string(c.goal_xp)+" Erfahrung)",make_color_rgb(150,226,150));fg_sfx("level_up");}
     }
+    mev_step(_dt); // arenas, wave circles and the way down of a generated map (scripts/map_events)
 }
 /// Elite guard: a strong elite with escorts from the level's own enemy pool. Since 07.12.2026 the elite is the
 /// guardian of the place (scripts/guardians): no traits, no leap; the group rests until it is harmed.

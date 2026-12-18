@@ -24,8 +24,22 @@ function gp_mouse_y() {return instance_exists(ObjectPlayer) ? ObjectPlayer.y : 0
 function gp_gui_x(_device) {return -100;}
 function gp_gui_y(_device) {return -100;}
 function wp_show_error(_msg,_abort=false) {show_debug_message("WORLD_EXCEPTION show_error "+string(_msg));throw string(_msg);}
-function wp_gui_capture_begin() {}
-function wp_gui_capture_end() {}
+/// Pictures of the generated maps (K73): the world under the GUI as the run shows it (3D world plus pixel layer).
+function wp_gui_capture_begin() {
+    if(!variable_global_exists("wp_shot") || global.wp_shot=="")return;
+    var gw=display_get_gui_width(),gh=display_get_gui_height();
+    global.wp_surface=surface_create(gw,gh);surface_set_target(global.wp_surface);draw_clear_alpha(c_black,1);
+    if(!world_map_active()) {
+        if(w3_on() && surface_exists(global.w3.out))draw_surface_stretched(global.w3.out,0,0,gw,gh);
+        gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface_stretched(application_surface,0,0,gw,gh);gpu_set_blendmode(bm_normal);
+        hud_draw();
+    } else world_map_draw(); // the map is drawn by the overlay; here into the picture
+}
+function wp_gui_capture_end() {
+    if(!variable_global_exists("wp_shot") || global.wp_shot=="" || !surface_exists(global.wp_surface))return;
+    surface_reset_target();surface_save(global.wp_surface,"wpcapture-"+global.wp_shot+".png");
+    draw_surface(global.wp_surface,0,0);surface_free(global.wp_surface);global.wp_shot="";
+}
 function wp_world_capture() {}
 
 function wp_check(_ok,_msg) {
@@ -37,7 +51,7 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["run","still","zigzag","crowd","forest","temple","castle","shrine","shrineway","hydra"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_names=["run","still","zigzag","crowd","forest","temple","castle","shrine","shrineway","hydra","gen_wald","gen_tempel","gen_schrein","gen_nebelgrat"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
     global.wp_move=-1;global.wp_done=false;
 }
 function wp_menu_tick() {
@@ -49,8 +63,11 @@ function wp_menu_tick() {
         wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
     }
     menu_mode="main";menu_activate(0);menu_activate(0);
-    var nm=global.wp_names[global.wp_case];
-    global.wp_stage=1;global.wp_frame=0;menu_activate((string_pos("shrine",nm)==1 || nm=="hydra") ? 2 : (nm=="temple" ? 1 : (nm=="castle" ? 3 : 0))); // "temple": level 2; "shrine..." and "hydra": level 3, the sunken temple; "castle": level 4 (all 3D)
+    var nm=global.wp_names[global.wp_case],gen=string_pos("gen_",nm)==1;
+    // K73: the generated maps; a fixed seed per world, the places of the run on
+    if(gen){global.w3g_force=true;global.run_progress_force=true;global.w3g_seed_override=7001+global.wp_case;}
+    var lv=gen ? (nm=="gen_tempel" ? 1 : (nm=="gen_schrein" ? 2 : (nm=="gen_nebelgrat" ? 3 : 0))) : ((string_pos("shrine",nm)==1 || nm=="hydra") ? 2 : (nm=="temple" ? 1 : (nm=="castle" ? 3 : 0)));
+    global.wp_stage=1;global.wp_frame=0;menu_activate(lv); // "temple": level 2; "shrine..." and "hydra": level 3, the sunken temple; "castle": level 4 (all 3D)
 }
 /// Per-case trackers (reset when a case starts).
 function wp_track_reset() {
@@ -181,6 +198,7 @@ function wp_common_checks(_arrive_limit) {
 }
 function wp_next_case() {
     global.wp_stage=0;global.wp_case++;global.wp_move=-1;global.population_encounter_off=false;dev_cheats().god=false;
+    global.w3g_force=undefined;global.w3g_seed_override=undefined;global.run_progress_force=false;
     if(global.wp_case>=array_length(global.wp_names))global.wp_done=true;
     global.dwp_time_scale=1;
     round_end_to_title();
@@ -558,6 +576,7 @@ function wp_controller_tick() {
             }
             if(f>3600){wp_check(false,"shrine case timed out in phase "+s.phase);wp_next_case();}
         } break;
+        case "gen_wald":case "gen_tempel":case "gen_schrein":case "gen_nebelgrat":wp_gen_case(string_delete(name,1,4),f,pl);break;
         case "shrineway": {
             // The horde finds the gates of the hall (way field of the 3D level): an enemy behind the closed south wall
             // walks round it through the gate to the hero inside.
@@ -716,5 +735,140 @@ function wp_controller_tick() {
                 }
             }
         } break;
+    }
+}
+
+// ---------------- K73: generated maps ----------------
+/// Can the hero walk from where he stands to the free ground nearest to (_x, _y) (way field of the level)?
+function wp_gen_reach(_pl,_x,_y) {
+    var q=wp_w3_free_in([_x-110,_y-110,_x+110,_y+110]);if(!is_array(q))return false;
+    return wp_w3_reach(_pl.x,_pl.y-6,q[0],q[1],-1);
+}
+/// The way points of a generated map: outside every gate of the boss place, every event, the way down, the places.
+function wp_gen_targets(_L) {
+    var G=_L.gen,T=[];
+    for(var i=0;i<array_length(_L.gates);i++){var g=_L.gates[i];array_push(T,["gate "+g[3],g[0]+(g[3]=="W" ? -200 : (g[3]=="O" ? 200 : 0)),g[1]+(g[3]=="N" ? -200 : (g[3]=="S" ? 200 : 0))]);}
+    for(var i=0;i<array_length(G.events);i++)array_push(T,[G.events[i].kind,G.events[i].x,G.events[i].y]);
+    if(is_array(G.portal))array_push(T,["portal",G.portal[0],G.portal[1]+60]);
+    for(var i=0;i<array_length(G.sites);i++)array_push(T,["site",G.sites[i][0],G.sites[i][1]+90]);
+    return T;
+}
+/// A map built without drawing it (another seed): its walls and islands rasterised into cells of 64 with the margin
+/// of a foot, flooded from the start; the names of the way points it cannot reach.
+function wp_gen_flood(_L) {
+    var C=64,n=ceil(_L.size/C),B=array_create(n*n,false),w=_L.walk,pad=24;
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++){var mx=(c+.5)*C,my=(r+.5)*C;if(mx<w[0]+pad || my<w[1]+pad || mx>w[2]-pad || my>w[3]-pad)B[r*n+c]=true;}
+    for(var i=0;i<array_length(_L.boxes);i++){var e=_L.boxes[i];
+        for(var r=max(0,floor((e[1]-pad)/C));r<=min(n-1,floor((e[3]+pad)/C));r++)for(var c=max(0,floor((e[0]-pad)/C));c<=min(n-1,floor((e[2]+pad)/C));c++){var mx=(c+.5)*C,my=(r+.5)*C;if(mx>e[0]-pad && mx<e[2]+pad && my>e[1]-pad && my<e[3]+pad)B[r*n+c]=true;}}
+    for(var i=0;i<array_length(_L.circles);i++){var e=_L.circles[i],rr=e[2]+pad;
+        for(var r=max(0,floor((e[1]-rr)/C));r<=min(n-1,floor((e[1]+rr)/C));r++)for(var c=max(0,floor((e[0]-rr)/C));c<=min(n-1,floor((e[0]+rr)/C));c++)if(point_distance((c+.5)*C,(r+.5)*C,e[0],e[1])<rr)B[r*n+c]=true;}
+    var seen=array_create(n*n,false),s=floor(_L.start[1]/C)*n+floor(_L.start[0]/C),q=[s],qi=0;seen[s]=true;
+    while(qi<array_length(q)){var k=q[qi];qi++;var c=k mod n,r=k div n;
+        if(c>0 && !seen[k-1] && !B[k-1]){seen[k-1]=true;array_push(q,k-1);}
+        if(c<n-1 && !seen[k+1] && !B[k+1]){seen[k+1]=true;array_push(q,k+1);}
+        if(r>0 && !seen[k-n] && !B[k-n]){seen[k-n]=true;array_push(q,k-n);}
+        if(r<n-1 && !seen[k+n] && !B[k+n]){seen[k+n]=true;array_push(q,k+n);}}
+    var T=wp_gen_targets(_L),bad=[];
+    for(var i=0;i<array_length(T);i++) { // reached when a seen cell lies within 110 of the point
+        var ok=false,tc=floor(T[i][1]/C),tr=floor(T[i][2]/C);
+        for(var r=max(0,tr-2);r<=min(n-1,tr+2) && !ok;r++)for(var c=max(0,tc-2);c<=min(n-1,tc+2);c++)if(seen[r*n+c]){ok=true;break;}
+        if(!ok)array_push(bad,T[i][0]);
+    }
+    return bad;
+}
+/// K73 (user 17.12.2026): a generated map of the world _key, its ways, an arena, a wave circle and the way down to
+/// stage 2. The last world also builds 20 maps per world without drawing them and floods each.
+function wp_gen_case(_key,_f,_pl) {
+    if(_f==3 && echoice_active())echoice_take(0); // no choice of an element left open by the case before
+    if(_f==4) {
+        var L=w3_level(),K=global.w3.kit,G=L.gen;
+        wp_check(w3g_on() && L.key==_key && L.size==W3G_SIZE && room_width>=W3G_SIZE,_key+": the map is generated for this run ("+L.key+", "+string(L.size)+")");
+        wp_check(is_struct(K) && K.n>900,_key+": the kit stands on it ("+(is_struct(K) ? string(K.n) : "no kit")+" pieces)");
+        wp_check(point_distance(_pl.x,_pl.y,L.start[0],L.start[1])<2 && !w3_blocked(_pl.x,_pl.y,24),_key+": the hero starts on free ground at the start of the map");
+        var na=0,nw=0;for(var i=0;i<array_length(G.events);i++){if(G.events[i].kind=="arena")na++;else nw++;}
+        wp_check(na==2 && nw==2 && is_array(G.portal) && array_length(G.sites)>=12,_key+": two arenas, two wave circles, the way down and the places ("+string(na)+"/"+string(nw)+", "+string(array_length(G.sites))+" places)");
+        var a=L.arena;wp_check(a[0]>=G.block[0] && a[2]<=G.block[2] && a[3]<=W3G_Z && w3_floor_z((a[0]+a[2])*.5,(a[1]+a[3])*.5)==-a[4],_key+": the boss place of the floor plan stands in the boss zone (top row)");
+        global.wp_gen={arena:-1,wave:-1,seed:G.seed};
+    }
+    if(_f==5)global.wp_shot="gen-"+_key+"-start";
+    if(_f==6) { // from the start to every gate of the boss place, every event, the way down and every place of the run
+        var T=wp_gen_targets(w3_level()),bad=[];
+        for(var i=0;i<array_length(T);i++)if(!wp_gen_reach(_pl,T[i][1],T[i][2]))array_push(bad,T[i][0]);
+        wp_check(array_length(bad)==0,_key+": every goal of the map can be walked to from the start ("+string(array_length(T)-array_length(bad))+"/"+string(array_length(T))+(array_length(bad)>0 ? ", not: "+string(bad) : "")+")");
+        var p=run_progress();wp_check(p.placed && array_length(p.pois)>=12,_key+": the places of the run lie on the clearings of the map ("+string(array_length(p.pois))+")");
+    }
+    if(_f==7){var L=w3_level();for(var i=0;i<array_length(L.gates);i++)if(L.gates[i][3]=="S"){_pl.x=L.gates[i][0];_pl.y=L.gates[i][1]+260;}}
+    if(_f==10)global.wp_shot="gen-"+_key+"-boss";
+    if(_f==12){var M=mev_state();for(var i=0;i<array_length(M.list);i++)if(M.list[i].kind=="arena"){global.wp_gen.arena=i;break;}
+        if(global.wp_gen.arena<0){wp_check(false,_key+": the map has an arena to fight in");wp_next_case();return;}
+        var e=M.list[global.wp_gen.arena];_pl.x=e.x;_pl.y=e.y+60;}
+    if(_f==15) {
+        var e=mev_state().list[global.wp_gen.arena],b=e.boss,enc=population_encounter();
+        wp_check(e.state=="fight" && instance_exists(b) && b.mev_arena && e.shut,_key+": standing in the arena wakes its guardian and shuts the door ("+e.state+(instance_exists(b) ? ", "+b.boss_id : "")+")");
+        wp_check(is_struct(enc) && enc.share==0,_key+": no horde comes while the guardian fights");
+        var ox=e.x+lengthdir_x(e.r+150,e.door),oy=e.y+lengthdir_y(e.r+150,e.door);
+        wp_check(!wp_gen_reach(_pl,ox,oy),_key+": the shut door keeps the hero in");
+        global.wp_shot="gen-"+_key+"-arena";
+    }
+    if(_f==16){var b=mev_state().list[global.wp_gen.arena].boss;if(instance_exists(b))boss_complete(b);}
+    if(_f==19) {
+        var e=mev_state().list[global.wp_gen.arena],orb=false;with(ObjectElementParticle)if(elem_orb && elem_choice)orb=true;
+        var ox=e.x+lengthdir_x(e.r+150,e.door),oy=e.y+lengthdir_y(e.r+150,e.door);
+        wp_check(e.state=="done" && !e.shut && wp_gen_reach(_pl,ox,oy) && mev_done("arena")==1,_key+": the fall of the guardian opens the door ("+e.state+")");
+        wp_check(orb,_key+": the guardian leaves an orb with a choice of three elements");
+        with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();
+        var M=mev_state();for(var i=0;i<array_length(M.list);i++)if(M.list[i].kind=="wave"){global.wp_gen.wave=i;break;}
+        if(global.wp_gen.wave<0){wp_check(false,_key+": the map has a wave circle");wp_next_case();return;}
+        var w=M.list[global.wp_gen.wave];_pl.x=w.x;_pl.y=w.y+40;
+    }
+    if(_f>=21 && _f<65) {
+        var e=mev_state().list[global.wp_gen.wave];
+        if(_f==21)wp_check(e.state=="run" && array_length(e.live)>0,_key+": standing in the wave circle calls the first wave ("+string(array_length(e.live))+" enemies)");
+        if(_f==22)global.wp_shot="gen-"+_key+"-wave";
+        if(_f>=23)for(var i=0;i<array_length(e.live);i++)if(instance_exists(e.live[i]))with(e.live[i])instance_destroy();
+        if(_f==64){var orb=echoice_active();with(ObjectElementParticle)if(elem_orb && elem_choice)orb=true; // the hero in the circle may have taken it already
+            if(echoice_active())echoice_take(0); // the choice pauses the run: take the first element
+            wp_check(e.state=="done" && e.wave==3 && mev_done("wave")==1 && orb,_key+": after three waves the circle is held and leaves an orb with a choice ("+e.state+", wave "+string(e.wave)+")");
+            with(ObjectElementParticle)instance_destroy();
+            var p=run_progress();for(var i=0;i<array_length(p.goals);i++)p.goals[i].done=true;}
+    }
+    if(_f==67) {
+        var M=mev_state();
+        wp_check(M.portal_open,_key+": the way down opens once both tasks of the stage are done");
+        _pl.x=M.portal.x;_pl.y=M.portal.y+10;
+    }
+    if(_f==69)global.wp_shot="gen-"+_key+"-portal";
+    if(_f==160) {
+        var L=w3_level();
+        wp_check(w3g_stage()==2 && w3g_on() && L.gen.stage==2 && L.gen.seed==global.wp_gen.seed,_key+": standing in the way down leads to stage 2, a new map of the same run (stage "+string(w3g_stage())+")");
+        wp_check(point_distance(_pl.x,_pl.y,L.start[0],L.start[1])<2 && !instance_exists(ObjectMonster) && abs(w3g_stage_factor()-1.2)<.001,_key+": the hero starts on the new map without the enemies of the old one; enemies are stronger there");
+        global.wp_metrics[$ "gen_"+_key]={pieces:global.w3.kit.n,circles:array_length(L.circles),boxes:array_length(L.boxes),sites:array_length(L.gen.sites)};
+    }
+    if(_f==164) {
+        var T=wp_gen_targets(w3_level()),bad=[];
+        for(var i=0;i<array_length(T);i++)if(!wp_gen_reach(_pl,T[i][1],T[i][2]))array_push(bad,T[i][0]);
+        wp_check(array_length(bad)==0,_key+": on stage 2 too every goal can be walked to ("+string(array_length(T)-array_length(bad))+"/"+string(array_length(T))+(array_length(bad)>0 ? ", not: "+string(bad) : "")+")");
+        world_map_open();
+    }
+    if(_f==167)global.wp_shot="gen-"+_key+"-map";
+    if(_f==170) {
+        if(world_map_active())world_map_close();
+        if(_key!="nebelgrat"){wp_next_case();return;}
+        global.wp_gen.many={i:0,bad:[],n:0,us:0};
+    }
+    if(_f>170 && _key=="nebelgrat") { // 20 maps per world without drawing them, one a frame
+        var S=global.wp_gen.many,keys=["wald","tempel","schrein","nebelgrat"];
+        if(S.i<80) {
+            var keep=global.w3g_seed_override,t0=get_timer();global.w3g_seed_override=20000+S.i*7919;
+            var L=w3g_world(keys[S.i div 20]);global.w3g_seed_override=keep;S.us=max(S.us,get_timer()-t0);
+            var bad=wp_gen_flood(L),G=L.gen,na=0,nw=0;S.n++;for(var j=0;j<array_length(G.events);j++){if(G.events[j].kind=="arena")na++;else nw++;}
+            if(na<2 || nw<2 || !is_array(G.portal))array_push(bad,"events "+string(na)+"/"+string(nw)+(is_array(G.portal) ? "" : ", no way down"));
+            if(array_length(bad)>0)array_push(S.bad,keys[S.i div 20]+" "+string(20000+S.i*7919)+": "+string(bad));
+            S.i++;
+        } else {
+            wp_check(array_length(S.bad)==0,"80 generated maps (20 per world): two arenas, two wave circles and the way down on each, every goal can be walked to from the start ("+string(S.n-array_length(S.bad))+"/"+string(S.n)+(array_length(S.bad)>0 ? "; "+string(S.bad[0]) : "")+")");
+            global.wp_metrics.gen_many={maps:S.n,failed:array_length(S.bad),slowest_ms:S.us/1000};
+            wp_next_case();
+        }
     }
 }

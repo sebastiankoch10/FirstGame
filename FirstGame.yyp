@@ -1066,6 +1066,8 @@
     {"id":{"name":"sfx_rec_w_sword_swing_1","path":"sounds/sfx_rec_w_sword_swing_1/sfx_rec_w_sword_swing_1.yy",},},
     {"id":{"name":"sfx_rec_w_sword_swing_2","path":"sounds/sfx_rec_w_sword_swing_2/sfx_rec_w_sword_swing_2.yy",},},
     {"id":{"name":"sfx_rec_w_sword_swing_3","path":"sounds/sfx_rec_w_sword_swing_3/sfx_rec_w_sword_swing_3.yy",},},
+    {"id":{"name":"map_events","path":"scripts/map_events/map_events.yy",},},
+    {"id":{"name":"w3_gen","path":"scripts/w3_gen/w3_gen.yy",},},
     {"id":{"name":"wesen","path":"scripts/wesen/wesen.yy",},},
     {"id":{"name":"wesen_figuren","path":"scripts/wesen_figuren/wesen_figuren.yy",},},
     {"id":{"name":"form_geschoss","path":"scripts/form_geschoss/form_geschoss.yy",},},

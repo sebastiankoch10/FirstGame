@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"w3_gen",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"w3_gen",
+  "parent":{
+    "name":"Welt_und_Atmosphaere",
+    "path":"folders/Skripte/Welt_und_Atmosphaere.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

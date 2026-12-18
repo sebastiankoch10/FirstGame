@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # Level & Welten
 
@@ -20,7 +20,7 @@ Vier Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level
 - Doku: `docs/_archive/berichte/LEVEL_EXPANSION_PROGRESS.md`. Test: `tests/level_harness.gml`.
 
 - **Weltverlauf der 3D-Level** (seit 27.11., seit 09.12. nur noch 3D), `scripts/world_progression` (Präfix `dwp_`), Soll in [[Kampf & Begegnungen]] 10:
-  - **Zustand:** `global.dwp` (Phase `open` → `closing` → `arena` → `boss` → `cleared` → `done`).
+  - **Zustand:** `global.dwp` (Phase `open` → `closing` → `arena` → `boss` → `cleared` → `done`). Auf erzeugten Karten (seit K73) läuft er im Bossplatz der Bosszone; die Zonen des Nebels reichen über die ganze Karte (`w3_size`, [[Karten & Etagen]]).
   - **Bossplatz:** `dwp_prepare` (vom Start an) setzt Seed und ruft `dwp_prepare_fixed`: Bossplatz und Tore aus `w3_level()`, bis Minute 25 alle offen, `dwp_gate_use` merkt das nächste.
   - **Beginn bei 25:00 sofort** (`dwp_step` → `dwp_begin`), sobald kein Boss lebt. Der Nebel ist ein Kreis um den Bossplatz (`zone_r`, `zone_max`, `zone_min`, `zone_layers`), der je Schritt um 128 px (`DWP_CELL`) schrumpft und nach 55 s (`DWP_CLOSE_SECONDS`) vor dem Platz steht (`dwp_overgrown`); darin zehrt er (`dwp_mist_step`: Schonfrist 1,2 s, alle 0,5 s 3 % des maximalen Lebens). Das Bild des Nebels zeichnet die 3D-Welt (`w3_step`, `w3_pix_mist` in [[Welt 3D]]).
   - **Zugang je Lauf (seit 06.12., Soll in [[Kampf & Begegnungen]] 10):** `dwp_begin` würfelt mit `dwp_gate_draw` aus dem Seed des Laufs erst die Seite, dann das Tor (`s.gate_open`); im echten Projekt (`game_project_name=="FirstGame"`) geht zusätzlich die Uhr in den Seed ein, auch im Testmodus; Testkopien, Simulationen und `global.dwp_seed_override` bleiben wiederholbar. `dwp_gates_step` (alle 0,1 s) schließt jedes andere Tor, sobald es außerhalb des Bildes liegt (`dwp_gate_visible`, `w3_gate_close` in [[Welt 3D]]), und setzt Gegner aus der Öffnung davor. `dwp_route` führt Pfeil und Entfernung um den Bossplatz herum (Ecken mit `DWP_ROUTE_MARGIN`; das Schaustück im Norden gilt als Wand, `front` der Weltdaten); `dwp_gate_name` nennt das Tor (im Wald heißen die Zugänge Pfade: „Suedpfad“, „Westpfad“ …; Wort aus `dwp_text("gate")`). Der Pfeil (`dwp_world_hint_draw`) verschwindet, sobald die Öffnung des offenen Tores im Bild ist, und liegt nach Norden weiter vor der Figur. Der Nebel endet so weit außen, dass dieser Weg frei bleibt (`zone_min`).

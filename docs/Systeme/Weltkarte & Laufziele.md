@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, welt, progression]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # Weltkarte & Laufziele
 
@@ -20,6 +20,7 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
 - `scripts/world_map/world_map.gml`: `world_map_active/open/close/step` (Tab öffnet und schließt, Esc und Knopf schließen, pausiert; Aufruf am Anfang von `ObjectController` Step), `world_map_layout`, `world_map_point`, `world_map_surface` (gecachtes Gelände: Wald aus der Kulisse, 3D-Level aus dem Grundriss mit Wasser oder trockenem Grund, Wänden, Säulen, Bossplatz und geschlossenen Toren; der Cache gilt je Welt und Zahl der geschlossenen Tore), `world_map_goal` (Bossplatz des Weltverlaufs mit dem Namen aus `dwp_text`, sonst der aktive Boss), `world_map_icon`, `world_map_draw` (aus `ui_modal_draw`; Laufstatistik unten rechts ohne die Auslösungen seit 06.12., Nutzer: Spieltest 21; gezählt werden sie weiter, Tests und Telemetrie lesen sie)
 - `scripts/map_markers/map_markers.gml` (seit 07.12., Spieltest 22 und 23): `map_markers` (Liste je Lauf und Level, `global.map_marker_state`), `map_marker_add` (bis `MAP_MARKER_MAX` 5, erste freie Farbe, der älteste weicht), `map_marker_remove_near`, `map_marker_colors`, `map_marker_draw` (Setzbilder, dann Standbild; klein auf der Minimap), `map_marker_gui` (Weltpunkt → GUI, im 3D-Level über `w3_project`), `map_marker_screen` (freier Teil des Bildes; seit 10.12. mit der Aussparung `hole` um Minimap und Knöpfe oben rechts, seit K56 bis unter die Partikel-Testknöpfe, dort steht kein Marker und endet jeder Pfeil), `map_marker_edge` (Rand oder Aussparung), `map_marker_arrow`, `map_marker_hud_draw` (aus `hud_draw` nach den HUD-Durchgängen, auf der GUI). Sprites `spr_ui_marker` (je Farbe ein Bild), `spr_ui_marker_mini`, `spr_ui_marker_set` (vier Bilder je Farbe), Import `tests/tools/ui/import_ui_symbols.py`.
 - Weltkarte und Marker: `world_map_step` setzt mit Linksklick (Pad A) auf dem Gelände einen Marker und entfernt mit Rechtsklick (Pad X) den nächsten im Umkreis von 14 px; `world_map_on_land` schließt Legende und Laufstatistik aus (Rechtecke in `world_map_layout`). Legende mit „Marker“ und „Waechter“, Bedienhinweis oben links.
+- Erzeugte Karten (seit 18.12., [[Karten & Etagen]]): Raster, Bereiche und Karte über `map_land_w/h` (6912 statt 4096); die Orte liegen auf den Lichtungen des Generators (`run_progress_place_gen`, sieben Arten in der Zahl `gen_counts`); neue Ziele „Bezwinge eine Arena“ und „Halte einen Wellenkreis“, wenn die Karte sie hat; Zähl-Ziele zählen ab Beginn der Etage (`base`). Karte und Minimap zeichnen die Wege und die Ereignisse (`mev_map_icons`); Zeichen und Marker gelten je Etage.
 - Statusseite mit Laufübersicht und Zielen: `mv3_status_draw` in `scripts/menu_v3` ([[UI, HUD & Menüs]]).
 
 

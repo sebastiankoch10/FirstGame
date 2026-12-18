@@ -10,7 +10,7 @@
 /// The five colours (central colours, 07.12.2026): red, amber, green, teal, violet; none is the gold of the goal or
 /// the blue of the hero's pin. The import uses the same values (import_ui_symbols.py MARKER_COLORS).
 function map_marker_colors() {static c=[make_color_rgb(232,76,72),make_color_rgb(248,148,56),make_color_rgb(96,208,112),make_color_rgb(64,200,208),make_color_rgb(176,112,248)];return c;}
-function map_marker_tag() {return string(room)+(w3_level_room() ? w3_level().key : "");}
+function map_marker_tag() {return string(room)+(w3_level_room() ? w3_level().key+(w3g_on() ? "_"+string(w3_level().gen.seed)+"_"+string(w3_level().gen.stage) : "") : "");} // a generated map: each stage has its own
 /// The markers of this run and level (a new run or another level starts an empty list).
 function map_markers() {
     var run=variable_global_exists("run_token") ? global.run_token : 0,tag=map_marker_tag();
@@ -24,7 +24,7 @@ function map_marker_add(_x,_y) {
     if(array_length(M)>=MAP_MARKER_MAX)array_delete(M,0,1);
     for(var i=0;i<array_length(M);i++)used[M[i].col]=true;
     var col=0;while(col<MAP_MARKER_MAX-1 && used[col])col++;
-    var m={x:clamp(_x,0,room_width),y:clamp(_y,0,room_height),col:col,t0:current_time};
+    var m={x:clamp(_x,0,map_land_w()),y:clamp(_y,0,map_land_h()),col:col,t0:current_time};
     array_push(M,m);fg_sfx("ui_click");
     return m;
 }
@@ -53,7 +53,7 @@ function map_marker_gui(_x,_y) {
 /// 10.12.2026): no marker and no arrow lies there, an arrow stops at its edge.
 function map_marker_screen() {
     var w=display_get_gui_width(),h=display_get_gui_height(),c=hud_corner(),b=c.btn,P=hud_particle_rects(),p0=P[0];
-    return {l:34,t:max(58,round(hud_gy(58))),r:w-40,b:h-170,hole:{x0:min(c.map ? hud_gx(c.mx) : b.x,hud_levelup_rect().x,p0.x)-14,y0:0,x1:w,y1:p0.y+p0.h+14}};
+    return {l:34,t:max(58,round(hud_gy(58))),r:w-40,b:h-170,hole:{x0:min(c.map ? hud_gx(c.mx) : b.x,hud_levelup_rect().x,p0.x)-14,y0:0,x1:w,y1:p0.y+p0.h+40}}; // +40: the line of the stage below the row (mev_hud_draw, K73)
 }
 /// In the run (HUD, before the minimap): markers on screen at their place, an arrow at the edge for the others.
 function map_marker_hud_draw() {

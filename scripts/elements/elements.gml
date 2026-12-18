@@ -266,7 +266,7 @@ function element_boss_burst(_b) {
     }
     // K71 (user 17.12.2026: "alle 5 Minuten ein random Elementar von einem Boss"): every boss leaves one element orb of a
     // random element, in front of it (bosses come every five minutes: minibosses 5, 15, 25, main bosses 10, 20, 30)
-    var o=element_orb_drop(_b.x,cy,element_orb_roll());o.burst_time=.7;o.burst_age=0;o.burst_x0=_b.x;o.burst_y0=cy;o.burst_x1=_b.x;o.burst_y1=min(room_height-24,_b.y+(main ? 64 : 44));
+    var o=element_orb_drop(_b.x,cy,element_orb_roll(),variable_instance_exists(_b,"mev_arena") && _b.mev_arena);o.burst_time=.7;o.burst_age=0;o.burst_x0=_b.x;o.burst_y0=cy;o.burst_x1=_b.x;o.burst_y1=min(room_height-24,_b.y+(main ? 64 : 44)); // the guardian of an arena: a choice of three (K73)
     fx_boss_dissolve(_b,els);
     return n;
 }

@@ -4,6 +4,7 @@
   "boss_test_mode": "Testmenü",
   "element_drag": "Menü: Ziehmenü der Elementarbehältnisse",
   "element_choice": "Menü: Auswahl einer Elementkugel (K71)",
+  "map_events": "HUD: Etage, Aufgaben und Meldungen der Ereignisse (K73)",
   "equipment": "Ausrüstung: Gegenstände und Menü",
   "equipment_ui": "Menü",
   "hud": "HUD",
@@ -22,6 +23,11 @@
   "world_map": "Weltkarte"
  },
  "shapes": {
+  "w3_gen.w3g_ground": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Bodenkarte der erzeugten Karte (Daten auf einer Fläche, keine sichtbare Form)"
+  },
   "ObjectPlayer/Draw_0": {
    "max": 2,
    "status": "bleibt",
@@ -559,6 +565,11 @@
   }
  },
  "scales": {
+  "w3_gen.w3g_ground": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Bodenkarte der erzeugten Karte: Ausschnitt der Karte des Bossplatzes auf die neue Lage (Daten, keine Form)"
+  },
   "ObjectSkeletonRemains/Draw_0": {
    "max": 1,
    "status": "bleibt",

@@ -4,6 +4,11 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K73 Karten, Etagen und Ereignisse
+- Im echten Spiel setzt jeder Lauf seine Karte aus dem Bausatz der Welt zusammen (`scripts/w3_gen`): 3 × 3 Zonen mit Wänden, Öffnungen, Wegen und Lichtungen, oben der Bossplatz des Grundrisses; Raum `RoomWorld3D` 6912.
+- Ereignisse (`scripts/map_events`): Arena mit Miniboss ohne Horde, Wellenkreis, Weg nach unten zur nächsten Etage (+20 % je Etage); Kugeln zur Wahl, Ausrüstung selten aus Arenen; Ziele, Karte und Minimap kennen sie.
+- Dateien: `w3_gen`, `map_events`, `world3d`, `world_map`, `map_markers`, `gameplay_polish`, `run_progress`, `survivor_balance`, `elements`, `reset_round`, `world_progression`, `ObjectController` Draw GUI, `RoomWorld3D`, `tests/world_harness.gml`, `tests/feature_harness.gml` (Minimap-Prüfung auf die Landfläche), Doku ([[Karten & Etagen]], [[Elemente]], [[UI, HUD & Menüs]]).
+
 ### 2026-12-18 · Claude · K72 Reaktionen, Fusionen, Wahlränge
 - Alle 21 Elementpaare reagieren; neu nach dem Entwurf vom 11.12.: Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis (`reactions`), einfach animiert, Auftrag an Codex für die Überarbeitung.
 - Wahlränge 3, 6, 9 je Form (zwei Veränderungen, gelten für alle Fähigkeiten der Form; die 20 eigenen bleiben) und je Fusion; Fusionen steigen von Rang 1 bis 9 (`form_choices`). Testraum: Knopf Fusion, A/B auch für Fusionen.

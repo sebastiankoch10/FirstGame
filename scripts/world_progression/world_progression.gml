@@ -216,7 +216,7 @@ function dwp_begin() {
     // the zone of the mist: from beyond the farthest corner of the level down to the boss place with a margin of one
     // layer; the gate of this run may lie behind the place, so the way round its corners stays clear of the mist too
     s.zone_min=max(point_distance(s.ix0,s.iy0,s.ix1,s.iy1)*.5+DWP_CELL,point_distance(s.cx,s.cy,s.ax0-DWP_ROUTE_MARGIN,s.ay0-DWP_ROUTE_MARGIN)+96);
-    s.zone_max=max(s.zone_min+DWP_CELL,max(point_distance(s.cx,s.cy,0,0),point_distance(s.cx,s.cy,room_width,0),point_distance(s.cx,s.cy,0,room_height),point_distance(s.cx,s.cy,room_width,room_height))+DWP_CELL);
+    s.zone_max=max(s.zone_min+DWP_CELL,max(point_distance(s.cx,s.cy,0,0),point_distance(s.cx,s.cy,w3_size(),0),point_distance(s.cx,s.cy,0,w3_size()),point_distance(s.cx,s.cy,w3_size(),w3_size()))+DWP_CELL);
     s.zone_r=s.zone_max;s.zone_layers=max(1,ceil((s.zone_max-s.zone_min)/DWP_CELL));
     s.phase="closing";s.t=0;
     fg_sfx("boss_phase");dwp_message(dwp_text("begin")+dwp_gate_name(s.gate_open)+".",7);

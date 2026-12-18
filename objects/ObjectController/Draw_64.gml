@@ -1,4 +1,4 @@
-dwp_hud_draw();
+dwp_hud_draw();mev_hud_draw(); // stage, tasks and messages of the generated maps (scripts/map_events)
 ui_modal_draw();
 boss_test_draw_gui();
 troom_draw_gui(); // test room: damage box and menu (scripts/test_room)

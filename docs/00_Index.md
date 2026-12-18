@@ -52,6 +52,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 **Welt und Gegner**
 - [[Level & Welten]]
 - [[Weltkarte & Laufziele]] (Fundorte, optionale Ziele, Laufstatistik, Karte auf Tab)
+- [[Karten & Etagen]] (seit 18.12.: erzeugte Karten je Lauf, Arenen, Wellenkreise, Weg zur nächsten Etage)
 - [[Gegner & Spawns]]
 - [[Kugelhagel]] (Grundgeschoss, Schussmuster, Feuer des Fußvolks, Trefferkern)
 - [[Bosse]]
