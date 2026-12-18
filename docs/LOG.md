@@ -4,6 +4,11 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K75 Paket 3 · Titel nach Konzept C
+- Titelmenü, Spielstände, Klassen- und Levelwahl, Einstellungen, Bestätigung, Abspann und Startbild nach Konzept C neu gezeichnet: Szenenbild `spr_uk_title` mit langsamer Fahrt, Menü links mit Bernsteinmarke, Karten und Tastenhinweise aus dem Baukasten, Maus über `uk_in`.
+- Baukasten: `uk_hints_w`, `uk_num` (Dezimalkomma), `uk_elem_col` (Farbe je Element, ersetzt `spell_choice_col`/`spell_choice_num`). Bilder der Oberfläche über `PICTURES` in `ui_kit_sprites.py`.
+- Dateien `title_menu`, `ui_kit`, `spell_ui_v2`, `ui_k75_harness.gml`, `tests/tools/ui/ui_kit_sprites.py`, `ui_kit_assets.py`, `sprites/spr_uk_title`, `FirstGame.yyp`, [[Spielstände & Titelmenü]], [[UI, HUD & Menüs]], [[Assets & Pipeline]], [[Tests & QA]], [[Roadmap & Vertical Slice]], [[DECISIONS]].
+
 ### 2026-12-18 · Claude · K75 Paket 2 · Stufenaufstieg nach Konzept C
 - Stufenaufstieg, Truhe, Wahlrang und Fusion als Karten nach Konzept C: Symbol im Elementrahmen, neun Rangstufen, Text in passender Größe, Werte alt → neu, Wahl-Knopf, Leiste „Dein Build“. Wahl per Zahl, Pfeilen, Maus und Pad.
 - Dahinter das Spielbild weichgezeichnet und abgedunkelt (`uk_backdrop_*` in `render_present`), Symbole mit runder Maske (`uk_mask_*`). Schriften und Teile der Oberfläche laden beim Laufstart vor (erster Stufenaufstieg hakte sonst rund 300 ms).
@@ -140,9 +145,3 @@ updated: 2026-12-18
 - Nutzer: Liste aller 120 Fähigkeiten im Testraum mit Nummer, Symbol und Name; Klick auf Platz 1, Ziehen auf Platz 1–3, Rang 1–9, A/B, „Plätze leeren“. Steht links, solange das Spiel läuft (Taste L), und ersetzt die Spalte „Fähigkeiten“ im Testmenü ([[Boss-Testmodus]] „Testraum“).
 - Dateien: `scripts/test_room` (`troom_book`, `troom_list_*`), `scripts/hud` (zeichnen, Klicks), `tests/feature_harness.gml` (17 Prüfungen zur Liste), `tests/tools/vault_check.py` (Bildnummern), Doku.
 - Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners: docs, effects, anchors, regression 628, feature 1532 mit 17 neuen Prüfungen zur Liste) PASS, im ersten Lauf und nach den Bildkorrekturen; Prüfer `qa` ohne Fehler; `visual-qa` an zwei Aufnahmen (Punkte der Kopfzeile zu hoch, Ziele beim Ziehen zu schwach), beides behoben.
-
-### 2026-12-16 · Claude · Fähigkeiten gemessen angeglichen (Teil 2 des Balancing-Auftrags)
-- Nutzer: alle Zauber mit Bots messen, gleich stark, Nutzen kostet Schaden, kurze Abklingzeiten. Mit der Messszene (Teil 1) fünf Runden der 80 aktiven, drei der 40 passiven; Faktoren in `tests/tools/spell_balance.json` (`dmg`, `r9` → `hi_k`, `pv` → `pv_k`), `CD_SECONDS` im Katalog-Bauer.
-- Ergebnis: Rang 1: 58 von 80 aktiven zwischen 0,8 und 1,25 des Bezugs (vorher 20), Rang 9: 59 im Band oder gesättigt (vorher 12); Passive 24 von 60 im Band ihrer Form (vorher 14); die stärksten blieben gleich stark. Zehn Fähigkeiten bleiben trotz ×6 unter der Hälfte (Mechanik, [[Bugs & Ideen]]). Gegenprobe mit Spielstand-Bots, je 8 Läufe in Level 1, alt gegen neu: normale Bots sterben in beiden Ständen am Beschuss (Minute 1–9); unverwundbare kommen mit den neuen Werten weiter (Minute 30 Stufe 36–49 statt 34–44, 3 statt 2 Siege, 4–6 statt 2–4 Bosse), der größte Anteil einer einzelnen Fähigkeit am Schaden sinkt von 36–46 % auf 17–24 %.
-- Dateien: `tests/tools/build_spell_v2_catalog.py`, `tests/tools/spell_balance.json`, `scripts/spell_v2`, `scripts/forms`, `scripts/passives_v3`, `scripts/spell_v2_catalog`, `FirstGame_ArtPack/vfx/spell_v2/catalog.json`, `tests/feature_harness.gml` (Bosstest mit `hi_k`, `ft_own_pin` auch für `pv_k`, `ft_pv_k_check`), Doku.
-- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners) erst docs FAIL (Kunstpfad in den neuen Werkzeugen, jetzt über `art_paths`) und feature FAIL (Bosstest ohne `hi_k`, acht Regelprüfungen der Passiven mit `pv_k`), danach docs, effects, anchors, regression 628, feature 1518 PASS; zusätzlich boss 423 PASS; Prüfer `qa` ohne Fehler. Messung: fünf Runden der aktiven, drei der passiven; Gegenprobe 2×24 normale und 2×8 unverwundbare Spielstand-Läufe.

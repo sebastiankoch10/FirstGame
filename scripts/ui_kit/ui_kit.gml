@@ -265,14 +265,23 @@ function uk_arrow(_x,_y,_dir,_s,_c,_a=1,_w=1.6) {
 /// A row of key hints: [[keys...], label] pairs, e.g. [[["^","v"],"Waehlen"],[["Enter"],"Bestaetigen"]].
 /// _h: 0 from the left, 1 centred on _x. Returns the width.
 function uk_hints(_x,_y,_list,_h=0,_c=UK_MU) {
-    var w=0,n=array_length(_list);
-    for(var i=0;i<n;i++){var ks=_list[i][0];for(var k=0;k<array_length(ks);k++)w+=uk_key_w(ks[k])+4;w+=4+uk_text_w(_list[i][1],UKF_BODY,18)+(i<n-1 ? 18 : 0);}
+    var w=uk_hints_w(_list),n=array_length(_list);
     var xx=_h==1 ? _x-w*.5 : _x;
     for(var i=0;i<n;i++){var ks=_list[i][0];
         for(var k=0;k<array_length(ks);k++)xx+=uk_key(xx,_y,ks[k])+4;
         xx+=4+uk_text_sh(xx,_y+6,_list[i][1],UKF_BODY,18,_c,1,0,0,-1,.6)+(i<n-1 ? 18 : 0);}
     return w;
 }
+/// Width of a row of hints (uk_hints), e.g. to set one against the right edge.
+function uk_hints_w(_list) {
+    var w=0,n=array_length(_list);
+    for(var i=0;i<n;i++){var ks=_list[i][0];for(var k=0;k<array_length(ks);k++)w+=uk_key_w(ks[k])+4;w+=4+uk_text_w(_list[i][1],UKF_BODY,18)+(i<n-1 ? 18 : 0);}
+    return w;
+}
+/// Number _v with _d decimals and a decimal comma.
+function uk_num(_v,_d) {return string_replace(string_format(_v,0,_d),".",",");}
+/// Bright tone of element _el for cards and signs (steel without one).
+function uk_elem_col(_el) {return _el>=0 ? style_base(element_vfx(_el))[2] : uk_hex($CFD6E6);}
 function uk_key_w(_t) {return (_t=="<" || _t==">" || _t=="^" || _t=="v") ? 34 : max(34,uk_text_w(_t,UKF_LABEL,15,.06)+18);}
 /// Bar with a rounded track: _f fill 0..1, _f2 a lighter trail behind it (lost life), -1 for none.
 function uk_bar(_x,_y,_w,_h,_f,_c,_f2=-1,_c2=c_white,_ta=.12) {

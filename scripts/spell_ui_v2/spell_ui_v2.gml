@@ -72,7 +72,7 @@ function spell_choices_draw() {
     uk_textm_sh(960,141,vpick ? "WAEHLE EINE VERAENDERUNG" : (n==1 && O[0].type=="info" ? "BUILD VOLLSTAENDIG" : "WAEHLE EINE FAEHIGKEIT"),UKF_HEAD,58,UK_TX,1,1,.04);
     var G=[];
     if(vpick){var e=O[0];array_push(G,(variable_struct_exists(e,"vrow") ? "Fusion "+e.rname : spell_title(e.id))+" - Wahlrang "+string(e.rank),"Die Wahl gilt fuer den Rest des Laufs");}
-    else if(global.levelup_active){var lg=level_growth_step();G=["+"+spell_choice_num(lg.power,2)+" Power","+"+spell_choice_num(lg.hp,1)+" Leben","+"+spell_choice_num(lg.haste*100,1)+" % Waffentempo"];}
+    else if(global.levelup_active){var lg=level_growth_step();G=["+"+uk_num(lg.power,2)+" Power","+"+uk_num(lg.hp,1)+" Leben","+"+uk_num(lg.haste*100,1)+" % Waffentempo"];}
     var gw=0;for(var i=0;i<array_length(G);i++)gw+=uk_chip_w(G[i],30,16,.06)+(i>0 ? 10 : 0);
     var gx=960-gw*.5;for(var i=0;i<array_length(G);i++)gx+=uk_chip(gx,184,G[i],UK_TX2,c_white,.08,30,16,.06)+10;
     // the cards, the chosen one last (it lies over its neighbours)
@@ -99,8 +99,6 @@ function spell_choice_hit() {
     for(var i=0;i<array_length(global.spell_options);i++)if(uk_in(C.x0+i*(C.cw+C.gap),C.y0,C.cw,C.h))return i;
     return -1;
 }
-/// Number with a decimal comma.
-function spell_choice_num(_v,_d) {return string_replace(string_format(_v,0,_d),".",",");}
 /// What one offer shows: its icon (ability or the pair of a fusion), elements, name, chips, the rank step, the text and
 /// the value rows [label, before, after].
 function spell_choice_card(_e) {
@@ -152,8 +150,6 @@ function spell_choice_dec(_v) {
         o+=ch;}
     return o;
 }
-/// Bright tone of element _el for the cards (steel without one).
-function spell_choice_col(_el) {return _el>=0 ? style_base(element_vfx(_el))[2] : uk_hex($CFD6E6);}
 /// Icon of ability _sid (or of the fusion pair _fa, _fb) in a box with rounded corners.
 function spell_choice_icon(_sid,_x,_y,_s,_r,_fa=-1,_fb=-1) {
     if(_fa>0 || (_sid>0 && spell_is_fusion(_sid))){uk_mask_begin(_x,_y,_s,_s,_r);if(_fa>0)spell_fusion_pair_icon(_fa,_fb,_x,_y,_s);else spell_fusion_icon(_sid,_x,_y,_s);uk_mask_end();return;}
@@ -170,7 +166,7 @@ function spell_choice_arrows(_x,_y,_t,_face,_px,_c,_tr) {
 }
 /// One card at _x, _y (_w x _h); _sel: the chosen one (larger, amber frame, the button).
 function spell_choice_card_draw(_e,_x,_y,_w,_h,_sel,_i) {
-    var C=spell_choice_card(_e),col=spell_choice_col(C.el),M0=matrix_get(matrix_world);
+    var C=spell_choice_card(_e),col=uk_elem_col(C.el),M0=matrix_get(matrix_world);
     if(_sel){var cx=_x+_w*.5,cy=_y+_h*.5,k=1.035;
         matrix_set(matrix_world,matrix_multiply(matrix_multiply(matrix_multiply(matrix_build(-cx,-cy,0,0,0,0,1,1,1),matrix_build(0,0,0,0,0,0,k,k,1)),matrix_build(cx,cy,0,0,0,0,1,1,1)),M0));}
     uk_shadow(_x,_y+20,_w,_h,16,30,c_black,_sel ? .6 : .5);
@@ -181,7 +177,7 @@ function spell_choice_card_draw(_e,_x,_y,_w,_h,_sel,_i) {
     // icon in its element
     var ix=_x+30,iy=_y+34;
     uk_shadow(ix,iy+8,96,96,14,12,col,.33);uk_rect(ix,iy,96,96,14,uk_hex($0B0D12),1);
-    if(C.sid==-1 && C.fa<0){uk_glyph(C.el,ix+30,iy+48,46,col);uk_glyph(C.el2,ix+66,iy+48,46,spell_choice_col(C.el2));} // a gift: the two elements of its reaction
+    if(C.sid==-1 && C.fa<0){uk_glyph(C.el,ix+30,iy+48,46,col);uk_glyph(C.el2,ix+66,iy+48,46,uk_elem_col(C.el2));} // a gift: the two elements of its reaction
     else spell_choice_icon(C.sid,ix,iy,96,14,C.fa,C.fb);
     uk_frame(ix-2,iy-2,100,100,16,2,col,1);
     if(C.neu){var nw=uk_text_w("NEU",UKF_HEAD,15,.12)+20;uk_rect(_x+_w-22-nw,_y+24,nw,26,7,UK_UP,1);uk_textm(_x+_w-22-nw*.5,_y+37,"NEU",UKF_HEAD,15,uk_hex($0C1A12),1,1,.12);}
@@ -192,7 +188,7 @@ function spell_choice_card_draw(_e,_x,_y,_w,_h,_sel,_i) {
     var cx2=tx;for(var k=0;k<array_length(C.chips);k++){var cw=uk_chip_w(C.chips[k]);if(cx2+cw>_x+_w-24 && cx2>tx){cx2=tx;yy+=34;}cx2+=uk_chip(cx2,yy,C.chips[k])+8;}
     yy+=34;
     var E=[C.el,C.el2];
-    for(var k=0;k<2;k++)if(E[k]>=0 && (k==0 || E[1]!=E[0])){var ec=spell_choice_col(E[k]),en=string_upper(element_name(E[k])),ew=uk_text_w(en,UKF_LABEL,14,.09)+41;
+    for(var k=0;k<2;k++)if(E[k]>=0 && (k==0 || E[1]!=E[0])){var ec=uk_elem_col(E[k]),en=string_upper(element_name(E[k])),ew=uk_text_w(en,UKF_LABEL,14,.09)+41;
         var ex=k==0 ? tx : tx+uk_text_w(string_upper(element_name(E[0])),UKF_LABEL,14,.09)+49;
         uk_rect(ex,yy,ew,26,13,ec,.13);uk_glyph(E[k],ex+17,yy+13,15,ec);uk_textm(ex+31,yy+13,en,UKF_LABEL,14,ec,1,0,.09);}
     // the nine ranks: the reached ones white, the next one in the element's colour; every third carries a dot

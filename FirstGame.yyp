@@ -1104,6 +1104,7 @@
     {"id":{"name":"spr_uk_plate","path":"sprites/spr_uk_plate/spr_uk_plate.yy",},},
     {"id":{"name":"spr_uk_rank","path":"sprites/spr_uk_rank/spr_uk_rank.yy",},},
     {"id":{"name":"spr_uk_slot","path":"sprites/spr_uk_slot/spr_uk_slot.yy",},},
+    {"id":{"name":"spr_uk_title","path":"sprites/spr_uk_title/spr_uk_title.yy",},},
     {"id":{"name":"ui_kit","path":"scripts/ui_kit/ui_kit.yy",},},
     {"id":{"name":"w3_gen","path":"scripts/w3_gen/w3_gen.yy",},},
     {"id":{"name":"wesen","path":"scripts/wesen/wesen.yy",},},

@@ -38,6 +38,18 @@ PIECES = {
     'divider': (300, 20, 1, 150, 0, 2),
     'fill': (8, 22, 3, 0, 0, 2),
 }
+# full pictures -> (constant in art_paths, file below it, size on a 1080p screen); drawn behind the menus of concept C
+PICTURES = {
+    'title': ('UI_CONCEPTS_K75', 'szenen/title.jpg', (1920, 1080)),
+}
+
+
+def picture(name: str) -> Image.Image:
+    sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'assets'))
+    import art_paths
+    const, rel, size = PICTURES[name]
+    im = Image.open(getattr(art_paths, const) / rel).convert('RGBA')
+    return im if im.size == size else im.resize(size, Image.LANCZOS)
 
 
 def render(browser: str, work: Path, piece: str, frame: int) -> Image.Image:
@@ -62,6 +74,11 @@ def run(check: bool, only: list[str] | None = None) -> int:
             pngs = [p for p in d.glob('*.png')] if d.exists() else []
             if len(pngs) != n or any(Image.open(p).size != (w * k, h * k) for p in pngs):
                 bad.append(piece)
+        for name, (_c, _r, size) in PICTURES.items():
+            d = ROOT / 'sprites' / f'spr_uk_{name}'
+            pngs = [p for p in d.glob('*.png')] if d.exists() else []
+            if len(pngs) != 1 or Image.open(pngs[0]).size != size:
+                bad.append(name)
         print('sprites:', 'ok' if not bad else f'missing or wrong size: {bad}')
         return 1 if bad else 0
     browser = next((b for b in BROWSERS if os.path.exists(b)), None)
@@ -84,5 +101,12 @@ def run(check: bool, only: list[str] | None = None) -> int:
             import numpy as np
             p.sprite(f'spr_uk_{piece}', [np.asarray(im) for im in frames], (ox * k, oy * k), texgroup=GROUP)
             print(f'spr_uk_{piece}', n, 'frames', frames[0].size)
+    import numpy as np
+    for name in PICTURES:
+        if only and name not in only:
+            continue
+        im = picture(name)
+        p.sprite(f'spr_uk_{name}', [np.asarray(im)], (0, 0), texgroup=GROUP)
+        print(f'spr_uk_{name}', im.size)
     p.save()
     return 0

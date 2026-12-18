@@ -88,12 +88,29 @@ function uq_menu_capture() {
         uq_cap_begin(2560,1440,false);uq_specimen();uq_cap_end("specimen-1440");
         global.uq_shot="";global.uq_stage=2;
     }
+    if(string_pos("title-",global.uq_shot)==1){ // a title screen (concept C) at 1080p and at the 720p of the window
+        var L=[[1920,1080],[1280,720]];
+        for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],false);title_draw();uq_cap_end(global.uq_shot+"-"+string(L[i][1]));}
+        global.uq_shot="";
+    }
+}
+/// The title screens in turn: [screen, selected row, name of the shot].
+function uq_title_shots() {
+    return [["main",0,"main"],["slots",0,"slots"],["characters",1,"classes"],["levels",0,"levels"],["settings",2,"settings"],
+        ["new_confirm",1,"confirm"],["credits",0,"credits"],["splash",0,"splash"]];
 }
 function uq_menu_tick() {
     uq_init();global.uq_press_key=-1;
     if(global.uq_done){show_debug_message("UIK75_RESULT "+json_stringify({passed:true,checks:global.uq_count,failures:[]}));game_end();return;}
     if(global.uq_stage==0 && ++global.uq_frame==20)global.uq_shot="specimen";
-    if(global.uq_stage==2){ // the building blocks are taken: a run for the HUD (a new run, not a kept one)
+    if(global.uq_stage==2){global.uq_stage=10;global.uq_frame=0;}
+    if(global.uq_stage==10){ // the building blocks are taken: the title screens, each after it settled
+        var S=uq_title_shots(),f=++global.uq_frame,i=f div 8;title_state().splash=1;
+        if(i>=array_length(S)){menu_mode="main";menu_index=0;global.uq_stage=11;}
+        else if(f mod 8==1){menu_mode=S[i][0];menu_index=S[i][1];}
+        else if(f mod 8==5)global.uq_shot="title-"+S[i][2];
+        return;}
+    if(global.uq_stage==11){ // a run for the HUD (a new run, not a kept one)
         menu_mode="main";run_resume_delete();menu_activate(0);menu_activate(0);
         global.uq_stage=3;global.uq_frame=0;menu_activate(0);}
 }

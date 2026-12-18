@@ -2,7 +2,9 @@
 
   python tests/tools/ui/ui_kit_assets.py fonts     # datafiles/fonts: TTF files and their licences, registered as
                                                    # Included Files; prints the metric table of uk_faces() (ui_kit.gml)
-  python tests/tools/ui/ui_kit_assets.py sprites   # spr_uk_*: pieces of the HUD, rendered from pieces.html with Chrome
+  python tests/tools/ui/ui_kit_assets.py sprites   # spr_uk_*: pieces of the HUD, rendered from pieces.html with Chrome,
+                                                   # and the full pictures behind the menus (spr_uk_title)
+  python tests/tools/ui/ui_kit_assets.py sprites title   # only the named pieces or pictures
   python tests/tools/ui/ui_kit_assets.py --check   # fonts present and registered, sprites equal to a fresh render
 
 Fonts (SIL Open Font License 1.1, licence texts beside the files): Barlow and Barlow Condensed (Jeremy Tribby) for the
@@ -92,7 +94,8 @@ def main() -> int:
         rc |= fonts(check)
     if 'sprites' in args or check:
         import ui_kit_sprites
-        rc |= ui_kit_sprites.run(check)
+        only = [a for a in args if a not in ('fonts', 'sprites', '--check')] or None   # e.g. "sprites title"
+        rc |= ui_kit_sprites.run(check, only)
     return rc
 
 
