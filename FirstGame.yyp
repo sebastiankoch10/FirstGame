@@ -1127,6 +1127,7 @@
     {"id":{"name":"icon_fg_magic_arcane","path":"sprites/icon_fg_magic_arcane/icon_fg_magic_arcane.yy",},},
     {"id":{"name":"icon_fg_nature","path":"sprites/icon_fg_nature/icon_fg_nature.yy",},},
     {"id":{"name":"icon_fg_sword","path":"sprites/icon_fg_sword/icon_fg_sword.yy",},},
+    {"id":{"name":"icon_fusion","path":"sprites/icon_fusion/icon_fusion.yy",},},
     {"id":{"name":"icon_form_aura","path":"sprites/icon_form_aura/icon_form_aura.yy",},},
     {"id":{"name":"icon_form_begleiter","path":"sprites/icon_form_begleiter/icon_form_begleiter.yy",},},
     {"id":{"name":"icon_form_beschwoerung","path":"sprites/icon_form_beschwoerung/icon_form_beschwoerung.yy",},},

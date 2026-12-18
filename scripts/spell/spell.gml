@@ -191,11 +191,14 @@ function spell_ui_icon(_sid,_x,_y,_size,_single=false,_el=-2) {
     if(!_single && _el==-2 && spell_is_fusion(_sid)){spell_fusion_icon(_sid,_x,_y,_size);return;} // a fusion shows its two elements (K54)
     var src=spell_icon_source(_sid,_el);if(is_array(src))draw_sprite_stretched(src[0],src[1],_x,_y,_size,_size);
 }
-/// Icon sprite and frame of ability _sid: [sprite, frame], or undefined. The icons of the forms (K54) have one frame per
-/// element (0 steel, 1-7 fire ... dark, tests/tools/art/build_form_icons.py): the element of the entry, or _el (-1 steel,
-/// -2 the entry's) for a card that shows what the form becomes. An own ability of a form (K62) names its frame in the
-/// catalog (icon_frame).
+/// Prefer the illustrated spell even for classic spell IDs and previews without a build.
 function spell_icon_source(_sid,_el=-2) {
+    var form=fm_form_of(_sid);
+    if(fm_is(form)){
+        var art=asset_get_index("icon_form_"+fm_key(form));
+        var element_id=_el==-2 ? fm_el(_sid) : _el;
+        if(sprite_exists(art))return [art,clamp(element_id+1,0,7)];
+    }
     var ab=asset_get_index("icon_ab_"+string(_sid));if(sprite_exists(ab))return [ab,icon_variant(ab)];
     var d=GetSpellData(_sid);if(!is_struct(d))return undefined;
     var spr=asset_get_index(d.icon_sprite_name);if(!sprite_exists(spr))return undefined;
@@ -218,21 +221,16 @@ function spell_fused_entry(_sid) {
     return undefined;
 }
 function spell_is_fusion(_sid) {return spell_fused_partner(_sid)>0;}
-/// Icon of a fusion (user 03.12.2026: "beide Icons links und rechts, ein Strich in der Mitte"): the middle half of
-/// ability _a on the left, of _b on the right, a golden seam between them and the two element marks at the bottom.
+/// Canonical element order selects a sheet. The forms stay attached to their own elements.
 function spell_fusion_pair_icon(_a,_b,_x,_y,_size) {
-    var h=_size/2,src=[spell_icon_source(_a),spell_icon_source(_b)];
-    for(var k=0;k<2;k++){var s=src[k];if(!is_array(s))continue;
-        var sw=sprite_get_width(s[0]),sh=sprite_get_height(s[0]);
-        draw_sprite_part_ext(s[0],s[1],sw*.25,0,sw*.5,sh,_x+k*h,_y,h/(sw*.5),_size/sh,c_white,1);}
-    var cx=round(_x+h);
-    draw_set_alpha(1);draw_set_color(make_color_rgb(48,32,12));draw_rectangle(cx-2,_y,cx+1,_y+_size-1,false);
-    draw_set_color(make_color_rgb(255,214,120));draw_rectangle(cx-1,_y,cx,_y+_size-1,false);
-    var m=max(3,round(_size*.11)),els=[rx_spell_element(_a),rx_spell_element(_b)];
-    for(var k=0;k<2;k++){if(els[k]<0)continue;var px=k==0 ? _x+m+2 : _x+_size-m-2,py=_y+_size-m-2;
-        draw_set_color(make_color_rgb(24,18,10));draw_triangle(px,py-m-1,px-m-1,py,px+m+1,py,false);draw_triangle(px,py+m+1,px-m-1,py,px+m+1,py,false);
-        draw_set_color(element_color(els[k],1));draw_triangle(px,py-m,px-m,py,px+m,py,false);draw_triangle(px,py+m,px-m,py,px+m,py,false);}
-    draw_set_color(c_white);
+    var ea=rx_spell_element(_a),eb=rx_spell_element(_b);
+    var fa=fm_form_of(_a)-401,fb=fm_form_of(_b)-401;
+    if(min(ea,eb,fa,fb)<0 || max(ea,eb)>6 || max(fa,fb)>9 || ea==eb || fa==fb){
+        spell_ui_icon(_a,_x,_y,_size,true);return;
+    }
+    var lo=min(ea,eb),hi=max(ea,eb),page=(lo*(13-lo) div 2)+hi-lo-1;
+    var row=ea<eb ? fa : fb,col=ea<eb ? fb : fa;
+    draw_sprite_part_ext(icon_fusion,page,64*col,64*row,64,64,_x,_y,_size/64,_size/64,c_white,1);
 }
 function spell_fusion_icon(_sid,_x,_y,_size) {spell_fusion_pair_icon(_sid,spell_fused_partner(_sid),_x,_y,_size);}
 /// A fusion as the new ability it is (user 08.12.2026: "nach der Fusion zeigt die Karte nur die neue Faehigkeit"): the

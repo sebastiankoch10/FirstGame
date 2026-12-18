@@ -403,4 +403,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--concept'); ap.add_argument('--style', default='A')
     a = ap.parse_args()
     if a.concept: concept(a.concept)
+    elif a.style=='A':
+        from build_skill_icons import build as build_current_icons
+        build_current_icons()
     else: build(a.style)

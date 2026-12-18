@@ -4,6 +4,10 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Codex · Gestaltung 4/6 · Eigene Symbole
+- 120 individuelle Motive und 21 Tafeln mit je 90 Fusionen, auf Bildgleichheit und Seitenindex geprüft.
+- Dateien `icon_form_*`, `icon_fusion`, `FirstGame.yyp`, `spell.gml`, `build_skill_icons.py`, `build_form_icons.py`, `effect_exceptions.json`, [[Zauber & Passiva]], [[Progression & Builds]], [[HANDOFF]].
+
 ### 2026-12-18 · Codex · Gestaltung 3/6 · Kartensymbole
 - 21 Reaktionen, elf Wirkungen, Fusion, Combo-Hit, zweiter Seelenbrand und kleiner Blitz. Format PASS.
 - Dateien `ui/symbole_reaktionen/`, `build_rx_symbols.py`, `art_paths.py`, [[Bugs & Ideen]], [[HANDOFF]].
