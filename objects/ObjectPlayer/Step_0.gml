@@ -68,6 +68,7 @@ var visual_direction = player_visual_direction(visual_direction_angle);
 // New looks (scripts/player_looks): the hero's spin and the Samurai's cuts 4-6 have a running variant, the Samurai's
 // finale a charging loop in its held pose
 var visual_moving=visual_alt && has_input,visual_charge=false;
+visual_action_now=visual_action;input_moving=has_input; // for the Draw event (player_body_draw), which cannot see these locals
 if(visual_alt && visual_actor=="samurai" && visual_action=="attack" && heavy_active(id)){var vt=heavy_hit_table(heavy.k);visual_charge=variable_struct_exists(vt,"charge") && heavy.clock>=heavy.starts[vt.hold] && heavy.clock<heavy.starts[vt.hold+1];}
 var visual_name = visual_prefix + visual_actor + "_" + visual_action + "_" + visual_direction;
 var visual_key = visual_name;

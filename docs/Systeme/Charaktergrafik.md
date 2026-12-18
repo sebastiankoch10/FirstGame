@@ -39,7 +39,7 @@ Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählb
 - **Laufzeit:** `scripts/player_looks`.
   - Die Wahl je Klasse steht in `firstgame_settings.ini` `[Figuren]` (1 neu, 0 bisherig); voreingestellt ist die neue Optik.
   - `player_alt_asset`: jede Klasse hat eigene Hits 1–9. Der Held dreht sich bei Hit 4–6 im Wirbel (`wirbel_run` beim Laufen). Die Samurai schlägt Hit 4–6 im Lauf mit `_run` und lädt in der Haltepose des Finales mit `charge`.
-  - `player_body_draw` zeichnet den Körper; `player_portrait` liefert das Menübild.
+  - `player_body_draw` zeichnet den Körper; `player_portrait` liefert das Menübild. Aktion und Eingabe des Bildes liest es aus `visual_action_now` und `input_moving`, die `ObjectPlayer` `Step_0` setzt (seit 18.12.; die Werte dort sind lokale `var` und im Draw nicht sichtbar).
   - `player_initialize_artpack` prüft alle Sprites der Optik und lädt ihre Texturgruppe vor.
 - **Zeichnung (K67, 15.12.):** Held, Waldläufer und Samurai C zeichnet `ObjectPlayer` Draw gefiltert in halber Größe in die Fläche von 1920×1080, also 1:1 auf Full HD. Arkanistin A und Fuchs bleiben ungefiltert ([[Rendering & Pixelraster]]). Die scharfe Ebene aus K65 ist gelöscht.
 - **Morgenstern** (`scripts/alt_flail`):

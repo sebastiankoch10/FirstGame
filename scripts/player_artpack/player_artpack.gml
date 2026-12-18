@@ -98,6 +98,7 @@ function player_initialize_artpack() {
     visual_mirror=1; visual_size=(visual_alt && player_look_painted(visual_actor)) ? ALT_SCALE : 1;
     visual_frame_index = 0;
     visual_land_timer=0;
+    visual_action_now="idle";input_moving=false; // set again by every Step, read by player_body_draw
     visual_facing_angle=facing_direction;visual_move_time=0;
     sprite_index = visual_sprite_index;
     image_index = 0;

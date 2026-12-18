@@ -4,6 +4,10 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · Absturz beim Zeichnen des Samurai behoben
+- Codex' offener Einbau der Kombo-Posen las in `player_body_draw` die Step-Lokalen `visual_action` und `visual_moving` („not set before reading it“). `Step_0` legt Aktion und Eingabe jetzt als `visual_action_now` / `input_moving` ab (vorbelegt in `player_artpack`); Codex' Zeilen in `player_looks` lesen diese (dort noch nicht committet).
+- Dateien `objects/ObjectPlayer/Step_0.gml`, `scripts/player_artpack`, `scripts/player_looks` (Codex' offene Zeilen), [[Charaktergrafik]].
+
 ### 2026-12-18 · Claude · K75 Nachtrag · Einbruch der Bildrate ab dem ersten Kampf behoben
 - `uk_fill` (Füllung von Erfahrungs- und Bossleiste) schaltete die Mipmaps je Zeichnung aus und ein; der Runner entpackte dadurch zweimal je Bild die Texturseite `UI` (Horde: 630 ms je Bild, 1,6 FPS). Füllstreifen `spr_uk_fill` jetzt in `Default` ohne Mipmaps, kein Umschalten mehr: 32 ms je Bild, 33 statt 2405 `Texture flushed`.
 - Dateien `scripts/ui_kit`, `sprites/spr_uk_fill`, `tests/tools/ui/ui_kit_sprites.py`, [[Rendering & Pixelraster]], [[UI, HUD & Menüs]].
