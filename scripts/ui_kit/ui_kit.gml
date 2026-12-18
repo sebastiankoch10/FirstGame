@@ -67,10 +67,13 @@ function uk_in(_x,_y,_w,_h) {var mx=uk_mx(),my=uk_my();return mx>=_x && my>=_y &
 function uk_piece(_spr,_sub,_x,_y,_a=1,_c=c_white) {draw_sprite_ext(_spr,_sub,_x,_y,.5,.5,0,_c,_a);}
 /// Sign of element _el, _size pixels wide around its centre.
 function uk_glyph(_el,_x,_y,_size,_c=c_white,_a=1) {var k=_size/sprite_get_width(spr_uk_elem);draw_sprite_ext(spr_uk_elem,clamp(_el,0,6),_x,_y,k,k,0,_c,_a);}
-/// A bar fill (spr_uk_fill: 0 boss life, 1 the part just lost, 2 experience) stretched to the box.
+/// A bar fill (spr_uk_fill: 0 boss life, 1 the part just lost, 2 experience) stretched to the box. The strips sit in the
+/// texture group Default, which has no mipmaps, so the thin bar does not blur; never switch the mip mode around a draw
+/// here: on a page with mipmaps (group UI) every switch makes the runtime unpack the whole page again (18.12.2026: two
+/// unpacks of a 2048 page per frame, the game fell to 2 frames per second once the experience bar filled).
 function uk_fill(_sub,_x,_y,_w,_h,_a=1) {
     if(_w<=0)return;
-    gpu_set_tex_mip_enable(mip_off);draw_sprite_part_ext(spr_uk_fill,_sub,6,1,4,42,_x,_y,_w/4,_h/42,c_white,_a);gpu_set_tex_mip_enable(mip_markedonly);
+    draw_sprite_part_ext(spr_uk_fill,_sub,6,1,4,42,_x,_y,_w/4,_h/42,c_white,_a);
 }
 /// Inside a kit block, around drawing that needs plain GUI coordinates (a surface of its own, older GUI code): takes
 /// the canvas off and puts it back.

@@ -4,6 +4,10 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K75 Nachtrag · Einbruch der Bildrate ab dem ersten Kampf behoben
+- `uk_fill` (Füllung von Erfahrungs- und Bossleiste) schaltete die Mipmaps je Zeichnung aus und ein; der Runner entpackte dadurch zweimal je Bild die Texturseite `UI` (Horde: 630 ms je Bild, 1,6 FPS). Füllstreifen `spr_uk_fill` jetzt in `Default` ohne Mipmaps, kein Umschalten mehr: 32 ms je Bild, 33 statt 2405 `Texture flushed`.
+- Dateien `scripts/ui_kit`, `sprites/spr_uk_fill`, `tests/tools/ui/ui_kit_sprites.py`, [[Rendering & Pixelraster]], [[UI, HUD & Menüs]].
+
 ### 2026-12-18 · Claude · K75 Aufräumen · Abschluss der Oberfläche
 - Ungenutzte alte Fläche `talent_frame_panel` entfernt; Reste in Codex-Dateien (`spell_ui_panel`, `spell_ui_layout`, `spell_variant_detail_draw`) warten auf dessen Commit. Befunde von visual-qa, die älter sind, in [[Bugs & Ideen]] K75.
 - Regressionstest klickt die erste Karte des neuen Stufenaufstiegs (`spell_choice_rect`) statt der alten Lage.
@@ -139,8 +143,3 @@ updated: 2026-12-18
 - Aus [[Bugs & Ideen]] entfernt: die drei wackelnden Prüfungen, der Fall `load` der Welt-Suite (gibt es nicht mehr) und die Zeile „Klasse | Leben“ der Pause über den Statuszeilen (das Pausenmenü zeichnet sie nicht mehr).
 - Dateien: `scripts/run_progress`, `tests/feature_harness.gml`, [[Weltkarte & Laufziele]], [[Bugs & Ideen]].
 - Tests (saubere Kopie ohne Codex' offene Änderungen): docs, effects, anchors PASS; regression 628, feature 1532, world 175 PASS (world mit dem bekannten Absturzcode 0xC0000005 beim Beenden nach vollständigem Ergebnis).
-
-### 2026-12-17 · Claude · Offene Punkte, Teil 3: alter Klassenname
-- „Schwertmeister“ heißt in der Doku, wo sie den heutigen Stand beschreibt, „Held“ (Tabellen der Hits, Entladungen und Talente in [[Progression & Builds]], Systemnotizen, Code-Kommentare); Leitbild und [[Klassen]] nennen die Figur `hero` statt `swordsman`. Datierte Geschichte (25.11.–03.12.) und Messungen von damals behalten den alten Namen.
-- Dateien: [[Leitbild]], [[Klassen]], [[Progression & Builds]], [[Fähigkeiten, VFX & Audio]], [[Boss-Testmodus]], [[Charaktergrafik]], [[Klassen & Startwaffen]], [[Spieler & Bewegung]], [[Talente]], [[Bugs & Ideen]]; Kommentare in `scripts/master_combat`, `scripts/talents`, `objects/ObjectPlayer/Create_0.gml`.
-- Tests: Kompilieren PASS; docs und anchors PASS.

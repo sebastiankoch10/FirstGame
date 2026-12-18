@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # Rendering & Pixelraster
 
@@ -34,7 +34,7 @@ updated: 2026-12-17
 - **Seit 27.11.:** `render_present` setzt die Bildfläche jedes Bild auf 960×540 zurück, falls GameMaker sie nach einer Fenstergrößen-Änderung im laufenden Raum ans Fenster angepasst hat (gefunden in Recorder-Aufnahmen: Welt 4:3 gestreckt in 1280×720). Die Level-Suite prüft das Raster in allen drei Leveln.
 
 ## Bekannte Probleme
-- **Mipmaps nie je Zeichnung umschalten (gemessen 15.12., K67):** Ein zusätzliches `gpu_set_tex_mip_enable(mip_off)` für die Paviane innerhalb von `paint_begin` ließ den Runner die Texturseite der Gruppe `Probe_Tempel` bei jeder Zeichnung neu entpacken und verwerfen (rund 1500 Mal, Bilder von 3 bis 11 s). Mipmaps schaltet nur `paint_begin`/`paint_end`. Nach Änderungen an Filter oder Texturen im Leistungslog die Zeilen `Texture flushed` zählen (normal rund 30).
+- **Mipmaps nie je Zeichnung umschalten (gemessen 15.12., K67):** Ein zusätzliches `gpu_set_tex_mip_enable(mip_off)` für die Paviane innerhalb von `paint_begin` ließ den Runner die Texturseite der Gruppe `Probe_Tempel` bei jeder Zeichnung neu entpacken und verwerfen (rund 1500 Mal, Bilder von 3 bis 11 s). Mipmaps schaltet nur `paint_begin`/`paint_end` (und für die Oberfläche `uk_begin`/`uk_end`). Derselbe Fehler am 18.12. (K75): `uk_fill` schaltete für die Füllung der Erfahrungs- und Bossleiste die Mipmaps aus und wieder ein und entpackte so zweimal je Bild die Seite der Gruppe `UI`, ab dem ersten Erfahrungspunkt rund 630 ms je Bild (Horde: 2405 `Texture flushed`, danach 33 und 32 ms). Die Füllstreifen `spr_uk_fill` liegen seitdem in `Default` ohne Mipmaps. Nach Änderungen an Filter oder Texturen im Leistungslog die Zeilen `Texture flushed` zählen (normal rund 30).
 - **Viele kleine Bilder als Stapel (gemessen 15.12., K67):** Die Lichtpunkte der Elementwolken einzeln mit `draw_sprite_ext` zu zeichnen (bis 1500 je Bild) hob `horde` im Wald von p95 27,9 auf 36,7 ms. Als texturierte Dreiecksstapel (`paint_point_add`) sind es p95 28,2 ms (PASS).
 - Ohne kompilierte Shader entfällt die Nachbearbeitung (Meldung `FX_POST disabled`). Auf Rechnern ohne Shader-Unterstützung sieht das Spiel dann wie vor dem Overhaul aus, nur mit verstärkbarem Licht.
 - Vektorprimitive (Linien, Kreise) sind seit K67 doppelt so fein wie die Pixel der Sprites; dünne Linien wirken dadurch zarter. Im Spiel prüfen.

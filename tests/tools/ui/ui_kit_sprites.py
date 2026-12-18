@@ -22,6 +22,9 @@ from gm_project import Project  # noqa: E402
 PAGE = Path(__file__).with_name('ui_kit_pieces.html')
 BROWSERS = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe']
 GROUP = 'UI'
+# pieces drawn as thin stretched strips go to a group without mipmaps (uk_fill must not switch the mip mode: on a page
+# with mipmaps every switch unpacks the whole page again)
+GROUP_OF = {'fill': 'Default'}
 # piece -> (width, height, frames, origin x, origin y, scale); sizes and origin in pixels of a 1080p screen
 PIECES = {
     'globe': (260, 264, 2, 130, 130, 2),
@@ -99,7 +102,7 @@ def run(check: bool, only: list[str] | None = None) -> int:
             if all(im.getextrema()[3][1] == 0 for im in frames):
                 raise SystemExit(f'{piece}: empty picture')
             import numpy as np
-            p.sprite(f'spr_uk_{piece}', [np.asarray(im) for im in frames], (ox * k, oy * k), texgroup=GROUP)
+            p.sprite(f'spr_uk_{piece}', [np.asarray(im) for im in frames], (ox * k, oy * k), texgroup=GROUP_OF.get(piece, GROUP))
             print(f'spr_uk_{piece}', n, 'frames', frames[0].size)
     import numpy as np
     for name in PICTURES:
