@@ -392,12 +392,12 @@ function tte_draw() {
         var it=items[i],hot=point_in_rectangle(mx,my,it.x,it.y,it.x+it.w,it.y+it.h);
         switch(it.kind) {
             case "class":mv3_button(it.x,it.y,it.w,it.h,(S.open==it.cls ? "v  " : ">  ")+review_class_name(it.cls)+(S.cls==it.cls ? "  (Flaeche)" : ""),S.cls==it.cls ? 2 : (hot ? 1 : 0),.85);break;
-            case "bar":var cnt=array_length(tte_bar_nodes(S.cls,it.size,false));mv3_rect(it.x,it.y,it.w,it.h,S.bar==it.size ? mv3_col("navy") : mv3_col("navy_dark"),.9);mv3_line_rect(it.x,it.y,it.w,it.h,mv3_col("gold"));
+            case "bar":var cnt=array_length(tte_bar_nodes(S.cls,it.size,false));mv3_rect(it.x,it.y,it.w,it.h,S.bar==it.size ? mv3_col("navy") : mv3_col("navy_dark"),.9);mv3_line_rect(it.x,it.y,it.w,it.h,mv3_col("line"));
                 mv3_text(it.x+8,it.y+4,(S.bar==it.size ? "v  " : ">  ")+["Kleine Knoten","Mittlere Knoten","Grosse Knoten"][it.size]+"  ("+string(cnt)+")",mv3_col("ivory"),.8);break;
-            case "search":mv3_rect(it.x,it.y,it.w,it.h,make_color_rgb(250,246,234));mv3_line_rect(it.x,it.y,it.w,it.h,S.search_on ? mv3_col("blue") : mv3_col("gold"));
+            case "search":mv3_rect(it.x,it.y,it.w,it.h,mv3_col("card_lo"));mv3_line_rect(it.x,it.y,it.w,it.h,S.search_on ? mv3_col("blue") : mv3_col("gold"));
                 mv3_text(it.x+6,it.y+4,S.search=="" && !S.search_on ? "Suchen ..." : S.search+(S.search_on && (current_time div 400) mod 2==0 ? "|" : ""),S.search=="" && !S.search_on ? mv3_col("ink_soft") : mv3_col("ink"),.8);break;
-            case "chip":var on=S.filter==it.key;mv3_rect(it.x,it.y,it.w,it.h,on ? mv3_col("blue") : make_color_rgb(236,228,206));mv3_line_rect(it.x,it.y,it.w,it.h,mv3_col("gold"));mv3_text(it.x+it.w/2,it.y+2,it.label,on ? c_white : mv3_col("ink"),.7,fa_center);break;
-            case "node":var sel=S.sel==it.id;if(sel || hot)mv3_rect(it.x,it.y,it.w,it.h,sel ? mv3_col("gold_light") : make_color_rgb(236,228,206),.8);
+            case "chip":var on=S.filter==it.key;mv3_rect(it.x,it.y,it.w,it.h,on ? mv3_col("blue") : mv3_col("card_hi"));mv3_line_rect(it.x,it.y,it.w,it.h,mv3_col("line"));mv3_text(it.x+it.w/2,it.y+2,it.label,on ? c_white : mv3_col("ink"),.7,fa_center);break;
+            case "node":var sel=S.sel==it.id;if(sel || hot)mv3_rect(it.x,it.y,it.w,it.h,sel ? mv3_col("sel") : mv3_col("card_hi"),.8);
                 tt4_node_draw(it.x+9,it.y+9,TT4_SMALL,1,c_white,-1,false);mv3_text(it.x+22,it.y+2,it.d.name,mv3_col("ink"),.76);mv3_text(it.x+it.w-4,it.y+3,["Kampf","Magie","Bewegung","Ueberleben"][max(0,array_get_index(["fight","magic","move","survive"],talent_area(it.id)))],mv3_col("ink_soft"),.62,fa_right);break;
             case "empty":mv3_text(it.x+4,it.y+2,"Keine Treffer",mv3_col("ink_soft"),.76);break;
         }
@@ -413,7 +413,7 @@ function tte_draw() {
     var tip=S.drag!="" ? S.drag : hover;
     if(tip!="" && variable_struct_exists(dr.nodes,tip)) {
         var d=talent_net_node(tip,S.cls).d,n=dr.nodes[$ tip],p=tte_pos(dr,tip),txt=d.name+"  ("+tip+", "+tte_size_name(n.s)+")",tw=ui_text_w(txt,.8)+16,bx=clamp(p.x+14,C.x+4,C.x+C.w-tw-4),by=clamp(p.y-34,C.y+4,C.y+C.h-26);
-        mv3_rect(bx,by,tw,22,make_color_rgb(12,18,42),.95);mv3_line_rect(bx,by,tw,22,mv3_col("gold"));mv3_text(bx+8,by+4,txt,mv3_col("ivory"),.8);
+        mv3_rect(bx,by,tw,22,make_color_rgb(12,18,42),.95);mv3_line_rect(bx,by,tw,22,mv3_col("line"));mv3_text(bx+8,by+4,txt,mv3_col("ivory"),.8);
     }
     if(S.drag!="" && S.drag_list && S.drag_moved){tt4_node_draw(mx,my,dr.nodes[$ S.drag].s,1,c_white,-1,true);}
     // buttons and hints
@@ -426,7 +426,7 @@ function tte_draw() {
     if(S.handover!="") {
         draw_set_alpha(.75);draw_set_color(make_color_rgb(4,6,16));draw_rectangle(0,0,gw,gh,false);draw_set_alpha(1);
         var wx=gw/2-420,wy=60,ww=840,wh=gh-200;
-        mv3_rect(wx,wy,ww,wh,make_color_rgb(12,18,42),.97);mv3_line_rect(wx,wy,ww,wh,mv3_col("gold"));
+        mv3_rect(wx,wy,ww,wh,make_color_rgb(12,18,42),.97);mv3_line_rect(wx,wy,ww,wh,mv3_col("line"));
         mv3_text(wx+ww/2,wy+10,"UEBERGABE AN CLAUDE CODE",mv3_col("gold_light"),1.1,fa_center);
         var lines=string_split(S.handover,"\n"),yy=wy+40;
         for(var i=0;i<array_length(lines) && yy<wy+wh-24;i++){var row=lines[i];if(string_length(row)>120)row=string_copy(row,1,117)+"...";mv3_text(wx+16,yy,row,mv3_col("ivory"),.72);yy+=16;}

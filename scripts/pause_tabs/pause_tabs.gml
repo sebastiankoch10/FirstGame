@@ -52,14 +52,18 @@ function pause_tabs_draw() {
     var L=mv3_layout(),names=pause_tab_names(),tab=pause_tab_get();
     draw_set_font(-1);
     mv3_frame(L.fx,L.fy,L.fw,L.fh);
-    if(!run_life_banner(L))mv3_text(L.fx+L.fw/2,L.fy+12,"PAUSE",mv3_col("ivory"),1.45,fa_center);
-    mv3_diamond(L.fx+L.fw/2-62,L.fy+24,5,mv3_col("gold"));mv3_diamond(L.fx+L.fw/2+62,L.fy+24,5,mv3_col("gold"));
+    // concept C (K75): the name with its amber bar on the left, the tabs as quiet labels, the open one in amber
+    uk_begin(true);
+    if(!run_life_banner(L)){uk_rect(L.fx+24,L.fy+12,24,3,1.5,UK_AC,1);uk_text(L.fx+24,L.fy+20,"PAUSE",UKF_HEAD,22,UK_TX,1,0,.02);}
     for(var i=0;i<array_length(names);i++) {
-        var r=pause_tab_rect(i);
-        mv3_button(r.x,r.y,r.w,r.h,names[i],i==tab ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0),1);
+        var r=pause_tab_rect(i),on=i==tab,hov=!on && mv3_hover(r.x,r.y,r.w,r.h);
+        if(on)uk_panel(r.x,r.y,r.w,r.h,7,mv3_col("sel"),1,1,UK_AC,.5);
+        else uk_panel(r.x,r.y,r.w,r.h,7,hov ? mv3_col("card_hi") : mv3_col("card"),hov ? .95 : .6,1,c_white,hov ? .16 : .06);
+        uk_textm(r.x+r.w*.5,r.y+r.h*.5,string_upper(names[i]),UKF_LABEL,13,on ? UK_AC : (hov ? UK_TX : UK_TX2),1,1,.1);
         // unspent talent points: a small pulsing mark on the talent tab
-        if(i==PAUSE_TAB_TALENTS && variable_global_exists("talent_points") && global.talent_points>0){draw_set_color(merge_color(mv3_col("gold_light"),c_white,.3+.3*sin(current_time/160)));draw_circle(r.x+r.w-12,r.y+9,4,false);}
+        if(i==PAUSE_TAB_TALENTS && variable_global_exists("talent_points") && global.talent_points>0)uk_disc(r.x+r.w-11,r.y+9,3.5,UK_AC,.65+.35*sin(current_time/160));
     }
+    uk_end();
     switch(tab) {
         case PAUSE_TAB_STATUS:mv3_status_draw(L);break;
         case PAUSE_TAB_EQUIPMENT:mv3_equipment_draw(L);break;

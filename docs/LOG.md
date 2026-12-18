@@ -4,6 +4,11 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K75 Paket 4 · Pause und Laufende nach Konzept C
+- Pause mit fünf Reitern, Laufende, Kugelwahl, Ziehmenü und Talente im Titel nach Konzept C; dahinter das Spiel weichgezeichnet (`uk_backdrop_wanted` erweitert). Bausteine `mv3_*` zeichnen dunkle Flächen, neu `mv3_panel`; die alte Schriftleiter `ui_type` nimmt im GUI die Schnitte des Baukastens.
+- Zahlen der Menüs mit Dezimalkomma, Schadensbalken dunkler, Ziehmenü über der Elementkugel. Aufnahmen `pause-*`, `edrag`, `echoice`, `runend`, `map`, Titel `talents`, `testmode`, `review` in `uik75`.
+- Dateien `menu_v3`, `pause_tabs`, `ui_type`, `ui_kit`, `gameplay` (`round_menu_draw`), `element_choice`, `element_drag`, `equipment_ui`, `savegame`, `talent_v3`, `talent_tree_v4`, `damage_meter`, `spell_ui_v2`, `title_menu`, `ui_k75_harness.gml`, [[UI, HUD & Menüs]], [[Technische Architektur]], [[Elemente]], [[Spielstände & Titelmenü]], [[Tests & QA]], [[Roadmap & Vertical Slice]], [[DECISIONS]].
+
 ### 2026-12-18 · Claude · K75 Paket 3 · Titel nach Konzept C
 - Titelmenü, Spielstände, Klassen- und Levelwahl, Einstellungen, Bestätigung, Abspann und Startbild nach Konzept C neu gezeichnet: Szenenbild `spr_uk_title` mit langsamer Fahrt, Menü links mit Bernsteinmarke, Karten und Tastenhinweise aus dem Baukasten, Maus über `uk_in`.
 - Baukasten: `uk_hints_w`, `uk_num` (Dezimalkomma), `uk_elem_col` (Farbe je Element, ersetzt `spell_choice_col`/`spell_choice_num`). Bilder der Oberfläche über `PICTURES` in `ui_kit_sprites.py`.
@@ -140,8 +145,3 @@ updated: 2026-12-18
 - Nutzer: „erledige alles was noch offen ist“. `tests/tools/qa.py` schreibt mit umgeleiteter Ausgabe UTF-8 (brach vorher an Zeichen außerhalb von cp1252 ab); `QA/tools/analyze_career.py` liest die Art jeder Fähigkeit aus dem Live-Katalog (Formen und eigene Fähigkeiten 400–799 zählten als „sonstige“, Abschnitt 10 als passiv).
 - Dateien: `tests/tools/qa.py`, `QA/tools/analyze_career.py`, Doku ([[Tests & QA]], [[Bugs & Ideen]]).
 - Tests: docs PASS; `analyze_career.py` an einem vorhandenen Spielstand-Lauf, `qa.py --plan` umgeleitet in eine Datei, beides ohne Fehler.
-
-### 2026-12-17 · Claude · Testraum mit Liste aller 120 Fähigkeiten
-- Nutzer: Liste aller 120 Fähigkeiten im Testraum mit Nummer, Symbol und Name; Klick auf Platz 1, Ziehen auf Platz 1–3, Rang 1–9, A/B, „Plätze leeren“. Steht links, solange das Spiel läuft (Taste L), und ersetzt die Spalte „Fähigkeiten“ im Testmenü ([[Boss-Testmodus]] „Testraum“).
-- Dateien: `scripts/test_room` (`troom_book`, `troom_list_*`), `scripts/hud` (zeichnen, Klicks), `tests/feature_harness.gml` (17 Prüfungen zur Liste), `tests/tools/vault_check.py` (Bildnummern), Doku.
-- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners: docs, effects, anchors, regression 628, feature 1532 mit 17 neuen Prüfungen zur Liste) PASS, im ersten Lauf und nach den Bildkorrekturen; Prüfer `qa` ohne Fehler; `visual-qa` an zwei Aufnahmen (Punkte der Kopfzeile zu hoch, Ziele beim Ziehen zu schwach), beides behoben.

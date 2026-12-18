@@ -33,18 +33,31 @@ function echoice_take(_i) {
     if(instance_exists(ObjectPlayer)){ObjectPlayer.mouse_move_armed=false;ObjectPlayer.menu_input_guard=1;}
     return true;
 }
+/// Concept C (K75 package 4): the game blurred behind it (uk_backdrop_wanted), dark cards, the chosen one lifted with an
+/// amber edge, its element colour as a glow and a band; the key of each card and the hints in the kit's chips.
 function echoice_draw() {
-    var C=echoice_state(),L=echoice_layout();
-    draw_set_alpha(.55);draw_set_color(c_black);draw_rectangle(0,0,L.gw,L.gh,false);draw_set_alpha(1);
-    mv3_text(L.gw/2,L.y0-62,"ELEMENTKUGEL WAEHLEN",mv3_col("ivory"),1.3,fa_center);
-    mv3_text(L.gw/2,L.y0-30,"Die gewaehlte Kugel fuellt das Behaeltnis ihres Elements.  Klick, 1-3 oder Enter",mv3_col("ivory"),.82,fa_center);
-    for(var i=0;i<array_length(C.els);i++) {
-        var r=echoice_rect(L,i),el=C.els[i],sel=i==C.sel,col=element_color(el,1);
-        mv3_card(r.x,r.y,r.w,r.h);
-        if(sel){draw_set_color(mv3_col("gold"));draw_rectangle(r.x-3,r.y-3,r.x+r.w+2,r.y+r.h+2,true);draw_rectangle(r.x-2,r.y-2,r.x+r.w+1,r.y+r.h+1,true);}
-        mv3_crystal(r.x+r.w/2,r.y+72,sel ? 34 : 30,col);
-        mv3_text(r.x+r.w/2,r.y+122,element_name(el),mv3_col("ink"),1.1,fa_center);
-        mv3_text(r.x+r.w/2,r.y+r.h-30,string(i+1),mv3_col("ink_soft"),.9,fa_center);
+    var C=echoice_state(),L=echoice_layout(),k=UK_W/max(1,L.gw),n=array_length(C.els);
+    draw_set_alpha(.3);draw_set_color(c_black);draw_rectangle(0,0,L.gw,L.gh,false);draw_set_alpha(1);
+    uk_begin(true);
+    uk_textm(L.gw/2,L.y0-56,"ELEMENTKUGEL WAEHLEN",UKF_HEAD,26,UK_TX,1,1,.06);
+    uk_textm(L.gw/2,L.y0-30,"Die gewaehlte Kugel fuellt das Behaeltnis ihres Elements.",UKF_BODY,13,UK_TX2,1,1);
+    for(var i=0;i<n;i++) {
+        var r=echoice_rect(L,i),sel=i==C.sel,ec=uk_elem_col(C.els[i]),dy=sel ? -6 : 0;
+        uk_shadow(r.x,r.y+dy+8,r.w,r.h,12,sel ? 24 : 16,c_black,sel ? .6 : .4);
+        uk_panel(r.x,r.y+dy,r.w,r.h,12,sel ? mv3_col("card_hi") : mv3_col("card"),.98,sel ? 2 : 1,sel ? UK_AC : c_white,sel ? 1 : .08);
+        uk_disc(r.x+r.w/2,r.y+dy+72,sel ? 50 : 42,ec,sel ? .22 : .12); // the glow of its element behind the crystal
+        uk_rect(r.x+r.w/2-26,r.y+dy+r.h-54,52,3,1.5,ec,sel ? 1 : .6);
     }
+    uk_end();
+    for(var i=0;i<n;i++){var r=echoice_rect(L,i),sel=i==C.sel;mv3_crystal(r.x+r.w/2,r.y+(sel ? 66 : 72),sel ? 34 : 30,element_color(C.els[i],1));}
+    uk_begin(true);
+    for(var i=0;i<n;i++){var r=echoice_rect(L,i),sel=i==C.sel,dy=sel ? -6 : 0;
+        uk_textm(r.x+r.w/2,r.y+dy+128,string_upper(element_name(C.els[i])),UKF_HEAD,17,sel ? UK_TX : UK_TX2,1,1,.06);}
+    uk_end();
+    // keys and hints in design pixels (the size of the chips everywhere else)
+    uk_begin();
+    if(!pad_in_use())for(var i=0;i<n;i++){var r=echoice_rect(L,i),dy=C.sel==i ? -6 : 0,t=string(i+1);uk_key((r.x+r.w/2)*k-uk_key_w(t)/2,(r.y+dy+r.h-38)*k,t,C.sel==i ? 1 : .7);}
+    uk_hints(L.gw/2*k,(L.y0+L.ch+30)*k,pad_in_use() ? [[["<",">"],"Wechseln"],[["A"],"Nehmen"]] : [[["1","2","3"],"Direkt nehmen"],[["<",">"],"Wechseln"],[["Enter"],"Nehmen"]],1);
+    uk_end();
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }

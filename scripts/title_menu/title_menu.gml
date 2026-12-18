@@ -147,10 +147,11 @@ function title_talents_step() {
 }
 
 // ---------------------------------------------------------------- draw
+/// Ground of a title screen in the frame of the pause (the talent net editor): the scene, veiled, and the dark frame.
 function title_backdrop() {
     var gw=display_get_gui_width(),gh=display_get_gui_height();
+    uk_begin();title_scene_draw(.55);uk_end();
     draw_set_font(-1);draw_set_alpha(1);
-    mv3_rect(0,0,gw,gh,make_color_rgb(8,12,26));
     mv3_frame(6,6,gw-12,gh-12);
 }
 // ---------------------------------------------------------------- music and licences (K74)
@@ -160,18 +161,20 @@ function title_credits_step() {
 }
 function title_talents_draw() {
     var L=mv3_layout(),classes=title_classes(),nc=array_length(classes),names=menu_labels("characters"),ci=title_class_index(),s=savegame_state();
+    // concept C (K75 package 4): the scene of the title behind the frame, the name with its amber bar like the pause
+    uk_begin();title_scene_draw(.55);uk_end();
     draw_set_font(-1);draw_set_alpha(1);
-    mv3_rect(0,0,L.w,L.h,make_color_rgb(8,12,26));
     mv3_frame(L.fx,L.fy,L.fw,L.fh);
-    mv3_text(L.fx+L.fw/2,L.fy+12,"TALENTE",mv3_col("ivory"),1.45,fa_center);
-    mv3_diamond(L.fx+L.fw/2-76,L.fy+24,5,mv3_col("gold"));mv3_diamond(L.fx+L.fw/2+76,L.fy+24,5,mv3_col("gold"));
-    mv3_text(L.fx+26,L.fy+16,"Spielstand "+string(s.slot)+"  |  Kontostufe "+string(savegame_level()),mv3_col("gold_light"),.9);
+    uk_begin(true);
+    uk_rect(L.fx+24,L.fy+12,24,3,1.5,UK_AC,1);uk_text(L.fx+24,L.fy+20,"TALENTE",UKF_HEAD,22,UK_TX,1,0,.02);
+    uk_text(L.fx+L.fw-24,L.fy+22,"SPIELSTAND "+string(s.slot)+"   KONTOSTUFE "+string(savegame_level()),UKF_LABEL,12.5,UK_TX2,1,2,.1);
+    uk_end();
     for(var i=0;i<=nc;i++) {
         var r=pause_tab_rect(i);
         mv3_button(r.x,r.y,r.w,r.h,i==nc ? "Zurueck" : names[i],i==ci ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0),1);
     }
     talent_map_draw(pause_tabs_layout());
-    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier oder im Lauf in der Pause (T). Shift haelt das Fenster eines Knotens fest.",mv3_col("ivory"),.85);
+    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier oder im Lauf in der Pause (T). Shift haelt das Fenster eines Knotens fest.",mv3_col("ink_soft"),.85);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 
@@ -184,7 +187,7 @@ function title_scene_draw(_veil=0) {
     var T=title_state(),k=1.05+.015*sin(T.t*.05),w=UK_W*k,h=UK_H*k,ink=uk_hex($07090D);
     if(sprite_exists(spr_uk_title))draw_sprite_ext(spr_uk_title,0,(UK_W-w)*.5+sin(T.t*.031)*16,(UK_H-h)*.5+cos(T.t*.027)*9,k,k,0,c_white,1);
     else uk_rect(0,0,UK_W,UK_H,0,ink,1);
-    uk_fade(0,0,615,UK_H,ink,.94,.82,true);uk_fade(614,0,577,UK_H,ink,.82,.25,true);uk_fade(1190,0,730,UK_H,ink,.25,.1,true);
+    uk_fade(0,0,615,UK_H,ink,.94,.82,true);uk_fade(615,0,575,UK_H,ink,.82,.25,true);uk_fade(1190,0,730,UK_H,ink,.25,.1,true); // edge to edge: an overlap drew a dark seam
     uk_fade(0,0,UK_W,324,ink,.4,0);uk_fade(0,756,UK_W,324,ink,0,.6);
     if(_veil>0)uk_rect(0,0,UK_W,UK_H,0,ink,_veil);
 }

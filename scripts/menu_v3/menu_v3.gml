@@ -1,78 +1,80 @@
-/// Pause menu in the style Codex drew and the user chose (29.11.2026, FirstGame_ArtPack/ui/menu_style_tests_2026-11/,
-/// third style "ausgewogener Hybrid"): ivory cards in a dark blue frame, blue selection, restrained gold edges.
+/// Pause menu (user order 28.11.2026). Since 18.12.2026 (K75 package 4) the primitives draw the dark surfaces of
+/// concept C with the building blocks of scripts/ui_kit; the palette keeps its old names ("ink" is the light text on
+/// the dark cards now, "blue" the amber of a selection). 29.11.-18.12.: ivory cards in a dark blue frame (Codex).
 /// Tabs: Status, Ausruestung, Zauber, Talente, Optionen; the world map is not a tab (Tab key, scripts/world_map).
-/// Drawing primitives (mv3_*) are shared by the world map.
+/// Drawing primitives (mv3_*) are shared by the world map, the talents, the test mode and the review center.
 
 // ---------------------------------------------------------------- palette and primitives
 function mv3_col(_name) {
     switch(_name) {
-        case "navy":return make_color_rgb(22,36,82);
-        case "navy_dark":return make_color_rgb(12,22,52);
-        case "navy_line":return make_color_rgb(44,66,128);
-        case "gold":return make_color_rgb(206,168,88);
-        case "gold_light":return make_color_rgb(246,216,146);
-        case "ivory":return make_color_rgb(240,231,207);
-        case "ivory_dark":return make_color_rgb(214,199,166);
-        case "ink":return make_color_rgb(26,36,72);
-        case "ink_soft":return make_color_rgb(92,98,118);
-        case "blue":return make_color_rgb(34,82,204);
-        case "blue_light":return make_color_rgb(92,146,240);
-        case "red":return make_color_rgb(196,52,52);
-        case "green":return make_color_rgb(52,140,72);
+        case "navy":return uk_hex($0E1118);       // ground of a frame
+        case "navy_dark":return uk_hex($0A0C11);  // dark inset
+        case "navy_line":return uk_hex($2A3140);
+        case "gold":return UK_AC;                 // the amber of concept C
+        case "gold_light":return uk_hex($FFD98A);
+        case "ivory":return uk_hex($EEF1F6);      // light text
+        case "ivory_dark":return uk_hex($3A4252); // lines on a card
+        case "ink":return UK_TX;                  // text on a card
+        case "ink_soft":return UK_MU;
+        case "blue":return UK_AC;                 // selection
+        case "blue_light":return uk_hex($FFD98A);
+        case "red":return UK_HP;
+        case "green":return UK_UP;
+        case "card":return uk_hex($161A23);       // a card
+        case "card_hi":return uk_hex($1E2330);    // a card under the pointer
+        case "card_lo":return uk_hex($11141B);    // a disabled card, a well
+        case "sel":return uk_hex($2B2518);        // a selected row: amber in the dark
+        case "track":return uk_hex($2A303C);      // empty part of a bar, an empty dot
+        case "line":return uk_hex($343C4E);       // the hairline round a box (amber stays for a selection)
     }
     return c_white;
 }
 function mv3_rect(_x,_y,_w,_h,_col,_alpha=1) {draw_set_alpha(_alpha);draw_set_color(_col);draw_rectangle(_x,_y,_x+_w,_y+_h,false);draw_set_alpha(1);}
 function mv3_line_rect(_x,_y,_w,_h,_col) {draw_set_color(_col);draw_rectangle(_x,_y,_x+_w,_y+_h,true);}
 function mv3_diamond(_x,_y,_r,_col) {draw_set_color(_col);draw_triangle(_x-_r,_y,_x,_y-_r,_x+_r,_y,false);draw_triangle(_x-_r,_y,_x,_y+_r,_x+_r,_y,false);}
-/// Outer frame: dark blue with a double gold edge and gold corner studs.
+/// Outer frame: the dark ground of concept C with a hairline and a soft shadow; the game shows through a little.
 function mv3_frame(_x,_y,_w,_h) {
-    mv3_rect(_x,_y,_w,_h,mv3_col("navy"));
-    mv3_line_rect(_x,_y,_w,_h,mv3_col("gold"));mv3_line_rect(_x+1,_y+1,_w-2,_h-2,mv3_col("gold_light"));
-    mv3_line_rect(_x+5,_y+5,_w-10,_h-10,mv3_col("gold"));
-    var cs=[[_x,_y],[_x+_w,_y],[_x,_y+_h],[_x+_w,_y+_h]];
-    for(var i=0;i<4;i++){draw_set_color(mv3_col("gold"));draw_circle(cs[i][0],cs[i][1],7,false);draw_set_color(mv3_col("gold_light"));draw_circle(cs[i][0]-1,cs[i][1]-1,3,false);}
+    var ha=draw_get_halign(),va=draw_get_valign(); // the drawn cards of before left the alignment alone; callers rely on it
+    uk_begin(true);uk_shadow(_x,_y+8,_w,_h,14,22,c_black,.5);uk_panel(_x,_y,_w,_h,14,mv3_col("navy"),.95,1,c_white,.08);uk_end();
+    draw_set_halign(ha);draw_set_valign(va);
 }
-/// Ivory card with a thin gold inner line and small corner flourishes; _dark draws the navy variant.
+/// A card on the frame; _dark draws the darker inset.
 function mv3_card(_x,_y,_w,_h,_dark=false) {
-    mv3_rect(_x,_y,_w,_h,_dark ? mv3_col("navy_dark") : mv3_col("ivory"));
-    mv3_line_rect(_x,_y,_w,_h,_dark ? mv3_col("gold") : mv3_col("ivory_dark"));
-    mv3_line_rect(_x+3,_y+3,_w-6,_h-6,mv3_col("gold"));
-    var c=_dark ? mv3_col("gold") : mv3_col("ivory_dark"),k=10;
-    draw_set_color(c);
-    draw_line(_x+6,_y+6+k,_x+6,_y+6);draw_line(_x+6,_y+6,_x+6+k,_y+6);
-    draw_line(_x+_w-6-k,_y+6,_x+_w-6,_y+6);draw_line(_x+_w-6,_y+6,_x+_w-6,_y+6+k);
-    draw_line(_x+6,_y+_h-6-k,_x+6,_y+_h-6);draw_line(_x+6,_y+_h-6,_x+6+k,_y+_h-6);
-    draw_line(_x+_w-6-k,_y+_h-6,_x+_w-6,_y+_h-6);draw_line(_x+_w-6,_y+_h-6-k,_x+_w-6,_y+_h-6);
+    var ha=draw_get_halign(),va=draw_get_valign();
+    uk_begin(true);uk_panel(_x,_y,_w,_h,10,_dark ? mv3_col("navy_dark") : mv3_col("card"),.97,1,c_white,_dark ? .06 : .08);uk_end();
+    draw_set_halign(ha);draw_set_valign(va);
 }
-/// Dark blue header band with pointed ends and ivory capitals.
+/// A row or box of the older screens (test mode, Review Center, tooltips; was spell_ui_panel): a dark card with a hairline,
+/// chosen with an amber edge on the amber-dark ground. Keeps alignment, colour and alpha: its callers set them before.
+function mv3_panel(_x,_y,_w,_h,_sel=false) {
+    var ha=draw_get_halign(),va=draw_get_valign(),c=draw_get_colour(),a=draw_get_alpha();
+    uk_begin(true);uk_panel(_x,_y,_w,_h,min(7,_h*.25),_sel ? mv3_col("sel") : mv3_col("card"),.96,_sel ? 1.5 : 1,_sel ? UK_AC : c_white,_sel ? 1 : .1);uk_end();
+    draw_set_halign(ha);draw_set_valign(va);draw_set_colour(c);draw_set_alpha(a);
+}
+/// Section heading: an amber bar, spaced capitals and a hairline under them.
 function mv3_ribbon(_x,_y,_w,_text,_h=24) {
-    var c=mv3_col("navy");draw_set_color(c);
-    draw_rectangle(_x+8,_y,_x+_w-8,_y+_h,false);
-    draw_triangle(_x,_y+_h/2,_x+8,_y,_x+8,_y+_h,false);draw_triangle(_x+_w,_y+_h/2,_x+_w-8,_y,_x+_w-8,_y+_h,false);
-    draw_set_color(mv3_col("gold"));draw_line(_x+8,_y+1,_x+_w-8,_y+1);draw_line(_x+8,_y+_h-1,_x+_w-8,_y+_h-1);
-    draw_set_halign(fa_left);draw_set_valign(fa_middle);draw_set_color(mv3_col("ivory"));
-    ui_text(_x+18,_y+_h/2,string_upper(_text),1); // section headings in the bold cut
-    draw_set_valign(fa_top);
+    uk_begin(true);
+    uk_rect(_x+2,_y+_h*.5-6,3,12,1.5,UK_AC,1);
+    uk_textm(_x+14,_y+_h*.5,string_upper(_text),UKF_LABEL,12.5,UK_TX2,1,0,.12);
+    uk_rect(_x,_y+_h-1,_w,1,0,c_white,.07);
+    uk_end();draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
-/// Button / tab. _state 0 normal, 1 hover, 2 active (blue), 3 disabled.
+/// Button / tab. _state 0 normal, 1 hover, 2 active (amber), 3 disabled.
 function mv3_button(_x,_y,_w,_h,_text,_state,_scale=1,_bold=true) {
-    var fill=_state==2 ? mv3_col("blue") : (_state==1 ? make_color_rgb(250,243,224) : (_state==3 ? make_color_rgb(206,198,180) : mv3_col("ivory")));
-    mv3_rect(_x,_y,_w,_h,fill);
-    mv3_line_rect(_x,_y,_w,_h,_state==2 ? mv3_col("gold_light") : mv3_col("gold"));
-    mv3_line_rect(_x+2,_y+2,_w-4,_h-4,_state==2 ? mv3_col("blue_light") : mv3_col("ivory_dark"));
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);
-    draw_set_color(_state==2 ? c_white : (_state==3 ? mv3_col("ink_soft") : mv3_col("ink")));
-    var t=string_upper(_text),sc=_scale<.74 ? _scale : (_bold && ui_text_w(t,1)<=_w-10 ? 1 : .9); // labels in the bold cut; regular when bold does not fit (or the caller asks), small only on request
-    ui_text(_x+_w/2,_y+_h/2,t,sc);
-    draw_set_halign(fa_left);draw_set_valign(fa_top);
+    var t=string_upper(_text),px=_scale<.74 ? 10.5 : 12.5;
+    uk_begin(true);
+    if(_state==2)uk_panel(_x,_y,_w,_h,7,UK_AC,1,0,UK_AC,0);
+    else uk_panel(_x,_y,_w,_h,7,_state==1 ? mv3_col("card_hi") : (_state==3 ? mv3_col("card_lo") : mv3_col("card")),.96,1,c_white,_state==1 ? .2 : .1);
+    while(px>8.5 && uk_text_w(t,UKF_LABEL,px,.08)>_w-12)px-=.5; // the label fits its button
+    uk_textm(_x+_w*.5,_y+_h*.5,t,UKF_LABEL,px,_state==2 ? UK_INK : (_state==3 ? UK_MU : UK_TX),_state==3 ? .6 : 1,1,.08);
+    uk_end();draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 function mv3_text(_x,_y,_text,_col,_scale=1,_halign=fa_left) {draw_set_halign(_halign);draw_set_valign(fa_top);draw_set_color(_col);ui_text(_x,_y,_text,_scale);draw_set_halign(fa_left);}
 function mv3_hover(_x,_y,_w,_h) {return point_in_rectangle(ui_mx(),ui_my(),_x,_y,_x+_w,_y+_h);}
 function mv3_number(_v) {
     var n=round(_v);if(n<10000)return string(n);
-    if(n<1000000)return string_format(n/1000,0,1)+" Tsd.";
-    return string_format(n/1000000,0,2)+" Mio.";
+    if(n<1000000)return uk_num(n/1000,1)+" Tsd."; // the decimal comma of German (K75)
+    return uk_num(n/1000000,2)+" Mio.";
 }
 /// Talent / element orb: _state 0 locked, 1 open (pearl), 2 owned (sapphire), 3 element (_col). Icon only on focus.
 function mv3_orb(_x,_y,_r,_state,_col,_icon=-1,_focus=false,_frame=0) {
@@ -157,7 +159,7 @@ function mv3_status_draw(_L) {
     if(!run_progress_enabled() || array_length(p.goals)==0){mv3_text(gx+34,yy,"In diesem Lauf gibt es keine optionalen Ziele.",mv3_col("ink_soft"),.95);return;}
     for(var g=0;g<array_length(p.goals);g++) {
         var goal=p.goals[g];
-        mv3_rect(gx+32,yy,22,22,make_color_rgb(250,246,234));mv3_line_rect(gx+32,yy,22,22,mv3_col("ink"));
+        mv3_rect(gx+32,yy,22,22,mv3_col("card_lo"));mv3_line_rect(gx+32,yy,22,22,mv3_col("ink"));
         if(goal.done){draw_set_color(mv3_col("green"));draw_line_width(gx+36,yy+11,gx+42,yy+17,3);draw_line_width(gx+42,yy+17,gx+51,yy+5,3);}
         mv3_text(gx+66,yy+3,goal.text,goal.done ? mv3_col("ink_soft") : mv3_col("ink"),.98);
         mv3_text(gx+gw-34,yy+3,goal.done ? "Erledigt" : string(goal.progress)+" / "+string(goal.target),goal.done ? mv3_col("green") : mv3_col("ink_soft"),.95,fa_right);
@@ -173,11 +175,11 @@ function mv3_player_stats() {
     var atk=round((pl.weapon.damage+pl.player_power*pl.weapon.power_scale)*(variable_instance_exists(pl,"weapon_damage_mult") ? pl.weapon_damage_mult : 1));
     array_push(out,["Angriff",string(atk),make_color_rgb(150,150,170)]);
     array_push(out,["Leben",string(ceil(pl.hp))+"/"+string(round(pl.max_hp)),make_color_rgb(200,60,60)]);
-    array_push(out,["Lebensregen.",string_format(variable_instance_exists(pl,"regen_rate") ? pl.regen_rate : 0,0,1)+"/s",make_color_rgb(70,170,90)]);
+    array_push(out,["Lebensregen.",uk_num(variable_instance_exists(pl,"regen_rate") ? pl.regen_rate : 0,1)+"/s",make_color_rgb(70,170,90)]);
     array_push(out,["Angriffstempo",(pl.weapon_haste>=0 ? "+" : "")+string(round(pl.weapon_haste*100))+"%",make_color_rgb(170,150,110)]);
     array_push(out,["Kritisch",string(round(pl.crit_chance*100))+"%",make_color_rgb(230,170,60)]);
-    array_push(out,["Ruestung",string_format(variable_instance_exists(pl,"armor_flat") ? pl.armor_flat : 0,0,1),make_color_rgb(80,110,170)]);
-    array_push(out,["Reichweite","x"+string_format(variable_instance_exists(pl,"weapon_range_mult") ? pl.weapon_range_mult : 1,0,2),make_color_rgb(190,80,80)]);
+    array_push(out,["Ruestung",uk_num(variable_instance_exists(pl,"armor_flat") ? pl.armor_flat : 0,1),make_color_rgb(80,110,170)]);
+    array_push(out,["Reichweite","x"+uk_num(variable_instance_exists(pl,"weapon_range_mult") ? pl.weapon_range_mult : 1,2),make_color_rgb(190,80,80)]);
     return out;
 }
 function mv3_equipment_draw(_L) {
@@ -185,9 +187,9 @@ function mv3_equipment_draw(_L) {
     // left: small portrait and the character values under it
     mv3_card(E.hero_x,E.ay,E.hero_w,E.ah);
     var px=E.hero_x+E.hero_w/2;
-    mv3_rect(px-46,E.ay+16,92,92,make_color_rgb(250,244,228));mv3_line_rect(px-46,E.ay+16,92,92,mv3_col("gold"));
+    mv3_rect(px-46,E.ay+16,92,92,mv3_col("card_lo"));mv3_line_rect(px-46,E.ay+16,92,92,mv3_col("line"));
     mv3_portrait(px,E.ay+150,1.3);
-    mv3_rect(px-46,E.ay+108,92,60,mv3_col("ivory"));mv3_line_rect(px-46,E.ay+16,92,92,mv3_col("gold"));
+    mv3_rect(px-46,E.ay+108,92,60,mv3_col("card"));mv3_line_rect(px-46,E.ay+16,92,92,mv3_col("line"));
     var st=mv3_player_stats(),yy=E.ay+124;
     for(var i=0;i<array_length(st);i++) {
         draw_set_color(st[i][2]);draw_circle(E.hero_x+24,yy+8,6,false);
@@ -200,13 +202,13 @@ function mv3_equipment_draw(_L) {
     var h=variable_global_exists("equipment_hover") ? global.equipment_hover : -1,item=equipment_hover_item(h);
     if(!is_struct(item))item=global.equipment[$ "weapon"];
     var bx=E.eq_x+18,bw=E.eq_w-36;
-    mv3_rect(bx,E.ay+16,bw,62,mv3_col("navy_dark"));mv3_line_rect(bx,E.ay+16,bw,62,mv3_col("gold"));
+    mv3_rect(bx,E.ay+16,bw,62,mv3_col("navy_dark"));mv3_line_rect(bx,E.ay+16,bw,62,mv3_col("line"));
     if(is_struct(item)) {
         equipment_icon_draw(item,bx+8,E.ay+24,44);
         mv3_text(bx+60,E.ay+22,item.name,equipment_rarity_color(item.rarity),.9);
         var keys=variable_struct_get_names(item.stats);
         if(array_length(keys)>0)mv3_text(bx+60,E.ay+44,equipment_stat_text(keys[0],item.stats[$ keys[0]]),mv3_col("ivory"),.82);
-    } else mv3_text(bx+12,E.ay+38,"Kein Gegenstand gewaehlt",mv3_col("ivory_dark"),.85);
+    } else mv3_text(bx+12,E.ay+38,"Kein Gegenstand gewaehlt",mv3_col("ink_soft"),.85);
     for(var i=0;i<array_length(s);i++) {
         var r=equipment_slot_rect(G,i),it=global.equipment[$ s[i]];
         mv3_slot_cell(r,it,global.equipment_hover==i);
@@ -221,7 +223,7 @@ function mv3_equipment_draw(_L) {
     equipment_tooltip_draw(E);
 }
 function mv3_slot_cell(_r,_item,_hover,_up=false) {
-    mv3_rect(_r.x,_r.y,_r.w,_r.h,make_color_rgb(234,222,192));
+    mv3_rect(_r.x,_r.y,_r.w,_r.h,mv3_col("card_lo"));
     mv3_line_rect(_r.x,_r.y,_r.w,_r.h,_hover ? mv3_col("blue") : mv3_col("ivory_dark"));
     if(_hover)mv3_line_rect(_r.x+1,_r.y+1,_r.w-2,_r.h-2,mv3_col("blue_light"));
     if(is_struct(_item)) {
@@ -271,16 +273,16 @@ function mv3_spells_draw(_L) {
     for(var g=0;g<2;g++)mv3_ribbon(S.lx+12,_L.ay+14+g*(spell_slot_limit(true)*S.row+52),S.lw-24,g==0 ? "Aktive Zauber" : "Passive Zauber",24);
     for(var k=0;k<array_length(rows);k++) {
         var r=mv3_spell_row_rect(S,_L,k),e=rows[k].entry,on=k==global.mv3_spell_sel;
-        if(on){mv3_rect(r.x,r.y,r.w,r.h,mv3_col("blue"));mv3_line_rect(r.x,r.y,r.w,r.h,mv3_col("gold"));}
-        else if(mv3_hover(r.x,r.y,r.w,r.h))mv3_rect(r.x,r.y,r.w,r.h,make_color_rgb(226,214,184));
+        if(on){mv3_rect(r.x,r.y,r.w,r.h,mv3_col("sel"));mv3_line_rect(r.x,r.y,r.w,r.h,mv3_col("gold"));}
+        else if(mv3_hover(r.x,r.y,r.w,r.h))mv3_rect(r.x,r.y,r.w,r.h,mv3_col("card_hi"));
         if(!is_struct(e)){mv3_text(r.x+40,r.y+8,"- frei -",on ? mv3_col("ivory") : mv3_col("ink_soft"),.9);continue;}
         spell_ui_icon(e.id,r.x+4,r.y+2,26);
         var fu=spell_is_fusion(e.id);
-        mv3_text(r.x+38,r.y+3,fu ? spell_fusion_lines(e.id).name : spell_title(e.id),on ? c_white : mv3_col("ink"),.88); // a fusion is a new ability with the name of its reaction (08.12.2026)
+        mv3_text(r.x+38,r.y+3,fu ? spell_fusion_lines(e.id).name : spell_title(e.id),on ? mv3_col("gold_light") : mv3_col("ink"),.88); // a fusion is a new ability with the name of its reaction (08.12.2026)
         // element marks at the right end (user 04.12.2026), two for a fusion
         var fp=spell_fused_partner(e.id),re=rx_spell_element(e.id),rf=fp>0 ? rx_spell_element(fp) : -1; // the element a container gave it, and its fusion partner's (K58)
         if(re>=0)mv3_elem_icon(re,r.x+r.w-12-(rf>=0 ? 18 : 0),r.y+r.h*.5);if(rf>=0)mv3_elem_icon(rf,r.x+r.w-12,r.y+r.h*.5);
-        for(var p=0;p<9;p++){draw_set_color(p<e.level ? (on ? mv3_col("gold_light") : mv3_col("blue")) : make_color_rgb(190,182,160));draw_circle(r.x+42+p*9,r.y+23,2.5,false);}
+        for(var p=0;p<9;p++){draw_set_color(p<e.level ? (on ? mv3_col("gold_light") : mv3_col("blue")) : mv3_col("track"));draw_circle(r.x+42+p*9,r.y+23,2.5,false);}
     }
     // detail: half of the former width since 04.12.2026, the other half is the element window (user)
     mv3_card(S.dx,_L.ay,S.dw,_L.ah);
@@ -289,11 +291,11 @@ function mv3_spells_draw(_L) {
     if(!is_struct(e)){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);return;}
     var sid=e.id,d=GetSpellData(sid),lv=clamp(e.level,1,9);
     if(spell_is_fusion(sid)){spell_fusion_detail_draw(sid,S.dx,_L.ay,S.dw,_L.ah);mv3_spells_fusion_tip(S,_L,rows);mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);return;} // a fusion: its own card (03.12.2026)
-    mv3_rect(S.dx+20,_L.ay+18,58,58,make_color_rgb(250,244,228));mv3_line_rect(S.dx+20,_L.ay+18,58,58,mv3_col("gold"));spell_ui_icon(sid,S.dx+25,_L.ay+23,48);
+    mv3_rect(S.dx+20,_L.ay+18,58,58,mv3_col("card_lo"));mv3_line_rect(S.dx+20,_L.ay+18,58,58,mv3_col("line"));spell_ui_icon(sid,S.dx+25,_L.ay+23,48);
     var el=rx_spell_element(sid);
     mv3_text(S.dx+92,_L.ay+18,spell_title(sid),mv3_col("ink"),1.1);
     mv3_text(S.dx+92,_L.ay+46,(sel.group==0 ? "Aktiv" : "Passiv")+"  |  Stufe "+string(lv)+" / 9"+(el>=0 ? "  |  "+element_name(el) : ""),mv3_col("ink"),.82);
-    for(var p=0;p<9;p++){draw_set_color(p<lv ? mv3_col("blue") : make_color_rgb(190,182,160));draw_circle(S.dx+98+p*14,_L.ay+72,4,false);}
+    for(var p=0;p<9;p++){draw_set_color(p<lv ? mv3_col("blue") : mv3_col("track"));draw_circle(S.dx+98+p*14,_L.ay+72,4,false);}
     if(el>=0)mv3_elem_icon(el,S.dx+S.dw-28,_L.ay+30,true);
     draw_set_color(mv3_col("ink_soft"));draw_line(S.dx+20,_L.ay+88,S.dx+S.dw-20,_L.ay+88);
     var tw=S.dw-40,yy=_L.ay+98,lim=_L.ay+_L.ah-92;
@@ -307,8 +309,8 @@ function mv3_spells_draw(_L) {
     // this run: a strip at the bottom
     var stt=run_stats_get(sid),vx=S.dx+20,vy=_L.ay+_L.ah-80,vw=S.dw-40,fpz=spell_fused_partner(sid);
     if(fpz>0){var o=run_stats_get(fpz);stt={damage:stt.damage+o.damage,healing:stt.healing+o.healing,casts:stt.casts+o.casts,hits:stt.hits+o.hits};} // a fusion counts both its abilities (K70; the partner left the lists)
-    mv3_rect(vx,vy,vw,64,make_color_rgb(246,240,224));mv3_line_rect(vx,vy,vw,64,mv3_col("gold"));
-    mv3_ribbon(vx+6,vy-10,min(188,vw-12),"In diesem Lauf",20);
+    mv3_rect(vx,vy,vw,64,mv3_col("card_lo"));mv3_line_rect(vx,vy,vw,64,mv3_col("line"));
+    mv3_ribbon(vx,vy-30,min(188,vw),"In diesem Lauf",20); // above its box like every heading of concept C (K75)
     var vals=[["Schaden",stt.damage],["Heilung",stt.healing],["Ausloesungen",stt.casts],["Treffer",stt.hits]];
     for(var i=0;i<4;i++){var cx=vx+12+(i mod 2)*(vw*.5),cy=vy+18+(i div 2)*22;mv3_text(cx,cy,vals[i][0],mv3_col("ink_soft"),.78);mv3_text(cx+vw*.5-24,cy,mv3_number(vals[i][1]),mv3_col("ink"),.78,fa_right);}
     mv3_spells_fusion_tip(S,_L,rows);
@@ -350,13 +352,13 @@ function mv3_element_window(_x,_y,_w,_h) {
     for(var i=0;i<n;i++) {
         var p=mv3_element_pos(G,i),lit=O.spell[i] || O.weapon[i],col=element_color(i,1);
         if(lit){draw_set_alpha(.28);draw_set_color(col);draw_circle(p[0],p[1],25,false);draw_set_alpha(1);}
-        draw_set_color(make_color_rgb(250,244,228));draw_circle(p[0],p[1],18,false);
-        draw_set_color(lit ? col : make_color_rgb(190,182,160));draw_circle(p[0],p[1],18,true);
+        draw_set_color(mv3_col("card_lo"));draw_circle(p[0],p[1],18,false);
+        draw_set_color(lit ? col : mv3_col("track"));draw_circle(p[0],p[1],18,true);
         if(O.weapon[i]){draw_set_color(mv3_col("gold"));draw_circle(p[0],p[1],21,true);draw_circle(p[0],p[1],22,true);}
         var spr=element_sprite(i,true);
         if(spr>=0)draw_sprite_ext(spr,lit ? floor(current_time/110) mod sprite_get_number(spr) : 0,round(p[0]),round(p[1]),1,1,0,lit ? c_white : make_color_rgb(150,150,150),lit ? 1 : .45);
         // the name on a patch of paper: a line through it does not eat its letters (visual-qa 09.12.2026: "Eis" read "Ei")
-        var nm=element_name(i),nw=ceil(ui_text_w(nm,.7));mv3_rect(round(p[0]-nw*.5)-2,p[1]+24,nw+4,ceil(ui_text_h(nm,.7)),mv3_col("ivory"));
+        var nm=element_name(i),nw=ceil(ui_text_w(nm,.7));mv3_rect(round(p[0]-nw*.5)-2,p[1]+24,nw+4,ceil(ui_text_h(nm,.7)),mv3_col("card"));
         mv3_text(p[0],p[1]+24,nm,lit ? mv3_col("ink") : mv3_col("ink_soft"),.7,fa_center);
     }
     var yy=G.cy+G.R+44,tw=_w-40;
@@ -382,7 +384,7 @@ function mv3_element_tip(_x,_y,_w,_h) {
             var fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0 && rx_spell_element(fp)==i)who+=(who=="" ? "" : ", ")+spell_title(fp);} // the partner of a fusion (K58)
         var txt=element_name(i)+"\n"+element_role_text(i)+(who!="" ? "\nDeine Faehigkeiten: "+who : "")+(rx_owned().weapon[i] ? "\nGoldring: Deine Combo-Hits tragen dieses Element." : "");
         var w=280,h=ui_text_ext_h(txt,18,(w-20)/.85,.85)+18,mx=min(ui_mx()+16,_x+_w-w),my=min(ui_my()+12,_y+_h-h);
-        mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
+        mv3_rect(mx,my,w,h,mv3_col("card_hi"));mv3_line_rect(mx,my,w,h,mv3_col("line"));
         draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,my+9,txt,18,(w-20)/.85,.85);draw_set_color(c_white);
         return;
     }
@@ -409,7 +411,7 @@ function mv3_pair_tip(_a,_b,_G,_x,_w) {
     // as wide as the text below the circle, so it covers that text whole (visual-qa 09.12.2026: torn words beside it)
     var P=rx_pair(_a,_b),sc=.8,w=_w-40,tw=w-24,th=ui_text_ext_h(P.text,18,tw/sc,sc),h=10+20+6+th+12;
     var mx=round(_x+20),my=round(_G.cy+_G.R+40);
-    mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
+    mv3_rect(mx,my,w,h,mv3_col("card_hi"));mv3_line_rect(mx,my,w,h,mv3_col("line"));
     var hw=floor(w*.5); // its band in the two colours, like the line (their mix was a muddy grey)
     draw_set_color(element_color(_a,1));draw_rectangle(mx+1,my+1,mx+hw,my+4,false);draw_set_color(element_color(_b,1));draw_rectangle(mx+hw+1,my+1,mx+w-1,my+4,false);
     mv3_rx_equation(_a,_b,mx+12,my+10,mv3_col("ink"),.95);
@@ -472,7 +474,7 @@ function mv3_options_draw(_L) {
         var list=g==0 ? rows : cr;
         for(var i=0;i<array_length(list);i++) {
             var r=g==0 ? mv3_option_rect(_L,i) : mv3_cheat_rect(_L,i),hov=mv3_hover(r.x,r.y,r.w,r.h);
-            mv3_rect(r.x,r.y,r.w,r.h,hov ? make_color_rgb(250,243,224) : make_color_rgb(244,236,214));mv3_line_rect(r.x,r.y,r.w,r.h,hov ? mv3_col("blue") : mv3_col("ivory_dark"));
+            mv3_rect(r.x,r.y,r.w,r.h,hov ? mv3_col("card_hi") : mv3_col("card_lo"));mv3_line_rect(r.x,r.y,r.w,r.h,hov ? mv3_col("blue") : mv3_col("ivory_dark"));
             mv3_text(r.x+18,r.y+12,list[i][0],mv3_col("ink"),1);
             var v=string_replace(string_replace(list[i][1],": ",""),":",""),lit=g==1 && i<2 && list[i][1]=="Ein";
             var bw=max(136,ui_text_w(string_upper(v),1)+24); // long values ("Vollbild im Fenstermodus") get a wider button
@@ -493,7 +495,7 @@ function mv3_spells_fusion_tip(_S,_L,_rows) {
         var r=mv3_spell_row_rect(_S,_L,k);if(!mv3_hover(r.x,r.y,r.w,r.h))continue;
         var T=spell_fusion_lines(e.id),w=300,tw=w-20,th=ui_text_ext_h(T.text,18,tw/.85,.85),oh=ui_text_ext_h(T.origin,18,tw/.72,.72),eq=T.ea>=0 && T.eb>=0,h=9+(eq ? 24 : 0)+th+6+oh+10;
         var mx=min(_S.lx+_S.lw+6,_L.ax+_L.aw-w),my=clamp(r.y-4,_L.ay,_L.ay+_L.ah-h);
-        mv3_rect(mx+3,my+3,w,h,c_black,.35);mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));mv3_line_rect(mx+1,my+1,w-2,h-2,mv3_col("gold")); // shadow and a double frame: it lies over the detail card (visual-qa K58)
+        mv3_rect(mx+3,my+3,w,h,c_black,.35);mv3_rect(mx,my,w,h,mv3_col("card_hi"));mv3_line_rect(mx,my,w,h,mv3_col("line"));mv3_line_rect(mx+1,my+1,w-2,h-2,mv3_col("line")); // shadow and a double frame: it lies over the detail card (visual-qa K58)
         var yy=my+9;if(eq){mv3_rx_equation(T.ea,T.eb,mx+10,yy,mv3_col("ink"),.9);yy+=24;}
         draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,yy,T.text,18,tw/.85,.85);yy+=th+6;
         draw_set_color(mv3_col("ink_soft"));ui_text_ext(mx+10,yy,T.origin,18,tw/.72,.72);draw_set_color(c_white);return;}

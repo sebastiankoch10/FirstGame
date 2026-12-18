@@ -569,13 +569,16 @@ function round_menu_step() {
 }
 function round_menu_draw() {
     var pausing=!global.game_over && !global.settings_active,labels=round_menu_labels(),count=array_length(labels);
-    draw_set_alpha(0.82);draw_set_color(make_color_rgb(8,12,21));
+    // the game lies blurred behind it (K75, uk_backdrop_wanted); a light veil keeps the cards apart from it
+    draw_set_alpha(uk_backdrop_wanted() ? .3 : .82);draw_set_color(make_color_rgb(8,12,21));
     draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);draw_set_alpha(1);
     if(pausing) pause_tabs_draw(); // frame, title, tabs and the open tab (scripts/pause_tabs, scripts/menu_v3)
     else {
-        var ui=menu_geometry(count);draw_set_color(make_color_rgb(239,211,158));draw_set_halign(fa_center);draw_set_valign(fa_top);
-        ui_text(display_get_gui_width()/2,ui.y-46,global.game_over ? (global.level_complete ? dwp_complete_title() : "GAME OVER") : "EINSTELLUNGEN");
-        if(global.game_over && global.level_complete)ui_text(display_get_gui_width()/2,ui.y-24,dwp_complete_summary());
+        var ui=menu_geometry(count),gw=display_get_gui_width(),won=global.game_over && global.level_complete;
+        uk_begin(true);
+        uk_textm(gw/2,ui.y-34,global.game_over ? (won ? dwp_complete_title() : "GAME OVER") : "EINSTELLUNGEN",UKF_HEAD,26,global.game_over && !won ? UK_HP : UK_TX,1,1,.06);
+        if(won)uk_textm(gw/2,ui.y-12,dwp_complete_summary(),UKF_BODY,13,UK_TX2,1,1);
+        uk_end();draw_set_halign(fa_left);draw_set_valign(fa_top);
         if(global.game_over)run_end_draw(); // what the run brought in: particles into the crystals, experience, talent points
     }
     for(var i=0;i<count;i++) {
@@ -586,10 +589,7 @@ function round_menu_draw() {
         if(global.settings_active && i==5) label+=vfx_quality_label();
         if(global.settings_active && i==6) label+=light_flash_label();
         if(pausing && !review_active()) {mv3_button(r.x,r.y,r.w,r.h,pause_button_label(label),i==0 ? 2 : (sel ? 1 : 0),.95);continue;}
-        spell_ui_panel(r.x,r.y,r.w,r.h,sel);
-        draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);
-        if(ui_text_w(label)>r.w-18) {draw_set_valign(fa_top);ui_text_ext(r.x+r.w/2,r.y+6,label,18,r.w-18);}
-        else ui_text(r.x+r.w/2,r.y+r.h/2,label);
+        mv3_button(r.x,r.y,r.w,r.h,label,sel ? 2 : 0,.95); // run end, settings and the review pause: the buttons of concept C
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     if(pausing) review_pause_extra_draw();

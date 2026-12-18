@@ -97,7 +97,7 @@ function uq_menu_capture() {
 /// The title screens in turn: [screen, selected row, name of the shot].
 function uq_title_shots() {
     return [["main",0,"main"],["slots",0,"slots"],["characters",1,"classes"],["levels",0,"levels"],["settings",2,"settings"],
-        ["new_confirm",1,"confirm"],["credits",0,"credits"],["splash",0,"splash"]];
+        ["new_confirm",1,"confirm"],["credits",0,"credits"],["talents",0,"talents"],["boss_test",0,"testmode"],["review",0,"review"],["splash",0,"splash"]];
 }
 function uq_menu_tick() {
     uq_init();global.uq_press_key=-1;
@@ -107,7 +107,7 @@ function uq_menu_tick() {
     if(global.uq_stage==10){ // the building blocks are taken: the title screens, each after it settled
         var S=uq_title_shots(),f=++global.uq_frame,i=f div 8;title_state().splash=1;
         if(i>=array_length(S)){menu_mode="main";menu_index=0;global.uq_stage=11;}
-        else if(f mod 8==1){menu_mode=S[i][0];menu_index=S[i][1];}
+        else if(f mod 8==1){if(S[i][0]=="talents")title_talents_open();else{if(S[i][0]=="review")review_center_open();if(S[i][0]=="boss_test")boss_test_settings();menu_mode=S[i][0];menu_index=S[i][1];}} // talents, review and test mode load their state first
         else if(f mod 8==5)global.uq_shot="title-"+S[i][2];
         return;}
     if(global.uq_stage==11){ // a run for the HUD (a new run, not a kept one)
@@ -156,7 +156,8 @@ function uq_controller_tick() {
         global.spell_options=[{id:-5,name:P.name,type:"fusion",level:9,fa:401,fb:404,rname:P.name,rtext:P.text},{id:-6,name:"Gabe: "+P.name,type:"duo",level:0,key:"0_1",rtext:P.text},
             {id:504,name:spell_title(504),type:"passive",level:0},{id:406,name:spell_title(406),type:"active",level:1}];global.selected_spell_index=0;}
     if(f==220)global.uq_shot="levelup-mix";
-    if(f==224){global.levelup_active=false;global.game_paused=false;global.spell_options=[];global.uq_stage=4;global.uq_done=true;with(ObjectMonster)instance_destroy();round_end_to_title();}
+    if(f==222){global.levelup_active=false;global.spell_options=[];global.uq_shot="pause";} // package 4: the pause, its menus, the run end
+    if(f==226){global.levelup_active=false;global.game_paused=false;global.spell_options=[];global.uq_stage=4;global.uq_done=true;with(ObjectMonster)instance_destroy();round_end_to_title();}
 }
 /// A HUD shot: the world, the HUD (drawn by ObjectOverlay in the game) and the lines and messages of the controller,
 /// at 1080p and at the 720p of the default window.
@@ -165,10 +166,35 @@ function uq_gui_capture_begin() {
         var L=[[1920,1080],[1280,720]];
         for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],2);spell_choices_draw();uq_cap_end(global.uq_shot+"-"+string(L[i][1]));}
         global.uq_shot="";return;}
+    if(global.uq_shot=="pause"){uq_pause_shots();global.uq_shot="";return;}
     if(string_pos("hud",global.uq_shot)!=1)return;
     var S=[[1920,1080],[1280,720]];
     for(var i=0;i<2;i++){uq_cap_begin(S[i][0],S[i][1],true);hud_draw();dwp_hud_draw();mev_hud_draw();feedback_toast_draw();dult_banner_draw();uq_cap_end(global.uq_shot+"-"+string(S[i][1]));}
     global.uq_shot="";
+}
+/// Package 4: the five tabs of the pause, the drag menu, the choice of an element orb and the run end, each over the
+/// blurred game. The states are set only around the drawing and restored at once (the run goes on as before).
+function uq_pause_shots() {
+    var L=[[1920,1080],[1280,720]],keep=[global.game_paused,global.normal_pause_active,global.game_over,global.pause_tab,global.settings_active];
+    global.game_paused=true;global.settings_active=false;
+    global.normal_pause_active=true;
+    var names=["status","ausruestung","zauber","talente","optionen"];
+    for(var t=0;t<5;t++){global.pause_tab=t;for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],2);round_menu_draw();uq_cap_end("pause-"+names[t]+"-"+string(L[i][1]));}}
+    global.normal_pause_active=false;
+    var D=edrag_state(),dk=[D.open,D.el,D.drag,D.sel];D.open=true;D.el=4;D.drag=false;D.sel=edrag_first(edrag_layout(),4);
+    for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],2);edrag_draw();uq_cap_end("edrag-"+string(L[i][1]));}
+    D.open=dk[0];D.el=dk[1];D.drag=dk[2];D.sel=dk[3];
+    var C=echoice_state(),ck=[C.open,C.els,C.sel];C.open=true;C.els=[4,1,2];C.sel=1;
+    for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],2);echoice_draw();uq_cap_end("echoice-"+string(L[i][1]));}
+    C.open=ck[0];C.els=ck[1];C.sel=ck[2];
+    var wm=variable_global_exists("world_map_open") && global.world_map_open;global.world_map_open=true; // package 5: the world map
+    for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],2);world_map_draw();uq_cap_end("map-"+string(L[i][1]));}
+    global.world_map_open=wm;
+    var rs=variable_global_exists("run_summary") ? global.run_summary : undefined;global.game_over=true;
+    global.run_summary={reason:"death",opened:false,xp:1840,level0:3,level1:4,points:1,elements:[124,86,0,45,0,31,0],seconds:1234,kills:2345,run_level:14,xp0:5200,xp1:7040,t:6,counts:true};
+    for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],2);round_menu_draw();uq_cap_end("runend-"+string(L[i][1]));}
+    global.run_summary=rs;
+    global.game_paused=keep[0];global.normal_pause_active=keep[1];global.game_over=keep[2];global.pause_tab=keep[3];global.settings_active=keep[4];
 }
 function uq_gui_capture_end() {}
 function uq_world_capture() {}

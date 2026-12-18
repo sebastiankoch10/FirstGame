@@ -18,7 +18,7 @@ function edrag_can_open() {
 /// The six places at GUI size: {x, y, g (0 active, 1 passive), e (entry or undefined)} and the panel around them.
 function edrag_layout() {
     var gw=display_get_gui_width(),gh=display_get_gui_height(),s=84,gap=12,split=28,na=spell_slot_limit(true),np=spell_slot_limit(false);
-    var tw=(na+np)*s+(na+np-1)*gap+split,x0=round((gw-tw)/2),y0=gh-170,out=[];
+    var tw=(na+np)*s+(na+np-1)*gap+split,x0=round((gw-tw)/2),y0=gh-262,out=[]; // above the element globe of the HUD (concept B, K75)
     for(var g=0;g<2;g++){var L=g==0 ? global.active_spells : global.passive_spells,n=g==0 ? na : np;
         for(var i=0;i<n;i++){var k=g*na+i;array_push(out,{x:x0+k*(s+gap)+g*split,y:y0,g:g,e:i<array_length(L) ? L[i] : undefined});}}
     return {gw:gw,gh:gh,s:s,na:na,x0:x0,y0:y0,tw:tw,slots:out,px:x0-16,py:y0-38,pw:tw+32,ph:s+38+34};
@@ -120,7 +120,7 @@ function edrag_preview_draw(_L,_q,_el,_drag) {
         spell_ui_icon(_q.e.id,cx+14,cy+14,44);mv3_text(cx+66,cy+26,">",ink);spell_ui_icon(pv.id,cx+82,cy+14,44,false,_el);
         mv3_text(cx+138,cy+14,title,ink);mv3_text(cx+138,cy+36,sub,soft,.8);
         var ty=cy+70;
-        if(old>=0){mv3_text(cx+14,ty,"Ersetzt "+element_name(old)+".",make_color_rgb(170,40,40),.8);ty+=16;} // darker than the menu red: small text on ivory
+        if(old>=0){mv3_text(cx+14,ty,"Ersetzt "+element_name(old)+".",UK_HP,.8);ty+=16;} // the red of the kit on the dark card (K75)
         draw_set_color(ink);ui_text_ext(cx+14,ty,txt,16,(cw-28)/.8,.8);
         mv3_text(cx+14,cy+ch-22,_drag ? "Loslassen: verknuepfen" : pad_hint("Klick oder Enter: verknuepfen","A: verknuepfen"),mv3_col("blue"),.8);
     } else {
@@ -131,21 +131,20 @@ function edrag_preview_draw(_L,_q,_el,_drag) {
 function edrag_draw() {
     var D=edrag_state(),L=edrag_layout(),ui=hud_layout(),M=hud_map(),el=D.el,s=L.s,R=style_base(element_vfx(el));
     var mx=ui_mx(),my=ui_my(),pad=pad_in_use();
-    // the paused game, dimmed and tinted night blue
-    mv3_rect(0,0,L.gw,L.gh,c_black,.5);mv3_rect(0,0,L.gw,L.gh,mv3_col("navy_dark"),.28);
-    var bw=420,bx=round((L.gw-bw)/2);mv3_rect(bx,24,bw,34,mv3_col("navy_dark"));mv3_line_rect(bx,24,bw,34,mv3_col("gold"));
-    mv3_text(L.gw/2,32,"PAUSE - ELEMENT EINSETZEN",mv3_col("ivory"),1,fa_center);
+    // the paused game lies blurred behind it (K75 package 4, uk_backdrop_wanted); a light veil over it
+    mv3_rect(0,0,L.gw,L.gh,c_black,.22);
+    var bw=420,bx=round((L.gw-bw)/2);
+    uk_begin(true);uk_panel(bx,24,bw,34,17,mv3_col("navy"),.94,1,c_white,.1);uk_textm(L.gw/2,41,"PAUSE - ELEMENT EINSETZEN",UKF_LABEL,13,UK_TX,1,1,.14);uk_end();
     // the arc, the held container as an empty socket
     uk_begin();hud_orbs_draw(ui,el);uk_end();
     // the six places, large
-    mv3_rect(L.px,L.py,L.pw,L.ph,mv3_col("navy_dark"),.92);mv3_line_rect(L.px,L.py,L.pw,L.ph,mv3_col("gold"));
-    mv3_text(L.slots[0].x,L.py+10,"AKTIV",mv3_col("gold_light"));mv3_text(L.slots[L.na].x,L.py+10,"PASSIV",mv3_col("gold_light"));
+    uk_begin(true);uk_panel(L.px,L.py,L.pw,L.ph,12,mv3_col("navy"),.94,1,c_white,.08);
+    uk_text(L.slots[0].x,L.py+12,"AKTIV",UKF_LABEL,12.5,UK_AC,1,0,.14);uk_text(L.slots[L.na].x,L.py+12,"PASSIV",UKF_LABEL,12.5,UK_AC,1,0,.14);uk_end();
     // the element: at the pointer, or above the chosen place on the pad; the dashes to its container run under the places
     var q=L.slots[max(0,D.sel)],tx=(pad && !D.drag) ? q.x+s/2 : mx,ty=(pad && !D.drag) ? q.y-14+round(2*sin(current_time/180)) : my;
     var O=hud_orbs(ui),o=O[el];edrag_dashes(M.x+o.x*M.sx,M.y+o.y*M.sy,tx,ty,R[1]);
     for(var i=0;i<array_length(L.slots);i++){var q=L.slots[i],ok=edrag_ok(q,el),sel=i==D.sel;
-        mv3_rect(q.x-2,q.y-2,s+3,s+3,sel ? (ok ? mv3_col("gold_light") : make_color_rgb(170,70,60)) : HUD_INK); // chosen but refused: red, not gold
-        mv3_rect(q.x,q.y,s-1,s-1,sel && ok ? mv3_col("blue") : make_color_rgb(34,32,44));
+        uk_begin(true);uk_panel(q.x-2,q.y-2,s+3,s+3,8,sel && ok ? mv3_col("sel") : mv3_col("card_lo"),1,sel ? 2 : 1,sel ? (ok ? UK_AC : UK_HP) : c_white,sel ? 1 : .1);uk_end(); // chosen but refused: red, not amber
         if(is_struct(q.e)){var fu=spell_is_fusion(q.e.id);
             if(fu)spell_fusion_icon(q.e.id,q.x+10,q.y+10,64);else spell_ui_icon(q.e.id,q.x+10,q.y+10,64); // a fusion: both halves (K58)
             if(!ok)mv3_rect(q.x,q.y,s-1,s-1,c_black,.5); // dims the icon only: the plaques stay whole (visual-qa K58)

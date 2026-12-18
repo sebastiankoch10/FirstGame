@@ -153,8 +153,11 @@ function uk_icon(_spr,_sub,_x,_y,_size,_r=0,_c=c_white,_a=1) {
 /// Does an open screen want the game blurred behind it? Then render_present composes the frame into a surface of
 /// its own and lays it down blurred and darkened (uk_backdrop_from); the HUD is not drawn.
 function uk_backdrop_wanted() {
-    if(!variable_global_exists("game_paused") || !variable_global_exists("levelup_active") || !variable_global_exists("chest_collected"))return false;
-    return global.game_paused && !(variable_global_exists("game_over") && global.game_over) && (global.levelup_active || global.chest_collected);
+    if(!variable_global_exists("game_paused") || !variable_global_exists("levelup_active") || !variable_global_exists("chest_collected") || !global.game_paused)return false;
+    if(variable_global_exists("game_over") && global.game_over)return true; // the run end (K75 package 4)
+    if(global.levelup_active || global.chest_collected)return true;
+    // the pause with its tabs, the world map, the drag menu and the choice of an element orb (package 4)
+    return (variable_global_exists("normal_pause_active") && global.normal_pause_active) || world_map_active() || edrag_active() || echoice_active();
 }
 function uk_backdrop_state() {static B={full:-1,q:[-1,-1]};return B;}
 /// The window-sized surface the frame is composed into (render_present); it is the target until surface_reset_target.

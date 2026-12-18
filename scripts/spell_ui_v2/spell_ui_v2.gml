@@ -3,12 +3,12 @@ function spell_values_text(_sid,_level) {
     var d=GetSpellData(_sid),v=spell_values(_sid,_level),lv=v.level;
     if(d.type==2)return pv3_values_text(_sid,lv)+fm_values_text(_sid,v);
     var text=(_sid==SPELL.GRAVITY ? "Schaden pro Puls" : "Schaden pro Treffer")+": "+string(v.damage);
-    text+="\nAbklingzeit: "+string_format(v.cooldown/room_speed,0,2)+" Sekunden";
+    text+="\nAbklingzeit: "+uk_num(v.cooldown/room_speed,2)+" Sekunden";
     if(_sid==103)text+="\nKettenziele: "+string(v.chain_targets)+" | Sprungweite: "+string(v.chain_range);
     else if(_sid==SPELL.FIREBALL)text+="\nProjektile: "+string(v.count)+" | Reichweite: "+string(v.range);
     else if(_sid==SPELL.STARFALL)text+="\nEinschlaege: "+string(v.stages);
     if(v.radius>0)text+="\nEffektradius: "+string(round(v.radius))+" Pixel";
-    if(_sid==SPELL.GRAVITY)text+="\nWirkdauer: "+string_format(v.duration,0,1)+" Sekunden";
+    if(_sid==SPELL.GRAVITY)text+="\nWirkdauer: "+uk_num(v.duration,1)+" Sekunden";
     text+=fm_values_text(_sid,v); // K54 forms (scripts/forms)
     return text;
 }
@@ -17,7 +17,7 @@ function spell_upgrade_v2(_sid,_level) {
     if(d.type==2)return spell_values_text(_sid,_level+1);
     var text="Trefferschaden +"+string(b.damage-a.damage);
     if(b.cooldown<a.cooldown)text+=" | Abklingzeit kuerzer";
-    if(b.radius>a.radius)text+="\nRadius +"+string_format(b.radius-a.radius,0,1);
+    if(b.radius>a.radius)text+="\nRadius +"+uk_num(b.radius-a.radius,1);
     if(b.chain_targets>a.chain_targets)text+=" | Ein weiterer Kettensprung";
     if(b.stages>a.stages && _sid==SPELL.STARFALL)text+=" | Ein weiterer Einschlag";
     return text;
@@ -47,7 +47,7 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false,_single
     var tw=_width-28,scale=ui_text_ext_h(body,18,tw/.9,.9)<=_bottom-_y-top ? .9 : .7,body_height=ui_text_ext_h(body,18,tw/scale,scale); // two sizes of the ladder (scripts/ui_type)
     if(top+body_height>_bottom-_y)_y=max(4,_bottom-top-body_height); // the small size is only shorter, not narrower: lift the panel
     var height=min(_bottom-_y,top+body_height);
-    spell_ui_panel(_x,_y,_width,height,false);draw_set_color(color);draw_rectangle(_x,_y,_x+_width,_y+height,true);
+    mv3_panel(_x,_y,_width,height,false);draw_set_color(color);draw_rectangle(_x,_y,_x+_width,_y+height,true);
     if(fu)spell_fusion_icon(_sid,_x+12,_y+12,36);else spell_ui_icon(_sid,_x+12,_y+12,36,_single);draw_set_color(color);
     ui_text_ext(_x+58,_y+10,title,18,_width-70,1);
     ui_text(_x+58,_y+36,(fu ? "FUSION" : (d.type==1 ? "AKTIV" : "PASSIV"))+" | Stufe "+string(lv)+" / 9",.82);
@@ -241,13 +241,13 @@ function spell_choice_build_draw(_y) {
 /// before K54 since K58 (10.12.2026 evening).
 function spell_fusion_pair_detail_draw(_a,_b,_x,_y,_w,_h) {
     var T=spell_fusion_pair_lines(_a,_b),yy=_y+18,tw=_w-48,tip=-1;
-    mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_fusion_pair_icon(_a,_b,_x+25,yy+5,48);
+    mv3_rect(_x+20,yy,58,58,mv3_col("card_lo"));mv3_line_rect(_x+20,yy,58,58,mv3_col("line"));spell_fusion_pair_icon(_a,_b,_x+25,yy+5,48);
     mv3_text(_x+92,yy+2,T.name,mv3_col("ink"),1.3);mv3_text(_x+92,yy+34,"Fusion",mv3_col("ink_soft"),.9);yy+=78;
     if(T.ea>=0 && T.eb>=0){mv3_rx_equation(T.ea,T.eb,_x+24,yy,mv3_col("ink"),1);yy+=28;}
     if(T.text!=""){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(_x+24,yy,T.text,19,tw/.95,.95);yy+=ui_text_ext_h(T.text,19,tw/.95,.95)+18;}
     mv3_text(_x+24,yy,"Herkunft",mv3_col("ink_soft"),.72);yy+=20;
     for(var k=0;k<2;k++){var sid=k==0 ? _a : _b,rw=min(tw,240);
-        var hot=mv3_hover(_x+22,yy-2,rw,26);if(hot){tip=sid;mv3_rect(_x+22,yy-2,rw,26,make_color_rgb(226,214,184));}
+        var hot=mv3_hover(_x+22,yy-2,rw,26);if(hot){tip=sid;mv3_rect(_x+22,yy-2,rw,26,mv3_col("card_hi"));}
         spell_ui_icon(sid,_x+24,yy,22,true);mv3_text(_x+52,yy+3,spell_title(sid),mv3_col("ink_soft"),.78);yy+=28;}
     draw_set_color(c_white);
     if(tip>0){var gw=display_get_gui_width(),gh=display_get_gui_height(),w=min(380,gw-16);spell_detail_draw(tip,max(1,spell_level(tip)),clamp(ui_mx()+16,8,gw-w-8),min(ui_my()+12,gh-120),w,gh-8,false,true);}

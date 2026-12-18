@@ -153,7 +153,7 @@ function tv3_panel_draw(_x,_y,_title,_lines,_left=false) {
     var sc=.8,w=300,tw=w-20,h=30;draw_set_font(-1);
     for(var i=0;i<array_length(_lines);i++)h+=ui_text_ext_h(_lines[i],16,tw/sc,sc)+3;h+=6;
     var gw=display_get_gui_width(),gh=display_get_gui_height(),bx=_left ? _x-w : _x;bx=clamp(bx,6,gw-w-6);var by=clamp(_y,6,gh-h-6);
-    mv3_rect(bx+2,by+3,w,h,make_color_rgb(2,4,12),.5);mv3_rect(bx,by,w,h,make_color_rgb(14,20,46),.97);mv3_line_rect(bx,by,w,h,mv3_col("gold"));
+    mv3_rect(bx+2,by+3,w,h,make_color_rgb(2,4,12),.5);mv3_rect(bx,by,w,h,make_color_rgb(14,20,46),.97);mv3_line_rect(bx,by,w,h,mv3_col("line"));
     mv3_rect(bx+1,by+1,w-2,24,make_color_rgb(8,12,30));mv3_text(bx+10,by+6,_title,mv3_col("gold_light"),.9);
     var yy=by+30;
     for(var i=0;i<array_length(_lines);i++){draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy,_lines[i],16,tw/sc,sc);yy+=ui_text_ext_h(_lines[i],16,tw/sc,sc)+3;}
@@ -306,16 +306,16 @@ function talent_map_draw(_T) {
 /// of the account up to the next point (one point per account level, scripts/savegame), second row the elemental
 /// particles of every found element behind the pearl of Codex (spr_ui_particle) and the keys of the tab.
 function talent_bar_draw(_L) {
-    var x0=_L.px,y0=_L.py,ink=mv3_col("ink"),soft=make_color_rgb(70,76,98); // darker than ink_soft: small text on ivory (visual QA 06.12.2026)
-    mv3_rect(x0,y0,_L.pw,_L.ph,mv3_col("ivory"));mv3_line_rect(x0,y0,_L.pw,_L.ph,mv3_col("gold"));
+    var x0=_L.px,y0=_L.py,ink=mv3_col("ink"),soft=mv3_col("ink_soft"); // the muted text of the dark card (K75; until then a darker grey on ivory)
+    mv3_rect(x0,y0,_L.pw,_L.ph,mv3_col("card"));mv3_line_rect(x0,y0,_L.pw,_L.ph,mv3_col("line"));
     draw_set_color(mv3_col("ivory_dark"));draw_line(x0+12,y0+26,x0+_L.pw-12,y0+26);
     mv3_text(x0+14,y0+5,"Talentpunkte",ink,.9);
-    var pts=global.talent_points;for(var p=0;p<min(10,max(7,pts));p++){var dx=x0+130+p*17;draw_set_color(p<pts ? mv3_col("blue") : make_color_rgb(200,192,170));draw_circle(dx,y0+13,6,false);draw_set_color(mv3_col("gold"));draw_circle(dx,y0+13,6,true);}
+    var pts=global.talent_points;for(var p=0;p<min(10,max(7,pts));p++){var dx=x0+130+p*17;draw_set_color(p<pts ? mv3_col("blue") : mv3_col("track"));draw_circle(dx,y0+13,6,false);draw_set_color(mv3_col("gold"));draw_circle(dx,y0+13,6,true);}
     if(pts>10)mv3_text(x0+305,y0+5,"+"+string(pts-10),ink,.9);
     // experience of the account: level, a bar of the current level and what is missing for the next point
     var g=savegame_progress(savegame_state().xp),bx=x0+382,bw=110,fill=g.need>0 ? clamp(g.into/g.need,0,1) : 0;
     mv3_text(bx-8,y0+5,"Stufe "+string(g.level),ink,.9,fa_right);
-    mv3_rect(bx,y0+9,bw,8,make_color_rgb(200,192,170));mv3_rect(bx,y0+9,round(bw*fill),8,mv3_col("blue"));mv3_line_rect(bx,y0+9,bw,8,mv3_col("gold"));
+    mv3_rect(bx,y0+9,bw,8,mv3_col("track"));mv3_rect(bx,y0+9,round(bw*fill),8,mv3_col("blue"));mv3_line_rect(bx,y0+9,bw,8,mv3_col("line"));
     mv3_text(bx+bw+8,y0+7,mv3_number(g.into)+" / "+mv3_number(g.need)+" EP - noch "+mv3_number(max(0,g.need-g.into))+" bis zum naechsten Talentpunkt",soft,.76);
     // particles of every found element (the same symbols and counter text as the HUD, scripts/elements)
     var px=x0+14,py=y0+38,ps=asset_get_index("spr_ui_particle");draw_set_font(-1);
@@ -413,7 +413,7 @@ function tv3_info_draw(_L) {
     // the element ring reaches 54 + 18 map pixels from the orb (tv3_radial_pos, outline of an owned element)
     var keep=ring ? 74*S.z : n.r+16,R=tv3_info_rect(_L,n,th,keep),bx=R.x,by=R.y;
     mv3_rect(bx+2,by+3,bw,th,make_color_rgb(2,4,12),.5);
-    mv3_rect(bx,by,bw,th,make_color_rgb(14,20,46));mv3_line_rect(bx,by,bw,th,mv3_col("gold"));
+    mv3_rect(bx,by,bw,th,make_color_rgb(14,20,46));mv3_line_rect(bx,by,bw,th,mv3_col("line"));
     mv3_rect(bx+1,by+1,bw-2,24,make_color_rgb(8,12,30));
     var chip_icon=tv3_icon(d);
     if(sprite_exists(chip_icon)){var ci=tt4_round_icon(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : n.part-1,0,sprite_get_number(chip_icon)-1)); // the look of the rank of this node, round like the medallions
@@ -424,7 +424,7 @@ function tv3_info_draw(_L) {
     if(kind!=""){mv3_text(bx+10,yy,kind,make_color_rgb(150,162,196),.74);yy+=16;}
     for(var i=0;i<array_length(lines);i++) {
         var lh=ui_text_ext_h(lines[i],16,tw/sc,sc)+2,key=i<array_length(keys) && is_string(keys[i]) ? keys[i] : "";
-        if(S.pin!="" && key!="" && point_in_rectangle(mx,my,bx,yy-1,bx+bw,yy+lh)){mv3_rect(bx+3,yy-1,bw-6,lh,mv3_col("gold_light"),.45);detail=key;detail_y=yy-1;}
+        if(S.pin!="" && key!="" && point_in_rectangle(mx,my,bx,yy-1,bx+bw,yy+lh)){mv3_rect(bx+3,yy-1,bw-6,lh,mv3_col("sel"),.9);detail=key;detail_y=yy-1;}
         draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy,lines[i],16,tw/sc,sc);yy+=lh;
     }
     // elemental versions: price, own stock, what is learned or active (play test 16: the stock per element was not seen)
@@ -587,6 +587,6 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
     gpu_set_texfilter(true);draw_surface_stretched(S.surf,_x,_y,_w,_h);gpu_set_texfilter(false);
     mv3_rect(_x,_y+_h-22,_w,22,mv3_col("navy_dark"),.92);
     mv3_text(_x+_w/2,_y+_h-19,"Auto-Hit "+string(k)+": "+mv[k-1].name+(_el>=0 ? "  -  "+element_name(_el) : ""),mv3_col("ivory"),.85,fa_center);
-    mv3_line_rect(_x,_y,_w,_h,mv3_col("gold"));mv3_line_rect(_x+1,_y+1,_w-2,_h-2,mv3_col("gold_light"));
+    mv3_line_rect(_x,_y,_w,_h,mv3_col("line"));mv3_line_rect(_x+1,_y+1,_w-2,_h-2,mv3_col("gold_light"));
     draw_set_alpha(1);draw_set_color(c_white);
 }

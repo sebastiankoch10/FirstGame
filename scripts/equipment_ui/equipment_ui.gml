@@ -170,7 +170,7 @@ function equipment_stat_delta(_key,_delta) {
 }
 function equipment_tooltip_size(_lines,_w) {var h=16;for(var i=0;i<array_length(_lines);i++)h+=max(10,ui_text_ext_h(_lines[i].t,18,(_w-24)/_lines[i].s,_lines[i].s))+3;return h;}
 function equipment_tooltip_box(_lines,_x,_y,_w,_h,_col) {
-    mv3_rect(_x,_y,_w,_h,mv3_col("navy_dark"));mv3_line_rect(_x,_y,_w,_h,mv3_col("gold"));draw_set_color(_col);draw_rectangle(_x+2,_y+2,_x+_w-2,_y+_h-2,true);
+    mv3_rect(_x,_y,_w,_h,mv3_col("navy_dark"));mv3_line_rect(_x,_y,_w,_h,mv3_col("line"));draw_set_color(_col);draw_rectangle(_x+2,_y+2,_x+_w-2,_y+_h-2,true);
     var yy=_y+8;draw_set_halign(fa_left);draw_set_valign(fa_top);
     for(var i=0;i<array_length(_lines);i++){var l=_lines[i];draw_set_color(l.c);ui_text_ext(_x+12,yy,l.t,18,(_w-24)/l.s,l.s);yy+=max(10,ui_text_ext_h(l.t,18,(_w-24)/l.s,l.s))+3;}
 }

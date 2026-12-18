@@ -80,7 +80,7 @@ function dmeter_hud_draw() {
         uk_grad(x0+16,yy+21,max(3,(w-32)*r.amount/top),3,0,merge_color(col,c_black,.45),1,col,1,1);
     }
 }
-/// The large meter on a light menu card (GUI px): page tabs, a line of totals, one row per source with icon, bar, total,
+/// The large meter on a dark menu card (GUI px; light cards until K75): page tabs, a line of totals, one row per source with icon, bar, total,
 /// rate and share. Returns the y below it. _tabs: draw the page buttons (dmeter_tab_rect, clicked in dmeter_menu_step).
 function dmeter_menu_draw(_x,_y,_w,_h,_mode,_tabs=true) {
     var D=dmeter_rows(_mode),yy=_y;
@@ -91,7 +91,7 @@ function dmeter_menu_draw(_x,_y,_w,_h,_mode,_tabs=true) {
     if(n==0){mv3_text(_x,yy+4,_mode==0 ? "Noch kein Schaden in diesem Lauf." : (_mode==1 ? "Noch keine Heilung in diesem Lauf." : "Noch nichts abgewehrt in diesem Lauf."),mv3_col("ink_soft"),.9);return yy+30;}
     for(var i=0;i<min(n,fit);i++) {
         var r=D.rows[i],ry=yy+i*rh,col=dmeter_color(r,_mode),bx=_x+28,bw=_w-28;
-        mv3_rect(bx,ry,bw,rh-4,make_color_rgb(232,226,208));mv3_rect(bx,ry,bw*r.amount/top,rh-4,merge_color(col,c_white,.12));mv3_line_rect(bx,ry,bw,rh-4,mv3_col("ink_soft"));
+        mv3_rect(bx,ry,bw,rh-4,mv3_col("track"));mv3_rect(bx,ry,bw*r.amount/top,rh-4,merge_color(col,c_black,.32)); // darkened: the light text stays readable on it (K75)
         if(r.sid>0 || r.sid==0)spell_ui_icon(r.sid>0 ? r.sid : -2,_x,ry,22);else mv3_diamond(_x+11,ry+11,7,col);
         var tail=mv3_number(r.amount)+"   "+mv3_number(r.dps)+"/s   "+string(round(r.share*100))+" %";
         mv3_text(bx+bw-6,ry+3,tail,mv3_col("ink"),.82,fa_right);

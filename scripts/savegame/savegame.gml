@@ -215,7 +215,7 @@ function run_end_draw() {
     var kx=clamp((t-2.1)/1.3,0,1),kxe=1-power(1-kx,3),pr=savegame_progress(lerp(sum.xp0,sum.xp1,kxe)),bx=x0+30,bw=w-60,by=y0+158;
     mv3_text(bx,by-22,"Kontostufe "+string(pr.level),mv3_col("ink"),1.1);
     mv3_text(bx+bw,by-20,"+"+mv3_number(round(sum.xp*kxe))+" Erfahrung",mv3_col("ink_soft"),.9,fa_right);
-    mv3_rect(bx,by,bw,12,make_color_rgb(200,192,170));mv3_rect(bx,by,bw*clamp(pr.into/max(1,pr.need),0,1),12,mv3_col("blue"));mv3_line_rect(bx,by,bw,12,mv3_col("gold"));
+    mv3_rect(bx,by,bw,12,mv3_col("track"));mv3_rect(bx,by,bw*clamp(pr.into/max(1,pr.need),0,1),12,mv3_col("blue"));mv3_line_rect(bx,by,bw,12,mv3_col("line"));
     if(kx>=1) {
         if(sum.points>0){draw_set_alpha(.7+.3*sin(current_time/140));mv3_text(x0+w/2,by+22,"+"+string(sum.points)+" Talentpunkt"+(sum.points>1 ? "e" : "")+"  -  im Titelmenue unter Talente verteilen",mv3_col("blue"),1.05,fa_center);}
         else mv3_text(x0+w/2,by+22,"Naechste Kontostufe in "+mv3_number(pr.need-pr.into)+" Erfahrung",mv3_col("ink_soft"),.95,fa_center);
@@ -224,7 +224,7 @@ function run_end_draw() {
     if(!sum.opened && !global.level_complete && hurt_lethal_text()!="") {
         // 6 : 1 on the card (visual-qa 09.12.2026). Too long for one line (10.12.): the lives move to a second line, then the
         // hits before go, then the small cut of the type ladder (ui_font_for: the pixel type has fixed sizes)
-        var lv_txt=run_lives_active() ? string(run_deaths_total())+" von "+string(run_lives_config().lives)+" Leben verloren" : "",ds=.8,dw=w-44,dc=make_color_rgb(160,40,36);
+        var lv_txt=run_lives_active() ? string(run_deaths_total())+" von "+string(run_lives_config().lives)+" Leben verloren" : "",ds=.8,dw=w-44,dc=UK_HP;
         var dt="Toedlich: "+hurt_lethal_text()+(lv_txt!="" ? "  -  "+lv_txt : "");
         if(ui_text_w(dt,ds)<=dw)mv3_text(x0+w-22,y0+38,dt,dc,ds,fa_right);
         else {
