@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-17
+updated: 2026-12-18
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 18.12.2026** · Aufträge K70–K74 des Nutzers vom 17.12. umgesetzt, nicht abgenommen (unten). **Nächster Auftrag K75 „Oberfläche neu“** (geplant und vom Nutzer beantwortet 18.12., beginnt in einer neuen Sitzung mit drei Versionen als Konzeptbildern, ohne Rückfragen; [[Roadmap & Vertical Slice]] K75). Codex arbeitet an K68 weiter (unten).
+**Zuletzt dran: Claude, 18.12.2026** · **K75 „Oberfläche neu“ läuft:** Konzeptbilder in drei Versionen vorgelegt (`FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/auswahl.html`: A Pixel-Metall, B Dark Fantasy, C modern; je Kampf mit Boss, Hauptmenü, Stufenaufstieg), **wartet auf die Wahl des Nutzers** und seine Antwort zu echten Umlauten ([[Bugs & Ideen]] K75); danach Umbau aller Bildschirme in Paketen ([[Roadmap & Vertical Slice]] K75). Aufträge K70–K74 des Nutzers vom 17.12. umgesetzt, nicht abgenommen (unten). Codex arbeitet an K68 weiter (unten).
 
 ## An Codex · Auftrag des Nutzers · 18.12.2026
 - „Offene Gestaltung Fähigkeiten, Reaktionen, Symbole“ in sechs Paketen (K68 abschließen, sechs Reaktionen K72, Symbole der 21 Reaktionen, eigenes Symbol je Fähigkeit und Fusion, Wahl- und Fusionsränge im Effekt, alles „wartet auf Codex“): `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Start auf das „los“ des Nutzers. Nur Gestaltung, keine Werte; die Zeichenwege der Oberfläche (K75) bleiben bei Claude.

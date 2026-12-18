@@ -4,6 +4,11 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K75 Oberfläche neu: Konzeptbilder
+- Neun Konzeptbilder (1920 × 1080) auf echten Spielszenen, je Kampf mit Boss, Hauptmenü und Stufenaufstieg: A dunkles Pixel-Metall (auf dem Raster der Welt), B Dark Fantasy (Stein, Bronze, Goldlinien; Lebens- und Elementkugel als Paar), C modern und schlicht (Lebensbalken, Erfahrung am Bildrand). Auswahlseite `auswahl.html`; wartet auf die Wahl des Nutzers.
+- Werkzeug `tests/tools/ui/k75_concepts/build.py` (Seiten `a.html`, `b.html`, `c.html`, Inhalte `data.js`; rendert mit Chrome ohne Fenster; die freien Schriften liegen nur im Arbeitsordner).
+- Dateien: `FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/`, `tests/tools/ui/k75_concepts/`, `tests/tools/assets/art_paths.py`, Roadmap K75, [[Assets & Pipeline]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-18 · Claude · Auftrag an Codex weitergegeben
 - Auftrag des Nutzers „Offene Gestaltung Fähigkeiten, Reaktionen, Symbole“ (sechs Pakete) als `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` abgelegt, Verweis in [[HANDOFF]]; neu darin: eigenes Symbol je Fähigkeit und je Fusion ([[DECISIONS]]).
 

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>K75 B Dark Fantasy</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../fonts/Cinzel.ttf);font-weight:400 900}
+@font-face{font-family:CinzelDeco;src:url(../fonts/CinzelDecorative-Bold.ttf)}
+@font-face{font-family:Alegreya;src:url(../fonts/AlegreyaSans-Regular.ttf);font-weight:400}
+@font-face{font-family:Alegreya;src:url(../fonts/AlegreyaSans-Medium.ttf);font-weight:500}
+@font-face{font-family:Alegreya;src:url(../fonts/AlegreyaSans-Bold.ttf);font-weight:700}
+@font-face{font-family:Alegreya;src:url(../fonts/AlegreyaSans-Italic.ttf);font-style:italic}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Alegreya;color:#d6cdb9;font-size:19px}
+#scene{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.abs{position:absolute}
+.cz{font-family:Cinzel;letter-spacing:.12em;text-transform:uppercase}
+.gold{background:linear-gradient(180deg,#fbeab8 8%,#d6a955 55%,#8f6a2c 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,.9))}
+.sh{text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.8)}
+.mut{color:#93897a}
+.dm{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,#f6dc9a,#b98e47);box-shadow:0 0 0 1px #120e12;vertical-align:3px;margin:0 14px}
+.noise{position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* panel: dark stone, bronze line, fine inner gold line, a diamond on every corner */
+.pn{position:absolute;background:linear-gradient(180deg,rgba(33,27,36,.95),rgba(15,12,17,.97));border:1px solid #74592f;
+  box-shadow:0 0 0 1px #070506,inset 0 0 0 3px rgba(8,6,8,.92),inset 0 0 0 4px rgba(214,169,85,.26),inset 0 24px 40px -24px rgba(255,226,160,.07),0 14px 36px rgba(0,0,0,.65)}
+.pn.soft{background:linear-gradient(90deg,rgba(15,12,17,.86),rgba(15,12,17,.55));border-color:rgba(116,89,47,.7);box-shadow:0 0 0 1px rgba(7,5,6,.8),0 8px 24px rgba(0,0,0,.45)}
+.co{position:absolute;width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M3 25V9M9 3h16' stroke='%23e3bd72' stroke-width='1.6' fill='none'/%3E%3Cpath d='M6 1l5 5-5 5-5-5z' fill='%231a1418' stroke='%23e3bd72' stroke-width='1.3'/%3E%3Cpath d='M6 3.6l2.4 2.4L6 8.4 3.6 6z' fill='%23f6dc9a'/%3E%3C/svg%3E")}
+.co.tl{left:-6px;top:-6px}.co.tr{right:-6px;top:-6px;transform:scaleX(-1)}.co.bl{left:-6px;bottom:-6px;transform:scaleY(-1)}.co.br{right:-6px;bottom:-6px;transform:scale(-1,-1)}
+.dv{height:11px;background:
+  linear-gradient(90deg,transparent,rgba(214,169,85,.75) 30%,rgba(214,169,85,.75) 70%,transparent) center/100% 1px no-repeat}
+.dv::after{content:"";display:block;width:9px;height:9px;margin:0 auto;transform:translateY(1px) rotate(45deg);background:#f0d28c;box-shadow:0 0 0 2px #120e12,0 0 0 3px #b98e47}
+.key{display:inline-block;min-width:22px;padding:1px 7px;margin:0 6px 0 14px;border:1px solid #8a6a3a;border-radius:3px;background:rgba(10,8,10,.8);font:600 15px Cinzel;color:#f0d9a0;text-align:center}
+.slot{position:relative;width:72px;height:72px;background:#060508;box-shadow:0 0 0 1px #070506,0 0 0 2px #9a773e,0 0 0 3px #070506,0 0 0 4px rgba(214,169,85,.25)}
+.slot img{position:absolute;left:4px;top:4px;width:64px;height:64px}
+.slot .rk{position:absolute;right:-7px;bottom:-7px;width:22px;height:22px;transform:rotate(45deg);background:#130f14;box-shadow:0 0 0 1px #c9a45c}
+.slot .rk b{position:absolute;inset:0;transform:rotate(-45deg);font:700 14px/22px Cinzel;text-align:center;color:#f6dc9a}
+.slot .cd{position:absolute;left:4px;top:4px;width:64px;height:64px}
+.slot .cdt{position:absolute;inset:0;font:700 24px/72px Cinzel;text-align:center;color:#fff;text-shadow:0 2px 4px #000}
+.scrim{position:absolute;left:0;width:1920px;pointer-events:none}
+.row{display:flex;align-items:center}
+.glyph{vertical-align:-3px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+/* level-up cards */
+.card{position:absolute;width:420px;height:640px}
+.card .body{position:absolute;inset:0;overflow:hidden}
+.card.sel{transform:translateY(-16px)}
+.card.sel .pn{border-color:#e3bd72;box-shadow:0 0 0 1px #070506,inset 0 0 0 3px rgba(8,6,8,.92),inset 0 0 0 4px rgba(246,220,154,.55),0 0 46px var(--glow),0 22px 44px rgba(0,0,0,.75)}
+.card.dim{filter:brightness(.78) saturate(.85)}
+.pip{width:11px;height:11px;transform:rotate(45deg);background:#1b161b;box-shadow:0 0 0 1px #6b5431;margin:0 7px}
+.pip.on{background:linear-gradient(135deg,#fbeab8,#c9983f)}
+.pip.big{width:15px;height:15px}
+.pip.next{background:var(--elc);box-shadow:0 0 0 1px #fff,0 0 12px var(--elc)}
+.st{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(214,169,85,.16);font-size:19px}
+.st b{color:#f3ead8;font-weight:500}.st .up{color:#a8e08a;font-weight:700}
+</style></head><body><div id="stage"></div>
+<script src="data.js"></script>
+<script>
+const stage = document.getElementById('stage');
+const add = (html) => { stage.insertAdjacentHTML('beforeend', html); };
+const CO = '<i class="co tl"></i><i class="co tr"></i><i class="co bl"></i><i class="co br"></i>';
+const panel = (x, y, w, h, inner, cls) => `<div class="pn ${cls || ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="noise"></div>${inner || ''}${cls == 'soft' ? '' : CO}</div>`;
+
+// A globe in a bronze ring: frac = fill, col = [top, mid, deep] of the liquid, inner = svg content over the liquid.
+function globe(id, frac, col, inner) {
+  const r = 78, y = r - 2 * r * frac;
+  let ticks = '';
+  for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24, l = i % 4 ? 3 : 6; ticks += `<line x1="${Math.cos(a) * 90}" y1="${Math.sin(a) * 90}" x2="${Math.cos(a) * (90 - l)}" y2="${Math.sin(a) * (90 - l)}" stroke="rgba(20,12,6,.75)" stroke-width="1.4"/>`; }
+  return `<svg width="230" height="236" viewBox="-115 -115 230 236">
+  <defs>
+    <linearGradient id="${id}br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d596"/><stop offset=".28" stop-color="#a47a3b"/><stop offset=".55" stop-color="#5d4320"/><stop offset=".8" stop-color="#b08a48"/><stop offset="1" stop-color="#3b2a13"/></linearGradient>
+    <linearGradient id="${id}lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset=".35" stop-color="${col[1]}"/><stop offset="1" stop-color="${col[2]}"/></linearGradient>
+    <radialGradient id="${id}sh" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.78)"/></radialGradient>
+    <radialGradient id="${id}hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,255,255,.34)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>
+    <clipPath id="${id}cl"><circle r="${r}"/></clipPath>
+    <filter id="${id}ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".7"/></filter>
+  </defs>
+  <path d="M-66 72Q0 104 66 72L84 121H-84Z" fill="url(#${id}br)" stroke="#070506" stroke-width="1.5"/>
+  <path d="M-52 96Q0 112 52 96" fill="none" stroke="rgba(20,12,6,.7)" stroke-width="1.5"/>
+  <g filter="url(#${id}ds)"><circle r="98" fill="url(#${id}br)" stroke="#070506" stroke-width="1.5"/></g>
+  ${ticks}
+  <circle r="84" fill="#070506"/><circle r="82" fill="none" stroke="#e3bd72" stroke-opacity=".55" stroke-width="1"/>
+  <circle r="${r}" fill="#0d080b"/>
+  <g clip-path="url(#${id}cl)">
+    <path d="M-90 ${y}q22 -9 45 0t45 0t45 0t45 0V90H-90z" fill="url(#${id}lq)"/>
+    <path d="M-90 ${y + 1}q22 -9 45 0t45 0t45 0t45 0" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>
+    ${inner || ''}
+  </g>
+  <circle r="${r}" fill="url(#${id}sh)"/>
+  <ellipse cx="-30" cy="-42" rx="34" ry="18" fill="url(#${id}hl)" transform="rotate(-32 -30 -42)"/>
+  <path d="M-58 44A72 72 0 0 0 30 66" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+function slot(a, extra) {
+  let cd = '';
+  if (a.cd) cd = `<div class="cd" style="background:conic-gradient(rgba(5,4,8,.82) ${a.cd * 360}deg,transparent 0)"></div><div class="cdt">2,1</div>`;
+  return `<div class="slot" style="${extra || ''}"><img src="${icon(a.f, a.e)}">${cd}<div class="rk"><b>${a.r}</b></div></div>`;
+}
+const heart = (on) => `<svg width="26" height="24" viewBox="0 0 26 24" style="margin:0 3px"><path d="M13 22C4 15 1.5 11 1.5 7.2A5.6 5.6 0 0 1 13 5a5.6 5.6 0 0 1 11.5 2.2C24.500 11 22 15 13 22z" fill="${on ? '#d4262c' : '#1b1418'}" stroke="${on ? '#f1d596' : '#5d4a2c'}" stroke-width="1.4"/>${on ? '<path d="M7 5.500a3.400 3.400 0 0 0-2.800 3.200" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4" stroke-linecap="round"/>' : ''}</svg>`;
+
+function hud() {
+  add('<img id="scene" src="../scenes/boss.jpg">');
+  add('<div class="scrim" style="top:0;height:210px;background:linear-gradient(180deg,rgba(4,3,6,.72),rgba(4,3,6,0))"></div>');
+  add('<div class="scrim" style="bottom:0;height:250px;background:linear-gradient(0deg,rgba(4,3,6,.8),rgba(4,3,6,0))"></div>');
+  // ---- boss: time, name, bar with phase marks, the attack it is casting
+  const b = HUD.boss, bw = 860, bx = 960 - bw / 2;
+  add(`<div class="abs cz sh" style="left:860px;top:14px;width:200px;text-align:center;font-size:21px;color:#e9dcc0;letter-spacing:.2em">${HUD.time}</div>`);
+  add(`<div class="abs" style="left:${960 - 150}px;top:44px;width:300px"><div class="dv"></div></div>`);
+  add(`<div class="abs cz" style="left:${bx}px;top:60px;width:${bw}px;text-align:center;font-size:31px;font-weight:600;letter-spacing:.2em"><span class="gold">${b.name}</span></div>`);
+  const cap = (flip) => `<svg class="abs" style="top:99px;${flip ? 'left:' + (bx + bw - 10) : 'left:' + (bx - 54)}px;${flip ? 'transform:scaleX(-1)' : ''}" width="64" height="38" viewBox="0 0 64 38"><path d="M2 19h22" stroke="#c9a45c" stroke-width="1.5"/><path d="M14 13l6 6-6 6-6-6z" fill="#120e12" stroke="#c9a45c" stroke-width="1.3"/><path d="M46 1l18 18-18 18-18-18z" fill="#17121a" stroke="#e3bd72" stroke-width="1.6"/><path d="M46 8l11 11-11 11-11-11z" fill="#3a0a0e" stroke="#8a6a3a" stroke-width="1"/><path d="M46 13l6 6-6 6-6-6z" fill="#e0362c"/><path d="M46 13l6 6h-12z" fill="#ff7a66"/></svg>`;
+  add(`<div class="abs" style="left:${bx}px;top:107px;width:${bw}px;height:22px;background:linear-gradient(180deg,#050406,#17121a);box-shadow:0 0 0 1px #070506,0 0 0 2px #8a6a3a,0 0 0 3px #070506,0 6px 18px rgba(0,0,0,.7)">
+    <div class="abs" style="left:0;top:0;height:22px;width:${(b.hp + .045) * 100}%;background:linear-gradient(180deg,#f4d58c,#b98a3c)"></div>
+    <div class="abs" style="left:0;top:0;height:22px;width:${b.hp * 100}%;background:linear-gradient(180deg,#ff6a55 0,#d4262c 22%,#9c1119 60%,#5c060c 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.28),2px 0 6px rgba(255,120,90,.8)"></div>
+    <div class="noise" style="opacity:.35"></div>
+    ${[.75, .5].map(p => `<div class="abs" style="left:${p * 100}%;top:-4px;width:2px;height:30px;margin-left:-1px;background:#070506"></div><div class="abs" style="left:${p * 100}%;top:-9px;width:9px;height:9px;margin-left:-5px;transform:rotate(45deg);background:#f0d28c;box-shadow:0 0 0 1px #070506"></div>`).join('')}
+    <div class="abs cz sh" style="right:10px;top:0;font:600 15px/22px Cinzel;color:#fff3d8">${Math.round(b.hp * 100)} %</div>
+  </div>` + cap(false) + cap(true));
+  add(`<div class="abs sh" style="left:${bx}px;top:138px;width:${bw}px;text-align:center;font-size:22px;font-style:italic;color:#ffb38a"><i class="dm"></i>${b.attack}<i class="dm"></i></div>`);
+  // ---- a reaction toast under the boss
+  const t = HUD.toast;
+  add(`<div class="abs" style="left:${960 - 140}px;top:188px;width:280px;height:40px;background:linear-gradient(90deg,transparent,rgba(15,12,17,.9) 18%,rgba(15,12,17,.9) 82%,transparent);border-top:1px solid rgba(214,169,85,.5);border-bottom:1px solid rgba(214,169,85,.5);text-align:center;line-height:40px"><span>${glyph(t.a, 20)}</span><span class="mut" style="margin:0 8px">+</span><span>${glyph(t.b, 20)}</span><span class="cz" style="margin-left:14px;font-size:18px;font-weight:600;color:#f6dc9a">${t.name}</span></div>`);
+  // ---- damage meter top left
+  const m = HUD.meter, mx = Math.max(...m.rows.map(r => r[1]));
+  add(panel(28, 28, 300, 46 + m.rows.length * 30, `<div class="row cz" style="justify-content:space-between;padding:11px 16px 6px;font-size:14px;font-weight:600"><span style="color:#e3bd72">Schaden / s</span><span style="color:#f3ead8;font-size:17px;letter-spacing:.04em">${m.total}</span></div>` +
+    m.rows.map((r, i) => `<div style="position:relative;margin:0 16px;height:30px"><div class="abs" style="left:0;bottom:4px;height:3px;width:${r[1] / mx * 100}%;background:linear-gradient(90deg,#8f6a2c,#e3bd72)"></div><div class="abs" style="left:0;bottom:4px;height:3px;width:100%;background:rgba(214,169,85,.13)"></div><div class="row" style="justify-content:space-between;font-size:18px;line-height:22px"><span>${r[0]}</span><b style="font-weight:500;color:#f3ead8">${r[2]}</b></div></div>`).join(''), 'soft'));
+  // ---- minimap top right
+  add(panel(1920 - 28 - 236, 28, 236, 236, `<div class="abs" style="left:8px;top:8px">${miniMap(220, {bg: '#0c0a0e', zone: '#3a3340', zoneLit: '#5a4c44', way: '#6b5f58', fog: '#151217', me: '#f6dc9a', boss: '#e0362c', chest: '#e3bd72', arena: '#a878ff', stairs: '#7fd4ff'})}</div><div class="abs" style="inset:8px;box-shadow:inset 0 0 26px rgba(0,0,0,.85)"></div>`));
+  add(`<div class="abs cz sh" style="left:${1920 - 28 - 256}px;top:276px;width:276px;text-align:center;white-space:nowrap;font-size:15px;font-weight:600;color:#e9dcc0">${HUD.floor} <i class="dm"></i> ${HUD.tasks}</div>`);
+  // ---- centre plate: xp on its upper edge, level medallion, six slots
+  const pw = 600, px = 960 - pw / 2, py = 954;
+  add(panel(px, py, pw, 104, ''));
+  const sx = [px + 34, px + 34 + 84, px + 34 + 168, px + pw - 34 - 72 - 168, px + pw - 34 - 72 - 84, px + pw - 34 - 72];
+  HUD.active.concat(HUD.passive).forEach((a, i) => add(`<div class="abs" style="left:${sx[i]}px;top:${py + 16}px">${slot(a)}</div>`));
+  add(`<div class="abs" style="left:${px + 18}px;top:${py - 3}px;width:${pw - 36}px;height:7px;background:#070506;box-shadow:0 0 0 1px #8a6a3a,0 0 0 2px #070506"><div style="height:7px;width:${HUD.xp * 100}%;background:linear-gradient(180deg,#fff1c4,#d6a955 45%,#8f6a2c);box-shadow:0 0 10px rgba(246,220,154,.8)"></div></div>`);
+  add(`<div class="abs" style="left:${960 - 19}px;top:${py - 19}px;width:38px;height:38px;transform:rotate(45deg);background:linear-gradient(135deg,#2a2028,#0e0b10);box-shadow:0 0 0 1px #070506,0 0 0 2px #e3bd72,0 0 0 4px #070506,0 0 14px rgba(0,0,0,.8)"></div><div class="abs cz" style="left:${960 - 30}px;top:${py - 19}px;width:60px;text-align:center;font:700 20px/38px Cinzel;letter-spacing:0"><span class="gold">${HUD.level}</span></div>`);
+  add(`<div class="abs" style="left:959px;top:${py + 30}px;width:1px;height:58px;background:linear-gradient(180deg,transparent,#c9a45c,transparent)"></div>`);
+  // auto hit sequence and charges above the medallion
+  const c = HUD.combo;
+  let pips = ''; for (let i = 0; i < c.n; i++) pips += `<div style="width:34px;height:8px;margin:0 3px;transform:skewX(-24deg);background:${i < c.filled ? 'linear-gradient(180deg,#fff1c4,#d6a955)' : '#120e12'};box-shadow:0 0 0 1px ${i < c.filled ? '#070506' : '#6b5431'}${i < c.filled ? ',0 0 8px rgba(246,220,154,.7)' : ''}"></div>`;
+  let ch = ''; for (let i = 0; i < c.charges; i++) ch += `<div style="width:10px;height:10px;margin:0 6px;transform:rotate(45deg);background:${i < c.chargesFilled ? '#8fd0ff' : '#120e12'};box-shadow:0 0 0 1px ${i < c.chargesFilled ? '#eaf6ff' : '#3d5670'}${i < c.chargesFilled ? ',0 0 9px #5fb6ff' : ''}"></div>`;
+  add(`<div class="abs row" style="left:${960 - 260}px;top:${py - 52}px;width:520px;justify-content:center">${pips}<div style="width:16px"></div>${ch}</div>`);
+  // ---- life globe left with the lives over it
+  const gy = 968, glx = px - 86, grx = px + pw + 86;
+  add(`<div class="abs" style="left:${glx - 115}px;top:${gy - 115}px">${globe('hp', HUD.hp / HUD.hpMax, ['#ff5a48', '#c01c22', '#4a050a'])}</div>`);
+  add(`<div class="abs" style="left:${glx - 80}px;top:${gy - 30}px;width:160px;text-align:center;font:700 40px/40px Cinzel;color:#fff6e2;text-shadow:0 2px 4px #000,0 0 12px rgba(60,0,0,.9)">${HUD.hp}</div><div class="abs cz" style="left:${glx - 80}px;top:${gy + 12}px;width:160px;text-align:center;font-size:14px;font-weight:600;color:#f1c9b8;text-shadow:0 1px 3px #000">von ${HUD.hpMax}</div>`);
+  let hearts = ''; for (let i = 0; i < HUD.lives; i++) hearts += heart(i < HUD.livesLeft);
+  add(`<div class="abs row" style="left:${glx - 80}px;top:${gy - 142}px;width:160px;justify-content:center">${hearts}</div>`);
+  // ---- element globe right: the account in the middle, seven phials around it
+  let motes = ''; const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
+  for (let i = 0; i < 46; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 72, k = ELK[i % 7]; motes += `<circle cx="${Math.cos(a) * d}" cy="${Math.sin(a) * d * .9 + 8}" r="${1.2 + rnd() * 2.6}" fill="${EL[k].c}" opacity="${.35 + rnd() * .6}"/>`; }
+  add(`<div class="abs" style="left:${grx - 115}px;top:${gy - 115}px">${globe('el', 1.2, ['#2b2140', '#1d1630', '#0a0810'], motes)}</div>`);
+  add(`<div class="abs" style="left:${grx - 80}px;top:${gy - 30}px;width:160px;text-align:center;font:700 36px/40px Cinzel;color:#fff6e2;text-shadow:0 2px 4px #000,0 0 12px #000">${HUD.account.toLocaleString('de-DE').replace('.', ' ')}</div><div class="abs cz" style="left:${grx - 80}px;top:${gy + 12}px;width:160px;text-align:center;font-size:13px;font-weight:600;color:#cfc0e6;text-shadow:0 1px 3px #000">Partikel</div>`);
+  ELK.forEach((k, i) => {
+    const a = (158 - i * 31) * Math.PI / 180, R = 128, cx = grx + Math.cos(a) * R, cy = gy - Math.sin(a) * R, f = HUD.orbs[i], full = f >= 1, r = 19;
+    add(`<svg class="abs" style="left:${cx - 26}px;top:${cy - 26}px;overflow:visible" width="52" height="52" viewBox="-26 -26 52 52">
+      ${full ? `<circle r="25" fill="${EL[k].c}" opacity=".28" filter="blur(5px)"/>` : ''}
+      <circle r="22" fill="url(#elbr)" stroke="#070506" stroke-width="1.2"/><circle r="${r}" fill="#0b080d"/>
+      <clipPath id="ph${i}"><circle r="${r}"/></clipPath>
+      <g clip-path="url(#ph${i})"><rect x="-20" y="${r - 2 * r * f}" width="40" height="40" fill="${EL[k].d}"/><rect x="-20" y="${r - 2 * r * f}" width="40" height="2" fill="${EL[k].c}" opacity=".9"/></g>
+      <circle r="${r}" fill="none" stroke="${full ? EL[k].c : 'rgba(227,189,114,.35)'}" stroke-width="${full ? 2 : 1}"/>
+      <g transform="translate(-10 -10) scale(.8334)" opacity="${f > 0 ? 1 : .32}"><path fill-rule="evenodd" fill="${f > 0 ? EL[k].c : '#8f8778'}" d="${GLYPH[k]}"/></g>
+      <ellipse cx="-6" cy="-9" rx="8" ry="4" fill="rgba(255,255,255,.2)" transform="rotate(-30 -6 -9)"/></svg>`);
+  });
+  // ---- talent points bottom left
+  add(`<div class="abs row sh" style="left:34px;bottom:30px;font-size:20px"><div style="width:12px;height:12px;transform:rotate(45deg);background:#f6dc9a;box-shadow:0 0 0 2px #120e12,0 0 0 3px #c9a45c,0 0 14px #f6dc9a;margin-right:16px"></div><span style="color:#f6dc9a;font-weight:700">${HUD.talent} Talentpunkte</span><span class="key">T</span></div>`);
+}
+
+function menu() {
+  add('<img id="scene" src="../scenes/title.jpg" style="transform:translateX(384px) scale(1.4)">'); // hero and shrine beside the list
+  add('<div class="scrim" style="top:0;height:1080px;background:radial-gradient(ellipse 60% 75% at 50% 46%,rgba(6,4,8,.78),rgba(6,4,8,.5) 60%,rgba(4,3,6,.86) 100%)"></div>');
+  add('<div class="scrim" style="top:0;height:1080px;background:linear-gradient(180deg,rgba(4,3,6,.55),rgba(4,3,6,0) 30%,rgba(4,3,6,0) 70%,rgba(4,3,6,.8))"></div>');
+  // crest and logo
+  add(`<svg class="abs" style="left:${960 - 170}px;top:92px" width="340" height="60" viewBox="0 0 340 60"><path d="M0 30h120M220 30h120" stroke="#c9a45c" stroke-width="1.4"/><path d="M118 30l10-7 10 7-10 7zM222 30l-10-7-10 7 10 7z" fill="#c9a45c"/><path d="M170 4l26 26-26 26-26-26z" fill="#151017" stroke="#e3bd72" stroke-width="1.8"/><path d="M170 14l16 16-16 16-16-16z" fill="none" stroke="#8f6a2c" stroke-width="1.2"/><path d="M170 21l9 9-9 9-9-9z" fill="#f6dc9a"/></svg>`);
+  add(`<div class="abs" style="left:0;top:150px;width:1920px;text-align:center;font:124px/140px CinzelDeco;letter-spacing:.07em"><span class="gold" style="filter:drop-shadow(0 5px 3px rgba(0,0,0,.95)) drop-shadow(0 0 34px rgba(214,169,85,.35))">FIRSTGAME</span></div>`);
+  add(`<div class="abs" style="left:${960 - 330}px;top:302px;width:660px"><div class="dv"></div></div>`);
+  // list
+  let y = 392;
+  MENU.items.forEach((it, i) => {
+    const s = i == MENU.sel;
+    if (s) {
+      add(`<div class="abs" style="left:${960 - 420}px;top:${y - 12}px;width:840px;height:${it[1] ? 104 : 70}px;background:linear-gradient(90deg,transparent,rgba(214,169,85,.16) 30%,rgba(214,169,85,.16) 70%,transparent);border-top:1px solid;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,#e3bd72 30%,#e3bd72 70%,transparent) 1"></div>`);
+      add(`<div class="abs cz" style="left:0;top:${y}px;width:1920px;text-align:center;font-size:40px;font-weight:700;line-height:46px"><i class="dm" style="width:12px;height:12px;margin:0 30px;vertical-align:9px"></i><span class="gold">${it[0]}</span><i class="dm" style="width:12px;height:12px;margin:0 30px;vertical-align:9px"></i></div>`);
+      if (it[1]) add(`<div class="abs sh" style="left:0;top:${y + 50}px;width:1920px;text-align:center;font-size:22px;font-style:italic;color:#d9c9a3">${it[1]}</div>`);
+      y += it[1] ? 118 : 84;
+    } else {
+      add(`<div class="abs cz sh" style="left:0;top:${y}px;width:1920px;text-align:center;font-size:30px;font-weight:500;line-height:40px;color:#b9ad93">${it[0]}${it[1] ? `<span style="font:italic 500 19px Alegreya;letter-spacing:0;text-transform:none;color:#e3bd72;margin-left:18px;vertical-align:3px">${it[1]}</span>` : ''}</div>`);
+      y += 62;
+    }
+  });
+  // account plate
+  const ax = 1920 - 48 - 470, ay = 1080 - 48 - 232;
+  let st = ''; ELK.forEach((k, i) => { const n = MENU.stock[i]; st += `<div style="width:58px;text-align:center;opacity:${n ? 1 : .35}">${glyph(k, 26, n ? EL[k].c : '#8f8778')}<div style="font-size:16px;margin-top:4px;color:${n ? '#f3ead8' : '#93897a'}">${n ? n.toLocaleString('de-DE').replace('.', ' ') : '–'}</div></div>`; });
+  add(panel(ax, ay, 470, 232, `<div style="padding:20px 26px"><div class="row cz" style="justify-content:space-between;font-size:14px;font-weight:600;color:#c9a45c"><span>${MENU.slot}</span><span class="mut" style="letter-spacing:.04em;text-transform:none;font:17px Alegreya">${MENU.runs} Läufe · ${MENU.playtime}</span></div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><span class="cz" style="font-size:27px;font-weight:600"><span class="gold">Kontostufe ${MENU.acc}</span></span><span style="font-size:17px">${MENU.accXpText}</span></div>
+    <div style="margin-top:10px;height:7px;background:#070506;box-shadow:0 0 0 1px #8a6a3a"><div style="height:7px;width:${MENU.accXp * 100}%;background:linear-gradient(180deg,#fff1c4,#d6a955 45%,#8f6a2c)"></div></div>
+    <div style="margin:18px 0 12px"><div class="dv"></div></div><div class="row" style="justify-content:space-between">${st}</div></div>`));
+  add(`<div class="abs sh" style="left:36px;bottom:44px;font-size:19px;color:#b9ad93"><span class="key" style="margin-left:0">↑</span><span class="key" style="margin-left:0">↓</span>Wählen<span class="key">Enter</span>Bestätigen<span class="key">Esc</span>Zurück</div>`);
+}
+
+function levelup() {
+  add('<img id="scene" src="../scenes/horde.jpg" style="filter:blur(7px) brightness(.4) saturate(.8);transform:scale(1.03)">');
+  add('<div class="scrim" style="top:0;height:1080px;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(6,4,8,.25),rgba(4,3,6,.85))"></div>');
+  const L = LEVELUP;
+  add(`<div class="abs cz" style="left:0;top:46px;width:1920px;text-align:center;font-size:50px;font-weight:700;letter-spacing:.22em"><span class="gold">Stufenaufstieg</span></div>`);
+  add(`<div class="abs" style="left:${960 - 300}px;top:116px;width:600px"><div class="dv"></div></div>`);
+  add(`<div class="abs sh" style="left:0;top:140px;width:1920px;text-align:center;font-size:23px;color:#d9c9a3"><span class="cz" style="font-weight:600;color:#f6dc9a;margin-right:22px">Stufe ${L.level}</span>${L.gains.join('<i class="dm"></i>')}</div>`);
+  const cw = 420, gap = 46, x0 = 960 - (3 * cw + 2 * gap) / 2, y0 = 222;
+  L.cards.forEach((c, i) => {
+    const k = c.e < 0 ? null : ELK[c.e], col = k ? EL[k].c : '#cfd6e6', s = i == L.sel;
+    let pips = ''; for (let r = 1; r <= 9; r++) pips += `<div class="pip ${r % 3 == 0 ? 'big' : ''} ${r <= c.from ? 'on' : ''} ${r == c.to ? 'next' : ''}"></div>`;
+    const stats = c.stats.map(st => `<div class="st"><span>${st[0]}</span><span>${st[1] ? `<span class="mut">${st[1]}</span><span style="color:#c9a45c;margin:0 9px">→</span>` : ''}<b class="${st[1] ? 'up' : ''}">${st[2]}</b></span></div>`).join('');
+    const body = `<div class="body"><div class="abs" style="left:0;top:0;width:100%;height:230px;background:radial-gradient(ellipse 70% 80% at 50% 38%,${col}55,transparent 70%)"></div>
+      <div class="abs" style="left:${cw / 2 - 68}px;top:36px;width:136px;height:136px;background:#060508;box-shadow:0 0 0 1px #070506,0 0 0 3px #b98e47,0 0 0 4px #070506,0 0 0 5px rgba(246,220,154,.4),0 0 40px ${col}88"><img src="${icon(c.f, c.e)}" style="position:absolute;left:4px;top:4px;width:128px;height:128px;image-rendering:pixelated"></div>
+      ${c.from == 0 ? `<div class="abs cz" style="right:-46px;top:24px;width:170px;transform:rotate(38deg);text-align:center;font:700 16px/30px Cinzel;color:#1a1206;background:linear-gradient(180deg,#fbeab8,#c9983f);box-shadow:0 0 0 1px #070506,0 3px 10px rgba(0,0,0,.6)">Neu</div>` : ''}
+      <div class="abs cz" style="left:0;top:196px;width:100%;text-align:center;font-size:34px;font-weight:700;letter-spacing:.08em"><span class="gold">${c.name}</span></div>
+      <div class="abs" style="left:0;top:246px;width:100%;text-align:center;font-size:19px;color:#b9ad93">${c.kind} <span style="color:#6b5431">·</span> ${c.form}${k ? ` <span style="color:#6b5431">·</span> ${glyph(k, 18)} <span style="color:${col}">${EL[k].n}</span>` : ''}</div>
+      <div class="abs row" style="left:0;top:290px;width:100%;justify-content:center;--elc:${col}">${pips}</div>
+      <div class="abs cz" style="left:0;top:318px;width:100%;text-align:center;font-size:15px;font-weight:600;color:${c.choice ? '#f6dc9a' : '#b9ad93'}">${c.from == 0 ? 'Neue Fähigkeit' : 'Rang ' + c.from + ' <span style="color:#c9a45c">→</span> ' + c.to}${c.choice ? ' · Wahlrang' : ''}</div>
+      <div class="abs" style="left:40px;top:354px;width:${cw - 80}px"><div class="dv"></div></div>
+      <div class="abs" style="left:40px;top:380px;width:${cw - 80}px;font-size:20px;line-height:27px;color:#d6cdb9">${c.text}</div>
+      <div class="abs" style="left:40px;bottom:${s ? 84 : 34}px;width:${cw - 80}px">${stats}</div>
+      ${s ? `<div class="abs cz" style="left:40px;bottom:22px;width:${cw - 80}px;height:44px;text-align:center;font:700 18px/44px Cinzel;color:#1a1206;background:linear-gradient(180deg,#fbeab8,#d6a955 55%,#9c7430);box-shadow:0 0 0 1px #070506,0 0 0 2px #f6dc9a,0 0 22px rgba(246,220,154,.45)">Wählen</div>` : ''}</div>`;
+    add(`<div class="card ${s ? 'sel' : 'dim'}" style="left:${x0 + i * (cw + gap)}px;top:${y0}px;--glow:${col}66">${panel(0, 0, cw - 2, 638, body)}</div>`);
+  });
+  // the build so far and the keys
+  const all = HUD.active.concat(HUD.passive);
+  add(`<div class="abs row" style="left:0;top:918px;width:1920px;justify-content:center"><span class="cz mut" style="font-size:14px;font-weight:600;margin-right:22px">Dein Build</span>${all.map((a, i) => `<div style="transform:scale(.72);margin:0 -4px 0 ${i == 3 ? 14 : -4}px">${slot(a)}</div>`).join('')}</div>`);
+  add(`<div class="abs sh" style="left:0;bottom:30px;width:1920px;text-align:center;font-size:19px;color:#b9ad93"><span class="key">←</span><span class="key" style="margin-left:0">→</span>Karte wechseln<span class="key">Klick</span>oder<span class="key" style="margin-left:6px">Enter</span>Wählen</div>`);
+}
+({hud, menu, levelup})[SCREEN]();
+// one shared bronze gradient for the phials
+stage.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="elbr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d596"/><stop offset=".4" stop-color="#8a6a3a"/><stop offset="1" stop-color="#3b2a13"/></linearGradient></defs></svg>');
+</script></body></html>

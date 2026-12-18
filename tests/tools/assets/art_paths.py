@@ -50,6 +50,7 @@ UI_ICONS_2026_11 = ART / 'ui' / 'icons_2026-11'   # icon sheets for abilities, t
 UI_PARTICLE = ART / 'ui' / 'elementarpartikel'   # neutral elemental pearl for the talent window (Codex, 06.12.2026); ui/import_ui_symbols.py
 UI_MARKER = ART / 'ui' / 'marker'   # map marker in a grey ramp, 24 and 12 px, four setting frames (Codex, 07.12.2026); ui/import_ui_symbols.py
 UI_FONT = ART / 'ui' / 'schrift'   # Pixel Operator (CC0), the type of the menus and the HUD (07.12.2026); ui/import_ui_fonts.py
+UI_CONCEPTS_K75 = ART / 'ui' / 'konzepte_k75_2026-12-18'   # concept pictures of the new UI, three versions (agent, user 18.12.2026); ui/k75_concepts/build.py
 SAMURAI_HEAVY_POSES = ART / 'characters' / 'hits_2026-12' / 'samurai_schwer'   # heavy hits 1-9 of the Samurai (Codex, 06.12.2026)
 SAMURAI_CUT = ART / 'vfx' / 'stil_2026-12' / 'schnitt' / 'samurai' / 'c'        # Druckkamm, the band of her hits; vfx/import_samurai_heavy.py
 # effects and environment
