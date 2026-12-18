@@ -106,18 +106,19 @@ function world_map_icon(_kind,_x,_y,_s=1) {
         case "arena":case "arena_done":draw_set_color(_kind=="arena" ? make_color_rgb(150,56,44) : make_color_rgb(120,116,110));draw_circle(_x,_y,8*_s,false);draw_set_color(_kind=="arena" ? make_color_rgb(250,206,140) : make_color_rgb(190,186,176));draw_circle(_x,_y,4*_s,false);break;
         case "wave":case "wave_done":draw_set_color(_kind=="wave" ? make_color_rgb(48,140,166) : make_color_rgb(120,126,130));draw_circle(_x,_y,8*_s,false);draw_set_color(_kind=="wave" ? make_color_rgb(190,236,246) : make_color_rgb(196,200,204));draw_circle(_x,_y,5*_s,true);draw_circle(_x,_y,2*_s,false);break;
         case "portal":case "portal_open":draw_set_color(make_color_rgb(110,72,160));draw_rectangle(_x-7*_s,_y-9*_s,_x+7*_s,_y+7*_s,false);draw_set_color(_kind=="portal_open" ? make_color_rgb(220,190,255) : make_color_rgb(34,24,44));draw_rectangle(_x-4*_s,_y-5*_s,_x+4*_s,_y+7*_s,false);break;
-        case "fog":draw_set_color(make_color_rgb(214,204,180));draw_rectangle(_x-7*_s,_y-5*_s,_x+7*_s,_y+5*_s,false);draw_set_color(make_color_rgb(180,170,146));draw_rectangle(_x-7*_s,_y-5*_s,_x+7*_s,_y+5*_s,true);break;
+        case "fog":draw_set_color(uk_hex($2A303C));draw_rectangle(_x-7*_s,_y-5*_s,_x+7*_s,_y+5*_s,false);draw_set_color(uk_hex($4A5366));draw_rectangle(_x-7*_s,_y-5*_s,_x+7*_s,_y+5*_s,true);break; // the dark fog of the map (K75)
     }
 }
 function world_map_draw() {
     var L=world_map_layout(),p=run_progress(),pl=ObjectPlayer;
-    draw_set_alpha(.75);draw_set_color(make_color_rgb(6,10,20));draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);draw_set_alpha(1);
+    // concept C (K75 package 5): the game blurred behind it (uk_backdrop_wanted), the name with its amber bar like the pause
+    draw_set_alpha(uk_backdrop_wanted() ? .3 : .75);draw_set_color(make_color_rgb(6,10,20));draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);draw_set_alpha(1);
     mv3_frame(L.fx,L.fy,L.fw,L.fh);
-    mv3_text(L.fx+L.fw/2,L.fy+16,"WELTKARTE",mv3_col("ivory"),1.5,fa_center);
-    mv3_diamond(L.fx+L.fw/2-110,L.fy+28,5,mv3_col("gold"));mv3_diamond(L.fx+L.fw/2+110,L.fy+28,5,mv3_col("gold"));
+    uk_begin(true);uk_rect(L.fx+24,L.fy+14,24,3,1.5,UK_AC,1);uk_text(L.fx+24,L.fy+22,"WELTKARTE",UKF_HEAD,22,UK_TX,1,0,.02);
+    uk_textm(L.fx+L.fw/2,L.fy+30,pad_hint("Linksklick: Marker setzen   Rechtsklick: Marker entfernen","A: Marker setzen   X: Marker entfernen"),UKF_BODY,12,UK_MU,1,1);uk_end();
     mv3_button(L.close.x,L.close.y,L.close.w,L.close.h,pad_hint("Tab / Zurueck","B / View: Zurueck"),mv3_hover(L.close.x,L.close.y,L.close.w,L.close.h) ? 1 : 0,.9);
     // parchment and the land
-    mv3_rect(L.mx,L.my,L.mw,L.mh,make_color_rgb(232,222,196));mv3_line_rect(L.mx,L.my,L.mw,L.mh,mv3_col("gold"));
+    mv3_rect(L.mx,L.my,L.mw,L.mh,mv3_col("card_lo"));mv3_line_rect(L.mx,L.my,L.mw,L.mh,mv3_col("line"));
     var s=world_map_surface(L);if(surface_exists(s))draw_surface(s,L.ox,L.oy);
     // fog over the unexplored cells, with hatching and a few question marks
     if(p.placed && p.room==room) {
@@ -125,10 +126,10 @@ function world_map_draw() {
         for(var r=0;r<p.rows;r++)for(var c=0;c<p.cols;c++) {
             if(p.explored[r*p.cols+c])continue;
             var x0=L.ox+c*cw,y0=L.oy+r*cw;
-            draw_set_color(make_color_rgb(226,214,186));draw_rectangle(x0,y0,min(x0+cw+1,L.ox+L.dw),min(y0+cw+1,L.oy+L.dh),false);
-            if((c+r) mod 3==0 && y0+cw<=L.oy+L.dh && x0+cw<=L.ox+L.dw){draw_set_color(make_color_rgb(204,190,160));draw_line(x0,y0+cw,x0+cw,y0);}
+            draw_set_color(uk_hex($1E232D));draw_rectangle(x0,y0,min(x0+cw+1,L.ox+L.dw),min(y0+cw+1,L.oy+L.dh),false);
+            if((c+r) mod 3==0 && y0+cw<=L.oy+L.dh && x0+cw<=L.ox+L.dw){draw_set_color(uk_hex($2A303C));draw_line(x0,y0+cw,x0+cw,y0);}
         }
-        for(var r=1;r<p.rows-1;r+=4)for(var c=1;c<p.cols-1;c+=5){if(!p.explored[r*p.cols+c] && marks<9){marks++;mv3_text(L.ox+(c+.5)*cw,L.oy+(r+.2)*cw,"?",make_color_rgb(150,132,100),1.6,fa_center);}}
+        for(var r=1;r<p.rows-1;r+=4)for(var c=1;c<p.cols-1;c+=5){if(!p.explored[r*p.cols+c] && marks<9){marks++;mv3_text(L.ox+(c+.5)*cw,L.oy+(r+.2)*cw,"?",mv3_col("ivory_dark"),1.6,fa_center);}}
     }
     // places of this run, only the found ones
     for(var i=0;i<array_length(p.pois);i++) {
@@ -138,7 +139,8 @@ function world_map_draw() {
     }
     mev_map_icons(L.ox,L.oy,L.k,1.1); // events and the way down of a generated map, once found
     var goal=world_map_goal();
-    if(is_struct(goal)){var q=world_map_point(L,goal.x,goal.y);world_map_icon("goal",q.x,q.y,1.2);mv3_text(q.x,q.y+14,goal.label,mv3_col("ink"),.8,fa_center);}
+    if(is_struct(goal)){var q=world_map_point(L,goal.x,goal.y);world_map_icon("goal",q.x,q.y,1.2);var gw2=ui_text_w(goal.label,.8)+16;uk_begin(true);uk_panel(q.x-gw2*.5,q.y+12,gw2,ui_text_h(goal.label,.8)+5,6,mv3_col("navy"),.85,0,c_white,0);uk_end(); // a dark plate: the light name reads on any ground (visual-qa K75)
+        mv3_text(q.x,q.y+14,goal.label,mv3_col("ink"),.8,fa_center);}
     var M=map_markers();for(var i=0;i<array_length(M);i++){var q=world_map_point(L,M[i].x,M[i].y);map_marker_draw(M[i],q.x,q.y);} // the player's own marks over the goal
     if(instance_exists(pl)){var q=world_map_point(L,pl.x,pl.y);world_map_icon("player",q.x,q.y-6,1.1);}
     // legend
@@ -152,7 +154,6 @@ function world_map_draw() {
     mv3_card(sx,sy,sw,sh);mv3_ribbon(sx+10,sy+10,sw-20,"Laufstatistik",22);
     var rows=[["Gesamtschaden",run_progress_total_damage(),0],["Zauberschaden",t.spell_damage,1],["Autoschaden",t.auto_damage,1],["Monster besiegt",global.run_kills,0],["Auto-Hits",t.auto_hits,0],["Heilung",t.healing,0]];
     for(var i=0;i<array_length(rows);i++){var yy=sy+40+i*21;mv3_text(sx+16+rows[i][2]*14,yy,(rows[i][2]>0 ? "- " : "")+rows[i][0],i==0 ? mv3_col("blue") : mv3_col("ink"),.85);mv3_text(sx+sw-16,yy,mv3_number(rows[i][1]),mv3_col("ink"),.85,fa_right);}
-    mv3_text(L.fx+24,L.fy+22,pad_hint("Linksklick: Marker setzen   Rechtsklick: Marker entfernen","A: Marker setzen   X: Marker entfernen"),mv3_col("ivory_dark"),.72);
     if(!run_progress_enabled())mv3_text(L.mx+L.mw/2,L.my+L.mh-26,"In diesem Modus gibt es keine Fundorte.",mv3_col("ink_soft"),.85,fa_center);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

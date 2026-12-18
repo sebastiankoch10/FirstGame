@@ -20,7 +20,7 @@ Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegne
 ## K75 Oberfläche neu (Claude; Nutzer 18.12.: HUD nach Konzept B, alle Menüs nach C)
 - Paket 1 fertig: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD neu, Minimap im Steinrahmen, Bossleiste, Meldungen, Schadensmesser. Igor braucht `/pf=` (alle Runner nachgezogen) → [[UI, HUD & Menüs]], [[Tests & QA]].
 - Paket 2 fertig: Stufenaufstieg und Truhenwahl nach Konzept C (Karten mit Rängen und Werten alt → neu, Build-Leiste, Wahl per Zahl, Pfeilen, Maus), Spielbild dahinter weichgezeichnet.
-- Paket 3 fertig: Titel, Spielstände, Klassen- und Levelwahl, Einstellungen, Abspann nach Konzept C vor dem Szenenbild `spr_uk_title`. Paket 4 fertig: Pause, Laufende, Kugelwahl, Ziehmenü, Talente im Titel; alle `mv3_*`-Menüs dunkel, Schrift aus dem Baukasten. Folgen: Weltkarte, Testmodus, Review-Center (5), Aufräumen → [[Roadmap & Vertical Slice]] K75.
+- Paket 3 fertig: Titel, Spielstände, Klassen- und Levelwahl, Einstellungen, Abspann nach Konzept C vor dem Szenenbild `spr_uk_title`. Paket 4 fertig: Pause, Laufende, Kugelwahl, Ziehmenü, Talente im Titel; alle `mv3_*`-Menüs dunkel, Schrift aus dem Baukasten. Paket 5 fertig: Weltkarte, Testmodus, Testraum, Review-Center. Folgt: Aufräumen → [[Roadmap & Vertical Slice]] K75.
 - Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel → [[Bugs & Ideen]] K75.
 
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])

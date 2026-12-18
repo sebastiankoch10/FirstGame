@@ -389,23 +389,26 @@ function boss_test_menu_step() {
 }
 function boss_test_menu_draw() {
     var s=boss_test_settings(),ui=boss_test_menu_geometry(),labels=boss_test_menu_labels();
-    draw_set_alpha(1);draw_set_color(make_color_rgb(10,16,22));draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);
-    draw_set_font(-1);draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(make_color_rgb(218,186,112));ui_text(display_get_gui_width()*.5,33,"TESTMODUS - ENTWICKLUNG");
-    draw_set_color(make_color_rgb(166,192,205));ui_text(display_get_gui_width()*.5,62,"Links / Rechts aendert Werte. Enter oder Klick bestaetigt.",.8);
+    // concept C (K75 package 5): the scene of the title, veiled, the heading of the kit
+    draw_set_alpha(1);uk_begin();title_scene_draw(.6);uk_end();
+    var gw=display_get_gui_width();
+    uk_begin(true);uk_rect(gw*.5-12,14,24,3,1.5,UK_AC,1);uk_textm(gw*.5,33,"TESTMODUS - ENTWICKLUNG",UKF_HEAD,22,UK_TX,1,1,.04);
+    uk_textm(gw*.5,58,"Links / Rechts aendert Werte. Enter oder Klick bestaetigt.",UKF_BODY,12.5,UK_TX2,1,1);uk_end();
+    draw_set_font(-1);draw_set_halign(fa_center);draw_set_valign(fa_middle);
     for(var i=0;i<array_length(labels);i++) {
-        var yy=ui.y+i*(ui.h+ui.gap);spell_ui_panel(ui.x,yy,ui.w,ui.h,i==menu_index);
+        var yy=ui.y+i*(ui.h+ui.gap);mv3_panel(ui.x,yy,ui.w,ui.h,i==menu_index);
         draw_set_halign(fa_left);var go=s.mode=="scene" ? i==10 : (i==9 || i==10);
-        if(s.mode=="run" && (i==7 || i==8)){draw_set_alpha(.55);draw_set_color(make_color_rgb(10,16,22));draw_rectangle(ui.x+1,yy+1,ui.x+ui.w-1,yy+ui.h-1,false);draw_set_alpha(1);} // information rows
+        if(s.mode=="run" && (i==7 || i==8)){draw_set_alpha(.55);draw_set_color(mv3_col("navy_dark"));draw_rectangle(ui.x+1,yy+1,ui.x+ui.w-1,yy+ui.h-1,false);draw_set_alpha(1);} // information rows
         if(s.mode=="run" && i==2) {
             // slider: track with a tick every five minutes, the knob at the chosen minute, the boss times marked
             var tr=boss_test_slider_track(),kx=lerp(tr.x0,tr.x1,s.run_minute/29);
             draw_set_color(make_color_rgb(52,62,76));draw_rectangle(tr.x0,tr.y-2,tr.x1,tr.y+2,false);
-            draw_set_color(make_color_rgb(218,186,112));draw_rectangle(tr.x0,tr.y-2,kx,tr.y+2,false);
+            draw_set_color(UK_AC);draw_rectangle(tr.x0,tr.y-2,kx,tr.y+2,false);
             for(var m5=0;m5<=25;m5+=5){var tx=lerp(tr.x0,tr.x1,m5/29),boss_min=m5>0;draw_set_color(boss_min ? make_color_rgb(222,103,72) : make_color_rgb(120,134,150));draw_rectangle(tx,tr.y-7,tx+1,tr.y+7,false);
                 draw_set_halign(fa_center);draw_set_valign(fa_top);draw_set_color(make_color_rgb(120,134,150));ui_text(tx,tr.y+6,string(m5),.6);draw_set_valign(fa_middle);draw_set_halign(fa_left);}
-            draw_set_color(c_white);draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,false);draw_set_color(make_color_rgb(218,186,112));draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,true);
-        }draw_set_color(go ? make_color_rgb(238,207,133) : (i==0 ? make_color_rgb(167,222,220) : c_white));
+            draw_set_color(c_white);draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,false);draw_set_color(UK_AC);draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,true);
+        }draw_set_color(go ? UK_AC : (i==0 ? uk_hex($8FD8CF) : UK_TX));
         var scale=ui_text_w(labels[i],.9)<=ui.w-24 ? .9 : .7;ui_text(ui.x+12,yy+ui.h*.5,labels[i],scale);
     }
-    draw_set_color(make_color_rgb(198,155,170));draw_set_halign(fa_left);ui_text(24,display_get_gui_height()-36,s.message=="" ? (s.mode=="scene" ? "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F8 Talente, F9 Gegenstand, F10 Koerperboxen." : (s.mode=="run" ? "Run ab Minute X: normaler Run ab dieser Zeit, Figur so stark wie nach X Minuten. Regler: Maus ziehen oder Links / Rechts." : "Test-Presets ersetzen nur diese Entwicklungsrunde."))+" Escape: zurueck." : s.message,.75);draw_set_color(c_white);
+    draw_set_color(UK_MU);draw_set_halign(fa_left);ui_text(24,display_get_gui_height()-36,s.message=="" ? (s.mode=="scene" ? "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F8 Talente, F9 Gegenstand, F10 Koerperboxen." : (s.mode=="run" ? "Run ab Minute X: normaler Run ab dieser Zeit, Figur so stark wie nach X Minuten. Regler: Maus ziehen oder Links / Rechts." : "Test-Presets ersetzen nur diese Entwicklungsrunde."))+" Escape: zurueck." : s.message,.75);draw_set_color(c_white);
 }

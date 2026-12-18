@@ -309,7 +309,7 @@ function troom_list_draw() {
     var L=troom().list,G=troom_list_layout(),B=troom_book(),mx=ui_mx(),my=ui_my(),e=troom_list_entry(),sel=is_struct(e) ? e.id : -1,drag=L.mode=="drag";
     var teal=make_color_rgb(130,210,200),dim=make_color_rgb(185,178,165);
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);
-    mv3_rect(G.x,G.y,G.w,G.h,make_color_rgb(12,10,18),.86);mv3_line_rect(G.x,G.y,G.w,G.h,mv3_col("gold"));
+    uk_begin(true);uk_panel(G.x,G.y,G.w,G.h,10,mv3_col("navy"),.92,1,c_white,.1);uk_end(); // concept C (K75 package 5)
     // head: what the chosen place holds, big: number, rank, choice ranks
     mv3_text(G.x+10,G.y+6,"FAEHIGKEITEN",mv3_col("gold"),.72);mv3_text(G.x+G.w-10,G.y+6,"L: ausblenden",dim,.72,fa_right);
     var where="Platz "+string(L.sel.i+1)+(L.sel.g==0 ? " aktiv" : " passiv");
@@ -322,24 +322,24 @@ function troom_list_draw() {
     var first=troom_list_first();
     for(var k=0;k<G.vis;k++){var i=first+k;if(i>=array_length(B))break;
         var sid=B[i],ry=G.top+k*G.rh,act=GetSpellData(sid).type==1,slot=troom_slot_of(sid),hv=!drag && point_in_rectangle(mx,my,G.x+3,ry,G.x+G.w-8,ry+G.rh-1);
-        if(sid==sel){mv3_rect(G.x+3,ry+1,G.w-12,G.rh-3,make_color_rgb(84,64,22),.95);mv3_line_rect(G.x+3,ry+1,G.w-12,G.rh-3,mv3_col("gold_light"));}
-        else if(slot>=0)mv3_rect(G.x+3,ry+1,G.w-12,G.rh-3,make_color_rgb(30,40,72),.95);
-        else if(hv || (drag && i==L.row))mv3_rect(G.x+3,ry+1,G.w-12,G.rh-3,make_color_rgb(44,40,62),.95);
+        if(sid==sel){mv3_rect(G.x+3,ry+1,G.w-12,G.rh-3,mv3_col("sel"),.95);mv3_line_rect(G.x+3,ry+1,G.w-12,G.rh-3,mv3_col("gold"));}
+        else if(slot>=0)mv3_rect(G.x+3,ry+1,G.w-12,G.rh-3,mv3_col("card_hi"),.95);
+        else if(hv || (drag && i==L.row))mv3_rect(G.x+3,ry+1,G.w-12,G.rh-3,mv3_col("card_hi"),.7);
         mv3_text(G.x+9,ry+11,troom_no_text(i+1),act ? mv3_col("gold_light") : teal,.8);
         spell_ui_icon(sid,G.x+38,ry+1,32,true);
         mv3_text(G.x+76,ry+11,spell_title(sid),c_white,.8);
         if(!act)mv3_text(G.x+G.w-(slot>=0 ? 36 : 14),ry+12,"passiv",teal,.72,fa_right);
-        if(slot>=0){var bx=G.x+G.w-32;mv3_rect(bx,ry+9,16,16,mv3_col("gold"));mv3_text(bx+8,ry+9,string(slot+1),mv3_col("ink"),.8,fa_center);}
+        if(slot>=0){var bx=G.x+G.w-32;mv3_rect(bx,ry+9,16,16,mv3_col("gold"));mv3_text(bx+8,ry+9,string(slot+1),UK_INK,.8,fa_center);}
     }
     // scroll bar
     var n=array_length(B),th=max(16,(G.bottom-G.top)*G.vis/n),ty=G.top+(G.bottom-G.top-th)*first/max(1,n-G.vis);
-    mv3_rect(G.x+G.w-5,G.top,2,G.bottom-G.top,make_color_rgb(40,38,52));mv3_rect(G.x+G.w-6,ty,4,th,mv3_col("gold"));
+    mv3_rect(G.x+G.w-5,G.top,2,G.bottom-G.top,mv3_col("track"));mv3_rect(G.x+G.w-6,ty,4,th,mv3_col("gold"));
     // rank of the chosen place, A/B, empty all places
     mv3_text(G.x+12,G.fy+4,"Rang fuer "+where,mv3_col("gold"),.72);
     for(var r=0;r<9;r++){var cx=G.rank.x+r*G.rank.cw,on=r<L.rank,cur=r==L.rank-1;
-        mv3_rect(cx,G.rank.y,G.rank.cw-2,G.rank.h,cur ? mv3_col("blue") : (on ? make_color_rgb(40,58,112) : make_color_rgb(30,28,40)));
+        mv3_rect(cx,G.rank.y,G.rank.cw-2,G.rank.h,cur ? mv3_col("blue") : (on ? mv3_col("sel") : mv3_col("card_lo")));
         mv3_line_rect(cx,G.rank.y,G.rank.cw-2,G.rank.h,cur ? mv3_col("gold_light") : mv3_col("navy_line"));
-        mv3_text(cx+(G.rank.cw-2)/2,G.rank.y+5,string(r+1),cur ? c_white : (on ? make_color_rgb(200,210,240) : make_color_rgb(120,120,130)),.8,fa_center);}
+        mv3_text(cx+(G.rank.cw-2)/2,G.rank.y+5,string(r+1),cur ? UK_INK : (on ? UK_TX : UK_MU),.8,fa_center);}
     var Bt=troom_list_buttons(G);
     if(array_length(Bt)==2)mv3_text(G.x+12,G.ab_y+6,is_struct(e) ? "Keine Wahlraenge" : "",dim,.75);
     var tfk=troom_fusion_key(e);
@@ -478,17 +478,18 @@ function troom_draw_gui() {
     var T=troom(),M=T.meter,gw=display_get_gui_width();
     // damage box (always)
     var bx=gw-250,by=150,dps=troom_dps(),secs=M.first<0 ? 0 : M.clock-M.first;
-    mv3_rect(bx,by,230,82,make_color_rgb(12,10,18),.8);mv3_line_rect(bx,by,230,82,mv3_col("gold"));
-    mv3_text(bx+10,by+6,"Trainingspuppe",mv3_col("gold_light"),.85);mv3_text(bx+220,by+8,"Minute "+string(T.minute),make_color_rgb(200,190,160),.72,fa_right);
+    uk_begin(true);uk_panel(bx,by,230,82,10,mv3_col("navy"),.88,1,c_white,.1);uk_end();
+    mv3_text(bx+10,by+6,"Trainingspuppe",mv3_col("gold_light"),.85);mv3_text(bx+220,by+8,"Minute "+string(T.minute),mv3_col("ink_soft"),.72,fa_right);
     mv3_text(bx+10,by+26,"DPS (5 s): "+string(round(dps)),c_white,.8);
     mv3_text(bx+10,by+44,"Gesamt: "+string(round(M.total))+" in "+string_format(secs,0,1)+" s",c_white,.75);
     mv3_text(bx+10,by+60,"Groesster Treffer: "+string(round(M.maxhit)),c_white,.75);
-    if(!T.panel){mv3_text(bx,by+90,pad_hint("P: Testmenue","View: Testmenue"),make_color_rgb(200,190,160),.75);}
+    if(!T.panel){mv3_text(bx,by+90,pad_hint("P: Testmenue","View: Testmenue"),mv3_col("ink_soft"),.75);}
     if(!T.panel){troom_note_draw(gw/2-280,572,560);return;} // above the bar of the abilities
     // menu
+    // concept C (K75 package 5): the heading of the kit over the darkened room
     draw_set_alpha(.82);draw_set_color(make_color_rgb(8,10,20));draw_rectangle(0,0,gw,display_get_gui_height(),false);draw_set_alpha(1);
-    mv3_text(gw/2,24,"TESTRAUM",mv3_col("gold_light"),1.6,fa_center);
-    mv3_text(gw/2,48,"Faehigkeiten: Liste am linken Rand im Spiel (L blendet sie aus und ein)",make_color_rgb(200,190,160),.75,fa_center);
+    uk_begin(true);uk_rect(gw/2-12,10,24,3,1.5,UK_AC,1);uk_textm(gw/2,29,"TESTRAUM",UKF_HEAD,22,UK_TX,1,1,.04);
+    uk_textm(gw/2,52,"Faehigkeiten: Liste am linken Rand im Spiel (L blendet sie aus und ein)",UKF_BODY,12,UK_TX2,1,1);uk_end();
     var mx=ui_mx(),my=ui_my(),B=troom_buttons();
     // a heading above the first button of every group
     var heads=[["dummy","Puppe"],["lv-1","Figur  (Stufe "+string(global.current_level)+", "+string(global.talent_points)+" Talentpunkte)"],["gear1","Ausruestung (ein Teil je Klick)"],

@@ -1,6 +1,6 @@
 ---
 tags: [system, review, qa, entwicklung]
-updated: 2026-12-15
+updated: 2026-12-18
 ---
 # Review-Center (Development Review Center)
 
@@ -63,7 +63,7 @@ Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Die
   - Pausenmenü: `review_pause_labels`, `review_pause_activate`, `review_approve_button_draw` (Haken bzw. Kreuz).
     - Seit 28.11. hat das Pausemenü Reiter ([[UI, HUD & Menüs]]). In Review-Szenarien bleibt die Aktionsspalte breit (22 % der Breite, `pause_geometry`), damit die langen Einträge und die Urteilsknöpfe passen; „Talente & Ausruestung“ in der Liste springt zum Reiter Talente.
   - Urteilsdialog: `review_feedback_open`, `review_feedback_step` (aufgerufen aus `round_menu_step`), `review_feedback_draw`, `review_ascii`. Esc-Sperre im `ObjectController`-Step.
-  - Listenbildschirm: `review_center_step`, `review_center_draw`.
+  - Listenbildschirm: `review_center_step`, `review_center_draw` (seit 18.12.2026 K75 Paket 5 nach Konzept C vor dem Szenenbild des Titels; Zeilen, Knöpfe und Urteilsdialog mit `mv3_panel` und den Farben des Baukastens).
   - Abschalten für öffentliche Builds: `#macro REVIEW_CENTER_ENABLED`.
 - `tests/tools/review/review.py`: `status`, `sync`, `build`, `bump` (`--request`), `withdraw` (`--all-open`), `check` (Pflichtfeld `requested` ab 27.11.).
 - `tests/tools/review/review_e2e.py` und `tests/review_harness.gml`: End-to-End-Test mit Testurteilen (Dialog abbrechen, „Gut“ mit Kommentar und Umlaut, „Nicht gut / komplett weg“ mit Kommentar, Neustart, Sync, Bump mit Prüfwunsch, Zurückziehen und Bump ohne Prüfwunsch, Start aus dem Archiv, `check` ohne `requested`).

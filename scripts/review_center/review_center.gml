@@ -269,51 +269,50 @@ function review_ascii(_t) {
 function review_feedback_draw() {
     var fb=global.review.fb,g=review_feedback_geometry(),good=fb.verdict=="good",mx=ui_mx(),my=ui_my();
     draw_set_alpha(.6);draw_set_color(c_black);draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);draw_set_alpha(1);
-    talent_frame_panel(g.x,g.y,g.w,g.h,good ? make_color_rgb(126,224,140) : make_color_rgb(236,120,104));
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(good ? make_color_rgb(126,224,140) : make_color_rgb(236,120,104));
+    uk_begin(true);uk_shadow(g.x,g.y+8,g.w,g.h,14,22,c_black,.5);uk_panel(g.x,g.y,g.w,g.h,14,mv3_col("navy"),.97,1.5,good ? UK_UP : UK_HP,.8);uk_end();
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(good ? UK_UP : UK_HP);
     ui_text(g.x+20,g.y+16,good ? "GUT - FREIGEBEN" : "NICHT GUT",1);
-    draw_set_color(make_color_rgb(176,196,210));
+    draw_set_color(UK_TX2);
     ui_text_ext(g.x+20,g.y+44,good ? "Was war gut? Wunsch dazu, z. B. \"genau so, nur etwas schneller\" (optional)."
         : "Soll es komplett weg oder anders umgesetzt werden? Was genau? (Pfeile / Tab / Klick waehlen)",18,(g.w-40)/.8,.8);
     if(!good) for(var k=0;k<2;k++) {
         var bx=g.ox+k*(g.ow+20),on=(k==0 && fb.decision=="remove") || (k==1 && fb.decision=="change");
-        spell_ui_panel(bx,g.oy,g.ow,g.oh,on);draw_set_halign(fa_center);draw_set_valign(fa_middle);
-        draw_set_color(on ? make_color_rgb(238,207,133) : make_color_rgb(150,160,170));
+        mv3_panel(bx,g.oy,g.ow,g.oh,on);draw_set_halign(fa_center);draw_set_valign(fa_middle);
+        draw_set_color(on ? UK_AC : UK_MU);
         ui_text(bx+g.ow*.5,g.oy+g.oh*.5,(on ? "> " : "")+(k==0 ? "Komplett weg" : "Anders umsetzen"),.9);
     }
     var ty=good ? g.oy : g.ty,th=good ? g.th+56 : g.th;
-    draw_set_color(make_color_rgb(12,18,26));draw_rectangle(g.tx,ty,g.tx+g.tw,ty+th,false);
-    draw_set_color(make_color_rgb(110,130,150));draw_rectangle(g.tx,ty,g.tx+g.tw,ty+th,true);
+    uk_begin(true);uk_panel(g.tx,ty,g.tw,th,6,mv3_col("navy_dark"),1,1,c_white,.16);uk_end();
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);
     var caret=(current_time div 500) mod 2==0 ? "|" : "";
     ui_text_ext(g.tx+8,ty+6,review_ascii(fb.text)+caret,18,(g.tw-16)/.85,.85);
-    draw_set_color(make_color_rgb(140,156,170));
+    draw_set_color(UK_MU);
     ui_text(g.tx,ty+th+6,"Tippen oder diktieren (Windows: Win+H)  |  "+string(string_length(fb.text))+"/"+string(REVIEW_COMMENT_MAX)+" Zeichen",.72);
     var hs=point_in_rectangle(mx,my,g.sx,g.sy,g.sx+g.sw,g.sy+g.sh),hc=point_in_rectangle(mx,my,g.cx,g.cy,g.cx+g.cw,g.cy+g.ch);
-    spell_ui_panel(g.sx,g.sy,g.sw,g.sh,hs);spell_ui_panel(g.cx,g.cy,g.cw,g.ch,hc);
+    mv3_panel(g.sx,g.sy,g.sw,g.sh,hs);mv3_panel(g.cx,g.cy,g.cw,g.ch,hc);
     draw_set_halign(fa_center);draw_set_valign(fa_middle);
-    draw_set_color(good ? make_color_rgb(126,224,140) : make_color_rgb(238,207,133));ui_text(g.sx+g.sw*.5,g.sy+g.sh*.5,"Speichern (Enter)");
-    draw_set_color(make_color_rgb(176,196,210));ui_text(g.cx+g.cw*.5,g.cy+g.ch*.5,"Abbrechen (Esc)");
+    draw_set_color(good ? UK_UP : UK_AC);ui_text(g.sx+g.sw*.5,g.sy+g.sh*.5,"Speichern (Enter)");
+    draw_set_color(UK_TX2);ui_text(g.cx+g.cw*.5,g.cy+g.ch*.5,"Abbrechen (Esc)");
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);
 }
 function review_pause_extra_draw() {
     if(!review_active())return;
     var gw=display_get_gui_width(),gh=display_get_gui_height(),r=global.review,w=min(540,gw*.42),x0=gw-w-18,y0=gh-150; // bottom right: free of the pause list and build texts
-    spell_ui_panel(x0,y0,w,100,false);
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(make_color_rgb(238,207,133));
+    mv3_panel(x0,y0,w,100,false);
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(UK_AC);
     ui_text(x0+12,y0+8,"REVIEW: "+r.title+"  (Rev. "+string(r.revision)+")",.85);
-    draw_set_color(make_color_rgb(176,196,210));
+    draw_set_color(UK_TX2);
     var v=review_local_verdict(r.id,r.revision);
     ui_text_ext(x0+12,y0+32,is_struct(v) ? (review_s(v,"verdict","good")=="good" ? "Du hast \"Gut\" gespeichert" : "Du hast \"Nicht gut\" gespeichert")+(review_s(v,"comment","")!="" ? ": "+review_ascii(string_copy(v.comment,1,70)) : ".")+" Der Agent liest es beim naechsten Auftrag."
         : "Gut oder Nicht gut waehlen und dazuschreiben, was gut war oder was anders sein soll (tippen oder Win+H). Verlassen ohne Urteil laesst den Eintrag offen.",18,(w-24)/.78,.78);
-    if(variable_global_exists("review_saved_t") && global.review_saved_t>0){draw_set_color(make_color_rgb(126,224,140));ui_text(x0+12,y0+76,r.note,.8);}
+    if(variable_global_exists("review_saved_t") && global.review_saved_t>0){draw_set_color(UK_UP);ui_text(x0+12,y0+76,r.note,.8);}
 }
 /// Verdict rows of the pause list: green check ("Gut") or red cross ("Nicht gut"); darker once saved.
 function review_approve_button_draw(_x,_y,_w,_h,_label,_sel) {
     var good=review_verdict_of_label(_label)=="good",done=string_pos("gespeichert",_label)>0;
     var base=good ? (done ? make_color_rgb(40,96,58) : make_color_rgb(34,112,62)) : (done ? make_color_rgb(104,44,40) : make_color_rgb(128,48,42));
     draw_set_alpha(1);draw_set_color(base);draw_rectangle(_x,_y,_x+_w,_y+_h,false);
-    draw_set_color(_sel ? c_white : (good ? make_color_rgb(126,224,140) : make_color_rgb(236,120,104)));draw_rectangle(_x,_y,_x+_w,_y+_h,true);draw_rectangle(_x+1,_y+1,_x+_w-1,_y+_h-1,true);
+    draw_set_color(_sel ? c_white : (good ? UK_UP : UK_HP));draw_rectangle(_x,_y,_x+_w,_y+_h,true);draw_rectangle(_x+1,_y+1,_x+_w-1,_y+_h-1,true);
     var cx=_x+26,cy=_y+_h*.5;draw_set_color(c_white);
     if(good){draw_line_width(cx-9,cy,cx-3,cy+7,4);draw_line_width(cx-3,cy+7,cx+10,cy-8,4);}
     else {draw_line_width(cx-8,cy-8,cx+8,cy+8,4);draw_line_width(cx-8,cy+8,cx+8,cy-8,4);}
@@ -371,40 +370,40 @@ function review_center_step() {
 }
 function review_center_draw() {
     var ui=global.review_ui,G=review_center_geometry(),rows=review_center_rows(),n=array_length(rows),vis=floor(G.lh/G.row),gw=display_get_gui_width(),gh=display_get_gui_height();
-    draw_set_alpha(1);draw_set_color(make_color_rgb(10,16,22));draw_rectangle(0,0,gw,gh,false);
+    // concept C (K75 package 5): the scene of the title, veiled, the heading of the kit
+    draw_set_alpha(1);uk_begin();title_scene_draw(.6);uk_end();
+    uk_begin(true);uk_rect(24,12,24,3,1.5,UK_AC,1);uk_text(24,20,"REVIEW-CENTER  -  OFFENE PRUEFUNGEN (TO-DO)",UKF_HEAD,22,UK_TX,1,0,.03);
+    uk_text(24,48,"Jeder Eintrag startet ein spielbares Szenario mit den echten Spielsystemen. Im Spiel: Esc -> \"Gut\" oder \"Nicht gut\", mit Kommentar.",UKF_BODY,12,UK_TX2,1);uk_end();
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);
-    draw_set_color(make_color_rgb(218,186,112));ui_text(24,20,"REVIEW-CENTER  -  OFFENE PRUEFUNGEN (TO-DO)");
-    draw_set_color(make_color_rgb(166,192,205));
-    ui_text(24,46,"Jeder Eintrag startet ein spielbares Szenario mit den echten Spielsystemen. Im Spiel: Esc -> \"Gut\" oder \"Nicht gut\", mit Kommentar.",.72);
     for(var t=0;t<4;t++) {
         var tx=G.lx+t*150,cnt=0,e=review_entries();
         for(var i=0;i<array_length(e);i++)if(review_filter_match(t,review_state(e[i])))cnt++;
-        spell_ui_panel(tx,G.ly-38,140,30,ui.filter==t);draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(ui.filter==t ? make_color_rgb(238,207,133) : c_white);
+        mv3_panel(tx,G.ly-38,140,30,ui.filter==t);draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(ui.filter==t ? UK_AC : c_white);
         ui_text(tx+70,G.ly-23,review_center_filters()[t]+" ("+string(cnt)+")",.8);
     }
     draw_set_halign(fa_left);draw_set_valign(fa_middle);
-    if(n==0){draw_set_color(make_color_rgb(140,156,170));ui_text(G.lx+8,G.ly+24,ui.filter==0 ? "Keine offenen Pruefungen." : "Keine Eintraege.",.85);}
+    if(n==0){draw_set_color(UK_MU);ui_text(G.lx+8,G.ly+24,ui.filter==0 ? "Keine offenen Pruefungen." : "Keine Eintraege.",.85);}
     for(var k=ui.scroll;k<min(n,ui.scroll+vis);k++) {
         var yy=G.ly+(k-ui.scroll)*G.row,row=rows[k];
-        if(row.header){draw_set_color(make_color_rgb(150,176,198));ui_text(G.lx+4,yy+G.row*.5+4,string_upper(row.text),.78);draw_set_alpha(.35);draw_line(G.lx,yy+G.row-3,G.lx+G.lw,yy+G.row-3);draw_set_alpha(1);continue;}
-        spell_ui_panel(G.lx,yy+2,G.lw,G.row-4,k==ui.sel);
+        if(row.header){draw_set_color(UK_TX2);ui_text(G.lx+4,yy+G.row*.5+4,string_upper(row.text),.78);draw_set_alpha(.35);draw_line(G.lx,yy+G.row-3,G.lx+G.lw,yy+G.row-3);draw_set_alpha(1);continue;}
+        mv3_panel(G.lx,yy+2,G.lw,G.row-4,k==ui.sel);
         var e=row.entry,bad=row.state=="local_bad" || row.state=="rejected";
-        var col=row.state=="local" ? make_color_rgb(126,224,140) : (bad ? make_color_rgb(236,120,104) : (row.state=="open" ? c_white : make_color_rgb(150,160,170)));
+        var col=row.state=="local" ? UK_UP : (bad ? UK_HP : (row.state=="open" ? c_white : UK_MU));
         var lbl=(row.state=="local" || row.state=="approved" || row.state=="processed" ? "[OK] " : (bad ? "[X] " : (row.state=="withdrawn" ? "[-] " : "")))+e.title;
         var rt="Lv "+string(review_level(e))+"  Rev. "+string(e.revision),maxw=G.lw-34-ui_text_w(rt,.72);
         // long titles are cut before the level/revision column (full title in the detail panel)
         if(ui_text_w(lbl,.82)>maxw){while(string_length(lbl)>4 && ui_text_w(lbl+"...",.82)>maxw)lbl=string_copy(lbl,1,string_length(lbl)-1);lbl+="...";}
         draw_set_color(col);ui_text(G.lx+12,yy+G.row*.5,lbl,.82);
-        draw_set_halign(fa_right);draw_set_color(make_color_rgb(150,168,182));
+        draw_set_halign(fa_right);draw_set_color(UK_MU);
         ui_text(G.lx+G.lw-10,yy+G.row*.5,rt,.72);draw_set_halign(fa_left);
     }
-    if(n>vis){var bh=G.lh*vis/n,by=G.ly+(G.lh-bh)*ui.scroll/max(1,n-vis);draw_set_color(make_color_rgb(70,86,100));draw_rectangle(G.lx+G.lw+6,G.ly,G.lx+G.lw+10,G.ly+G.lh,false);draw_set_color(make_color_rgb(170,190,206));draw_rectangle(G.lx+G.lw+6,by,G.lx+G.lw+10,by+bh,false);}
+    if(n>vis){var bh=G.lh*vis/n,by=G.ly+(G.lh-bh)*ui.scroll/max(1,n-vis);draw_set_color(mv3_col("track"));draw_rectangle(G.lx+G.lw+6,G.ly,G.lx+G.lw+10,G.ly+G.lh,false);draw_set_color(UK_TX2);draw_rectangle(G.lx+G.lw+6,by,G.lx+G.lw+10,by+bh,false);}
     // detail panel
-    talent_frame_panel(G.dx,G.dy-38,G.dw,G.dh+38,make_color_rgb(150,176,198));
+    mv3_card(G.dx,G.dy-38,G.dw,G.dh+38);
     draw_set_valign(fa_top);
     if(n>0 && !rows[clamp(ui.sel,0,n-1)].header) {
         var e=rows[ui.sel].entry,s=e.scenario,yy=G.dy-24,tw=G.dw-32;
-        draw_set_color(make_color_rgb(238,207,133));ui_text_ext(G.dx+16,yy,e.title,20,tw/.95,.95);yy+=ui_text_ext_h(e.title,20,tw/.95,.95)+10;
+        draw_set_color(UK_AC);ui_text_ext(G.dx+16,yy,e.title,20,tw/.95,.95);yy+=ui_text_ext_h(e.title,20,tw/.95,.95)+10;
         var st=rows[ui.sel].state,stt=st=="open" ? "Offen - wartet auf deine Pruefung" : (st=="local" ? "Von dir als gut bewertet - wartet auf den Agenten" : (st=="processed" ? "Freigegeben und verarbeitet"
             : (st=="local_bad" ? "Von dir als nicht gut bewertet - wartet auf den Agenten" : (st=="rejected" ? "Nicht gut - der Agent setzt es um oder entfernt es" : (st=="superseded" ? "Durch neue Revision ersetzt" : (st=="withdrawn" ? "Zurueckgezogen - vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)" : "Freigegeben"))))));
         var lv=review_local_verdict(e.id,e.revision);
@@ -412,13 +411,13 @@ function review_center_draw() {
         var lines=[["Kategorie",e.category],["Inhalt",e.content],["Status",stt],["Spieler",review_class_name(review_s(s,"class","Sword"))+", Level "+string(review_level(e))+(s.type=="boss" ? ", Minute "+string(review_minute(s)) : "")],
             ["Szenario",s.type=="boss" ? "Bosskampf "+s.boss+(review_s(s,"ability",-1)!=-1 ? ", Attacke "+string(s.ability)+" wiederholt" : ", Rotation") : (s.type=="showroom" ? "Testraum ohne Gegner" : "Freie Szene")],
             ["Revision",string(e.revision)+"  |  Auftrag: "+e.task+"  |  seit "+e.created]];
-        for(var i=0;i<array_length(lines);i++){draw_set_color(make_color_rgb(150,168,182));ui_text(G.dx+16,yy,lines[i][0],.72);draw_set_color(c_white);ui_text_ext(G.dx+110,yy,lines[i][1],17,(tw-94)/.75,.75);yy+=max(20,ui_text_ext_h(lines[i][1],17,(tw-94)/.75,.75)+6);}
-        yy+=8;draw_set_color(make_color_rgb(150,168,182));ui_text(G.dx+16,yy,"WORAUF ACHTEN",.72);yy+=20;
-        draw_set_color(make_color_rgb(214,226,234));ui_text_ext(G.dx+16,yy,e.goal,18,tw/.78,.78);
+        for(var i=0;i<array_length(lines);i++){draw_set_color(UK_MU);ui_text(G.dx+16,yy,lines[i][0],.72);draw_set_color(c_white);ui_text_ext(G.dx+110,yy,lines[i][1],17,(tw-94)/.75,.75);yy+=max(20,ui_text_ext_h(lines[i][1],17,(tw-94)/.75,.75)+6);}
+        yy+=8;draw_set_color(UK_MU);ui_text(G.dx+16,yy,"WORAUF ACHTEN",.72);yy+=20;
+        draw_set_color(UK_TX);ui_text_ext(G.dx+16,yy,e.goal,18,tw/.78,.78);
         var b={x:G.dx+16,y:G.dy+G.dh-58,w:G.dw-32,h:42},mx=ui_mx(),my=ui_my();
-        spell_ui_panel(b.x,b.y,b.w,b.h,point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h));draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(make_color_rgb(238,207,133));
+        mv3_panel(b.x,b.y,b.w,b.h,point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h));draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(UK_AC);
         ui_text(b.x+b.w*.5,b.y+b.h*.5,"Szenario starten  (Enter / Doppelklick)");
     }
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(make_color_rgb(198,155,170));
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(UK_MU);
     ui_text(24,gh-34,"Tab / Reiter: Filter  |  Pfeile, Mausrad: Auswahl  |  Enter: starten  |  Esc: Hauptmenue",.72);
 }
