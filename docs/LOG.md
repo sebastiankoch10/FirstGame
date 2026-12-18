@@ -4,6 +4,11 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K75 Aufräumen · Abschluss der Oberfläche
+- Ungenutzte alte Fläche `talent_frame_panel` entfernt; Reste in Codex-Dateien (`spell_ui_panel`, `spell_ui_layout`, `spell_variant_detail_draw`) warten auf dessen Commit. Befunde von visual-qa, die älter sind, in [[Bugs & Ideen]] K75.
+- Regressionstest klickt die erste Karte des neuen Stufenaufstiegs (`spell_choice_rect`) statt der alten Lage.
+- Dateien `scripts/talents`, `QA/tools/qa_regression_harness.gml`, [[Bugs & Ideen]], [[Roadmap & Vertical Slice]], `docs/HANDOFF.md`.
+
 ### 2026-12-18 · Claude · K75 Paket 5 · Weltkarte, Testmodus, Review-Center nach Konzept C
 - Weltkarte über dem weichgezeichneten Spiel mit dunkler Kartenfläche und dunklem Nebel; Testmodus und Review-Center vor dem Szenenbild des Titels; Testraum-Menü, Schadensbox und Fähigkeitenliste in den Flächen von C. `mv3_panel` statt `spell_ui_panel`.
 - Dateien `world_map`, `boss_test_mode`, `test_room`, `review_center`, [[Weltkarte & Laufziele]], [[Boss-Testmodus]], [[Review-Center]], [[UI, HUD & Menüs]], [[Tests & QA]], [[Roadmap & Vertical Slice]].
@@ -139,8 +144,3 @@ updated: 2026-12-18
 - „Schwertmeister“ heißt in der Doku, wo sie den heutigen Stand beschreibt, „Held“ (Tabellen der Hits, Entladungen und Talente in [[Progression & Builds]], Systemnotizen, Code-Kommentare); Leitbild und [[Klassen]] nennen die Figur `hero` statt `swordsman`. Datierte Geschichte (25.11.–03.12.) und Messungen von damals behalten den alten Namen.
 - Dateien: [[Leitbild]], [[Klassen]], [[Progression & Builds]], [[Fähigkeiten, VFX & Audio]], [[Boss-Testmodus]], [[Charaktergrafik]], [[Klassen & Startwaffen]], [[Spieler & Bewegung]], [[Talente]], [[Bugs & Ideen]]; Kommentare in `scripts/master_combat`, `scripts/talents`, `objects/ObjectPlayer/Create_0.gml`.
 - Tests: Kompilieren PASS; docs und anchors PASS.
-
-### 2026-12-17 · Claude · Offene Punkte, Teil 2: Aufräumen
-- Nach dem Auftrag vom 12.12. (nur Totes): 11 tote Funktionen (u. a. `fx_post_world`, `atmos_haze_draw`, `w3_flat`, `weapon_element_vfx`), die Shader `sh_fx_bright` und `sh_fx_composite` und die 75 alten Sprites `spr_fg_swordsman_*` entfernt; `fx_step` leert die Hitzeliste, die seit dem 3D-Wald niemand mehr leerte. Es bleiben fünf tote Funktionen, deren letzten Aufruf erst Codex' offene K68-Arbeit entfernt (Prüfer `qa`: `vfx_pillar_draw` ist im versionierten `spell_v2` noch aufgerufen), und `bc_closing_waves` (Baustein aus [[Boss-Design]] A3).
-- Dateien: 12 Skripte, `ObjectController` Draw End, `ObjectMonster` Draw (Kommentar), `FirstGame.yyp`, `tests/tools/characters/import_character_models.py`, `tests/tools/assets/ide_folders.py`, `tests/tools/vfx/effect_exceptions.json`, Doku (Systemnotizen, [[Technische Architektur]], [[Bugs & Ideen]]).
-- Tests (saubere Kopie ohne Codex' offene Änderungen): Kompilieren PASS; Suiten docs, effects, anchors und static PASS.

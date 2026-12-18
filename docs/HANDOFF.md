@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 18.12.2026** · Branch `entwicklung`. Claude baut K75 (Oberfläche). Fremde Änderungen am Feuerball, an der Oberfläche, der Projektdatei und Testberichten getrennt lassen.
+**Zuletzt dran: Claude, 18.12.2026** · Branch `entwicklung`. K75 (Oberfläche) ist gebaut, Abnahme offen. Fremde Änderungen von Codex am Feuerball, der Projektdatei und Testberichten getrennt lassen.
 
 ## Übergabe an Codex · Fähigkeiten zuerst
 Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegner-Sprites auf Wunsch des Nutzers zurückgestellt. Keine Balancing-Änderung.
@@ -18,10 +18,9 @@ Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegne
 - Prüfstand · Kompilierung, docs, effects, anchors, static, regression (628), feature (1.581) und visual (43) PASS. boss, level und world NOT RUN. Kein Push wegen Lasttest FAIL. → [[Tests & QA]]
 
 ## K75 Oberfläche neu (Claude; Nutzer 18.12.: HUD nach Konzept B, alle Menüs nach C)
-- Paket 1 fertig: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD neu, Minimap im Steinrahmen, Bossleiste, Meldungen, Schadensmesser. Igor braucht `/pf=` (alle Runner nachgezogen) → [[UI, HUD & Menüs]], [[Tests & QA]].
-- Paket 2 fertig: Stufenaufstieg und Truhenwahl nach Konzept C (Karten mit Rängen und Werten alt → neu, Build-Leiste, Wahl per Zahl, Pfeilen, Maus), Spielbild dahinter weichgezeichnet.
-- Paket 3 fertig: Titel, Spielstände, Klassen- und Levelwahl, Einstellungen, Abspann nach Konzept C vor dem Szenenbild `spr_uk_title`. Paket 4 fertig: Pause, Laufende, Kugelwahl, Ziehmenü, Talente im Titel; alle `mv3_*`-Menüs dunkel, Schrift aus dem Baukasten. Paket 5 fertig: Weltkarte, Testmodus, Testraum, Review-Center. Folgt: Aufräumen → [[Roadmap & Vertical Slice]] K75.
-- Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel → [[Bugs & Ideen]] K75.
+- Fertig 18.12. in fünf Paketen und Aufräumen: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD nach B; Stufenaufstieg, Titel, Pause, Laufende, Kugelwahl, Ziehmenü, Weltkarte, Testmodus, Review-Center nach C, das Spiel dahinter weichgezeichnet. Alte Menüs zeichnen über `mv3_*` dunkel, ihre Schrift kommt aus dem Baukasten → [[UI, HUD & Menüs]]. Aufnahmen aller Bildschirme: `run_native_harness.py uik75` → [[Tests & QA]].
+- Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel, Reste in Codex-Dateien nach dessen Commit → [[Bugs & Ideen]] K75.
+- Fehler in Codex' offener Feuerball-Änderung: `scripts/cast_spell` liest `ObjectFireball.damage_radius` vor dem Setzen, `review` scheitert daran in der Arbeitskopie (ohne die Änderung PASS) → [[Bugs & Ideen]] K68.
 
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])
 - K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.

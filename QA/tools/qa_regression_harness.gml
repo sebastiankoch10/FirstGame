@@ -66,7 +66,7 @@ function qr_states_choices(){
     bt_check(!global.game_paused && !global.normal_pause_active,"Production Escape resumes simulation");qr_input();
     global.xp=global.xp_needed;global.next_levelup_time=0;qr_controller_production();
     bt_check(global.current_level==2 && global.levelup_active && global.game_paused,"Actual earned XP triggers level-up and pauses");
-    var options=global.spell_options;qr_input();qr_controller_production();var ui=spell_ui_layout();global.qr_gui_x=ui.x+20;global.qr_gui_y=ui.y+20;global.qr_mouse_down=true;global.qr_mouse_clicked=true;qr_controller_production();
+    var options=global.spell_options;qr_input();qr_controller_production();var ui=spell_choice_rect(0);global.qr_gui_x=ui.x+ui.w*.5;global.qr_gui_y=ui.y+ui.h*.5;global.qr_mouse_down=true;global.qr_mouse_clicked=true;qr_controller_production(); // click the first card of concept C (K75)
     bt_check(!global.game_paused && !global.levelup_active && spell_level(options[0].id)==1,"Actual choice-card click learns only the selected offered skill and resumes");
     bt_check(pl.menu_input_guard==1 && !pl.mouse_move_armed,"Choice confirmation restores movement input guard");
     for(var k=0;k<3;k++){

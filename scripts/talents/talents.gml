@@ -566,15 +566,6 @@ function talent_menu_step() {
     if(menu && (keyboard_check_pressed(vk_escape) || pad_pressed("back")) && pause_tab_get()==PAUSE_TAB_TALENTS && tv3_state().radial!=""){tv3_state().radial="";fg_sfx("ui_back");return true;} // Escape closes the element ring first
     return false;
 }
-function talent_frame_panel(_x,_y,_w,_h,_accent) {
-    draw_set_alpha(.82);draw_set_color(make_color_rgb(13,18,28));draw_rectangle(_x,_y,_x+_w,_y+_h,false);draw_set_alpha(1);
-    draw_set_color(make_color_rgb(42,52,66));draw_rectangle(_x+3,_y+3,_x+_w-3,_y+_h-3,true);
-    draw_set_color(merge_color(_accent,make_color_rgb(20,24,32),.55));draw_rectangle(_x,_y,_x+_w,_y+_h,true);
-    // pixel corner ornaments
-    draw_set_color(_accent);
-    var c=[[_x,_y,1,1],[_x+_w,_y,-1,1],[_x,_y+_h,1,-1],[_x+_w,_y+_h,-1,-1]];
-    for(var i=0;i<4;i++){var q=c[i];draw_rectangle(q[0],q[1],q[0]+q[2]*9,q[1]+q[3]*2,false);draw_rectangle(q[0],q[1],q[0]+q[2]*2,q[1]+q[3]*9,false);}
-}
 /// Bots (QA simulations, test presets): first the large talents in order, each by the shortest way through the net,
 /// then the open value nodes. _mixed: after the large talents, alternate between class and general nodes (career bots,
 /// K4 1.12.2026); otherwise the class first (test mode and review keep their builds).
