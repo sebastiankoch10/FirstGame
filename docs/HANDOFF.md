@@ -8,6 +8,7 @@ agent: Codex
 **Zuletzt dran: Codex, 18.12.2026** · Branch `entwicklung`. K75 bleibt bei Claude. Die Auswahl der drei Konzepte und die Frage nach Umlauten sind offen ([[Bugs & Ideen]] K75).
 
 ## Gestaltung
+- 3 · 71 Dateien in `FirstGame_ArtPack/ui/symbole_reaktionen/`, darunter zwei Fassungen Seelenbrand. Einbau durch Claude offen.
 - 2 · Sechs Reaktionen samt Fusionsanlauf, Landestaub und Kopfzeichen geliefert. Import und Laufzeitprüfung durch Claude offen.
 - Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` in sechs Paketen. Persönliche Sichtung ausstehend.
 - 1 · K68 überarbeitet. Vorhandene separate Änderungen am Durchschlag des Feuerballs liegen weiter im Arbeitsbaum. Die Bildnummern bleiben erhalten ([[Tests & QA]], [[Zauber & Passiva]]).

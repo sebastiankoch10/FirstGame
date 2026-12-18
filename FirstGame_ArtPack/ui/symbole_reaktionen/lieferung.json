@@ -1,0 +1,511 @@
+{
+  "grautreppe": [
+    24,
+    48,
+    80,
+    112,
+    152,
+    188,
+    224,
+    255
+  ],
+  "dateien": {
+    "dampf_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "dampf_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "ueberladung_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "ueberladung_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "splitter_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "splitter_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "feuersturm_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "feuersturm_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "blizzard_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "blizzard_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "gewitterwolke_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "gewitterwolke_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "magma_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "magma_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "gletscher_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "gletscher_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "erdung_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "erdung_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "sonnenfeuer_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "sonnenfeuer_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "prisma_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "prisma_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "richtspruch_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "richtspruch_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "seelenbrand_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "seelenbrand_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "seelenfrost_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "seelenfrost_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "leerenblitz_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "leerenblitz_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "sandhose_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "sandhose_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "lichtschwingen_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "lichtschwingen_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "spuk_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "spuk_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "bergkristall_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "bergkristall_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "erdgrab_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "erdgrab_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "finsternis_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "finsternis_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "fusion_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "fusion_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "combo_hit_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "combo_hit_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "flaeche_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "flaeche_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "kette_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "kette_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "explosion_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "explosion_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "ueber_zeit_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "ueber_zeit_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "verlangsamen_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "verlangsamen_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "betaeuben_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "betaeuben_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "festhalten_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "festhalten_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "zusammenziehen_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "zusammenziehen_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "heilen_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "heilen_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "begleiter_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "begleiter_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "geschosse_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "geschosse_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "seelenbrand_b_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    },
+    "seelenbrand_b_28.png": {
+      "zelle_px": [
+        28,
+        28
+      ],
+      "bilder": 1
+    },
+    "lightning_16.png": {
+      "zelle_px": [
+        16,
+        16
+      ],
+      "bilder": 1
+    }
+  }
+}

@@ -4,6 +4,10 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Codex · Gestaltung 3/6 · Kartensymbole
+- 21 Reaktionen, elf Wirkungen, Fusion, Combo-Hit, zweiter Seelenbrand und kleiner Blitz. Format PASS.
+- Dateien `ui/symbole_reaktionen/`, `build_rx_symbols.py`, `art_paths.py`, [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-18 · Codex · Gestaltung 2/6 · Reaktionen
 - Sechs dreilagige Reaktionen und Fusionsanläufe mit Treffermoment in Spalte 3. Format PASS.
 - Dateien `tests/tools/art/build_k72.py`, `vfx/stil_2026-12/reaktionen`, `effect_exceptions.json`, [[Effekt-Bestand]], [[Bugs & Ideen]], [[HANDOFF]].
