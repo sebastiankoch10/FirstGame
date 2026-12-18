@@ -235,14 +235,10 @@ function fmc_set(_key,_rank,_ab) {
     var e=global.spell_variant[$ _key];if(!is_array(e))e=["","",""];
     e[clamp(_rank div 3-1,0,2)]=_ab;global.spell_variant[$ _key]=e;global.fmc_cache_t=-1; // the changes in force are read again
 }
-/// Details of a fusion rank card (level-up, spell_choices_draw): its reaction, the rank, what a rank gives, the choices made.
-function fmc_fusion_card_draw(_e,_x,_y,_w,_h) {
-    var tw=_w-48,yy=_y+20,ks=string_split(_e.fkey,"_"),D=fmc_fusion_defs(_e.fkey);
-    mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_fusion_pair_icon(_e.fa,_e.fb,_x+25,yy+5,48);
-    mv3_text(_x+92,yy+2,"Fusion: "+_e.rname,mv3_col("ink"),1.35);
-    mv3_text(_x+92,yy+34,"Rang "+string(_e.level)+" -> "+string(_e.level+1)+" / 9",mv3_col("ink"),.95);
-    yy+=70;mv3_rx_equation(real(ks[0]),real(ks[1]),_x+24,yy,mv3_col("ink"),.95);yy+=34;
-    var s=_e.rtext+"\n\nJeder Rang macht die Reaktion 8 % staerker. Auf Rang 3, 6 und 9 waehlst du eine von zwei Veraenderungen.";
+/// Text of a fusion rank card (level-up, spell_choice_card in scripts/spell_ui_v2): its reaction, what a rank gives,
+/// the choices made.
+function fmc_fusion_card_text(_e) {
+    var D=fmc_fusion_defs(_e.fkey),s=_e.rtext+"\n\nJeder Rang macht die Reaktion 8 % staerker. Auf Rang 3, 6 und 9 waehlst du eine von zwei Veraenderungen.";
     if(is_array(D))for(var r=3;r<=9;r+=3){if(_e.level<r)break;var row=D[r div 3-1],b=fmc_pick("x"+_e.fkey,r)=="b";s+="\nRang "+string(r)+": "+(b ? row[4] : row[1]);}
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(_x+24,yy,s,19,tw/.95,.95);
+    return s;
 }

@@ -1391,13 +1391,13 @@ function ft_controller_tick() {
                 repeat(40){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.id==101 && variable_struct_exists(o,"variants"))found=o;}if(is_struct(found))break;}
                 ft_check(is_struct(found) && array_length(found.variants)==2 && found.variants[1].variant=="b" && found.variants[0].rank==3,"choice rank: the card of an ability on rank 2 carries its two changes of rank 3");
                 if(is_struct(found)){global.spell_options=[found];global.selected_spell_index=0;}
-                var ui=spell_ui_layout();global.ft_mx=ui.x+ui.w*.5;global.ft_my=ui.y+ui.row*.5;
+                var r=spell_choice_rect(0);global.ft_mx=r.x+r.w*.5;global.ft_my=r.y+r.h*.5; // the cards of the level-up (K75)
             }
             if(f==3)global.ft_mouse_press=true;
             if(f==5){
                 var o=global.spell_options;
                 ft_check(global.levelup_active && array_length(o)==2 && variable_struct_exists(o[0],"variant") && spell_level(101)==2,"choice rank: taking the card opens its two changes in the same window, the level waits");
-                var ui=spell_ui_layout();global.ft_mx=ui.x+ui.w*.5;global.ft_my=ui.y+ui.row+ui.gap+ui.row*.5;global.ft_shot="levelup-choice-rank";
+                var r=spell_choice_rect(1);global.ft_mx=r.x+r.w*.5;global.ft_my=r.y+r.h*.5;global.ft_shot="levelup-choice-rank";
             }
             if(f==7)global.ft_mouse_press=true;
             if(f==9){

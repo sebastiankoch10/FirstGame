@@ -68,6 +68,9 @@ function render_present() {
     // 3D level (scripts/world3d): the world in full output resolution first, the pixel layer over it; its colours were
     // drawn over transparent black, so it is laid on premultiplied
     var w3=w3_on();
+    // a menu of concept C over the game (K75, uk_backdrop_wanted): the frame goes into a surface of its own first and
+    // is laid down blurred and darkened at the end
+    var bd=uk_backdrop_wanted() ? uk_backdrop_target() : -1;
     draw_clear(c_black);
     if(w3)w3_present(dx,dy,dw,dh);
     gpu_set_texfilter(false);
@@ -87,6 +90,7 @@ function render_present() {
         gpu_set_texfilter(true);draw_surface_stretched(global.render_pre,dx,dy,dw,dh);
     }
     gpu_set_texfilter(false);gpu_set_blendenable(true);gpu_set_blendmode(bm_normal);
+    if(bd!=-1){surface_reset_target();uk_backdrop_from(bd,window_get_width(),window_get_height());}
     global.render_info={scale:s,mode:whole ? "ganzzahlig" : (f<1 ? "verkleinert" : "sharp-bilinear"),x:dx,y:dy,w:dw,h:dh};
 }
 /// Painted art (looks C, the Laubpavian, the court bosses, the smooth font) between these two: filtered with mipmaps.
@@ -110,14 +114,14 @@ function render_capture(_file) {
     surface_save(s,_file);surface_free(s);
 }
 
-/// Texture warm-up (26.11., user decision: load while the menu is open). The shared groups Default and Equipment are bz2
+/// Texture warm-up (26.11., user decision: load while the menu is open). The shared groups Default, Equipment and UI are
 /// pages that GameMaker otherwise unpacks on first use, mid-fight (single frames up to ~350 ms). The main menu unpacks one
 /// page every TEXTURE_WARMUP_GAP frames, so it stays usable in between; texture_warmup_finish() at run start completes
 /// whatever is still missing (logged as TEXTURE_PREFETCH). Level groups are prefetched by level_world_create.
 #macro TEXTURE_WARMUP_GAP 8
 function texture_warmup_pages() {
     if(!variable_global_exists("texture_warmup_list")) {
-        var l=[],groups=["Default","Equipment"];
+        var l=[],groups=["Default","Equipment","UI"]; // UI: the pieces of the interface (spr_uk_*, K75)
         for(var g=0;g<array_length(groups);g++){var t=texturegroup_get_textures(groups[g]);for(var i=0;i<array_length(t);i++)array_push(l,t[i]);}
         global.texture_warmup_list=l;global.texture_warmup_index=0;global.texture_warmup_tick=0;
     }
@@ -134,6 +138,7 @@ function texture_warmup_step() {
 function texture_warmup_finish() {
     var l=texture_warmup_pages(),t=get_timer(),n=0;
     while(global.texture_warmup_index<array_length(l)){var tex=l[global.texture_warmup_index];global.texture_warmup_index++;if(!texture_is_ready(tex)){texture_prefetch(tex);n++;}}
-    texture_prefetch("Default");texture_prefetch("Equipment"); // safety net for whole groups, no-op when resident
+    texture_prefetch("Default");texture_prefetch("Equipment");texture_prefetch("UI"); // safety net for whole groups, no-op when resident
+    uk_fonts_load(); // the faces of the interface (K75): their first use would cost up to ~300 ms, e.g. at the first level-up
     show_debug_message("TEXTURE_PREFETCH ms "+string((get_timer()-t)/1000)+" pages "+string(n)+" of "+string(array_length(l)));
 }

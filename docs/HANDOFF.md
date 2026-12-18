@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-18
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 18.12.2026** · Branch `entwicklung`. Claude baut K75 (Oberfläche). Fremde Änderungen am Feuerball, an der Oberfläche, der Projektdatei und Testberichten getrennt lassen.
+**Zuletzt dran: Claude, 18.12.2026** · Branch `entwicklung`. Claude baut K75 (Oberfläche). Fremde Änderungen am Feuerball, an der Oberfläche, der Projektdatei und Testberichten getrennt lassen.
 
 ## Übergabe an Codex · Fähigkeiten zuerst
 Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegner-Sprites auf Wunsch des Nutzers zurückgestellt. Keine Balancing-Änderung.
@@ -19,7 +19,8 @@ Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegne
 
 ## K75 Oberfläche neu (Claude; Nutzer 18.12.: HUD nach Konzept B, alle Menüs nach C)
 - Paket 1 fertig: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD neu, Minimap im Steinrahmen, Bossleiste, Meldungen, Schadensmesser. Igor braucht `/pf=` (alle Runner nachgezogen) → [[UI, HUD & Menüs]], [[Tests & QA]].
-- Folgen in eigenen Commits: Stufenaufstieg (2), Titel und Auswahl (3), Pause und Laufende (4), Weltkarte, Testmodus, Review-Center (5), Aufräumen → [[Roadmap & Vertical Slice]] K75.
+- Paket 2 fertig: Stufenaufstieg und Truhenwahl nach Konzept C (Karten mit Rängen und Werten alt → neu, Build-Leiste, Wahl per Zahl, Pfeilen, Maus), Spielbild dahinter weichgezeichnet.
+- Folgen in eigenen Commits: Titel und Auswahl (3), Pause und Laufende (4), Weltkarte, Testmodus, Review-Center (5), Aufräumen → [[Roadmap & Vertical Slice]] K75.
 - Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel → [[Bugs & Ideen]] K75.
 
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])

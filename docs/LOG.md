@@ -4,6 +4,11 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K75 Paket 2 · Stufenaufstieg nach Konzept C
+- Stufenaufstieg, Truhe, Wahlrang und Fusion als Karten nach Konzept C: Symbol im Elementrahmen, neun Rangstufen, Text in passender Größe, Werte alt → neu, Wahl-Knopf, Leiste „Dein Build“. Wahl per Zahl, Pfeilen, Maus und Pad.
+- Dahinter das Spielbild weichgezeichnet und abgedunkelt (`uk_backdrop_*` in `render_present`), Symbole mit runder Maske (`uk_mask_*`). Schriften und Teile der Oberfläche laden beim Laufstart vor (erster Stufenaufstieg hakte sonst rund 300 ms).
+- Dateien `spell_ui_v2`, `ui_kit`, `render_pipeline`, `form_choices`, `ObjectController` Step und Draw GUI, `feature_harness.gml`, [[Spielablauf & Zustände]], `ui_k75_harness.gml`, [[UI, HUD & Menüs]], [[Technische Architektur]], [[Tests & QA]], [[Roadmap & Vertical Slice]], [[Bugs & Ideen]], [[DECISIONS]], [[HANDOFF]].
+
 ### 2026-12-18 · Claude · K75 Paket 1 · Baukasten und HUD nach Konzept B
 - Wahl des Nutzers: HUD nach Konzept B, alle Menüs nach C. Baukasten der Oberfläche: Formen-Shader `sh_ui_shape`, neun SDF-Schriften unter OFL, 13 Teile `spr_uk_*` aus HTML gerendert, Bausteine für Text, Karten, Chips, Tasten, Balken.
 - HUD neu gebaut: Lebens- und Elementkugel, Steinplatte mit Fähigkeiten und Erfahrung, Bossleiste, Zeit, Minimap im Steinrahmen, Meldungen, Schadensmesser, Leben, Combo, Talenthinweis. Igor mit `/pf=` in allen Runnern, Aufnahme-Suite `uik75`.

@@ -62,32 +62,19 @@ if (global.game_paused) {
         var previous_spell_index=global.selected_spell_index;
         // ---- Navigation per Pfeiltasten ----
         if (option_count > 0) {
-            if (keyboard_check_pressed(vk_up) || pad_pressed("up")) {
+            // K75: the cards stand side by side, left and right change the card as well
+            if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_left) || pad_pressed("up") || pad_pressed("left")) {
                 global.selected_spell_index =
                     (global.selected_spell_index - 1 + option_count) % option_count;
             }
-            if (keyboard_check_pressed(vk_down) || pad_pressed("down")) {
+            if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(vk_right) || pad_pressed("down") || pad_pressed("right")) {
                 global.selected_spell_index =
                     (global.selected_spell_index + 1) % option_count;
             }
         }
 
-        // ---- Maus-Hover passend zur Draw-UI ----
-        var ui=spell_ui_layout();
-        var ui_dx=ui.x, ui_dy=ui.y, card_w=ui.w, card_h=ui.row, card_gap=ui.gap;
-
-        var mx = ui_mx();
-        var my = ui_my();
-
-        var hover = -1;
-        for (var i_h = 0; i_h < array_length(global.spell_options); i_h++) {
-            var y0 = ui_dy + i_h * (card_h + card_gap);
-            var x0 = ui_dx, y1 = y0 + card_h, x1 = ui_dx + card_w;
-            if (mx >= x0 && mx <= x1 && my >= y0 && my <= y1) {
-                hover = i_h;
-                break;
-            }
-        }
+        // ---- Maus-Hover passend zur Draw-UI (the cards of spell_choices_draw, scripts/spell_ui_v2) ----
+        var hover = spell_choice_hit();
         global._ui_hover_index = hover;
         if (hover >= 0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left))) global.selected_spell_index = hover; // a resting pointer does not undo the arrow keys / d-pad
         fg_audio_hover(previous_spell_index,global.selected_spell_index);
@@ -97,6 +84,11 @@ if (global.game_paused) {
         // Gameplay keys never confirm a skill choice.
         if (global.choice_mouse_armed && mouse_check_button_pressed(mb_left) && hover >= 0) confirm = true;
         if (global.choice_pad_armed && pad_pressed("confirm")) confirm = true; // gamepad: A on the selected card
+        // keyboard (K75): Enter takes the selected card, 1 to 9 a card directly; like the pad not before 0.35 s
+        if (current_time - global.choice_open_ms >= 350) {
+            if (keyboard_check_pressed(vk_enter)) confirm = true;
+            for (var k_n = 0; k_n < min(option_count, 9); k_n++) if (keyboard_check_pressed(ord(string(k_n + 1)))) {global.selected_spell_index = k_n; confirm = true;}
+        }
 
         if (confirm) {
             if (array_length(global.spell_options) > 0) {

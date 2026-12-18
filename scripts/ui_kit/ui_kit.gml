@@ -131,19 +131,49 @@ function uk_line(_x0,_y0,_x1,_y1,_w,_c,_a=1) {
     draw_primitive_begin(pr_trianglestrip);draw_vertex_colour(xa,ya,c_white,1);draw_vertex_colour(xb,ya,c_white,1);draw_vertex_colour(xa,yb,c_white,1);draw_vertex_colour(xb,yb,c_white,1);
     draw_primitive_end();shader_reset();
 }
+/// Anything drawn between these two (sprites, parts of sheets) is cut to a box with rounded corners (_r).
+function uk_mask_begin(_x,_y,_w,_h,_r) {
+    var S=uk_state(),A=S.arr;if(S.u<0)S.u=shader_get_uniform(sh_ui_shape,"u_d");
+    A[0]=_x+_w*.5;A[1]=_y+_h*.5;A[2]=_w*.5;A[3]=_h*.5;A[4]=_r;A[5]=0;A[6]=S.k;A[7]=4;
+    for(var i=8;i<16;i++)A[i]=1;
+    for(var i=16;i<28;i++)A[i]=0;
+    A[23]=1;
+    shader_set(sh_ui_shape);shader_set_uniform_f_array(S.u,A);
+}
+function uk_mask_end() {shader_reset();}
 /// A sprite frame in a box with round corners (ability symbols). Tint and alpha as usual. The sprite is drawn the
 /// usual way with the shader set, so the runner hands it the sprite's own part of its texture page.
 function uk_icon(_spr,_sub,_x,_y,_size,_r=0,_c=c_white,_a=1) {
     if(!sprite_exists(_spr))return;
     if(_r<=0){draw_sprite_stretched_ext(_spr,_sub,_x,_y,_size,_size,_c,_a);return;}
-    var S=uk_state(),A=S.arr;if(S.u<0)S.u=shader_get_uniform(sh_ui_shape,"u_d");
-    A[0]=_x+_size*.5;A[1]=_y+_size*.5;A[2]=_size*.5;A[3]=_size*.5;A[4]=_r;A[5]=0;A[6]=S.k;A[7]=4;
-    for(var i=8;i<16;i++)A[i]=1;
-    for(var i=16;i<28;i++)A[i]=0;
-    A[23]=1;
-    shader_set(sh_ui_shape);shader_set_uniform_f_array(S.u,A);
-    draw_sprite_stretched_ext(_spr,_sub,_x,_y,_size,_size,_c,_a);
-    shader_reset();
+    uk_mask_begin(_x,_y,_size,_size,_r);draw_sprite_stretched_ext(_spr,_sub,_x,_y,_size,_size,_c,_a);uk_mask_end();
+}
+
+// ---- backdrop of the menus (concept C) ---------------------------------------------------------------------------
+/// Does an open screen want the game blurred behind it? Then render_present composes the frame into a surface of
+/// its own and lays it down blurred and darkened (uk_backdrop_from); the HUD is not drawn.
+function uk_backdrop_wanted() {
+    if(!variable_global_exists("game_paused") || !variable_global_exists("levelup_active") || !variable_global_exists("chest_collected"))return false;
+    return global.game_paused && !(variable_global_exists("game_over") && global.game_over) && (global.levelup_active || global.chest_collected);
+}
+function uk_backdrop_state() {static B={full:-1,q:[-1,-1]};return B;}
+/// The window-sized surface the frame is composed into (render_present); it is the target until surface_reset_target.
+function uk_backdrop_target() {
+    var B=uk_backdrop_state(),w=max(1,window_get_width()),h=max(1,window_get_height());
+    if(!surface_exists(B.full) || surface_get_width(B.full)!=w || surface_get_height(B.full)!=h){if(surface_exists(B.full))surface_free(B.full);B.full=surface_create(w,h);}
+    surface_set_target(B.full);return B.full;
+}
+/// Picture _src blurred at a quarter of its size, darkened to 38 % and a little enlarged (its edges stay out of the
+/// picture), drawn over _w x _h of the current target.
+function uk_backdrop_from(_src,_w,_h) {
+    if(!surface_exists(_src))return;
+    var B=uk_backdrop_state(),qw=max(8,surface_get_width(_src) div 4),qh=max(8,surface_get_height(_src) div 4);
+    for(var i=0;i<2;i++)if(!surface_exists(B.q[i]) || surface_get_width(B.q[i])!=qw || surface_get_height(B.q[i])!=qh){if(surface_exists(B.q[i]))surface_free(B.q[i]);B.q[i]=surface_create(qw,qh);}
+    var f=gpu_get_texfilter();gpu_set_blendenable(false);gpu_set_texfilter(true);
+    fx_pass(B.q[0],_src);fx_blur(B.q[0],B.q[1],1);fx_blur(B.q[0],B.q[1],1.8);
+    var k=1.03,dw=_w*k,dh=_h*k,g=make_color_rgb(97,97,97);
+    draw_surface_stretched_ext(B.q[0],(_w-dw)*.5,(_h-dh)*.5,dw,dh,g,1);
+    gpu_set_blendenable(true);gpu_set_texfilter(f);
 }
 
 // ---- type -----------------------------------------------------------------------------------------------------
@@ -163,7 +193,7 @@ function uk_faces() {
         {file:"AlegreyaSans-Italic.ttf",ref:10.9040,asc:.8000,cap:.6400,px:32}];
     return F;
 }
-/// A face, loaded on first use (uk_fonts_load loads all of them behind the loading screen).
+/// A face, loaded on first use; uk_fonts_load loads all of them at the start of a run (texture_warmup_finish).
 function uk_face(_i) {
     var F=uk_faces()[_i];
     if(F[$ "font"]==undefined){

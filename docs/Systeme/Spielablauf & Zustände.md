@@ -18,8 +18,8 @@ Zentrale Schleife und Spielzustände. Sie legt fest, was in welchem Frame läuft
   6. `apply_passives`, Level-up-Prüfung, automatische Zauber
 - `objects/ObjectController/Draw_73.gml` zeichnet nach dem Licht: Zauber, Bossgefahren, Beute. `Draw_64.gml` zeichnet die GUI-Modals.
 - **Texturen vorladen** (Nutzerentscheidung 26.11.: im Menü verteilt laden, `scripts/render_pipeline`):
-  - `texture_warmup_step` läuft im Hauptmenü (`ObjectMainMenu/Step_0`) und entpackt alle 8 Bilder eine der 20 Seiten der Gruppen `Default` und `Equipment`.
-  - `texture_warmup_finish` (`ObjectController/Create_0`) lädt beim Run-Start den Rest nach (Log `TEXTURE_PREFETCH ms … pages n of 20`).
+  - `texture_warmup_step` läuft im Hauptmenü (`ObjectMainMenu/Step_0`) und entpackt alle 8 Bilder eine Seite der Gruppen `Default`, `Equipment` und seit K75 `UI` (Teile der Oberfläche).
+  - `texture_warmup_finish` (`ObjectController/Create_0`) lädt beim Run-Start den Rest nach (Log `TEXTURE_PREFETCH ms … pages n of m`), seit K75 auch die Schriften der Oberfläche (`uk_fonts_load`; ihr erster Gebrauch kostete beim ersten Stufenaufstieg rund 300 ms).
   - Gemessen: alle Seiten nach 161 Menübildern. Beim Run-Start 0 ms statt 5,1 s, im Kampf kein Entpacken mehr. Das längste Menübild dauert etwa 0,55 s, das Menü ruckelt also in den ersten Sekunden spürbar.
   - Die Levelgruppen lädt `level_world_create`. Vorher entpackte GameMaker die bz2-Seiten erst beim ersten Gebrauch mitten im Kampf, mit Einzelbildern bis etwa 350 ms. Die Levelgruppen `Level_Swamp` und `Level_Ashfrost` lädt `level_world_create`.
 - `scripts/reset_round`: setzt alles für einen neuen Run zurück (Klassenwerte, Talente, Ausrüstung, Bosse, Level-Schwierigkeit; seit K73 Etage und Ereignisse, `mev_reset`).

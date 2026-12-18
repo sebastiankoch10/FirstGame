@@ -20,12 +20,16 @@ function uq_init() {
 /// Capture target: a surface of _w x _h that the GUI is drawn into, scaled from the GUI size. _world: the game
 /// picture under it (3D level: world surface plus pixel layer).
 function uq_cap_begin(_w,_h,_world) {
-    var s=surface_create(_w,_h);global.uq_surface=s;surface_set_target(s);draw_clear_alpha(c_black,1);
-    if(_world){
-        if(w3_on() && surface_exists(global.w3.out))draw_surface_stretched(global.w3.out,0,0,_w,_h);
-        gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface_stretched(application_surface,0,0,_w,_h);gpu_set_blendmode(bm_normal);
-    }
+    var s=surface_create(_w,_h);global.uq_surface=s;
+    if(_world==2){ // the blurred backdrop of the menus (uk_backdrop_from), as render_present lays it down
+        var t=surface_create(_w,_h);surface_set_target(t);draw_clear_alpha(c_black,1);uq_cap_world(_w,_h);surface_reset_target();
+        surface_set_target(s);draw_clear_alpha(c_black,1);uk_backdrop_from(t,_w,_h);surface_free(t);
+    } else {surface_set_target(s);draw_clear_alpha(c_black,1);if(_world)uq_cap_world(_w,_h);}
     global.uk_k_fix=_w/UK_W;matrix_set(matrix_world,matrix_build(0,0,0,0,0,0,_w/GUI_W,_h/GUI_H,1));
+}
+function uq_cap_world(_w,_h) {
+    if(w3_on() && surface_exists(global.w3.out))draw_surface_stretched(global.w3.out,0,0,_w,_h);
+    gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface_stretched(application_surface,0,0,_w,_h);gpu_set_blendmode(bm_normal);
 }
 function uq_cap_end(_name) {
     matrix_set(matrix_world,matrix_build_identity());global.uk_k_fix=0;
@@ -123,11 +127,27 @@ function uq_controller_tick() {
     if(f==198)global.uq_shot="hud-boss";
     if(f==204){pl.hp=pl.max_hp*.22;pl.hud_hp_trail=pl.max_hp*.4;pl.hud_damage_hold=1;}
     if(f==206)global.uq_shot="hud-low";
-    if(f==210){global.uq_stage=4;global.uq_done=true;with(ObjectMonster)instance_destroy();round_end_to_title();}
+    // the level-up (concept C): an upgrade to the big step, a new active, a passive; then the two changes of a choice
+    // rank; then four cards (a fusion, a gift, a new passive, an upgrade)
+    if(f==208){pl.hp=pl.max_hp;
+        global.spell_options=[{id:404,name:spell_title(404),type:"active",level:5},{id:407,name:spell_title(407),type:"active",level:0},{id:502,name:spell_title(502),type:"passive",level:1}];
+        global.selected_spell_index=1;global.chest_collected=false;global.levelup_active=true;global.game_paused=true;}
+    if(f==212)global.uq_shot="levelup";
+    if(f==214){var V=spell_variant_options(406,3,"active");if(is_array(V)){global.spell_options=V;global.selected_spell_index=0;}}
+    if(f==216)global.uq_shot="levelup-wahl";
+    if(f==218){var e=spell_entry(404);if(is_struct(e))fm_give(e,1);var P=rx_pair(0,1);
+        global.spell_options=[{id:-5,name:P.name,type:"fusion",level:9,fa:401,fb:404,rname:P.name,rtext:P.text},{id:-6,name:"Gabe: "+P.name,type:"duo",level:0,key:"0_1",rtext:P.text},
+            {id:504,name:spell_title(504),type:"passive",level:0},{id:406,name:spell_title(406),type:"active",level:1}];global.selected_spell_index=0;}
+    if(f==220)global.uq_shot="levelup-mix";
+    if(f==224){global.levelup_active=false;global.game_paused=false;global.spell_options=[];global.uq_stage=4;global.uq_done=true;with(ObjectMonster)instance_destroy();round_end_to_title();}
 }
 /// A HUD shot: the world, the HUD (drawn by ObjectOverlay in the game) and the lines and messages of the controller,
 /// at 1080p and at the 720p of the default window.
 function uq_gui_capture_begin() {
+    if(string_pos("levelup",global.uq_shot)==1){
+        var L=[[1920,1080],[1280,720]];
+        for(var i=0;i<2;i++){uq_cap_begin(L[i][0],L[i][1],2);spell_choices_draw();uq_cap_end(global.uq_shot+"-"+string(L[i][1]));}
+        global.uq_shot="";return;}
     if(string_pos("hud",global.uq_shot)!=1)return;
     var S=[[1920,1080],[1280,720]];
     for(var i=0;i<2;i++){uq_cap_begin(S[i][0],S[i][1],true);hud_draw();dwp_hud_draw();mev_hud_draw();feedback_toast_draw();dult_banner_draw();uq_cap_end(global.uq_shot+"-"+string(S[i][1]));}
