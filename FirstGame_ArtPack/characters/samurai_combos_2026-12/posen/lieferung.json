@@ -1,0 +1,54 @@
+{
+  "zelle_px": [
+    160,
+    160
+  ],
+  "ursprung_px": [
+    80,
+    145
+  ],
+  "richtungen": [
+    "unten",
+    "unten_links",
+    "links",
+    "oben_links",
+    "oben",
+    "oben_rechts",
+    "rechts",
+    "unten_rechts"
+  ],
+  "folgen": {
+    "wirbel_a": {
+      "spalten": 8,
+      "schleife": false
+    },
+    "wirbel_b": {
+      "spalten": 8,
+      "schleife": false
+    },
+    "wirbel_c": {
+      "spalten": 8,
+      "schleife": false
+    },
+    "blitzhieb": {
+      "spalten": 8,
+      "schleife": false
+    },
+    "kreuzhieb": {
+      "spalten": 8,
+      "schleife": false
+    },
+    "aufladen": {
+      "spalten": 4,
+      "schleife": true
+    },
+    "mondkreis": {
+      "spalten": 8,
+      "schleife": false
+    },
+    "wirbel_lauf": {
+      "spalten": 8,
+      "schleife": true
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "grautreppe": [
+    24,
+    48,
+    80,
+    112,
+    152,
+    188,
+    224,
+    255
+  ],
+  "lagen": [
+    "fern",
+    "kern",
+    "nah"
+  ],
+  "richtungen": [
+    "unten",
+    "unten_links",
+    "links",
+    "oben_links",
+    "oben",
+    "oben_rechts",
+    "rechts",
+    "unten_rechts"
+  ],
+  "klinge_leuchten": {
+    "zelle": 160,
+    "spalten": 6,
+    "zeilen": 8,
+    "staerken": [
+      1,
+      2,
+      3
+    ],
+    "anker": [
+      80,
+      145
+    ]
+  },
+  "baender": {
+    "namen": [
+      "druckkamm_rundum",
+      "mondkreis",
+      "schwertkreis"
+    ],
+    "profil": [
+      32,
+      6
+    ],
+    "verlauf": [
+      64,
+      6
+    ]
+  },
+  "mantel": {
+    "namen": [
+      "feuer",
+      "reif",
+      "blitz"
+    ],
+    "zelle": 96,
+    "spalten": 6,
+    "anker": [
+      48,
+      52
+    ]
+  },
+  "ladepunkt": {
+    "zelle": 12,
+    "spalten": [
+      "leer",
+      "voll",
+      "bereit"
+    ]
+  }
+}

@@ -376,13 +376,13 @@
   },
   "samurai_heavy.heavy_frost_draw": {
    "max": 5,
-   "status": "wartet auf Codex",
-   "grund": "Reifkristalle auf der Bahn des Eis-Hiebs: eigene Form des Agenten fuer den schweren Hieb der Samurai (Auftrag 07.12.2026: fehlende Formen selbst); Ersatz durch Codex offen, Bugs & Ideen Paket B (5)"
+   "status": "Einbau offen",
+   "grund": "Reifkristalle unter characters/samurai_combos_2026-12/effekte geliefert, bis zum Einbau bleibt die bisherige Darstellung"
   },
   "samurai_heavy.heavy_mantle_draw": {
    "max": 5,
-   "status": "wartet auf Codex",
-   "grund": "Element-Mantel (Feuerzungen, Reif, Blitzboegen): eigene Form des Agenten fuer den schweren Hieb der Samurai (Auftrag 07.12.2026: fehlende Formen selbst); Ersatz durch Codex offen, Bugs & Ideen Paket B (5)"
+   "status": "Einbau offen",
+   "grund": "Feuerzungen, Reif und Blitzboegen unter characters/samurai_combos_2026-12/effekte geliefert, bis zum Einbau bleibt die bisherige Darstellung"
   },
   "samurai_heavy.heavy_mask_alpha": {
    "max": 1,

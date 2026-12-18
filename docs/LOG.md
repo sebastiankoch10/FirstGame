@@ -9,6 +9,11 @@ updated: 2026-12-18
 - HUD neu gebaut: Lebens- und Elementkugel, Steinplatte mit Fähigkeiten und Erfahrung, Bossleiste, Zeit, Minimap im Steinrahmen, Meldungen, Schadensmesser, Leben, Combo, Talenthinweis. Igor mit `/pf=` in allen Runnern, Aufnahme-Suite `uik75`.
 - Dateien `ui_kit`, `hud`, `gameplay_polish`, `map_markers`, `map_events`, `equipment`, `dragon_ultimate`, `world_progression`, `damage_meter`, `run_lives`, `combo_charges`, `talents`, `element_drag`, `boss_combat`, `sh_ui_shape`, `spr_uk_*`, `datafiles/fonts`, `tests/tools/ui/`, Runner, `effect_exceptions.json`, `feature_harness.gml`, `ui_k75_harness.gml`, [[UI, HUD & Menüs]], [[Visuelles Leitbild & Animation]], [[Technische Architektur]], [[Assets & Pipeline]], [[Tests & QA]], [[Karten & Etagen]], [[Effekt-Bestand]], [[Roadmap & Vertical Slice]], [[Bugs & Ideen]], [[DECISIONS]], [[HANDOFF]].
 
+### 2026-12-18 · Codex · Gestaltung 6/6 · Übergabe
+- Acht Samurai-Folgen, 37 Effektdateien und Wegweiser geliefert. Fünf Waldböden und beide betroffenen Atlanten erneuert. Gegner auf Nutzerwunsch zurückgestellt.
+- Kompilierung, docs und effects im Nachlauf, anchors, static, regression 628, feature 1.581 und visual 43 PASS. Lasttest FAIL. Fehlender Hintergrund in Teilen der Aufnahme → [[Bugs & Ideen]].
+- Dateien `characters/samurai_combos_2026-12`, `ui/marker/wegweiser_24.png`, `world3d`, `build_combo_art.py`, `build_forest_floors.py`, `art_paths.py`, `effect_exceptions.json`, [[Charaktergrafik]], [[Welt 3D]], [[Effekt-Bestand]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-18 · Codex · Gestaltung 5/6 · Ränge
 - Wahlränge 3/6/9 und Fusionsränge 1–9 über das Material beider Partner, ohne weitere Körper oder Treffer.
 - Schlussaufnahme 120/120, mit Symbolen und Shader 242 Prüfungen PASS. Kontrast und Schilde nachgezogen, Fusionsatlas in den Zauberordner eingeordnet und animierte Vorschau der sechs Reaktionen.

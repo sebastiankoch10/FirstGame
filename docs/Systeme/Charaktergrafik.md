@@ -1,6 +1,6 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # Charaktergrafik
 
@@ -100,6 +100,7 @@ Kontrolle: `--report` zeigt die Zielhöhe jedes Bildes und markiert Dichte-Fäll
 - **Platzhalter, weil die Bögen nicht passen:** Arkanistin Drehen (Bogen 4×6) = Stehen, Landen (Bogen 5×4) = erste Pose des Sprungs, Hit 5 (Entwurf 2 mit Geweihhut) = Posen von Hit 7, Hit 9 (Stab aus Entwurf 2) = Posen von Hit 4. Nicht verwendet: die Übersichten „Entladung/Makellos“ aller Klassen (andere Figuren als die gewählten), die Sammelübersichten Hits 1–6 von Samurai (rotes Gewand) und Waldläufer (Kapuze), der Paarbogen „Rolle mit der Arkanistin“ des Fuchses.
 
 ## Seit 07.12.2026: schwere Hiebe der Samurai (Codex 06.12.)
+- **Samurai, Wirbel und Finale (18.12.).** Acht Posenfolgen und Effektquellen unter `characters/samurai_combos_2026-12` im ArtPack. Erzeugung mit `tests/tools/art/build_combo_art.py` über `art_paths.SAMURAI_COMBOS`. Einbau offen. → [[Effekt-Bestand]]
 - **Posen der Hits 1–9:** `spr_fg_samurai_hit<k>_<richtung>` (fünf gezeichnete Richtungen, je 8 Bilder, Zelle 160, Ursprung 80/145, unverändert übernommen) aus `FirstGame_ArtPack/` (Pfad `SAMURAI_HEAVY_POSES` in `tests/tools/assets/art_paths.py`); Import `python tests/tools/vfx/import_samurai_heavy.py [--check]` (nicht mehr `import_codex_figures.py`). `player_hit_has` gibt der Samurai alle neun, `player_actions` nennt für sie hit1–9 ohne attack1–3; das Bild wählt `heavy_pose_frame` (Ausholen, gehaltene Pose, Schlag, Nachschwingen nach `heavy_hit_table`). Die Kettenposen attack1–3 der Samurai spielt das Spiel nicht mehr.
 - **Spitze der Klinge:** `scripts/heavy_tips` (vom Import erzeugt) hält je Hit und Richtung den Punkt, an dem die Klinge vor dem Schlag aufblitzt.
 
