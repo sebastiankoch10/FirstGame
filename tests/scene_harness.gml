@@ -661,7 +661,7 @@ function sc_rx_list() {
         ["Gabe Dampf gross",1,0,[[28,"An"],[80,"Schleife"],[206,"Aus"]],"gift"],
         ["Gabe Magma gross",0,4,[[28,"An"],[90,"Schleife"],[266,"Aus"]],"gift"],
         ["Gabe Schneesturm gross",1,3,[[28,"An"],[90,"Schleife"],[266,"Aus"]],"gift"],
-        // the six reactions of K72 (18.12.2026), drawn simply by Claude until Codex reworks them
+        // The six reactions of K72. --ability 72 also records their fusion openings.
         ["Sandhose",3,4,[[16,"Zuendbild"],[40,"An"],[120,"Schleife"],[220,"Spaet"]]],
         ["Lichtschwingen",3,5,[[16,"Zuendbild"],[40,"An"],[120,"Schleife"],[220,"Spaet"]]],
         ["Spuk",3,6,[[16,"Zuendbild"],[40,"An"],[120,"Schleife"],[200,"Aus"]]],
@@ -671,15 +671,28 @@ function sc_rx_list() {
         // the dummy dies in this one, so it comes after everything that ignites on it
         ["Seelenflamme, Sprung",0,6,[[28,"An"],[70,"Schleife"],[112,"Sprung"],[138,"Gelandet"]]],
         ["Grosse Zuendung am Boss",2,0,[[41,"Feuer"],[121,"Eis"],[201,"Dunkel"],[215,"Leerenblitz"]],"boss"]];
+    if(SC_ABILITY==72){
+        static pairs=[];
+        if(array_length(pairs)==0)for(var j=0;j<array_length(e);j++){
+            var entry=e[j];if(entry[1]<3)continue;
+            var moments=[[11,"Anlauf"],[18,"Treffer"],[46,"Schleife"],[84,"Spaet"]];
+            array_push(pairs,[entry[0],entry[1],entry[2],moments],[entry[0]+" Fusion",entry[1],entry[2],moments,"fusion"]);
+        }
+        return pairs;
+    }
     return e;
 }
 function sc_rx_tick(_f) {
     var pl=ObjectPlayer;
-    if(!variable_global_exists("sc_rb"))global.sc_rb={shots:[],done:false};
-    var S=global.sc_rb,E=sc_rx_list(),blk=300,n=array_length(E);global.sc_shot=-1;global.sc_move=-1;
+    if(!variable_global_exists("sc_rb"))global.sc_rb={shots:[],done:false,verified:0,errors:[]};
+    var S=global.sc_rb,E=sc_rx_list(),blk=SC_ABILITY==72 ? 110 : 300,n=array_length(E);global.sc_shot=-1;global.sc_move=-1;
     var t=_f-80;if(t<0 || S.done)return;
     global.next_levelup_time=1000000000;global.active_spells=[];pl.weapon_cooldown=99999;pl.class_pending=0;
-    if(t>=n*blk){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[],seen:variable_struct_get_names(global.rx.seen)}}));game_end();return;}
+    if(t>=n*blk){
+        S.done=true;var ok=array_length(S.shots)>0;
+        if(SC_ABILITY==72)ok=S.verified==12 && array_length(S.shots)==48 && array_length(S.errors)==0;
+        show_debug_message("SCENE_RESULT "+json_stringify({passed:ok,checks:1+S.verified,failures:S.errors,metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[],seen:variable_struct_get_names(global.rx.seen)}}));game_end();return;
+    }
     var k=t div blk,q=t mod blk,e=E[k],D=sc_rx_spots(),mode=array_length(e)>4 ? e[4] : "";
     if(q==0){global.rx.duo={};if(mode=="gift")global.rx.duo[$ rx_key(e[1],e[2])]=true;}
     if(mode=="boss") {
@@ -698,9 +711,20 @@ function sc_rx_tick(_f) {
     if(q==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_links=[];
         for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;dj.mark_until=0;}}
     if(q==3 && e[2]==5 && e[1]==2)for(var j=0;j<array_length(global.sc_dummies);j++)if(instance_exists(global.sc_dummies[j]))global.sc_dummies[j].mark_until=global.round_seconds+20; // Richtspruch strikes the marked ones
-    if(q==5 && instance_exists(global.sc_dummies[0]))rx_ignite(e[1],e[2],global.sc_dummies[0],40);
+    if(q==5 && instance_exists(global.sc_dummies[0])){
+        if(mode=="fusion")rx_fused_pair(global.sc_dummies[0],[e[1],e[2]],80);
+        else rx_ignite(e[1],e[2],global.sc_dummies[0],40);
+    }
+    if(SC_ABILITY==72 && q==20){
+        var found=false,art=rx_k72_art(rx_key(e[1],e[2]));
+        for(var j=0;j<array_length(global.spell_fields);j++){
+            var field=global.spell_fields[j];
+            if(variable_struct_exists(field,"rxart") && field.rxart[0]==art[0] && field.fusion==(mode=="fusion"))found=true;
+        }
+        if(found)S.verified++;else array_push(S.errors,e[0]);
+    }
     if(q==100 && e[1]==0 && e[2]==6 && instance_exists(global.sc_dummies[0])){var d0=global.sc_dummies[0];d0.hp=1;apply_attack_damage(d0,50,pl,-4);} // the burning one dies: its soul flames jump on
-    for(var m=0;m<array_length(e[3]);m++)if(q==e[3][m][0]){global.sc_shot=array_length(S.shots);array_push(S.shots,{i:global.sc_shot,label:e[0],moment:e[3][m][1],t:0,phase:0,state:""});}
+    for(var m=0;m<array_length(e[3]);m++)if(q==e[3][m][0]){global.sc_shot=array_length(S.shots);array_push(S.shots,{i:global.sc_shot,label:e[0],moment:e[3][m][1],t:SC_ABILITY==72 ? round((q-5)*100/60)/100 : 0,phase:0,state:""});}
 }
 function sc_tech_tick(_f) {
     var pl=ObjectPlayer;

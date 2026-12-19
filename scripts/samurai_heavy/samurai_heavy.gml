@@ -170,7 +170,7 @@ function heavy_step() {
                 fg_sfx("heavy_ring");
             } else {
                 // the band ages in 60 Hz frames, the hit on its clock: with attack speed the band is as fast as the sweep
-                s.fx=heavy_fx_add({kind:"band",x:x,y:y,dir:H.dir,span:s.span,r:s.r,from:s.from,to:s.to,stab:s.stab,form:s.form,age:0,dur:max(1,round((s.t1-s.t0)/dt)),el:H.vel,seed:(H.k*131+i*37+round(x)) mod 997});
+                s.fx=heavy_fx_add({kind:"band",combo_k:H.k,x:x,y:y,dir:H.dir,span:s.span,r:s.r,from:s.from,to:s.to,stab:s.stab,form:s.form,age:0,dur:max(1,round((s.t1-s.t0)/dt)),el:H.vel,seed:(H.k*131+i*37+round(x)) mod 997});
                 global.sword_combo_metrics.swings++;fg_sfx("heavy_swing");
             }
         }
@@ -416,9 +416,12 @@ function heavy_band_draw(_f,_layer) {
     var U=heavy_band_u(),win=variable_struct_exists(_f,"w") ? _f.w+1 : 34;
     var cx=round(_f.x),cy=round(_f.y),h=variable_struct_exists(_f,"h") ? _f.h : HEAVY_H,row=0,mode=0,R=0,head=0,ext=0,sgn=1,form=0,tex=sprite_get_texture(spr_heavy_band,0),uv=sprite_get_uvs(spr_heavy_band,0),trim=[0,0,64,360];
     var a0=0,a1=0,r0=0,r1=0,stab_len=0;
+    var combo=variable_struct_exists(_f,"combo_k") ? _f.combo_k : 0;
+    var sheet=(combo>=4 && combo<=6) ? 0 : (combo==9 ? 1 : (variable_struct_exists(_f,"ring") && _f.form==9 ? 2 : -1));
+    if(sheet>=0){tex=sprite_get_texture(spr_heavy_combo_band,0);uv=sprite_get_uvs(spr_heavy_combo_band,0);trim=[0,0,64,108];}
     switch(_f.kind) {
         case "band":
-            row=heavy_band_row(_f);if(row<0)return;form=_f.form;
+            row=heavy_band_row(_f);if(row<0)return;form=sheet>=0 ? sheet : _f.form;
             var p=heavy_ease(_f.age/_f.dur);
             if(variable_struct_exists(_f,"up")) { // upright (scripts/hit_bands): from the origin _f.z0 over its foot point up or down
                 var L=max(1,_f.r*p),e=_f.dir,oy=cy-_f.z0,wd=ceil(_f.w*.5)+1,on=w3_fx_up(cx,cy);
@@ -435,7 +438,7 @@ function heavy_band_draw(_f,_layer) {
             else {R=_f.r;sgn=_f.to>_f.from ? 1 : -1;head=_f.dir+_f.span*lerp(_f.from,_f.to,p);ext=abs(_f.to-_f.from)*_f.span*p;a0=head-sgn*(ext+1);a1=head+sgn;}
             break;
         case "wave": { // the pressure wave of hits 6 and 9 runs out on the ground: two halves from the front to the back
-            var p=clamp(_f.age/_f.dur,0,1);row=min(5,floor(p*6));form=_f.form;h=0;R=lerp(_f.r0,_f.r1,heavy_ease(p));head=_f.dir;ext=179.5;
+            var p=clamp(_f.age/_f.dur,0,1);row=min(5,floor(p*6));form=sheet>=0 ? sheet : _f.form;h=0;R=lerp(_f.r0,_f.r1,heavy_ease(p));head=_f.dir;ext=179.5;
             if(variable_struct_exists(_f,"ring")) { // a sword circle (visual-qa 09.12.2026): the full head of the wave all
                 // around her, one piece without seams (a huge tail keeps the length profile at its head), full while its
                 // front strikes, decaying only at the radius; before, its back faded and it crumbled into a dotted ring
@@ -520,32 +523,15 @@ function heavy_edge_points(_f,_step) {
 function heavy_hash(_a,_b) {return ((_a*73856093) ^ (_b*19349663)) & 1023;}
 function heavy_mantle_draw(_f) {
     var row=heavy_band_row(_f);if(_f.el<1 || _f.el>3 || row<1 || row>4 || variable_struct_exists(_f,"up"))return;
-    var r=style_ramp(_f.el,0),pts=heavy_edge_points(_f,_f.el==3 ? 10 : 6),w3=global.w3_fx,fr=floor(_f.age/2),fade=row>=4 ? .55 : 1;
-    if(_f.el==3) { // lightning: a jagged arc jumps along the edge, new every two frames, sparks at the head
-        draw_set_alpha(heavy_dim()*fade);
-        for(var i=0;i<array_length(pts)-1;i++) {
-            if(heavy_hash(i+_f.seed,fr) mod 3==0)continue;
-            var a=pts[i],b=pts[i+1],j1=(heavy_hash(i,fr) mod 7)-3,j2=(heavy_hash(i+1,fr) mod 7)-3;
-            if(w3)w3_up(a[0],a[1]);var lift=w3 ? HEAVY_H3 : HEAVY_H;
-            draw_set_color(i==0 ? r[0] : r[1]);
-            draw_line(round(a[0]),round(a[1]-lift+j1),round(b[0]),round(b[1]-lift+j2));
-        }
-        if(array_length(pts)>0){var hp=pts[0];if(w3)w3_up(hp[0],hp[1]);var lift=w3 ? HEAVY_H3 : HEAVY_H;draw_set_color(r[0]);for(var s=0;s<3;s++){var sx=(heavy_hash(s,fr) mod 9)-4,sy=(heavy_hash(s+7,fr) mod 9)-4;draw_point(round(hp[0])+sx,round(hp[1]-lift)+sy);}}
-    } else if(_f.el==1) { // fire: tongues lick up from the edge, flickering
-        for(var i=0;i<array_length(pts);i++) {
-            var a=pts[i],hgt=2+heavy_hash(i+_f.seed,fr) mod 5;
-            if(w3)w3_up(a[0],a[1]);var lift=w3 ? HEAVY_H3 : HEAVY_H,x0=round(a[0]),y0=round(a[1]-lift);
-            for(var yy=0;yy<hgt;yy++){var k=yy/hgt;draw_set_alpha(heavy_dim()*fade*(1-k*.5));draw_set_color(k<.34 ? r[1] : (k<.67 ? r[2] : r[3]));draw_point(x0+((heavy_hash(i,yy+fr) mod 3==0) ? 1 : 0),y0-yy);}
-            if(heavy_hash(i,fr+3) mod 4==0){draw_set_color(r[0]);draw_point(x0,y0-hgt-1-(fr mod 3));}
-        }
-    } else { // ice: rime glitters on the edge; the crystals themselves stay after the band (heavy_frost_seed)
-        for(var i=0;i<array_length(pts);i++) if(heavy_hash(i+_f.seed,fr) mod 3==0) {
-            var a=pts[i];if(w3)w3_up(a[0],a[1]);var lift=w3 ? HEAVY_H3 : HEAVY_H;
-            draw_set_alpha(heavy_dim()*fade);draw_set_color(r[0]);draw_point(round(a[0]),round(a[1]-lift-1));
-        }
+    var pts=heavy_edge_points(_f,12),w3=global.w3_fx,lift=w3 ? HEAVY_H3 : HEAVY_H;
+    var on=style_ramp_any(_f.el,0),fr=floor(_f.age/2) mod 6;
+    draw_set_alpha(heavy_dim()*(row>=4 ? .35 : .65));
+    // Follow the blade with single twelve-pixel strokes, including at the bend of a cut.
+    for(var i=0;i<array_length(pts);i++){
+        var pt=pts[i];if(w3)w3_up(pt[0],pt[1]);
+        draw_sprite_part(spr_heavy_mantle,(_f.el-1)*6+fr,4+(i mod 7)*12,20,12,43,round(pt[0])-6,round(pt[1]-lift)-32);
     }
-    if(w3)w3_ground();
-    draw_set_alpha(1);draw_set_color(c_white);
+    style_ramp_end(on);if(w3)w3_ground();draw_set_alpha(1);
 }
 /// Ice: small crystals stay on the path of the cut for half a second and then fall apart.
 function heavy_frost_seed(_f,_list) {
@@ -553,14 +539,22 @@ function heavy_frost_seed(_f,_list) {
     for(var i=0;i<min(24,array_length(pts));i++)heavy_fx_add({kind:"frost",x:pts[i][0],y:pts[i][1],age:0,life:30+heavy_hash(i,_f.seed) mod 12,size:1+heavy_hash(i+3,_f.seed) mod 2,el:2},_list);
 }
 function heavy_frost_draw(_f) {
-    var r=style_ramp(2,0),w3=global.w3_fx,k=_f.age/_f.life,lift=w3 ? HEAVY_H3 : HEAVY_H,fall=k>.7 ? round((k-.7)*10) : 0;
-    if(w3)w3_up(_f.x,_f.y);
-    var x0=round(_f.x),y0=round(_f.y-lift)+fall;
-    draw_set_alpha(heavy_dim()*(k>.7 ? 1-(k-.7)/.3 : 1));
-    if(k<=.7){draw_set_color(r[1]);for(var d=-_f.size;d<=_f.size;d++){draw_point(x0+d,y0);draw_point(x0,y0+d);}draw_set_color(r[0]);draw_point(x0,y0);}
-    else {draw_set_color(r[1]);draw_point(x0-1-fall,y0);draw_point(x0+1+fall,y0+1);}
-    if(w3)w3_ground();
-    draw_set_alpha(1);draw_set_color(c_white);
+    var k=_f.age/_f.life,lift=global.w3_fx ? HEAVY_H3 : HEAVY_H,fall=max(0,round((k-.7)*10));
+    var up=w3_fx_up(_f.x,_f.y),on=style_ramp_any(2,0);
+    draw_set_alpha(heavy_dim()*.62*clamp((1-k)/.3,0,1));
+    draw_sprite_part(spr_heavy_mantle,6+min(5,floor(k*6)),4+12*_f.size,20,12,43,round(_f.x)-6,round(_f.y-lift)-32+fall);
+    draw_set_alpha(1);style_ramp_end(on);w3_fx_end(up);
+}
+/// Directional sheets carry the real eight facings. Attack timing and the collision sprite stay untouched.
+function heavy_combo_pose(_k,_starts,_clock,_dir,_moving) {
+    var row=heavy_dir_row(_dir),charge=_k==9 && _clock>=_starts[2] && _clock<_starts[3];
+    if(charge){
+        var dt=_clock-_starts[2],strength=min(2,floor(3*dt/max(1,_starts[3]-_starts[2])));
+        return {spr:spr_fg_samurai_combo10,fr:row*4+floor(dt/6) mod 4,glow:strength*48+row*6+floor(dt/6) mod 6};
+    }
+    static poses=[spr_fg_samurai_combo4,spr_fg_samurai_combo5,spr_fg_samurai_combo6,spr_fg_samurai_combo7,spr_fg_samurai_combo8,spr_fg_samurai_combo9];
+    static moving=[spr_fg_samurai_combo4_run,spr_fg_samurai_combo5_run,spr_fg_samurai_combo6_run];
+    return {spr:_moving && _k<=6 ? moving[_k-4] : poses[_k-4],fr:row*8+heavy_pose_at(_starts,_clock),glow:-1};
 }
 /// Frame of the heavy hit's pose sheet (8 poses) at the hit's clock (player_attack_frame).
 function heavy_pose_frame() {return heavy_pose_at(heavy.starts,heavy.clock);}

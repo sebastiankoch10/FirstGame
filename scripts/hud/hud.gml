@@ -274,8 +274,8 @@ function hud_combo_draw(_ui) {
 }
 /// One charge point: a small diamond, lit in pale blue (brighter when the next combo is ready).
 function hud_charge(_x,_y,_on,_ready=false) {
-    if(_on){uk_shadow(_x-5,_y-5,10,10,5,5,uk_hex($5fb6ff),.6);uk_diamond(_x,_y,6,_ready ? uk_hex($c8e8ff) : uk_hex($8fd0ff),1,1,uk_hex($eaf6ff),1);}
-    else uk_diamond(_x,_y,6,uk_hex($120e12),1,1,uk_hex($3d5670),1);
+    if(_on)uk_shadow(_x-5,_y-5,10,10,5,5,uk_hex($5fb6ff),.6);
+    draw_sprite_ext(spr_uk_charge,_on ? (_ready ? 2 : 1) : 0,round(_x),round(_y),1,1,0,_on ? uk_hex($B2E2FF) : uk_hex($6585A4),1);
 }
 /// Corner of the HUD: the minimap top right in its stone frame (fx, fy: the frame, 236 wide; mx, my: the map, a square
 /// of 220 inside it, HUD pixels). Under it the line of the stage (stage_y, its middle: mev_hud_draw), below that the

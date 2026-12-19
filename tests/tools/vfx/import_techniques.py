@@ -138,18 +138,25 @@ RX_BOLTS = 7  # rows of gewitterwolke_schlag_schraeg: slanted bolts of the storm
 RX_ONCE = ["gewitterwolke_schlag", "ueberladung", "zerspringen", "eissplitter", "prisma", "richtspruch", "leerenriss", "seelenflamme_sprung"]
 
 
+K72 = ("sandhose", "lichtschwingen", "spuk", "bergkristall", "erdgrab", "finsternis")
+
+
 def rx_sheets():
     out = [("rx_zuend_" + e, "zuendung", "zuendung", i) for i, e in enumerate(RX_ELEMENTS)]
     out += [("rx_zuend_gross_" + e, "zuendung_gross", "zuendung_gross", i) for i, e in enumerate(RX_ELEMENTS)]  # bosses and minibosses
     out += [("rx_blitz_%d" % i, "gewitterwolke_schlag_schraeg", "gewitterwolke_schlag_schraeg", i) for i in range(RX_BOLTS)]
     for n in RX_LOOPS:
         out += [("rx_" + n, n, n, None), ("rx_" + n + "_an", n, n + "_an", None), ("rx_" + n + "_aus", n, n + "_aus", None)]
-    return out + [("rx_" + n, n, n, None) for n in RX_ONCE]
+    for n in K72:
+        out.extend(("rx_" + n + phase, n, n + phase, None) for phase in ("", "_an", "_aus", "_fusion"))
+    return out + [("rx_" + n, n, n, None) for n in (*RX_ONCE, "spuk_zeichen", "sandhose_aufschlag")]
 
 
-def reaction_plan(findings):
+def reaction_plan(findings, only=None):
     plan = []
     for key, folder, prefix, row in rx_sheets():
+        if only is not None and folder not in only:
+            continue
         meta = json.loads((BOOK / RX / folder / "lieferung.json").read_text(encoding="utf-8"))
         cell = meta.get("cell", 512)
         cell = int(cell[0] if isinstance(cell, list) else cell)  # the addendum writes [width, height]; these sheets are square
@@ -164,12 +171,13 @@ def reaction_plan(findings):
                 findings.append("%s: %dx%d does not fit cells of %d" % (p.name, w, h, cell)); continue
             if row is not None:
                 a = a[row * cell:(row + 1) * cell]
-            b = a.reshape(cell // 2, 2, w // 2, 2, 4)
+            grid = 1 if folder == "spuk_zeichen" else 2
+            b = a.reshape(cell // grid, grid, w // grid, grid, 4)
             if int((b.max((1, 3)).astype(int) - b.min((1, 3))).max()) > 0:
                 findings.append(p.name + ": art pixels are not exact 2 x 2 blocks"); continue
-            s = a[::2, ::2].copy()
+            s = a[::grid, ::grid].copy()
             s[s[..., 3] == 0] = 0
-            c = cell // 2
+            c = cell // grid
             fr = [s[:, k * c:(k + 1) * c] for k in range(w // cell)]
             if not any(f[..., 3].any() for f in fr):
                 continue  # this form draws nothing on this layer

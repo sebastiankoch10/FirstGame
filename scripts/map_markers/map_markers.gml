@@ -81,14 +81,7 @@ function map_marker_edge(_px,_py,_dx,_dy,_S) {
         if(hit && t0<=t1)t=t0;}
     return t;
 }
-/// The arrow of the way hint (dwp_world_hint_draw), its tip on the edge point: dark outline first, then the arrow in
-/// the marker's colour.
+/// Arrow rotates about its tip at the edge of the safe HUD area.
 function map_marker_arrow(_x,_y,_a,_col) {
-    var xx=round(_x-lengthdir_x(14,_a)),yy=round(_y-lengthdir_y(14,_a)),bx=round(xx-lengthdir_x(18,_a)),by=round(yy-lengthdir_y(18,_a));
-    for(var o=0;o<2;o++) {
-        draw_set_alpha(o==0 ? .9 : .85+.15*sin(current_time/220));draw_set_color(o==0 ? make_color_rgb(14,18,24) : _col);
-        var g=o==0 ? 3 : 0;
-        draw_line_width(bx,by,xx,yy,5+g*2-o);
-        draw_triangle(xx+lengthdir_x(14+g,_a),yy+lengthdir_y(14+g,_a),xx+lengthdir_x(11+g,_a+125),yy+lengthdir_y(11+g,_a+125),xx+lengthdir_x(11+g,_a-125),yy+lengthdir_y(11+g,_a-125),false);
-    }
+    draw_sprite_ext(spr_uk_way,0,round(_x),round(_y),1,1,_a,_col,.85+.15*sin(current_time/220));
 }

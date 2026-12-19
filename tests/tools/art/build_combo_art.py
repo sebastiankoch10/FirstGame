@@ -63,7 +63,7 @@ POSES={
 }
 
 
-def samurai(key,facing,frame):
+def samurai(key,facing,frame,running=False):
     a=Art(160)
     angles,pitch,dips=POSES[key]
     base=facing*TAU/8
@@ -79,7 +79,7 @@ def samurai(key,facing,frame):
     def pos(t,r,z,h=.43):
         return x-sin(t)*r,y+cos(t)*r*h-z
     for s in (-1,1):
-        step=sin(frame*TAU/8)*s if key=='wirbel_lauf' else 0
+        step=sin(frame*TAU/8)*s if key=='wirbel_lauf' or running else 0
         foot=(80+s*spread*cos(base)-step*(10*sin(base)+5*cos(base)),141-max(0,s*sin(base)*9)-max(0,step)*6)
         knee=(x+s*spread*.8*cos(base)-(7+dip*.49+step*9)*sin(base),123+dip*.46+s*sin(base)*4)
         a.link((x+s*5,y),knee,5,PLATE)

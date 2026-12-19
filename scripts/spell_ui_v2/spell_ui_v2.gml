@@ -177,15 +177,24 @@ function spell_choice_card_draw(_e,_x,_y,_w,_h,_sel,_i) {
     // icon in its element
     var ix=_x+30,iy=_y+34;
     uk_shadow(ix,iy+8,96,96,14,12,col,.33);uk_rect(ix,iy,96,96,14,uk_hex($0B0D12),1);
-    if(C.sid==-1 && C.fa<0){uk_glyph(C.el,ix+30,iy+48,46,col);uk_glyph(C.el2,ix+66,iy+48,46,uk_elem_col(C.el2));} // a gift: the two elements of its reaction
+    if(C.sid==-1 && C.fa<0){
+        uk_glyph(C.el,ix+27,iy+30,29,col);uk_glyph(C.el2,ix+69,iy+30,29,uk_elem_col(C.el2));
+        mv3_rx_symbol(C.el,C.el2,ix+48,iy+68,true);
+    }
     else spell_choice_icon(C.sid,ix,iy,96,14,C.fa,C.fb);
     uk_frame(ix-2,iy-2,100,100,16,2,col,1);
     if(C.neu){var nw=uk_text_w("NEU",UKF_HEAD,15,.12)+20;uk_rect(_x+_w-22-nw,_y+24,nw,26,7,UK_UP,1);uk_textm(_x+_w-22-nw*.5,_y+37,"NEU",UKF_HEAD,15,uk_hex($0C1A12),1,1,.12);}
+    if(C.fa>0){
+        uk_rect(ix+67,iy+67,34,34,9,uk_hex($0B0D12),1);
+        mv3_rx_symbol(C.el,C.el2,ix+84,iy+84,true);
+    }
     // name, chips
     var tx=_x+146,tw=_w-176-(C.neu ? 54 : 0),nm=string_upper(C.name),px=36;
     while(px>26 && uk_para_h(nm,UKF_HEAD,px,px*1.06,tw)>px*1.06*2.2)px-=2;
     var yy=_y+40+uk_para(tx,_y+40,nm,UKF_HEAD,px,px*1.06,tw,UK_TX,1)+10;
-    var cx2=tx;for(var k=0;k<array_length(C.chips);k++){var cw=uk_chip_w(C.chips[k]);if(cx2+cw>_x+_w-24 && cx2>tx){cx2=tx;yy+=34;}cx2+=uk_chip(cx2,yy,C.chips[k])+8;}
+    var cx2=tx;
+    if(C.fa>0){draw_sprite_ext(spr_uk_reaction_16,21,round(cx2+8),round(yy+13),1,1,0,UK_GOLD_HI,1);cx2+=22;}
+    for(var k=0;k<array_length(C.chips);k++){var cw=uk_chip_w(C.chips[k]);if(cx2+cw>_x+_w-24 && cx2>tx){cx2=tx;yy+=34;}cx2+=uk_chip(cx2,yy,C.chips[k])+8;}
     yy+=34;
     var E=[C.el,C.el2];
     for(var k=0;k<2;k++)if(E[k]>=0 && (k==0 || E[1]!=E[0])){var ec=uk_elem_col(E[k]),en=string_upper(element_name(E[k])),ew=uk_text_w(en,UKF_LABEL,14,.09)+41;

@@ -323,15 +323,33 @@ function mv3_spells_draw(_L) {
 /// it lies on top).
 function mv3_element_geo(_x,_y,_w,_h) {var R=clamp(min(_w*.5-46,_h*.22),56,116);return {cx:_x+_w*.5,cy:_y+66+R,R:R};}
 function mv3_element_pos(_G,_i) {var a=90-_i*360/ELEMENT_COUNT;return [_G.cx+lengthdir_x(_G.R,a),_G.cy+lengthdir_y(_G.R,a)];}
-function mv3_elem_icon(_el,_x,_y,_big=false) {var s=element_sprite(_el,_big);if(s>=0)draw_sprite(s,floor(current_time/110) mod sprite_get_number(s),round(_x),round(_y));}
-/// The equation of a reaction (user 08.12.2026: "Feuer + Eis = Dampf" with the symbols): both element symbols and the
-/// name of the reaction; its own symbol comes from Codex (FirstGame_ArtPack/ui/AUFTRAG_CODEX_SYMBOLE_REAKTIONEN_2026-12.md),
-/// until then the name stands there. Top left at (_x,_y), 18 px high; returns the width (_draw false only measures).
+/// Icon frames are ordered by lower element, then upper element (import_skill_delivery.py).
+function mv3_rx_frame(_a,_b) {
+    var lo=min(_a,_b),hi=max(_a,_b);
+    return lo<0 || hi>6 || lo==hi ? -1 : (lo*(13-lo) div 2)+hi-lo-1;
+}
+function mv3_rx_symbol(_a,_b,_x,_y,_big=false) {
+    var frame=mv3_rx_frame(_a,_b);if(frame<0)return;
+    var ink=merge_color(element_color(_a,1),element_color(_b,1),.5);
+    draw_sprite_ext(_big ? spr_uk_reaction_28 : spr_uk_reaction_16,frame,round(_x),round(_y),1,1,0,ink,1);
+}
+/// Effect glyph next to the short description, in the same triangular pair order.
+function mv3_rx_effect(_a,_b,_x,_y){
+    static marks=[32,25,27,31,29,30,28,32,26,30,23,23,24,30,33,27,31,27,33,27,27];
+    var fr=mv3_rx_frame(_a,_b);
+    if(fr>=0)draw_sprite_ext(spr_uk_reaction_16,marks[fr],round(_x),round(_y),1,1,0,UK_TX,1);
+}
+function mv3_elem_icon(_el,_x,_y,_big=false) {
+    if(_el==2 && !_big){draw_sprite_ext(spr_uk_reaction_16,34,round(_x),round(_y),1,1,0,element_color(2,1),1);return;}
+    var s=element_sprite(_el,_big);if(s>=0)draw_sprite(s,floor(current_time/110) mod sprite_get_number(s),round(_x),round(_y));
+}
+/// Keep the name next to the result, including in the tooltip and the fusion detail.
 function mv3_rx_equation(_a,_b,_x,_y,_col,_sc=.85,_draw=true) {
-    var P=rx_pair(_a,_b),name=is_struct(P) ? P.name : "",g=5,pw=ui_text_w("+",_sc),qw=ui_text_w("=",_sc),w=16+g+pw+g+16+g+qw+g+ui_text_w(name,_sc);
+    var P=rx_pair(_a,_b),name=is_struct(P) ? P.name : "",g=5,pw=ui_text_w("+",_sc),qw=ui_text_w("=",_sc),w=3*16+5*g+pw+qw+ui_text_w(name,_sc);
     if(!_draw)return w;
     var xx=_x;mv3_elem_icon(_a,xx+8,_y+9);xx+=16+g;mv3_text(xx,_y+1,"+",_col,_sc);xx+=pw+g;
-    mv3_elem_icon(_b,xx+8,_y+9);xx+=16+g;mv3_text(xx,_y+1,"=",_col,_sc);xx+=qw+g;mv3_text(xx,_y+1,name,_col,_sc);
+    mv3_elem_icon(_b,xx+8,_y+9);xx+=16+g;mv3_text(xx,_y+1,"=",_col,_sc);xx+=qw+g;
+    mv3_rx_symbol(_a,_b,xx+8,_y+9);mv3_text(xx+16+g,_y+1,name,_col,_sc);
     return w;
 }
 function mv3_element_window(_x,_y,_w,_h) {
@@ -364,11 +382,12 @@ function mv3_element_window(_x,_y,_w,_h) {
     var yy=G.cy+G.R+44,tw=_w-40;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
     var rule="Zauber hinterlassen ihr Element. Trifft ein Zauber oder Combo-Hit mit einem anderen Element, zuendet die Reaktion.";
-    ui_text_ext(_x+20,yy,rule,18,tw/.76,.76);yy+=ui_text_ext_h(rule,18,tw/.76,.76)+12;
+    draw_sprite_ext(spr_uk_reaction_16,22,round(_x+28),round(yy+9),1,1,0,UK_GOLD_HI,1);
+    ui_text_ext(_x+41,yy,rule,18,(tw-21)/.76,.76);yy+=ui_text_ext_h(rule,18,(tw-21)/.76,.76)+12;
     if(array_length(O.pairs)==0){draw_set_color(mv3_col("ink_soft"));ui_text_ext(_x+20,yy,"Noch keine Reaktion moeglich.",18,tw/.8,.8);}
     for(var q=0;q<array_length(O.pairs) && yy<_y+_h-44;q++) { // each of his reactions: the equation, below its short line
         var a=O.pairs[q][0],b=O.pairs[q][1],P=rx_pair(a,b);
-        mv3_rx_equation(a,b,_x+20,yy,mv3_col("ink"),.85);yy+=20;
+        mv3_rx_equation(a,b,_x+20,yy,mv3_col("ink"),.85);yy+=20;mv3_rx_effect(a,b,_x+28,yy+9);
         draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(_x+41,yy,P.text,18,(tw-21)/.74,.74);yy+=ui_text_ext_h(P.text,18,(tw-21)/.74,.74)+8;
     }
     draw_set_color(c_white);

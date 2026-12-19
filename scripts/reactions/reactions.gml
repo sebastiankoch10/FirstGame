@@ -135,11 +135,11 @@ function rx_spend(_t) {
 /// eigentliche Reaktion"). The ignition starts on the body at once; at its third column (RX_IGNITE_DUR/2) the form of
 /// the reaction starts (rx_react), and the reaction itself (rx_fire: damage, fields, light, sound) follows on the damage
 /// frame of that form. The numbers of the reactions stay as they were.
-function rx_ignite(_a,_b,_t,_base) {
+function rx_ignite(_a,_b,_t,_base,_fusion=false) {
     if(!instance_exists(_t))return;
     rx_trigger_fx(_t,_a,_b);
     var P=global.rx.pending;if(array_length(P)>=48)array_delete(P,0,1);
-    array_push(P,{kind:0,a:_a,b:_b,t:_t,x:_t.x,y:_t.y,base:_base,age:0,due:RX_IGNITE_DUR*.5});
+    array_push(P,{kind:0,a:_a,b:_b,art:rx_k72_art(rx_key(_a,_b)),fusion:_fusion,t:_t,x:_t.x,y:_t.y,base:_base,age:0,due:RX_IGNITE_DUR*.5});
 }
 /// The moment the finishing hit uses a state up (user 05.12.2026: "eine kleine Animation"): the body flashes white
 /// into the colour of its state and swells for 0.22 s (enemy_draw), the ignition of Codex in the colour of the state
@@ -286,6 +286,7 @@ function rx_fire(_a,_b,_t,_base,_p=undefined) {
     var key=rx_key(_a,_b),duo=variable_struct_exists(global.rx.duo,key),k=duo ? 1.25 : 1,pl=ObjectPlayer; // gift x1.25 (x1.5 until 03.12.2026, user: weaker)
     var dmg=max(4,round((_base*2+pl.player_power*2)*k*fmc_fus_factor(key))),x0=hasp ? _p.x : _t.x,y0=(hasp ? _p.y : _t.y)-10,boss=alive && boss_is_actor(_t),io=RX_HOLD_IO;
     var kz=k*fmc_fus_size(key),echo=hasp && variable_struct_exists(_p,"echo"); // the ranks and choices of a fusion of this pair (scripts/form_choices, K72)
+    var art=rx_k72_art(key),fusing=hasp && variable_struct_exists(_p,"fusion") && _p.fusion;
     global.rx.seen[$ key]=true;
     rx_label(x0,y0-30,P.name,_a,_b);run_stats_cast(-4);rx_contact(key,x0,y0+10);
     global.rx_firing=true; // the damage meter books blasts (combo_area, -3) of a reaction to the reactions (run_stats_damage)
@@ -310,18 +311,18 @@ function rx_fire(_a,_b,_t,_base,_p=undefined) {
         // K72: the six pairs of wind, earth, light and darkness as designed on 11.12.2026 (Formen & Elemente section 5),
         // drawn simply by the agent (user 17.12.2026: "einfach animiert"); Codex reworks the forms later
         // (FirstGame_ArtPack/AUFTRAG_CODEX_REAKTIONEN_K72_2026-12.md). Control never works on bosses and elites.
-        case "3_4":spell_field_add(-4,"cx_sandhose",x0,y0,52*kz,max(1,round(dmg*.2)),4,5,{el:4,angle:point_direction(pl.x,pl.y,x0,y0),next:0,grab:.15,slam:max(1,round(dmg*.6)),hurls:[],thrown:0});break; // Sandhose: hurls normal enemies into their neighbours
+        case "3_4":spell_field_add(-4,"cx_sandhose",x0,y0,52*kz,max(1,round(dmg*.2)),4,5,{rxart:art,fusion:fusing,el:4,angle:point_direction(pl.x,pl.y,x0,y0),next:0,grab:.15,slam:max(1,round(dmg*.6)),hurls:[],thrown:0});break; // Sandhose: hurls normal enemies into their neighbours
         case "3_5":{if(alive)apply_attack_damage(_t,dmg*.6,pl,-4);var wd=4*kz;global.rx.wings_until=max(global.rx.wings_until,global.round_seconds+wd);
-            spell_field_add(-4,"cx_wings",pl.x,pl.y,20,0,wd,7,{el:5});light_own_flash(pl.x,pl.y-24,90,make_color_rgb(255,240,190),1.2,.35);break;} // Lichtschwingen: faster, the weapon marks (rx_move_factor, rx_weapon_hit)
+            spell_field_add(-4,"cx_wings",pl.x,pl.y,20,0,wd,7,{rxart:art,fusion:fusing,el:5});light_own_flash(pl.x,pl.y-24,90,make_color_rgb(255,240,190),1.2,.35);break;} // Lichtschwingen: faster, the weapon marks (rx_move_factor, rx_weapon_hit)
         case "3_6":{if(alive)apply_attack_damage(_t,dmg*.6,pl,-4);var fr=150*kz,fu=global.round_seconds+3,v=spell_targets(x0,y0,fr);
             for(var i=0;i<array_length(v);i++){var e=v[i];if(e!=_t)apply_attack_damage(e,dmg*.25,pl,-4);if(instance_exists(e) && e.hp>0 && !boss_is_actor(e) && !elite_is(e)){e.rx_fear_until=fu;e.rx_fear_x=x0;e.rx_fear_y=y0+10;}}
-            global.rx.goal_until=max(global.rx.goal_until,fu);spell_field_add(-4,"cx_spook",x0,y0,fr,0,3,4,{el:6});break;} // Spuk: normal enemies near flee (rx_enemy_goal)
+            global.rx.goal_until=max(global.rx.goal_until,fu);spell_field_add(-4,"cx_spook",x0,y0,fr,0,3,4,{rxart:art,fusion:fusing,el:6});break;} // Spuk: normal enemies near flee (rx_enemy_goal)
         case "4_5":{if(alive)apply_attack_damage(_t,dmg*.4,pl,-4);var cx=x0,cy=y0+10;if(alive && !boss){var a=point_direction(pl.x,pl.y,x0,y0);cx+=lengthdir_x(26,a);cy+=lengthdir_y(26,a);}
-            spell_field_add(-4,"cx_crystal",cx,cy-10,110*kz,max(1,round(dmg*1.2)),5,7,{el:5,wear:0,lure:170*kz});global.rx.goal_until=max(global.rx.goal_until,global.round_seconds+5);break;} // Bergkristall: lures, shatters in light
-        case "4_6":{var gr=100*kz,v=spell_targets(x0,y0,gr),pits=[];for(var i=0;i<array_length(v);i++)apply_attack_damage(v[i],dmg*.6,pl,-4);
-            for(var i=0;i<array_length(v);i++){var e=v[i];if(instance_exists(e) && e.hp>0 && !boss_is_actor(e) && !elite_is(e) && e.hp<e.max_hp*.3){array_push(pits,{x:e.x,y:e.y});apply_attack_damage(e,e.hp+1,pl,-4);}}
-            spell_field_add(-4,"cx_grave",x0,y0,gr,0,1.3,4,{el:4,pits:pits});fx_shock(x0,y0,gr,2);break;} // Erdgrab: swallows the badly hurt; the pit shows it, no burst over the figures (visual-qa 18.12.)
-        case "5_6":{if(alive)apply_attack_damage(_t,dmg*.6,pl,-4);spell_field_add(-4,"cx_eclipse",x0,y0+10,110*kz,0,4,4,{el:6,next:0});break;} // Finsternis: more damage taken inside, less for the hero (rx_damage_taken)
+            spell_field_add(-4,"cx_crystal",cx,cy-10,110*kz,max(1,round(dmg*1.2)),5,7,{rxart:art,fusion:fusing,el:5,wear:0,lure:170*kz});global.rx.goal_until=max(global.rx.goal_until,global.round_seconds+5);break;} // Bergkristall: lures, shatters in light
+        case "4_6":{var gr=100*kz,v=spell_targets(x0,y0,gr);for(var i=0;i<array_length(v);i++)apply_attack_damage(v[i],dmg*.6,pl,-4);
+            for(var i=0;i<array_length(v);i++){var e=v[i];if(instance_exists(e) && e.hp>0 && !boss_is_actor(e) && !elite_is(e) && e.hp<e.max_hp*.3){tech_fx_add("rx_sandhose_aufschlag",e.x,e.y,5,0,.32,0,1,.65,0,0);apply_attack_damage(e,e.hp+1,pl,-4);}}
+            spell_field_add(-4,"cx_grave",x0,y0,gr,0,1.3,4,{rxart:art,fusion:fusing,el:4});fx_shock(x0,y0,gr,2);break;} // Erdgrab: swallows the badly hurt; dust at each swallowed target
+        case "5_6":{if(alive)apply_attack_damage(_t,dmg*.6,pl,-4);spell_field_add(-4,"cx_eclipse",x0,y0+10,110*kz,0,4,4,{rxart:art,fusion:fusing,el:6,next:0});break;} // Finsternis: more damage taken inside, less for the hero (rx_damage_taken)
     }
     global.rx_firing=false;
     fmc_fus_after(key,_a,_b,_t,_base,x0,y0,echo); // healing, slowing, a jump, an echo of the fusion (scripts/form_choices)
@@ -414,7 +415,31 @@ function rx_fx_draw(_layer) {
     var R=global.rx,li=_layer=="f" ? 0 : (_layer=="k" ? 1 : 2);
     for(var i=0;i<array_length(R.bodies);i++){var b=R.bodies[i];if(li==0 && b.back && instance_exists(b.inst))continue;rx_body_layer(b,_layer,li);}
     var F=global.spell_fields;
-    for(var i=0;i<array_length(F);i++){var f=F[i];if(!variable_struct_exists(f,"rxf"))continue;
+    // Use the last half of ignition for columns 1 and 2. Column 3 and damage share the existing clock.
+    var lead=tech_fx_lead(RX_HOLD_IO,4);
+    for(var i=0;i<array_length(R.pending);i++){
+        var p=R.pending[i];if(p.kind!=0 || !variable_struct_exists(p,"art") || !is_array(p.art) || p.age<p.due-lead)continue;
+        var target=p.art[0]=="rx_lichtschwingen" ? ObjectPlayer : p.t;
+        var gx=instance_exists(target) ? target.x : p.x,gy=instance_exists(target) ? target.y : p.y;
+        if(p.art[0]=="rx_bergkristall" && instance_exists(target) && !boss_is_actor(target)){
+            var dir=point_direction(ObjectPlayer.x,ObjectPlayer.y,gx,gy-10);gx+=lengthdir_x(26,dir);gy+=lengthdir_y(26,dir);
+        }
+        rx_sheet_draw(p.art[0]+(p.fusion ? "_fusion" : "_an"),_layer,floor((p.age-p.due+lead)*2/lead),gx,gy,p.art[1+li],0,.82);
+    }
+    var fear=false;
+    for(var i=0;i<array_length(F);i++){
+        var f=F[i];
+        if(variable_struct_exists(f,"rxart")){
+            rx_field_draw_k72(f,_layer,li,lead);
+            if(!fear && f.kind=="cx_spook"){
+                fear=true;
+                var now=global.round_seconds,col=floor(now*10) mod 8;
+                with(ObjectMonster)if(hp>0 && variable_instance_exists(id,"rx_fear_until") && rx_fear_until>now)
+                    rx_sheet_draw("rx_spuk_zeichen",_layer,col,x,y-58,li==1 ? "void" : 4,0,.96,y);
+            }
+            continue;
+        }
+        if(!variable_struct_exists(f,"rxf"))continue;
         switch(f.rxf) {
             case "eissplitter":{var c=floor(f.age*10) mod 6;rx_sheet_draw("rx_eissplitter",_layer,c<4 ? c : 6-c,f.x,f.y,2,f.angle);break;}
             case "gewitterwolke":{var gy=f.y+10,e=f.duration-RX_HOLD_IO;
@@ -457,7 +482,7 @@ function rx_field_draw(_f,_k) {
     switch(_f.kind) {
         case "cx_steam":case "cx_shard":case "cx_cloud":return true;
         case "cx_twist":hzd_tornado(_f.x,_f.y,_f.radius,100,_f.age,0,_k,_f.x*.3,_f.el==1 ? hzd_palette("wind") : vfx_palette(1),hzd_quality(),_f.el==0);return true;
-        case "cx_sandhose":case "cx_wings":case "cx_spook":case "cx_crystal":case "cx_grave":case "cx_eclipse":return rx_field_draw_k72(_f,_k);
+        case "cx_sandhose":case "cx_wings":case "cx_spook":case "cx_crystal":case "cx_grave":case "cx_eclipse":return true; // Three layers in rx_fx_draw.
     }
     return false;
 }
@@ -507,13 +532,10 @@ function rx_fused_hit(_t,_sid,_dmg) {
 function rx_fused_pair(_t,_E,_dmg) {
     if(array_length(_E)<2 || !instance_exists(_t) || !is_struct(rx_pair(_E[0],_E[1])))return;
     if(variable_instance_exists(_t,"rx_fuse_t") && _t.rx_fuse_t>global.round_seconds)return;
-    _t.rx_fuse_t=global.round_seconds+fmc_fus_gap(rx_key(_E[0],_E[1]));rx_ignite(_E[0],_E[1],_t,_dmg*.5); // 1.5 s, the choice "Takt" of a fusion shortens it (K72)
+    _t.rx_fuse_t=global.round_seconds+fmc_fus_gap(rx_key(_E[0],_E[1]));rx_ignite(_E[0],_E[1],_t,_dmg*.5,true); // 1.5 s, the choice "Takt" of a fusion shortens it (K72)
 }
 
-// ---------------- Fields of the six reactions of K72 (first versions of the agent, simply animated) ----------------
-/// Shadow pull (draws normal enemies to its middle), crystal (pulses damage, heals the hero near it), grave grip (holds
-/// and hurts) and eclipse (only its picture: a dark disc with a corona). Called from rx_field_step for their kinds.
-/// Fields of the six reactions of K72 (rx_field_step). First values, untested.
+/// Step for the six K72 fields. Art is drawn by rx_fx_draw on the same field clock.
 function rx_field_step_k72(_f,_dt) {
     var pl=ObjectPlayer,now=global.round_seconds;
     switch(_f.kind) {
@@ -528,7 +550,7 @@ function rx_field_step_k72(_f,_dt) {
                 if(instance_exists(h.e) && h.e.hp>0){h.e.x=lerp(h.x0,h.tx,u);h.e.y=lerp(h.y0,h.ty,u);h.e.fm_lift=sin(u*pi)*38;h.e.fm_lift_until=now+.1;h.e.hit_stun=max(h.e.hit_stun,.2);}
                 if(u>=1){array_delete(_f.hurls,i,1);if(instance_exists(h.e))h.e.fm_lift=0;
                     var v=spell_targets(h.tx,h.ty,44);for(var j=0;j<array_length(v);j++){apply_attack_damage(v[j],_f.slam,pl,-4);if(instance_exists(v[j]) && !boss_is_actor(v[j]))v[j].hit_stun=max(v[j].hit_stun,.4);}
-                    tech_crest_burst("welle_erde",h.tx,h.ty+6,30,5,1,.4);fx_shock(h.tx,h.ty,44,2,.25);}}
+                    tech_fx_add("rx_sandhose_aufschlag",h.tx,h.ty+6,5,0,.4,0,1,.86,0,0);fx_shock(h.tx,h.ty,44,2,.25);}}
             return true;}
         case "cx_wings":if(instance_exists(pl)){_f.x=pl.x;_f.y=pl.y;}return true;
         case "cx_spook":return true;
@@ -539,7 +561,7 @@ function rx_field_step_k72(_f,_dt) {
             var n=0,cx=_f.x,cy=_f.y+10;with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_distance(x,y,cx,cy)<26)n++;
             _f.wear+=min(3,n)*_dt;if(_f.wear>=6 && _f.age<_f.duration-.05)_f.duration=_f.age+.05;
             if(_f.age>=_f.duration-.05 && !variable_struct_exists(_f,"burst")){_f.burst=true;var v=spell_targets(cx,cy,_f.radius);for(var i=0;i<array_length(v);i++)apply_attack_damage(v[i],_f.damage,pl,-4);
-                fx_shock(cx,cy,_f.radius,3);light_own_flash(cx,cy-20,_f.radius*1.2,make_color_rgb(255,244,200),1.4,.4);tech_fx_add("ring_nova",cx,cy,7,1,.5,2,tech_fill("ring_nova",1,_f.radius),1,0,0);fg_sfx("ice_hit");}
+                tech_fx_add("rx_bergkristall_aus",cx,cy,[5,7,7],0,RX_HOLD_IO,0,1,.95,0,0);fx_shock(cx,cy,_f.radius,3);light_own_flash(cx,cy-20,_f.radius*1.2,make_color_rgb(255,244,200),1.4,.4);tech_fx_add("ring_nova",cx,cy,7,1,.5,2,tech_fill("ring_nova",1,_f.radius),1,0,0);fg_sfx("ice_hit");}
             return true;}
         case "cx_grave":return true;
         case "cx_eclipse":if(_f.age>=_f.next){_f.next=_f.age+.25;var cx=_f.x,cy=_f.y,r=_f.radius;with(ObjectMonster)if(hp>0 && point_distance(x,y,cx,cy)<r)curse_until=max(variable_instance_exists(id,"curse_until") ? curse_until : 0,now+.4);}return true; // +20 % damage taken (spell_mark_factor)
@@ -565,49 +587,28 @@ function rx_enemy_goal(_e) {
     var L=global.rx.lures;for(var i=0;i<array_length(L);i++){var g=L[i];if(g.until>=now && point_distance(_e.x,_e.y,g.x,g.y)<g.r)return g;}
     return undefined;
 }
-/// Drawing of the K72 fields: simple pixel forms of the agent until Codex reworks them.
-function rx_field_draw_k72(_f,_k) {
-    var p=clamp(_f.age/max(.01,_f.duration),0,1),fade=min(1,_f.age/.15)*min(1,(_f.duration-_f.age)/.3);
-    switch(_f.kind) {
-        case "cx_sandhose":hzd_tornado(_f.x,_f.y,_f.radius,110,_f.age,0,_k*fade,_f.x*.3,hzd_palette("earth"),hzd_quality(),false,5); // technique colours by vfx number: earth is 5
-            {var c=style_ramp(5,0);draw_set_alpha(.7*fade);for(var i=0;i<12;i++){var a=i*30+_f.age*320,h=((_f.age*70+i*23) mod 90),r=_f.radius*(.5+h/180);
-                var px=round(_f.x+lengthdir_x(r,a)),py=round(_f.y-h+lengthdir_y(r*.35,a));draw_set_color(c[i mod 3]);draw_rectangle(px,py,px+1,py+1,false);}draw_set_alpha(1);}
-            return true;
-        case "cx_wings":{var c=style_ramp(7,0),x0=round(_f.x),y0=round(_f.y)-26,beat=sin(_f.age*9)*6,a=fade*.9;
-            for(var s=-1;s<=1;s+=2)for(var i=0;i<5;i++){var len=44-i*6,ang=90-s*(40+i*16)+beat*s,bx=x0+s*5,by=y0-i*3;
-                var ex=round(bx+lengthdir_x(len,ang)),ey=round(by+lengthdir_y(len,ang));
-                draw_set_alpha(a*.6);draw_set_color(c[2]);draw_line_width(bx,by+1,ex,ey+1,5);draw_set_alpha(a);draw_set_color(c[1]);draw_line_width(bx,by,ex,ey,3);draw_set_color(c[0]);draw_line(bx,by,ex,ey);
-                if((floor(_f.age*12)+i) mod 4==0){draw_set_color(c[0]);draw_rectangle(ex-1,ey-1,ex,ey,false);}}
-            draw_set_alpha(1);return true;}
-        case "cx_spook":{var c=style_ramp(4,0),n=8,a=fade;
-            if(_f.age<.45){var rr=_f.radius*(_f.age/.45);draw_set_alpha((1-_f.age/.45)*.55);draw_set_color(c[1]);draw_ellipse(_f.x-rr,_f.y+10-rr*.42,_f.x+rr,_f.y+10+rr*.42,true);}
-            for(var i=0;i<n;i++){var ang=i*360/n+_f.age*140,r=34+sin(_f.age*5+i)*8,px=round(_f.x+lengthdir_x(r,ang)),py=round(_f.y-14+lengthdir_y(r*.5,ang)-sin(_f.age*7+i*2)*5);
-                for(var t=0;t<4;t++){var ta=ang-t*12,tx=round(_f.x+lengthdir_x(r,ta)),ty=round(_f.y-14+lengthdir_y(r*.5,ta)-sin(_f.age*7+i*2-t*.3)*5);draw_set_alpha(a*(.75-t*.17));draw_set_color(c[min(3,t+1)]);draw_rectangle(tx-1,ty-1,tx+1,ty+1,false);}
-                draw_set_alpha(a);draw_set_color(c[1]);draw_rectangle(px-3,py-4,px+2,py+1,false);draw_set_color(c[0]);draw_rectangle(px-1,py-2,px,py-1,false);}
-            // the fleeing carry a small dark wisp over their heads
-            var now=global.round_seconds;draw_set_alpha(.8*a);with(ObjectMonster)if(hp>0 && variable_instance_exists(id,"rx_fear_until") && rx_fear_until>now){var hx=round(x),hy=round(y-58-sin(now*8+x)*2);draw_set_color(c[3]);draw_rectangle(hx-4,hy+3,hx+2,hy+6,false);draw_set_color(c[1]);draw_rectangle(hx-5,hy-5,hx+4,hy+3,false);draw_set_color(c[0]);draw_rectangle(hx-2,hy-2,hx+1,hy+1,false);}
-            draw_set_alpha(1);return true;}
-        case "cx_crystal":{var c=style_ramp(7,0),e=style_ramp(5,0),up=min(1,_f.age/.25),h=round(10+up*30),x0=round(_f.x),y0=round(_f.y)+10,cr=clamp(_f.wear/6,0,1),glow=.5+.5*sin(_f.age*6);
-            draw_set_alpha(.45*fade);draw_set_color(e[2]);draw_ellipse(x0-16,y0-5,x0+16,y0+5,false);
-            draw_set_alpha(.2*glow*fade);draw_set_color(c[0]);draw_ellipse(x0-24,y0-9,x0+24,y0+9,false);
-            draw_set_alpha(fade);draw_set_color(c[2]);draw_triangle(x0-9,y0-4,x0,y0-h,x0,y0+3,false);draw_set_color(c[1]);draw_triangle(x0,y0-h,x0+9,y0-4,x0,y0+3,false);
-            draw_set_color(c[2]);draw_triangle(x0-15,y0,x0-9,y0-h*.5,x0-6,y0+2,false);draw_set_color(c[1]);draw_triangle(x0+6,y0+2,x0+11,y0-h*.45,x0+15,y0,false);
-            draw_set_color(c[0]);draw_line(x0,y0-h+3,x0,y0-4);
-            if(cr>.3){draw_set_color(e[3]);draw_line(x0-3,y0-h*.6,x0+2,y0-h*.4);}if(cr>.6){draw_line(x0+4,y0-h*.3,x0-1,y0-h*.15);}
-            draw_set_color(e[1]);draw_rectangle(x0-12,y0+1,x0-8,y0+4,false);draw_rectangle(x0+8,y0,x0+12,y0+3,false);
-            draw_set_alpha(1);return true;}
-        case "cx_grave":{var c=style_ramp(5,0),d=style_ramp(4,0),op=_f.age<.25 ? _f.age/.25 : (_f.age>_f.duration-.5 ? (_f.duration-_f.age)/.5 : 1),r=_f.radius*.55*op;
-            draw_set_alpha(.9);draw_set_color(d[3]);draw_ellipse(_f.x-r,_f.y+10-r*.35,_f.x+r,_f.y+10+r*.35,false);
-            draw_set_color(c[2]);draw_ellipse(_f.x-r-2,_f.y+10-r*.35-1,_f.x+r+2,_f.y+10+r*.35+1,true);
-            for(var i=0;i<6;i++){var a=i*60+17,x1=_f.x+lengthdir_x(r,a),y1=_f.y+10+lengthdir_y(r*.35,a),x2=_f.x+lengthdir_x(r*1.5,a+8),y2=_f.y+10+lengthdir_y(r*.55,a+8);draw_set_color(c[3]);draw_line(x1,y1,x2,y2);}
-            for(var i=0;i<array_length(_f.pits);i++){var q=_f.pits[i],pr=10*op;draw_set_color(d[3]);draw_ellipse(q.x-pr,q.y-pr*.4,q.x+pr,q.y+pr*.4,false);draw_set_color(c[2]);draw_ellipse(q.x-pr-1,q.y-pr*.4-1,q.x+pr+1,q.y+pr*.4+1,true);}
-            draw_set_alpha(1);return true;}
-        case "cx_eclipse":{var c=style_ramp(7,0),d=style_ramp(4,0),r=_f.radius*min(1,_f.age/.3),spin=_f.age*40;
-            draw_set_alpha(.22*fade);draw_set_color(d[3]);draw_ellipse(_f.x-r,_f.y-r*.42,_f.x+r,_f.y+r*.42,false);
-            draw_set_alpha(.75*fade);draw_set_color(d[1]);draw_ellipse(_f.x-r,_f.y-r*.42,_f.x+r,_f.y+r*.42,true);
-            for(var i=0;i<16;i++){var a=i*22.5+spin,px=round(_f.x+lengthdir_x(r,a)),py=round(_f.y+lengthdir_y(r*.42,a));draw_set_color(i mod 2==0 ? c[0] : c[1]);draw_rectangle(px-1,py,px,py+1,false);}
-            var mx=round(_f.x),my=round(_f.y)-104;draw_set_alpha(.85*fade);draw_set_color(c[1]);draw_circle(mx,my,9,false);draw_set_color(d[3]);draw_circle(mx+4,my-1,8,false);
-            draw_set_alpha(1);return true;}
+/// The same art descriptor is shared by the ignition and the live field, including detached echoes.
+function rx_k72_art(_key) {
+    static art=undefined;
+    if(is_undefined(art)){
+        art={};
+        art[$ "3_4"]=["rx_sandhose",5,5,6];
+        art[$ "3_5"]=["rx_lichtschwingen",6,7,7];
+        art[$ "3_6"]=["rx_spuk","void",4,6];
+        art[$ "4_5"]=["rx_bergkristall",5,7,7];
+        art[$ "4_6"]=["rx_erdgrab","void",5,4];
+        art[$ "5_6"]=["rx_finsternis","void","void",7];
     }
-    return false;
+    return art[$ _key];
+}
+function rx_field_draw_k72(_f,_layer,_li,_lead) {
+    var art=_f.rxart,key=art[0],gy=_f.y+((_f.kind=="cx_eclipse" || _f.kind=="cx_wings") ? 0 : 10);
+    var col=0,age=_f.age,remaining=_f.duration-age;
+    if(_f.kind=="cx_crystal" && variable_struct_exists(_f,"burst"))return; // Detached shatter survives field removal.
+    if(age<_lead){key+=_f.fusion ? "_fusion" : "_an";col=2+floor(age*2/_lead);}
+    else if(_f.kind!="cx_crystal" && remaining<RX_HOLD_IO){key+="_aus";col=floor((RX_HOLD_IO-remaining)*4/RX_HOLD_IO);}
+    else col=floor((age-_lead)*10) mod 8;
+    var opacity=_li==0 ? .68 : .89;
+    if(_f.kind=="cx_wings")opacity*=.83;
+    rx_sheet_draw(key,_layer,col,_f.x,gy,art[1+_li],0,opacity);
 }

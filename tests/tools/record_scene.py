@@ -375,6 +375,9 @@ def main():
         print(json.dumps(dict(scene=a.scene, status='PASS' if result['passed'] else 'FAIL',
                               missed=result['failures'], pages=paths), indent=2))
         raise SystemExit(0 if result['passed'] else 1)
+    if a.scene == 'techrx' and a.ability == 72 and (not result.get('passed') or len(frames) != 48):
+        print(json.dumps(dict(scene=a.scene, status='FAIL', frames=len(frames), missed=result.get('failures')), indent=2))
+        raise SystemExit(1)
     if a.scene in ('skill3d', 'skillbook') and (not result.get('passed') or len(frames) != cfg['frames']):
         print(json.dumps({'scene': a.scene, 'status': 'FAIL', 'reason': 'missing impact or incomplete recording', 'result': result}, indent=2))
         raise SystemExit(1)

@@ -344,11 +344,6 @@
    "status": "bleibt",
    "grund": "Becken der Hydra (Nutzer 07.12.: Hydra ohne Codex, der Agent zeichnet selbst); flache Ellipse bis zum Wasser der Arena in Teil 2"
   },
-  "map_markers.map_marker_arrow": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Markierung"
-  },
   "master_world.master_shadow_draw": {
    "max": 1,
    "status": "bleibt",
@@ -359,11 +354,6 @@
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
-  "reactions.rx_field_draw_k72": {
-   "max": 33,
-   "status": "Einbau offen",
-   "grund": "K72 geliefert unter vfx/stil_2026-12/reaktionen, Einbau der sechs Reaktionen durch Claude offen"
-  },
   "render_fx.fx_soft_sprite": {
    "max": 1,
    "status": "bleibt",
@@ -373,16 +363,6 @@
    "max": 20,
    "status": "bleibt",
    "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
-  },
-  "samurai_heavy.heavy_frost_draw": {
-   "max": 5,
-   "status": "Einbau offen",
-   "grund": "Reifkristalle unter characters/samurai_combos_2026-12/effekte geliefert, bis zum Einbau bleibt die bisherige Darstellung"
-  },
-  "samurai_heavy.heavy_mantle_draw": {
-   "max": 5,
-   "status": "Einbau offen",
-   "grund": "Feuerzungen, Reif und Blitzboegen unter characters/samurai_combos_2026-12/effekte geliefert, bis zum Einbau bleibt die bisherige Darstellung"
   },
   "samurai_heavy.heavy_mask_alpha": {
    "max": 1,
@@ -647,9 +627,9 @@
    "grund": "Leuchten, gemalter Trank oder Bombe mit Glut von Codex im Maßstab 0,5 (seit K67 in jedem Level)"
   },
   "player_looks.player_body_draw": {
-   "max": 2,
+   "max": 3,
    "status": "bleibt",
-   "grund": "Figur im Maßstab ihres Aussehens (K65)"
+   "grund": "Figur, Trefferblinken und Klingenlicht im Maßstab des Aussehens (K65)"
   },
   "player_looks.player_decoy_draw": {
    "max": 1,

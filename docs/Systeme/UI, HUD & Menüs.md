@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # UI, HUD & Menüs
 
@@ -67,6 +67,7 @@ Soll: [[Visuelles Leitbild & Animation]] „Oberfläche neu“ (Wahl des Nutzers
 - ~~HUD nach Konzept A auf dem Raster der Welt (10.12.2026, K55: eigene Fläche 960×540, `hud_pass_begin`/`hud_pass_end`, Leiste aus Eisen und Glas mit 34-px-Plätzen, Kugeln im Viertelbogen, Bossleiste `boss_hud_draw`)~~ ersetzt am 18.12.2026 durch Konzept B.
 
 ## Baukasten der Oberfläche (seit 18.12.2026, K75)
+- **Reaktionssymbole seit 19.12.** `mv3_rx_frame` ordnet die 21 ungeordneten Paare den Bildern 0–20 zu. `mv3_rx_symbol` verwendet `spr_uk_reaction_16` für Gleichungen, `spr_uk_reaction_28` für Gaben und Fusionen in `spell_ui_v2`. Weitere Bilder zeigen Fusion, Combo-Hit, Wirkungen und den kleinen Blitz. Die Ladepunkte im HUD nutzen die drei Zustände von `spr_uk_charge`. Import und Vergleich mit den Quellen über `python tests/tools/vfx/import_skill_delivery.py --check` (zum Import `--check` weglassen).
 - `scripts/ui_kit` (Präfix `uk_`): Zeichenfläche `UK_W`×`UK_H` = 1920×1080 über dem Spielbild (`uk_map` aus `render_out_rect`; Aufnahmen setzen `global.uk_k_fix`), `uk_begin` / `uk_end` (lineare Filterung, Mipmaps nur für markierte Texturgruppen, Weltmatrix; `uk_begin(true)` zeichnet in GUI-Einheiten), `uk_mx`, `uk_my`, `uk_in`, `uk_plain_begin`/`uk_plain_end` (Flächen in eigenen Pixeln mitten im Block).
   - Formen aus dem Shader `sh_ui_shape` (Abstandsfelder, Kantenglättung je Bildpunkt): `uk_shape`, `uk_rect`, `uk_grad`, `uk_panel`, `uk_panel_g`, `uk_frame`, `uk_shadow`, `uk_disc`, `uk_ring` (auch Bögen), `uk_diamond`, `uk_pie`, `uk_slant`, `uk_liquid`, `uk_line`, `uk_icon` (Symbol mit runden Ecken), `uk_fade` (Schleier ohne Shader), `uk_fill` (Füllung aus `spr_uk_fill`), `uk_piece` (gezeichnete Teile halb groß), `uk_glyph` (Elementzeichen).
   - Schrift: `uk_faces` (neun Schnitte mit gemessenen Verhältnissen), `uk_face`, `uk_fonts_load`, `uk_text_w`, `uk_fit`, `uk_text` (Oberkante der Großbuchstaben, Ausrichtung, Sperrung, Farbverlauf), `uk_textm` (Mitte der Großbuchstaben), `uk_text_sh`, `uk_textm_sh` (mit Schatten), `uk_para`, `uk_para_h`. Schriften in `datafiles/fonts` (Barlow, Barlow Condensed, Cinzel, Alegreya Sans; SIL OFL 1.1, Lizenztexte daneben), geladen mit `font_add` und `font_enable_sdf`; Igor braucht dafür die Prefab-Bibliothek (`/pf=`, [[Tests & QA]]).

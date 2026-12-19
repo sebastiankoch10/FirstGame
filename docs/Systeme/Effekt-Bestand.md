@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Effekt-Bestand
 
@@ -17,7 +17,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 - **Machart:** *Codex* = Bogen, Tafel oder Figur von Codex in Originalgröße (ein Artpixel = eine Welteinheit) · *alt* = altes gemaltes Sprite · *Code* = per Code gezeichnet (Blöcke, Kreise, Linien).
 - **Stand:** *ok* = entspricht der Regel · *wartet auf Codex* = Form ist bestellt, bis dahin das bisherige Bild · *Einbau offen* = Codex hat geliefert, das Spiel zeichnet noch das alte Bild · *bleibt* = keine Effektform (Abschnitt 9).
 
-K72 · Die sechs Bildfolgen und ihre Fusionsanläufe liegen unter `vfx/stil_2026-12/reaktionen` im ArtPack. Die animierte Farbvorschau `k72_vorschau.gif` zeigt erst die Reaktion, dann die Fusion. Einbau durch Claude in `rx_field_draw_k72` offen. → [[Zauber & Passiva]]
+K72 · Die sechs Bildfolgen und ihre Fusionsanläufe liegen unter `vfx/stil_2026-12/reaktionen` im ArtPack. Die animierte Farbvorschau `k72_vorschau.gif` zeigt erst die Reaktion, dann die Fusion. Seit 19.12. sind 78 weitere Sprites für Anlauf, Fusion, Schleife, Ende, Staub und Kopfzeichen eingebaut. Import mit `tests/tools/vfx/import_skill_delivery.py` über `import_techniques.py`. → [[Zauber & Passiva]]
 
 ## 1. Eigene aktive Fähigkeiten
 | Effekt | Machart | Stelle | Stand |
@@ -75,8 +75,8 @@ K72 · Die sechs Bildfolgen und ihre Fusionsanläufe liegen unter `vfx/stil_2026
 | Auto-Hits, Entladungen und Makellos-Ring von Held, Arkanistin und Waldläufer als Bänder (Bogen, Stoß, Ring, aufrecht; K52, seit 10.12.; ersetzen die 30 Tafeln `spr_fx_atk_*`, die Platzhalter `hit_*`, Schlag- und Klingenspur, Zauberkreis, Sternenorb, Detonation und Pfeilregen) | Technik der Samurai-Bänder (Codex-Datenbild `spr_heavy_band`, `sh_heavy_band`) in 5–10 px Breite, Stahl oder Rampe des Elements | `hit_bands` (`hb_*`), gezeichnet von `samurai_heavy heavy_draw` | seit 10.12., nicht abgenommen |
 | Bolzen der Arkanistin, ihr Stern im Flug (Hits 4, 6, 8, 9) | Codex `flug` (Stufe 1) in Stahl oder im Element (bis 10.12. Arkan), mit Band | `class_weapons class_shot_draw`, `class_effects_draw`, `hit_bands hb_trail_draw` | seit 10.12., nicht abgenommen |
 | Pfeil des Waldläufers (im Flug, im Regen am Kopf der fallenden Bänder) | Code, mit Band | `class_weapons vfx_arrow_shot`, `samurai_heavy heavy_band_draw` | geliefert 06.12., Einbau offen (`pfeil`) |
-| Band „Druckkamm“ der Samurai (Hits 1–9; seit 08.12. Rundumschnitte der Hits 4–6 und 9, die Welle von Hit 9 als Schwertkreise des Finales, Posen bis zum Einbau geliehen), Funkeln, Einschlag, Boden (der Rand nur beim Gegner) | Codex (Version C), vom Shader `sh_heavy_band` über die echte Trefferfläche gelegt; Sprites `spr_heavy_*` | `samurai_heavy heavy_band_draw`, `heavy_sheet_draw`; `tests/tools/vfx/import_samurai_heavy.py` | seit 07.12. eingebaut, nicht abgenommen |
-| Element-Mantel der schweren Hiebe (Feuerzungen, Reif, Blitzbögen) | Code (Mantel über der Codex-Form, Rampen der Elemente) | `samurai_heavy heavy_mantle_draw`, `heavy_frost_draw` | Mantel, Rundumbänder, Klingenlicht und Schwertkreis am 18.12. geliefert, Einbau offen → [[Charaktergrafik]] |
+| Band „Druckkamm“ der Samurai (Hits 1–9; seit 08.12. Rundumschnitte der Hits 4–6 und 9, eigene Profile für Wirbel, Finale und Schwertkreise seit 19.12.), Funkeln, Einschlag, Boden (der Rand nur beim Gegner) | Codex (Version C), vom Shader `sh_heavy_band` über die echte Trefferfläche gelegt; Sprites `spr_heavy_*` | `samurai_heavy heavy_band_draw`, `heavy_sheet_draw`; `tests/tools/vfx/import_samurai_heavy.py` | seit 07.12. eingebaut, nicht abgenommen |
+| Element-Mantel der schweren Hiebe (Feuerzungen, Reif, Blitzbögen) | Codex (`spr_heavy_mantle`, Rampen der Elemente) | `samurai_heavy heavy_mantle_draw`, `heavy_frost_draw` | am 19.12. eingebaut → [[Charaktergrafik]] |
 | Schwerer Schlag der Gegner (Band, Rand, Funkeln in Gegnerfarben) | dieselben Codex-Bilder, Seite „Gegner“ der Rampe | `foe_heavy foe_heavy_draw` | seit 07.12., nicht abgenommen |
 
 ## 5. Bosse und Minibosse

@@ -5,23 +5,22 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 19.12.2026** · Branch `entwicklung`. K75 (Oberfläche) ist gebaut, Abnahme offen. K68 Feuerball vom 15.12. abgeschlossen. Projektdatei und Testberichte getrennt lassen.
+**Zuletzt dran: Codex, 19.12.2026** · Branch `entwicklung` · Übergabe an Claude für K76
 
-## Übergabe an Codex · Fähigkeiten zuerst
-Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegner-Sprites auf Wunsch des Nutzers zurückgestellt. Keine Balancing-Änderung.
-- 1 · Alle 120 Fassungen überarbeitet, Schlussaufnahme 120/120, mit Symbolen und Shader 242 Prüfungen PASS. Sechs Seiten unter `%LOCALAPPDATA%/FirstGame-Tests/scene/20261218-164315`. In Teilen der Aufnahme fehlt der 3D-Hintergrund. Lasttest mit 150 Gegnern FAIL → [[Bugs & Ideen]] K68.
-- 2 · Sechs Reaktionen mit Fusionsanläufen, Landestaub und Kopfzeichen geliefert. Vorschau `vfx/stil_2026-12/reaktionen/k72_vorschau.gif` im ArtPack. Im Spiel weiter erste Darstellung. Einbau durch Claude in `rx_field_draw_k72` und Laufzeitprüfung offen.
-- 3 · 21 Reaktionssymbole, Wirkungen, Fusion und Combo-Hit unter `ui/symbole_reaktionen` im ArtPack. Einbau in K75 durch Claude offen.
-- 4 · 120 Fähigkeitssymbole und 1.890 Fusionsbilder eingebaut, bisherige Rahmen beibehalten. Vorschau `ui/faehigkeiten_120.png` und `ui/fusionen_dampf.png`.
-- 5 · Wahlränge 3/6/9 und Fusionsstufen 1–9 auf den Zaubern. Kontrast, Schilde und Elmsfeuer nachgezogen. A/B-Kombinationen und beide Partner persönlich im Testraum sichten → [[Zauber & Passiva]].
-- 6 · Samurai-Posen, Klingenlicht, Bänder, Schwertkreise, Elementmantel und Ladepunkte in `characters/samurai_combos_2026-12`, Pfeil in `ui/marker/wegweiser_24.png`. Einbau offen. Wald- und Tempelatlas aktualisiert.
-- Prüfstand · Kompilierung, docs, effects, anchors, static, regression (628), feature (1.581) und visual (43) PASS. boss, level und world NOT RUN. Kein Push wegen Lasttest FAIL. → [[Tests & QA]]
+## Für Claude · Fähigkeiten und Zauber
+- Die sechs Pakete aus `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` sind eingebaut. Kein zweiter Import für K76 nötig. Gegner-Sprites bleiben auf Nutzerwunsch zurückgestellt. Hydra A bleibt zurückgehalten.
+- 120 Fassungen mit Wahlrängen 3/6/9 und Fusionsstufen 1–9, 120 Symbole und 1.890 Fusionsbilder. Der K68-Feuerball ist gemäß Nutzerentscheid vom 15.12. getrennt von der Gestaltung abgeschlossen. Durchschlag ab Rang 1, größere Explosion ab Rang 6. → [[Zauber & Passiva]]
+- Sechs K72-Reaktionen mit eigenen Fusionsanläufen, alle 21 Reaktionssymbole, Wirkungen, Fusion und Combo-Hit in K75. Samurai-Posen, Klingenlicht, Bänder, Schwertkreise, Elementmantel, Ladepunkte und Wegpfeil sind eingebunden. Claudes Korrektur der Samurai-Zeichnung ist enthalten.
+- Importprüfung PASS für 95 Sprites mit 1.252 Bildern. `techrx --ability 72` PASS für alle zwölf Varianten mit 48 Bildern in `%LOCALAPPDATA%/FirstGame-Tests/scene/20261219-104723`. Reproduktion → [[Tests & QA]].
+- Gesamtaufnahme vom 19.12. unter `%LOCALAPPDATA%/FirstGame-Tests/scene/20261219-105301`. PASS 120/120 Fähigkeiten und 242 Prüfungen. Die auffälligen Hintergrundausfälle vom 18.12. traten in der Rasterstichprobe nicht erneut auf.
+- PASS für Kompilierung, docs, anchors, static, effects, feature (1.581), review (23 nach Feuerball-Korrektur `be8e1e645`), visual (43) und regression (628). boss, level und world NOT RUN.
+- **Kein Push** wegen Lasttest FAIL mit 150 Gegnern. Mit drei zusätzlichen Zaubern 42,95 / 61,88 ms, ohne 41,23 / 60,65 ms. Grenze 33,4 ms. Claude kann auf dem lokalen Branch `entwicklung` weiterarbeiten.
+- Persönlich offen sind die Abnahme und der Vergleich beider Partner und der A/B-Wahlen im Testraum. Technische Hinweise und Lasttest → [[Bugs & Ideen]] K68 und K72.
 
 ## K75 Oberfläche neu (Claude; Nutzer 18.12.: HUD nach Konzept B, alle Menüs nach C)
 - Fertig 18.12. in fünf Paketen und Aufräumen: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD nach B; Stufenaufstieg, Titel, Pause, Laufende, Kugelwahl, Ziehmenü, Weltkarte, Testmodus, Review-Center nach C, das Spiel dahinter weichgezeichnet. Alte Menüs zeichnen über `mv3_*` dunkel, ihre Schrift kommt aus dem Baukasten → [[UI, HUD & Menüs]]. Aufnahmen aller Bildschirme: `run_native_harness.py uik75` → [[Tests & QA]].
-- Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel, Reste in Codex-Dateien nach dessen Commit → [[Bugs & Ideen]] K75.
-- **Nächster Auftrag K76 Spielgefühl (Plan abgenickt 19.12.):** in einer neuen Sitzung, sobald Codex committet hat; dazu Einbau seiner offenen Lieferungen → [[Roadmap & Vertical Slice]] K76.
-- Feuerball durchschlägt ab Rang 1 die Gegnerreihe. Kontaktradius gemeinsam in `combat_feedback` und `cast_spell`. `feature` (1.581) und `review` (23) PASS. Claudes `visual_action_now` und `input_moving` gehören in den anschließenden Einbau der Samurai.
+- Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel, veraltete Menüfunktionen → [[Bugs & Ideen]] K75.
+- **Nächster Auftrag für Claude** · K76 Spielgefühl nach dem am 19.12. bestätigten Plan in [[Roadmap & Vertical Slice]]. Die Tasten bleiben unverändert. Die oben genannten Lieferungen sind bereits eingebaut.
 
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])
 - K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.
@@ -36,5 +35,5 @@ Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegne
 
 ## Offen (Information)
 - Nur der Nutzer: Abnahmen (Druckwellen im 3D-Level, Testraum-Liste, Talentnetz, K67, Figuren K65, Klänge K63, Musik K74, Burg Nebelgrat, Drache 3D, Formen K62, Hydra), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Talentpunkte im Testmodus „Run ab Minute X“, Stufenkurve des Bosstests).
-- Leistung: `rare_salvo` über der Grenze; größter Hebel bleibt YYC (laut Nutzer später), danach die Gegner im Bild ([[Bugs & Ideen]] K61).
+- Leistung siehe K68 oben und [[Bugs & Ideen]] K61. YYC laut Nutzer später.
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.

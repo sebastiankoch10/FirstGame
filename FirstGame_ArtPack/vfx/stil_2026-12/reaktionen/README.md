@@ -31,7 +31,7 @@ Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab und Finsternis haben je dr
 - Mit 10 Bildern pro Sekunde vier Spalten `an`, acht Spalten Schleife und vier Spalten `aus` spielen. Für die Fusion ersetzt `fusion` den Einlauf. Der Zündmoment ist Spalte 3 (ab 1). Beide Elemente laufen dort zusammen.
 - Anker bei 50 % Breite und 75 % Höhe auf den Boden setzen. Die Lichtschwingen gehören hinter die Figur. Beim Kristall wandern Splitter nach innen, im Auslauf brechen die Facetten auf. Beim Erdgrab wird die Figur zwischen Ferne und Nähe abgesenkt.
 - Zusatzstreifen `sandhose_aufschlag` einmal am Landepunkt spielen. `spuk_zeichen` hat 16 × 16 px und folgt dem Kopf. Der Kontaktbogen je Hauptform zeigt Anlauf, zwei Schleifenphasen, Fusionskontakt und Auslauf.
-- PASS für Raster, Grautreppe, Alpha und Zellränder. NOT RUN für Import, Farbgebung, Treffer- und Tonsynchronität in GameMaker. Diese Schritte liegen bei Claude.
+- PASS für Raster, Grautreppe, Alpha und Zellränder. Import und Laufzeit am 19.12. PASS mit 48 Bildern aus `record_scene.py techrx --ability 72 --level 1 --class Mage`. Die persönliche Abnahme von Farbe und Timing sowie die Prüfung des Tons stehen aus.
 
 ## Reproduzieren und prüfen
 

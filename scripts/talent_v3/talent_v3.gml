@@ -573,7 +573,11 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
             else if(melee){var w=atl_stage_window(atl_get("sword_chain"),stage);fr=player_hit_frame(cnt,hc,pv.clock-1,w.tc-w.tw,w.te-w.tw);}
             else fr=player_hit_frame(cnt,hc,pv.clock,atl_time(class_move_timeline(k),"release"),info.dur);
         }
-        draw_sprite_ext(a.sprite,fr,hx,fy,a.mirror,1,0,c_white,1);
+        if(busy && cls=="Samurai" && k>=4){
+            var pose=heavy_combo_pose(k,heavy_pose_starts(k),pv.clock,0,false);
+            draw_sprite(pose.spr,pose.fr,hx,fy);
+            if(pose.glow>=0){var on=style_ramp_any(heavy_ramp_el(pv.el),0);draw_sprite(spr_heavy_charge,pose.glow,hx,fy);style_ramp_end(on);}
+        }else draw_sprite_ext(a.sprite,fr,hx,fy,a.mirror,1,0,c_white,1);
     }
     var keep=variable_global_exists("class_effects") ? global.class_effects : []; // the star in flight, through the game's own drawing
     global.class_effects=pv.fx;class_effects_draw();global.class_effects=keep;

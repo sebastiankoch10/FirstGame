@@ -85,6 +85,11 @@ function player_body_draw() {
         spr=death.sprite;fr=min(sprite_get_number(spr)-1,floor((current_time-death_time)/120));
         xs=player_scale*death.mirror*death.size;ys=player_scale*death.size;
     }
+    var glow=-1;
+    if(hp>0 && !visual_alt && visual_actor=="samurai" && visual_action_now=="attack" && heavy_active(id) && heavy.k>=4){
+        var pose=heavy_combo_pose(heavy.k,heavy.starts,heavy.clock,heavy.dir,input_moving);
+        spr=pose.spr;fr=pose.fr;glow=pose.glow;xs=player_scale;
+    }
     if(!sprite_exists(spr)){show_error("ObjectPlayer has no valid ArtPack draw sprite",true);return;}
     var life=player_motion_life();
     // Graphics overhaul: rim light in the colour of the strongest light and a white hit flash (fx_character)
@@ -93,6 +98,11 @@ function player_body_draw() {
     var pa=(visual_actor=="samurai" && dodge_timer>0 && hp>0) ? .68 : 1;
     draw_sprite_ext(spr,fr,x,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,pa);
     fx_char_end(fx_on);
+    if(glow>=0){
+        var on=style_ramp_any(heavy.vel,0);
+        draw_sprite_ext(spr_heavy_charge,glow,x,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,pa);
+        style_ramp_end(on);
+    }
     // red blink after a hit, 0.08 s steps (scripts/gameplay PLAYER_HURT_BLINK): the figure as a flat red silhouette at half
     // strength over itself, so it gets lighter and redder instead of darker (visual-qa 09.12.2026). The ground line some
     // poses carry in their art turns red with it (Bugs & Ideen: poses without the line are the fix, not a cut here)

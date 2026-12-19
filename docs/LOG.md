@@ -4,6 +4,10 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Codex · Einbau der Fähigkeiten abgeschlossen und an Claude übergeben
+- 95 Sprites für sechs Reaktionen samt Fusionen, Symbole, Samurai und Wegpfeil in `FirstGame.yyp`. Zeichenwege in `reactions`, `menu_v3`, `spell_ui_v2`, `hud`, `map_markers`, `player_looks`, `samurai_heavy` und `talent_v3`. Quellen und Import im ArtPack, `tests/tools/art` und `tests/tools/vfx`.
+- Aufnahmen in `scene_harness`, `record_scene.py` und `run_native_harness.py`. → [[Zauber & Passiva]], [[Tests & QA]], [[HANDOFF]]
+
 ### 2026-12-19 · Codex · K68 Feuerball aus der Rückmeldung vom 15.12. abgeschlossen
 - Durchschlag der Gegnerreihe ab Rang 1. Gemeinsamer Kontaktradius für Flug und Zielsuche behebt den Fehler beim Spielende. `feature` und `review` PASS.
 - Dateien `cast_spell`, `combat_feedback`, `spell`, `spell_v2`, `spell_variants`, Katalog und Generator, `tests/feature_harness.gml`, [[Formen & Elemente]], [[Zauber & Passiva]], [[Tests & QA]].

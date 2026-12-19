@@ -11,6 +11,7 @@
 | RGBA, binäre Deckung und acht Graustufen | PASS |
 | Dunkle Kontur, helle Akzente, ohne Text oder Rahmen | PASS |
 | Statisch und alle 71 Bildinhalte verschieden | PASS |
-| Import, Färbung und Lesbarkeit im Spiel durch Claude | NOT RUN |
+| Import und Abgleich mit den Quellen über `tests/tools/vfx/import_skill_delivery.py --check` | PASS |
+| Persönliche Abnahme von Farbe und Lesbarkeit im Spiel | offen |
 
 Erzeugung und Prüfung mit `python tests/tools/art/build_rx_symbols.py`. Die persönliche Wahl des Seelenbrands bleibt offen.

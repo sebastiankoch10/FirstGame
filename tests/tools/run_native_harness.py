@@ -160,7 +160,7 @@ def collect_captures(work, px, started):
     for save in Path(os.environ['LOCALAPPDATA']).glob('FirstGame*'):
         if (not save.name.endswith(COPY_SUFFIX)) if COPY_SUFFIX else bool(re.search(r'_copy\w+$', save.name)):
             continue
-        if save.name == 'FirstGame-Worktree':  # a second working copy of the project is no save folder
+        if save.name in ('FirstGame-Worktree', 'FirstGame-Tests'):  # Source trees and test builds never hold the runner's save files.
             continue
         if save.is_dir() and save != work:
             for base, _dirs, names in os.walk(save):  # os.walk skips folders another run removes meanwhile
