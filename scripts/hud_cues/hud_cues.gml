@@ -98,7 +98,7 @@ function hc_edges_draw() {
     // the arc runs along a rounded frame just inside the screen edge, in the sector toward the hit (turns clockwise from the top)
     var m=14,w=gw-2*m,h=gh-2*m;
     for(var i=0;i<array_length(global.hc_hurt);i++){var H=global.hc_hurt[i],al=clamp(H.t/HC_HURT_TIME,0,1),turn=((90-H.a)/360+1) mod 1;
-        uk_shape(0,m,m,w,h,120,red,0,red,0,0,22,red,.2*al,0,turn-.07,.14,0,0,0,0);
-        uk_shape(0,m,m,w,h,120,red,0,red,0,0,7,red,.8*al,0,turn-.05,.10,0,0,0,0);}
+        uk_shape(0,m,m,w,h,120,red,0,red,0,0,22,red,.2*al,0,turn-.045,.09,0,0,0,0);
+        uk_shape(0,m,m,w,h,120,red,0,red,0,0,7,red,.8*al,0,turn-.03,.06,0,0,0,0);}
     uk_end();
 }

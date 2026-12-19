@@ -1,24 +1,24 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-19
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 19.12.2026** · Branch `entwicklung` · K76 Spielgefühl in Arbeit
+**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung` · K76 Spielgefühl umgesetzt
 
 ## Sternengärtnerin in 3D (Codex, 19.12.)
 - Eine eigenständige Studie zum neueren Arkanistin-Skin mit Fuchs. [Vorschau](../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/index.html) lokal im Browser öffnen. Film, GLB und Prüfumfang unter [[Charaktergrafik]]. Stilfreigabe offen, kein Einbau ins Spiel.
 
-## K76 Spielgefühl nach modernem Standard (Nutzer 19.12.: „das alles“, die Tasten bleiben)
-- Plan und Soll: [[Kampf & Begegnungen]] 2, 8, 9 und [[Progression & Builds]] „Neu würfeln“; Pakete in [[Roadmap & Vertical Slice]] K76, je eines ein Commit.
-- **Paket 1 Ausweichen fertig (19.12.):** Eingabepuffer 0,15 s für Rolle und Sprung, die Rolle bricht Lande- und Slide-Erholung ab, Bogen der Bereitschaft unter dem Helden mit Aufleuchten und leisem Ton. Der Sturz bleibt ungepuffert (DECISIONS). → [[Spieler & Bewegung]]
-- Neue Aufnahmen für K76 schon gebaut: `roll_ready`, `k_crit`, `k_kill`, `k_elite`, `heartbeat` ([[Audio]]). Gehört hat sie der Agent nicht; Hörabnahme offen.
-- **Paket 2 Treffergefühl fertig (19.12.):** Trefferpause für alle, Kurzstopp bis 60 ms, ein Bildschirmwackeln mit Einstellung, Wegkippen besiegter Gegner, Töne; eine Einstellungsliste für Titel, Pause und Optionen. → [[Spielgefühl]]
-- **Paket 3 Kamera entfällt (Nutzer 19.12.):** keine Vorausschau, die Kamera bleibt fest auf der Figur wie bei PoE 2 (DECISIONS).
-- **Paket 4 Lesbarkeit fertig (19.12.):** eine Kennzeichnung für alles Benutzbare, Randpfeile nur für Weg nach unten und Bosstor, Trefferrichtung am Bildrand, roter Rand und Herzschlag unter 30 % Leben (`scripts/hud_cues`). → [[Spielgefühl]]
-- **Paket 5 Schadenszahlen und Leisten fertig (19.12.):** Zahlen in eigener Kit-Schrift mit Umriss, Krits bernstein und größer, Elementfarben, Einstellung Alle / Zusammengefasst / Aus; schmale Gegnerleisten mit goldener Spur. → [[Licht, Wetter & Effekte]]
-- **Als Nächstes:** Paket 6 Neu würfeln. Danach Prüfer `qa`, `visual-qa`, Leistung Horde.
+## K76 Spielgefühl nach modernem Standard (umgesetzt 19.12., nicht abgenommen)
+- Soll: [[Kampf & Begegnungen]] 2, 8, 9 und [[Progression & Builds]] „Neu würfeln“; Pakete in [[Roadmap & Vertical Slice]] K76. Die Tastenbelegung ist unverändert.
+- **1 Ausweichen:** Eingabepuffer 0,15 s für Rolle und Sprung, Bogen der Bereitschaft unter dem Helden. → [[Spieler & Bewegung]]
+- **2 Treffergefühl:** Trefferpause für alle, Kurzstopp bis 60 ms, ein Bildschirmwackeln mit Einstellung, Wegkippen, Töne; eine Einstellungsliste. → [[Spielgefühl]]
+- **3 Kamera entfällt (Nutzer):** fest auf der Figur wie bei PoE 2, keine Vorausschau.
+- **4 Lesbarkeit:** eine Kennzeichnung für Benutzbares, Randpfeile nur für Weg nach unten und Bosstor, Trefferbogen am Rand, roter Rand und Herzschlag unter 30 % Leben (`scripts/hud_cues`).
+- **5 Schadenszahlen und Leisten:** Zahlen im GUI in eigener Kit-Schrift mit Umriss, Krits bernstein, Elementfarben, Einstellung Alle / Zusammengefasst / Aus; schmale Gegnerleisten mit goldener Spur. → [[Licht, Wetter & Effekte]]
+- **6 Neu würfeln:** 3 Mal je Lauf im Stufenaufstieg, Taste R, Y am Pad oder Knopf. → [[Progression & Level-up]]
+- Offen nur für den Nutzer: Abnahme im Spiel (Stärke von Wackeln, Pause und Wegkippen; Kennzeichnung; Zahlen), Hörabnahme der fünf neuen Klänge. Weiteres: [[Bugs & Ideen]] K76.
 
 ## Fähigkeiten und Zauber (Codex, 19.12.)
 - Die sechs Pakete aus `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` sind eingebaut: 120 Fassungen mit Wahlrängen 3/6/9, Fusionsstufen 1–9, 120 Symbole, 1.890 Fusionsbilder, sechs K72-Reaktionen, Samurai-Posen und Wegpfeil. Gegner-Sprites zurückgestellt, Hydra A zurückgehalten. → [[Zauber & Passiva]]

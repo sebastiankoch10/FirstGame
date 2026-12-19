@@ -40,6 +40,7 @@ function pad_action_buttons(_action) {
         case "pause":return ["start"];
         case "map":return ["view"];
         case "talents":return ["y"];
+        case "reroll":return ["y"]; // "Neu wuerfeln" in the level-up (K76; the talents never open there)
         case "tab_next":return ["rb"];
         case "tab_prev":return ["lb"];
         case "compare":return ["lt"];

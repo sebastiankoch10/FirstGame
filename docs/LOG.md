@@ -8,6 +8,10 @@ updated: 2026-12-19
 - Eine bewegliche Studie des K65-Skins A mit drehbarer Vorschau, Fußansicht, Film und GLB unter `characters/sternengaertnerin_3d_2026-12`. → [[Charaktergrafik]]
 - `tests/tools/characters/heldenprobe/`, `art_paths.py`, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].
 
+### 2026-12-19 · Claude · K76 Paket 6: Neu würfeln
+- Im Stufenaufstieg neue Karten nach denselben Regeln, 3 Mal je Lauf; Taste R (dort frei), Y am Pad oder Knopf unten rechts mit Restzahl; nicht bei der Truhe und nicht in der Wahl eines Wahlrangs (`spell_choices_v2`, `spell_ui_v2`, `pad_input`, `reset_round`, `ObjectController` Step, `feature_harness`). → [[Progression & Level-up]]
+- Nach der Sichtprüfung: der Trefferbogen am Bildrand ist schmaler (`hud_cues`). Abschluss K76: Prüfer `qa` und `visual-qa`, Leistungsmessung Horde.
+
 ### 2026-12-19 · Claude · K76 Paket 5: Schadenszahlen und Gegnerleisten
 - Schadenszahlen im GUI in einer eigenen Zahlenschrift des Baukastens mit Umriss (`UKF_NUM`), Waffe weiß, Zauber in ihrer Elementfarbe, Krits bernstein und größer, kurzes Anschwellen; Einstellung „Schadenszahlen: Alle / Zusammengefasst / Aus“ (Standard Zusammengefasst). Gegnerleisten schmal, dunkel gerahmt, rot (Elite violett) mit goldener Spur des eben verlorenen Lebens.
 - `combat_feedback`, `ui_kit`, `game_feel`, `settings_list`, `gameplay` (`enemy_draw`), `spell`, `hud`, `ObjectMonster` Create, `feature_harness`. → [[Licht, Wetter & Effekte]], [[Gegner & Spawns]], [[Spielgefühl]]
@@ -143,7 +147,3 @@ updated: 2026-12-19
 - Schadensmesser (`scripts/damage_meter`): klein im HUD (Taste M), groß im Reiter Status und im Abschlussbild; Schaden, DPS, Heilung; Waffe, Entladungen, Reaktionen und Fusionen je eine Zeile. Die Fusion zeigt ihren Schaden auch im Reiter Fähigkeiten.
 - Waldgeschosse Blutrot statt Grün (`style_colors` Rampe 8, `bp_family` 8).
 - Dateien: `gameplay`, `atmosphere`, `damage_meter`, `run_spell_stats`, `reactions`, `hud`, `menu_v3`, `pause_tabs`, `spell_ui_v2`, `savegame`, `style_colors`, `bullet_patterns`, `tests/feature_harness.gml`, Doku.
-
-### 2026-12-17 · Claude · Testregel: Gesamtlauf höchstens einmal am Tag
-- Nutzer: je Auftrag nur Kompilieren, schnelle Prüfungen und betroffene Suiten, danach pushen; der Gesamtlauf aller Suiten höchstens einmal am Tag.
-- Dateien: `AGENTS.md`, [[DECISIONS]], [[HANDOFF]].

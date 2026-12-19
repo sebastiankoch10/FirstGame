@@ -79,6 +79,9 @@ if (global.game_paused) {
         if (hover >= 0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left))) global.selected_spell_index = hover; // a resting pointer does not undo the arrow keys / d-pad
         fg_audio_hover(previous_spell_index,global.selected_spell_index);
 
+        // K76 (user 19.12.2026): "Neu wuerfeln", three times a run in the level-up: R (free there), Y on the pad, or the button
+        if(spell_reroll_can() && ((current_time-global.choice_open_ms>=350 && keyboard_check_pressed(ord("R"))) || (global.choice_pad_armed && pad_pressed("reroll")) || (global.choice_mouse_armed && mouse_check_button_pressed(mb_left) && spell_reroll_hit()))){spell_reroll();return;}
+
         // ---- Auswahl bestätigen: Space ODER Linksklick auf Karte ----
         var confirm = false;
         // Gameplay keys never confirm a skill choice.

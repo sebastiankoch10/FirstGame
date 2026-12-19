@@ -1,6 +1,6 @@
 ---
 tags: [system, progression]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Progression & Level-up
 
@@ -19,6 +19,7 @@ Die zusätzliche Grafiklieferung für [[Assets & Pipeline#2.7 Tempel (Probe) · 
 - `scripts/handle_chest_selection` leitet an `spell_choices_v2` weiter.
 - **Seit 27.11.:** Münzen außerhalb des Aufsammelquadrats verlassen ihren Step sofort (gleiches Verhalten, weniger Rechenzeit); Glitzern, Magnetspur, Aufsammelfunken und der Level-up-Effekt kommen aus `scripts/fx_world` ([[Licht, Wetter & Effekte]]).
 - **Angebot:** `spell_choices_v2` bietet nur aktive und passive Fähigkeiten an (die Waffenkarte `id -2` ist seit 28.11. entfernt). Seit 10.12. (K54) sind das die zehn aktiven und fünf passiven Formen; hat eine Form schon ein Element genommen, gilt das Upgrade dem Eintrag, wie er jetzt ist (Geschoss als Feuerball, `fm_entry_of_form`). Die Fusionskarte auf Rang 9 (mit K54 entfallen) ist seit K58 zurück: Stehen zwei aktive verschiedener Elemente mit Reaktion auf Rang 9, ist sie bei jedem Stufenaufstieg eine der drei Karten (`rx_offers`, Abzeichen „FUSION“); die Gabe bleibt. Seit K72 (18.12.) steigt eine Fusion von Rang 1 bis 9 über Karten im selben Angebot (`fmc_fusion_offers` in `scripts/form_choices`, Typ `fusionrank`, Abzeichen „FUSION“ oder „WAHLRANG“); auf Rang 3, 6 und 9 folgt das Fenster mit ihren zwei Veränderungen (`fmc_fusion_take`). Wahlränge der Formen: [[Zauber & Passiva]]. Ist nichts mehr wählbar, erscheint die Karte „Build vollstaendig“ (`id -1`).
+- **Neu würfeln (seit 19.12.2026, K76, Soll in [[Progression & Builds]]):** Im Stufenaufstieg zieht `spell_reroll` (`scripts/spell_choices_v2`) neue Karten nach denselben Regeln, 3 Mal je Lauf (`REROLL_PER_RUN`, `global.reroll_left`, gesetzt in `reset_round`); kommen dieselben Karten, versucht es bis zu viermal. Nicht bei der Truhe, nicht in der Wahl eines Wahlrangs, nicht auf der Infokarte (`spell_reroll_can`). Bedienung: Taste R (dort frei), Y am Pad (`pad_action_buttons` „reroll“; die Talente öffnen im Stufenaufstieg nicht) oder der Knopf unten rechts mit Taste und Restzahl (`spell_reroll_draw` in `scripts/spell_ui_v2`, Abfrage im `ObjectController` Step vor der Bestätigung). Prüfung: Suite `feature`.
 - Talentpunkte kommen seit 30.11. aus der Kontostufe des Spielstands, nicht aus dem Lauf ([[Spielstände & Titelmenü]], [[Talente]]).
 - `scripts/progression_audit`: speichert Messpunkte des Runs als JSON (siehe [[Speichern & Einstellungen]]).
 

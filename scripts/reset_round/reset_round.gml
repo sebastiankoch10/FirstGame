@@ -46,6 +46,7 @@ function reset_round()
     global.normal_pause_active = false;
     global.pause_initialized = false;
     global.spell_options = [];
+    global.reroll_left = REROLL_PER_RUN; // "Neu wuerfeln" (K76, scripts/spell_choices_v2)
     global.selected_spell_index = 0;
     global._ui_hover_index = -1;
     global._pause_index = 0;

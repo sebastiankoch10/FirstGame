@@ -81,7 +81,21 @@ function spell_choices_draw() {
     spell_choice_build_draw(C.y0+C.h+58);
     var keys=[];for(var i=0;i<min(n,9);i++)array_push(keys,string(i+1));
     uk_hints(960,UK_H-54,pad_in_use() ? [[["<",">"],"Karte wechseln"],[["A"],"Waehlen"]] : [[keys,"Direkt waehlen"],[["<",">"],"Karte wechseln"],[["Enter"],"Waehlen"]],1);
+    spell_reroll_draw();
     uk_end();
+}
+/// K76: the button "Neu wuerfeln" bottom right of the level-up, in kit pixels (tests point at it).
+function spell_reroll_rect() {return {x:UK_W-72-300,y:UK_H-80,w:300,h:52};}
+function spell_reroll_hit() {var r=spell_reroll_rect();return uk_in(r.x,r.y,r.w,r.h);}
+/// Its key, the word and the draws left of three; dim once they are used up. Only in the level-up (spell_reroll_can).
+function spell_reroll_draw() {
+    if(!global.levelup_active)return;
+    var O=global.spell_options;if(array_length(O)==0 || variable_struct_exists(O[0],"variant") || O[0][$ "type"]=="info")return;
+    var r=spell_reroll_rect(),left=spell_reroll_left(),on=left>0,a=on ? 1 : .4;
+    if(on)uk_button(r.x,r.y,r.w,r.h,"",spell_reroll_hit() ? 1 : 0);else uk_panel(r.x,r.y,r.w,r.h,10,c_white,.04,1,c_white,.08);
+    var kw=uk_key(r.x+16,r.y+14,pad_in_use() ? "Y" : "R",a);
+    uk_textm(r.x+16+kw+12,r.y+r.h*.5,"NEU WUERFELN",UKF_HEAD,20,UK_TX,a,0,.12);
+    uk_textm(r.x+r.w-20,r.y+r.h*.5,string(left)+" / "+string(REROLL_PER_RUN),UKF_HEAD,20,on ? UK_AC : UK_MU,a,2,.06);
 }
 /// Geometry of the choice cards in kit pixels: n cards side by side, centred.
 function spell_choice_cards() {

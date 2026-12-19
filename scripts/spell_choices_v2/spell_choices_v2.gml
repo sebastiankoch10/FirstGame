@@ -48,5 +48,27 @@ function spell_choices_v2(_source) {
     global.spell_options=options;global.selected_spell_index=0;global.choice_open=false;global.choice_mouse_armed=false;
     global.levelup_active=_source=="levelup";global.chest_collected=_source=="chest";global.game_paused=true;
 }
+#macro REROLL_PER_RUN 3 // "Neu wuerfeln": draws of new cards per run, level-up only (user 19.12.2026, K76)
+/// Draws left in this run (reset_round sets REROLL_PER_RUN).
+function spell_reroll_left() {if(!variable_global_exists("reroll_left"))global.reroll_left=REROLL_PER_RUN;return global.reroll_left;}
+/// A draw is possible in the level-up (not at a chest, not in the choice of a choice rank, not on the info card).
+function spell_reroll_can() {
+    if(!global.levelup_active || spell_reroll_left()<=0)return false;
+    var O=global.spell_options;return array_length(O)>0 && !variable_struct_exists(O[0],"variant") && O[0][$ "type"]!="info";
+}
+/// The cards of an offer as one key, whatever their order (a draw that deals the same cards again tries anew).
+function spell_offer_key(_o) {
+    var k=[];for(var i=0;i<array_length(_o);i++)array_push(k,string(_o[i][$ "type"])+":"+string(_o[i][$ "id"])+":"+string(_o[i][$ "rname"]));
+    array_sort(k,true);var s="";for(var i=0;i<array_length(k);i++)s+=k[i]+"|";return s;
+}
+/// "Neu wuerfeln" (K76, Progression & Builds): new cards for the same level-up, by the same rules; one of the three
+/// draws of the run. Deals up to four times until the cards differ (a small pool may leave no other offer).
+function spell_reroll() {
+    if(!spell_reroll_can())return false;
+    var before=spell_offer_key(global.spell_options);
+    repeat(4){spell_choices_v2("levelup");if(spell_offer_key(global.spell_options)!=before)break;}
+    global.reroll_left--;fg_sfx("spell_select");
+    return true;
+}
 function spell_type_color(_sid) {var d=GetSpellData(_sid);return is_struct(d) && d.type==2 ? make_color_rgb(191,132,242) : make_color_rgb(87,211,242);}
 function spell_choice_badge(_option) {if(_option.type=="fusion")return "FUSION";if(_option.type=="fusionrank")return variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : "FUSION");if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}

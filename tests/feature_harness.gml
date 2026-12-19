@@ -871,6 +871,13 @@ function ft_controller_tick() {
             ft_check(sh_cap && sh_off,"K76: the shake is capped at full trauma and silent when set to Aus");
             var st=settings_rows(),st_ok=array_length(st)==9 && st[7][0]=="Bildschirmwackeln" && st[8][0]=="Schadenszahlen";for(var i=0;i<array_length(st);i++)if(st[i][1]=="" || string_pos(":",st[i][1])>0)st_ok=false;
             ft_check(st_ok && menu_labels("settings")[array_length(st)]=="Zurueck zum Titelbildschirm","K76: one settings list with values for title, pause and options");
+            // --- K76 package 6: "Neu wuerfeln" three times a run in the level-up, never at a chest
+            var rr_keep=global.reroll_left,rr_rng=global.choice_rng;global.reroll_left=REROLL_PER_RUN;spell_choices_v2("levelup");
+            var rr_ok=spell_reroll_can(),rr_n=0;while(spell_reroll())rr_n++;
+            rr_ok=rr_ok && rr_n==REROLL_PER_RUN && spell_reroll_left()==0 && !spell_reroll_can() && global.levelup_active && array_length(global.spell_options)>0;
+            global.reroll_left=1;global.levelup_active=false;spell_choices_v2("chest");var rr_chest=!spell_reroll_can() && !spell_reroll();
+            ft_check(rr_ok && rr_chest && global.reroll_left==1,"K76: three new draws of cards in a level-up, none at a chest ("+string(rr_n)+" draws)");
+            global.reroll_left=rr_keep;global.choice_rng=rr_rng;global.game_paused=false;global.levelup_active=false;global.chest_collected=false;global.spell_options=[];global.choice_open=false;
             // --- K76 package 4: a hit on the hero leaves a red arc toward its source for a moment; low life beats
             global.hc_hurt=[];global.hc_hit_from=[pl.x+200,pl.y,current_time];hc_hurt_add(pl);
             var hu_ok=array_length(global.hc_hurt)==1 && abs(angle_difference(global.hc_hurt[0].a,0))<25;hc_step(HC_HURT_TIME+.05);hu_ok=hu_ok && array_length(global.hc_hurt)==0;
