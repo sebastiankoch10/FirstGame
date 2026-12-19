@@ -78,6 +78,7 @@ function foe_heavy_step(_e,_dt) {
             var d=point_distance(_e.x,_e.y-10,pl.x,pl.y-10),rel=angle_difference(point_direction(_e.x,_e.y-10,pl.x,pl.y-10),S.dir)/C.span;
             if(d<=C.r+PLAYER_BODY_R && rel>=lo-.02 && rel<=hi+.02) {
                 S.done=true;fm_hit_by(_e); // the shield abilities answer who strikes (scripts/form_schild)
+                global.hc_hit_from=[_e.x,_e.y,current_time]; // where the hit comes from (K76, hc_hurt_add)
                 if(player_protected_from(pl)){spell_event_perfect_dodge(pl);foe_heavy_perfect(_e,S);} // the roll's protection meets the blow
                 else if(player_receive_damage(pl,max(1,round(_e.damage*C.mult)),"all",elite_is(_e) ? hurt_config().heavy : 0,elite_is(_e) ? "Schwerer Hieb einer Elite" : "Schwerer Hieb"))M.hits++; // an elite at least 25 % (09.12.2026)
             }

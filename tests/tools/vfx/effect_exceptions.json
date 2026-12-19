@@ -508,11 +508,6 @@
    "max": 4,
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
-  },
-  "world_progression.dwp_world_hint_draw": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Markierung"
   }
  },
  "scales": {

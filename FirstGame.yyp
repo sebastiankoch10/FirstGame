@@ -831,6 +831,7 @@
   },
   "name":"FirstGame",
   "resources":[
+    {"id":{"name":"hud_cues","path":"scripts/hud_cues/hud_cues.yy",},},
     {"id":{"name":"game_feel","path":"scripts/game_feel/game_feel.yy",},},
     {"id":{"name":"settings_list","path":"scripts/settings_list/settings_list.yy",},},
     {"id":{"name":"spr_fg_samurai_combo10","path":"sprites/spr_fg_samurai_combo10/spr_fg_samurai_combo10.yy",},},

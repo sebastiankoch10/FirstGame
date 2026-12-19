@@ -348,28 +348,15 @@ function dwp_lights(_rect) {
     var k=s.boss_timer>=0 ? .8 : (global.round_seconds>=DWP_T_BOSS ? .34+.1*sin(current_time/160) : .1);
     atmosphere_source(s.cx,s.cy,s.boss_timer>=0 ? 260 : 150,make_color_rgb(170,215,170),k,_rect);
 }
-/// World-space hint at the player: an arrow toward the gate while it is not in view (readability layer).
-function dwp_world_hint_draw() {
+/// K76 (user 19.12.2026): the boss gate is a current goal, so out of view it gets the edge arrow of the marking
+/// language (scripts/hud_cues) toward the gate or, behind the boss place, toward the next point of the way round it
+/// (dwp_route). It replaces the arrow at the figure (dwp_world_hint_draw, before K76). HUD (hud_draw).
+function dwp_goal_arrow_draw() {
     if(!variable_global_exists("dwp") || !is_struct(global.dwp) || !instance_exists(ObjectPlayer))return;
     var s=global.dwp,p=ObjectPlayer;if(s.phase!="closing" && !(s.phase=="arena" && !dwp_in_court(p.x,p.y)))return;
-    var v=combat_view_rect(30),tx=s.gate_x,ty=s.gate_y,reach=86;
-    if(s.gate_open>=0) {
-        // the opening counts, not its middle, and a gate south of the hero shows before its foot does (its arch stands
-        // 4.7 m tall); the way leads round the boss place when the gate lies behind it
-        var gr=w3_gate_rect(s.gate_open),tall=(is_struct(global.w3.kit) && variable_struct_exists(global.w3.kit.idx,"tor_rahmen")) ? 170 : 60;
-        if(gr[2]>v.left && gr[0]<v.right && gr[3]>v.top && gr[1]<v.bottom+tall)return;
-        var rt=dwp_route(p.x,p.y);tx=rt.x;ty=rt.y;
-    } else if(point_in_rectangle(s.gate_x,s.gate_y,v.left,v.top,v.right,v.bottom))return;
-    var a=point_direction(p.x,p.y,tx,ty);
-    reach+=76*max(0,dsin(a)); // the figure stands upright on tilted ground: an arrow to the north lies beyond its head
-    var xx=round(p.x+lengthdir_x(reach,a)),yy=round(p.y-12+lengthdir_y(reach,a)),bx=round(xx-lengthdir_x(22,a)),by=round(yy-lengthdir_y(22,a));
-    for(var o=0;o<2;o++) { // dark outline first, then the light arrow: readable on moss, paving and red leaves
-        draw_set_alpha(o==0 ? .9 : .8+.2*sin(current_time/220));draw_set_color(o==0 ? make_color_rgb(14,26,18) : make_color_rgb(176,240,186));
-        var g=o==0 ? 3 : 0;
-        draw_line_width(bx,by,xx,yy,5+g*2-o);
-        draw_triangle(xx+lengthdir_x(16+g,a),yy+lengthdir_y(16+g,a),xx+lengthdir_x(12+g,a+125),yy+lengthdir_y(12+g,a+125),xx+lengthdir_x(12+g,a-125),yy+lengthdir_y(12+g,a-125),false);
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
+    var tx=s.gate_x,ty=s.gate_y;
+    if(s.gate_open>=0){var rt=dwp_route(p.x,p.y);tx=rt.x;ty=rt.y;}
+    hc_goal_arrow(tx,ty,uk_hex($b0f0ba),"BOSS");
 }
 /// GUI: where to go and how long it stays open; a warning while the mist drains the player; the temple's countdown.
 function dwp_hud_draw() {

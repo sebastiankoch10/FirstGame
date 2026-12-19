@@ -213,21 +213,11 @@ function mev_hud_draw() {
 /// before the arch and, while the hero stands in it, a ring at his feet that fills over the seconds to the next stage.
 function mev_portal_hint_draw(_M) {
     var P=_M.portal;if(!is_struct(P) || !_M.portal_open || !instance_exists(ObjectPlayer))return;
-    var col=uk_hex($b48cff),S=map_marker_screen(),pl=ObjectPlayer,H=map_marker_gui(pl.x,pl.y),q=map_marker_gui(P.x,P.y);
-    if(!(q[2] && q[0]>=S.l && q[0]<=S.r && q[1]>=S.t && q[1]<=S.b)) {
-        var px=clamp(H[0],S.l+1,S.r-1),py=clamp(H[1],S.t+1,S.b-1),a=q[2] ? point_direction(px,py,q[0],q[1]) : point_direction(pl.x,pl.y,P.x,P.y);
-        var dx=lengthdir_x(1,a),dy=lengthdir_y(1,a),t=map_marker_edge(px,py,dx,dy,S);
-        map_marker_arrow(px+dx*t,py+dy*t,a,col);
-        uk_begin(true);uk_textm_sh(px+dx*(t-62),py+dy*(t-62),"ABSTIEG",UKF_SERIFB,11,col,1,1,.14);uk_end();
-        draw_set_alpha(1);draw_set_colour(c_white);
-        return;
-    }
-    var f=clamp(_M.portal_t/mev_config().portal_seconds,0,1);
+    var col=uk_hex($b48cff);
+    if(!hc_goal_arrow(P.x,P.y,col,"ABSTIEG"))return; // out of view: the edge arrow (K76 marking language, scripts/hud_cues)
+    var pl=ObjectPlayer,H=map_marker_gui(pl.x,pl.y),q=map_marker_gui(P.x,P.y),f=clamp(_M.portal_t/mev_config().portal_seconds,0,1);
     uk_begin(true);
-    var w=max(uk_text_w("WEG NACH UNTEN",UKF_SERIFB,13,.14),uk_text_w("hineintreten",UKF_BODY,11))+28; // a dark plate: the arch lights the ground violet
-    uk_panel(q[0]-w*.5,q[1]+12,w,42,8,uk_hex($100c16),.82,1,col,.55);
-    uk_textm_sh(q[0],q[1]+25,"WEG NACH UNTEN",UKF_SERIFB,13,col,1,1,.14);
-    uk_textm_sh(q[0],q[1]+42,"hineintreten",UKF_BODY,11,uk_hex($e9dcc0),1,1);
+    hc_glow(q[0],q[1],col);hc_plate(q[0],q[1],"WEG NACH UNTEN","hineintreten",col);
     if(f>0){uk_ring(H[0],H[1],24,3,c_black,.45);uk_ring(H[0],H[1],24,3,col,1,0,f);}
     uk_end();
 }

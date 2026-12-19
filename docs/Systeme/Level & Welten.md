@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Level & Welten
 
@@ -25,7 +25,7 @@ Vier Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level
   - **Beginn bei 25:00 sofort** (`dwp_step` → `dwp_begin`), sobald kein Boss lebt. Der Nebel ist ein Kreis um den Bossplatz (`zone_r`, `zone_max`, `zone_min`, `zone_layers`), der je Schritt um 128 px (`DWP_CELL`) schrumpft und nach 55 s (`DWP_CLOSE_SECONDS`) vor dem Platz steht (`dwp_overgrown`); darin zehrt er (`dwp_mist_step`: Schonfrist 1,2 s, alle 0,5 s 3 % des maximalen Lebens). Das Bild des Nebels zeichnet die 3D-Welt (`w3_step`, `w3_pix_mist` in [[Welt 3D]]).
   - **Zugang je Lauf (seit 06.12., Soll in [[Kampf & Begegnungen]] 10):** `dwp_begin` würfelt mit `dwp_gate_draw` aus dem Seed des Laufs erst die Seite, dann das Tor (`s.gate_open`); im echten Projekt (`game_project_name=="FirstGame"`) geht zusätzlich die Uhr in den Seed ein, auch im Testmodus; Testkopien, Simulationen und `global.dwp_seed_override` bleiben wiederholbar. `dwp_gates_step` (alle 0,1 s) schließt jedes andere Tor, sobald es außerhalb des Bildes liegt (`dwp_gate_visible`, `w3_gate_close` in [[Welt 3D]]), und setzt Gegner aus der Öffnung davor. `dwp_route` führt Pfeil und Entfernung um den Bossplatz herum (Ecken mit `DWP_ROUTE_MARGIN`; das Schaustück im Norden gilt als Wand, `front` der Weltdaten); `dwp_gate_name` nennt das Tor (im Wald heißen die Zugänge Pfade: „Suedpfad“, „Westpfad“ …; Wort aus `dwp_text("gate")`). Der Pfeil (`dwp_world_hint_draw`) verschwindet, sobald die Öffnung des offenen Tores im Bild ist, und liegt nach Norden weiter vor der Figur. Der Nebel endet so weit außen, dass dieser Weg frei bleibt (`zone_min`).
   - **Miniboss im Bossplatz:** `dwp_owns_slot` gilt für die Plätze 4 und 5; `dwp_spawn_mini` setzt den Miniboss der Minute 25 in den Platz, 2,5 s nachdem der Spieler ihn betreten hat; der Endboss wartet, bis er besiegt ist.
-  - **Hinweise:** `dwp_hud_draw` (Restzeit, Entfernung zum Tor, Warnung im Nebel), `dwp_world_hint_draw` (Pfeil an der Figur), `dwp_lights` (Leuchten des Platzes, aus `w3_lights`).
+  - **Hinweise:** `dwp_hud_draw` (Restzeit, Entfernung zum Tor, Warnung im Nebel), `dwp_goal_arrow_draw` (seit K76 Pfeil am Bildrand zum offenen Tor oder um den Bossplatz herum, aus `hud_draw`; der Pfeil an der Figur `dwp_world_hint_draw` ist entfernt), `dwp_lights` (Leuchten des Platzes, aus `w3_lights`).
   - **Endboss und Ende:** `dwp_spawn_boss` (ab `DWP_T_BOSS` 1800 s im Platz), `dwp_on_boss_defeated` (aus `boss_reward_once`), `dwp_level_complete` (Abschluss über den Game-Over-Pfad mit `global.level_complete`).
   - **Gegnerdruck:** `dwp_population()` liefert die Regel (`DWP_POP_CLOSING` 0,5, `DWP_POP_COURT` 0,4, `DWP_POP_FIGHT` 0,25, `DWP_WAVE_PAUSE` 6 s, `DWP_WAVE_CLEAR` 220 px); Ausführung in [[Gegner & Spawns]]. Die Minimap zeigt den Bossplatz und seit 07.12. das Ziel (`world_map_goal`) wie die Weltkarte.
   - **Schalter:** `progression:"dwp"` in der Leveldefinition (`level_definitions`); der Zeitplan ist seit 28.11. für alle Level gleich ([[Bosse]]); aus in Einzelboss-Tests, im Review-Center und mit `global.dwp_disabled`. Zeitraffer für Tests: `global.dwp_time_scale`, fester Seed: `global.dwp_seed_override`.

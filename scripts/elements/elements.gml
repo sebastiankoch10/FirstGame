@@ -280,7 +280,8 @@ function element_collect(_c) {
 /// charge of its element (element_orb_grant) or, with _choice (events), opens the choice of three (scripts/element_choice).
 function element_orb_drop(_x,_y,_el,_choice=false) {
     var c=element_drop(_x,_y,_el,true,0,0);
-    c.elem_orb=true;c.elem_choice=_choice;c.cloud_n=34;c.cloud_r=4+sqrt(34)*2.6;c.cloud_c2=merge_color(element_color(c.element,2),c_white,.7);
+    c.elem_orb=true;c.elem_choice=_choice;hc_track_orb(c); // marked like everything usable (K76, scripts/hud_cues)
+    c.cloud_n=34;c.cloud_r=4+sqrt(34)*2.6;c.cloud_c2=merge_color(element_color(c.element,2),c_white,.7);
     return c;
 }
 /// _v particles of element _i arrive: the account, the run counter and the credit at the end of the run (run_totals);

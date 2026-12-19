@@ -866,6 +866,11 @@ function ft_controller_tick() {
             ft_check(sh_cap && sh_off,"K76: the shake is capped at full trauma and silent when set to Aus");
             var st=settings_rows(),st_ok=array_length(st)==8 && st[7][0]=="Bildschirmwackeln";for(var i=0;i<array_length(st);i++)if(st[i][1]=="" || string_pos(":",st[i][1])>0)st_ok=false;
             ft_check(st_ok && menu_labels("settings")[array_length(st)]=="Zurueck zum Titelbildschirm","K76: one settings list with values for title, pause and options");
+            // --- K76 package 4: a hit on the hero leaves a red arc toward its source for a moment; low life beats
+            global.hc_hurt=[];global.hc_hit_from=[pl.x+200,pl.y,current_time];hc_hurt_add(pl);
+            var hu_ok=array_length(global.hc_hurt)==1 && abs(angle_difference(global.hc_hurt[0].a,0))<25;hc_step(HC_HURT_TIME+.05);hu_ok=hu_ok && array_length(global.hc_hurt)==0;
+            var hb_hp=pl.hp;pl.hp=pl.max_hp*.2;global.hc_beat_t=0;hc_step(1/60);var hb_on=global.hc_beat_t>0;pl.hp=pl.max_hp;hc_step(1/60);var hb_off=global.hc_beat_t==0;pl.hp=hb_hp;
+            ft_check(hu_ok && hb_on && hb_off,"K76: a hit leaves a red arc toward its source that fades, low life starts the heartbeat");
             if(variable_instance_exists(pl,"fx_draw") && is_struct(pl.fx_draw)) {
                 var gx=pl.x,gy=pl.y;pl.dodge_cooldown=0;pl.mobility_cooldown=0;fx_char_step(1/60);
                 movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);

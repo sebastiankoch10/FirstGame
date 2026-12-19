@@ -13,7 +13,8 @@ agent: Claude
 - Neue Aufnahmen für K76 schon gebaut: `roll_ready`, `k_crit`, `k_kill`, `k_elite`, `heartbeat` ([[Audio]]). Gehört hat sie der Agent nicht; Hörabnahme offen.
 - **Paket 2 Treffergefühl fertig (19.12.):** Trefferpause für alle, Kurzstopp bis 60 ms, ein Bildschirmwackeln mit Einstellung, Wegkippen besiegter Gegner, Töne; eine Einstellungsliste für Titel, Pause und Optionen. → [[Spielgefühl]]
 - **Paket 3 Kamera entfällt (Nutzer 19.12.):** keine Vorausschau, die Kamera bleibt fest auf der Figur wie bei PoE 2 (DECISIONS).
-- **Als Nächstes:** Paket 4 Lesbarkeit, 5 Schadenszahlen und Leisten, 6 Neu würfeln. Danach Prüfer `qa`, `visual-qa`, Leistung Horde.
+- **Paket 4 Lesbarkeit fertig (19.12.):** eine Kennzeichnung für alles Benutzbare, Randpfeile nur für Weg nach unten und Bosstor, Trefferrichtung am Bildrand, roter Rand und Herzschlag unter 30 % Leben (`scripts/hud_cues`). → [[Spielgefühl]]
+- **Als Nächstes:** Paket 5 Schadenszahlen und Leisten, 6 Neu würfeln. Danach Prüfer `qa`, `visual-qa`, Leistung Horde.
 
 ## Fähigkeiten und Zauber (Codex, 19.12.)
 - Die sechs Pakete aus `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` sind eingebaut: 120 Fassungen mit Wahlrängen 3/6/9, Fusionsstufen 1–9, 120 Symbole, 1.890 Fusionsbilder, sechs K72-Reaktionen, Samurai-Posen und Wegpfeil. Gegner-Sprites zurückgestellt, Hydra A zurückgehalten. → [[Zauber & Passiva]]

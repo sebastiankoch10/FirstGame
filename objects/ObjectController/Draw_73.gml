@@ -24,7 +24,7 @@ if(w3_on())w3_hero_behind(); // 3D level: the hero behind a wall shows as a silh
 feedback_draw();pickup_hint_draw();miniboss_marker_draw(); // no names of reactions since 06.12.2026 (user: they are seen in the effect)
 style_side_set(1); // from here every enemy warning and attack takes the enemy colours (style_colors), back to own below
 bv2_hazards_draw(1); // boss warnings (queued)
-boss_hazards_draw();boss_direction_draw();dwp_world_hint_draw();
+boss_hazards_draw();boss_direction_draw(); // the way to the boss gate: dwp_goal_arrow_draw in the HUD since K76
 
 if(instance_exists(global.active_boss) && global.active_boss.v2_enabled)boss_encounter_draw(global.active_boss); // the body's own effects (mouth, gust, pact)
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)

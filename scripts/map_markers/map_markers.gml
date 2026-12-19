@@ -1,7 +1,7 @@
 /// Map markers (user, play test 22 and 23, 07.12.2026): a left click on the world map or on the minimap sets a marker,
 /// a right click on one removes it; up to five, each in its own colour (with five the oldest gives way). In the run a
 /// marker on screen stands at its place, one off screen has an arrow in its colour at the edge of the screen (the shape
-/// of the way hint, dwp_world_hint_draw). Drawings of Codex (FirstGame_ArtPack/ui/marker, imported by
+/// that marks the current goals too since K76, scripts/hud_cues). Drawings of Codex (FirstGame_ArtPack/ui/marker, imported by
 /// tests/tools/ui/import_ui_symbols.py): spr_ui_marker (24 px, one frame per colour), spr_ui_marker_mini (12 px) and
 /// spr_ui_marker_set (four frames per colour); their grey steps become the colours at the import.
 /// The markers belong to the run and the level they were set in.

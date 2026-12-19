@@ -341,6 +341,7 @@ function boss_hazards_step(_dt) {
         // flying attacks hit the small core in the middle of the body, in a jump its column (Leitbild G4, 09.12.2026;
         // from 28.11. the body from feet to head)
         if(!remove && instance_exists(pl) && !guard && player_core_hit(pl,old_x,old_y,b.x,b.y,b.radius)) {
+            global.hc_hit_from=[b.x,b.y,current_time]; // where the hit comes from (K76, hc_hurt_add)
             var damaged=(spit || spell_bullet_intercept(b,pl)) ? false : player_receive_damage(pl,b.damage,"ground",hurt_config().bullet,"Geschoss"); // bulwark wall, mirror thorns; a bullet takes at least 10 % (09.12.2026)
             if(damaged){pl.bullet_guard_until=global.round_seconds+BP_GUARD;guard=true;}
             if(variable_struct_exists(b,"wind") && b.wind && damaged){var px=pl.x,py=pl.y;pl.x=clamp(pl.x+b.vx*.35,16,room_width-16);pl.y=clamp(pl.y+b.vy*.35,16,room_height-16);scenery_resolve(pl,px,py);}

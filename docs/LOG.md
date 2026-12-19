@@ -4,6 +4,10 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · K76 Paket 4: Lesbarkeit
+- Eine Kennzeichnung für Benutzbares (Lichtring, nah Name und Aktion auf dunkler Plakette): Truhe, Arena, Wellenkreis, Fundort, Elementkugel, Ausrüstung, Weg nach unten. Pfeile am Bildrand nur für den offenen Weg nach unten und das Bosstor (Pfeil an der Figur entfernt). Roter Bogen am Rand zur Richtung eines Treffers, unter 30 % Leben roter pulsierender Rand mit Herzschlag.
+- `scripts/hud_cues` neu; `hud`, `map_events`, `world_progression`, `map_markers`, `elements`, `gameplay`, `boss_combat`, `foe_heavy`, `ObjectController` Step und Draw_73, `feature_harness`, `effect_exceptions.json`. → [[Spielgefühl]]
+
 ### 2026-12-19 · Claude · K76 Paket 3 entfällt
 - Nutzer: keine Kamera-Vorausschau, die Kamera bleibt fest auf der Figur; das Wackeln aus Paket 2 bleibt. Soll, DECISIONS, Roadmap und HANDOFF angepasst, kein Code (`docs/Design/Kampf & Begegnungen.md`, `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md`).
 
@@ -143,7 +147,3 @@ updated: 2026-12-19
 ### 2026-12-17 · Claude · Push am Ende jedes Auftrags
 - Nutzer: Push am Ende jedes Auftrags, wenn alle gelaufenen Tests bestanden sind; erster Push seit 05.12. (169 Commits auf `entwicklung`).
 - Dateien: `AGENTS.md`, `.claude/agents/qa.md`, `.codex/agents/qa.toml`, [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-17 · Claude · Alle sieben Elemente fallen wieder
-- Korrektur des Nutzers zu Teil 2: K57 gilt wieder (eigene etwa 80 %, übrige etwa 20 %, Eliten fremd). Nur die Hauptelemente jedes Levels und die Elemente seiner Bosse müssen reagieren; die Level-Suite prüft nur sie. Neue Hauptelemente bleiben.
-- Dateien: `scripts/elements`, `scripts/level_worlds` (Kommentar), `tests/level_harness.gml`, `tests/feature_harness.gml`, [[Progression & Builds]], [[Elemente]], [[Level & Welten]], [[DECISIONS]], [[HANDOFF]].

@@ -284,6 +284,7 @@ function player_receive_damage(_pl,_amount,_height="ground",_floor=0,_src="Treff
     fg_sfx("player_hit");
     // K76: every hit shakes a little, a heavy one (an elite's blow or jump, a boss's single blow: floor 20 % and more, or a
     // fifth of the life) stops the picture briefly (scripts/game_feel)
+    hc_hurt_add(_pl); // K76: a red arc at the screen edge toward the hit (scripts/hud_cues)
     var hit_share=taken/max(1,_pl.max_hp);gf_shake_add(min(.6,(_floor>0 ? .2 : 0)+hit_share*1.5));if(_floor>=.2 || hit_share>=.2)gf_freeze(.05); // ticks of poison or mist (floor 0, small) stay still
     _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2; _pl.hurt_blink=PLAYER_HURT_BLINK; // the figure blinks red (ObjectPlayer Draw)
     // Ordinary hits do not grant global invulnerability; attackers own their cooldown.
