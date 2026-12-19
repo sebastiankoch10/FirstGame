@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-18
+updated: 2026-12-19
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 18.12.2026** · Branch `entwicklung`. K75 (Oberfläche) ist gebaut, Abnahme offen. Fremde Änderungen von Codex am Feuerball, der Projektdatei und Testberichten getrennt lassen.
+**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung`. K75 (Oberfläche) ist gebaut, Abnahme offen. Fremde Änderungen von Codex am Feuerball, der Projektdatei und Testberichten getrennt lassen.
 
 ## Übergabe an Codex · Fähigkeiten zuerst
 Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegner-Sprites auf Wunsch des Nutzers zurückgestellt. Keine Balancing-Änderung.
@@ -27,7 +27,7 @@ Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegne
 - K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.
 - K71 Elemente und Ausrüstung umgesetzt 18.12.: Partikel aller Elemente gleich oft, Kugeln als Aufladung (Boss zufällig, Ereignis eins aus drei), Ausrüstung selten und nur mit Build-Eigenschaften. Offen [[Bugs & Ideen]] K71.
 - K72 Reaktionen, Fusionen, Wahlränge umgesetzt 18.12.: alle 21 Paare (neu Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis), Wahlränge 3/6/9 je Form und je Fusion, Fusionsränge 1–9, Testraum Fusion und A/B. Offen [[Bugs & Ideen]] K72.
-- K73 Karten, Etagen, Ereignisse umgesetzt 18.12.: erzeugte Karten im echten Spiel (3 × 3 Zonen, Wege, Bossplatz des Grundrisses), Arenen mit Miniboss, Wellenkreise, Weg zur nächsten Etage, Karte und Minimap ([[Karten & Etagen]]). Offen [[Bugs & Ideen]] K73.
+- K73 Karten, Etagen, Ereignisse umgesetzt 18.12.: erzeugte Karten im echten Spiel (3 × 3 Zonen, Wege, Bossplatz des Grundrisses), Arenen mit Miniboss, Wellenkreise, Weg zur nächsten Etage, Karte und Minimap ([[Karten & Etagen]]); Weg nach unten seit 19.12. mit Pfeil, Schrift und Ring (war nicht zu finden). Offen [[Bugs & Ideen]] K73.
 - K74 Musik und Fortsetzen umgesetzt 18.12.: acht Stücke von Kevin MacLeod (CC BY 4.0, Abspann „Musik und Lizenzen“): Titel, je Welt, zwei Bossthemen im Wechsel, Endboss; alte Musik entfernt. „Spiel fortsetzen“ über „Neues Spiel“, der Lauf wird je Spielstand gespeichert ([[Spielstände & Titelmenü]]). Offen [[Bugs & Ideen]] K74.
 
 ## Stand der letzten Aufträge

@@ -146,10 +146,11 @@ function mev_portal_step(_M,_dt) {
     if(!_M.portal_open && mev_tasks_done()) {
         _M.portal_open=true;P.found=true;
         array_push(global.w3.lights,[4,P.x,P.y-8,80]); // the arch glows (violet light of the kit's colours)
-        feedback_toast_add("Die Aufgaben sind erledigt: der Weg zur naechsten Etage ist offen",make_color_rgb(210,180,255));fg_sfx("spell_upgrade");
+        feedback_toast_add("Der Weg zur naechsten Etage ist offen: folge dem violetten Pfeil",make_color_rgb(210,180,255));fg_sfx("spell_upgrade");
     }
     if(!_M.portal_open)return;
-    _M.pulse-=_dt;if(_M.pulse<=0){_M.pulse=.7;light_pulse(P.x,P.y-30,190,make_color_rgb(190,140,255),.55,.7);}
+    // overlapping pulses: a steady violet glow in the arch that reads from afar (19.12.2026, it was too faint to find)
+    _M.pulse-=_dt;if(_M.pulse<=0){_M.pulse=.35;light_pulse(P.x,P.y-30,250,make_color_rgb(190,140,255),.9,.8);}
     if(d>c.portal_radius){_M.portal_t=max(0,_M.portal_t-_dt*2);return;}
     if(instance_exists(ObjectBossMonster) || dwp_state().phase!="open"){if(_M.msg_t<=0)mev_msg(_M,"Der Weg nach unten ist versperrt, solange ein Boss lebt.",3);_M.portal_t=0;return;}
     _M.portal_t+=_dt;
@@ -204,6 +205,30 @@ function mev_hud_draw() {
     uk_diamond(x0+w1+18,yy,5,uk_hex($f6dc9a),1,1,uk_hex($120e12),1,uk_hex($b98e47));
     uk_textm_sh(x0+w1+36,yy,t2,UKF_SERIFB,15,c2,1,0,.12);
     if(M.msg_t>0)hud_band(hud_stack_y()+(variable_global_exists("toasts") ? array_length(global.toasts) : 0)*46,M.msg,uk_hex($eecf85),clamp(M.msg_t/.3,0,1)); // below the stack of messages
+    uk_end();
+    mev_portal_hint_draw(M);
+}
+/// The way down while it is open (19.12.2026, players did not find the arch): out of view an arrow in its violet at the
+/// edge of the screen (the arrows of the map markers) with the word ABSTIEG behind it; in view its name on the ground
+/// before the arch and, while the hero stands in it, a ring at his feet that fills over the seconds to the next stage.
+function mev_portal_hint_draw(_M) {
+    var P=_M.portal;if(!is_struct(P) || !_M.portal_open || !instance_exists(ObjectPlayer))return;
+    var col=uk_hex($b48cff),S=map_marker_screen(),pl=ObjectPlayer,H=map_marker_gui(pl.x,pl.y),q=map_marker_gui(P.x,P.y);
+    if(!(q[2] && q[0]>=S.l && q[0]<=S.r && q[1]>=S.t && q[1]<=S.b)) {
+        var px=clamp(H[0],S.l+1,S.r-1),py=clamp(H[1],S.t+1,S.b-1),a=q[2] ? point_direction(px,py,q[0],q[1]) : point_direction(pl.x,pl.y,P.x,P.y);
+        var dx=lengthdir_x(1,a),dy=lengthdir_y(1,a),t=map_marker_edge(px,py,dx,dy,S);
+        map_marker_arrow(px+dx*t,py+dy*t,a,col);
+        uk_begin(true);uk_textm_sh(px+dx*(t-62),py+dy*(t-62),"ABSTIEG",UKF_SERIFB,11,col,1,1,.14);uk_end();
+        draw_set_alpha(1);draw_set_colour(c_white);
+        return;
+    }
+    var f=clamp(_M.portal_t/mev_config().portal_seconds,0,1);
+    uk_begin(true);
+    var w=max(uk_text_w("WEG NACH UNTEN",UKF_SERIFB,13,.14),uk_text_w("hineintreten",UKF_BODY,11))+28; // a dark plate: the arch lights the ground violet
+    uk_panel(q[0]-w*.5,q[1]+12,w,42,8,uk_hex($100c16),.82,1,col,.55);
+    uk_textm_sh(q[0],q[1]+25,"WEG NACH UNTEN",UKF_SERIFB,13,col,1,1,.14);
+    uk_textm_sh(q[0],q[1]+42,"hineintreten",UKF_BODY,11,uk_hex($e9dcc0),1,1);
+    if(f>0){uk_ring(H[0],H[1],24,3,c_black,.45);uk_ring(H[0],H[1],24,3,col,1,0,f);}
     uk_end();
 }
 /// Found events and the way down as icons of the world map and the minimap (world_map_icon kinds).
