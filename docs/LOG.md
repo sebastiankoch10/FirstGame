@@ -4,6 +4,9 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · K76 Paket 3 entfällt
+- Nutzer: keine Kamera-Vorausschau, die Kamera bleibt fest auf der Figur; das Wackeln aus Paket 2 bleibt. Soll, DECISIONS, Roadmap und HANDOFF angepasst, kein Code (`docs/Design/Kampf & Begegnungen.md`, `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md`).
+
 ### 2026-12-19 · Claude · K76 Paket 2: Treffergefühl
 - Trefferpause für alle Klassen, für Krits und schwere Zaubertreffer länger, Zucken in Schlagrichtung ohne Rückstoß; Kurzstopp bis 60 ms bei Elite, Boss und schwerem Treffer am Spieler; ein Bildschirmwackeln mit Obergrenze und Einstellung; besiegte Gegner kippen weg; Töne für Krit, Kill und Elite, steigende Tonhöhe beim Aufsammeln (`game_feel` neu, `combat_feedback`, `audio_manager`, `gameplay`, `spell`, `boss_combat`, `world3d`, Steps der Weltobjekte).
 - Eine Einstellungsliste für Titel, Pause und Optionen (`settings_list` neu, `gameplay`, `menu_v3`, `title_menu`). Tests in `feature_harness`, `visual_harness`; `world_harness` hebt den Kurzstopp nach einem Bosstod im Test auf. → [[Spielgefühl]], [[Speichern & Einstellungen]]
@@ -144,7 +147,3 @@ updated: 2026-12-19
 ### 2026-12-17 · Claude · Alle sieben Elemente fallen wieder
 - Korrektur des Nutzers zu Teil 2: K57 gilt wieder (eigene etwa 80 %, übrige etwa 20 %, Eliten fremd). Nur die Hauptelemente jedes Levels und die Elemente seiner Bosse müssen reagieren; die Level-Suite prüft nur sie. Neue Hauptelemente bleiben.
 - Dateien: `scripts/elements`, `scripts/level_worlds` (Kommentar), `tests/level_harness.gml`, `tests/feature_harness.gml`, [[Progression & Builds]], [[Elemente]], [[Level & Welten]], [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-17 · Claude · Samurai: drei Schwertkreise statt zehn
-- Das Finale der Samurai legt nach dem Rundumschnitt drei Schwertkreise in gut einer Sekunde statt zehn in 5 s; Schaden je Kreis unverändert. Texte im Talentfenster und in der Hitliste angepasst.
-- Dateien: `scripts/samurai_heavy`, `scripts/talents`, `scripts/class_weapons`, `tests/feature_harness.gml`, [[Klassen]], [[Progression & Builds]], [[Klassen & Startwaffen]], [[DECISIONS]].
