@@ -37,6 +37,8 @@ updated: 2026-12-19
 
 - **2026-12-18 · K68.** Die Bildüberarbeitung übernimmt die offenen Schildkanten, gefüllten Flächen, Schatten und neuen Körper aus der Rückmeldung vom 15.12. Der Durchschlag des Feuerballs bleibt als eigenständige Spielregel außerhalb dieses Gestaltungsauftrags. → [[Formen & Elemente]], [[Techniken & Farben]].
 
+- **2026-12-15 · K68 · Rückmeldung zur Spielaufnahme (Nutzer).** Gefüllte Wirkflächen und Schatten ersetzen leere Kreise, offene Schildkanten die Hüllen. Alle Grundformen erhalten mehr Gewicht, Begleiter wachsen etwas. Der Feuerball durchschlägt ab Rang 1 die Gegnerreihe. Ab Rang 6 bleibt die größere Explosion. Das ersetzt den späteren Beginn des Durchschlags und die Wirbelsäule des Sonnenurteils. → [[Fähigkeiten, VFX & Audio]], [[Formen & Elemente]], [[Techniken & Farben]].
+
 - **2026-12-15 · K68 · Alle Spielerfähigkeiten (Nutzer).** Codex gestaltet und integriert 3D-Rezepte für alle 120 Fähigkeiten. Das ersetzt die Begrenzung auf Ausgabe 01 und den Halt nach der Dreierprobe aus der Übergabe. Für die Spielerfähigkeiten entfallen die Beschränkung auf Pixel-Effekte vom 06.12., die Pflicht zu Pixelquadraten aus K67 sowie Claudes alleiniger Einbau der Techniken vom 09.12. Die Bilder zur Auswahl stammen künftig aus dem Spiel. → [[Formen & Elemente]] 1.
 - **2026-12-15 · K67 · Gemalte Fundstücke in jedem Level (Nutzer: „wieso? mach das“):** Truhe, Magnetkugel, Trank, Bombe und die Lichtpunkte der Elementwolken zeigen überall die gemalten Bilder der Probe-Lieferung. Das ersetzt den Wegfall aus der Zeile darunter; [[Visuelles Leitbild & Animation]] 4.5 hatte die Fundstücke ausdrücklich im Umfang. Die Zauberpartikel bleiben Pixelquadrate, die Ausrüstung bleibt ausgenommen.
 

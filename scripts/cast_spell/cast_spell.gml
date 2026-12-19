@@ -41,8 +41,20 @@ function cast_spell(_spell,_target=undefined) {
             p.owner=pl; p.direction=dir; p.image_angle=dir; p.damage=v.damage*(aim_k<1 ? .7 : 1); p.spell_id=sid;
             p.projectile_speed=d.projectile_speed; p.lifetime=ceil(v.range/p.projectile_speed);
             p.burn_time=round(d.ignite_time); p.burn_dps=d.ignite_dps*(1+pl.fire_bonus);
-            // from rank 6: flies through normal enemies to the place it was aimed at and bursts there
-            if(v.pierce){p.pierce=true;p.lifetime=max(4,ceil(point_distance(p.x,p.y,aim_t.x,aim_t.y-10)/p.projectile_speed));}
+            // Auto-aim picks the nearest enemy. Let the shot reach the end of the same row.
+            if(v.pierce){
+                p.pierce=true;
+                var ux=lengthdir_x(1,dir),uy=lengthdir_y(1,dir),sx=p.x,sy=p.y;
+                var reach=point_distance(sx,sy,aim_t.x,aim_t.y-10),limit=v.range,half_w=FIREBALL_CONTACT_RADIUS;
+                with(ObjectMonster){
+                    if(hp<=0)continue;
+                    var dx=x-sx,dy=y-10-sy,along=ux*dx+uy*dy;
+                    if(along<=reach || along>limit)continue;
+                    var span=half_w+.5*(abs(uy)*(bbox_right-bbox_left)+abs(ux)*(bbox_bottom-bbox_top));
+                    if(abs(ux*dy-uy*dx)<=span)reach=along;
+                }
+                p.lifetime=min(p.lifetime,max(4,ceil(reach/p.projectile_speed)));
+            }
             p.explosion_radius=v.radius*aim_k; // exact wording: telemetry anchor (QA/tools/telemetry_injections.py)
         }
         }

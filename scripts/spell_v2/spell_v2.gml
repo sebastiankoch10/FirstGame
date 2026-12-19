@@ -44,7 +44,7 @@ function spell_v2_values(_sid,_level) {
         if(variable_struct_exists(fin,"splash"))splash=fin.splash*hi;if(variable_struct_exists(fin,"spread"))spread=fin.spread>0;}
     return fmc_values(_sid,{damage:round(damage*fd*spell_hi_k(d,lv)),cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
         duration:d.duration+(lv-1)*.10,range:_sid==SPELL.FIREBALL ? d.projectile_speed*d.projectile_lifetime : d.target_range,
-        radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:pierce,splash:splash,spread:spread,
+        radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:(_sid==SPELL.FIREBALL || pierce),splash:splash,spread:spread,
         chain_targets:_sid==SPELL.LIGHTNING ? d.chain_base+floor((lv-1)/3)+fchain : 0,
         chain_range:(d.chain_range+(lv-1)*4)*fr,stages:d.base_count+floor((lv-1)/d.count_every)+fhits+equipment_form_extra(_sid),element:d.element}); // +1 of the equipment (K71); the choice ranks of the forms (K72, fmc_values)
 }

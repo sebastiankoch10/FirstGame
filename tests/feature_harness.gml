@@ -1009,7 +1009,7 @@ function ft_controller_tick() {
             {
                 var v6=spell_values(103,5),v9=spell_values(103,6),n6=spell_values(104,5),n9=spell_values(104,6),fb6=spell_values(101,5),fb7=spell_values(101,6),fb9=spell_values(101,9);
                 ft_check(v9.chain_targets>=v6.chain_targets+20 && v9.chain_range>=v6.chain_range*1.8 && v9.splash>0 && v6.splash==0,"Kettenblitz rank 6 jumps much further and more often and strikes the area at every target ("+string(v6.chain_targets)+" -> "+string(v9.chain_targets)+" targets, "+string(round(v6.chain_range))+" -> "+string(round(v9.chain_range))+" px, splash "+string(v9.splash)+")");
-                ft_check(!fb6.pierce && fb7.pierce && fb9.pierce && fb7.radius>fb6.radius*2,"Feuerball pierces from rank 6 on and bursts much wider ("+string(round(fb6.radius))+" -> "+string(round(fb7.radius))+" px)");
+                ft_check(spell_values(101,1).pierce && fb6.pierce && fb7.pierce && fb9.pierce && fb7.radius>fb6.radius*2,"Feuerball pierces from rank 1 and bursts much wider at rank 6 ("+string(round(fb6.radius))+" -> "+string(round(fb7.radius))+" px)");
                 var half=pi*n9.radius*n9.radius/(960*540);
                 ft_check(half>=.45 && half<=.7,"Frostnova rank 6 covers about half the screen ("+string(round(n6.radius))+" -> "+string(round(n9.radius))+" px, "+string(round(half*100))+" % of 960x540)");
                 ft_check(spell_values(113,6).stages>=spell_values(113,5).stages+10 && spell_values(113,6).spread && !spell_values(113,5).spread && spell_values(118,6).radius>spell_values(118,5).radius*1.6 && spell_values(114,6).radius>spell_values(114,5).radius*1.8,"Sternenfall (whole screen), Sonnenurteil and Gravitationsbrunnen take their big step at rank 6");
@@ -1039,14 +1039,17 @@ function ft_controller_tick() {
                     ft_check(bk<1 && abs(spell_boss_factor(103)-bk/(GetSpellData(103).final.damage*hk))<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6 ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
                     with(bb)instance_destroy();boss_cleanup(bb);
                 }
-                // piercing fireball: four enemies in a row before the target, every one is burnt
-                global.active_spells[0].level=9;global.active_spells[0].cooldown_timer=0;var row=[];for(var ri=0;ri<5;ri++)array_push(row,ft_spawn_dummy(pl.x+80+ri*60,pl.y));
-                cast_spell(global.active_spells[0],row[4]);
-                var ball=instance_exists(ObjectFireball) ? instance_find(ObjectFireball,instance_number(ObjectFireball)-1) : noone,flew=0;
-                repeat(90){if(!instance_exists(ball))break;with(ball)spell_projectile_step();flew++;}
-                var burnt=0;for(var ri=0;ri<5;ri++)if(row[ri].hp<row[ri].max_hp)burnt++;
-                ft_check(burnt==5 && !instance_exists(ball),"a Feuerball of rank 9 flies through four enemies, hits each and bursts at its target ("+string(burnt)+" of 5 hit, "+string(flew)+" steps)");
-                for(var ri=0;ri<5;ri++)with(row[ri])instance_destroy();with(ObjectFireball)instance_destroy();
+                // Test automatic aim at the first enemy as well as manual aim at the last one.
+                for(var test_rank=1;test_rank<=9;test_rank+=8){
+                    global.active_spells[0].level=test_rank;global.active_spells[0].cooldown_timer=0;
+                    var row=[];for(var ri=0;ri<5;ri++)array_push(row,ft_spawn_dummy(pl.x+80+ri*60,pl.y));
+                    cast_spell(global.active_spells[0],row[test_rank==1 ? 0 : 4]);
+                    var ball=instance_exists(ObjectFireball) ? instance_find(ObjectFireball,instance_number(ObjectFireball)-1) : noone,flew=0;
+                    repeat(90){if(!instance_exists(ball))break;with(ball)spell_projectile_step();flew++;}
+                    var burnt=0;for(var ri=0;ri<5;ri++)if(row[ri].hp<row[ri].max_hp)burnt++;
+                    ft_check(burnt==5 && !instance_exists(ball) && flew>18,"Feuerball rank "+string(test_rank)+" crosses the row ("+string(burnt)+" of 5 hit, "+string(flew)+" steps)");
+                    for(var ri=0;ri<5;ri++)with(row[ri])instance_destroy();with(ObjectFireball)instance_destroy();
+                }
                 global.active_spells[0].level=1;global.active_spells[1].level=1;global.active_spells[0].cooldown_timer=0;
                 global.round_seconds=keep_t;global.monster_hp_multiplier=keep_hp;global.current_level=keep_lv;pl.crit_chance=keep_crit;apply_passives(pl);
             }

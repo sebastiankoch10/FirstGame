@@ -155,9 +155,10 @@ function feedback_draw() {
     if(w3)w3_ground();
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }
+#macro FIREBALL_CONTACT_RADIUS 18
 function projectile_setup() {
     hit_targets=[];hit_done=false;damage_radius=20;visual_width=104;visual_height=104;
-    if(object_index==ObjectFireball) {damage_radius=18;visual_width=84;visual_height=84;}
+    if(object_index==ObjectFireball) {damage_radius=FIREBALL_CONTACT_RADIUS;visual_width=84;visual_height=84;}
     speed=0;
 }
 function projectile_draw() {

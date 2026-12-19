@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Zauber & Passiva
 
@@ -252,7 +252,7 @@ updated: 2026-12-18
 - Katalogfeld `final` je Pool-Zauber (`tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`): `area`, `range`, `damage` als Faktoren, `chain` und `hits` als Zusatz, `pierce`, seit 01.12. `splash` (Flächentreffer des Kettenblitzes an jedem Ziel, 60 %, nur normale Gegner, `cast_chain_lightning(…, _splash)` in `scripts/gameplay_polish`) und `spread` (Sternenfall auf die Gegner im ganzen Bild: `f.points`, `f.gap` in `spell_v2_cast` / `spell_v2_step`).
 - `spell_final_share(d, Stufe)` (0 bis Rang 5, ab Rang 6 ganz), ausgewertet in `spell_v2_values` (Radius, Kettenziele, Sprungweite, Splitter, `pierce`, `splash`, `spread`). `vfx_band` gibt ab Rang 6 die stärkste Stufe.
 - `spell_boss_factor(sid)` in `apply_attack_damage`: Bosse nehmen je Wirken den Schaden ohne den großen Sprung.
-- Feuerball durchdringend: `spell_fireball_pierce_hit`, `spell_fireball_explode` (`scripts/spell`); Endpunkt ist das Ziel beim Wirken (`cast_spell`).
+- **Feuerball ab Rang 1.** `spell_v2_values` aktiviert Durchschlag. `cast_spell` sucht beim Wirken den letzten lebenden Gegner im Flugkorridor je Schuss. Flugkorridor und `projectile_setup` verwenden dieselbe Konstante `FIREBALL_CONTACT_RADIUS` aus `combat_feedback`. Das vermeidet einen Zugriff auf noch fehlende Projektilfelder beim Beenden des Spiels. Die Lebenszeit bleibt durch die Reichweite begrenzt. `spell_projectile_step` zählt mit `hit_targets` jeden direkten Kontakt einmal. Die Explosion am Ende, am Boss oder am Hindernis bleibt ein eigener Flächentreffer. Rang 6 vergrößert den Radius. Der alte Wahlschlüssel `pierce` heißt im Spiel „Grossbrand“.
 - Icons: `icon_ab_<id>` mit drei Bildern je Stufenband (`spell_ui_icon`).
 
 ## Rang 9 (seit 05.12. ohne Haki-Stufe)

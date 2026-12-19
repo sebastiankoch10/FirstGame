@@ -7,7 +7,7 @@
     "implemented": true,
     "mechanic": "projectile",
     "element": 1,
-    "desc": "Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius. Ab Rang 6 fliegt er durch normale Gegner hindurch, trifft jeden auf seinem Weg und explodiert viel groesser.",
+    "desc": "Ein Feuerball durchschlaegt normale Gegner und explodiert am Ende der Reihe, an einem Boss oder an einem Hindernis. Ab Rang 6 ist die Explosion viel groesser.",
     "base_damage": 142,
     "scaling": {
       "power": 9.818,

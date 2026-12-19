@@ -131,8 +131,7 @@ function spell_fireball_explode(_projectile,_x,_y) {
     var band=vfx_spell_band(sid);fxp_impact(_x,_y,1,.45+.27*band);if(band>=2){fx_scene_tint(make_color_rgb(255,160,80),.1,.25);fx_aberration(1.2,.12);}
     spell_fireball_variants(_x,_y,_projectile.explosion_radius,_projectile.damage); // choice ranks (scripts/spell_variants)
 }
-/// A piercing fireball (ranks 7-9, user order 29.11.2026) flies through normal enemies and burns each one it touches
-/// once; it explodes at its end point (the place it was aimed at), at an obstacle or at a boss.
+/// Normal enemies take one contact hit at every rank. The final explosion is a separate area hit.
 function spell_fireball_pierce_hit(_projectile,_target,_x,_y) {
     var touched=_projectile.hit_targets;array_push(touched,_target.id); // worded differently from spell_projectile_hit: that line is a telemetry anchor
     apply_attack_damage(_target,_projectile.damage,_projectile.owner,SPELL.FIREBALL);
@@ -159,7 +158,7 @@ function spell_projectile_step() {
         if(x<0 || y<0 || x>room_width || y>room_height){ds_list_destroy(hits);instance_destroy();return;}
     }
     ds_list_destroy(hits);lifetime--;
-    if(lifetime<=0 && fire_pierce){fg_sfx("explosion");spell_fireball_explode(id,x,y);} // a piercing fireball bursts where it was aimed
+    if(lifetime<=0 && fire_pierce){fg_sfx("explosion");spell_fireball_explode(id,x,y);} // end of the enemy row
     if(lifetime<=0)instance_destroy();depth=-y; // exact wording: telemetry anchor (QA/tools/telemetry_injections.py)
     spell_vfx_trail(x,y,direction,spell_id==SPELL.FIREBALL ? "fire" : projectile_kind);
     fx_projectile_trail(id); // graphics overhaul: element trail of every projectile (fx_world)

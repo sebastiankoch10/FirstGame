@@ -1,6 +1,6 @@
 ---
 tags: [design, formen, elemente, faehigkeiten, reaktionen]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Formen & Elemente
 
@@ -40,7 +40,7 @@ Ein einzelnes Ding fliegt auf ein Ziel.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
 | ohne | **Spürklinge** | Die Klinge sucht sich den stärksten Gegner im Bild und fliegt in Kurven an den kleinen vorbei. Für Eliten und Bosse. | gebaut 13.12. (B) |
-| Feuer | **Feuerball** | Fliegt schwer in die dichteste Gruppe und platzt dort; die Glut brennt kurz am Boden. | gebaut, bleibt |
+| Feuer | **Feuerball** | Die große Glutkugel fliegt ab dem ersten Rang durch normale Gegner und explodiert am Ende der Reihe, bei Bosskontakt oder an einem Hindernis. | gebaut, bleibt |
 | Eis | **Eisblume** | Das Geschoss schlägt am Ziel ein und wächst dort zu einer Eisblume. Sie bleibt stehen, bremst alle in ihrer Nähe und zerspringt, wenn ein Gegner hineinläuft. | gebaut 13.12. (C) |
 | Blitz | **Donnerkeil** | Kein Flug: Ein einzelner Blitz fährt sofort aus dem Himmel in den stärksten Gegner und betäubt ihn. Ein Schuss, ein harter Treffer. | gebaut 13.12. (B) |
 | Wind | **Rammwind** | Ein Luftstoß packt den ersten Gegner und schleudert ihn nach hinten durch die Horde. Der Gegner selbst wird zum Geschoss. | gebaut 13.12. (A) |

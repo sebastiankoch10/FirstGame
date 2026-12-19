@@ -29,7 +29,7 @@ ACTIVE=[
 FINAL_NONE=dict(area=1,range=1,damage=1,chain=0,hits=0,pierce=0,splash=0,spread=0)
 POOL_ACTIVE={
  101:dict(title='Feuerball',base_damage=42,cooldown=180,explosion_radius=72,power=2.9,final=dict(FINAL_NONE,area=2.6,pierce=1),
-  desc='Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius. Ab Rang 6 fliegt er durch normale Gegner hindurch, trifft jeden auf seinem Weg und explodiert viel groesser.'),
+  desc='Ein Feuerball durchschlaegt normale Gegner und explodiert am Ende der Reihe, an einem Boss oder an einem Hindernis. Ab Rang 6 ist die Explosion viel groesser.'),
  103:dict(title='Kettenblitz',base_damage=60,cooldown=210,chain_base=6,chain_range=190,power=3.3,final=dict(FINAL_NONE,chain=24,range=2.0,damage=1.5,splash=70), # damage: measured 29.11.2026, rank 9 at hero level 45-52 must fell a skeleton warrior of minute 25-30 (214-242 hp)
   desc='Ein Einschlag springt durch viele verschiedene Gegner und schockt sie. Ab Rang 6 springt er viel weiter durch rund dreissig Gegner und schlaegt an jedem in die Flaeche.'),
  104:dict(title='Frostnova',base_damage=45,cooldown=360,explosion_radius=165,power=1.9,slow_factor=.35,slow_time=150,freeze_time=.8,final=dict(FINAL_NONE,area=1.6),

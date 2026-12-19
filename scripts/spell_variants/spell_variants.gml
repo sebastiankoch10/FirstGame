@@ -9,7 +9,7 @@ function spell_variant_defs(_sid,_own=false) { // _own: only the rows of the abi
         D={};
         // actives (pool since 28.11.)
         D[$ "101"]=[["ground","Glutboden","Die Explosion laesst 3 s brennenden Boden zurueck.","twins","Zwillinge","Zwei kleinere Kugeln auf die zwei dichtesten Gruppen."],
-                    ["pierce","Durchschlag","Fliegt durch alle Gegner und explodiert am Ziel riesig.","meteor","Meteor","Faellt vom Himmel: groesster Radius, normale Gegner taumeln."],
+                    ["pierce","Grossbrand","Der Feuerball explodiert am Ende der Gegnerreihe in einem viel groesseren Bereich.","meteor","Meteor","Faellt vom Himmel: groesster Radius, normale Gegner taumeln."],
                     ["core","Glutkern","Nach der Explosion springen drei kleine Kugeln zu nahen Gruppen.","sun","Kleine Sonne","Die Kugel bleibt 3 s als Sonne stehen, zieht Gegner an und brennt sie."]];
         D[$ "103"]=[["fork","Gabelung","Jeder Sprung teilt sich einmal: mehr Ziele, weniger Schaden je Ziel.","ladder","Leiter","Springt zuerst auf brennende, verlangsamte oder markierte Gegner und trifft sie doppelt."],
                     ["net","Sturmnetz","Etwa 30 Ziele, doppelte Sprungweite, an jedem Ziel ein Flaechentreffer.","cell","Gewitterzelle","Eine Wolke ueber der dichtesten Gruppe wirft 4 s lang Blitze."],

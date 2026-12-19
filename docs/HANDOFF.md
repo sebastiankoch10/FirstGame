@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-19
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung`. K75 (Oberfläche) ist gebaut, Abnahme offen. Fremde Änderungen von Codex am Feuerball, der Projektdatei und Testberichten getrennt lassen.
+**Zuletzt dran: Codex, 19.12.2026** · Branch `entwicklung`. K75 (Oberfläche) ist gebaut, Abnahme offen. K68 Feuerball vom 15.12. abgeschlossen. Projektdatei und Testberichte getrennt lassen.
 
 ## Übergabe an Codex · Fähigkeiten zuerst
 Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegner-Sprites auf Wunsch des Nutzers zurückgestellt. Keine Balancing-Änderung.
@@ -21,7 +21,7 @@ Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegne
 - Fertig 18.12. in fünf Paketen und Aufräumen: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD nach B; Stufenaufstieg, Titel, Pause, Laufende, Kugelwahl, Ziehmenü, Weltkarte, Testmodus, Review-Center nach C, das Spiel dahinter weichgezeichnet. Alte Menüs zeichnen über `mv3_*` dunkel, ihre Schrift kommt aus dem Baukasten → [[UI, HUD & Menüs]]. Aufnahmen aller Bildschirme: `run_native_harness.py uik75` → [[Tests & QA]].
 - Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel, Reste in Codex-Dateien nach dessen Commit → [[Bugs & Ideen]] K75.
 - **Nächster Auftrag K76 Spielgefühl (Plan abgenickt 19.12.):** in einer neuen Sitzung, sobald Codex committet hat; dazu Einbau seiner offenen Lieferungen → [[Roadmap & Vertical Slice]] K76.
-- Für Codex (offene Änderungen): `player_body_draw` in `player_looks` liest jetzt `visual_action_now` / `input_moving` statt der Step-Lokalen (Absturz behoben, Claude 18.12., bitte so mitcommitten); `scripts/cast_spell` liest `ObjectFireball.damage_radius` vor dem Setzen, `review` scheitert daran → [[Bugs & Ideen]] K68.
+- Feuerball durchschlägt ab Rang 1 die Gegnerreihe. Kontaktradius gemeinsam in `combat_feedback` und `cast_spell`. `feature` (1.581) und `review` (23) PASS. Claudes `visual_action_now` und `input_moving` gehören in den anschließenden Einbau der Samurai.
 
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])
 - K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.
