@@ -10,7 +10,8 @@ function settings_rows() {
         ["Ton im Hintergrund",global.audio_background ? "Ein" : "Aus","background"],
         ["Effektqualitaet",string_delete(vfx_quality_label(),1,2),"quality"],
         ["Lichtblitze",string_delete(light_flash_label(),1,2),"flashes"],
-        ["Bildschirmwackeln",gf_shake_label(),"shake"]
+        ["Bildschirmwackeln",gf_shake_label(),"shake"],
+        ["Schadenszahlen",gf_dmg_label(),"numbers"]
     ];
 }
 function settings_count() {return array_length(settings_rows());}
@@ -26,6 +27,7 @@ function settings_change(_key) {
         case "quality":vfx_quality_cycle();break;
         case "flashes":light_flash_toggle();break;
         case "shake":gf_shake_cycle();break;
+        case "numbers":gf_dmg_cycle();break;
     }
 }
 /// Row _i of the list (index of the menus).

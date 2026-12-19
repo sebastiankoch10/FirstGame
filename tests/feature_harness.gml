@@ -129,13 +129,18 @@ function ft_controller_tick() {
             ft_check(json_stringify(pv3_values(aw_p,9))==aw_v8 && tech_row(9)==tech_row(6) && asset_get_index("spr_tech_haki_n")<0,"a passive on rank 9 works with its rank-9 values only; rank 9 shows the form of rank 6, no Haki ring");
             // damage numbers stay readable (visual-qa 09.12.2026: two 22 read as "222", numbers on the health bar): two at
             // once on one target stand a line apart above its health bar, a flurry adds up instead of covering the field
-            var dn=ft_spawn_dummy(pl.x+200,pl.y+80),dn_keep=global.damage_labels;global.damage_labels=[];
+            var dn=ft_spawn_dummy(pl.x+200,pl.y+80),dn_keep=global.damage_labels,dn_mode=gf_dmg_mode();global.damage_labels=[];global.gf_dmg_lv=0; // "Alle" (K76)
             damage_number_add(dn,22,0);damage_number_add(dn,22,0);
             var dn_a=global.damage_labels[0],dn_b=global.damage_labels[1],dn_gap=damage_label_y(dn_a)-damage_label_y(dn_b);
             repeat(20)damage_number_add(dn,5,0);
             var dn_n=array_length(global.damage_labels),dn_sum=0;for(var di=0;di<dn_n;di++)dn_sum+=global.damage_labels[di].amount;
             ft_check(dn_gap>=DMG_LINE && dn_a.y<dn.y-40*dn.monster_scale-2 && dn_n<=1+DMG_STACK/DMG_LINE && dn_sum==144,"damage numbers on one target: two at once stand a line apart above its health bar, a flurry adds up ("+string(dn_gap)+" px, "+string(dn_n)+" numbers, sum "+string(dn_sum)+")");
-            global.damage_labels=dn_keep;instance_destroy(dn);
+            // K76: "Zusammengefasst" adds the hits of one target into one number, a crit stays its own amber number; "Aus" adds none
+            global.damage_labels=[];global.gf_dmg_lv=1;damage_number_add(dn,22,0);damage_number_add(dn,22,0);damage_number_add(dn,30,0,false,true);
+            var dn_sum1=array_length(global.damage_labels)==2 && global.damage_labels[0].amount==44 && global.damage_labels[1].crit && global.damage_labels[1].color==DMG_CRIT_COL;
+            global.damage_labels=[];global.gf_dmg_lv=2;damage_number_add(dn,22,0);var dn_off=array_length(global.damage_labels)==0;
+            ft_check(dn_sum1 && dn_off,"K76: summed-up damage numbers add per target, a crit stays its own amber number, Aus shows none");
+            global.gf_dmg_lv=dn_mode;global.damage_labels=dn_keep;instance_destroy(dn);
             // K4 (1.12.2026): with everything awakened the levels go on, without a choice
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];
             var lv_a=global.current_level,nx_a=global.next_levelup_time;global.next_levelup_time=0;global.xp=global.xp_needed;
@@ -399,7 +404,7 @@ function ft_controller_tick() {
             if(global.ft_frame==33){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
             if(global.ft_frame==35)global.ft_shot="pause-spells-"+cls;
             if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
-            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==8 && mv3_option_rows()[7][0]=="Bildschirmwackeln","options tab lists the eight settings of the one list (K76: Bildschirmwackeln)");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
+            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==9 && mv3_option_rows()[7][0]=="Bildschirmwackeln" && mv3_option_rows()[8][0]=="Schadenszahlen","options tab lists the nine settings of the one list (K76: Bildschirmwackeln, Schadenszahlen)");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
             if(global.ft_frame==41)global.ft_press_key=vk_escape;
             if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;map_marker_add(pl.x+420,pl.y-260);map_marker_add(pl.x-500,pl.y+380);}
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
@@ -864,7 +869,7 @@ function ft_controller_tick() {
             var sh_lv=gf_shake_level();global.gf_shake_lv=2;gf_shake_add(3);var sh_cap=global.gf_shake.t==1;global.gf_shake.t=0;
             global.gf_shake_lv=0;gf_shake_add(.5);var sh_off=global.gf_shake.t==0;global.gf_shake_lv=sh_lv;
             ft_check(sh_cap && sh_off,"K76: the shake is capped at full trauma and silent when set to Aus");
-            var st=settings_rows(),st_ok=array_length(st)==8 && st[7][0]=="Bildschirmwackeln";for(var i=0;i<array_length(st);i++)if(st[i][1]=="" || string_pos(":",st[i][1])>0)st_ok=false;
+            var st=settings_rows(),st_ok=array_length(st)==9 && st[7][0]=="Bildschirmwackeln" && st[8][0]=="Schadenszahlen";for(var i=0;i<array_length(st);i++)if(st[i][1]=="" || string_pos(":",st[i][1])>0)st_ok=false;
             ft_check(st_ok && menu_labels("settings")[array_length(st)]=="Zurueck zum Titelbildschirm","K76: one settings list with values for title, pause and options");
             // --- K76 package 4: a hit on the hero leaves a red arc toward its source for a moment; low life beats
             global.hc_hurt=[];global.hc_hit_from=[pl.x+200,pl.y,current_time];hc_hurt_add(pl);

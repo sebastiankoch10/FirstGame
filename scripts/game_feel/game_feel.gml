@@ -6,6 +6,7 @@ global.gf_freeze_until=0;
 global.gf_shake={t:0,x:0,y:0};
 global.gf_corpses=[];
 global.gf_shake_lv=-1;
+global.gf_dmg_lv=-1;
 #macro GF_FREEZE_MAX .06   // the short stop of the whole picture never lasts longer than 60 ms
 #macro GF_SHAKE_MAX 10     // world units of the shake at full trauma ("Normal"; "Schwach" is half)
 #macro GF_SHAKE_DECAY 1.8  // trauma lost per second
@@ -28,6 +29,14 @@ function gf_shake_level() {
 }
 function gf_shake_cycle() {global.gf_shake_lv=(gf_shake_level()+2) mod 3;ini_open("firstgame_settings.ini");ini_write_real("Anzeige","wackeln",global.gf_shake_lv);ini_close();} // Normal -> Schwach -> Aus -> Normal
 function gf_shake_label() {return ["Aus","Schwach","Normal"][gf_shake_level()];}
+/// Damage numbers (K76): 0 all (each hit its own number), 1 summed up (default: the hits of one target add into one
+/// number for DMG_SUM s), 2 off. Stored in the ini [Anzeige] "schadenszahlen".
+function gf_dmg_mode() {
+    if(global.gf_dmg_lv<0){ini_open("firstgame_settings.ini");global.gf_dmg_lv=clamp(round(ini_read_real("Anzeige","schadenszahlen",1)),0,2);ini_close();}
+    return global.gf_dmg_lv;
+}
+function gf_dmg_cycle() {global.gf_dmg_lv=(gf_dmg_mode()+1) mod 3;ini_open("firstgame_settings.ini");ini_write_real("Anzeige","schadenszahlen",global.gf_dmg_lv);ini_close();}
+function gf_dmg_label() {return ["Alle","Zusammengefasst","Aus"][gf_dmg_mode()];}
 /// One shake for everything: sources add trauma, the sum never passes 1, so the picture never moves more than
 /// GF_SHAKE_MAX; the offset grows with trauma squared, so small hits barely move it.
 function gf_shake_add(_trauma) {if(gf_shake_level()<=0)return;var S=global.gf_shake;S.t=min(1,S.t+_trauma);}

@@ -416,13 +416,14 @@ function enemy_draw(_scale,_boss) {
     draw_sprite_ext(sprite_index,img,x+motion_dx,y+motion_dy,_scale/art*image_xscale*k,_scale/art*image_yscale*k,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : ((st && sd<0) ? element_tint(id) : c_white),1);
     if(art_px>0)paint_end();
     if(sh)shader_reset();
-    var w=_boss ? 76 : 38, h=_boss ? 8 : 5;
+    var w=self.elite ? 40 : 32, h=3;
     var yy=y-40*_scale;
     if(!_boss && hp<max_hp) { // once hurt, the bar stays (playtest 09.12.2026; it used to fade half a second after the last hit)
-    draw_set_color(make_color_rgb(9,14,21)); draw_rectangle(x-w/2-2,yy-2,x+w/2+2,yy+h+2,false);
-    draw_set_color(make_color_rgb(172,153,105)); draw_rectangle(x-w/2-2,yy-2,x+w/2+2,yy+h+2,true);
-    draw_set_color(make_color_rgb(56,37,44)); draw_rectangle(x-w/2,yy,x+w/2,yy+h,false);
-    draw_set_color(_boss ? make_color_rgb(222,103,72) : make_color_rgb(107,196,115));
+    // K76: slim, in a dark frame; the life just lost stays a moment as a gold trail and runs down (enemy_reaction_step)
+    draw_set_color(make_color_rgb(8,10,14)); draw_rectangle(x-w/2-1,yy-1,x+w/2+1,yy+h+1,false);
+    draw_set_color(make_color_rgb(52,30,34)); draw_rectangle(x-w/2,yy,x+w/2,yy+h,false);
+    draw_set_color(make_color_rgb(238,190,92)); if(hp_trail>hp) draw_rectangle(x-w/2,yy,x-w/2+w*clamp(hp_trail/max_hp,0,1),yy+h,false);
+    draw_set_color(self.elite ? make_color_rgb(226,96,214) : make_color_rgb(222,70,58));
     if (hp>0) draw_rectangle(x-w/2,yy,x-w/2+w*clamp(hp/max_hp,0,1),yy+h,false);
     }
     // Bounded, deterministic pixel particles: no per-enemy particle system allocations (none without a status).

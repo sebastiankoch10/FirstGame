@@ -77,7 +77,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
     hit_reaction(_target,_source,_sid,critical,hp_before-_target.hp);
     fx_hit(_target,_source,_sid,critical); // overhaul hit sparks (visual only)
     if(critical)fg_sfx("crit_hit"); // K76: a crit sounds on its own
-    if(hp_before>_target.hp)damage_number_add(_target,hp_before-_target.hp,_sid);
+    if(hp_before>_target.hp)damage_number_add(_target,hp_before-_target.hp,_sid,false,critical);
     return true;
 }
 

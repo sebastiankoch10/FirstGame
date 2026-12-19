@@ -39,6 +39,6 @@ fm_lift=0;fm_lift_until=0; // height the Sturmfalke carries it at, and until whe
 // set later by their systems, read every frame as plain fields (perf 15.12.2026; before, variable_instance_exists in
 // every Step and Draw): twin and brood of a boss (boss_framework_v2, boss_hazards_v2), dummy of the test room, hitstop
 // (combat_feedback; -1 keeps the lockout test "<= -0.1" of a fresh enemy as it was)
-boss_twin=false;boss_minion=false;boss_owner=noone;troom_dummy=false;hitstop_t=-1;twitch_t=0;hit_dir=0; // twitch along the blow (K76)
+boss_twin=false;boss_minion=false;boss_owner=noone;troom_dummy=false;hitstop_t=-1;twitch_t=0;hit_dir=0;hp_trail=0;trail_hold=0; // twitch along the blow, gold trail of the bar (K76)
 motion_init=false;far_tick=irandom(1); // enemy_motion_offset picks its profile once; half rate far outside the view (enemy_step_k)
 if(self.master_skeleton)master_skeleton_init();

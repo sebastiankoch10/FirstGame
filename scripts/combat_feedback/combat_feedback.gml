@@ -63,6 +63,7 @@ function hit_reaction(_target,_source,_sid,_crit=false,_dmg=0) {
     // position and stun keep running underneath, the player is never affected. The Samurai's heavy hits set their own
     // longer hitstop with a stronger shake (scripts/samurai_heavy). Bosses keep their rhythm (G1).
     if(boss)return;
+    _target.trail_hold=.3; // the gold trail of its bar holds a moment (K76, enemy_reaction_step)
     var heavy=_crit || (_sid>0 && _dmg>=_target.max_hp*.25);
     if((_sid<=0 || heavy) && (!variable_instance_exists(_target,"hitstop_t") || _target.hitstop_t<=-.1)) {
         _target.hitstop_t=(heavy ? HITSTOP_FRAMES_HEAVY : HITSTOP_FRAMES)/60;_target.hitstop_x=_target.x;_target.hitstop_y=_target.y;_target.hitstop_img=_target.image_index;_target.hitstop_amp=_crit ? 1.5 : 1;
@@ -99,6 +100,7 @@ function enemy_reaction_step(_dt) {
     hit_stun=max(0,hit_stun-_dt);stun_lockout=max(0,stun_lockout-_dt);
     hitstop_t-=_dt; // visual hitstop timer (runs to -0.1: short lockout)
     if(twitch_t>0)twitch_t-=_dt; // K76: the twitch along the blow
+    if(hp_trail<hp)hp_trail=hp;else if(hp_trail>hp){if(trail_hold>0)trail_hold-=_dt;else hp_trail=max(hp,hp_trail-max_hp*1.5*_dt);} // gold trail of the bar (K76)
     // Perf 02.12.2026 (twice the horde): no knockback, nothing to move; a push under 0.5 px/s ends (invisible).
     if(knock_vx==0 && knock_vy==0)return;
     x=clamp(x+knock_vx*_dt,12,room_width-12);y=clamp(y+knock_vy*_dt,12,room_height-12);
@@ -109,12 +111,20 @@ function damage_source_kind(_sid,_status=false) {
     if(_status)return "Status Damage";if(_sid<=0)return "Base Weapon";
     var data=GetSpellData(_sid);return is_struct(data) && data.type==SPELL_TYPE.PASSIVE ? "Passive Effect" : "Active Spell";
 }
-function damage_number_add(_target,_amount,_sid,_status=false) {
+function damage_number_add(_target,_amount,_sid,_status=false,_crit=false) {
     if(!variable_global_exists("damage_labels"))global.damage_labels=[];
-    var source_kind=damage_source_kind(_sid,_status),color=source_kind=="Base Weapon" ? c_white : make_color_rgb(255,225,88);
+    var mode=gf_dmg_mode();if(mode==2)return; // setting "Schadenszahlen: Aus" (K76, scripts/game_feel)
+    // K76: weapon hits white, spells and their ticks in the bright tone of their element, crits amber and larger
+    var source_kind=damage_source_kind(_sid,_status),el=_sid>0 ? fx_hit_element(_sid) : 0,color=_crit ? DMG_CRIT_COL : (el>0 ? style_base(el)[1] : c_white);
+    // summed up (default): every hit of one target within DMG_SUM s adds into its newest number of the same kind; the
+    // number swells a moment on each add. A crit stays its own number (it adds only into a crit).
+    if(mode==1 && !_status) for(var i=array_length(global.damage_labels)-1;i>=0;i--) {
+        var l=global.damage_labels[i];if(l.target!=_target.id || l.status || l.crit!=_crit || l.age>=DMG_SUM)continue;
+        l.amount+=_amount;l.pop=1;if(!_crit)l.color=color;return;
+    }
     // DoT ticks aggregate per target/source; never allocate sixty labels per second.
     if(_status) for(var i=0;i<array_length(global.damage_labels);i++) {
-        var label=global.damage_labels[i];if(label.target==_target.id && label.sid==_sid && label.status && label.age<0.45) {label.amount+=_amount;return;}
+        var label=global.damage_labels[i];if(label.target==_target.id && label.sid==_sid && label.status && label.age<0.45) {label.amount+=_amount;label.pop=max(label.pop,.5);return;}
     }
     // Readable per target (visual-qa 27.11. and 09.12.2026: numbers stacked on the health bar, and two 22 a moment apart
     // read as "222"): a number starts just above the target's health bar; while earlier numbers of the same target are
@@ -127,9 +137,26 @@ function damage_number_add(_target,_amount,_sid,_status=false) {
         top=min(top,ly);n++;if(l.source_kind==source_kind)last=l;
     }
     var ny=n>0 ? top-DMG_LINE : y0;
-    if(ny<y0-DMG_STACK && is_struct(last)){last.amount+=_amount;return;}
+    if(ny<y0-DMG_STACK && is_struct(last)){last.amount+=_amount;last.pop=1;return;}
     if(array_length(global.damage_labels)>=96)array_delete(global.damage_labels,0,1);
-    array_push(global.damage_labels,{target:_target.id,sid:_sid,source_kind:source_kind,status:_status,amount:_amount,x:_target.x+(n mod 2==0 ? -3 : 3),y:ny,fy:_target.y,age:0,color:color}); // fy: the feet (3D level: the number stands over them)
+    array_push(global.damage_labels,{target:_target.id,sid:_sid,source_kind:source_kind,status:_status,crit:_crit,amount:_amount,x:_target.x+(n mod 2==0 ? -3 : 3),y:ny,fy:_target.y,age:0,pop:1,color:color}); // fy: the feet (3D level: the number stands over them)
+}
+#macro DMG_SUM .35 // "Zusammengefasst": hits of one target within this time add into one number (K76)
+#macro DMG_CRIT_COL $3EB2FF // amber of a critical hit (GameMaker BGR: #FFB23E)
+/// K76: the damage numbers in the GUI over their place in the world, in the number face of the kit (UKF_NUM, with an
+/// outline): crits larger and amber, a number swells a moment when it starts or grows. hud_draw calls it before the HUD.
+function damage_numbers_draw() {
+    var L=global.damage_labels,n=array_length(L);if(n==0)return;
+    var w3=w3_on(),k=display_get_gui_height()/VIEW_H,S=map_marker_screen(),H=S.hole;
+    uk_begin(true);
+    for(var i=0;i<n;i++) {
+        var d=L[i];if(d.amount<.1)continue; // ticks below 0,1 are noise in a horde
+        var h=damage_label_y(d),q=map_marker_gui(d.x,w3 ? d.fy : h);if(!q[2])continue;
+        var gy=q[1]+(w3 ? (h-d.fy)*k : 0);if(gy<S.t || (q[0]>=H.x0 && gy<=H.y1))continue; // not under the time, the boss bar or the minimap
+        var a=min(1,(.7-d.age)*4),px=(d.crit ? 22 : (d.status ? 12 : 15))*(1+.35*d.pop*d.pop);
+        uk_textm(q[0],gy,uk_num(d.amount,(d.amount<1 || d.status) ? 1 : 0),UKF_NUM,px,d.color,a,1); // decimal comma like the rest of the UI
+    }
+    uk_end();
 }
 #macro DMG_LINE 10  // height of one damage number line (pixel font 5x7 with outline, plus a gap)
 #macro DMG_STACK 30 // numbers of one target stack this far above their start; beyond, they add up
@@ -143,7 +170,7 @@ function impact_add(_x,_y,_kind,_direction=0) {
 }
 function feedback_step(_dt) {
     for(var i=array_length(global.impact_fx)-1;i>=0;i--) {global.impact_fx[i].age+=_dt;if(global.impact_fx[i].age>=0.22)array_delete(global.impact_fx,i,1);}
-    for(var i=array_length(global.damage_labels)-1;i>=0;i--) {global.damage_labels[i].age+=_dt;if(global.damage_labels[i].age>=0.7)array_delete(global.damage_labels,i,1);}
+    for(var i=array_length(global.damage_labels)-1;i>=0;i--) {var l=global.damage_labels[i];l.age+=_dt;l.pop=max(0,l.pop-_dt/.14);if(l.age>=0.7)array_delete(global.damage_labels,i,1);}
 }
 function feedback_draw() {
     var w3=global.w3_fx; // 3D level: hit sparks and numbers stand upright at the body (scripts/world3d)
@@ -158,14 +185,8 @@ function feedback_draw() {
         if(e.kind!="bolt"){draw_set_alpha(.28*(1-f));draw_circle(e.x,e.y,4+f*7,false);}
     }
     draw_set_alpha(1);gf_corpses_draw(w3); // K76: slain enemies tip over and flash (scripts/game_feel)
-    draw_set_halign(fa_center);draw_set_valign(fa_bottom);draw_set_font(world_font());
-    for(var i=0;i<array_length(global.damage_labels);i++) {
-        var d=global.damage_labels[i];draw_set_alpha(min(1,(0.7-d.age)*4));draw_set_color(d.color);
-        if(w3)w3_up(d.x,d.fy);
-        world_text(d.x,damage_label_y(d),string_format(d.amount,0,d.amount<1 ? 2 : (d.status ? 1 : 0)));
-    }
-    if(w3)w3_ground();
-    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
+    if(w3)w3_ground(); // the damage numbers stand in the GUI since K76 (damage_numbers_draw)
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 #macro FIREBALL_CONTACT_RADIUS 18
 function projectile_setup() {

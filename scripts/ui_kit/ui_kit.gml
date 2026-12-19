@@ -15,6 +15,7 @@
 #macro UKF_HUD 6
 #macro UKF_HUDB 7
 #macro UKF_HUDI 8
+#macro UKF_NUM 9 // damage numbers: Barlow Condensed Bold with a dark outline (K76)
 // palette of the menus (GameMaker colours are $BBGGRR)
 #macro UK_AC $4BB8F2
 #macro UK_TX $F6F3F1
@@ -196,7 +197,8 @@ function uk_faces() {
         {file:"Cinzel-Bold.ttf",ref:15.8810,asc:.9760,cap:.7000,px:40},
         {file:"AlegreyaSans-Medium.ttf",ref:11.6860,asc:.8000,cap:.6420,px:32},
         {file:"AlegreyaSans-Bold.ttf",ref:11.8890,asc:.8000,cap:.6440,px:32},
-        {file:"AlegreyaSans-Italic.ttf",ref:10.9040,asc:.8000,cap:.6400,px:32}];
+        {file:"AlegreyaSans-Italic.ttf",ref:10.9040,asc:.8000,cap:.6400,px:32},
+        {file:"BarlowCondensed-Bold.ttf",ref:10.6950,asc:1.0000,cap:.7000,px:48,fx:true}];
     return F;
 }
 /// A face, loaded on first use; uk_fonts_load loads all of them at the start of a run (texture_warmup_finish).
@@ -204,7 +206,7 @@ function uk_face(_i) {
     var F=uk_faces()[_i];
     if(F[$ "font"]==undefined){
         var f=font_add("fonts/"+F.file,F.px,false,false,32,255),keep=draw_get_font();
-        if(font_exists(f))font_enable_sdf(f,true);
+        if(font_exists(f)){font_enable_sdf(f,true);if(F[$ "fx"]==true){font_sdf_spread(f,12);font_enable_effects(f,true,{outlineEnable:true,outlineDistance:5,outlineColour:c_black,outlineAlpha:.92,dropShadowEnable:true,dropShadowSoftness:6,dropShadowOffsetX:2,dropShadowOffsetY:3,dropShadowColour:c_black,dropShadowAlpha:.5});}}
         F.font=f;draw_set_font(f);F.em=max(1,string_width(UK_FONT_REF)/F.ref);draw_set_font(keep);
     }
     return F;

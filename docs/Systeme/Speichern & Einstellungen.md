@@ -21,6 +21,7 @@ Es gibt **keinen Spielstand**. Jeder Run beginnt neu. Gespeichert wird nur wenig
 - `firstgame_settings.ini` [Grafik] `blitze` (0 normal, 1 reduziert), seit 26.11., Menüpunkt „Lichtblitze“ in beiden Einstellungsmenüs (`light_flash_toggle`).
 - **Eine Einstellungsliste (seit 19.12.2026, K76):** `scripts/settings_list` (`settings_rows`: Bezeichnung, Wert, Schlüssel; `settings_change`, `settings_change_row`, `settings_line`). Titel (`title_settings_draw`, `menu_labels("settings")`, `menu_activate`), Pause (`round_menu_labels`, `round_menu_activate`) und der Reiter Optionen (`mv3_option_rows`) lesen sie; vorher stand sie an vier Stellen. Der Titel schaltet seither wie die Pause die Anzeige (Fenster, Vollbild, Vollbild im Fenstermodus) statt nur Vollbild ein und aus.
 - `firstgame_settings.ini` [Anzeige] `wackeln` (0 Aus, 1 Schwach, 2 Normal, Standard 2), seit 19.12.2026 (K76): „Bildschirmwackeln“ ([[Spielgefühl]], `gf_shake_cycle`).
+- `firstgame_settings.ini` [Anzeige] `schadenszahlen` (0 Alle, 1 Zusammengefasst, 2 Aus, Standard 1), seit 19.12.2026 (K76): „Schadenszahlen“ ([[Spielgefühl]], `gf_dmg_cycle`).
 - `firstgame_settings.ini` [Anzeige] `schadensmesser` (0/1, Standard 1), seit 17.12. (K70): Taste M schaltet den kleinen Schadensmesser im HUD (`dmeter_toggle`, [[UI, HUD & Menüs]]); Testkopien schreiben ihn nicht.
 
 ## Abhängigkeiten

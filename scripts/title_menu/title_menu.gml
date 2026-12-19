@@ -347,7 +347,8 @@ function title_levels_draw() {
 }
 
 // ---- lists: settings, a new game over a saved run
-function title_list_rows(_n,_y=320,_h=64,_gap=8) {var R=[];for(var i=0;i<_n;i++)array_push(R,{x:150,y:_y+i*(_h+_gap),w:900,h:_h});return R;}
+/// Rows of a title list; a long list (the ten rows of the settings since K76) gets closer so it ends above the key hints.
+function title_list_rows(_n,_y=320,_h=64,_gap=8) {var st=min(_h+_gap,(UK_H-110-_y+_gap)/max(1,_n)),R=[];for(var i=0;i<_n;i++)array_push(R,{x:150,y:_y+i*st,w:900,h:st-_gap});return R;}
 function title_list_draw(_labels,_values) {
     var n=array_length(_labels),R=title_list_rows(n);
     for(var i=0;i<n;i++){var r=R[i],on=i==menu_index,hv=uk_in(r.x,r.y,r.w,r.h),v=_values[i];

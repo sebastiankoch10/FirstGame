@@ -4,6 +4,10 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · K76 Paket 5: Schadenszahlen und Gegnerleisten
+- Schadenszahlen im GUI in einer eigenen Zahlenschrift des Baukastens mit Umriss (`UKF_NUM`), Waffe weiß, Zauber in ihrer Elementfarbe, Krits bernstein und größer, kurzes Anschwellen; Einstellung „Schadenszahlen: Alle / Zusammengefasst / Aus“ (Standard Zusammengefasst). Gegnerleisten schmal, dunkel gerahmt, rot (Elite violett) mit goldener Spur des eben verlorenen Lebens.
+- `combat_feedback`, `ui_kit`, `game_feel`, `settings_list`, `gameplay` (`enemy_draw`), `spell`, `hud`, `ObjectMonster` Create, `feature_harness`. → [[Licht, Wetter & Effekte]], [[Gegner & Spawns]], [[Spielgefühl]]
+
 ### 2026-12-19 · Claude · K76 Paket 4: Lesbarkeit
 - Eine Kennzeichnung für Benutzbares (Lichtring, nah Name und Aktion auf dunkler Plakette): Truhe, Arena, Wellenkreis, Fundort, Elementkugel, Ausrüstung, Weg nach unten. Pfeile am Bildrand nur für den offenen Weg nach unten und das Bosstor (Pfeil an der Figur entfernt). Roter Bogen am Rand zur Richtung eines Treffers, unter 30 % Leben roter pulsierender Rand mit Herzschlag.
 - `scripts/hud_cues` neu; `hud`, `map_events`, `world_progression`, `map_markers`, `elements`, `gameplay`, `boss_combat`, `foe_heavy`, `ObjectController` Step und Draw_73, `feature_harness`, `effect_exceptions.json`. → [[Spielgefühl]]
@@ -143,7 +147,3 @@ updated: 2026-12-19
 ### 2026-12-17 · Claude · Bossfolge: jeder Boss nur einmal je Level
 - Neun Level, neun verschiedene Endbosse (Behemoth Level 8, Hexen Level 9 statt dreimal Drache); Minute 10 und 20 wechseln je Level, kein Boss doppelt. `court_for_level` entfernt, Folge als `bosses` in `campaign_config`; Level-Suite prüft die Regel, [[Bosskatalog]] mit Tabelle je Level.
 - Dateien: `scripts/level_worlds`, `scripts/boss_court`, `scripts/boss_framework_v2` (Kommentar), `tests/level_harness.gml`, `tests/tools/write_boss_catalog.py`, [[Bosskatalog]], [[Bosse]], [[Boss-Design]], [[Level & Welten]], [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-17 · Claude · Push am Ende jedes Auftrags
-- Nutzer: Push am Ende jedes Auftrags, wenn alle gelaufenen Tests bestanden sind; erster Push seit 05.12. (169 Commits auf `entwicklung`).
-- Dateien: `AGENTS.md`, `.claude/agents/qa.md`, `.codex/agents/qa.toml`, [[DECISIONS]], [[HANDOFF]].

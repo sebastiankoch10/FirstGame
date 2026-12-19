@@ -368,6 +368,7 @@ function hud_cheat_draw() {
 function hud_draw() {
     if(global.game_paused || !instance_exists(ObjectPlayer)) return;
     hc_edges_draw(); // K76: arcs of hits on the hero and the red edge of low life, under the HUD (scripts/hud_cues)
+    damage_numbers_draw(); // K76: damage numbers in the GUI, under the HUD (scripts/combat_feedback)
     var ui=hud_layout(),S=hud_slots(ui);
     uk_begin();
     hud_veils();
