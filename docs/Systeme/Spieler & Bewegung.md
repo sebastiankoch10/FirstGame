@@ -1,6 +1,6 @@
 ---
 tags: [system, spieler]
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 # Spieler & Bewegung
 
@@ -13,6 +13,7 @@ Steuerung, Bewegung, Sprung, Sturz, Slide und Ausweichrolle, Treffer am Spieler,
   - Aktive Fähigkeiten lösen seit 28.11. automatisch aus, keine Tasten ([[Zauber & Passiva]])
   - Draw: Schatten, Ausrüstungsring, Sprite
 - `scripts/gameplay_polish`: `movement_config` und `movement_step` (Sprung 0,66 s, Landepause 0,2 s; Sturz durch zweiten Tastendruck zwischen 20 % und 85 % des Sprungs, `dive_from` / `dive_to`; Slide; Ausweichrolle mit 1,1 s Abklingzeit), Lebensleiste über dem Kopf, Minimap. Werte seit 28.11., ungetestet.
+- **Reaktion der Bewegung (seit 19.12.2026, K76):** `movement_step` merkt sich einen Druck auf Rolle oder Sprung 0,15 s (`input_buffer`, Felder `dodge_buffer` / `jump_buffer`) und führt ihn aus, sobald es geht. Die Rolle am Boden setzt die Erholung nach Landung oder Slide (`mobility_cooldown`) auf 0, in der Luft bleibt sie gesperrt; eine eigene Angriffsbewegung, die sie abbrechen müsste, gibt es nicht (Angriffe sperren die Bewegung nie). Der Sturz (zweiter Druck in der Luft) wird nicht gepuffert, damit ein Doppeltipp direkt nach dem Absprung kein Sturz wird. Wird die Rolle wieder bereit (auch durch Geisterschritt), setzt `movement_step` `dodge_ready_flash` und spielt den leisen Ton `roll_ready`. `move_ready_draw` (aus `hud_draw`) zeichnet den Bogen am Boden unter dem Helden: füllt sich von der Mitte aus, solange die Rolle abklingt, und blitzt auf, wenn sie bereit ist. Prüfungen in der Suite `feature` (K76).
 - **Gegner sperren den Weg (seit 08.12., Nutzer):** Beim Gehen ruft `movement_step` `horde_block` (`scripts/gameplay`): Der Teil des Schritts in einen Gegnerkörper (`horde_block_r`: beide Berührungsradien × 0,9) fällt weg, zwei Durchgänge, der Held gleitet an der Horde entlang und wird nie geschoben. Rolle, Sprung, Hechtsprung und Slide rufen es nicht auf und gehen hindurch. Bosse sind nicht betroffen.
 - `scripts/fx_character`: `fx_dash_step` und `fx_dash_draw` (seit 28.11.): Bild der Ausweichrolle. Während der Rolle entsteht alle 0,03 s ein Nachbild der gezeichneten Figur (kühl getönt, verblasst in 0,26 s), dazu fünf Tempolinien vom Startpunkt zur Figur. Gezeichnet in `ObjectPlayer/Draw_0` vor der Figur.
 - `scripts/gameplay`: `player_contact` mit Obergrenze für Berührungsschaden normaler Gegner (`contact_burst_left`, Werte in `loot_config`, `scripts/atmosphere`): höchstens 30 % des maximalen Lebens je 0,5 s (bis 09.12. 35 %, bis 17.12. 12,5 %, K70); Bosse und Gefahren sind ausgenommen. Seit K70 schützen vor normalen Gegnern nur Rolle und Slide-Beginn (`player_protected_from`), der Sprung nicht mehr; vor dem Körper eines Bosses schützt er weiter (`player_is_protected`). Jeder Treffer eines normalen Gegners nimmt mindestens 7 % des Lebens.

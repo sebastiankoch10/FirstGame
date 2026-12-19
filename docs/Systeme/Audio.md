@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Audio
 
@@ -33,7 +33,7 @@ Musik (seit K74, 18.12.: Titel, ein Stück je Welt, zwei Bossthemen im Wechsel, 
   - `build_recorded_sfx.py analyze|build|prune|check`: findet die Einzelschläge, schneidet, pegelt und registriert `sfx_rec_*` (IDE-Ordner Audio/Recorded); `check` meldet auch jeden Cue des Codes, der stumm bliebe.
   - `listen_page.py`: Hörseite alt gegen neu unter `%LOCALAPPDATA%\FirstGame-Tests\hoerprobe\`.
 - **Quellenbuch:** `Audio/Recorded/sources.json`, je Datei Teil der Sammlung, Originaldatei, Take, Ausschnitt, Prüfsumme.
-- **Bausteine (91, zusammen 186 Klänge, 1–3 Varianten):** Waffen `w_*`, Elemente `e_<steel|fire|ice|bolt|wind|earth|light|dark>_<cast|hit|big>`, Formen `f_*`, Tiere `b_*`, Lauf und Oberfläche, Drache, Hydra, Sumpf.
+- **Bausteine (96, zusammen 195 Klänge, 1–3 Varianten):** Waffen `w_*`, Elemente `e_<steel|fire|ice|bolt|wind|earth|light|dark>_<cast|hit|big>`, Formen `f_*`, Tiere `b_*`, Lauf und Oberfläche, Drache, Hydra, Sumpf; seit 19.12.2026 (K76) `roll_ready` (Rolle wieder bereit), `k_crit`, `k_kill`, `k_elite` (Krit, Kill, Elite-Kill) und `heartbeat` (wenig Leben). Gebaut mit dem Python, in dem `soundfile` und `scipy` liegen (auf diesem Rechner `C:\Program Files\Python310\python.exe`).
 - **Ersetzt:** die berechneten Klänge `sfx_fg_*` vom 22.11., 01.12. (8-Bit) und 07.12. samt ihren Skripten (`compose_cues_2026_12.py`, `compose_samurai_heavy.py`, `compose_hydra.py`, `compose_boss_v2.py`, `compose_combat_cues.py`, `compose_spell_v2.py`) und Quell-WAVs. `compose.py`, die Quelle der alten Musik, ist seit K74 entfernt.
 
 ## Abhängigkeiten

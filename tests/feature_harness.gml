@@ -832,6 +832,24 @@ function ft_controller_tick() {
             ft_check(dive_at(pl,.25,false) && dive_at(pl,.5,false) && dive_at(pl,.8,false),"the dive starts at 25 %, 50 % and 80 % of the jump");
             ft_check(!dive_at(pl,.08,false) && !dive_at(pl,.92,false),"no dive right after take-off or right before landing");
             ft_check(dive_at(pl,.5,true),"a too early press costs nothing: the dive still starts afterwards");
+            // --- K76 (19.12.2026): input buffer 0.15 s, the roll cuts the landing and slide recovery, never in the air, ready flash
+            var k76_reset=function(_pl){_pl.motion_state=player_motion_state.grounded;_pl.dodge_timer=0;_pl.dodge_cooldown=0;_pl.mobility_cooldown=0;_pl.jump_time=0;_pl.jump_height=0;_pl.dodge_buffer=0;_pl.jump_buffer=0;_pl.boss_root_time=0;};
+            var kx=pl.x,ky=pl.y;k76_reset(pl);pl.mobility_cooldown=movement_config().slide_recovery;
+            movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);
+            ft_check(pl.dodge_timer>0 && pl.mobility_cooldown<=0,"K76: the roll cuts the recovery after a slide");
+            k76_reset(pl);pl.motion_state=player_motion_state.rising;pl.jump_time=.1;movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);
+            ft_check(pl.dodge_timer<=0,"K76: no roll in the air");
+            k76_reset(pl);pl.dodge_cooldown=.1;movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);var k_wait=pl.dodge_timer<=0;
+            repeat(7)if(pl.dodge_timer<=0)movement_step(pl,1/60,true,0,pl.moveSpeed,false,false);
+            ft_check(k_wait && pl.dodge_timer>0,"K76: a roll pressed 0.1 s before it is ready starts by itself");
+            k76_reset(pl);pl.dodge_cooldown=.3;movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);repeat(20)movement_step(pl,1/60,true,0,pl.moveSpeed,false,false);
+            ft_check(pl.dodge_timer<=0,"K76: a press 0.3 s too early is forgotten");
+            k76_reset(pl);pl.mobility_cooldown=.1;movement_step(pl,1/60,true,0,pl.moveSpeed,true,false);var j_wait=pl.motion_state==player_motion_state.grounded;
+            repeat(7)if(pl.motion_state==player_motion_state.grounded)movement_step(pl,1/60,true,0,pl.moveSpeed,false,false);
+            ft_check(j_wait && pl.motion_state==player_motion_state.rising,"K76: a jump pressed during the landing pause starts when it ends");
+            k76_reset(pl);pl.dodge_cooldown=1/120;pl.dodge_was_ready=false;pl.dodge_ready_flash=0;movement_step(pl,1/60,false,0,0,false,false);
+            ft_check(pl.dodge_ready_flash>.9,"K76: the roll flashes when it is ready again");
+            k76_reset(pl);pl.dodge_ready_flash=0;pl.x=kx;pl.y=ky;
             if(variable_instance_exists(pl,"fx_draw") && is_struct(pl.fx_draw)) {
                 var gx=pl.x,gy=pl.y;pl.dodge_cooldown=0;pl.mobility_cooldown=0;fx_char_step(1/60);
                 movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);

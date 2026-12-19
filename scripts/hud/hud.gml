@@ -376,7 +376,7 @@ function hud_draw() {
     hud_time_draw(ui);hud_boss_draw();hud_minimap();dmeter_hud_draw(); // damage meter top left (K70)
     talent_hud_draw();hud_orb_tip(ui);
     uk_end();
-    hud_cheat_draw();map_marker_hud_draw();
+    hud_cheat_draw();map_marker_hud_draw();move_ready_draw(); // the arc of the roll under the hero (K76, scripts/gameplay_polish)
     troom_list_draw(); // test room: the list of all abilities and its targets on the bar (scripts/test_room)
     if(is_struct(hovered))spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,display_get_gui_width()-24),hud_gy(ui.py0-64),false);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);

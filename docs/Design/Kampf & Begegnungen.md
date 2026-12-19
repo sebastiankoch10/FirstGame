@@ -39,6 +39,7 @@ Der Spieler soll sich regelmäßig fragen:
 **Reaktion der Bewegung (Nutzer 19.12.2026, K76; die Tastenbelegung bleibt, wie sie ist, auch ohne freie Belegung im Menü):**
 - **Eingabepuffer:** Ein Druck auf Rolle oder Sprung bis 0,15 s vor dem frühesten möglichen Zeitpunkt wird ausgeführt, sobald es geht, statt still zu verfallen.
 - **Ausweichen hat Vorrang:** Die Rolle bricht die eigene Angriffsbewegung, die Landepause und die Erholung nach dem Slide ab. In der Luft bleibt sie gesperrt.
+- Der Sturz (zweiter Druck in der Luft) wird nicht gepuffert (Entscheidung 19.12.2026): Ein Doppeltipp direkt nach dem Absprung bleibt ohne Wirkung, wie seit 28.11. festgelegt.
 - **Bereitschaft sichtbar:** Unter dem Helden füllt sich ein kleiner Bogen, solange die Rolle abklingt; ist sie bereit, leuchtet er kurz auf, dazu ein leiser Ton.
 - Keine zweite Ladung der Rolle (Balancing, Nutzer 19.12.: nein); Abklingzeit, Dauer und Weite bleiben.
 

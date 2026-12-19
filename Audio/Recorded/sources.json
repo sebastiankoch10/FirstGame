@@ -1391,6 +1391,18 @@
   "seconds": 1.3,
   "sha256": "f0f0938bf5c8cb7b57174daef9cd9ea621398bcd58efbcdaabce436352811eb6"
  },
+ "sfx_rec_heartbeat_1": {
+  "cue": "heartbeat",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 1of8/Airborne Sound - Human/Heartbeat,Sound Design,Pulse,Throb,Steady,Accelerate,Panic,Fear.wav",
+  "take": 10,
+  "cut": [
+   15.866,
+   16.55
+  ],
+  "seconds": 0.684,
+  "sha256": "a82d7b04dbbe7ba4bf441961cb5bb5023c777dc683d48a7f854c8679d15f8db5"
+ },
  "sfx_rec_heavy_counter_1": {
   "cue": "heavy_counter",
   "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
@@ -1559,6 +1571,90 @@
   "seconds": 1.6,
   "sha256": "96902e63d6156860dfec994170003725a7bc8d236a2644d2986e050c46263d5c"
  },
+ "sfx_rec_k_crit_1": {
+  "cue": "k_crit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Soundopolis - Gore Toolkit HD/Slice_Crunchy_Fienup_002.wav",
+  "take": 1,
+  "cut": [
+   0.686,
+   0.97
+  ],
+  "seconds": 0.284,
+  "sha256": "b9714683580ec0919bed47aef397288adaa8360ef54893917beda0e2a1af5661"
+ },
+ "sfx_rec_k_crit_2": {
+  "cue": "k_crit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Soundopolis - Gore Toolkit HD/Slice_Crunchy_Fienup_002.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.13
+  ],
+  "seconds": 0.13,
+  "sha256": "b128d7ee764f3f84dbe0eea2c2f6d866147e359d1d0e64e5c55feca417907437"
+ },
+ "sfx_rec_k_elite_1": {
+  "cue": "k_elite",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle1of14.zip",
+  "file": "344 Audio - Flesh, Bones & Gore/Heavy Body Crunch 02.wav",
+  "take": 0,
+  "cut": [
+   0.036,
+   0.936
+  ],
+  "seconds": 0.9,
+  "sha256": "a64244f42cadd2bde5049b1c8e95661faaba723a720658da1f14f8b684f7c45f"
+ },
+ "sfx_rec_k_elite_2": {
+  "cue": "k_elite",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle1of14.zip",
+  "file": "344 Audio - Flesh, Bones & Gore/Heavy Body Crunch 02.wav",
+  "take": 1,
+  "cut": [
+   2.586,
+   3.32
+  ],
+  "seconds": 0.734,
+  "sha256": "45e6cd66de6c5695d07ef62accfcaafecd4a1349363b8e9add8e701b5c44da67"
+ },
+ "sfx_rec_k_kill_1": {
+  "cue": "k_kill",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Timothy McHugh - Gorification [HD]/gore - wood beating flesh wet blood splat - soft - 4.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   0.396
+  ],
+  "seconds": 0.35,
+  "sha256": "3aaccd1b9172b0a4e4d6065668551a2ba6aa9b2125f267d15f293f7be696354c"
+ },
+ "sfx_rec_k_kill_2": {
+  "cue": "k_kill",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Timothy McHugh - Gorification [HD]/gore - wood beating flesh wet blood splat - soft - 14.wav",
+  "take": 0,
+  "cut": [
+   0.066,
+   0.416
+  ],
+  "seconds": 0.35,
+  "sha256": "e71a2909d1d1cb7c72cfa9ab2981934ab6a1297a9c71c056ec4f9df024b49cc2"
+ },
+ "sfx_rec_k_kill_3": {
+  "cue": "k_kill",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Timothy McHugh - Gorification [HD]/gore - wood beating flesh wet blood splat - medium - 11.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   0.31
+  ],
+  "seconds": 0.264,
+  "sha256": "8f927d5bf9dd589d9999c8c2761ebb28d10a58933eef8f75a5f07f1d926894e4"
+ },
  "sfx_rec_level_up_1": {
   "cue": "level_up",
   "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
@@ -1666,6 +1762,18 @@
   ],
   "seconds": 0.27,
   "sha256": "5e3d5202818c1f5a14c20bc05a449af98ee173d3b42b4fc9d34300814892bd04"
+ },
+ "sfx_rec_roll_ready_1": {
+  "cue": "roll_ready",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle1of9.zip",
+  "file": "CB Sounddesign - Activation 2/UIMisc_Feedback 36 up_CB Sounddesign_ACTIVATION2.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.35
+  ],
+  "seconds": 0.35,
+  "sha256": "02119b0720ccf230aa520b21b912c1b681e33eb234851ecc8004c71f438148a9"
  },
  "sfx_rec_spell_select_1": {
   "cue": "spell_select",

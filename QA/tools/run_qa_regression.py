@@ -86,7 +86,7 @@ def main():
     print('Building isolated native QA regression...', flush=True)
     with gamemaker_machine_operation('qa-regression-build', project):
         with (work/'build.log').open('w', encoding='utf-8') as log:
-            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=project, timeout=180)
+            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=project, timeout=int(os.environ.get('FG_IGOR_TIMEOUT', '900')))  # like run_native_harness: the build passed 180 s on 19.12.2026
     exe = stem.with_suffix('.exe')
     if not exe.exists(): raise RuntimeError(f'Compile failed: {work}/build.log')
     started = time.time()

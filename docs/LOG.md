@@ -4,6 +4,10 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · K76 Paket 1: Ausweichen reagiert sofort
+- Eingabepuffer 0,15 s für Rolle und Sprung, die Rolle bricht Lande- und Slide-Erholung ab, Bogen der Bereitschaft unter dem Helden mit Aufleuchten und leisem Ton (`gameplay_polish` `movement_step`, `move_ready_draw`; `hud`, `gameplay`).
+- Fünf neue Aufnahmen für K76 (`roll_ready`, `k_crit`, `k_kill`, `k_elite`, `heartbeat`; `Audio/Sources/recorded_picks.py`, `sounds/sfx_rec_*`). Prüfungen in `tests/feature_harness.gml`. Build-Zeitlimit von `QA/tools/run_qa_regression.py` wie bei den anderen Runnern (900 s statt 180 s). → [[Spieler & Bewegung]], [[Audio]], [[Tests & QA]]
+
 ### 2026-12-19 · Codex · Einbau der Fähigkeiten abgeschlossen und an Claude übergeben
 - 95 Sprites für sechs Reaktionen samt Fusionen, Symbole, Samurai und Wegpfeil in `FirstGame.yyp`. Zeichenwege in `reactions`, `menu_v3`, `spell_ui_v2`, `hud`, `map_markers`, `player_looks`, `samurai_heavy` und `talent_v3`. Quellen und Import im ArtPack, `tests/tools/art` und `tests/tools/vfx`.
 - Aufnahmen in `scene_harness`, `record_scene.py` und `run_native_harness.py`. → [[Zauber & Passiva]], [[Tests & QA]], [[HANDOFF]]
@@ -140,11 +144,3 @@ updated: 2026-12-19
 ### 2026-12-17 · Claude · Samurai: drei Schwertkreise statt zehn
 - Das Finale der Samurai legt nach dem Rundumschnitt drei Schwertkreise in gut einer Sekunde statt zehn in 5 s; Schaden je Kreis unverändert. Texte im Talentfenster und in der Hitliste angepasst.
 - Dateien: `scripts/samurai_heavy`, `scripts/talents`, `scripts/class_weapons`, `tests/feature_harness.gml`, [[Klassen]], [[Progression & Builds]], [[Klassen & Startwaffen]], [[DECISIONS]].
-
-### 2026-12-17 · Claude · Nur Elemente, die miteinander reagieren
-- Tempel Licht/Blitz, Burg Nebelgrat Erde/Eis, Akt 3 Level 1 Licht/Feuer; fremde Partikel und Eliten nur noch mit Elementen, die mit allen des Levels reagieren (je so selten wie vorher). Neue Prüfung der Level-Suite für alle neun Level.
-- Dateien: `scripts/level_worlds`, `scripts/elements`, `tests/level_harness.gml`, `tests/feature_harness.gml`, [[Progression & Builds]], [[Elemente]], [[Level & Welten]], [[DECISIONS]].
-
-### 2026-12-17 · Claude · Bosse mit 30 % weniger Leben
-- `BOSS_HP_FACTOR` 4,2 → 2,94: alle Haupt- und Minibosse haben 30 % weniger Leben (Nutzer, ohne Messung). Wächter der Kartenorte bleiben.
-- Dateien: `scripts/boss_combat`, `tests/boss_v2_harness.gml`, [[Bosse]], [[Boss-Design]], [[DECISIONS]].

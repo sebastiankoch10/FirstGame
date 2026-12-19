@@ -4,7 +4,8 @@ function movement_config() {
     // Order 28.11. (untested design values): dodge_cooldown 1.5 -> 1.1, landing_recovery 0.35 -> 0.2, wide dive window.
     static cfg={jump_duration:0.66,jump_height:68,dive_from:0.20,dive_to:0.85,dive_duration:0.10,
         slide_duration:0.30,slide_distance:135,slide_speed:9,dodge_duration:0.16,dodge_cooldown:1.1,
-        slide_iframes:0.16,landing_recovery:0.20,slide_recovery:0.65}; // slide_iframes: invulnerable start of a slide (28.11., untested design value; the roll is invulnerable for dodge_duration)
+        slide_iframes:0.16,landing_recovery:0.20,slide_recovery:0.65,input_buffer:0.15}; // slide_iframes: invulnerable start of a slide (28.11., untested design value; the roll is invulnerable for dodge_duration)
+    // input_buffer (K76, user 19.12.2026): a roll or jump pressed up to 0.15 s too early still happens as soon as it can
     return cfg;
 }
 function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodge_press) {
@@ -14,15 +15,26 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
     _pl.invulnerable_timer=max(0,_pl.invulnerable_timer-dt*60);
     if(!variable_instance_exists(_pl,"slide_iframe_time"))_pl.slide_iframe_time=0;
     _pl.slide_iframe_time=max(0,_pl.slide_iframe_time-dt);
+    if(!variable_instance_exists(_pl,"dodge_buffer")){_pl.dodge_buffer=0;_pl.jump_buffer=0;_pl.dodge_ready_flash=0;_pl.dodge_was_ready=true;}
     _pl.mobility_cooldown=max(0,_pl.mobility_cooldown-dt);
     _pl.dodge_cooldown=max(0,_pl.dodge_cooldown-dt);
+    // K76: the roll becoming ready again (also through a reset by an ability) flashes under the hero and sounds quietly (move_ready_draw)
+    var roll_ready=_pl.dodge_cooldown<=0;
+    if(roll_ready && !_pl.dodge_was_ready){_pl.dodge_ready_flash=1;fg_sfx("roll_ready");}
+    _pl.dodge_was_ready=roll_ready;_pl.dodge_ready_flash=max(0,_pl.dodge_ready_flash-dt*4);
+    // K76 input buffer: a press is kept for cfg.input_buffer and spent when the move starts
+    _pl.dodge_buffer=_dodge_press ? cfg.input_buffer : max(0,_pl.dodge_buffer-dt);
+    _pl.jump_buffer=_jump_press ? cfg.input_buffer : max(0,_pl.jump_buffer-dt);
     if(variable_instance_exists(_pl,"guard_time"))_pl.guard_time=max(0,_pl.guard_time-dt); // talents: Ueberlebenswille
     if(variable_instance_exists(_pl,"rush_time"))_pl.rush_time=max(0,_pl.rush_time-dt);    // talents: Windschritt
-    if(_pl.motion_state==player_motion_state.grounded && _pl.dodge_timer<=0 && _pl.mobility_cooldown<=0) {
-        if(_dodge_press && _pl.dodge_cooldown<=0) {
+    // K76 roll priority: on the ground the roll cuts the recovery after a landing or a slide (mobility_cooldown); in the air it stays blocked
+    if(_pl.motion_state==player_motion_state.grounded && _pl.dodge_timer<=0) {
+        if(_pl.dodge_buffer>0 && _pl.dodge_cooldown<=0) {
+            _pl.dodge_buffer=0;_pl.jump_buffer=0;_pl.mobility_cooldown=0;
             _pl.dodge_direction=_moving ? _direction : _pl.facing_direction;
             _pl.rush_time=2;_pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd"));fg_sfx("dodge");spell_event_roll(_pl);
-        } else if(_jump_press) {
+        } else if(_pl.jump_buffer>0 && _pl.mobility_cooldown<=0) {
+            _pl.jump_buffer=0;
             _pl.jump_direction=_moving ? _direction : _pl.facing_direction;
             _pl.motion_state=player_motion_state.rising;_pl.jump_time=0;_pl.jump_second_used=false;started=true;fg_sfx("jump");
         }
@@ -44,9 +56,10 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
         var progress=clamp(_pl.jump_time/cfg.jump_duration,0,1);
         _pl.jump_height=4*cfg.jump_height*progress*(1-progress);
         _pl.motion_state=progress<0.5 ? player_motion_state.rising : player_motion_state.falling;
-        // A press outside the window is ignored and costs nothing; only the dive itself uses up the second press.
+        // A press outside the window is ignored and costs nothing; only the dive itself uses up the second press. The dive is
+        // not buffered (K76): a double press right after take-off must not turn into a dive.
         if(!started && _jump_press && !_pl.jump_second_used && input_time>=cfg.jump_duration*cfg.dive_from-0.000001 && input_time<=cfg.jump_duration*cfg.dive_to+0.000001) {
-            _pl.jump_second_used=true;
+            _pl.jump_second_used=true;_pl.jump_buffer=0;
             _pl.motion_state=player_motion_state.diving;_pl.dive_direction=_pl.jump_direction;
             _pl.dive_time=0;_pl.dive_start_height=_pl.jump_height;
         }
@@ -78,6 +91,23 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
     if(_pl.motion_state==player_motion_state.sliding && (_pl.x!=old_x || _pl.y!=old_y)) {
         _pl.motion_state=player_motion_state.grounded;_pl.mobility_cooldown=cfg.slide_recovery;
     }
+}
+/// K76 (user 19.12.2026): readiness of the roll as a small arc on the ground under the hero (GUI). While the roll cools
+/// down the arc fills from the middle outwards; when it is ready again it flashes once and fades (dodge_ready_flash).
+function move_ready_draw() {
+    if(!instance_exists(ObjectPlayer))return;
+    var pl=ObjectPlayer;if(pl.hp<=0 || !variable_instance_exists(pl,"dodge_ready_flash"))return;
+    var cd=pl.dodge_cooldown,fl=pl.dodge_ready_flash;if(cd<=0 && fl<=0)return;
+    var P=map_marker_gui(pl.x,pl.y);if(!P[2])return;
+    var full=max(.6,movement_config().dodge_cooldown-talent_stat("dodge_cd")),f=cd>0 ? clamp(1-cd/full,0,1) : 1;
+    var r=19,cx=P[0],cy=P[1]-r+7,half=.17,col=uk_hex($bfe6ff);
+    uk_begin(true);
+    if(cd>0) {
+        uk_ring(cx,cy,r,3,c_black,.42,.5-half,half*2);
+        uk_ring(cx,cy,r,3,col,.85,.5-half*f,half*2*f);
+    }
+    if(fl>0){var g=1-fl;uk_ring(cx,cy-g*3,r+g*7,3-g*1.5,c_white,fl*.9,.5-half-g*.06,(half+g*.06)*2);}
+    uk_end();
 }
 function player_health_draw() {
     if(health_visible_time<=0) return;

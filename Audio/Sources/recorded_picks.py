@@ -108,4 +108,10 @@ PICKS = {
     "swamp_roots": dict(len=1.2, lvl=L_MID, n=2, src=[("You Me & Debris", "wood_breaking_cracking_snapping", 1), ("Foley Elements Foliage", "tree_bark_rotten_rip_03", 1)]),
     "swamp_spores": dict(len=.5, lvl=L_SOFT, n=2, src=[("Pops Sound Pack 01", "Pop 31", 1), ("Pops Sound Pack 01", "Pop 41", 1)]),
     "swamp_breath": dict(len=1.8, lvl=L_MID, n=1, src=[("Variety 1 Sound Effects", "Breaths,Male,Exhale,Ghost,Evil,Hostile,Snarl", 1)]),
+    # K76 game feel (19.12.2026): the roll is ready again, crit, kill, elite kill, heartbeat at low life
+    "roll_ready": dict(len=.35, lvl=L_UI - 2, n=1, src=[("CB Sounddesign - Activation 2", "UIMisc_Feedback 36 up", 1)]),
+    "k_crit": dict(len=.4, lvl=L_HIT, n=2, src=[("Soundopolis - Gore Toolkit HD", "Slice_Crunchy_Fienup_002", 2)]),
+    "k_kill": dict(len=.35, lvl=L_SOFT, n=3, src=[("Gorification", "wood beating flesh wet blood splat - soft - 4", 1), ("Gorification", "wood beating flesh wet blood splat - soft - 14", 1), ("Gorification", "wood beating flesh wet blood splat - medium - 11", 1)]),
+    "k_elite": dict(len=.9, lvl=L_BIG, n=2, src=[("344 Audio - Flesh, Bones & Gore", "Heavy Body Crunch 02", 2)]),
+    "heartbeat": dict(len=.9, lvl=L_SOFT, n=1, src=[("Airborne Sound - Human", "Heartbeat,Sound Design,Pulse", 1)]),
 }

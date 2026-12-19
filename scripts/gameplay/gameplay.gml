@@ -53,7 +53,7 @@ function player_combat_init() {
     attack_duration=18;sword_combo_active=false;sword_combo_clock=0;sword_combo_event=0;
     spell_area=1;spell_cdr=1;crit_chance=0;crit_damage=1.6;
     fire_bonus=0;cold_bonus=0;storm_bonus=0;armor_flat=0;regen_rate=0;regen_clock=0;pickup_radius=96;
-    dodge_timer=0; dodge_cooldown=0; dodge_direction=0;
+    dodge_timer=0; dodge_cooldown=0; dodge_direction=0; dodge_buffer=0; jump_buffer=0; dodge_ready_flash=0; dodge_was_ready=true; // K76: input buffer and the flash of a ready roll (movement_step)
     mobility_cooldown=0; motion_protected=false;
     mouse_move_armed=false; menu_input_guard=1;
     weapon_haste=0; passive_hp_bonus=0;
