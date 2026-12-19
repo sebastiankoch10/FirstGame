@@ -1,11 +1,14 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-19
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung` · K76 Spielgefühl in Arbeit
+**Zuletzt dran: Codex, 19.12.2026** · Branch `entwicklung` · K76 Spielgefühl in Arbeit
+
+## Sternengärtnerin in 3D (Codex, 19.12.)
+- Eine eigenständige Studie zum neueren Arkanistin-Skin mit Fuchs. [Vorschau](../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/index.html) lokal im Browser öffnen. Film, GLB und Prüfumfang unter [[Charaktergrafik]]. Stilfreigabe offen, kein Einbau ins Spiel.
 
 ## K76 Spielgefühl nach modernem Standard (Nutzer 19.12.: „das alles“, die Tasten bleiben)
 - Plan und Soll: [[Kampf & Begegnungen]] 2, 8, 9 und [[Progression & Builds]] „Neu würfeln“; Pakete in [[Roadmap & Vertical Slice]] K76, je eines ein Commit.

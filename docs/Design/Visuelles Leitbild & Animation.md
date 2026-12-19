@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-18
+updated: 2026-12-19
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -65,6 +65,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 ## 2a. Moderne Grafikreferenzen und Stilversuche (Nutzer 10.12.2026)
 - **Referenzgrundsatz:** Neue grafische Ausarbeitung orientiert sich ausschließlich an modernen Spielen, auch bei Details, Materialflächen, Silhouetten und Schattierung. Alte Konsolenästhetik und das bisherige Masterbild sind keine verbindlichen Gestaltungsvorlagen mehr. Die historischen Analysen weiter unten dokumentieren technische Beobachtungen, keine aktuelle Grafikrichtung.
 - **Bestätigter Versuch für vier Spielfiguren:** Je drei alternative Erscheinungen: A moderne Pixel-Art, B grafisch gezeichnet, C malerisch und körperhaft. B und C sind für diese Konzepte ausdrücklich ohne Pixelraster erlaubt. **Auswahl 10.12.2026:** Die zusätzlichen Optiken von Held, Waldläufer und Samurai werden nach C malerisch-körperhaft ohne erzwungenes Pixelraster ausgearbeitet; Arkanistin mit Fuchs nach A in moderner Pixel-Art. Diese Ausnahme gilt auch für die späteren gerichteten Animationsbögen dieser Zusatzoptiken; keine globale Umstellung der übrigen Produktionsgrafik. Klassenumfang und konkrete Entwürfe: [[Klassen]] 2 „Zweites wählbares Aussehen“.
+- **3D-Studie (Nutzer 19.12.2026).** Für die Sternengärtnerin mit Fuchs aus K65, Optik A, eine eigenständige 3D-Fassung erproben. Beim Gehen und Laufen soll der belastete Fuß am Aufsetzpunkt bleiben. Diese Studie hat kein Pixelraster. Die Vorgaben für die Spielfiguren im Spiel bleiben bestehen. → [[Charaktergrafik]]
 - **Zeitgenössische technische Qualitätsreferenzen:** [Sea of Stars](https://sabotagestudio.com/presskits/sea-of-stars/) (2023: Pixelcluster und dynamisches Licht), [Hades II](https://www.supergiantgames.com/games/hades-ii/) (grafische Silhouetten und Schattenmassen), [No Rest for the Wicked](https://norestforthewicked.com/news/introducing-no-rest-for-the-wicked) (malerische Materialien und Volumen). Keine fremden Figuren oder Assets übernehmen; die FirstGame-Entwürfe sind eigenständig.
 - **Vergleichbarkeit:** Jede Tafel zeigt dieselbe alternative Figur im Stand und Angriff, vergrößert und in einer schematischen Größenstudie. Kleidung, Proportionen und Waffe müssen innerhalb einer Fassung zusammenpassen. Erst nach Nutzerwahl folgen produktionsfähige gerichtete Animationen, Import und Prüfung im Spiel.
 

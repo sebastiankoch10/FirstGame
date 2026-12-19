@@ -4,6 +4,8 @@ updated: 2026-12-19
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-19 · Sternengärtnerin in 3D (Nutzer, Codex).** Eine Studie des gewählten K65-Skins A genügt, weil sich die Stilvarianten zu wenig unterscheiden. Codex hat dafür Entwurf C der 3D-Reihe gewählt. Der Versuch mit festem Standfuß bleibt außerhalb des Spiels. → [[Visuelles Leitbild & Animation]] 2a
+
 - **2026-12-18 · Sichtbare Wahlränge (Codex, K72).** Die drei Wahlen prägen das Material innerhalb der vorhandenen Körper. Eine Spur in der Farbe des Partners zeigt die Fusionsstufe. So bleiben Umriss und Trefferfläche gleich. → [[Techniken & Farben]]
 
 - **2026-12-18 · Symbole der Fähigkeiten (Nutzer, Auftrag an Codex vom 18.12.):** Jede der 120 Fähigkeiten bekommt ein eigenes Symbol statt des Formsymbols in der Elementfarbe (K54), jede Fusion ein eigenes statt des Bilds aus zwei Hälften; 64 × 64, auch in doppelter Größe sauber. Die gewählte Ausprägung der Wahlränge 3/6/9 und die Fusionsränge sollen im Effekt sichtbar sein. Bis zur Lieferung gelten die heutigen Symbole. Auftrag: `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`.

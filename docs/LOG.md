@@ -4,6 +4,10 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Codex · Sternengärtnerin mit Fuchs in 3D
+- Eine bewegliche Studie des K65-Skins A mit drehbarer Vorschau, Fußansicht, Film und GLB unter `characters/sternengaertnerin_3d_2026-12`. → [[Charaktergrafik]]
+- `tests/tools/characters/heldenprobe/`, `art_paths.py`, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].
+
 ### 2026-12-19 · Claude · K76 Paket 5: Schadenszahlen und Gegnerleisten
 - Schadenszahlen im GUI in einer eigenen Zahlenschrift des Baukastens mit Umriss (`UKF_NUM`), Waffe weiß, Zauber in ihrer Elementfarbe, Krits bernstein und größer, kurzes Anschwellen; Einstellung „Schadenszahlen: Alle / Zusammengefasst / Aus“ (Standard Zusammengefasst). Gegnerleisten schmal, dunkel gerahmt, rot (Elite violett) mit goldener Spur des eben verlorenen Lebens.
 - `combat_feedback`, `ui_kit`, `game_feel`, `settings_list`, `gameplay` (`enemy_draw`), `spell`, `hud`, `ObjectMonster` Create, `feature_harness`. → [[Licht, Wetter & Effekte]], [[Gegner & Spawns]], [[Spielgefühl]]
@@ -143,7 +147,3 @@ updated: 2026-12-19
 ### 2026-12-17 · Claude · Testregel: Gesamtlauf höchstens einmal am Tag
 - Nutzer: je Auftrag nur Kompilieren, schnelle Prüfungen und betroffene Suiten, danach pushen; der Gesamtlauf aller Suiten höchstens einmal am Tag.
 - Dateien: `AGENTS.md`, [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-17 · Claude · Bossfolge: jeder Boss nur einmal je Level
-- Neun Level, neun verschiedene Endbosse (Behemoth Level 8, Hexen Level 9 statt dreimal Drache); Minute 10 und 20 wechseln je Level, kein Boss doppelt. `court_for_level` entfernt, Folge als `bosses` in `campaign_config`; Level-Suite prüft die Regel, [[Bosskatalog]] mit Tabelle je Level.
-- Dateien: `scripts/level_worlds`, `scripts/boss_court`, `scripts/boss_framework_v2` (Kommentar), `tests/level_harness.gml`, `tests/tools/write_boss_catalog.py`, [[Bosskatalog]], [[Bosse]], [[Boss-Design]], [[Level & Welten]], [[DECISIONS]], [[HANDOFF]].

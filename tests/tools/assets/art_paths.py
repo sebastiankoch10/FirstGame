@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / 'FirstGame_ArtPack'
+HERO_STUDY_3D = ART / 'characters' / 'sternengaertnerin_3d_2026-12'
 SAMURAI_COMBOS = ART / 'characters' / 'samurai_combos_2026-12'
 UI_REACTIONS = ART / 'ui' / 'symbole_reaktionen'
 PROBE_TEMPEL = ART / 'probe_tempel_2026-12'  # painted sprites for K66, no game import

@@ -4,6 +4,11 @@ updated: 2026-12-19
 ---
 # Charaktergrafik
 
+## Sternengärtnerin mit Fuchs in 3D · 19.12.2026
+Die Studie basiert auf `alternativen_2026-12-10/arkanistin-a.png`. [Drehbare Vorschau](../../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/index.html) lokal mit WebGL 2 öffnen. Für die Standphase „Gehen“ oder „Laufen“, dann „Fußarbeit“ und „Zeitlupe“ wählen. [Film](../../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/Sternengaertnerin.mp4) und [GLB](../../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/Sternengaertnerin.glb) enthalten Stand, Gehen, Laufen und Angriff. Das Stilbild C der 3D-Reihe und die Gesichtstextur stammen aus Imagegen. Die Eingaben stehen in `prompts.json`.
+
+`HERO_STUDY_3D` in `tests/tools/assets/art_paths.py` führt zum Modell. `arkana.js` erzeugt die Geometrie und berechnet die Beinstellung per inverser Kinematik. `python tests/tools/characters/heldenprobe/bauen.py check` prüft Fußhöhe, Gleiten und Gelenkanschlüsse der Arkanistin auf ebener Fläche. `export` schreibt mit Node.js die Animationen der starren Einzelteile samt Vorwärtsbewegung ins GLB. `film` benötigt zusätzlich Chrome und FFmpeg. Die Beleuchtung der WebGL-Vorschau gehört zur Bühne. Keine GameMaker-Integration, keine Prüfung der Füße auf Spielgelände. → [[Visuelles Leitbild & Animation]] 2a
+
 ## Pixelprobe K67 · 15.12.2026
 
 `PIXEL_UMSTELLUNG` in `tests/tools/assets/art_paths.py` führt zur [Lieferbeschreibung](../../FirstGame_ArtPack/pixel_umstellung_2026-12/README.md). Der [Probebogen](../../FirstGame_ArtPack/pixel_umstellung_2026-12/probebogen.png) stellt Held C, Laubpavian und Seidenkönigin in Stand und Angriff den unveränderten Referenzen Arkanistin A und Fuchs gegenüber. Die beiden Beinteile verwenden eine eigene gemeinsame Palette. Der Probebogen bleibt als verworfene Stilprobe außerhalb des Spiels. Die bisherigen Sprites bleiben erhalten. Prüfer und Vorschau in [[Tests & QA]], Soll in [[Visuelles Leitbild & Animation]] 4.5.

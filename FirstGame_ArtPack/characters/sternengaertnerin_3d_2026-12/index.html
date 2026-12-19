@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sternengärtnerin · FirstGame</title>
+<link rel="stylesheet" href="stil.css"></head>
+<body><main>
+<header>
+<div class="brand"><svg viewBox="0 0 56 56" width="50" height="50" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M28 0L42 27 28 54 14 27Z M28 7V45 M12 14L3 10 11 28 28 44 45 28 53 10 44 14 M17 35L10 35 14 41 22 43M39 35L46 35 42 41 34 43"/><path fill="currentColor" d="M28 15L33 27 28 34 23 27Z"/></svg><div><b>FIRSTGAME</b><h1>Sternengärtnerin</h1></div></div>
+<nav id="views" aria-label="Ansicht"><button>Figur</button><button>Von oben</button><button>Fußarbeit</button><button>Porträt</button></nav>
+<button id="reset" title="Kamera zurücksetzen">↺ &nbsp; Kamera</button></header>
+<section><canvas aria-label="Drehbare Sternengärtnerin mit Fuchs"></canvas><div class="links"><a id="konzept" href="Konzept-C.png" target="_blank">Stilbild ↗</a><a href="Sternengaertnerin.glb" download>Modell ↓</a></div>
+<aside>Ziehen zum Drehen &nbsp;·&nbsp; Mausrad zum Zoomen</aside></section>
+<footer><div class="ctrl"><button id="play" title="Pause oder Wiedergabe"></button><nav id="modes" aria-label="Bewegung"><button>Stand</button><button>Gehen</button><button>Laufen</button><button>Angriff</button></nav></div>
+<div class="ctrl"><button id="pins" title="Farbige Kreise zeigen den Abschnitt mit Bodenkontakt">Bodenkontakt</button><button id="slow">Zeitlupe</button><button id="step" title="Ein Bild weiter">▷│</button></div></footer>
+</main><div id="fallback">Für die drehbare Ansicht bitte WebGL 2 aktivieren. <a href="Sternengaertnerin.mp4">Film ansehen</a></div>
+<script src="gesicht.js"></script><script src="arkana.js"></script><script src="buehne.js"></script><script src="auswahl.js"></script></body></html>
