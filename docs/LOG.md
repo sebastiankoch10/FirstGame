@@ -4,6 +4,10 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · K76 Spielgefühl geplant
+- Plan vom Nutzer abgenickt: Ausweichen mit Puffer und Vorrang, Treffergefühl, Kamera mit Vorausschau, einheitliche Kennzeichnung, Schadenszahlen und Gegnerleisten neu, Neu würfeln; Tasten bleiben. Umsetzung in einer neuen Sitzung nach Codex' Commit.
+- Dateien [[Kampf & Begegnungen]], [[Progression & Builds]], [[Roadmap & Vertical Slice]], [[DECISIONS]], [[Bugs & Ideen]], `docs/HANDOFF.md`.
+
 ### 2026-12-19 · Claude · K73 Nachtrag · Weg nach unten auffindbar
 - Der offene Bogen zur nächsten Etage war im Spiel nicht zu finden (sah aus wie Kulisse, kein Hinweis). Jetzt: violettes Licht im Bogen, Pfeil am Bildrand mit „ABSTIEG“, Schrift „WEG NACH UNTEN“ auf dunkler Plakette, Ring beim Hineinstellen; Meldung nennt den Pfeil.
 - Dateien `scripts/map_events`, [[Karten & Etagen]], [[Bugs & Ideen]] (Vorschläge zum Spielgefühl).
@@ -140,8 +144,3 @@ updated: 2026-12-18
 ### 2026-12-17 · Claude · Arbeitsablauf: Agenten, Tests nach Risiko, Tokens
 - Vom Nutzer abgenickt: Tests nach Risiko (alle Suiten nur am Ende eines Auftrags), Prüfer einmal je Auftrag, ein Auftrag je Sitzung, Claude und Codex nie gleichzeitig an denselben Dateien, Dauerregeln nur mit OK des Nutzers. Die Regel „nur ein Testlauf gleichzeitig“ ist aufgehoben.
 - Dateien: `AGENTS.md`, [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]]. Tests: keine (nur Doku).
-
-### 2026-12-17 · Claude · Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz im 3D-Level
-- Die vier Nachbearbeitungen des 2D-Walds wirken wieder: `fx_post_build` rechnet sie je Bild in Bildschirmkoordinaten (Ring flach auf dem Boden), `sh_w3_post` verschiebt und färbt die 3D-Welt, `fx_post_layer` mit dem neuen Shader `sh_fx_layer` die Pixelebene (Figuren, Effekte). Stärken wie im 2D-Wald, Versätze auf ganze Kunstpixel gerundet.
-- Dateien: `scripts/render_fx`, `scripts/world3d`, `objects/ObjectController/Draw_73`, `shaders/sh_w3_post`, `shaders/sh_fx_layer`, `FirstGame.yyp`, `tests/feature_harness.gml`, `tests/visual_harness.gml`, `tests/tools/vfx/effect_exceptions.json`, [[Rendering & Pixelraster]], [[Welt 3D]], [[Technische Architektur]], [[DECISIONS]], [[Bugs & Ideen]].
-- Tests: docs, effects, anchors, static, regression 628 PASS; visual 43 PASS (vor der Rundung des Farbversatzes); feature, boss, level, world NOT RUN (abgebrochen auf Wunsch des Nutzers). Prüfer `qa` ohne Befund, `visual-qa` ein Befund (Farbversatz weichte die Welt auf, behoben).

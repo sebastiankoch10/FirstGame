@@ -1,6 +1,6 @@
 ---
 tags: [bugs, ideen, backlog]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Bugs & Ideen
 
@@ -219,7 +219,7 @@ Wortlaut sinngemäß, Lesart des Agenten in Klammern. Die Entscheidungen des Nut
 - **Talent- und Ausrüstungswerte** sind neue Designwerte, nicht ausbalanciert. → [[Talente]] · [[Ausrüstung]]
 
 ## Ideen
-- **Spielgefühl nach modernem Standard (Vorschlag an den Nutzer 19.12.2026, Auswahl offen, Grundmechanik bleibt):** (A) Steuerung: Rolle auf die Leertaste, Eingabepuffer für Rolle und Sprung, die Rolle bricht eigene Angriffe und Erholungen ab (Landung 0,2 s, Slide 0,65 s verschlucken sie heute), Abklingzeit am Helden sichtbar und hörbar, auf Wunsch zwei Ladungen (Balancing); (B) Treffergefühl: Trefferpause für alle Klassen, Rückstoß und Todesstoß der Gegner, Bildschirmwackeln als ein System mit Regler, unterscheidbare Töne für Treffer, Krit und Kill; (C) Lesbarkeit: eine Sprache für alles Benutzbare (Bogen, Truhe, Arena, Wellenkreis), Trefferrichtung und Warnung bei wenig Leben, eigene Effekte abschwächbar; (D) Kamera mit leichter Vorausschau; (E) Komfort: freie Tastenbelegung, Schadenszahlen und Gegnerleisten im neuen Stil, Neu würfeln beim Stufenaufstieg (Regelfrage). Grundsatzfrage: Sprung, Sturz, Slide und Rolle überschneiden sich, seit Treffer keine Höhen mehr kennen (G4) und nur Rolle und Slide schützen (K70).
+- **Eigene Effekte abschwächen (zurückgestellt 19.12.2026, K76):** Einstellung, die die eigenen Effekte durchscheinender zeichnet, damit Gegnerangriffe lesbar bleiben (Path of Exile 2, Diablo IV). Braucht einen gemeinsamen Zeichenweg der 120 Fähigkeiten, den es nicht gibt; mit einem Umbau des Zeichnens der Fähigkeiten angehen. → [[Kampf & Begegnungen]] 8
 - **Gefährlichere Horden, weitere Vorschläge (Agent 08.12., nicht gewählt):** Nach Paket E (Gegner sperren den Weg) bleiben zwei Vorschläge offen: Gegner schneiden den Weg ab und kommen aus der Laufrichtung, statt hinterherzulaufen; mehr Rollen, die Raum nehmen (Fernkampf, Sprung mit Ankündigung, Flächen am Boden; Roadmap K32, K42). Erst nach einem Spieltest mit E entscheiden. → [[Kampf & Begegnungen]]
 - **Haki-Blitze als Bossattacke (Nutzer 05.12.):** Die Blitze des früheren Haki-Kranzes („sehen cool aus“) als Vorlage für eine Bossattacke, z. B. ein Blitzkranz um den Boss, der sich auflädt und entlädt. Bogen `haki_kranz` von Codex liegt im ArtPack (Lieferung 2 der Techniken); im Spiel entfernt.
 - Eigene Talent-Icons; derzeit werden Zauber-Icons wiederverwendet. → [[Talente]]

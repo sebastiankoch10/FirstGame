@@ -20,7 +20,7 @@ Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Gegne
 ## K75 Oberfläche neu (Claude; Nutzer 18.12.: HUD nach Konzept B, alle Menüs nach C)
 - Fertig 18.12. in fünf Paketen und Aufräumen: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD nach B; Stufenaufstieg, Titel, Pause, Laufende, Kugelwahl, Ziehmenü, Weltkarte, Testmodus, Review-Center nach C, das Spiel dahinter weichgezeichnet. Alte Menüs zeichnen über `mv3_*` dunkel, ihre Schrift kommt aus dem Baukasten → [[UI, HUD & Menüs]]. Aufnahmen aller Bildschirme: `run_native_harness.py uik75` → [[Tests & QA]].
 - Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel, Reste in Codex-Dateien nach dessen Commit → [[Bugs & Ideen]] K75.
-- Behoben 18.12. abends: Bildrate fiel ab dem ersten Erfahrungspunkt auf etwa 2 FPS (`uk_fill` schaltete Mipmaps um) → [[Rendering & Pixelraster]].
+- **Nächster Auftrag K76 Spielgefühl (Plan abgenickt 19.12.):** in einer neuen Sitzung, sobald Codex committet hat; dazu Einbau seiner offenen Lieferungen → [[Roadmap & Vertical Slice]] K76.
 - Für Codex (offene Änderungen): `player_body_draw` in `player_looks` liest jetzt `visual_action_now` / `input_moving` statt der Step-Lokalen (Absturz behoben, Claude 18.12., bitte so mitcommitten); `scripts/cast_spell` liest `ObjectFireball.damage_radius` vor dem Setzen, `review` scheitert daran → [[Bugs & Ideen]] K68.
 
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])

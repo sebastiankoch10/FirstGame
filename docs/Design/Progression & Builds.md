@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-18
+updated: 2026-12-19
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -108,6 +108,7 @@ Nach dem Spieltest am 10.12. abends (Plan abgenickt am selben Abend, Umsetzung [
 - **Ersetzt am 17.12.2026 (Nutzer, K71: „Die Elementarbehältnisse … bekommt man da weiter als Aufladung, wenn man eins findet“):** Partikel füllen kein Behältnis mehr; sie sind Erfahrung und zählen aufs Konto, alle sieben Elemente fallen gleich oft. Jeder Boss (alle fünf Minuten) lässt eine **Elementkugel** eines zufälligen Elements fallen; aufgehoben gibt sie dem Behältnis ihres Elements eine **Aufladung**. Aufladungen zählen zusammen (das HUD zeigt die Zahl), jede gibt im Ziehmenü einer Fähigkeit ihr Element. Kugeln aus Ereignissen (K73) bieten drei Elemente zur Wahl, das eigene zuerst. Bogen im HUD und Ziehmenü bleiben.
 - **Ein Element je Fähigkeit** (Festlegung des Agenten, [[DECISIONS]]): Zieht man ein anderes Element auf eine Fähigkeit, die schon eines trägt, ersetzt es das alte; die Vorschau zeigt den Tausch. So bleibt ein spätes, seltenes Element nutzbar, auch wenn alle sechs schon ein Element tragen.
 - **Stufenaufstieg wie vor K54:** drei Karten, nur neue Fähigkeiten für freie Plätze und Verbesserungen der drei aktiven und drei passiven Fähigkeiten. Keine Elemente, keine Talentknoten, kein Kugelschritt.
+- **Neu würfeln (Nutzer 19.12.2026, K76):** Ein Knopf im Stufenaufstieg zieht drei neue Karten, 3 Mal je Lauf; bedient mit der Maus und einer bisher freien Taste, bestehende Tasten bleiben. Nicht bei der Truhenwahl.
 - **Fusion wie vor K54:** ausschließlich aus zwei aktiven Fähigkeiten auf Rang 9, deren Elemente eine Reaktion haben (Fusionskarte im Stufenaufstieg wie vorher, [[Elemente]]); nie durch ein Behältnis. Eine zweite Kugel auf derselben Fähigkeit als Fusion entfällt.
 - **Elemente je Level (ersetzt „je Level 2–3“ vom 09.12.):** In jedem Level fallen alle sieben Elemente. Die Elemente des Levels überwiegen (etwa 80 % der Partikel), die übrigen fallen hier und da (etwa 20 %), damit man gegen Ende auch mit einem anderen Element noch eine Fähigkeit verändern kann. Eliten lassen beim Tod Partikel eines Elements fallen, das nicht zum Level gehört. (Eine Beschränkung der fremden auf reagierende Elemente galt am 17.12.2026 nur wenige Stunden; der Nutzer hat sie am selben Tag zurückgenommen, [[DECISIONS]].)
 - **Talente jederzeit:** Talente verteilt und setzt man überall zurück, auch mitten im Lauf über die Pause (ersetzt „zwischen den Läufen und nach einem verlorenen Leben“).

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-17
+updated: 2026-12-19
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -35,6 +35,12 @@ Der Spieler soll sich regelmäßig fragen:
 | Slide | nur durch eine zweite Eingabe im Sprung: zwischen 20 % und 85 % der Sprungdauer (bis 28.11.: 0,08 s am Scheitel). Eine Eingabe außerhalb kostet nichts. Zu Beginn 0,16 s unverwundbar (ungetesteter Designwert), unterläuft nichts mehr | nie automatisch nach einem Sprung |
 | Ausweichrolle (Strg) | 1,1 s Abklingzeit (bis 28.11.: 1,5 s), während der Rolle (0,16 s) unverwundbar; Weite unverändert. Bild: Die Figur schnellt nach vorn und hinterlässt Nachbilder, verbunden durch Tempolinien | Zusammen mit dem Slide-Beginn der einzige Schutz, klar begrenzt. |
 | Automatische Angriffe | laufen in allen zulässigen Bewegungszuständen, auch in Rolle und Slide (Nutzer 01.12.: „beim Ausweichen weiter angreifen“; der Hieb ist dann als Effekt sichtbar); nur im Sprung beginnt kein neuer Hit | Angriffe sperren die Bewegung nie. |
+
+**Reaktion der Bewegung (Nutzer 19.12.2026, K76; die Tastenbelegung bleibt, wie sie ist, auch ohne freie Belegung im Menü):**
+- **Eingabepuffer:** Ein Druck auf Rolle oder Sprung bis 0,15 s vor dem frühesten möglichen Zeitpunkt wird ausgeführt, sobald es geht, statt still zu verfallen.
+- **Ausweichen hat Vorrang:** Die Rolle bricht die eigene Angriffsbewegung, die Landepause und die Erholung nach dem Slide ab. In der Luft bleibt sie gesperrt.
+- **Bereitschaft sichtbar:** Unter dem Helden füllt sich ein kleiner Bogen, solange die Rolle abklingt; ist sie bereit, leuchtet er kurz auf, dazu ein leiser Ton.
+- Keine zweite Ladung der Rolle (Balancing, Nutzer 19.12.: nein); Abklingzeit, Dauer und Weite bleiben.
 
 **Treffer und Schutz** (G4, Nutzerentscheidung 28.11. nach dem ersten Spieltest; ersetzt die Trefferhöhen `ground` / `high` / `all`):
 - **Keine Höhen.** Jede Attacke trifft, ob die Figur läuft, springt oder rutscht.
@@ -328,6 +334,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
 - **Ist-Mangel:** Die Darstellung ist derzeit horizontal um 33 % gestreckt. Kreise erscheinen als Ellipsen, und Entfernungen in x und y wirken verschieden.
   - Das verfälscht die Einschätzung von Abständen und sicheren Flächen.
   - Behebung: R1 in [[Technische Architektur]].
+- **Benutzbares und Kamera (Nutzer 19.12.2026, K76, Soll):** Alles, was man benutzen kann (Truhe, Arena, Wellenkreis, Fundort, Elementkugel, Ausrüstung am Boden, Weg nach unten), trägt dieselbe Kennzeichnung: leichtes Leuchten, beim Näherkommen Name und Aktion („öffnen“, „hineintreten“, „aufnehmen“) auf dunkler Plakette. Einen Pfeil am Bildrand bekommen nur aktuelle Ziele (offener Weg nach unten, Bosstor). Die Kamera schaut leicht in Lauf- bzw. Blickrichtung voraus und zieht weich nach; wo eine Bossarena die Kamera hält, bleibt sie.
 
 ### Eigene Angriffe und Trefferfläche des Spielers (Nutzerauftrag 29.11.2026)
 - Eigene Auto-Hits zeigen ihre Animation und ihren Effekt, aber keine Warnsektoren und keine gefüllten Flächen. ~~Der Schwung ist eine dünne Klingenspur, die Druckwelle lose Striche.~~ **Seit 30.11. (Nutzer):** Jeder Angriff bekommt ein aufgesetztes Schlag-Sprite (Slash) an der Stelle, die er trifft, sodass man sieht, wo er hingeht, ohne Gefahrenmarkierung. Die Grafik liefert der Nutzer mit Codex; bis dahin bleibt die Klingenspur.
@@ -338,11 +345,19 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
 
 - **Treffer sind spürbar:** Trefferreaktion des Gegners, Einschlagseffekt, Ton, Schadenszahlen.
 - **Vorschlag für physische Treffer:**
-  - kurzer Trefferstopp (Hitstop) von 1–3 Frames nur für Gegner und Effekt, nie für die Spielersteuerung. Ist seit 26.11.: 2 Frames, nur das Gegnerbild bei physischen Grundwaffen-Treffern, Spielwerte unverändert ([[Gegner & Spawns]]);
+  - kurzer Trefferstopp (Hitstop) von 1–3 Frames nur für Gegner und Effekt, nie für die Spielersteuerung (einzige Ausnahme seit 19.12.2026: der Kurzstopp unten). Ist seit 26.11.: 2 Frames, nur das Gegnerbild bei physischen Grundwaffen-Treffern, Spielwerte unverändert ([[Gegner & Spawns]]);
   - ~~kleiner Rückstoß;~~ **Kein Rückstoß (Nutzer 07.12.2026, alle Klassen):** „nichts darf die Gegner zurückwerfen“. Getroffene Gegner taumeln auf der Stelle. Schieben oder Ziehen dürfen nur Fähigkeiten, deren Text es ausdrücklich sagt (etwa Gegenpol, Hüter, Kampfschrei, Fels, Dornenwall, die Sog-Reaktion, die Entladung mit Sog);
   - **Taumeln nur bei schweren Treffern (Nutzer 08.12.2026, die Horde war zu harmlos):** Es taumeln nur Gegner, die ein Combo-Hit (Hit 3, 6, 9), ein schwerer Hieb der Samurai oder eine Entladung trifft. Normale Treffer, Zauber, ihre Ticks und Reaktionsfelder halten Gegner nicht mehr an; Fähigkeiten, deren Text Betäuben oder Einfrieren nennt, bleiben. Eliten taumeln durch Treffer nie (ersetzt „Eliten halb so lang“ unten). Ausnahme ist das perfekte Ausweichen vor einem schweren Schlag: Es öffnet auch Eliten und Wächter, weil es eine Belohnung für die Rolle ist und keine Reaktion auf einen Treffer. Grund: Ein taumelnder Gegner läuft nicht und berührt nicht; vorher taumelte fast jeder Gegner fast immer.
   - Materialklang (Knochen, Rüstung, Fleisch, Stein).
 - **Schwere Hiebe (Nutzer 06./07.12.2026, zuerst die Samurai, [[Klassen]] 3):** Gewicht durch Zeit statt durch Wegstoßen: langes Ausholen mit gehaltener Pose, ein sehr kurzer Schlag, Nachschwingen. Beim ersten Kontakt stehen Schlag, Band und getroffene Gegner 4–8 Frames still (Abschlüsse länger), die Gegner zittern stärker und taumeln 0,3–0,6 s auf der Stelle (~~Eliten halb so lang~~ seit 08.12. Eliten gar nicht, Bosse nur das Zittern). Ein Aufprallton je Schnitt, nicht je getroffenem Gegner. Erste Werte des Agenten.
+- **Spielgefühl nach modernem Standard (Nutzer 19.12.2026, K76, Soll):**
+  - **Trefferpause** für alle Klassen: auch Krits und schwere Treffer von Zaubern frieren das Bild des getroffenen Gegners kurz ein; Spielwerte und Position bleiben.
+  - **Kurzstopp des ganzen Bildes** höchstens 60 ms, nur wenn eine Elite oder ein Boss fällt und bei einem schweren Treffer gegen den Spieler; nie bei normalen Kills. Eingaben in dieser Zeit gehen in den Eingabepuffer und nicht verloren.
+  - **Bildschirmwackeln** als ein System mit Obergrenze, Einstellung „Bildschirmwackeln: Aus / Schwach / Normal“.
+  - **Sichtbare Reaktion ohne Rückstoß:** Treffer lassen das Bild des Gegners kurz in Schlagrichtung zucken, ein Toter kippt in Schlagrichtung weg und blitzt auf. Die Position ändert sich nie (Regel vom 07.12. bleibt).
+  - **Töne:** Krit, Kill und Elite-Kill klingen verschieden, schnelles Aufsammeln steigt leicht in der Tonhöhe; nur echte Aufnahmen (K63).
+  - **Treffer am Spieler:** ein roter Bogen am Bildrand zeigt die Richtung des Treffers; bei wenig Leben pulsiert der Bildrand rot, dazu ein Herzschlag, wenn es eine passende Aufnahme gibt.
+  - **Schadenszahlen** in der Schrift der Oberfläche (K75): Krits größer und bernsteinfarben, Elementschaden in der Farbe des Elements, in der Horde zusammengefasst; Einstellung „Schadenszahlen: Alle / Zusammengefasst / Aus“. **Gegnerleisten** schmal, dunkel gerahmt, mit goldener Spur des gerade verlorenen Lebens.
 - **Der Spieler** bekommt beim eigenen Treffer klares rotes Feedback. Ist: Trefferblitz und HUD. **Soll seit 09.12.2026 (Nutzer):** Die Figur blinkt rot, so lange wie ihre Unverwundbarkeit oder länger, dazu ein eigener Trefferton.
 
 ## 10. Weltverlauf eines Levels (Dynamic World Progression, Nutzerauftrag 27.11.2026)
