@@ -2,7 +2,7 @@
 /// classic ones). Sprites spr_alt_<actor>_<action>_<direction> (tests/tools/characters/import_alternates.py, Codex
 /// delivery of 13.12.2026). The painted looks C of hero, Waldlaeufer and Samurai have 2 image pixels per world unit and
 /// are drawn filtered (paint_begin) at ALT_SCALE into the drawing surface of 2 screen pixels per unit (K67), so on Full
-/// HD they appear 1:1; the Arkanistin A and her fox are pixel art, unfiltered like the classic figures. The choice is kept per class in firstgame_settings.ini
+/// HD they appear 1:1; since K77 (19.12.2026) the Arkanistin and her fox are imported the same way from the delivery's sources. The choice is kept per class in firstgame_settings.ini
 /// [Figuren] (1 new look, 0 classic); the new look is the default.
 #macro ALT_SCALE .5
 function player_looks() {

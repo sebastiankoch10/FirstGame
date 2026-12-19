@@ -135,8 +135,9 @@ function spell_status_on(_t) {return _t.burn_time>0 || _t.slow_time>0 || (variab
 function spell_variant_boss_factor(_sid) {if(ab3_is(_sid) && spell_level(_sid)>=6)return 1/1.4;return (_sid==101 && spell_var(101,"meteor")) ? 1/1.5 : 1;}
 /// A second group for the twin fireballs: the nearest enemy in range that stands clear of the first explosion.
 function spell_second_target(_first,_radius,_range) {
-    var pl=ObjectPlayer,best=noone,bd=_range;
-    with(ObjectMonster)if(hp>0 && point_distance(x,y,_first.x,_first.y)>_radius*1.5){var d=point_distance(x,y,pl.x,pl.y);if(d<bd && combat_target_visible(id)){bd=d;best=id;}}
+    if(!instance_exists(_first) || !instance_exists(ObjectPlayer))return noone; // the first target can die during a delayed release
+    var pl=ObjectPlayer,best=noone,bd=_range,fx=_first.x,fy=_first.y;
+    with(ObjectMonster)if(hp>0 && point_distance(x,y,fx,fy)>_radius*1.5){var d=point_distance(x,y,pl.x,pl.y);if(d<bd && combat_target_visible(id)){bd=d;best=id;}}
     return instance_exists(best) ? best : _first;
 }
 /// Fireball, after its explosion: burning ground, three small balls or a little sun.

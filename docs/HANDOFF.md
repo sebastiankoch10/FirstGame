@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung` · K77 Schritte am Boden und feinere Arkanistin umgesetzt
+**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung` · K77 umgesetzt, Absturz beim Sternenstoß behoben
 
 ## Sternengärtnerin in 3D (Codex, 19.12.)
 - Eine eigenständige Studie zum neueren Arkanistin-Skin mit Fuchs. [Vorschau](../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/index.html) lokal im Browser öffnen. Film, GLB und Prüfumfang unter [[Charaktergrafik]]. Stilfreigabe offen, kein Einbau ins Spiel.
@@ -35,5 +35,5 @@ agent: Claude
 
 ## Offen (Information)
 - Nur der Nutzer: Abnahmen (Druckwellen 3D, Testraum, Talentnetz, K67, Figuren K65, Klänge K63 und K76, Musik K74, Burg Nebelgrat, Drache 3D, Formen K62, Hydra, Fähigkeiten von Codex), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Talentpunkte im Testmodus, Stufenkurve des Bosstests).
-- Leistung: [[Bugs & Ideen]] K61 und K68. YYC laut Nutzer später.
+- Leistung: [[Bugs & Ideen]] K61 (Profil 19.12.: Elementwolken, 3D-Figuren, Gegnerschritt, HUD) und K68; Plan dazu wartet auf den Nutzer. YYC laut Nutzer später.
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.

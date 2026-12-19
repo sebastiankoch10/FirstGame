@@ -4,6 +4,10 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · Absturz beim Sternenstoß, Messung des Ruckelns
+- `spell_second_target` prüft, ob das erste Ziel noch lebt: Der Sternenstoß der Arkanistin löst verzögert aus, starb das Ziel bis dahin, stürzte das Spiel ab (`scripts/spell_variants`). Kommentar in `scripts/player_looks` an K77 angepasst.
+- Leistung gemessen: K77 ändert die Bildzeit nicht; größte Posten im Profil der Horde in [[Bugs & Ideen]] K61 (5).
+
 ### 2026-12-19 · Claude · K77 Schritte am Boden und feinere Arkanistin
 - Nur klassische Samurai und neue Arkanistin mit Fuchs: Geh- und Laufbilder folgen dem zurückgelegten Weg, stehen am Körper statt an den Füßen, Gangart nach Tempo (`scripts/step_sync` erzeugt von `tests/tools/characters/step_sync.py`, `player_looks`, `ObjectPlayer` Step, `alt_flail`, `arcanist_fox`, `player_artpack`). → [[Charaktergrafik]]
 - Arkanistin A und Fuchs fein aus ihren Quellbildern wie die Optiken C (`import_alternates.py --actors arcanist,fox`, `alternate_delivery.py`, 200 Sprites, Texturgruppe mit Mipmaps). `record_scene.py --classic`, Feature-Test.
@@ -141,8 +145,3 @@ updated: 2026-12-19
 - Alle 21 Elementpaare reagieren; neu nach dem Entwurf vom 11.12.: Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis (`reactions`), einfach animiert, Auftrag an Codex für die Überarbeitung.
 - Wahlränge 3, 6, 9 je Form (zwei Veränderungen, gelten für alle Fähigkeiten der Form; die 20 eigenen bleiben) und je Fusion; Fusionen steigen von Rang 1 bis 9 (`form_choices`). Testraum: Knopf Fusion, A/B auch für Fusionen.
 - Dateien: `reactions`, `form_choices`, `abilities_v3`, `spell_variants`, `spell_v2`, `spell`, `forms`, `spell_choices_v2`, `spell_ui_v2`, `test_room`, `ObjectController` Step, Tests, Doku.
-
-### 2026-12-18 · Claude · K71 Elemente und Ausrüstung
-- Partikel fallen in allen sieben Elementen gleich oft und geben nur Erfahrung und Konto; Elementarbehältnisse füllen sich nur noch über Kugeln (Aufladungen `orb_n`). Jeder Boss lässt eine Kugel mit zufälligem Element fallen; Ereignisse bieten eine aus drei (`scripts/element_choice`, Aufruf mit K73).
-- Ausrüstung: Endboss sicher, Bosse in Minute 10 und 20 zu 25 %, Gegner und Eliten nie; nur noch Eigenschaften, die den Build verändern (Abklingzeit, Elementschaden, Reaktionen, Fläche, Dauer, +1 Geschoss einer Form, Abschluss, Heilung). Alte Stücke fallen beim Laden weg.
-- Dateien: `elements`, `element_choice`, `equipment`, `spell`, `spell_variants`, `spell_v2`, `forms`, `run_spell_stats`, `talents`, `gameplay_polish`, `hud`, `survivor_balance`, `test_room` (Ausrüstung ab leert auch die Werte), `ObjectController`/`ObjectMonster` Step, Tests, Doku.
