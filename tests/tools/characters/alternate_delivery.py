@@ -222,8 +222,10 @@ def inspect_atlas(path, columns=8, rows=5):
 DIRECTIONS=('down','down_left','left','up_left','up')
 
 
-def prepare_actor(root,manifest,actor,preview=False):
-    """Export existing drawn cels; never invent poses or normalise each pose's scale."""
+def prepare_actor(root,manifest,actor,preview=False,out=None,pixel=None):
+    """Export existing drawn cels; never invent poses or normalise each pose's scale. out: write the frames below another
+    root (sources still from root); pixel=False: export the pixel looks (Arkanistin, fox) as painted RGBA from their
+    sources (K77, the finer Arkanistin of import_alternates.py)."""
     if Image is None:
         raise ValueError('Pillow required for lossless cel extraction and QA recordings')
     jobs=[j for j in manifest['jobs'] if j['actor']==actor]
@@ -233,7 +235,8 @@ def prepare_actor(root,manifest,actor,preview=False):
         raise ValueError('idle calibration source missing')
     base=inspect_atlas(idle_path)
     base_height=median(c['bounds'][3]-c['bounds'][1] for c in base['cells'] if c['bounds'])
-    pixel=actor in ('arcanist','fox')
+    pixel=actor in ('arcanist','fox') if pixel is None else pixel
+    out=root if out is None else out
     world_height=manifest['world_standing_height'][actor]
     scale=world_height/base_height if pixel else 1.0
     native_to_world=1.0 if pixel else world_height/base_height
@@ -295,7 +298,7 @@ def prepare_actor(root,manifest,actor,preview=False):
         canvas=Image.new('RGBA',(width,height),(0,0,0,0));canvas.alpha_composite(im,(ox-origin[0],oy-origin[1]))
         direction=DIRECTIONS[cell['row']];index=cell['column']
         relative=Path('frames')/actor/job['action']/direction/f'{index:02}.png'
-        dest=root/relative;dest.parent.mkdir(parents=True,exist_ok=True);canvas.save(dest)
+        dest=out/relative;dest.parent.mkdir(parents=True,exist_ok=True);canvas.save(dest)
         job['frames_data'].append(dict(direction=direction,index=index,file=relative.as_posix(),source_rect=cell['rect'],
             source_foot=cell['foot'],source_file=cell['source_file'],source_resolution_scale=cell['source_resolution_scale'],
             grip_anchor=None if actor=='hero' else 'not_required'))

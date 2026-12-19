@@ -324,6 +324,7 @@ def main():
     ap.add_argument('--hits', type=int, default=0, help='combat/walk: auto hits unlocked through the large talent nodes (3, 6 or 9; 0 = as in a new run)')
     for k in ('start', 'frames', 'every'):
         ap.add_argument('--' + k, type=int)
+    ap.add_argument('--classic', action='store_true', help='the class in its classic look instead of the new one (K77)')
     ap.add_argument('--crop')
     ap.add_argument('--scale', type=float)
     ap.add_argument('--gif', action='store_true', help='also write a (large) GIF')
@@ -346,6 +347,7 @@ def main():
         a.level = 2 if a.scene == 'w3gates' else 0  # the gates: the sunken temple unless a level is named
     macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
               'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_ELEMENT2': a.element2, 'SC_LEARN': spell_id(a.learn) if a.learn else 0, 'SC_PASSIVES': max(0, min(9, a.passives)), 'SC_HITS': a.hits,
+              'SC_CLASSIC': 1 if a.classic else 0,
               'SC_FULL': 1 if a.full else 0, 'SC_AT_X': at[0], 'SC_AT_Y': at[1], 'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
     base = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / 'scene'
     base.mkdir(parents=True, exist_ok=True)

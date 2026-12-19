@@ -4,6 +4,11 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · K77 Schritte am Boden und feinere Arkanistin
+- Nur klassische Samurai und neue Arkanistin mit Fuchs: Geh- und Laufbilder folgen dem zurückgelegten Weg, stehen am Körper statt an den Füßen, Gangart nach Tempo (`scripts/step_sync` erzeugt von `tests/tools/characters/step_sync.py`, `player_looks`, `ObjectPlayer` Step, `alt_flail`, `arcanist_fox`, `player_artpack`). → [[Charaktergrafik]]
+- Arkanistin A und Fuchs fein aus ihren Quellbildern wie die Optiken C (`import_alternates.py --actors arcanist,fox`, `alternate_delivery.py`, 200 Sprites, Texturgruppe mit Mipmaps). `record_scene.py --classic`, Feature-Test.
+- [[Visuelles Leitbild & Animation]] 2a/4.4/4.5/5.2, [[Klassen]], [[DECISIONS]], [[Roadmap & Vertical Slice]] K77, [[Spieler & Bewegung]], [[Tests & QA]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-19 · Codex · Sternengärtnerin mit Fuchs in 3D
 - Eine bewegliche Studie des K65-Skins A mit drehbarer Vorschau, Fußansicht, Film und GLB unter `characters/sternengaertnerin_3d_2026-12`. → [[Charaktergrafik]]
 - `tests/tools/characters/heldenprobe/`, `art_paths.py`, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].
@@ -141,9 +146,3 @@ updated: 2026-12-19
 - Partikel fallen in allen sieben Elementen gleich oft und geben nur Erfahrung und Konto; Elementarbehältnisse füllen sich nur noch über Kugeln (Aufladungen `orb_n`). Jeder Boss lässt eine Kugel mit zufälligem Element fallen; Ereignisse bieten eine aus drei (`scripts/element_choice`, Aufruf mit K73).
 - Ausrüstung: Endboss sicher, Bosse in Minute 10 und 20 zu 25 %, Gegner und Eliten nie; nur noch Eigenschaften, die den Build verändern (Abklingzeit, Elementschaden, Reaktionen, Fläche, Dauer, +1 Geschoss einer Form, Abschluss, Heilung). Alte Stücke fallen beim Laden weg.
 - Dateien: `elements`, `element_choice`, `equipment`, `spell`, `spell_variants`, `spell_v2`, `forms`, `run_spell_stats`, `talents`, `gameplay_polish`, `hud`, `survivor_balance`, `test_room` (Ausrüstung ab leert auch die Werte), `ObjectController`/`ObjectMonster` Step, Tests, Doku.
-
-### 2026-12-18 · Claude · K70 Kampf und Anzeige
-- Berührungen normaler Gegner zusammen höchstens 30 % des Lebens je 0,5 s (vorher 12,5 %); der Sprung schützt nicht mehr, nur Rolle und Rutschbeginn.
-- Schadensmesser (`scripts/damage_meter`): klein im HUD (Taste M), groß im Reiter Status und im Abschlussbild; Schaden, DPS, Heilung; Waffe, Entladungen, Reaktionen und Fusionen je eine Zeile. Die Fusion zeigt ihren Schaden auch im Reiter Fähigkeiten.
-- Waldgeschosse Blutrot statt Grün (`style_colors` Rampe 8, `bp_family` 8).
-- Dateien: `gameplay`, `atmosphere`, `damage_meter`, `run_spell_stats`, `reactions`, `hud`, `menu_v3`, `pause_tabs`, `spell_ui_v2`, `savegame`, `style_colors`, `bullet_patterns`, `tests/feature_harness.gml`, Doku.

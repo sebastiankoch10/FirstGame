@@ -100,6 +100,7 @@ function player_initialize_artpack() {
     visual_land_timer=0;
     visual_action_now="idle";input_moving=false; // set again by every Step, read by player_body_draw
     visual_facing_angle=facing_direction;visual_move_time=0;
+    visual_step=undefined;visual_step_phase=0;visual_step_on=false;visual_step_run=true;visual_step_ratio=0; // K77 (scripts/step_sync)
     sprite_index = visual_sprite_index;
     image_index = 0;
     image_speed = 0;

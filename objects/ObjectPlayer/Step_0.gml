@@ -59,8 +59,21 @@ if (motion_state == player_motion_state.rising) {
     visual_action = "walk";
 }
 
+// K77 (user 19.12.2026), only the classic Samurai and the new Arkanistin (the looks scripts/step_sync knows): the steps
+// follow the ground really covered. Walk or run by the speed against the class's base speed (a short way to the cursor
+// or a half-tilted stick walks), one phase for all directions and both gaits that starts on a contact pose; the cycle
+// advances by distance (player_step_advance). Every other look keeps the old timing: walk 0.45 s, then run.
+var step_d=has_input ? min(point_distance(pickup_prev_x,pickup_prev_y,x,y),moveSpeed*3) : 0;
+var step_on=is_struct(step_sync_sheet(visual_prefix+visual_actor+"_walk_left"));
 visual_move_time=has_input ? visual_move_time+max(0,delta_time/1000000) : 0;
-if(visual_action=="walk" && visual_move_time>.45)visual_action="run";
+if(!step_on){if(visual_action=="walk" && visual_move_time>.45)visual_action="run";}
+else if(visual_action=="walk") {
+    var step_r=step_d/max(.1,__base_moveSpeed);
+    if(!visual_step_on){visual_step_on=true;visual_step_phase=0;visual_step_ratio=step_r;visual_step_run=step_r>.6;}
+    visual_step_ratio=lerp(visual_step_ratio,step_r,.25);
+    if(visual_step_run ? visual_step_ratio<.55 : visual_step_ratio>.65)visual_step_run=!visual_step_run;
+    if(visual_step_run)visual_action="run";
+} else visual_step_on=false;
 // Follow the shortest turn through authored octants; hair and cloth retain their preceding pose briefly.
 if(visual_action=="idle" || visual_action=="walk" || visual_action=="run") {
     var turn_blend=1-exp(-18*max(0,delta_time/1000000));
@@ -85,6 +98,7 @@ if (visual_animation_key != visual_key) {
     visual_alt_action=visual_asset.action; visual_alt_dir=visual_asset.dir;
     visual_animation_key = visual_key;
     visual_frame_index = 0;
+    visual_step=step_sync_sheet(sprite_get_name(visual_sprite_index)); // undefined for every sheet but walk and run
 }
 
 if (sprite_exists(visual_sprite_index)) {
@@ -113,6 +127,8 @@ if (sprite_exists(visual_sprite_index)) {
         var jump_progress=jump_time/movement_config().jump_duration;
         var phase_progress=visual_action=="jump" ? jump_progress*2 : (jump_progress-0.5)*2;
         visual_frame_index=clamp(floor(phase_progress*visual_frame_count),0,visual_frame_count-1);
+    } else if ((visual_action=="walk" || visual_action=="run") && is_struct(visual_step)) {
+        visual_frame_index=player_step_advance(step_d,visual_frame_count);
     } else if (visual_action == "idle" || visual_action == "walk" || visual_action=="run") {
         visual_frame_index = (visual_frame_index + visual_fps / max(1, room_speed)) mod visual_frame_count;
     } else {

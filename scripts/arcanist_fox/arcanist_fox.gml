@@ -11,7 +11,7 @@
 /// after a while of standing (fox_alt_pose); its movement is the same.
 #macro FOX_SIDE 24
 function fox_init() {
-    fox_x=x+FOX_SIDE;fox_y=y+4;fox_z=0;fox_state="idle";fox_frame=0;fox_face=270;
+    fox_x=x+FOX_SIDE;fox_y=y+4;fox_z=0;fox_state="idle";fox_frame=0;fox_face=270;fox_step_phase=0;
     fox_role="";fox_role_t=0;fox_role_dur=0;fox_from_x=fox_x;fox_from_y=fox_y;fox_to_x=fox_x;fox_to_y=fox_y;
     fox_prev_timer=0;fox_hurt=0;fox_prev_flash=0;fox_role_k=0;fox_still=0;
 }
@@ -59,17 +59,20 @@ function fox_step() {
         // about by itself; companion_spot in scripts/spell_variants)
         if(!variable_instance_exists(id,"fox_spot"))fox_spot={};
         var fs=companion_spot(fox_spot,x,y+4,dt,11,36,64),ax=fs[0],ay=fs[1];
-        var d=point_distance(fox_x,fox_y,ax,ay),moving=false;
+        var d=point_distance(fox_x,fox_y,ax,ay),moving=false,m=0;
         if(d>3) {
-            var sp=min(460,max(70,d*4))*dt,m=min(d,sp);
+            var sp=min(460,max(70,d*4))*dt;m=min(d,sp);
             var dir=point_direction(fox_x,fox_y,ax,ay);fox_x+=lengthdir_x(m,dir);fox_y+=lengthdir_y(m,dir);
             moving=d>10;if(moving)fox_face=dir;
         }
         if(!moving && hp>0)fox_face=facing_direction;
         var st=fox_hurt>0 ? "hurt" : (moving ? "run" : "idle");
-        if(st!=fox_state){fox_state=st;fox_frame=0;}
+        if(st!=fox_state){fox_state=st;fox_frame=0;fox_step_phase=0;}
         var rate=st=="run" ? 12 : (st=="hurt" ? 8 : 4),n=st=="run" ? 6 : (st=="hurt" ? 2 : 4);
-        fox_frame=st=="hurt" ? min(n-1,fox_frame+rate*dt) : (fox_frame+rate*dt) mod n;
+        // K77: the run advances by the ground covered (scripts/step_sync); one cycle is the stride of the drawn fox
+        var fa=variable_instance_exists(id,"visual_alt") && visual_alt,fs=st=="run" ? step_sync_sheet((fa ? "spr_alt_fox_run_" : "spr_fg_fox_run_")+"left") : undefined;
+        if(is_struct(fs)){fox_step_phase=frac(fox_step_phase+m/max(1,fs.len*(fa ? ALT_SCALE : 1)));fox_frame=frac(fox_step_phase+fs.p0)*n;}
+        else fox_frame=st=="hurt" ? min(n-1,fox_frame+rate*dt) : (fox_frame+rate*dt) mod n;
     }
     fox_still=(fox_role=="" && fox_state=="idle") ? fox_still+dt : 0;
 }
@@ -89,6 +92,12 @@ function fox_draw() {
     var spr=asset_get_index((alt ? "spr_alt_fox_" : "spr_fg_fox_")+st+"_"+a.dir);
     if(!sprite_exists(spr))return;
     if(level_actor_room())fx_char_shadow(fox_x-2,fox_y+2,11-fox_z*.15,4,fox_z>0 ? .18 : .32);
-    draw_sprite_ext(spr,clamp(floor(fr),0,sprite_get_number(spr)-1),round(fox_x),round(fox_y-fox_z),a.mirror,1,0,c_white,1);
+    var fi=clamp(floor(fr),0,sprite_get_number(spr)-1),fs=st=="run" ? step_sync_sheet(sprite_get_name(spr)) : undefined;
+    var k=alt ? ALT_SCALE : 1,ox=is_struct(fs) ? fs.ox[fi mod array_length(fs.ox)]*a.mirror*k : 0; // K77: run frames stand on the body
+    // the new look's fox is painted like her (K77): half size, filtered; the classic fox stays on whole pixels
+    var fx=alt ? fox_x+ox : round(fox_x+ox),fy=alt ? fox_y-fox_z : round(fox_y-fox_z);
+    if(alt)paint_begin();
+    draw_sprite_ext(spr,fi,fx,fy,a.mirror*k,k,0,c_white,1);
+    if(alt)paint_end();
 }
 function fox_in_front() {return variable_instance_exists(id,"fox_y") && fox_y>=y;}

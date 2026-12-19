@@ -23,8 +23,9 @@ function player_look_label(_class,_alt) {
     switch(_class){case "Mage":return "Sternengaertnerin";case "Ranger":return "Grenzgaenger";case "Samurai":return "Eisenregen";}
     return "Aschenpilger";
 }
-/// True for the painted looks (drawn filtered at ALT_SCALE).
-function player_look_painted(_actor) {return _actor=="hero" || _actor=="ranger" || _actor=="samurai";}
+/// True for the painted looks (drawn filtered at ALT_SCALE). The Arkanistin A with her fox since K77: exported again from
+/// her sources instead of her pixel frames (user 19.12.2026: too pixelated in the game).
+function player_look_painted(_actor) {return _actor=="hero" || _actor=="ranger" || _actor=="samurai" || _actor=="arcanist";}
 /// The after-image of the ghost step for a painted look (scripts/abilities_v3 ab3_pv_draw draws it for the pixel looks):
 /// the figure of the last frame, tinted, where the hero stood (call in the player, between paint_begin and paint_end).
 function player_decoy_draw(_pl) {
@@ -75,6 +76,19 @@ function player_portrait(_class) {
 
 /// The figure itself (call in ObjectPlayer Draw; a painted look between paint_begin and paint_end). The sprite with its procedural life, the rim light, the Samurai's phase step and the red hurt blink; leaves
 /// fx_draw for the afterimages and the silhouette behind walls. Runs once per frame (player_motion_life keeps time).
+/// K77: advances the walk/run cycle by the ground covered this step (world units) and returns the frame of the current
+/// sheet (call in the player). One cycle is the sheet's stride (scripts/step_sync) at the figure's drawn size; the
+/// phase is shared by both gaits and all directions and begins on the contact pose (p0).
+function player_step_advance(_dist,_n) {
+    var st=visual_step,len=max(1,st.len*player_scale*visual_size);
+    visual_step_phase=frac(visual_step_phase+_dist/len);
+    return floor(frac(visual_step_phase+st.p0)*_n) mod max(1,_n);
+}
+/// K77: x offset in sprite pixels that keeps the body of a walk or run frame in place (0 for every other frame).
+function player_step_ox(_spr,_fr) {
+    if(hp<=0 || !is_struct(visual_step) || _spr!=visual_sprite_index || (visual_action_now!="walk" && visual_action_now!="run"))return 0;
+    var o=visual_step.ox;return o[floor(_fr) mod array_length(o)];
+}
 function player_body_draw() {
     var xs=player_scale*visual_mirror*visual_size,ys=player_scale*visual_size;
     // Idle breath is a small render transform, not additional authored sprite frames.
@@ -94,18 +108,19 @@ function player_body_draw() {
     var life=player_motion_life();
     // Graphics overhaul: rim light in the colour of the strongest light and a white hit flash (fx_character)
     var fx_on=fx_char_begin(id,spr,xs,visual_size<1 ? 1/visual_size : 1);
+    var bx=x+player_step_ox(spr,fr)*xs*life.sx; // K77: walk and run frames stand on the body, not on the feet
     // the Samurai phases through her dodge: the figure turns pale while the afterimages trail her (user order 29.11.2026: a quick phase step instead of a roll)
     var pa=(visual_actor=="samurai" && dodge_timer>0 && hp>0) ? .68 : 1;
-    draw_sprite_ext(spr,fr,x,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,pa);
+    draw_sprite_ext(spr,fr,bx,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,pa);
     fx_char_end(fx_on);
     if(glow>=0){
         var on=style_ramp_any(heavy.vel,0);
-        draw_sprite_ext(spr_heavy_charge,glow,x,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,pa);
+        draw_sprite_ext(spr_heavy_charge,glow,bx,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,pa);
         style_ramp_end(on);
     }
     // red blink after a hit, 0.08 s steps (scripts/gameplay PLAYER_HURT_BLINK): the figure as a flat red silhouette at half
     // strength over itself, so it gets lighter and redder instead of darker (visual-qa 09.12.2026). The ground line some
     // poses carry in their art turns red with it (Bugs & Ideen: poses without the line are the fix, not a cut here)
-    if(self.hurt_blink>0 && (floor(self.hurt_blink*12.5) mod 2)==1){gpu_set_fog(true,make_color_rgb(255,72,66),0,0);draw_sprite_ext(spr,fr,x,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,.55*pa);gpu_set_fog(false,c_black,0,0);}
-    fx_draw={spr:spr,frame:fr,x:x,y:y-jump_height,xs:xs*life.sx,ys:ys*life.sy}; // afterimages of the dodge roll (fx_dash_step)
+    if(self.hurt_blink>0 && (floor(self.hurt_blink*12.5) mod 2)==1){gpu_set_fog(true,make_color_rgb(255,72,66),0,0);draw_sprite_ext(spr,fr,bx,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,.55*pa);gpu_set_fog(false,c_black,0,0);}
+    fx_draw={spr:spr,frame:fr,x:bx,y:y-jump_height,xs:xs*life.sx,ys:ys*life.sy}; // afterimages of the dodge roll (fx_dash_step)
 }

@@ -7,7 +7,10 @@ the right-hand views), the flail parts spr_alt_flail_ball / _link_flat / _link_e
   (docs/Design/Visuelles Leitbild & Animation.md 4.4), alpha-premultiplied Lanczos, colour bled into the transparent
   border so filtering shows no dark rim. The game draws them in the sharp layer at the resolution of the output
   (scripts/fine_layer), never into the 960x540 grid; their texture groups have mipmaps for small windows and menus.
-- Arkanistin and fox (look A) are pixel art and stay 1:1.
+- Arkanistin and fox (look A): since K77 (user 19.12.2026: too pixelated in the game) painted from their sources too.
+  Their delivered frames are pixel exports (palette, hard edges, about 2.6 screen pixels per art pixel); this importer
+  exports the same drawn cels again from the sources at their full resolution (alternate_delivery.prepare_actor with
+  pixel=False, into a temporary folder) and brings them to the same standard as C. Same poses, same world size.
 - The hero C holds only the grip of the flail. The importer finds the grip ring in every frame (a small transparent hole
   enclosed by grey metal), fills frames where it is hidden from the neighbouring frames of the same sequence and writes
   the anchors (with a flag: ring seen or hidden in that frame) and the contact frames to scripts/alt_figures
@@ -40,6 +43,22 @@ TARGET = 0.5  # world units per image pixel in the new standard (2 image pixels 
 GROUPS = {'hero': 'Figur_Alt_Held', 'ranger': 'Figur_Alt_Waldlaeufer', 'samurai': 'Figur_Alt_Samurai',
           'arcanist': 'Figur_Alt_Arkanistin', 'fox': 'Figur_Alt_Arkanistin'}
 PAINTERLY = ('hero', 'ranger', 'samurai')
+FINE = ('arcanist', 'fox')  # pixel looks exported painted from their sources (K77)
+ACTORS = ('hero', 'ranger', 'samurai', 'arcanist', 'fox')
+_FINE = {}  # actor -> (temporary frames root, actor spec of the painted export)
+
+
+def fine_export(man, actor):
+    """Painted export of a pixel look from its sources into a temporary folder (cached for this run)."""
+    if actor not in _FINE:
+        import copy
+        import tempfile
+        import alternate_delivery
+        tmp = Path(tempfile.mkdtemp(prefix=f'fg_fine_{actor}_'))
+        m = copy.deepcopy(man)
+        _, spec = alternate_delivery.prepare_actor(SRC, m, actor, out=tmp, pixel=False)
+        _FINE[actor] = (tmp, spec)
+    return _FINE[actor]
 SCRIPT = 'alt_figures'
 
 
@@ -51,13 +70,17 @@ def actions(actor):
     return sorted(p.name for p in (SRC / 'frames' / actor).iterdir() if p.is_dir())
 
 
+def spec_of(man, actor):
+    return fine_export(man, actor)[1] if actor in FINE else man['actors'][actor]
+
+
 def scale_of(man, actor):
-    a = man['actors'][actor]
-    return a['native_to_world'] / TARGET if actor in PAINTERLY else 1.0
+    return spec_of(man, actor)['native_to_world'] / TARGET
 
 
 def frame_path(actor, action, d, i):
-    return SRC / 'frames' / actor / action / d / f'{i:02d}.png'
+    root = _FINE[actor][0] if actor in FINE and actor in _FINE else SRC
+    return root / 'frames' / actor / action / d / f'{i:02d}.png'
 
 
 def resample(im, r):
@@ -284,28 +307,42 @@ def sprite_names(man):
     return names + ['spr_alt_flail_ball', 'spr_alt_flail_link_flat', 'spr_alt_flail_link_edge']
 
 
-def build(man, grips, contacts, raw):
+def build(man, grips, contacts, raw, actors=ACTORS):
     import gm_project
     proj = gm_project.Project()
     for g in sorted(set(GROUPS.values())):
         proj.ensure_texture_group(g)
     for g in proj.yyp['TextureGroups']:
-        if g['name'] in (GROUPS[a] for a in PAINTERLY):
+        if g['name'] in (GROUPS[a] for a in PAINTERLY + FINE):
             g['mipsToGenerate'] = 2   # half size in the 960x540 grid, quarter for the menu thumbnails
             g['border'] = 4
     count = 0
-    for actor in ('hero', 'ranger', 'samurai', 'arcanist', 'fox'):
+    for actor in actors:
         r = scale_of(man, actor)
-        org = man['actors'][actor]['origin']
+        org = spec_of(man, actor)['origin']
         origin = (round(org[0] * r), round(org[1] * r))
         for action in actions(actor):
             for d in DIRS:
                 frames = [resample(Image.open(frame_path(actor, action, d, i)).convert('RGBA'), r) for i in range(8)]
-                if actor in PAINTERLY:
-                    frames = [bleed(f) for f in frames]
+                frames = [bleed(f) for f in frames]
                 proj.sprite(f'spr_alt_{actor}_{action}_{d}', [np.asarray(f) for f in frames], origin, texgroup=GROUPS[actor])
                 count += 1
         print(f'{actor}: scale {r:.4f}, origin {origin}', flush=True)
+    if actors != ACTORS:  # only some looks again: their sprites exist, so only the texture groups change in the project
+        yyp = ROOT / 'FirstGame.yyp'
+        t = yyp.read_text(encoding='utf-8-sig')
+        for a in actors:
+            n = GROUPS[a]
+            old = f'"%Name":"{n}","autocrop":true,"border":2,'
+            if old in t:
+                i = t.index(old)
+                j = t.index('"mipsToGenerate":0,', i)
+                if j - i < 400:
+                    t = t[:j] + '"mipsToGenerate":2,' + t[j + len('"mipsToGenerate":0,'):]
+                t = t.replace(old, f'"%Name":"{n}","autocrop":true,"border":4,', 1)
+        yyp.write_text(t, encoding='utf-8')
+        print(f'imported {count} sprites (only {", ".join(actors)})')
+        return
     wp = man['weapons']
     for part, name in (('ball_roll', 'spr_alt_flail_ball'), ('link_flat', 'spr_alt_flail_link_flat'), ('link_edge', 'spr_alt_flail_link_edge')):
         files = sorted((SRC / 'frames' / 'weapon' / part).glob('*.png'))
@@ -341,6 +378,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--measure', metavar='SHEET', help='measure only and write a contact sheet of the grip anchors')
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--actors', help='comma list, e.g. arcanist,fox: import only these looks again (project file: only texture groups)')
     args = ap.parse_args()
     man = manifest()
     grips, raw, found, total = measure_grips(man)
@@ -351,7 +389,7 @@ def main():
         return 0
     if args.check:
         return 0 if check(man, grips, contacts, raw) else 1
-    build(man, grips, contacts, raw)
+    build(man, grips, contacts, raw, tuple(args.actors.split(',')) if args.actors else ACTORS)
     return 0
 
 

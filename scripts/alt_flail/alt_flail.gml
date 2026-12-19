@@ -16,8 +16,8 @@ function alt_flail_grip() {
     var act=visual_alt_action,dir=visual_alt_dir,fr=visual_frame_index,m=visual_mirror;
     if(hp<=0){var d=player_drawn_direction(player_visual_direction(facing_direction));act="death";dir=d.dir;m=d.mirror;fr=min(7,floor((current_time-death_time)/120));}
     var a=alt_grip(act,dir,fr);if(is_undefined(a))a=[-24,-92,0];
-    var k=ALT_SCALE*player_scale;
-    return [x+a[0]*k*m,y,-a[1]*k+jump_height,a[2]];
+    var k=ALT_SCALE*player_scale,o=player_step_ox(visual_sprite_index,fr); // K77: walk/run frames stand on the body
+    return [x+(a[0]+o)*k*m,y,-a[1]*k+jump_height,a[2]];
 }
 function alt_flail_reset() {
     var g=alt_flail_grip(),n=ALT_LINKS+1;

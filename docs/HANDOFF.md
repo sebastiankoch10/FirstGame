@@ -5,20 +5,19 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung` · K76 Spielgefühl umgesetzt
+**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung` · K77 Schritte am Boden und feinere Arkanistin umgesetzt
 
 ## Sternengärtnerin in 3D (Codex, 19.12.)
 - Eine eigenständige Studie zum neueren Arkanistin-Skin mit Fuchs. [Vorschau](../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/index.html) lokal im Browser öffnen. Film, GLB und Prüfumfang unter [[Charaktergrafik]]. Stilfreigabe offen, kein Einbau ins Spiel.
 
-## K76 Spielgefühl nach modernem Standard (umgesetzt 19.12., nicht abgenommen)
-- Soll: [[Kampf & Begegnungen]] 2, 8, 9 und [[Progression & Builds]] „Neu würfeln“; Pakete in [[Roadmap & Vertical Slice]] K76. Die Tastenbelegung ist unverändert.
-- **1 Ausweichen:** Eingabepuffer 0,15 s für Rolle und Sprung, Bogen der Bereitschaft unter dem Helden. → [[Spieler & Bewegung]]
-- **2 Treffergefühl:** Trefferpause für alle, Kurzstopp bis 60 ms, ein Bildschirmwackeln mit Einstellung, Wegkippen, Töne; eine Einstellungsliste. → [[Spielgefühl]]
-- **3 Kamera entfällt (Nutzer):** fest auf der Figur wie bei PoE 2, keine Vorausschau.
-- **4 Lesbarkeit:** eine Kennzeichnung für Benutzbares, Randpfeile nur für Weg nach unten und Bosstor, Trefferbogen am Rand, roter Rand und Herzschlag unter 30 % Leben (`scripts/hud_cues`).
-- **5 Schadenszahlen und Leisten:** Zahlen im GUI in eigener Kit-Schrift mit Umriss, Krits bernstein, Elementfarben, Einstellung Alle / Zusammengefasst / Aus; schmale Gegnerleisten mit goldener Spur. → [[Licht, Wetter & Effekte]]
-- **6 Neu würfeln:** 3 Mal je Lauf im Stufenaufstieg, Taste R, Y am Pad oder Knopf. → [[Progression & Level-up]]
-- Offen nur für den Nutzer: Abnahme im Spiel (Stärke von Wackeln, Pause und Wegkippen; Kennzeichnung; Zahlen), Hörabnahme der fünf neuen Klänge. Weiteres: [[Bugs & Ideen]] K76.
+## K77 Schritte am Boden und feinere Arkanistin (Nutzer 19.12., umgesetzt, nicht abgenommen)
+- Nur klassische Samurai und neue Arkanistin mit Fuchs (Nutzer); alles von Claude, kein Codex. Soll: [[Visuelles Leitbild & Animation]] 2a, 5.2.
+- Geh- und Laufbilder folgen dem Weg und stehen am Körper (`scripts/step_sync`, erzeugt von `tests/tools/characters/step_sync.py`); Gangart nach Tempo. Die Arkanistin und ihr Fuchs sind fein aus den Quellbildern (`import_alternates.py --actors arcanist,fox`). → [[Charaktergrafik]]
+- Tests: feature, visual, regression und die schnellen Prüfungen PASS; boss, level, world NOT RUN. Offen: Abnahme im Spiel, Takt der Samurai, Reste → [[Bugs & Ideen]] K77.
+
+## K76 Spielgefühl (umgesetzt 19.12., nicht abgenommen)
+- Pakete 1, 2, 4, 5, 6 fertig, 3 Kamera entfällt (Nutzer); Tastenbelegung unverändert. → [[Roadmap & Vertical Slice]] K76, [[Spielgefühl]]
+- Offen nur für den Nutzer: Abnahme im Spiel, Hörabnahme der fünf neuen Klänge → [[Bugs & Ideen]] K76.
 
 ## Fähigkeiten und Zauber (Codex, 19.12.)
 - Die sechs Pakete aus `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` sind eingebaut: 120 Fassungen mit Wahlrängen 3/6/9, Fusionsstufen 1–9, 120 Symbole, 1.890 Fusionsbilder, sechs K72-Reaktionen, Samurai-Posen und Wegpfeil. Gegner-Sprites zurückgestellt, Hydra A zurückgehalten. → [[Zauber & Passiva]]

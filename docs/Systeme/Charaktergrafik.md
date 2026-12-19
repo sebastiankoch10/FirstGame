@@ -4,6 +4,13 @@ updated: 2026-12-19
 ---
 # Charaktergrafik
 
+## Schritte am Boden und feinere Arkanistin (K77) · 19.12.2026
+Nur für die klassische Samurai und die neue Arkanistin mit Fuchs (Nutzer); Soll: [[Visuelles Leitbild & Animation]] 2a und 5.2.
+- **Schritte:** `python tests/tools/characters/step_sync.py` misst die Geh- und Laufbögen dieser Figuren und schreibt `scripts/step_sync` (erzeugt, `step_sync_sheet(name)`: Bildzahl, Schrittlänge eines Zyklus in Bildpixeln, Phase des Aufsetzens, x-Versatz je Bild). `--check` prüft, ob das Skript aktuell ist; `--sheet NAME` zeichnet einen Vorher-nachher-Bogen; `--all` zeigt die Tabelle für alle Optiken, ohne zu schreiben.
+  - Ausrichtung am Oberkörper statt an den Füßen; die Lieferung stellte jeden Standfuß auf den Ursprung, der Körper sprang bis zu 50 Welteinheiten. Seitenansicht: Schrittlänge aus der Wanderung des Standfußes, Rest mit höchstens 4 % der Höhe geglättet. Gleiten des Standfußes je Bild (Welteinheiten) vorher → nachher: Arkanistin Gehen 13 → 1,4, Laufen 20 → 6; Fuchs Laufen (Schrittlänge geschätzt, zu wenige Fußkontakte) nur ausgerichtet. Die klassische Samurai behält ihre Ausrichtung am Kopf aus dem Import (ein Körperbezug wackelte dort wegen Pferdeschwanz und Umhang); ihr Schritt folgt nur dem Weg: Gehen 17 → 9, Laufen 12 → 9.
+  - Laufzeit: `player_step_advance` und `player_step_ox` in `scripts/player_looks`, Gangart nach Tempo in `ObjectPlayer` `Step_0`, Versatz auch am Griff des Morgensterns (`alt_flail_grip`) und beim Fuchs (`fox_step`, `fox_draw`).
+- **Feinere Arkanistin:** `import_alternates.py --actors arcanist,fox` exportiert die gezeichneten Posen aus den Quellen der Lieferung vom 13.12. gemalt (`alternate_delivery.prepare_actor(..., out, pixel=False)` in einen Zwischenordner) und importiert sie wie die Optiken C mit 2 Bildpixeln je Einheit (Arkanistin 1,048, Fuchs 0,604). `player_look_painted` gilt jetzt auch für sie; der Fuchs wird in halber Größe gefiltert gezeichnet. Die Pixelfassung unter `frames/arcanist` und `frames/fox` der Lieferung nutzt das Spiel nicht mehr.
+
 ## Sternengärtnerin mit Fuchs in 3D · 19.12.2026
 Die Studie basiert auf `alternativen_2026-12-10/arkanistin-a.png`. [Drehbare Vorschau](../../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/index.html) lokal mit WebGL 2 öffnen. Für die Standphase „Gehen“ oder „Laufen“, dann „Fußarbeit“ und „Zeitlupe“ wählen. [Film](../../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/Sternengaertnerin.mp4) und [GLB](../../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/Sternengaertnerin.glb) enthalten Stand, Gehen, Laufen und Angriff. Das Stilbild C der 3D-Reihe und die Gesichtstextur stammen aus Imagegen. Die Eingaben stehen in `prompts.json`.
 
@@ -38,7 +45,7 @@ Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählb
 - **Import:** `python tests/tools/characters/import_alternates.py [--check | --measure PNG]`.
   - Erzeugt `spr_alt_<actor>_<aktion>_<richtung>`: fünf gezeichnete Richtungen mit je 8 Bildern; Actor `hero`, `ranger`, `samurai`, `arcanist`, `fox`.
   - Die gemalten Optiken C werden einmal auf 2 Bildpixel je Spieleinheit gebracht (Held 0,957, Waldläufer 0,914, Samurai 0,936). Ihre Farbe wird in den durchsichtigen Rand gezogen, damit die Filterung keine dunkle Kante zeigt.
-  - Texturgruppen `Figur_Alt_Held`, `_Waldlaeufer`, `_Samurai` mit Mipmaps und `Figur_Alt_Arkanistin`. Arkanistin A und Fuchs bleiben 1:1.
+  - Texturgruppen `Figur_Alt_Held`, `_Waldlaeufer`, `_Samurai` und seit K77 `Figur_Alt_Arkanistin` mit Mipmaps. ~~Arkanistin A und Fuchs bleiben 1:1.~~ Seit 19.12. aus den Quellen fein (oben, K77).
   - Morgensternteile `spr_alt_flail_ball` (8 Rollbilder), `_link_flat`, `_link_edge`.
   - Erzeugtes Skript `scripts/alt_figures`: `alt_grip(aktion, richtung, bild)` liefert den Griffring des Helden als x, y und „gesehen“. In 428 von 800 Bildern ist er gemessen; sonst wird er geschätzt, läuft mit dem Körper mit und liegt am Körper. `alt_contact(actor, aktion)` liefert das Trefferbild (3, laut den Phasen der Lieferung).
 - **Laufzeit:** `scripts/player_looks`.
@@ -46,7 +53,7 @@ Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählb
   - `player_alt_asset`: jede Klasse hat eigene Hits 1–9. Der Held dreht sich bei Hit 4–6 im Wirbel (`wirbel_run` beim Laufen). Die Samurai schlägt Hit 4–6 im Lauf mit `_run` und lädt in der Haltepose des Finales mit `charge`.
   - `player_body_draw` zeichnet den Körper; `player_portrait` liefert das Menübild. Aktion und Eingabe des Bildes liest es aus `visual_action_now` und `input_moving`, die `ObjectPlayer` `Step_0` setzt (seit 18.12.; die Werte dort sind lokale `var` und im Draw nicht sichtbar).
   - `player_initialize_artpack` prüft alle Sprites der Optik und lädt ihre Texturgruppe vor.
-- **Zeichnung (K67, 15.12.):** Held, Waldläufer und Samurai C zeichnet `ObjectPlayer` Draw gefiltert in halber Größe in die Fläche von 1920×1080, also 1:1 auf Full HD. Arkanistin A und Fuchs bleiben ungefiltert ([[Rendering & Pixelraster]]). Die scharfe Ebene aus K65 ist gelöscht.
+- **Zeichnung (K67, 15.12.):** Held, Waldläufer und Samurai C zeichnet `ObjectPlayer` Draw gefiltert in halber Größe in die Fläche von 1920×1080, also 1:1 auf Full HD. Seit K77 (19.12.) ebenso Arkanistin A und Fuchs ([[Rendering & Pixelraster]]). Die scharfe Ebene aus K65 ist gelöscht.
 - **Morgenstern** (`scripts/alt_flail`):
   - Kette aus 5 Gliedern zu je 6 Einheiten und eine Kugel am Griffring, mit Schwerkraft und Bodenreibung (nur Darstellung).
   - Bei Hit 1–3 und 7–9 zieht der Schlag die Kugel von hinter der Schulter durch die Angriffsrichtung; beim Trefferbild ist sie am Boden. Jeder neue Hit schwingt von der anderen Seite. Im Wirbel kreist sie auf Hüfthöhe.

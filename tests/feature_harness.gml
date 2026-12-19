@@ -871,6 +871,21 @@ function ft_controller_tick() {
             ft_check(sh_cap && sh_off,"K76: the shake is capped at full trauma and silent when set to Aus");
             var st=settings_rows(),st_ok=array_length(st)==9 && st[7][0]=="Bildschirmwackeln" && st[8][0]=="Schadenszahlen";for(var i=0;i<array_length(st);i++)if(st[i][1]=="" || string_pos(":",st[i][1])>0)st_ok=false;
             ft_check(st_ok && menu_labels("settings")[array_length(st)]=="Zurueck zum Titelbildschirm","K76: one settings list with values for title, pause and options");
+            // --- K77: steps on the ground, only for the classic Samurai and the new Arkanistin with her fox (user 19.12.2026)
+            var sy_sam=step_sync_sheet("spr_fg_samurai_run_left"),sy_arc=step_sync_sheet("spr_alt_arcanist_run_down_left");
+            var sy_ok=is_struct(sy_sam) && is_struct(sy_arc) && is_struct(step_sync_sheet("spr_alt_fox_run_up")) && is_undefined(step_sync_sheet("spr_alt_hero_run_left"))
+                && is_undefined(step_sync_sheet("spr_fg_arcanist_run_left")) && array_length(sy_arc.ox)==sy_arc.n && player_look_painted("arcanist");
+            with(pl){
+                var sy_keep=[visual_step,visual_step_phase,visual_action_now,visual_sprite_index,visual_size],sn=sy_arc.n;
+                visual_step=sy_arc;visual_step_phase=0;visual_size=ALT_SCALE;
+                var sy_len=sy_arc.len*player_scale*visual_size,sy_f0=player_step_advance(0,sn),sy_seq=true;
+                for(var sy_i=1;sy_i<=sn;sy_i++){var sy_f=player_step_advance(sy_len/sn*1.001,sn);sy_seq=sy_seq && sy_f==(sy_f0+sy_i) mod sn;}
+                sy_ok=sy_ok && sy_f0==round(sy_arc.p0*sn) mod sn && sy_seq && abs(frac(visual_step_phase+.5)-.5)<.01 && player_step_advance(0,sn)==sy_f0;
+                visual_sprite_index=asset_get_index("spr_alt_arcanist_run_down_left");visual_action_now="run";var sy_o=player_step_ox(visual_sprite_index,2);
+                visual_action_now="idle";sy_ok=sy_ok && sy_o==sy_arc.ox[2] && player_step_ox(visual_sprite_index,2)==0;
+                visual_step=sy_keep[0];visual_step_phase=sy_keep[1];visual_action_now=sy_keep[2];visual_sprite_index=sy_keep[3];visual_size=sy_keep[4];
+            }
+            ft_check(sy_ok,"K77: walk and run frames of the classic Samurai and the new Arkanistin advance by distance, one frame per eighth of the stride, and stand on the body; every other look keeps its old timing");
             // --- K76 package 6: "Neu wuerfeln" three times a run in the level-up, never at a chest
             var rr_keep=global.reroll_left,rr_rng=global.choice_rng;global.reroll_left=REROLL_PER_RUN;spell_choices_v2("levelup");
             var rr_ok=spell_reroll_can(),rr_n=0;while(spell_reroll())rr_n++;

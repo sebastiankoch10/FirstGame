@@ -40,6 +40,7 @@ function sc_menu_tick() {
     if(SC_SCENE=="techfoe"){boss_test_start(SC_BOSS,SC_MINUTE,SC_CLASS,1337,-1,false,1,9);return;} // K46: the main boss --boss (behemoth, twins) at --minute
     if(SC_SCENE=="dragonult" && SC_BOSS=="hydra"){boss_test_start("hydra",30,SC_CLASS,1337,-1,false,1,9);return;} // the hydra's written fight (end boss of level 3)
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
+    if(SC_CLASSIC)player_look_set(SC_CLASS,false); // --classic: the classic look of the class (K77)
     run_resume_delete();menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX); // a new run, not the kept one (K74)
 }
 // Enemy from the level's own pool that stays alive and harmless (hit reactions stay visible).

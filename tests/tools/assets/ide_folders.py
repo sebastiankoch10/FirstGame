@@ -65,7 +65,7 @@ SPRITE_RULES = [
 
 SCRIPT_RULES = [
     (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|run_resume|title_menu|settings_list|hud_cues|run_progress|map_markers|ui_type|ui_kit|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character|damage_meter)$', 'Skripte/Kern_und_Spieler'),
-    (r'^(player_looks|fine_layer|alt_figures|alt_flail)$', 'Skripte/Kern_und_Spieler'),   # new looks of the figures and their sharp layer (K65)
+    (r'^(player_looks|fine_layer|alt_figures|alt_flail|step_sync)$', 'Skripte/Kern_und_Spieler'),   # new looks of the figures and their sharp layer (K65), steps on the ground (K77)
     (r'^painted_(art|anchors)$', 'Skripte/Kern_und_Spieler'),   # painted art in the game (K67)
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
