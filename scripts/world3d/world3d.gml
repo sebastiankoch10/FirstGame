@@ -851,7 +851,8 @@ function w3_lm_set(_surf,_rect) {
 /// ObjectPlayer Step: the camera follows the player; the logical 2D view (spawns, culling, targeting) becomes the
 /// bounding box of the visible ground, which in perspective is a trapezoid (wider and deeper in the north).
 function w3_camera_follow(_pl,_cam) {
-    var W=global.w3,f=hydra_focus(_pl.x,_pl.y);W.fx=round(f[0]);W.fy=round(f[1]);W.basis=w3_basis(W.fx,W.fy);W.view=w3_view_matrix(W.fx,W.fy); // the hydra holds its arena in the picture (scripts/hydra_boss)
+    var W=global.w3,f=hydra_focus(_pl.x,_pl.y);f[0]+=global.gf_shake.x;f[1]+=global.gf_shake.y;W.fx=round(f[0]);W.fy=round(f[1]); // K76: the one screen shake (scripts/game_feel)
+    W.basis=w3_basis(W.fx,W.fy);W.view=w3_view_matrix(W.fx,W.fy); // the hydra holds its arena in the picture (scripts/hydra_boss)
     var tl=w3_unproject(0,0),tr=w3_unproject(VIEW_W,0),bl=w3_unproject(0,VIEW_H),br=w3_unproject(VIEW_W,VIEW_H);
     var x0=min(tl[0],bl[0]),x1=max(tr[0],br[0]),y0=min(tl[1],tr[1]),y1=max(bl[1],br[1]);
     camera_set_view_size(_cam,round(x1-x0),round(y1-y0));camera_set_view_pos(_cam,round(x0),round(y0));

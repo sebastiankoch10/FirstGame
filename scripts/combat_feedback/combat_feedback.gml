@@ -52,18 +52,23 @@ function particle_cull_step() {
     instance_activate_region(l,t,r-l,b-t,true); // only particles are ever deactivated, so only particles come back
     with(ObjectElementParticle)if(!magnetized && !particle_collected && (x<l || x>r || y<t || y>b))instance_deactivate_object(id);
 }
-function hit_reaction(_target,_source,_sid) {
+function hit_reaction(_target,_source,_sid,_crit=false,_dmg=0) {
     var cfg=combat_config();
     if(!variable_instance_exists(_target,"hit_stun")) {_target.hit_stun=0;_target.stun_lockout=0;_target.knock_vx=0;_target.knock_vy=0;}
     var boss=_target.object_index==ObjectBossMonster || (variable_instance_exists(_target,"boss_twin") && _target.boss_twin);
     if(!boss && !elite_is(_target) && _target.stun_lockout<=0 && hit_is_heavy(_source,_sid)) {_target.hit_stun=cfg.stun;_target.stun_lockout=cfg.stun_lockout;}
     // No knockback (user 07.12.2026): a heavy hit staggers the enemy in place; only abilities whose text says so push or pull.
-    // Hitstop (Kampf & Begegnungen 9): physical base-weapon hits freeze the enemy's picture for HITSTOP_FRAMES.
-    // Visual only: position and stun keep running underneath, the player is never affected. The Samurai's heavy hits set
-    // their own longer hitstop with a stronger shake (scripts/samurai_heavy).
-    if(!boss && _sid<=0 && (!variable_global_exists("selected_character") || global.selected_character!="Mage") &&(!variable_instance_exists(_target,"hitstop_t") || _target.hitstop_t<=-.1)) {
-        _target.hitstop_t=HITSTOP_FRAMES/60;_target.hitstop_x=_target.x;_target.hitstop_y=_target.y;_target.hitstop_img=_target.image_index;_target.hitstop_amp=1;
+    // Hitstop (Kampf & Begegnungen 9; since K76, 19.12.2026, every class): weapon hits freeze the enemy's picture for
+    // HITSTOP_FRAMES, crits and heavy spell hits (a quarter of its life or more) for HITSTOP_FRAMES_HEAVY. Visual only:
+    // position and stun keep running underneath, the player is never affected. The Samurai's heavy hits set their own
+    // longer hitstop with a stronger shake (scripts/samurai_heavy). Bosses keep their rhythm (G1).
+    if(boss)return;
+    var heavy=_crit || (_sid>0 && _dmg>=_target.max_hp*.25);
+    if((_sid<=0 || heavy) && (!variable_instance_exists(_target,"hitstop_t") || _target.hitstop_t<=-.1)) {
+        _target.hitstop_t=(heavy ? HITSTOP_FRAMES_HEAVY : HITSTOP_FRAMES)/60;_target.hitstop_x=_target.x;_target.hitstop_y=_target.y;_target.hitstop_img=_target.image_index;_target.hitstop_amp=_crit ? 1.5 : 1;
     }
+    // the picture twitches along the blow and springs back (no knockback: the position never changes, user 07.12.2026)
+    if(instance_exists(ObjectPlayer)){_target.hit_dir=point_direction(ObjectPlayer.x,ObjectPlayer.y,_target.x,_target.y);_target.twitch_t=heavy ? .13 : .1;}
 }
 /// Which hits stagger (user 08.12.2026, the horde was too harmless: a staggered enemy neither walks nor touches): only
 /// heavy ones - the finishing hits of the auto hit sequence (3, 6, 9), every blow of the Samurai (each one is heavy) and
@@ -76,11 +81,16 @@ function hit_is_heavy(_source,_sid) {
     return rx_is_finisher(rx_hit_info(_source)[0]);
 }
 #macro HITSTOP_FRAMES 2
+#macro HITSTOP_FRAMES_HEAVY 3 // crits and heavy spell hits (K76)
+#macro TWITCH_PX 3 // how far the picture of a struck enemy jumps along the blow (K76)
 /// Draw-time swap for the hitstop picture: returns the real state to restore with enemy_hitstop_end (or undefined).
+/// Since K76 also the twitch along the blow (twitch_t, hit_dir: ObjectMonster Create, set by hit_reaction).
 function enemy_hitstop_begin() {
-    if(!variable_instance_exists(id,"hitstop_t") || hitstop_t<=0)return undefined;
-    var real_state={x:x,y:y,img:image_index},shake=((current_time div 33) mod 2==0 ? 1 : -1)*(variable_instance_exists(id,"hitstop_amp") ? hitstop_amp : 1);
-    x=hitstop_x+shake;y=hitstop_y;image_index=hitstop_img;
+    var stop=variable_instance_exists(id,"hitstop_t") && hitstop_t>0,tw=variable_instance_exists(id,"twitch_t") && twitch_t>0;
+    if(!stop && !tw)return undefined;
+    var real_state={x:x,y:y,img:image_index};
+    if(stop){var shake=((current_time div 33) mod 2==0 ? 1 : -1)*(variable_instance_exists(id,"hitstop_amp") ? hitstop_amp : 1);x=hitstop_x+shake;y=hitstop_y;image_index=hitstop_img;}
+    if(tw){var k=min(1,twitch_t/.1),d=TWITCH_PX*k*k;x+=lengthdir_x(d,hit_dir);y+=lengthdir_y(d,hit_dir)*.6;}
     return real_state;
 }
 function enemy_hitstop_end(_s) {if(is_struct(_s)){x=_s.x;y=_s.y;image_index=_s.img;}}
@@ -88,6 +98,7 @@ function enemy_reaction_step(_dt) {
     // only ObjectMonster calls it (enemy_pursue, guardian_hold): its Create sets every field read here (perf 15.12.2026)
     hit_stun=max(0,hit_stun-_dt);stun_lockout=max(0,stun_lockout-_dt);
     hitstop_t-=_dt; // visual hitstop timer (runs to -0.1: short lockout)
+    if(twitch_t>0)twitch_t-=_dt; // K76: the twitch along the blow
     // Perf 02.12.2026 (twice the horde): no knockback, nothing to move; a push under 0.5 px/s ends (invisible).
     if(knock_vx==0 && knock_vy==0)return;
     x=clamp(x+knock_vx*_dt,12,room_width-12);y=clamp(y+knock_vy*_dt,12,room_height-12);
@@ -146,6 +157,7 @@ function feedback_draw() {
         }
         if(e.kind!="bolt"){draw_set_alpha(.28*(1-f));draw_circle(e.x,e.y,4+f*7,false);}
     }
+    draw_set_alpha(1);gf_corpses_draw(w3); // K76: slain enemies tip over and flash (scripts/game_feel)
     draw_set_halign(fa_center);draw_set_valign(fa_bottom);draw_set_font(world_font());
     for(var i=0;i<array_length(global.damage_labels);i++) {
         var d=global.damage_labels[i];draw_set_alpha(min(1,(0.7-d.age)*4));draw_set_color(d.color);

@@ -126,13 +126,14 @@ if (global.game_paused) {
     if (global.normal_pause_active) {round_menu_step(); return;}
 }
 
+if(current_time<global.gf_freeze_until)return; // K76 short stop: the world holds for at most 60 ms, menus and HUD stay (scripts/game_feel)
 var simulation_dt=max(0,delta_time/1000000);
 run_life_resume_step(); // the figure stands up again after a lost life (scripts/run_lives)
 boss_world_step(simulation_dt);
 if(global.game_paused || global.game_over) return;
 hud_step(simulation_dt);element_step(simulation_dt);savegame_step(simulation_dt);
 effects_step();
-feedback_step(simulation_dt);weather_step(simulation_dt);
+feedback_step(simulation_dt);gf_step(simulation_dt);weather_step(simulation_dt);
 spell_v2_step(simulation_dt);equipment_step(simulation_dt);run_progress_step(simulation_dt);spell_vfx_step(simulation_dt);tech_fx_step(simulation_dt);
 if(w3_on())w3_step(simulation_dt); // 3D level: embers at the fire bowls (scripts/world3d)
 fxp_step(simulation_dt);atmos_step(simulation_dt);fx_step(simulation_dt);fx_attacks_step(simulation_dt);fx_char_step(simulation_dt);fx_world_step(simulation_dt);fx_spells_step(simulation_dt); // graphics overhaul: particles, atmosphere, post events (visual only)

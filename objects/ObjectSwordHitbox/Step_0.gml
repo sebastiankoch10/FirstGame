@@ -1,4 +1,4 @@
-if(global.game_paused) exit;
+if(global.game_paused || current_time<global.gf_freeze_until) exit;
 if(!instance_exists(owner) || lifetime<=0) {instance_destroy(); exit;}
 lifetime--;
 x=owner.x; y=owner.y-10; depth=-owner.y-160; // the swing draws over enemies right in front of the player

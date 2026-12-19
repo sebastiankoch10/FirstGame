@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"settings_list",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"settings_list",
+  "parent":{
+    "name":"Kern_und_Spieler",
+    "path":"folders/Skripte/Kern_und_Spieler.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

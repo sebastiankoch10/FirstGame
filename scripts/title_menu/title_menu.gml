@@ -348,17 +348,6 @@ function title_levels_draw() {
 
 // ---- lists: settings, a new game over a saved run
 function title_list_rows(_n,_y=320,_h=64,_gap=8) {var R=[];for(var i=0;i<_n;i++)array_push(R,{x:150,y:_y+i*(_h+_gap),w:900,h:_h});return R;}
-function title_setting_label(_i) {static l=["Vollbild","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund","Effektqualitaet","Lichtblitze","Zurueck zum Titel"];return l[clamp(_i,0,7)];}
-function title_setting_value(_i) {
-    switch(_i){
-        case 0:return render_display_label();
-        case 1:case 2:case 3:return string_delete(fg_audio_volume_label(_i),1,2);
-        case 4:return global.audio_background ? "Ein" : "Aus";
-        case 5:return string_delete(vfx_quality_label(),1,2);
-        case 6:return string_delete(light_flash_label(),1,2);
-    }
-    return "";
-}
 function title_list_draw(_labels,_values) {
     var n=array_length(_labels),R=title_list_rows(n);
     for(var i=0;i<n;i++){var r=R[i],on=i==menu_index,hv=uk_in(r.x,r.y,r.w,r.h),v=_values[i];
@@ -370,7 +359,8 @@ function title_list_draw(_labels,_values) {
     }
 }
 function title_settings_draw() {
-    var L=[],V=[];for(var i=0;i<8;i++){array_push(L,title_setting_label(i));array_push(V,title_setting_value(i));}
+    var R=settings_rows(),L=[],V=[];for(var i=0;i<array_length(R);i++){array_push(L,R[i][0]);array_push(V,R[i][1]);} // the one list (scripts/settings_list, K76)
+    array_push(L,"Zurueck zum Titel");array_push(V,"");
     title_head("EINSTELLUNGEN","Gilt fuer alle Spielstaende.");
     title_list_draw(L,V);
     title_hints([[["^","v"],"Waehlen"],[[pad_in_use() ? "A" : "Enter"],"Aendern"]]);

@@ -4,6 +4,10 @@ updated: 2026-12-19
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-19 · Claude · K76 Paket 2: Treffergefühl
+- Trefferpause für alle Klassen, für Krits und schwere Zaubertreffer länger, Zucken in Schlagrichtung ohne Rückstoß; Kurzstopp bis 60 ms bei Elite, Boss und schwerem Treffer am Spieler; ein Bildschirmwackeln mit Obergrenze und Einstellung; besiegte Gegner kippen weg; Töne für Krit, Kill und Elite, steigende Tonhöhe beim Aufsammeln (`game_feel` neu, `combat_feedback`, `audio_manager`, `gameplay`, `spell`, `boss_combat`, `world3d`, Steps der Weltobjekte).
+- Eine Einstellungsliste für Titel, Pause und Optionen (`settings_list` neu, `gameplay`, `menu_v3`, `title_menu`). Tests in `feature_harness`, `visual_harness`; `world_harness` hebt den Kurzstopp nach einem Bosstod im Test auf. → [[Spielgefühl]], [[Speichern & Einstellungen]]
+
 ### 2026-12-19 · Claude · K76 Paket 1: Ausweichen reagiert sofort
 - Eingabepuffer 0,15 s für Rolle und Sprung, die Rolle bricht Lande- und Slide-Erholung ab, Bogen der Bereitschaft unter dem Helden mit Aufleuchten und leisem Ton (`gameplay_polish` `movement_step`, `move_ready_draw`; `hud`, `gameplay`).
 - Fünf neue Aufnahmen für K76 (`roll_ready`, `k_crit`, `k_kill`, `k_elite`, `heartbeat`; `Audio/Sources/recorded_picks.py`, `sounds/sfx_rec_*`). Prüfungen in `tests/feature_harness.gml`. Build-Zeitlimit von `QA/tools/run_qa_regression.py` wie bei den anderen Runnern (900 s statt 180 s). → [[Spieler & Bewegung]], [[Audio]], [[Tests & QA]]

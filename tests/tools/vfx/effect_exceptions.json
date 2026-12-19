@@ -715,6 +715,11 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Markierung der Karte, in der Minimap verkleinert (K75)"
+  },
+  "game_feel.gf_corpses_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur: der getroffene Gegner kippt nach dem Tod 0,2 s weg (K76, eigener Massstab der Figur)"
   }
  },
  "old_sprites": {

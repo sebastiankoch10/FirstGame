@@ -256,7 +256,7 @@ function wp_controller_tick() {
             if(f==520) {
                 var b=global.active_boss;
                 wp_check(instance_exists(b) && b.boss_id=="mini_thornkeeper" && s.phase=="arena","the final boss waits while the miniboss lives");
-                if(instance_exists(b))boss_complete(b);with(ObjectChest)instance_destroy();
+                if(instance_exists(b))boss_complete(b);global.gf_freeze_until=0;with(ObjectChest)instance_destroy();
             }
             if(f==760) {
                 var b=global.active_boss;
@@ -534,7 +534,7 @@ function wp_controller_tick() {
                     wp_check(is_struct(b.boss_data) && !b.boss_data.main && global.boss_spawned[BOSS_SLOT_FINAL-1],"it is the miniboss of minute 25");
                     wp_check(pl.hp>=pl.max_hp-.01,"no damage on the way into the hall");
                     wp_check(global.wp_gv==0 && array_length(global.w3.gates_shut)>=2,"no gate closed while it was in view ("+string(array_length(global.w3.gates_shut))+" closed so far)");
-                    boss_complete(b);with(ObjectChest)instance_destroy();w.stage=1;w.t=f;
+                    boss_complete(b);global.gf_freeze_until=0;with(ObjectChest)instance_destroy();w.stage=1;w.t=f;
                 }
                 if(w.stage==1 && f>=w.t+20 && !instance_exists(ObjectBossMonster)) {
                     wp_check(s.phase=="arena" && global.round_seconds<DWP_T_BOSS,"the miniboss fell, the hall waits for minute 30 ("+s.phase+")");
@@ -558,7 +558,7 @@ function wp_controller_tick() {
                     var rm=DWP_ROUTE_MARGIN,clear_way=!dwp_overgrown(s.ax0-rm,s.ay0-rm) && !dwp_overgrown(s.ax1+rm,s.ay0-rm) && !dwp_overgrown(s.ax1+rm,s.ay1+rm) && !dwp_overgrown(s.ax0-rm,s.ay1+rm);
                     for(var i=0;i<array_length(s.gates);i++)if(dwp_overgrown(s.gates[i].ox,s.gates[i].oy))clear_way=false;
                     wp_check(clear_way,"with the mist at its last ring the way round the corners of the hall and the ground in front of every gate are still clear");
-                    boss_complete(b);w.stage=4;w.t=f;
+                    boss_complete(b);global.gf_freeze_until=0;w.stage=4;w.t=f;
                 }
                 if(w.stage==4 && f==w.t+2) {
                     wp_check(s.phase=="cleared" && s.clear_timer>8,"defeat of the final boss ends the level after the loot ("+s.phase+")");
@@ -810,7 +810,7 @@ function wp_gen_case(_key,_f,_pl) {
         wp_check(!wp_gen_reach(_pl,ox,oy),_key+": the shut door keeps the hero in");
         global.wp_shot="gen-"+_key+"-arena";
     }
-    if(_f==16){var b=mev_state().list[global.wp_gen.arena].boss;if(instance_exists(b))boss_complete(b);}
+    if(_f==16){var b=mev_state().list[global.wp_gen.arena].boss;if(instance_exists(b)){boss_complete(b);global.gf_freeze_until=0;}} // K76: the short stop of the kill would hold the next frames
     if(_f==19) {
         var e=mev_state().list[global.wp_gen.arena],orb=false;with(ObjectElementParticle)if(elem_orb && elem_choice)orb=true;
         var ox=e.x+lengthdir_x(e.r+150,e.door),oy=e.y+lengthdir_y(e.r+150,e.door);

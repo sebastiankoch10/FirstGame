@@ -156,7 +156,7 @@ function boss_reward_once(_b) {
     dwp_on_boss_defeated(_b);
     equipment_boss_drop(_b);
     element_boss_burst(_b); // the boss dissolves into large elemental particles (scripts/elements)
-    fg_sfx("boss_defeated");
+    fg_sfx("boss_defeated");gf_freeze(.06);gf_shake_add(.8); // K76: the short stop and the largest shake
     if(global.round_active && !global.game_over) fg_music_set("level");
     boss_cleanup(_b.id);
     // Chest and magnet remain valuable; direct XP cannot cross several thresholds on its own.

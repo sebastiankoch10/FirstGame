@@ -831,6 +831,8 @@
   },
   "name":"FirstGame",
   "resources":[
+    {"id":{"name":"game_feel","path":"scripts/game_feel/game_feel.yy",},},
+    {"id":{"name":"settings_list","path":"scripts/settings_list/settings_list.yy",},},
     {"id":{"name":"spr_fg_samurai_combo10","path":"sprites/spr_fg_samurai_combo10/spr_fg_samurai_combo10.yy",},},
     {"id":{"name":"spr_fg_samurai_combo4_run","path":"sprites/spr_fg_samurai_combo4_run/spr_fg_samurai_combo4_run.yy",},},
     {"id":{"name":"spr_fg_samurai_combo4","path":"sprites/spr_fg_samurai_combo4/spr_fg_samurai_combo4.yy",},},

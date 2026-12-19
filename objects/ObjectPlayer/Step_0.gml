@@ -1,5 +1,10 @@
 depth=-y;
 if(global.game_paused) exit;
+if(current_time<global.gf_freeze_until) { // K76 short stop: the world holds; a roll or jump pressed now waits in the input buffer (scripts/game_feel)
+    if(keyboard_check_pressed(vk_space) || pad_pressed("jump"))jump_buffer=movement_config().input_buffer;
+    if(keyboard_check_pressed(vk_control) || pad_pressed("dodge"))dodge_buffer=movement_config().input_buffer;
+    exit;
+}
 pickup_prev_x=x;pickup_prev_y=y;
 if(menu_input_guard>0) {menu_input_guard--; exit;}
 var input_x=(keyboard_check(vk_right)||keyboard_check(ord("D")) ? 1 : 0)-(keyboard_check(vk_left)||keyboard_check(ord("A")) ? 1 : 0);
@@ -119,7 +124,7 @@ if (sprite_exists(visual_sprite_index)) {
 if(visual_actor=="arcanist")fox_step(); // her fox follows and takes part in the auto hits (scripts/arcanist_fox)
 if(visual_alt && visual_actor=="hero")alt_flail_step(); // chain and ball of the hero's new look (scripts/alt_flail)
 
-var camera_x = clamp(x - VIEW_W / 2, 0, max(0, room_width - VIEW_W));
-var camera_y = clamp(y - VIEW_H / 2, 0, max(0, room_height - VIEW_H));
+var camera_x = clamp(x - VIEW_W / 2 + global.gf_shake.x, 0, max(0, room_width - VIEW_W)); // K76: the one screen shake (scripts/game_feel)
+var camera_y = clamp(y - VIEW_H / 2 + global.gf_shake.y, 0, max(0, room_height - VIEW_H));
 camera_set_view_pos(camera, px_snap(camera_x), px_snap(camera_y)); // whole screen pixels of the drawing surface (K67)
 if(w3_on())w3_camera_follow(id,camera); // 3D level: perspective camera; the logical view becomes the visible ground (scripts/world3d)

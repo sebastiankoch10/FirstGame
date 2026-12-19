@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 # FirstGame – Startseite
 
@@ -39,6 +39,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 **Ablauf und Spieler**
 - [[Spielablauf & Zustände]]
 - [[Spieler & Bewegung]]
+- [[Spielgefühl]] (seit 19.12.: Kurzstopp, Bildschirmwackeln, Wegkippen besiegter Gegner, K76)
 - [[Klassen & Startwaffen]]
 
 **Fortschritt im Run**

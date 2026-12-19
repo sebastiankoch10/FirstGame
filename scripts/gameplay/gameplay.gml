@@ -282,6 +282,9 @@ function player_receive_damage(_pl,_amount,_height="ground",_floor=0,_src="Treff
     if(_pl.armor_flat>0 || _pl.damage_reduction>0)fx_ward_flash(_pl);
     _pl.last_damage_taken=hp_before-_pl.hp;_pl.health_visible_time=3;
     fg_sfx("player_hit");
+    // K76: every hit shakes a little, a heavy one (an elite's blow or jump, a boss's single blow: floor 20 % and more, or a
+    // fifth of the life) stops the picture briefly (scripts/game_feel)
+    var hit_share=taken/max(1,_pl.max_hp);gf_shake_add(min(.6,(_floor>0 ? .2 : 0)+hit_share*1.5));if(_floor>=.2 || hit_share>=.2)gf_freeze(.05); // ticks of poison or mist (floor 0, small) stay still
     _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2; _pl.hurt_blink=PLAYER_HURT_BLINK; // the figure blinks red (ObjectPlayer Draw)
     // Ordinary hits do not grant global invulnerability; attackers own their cooldown.
     // medium talent node Ueberlebenswille: once per run a lethal hit leaves 1 life and 1.5 s without damage
@@ -446,7 +449,7 @@ function menu_labels(_mode) {
     switch(_mode) {
         case "characters": return ["Held","Arkanistin","Waldlaeufer","Samurai"]; // "Held" since 03.12.2026 (user: the hero with the morning star replaced the Schwertmeister)
         case "levels": return level_names();
-        case "settings": return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zum Titelbildschirm"];
+        case "settings": {var R=settings_rows(),l=[];for(var i=0;i<array_length(R);i++)array_push(l,R[i][0]);array_push(l,"Zurueck zum Titelbildschirm");return l;} // the one list (scripts/settings_list, K76)
         case "boss_test":return boss_test_menu_labels();
         case "new_confirm":return ["Gespeicherten Lauf verwerfen","Zurueck"]; // K74: a new game would replace the saved run
         case "credits":return ["Zurueck"];
@@ -467,7 +470,7 @@ function menu_geometry(_count,_characters=false) {
 }
 function menu_activate(_choice) {
     if(menu_mode=="boss_test"){boss_test_menu_change(_choice,1);return;}
-    fg_sfx(menu_mode=="characters" ? "character_select" : (menu_mode=="levels" ? "game_start" : (menu_mode=="settings" && _choice==7 ? "ui_back" : "ui_click")));
+    fg_sfx(menu_mode=="characters" ? "character_select" : (menu_mode=="levels" ? "game_start" : (menu_mode=="settings" && _choice>=settings_count() ? "ui_back" : "ui_click")));
     if (menu_mode=="characters") {
         var names=["Sword","Mage","Ranger","Samurai"];
         global.selected_character=names[clamp(_choice,0,3)];
@@ -484,12 +487,8 @@ function menu_activate(_choice) {
     } else if (menu_mode=="credits") {
         menu_mode="main"; menu_index=title_main_index("Musik");
     } else if (menu_mode=="settings") {
-        if (_choice==0) render_set_fullscreen(!window_get_fullscreen());
-        if (_choice>=1 && _choice<=3) {var volume_keys=["master_volume","music_volume","effects_volume"]; fg_audio_cycle_volume(volume_keys[_choice-1]);}
-        if (_choice==4) fg_audio_toggle_background();
-        if (_choice==5) vfx_quality_cycle();
-        if (_choice==6) light_flash_toggle();
-        if (_choice==7) {menu_mode="main"; menu_index=title_main_index("Einstellungen");}
+        if (_choice<settings_count()) settings_change_row(_choice); // the one list (scripts/settings_list, K76)
+        else {menu_mode="main"; menu_index=title_main_index("Einstellungen");}
     } else {
         var main_label=menu_labels("main")[_choice];
         if (main_label=="Spiel fortsetzen") run_resume_start();
@@ -510,19 +509,16 @@ function menu_activate(_choice) {
 function round_menu_labels() {
     if (global.game_over) return review_active() ? ["Szenario neu starten","Zurueck zum Review-Center"] : (campaign_next_available() ? ["Naechstes Level","Neustart","Zurueck zum Hauptmenue"] : ["Neustart","Zurueck zum Hauptmenue"]);
     if (review_active() && !global.settings_active) return review_pause_labels();
-    if (global.settings_active) return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zur Runde","Zurueck zum Titelbildschirm"];
+    if (global.settings_active) {var l=[];for(var i=0;i<settings_count();i++)array_push(l,settings_line(i));array_push(l,"Zurueck zur Runde","Zurueck zum Titelbildschirm");return l;} // the one list (scripts/settings_list, K76)
     return ["Weiter","Neues Spiel","Einstellungen","Zurueck zum Titelbildschirm","Beenden"]; // talents and equipment are tabs (scripts/pause_tabs)
 }
 function round_menu_activate(_choice) {
     fg_sfx("ui_click");
     if (global.settings_active && !global.game_over) {
-        if (_choice==0) render_set_fullscreen(!window_get_fullscreen());
-        if (_choice>=1 && _choice<=3) {var volume_keys=["master_volume","music_volume","effects_volume"]; fg_audio_cycle_volume(volume_keys[_choice-1]);}
-        if (_choice==4) fg_audio_toggle_background();
-        if (_choice==5) vfx_quality_cycle();
-        if (_choice==6) light_flash_toggle();
-        if (_choice==7) {fg_sfx("ui_back"); global.settings_active=false; global._pause_index=0;}
-        if (_choice==8) round_end_to_title();
+        var n=settings_count();
+        if (_choice<n) settings_change_row(_choice); // the one list (scripts/settings_list, K76)
+        if (_choice==n) {fg_sfx("ui_back"); global.settings_active=false; global._pause_index=0;}
+        if (_choice==n+1) round_end_to_title();
         return;
     }
     var action=round_menu_labels()[_choice];
@@ -584,10 +580,6 @@ function round_menu_draw() {
     for(var i=0;i<count;i++) {
         var r=pause_button_rect(i,count),label=labels[i],sel=i==global._pause_index;
         if(review_active() && review_is_approve_label(label) && pausing) {review_approve_button_draw(r.x,r.y,r.w,r.h,label,sel);continue;}
-        if(global.settings_active && i>=1 && i<=3) label+=fg_audio_volume_label(i);
-        if(global.settings_active && i==4) label+=global.audio_background ? ": Ein" : ": Aus";
-        if(global.settings_active && i==5) label+=vfx_quality_label();
-        if(global.settings_active && i==6) label+=light_flash_label();
         if(pausing && !review_active()) {mv3_button(r.x,r.y,r.w,r.h,pause_button_label(label),i==0 ? 2 : (sel ? 1 : 0),.95);continue;}
         mv3_button(r.x,r.y,r.w,r.h,label,sel ? 2 : 0,.95); // run end, settings and the review pause: the buttons of concept C
     }

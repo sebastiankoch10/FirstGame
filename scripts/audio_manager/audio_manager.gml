@@ -17,7 +17,8 @@ function fg_audio_cues() {
         skill_114:"e_dark_big",skill_118:"e_light_big",skill_119:"f_wirbel+e_steel_cast",skill_123:"e_ice_cast+f_strahl",
         // hero movement, run and interface
         jump:"f_schritt",dodge:"f_schritt",slide:"f_schritt",heal_cast:"heal_cast",player_hit:"player_hit",life_lost:"life_lost",game_over:"game_over",
-        enemy_death:"enemy_death",pickup:"pickup",chest_open:"chest_open+pickup",level_up:"level_up",spell_select:"spell_select",spell_upgrade:"spell_upgrade",
+        enemy_death:"enemy_death",enemy_kill:"k_kill",elite_kill:"k_elite+enemy_death",crit_hit:"k_crit",pickup:"pickup",roll_ready:"roll_ready",heartbeat:"heartbeat",
+        chest_open:"chest_open+pickup",level_up:"level_up",spell_select:"spell_select",spell_upgrade:"spell_upgrade",
         ui_hover:"ui_hover",ui_click:"ui_click",ui_back:"ui_back",ui_place:"ui_place",character_select:"character_select",game_start:"game_start",
         // enemies and bosses
         heavy_warn:"heavy_warn",heavy_slam:"heavy_slam",heavy_counter:"heavy_counter",boss_spawn:"boss_spawn",boss_phase:"boss_phase",boss_defeated:"boss_defeated",
@@ -80,7 +81,7 @@ function fg_audio_init() {
     global.effects_volume=clamp(ini_read_real("Audio","effects",global.effects_volume),0,1);
     ini_close();
     global.fg_audio={context:"",asset:-1,current:-1,retiring:-1,fade:1,retire_level:0,
-        voices:[],last_sfx:{},requests:{},played:{},music_starts:0,skipped:0,group:0};
+        voices:[],last_sfx:{},requests:{},played:{},music_starts:0,skipped:0,group:0,pick_streak:0,pick_last:-10000};
     audio_channel_num(32); // K63: a cue may play two or three layers
     fg_audio_apply_focus(window_has_focus());
 }
@@ -99,6 +100,7 @@ function fg_sfx(_event) {
     var a=global.fg_audio,L=fg_cue_layers(_event);
     if(array_length(L)==0) return -1;
     var requests=variable_struct_exists(a.requests,_event) ? variable_struct_get(a.requests,_event) : 0;
+    if(_event=="pickup"){a.pick_streak=current_time-a.pick_last<500 ? min(a.pick_streak+1,12) : 0;a.pick_last=current_time;} // K76: quick pickups rise in pitch
     variable_struct_set(a.requests,_event,requests+1);
     var interval=70;
     if(_event=="ui_hover") interval=35;
@@ -110,7 +112,7 @@ function fg_sfx(_event) {
     // one cue counts once, however many layers it plays
     var mains=0,same=0;for(var i=0;i<array_length(a.voices);i++)if(a.voices[i].main){mains++;if(a.voices[i].event==_event)same++;}
     if(same>=2){a.skipped++;return -1;}
-    var important=array_contains(["game_over","level_up","boss_spawn","boss_phase","boss_defeated","spell_select","spell_upgrade","player_hit"],_event); // player_hit: playtest 09.12.2026, it was lost when the crowd filled every voice
+    var important=array_contains(["game_over","level_up","boss_spawn","boss_phase","boss_defeated","spell_select","spell_upgrade","player_hit","elite_kill"],_event); // player_hit: playtest 09.12.2026, it was lost when the crowd filled every voice
     if(mains>=16) {
         if(!important) {a.skipped++;return -1;}
         var g=a.voices[0].group;for(var i=array_length(a.voices)-1;i>=0;i--)if(a.voices[i].group==g){audio_stop_sound(a.voices[i].handle);array_delete(a.voices,i,1);}
@@ -123,7 +125,8 @@ function fg_sfx(_event) {
         if(h<0) continue;
         audio_sound_gain(h,gain*lg*clamp(global.effects_volume,0,1),0);
         // Repeated cues vary slightly in pitch (+-5 %) so rapid fire does not sound mechanical. Deterministic, no RNG.
-        if(!important)audio_sound_pitch(h,1+((requests mod 5)-2)*.025);
+        if(_event=="pickup")audio_sound_pitch(h,1+a.pick_streak*.03); // K76: a run of pickups climbs, up to +36 %
+        else if(!important)audio_sound_pitch(h,1+((requests mod 5)-2)*.025);
         array_push(a.voices,{handle:h,gain:gain*lg,event:_event,main:handle<0,group:a.group});
         if(handle<0)handle=h;
     }

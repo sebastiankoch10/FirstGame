@@ -399,7 +399,7 @@ function ft_controller_tick() {
             if(global.ft_frame==33){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
             if(global.ft_frame==35)global.ft_shot="pause-spells-"+cls;
             if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
-            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==7,"options tab lists the seven settings (the HD-2D probe is gone since 05.12.2026)");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
+            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==8 && mv3_option_rows()[7][0]=="Bildschirmwackeln","options tab lists the eight settings of the one list (K76: Bildschirmwackeln)");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
             if(global.ft_frame==41)global.ft_press_key=vk_escape;
             if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;map_marker_add(pl.x+420,pl.y-260);map_marker_add(pl.x-500,pl.y+380);}
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
@@ -664,7 +664,7 @@ function ft_controller_tick() {
             ft_clear();
             var mb=boss_spawn("mini_warden");
             if(instance_exists(mb)) {
-                var xp1=global.xp;boss_complete(mb);
+                var xp1=global.xp;boss_complete(mb);global.gf_freeze_until=0; // K76: the short stop of the kill would hold the steps below
                 var big=0,ok_el=true,flying=0,one=noone,orb=noone;with(ObjectElementParticle){if(elem_orb)orb=id;else if(elem_big){big++;one=id;if(element!=2 || elem_value!=element_config().boss_value.mini || xp_value!=0)ok_el=false;if(burst_time>0)flying++;}}
                 ft_check(big==element_config().boss_big.mini && ok_el,"a fallen miniboss scatters "+string(big)+" large lightning particles (no extra experience)");
                 ft_check(flying==big,"they fly out in an arc first");
@@ -850,6 +850,22 @@ function ft_controller_tick() {
             k76_reset(pl);pl.dodge_cooldown=1/120;pl.dodge_was_ready=false;pl.dodge_ready_flash=0;movement_step(pl,1/60,false,0,0,false,false);
             ft_check(pl.dodge_ready_flash>.9,"K76: the roll flashes when it is ready again");
             k76_reset(pl);pl.dodge_ready_flash=0;pl.x=kx;pl.y=ky;
+            // --- K76 package 2: hit pause for every class, crits and heavy spell hits; short stop at most 60 ms; one shake with a cap
+            var hk=instance_create_layer(pl.x+70,pl.y,"Instances",ObjectMonster),hk_keep=global.selected_character;global.selected_character="Mage";
+            hit_reaction(hk,pl,0);var hk_w=abs(hk.hitstop_t-HITSTOP_FRAMES/60)<.001 && hk.twitch_t>0;hk.hitstop_t=-1;
+            hit_reaction(hk,pl,101,false,1);var hk_light=hk.hitstop_t<=0;
+            hit_reaction(hk,pl,101,false,hk.max_hp*.3);var hk_heavy=abs(hk.hitstop_t-HITSTOP_FRAMES_HEAVY/60)<.001;hk.hitstop_t=-1;
+            hit_reaction(hk,pl,101,true,1);var hk_crit=abs(hk.hitstop_t-HITSTOP_FRAMES_HEAVY/60)<.001;
+            ft_check(hk_w && hk_light && hk_heavy && hk_crit,"K76: hit pause for the arcanist's weapon too, for crits and heavy spell hits, not for light spell hits");
+            var gc=array_length(global.gf_corpses);gf_corpse_add(hk);ft_check(array_length(global.gf_corpses)==gc+1,"K76: a slain enemy leaves a falling picture");
+            global.selected_character=hk_keep;with(hk)instance_destroy();
+            gf_freeze(1);var fz_ok=global.gf_freeze_until-current_time<=60 && gf_frozen();global.gf_freeze_until=0;
+            ft_check(fz_ok && !gf_frozen(),"K76: the short stop lasts at most 60 ms");
+            var sh_lv=gf_shake_level();global.gf_shake_lv=2;gf_shake_add(3);var sh_cap=global.gf_shake.t==1;global.gf_shake.t=0;
+            global.gf_shake_lv=0;gf_shake_add(.5);var sh_off=global.gf_shake.t==0;global.gf_shake_lv=sh_lv;
+            ft_check(sh_cap && sh_off,"K76: the shake is capped at full trauma and silent when set to Aus");
+            var st=settings_rows(),st_ok=array_length(st)==8 && st[7][0]=="Bildschirmwackeln";for(var i=0;i<array_length(st);i++)if(st[i][1]=="" || string_pos(":",st[i][1])>0)st_ok=false;
+            ft_check(st_ok && menu_labels("settings")[array_length(st)]=="Zurueck zum Titelbildschirm","K76: one settings list with values for title, pause and options");
             if(variable_instance_exists(pl,"fx_draw") && is_struct(pl.fx_draw)) {
                 var gx=pl.x,gy=pl.y;pl.dodge_cooldown=0;pl.mobility_cooldown=0;fx_char_step(1/60);
                 movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);

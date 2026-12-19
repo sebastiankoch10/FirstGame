@@ -1,4 +1,4 @@
-if(global.game_paused || !instance_exists(ObjectPlayer)) exit;
+if(global.game_paused || current_time<global.gf_freeze_until || !instance_exists(ObjectPlayer)) exit;
 // first step: join a cloud of the same element that lies close by (scripts/elements, 29.11.2026)
 if(!variable_instance_exists(id,"cloud_checked")){cloud_checked=true;if(element_cloud_merge(id))exit;}
 if(burst_time>0) { // boss burst: the particle flies out in an arc and settles; it cannot be collected on the way

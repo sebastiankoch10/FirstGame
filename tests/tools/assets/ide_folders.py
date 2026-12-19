@@ -64,12 +64,12 @@ SPRITE_RULES = [
 ]
 
 SCRIPT_RULES = [
-    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|run_resume|title_menu|run_progress|map_markers|ui_type|ui_kit|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character|damage_meter)$', 'Skripte/Kern_und_Spieler'),
+    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|run_resume|title_menu|settings_list|hud_cues|run_progress|map_markers|ui_type|ui_kit|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character|damage_meter)$', 'Skripte/Kern_und_Spieler'),
     (r'^(player_looks|fine_layer|alt_figures|alt_flail)$', 'Skripte/Kern_und_Spieler'),   # new looks of the figures and their sharp layer (K65)
     (r'^painted_(art|anchors)$', 'Skripte/Kern_und_Spieler'),   # painted art in the game (K67)
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
-    (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|hit_bands|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),
+    (r'^(master_combat|class_weapons|combat_feedback|game_feel|attack_telegraph|attack_timeline|hit_bands|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions|forms|form_\w+|wesen\w*)$',
      'Skripte/Zauber'),
     (r'^(boss_|boss3d$|dragon_|dragon3d$|hydra_)', 'Skripte/Bosse'),

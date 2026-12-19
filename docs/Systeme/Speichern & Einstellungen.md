@@ -1,6 +1,6 @@
 ---
 tags: [system, speichern]
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 # Speichern & Einstellungen
 
@@ -19,6 +19,8 @@ Es gibt **keinen Spielstand**. Jeder Run beginnt neu. Gespeichert wird nur wenig
 - `review_approvals.json`, `review_approvals.log` (seit 26.11.): persönliche Freigaben aus dem [[Review-Center]], nur per Klick im Spiel geschrieben. Test- und Review-Sitzungen schreiben keine Talente und kein Fortschrittsprotokoll.
 
 - `firstgame_settings.ini` [Grafik] `blitze` (0 normal, 1 reduziert), seit 26.11., Menüpunkt „Lichtblitze“ in beiden Einstellungsmenüs (`light_flash_toggle`).
+- **Eine Einstellungsliste (seit 19.12.2026, K76):** `scripts/settings_list` (`settings_rows`: Bezeichnung, Wert, Schlüssel; `settings_change`, `settings_change_row`, `settings_line`). Titel (`title_settings_draw`, `menu_labels("settings")`, `menu_activate`), Pause (`round_menu_labels`, `round_menu_activate`) und der Reiter Optionen (`mv3_option_rows`) lesen sie; vorher stand sie an vier Stellen. Der Titel schaltet seither wie die Pause die Anzeige (Fenster, Vollbild, Vollbild im Fenstermodus) statt nur Vollbild ein und aus.
+- `firstgame_settings.ini` [Anzeige] `wackeln` (0 Aus, 1 Schwach, 2 Normal, Standard 2), seit 19.12.2026 (K76): „Bildschirmwackeln“ ([[Spielgefühl]], `gf_shake_cycle`).
 - `firstgame_settings.ini` [Anzeige] `schadensmesser` (0/1, Standard 1), seit 17.12. (K70): Taste M schaltet den kleinen Schadensmesser im HUD (`dmeter_toggle`, [[UI, HUD & Menüs]]); Testkopien schreiben ihn nicht.
 
 ## Abhängigkeiten

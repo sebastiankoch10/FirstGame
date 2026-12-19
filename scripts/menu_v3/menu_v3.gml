@@ -447,8 +447,7 @@ function mv3_crystal(_x,_y,_r,_col) {
 
 // ---------------------------------------------------------------- Optionen
 function mv3_option_rows() {
-    return [["Anzeige",render_display_label()],["Gesamtlautstaerke",fg_audio_volume_label(1)],["Musik",fg_audio_volume_label(2)],
-        ["Effekte",fg_audio_volume_label(3)],["Ton im Hintergrund",global.audio_background ? "Ein" : "Aus"],["Effektqualitaet",vfx_quality_label()],["Lichtblitze",light_flash_label()]];
+    return settings_rows(); // the one list (scripts/settings_list, K76): [label, value, key]
 }
 function mv3_option_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+24,y:_L.ay+64+_i*50,w:w,h:40};}
 /// Test helpers (user order 29.11.2026): small switches for trying things out. Session only, never saved (gameplay.gml).
@@ -464,15 +463,7 @@ function mv3_options_step(_L,_mx,_my) {
     for(var i=0;i<array_length(rows);i++) {
         var r=mv3_option_rect(_L,i);if(!point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))continue;
         fg_sfx("ui_click");
-        switch(i) {
-            case 0:render_set_display_mode((render_display_mode()+1) mod 3);break; // window, fullscreen, fullscreen window
-            case 1:fg_audio_cycle_volume("master_volume");break;
-            case 2:fg_audio_cycle_volume("music_volume");break;
-            case 3:fg_audio_cycle_volume("effects_volume");break;
-            case 4:fg_audio_toggle_background();break;
-            case 5:vfx_quality_cycle();break;
-            case 6:light_flash_toggle();break;
-        }
+        settings_change(rows[i][2]);
     }
     var cr=mv3_cheat_rows(),c=dev_cheats();
     for(var i=0;i<array_length(cr);i++) {
