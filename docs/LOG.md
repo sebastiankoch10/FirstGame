@@ -1,8 +1,14 @@
 ---
 tags: [log]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-20 · Claude · K78 Anzeige und Effekte (Teile 1, 2, 3, 5)
+- Grüne Heilzahlen (`scripts/combat_feedback`, `reset_round`) und Buff-Leiste nach Fassung A (`scripts/buffs`, `spr_buff_glyph`, `hud`, `menu_v3`).
+- Effekte nach Fassung A „Nur feine Pixel“: 3D-Körper der Fähigkeiten aus (`S3D_BODIES` in `form_skill3d`), Pixelbilder zurück (`form_geschoss`, `form_faecher`, `form_kette`, `form_schild`, `passives_v3`, `spell_v2`, `spell_variants`, `ObjectPlayer` Draw); neu aus feinen Pixeln: Feuerstern, Sturmwolke, Gewitterwolke mit Blitz, Sonnenfeuer, Zündung der Reaktionen, Windkäfig (`form_regen` `fm_cloud_px`, `forms` `fm_burst_px`, `reactions`, `form_flaeche`).
+- Ruckeln: Elementwolken per Shader (`sh_cloud_points`, `elements`), 1,0 statt 4,7 ms je Bild; Schadensmesser rechnet viermal je Sekunde (`damage_meter`). Aufnahme einer Horde mit festem Build: `record_scene.py --build/--fuse/--patch/--swap` (`scene_harness`, `run_native_harness`).
+- Tests: Kompilieren, docs, static, effects, anchors, regression (628), visual (43), level (54) PASS; feature PASS (1649) in der Wiederholung nach einem nativen Absturz; boss, world, perf NOT RUN. Symbole (Teil 4): Konzeptbild, Stilwahl offen. Offenes → [[Bugs & Ideen]] K78.
 
 ### 2026-12-20 · Claude · Plan K78–K80 festgehalten, eigenständige Fassung
 - Plan nach dem Spieltest abgenickt: K78 Anzeige und Effekte, K79 Bosse wie in FFXIV, K80 Talentbaum wie in Path of Exile 2; Soll in [[Boss-Design]] E5, [[Kampf & Begegnungen]] 9 und Begegnungen, [[Fähigkeiten, VFX & Audio]] 3, [[Progression & Builds]], [[Roadmap & Vertical Slice]] K78–K80, [[DECISIONS]], Ideen in [[Bugs & Ideen]].
@@ -134,13 +140,3 @@ updated: 2026-12-19
 ### 2026-12-18 · Claude · K75 Oberfläche neu: Plan beantwortet
 - Nutzer: „komplett neue UI“ wie ein gutes modernes Spiel (Path of Exile 2 als Maßstab). Antworten: Oberfläche darf ohne Pixelraster sein, Claude gestaltet, Umfang alle Bildschirme außer Schadenszahlen und Fähigkeitssymbolen. Beginnt in neuer Sitzung mit drei Versionen als Konzeptbildern.
 - Dateien: `AGENTS.md` (Projektbeschreibung, Ausnahme Oberfläche), Roadmap K75, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-18 · Claude · K74 Musik und Fortsetzen
-- Alle Musik neu: acht Stücke von Kevin MacLeod unter CC BY 4.0 (Titel, je Welt eines, zwei Bossthemen im Wechsel, Endboss), gebaut mit `Audio/Sources/build_music.py`, Namensnennung im Titel unter „Musik und Lizenzen“. Die Waldmusik von Codex und die Musik vom November samt Werkzeugen sind entfernt.
-- Gespeicherter Lauf je Spielstand (`scripts/run_resume`): Titel und Alt+F4 halten den Lauf fest, „Spiel fortsetzen“ steht über „Neues Spiel“, das vor dem Verwerfen nachfragt; Tod, Sieg und Neustart löschen ihn.
-- Dateien: `run_resume`, `savegame`, `gameplay`, `title_menu`, `audio_manager`, `level_worlds`, `boss_combat`, `world_progression`, `ObjectController` (Create, Step, Game End), `sounds/mus_fg_*`, `tests/level_harness.gml`, die Teststarts in `world`, `feature`, `scene`, `visual`, `ui_shot` und `boss_v2` (verwerfen vorher einen gespeicherten Lauf), `ide_folders.py`, Doku ([[Audio]], [[Spielstände & Titelmenü]]).
-
-### 2026-12-18 · Claude · K73 Karten, Etagen und Ereignisse
-- Im echten Spiel setzt jeder Lauf seine Karte aus dem Bausatz der Welt zusammen (`scripts/w3_gen`): 3 × 3 Zonen mit Wänden, Öffnungen, Wegen und Lichtungen, oben der Bossplatz des Grundrisses; Raum `RoomWorld3D` 6912.
-- Ereignisse (`scripts/map_events`): Arena mit Miniboss ohne Horde, Wellenkreis, Weg nach unten zur nächsten Etage (+20 % je Etage); Kugeln zur Wahl, Ausrüstung selten aus Arenen; Ziele, Karte und Minimap kennen sie.
-- Dateien: `w3_gen`, `map_events`, `world3d`, `world_map`, `map_markers`, `gameplay_polish`, `run_progress`, `survivor_balance`, `elements`, `reset_round`, `world_progression`, `ObjectController` Draw GUI, `RoomWorld3D`, `tests/world_harness.gml`, `tests/feature_harness.gml` (Minimap-Prüfung auf die Landfläche), Doku ([[Karten & Etagen]], [[Elemente]], [[UI, HUD & Menüs]]).
