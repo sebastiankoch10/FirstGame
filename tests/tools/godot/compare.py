@@ -1,9 +1,9 @@
-"""Lays the same steps of the three versions A, B, C side by side (rows: versions, columns: steps).
+"""Lays the same steps of several recordings side by side (rows: recordings, columns: steps).
 
     python tests/tools/godot/compare.py NAME --steps 406,408,410,414,418,424 --crop x,y,w,h [--scale 0.5]
-        [--labels "A Glutkern,B Druckwelle,C Feuerbluete"]
+        [--sets seqA,seqB] [--labels "mit Effekten,ohne Effekte"]
 
-Reads the folders seqA, seqB, seqC written by `run.py frames`, writes NAME.png beside them.
+Reads the folders named by --sets as written by `run.py frames`, writes NAME.png beside them.
 """
 import sys
 from PIL import Image, ImageDraw, ImageFont

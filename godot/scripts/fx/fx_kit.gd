@@ -2,7 +2,7 @@ class_name FxKit
 extends Node3D
 ## The building blocks of all effects: flashes of light, glowing cores, loads of particles, marks on the ground,
 ## bent air, blade ribbons. Every block comes from a fixed pool, so a fight never creates nodes.
-## What is shown when, and in which version, decides fx.gd.
+## What is shown when decides fx.gd.
 
 var sim: Sim
 var time := 0.0
@@ -11,7 +11,6 @@ var glows: Array = []             # {n: MeshInstance3D, t, dur, s0, s1, col, hdr
 var arcs: Array = []              # {n, ev, head, fade, live, wake, fade_time}
 var marks: Array = []             # {scorch: Decal, cracks: Decal, t, live, heat, hold, dark}
 var waves: Array = []             # fronts of pressure in the finished picture: {pos, t, dur, size, strength}
-var heat_points: Array = []       # [pos, radius m, strength] of this frame: shimmering air
 var cam: Camera3D
 var post: ColorRect
 var post_mat: ShaderMaterial
@@ -66,7 +65,6 @@ func build(s: Sim, camera: Camera3D) -> void:
 	# bent air is laid over the finished picture (so water and effects bend with it); the HUD lies above
 	post_mat = ShaderMaterial.new()
 	post_mat.shader = load("res://shaders/bend.gdshader")
-	post_mat.set_shader_parameter("noise_tex", tex["noise"])
 	post = ColorRect.new()
 	post.material = post_mat
 	post.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -280,10 +278,6 @@ func bend(pos: Vector3, size: float, strength: float, dur: float) -> void:
 	W["size"] = size
 	W["strength"] = strength
 
-## Air that shimmers around a point for this frame.
-func heat(pos: Vector3, radius: float, strength: float) -> void:
-	heat_points.append([pos, radius, strength])
-
 func arc(e: Dictionary, col: Color, hdr: float, width: float, wake: float, fade_time: float) -> void:
 	var A: Dictionary = arcs[_arc_next]
 	_arc_next = (_arc_next + 1) % arcs.size()
@@ -368,12 +362,11 @@ func update(dt: float) -> void:
 		sc.modulate = Color(1, 1, 1, M["dark"] * clampf((M["live"] - t) / 1.2, 0.0, 1.0))
 	_post()
 
-## Hands the fronts and the shimmer of this frame to the picture; without any the layer is off.
+## Hands the fronts of this frame to the picture; without any the layer is off.
 func _post() -> void:
 	var size := get_viewport().get_visible_rect().size
 	var m_to_h := U.UNITS_PER_M * 2.0 / 1080.0          # metres on the ground -> screen heights
 	var w_arr: Array = []
-	var h_arr: Array = []
 	var any := false
 	for W in waves:
 		var v := Vector4(0, 0, 0, 0)
@@ -387,16 +380,7 @@ func _post() -> void:
 				v = Vector4(c.x, c.y, W["size"] * m_to_h * (0.12 + 0.88 * (1.0 - (1.0 - p) * (1.0 - p))), W["strength"] * (1.0 - p))
 				any = true
 		w_arr.append(v)
-	for i in 4:
-		var v := Vector4(0, 0, 0, 0)
-		if i < heat_points.size():
-			var h: Array = heat_points[i]
-			var c := cam.unproject_position(h[0]) / size
-			v = Vector4(c.x, c.y, h[1] * m_to_h, h[2])
-			any = true
-		h_arr.append(v)
 	post.visible = any
 	if any:
 		post_mat.set_shader_parameter("waves", w_arr)
-		post_mat.set_shader_parameter("heats", h_arr)
 		post_mat.set_shader_parameter("aspect", size.x / size.y)

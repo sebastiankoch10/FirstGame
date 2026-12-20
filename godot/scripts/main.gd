@@ -1,11 +1,10 @@
 extends Node3D
 ## Entry of the game (state: package 0, stage and pattern).
-## Options after "--" on the command line: fassung=A|B|C, demo (she plays by herself), nofx (no own effects),
+## Options after "--" on the command line: demo (she plays by herself), nofx (no own effects),
 ## seed=N, enemies=N, at=x,y (start, metres), shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D
 ## frames_width=W, quit_at=<step>, mute, nohud.
 
 const STAGE := "res://assets/world/schrein/stage.json"
-const NAMES := {"A": "Glutkern", "B": "Druckwelle", "C": "Feuerbluete"}
 
 var opt := {}
 var sim: Sim
@@ -38,7 +37,6 @@ func _ready() -> void:
 	add_child(audio)
 	add_child(fx)
 	fx.setup(sim, world, rig, audio)
-	fx.version = opt.get("fassung", "A")
 	fx.enabled = not opt.has("nofx")
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -111,8 +109,8 @@ func _in_ranges(step: int) -> bool:
 	return false
 
 func _hud() -> void:
-	hud.text = "Fassung %s  %s%s\n1 2 3 Fassung   4 Gegner: %d   F Effekte an/aus   WASD oder Maus laufen   Strg Rolle   Esc Ende" % [
-		fx.version, NAMES[fx.version], "" if fx.enabled else "   (eigene Effekte aus)", sim.horde.target_count]
+	hud.text = "%s4 Gegner: %d   F Effekte an/aus   WASD oder Maus laufen   Strg Rolle   Esc Ende" % [
+		"" if fx.enabled else "(eigene Effekte aus)   ", sim.horde.target_count]
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if not ev.pressed or ev.echo:
@@ -120,12 +118,6 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	match ev.physical_keycode:
 		KEY_ESCAPE:
 			get_tree().quit()
-		KEY_1:
-			fx.version = "A"
-		KEY_2:
-			fx.version = "B"
-		KEY_3:
-			fx.version = "C"
 		KEY_4:
 			sim.horde.target_count = 150 if sim.horde.target_count < 150 else 30
 		KEY_F:

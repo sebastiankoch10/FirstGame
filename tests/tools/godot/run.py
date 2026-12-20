@@ -6,7 +6,7 @@
     python tests/tools/godot/run.py record NAME [--steps N] [options] a film (mp4), every step one picture
     python tests/tools/godot/run.py frames NAME [--steps N] [--every K] [options]  small pictures of every K-th step
 
-Options are those of godot/scripts/main.gd, e.g. demo fassung=B nofx seed=3 enemies=150 at=0,-17.
+Options are those of godot/scripts/main.gd, e.g. demo nofx seed=3 enemies=150 at=0,-17.
 Pictures and films go to %LOCALAPPDATA%/FirstGame-Tests/godot, never into the project.
 """
 import os
