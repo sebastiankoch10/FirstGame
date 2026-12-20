@@ -1,0 +1,48 @@
+{
+ "w_heavy_swing": [
+  "w_heavy_swing_1.wav",
+  "w_heavy_swing_2.wav",
+  "w_heavy_swing_3.wav"
+ ],
+ "w_heavy_hit": [
+  "w_heavy_hit_1.wav",
+  "w_heavy_hit_2.wav",
+  "w_heavy_hit_3.wav"
+ ],
+ "w_heavy_ring": [
+  "w_heavy_ring_1.wav",
+  "w_heavy_ring_2.wav"
+ ],
+ "f_geschoss": [
+  "f_geschoss_1.wav",
+  "f_geschoss_2.wav"
+ ],
+ "e_fire_cast": [
+  "e_fire_cast_1.wav",
+  "e_fire_cast_2.wav",
+  "e_fire_cast_3.wav"
+ ],
+ "e_fire_big": [
+  "e_fire_big_1.wav",
+  "e_fire_big_2.wav",
+  "e_fire_big_3.wav"
+ ],
+ "e_fire_hit": [
+  "e_fire_hit_1.wav",
+  "e_fire_hit_2.wav"
+ ],
+ "f_schritt": [
+  "f_schritt_1.wav",
+  "f_schritt_2.wav"
+ ],
+ "player_hit": [
+  "player_hit_1.wav",
+  "player_hit_2.wav",
+  "player_hit_3.wav"
+ ],
+ "enemy_death": [
+  "enemy_death_1.wav",
+  "enemy_death_2.wav",
+  "enemy_death_3.wav"
+ ]
+}

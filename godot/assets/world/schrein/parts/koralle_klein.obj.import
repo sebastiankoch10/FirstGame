@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c5auum1cubebi"
+path="res://.godot/imported/koralle_klein.obj-9245b44f034bb052a93a799ebbc68067.mesh"
+
+[deps]
+
+files=["res://.godot/imported/koralle_klein.obj-9245b44f034bb052a93a799ebbc68067.mesh"]
+
+source_file="res://assets/world/schrein/parts/koralle_klein.obj"
+dest_files=["res://.godot/imported/koralle_klein.obj-9245b44f034bb052a93a799ebbc68067.mesh", "res://.godot/imported/koralle_klein.obj-9245b44f034bb052a93a799ebbc68067.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

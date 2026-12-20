@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://mtctnurp7ce4"
+path="res://.godot/imported/bluete_klein.obj-33198bb620554846043166047edd47fa.mesh"
+
+[deps]
+
+files=["res://.godot/imported/bluete_klein.obj-33198bb620554846043166047edd47fa.mesh"]
+
+source_file="res://assets/world/schrein/parts/bluete_klein.obj"
+dest_files=["res://.godot/imported/bluete_klein.obj-33198bb620554846043166047edd47fa.mesh", "res://.godot/imported/bluete_klein.obj-33198bb620554846043166047edd47fa.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

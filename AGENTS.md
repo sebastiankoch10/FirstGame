@@ -6,7 +6,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 ## Projekt
 - **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe; mehrere Klassen, Kampagne aus Leveln. Die Welt eines Levels darf echtes 3D sein; Figuren, Gegner und Bosse bleiben Pixel; Effekte dürfen seit 20.12.2026 weiche, leuchtende Partikel und Licht sein statt Pixel (K81, Ziel der Godot-Fassung: `docs/Design/Fähigkeiten, VFX & Audio.md` „Wucht ohne Fülle“); die Oberfläche darf seit 18.12.2026 ohne Pixelraster sein (K75).
 - **Tech-Stack:** GameMaker 2024 (Runtime 2024.14.4.268, GML), Projektdatei `FirstGame.yyp`. Werkzeuge in Python 3 (Igor-Builds über das pipx-Paket `gms-mcp`, numpy/PIL). Blender 5.3 für die 3D-Welt (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, per Skript mit `-b -P`). Kein npm- oder pip-Projekt im Repo.
-- **Godot-Ausschnitt (K81, Nutzer 20.12.2026):** Daneben entsteht im Ordner `godot/` ein Ausschnitt in Godot 4.8 (GDScript). Godot liegt unter `C:\Godot\` (`Godot_v4.8-stable_win64.exe` Editor und Spiel, `Godot_v4.8-stable_win64_console.exe` für Läufe ohne Fenster). Plan und Stand: `docs/Design/Roadmap & Vertical Slice.md` „K81 Godot-Ausschnitt: Plan“, Technik: `docs/Design/Technische Architektur.md` 8. Das GameMaker-Projekt bleibt unverändert spielbar; die Regeln dieser Datei zu GameMaker gelten für GameMaker-Änderungen weiter.
+- **Godot-Fassung (K81, Nutzer 20.12.2026):** Der Wechsel zu Godot ist entschieden; das ganze Spiel wird übertragen, mit den besprochenen Änderungen. Es entsteht im Ordner `godot/` in Godot 4.8 (GDScript), Stand und Bedienung: `docs/Systeme/Godot-Fassung.md`. Godot liegt unter `C:\Godot\` (`Godot_v4.8-stable_win64.exe` Editor und Spiel, `Godot_v4.8-stable_win64_console.exe` für Läufe ohne Fenster). Plan und Stand: `docs/Design/Roadmap & Vertical Slice.md` „K81 Godot-Ausschnitt: Plan“, Technik: `docs/Design/Technische Architektur.md` 8. Das GameMaker-Projekt bleibt unverändert spielbar; die Regeln dieser Datei zu GameMaker gelten für GameMaker-Änderungen weiter.
 - **Git:** Branch `entwicklung`, Remote `origin` (GitHub).
 
 ## Ordner
@@ -17,7 +17,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 | `objects/<Objekt>/` | Events wie `Create_0`, `Step_0`, `Draw_0` (Welt), `Draw_64` (GUI), `Draw_73` (nach dem Licht) |
 | `rooms/`, `sprites/`, `sounds/`, `shaders/`, `datafiles/` | GameMaker-Ressourcen; `datafiles/` sind Included Files (Modelle und Texturen der 3D-Welt) |
 | `FirstGame_ArtPack/`, `Audio/`, `Assets/` | Quell-, Referenz- und generierte Grafik, Tonquellen, Lieferungen und Aufträge von Codex (`docs/Design/Assets & Pipeline.md`) |
-| `godot/` | Godot-Ausschnitt K81: `project.godot`, Szenen, GDScript, übernommene Grafik und Klänge (`godot/assets/`, erzeugt von `tests/tools/godot/`), Tests (`godot/tests/`) |
+| `godot/` | Godot-Fassung K81: `project.godot`, Szenen, GDScript, übernommene Grafik und Klänge (`godot/assets/`, erzeugt von `tests/tools/godot/`), Tests (`godot/tests/`) |
 | `tests/` | Harnesses (`*_harness.gml`), Runner und Werkzeuge (`tests/tools/`) |
 | `QA/` | Bot-Simulationen, Daten und Werkzeuge |
 | `docs/Design/` | **Design-Kanon (verbindlich)** |
@@ -66,6 +66,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
   - **Je Auftrag (Nutzer 17.12.2026):** Bei Codeänderungen nur Kompilieren, die schnellen Prüfungen ohne Build (`docs`, `anchors`, `static`, `effects`) und die betroffenen Suiten (die des geänderten Systems; bei Kerndateien oder mehreren Systemen jede betroffene), danach committen und pushen. Der Gesamtlauf aller Suiten (Stufe 3, etwa 40 min) höchstens einmal am Tag, nicht am Ende jedes Auftrags, nie je Teil und nie nach reinen Doku- oder Aufräumänderungen. Simulationen und Messungen (Stufe 4) **nur auf Auftrag**. Die Stufe aus `qa.py --plan` ist ein Hinweis, keine Pflicht.
   - Was nicht gelaufen ist, steht im Bericht als NOT RUN.
   - Suiten: `regression`, `feature`, `boss`, `level`, `visual`, `world`, dazu ohne Build `docs`, `anchors`, `static`, `effects` (Effektregeln mit Ausnahmeliste). `review` und `perf` nur auf Anlass.
+- **Godot (K81):** `python tests/tools/godot/run.py import` nach neuen Dateien unter `godot/assets/`, `python tests/tools/godot/run.py test` für die Spiellogik ohne Fenster (PASS/FAIL je Prüfung), Bilder und Filme mit `shot`, `record`, `frames` (Ablage `%LOCALAPPDATA%\FirstGame-Tests\godot`). Bei Änderungen nur unter `godot/` laufen diese statt der GameMaker-Suiten.
 - **Ergebnisse** immer als PASS / FAIL / BLOCKED / NOT RUN. Nichts erfinden.
 - **Technische QA ist keine persönliche Freigabe.** Stufen: technisch funktionsfähig → zur Laufzeit überprüft → visuell technisch geprüft → spielerisch durch automatisierte Tests analysiert → persönlich vom Game Designer freigegeben (nur der Nutzer).
 - Alle Builds sind isolierte Kopien unter `%LOCALAPPDATA%\FirstGame-Tests\`. Lange Läufe als eigenständigen Prozess starten. Spiel starten und Testläufe sind ohne Rückfrage erlaubt.

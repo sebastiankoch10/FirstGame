@@ -1,0 +1,402 @@
+class_name FxKit
+extends Node3D
+## The building blocks of all effects: flashes of light, glowing cores, loads of particles, marks on the ground,
+## bent air, blade ribbons. Every block comes from a fixed pool, so a fight never creates nodes.
+## What is shown when, and in which version, decides fx.gd.
+
+var sim: Sim
+var time := 0.0
+var lights: Array = []            # {n: OmniLight3D, t, dur, e, hold}
+var glows: Array = []             # {n: MeshInstance3D, t, dur, s0, s1, col, hdr}
+var arcs: Array = []              # {n, ev, head, fade, live, wake, fade_time}
+var marks: Array = []             # {scorch: Decal, cracks: Decal, t, live, heat, hold, dark}
+var waves: Array = []             # fronts of pressure in the finished picture: {pos, t, dur, size, strength}
+var heat_points: Array = []       # [pos, radius m, strength] of this frame: shimmering air
+var cam: Camera3D
+var post: ColorRect
+var post_mat: ShaderMaterial
+var emitters := {}                # kind -> {list: [GPUParticles3D], next: int}
+var recent := {}                  # kind of effect -> [times]: less when much happens at once
+var tex := {}
+var glow_quad: QuadMesh
+var _light_next := 0
+var _glow_next := 0
+var _arc_next := 0
+var _mark_next := 0
+var _wave_next := 0
+
+func build(s: Sim, camera: Camera3D) -> void:
+	sim = s
+	cam = camera
+	for n in ["soft", "glow", "spark", "puff", "flame", "cracks", "scorch", "shard", "noise", "arc"]:
+		tex[n] = load("res://assets/fx/%s.png" % n)
+	for i in 14:
+		var l := OmniLight3D.new()
+		l.light_energy = 0.0
+		l.shadow_enabled = false
+		l.omni_attenuation = 1.6
+		l.visible = false
+		add_child(l)
+		lights.append({"n": l, "t": 0.0, "dur": 0.0, "e": 0.0, "hold": 0.0})
+	var glow_mat := ShaderMaterial.new()
+	glow_mat.shader = load("res://shaders/fx_glow.gdshader")
+	glow_mat.set_shader_parameter("tex", tex["glow"])
+	glow_quad = QuadMesh.new()
+	glow_quad.material = glow_mat
+	for i in 28:
+		var g := new_glow()
+		glows.append({"n": g, "t": 0.0, "dur": 0.0, "s0": 1.0, "s1": 1.0, "col": Color.WHITE, "hdr": 1.0})
+	_build_arcs()
+	for i in 14:
+		var sc := Decal.new()
+		sc.texture_albedo = tex["scorch"]
+		sc.cull_mask = 1
+		sc.visible = false
+		add_child(sc)
+		var cr := Decal.new()
+		cr.texture_albedo = tex["cracks"]
+		cr.texture_emission = tex["cracks"]
+		cr.albedo_mix = 0.0
+		cr.cull_mask = 1
+		cr.visible = false
+		add_child(cr)
+		marks.append({"scorch": sc, "cracks": cr, "t": 0.0, "live": 0.0, "heat": 0.0, "hold": 0.0, "dark": 0.0})
+	for i in 6:
+		waves.append({"pos": Vector3.ZERO, "t": 0.0, "dur": 0.0, "size": 0.0, "strength": 0.0})
+	# bent air is laid over the finished picture (so water and effects bend with it); the HUD lies above
+	post_mat = ShaderMaterial.new()
+	post_mat.shader = load("res://shaders/bend.gdshader")
+	post_mat.set_shader_parameter("noise_tex", tex["noise"])
+	post = ColorRect.new()
+	post.material = post_mat
+	post.set_anchors_preset(Control.PRESET_FULL_RECT)
+	post.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post.visible = false
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	layer.add_child(post)
+	add_child(layer)
+	_build_floor_colliders()
+
+func new_glow() -> MeshInstance3D:
+	var g := MeshInstance3D.new()
+	g.mesh = glow_quad
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.visible = false
+	g.extra_cull_margin = 4.0
+	add_child(g)
+	return g
+
+## Ribbon for blade paths: a strip of 48 segments that the shader lays along an arc or a thrust.
+func _build_arcs() -> void:
+	var strip := ArrayMesh.new()
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var seg := 48
+	for i in seg + 1:
+		var u := float(i) / seg
+		verts.append(Vector3(u, 0, 0))
+		uvs.append(Vector2(u, 0))
+		verts.append(Vector3(u, 0, 1))
+		uvs.append(Vector2(u, 1))
+	for i in seg:
+		var b := i * 2
+		idx.append_array([b, b + 1, b + 2, b + 2, b + 1, b + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	strip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var arc_mat := ShaderMaterial.new()
+	arc_mat.shader = load("res://shaders/fx_arc.gdshader")
+	arc_mat.set_shader_parameter("tex", tex["arc"])
+	arc_mat.set_shader_parameter("noise_tex", tex["noise"])
+	strip.surface_set_material(0, arc_mat)
+	strip.custom_aabb = AABB(Vector3(-6, -1, -6), Vector3(12, 2, 12))
+	for i in 6:
+		var a := MeshInstance3D.new()
+		a.mesh = strip
+		a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		a.visible = false
+		add_child(a)
+		arcs.append({"n": a, "live": false, "head": 0.0, "fade": 0.0, "ev": {}, "wake": 0.5, "fade_time": 0.1, "tick": 0, "clock0": 0.0})
+
+## Sparks and chips skip on the floors of court and hall.
+func _build_floor_colliders() -> void:
+	var r: Array = sim.map.data["rect"]
+	var hall: Array = sim.map.data["hall"]
+	var hh: float = sim.map.data["hall_height"]
+	for box in [[r, 0.0], [hall, hh]]:
+		var rect: Array = box[0]
+		var c := GPUParticlesCollisionBox3D.new()
+		c.size = Vector3(rect[2] - rect[0], 2.0, rect[3] - rect[1])
+		c.position = Vector3((rect[0] + rect[2]) * 0.5, float(box[1]) - 1.0, -(rect[1] + rect[3]) * 0.5)
+		add_child(c)
+
+static func ramp(stops: Array) -> GradientTexture1D:
+	var g := Gradient.new()
+	var offs := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for s in stops:
+		offs.append(s[0])
+		cols.append(s[1])
+	g.offsets = offs
+	g.colors = cols
+	var t := GradientTexture1D.new()
+	t.gradient = g
+	return t
+
+static func curve(points: Array) -> CurveTexture:
+	var c := Curve.new()
+	for p in points:
+		c.add_point(Vector2(p[0], p[1]))
+	var t := CurveTexture.new()
+	t.curve = c
+	return t
+
+func quad(size: Vector2, shader: String, image: String, params: Dictionary = {}) -> QuadMesh:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/%s.gdshader" % shader)
+	m.set_shader_parameter("tex", tex[image])
+	for k in params:
+		m.set_shader_parameter(k, params[k])
+	var q := QuadMesh.new()
+	q.size = size
+	q.material = m
+	return q
+
+## One kind of particle: `count` emitters that each throw up to `amount` particles.
+## explosive >= 0: one load at once; < 0: a steady stream while `emitting` is on.
+func kind(kind_name: String, count: int, amount: int, life: float, mesh: Mesh, align: int, pm: Dictionary, explosive: float = 1.0) -> void:
+	var mat := ParticleProcessMaterial.new()
+	for k in pm:
+		mat.set(k, pm[k])
+	var list: Array = []
+	for i in count:
+		var p := GPUParticles3D.new()
+		p.amount = amount
+		p.lifetime = life
+		p.one_shot = explosive >= 0.0
+		p.explosiveness = maxf(0.0, explosive)
+		p.emitting = false
+		p.local_coords = false
+		p.process_material = mat
+		p.draw_pass_1 = mesh
+		p.transform_align = align
+		p.fixed_fps = 60
+		p.interpolate = false
+		p.collision_base_size = 0.03
+		p.visibility_aabb = AABB(Vector3(-9, -2, -9), Vector3(18, 9, 18))
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(p)
+		list.append(p)
+	emitters[kind_name] = {"list": list, "next": 0}
+
+func take(kind_name: String) -> GPUParticles3D:
+	var E: Dictionary = emitters[kind_name]
+	var p: GPUParticles3D = E["list"][E["next"]]
+	E["next"] = (E["next"] + 1) % E["list"].size()
+	return p
+
+## How many effects of this kind ran in the last third of a second (this one included).
+func crowd(kind_name: String) -> int:
+	var keep: Array = []
+	for t in recent.get(kind_name, []):
+		if time - t < 0.33:
+			keep.append(t)
+	keep.append(time)
+	recent[kind_name] = keep
+	return keep.size()
+
+func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, hold: float = 0.0) -> void:
+	var L: Dictionary = lights[_light_next]
+	_light_next = (_light_next + 1) % lights.size()
+	var l: OmniLight3D = L["n"]
+	l.position = pos
+	l.light_color = col
+	l.omni_range = reach
+	l.light_energy = energy
+	l.visible = true
+	L["t"] = 0.0
+	L["dur"] = dur
+	L["e"] = energy
+	L["hold"] = hold
+
+func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float) -> void:
+	var g: Dictionary = glows[_glow_next]
+	_glow_next = (_glow_next + 1) % glows.size()
+	g["t"] = 0.0
+	g["dur"] = dur
+	g["s0"] = s0
+	g["s1"] = s1
+	g["col"] = col
+	g["hdr"] = hdr
+	var n: MeshInstance3D = g["n"]
+	n.position = pos
+	n.scale = Vector3(s0, s0, s0)
+	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
+	n.visible = true
+
+## Throws one load of particles. share: 0..1 of the load; dir: where the emitter's x axis points (degrees of the game).
+func burst(kind_name: String, pos: Vector3, share: float = 1.0, dir: float = 0.0) -> void:
+	var p := take(kind_name)
+	p.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(dir)), pos)
+	p.amount_ratio = clampf(share, 0.05, 1.0)
+	p.restart()
+	p.emitting = true
+
+## A mark on dry ground: cracks that glow and cool (heat), a dark stain that fades (dark).
+func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float, live: float, col: Color) -> void:
+	var M: Dictionary = marks[_mark_next]
+	_mark_next = (_mark_next + 1) % marks.size()
+	var p := U.to3(x, y, sim.map.floor_h(x, y))
+	var rot := Basis(Vector3.UP, fmod(x * 0.37 + y * 0.11, TAU))
+	var sc: Decal = M["scorch"]
+	sc.transform = Transform3D(rot, p)
+	sc.size = Vector3(size * 1.25, 0.5, size * 1.25)
+	sc.modulate = Color(1, 1, 1, dark)
+	sc.visible = dark > 0.0
+	var cr: Decal = M["cracks"]
+	cr.transform = Transform3D(rot, p)
+	cr.size = Vector3(size, 0.5, size)
+	cr.modulate = col
+	cr.emission_energy = heat
+	cr.visible = heat > 0.0
+	M["t"] = 0.0
+	M["live"] = live
+	M["heat"] = heat
+	M["dark"] = dark
+	M["hold"] = hold
+
+## A front of pressure that bends the picture and runs outward to `size` metres.
+func bend(pos: Vector3, size: float, strength: float, dur: float) -> void:
+	var W: Dictionary = waves[_wave_next]
+	_wave_next = (_wave_next + 1) % waves.size()
+	W["pos"] = pos
+	W["t"] = 0.0
+	W["dur"] = dur
+	W["size"] = size
+	W["strength"] = strength
+
+## Air that shimmers around a point for this frame.
+func heat(pos: Vector3, radius: float, strength: float) -> void:
+	heat_points.append([pos, radius, strength])
+
+func arc(e: Dictionary, col: Color, hdr: float, width: float, wake: float, fade_time: float) -> void:
+	var A: Dictionary = arcs[_arc_next]
+	_arc_next = (_arc_next + 1) % arcs.size()
+	A["live"] = true
+	A["ev"] = e
+	A["head"] = 0.0
+	A["fade"] = 1.0
+	A["tick"] = sim.tick
+	A["clock0"] = sim.heavy.clock
+	A["wake"] = wake
+	A["fade_time"] = fade_time
+	var n: MeshInstance3D = A["n"]
+	var r: float = e["r"] / U.UNITS_PER_M
+	n.position = U.fig3(e["x"], e["y"], Heavy.HEAVY_H) + Vector3(0, sim.map.floor_h(e["x"], e["y"]) / U.UNITS_PER_M, 0)
+	if e["stab"]:
+		n.set_instance_shader_parameter("shape", Vector4(deg_to_rad(e["dir"]), 0.0, width * 2.4, r - 0.5))
+	else:
+		var a0: float = deg_to_rad(e["dir"] + e["from"] * e["span"])
+		var a1: float = deg_to_rad(e["dir"] + e["to"] * e["span"])
+		n.set_instance_shader_parameter("shape", Vector4(a0, a1, r * (1.0 - width), r))
+	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
+	n.set_instance_shader_parameter("anim", Vector4(0.0, 1.0, wake, 1.0 if e["stab"] else 0.0))
+	n.visible = true
+
+func update(dt: float) -> void:
+	time += dt
+	for L in lights:
+		var l: OmniLight3D = L["n"]
+		if not l.visible:
+			continue
+		L["t"] += dt
+		var p: float = clampf((L["t"] - L["hold"]) / maxf(0.001, L["dur"]), 0.0, 1.0)
+		if p >= 1.0:
+			l.visible = false
+		else:
+			l.light_energy = L["e"] * (1.0 - p) * (1.0 - p)
+	for g in glows:
+		var n: MeshInstance3D = g["n"]
+		if not n.visible:
+			continue
+		g["t"] += dt
+		var p: float = g["t"] / g["dur"]
+		if p >= 1.0:
+			n.visible = false
+		else:
+			var s: float = lerpf(g["s0"], g["s1"], 1.0 - (1.0 - p) * (1.0 - p))
+			n.scale = Vector3(s, s, s)
+			var k: float = g["hdr"] * (1.0 - p) * (1.0 - p)
+			var c: Color = g["col"]
+			n.set_instance_shader_parameter("tint", Color(c.r * k, c.g * k, c.b * k, 1.0))
+	var H := sim.heavy
+	for A in arcs:
+		if not A["live"]:
+			continue
+		var n: MeshInstance3D = A["n"]
+		var e: Dictionary = A["ev"]
+		var running: bool = H.on and H.k == e["k"] and A["head"] < 1.0 and sim.tick - A["tick"] < 40
+		A["head"] = clampf((H.clock - A["clock0"]) / maxf(1.0, e["dur"]), 0.0, 1.0) if running else 1.0
+		if A["head"] >= 1.0:
+			A["fade"] -= dt / A["fade_time"]
+		if A["fade"] <= 0.0:
+			A["live"] = false
+			n.visible = false
+			continue
+		var head := Heavy.ease_out(A["head"])
+		n.set_instance_shader_parameter("anim", Vector4(head * (1.0 + A["wake"] * (1.0 - A["fade"])), A["fade"] * A["fade"], A["wake"], 1.0 if e["stab"] else 0.0))
+	for M in marks:
+		if M["live"] <= 0.0:
+			continue
+		M["t"] += dt
+		var t: float = M["t"]
+		var sc: Decal = M["scorch"]
+		var cr: Decal = M["cracks"]
+		if t >= M["live"]:
+			M["live"] = 0.0
+			sc.visible = false
+			cr.visible = false
+			continue
+		var cool: float = clampf((t - M["hold"]) / 0.75, 0.0, 1.0)
+		cr.emission_energy = M["heat"] * (1.0 - cool) * (1.0 - cool)
+		cr.visible = cool < 1.0 and M["heat"] > 0.0
+		sc.modulate = Color(1, 1, 1, M["dark"] * clampf((M["live"] - t) / 1.2, 0.0, 1.0))
+	_post()
+
+## Hands the fronts and the shimmer of this frame to the picture; without any the layer is off.
+func _post() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var m_to_h := U.UNITS_PER_M * 2.0 / 1080.0          # metres on the ground -> screen heights
+	var w_arr: Array = []
+	var h_arr: Array = []
+	var any := false
+	for W in waves:
+		var v := Vector4(0, 0, 0, 0)
+		if W["dur"] > 0.0:
+			W["t"] += get_process_delta_time()
+			var p: float = W["t"] / W["dur"]
+			if p >= 1.0:
+				W["dur"] = 0.0
+			else:
+				var c := cam.unproject_position(W["pos"]) / size
+				v = Vector4(c.x, c.y, W["size"] * m_to_h * (0.12 + 0.88 * (1.0 - (1.0 - p) * (1.0 - p))), W["strength"] * (1.0 - p))
+				any = true
+		w_arr.append(v)
+	for i in 4:
+		var v := Vector4(0, 0, 0, 0)
+		if i < heat_points.size():
+			var h: Array = heat_points[i]
+			var c := cam.unproject_position(h[0]) / size
+			v = Vector4(c.x, c.y, h[1] * m_to_h, h[2])
+			any = true
+		h_arr.append(v)
+	post.visible = any
+	if any:
+		post_mat.set_shader_parameter("waves", w_arr)
+		post_mat.set_shader_parameter("heats", h_arr)
+		post_mat.set_shader_parameter("aspect", size.x / size.y)

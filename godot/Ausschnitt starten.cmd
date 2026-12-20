@@ -1,0 +1,3 @@
+@echo off
+rem Starts the Godot slice (K81). Godot 4.8 lies under C:\Godot.
+start "" "C:\Godot\Godot_v4.8-stable_win64.exe" --path "%~dp0."

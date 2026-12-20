@@ -297,7 +297,7 @@ Alle oben genannten Mittel stehen in GM 2024.14 unter Windows zur Verfügung:
 - Generierte Daten (`equipment_visual_data`, `level_layout_*`, `spell_v2_catalog`) werden nur über ihre Werkzeuge erzeugt.
 
 ## 8. Godot-Fassung (K81, Plan vom Nutzer am 20.12.2026 freigegeben)
-Gilt für den Ausschnitt in Godot 4.8 ([[Roadmap & Vertical Slice]] „K81 Godot-Ausschnitt: Plan“). Die Abschnitte 1–7 beschreiben die GameMaker-Fassung und bleiben für sie gültig.
+Gilt für die Godot-Fassung ([[Roadmap & Vertical Slice]] K81). **Seit 20.12.2026 abends (Nutzer) ist Godot das Ziel für das ganze Spiel**, nicht nur für einen Ausschnitt; das GameMaker-Projekt bleibt die Vorlage. Die Abschnitte 1–7 beschreiben die GameMaker-Fassung und bleiben für sie gültig. Ist der Godot-Fassung: [[Godot-Fassung]].
 - **Ort:** Ordner `godot/` im selben Repository, Projektdatei `godot/project.godot`. Sprache GDScript (Textdateien, kein Übersetzungsschritt, Läufe ohne Fenster).
 - **Gleicher Takt, gleiche Maße:** Die Spiellogik rechnet in denselben Welteinheiten wie GameMaker auf der Bodenebene (x, y) mit 60 Schritten je Sekunde; Zahlen und Zeiten werden unverändert übernommen. Die Darstellung bildet die Bodenebene auf die 3D-Welt ab.
 - **Wiederholbar:** Jeder Lauf hat einen festen Zufallsstart; dieselbe Szene lässt sich bildgleich zweimal aufnehmen (Messverfahren der fünf Regeln, Tests, Bots).
@@ -306,3 +306,6 @@ Gilt für den Ausschnitt in Godot 4.8 ([[Roadmap & Vertical Slice]] „K81 Godot
 - **Bosse:** Mechaniken werden übernommen, ihre Bilder neu gebaut. Die gemeinsame Uhr je Boss (Warnung und Treffer aus derselben Zeit, 4.1) bleibt das Prinzip.
 - **Übernahme von Grafik und Ton:** aus den fertigen GameMaker-Ressourcen (`sprites/`, `sounds/`) und den Quellen der Welt (`FirstGame_ArtPack/world3d/`) über Werkzeuge unter `tests/tools/godot/`; nichts wird von Hand kopiert.
 - **Leistung:** Ziel 60 Bilder je Sekunde bei 150 Gegnern mit allen Effekten.
+- **Logik ohne Bild (20.12.):** Die Spiellogik liegt in reinen Klassen ohne Knoten und meldet Ereignisse; Darstellung, Effekte und Ton lesen sie nur. So laufen Tests ohne Fenster, und derselbe Lauf lässt sich mit und ohne Effekte aufnehmen.
+- **Figuren (20.12.):** Tafeln parallel zum Bild mit fester Pixelgröße (wie in GameMaker), Tiefe am Fußpunkt; Effekte werden um denselben Betrag zur Kamera gezogen, damit sie an einer Figur vor ihr liegen.
+- **Gebogene Luft (20.12.):** als Nachbearbeitung des fertigen Bilds. Eine Fläche in der Welt, die das Bild hinter sich liest, sieht keine durchsichtigen Dinge und blendete das Wasser aus.

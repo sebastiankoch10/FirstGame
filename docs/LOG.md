@@ -4,6 +4,12 @@ updated: 2026-12-20
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-20 · Claude · K81 Godot: Paket 0 (Bühne und Muster), Auftrag auf das ganze Spiel erweitert
+- Neu `godot/`: Projekt, Spiellogik ohne Bild (`scripts/sim/`: Samurai mit Laufen, Rolle, Combo 1; Skelettkrieger als Liste; Feuerball Rang 1), Darstellung (`scripts/view/`: Südtor des Versunkenen Tempels mit Licht, Wasser, Pixelfiguren), Effekte in drei Fassungen A „Glutkern“, B „Druckwelle“, C „Feuerblüte“ (`scripts/fx/`, `shaders/`).
+- Neu `tests/tools/godot/`: `import_assets.py` (Figuren, Welt, Klänge aus dem Bestand), `build_fx_textures.py`, `run.py` (Import, Tests, Bilder, Filme), `compare.py`. Neue Notiz [[Godot-Fassung]].
+- Nutzer abends: Wechsel endgültig, das ganze Spiel wird übertragen (mit den besprochenen Änderungen). Plan als Vorschlag in [[Roadmap & Vertical Slice]] K81, wartet auf Freigabe; [[DECISIONS]].
+- Tests: Godot-Logik 34 PASS (`run.py test`), Import PASS, `docs` PASS; Prüfer `visual-qa` einmal mit den drei Vergleichsbögen (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/`), vier Befunde nachgebessert. Messung der fünf Regeln und Lasttest NOT RUN. GameMaker unverändert, dort keine Suite gelaufen.
+
 ### 2026-12-20 · Claude · K78 Anzeige und Effekte (Teile 1, 2, 3, 5)
 - Grüne Heilzahlen (`scripts/combat_feedback`, `reset_round`) und Buff-Leiste nach Fassung A (`scripts/buffs`, `spr_buff_glyph`, `hud`, `menu_v3`).
 - Effekte nach Fassung A „Nur feine Pixel“: 3D-Körper der Fähigkeiten aus (`S3D_BODIES` in `form_skill3d`), Pixelbilder zurück (`form_geschoss`, `form_faecher`, `form_kette`, `form_schild`, `passives_v3`, `spell_v2`, `spell_variants`, `ObjectPlayer` Draw); neu aus feinen Pixeln: Feuerstern, Sturmwolke, Gewitterwolke mit Blitz, Sonnenfeuer, Zündung der Reaktionen, Windkäfig (`form_regen` `fm_cloud_px`, `forms` `fm_burst_px`, `reactions`, `form_flaeche`).

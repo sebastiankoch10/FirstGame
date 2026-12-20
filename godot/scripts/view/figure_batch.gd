@@ -1,0 +1,72 @@
+class_name FigureBatch
+extends MultiMeshInstance3D
+## Draws all figures of one kind in one go (hero: one entry; horde: one batch per enemy kind).
+## The picture of every figure is a cell of the atlas written by tests/tools/godot/import_assets.py.
+
+const SHADER := preload("res://shaders/figure.gdshader")
+
+var meta := {}
+var anims := {}
+var five_dirs := false
+var capacity := 0
+var n := 0
+
+func setup(actor: String, cap: int) -> void:
+	capacity = cap
+	var f := FileAccess.open("res://assets/figures/%s.json" % actor, FileAccess.READ)
+	meta = JSON.parse_string(f.get_as_text())
+	anims = meta["anims"]
+	five_dirs = (meta["dirs"] as Array).size() == 5
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	mat.set_shader_parameter("atlas", load("res://assets/figures/%s.png" % actor))
+	mat.set_shader_parameter("cell", Vector2(meta["cell"][0], meta["cell"][1]))
+	mat.set_shader_parameter("origin", Vector2(meta["origin"][0], meta["origin"][1]))
+	mat.set_shader_parameter("grid", Vector2(meta["cols"], meta["rows"]))
+	var quad := QuadMesh.new()
+	quad.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.use_colors = true
+	mm.mesh = quad
+	mm.instance_count = cap
+	mm.visible_instance_count = 0
+	multimesh = mm
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
+	layers = 2
+
+## Atlas cell of an action seen from one of the eight facings: [first frame, frame count, mirrored].
+func cells(action_name: String, dir8: int) -> Array:
+	var d := U.DIR_NAMES[dir8]
+	var flip := false
+	if five_dirs:
+		match dir8:
+			0:
+				d = "left"
+				flip = true
+			1:
+				d = "up_left"
+				flip = true
+			7:
+				d = "down_left"
+				flip = true
+	var a = anims.get(action_name + "_" + d)
+	if a == null:
+		a = anims.get("idle_" + d, [0, 1])
+	return [int(a[0]), int(a[1]), flip]
+
+func begin() -> void:
+	n = 0
+
+func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float = 0.0, tint: Color = Color(1, 1, 1, 0), dissolve: float = 0.0, wade: bool = false) -> void:
+	if n >= capacity:
+		return
+	multimesh.set_instance_transform(n, Transform3D(Basis(), pos))
+	multimesh.set_instance_custom_data(n, Color(float(frame) + clampf(dissolve, 0.0, 1.0) * 0.9, (1.0 if flip else 0.0) + (2.0 if wade else 0.0), flash, lift))
+	multimesh.set_instance_color(n, tint)
+	n += 1
+
+func end() -> void:
+	multimesh.visible_instance_count = n

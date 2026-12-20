@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ck87vve4rlhmr"
+path="res://.godot/imported/kiesel.obj-54a5522bf58ee13c437a92d66c68dd45.mesh"
+
+[deps]
+
+files=["res://.godot/imported/kiesel.obj-54a5522bf58ee13c437a92d66c68dd45.mesh"]
+
+source_file="res://assets/world/schrein/parts/kiesel.obj"
+dest_files=["res://.godot/imported/kiesel.obj-54a5522bf58ee13c437a92d66c68dd45.mesh", "res://.godot/imported/kiesel.obj-54a5522bf58ee13c437a92d66c68dd45.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
