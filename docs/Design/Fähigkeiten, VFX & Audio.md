@@ -185,7 +185,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - Der Wirbelsturm des Klingenwirbels bleibt niedrig. Die Klingen haben eine schmale Spur. Die Frostlanze ist einen Pixel schmaler.
   - **Trefferflächen bleiben unverändert** (G12). Eigene Wirbel und Sog in eigenen Farben (Farbregel [[Visuelles Leitbild & Animation]] 8.2; bisher teils in der Gegnerfarbe).
 
-### Feine Pixel statt Flächen (Nutzer 20.12.2026, K78)
+### Feine Pixel statt Flächen (Nutzer 20.12.2026, K78; als Leitbild der Effekte am selben Tag ersetzt durch „Wucht ohne Fülle“ unten, bleibt der Stand in GameMaker)
 - **Anlass:** Spieltest 20.12. (Bild mit Fusion Sonnenfeuer, Feuerstern und Gewitterwolke): Der Bildschirm ist so voll, dass man nichts mehr sieht, und Zauber bleiben zu lange stehen.
 - **Soll für alle Fähigkeiten:** Effekte bestehen vor allem aus feinen Pixeln (Pixelregen, Pixelwolken, Schwärme), die sich nach ihrem Element bewegen, huschen und schnell verfliegen. Dezente, leichte Formen helfen nur nach, damit es fülliger wirkt. Keine großen deckenden Flächen oder Polygone.
 - **Nach dem Aufprall** verschwindet das Bild schnell (Richtwert eine Viertelsekunde); was länger wirkt, etwa brennender Boden, bleibt nur schwach sichtbar.
@@ -200,6 +200,20 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - **Auch ein Pixelfeld in der Form eines großen Körpers ist eine Fläche** (verworfene Zwischenfassung): Die Größe des Bildes folgt nicht dem Wirkradius, sondern dem, was gerade geschieht (Einschlag, Treffer, Quelle).
   - **Gleiches am selben Ort zeigt sich einmal.** Mehrere gleiche Wirkungen übereinander (drei Wolken über dem Helden) zeichnen ein Bild, nicht drei; sonst wird aus durchscheinenden Pixeln wieder ein Klumpen.
 - **Stand 20.12.2026:** Aus feinen Pixeln gebaut sind Feuerstern, Sturmwolke, Gewitterwolke samt Blitz, Sonnenfeuer, die Zündung der Reaktionen und der Windkäfig. Die übrigen Bilder der Reaktionen und die einzelnen Fähigkeiten folgen ([[Bugs & Ideen]] K78).
+
+### Wucht ohne Fülle (Nutzer 20.12.2026, K81; ersetzt „Feine Pixel statt Flächen“ als Leitbild der Effekte)
+- **Anlass:** Nach dem Spielen von K78 gefallen die Effekte dem Nutzer so wenig wie vorher die 3D-Körper. Harte Pixel und flache Bilder kennen nur zwei Zustände: deckende Fläche oder dünne Linie. Vorbild für die Wirkung ist Path of Exile, für Pixelfiguren in einer 3D-Welt mit solchen Effekten Octopath Traveler. Der Nutzer: „Ich möchte vor allem, dass Wert darauf gelegt wird, dass genau das umgesetzt wird.“
+- **Stil:** Effekte sind weiche, leuchtende Partikel und Licht, keine Pixelkunst mehr. Figuren, Gegner und Bosse bleiben Pixel.
+- **Fünf Regeln, an denen jeder Zauber gemessen wird:**
+  1. **Helligkeit statt Fläche.** Ein kleiner, sehr heller Kern mit weichem Schein; der Rest ist fast durchsichtig.
+  2. **Das meiste liegt am Boden.** Risse, Glut und Lichtkreise unter den Figuren, kaum etwas davor.
+  3. **Kurzer Höhepunkt.** Zwei bis vier Bilder Blitz und Einschlag, danach nur noch schwaches Nachglühen.
+  4. **Die Welt reagiert.** Licht auf dem Boden, Hitzeflimmern, Wackeln, Trümmer, Ton. Die Wucht kommt aus der Reaktion der Welt, nicht aus der Größe des Bildes.
+  5. **Weniger bei Masse.** Bei vielen gleichen Effekten wird jeder einzelne sparsamer.
+- **Vorrang:** Das ist die erste Anforderung an den Ausschnitt in Godot ([[Roadmap & Vertical Slice]] K81), vor Umfang und Tempo.
+- **Vorgehen (Vorschlag Claude für den Plan):** Zuerst ein Zauber als Muster, das der Nutzer im Spiel sieht, erst danach die übrigen. Jeder Zauber wird in einer Aufnahme in voller Horde an allen fünf Regeln geprüft, bevor er als gebaut gilt.
+- **Weiter gültig aus K78:** keine Ringlinien, keine Teppiche gleicher Zeichen, Gleiches am selben Ort zeigt sich einmal; nur das Bild ändert sich, Spielwerte bleiben; Gegnerangriffe bleiben am deutlichsten (G6).
+- **Offen:** Richtwerte zum Messen (wie viel vom Bild eigene Effekte nach dem Höhepunkt decken dürfen, wie lange das Nachglühen dauert) legt der Plan zu K81 fest. Die Regeln zum Pixelraster der Effekte in [[Visuelles Leitbild & Animation]] (8.3) und die Bausteine aus [[Techniken & Farben]] gelten für die Godot-Fassung nicht unverändert; ihre Anpassung gehört zum Plan.
 
 ## 4. Visuelle Progression und Power Scaling
 

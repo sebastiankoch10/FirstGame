@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-19
+updated: 2026-12-20
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -16,7 +16,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 **Soll:**
 - Die Bewegungsqualität, Körperlichkeit und räumliche Glaubwürdigkeit eines animierten 3D-Modells, in hochwertiger 2D/2.5D-Pixel-Art.
-- ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): Figuren, Gegner, Bosse, Effekte ~~und UI~~ bleiben Pixel-Art (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75), die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
+- ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): Figuren, Gegner, Bosse, Effekte ~~und UI~~ bleiben Pixel-Art (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75; Effekte seit 20.12.2026 nicht mehr: weiche, leuchtende Partikel und Licht, K81, [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“), die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
 - Die Lösung besteht **nicht** darin, nur immer mehr Sprites zu produzieren. Sie besteht aus einer Architektur, die alle visuellen Bausteine verbindet.
 
 > **Das Ziel ist nicht mehr Pixel-Art, sondern besser inszenierte, lebendige und kohärente Pixel-Art.**
@@ -204,7 +204,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 ### 4.3 3D-Welt (seit 05.12.2026, Nutzer)
 
-- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse und Effekte bleiben Pixel-Art nach 4.2 (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75). Zuerst der Versunkene Tempel (05.12. als Level 2 „Versunkener Schrein“, seit 06.12.2026 Level 3); ~~der Wald bleibt vorerst 2D~~ seit 06.12.2026 (Nutzer) wird auch Level 1 eine 3D-Welt (nächster Punkt); der 2D-Wald ist seit 09.12.2026 entfernt (Nutzer).
+- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse und Effekte bleiben Pixel-Art nach 4.2 (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75; Effekte seit 20.12.2026 nicht mehr, K81). Zuerst der Versunkene Tempel (05.12. als Level 2 „Versunkener Schrein“, seit 06.12.2026 Level 3); ~~der Wald bleibt vorerst 2D~~ seit 06.12.2026 (Nutzer) wird auch Level 1 eine 3D-Welt (nächster Punkt); der 2D-Wald ist seit 09.12.2026 entfernt (Nutzer).
 - **Drei 3D-Welten in Akt 1 (Nutzer 06.12.2026):** Level 1 „Verzauberter Wald“, Level 2 „Tempel“ (Arbeitstitel, neu), Level 3 „Versunkener Tempel“ (bisher Level 2). Der Nutzer entscheidet je Welt an einer Stilprobe von Codex.
   - **Wald:** „Du sollst den Wald nicht 1:1 so machen, wie er jetzt ist. Hab kreative Freiheit. Mach Sachen, die cool aussehen, Sachen, die vielleicht noch nicht da sind, dann erstell die.“ Der heutige Pixelwald ist der Ausgangspunkt (Nacht, knorrige Bäume, Ruinen des Tempels, leuchtende Farbakzente); neue Motive und Schauplätze sind erwünscht. Ersetzt die Lesart des Agenten vom selben Tag („derselbe Wald, keine neuen Motive“). Kein Tempelhof im Wald; am Nordrand liegt die Bosslichtung vor dem Tor des Tempels.
   - **Tempel:** offene Höfe und dachlose Hallen, warm, trocken und vom Wald zurückerobert. Die Stilrichtung des warm beleuchteten Haupthofs mit Vogelsiegel wurde am 06.12.2026 vom Nutzer bestätigt. Nach Norden wird es nasser. Dort liegt der Abstieg in den versunkenen Tempel (Bossarena). Dieselbe Baukunst wie die Ruinen im Wald und der versunkene Tempel.

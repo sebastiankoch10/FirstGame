@@ -4,7 +4,7 @@
 Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.md` und Git. Begründungen und Ersetztes: `docs/DECISIONS.md`. Was es im Spiel gibt: `docs/00_Index.md` und `docs/Systeme/`.
 
 ## Projekt
-- **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe; mehrere Klassen, Kampagne aus Leveln. Die Welt eines Levels darf echtes 3D sein; Figuren, Gegner, Bosse und Effekte bleiben Pixel; die Oberfläche darf seit 18.12.2026 ohne Pixelraster sein (K75).
+- **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe; mehrere Klassen, Kampagne aus Leveln. Die Welt eines Levels darf echtes 3D sein; Figuren, Gegner und Bosse bleiben Pixel; Effekte dürfen seit 20.12.2026 weiche, leuchtende Partikel und Licht sein statt Pixel (K81, Ziel der Godot-Fassung: `docs/Design/Fähigkeiten, VFX & Audio.md` „Wucht ohne Fülle“); die Oberfläche darf seit 18.12.2026 ohne Pixelraster sein (K75).
 - **Tech-Stack:** GameMaker 2024 (Runtime 2024.14.4.268, GML), Projektdatei `FirstGame.yyp`. Werkzeuge in Python 3 (Igor-Builds über das pipx-Paket `gms-mcp`, numpy/PIL). Blender 5.3 für die 3D-Welt (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, per Skript mit `-b -P`). Kein npm- oder pip-Projekt im Repo.
 - **Git:** Branch `entwicklung`, Remote `origin` (GitHub).
 
