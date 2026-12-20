@@ -1,5 +1,5 @@
 extends Node3D
-## Entry of the slice (package 0: stage and pattern).
+## Entry of the game (state: package 0, stage and pattern).
 ## Options after "--" on the command line: fassung=A|B|C, demo (she plays by herself), nofx (no own effects),
 ## seed=N, enemies=N, at=x,y (start, metres), shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D
 ## frames_width=W, quit_at=<step>, mute, nohud.

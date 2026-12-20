@@ -1,4 +1,4 @@
-"""Godot slice (K81): import, tests without a window, pictures and recordings.
+"""Godot version (K81): import, tests without a window, pictures and recordings.
 
     python tests/tools/godot/run.py import              take the project's files into Godot (after new assets)
     python tests/tools/godot/run.py test                game logic without a window: PASS / FAIL lines

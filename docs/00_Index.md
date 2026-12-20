@@ -4,7 +4,7 @@ updated: 2026-12-20
 ---
 # FirstGame – Startseite
 
-Pixel-Art-Action-RPG im Run-Format in GameMaker 2024: 30-Minuten-Runs, 3 Klassen, 3 Level, Talente, Ausrüstung, Bosse mit 9 Fähigkeiten.
+Pixel-Art-Action-RPG im Run-Format: 30-Minuten-Runs, Klassen, Level, Talente, Ausrüstung, Bosse. Seit 20.12.2026 wird das ganze Spiel nach Godot 4.8 übertragen ([[Godot-Fassung]], Plan: [[Roadmap & Vertical Slice]] K81); das GameMaker-Projekt ist die Vorlage, die Systemnotizen unten beschreiben sie.
 Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außerhalb dieses Vaults. Dort steht auch, wie der Vault gepflegt wird (Abschnitte „Schreiben“ und „Grundsätze der Doku“).
 
 ## Design-Kanon (verbindlich, Soll)
@@ -72,7 +72,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[Speichern & Einstellungen]]
 
 **Qualität und Entwicklung**
-- [[Godot-Fassung]] (seit 20.12.: das Spiel in Godot 4.8, Ordner `godot/`; Stand Paket 0, Muster)
+- [[Godot-Fassung]] (seit 20.12.: das Spiel in Godot 4.8, Ordner `godot/`; Stand je Paket in [[Roadmap & Vertical Slice]] K81)
 - [[Tests & QA]]
 - [[Review-Center]] (To-do-Liste im Hauptmenü, persönliche Freigaben)
 

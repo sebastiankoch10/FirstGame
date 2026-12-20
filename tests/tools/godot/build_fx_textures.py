@@ -1,4 +1,4 @@
-"""Builds the soft particle images of the Godot slice (K81, "Wucht ohne Fuelle": soft and glowing, no pixel art).
+"""Builds the soft particle images of the Godot version (K81, "Wucht ohne Fuelle": soft and glowing, no pixel art).
 
     python tests/tools/godot/build_fx_textures.py
 

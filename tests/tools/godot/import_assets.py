@@ -1,4 +1,4 @@
-"""Takes over figures, world parts and sounds of the GameMaker project into the Godot slice (K81).
+"""Takes over figures, world parts and sounds of the GameMaker project into the Godot version (K81).
 
     python tests/tools/godot/import_assets.py [figures] [world] [sfx]     (no argument: all three)
 

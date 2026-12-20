@@ -4,6 +4,12 @@ updated: 2026-12-20
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-20 · Claude · K81 Plan „Alles nach Godot“ freigegeben
+- Nutzer: „Plan freigeben“. [[Roadmap & Vertical Slice]]: Vorschlag wird Plan (sieben Pakete, Stand je Paket), der Plan des Ausschnitts ist ersetzt, K79 und K80 sind Teil von K81. [[DECISIONS]], [[Fähigkeiten, VFX & Audio]] 3 (gewählte Fassung A).
+- `AGENTS.md`: Godot als Hauptweg, GameMaker als Vorlage (Tech-Stack, Lieferung, Arbeitsteilung, Tests); [[00_Index]], [[Godot-Fassung]], [[Bugs & Ideen]].
+- `godot/Ausschnitt starten.cmd` heißt jetzt `godot/Spiel starten.cmd`; Projektname und Kommentare ohne „Ausschnitt“.
+- Tests: Godot-Logik 34 PASS, Import PASS, `docs` PASS. Kein Spielcode geändert.
+
 ### 2026-12-20 · Claude · K81 Godot: Paket 0 (Bühne und Muster), Auftrag auf das ganze Spiel erweitert
 - Neu `godot/`: Projekt, Spiellogik ohne Bild (`scripts/sim/`: Samurai mit Laufen, Rolle, Combo 1; Skelettkrieger als Liste; Feuerball Rang 1), Darstellung (`scripts/view/`: Südtor des Versunkenen Tempels mit Licht, Wasser, Pixelfiguren), Effekte in drei Fassungen A „Glutkern“, B „Druckwelle“, C „Feuerblüte“ (`scripts/fx/`, `shaders/`).
 - Neu `tests/tools/godot/`: `import_assets.py` (Figuren, Welt, Klänge aus dem Bestand), `build_fx_textures.py`, `run.py` (Import, Tests, Bilder, Filme), `compare.py`. Neue Notiz [[Godot-Fassung]].
@@ -122,27 +128,3 @@ updated: 2026-12-20
 ### 2026-12-18 · Codex · Gestaltung 4/6 · Eigene Symbole
 - 120 individuelle Motive und 21 Tafeln mit je 90 Fusionen, auf Bildgleichheit und Seitenindex geprüft.
 - Dateien `icon_form_*`, `icon_fusion`, `FirstGame.yyp`, `spell.gml`, `build_skill_icons.py`, `build_form_icons.py`, `effect_exceptions.json`, [[Zauber & Passiva]], [[Progression & Builds]], [[HANDOFF]].
-
-### 2026-12-18 · Codex · Gestaltung 3/6 · Kartensymbole
-- 21 Reaktionen, elf Wirkungen, Fusion, Combo-Hit, zweiter Seelenbrand und kleiner Blitz. Format PASS.
-- Dateien `ui/symbole_reaktionen/`, `build_rx_symbols.py`, `art_paths.py`, [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-18 · Codex · Gestaltung 2/6 · Reaktionen
-- Sechs dreilagige Reaktionen und Fusionsanläufe mit Treffermoment in Spalte 3. Format PASS.
-- Dateien `tests/tools/art/build_k72.py`, `vfx/stil_2026-12/reaktionen`, `effect_exceptions.json`, [[Effekt-Bestand]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-18 · Codex · Gestaltung 1/6 · K68
-- 38 Fassungen überarbeitet, gemeinsame Bodenflächen, offene Schilde und weich auslaufende Schatten. Spielwerte bleiben unberührt.
-- Dateien `form_*`, `forms`, `wesen`, `passives_v3`, `ObjectPlayer`, `combat_feedback`, `spell_v2`, `spell_variants`, `technique_fx`, `sh_skill3d`, `scene_harness.gml`, `record_scene.py`, Design- und Systemnotizen, [[HANDOFF]].
-
-### 2026-12-18 · Claude · K75 Oberfläche neu: Konzeptbilder
-- Neun Konzeptbilder (1920 × 1080) auf echten Spielszenen, je Kampf mit Boss, Hauptmenü und Stufenaufstieg: A dunkles Pixel-Metall (auf dem Raster der Welt), B Dark Fantasy (Stein, Bronze, Goldlinien; Lebens- und Elementkugel als Paar), C modern und schlicht (Lebensbalken, Erfahrung am Bildrand). Auswahlseite `auswahl.html`; wartet auf die Wahl des Nutzers.
-- Werkzeug `tests/tools/ui/k75_concepts/build.py` (Seiten `a.html`, `b.html`, `c.html`, Inhalte `data.js`; rendert mit Chrome ohne Fenster; die freien Schriften liegen nur im Arbeitsordner).
-- Dateien: `FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/`, `tests/tools/ui/k75_concepts/`, `tests/tools/assets/art_paths.py`, Roadmap K75, [[Assets & Pipeline]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-18 · Claude · Auftrag an Codex weitergegeben
-- Auftrag des Nutzers „Offene Gestaltung Fähigkeiten, Reaktionen, Symbole“ (sechs Pakete) als `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` abgelegt, Verweis in [[HANDOFF]]; neu darin: eigenes Symbol je Fähigkeit und je Fusion ([[DECISIONS]]).
-
-### 2026-12-18 · Claude · K75 Oberfläche neu: Plan beantwortet
-- Nutzer: „komplett neue UI“ wie ein gutes modernes Spiel (Path of Exile 2 als Maßstab). Antworten: Oberfläche darf ohne Pixelraster sein, Claude gestaltet, Umfang alle Bildschirme außer Schadenszahlen und Fähigkeitssymbolen. Beginnt in neuer Sitzung mit drei Versionen als Konzeptbildern.
-- Dateien: `AGENTS.md` (Projektbeschreibung, Ausnahme Oberfläche), Roadmap K75, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].

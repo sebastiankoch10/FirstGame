@@ -5,11 +5,11 @@ updated: 2026-12-20
 # Godot-Fassung
 
 ## Zweck
-Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` neben dem GameMaker-Projekt. Soll und Plan: [[Roadmap & Vertical Slice]] K81, Technik: [[Technische Architektur]] 8, Effekte: [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“.
+Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` neben dem GameMaker-Projekt (Vorlage). Soll und Plan: [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“ (freigegeben, sieben Pakete), Technik: [[Technische Architektur]] 8, Effekte: [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“.
 **Stand 20.12.: Paket 0 (Bühne und Muster).** Ein Stück des Versunkenen Tempels (Südtor: Wasserhof, Tor mit zwei Feuerschalen, Teil des trockenen Saals), die klassische Samurai mit Laufen, Rolle und Combo 1 (Schnitt, Stich, Fächer), 30 Skelettkrieger, der Feuerball auf Rang 1, drei Fassungen der Effekte zur Wahl. Nicht abgenommen.
 
 ## Starten
-- Spielen: `godot/Ausschnitt starten.cmd` (oder Godot öffnen und `godot/project.godot` laden). Tasten: WASD oder gehaltene linke Maustaste laufen, Strg Rolle, `1` `2` `3` Fassung der Effekte, `4` 30 oder 150 Gegner, `F` eigene Effekte an und aus, Esc Ende.
+- Spielen: `godot/Spiel starten.cmd` (oder Godot öffnen und `godot/project.godot` laden). Tasten: WASD oder gehaltene linke Maustaste laufen, Strg Rolle, `1` `2` `3` Fassung der Effekte, `4` 30 oder 150 Gegner, `F` eigene Effekte an und aus, Esc Ende.
 - Werkzeug: `python tests/tools/godot/run.py import | test | shot | record | frames | sheet` (Bilder und Filme nach `%LOCALAPPDATA%\FirstGame-Tests\godot`, nie in den Projektordner). `compare.py` legt dieselben Schritte der drei Fassungen nebeneinander.
 - Optionen des Spiels nach `--`: `fassung=A|B|C`, `demo` (sie spielt von selbst, jeder Lauf gleich), `nofx`, `seed=N`, `enemies=N`, `at=x,y`, `mute`, `nohud`, Aufnahme-Optionen in `godot/scripts/main.gd`.
 
@@ -39,7 +39,7 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` ne
 - Zahlen und Abläufe stammen aus [[Klassen & Startwaffen]], [[Zauber & Passiva]], [[Gegner & Spawns]], [[Spielgefühl]]; Welt aus [[Welt 3D]] (`FirstGame_ArtPack/world3d/level2/`), Figuren aus [[Charaktergrafik]], Klänge aus [[Audio]].
 
 ## Probleme und Offenes
-- Die drei Fassungen sind technisch geprüft, nicht abgenommen; die Wahl trifft der Nutzer.
+- Gewählt ist Fassung A als Grundsprache, die gebogene Luft aus B nur bei großen Treffern, C entfällt (Nutzer 20.12. abends, [[Fähigkeiten, VFX & Audio]] 3). Im Code stehen noch alle drei Fassungen mit ihren Tasten; das Festlegen auf A gehört zu Paket 1. Künstlerisch abgenommen ist das Muster nicht.
 - Messung der fünf Regeln (Fläche der eigenen Effekte, Dauer des Höhepunkts) und Lasttest mit 150 Gegnern: NOT RUN.
 - Schadenszahlen, Lebensanzeige und der Tod der Heldin fehlen (ihr Leben fällt nicht unter 1).
 - Der Feuerball explodiert oft am Bildrand, weil er wie in GameMaker bis ans Ende der Reihe fliegt.

@@ -1,6 +1,6 @@
 class_name Fx
 extends FxKit
-## What the effects of the slice look like. The game logic reports what happened (events); this class shows it.
+## What the effects of the Godot version look like. The game logic reports what happened (events); this class shows it.
 ## Rules: "Wucht ohne Fuelle" (docs/Design/Faehigkeiten, VFX & Audio.md): brightness instead of area, most of it on
 ## the ground, a short peak, the world reacts, less when much happens at once.
 ##
