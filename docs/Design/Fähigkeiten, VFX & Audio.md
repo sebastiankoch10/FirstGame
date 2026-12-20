@@ -192,6 +192,14 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Nur das Bild ändert sich:** Radius, Dauer und Schaden bleiben (Nutzer: „nur das Bild soll kürzer gehen“). G6 gilt weiter; die Reichweite zeigt ein feiner Rand.
 - **Technik:** eine gemeinsame Pixeltechnik je Element für alle Formen (Bausteine aus [[Techniken & Farben]]) statt Einzellösungen je Fähigkeit. Claude gestaltet sie, zu allem vorher Konzeptbilder (Nutzer 20.12.2026).
 - **Zuerst:** Feuerstern, Gewitterwolke, Fusion Sonnenfeuer und die Flächen, die eine Aufnahme in voller Horde als die deckendsten zeigt.
+- **Wahl des Nutzers (20.12.2026, Aufnahme derselben Horde in drei Fassungen, `FirstGame_ArtPack/ui/konzepte_k78_2026-12-20/effekte_horde.png`):** Fassung A „Nur feine Pixel“. Die großen durchscheinenden 3D-Körper der Fähigkeiten (K68) werden nicht mehr gezeichnet; sie deckten in voller Horde rund die Hälfte des Bildes.
+- **Nicht das andere Extrem (Nutzer 20.12.2026):** Ein Bild aus Linien ist genauso falsch wie eines aus Flächen. Deshalb:
+  - **Keine Ringlinien.** Ein geschlossener Kreis am Boden ist nie eine durchgezogene Linie; die Reichweite zeigt ein schwacher Hauch der Farbe. Viele Fähigkeiten zugleich ergäben sonst ein Geflecht aus Kreisen über dem ganzen Bild.
+  - **Keine Teppiche gleicher Zeichen.** Was länger wirkt (brennender Krater, Aura), zeigt wenige wandernde Pixel nach seinem Element (Glut steigt und verglüht), nicht Dutzende gleicher Flammen oder Symbole.
+  - **Keine gestreiften oder gefüllten Wände und Klumpen.** Vorhänge, Kuppeln und Wolken bestehen aus losen Pixeln auf einem schwachen Hauch ihrer Form.
+  - **Auch ein Pixelfeld in der Form eines großen Körpers ist eine Fläche** (verworfene Zwischenfassung): Die Größe des Bildes folgt nicht dem Wirkradius, sondern dem, was gerade geschieht (Einschlag, Treffer, Quelle).
+  - **Gleiches am selben Ort zeigt sich einmal.** Mehrere gleiche Wirkungen übereinander (drei Wolken über dem Helden) zeichnen ein Bild, nicht drei; sonst wird aus durchscheinenden Pixeln wieder ein Klumpen.
+- **Stand 20.12.2026:** Aus feinen Pixeln gebaut sind Feuerstern, Sturmwolke, Gewitterwolke samt Blitz, Sonnenfeuer, die Zündung der Reaktionen und der Windkäfig. Die übrigen Bilder der Reaktionen und die einzelnen Fähigkeiten folgen ([[Bugs & Ideen]] K78).
 
 ## 4. Visuelle Progression und Power Scaling
 

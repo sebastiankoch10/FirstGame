@@ -442,6 +442,24 @@ function fm_swarm(_P,_cx,_cy,_el,_t,_a,_seed,_shift=1) {
             for(var yy=-8;yy<=8;yy+=2)for(var xx=-12;xx<=12;xx+=2){var d=sqrt(sqr(xx/12)+sqr(yy/8));if(d>.55 && d<1)fm_q(_cx+xx,_cy+yy,c_black,.3*(1-abs(d-.78)/.23)*_a);}break;
     }
 }
+/// K78, the shared pixel technique of an outbreak (inside fm_pb/fm_pe): _n fine pixels leave (_cx,_cy), move by their
+/// element and reach _r; _u 0..1 through its life. Fire rises and cools, ice flies out straight on a coarse grid and
+/// stands, lightning jumps and flickers, wind turns in a spiral, earth is thrown up and falls, light flies as short rays
+/// that blink, darkness wisps apart as dark matter. Ignition of the reactions: rx_ignite_px (scripts/reactions).
+function fm_burst_px(_cx,_cy,_el,_r,_u,_n,_sd,_a) {
+    static V=undefined;if(is_undefined(V))V=style_material("void");
+    var R=_el==6 ? V : fm_ramp(_el),e=1-sqr(1-_u),fa=(1-_u)*_a,tj=floor(_u*9),px=0,py=0,al=0;
+    for(var i=0;i<_n;i++){var h=fm_h(i,_sd),k=.45+.55*fm_h(i+_n,_sd),ang=fm_h(i+2*_n,_sd)*360,c=dcos(ang),s=-dsin(ang);
+        switch(_el) {
+            case 0:px=_cx+c*_r*e*k*.8;py=_cy+s*_r*e*k*.45-_u*_r*(.4+.8*h);fm_q(px,py,R[_u<.25 ? 0 : (_u<.6 ? 1 : 2)],fa);if(h<.4)fm_q(px,py+1,R[1],.5*fa);break;
+            case 1:{var q=round(ang/45)*45,d=_r*e*k;px=round((_cx+dcos(q)*d)/2)*2;py=round((_cy-dsin(q)*d*.8)/2)*2;al=(1-_u*_u)*_a;fm_q(px,py,R[h<.5 ? 0 : 1],al);fm_q(px-sign(dcos(q)),py+sign(dsin(q)),R[1],.6*al);break;}
+            case 2:{var d=_r*k*min(1,(tj+1)/5);px=_cx+c*d+((tj*7+floor(h*13)) mod 3-1)*2;py=_cy+s*d*.8+((tj*5+floor(h*29)) mod 3-1)*2;fm_q(px,py,R[frac(h*3.1+tj*.37)<.4 ? 0 : 1],(frac(h*5.7+tj*.61)<.25 ? .4 : 1)*fa);break;}
+            case 3:{var a2=ang+_u*150,d=_r*e*k;px=_cx+dcos(a2)*d;py=_cy-dsin(a2)*d*.6;fm_q(px,py,R[h<.6 ? 1 : 2],.9*fa);fm_q(px-dsin(a2),py-dcos(a2)*.6,R[2],.5*fa);break;}
+            case 4:px=round((_cx+c*_r*k*_u*.8)/2)*2;py=round((_cy-_r*k*(1.7*_u-2*_u*_u))/2)*2;al=(1-_u*_u*_u)*_a;fm_q(px,py,R[2],al);fm_q(px,py+1,R[3],al);if(h<.5)fm_q(px,py-1,R[1],.6*al);break;
+            case 5:{var d=_r*e*k,d1=d+2+h*2;fm_line(_cx+c*d,_cy+s*d*.8,_cx+c*d1,_cy+s*d1*.8,R[h<.35 ? 0 : 1],((floor(_u*12+h*11) mod 3)==2 ? .45 : 1)*fa);break;}
+            default:px=_cx+c*_r*k*(.35+.65*e);py=_cy+s*_r*k*(.35+.65*e)*.7-_u*5;fm_q(px,py,R[h<.6 ? 2 : 3],.85*fa);if(h<.5)fm_q(px,py-1,R[3],.5*fa);break;
+        }}
+}
 function fm_fade(_f,_in=.08,_out=.25) {return clamp(min(_f.age/_in,(_f.dur-_f.age)/_out),0,1);}
 /// The upright parts of the forms in the world layer (spell_v2_draw, after the light: self-luminous). In the 3D level
 /// their ground parts lie under the figures (fm_ground_draw, Kampf & Begegnungen 8: the hero stays on top); without

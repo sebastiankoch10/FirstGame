@@ -286,9 +286,24 @@ function fm_fc_draw_breath(_f,_t,_w3,_g,_up) {
     array_sort(L,function(_p,_q){return _p[1]-_q[1];});
     for(var i=0;i<m;i++){var q=L[i],px=x0+q[0],py=y0+q[1];if(_w3)w3_up(px,py);fm_pb();fm_fl_flame(px,py,(7+sin(q[2]*pi)*16)*a,R,_t,q[3]+sd,a*(1-q[2]*.4));fm_pe();}
 }
-/// Render from the live simulation through the shared skill kit.
+/// Blitzschere: on the ground the open jaws as two thin lines with the arc between their tips and the field between
+/// them faintly lit; in the air the two bolts; as they meet, one bright bolt along the middle.
 function fm_fc_draw_shear(_f,_t,_w3,_g,_up) {
-    s3d_draw(_f,_w3,_g,_up);
+    if(S3D_BODIES){s3d_draw(_f,_w3,_g,_up);return;}
+    var R=fm_ramp(2),sd=_f.seed,x0=_f.x,y0=_f.y,a=fm_fade(_f,.04,.25),ang=_f.pa,len=_f.len,tk=floor(_t*20),fl=_f.snapped ? max(0,1-_f.pulse/.25) : 0;
+    var ax=x0+lengthdir_x(len,_f.aim+ang),ay=y0+lengthdir_y(len,_f.aim+ang),bx=x0+lengthdir_x(len,_f.aim-ang),by=y0+lengthdir_y(len,_f.aim-ang);
+    var mx=x0+lengthdir_x(len,_f.aim),my=y0+lengthdir_y(len,_f.aim);
+    if(_g){fm_pb();
+        fm_line(x0,y0,ax,ay,R[2],.6*a);fm_line(x0,y0,bx,by,R[2],.6*a);
+        if(ang>1)fm_ring(x0,y0,len,R[2],.5*a,_f.aim-ang,_f.aim+ang);
+        for(var i=0;i<round(ang*1.2);i++){var u=fm_h(i,sd+tk*.01),aa=_f.aim+(fm_h(i+30,sd+tk*.01)*2-1)*ang,rr=14+u*(len-14);fm_q(x0+lengthdir_x(rr,aa),y0+lengthdir_y(rr,aa),R[1],.5*a);}
+        if(fl>0)fm_bold(x0,y0,mx,my,R,1,fl);
+        for(var i=0;i<array_length(_f.pops);i++){var p=_f.pops[i],u=p.age/.25;fm_ring(p.x,p.y,5+u*9,R[1],(1-u)*.8);}
+        fm_pe();}
+    if(!_up)return;
+    if(ang>1 || fl<=0){fm_fc_zag(x0,y0,ax,ay,R,sd+1,tk,a,_w3);fm_fc_zag(x0,y0,bx,by,R,sd+2,tk,a,_w3);}
+    if(fl>0){if(_w3)w3_up((x0+mx)*.5,(y0+my)*.5);fm_glow((x0+mx)*.5,(y0+my)*.5-12,len*.4,R[1],.5*fl);fm_fc_zag(x0,y0,mx,my,R,sd+9,tk,fl,_w3);}
+    fm_fc_pops(_f,R,_w3);
 }
 /// Geroellwurf: a flying rock with its shadow and a thin ring where it will land; the landing: a ring that runs out
 /// and dust; rolling, it leaves two ruts and turns; at the end it breaks into pieces.

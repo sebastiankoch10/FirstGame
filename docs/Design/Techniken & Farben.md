@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-18
+updated: 2026-12-20
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -313,16 +313,17 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Splitter | Einschlag mit Splittern, die als Flug weiterfliegen | Zerspringen am Körper und Eissplitter im Flug von Codex (05.12.), Eis, Nähe Blitz |
 | Feuersturm | Wirbel wandernd (Glutwind) | nicht geprüft |
 | Blizzard | Wirbel wandernd (Splitter, Rauch weiß) | Wirbel unverändert, Schneeband von Codex darum (05.12.), Eis; mit Gabe die größere Fassung |
-| Gewitterwolke | Fläche oben (Rauch) mit Kette nach unten | Wolke von Codex 120 über dem Boden (Materialrampe „storm“, nimmt das Weltlicht, Funken Blitz); Schlag mit zwei Kontaktpunkten von der Wolke zum Ziel (senkrecht oder schräg, gespiegelt und gedreht, nie skaliert; Nachtrag 05.12.) |
+| Gewitterwolke | Fläche oben (Rauch) mit Kette nach unten | Seit 20.12.2026 (K78) aus feinen Pixeln: lose Pixel in den Farben der Materialrampe „storm“ auf einem schwachen Hauch, 165 über dem Boden, ohne Schatten; der Schlag ist eine dünne Zackenlinie von der Wolke zum Ziel, nur er ist hell. Vorher Wolke und Blitze von Codex (05.12.) |
 | Magma | Fläche (Bodenmal, Hitzeflimmern, Nachglühen) | Kruste von Codex (05.12.), Materialrampe „crust“ (dunkler Fels, glühende Adern), Ferne nimmt das Weltlicht; mit Gabe die größere Fassung |
 | Gletscher | Welle/Ring aus Kristallsprung | Kristallkämme der Bodenwelle im Kreis (04.12.), brauchbar |
 | Erdung | Welle/Ring (Druckwelle, Verästelung am Boden) | Nova-Ring in Blitz (04.12.), brauchbar |
-| Sonnenfeuer | Aura (Licht) mit Heilteilchen | Sonnenflamme am Körper von Codex (05.12.), Ferne Feuer, Kern und Nähe Licht; Heilfunken fliegen zum Helden |
+| Sonnenfeuer | Aura (Licht) mit Heilteilchen | Seit 20.12.2026 (K78) aus feinen Pixeln: kurze Lichtstrahlen beim Ausbruch, danach steigende Glut am Körper; Heilfunken fliegen zum Helden. Vorher Sonnenflamme am Körper von Codex (05.12.) |
 | Prisma | Strahl dünn, bricht sich als Kette zu drei Zielen | Kristallblitz von Codex am Ziel (05.12.), Eis, Nähe Licht; Strahlen bleiben die Kette (jetzt in Licht) |
 | Richtspruch | Fall als Lichtsäule auf jedes markierte Ziel | Himmelsblitz von Codex je Ziel (05.12.), Ferne Blitz, Kern und Nähe Licht |
 | Seelenbrand | Einschlag klein (schwarze Flammen) mit Kette zu Nachbarn | Seelenflamme am Körper und Sprung im Bogen von Codex (05.12.), Materialrampe „soulfire“, Nähe mit Feuerglanz |
 | Seelenfrost | Beschwörung (Eisgeist aus dem Gefrorenen) | Eisgeist von Codex (04.12.), klein und blass, nicht bewertet |
 | Leerenblitz | Kette mit Sog am Ziel | Leerenriss von Codex am Boden (05.12.), Materialrampe „void“, Nähe mit Blitzkanten |
+- **Zündung seit 20.12.2026 (K78):** ein Ausbruch feiner Pixel im Element des Zustands statt des Zündbogens von Codex; Ablauf, Zeiten und Aufblitzen des Körpers unverändert. [[Fähigkeiten, VFX & Audio]] 3 „Feine Pixel statt Flächen“.
 - **Regeln des Einbaus (05.12.):** Zündbogen in der Farbe des Zustands am Körper (Ferne hinter dem Körper), Trefferbild der Zündung nach 0,18 s; dort startet die Reaktionsform, Schaden, Ton und Licht kommen auf ihrem Trefferbild. Farben je Ebene: Ferne und Kern tragen das Material, die Nähe die Funken des zweiten Elements. Dunkle Massen (Sturmwolke, Leere, Seelenfeuer, Kruste, Dampf) nehmen Materialrampen (`style_material` in `scripts/style_colors`): dunkle Graustufen bleiben dunkel, nur Risse, Adern und Kanten leuchten; Elementrampen sind für Energie gedacht und machten aus ihnen flache helle Farbflächen. Materie nimmt das Weltlicht (vor dem Licht gezeichnet), Glühendes nicht. Der Zündbogen „Dunkel“ nimmt die Leere. Wind hat keine eigene Rampe in diesen Formen (Grün passt weder zu Schnee noch Wolke). Bodenformen sind flache Ellipsen mit dem Ansatz am Vorderrand (0,3 Radius unter der Mitte gezeichnet). Alles in einer Pixelgröße.
 - **Nachtrag von Codex, eingebaut 05.12.** ([Übersicht](../../FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/NACHTRAG.md)): Bosse und Minibosse zünden mit der großen Zündung (Ferne hinter dem Bosskörper). Eine größere Trefferfläche bekommt eine eigene, größere Zeichnung, nie eine skalierte. Formen mit zwei Kontaktpunkten (Wolkenblitz) werden gewählt, gespiegelt und um ihren Bodenpunkt gedreht.
 - **Pixel-Effekte der 3D-Welt, eingebaut 05.12.** ([Übersicht](../../FirstGame_ArtPack/vfx/stil_2026-12/welt_level2/README.md), `scripts/w3_pixfx`, [[Welt 3D]]): Flammen in der Feuerrampe; Wasserringe mit der Materialrampe „water“ flach auf der Wasserfläche; Nebelbänke mit der Materialrampe „mist“ an der Zonenfront. Ringe und Nebel nehmen das Weltlicht.

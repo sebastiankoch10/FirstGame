@@ -202,7 +202,7 @@ function projectile_draw() {
         return;
     }
     // the fireball (the only projectile besides the class shots)
-    if(object_index==ObjectFireball && spell_id==101)return; // s3d_classics owns the entire fireball
+    if(S3D_BODIES && object_index==ObjectFireball && spell_id==101)return; // with the bodies of K68, s3d_classics owns the entire fireball
     var kind=object_index==ObjectFireball ? "fire" : projectile_kind;
     vfx_projectile_draw(kind,x,y,direction,damage_radius,variable_instance_exists(id,"spell_id") && spell_id>0 ? vfx_spell_band(spell_id) : 1,sprite_index,image_index,spell_element_color(style_kind_element(kind))); // central table (style_colors, K46)
     draw_set_alpha(1);draw_set_color(c_white);

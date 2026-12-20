@@ -275,9 +275,31 @@ function fm_gs_draw_seek(_f,_t,_w3,_g,_up) {
     if(_f.st==0){if(_w3)w3_up(_f.x,_f.y);fm_glow(_f.x,_f.y-10,9,R[1],.5*a);fm_pb();fm_nv_blade(_f.x,_f.y-4,_f.dir,R,a);fm_pe();}
     if(fl>0){if(_w3)w3_up(_f.px,_f.py);fm_glow(_f.px,_f.py-12,20,R[1],.6*fl);fm_pb();fm_gs_star(_f.px,_f.py-12,R,1-fl);fm_pe();}
 }
-/// Render from the live simulation through the shared skill kit.
+/// Eisblume: the shot as a core of ice with its tail; the flower: a frosted sheet with a rim that shows how far it
+/// slows, a small ring round its heart, crystals growing out of the ground. As it bursts a ring runs out and shards fly.
 function fm_gs_draw_bloom(_f,_t,_w3,_g,_up) {
-    s3d_draw(_f,_w3,_g,_up);
+    if(S3D_BODIES){s3d_draw(_f,_w3,_g,_up);return;}
+    var C=fm_geschoss_cfg(),R=fm_ramp(1),sd=_f.seed,x0=_f.x,y0=_f.y;
+    if(_f.st==0){if(!_up)return;if(_w3)w3_up(x0,y0);fm_shot_draw(x0,y0-10,_f.dir,min(24,point_distance(_f.sx,_f.sy,x0,y0)),1,2,_t,sd);return;}
+    var gr=_f.st==1 ? clamp(_f.t/C.bloom_grow,0,1) : 1,a=_f.st==3 ? clamp(1-_f.t/.4,0,1) : 1,rs=C.bloom_slow_r;
+    if(_g){
+        if(_f.st!=2){fm_glow(x0,y0,rs*.8,R[2],.12*a*gr);fm_pb();
+            fm_disc(x0,y0,rs*gr,R[3],.22*a);fm_ring(x0,y0,rs*gr,R[1],.7*a);fm_ring(x0,y0,rs*gr-2,R[2],.35*a);fm_ring(x0,y0,C.bloom_core,R[0],.45*a*gr);
+            fm_swarm(fm_nv_ring_pts(x0,y0,rs*gr,26,sd,14),x0,y0,1,_t,.8*a,sd);fm_pe();}
+        else {var u=clamp(_f.t/.3,0,1),br=_f.br;fm_pb();
+            fm_ring(x0,y0,br*(.3+.7*u),R[0],1-u);fm_ring(x0,y0,br*(.3+.7*u)+1,R[1],1-u);fm_ring(x0,y0,br*(.2+.6*u),R[2],.6*(1-u));
+            fm_swarm(fm_nv_ring_pts(x0,y0,br*(.3+.7*u),30,sd,10),x0,y0,1,_t,1-u,sd);fm_pe();}}
+    if(!_up)return;
+    if(_w3)w3_up(x0,y0);
+    if(_f.st==2){var u=clamp(_f.t/.45,0,1);fm_glow(x0,y0-10,30*(1-u)+4,R[1],.7*(1-u));fm_pb();
+        for(var k=0;k<18;k++){var ang=fm_h(k,sd)*360,d=u*(_f.br*.9)*(.5+fm_h(k+20,sd)*.6),hz=10+sin(u*pi)*(8+fm_h(k+40,sd)*14),px=x0+lengthdir_x(d,ang),py=y0+lengthdir_y(d,ang)*.6-hz;
+            fm_q(px,py,R[(k mod 3)==0 ? 0 : 1],1-u);fm_q(px,py+1,R[2],.8*(1-u));if((k mod 2)==0)fm_q(px+1,py,R[1],.8*(1-u));}
+        fm_pe();return;}
+    var L=[[0,0,26,.2]];for(var k=0;k<6;k++)array_push(L,[lengthdir_x(9,k*60+20),lengthdir_y(6,k*60+20),11+fm_h(k,sd)*8,fm_h(k+9,sd)]);
+    array_sort(L,function(_p,_q){return _p[1]-_q[1];});
+    fm_glow(x0,y0-12,24*gr+2,R[2],.35*a);fm_pb();
+    for(var k=0;k<array_length(L);k++){var s=L[k];fm_fl_shard(x0+s[0],y0+s[1],s[2]*gr,R,s[3],a);}
+    fm_pe();
 }
 /// Donnerkeil: a blink in the hero's hand and a ring that closes on the target; then the bolt from the sky, rings on
 /// the ground and a scorched spot.

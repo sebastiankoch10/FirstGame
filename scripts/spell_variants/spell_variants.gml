@@ -540,7 +540,19 @@ function pv3_fairy_draw(_fy,_pl) {
 /// Shields of the choice ranks around the hero: overflow (gold) and the fairy's light shield (pale).
 function spell_variant_pv3_draw(_pl,_st) {
     if(!variable_struct_exists(_st,"over"))return;
-    // Extra life barriers use the same open edges as the ordinary life shield.
-    var cover=max(_st.over/(_pl.max_hp*.2),_st.fshield/(_pl.max_hp*.12));
-    if(cover>0 && _st.life.cur<=0)s3d_legacy(303,_pl.x,_pl.y,0,0,current_time*.001,.41+.34*min(1,cover));
+    if(S3D_BODIES){ // with the bodies of K68 the extra barriers use the open edges of the ordinary life shield
+        var cover=max(_st.over/(_pl.max_hp*.2),_st.fshield/(_pl.max_hp*.12));
+        if(cover>0 && _st.life.cur<=0)s3d_legacy(303,_pl.x,_pl.y,0,0,current_time*.001,.41+.34*min(1,cover));
+        return;
+    }
+    // K78: fine pixels, no ring line: loose glints of light round the body show the overflow (more of them the fuller
+    // it is), a dozen pixels turning round the hero the fairy shield
+    var cx=round(_pl.x),cy=round(_pl.y-26),t=current_time/1000,L=fm_ramp(5);
+    fm_pb();
+    if(_st.over>0){var k=clamp(_st.over/(_pl.max_hp*.2),0,1);
+        for(var i=0;i<6+round(8*k);i++){var tw=floor(t*5+fm_h(i,9)*11) mod 3;if(tw==2)continue;
+            var a=fm_h(i+14,9)*360;fm_q(cx+lengthdir_x(21,a),cy+lengthdir_y(32,a),L[tw==0 ? 0 : 1],(.35+.45*k)*(tw==0 ? 1 : .6));}}
+    if(_st.fshield>0){var k=clamp(_st.fshield/(_pl.max_hp*.12),0,1);
+        for(var a=0;a<360;a+=30){var px=cx+lengthdir_x(23,a+t*60),py=cy+lengthdir_y(34,a+t*60);fm_run(px,px+1,py,L[1],.6*k);fm_run(px,px+1,py+1,L[1],.6*k);}}
+    fm_pe();draw_set_alpha(1);draw_set_color(c_white);
 }

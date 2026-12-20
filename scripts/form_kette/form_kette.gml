@@ -294,9 +294,27 @@ function fm_kt_draw_blade(_f,_t,_w3,_g,_up) {
     if(_f.st==0){if(_w3)w3_up(_f.x,_f.y);fm_glow(_f.x,_f.y-10,9,R[1],.5*a);fm_pb();fm_nv_blade(_f.x,_f.y-9,_f.dir+_t*900,R,a);fm_pe();}
     fm_kt_pops(_f,R,_w3);
 }
-/// Render from the live simulation through the shared skill kit.
+/// Lunte: the fuse as a dark cord on the ground with a glowing core that creeps along it, a small flame over every
+/// enemy it has linked; then the blasts: a ring that runs out, a ball of fire and sparks.
 function fm_kt_draw_fuse(_f,_t,_w3,_g,_up) {
-    s3d_draw(_f,_w3,_g,_up);
+    if(S3D_BODIES){s3d_draw(_f,_w3,_g,_up);return;}
+    var C=fm_kette_cfg(),R=fm_ramp(0),sd=_f.seed,a=fm_fade(_f,.02,.3),n=array_length(_f.pts);
+    if(_g){fm_pb();fm_kt_track(_f,c_black,.6*a);
+        for(var i=1;i<n;i++){var ax=_f.pts[i-1][0],ay=_f.pts[i-1][1],bx=_f.pts[i][0],by=_f.pts[i][1],m=max(2,round(point_distance(ax,ay,bx,by)/5));
+            for(var k=0;k<m;k++){var u=frac(k/m+_t*.7);fm_q(lerp(ax,bx,u),lerp(ay,by,u)+1,R[fm_h(k+i*40,sd+floor(_t*10)*.01)<.4 ? 1 : 2],.7*a);}}
+        if(_f.st==0){for(var k=0;k<6;k++)fm_q(_f.x-lengthdir_x(k*2,_f.dir),_f.y-lengthdir_y(k*2,_f.dir),R[k<2 ? 0 : 1],1-k/6);}
+        for(var i=0;i<array_length(_f.pops);i++){var p=_f.pops[i],u=p.age/.3;fm_ring(p.x,p.y,8+u*(C.fuse_r-8),R[0],1-u);fm_ring(p.x,p.y,9+u*(C.fuse_r-8),R[2],.7*(1-u));}
+        fm_pe();}
+    if(!_up)return;
+    if(_f.st==0){if(_w3)w3_up(_f.x,_f.y);fm_glow(_f.x,_f.y-3,9,R[1],.6);fm_pb();fm_fl_flame(_f.x,_f.y,7,R,_t,sd,1);
+        for(var k=0;k<4;k++){var hh=fm_h(k,sd+floor(_t*14)*.01);fm_q(_f.x+(hh-.5)*10,_f.y-4-fm_h(k+5,sd+floor(_t*14)*.01)*9,R[0],.9);}
+        fm_pe();}
+    if(_f.st<=1)for(var i=(_f.st==1 ? _f.k : 0);i<array_length(_f.linked);i++){var e=_f.linked[i];if(!instance_exists(e))continue;
+        if(_w3)w3_up(e.x,e.y);fm_pb();fm_fl_flame(e.x,fm_head_y(e)+6,8+sin(_t*9+i)*2,R,_t,sd+i,a);fm_pe();}
+    for(var i=0;i<array_length(_f.pops);i++){var p=_f.pops[i],u=p.age/.3;if(_w3)w3_up(p.x,p.y);fm_glow(p.x,p.y-14,C.fuse_r*(.5+u*.6),R[1],.7*(1-u));fm_pb();
+        fm_disc(p.x,p.y-14,max(1,(1-u)*12),R[u<.3 ? 0 : 1],1-u);
+        for(var k=0;k<12;k++){var ang=k*30+fm_h(k,sd+i)*20,rr=6+u*(C.fuse_r*.9)*(.6+.4*fm_h(k+3,sd+i));fm_q(p.x+lengthdir_x(rr,ang),p.y-14+lengthdir_y(rr,ang)*.8,R[k mod 3==0 ? 0 : 2],1-u);}
+        fm_pe();}
 }
 /// Kaeltebruecke: a frosted track on the ground; on every wall a row of crystals that grow up one after the other and
 /// stand, tall in the middle of the wall; they sink as the wall goes.

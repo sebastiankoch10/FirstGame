@@ -321,6 +321,10 @@ def main():
     ap.add_argument('--element2', type=int, default=-1, help='element of the second large node (hits 4-6), as --element')
     ap.add_argument('--passives', type=int, default=0, help='level 1-9 of the passives Splitterschild, Hirschgeist and Lichtfee (0 = none)')
     ap.add_argument('--learn', default='', help='combat: an active ability the hero carries at --spell-level and casts on his own (reactions, 05.12.2026)')
+    ap.add_argument('--build', default='', help='ids of the abilities the hero carries at --spell-level, comma separated (actives and passives; K78)')
+    ap.add_argument('--fuse', action='store_true', help='with --build: take the fusion the game offers (two actives of different elements at level 9)')
+    ap.add_argument('--patch', action='append', default=[], help='REGEX=>TEXT, applied to every GML file of the copy: variants for concept pictures (K78), repeatable')
+    ap.add_argument('--swap', action='append', default=[], help='REL=FILE: a file of the copy (e.g. a shader) replaced by FILE, for variants in concept pictures, repeatable')
     ap.add_argument('--hits', type=int, default=0, help='combat/walk: auto hits unlocked through the large talent nodes (3, 6 or 9; 0 = as in a new run)')
     for k in ('start', 'frames', 'every'):
         ap.add_argument('--' + k, type=int)
@@ -347,6 +351,7 @@ def main():
         a.level = 2 if a.scene == 'w3gates' else 0  # the gates: the sunken temple unless a level is named
     macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
               'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_ELEMENT2': a.element2, 'SC_LEARN': spell_id(a.learn) if a.learn else 0, 'SC_PASSIVES': max(0, min(9, a.passives)), 'SC_HITS': a.hits,
+              'SC_BUILD': '[' + ','.join(str(spell_id(s)) for s in a.build.split(',') if s) + ']', 'SC_FUSE': 1 if a.fuse else 0,
               'SC_CLASSIC': 1 if a.classic else 0,
               'SC_FULL': 1 if a.full else 0, 'SC_AT_X': at[0], 'SC_AT_Y': at[1], 'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
     base = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / 'scene'
@@ -357,6 +362,9 @@ def main():
     total = 21 + cfg['start'] + cfg['frames'] * max(1, cfg['every'])
     runner.SUITES['scene'] = (str(harness), 'sc', 'SCENE', 'FirstGameScene', cfg.get('timeout', 240 + total // 2))
     runner.EXTRA_REPLACEMENTS = [(r'\bdelta_time\b', '16667')]
+    for patch in a.patch:
+        runner.EXTRA_REPLACEMENTS.append(tuple(patch.split('=>', 1)))
+    runner.EXTRA_FILES = dict(s.split('=', 1) for s in a.swap)
     if a.scene == 'skillbook':
         runner.EXTRA_REPLACEMENTS.append((r'(?=vertex_submit\(_k\.mesh\[)', 'if(variable_global_exists("sc_expected") && global.sc_expected==_k.row.sid)global.sc_seen[$ string(_k.row.sid)]=true; '))
     sys.argv = ['run_native_harness.py', 'scene']

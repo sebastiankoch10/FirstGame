@@ -350,7 +350,7 @@
    "grund": "Schatten, Welt oder Figur"
   },
   "reactions.rx_fx_draw": {
-   "max": 4,
+   "max": 3,
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },

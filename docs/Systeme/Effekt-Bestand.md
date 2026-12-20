@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 # Effekt-Bestand
 
@@ -35,7 +35,7 @@ K72 · Die sechs Bildfolgen und ihre Fusionsanläufe liegen unter `vfx/stil_2026
 | Fläche (K62, seit 12.12.): Dornenfeld, Flächenbrand, Winterkreis, Spannungsfeld, Windkäfig, Treibsand, Abgrund | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `07_flaeche.png` | `form_flaeche fm_flaeche_draw` (nur Zeichenhelfer `fm_*` aus `scripts/forms`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Nova (K62, seit 13.12.): Klingenkranz, Feuerrad, Blitzkäfig, Karussell, Dreibeben, Strahlenkranz, Seelensog | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `05_nova.png` | `form_nova fm_nova_draw` (Zeichenhelfer `fm_*` und `fm_nv_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Beschwörung (K62, seit 13.12.): Eisenwächter, Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben | Code: Figuren des Agenten als Tonkarten (`wesen_figuren`), Technik „Kern mit Schwarm“ nach Bogen `10_beschwoerung.png` | `form_beschwoerung fm_wesen_draw`, `wesen wesen_figure` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
-| Alle 120 Spielerfähigkeiten (K68) | 3D-Körper mit Elementfarben, mit weichen Bodenflächen und Kontaktschatten, Partikeln und Figuren der folgenden Einträge | `form_skill3d` mit `s3d_draw`, `s3d_form`, `s3d_passive`, `s3d_classics` und `sh_skill3d` → [[Zauber & Passiva]] | Persönliche Abnahme offen |
+| Alle 120 Spielerfähigkeiten (K68) | **Seit 20.12.2026 (K78) abgeschaltet (`S3D_BODIES`), es gelten wieder die Pixelbilder der Formen; betrifft auch die Zeilen mit `s3d_legacy`, `s3d_classics`, `s3d_guard` und `s3d_classic_passives` (→ [[Zauber & Passiva]]).** Vorher: 3D-Körper mit Elementfarben, mit weichen Bodenflächen und Kontaktschatten, Partikeln und Figuren der folgenden Einträge | `form_skill3d` mit `s3d_draw`, `s3d_form`, `s3d_passive`, `s3d_classics` und `sh_skill3d` → [[Zauber & Passiva]] | Persönliche Abnahme offen |
 | Geschoss (K62, seit 13.12.): Spürklinge, Donnerkeil, Rammwind, Walzstein, Pilgerlicht, Seelenfresser | Code: Technik „Kern mit Schwarm“ nach Bogen `01_geschoss.png` | `form_geschoss fm_geschoss_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Fächer (K62, seit 13.12.): Klingenfächer, Glutodem, Kristallfächer, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen | Code: Technik „Kern mit Schwarm“ nach Bogen `02_faecher.png` | `form_faecher fm_faecher_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Strahl (K62, seit 13.12.): Stahllanze, Flammenpeitsche, Blitzschneise, Schnittwind, Erdspalte, Spiegelstrahl, Schnitter | Code: Technik „Kern mit Schwarm“ nach Bogen `03_strahl.png` | `form_strahl fm_strahl_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
@@ -67,7 +67,7 @@ K72 · Die sechs Bildfolgen und ihre Fusionsanläufe liegen unter `vfx/stil_2026
 ## 3. Reaktionen
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| 15 Reaktionen, Zündung, Nachtrag (168 Sprites `spr_tech_rx_*`) | Codex; große Fläche = eigene größere Zeichnung | `reactions rx_sheet_draw`, `rx_fx_draw` | ok; vier Code-Formen in `rx_fx_draw`: Einbau offen |
+| 15 Reaktionen, Zündung, Nachtrag (168 Sprites `spr_tech_rx_*`) | Codex; große Fläche = eigene größere Zeichnung | `reactions rx_sheet_draw`, `rx_fx_draw` | ok; drei Code-Formen in `rx_fx_draw`: Einbau offen. Seit 20.12.2026 (K78) aus feinen Pixeln statt der Bilder von Codex: Gewitterwolke, ihr Blitz, Zündung, Sonnenfeuer ([[Zauber & Passiva]]) |
 
 ## 4. Auto-Hits der Klassen
 | Effekt | Machart | Stelle | Stand |

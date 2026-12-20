@@ -1744,14 +1744,15 @@ function ft_controller_tick() {
                     "rx_dampf_gross","rx_dampf_gross_an","rx_dampf_gross_aus","rx_magma_gross","rx_magma_gross_an","rx_magma_gross_aus","rx_schneesturm_gross","rx_schneesturm_gross_an","rx_schneesturm_gross_aus","w3_flamme","w3_ringe","w3_nebel"],miss2="";
                 for(var i=0;i<array_length(need2);i++)if(tech_sprite(need2[i],"k")<0)miss2+=need2[i]+" ";
                 ft_check(miss2=="","addendum sheets imported: bolts, large ignition, gift forms, pixel effects of level 2 ("+miss2+")");
-                // the cloud hangs 120 over its ground point: a target right under it takes the upright short bolt, one 150 to
-                // the side the bolt slanted by 40 degrees, mirrored when the cloud hangs to its right; never scaled
-                var cf={x:e0.x,y:e0.y-10},x0=e0.x,y0=e0.y,pn=array_length(global.rx.pending);
+                // K78: the bolt is a line of fine pixels from the underside of the cloud to the target; it leaves the cloud on the
+                // side of the target (at most 50 from its middle), the cloud lights up, each bolt has its damage waiting
+                var cf={x:e0.x,y:e0.y-10,age:2},x0=e0.x,y0=e0.y,pn=array_length(global.rx.pending),bn=array_length(global.rx.bolts);
                 e0.y=y0+30;var b0=rx_strike(e0,1,cf);e0.y=y0;
                 e0.x=x0+150;var b1=rx_strike(e0,1,cf);e0.x=x0-150;var b2=rx_strike(e0,1,cf);e0.x=x0;
-                ft_check(is_struct(b0) && b0.key=="rx_gewitterwolke_schlag" && abs(b0.turn)<1 && b1.key=="rx_blitz_3" && b1.mx==1 && b2.key=="rx_blitz_3" && b2.mx==-1 && abs(b1.turn)<6 && !variable_struct_exists(b1,"k") && !b1.flip && array_length(global.rx.pending)==pn+3,
-                    "bolts of the storm cloud: upright under the cloud, slanted and mirrored to the side, unscaled, each with its damage waiting ("+(is_struct(b1) ? b1.key+" "+string(b1.turn) : "none")+")");
-                global.tech_fx=[];array_resize(global.rx.pending,pn);
+                ft_check(is_struct(b0) && b0.h==RX_CLOUD_H-14 && abs(b0.cx-x0)<1 && abs(b0.cy-y0)<1 && abs(b1.cx-(x0+50))<1 && abs(b2.cx-(x0-50))<1 && abs(b1.x-(x0+150))<1 && cf.struck==2
+                    && array_length(global.rx.bolts)==bn+3 && array_length(global.rx.pending)==pn+3 && global.rx.pending[pn].kind==2,
+                    "bolts of the storm cloud: fine pixels from the underside of the cloud to the target, the cloud lights up, each with its damage waiting ("+(is_struct(b1) ? string(b1.cx-x0)+" "+string(b1.h) : "none")+")");
+                global.tech_fx=[];array_resize(global.rx.bolts,bn);array_resize(global.rx.pending,pn);
                 // a gift draws the larger form of the same reaction
                 global.spell_fields=[];global.rx.duo[$ "0_1"]=true;rx_fire(0,1,e0,30);var gf=false;for(var i=0;i<array_length(global.spell_fields);i++){var f=global.spell_fields[i];if(variable_struct_exists(f,"rxf") && f.rxf=="dampf" && f.rxg && abs(f.radius-87.5)<.01)gf=true;}
                 variable_struct_remove(global.rx.duo,"0_1");

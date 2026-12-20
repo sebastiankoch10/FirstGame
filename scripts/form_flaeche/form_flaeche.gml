@@ -323,22 +323,15 @@ function fm_fl_draw_bolt(_f,_t,_w3,_g,_up,_a) {
         for(var s=3;s<=6;s++){var al=hot*(1-s/7)*_a;fm_q(sx-s,sy,R[1],al);fm_q(sx+s,sy,R[1],al);fm_q(sx,sy-s,R[1],al);fm_q(sx,sy+s,R[1],al);}
         fm_pe();}
 }
-/// Windkaefig: a rim with dust dragged round, and the wall: a thin curtain of air with streaks of wind circling on
-/// seven heights. The far half of the wall lies behind the figures (ground pass), the near half in front of them.
+/// Windkaefig: a rim with dust dragged round, and the wall: streaks of wind circling on seven heights. The far half of the wall lies behind the figures (ground pass), the near half in front of them.
 function fm_fl_draw_wind(_f,_t,_w3,_g,_up,_a) {
     var R=fm_ramp(3),cx=_f.x,cy=_f.y,r=_f.r,sd=_f.seed,rot=_f.age*170,sq=_w3 ? dsin(W3_PITCH) : 1,hot=_f.pulse<.25 ? 1-_f.pulse/.25 : 0,top=66,rise=min(1,_f.age/.2);
     if(_g){fm_pb();
         fm_ring(cx,cy,r,R[1],.9*_a,0,360,5,floor(_t*20));fm_ring(cx,cy,r+1,R[2],.85*_a,0,360,3,floor(_t*14));fm_ring(cx,cy,r-1,R[3],.45*_a);
         for(var i=0;i<round(r*1.2);i++){var ang=fm_h(i,sd)*360+rot*(.6+.5*fm_h(i+50,sd)),rr=r+(fm_h(i+90,sd)-.5)*14;fm_q(cx+lengthdir_x(rr,ang),cy+lengthdir_y(rr,ang),R[fm_h(i+7,sd)<.5 ? 1 : 2],(.35+.45*fm_h(i+3,sd))*_a);}
         fm_pe();}
-    // the curtain: one column of air per piece of the ring, every second line, swaying
-    var nb=clamp(round(r*.32),18,56),seg=pi*r/nb;
-    for(var i=0;i<nb;i++){var ang=i*360/nb+rot*.1,far=lengthdir_y(1,ang)<0;if(far ? !_g : !_up)continue;
-        var gx=round(cx+lengthdir_x(r,ang)),gy=round(cy+lengthdir_y(r,ang)),hw=max(1,ceil(seg*abs(dsin(ang)))),al=(far ? .14 : .24)*(1+.4*hot)*_a,hh=round(top*rise),ph=floor(_t*14+i) mod 2;
-        if(_w3)w3_up(gx,gy);fm_pb();
-        for(var j=ph;j<hh;j+=2){var sx=round(sin(_t*5+i*1.3+j*.22)*1.5);fm_run(gx-hw+sx,gx+hw+sx,gy-j,R[j>hh-5 ? 1 : 2],al*(1-.45*j/top));}
-        fm_run(gx-hw,gx+hw,gy-hh,R[1],al*1.6);
-        fm_pe();}
+    // K78: no curtain of air any more (columns of every second line stood as striped blocks in the picture); the wall
+    // is the streaks of wind alone
     // streaks of wind
     var n=clamp(round(r*1.7),64,180);
     for(var i=0;i<n;i++){var k=i mod 7,ang=fm_h(i,sd)*360+rot*(1+.1*k),far=lengthdir_y(1,ang)<0;

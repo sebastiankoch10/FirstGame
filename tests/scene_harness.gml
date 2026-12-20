@@ -135,6 +135,11 @@ function sc_setup() {
     // passives for the recording (--passives N: level of Splitterschild, Hirschgeist and Lichtfee; 0 = none)
     // an active ability that casts on its own (--learn, 05.12.2026): its states and the reactions of the finishers on film
     if(SC_LEARN>0){global.active_spells=[];repeat(SC_SPELL_LEVEL)learn_spell(SC_LEARN);apply_passives(pl);}
+    // --build ID,ID,...: the abilities the hero carries at --spell-level (actives and passives); --fuse takes the fusion the game offers (K78)
+    var sb=SC_BUILD;if(array_length(sb)>0){global.active_spells=[];global.passive_spells=[];var fused=false;
+        for(var q=0;q<array_length(sb);q++){repeat(SC_SPELL_LEVEL)learn_spell(sb[q]);
+            if(SC_FUSE && !fused){var so=rx_offers();for(var w=0;w<array_length(so);w++)if(so[w].type=="fusion"){rx_take(so[w]);fused=true;break;}}} // the fusion frees a place for the next active
+        apply_passives(pl);}
     if(SC_PASSIVES>0){global.passive_spells=[];var pids=[302,305,306];for(var q=0;q<3;q++)repeat(SC_PASSIVES)learn_spell(pids[q]);apply_passives(pl);}
     // auto hits for the recording (--hits 3|6|9): ranks of the large nodes as the feature suite sets them
     if(SC_HITS>=3){var hp=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));
@@ -312,7 +317,7 @@ function sc_drive(_t) {
 function sc_controller_tick() {
     if(!variable_global_exists("sc_stage") || !instance_exists(ObjectPlayer))return;
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
-    pl.hp=max(pl.hp,pl.max_hp*.9);
+    var hp0=pl.hp;pl.hp=max(pl.hp,pl.max_hp*.9);if(variable_instance_exists(pl,"heal_token"))pl.heal_seen+=pl.hp-hp0; // the top-up of the recorder is no heal (heal_numbers_step, K78)
     if(SC_SCENE=="techmini"){sc_mini_tick(f);return;}
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss" || SC_SCENE=="techfoe"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult" && SC_BOSS=="hydra")sc_hult_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once

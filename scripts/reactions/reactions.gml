@@ -12,10 +12,10 @@
 #macro RX_HOLD_IO 0.32
 #macro RX_SPELL_GAP 1.5 // shortest time between two reactions set off by spells on one enemy (15.12.2026, a first value, not measured in play)
 #macro RX_SPELL_QUEUE 40 // spells set reactions off only while fewer wait (rx_ignite drops the oldest at 48)
-global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
+global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[],bolts:[]};
 function rx_reset() {
     if(variable_global_exists("rx") && variable_struct_exists(global.rx,"bodies"))for(var i=0;i<array_length(global.rx.bodies);i++){var b=global.rx.bodies[i];if(b.back && instance_exists(b.inst))b.inst.rx_fx_n=0;}
-    global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[],lures:[],wings_until:0,goal_until:0}; // lures, wings, goal: K72
+    global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[],bolts:[],lures:[],wings_until:0,goal_until:0}; // lures, wings, goal: K72; bolts: K78
     global.fmc_echo=[];global.fmc_fx=[];global.fmc_cache_t=-1; // queued echoes of the forms and fusions (K72)
 }
 /// Name of an element in the sheets of Codex (rows of the ignition).
@@ -149,7 +149,8 @@ function rx_ignite(_a,_b,_t,_base,_fusion=false) {
 /// small one is drawn for 40 x 70 and was lost on them).
 function rx_trigger_fx(_t,_we,_se) {
     _t.rx_pop=global.round_seconds+.22;_t.rx_pop_el=_se; // end time of the flash (stops with the game when paused)
-    var v=_se==6 ? "void" : element_vfx(_se);rx_body_add(_t,(boss_is_actor(_t) ? "rx_zuend_gross_" : "rx_zuend_")+rx_el_key(_se),[v,v,v],RX_IGNITE_DUR,false); // shadows wisp apart: dark matter, not violet light
+    var v=_se==6 ? "void" : element_vfx(_se),b=rx_body_add(_t,(boss_is_actor(_t) ? "rx_zuend_gross_" : "rx_zuend_")+rx_el_key(_se),[v,v,v],RX_IGNITE_DUR,false); // shadows wisp apart: dark matter, not violet light
+    b.px=1;b.el=_se;b.big=boss_is_actor(_t); // K78: drawn as a burst of fine pixels (rx_ignite_px), the sheet of Codex is no longer shown
     if(!variable_global_exists("rx_sfx_t") || abs(global.round_seconds-global.rx_sfx_t)>.08){global.rx_sfx_t=global.round_seconds;fg_sfx("magic_hit");}
 }
 /// Ignition frame of a waiting reaction: a small light of the state, then the one-shot form of the reaction starts at
@@ -199,34 +200,23 @@ function rx_contact(_key,_x,_y) {
         case "5_6":fg_sfx("arcane_hit");spell_impact_light(_x,_y-20,70,7,1);break;
     }
 }
-/// A bolt of the storm cloud: the strike of Codex at the target, the damage on its damage frame. _f: the field of the
-/// cloud. The bolt has two contact points (Codex 05.12.2026): its ground point stands on the target, its other end has
-/// to meet the underside of the cloud, which hangs 120 over the hero and up to 180 beside the target. Codex drew the
-/// bolt upright in two lengths and slanted by 20, 40 and 60 degrees in two lengths each (V: from the ground point to
-/// the cloud end in art pixels, the cloud to the left; lieferung.json of gewitterwolke_schlag_schraeg). The strike
-/// takes the drawing whose length and slant fit best, mirrors it about the ground point when the cloud hangs to the
-/// right, and turns it about the ground point for the rest. Never scaled (one pixel size). The cloud end may meet the
-/// underside anywhere on its width and up to 35 inside the body, where the bolt fades out.
+/// A bolt of the storm cloud at the target, the damage a tenth of a second after it starts. _f: the field of the cloud.
+/// K78 (user 09.12. and 20.12.2026): the cloud hangs clearly higher than before (RX_CLOUD_H over the hero), lets the
+/// fight show through (RX_CLOUD_A, a cloud of fine pixels) and throws no shadow.
+#macro RX_CLOUD_H 165
+#macro RX_CLOUD_A .9
+/// K78 (user 20.12.2026): the bolt is a thin jagged line of single pixels from the underside of the cloud to the
+/// target (fm_rg_bolt, scripts/form_regen): a faint leader on the way down, bright on the frame of its damage, gone a
+/// quarter second later. Without a cloud it comes straight from above. The drawings of Codex (rx_gewitterwolke_schlag,
+/// rx_blitz_0..6) are no longer shown. Returns the bolt {t, x, y: target; cx, cy, h: its upper end over the ground}.
 function rx_strike(_t,_dmg,_f=undefined) {
-    static V=[[0,-150],[0,-280],[-51.3,-141],[-95.8,-263.1],[-96.4,-114.9],[-180,-214.5],[-129.9,-75],[-242.5,-140]];
-    static K=["rx_gewitterwolke_schlag","rx_blitz_0","rx_blitz_1","rx_blitz_2","rx_blitz_3","rx_blitz_4","rx_blitz_5","rx_blitz_6"];
-    var d=.4,key=K[0],mx=1,turn=0;
-    if(is_struct(_f)) {
-        // the foot of the cloud seen from the target, in picture pixels (3D level: through the camera)
-        var cx=_f.x-_t.x,cy=_f.y+10-_t.y,best=1000000;
-        if(w3_on()){var a=w3_project(_t.x,_t.y,w3_floor_z(_t.x,_t.y)),b=w3_project(_f.x,_f.y+10,w3_floor_z(_f.x,_f.y+10));cx=b[0]-a[0];cy=b[1]-a[1];}
-        cy-=120;
-        for(var i=0;i<8;i++)for(var m=1;m>=-1;m-=2) {
-            if(m<0 && V[i][0]==0)continue;
-            var ex=V[i][0]*m,ey=V[i][1],px=clamp(ex,cx-55,cx+55),py=clamp(ey,cy-35,cy),len=point_distance(0,0,ex,ey);
-            var tn=point_distance(0,0,px,py)<1 ? 0 : angle_difference(point_direction(0,0,px,py),point_direction(0,0,ex,ey)),cost=abs(point_distance(0,0,px,py)-len)+abs(tn)*.8;
-            if(cost<best){best=cost;key=K[i];mx=m;turn=tn;}
-        }
-    }
-    var fx=tech_fx_add(key,_t.x,_t.y,[3,3,3],0,d,0,1,1,turn,0);if(is_struct(fx)){fx.mx=mx;fx.flip=false;}
-    var P=global.rx.pending;if(array_length(P)>=48)array_delete(P,0,1);
-    array_push(P,{kind:2,t:_t,dmg:_dmg,age:0,due:tech_fx_lead(d)});
-    return fx;
+    var lead=tech_fx_lead(.4),R=global.rx,b={t:_t,x:_t.x,y:_t.y,cx:_t.x,cy:_t.y,h:150,age:0,lead:lead,seed:floor(abs(_t.x)*7+abs(_t.y)*13+array_length(R.pending)*31) mod 997};
+    if(is_struct(_f)){b.cx=_f.x+clamp(_t.x-_f.x,-50,50);b.cy=_f.y+10;b.h=RX_CLOUD_H-14;_f.struck=variable_struct_exists(_f,"age") ? _f.age : 0;} // the belly of the cloud lights up (rx_fx_draw)
+    if(array_length(R.bolts)>=24)array_delete(R.bolts,0,1);
+    array_push(R.bolts,b);
+    var P=R.pending;if(array_length(P)>=48)array_delete(P,0,1);
+    array_push(P,{kind:2,t:_t,dmg:_dmg,age:0,due:lead});
+    return b;
 }
 function rx_pending_run(_p) {
     switch(_p.kind) {
@@ -358,6 +348,7 @@ function rx_step(_dt) {
     for(var i=array_length(R.jumps)-1;i>=0;i--){var j=R.jumps[i];j.age+=_dt;if(instance_exists(j.t)){j.tx=j.t.x;j.ty=j.t.y;}
         if(j.age<j.dur)continue;array_delete(R.jumps,i,1);var e=j.t;
         if(instance_exists(e) && e.hp>0){e.soulburn=true;e.burn_time=max(e.burn_time,180);e.burn_dps=max(e.burn_dps,j.dps);rx_soul_attach(e);}}
+    for(var i=array_length(R.bolts)-1;i>=0;i--){var b=R.bolts[i];b.age+=_dt;if(instance_exists(b.t)){b.x=b.t.x;b.y=b.t.y;}if(b.age>=b.lead+.25)array_delete(R.bolts,i,1);}
     var pl=ObjectPlayer;
     for(var i=array_length(R.sparks)-1;i>=0;i--){var s=R.sparks[i];s.age+=_dt;
         if(!s.done && s.age>=s.dur){s.done=true;if(instance_exists(pl) && pl.hp>0){var b0=pl.hp;pl.hp=min(pl.max_hp,pl.hp+s.heal);run_stats_heal(-4,pl.hp-b0);fx_heal_motes(pl,pl.hp-b0);}}
@@ -370,7 +361,8 @@ function rx_step(_dt) {
 function rx_body_add(_t,_key,_els,_dur,_hold) {
     var B=global.rx.bodies;if(array_length(B)>=40)rx_body_remove(0);
     var back=_t.object_index==ObjectMonster || _t.object_index==ObjectBossMonster;if(back)_t.rx_fx_n+=1; // bosses too since 05.12.2026 (ObjectBossMonster Draw)
-    var b={inst:_t,x:_t.x,y:_t.y,key:_key,els:_els,dur:_dur,hold:_hold,age:0,ending:-1,back:back};
+    static sn=0;sn=(sn+1) mod 997;
+    var b={inst:_t,x:_t.x,y:_t.y,key:_key,els:_els,dur:_dur,hold:_hold,age:0,ending:-1,back:back,seed:sn,px:0};
     array_push(B,b);return b;
 }
 function rx_body_remove(_i) {var b=global.rx.bodies[_i];if(b.back && instance_exists(b.inst))b.inst.rx_fx_n=max(0,b.inst.rx_fx_n-1);array_delete(global.rx.bodies,_i,1);}
@@ -394,7 +386,38 @@ function rx_hold_draw(_key,_layer,_x,_y,_el,_age,_end,_alpha=1,_fy=undefined) {
     else if(_age<RX_HOLD_IO)rx_sheet_draw(_key+"_an",_layer,floor(_age/RX_HOLD_IO*4),_x,_y,_el,0,_alpha,_fy);
     else rx_sheet_draw(_key,_layer,floor((_age-RX_HOLD_IO)*10) mod 8,_x,_y,_el,0,_alpha,_fy);
 }
+/// K78: sun fire in fine pixels (Faehigkeiten, VFX & Audio 3 "Feine Pixel statt Flaechen"): in the first quarter
+/// second a star of short light rays flies apart from the body, then embers rise from it while it burns (fire: rising
+/// pixels that cool) with a glint of light now and then. All of it in the near layer, in front of the body; fewer
+/// embers when many bodies burn. The sheets of Codex (rx_sonnenfeuer) are no longer shown.
+function rx_sunfire_px(_b,_li) {
+    if(_li!=2)return;
+    var F=fm_ramp(0),L=fm_ramp(5),t=current_time/1000,sd=_b.seed,a=_b.ending>=0 ? clamp(1-(_b.age-_b.ending)/RX_HOLD_IO,0,1) : 1;
+    var ms=(instance_exists(_b.inst) && variable_instance_exists(_b.inst,"monster_scale")) ? _b.inst.monster_scale : 1,ww=9*ms,hh=30*ms,cx=_b.x,by=_b.y,up=w3_fx_up(cx,by);
+    fm_pb();
+    if(_b.age<.25){var u=_b.age/.25,cy=by-hh*.55,ra=(1-u*u)*a;
+        for(var i=0;i<12;i++){var ang=i*30+fm_h(i,sd)*22,r0=5+u*(18+fm_h(i+12,sd)*14),r1=r0+2+3*(1-u),c=dcos(ang),s=-dsin(ang);
+            fm_line(cx+c*r0,cy+s*r0*.8,cx+c*r1,cy+s*r1*.8,L[(i mod 3)==0 ? 0 : 1],ra);}
+        fm_q(cx,cy,L[0],ra);fm_q(cx-1,cy,L[1],ra);fm_q(cx+1,cy,L[1],ra);fm_q(cx,cy-1,L[1],ra);fm_q(cx,cy+1,L[1],ra);}
+    var ne=array_length(global.rx.bodies)>12 ? 6 : 10;
+    for(var i=0;i<ne;i++){var h=fm_h(i,sd+3),life=frac(h*7.3+t*1.2),px=cx+(fm_h(i+16,sd+3)-.5)*2*ww+sin(t*7+h*40)*1.2,py=by-2-fm_h(i+32,sd+3)*hh*.8-life*12;
+        fm_q(px,py,F[life<.2 ? 0 : (life<.6 ? 1 : 2)],(1-life*.7)*a);if(life<.35)fm_q(px,py+1,F[1],.5*(1-life)*a);}
+    for(var i=0;i<2;i++){var tw=floor(t*6+fm_h(i,sd+5)*11) mod 3;if(tw==2)continue;
+        var px=round(cx+(fm_h(i+3,sd+5)-.5)*2*ww),py=round(by-4-fm_h(i+6,sd+5)*hh*.8),al=(tw==0 ? 1 : .6)*a;
+        fm_q(px,py,L[0],al);fm_q(px-1,py,L[1],.6*al);fm_q(px+1,py,L[1],.6*al);fm_q(px,py-1,L[1],.6*al);fm_q(px,py+1,L[1],.6*al);}
+    fm_pe();w3_fx_end(up);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// K78: the ignition in fine pixels: a burst in the element of the state out of the body (fm_burst_px, scripts/forms),
+/// gone with RX_IGNITE_DUR; wider and with more pixels on bosses and minibosses. Near layer only.
+function rx_ignite_px(_b,_li) {
+    if(_li!=2)return;
+    var big=_b.big,up=w3_fx_up(_b.x,_b.y);
+    fm_pb();fm_burst_px(_b.x,_b.y-(big ? 46 : 20),_b.el,big ? 42 : 18,clamp(_b.age/_b.dur,0,1),big ? 44 : 20,_b.seed,1);fm_pe();
+    w3_fx_end(up);draw_set_alpha(1);draw_set_color(c_white);
+}
 function rx_body_layer(_b,_layer,_li) {
+    if(_b.px==1){rx_ignite_px(_b,_li);return;}
+    if(_b.key=="rx_sonnenfeuer"){rx_sunfire_px(_b,_li);return;}
     if(_b.hold){rx_hold_draw(_b.key,_layer,_b.x,_b.y,_b.els[_li],_b.age,_b.ending);return;}
     var spr=tech_sprite(_b.key,_layer);if(spr>=0)rx_sheet_draw(_b.key,_layer,floor(_b.age/_b.dur*sprite_get_number(spr)),_b.x,_b.y,_b.els[_li]);
 }
@@ -407,11 +430,11 @@ function rx_form_els(_name) {static E={dampf:["steam","steam","steam"],magma:["c
 /// flat ellipses whose anchor is their front edge: drawn 0.3 radius below the middle of the field. Matter takes the
 /// world light (drawn in the "f" pass): steam with all three layers, magma and snow band with their far layer; glowing
 /// cracks and snow glints stay self-luminous. Dark matter takes the ramps of style_material (storm, void, soul fire, crust). The storm cloud is a
-/// dark mass, not a light: its far and core layer take the world light, only its near sparks glow; it hangs 120 above
-/// the ground over a soft shadow. Soul flames fly in an arc of their own height with a small shadow; the sparks of the
+/// cloud of fine pixels in the storm colours since K78 (near pass), high over the fight and without a shadow. Soul flames fly in an arc of their own height with a small shadow; the sparks of the
 /// sun fire fly to the hero.
 function rx_fx_draw(_layer) {
     if(!variable_global_exists("rx") || !variable_struct_exists(global.rx,"bodies"))return;
+    static GW=[[-50,5,15],[-32,-3,19],[-10,-7,22],[13,-6,22],[35,-2,19],[52,5,14],[-18,8,16],[20,9,16]]; // puffs of the Gewitterwolke (fm_cloud_px)
     var R=global.rx,li=_layer=="f" ? 0 : (_layer=="k" ? 1 : 2);
     for(var i=0;i<array_length(R.bodies);i++){var b=R.bodies[i];if(li==0 && b.back && instance_exists(b.inst))continue;rx_body_layer(b,_layer,li);}
     var F=global.spell_fields;
@@ -426,6 +449,17 @@ function rx_fx_draw(_layer) {
         }
         rx_sheet_draw(p.art[0]+(p.fusion ? "_fusion" : "_an"),_layer,floor((p.age-p.due+lead)*2/lead),gx,gy,p.art[1+li],0,.82);
     }
+    // K78: the Gewitterwolke is a cloud of fine pixels (fm_cloud_px, scripts/form_regen), high over the fight and without
+    // a shadow; its belly lights up when it strikes (rx_strike). Clouds follow the hero and end up at the same place,
+    // where they added up to a dark slab: one picture per place, as strong as the cloud that shows most.
+    if(li==2){var GC=[];
+        for(var i=0;i<array_length(F);i++){var f=F[i];if(!variable_struct_exists(f,"rxf") || f.rxf!="gewitterwolke")continue;
+            var gy=f.y+10,ca=clamp(min(f.age,f.duration-f.age)/RX_HOLD_IO,0,1)*RX_CLOUD_A,hot=variable_struct_exists(f,"struck") ? clamp(1-(f.age-f.struck)/.2,0,1) : 0,q=0;
+            for(q=0;q<array_length(GC);q++)if(point_distance(GC[q][0],GC[q][1],f.x,gy)<24)break;
+            if(q<array_length(GC)){GC[q][2]=max(GC[q][2],ca);GC[q][3]=max(GC[q][3],hot);} else array_push(GC,[f.x,gy,ca,hot]);}
+        for(var q=0;q<array_length(GC);q++){var g=GC[q],up=w3_fx_up(g[0],g[1]);
+            fm_pb();fm_cloud_px(g[0],g[1]-RX_CLOUD_H+round(sin(current_time*.0017)*2),GW,220,3,current_time/1000,g[2],g[3],1);fm_pe();w3_fx_end(up);}
+        draw_set_alpha(1);draw_set_color(c_white);}
     var fear=false;
     for(var i=0;i<array_length(F);i++){
         var f=F[i];
@@ -442,11 +476,7 @@ function rx_fx_draw(_layer) {
         if(!variable_struct_exists(f,"rxf"))continue;
         switch(f.rxf) {
             case "eissplitter":{var c=floor(f.age*10) mod 6;rx_sheet_draw("rx_eissplitter",_layer,c<4 ? c : 6-c,f.x,f.y,2,f.angle);break;}
-            case "gewitterwolke":{var gy=f.y+10,e=f.duration-RX_HOLD_IO;
-                if(li==0){var q=clamp(min(f.age,f.duration-f.age)/RX_HOLD_IO,0,1);draw_set_alpha(.2*q);draw_set_color(c_black);draw_ellipse(f.x-50,gy-12,f.x+50,gy+12,false);draw_set_alpha(1);draw_set_color(c_white);
-                    rx_hold_draw("rx_gewitterwolke","f",f.x,gy-120,"storm",f.age,e,1,gy);rx_hold_draw("rx_gewitterwolke","k",f.x,gy-120,"storm",f.age,e,1,gy);}
-                else if(li==2)rx_hold_draw("rx_gewitterwolke","n",f.x,gy-120,3,f.age,e,1,gy);
-                break;}
+            case "gewitterwolke":break; // K78: drawn once per place before this loop (GC)
             default:{var big=variable_struct_exists(f,"rxg") && f.rxg,nm="rx_"+f.rxf+(big ? "_gross" : ""); // with the gift the area is 1.25 times as wide: its own, larger drawing of Codex (never a scaled one)
                 var r=(f.rxf=="schneesturm" ? 60 : 70)*(big ? 1.25 : 1),lit=f.rxf=="dampf" ? "fkn" : "f",E=rx_form_els(f.rxf),fy=f.y+round(r*.3),e=f.duration-RX_HOLD_IO,al=f.rxf=="dampf" ? .75 : 1; // steam lets the bodies show through
                 if(li==0){for(var l=0;l<3;l++){var L=string_char_at("fkn",l+1);if(string_pos(L,lit)>0)rx_hold_draw(nm,L,f.x,fy,E[l],f.age,e,al);}}
@@ -457,6 +487,12 @@ function rx_fx_draw(_layer) {
         var a=point_direction(0,0,j.tx-j.x,(j.ty-j.y)-h*pi*cos(p*pi)),ly=(a>90 && a<270) ? 12 : -12; // turn around the middle of the flame, not its base line
         if(li==0){draw_set_alpha(.22);draw_set_color(c_black);draw_ellipse(gx-6,gy-2,gx+6,gy+2,false);draw_set_alpha(1);draw_set_color(c_white);}
         rx_sheet_draw("rx_seelenflamme_sprung",_layer,floor(p*8),gx-ly*dsin(a),py-ly*dcos(a),li==2 ? "soulember" : "soulfire",a,1,gy);}
+    if(li==2 && array_length(R.bolts)>0){var BR=fm_ramp(2),w3=w3_on(),tt=current_time/1000;
+        for(var i=0;i<array_length(R.bolts);i++){var b=R.bolts[i],hit=b.age>=b.lead,ba=hit ? clamp(1-(b.age-b.lead)/.25,0,1) : .3,u=hit ? 1 : .35+.65*b.age/b.lead;
+            // the leader reaches part of the way down; the bolt changes its kinks twenty times a second
+            fm_rg_bolt(b.cx,b.cy,b.h,lerp(b.cx,b.x,u),lerp(b.cy,b.y,u),lerp(b.h,14,u),BR,b.seed+floor(tt*20)*.1,ba,w3);
+            if(hit){if(w3)w3_up(b.x,b.y);fm_pb();fm_gs_star(b.x,b.y-14,BR,1-ba);fm_pe();}}
+        if(w3)w3_ground();draw_set_alpha(1);draw_set_color(c_white);}
     if(li==2 && array_length(R.sparks)>0 && instance_exists(ObjectPlayer)){var pl=ObjectPlayer,c=style_ramp(7);
         for(var i=0;i<array_length(R.sparks);i++){var s=R.sparks[i];
             for(var q=0;q<3;q++){var p=clamp((s.age-q*.05)/s.dur,0,1);if(p<=0 || p>=1)continue;

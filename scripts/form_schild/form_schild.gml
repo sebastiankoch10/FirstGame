@@ -112,5 +112,21 @@ function fm_schild_draw(_pl,_t,_w3,_back,_L) {
     if(!_back)for(var i=0;i<array_length(sh.zaps);i++){var z=sh.zaps[i];if(z.age<0)continue;
         var a=1-z.age/.22;fm_rg_bolt(z.x0,z.y0,z.h0,z.x1,z.y1,z.h1,R,z.seed+floor(z.age*30),a,_w3);
         if(_w3)w3_up(z.x1,z.y1);fm_pb();fm_gs_star(z.x1,z.y1-z.h1,R,z.age/.22);fm_pe();}
-    if(_w3)w3_ground();
+    if(S3D_BODIES || sh.max<=0 || sh.cur<=0){if(_w3)w3_ground();return;}
+    // the shell of pixels (back since K78: no bodies)
+    var q=.45+.55*clamp(sh.cur/sh.max,0,1)+sh.flash;
+    if(el==3) { // Gegenwind: bands of wind standing in front of the hero
+        var fd=_pl.facing_direction;
+        for(var j=-1;j<=1;j++){var px=hx+lengthdir_x(24*k,fd+j*42),py=hy+lengthdir_y(24*k,fd+j*42);if((py<hy)!=_back)continue;
+            if(_w3)w3_up(px,py);fm_pb();
+            for(var yy=0;yy<46*k;yy+=2){var sw=sin(_t*8+yy*.3+j)*2;fm_q(px+sw,py-yy,R[yy mod 3==0 ? 0 : 1],.8*q);fm_q(px+sw+1,py-yy,R[2],.5*q);fm_q(px+sw-2,py-yy-1,R[2],.35*q);}
+            fm_pe();}
+        if(_w3)w3_ground();return;}
+    var rx=26*k,ry=42*k,cy=hy-34*k,n=ceil(2*pi*ry);
+    if(_w3)w3_up(hx,hy);fm_pb();
+    for(var i=0;i<n;i++){var ang=i/n*360,front=lengthdir_y(1,ang)<.2;if(front==_back)continue;var px=hx+lengthdir_x(rx,ang),py=cy-lengthdir_y(ry,ang);
+        fm_q(px,py,front ? R[0] : R[2],(front ? .9 : .45)*q);fm_q(px+sign(px-hx),py,front ? R[1] : R[3],(front ? .7 : .35)*q);}
+    if(!_back){var P=[];for(var i=0;i<60;i++){var ang=fm_h(i,55)*360,rr=1+(fm_h(i+60,55)-.5)*.08;array_push(P,hx+lengthdir_x(rx*rr,ang),cy-lengthdir_y(ry*rr,ang));}fm_swarm(P,hx,cy,el,_t,.85*q,55,0);
+        if(el==0)for(var i=0;i<4;i++)fm_fl_flame(hx+(i-1.5)*13*k,hy+2,(7+fm_h(i,9)*5)*q,R,_t,i*3,q);}
+    fm_pe();if(_w3)w3_ground();
 }

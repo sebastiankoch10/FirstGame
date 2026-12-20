@@ -75,7 +75,17 @@ function pv3_absorb(_pl,_dmg) {
     }
     return fm_absorb(_pl,_dmg); // the shield of the form Schild (scripts/forms)
 }
-/// Only the break still uses the original sheet. The active edges use s3d_guard.
+/// The shells around the hero from the aura sheet (K46 Block 2, Techniken & Farben 2.9): Splitterschild ice, Lebensschild
+/// light, Bollwerk steel while it holds; the stronger the charge left, the clearer the shell. _back: far half (ObjectPlayer
+/// Draw, behind the figure), otherwise core and near half (pv3_draw, after the light). Back since K78: no bodies.
+function pv3_aura_draw(_pl,_back) {
+    if(S3D_BODIES || tech_sprite("aura","k")<0 || !variable_instance_exists(_pl,"pv3") || !is_struct(_pl.pv3))return;
+    var st=_pl.pv3,sb=st.burst,sl=st.life,drawn=false;
+    if(sb.max>0 && sb.cur>0){tech_aura_draw("aura",_pl.x,_pl.y,2,tech_row(spell_level(302)),.5+.4*clamp(sb.cur/sb.max,0,1),_back,0);drawn=true;}
+    if(sl.max>0 && sl.cur>0)tech_aura_draw("aura",_pl.x,_pl.y,7,tech_row(spell_level(303)),(drawn ? .3 : .45)+.35*clamp(sl.cur/sl.max,0,1),_back,0);
+    var S=ab3_pv_state(),lb=spell_level(AB3_BULWARK);
+    if(lb>0 && is_struct(S)){var need=spell_var(AB3_BULWARK,"quick") ? .3 : ab3_pv_values(AB3_BULWARK,lb).still;if(S.still>=need)tech_aura_draw("aura",_pl.x,_pl.y,0,tech_row(lb),.55,_back,0);}
+}
 function pv3_shield_break(_pl,_sid) {
     var lv=spell_level(_sid);if(lv<=0)return;
     var v=pv3_values(_sid,lv),st=pv3_state(_pl);
@@ -156,8 +166,19 @@ function pv3_step(_dt) {
 /// World drawing (with the spell effects): shield rings around the hero, the frost aura, the companions.
 function pv3_draw() {
     if(!instance_exists(ObjectPlayer) || !variable_instance_exists(ObjectPlayer,"pv3") || !is_struct(ObjectPlayer.pv3))return;
-    var pl=ObjectPlayer,st=pl.pv3;
-    // Shield edges and frost ground coverage are drawn once by s3d_classic_passives.
+    var pl=ObjectPlayer,st=pl.pv3,t=current_time/1000,cx=round(pl.x),cy=round(pl.y-12);
+    // frost aura (K78: no ring line): loose frost pixels stand near the edge of the effect and glint, brighter while the
+    // pulse goes out; the shells from the aura sheet (pv3_aura_draw): far half behind the figure, core and near half
+    // here. With the bodies of K68: s3d_classic_passives.
+    var l4=spell_level(304);
+    if(!S3D_BODIES && l4>0){var v4=pv3_values(304,l4),R4=fm_ramp(1);
+        fm_pb();
+        for(var i=0;i<16;i++){var tw=floor(t*3+fm_h(i+32,4)*9) mod 3;if(tw==2)continue;
+            var ang=fm_h(i,4)*360,rr=v4.radius*(.88+.12*fm_h(i+16,4));
+            fm_q(round((cx+lengthdir_x(rr,ang))/2)*2,round((cy+10+lengthdir_y(rr*.7,ang))/2)*2,R4[tw==0 ? 0 : 1],min(1,(tw==0 ? .5 : .3)+st.pulse_fx*1.5));}
+        fm_pe();draw_set_alpha(1);draw_set_color(c_white);
+    }
+    pv3_aura_draw(pl,false);
     // Hirschgeist and Lichtfee (and the second of each)
     pv3_stag_draw(st.stag);if(variable_struct_exists(st,"stag2"))pv3_stag_draw(st.stag2);
     pv3_fairy_draw(st.fairy,pl);if(variable_struct_exists(st,"fairy2"))pv3_fairy_draw(st.fairy2,pl);

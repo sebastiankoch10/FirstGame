@@ -46,6 +46,8 @@ CAPTURE_TOOLS = {'uishot', 'uik75'}   # no report file, and the pictures are kep
 MENU_HOOKS = {'uik75': 'uq_menu_capture();'}
 # Extra (regex, replacement) pairs applied to every GML file of the copy; used by record_scene.py for a fixed frame time.
 EXTRA_REPLACEMENTS: list[tuple[str, str]] = []
+# Files of the copy replaced by another file (relative path -> source): shader variants for concept pictures (record_scene.py --swap).
+EXTRA_FILES: dict[str, str] = {}
 # Suites whose checks compare boss and hazard timing with a bot that steps 1/60 s run on a fixed 60 Hz frame time, so
 # frame-rate jitter of the test machine cannot move the results (twins repositioning metric drifted 10/9/8 of 17).
 FIXED_DT_SUITES = {'boss', 'feature', 'world'}   # feature since 26.11.: 16 frame-count checks
@@ -94,6 +96,8 @@ def prepare_copy(suite, harness, px, tag, name, extra, work=None, menu_draw_suff
         for pattern, repl in extra:
             code = re.sub(pattern, repl, code)
         write(path, code)
+    for rel, src in EXTRA_FILES.items():
+        shutil.copyfile(src, project / rel)
     return work, project
 
 

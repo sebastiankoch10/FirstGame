@@ -17,7 +17,7 @@ function fm_regen_cfg() {
         blade_gap:.14,blade_fall:.28,blade_part:1.6,blade_reach:140,
         star_wait:1.2,star_r:2.2,star_part:.8,star_crater:.7,star_burn_s:3,star_tick:.5,star_tick_part:.12,star_burn_t:2,star_burn_part:.1,
         hail_per:6,hail_s:2.5,hail_area:2.6,hail_r:14,hail_part:.22,hail_fall:.22,hail_ice_s:4,hail_slow:.45,hail_slow_boss:.8,hail_slide:70,hail_slip_every:.7,
-        cloud_s:6,cloud_r:2.4,cloud_per:3,cloud_part:.6,cloud_lock:1,cloud_stun:.25,cloud_h:84,
+        cloud_s:6,cloud_r:2.4,cloud_per:3,cloud_part:.6,cloud_lock:1,cloud_stun:.25,cloud_h:124,
         sickle_gap:.16,sickle_fall:.3,sickle_len:220,sickle_speed:520,sickle_w:13,sickle_part:.7,sickle_push:50,
         scree_gap:.12,scree_fall:.3,scree_r:20,scree_part:.5,scree_roll:2.2,scree_speed:230,scree_w:15,scree_roll_part:.6,scree_stun:.25,scree_push:90,
         moon_s:2.2,moon_r:2,moon_pull_r:3.4,moon_pull0:30,moon_pull1:170,moon_part:.75};
@@ -205,9 +205,13 @@ function fm_rg_blade(_x,_y,_R,_a) {
 /// A jagged bolt through the air from the height _h0 over (_x0,_y0) to the height _h1 over (_x1,_y1). Every piece
 /// stands at its own place (3D), so it sets its own batches: call it outside fm_pb/fm_pe.
 function fm_rg_bolt(_x0,_y0,_h0,_x1,_y1,_h1,_R,_sd,_a,_w3) {
-    var n=6,px=_x0,py=_y0,ph=_h0;
-    for(var k=1;k<=n;k++){var u=k/n,j=k<n ? (fm_h(k,_sd)-.5)*14 : 0,qx=lerp(_x0,_x1,u)+j,qy=lerp(_y0,_y1,u),qh=lerp(_h0,_h1,u);
-        if(_w3)w3_up((px+qx)*.5,(py+qy)*.5);fm_pb();fm_bold(px,py-ph,qx,qy-qh,_R,1,_a);fm_pe();px=qx;py=qy;ph=qh;}
+    // K78: a thin line of single pixels with a kink every 18 px or so and a spark here and there (six broad pieces
+    // read as a straight beam over a long way)
+    var n=clamp(ceil(point_distance(_x0,_y0-_h0,_x1,_y1-_h1)/18),4,16),px=_x0,py=_y0,ph=_h0;
+    for(var k=1;k<=n;k++){var u=k/n,j=k<n ? (fm_h(k,_sd)-.5)*16 : 0,jh=k<n ? (fm_h(k+20,_sd)-.5)*10 : 0,qx=lerp(_x0,_x1,u)+j,qy=lerp(_y0,_y1,u),qh=lerp(_h0,_h1,u)+jh;
+        if(_w3)w3_up((px+qx)*.5,(py+qy)*.5);fm_pb();fm_line(px,py-ph,qx,qy-qh,_R[0],_a);fm_line(px+1,py-ph,qx+1,qy-qh,_R[1],.6*_a);
+        if((k mod 3)==0)fm_q(qx+(fm_h(k+40,_sd)-.5)*10,qy-qh+(fm_h(k+60,_sd)-.5)*8,_R[1],.8*_a);
+        fm_pe();px=qx;py=qy;ph=qh;}
 }
 /// Draws one rain (fm_fx_draw). _L: 0 the ground parts (3D: under the figures), 1 the upright parts, 2 both (2D).
 function fm_regen_draw(_f,_t,_w3,_L) {
@@ -250,7 +254,11 @@ function fm_rg_draw_star(_f,_t,_w3,_g,_up) {
             fm_ring(cx,cy,rr,R[2],(.5+.4*u)*a);fm_ring(cx,cy,rr-1,R[3],(.4+.3*u)*a);fm_ring(cx,cy,rr*(.15+.75*u),R[1],.5*u*a);fm_pe();}
         else {var bl=clamp(_f.pulse/.4,0,1);fm_glow(cx,cy,cr*1.2,R[2],(.14+.05*sin(_t*7))*a);fm_pb();fm_disc(cx,cy,cr,c_black,.4*a);
             fm_ring(cx,cy,cr,R[2],.8*a);fm_ring(cx,cy,cr-1,R[3],.7*a);
-            for(var i=0;i<40;i++){var ang=fm_h(i,sd)*360,r2=cr*sqrt(fm_h(i+40,sd));fm_q(cx+lengthdir_x(r2,ang),cy+lengthdir_y(r2,ang),R[fm_h(i+80,sd+floor(_t*6)*.01)<.3 ? 1 : 3],.8*a);}
+            // K78: the crater glows, it does not stand full of flames: embers rise out of it and burn out (fine pixels, fire)
+            var ne=round(14+cr*.1);
+            for(var i=0;i<ne;i++){var sp=_t*(.8+.6*fm_h(i+ne,sd))+fm_h(i,sd),life=frac(sp),gen=floor(sp),ang=fm_h(i+gen*7,sd+1)*360,r2=cr*.95*sqrt(fm_h(i+gen*13,sd+2));
+                var ex=cx+lengthdir_x(r2,ang)+sin(_t*7+i)*1.5,ey=cy+lengthdir_y(r2,ang)-life*16;
+                fm_q(ex,ey,R[life<.2 ? 0 : (life<.55 ? 1 : (life<.85 ? 2 : 3))],(1-life*life)*a);if(life<.3)fm_q(ex,ey+1,R[1],.7*a);}
             if(bl<1){fm_ring(cx,cy,cr+bl*(rr-cr),R[0],1-bl);fm_ring(cx,cy,cr+bl*(rr-cr)+1,R[1],1-bl);fm_ring(cx,cy,(cr+bl*(rr-cr))*.7,R[2],.6*(1-bl));}
             fm_pe();}}
     if(!_up)return;
@@ -261,8 +269,8 @@ function fm_rg_draw_star(_f,_t,_w3,_g,_up) {
     if(_f.pulse<.4){var u=_f.pulse/.4;if(_w3)w3_up(cx,cy);fm_glow(cx,cy-16,rr*(.6+u*.5),R[1],.8*(1-u));fm_pb();fm_disc(cx,cy-16,max(1,(1-u)*rr*.4),R[u<.3 ? 0 : 1],1-u);
         for(var k=0;k<24;k++){var ang=k*15+fm_h(k,sd)*12,r2=8+u*rr*(.5+.5*fm_h(k+5,sd));fm_q(cx+lengthdir_x(r2,ang),cy-16+lengthdir_y(r2,ang)*.8,R[k mod 3==0 ? 0 : 2],1-u);}
         fm_pe();}
-    if(_f.st>=1){var L=[],n=round(10+cr*.12);
-        for(var i=0;i<n;i++){var ang=fm_h(i,sd+1)*360,r2=cr*.92*sqrt(fm_h(i+n,sd+1));array_push(L,[cx+lengthdir_x(r2,ang),cy+lengthdir_y(r2,ang),i]);}
+    if(_f.st>=1){var L=[],n=3; // K78: three small flames at the heart of the crater (before: one for every 8 px of its radius, a carpet of flames)
+        for(var i=0;i<n;i++){var ang=i*120+fm_h(i,sd+1)*50,r2=cr*.22*(.6+.4*fm_h(i+n,sd+1));array_push(L,[cx+lengthdir_x(r2,ang),cy+lengthdir_y(r2,ang)*.7,i]);}
         array_sort(L,function(_p,_q){return _p[1]-_q[1];});
         for(var i=0;i<n;i++){var p=L[i];if(_w3)w3_up(p[0],p[1]);fm_pb();fm_fl_flame(p[0],p[1],9+fm_h(p[2],sd+2)*9,R,_t,sd+p[2],a);fm_pe();}}
 }
@@ -285,23 +293,46 @@ function fm_rg_draw_hail(_f,_t,_w3,_g,_up) {
         else {var u=(_f.t-d.land)/.2;if(u>=1)continue;
             if(_w3)w3_up(d.x,d.y);fm_pb();for(var k=0;k<5;k++){var ang=20+k*35;fm_q(d.x+lengthdir_x(2+u*7,ang),d.y-3+lengthdir_y(2+u*7,ang)-sin(u*pi)*3,R[k mod 2],1-u);}fm_pe();}}
 }
-/// Sturmwolke: the rim of its circle on the ground round the hero; the cloud dark over his head, its belly bright when
-/// it strikes; the bolt from the cloud down to the struck, a flash and a ring at his feet.
+/// Sturmwolke: the rim of its circle on the ground round the hero; the cloud high over his head, its belly bright when
+/// it strikes; the bolt from the cloud down to the struck, a flash and a ring at his feet. K78 (user 09.12. and
+/// 20.12.2026): the cloud hangs clearly higher, lets the fight show through and throws no shadow.
+/// K78: a cloud of fine pixels in the storm colours (inside fm_pb/fm_pe): Sturmwolke here and the Gewitterwolke of the
+/// reactions (rx_fx_draw). _B: its puffs [dx, dy, r] round (_cx,_hy), flattened to .7; _n loose pixels and short dashes
+/// roll slowly round their puff, dark in the belly and paler on top, over a faint breath of the whole shape; a glint in
+/// the belly now and then; _hot 0..1: the belly lights up when it strikes; _dash 1: longer dashes (a large cloud).
+/// The breath is ragged at its ends and fainter towards its upper and lower edge, so it reads as smoke, not as a shape.
+function fm_cloud_px(_cx,_hy,_B,_n,_sd,_t,_a,_hot,_dash=0) {
+    static M=undefined;if(is_undefined(M)){var m=style_material("storm");M=[m[0],m[1],merge_colour(m[2],m[1],.3),m[2],m[3]];} // fissure, top, body, belly, breath
+    var nb=array_length(_B),tk=floor(_t*5),y0=999,y1=-999;
+    for(var i=0;i<nb;i++){y0=min(y0,_B[i][1]-_B[i][2]*.7);y1=max(y1,_B[i][1]+_B[i][2]*.7);}
+    for(var yy=ceil(y0);yy<=floor(y1);yy++){var lo=999,hi=-999;
+        for(var i=0;i<nb;i++){var dy=(yy-_B[i][1])/.7;if(abs(dy)>_B[i][2])continue;var w=sqrt(_B[i][2]*_B[i][2]-dy*dy);lo=min(lo,_B[i][0]-w);hi=max(hi,_B[i][0]+w);}
+        if(hi>=lo)fm_run(_cx+lo+fm_h(yy+70,_sd)*4,_cx+hi-fm_h(yy+140,_sd)*4,_hy+yy,M[4],(.09+.15*min(yy-y0,y1-yy)/max(1,(y1-y0)*.5))*_a);}
+    for(var i=0;i<_n;i++){var pf=_B[i mod nb],rr=pf[2]*power(fm_h(i,_sd+1),.6),ang=fm_h(i+_n,_sd+1)*360+_t*((i & 1) ? 16 : -12);
+        var oy=lengthdir_y(rr,ang),qx=_cx+pf[0]+lengthdir_x(rr,ang),qy=_hy+pf[1]+oy*.7,low=oy>pf[2]*.25,fl=fm_h(i,_sd+tk*.013),len=(i mod 5)<2 ? 0 : ((i mod 5)<4 ? 1 : 2)+_dash;
+        if(low && _hot>0 && fl<.6)fm_run(qx,qx+len,qy,M[fl<.3 ? 0 : 1],.95*_hot*_a);
+        else fm_run(qx,qx+len,qy,low ? M[3] : (fl<.25 ? M[1] : M[2]),(.65+.3*fl)*_a);}
+    var tz=floor(_t*9)*.01;
+    for(var i=0;i<max(3,_n div 25);i++){if(fm_h(i,_sd+tz)>=.3)continue;var pf=_B[i mod nb];fm_q(_cx+pf[0]+(fm_h(i+7,_sd+tz)-.5)*pf[2],_hy+pf[1]+pf[2]*.4,M[0],.9*_a);}
+}
 function fm_rg_draw_cloud(_f,_t,_w3,_g,_up) {
     var C=fm_regen_cfg(),R=fm_ramp(2),sd=_f.seed,a=fm_fade(_f,.3,.5),cx=_f.x,cy=_f.y,hot=_f.pulse<.2 ? 1-_f.pulse/.2 : 0;
-    if(_g){fm_pb();fm_ring(cx,cy,_f.R,R[2],(.4+.4*hot)*a);fm_ring(cx,cy,_f.R-1,R[3],.35*a);
-        for(var yy=-3;yy<=3;yy++){var hw=round(22*sqrt(1-sqr(yy/4)));fm_run(cx-hw,cx+hw,cy+yy,c_black,.22*a);}
+    // K78: several clouds of the hero hang at the same place and added up to a dense lump: only the one that shows most
+    // draws the cloud and its circle (the same pixels for all, so the change does not show); each keeps its bolts
+    var S=fm_state(),lead=true;
+    for(var i=0;i<array_length(S.fx);i++){var o=S.fx[i];if(o==_f || o.kind!="regen" || o.mode!=2)continue;
+        var oa=fm_fade(o,.3,.5);if(oa>a || (oa==a && o.seed>_f.seed)){lead=false;break;}
+        if(o.pulse<.2)hot=max(hot,1-o.pulse/.2);}
+    if(_g){fm_pb();if(lead){fm_ring(cx,cy,_f.R,R[2],(.4+.4*hot)*a);fm_ring(cx,cy,_f.R-1,R[3],.35*a);}
         for(var i=0;i<array_length(_f.bolts);i++){var b=_f.bolts[i],u=b.age/.22;fm_ring(b.x,b.y,4+u*14,R[0],1-u);fm_ring(b.x,b.y,5+u*14,R[2],.7*(1-u));}
         fm_pe();}
     if(!_up)return;
     var hy=cy-C.cloud_h+round(sin(_t*1.7)*2);
-    if(_w3)w3_up(cx,cy);fm_glow(cx,hy+4,30,R[1],(.12+.5*hot)*a);fm_pb();
-    var B=[[-18,2,9],[-7,-4,12],[7,-3,13],[19,2,9],[0,4,11]];
-    for(var i=0;i<5;i++)fm_disc(cx+B[i][0],hy+B[i][1],B[i][2],R[3],.92*a);
-    for(var i=0;i<5;i++)fm_disc(cx+B[i][0],hy+B[i][1]-2,B[i][2]-3,merge_colour(R[3],c_black,.45),.9*a);
-    for(var xx=-24;xx<=24;xx++){var yb=hy+round(8+sin(xx*.4)*2-abs(xx)*.12);fm_q(cx+xx,yb,R[hot>0 ? 0 : 2],(hot>0 ? .9 : .5)*a);if(hot>0)fm_q(cx+xx,yb-1,R[1],.8*hot*a);}
-    for(var i=0;i<6;i++){var tw=fm_h(i,sd+floor(_t*9)*.01);if(tw<.35)fm_q(cx+(fm_h(i+7,sd+floor(_t*9)*.01)-.5)*40,hy+8+tw*10,R[0],.9*a);}
-    fm_pe();
+    // K78: the cloud is the shared cloud of fine pixels (fm_cloud_px); a short glow only while it strikes
+    static B=[[-18,2,9],[-7,-4,12],[7,-3,13],[19,2,9],[0,4,11]];
+    if(lead){if(_w3)w3_up(cx,cy);if(hot>0)fm_glow(cx,hy+6,22,R[1],.3*hot*a);fm_pb();
+        fm_cloud_px(cx,hy,B,90,5,_t,a,hot);
+        fm_pe();}
     for(var i=0;i<array_length(_f.bolts);i++){var b=_f.bolts[i],u=b.age/.22,ba=1-u;
         fm_rg_bolt(cx+clamp(b.x-cx,-16,16),cy,C.cloud_h-10,b.x,b.y,10,R,sd+b.s+floor(_t*20)*.1,ba,_w3);
         if(_w3)w3_up(b.x,b.y);fm_glow(b.x,b.y-12,18,R[1],.6*ba);fm_pb();fm_gs_star(b.x,b.y-12,R,u);fm_pe();}
