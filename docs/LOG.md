@@ -4,6 +4,11 @@ updated: 2026-12-20
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-20 · Claude · K81 Godot: verdeckte Heldin scheint durch
+- Nutzer: „Umriss bauen“. Neu `godot/shaders/figure_ghost.gdshader`, zweite Tafel der Heldin in `world_view.gd`, `figure_batch.gd`: Wo Gegner oder Wände sie verdecken, scheint ihre Gestalt durch, mit heller Linie; Geschosse und Effekte bleiben darüber.
+- Drei Fassungen verglichen (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`), gebaut ist B „Gestalt und Linie“ ([[DECISIONS]], [[Kampf & Begegnungen]] 8, [[Godot-Fassung]], [[Bugs & Ideen]]).
+- Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS; `visual-qa` einmal (kein klarer Fehler, zwei Beobachtungen in [[Bugs & Ideen]]). Unverdeckt ändert sich kein Bildpunkt (Vergleich zweier Aufnahmen), kein Flimmern in einer Folge von 24 Schritten.
+
 ### 2026-12-20 · Claude · K81 Godot Paket 1: ein ganzer Lauf
 - Effekte auf Fassung A „Glutkern“ festgelegt, B und C samt Tasten `1` `2` `3` entfernt (eigener Commit); gebogene Luft nur bei großen Treffern ([[DECISIONS]], [[Fähigkeiten, VFX & Audio]] 3).
 - `godot/`: ganzer Versunkener Tempel (`import_assets.py`, `stage_builder.gd`, `world_map.gd`, `nav.gd`), Samurai vollständig (`hero.gd`, `heavy.gd`), alle Gegnerarten und Wellen (`horde.gd`, `population.gd`, `shots.gd`, `zones.gd`), Erfahrung, Stufen, Fundstücke (`progress.gd`, `pickups.gd`), HUD und Fenster (`scripts/ui/`), Effekte (`fx.gd`, `fx_kit.gd`, neue Shader), selbst spielender Lauf (`bot.gd` statt `demo.gd`), `main.gd`, `sim.gd`.

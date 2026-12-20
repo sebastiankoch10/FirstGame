@@ -15,7 +15,8 @@ agent: Claude
 - **Spielen:** `godot/Spiel starten.cmd`; WASD, Pfeile oder gehaltene Maustaste laufen, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an und aus.
 - **Tests:** `python tests/tools/godot/run.py test` (Logik ohne Fenster), `import` nach neuen Dateien unter `godot/assets/`. Stand 20.12.: Logik 184 PASS, Import PASS, `docs` PASS, ganzer Lauf von 30 Minuten (`run_tests.gd -- long`, rund 10 Minuten Rechenzeit) 7 PASS. Messung der fünf Regeln und förmlicher Lasttest NOT RUN (Paket 7).
 - **Aufnahmen stören nicht mehr (Nutzer 20.12.):** `run.py shot | record | frames` laufen in einem Fenster außerhalb des sichtbaren Bereichs ohne Fokus; `--front` zeigt es. Godot für Tests nie direkt mit sichtbarem Fenster starten.
-- **Offen:** [[Bugs & Ideen]] „K81 Godot, offen nach Paket 1“. Am wichtigsten: Die Heldin ist in der dichten Horde kaum zu finden; mit nur dem Feuerball ist der Lauf ab etwa Minute 5 deutlich härter als die Vorlage mit vollem Build.
+- **Nachtrag 20.12. (Nutzer: „Umriss bauen“):** Die verdeckte Heldin scheint durch Gegner und Wände, mit heller Linie (Fassung B; Vergleich der drei Fassungen: `FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`). Nicht abgenommen.
+- **Offen:** [[Bugs & Ideen]] „K81 Godot, offen nach Paket 1“. Am wichtigsten: Mit nur dem Feuerball ist der Lauf ab etwa Minute 5 deutlich härter als die Vorlage mit vollem Build.
 
 ## GameMaker (Vorlage, unverändert spielbar)
 - Wird nur noch auf ausdrücklichen Auftrag geändert. Stand K78 Teile 1, 2, 3, 5 (20.12.), nicht abgenommen; offene GameMaker-Punkte entfallen, sobald ihr Gegenstück in Godot steht → [[Roadmap & Vertical Slice]], [[Bugs & Ideen]].
@@ -29,4 +30,4 @@ agent: Claude
 - `objects/ObjectSpawner/Step_0.gml`, `QA/data/*.json`, `tests/reports/*.json`, `.cache/`, mehrere unversionierte Ordner unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py`.
 
 ## Offen (Information)
-- Nur der Nutzer: Start von Paket 2, die drei Halte, Abnahme von Paket 1, Sichtbarkeit der Heldin, Schwierigkeit bis Paket 2, ob die Hintergrund-Regel für Aufnahmen in `AGENTS.md` soll, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Löschen von GameMaker-Teilen.
+- Nur der Nutzer: Start von Paket 2, die drei Halte, Abnahme von Paket 1 und der durchscheinenden Heldin (Fassung A, B oder C), Schwierigkeit bis Paket 2, ob die Hintergrund-Regel für Aufnahmen in `AGENTS.md` soll, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Löschen von GameMaker-Teilen.

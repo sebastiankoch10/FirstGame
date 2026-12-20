@@ -4,6 +4,7 @@ extends MultiMeshInstance3D
 ## The picture of every figure is a cell of the atlas written by tests/tools/godot/import_assets.py.
 
 const SHADER := preload("res://shaders/figure.gdshader")
+const GHOST := preload("res://shaders/figure_ghost.gdshader")      # the hero where something hides her
 
 var meta := {}
 var anims := {}
@@ -11,14 +12,16 @@ var five_dirs := false
 var capacity := 0
 var n := 0
 
-func setup(actor: String, cap: int) -> void:
+func setup(actor: String, cap: int, shader: Shader = SHADER) -> void:
 	capacity = cap
 	var f := FileAccess.open("res://assets/figures/%s.json" % actor, FileAccess.READ)
 	meta = JSON.parse_string(f.get_as_text())
 	anims = meta["anims"]
 	five_dirs = (meta["dirs"] as Array).size() == 5
 	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
+	mat.shader = shader
+	if shader == GHOST:
+		mat.render_priority = -1       # before effects and hostile shots: those stay readable on top of her
 	mat.set_shader_parameter("atlas", load("res://assets/figures/%s.png" % actor))
 	mat.set_shader_parameter("cell", Vector2(meta["cell"][0], meta["cell"][1]))
 	mat.set_shader_parameter("origin", Vector2(meta["origin"][0], meta["origin"][1]))

@@ -21,6 +21,7 @@ const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.1
 
 var sim: Sim
 var hero_batch := FigureBatch.new()
+var hero_ghost := FigureBatch.new()      # her figure and a pale line where enemies or walls cover her
 var batches: Array = []           # one per enemy kind
 var tables: Array = []            # per kind: pose cells by action and facing
 var blobs := MultiMeshInstance3D.new()
@@ -62,6 +63,8 @@ func setup(s: Sim) -> void:
 		tables.append(b.table(ACTIONS))
 		add_child(b)
 	add_child(hero_batch)
+	hero_ghost.setup("samurai", 1, FigureBatch.GHOST)
+	add_child(hero_ghost)
 	blobs.multimesh = _flat_multimesh(BLOB, 360, -2, false)
 	add_child(blobs)
 	var area_mat := ShaderMaterial.new()
@@ -278,6 +281,9 @@ func _hero(dt: float) -> int:
 		_step_at = hero.travel
 		ripple(hero.x, hero.y, 0.22)
 	hero_batch.end()
+	hero_ghost.begin()
+	hero_ghost.add(pos, frame, flip, 0.0, hero.jump_height)
+	hero_ghost.end()
 	var shrink := 1.0 - 0.45 * clampf(hero.jump_height / Hero.JUMP_HEIGHT, 0.0, 1.0)
 	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(0.62 * shrink, 1, 0.3 * shrink)), U.to3(hero.x, hero.y, hh + 1.2)))
 	mm.set_instance_color(0, Color(1, 1, 1, shrink))
