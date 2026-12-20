@@ -29,7 +29,7 @@ def main():
              f'/of={work/"game/FirstGame"}',f'--tf={work/"FirstGame.zip"}','--','Windows','PackageZip']
     with gamemaker_machine_operation('production-build',ROOT):
         with (work/'build.log').open('w',encoding='utf-8') as log:
-            result=subprocess.run(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,timeout=120)
+            result=subprocess.run(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,timeout=1200) # a full build takes about 4 min since K75
     log=(work/'build.log').read_text(encoding='utf-8',errors='replace')
     exe=work/'game/FirstGame.exe'
     compiled='Final Compile finished.' in log and exe.is_file() and (work/'game/data.win').is_file()

@@ -1,8 +1,14 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
+
+- **2026-12-20 · Bosse wie in FFXIV (Nutzer, K79):** fester Ablauf je Boss statt zufälliger Auswahl von 3/6/9 Fähigkeiten je Lauf (30.11., Nutzer: „kann raus“), Vernichtungsangriff, Namensleiste, keine Horde bei den großen Bossen; bei Minibossen läuft sie weiter. Grund: lernbare Kämpfe wie in einem Raid. [[Boss-Design]] E5.
+- **2026-12-20 · Ein Talentnetz für alle Klassen (Nutzer, K80):** ersetzt das Netz je Klasse vom 15.12. und dessen Regel „keine Schlüsselknoten mit Nachteil“. Aufbau und Bedienung wie Path of Exile 2, Inhalte eigen. [[Progression & Builds]].
+- **2026-12-20 · Effekte aus feinen Pixeln (Nutzer, K78):** Effekte huschen als feine Pixel nach ihrem Element und verfliegen schnell, nach dem Aufprall schnell weg; nur das Bild ändert sich, Spielwerte bleiben. Grund: Spieltest, der Bildschirm war so voll, dass man nichts mehr sah. [[Fähigkeiten, VFX & Audio]] 3.
+- **2026-12-20 · Claude gestaltet alles für K78–K80 (Nutzer):** auch die Symbole der Fähigkeiten, die sonst Codex macht; zu allem zuerst Konzeptbilder. Die übrigen Regeln der Arbeitsteilung gelten weiter.
+- **2026-12-20 · Autoshoot bleibt, Räume mit Ausgängen später (Nutzer):** Die automatischen Angriffe bleiben. Räume mit Ausgängen nach Art von Path of Exile 2 und ein Balancing nach Art von Hades sind Ideen für später ([[Bugs & Ideen]] Ideen).
 
 - **2026-12-19 · K77 Schritte am Boden (Nutzer):** Nur für die klassische Samurai und die neue Arkanistin mit Fuchs; die übrigen Figuren behalten ihre bisherige Wiedergabe (Nutzer: „Das heißt nicht, dass wir es bei allen anderen auch machen“). Für diesen Auftrag macht Claude alles selbst, auch das sonst Codex vorbehaltene Gestaltete (Nutzer: „kein Codex“).
 - **2026-12-19 · K77 Ausrichten statt Neuzeichnen (Claude):** Ursache des Gleitens war vor allem die Lieferung: Jedes Bild war an seinen Füßen ausgerichtet, also stand ein einzelner Standfuß immer am Ursprung und glitt mit der Figur, während der Körper bis zu 50 Welteinheiten hin und her sprang. Statt die Bögen neu zu zeichnen, richtet `tests/tools/characters/step_sync.py` jedes Geh- und Laufbild am Oberkörper aus (Median, den lange Waffen kaum verschieben), misst die Schrittlänge in der Seitenansicht und glättet den Rest mit höchstens 4 % der Figurenhöhe Versatz. Die klassische Samurai behält ihre Ausrichtung am Kopf aus dem Import, weil ein Körperbezug dort den Kopf wackeln ließ (Pferdeschwanz und Umhang ziehen den Median); ihre Laufbilder sind dieselben wie ihre Gehbilder, beide bekommen dieselbe gemessene Schrittlänge, auch wenn der Takt dadurch schneller wird als bisher (Füße am Boden gehen vor).

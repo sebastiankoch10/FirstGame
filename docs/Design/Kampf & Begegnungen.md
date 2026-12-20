@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-19
+updated: 2026-12-20
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -359,6 +359,8 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
   - **Töne:** Krit, Kill und Elite-Kill klingen verschieden, schnelles Aufsammeln steigt leicht in der Tonhöhe; nur echte Aufnahmen (K63).
   - **Treffer am Spieler:** ein roter Bogen am Bildrand zeigt die Richtung des Treffers; bei wenig Leben pulsiert der Bildrand rot, dazu ein Herzschlag, wenn es eine passende Aufnahme gibt.
   - **Schadenszahlen** in der Schrift der Oberfläche (K75): Krits größer und bernsteinfarben, Elementschaden in der Farbe des Elements, in der Horde zusammengefasst; Einstellung „Schadenszahlen: Alle / Zusammengefasst / Aus“. **Gegnerleisten** schmal, dunkel gerahmt, mit goldener Spur des gerade verlorenen Lebens.
+  - **Heilzahlen (Nutzer 20.12.2026, K78):** Jede Heilung des Spielers zeigt eine grüne Zahl über der Figur, ob aus einer Fähigkeit (Gnadenwoge), einem Talent (Kriegeratem) oder der Ausrüstung. Kurz aufeinander folgende Heilungen werden zu einer Zahl zusammengefasst; die Einstellung der Schadenszahlen gilt mit.
+  - **Buffs und Debuffs (Nutzer 20.12.2026, K78, wie in WoW):** oben rechts eine Reihe Symbole für alles, was gerade auf den Spieler wirkt: zeitlich begrenzte mit ablaufender Zeit und Stapelzahl, dauerhafte aus Talenten und Ausrüstung (z. B. Kriegeratem) ohne Uhr; darunter Debuffs rot umrandet (Brennen, Verlangsamung, Markierungen eines Bosses). In der Pause erklärt ein Hinweis jedes Symbol.
 - **Der Spieler** bekommt beim eigenen Treffer klares rotes Feedback. Ist: Trefferblitz und HUD. **Soll seit 09.12.2026 (Nutzer):** Die Figur blinkt rot, so lange wie ihre Unverwundbarkeit oder länger, dazu ein eigener Trefferton.
 
 ## 10. Weltverlauf eines Levels (Dynamic World Progression, Nutzerauftrag 27.11.2026)
@@ -381,7 +383,7 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
   - **Die Zone selbst ist nichts zum Ausweichen** (Nutzerauftrag 29.11., ersetzt die Dornenausbrüche): Im Nebel zehrt nach kurzer Schonfrist ein gleichmäßiger Verlust am Leben. Keine Einzelangriffe, nichts zu lesen.
   - **Der Nebel kommt von außen (Nutzerauftrag 01.12.2026 nach dem eigenen Spielen; vorher lag er sofort überall außerhalb eines Tals am Weg):** Er rückt Schicht für Schicht vom Rand des Walds zum Tempel vor und erreicht den Hof in etwa einer Minute; wer zum Tempel läuft, bleibt vor ihm. Die Bäume schließen dagegen viel schneller (etwa 20 s), immer außerhalb des Bildes.
 - **Bewegungsdruck:** Die Welt treibt vorwärts und nervt nicht. Druck entsteht aus Wegeführung und Zone, ergänzend aus Gegnern.
-- **Aufbau zum Endboss:** Der Miniboss vor dem Endboss wartet am Bossort und erscheint, wenn der Spieler ankommt; danach hält die Horde den Hof bis zum Endboss (Nutzerentscheidung 29.11.).
+- **Aufbau zum Endboss:** Der Miniboss vor dem Endboss wartet am Bossort und erscheint, wenn der Spieler ankommt; danach hält die Horde den Hof bis zum Endboss (Nutzerentscheidung 29.11.). **Seit 20.12.2026 (Nutzer, K79):** Bei den großen Bossen (Minute 10, 20 und 30) verschwindet die Horde mit dem Bossbeginn und kommt erst danach wieder ([[Boss-Design]] E5); bei Minibossen läuft sie weiter.
 
 **IMPLEMENTED (Ist seit 27.11., seit 09.12. nur die 3D-Level, `scripts/world_progression`; Dateien und Funktionen in [[Level & Welten]])**
 - **Beginn (seit 29.11.):** Bei 25:00 schließt sich das Level sofort. Läuft dann noch ein Bosskampf, wird er zuerst beendet. Der Miniboss der Minute 25 erscheint erst im Bossplatz.

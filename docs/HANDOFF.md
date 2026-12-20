@@ -1,11 +1,15 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-19
+updated: 2026-12-20
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 19.12.2026** · Branch `entwicklung` · K77 umgesetzt, Absturz beim Sternenstoß behoben
+**Zuletzt dran: Claude, 20.12.2026** · Branch `entwicklung` · Plan K78–K80 abgenickt, nächster Auftrag K78 in einer neuen Sitzung
+
+## Nächste Aufträge K78–K80 (Nutzer 20.12., Plan abgenickt, nichts gebaut)
+- K78 Anzeige und Effekte (Heilzahlen, Buffs und Debuffs, Effekte aus feinen Pixeln, neue Symbole, Ruckeln), K79 Bosse wie in FFXIV, K80 Talentbaum wie in Path of Exile 2 → [[Roadmap & Vertical Slice]] K78–K80. Claude gestaltet alles, auch die Symbole, zu allem zuerst Konzeptbilder (Nutzer).
+- Eigenständige Fassung zum Spielen ohne GameMaker (Stand 20.12., Commit 69d2ae59a): `output/production-build/20261220-122646/game/FirstGame.exe` (`tests/tools/build_production.py`).
 
 ## Sternengärtnerin in 3D (Codex, 19.12.)
 - Eine eigenständige Studie zum neueren Arkanistin-Skin mit Fuchs. [Vorschau](../FirstGame_ArtPack/characters/sternengaertnerin_3d_2026-12/index.html) lokal im Browser öffnen. Film, GLB und Prüfumfang unter [[Charaktergrafik]]. Stilfreigabe offen, kein Einbau ins Spiel.
@@ -27,13 +31,10 @@ agent: Claude
 - Baukasten `scripts/ui_kit`, HUD nach Konzept B, alle Menüs nach C, Spiel dahinter weichgezeichnet → [[UI, HUD & Menüs]]. Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel → [[Bugs & Ideen]] K75.
 - 19.12.: Bildrate nach dem ersten Kampf behoben (`uk_fill` schaltete Mipmaps um), Absturz beim Zeichnen des Samurai behoben, Weg nach unten mit Pfeil, Schrift und Ring (K73).
 
-## Aufträge K70–K74 (umgesetzt 18.12., je Offenes in [[Bugs & Ideen]])
-- K70 Kampf und Anzeige, K71 Elemente und Ausrüstung, K72 Reaktionen und Fusionen, K73 Karten und Etagen ([[Karten & Etagen]]), K74 Musik und Fortsetzen ([[Spielstände & Titelmenü]]).
-
 ## Push
 - `entwicklung` ist seit mehreren Aufträgen nicht gepusht (auch Codex' Commits, wegen seines Lasttests). Der Nutzer hat auf die Frage nach dem Push noch nicht geantwortet: nicht pushen, bis er es sagt.
 
 ## Offen (Information)
 - Nur der Nutzer: Abnahmen (Druckwellen 3D, Testraum, Talentnetz, K67, Figuren K65, Klänge K63 und K76, Musik K74, Burg Nebelgrat, Drache 3D, Formen K62, Hydra, Fähigkeiten von Codex), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Talentpunkte im Testmodus, Stufenkurve des Bosstests).
-- Leistung: [[Bugs & Ideen]] K61 (Profil 19.12.: Elementwolken, 3D-Figuren, Gegnerschritt, HUD) und K68; Plan dazu wartet auf den Nutzer. YYC laut Nutzer später.
+- Leistung: [[Bugs & Ideen]] K61 (Profil 19.12.) und K68; Abbau ist Teil von K78. YYC laut Nutzer später. K70–K74 umgesetzt 18.12., Offenes je in [[Bugs & Ideen]].
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.

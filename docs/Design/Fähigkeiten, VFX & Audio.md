@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-18
+updated: 2026-12-20
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -184,6 +184,14 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - **Leuchten und Licht etwa halbiert** (Leuchtscheiben und Lichtquellen eigener Angriffe, Radius vier Fünftel).
   - Der Wirbelsturm des Klingenwirbels bleibt niedrig. Die Klingen haben eine schmale Spur. Die Frostlanze ist einen Pixel schmaler.
   - **Trefferflächen bleiben unverändert** (G12). Eigene Wirbel und Sog in eigenen Farben (Farbregel [[Visuelles Leitbild & Animation]] 8.2; bisher teils in der Gegnerfarbe).
+
+### Feine Pixel statt Flächen (Nutzer 20.12.2026, K78)
+- **Anlass:** Spieltest 20.12. (Bild mit Fusion Sonnenfeuer, Feuerstern und Gewitterwolke): Der Bildschirm ist so voll, dass man nichts mehr sieht, und Zauber bleiben zu lange stehen.
+- **Soll für alle Fähigkeiten:** Effekte bestehen vor allem aus feinen Pixeln (Pixelregen, Pixelwolken, Schwärme), die sich nach ihrem Element bewegen, huschen und schnell verfliegen. Dezente, leichte Formen helfen nur nach, damit es fülliger wirkt. Keine großen deckenden Flächen oder Polygone.
+- **Nach dem Aufprall** verschwindet das Bild schnell (Richtwert eine Viertelsekunde); was länger wirkt, etwa brennender Boden, bleibt nur schwach sichtbar.
+- **Nur das Bild ändert sich:** Radius, Dauer und Schaden bleiben (Nutzer: „nur das Bild soll kürzer gehen“). G6 gilt weiter; die Reichweite zeigt ein feiner Rand.
+- **Technik:** eine gemeinsame Pixeltechnik je Element für alle Formen (Bausteine aus [[Techniken & Farben]]) statt Einzellösungen je Fähigkeit. Claude gestaltet sie, zu allem vorher Konzeptbilder (Nutzer 20.12.2026).
+- **Zuerst:** Feuerstern, Gewitterwolke, Fusion Sonnenfeuer und die Flächen, die eine Aufnahme in voller Horde als die deckendsten zeigt.
 
 ## 4. Visuelle Progression und Power Scaling
 

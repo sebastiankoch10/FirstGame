@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-17
+updated: 2026-12-20
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -351,6 +351,18 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   3. Geschriebener Kampf, Endboss von Level 3, Boss-Suite mit Ausweich-Orakel, Aufnahme, Doku.
 - **Status:** Teil 1 umgesetzt 07.12. (Figur, Hälse, Becken, Kamera, Trefferflächen, Testraum und Testmodus). Teil 2 umgesetzt 07.12. (Arena mit Flut, acht Mechaniken als 3D-Körper mit eigenen Tönen; bis Teil 3 wählt der gemeinsame Bossablauf sie der Reihe nach), technisch geprüft, nicht abgenommen. Teil 3 umgesetzt 08.12. (geschriebener Kampf, Endboss von Level 3, Arena-Regel, Boss-Suite mit Ausweich-Orakel), technisch geprüft, nicht abgenommen ([[Bosse]]).
 
+## E5 – Bosse wie in Final Fantasy XIV (Nutzer 20.12.2026, K79; Soll, noch nicht gebaut)
+- **Auftrag:** Alle Hauptbosse werden überarbeitet, außer der Hydra (Nutzer: „kommt schon nah dran“). Der Drache (Aschenflügel) behält seine Fähigkeiten, läuft aber nach festem Ablauf. Jeder Punkt des Vorschlags gilt (Nutzer: „jeden Punkt davon möchte ich, dass du den so übernimmst und umsetzt“).
+- **Fester Ablauf:** Jeder Boss folgt bei jedem Versuch demselben Drehbuch mit Phasen und Übergängen. Spätere Begegnungen verlängern das Drehbuch, statt zufällig mehr Fähigkeiten zu ziehen.
+- **Vernichtungsangriff:** am Ende des Drehbuchs; lebt der Boss dann noch, ist der Versuch vorbei. Der Build muss genug Schaden machen.
+- **Namensleiste:** Über dem Boss läuft eine Leiste mit dem Namen der kommenden Mechanik. Die Attacke kündigt sich weiter selbst an (B2); die Leiste kommt hinzu.
+- **Baukasten der Mechaniken, kombinierbar:** Kreis, Ring, Kegel, Linie und Kreuz (vorhanden), dazu Türme (darin stehen), Blick (wegschauen), Markierungen auf dem Spieler, Rückstoß, den man zum Entkommen nutzen muss, und zwei Hinweise, die erst zusammen die sichere Stelle zeigen.
+- **Keine Horde bei den großen Bossen (Minute 10, 20 und 30):** Mit dem Bossbeginn verschwinden die Gegner, und es kommen keine nach; Zusatzgegner nur, wenn das Drehbuch sie vorsieht. Danach läuft die Horde weiter; Uhr und Zeitmarken bleiben. **Minibosse:** ebenfalls fester Ablauf und Namensleiste, nur kürzer; bei ihnen läuft die Horde weiter (Nutzer).
+- **Länge und Inszenierung:** Endbosse 5–10 Minuten in 3–4 Phasen; die Arena verändert sich, die vorhandene Musik steigert sich je Phase. Lebenspunkte und Zeitpunkt des Vernichtungsangriffs legt der Agent fest (Nutzer: „wie du willst“) und prüft sie mit den Bot-Simulationen.
+- **Hydra:** behält ihre Mechaniken; sie bekommt die Namensleiste, keine Horde und einen festen Ablauf ihrer jetzigen Mechaniken (Nutzer).
+- **Gestaltung:** Claude gestaltet alles für den Auftrag, auch die Marker der neuen Mechaniken; zu allem zuerst Konzeptbilder (Nutzer 20.12.2026).
+- **Ersetzt:** die zufällige Auswahl von 3, 6 bzw. 9 Fähigkeiten je Lauf (30.11.; Nutzer: „kann raus“) und die Horde während der großen Bosse.
+
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 
 - Es soll regelmäßig Positionsdruck geben (Strahl blockiert eine Seite, Bodenexplosion bedroht den Standort, ~~eine zweite Warnung markiert die nächste Gefahr~~ die Vorzeichen der nächsten Gefahr bauen sich schon auf).
@@ -372,7 +384,6 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   Das ergibt eine eigene Choreografie, keine zwei unabhängigen Gegner.
 - **Sumpfbehemoth:** Flächenkontrolle durch nacheinander hervortretende Wurzeln, Giftflächen, die den Raum verkleinern, Säurefelder mit wechselnden Zwischenräumen, Schockwellen mit begrenzten sicheren Bereichen, kurz aufeinanderfolgende Pilzexplosionen und eine große Sumpfwelle. Weit entfernte Spieler erreicht er über gezielte Bodenattacken und eine seltene Aufholbewegung.
 
-**Übergang bis zur Überarbeitung der Bosse (Nutzer 30.11.2026):** Jeder Hauptboss zieht je Lauf zufällig 3, 6 bzw. 9 seiner neun Fähigkeiten (Stufe nach Begegnung), statt immer 1–3 bzw. 1–6. Hintergrund der Staffel 3/6/9: Ursprünglich sollte jeder der drei Bosse zu jedem Zeitpunkt kommen können. Der Drache wird zuerst ausgearbeitet und setzt den Qualitätsmaßstab für die übrigen; danach bekommen alle Bosse eigene Effekte wie der Drache (B2). Fähigkeiten, Attacken und Gegner entwirft der Nutzer einzeln neu. Die Geschoss-Bögen des ArtPacks (Eislanze, Feuerprojektil, Sporensamen) sind dafür nicht vorgesehen, höchstens Platzhalter, wo eine Fähigkeit sonst nichts hat.
 **Ein Boss-Ablauf (Nutzer 30.11.2026, umgesetzt 01.12.):** Der Drache ist ein Boss wie die anderen; sein eigener Ablauf ist mit dem der übrigen Hauptbosse zusammengelegt (`boss_encounter_step`, [[Bosse]]). Das Modell aus Teilen und die grüne Umfärbung bleiben. Neue Bosse bringen nur ihre eigenen Attacken, Uhren und Bewegungen mit.
 **Bossfolge je Level (Nutzer 17.12.2026: „verteile die bosse so, das überall jeder boss nur einmal vorkommt“):** Jedes Level hat drei verschiedene Hauptbosse, und jeder der neun Hauptbosse ist in genau einem Level Endboss: Level 1 Drache, 2 Seidenkönigin, 3 Hydra, 4 Glasheilige, 5 Grabastronom, 6 Aschebraut, 7 Maskenprozession, 8 Sumpfbehemoth, 9 Zwillingshexen. In Minute 20 kehrt meist der Endboss des Levels davor zurück; Behemoth und Hexen eröffnen die ersten Level. Die Hydra bleibt im Versunkenen Tempel, weil ihr Kampf an dessen Halle gebunden ist. Drache und die fünf Endkämpfe aus K64 spielen in Minute 10 und 20 nur 3 bzw. 6 Fähigkeiten aus ihrer Rotation, den geschriebenen Kampf nur als Endboss. Folge je Level in [[Bosskatalog]], Daten `bosses` in `campaign_config`. Ersetzt die feste Folge vom 28.11. und „die ersten beiden Hauptbosse bleiben überall Behemoth und Hexen“ (14.12.).
 
