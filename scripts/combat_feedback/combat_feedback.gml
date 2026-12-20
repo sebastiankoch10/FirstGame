@@ -146,6 +146,7 @@ function damage_number_add(_target,_amount,_sid,_status=false,_crit=false) {
 /// K76: the damage numbers in the GUI over their place in the world, in the number face of the kit (UKF_NUM, with an
 /// outline): crits larger and amber, a number swells a moment when it starts or grows. hud_draw calls it before the HUD.
 function damage_numbers_draw() {
+    heal_numbers_draw(); // K78: the green numbers of the hero's heals
     var L=global.damage_labels,n=array_length(L);if(n==0)return;
     var w3=w3_on(),k=display_get_gui_height()/VIEW_H,S=map_marker_screen(),H=S.hole;
     uk_begin(true);
@@ -155,6 +156,51 @@ function damage_numbers_draw() {
         var gy=q[1]+(w3 ? (h-d.fy)*k : 0);if(gy<S.t || (q[0]>=H.x0 && gy<=H.y1))continue; // not under the time, the boss bar or the minimap
         var a=min(1,(.7-d.age)*4),px=(d.crit ? 22 : (d.status ? 12 : 15))*(1+.35*d.pop*d.pop);
         uk_textm(q[0],gy,uk_num(d.amount,(d.amount<1 || d.status) ? 1 : 0),UKF_NUM,px,d.color,a,1); // decimal comma like the rest of the UI
+    }
+    uk_end();
+}
+#macro HEAL_SUM .5       // "Zusammengefasst": heals within this time add into one green number (K78)
+#macro HEAL_COL $7AE35B  // green of a heal number (GameMaker BGR: #5BE37A)
+#macro HEAL_Y 54         // a heal number starts this far above the hero's feet
+/// K78: every heal of the hero shows a green number over the figure, whatever gave it (ability, talent, equipment,
+/// potion). The step watches the hero's life and shows what it rose by, so no source is missed. No heal: a rise that
+/// only follows a larger maximum (bonus life of talents and equipment), the life of a new run and a life given back
+/// after a fall. Parts below one point collect until they make a whole one (slow regeneration).
+function heal_numbers_step(_dt) {
+    if(!variable_global_exists("heal_labels"))global.heal_labels=[];
+    var L=global.heal_labels,pl=ObjectPlayer,have=instance_exists(pl);
+    for(var i=array_length(L)-1;i>=0;i--){var l=L[i];l.age+=_dt;l.pop=max(0,l.pop-_dt/.14);if(l.age>=.7){array_delete(L,i,1);continue;}
+        if(have){l.x=pl.x;l.fy=pl.y;}} // the number stays with the hero
+    if(!have)return;
+    var token=variable_global_exists("run_token") ? global.run_token : 0;
+    if(!variable_instance_exists(pl,"heal_token") || pl.heal_token!=token){pl.heal_seen=pl.hp;pl.heal_seen_max=pl.max_hp;pl.heal_part=0;pl.heal_token=token;return;}
+    var up=pl.hp-pl.heal_seen,grown=max(0,pl.max_hp-pl.heal_seen_max),fallen=pl.heal_seen<=0;
+    pl.heal_seen=pl.hp;pl.heal_seen_max=pl.max_hp;
+    if(up<=grown || fallen || pl.hp<=0)return;
+    pl.heal_part+=up-grown;if(pl.heal_part<1)return;
+    var whole=floor(pl.heal_part);pl.heal_part-=whole;heal_number_add(whole);
+}
+/// One heal number over the hero. The setting "Schadenszahlen" holds for it too: summed up (default) heals within
+/// HEAL_SUM s grow one number, "Alle" gives each heal its own line, "Aus" shows none.
+function heal_number_add(_amount) {
+    if(!variable_global_exists("heal_labels"))global.heal_labels=[];
+    var mode=gf_dmg_mode(),L=global.heal_labels,pl=ObjectPlayer;if(mode==2 || _amount<=0 || !instance_exists(pl))return;
+    var row=0;
+    for(var i=array_length(L)-1;i>=0;i--){var l=L[i];
+        if(mode==1 && l.age<HEAL_SUM){l.amount+=_amount;l.pop=1;return;}
+        if(l.age<.3)row=max(row,l.row+1);} // "Alle": a heal right after another stands one line higher
+    if(array_length(L)>=12)array_delete(L,0,1);
+    array_push(L,{amount:_amount,x:pl.x,fy:pl.y,row:row mod 3,age:0,pop:1});
+}
+/// The heal numbers in the GUI (damage_numbers_draw): green, with a plus, in the number face of the kit.
+function heal_numbers_draw() {
+    if(!variable_global_exists("heal_labels"))return;
+    var L=global.heal_labels,n=array_length(L);if(n==0)return;
+    var w3=w3_on(),k=display_get_gui_height()/VIEW_H;
+    uk_begin(true);
+    for(var i=0;i<n;i++) {
+        var d=L[i],up=HEAL_Y+d.row*DMG_LINE+d.age*DMG_RISE,q=map_marker_gui(d.x,w3 ? d.fy : d.fy-up);if(!q[2])continue;
+        uk_textm(q[0],q[1]-(w3 ? up*k : 0),"+"+uk_num(d.amount,0),UKF_NUM,17*(1+.35*d.pop*d.pop),HEAL_COL,min(1,(.7-d.age)*4),1);
     }
     uk_end();
 }
@@ -169,6 +215,7 @@ function impact_add(_x,_y,_kind,_direction=0) {
     array_push(global.impact_fx,{x:_x,y:_y,kind:_kind,dir:_direction,age:0});
 }
 function feedback_step(_dt) {
+    heal_numbers_step(_dt); // K78: green numbers for every heal of the hero
     for(var i=array_length(global.impact_fx)-1;i>=0;i--) {global.impact_fx[i].age+=_dt;if(global.impact_fx[i].age>=0.22)array_delete(global.impact_fx,i,1);}
     for(var i=array_length(global.damage_labels)-1;i>=0;i--) {var l=global.damage_labels[i];l.age+=_dt;l.pop=max(0,l.pop-_dt/.14);if(l.age>=0.7)array_delete(global.damage_labels,i,1);}
 }

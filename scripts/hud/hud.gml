@@ -376,6 +376,7 @@ function hud_draw() {
     var hovered=hud_icons_draw(ui,S);
     hud_globe_draw(ui);hud_orbs_draw(ui);
     hud_time_draw(ui);hud_boss_draw();hud_minimap();dmeter_hud_draw(); // damage meter top left (K70)
+    buff_hud_draw(); // K78: buffs and debuffs left of the map (scripts/buffs)
     talent_hud_draw();hud_orb_tip(ui);
     uk_end();
     hud_cheat_draw();map_marker_hud_draw();move_ready_draw();hc_marks_draw();dwp_goal_arrow_draw(); // K76: the arc of the roll (gameplay_polish), usable things and the boss gate (hud_cues, world_progression)

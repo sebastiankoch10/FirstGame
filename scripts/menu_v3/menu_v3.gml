@@ -149,6 +149,7 @@ function mv3_status_draw(_L) {
     var hw=min(300,_L.aw*.27),gx=_L.ax+hw+12,gw=_L.aw-hw-12,t=run_totals();
     mv3_hero_card(_L.ax,_L.ay,hw,_L.ah);
     mv3_card(gx,_L.ay,gw,_L.ah);
+    var bhit=buff_menu_draw(_L.ax+16,_L.ay+_L.ah*.56+116,hw-32); // K78: what works on the hero (scripts/buffs); its hint is drawn last
     // damage meter (K70, user 17.12.2026: "wie in World of Warcraft dieser DPS-Meter"); before K70 seven run totals
     mv3_ribbon(gx+16,_L.ay+14,gw-32,"Schadensmesser",26);
     var M=mv3_status_meter(_L),info="Monster besiegt "+mv3_number(global.run_kills)+"   |   Auto-Hits "+mv3_number(t.auto_hits)+"   |   Erlittene Treffer "+mv3_number(t.hits_taken);
@@ -156,7 +157,7 @@ function mv3_status_draw(_L) {
     var yy=dmeter_menu_draw(M.x,M.y,M.w,M.h,dmeter_mode());
     yy=max(yy,M.y+M.h)+12;mv3_ribbon(gx+16,yy,gw-32,"Optionale Ziele",26);yy+=38;
     var p=run_progress();
-    if(!run_progress_enabled() || array_length(p.goals)==0){mv3_text(gx+34,yy,"In diesem Lauf gibt es keine optionalen Ziele.",mv3_col("ink_soft"),.95);return;}
+    if(!run_progress_enabled() || array_length(p.goals)==0){mv3_text(gx+34,yy,"In diesem Lauf gibt es keine optionalen Ziele.",mv3_col("ink_soft"),.95);buff_tip_draw(bhit);return;}
     for(var g=0;g<array_length(p.goals);g++) {
         var goal=p.goals[g];
         mv3_rect(gx+32,yy,22,22,mv3_col("card_lo"));mv3_line_rect(gx+32,yy,22,22,mv3_col("ink"));
@@ -166,6 +167,7 @@ function mv3_status_draw(_L) {
         yy+=32;
     }
     mv3_text(gx+34,yy+4,"Belohnung je Ziel: +"+string(run_progress_config().goal_xp)+" Erfahrung",mv3_col("ink_soft"),.8);
+    buff_tip_draw(bhit);
 }
 
 // ---------------------------------------------------------------- Ausruestung

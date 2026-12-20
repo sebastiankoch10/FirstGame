@@ -9,7 +9,7 @@ function reset_round()
     global.run_token=variable_global_exists("run_token") ? global.run_token+1 : 1;
     global.magnet_sequence=0;global.magnet_metrics={activations:0,collision_activations:0,swept_activations:0,marked:0,collected:0,xp:0};
     global.run_kills=0;global.run_boss_kills=0;global.progression_samples=[];global.progression_sample_index=0;
-    global.xp_earned=0;global.damage_labels=[];global.impact_fx=[];
+    global.xp_earned=0;global.damage_labels=[];global.heal_labels=[];global.impact_fx=[];
     global.sword_combo_metrics={chains:0,swings:0,finishers:0};
     spell_v2_init();global.class_effects=[];global.choice_rng=irandom(1000000000)+1;global.next_levelup_time=0;
     savegame_run_end("abort"); // a run still open (restart) counts first; no-op otherwise

@@ -141,6 +141,29 @@ function ft_controller_tick() {
             global.damage_labels=[];global.gf_dmg_lv=2;damage_number_add(dn,22,0);var dn_off=array_length(global.damage_labels)==0;
             ft_check(dn_sum1 && dn_off,"K76: summed-up damage numbers add per target, a crit stays its own amber number, Aus shows none");
             global.gf_dmg_lv=dn_mode;global.damage_labels=dn_keep;instance_destroy(dn);
+            // K78: heal numbers follow the life of the hero. Heals in quick succession grow one number, a larger maximum is
+            // no heal, "Alle" gives each heal its own number, "Aus" shows none
+            var hn_keep=variable_global_exists("heal_labels") ? global.heal_labels : [],hn_mode=gf_dmg_mode(),hn_hp=pl.hp,hn_max=pl.max_hp;
+            global.heal_labels=[];global.gf_dmg_lv=1;pl.hp=max(1,pl.max_hp-60);heal_numbers_step(1/60);heal_numbers_step(1/60);
+            pl.hp+=7;heal_numbers_step(1/60);pl.hp+=5;heal_numbers_step(1/60);
+            var hn_one=array_length(global.heal_labels)==1 && global.heal_labels[0].amount==12;
+            pl.max_hp+=10;pl.hp+=10;heal_numbers_step(1/60);var hn_grow=array_length(global.heal_labels)==1 && global.heal_labels[0].amount==12;
+            pl.max_hp=hn_max;pl.hp=max(1,pl.max_hp-60);heal_numbers_step(1/60);
+            global.heal_labels=[];global.gf_dmg_lv=0;pl.hp+=4;heal_numbers_step(1/60);pl.hp+=4;heal_numbers_step(1/60);var hn_all=array_length(global.heal_labels)==2;
+            global.heal_labels=[];global.gf_dmg_lv=2;pl.hp+=4;heal_numbers_step(1/60);var hn_off=array_length(global.heal_labels)==0;
+            ft_check(hn_one && hn_grow && hn_all && hn_off,"K78: quick heals grow one green number, a larger maximum is no heal, Alle gives each its own, Aus none (one "+string(hn_one)+", grow "+string(hn_grow)+", all "+string(hn_all)+", off "+string(hn_off)+")");
+            global.gf_dmg_lv=hn_mode;global.heal_labels=hn_keep;pl.hp=hn_hp;heal_numbers_step(1/60);
+            // K78: the list behind the buff bar: the poison of a boss is a debuff with its time left, a mark from outside
+            // carries its stacks, debuffs stand behind everything else
+            var bf_has=variable_instance_exists(pl,"boss_poison_time"),bf_pt=bf_has ? pl.boss_poison_time : 0,bf_pd=bf_has ? pl.boss_poison_dps : 0,bf_marks=variable_global_exists("buff_marks") ? global.buff_marks : [];
+            global.buff_marks=[];pl.boss_poison_time=3;pl.boss_poison_dps=4;buff_mark("ft_mark",2,"Probe","Probe","Test",4,5,3);
+            var bf_L=buff_list(),bf_poison=false,bf_mark=false,bf_order=true,bf_seen=false;
+            for(var bi=0;bi<array_length(bf_L);bi++){var bo=bf_L[bi];
+                if(bo.kind==2)bf_seen=true;else if(bf_seen)bf_order=false;
+                if(bo.key=="poison" && bo.kind==2 && bo.t>0)bf_poison=true;
+                if(bo.key=="ft_mark" && bo.kind==2 && bo.n==3 && bo.t>0)bf_mark=true;}
+            ft_check(bf_poison && bf_mark && bf_order,"K78: the buff list shows the poison of a boss and a mark from outside as debuffs behind the buffs (poison "+string(bf_poison)+", mark "+string(bf_mark)+", order "+string(bf_order)+", n "+string(array_length(bf_L))+")");
+            pl.boss_poison_time=bf_pt;pl.boss_poison_dps=bf_pd;global.buff_marks=bf_marks;
             // K4 (1.12.2026): with everything awakened the levels go on, without a choice
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];
             var lv_a=global.current_level,nx_a=global.next_levelup_time;global.next_levelup_time=0;global.xp=global.xp_needed;

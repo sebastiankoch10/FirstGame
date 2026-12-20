@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-18
+updated: 2026-12-20
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -58,6 +58,7 @@ Rang 2 unter [[Leitbild]].
 | `references` | 9 | 0 | — | **Referenz** (Konzepttafeln, u. a. Zaubermeisterin, Waldläufer, Drachenangriffe) |
 | `vfx/faehigkeiten_konzepte_2026-12` | 16 | 0 | – | **Konzeptentwürfe** des Agenten (Nutzer 12.12.2026): 15 Bögen (zehn aktive, fünf passive Formen) mit drei Vorschlägen je Fähigkeit und die Auswahlseite `auswahl.html`; erzeugt von `tests/tools/art/ability_concepts/build.py`. Kein Import; Soll [[Formen & Elemente]] 3 |
 | `ui/konzepte_k75_2026-12-18` | 13 | 0 | `tests/tools/ui/k75_concepts/build.py` | **Konzeptentwürfe** des Agenten für die neue Oberfläche (K75, Nutzer 18.12.2026): drei Versionen (A Pixel-Metall, B Dark Fantasy, C modern) je auf Kampf mit Boss, Hauptmenü und Stufenaufstieg, Auswahlseite `auswahl.html`, die drei Spielszenen darunter in `szenen/`. Importiert ist nur `szenen/title.jpg` als `spr_uk_title` (Hintergrund des Titels); Soll [[Roadmap & Vertical Slice]] K75 |
+| `ui/konzepte_k78_2026-12-20` | 22 | 0 | `tests/tools/ui/k78_concepts/` (`build.py` Buff-Leiste und Symbolstile aus `buffs.html` und `icons.html`, `pixel_sheet.py` Technikblätter, `horde_sheet.py` Vergleich in voller Horde, `glyphs.py` Zeichen der Debuffs nach `sprites/spr_buff_glyph`) | **Konzeptbilder** des Agenten für K78 (Nutzer 20.12.2026): Buff-Leiste in drei Fassungen je im HUD und in der Pause (gewählt: A), acht Fähigkeitssymbole in drei Stilen neben den heutigen (`symbole_stile.png`, Wahl offen), Effekte: Technikblätter je Element und drei Beispiele (gezeichnete Simulation), dieselbe Horde heute und in zwei Fassungen (`effekte_horde.png`, gewählt: A) und der eingebaute Stand (`effekte_horde_stand.png`); die Aufnahmen dazu in `szenen/`. |
 | `vfx/faehigkeiten_2026-12/ausgabe_01` | 20 | 0 | – | Einzelne Kampfszenen mit Galerie und Bildquellen. Kein Import. [[Formen & Elemente]] 1 |
 | `reference/octopath` (seit 26.11. abends, **nur lokal**, `.gitignore`) | 24 | 0 | — | **Fremdreferenz**: Bildschirmfotos aus Octopath Traveler als Qualitätsrichtung (seit 04.12.2026: nur Richtung, keine 1:1-Vorlage, Leitbild G10). Nie committen, nie pushen, nie ins Spiel einbinden, nichts daraus nachbauen. |
 | `heroes` | 120 | 0 | — | **Legacy** (ArtPack 0.1, Helden in 4 Richtungen) |

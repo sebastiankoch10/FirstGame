@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>K78 Buffs und Debuffs</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../fonts/Cinzel-Regular.ttf);font-weight:400}
+@font-face{font-family:Cinzel;src:url(../fonts/Cinzel-Bold.ttf);font-weight:700}
+@font-face{font-family:Alegreya;src:url(../fonts/AlegreyaSans-Medium.ttf);font-weight:500}
+@font-face{font-family:Alegreya;src:url(../fonts/AlegreyaSans-Bold.ttf);font-weight:700}
+@font-face{font-family:BarlowC;src:url(../fonts/BarlowCondensed-Bold.ttf);font-weight:700}
+@font-face{font-family:BarlowC;src:url(../fonts/BarlowCondensed-SemiBold.ttf);font-weight:600}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Alegreya;color:#d6cdb9;font-size:19px}
+#scene{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.abs{position:absolute}
+.num{font-family:BarlowC;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000}
+.cz{font-family:Cinzel;letter-spacing:.12em;text-transform:uppercase}
+/* A: squares in a row, as in WoW */
+.sq{position:relative;width:46px;height:46px;background:#060508;box-shadow:0 0 0 1px #070506,0 0 0 2px #9a773e,0 0 0 3px #070506,0 3px 8px rgba(0,0,0,.6)}
+.sq img,.sq svg.g{position:absolute;left:0;top:0;width:46px;height:46px}
+.sq.bad{box-shadow:0 0 0 1px #070506,0 0 0 3px #d2382e,0 0 0 4px #070506,0 0 14px rgba(226,58,46,.55)}
+.sq.perm{box-shadow:0 0 0 1px #070506,0 0 0 2px #5f584c,0 0 0 3px #070506}
+.sq .sweep{position:absolute;inset:0;mix-blend-mode:normal}
+.sq .st{position:absolute;right:1px;bottom:-3px;font-size:19px}
+.sq .tm{position:absolute;left:-8px;right:-8px;top:50px;text-align:center;font-size:17px;font-weight:600;color:#f0e4c4}
+.sq.bad .tm{color:#ffb4a8}
+/* B: medallions with a ring of time */
+.md{position:relative;width:52px;height:52px}
+.md svg.ring{position:absolute;left:-4px;top:-4px;width:60px;height:60px}
+.md .in{position:absolute;inset:3px;border-radius:50%;overflow:hidden;background:#060508}
+.md .in img,.md .in svg.g{position:absolute;left:-4px;top:-4px;width:54px;height:54px}
+.md .st{position:absolute;right:-5px;bottom:-6px;min-width:20px;height:20px;border-radius:10px;background:#130f14;box-shadow:0 0 0 1px #c9a45c;text-align:center;font:700 15px/20px BarlowC;color:#f6dc9a}
+.md.bad .st{box-shadow:0 0 0 1px #e2483e;color:#ffd0c8}
+.md .tm{position:absolute;left:-10px;right:-10px;top:56px;text-align:center;font-size:16px;font-weight:600;color:#f0e4c4}
+.md.perm{width:38px;height:38px;margin-top:7px;opacity:.9}
+.md.perm svg.ring{left:-3px;top:-3px;width:44px;height:44px}
+.md.perm .in img,.md.perm .in svg.g{left:-3px;top:-3px;width:38px;height:38px}
+/* C: list with names under the map */
+.ln{position:relative;height:34px;margin-bottom:6px;background:linear-gradient(90deg,rgba(15,12,17,0),rgba(15,12,17,.82) 22%,rgba(15,12,17,.9));}
+.ln .ic{position:absolute;right:0;top:0;width:34px;height:34px;background:#060508;box-shadow:0 0 0 1px #9a773e}
+.ln .ic img,.ln .ic svg.g{position:absolute;inset:0;width:34px;height:34px}
+.ln .nm{position:absolute;right:46px;top:2px;font-size:19px;color:#efe6d2;text-shadow:0 1px 2px #000;white-space:nowrap}
+.ln .tx{position:absolute;right:46px;top:23px;height:3px;background:rgba(255,255,255,.14);width:150px}
+.ln .tx i{position:absolute;right:0;top:0;bottom:0;background:#e3bd72}
+.ln .tv{position:absolute;right:204px;top:8px;font-size:17px;font-weight:600;color:#f0e4c4}
+.ln.bad .ic{box-shadow:0 0 0 2px #d2382e,0 0 10px rgba(226,58,46,.5)}
+.ln.bad .nm{color:#ffb4a8}.ln.bad .tx i{background:#e2483e}
+.ln.perm .nm{color:#a79c88}
+/* shared */
+.tip{position:absolute;width:330px;padding:14px 18px 15px;background:linear-gradient(180deg,rgba(33,27,36,.97),rgba(15,12,17,.98));border:1px solid #74592f;box-shadow:0 0 0 1px #070506,inset 0 0 0 3px rgba(8,6,8,.92),inset 0 0 0 4px rgba(214,169,85,.26),0 14px 36px rgba(0,0,0,.65)}
+.tip h4{margin:0 0 4px;font:700 19px Cinzel;letter-spacing:.06em;color:#f6dc9a}
+.tip p{margin:0;font-size:18px;line-height:23px;color:#d6cdb9}
+.tip .src{margin-top:7px;font-size:15px;color:#93897a;letter-spacing:.04em}
+.tag{position:absolute;left:28px;top:600px;max-width:560px;padding:8px 16px 9px;background:rgba(8,6,9,.86);border-left:3px solid #e3bd72;font:700 22px Cinzel;letter-spacing:.08em;color:#f6dc9a}
+.tag small{display:block;font:500 17px Alegreya;letter-spacing:0;color:#d6cdb9;margin-top:2px}
+.zoom{position:absolute;left:28px;top:170px;border:1px solid #74592f;box-shadow:0 0 0 1px #070506,0 14px 36px rgba(0,0,0,.65);overflow:hidden;background:#000}
+.zoom .cap{position:absolute;left:0;top:0;padding:5px 12px;background:rgba(8,6,9,.86);font-size:16px;color:#d6cdb9}
+.heal{position:absolute;font:700 34px BarlowC;color:#5be37a;text-shadow:0 0 4px #000,0 2px 3px #000,2px 0 0 #06140a,-2px 0 0 #06140a,0 -2px 0 #06140a,0 2px 0 #06140a}
+.pausedim{position:absolute;inset:0;background:rgba(6,5,8,.55);backdrop-filter:blur(3px)}
+</style></head><body><div id="stage"></div>
+<script>
+const Q = new URLSearchParams(location.search), V = (Q.get('v') || 'a'), S = (Q.get('s') || 'hud');
+const stage = document.getElementById('stage');
+// Debuff glyphs (drawn for this concept; the final symbols come with part 4 of K78).
+const G = {
+  gift: '<svg class="g" viewBox="0 0 46 46"><rect width="46" height="46" fill="#10190d"/><path d="M23 7c6 9 11 14 11 21a11 11 0 0 1-22 0c0-7 5-12 11-21z" fill="#7fd24a"/><path d="M19 22c-2 3-3 5-3 7a7 7 0 0 0 4 6" stroke="#d6ffb0" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="29" cy="30" r="2.2" fill="#2f6a1c"/></svg>',
+  wurzel: '<svg class="g" viewBox="0 0 46 46"><rect width="46" height="46" fill="#17110a"/><path d="M8 38c5-3 6-9 5-16M38 38c-5-3-6-9-5-16M23 40V18M14 22c3 2 6 2 9 0s6-2 9 0" stroke="#c98a48" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 12l6-6 6 6-6 6z" fill="#ffd9a0"/></svg>',
+  langsam: '<svg class="g" viewBox="0 0 46 46"><rect width="46" height="46" fill="#0b131c"/><g stroke="#9fd6ff" stroke-width="2.6" stroke-linecap="round"><path d="M23 7v32M9 15l28 16M37 15L9 31"/><path d="M18 10l5 5 5-5M18 36l5-5 5 5" fill="none"/></g></svg>',
+};
+const img = (n) => `<img src="../assets/${n}.png">`;
+// kind: 0 timed buff, 1 lasting buff, 2 debuff. t: seconds left, d: full duration, n: stacks or points.
+const B = [
+  {k: 0, nm: 'Eisenhülle', g: img('form_schild_0'), t: 6, d: 8, n: 38, tx: 'Fängt die nächsten 38 Schaden ab.', src: 'Fähigkeit · noch 6 s'},
+  {k: 0, nm: 'Notwehr', g: img('ab_312'), t: 3, d: 5, tx: 'Fähigkeiten laden doppelt so schnell.', src: 'Fähigkeit · noch 3 s'},
+  {k: 0, nm: 'Splitterschild', g: img('ab_302'), t: 14, d: 20, n: 3, tx: 'Drei Splitter umkreisen dich; jeder fängt einen Treffer ab.', src: 'Fähigkeit · 3 Stapel · noch 14 s'},
+  {k: 1, nm: 'Kriegeratem', g: img('ab_309'), tx: 'Heilt dich laufend, solange du kämpfst.', src: 'Fähigkeit · dauerhaft'},
+  {k: 1, nm: 'Lebenskraft', g: img('tal_215'), tx: '+0,3 Leben pro Sekunde.', src: 'Talent · dauerhaft'},
+  {k: 1, nm: 'Ring der Erneuerung', g: img('eq_ring'), tx: 'Heilungen wirken 12 % stärker.', src: 'Ausrüstung · dauerhaft'},
+  {k: 2, nm: 'Gift', g: G.gift, t: 4, d: 6, n: 2, tx: 'Du verlierst 3 Leben pro Sekunde.', src: 'Sumpfbehemoth · noch 4 s'},
+  {k: 2, nm: 'Wurzeln', g: G.wurzel, t: 1.4, d: 2.5, tx: 'Du bewegst dich nur mit einem Viertel deines Tempos.', src: 'Sumpfbehemoth · noch 1,4 s'},
+  {k: 2, nm: 'Verlangsamt', g: G.langsam, t: 2, d: 3, tx: 'Schlamm bremst dich, solange du darin stehst.', src: 'Gelände'},
+];
+const tt = (t) => t >= 10 ? Math.round(t) + '' : (t >= 3 ? Math.round(t) + '' : t.toFixed(1).replace('.', ','));
+const arc = (f, r, c, w) => { // ring that empties clockwise: f = part left
+  const a = Math.PI * 2 * f, x = 30 + r * Math.sin(a), y = 30 - r * Math.cos(a);
+  return f >= .999 ? `<circle cx="30" cy="30" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`
+    : `<path d="M30 ${30 - r}A${r} ${r} 0 ${f > .5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="butt"/>`;
+};
+const sweep = (f) => { // WoW clock: the part already gone is shaded
+  const a = Math.PI * 2 * (1 - f), x = 23 + 40 * Math.sin(a), y = 23 - 40 * Math.cos(a);
+  return `<svg class="sweep" viewBox="0 0 46 46" style="position:absolute;inset:0;width:46px;height:46px"><path d="M23 23L23 -17A40 40 0 ${1 - f > .5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z" fill="rgba(4,3,6,.72)"/></svg>`;
+};
+function barA(x1, y) { // x1: right edge
+  let h = '', x = x1;
+  const put = (b) => { x -= 46; h += `<div class="abs" style="left:${x}px;top:${b.k == 2 ? y + 84 : y}px"><div class="sq ${b.k == 2 ? 'bad' : (b.k == 1 ? 'perm' : '')}">${b.g}${b.t ? sweep(b.t / b.d) : ''}${b.n ? `<span class="st num">${b.n}</span>` : ''}${b.t ? `<span class="tm num">${tt(b.t)}</span>` : ''}</div></div>`; x -= 12; };
+  B.filter(b => b.k == 0).forEach(put); x -= 10; B.filter(b => b.k == 1).forEach(put);
+  x = x1; B.filter(b => b.k == 2).forEach(put);
+  return h;
+}
+function barB(x1, y) {
+  let h = '', x = x1;
+  const put = (b) => { const w = b.k == 1 ? 38 : 52; x -= w;
+    const col = b.k == 2 ? '#e2483e' : '#e3bd72', f = b.t ? b.t / b.d : 1;
+    const ring = b.k == 1 ? `<svg class="ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#070506"/><circle cx="30" cy="30" r="26" fill="none" stroke="#5f584c" stroke-width="2"/></svg>`
+      : `<svg class="ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28.5" fill="#070506"/><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="4"/>${arc(f, 26, col, 4)}</svg>`;
+    h += `<div class="abs" style="left:${x}px;top:${b.k == 2 ? y + 80 : y}px"><div class="md ${b.k == 2 ? 'bad' : (b.k == 1 ? 'perm' : '')}">${ring}<div class="in">${b.g}</div>${b.n ? `<span class="st">${b.n}</span>` : ''}${b.t && b.t < 5 ? `<span class="tm num">${tt(b.t)}</span>` : ''}</div></div>`; x -= b.k == 1 ? 10 : 14; };
+  B.filter(b => b.k == 0).forEach(put); x -= 8; B.filter(b => b.k == 1).forEach(put);
+  x = x1; B.filter(b => b.k == 2).forEach(put);
+  return h;
+}
+function barC(x1, y) {
+  let h = `<div class="abs" style="left:${x1 - 300}px;top:${y}px;width:300px">`;
+  const put = (b) => { h += `<div class="ln ${b.k == 2 ? 'bad' : (b.k == 1 ? 'perm' : '')}"><div class="ic">${b.g}</div><span class="nm">${b.nm}${b.n ? ' <b class="num" style="font-size:18px">' + b.n + '</b>' : ''}</span>${b.t ? `<div class="tx"><i style="width:${Math.round(b.t / b.d * 100)}%"></i></div><span class="tv num">${tt(b.t)}</span>` : ''}</div>`; };
+  B.filter(b => b.k == 2).forEach(put); h += '<div style="height:8px"></div>'; B.filter(b => b.k == 0).forEach(put); B.filter(b => b.k == 1).forEach(put);
+  return h + '</div>';
+}
+const NAMES = {a: ['A · Reihe wie in WoW', 'Quadrate links neben der Karte, die Uhr dunkelt das Symbol ab, Zeit darunter, Stapel in der Ecke; Dauerhaftes grau gerahmt dahinter, Debuffs rot in der zweiten Reihe'],
+  b: ['B · Medaillons mit Zeitring', 'runde Symbole wie die Kugeln des HUD, der Ring läuft ab, Zahl erst unter 5 s; Dauerhaftes kleiner, Debuffs mit rotem Ring darunter'],
+  c: ['C · Liste mit Namen', 'unter der Karte, je Zeile Name, Zeit und Balken; Debuffs oben in Rot. Am besten lesbar, braucht aber am meisten Platz']};
+const bar = V == 'a' ? barA(1632, 30) : (V == 'b' ? barB(1632, 32) : barC(1894, 400));
+let h = `<img id="scene" src="../scenes/hud.png">`;
+h += `<div class="heal" style="left:916px;top:330px">+12</div>`;
+if (S == 'pause') h += '<div class="pausedim"></div>';
+h += bar;
+if (S == 'pause') { // the hint of one symbol while the game is paused
+  const b = B[0], c = B[6];
+  if (V == 'c') h += `<div class="tip" style="left:1240px;top:520px"><h4>${b.nm}</h4><p>${b.tx}</p><div class="src">${b.src}</div></div><div class="tip" style="left:1240px;top:390px"><h4 style="color:#ff9d8e">${c.nm}</h4><p>${c.tx}</p><div class="src">${c.src}</div></div>`;
+  else h += `<div class="tip" style="left:1250px;top:${V == 'a' ? 204 : 196}px"><h4 style="color:#ff9d8e">${c.nm}</h4><p>${c.tx}</p><div class="src">${c.src}</div></div><div class="tip" style="left:880px;top:${V == 'a' ? 112 : 108}px"><h4>${b.nm}</h4><p>${b.tx}</p><div class="src">${b.src}</div></div>`;
+  h += `<div class="abs cz" style="left:0;right:0;top:486px;text-align:center;font-size:44px;color:#f6dc9a;text-shadow:0 3px 8px #000">Pause</div>`;
+}
+h += `<div class="tag">${NAMES[V][0]}${S == 'pause' ? ' · Hinweis in der Pause' : ''}<small>${NAMES[V][1]}</small></div>`;
+stage.innerHTML = h;
+if (S == 'hud') { // enlarged detail of the corner
+  const z = document.createElement('div'); z.className = 'zoom';
+  const zx = V == 'c' ? 1560 : 1250, zy = V == 'c' ? 388 : 12, zw = V == 'c' ? 350 : 400, zh = V == 'c' ? 372 : 196, zs = V == 'c' ? 1.75 : 2;
+  z.style.width = zw * zs + 'px'; z.style.height = zh * zs + 'px';
+  z.innerHTML = `<div style="position:absolute;left:${-zx * zs}px;top:${-zy * zs}px;width:1920px;height:1080px;transform:scale(${zs});transform-origin:0 0"><img src="../scenes/hud.png" style="position:absolute;left:0;top:0">${bar}</div><div class="cap">Ausschnitt vergrößert</div>`;
+  stage.appendChild(z);
+}
+if (V == 'c') document.querySelector('.tag').style.top = '866px';
+</script></body></html>
