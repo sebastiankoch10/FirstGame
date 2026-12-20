@@ -65,7 +65,10 @@ function dmeter_fit(_t,_w,_s) {if(ui_text_w(_t,_s)<=_w)return _t;while(string_le
 /// the damage per second of the five strongest sources, each a line in its colour under its name and number.
 function dmeter_hud_draw() {
     if(!dmeter_on() || (troom_active() && troom().list.show))return; // the test room list stands there
-    var D=dmeter_rows(0),n=min(DMETER_HUD_ROWS,array_length(D.rows));if(n==0)return;
+    // K78 (stutter): the rows are summed and sorted four times a second, not in every frame (0.6 ms of the HUD in full horde)
+    static rows=undefined,rows_at=0;
+    if(is_undefined(rows) || current_time-rows_at>250 || current_time<rows_at){rows=dmeter_rows(0);rows_at=current_time;}
+    var D=rows,n=min(DMETER_HUD_ROWS,array_length(D.rows));if(n==0)return;
     var x0=28,y0=28,w=300,h=50+n*30,top=max(1,D.rows[0].amount),ink=uk_hex($0f0c11);
     uk_shadow(x0,y0+8,w,h,0,18,c_black,.45);
     uk_panel_g(x0,y0,w,h,0,ink,.86,ink,.55,1,1,uk_hex($74592f),.7);

@@ -221,31 +221,89 @@ function element_cloud_merge(_c) {
     with(_c)instance_destroy();
     return true;
 }
+/// K78: the kit of the clouds. One frozen template of 40 points (six vertices each: the corner of the quad and the
+/// index of the point) and, per element, where its four pictures lie on the texture page (element small and large,
+/// white small and large). one: the atlas is built and the shader compiled, so a cloud is a single draw call.
+function element_cloud_kit() {
+    static K=undefined;
+    if(is_undefined(K)) {
+        vertex_format_begin();vertex_format_add_position_3d();var fmt=vertex_format_end(),vb=vertex_create_buffer();
+        vertex_begin(vb,fmt);
+        for(var k=0;k<40;k++){vertex_position_3d(vb,0,0,k);vertex_position_3d(vb,1,0,k);vertex_position_3d(vb,0,1,k);vertex_position_3d(vb,1,0,k);vertex_position_3d(vb,1,1,k);vertex_position_3d(vb,0,1,k);}
+        vertex_end(vb);vertex_freeze(vb);
+        // An atlas of its own for the sixteen point pictures (4 x 4 cells): the points of one cloud take four pictures in
+        // one draw call, and the packer spreads the frames of spr_probe_point over several texture pages (measured
+        // 20.12.2026: the shader path never ran). Drawn once with every state that could bend it set aside.
+        var s=spr_probe_point,w=sprite_get_width(s),h=sprite_get_height(s),ox=sprite_get_xoffset(s),oy=sprite_get_yoffset(s),UV=[],GEO=[];
+        var mw=matrix_get(matrix_world),zt=gpu_get_ztestenable(),zw=gpu_get_zwriteenable(),cm=gpu_get_cullmode(),tf=gpu_get_texfilter(),sh=shader_current(),sf=surface_create(w*4,h*4),atlas=-1;
+        if(surface_exists(sf)) { // no surface (out of video memory): the old path draws the clouds
+        if(sh!=-1)shader_reset();
+        matrix_set(matrix_world,matrix_build_identity());gpu_set_ztestenable(false);gpu_set_zwriteenable(false);gpu_set_cullmode(cull_noculling);gpu_set_texfilter(false);
+        surface_set_target(sf);draw_clear_alpha(c_black,0);gpu_set_blendmode_ext(bm_one,bm_zero);
+        for(var i=0;i<16;i++)draw_sprite_ext(s,i,(i mod 4)*w+ox,(i div 4)*h+oy,1,1,0,c_white,1);
+        gpu_set_blendmode(bm_normal);surface_reset_target();
+        atlas=sprite_create_from_surface(sf,0,0,w*4,h*4,false,false,0,0);surface_free(sf);
+        matrix_set(matrix_world,mw);gpu_set_ztestenable(zt);gpu_set_zwriteenable(zw);gpu_set_cullmode(cm);gpu_set_texfilter(tf);if(sh!=-1)shader_set(sh);
+        }
+        var good=sprite_exists(atlas),tex=good ? sprite_get_texture(atlas,0) : -1,tu=good ? sprite_get_uvs(atlas,0) : [0,0,1,1],du=(tu[2]-tu[0])/4,dv=(tu[3]-tu[1])/4;
+        for(var e=0;e<8;e++) {
+            var uv=[],geo=[],pics=[e*2,e*2+1,14,15];
+            for(var j=0;j<4;j++){var c=pics[j],u0=tu[0]+(c mod 4)*du,v0=tu[1]+(c div 4)*dv;
+                array_push(uv,u0,v0,u0+du,v0+dv);array_push(geo,-ox*PAINT_K,-oy*PAINT_K,w*PAINT_K,h*PAINT_K);}
+            array_push(UV,uv);array_push(GEO,geo);
+        }
+        K={vb:vb,tex:tex,atlas:atlas,one:good && shader_is_compiled(sh_cloud_points),UV:UV,GEO:GEO,u_cloud:shader_get_uniform(sh_cloud_points,"u_cloud"),u_seed:shader_get_uniform(sh_cloud_points,"u_seed"),
+            u_hero:shader_get_uniform(sh_cloud_points,"u_hero"),u_uv:shader_get_uniform(sh_cloud_points,"u_uv"),u_geo:shader_get_uniform(sh_cloud_points,"u_geo")};
+    }
+    return K;
+}
+/// How far a cloud is drawn to the hero (0..1): all the way when a magnet pulls it, rising inside the pickup radius.
+function element_cloud_pull(_c,_have,_px,_py,_pr) {
+    if(!_have)return 0;if(_c.magnetized)return 1;
+    var dist=point_distance(_c.x,_c.y,_px,_py);return dist<=_pr ? clamp(1-(dist-16)/max(1,_pr-16),.08,1) : 0;
+}
 /// All elemental clouds in view (ObjectController Draw_73, with the self-luminous effects): every cloud is a handful of
 /// glowing points that turn in slow, opposite circles. A cloud inside the pickup radius streams to the player: first
 /// single points run ahead, the nearer it comes the more of them follow, close by all of them rush in.
+/// Since K78 the points move in the vertex shader sh_cloud_points: a cloud sets its values and submits the first
+/// cloud_n points of the template (element_cloud_kit). The script path below it stays for a machine without the shader.
 function element_clouds_draw() {
     if(!instance_exists(ObjectElementParticle))return;
-    var r=combat_view_rect(-40),t=current_time/1000,px=0,py=0,pr=16,have=instance_exists(ObjectPlayer),budget=1500;
+    var r=combat_view_rect(-40),t=current_time/1000,px=0,py=0,pr=16,have=instance_exists(ObjectPlayer),budget=1500,K=element_cloud_kit();
     if(have){px=ObjectPlayer.x;py=ObjectPlayer.y-14;pr=max(16,ObjectPlayer.pickup_radius);}
     gpu_set_blendmode(bm_add);
     // soft halo of the larger clouds
     with(ObjectElementParticle)if(cloud_n>=10 && x>r.left && x<r.right && y>r.top && y<r.bottom)hz_soft_glow(x,y-6,cloud_r*2.2,cloud_c1,.16+.2*cloud_pulse);
-    paint_begin();paint_points_begin(); // the painted light points of Codex (scripts/painted_art), filtered, in batches
-    with(ObjectElementParticle) {
-        if(x<r.left || x>r.right || y<r.top || y>r.bottom)continue;
-        cloud_pulse=max(0,cloud_pulse-.04);
-        var n=cloud_n,pull=0;
-        if(have){var dist=point_distance(x,y,px,py);pull=magnetized ? 1 : (dist<=pr ? clamp(1-(dist-16)/max(1,pr-16),.08,1) : 0);}
-        for(var k=0;k<n;k++) {
-            var h1=cloud_seed+k*.618,turn=((k mod 2)*2-1)*(24+26*frac(h1*7.3)),rr=cloud_r*(.2+.8*frac(h1*3.7))*(1+.12*sin(t*2.1+k)+.5*cloud_pulse);
-            var qx=x+lengthdir_x(rr,h1*360+t*turn),qy=y-6+lengthdir_y(rr*.7,h1*360+t*turn);
-            if(pull>0){var lead=clamp(pull*1.7-k/n,0,1);lead=lead*lead*.9;qx=lerp(qx,px,lead);qy=lerp(qy,py,lead);}
-            paint_point_add(qx,qy,(k mod 4==0) ? 7 : element,k mod 3==0); // every fourth point white like experience; filtered, so no px_snap
+    paint_begin(); // the painted light points of Codex (scripts/painted_art), filtered
+    if(K.one) {
+        var el=-1,vb=K.vb,tex=K.tex,uc=K.u_cloud,us=K.u_seed;
+        shader_set(sh_cloud_points);shader_set_uniform_f(K.u_hero,px,py);
+        with(ObjectElementParticle) {
+            if(x<r.left || x>r.right || y<r.top || y>r.bottom)continue;
+            cloud_pulse=max(0,cloud_pulse-.04);
+            if(element!=el){el=element;shader_set_uniform_f_array(K.u_uv,K.UV[el]);shader_set_uniform_f_array(K.u_geo,K.GEO[el]);}
+            shader_set_uniform_f(uc,x,y-6,cloud_r,cloud_pulse);shader_set_uniform_f(us,cloud_seed,cloud_n,element_cloud_pull(id,have,px,py,pr),t);
+            vertex_submit_ext(vb,pr_trianglelist,tex,0,min(40,cloud_n)*6);
+            budget-=cloud_n;if(budget<=0)break;
         }
-        budget-=n;if(budget<=0)break;
+        shader_reset();
+    } else {
+        paint_points_begin(); // textured triangles in batches
+        with(ObjectElementParticle) {
+            if(x<r.left || x>r.right || y<r.top || y>r.bottom)continue;
+            cloud_pulse=max(0,cloud_pulse-.04);
+            var n=cloud_n,pull=element_cloud_pull(id,have,px,py,pr);
+            for(var k=0;k<n;k++) {
+                var h1=cloud_seed+k*.618,turn=((k mod 2)*2-1)*(24+26*frac(h1*7.3)),rr=cloud_r*(.2+.8*frac(h1*3.7))*(1+.12*sin(t*2.1+k)+.5*cloud_pulse);
+                var qx=x+lengthdir_x(rr,h1*360+t*turn),qy=y-6+lengthdir_y(rr*.7,h1*360+t*turn);
+                if(pull>0){var lead=clamp(pull*1.7-k/n,0,1);lead=lead*lead*.9;qx=lerp(qx,px,lead);qy=lerp(qy,py,lead);}
+                paint_point_add(qx,qy,(k mod 4==0) ? 7 : element,k mod 3==0); // every fourth point white like experience; filtered, so no px_snap
+            }
+            budget-=n;if(budget<=0)break;
+        }
+        paint_points_end();
     }
-    paint_points_end();paint_end();
+    paint_end();
     gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
 }
 function element_drop(_x,_y,_el=-1,_big=false,_value=1,_xp=1) {

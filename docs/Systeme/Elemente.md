@@ -1,6 +1,6 @@
 ---
 tags: [system, elemente, progression]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 # Elemente
 
@@ -39,7 +39,7 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 - **Elemente je Level (seit K57):** Alle sieben fallen in jedem Level, seit K71 gleich oft (vorher die des Levels etwa 80 %). Seit 17.12. (Nutzer) müssen nur die Hauptelemente eines Levels und die seiner Bosse miteinander reagieren; die Level-Suite prüft jedes solche Paar gegen `rx_pair`, die fremden nicht.
 
 ## Punktwolken (seit 29.11., sechster Auftrag)
-- `element_particle_setup` setzt `cloud_n`, `cloud_r`, Farben und blendet das Symbol aus; `element_clouds_draw` (aus `ObjectController` `Draw_73`) zeichnet alle Wolken in einem Durchgang. Seit 15.12. (K67) sind die Punkte die gemalten Lichtpunkte von Codex, jeder vierte weiß wie Erfahrung; `paint_points_begin` und `paint_point_add` (`scripts/painted_art`) zeichnen sie als texturierte Stapel zu 80 Punkten.
+- `element_particle_setup` setzt `cloud_n`, `cloud_r`, Farben und blendet das Symbol aus; `element_clouds_draw` (aus `ObjectController` `Draw_73`) zeichnet alle Wolken in einem Durchgang. Seit 15.12. (K67) sind die Punkte die gemalten Lichtpunkte von Codex, jeder vierte weiß wie Erfahrung; `paint_points_begin` und `paint_point_add` (`scripts/painted_art`) zeichnen sie als texturierte Stapel zu 80 Punkten. Seit 20.12.2026 (K78, Ruckeln) bewegt der Shader `sh_cloud_points` die Punkte: `element_cloud_kit` hält einen eingefrorenen Puffer mit 40 Punkten (Ecke und Punktnummer je Eckpunkt) und die Bildausschnitte der Punktbilder; je Wolke setzt `element_clouds_draw` nur noch zwei Uniforms (`u_cloud` Ort, Radius, Puls; `u_seed` Saat, Anzahl, Zug zum Helden, Zeit) und schickt den Puffer einmal ab (`vertex_submit_ext`), statt je Punkt sechs Eckpunkte in GML zu schreiben. Bahn, Größe, Farbe und der Zug zum Helden (`element_cloud_pull`) sind dieselben Formeln wie vorher. Die 16 Punktbilder von `spr_probe_point` liegen auf mehreren Texturseiten; deshalb legt `element_cloud_kit` sie beim ersten Zeichnen einmal als eigenes Blatt mit 4×4 Feldern an (Fläche, `sprite_create_from_surface`; Zeichenzustände werden gesichert und zurückgesetzt), damit eine Wolke mit einem Aufruf auskommt. Kompiliert der Shader nicht, läuft der alte Weg weiter. Messung 20.12. (`profile_perf.py`, `horde`, etwa 165 Gegner): `element_clouds_draw` 1,0 ms statt 4,7 ms je Bild.
 - `element_cloud_merge` (erster Schritt eines Partikels): schließt sich einer Wolke desselben Elements im Umkreis von 30 px an (höchstens 40 Punkte); nicht für Bosspartikel, fliegende oder angezogene Partikel, nicht im Altmodus.
 
 ## Seit 30.11.
