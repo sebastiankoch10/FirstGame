@@ -20,8 +20,8 @@ agent: Claude
 - `FirstGame.yyp`: Die IDE hat die Datei neu gespeichert (131 doppelte Einträge weg, andere Reihenfolge, gleicher Inhalt); das ist mit committet.
 
 ## Nächste Aufträge
-- **K81 Wechsel zu Godot 4 (Nutzer 20.12., entschieden):** Ausschnitt in Godot 4.8 mit einem Level von 10 Minuten, zwei Bossen, drei aktiven und drei passiven Fähigkeiten, je Fähigkeit ein festes Element. Erste Anforderung des Nutzers: „Wucht ohne Fülle“ (Effekte weich und leuchtend statt Pixel, fünf Regeln) → [[Fähigkeiten, VFX & Audio]] 3. Der Nutzer installiert Godot und startet eine neue Sitzung; dort zuerst der Plan mit den offenen Fragen → [[Roadmap & Vertical Slice]] K81. Ob K79 und K80 bis dahin ruhen, ist offen.
-- K79 Bosse wie in FFXIV, K80 Talentbaum wie in Path of Exile 2 → [[Roadmap & Vertical Slice]]. Claude gestaltet alles, zu allem zuerst Konzeptbilder (Nutzer 20.12.).
+- **K81 Wechsel zu Godot 4 (Nutzer 20.12., entschieden):** Ausschnitt in Godot 4.8: ein Level von 10 Minuten, klassische Samurai, Bosse Hydra und Drache, drei aktive und drei passive Fähigkeiten mit je einem festen Element (Auswahl offen, Vorschlag Claude). Erste Anforderung: „Wucht ohne Fülle“, Effekte weich und leuchtend statt Pixel → [[Fähigkeiten, VFX & Audio]] 3. Godot liegt unter `C:\Godot\` (`Godot_v4.8-stable_win64_console.exe` für Läufe ohne Fenster). Nächster Schritt: neue Sitzung, dort zuerst der Plan → [[Roadmap & Vertical Slice]] K81. K79 und K80 ruhen bis dahin und bleiben vorgemerkt (Nutzer).
+- Vorgemerkt, ruht: K79 Bosse wie in FFXIV, K80 Talentbaum wie in Path of Exile 2 → [[Roadmap & Vertical Slice]]. Claude gestaltet alles, zu allem zuerst Konzeptbilder (Nutzer 20.12.).
 - Eigenständige Fassung (Stand 20.12. vor K78, Commit 69d2ae59a): `output/production-build/20261220-122646/game/FirstGame.exe`.
 
 ## Ältere Stände, nicht abgenommen
