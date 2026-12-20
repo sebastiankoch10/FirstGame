@@ -54,17 +54,37 @@ func cells(action_name: String, dir8: int) -> Array:
 				flip = true
 	var a = anims.get(action_name + "_" + d)
 	if a == null:
-		a = anims.get("idle_" + d, [0, 1])
+		a = anims.get("idle_" + d)
+	if a == null:
+		a = anims.get("idle", [0, 1])      # a figure with a single picture
+		flip = false
 	return [int(a[0]), int(a[1]), flip]
+
+## A sheet without facings (the combo sheets of the Samurai): [first frame, frame count].
+func sheet(sheet_name: String) -> Array:
+	var a = anims.get(sheet_name, [0, 1])
+	return [int(a[0]), int(a[1])]
+
+## Cells of a list of actions for the eight facings, looked up once: table[action][dir8] = [first, count, mirrored].
+func table(actions: Array) -> Array:
+	var out: Array = []
+	for a in actions:
+		var row: Array = []
+		for d in 8:
+			row.append(cells(a, d))
+		out.append(row)
+	return out
 
 func begin() -> void:
 	n = 0
 
-func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float = 0.0, tint: Color = Color(1, 1, 1, 0), dissolve: float = 0.0, wade: bool = false) -> void:
+func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float = 0.0, tint: Color = Color(1, 1, 1, 0), dissolve: float = 0.0, wade: bool = false,
+		size: float = 1.0, rim: bool = false) -> void:
 	if n >= capacity:
 		return
-	multimesh.set_instance_transform(n, Transform3D(Basis(), pos))
-	multimesh.set_instance_custom_data(n, Color(float(frame) + clampf(dissolve, 0.0, 1.0) * 0.9, (1.0 if flip else 0.0) + (2.0 if wade else 0.0), flash, lift))
+	multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(size, size, size)), pos))
+	multimesh.set_instance_custom_data(n, Color(float(frame) + clampf(dissolve, 0.0, 1.0) * 0.9,
+		(1.0 if flip else 0.0) + (2.0 if wade else 0.0) + (4.0 if rim else 0.0), flash, lift))
 	multimesh.set_instance_color(n, tint)
 	n += 1
 

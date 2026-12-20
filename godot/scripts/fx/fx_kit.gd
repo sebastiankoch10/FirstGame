@@ -11,6 +11,7 @@ var glows: Array = []             # {n: MeshInstance3D, t, dur, s0, s1, col, hdr
 var arcs: Array = []              # {n, ev, head, fade, live, wake, fade_time}
 var marks: Array = []             # {scorch: Decal, cracks: Decal, t, live, heat, hold, dark}
 var waves: Array = []             # fronts of pressure in the finished picture: {pos, t, dur, size, strength}
+var rings: Array = []             # rings of light over the ground: {n, t, dur, r0, r1, col, hdr, width}
 var cam: Camera3D
 var post: ColorRect
 var post_mat: ShaderMaterial
@@ -23,6 +24,7 @@ var _glow_next := 0
 var _arc_next := 0
 var _mark_next := 0
 var _wave_next := 0
+var _ring_next := 0
 
 func build(s: Sim, camera: Camera3D) -> void:
 	sim = s
@@ -62,6 +64,19 @@ func build(s: Sim, camera: Camera3D) -> void:
 		marks.append({"scorch": sc, "cracks": cr, "t": 0.0, "live": 0.0, "heat": 0.0, "hold": 0.0, "dark": 0.0})
 	for i in 6:
 		waves.append({"pos": Vector3.ZERO, "t": 0.0, "dur": 0.0, "size": 0.0, "strength": 0.0})
+	var ring_mat := ShaderMaterial.new()
+	ring_mat.shader = load("res://shaders/fx_ring.gdshader")
+	ring_mat.set_shader_parameter("noise_tex", tex["noise"])
+	var ring_plane := PlaneMesh.new()
+	ring_plane.size = Vector2(2, 2)
+	ring_plane.material = ring_mat
+	for i in 10:
+		var rn := MeshInstance3D.new()
+		rn.mesh = ring_plane
+		rn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rn.visible = false
+		add_child(rn)
+		rings.append({"n": rn, "t": 0.0, "dur": 0.0, "r0": 0.0, "r1": 1.0, "col": Color.WHITE, "hdr": 1.0, "width": 0.05})
 	# bent air is laid over the finished picture (so water and effects bend with it); the HUD lies above
 	post_mat = ShaderMaterial.new()
 	post_mat.shader = load("res://shaders/bend.gdshader")
@@ -268,6 +283,24 @@ func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float
 	M["dark"] = dark
 	M["hold"] = hold
 
+## A thin ring of light that runs over the ground from radius r0 to r1 (world units of the game logic).
+func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr: float, width: float = 0.06) -> void:
+	var R: Dictionary = rings[_ring_next]
+	_ring_next = (_ring_next + 1) % rings.size()
+	R["t"] = 0.0
+	R["dur"] = dur
+	R["r0"] = r0 / maxf(1.0, r1)
+	R["col"] = col
+	R["hdr"] = hdr
+	R["width"] = width
+	var n: MeshInstance3D = R["n"]
+	var fh := sim.map.floor_h(x, y)
+	var m := r1 / U.UNITS_PER_M
+	n.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 3.0))
+	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
+	n.set_instance_shader_parameter("ring", Vector4(R["r0"], width, 1.0, 0.2))
+	n.visible = true
+
 ## A front of pressure that bends the picture and runs outward to `size` metres.
 func bend(pos: Vector3, size: float, strength: float, dur: float) -> void:
 	var W: Dictionary = waves[_wave_next]
@@ -287,6 +320,7 @@ func arc(e: Dictionary, col: Color, hdr: float, width: float, wake: float, fade_
 	A["fade"] = 1.0
 	A["tick"] = sim.tick
 	A["clock0"] = sim.heavy.clock
+	A["t"] = 0.0
 	A["wake"] = wake
 	A["fade_time"] = fade_time
 	var n: MeshInstance3D = A["n"]
@@ -334,8 +368,13 @@ func update(dt: float) -> void:
 			continue
 		var n: MeshInstance3D = A["n"]
 		var e: Dictionary = A["ev"]
-		var running: bool = H.on and H.k == e["k"] and A["head"] < 1.0 and sim.tick - A["tick"] < 40
-		A["head"] = clampf((H.clock - A["clock0"]) / maxf(1.0, e["dur"]), 0.0, 1.0) if running else 1.0
+		if e.has("secs"):
+			# a cut that runs by its own time (the heavy strike of an enemy)
+			A["t"] += dt
+			A["head"] = clampf(A["t"] / maxf(0.01, e["secs"]), 0.0, 1.0)
+		else:
+			var running: bool = H.on and H.k == e["k"] and A["head"] < 1.0 and sim.tick - A["tick"] < 40
+			A["head"] = clampf((H.clock - A["clock0"]) / maxf(1.0, e["dur"]), 0.0, 1.0) if running else 1.0
 		if A["head"] >= 1.0:
 			A["fade"] -= dt / A["fade_time"]
 		if A["fade"] <= 0.0:
@@ -344,6 +383,17 @@ func update(dt: float) -> void:
 			continue
 		var head := Heavy.ease_out(A["head"])
 		n.set_instance_shader_parameter("anim", Vector4(head * (1.0 + A["wake"] * (1.0 - A["fade"])), A["fade"] * A["fade"], A["wake"], 1.0 if e["stab"] else 0.0))
+	for R in rings:
+		var rn: MeshInstance3D = R["n"]
+		if not rn.visible:
+			continue
+		R["t"] += dt
+		var rp: float = R["t"] / maxf(0.01, R["dur"])
+		if rp >= 1.0:
+			rn.visible = false
+		else:
+			var re := 1.0 - (1.0 - rp) * (1.0 - rp)
+			rn.set_instance_shader_parameter("ring", Vector4(lerpf(R["r0"], 0.97, re), R["width"], (1.0 - rp) * (1.0 - rp * rp), 0.25))
 	for M in marks:
 		if M["live"] <= 0.0:
 			continue

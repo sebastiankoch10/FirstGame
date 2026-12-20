@@ -1,0 +1,28 @@
+{
+ "cell": [
+  65,
+  148
+ ],
+ "origin": [
+  33,
+  147
+ ],
+ "cols": 1,
+ "rows": 1,
+ "dirs": [
+  "down",
+  "down_left",
+  "left",
+  "up_left",
+  "up",
+  "up_right",
+  "right",
+  "down_right"
+ ],
+ "anims": {
+  "idle": [
+   0,
+   1
+  ]
+ }
+}

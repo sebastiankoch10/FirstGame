@@ -1,8 +1,11 @@
 extends Node3D
-## Entry of the game (state: package 0, stage and pattern).
-## Options after "--" on the command line: demo (she plays by herself), nofx (no own effects),
-## seed=N, enemies=N, at=x,y (start, metres), shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D
-## frames_width=W, quit_at=<step>, mute, nohud.
+## Entry of the game (state: package 1, a whole run in the Versunkener Tempel).
+## Options after "--" on the command line: demo (she plays by herself), nofx (no own effects), seed=N,
+## at=x,y (start, metres), time=S (the run starts at this second), level=N (hero level), rank=N (rank of the fireball),
+## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings),
+## shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D frames_width=W,
+## quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
+## pictures per second every two seconds).
 
 const STAGE := "res://assets/world/schrein/stage.json"
 
@@ -12,23 +15,53 @@ var world := WorldView.new()
 var rig := CameraRig.new()
 var fx := Fx.new()
 var audio := Sfx.new()
+var hud := Hud.new()
+var overlay := Overlay.new()
+var screens := Screens.new()
+var bot: Bot
 var steps := 0
-var hud: Label
+var speed := 1
 var _ctrl_was := false
+var _space_was := false
 var _shot_done := false
 var _frame_step := -1
+var _beat := 0.0
+var _perf_t := 0.0
+var _perf_n := 0
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	# Pictures in the background (tests/tools/godot/run.py) switch the focus of the window off through a short-lived
+	# override.cfg. Started without that option the game must be usable: take the focus and remove a left-over file.
+	if not opt.has("background") and ProjectSettings.get_setting("display/window/size/no_focus", false):
+		get_window().unfocusable = false
+		get_window().grab_focus()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("res://override.cfg"))
+	if opt.has("background"):
+		get_window().position = Vector2i(0, 20000)        # far below every screen (Godot keeps a start position on a screen)
 	sim = Sim.new(STAGE, int(opt.get("seed", "1")))
-	sim.horde.target_count = int(opt.get("enemies", "30"))
+	sim.test_no_death = opt.has("nodeath")
+	speed = maxi(1, int(opt.get("speed", "1")))
 	if opt.has("at"):
 		var at: PackedStringArray = opt["at"].split(",")
 		var p := U.m_to_u(float(at[0]), float(at[1]))
 		sim.hero.x = p.x
 		sim.hero.y = p.y
+	if opt.has("time"):
+		sim.time = float(opt["time"])
+		sim.set_multipliers()
+	if opt.has("level"):
+		sim.progress.level = maxi(1, int(opt["level"]))
+		sim.progress.xp_needed = float(Progress.cost(sim.progress.level))
+		sim.hero.apply_level(sim.progress.level)
+		sim.hero.hp = sim.hero.max_hp
+	if opt.has("rank"):
+		sim.fireball.rank = clampi(int(opt["rank"]), 1, Fireball.MAX_RANK)
+	if opt.has("demo"):
+		bot = Bot.new()
+		bot.answers = not opt.has("wait")
 	add_child(world)
 	world.setup(sim)
 	add_child(rig)
@@ -41,23 +74,29 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
-	hud = Label.new()
-	hud.position = Vector2(28, 22)
-	hud.add_theme_font_size_override("font_size", 22)
-	hud.add_theme_color_override("font_color", Color(0.86, 0.9, 1.0, 0.85))
-	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	hud.add_theme_constant_override("outline_size", 6)
+	overlay.setup(sim, rig.cam)
+	overlay.show_numbers = not opt.has("nonumbers")
+	layer.add_child(overlay)
+	hud.setup(sim)
 	hud.visible = not opt.has("nohud")
 	layer.add_child(hud)
-	_hud()
+	screens.setup(sim, audio)
+	screens.restart.connect(_restart)
+	screens.leave.connect(func(): get_tree().quit())
+	layer.add_child(screens)
+	_hint()
+	audio.play("game_start", 0.7)
 	RenderingServer.frame_post_draw.connect(_after_draw)
 
+func _restart() -> void:
+	get_tree().reload_current_scene()
+
 func _input_state() -> Dictionary:
-	if opt.has("demo"):
-		return Demo.input(sim)
+	if bot != null:
+		return bot.input(sim)
 	var mx := Input.get_axis("ui_left", "ui_right") + (1.0 if Input.is_physical_key_pressed(KEY_D) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_A) else 0.0)
 	var my := Input.get_axis("ui_up", "ui_down") + (1.0 if Input.is_physical_key_pressed(KEY_S) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_W) else 0.0)
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and mx == 0.0 and my == 0.0:
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and mx == 0.0 and my == 0.0 and not screens.open():
 		var p := rig.ground_point(get_viewport().get_mouse_position(), sim.map.floor_h(sim.hero.x, sim.hero.y) / U.UNITS_PER_M)
 		if U.pdist(sim.hero.x, sim.hero.y, p.x, p.y) > 6.0:
 			mx = p.x - sim.hero.x
@@ -65,21 +104,46 @@ func _input_state() -> Dictionary:
 	var ctrl := Input.is_physical_key_pressed(KEY_CTRL)
 	var roll := ctrl and not _ctrl_was
 	_ctrl_was = ctrl
-	return {"mx": mx, "my": my, "dodge": roll}
+	var space := Input.is_physical_key_pressed(KEY_SPACE)
+	var jump := space and not _space_was
+	_space_was = space
+	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "confirm": screens.take_confirm()}
 
 func _physics_process(_dt: float) -> void:
-	sim.step(_input_state())
-	steps += 1
-	for e in sim.take_events():
-		if e["t"] == "enemy_death":
-			world.add_ghost(e)
-		fx.handle(e)
+	if screens.paused:
+		return
+	if opt.has("pause_at") and steps == int(opt["pause_at"]):
+		steps += 1
+		screens.paused = true
+		return
+	for n in speed:
+		sim.step(_input_state())
+		steps += 1
+		for e in sim.take_events():
+			if e["t"] == "enemy_death":
+				world.add_ghost(e)
+			fx.handle(e)
+			hud.handle(e)
+			overlay.handle(e)
 
 func _process(dt: float) -> void:
-	world.update(dt, sim.heavy.pose_frame())
+	world.update(dt)
 	var hero := sim.hero
 	rig.follow(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt)
 	fx.frame(dt)
+	# her heart beats while her life is low
+	if hero.hp > 0.0 and hero.hp <= hero.max_hp * 0.3 and not sim.paused() and not screens.paused:
+		_beat -= dt
+		if _beat <= 0.0:
+			_beat = 0.9
+			audio.play("heartbeat", 0.7)
+	if opt.has("perf"):
+		_perf_t += dt
+		_perf_n += 1
+		if _perf_t >= 2.0:
+			print("perf: %.1f pictures per second, %d enemies, %d shots, %d particles, minute %.1f" % [_perf_n / _perf_t, sim.horde.count, sim.shots.n, sim.progress.n, sim.time / 60.0])
+			_perf_t = 0.0
+			_perf_n = 0
 	if opt.has("quit_at") and steps >= int(opt["quit_at"]):
 		get_tree().quit()
 
@@ -95,6 +159,7 @@ func _after_draw() -> void:
 		var img := get_viewport().get_texture().get_image()
 		var w := int(opt.get("frames_width", "480"))
 		if w < img.get_width():
+			@warning_ignore("integer_division")
 			img.resize(w, w * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
 		img.save_png("%s/f%05d.png" % [opt["frames"], steps])
 
@@ -108,18 +173,12 @@ func _in_ranges(step: int) -> bool:
 			return true
 	return false
 
-func _hud() -> void:
-	hud.text = "%s4 Gegner: %d   F Effekte an/aus   WASD oder Maus laufen   Strg Rolle   Esc Ende" % [
-		"" if fx.enabled else "(eigene Effekte aus)   ", sim.horde.target_count]
+func _hint() -> void:
+	hud.hint = "%sWASD oder Maus laufen   Strg Rolle   Leertaste Sprung   F Effekte   Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)   ")
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if not ev.pressed or ev.echo:
 		return
-	match ev.physical_keycode:
-		KEY_ESCAPE:
-			get_tree().quit()
-		KEY_4:
-			sim.horde.target_count = 150 if sim.horde.target_count < 150 else 30
-		KEY_F:
-			fx.enabled = not fx.enabled
-	_hud()
+	if ev.physical_keycode == KEY_F:
+		fx.enabled = not fx.enabled
+		_hint()

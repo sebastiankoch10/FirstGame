@@ -1,57 +1,116 @@
 class_name WorldView
 extends Node3D
-## Everything of the world that is not an effect: stage, lights, water, the figures of hero and horde and their
-## contact shadows. Reads the game logic, never changes it.
+## Everything of the world that is not an effect: stage, lights, water, the figures of hero and horde with their
+## contact shadows, hostile shots, danger areas on the ground and the particles of experience. Reads the game logic,
+## never changes it.
 
 const BLOB := preload("res://shaders/blob.gdshader")
+const ORB := preload("res://shaders/fx_orb.gdshader")
+const AREA := preload("res://shaders/fx_area.gdshader")
+const KIND_CAP := [320, 320, 160, 80, 80, 80, 24]
+const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
+const WALK_RATE := [10.0, 13.0, 7.5, 10.0, 10.0, 10.0, 10.0]
+const BLOB_SIZE := [0.55, 0.5, 0.72, 0.4, 0.6, 0.42, 0.6]
+const FLOAT_PX := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(0.7, 2.2, 0.5), Color(1.5, 0.75, 2.6), Color(2.6, 0.3, 0.9)]
+const AREA_COL := {"fairy": Color(0.55, 1.0, 0.35), "wisp": Color(0.75, 0.5, 1.0), "frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2),
+	"leap": Color(1.0, 0.36, 0.14)}
+const HEAVY_COL := Color(1.0, 0.3, 0.12)
+const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
+const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9)}
 
 var sim: Sim
 var hero_batch := FigureBatch.new()
-var horde_batch := FigureBatch.new()
+var batches: Array = []           # one per enemy kind
+var tables: Array = []            # per kind: pose cells by action and facing
 var blobs := MultiMeshInstance3D.new()
+var shots := MultiMeshInstance3D.new()
+var motes := MultiMeshInstance3D.new()
+var areas := MultiMeshInstance3D.new()
 var water: MeshInstance3D
 var water_mat: ShaderMaterial
 var stage_lights: Array = []
+var stage_groups := 0
 var moon := DirectionalLight3D.new()
 var env := Environment.new()
-var ghosts: Array = []            # the fallen while they dissolve: {x, y, dir, t, facing}
+var ghosts: Array = []            # the fallen while they dissolve: {x, y, dir, t, facing, who, scale, elite}
+var trail: Array = []             # afterimages of her phase step: {x, y, frame, flip, t}
 var time := 0.0
 var ripples: Array = []
 var ripple_next := 0
+var dead_t := 0.0
+var land_t := 0.0
 var _step_at := 0.0
+var _trail_t := 0.0
+var _was_air := false
 
 func setup(s: Sim) -> void:
 	sim = s
 	_environment()
 	var built := StageBuilder.build(self, sim.map.data)
 	stage_lights = built["lights"]
+	stage_groups = built["groups"]
 	water = StageBuilder.water(self, sim.map.data)
 	water_mat = water.mesh.surface_get_material(0)
 	for i in 12:
 		ripples.append(Vector4(0, 0, -100, 0))
-	hero_batch.setup("samurai", 4)
-	horde_batch.setup("skeleton_warrior", 420)
-	add_child(horde_batch)
+	hero_batch.setup("samurai", 10)
+	for k in Horde.KIND_NAMES.size():
+		var b := FigureBatch.new()
+		b.setup(Horde.KIND_NAMES[k], KIND_CAP[k])
+		batches.append(b)
+		tables.append(b.table(ACTIONS))
+		add_child(b)
 	add_child(hero_batch)
-	var mat := ShaderMaterial.new()
-	mat.shader = BLOB
-	mat.render_priority = -2
+	blobs.multimesh = _flat_multimesh(BLOB, 360, -2, false)
+	add_child(blobs)
+	var area_mat := ShaderMaterial.new()
+	area_mat.shader = AREA
+	area_mat.set_shader_parameter("noise_tex", load("res://assets/fx/noise.png"))
+	areas.multimesh = _flat_multimesh(AREA, 96, -1, true, area_mat)
+	add_child(areas)
+	shots.multimesh = _orb_multimesh(Shots.CAP + 8, 1.0)
+	add_child(shots)
+	motes.multimesh = _orb_multimesh(900, 0.0)
+	add_child(motes)
+	for n in [blobs, areas, shots, motes]:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
+
+func _flat_multimesh(shader: Shader, cap: int, priority: int, custom: bool, mat: ShaderMaterial = null) -> MultiMesh:
+	if mat == null:
+		mat = ShaderMaterial.new()
+		mat.shader = shader
+	mat.render_priority = priority
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1, 1)
 	plane.material = mat
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
+	mm.use_custom_data = custom
 	mm.mesh = plane
-	mm.instance_count = 440
+	mm.instance_count = cap
 	mm.visible_instance_count = 0
-	blobs.multimesh = mm
-	blobs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	blobs.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
-	add_child(blobs)
+	return mm
+
+func _orb_multimesh(cap: int, rim: float) -> MultiMesh:
+	var mat := ShaderMaterial.new()
+	mat.shader = ORB
+	mat.set_shader_parameter("rim", rim)
+	mat.render_priority = 1
+	var quad := QuadMesh.new()
+	quad.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = quad
+	mm.instance_count = cap
+	mm.visible_instance_count = 0
+	return mm
 
 func _environment() -> void:
-	# a night court: little light from the sky, so that fire and effects carry the picture
+	# a sunken temple at night: little light from the sky, so that fire and effects carry the picture
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.004, 0.008, 0.016)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -97,75 +156,196 @@ func ripple(x: float, y: float, strength: float) -> void:
 	water_mat.set_shader_parameter("ripples", ripples)
 
 func add_ghost(e: Dictionary) -> void:
-	ghosts.append({"x": e["x"], "y": e["y"], "dir": e["dir"], "t": 0.0, "facing": e["facing"], "burning": e["burning"]})
+	if ghosts.size() < 80:
+		ghosts.append({"x": e["x"], "y": e["y"], "dir": e["dir"], "t": 0.0, "facing": e["facing"], "who": e["who"], "scale": e["scale"], "elite": e["elite"]})
 
-func update(dt: float, heavy_frame: int) -> void:
+## Height of the ground a thing lies on: the hall's floor, or the water level in the court (metres).
+func ground_m(x: float, y: float) -> float:
+	var fh := sim.map.floor_h(x, y)
+	return (fh if fh > 0.0 else sim.map.water_h) / U.UNITS_PER_M
+
+func update(dt: float) -> void:
 	time += dt
 	water_mat.set_shader_parameter("now", time)
 	for l in stage_lights:
 		if l.get_meta("kind") == "licht_feuer":
 			var b: float = l.get_meta("base")
 			l.light_energy = b * (0.9 + 0.1 * sin(time * 11.0 + l.position.x) + 0.06 * sin(time * 23.0 + l.position.z * 3.0))
+	var nb := _hero(dt)
+	nb = _horde(dt, nb)
+	blobs.multimesh.visible_instance_count = nb
+	_shots()
+	_motes()
+	_areas()
+
+# ---------------------------------------------------------------- the hero
+
+func _hero(dt: float) -> int:
 	var map := sim.map
 	var hero := sim.hero
-	var H := sim.horde
-	var nb := 0
+	var H := sim.heavy
 	var mm := blobs.multimesh
-	# hero
 	hero_batch.begin()
 	var d8 := U.dir8(hero.facing)
 	var c: Array
 	var frame := 0
-	if hero.attack_timer > 0:
-		c = hero_batch.cells("hit%d" % hero.attack_sheet, U.dir8(hero.attack_direction))
-		frame = c[0] + clampi(heavy_frame, 0, c[1] - 1)
+	var flip := false
+	var air := hero.airborne()
+	if _was_air and not air:
+		land_t = 0.12
+	_was_air = air
+	land_t = maxf(0.0, land_t - dt)
+	if sim.over and not sim.won:
+		dead_t += dt
+		c = hero_batch.cells("death", d8)
+		frame = c[0] + mini(int(c[1]) - 1, int(dead_t / 0.12))
+		flip = c[2]
+	elif hero.motion == Hero.RISING or hero.motion == Hero.FALLING:
+		var p := hero.jump_time / Hero.JUMP_DURATION
+		var rising := hero.motion == Hero.RISING
+		c = hero_batch.cells("jump" if rising else "fall", U.dir8(hero.jump_direction))
+		frame = c[0] + clampi(int((p * 2.0 if rising else (p - 0.5) * 2.0) * c[1]), 0, int(c[1]) - 1)
+		flip = c[2]
+	elif hero.motion == Hero.DIVING:
+		c = hero_batch.cells("dive", U.dir8(hero.dive_direction))
+		frame = c[0] + clampi(int(hero.dive_time * 12.0), 0, int(c[1]) - 1)
+		flip = c[2]
 	elif hero.dodge_timer > 0.0:
-		c = hero_batch.cells("dodge", d8)
-		frame = c[0] + clampi(int((1.0 - hero.dodge_timer / Hero.DODGE_DURATION) * c[1]), 0, c[1] - 1)
+		c = hero_batch.cells("dodge", U.dir8(hero.dodge_direction))
+		frame = c[0] + clampi(int((1.0 - hero.dodge_timer / Hero.DODGE_DURATION) * c[1]), 0, int(c[1]) - 1)
+		flip = c[2]
+	elif hero.motion == Hero.SLIDING:
+		c = hero_batch.cells("slide", U.dir8(hero.slide_direction))
+		frame = c[0] + clampi(int(hero.slide_timer / Hero.SLIDE_DURATION * c[1]), 0, int(c[1]) - 1)
+		flip = c[2]
+	elif hero.hurt_flash > 0.0:
+		c = hero_batch.cells("hurt", d8)
+		frame = c[0]
+		flip = c[2]
+	elif land_t > 0.0:
+		c = hero_batch.cells("landing", d8)
+		frame = c[0] + clampi(int((1.0 - land_t / 0.12) * c[1]), 0, int(c[1]) - 1)
+		flip = c[2]
+	elif hero.attack_timer > 0 and H.on:
+		if H.k <= 3:
+			c = hero_batch.cells("hit%d" % H.k, U.dir8(hero.attack_direction))
+			frame = c[0] + clampi(H.pose_frame(), 0, int(c[1]) - 1)
+			flip = c[2]
+		else:
+			# the combo sheets hold all eight facings: down, down-left, left, up-left, up, up-right, right, down-right
+			var row := int(roundf(fposmod(270.0 - H.dir, 360.0) / 45.0)) % 8
+			if H.k == 9 and H.clock >= H.starts[2] and H.clock < H.starts[3]:
+				var s10 := hero_batch.sheet("combo10")
+				frame = s10[0] + row * 4 + int((H.clock - H.starts[2]) / 6.0) % 4
+			else:
+				var sh := hero_batch.sheet("combo%d%s" % [H.k, "_run" if hero.moving and H.k <= 6 else ""])
+				frame = sh[0] + row * 8 + clampi(H.pose_frame(), 0, 7)
 	elif hero.moving:
 		c = hero_batch.cells("run", d8)
 		frame = c[0] + int(hero.travel / 14.0) % int(c[1])
+		flip = c[2]
 	else:
 		c = hero_batch.cells("idle", d8)
-		frame = c[0] + int(time * 6.0) % int(c[1])
+		frame = c[0] + int(time * 4.0) % int(c[1])
+		flip = c[2]
 	var hh := map.floor_h(hero.x, hero.y)
-	var blink := hero.invulnerable > 0.0 and hero.dodge_timer <= 0.0 and int(time * 20.0) % 2 == 0
-	if not blink:
-		hero_batch.add(U.to3(hero.x, hero.y, hh), frame, c[2], clampf(hero.hurt_flash * 5.0, 0.0, 1.0), 0.0, Color(1, 1, 1, 0), 0.0, hh <= 0.0)
+	var pos := U.to3(hero.x, hero.y, hh)
+	var tint := Color(1, 1, 1, 0)
+	if hero.hurt_blink > 0.0 and int(hero.hurt_blink * 12.5) % 2 == 1:
+		tint = Color(1.75, 0.5, 0.46, 0)            # the red blink after a hit
+	elif hero.guard_time > 0.0:
+		tint = Color(1.15, 1.25, 1.6, 0) if int(time * 10.0) % 2 == 0 else Color(1, 1, 1, 0)
+	# her phase step leaves pale afterimages
+	if hero.dodge_timer > 0.0:
+		_trail_t -= dt
+		if _trail_t <= 0.0:
+			_trail_t = 0.03
+			trail.append({"x": hero.x, "y": hero.y, "frame": frame, "flip": flip, "t": 0.0})
+	var ti := trail.size() - 1
+	while ti >= 0:
+		var g: Dictionary = trail[ti]
+		g["t"] += dt
+		if g["t"] >= 0.2:
+			trail.remove_at(ti)
+		else:
+			var q: float = g["t"] / 0.2
+			var th := map.floor_h(g["x"], g["y"])
+			hero_batch.add(U.to3(g["x"], g["y"], th), g["frame"], g["flip"], 0.0, 0.0, Color(0.55, 0.75, 1.3, 0), 0.35 + q * 0.6, th <= 0.0)
+		ti -= 1
+	hero_batch.add(pos, frame, flip, 0.0, hero.jump_height, tint, 0.0, hh <= 0.0 and hero.jump_height <= 0.0)
 	# her steps send small rings through the water
-	if hero.travel - _step_at > 42.0:
+	if hero.travel - _step_at > 42.0 and not air:
 		_step_at = hero.travel
 		ripple(hero.x, hero.y, 0.22)
 	hero_batch.end()
-	mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(0.62, 1, 0.3)), U.to3(hero.x, hero.y, hh + 1.2)))
-	mm.set_instance_color(nb, Color(1, 1, 1, 1))
-	nb += 1
-	# horde
-	horde_batch.begin()
+	var shrink := 1.0 - 0.45 * clampf(hero.jump_height / Hero.JUMP_HEIGHT, 0.0, 1.0)
+	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(0.62 * shrink, 1, 0.3 * shrink)), U.to3(hero.x, hero.y, hh + 1.2)))
+	mm.set_instance_color(0, Color(1, 1, 1, shrink))
+	return 1
+
+# ---------------------------------------------------------------- the horde
+
+func _horde(dt: float, nb: int) -> int:
+	var map := sim.map
+	var H := sim.horde
+	var mm := blobs.multimesh
+	var cap := mm.instance_count
+	for b in batches:
+		b.begin()
+	var view := U.view_rect(sim.hero.x, sim.hero.y, -140.0)
 	for i in H.count:
-		var e8 := U.dir8(H.facing[i])
-		var an := "idle"
+		var ex := H.x[i]
+		var ey := H.y[i]
+		if not view.has_point(Vector2(ex, ey)):
+			continue
+		var k := H.kind[i]
+		var batch: FigureBatch = batches[k]
+		var act := H.action[i]
+		var row := 0
 		var fr := 0
-		match H.action[i]:
+		match act:
 			Horde.A_WALK:
-				an = "walk"
-				fr = int(H.clock[i] * 5.0)
-			Horde.A_ATTACK:
-				an = "attack"
-				fr = 1 if H.attack_time[i] >= 0.2 else 0
+				row = 1
+			Horde.A_ATTACK, Horde.A_CAST, Horde.A_HEAVY:
+				row = 2
 			Horde.A_HURT:
-				an = "hurt"
+				row = 3
+		var cell: Array = tables[k][row][U.dir8(H.facing[i])]
+		var cnt: int = cell[1]
+		match act:
+			Horde.A_WALK:
+				fr = int(H.clock[i] * WALK_RATE[k] * (0.45 if cnt == 2 else 1.0)) % cnt
+			Horde.A_ATTACK:
+				fr = 1 if H.attack_time[i] >= 0.2 else 0
+			Horde.A_CAST:
+				fr = maxi(0, H.f_pose[i])
+			Horde.A_HEAVY:
+				var S = H.heavies.get(H.ids[i])
+				fr = 0 if S == null or S["stage"] == 0 else 1
+			Horde.A_HURT:
+				fr = mini(cnt - 1, int(H.clock[i] * 20.0))
 			_:
-				fr = int(H.clock[i] * 2.0)
-		var ec := horde_batch.cells(an, e8)
-		var eh := map.floor_h(H.x[i], H.y[i])
+				fr = int(H.clock[i] * 3.0) % cnt
+		# the stop of a hit: the figure stands where it was struck and shakes; a twitch along the blow follows
+		if H.hitstop[i] > 0.0:
+			ex = H.hitstop_x[i] + (2.0 if int(time * 60.0 + H.ids[i]) % 2 == 0 else -2.0)
+			ey = H.hitstop_y[i]
+		elif H.twitch[i] > 0.0:
+			var tw := 3.0 * clampf(H.twitch[i] / 0.1, 0.0, 1.0)
+			ex += U.ldx(tw, H.last_dir[i])
+			ey += U.ldy(tw, H.last_dir[i])
+		var eh := map.floor_h(ex, ey)
+		var elite := H.flags[i] & Horde.F_ELITE != 0
 		var tint := Color(1, 1, 1, 0)
 		if H.burn_time[i] > 0.0:
 			tint = Color(1.25, 0.9, 0.7, 0)
-		horde_batch.add(U.to3(H.x[i], H.y[i], eh), ec[0] + fr % int(ec[1]), ec[2], H.flash[i] * H.flash[i], 0.0, tint, 0.0, eh <= 0.0)
-		mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(0.55, 1, 0.27)), U.to3(H.x[i], H.y[i], eh + 1.2)))
-		mm.set_instance_color(nb, Color(1, 1, 1, 1))
-		nb += 1
+		var lift := H.lift[i]
+		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], H.flash[i] * H.flash[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, H.scale[i], elite)
+		if nb < cap:
+			var bs: float = BLOB_SIZE[k] * H.scale[i] * (1.0 - 0.4 * clampf(lift / 56.0, 0.0, 1.0))
+			mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(bs, 1, bs * 0.5)), U.to3(ex, ey, eh + 1.2)))
+			mm.set_instance_color(nb, Color(1, 1, 1, 1))
+			nb += 1
 	# the fallen are pushed a step in the direction of the blow and dissolve
 	var gi := ghosts.size() - 1
 	while gi >= 0:
@@ -175,13 +355,123 @@ func update(dt: float, heavy_frame: int) -> void:
 		if p >= 1.0:
 			ghosts.remove_at(gi)
 		else:
-			var gc := horde_batch.cells("death", U.dir8(g["facing"]))
+			var k2: int = g["who"]
+			var gc: Array = tables[k2][4][U.dir8(g["facing"])]
 			var push := 14.0 * (1.0 - (1.0 - p) * (1.0 - p))
 			var gx: float = g["x"] + U.ldx(push, g["dir"])
 			var gy: float = g["y"] + U.ldy(push, g["dir"])
 			var gh := map.floor_h(gx, gy)
-			horde_batch.add(U.to3(gx, gy, gh), gc[0] + mini(int(p * gc[1]), int(gc[1]) - 1), gc[2], maxf(0.0, 0.5 - p * 2.0), 0.0,
-				Color(1, 1, 1, 0), clampf((p - 0.15) / 0.85, 0.0, 1.0), gh <= 0.0)
+			batches[k2].add(U.to3(gx, gy, gh), gc[0] + mini(int(p * gc[1]), int(gc[1]) - 1), gc[2], maxf(0.0, 0.5 - p * 2.0), 0.0,
+				Color(1, 1, 1, 0), clampf((p - 0.15) / 0.85, 0.0, 1.0), gh <= 0.0, g["scale"], g["elite"])
 		gi -= 1
-	horde_batch.end()
-	mm.visible_instance_count = nb
+	for b in batches:
+		b.end()
+	return nb
+
+# ---------------------------------------------------------------- shots, experience, danger areas
+
+func _shots() -> void:
+	var S := sim.shots
+	var mm := shots.multimesh
+	var n := mini(S.n, mm.instance_count)
+	var size := Basis.from_scale(Vector3(0.62, 0.62, 0.62))
+	for i in n:
+		var gx := S.x[i]
+		var gy := S.y[i] + Hero.CORE_H
+		var p := U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0)
+		mm.set_instance_transform(i, Transform3D(size, p))
+		mm.set_instance_color(i, SHOT_COL[S.fam[i] % SHOT_COL.size()])
+	mm.visible_instance_count = n
+
+func _motes() -> void:
+	var P := sim.progress
+	var mm := motes.multimesh
+	var view := U.view_rect(sim.hero.x, sim.hero.y, -60.0)
+	var n := 0
+	var cap := mm.instance_count
+	for i in P.n:
+		if n >= cap:
+			break
+		var x := P.px[i]
+		var y := P.py[i]
+		if not view.has_point(Vector2(x, y)):
+			continue
+		var bob := sin(time * 3.0 + P.pid[i] * 1.7) * 2.0
+		var s := 0.2 + 0.03 * minf(4.0, P.pv[i] - 1.0)
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(s, s, s)), U.to3(x, y, 0.0) + Vector3(0, ground_m(x, y) + (9.0 + bob) / U.UNITS_PER_M, 0)))
+		mm.set_instance_color(n, XP_COL)
+		n += 1
+	# what the fallen left: a red potion, an orange bomb, a pale blue magnet; each a larger light that breathes
+	for p in sim.pickups.list:
+		if n + 1 >= cap:
+			break
+		var qx: float = p["x"]
+		var qy: float = p["y"]
+		if not view.has_point(Vector2(qx, qy)):
+			continue
+		var col: Color = PICKUP_COL[p["kind"]]
+		var beat := 0.5 + 0.5 * sin(time * 4.0 + int(p["id"]) * 2.1)
+		var at := U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + (14.0 + beat * 3.0) / U.UNITS_PER_M, 0)
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (1.25 + 0.2 * beat)), at))
+		mm.set_instance_color(n, Color(col.r, col.g, col.b, 0.35))
+		n += 1
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * 0.5), at))
+		mm.set_instance_color(n, Color(col.r * 1.6, col.g * 1.6, col.b * 1.6, 1.0))
+		n += 1
+	mm.visible_instance_count = n
+
+func _areas() -> void:
+	var mm := areas.multimesh
+	var cap := mm.instance_count
+	var n := 0
+	for z in sim.zones.list:
+		if n >= cap:
+			break
+		var age: float = z["age"]
+		var warn: float = z["warning"]
+		var act: float = z["active"]
+		var prog := clampf(age / maxf(0.001, warn), 0.0, 1.0)
+		var lit := 0.0
+		var strength := 1.0
+		if age >= warn:
+			var q := (age - warn) / maxf(0.001, act)
+			# a single hit flashes and is gone; a lasting area keeps a low glow
+			lit = clampf(1.0 - q * 3.0, 0.0, 1.0) if z["hit_once"] else 0.07 + 0.03 * sin(time * 9.0)
+			if not z["hit_once"]:
+				strength = 0.6
+			if age > warn + act:
+				strength = clampf(1.0 - (age - warn - act) / 0.35, 0.0, 1.0)
+		var r: float = z["r"] / U.UNITS_PER_M
+		var x: float = z["x"]
+		var y: float = z["y"] + 10.0
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(r * 2.0, 1, r * 2.0)), U.to3(x, y, 0.0) + Vector3(0, ground_m(x, y) + 0.04, 0)))
+		mm.set_instance_color(n, AREA_COL.get(z["kind"], HEAVY_COL))
+		mm.set_instance_custom_data(n, Color(prog, lit, PI, strength))
+		n += 1
+	# the fan of an enemy's heavy strike
+	var H := sim.horde
+	for id in H.heavies:
+		if n >= cap:
+			break
+		var S: Dictionary = H.heavies[id]
+		var t: float = S["t"]
+		var prog2 := 1.0
+		var lit2 := 0.0
+		var strength2 := 1.0
+		match int(S["stage"]):
+			0:
+				prog2 = clampf(t / float(S["wind"]), 0.0, 1.0)
+			1:
+				lit2 = 1.0
+			_:
+				lit2 = clampf(1.0 - t / 0.15, 0.0, 1.0)
+				strength2 = clampf(1.0 - t / 0.25, 0.0, 1.0)
+		var r2: float = (float(S["r"]) + Hero.BODY_R) / U.UNITS_PER_M
+		var x2: float = S["x"]
+		var y2: float = S["y"]
+		var basis := Basis(Vector3.UP, deg_to_rad(S["dir"])) * Basis.from_scale(Vector3(r2 * 2.0, 1, r2 * 2.0))
+		mm.set_instance_transform(n, Transform3D(basis, U.to3(x2, y2, 0.0) + Vector3(0, ground_m(x2, y2) + 0.05, 0)))
+		mm.set_instance_color(n, HEAVY_COL)
+		mm.set_instance_custom_data(n, Color(prog2, lit2, deg_to_rad(S["span"]), strength2))
+		n += 1
+	mm.visible_instance_count = n

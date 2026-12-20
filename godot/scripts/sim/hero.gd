@@ -1,88 +1,304 @@
 class_name Hero
 extends RefCounted
-## The classic Samurai: values and movement as in GameMaker (reset_round, movement_config, movement_step).
-## Package 0 carries running and the roll; jump, dive and slide follow with package 2.
+## The classic Samurai: values, movement and the way she takes damage as in GameMaker (reset_round, movement_config,
+## movement_step, player_contact, player_receive_damage, level_growth).
 
 const MOVE_SPEED := 3.4           # world units per step
 const MAX_HP := 104.0
 const POWER := 2.0
 const BODY_R := 10.0
+const PICKUP_R := 96.0
+const CORE_H := 34.0              # her core for flying attacks lies this far above the feet
+const CORE_R := 4.0
+# movement_config
+const JUMP_DURATION := 0.66
+const JUMP_HEIGHT := 68.0
+const DIVE_FROM := 0.20
+const DIVE_TO := 0.85
+const DIVE_DURATION := 0.10
+const SLIDE_DURATION := 0.30
+const SLIDE_DISTANCE := 135.0
+const SLIDE_SPEED := 9.0
+const SLIDE_IFRAMES := 0.16
+const SLIDE_RECOVERY := 0.65
 const DODGE_DURATION := 0.16
 const DODGE_COOLDOWN := 1.1
 const DODGE_SPEED := 510.0        # world units per second
 const LANDING_RECOVERY := 0.20
 const INPUT_BUFFER := 0.15
 const HURT_BLINK := 0.6
+# hurt_config: the least share of her life a hit takes
+const HURT_NORMAL := 0.07
+const HURT_BULLET := 0.10
+const HURT_HEAVY := 0.25
+# loot_config: ordinary enemies together take at most this share of her life per window
+const CONTACT_INTERVAL := 0.65
+const BURST_SHARE := 0.3
+const BURST_WINDOW := 0.5
+# level_growth_step: every level above the first
+const GROW_POWER := 0.15
+const GROW_HP := 1.2
+const GROW_HASTE := 0.003
+
+enum {GROUNDED, RISING, FALLING, DIVING, SLIDING}
 
 var x := 0.0
 var y := 0.0
 var hp := MAX_HP
 var max_hp := MAX_HP
 var power := POWER
+var haste := 0.0
 var facing := 270.0
 var moving := false
 var travel := 0.0                 # distance walked: the run cycle follows it
+var motion := GROUNDED
+var jump_time := 0.0
+var jump_height := 0.0
+var jump_direction := 0.0
+var jump_second_used := false
+var dive_time := 0.0
+var dive_direction := 0.0
+var dive_start_height := 0.0
+var slide_timer := 0.0
+var slide_remaining := 0.0
+var slide_speed := 0.0
+var slide_direction := 0.0
+var slide_iframe := 0.0
 var dodge_timer := 0.0
 var dodge_cooldown := 0.0
 var dodge_direction := 0.0
 var dodge_buffer := 0.0
+var jump_buffer := 0.0
+var dodge_was_ready := true
 var mobility_cooldown := 0.0
-var invulnerable := 0.0           # seconds
+var guard_time := 0.0             # seconds without damage after a lost life
+var hurt_blink := 0.0
 var hurt_flash := 0.0
+var roll_t := -10.0               # when and where the last roll began (perfect dodge of a heavy strike)
+var roll_x := 0.0
+var roll_y := 0.0
+var burst_until := -10.0
+var burst_left := 0.0
+var bullet_guard_until := -10.0   # after a shot hit further shots fly through for half a second
+var hp_trail := MAX_HP            # the gold trail of the life globe
+var trail_hold := 0.0
 # set by the heavy hits
 var attack_timer := 0
 var attack_direction := 270.0
 var attack_sheet := 1
 var weapon_cooldown := 0.0
 
+func airborne() -> bool:
+	return motion == RISING or motion == FALLING or motion == DIVING
+
+## Only the roll and the start of a slide protect (player_protected_from); a jump does not.
+func protected() -> bool:
+	return dodge_timer > 0.0 or slide_iframe > 0.0
+
 func step(sim, inp: Dictionary) -> void:
 	var dt := U.DT
 	var sx := x
 	var sy := y
-	invulnerable = maxf(0.0, invulnerable - dt)
+	var started := false
+	hurt_blink = maxf(0.0, hurt_blink - dt)
 	hurt_flash = maxf(0.0, hurt_flash - dt)
+	guard_time = maxf(0.0, guard_time - dt)
+	slide_iframe = maxf(0.0, slide_iframe - dt)
 	mobility_cooldown = maxf(0.0, mobility_cooldown - dt)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - dt)
+	if hp_trail < hp:
+		hp_trail = hp
+	elif hp_trail > hp:
+		if trail_hold > 0.0:
+			trail_hold -= dt
+		else:
+			hp_trail = maxf(hp, hp_trail - max_hp * 0.6 * dt)
+	var ready := dodge_cooldown <= 0.0
+	if ready and not dodge_was_ready:
+		sim.emit({"t": "roll_ready", "x": x, "y": y})
+	dodge_was_ready = ready
+	var jump_press: bool = inp.get("jump", false)
 	dodge_buffer = INPUT_BUFFER if inp.get("dodge", false) else maxf(0.0, dodge_buffer - dt)
+	jump_buffer = INPUT_BUFFER if jump_press else maxf(0.0, jump_buffer - dt)
 	var mx: float = inp.get("mx", 0.0)
 	var my: float = inp.get("my", 0.0)
 	moving = mx != 0.0 or my != 0.0
 	var dir := U.pdir(0, 0, mx, my) if moving else facing
 	if moving:
 		facing = dir
-	if dodge_timer <= 0.0 and dodge_buffer > 0.0 and dodge_cooldown <= 0.0:
-		dodge_buffer = 0.0
-		mobility_cooldown = 0.0
-		dodge_direction = dir
-		dodge_timer = DODGE_DURATION
-		dodge_cooldown = DODGE_COOLDOWN
-		sim.emit({"t": "dodge", "x": x, "y": y, "dir": dir})
+	# on the ground the roll cuts the recovery after a landing or a slide; in the air it stays blocked
+	if motion == GROUNDED and dodge_timer <= 0.0:
+		if dodge_buffer > 0.0 and dodge_cooldown <= 0.0:
+			dodge_buffer = 0.0
+			jump_buffer = 0.0
+			mobility_cooldown = 0.0
+			dodge_direction = dir
+			dodge_timer = DODGE_DURATION
+			dodge_cooldown = DODGE_COOLDOWN
+			roll_t = sim.time
+			roll_x = x
+			roll_y = y
+			sim.emit({"t": "dodge", "x": x, "y": y, "dir": dir})
+		elif jump_buffer > 0.0 and mobility_cooldown <= 0.0:
+			jump_buffer = 0.0
+			jump_direction = dir
+			motion = RISING
+			jump_time = 0.0
+			jump_second_used = false
+			started = true
+			sim.emit({"t": "jump", "x": x, "y": y})
 	if dodge_timer > 0.0:
 		x += U.ldx(DODGE_SPEED * dt, dodge_direction)
 		y += U.ldy(DODGE_SPEED * dt, dodge_direction)
 		dodge_timer = maxf(0.0, dodge_timer - dt)
 		if dodge_timer <= 0.0:
 			mobility_cooldown = maxf(mobility_cooldown, LANDING_RECOVERY)
-	elif moving:
-		var amount := MOVE_SPEED * clampf(inp.get("amount", 1.0), 0.0, 1.0)
-		x += U.ldx(amount, dir)
-		y += U.ldy(amount, dir)
-	var p: Vector2 = sim.map.resolve(x, y, BODY_R)
-	x = p.x
-	y = p.y
+	elif motion == GROUNDED:
+		if moving:
+			var amount := MOVE_SPEED * clampf(inp.get("amount", 1.0), 0.0, 1.0)
+			x += U.ldx(amount, dir)
+			y += U.ldy(amount, dir)
+			_horde_block(sim, sx, sy)
+	elif motion == RISING or motion == FALLING:
+		var input_time := jump_time
+		jump_time += dt
+		if moving:
+			jump_direction = dir
+		var leap := MOVE_SPEED * 1.25
+		x += U.ldx(leap, jump_direction)
+		y += U.ldy(leap, jump_direction)
+		var p := clampf(jump_time / JUMP_DURATION, 0.0, 1.0)
+		jump_height = 4.0 * JUMP_HEIGHT * p * (1.0 - p)
+		motion = RISING if p < 0.5 else FALLING
+		# a second press inside the window starts the dive; outside it the press costs nothing (not buffered)
+		if not started and jump_press and not jump_second_used and input_time >= JUMP_DURATION * DIVE_FROM - 0.000001 and input_time <= JUMP_DURATION * DIVE_TO + 0.000001:
+			jump_second_used = true
+			jump_buffer = 0.0
+			motion = DIVING
+			dive_direction = jump_direction
+			dive_time = 0.0
+			dive_start_height = jump_height
+		if p >= 1.0:
+			jump_height = 0.0
+			jump_time = 0.0
+			motion = GROUNDED
+			mobility_cooldown = LANDING_RECOVERY
+			sim.emit({"t": "land", "x": x, "y": y})
+	elif motion == DIVING:
+		dive_time += dt
+		x += U.ldx(MOVE_SPEED * 1.5, dive_direction)
+		y += U.ldy(MOVE_SPEED * 1.5, dive_direction)
+		jump_height = lerpf(dive_start_height, 0.0, clampf(dive_time / DIVE_DURATION, 0.0, 1.0))
+		if dive_time >= DIVE_DURATION:
+			jump_height = 0.0
+			motion = SLIDING
+			slide_timer = 0.0
+			slide_iframe = SLIDE_IFRAMES
+			slide_remaining = SLIDE_DISTANCE
+			slide_speed = SLIDE_SPEED
+			slide_direction = dive_direction
+			sim.emit({"t": "slide", "x": x, "y": y, "dir": slide_direction})
+	elif motion == SLIDING:
+		var distance := minf(slide_remaining, slide_speed)
+		x += U.ldx(distance, slide_direction)
+		y += U.ldy(distance, slide_direction)
+		slide_remaining -= distance
+		slide_speed = maxf(0.0, slide_speed - dt * 12.0)
+		slide_timer += dt
+		if slide_timer >= SLIDE_DURATION or slide_remaining <= 0.0 or slide_speed <= 0.0:
+			motion = GROUNDED
+			slide_remaining = 0.0
+			slide_speed = 0.0
+			mobility_cooldown = SLIDE_RECOVERY
+	var ox := x
+	var oy := y
+	var q: Vector2 = sim.map.resolve(x, y, BODY_R)
+	x = q.x
+	y = q.y
+	if motion == SLIDING and (absf(x - ox) > 0.01 or absf(y - oy) > 0.01):       # an obstacle ends the slide
+		motion = GROUNDED
+		mobility_cooldown = SLIDE_RECOVERY
 	travel += U.pdist(sx, sy, x, y)
 	if attack_timer > 0:
 		facing = attack_direction
 
-func protected() -> bool:
-	return dodge_timer > 0.0 or invulnerable > 0.0
+## Walking is blocked by the bodies of the horde (horde_block): the part of the step that leads into an enemy is
+## taken away, twice over the neighbours. Roll, jump, dive and slide pass through.
+func _horde_block(sim, sx: float, sy: float) -> void:
+	var H: Horde = sim.horde
+	var mx := x - sx
+	var my := y - sy
+	if mx == 0.0 and my == 0.0:
+		return
+	var near := PackedInt32Array()
+	for i in H.count:
+		if H.hp[i] > 0.0 and absf(H.x[i] - x) < 48.0 and absf(H.y[i] - y) < 48.0:
+			near.append(i)
+	if near.is_empty():
+		return
+	var R := (BODY_R + Horde.CONTACT_R) * 0.9
+	for pass_n in 2:
+		for i in near:
+			var nx := sx + mx - H.x[i]
+			var ny := sy + my - H.y[i]
+			if nx * nx + ny * ny >= R * R:
+				continue
+			var ox := sx - H.x[i]
+			var oy := sy - H.y[i]
+			var od := sqrt(ox * ox + oy * oy)
+			if od < 0.01:
+				ox = -mx
+				oy = -my
+				od = maxf(0.01, sqrt(ox * ox + oy * oy))
+			ox /= od
+			oy /= od
+			var dot := mx * ox + my * oy
+			if dot < 0.0:
+				mx -= dot * ox
+				my -= dot * oy
+	x = sx + mx
+	y = sy + my
 
-## A hit of an enemy (player_contact): no hit while she rolls or blinks; the stage of package 0 never lets her fall.
-func receive(sim, amount: float, from_x: float, from_y: float) -> bool:
-	if protected():
+## What ordinary enemies may still take in the running window (contact_burst_left).
+func burst(sim) -> float:
+	if sim.time >= burst_until or sim.time < burst_until - BURST_WINDOW:
+		burst_until = sim.time + BURST_WINDOW
+		burst_left = max_hp * BURST_SHARE
+	return burst_left
+
+## Damage on her (player_receive_damage). floor: the least share of her life the hit takes. Returns whether it landed.
+## Ordinary hits give no invulnerability: every attacker keeps its own pause; she only blinks.
+func receive(sim, amount: float, floor_share: float, from_x: float, from_y: float, src: String = "Treffer") -> bool:
+	if sim.over or hp <= 0.0 or amount <= 0.0:
 		return false
-	hp = maxf(1.0, hp - amount)
-	invulnerable = HURT_BLINK
-	hurt_flash = 0.18
-	sim.emit({"t": "hero_hit", "x": x, "y": y, "share": amount / max_hp, "dir": U.pdir(from_x, from_y, x, y)})
+	if protected() or guard_time > 0.0:
+		return false
+	var dealt := maxf(1.0, amount)
+	if floor_share > 0.0:
+		dealt = maxf(dealt, max_hp * floor_share)
+	hp_trail = maxf(hp_trail, hp)
+	trail_hold = 0.25
+	hp = maxf(0.0, hp - dealt)
+	sim.heavy.seq_break(sim.time)
+	hurt_blink = HURT_BLINK
+	hurt_flash = 0.2
+	var share := dealt / maxf(1.0, max_hp)
+	if floor_share >= 0.2 or share >= 0.2:
+		sim.freeze(0.05)
+	sim.hits_taken += 1
+	sim.last_hurt = src
+	sim.emit({"t": "hero_hit", "x": x, "y": y, "share": share, "shake": minf(0.6, (0.2 if floor_share > 0.0 else 0.0) + share * 1.5),
+		"dir": U.pdir(from_x, from_y, x, y), "amount": dealt})
+	if hp <= 0.0:
+		sim.hero_fell()
 	return true
+
+## Every level raises the base values a little (apply_passives, level_growth); more life also heals by the gain.
+func apply_level(level: int) -> void:
+	var n := maxi(0, level - 1)
+	power = POWER + n * GROW_POWER
+	haste = n * GROW_HASTE
+	var new_max := MAX_HP + float(U.gm_round(n * GROW_HP))
+	if new_max > max_hp:
+		hp = minf(new_max, hp + (new_max - max_hp))
+	max_hp = new_max

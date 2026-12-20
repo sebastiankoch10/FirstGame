@@ -4,6 +4,12 @@ updated: 2026-12-20
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-20 · Claude · K81 Godot Paket 1: ein ganzer Lauf
+- Effekte auf Fassung A „Glutkern“ festgelegt, B und C samt Tasten `1` `2` `3` entfernt (eigener Commit); gebogene Luft nur bei großen Treffern ([[DECISIONS]], [[Fähigkeiten, VFX & Audio]] 3).
+- `godot/`: ganzer Versunkener Tempel (`import_assets.py`, `stage_builder.gd`, `world_map.gd`, `nav.gd`), Samurai vollständig (`hero.gd`, `heavy.gd`), alle Gegnerarten und Wellen (`horde.gd`, `population.gd`, `shots.gd`, `zones.gd`), Erfahrung, Stufen, Fundstücke (`progress.gd`, `pickups.gd`), HUD und Fenster (`scripts/ui/`), Effekte (`fx.gd`, `fx_kit.gd`, neue Shader), selbst spielender Lauf (`bot.gd` statt `demo.gd`), `main.gd`, `sim.gd`.
+- Aufnahmen laufen im Hintergrund ohne Fokus (`tests/tools/godot/run.py`, Nutzer: Tests sollen den PC nicht blockieren). Horde beschleunigt (Raster ohne Listen, kein Wandtest auf freiem Boden).
+- Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS, ganzer Lauf von 30 Minuten (`run_tests.gd -- long`) 7 PASS; `visual-qa` einmal, Trefferblitz nachgebessert, Rest in [[Bugs & Ideen]]. Messung der fünf Regeln und Lasttest NOT RUN. [[Godot-Fassung]], [[Roadmap & Vertical Slice]], [[HANDOFF]].
+
 ### 2026-12-20 · Claude · K81 Plan „Alles nach Godot“ freigegeben
 - Nutzer: „Plan freigeben“. [[Roadmap & Vertical Slice]]: Vorschlag wird Plan (sieben Pakete, Stand je Paket), der Plan des Ausschnitts ist ersetzt, K79 und K80 sind Teil von K81. [[DECISIONS]], [[Fähigkeiten, VFX & Audio]] 3 (gewählte Fassung A).
 - `AGENTS.md`: Godot als Hauptweg, GameMaker als Vorlage (Tech-Stack, Lieferung, Arbeitsteilung, Tests); [[00_Index]], [[Godot-Fassung]], [[Bugs & Ideen]].

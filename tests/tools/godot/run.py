@@ -6,8 +6,11 @@
     python tests/tools/godot/run.py record NAME [--steps N] [options] a film (mp4), every step one picture
     python tests/tools/godot/run.py frames NAME [--steps N] [--every K] [options]  small pictures of every K-th step
 
-Options are those of godot/scripts/main.gd, e.g. demo nofx seed=3 enemies=150 at=0,-17.
+Options are those of godot/scripts/main.gd, e.g. demo nofx seed=3 time=900 level=24 at=0,-6.
 Pictures and films go to %LOCALAPPDATA%/FirstGame-Tests/godot, never into the project.
+
+Pictures and films need a real window. By default it lies below all screens and takes no focus, so the PC stays
+usable while they run (user 20.12.2026); --front shows the window on the main screen instead.
 """
 import os
 import shutil
@@ -19,6 +22,10 @@ ROOT = Path(__file__).resolve().parents[3]
 PROJECT = ROOT / "godot"
 GODOT = Path(os.environ.get("GODOT_BIN", r"C:\Godot\Godot_v4.8-stable_win64_console.exe"))
 OUT = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "FirstGame-Tests" / "godot"
+# Only while a picture run starts: Godot reads this file beside project.godot, and the window then takes no focus.
+# The game removes a left-over file itself when it is started normally (godot/scripts/main.gd).
+OVERRIDE = PROJECT / "override.cfg"
+FRONT = False
 
 
 def godot(args, timeout=600, quiet=False):
@@ -68,8 +75,19 @@ def split(argv, defaults):
     return vals, rest
 
 
-def window_args():
-    return ["--windowed", "--resolution", "1920x1080", "--position", "0,0"]
+def window_run(args, timeout=600):
+    """Runs the game in a window (pictures, films). In the background unless --front was given: the window lies
+    far below every screen and cannot take the focus."""
+    size = ["--windowed", "--resolution", "1920x1080"]
+    if FRONT:
+        return godot(["--fullscreen"] + args, timeout=timeout)
+    # The project starts as full screen; for pictures it is a plain window that takes no focus. Godot keeps the start
+    # position on a screen (a strip at the lower edge for a moment); the game then moves it away (option background).
+    OVERRIDE.write_text("[display]\n\nwindow/size/no_focus=true\nwindow/size/mode=0\n", encoding="utf-8")
+    try:
+        return godot(size + ["--position", "0,20000"] + args + ["background"], timeout=timeout)
+    finally:
+        OVERRIDE.unlink(missing_ok=True)
 
 
 def cmd_shot(argv):
@@ -77,7 +95,7 @@ def cmd_shot(argv):
     vals, rest = split(argv, {"at": "180"})
     OUT.mkdir(parents=True, exist_ok=True)
     png = OUT / f"{name}.png"
-    code, _ = godot(window_args() + ["--fixed-fps", "60", "--"] + rest + ["mute", f"shot={png}", f"shot_at={vals['at']}"])
+    code, _ = window_run(["--fixed-fps", "60", "--"] + rest + ["mute", f"shot={png}", f"shot_at={vals['at']}"])
     print(png if png.exists() else f"FAIL: no picture (exit {code})")
     return 0 if png.exists() else 1
 
@@ -88,7 +106,7 @@ def cmd_record(argv):
     OUT.mkdir(parents=True, exist_ok=True)
     avi = OUT / f"{name}.avi"
     mp4 = OUT / f"{name}.mp4"
-    code, _ = godot(window_args() + ["--write-movie", str(avi), "--fixed-fps", "60", "--"] + rest + [f"quit_at={vals['steps']}"], timeout=1800)
+    code, _ = window_run(["--write-movie", str(avi), "--fixed-fps", "60", "--"] + rest + [f"quit_at={vals['steps']}"], timeout=1800)
     if not avi.exists():
         print(f"FAIL: no film (exit {code})")
         return 1
@@ -111,8 +129,8 @@ def cmd_frames(argv):
     if folder.exists():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
-    code, _ = godot(window_args() + ["--fixed-fps", "60", "--"] + rest + ["mute", "nohud", f"frames={folder}", f"frames_every={vals['every']}",
-                                                                        f"frames_width={vals['width']}", f"frames_from={vals['from']}", f"quit_at={vals['steps']}"], timeout=1800)
+    code, _ = window_run(["--fixed-fps", "60", "--"] + rest + ["mute", "nohud", f"frames={folder}", f"frames_every={vals['every']}",
+                                                             f"frames_width={vals['width']}", f"frames_from={vals['from']}", f"quit_at={vals['steps']}"], timeout=1800)
     n = len(list(folder.glob("*.png")))
     print(f"{folder}: {n} pictures")
     return 0 if n else 1
@@ -150,6 +168,10 @@ def cmd_sheet(argv):
 
 
 def main():
+    global FRONT
+    if "--front" in sys.argv:
+        FRONT = True
+        sys.argv.remove("--front")
     if len(sys.argv) < 2:
         print(__doc__)
         return 2

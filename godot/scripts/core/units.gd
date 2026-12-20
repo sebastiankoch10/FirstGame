@@ -16,6 +16,16 @@ const VIEW_H := 540.0
 ## the picture: the camera looks down at CAM_PITCH and shortens every upright by cos(pitch).
 const K_UP := 1.6243
 
+## The ground the picture shows around its target: the bounding box of the visible trapezoid (wider and deeper in the
+## north), as the logical view of the GameMaker version in a 3D level (w3_camera_follow). Spawns, culling and
+## targeting use it. Values follow from CAM_FOV, CAM_PITCH and CAM_DIST.
+const VIEW_X := 596.17
+const VIEW_TOP := 425.56
+const VIEW_BOTTOM := 286.8
+
+static func view_rect(x: float, y: float, inset: float = 0.0) -> Rect2:
+	return Rect2(x - VIEW_X + inset, y - VIEW_TOP + inset, 2.0 * (VIEW_X - inset), VIEW_TOP + VIEW_BOTTOM - 2.0 * inset)
+
 static func to3(x: float, y: float, h: float = 0.0) -> Vector3:
 	return Vector3((x - WORLD_HALF) / UNITS_PER_M, h / UNITS_PER_M, (y - WORLD_HALF) / UNITS_PER_M)
 

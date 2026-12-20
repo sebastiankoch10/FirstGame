@@ -1,43 +1,106 @@
 class_name Heavy
 extends RefCounted
-## The Samurai's heavy hits: table, shapes, timing and hit test as in GameMaker (scripts/samurai_heavy).
-## Package 0 plays combo 1 (cut, thrust, fan); combo 2 and the finale follow with package 2.
+## The Samurai's heavy hits: table, shapes, sequence, charges, counter and sword circles as in GameMaker
+## (scripts/samurai_heavy, combo_charges, weapon_seq_break). One automatic attack is ONE heavy hit: a wind-up whose
+## last pose is held, a very short blow and a follow-through.
+## Three combos: combo 1 (hits 1-3) repeats and its finisher gives a charge; with two charges comes combo 2 (hits 4-6,
+## three cuts all around her); with three charges the finale (hits 7-9: two quick blows, two seconds of charging, a cut
+## all around her, then three sword circles). Until the talent net stands, combo 2 opens at hero level 5 and the
+## finale at level 10 (user 20.12.2026).
 
 const WEAPON_DAMAGE := 40.0       # weapon_balance: Samurai 40 / 60
 const WEAPON_COOLDOWN := 60.0
 const POWER_SCALE := 1.5
 const HEAVY_H := 14.0             # blade height over the floor (world units)
+const COUNTER_MULT := 1.5
+const COUNTER_WINDOW := 2.0
+const RING_MULT := 1.5
+const RING_R := 400.0
+const RING_EVERY := 30
+const RING_COUNT := 3
+const RING_DUR := 36
+const FLOW_LEVEL := 5             # hero level that opens combo 2 and the charges
+const FINALE_LEVEL := 10          # hero level that opens the finale
 
-## frames: length of the eight poses in steps (1-3 wind-up, the third held; 4-5 blow; 6-8 follow-through).
-## strokes: arc or thrust, sweep from/to in half angles, pose of the start. stop: hit-stop steps, stagger: seconds.
+## frames: length of the eight poses in steps (1-3 wind-up, the third held; 4-5 blow; 6-8 follow-through; the two-cut
+## hit 8: 1-2 wind-up, 3-4 and 5-6 the cuts). sheet: the pose sheet it shows. strokes: arc or thrust, sweep from/to in
+## half angles (span 180 from 1 to -1 is once all around), pose of the start, radius share of an inner cut.
+## cd: share of the weapon's cooldown before the next hit may start. stop: hit-stop steps, stagger: seconds.
 const TABLE := [
 	{"sheet": 1, "frames": [6, 6, 14, 3, 3, 8, 10, 10], "hold": 2, "strokes": [{"stab": false, "from": 1.0, "to": -1.0, "pose": 3}], "ground": false, "stop": 4, "stagger": 0.3, "cd": 1.0},
 	{"sheet": 2, "frames": [6, 6, 14, 3, 3, 8, 10, 10], "hold": 2, "strokes": [{"stab": true, "from": 0.0, "to": 0.0, "pose": 3}], "ground": false, "stop": 4, "stagger": 0.3, "cd": 1.0},
 	{"sheet": 3, "frames": [6, 7, 14, 3, 4, 8, 9, 9], "hold": 2, "strokes": [{"stab": false, "from": -1.0, "to": 1.0, "pose": 3}], "ground": true, "stop": 6, "stagger": 0.45, "cd": 1.0},
+	{"sheet": 4, "frames": [1, 1, 1, 3, 1, 1, 1, 1], "hold": 2, "strokes": [{"stab": false, "from": 1.0, "to": -1.0, "pose": 3}], "ground": false, "stop": 1, "stagger": 0.25, "cd": 0.0},
+	{"sheet": 8, "frames": [1, 1, 1, 3, 1, 1, 1, 1], "hold": 2, "strokes": [{"stab": false, "from": -1.0, "to": 1.0, "pose": 3}], "ground": false, "stop": 1, "stagger": 0.25, "cd": 0.0},
+	{"sheet": 6, "frames": [1, 1, 1, 3, 1, 1, 1, 1], "hold": 2, "strokes": [{"stab": false, "from": 1.0, "to": -1.0, "pose": 3}], "ground": true, "stop": 2, "stagger": 0.35, "cd": 0.5},
+	{"sheet": 7, "frames": [2, 2, 4, 2, 2, 3, 3, 3], "hold": 2, "strokes": [{"stab": true, "from": 0.0, "to": 0.0, "pose": 3}], "ground": false, "stop": 3, "stagger": 0.3, "cd": 0.0},
+	{"sheet": 8, "frames": [2, 4, 2, 2, 2, 2, 3, 4], "hold": 1, "strokes": [{"stab": false, "from": 1.0, "to": -1.0, "pose": 2}, {"stab": false, "from": -1.0, "to": 1.0, "pose": 4, "inner": 0.86}], "ground": false, "stop": 3, "stagger": 0.3, "cd": 0.0},
+	{"sheet": 9, "frames": [6, 6, 120, 3, 4, 10, 12, 12], "hold": 2, "strokes": [{"stab": false, "from": -1.0, "to": 1.0, "pose": 3}], "ground": true, "stop": 8, "stagger": 0.6, "cd": 0.0, "charge": true},
 ]
 ## Reach, half angle and damage factor per hit (heavy_shape).
-const SHAPE := [[136.0, 46.0, 1.0], [172.0, 15.0, 1.0], [142.0, 84.0, 1.0]]
+const SHAPE := [[136.0, 46.0, 1.0], [172.0, 15.0, 1.0], [142.0, 84.0, 1.0], [120.0, 180.0, 0.6], [120.0, 180.0, 0.6], [120.0, 180.0, 0.6],
+	[172.0, 15.0, 1.0], [142.0, 84.0, 1.0], [170.0, 180.0, 4.0]]
 
 var on := false
 var k := 0
 var seq := 0
+var seq_broken_at := -10.0        # when damage last set the running combo back (HUD)
+var charge := 0                   # 0..3 charges of the combos
+var charge_flash := 0.0
 var clock := 0.0
 var length := 0.0
 var dir := 0.0
 var stop := 0
+var counter := false
+var counter_until := -10.0
 var radius := 0.0
 var starts: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0]
 var frames: Array = []
 var strokes: Array = []
 var finished := false
 var base := 0.0
+var glint_t := 0.0
+var enabled := true               # tests: she starts no hit
+var rings = null                  # the finale's sword circles still to come: {t, left, r, dmg}
+var waves: Array = []             # circles running out: {x, y, age, dur, r0, r1, dmg, hits, id}
+var wave_id := 0
+var level := 1                    # hero level (sets what is unlocked)
 
 static func ease_out(p: float) -> float:
 	var q := 1.0 - clampf(p, 0.0, 1.0)
 	return 1.0 - q * q
 
+func unlocked() -> int:
+	return 9 if level >= FINALE_LEVEL else (6 if level >= FLOW_LEVEL else 3)
+
+func has_charge() -> bool:
+	return level >= FLOW_LEVEL
+
+## Hit that follows in the sequence (heavy_seq_peek).
 func seq_peek() -> int:
-	return seq % 3 + 1
+	var n := unlocked()
+	if seq % 3 != 0:
+		return seq + 1 if seq + 1 <= n else 1
+	if seq == 3 and n >= 6 and charge >= 2:
+		return 4
+	if seq == 6 and n >= 9:
+		return 7 if charge >= 3 else (4 if charge >= 2 else 1)
+	return 1
+
+func _seq_next() -> int:
+	var p := seq
+	var nk := seq_peek()
+	if nk == 7 or (p == 6 and nk == 1):
+		charge = 0             # the finale spends the charges; without it leaving combo 2 does
+	seq = nk
+	return nk
+
+## Damage on the hero sets only the running combo back to its first hit; the finale is protected (weapon_seq_break).
+func seq_break(now: float) -> void:
+	if seq <= 0 or seq % 3 == 0 or seq >= 7:
+		return
+	seq_broken_at = now
+	seq = seq - ((seq - 1) % 3) - 1
 
 func pose_frame() -> int:
 	for i in range(7, -1, -1):
@@ -45,51 +108,77 @@ func pose_frame() -> int:
 			return i
 	return 0
 
+func blow_end() -> float:
+	var e := 0.0
+	for s in strokes:
+		e = maxf(e, s["t1"])
+	return e
+
 func step(sim) -> void:
 	var hero: Hero = sim.hero
+	level = sim.progress.level
+	charge_flash = maxf(0.0, charge_flash - U.DT)
 	hero.weapon_cooldown = maxf(0.0, hero.weapon_cooldown - 1.0)
+	_circles(sim)
 	if on:
 		_blow(sim)
-	if on or hero.weapon_cooldown > 0.0 or hero.dodge_timer > 0.0:
+	var ready: bool = counter_until > sim.time
+	if on and not (ready and clock >= blow_end()):
+		return
+	if not enabled or hero.motion != Hero.GROUNDED or hero.dodge_timer > 0.0 or (hero.weapon_cooldown > 0.0 and not ready):
 		return
 	var sh: Array = SHAPE[seq_peek() - 1]
-	var t: int = sim.horde.nearest(hero.x, hero.y, sh[0] + 8.0)
+	var t: int = sim.horde.nearest(hero.x, hero.y, sh[0] + 8.0)      # a far thrust starts from farther away
 	if t >= 0:
-		_start(sim, t)
+		_start(sim, t, ready)
 
-func _start(sim, target: int) -> void:
+func _start(sim, target: int, as_counter: bool) -> void:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
-	k = seq_peek()
-	seq = k
+	k = _seq_next()
 	var T: Dictionary = TABLE[k - 1]
 	var sh: Array = SHAPE[k - 1]
 	on = true
 	clock = 0.0
+	glint_t = 0.0
 	stop = 0
+	counter = as_counter
 	finished = false
 	dir = U.pdir(hero.x, hero.y, H.x[target], H.y[target])
 	radius = sh[0]
-	frames = T["frames"]
+	# pose starts; a counter halves the wind-up (all poses up to the held one)
+	frames = []
 	var acc := 0
 	for i in 8:
+		var f: int = T["frames"][i]
+		if as_counter and i <= int(T["hold"]):
+			f = maxi(2, int(ceilf(f * 0.5)))
+		frames.append(f)
 		starts[i] = acc
-		acc += int(frames[i])
+		acc += f
 	starts[8] = acc
 	length = acc
 	base = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE))
-	var dmg := maxf(1.0, float(U.gm_round(base * sh[2])))
+	var dmg := maxf(1.0, float(U.gm_round(base * sh[2] * (COUNTER_MULT if as_counter else 1.0))))
+	var cuts: int = T["strokes"].size()
 	strokes = []
+	var n := 0
 	for S in T["strokes"]:
 		var p: int = S["pose"]
 		strokes.append({"stab": S["stab"], "from": S["from"], "to": S["to"], "t0": float(starts[p]),
-			"t1": float(starts[p] + frames[p] + (frames[p + 1] if p < 7 else 0)), "r": radius, "span": sh[1], "dmg": dmg,
-			"hits": [], "contact": false, "started": false, "done": false, "x": hero.x, "y": hero.y, "dir": dir,
-			"finisher": k % 3 == 0})
-	hero.weapon_cooldown = 0.0 if T["cd"] <= 0.0 else maxf(roundf(24.0 * T["cd"]), ceilf(WEAPON_COOLDOWN * T["cd"]))
+			"t1": float(starts[p] + frames[p] + (frames[p + 1] if p < 7 else 0)), "r": radius * float(S.get("inner", 1.0)), "span": sh[1],
+			"dmg": maxf(1.0, float(U.gm_round(dmg / cuts))), "hits": {}, "contact": false, "started": false, "done": false,
+			"x": hero.x, "y": hero.y, "dir": dir, "finisher": (k % 3 == 0 or as_counter) and n == 0})
+		n += 1
+	# cooldown share of the hit: combo 1 the weapon's, the cuts of combo 2 and the finale follow at once
+	var cd: float = T["cd"]
+	hero.weapon_cooldown = 0.0 if cd <= 0.0 else maxf(float(U.gm_round(24.0 * cd)), ceilf(WEAPON_COOLDOWN * cd / (1.0 + hero.haste)))
+	if as_counter:
+		counter_until = -10.0
 	hero.attack_sheet = T["sheet"]
 	hero.attack_direction = dir
-	hero.attack_timer = int(length)
+	hero.attack_timer = maxi(1, int(ceilf(length / (1.0 + hero.haste))))
+	sim.emit({"t": "heavy_start", "k": k, "counter": as_counter, "x": hero.x, "y": hero.y, "dir": dir})
 
 func _blow(sim) -> void:
 	var hero: Hero = sim.hero
@@ -97,33 +186,44 @@ func _blow(sim) -> void:
 	if stop > 0:           # hit-stop: the blow and its picture stand still, the hero keeps moving
 		stop -= 1
 		return
+	var dt := 1.0 + hero.haste
 	var c0 := clock
-	clock += 1.0
+	clock += dt
 	var first: Dictionary = strokes[0]
 	# wind-up: she turns slowly toward the nearest target (the blow itself is committed)
 	if clock < first["t0"]:
 		var t := H.nearest(hero.x, hero.y, radius + 24.0)
 		if t >= 0:
 			var want := U.pdir(hero.x, hero.y, H.x[t], H.y[t])
-			dir += clampf(U.adiff(want, dir), -4.0, 4.0)
+			dir += clampf(U.adiff(want, dir), -4.0 * dt, 4.0 * dt)
 	var T: Dictionary = TABLE[k - 1]
-	var gl: float = starts[int(T["hold"]) + 1] - 8.0
+	var hold: int = T["hold"]
+	# the blade flashes at the end of the held pose
+	var gl: float = starts[hold + 1] - 8.0
 	if c0 < gl and clock >= gl:
 		sim.emit({"t": "heavy_glint", "x": hero.x, "y": hero.y, "dir": dir, "k": k})
+	# the finale's charging: the blade flashes faster and faster and its light grows
+	if T.has("charge") and clock >= starts[hold] and clock < gl:
+		var q := clampf((clock - starts[hold]) / maxf(1.0, frames[hold]), 0.0, 1.0)
+		if clock >= glint_t:
+			glint_t = clock + lerpf(16.0, 5.0, q)
+			sim.emit({"t": "heavy_charge", "x": hero.x, "y": hero.y, "dir": dir, "q": q})
 	for s in strokes:
 		if not s["started"] and clock >= s["t0"]:
 			s["started"] = true
 			s["x"] = hero.x
 			s["y"] = hero.y
 			s["dir"] = dir
+			if T.has("charge"):      # the sword circles start with the cut all around her
+				rings = {"t": 15, "left": RING_COUNT, "r": RING_R, "dmg": maxf(1.0, float(U.gm_round(base * RING_MULT)))}
 			sim.emit({"t": "heavy_swing", "x": hero.x, "y": hero.y, "dir": dir, "span": s["span"], "r": s["r"], "from": s["from"],
-				"to": s["to"], "stab": s["stab"], "dur": s["t1"] - s["t0"], "k": k})
+				"to": s["to"], "stab": s["stab"], "dur": maxf(1.0, roundf((s["t1"] - s["t0"]) / dt)), "k": k})
 		if s["started"] and not s["done"]:
 			_sweep(sim, s, clampf((clock - s["t0"]) / maxf(1.0, s["t1"] - s["t0"]), 0.0, 1.0))
-			if clock >= s["t1"] + 2.0:
+			if clock >= s["t1"] + 2.0 * dt:
 				s["done"] = true
 	hero.attack_direction = dir
-	hero.attack_timer = maxi(1, int(ceilf(length - clock)))
+	hero.attack_timer = maxi(1, int(ceilf((length - clock) / dt)))
 	if clock >= length:
 		on = false
 		hero.attack_timer = 0
@@ -134,21 +234,36 @@ func _sweep(sim, s: Dictionary, p: float) -> void:
 	var e1 := ease_out(p)
 	var cx: float = s["x"]
 	var cy: float = s["y"] - 10.0
-	var cur := lerpf(s["from"], s["to"], e1)
-	var lo := minf(s["from"], cur)
-	var hi := maxf(s["from"], cur)
-	var hits: Array = s["hits"]
+	var from: float = s["from"]
+	var cur := lerpf(from, s["to"], e1)
+	var lo := minf(from, cur)
+	var hi := maxf(from, cur)
+	var r: float = s["r"]
+	var span: float = s["span"]
+	var sdir: float = s["dir"]
+	var stab: bool = s["stab"]
+	# the blade cuts hostile shots in the swept part of its arc, a thrust along its reach
+	if stab:
+		sim.shots.cut_sector(sim, cx, cy, r * e1, sdir - span, sdir + span)
+	else:
+		sim.shots.cut_sector(sim, cx, cy, r, sdir + lo * span, sdir + hi * span)
+	var hits: Dictionary = s["hits"]
+	var reach := r + Horde.CONTACT_R + 2.0
 	for i in H.count:
-		if H.hp[i] <= 0.0 or hits.has(H.ids[i]):
+		if H.hp[i] <= 0.0:
 			continue
-		var d := H.body_distance(i, cx, cy)
-		var rel: float = U.adiff(U.pdir(cx, cy, H.x[i], H.y[i] - 10.0), s["dir"]) / maxf(1.0, s["span"])
-		if s["stab"]:
-			if d > s["r"] * e1 or absf(rel) > 1.0:
+		var ex := H.x[i]
+		var ey := H.y[i] - 10.0
+		if absf(ex - cx) > reach or absf(ey - cy) > reach or hits.has(H.ids[i]):
+			continue
+		var d := maxf(0.0, U.pdist(cx, cy, ex, ey) - Horde.CONTACT_R)
+		var rel: float = U.adiff(U.pdir(cx, cy, ex, ey), sdir) / maxf(1.0, span)
+		if stab:
+			if d > r * e1 or absf(rel) > 1.0:
 				continue
-		elif d > s["r"] or rel < lo - 0.02 or rel > hi + 0.02:
+		elif d > r or rel < lo - 0.02 or rel > hi + 0.02:
 			continue
-		hits.append(H.ids[i])
+		hits[H.ids[i]] = true
 		_strike(sim, s, i)
 
 func _strike(sim, s: Dictionary, e: int) -> void:
@@ -156,13 +271,69 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 	var first: bool = not s["contact"]
 	s["contact"] = true
 	var T: Dictionary = TABLE[k - 1]
+	var hit_stop: int = int(T["stop"]) + (2 if counter else 0)
 	# cut direction at the enemy: the thrust's direction, the tangent of an arc in its sense of sweep
 	var cd: float = s["dir"] if s["stab"] else U.pdir(s["x"], s["y"] - 10.0, H.x[e], H.y[e] - 10.0) + (90.0 if s["to"] > s["from"] else -90.0)
-	H.hit_stun[e] = maxf(H.hit_stun[e], T["stagger"])
-	H.hitstop[e] = float(T["stop"]) / 60.0
-	H.damage(sim, e, s["dmg"], 0, cd)
-	sim.emit({"t": "heavy_hit", "x": H.x[e], "y": H.y[e], "dir": cd, "first": first, "finisher": s["finisher"], "k": k})
+	H.damage(sim, e, s["dmg"], 0, cd, true)
+	# stagger in place: the enemy stops and shakes; elites never stagger
+	if not H.is_elite(e):
+		H.hit_stun[e] = maxf(H.hit_stun[e], 0.8 if counter else float(T["stagger"]))
+	H.hitstop[e] = hit_stop / 60.0
+	H.hitstop_x[e] = H.x[e]
+	H.hitstop_y[e] = H.y[e]
+	sim.emit({"t": "heavy_hit", "x": H.x[e], "y": H.y[e], "dir": cd, "first": first, "finisher": s["finisher"], "k": k, "ground": T["ground"]})
 	if first:
-		stop = int(T["stop"])
+		stop = hit_stop
 		if s["finisher"] and not finished:
 			finished = true
+			_finish(sim)
+
+## The finisher of a combo lands (combo_on_finish): a charge; combo 1 fills up to two, the third comes from combo 2.
+func _finish(sim) -> void:
+	if not has_charge() or seq >= 7:
+		return
+	var was := charge
+	charge = mini(charge + 1, 3 if seq == 6 else maxi(charge, 2))
+	if charge > was:
+		charge_flash = 0.35
+		sim.emit({"t": "charge", "n": charge})
+
+## Sword circles of the finale: from a quarter second after the cut all around her, every half second a circle runs
+## out from where she stands and strikes every enemy once when its front passes.
+func _circles(sim) -> void:
+	var hero: Hero = sim.hero
+	var H: Horde = sim.horde
+	if stop <= 0:              # the hit-stop holds them like the blow
+		for w in waves:
+			w["age"] += 1
+		if rings != null:
+			rings["t"] -= 1
+			if rings["t"] <= 0:
+				rings["t"] = RING_EVERY
+				rings["left"] -= 1
+				wave_id += 1
+				waves.append({"x": hero.x, "y": hero.y, "age": 0, "dur": RING_DUR, "r0": 24.0, "r1": rings["r"], "dmg": rings["dmg"], "hits": {}, "id": wave_id})
+				sim.emit({"t": "sword_circle", "x": hero.x, "y": hero.y, "r": rings["r"], "dur": RING_DUR, "id": wave_id})
+				if rings["left"] <= 0:
+					rings = null
+	var wi := waves.size() - 1
+	while wi >= 0:
+		var w: Dictionary = waves[wi]
+		if w["age"] >= w["dur"]:
+			waves.remove_at(wi)
+		else:
+			var rr := lerpf(w["r0"], w["r1"], ease_out(float(w["age"]) / float(w["dur"])))
+			var wx: float = w["x"]
+			var wy: float = w["y"] - 10.0
+			var hits: Dictionary = w["hits"]
+			for i in H.count:
+				if H.hp[i] <= 0.0 or absf(H.x[i] - wx) > rr + 12.0 or absf(H.y[i] - 10.0 - wy) > rr + 12.0 or hits.has(H.ids[i]):
+					continue
+				if maxf(0.0, U.pdist(wx, wy, H.x[i], H.y[i] - 10.0) - Horde.CONTACT_R) > rr:
+					continue
+				hits[H.ids[i]] = true
+				H.damage(sim, i, w["dmg"], 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)
+				if not H.is_elite(i):
+					H.hit_stun[i] = maxf(H.hit_stun[i], 0.25)
+				sim.emit({"t": "circle_hit", "x": H.x[i], "y": H.y[i]})
+		wi -= 1

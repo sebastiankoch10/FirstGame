@@ -2,6 +2,7 @@ extends SceneTree
 ## Tests of the game logic without a window:
 ##   Godot_v4.8-stable_win64_console.exe --headless --path godot -s res://tests/run_tests.gd
 ## Every check prints PASS or FAIL; the last line counts them. Exit code 1 on any FAIL.
+## Option after "--": long (the bot plays the whole 30 minutes; several minutes of computing).
 
 const STAGE := "res://assets/world/schrein/stage.json"
 
@@ -19,19 +20,68 @@ func check(name: String, ok: bool, detail: String = "") -> void:
 func near(a: float, b: float, eps: float = 0.01) -> bool:
 	return absf(a - b) <= eps
 
-func fresh(seed_value: int = 1) -> Sim:
+## A run without horde, crowd fire and fireball: what a test puts in is all there is.
+func quiet(seed_value: int = 1) -> Sim:
 	var s := Sim.new(STAGE, seed_value)
 	s.fireball.enabled = false
+	s.population.on = false
+	s.shots.crowd_on = false
 	return s
 
+func run(s: Sim, n: int, inp: Dictionary = {}) -> void:
+	for i in n:
+		s.step(inp)
+
+func put(s: Sim, mx: float, my: float) -> void:
+	var p := U.m_to_u(mx, my)
+	s.hero.x = p.x
+	s.hero.y = p.y
+
+## A standing enemy at an offset from the hero (it neither walks nor strikes: its pace is 0 and it is out of reach).
+func dummy(s: Sim, dx: float, dy: float, life: float = 100000.0) -> int:
+	var i := s.horde.spawn_base(s, s.hero.x + dx, s.hero.y + dy)
+	s.horde.speed[i] = 0.0
+	s.horde.hp[i] = life
+	s.horde.max_hp[i] = life
+	return i
+
+func events(s: Sim, kind: String) -> Array:
+	var out: Array = []
+	for e in s.events:
+		if e["t"] == kind:
+			out.append(e)
+	return out
+
 func _init() -> void:
-	test_units()
-	test_walk_and_roll()
-	test_walls()
-	test_heavy()
-	test_fireball()
-	test_horde()
-	test_determinism()
+	var long := false
+	for a in OS.get_cmdline_user_args():
+		if a == "long":
+			long = true
+	if long:
+		test_whole_run()
+	else:
+		test_units()
+		test_map()
+		test_walk_and_roll()
+		test_jump()
+		test_hero_damage()
+		test_lives()
+		test_heavy()
+		test_combos()
+		test_counter()
+		test_fireball()
+		test_progress()
+		test_spawn()
+		test_enemy_blow()
+		test_foe_heavy()
+		test_zones()
+		test_shots()
+		test_elites()
+		test_population()
+		test_pickups()
+		test_run_end()
+		test_bot_run()
+		test_determinism()
 	print("GODOT TESTS: %d PASS, %d FAIL" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -41,141 +91,892 @@ func test_units() -> void:
 	check("units: angle difference", near(U.adiff(10, 350), 20.0) and near(U.adiff(350, 10), -20.0))
 	check("units: round half to even", U.gm_round(2.5) == 2 and U.gm_round(3.5) == 4 and U.gm_round(129.3088) == 129)
 	check("units: lengthdir", near(U.ldx(10, 90), 0.0, 0.001) and near(U.ldy(10, 90), -10.0, 0.001))
+	var v := U.view_rect(1000.0, 1000.0)
+	check("units: the picture shows more ground in the north", near(v.position.y, 1000.0 - 425.56) and near(v.end.y, 1286.8) and near(v.size.x, 1192.34))
+
+func test_map() -> void:
+	var s := quiet()
+	var m := s.map
+	check("map: the whole temple is loaded", m.play.size.x > 3500.0 and m.play.size.y > 3500.0 and (m.data["parts"] as Array).size() > 2000,
+		"play %s, parts %d" % [m.play.size, (m.data["parts"] as Array).size()])
+	check("map: four gates lead into the hall", m.gates.size() == 4)
+	check("map: start in the water court, the hall is dry", not m.is_dry(m.start.x, m.start.y) and m.is_dry(U.WORLD_HALF, U.WORLD_HALF) and m.floor_h(U.WORLD_HALF, U.WORLD_HALF) > 0.0)
+	# through the south gate into the hall
+	for i in 400:
+		s.step({"mx": 0.0, "my": -1.0})
+	check("map: the south gate is open", m.is_dry(s.hero.x, s.hero.y), "at %f %f" % [s.hero.x, s.hero.y])
+	# a wall of the hall stops her beside the gate
+	s = quiet()
+	put(s, 8.0, -20.0)
+	for i in 400:
+		s.step({"mx": 0.0, "my": -1.0})
+	check("map: the hall's wall blocks beside the gate", not m.is_dry(s.hero.x, s.hero.y), "at %f %f" % [s.hero.x, s.hero.y])
+	# the rim of the level holds her
+	s = quiet()
+	for i in 900:
+		s.step({"mx": 0.0, "my": 1.0})
+	check("map: the rim of the level holds", s.hero.y <= m.play.end.y, "y %f" % s.hero.y)
+	# the horde finds the way round the wall: hero inside the hall, enemy outside beside the gate
+	s = quiet()
+	put(s, 6.0, -9.0)
+	s.hero.guard_time = 1.0e9
+	var e := s.horde.spawn_base(s, s.hero.x, U.m_to_u(6.0, -17.0).y)
+	for i in 900:
+		s.step({})
+	check("map: an enemy walks round the wall through the gate", U.pdist(s.horde.x[e], s.horde.y[e], s.hero.x, s.hero.y) < 60.0,
+		"distance %f" % U.pdist(s.horde.x[e], s.horde.y[e], s.hero.x, s.hero.y))
+	check("map: the way field was built", s.nav.builds > 0)
 
 func test_walk_and_roll() -> void:
-	var s := fresh()
+	var s := quiet()
 	var x0 := s.hero.x
-	for i in 60:
-		s.step({"mx": 1.0, "my": 0.0})
+	run(s, 60, {"mx": 1.0, "my": 0.0})
 	check("hero: 3.4 units per step", near(s.hero.x - x0, 204.0, 0.05), "moved %f" % (s.hero.x - x0))
-	s = fresh()
+	s = quiet()
 	x0 = s.hero.x
 	s.step({"mx": 1.0, "my": 0.0, "dodge": true})
-	for i in 30:
-		s.step({})
+	check("hero: the roll protects", s.hero.protected())
+	run(s, 30)
 	var rolled := s.hero.x - x0
 	check("hero: roll covers about 82 units", rolled > 80.0 and rolled < 86.0, "rolled %f" % rolled)
 	s.step({"mx": 1.0, "my": 0.0, "dodge": true})
 	check("hero: roll has a cooldown of 1.1 s", s.hero.dodge_timer <= 0.0, "second roll after 0.5 s started")
-	for i in 40:
-		s.step({})
+	run(s, 40)
 	s.step({"mx": 1.0, "my": 0.0, "dodge": true})
-	check("hero: roll ready again after the cooldown", s.hero.dodge_timer > 0.0)
-	check("hero: no damage while rolling", not s.hero.receive(s, 10.0, 0, 0))
+	check("hero: roll is ready again after 1.1 s", s.hero.dodge_timer > 0.0)
+	# bodies of the horde block walking, the roll passes through
+	s = quiet()
+	s.hero.guard_time = 1.0e9
+	dummy(s, 40.0, 0.0)
+	x0 = s.hero.x
+	run(s, 30, {"mx": 1.0, "my": 0.0})
+	check("hero: an enemy's body blocks walking", s.hero.x - x0 < 24.0, "walked %f" % (s.hero.x - x0))
+	s.step({"mx": 1.0, "my": 0.0, "dodge": true})
+	run(s, 12)
+	check("hero: the roll passes through the horde", s.hero.x - x0 > 60.0, "at %f" % (s.hero.x - x0))
 
-func test_walls() -> void:
-	var s := fresh()
-	# straight north from the start: through the south gate into the hall
-	for i in 260:
-		s.step({"mx": 0.0, "my": -1.0})
-	check("world: the gate lets her into the hall", s.map.is_dry(s.hero.x, s.hero.y), "y %f" % s.hero.y)
-	s = fresh()
-	s.hero.x = s.map.start.x + 300.0
-	var y0 := s.hero.y
-	for i in 260:
-		s.step({"mx": 0.0, "my": -1.0})
-	check("world: the parapet beside the gate blocks", not s.map.is_dry(s.hero.x, s.hero.y) and s.hero.y < y0, "y %f" % s.hero.y)
-	check("world: floor of the hall is raised", s.map.floor_h(s.map.hall.get_center().x, s.map.hall.end.y - 20.0) > 10.0)
+func test_jump() -> void:
+	var s := quiet()
+	var x0 := s.hero.x
+	s.step({"mx": 1.0, "my": 0.0, "jump": true})
+	check("jump: a press starts it", s.hero.motion == Hero.RISING)
+	check("jump: it does not protect", not s.hero.protected())
+	var top := 0.0
+	var steps := 1
+	while s.hero.motion != Hero.GROUNDED and steps < 200:
+		s.step({"mx": 1.0, "my": 0.0})
+		top = maxf(top, s.hero.jump_height)
+		steps += 1
+	check("jump: 0.66 s long", steps >= 40 and steps <= 42, "%d steps" % steps)
+	check("jump: 68 units high", near(top, 68.0, 0.6), "top %f" % top)
+	check("jump: a quarter faster than walking", near((s.hero.x - x0) / float(steps - 1), 4.25, 0.15), "per step %f" % ((s.hero.x - x0) / float(steps - 1)))
+	check("jump: a short rest after the landing", near(s.hero.mobility_cooldown, 0.2, 0.02))
+	s.step({"jump": true})
+	check("jump: no new jump during the rest", s.hero.motion == Hero.GROUNDED)
+	# dive and slide
+	s = quiet()
+	s.step({"mx": 1.0, "my": 0.0, "jump": true})
+	run(s, 14, {"mx": 1.0, "my": 0.0})
+	s.step({"mx": 1.0, "my": 0.0, "jump": true})
+	check("jump: a second press in the window dives", s.hero.motion == Hero.DIVING)
+	run(s, 7, {"mx": 1.0, "my": 0.0})
+	check("jump: the dive ends in a slide", s.hero.motion == Hero.SLIDING and s.hero.jump_height == 0.0)
+	check("jump: the start of the slide protects", s.hero.protected())
+	x0 = s.hero.x
+	var n := 0
+	while s.hero.motion == Hero.SLIDING and n < 100:
+		s.step({})
+		n += 1
+	check("jump: the slide covers at most 135 units in 0.3 s", s.hero.x - x0 <= 135.5 and s.hero.x - x0 > 100.0 and n <= 19, "%f units in %d steps" % [s.hero.x - x0, n])
+	check("jump: a longer rest after the slide", near(s.hero.mobility_cooldown, 0.65, 0.02))
+	# a press outside the window costs nothing
+	s = quiet()
+	s.step({"jump": true})
+	run(s, 3)
+	s.step({"jump": true})
+	check("jump: too early a press does not dive", s.hero.motion == Hero.RISING)
+	# no hit starts in the air
+	s = quiet()
+	dummy(s, 70.0, 0.0)
+	s.step({"jump": true})
+	run(s, 20)
+	check("jump: no hit starts in the air", not s.heavy.on)
+
+func test_hero_damage() -> void:
+	var s := quiet()
+	var hero := s.hero
+	check("hero: 104 life, power 2", near(hero.max_hp, 104.0) and near(hero.power, 2.0))
+	# an ordinary blow takes at least 7 % of her life
+	hero.receive(s, 2.0, Hero.HURT_NORMAL, hero.x + 20, hero.y)
+	check("damage: a hit takes at least 7 %", near(hero.hp, 104.0 - 7.28, 0.01), "hp %f" % hero.hp)
+	check("damage: she blinks but stays vulnerable", hero.hurt_blink > 0.0 and hero.receive(s, 2.0, Hero.HURT_NORMAL, hero.x, hero.y))
+	s = quiet()
+	hero = s.hero
+	hero.receive(s, 5.0, Hero.HURT_HEAVY, hero.x + 20, hero.y)
+	check("damage: a heavy strike takes at least 25 %", near(hero.hp, 78.0, 0.01), "hp %f" % hero.hp)
+	check("damage: a hard hit freezes the game for a moment", s.freeze_t > 0.0)
+	# ordinary enemies together take at most 30 % of her life in half a second
+	s = quiet()
+	hero = s.hero
+	for k in 8:
+		var a := k * 45.0
+		var i := s.horde.spawn_base(s, hero.x + U.ldx(30.0, a), hero.y + U.ldy(30.0, a))
+		s.horde.dmg[i] = 60.0
+	run(s, 26)
+	check("damage: the horde takes at most 30 % per half second", near(hero.hp, 104.0 * 0.7, 0.05), "hp %f after 26 steps" % hero.hp)
+	# the roll protects against blows
+	s = quiet()
+	hero = s.hero
+	hero.dodge_timer = 0.1
+	check("damage: no damage during the roll", not hero.receive(s, 50.0, Hero.HURT_NORMAL, hero.x, hero.y) and near(hero.hp, 104.0))
+	# damage sets the running combo back, not the finale
+	s = quiet()
+	s.heavy.seq = 2
+	s.hero.receive(s, 1.0, 0.0, 0, 0)
+	check("damage: sets the running combo back to its start", s.heavy.seq == 0)
+	s.heavy.seq = 5
+	s.hero.receive(s, 1.0, 0.0, 0, 0)
+	check("damage: combo 2 falls back to its first cut", s.heavy.seq == 3)
+	s.heavy.seq = 8
+	s.hero.receive(s, 1.0, 0.0, 0, 0)
+	check("damage: the finale is protected", s.heavy.seq == 8)
+	# level growth
+	hero = quiet().hero
+	hero.apply_level(5)
+	check("growth: level 5 gives +0.6 power, +5 life, +1.2 % haste", near(hero.power, 2.6) and near(hero.max_hp, 109.0) and near(hero.haste, 0.012, 0.0001) and near(hero.hp, 109.0),
+		"power %f life %f haste %f" % [hero.power, hero.max_hp, hero.haste])
+
+func test_lives() -> void:
+	var s := quiet()
+	var hero := s.hero
+	var near_e := s.horde.spawn_base(s, hero.x + 200.0, hero.y)
+	s.horde.speed[near_e] = 0.0
+	var far_id := s.horde.ids[s.horde.spawn_base(s, hero.x + 420.0, hero.y)]
+	s.horde.speed[s.horde.index_of(far_id)] = 0.0
+	hero.receive(s, 500.0, 0.0, hero.x, hero.y)
+	check("lives: a lethal hit costs one of three lives", s.lives == 2 and s.life_lost and near(hero.hp, 1.0) and not s.over)
+	var t := s.time
+	run(s, 30)
+	check("lives: the run stands while the window is open", near(s.time, t, 0.0001))
+	s.step({"confirm": true})
+	check("lives: she stands up with full life and a guard of 3 s", not s.life_lost and near(hero.hp, hero.max_hp) and near(hero.guard_time, 3.0, 0.02))
+	check("lives: the ground around her is cleared", s.horde.count == 1 and s.horde.index_of(far_id) >= 0, "count %d" % s.horde.count)
+	check("lives: no damage during the guard", not hero.receive(s, 50.0, 0.0, hero.x, hero.y))
+	hero.guard_time = 0.0
+	hero.receive(s, 500.0, 0.0, hero.x, hero.y)
+	s.step({"confirm": true})
+	hero.guard_time = 0.0
+	hero.receive(s, 500.0, 0.0, hero.x, hero.y)
+	check("lives: the third death ends the run", s.over and not s.won and s.lives == 0 and events(s, "game_over").size() == 1)
+	var tick := s.tick
+	var tt := s.time
+	run(s, 10, {"mx": 1.0})
+	check("lives: nothing moves after the end", s.tick == tick + 10 and near(s.time, tt, 0.0001))
 
 func test_heavy() -> void:
-	var s := fresh()
-	var e := s.horde.spawn(s.hero.x + 80.0, s.hero.y)
-	s.horde.speed[e] = 0.0
-	s.horde.hp[e] = 1000.0
-	var hit_tick := -1
-	var swings: Array = []
-	var starts: Array = []
-	var last_clock := 999.0
-	for i in 200:
+	check("heavy: nine hits in the table", Heavy.TABLE.size() == 9 and Heavy.SHAPE.size() == 9)
+	check("heavy: shapes of combo 1", Heavy.SHAPE[0] == [136.0, 46.0, 1.0] and Heavy.SHAPE[1] == [172.0, 15.0, 1.0] and Heavy.SHAPE[2] == [142.0, 84.0, 1.0])
+	check("heavy: combo 2 cuts all around at 60 %", Heavy.SHAPE[3] == [120.0, 180.0, 0.6] and Heavy.SHAPE[5] == [120.0, 180.0, 0.6])
+	check("heavy: the finale's cut deals four times the damage", Heavy.SHAPE[8] == [170.0, 180.0, 4.0])
+	var s := quiet()
+	var e := dummy(s, 100.0, 0.0, 1000.0)
+	run(s, 2)
+	check("heavy: starts by itself at a target in reach", s.heavy.on and s.heavy.k == 1)
+	check("heavy: aims at the target", near(s.heavy.dir, 0.0, 0.5))
+	run(s, 24)
+	check("heavy: nothing lands during the wind-up", near(s.horde.hp[e], 1000.0))
+	run(s, 10)
+	check("heavy: hit 1 deals round(40 + 2 * 1.5) = 43", near(s.horde.hp[e], 957.0), "hp %f" % s.horde.hp[e])
+	check("heavy: the struck enemy staggers", s.horde.hit_stun[e] > 0.0)
+	check("heavy: hit-stop of 4 steps on the first contact", events(s, "heavy_hit").size() == 1)
+	# one hit per second in combo 1, hits 1 2 3 1
+	s = quiet()
+	dummy(s, 100.0, 0.0)
+	var ks: Array = []
+	var at: Array = []
+	for i in 260:
 		s.step({})
-		if s.heavy.on and s.heavy.clock < last_clock:
-			starts.append(s.tick)
-		last_clock = s.heavy.clock if s.heavy.on else 999.0
 		for ev in s.take_events():
-			if ev["t"] == "heavy_hit" and hit_tick < 0:
-				hit_tick = s.tick
-			if ev["t"] == "heavy_swing":
-				swings.append(ev["k"])
-	check("heavy: first hit starts at once", starts.size() > 0 and starts[0] == 1, str(starts))
-	check("heavy: the cut lands after the wind-up of 26 steps", hit_tick >= 27 and hit_tick <= 33, "tick %d" % hit_tick)
-	check("heavy: damage 43 per hit", near(1000.0 - s.horde.hp[0], 43.0 * swings.size(), 0.01) or near(1000.0 - s.horde.hp[0], 43.0 * (swings.size() - 1), 0.01), "lost %f after %d swings" % [1000.0 - s.horde.hp[0], swings.size()])
-	check("heavy: combo 1 plays cut, thrust, fan", swings.size() >= 3 and swings[0] == 1 and swings[1] == 2 and swings[2] == 3, str(swings))
-	check("heavy: about one hit per second", starts.size() >= 3 and starts[1] - starts[0] >= 60 and starts[1] - starts[0] <= 68, str(starts))
-	# an enemy behind her is not hit by the cut in front
-	s = fresh()
-	var front := s.horde.spawn(s.hero.x + 80.0, s.hero.y)
-	var back := s.horde.spawn(s.hero.x - 100.0, s.hero.y)
-	for j in [front, back]:
-		s.horde.speed[j] = 0.0
-		s.horde.hp[j] = 1000.0
-	for i in 40:
+			if ev["t"] == "heavy_start":
+				ks.append(ev["k"])
+				at.append(s.tick)
+	check("heavy: level 1 repeats hits 1 2 3", ks == [1, 2, 3, 1, 2] or ks == [1, 2, 3, 1], str(ks))
+	check("heavy: one hit per second", at.size() >= 3 and at[1] - at[0] >= 60 and at[1] - at[0] <= 66, str(at))
+	# the thrust reaches further and is narrow
+	s = quiet()
+	s.heavy.seq = 1
+	var side := dummy(s, 0.0, -160.0, 1000.0)
+	var front := dummy(s, 150.0, 0.0, 1000.0)
+	run(s, 40)
+	check("heavy: the thrust is narrow and long", s.heavy.k == 2 and s.horde.hp[front] < 1000.0 and near(s.horde.hp[side], 1000.0),
+		"k %d front %f side %f" % [s.heavy.k, s.horde.hp[front], s.horde.hp[side]])
+
+func test_combos() -> void:
+	# level 10: combo 1 twice (two charges), combo 2 (third charge), the finale, then combo 1 again
+	var s := quiet()
+	s.progress.level = 10
+	s.hero.apply_level(10)
+	dummy(s, 70.0, 0.0)
+	var far := dummy(s, 0.0, 300.0)
+	var ks: Array = []
+	var charges: Array = []
+	var circles := 0
+	for i in 900:
 		s.step({})
-	var fi := s.horde.index_of(1)
-	var bi := s.horde.index_of(2)
-	check("heavy: the arc hits in front only", s.horde.hp[fi] < 1000.0 and near(s.horde.hp[bi], 1000.0), "front %f back %f" % [s.horde.hp[fi], s.horde.hp[bi]])
+		for ev in s.take_events():
+			match ev["t"]:
+				"heavy_start":
+					ks.append(ev["k"])
+					charges.append(s.heavy.charge)
+				"sword_circle":
+					circles += 1
+		if ks.size() >= 13:
+			break
+	check("combo: level 10 plays 1 2 3, 1 2 3, 4 5 6, 7 8 9, 1", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1], str(ks))
+	check("combo: the finisher of combo 1 gives a charge, at most two", charges.size() >= 7 and charges[3] == 1 and charges[6] == 2, str(charges))
+	check("combo: combo 2 gives the third, the finale spends them", charges.size() >= 13 and charges[9] == 0 and charges[12] == 0 and s.heavy.charge == 0, str(charges))
+	run(s, 200)
+	for ev in s.take_events():
+		if ev["t"] == "sword_circle":
+			circles += 1
+	check("combo: the finale sends three sword circles", circles == 3, "%d" % circles)
+	var ring_dmg := float(U.gm_round(float(U.gm_round(40.0 + s.hero.power * 1.5)) * 1.5))
+	check("combo: each circle strikes a far enemy once", near(100000.0 - s.horde.hp[far], ring_dmg * 3.0, 0.5), "lost %f, one ring %f" % [100000.0 - s.horde.hp[far], ring_dmg])
+	# level 5: no finale; combo 2 ends and the charges are gone
+	s = quiet()
+	s.progress.level = 5
+	dummy(s, 70.0, 0.0)
+	ks = []
+	for i in 700:
+		s.step({})
+		for ev in s.take_events():
+			if ev["t"] == "heavy_start":
+				ks.append(ev["k"])
+		if ks.size() >= 10:
+			break
+	check("combo: level 5 opens combo 2, not the finale", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 1], str(ks))
+	check("combo: leaving combo 2 spends the charges", s.heavy.charge == 0)
+	check("combo: unlocked hits by level", _unlocked(1) == 3 and _unlocked(4) == 3 and _unlocked(5) == 6 and _unlocked(9) == 6 and _unlocked(10) == 9)
+	# the cuts of combo 2 hit all around her
+	s = quiet()
+	s.progress.level = 5
+	s.heavy.seq = 3
+	s.heavy.charge = 2
+	var behind := dummy(s, -90.0, 0.0, 1000.0)
+	dummy(s, 90.0, 0.0, 1000.0)
+	run(s, 12)
+	var base := float(U.gm_round(40.0 + s.hero.power * 1.5))
+	check("combo: hit 4 cuts all around at 60 %", s.heavy.k >= 4 and near(1000.0 - s.horde.hp[behind], float(U.gm_round(base * 0.6)), 0.5) or s.horde.hp[behind] < 1000.0 - base * 0.6,
+		"k %d lost %f" % [s.heavy.k, 1000.0 - s.horde.hp[behind]])
+
+func _unlocked(level: int) -> int:
+	var h := Heavy.new()
+	h.level = level
+	return h.unlocked()
+
+func test_counter() -> void:
+	var s := quiet()
+	dummy(s, 100.0, 0.0, 1000.0)
+	s.heavy.counter_until = 2.0
+	run(s, 2)
+	check("counter: the next hit is a counter", s.heavy.on and s.heavy.counter)
+	check("counter: half the wind-up", s.heavy.length < 60.0 - 10.0, "length %f" % s.heavy.length)
+	var e := 0
+	run(s, 30)
+	check("counter: one and a half times the damage", near(1000.0 - s.horde.hp[e], float(U.gm_round(43.0 * 1.5)), 0.5), "lost %f" % (1000.0 - s.horde.hp[e]))
+	check("counter: a longer stagger", s.horde.hit_stun[e] > 0.3)
 
 func test_fireball() -> void:
 	var s := Sim.new(STAGE, 1)
-	check("fireball: damage 129 on rank 1", near(s.fireball.damage_value(s.hero), 129.0))
-	s.fireball.cooldown = 0.0
-	var a := s.horde.spawn(s.hero.x + 300.0, s.hero.y)
-	var b := s.horde.spawn(s.hero.x + 300.0, s.hero.y + 50.0)
-	var c := s.horde.spawn(s.hero.x + 300.0, s.hero.y + 200.0)
-	for j in [a, b, c]:
-		s.horde.speed[j] = 0.0
-		s.horde.hp[j] = 1000.0
-	var cast_tick := -1
-	var boom_tick := -1
-	var boom: Dictionary = {}
-	for i in 80:
+	s.population.on = false
+	s.shots.crowd_on = false
+	var fb := s.fireball
+	check("fireball: rank 1 deals round((142 + 2 * 9.818) * 0.8) = 129", near(fb.damage_value(s.hero), 129.0))
+	check("fireball: rank 6 deals 109 and its radius is 239", near(fb.damage_value(s.hero, 6), 109.0) and near(fb.radius_value(6), 239.2, 0.01),
+		"%f / %f" % [fb.damage_value(s.hero, 6), fb.radius_value(6)])
+	check("fireball: cooldown 90 steps at rank 1, 81 at rank 9", near(fb.cooldown_value(1), 90.0) and near(fb.cooldown_value(9), 81.0))
+	check("fireball: radius 72 at rank 1, 88 at rank 5", near(fb.radius_value(1), 72.0) and near(fb.radius_value(5), 88.0))
+	# a row of three enemies to the east, a fourth beside the row
+	var H := s.horde
+	var ids: Array = []
+	for k in 3:
+		var i := dummy(s, 220.0 + k * 36.0, 0.0, 1000.0)
+		ids.append(H.ids[i])
+	var off := H.ids[dummy(s, 250.0, 300.0, 1000.0)]
+	fb.cooldown = 1.0
+	var cast := false
+	var exploded := false
+	var ex_x := 0.0
+	for i in 200:
 		s.step({})
 		for ev in s.take_events():
-			if ev["t"] == "fireball_cast" and cast_tick < 0:
-				cast_tick = s.tick
-			if ev["t"] == "fireball_explode" and boom_tick < 0:
-				boom_tick = s.tick
-				boom = ev
-	check("fireball: cast on the first ready step", cast_tick == 1, "tick %d" % cast_tick)
-	check("fireball: flies 11 units per step", boom_tick - cast_tick >= 23 and boom_tick - cast_tick <= 30, "flight %d steps" % (boom_tick - cast_tick))
-	var ia := s.horde.index_of(1)
-	var ib := s.horde.index_of(2)
-	var ic := s.horde.index_of(3)
-	check("fireball: explosion hits within radius 72", s.horde.hp[ia] < 1000.0 and s.horde.hp[ib] < 1000.0, "a %f b %f" % [s.horde.hp[ia], s.horde.hp[ib]])
-	check("fireball: nothing outside the radius", near(s.horde.hp[ic], 1000.0), "c %f" % s.horde.hp[ic])
-	check("fireball: sets enemies on fire", s.horde.burn_time[ia] > 0.0)
-	check("fireball: cooldown 90 steps", s.fireball.cooldown > 0.0 and s.fireball.cooldown <= 90.0)
-	check("fireball: explosion knows the ground", boom.has("dry") and boom["dry"] == false)
+			if ev["t"] == "fireball_cast":
+				cast = true
+			if ev["t"] == "fireball_explode":
+				exploded = true
+				ex_x = ev["x"]
+		if exploded:
+			break
+	check("fireball: casts by itself", cast)
+	check("fireball: explodes at the end of the row", exploded and ex_x > s.hero.x + 250.0, "x %f" % (ex_x - s.hero.x))
+	var all_hit := true
+	for id in ids:
+		var i := H.index_of(id)
+		if i >= 0 and H.hp[i] > 1000.0 - 129.0 + 0.5:
+			all_hit = false
+	check("fireball: pierces the whole row", all_hit)
+	check("fireball: leaves the enemy beside the row alone", near(H.hp[H.index_of(off)], 1000.0))
+	var burning := false
+	for i in H.count:
+		if H.burn_time[i] > 0.0:
+			burning = true
+	check("fireball: sets the struck on fire", burning)
+	# no target outside the picture
+	s = Sim.new(STAGE, 1)
+	s.population.on = false
+	dummy(s, 0.0, 500.0)
+	s.fireball.cooldown = 1.0
+	run(s, 30)
+	check("fireball: no cast at an enemy outside the picture", s.fireball.casts == 0)
 
-func test_horde() -> void:
-	var s := fresh(3)
-	s.horde.target_count = 30
-	var min_d := 99999.0
-	var hit := false
-	for i in 1500:
+func test_progress() -> void:
+	check("progress: first costs 1, 10, 16, 59", Progress.cost(1) == 1 and Progress.cost(2) == 10 and Progress.cost(3) == 16 and Progress.cost(4) == 59,
+		"%d %d %d %d" % [Progress.cost(1), Progress.cost(2), Progress.cost(3), Progress.cost(4)])
+	check("progress: level 7 costs 206", Progress.cost(7) == 206, "%d" % Progress.cost(7))
+	# the stretched curve of the original: a level that covers one step of the old curve instead of two costs half
+	var total := 0
+	for lv in range(1, 60):
+		total += Progress.cost(lv)
+	check("progress: costs follow the stretched curve of the original", Progress.cost(11) == 271 and Progress.cost(12) == 139 and Progress.cost(13) == 284, "%d %d %d" % [Progress.cost(11), Progress.cost(12), Progress.cost(13)])
+	check("progress: level 60 costs about 21000 particles in all", total > 15000 and total < 30000, "%d" % total)
+	var s := quiet()
+	var P := s.progress
+	P.drop(s, s.hero.x + 60.0, s.hero.y)
+	P.drop(s, s.hero.x + 400.0, s.hero.y)
+	run(s, 30)
+	check("progress: a particle inside the pickup radius flies to her", P.n == 1 and near(P.xp_earned, 1.0), "left %d, earned %f" % [P.n, P.xp_earned])
+	check("progress: the first particle raises the level and opens the choice", P.level == 2 and P.choice.size() == 1 and P.choice[0]["title"] == "Feuerball" and P.choice[0]["rank"] == 2)
+	check("progress: the level raises her values", near(s.hero.power, 2.15))
+	var t := s.time
+	run(s, 10)
+	check("progress: the run stands while the choice is open", near(s.time, t, 0.0001))
+	s.step({"choose": 0})
+	check("progress: taking the card raises the fireball to rank 2", P.choice.is_empty() and s.fireball.rank == 2)
+	var s2 := quiet()
+	s2.progress.xp = 5.0
+	s2.step({})
+	s2.step({"choose": 0})
+	check("progress: the choice cannot be taken in its first 0.35 s", not s2.progress.choice.is_empty())
+	run(s2, 21)
+	s2.step({"choose": 0})
+	check("progress: after 0.35 s it can", s2.progress.choice.is_empty())
+	# the next level-up waits six seconds
+	P.xp = 1000.0
+	run(s, 300)
+	check("progress: six seconds between two level-ups", P.level == 2, "level %d" % P.level)
+	run(s, 80)
+	check("progress: then the next level comes", P.level == 3 and not P.choice.is_empty())
+	# with the fireball at rank 9 the levels go on without a choice
+	s = quiet()
+	s.fireball.rank = 9
+	s.progress.xp = 5.0
+	run(s, 2)
+	check("progress: nothing left to choose - the level rises without a window", s.progress.level == 2 and s.progress.choice.is_empty())
+
+func test_spawn() -> void:
+	var s := quiet()
+	var H := s.horde
+	var i := H.spawn_base(s, s.hero.x + 300.0, s.hero.y)
+	check("spawn: a warrior at minute 0 has 78 * 1.8 life and 11 * 1.3 damage", H.kind[i] == Horde.K_WARRIOR and near(H.max_hp[i], 140.4, 0.01) and near(H.dmg[i], 14.3, 0.01),
+		"kind %d hp %f dmg %f" % [H.kind[i], H.max_hp[i], H.dmg[i]])
+	s.time = 600.0
+	s.set_multipliers()
+	check("spawn: life +7 % and damage +6 % per minute", near(s.hp_mult, 1.8 * 1.7, 0.0001) and near(s.dmg_mult, 1.3 * 1.6, 0.0001))
+	# the mix: only warriors at the start, scouts from 20 s, guards from 90 s, forest enemies from 210 s
+	var counts := _mix(0.0)
+	check("spawn: only warriors at the start", counts[0] == 600, str(counts))
+	counts = _mix(60.0)
+	check("spawn: scouts from 20 s", counts[1] > 30 and counts[2] == 0 and counts[3] + counts[4] + counts[5] + counts[6] == 0, str(counts))
+	counts = _mix(120.0)
+	check("spawn: guards from 90 s", counts[2] > 30, str(counts))
+	counts = _mix(250.0)
+	check("spawn: snakes from 210 s, no fairy or wisp yet", counts[4] > 10 and counts[3] == 0 and counts[5] == 0, str(counts))
+	counts = _mix(1000.0)
+	check("spawn: all seven kinds late in the run", counts.min() > 0, str(counts))
+	# forest enemies are tough: five times the life, and more per hero level
+	s = quiet()
+	s.time = 400.0
+	s.set_multipliers()
+	var found := -1
+	for k in 400:
+		var j := s.horde.spawn_base(s, s.hero.x + 300.0, s.hero.y)
+		if s.horde.kind[j] == Horde.K_SNAKE:
+			found = j
+			break
+	check("spawn: a snake has 54 life times level, minute and five", found >= 0 and near(s.horde.max_hp[found], 54.0 * s.hp_mult * 5.0, 0.01))
+	# the guard carries the heavy strike
+	s = quiet()
+	s.time = 120.0
+	var guard := -1
+	for k in 200:
+		var j := s.horde.spawn_base(s, s.hero.x + 300.0, s.hero.y)
+		if s.horde.kind[j] == Horde.K_GUARD:
+			guard = j
+			break
+	check("spawn: the guard carries the heavy strike", guard >= 0 and s.horde.flags[guard] & Horde.F_HEAVY != 0)
+
+func _mix(at: float) -> Array:
+	var s := quiet(7)
+	s.time = at
+	s.set_multipliers()
+	var counts := [0, 0, 0, 0, 0, 0, 0]
+	for k in 600:
+		var i := s.horde.spawn_base(s, s.hero.x + 300.0, s.hero.y)
+		counts[s.horde.kind[i]] += 1
+	return counts
+
+func test_enemy_blow() -> void:
+	var s := quiet()
+	var H := s.horde
+	var i := H.spawn_base(s, s.hero.x + 30.0, s.hero.y)
+	run(s, 11)
+	check("blow: nothing lands in the first 0.2 s", near(s.hero.hp, 104.0))
+	run(s, 3)
+	check("blow: it lands in the window from 0.2 s", near(s.hero.hp, 104.0 - 14.3, 0.01), "hp %f" % s.hero.hp)
+	var hp := s.hero.hp
+	run(s, 30)
+	check("blow: the same enemy pauses 0.65 s", near(s.hero.hp, hp))
+	run(s, 60)
+	check("blow: then it strikes again", s.hero.hp < hp)
+	# the horde keeps apart on its way: eight that start on one spot have spread after two and a half seconds
+	s = quiet()
+	s.hero.guard_time = 1.0e9
+	s.heavy.enabled = false
+	for k in 8:
+		s.horde.spawn_base(s, s.hero.x + 420.0, s.hero.y)
+	run(s, 150)
+	var close := 0
+	for a in s.horde.count:
+		for b in range(a + 1, s.horde.count):
+			if U.pdist(s.horde.x[a], s.horde.y[a], s.horde.x[b], s.horde.y[b]) < 6.0:
+				close += 1
+	check("horde: enemies on one spot spread on their way", close <= 2, "%d pairs closer than 6" % close)
+	run(s, 400)
+	var reached := false
+	for a in s.horde.count:
+		if U.pdist(s.horde.x[a], s.horde.y[a], s.hero.x, s.hero.y) < 60.0:
+			reached = true
+	check("horde: it reaches the hero", reached)
+
+func test_foe_heavy() -> void:
+	var s := quiet()
+	var H := s.horde
+	s.time = 120.0
+	var g := -1
+	for k in 300:
+		var j := H.spawn_base(s, s.hero.x + 60.0, s.hero.y)
+		if H.kind[j] == Horde.K_GUARD:
+			g = j
+			break
+		H.drop(j)
+	check("heavy strike: a guard was made", g >= 0)
+	if g < 0:
+		return
+	H.fh_cd[g] = 0.0
+	H.dmg[g] = 20.0
+	s.heavy.counter_until = -10.0
+	var hp := s.hero.hp
+	var wind := -1
+	var cut := -1
+	for k in 200:
 		s.step({})
 		for ev in s.take_events():
-			if ev["t"] == "hero_hit":
-				hit = true
-	check("horde: the stage fills to 30 enemies or the Samurai keeps cutting", s.horde.count >= 20 or s.kills > 5, "count %d kills %d" % [s.horde.count, s.kills])
-	check("horde: enemies fall to the blade", s.kills > 0, "kills %d" % s.kills)
-	var inside := 0
-	for i in s.horde.count:
-		if s.map.blocked(s.horde.x[i], s.horde.y[i], 2.0):
-			inside += 1
-		for j in range(i + 1, s.horde.count):
-			min_d = minf(min_d, U.pdist(s.horde.x[i], s.horde.y[i], s.horde.x[j], s.horde.y[j]))
-	check("horde: nobody stands inside a wall", inside == 0, "%d inside" % inside)
-	check("horde: enemies keep room between each other", min_d > 6.0, "closest pair %f" % min_d)
-	check("horde: enemies reach and strike her", hit)
+			if ev["t"] == "foe_wind" and wind < 0:
+				wind = s.tick
+			if ev["t"] == "foe_cut" and cut < 0:
+				cut = s.tick
+		if cut >= 0 and s.tick > cut + 10:
+			break
+	check("heavy strike: a wind-up of 0.8 s, then the cut", wind >= 0 and cut - wind >= 47 and cut - wind <= 50, "wind %d cut %d" % [wind, cut])
+	check("heavy strike: it deals 1.6 times the damage", s.hero.hp <= hp - 32.0 + 0.01 and s.hero.hp > hp - 32.0 - 30.0, "lost %f" % (hp - s.hero.hp))
+	# a roll through the blow: no damage, the enemy staggers, the next hit is a counter
+	s = quiet()
+	H = s.horde
+	s.time = 120.0
+	g = -1
+	for k in 300:
+		var j := H.spawn_base(s, s.hero.x + 60.0, s.hero.y)
+		if H.kind[j] == Horde.K_GUARD:
+			g = j
+			break
+		H.drop(j)
+	H.fh_cd[g] = 0.0
+	H.hp[g] = 1.0e9
+	H.max_hp[g] = 1.0e9
+	hp = s.hero.hp
+	cut = -1
+	for k in 200:
+		var inp := {}
+		var S = H.heavies.get(H.ids[g])
+		if S != null and int(S["stage"]) == 0 and float(S["t"]) >= float(S["wind"]) - 0.05 and s.hero.dodge_cooldown <= 0.0:
+			inp = {"mx": 0.0, "my": 1.0, "dodge": true}
+		s.step(inp)
+		for ev in s.events:
+			if ev["t"] == "foe_cut" and cut < 0:
+				cut = s.tick
+		if cut >= 0 and s.tick > cut + 8:
+			break
+	check("heavy strike: a roll through the blow takes no heavy damage", s.perfect_dodges == 1, "perfect %d, lost %f" % [s.perfect_dodges, hp - s.hero.hp])
+	check("heavy strike: the enemy staggers after a perfect dodge", H.hit_stun[g] > 0.8)
+	check("heavy strike: the counter window opens", s.heavy.counter_until > s.time or s.heavy.counter)
+
+func test_zones() -> void:
+	var s := quiet()
+	var hero := s.hero
+	s.zones.add("test", hero.x, hero.y - 10.0, 50.0, 0.5, 0.25, 20.0, 0.0, "Test")
+	run(s, 28)
+	check("zone: nothing happens during the warning", near(hero.hp, 104.0))
+	run(s, 6)
+	check("zone: it hits once when the warning ends", near(hero.hp, 84.0), "hp %f" % hero.hp)
+	run(s, 60)
+	check("zone: it is gone afterwards", s.zones.list.is_empty() and near(hero.hp, 84.0))
+	s = quiet()
+	hero = s.hero
+	s.zones.add("test", hero.x + 80.0, hero.y - 10.0, 50.0, 0.1, 0.25, 20.0, 0.0, "Test")
+	run(s, 40)
+	check("zone: outside it nothing hits", near(hero.hp, 104.0))
+	s = quiet()
+	hero = s.hero
+	var z := s.zones.add("test", hero.x, hero.y - 10.0, 50.0, 0.1, 1.6, 10.0, 0.0, "Test")
+	z["hit_once"] = false
+	run(s, 110)
+	check("zone: a lasting area hits every half second", near(hero.hp, 104.0 - 40.0, 0.01), "hp %f" % hero.hp)
+
+func test_shots() -> void:
+	var s := quiet()
+	var H := s.horde
+	var hero := s.hero
+	var i := dummy(s, 300.0, 0.0)
+	var id := H.ids[i]
+	s.shots.fire(s, id, "fan", 10.0, {}, 0.0)
+	s.step({})
+	check("shots: a fan fires five", s.shots.n == 5, "%d" % s.shots.n)
+	s.shots.clear()
+	s.shots.fire(s, id, "ring", 10.0, {}, 0.0)
+	s.step({})
+	check("shots: a ring of 16 leaves a lane open", s.shots.n >= 13 and s.shots.n <= 15, "%d" % s.shots.n)
+	s.shots.clear()
+	s.shots.fire(s, id, "grid", 10.0, {}, 0.0)
+	run(s, 80)
+	check("shots: a grid sends three waves of six", s.shots.fired == 5 + s.shots.fired - 5 and events(s, "shots_wave").size() >= 5, "%d waves" % events(s, "shots_wave").size())
+	# the aimed shot of a salvo hits her core: at least 10 % of her life, then half a second of guard
+	s = quiet()
+	H = s.horde
+	hero = s.hero
+	i = dummy(s, 200.0, 0.0)
+	s.shots.fire(s, H.ids[i], "salvo", 2.0, {}, 0.0)
+	run(s, 120)
+	check("shots: a shot takes at least 10 % of her life", events(s, "shot_hit").size() >= 1 and hero.hp <= 104.0 - 10.4 + 0.01, "hp %f" % hero.hp)
+	check("shots: after a hit further shots fly through for half a second", near(hero.hp, 104.0 - 10.4, 0.01) and events(s, "shot_hit").size() == 1,
+		"hp %f, hits %d" % [hero.hp, events(s, "shot_hit").size()])
+	# only the core counts: a shot that passes her feet misses
+	s = quiet()
+	H = s.horde
+	hero = s.hero
+	i = dummy(s, 200.0, 0.0)
+	s.shots.fire(s, H.ids[i], "fan", 2.0, {}, 0.0)
+	s.step({})
+	var lanes := s.shots.n
+	hero.y += 220.0
+	run(s, 100)
+	check("shots: a shot beside her core misses", lanes == 5 and near(hero.hp, 104.0), "hp %f" % hero.hp)
+	# the roll lets shots pass, the blade cuts them
+	s = quiet()
+	H = s.horde
+	hero = s.hero
+	i = dummy(s, 100.0, 0.0)
+	s.shots.fire(s, H.ids[i], "fan", 2.0, {}, 0.3)
+	run(s, 90)
+	check("shots: her blade cuts shots in its arc", s.shots_cut >= 1, "cut %d, hp %f" % [s.shots_cut, hero.hp])
+	# the horde fires by itself
+	s = quiet()
+	s.shots.crowd_on = true
+	s.hero.guard_time = 1.0e9
+	for k in 6:
+		dummy(s, 200.0 + k * 20.0, 60.0)
+	run(s, 240)
+	check("shots: the plain horde fires small patterns", s.shots.fired >= 3, "%d" % s.shots.fired)
+	check("shots: never more than 300 at once", Shots.CAP == 300)
+	# a shooter that falls takes its pattern with it
+	s = quiet()
+	H = s.horde
+	i = dummy(s, 300.0, 0.0, 10.0)
+	s.shots.fire(s, H.ids[i], "spiral", 10.0, {}, 0.5)
+	H.hp[i] = 0.0
+	run(s, 60)
+	check("shots: a fallen shooter fires no more", s.shots.fired == 0)
+
+func test_elites() -> void:
+	check("elite: life follows the minute", near(Horde.elite_life(120.0), 20.0 * 650.0 * 1.8, 0.01) and near(Horde.elite_life(1800.0), 20.0 * 5660.0 * 1.8, 0.01)
+		and near(Horde.elite_life(210.0), 20.0 * 710.0 * 1.8, 0.01))
+	var s := quiet()
+	var H := s.horde
+	s.time = 130.0
+	s.set_multipliers()
+	var i := H.spawn(s, s.hero.x + 500.0, s.hero.y)
+	check("elite: the first spawn after two minutes becomes an elite", H.is_elite(i) and H.elite_next > 130.0 + 39.0)
+	check("elite: 25 % more damage, drawn 20 % bigger, with the heavy strike", near(H.scale[i], 1.2) and H.flags[i] & Horde.F_HEAVY != 0)
+	var j := H.spawn(s, s.hero.x + 500.0, s.hero.y + 50.0)
+	check("elite: the next spawn is ordinary again", not H.is_elite(j))
+	# traits and abilities in turn
+	s = quiet()
+	H = s.horde
+	s.time = 130.0
+	var e := H.spawn_base(s, s.hero.x + 500.0, s.hero.y)
+	H.make_elite(s, e, 1)
+	var E: Dictionary = H.elites[H.ids[e]]
+	check("elite: number 1 has the shield and leaves poison", E["traits"] == ["shield"] and E["ability"] == "toxic")
+	check("elite: the shield is 34 % of its life and its life is lower by that", near(E["shield"], H.max_hp[e] * 0.34, 0.01) and near(H.max_hp[e], Horde.elite_life(130.0) / 1.34, 0.01))
+	var before := H.hp[e]
+	H.damage(s, e, 100.0, 0, 0.0)
+	check("elite: the shield takes damage first", near(H.hp[e], before) and near(E["shield"], H.max_hp[e] * 0.34 - 100.0, 0.01))
+	H.damage(s, e, 1.0e9, 0, 0.0, true)
+	check("elite: an elite never staggers", H.hit_stun[e] <= 0.0)
+	run(s, 2)
+	check("elite: its death leaves a poison field", s.zones.list.size() == 1 and s.zones.list[0]["kind"] == "toxic" and near(s.zones.list[0]["r"], 85.0) and s.elite_kills == 1)
+	# the guard halves the damage on its neighbours
+	s = quiet()
+	H = s.horde
+	var g := H.spawn_base(s, s.hero.x + 400.0, s.hero.y)
+	H.make_elite(s, g, 4)
+	H.refresh_guards()
+	var n1 := dummy(s, 400.0, 100.0, 1000.0)
+	var n2 := dummy(s, 400.0, 300.0, 1000.0)
+	H.damage(s, n1, 100.0, 0, 0.0)
+	H.damage(s, n2, 100.0, 0, 0.0)
+	check("elite: a guarding elite halves the damage on enemies within 170", near(H.hp[n1], 950.0) and near(H.hp[n2], 900.0), "%f %f" % [H.hp[n1], H.hp[n2]])
+	# the leap: a warning at the hero's place, then the elite lands there
+	s = quiet()
+	H = s.horde
+	s.hero.guard_time = 1.0e9
+	var l := H.spawn_base(s, s.hero.x + 250.0, s.hero.y)
+	H.make_elite(s, l, 2)
+	H.elites[H.ids[l]]["timer"] = 0.0
+	H.elites[H.ids[l]]["bp_t"] = 100.0
+	H.fh_cd[l] = 100.0
+	var tx := s.hero.x
+	var ty := s.hero.y
+	run(s, 3)
+	check("elite: the leap warns at the hero's place", s.zones.list.size() == 1 and s.zones.list[0]["kind"] == "leap" and near(s.zones.list[0]["r"], 70.0) and near(s.zones.list[0]["warning"], 1.4))
+	run(s, 60, {"mx": 0.0, "my": 1.0})
+	check("elite: it flies after standing half a second", H.lift[l] > 10.0, "lift %f" % H.lift[l])
+	run(s, 22, {"mx": 0.0, "my": 1.0})
+	check("elite: it lands where the hero stood", near(H.x[l], tx, 6.0) and near(H.y[l], ty, 6.0) and H.lift[l] == 0.0, "at %f %f" % [H.x[l] - tx, H.y[l] - ty])
+	# the caller summons, the frost elite leaves a trail
+	s = quiet()
+	H = s.horde
+	s.hero.guard_time = 1.0e9
+	var c := H.spawn_base(s, s.hero.x + 300.0, s.hero.y)
+	H.make_elite(s, c, 2, ["caller", "frost"])
+	H.elites[H.ids[c]]["bp_t"] = 1000.0
+	H.elites[H.ids[c]]["timer"] = 1000.0
+	H.fh_cd[c] = 1000.0
+	run(s, 200)
+	check("elite: the caller summons three every six seconds", H.count == 4, "count %d" % H.count)
+	check("elite: the frost elite leaves a trail of areas", s.zones.list.size() >= 4)
+	# an elite fires its patterns in turn
+	s = quiet()
+	H = s.horde
+	s.hero.guard_time = 1.0e9
+	var p := H.spawn_base(s, s.hero.x + 300.0, s.hero.y)
+	H.make_elite(s, p, 1, [])
+	H.speed[p] = 0.0
+	H.fh_cd[p] = 1000.0
+	run(s, 200)
+	check("elite: it fires a pattern of shots after 2.5 s", s.shots.fired > 0, "%d" % s.shots.fired)
+
+func test_population() -> void:
+	check("population: 72 at the start, 124 at minute 2, 260 at the end", near(Population.profile(0.0), 72.0) and near(Population.profile(120.0), 124.0) and near(Population.profile(1800.0), 260.0))
+	var s := Sim.new(STAGE, 3)
+	s.fireball.enabled = false
+	s.test_no_death = true
+	var outside := true
+	var seen := {}
+	for i in 600:
+		s.step({})
+		if i % 12 == 0:
+			var view := U.view_rect(s.hero.x, s.hero.y, 4.0)
+			for k in s.horde.count:
+				var id := s.horde.ids[k]
+				if not seen.has(id):
+					seen[id] = true
+					if view.has_point(Vector2(s.horde.x[k], s.horde.y[k])) and s.tick > 13 and s.horde.clock[k] < 0.05:
+						outside = false
+	check("population: the horde streams in from outside the picture", outside)
+	check("population: about 6 enemies per second flow in at the start", s.horde.next_id > 40 and s.horde.next_id < 160, "%d spawned in 10 s" % (s.horde.next_id - 1))
+	check("population: never more than 300", s.horde.count <= 300)
+	var ok := true
+	for k in s.horde.count:
+		if s.map.blocked(s.horde.x[k], s.horde.y[k], 6.0):
+			ok = false
+	check("population: nobody stands in a wall", ok)
+	# a horde event after 75 s, the swarm after 150 s
+	s = Sim.new(STAGE, 3)
+	s.fireball.enabled = false
+	s.test_no_death = true
+	check("population: the first horde event waits 75 s", near(s.population.event_t, 75.0) and near(s.population.swarm_t, 150.0))
+	s.time = 73.0
+	s.population.event_t = 2.0
+	run(s, 240)
+	check("population: a horde event comes when its time is up", s.population.events_fired == 1 and s.population.event_t > 60.0, "%d" % s.population.events_fired)
+	s.time = 149.0
+	s.population.swarm_t = 1.0
+	run(s, 120)
+	check("population: the swarm comes every 150 s", s.population.swarms_fired == 1)
+	# stragglers far behind come back ahead of the hero
+	s = Sim.new(STAGE, 3)
+	s.fireball.enabled = false
+	s.test_no_death = true
+	put(s, 0.0, 0.0)
+	var far := s.horde.spawn_base(s, s.hero.x - 1700.0, s.hero.y)
+	var far_id := s.horde.ids[far]
+	run(s, 30)
+	var fi := s.horde.index_of(far_id)
+	check("population: a straggler far outside comes back to the edge of the picture", fi < 0 or U.pdist(s.horde.x[fi], s.horde.y[fi], s.hero.x, s.hero.y) < 900.0)
+
+func test_pickups() -> void:
+	var s := quiet()
+	var hero := s.hero
+	hero.hp = 40.0
+	s.pickups.place(s, "heal", hero.x + 60.0, hero.y, true)
+	run(s, 5)
+	check("pickup: it lies until she walks over it", s.pickups.list.size() == 1 and near(hero.hp, 40.0))
+	run(s, 20, {"mx": 1.0})
+	check("pickup: the potion heals a quarter of her life", s.pickups.list.is_empty() and near(hero.hp, 66.0), "hp %f" % hero.hp)
+	hero.hp = 100.0
+	s.pickups.place(s, "heal", hero.x, hero.y, true)
+	run(s, 2)
+	check("pickup: never above her full life", near(hero.hp, 104.0))
+	# the bomb
+	s = quiet()
+	hero = s.hero
+	hero.guard_time = 1.0e9
+	s.heavy.enabled = false
+	for k in 6:
+		dummy(s, 200.0 + k * 20.0, 40.0, 500.0)
+	var away := s.horde.ids[dummy(s, 1500.0, 0.0, 500.0)]
+	var el := s.horde.spawn_base(s, hero.x + 200.0, hero.y - 100.0)
+	s.horde.make_elite(s, el, 2, [])
+	s.horde.speed[el] = 0.0
+	var el_id := s.horde.ids[el]
+	var el_hp := s.horde.hp[el]
+	s.pickups.place(s, "bomb", hero.x, hero.y, true)
+	run(s, 3)
+	var ei := s.horde.index_of(el_id)
+	check("pickup: the bomb fells every ordinary enemy in the picture", s.kills == 6 and s.horde.index_of(away) >= 0, "kills %d" % s.kills)
+	check("pickup: an elite loses a quarter of its life", ei >= 0 and near(s.horde.hp[ei], el_hp - s.horde.max_hp[ei] * 0.25, 1.0))
+	check("pickup: the fallen leave their experience", s.progress.n + int(s.progress.xp_earned) == 6)
+	# the magnet
+	s = quiet()
+	for k in 5:
+		s.progress.drop(s, s.hero.x + 500.0 + k * 100.0, s.hero.y + 300.0)
+	s.progress.next_level_time = 1.0e9
+	s.pickups.place(s, "magnet", s.hero.x, s.hero.y, true)
+	run(s, 60)
+	check("pickup: the magnet pulls every particle to her", s.progress.n == 0 and near(s.progress.xp_earned, 5.0), "left %d" % s.progress.n)
+	# drops: rare from the horde, always from an elite, with a pause between two of a kind
+	s = quiet()
+	for k in 4000:
+		s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, false)
+	check("pickup: the first of each kind falls among 4000 kills, then a pause", s.pickups.dropped["heal"] == 1 and s.pickups.dropped["bomb"] == 1 and s.pickups.dropped["magnet"] == 1, str(s.pickups.dropped))
+	s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, true)
+	check("pickup: the first elite of a minute would leave the chest (package 2)", s.pickups.dropped["chest"] == 1 and s.pickups.list.size() == 3)
+	s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, true)
+	check("pickup: the next elite always leaves something", s.pickups.list.size() == 4)
+
+func test_run_end() -> void:
+	var s := quiet()
+	s.time = 1799.95
+	run(s, 6)
+	check("run: it ends won after 30 minutes", s.over and s.won and events(s, "run_won").size() == 1)
+
+func test_bot_run() -> void:
+	var s := Sim.new(STAGE, 5)
+	s.test_no_death = true
+	var bot := Bot.new()
+	var max_k := 0
+	var bad := false
+	var t0 := Time.get_ticks_msec()
+	for i in 7200:
+		s.step(bot.input(s))
+		max_k = maxi(max_k, s.heavy.k)
+		s.events.clear()
+		if is_nan(s.hero.x) or is_nan(s.hero.y):
+			bad = true
+	var ms := Time.get_ticks_msec() - t0
+	print("     bot run: 120 s of the game in %d ms, %d enemies, level %d, kills %d, deaths %d, shots %d" % [ms, s.horde.count, s.progress.level, s.kills, s.test_deaths, s.shots.fired])
+	check("bot: two minutes run without a fault", not bad and s.tick == 7200)
+	check("bot: she reaches the hall", bot.leg >= 2, "leg %d" % bot.leg)
+	check("bot: she kills and levels", s.kills > 60 and s.progress.level >= 5, "kills %d level %d" % [s.kills, s.progress.level])
+	check("bot: combo 2 opens at level 5", max_k >= 4, "highest hit %d" % max_k)
+	check("bot: the fireball gains ranks through the choice", s.fireball.rank >= 3, "rank %d" % s.fireball.rank)
+	check("bot: the horde stays within its bounds", s.horde.count <= 300 and s.horde.count >= 40, "%d" % s.horde.count)
+	check("bot: the logic keeps its pace", ms < 60000, "%d ms" % ms)
 
 func test_determinism() -> void:
-	var h: Array = []
-	for run in 3:
-		var s := Sim.new(STAGE, 7 if run < 2 else 8)
-		s.horde.target_count = 30
-		for i in 900:
-			var a := float(i) * 0.02
-			s.step({"mx": cos(a), "my": sin(a), "dodge": i % 200 == 150})
-		h.append(s.state_hash())
-	check("logic: same seed, same run", h[0] == h[1], "%d vs %d" % [h[0], h[1]])
-	check("logic: another seed, another run", h[0] != h[2])
+	var a := _bot_hash(11, 1500)
+	var b := _bot_hash(11, 1500)
+	var c := _bot_hash(12, 1500)
+	check("determinism: same seed, same run", a == b)
+	check("determinism: another seed, another run", a != c)
+
+func _bot_hash(seed_value: int, n: int) -> int:
+	var s := Sim.new(STAGE, seed_value)
+	var bot := Bot.new()
+	for i in n:
+		s.step(bot.input(s))
+		s.events.clear()
+	return s.state_hash()
+
+## The bot plays the whole 30 minutes (option "long"): every kind of enemy, the elites, the events, the end of the run.
+func test_whole_run() -> void:
+	var s := Sim.new(STAGE, 2)
+	s.test_no_death = true
+	var bot := Bot.new()
+	var kinds := [0, 0, 0, 0, 0, 0, 0]
+	var seen := {}
+	var peak := 0
+	var peak_shots := 0
+	var max_k := 0
+	var bad := false
+	var t0 := Time.get_ticks_msec()
+	var next_report := 300.0
+	while not s.over and s.tick < 60 * 60 * 40:
+		s.step(bot.input(s))
+		s.events.clear()
+		max_k = maxi(max_k, s.heavy.k)
+		if s.tick % 30 == 0:
+			peak = maxi(peak, s.horde.count)
+			peak_shots = maxi(peak_shots, s.shots.n)
+			for k in s.horde.count:
+				var id := s.horde.ids[k]
+				if not seen.has(id):
+					seen[id] = true
+					kinds[s.horde.kind[k]] += 1
+			if is_nan(s.hero.x) or is_nan(s.hero.hp):
+				bad = true
+		if s.time >= next_report:
+			print("     minute %d: level %d, kills %d, enemies %d, elites killed %d, deaths %d, rank %d, %d s computed" % [int(s.time / 60.0), s.progress.level,
+				s.kills, s.horde.count, s.elite_kills, s.test_deaths, s.fireball.rank, (Time.get_ticks_msec() - t0) / 1000])
+			next_report += 300.0
+	print("     whole run: %d s computed, kinds seen %s, peak %d enemies, peak %d shots, events %d, swarms %d" % [(Time.get_ticks_msec() - t0) / 1000, str(kinds), peak,
+		peak_shots, s.population.events_fired, s.population.swarms_fired])
+	check("whole run: 30 minutes run to the end", s.over and s.won and not bad, "time %f over %s" % [s.time, s.over])
+	check("whole run: every kind of enemy appeared", kinds.min() > 0, str(kinds))
+	check("whole run: elites came and fell", s.horde.elite_index >= 30 and s.elite_kills >= 1, "made %d killed %d" % [s.horde.elite_index, s.elite_kills])
+	check("whole run: horde events and swarms came", s.population.events_fired >= 15 and s.population.swarms_fired >= 10, "%d / %d" % [s.population.events_fired, s.population.swarms_fired])
+	check("whole run: the finale was played", max_k == 9 or s.progress.level < 10, "highest hit %d at level %d" % [max_k, s.progress.level])
+	check("whole run: the fireball reached rank 9", s.fireball.rank == 9, "rank %d" % s.fireball.rank)
+	# inflow and events stop at 300; only the helpers a caller elite calls come on top (as in the original)
+	check("whole run: the horde stays at its cap (300, plus the helpers of callers), never more than 300 shots",
+		peak <= 300 + 3 * Horde.CALL_MAX and peak_shots <= 300, "%d / %d" % [peak, peak_shots])

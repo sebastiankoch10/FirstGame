@@ -44,5 +44,95 @@
   "enemy_death_1.wav",
   "enemy_death_2.wav",
   "enemy_death_3.wav"
+ ],
+ "level_up": [
+  "level_up_1.wav",
+  "level_up_2.wav"
+ ],
+ "life_lost": [
+  "life_lost_1.wav"
+ ],
+ "pickup": [
+  "pickup_1.wav",
+  "pickup_2.wav",
+  "pickup_3.wav"
+ ],
+ "game_over": [
+  "game_over_1.wav"
+ ],
+ "game_start": [
+  "game_start_1.wav"
+ ],
+ "heavy_counter": [
+  "heavy_counter_1.wav"
+ ],
+ "heavy_slam": [
+  "heavy_slam_1.wav",
+  "heavy_slam_2.wav"
+ ],
+ "heavy_warn": [
+  "heavy_warn_1.wav"
+ ],
+ "k_elite": [
+  "k_elite_1.wav",
+  "k_elite_2.wav"
+ ],
+ "k_kill": [
+  "k_kill_1.wav",
+  "k_kill_2.wav",
+  "k_kill_3.wav"
+ ],
+ "roll_ready": [
+  "roll_ready_1.wav"
+ ],
+ "spell_select": [
+  "spell_select_1.wav",
+  "spell_select_2.wav"
+ ],
+ "spell_upgrade": [
+  "spell_upgrade_1.wav",
+  "spell_upgrade_2.wav"
+ ],
+ "ui_click": [
+  "ui_click_1.wav"
+ ],
+ "ui_hover": [
+  "ui_hover_1.wav"
+ ],
+ "ui_back": [
+  "ui_back_1.wav"
+ ],
+ "e_dark_cast": [
+  "e_dark_cast_1.wav",
+  "e_dark_cast_2.wav",
+  "e_dark_cast_3.wav"
+ ],
+ "e_dark_hit": [
+  "e_dark_hit_1.wav",
+  "e_dark_hit_2.wav",
+  "e_dark_hit_3.wav"
+ ],
+ "e_ice_cast": [
+  "e_ice_cast_1.wav",
+  "e_ice_cast_2.wav",
+  "e_ice_cast_3.wav"
+ ],
+ "e_ice_hit": [
+  "e_ice_hit_1.wav",
+  "e_ice_hit_2.wav",
+  "e_ice_hit_3.wav"
+ ],
+ "e_earth_big": [
+  "e_earth_big_1.wav",
+  "e_earth_big_2.wav",
+  "e_earth_big_3.wav"
+ ],
+ "e_wind_cast": [
+  "e_wind_cast_1.wav",
+  "e_wind_cast_2.wav",
+  "e_wind_cast_3.wav"
+ ],
+ "heartbeat": [
+  "heartbeat_1.wav"
  ]
 }

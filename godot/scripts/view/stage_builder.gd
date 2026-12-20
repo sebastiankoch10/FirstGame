@@ -1,10 +1,14 @@
 class_name StageBuilder
 extends RefCounted
-## Builds the piece of world from the generated stage file: every kit part once as a mesh, all its places in one
-## go, lights at the markers of the parts, the water of the court.
+## Builds the level from the generated stage file: every kit part once as a mesh, its places gathered by sector of
+## the ground (so only what the picture shows is drawn), lights at the markers of the parts, the water of the court.
 
 const PARTS := "res://assets/world/schrein/parts/%s.obj"
 const TEX := "res://assets/world/schrein/tex/%s"
+const SECTOR := 12.0              # metres: places of a part within one sector are drawn in one go
+const LIGHT_FADE_FROM := 33.0     # metres from the camera: lights further away fade out and cost nothing
+const LIGHT_FADE_LEN := 6.0
+const SHADOW_FADE_FROM := 29.0
 
 ## Blender (x east, y north, z up) -> Godot (x east, y up, z south). The OBJ files keep Blender's axes.
 static func conv() -> Basis:
@@ -14,19 +18,31 @@ static func from_m(p: Array) -> Vector3:
 	return Vector3(p[0], p[2], -p[1])
 
 static func build(parent: Node3D, data: Dictionary) -> Dictionary:
-	var by_part := {}
+	var groups := {}
 	for p in data["parts"]:
-		if not by_part.has(p["p"]):
-			by_part[p["p"]] = []
-		by_part[p["p"]].append(p)
+		var key := "%s|%d|%d" % [p["p"], int(floorf(float(p["pos"][0]) / SECTOR)), int(floorf(float(p["pos"][1]) / SECTOR))]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(p)
 	var c := Transform3D(conv())
-	for part in by_part:
-		var mesh: Mesh = load(PARTS % part)
+	var meshes := {}
+	var root := Node3D.new()
+	root.name = "Stage"
+	parent.add_child(root)
+	var drawn := 0
+	for key in groups:
+		var part: String = key.split("|")[0]
+		if not meshes.has(part):
+			var loaded: Mesh = load(PARTS % part)
+			if loaded == null:
+				push_warning("part missing: " + part)
+			else:
+				_prepare(loaded, part)
+			meshes[part] = loaded
+		var mesh: Mesh = meshes[part]
 		if mesh == null:
-			push_warning("part missing: " + part)
 			continue
-		_prepare(mesh, part)
-		var list: Array = by_part[part]
+		var list: Array = groups[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
@@ -37,12 +53,13 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			var b := Basis(Vector3(0, 0, 1), deg_to_rad(p["rot"])) * Basis.from_scale(Vector3(sc[0], sc[1], sc[2]))
 			mm.set_instance_transform(i, c * Transform3D(b, Vector3(p["pos"][0], p["pos"][1], p["pos"][2])))
 		var inst := MultiMeshInstance3D.new()
-		inst.name = part
+		inst.name = key.replace("|", "_")
 		inst.multimesh = mm
 		inst.layers = 1
 		var flat: bool = part.begins_with("decal_") or part.begins_with("teppich") or part in ["moos", "muscheln", "kiesel", "bodenornament", "feuerschale"]
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if flat else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		parent.add_child(inst)
+		root.add_child(inst)
+		drawn += 1
 	var lights: Array = []
 	for l in data["lights"]:
 		var o := OmniLight3D.new()
@@ -62,13 +79,17 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			o.omni_range = 3.2
 			o.omni_attenuation = 1.2
 		o.light_specular = 0.6
+		o.distance_fade_enabled = true
+		o.distance_fade_begin = LIGHT_FADE_FROM
+		o.distance_fade_length = LIGHT_FADE_LEN
+		o.distance_fade_shadow = SHADOW_FADE_FROM
 		o.set_meta("kind", kind)
 		o.set_meta("base", o.light_energy)
-		parent.add_child(o)
+		root.add_child(o)
 		lights.append(o)
-	return {"lights": lights}
+	return {"lights": lights, "groups": drawn}
 
-static func _prepare(mesh: Mesh, part: String) -> void:
+static func _prepare(mesh: Mesh, _part: String) -> void:
 	for s in mesh.get_surface_count():
 		var m := mesh.surface_get_material(s) as StandardMaterial3D
 		if m == null:

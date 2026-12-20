@@ -2,3 +2,5 @@
 .godot/
 *.translation
 export_presets.cfg
+# written by tests/tools/godot/run.py only while a picture run starts
+override.cfg

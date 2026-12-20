@@ -1,0 +1,172 @@
+class_name Ui
+extends RefCounted
+## The kit of the interface (K75 of the GameMaker version): colours, fonts and the few shapes HUD and windows are built
+## from. Everything is drawn in picture points of a 1920 x 1080 surface; the pieces under assets/ui are stored at
+## twice that size and drawn at half.
+
+const ACCENT := Color("F2B84B")
+const TEXT := Color("F1F3F6")
+const TEXT2 := Color("D0D6DF")
+const MUTED := Color("9AA4B4")
+const HP := Color("E5484D")
+const UP := Color("7EE2A8")
+const PANEL := Color("0C0F15")
+const CARD := Color("0F1219")
+const GOLD := Color("E3BD72")
+const GOLD_HI := Color("F6DC9A")
+const GOLD_LO := Color("8F6A2C")
+const BRONZE := Color("8A6A3A")
+const STONE := Color("0F0C11")
+const VOID := Color("070506")
+const FIRE := Color("FF8A3C")
+
+static var _fonts := {}
+static var _tex := {}
+
+static func font(name: String) -> Font:
+	if not _fonts.has(name):
+		_fonts[name] = load("res://assets/fonts/%s.ttf" % name)
+	return _fonts[name]
+
+static func serif() -> Font:
+	return font("Cinzel-Regular")
+
+static func serif_b() -> Font:
+	return font("Cinzel-Bold")
+
+static func sans() -> Font:
+	return font("Barlow-Regular")
+
+static func sans_b() -> Font:
+	return font("Barlow-SemiBold")
+
+static func cond() -> Font:
+	return font("BarlowCondensed-SemiBold")
+
+static func cond_b() -> Font:
+	return font("BarlowCondensed-Bold")
+
+static func tex(name: String) -> Texture2D:
+	if not _tex.has(name):
+		_tex[name] = load("res://assets/ui/%s.png" % name)
+	return _tex[name]
+
+## Text with its middle line at y. align: 0 left of x, 1 centred on x, 2 right of x. shadow: strength of the dark edge.
+static func text(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int, col: Color, align: int = 1, shadow: float = 0.7) -> float:
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var px := x - (w * 0.5 if align == 1 else (w if align == 2 else 0.0))
+	var py := y + (f.get_ascent(size) - f.get_descent(size)) * 0.5
+	if shadow > 0.0:
+		ci.draw_string_outline(f, Vector2(px, py + 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(2, size / 6), Color(0, 0, 0, shadow * col.a))
+	ci.draw_string(f, Vector2(px, py), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	return w
+
+static func text_w(f: Font, s: String, size: int) -> float:
+	return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+## A piece of the kit at half its stored size, its middle (or, with corner, its upper left corner) at x, y.
+static func piece(ci: CanvasItem, name: String, x: float, y: float, corner: bool = false, mod: Color = Color.WHITE) -> void:
+	var t := tex(name)
+	var size := Vector2(t.get_width(), t.get_height()) * 0.5
+	ci.draw_texture_rect(t, Rect2(Vector2(x, y) - (Vector2.ZERO if corner else size * 0.5), size), false, mod)
+
+## A box whose colour runs from the top to the bottom.
+static func fade_v(ci: CanvasItem, r: Rect2, top: Color, bottom: Color) -> void:
+	if r.size.x < 0.5 or r.size.y < 0.5:
+		return
+	ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		PackedColorArray([top, top, bottom, bottom]))
+
+## A box that runs out to the left and the right.
+static func fade_h(ci: CanvasItem, r: Rect2, col: Color, edge: float = 0.18) -> void:
+	if r.size.x < 2.0 or r.size.y < 0.5:
+		return
+	var a := Color(col.r, col.g, col.b, 0.0)
+	var x0 := r.position.x
+	var x1 := r.position.x + r.size.x * edge
+	var x2 := r.end.x - r.size.x * edge
+	var x3 := r.end.x
+	var y0 := r.position.y
+	var y1 := r.end.y
+	ci.draw_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]), PackedColorArray([a, col, col, a]))
+	ci.draw_rect(Rect2(x1, y0, x2 - x1, y1 - y0), col)
+	ci.draw_polygon(PackedVector2Array([Vector2(x2, y0), Vector2(x3, y0), Vector2(x3, y1), Vector2(x2, y1)]), PackedColorArray([col, a, a, col]))
+
+## A slanted bar (the hits of the combo): colour from top to bottom, a dark or coloured rim.
+static func slant(ci: CanvasItem, x: float, y: float, w: float, h: float, k: float, hi: Color, lo: Color, rim: Color) -> void:
+	if w < 0.5 or h < 0.5:
+		return
+	var d := h * k
+	var pts := PackedVector2Array([Vector2(x + d, y), Vector2(x + w + d, y), Vector2(x + w, y + h), Vector2(x, y + h)])
+	ci.draw_polygon(pts, PackedColorArray([hi, hi, lo, lo]))
+	pts.append(pts[0])
+	ci.draw_polyline(pts, rim, 1.0, true)
+
+## A dark panel in a double golden line (windows, cards).
+static func panel(ci: CanvasItem, r: Rect2, fill: Color = CARD, line: Color = GOLD_LO, glow: float = 0.0) -> void:
+	ci.draw_rect(Rect2(r.position + Vector2(0, 6), r.size), Color(0, 0, 0, 0.35))
+	ci.draw_rect(r, fill)
+	fade_v(ci, Rect2(r.position, Vector2(r.size.x, minf(r.size.y, 140.0))), Color(1, 0.92, 0.75, 0.05 + glow * 0.06), Color(1, 0.92, 0.75, 0.0))
+	ci.draw_rect(r, line, false, 2.0)
+	ci.draw_rect(r.grow(-5.0), Color(line.r, line.g, line.b, 0.45), false, 1.0)
+	for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+		diamond(ci, c.x, c.y, 5.0, GOLD_HI if glow > 0.0 else GOLD)
+
+static func diamond(ci: CanvasItem, x: float, y: float, r: float, col: Color, rim: Color = Color(0, 0, 0, 0)) -> void:
+	var pts := PackedVector2Array([Vector2(x, y - r), Vector2(x + r, y), Vector2(x, y + r), Vector2(x - r, y)])
+	ci.draw_colored_polygon(pts, col)
+	if rim.a > 0.0:
+		pts.append(pts[0])
+		ci.draw_polyline(pts, rim, 1.0, true)
+
+## The part of a square that a clock hand has still to pass: from share `from` (0..1 of the turn, clockwise from the
+## top) to the full turn. For cooldowns: the dark part opens clockwise.
+static func pie(ci: CanvasItem, cx: float, cy: float, half: float, from: float, col: Color) -> void:
+	from = clampf(from, 0.0, 1.0)
+	if from >= 0.995:
+		return
+	if from <= 0.005:
+		ci.draw_rect(Rect2(cx - half, cy - half, half * 2.0, half * 2.0), col)
+		return
+	var pts := PackedVector2Array([Vector2(cx, cy)])
+	var a := from * TAU
+	var marks := [a]
+	for corner in [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]:
+		if corner > a:
+			marks.append(corner)
+	marks.append(TAU)
+	for m in marks:
+		var d := Vector2(sin(m), -cos(m))
+		pts.append(Vector2(cx, cy) + d * (half / maxf(absf(d.x), absf(d.y))))
+	if pts.size() >= 3:
+		ci.draw_colored_polygon(pts, col)
+
+## The part of a disc below a level (the liquid of the life globe). share 0..1 from the bottom.
+static func liquid(ci: CanvasItem, cx: float, cy: float, r: float, share: float, top: Color, bottom: Color, wave_t: float, wave: float) -> void:
+	share = clampf(share, 0.0, 1.0)
+	if share * r < 1.5:
+		return
+	var level := cy + r - share * 2.0 * r
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var half := sqrt(maxf(0.0, r * r - (level - cy) * (level - cy)))
+	var a0 := asin(clampf((level - cy) / r, -1.0, 1.0))
+	var full := half < 2.0            # a full globe: the whole disc, no surface
+	# the rim of the disc below the level: from the right end of the surface over the bottom to the left end
+	var m := 40
+	for i in (m if full else m + 1):
+		var a := lerpf(a0, PI - a0, float(i) / m)
+		var p := Vector2(cx + cos(a) * r, cy + sin(a) * r)
+		pts.append(p)
+		cols.append(top.lerp(bottom, clampf((p.y - level) / maxf(1.0, cy + r - level), 0.0, 1.0)))
+	# the surface back from left to right; its small wave dies out toward the rim and never leaves the disc
+	if not full:
+		var n := 28
+		for i in range(1, n):
+			var f := float(i) / n
+			var x := cx - half + 2.0 * half * f
+			var lim := sqrt(maxf(0.0, r * r - (x - cx) * (x - cx)))
+			var y := clampf(level + sin(wave_t + i * 0.9) * wave * sin(PI * f), cy - lim + 0.5, cy + lim - 0.5)
+			pts.append(Vector2(x, y))
+			cols.append(top)
+	ci.draw_polygon(pts, cols)

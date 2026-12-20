@@ -1,14 +1,14 @@
 {
  "cell": [
-  160,
-  160
+  143,
+  122
  ],
  "origin": [
-  80,
-  145
+  72,
+  112
  ],
- "cols": 25,
- "rows": 10,
+ "cols": 28,
+ "rows": 33,
  "dirs": [
   "down",
   "down_left",
@@ -196,6 +196,146 @@
   "death_up": [
    243,
    2
+  ],
+  "jump_down": [
+   245,
+   4
+  ],
+  "jump_down_left": [
+   249,
+   4
+  ],
+  "jump_left": [
+   253,
+   4
+  ],
+  "jump_up_left": [
+   257,
+   4
+  ],
+  "jump_up": [
+   261,
+   4
+  ],
+  "fall_down": [
+   265,
+   2
+  ],
+  "fall_down_left": [
+   267,
+   2
+  ],
+  "fall_left": [
+   269,
+   2
+  ],
+  "fall_up_left": [
+   271,
+   2
+  ],
+  "fall_up": [
+   273,
+   2
+  ],
+  "dive_down": [
+   275,
+   4
+  ],
+  "dive_down_left": [
+   279,
+   4
+  ],
+  "dive_left": [
+   283,
+   4
+  ],
+  "dive_up_left": [
+   287,
+   4
+  ],
+  "dive_up": [
+   291,
+   4
+  ],
+  "slide_down": [
+   295,
+   2
+  ],
+  "slide_down_left": [
+   297,
+   2
+  ],
+  "slide_left": [
+   299,
+   2
+  ],
+  "slide_up_left": [
+   301,
+   2
+  ],
+  "slide_up": [
+   303,
+   2
+  ],
+  "landing_down": [
+   305,
+   2
+  ],
+  "landing_down_left": [
+   307,
+   2
+  ],
+  "landing_left": [
+   309,
+   2
+  ],
+  "landing_up_left": [
+   311,
+   2
+  ],
+  "landing_up": [
+   313,
+   2
+  ],
+  "combo4": [
+   315,
+   64
+  ],
+  "combo5": [
+   379,
+   64
+  ],
+  "combo6": [
+   443,
+   64
+  ],
+  "combo7": [
+   507,
+   64
+  ],
+  "combo8": [
+   571,
+   64
+  ],
+  "combo9": [
+   635,
+   64
+  ],
+  "combo4_run": [
+   699,
+   64
+  ],
+  "combo5_run": [
+   763,
+   64
+  ],
+  "combo6_run": [
+   827,
+   64
+  ],
+  "combo10": [
+   891,
+   32
   ]
  }
 }
