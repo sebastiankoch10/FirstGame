@@ -6,6 +6,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 ## Projekt
 - **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe; mehrere Klassen, Kampagne aus Leveln. Die Welt eines Levels darf echtes 3D sein; Figuren, Gegner und Bosse bleiben Pixel; Effekte dürfen seit 20.12.2026 weiche, leuchtende Partikel und Licht sein statt Pixel (K81, Ziel der Godot-Fassung: `docs/Design/Fähigkeiten, VFX & Audio.md` „Wucht ohne Fülle“); die Oberfläche darf seit 18.12.2026 ohne Pixelraster sein (K75).
 - **Tech-Stack:** GameMaker 2024 (Runtime 2024.14.4.268, GML), Projektdatei `FirstGame.yyp`. Werkzeuge in Python 3 (Igor-Builds über das pipx-Paket `gms-mcp`, numpy/PIL). Blender 5.3 für die 3D-Welt (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, per Skript mit `-b -P`). Kein npm- oder pip-Projekt im Repo.
+- **Godot-Ausschnitt (K81, Nutzer 20.12.2026):** Daneben entsteht im Ordner `godot/` ein Ausschnitt in Godot 4.8 (GDScript). Godot liegt unter `C:\Godot\` (`Godot_v4.8-stable_win64.exe` Editor und Spiel, `Godot_v4.8-stable_win64_console.exe` für Läufe ohne Fenster). Plan und Stand: `docs/Design/Roadmap & Vertical Slice.md` „K81 Godot-Ausschnitt: Plan“, Technik: `docs/Design/Technische Architektur.md` 8. Das GameMaker-Projekt bleibt unverändert spielbar; die Regeln dieser Datei zu GameMaker gelten für GameMaker-Änderungen weiter.
 - **Git:** Branch `entwicklung`, Remote `origin` (GitHub).
 
 ## Ordner
@@ -16,6 +17,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 | `objects/<Objekt>/` | Events wie `Create_0`, `Step_0`, `Draw_0` (Welt), `Draw_64` (GUI), `Draw_73` (nach dem Licht) |
 | `rooms/`, `sprites/`, `sounds/`, `shaders/`, `datafiles/` | GameMaker-Ressourcen; `datafiles/` sind Included Files (Modelle und Texturen der 3D-Welt) |
 | `FirstGame_ArtPack/`, `Audio/`, `Assets/` | Quell-, Referenz- und generierte Grafik, Tonquellen, Lieferungen und Aufträge von Codex (`docs/Design/Assets & Pipeline.md`) |
+| `godot/` | Godot-Ausschnitt K81: `project.godot`, Szenen, GDScript, übernommene Grafik und Klänge (`godot/assets/`, erzeugt von `tests/tools/godot/`), Tests (`godot/tests/`) |
 | `tests/` | Harnesses (`*_harness.gml`), Runner und Werkzeuge (`tests/tools/`) |
 | `QA/` | Bot-Simulationen, Daten und Werkzeuge |
 | `docs/Design/` | **Design-Kanon (verbindlich)** |
@@ -49,6 +51,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
   - Fehlt eine Lieferung, zeichnet Claude keine eigene Form, auch keine Zwischenfassung. Der Eintrag kommt als „wartet auf Codex“ nach `docs/Bugs & Ideen.md`, dann weiter mit dem Nächsten. Geht nichts ohne Codex: anhalten und melden, worauf gewartet wird.
   - Den Nutzer nicht nach Lieferungen von Codex fragen; er organisiert sie selbst.
   - **Ausnahme Oberfläche (Nutzer 18.12.2026):** Die neue Oberfläche (K75: HUD, Menüs, Fenster, Rahmen, Schrift) gestaltet und baut Claude; die Fähigkeitssymbole bleiben von Codex.
+  - **Ausnahme Godot-Ausschnitt (Nutzer 20.12.2026, K81):** Alle Effekte des Ausschnitts baut Claude, kein Codex; Figuren, Gegner und Bosse werden aus dem Bestand übernommen. Statt gezeichneter Konzeptbilder zeigt Claude Aufnahmen aus Godot; angehalten wird einmal, nach dem Muster (Paket 0).
   - **Ausnahme Techniken (Nutzer 09.12.2026):** Die Techniken der Formen und Elemente (Pixelschwärme, Bewegung, Hauch, Schweif) gestaltet und baut Claude. Vor jeder Form, jeder Reaktion und jedem neuen Aussehen zeigt Claude zuerst Konzeptbilder und baut erst nach dem OK des Nutzers (`docs/Design/Fähigkeiten, VFX & Audio.md` „Formen aus Techniken“).
 - **Löschen:** Nicht mehr Gebrauchtes darf weg, auch Originale. Nur in Git versionierte Dateien; vorher kurz auflisten; Ressourcen sauber entfernen (`tests/tools/assets/resources.py remove`, `usage_audit.py`).
 - **Git:** auf `entwicklung` committen, Nachricht beginnt mit `[Claude]` oder `[Codex]`. **Push (Nutzer 17.12.2026):** am Ende jedes Auftrags `entwicklung` nach `origin` pushen, wenn alle gelaufenen Tests bestanden sind (kein FAIL oder BLOCKED); sonst nicht pushen und melden. Nie Force-Push, `main` nicht verändern.

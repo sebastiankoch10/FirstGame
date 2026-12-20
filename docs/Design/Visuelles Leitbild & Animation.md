@@ -454,6 +454,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 - **Kontrast zum Wald bei Regen und Nebel:** Der Wald bleibt in Mitteltönen (gedämpftes Grün und Braun). Kerne von Effekten liegen deutlich über allen Waldtönen, Schatten der Rampen deutlich darunter; feindliche Attacken behalten auch bei Regen und Nebel einen klar sichtbaren hellen Kern und ihren Akzent. Nebel und Regen dämpfen Licht, nie den Kern.
 
 ### 8.3 Aufbau jedes Effekts: drei Ebenen
+*Gilt seit 20.12.2026 nur für die GameMaker-Fassung (Plan K81). In Godot sind Effekte weiche, leuchtende Partikel und Licht nach [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“; die drei Ebenen bleiben dort als Gedanke (Bodenlicht und Bodenspur, Kern, Funken).*
 - **Ferne** (hinten, zuerst gezeichnet): weiches Licht auf dem Boden, Dunst, Schatten, Bodenmal; klein in der Deckkraft, langsam.
 - **Kern** (Mitte): die Form der Attacke (Geschoss, Bogen, Säule, Welle) mit Kern, Licht und Körper der Rampe; gezeichnet von Codex.
 - **Nähe** (vorn, zuletzt): Funken, Brocken, Splitter, Glutwind; klein, hell, schnell, mit kurzen Spuren.

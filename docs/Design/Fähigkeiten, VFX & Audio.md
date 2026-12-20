@@ -211,9 +211,17 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   4. **Die Welt reagiert.** Licht auf dem Boden, Hitzeflimmern, Wackeln, Trümmer, Ton. Die Wucht kommt aus der Reaktion der Welt, nicht aus der Größe des Bildes.
   5. **Weniger bei Masse.** Bei vielen gleichen Effekten wird jeder einzelne sparsamer.
 - **Vorrang:** Das ist die erste Anforderung an den Ausschnitt in Godot ([[Roadmap & Vertical Slice]] K81), vor Umfang und Tempo.
-- **Vorgehen (Vorschlag Claude für den Plan):** Zuerst ein Zauber als Muster, das der Nutzer im Spiel sieht, erst danach die übrigen. Jeder Zauber wird in einer Aufnahme in voller Horde an allen fünf Regeln geprüft, bevor er als gebaut gilt.
+- **Vorgehen (Plan K81, Nutzer 20.12.2026 freigegeben):** Zuerst ein Zauber als Muster (Feuerball und ein Hieb der Samurai in drei Fassungen), das der Nutzer im Spiel und in Aufnahmen sieht, erst danach die übrigen. Jeder Zauber wird in einer Aufnahme in voller Horde an allen fünf Regeln geprüft, bevor er als gebaut gilt.
+- **Richtwerte (erste Werte, Plan K81; das vom Nutzer abgenommene Muster wird gemessen und ist dann die Referenz):**
+  1. Helligkeit statt Fläche: Der Kern ist höchstens 15 % der Fläche eines Effekts; daneben bleibt die Welt zu mindestens 70 % sichtbar.
+  2. Boden: Mindestens 70 % der Fläche eines Effekts liegen unter den Figuren.
+  3. Kurzer Höhepunkt: höchstens 0,1 s; nach 0,3 s höchstens ein Viertel der Helligkeit, nach 1 s nichts mehr. Dauerwirkungen (Aura, Frostboden) zeigen nur schwaches Bodenlicht.
+  4. Die Welt reagiert: Das Licht reicht mindestens doppelt so weit wie das Bild des Effekts; dazu Ton und mindestens zwei aus Wackeln, Flimmern, Trümmern, Bodenspur.
+  5. Masse: Eigene Effekte decken im Schnitt höchstens 10 % des Bildes, außerhalb der Höhepunkte nie über 20 % (K78: die 3D-Körper deckten rund die Hälfte). Ab dem vierten gleichen Effekt zugleich halbe Partikelzahl und kein eigenes Licht.
+  - Leistung: Ziel 60 Bilder je Sekunde bei 150 Gegnern.
+- **Messverfahren:** Dieselbe Szene mit 150 Gegnern läuft zweimal mit gleichem Zufall, einmal mit und einmal ohne eigene Effekte; der Unterschied der Aufnahmen ist genau das, was die Effekte vom Bild nehmen.
 - **Weiter gültig aus K78:** keine Ringlinien, keine Teppiche gleicher Zeichen, Gleiches am selben Ort zeigt sich einmal; nur das Bild ändert sich, Spielwerte bleiben; Gegnerangriffe bleiben am deutlichsten (G6).
-- **Offen:** Richtwerte zum Messen (wie viel vom Bild eigene Effekte nach dem Höhepunkt decken dürfen, wie lange das Nachglühen dauert) legt der Plan zu K81 fest. Die Regeln zum Pixelraster der Effekte in [[Visuelles Leitbild & Animation]] (8.3) und die Bausteine aus [[Techniken & Farben]] gelten für die Godot-Fassung nicht unverändert; ihre Anpassung gehört zum Plan.
+- **Geltung älterer Regeln (Plan K81):** Die Regeln zum Pixelraster der Effekte in [[Visuelles Leitbild & Animation]] (8.3) und die Bausteine aus [[Techniken & Farben]] gelten nur noch für die GameMaker-Fassung. In Godot gelten daraus weiter: die Farben der Elemente, die drei Ebenen fern, Kern und nah als Gedanke (in Godot: Bodenlicht und Bodenspur, Kern, Funken) und alles zur Lesbarkeit der Gegnerangriffe.
 
 ## 4. Visuelle Progression und Power Scaling
 

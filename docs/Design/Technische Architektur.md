@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-12-18
+updated: 2026-12-20
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -295,3 +295,14 @@ Alle oben genannten Mittel stehen in GM 2024.14 unter Windows zur Verfügung:
 - Spine braucht einen kostenpflichtigen Editor (Freigabe nötig).
 - Neue Ressourcen müssen in `FirstGame.yyp` registriert werden (`tests/tools/levels/gm_project.py`).
 - Generierte Daten (`equipment_visual_data`, `level_layout_*`, `spell_v2_catalog`) werden nur über ihre Werkzeuge erzeugt.
+
+## 8. Godot-Fassung (K81, Plan vom Nutzer am 20.12.2026 freigegeben)
+Gilt für den Ausschnitt in Godot 4.8 ([[Roadmap & Vertical Slice]] „K81 Godot-Ausschnitt: Plan“). Die Abschnitte 1–7 beschreiben die GameMaker-Fassung und bleiben für sie gültig.
+- **Ort:** Ordner `godot/` im selben Repository, Projektdatei `godot/project.godot`. Sprache GDScript (Textdateien, kein Übersetzungsschritt, Läufe ohne Fenster).
+- **Gleicher Takt, gleiche Maße:** Die Spiellogik rechnet in denselben Welteinheiten wie GameMaker auf der Bodenebene (x, y) mit 60 Schritten je Sekunde; Zahlen und Zeiten werden unverändert übernommen. Die Darstellung bildet die Bodenebene auf die 3D-Welt ab.
+- **Wiederholbar:** Jeder Lauf hat einen festen Zufallsstart; dieselbe Szene lässt sich bildgleich zweimal aufnehmen (Messverfahren der fünf Regeln, Tests, Bots).
+- **Darstellung:** 3D-Welt aus den vorhandenen Bausatzteilen (OBJ) mit echtem Licht und Schatten; Figuren, Gegner und Bosse als Pixelbilder aufrecht in der Welt, ungefiltert; Effekte als Partikel auf der Grafikkarte, Lichter, Bodenspuren und Leuchten über helle Werte (HDR mit Glow).
+- **Horde als Liste:** Gegner sind Einträge in Feldern, kein Objekt je Gegner; gezeichnet wird je Gegnerart in einem Zug. Anlass: Der Lasttest mit 150 Gegnern fiel in GameMaker durch ([[Bugs & Ideen]] K68).
+- **Bosse:** Mechaniken werden übernommen, ihre Bilder neu gebaut. Die gemeinsame Uhr je Boss (Warnung und Treffer aus derselben Zeit, 4.1) bleibt das Prinzip.
+- **Übernahme von Grafik und Ton:** aus den fertigen GameMaker-Ressourcen (`sprites/`, `sounds/`) und den Quellen der Welt (`FirstGame_ArtPack/world3d/`) über Werkzeuge unter `tests/tools/godot/`; nichts wird von Hand kopiert.
+- **Leistung:** Ziel 60 Bilder je Sekunde bei 150 Gegnern mit allen Effekten.

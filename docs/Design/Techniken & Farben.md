@@ -4,6 +4,8 @@ updated: 2026-12-20
 ---
 # Techniken & Farben (Technikbuch, K46)
 
+*Seit 20.12.2026 (Plan K81): Die Grundtechniken und Bausteine gelten nur für die GameMaker-Fassung. Für Godot gelten daraus die Farben der Elemente weiter; die Regeln der Effekte stehen in [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“.*
+
 Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine und Farben auf einen Blick, dazu die Zuordnung „Attacke → Techniken“. Beschreibt der Nutzer eine Attacke mit diesen Namen, ist eindeutig, was gemeint ist. Die Regeln dahinter stehen in [[Visuelles Leitbild & Animation]] Abschnitt 8 (Ebenen, Tiefe, Licht, Zeitablauf, Rangmuster, Lesbarkeit); das Lieferformat für Codex steht in `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Die Namen gelten auch im Code und im Glossar im Spiel (K43).
 
 **Bilder:** Aufnahmen aus dem Spiel vom 04.12.2026 (`record_scene.py techbook` und `techboss`). Sie zeigen den **heutigen Stand, nicht das Ziel**. Zusätzlich seit 04.12.: Graustufen-Referenzbögen von Codex mit Rangblöcken 1/6/9, drei Ebenen und Animationen. Diese Grafikquellen sind technisch aufbereitet, noch nicht im Spiel und nicht künstlerisch abgenommen. Liefervertrag und Grenzen: [Grafikpaket](../../FirstGame_ArtPack/vfx/stil_2026-12/README.md).
