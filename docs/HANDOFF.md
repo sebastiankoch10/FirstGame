@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 Paket 2 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Fertig: Teil 1 (sechs Musterfähigkeiten), Teil 2–11 (Formen Geschoss bis Beschwörung, je alle acht), Teil 12 (passive Formen Aura, Schild, Begleiter, Schritt, Wall, je alle acht), Teil 13 (Angebot aus allen 15 Formen, Neu würfeln), Teil 14 (Elementkugeln, Ziehmenü, Truhe), Teil 15 (Wahlränge 3/6/9 der Formen), Teil 16 (eigene Wahlränge von Feuerball, Kettenblitz, Frostnova). Nicht gepusht.
+**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 Paket 2 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Fertig: Teil 1 (sechs Musterfähigkeiten), Teil 2–11 (Formen Geschoss bis Beschwörung, je alle acht), Teil 12 (passive Formen Aura, Schild, Begleiter, Schritt, Wall, je alle acht), Teil 13 (Angebot aus allen 15 Formen, Neu würfeln), Teil 14 (Elementkugeln, Ziehmenü, Truhe), Teil 15 (Wahlränge 3/6/9 der Formen), Teil 16–17 (eigene Wahlränge von Feuerball, Kettenblitz, Frostnova, Sternenfall, Gravitationsbrunnen, Sonnenurteil). Nicht gepusht.
 
 ## Modellwahl K81 (feste Regel des Nutzers, 21.12.2026)
 - **Alles auf Opus 5.5:** Rest von Paket 2, ganzes Paket 3 samt Drache, Paket 4 außer dem Entwurf des Talentnetzes, Pakete 5 bis 7. Die frühere Absprache „Drache mit Fable“ ist ersetzt.
@@ -18,12 +18,12 @@ agent: Claude
 - **Plan und Stand:** [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“ (sieben Pakete, drei Halte: nach den ersten sechs Fähigkeiten – vom Nutzer weitergegeben –, nach dem Drachen, mit dem Entwurf des Talentnetzes). Aufbau, Bedienung, Werkzeuge: [[Godot-Fassung]].
 - **Paket 1 (20.12., nicht abgenommen):** ganzer Versunkener Tempel, Samurai, Horde und Wellen der 30 Minuten, Erfahrung, Stufen, HUD und Fenster (K75), drei Leben, Lauf-Ende, Fundstücke.
 - **Paket 2, bisher (21.12., nicht abgenommen):** das Angebot hält die 15 neutralen Formen (zehn aktive, fünf passive), jede in allen acht Fassungen gebaut (`godot/scripts/sim/forms/form_*.gd`); Elementkugeln (Zwischenquelle: eine um 5, 10, 15, 20, 25 Minuten) geben über das Ziehmenü (Taste E oder Klick auf eine volle Kugel) einer Fähigkeit ihr Element; Eliten lassen Truhen fallen (freie Wahl). Wahlränge 3/6/9: die Karte zeigt danach zwei Änderungen. Neu würfeln dreimal je Lauf (Knopf, Taste R). Zum Ausprobieren: `& "godot\Spiel starten.cmd" -- build=610:6` (PowerShell im Projektordner; jede Nummer des Katalogs).
-- **Als Nächstes in Paket 2:** eigene Änderungen der Wahlränge der übrigen älteren Fähigkeiten (Sternenfall, Gravitationsbrunnen, Sonnenurteil, Klingenwirbel, Frostlanze, passive 302–311; wählbar, wirken noch nicht), Reaktionen, Fusion; `visual-qa` einmal am Ende von Paket 2.
+- **Als Nächstes in Paket 2:** eigene Änderungen der Wahlränge der übrigen älteren Fähigkeiten (Klingenwirbel, Frostlanze, passive 302–311; wählbar, wirken noch nicht), Reaktionen, Fusion; `visual-qa` einmal am Ende von Paket 2.
 - **Bild:** jede Fähigkeit aus gemeinsamen Bausteinen in Farbe, Partikeln und Klang ihres Elements ([[DECISIONS]] 21.12.); eigene gezeichnete Gestalten fehlen ([[Bugs & Ideen]]).
 - **Zwischenlösungen** ([[DECISIONS]] 20./21.12.): keine Bosse (Sieg bei 30:00), kein Weltverlauf, keine Talente, Ausrüstung, Minikarte.
 - **Samurai und Horde (Nutzer 21.12.):** alle neun Hiebe mit der normalen Figur ([[Klassen]] 2); Horde nur Laubpavian und Skelette, alle gemalt in Bildschirmauflösung; die Heldin ist die einzige Pixelfigur.
 - **Spielen:** WASD/Pfeile/Maus, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an/aus.
-- **Tests (21.12.):** Godot-Logik 554 PASS, Import PASS. Ganzer Lauf von 30 Minuten (Stand Teil 14, Formen, Kugeln, Truhen) 9 PASS. GameMaker-Suiten NOT RUN (nur Godot geändert).
+- **Tests (21.12.):** Godot-Logik 571 PASS, Import PASS. Ganzer Lauf von 30 Minuten (Stand Teil 14, Formen, Kugeln, Truhen) 9 PASS. GameMaker-Suiten NOT RUN (nur Godot geändert).
 - **Aufnahmen** nur über `python tests/tools/godot/run.py shot | record | frames` (Fenster im Hintergrund ohne Fokus).
 
 ## GameMaker (Vorlage, unverändert spielbar)

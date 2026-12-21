@@ -83,6 +83,13 @@ func cast(sim, v: Dictionary) -> bool:
 			f["feet"] = add_picture({"look": "dots", "show": [], "dur": f["dur"]})
 		5:
 			f["dur"] = 1.5
+			# choice ranks (spell_variant_cast): the echo strikes again 1 s later, the wandering column cuts a line
+			if chose("echo"):
+				f["dur"] = 2.6
+			if chose("wander"):
+				f["wander"] = U.pdir(hero.x, hero.y, f["x"], f["y"])
+				f["dur"] = 3.4
+				f["wnext"] = 0.0
 		6:
 			f["r"] = rad * C["pit_r0"]
 			f["dr"] = f["r"]
@@ -322,13 +329,57 @@ func _sand_step(sim, f: Dictionary, C: Dictionary) -> void:
 ## Sonnenurteil: the column of light reaches the ground and strikes everyone in its wide circle.
 func _verdict(sim, f: Dictionary) -> void:
 	f["k"] = minf(1.0, f["age"] / VERDICT_AT) * 0.7 if f["ticks"] == 0 else clampf(1.0 - (f["age"] - VERDICT_AT) / 0.6, 0.0, 1.0)
+	var H: Horde = sim.horde
+	if f["ticks"] > 0:
+		_verdict_after(sim, f)
 	if f["ticks"] > 0 or f["age"] < VERDICT_AT:
 		return
 	f["ticks"] = 1
-	var H: Horde = sim.horde
-	sim.emit(tag("ab_pillar", {"x": f["x"], "y": f["y"], "radius": f["r"], "big": true}))
+	sim.emit(tag("ab_pillar", {"x": f["x"], "y": f["y"], "radius": f["r"], "big": not f.get("child", false)}))
 	for e in around(H, f["x"], f["y"], f["r"]):
 		hit(sim, e, f["dmg"], U.pdir(f["x"], f["y"], H.x[e], H.y[e]))
+	_verdict_variants(sim, f)
+
+## Sonnenurteil, after the strike of its column: marks, little columns on the five strongest, holy ground
+## (spell_verdict_variants).
+func _verdict_variants(sim, f: Dictionary) -> void:
+	var H: Horde = sim.horde
+	if chose("mark"):
+		for e in around(H, f["x"], f["y"], f["r"]):
+			H.mark_until[e] = sim.time + 4.0
+	if f.get("child", false):
+		return
+	if chose("doom"):
+		var vr := U.view_rect(sim.hero.x, sim.hero.y, 24.0)
+		var L: Array = []
+		for i in H.count:
+			if H.hp[i] > 0.0 and vr.has_point(Vector2(H.x[i], H.y[i])):
+				L.append([H.max_hp[i], i])
+		L.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+		for k in mini(5, L.size()):
+			var e: int = L[k][1]
+			add_thing({"x": H.x[e], "y": H.y[e], "dmg": maxf(1.0, float(U.gm_round(f["dmg"] * 0.6))), "r": f["r"] * 0.5, "dur": 1.5, "ticks": 0,
+				"next": 0.1, "child": true, "look": "field", "k": 0.0, "core": true})
+	if chose("holy"):
+		Fields.add(self, "holy", f["x"], f["y"], 90.0, 0.0, 4.0)
+
+## After the strike: the echo strikes once more at 1.72 s, the wandering column moves on and strikes as it goes.
+func _verdict_after(sim, f: Dictionary) -> void:
+	var H: Horde = sim.horde
+	if f["ticks"] == 1 and not f.get("child", false) and chose("echo") and f["age"] >= 1.72:
+		f["ticks"] = 2
+		sim.emit(tag("ab_pillar", {"x": f["x"], "y": f["y"], "radius": f["r"], "big": true}))
+		for e in around(H, f["x"], f["y"], f["r"]):
+			hit(sim, e, f["dmg"], U.pdir(f["x"], f["y"], H.x[e], H.y[e]))
+	if f.has("wander"):
+		f["x"] += U.ldx(120.0 * U.DT, f["wander"])
+		f["y"] += U.ldy(120.0 * U.DT, f["wander"])
+		f["k"] = 0.7
+		if f["age"] >= f["wnext"]:
+			f["wnext"] = f["age"] + 0.3
+			for e in around(H, f["x"], f["y"], f["r"] * 0.7):
+				hit(sim, e, maxf(1.0, float(U.gm_round(f["dmg"] * 0.4))), U.pdir(f["x"], f["y"], H.x[e], H.y[e]))
+			sim.emit(tag("ab_pillar", {"x": f["x"], "y": f["y"], "radius": f["r"] * 0.7, "big": false}))
 
 ## Abgrund: harms all inside every half second; weak normal enemies inside lose their footing, slide to the middle and
 ## are gone, and every one swallowed makes the pit larger.

@@ -168,11 +168,34 @@ func _stars(sim, f: Dictionary, v: Dictionary, target: int) -> void:
 		for k in mini(seen.size(), n):
 			f["pts"].append(seen[int(floor(fposmod(k * 0.6180339887, 1.0) * seen.size()))])
 		f["gap"] = 0.16
+	# choice ranks (spell_variant_cast): Schauer twice as many at half strength, Komet one big impact
+	if chose("shower"):
+		n *= 2
+		f["dmg"] = maxf(1.0, float(U.gm_round(f["dmg"] * 0.5)))
+		f["gap"] *= 0.6
+	if chose("comet"):
+		f["r"] *= 2.2
+		f["dmg"] = float(U.gm_round(f["dmg"] * n * 0.8))
+		n = 1
+	f["n"] = n
 	if (f["pts"] as Array).is_empty():
 		var aim := U.pdir(sim.hero.x, sim.hero.y - 10.0, H.x[target], H.y[target] - 10.0)
 		for k in n:
 			f["pts"].append(Vector2(H.x[target] + U.ldx(k * 32.0, aim + k * 137.0), H.y[target] + U.ldy(k * 32.0, aim + k * 137.0)))
+	if chose("ring"):
+		# Sternenkreis: the stars fall as a ring round her
+		var ring: Array = []
+		for k in n:
+			var a := k * 360.0 / n
+			ring.append(Vector2(sim.hero.x + U.ldx(150.0, a), sim.hero.y + U.ldy(110.0, a)))
+		f["pts"] = ring
+		f["gap"] = 0.08
 	f["dur"] = 0.4 + n * f["gap"]
+	if chose("rain"):
+		f["rain"] = true
+		f["dur"] = 5.0
+	if chose("polar"):
+		Fields.add(self, "star", sim.hero.x, sim.hero.y, 300.0, maxf(1.0, float(U.gm_round(v["damage"] * 0.6))), 6.0, {"every": maxf(0.25, 0.65 - rank * 0.025)})
 
 func step(sim) -> void:
 	run_things(sim, _move)
@@ -481,7 +504,13 @@ func _starfall(sim, f: Dictionary) -> void:
 	var H: Horde = sim.horde
 	var P: Array = f["pts"]
 	var r: float = f["r"]
-	while f["ticks"] < f["n"] and f["age"] >= 0.28 + f["ticks"] * f["gap"]:
+	# Sternenregen: the pattern falls again and again until the field ends
+	var cy0: float = f.get("cycle", 0.0)
+	if f.get("rain", false) and f["ticks"] >= f["n"] and f["age"] - cy0 > 0.5 and f["age"] < f["dur"] - 0.6:
+		f["cycle"] = f["age"]
+		f["ticks"] = 0
+		cy0 = f["age"]
+	while f["ticks"] < f["n"] and f["age"] - cy0 >= 0.28 + f["ticks"] * f["gap"]:
 		var p: Vector2 = P[f["ticks"] % P.size()]
 		f["ticks"] += 1
 		sim.emit(tag("ab_strike", {"x": p.x, "y": p.y, "radius": r, "big": false}))
@@ -490,7 +519,7 @@ func _starfall(sim, f: Dictionary) -> void:
 	var show: Array = []
 	var k: int = f["ticks"]
 	while k < f["n"]:
-		var left: float = 0.28 + k * f["gap"] - f["age"]
+		var left: float = 0.28 + k * f["gap"] - (f["age"] - cy0)
 		if left > 0.3:
 			break
 		var p: Vector2 = P[k % P.size()]

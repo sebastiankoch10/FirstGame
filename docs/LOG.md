@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 17: eigene Wahlränge von Sternenfall, Gravitationsbrunnen, Sonnenurteil
+- `godot/scripts/sim/forms/form_regen.gd` (Schauer, Komet, Sternenkreis, Sternenregen, Polarstern), `form_wirbel.gd` (Implosion, Fluch, Zwillingsbrunnen, Schwarzes Loch, Gegenpol), `form_flaeche.gd` (Markierung, Echo, Wandernde Säule, Jüngstes Gericht, Heiliger Boden); `Form.second_target`.
+- Tests: `choice_tests.gd`; Godot-Logik 571 PASS.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 16: eigene Wahlränge von Feuerball, Kettenblitz, Frostnova
 - Neu `godot/scripts/sim/forms/fields.gd` (Felder der Wahlränge nach `spell_field_add`); Haken in `form.gd`, `abilities.gd`, Bilder in `fx_abilities.gd`; `Horde.mark_until`; großer Schritt entfällt bei Wahl B auf Rang 6 (`ability_data.gd`).
 - Feuerball (Glutboden, Zwillinge, Meteor, Glutkern, Kleine Sonne), Kettenblitz (Gabelung, Leiter, Gewitterzelle, Kugelblitz, Himmelsschlag), Frostnova (Splitter, Schockwelle, Eisgefängnis, Permafrost, Eissäulen); Option `picks=` in `main.gd`.

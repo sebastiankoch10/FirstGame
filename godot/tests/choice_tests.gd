@@ -17,6 +17,9 @@ func run_all(runner) -> void:
 	test_feuerball()
 	test_kettenblitz()
 	test_frostnova()
+	test_sternenfall()
+	test_brunnen()
+	test_sonnenurteil()
 
 func test_rows() -> void:
 	T.check("choices: every one of the 15 forms has three choice ranks of two changes", _all_forms_have_rows())
@@ -297,3 +300,145 @@ func test_frostnova() -> void:
 	a = T.dummy(s, 60, 0)
 	_cast(s, f)
 	T.check("own choices: Eissaeulen: six pillars stand round her", _kinds(f).count("pillar") == 6)
+
+func test_sternenfall() -> void:
+	var s: Sim = _quiet()
+	var f := s.abilities.give(s, 113, 3)
+	var v := f.values(s)
+	T.dummy(s, 150, 0)
+	_cast(s, f)
+	var t: Dictionary = f.things[0]
+	T.check("own choices: Schauer: twice as many stars at half strength", t["n"] == int(v["stages"]) * 2 and t["dmg"] == maxf(1.0, float(U.gm_round(v["damage"] * 0.5))))
+	s = _quiet()
+	f = s.abilities.give(s, 113, 3)
+	s.abilities.set_pick(113, 3, "b")
+	T.dummy(s, 150, 0)
+	_cast(s, f)
+	t = f.things[0]
+	T.check("own choices: Komet: one big impact", t["n"] == 1 and T.near(t["r"], v["radius"] * 2.2))
+	s = _quiet()
+	f = s.abilities.give(s, 113, 6)
+	s.abilities.set_pick(113, 6, "b")
+	T.dummy(s, 150, 0)
+	_cast(s, f)
+	t = f.things[0]
+	var p0: Vector2 = t["pts"][0]
+	T.check("own choices: Sternenkreis: the stars fall as a ring round her", T.near(p0.x - s.hero.x, 150.0) and T.near(t["gap"], 0.08))
+	s = _quiet()
+	f = s.abilities.give(s, 113, 9)
+	s.abilities.set_pick(113, 3, "b")
+	T.dummy(s, 150, 0, 1.0e9)
+	_cast(s, f)
+	t = f.things[0]
+	var n: int = t["n"]
+	var falls := 0
+	for k in 240:
+		s.step({})
+		falls += T.events(s, "ab_strike").size()
+		s.take_events()
+	T.check("own choices: Sternenregen falls again and again for 5 s (with the comet)", T.near(t["dur"], 5.0) and falls > n * 3, "%d %d" % [falls, n])
+	s = _quiet()
+	f = s.abilities.give(s, 113, 9)
+	s.abilities.set_pick(113, 9, "b")
+	var m: int = T.dummy(s, 150, 0, 1.0e9)
+	m = T.dummy(s, -120, 0, 2.0e9)
+	_cast(s, f)
+	T.check("own choices: Polarstern stays over her", _kinds(f) == ["star"])
+	T.run(s, 60)
+	T.check("own choices: the star shoots at the strongest enemy", s.horde.hp[m] < s.horde.max_hp[m])
+
+func test_brunnen() -> void:
+	var s: Sim = _quiet()
+	var f := s.abilities.give(s, 114, 3)
+	s.abilities.set_pick(114, 3, "b")
+	var a: int = T.dummy(s, 150, 0)
+	_cast(s, f)
+	T.run(s, 2)
+	T.check("own choices: Fluch: who the well holds takes more damage", s.horde.hex_until[a] > s.time)
+	s = _quiet()
+	f = s.abilities.give(s, 114, 3)
+	T.dummy(s, 150, 0, 1.0e9)
+	_cast(s, f)
+	var bursts := 0
+	for k in int(f.values(s)["duration"] * 60.0) + 30:
+		s.step({})
+		bursts += T.events(s, "ab_burst").size()
+		s.take_events()
+	T.check("own choices: Implosion: at its end the well bursts in the middle", bursts == 1, str(bursts))
+	s = _quiet()
+	f = s.abilities.give(s, 114, 6)
+	s.abilities.set_pick(114, 6, "b")
+	T.dummy(s, 150, 0)
+	T.dummy(s, -150, 60)
+	_cast(s, f)
+	T.check("own choices: Zwillingsbrunnen: two wells with a beam", f.things.size() == 2 and f.things[0].has("beam_to"))
+	s = _quiet()
+	f = s.abilities.give(s, 114, 9)
+	a = T.dummy(s, 150, 0)
+	s.horde.hp[a] = s.horde.max_hp[a] * 0.1
+	var aid: int = s.horde.ids[a]
+	var b: int = T.dummy(s, 160, 0)
+	var bid: int = s.horde.ids[b]
+	_cast(s, f)
+	T.run(s, int(f.values(s)["duration"] * 60.0) + 2)
+	T.check("own choices: Schwarzes Loch swallows normal enemies below 25 % at the end", s.horde.index_of(aid) < 0 or s.horde.hp[s.horde.index_of(aid)] <= 0.0)
+	s = _quiet()
+	f = s.abilities.give(s, 114, 9)
+	s.abilities.set_pick(114, 9, "b")
+	a = T.dummy(s, 150, 0)
+	_cast(s, f)
+	var push := 0.0
+	for k in int(f.values(s)["duration"] * 60.0) + 2:
+		s.step({})
+		push = maxf(push, absf(s.horde.knock_vx[a]) + absf(s.horde.knock_vy[a]))
+	T.check("own choices: Gegenpol throws everyone out at the end", push > 100.0, str(push))
+
+func test_sonnenurteil() -> void:
+	var s: Sim = _quiet()
+	var f := s.abilities.give(s, 118, 3)
+	var a: int = T.dummy(s, 150, 0)
+	_cast(s, f)
+	T.run(s, 46)
+	T.check("own choices: Markierung: struck enemies are marked 4 s", s.horde.mark_until[a] > s.time + 3.0)
+	var hp0: float = s.horde.hp[a]
+	s.horde.damage(s, a, 100.0, 0, 0.0)
+	T.check("own choices: a marked enemy takes 15 % more", T.near(hp0 - s.horde.hp[a], 115.0, 1.0), str(hp0 - s.horde.hp[a]))
+	s = _quiet()
+	f = s.abilities.give(s, 118, 3)
+	s.abilities.set_pick(118, 3, "b")
+	T.dummy(s, 150, 0, 1.0e9)
+	_cast(s, f)
+	var cols := 0
+	for k in 160:
+		s.step({})
+		for e in T.events(s, "ab_pillar"):
+			if e["big"]:
+				cols += 1
+		s.take_events()
+	T.check("own choices: Echo: the column strikes again 1 s later", cols == 2, str(cols))
+	s = _quiet()
+	f = s.abilities.give(s, 118, 6)
+	s.abilities.set_pick(118, 6, "b")
+	T.dummy(s, 150, 0, 1.0e9)
+	_cast(s, f)
+	var x0: float = f.things[0]["x"]
+	T.run(s, 120)
+	T.check("own choices: Wandernde Saeule moves on through the horde", f.things.size() > 0 and absf(f.things[0]["x"] - x0) > 100.0)
+	s = _quiet()
+	f = s.abilities.give(s, 118, 9)
+	for k in 6:
+		T.dummy(s, 100 + k * 30, -60 + k * 20, 1.0e6 + k)
+	_cast(s, f)
+	T.run(s, 46)
+	var kids := 0
+	for t in f.things:
+		if t.get("child", false):
+			kids += 1
+	T.check("own choices: Juengstes Gericht: little columns on the five strongest", kids == 5, str(kids))
+	s = _quiet()
+	f = s.abilities.give(s, 118, 9)
+	s.abilities.set_pick(118, 9, "b")
+	T.dummy(s, 150, 0, 1.0e9)
+	_cast(s, f)
+	T.run(s, 46)
+	T.check("own choices: Heiliger Boden: a circle of light that heals", _kinds(f) == ["holy"])

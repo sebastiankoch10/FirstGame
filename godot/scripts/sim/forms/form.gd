@@ -220,6 +220,21 @@ func run_things(sim, fn: Callable) -> void:
 static func boss(_H: Horde, _i: int) -> bool:
 	return false
 
+## A second group (twin fireballs, twin wells): the nearest enemy in reach standing clear of the first explosion (spell_second_target).
+static func second_target(sim, first: int, radius: float, reach: float) -> int:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var best := first
+	var bd := reach
+	for i in H.count:
+		if H.hp[i] <= 0.0 or U.pdist(H.x[i], H.y[i], H.x[first], H.y[first]) <= radius * 1.5 or not H.visible(i):
+			continue
+		var d := U.pdist(H.x[i], H.y[i], hero.x, hero.y)
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
 ## A state lies on the enemy: burning, slowed, stunned or marked (spell_status_on).
 static func status_on(sim, i: int) -> bool:
 	var H: Horde = sim.horde

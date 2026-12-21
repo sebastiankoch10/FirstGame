@@ -58,7 +58,7 @@ func cast(sim, v: Dictionary) -> bool:
 		w["damage"] = v["damage"] * 0.7
 		w["radius"] = v["radius"] * 0.75
 		_launch(sim, w, t)
-		_launch(sim, w, _second(sim, t, v["radius"], v["range"]))
+		_launch(sim, w, second_target(sim, t, v["radius"], v["range"]))
 		return true
 	_launch(sim, v, t)
 	return true
@@ -204,21 +204,6 @@ func _explode(sim, s: Dictionary, px: float, py: float) -> void:
 	_fire_variants(sim, px, py + 10.0, rad, s["damage"])
 
 # ---------------------------------------------------------------- choice ranks of the Feuerball (spell_variants)
-
-## The second group of the twins: the nearest enemy in reach standing clear of the first explosion (spell_second_target).
-func _second(sim, first: int, radius: float, reach: float) -> int:
-	var H: Horde = sim.horde
-	var hero: Hero = sim.hero
-	var best := first
-	var bd := reach
-	for i in H.count:
-		if H.hp[i] <= 0.0 or U.pdist(H.x[i], H.y[i], H.x[first], H.y[first]) <= radius * 1.5 or not H.visible(i):
-			continue
-		var d := U.pdist(H.x[i], H.y[i], hero.x, hero.y)
-		if d < bd:
-			bd = d
-			best = i
-	return best
 
 ## Meteor: the ball falls from the sky on the target, biggest radius, normal enemies stagger; it strikes 0.83 s after the
 ## cast (cast_spell, spell_field_add "meteor" with cycle .55).

@@ -147,6 +147,15 @@ func cast(sim, v: Dictionary) -> bool:
 			f["k"] = 0.0
 			f["core"] = true
 	var t := add_thing(f)
+	if el == 6 and chose("pair"):
+		# Zwillingsbrunnen: a second well on another group, a beam between them
+		var t2 := second_target(sim, target, r, v["range"])
+		var g := f.duplicate(true)
+		g["x"] = H.x[t2]
+		g["y"] = H.y[t2]
+		g["pair"] = true
+		t["beam_to"] = add_thing(g)
+		t["beam_t"] = 0.0
 	if el == 1:
 		t["splinters"] = add_picture({"look": "dots", "show": [], "dur": t["dur"], "ds": 0.2})
 	elif el == 4:
@@ -498,10 +507,53 @@ func _well(sim, f: Dictionary) -> void:
 		if not sim.map.blocked(nx, ny, Horde.CONTACT_R):
 			H.x[e] = nx
 			H.y[e] = ny
+	# choice ranks (spell_v2_step "gravity"): the curse marks what the well holds, twin wells share a beam
+	if chose("curse"):
+		for e in around(H, f["x"], f["y"], f["r"]):
+			if not boss(H, e):
+				H.hex_until[e] = maxf(H.hex_until[e], sim.time + 0.6)
+	if f.has("beam_to"):
+		f["beam_t"] -= U.DT
+		if f["beam_t"] <= 0.0:
+			f["beam_t"] = 0.3
+			var b: Dictionary = f["beam_to"]
+			for e in seg(H, f["x"], f["y"] - 10.0, b["x"], b["y"] - 10.0, 16.0):
+				hit(sim, e, maxf(1.0, float(U.gm_round(f["dmg"] * 0.5))), U.pdir(f["x"], f["y"], H.x[e], H.y[e]))
+			sim.emit(tag("ab_zap", {"x": b["x"], "y": b["y"], "cx": f["x"], "cy": f["y"], "r": 0.0}))
 	if f["age"] >= f["next"]:
 		f["next"] = f["age"] + 0.5
 		for e in around(H, f["x"], f["y"], f["r"]):
 			hit(sim, e, f["dmg"], U.pdir(f["x"], f["y"], H.x[e], H.y[e]))
+	if f["age"] >= f["dur"] and not f.get("ended", false):
+		f["ended"] = true
+		_well_end(sim, f)
+
+## The well at its end: implosion, black hole or the opposite pole (spell_gravity_end).
+func _well_end(sim, f: Dictionary) -> void:
+	var H: Horde = sim.horde
+	if chose("implode"):
+		var n := 0
+		for e in around(H, f["x"], f["y"], f["r"]):
+			if hit(sim, e, f["dmg"] * 2.0, 270.0):
+				n += 1
+		sim.emit(tag("ab_burst", {"x": f["x"], "y": f["y"], "radius": f["r"], "dir": 270.0, "shot": 0, "hit": n, "big": true, "dry": sim.map.is_dry(f["x"], f["y"])}))
+	var hole := chose("hole")
+	var repel := chose("repel")
+	if not hole and not repel:
+		return
+	for e in around(H, f["x"], f["y"], f["r"]):
+		if boss(H, e) or H.hp[e] <= 0.0:
+			continue
+		if hole and not H.is_elite(e) and H.hp[e] < H.max_hp[e] * 0.25:
+			hit(sim, e, H.hp[e] * 4.0 + 10.0, 270.0)
+			continue
+		if repel:
+			var a := U.pdir(f["x"], f["y"], H.x[e], H.y[e])
+			H.knock_vx[e] = U.ldx(300.0, a)
+			H.knock_vy[e] = U.ldy(300.0, a)
+			H.hit_stun[e] = maxf(H.hit_stun[e], 1.0)
+	if repel:
+		sim.emit(tag("ab_nova", {"x": f["x"], "y": f["y"], "radius": f["r"] * 1.2, "big": false, "hit": 0, "dry": sim.map.is_dry(f["x"], f["y"])}))
 
 ## Klingenwirbel: three wind blades turn round her while it is cast; each strikes who it passes, the same enemy again
 ## only after a moment. A combo finish of her blade flings them out for a moment (ab3_whirl_step, ab3_on_combo).
