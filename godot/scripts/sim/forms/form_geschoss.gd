@@ -49,6 +49,17 @@ func cast(sim, v: Dictionary) -> bool:
 	var t := _target(sim, v)
 	if t < 0:
 		return false
+	if chose("meteor"):
+		_meteor(sim, v, t)
+		return true
+	if chose("twins"):
+		# Zwillinge: two smaller balls, the second on the nearest group clear of the first explosion
+		var w := v.duplicate()
+		w["damage"] = v["damage"] * 0.7
+		w["radius"] = v["radius"] * 0.75
+		_launch(sim, w, t)
+		_launch(sim, w, _second(sim, t, v["radius"], v["range"]))
+		return true
 	_launch(sim, v, t)
 	return true
 
@@ -190,6 +201,58 @@ func _explode(sim, s: Dictionary, px: float, py: float) -> void:
 	# py is a point 10 above the feet in the logic; the ground point under it lies 10 further south
 	sim.emit(tag("ab_burst", {"x": px, "y": py + 10.0, "radius": rad, "dir": s["dir"], "shot": s["id"], "hit": n, "big": s["big"],
 		"dry": sim.map.is_dry(px, py + 10.0)}))
+	_fire_variants(sim, px, py + 10.0, rad, s["damage"])
+
+# ---------------------------------------------------------------- choice ranks of the Feuerball (spell_variants)
+
+## The second group of the twins: the nearest enemy in reach standing clear of the first explosion (spell_second_target).
+func _second(sim, first: int, radius: float, reach: float) -> int:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var best := first
+	var bd := reach
+	for i in H.count:
+		if H.hp[i] <= 0.0 or U.pdist(H.x[i], H.y[i], H.x[first], H.y[first]) <= radius * 1.5 or not H.visible(i):
+			continue
+		var d := U.pdist(H.x[i], H.y[i], hero.x, hero.y)
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+## Meteor: the ball falls from the sky on the target, biggest radius, normal enemies stagger; it strikes 0.83 s after the
+## cast (cast_spell, spell_field_add "meteor" with cycle .55).
+func _meteor(sim, v: Dictionary, t: int) -> void:
+	var H: Horde = sim.horde
+	var p := Vector2(H.x[t], H.y[t])
+	Fields.add(self, "fall", p.x, p.y, v["radius"] * 2.6, float(U.gm_round(v["damage"] * 1.5)), 1.1,
+		{"points": [p], "gap": 0.55, "stun": 0.5, "rock": true, "cycle": 0.55})
+	sim.emit(tag("ab_cast", {"x": sim.hero.x, "y": sim.hero.y - 10.0, "dir": U.pdir(sim.hero.x, sim.hero.y, p.x, p.y), "shot": 0}))
+
+## After an explosion (also of the meteor): burning ground, three small balls to near groups, a little sun
+## (spell_fireball_variants).
+func _fire_variants(sim, x: float, gy: float, radius: float, damage: float) -> void:
+	if rank < 3:
+		return
+	if chose("ground"):
+		Fields.add(self, "burn", x, gy, radius * 0.7, maxf(1.0, float(U.gm_round(damage * 0.2))), 3.0)
+	if chose("core"):
+		var H: Horde = sim.horde
+		var pts: Array = []
+		for e in around(H, x, gy, radius * 2.6):
+			if pts.size() >= 3:
+				break
+			if U.pdist(H.x[e], H.y[e], x, gy) > radius * 0.6:
+				pts.append(Vector2(H.x[e], H.y[e]))
+		if pts.size() > 0:
+			Fields.add(self, "fall", x, gy, radius * 0.45, maxf(1.0, float(U.gm_round(damage * 0.5))), 0.35 + pts.size() * 0.15, {"points": pts, "gap": 0.15})
+	if chose("sun"):
+		Fields.add(self, "pull", x, gy, radius * 0.8, maxf(1.0, float(U.gm_round(damage * 0.25))), 3.0, {"sun": true})
+
+## The meteor landed: what follows an explosion follows it too.
+func field_hit(sim, t: Dictionary, x: float, y: float) -> void:
+	if t.get("rock", false):
+		_fire_variants(sim, x, y, t["r"] / 2.6, t["dmg"] / 1.5)
 
 # ---------------------------------------------------------------- the abilities of their own (fm_geschoss_cast)
 

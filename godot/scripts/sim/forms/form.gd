@@ -22,6 +22,7 @@ var next_thing := 1
 ## belongs to the form and stays when an orb changes the element.
 var picks := {}
 var heal_t := -9.0                # f_heal: when the last hit healed
+var fields: Array = []            # the small fields of the choice ranks (Fields, spell_fields)
 var _flags := {}
 var _flags_rank := -1
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
@@ -42,7 +43,11 @@ func values(sim, lv: int = -1) -> Dictionary:
 	return values_at(sim.hero.power, rank if lv < 0 else lv)
 
 func values_at(power: float, lv: int) -> Dictionary:
-	return _chosen(AbilityData.values(id, lv, power) if active else AbilityData.passive(id, lv, power))
+	return _chosen(AbilityData.values(id, lv, power, own_b6()) if active else AbilityData.passive(id, lv, power))
+
+## The second change of rank 6 of an ability with rows of its own is picked: it replaces the big step.
+func own_b6() -> bool:
+	return not rules_test and picks.get(6, "") == "b" and AbilityData.variant_key(id) == str(id) and not AbilityData.choice_rows(id).is_empty()
 
 # ---------------------------------------------------------------- choice ranks (spell_variants, form_choices)
 
@@ -134,6 +139,14 @@ func cast(_sim, _v: Dictionary) -> bool:
 func step(_sim) -> void:
 	pass
 
+## A field of this ability strikes at (x, y): a falling stone landed, the storm cell chose its enemy (Fields).
+func field_hit(_sim, _t: Dictionary, _x: float, _y: float) -> void:
+	pass
+
+## A field of this ability ends.
+func field_end(_sim, _t: Dictionary) -> void:
+	pass
+
 ## Learned or raised: the old rank is 0 when it is new.
 func ranked(_sim, _old: int) -> void:
 	pass
@@ -206,6 +219,11 @@ func run_things(sim, fn: Callable) -> void:
 ## come with package 3, and this is where they will answer true.
 static func boss(_H: Horde, _i: int) -> bool:
 	return false
+
+## A state lies on the enemy: burning, slowed, stunned or marked (spell_status_on).
+static func status_on(sim, i: int) -> bool:
+	var H: Horde = sim.horde
+	return H.burn_time[i] > 0.0 or H.slow_time[i] > 0.0 or H.hit_stun[i] > 0.0 or H.mark_until[i] > sim.time
 
 ## The enemy with this id while it lives, else -1.
 static func alive(H: Horde, eid: int) -> int:

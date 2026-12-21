@@ -19,6 +19,8 @@ extends Form
 ## Bosses are never thrown, pushed or staggered.
 
 const HAND_H := 12.0              # the Kettenblitz measures its jumps this far above the feet
+
+var sky_casts := 0                # Himmelsschlag: every third cast ends in a column (global.sky_strikes)
 const FORKS := 10                 # so many splashes of a cast are shown as small forks
 const LINKS_MAX := 10             # the picture shows at most so many links of one chain
 
@@ -615,6 +617,17 @@ func _lightning(sim, v: Dictionary) -> bool:
 	var part := AbilityData.rule("chain_splash_part")
 	var hop: float = v["chain_range"]
 	var damage: float = v["damage"]
+	if chose("cell"):
+		# Gewitterzelle: a cloud over the target throws bolts for 4 s instead of the chain
+		Fields.add(self, "cell", H.x[target], H.y[target], 150.0, maxf(1.0, float(U.gm_round(damage * 0.6))), 4.0)
+		sim.emit(tag("ab_cast", {"x": hero.x, "y": hero.y - 10.0, "dir": U.pdir(hero.x, hero.y, H.x[target], H.y[target]), "shot": 0}))
+		return true
+	# Gabelung: every jump splits once (75 % each); Leiter: enemies under a state first, struck twice as hard
+	var fork := chose("fork")
+	var ladder := chose("ladder")
+	var k := 0.75 if fork else 1.0
+	var last := Vector2(H.x[target], H.y[target])
+	var first := target
 	var visited: Array = []
 	var points := PackedVector2Array()
 	var forks := PackedVector3Array()              # picture: the first enemies a strike splashed on (index of the strike, x, y)
@@ -628,7 +641,8 @@ func _lightning(sim, v: Dictionary) -> bool:
 		var dir := U.pdir(ax, ay, bx, by)
 		visited.append(H.ids[target])
 		points.append(Vector2(bx, H.y[target]))
-		dmg(sim, target, damage, dir)
+		last = Vector2(bx, H.y[target])
+		dmg(sim, target, damage * k * (2.0 if ladder and status_on(sim, target) else 1.0), dir)
 		shock(H, target, shock_steps)
 		if splash > 0.0:
 			for s in H.in_radius(bx, by, splash):
@@ -641,14 +655,69 @@ func _lightning(sim, v: Dictionary) -> bool:
 		# the next one: the nearest enemy in the picture that was not struck yet, within one jump
 		var next := -1
 		var best := hop * 2.0 + 0.001
+		var second := -1
+		var best2 := best
 		for i in H.count:
 			if H.hp[i] <= 0.0 or absf(H.x[i] - ax) > hop or absf(H.y[i] - HAND_H - ay) > hop:
 				continue
 			var dist := U.pdist(ax, ay, H.x[i], H.y[i] - HAND_H)
-			if dist > hop or dist >= best or visited.has(H.ids[i]) or not H.visible(i):
+			if dist > hop or visited.has(H.ids[i]) or not H.visible(i):
 				continue
-			best = dist
-			next = i
+			if ladder and status_on(sim, i):
+				dist *= 0.5
+			if dist < best:
+				best2 = best
+				second = next
+				best = dist
+				next = i
+			elif dist < best2:
+				best2 = dist
+				second = i
+		if fork and second >= 0 and H.hp[second] > 0.0:
+			dmg(sim, second, damage * k * 0.5, U.pdir(ax, ay, H.x[second], H.y[second] - HAND_H))
+			if forks.size() < FORKS:
+				forks.append(Vector3(points.size() - 1, H.x[second], H.y[second]))
 		target = next
 	sim.emit(tag("ab_chain", {"x": hero.x, "y": hero.y, "points": points, "forks": forks, "big": v["big"], "splash": splash}))
+	_after(sim, last.x, last.y, first, damage)
 	return true
+
+# ---------------------------------------------------------------- choice ranks of the Kettenblitz (spell_variants)
+
+## After a cast (chain or storm cell): a ball lightning at the end, every third cast a column from the sky
+## (spell_lightning_after).
+func _after(sim, x: float, gy: float, target: int, damage: float) -> void:
+	if chose("ball"):
+		Fields.add(self, "orb", x, gy, 60.0, maxf(1.0, float(U.gm_round(damage * 0.5))), 3.0)
+	if chose("sky"):
+		sky_casts += 1
+		if sky_casts % 3 == 0:
+			var H: Horde = sim.horde
+			var tx := H.x[target] if target >= 0 and H.hp[target] > 0.0 else x
+			var ty := H.y[target] if target >= 0 and H.hp[target] > 0.0 else gy
+			var n := area(sim, tx, ty, 120.0, float(U.gm_round(damage * 2.5)))
+			sim.emit(tag("ab_strike", {"x": tx, "y": ty, "radius": 120.0, "big": true, "hit": n}))
+
+## One bolt of the storm cell on an enemy: the ladder doubles it on one under a state, the fork splits it once
+## (spell_lightning_strike).
+func field_hit(sim, t: Dictionary, _x: float, _y: float) -> void:
+	if t["kind"] != "cell":
+		return
+	var H: Horde = sim.horde
+	var e: int = t["e"]
+	if e < 0 or H.hp[e] <= 0.0:
+		return
+	var amount: float = t["dmg"] * (2.0 if chose("ladder") and status_on(sim, e) else 1.0)
+	hit(sim, e, amount, 270.0)
+	shock(H, e, float(U.gm_round(AbilityData.entry(id)["shock_time"])))
+	sim.emit(tag("ab_strike", {"x": H.x[e], "y": H.y[e], "radius": 30.0, "big": false, "hit": 1}))
+	if chose("fork"):
+		for n in H.in_radius(H.x[e], H.y[e] - 12.0, 90.0):
+			if n != e:
+				hit(sim, n, amount * 0.5, U.pdir(H.x[e], H.y[e], H.x[n], H.y[n]))
+				break
+
+## The storm cell ends: what follows a cast follows it.
+func field_end(sim, t: Dictionary) -> void:
+	if t["kind"] == "cell":
+		_after(sim, t["x"], t["y"], -1, t["dmg"] / 0.6)

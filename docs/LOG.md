@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 16: eigene Wahlränge von Feuerball, Kettenblitz, Frostnova
+- Neu `godot/scripts/sim/forms/fields.gd` (Felder der Wahlränge nach `spell_field_add`); Haken in `form.gd`, `abilities.gd`, Bilder in `fx_abilities.gd`; `Horde.mark_until`; großer Schritt entfällt bei Wahl B auf Rang 6 (`ability_data.gd`).
+- Feuerball (Glutboden, Zwillinge, Meteor, Glutkern, Kleine Sonne), Kettenblitz (Gabelung, Leiter, Gewitterzelle, Kugelblitz, Himmelsschlag), Frostnova (Splitter, Schockwelle, Eisgefängnis, Permafrost, Eissäulen); Option `picks=` in `main.gd`.
+- Tests: `choice_tests.gd` erweitert; Godot-Logik 554 PASS; Bilder selbst geprüft.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 14 und 15: Elementkugeln, Ziehmenü, Truhe, Wahlränge der Formen
 - Neu `godot/scripts/sim/elements.gd` (Behältnisse, Aufladungen, Zwischenquelle der Kugeln), Truhe und Kugel in `pickups.gd`, `Abilities.give_element`; HUD-Bogen und Ziehmenü in `hud.gd`/`screens.gd`, Lichter in `fx.gd`, `fx_abilities.gd`, `world_view.gd`; Phiolen und Funken über `tests/tools/godot/import_assets.py`.
 - Wahlränge 3/6/9: `build_abilities.py` liest `fmc_form_defs`, `spell_variant_defs`, `fmc_config`; `Form.chose`/`_chosen`/`dmg`, Nachhall in `abilities.gd`, Kettensprünge in `form_kette.gd`, Fenster in zwei Schritten (`progress.gd`, `screens.gd`), Aufnahme-Option `choose=` in `main.gd`.

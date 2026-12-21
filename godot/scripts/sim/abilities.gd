@@ -308,6 +308,9 @@ func step(sim) -> void:
 	if enabled:
 		for f in passive:
 			f.step(sim)
+	for f in active + passive:
+		if not f.fields.is_empty():
+			Fields.step(sim, f)
 	_echo_step(sim)
 
 ## The choice "Nachhall" (fmc_echo_add): the cast comes again echo_delay later at half damage; at most 12 wait.

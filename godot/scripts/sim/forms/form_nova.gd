@@ -18,6 +18,9 @@ extends Form
 ## Bosses are never carried, stunned or staggered.
 
 const MARK_H := 40.0              # the mark of the Strahlenkranz hovers this high over the feet (art pixels)
+const PILLARS_MAX := 18           # spell_pillars_add: at most so many ice pillars stand
+
+var shards := {}                  # Splitter: enemy id -> [second until which it bursts at its death, damage]
 
 func rows(power: float, a: int, b: int) -> Array:
 	var va := values_at(power, a)
@@ -134,13 +137,75 @@ func _frost(sim, v: Dictionary) -> bool:
 		dmg(sim, i, v["damage"], U.pdir(hero.x, cy, H.x[i], H.y[i] - 10.0))
 		slow(H, i, slow_steps, slow_factor)
 		n += 1
-	if hold > 0.0:
+	if rank >= 3:
+		_variants(sim, rad, v["damage"], hold)
+	elif hold > 0.0:
 		for i in H.in_radius(hero.x, cy, rad):
 			freeze(H, i, hold)
 	sim.emit(tag("ab_nova", {"x": hero.x, "y": hero.y, "radius": rad, "big": v["big"], "hit": n, "dry": sim.map.is_dry(hero.x, hero.y)}))
 	return true
 
+# ---------------------------------------------------------------- choice ranks of the Frostnova (spell_variants)
+
+## Freeze or push, shards on death, frozen ground, ice pillars (spell_nova_variants).
+func _variants(sim, rad: float, damage: float, hold: float) -> void:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var push := chose("shock")
+	var prison := chose("prison")
+	var burst := chose("shards")
+	for e in H.in_radius(hero.x, hero.y - 10.0, rad):
+		if boss(H, e):
+			continue
+		if push:
+			var a := U.pdir(hero.x, hero.y, H.x[e], H.y[e])
+			H.knock_vx[e] = U.ldx(320.0, a)
+			H.knock_vy[e] = U.ldy(320.0, a)
+			H.hit_stun[e] = maxf(H.hit_stun[e], 0.25)
+		else:
+			freeze(H, e, ((1.5 if H.is_elite(e) else 3.0) if prison else hold))
+		if burst:
+			shards[H.ids[e]] = [sim.time + maxf(H.hit_stun[e], 0.8) + 0.3, maxf(1.0, float(U.gm_round(damage * 0.5)))]
+	if chose("perma"):
+		Fields.add(self, "frost", hero.x, hero.y, rad * 0.8, maxf(1.0, float(U.gm_round(damage * 0.1))), 4.0)
+	if chose("pillars"):
+		var r := maxf(70.0, rad * 0.7)
+		for k in 6:
+			var a := k * 60.0 + 15.0
+			Fields.add(self, "pillar", hero.x + U.ldx(r, a), hero.y + U.ldy(r * 0.8, a), 20.0, 0.0, 5.0)
+		var n := 0
+		for t in fields:
+			if t["kind"] == "pillar":
+				n += 1
+		while n > PILLARS_MAX:
+			for t in fields:
+				if t["kind"] == "pillar":
+					fields.erase(t)
+					break
+			n -= 1
+
+## A frozen enemy of the nova bursts into shards when it dies: they strike its neighbours (spell_shatter).
+func _shatter(sim) -> void:
+	if shards.is_empty():
+		return
+	var H: Horde = sim.horde
+	for k in H.died_ids.size():
+		var eid := H.died_ids[k]
+		if not shards.has(eid):
+			continue
+		var s: Array = shards[eid]
+		shards.erase(eid)
+		if s[0] >= sim.time:
+			var p: Vector2 = H.died[k]
+			var n := area(sim, p.x, p.y, 62.0, s[1])
+			sim.emit(tag("ab_burst", {"x": p.x, "y": p.y, "radius": 62.0, "dir": 270.0, "shot": 0, "hit": n, "big": false, "dry": sim.map.is_dry(p.x, p.y)}))
+	if shards.size() > 400:
+		for eid in shards.keys():
+			if shards[eid][0] < sim.time:
+				shards.erase(eid)
+
 func step(sim) -> void:
+	_shatter(sim)
 	run_things(sim, _move)
 
 func _move(sim, f: Dictionary) -> void:

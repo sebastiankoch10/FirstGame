@@ -8,7 +8,7 @@ extends Node3D
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
-## marks a place), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
+## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
 ## pictures per second every two seconds).
 
 const STAGE := "res://assets/world/schrein/stage.json"
@@ -72,6 +72,11 @@ func _ready() -> void:
 		sim.hero.apply_level(sim.progress.level)
 		sim.hero.hp = sim.hero.max_hp
 	sim.abilities.start_with(sim, opt.get("build", ""), int(opt.get("rank", "0")))
+	if opt.has("picks"):
+		for part in String(opt["picks"]).split(","):
+			var kv := part.split(":")
+			if kv.size() == 3:
+				sim.abilities.set_pick(int(kv[0]), int(kv[1]), kv[2])
 	if opt.has("orbs"):
 		for e in String(opt["orbs"]).split(","):
 			sim.elements.grant(sim, int(e))

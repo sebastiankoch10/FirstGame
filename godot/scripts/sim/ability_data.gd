@@ -105,16 +105,17 @@ static func choice_cfg() -> Dictionary:
 static func slots(active: bool) -> int:
 	return int(data()["slots"]["active" if active else "passive"])
 
-## Values of an active ability at a rank (spell_v2_values, without talents, equipment and choice ranks).
-static func values(id: int, rank: int, power: float) -> Dictionary:
-	var key := [id, rank, power]
+## Values of an active ability at a rank (spell_v2_values, without talents, equipment and choice ranks). `no_big`: the
+## second change of rank 6 of an ability with rows of its own replaces the big step (spell_final_share).
+static func values(id: int, rank: int, power: float, no_big: bool = false) -> Dictionary:
+	var key := [id, rank, power, no_big]
 	if _cache.has(key):
 		return _cache[key]
 	var d := entry(id)
 	var lv := clampi(rank, 1, MAX_RANK)
 	var sc: Dictionary = d["scaling"]
 	var damage := float(U.gm_round((d["base_damage"] * (1.0 + (lv - 1) * sc["level"]) + power * sc["power"]) * d.get("balance", 1.0)))
-	var hi := 1.0 if lv >= BIG_FROM and d.has("final") else 0.0
+	var hi := 1.0 if lv >= BIG_FROM and d.has("final") and not no_big else 0.0
 	var fin: Dictionary = d.get("final", {})
 	var fa: float = 1.0 + (fin.get("area", 1.0) - 1.0) * hi
 	var fr: float = 1.0 + (fin.get("range", 1.0) - 1.0) * hi

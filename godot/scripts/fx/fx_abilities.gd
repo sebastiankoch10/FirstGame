@@ -829,7 +829,7 @@ func _things() -> void:
 	if fx.enabled:
 		for f in sim.abilities.active + sim.abilities.passive:
 			var S := look(f.el)
-			for t in f.pictures():
+			for t in f.pictures() + Fields.pictures(f):
 				var lk: String = t.get("look", "shot")
 				if lk == "":
 					continue
