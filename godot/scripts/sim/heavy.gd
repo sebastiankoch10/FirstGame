@@ -148,7 +148,7 @@ func _start(sim, target: int, as_counter: bool) -> void:
 	counter = as_counter
 	finished = false
 	dir = U.pdir(hero.x, hero.y, H.x[target], H.y[target])
-	radius = sh[0]
+	radius = sh[0] * hero.spell_area     # her area (equipment, later talents) widens the blow (heavy_shape)
 	# pose starts; a counter halves the wind-up (all poses up to the held one)
 	frames = []
 	var acc := 0
@@ -218,7 +218,7 @@ func _blow(sim) -> void:
 			s["y"] = hero.y
 			s["dir"] = dir
 			if T.has("charge"):      # the sword circles start with the cut all around her
-				rings = {"t": 15, "left": RING_COUNT, "r": RING_R, "dmg": maxf(1.0, float(U.gm_round(base * RING_MULT)))}
+				rings = {"t": 15, "left": RING_COUNT, "r": RING_R * hero.spell_area, "dmg": maxf(1.0, float(U.gm_round(base * RING_MULT)))}
 			sim.emit({"t": "heavy_swing", "x": hero.x, "y": hero.y, "dir": dir, "span": s["span"], "r": s["r"], "from": s["from"],
 				"to": s["to"], "stab": s["stab"], "dur": maxf(1.0, roundf((s["t1"] - s["t0"]) / dt)), "k": k})
 		if s["started"] and not s["done"]:
@@ -277,7 +277,7 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 	var hit_stop: int = int(T["stop"]) + (2 if counter else 0)
 	# cut direction at the enemy: the thrust's direction, the tangent of an arc in its sense of sweep
 	var cd: float = s["dir"] if s["stab"] else U.pdir(s["x"], s["y"] - 10.0, H.x[e], H.y[e] - 10.0) + (90.0 if s["to"] > s["from"] else -90.0)
-	H.damage(sim, e, s["dmg"], 0, cd, true)
+	H.damage(sim, e, s["dmg"] * sim.gear.finish_factor(k), 0, cd, true)   # hits 3, 6, 9: fin_pct of the equipment
 	# stagger in place: the enemy stops and shakes; elites never stagger
 	if not H.is_elite(e):
 		H.hit_stun[e] = maxf(H.hit_stun[e], 0.8 if counter else float(T["stagger"]))
@@ -346,7 +346,7 @@ func _circles(sim) -> void:
 				if maxf(0.0, U.pdist(wx, wy, H.x[i], H.y[i] - 10.0) - H.body_r[i]) > rr:
 					continue
 				hits[H.ids[i]] = true
-				H.damage(sim, i, w["dmg"], 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)
+				H.damage(sim, i, w["dmg"] * sim.gear.finish_factor(9), 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)   # the circles of the finale
 				if not H.is_elite(i):
 					H.hit_stun[i] = maxf(H.hit_stun[i], 0.25)
 				sim.emit({"t": "circle_hit", "x": H.x[i], "y": H.y[i]})

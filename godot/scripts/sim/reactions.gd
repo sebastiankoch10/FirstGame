@@ -335,7 +335,7 @@ func _run(sim, p: Dictionary) -> void:
 			var H: Horde = sim.horde
 			var e := Form.alive(H, p["eid"])
 			if e >= 0:
-				H.damage(sim, e, p["dmg"], 3, 270.0)
+				H.damage(sim, e, p["dmg"] * (1.0 + sim.gear.stat("rx_pct")), 3, 270.0)
 				sim.emit({"t": "rx_bolt_hit", "x": H.x[e], "y": H.y[e], "el": 2})
 
 ## The ignition frame (rx_react): the place follows the enemy; five reactions wait for the damage frame of their form.
@@ -373,16 +373,19 @@ func _verdict(sim, t: int) -> Array:
 			out.append(H.ids[i])
 	return out
 
-## A blow of a reaction (source -4: no element of its own, no choices of an ability).
+## A blow of a reaction (source -4: no element of its own, no choices of an ability); the equipment adds rx_pct
+## (equipment_hit_bonus).
 func _hit(sim, e: int, amount: float, kd: int, x0: float, y0: float) -> void:
 	var H: Horde = sim.horde
 	if e >= 0 and H.hp[e] > 0.0:
-		H.damage(sim, e, amount, kd, U.pdir(x0, y0, H.x[e], H.y[e] - 10.0))
+		H.damage(sim, e, amount * (1.0 + sim.gear.stat("rx_pct")), kd, U.pdir(x0, y0, H.x[e], H.y[e] - 10.0))
 
+## Heals her; the equipment heals heal_pct more, within her life (run_stats_heal).
 func _heal(sim, amount: float) -> void:
 	var hero: Hero = sim.hero
 	var h := clampf(amount, 0.0, hero.max_hp - hero.hp)
 	if h > 0.0 and hero.hp > 0.0:
+		h += clampf(h * sim.gear.stat("heal_pct"), 0.0, hero.max_hp - hero.hp - h)
 		hero.hp += h
 		sim.emit({"t": "rx_heal", "x": hero.x, "y": hero.y, "amount": h, "el": 5})
 

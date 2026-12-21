@@ -663,6 +663,7 @@ func _die(sim, b: Dictionary, i: int) -> void:
 	sim.kills += 1
 	var at := (b["def"] as BossDef).reward_at(sim, b)
 	sim.pickups.place(sim, "chest", at.x, at.y, true)
+	sim.gear.boss_drop(sim, b["main"] and int(b["slot"]) == 5, b["main"], Vector2(b["x"], b["y"]))   # equipment_boss_drop
 	sim.elements.drop(sim, sim.elements.roll())
 	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
 

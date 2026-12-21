@@ -12,10 +12,15 @@ extends Node3D
 ## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; without build= and level= she
-## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F10 to F12),
-## bodies (the circles of F10 from the start).
+## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
+## bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
+## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
+## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held).
+## Her equipment is kept per class in user://gear_<class>.json, but only in a real game (no option except class, mute,
+## nofx, nonumbers, perf): until the save games of package 6.
 
 const STAGE := "res://assets/world/schrein/stage.json"
+const REAL_OPTS := ["class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: its equipment is kept
 
 var opt := {}
 var sim: Sim
@@ -43,6 +48,7 @@ var _beat := 0.0
 var _perf_t := 0.0
 var _perf_n := 0
 var _testing := false             # boss= or test: the keys of the boss test (boss_test_tick)
+var _keep := false                # a real game: her equipment is read at the start and written when it changes
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -58,6 +64,12 @@ func _ready() -> void:
 		get_window().position = Vector2i(0, 20000)        # far below every screen (Godot keeps a start position on a screen)
 	sim = Sim.new(STAGE, int(opt.get("seed", "1")))
 	sim.set_class("mage" if String(opt.get("class", "")).to_lower() in ["mage", "arkanistin", "arcanist"] else "samurai")
+	_keep = true
+	for k in opt:
+		if not REAL_OPTS.has(k):
+			_keep = false
+	if _keep:
+		sim.gear.load_from(_read_gear(), sim)
 	if opt.has("frames_on"):
 		_on_events = Array(String(opt["frames_on"]).split(","))
 		_takes_left = int(opt.get("frames_takes", "1"))
@@ -97,6 +109,18 @@ func _ready() -> void:
 		if not b.is_empty() and not opt.has("build") and not opt.has("level") and not opt.has("bare"):
 			sim.bosses.test_equip(sim)
 	_testing = opt.has("boss") or opt.has("test")
+	if opt.has("loot"):
+		for k in int(opt["loot"]):
+			var g := sim.gear
+			g.receive(sim, g.generate(g.random_slot(), g.roll_rarity(3), g.item_level(sim) + k % 3))
+		sim.take_events()
+	if opt.has("drops"):
+		var n := int(opt["drops"])
+		for k in n:
+			var g := sim.gear
+			var a := TAU * k / maxf(1.0, n) + 0.4
+			g.drop(sim.hero.x + cos(a) * 90.0, sim.hero.y + sin(a) * 60.0, g.generate(g.random_slot(), k % 4, g.item_level(sim) + 2), sim)
+		sim.take_events()
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")
@@ -160,6 +184,8 @@ func _card_of(want: String) -> int:
 
 func _physics_process(_dt: float) -> void:
 	if screens.paused or screens.holding():
+		if screens.gear_open and opt.has("gear_at"):
+			steps += 1                 # pictures of the window: shot_at counts on while it holds the run
 		return
 	if opt.has("element_at") and steps == int(opt["element_at"]):
 		steps += 1
@@ -168,6 +194,12 @@ func _physics_process(_dt: float) -> void:
 	if opt.has("pause_at") and steps == int(opt["pause_at"]):
 		steps += 1
 		screens.paused = true
+		return
+	if opt.has("gear_at") and steps == int(opt["gear_at"]):
+		steps += 1
+		screens.open_gear()
+		screens.gear_win.force_hover = int(opt.get("gear_hover", "-1"))
+		screens.gear_win.force_shift = opt.has("gear_shift")
 		return
 	for n in speed:
 		var inp := _input_state()
@@ -191,6 +223,8 @@ func _process(dt: float) -> void:
 	fx.frame(dt)
 	if _testing:
 		hud.test_line = sim.bosses.test_line()
+	if _keep and sim.gear.changed:
+		_write_gear()
 	# her heart beats while her life is low
 	if hero.hp > 0.0 and hero.hp <= hero.max_hp * 0.3 and not sim.paused() and not screens.paused:
 		_beat -= dt
@@ -261,10 +295,26 @@ func _in_ranges(step: int) -> bool:
 			return true
 	return false
 
+## Her equipment of a real game, per class (equipment_save_*); nothing or a broken file gives none.
+func _gear_path() -> String:
+	return "user://gear_%s.json" % sim.hero.klass
+
+func _read_gear() -> Dictionary:
+	if not FileAccess.file_exists(_gear_path()):
+		return {}
+	var data = JSON.parse_string(FileAccess.get_file_as_string(_gear_path()))
+	return data if data is Dictionary else {}
+
+func _write_gear() -> void:
+	sim.gear.changed = false
+	var f := FileAccess.open(_gear_path(), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(sim.gear.snapshot()))
+
 func _hint() -> void:
-	hud.hint = "%sWASD oder Maus laufen   Strg Rolle   Leertaste Sprung   F Effekte   Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)   ")
+	hud.hint = "%sWASD oder Maus laufen   Strg Rolle   Leertaste Sprung   T Ausruestung   F Effekte   Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)   ")
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
-		"F6 Attacke wechseln   F7 Aufholen   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
+		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
 	hud.test_line = sim.bosses.test_line() if _testing else ""
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -276,7 +326,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	elif _testing:
 		_test_key(ev.physical_keycode)
 
-## The keys of the boss test (boss_test_tick); F8 talents and F9 a test item come with talents and equipment.
+## The keys of the boss test (boss_test_tick); F8 talents comes with the talents.
 func _test_key(code: int) -> void:
 	var said := ""
 	match code:
@@ -297,6 +347,11 @@ func _test_key(code: int) -> void:
 			said = sim.bosses.test_key(sim, "next")
 		KEY_F7:
 			said = sim.bosses.test_key(sim, "catch")
+		KEY_F9:
+			# a legendary test item beside her (boss_test_tick: equipment_generate(random slot, 3, item level + 2))
+			var g := sim.gear
+			g.drop(sim.hero.x + 50.0, sim.hero.y + 20.0, g.generate(g.random_slot(), 3, g.item_level(sim) + 2), sim)
+			said = "Testgegenstand (legendaer)"
 		KEY_F10:
 			overlay.show_bodies = not overlay.show_bodies
 			said = "Koerperboxen " + ("EIN" if overlay.show_bodies else "AUS")

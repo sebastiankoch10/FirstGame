@@ -141,7 +141,9 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
               "charge": "spr_uk_charge", "globe": "spr_uk_globe", "heart": "spr_uk_heart", "divider": "spr_uk_divider",
               "elem": "spr_uk_elem", "fill": "spr_uk_fill", "phial": "spr_uk_phial", "motes": "spr_uk_motes",
-              "bosscap": "spr_uk_bosscap"}
+              "bosscap": "spr_uk_bosscap", "eq_icons": "spr_eq_icons"}
+# the pictures of the equipment pieces (spr_eqi_<kind>, first draft as icon_variant of GameMaker; the weapon follows the class)
+EQ_ITEMS = ["head", "chest", "hands", "feet", "ring", "trinket", "weapon_mage", "weapon_samurai"]
 # the symbols of the abilities: one sheet per form with eight pictures (steel, then the seven elements), as
 # spell_icon_source of the GameMaker version reads them
 FORM_KEYS = ["geschoss", "faecher", "strahl", "kette", "nova", "regen", "flaeche", "wirbel", "welle", "beschwoerung",
@@ -479,6 +481,10 @@ def import_ui():
         for i, im in enumerate(frames):
             im.save(out / (f"{key}.png" if len(frames) == 1 else f"{key}_{i}.png"))
             n += 1
+    for kind in EQ_ITEMS:
+        _, _, frames = sprite_frames("spr_eqi_" + kind)
+        frames[0].save(out / f"eqi_{kind}.png")
+        n += 1
     for key in FORM_KEYS:
         _, _, frames = sprite_frames("icon_form_" + key)
         if len(frames) != 8:

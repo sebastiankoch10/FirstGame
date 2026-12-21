@@ -28,6 +28,10 @@ var fused := 0                    # a fusion (Reactions.take): the id of the par
 var frank := 0                    # the rank of that fusion, 1-9
 var _flags := {}
 var _flags_rank := -1
+var area_k := 1.0                 # what her equipment (later the talents) gives on top (tune): area, cooldown, fields,
+var cdr_k := 1.0                  # one more of the form
+var dur_k := 1.0
+var extra := 0
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
 static var rules_test := false
 const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are running
@@ -46,7 +50,16 @@ func values(sim, lv: int = -1) -> Dictionary:
 	return values_at(sim.hero.power, rank if lv < 0 else lv)
 
 func values_at(power: float, lv: int) -> Dictionary:
-	return _chosen(AbilityData.values(id, lv, power, own_b6()) if active else AbilityData.passive(id, lv, power))
+	return _chosen(AbilityData.values(id, lv, power, own_b6(), area_k, cdr_k, extra) if active else AbilityData.passive(id, lv, power))
+
+## Takes over what her equipment gives this ability (Abilities.step, each step): the area and cooldown of the hero
+## (spell_area, spell_cdr), the duration of fields (dur_pct) and one more of its form (pj_<form>; only abilities that
+## name a form key of their own, as fm_key).
+func tune(sim) -> void:
+	area_k = sim.hero.spell_area
+	cdr_k = sim.hero.spell_cdr
+	dur_k = 1.0 + sim.gear.stat("dur_pct")
+	extra = sim.gear.form_extra(AbilityData.entry(id).get("form_key", ""))
 
 ## The second change of rank 6 of an ability with rows of its own is picked: it replaces the big step.
 func own_b6() -> bool:
@@ -292,6 +305,8 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")
+	if el >= 0:                   # damage with its element from the equipment (equipment_hit_bonus)
+		amount *= 1.0 + sim.gear.stat("el%d_pct" % el)
 	if _flags.is_empty():
 		H.damage(sim, i, amount, kind(), dir)
 		sim.reactions.hit(sim, i, self, H.last_actual)
@@ -400,11 +415,13 @@ static func near_list(H: Horde, px: float, py: float, r: float, n: int, first: i
 		out.append(p[1])
 	return out
 
-## Heals the hero; returns what it healed (the picture shows it).
+## Heals the hero; returns what it healed (the picture shows it). The equipment heals heal_pct of it more, within
+## her life (run_stats_heal, equipment_heal_bonus).
 func heal(sim, amount: float) -> float:
 	var hero: Hero = sim.hero
 	var h := clampf(amount, 0.0, hero.max_hp - hero.hp)
 	if h > 0.0:
+		h += clampf(h * sim.gear.stat("heal_pct"), 0.0, hero.max_hp - hero.hp - h)
 		hero.hp += h
 		sim.emit(tag("ab_heal", {"x": hero.x, "y": hero.y, "amount": h}))
 	return h

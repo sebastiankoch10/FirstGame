@@ -6,7 +6,8 @@ extends RefCounted
 
 const RUN_SECONDS := 1800.0
 const LIVES := 3
-const LEVEL_HP := 1.80            # campaign level 2, Versunkener Tempel (level_definitions)
+const LEVEL_INDEX := 2            # campaign level index of the Versunkener Tempel (Akt 1 - Level 3, campaign_config)
+const LEVEL_HP := 1.80            # its multipliers (level_definitions)
 const LEVEL_DMG := 1.30
 const HP_PER_MINUTE := 0.07
 const DMG_PER_MINUTE := 0.06
@@ -28,6 +29,7 @@ var progress := Progress.new()
 var pickups := Pickups.new()
 var elements := Elements.new()
 var reactions := Reactions.new()
+var gear := Gear.new()            # her equipment (finds of bosses, worn values)
 var rng := RandomNumberGenerator.new()
 var events: Array = []
 var tick := 0
@@ -65,6 +67,8 @@ func _init(stage_path: String, seed_value: int = 1) -> void:
 	abilities.setup(seed_value)
 	abilities.rx = reactions
 	elements.setup(seed_value)
+	gear.setup(seed_value)
+	gear.level_index = LEVEL_INDEX
 
 func emit(e: Dictionary) -> void:
 	events.append(e)
@@ -130,6 +134,7 @@ func step(inp: Dictionary) -> void:
 		progress.step(self)
 		pickups.step(self)
 		elements.step(self)
+		gear.step(self)
 	if not over and time >= RUN_SECONDS and not bosses.final_pending():
 		over = true
 		won = true
@@ -140,7 +145,7 @@ func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self)],
 		["heavy", func(): heavy.step(self); arcane.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
-		["progress", func(): progress.step(self); pickups.step(self); elements.step(self)]]
+		["progress", func(): progress.step(self); pickups.step(self); elements.step(self); gear.step(self)]]
 	for p in parts:
 		var t0 := Time.get_ticks_usec()
 		(p[1] as Callable).call()
@@ -151,6 +156,13 @@ func set_class(name: String) -> void:
 	hero.set_class(name)
 	heavy.enabled = name == "samurai"
 	arcane.enabled = name == "mage"
+	gear.klass = name
+
+## What her equipment (later also the talents) gives on top of her class (apply_passives, talent_equipment_apply):
+## the area of abilities and weapon and the factor on cooldowns. The other values act where they happen.
+func refresh_stats() -> void:
+	hero.spell_area = 1.0 + gear.stat("area_pct")
+	hero.spell_cdr = maxf(0.6, 1.0 - gear.stat("cdr_pct"))
 
 ## Her life ran out (run_lives): with a life left the run stops at the window, with none it is over.
 func hero_fell() -> void:

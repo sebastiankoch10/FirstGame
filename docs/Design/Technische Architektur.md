@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-12-21
+updated: 2026-12-22
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -313,4 +313,5 @@ Gilt für die Godot-Fassung ([[Roadmap & Vertical Slice]] K81). **Seit 20.12.202
 - **Logik ohne Bild (20.12.):** Die Spiellogik liegt in reinen Klassen ohne Knoten und meldet Ereignisse; Darstellung, Effekte und Ton lesen sie nur. So laufen Tests ohne Fenster, und derselbe Lauf lässt sich mit und ohne Effekte aufnehmen.
 - **Figuren (20.12.):** Tafeln parallel zum Bild mit fester Pixelgröße (wie in GameMaker), Tiefe am Fußpunkt; Effekte werden um denselben Betrag zur Kamera gezogen, damit sie an einer Figur vor ihr liegen. Eine Figur mit mehr Bildern, als ein Atlas fasst, liegt auf mehreren Seiten (`FigurePages`, seit 21.12.2026, Arkanistin), im Grafikspeicher als BPTC komprimiert.
 - **Klassen (21.12.2026, Paket 4):** Jede Klasse ist eine eigene Waffe der Spiellogik (`Heavy` für die Samurai, `Arcane` für die Arkanistin), die `Sim.set_class` an- und abschaltet; Grundwerte der Klasse stehen in `Hero.CLASSES`. HUD und Bild lesen die Waffe über dieselben Felder (Folge, Ladung, Konter, Pose), damit eine neue Klasse nur ihre Waffe und ihre Figur mitbringt.
+- **Ausrüstung (22.12.2026, Paket 4):** `Gear` hält Plätze, Rucksack, Funde am Boden und die Summe der getragenen Werte; was davon die Heldin selbst betrifft (Fläche, Abklingzeit), schreibt `Sim.refresh_stats` in `Hero.spell_area` und `Hero.spell_cdr`, wie `talent_equipment_apply` der Vorlage (später kommen dort die Talente dazu). Jede Fähigkeit übernimmt Fläche, Abklingzeit, Felddauer und „eins mehr“ ihrer Form in jedem Schritt (`Form.tune`), die Werte gehen in den Schlüssel von `AbilityData.values` ein. Element-, Reaktions-, Abschluss- und Heilwerte wirken dort, wo der Schlag oder die Heilung entsteht (`Form.dmg`, `Reactions`, `Heavy`, `Arcane`). Das Fenster ändert nur über `Gear.tx_*` (ganz oder gar nicht).
 - **Gebogene Luft (20.12.):** als Nachbearbeitung des fertigen Bilds. Eine Fläche in der Welt, die das Bild hinter sich liest, sieht keine durchsichtigen Dinge und blendete das Wasser aus.

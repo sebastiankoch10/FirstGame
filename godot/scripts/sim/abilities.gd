@@ -323,6 +323,8 @@ func variant_cards(id: int, r: int) -> Array:
 
 func step(sim) -> void:
 	var casters: Array = active if rx == null or rx.fused.is_empty() else active + rx.fused
+	for f in casters + passive:
+		f.tune(sim)
 	for f in casters:
 		f.cooldown = maxf(0.0, f.cooldown - 1.0)
 		if enabled and f.cooldown <= 0.0:

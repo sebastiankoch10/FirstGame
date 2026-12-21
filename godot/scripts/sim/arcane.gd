@@ -59,7 +59,6 @@ var seq_broken_at := -10.0        # when damage last set the sequence back (HUD)
 var charge := 0                   # she has no charges (HUD)
 var counter_until := -10.0        # nor a counter (HUD)
 var level := 1
-var area := 1.0                   # spell_area: talents and equipment widen her areas (later parts of package 4)
 var pending := 0                  # steps until the release of the spell under way (0: released)
 var dur := 0                      # steps of its pose
 var release := 0                  # step of its release in the pose
@@ -177,7 +176,7 @@ func _release(sim) -> void:
 	var H: Horde = sim.horde
 	var amount := float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE))
 	var nm: Array = NUMBERS[k - 1]
-	var r: float = nm[2] * area
+	var r: float = nm[2] * hero.spell_area
 	var dmg: float = amount * nm[0]
 	var dir := hero.attack_direction
 	var ev := {"t": "ar_release", "k": k, "x": hero.x, "y": hero.y, "dir": dir, "tx": tx, "ty": ty + 10.0, "r": r}
@@ -243,7 +242,7 @@ func _second(sim, first: int, radius: float, reach: float) -> int:
 	return best
 
 func _hit(sim, i: int, dmg: float, dir: float, fk: int) -> void:
-	sim.horde.damage(sim, i, dmg, 0, dir, true, fk % 3 == 0)
+	sim.horde.damage(sim, i, dmg * sim.gear.finish_factor(fk), 0, dir, true, fk % 3 == 0)   # spells 3, 6, 9: fin_pct
 
 # ---------------------------------------------------------------- bolts and areas
 

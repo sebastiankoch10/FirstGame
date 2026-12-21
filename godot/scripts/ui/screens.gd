@@ -19,7 +19,7 @@ const EL_Y := H - 262.0
 
 var sim: Sim
 var audio: Sfx
-var mode := ""                    # "", "choice", "life", "end", "pause", "element"
+var mode := ""                    # "", "choice", "life", "end", "pause", "element", "gear"
 var age := 0.0
 var sel := 0
 var paused := false
@@ -36,6 +36,8 @@ var buttons: Array = []           # [{rect, id}] of the picture drawn last
 var hover := ""
 var time := 0.0
 var pix := PixLayer.new()
+var gear_open := false            # the character window [T] is open: the run rests
+var gear_win := GearWindow.new()
 
 class PixLayer:
 	extends Control
@@ -54,6 +56,8 @@ func setup(s: Sim, a: Sfx) -> void:
 	pix.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pix.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(pix)
+	gear_win.setup(s, a)
+	add_child(gear_win)
 
 func take_choose() -> int:
 	var k := choose
@@ -70,9 +74,23 @@ func take_link() -> Array:
 	link = []
 	return l
 
-## The drag menu holds the game.
+## The drag menu and the character window hold the game.
 func holding() -> bool:
-	return held >= 0
+	return held >= 0 or gear_open
+
+## Opens the character window (equipment, [T]); not over another window or after the run.
+func open_gear() -> bool:
+	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open:
+		return false
+	paused = false
+	gear_open = true
+	gear_win.open_window()
+	return true
+
+func close_gear() -> void:
+	gear_open = false
+	gear_win.close_window()
+	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
 func take_confirm() -> bool:
 	var c := confirm
@@ -93,6 +111,8 @@ func _process(dt: float) -> void:
 		m = "choice"
 	elif held >= 0:
 		m = "element"
+	elif gear_open:
+		m = "gear"
 	elif paused:
 		m = "pause"
 	if m != mode:
@@ -127,6 +147,8 @@ func _press(id: String) -> void:
 			restart.emit()
 		"leave":
 			leave.emit()
+		"gear":
+			open_gear()
 
 # ---------------------------------------------------------------- the drag menu (edrag_*)
 
@@ -246,6 +268,17 @@ func _input(ev: InputEvent) -> void:
 	if mode == "element":
 		_element_input(ev)
 		return
+	if mode == "gear":
+		gear_win.input(ev)
+		if gear_win.closing:
+			gear_win.closing = false
+			close_gear()
+		get_viewport().set_input_as_handled()
+		return
+	if (mode == "" or mode == "pause") and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_T:
+		if open_gear():
+			get_viewport().set_input_as_handled()
+			return
 	if mode == "" and not paused:
 		# a click on a container with a charge, or E, opens the drag menu
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -483,17 +516,18 @@ func _build_line(list: Array) -> String:
 	return "keine" if parts.is_empty() else ", ".join(parts)
 
 func _pause() -> void:
-	var r := Rect2(W * 0.5 - 300, 260, 600, 540)
+	var r := Rect2(W * 0.5 - 300, 210, 600, 660)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD_LO)
 	Ui.text(self, Ui.serif_b(), W * 0.5, r.position.y + 62, "PAUSE", 44, Ui.GOLD_HI, 1, 0.9)
 	Ui.piece(self, "divider", W * 0.5, r.position.y + 102)
 	var y := r.position.y + 146.0
 	for line in ["WASD, Pfeile oder gedrueckte Maustaste: laufen", "Strg: Rolle (schuetzt, Konter nach einem schweren Hieb)", "Leertaste: Sprung, nochmal: Sturzflug und Rutschen",
 			"Die Klinge schlaegt von selbst und zerschneidet Geschosse", "Faehigkeiten wirken von selbst: drei aktive, drei passive",
-				"E oder Klick auf eine Elementkugel: Element einsetzen"]:
+				"E oder Klick auf eine Elementkugel: Element einsetzen", "T: Charakter und Ausruestung (Funde der Bosse)"]:
 		Ui.text(self, Ui.sans(), W * 0.5, y, line, 18, Ui.TEXT2, 1, 0.5)
 		y += 28.0
-	_button(Rect2(W * 0.5 - 150, r.end.y - 210, 300, 46), "WEITER", "resume")
+	_button(Rect2(W * 0.5 - 150, r.end.y - 270, 300, 46), "WEITER", "resume")
+	_button(Rect2(W * 0.5 - 150, r.end.y - 210, 300, 46), "AUSRUESTUNG", "gear", false)
 	_button(Rect2(W * 0.5 - 150, r.end.y - 150, 300, 46), "NEUER LAUF", "restart", false)
 	_button(Rect2(W * 0.5 - 150, r.end.y - 90, 300, 46), "BEENDEN", "leave", false)
 

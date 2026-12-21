@@ -1,8 +1,14 @@
 ---
 tags: [log]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-22 · Claude · K81 Paket 4 Teil 2: Ausrüstung; Modellregel geändert
+- Neu: `godot/scripts/sim/gear.gd` (Ausrüstung nach `scripts/equipment` der Vorlage: Plätze, Rucksack 99, Funde der Bosse, Aufheben, Änderungen `tx_*`, Tooltip, Aufbewahrung), `view/gear_view.gd` (Funde am Boden), `ui/gear_window.gd` (Charakterfenster `T`), `tests/gear_tests.gd`; Symbole `eqi_*`, `eq_icons_*` über `import_assets.py`.
+- Geändert: `hero.gd`, `sim.gd` (`refresh_stats`), `ability_data.gd`, `forms/form.gd` (`tune`), `form_kette.gd`, `fields.gd`, `abilities.gd`, `reactions.gd`, `heavy.gd`, `arcane.gd`, `bosses.gd`, `main.gd` (Aufbewahrung je Klasse, F9, `loot=`, `drops=`, `gear_at=`), `screens.gd`, `hud.gd`, `fx.gd`, `world_view.gd`, `run_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, AGENTS (keine Halte mehr).
+- Modellregel des Nutzers (21.12. abends): alles auf Opus 5.5, kein Fable-Test, keine STOPP-Zeile, kein Halt; Fragen in Bugs & Ideen und HANDOFF.
+- Godot-Tests 1252 PASS, 0 FAIL, Import PASS; `visual-qa` gelaufen, nachgebessert (Säule nach Seltenheit, Blitz halb so stark); GameMaker-Suiten NOT RUN.
 
 ### 2026-12-21 · Claude · K81 Paket 4 Teil 1: Arkanistin mit Fuchs
 - Neu: `godot/scripts/sim/arcane.gd` (neun Zauber nach `class_weapon_auto_step` und `class_effects_step` der Vorlage, Folge, Freischalten nach Stufe 5/10 bis zum Talentnetz), `fox.gd` (Fuchs nur im Bild), `godot/scripts/view/figure_pages.gd` (Figur auf mehreren Atlanten), `godot/tests/mage_tests.gd`; Figuren `arcanist_a`–`_f`, `fox_a`, `fox_b` (BPTC) und Klänge `w_mage_*`.

@@ -69,7 +69,7 @@ func _count(v: Dictionary) -> int:
 	var fin: Dictionary = d.get("final", {})
 	@warning_ignore("integer_division")
 	var n := int(d["chain_base"]) + (int(v["level"]) - 1) / 3 + U.gm_round(float(fin.get("chain", 0.0)) * (1.0 if v["big"] else 0.0))
-	return n + 1 + int(v.get("chain_extra", 0))    # the choice "Doppelsprung" of the form (fmc_chain_extra)
+	return n + 1 + int(v.get("chain_extra", 0)) + int(v.get("extra", 0))    # the choice "Doppelsprung" (fmc_chain_extra), one jump of the equipment
 
 func cast(sim, v: Dictionary) -> bool:
 	if el == 2:

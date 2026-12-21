@@ -52,6 +52,7 @@ var shots := MultiMeshInstance3D.new()
 var motes := MultiMeshInstance3D.new()
 var areas := MultiMeshInstance3D.new()
 var boss_view := BossView.new()   # the bosses: figures, the matter of their attacks, cauldrons
+var gear_view := GearView.new()   # the finds of equipment on the ground
 var water: MeshInstance3D
 var water_mat: ShaderMaterial
 var stage_lights: Array = []
@@ -110,6 +111,8 @@ func setup(s: Sim) -> void:
 	add_child(motes)
 	boss_view.setup(sim, self)
 	add_child(boss_view)
+	gear_view.setup(sim)
+	add_child(gear_view)
 	for n in [blobs, areas, shots, motes]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
@@ -215,6 +218,7 @@ func update(dt: float) -> void:
 	_motes()
 	_areas()
 	boss_view.update(dt)
+	gear_view.update(dt, ground_m)
 
 # ---------------------------------------------------------------- the hero
 

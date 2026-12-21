@@ -374,6 +374,19 @@ func handle(e: Dictionary) -> void:
 					ring(e["x"], e["y"], 10.0, 110.0, 0.5, dc, 2.6, 0.04)
 			elif e["kind"] == "chest":
 				audio.play("pickup", 0.8)
+		"gear_drop":
+			# a find of equipment falls beside the boss's chest: a ring in the colour of its rarity
+			var gc: Color = Gear.RARITY_COL[int(e["rarity"])]
+			if enabled:
+				ring(e["x"], e["y"], 8.0, 70.0, 0.45, gc, 2.2, 0.05)
+		"gear_pick":
+			# picked up (equipment_receive: chest_open, light_pulse 170 in its colour)
+			var pc: Color = Gear.RARITY_COL[int(e["rarity"])]
+			audio.play("chest_open", 0.9)
+			if enabled:
+				var gp := _fig(e["x"], e["y"], 24.0)
+				flash(gp, pc, 3.0, 170.0 / U.UNITS_PER_M, 0.35)
+				glow(gp, pc, 2.5, 0.3, 1.1, 0.22)
 
 ## The blade leaves a path of light. The cut that ends the finale is wider and throws its light over the ground.
 ## A boss: its cry, the light of its breath, the shake of its blows (dragon_encounter_release, boss_v2_die).

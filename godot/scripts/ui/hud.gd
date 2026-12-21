@@ -70,6 +70,10 @@ func handle(e: Dictionary) -> void:
 			toast(("Fusion: %s" % e["title"]) if int(e["rank"]) <= 1 else ("Fusion %s Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
 		"orb_grant":
 			toast("Elementkugel: %s" % e["name"], Ui.element_col(e["el"]))
+		"gear_get":
+			toast(e["text"], Gear.RARITY_COL[int(e["rarity"])])
+		"gear_full":
+			toast(e["text"], Gear.NOTE_BAD)
 		"ab_element":
 			toast("%s: %s verknuepft" % [e["title"], AbilityData.element_name(e["el"])], Ui.element_col(e["el"]))
 		"pickup":

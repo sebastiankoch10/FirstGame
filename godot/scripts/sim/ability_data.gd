@@ -105,10 +105,12 @@ static func choice_cfg() -> Dictionary:
 static func slots(active: bool) -> int:
 	return int(data()["slots"]["active" if active else "passive"])
 
-## Values of an active ability at a rank (spell_v2_values, without talents, equipment and choice ranks). `no_big`: the
-## second change of rank 6 of an ability with rows of its own replaces the big step (spell_final_share).
-static func values(id: int, rank: int, power: float, no_big: bool = false) -> Dictionary:
-	var key := [id, rank, power, no_big]
+## Values of an active ability at a rank (spell_v2_values, without the choice ranks). `no_big`: the second change of
+## rank 6 of an ability with rows of its own replaces the big step (spell_final_share). area and cdr: the hero's
+## spell_area and spell_cdr (equipment, later talents); extra: one more projectile, impact, creature or jump of its form
+## from the equipment (equipment_form_extra).
+static func values(id: int, rank: int, power: float, no_big: bool = false, area: float = 1.0, cdr: float = 1.0, extra: int = 0) -> Dictionary:
+	var key := [id, rank, power, no_big, area, cdr, extra]
 	if _cache.has(key):
 		return _cache[key]
 	var d := entry(id)
@@ -127,13 +129,14 @@ static func values(id: int, rank: int, power: float, no_big: bool = false) -> Di
 	var steps := (lv - 1) / int(d["count_every"])
 	var v := {
 		"damage": float(U.gm_round(damage * fd * hi_k)),
-		"cooldown": maxf(18.0, float(U.gm_round(d["cooldown"] * (1.0 - (lv - 1) * d["cooldown_per_level"])))),
+		"cooldown": maxf(18.0, float(U.gm_round(d["cooldown"] * (1.0 - (lv - 1) * d["cooldown_per_level"]) * cdr))),
 		"duration": d["duration"] + (lv - 1) * 0.10,
 		"range": d["projectile_speed"] * d["projectile_lifetime"] if id == 101 else d["target_range"],
-		"radius": (d["explosion_radius"] + d["radius_per_level"] * (lv - 1)) * fa,
+		"radius": (d["explosion_radius"] + d["radius_per_level"] * (lv - 1)) * area * fa,
 		"chain_targets": int(d["chain_base"]) + thirds + U.gm_round(fin.get("chain", 0.0) * hi) if id == 103 else 0,
 		"chain_range": (d["chain_range"] + (lv - 1) * 4.0) * fr,
-		"stages": int(d["base_count"]) + steps + U.gm_round(fin.get("hits", 0.0) * hi),
+		"stages": int(d["base_count"]) + steps + U.gm_round(fin.get("hits", 0.0) * hi) + extra,
+		"extra": extra,
 		"splash": fin.get("splash", 0.0) * hi,
 		"pierce": id == 101 or (hi > 0.0 and fin.get("pierce", 0.0) > 0.0),
 		"spread": hi > 0.0 and fin.get("spread", 0.0) > 0.0,

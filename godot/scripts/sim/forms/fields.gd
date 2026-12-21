@@ -14,7 +14,7 @@ const ID0 := 100000               # picture ids of fields lie above those of the
 static func add(f: Form, kind: String, x: float, y: float, radius: float, damage: float, duration: float, more: Dictionary = {}) -> Dictionary:
 	if f.fields.size() >= MAX:
 		return {}
-	var t := {"kind": kind, "x": x, "y": y, "r": radius, "dmg": damage, "dur": duration, "age": 0.0, "next": 0.0, "ticks": 0,
+	var t := {"kind": kind, "x": x, "y": y, "r": radius, "dmg": damage, "dur": duration * f.dur_k, "age": 0.0, "next": 0.0, "ticks": 0,   # dur_pct of the equipment (spell_field_add)
 		"hit": [], "id": ID0 + f.next_thing}
 	f.next_thing += 1
 	t.merge(more, true)
