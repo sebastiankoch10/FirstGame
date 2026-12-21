@@ -67,6 +67,8 @@ const FH_RECOVER := 0.45
 
 const F_ELITE := 1
 const F_HEAVY := 2
+const F_EATEN := 4                 # it died in a maw of darkness: no body stays (fm_swallowed)
+const KNOCK_DECAY := 13.0         # combat_config().knockback_decay: a push dies away
 
 const A_IDLE := 0
 const A_WALK := 1
@@ -121,6 +123,9 @@ var trail_hold := PackedFloat32Array()
 var bp_next := PackedFloat32Array()
 var fh_cd := PackedFloat32Array()
 var lift := PackedFloat32Array()          # picture only: height of a leaping elite
+var knock_vx := PackedFloat32Array()      # a push of an ability (units per second), dies away (enemy_reaction_step)
+var knock_vy := PackedFloat32Array()
+var freeze_lock := PackedFloat32Array()   # second of the run before which no frost freezes it again (elem_freeze_lock)
 
 var elites := {}                  # id -> state of an elite (ability, traits, timers, shield)
 var heavies := {}                 # id -> a heavy strike that runs (wind-up, cut, recovery)
@@ -154,7 +159,7 @@ func _init() -> void:
 	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
-		fh_cd, lift]
+		fh_cd, lift, knock_vx, knock_vy, freeze_lock]
 
 func _add() -> int:
 	var i := count
@@ -433,7 +438,7 @@ func _deaths(sim) -> void:
 		if hp[i] <= 0.0:
 			var elite := flags[i] & F_ELITE != 0
 			sim.emit({"t": "enemy_death", "x": x[i], "y": y[i], "dir": last_dir[i], "kind": last_kind[i], "facing": facing[i],
-				"burning": burn_time[i] > 0.0, "who": kind[i], "elite": elite, "scale": scale[i]})
+				"burning": burn_time[i] > 0.0, "who": kind[i], "elite": elite, "scale": scale[i], "eaten": flags[i] & F_EATEN != 0})
 			if elite:
 				var E: Dictionary = elites[ids[i]]
 				if E["ability"] == "toxic":
@@ -498,6 +503,10 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 		hitstop[i] -= rdt
 	if twitch[i] > 0.0:
 		twitch[i] -= rdt
+	if knock_vx[i] != 0.0 or knock_vy[i] != 0.0:
+		_knock(sim, i, rdt)
+		px = x[i]
+		py = y[i]
 	if hp_trail[i] < hp[i]:
 		hp_trail[i] = hp[i]
 	elif hp_trail[i] > hp[i]:
@@ -556,6 +565,23 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 		var p: Vector2 = sim.map.resolve(tx, ty, BODY_R)
 		x[i] = p.x
 		y[i] = p.y
+
+## A push of an ability carries it along and dies away; walls stop it (enemy_reaction_step).
+func _knock(sim, i: int, dt: float) -> void:
+	var p: Vector2 = sim.map.resolve(x[i] + knock_vx[i] * dt, y[i] + knock_vy[i] * dt, BODY_R)
+	x[i] = p.x
+	y[i] = p.y
+	var decay := exp(-KNOCK_DECAY * dt)
+	knock_vx[i] *= decay
+	knock_vy[i] *= decay
+	if absf(knock_vx[i]) < 0.5 and absf(knock_vy[i]) < 0.5:
+		knock_vx[i] = 0.0
+		knock_vy[i] = 0.0
+
+## Pushes a normal enemy (bosses are never pushed): the new push replaces the old one.
+func push(i: int, dir: float, strength: float) -> void:
+	knock_vx[i] = U.ldx(strength, dir)
+	knock_vy[i] = U.ldy(strength, dir)
 
 func _separate(i: int) -> void:
 	var px := x[i]

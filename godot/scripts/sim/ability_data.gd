@@ -109,6 +109,8 @@ static func values(id: int, rank: int, power: float) -> Dictionary:
 		"chain_range": (d["chain_range"] + (lv - 1) * 4.0) * fr,
 		"stages": int(d["base_count"]) + steps + U.gm_round(fin.get("hits", 0.0) * hi),
 		"splash": fin.get("splash", 0.0) * hi,
+		"pierce": id == 101 or (hi > 0.0 and fin.get("pierce", 0.0) > 0.0),
+		"spread": hi > 0.0 and fin.get("spread", 0.0) > 0.0,
 		"big": hi > 0.0,
 		"level": lv,
 	}

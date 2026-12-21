@@ -26,8 +26,8 @@ var fx: Fx
 var sim: Sim
 var looks := {}                   # element -> its set
 var later: Array = []             # [seconds left, Callable]: what a stroke shows when it arrives
-var shots := {}                   # "ability:shot" -> lights and wake of a shot in flight
-var _shot_pool := {}              # element -> free sets of nodes
+var shots := {}                   # "ability:thing" -> the nodes that show a thing of an ability (Form.things)
+var _shot_pool := {}              # "look:element" -> free sets of nodes
 var creatures := FigureBatch.new()
 var moth_cells: Array = [0, 1]
 var moth_light := OmniLight3D.new()
@@ -208,7 +208,7 @@ func handle(e: Dictionary) -> bool:
 		"ab_learn":
 			fx.audio.play("spell_select" if e["new"] else "spell_upgrade", 0.9)
 		"ab_cast":
-			fx.audio.play("f_geschoss", 0.8)
+			fx.audio.play("f_" + String(e["form"]), 0.8)
 			fx.audio.play(S["cast"], 0.7)
 			if on:
 				var p := U.fig3(e["x"], e["y"] + 10.0, SHOT_H)
@@ -267,6 +267,25 @@ func handle(e: Dictionary) -> bool:
 			if on:
 				var p := _at(e["x"], e["y"], 30.0)
 				fx.glow(p, S["hot"], 5.0, 0.2, 0.7, 0.1)
+				fx.burst(S["grain"], p, 0.3)
+		"ab_strike":
+			fx.audio.play(S["big"], 0.9)
+			fx.audio.play(S["hit"], 0.7)
+			fx.rig.add_trauma(0.32 if e["big"] else 0.22)
+			if on:
+				_sky(e, S)
+		"ab_land":
+			fx.audio.play(S["big"], 0.6)
+			fx.rig.add_trauma(0.12)
+			if on:
+				var p := _at(e["x"], e["y"], 6.0)
+				fx.burst(S["grain"], p, 0.6)
+				ground(S, e["x"], e["y"], float(e["radius"]) / U.UNITS_PER_M * 2.4, 0.7)
+		"ab_heal":
+			fx.audio.play("heal_cast", 0.35)
+			if on and fx.crowd("heal") < 3:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p, S["light"], 3.0, 0.3, 0.9, 0.16)
 				fx.burst(S["grain"], p, 0.3)
 		"ab_tick":
 			if on and fx.crowd("torch") < 4:
@@ -383,6 +402,24 @@ func _nova(e: Dictionary, S: Dictionary) -> void:
 		fx.world.ripple(x, y, 1.0)
 		fx.wash(x, y, radius * 0.3, radius, 0.2, S["light"], 0.5, 0.2, 0.4, 1.0)
 
+## A stroke from the sky into one enemy: a thin line falls, the core flashes where it lands, the ground keeps a trace.
+## With a radius it also runs out over the ground around it (Donnerkeil from rank 6).
+func _sky(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var at := _at(x, y, CHEST_H)
+	var top := at + Vector3(randf_range(-0.6, 0.6), 9.0, randf_range(-0.4, 0.4))
+	fx.bolt(top, at, S["body"], 2.6, 0.22, 0.7, 0.2)
+	fx.bolt(top, at, S["body"], 1.0, 0.12, 1.1, 0.14, 0.0, 30.0)
+	fx.glow(at, S["core"], 9.0, 0.2, 0.9, 0.08)
+	fx.flash(at + Vector3(0, 0.6, 0), S["body"], 14.0, 9.0, 0.24)
+	fx.burst(S["spark"], at, 0.8)
+	var rad: float = e["radius"]
+	if rad > 0.0:
+		fx.wash(x, y, rad * 0.2, rad * 1.1, 0.16, S["body"], 1.3, 0.16, 0.05, 0.2)
+		fx.bend(at, rad / U.UNITS_PER_M * 1.2, 0.5, 0.18)
+	ground(S, x, y, 2.4, 0.9)
+
 ## Aura: a spark leaves her and jumps on. Thinner than a cast stroke and one link after the other.
 func _spark(e: Dictionary, S: Dictionary) -> void:
 	var pts: PackedVector2Array = e["points"]
@@ -429,82 +466,174 @@ func frame(dt: float) -> void:
 			call.call()
 		i -= 1
 	aura_pulse = maxf(0.0, aura_pulse - dt)
-	_shots()
+	_things()
 	_moth(dt)
 	_shell()
 	_aura()
 	_frozen()
 
-## The shots in flight: a small white-hot head, a light that travels with it, a short wake of its element.
-func _shots() -> void:
+## What the abilities hold in the world (Form.things): a shot in flight is a small white-hot head with a light that
+## travels with it and a short wake of its element; a field is a restless light of the element on the ground with a
+## low light over it (no edge, no ring line); a rock is a ball of the element's matter that rolls and crumbles.
+func _things() -> void:
 	var seen := {}
-	for f in sim.abilities.active:
-		if f.key != "geschoss":
-			continue
-		var S := look(f.el)
-		for s in f.shots:
-			var id := "%d:%d" % [f.id, s["id"]]
-			seen[id] = true
-			if not shots.has(id):
-				if not fx.enabled:
+	if fx.enabled:
+		for f in sim.abilities.active:
+			var S := look(f.el)
+			for t in f.pictures():
+				var lk: String = t.get("look", "shot")
+				if lk == "":
 					continue
-				shots[id] = _shot_new(S)
-			var gx: float = s["x"]
-			var gy: float = s["y"] + 10.0
-			var p := _at(gx, gy, SHOT_H)
-			var b: Dictionary = shots[id]
-			var flick := 0.9 + 0.1 * sin(fx.time * 47.0 + float(s["id"]))
-			var l: OmniLight3D = b["light"]
-			l.position = p + Vector3(0, 0.25, 0)
-			l.light_energy = 4.5 * flick
-			l.omni_range = 4.5
-			l.visible = true
-			var g: MeshInstance3D = b["glow"]
-			g.position = p
-			var gs: float = 0.34 * flick
-			g.scale = Vector3(gs, gs, gs)
-			g.visible = true
-			var h: MeshInstance3D = b["halo"]
-			h.position = p
-			h.scale = Vector3(1.5, 1.5, 1.5)
-			h.visible = true
-			var w: GPUParticles3D = b["wake"]
-			w.global_position = p
-			w.emitting = true
+				var id := "%d:%d" % [f.id, t["id"]]
+				seen[id] = true
+				if not shots.has(id):
+					shots[id] = _set_new(lk, S)
+				var b: Dictionary = shots[id]
+				match lk:
+					"field":
+						_field(b, S, t)
+					"rock":
+						_rock(b, S, t)
+					_:
+						_shot(b, t)
 	for id in shots.keys():
 		if not seen.has(id):
 			var b: Dictionary = shots[id]
-			b["light"].visible = false
-			b["glow"].visible = false
-			b["halo"].visible = false
-			b["wake"].emitting = false
-			(_shot_pool[b["el"]] as Array).append(b)
+			for k in ["light", "glow", "halo", "plane", "ball"]:
+				if b.has(k):
+					b[k].visible = false
+			if b.has("wake"):
+				b["wake"].emitting = false
+			(_shot_pool[b["pool"]] as Array).append(b)
 			shots.erase(id)
 
-func _shot_new(S: Dictionary) -> Dictionary:
+func _shot(b: Dictionary, t: Dictionary) -> void:
+	var p := _at(t["x"], t["y"], t.get("h", SHOT_H))
+	var sz: float = t.get("s", 1.0)
+	var flick := 0.9 + 0.1 * sin(fx.time * 47.0 + float(t["id"]))
+	var l: OmniLight3D = b["light"]
+	l.position = p + Vector3(0, 0.25, 0)
+	l.light_energy = 4.5 * flick * minf(sz, 1.4)
+	l.omni_range = 4.5 * minf(sz, 1.4)
+	l.visible = true
+	var g: MeshInstance3D = b["glow"]
+	g.position = p
+	var gs: float = 0.34 * flick * sz
+	g.scale = Vector3(gs, gs, gs)
+	g.visible = true
+	var h: MeshInstance3D = b["halo"]
+	h.position = p
+	h.scale = Vector3(1.5, 1.5, 1.5) * sz
+	h.visible = true
+	var w: GPUParticles3D = b["wake"]
+	w.global_position = p
+	w.emitting = true
+
+func _field(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var x: float = t["x"]
+	var y: float = t["y"]
+	var k: float = t.get("k", 1.0)
+	var fh := sim.map.floor_h(x, y)
+	var m: float = float(t["r"]) / U.UNITS_PER_M * 1.08
+	var pl: MeshInstance3D = b["plane"]
+	pl.visible = true
+	pl.transform = Transform3D(Basis(Vector3.UP, float(t["id"]) * 1.3) * Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 2.0))
+	var c: Color = S["body"]
+	pl.set_instance_shader_parameter("tint", Color(c.r * 1.2, c.g * 1.2, c.b * 1.2, 1.0))
+	pl.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, (0.06 + 0.16 * sin(fx.time * 3.0 + float(t["id"])) * 0.5 + 0.08) * k))
+	var l: OmniLight3D = b["light"]
+	l.visible = true
+	l.position = _at(x, y, 10.0)
+	l.light_energy = 1.4 * k
+	l.omni_range = maxf(1.5, m * 1.4)
+	var g: MeshInstance3D = b["glow"]
+	g.visible = t.get("core", false)
+	if g.visible:
+		g.position = _at(x, y, 7.0)
+		var gs := 0.22 * (0.6 + 0.4 * k)
+		g.scale = Vector3(gs, gs, gs)
+
+func _rock(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var r: float = float(t["r"]) / U.UNITS_PER_M
+	var k: float = t.get("k", 1.0)
+	var ball: MeshInstance3D = b["ball"]
+	ball.visible = k > 0.02
+	var p := U.to3(t["x"], t["y"], sim.map.floor_h(t["x"], t["y"])) + Vector3(0, r * k, 0)
+	ball.transform = Transform3D(Basis(Vector3(0, 0, 1), float(t.get("spin", 0.0))) * Basis.from_scale(Vector3(r, r, r) * k), p)
+
+## A set of nodes for one thing, taken from its pool.
+func _set_new(lk: String, S: Dictionary) -> Dictionary:
 	var el: int = S["el"]
-	if not _shot_pool.has(el):
-		_shot_pool[el] = []
-	var pool: Array = _shot_pool[el]
+	var key := "%s:%d" % [lk, el]
+	if not _shot_pool.has(key):
+		_shot_pool[key] = []
+	var pool: Array = _shot_pool[key]
 	if pool.size() > 0:
 		return pool.pop_back()
 	var main: Color = S["main"]
 	var core: Color = S["core"]
-	var l := OmniLight3D.new()
-	l.light_color = main
-	l.omni_attenuation = 1.5
-	l.shadow_enabled = false
-	l.light_specular = 0.45
-	fx.add_child(l)
-	var g := fx.new_glow()
-	var h := fx.new_glow()
-	if el == 0:
-		g.set_instance_shader_parameter("tint", Color(7.0, 5.0, 2.8, 1.0))
-		h.set_instance_shader_parameter("tint", Color(0.9, 0.3, 0.06, 1.0))
-	else:
-		g.set_instance_shader_parameter("tint", Color(core.r * 6.0, core.g * 6.0, core.b * 6.0, 1.0))
-		h.set_instance_shader_parameter("tint", Color(main.r * 0.8, main.g * 0.8, main.b * 0.8, 1.0))
-	return {"light": l, "glow": g, "halo": h, "wake": fx.take(S["wake"]), "el": el}
+	var b := {"pool": key}
+	match lk:
+		"field":
+			var mat := ShaderMaterial.new()
+			mat.shader = load("res://shaders/fx_wash.gdshader")
+			mat.set_shader_parameter("noise_tex", fx.tex["noise"])
+			var plane := PlaneMesh.new()
+			plane.size = Vector2(2, 2)
+			plane.material = mat
+			var n := MeshInstance3D.new()
+			n.mesh = plane
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fx.add_child(n)
+			b["plane"] = n
+			var l := OmniLight3D.new()
+			l.light_color = main
+			l.omni_attenuation = 1.6
+			l.shadow_enabled = false
+			fx.add_child(l)
+			b["light"] = l
+			var g := fx.new_glow()
+			g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
+			b["glow"] = g
+		"rock":
+			var mesh := SphereMesh.new()
+			mesh.radius = 1.0
+			mesh.height = 2.0
+			mesh.radial_segments = 7     # few faces: a hewn stone, not a polished ball
+			mesh.rings = 5
+			var m := StandardMaterial3D.new()
+			# stone, not a bomb: the body colour of the element turned towards grey, grained, and a little of its own
+			# light so it still reads on dark water
+			var stone := (S["body"] as Color).lerp(Color(0.62, 0.6, 0.56), 0.45)
+			m.albedo_color = stone
+			m.roughness = 1.0
+			m.emission_enabled = true
+			m.emission = stone * 0.22
+			mesh.material = m
+			var n := MeshInstance3D.new()
+			n.mesh = mesh
+			fx.add_child(n)
+			b["ball"] = n
+		_:
+			var l := OmniLight3D.new()
+			l.light_color = main
+			l.omni_attenuation = 1.5
+			l.shadow_enabled = false
+			l.light_specular = 0.45
+			fx.add_child(l)
+			var g := fx.new_glow()
+			var h := fx.new_glow()
+			if el == 0:
+				g.set_instance_shader_parameter("tint", Color(7.0, 5.0, 2.8, 1.0))
+				h.set_instance_shader_parameter("tint", Color(0.9, 0.3, 0.06, 1.0))
+			else:
+				g.set_instance_shader_parameter("tint", Color(core.r * 6.0, core.g * 6.0, core.b * 6.0, 1.0))
+				h.set_instance_shader_parameter("tint", Color(main.r * 0.8, main.g * 0.8, main.b * 0.8, 1.0))
+			b["light"] = l
+			b["glow"] = g
+			b["halo"] = h
+			b["wake"] = fx.take(S["wake"])
+	return b
 
 ## Begleiter: the small creature itself (a pixel figure like every creature), its glow and the torch it makes.
 func _moth(dt: float) -> void:

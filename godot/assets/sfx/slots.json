@@ -165,5 +165,114 @@
  "b_moth": [
   "b_moth_1.wav",
   "b_moth_2.wav"
+ ],
+ "e_steel_cast": [
+  "e_steel_cast_1.wav",
+  "e_steel_cast_2.wav"
+ ],
+ "e_steel_hit": [
+  "e_steel_hit_1.wav",
+  "e_steel_hit_2.wav",
+  "e_steel_hit_3.wav"
+ ],
+ "e_steel_big": [
+  "e_steel_big_1.wav",
+  "e_steel_big_2.wav"
+ ],
+ "e_wind_hit": [
+  "e_wind_hit_1.wav",
+  "e_wind_hit_2.wav"
+ ],
+ "e_wind_big": [
+  "e_wind_big_1.wav",
+  "e_wind_big_2.wav"
+ ],
+ "e_earth_cast": [
+  "e_earth_cast_1.wav",
+  "e_earth_cast_2.wav"
+ ],
+ "e_earth_hit": [
+  "e_earth_hit_1.wav",
+  "e_earth_hit_2.wav",
+  "e_earth_hit_3.wav"
+ ],
+ "e_light_cast": [
+  "e_light_cast_1.wav",
+  "e_light_cast_2.wav"
+ ],
+ "e_light_hit": [
+  "e_light_hit_1.wav",
+  "e_light_hit_2.wav"
+ ],
+ "e_light_big": [
+  "e_light_big_1.wav",
+  "e_light_big_2.wav"
+ ],
+ "e_dark_big": [
+  "e_dark_big_1.wav",
+  "e_dark_big_2.wav"
+ ],
+ "f_faecher": [
+  "f_faecher_1.wav"
+ ],
+ "f_strahl": [
+  "f_strahl_1.wav",
+  "f_strahl_2.wav"
+ ],
+ "f_regen": [
+  "f_regen_1.wav",
+  "f_regen_2.wav"
+ ],
+ "f_flaeche": [
+  "f_flaeche_1.wav",
+  "f_flaeche_2.wav"
+ ],
+ "f_wirbel": [
+  "f_wirbel_1.wav",
+  "f_wirbel_2.wav",
+  "f_wirbel_3.wav"
+ ],
+ "f_welle": [
+  "f_welle_1.wav",
+  "f_welle_2.wav"
+ ],
+ "f_beschwoerung": [
+  "f_beschwoerung_1.wav",
+  "f_beschwoerung_2.wav"
+ ],
+ "b_cat": [
+  "b_cat_1.wav",
+  "b_cat_2.wav"
+ ],
+ "b_dog": [
+  "b_dog_1.wav",
+  "b_dog_2.wav"
+ ],
+ "b_falcon": [
+  "b_falcon_1.wav",
+  "b_falcon_2.wav",
+  "b_falcon_3.wav"
+ ],
+ "b_golem": [
+  "b_golem_1.wav",
+  "b_golem_2.wav"
+ ],
+ "b_raven": [
+  "b_raven_1.wav",
+  "b_raven_2.wav"
+ ],
+ "b_wolf": [
+  "b_wolf_1.wav"
+ ],
+ "b_worm": [
+  "b_worm_1.wav",
+  "b_worm_2.wav"
+ ],
+ "heal_cast": [
+  "heal_cast_1.wav",
+  "heal_cast_2.wav"
+ ],
+ "chest_open": [
+  "chest_open_1.wav"
  ]
 }

@@ -12,6 +12,13 @@ var active := true
 var rank := 1
 var cooldown := 0.0               # active: steps until the next cast
 var casts := 0
+## What the picture shows of this ability while it lasts (fx_abilities.gd reads it every frame). Each is a dictionary
+## with at least `id`, `x`, `y` (its ground point) and `look`: "shot" (a hot head with light and wake, `h` art pixels
+## over the ground, size `s`), "field" (a restless light of the element on the ground, radius `r`, strength `k`),
+## "rock" (a ball of the element, radius `r`, turned by `spin`) or "" (nothing to see right now).
+var things: Array = []
+var next_thing := 1
+const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are running
 
 func setup(ability_id: int) -> void:
 	id = ability_id
@@ -61,7 +68,119 @@ func absorb(_sim, amount: float) -> float:
 func rows(_power: float, _a: int, _b: int) -> Array:
 	return []
 
+## The pictures of this ability (default: its things).
+func pictures() -> Array:
+	return things
+
 # ---------------------------------------------------------------- shared steps of the forms
+
+## A new thing of this ability; the oldest goes when too many run (fm_fx_add).
+func add_thing(t: Dictionary) -> Dictionary:
+	if things.size() >= THINGS_MAX:
+		things.remove_at(0)
+	t["id"] = next_thing
+	next_thing += 1
+	if not t.has("age"):
+		t["age"] = 0.0
+	things.append(t)
+	return t
+
+## Ages every thing by one step, lets `fn` move it and drops it once its time is up (fm_step).
+func run_things(sim, fn: Callable) -> void:
+	var i := things.size() - 1
+	while i >= 0:
+		var t: Dictionary = things[i]
+		t["age"] += U.DT
+		fn.call(sim, t)
+		if t["age"] >= t["dur"]:
+			things.remove_at(i)
+		i -= 1
+
+## Bosses are never pushed, frozen, thrown, stunned or eaten (boss_is_actor). The horde holds none yet: the bosses
+## come with package 3, and this is where they will answer true.
+static func boss(_H: Horde, _i: int) -> bool:
+	return false
+
+## The enemy with this id while it lives, else -1.
+static func alive(H: Horde, eid: int) -> int:
+	if eid <= 0:
+		return -1
+	var i := H.index_of(eid)
+	return i if i >= 0 and H.hp[i] > 0.0 else -1
+
+## A hit of this ability (spell_v2_hit): false when the enemy was dead already.
+func hit(sim, i: int, amount: float, dir: float) -> bool:
+	var H: Horde = sim.horde
+	if i < 0 or H.hp[i] <= 0.0:
+		return false
+	H.damage(sim, i, maxf(1.0, amount), kind(), dir)
+	return true
+
+## Enemies whose bodies lie within r of a ground point (spell_targets at y - 10).
+static func around(H: Horde, px: float, py: float, r: float) -> PackedInt32Array:
+	return H.in_radius(px, py - 10.0, r)
+
+## Enemies around a ground point, the strongest first: elites, then by life (fm_strong; a boss would lead).
+static func strong(H: Horde, px: float, py: float, r: float) -> Array:
+	var L: Array = []
+	for i in around(H, px, py, r):
+		L.append([(1.0e9 if H.is_elite(i) else 0.0) + H.hp[i], i])
+	L.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	var out: Array = []
+	for p in L:
+		out.append(p[1])
+	return out
+
+## The enemy in reach with the most others within `near`: the middle of the densest group; k: the k-th best (fm_dense).
+static func dense(H: Horde, px: float, py: float, r: float, near: float, k: int = 0) -> int:
+	var T := around(H, px, py, r)
+	var n := T.size()
+	if n == 0:
+		return -1
+	var L: Array = []
+	var stp := maxi(1, ceili(n / 14.0))
+	var i := 0
+	while i < n:
+		var e := T[i]
+		var c := 0
+		for j in n:
+			if U.pdist(H.x[e], H.y[e], H.x[T[j]], H.y[T[j]]) <= near:
+				c += 1
+		L.append([c, e])
+		i += stp
+	L.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	return L[mini(k, L.size() - 1)][1]
+
+## Up to n targets around a point within r, nearest first, the given one first (fm_targets_near).
+static func near_list(H: Horde, px: float, py: float, r: float, n: int, first: int) -> Array:
+	var out: Array = [first]
+	var L: Array = []
+	for i in H.count:
+		if H.hp[i] <= 0.0 or i == first or absf(H.x[i] - px) > r or absf(H.y[i] - py) > r:
+			continue
+		var d := U.pdist(px, py, H.x[i], H.y[i])
+		if d <= r:
+			L.append([d, i])
+	L.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	for p in L:
+		if out.size() >= n:
+			break
+		out.append(p[1])
+	return out
+
+## Heals the hero; returns what it healed (the picture shows it).
+func heal(sim, amount: float) -> float:
+	var hero: Hero = sim.hero
+	var h := clampf(amount, 0.0, hero.max_hp - hero.hp)
+	if h > 0.0:
+		hero.hp += h
+		sim.emit(tag("ab_heal", {"x": hero.x, "y": hero.y, "amount": h}))
+	return h
+
+## Is the ground point inside the play area and free of walls (a rolling stone, a thrown enemy stop there)?
+static func open(sim, px: float, py: float, r: float) -> bool:
+	var play: Rect2 = sim.map.play
+	return px > play.position.x + r and py > play.position.y + r and px < play.end.x - r and py < play.end.y - r and not sim.map.blocked(px, py, r)
 
 ## The nearest living enemy that is not taken yet and whose feet lie within reach of a point (fm_kt_next); -1 without.
 static func next_free(H: Horde, px: float, py: float, reach: float, taken: Array) -> int:

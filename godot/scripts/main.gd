@@ -131,8 +131,8 @@ func _physics_process(_dt: float) -> void:
 		sim.step(_input_state())
 		steps += 1
 		for e in sim.take_events():
-			if e["t"] == "enemy_death":
-				world.add_ghost(e)
+			if e["t"] == "enemy_death" and not e.get("eaten", false):
+				world.add_ghost(e)   # an eaten one leaves no body
 			if _on_events.has(e["t"]):
 				_frames_moment(e)
 			fx.handle(e)

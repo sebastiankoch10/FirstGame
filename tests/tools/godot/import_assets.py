@@ -53,7 +53,12 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
              "ui_click", "ui_hover", "ui_back", "e_dark_cast", "e_dark_hit", "e_ice_cast", "e_ice_hit", "e_earth_big",
              "e_wind_cast", "heartbeat",
              # package 2: lightning, ice, the forms Nova and Schild, the companion
-             "e_bolt_cast", "e_bolt_hit", "e_bolt_big", "e_ice_big", "f_nova", "f_schild", "b_moth"]
+             "e_bolt_cast", "e_bolt_hit", "e_bolt_big", "e_ice_big", "f_nova", "f_schild", "b_moth",
+             # the rest of package 2: every element with cast, hit and big step, every form, the creatures, healing
+             "e_steel_cast", "e_steel_hit", "e_steel_big", "e_wind_hit", "e_wind_big", "e_earth_cast", "e_earth_hit",
+             "e_light_cast", "e_light_hit", "e_light_big", "e_dark_big", "f_faecher", "f_strahl", "f_regen", "f_flaeche",
+             "f_wirbel", "f_welle", "f_beschwoerung", "b_cat", "b_dog", "b_falcon", "b_golem", "b_raven", "b_wolf", "b_worm",
+             "heal_cast", "chest_open"]
 
 # pieces of the K75 interface kit (sprites/spr_uk_*) and the ability icons the HUD shows; every frame becomes a PNG
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",

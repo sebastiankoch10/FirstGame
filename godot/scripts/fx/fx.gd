@@ -142,7 +142,8 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				var n := crowd("death")
 				var p := U.to3(e["x"], e["y"], sim.map.floor_h(e["x"], e["y"]) + 12.0)
-				burst("bone", p, 1.0 if n < 4 else 0.5)
+				if not e.get("eaten", false):
+					burst("bone", p, 1.0 if n < 4 else 0.5)
 				if e["kind"] == 1:
 					burst("ember", p, 0.35 if n < 4 else 0.15)
 				if e["elite"]:

@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 2: Form Geschoss in allen acht Fassungen
+- Nutzer: „mach alles hier in diesem Chat … auch die nachfolgenden“ (Rest von Paket 2 und folgende Pakete). Spürklinge, Eisblume, Donnerkeil, Rammwind, Walzstein, Pilgerlicht und Seelenfresser nach `scripts/form_geschoss` (`godot/scripts/sim/forms/form_geschoss.gd`); Werkzeugkasten aller Formen in `forms/form.gd`, `ability_data.gd` (`pierce`, `spread`), `horde.gd` (Wegstoßen, Frostsperre, Gefressene), `main.gd`, `fx.gd`.
+- Bild: `godot/scripts/fx/fx_abilities.gd` zeigt die Dinge aller Formen (Geschoss, Bodenlicht, Stein), Blitz vom Himmel, Aufschlag, Heilung; Klänge aller Elemente und Formen übernommen (`tests/tools/godot/import_assets.py`, `godot/assets/sfx/`).
+- Tests: neu `godot/tests/form_tests.gd` (Werte aller 80 aktiven und passiven Katalogeinträge, je Fähigkeit ihre Regel); Godot-Logik 283 PASS, Import PASS; Bilder im Hintergrund selbst durchgesehen; `visual-qa` am Ende von Paket 2.
+
 ### 2026-12-21 · Claude · K81 Godot: Skelette in Bildschirmauflösung
 - Nutzer: „die anderen Skelettmobs [sehen] auch ok aus, mach die einfach auch hd bildschirmauflösend“. `tests/tools/godot/import_assets.py` (`board_frames`, `_resized`, `_bled`) schneidet Späher und Wache aus den gemalten Tafeln in doppelter Größe; `godot/assets/figures/skeleton_scout.*`, `skeleton_guard.*` neu, `skeleton_warrior.*` gelöscht (ungenutzt); `godot/scripts/view/world_view.gd` (ganze Horde gemalt, `HORDE_BLADE` statt `HORDE_PAINTED`), `fx.gd`, `figure_batch.gd`.
 - [[DECISIONS]], [[Kampf & Begegnungen]] „Normale Gegner der Godot-Fassung“, [[Godot-Fassung]], [[Bugs & Ideen]] (Heldin einzige Pixelfigur), [[HANDOFF]].
@@ -115,40 +120,3 @@ updated: 2026-12-21
 ### 2026-12-19 · Claude · K73 Nachtrag · Weg nach unten auffindbar
 - Der offene Bogen zur nächsten Etage war im Spiel nicht zu finden (sah aus wie Kulisse, kein Hinweis). Jetzt: violettes Licht im Bogen, Pfeil am Bildrand mit „ABSTIEG“, Schrift „WEG NACH UNTEN“ auf dunkler Plakette, Ring beim Hineinstellen; Meldung nennt den Pfeil.
 - Dateien `scripts/map_events`, [[Karten & Etagen]], [[Bugs & Ideen]] (Vorschläge zum Spielgefühl).
-
-### 2026-12-18 · Claude · Absturz beim Zeichnen des Samurai behoben
-- Codex' offener Einbau der Kombo-Posen las in `player_body_draw` die Step-Lokalen `visual_action` und `visual_moving` („not set before reading it“). `Step_0` legt Aktion und Eingabe jetzt als `visual_action_now` / `input_moving` ab (vorbelegt in `player_artpack`); Codex' Zeilen in `player_looks` lesen diese (dort noch nicht committet).
-- Dateien `objects/ObjectPlayer/Step_0.gml`, `scripts/player_artpack`, `scripts/player_looks` (Codex' offene Zeilen), [[Charaktergrafik]].
-
-### 2026-12-18 · Claude · K75 Nachtrag · Einbruch der Bildrate ab dem ersten Kampf behoben
-- `uk_fill` (Füllung von Erfahrungs- und Bossleiste) schaltete die Mipmaps je Zeichnung aus und ein; der Runner entpackte dadurch zweimal je Bild die Texturseite `UI` (Horde: 630 ms je Bild, 1,6 FPS). Füllstreifen `spr_uk_fill` jetzt in `Default` ohne Mipmaps, kein Umschalten mehr: 32 ms je Bild, 33 statt 2405 `Texture flushed`.
-- Dateien `scripts/ui_kit`, `sprites/spr_uk_fill`, `tests/tools/ui/ui_kit_sprites.py`, [[Rendering & Pixelraster]], [[UI, HUD & Menüs]].
-
-### 2026-12-18 · Claude · K75 Aufräumen · Abschluss der Oberfläche
-- Ungenutzte alte Fläche `talent_frame_panel` entfernt; Reste in Codex-Dateien (`spell_ui_panel`, `spell_ui_layout`, `spell_variant_detail_draw`) warten auf dessen Commit. Befunde von visual-qa, die älter sind, in [[Bugs & Ideen]] K75.
-- Regressionstest klickt die erste Karte des neuen Stufenaufstiegs (`spell_choice_rect`) statt der alten Lage.
-- Dateien `scripts/talents`, `QA/tools/qa_regression_harness.gml`, [[Bugs & Ideen]], [[Roadmap & Vertical Slice]], `docs/HANDOFF.md`.
-
-### 2026-12-18 · Claude · K75 Paket 5 · Weltkarte, Testmodus, Review-Center nach Konzept C
-- Weltkarte über dem weichgezeichneten Spiel mit dunkler Kartenfläche und dunklem Nebel; Testmodus und Review-Center vor dem Szenenbild des Titels; Testraum-Menü, Schadensbox und Fähigkeitenliste in den Flächen von C. `mv3_panel` statt `spell_ui_panel`.
-- Dateien `world_map`, `boss_test_mode`, `test_room`, `review_center`, [[Weltkarte & Laufziele]], [[Boss-Testmodus]], [[Review-Center]], [[UI, HUD & Menüs]], [[Tests & QA]], [[Roadmap & Vertical Slice]].
-
-### 2026-12-18 · Claude · K75 Paket 4 · Pause und Laufende nach Konzept C
-- Pause mit fünf Reitern, Laufende, Kugelwahl, Ziehmenü und Talente im Titel nach Konzept C; dahinter das Spiel weichgezeichnet (`uk_backdrop_wanted` erweitert). Bausteine `mv3_*` zeichnen dunkle Flächen, neu `mv3_panel`; die alte Schriftleiter `ui_type` nimmt im GUI die Schnitte des Baukastens.
-- Zahlen der Menüs mit Dezimalkomma, Schadensbalken dunkler, Ziehmenü über der Elementkugel. Aufnahmen `pause-*`, `edrag`, `echoice`, `runend`, `map`, Titel `talents`, `testmode`, `review` in `uik75`.
-- Dateien `menu_v3`, `pause_tabs`, `ui_type`, `ui_kit`, `gameplay` (`round_menu_draw`), `element_choice`, `element_drag`, `equipment_ui`, `savegame`, `talent_v3`, `talent_tree_v4`, `damage_meter`, `spell_ui_v2`, `title_menu`, `ui_k75_harness.gml`, [[UI, HUD & Menüs]], [[Technische Architektur]], [[Elemente]], [[Spielstände & Titelmenü]], [[Tests & QA]], [[Roadmap & Vertical Slice]], [[DECISIONS]].
-
-### 2026-12-18 · Claude · K75 Paket 3 · Titel nach Konzept C
-- Titelmenü, Spielstände, Klassen- und Levelwahl, Einstellungen, Bestätigung, Abspann und Startbild nach Konzept C neu gezeichnet: Szenenbild `spr_uk_title` mit langsamer Fahrt, Menü links mit Bernsteinmarke, Karten und Tastenhinweise aus dem Baukasten, Maus über `uk_in`.
-- Baukasten: `uk_hints_w`, `uk_num` (Dezimalkomma), `uk_elem_col` (Farbe je Element, ersetzt `spell_choice_col`/`spell_choice_num`). Bilder der Oberfläche über `PICTURES` in `ui_kit_sprites.py`.
-- Dateien `title_menu`, `ui_kit`, `spell_ui_v2`, `ui_k75_harness.gml`, `tests/tools/ui/ui_kit_sprites.py`, `ui_kit_assets.py`, `sprites/spr_uk_title`, `FirstGame.yyp`, [[Spielstände & Titelmenü]], [[UI, HUD & Menüs]], [[Assets & Pipeline]], [[Tests & QA]], [[Roadmap & Vertical Slice]], [[DECISIONS]].
-
-### 2026-12-18 · Claude · K75 Paket 2 · Stufenaufstieg nach Konzept C
-- Stufenaufstieg, Truhe, Wahlrang und Fusion als Karten nach Konzept C: Symbol im Elementrahmen, neun Rangstufen, Text in passender Größe, Werte alt → neu, Wahl-Knopf, Leiste „Dein Build“. Wahl per Zahl, Pfeilen, Maus und Pad.
-- Dahinter das Spielbild weichgezeichnet und abgedunkelt (`uk_backdrop_*` in `render_present`), Symbole mit runder Maske (`uk_mask_*`). Schriften und Teile der Oberfläche laden beim Laufstart vor (erster Stufenaufstieg hakte sonst rund 300 ms).
-- Dateien `spell_ui_v2`, `ui_kit`, `render_pipeline`, `form_choices`, `ObjectController` Step und Draw GUI, `feature_harness.gml`, [[Spielablauf & Zustände]], `ui_k75_harness.gml`, [[UI, HUD & Menüs]], [[Technische Architektur]], [[Tests & QA]], [[Roadmap & Vertical Slice]], [[Bugs & Ideen]], [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-18 · Claude · K75 Paket 1 · Baukasten und HUD nach Konzept B
-- Wahl des Nutzers: HUD nach Konzept B, alle Menüs nach C. Baukasten der Oberfläche: Formen-Shader `sh_ui_shape`, neun SDF-Schriften unter OFL, 13 Teile `spr_uk_*` aus HTML gerendert, Bausteine für Text, Karten, Chips, Tasten, Balken.
-- HUD neu gebaut: Lebens- und Elementkugel, Steinplatte mit Fähigkeiten und Erfahrung, Bossleiste, Zeit, Minimap im Steinrahmen, Meldungen, Schadensmesser, Leben, Combo, Talenthinweis. Igor mit `/pf=` in allen Runnern, Aufnahme-Suite `uik75`.
-- Dateien `ui_kit`, `hud`, `gameplay_polish`, `map_markers`, `map_events`, `equipment`, `dragon_ultimate`, `world_progression`, `damage_meter`, `run_lives`, `combo_charges`, `talents`, `element_drag`, `boss_combat`, `sh_ui_shape`, `spr_uk_*`, `datafiles/fonts`, `tests/tools/ui/`, Runner, `effect_exceptions.json`, `feature_harness.gml`, `ui_k75_harness.gml`, [[UI, HUD & Menüs]], [[Visuelles Leitbild & Animation]], [[Technische Architektur]], [[Assets & Pipeline]], [[Tests & QA]], [[Karten & Etagen]], [[Effekt-Bestand]], [[Roadmap & Vertical Slice]], [[Bugs & Ideen]], [[DECISIONS]], [[HANDOFF]].

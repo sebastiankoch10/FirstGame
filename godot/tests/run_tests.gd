@@ -79,6 +79,7 @@ func _init() -> void:
 		test_counter()
 		test_progress()
 		load("res://tests/ability_tests.gd").new().run_all(self)
+		load("res://tests/form_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()
