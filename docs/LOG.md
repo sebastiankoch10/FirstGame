@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 20: Reaktionen und Fusion
+- Neu `godot/scripts/sim/reactions.gd`: Zustände der Elemente, alle 21 Reaktionen mit den Zahlen der Vorlage, Fusion (Angebot auf Rang 9, Ränge 1–9, Wahlränge 3/6/9); Daten aus `rx_pair` und `fmc_fusion_defs` per `tests/tools/godot/build_abilities.py` nach `godot/data/abilities.json`.
+- Angeschlossen in `horde.gd` (Zustand, Flucht, Würfe, Seelen), `forms/form.gd` (Haken in `dmg`), `abilities.gd`, `progress.gd`, `hero.gd`, `sim.gd`; Bild und Ton in `fx/fx_abilities.gd`, `view/world_view.gd`, `ui/hud.gd`, `ui/screens.gd`.
+- Tests `godot/tests/reaction_tests.gd` (63 Prüfungen). Paket 2 damit gebaut; Doku in `Systeme/Godot-Fassung.md`, Roadmap, Bugs & Ideen.
+
 ### 2026-12-21 · Claude · K81 Paket 3 ohne Musterboss und ohne Halt
 - Nutzer: alle Bosse der Reihe nach, kein Halt nach dem ersten; einziger Halt noch der Entwurf des Talentnetzes. Roadmap K81 (Zeile 3, Halte, „Was der Spieler sieht“), `DECISIONS.md`, HANDOFF, `AGENTS.md` (Halte).
 

@@ -216,6 +216,9 @@ func handle(e: Dictionary) -> bool:
 	if t == "enemy_death":
 		_death(e)
 		return false
+	if t.begins_with("rx_"):
+		_reaction(e)
+		return true
 	if not t.begins_with("ab_"):
 		return false
 	var S := look(e["el"])
@@ -403,6 +406,115 @@ func handle(e: Dictionary) -> bool:
 				fx.burst(S["grain"], p, 0.2)
 				fx.glow(p, S["hot"], 4.0, 0.2, 0.55, 0.07)
 	return true
+
+## Reactions (scripts/reactions): the ignition bursts out of the body in the colour of its state, the reaction itself
+## is shown with the pieces of the abilities in the colours of its elements (sounds as rx_contact). First pictures of
+## Claude; the drawn forms of the reactions are still missing (Bugs & Ideen).
+func _reaction(e: Dictionary) -> void:
+	var t: String = e["t"]
+	var S := look(e["el"]) if e.has("el") else look(e["b"])
+	var on := fx.enabled
+	match t:
+		"rx_ignite":
+			if fx.crowd("rx_ignite") < 3:
+				fx.audio.play(S["hit"], 0.6)
+			if on:
+				var p := _at(e["x"], e["y"], 46.0 if e["big"] else 20.0)
+				fx.glow(p, S["core"], 7.0, 0.12, 0.6, 0.08)
+				if fx.crowd("rx_ignite_fx") < 5:
+					fx.burst(S["spark"], p, 0.45)
+		"rx_react":
+			if on:
+				fx.glow(_at(e["x"], e["y"], 60.0 if e["big"] else 24.0), S["light"], 4.0, 0.15, 0.6, 0.1)
+		"rx_fire":
+			_rx_fire(e)
+		"rx_bolt":
+			fx.audio.play(S["hit"], 0.5)
+			if on:
+				var to := _at(e["x"], e["y"], CHEST_H)
+				var top := _at(e["cx"], e["cy"], 165.0)
+				fx.bolt(top, to, S["body"], 2.2, 0.16, 0.5, 0.18, e["lead"])
+		"rx_bolt_hit", "rx_strike", "rx_soul":
+			if on and fx.crowd("rx_hit") < 4:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p, S["core"], 6.0, 0.14, 0.5, 0.08)
+				fx.burst(S["spark"], p, 0.3)
+		"rx_tick":
+			if on and fx.crowd("pulse") < 3:
+				_pulse({"x": e["x"], "y": e["y"], "r": e["r"], "kind": "flare"}, S)
+		"rx_land":
+			fx.audio.play(S["hit"], 0.6)
+			fx.rig.add_trauma(0.12)
+			if on:
+				fx.burst(S["grain"], _at(e["x"], e["y"], 4.0), 0.6)
+				ground(S, e["x"], e["y"], 1.6, 0.7)
+		"rx_shatter":
+			fx.audio.play(S["big"], 0.9)
+			fx.rig.add_trauma(0.24)
+			if on:
+				_nova({"x": e["x"], "y": e["y"], "radius": e["r"], "big": true}, S)
+		"rx_heal":
+			fx.audio.play("heal_cast", 0.4)
+			if on and fx.crowd("heal") < 3:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p, S["light"], 3.0, 0.3, 0.9, 0.16)
+				fx.burst(S["grain"], p, 0.3)
+		"rx_fusion":
+			fx.audio.play("spell_upgrade", 1.0)
+			if on:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p, S["light"], 7.0, 0.4, 1.6, 0.2)
+				fx.flash(p, look(e["el2"])["main"], 6.0, 7.0, 0.35)
+				fx.burst(S["spark"], p, 0.8)
+		"rx_link":
+			if on:
+				fx.bolt(_at(e["x"], e["y"], CHEST_H), _at(e["bx"], e["by"], CHEST_H), S["body"], 1.8, 0.1, 0.3, 0.16)
+
+## The moment a reaction goes off, by what it does: a burst, a ring over the ground, strokes to its targets.
+func _rx_fire(e: Dictionary) -> void:
+	var k: String = e["key"]
+	var A := look(e["a"])
+	var B := look(e["b"])
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var r: float = e["r"]
+	var dry := sim.map.is_dry(x, y)
+	var on := fx.enabled
+	var pts: PackedVector2Array = e["points"]
+	match k:
+		"0_2", "1_2", "4_6":
+			fx.audio.play(A["big"], 0.9)
+			fx.rig.add_trauma(0.28)
+			if on:
+				_burst({"x": x, "y": y, "radius": r, "dry": dry, "big": k != "1_2"}, A if k != "4_6" else look(4))
+		"1_4", "2_4", "2_6":
+			fx.audio.play(B["big"], 0.9)
+			fx.rig.add_trauma(0.22)
+			if on:
+				_nova({"x": x, "y": y, "radius": r, "big": true}, look(1) if k == "1_4" else (look(2) if k == "2_4" else look(6)))
+		"1_5", "2_5":
+			var L := look(5) if k == "1_5" else look(2)
+			fx.audio.play(L["big"], 0.8)
+			if on:
+				if k == "1_5":
+					_chain({"points": pts, "x": x, "y": y, "big": false, "forks": []}, L)
+				else:
+					for p in pts:
+						_sky({"x": p.x, "y": p.y, "radius": 0.0}, L)
+		"0_5", "3_5":
+			fx.audio.play("heal_cast", 0.6)
+			if on:
+				var p := _at(x, y, CHEST_H)
+				fx.glow(p, look(5)["light"], 6.0, 0.3, 1.2, 0.16)
+				fx.burst(look(5)["spark"], p, 0.6)
+		_:
+			fx.audio.play(A["cast"], 0.7)
+			if on:
+				var p := _at(x, y, CHEST_H)
+				fx.glow(p, A["core"], 6.0, 0.2, 0.8, 0.1)
+				fx.flash(p, B["body"], 6.0, 5.0, 0.2)
+				if r > 0.0:
+					fx.wash(x, y, r * 0.15, r, 0.22, B["body"], 1.0, 0.16, 0.05, 0.25)
 
 ## Who falls to an element leaves a little of it: splinters of ice, a last crackle (fire: embers, in fx.gd).
 func _death(e: Dictionary) -> void:
@@ -827,36 +939,13 @@ func frame(dt: float) -> void:
 func _things() -> void:
 	var seen := {}
 	if fx.enabled:
-		for f in sim.abilities.active + sim.abilities.passive:
+		for f in sim.abilities.active + sim.abilities.passive + sim.reactions.fused:
 			var S := look(f.el)
 			for t in f.pictures() + Fields.pictures(f):
-				var lk: String = t.get("look", "shot")
-				if lk == "":
-					continue
-				var id := "%d:%d" % [f.id, t["id"]]
-				seen[id] = true
-				if not shots.has(id):
-					shots[id] = _set_new(lk, S)
-				var b: Dictionary = shots[id]
-				match lk:
-					"field":
-						_field(b, S, t)
-					"rock":
-						_rock(b, S, t)
-					"blades":
-						_blades(b, S, t)
-					"links":
-						_links(b, S, t)
-					"spokes":
-						_spokes(b, S, t)
-					"ring":
-						_ring(b, S, t)
-					"dots":
-						_dots(b, S, t)
-					"front":
-						_front(b, S, t)
-					_:
-						_shot(b, t)
+				_show(seen, "%d:%d" % [f.id, t["id"]], S, t)
+		# what the reactions leave: each picture carries the element of its matter
+		for t in sim.reactions.pictures(sim):
+			_show(seen, "rx:%d" % t["id"], look(t["el"]), t)
 	for id in shots.keys():
 		if not seen.has(id):
 			var b: Dictionary = shots[id]
@@ -869,6 +958,34 @@ func _things() -> void:
 				n.visible = false
 			(_shot_pool[b["pool"]] as Array).append(b)
 			shots.erase(id)
+
+func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary) -> void:
+	var lk: String = t.get("look", "shot")
+	if lk == "":
+		return
+	seen[id] = true
+	if not shots.has(id):
+		shots[id] = _set_new(lk, S)
+	var b: Dictionary = shots[id]
+	match lk:
+		"field":
+			_field(b, S, t)
+		"rock":
+			_rock(b, S, t)
+		"blades":
+			_blades(b, S, t)
+		"links":
+			_links(b, S, t)
+		"spokes":
+			_spokes(b, S, t)
+		"ring":
+			_ring(b, S, t)
+		"dots":
+			_dots(b, S, t)
+		"front":
+			_front(b, S, t)
+		_:
+			_shot(b, t)
 
 func _shot(b: Dictionary, t: Dictionary) -> void:
 	var p := _at(t["x"], t["y"], t.get("h", SHOT_H))

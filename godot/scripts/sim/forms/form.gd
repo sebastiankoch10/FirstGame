@@ -24,6 +24,8 @@ var picks := {}
 var heal_t := -9.0                # f_heal: when the last hit healed
 var fields: Array = []            # the small fields of the choice ranks (Fields, spell_fields)
 var shards := {}                  # Splitter, Zersplittern: enemy id -> [second until which it bursts at its death, damage]
+var fused := 0                    # a fusion (Reactions.take): the id of the partner that went into it, 0 none
+var frank := 0                    # the rank of that fusion, 1-9
 var _flags := {}
 var _flags_rank := -1
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
@@ -286,12 +288,14 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 	return true
 
 ## Every blow of this ability on an enemy goes here: the changes of the choice ranks of its form (fmc_factor before,
-## fmc_hit after: more damage, against elites, low life, double hits, slowing, healing), then the horde.
+## fmc_hit after: more damage, against elites, low life, double hits, slowing, healing), then the horde; the blow
+## leaves its element or sets a reaction off (rx_mark, rx_fused_hit).
 func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")
 	if _flags.is_empty():
 		H.damage(sim, i, amount, kind(), dir)
+		sim.reactions.hit(sim, i, self, H.last_actual)
 		return
 	var C := AbilityData.choice_cfg()
 	var f := 1.0
@@ -304,11 +308,13 @@ func dmg(sim, i: int, amount: float, dir: float) -> void:
 	if _flags.has("f_crit") and sim.rng.randf() < C["crit_chance"]:
 		f *= 2.0
 	H.damage(sim, i, amount * f, kind(), dir)
+	var actual := H.last_actual
 	if _flags.has("f_slow") and not boss(H, i):
 		slow(H, i, C["slow_frames"], C["slow_factor"])
 	if _flags.has("f_heal") and sim.time - heal_t >= C["heal_gap"] and sim.hero.hp > 0.0 and sim.hero.hp < sim.hero.max_hp:
 		heal_t = sim.time
 		heal(sim, maxf(1.0, sim.hero.max_hp * C["heal_part"]))
+	sim.reactions.hit(sim, i, self, actual)   # after the slowing of the choice, as fmc_hit before rx_mark
 
 ## Strikes everyone round a ground point (spell_v2_area); how many it struck.
 func area(sim, px: float, py: float, r: float, amount: float) -> int:

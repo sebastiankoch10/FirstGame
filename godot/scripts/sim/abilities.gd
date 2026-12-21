@@ -19,6 +19,7 @@ var rng := 1                      # the offers have a random sequence of their o
 var echoes: Array = []            # f_echo: [seconds waited, form, values at half damage]
 var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
 var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
+var rx: Reactions                 # the reactions and fusions of the run (Sim sets it): the partners of the fusions cast too
 
 func setup(seed_value: int) -> void:
 	rng = 1 + (absi(seed_value) * 7919) % (RNG_MOD - 1)
@@ -68,7 +69,14 @@ func find(id: int) -> Form:
 	for f in passive:
 		if f.id == id:
 			return f
+	for f in _fused():
+		if f.id == id:
+			return f
 	return null
+
+## The partners of the fusions: they left the bar and go on casting (rx.fused).
+func _fused() -> Array:
+	return [] if rx == null else rx.fused
 
 func rank_of(id: int) -> int:
 	var f := find(id)
@@ -83,12 +91,16 @@ static func pool() -> Array[int]:
 	out.sort()
 	return out
 
-## The learned ability of a form ("geschoss", "schild", ...), null without one.
+## The learned ability of a form ("geschoss", "schild", ...), null without one; the partner of a fusion counts, so its
+## form is never offered again (fm_entry_of_form).
 func of_form(key: String) -> Form:
 	for f in active:
 		if f.key == key:
 			return f
 	for f in passive:
+		if f.key == key:
+			return f
+	for f in _fused():
 		if f.key == key:
 			return f
 	return null
@@ -137,6 +149,8 @@ func give_element(sim, f: Form, el: int) -> Form:
 	nf.ranked(sim, 0)
 	if nf.active:
 		nf.cooldown = minf(f.cooldown, float(nf.values(sim)["cooldown"]))
+	nf.fused = f.fused                 # a fusion stays with its ability
+	nf.frank = f.frank
 	sim.emit(nf.tag("ab_element", {"title": nf.title(), "from": f.id, "old": f.el, "x": sim.hero.x, "y": sim.hero.y}))
 	return nf
 
@@ -231,6 +245,8 @@ func offers(level: int, source: String = "levelup") -> Array:
 			upgrades.append(o)
 		else:
 			fresh.append(o)
+	if rx != null:
+		upgrades.append_array(rx.rank_offers(self))   # the next rank of a fusion counts as an upgrade (fmc_fusion_offers)
 	var options: Array = []
 	if source == "levelup" and level <= int(AbilityData.rule("early_offers")) + 1:
 		for k in 2:
@@ -243,6 +259,14 @@ func offers(level: int, source: String = "levelup") -> Array:
 	while options.size() < 3 and upgrades.size() + fresh.size() > 0:
 		var use_upgrade := upgrades.size() > 0 and (fresh.size() == 0 or _random(100) < 65)
 		options.append(_draw(upgrades if use_upgrade else fresh))
+	# a possible fusion always takes a card (rx_offers); a gift ("Gabe") needs the talents (package 4)
+	var fus: Array = [] if rx == null else rx.offers(self)
+	if fus.size() > 0:
+		var pick: Dictionary = fus[_random(fus.size())]
+		if options.size() >= 3:
+			options[2] = pick
+		else:
+			options.append(pick)
 	if active.is_empty() and options.size() > 0:
 		var has_active := false
 		for o in options:
@@ -264,6 +288,8 @@ func offers(level: int, source: String = "levelup") -> Array:
 
 ## The card of an option: what the next rank is and what it changes.
 func card(sim, o: Dictionary) -> Dictionary:
+	if o.has("type"):
+		return rx.card(sim, o)
 	var id: int = o["id"]
 	if id == INFO:
 		return {"id": INFO, "title": "Build vollstaendig", "rank": AbilityData.MAX_RANK, "new": false, "info": true,
@@ -296,7 +322,8 @@ func variant_cards(id: int, r: int) -> Array:
 	return out
 
 func step(sim) -> void:
-	for f in active:
+	var casters: Array = active if rx == null or rx.fused.is_empty() else active + rx.fused
+	for f in casters:
 		f.cooldown = maxf(0.0, f.cooldown - 1.0)
 		if enabled and f.cooldown <= 0.0:
 			var v: Dictionary = f.values(sim)
@@ -309,7 +336,7 @@ func step(sim) -> void:
 	if enabled:
 		for f in passive:
 			f.step(sim)
-	for f in active + passive:
+	for f in casters + passive:
 		if not f.fields.is_empty():
 			Fields.step(sim, f)
 		if not f.shards.is_empty():
@@ -336,7 +363,7 @@ func _echo_step(sim) -> void:
 			continue
 		echoes.remove_at(k)
 		var f: Form = e[1]
-		if enabled and sim.hero.hp > 0.0 and active.has(f):
+		if enabled and sim.hero.hp > 0.0 and (active.has(f) or _fused().has(f)):
 			f.cast(sim, e[2])
 
 ## A hit on the hero after armour: the shell of the form Schild takes first, the Blitzwiesel answers, then the form
@@ -385,6 +412,8 @@ func taken_factor(sim) -> float:
 	if enabled:
 		for f in passive:
 			k *= f.taken_factor(sim)
+	if rx != null:
+		k *= rx.taken(sim)               # Finsternis (rx_damage_taken)
 	return k
 
 ## A shot of enemy `src` reaches her with `amount` damage: true when an ability takes it.
@@ -405,6 +434,8 @@ func state() -> Array:
 		out.append([f.id, f.rank, f.cooldown, f.casts])
 	for f in passive:
 		out.append([f.id, f.rank, f.casts])
+	for f in _fused():
+		out.append([f.id, f.rank, f.cooldown, f.casts])
 	out.append(picks.duplicate(true))
 	out.append(echoes.size())
 	return out

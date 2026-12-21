@@ -131,8 +131,24 @@ var curse_by := PackedInt32Array()        # the ability of that curse (fm_reap_s
 var hex_until := PackedFloat32Array()     # second of the run until which a hex lies on it: it takes a fifth more damage (curse_until)
 var mark_until := PackedFloat32Array()    # second of the run until which a mark of light lies on it: 15 % more damage (mark_until)
 var weak_until := PackedFloat32Array()    # second of the run until which it is weakened: its touch does 30 % less (weak_until)
+## Reactions (Reactions, scripts/reactions): the element a hit of an ability left on it (-1 none) and until when it
+## holds; when it last reacted to an ability and to a fusion; fear of a Spuk (until, from where); a throw of a
+## Sandhose; soul burn (1) and soul frost (2) that act at its death.
+var rx_el := PackedInt32Array()
+var soul := PackedInt32Array()
+var rx_until := PackedFloat32Array()
+var rx_spell_t := PackedFloat32Array()
+var rx_fuse_t := PackedFloat32Array()
+var fear_until := PackedFloat32Array()
+var fear_x := PackedFloat32Array()
+var fear_y := PackedFloat32Array()
+var hurl_until := PackedFloat32Array()
+## The amount of the last hit after its factors and before the life (apply_attack_damage: actual_damage).
+var last_actual := 0.0
 ## Who died under a curse in the last step: {by, x, y}. The abilities read it in the step after (fm_on_death).
 var fallen: Array = []
+## Who died with soul burn or soul frost in the last step: {x, y, soul, dps}. The reactions read it (rx_on_death).
+var souls: Array = []
 ## Where every enemy died in the last step (fm_on_death: a fire of the Flaechenbrand spreads there).
 var died: Array = []
 var died_ids := PackedInt32Array()      # and who it was, in the same order (a raven of the Nachtraben)
@@ -169,10 +185,11 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
-		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until]
+		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
+		fear_until, fear_x, fear_y, hurl_until]
 
 func _add() -> int:
 	var i := count
@@ -193,6 +210,7 @@ func _add() -> int:
 	facing[i] = 270.0
 	hitstop[i] = -1.0
 	nav_dir[i] = -1.0
+	rx_el[i] = -1
 	return i
 
 func _remove(i: int) -> void:
@@ -348,6 +366,7 @@ func look(hero_x: float, hero_y: float) -> void:
 ## Damage to enemy i (apply_attack_damage, hit_reaction). kind: 0 blade, else element + 1 (1 fire, 2 ice, ...). dir: direction the blow travels in.
 ## weapon: a hit of the Samurai's blade (every one of them is heavy and staggers). Returns what reached its life.
 func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = false) -> float:
+	last_actual = 0.0
 	if hp[i] <= 0.0 or amount <= 0.0:
 		return 0.0
 	var elite := flags[i] & F_ELITE != 0
@@ -375,6 +394,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 			actual -= take
 			if E["shield"] <= 0.0:
 				sim.emit({"t": "shield_break", "x": x[i], "y": y[i]})
+	last_actual = actual
 	var before := hp[i]
 	hp[i] = maxf(0.0, before - actual)
 	var dealt := before - hp[i]
@@ -397,6 +417,8 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	if dealt > 0.0:
 		sim.emit({"t": "enemy_hit", "id": ids[i], "x": x[i], "y": y[i], "amount": dealt, "kind": kd, "dir": dir, "dead": hp[i] <= 0.0,
 			"top": maxf(45.0, 40.0 * scale[i] * BASE_TOP[kind[i]] + 6.0)})
+	if weapon:
+		sim.reactions.weapon_hit(sim, i)        # Lichtschwingen: her blade marks with light (rx_weapon_hit)
 	return dealt
 
 ## How far above the feet numbers and life bar start, relative to the warrior (the sheets differ in height).
@@ -458,6 +480,7 @@ func _deaths(sim) -> void:
 	fallen.clear()
 	died.clear()
 	died_ids.clear()
+	souls.clear()
 	var i := count - 1
 	while i >= 0:
 		if hp[i] <= 0.0:
@@ -465,6 +488,8 @@ func _deaths(sim) -> void:
 			died_ids.append(ids[i])
 			if curse_by[i] != 0 and curse_until[i] >= sim.time:
 				fallen.append({"by": curse_by[i], "x": x[i], "y": y[i]})
+			if soul[i] != 0:
+				souls.append({"x": x[i], "y": y[i], "soul": soul[i], "dps": burn_dps[i]})
 			var elite := flags[i] & F_ELITE != 0
 			sim.emit({"t": "enemy_death", "x": x[i], "y": y[i], "dir": last_dir[i], "kind": last_kind[i], "facing": facing[i],
 				"burning": burn_time[i] > 0.0, "who": kind[i], "elite": elite, "scale": scale[i], "eaten": flags[i] & F_EATEN != 0})
@@ -506,7 +531,10 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 	var py := y[i]
 	var rad := atan2(py - hy, hx - px)          # the direction to the hero (GameMaker: y grows to the south)
 	var lured := false
-	if not lures.is_empty() and flags[i] & F_ELITE == 0:
+	if fear_until[i] > sim.time and flags[i] & F_ELITE == 0:
+		rad = atan2(fear_y[i] - py, px - fear_x[i])  # a Spuk: away from where it howled (rx_enemy_goal)
+		lured = true
+	elif not lures.is_empty() and flags[i] & F_ELITE == 0:
 		for g in lures:
 			if absf(px - g.x) < g.z and absf(py - g.y) < g.z and U.pdist(px, py, g.x, g.y) < g.z:
 				rad = atan2(py - g.y, g.x - px)       # an Eisenwaechter: it goes for that instead (spell_enemy_goal)

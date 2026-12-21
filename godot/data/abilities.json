@@ -1839,6 +1839,711 @@
    "fus_chain_r": 160
   }
  },
+ "reactions": {
+  "pairs": {
+   "0_1": {
+    "name": "Dampf",
+    "text": "Wolke, bremst und schadet."
+   },
+   "0_2": {
+    "name": "Ueberladung",
+    "text": "Explodiert, trifft Nachbarn."
+   },
+   "1_2": {
+    "name": "Splitter",
+    "text": "Zerspringt, Splitter fliegen."
+   },
+   "0_3": {
+    "name": "Feuersturm",
+    "text": "Feuertornado zieht durch."
+   },
+   "1_3": {
+    "name": "Blizzard",
+    "text": "Schneesturm wandert, bremst."
+   },
+   "2_3": {
+    "name": "Gewitterwolke",
+    "text": "Wolke folgt dir, wirft Blitze."
+   },
+   "0_4": {
+    "name": "Magma",
+    "text": "Boden wird zu Lava."
+   },
+   "1_4": {
+    "name": "Gletscher",
+    "text": "Eisstacheln halten fest."
+   },
+   "2_4": {
+    "name": "Erdung",
+    "text": "Ring betaeubt kurz."
+   },
+   "0_5": {
+    "name": "Sonnenfeuer",
+    "text": "Brand heilt dich."
+   },
+   "1_5": {
+    "name": "Prisma",
+    "text": "Strahl bricht sich dreifach."
+   },
+   "2_5": {
+    "name": "Richtspruch",
+    "text": "Blitz auf alle Markierten."
+   },
+   "0_6": {
+    "name": "Seelenbrand",
+    "text": "Schwarze Flammen springen beim Tod ueber."
+   },
+   "1_6": {
+    "name": "Seelenfrost",
+    "text": "Gefrorene kaempfen fuer dich."
+   },
+   "2_6": {
+    "name": "Leerenblitz",
+    "text": "Zieht Gegner zusammen."
+   },
+   "3_4": {
+    "name": "Sandhose",
+    "text": "Schleudert Gegner in ihre Nachbarn."
+   },
+   "3_5": {
+    "name": "Lichtschwingen",
+    "text": "Du wirst schneller, Treffer markieren."
+   },
+   "3_6": {
+    "name": "Spuk",
+    "text": "Gegner in der Naehe fliehen."
+   },
+   "4_5": {
+    "name": "Bergkristall",
+    "text": "Lockt Gegner, zerspringt in Licht."
+   },
+   "4_6": {
+    "name": "Erdgrab",
+    "text": "Verschlingt schwer verletzte Gegner."
+   },
+   "5_6": {
+    "name": "Finsternis",
+    "text": "Gegner nehmen mehr, du weniger Schaden."
+   }
+  },
+  "fusion": {
+   "0_1": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "0_2": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "1_2": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "0_3": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "1_3": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "2_3": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "0_4": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "1_4": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "2_4": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "0_5": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "1_5": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "2_5": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "0_6": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "1_6": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "2_6": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "3_4": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "3_5": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "3_6": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "4_5": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "4_6": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "5_6": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   }
+  },
+  "times": {
+   "ignite_dur": 0.36,
+   "hold_io": 0.32,
+   "spell_gap": 1.5,
+   "spell_queue": 40
+  }
+ },
  "catalog": {
   "101": {
    "id": 101,

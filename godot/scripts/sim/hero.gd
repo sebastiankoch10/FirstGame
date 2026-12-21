@@ -124,6 +124,7 @@ func step(sim, inp: Dictionary) -> void:
 	var my: float = inp.get("my", 0.0)
 	moving = mx != 0.0 or my != 0.0
 	var dir := U.pdir(0, 0, mx, my) if moving else facing
+	var mk: float = sim.reactions.move_factor(sim)       # Lichtschwingen (spell_move_factor)
 	if moving:
 		facing = dir
 	# on the ground the roll cuts the recovery after a landing or a slide; in the air it stays blocked
@@ -156,7 +157,7 @@ func step(sim, inp: Dictionary) -> void:
 			mobility_cooldown = maxf(mobility_cooldown, LANDING_RECOVERY)
 	elif motion == GROUNDED:
 		if moving:
-			var amount := MOVE_SPEED * clampf(inp.get("amount", 1.0), 0.0, 1.0)
+			var amount := MOVE_SPEED * mk * clampf(inp.get("amount", 1.0), 0.0, 1.0)
 			x += U.ldx(amount, dir)
 			y += U.ldy(amount, dir)
 			_horde_block(sim, sx, sy)
@@ -165,7 +166,7 @@ func step(sim, inp: Dictionary) -> void:
 		jump_time += dt
 		if moving:
 			jump_direction = dir
-		var leap := MOVE_SPEED * 1.25
+		var leap := MOVE_SPEED * mk * 1.25
 		x += U.ldx(leap, jump_direction)
 		y += U.ldy(leap, jump_direction)
 		var p := clampf(jump_time / JUMP_DURATION, 0.0, 1.0)
@@ -187,8 +188,8 @@ func step(sim, inp: Dictionary) -> void:
 			sim.emit({"t": "land", "x": x, "y": y})
 	elif motion == DIVING:
 		dive_time += dt
-		x += U.ldx(MOVE_SPEED * 1.5, dive_direction)
-		y += U.ldy(MOVE_SPEED * 1.5, dive_direction)
+		x += U.ldx(MOVE_SPEED * mk * 1.5, dive_direction)
+		y += U.ldy(MOVE_SPEED * mk * 1.5, dive_direction)
 		jump_height = lerpf(dive_start_height, 0.0, clampf(dive_time / DIVE_DURATION, 0.0, 1.0))
 		if dive_time >= DIVE_DURATION:
 			jump_height = 0.0

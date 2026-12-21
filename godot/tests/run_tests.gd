@@ -85,6 +85,7 @@ func _init() -> void:
 		Form.rules_test = false
 		load("res://tests/element_tests.gd").new().run_all(self)
 		load("res://tests/choice_tests.gd").new().run_all(self)
+		load("res://tests/reaction_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

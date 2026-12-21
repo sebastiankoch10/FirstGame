@@ -174,6 +174,37 @@ def choice_rows(text, func):
     return out
 
 
+def reactions():
+    """The reactions of two elements (rx_pair: name and card line of the 21 pairs), the rows of their fusions
+    (fmc_fusion_defs: ranks 3, 6 and 9 by the pattern of the pair) and the times of scripts/reactions (RX_*)."""
+    rx = gml("reactions")
+    pairs = {k: {"name": n, "text": t} for k, n, t in
+             re.findall(r'T\[\$ "(\d_\d)"\]=\{name:"([^"]*)",text:"([^"]*)"\};', body(rx, "rx_pair"))}
+    if len(pairs) != 21:
+        sys.exit(f"build_abilities: rx_pair: 21 pairs expected, found {len(pairs)}")
+    b = body(gml("form_choices"), "fmc_fusion_defs")
+    consts = dict(re.findall(r'\b([A-Z]{2,})="([^"]*)"', b))
+
+    def arg(s):
+        s = s.strip()
+        return s[1:-1] if s.startswith('"') else consts[s]
+    patterns = {m.group(1): [[arg(a) for a in split_top(r)] for r in re.findall(r"R\(([^)]*)\)", m.group(2))]
+                for m in re.finditer(r"var (\w+)=\[(R\(.*?\)(?:,R\(.*?\))*)\];", b)}
+    keys = [k.strip() for k in split_top(need(r"var K=\[(.*?)\];", b, "fmc_fusion_defs keys", re.S).group(1))]
+    fusion = {}
+    for i in range(0, len(keys), 2):
+        rows = patterns[keys[i + 1]]
+        if len(rows) != 3 or any(len(r) != 6 for r in rows):
+            sys.exit(f"build_abilities: fusion rows of {keys[i]}: three rows of six expected")
+        fusion[keys[i].strip('"')] = {"pattern": keys[i + 1], "rows": rows}
+    if set(fusion) != set(pairs):
+        sys.exit("build_abilities: fmc_fusion_defs and rx_pair name different pairs")
+    times = {n.lower(): num(v) for n, v in re.findall(r"#macro RX_(IGNITE_DUR|HOLD_IO|SPELL_GAP|SPELL_QUEUE) ([\d.]+)", rx)}
+    if len(times) != 4:
+        sys.exit("build_abilities: RX_IGNITE_DUR, RX_HOLD_IO, RX_SPELL_GAP, RX_SPELL_QUEUE expected")
+    return {"pairs": pairs, "fusion": fusion, "times": times}
+
+
 def active_values(d, lv, pw, balance):
     """spell_v2_values of scripts/spell_v2 without talents, equipment and choice ranks."""
     sid = d["id"]
@@ -250,6 +281,8 @@ def main():
         # choice ranks 3, 6 and 9: rows of the forms (K72) and of the abilities with rows of their own, numbers of fmc_config
         "choices": {"forms": choice_rows(gml("form_choices"), "fmc_form_defs"), "own": choice_rows(gml("spell_variants"), "spell_variant_defs"),
                     "cfg": struct(need(r"static c=\{(.*?)\};", body(gml("form_choices"), "fmc_config"), "fmc_config", re.S).group(1))},
+        # reactions of two elements and the choice rows of their fusions (scripts/reactions, fmc_fusion_defs)
+        "reactions": reactions(),
         "catalog": entries,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

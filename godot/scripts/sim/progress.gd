@@ -211,14 +211,20 @@ func choose(sim, k: int) -> bool:
 	if choice.is_empty() or k < 0 or k >= choice.size():
 		return false
 	var c: Dictionary = choice[k]
+	var ty: String = c.get("type", "")
 	if c.get("variants", false):
-		choice = sim.abilities.variant_cards(c["id"], c["rank"])
+		choice = sim.reactions.variant_cards(sim, c) if ty == "fusionrank" else sim.abilities.variant_cards(c["id"], c["rank"])
 		choice_age = 0.0
 		sim.emit({"t": "choice_variant", "title": c["title"], "rank": c["rank"]})
 		return true
-	sim.abilities.learn(sim, c["id"])
-	if c.has("variant"):
-		sim.abilities.set_pick(c["id"], c["rank"], c["variant"])
+	if ty == "fusion":
+		sim.reactions.take(sim, c)                  # rx_take
+	elif ty == "fusionrank":
+		sim.reactions.rank_up(sim, c)               # fmc_fusion_take, with its choice
+	else:
+		sim.abilities.learn(sim, c["id"])
+		if c.has("variant"):
+			sim.abilities.set_pick(c["id"], c["rank"], c["variant"])
 	choice = []
 	if choice_source == "levelup":
 		next_level_time = sim.time + MIN_GAP

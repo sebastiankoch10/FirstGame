@@ -344,6 +344,10 @@ func _horde(dt: float, nb: int) -> int:
 		var tint := Color(1, 1, 1, 0)
 		if H.frozen[i] > 0.0:
 			tint = Color(0.62, 0.92, 1.4, 0)
+		elif H.rx_el[i] >= 0 and H.rx_until[i] > sim.time:
+			# the state a hit of an ability left: the next element sets its reaction off (rx_status_el); it breathes softly
+			var c: Color = _rx_tint(H.rx_el[i])
+			tint = Color(1, 1, 1, 0).lerp(c, 0.75 + 0.25 * sin(time * 5.0 + H.ids[i]))
 		elif H.burn_time[i] > 0.0:
 			tint = Color(1.25, 0.9, 0.7, 0)
 		elif H.slow_time[i] > 0.0:
@@ -378,6 +382,16 @@ func _horde(dt: float, nb: int) -> int:
 	for b in batches:
 		b.end()
 	return nb
+
+var _rx_tints: Array = []
+
+## Tint of the body for the state of element el: its light colour, lifted so the figure keeps its drawing.
+func _rx_tint(el: int) -> Color:
+	if _rx_tints.is_empty():
+		for e in Elements.COUNT:
+			var c: Color = AbilityData.ramp(e)[1]
+			_rx_tints.append(Color(0.7 + 0.65 * c.r, 0.7 + 0.65 * c.g, 0.7 + 0.65 * c.b, 0.0))
+	return _rx_tints[clampi(el, 0, Elements.COUNT - 1)]
 
 # ---------------------------------------------------------------- shots, experience, danger areas
 

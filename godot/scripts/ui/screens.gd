@@ -386,7 +386,12 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 	# symbol in its frame
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Color(0.02, 0.015, 0.02, 1.0))
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Ui.GOLD if on else Ui.GOLD_LO, false, 2.0)
-	pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 64, y + 36, 128, 128)])
+	if c.has("form2"):
+		# a fusion: the symbols of its two abilities side by side
+		pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 66, y + 68, 64, 64)])
+		pix.items.append([Ui.ability_icon(c["form2"], c["el2"]), Rect2(cx + 2, y + 68, 64, 64)])
+	else:
+		pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 64, y + 36, 128, 128)])
 	Ui.text(self, Ui.serif_b(), cx, y + 204, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
 	# chips: kind and element
 	var chips: Array = ["Wahl " + (c["variant"] as String).to_upper(), c["owner"]] if vp else [c["kind"], c["element"], "Aktiv" if c["active"] else "Passiv"]

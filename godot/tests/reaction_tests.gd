@@ -1,0 +1,358 @@
+extends RefCounted
+## Tests of the reactions and fusions (K81 package 2): scripts/reactions (rx_mark, rx_spend, rx_ignite, rx_react,
+## rx_fire, rx_on_death, rx_field_step, rx_offers, rx_take, rx_fused_hit, rx_move_factor, rx_damage_taken,
+## rx_enemy_goal) and the fusions of scripts/form_choices (fmc_fusion_offers, fmc_fusion_take, fmc_fus_on,
+## fmc_fus_factor, fmc_fus_after). Called from run_tests.gd.
+
+var T                              # the runner (run_tests.gd)
+
+func run_all(runner) -> void:
+	T = runner
+	test_data()
+	test_state()
+	test_gap()
+	test_all_pairs()
+	test_burst_pairs()
+	test_hold()
+	test_pull_and_fear()
+	test_crystal()
+	test_grave()
+	test_darkness_and_wings()
+	test_sunfire()
+	test_souls()
+	test_cloud_and_twister()
+	test_in_play()
+	test_fusion_offer()
+	test_fusion_take()
+	test_fusion_ranks()
+
+## An ability of the form Geschoss in element el (its Fassung): what the tests hit with.
+func _form(el: int) -> Form:
+	return Abilities.make(Abilities.fassung(401, el))
+
+## A standing enemy that never touches her.
+func _foe(s: Sim, dx: float, dy: float, life: float = 100000.0) -> int:
+	var i: int = T.dummy(s, dx, dy, life)
+	s.horde.dmg[i] = 0.0
+	return i
+
+func _fire(s: Sim, a: int, b: int, i: int, base: float = 20.0) -> void:
+	s.reactions.fire(s, a, b, s.horde.ids[i], base)
+
+func _has_field(s: Sim, kind: String) -> bool:
+	for f in s.reactions.fields:
+		if f["kind"] == kind:
+			return true
+	return false
+
+func test_data() -> void:
+	var D: Dictionary = AbilityData.data()["reactions"]
+	T.check("reactions: 21 pairs, each with a name and a card line (rx_pair)", D["pairs"].size() == 21 and Reactions.pair(0, 1)["name"] == "Dampf"
+		and Reactions.pair(6, 5)["name"] == "Finsternis" and Reactions.pair(3, 3).is_empty())
+	T.check("reactions: every pair has three choice rows for its fusion (fmc_fusion_defs)", D["fusion"].size() == 21 and D["fusion"]["0_5"]["pattern"] == "strike"
+		and D["fusion"]["0_1"]["rows"][0][0] == "x_big")
+	T.check("reactions: the times of GameMaker (RX_SPELL_GAP 1.5, RX_SPELL_QUEUE 40, RX_HOLD_IO .32)",
+		T.near(Reactions.time_of("spell_gap"), 1.5) and int(Reactions.time_of("spell_queue")) == 40 and T.near(Reactions.time_of("hold_io"), 0.32))
+
+func test_state() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 200.0, 0.0)
+	var ice := _form(1)
+	var fire := _form(0)
+	T.check("reactions: the Fassungen of the tests carry their element", ice.el == 1 and fire.el == 0)
+	ice.hit(s, e, 10.0, 0.0)
+	T.check("reactions: a hit of an ability leaves the state of its element for 4 s (rx_mark)", s.horde.rx_el[e] == 1 and T.near(s.horde.rx_until[e], s.time + 4.0))
+	s.horde.burn_time[e] = 50.0
+	s.horde.slow_time[e] = 40.0
+	s.take_events()
+	fire.hit(s, e, 10.0, 0.0)
+	T.check("reactions: a hit of another element sets the reaction off and uses the state up (rx_spend)",
+		s.reactions.pending.size() == 1 and s.horde.rx_until[e] == 0.0 and s.horde.burn_time[e] == 0.0 and s.horde.slow_time[e] == 0.0)
+	T.check("reactions: the ignition flashes in the colour of the state", T.events(s, "rx_ignite").size() == 1 and T.events(s, "rx_ignite")[0]["el"] == 1)
+	T.run(s, 10)
+	T.check("reactions: the reaction follows half the ignition later (0.18 s)", s.reactions.seen.get("0_1", 0) == 0)
+	T.run(s, 2)
+	T.check("reactions: fire on ice makes Dampf, a cloud", s.reactions.seen.get("0_1", 0) == 1 and _has_field(s, "steam"))
+	var hp0: float = s.horde.hp[e]
+	T.run(s, 24)
+	var dmg := maxf(4.0, float(U.gm_round((10.0 * 2.0 + s.hero.power * 2.0))))
+	T.check("reactions: the steam strikes after its phase in with a quarter of the reaction and slows",
+		T.near(hp0 - s.horde.hp[e], float(U.gm_round(dmg * 0.25))) and s.horde.slow_time[e] > 0.0, "%.1f" % (hp0 - s.horde.hp[e]))
+	var same: Sim = T.quiet()
+	var f2 := _foe(same, 200.0, 0.0)
+	fire.hit(same, f2, 10.0, 0.0)
+	fire.hit(same, f2, 10.0, 0.0)
+	T.check("reactions: the same element only renews its state", same.reactions.pending.is_empty() and same.horde.rx_el[f2] == 0)
+
+func test_gap() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 200.0, 0.0)
+	_form(1).hit(s, e, 10.0, 0.0)
+	_form(0).hit(s, e, 10.0, 0.0)
+	_form(1).hit(s, e, 10.0, 0.0)
+	_form(2).hit(s, e, 10.0, 0.0)
+	T.check("reactions: one enemy reacts to abilities at most every 1.5 s; meanwhile a hit leaves its state",
+		s.reactions.pending.size() == 1 and s.horde.rx_el[e] == 2)
+	T.run(s, 92)
+	_form(0).hit(s, e, 10.0, 0.0)
+	T.check("reactions: after 1.5 s the enemy reacts again", s.reactions.pending.size() == 1 and s.reactions.pending[0]["a"] == 0 and s.reactions.pending[0]["b"] == 2)
+	var q: Sim = T.quiet()
+	var g := _foe(q, 200.0, 0.0)
+	for k in 40:
+		q.reactions.pending.append({"kind": 0, "a": 0, "b": 1, "eid": 0, "x": 0.0, "y": 0.0, "base": 1.0, "age": 0.0, "due": 99.0})
+	_form(1).hit(q, g, 10.0, 0.0)
+	_form(0).hit(q, g, 10.0, 0.0)
+	T.check("reactions: with 40 reactions waiting a hit only leaves its state (RX_SPELL_QUEUE)", q.reactions.pending.size() == 40 and q.horde.rx_el[g] == 0)
+
+func test_all_pairs() -> void:
+	var bad: Array = []
+	for a in Elements.COUNT:
+		for b in range(a + 1, Elements.COUNT):
+			var s: Sim = T.quiet()
+			var e := _foe(s, 120.0, 0.0)
+			_fire(s, a, b, e)
+			T.run(s, 150)
+			if s.reactions.seen.get(Reactions.key(a, b), 0) != 1 or s.horde.hp[e] >= s.horde.max_hp[e]:
+				bad.append(Reactions.key(a, b))
+	T.check("reactions: every one of the 21 pairs goes off and hurts the enemy it was set off on", bad.is_empty(), str(bad))
+
+func test_burst_pairs() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 120.0, 0.0)
+	var n1 := _foe(s, 170.0, 0.0)
+	var far := _foe(s, 300.0, 0.0)
+	_fire(s, 0, 2, e)
+	T.check("reactions: Ueberladung strikes the neighbours within 80, not further", s.horde.hp[n1] < s.horde.max_hp[n1] and s.horde.hp[far] == s.horde.max_hp[far])
+	var p: Sim = T.quiet()
+	var t := _foe(p, 0.0, -120.0)
+	var others: Array = []
+	for k in 5:
+		others.append(_foe(p, 60.0 * (k + 1), -140.0))
+	_fire(p, 1, 5, t)
+	var hurt := 0
+	for o in others:
+		if p.horde.hp[o] < p.horde.max_hp[o]:
+			hurt += 1
+	T.check("reactions: Prisma breaks into three more beams (3 others within 260)", hurt == 3, str(hurt))
+	var v: Sim = T.quiet()
+	var vt := _foe(v, 100.0, 0.0)
+	var marked := _foe(v, -150.0, 60.0)
+	var plain := _foe(v, -150.0, -60.0)
+	v.horde.mark_until[marked] = v.time + 5.0
+	v.reactions.ignite(v, 2, 5, vt, 20.0)
+	T.run(v, 30)
+	T.check("reactions: Richtspruch strikes every marked enemy in view and the one that set it off",
+		v.horde.hp[marked] < v.horde.max_hp[marked] and v.horde.hp[plain] == v.horde.max_hp[plain] and v.horde.hp[vt] < v.horde.max_hp[vt])
+	var sp: Sim = T.quiet()
+	var st := _foe(sp, 120.0, 0.0)
+	var side := _foe(sp, 190.0, 0.0)
+	_fire(sp, 1, 2, st)
+	T.check("reactions: Splitter throws six shards", sp.reactions.fields.filter(func(f): return f["kind"] == "shard").size() == 6)
+	T.run(sp, 20)
+	T.check("reactions: a shard strikes an enemy in its way", sp.horde.hp[side] < sp.horde.max_hp[side])
+
+func test_hold() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 120.0, 0.0)
+	_fire(s, 1, 4, e)
+	T.check("reactions: Gletscher holds normal enemies 1.5 s and raises six ice pillars", T.near(s.horde.hit_stun[e], 1.5) and s.reactions.pillars.size() == 6)
+	var w := _foe(s, 120.0 + 60.0 * cos(deg_to_rad(15.0)), -60.0 * 0.8 * sin(deg_to_rad(15.0)))
+	T.run(s, 2)
+	T.check("reactions: an ice pillar stands as a wall (spell_pillars_push)", U.pdist(s.horde.x[w], s.horde.y[w], s.reactions.pillars[0]["x"], s.reactions.pillars[0]["y"]) >= 20.0 + Horde.CONTACT_R - 0.01)
+	T.run(s, 300)
+	T.check("reactions: the pillars melt after 5 s", s.reactions.pillars.is_empty())
+	var g: Sim = T.quiet()
+	var ge := _foe(g, 120.0, 0.0)
+	_fire(g, 2, 4, ge)
+	T.check("reactions: Erdung stuns for a second", T.near(g.horde.hit_stun[ge], 1.0))
+
+func test_pull_and_fear() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 120.0, 0.0)
+	var n := _foe(s, 240.0, 0.0)
+	_fire(s, 2, 6, e)
+	T.check("reactions: Leerenblitz pulls the enemies around together", s.horde.knock_vx[n] < -200.0)
+	var f: Sim = T.quiet()
+	var fe := _foe(f, 120.0, 0.0)
+	var fn := _foe(f, 180.0, 0.0)
+	f.horde.speed[fn] = 1.0
+	_fire(f, 3, 6, fe)
+	T.check("reactions: Spuk frightens the normal enemies near for 3 s", T.near(f.horde.fear_until[fn], f.time + 3.0) and f.reactions.goal_until > f.time)
+	var x0: float = f.horde.x[fn]
+	T.run(f, 60)
+	T.check("reactions: a frightened enemy runs away from the howl", f.horde.x[fn] > x0 + 20.0, "%.1f" % (f.horde.x[fn] - x0))
+
+func test_crystal() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 160.0, 0.0)
+	var walker := _foe(s, 160.0, 140.0)
+	s.horde.speed[walker] = 1.0
+	_fire(s, 4, 5, e)
+	T.check("reactions: Bergkristall stands a little beyond the enemy, away from her", _has_field(s, "crystal") and s.reactions.fields[0]["x"] > s.hero.x + 160.0)
+	var wx: float = s.horde.x[walker]
+	T.run(s, 40)
+	T.check("reactions: the crystal lures the normal enemies near, away from her", s.horde.x[walker] > wx + 5.0, "%.1f" % (s.horde.x[walker] - wx))
+	s.take_events()
+	T.run(s, 280)
+	T.check("reactions: the crystal shatters in light at the end", T.events(s, "rx_shatter").size() == 1)
+
+func test_grave() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 120.0, 0.0, 1000.0)
+	var weak := _foe(s, 160.0, 0.0, 1000.0)
+	s.horde.hp[weak] = 200.0
+	var strong := _foe(s, 160.0, 40.0, 1000.0)
+	_fire(s, 4, 6, e)
+	T.check("reactions: Erdgrab swallows the badly hurt (below 30 %), the others only take damage",
+		s.horde.hp[weak] <= 0.0 and s.horde.hp[strong] > 0.0 and s.horde.hp[strong] < 1000.0)
+
+func test_darkness_and_wings() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 60.0, 0.0)
+	_fire(s, 5, 6, e)
+	T.run(s, 1)
+	T.check("reactions: in a Finsternis the enemies take a fifth more", s.horde.hex_until[e] > s.time)
+	T.check("reactions: in a Finsternis she takes a quarter less", T.near(s.reactions.taken(s), 0.75) and T.near(s.abilities.taken_factor(s), 0.75))
+	T.run(s, 250)
+	T.check("reactions: after 4 s the darkness is gone", T.near(s.reactions.taken(s), 1.0))
+	var w: Sim = T.quiet()
+	var we := _foe(w, 0.0, 150.0)
+	var other := _foe(w, 0.0, -150.0)
+	_fire(w, 3, 5, we)
+	T.check("reactions: Lichtschwingen make her a quarter faster for 4 s", T.near(w.reactions.move_factor(w), 1.25))
+	var x0: float = w.hero.x
+	T.run(w, 30, {"mx": 1.0, "my": 0.0})
+	T.check("reactions: she walks faster under the wings", T.near(w.hero.x - x0, Hero.MOVE_SPEED * 1.25 * 30.0, 0.5), "%.2f" % (w.hero.x - x0))
+	w.horde.damage(w, other, 5.0, 0, 0.0, true)
+	T.check("reactions: under the wings her blade marks with light", w.horde.rx_el[other] == 5)
+
+func test_sunfire() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 120.0, 0.0)
+	s.hero.hp = s.hero.max_hp * 0.5
+	var h0: float = s.hero.hp
+	_fire(s, 0, 5, e)
+	T.run(s, 20)
+	T.check("reactions: Sonnenfeuer sends its heal to her as a spark (0.45 s)", s.hero.hp == h0 and s.reactions.sparks.size() == 1)
+	T.run(s, 20)
+	var dmg := maxf(4.0, float(U.gm_round(20.0 * 2.0 + s.hero.power * 2.0)))
+	T.check("reactions: the heal is 15 % of the reaction", T.near(s.hero.hp - h0, maxf(1.0, dmg * 0.15), 0.01), "%.2f" % (s.hero.hp - h0))
+
+func test_souls() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 120.0, 0.0)
+	var nid: int = s.horde.ids[_foe(s, 160.0, 0.0)]
+	_fire(s, 0, 6, e)
+	T.check("reactions: Seelenbrand sets a soul flame on the enemy", s.horde.soul[e] & 1 != 0 and s.horde.burn_time[e] >= 180.0)
+	s.horde.hp[e] = 0.0
+	T.run(s, 40)
+	var n := s.horde.index_of(nid)
+	T.check("reactions: at its death the black flame jumps to a neighbour", n >= 0 and s.horde.soul[n] & 1 != 0 and s.horde.burn_time[n] > 0.0)
+	var f: Sim = T.quiet()
+	var fe := _foe(f, 120.0, 0.0)
+	var fid: int = f.horde.ids[_foe(f, 200.0, 0.0)]
+	_fire(f, 1, 6, fe)
+	T.check("reactions: Seelenfrost marks the enemy and holds it 1.5 s", f.horde.soul[fe] & 2 != 0 and T.near(f.horde.hit_stun[fe], 1.5))
+	f.horde.hp[fe] = 0.0
+	T.run(f, 2)
+	T.check("reactions: at its death a knight of ice rises and fights for her", _has_field(f, "ally"))
+	var hp0: float = f.horde.hp[f.horde.index_of(fid)]
+	T.run(f, 120)
+	var j := f.horde.index_of(fid)
+	T.check("reactions: the knight strikes the enemies", j >= 0 and f.horde.hp[j] < hp0, "%.0f" % (hp0 - f.horde.hp[j]))
+
+func test_cloud_and_twister() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 120.0, 0.0)
+	_fire(s, 2, 3, e)
+	var hp0: float = s.horde.hp[e]
+	s.take_events()
+	T.run(s, 60)
+	T.check("reactions: the Gewitterwolke follows her and throws bolts", _has_field(s, "cloud") and T.events(s, "rx_bolt").size() >= 1 and s.horde.hp[e] < hp0)
+	var t: Sim = T.quiet()
+	var te := _foe(t, 120.0, 0.0)
+	var throw := _foe(t, 150.0, 0.0)
+	_fire(t, 3, 4, te)
+	var x0: float = t.horde.x[throw]
+	var y0: float = t.horde.y[throw]
+	t.take_events()
+	T.run(t, 90)
+	T.check("reactions: the Sandhose hurls a normal enemy out into its neighbours", T.events(t, "rx_land").size() >= 1
+		and U.pdist(t.horde.x[throw], t.horde.y[throw], x0, y0) > 20.0)
+
+## The abilities of a run set reactions off by themselves: Feuerball and Frostnova among a crowd.
+func test_in_play() -> void:
+	var s: Sim = T.quiet()
+	s.abilities.enabled = true
+	s.abilities.give(s, 101, 3)
+	s.abilities.give(s, 104, 3)
+	for k in 12:
+		_foe(s, 60.0 + 20.0 * (k % 4), -40.0 + 30.0 * int(k / 4.0))
+	T.run(s, 600)
+	T.check("reactions: Feuerball and Frostnova among enemies set Dampf off by themselves", s.reactions.seen.get("0_1", 0) > 0, str(s.reactions.seen))
+
+func _nine(s: Sim, ids: Array) -> void:
+	for id in ids:
+		s.abilities.give(s, id, 9)
+
+func test_fusion_offer() -> void:
+	var s: Sim = T.quiet()
+	_nine(s, [101, 104])
+	var o: Array = s.reactions.offers(s.abilities)
+	T.check("fusion: two actives on rank 9 of elements that react are offered as one fusion (rx_offers)", o.size() == 1 and o[0]["key"] == "0_1")
+	var a: Sim = T.quiet()
+	a.abilities.give(a, 101, 9)
+	a.abilities.give(a, 104, 8)
+	T.check("fusion: below rank 9 there is none", a.reactions.offers(a.abilities).is_empty())
+	var ofs: Array = s.abilities.offers(20)
+	var has := false
+	for x in ofs:
+		if x.get("type", "") == "fusion":
+			has = true
+	T.check("fusion: a possible fusion always takes a card of the level-up", has)
+	var c := s.abilities.card(s, o[0])
+	T.check("fusion: its card carries the name of its reaction and both abilities", c["title"] == "Dampf" and c["new"] and c.has("form2") and String(c["text"]).contains("Aus "))
+
+func test_fusion_take() -> void:
+	var s: Sim = T.quiet()
+	_nine(s, [101, 104])
+	var c := s.abilities.card(s, s.reactions.offers(s.abilities)[0])
+	s.progress.choice = [c]
+	s.progress.choose(s, 0)
+	var keep := s.abilities.find(101)
+	T.check("fusion: taking it frees the place of the second (rx_take)", s.abilities.active.size() == 1 and s.reactions.fused.size() == 1 and keep.fused == 104 and keep.frank == 1)
+	T.check("fusion: the form of the partner is never offered again", s.abilities.of_form(AbilityData.form_key(104)) != null)
+	var e := _foe(s, 40.0, 0.0)
+	keep.hit(s, e, 10.0, 0.0)
+	T.check("fusion: a hit of the fusion sets its pair off at once, at half the damage (rx_fused_hit)", s.reactions.pending.size() == 1 and s.reactions.pending[0]["fusion"]
+		and T.near(s.reactions.pending[0]["base"], s.horde.last_actual * 0.5))
+	keep.hit(s, e, 10.0, 0.0)
+	T.check("fusion: on one enemy at most every 1.5 s", s.reactions.pending.size() == 1)
+	var p := s.reactions.partner(keep)
+	var casts := p.casts
+	s.abilities.enabled = true
+	T.run(s, 400)
+	T.check("fusion: the partner goes on casting on its own clock", p.casts > casts)
+
+func test_fusion_ranks() -> void:
+	var s: Sim = T.quiet()
+	_nine(s, [101, 104])
+	s.reactions.take(s, s.reactions.offers(s.abilities)[0])
+	var r: Array = s.reactions.rank_offers(s.abilities)
+	T.check("fusion: the next rank of a fusion is offered as an upgrade", r.size() == 1 and r[0]["level"] == 1)
+	var c := s.abilities.card(s, r[0])
+	s.reactions.rank_up(s, c)
+	var c3 := s.abilities.card(s, s.reactions.rank_offers(s.abilities)[0])
+	T.check("fusion: rank 3 is a choice rank", c3["rank"] == 3 and c3.get("variants", false))
+	var v: Array = s.reactions.variant_cards(s, c3)
+	T.check("fusion: its two changes come from the pattern of the pair (field: Ausbreitung, Verdichtung)", v.size() == 2 and v[0]["title"] == "Ausbreitung" and v[1]["title"] == "Verdichtung")
+	s.progress.choice = [c3]
+	s.progress.choose(s, 0)
+	s.progress.choose(s, 1)
+	T.check("fusion: the picked change is in force (fmc_fus_on)", s.reactions.fusion_rank(s, "0_1") == 3 and s.reactions.fus_on(s, "0_1", "x_dmg") and not s.reactions.fus_on(s, "0_1", "x_big"))
+	T.check("fusion: every rank adds 8 %, Verdichtung 40 % (fmc_fus_factor)", T.near(s.reactions.fus_factor(s, "0_1"), (1.0 + 0.08 * 2.0) * 1.4))
+	s.abilities.picks["x0_1"][3] = "a"
+	T.check("fusion: Ausbreitung makes the reaction 35 % larger", T.near(s.reactions.fus_size(s, "0_1"), 1.35))
+	var e := _foe(s, 120.0, 0.0)
+	_fire(s, 0, 1, e)
+	T.check("fusion: the steam of the fusion is larger", T.near(s.reactions.fields[0]["r"], 70.0 * 1.35))
