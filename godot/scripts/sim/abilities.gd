@@ -21,6 +21,8 @@ static func make(id: int) -> Form:
 	match AbilityData.form_key(id):
 		"geschoss":
 			f = FormGeschoss.new()
+		"faecher":
+			f = FormFaecher.new()
 		"kette":
 			f = FormKette.new()
 		"nova":

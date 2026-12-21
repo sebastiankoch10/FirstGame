@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 3: Form Fächer in allen acht Fassungen
+- Neu `godot/scripts/sim/forms/form_faecher.gd` nach `scripts/form_faecher` (Klingenfächer, Glutodem, Kristallfächer, Blitzschere, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen), eingehängt in `abilities.gd`.
+- Bild: `fx_abilities.gd` mit Feuerkegel (`ab_breath`, Partikelart `breath`), Blitzklingen („blades“), Zuschnappen, Krallenrissen, Lichtsäulen; Steine fliegen mit Höhe, kleine Salven dämpfen ihr Licht. Modellregel des Nutzers in [[HANDOFF]] und im Memory.
+- Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 303 PASS, Import PASS; Bilder aller acht im Hintergrund selbst durchgesehen; `visual-qa` (am Ende von Paket 2) und ganzer Lauf NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 2: Form Geschoss in allen acht Fassungen
 - Nutzer: „mach alles hier in diesem Chat … auch die nachfolgenden“ (Rest von Paket 2 und folgende Pakete). Spürklinge, Eisblume, Donnerkeil, Rammwind, Walzstein, Pilgerlicht und Seelenfresser nach `scripts/form_geschoss` (`godot/scripts/sim/forms/form_geschoss.gd`); Werkzeugkasten aller Formen in `forms/form.gd`, `ability_data.gd` (`pierce`, `spread`), `horde.gd` (Wegstoßen, Frostsperre, Gefressene), `main.gd`, `fx.gd`.
 - Bild: `godot/scripts/fx/fx_abilities.gd` zeigt die Dinge aller Formen (Geschoss, Bodenlicht, Stein), Blitz vom Himmel, Aufschlag, Heilung; Klänge aller Elemente und Formen übernommen (`tests/tools/godot/import_assets.py`, `godot/assets/sfx/`).

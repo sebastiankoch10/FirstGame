@@ -5,32 +5,32 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 Paket 2 Teil 1 (sechs Musterfähigkeiten) gebaut und committet. Der Nutzer hat am 21.12. weiterarbeiten lassen („mach alles hier in diesem Chat“, keine künstlerische Abnahme): der Rest von Paket 2 und die folgenden Pakete entstehen in einer Sitzung. Nicht gepusht.
+**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 Paket 2 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Fertig: Teil 1 (sechs Musterfähigkeiten), Teil 2 (Form Geschoss, alle acht), Teil 3 (Form Fächer, alle acht). Nicht gepusht.
+
+## Modellwahl K81 (feste Regel des Nutzers, 21.12.2026)
+- **Alles auf Opus 5.5:** Rest von Paket 2, ganzes Paket 3 samt Drache, Paket 4 außer dem Entwurf des Talentnetzes, Pakete 5 bis 7. Die frühere Absprache „Drache mit Fable“ ist ersetzt.
+- **Einzige Ausnahme (Test): Entwurf des Talentnetzes in Paket 4**, Reihenfolge des Plans bleibt. Vorher anhalten und als eigene Zeile schreiben: „STOPP – Talentnetz: bitte auf Fable 5.2 wechseln (/model) und die Werte der Nutzungsanzeige (Fable und alle Modelle) notieren." Auf die Antwort warten, eigenes Modell prüfen, erst als Fable 5.2 beginnen.
+- **Ablauf:** Fable leitet, liest nur das Nötigste (Kanon zum Talentnetz, [[Klassen]], Roadmap K81) und schreibt einen vollständigen Auftrag (Ziel, Kanon-Vorgaben, Dateien, Tests, Bilder; AGENTS.md gilt, kein Push, keine Balancing-Zahlen). Fable startet genau einen Subagenten mit Modell Opus (vom Nutzer erlaubt, immer nur einer); er baut, testet, nimmt auf. Nacharbeit als weiterer Auftrag an ihn; Fable prüft kurz und committet. Der Entwurf ist der Halt: Bilder zeigen, erst nach dem OK weiter.
+- **Danach:** kurzer Bericht (was Fable selbst tat, Zahl der Aufträge an den Subagenten, Tests PASS/FAIL/NOT RUN, Offenes), dann als eigene Zeile: „Talentnetz-Entwurf fertig – bitte die Nutzungswerte notieren und zurück auf Opus 5.5 wechseln (/model)." Weiter erst als Opus.
+- Läuft ein Opus-Teil auf Fable: sofort sagen und auf den Wechsel warten.
 
 ## K81 Alles nach Godot (Hauptweg seit 20.12.2026)
-- **Plan und Stand je Paket:** [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“. Sieben Pakete, je Paket eine eigene Sitzung, drei Halte. Aufbau, Bedienung, Werkzeuge: [[Godot-Fassung]].
-- **Paket 1 steht (20.12., nicht abgenommen):** ganzer Versunkener Tempel, Samurai vollständig, Horde und Wellen der 30 Minuten, Erfahrung, Stufenaufstieg, HUD und Fenster (K75), drei Leben, Lauf-Ende, Fundstücke. Effekte in Fassung A „Glutkern“.
-- **Paket 2 Teil 1 steht (21.12., nicht abgenommen): der erste Halt.** Sechs Fähigkeiten mit Rang 1 bis 9 und den Zahlen der Vorlage: aktiv Feuerball (Geschoss, Feuer), Kettenblitz (Kette, Blitz), Frostnova (Nova, Eis); passiv Glutmotte (Begleiter, Feuer), Elmsfeuer (Aura, Blitz), Splitterschild (Schild, Eis). Der Lauf beginnt ohne Fähigkeit, der Stufenaufstieg bietet die sechs an (drei aktive, drei passive Plätze).
-  - Unterbau: eine Fähigkeit ist Ablauf (Form) × Element plus eigene Regel; Zahlen per Werkzeug aus GameMaker (`tests/tools/godot/build_abilities.py`). Eine weitere Fähigkeit einer vorhandenen Form ist nur ein Katalogeintrag.
-  - **Zum Anschauen:** elf Kontaktbögen in `FirstGame_ArtPack/vfx/godot_faehigkeiten_2026-12-21/` (je Fähigkeit, dazu `alle_r6.png`), Film `%LOCALAPPDATA%\FirstGame-Tests\godot\p2_alle_sechs.mp4`; spielen mit `godot/Spiel starten.cmd`. Alle sechs sofort auf Rang 6: `& "godot\Spiel starten.cmd" -- build=all rank=6` (PowerShell im Projektordner).
-  - **Nicht gebaut (Rest von Paket 2, erst nach dem OK):** alle 15 Formen mit allen Elementen, Wahlränge 3, 6, 9, Neu würfeln, Elementkugeln, Reaktionen, Fusion, Truhe.
-- **Zwischenlösungen** ([[DECISIONS]] 20. und 21.12.): keine Bosse (die Horde strömt 30 Minuten, Sieg bei 30:00), kein Weltverlauf, keine Talente, Ausrüstung, Minikarte; ist alles auf Rang 9, steigt die Stufe ohne Fenster.
-- **Spielen:** WASD, Pfeile oder gehaltene Maustaste laufen, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an und aus.
-- **Tests (21.12.):** Godot-Logik 263 PASS, Import PASS, ganzer Lauf von 30 Minuten 7 PASS (`run_tests.gd -- long`, alle sechs erreichen Rang 9), `docs` PASS. `visual-qa` einmal: Elemente unterscheidbar; Frostnova Rang 6 zu flächig und Fackel der Glutmotte zu hell (beide danach gedämpft, nicht erneut geprüft); Bodenlicht schneidet an Mauern hart ab (offen). Messung der fünf Regeln und GameMaker-Suiten NOT RUN.
-- **Aufnahmen:** `run.py shot | record | frames` und `record_abilities.py` laufen im Hintergrund ohne Fokus. Godot für Tests nie direkt mit sichtbarem Fenster starten.
-- **Samurai (Nutzer 21.12.):** Alle neun Hiebe und das Aufladen zeigen ihre normale Figur; die anders gezeichneten Tafeln `combo4` bis `combo10` sind aus Godot entfernt. Regel für alle Klassen: nie eine zweite Figur für einen Angriff ([[Klassen]] 2). Die Vorlage GameMaker zeigt die Tafeln noch (nur auf Auftrag).
-- **Horde (Nutzer 21.12.):** nur noch Laubpavian (Krieger) und Skelette (Späher, Wächter); Fee, Schlange, Irrlichter entfernt. Die Skelette sind seit 21.12. wie der Pavian gemalt in Bildschirmauflösung; die Heldin ist die einzige Pixelfigur ([[Bugs & Ideen]]). Verdeckte Heldin als blassblauer Schattenriss. Beides im Spiel nicht abgenommen.
-- **Offen:** [[Bugs & Ideen]] „K81 Godot, offen nach Paket 2 Teil 1“ und „… nach Paket 1“.
+- **Plan und Stand:** [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“ (sieben Pakete, drei Halte: nach den ersten sechs Fähigkeiten – vom Nutzer weitergegeben –, nach dem Drachen, mit dem Entwurf des Talentnetzes). Aufbau, Bedienung, Werkzeuge: [[Godot-Fassung]].
+- **Paket 1 (20.12., nicht abgenommen):** ganzer Versunkener Tempel, Samurai, Horde und Wellen der 30 Minuten, Erfahrung, Stufen, HUD und Fenster (K75), drei Leben, Lauf-Ende, Fundstücke.
+- **Paket 2, bisher (21.12., nicht abgenommen):** sechs Musterfähigkeiten im Angebot (Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild). Gebaut, aber noch nicht im Angebot: Form Geschoss und Form Fächer je in allen acht Fassungen (`form_geschoss.gd`, `form_faecher.gd`). Zum Ausprobieren: `& "godot\Spiel starten.cmd" -- build=610:6` (PowerShell im Projektordner; jede Nummer des Katalogs).
+- **Als Nächstes in Paket 2:** Strahl (mit Frostlanze 123), Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung, die passiven Formen mit allen Fassungen; dann Angebot aus allen Formen, Elementkugeln, Wahlränge 3/6/9, Neu würfeln, Reaktionen, Fusion, Truhe; `visual-qa` einmal am Ende von Paket 2.
+- **Bild:** jede Fähigkeit aus gemeinsamen Bausteinen in Farbe, Partikeln und Klang ihres Elements ([[DECISIONS]] 21.12.); eigene gezeichnete Gestalten fehlen ([[Bugs & Ideen]]).
+- **Zwischenlösungen** ([[DECISIONS]] 20./21.12.): keine Bosse (Sieg bei 30:00), kein Weltverlauf, keine Talente, Ausrüstung, Minikarte.
+- **Samurai und Horde (Nutzer 21.12.):** alle neun Hiebe mit der normalen Figur ([[Klassen]] 2); Horde nur Laubpavian und Skelette, alle gemalt in Bildschirmauflösung; die Heldin ist die einzige Pixelfigur.
+- **Spielen:** WASD/Pfeile/Maus, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an/aus.
+- **Tests (21.12.):** Godot-Logik 303 PASS, Import PASS, `docs` PASS. Ganzer Lauf von 30 Minuten zuletzt mit den sechs Musterfähigkeiten 7 PASS. GameMaker-Suiten NOT RUN (nur Godot geändert).
+- **Aufnahmen** nur über `python tests/tools/godot/run.py shot | record | frames` (Fenster im Hintergrund ohne Fokus).
 
 ## GameMaker (Vorlage, unverändert spielbar)
-- Wird nur noch auf ausdrücklichen Auftrag geändert. Stand K78 Teile 1, 2, 3, 5 (20.12.), nicht abgenommen.
-- K78 Teil 4 Symbole: Stilwahl A, B oder C des Nutzers offen (`FirstGame_ArtPack/ui/konzepte_k78_2026-12-20/symbole_stile.png`); bis dahin gelten in Godot die bisherigen Symbole.
+- Nur auf ausdrücklichen Auftrag. K78 Teil 4 Symbole: Stilwahl A/B/C des Nutzers offen. Die Vorlage zeigt für Hieb 4–9 noch die zweite Samurai ([[Bugs & Ideen]]).
 
-## Push
-- `entwicklung` ist seit mehreren Aufträgen nicht gepusht (auch Codex' Commits). Der Nutzer hat den Push ausgesetzt: nicht pushen, bis er es sagt.
-
-## Fremde, offene Änderungen im Arbeitsverzeichnis (nicht mitcommittet)
-- `objects/ObjectSpawner/Step_0.gml`, `QA/data/*.json`, `tests/reports/*.json`, `.cache/`, mehrere unversionierte Ordner unter `FirstGame_ArtPack/` (auch `vfx/faehigkeiten_2026-12/effekte/`) und `tests/tools/art/build_guardian_poses.py`.
+## Push und fremde Änderungen
+- Nicht pushen, bis der Nutzer es sagt. Nicht mitcommitten: `objects/ObjectSpawner/Step_0.gml`, `QA/data/*.json`, `tests/reports/*.json`, `.cache/`, unversionierte Ordner unter `FirstGame_ArtPack/`, `tests/tools/art/build_guardian_poses.py`.
 
 ## Offen (Information)
-- Nur der Nutzer: **OK zu den sechs Fähigkeiten (Halt)**, Abnahme von Paket 1 samt Schattenriss und Horde im Spiel, ob die Schildhülle mit hellem Rand so bleiben darf, Schwierigkeit, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Löschen von GameMaker-Teilen.
+- Nur der Nutzer: Abnahme von Paket 1 und 2 im Spiel, Schwierigkeit, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Pavian nur als Krieger statt in allen drei Rollen. Weiteres: [[Bugs & Ideen]] „K81 Godot …“.

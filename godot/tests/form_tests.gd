@@ -8,6 +8,7 @@ func run_all(runner) -> void:
 	T = runner
 	test_values_all()
 	test_geschoss_own()
+	test_faecher_own()
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:
@@ -153,3 +154,125 @@ func test_geschoss_own() -> void:
 		if e["t"] == "ab_cast":
 			tagged = e["el"] == 1 and e["form"] == "geschoss" and e["id"] == 601
 	T.check("Eisblume: its events carry form and element", tagged)
+
+## A dummy at distance d in direction a (degrees of the game) from the hero.
+func _at(s: Sim, d: float, a: float, life: float) -> int:
+	return s.horde.ids[T.dummy(s, U.ldx(d, a), U.ldy(d, a), life)]
+
+func _hp(s: Sim, id: int) -> float:
+	return s.horde.hp[s.horde.index_of(id)]
+
+func test_faecher_own() -> void:
+	var C := AbilityData.cfg("faecher")
+	# Klingenfaecher: four knives straddle the aim; one strikes the first enemy on its line and stops there
+	var s := _with(402)
+	var a := _at(s, 180.0, 0.0, 5000.0)
+	var b := _at(s, 240.0, 10.0, 5000.0)
+	var c := _at(s, 320.0, 10.0, 5000.0)
+	var evs := _run(s, 60)
+	T.check("Klingenfaecher: four knives in a fan", _count(evs, "ab_cast") == 1 and s.abilities.find(402).casts == 1)
+	T.check("Klingenfaecher: a knife strikes the first on its line and stops", _hp(s, b) < 5000.0 and T.near(_hp(s, c), 5000.0) and T.near(_hp(s, a), 5000.0))
+	s = _with(402, 6)
+	a = _at(s, 150.0, 0.0, 5000.0)
+	b = _at(s, 250.0, 0.0, 5000.0)
+	_run(s, 60)
+	T.check("Klingenfaecher: from rank 6 the knives fly through normal enemies", _hp(s, a) < 5000.0 and _hp(s, b) < 5000.0)
+	# Glutodem: a breath of six ticks; who stands in the cone is hit again and again and burns, who stands beside it not
+	s = _with(610)
+	var H := s.horde
+	var inside := _at(s, 60.0, 0.0, 50000.0)
+	var beside := _at(s, 100.0, -60.0, 50000.0)
+	evs = _run(s, 70)
+	var v := AbilityData.values(610, 1, s.hero.power)
+	T.check("Glutodem: a breath of six ticks", _count(evs, "ab_breath") == 6)
+	T.check("Glutodem: who stands in the cone is hit every tick and burns",
+		50000.0 - _hp(s, inside) >= 6.0 * v["damage"] * C["breath_part"] - 1.0 and H.burn_time[H.index_of(inside)] > 0.0)
+	T.check("Glutodem: who stands beside the cone is spared", T.near(_hp(s, beside), 50000.0))
+	# Kristallfaecher: who stands near takes three crystals and freezes; farther off one only slows
+	s = _with(611)
+	H = s.horde
+	var near := _at(s, 30.0, 0.0, 50000.0)
+	var far := _at(s, 150.0, 50.0, 50000.0)
+	_run(s, 40)
+	T.check("Kristallfaecher: three crystals in the near one freeze it", H.frozen[H.index_of(near)] > 0.0)
+	var fi := H.index_of(far)
+	T.check("Kristallfaecher: farther off a crystal only slows", _hp(s, far) < 50000.0 and H.frozen[fi] <= 0.0 and H.slow_time[fi] > 0.0 and H.slow_factor[fi] <= C["cry_chill"] + 0.001)
+	# Blitzschere: the blades close; each strikes whom it sweeps over, where they meet the enemy is stunned
+	s = _with(612)
+	H = s.horde
+	var mid := _at(s, 100.0, 0.0, 50000.0)
+	var left := _at(s, 150.0, 30.0, 50000.0)
+	var right := _at(s, 150.0, -30.0, 50000.0)
+	evs = _run(s, 32)
+	v = AbilityData.values(612, 1, s.hero.power)
+	var blade: float = v["damage"] * C["shear_part"]
+	T.check("Blitzschere: each blade strikes whom it sweeps over once", T.near(50000.0 - _hp(s, left), blade, 1.0) and T.near(50000.0 - _hp(s, right), blade, 1.0))
+	T.check("Blitzschere: where they meet the enemy is stunned", _count(evs, "ab_snap") == 1 and H.hit_stun[H.index_of(mid)] > 0.3 and _hp(s, mid) < 50000.0)
+	# Schwalbenflug: the swallows fly through a whole row and push each one back
+	s = _with(613)
+	H = s.horde
+	var row: Array = []
+	var x0: Array = []
+	for k in 3:
+		row.append(_at(s, 100.0 + k * 60.0, 0.0, 50000.0))
+		x0.append(H.x[H.index_of(row[k])])
+	_run(s, 40)
+	var through := true
+	var pushed := true
+	for k in 3:
+		var i := H.index_of(row[k])
+		through = through and H.hp[i] < 50000.0
+		pushed = pushed and H.x[i] > x0[k] + 5.0
+	T.check("Schwalbenflug: the swallows fly through the whole row", through)
+	T.check("Schwalbenflug: each one is pushed back", pushed)
+	# Geroellwurf: three rocks land, strike where they land and roll on over who stands behind
+	s = _with(614)
+	H = s.horde
+	var under := _at(s, 188.0, 0.0, 50000.0)
+	var behind := _at(s, 260.0, 0.0, 50000.0)
+	evs = _run(s, 60)
+	T.check("Geroellwurf: three rocks land", _count(evs, "ab_land") == 3)
+	_run(s, 60)
+	T.check("Geroellwurf: a rock strikes where it lands and rolls on over the one behind", _hp(s, under) < 50000.0 and _hp(s, behind) < 50000.0)
+	# Sternensaat: the stars lie; an enemy that steps on one makes a pillar of light rise
+	s = _with(615)
+	H = s.horde
+	_at(s, 300.0, 0.0, 50000.0)
+	_run(s, 40)
+	var f: Form = s.abilities.find(615)
+	var star: Dictionary = {}
+	for t in f.things:
+		if t["st"] == 1:
+			star = t
+			break
+	T.check("Sternensaat: the grains lie as stars", not star.is_empty() and f.things.size() == 4)
+	if not star.is_empty():
+		var walker := _at(s, U.pdist(s.hero.x, s.hero.y, star["x"], star["y"]), U.pdir(s.hero.x, s.hero.y, star["x"], star["y"]), 50000.0)
+		evs = _run(s, 4)
+		T.check("Sternensaat: who steps on a star raises a pillar of light", _count(evs, "ab_pillar") == 1 and _hp(s, walker) < 50000.0 and star["st"] == 3)
+	# Nachtkrallen: three rips through who stands close in front, each gives her a little life
+	s = _with(616)
+	H = s.horde
+	var front := _at(s, 40.0, 0.0, 50000.0)
+	var aside := _at(s, 58.0, -31.0, 50000.0)
+	var back := _at(s, 40.0, 180.0, 50000.0)
+	s.hero.hp = 50.0
+	evs = _run(s, 30)
+	v = AbilityData.values(616, 1, s.hero.power)
+	var rip: float = v["damage"] * 4.0 / C["claw_n"] * C["claw_part"]
+	var healed := 0.0
+	for e in evs:
+		if e["t"] == "ab_heal":
+			healed += e["amount"]
+	T.check("Nachtkrallen: three rips through those in front", _count(evs, "ab_claw") == 3 and T.near(50000.0 - _hp(s, front), 3.0 * rip, 1.0) and _hp(s, aside) < 50000.0)
+	T.check("Nachtkrallen: who stands behind her is spared", T.near(_hp(s, back), 50000.0))
+	T.check("Nachtkrallen: every one struck gives her a little life", T.near(healed, 3.0 * 2.0 * C["claw_heal"], 0.01))
+	# its events carry form and element
+	s = _with(610)
+	_at(s, 60.0, 0.0, 50000.0)
+	evs = _run(s, 5)
+	var tagged := false
+	for e in evs:
+		if e["t"] == "ab_cast":
+			tagged = e["el"] == 0 and e["form"] == "faecher" and e["id"] == 610
+	T.check("Glutodem: its events carry form and element", tagged)

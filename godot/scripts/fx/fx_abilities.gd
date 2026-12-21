@@ -67,6 +67,13 @@ func setup(kit: Fx) -> void:
 		"scale_min": 0.5, "scale_max": 1.0, "scale_curve": FxKit.curve([[0.0, 1.0], [1.0, 0.0]]),
 		"color_ramp": FxKit.ramp([[0.0, Color(fire[1], 1.0)], [0.4, Color(fire[2], 0.9)], [1.0, Color(fire[3], 0.0)]])}, -1.0)
 	moth_wake = fx.take("moth_wake")
+	# Glutodem: flames that leave the hand in a cone along the emitter's x axis and swell as they slow
+	fx.kind("breath", 6, 40, 0.45, fx.quad(Vector2(0.75, 0.75), "fx_add", "soft", {"intensity": 3.2}), ZB, {
+		"direction": Vector3(1, 0, 0), "spread": 22.0, "flatness": 0.7, "initial_velocity_min": 14.0, "initial_velocity_max": 20.0,
+		"damping_min": 12.0, "damping_max": 16.0, "gravity": Vector3(0, 1.0, 0), "scale_min": 0.6, "scale_max": 1.1,
+		"scale_curve": FxKit.curve([[0.0, 0.3], [0.35, 1.0], [1.0, 1.8]]),
+		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.08, Color(1, 0.72, 0.3, 0.9)], [0.45, Color(1, 0.36, 0.07, 0.6)], [1.0, Color(0.4, 0.05, 0.0, 0.0)]]),
+		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.1, "lifetime_randomness": 0.3}, 0.0)
 	# the shell of a shield around her
 	var shell_mat := ShaderMaterial.new()
 	shell_mat.shader = load("res://shaders/fx_shell.gdshader")
@@ -287,6 +294,30 @@ func handle(e: Dictionary) -> bool:
 				var p := _at(e["x"], e["y"], CHEST_H)
 				fx.glow(p, S["light"], 3.0, 0.3, 0.9, 0.16)
 				fx.burst(S["grain"], p, 0.3)
+		"ab_breath":
+			if e["hit"] > 0 and fx.crowd("breath_hit") < 2:
+				fx.audio.play(S["hit"], 0.45)
+			if on:
+				_breath(e, S)
+		"ab_snap":
+			fx.audio.play(S["hit"], 0.9)
+			fx.audio.play(S["big"], 0.5)
+			fx.rig.add_trauma(0.18)
+			if on:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p, S["core"], 8.0, 0.2, 0.8, 0.08)
+				fx.flash(p + Vector3(0, 0.4, 0), S["body"], 10.0, 7.0, 0.2)
+				fx.burst(S["spark"], p, 0.7)
+				ground(S, e["x"], e["y"], 1.8, 0.6)
+		"ab_claw":
+			fx.audio.play(S["hit"], 0.6 if e["hit"] > 0 else 0.35)
+			if on:
+				_claw(e, S)
+		"ab_pillar":
+			if fx.crowd("pillar") < 3:
+				fx.audio.play(S["hit"], 0.7)
+			if on:
+				_pillar(e, S)
 		"ab_tick":
 			if on and fx.crowd("torch") < 4:
 				var p := _at(e["x"], e["y"], 24.0)
@@ -454,6 +485,63 @@ func _shield_break(e: Dictionary, S: Dictionary) -> void:
 	fx.wash(x, y, radius * 0.15, radius * 1.05, 0.18, S["body"], 1.3, 0.16, 0.06, 0.3)
 	ground(S, x, y, radius / U.UNITS_PER_M * 1.5, 0.8)
 
+## Faecher of fire: one tick of the breath. Flames leave her hand in the cone, its light stands over the ground
+## in front of her, and now and then the ground keeps a glowing trace.
+func _breath(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var dir: float = e["dir"]
+	var cone: float = e["len"]
+	var hand := _at(x + U.ldx(10.0, dir), y + U.ldy(10.0, dir), HAND_H - 6.0)
+	fx.burst("breath", hand, 1.0, dir)
+	fx.glow(hand, S["hot"], 4.0, 0.2, 0.45, 0.12)
+	var mx := x + U.ldx(cone * 0.5, dir)
+	var my := y + U.ldy(cone * 0.5, dir)
+	fx.flash(_at(mx, my, 24.0), S["main"], 6.0, cone / U.UNITS_PER_M * 1.3, 0.22)
+	if fx.crowd("breath_mark") < 2:
+		var d := cone * randf_range(0.45, 0.9)
+		var a := dir + randf_range(-0.6, 0.6) * float(e["half"])
+		var gx := x + U.ldx(d, a)
+		var gy := y + U.ldy(d, a)
+		if sim.map.is_dry(gx, gy):
+			fx.mark(gx, gy, 1.4, 3.5, 0.35, 0.1, 2.2, S["main"])
+
+## Faecher of shadow: one rip. Three thin claws tear across the space in front of her, crossing the line of aim at a
+## slant that turns with every rip.
+func _claw(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var dir: float = e["dir"]
+	var reach: float = e["reach"]
+	var k: int = e["rip"]
+	var cx := x + U.ldx(reach * 0.55, dir)
+	var cy := y + U.ldy(reach * 0.55, dir)
+	var across := dir + 90.0 + (32.0 if k % 2 == 1 else -32.0)
+	var half := reach * 0.5
+	for j in 3:
+		var off := (j - 1) * 9.0
+		var ox := cx + U.ldx(off, dir)
+		var oy := cy + U.ldy(off, dir)
+		var a := _at(ox + U.ldx(half, across), oy + U.ldy(half, across), 26.0 - j * 3.0)
+		var b := _at(ox - U.ldx(half, across), oy - U.ldy(half, across), 10.0 - j * 2.0)
+		fx.bolt(a, b, S["light"], 2.4, 0.06, 0.03, 0.2, j * 0.02, 6.0)
+	fx.glow(_at(cx, cy, 18.0), S["body"], 2.5, 0.4, 1.1, 0.14)
+
+## Faecher of light: a star is stepped on and a pillar of light rises from it; its light runs out over the ground.
+func _pillar(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var r: float = e["radius"]
+	var foot := _at(x, y, 1.0)
+	var top := foot + Vector3(0, 4.2, 0)
+	fx.bolt(foot, top, S["light"], 2.0, 0.42, 0.0, 0.34, 0.0, 4.0)
+	fx.bolt(foot, top, S["core"], 3.0, 0.12, 0.02, 0.26, 0.0, 8.0)
+	fx.glow(foot + Vector3(0, 0.3, 0), S["core"], 7.0, 0.3, 1.0, 0.1)
+	fx.flash(foot + Vector3(0, 1.2, 0), S["body"], 9.0, 6.0, 0.26)
+	if fx.crowd("pillar_fx") < 4:
+		fx.burst(S["grain"], foot + Vector3(0, 0.2, 0), 0.5)
+		fx.wash(x, y, r * 0.2, r * 1.1, 0.2, S["body"], 1.1, 0.2, 0.08, 0.2)
+
 # ---------------------------------------------------------------- every frame
 
 func frame(dt: float) -> void:
@@ -494,12 +582,14 @@ func _things() -> void:
 						_field(b, S, t)
 					"rock":
 						_rock(b, S, t)
+					"blades":
+						_blades(b, S, t)
 					_:
 						_shot(b, t)
 	for id in shots.keys():
 		if not seen.has(id):
 			var b: Dictionary = shots[id]
-			for k in ["light", "glow", "halo", "plane", "ball"]:
+			for k in ["light", "glow", "halo", "plane", "ball", "left", "right"]:
 				if b.has(k):
 					b[k].visible = false
 			if b.has("wake"):
@@ -513,9 +603,10 @@ func _shot(b: Dictionary, t: Dictionary) -> void:
 	var flick := 0.9 + 0.1 * sin(fx.time * 47.0 + float(t["id"]))
 	var l: OmniLight3D = b["light"]
 	l.position = p + Vector3(0, 0.25, 0)
-	l.light_energy = 4.5 * flick * minf(sz, 1.4)
-	l.omni_range = 4.5 * minf(sz, 1.4)
-	l.visible = true
+	var lit: float = t.get("lit", 1.0)
+	l.light_energy = 4.5 * flick * minf(sz, 1.4) * lit
+	l.omni_range = 4.5 * minf(sz, 1.4) * (0.6 + 0.4 * lit)
+	l.visible = lit > 0.0
 	var g: MeshInstance3D = b["glow"]
 	g.position = p
 	var gs: float = 0.34 * flick * sz
@@ -558,8 +649,27 @@ func _rock(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 	var k: float = t.get("k", 1.0)
 	var ball: MeshInstance3D = b["ball"]
 	ball.visible = k > 0.02
-	var p := U.to3(t["x"], t["y"], sim.map.floor_h(t["x"], t["y"])) + Vector3(0, r * k, 0)
+	var p := _at(t["x"], t["y"], t.get("h", 0.0)) + Vector3(0, r * k, 0)
 	ball.transform = Transform3D(Basis(Vector3(0, 0, 1), float(t.get("spin", 0.0))) * Basis.from_scale(Vector3(r, r, r) * k), p)
+
+## The two blades of the lightning scissors: strokes from her hand to the tips, `a` degrees to each side of the aim.
+func _blades(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var x: float = t["x"]
+	var y: float = t["y"]
+	var aim: float = t["aim"]
+	var reach: float = t["len"]
+	var hand := _at(x + U.ldx(8.0, aim), y + U.ldy(8.0, aim), HAND_H - 4.0)
+	var c: Color = S["body"]
+	var k := 0.7 if float(t["age"]) < 0.18 else 1.0
+	for side in ["left", "right"]:
+		var a: float = aim + (float(t["a"]) if side == "left" else -float(t["a"]))
+		var tip := _at(x + U.ldx(reach, a), y + U.ldy(reach, a), 18.0)
+		var n: MeshInstance3D = b[side]
+		n.position = (hand + tip) * 0.5
+		n.set_instance_shader_parameter("from_p", hand)
+		n.set_instance_shader_parameter("to_p", tip)
+		n.set_instance_shader_parameter("tint", Color(c.r * 2.6, c.g * 2.6, c.b * 2.6, k))
+		n.visible = true
 
 ## A set of nodes for one thing, taken from its pool.
 func _set_new(lk: String, S: Dictionary) -> Dictionary:
@@ -595,6 +705,15 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			var g := fx.new_glow()
 			g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
 			b["glow"] = g
+		"blades":
+			var strip: Mesh = (fx.bolts[0]["n"] as MeshInstance3D).mesh
+			for side in ["left", "right"]:
+				var n := MeshInstance3D.new()
+				n.mesh = strip
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				fx.add_child(n)
+				n.set_instance_shader_parameter("shape", Vector4(0.09, 0.14, 3.7 if side == "left" else 9.1, 20.0))
+				b[side] = n
 		"rock":
 			var mesh := SphereMesh.new()
 			mesh.radius = 1.0
