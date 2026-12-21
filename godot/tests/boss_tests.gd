@@ -189,7 +189,7 @@ func test_death() -> void:
 		orb += 1 if e["kind"] == "orb" else 0
 	T.check("boss: its death leaves a chest and one orb", chest == 1 and orb == 1, "chest %d orb %d" % [chest, orb])
 	T.check("boss: its blocks end with it", s.hazards.count_of(b["hid"]) == 0)
-	T.run(s, int(Bosses.DEATH * 60.0) + 2)
+	T.run(s, int(1.5 * 60.0) + 2)
 	T.check("boss: after its death it leaves the field and the horde comes back", s.bosses.list.is_empty() and H.index_of(b["hid"]) < 0 and not s.population.hold
 		and T.near(H.max_r, Horde.CONTACT_R))
 

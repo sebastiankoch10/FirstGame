@@ -16,7 +16,8 @@ const KIND_CAP := [320, 320, 160]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5]
 const BLOB_SIZE := [0.55, 0.5, 0.72]
-const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9)]      # Shots.FAM_HORDE, FAM_ELITE
+const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND
+const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker)
 const AREA_COL := {"frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const TOWER_COL := Color(1.0, 0.82, 0.35)      # a tower to stand in shows in gold, whatever its element
@@ -32,6 +33,7 @@ var blobs := MultiMeshInstance3D.new()
 var shots := MultiMeshInstance3D.new()
 var motes := MultiMeshInstance3D.new()
 var areas := MultiMeshInstance3D.new()
+var boss_view := BossView.new()   # the bosses: figures, the matter of their attacks, cauldrons
 var water: MeshInstance3D
 var water_mat: ShaderMaterial
 var stage_lights: Array = []
@@ -80,6 +82,8 @@ func setup(s: Sim) -> void:
 	add_child(shots)
 	motes.multimesh = _orb_multimesh(900, 0.0)
 	add_child(motes)
+	boss_view.setup(sim, self)
+	add_child(boss_view)
 	for n in [blobs, areas, shots, motes]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
@@ -184,6 +188,7 @@ func update(dt: float) -> void:
 	_shots()
 	_motes()
 	_areas()
+	boss_view.update(dt)
 
 # ---------------------------------------------------------------- the hero
 
@@ -297,8 +302,8 @@ func _horde(dt: float, nb: int) -> int:
 	for i in H.count:
 		var ex := H.x[i]
 		var ey := H.y[i]
-		if not view.has_point(Vector2(ex, ey)):
-			continue
+		if not view.has_point(Vector2(ex, ey)) or H.flags[i] & Horde.F_BOSS != 0:
+			continue                               # a boss is drawn by BossView
 		var k := H.kind[i]
 		var batch: FigureBatch = batches[k]
 		var act := H.action[i]
@@ -400,13 +405,13 @@ func _shots() -> void:
 	var S := sim.shots
 	var mm := shots.multimesh
 	var n := mini(S.n, mm.instance_count)
-	var size := Basis.from_scale(Vector3(0.62, 0.62, 0.62))
 	for i in n:
 		var gx := S.x[i]
 		var gy := S.y[i] + Hero.CORE_H
 		var p := U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0)
-		mm.set_instance_transform(i, Transform3D(size, p))
-		mm.set_instance_color(i, SHOT_COL[S.fam[i] % SHOT_COL.size()])
+		var f: int = S.fam[i] % SHOT_COL.size()
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * float(SHOT_SIZE[f])), p))
+		mm.set_instance_color(i, SHOT_COL[f])
 	mm.visible_instance_count = n
 
 func _motes() -> void:
@@ -461,6 +466,8 @@ func _areas() -> void:
 		var act: float = z["active"]
 		if age < warn and (z["quiet"] or (z["lead"] >= 0.0 and warn - age > z["lead"])):
 			continue                               # no warning of its own, or not yet (show_lead)
+		if int(z["owner"]) != 0 and not (String(z["shape"]) in ["tower", "gaze", "mark"]):
+			continue                               # a boss attack shows itself as matter (BossView), no mark on the ground
 		var prog := clampf(age / maxf(0.001, warn), 0.0, 1.0)
 		var lit := 0.0
 		var strength := 1.0

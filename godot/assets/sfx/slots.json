@@ -274,5 +274,25 @@
  ],
  "chest_open": [
   "chest_open_1.wav"
+ ],
+ "dragon_roar": [
+  "dragon_roar_1.wav",
+  "dragon_roar_2.wav"
+ ],
+ "dragon_fire": [
+  "dragon_fire_1.wav",
+  "dragon_fire_2.wav"
+ ],
+ "dragon_wing": [
+  "dragon_wing_1.wav"
+ ],
+ "boss_spawn": [
+  "boss_spawn_1.wav"
+ ],
+ "boss_phase": [
+  "boss_phase_1.wav"
+ ],
+ "boss_defeated": [
+  "boss_defeated_1.wav"
  ]
 }

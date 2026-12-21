@@ -13,6 +13,8 @@ const LIFE := 5.0
 # who fired (the colour of the shot)
 const FAM_HORDE := 0
 const FAM_ELITE := 1
+const FAM_DARK := 2       # a boss: void orbs and salvos (the Perle family 4 of GameMaker)
+const FAM_WIND := 3       # a boss: gusts of wind (family 6)
 const NAMES: Array[String] = ["fan", "fan_small", "fan_wide", "ring", "ring_double", "spiral", "wave", "grid", "salvo", "flower"]
 const DEFS := {
 	"fan": {"shape": "fan", "n": 5, "spread": 50.0, "speed": 150.0, "waves": 1, "gap": 0.0, "turn": 0.0, "aim": true, "rest": 2.6},
@@ -50,6 +52,7 @@ var wob_hz := PackedFloat32Array()
 var fam := PackedInt32Array()     # colour family of the shooter (picture only)
 var sid := PackedInt32Array()     # a number of its own per shot (picture only)
 var own := PackedInt32Array()     # id of the enemy that fired it (the shield abilities answer it)
+var life := PackedFloat32Array()  # how long it flies (LIFE; a boss sets its own)
 var emitters: Array = []          # {src, def, aim, free, wave, t, dmg, fam}
 var crowd_budget := 0.0
 var crowd_on := true
@@ -60,7 +63,7 @@ var near := 0.0                   # 0..1: a shot is close to her core (her core 
 var _arrays: Array = []
 
 func _init() -> void:
-	_arrays = [x, y, px, py, vx, vy, age, dmg, curve, wob, wob_hz, fam, sid, own]
+	_arrays = [x, y, px, py, vx, vy, age, dmg, curve, wob, wob_hz, fam, sid, own, life]
 
 func clear() -> void:
 	n = 0
@@ -129,7 +132,7 @@ func step(sim) -> void:
 			x[i] = px[i]
 			y[i] = py[i]
 		age[i] += dt
-		var remove := age[i] >= LIFE or x[i] < 0.0 or y[i] < 0.0 or x[i] > U.WORLD_HALF * 2.0 or y[i] > U.WORLD_HALF * 2.0
+		var remove := age[i] >= life[i] or x[i] < 0.0 or y[i] < 0.0 or x[i] > U.WORLD_HALF * 2.0 or y[i] > U.WORLD_HALF * 2.0
 		var man := absf(x[i] - cx) + absf(y[i] - (cy - jh))
 		if man < 170.0:
 			closest = maxf(closest, 1.0 - man / 170.0)
@@ -178,6 +181,7 @@ func _shot(em: Dictionary, sx: float, sy: float, dir: float, speed: float, cv: f
 	vx[n] = U.ldx(speed, dir)
 	vy[n] = U.ldy(speed, dir)
 	age[n] = 0.0
+	life[n] = LIFE
 	dmg[n] = em["dmg"]
 	curve[n] = cv
 	wob[n] = wb
@@ -188,6 +192,13 @@ func _shot(em: Dictionary, sx: float, sy: float, dir: float, speed: float, cv: f
 	next_sid += 1
 	n += 1
 	fired += 1
+
+## One shot of a boss's own pattern (dragon_encounter_bullets): from (sx, sy) in the plane of her core along dir.
+func single(src: int, sx: float, sy: float, dir: float, speed: float, damage: float, family: int, flight: float = LIFE) -> void:
+	var k := n
+	_shot({"dmg": damage, "fam": family, "src": src}, sx - U.ldx(MUZZLE, dir), sy - U.ldy(MUZZLE, dir), dir, speed, 0.0, 0.0, 0.0)
+	if n > k:
+		life[k] = flight
 
 ## One wave of a pattern (bp_wave). The shots start at the shooter's middle, at the height of the hero's core.
 func _wave(sim, em: Dictionary, src: int) -> void:
@@ -240,7 +251,7 @@ func _crowd(sim, dt: float) -> void:
 	var best := -1
 	var bs := 1000000.0
 	for i in H.count:
-		if H.hp[i] <= 0.0 or H.flags[i] & Horde.F_ELITE != 0 or t < H.bp_next[i]:
+		if H.hp[i] <= 0.0 or H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS) != 0 or t < H.bp_next[i]:     # a boss fires its own patterns
 			continue
 		if absf(H.x[i] - hero.x) > CROWD_REACH or absf(H.y[i] - hero.y) > CROWD_REACH:
 			continue

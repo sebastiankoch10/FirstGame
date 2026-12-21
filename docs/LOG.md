@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 3: Drache Aschenfluegel
+- Neu: `godot/scripts/sim/bosses/boss_dragon.gd` (neun Fähigkeiten aus den Bausteinen, Nahkampf, Wellen, vier Drehbücher), `godot/scripts/view/boss_view.gd`, `shaders/boss_flame|boss_dust|boss_bed.gdshader`, `boss_matter.gdshaderinc`, `godot/tests/dragon_tests.gd` (28 Prüfungen), Figur `godot/assets/figures/dragon.*`, Klänge, `ui/bosscap.png`.
+- Geändert: `bosses.gd` (Berührung, `interject`, Kessel ab sechs, `start_test`), `boss_def.gd`, `shots.gd` (`single`, Lebensdauer, Familien), `population.gd`, `world_view.gd`, `fx.gd`, `hud.gd` (Bossleiste, Phasentitel), `overlay.gd` (Namensleiste), `main.gd` (`boss=`), `tests/tools/godot/import_assets.py` (Posen des Drachen). `visual-qa` gelaufen, Befunde nachgebessert.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 2: Bossrahmen nach K79
 - Neu: `godot/scripts/sim/bosses.gd`, `godot/scripts/sim/bosses/boss_def.gd`, `godot/tests/boss_tests.gd` (33 Prüfungen). Zeitplan, Skalierung, Drehbuch, Namensleiste, Kessel, Luft, Vernichtungsangriff, Neustart nach verlorenem Leben, Tod mit Truhe und Kugel.
 - Geändert: `horde.gd` (`F_BOSS`, `body_r`, `max_r`), Treffertests der Formen und `heavy.gd`, `hero.gd` (`receive` mit `sure`), `hazards.gd` (Schachbrett, Nachbrennen, Schwenk), `sim.gd`, `population.gd` (`hold`), `elements.gd`, `run_tests.gd`.

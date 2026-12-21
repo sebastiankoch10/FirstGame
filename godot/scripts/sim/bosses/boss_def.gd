@@ -9,6 +9,9 @@ var id := ""
 var name := ""
 var base_hp := 9200.0
 var radius := 60.0                # body radius for hits on it
+var height := 135.0               # visual height of its figure (world pixels)
+var contact := 0.0                # damage of a touch of its body (boss_definitions: contact), times the level's damage
+var death := 1.5                  # how long it dies
 var main := true                  # a main boss (minute 10, 20, 30); else a miniboss
 var enrage_name := "Vernichtung"  # the name bar of its Vernichtungsangriff
 var abilities: Array = []         # [key, name] in the order of its abilities 1..9
@@ -56,6 +59,10 @@ func tick(_sim, _b: Dictionary) -> void:
 ## Its walk between the attacks.
 func move(_sim, _b: Dictionary) -> void:
 	pass
+
+## An attack of its own between two steps of the script (the dragon's bite and tail); true when it started one.
+func interject(_sim, _b: Dictionary) -> bool:
+	return false
 
 ## A step of its own kind; true when it was taken.
 func step_extra(_sim, _b: Dictionary, _s: Dictionary) -> bool:

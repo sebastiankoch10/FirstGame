@@ -9,7 +9,8 @@ extends Node3D
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
 ## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
-## pictures per second every two seconds).
+## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
+## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life).
 
 const STAGE := "res://assets/world/schrein/stage.json"
 
@@ -81,6 +82,12 @@ func _ready() -> void:
 		for e in String(opt["orbs"]).split(","):
 			sim.elements.grant(sim, int(e))
 		sim.take_events()
+	if opt.has("boss"):
+		var b: Dictionary = sim.bosses.start_test(sim, opt["boss"], int(opt.get("stage", "3")), opt.get("ability", ""))
+		if not b.is_empty() and opt.has("boss_hp"):
+			var i := sim.horde.index_of(b["hid"])
+			sim.horde.hp[i] = sim.horde.max_hp[i] * clampf(float(opt["boss_hp"]), 0.01, 1.0)
+			sim.horde.hp_trail[i] = sim.horde.hp[i]
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")

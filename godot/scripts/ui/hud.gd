@@ -96,6 +96,8 @@ func _draw() -> void:
 	Ui.fade_v(self, Rect2(0, 0, W, 110), Color(0.016, 0.012, 0.024, 0.42), Color(0.016, 0.012, 0.024, 0.0))
 	Ui.fade_v(self, Rect2(0, H - 250, W, 250), Color(0.016, 0.012, 0.024, 0.0), Color(0.016, 0.012, 0.024, 0.72))
 	_time()
+	_boss_bar()
+	_banner()
 	if not sim.paused():          # a window is open: its lines stand where messages and combo are
 		_messages()
 		_combo()
@@ -113,7 +115,7 @@ func _time() -> void:
 	Ui.piece(self, "divider", W * 0.5, 44)
 
 func _messages() -> void:
-	var y := 78.0
+	var y := 196.0 if not sim.bosses.lead().is_empty() else 78.0     # under the bar of a boss
 	for m in toasts:
 		var t: float = m["t"]
 		var a := clampf(t / 0.18, 0.0, 1.0) * clampf((3.2 - t) / 0.5, 0.0, 1.0)
@@ -124,6 +126,77 @@ func _messages() -> void:
 		var col: Color = m["col"]
 		Ui.text(self, Ui.cond_b(), W * 0.5, y, m["text"], 24, Color(col, a), 1, 0.8)
 		y += 46.0
+
+var _boss_trail := 1.0
+var _boss_hid := -1
+
+## The boss under the time (hud_boss_draw): its name in gold, its life between two jewelled ends with a mark at every
+## change of phase and the part just lost behind it.
+func _boss_bar() -> void:
+	var b := sim.bosses.lead()
+	if b.is_empty():
+		_boss_hid = -1
+		return
+	var H := sim.horde
+	var i := H.index_of(b["hid"])
+	if i < 0:
+		return
+	var ratio := clampf(H.hp[i] / maxf(1.0, H.max_hp[i]), 0.0, 1.0)
+	if _boss_hid != int(b["hid"]):
+		_boss_hid = b["hid"]
+		_boss_trail = ratio
+	_boss_trail = maxf(ratio, lerpf(_boss_trail, ratio, 0.04)) if _boss_trail > ratio else ratio
+	var cx := W * 0.5
+	var bw := 860.0
+	var bx := cx - bw * 0.5
+	var by := 107.0
+	var bh := 22.0
+	Ui.text(self, Ui.serif_b(), cx, 76, String(b["name"]).to_upper(), 31, Color("FBEAB8"), 1, 0.85)
+	draw_rect(Rect2(bx, by + 6, bw, bh), Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(bx - 3, by - 3, bw + 6, bh + 6), Ui.VOID)
+	draw_rect(Rect2(bx - 2, by - 2, bw + 4, bh + 4), Ui.BRONZE)
+	draw_rect(Rect2(bx - 1, by - 1, bw + 2, bh + 2), Ui.VOID)
+	Ui.fade_v(self, Rect2(bx, by, bw, bh), Color("050406"), Color("17121a"))
+	var fill := Ui.tex("fill_1")
+	if _boss_trail > ratio:
+		draw_texture_rect_region(fill, Rect2(bx, by, bw * _boss_trail, bh), Rect2(6, 1, 4, 42))
+	if ratio > 0.0:
+		draw_texture_rect_region(Ui.tex("fill_0"), Rect2(bx, by, bw * ratio, bh), Rect2(6, 1, 4, 42))
+	for m in [0.75, 0.5, 0.25]:                       # its changes of phase (75 / 50 / 25 %)
+		var px: float = bx + bw * m
+		draw_rect(Rect2(px - 1, by - 4, 2, bh + 8), Ui.VOID)
+		Ui.diamond(self, px, by - 5, 5.5, Color("F0D28C"), Ui.VOID)
+	Ui.text(self, Ui.serif_b(), bx + bw - 10, by + bh * 0.5, "%d %%" % ceili(ratio * 100.0), 15, Color("FFF3D8"), 2, 0.8)
+	var cap := Ui.tex("bosscap")
+	var cs := Vector2(cap.get_width(), cap.get_height()) * 0.5
+	draw_texture_rect(cap, Rect2(Vector2(bx - 54, 99), cs), false)
+	draw_set_transform(Vector2(bx + bw + 54, 99), 0.0, Vector2(-1, 1))
+	draw_texture_rect(cap, Rect2(Vector2.ZERO, cs), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if b["state"] == "transition":
+		Ui.text(self, Ui.cond_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
+
+## The names of phases and mechanics, big in the middle (dult_banner_draw): a phase title in gold, a mechanic below.
+func _banner() -> void:
+	var title := {}
+	var mech := {}
+	for e in sim.bosses.banner:
+		if e["phase"]:
+			title = e
+		else:
+			mech = e
+	for e in [title, mech]:
+		if e.is_empty():
+			continue
+		var t: float = e["t"]
+		var a := clampf(t / 0.25, 0.0, 1.0) * clampf((3.0 - t) / 0.6, 0.0, 1.0)
+		var big: bool = e["phase"]
+		var y := 300.0 if big else 362.0
+		var size := 46 if big else 30
+		var w := Ui.text_w(Ui.serif_b() if big else Ui.cond_b(), e["text"], size) + 220.0
+		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - size * 0.75, w, size * 1.5), Color(0.03, 0.02, 0.03, 0.6 * a))
+		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + size * 0.75, w, 1), Color(Ui.GOLD, 0.8 * a))
+		Ui.text(self, Ui.serif_b() if big else Ui.cond_b(), W * 0.5, y, e["text"], size, Color(Color("FBEAB8") if big else Color("FFB38A"), a), 1, 0.9)
 
 ## The hits of the combo as slanted bars: done ones gold, the running one bright and lifted, red for a moment when
 ## damage set the combo back. The charges sit in the gaps between the combos.

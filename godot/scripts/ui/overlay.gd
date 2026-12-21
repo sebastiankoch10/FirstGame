@@ -50,6 +50,24 @@ func _process(dt: float) -> void:
 func _screen(x: float, y: float, h_px: float) -> Vector2:
 	return cam.unproject_position(U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0))
 
+## The name of the coming mechanic as a bar over the boss (K79, Boss-Design E5): it fills while the attack warns.
+func _cast_bars() -> void:
+	for b in sim.bosses.list:
+		if b["dying"] or String(b["cast"]) == "" or not (b["state"] in ["windup", "enrage"]):
+			continue
+		var def: BossDef = b["def"]
+		var p := _screen(b["x"], b["y"], def.height + 34.0 + float(b["lift"]))
+		var q := clampf(float(b["cast_t"]) / maxf(0.05, float(b["cast_len"])), 0.0, 1.0)
+		var w := maxf(220.0, Ui.text_w(Ui.cond_b(), b["cast"], 24) + 60.0)
+		p.y = maxf(p.y, 190.0)
+		var r := Rect2(roundf(p.x - w * 0.5), roundf(p.y), w, 6)
+		Ui.fade_h(self, Rect2(r.position.x - 30, r.position.y - 34, w + 60, 46), Color(0.03, 0.02, 0.03, 0.62))
+		Ui.text(self, Ui.cond_b(), p.x, r.position.y - 14, b["cast"], 24, Color("FFB38A"), 1, 0.9)
+		draw_rect(r.grow(1.0), Ui.VOID)
+		draw_rect(Rect2(r.position, Vector2(w * q, r.size.y)), Ui.GOLD if b["state"] != "enrage" else Color("FF5A48"))
+		Ui.diamond(self, r.position.x - 10, r.position.y + 3, 4.5, Ui.GOLD_HI, Ui.VOID)
+		Ui.diamond(self, r.end.x + 10, r.position.y + 3, 4.5, Ui.GOLD_HI, Ui.VOID)
+
 func _draw() -> void:
 	if sim == null:
 		return
@@ -59,8 +77,8 @@ func _draw() -> void:
 	# life bars: struck enemies, and every elite with its shield and traits
 	for i in H.count:
 		var elite := H.flags[i] & Horde.F_ELITE != 0
-		if H.hp[i] <= 0.0 or (not elite and H.hp_trail[i] >= H.max_hp[i]) or not view.has_point(Vector2(H.x[i], H.y[i])):
-			continue
+		if H.hp[i] <= 0.0 or (not elite and H.hp_trail[i] >= H.max_hp[i]) or not view.has_point(Vector2(H.x[i], H.y[i])) or H.flags[i] & Horde.F_BOSS != 0:
+			continue                                     # a boss has its bar in the HUD
 		var top := maxf(45.0, 40.0 * H.scale[i] * Horde.BASE_TOP[H.kind[i]] + 6.0) + H.lift[i]
 		var p := _screen(H.x[i], H.y[i], top)
 		var w := 76.0 if elite else 34.0
@@ -81,6 +99,7 @@ func _draw() -> void:
 			for tname in E["traits"]:
 				names.append(TRAIT_NAMES.get(tname, ""))
 			Ui.text(self, Ui.cond_b(), p.x, r.position.y - 16, " + ".join(names), 15, Ui.GOLD_HI, 1, 0.9)
+	_cast_bars()
 	# the roll: an arc at her feet fills while it is not ready
 	if hero.dodge_cooldown > 0.0 and not sim.over:
 		var f := _screen(hero.x, hero.y, -8.0)

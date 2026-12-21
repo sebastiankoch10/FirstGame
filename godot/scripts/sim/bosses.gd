@@ -22,7 +22,6 @@ const ENRAGE_CAST := 6.0          # the name bar of the Vernichtungsangriff runs
 const WALL_SHARE := 0.08          # DULT_WALL_SHARE: a touch of a cauldron wall
 const WALL_LETHAL := 0.34
 const WALL_TICK := 0.6
-const DEATH := 1.5
 const SPAWN_DIST := 300.0
 const DEFS := {
 	"dragon": "res://scripts/sim/bosses/boss_dragon.gd",
@@ -104,7 +103,8 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 		"scaling": sc, "unlocked": [3, 6, 9][stage - 1], "stage": stage, "state": "intro", "timer": INTRO, "state_age": 0.0,
 		"attack_age": 0.0, "warning": 1.0, "active": 0.0, "phase": 1, "cycle": 0, "fight_t": 0.0, "clock": 0.0, "cast": "",
 		"cast_key": "", "cast_t": 0.0, "cast_len": 0.0, "dying": false, "death_t": 0.0, "idx": 0, "cut": -1.0, "form": -1, "air": false,
-		"hp_lock": 0.0, "enraged": false, "enrage_t": -1.0, "cage": null, "lift": 0.0, "facing": 1.0}
+		"hp_lock": 0.0, "enraged": false, "enrage_t": -1.0, "cage": null, "lift": 0.0, "facing": 1.0, "aim": 0.0, "pose": "idle",
+		"walk": false, "cfg": {}}
 	list.append(b)
 	if def.main:
 		_clear_horde(sim)
@@ -112,6 +112,16 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 	sim.emit({"t": "boss_spawn", "key": def.id, "name": def.name, "x": p.x, "y": p.y, "main": def.main, "hid": b["hid"]})
 	_say(b, def.name, true)
 	return b
+
+## The boss test mode (boss_dev_start): one boss as in its encounter of the given stage (1-3: minute 10, 20, 30 of a
+## main boss), playing its script, or one ability again and again.
+func start_test(sim, key: String, stage: int, ability: String = "") -> Dictionary:
+	if not DEFS.has(key):
+		return {}
+	var def: BossDef = load(DEFS[key]).new()
+	stage = clampi(stage, 1, 3)
+	test = {"id": key, "stage": stage, "ability": ability if def.index_of(ability) > 0 else ""}
+	return spawn(sim, def, stage * 2 - 1 if def.main else (stage - 1) * 2)
 
 func _clear_horde(sim) -> void:
 	var H: Horde = sim.horde
@@ -164,7 +174,7 @@ func _flow(sim, b: Dictionary) -> void:
 	if b["dying"]:
 		b["death_t"] += dt
 		sim.hazards.advance(b["hid"], dt)
-		if b["death_t"] >= DEATH:
+		if b["death_t"] >= def.death:
 			H.drop(i)
 			_gone(sim, b)
 		return
@@ -213,6 +223,19 @@ func _flow(sim, b: Dictionary) -> void:
 	_arena_step(sim, b)
 	H.x[i] = b["x"]
 	H.y[i] = b["y"]
+	_contact(sim, b, def)
+
+## A touch of its body (player_contact for ObjectBossMonster): not capped like the horde, no least share.
+func _contact(sim, b: Dictionary, def: BossDef) -> void:
+	if def.contact <= 0.0 or b["air"]:
+		return
+	var hero: Hero = sim.hero
+	if U.pdist(b["x"], b["y"], hero.x, hero.y) > (Hero.BODY_R + def.radius) * 0.9 + 4.0:
+		return
+	if hero.protected() or sim.time < float(b.get("contact_next", 0.0)):
+		return
+	if hero.receive(sim, def.contact * sim.dmg_mult, 0.0, b["x"], b["y"], "Boss im Nahkampf"):
+		b["contact_next"] = sim.time + Hero.CONTACT_INTERVAL
 
 ## The next step of the written script (dult_next).
 func _next(sim, b: Dictionary) -> void:
@@ -222,6 +245,8 @@ func _next(sim, b: Dictionary) -> void:
 		def.begin(sim, b, force, -1)
 		if b["state"] == "windup":
 			return
+	if not b["air"] and def.interject(sim, b):
+		return
 	var T := def.timeline(b, b["phase"])
 	var steps: Array = T["steps"]
 	if steps.is_empty():
@@ -236,7 +261,7 @@ func _next(sim, b: Dictionary) -> void:
 			"say":
 				_say(b, s["text"], s.get("phase", false))
 			"arena":
-				if b["unlocked"] >= 6 or def.id == "dragon":    # cauldrons from six abilities on
+				if b["unlocked"] >= 6:                         # cauldrons from six abilities on
 					_arena_start(sim, b, s)
 			"rest":
 				state(b, "recovery", s["t"])

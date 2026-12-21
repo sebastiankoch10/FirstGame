@@ -1,0 +1,264 @@
+extends RefCounted
+## Tests of the dragon Aschenfluegel (K81 package 3, scripts/sim/bosses/boss_dragon.gd; dragon_encounter,
+## dragon_melee_try and dult_timeline of the GameMaker version). Called from run_tests.gd.
+
+var T                              # the runner (run_tests.gd)
+const DRAGON := preload("res://scripts/sim/bosses/boss_dragon.gd")
+
+func run_all(runner) -> void:
+	T = runner
+	test_spawn()
+	test_attacks()
+	test_board_and_rings()
+	test_tornados()
+	test_bullets()
+	test_beam_hits()
+	test_script()
+	test_melee()
+	test_flight()
+
+func _sim() -> Sim:
+	var s: Sim = T.quiet()
+	s.bosses.on = true
+	s.test_no_death = true
+	return s
+
+## A dragon of the given stage, its entry over, standing above her.
+func _dragon(s: Sim, stage: int = 3) -> Dictionary:
+	var b: Dictionary = s.bosses.start_test(s, "dragon", stage)
+	b["x"] = s.hero.x
+	b["y"] = s.hero.y - 260.0
+	b["state"] = "recovery"
+	b["timer"] = 99.0
+	return b
+
+func _kinds(s: Sim, b: Dictionary) -> Dictionary:
+	var out := {}
+	for h in s.hazards.list:
+		if int(h["owner"]) == int(b["hid"]):
+			out[h["kind"]] = int(out.get(h["kind"], 0)) + 1
+	return out
+
+func _begin(s: Sim, b: Dictionary, key: String, form: int = -1, phase: int = 1) -> void:
+	s.hazards.drop_owner(b["hid"])
+	b["phase"] = phase
+	b["form"] = form
+	(b["def"] as BossDef).begin(s, b, key, form)
+	b["form"] = -1
+
+func test_spawn() -> void:
+	var s := _sim()
+	var b: Dictionary = s.bosses.start_test(s, "dragon", 3)
+	var H := s.horde
+	var i := H.index_of(b["hid"])
+	T.check("dragon: the test mode brings it as in minute 30", i >= 0 and b["stage"] == 3 and b["unlocked"] == 9
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 108.0), "%f" % H.max_hp[i])
+	T.check("dragon: its name and its nine abilities", b["name"] == "Aschenfluegel" and (b["def"] as BossDef).abilities.size() == 9
+		and (b["def"] as BossDef).label("stomp") == "Magmaeruption")
+	T.check("dragon: an unknown boss is no test", s.bosses.start_test(s, "nobody", 1).is_empty())
+
+func test_attacks() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	var sc: Dictionary = b["scaling"]
+	_begin(s, b, "beam")
+	var k := _kinds(s, b)
+	var first: Dictionary = s.hazards.list[0]
+	T.check("dragon: the beam sweeps in three passes from its mouth", k.get("dragon_beam", 0) == 3 and first.has("sweep_from")
+		and first["follow"] is Callable and T.near(absf(U.adiff(first["sweep_to"], first["sweep_from"])), 64.0), str(k))
+	T.check("dragon: the warning runs faster with its encounter", T.near(b["warning"], maxf(0.55, 1.2 / float(sc["speed"])))
+		and b["state"] == "windup" and b["cast"] == "Feuerstrahl")
+	_begin(s, b, "arc")
+	var arc: Dictionary = s.hazards.list[0]
+	T.check("dragon: the fire arc is a fan of 150 degrees", _kinds(s, b) == {"dragon_arc": 1} and T.near(arc["span"], 150.0) and T.near(arc["r"], 360.0))
+	_begin(s, b, "arc", 1)
+	T.check("dragon: the split breath follows its complex arc", _kinds(s, b).get("dragon_cone", 0) == 5)
+	_begin(s, b, "meteor")
+	T.check("dragon: the meteor rain falls 16 times in phase 1", _kinds(s, b) == {"dragon_meteor": 16}, str(_kinds(s, b)))
+	_begin(s, b, "meteor", -1, 3)
+	k = _kinds(s, b)
+	T.check("dragon: from phase 3 more meteors, a marching line and out then in", k.get("dragon_meteor", 0) > 18 and k.get("dragon_meteor_ring", 0) == 2, str(k))
+	_begin(s, b, "stomp", 0)
+	k = _kinds(s, b)
+	T.check("dragon: the eruptions come in three rounds", k.get("dragon_magma", 0) >= 3 and k.get("dragon_magma", 0) <= 9, str(k))
+	_begin(s, b, "slam")
+	var rings := 0
+	for h in s.hazards.list:
+		if h["kind"] == "dragon_slam" and T.near(h["grow_to"], 320.0) and T.near(h["core_r"], 80.0):
+			rings += 1
+	T.check("dragon: the slam runs out from its body three times", rings == 3)
+
+func test_board_and_rings() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	_begin(s, b, "stomp", 1, 2)
+	var k := _kinds(s, b)
+	T.check("dragon: the burning board strikes both colours and burns after", k.get("dragon_meteor_cell", 0) == 2 and k.get("dragon_burn_cell", 0) == 2, str(k))
+	var first: Dictionary = {}
+	for h in s.hazards.list:
+		if h["kind"] == "dragon_meteor_cell" and first.is_empty():
+			first = h
+	T.check("dragon: the first colour takes her place", Hazards.contains(first, s.hero.x, s.hero.y - Hazards.FEET))
+	var s2 := _sim()
+	var b2 := _dragon(s2)
+	b2["stage"] = 1
+	b2["unlocked"] = 3
+	_begin(s2, b2, "stomp", 1, 2)
+	T.check("dragon: before six abilities the board stays simple", _kinds(s2, b2).has("dragon_magma"))
+	_begin(s, b, "vortex", 1, 2)
+	k = _kinds(s, b)
+	var gaps := 0
+	for h in s.hazards.list:
+		if h["kind"] == "dragon_fire_ring" and T.near(h["gap_w"], 70.0) and h["hit_once"]:
+			gaps += 1
+	T.check("dragon: six fire rings close in, each with an opening", gaps == 6 and k.get("dragon_vortex", 0) == 1, str(k))
+	# a closing ring takes her as it passes
+	s.hero.x = b["x"] + 500.0
+	s.hero.y = b["y"] + 10.0
+	var ring: Dictionary = {}
+	for h in s.hazards.list:
+		if h["kind"] == "dragon_fire_ring" and ring.is_empty():
+			ring = h
+	ring["gap_a"] = U.pdir(b["x"], float(b["y"]) - 10.0, s.hero.x, s.hero.y - 10.0) + 180.0
+	var names: Array = []
+	for n in 60 * 6:
+		var before := s.hero.hp
+		s.step({})
+		if s.hero.hp < before:
+			names.append(s.last_hurt)
+	T.check("dragon: a closing ring burns her when she stands in its way", names.has("Feuerring"), str(names))
+
+func test_tornados() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	_begin(s, b, "vortex", 0)
+	var tw: Array = []
+	for h in s.hazards.list:
+		if h["kind"] == "dragon_twister":
+			tw.append(h)
+	T.check("dragon: three fire tornados rise in phase 1", tw.size() == 3 and not tw[0]["hit_once"])
+	var p0 := Vector2(tw[0]["x"], tw[0]["y"])
+	b["state"] = "active"
+	T.run(s, 60 * 4)
+	var p1 := Vector2(tw[0]["x"], tw[0]["y"])
+	T.check("dragon: a tornado roams the field", p0.distance_to(p1) > 30.0, "%f" % p0.distance_to(p1))
+	T.check("dragon: it roams within the field", s.map.play.has_point(p1))
+
+func test_bullets() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	s.hero.x = b["x"] + 400.0
+	s.hero.y = b["y"]
+	b["timer"] = 0.0
+	s.bosses.test["ability"] = "void"
+	var fams := {}
+	var most := 0
+	var life := 0.0
+	for n in 60 * 6:
+		s.step({})
+		for i in s.shots.n:
+			fams[s.shots.fam[i]] = true
+			life = maxf(life, s.shots.life[i])
+		most = maxi(most, s.shots.n)
+	T.check("dragon: its void orbs fly in waves", fams.has(Shots.FAM_DARK) and most >= 12, "most %d" % most)
+	T.check("dragon: its orbs fly four seconds", T.near(life, 4.0))
+	var s2 := _sim()
+	var b2 := _dragon(s2)
+	b2["timer"] = 0.0
+	s2.bosses.test["ability"] = "wind"
+	var wind := false
+	for n in 60 * 3:
+		s2.step({})
+		for i in s2.shots.n:
+			wind = wind or s2.shots.fam[i] == Shots.FAM_WIND
+	T.check("dragon: its wing storm sends gusts", wind)
+
+func test_beam_hits() -> void:
+	var s := _sim()
+	var b := _dragon(s, 1)
+	s.hero.x = b["x"] + 300.0
+	s.hero.y = b["y"] + 200.0
+	_begin(s, b, "beam")
+	for h in s.hazards.list:                                   # every pass stands on her
+		h["sweep_from"] = U.pdir(h["x"], h["y"], s.hero.x, s.hero.y - Hazards.FEET)
+		h["sweep_to"] = h["sweep_from"]
+	var hits: Array = []
+	for n in 60 * 3:
+		s.step({})
+		for e in T.events(s, "hero_hit"):
+			hits.append(e["amount"])
+	T.check("dragon: the beam burns her with its damage", hits.size() >= 1 and T.near(hits[0], b["cfg"]["damage"], 0.5), str(hits))
+
+func test_script() -> void:
+	var s := _sim()
+	var b: Dictionary = s.bosses.start_test(s, "dragon", 3)
+	b["x"] = s.hero.x
+	b["y"] = s.hero.y - 600.0
+	var order: Array = []
+	var cage := false
+	var said: Array = []
+	for n in 60 * 60:
+		s.hero.x = b["x"]
+		s.hero.y = float(b["y"]) + 600.0                          # out of reach of its jaws
+		s.step({})
+		if b["state"] == "windup" and (order.is_empty() or order[-1] != b["cast_key"]):
+			order.append(b["cast_key"])
+		cage = cage or b["cage"] != null
+		for e in s.bosses.banner:
+			if not said.has(e["text"]):
+				said.append(e["text"])
+		if order.size() >= 6:
+			break
+	T.check("dragon: phase 1 runs its written order", order.slice(0, 6) == ["beam", "stomp", "vortex", "arc", "meteor", "slam"], str(order))
+	T.check("dragon: the cauldron and the names of phase 1 show", cage and said.has("Phase 1 - Glutherz") and said.has("Glutkessel") and said.has("Sternenfall"), str(said))
+	var s1 := _sim()
+	var b1: Dictionary = s1.bosses.start_test(s1, "dragon", 1)
+	var order1: Array = []
+	var cage1 := false
+	for n in 60 * 40:
+		s1.hero.x = b1["x"]
+		s1.hero.y = float(b1["y"]) + 600.0
+		s1.step({})
+		if b1["state"] == "windup" and (order1.is_empty() or order1[-1] != b1["cast_key"]):
+			order1.append(b1["cast_key"])
+		cage1 = cage1 or b1["cage"] != null
+		if order1.size() >= 4:
+			break
+	T.check("dragon: the first encounter plays only its first three abilities and no cauldron",
+		order1.size() >= 4 and not cage1 and order1.all(func(k): return k in ["beam", "arc", "stomp"]), str(order1))
+
+func test_melee() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	b["timer"] = 0.0
+	s.hero.x = b["x"] + 120.0
+	s.hero.y = b["y"] + 20.0
+	var kinds: Array = []
+	for n in 60 * 26:
+		s.hero.x = b["x"] + 120.0
+		s.hero.y = float(b["y"]) + 20.0
+		s.step({})
+		for h in s.hazards.list:
+			if String(h["kind"]) in ["dragon_bite", "dragon_tail"] and not kinds.has(h["kind"]):
+				kinds.append(h["kind"])
+	T.check("dragon: at its jaws it bites, then sweeps its tail", kinds.size() == 2 and kinds[0] == "dragon_bite" and kinds[1] == "dragon_tail", str(kinds))
+
+func test_flight() -> void:
+	var s := _sim()
+	var b: Dictionary = s.bosses.start_test(s, "dragon", 3)
+	var H := s.horde
+	var i := H.index_of(b["hid"])
+	H.hp[i] = H.max_hp[i] * 0.45
+	var air := false
+	var held := true
+	for n in 60 * 8:
+		s.hero.x = b["x"]
+		s.hero.y = float(b["y"]) + 600.0
+		s.step({})
+		if b["air"]:
+			if not air:
+				H.damage(s, i, 50000.0, 0, 0.0)
+				s.step({})
+				held = T.near(H.hp[i], b["hp_lock"])
+			air = true
+	T.check("dragon: at half life it rises out of reach (Himmelsbrand)", air and held and b["phase"] == 3)

@@ -42,6 +42,16 @@ ACTORS = {
     "skeleton_guard": {"board": "guard", "dirs": DIRS8},
     # the painted Laubpavian, the horde of the sunken temple: eight pictures per pose, one image pixel is one screen pixel
     "baboon": {"prefix": "spr_probe_baboon_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS5},
+    # the dragon Aschenfluegel (K81 package 3): its painted 512 px poses of the GameMaker version, green as there
+    # (recolor_dragon.py), at the resolution of the screen: its visual height of 300 world pixels is 600 image pixels.
+    # The poses look to the right; the picture mirrors them when it looks left (as dragon_draw does).
+    "dragon": {"poses": {"idle": "spr_fg_dragonboss_idle", "walk": "spr_fg_dragonboss_walk", "breath": "spr_fg_dragonboss_breath",
+                         "breath_up": "spr_fg_dragonboss_breath_up", "breath_down": "spr_fg_dragonboss_breath_down",
+                         "charge": "spr_fg_dragonboss_charge", "death": "spr_fg_dragonboss_death", "hurt": "spr_fg_dragonboss_hurt",
+                         "phase": "spr_fg_dragonboss_phase", "stomp": "spr_fg_dragonboss_stomp", "leap": "spr_fg_dragonextra_leap",
+                         "wingbeat": "spr_fg_dragonextra_wingbeat", "channel": "spr_fg_dragonextra_channel",
+                         "summon": "spr_fg_dragonextra_summon"},
+               "height": 300.0, "ref_height": 430.0, "recolor": True, "dirs": ["right"]},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.
@@ -58,12 +68,15 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
              "e_steel_cast", "e_steel_hit", "e_steel_big", "e_wind_hit", "e_wind_big", "e_earth_cast", "e_earth_hit",
              "e_light_cast", "e_light_hit", "e_light_big", "e_dark_big", "f_faecher", "f_strahl", "f_regen", "f_flaeche",
              "f_wirbel", "f_welle", "f_beschwoerung", "b_cat", "b_dog", "b_falcon", "b_golem", "b_raven", "b_wolf", "b_worm",
-             "heal_cast", "chest_open"]
+             "heal_cast", "chest_open",
+             # package 3: the bosses
+             "dragon_roar", "dragon_fire", "dragon_wing", "boss_spawn", "boss_phase", "boss_defeated"]
 
 # pieces of the K75 interface kit (sprites/spr_uk_*) and the ability icons the HUD shows; every frame becomes a PNG
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
               "charge": "spr_uk_charge", "globe": "spr_uk_globe", "heart": "spr_uk_heart", "divider": "spr_uk_divider",
-              "elem": "spr_uk_elem", "fill": "spr_uk_fill", "phial": "spr_uk_phial", "motes": "spr_uk_motes"}
+              "elem": "spr_uk_elem", "fill": "spr_uk_fill", "phial": "spr_uk_phial", "motes": "spr_uk_motes",
+              "bosscap": "spr_uk_bosscap"}
 # the symbols of the abilities: one sheet per form with eight pictures (steel, then the seven elements), as
 # spell_icon_source of the GameMaker version reads them
 FORM_KEYS = ["geschoss", "faecher", "strahl", "kette", "nova", "regen", "flaeche", "wirbel", "welle", "beschwoerung",
@@ -153,6 +166,30 @@ def board_frames(board):
     return frames, (canvas, canvas), org
 
 
+def pose_frames(spec):
+    """A boss from its painted poses: action -> frames on one canvas, scaled so one image pixel is one screen pixel
+    (twice its visual height in world pixels), coloured as in the GameMaker version."""
+    factor = 2.0 * spec["height"] / spec["ref_height"]
+    frames, canvas, origin = {}, None, None
+    if spec.get("recolor"):
+        sys.path.insert(0, str(ROOT / "tests" / "tools" / "bosses"))
+        import recolor_dragon as R  # noqa: E402
+    for action, name in spec["poses"].items():
+        size, org, pics = sprite_frames(name)
+        out = []
+        for im in pics:
+            a = np.asarray(im)
+            if spec.get("recolor"):
+                a = R.recolor_rgba(a)
+            out.append(Image.fromarray(_bled(_resized(a, factor)), "RGBA"))
+        frames[action] = out
+        if canvas is None:
+            canvas = out[0].size
+            origin = (round(org[0] * factor), round(org[1] * factor))
+    print(f"figures: poses scaled by {factor:.3f}")
+    return frames, canvas, origin
+
+
 def import_figures():
     out = OUT / "figures"
     out.mkdir(parents=True, exist_ok=True)
@@ -169,6 +206,11 @@ def import_figures():
             anims[key] = [len(cells), len(frames)]
             cells.extend(frames)
 
+        if "poses" in spec:
+            frames, cell, origin = pose_frames(spec)
+            for action, pics in frames.items():
+                anims[action] = [len(cells), len(pics)]
+                cells.extend(pics)
         if "board" in spec:
             frames, cell, origin = board_frames(spec["board"])
             for action in ["idle", "walk", "attack", "hurt", "death"]:
