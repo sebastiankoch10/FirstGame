@@ -4,6 +4,13 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 1: sechs Musterfähigkeiten, Halt
+- Unterbau Ablauf × Element plus eigene Regel: `godot/scripts/sim/ability_data.gd`, `abilities.gd`, `forms/form.gd` und sechs Formen (`form_geschoss`, `form_kette`, `form_nova`, `form_begleiter`, `form_aura`, `form_schild`); `fireball.gd` entfällt. Zahlen per Werkzeug aus der Vorlage (`tests/tools/godot/build_abilities.py` → `godot/data/abilities.json`, `godot/tests/abilities_reference.json`). Angeschlossen in `sim.gd`, `progress.gd`, `hero.gd` (Schild fängt ab), `horde.gd` (Verlangsamen, Schock, Einfrieren).
+- Bild und Ton: `godot/scripts/fx/fx_abilities.gd` (neu), `fx.gd`, `fx_kit.gd` (`bolt`, `wash`, Bodenmal mit Muster), Shader `fx_bolt`, `fx_wash`, `fx_shell`, `fx_sprite`, `world_view.gd` (Zustandsfarben); Oberfläche `hud.gd`, `screens.gd`, `overlay.gd`, `ui.gd` (drei aktive und drei passive Plätze, Karten, Symbole nach Form und Element). Bestand: `import_assets.py` (Symbole `icon_form_*`, Wesen, Klänge; `icon_101_*` gelöscht), `build_fx_textures.py` (Reif, Kristall), `tests/tools/assets/art_paths.py`.
+- Aufnahmen: `tests/tools/godot/record_abilities.py`, elf Bögen in `FirstGame_ArtPack/vfx/godot_faehigkeiten_2026-12-21/`, Film `%LOCALAPPDATA%\FirstGame-Tests\godot\p2_alle_sechs.mp4`; dafür `main.gd` (`build=`, `frames_on=` …), `godot/tests/demo_events.gd`. Ältere Einträge dieses Logs nach [[LOG_2026]] verschoben.
+- [[DECISIONS]], [[Godot-Fassung]], [[Roadmap & Vertical Slice]] K81 Paket 2, [[Bugs & Ideen]] „offen nach Paket 2 Teil 1“, [[HANDOFF]].
+- Tests: Godot-Logik 263 PASS (neu `godot/tests/ability_tests.gd`: Werte aller Ränge gegen die Vorlage, Build, Angebot, Zustände, sechs Formen), Import PASS, ganzer Lauf von 30 Minuten 7 PASS, `docs` PASS; `visual-qa` einmal (Elemente unterscheidbar PASS; Frostnova Rang 6 zu flächig, Fackel der Glutmotte zu hell: beide danach gedämpft, nicht erneut geprüft; Bodenlicht schneidet an Mauern hart ab: offen). GameMaker-Suiten und Messung der fünf Regeln NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Godot: Horde nur noch Laubpavian und Skelette
 - Nutzer: „bei den normalen Gegnern … nur die Skelette und diese Paviane … alte hässliche Sprites, alle raus“. Fee, Schlange, Irrwisch und Elite-Irrwisch aus Logik, Bild, Effekten und Bestand entfernt (`godot/scripts/sim/horde.gd`, `shots.gd`, `godot/scripts/fx/fx.gd`, `godot/assets/figures/` 12 Dateien gelöscht); der gemalte Laubpavian neu als Krieger (`tests/tools/godot/import_assets.py`, `godot/assets/figures/baboon.*`, `godot/scripts/view/world_view.gd`, `figure_batch.gd`), gefiltert mit weichem Rand (`godot/shaders/figure.gdshaderinc`, `figure_painted.gdshader`, `figure_painted_edge.gdshader`; `figure.gdshader` und `figure_ghost.gdshader` spiegeln jetzt um den Fußpunkt).
 - [[DECISIONS]], [[Kampf & Begegnungen]] „Normale Gegner der Godot-Fassung“, [[Godot-Fassung]], [[Bugs & Ideen]], [[HANDOFF]]. Parallel lief die Sitzung „K81 Paket 2“ im selben Verzeichnis; committet sind nur die eigenen Änderungen.
@@ -135,17 +142,3 @@ updated: 2026-12-21
 - Wahl des Nutzers: HUD nach Konzept B, alle Menüs nach C. Baukasten der Oberfläche: Formen-Shader `sh_ui_shape`, neun SDF-Schriften unter OFL, 13 Teile `spr_uk_*` aus HTML gerendert, Bausteine für Text, Karten, Chips, Tasten, Balken.
 - HUD neu gebaut: Lebens- und Elementkugel, Steinplatte mit Fähigkeiten und Erfahrung, Bossleiste, Zeit, Minimap im Steinrahmen, Meldungen, Schadensmesser, Leben, Combo, Talenthinweis. Igor mit `/pf=` in allen Runnern, Aufnahme-Suite `uik75`.
 - Dateien `ui_kit`, `hud`, `gameplay_polish`, `map_markers`, `map_events`, `equipment`, `dragon_ultimate`, `world_progression`, `damage_meter`, `run_lives`, `combo_charges`, `talents`, `element_drag`, `boss_combat`, `sh_ui_shape`, `spr_uk_*`, `datafiles/fonts`, `tests/tools/ui/`, Runner, `effect_exceptions.json`, `feature_harness.gml`, `ui_k75_harness.gml`, [[UI, HUD & Menüs]], [[Visuelles Leitbild & Animation]], [[Technische Architektur]], [[Assets & Pipeline]], [[Tests & QA]], [[Karten & Etagen]], [[Effekt-Bestand]], [[Roadmap & Vertical Slice]], [[Bugs & Ideen]], [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-18 · Codex · Gestaltung 6/6 · Übergabe
-- Acht Samurai-Folgen, 37 Effektdateien und Wegweiser geliefert. Fünf Waldböden und beide betroffenen Atlanten erneuert. Gegner auf Nutzerwunsch zurückgestellt.
-- Kompilierung, docs und effects im Nachlauf, anchors, static, regression 628, feature 1.581 und visual 43 PASS. Lasttest FAIL. Fehlender Hintergrund in Teilen der Aufnahme → [[Bugs & Ideen]].
-- Dateien `characters/samurai_combos_2026-12`, `ui/marker/wegweiser_24.png`, `world3d`, `build_combo_art.py`, `build_forest_floors.py`, `art_paths.py`, `effect_exceptions.json`, [[Charaktergrafik]], [[Welt 3D]], [[Effekt-Bestand]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-18 · Codex · Gestaltung 5/6 · Ränge
-- Wahlränge 3/6/9 und Fusionsränge 1–9 über das Material beider Partner, ohne weitere Körper oder Treffer.
-- Schlussaufnahme 120/120, mit Symbolen und Shader 242 Prüfungen PASS. Kontrast und Schilde nachgezogen, Fusionsatlas in den Zauberordner eingeordnet und animierte Vorschau der sechs Reaktionen.
-- Dateien `form_skill3d.gml`, `sh_skill3d`, `scene_harness.gml`, `icon_fusion.yy`, `ide_folders.py`, `build_k72.py`, `reaktionen/k72_vorschau.gif`, [[Techniken & Farben]], [[Zauber & Passiva]], [[Tests & QA]], [[Effekt-Bestand]], [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-18 · Codex · Gestaltung 4/6 · Eigene Symbole
-- 120 individuelle Motive und 21 Tafeln mit je 90 Fusionen, auf Bildgleichheit und Seitenindex geprüft.
-- Dateien `icon_form_*`, `icon_fusion`, `FirstGame.yyp`, `spell.gml`, `build_skill_icons.py`, `build_form_icons.py`, `effect_exceptions.json`, [[Zauber & Passiva]], [[Progression & Builds]], [[HANDOFF]].

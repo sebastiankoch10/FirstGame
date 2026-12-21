@@ -49,12 +49,18 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
              "f_schritt", "player_hit", "enemy_death", "level_up", "life_lost", "pickup", "game_over", "game_start",
              "heavy_counter", "heavy_slam", "heavy_warn", "k_elite", "k_kill", "roll_ready", "spell_select", "spell_upgrade",
              "ui_click", "ui_hover", "ui_back", "e_dark_cast", "e_dark_hit", "e_ice_cast", "e_ice_hit", "e_earth_big",
-             "e_wind_cast", "heartbeat"]
+             "e_wind_cast", "heartbeat",
+             # package 2: lightning, ice, the forms Nova and Schild, the companion
+             "e_bolt_cast", "e_bolt_hit", "e_bolt_big", "e_ice_big", "f_nova", "f_schild", "b_moth"]
 
 # pieces of the K75 interface kit (sprites/spr_uk_*) and the ability icons the HUD shows; every frame becomes a PNG
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
               "charge": "spr_uk_charge", "globe": "spr_uk_globe", "heart": "spr_uk_heart", "divider": "spr_uk_divider",
-              "elem": "spr_uk_elem", "fill": "spr_uk_fill", "icon_101": "icon_ab_101"}
+              "elem": "spr_uk_elem", "fill": "spr_uk_fill"}
+# the symbols of the abilities: one sheet per form with eight pictures (steel, then the seven elements), as
+# spell_icon_source of the GameMaker version reads them
+FORM_KEYS = ["geschoss", "faecher", "strahl", "kette", "nova", "regen", "flaeche", "wirbel", "welle", "beschwoerung",
+             "aura", "schild", "begleiter", "schritt", "wall"]
 
 
 def load_yy(path):
@@ -113,6 +119,39 @@ def import_figures():
         meta = {"cell": list(cell), "origin": list(origin), "cols": cols, "rows": rows, "dirs": spec["dirs"], "anims": anims}
         (out / f"{actor}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
         print(f"figures: {actor}: {len(cells)} cells of {cell[0]}x{cell[1]}, atlas {atlas.size[0]}x{atlas.size[1]}")
+
+
+def import_creatures():
+    """The small creatures of the forms Begleiter and Beschwoerung (tests/tools/art/wesen/figs.py): one atlas, every
+    creature in the colours of its element, its feet on the origin of the cell."""
+    sys.path.insert(0, str(ROOT / "tests" / "tools" / "art" / "wesen"))
+    import figs as F  # noqa: E402
+    ink = (20, 20, 28, 255)
+    w = max(max(F.ORIGIN[n], f.w - F.ORIGIN[n]) for n, (_, frames) in F.FIGS.items() for f in frames) * 2 + 2
+    h = max(f.h for _, frames in F.FIGS.values() for f in frames) + 1
+    cells, anims = [], {}
+    for name, (el, frames) in F.FIGS.items():
+        ramp = F.RAMPS[el]
+        anims[name] = [len(cells), len(frames)]
+        for f in frames:
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            px = im.load()
+            x0, y0 = w // 2 - F.ORIGIN[name], h - f.h
+            for y, row in enumerate(f.rows()):
+                for x, ch in enumerate(row):
+                    if ch != ".":
+                        px[x0 + x, y0 + y] = ink if ch == "e" else ((255, 255, 255, 255) if ch == "w" else ramp[int(ch)] + (255,))
+            cells.append(im)
+    cols = 8
+    rows = math.ceil(len(cells) / cols)
+    atlas = Image.new("RGBA", (cols * w, rows * h), (0, 0, 0, 0))
+    for i, im in enumerate(cells):
+        atlas.paste(im, ((i % cols) * w, (i // cols) * h))
+    out = OUT / "figures"
+    atlas.save(out / "wesen.png")
+    meta = {"cell": [w, h], "origin": [w // 2, h], "cols": cols, "rows": rows, "dirs": [], "anims": anims}
+    (out / "wesen.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(f"figures: wesen: {len(cells)} cells of {w}x{h}, atlas {atlas.size[0]}x{atlas.size[1]}")
 
 
 def copy_part(part, parts_out, tex_out):
@@ -221,6 +260,13 @@ def import_ui():
         for i, im in enumerate(frames):
             im.save(out / (f"{key}.png" if len(frames) == 1 else f"{key}_{i}.png"))
             n += 1
+    for key in FORM_KEYS:
+        _, _, frames = sprite_frames("icon_form_" + key)
+        if len(frames) != 8:
+            raise SystemExit(f"icon_form_{key}: eight pictures expected, {len(frames)} found")
+        for i, im in enumerate(frames):
+            im.save(out / f"icon_form_{key}_{i}.png")
+            n += 1
     fonts = OUT / "fonts"
     fonts.mkdir(parents=True, exist_ok=True)
     f = 0
@@ -235,6 +281,7 @@ if __name__ == "__main__":
     what = sys.argv[1:] or ["figures", "world", "sfx", "ui"]
     if "figures" in what:
         import_figures()
+        import_creatures()
     if "world" in what:
         import_world()
     if "sfx" in what:

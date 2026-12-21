@@ -12,6 +12,8 @@ var arcs: Array = []              # {n, ev, head, fade, live, wake, fade_time}
 var marks: Array = []             # {scorch: Decal, cracks: Decal, t, live, heat, hold, dark}
 var waves: Array = []             # fronts of pressure in the finished picture: {pos, t, dur, size, strength}
 var rings: Array = []             # rings of light over the ground: {n, t, dur, r0, r1, col, hdr, width}
+var bolts: Array = []             # strokes of lightning: {n, t, dur, strength}
+var washes: Array = []            # light that runs over the ground without a line: {n, t, dur, r0, width, veil, hold}
 var cam: Camera3D
 var post: ColorRect
 var post_mat: ShaderMaterial
@@ -25,11 +27,13 @@ var _arc_next := 0
 var _mark_next := 0
 var _wave_next := 0
 var _ring_next := 0
+var _bolt_next := 0
+var _wash_next := 0
 
 func build(s: Sim, camera: Camera3D) -> void:
 	sim = s
 	cam = camera
-	for n in ["soft", "glow", "spark", "puff", "flame", "cracks", "scorch", "shard", "noise", "arc"]:
+	for n in ["soft", "glow", "spark", "puff", "flame", "cracks", "scorch", "shard", "noise", "arc", "rime", "crystal"]:
 		tex[n] = load("res://assets/fx/%s.png" % n)
 	for i in 14:
 		var l := OmniLight3D.new()
@@ -77,6 +81,8 @@ func build(s: Sim, camera: Camera3D) -> void:
 		rn.visible = false
 		add_child(rn)
 		rings.append({"n": rn, "t": 0.0, "dur": 0.0, "r0": 0.0, "r1": 1.0, "col": Color.WHITE, "hdr": 1.0, "width": 0.05})
+	_build_bolts()
+	_build_washes()
 	# bent air is laid over the finished picture (so water and effects bend with it); the HUD lies above
 	post_mat = ShaderMaterial.new()
 	post_mat.shader = load("res://shaders/bend.gdshader")
@@ -135,6 +141,55 @@ func _build_arcs() -> void:
 		a.visible = false
 		add_child(a)
 		arcs.append({"n": a, "live": false, "head": 0.0, "fade": 0.0, "ev": {}, "wake": 0.5, "fade_time": 0.1, "tick": 0, "clock0": 0.0})
+
+## Strokes of lightning: a strip of 16 segments that the shader lays between two points and throws anew as it lives.
+func _build_bolts() -> void:
+	var strip := ArrayMesh.new()
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var seg := 16
+	for i in seg + 1:
+		var u := float(i) / seg
+		verts.append(Vector3(u, 0, 0))
+		uvs.append(Vector2(u, 0))
+		verts.append(Vector3(u, 0, 1))
+		uvs.append(Vector2(u, 1))
+	for i in seg:
+		var b := i * 2
+		idx.append_array([b, b + 1, b + 2, b + 2, b + 1, b + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	strip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/fx_bolt.gdshader")
+	strip.surface_set_material(0, mat)
+	strip.custom_aabb = AABB(Vector3(-30, -4, -30), Vector3(60, 12, 60))
+	for i in 40:
+		var n := MeshInstance3D.new()
+		n.mesh = strip
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.visible = false
+		add_child(n)
+		bolts.append({"n": n, "t": 0.0, "dur": 0.0, "strength": 1.0, "live": false})
+
+func _build_washes() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/fx_wash.gdshader")
+	mat.set_shader_parameter("noise_tex", tex["noise"])
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(2, 2)
+	plane.material = mat
+	for i in 8:
+		var n := MeshInstance3D.new()
+		n.mesh = plane
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.visible = false
+		add_child(n)
+		washes.append({"n": n, "t": 0.0, "dur": 0.0, "r0": 0.0, "width": 0.3, "veil": 0.2, "hold": 0.0, "live": false})
 
 ## Sparks and chips skip on the floors of court and hall.
 func _build_floor_colliders() -> void:
@@ -260,8 +315,9 @@ func burst(kind_name: String, pos: Vector3, share: float = 1.0, dir: float = 0.0
 	p.restart()
 	p.emitting = true
 
-## A mark on dry ground: cracks that glow and cool (heat), a dark stain that fades (dark).
-func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float, live: float, col: Color) -> void:
+## A mark on dry ground: lines that glow and cool (heat), a dark stain that fades (dark). lines: the picture of the
+## glowing part ("cracks" where something struck, "rime" where the ground froze); cool: seconds the glow takes to go.
+func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float, live: float, col: Color, lines: String = "cracks", cool: float = 0.75) -> void:
 	var M: Dictionary = marks[_mark_next]
 	_mark_next = (_mark_next + 1) % marks.size()
 	var p := U.to3(x, y, sim.map.floor_h(x, y))
@@ -272,6 +328,8 @@ func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float
 	sc.modulate = Color(1, 1, 1, dark)
 	sc.visible = dark > 0.0
 	var cr: Decal = M["cracks"]
+	cr.texture_albedo = tex[lines]
+	cr.texture_emission = tex[lines]
 	cr.transform = Transform3D(rot, p)
 	cr.size = Vector3(size, 0.5, size)
 	cr.modulate = col
@@ -282,6 +340,7 @@ func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float
 	M["heat"] = heat
 	M["dark"] = dark
 	M["hold"] = hold
+	M["cool"] = cool
 
 ## A thin ring of light that runs over the ground from radius r0 to r1 (world units of the game logic).
 func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr: float, width: float = 0.06) -> void:
@@ -299,6 +358,43 @@ func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr:
 	n.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 3.0))
 	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
 	n.set_instance_shader_parameter("ring", Vector4(R["r0"], width, 1.0, 0.2))
+	n.visible = true
+
+## A stroke of lightning from a to b (points of the 3D world). It shows after `delay` seconds for `dur` seconds:
+## at full strength for the first third, then it dies away. width and jag in metres.
+func bolt(a: Vector3, b: Vector3, col: Color, hdr: float, width: float, jag: float, dur: float, delay: float = 0.0, rate: float = 22.0) -> void:
+	var B: Dictionary = bolts[_bolt_next]
+	_bolt_next = (_bolt_next + 1) % bolts.size()
+	B["t"] = -delay
+	B["dur"] = dur
+	B["live"] = true
+	B["col"] = Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0)
+	var n: MeshInstance3D = B["n"]
+	n.position = (a + b) * 0.5
+	n.set_instance_shader_parameter("from_p", a)
+	n.set_instance_shader_parameter("to_p", b)
+	n.set_instance_shader_parameter("shape", Vector4(width, jag, float(_bolt_next) * 1.37 + time, rate))
+	n.set_instance_shader_parameter("tint", B["col"])
+	n.visible = delay <= 0.0
+
+## Light of an element that runs over the ground from radius r0 to r1 (world units) in `dur` seconds, without a line:
+## a soft ragged front of `width` (share of the radius) and a veil behind it that stays for `hold` seconds.
+func wash(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr: float, width: float = 0.3, veil: float = 0.25, hold: float = 0.3) -> void:
+	var W: Dictionary = washes[_wash_next]
+	_wash_next = (_wash_next + 1) % washes.size()
+	W["t"] = 0.0
+	W["dur"] = dur
+	W["r0"] = r0 / maxf(1.0, r1)
+	W["width"] = width
+	W["veil"] = veil
+	W["hold"] = hold
+	W["live"] = true
+	var n: MeshInstance3D = W["n"]
+	var fh := sim.map.floor_h(x, y)
+	var m := r1 / U.UNITS_PER_M
+	n.transform = Transform3D(Basis(Vector3.UP, fmod(x * 0.21 + y * 0.13, TAU)) * Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 2.5))
+	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
+	n.set_instance_shader_parameter("wave", Vector4(W["r0"], width, 1.0, veil))
 	n.visible = true
 
 ## A front of pressure that bends the picture and runs outward to `size` metres.
@@ -394,6 +490,40 @@ func update(dt: float) -> void:
 		else:
 			var re := 1.0 - (1.0 - rp) * (1.0 - rp)
 			rn.set_instance_shader_parameter("ring", Vector4(lerpf(R["r0"], 0.97, re), R["width"], (1.0 - rp) * (1.0 - rp * rp), 0.25))
+	for B in bolts:
+		if not B["live"]:
+			continue
+		B["t"] += dt
+		var bn: MeshInstance3D = B["n"]
+		var bt: float = B["t"]
+		if bt < 0.0:
+			continue
+		var bp: float = bt / maxf(0.01, B["dur"])
+		if bp >= 1.0:
+			B["live"] = false
+			bn.visible = false
+			continue
+		var bk := 1.0 if bp < 0.35 else (1.0 - (bp - 0.35) / 0.65) * (1.0 - (bp - 0.35) / 0.65)
+		var bc: Color = B["col"]
+		bn.set_instance_shader_parameter("tint", Color(bc.r, bc.g, bc.b, bk))
+		bn.visible = true
+	for W in washes:
+		if not W["live"]:
+			continue
+		W["t"] += dt
+		var wn: MeshInstance3D = W["n"]
+		var wt: float = W["t"]
+		var wd: float = W["dur"]
+		var wh: float = W["hold"]
+		if wt >= wd + wh:
+			W["live"] = false
+			wn.visible = false
+			continue
+		var wp := clampf(wt / maxf(0.01, wd), 0.0, 1.0)
+		var after := clampf((wt - wd) / maxf(0.01, wh), 0.0, 1.0)
+		# the front runs out fast and slows; once it has arrived it is gone at once and the veil thaws
+		wn.set_instance_shader_parameter("wave", Vector4(lerpf(W["r0"], 0.92, 1.0 - (1.0 - wp) * (1.0 - wp)), W["width"],
+			(1.0 - wp * wp * wp) * (1.0 - after), W["veil"] * (1.0 - after) * (1.0 - after)))
 	for M in marks:
 		if M["live"] <= 0.0:
 			continue
@@ -406,7 +536,7 @@ func update(dt: float) -> void:
 			sc.visible = false
 			cr.visible = false
 			continue
-		var cool: float = clampf((t - M["hold"]) / 0.75, 0.0, 1.0)
+		var cool: float = clampf((t - M["hold"]) / float(M.get("cool", 0.75)), 0.0, 1.0)
 		cr.emission_energy = M["heat"] * (1.0 - cool) * (1.0 - cool)
 		cr.visible = cool < 1.0 and M["heat"] > 0.0
 		sc.modulate = Color(1, 1, 1, M["dark"] * clampf((M["live"] - t) / 1.2, 0.0, 1.0))

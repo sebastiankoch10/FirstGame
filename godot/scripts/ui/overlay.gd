@@ -104,5 +104,5 @@ func _draw() -> void:
 		var size := clampi(22 + int(sqrt(float(amount)) * 0.45), 22, 44)
 		var pop := 1.0 + 0.4 * clampf(1.0 - t / 0.09, 0.0, 1.0)
 		var a := clampf((NUMBER_LIFE - t) / 0.2, 0.0, 1.0)
-		var col := Color(1.0, 0.72, 0.36) if m["kind"] == 1 else Color(1.0, 0.98, 0.94)
+		var col := Color(1.0, 0.98, 0.94) if int(m["kind"]) <= 0 else (Color(1.0, 0.72, 0.36) if int(m["kind"]) == 1 else Ui.element_col(int(m["kind"]) - 1))
 		Ui.text(self, Ui.cond_b(), p2.x, p2.y, str(amount), int(size * pop), Color(col, a), 1, 0.9)

@@ -22,6 +22,7 @@ const FIRE := Color("FF8A3C")
 
 static var _fonts := {}
 static var _tex := {}
+static var _el_col := {}
 
 static func font(name: String) -> Font:
 	if not _fonts.has(name):
@@ -50,6 +51,18 @@ static func tex(name: String) -> Texture2D:
 	if not _tex.has(name):
 		_tex[name] = load("res://assets/ui/%s.png" % name)
 	return _tex[name]
+
+## The symbol of an ability: its form in its element (icon_form_<form>, picture 0 steel, then the seven elements).
+static func ability_icon(form_key: String, el: int) -> Texture2D:
+	return tex("icon_form_%s_%d" % [form_key, clampi(el + 1, 0, 7)])
+
+## The colour an element is written in (its light colour, lifted a little so it reads on dark stone).
+static func element_col(el: int) -> Color:
+	if el == 0:
+		return FIRE
+	if not _el_col.has(el):
+		_el_col[el] = (AbilityData.ramp(el)[1] as Color).lerp(Color.WHITE, 0.2)
+	return _el_col[el]
 
 ## Text with its middle line at y. align: 0 left of x, 1 centred on x, 2 right of x. shadow: strength of the dark edge.
 static func text(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int, col: Color, align: int = 1, shadow: float = 0.7) -> float:

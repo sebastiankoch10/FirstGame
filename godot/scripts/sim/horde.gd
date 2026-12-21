@@ -80,7 +80,7 @@ var ids := PackedInt32Array()
 var kind := PackedInt32Array()
 var flags := PackedInt32Array()
 var action := PackedInt32Array()
-var last_kind := PackedInt32Array()       # 0 blade, 1 fire
+var last_kind := PackedInt32Array()       # 0 blade, else element + 1: 1 fire, 2 ice, 3 lightning
 var phase := PackedInt32Array()           # counts steps: spreads separation and way finding
 var far := PackedInt32Array()             # a walker out of the picture rests one step and moves two the next
 var bp_shots := PackedInt32Array()
@@ -108,6 +108,10 @@ var clock := PackedFloat32Array()
 var flash := PackedFloat32Array()         # white flash of a hit, 1 -> 0 (picture only)
 var burn_time := PackedFloat32Array()     # steps
 var burn_dps := PackedFloat32Array()
+var slow_time := PackedFloat32Array()     # steps a slow still runs (frost); slow_factor is its share of the pace
+var slow_factor := PackedFloat32Array()
+var shock_time := PackedFloat32Array()    # steps a shock still runs (lightning): it walks a little slower
+var frozen := PackedFloat32Array()        # seconds it still stands in ice (picture; the standing itself is hit_stun)
 var last_dir := PackedFloat32Array()      # direction of the last hit taken
 var contact_next := PackedFloat32Array()
 var nav_t := PackedFloat32Array()
@@ -128,6 +132,7 @@ var fh_strikes := 0
 var fh_wind_t := -10.0            # an enemy is winding up (the hero's own effects grow quieter)
 var _ints: Array = []
 var _floats: Array = []
+var _shock_pace := AbilityData.rule("shock_pace")
 const GRID_N := 138               # cells of the neighbour search per side of the world (4096 / CELL, rounded up)
 var _grid := PackedInt32Array()   # cell -> first enemy in it; _next chains the others (no lists to build each step)
 var _next := PackedInt32Array()
@@ -148,7 +153,7 @@ var _view := Rect2()
 func _init() -> void:
 	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
-		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
+		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift]
 
 func _add() -> int:
@@ -322,7 +327,7 @@ func look(hero_x: float, hero_y: float) -> void:
 
 # ---------------------------------------------------------------- damage
 
-## Damage to enemy i (apply_attack_damage, hit_reaction). kind: 0 blade, 1 fire. dir: direction the blow travels in.
+## Damage to enemy i (apply_attack_damage, hit_reaction). kind: 0 blade, else element + 1 (1 fire, 2 ice, ...). dir: direction the blow travels in.
 ## weapon: a hit of the Samurai's blade (every one of them is heavy and staggers). Returns what reached its life.
 func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = false) -> float:
 	if hp[i] <= 0.0 or amount <= 0.0:
@@ -485,6 +490,10 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 	var rdt := U.DT * k
 	hit_stun[i] = maxf(0.0, hit_stun[i] - rdt)
 	stun_lockout[i] = maxf(0.0, stun_lockout[i] - rdt)
+	# what the elements left on it (enemy_pursue): frost slows, a shock slows a little; both run out by the step
+	# while it walks or stands staggered, not while it strikes
+	frozen[i] = maxf(0.0, frozen[i] - rdt)
+	var held := (slow_factor[i] if slow_time[i] > 0.0 else 1.0) * (_shock_pace if shock_time[i] > 0.0 else 1.0)
 	if hitstop[i] > -1.0:
 		hitstop[i] -= rdt
 	if twitch[i] > 0.0:
@@ -499,8 +508,13 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 	if hit_stun[i] > 0.0 or attack_time[i] >= 0.0:
 		vx[i] = 0.0
 		vy[i] = 0.0
+		if hit_stun[i] > 0.0:
+			slow_time[i] = maxf(0.0, slow_time[i] - k)
+			shock_time[i] = maxf(0.0, shock_time[i] - k)
 		return
-	var pace := speed[i] * MONSTER_SPEED * HORDE_SPEED
+	slow_time[i] = maxf(0.0, slow_time[i] - k)
+	shock_time[i] = maxf(0.0, shock_time[i] - k)
+	var pace := speed[i] * MONSTER_SPEED * HORDE_SPEED * held
 	if not in_cull:
 		pace *= RUSH
 	var dx := pace * cos(rad)

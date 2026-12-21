@@ -2,8 +2,8 @@ class_name Progress
 extends RefCounted
 ## Experience and levels of a run (progression_cost, progression_try_level, ObjectElementParticle of the GameMaker
 ## version): every fallen enemy leaves a particle of experience, it flies to the hero inside her pickup radius, and a
-## full bar raises the level and opens the choice. Until package 2 the choice offers only the fireball's next rank;
-## once it is at rank 9 the levels go on without a choice.
+## full bar raises the level and opens the choice: up to three cards, each a new ability or the next rank of one she
+## has (Abilities.offers). With nothing left to offer the levels go on without a choice.
 
 const PARTICLE_SPEED := 420.0     # world units per second toward the hero
 const COLLECT_R := 16.0
@@ -158,11 +158,13 @@ func _try_level(sim) -> void:
 	sim.hero.apply_level(level)
 	sim.heavy.level = level
 	sim.emit({"t": "level_up", "x": sim.hero.x, "y": sim.hero.y, "level": level})
-	var fb: Fireball = sim.fireball
-	if fb.rank >= Fireball.MAX_RANK:
+	var offers: Array = sim.abilities.offers(level)
+	if offers.is_empty():
 		next_level_time = sim.time + MIN_GAP
 		return
-	choice = [fb.card(sim.hero)]
+	choice = []
+	for o in offers:
+		choice.append(sim.abilities.card(sim, o))
 	choice_age = 0.0
 	sim.emit({"t": "choice_open"})
 
@@ -170,7 +172,7 @@ func _try_level(sim) -> void:
 func choose(sim, k: int) -> bool:
 	if choice.is_empty() or k < 0 or k >= choice.size():
 		return false
-	sim.fireball.rank_up(sim)
+	sim.abilities.learn(sim, choice[k]["id"])
 	choice = []
 	next_level_time = sim.time + MIN_GAP
 	sim.emit({"t": "choice_taken"})

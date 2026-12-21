@@ -7,19 +7,17 @@ extends FxKit
 ## The language of all own effects is "Glutkern" (user 20.12.2026): a small white-hot core, low sparks and embers,
 ## and the answer of the world (cracks glow in the stone and cool, the water steams and throws soft rings).
 ## Bent air (bend) only shows on big hits: the finisher that closes a combo, the finale and its sword circles, the
-## big explosion of the fireball from rank 6, the landing of a leaping elite and a heavy strike that hits the hero.
+## big step of an ability from rank 6 (fx_abilities.gd), the landing of a leaping elite and a heavy strike that hits the hero.
 
 const FIRE := Color(1.0, 0.45, 0.12)
 const FIRE_HOT := Color(1.0, 0.82, 0.55)
 const STEEL := Color(1.0, 0.9, 0.72)
-const BALL_H := 18.0              # height of the shot over its ground point (art pixels)
 
 var world: WorldView
 var rig: CameraRig
 var audio: Sfx
 var enabled := true
-var balls := {}                   # shot id -> its lights and wakes
-var _ball_pool: Array = []
+var abilities := FxAbilities.new() # the picture of the abilities: form x element
 
 func setup(s: Sim, w: WorldView, r: CameraRig, a: Sfx) -> void:
 	world = w
@@ -27,6 +25,7 @@ func setup(s: Sim, w: WorldView, r: CameraRig, a: Sfx) -> void:
 	audio = a
 	build(s, r.cam)
 	_build_emitters()
+	abilities.setup(self)
 
 func _build_emitters() -> void:
 	var YV := GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
@@ -94,6 +93,8 @@ func _wet(x: float, y: float, strength: float, spray: float = 0.0) -> void:
 		burst("spray", U.to3(x, y, sim.map.water_h), spray)
 
 func handle(e: Dictionary) -> void:
+	if abilities.handle(e):
+		return
 	match e["t"]:
 		"heavy_swing":
 			audio.play("w_heavy_swing", 0.85)
@@ -134,25 +135,6 @@ func handle(e: Dictionary) -> void:
 		"circle_hit":
 			if enabled and crowd("circle") < 6:
 				burst("steel", _fig(e["x"], e["y"], 20.0), 0.4, U.pdir(sim.hero.x, sim.hero.y, e["x"], e["y"]))
-		"fireball_cast":
-			audio.play("f_geschoss", 0.8)
-			audio.play("e_fire_cast", 0.7)
-			if enabled:
-				var p := U.fig3(e["x"], e["y"] + 10.0, BALL_H)
-				glow(p, FIRE_HOT, 5.0, 0.2, 0.6, 0.08)
-				flash(p, FIRE, 4.0, 4.0, 0.16)
-		"fireball_pierce":
-			audio.play("e_fire_hit", 0.7)
-			if enabled:
-				var n := crowd("pierce")
-				var p := U.fig3(e["x"], e["y"], 14.0)
-				burst("spark", p, 0.35 if n < 4 else 0.18)
-				glow(p, FIRE_HOT, 6.0, 0.25, 0.7, 0.07)
-		"fireball_explode":
-			audio.play("e_fire_big", 1.0)
-			rig.add_trauma(0.42 if e["big"] else 0.3)
-			if enabled:
-				_impact(e)
 		"enemy_death":
 			audio.play("k_elite" if e["elite"] else "enemy_death", 0.9 if e["elite"] else 0.6)
 			if e["elite"]:
@@ -356,98 +338,8 @@ func _bite(e: Dictionary) -> void:
 		if e["ground"] and sim.map.is_dry(e["x"], e["y"]) and n < 3:
 			mark(e["x"], e["y"], 1.6, 2.5, 0.3, 0.08, 1.8, STEEL)
 
-## The fireball bursts. From rank 6 the explosion is a big hit: wider light, a ring and bent air.
-func _impact(e: Dictionary) -> void:
-	var x: float = e["x"]
-	var y: float = e["y"]
-	var dry: bool = e["dry"]
-	var big: bool = e["big"]
-	var fh := sim.map.floor_h(x, y)
-	var ground := U.to3(x, y, fh + (0.0 if dry else sim.map.water_h))
-	var core := ground + Vector3(0, 0.35, 0)
-	var r: float = e["radius"] / U.UNITS_PER_M
-	var n := crowd("impact")
-	var share := 1.0 if n < 4 else 0.5
-	var lit := n < 4
-	world.ripple(x, y, 1.0)
-	glow(core, Color(1, 0.9, 0.75), 9.0, 0.35, 1.1 if not big else 1.6, 0.08)
-	glow(core, FIRE, 1.6, 1.0, 2.2 if not big else r * 0.9, 0.22)
-	if lit:
-		flash(core + Vector3(0, 0.5, 0), Color(1.0, 0.55, 0.22), 16.0, minf(r * 4.5, 14.0), 0.32)
-	burst("spark", core, share)
-	burst("ember", ground + Vector3(0, 0.1, 0), share)
-	if big:
-		ring(x, y, float(e["radius"]) * 0.15, e["radius"], 0.3, FIRE, 2.8, 0.035)
-		if lit:
-			bend(core, r * 1.2, 0.7, 0.22)
-	if dry:
-		mark(x, y, minf(r * 2.2, 7.0), 7.0, 0.55, 0.15, 3.0, FIRE)
-	else:
-		burst("steam", ground, share * 0.8)
-		burst("spray", ground, share * 0.6)
-
 # ---------------------------------------------------------------- every frame
 
 func frame(dt: float) -> void:
-	_balls()
+	abilities.frame(dt)
 	update(dt)
-
-## The shots in flight: a small white-hot head, a light that travels with it, a short wake.
-func _balls() -> void:
-	var seen := {}
-	for s in sim.fireball.shots:
-		var id: int = s["id"]
-		seen[id] = true
-		if not balls.has(id):
-			if not enabled:
-				continue
-			balls[id] = _ball_new()
-		var gx: float = s["x"]
-		var gy: float = s["y"] + 10.0
-		var p := _fig(gx, gy, BALL_H)
-		var b: Dictionary = balls[id]
-		var flick := 0.9 + 0.1 * sin(time * 47.0 + id)
-		var l: OmniLight3D = b["light"]
-		l.position = p + Vector3(0, 0.25, 0)
-		l.light_energy = 4.5 * flick
-		l.omni_range = 4.5
-		l.visible = true
-		var g: MeshInstance3D = b["glow"]
-		g.position = p
-		var gs: float = 0.34 * flick
-		g.scale = Vector3(gs, gs, gs)
-		g.visible = true
-		var h: MeshInstance3D = b["halo"]
-		h.position = p
-		var hs: float = 1.5
-		h.scale = Vector3(hs, hs, hs)
-		h.visible = true
-		var w: GPUParticles3D = b["wake"]
-		w.global_position = p
-		w.emitting = true
-	for id in balls.keys():
-		if not seen.has(id):
-			_ball_free(balls[id])
-			balls.erase(id)
-
-func _ball_new() -> Dictionary:
-	if _ball_pool.size() > 0:
-		return _ball_pool.pop_back()
-	var l := OmniLight3D.new()
-	l.light_color = FIRE
-	l.omni_attenuation = 1.5
-	l.shadow_enabled = false
-	l.light_specular = 0.45
-	add_child(l)
-	var g := new_glow()
-	g.set_instance_shader_parameter("tint", Color(7.0, 5.0, 2.8, 1.0))
-	var h := new_glow()
-	h.set_instance_shader_parameter("tint", Color(0.9, 0.3, 0.06, 1.0))
-	return {"light": l, "glow": g, "halo": h, "wake": take("wake")}
-
-func _ball_free(b: Dictionary) -> void:
-	b["light"].visible = false
-	b["glow"].visible = false
-	b["halo"].visible = false
-	b["wake"].emitting = false
-	_ball_pool.append(b)

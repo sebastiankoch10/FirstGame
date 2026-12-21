@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-12-20
+updated: 2026-12-21
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -337,7 +337,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 |---|---|---|
 | 0 | Bühne und Muster: ein Stück Tempel, Samurai, 30 Gegner, ein Hieb und der Feuerball in drei Fassungen zur Wahl | **gebaut 20.12.**, Fassung gewählt ([[Godot-Fassung]]) |
 | 1 | Ein ganzer Lauf: ganzer Versunkener Tempel, Samurai vollständig (neun Hiebe, Ladungen, Sprung), alle Gegnerarten und Wellen der 30 Minuten, Erfahrung, Stufenaufstieg (Fenster und Angebot; bis Paket 2 nur der Feuerball), HUD, Schadenszahlen, Tod und Lauf-Ende. Dazu: Effekte auf die gewählte Fassung festlegen, die Fassungen B und C und ihre Tasten entfernen | **gebaut 20.12.**, nicht abgenommen ([[Godot-Fassung]]): Zwischenlösungen bis zu den späteren Paketen in [[DECISIONS]] |
-| 2 | Fähigkeiten: zuerst sechs als Muster (Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild), **Halt zum Anschauen**; danach alle 15 Formen mit allen Elementen (120 Fähigkeiten), Elementkugeln, Reaktionen, Fusion, Wahlränge, Truhe | offen, als Nächstes |
+| 2 | Fähigkeiten: zuerst sechs als Muster (Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild), **Halt zum Anschauen**; danach alle 15 Formen mit allen Elementen (120 Fähigkeiten), Elementkugeln, Reaktionen, Fusion, Wahlränge, Truhe | **Teil 1 gebaut 21.12., Halt zum Anschauen:** die sechs Musterfähigkeiten mit Rang 1 bis 9 auf dem gemeinsamen Unterbau (Ablauf × Element plus eigene Regel, Zahlen per Werkzeug aus der Vorlage), Stufenaufstieg bietet sie an (drei aktive, drei passive Plätze); Aufnahmen `FirstGame_ArtPack/vfx/godot_faehigkeiten_2026-12-21/`; nicht abgenommen ([[Godot-Fassung]]). **Rest offen**, beginnt erst nach dem OK des Nutzers: alle 15 Formen mit allen Elementen, Wahlränge, Neu würfeln, Elementkugeln, Reaktionen, Fusion, Truhe |
 | 3 | Bosse nach K79 ([[Boss-Design]] E5): zuerst der Drache als Muster des festen Ablaufs, **Halt zum Anschauen**; danach Hydra (behält ihre Mechaniken), die übrigen Hauptbosse, Minibosse, Bossplatz, Boss-Testmodus | offen |
 | 4 | Klassen und Fortschritt: Held, Arkanistin mit Fuchs, Waldläufer, beide Optiken; Ausrüstung, Kontostufe; Talentnetz nach K80 ([[Progression & Builds]] „Talentnetz“), davor **Halt mit dem Entwurf des Netzes** | offen |
 | 5 | Level und Welt: Wald, Tempel, Burg Nebelgrat; erzeugte Karten und Etagen, Weltverlauf, Karte und Laufziele, Wetter | offen |

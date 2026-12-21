@@ -134,5 +134,36 @@
  ],
  "heartbeat": [
   "heartbeat_1.wav"
+ ],
+ "e_bolt_cast": [
+  "e_bolt_cast_1.wav",
+  "e_bolt_cast_2.wav",
+  "e_bolt_cast_3.wav"
+ ],
+ "e_bolt_hit": [
+  "e_bolt_hit_1.wav",
+  "e_bolt_hit_2.wav"
+ ],
+ "e_bolt_big": [
+  "e_bolt_big_1.wav",
+  "e_bolt_big_2.wav",
+  "e_bolt_big_3.wav"
+ ],
+ "e_ice_big": [
+  "e_ice_big_1.wav",
+  "e_ice_big_2.wav"
+ ],
+ "f_nova": [
+  "f_nova_1.wav",
+  "f_nova_2.wav"
+ ],
+ "f_schild": [
+  "f_schild_1.wav",
+  "f_schild_2.wav",
+  "f_schild_3.wav"
+ ],
+ "b_moth": [
+  "b_moth_1.wav",
+  "b_moth_2.wav"
  ]
 }

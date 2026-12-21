@@ -60,6 +60,7 @@ SAMURAI_CUT = ART / 'vfx' / 'stil_2026-12' / 'schnitt' / 'samurai' / 'c'        
 # effects and environment
 SPELL_V2 = ART / 'vfx' / 'spell_v2'
 SPELL_CATALOG = SPELL_V2 / 'catalog.json'
+GODOT_ABILITY_SHEETS = ART / 'vfx' / 'godot_faehigkeiten_2026-12-21'   # contact sheets of the abilities from Godot (K81 package 2); godot/record_abilities.py
 TECHNIQUE_BOOK_2026_12 = ART / 'vfx' / 'stil_2026-12'   # grayscale source sheets; vfx/prepare_technique_book.py, imported by vfx/import_techniques.py
 ABILITY_CONCEPTS_2026_12 = ART / 'vfx' / 'faehigkeiten_konzepte_2026-12'   # concept boards of the forms, three ideas per ability (agent, user 12.12.2026); art/ability_concepts/build.py
 ENVIRONMENT = ART / 'environment' / 'environment'

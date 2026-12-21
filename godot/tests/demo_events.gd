@@ -1,10 +1,10 @@
 extends SceneTree
 ## Lists what happens in the self-playing run (options after "--"): step, event, place relative to the hero in world
 ## units. Used to find the moments worth a picture; the same options as the game start the run there.
-##   Godot --headless --path godot -s res://tests/demo_events.gd -- seed=1 time=300 level=10 rank=6 steps=1200
-##   only=fireball_explode,heavy_swing names the events to list (default: the big moments)
+##   Godot --headless --path godot -s res://tests/demo_events.gd -- seed=1 time=300 level=10 build=all rank=6 steps=1200
+##   only=ab_burst,heavy_swing names the events to list (default: the big moments)
 
-const BIG := ["fireball_explode", "heavy_swing", "elite_land", "foe_slam", "zone_on", "shots_wave", "level_up", "life_lost", "pickup"]
+const BIG := ["ab_burst", "ab_chain", "ab_nova", "ab_spark", "ab_perch", "ab_shield_break", "heavy_swing", "elite_land", "foe_slam", "zone_on", "shots_wave", "level_up", "life_lost", "pickup"]
 
 func _init() -> void:
 	var opt := {}
@@ -18,7 +18,7 @@ func _init() -> void:
 	if level > 1:
 		s.progress.level = level
 		s.hero.apply_level(level)
-	s.fireball.rank = int(opt.get("rank", "1"))
+	s.abilities.start_with(s, opt.get("build", "101"), int(opt.get("rank", "1")))
 	var only: Array = Array(String(opt["only"]).split(",")) if opt.has("only") else BIG
 	var bot := Bot.new()
 	for i in int(opt.get("steps", "1200")):
@@ -27,7 +27,7 @@ func _init() -> void:
 			if e["t"] in only:
 				var ex: float = e.get("x", s.hero.x)
 				var ey: float = e.get("y", s.hero.y)
-				print("%d %s dx=%d dy=%d %s count=%d" % [s.tick, e["t"], int(ex - s.hero.x), int(ey - s.hero.y),
-					("dry" if s.map.is_dry(ex, ey) else "wet"), s.horde.count])
+				print("%d %s dx=%d dy=%d %s count=%d%s" % [s.tick, e["t"], int(ex - s.hero.x), int(ey - s.hero.y),
+					("dry" if s.map.is_dry(ex, ey) else "wet"), s.horde.count, (" len=%d" % e["points"].size()) if e.has("points") else ""])
 	print("kills=%d hp=%d level=%d" % [s.kills, int(s.hero.hp), s.progress.level])
 	quit(0)

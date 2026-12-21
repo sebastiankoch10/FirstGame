@@ -1,9 +1,12 @@
 extends Node3D
 ## Entry of the game (state: package 1, a whole run in the Versunkener Tempel).
 ## Options after "--" on the command line: demo (she plays by herself), nofx (no own effects), seed=N,
-## at=x,y (start, metres), time=S (the run starts at this second), level=N (hero level), rank=N (rank of the fireball),
+## at=x,y (start, metres), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
 ## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings),
 ## shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D frames_width=W,
+## frames_on=<event,event> (pictures only from such an event on, for frames_after=N steps; frames_min=N: only when N
+## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
+## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
 ## pictures per second every two seconds).
 
@@ -25,6 +28,11 @@ var _ctrl_was := false
 var _space_was := false
 var _shot_done := false
 var _frame_step := -1
+var _on_events: Array = []        # frames_on: the events that start a row of pictures
+var _frames_until := -1
+var _moment_step := 0
+var _takes_left := 1
+var _skip_left := 0
 var _beat := 0.0
 var _perf_t := 0.0
 var _perf_n := 0
@@ -42,6 +50,10 @@ func _ready() -> void:
 	if opt.has("background"):
 		get_window().position = Vector2i(0, 20000)        # far below every screen (Godot keeps a start position on a screen)
 	sim = Sim.new(STAGE, int(opt.get("seed", "1")))
+	if opt.has("frames_on"):
+		_on_events = Array(String(opt["frames_on"]).split(","))
+		_takes_left = int(opt.get("frames_takes", "1"))
+		_skip_left = int(opt.get("frames_skip", "0"))
 	sim.test_no_death = opt.has("nodeath")
 	speed = maxi(1, int(opt.get("speed", "1")))
 	if opt.has("at"):
@@ -57,8 +69,7 @@ func _ready() -> void:
 		sim.progress.xp_needed = float(Progress.cost(sim.progress.level))
 		sim.hero.apply_level(sim.progress.level)
 		sim.hero.hp = sim.hero.max_hp
-	if opt.has("rank"):
-		sim.fireball.rank = clampi(int(opt["rank"]), 1, Fireball.MAX_RANK)
+	sim.abilities.start_with(sim, opt.get("build", ""), int(opt.get("rank", "0")))
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")
@@ -122,6 +133,8 @@ func _physics_process(_dt: float) -> void:
 		for e in sim.take_events():
 			if e["t"] == "enemy_death":
 				world.add_ghost(e)
+			if _on_events.has(e["t"]):
+				_frames_moment(e)
 			fx.handle(e)
 			hud.handle(e)
 			overlay.handle(e)
@@ -146,6 +159,8 @@ func _process(dt: float) -> void:
 			_perf_n = 0
 	if opt.has("quit_at") and steps >= int(opt["quit_at"]):
 		get_tree().quit()
+	if not _on_events.is_empty() and _takes_left <= 0 and steps > _frames_until + 2:
+		get_tree().quit()
 
 ## Pictures for checks: one picture (shot=) or a row of small ones (frames=<folder>, every frames_every-th step).
 func _after_draw() -> void:
@@ -154,7 +169,7 @@ func _after_draw() -> void:
 		get_viewport().get_texture().get_image().save_png(opt["shot"])
 		if not opt.has("quit_at"):
 			get_tree().quit()
-	if opt.has("frames") and steps != _frame_step and _in_ranges(steps) and steps % int(opt.get("frames_every", "6")) == 0:
+	if opt.has("frames") and steps != _frame_step and _in_ranges(steps) and (steps - _moment_step) % int(opt.get("frames_every", "6")) == 0:
 		_frame_step = steps
 		var img := get_viewport().get_texture().get_image()
 		var w := int(opt.get("frames_width", "480"))
@@ -163,8 +178,34 @@ func _after_draw() -> void:
 			img.resize(w, w * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
 		img.save_png("%s/f%05d.png" % [opt["frames"], steps])
 
+## A moment worth a row of pictures (frames_on): it counts when enough enemies are in the picture and no row runs.
+func _frames_moment(e: Dictionary) -> void:
+	if steps <= _frames_until or _takes_left <= 0:
+		return
+	# frames_near=N: the moment has to happen this close to her, so it is in the middle of the picture
+	if opt.has("frames_near") and e.has("x") and U.pdist(sim.hero.x, sim.hero.y, e["x"], e["y"]) > float(opt["frames_near"]):
+		return
+	# frames_len=N: a chain has to reach at least N enemies
+	if opt.has("frames_len") and e.has("points") and e["points"].size() < int(opt["frames_len"]):
+		return
+	var seen := 0
+	for i in sim.horde.count:
+		if sim.horde.visible(i):
+			seen += 1
+	if seen < int(opt.get("frames_min", "0")):
+		return
+	if _skip_left > 0:
+		_skip_left -= 1
+		return
+	_takes_left -= 1
+	_moment_step = steps + 1
+	_frames_until = steps + int(opt.get("frames_after", "30"))
+	print("frames: moment at step %d, %d enemies in the picture" % [steps, seen])
+
 ## frames_at=400-440,1028-1068 limits the row of pictures to these steps.
 func _in_ranges(step: int) -> bool:
+	if not _on_events.is_empty():
+		return step <= _frames_until
 	if not opt.has("frames_at"):
 		return step >= int(opt.get("frames_from", "0"))
 	for r in opt["frames_at"].split(","):

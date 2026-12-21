@@ -1,0 +1,613 @@
+class_name FxAbilities
+extends RefCounted
+## What the abilities look like (K81 package 2). An ability is a form in an element, and so is its picture:
+##  - the form decides the movement: a shot with head and wake (Geschoss), strokes that jump (Kette), light that runs
+##    out over the ground (Nova), sparks from the hero (Aura), a shell (Schild), a small creature (Begleiter);
+##  - the element decides the matter: its colours, its sparks and grains, its light, and the trace it leaves on dry
+##    ground and in water (look()).
+## Language "Glutkern" and the five rules of "Wucht ohne Fuelle" (docs/Design/Faehigkeiten, VFX & Audio.md): a small
+## hot core, most of it on the ground, a short peak, the world answers, less when much happens at once. Own effects
+## draw no ring lines; bent air only shows on the big step of an ability (rank 6 and up).
+
+const EL_NAMES := ["fire", "ice", "bolt", "wind", "earth", "light", "dark"]
+const SHOT_H := 18.0              # height of a shot over its ground point (art pixels)
+const CHEST_H := 22.0
+const HAND_H := 30.0
+const CRYSTAL_CAP := 60
+## Sparks and grains per element where they differ from the plain set: [image, width, height, intensity, life,
+## slowest, fastest, spread, gravity, bounce] and [image, size, intensity, life, slowest, fastest, gravity].
+const MATTER := {
+	"ice": {"spark": ["crystal", 0.075, 0.2, 2.6, 0.55, 2.5, 7.0, 74.0, -15.0, 0.25], "grain": ["soft", 0.055, 4.0, 1.0, 0.4, 2.0, -1.2]},
+	"bolt": {"spark": ["spark", 0.022, 0.26, 10.0, 0.26, 5.0, 13.0, 82.0, -12.0, 0.45], "grain": ["soft", 0.04, 8.0, 0.32, 0.5, 2.4, -2.0]},
+	"": {"spark": ["spark", 0.035, 0.3, 8.0, 0.45, 3.5, 9.5, 78.0, -16.0, 0.38], "grain": ["soft", 0.07, 6.0, 0.9, 1.0, 4.0, -9.0]},
+}
+
+var fx: Fx
+var sim: Sim
+var looks := {}                   # element -> its set
+var later: Array = []             # [seconds left, Callable]: what a stroke shows when it arrives
+var shots := {}                   # "ability:shot" -> lights and wake of a shot in flight
+var _shot_pool := {}              # element -> free sets of nodes
+var creatures := FigureBatch.new()
+var moth_cells: Array = [0, 1]
+var moth_light := OmniLight3D.new()
+var moth_glow: MeshInstance3D
+var moth_wake: GPUParticles3D
+var torch: GPUParticles3D
+var shell := MeshInstance3D.new()
+var aura := MeshInstance3D.new()
+var aura_pulse := 0.0
+var crackle: GPUParticles3D
+var crystals := MultiMeshInstance3D.new()
+
+func setup(kit: Fx) -> void:
+	fx = kit
+	sim = kit.sim
+	creatures.setup("wesen", 6)
+	moth_cells = creatures.sheet("motte")
+	fx.add_child(creatures)
+	moth_light.light_energy = 0.0
+	moth_light.omni_attenuation = 1.5
+	moth_light.shadow_enabled = false
+	moth_light.visible = false
+	fx.add_child(moth_light)
+	moth_glow = fx.new_glow()
+	var ZB := GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD
+	var fire: Array = AbilityData.ramp(0)
+	# the torch: small flames that rise from the enemy the moth sits on
+	fx.kind("torch", 1, 12, 0.5, fx.quad(Vector2(0.3, 0.42), "fx_add", "flame", {"intensity": 3.2}), ZB, {
+		"direction": Vector3(0, 1, 0), "spread": 14.0, "initial_velocity_min": 0.8, "initial_velocity_max": 1.8, "gravity": Vector3(0, 1.5, 0),
+		"scale_min": 0.6, "scale_max": 1.1, "scale_curve": FxKit.curve([[0.0, 0.5], [0.3, 1.0], [1.0, 0.2]]),
+		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.15, Color(1, 0.7, 0.3, 0.9)], [0.6, Color(1, 0.35, 0.08, 0.6)], [1.0, Color(0.5, 0.08, 0.0, 0.0)]]),
+		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.12, "lifetime_randomness": 0.3}, -1.0)
+	torch = fx.take("torch")
+	# the embers the moth sheds in flight
+	fx.kind("moth_wake", 1, 8, 0.5, fx.quad(Vector2(0.045, 0.045), "fx_add", "soft", {"intensity": 6.0}), ZB, {
+		"direction": Vector3(0, -1, 0), "spread": 60.0, "initial_velocity_min": 0.1, "initial_velocity_max": 0.6, "gravity": Vector3(0, -2.0, 0),
+		"scale_min": 0.5, "scale_max": 1.0, "scale_curve": FxKit.curve([[0.0, 1.0], [1.0, 0.0]]),
+		"color_ramp": FxKit.ramp([[0.0, Color(fire[1], 1.0)], [0.4, Color(fire[2], 0.9)], [1.0, Color(fire[3], 0.0)]])}, -1.0)
+	moth_wake = fx.take("moth_wake")
+	# the shell of a shield around her
+	var shell_mat := ShaderMaterial.new()
+	shell_mat.shader = load("res://shaders/fx_shell.gdshader")
+	shell_mat.set_shader_parameter("noise_tex", fx.tex["noise"])
+	var shell_quad := QuadMesh.new()
+	shell_quad.material = shell_mat
+	shell.mesh = shell_quad
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shell.extra_cull_margin = 4.0
+	shell.visible = false
+	fx.add_child(shell)
+	# the ground inside an aura: a faint restless light without an edge
+	var aura_mat := ShaderMaterial.new()
+	aura_mat.shader = load("res://shaders/fx_wash.gdshader")
+	aura_mat.set_shader_parameter("noise_tex", fx.tex["noise"])
+	var aura_plane := PlaneMesh.new()
+	aura_plane.size = Vector2(2, 2)
+	aura_plane.material = aura_mat
+	aura.mesh = aura_plane
+	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aura.visible = false
+	fx.add_child(aura)
+	# the ice at the feet of the frozen
+	var cr_mat := ShaderMaterial.new()
+	cr_mat.shader = load("res://shaders/fx_sprite.gdshader")
+	cr_mat.set_shader_parameter("tex", fx.tex["crystal"])
+	cr_mat.render_priority = 1
+	var cr_quad := QuadMesh.new()
+	cr_quad.material = cr_mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = cr_quad
+	mm.instance_count = CRYSTAL_CAP
+	mm.visible_instance_count = 0
+	crystals.multimesh = mm
+	crystals.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	crystals.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
+	fx.add_child(crystals)
+
+# ---------------------------------------------------------------- the elements
+
+## The set of an element: colours [core, light, body, deep], the names of its sparks, grains and wake, its sounds.
+## Fire keeps the colours and particles of the approved "Glutkern"; every other element is built from its ramp.
+func look(el: int) -> Dictionary:
+	if looks.has(el):
+		return looks[el]
+	var r: Array = AbilityData.ramp(el)
+	var name: String = "steel" if el < 0 else EL_NAMES[el]
+	var S := {"el": el, "name": name, "core": r[0], "light": r[1], "body": r[2], "deep": r[3], "hot": r[1], "main": r[2],
+		"spark": "spark_" + name, "grain": "grain_" + name, "wake": "wake_" + name,
+		"cast": "e_%s_cast" % name, "hit": "e_%s_hit" % name, "big": "e_%s_big" % name}
+	if el == 0:
+		S["hot"] = Fx.FIRE_HOT
+		S["main"] = Fx.FIRE
+		S["spark"] = "spark"
+		S["grain"] = "ember"
+		S["wake"] = "wake"
+	else:
+		_matter(S)
+	looks[el] = S
+	return S
+
+func _matter(S: Dictionary) -> void:
+	var M: Dictionary = MATTER.get(S["name"], MATTER[""])
+	var sp: Array = M["spark"]
+	var gr: Array = M["grain"]
+	var core: Color = S["core"]
+	var light: Color = S["light"]
+	var body: Color = S["body"]
+	var deep: Color = S["deep"]
+	var ramp := FxKit.ramp([[0.0, Color(core, 1.0)], [0.25, Color(light, 1.0)], [0.7, Color(body, 0.8)], [1.0, Color(deep, 0.0)]])
+	var shrink := FxKit.curve([[0.0, 1.0], [0.6, 0.8], [1.0, 0.0]])
+	var RIGID := ParticleProcessMaterial.COLLISION_RIGID
+	var turn: bool = sp[0] == "spark"
+	fx.kind(S["spark"], 6, 22, sp[4], fx.quad(Vector2(sp[1], sp[2]), "fx_add", sp[0], {"intensity": sp[3], "turn": turn}),
+		GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY, {
+		"direction": Vector3(0, 1, 0), "spread": sp[7], "initial_velocity_min": sp[5], "initial_velocity_max": sp[6], "gravity": Vector3(0, sp[8], 0),
+		"damping_min": 1.0, "damping_max": 2.5, "scale_min": 0.6, "scale_max": 1.3, "scale_curve": shrink, "color_ramp": ramp,
+		"lifetime_randomness": 0.5, "collision_mode": RIGID, "collision_bounce": sp[9], "collision_friction": 0.25})
+	fx.kind(S["grain"], 6, 16, gr[3], fx.quad(Vector2(gr[1], gr[1]), "fx_add", gr[0], {"intensity": gr[2]}), GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD, {
+		"direction": Vector3(0, 1, 0), "spread": 85.0, "initial_velocity_min": gr[4], "initial_velocity_max": gr[5], "gravity": Vector3(0, gr[6], 0),
+		"damping_min": 2.0, "damping_max": 3.5, "scale_min": 0.5, "scale_max": 1.2, "scale_curve": FxKit.curve([[0.0, 1.0], [0.75, 0.9], [1.0, 0.0]]),
+		"color_ramp": FxKit.ramp([[0.0, Color(light, 1.0)], [0.3, Color(body, 1.0)], [1.0, Color(deep, 0.0)]]),
+		"lifetime_randomness": 0.4, "collision_mode": RIGID, "collision_bounce": 0.1, "collision_friction": 0.8})
+	fx.kind(S["wake"], 3, 14, 0.45, fx.quad(Vector2(0.06, 0.06), "fx_add", "soft", {"intensity": 6.0}), GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD, {
+		"direction": Vector3(0, 1, 0), "spread": 180.0, "initial_velocity_min": 0.2, "initial_velocity_max": 1.0, "gravity": Vector3(0, -3.0, 0),
+		"damping_min": 1.0, "damping_max": 2.0, "scale_min": 0.5, "scale_max": 1.1, "scale_curve": shrink, "color_ramp": ramp, "lifetime_randomness": 0.4}, -1.0)
+
+## What the element leaves where it struck the ground: on dry stone a trace of its own, in water the water answers.
+## size in metres, k: 0..1 how strong.
+func ground(S: Dictionary, x: float, y: float, size: float, k: float = 1.0) -> void:
+	fx.world.ripple(x, y, k)
+	if not sim.map.is_dry(x, y):
+		var wet := U.to3(x, y, sim.map.water_h)
+		match int(S["el"]):
+			0:
+				fx.burst("steam", wet, k * 0.8)
+				fx.burst("spray", wet, k * 0.6)
+			1:
+				# the water takes a skin of ice that glints and breaks up again
+				fx.wash(x, y, size * 6.0, size * 24.0, 0.12, S["light"], 0.6, 0.2, 0.45, 0.9)
+			_:
+				fx.burst("spray", wet, k * 0.5)
+		return
+	match int(S["el"]):
+		0:
+			fx.mark(x, y, size, 7.0 * k, 0.55, 0.15, 3.0, S["main"])
+		1:
+			fx.mark(x, y, size, 2.4 * k, 0.0, 0.9, 3.4, S["light"], "rime", 2.2)
+		2:
+			fx.mark(x, y, size * 0.7, 5.0 * k, 0.25, 0.04, 1.6, S["body"], "cracks", 0.5)
+		_:
+			fx.mark(x, y, size, 3.0 * k, 0.3, 0.1, 2.2, S["body"])
+
+func _at(x: float, y: float, h_px: float) -> Vector3:
+	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
+
+func _after(seconds: float, what: Callable) -> void:
+	if seconds <= 0.0:
+		what.call()
+	else:
+		later.append([seconds, what])
+
+# ---------------------------------------------------------------- what happened in the game
+
+## Shows an event of an ability; false when the event is none of them.
+func handle(e: Dictionary) -> bool:
+	var t: String = e["t"]
+	if t == "enemy_death":
+		_death(e)
+		return false
+	if not t.begins_with("ab_"):
+		return false
+	var S := look(e["el"])
+	var on := fx.enabled
+	match t:
+		"ab_learn":
+			fx.audio.play("spell_select" if e["new"] else "spell_upgrade", 0.9)
+		"ab_cast":
+			fx.audio.play("f_geschoss", 0.8)
+			fx.audio.play(S["cast"], 0.7)
+			if on:
+				var p := U.fig3(e["x"], e["y"] + 10.0, SHOT_H)
+				fx.glow(p, S["hot"], 5.0, 0.2, 0.6, 0.08)
+				fx.flash(p, S["main"], 4.0, 4.0, 0.16)
+		"ab_pierce":
+			fx.audio.play(S["hit"], 0.7)
+			if on:
+				var n := fx.crowd("pierce")
+				var p := U.fig3(e["x"], e["y"], 14.0)
+				fx.burst(S["spark"], p, 0.35 if n < 4 else 0.18)
+				fx.glow(p, S["hot"], 6.0, 0.25, 0.7, 0.07)
+		"ab_burst":
+			fx.audio.play(S["big"], 1.0)
+			fx.rig.add_trauma(0.42 if e["big"] else 0.3)
+			if on:
+				_burst(e, S)
+		"ab_chain":
+			fx.audio.play(S["cast"], 0.8)
+			fx.audio.play(S["hit"], 0.8)
+			if e["big"]:
+				fx.audio.play(S["big"], 0.8)
+			fx.rig.add_trauma(0.3 if e["big"] else 0.16)
+			if on:
+				_chain(e, S)
+		"ab_nova":
+			fx.audio.play("f_nova", 0.9)
+			fx.audio.play(S["big"], 0.8)
+			fx.rig.add_trauma(0.32 if e["big"] else 0.18)
+			if on:
+				_nova(e, S)
+		"ab_spark":
+			fx.audio.play(S["hit"], 0.45)
+			aura_pulse = 0.25
+			if on:
+				_spark(e, S)
+		"ab_shield_hit":
+			fx.audio.play("f_schild", 0.7)
+			if on:
+				var p := _at(e["x"], e["y"], 26.0)
+				if fx.crowd("shield") < 4:
+					fx.burst(S["grain"], p, 0.3)
+		"ab_shield_break":
+			fx.audio.play(S["big"], 0.9)
+			fx.audio.play("f_schild", 0.9)
+			fx.rig.add_trauma(0.3)
+			if on:
+				_shield_break(e, S)
+		"ab_shield_full":
+			fx.audio.play("f_schild", 0.4)
+			if on:
+				fx.glow(_at(e["x"], e["y"], 30.0), S["light"], 2.5, 0.5, 1.3, 0.18)
+		"ab_perch":
+			fx.audio.play("b_moth", 0.8)
+			fx.audio.play(S["cast"], 0.5)
+			if on:
+				var p := _at(e["x"], e["y"], 30.0)
+				fx.glow(p, S["hot"], 5.0, 0.2, 0.7, 0.1)
+				fx.burst(S["grain"], p, 0.3)
+		"ab_tick":
+			if on and fx.crowd("torch") < 4:
+				var p := _at(e["x"], e["y"], 24.0)
+				fx.burst(S["grain"], p, 0.2)
+				fx.glow(p, S["hot"], 4.0, 0.2, 0.55, 0.07)
+	return true
+
+## Who falls to an element leaves a little of it: splinters of ice, a last crackle (fire: embers, in fx.gd).
+func _death(e: Dictionary) -> void:
+	var k: int = e["kind"]
+	if not fx.enabled or k < 2 or k > EL_NAMES.size():
+		return
+	var n := fx.crowd("eldeath")
+	if n < 6:
+		var S := look(k - 1)
+		fx.burst(S["grain"], U.to3(e["x"], e["y"], sim.map.floor_h(e["x"], e["y"]) + 12.0), 0.35 if n < 4 else 0.15)
+
+## Geschoss: the shot bursts. A small white-hot core, sparks low over the ground, the trace of the element. From
+## rank 6 it is a big hit: its light runs out over the ground and the air bends once.
+func _burst(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var dry: bool = e["dry"]
+	var big: bool = e["big"]
+	var fh := sim.map.floor_h(x, y)
+	var floor_p := U.to3(x, y, fh + (0.0 if dry else sim.map.water_h))
+	var core := floor_p + Vector3(0, 0.35, 0)
+	var r: float = e["radius"] / U.UNITS_PER_M
+	var n := fx.crowd("impact")
+	var share := 1.0 if n < 4 else 0.5
+	var lit := n < 4
+	var main: Color = S["main"]
+	fx.glow(core, Color(1, 0.9, 0.75).lerp(S["core"], 0.0 if int(S["el"]) == 0 else 1.0), 9.0, 0.35, 1.1 if not big else 1.6, 0.08)
+	fx.glow(core, main, 1.6, 1.0, 2.2 if not big else r * 0.9, 0.22)
+	if lit:
+		fx.flash(core + Vector3(0, 0.5, 0), main.lerp(Color(1.0, 0.55, 0.22), 1.0 if int(S["el"]) == 0 else 0.0), 16.0, minf(r * 4.5, 14.0), 0.32)
+	fx.burst(S["spark"], core, share)
+	fx.burst(S["grain"], floor_p + Vector3(0, 0.1, 0), share)
+	if big:
+		fx.wash(x, y, float(e["radius"]) * 0.15, e["radius"], 0.26, main, 1.4, 0.18, 0.06, 0.2)
+		if lit:
+			fx.bend(core, r * 1.2, 0.7, 0.22)
+	ground(S, x, y, minf(r * 2.2, 7.0))
+
+## Kette: the stroke leaves her hand and jumps from enemy to enemy. Every link is a thin line that lives for a
+## moment; where it lands a small core flashes and sparks skip away. Later links show less.
+func _chain(e: Dictionary, S: Dictionary) -> void:
+	var pts: PackedVector2Array = e["points"]
+	var n := pts.size()
+	if n == 0:
+		return
+	var big: bool = e["big"]
+	var gap := minf(0.03, 0.3 / n)
+	var from := _at(e["x"], e["y"], HAND_H)
+	var body: Color = S["body"]
+	for k in n:
+		var p: Vector2 = pts[k]
+		var to := _at(p.x, p.y, CHEST_H)
+		var length := from.distance_to(to)
+		var delay := k * gap
+		var first := k == 0
+		fx.bolt(from, to, body, 2.4 if first else 1.8, 0.2 if first else 0.15, clampf(length * 0.11, 0.1, 0.5), 0.16, delay)
+		if first:
+			fx.bolt(from, to, body, 1.0, 0.12, clampf(length * 0.2, 0.2, 0.8), 0.12, delay, 30.0)       # a fainter second line beside it
+		_after(delay, _strike.bind(S, p, k, big and first))
+		from = to
+	# the big step: a strike also leaps to the enemies around its target, as short thin forks
+	for fk in e["forks"]:
+		var k := int(fk.x)
+		if k < n:
+			var a := _at(pts[k].x, pts[k].y, CHEST_H)
+			var b := _at(fk.y, fk.z, 14.0)
+			fx.bolt(a, b, body, 1.2, 0.09, clampf(a.distance_to(b) * 0.16, 0.06, 0.25), 0.12, k * gap, 30.0)
+
+func _strike(S: Dictionary, p: Vector2, k: int, big: bool) -> void:
+	var at := _at(p.x, p.y, CHEST_H)
+	var n := fx.crowd("strike")
+	if k < 3 or k % 3 == 0:
+		fx.glow(at, S["core"], 7.0 if k == 0 else 5.0, 0.16, 0.6 if k == 0 else 0.42, 0.07)
+	if n < 5:
+		fx.burst(S["spark"], at, 0.5 if n < 3 else 0.22)
+	if k == 0 or (k % 5 == 0 and n < 6):
+		fx.flash(at + Vector3(0, 0.3, 0), S["body"], 9.0 if k == 0 else 5.0, 6.0 if k == 0 else 4.0, 0.2)
+	if k == 0:
+		ground(S, p.x, p.y, 2.2, 0.8)
+	elif k % 4 == 0:
+		fx.world.ripple(p.x, p.y, 0.4)
+	if big:
+		# the big step: the first strike is a big hit, the air bends once
+		fx.glow(at, S["body"], 2.0, 0.5, 1.8, 0.14)
+		fx.bend(at, 2.6, 0.6, 0.18)
+
+## Nova: the light of the element runs out over the ground from her feet, ragged and without a line, and the ground
+## keeps its trace (frost on stone, a skin of ice on water). From rank 6 it is a big hit.
+func _nova(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var radius: float = e["radius"]
+	var r := radius / U.UNITS_PER_M
+	var big: bool = e["big"]
+	var core := _at(x, y, 12.0)
+	fx.wash(x, y, radius * 0.08, radius * 1.04, 0.2, S["body"], 1.0 if big else 1.3, 0.09 if big else 0.14, 0.04, 0.3)
+	fx.glow(core, S["core"], 8.0, 0.3, 1.0, 0.08)
+	fx.flash(core + Vector3(0, 0.5, 0), S["body"], 12.0, minf(r * 2.2, 13.0), 0.3)
+	fx.burst(S["spark"], core, 1.0)
+	fx.burst(S["grain"], core, 0.8)
+	if big:
+		fx.bend(core, r * 0.9, 0.6, 0.24)
+	if sim.map.is_dry(x, y):
+		fx.mark(x, y, minf(r * 2.0, 13.0), 1.1, 0.0, 0.4, 1.9, S["light"], "rime", 2.4)
+	else:
+		# the water takes a skin of ice for a moment
+		fx.world.ripple(x, y, 1.0)
+		fx.wash(x, y, radius * 0.3, radius, 0.2, S["light"], 0.5, 0.2, 0.4, 1.0)
+
+## Aura: a spark leaves her and jumps on. Thinner than a cast stroke and one link after the other.
+func _spark(e: Dictionary, S: Dictionary) -> void:
+	var pts: PackedVector2Array = e["points"]
+	var from := _at(e["x"], e["y"], HAND_H)
+	var gap: float = e["gap"]
+	for k in pts.size():
+		var p: Vector2 = pts[k]
+		var to := _at(p.x, p.y, 14.0)
+		fx.bolt(from, to, S["body"], 1.5, 0.13, clampf(from.distance_to(to) * 0.12, 0.08, 0.35), 0.18, k * gap, 26.0)
+		_after(k * gap, _spark_hit.bind(S, p, k))
+		from = to
+
+func _spark_hit(S: Dictionary, p: Vector2, k: int) -> void:
+	var at := _at(p.x, p.y, 14.0)
+	fx.glow(at, S["core"], 5.0, 0.12, 0.4, 0.06)
+	if fx.crowd("spark_hit") < 5:
+		fx.burst(S["spark"], at, 0.25)
+	if k == 0:
+		fx.flash(at + Vector3(0, 0.3, 0), S["body"], 4.0, 3.5, 0.16)
+
+## Schild: the shell breaks. Its splinters fly low and far, the cold runs out over the ground once.
+func _shield_break(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var radius: float = e["radius"]
+	var core := _at(x, y, 26.0)
+	fx.glow(core, S["core"], 8.0, 0.4, 1.3, 0.09)
+	fx.flash(core, S["body"], 11.0, 7.0, 0.28)
+	fx.burst(S["spark"], core, 1.0)
+	fx.burst(S["spark"], core + Vector3(0, -0.3, 0), 0.7)
+	fx.burst(S["grain"], core, 0.8)
+	fx.wash(x, y, radius * 0.15, radius * 1.05, 0.18, S["body"], 1.3, 0.16, 0.06, 0.3)
+	ground(S, x, y, radius / U.UNITS_PER_M * 1.5, 0.8)
+
+# ---------------------------------------------------------------- every frame
+
+func frame(dt: float) -> void:
+	var i := later.size() - 1
+	while i >= 0:
+		later[i][0] -= dt
+		if later[i][0] <= 0.0:
+			var call: Callable = later[i][1]
+			later.remove_at(i)
+			call.call()
+		i -= 1
+	aura_pulse = maxf(0.0, aura_pulse - dt)
+	_shots()
+	_moth(dt)
+	_shell()
+	_aura()
+	_frozen()
+
+## The shots in flight: a small white-hot head, a light that travels with it, a short wake of its element.
+func _shots() -> void:
+	var seen := {}
+	for f in sim.abilities.active:
+		if f.key != "geschoss":
+			continue
+		var S := look(f.el)
+		for s in f.shots:
+			var id := "%d:%d" % [f.id, s["id"]]
+			seen[id] = true
+			if not shots.has(id):
+				if not fx.enabled:
+					continue
+				shots[id] = _shot_new(S)
+			var gx: float = s["x"]
+			var gy: float = s["y"] + 10.0
+			var p := _at(gx, gy, SHOT_H)
+			var b: Dictionary = shots[id]
+			var flick := 0.9 + 0.1 * sin(fx.time * 47.0 + float(s["id"]))
+			var l: OmniLight3D = b["light"]
+			l.position = p + Vector3(0, 0.25, 0)
+			l.light_energy = 4.5 * flick
+			l.omni_range = 4.5
+			l.visible = true
+			var g: MeshInstance3D = b["glow"]
+			g.position = p
+			var gs: float = 0.34 * flick
+			g.scale = Vector3(gs, gs, gs)
+			g.visible = true
+			var h: MeshInstance3D = b["halo"]
+			h.position = p
+			h.scale = Vector3(1.5, 1.5, 1.5)
+			h.visible = true
+			var w: GPUParticles3D = b["wake"]
+			w.global_position = p
+			w.emitting = true
+	for id in shots.keys():
+		if not seen.has(id):
+			var b: Dictionary = shots[id]
+			b["light"].visible = false
+			b["glow"].visible = false
+			b["halo"].visible = false
+			b["wake"].emitting = false
+			(_shot_pool[b["el"]] as Array).append(b)
+			shots.erase(id)
+
+func _shot_new(S: Dictionary) -> Dictionary:
+	var el: int = S["el"]
+	if not _shot_pool.has(el):
+		_shot_pool[el] = []
+	var pool: Array = _shot_pool[el]
+	if pool.size() > 0:
+		return pool.pop_back()
+	var main: Color = S["main"]
+	var core: Color = S["core"]
+	var l := OmniLight3D.new()
+	l.light_color = main
+	l.omni_attenuation = 1.5
+	l.shadow_enabled = false
+	l.light_specular = 0.45
+	fx.add_child(l)
+	var g := fx.new_glow()
+	var h := fx.new_glow()
+	if el == 0:
+		g.set_instance_shader_parameter("tint", Color(7.0, 5.0, 2.8, 1.0))
+		h.set_instance_shader_parameter("tint", Color(0.9, 0.3, 0.06, 1.0))
+	else:
+		g.set_instance_shader_parameter("tint", Color(core.r * 6.0, core.g * 6.0, core.b * 6.0, 1.0))
+		h.set_instance_shader_parameter("tint", Color(main.r * 0.8, main.g * 0.8, main.b * 0.8, 1.0))
+	return {"light": l, "glow": g, "halo": h, "wake": fx.take(S["wake"]), "el": el}
+
+## Begleiter: the small creature itself (a pixel figure like every creature), its glow and the torch it makes.
+func _moth(dt: float) -> void:
+	var f = sim.abilities.of_form("begleiter")
+	creatures.begin()
+	if f == null:
+		creatures.end()
+		moth_light.visible = false
+		moth_glow.visible = false
+		moth_wake.emitting = false
+		torch.emitting = false
+		return
+	var S := look(f.el)
+	var sitting: bool = f.st == FormBegleiter.SITTING
+	var flying: bool = f.st == FormBegleiter.FLYING
+	var t := fx.time
+	var frame_i := int(moth_cells[0]) + int(t * (5.0 if sitting else 11.0)) % int(moth_cells[1])
+	var bob := 0.0 if sitting else sin(t * 7.0) * 2.0 + sin(t * 3.1) * 1.5
+	var fh := sim.map.floor_h(f.x, f.y)
+	var foot := U.to3(f.x, f.y, fh)
+	var lift: float = f.hz + bob
+	creatures.add(foot, frame_i, f.face < 0, 0.0, lift, Color(1.5, 1.3, 1.1, 0))
+	creatures.end()
+	var body := _at(f.x, f.y, lift + 8.0)
+	var on := fx.enabled
+	var flick := 0.85 + 0.15 * sin(t * 31.0)
+	moth_light.visible = on
+	moth_light.light_color = S["main"]
+	moth_light.position = body + Vector3(0, 0.1, 0)
+	moth_light.light_energy = (2.3 if sitting else 1.5) * flick
+	moth_light.omni_range = 3.6 if sitting else 2.4
+	moth_glow.visible = on
+	moth_glow.position = body
+	var gs := (0.42 if sitting else 0.36) * flick
+	moth_glow.scale = Vector3(gs, gs, gs)
+	var main: Color = S["main"]
+	moth_glow.set_instance_shader_parameter("tint", Color(main.r * 1.1, main.g * 1.1, main.b * 1.1, 1.0))
+	moth_wake.global_position = body
+	moth_wake.emitting = on and flying
+	torch.global_position = _at(f.x, f.y, 20.0)
+	torch.emitting = on and sitting
+
+## Schild: the shell around her while it holds; it lights up when it takes a hit or closes again.
+func _shell() -> void:
+	var f = sim.abilities.of_form("schild")
+	if f == null or not fx.enabled or (f.cur <= 0.0 and f.flash <= 0.0):
+		shell.visible = false
+		return
+	var hero := sim.hero
+	var S := look(f.el)
+	shell.visible = true
+	shell.position = _at(hero.x, hero.y, 30.0 + hero.jump_height)
+	shell.scale = Vector3(1.7, 2.3, 1.0)
+	var c: Color = S["light"]
+	shell.set_instance_shader_parameter("tint", Color(c.r, c.g, c.b, 1.0))
+	shell.set_instance_shader_parameter("state", Vector4(clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0), clampf(f.flash / 0.3, 0.0, 1.0), 0.0, 0.0))
+
+## Aura: the ground in her circle carries a faint restless light of the element; a spark makes it flare.
+func _aura() -> void:
+	var f = sim.abilities.of_form("aura")
+	if f == null or not fx.enabled or f.radius <= 0.0:
+		aura.visible = false
+		return
+	var hero := sim.hero
+	var S := look(f.el)
+	var fh := sim.map.floor_h(hero.x, hero.y)
+	var m: float = f.radius / U.UNITS_PER_M * 1.08
+	aura.visible = true
+	aura.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(hero.x, hero.y, (fh if fh > 0.0 else sim.map.water_h) + 2.0))
+	var c: Color = S["body"]
+	aura.set_instance_shader_parameter("tint", Color(c.r, c.g, c.b, 1.0))
+	aura.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, 0.07 + 0.3 * aura_pulse / 0.25))
+
+## Frozen enemies stand in ice: splinters grow at their feet when the frost takes them and sink when it lets go.
+func _frozen() -> void:
+	var mm := crystals.multimesh
+	if not fx.enabled:
+		mm.visible_instance_count = 0
+		return
+	var H := sim.horde
+	var S := look(1)
+	var c: Color = S["light"]
+	var col := Color(c.r * 1.25, c.g * 1.25, c.b * 1.25, 0.92)
+	var view := U.view_rect(sim.hero.x, sim.hero.y, -120.0)
+	var n := 0
+	for i in H.count:
+		var left := H.frozen[i]
+		if left <= 0.0 or n + 2 > CRYSTAL_CAP:
+			continue
+		var ex := H.x[i]
+		var ey := H.y[i]
+		if not view.has_point(Vector2(ex, ey)):
+			continue
+		var grow := clampf(left / 0.1, 0.0, 1.0) * clampf(0.35 + (1.0 - left) * 6.0, 0.0, 1.0)
+		var seed_i := H.ids[i]
+		var fh := sim.map.floor_h(ex, ey)
+		for k in 2:
+			var side := -1.0 if k == 0 else 1.0
+			var off := (7.0 + float((seed_i * (3 + k)) % 5)) * side
+			var hgt := (0.34 + 0.05 * float((seed_i + k * 7) % 4)) * grow * H.scale[i]
+			var pos := U.to3(ex + off, ey + 2.0 + float((seed_i * (k + 2)) % 4), fh)
+			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(hgt * 0.42, hgt, 1.0)), pos))
+			mm.set_instance_color(n, col)
+			mm.set_instance_custom_data(n, Color(side * (0.12 + 0.05 * float(seed_i % 3)), 0, 0, 0))
+			n += 1
+	mm.visible_instance_count = n

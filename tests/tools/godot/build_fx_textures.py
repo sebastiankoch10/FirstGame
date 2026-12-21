@@ -153,8 +153,59 @@ def arc():
     save_la("arc.png", np.clip(0.4 + edge, 0, 1), a)
 
 
+def rime():
+    """Hoarfrost on the ground: many small ferns of ice lying where the cold ran, no two alike and none in the middle,
+    with a thin broken sheet of frost between them. A decal reads the picture as its own pale light, so frozen ground
+    glitters and thaws. Never one big star: that would read as a sign painted on the floor."""
+    n = 512
+    img = np.zeros((n, n))
+    rng = np.random.default_rng(13)
+
+    def needle(px, py, ang, length, w):
+        for i in range(int(length)):
+            px += np.cos(ang)
+            py += np.sin(ang)
+            if not (1 <= px < n - 1 and 1 <= py < n - 1):
+                return
+            k = w * (1 - i / length) ** 0.5
+            ix, iy = int(px), int(py)
+            img[iy, ix] = max(img[iy, ix], k)
+            img[iy, ix + 1] = max(img[iy, ix + 1], k * 0.45)
+            img[iy + 1, ix] = max(img[iy + 1, ix], k * 0.45)
+            if rng.random() < 0.16 and length - i > 5:
+                needle(px, py, ang + rng.choice([-1, 1]) * np.pi / 3, (length - i) * 0.5, k * 0.8)
+
+    for j in range(150):
+        a = rng.uniform(0, 2 * np.pi)
+        r0 = n * 0.47 * np.sqrt(rng.uniform(0.0, 1.0))
+        px, py = n / 2 + np.cos(a) * r0, n / 2 + np.sin(a) * r0
+        heading = rng.uniform(0, 2 * np.pi)
+        for arm in range(int(rng.integers(2, 5))):
+            needle(px, py, heading + arm * np.pi / 3 * rng.choice([1, 2, 4]) + rng.normal(0, 0.12), rng.uniform(9, 30), rng.uniform(0.5, 1.0))
+    x, y = grid(n)
+    r = np.sqrt(x * x + y * y)
+    nz = periodic_noise(n, 2.2, 31)
+    fine = periodic_noise(n, 1.0, 5)
+    patches = np.clip((nz - 0.42) * 3.0, 0, 1)                                   # the frost lies in patches, not as a disc
+    haze = patches * (0.1 + 0.22 * fine)
+    lum = np.clip(img * (0.45 + 0.55 * patches) + haze, 0, 1) * np.clip((1.0 - r) * 3.0, 0, 1) ** 0.8
+    save_la("rime.png", lum, lum)
+
+
+def crystal():
+    """A splinter of ice standing on its foot: two faces, the left one lit, a bright edge between them."""
+    w, h = 32, 64
+    x, y = grid(w, h)
+    yy = (y + 1) * 0.5                                   # 0 tip .. 1 foot
+    half = np.where(yy < 0.3, yy / 0.3 * 0.62, 0.62 - (yy - 0.3) / 0.7 * 0.14)
+    a = np.clip((half - np.abs(x)) * 14, 0, 1) * np.clip((1.0 - yy) * 30, 0, 1)
+    face = np.where(x < 0.06, 0.95, 0.5) - 0.25 * yy
+    edge = np.exp(-((x - 0.06) * 12) ** 2) * 0.6
+    save_la("crystal.png", np.clip(face + edge, 0, 1), a)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in (soft, glow, spark, puff, flame, cracks, scorch, shard, noise, arc):
+    for f in (soft, glow, spark, puff, flame, cracks, scorch, shard, noise, arc, rime, crystal):
         f()
     print("fx textures:", ", ".join(sorted(p.name for p in OUT.glob("*.png"))))

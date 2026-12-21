@@ -276,19 +276,21 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 	var dealt := maxf(1.0, amount)
 	if floor_share > 0.0:
 		dealt = maxf(dealt, max_hp * floor_share)
+	var taken: float = sim.abilities.absorb(sim, dealt)       # a shield takes first what would reach her life (pv3_absorb)
 	hp_trail = maxf(hp_trail, hp)
 	trail_hold = 0.25
-	hp = maxf(0.0, hp - dealt)
-	sim.heavy.seq_break(sim.time)
+	hp = maxf(0.0, hp - taken)
+	if taken > 0.0:                                           # a hit the shield took whole is no hit taken
+		sim.heavy.seq_break(sim.time)
+		sim.hits_taken += 1
+		sim.last_hurt = src
 	hurt_blink = HURT_BLINK
 	hurt_flash = 0.2
-	var share := dealt / maxf(1.0, max_hp)
+	var share := taken / maxf(1.0, max_hp)
 	if floor_share >= 0.2 or share >= 0.2:
 		sim.freeze(0.05)
-	sim.hits_taken += 1
-	sim.last_hurt = src
 	sim.emit({"t": "hero_hit", "x": x, "y": y, "share": share, "shake": minf(0.6, (0.2 if floor_share > 0.0 else 0.0) + share * 1.5),
-		"dir": U.pdir(from_x, from_y, x, y), "amount": dealt})
+		"dir": U.pdir(from_x, from_y, x, y), "amount": taken, "blocked": dealt - taken})
 	if hp <= 0.0:
 		sim.hero_fell()
 	return true

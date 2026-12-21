@@ -352,9 +352,16 @@ func _horde(dt: float, nb: int) -> int:
 			ey += U.ldy(tw, H.last_dir[i])
 		var eh := map.floor_h(ex, ey)
 		var elite := H.flags[i] & Horde.F_ELITE != 0
+		# what an element left on it shows on the figure: ice, fire, frost that clings, the flicker of a shock
 		var tint := Color(1, 1, 1, 0)
-		if H.burn_time[i] > 0.0:
+		if H.frozen[i] > 0.0:
+			tint = Color(0.62, 0.92, 1.4, 0)
+		elif H.burn_time[i] > 0.0:
 			tint = Color(1.25, 0.9, 0.7, 0)
+		elif H.slow_time[i] > 0.0:
+			tint = Color(0.8, 0.96, 1.22, 0)
+		elif H.shock_time[i] > 0.0 and int(time * 30.0 + H.ids[i]) % 3 == 0:
+			tint = Color(1.3, 1.22, 0.8, 0)
 		var lift := H.lift[i]
 		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], H.flash[i] * H.flash[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, H.scale[i], elite)
 		if nb < cap:

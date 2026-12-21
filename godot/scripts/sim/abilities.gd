@@ -1,0 +1,202 @@
+class_name Abilities
+extends RefCounted
+## The build of a run: up to three active and three passive abilities with their ranks (learn_spell, spell_slot_limit),
+## the offer of a level-up (spell_choices_v2) and the step that lets the active ones cast by themselves as soon as
+## they are ready and find a target (auto_spells_step). A run starts without abilities, as in GameMaker.
+## BOOK lists what is built so far; every entry is an ability of the catalog, its form decides the flow.
+
+const BOOK: Array[int] = [101, 103, 104, 720, 702, 302]      # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
+const RNG_MOD := 2147483647
+
+var active: Array = []            # Form, in the order they were learned (the places of the HUD)
+var passive: Array = []
+var enabled := true               # off: nothing casts and no passive acts (shots in flight still fly)
+var rng := 1                      # the offers have a random sequence of their own (spell_choice_random)
+
+func setup(seed_value: int) -> void:
+	rng = 1 + (absi(seed_value) * 7919) % (RNG_MOD - 1)
+
+static func make(id: int) -> Form:
+	var f: Form
+	match AbilityData.form_key(id):
+		"geschoss":
+			f = FormGeschoss.new()
+		"kette":
+			f = FormKette.new()
+		"nova":
+			f = FormNova.new()
+		"aura":
+			f = FormAura.new()
+		"schild":
+			f = FormSchild.new()
+		"begleiter":
+			f = FormBegleiter.new()
+		_:
+			f = Form.new()
+	f.setup(id)
+	return f
+
+func find(id: int) -> Form:
+	for f in active:
+		if f.id == id:
+			return f
+	for f in passive:
+		if f.id == id:
+			return f
+	return null
+
+func rank_of(id: int) -> int:
+	var f := find(id)
+	return 0 if f == null else f.rank
+
+## The learned ability of a form ("geschoss", "schild", ...), null without one.
+func of_form(key: String) -> Form:
+	for f in active:
+		if f.key == key:
+			return f
+	for f in passive:
+		if f.key == key:
+			return f
+	return null
+
+## Learns an ability or raises it by one rank; false when it is at rank 9 or no place is free.
+func learn(sim, id: int) -> bool:
+	if not AbilityData.has(id):
+		return false
+	var f := find(id)
+	var old := 0
+	if f != null:
+		if f.rank >= AbilityData.MAX_RANK:
+			return false
+		old = f.rank
+		f.rank += 1
+	else:
+		var is_active := AbilityData.is_active(id)
+		var list := active if is_active else passive
+		if list.size() >= AbilityData.slots(is_active):
+			return false
+		f = make(id)
+		list.append(f)
+	f.ranked(sim, old)
+	sim.emit(f.tag("ab_learn", {"title": f.title(), "new": old == 0}))
+	return true
+
+## Puts an ability on a rank at once (tests, recordings).
+func give(sim, id: int, to_rank: int = 1) -> Form:
+	while rank_of(id) < clampi(to_rank, 1, AbilityData.MAX_RANK):
+		if not learn(sim, id):
+			break
+	return find(id)
+
+## The build a recording or a test run starts with: "101:6,103" names abilities and ranks, "all" every one of the
+## book; `default_rank` is the rank of those without one. With a rank alone she starts with the Feuerball at it.
+func start_with(sim, text: String, default_rank: int = 0) -> void:
+	if text == "" and default_rank > 0:
+		text = "101"
+	if text == "":
+		return
+	var parts: Array = []
+	if text == "all":
+		for id in BOOK:
+			parts.append(str(id))
+	else:
+		parts = Array(text.split(","))
+	for part in parts:
+		var kv: PackedStringArray = String(part).split(":")
+		give(sim, int(kv[0]), int(kv[1]) if kv.size() > 1 else maxi(1, default_rank))
+	sim.take_events()
+
+func _random(limit: int) -> int:
+	rng = (rng * 16807) % RNG_MOD
+	return int(floorf(float(rng) / RNG_MOD * maxi(1, limit)))
+
+func _draw(pool: Array) -> Dictionary:
+	var n := _random(pool.size())
+	var o: Dictionary = pool[n]
+	pool.remove_at(n)
+	return o
+
+## Up to three options for the level-up to `level`: {id, level (the rank held, 0 for a new one), active}. While the
+## first levels run, two of the cards are new abilities, so the places fill early; later one upgrade, one new one
+## and a third that favours the upgrade. An empty active build always gets an attack to choose from.
+func offers(level: int) -> Array:
+	var upgrades: Array = []
+	var fresh: Array = []
+	for id in BOOK:
+		var is_active := AbilityData.is_active(id)
+		var lv := rank_of(id)
+		if lv >= AbilityData.MAX_RANK or (lv == 0 and (active if is_active else passive).size() >= AbilityData.slots(is_active)):
+			continue
+		var o := {"id": id, "level": lv, "active": is_active}
+		if lv > 0:
+			upgrades.append(o)
+		else:
+			fresh.append(o)
+	var options: Array = []
+	if level <= int(AbilityData.rule("early_offers")) + 1:
+		for k in 2:
+			if fresh.size() > 0:
+				options.append(_draw(fresh))
+	if upgrades.size() > 0:
+		options.append(_draw(upgrades))
+	if fresh.size() > 0 and options.size() < 3:
+		options.append(_draw(fresh))
+	while options.size() < 3 and upgrades.size() + fresh.size() > 0:
+		var use_upgrade := upgrades.size() > 0 and (fresh.size() == 0 or _random(100) < 65)
+		options.append(_draw(upgrades if use_upgrade else fresh))
+	if active.is_empty() and options.size() > 0:
+		var has_active := false
+		for o in options:
+			if o["active"]:
+				has_active = true
+		if not has_active:
+			for id in BOOK:
+				if AbilityData.is_active(id):
+					options[options.size() - 1] = {"id": id, "level": 0, "active": true}
+					break
+	for i in range(options.size() - 1, 0, -1):
+		var j := _random(i + 1)
+		var tmp = options[i]
+		options[i] = options[j]
+		options[j] = tmp
+	return options
+
+## The card of an option: what the next rank is and what it changes.
+func card(sim, o: Dictionary) -> Dictionary:
+	var id: int = o["id"]
+	var f := find(id)
+	if f == null:
+		f = make(id)
+	var held: int = o["level"]
+	var b := mini(AbilityData.MAX_RANK, held + 1)
+	var a := maxi(1, held)
+	return {"id": id, "title": f.title(), "rank": b, "new": held == 0, "text": AbilityData.text(id), "kind": f.key.capitalize(),
+		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
+
+func step(sim) -> void:
+	for f in active:
+		f.cooldown = maxf(0.0, f.cooldown - 1.0)
+		if enabled and f.cooldown <= 0.0:
+			var v: Dictionary = f.values(sim)
+			if f.cast(sim, v):
+				f.cooldown = v["cooldown"]
+				f.casts += 1
+		f.step(sim)
+	if enabled:
+		for f in passive:
+			f.step(sim)
+
+## A hit on the hero after armour: the shields take first. Returns what is left for her life.
+func absorb(sim, amount: float) -> float:
+	for f in passive:
+		amount = f.absorb(sim, amount)
+	return amount
+
+## Numbers that change with every difference of the build (two runs with the same seed must agree).
+func state() -> Array:
+	var out: Array = [rng]
+	for f in active:
+		out.append([f.id, f.rank, f.cooldown, f.casts])
+	for f in passive:
+		out.append([f.id, f.rank, f.casts])
+	return out

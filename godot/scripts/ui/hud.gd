@@ -53,8 +53,8 @@ func handle(e: Dictionary) -> void:
 			toast("Perfekt ausgewichen - Konter bereit", Ui.GOLD_HI)
 		"revive":
 			toast("Weiter! Noch %d Leben" % int(e["lives"]), Ui.UP)
-		"rank_up":
-			toast("Feuerball Rang %d" % int(e["rank"]), Ui.FIRE)
+		"ab_learn":
+			toast(("Neu: %s" % e["title"]) if e["new"] else ("%s Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
 		"pickup":
 			match e["kind"]:
 				"heal":
@@ -171,12 +171,14 @@ func _plate() -> void:
 	var seam := PLATE_X + PLATE_W * 0.5
 	draw_line(Vector2(seam, PLATE_Y + 22), Vector2(seam, PLATE_Y + 82), Color(Ui.GOLD, 0.55), 1.0)
 	Ui.diamond(self, seam, PLATE_Y + 52, 4.0, Ui.GOLD)
+	# three active places on the left of the seam, three passive ones on the right, in the order they were learned
 	for g in 2:
+		var list: Array = sim.abilities.active if g == 0 else sim.abilities.passive
 		for i in 3:
 			var x := (ACTIVE_X if g == 0 else PASSIVE_X) + i * PITCH
 			Ui.piece(self, "slot", x - 4.0, SLOT_Y - 4.0, true)
-			if g == 0 and i == 0:
-				_ability(x, SLOT_Y)
+			if i < list.size():
+				_ability(x, SLOT_Y, list[i])
 	# experience: a golden line on the upper edge, the level in the medallion on it
 	var x0 := PLATE_X + 18.0
 	var x1 := PLATE_X + PLATE_W - 18.0
@@ -193,22 +195,30 @@ func _plate() -> void:
 	draw_texture_rect(mt, Rect2(Vector2(W * 0.5, y) - ms * 0.5, ms), false)
 	Ui.text(self, Ui.serif_b(), W * 0.5, y - 1, str(P.level), int(22 * pop), Ui.GOLD_HI.lerp(Color.WHITE, level_pop / 0.6), 1, 0.8)
 
-## The fireball in its place: symbol, cooldown as a dark part that opens clockwise (with seconds from 1.5 s), a
-## bright frame when ready, the rank in a diamond at the corner.
-func _ability(x: float, y: float) -> void:
-	var fb := sim.fireball
-	draw_texture_rect(Ui.tex("icon_101_0"), Rect2(x + 4, y + 4, ICON, ICON), false)
-	var full := fb.cooldown_value()
-	var left := fb.cooldown
-	if left > 0.0:
-		Ui.pie(self, x + SIZE * 0.5, y + SIZE * 0.5, ICON * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
-		if full >= 90.0 and left > 6.0:
-			Ui.text(self, Ui.serif_b(), x + SIZE * 0.5, y + SIZE * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
-	else:
-		draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
-		draw_rect(Rect2(x + 1, y + 1, ICON + 6, ICON + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
+## An ability in its place: the symbol of its form in its element, the rank in a diamond at the corner. An active
+## one shows its cooldown as a dark part that opens clockwise (with seconds from 1.5 s) and a bright frame when it is
+## ready; a shield shows how much it still takes (the part it lost is dark, it lights up when it closes again).
+func _ability(x: float, y: float, f: Form) -> void:
+	draw_texture_rect(Ui.ability_icon(f.key, f.el), Rect2(x + 4, y + 4, ICON, ICON), false)
+	if f.active:
+		var full: float = f.values(sim)["cooldown"]
+		var left := f.cooldown
+		if left > 0.0:
+			Ui.pie(self, x + SIZE * 0.5, y + SIZE * 0.5, ICON * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
+			if full >= 90.0 and left > 6.0:
+				Ui.text(self, Ui.serif_b(), x + SIZE * 0.5, y + SIZE * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
+		else:
+			draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
+			draw_rect(Rect2(x + 1, y + 1, ICON + 6, ICON + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
+	elif f.key == "schild":
+		var part := clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0)
+		if part < 1.0:
+			draw_rect(Rect2(x + 4, y + 4, ICON, ICON * (1.0 - part)), Color(0.02, 0.015, 0.03, 0.74))
+			draw_rect(Rect2(x + 4, y + 4 + ICON * (1.0 - part) - 1.0, ICON, 2.0), Color(Ui.element_col(f.el), 0.9))
+		if f.flash > 0.0:
+			draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
 	Ui.piece(self, "rank", x + SIZE - 4.0, y + SIZE - 4.0)
-	Ui.text(self, Ui.serif_b(), x + SIZE - 4.0, y + SIZE - 5.0, str(fb.rank), 15, Ui.GOLD_HI, 1, 0.8)
+	Ui.text(self, Ui.serif_b(), x + SIZE - 4.0, y + SIZE - 5.0, str(f.rank), 15, Ui.GOLD_HI, 1, 0.8)
 
 func _globe() -> void:
 	var hero := sim.hero

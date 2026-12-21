@@ -204,10 +204,10 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 	# symbol in its frame
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Color(0.02, 0.015, 0.02, 1.0))
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Ui.GOLD if on else Ui.GOLD_LO, false, 2.0)
-	pix.items.append([Ui.tex("icon_%d_0" % int(c["id"])), Rect2(cx - 64, y + 36, 128, 128)])
+	pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 64, y + 36, 128, 128)])
 	Ui.text(self, Ui.serif_b(), cx, y + 204, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
 	# chips: kind and element
-	var chips: Array = [c["kind"], c["element"]]
+	var chips: Array = [c["kind"], c["element"], "Aktiv" if c["active"] else "Passiv"]
 	var cw := 0.0
 	for s in chips:
 		cw += Ui.text_w(Ui.cond_b(), (s as String).to_upper(), 16) + 28.0
@@ -217,7 +217,7 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		var w := Ui.text_w(Ui.cond_b(), label, 16) + 28.0
 		draw_rect(Rect2(chx, y + 232, w, 24), Color(0.12, 0.09, 0.06, 0.95))
 		draw_rect(Rect2(chx, y + 232, w, 24), Color(Ui.BRONZE, 0.9), false, 1.0)
-		Ui.text(self, Ui.cond_b(), chx + w * 0.5, y + 244, label, 16, Ui.FIRE if label == "FEUER" else Ui.TEXT2, 1, 0.6)
+		Ui.text(self, Ui.cond_b(), chx + w * 0.5, y + 244, label, 16, Ui.element_col(c["el"]) if s == c["element"] else Ui.TEXT2, 1, 0.6)
 		chx += w + 8.0
 	# nine ranks: the ones held gold, the one this card gives bright
 	var rank: int = c["rank"]
@@ -229,17 +229,17 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 			Ui.diamond(self, px, y + 284, 9.0, Color.WHITE.lerp(Ui.GOLD_HI, 0.5 + 0.5 * sin(time * 5.0)), Ui.GOLD_HI)
 		else:
 			Ui.diamond(self, px, y + 284, 6.0, Color(0.1, 0.08, 0.09), Ui.GOLD_LO)
-	Ui.text(self, Ui.cond_b(), cx, y + 310, "RANG %d VON 9" % rank, 16, Ui.MUTED, 1, 0.6)
+	Ui.text(self, Ui.cond_b(), cx, y + 310, ("NEU  -  RANG %d VON 9" if c["new"] else "RANG %d VON 9") % rank, 16, Ui.GOLD_HI if c["new"] else Ui.MUTED, 1, 0.6)
 	draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 350), c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, 17, 5, Ui.TEXT2)
 	# values before and after
-	var ry := y + 446.0
+	var ry := y + 452.0
 	for row in c["rows"]:
 		Ui.text(self, Ui.sans(), r.position.x + 32, ry, row[0], 17, Ui.MUTED, 0, 0.5)
-		var changed: bool = row[1] != row[2]
+		var changed: bool = row[1] != row[2] and not c["new"]
 		var wv := Ui.text(self, Ui.sans_b(), r.end.x - 32, ry, row[2], 18, Ui.UP if changed else Ui.TEXT, 2, 0.5)
 		if changed:
 			Ui.text(self, Ui.sans(), r.end.x - 32 - wv - 10, ry, row[1] + "  >", 17, Ui.MUTED, 2, 0.5)
-		ry += 26.0
+		ry += 24.0
 	_button(Rect2(r.position.x + 32, r.end.y - 62, CARD_W - 64, 42), "WAEHLEN", "card%d" % index, on)
 
 func _life() -> void:
@@ -255,14 +255,14 @@ func _life() -> void:
 	_button(Rect2(W * 0.5 - 130, r.end.y - 72, 260, 46), "WEITER", "continue")
 
 func _end() -> void:
-	var r := Rect2(W * 0.5 - 400, 200, 800, 640)
+	var r := Rect2(W * 0.5 - 400, 180, 800, 690)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if sim.won else Ui.GOLD_LO, 1.0 if sim.won else 0.0)
 	Ui.text(self, Ui.serif_b(), W * 0.5, r.position.y + 70, "SIEG" if sim.won else "GEFALLEN", 52, Ui.GOLD_HI if sim.won else Ui.HP, 1, 0.9)
 	Ui.piece(self, "divider", W * 0.5, r.position.y + 114)
 	Ui.text(self, Ui.sans(), W * 0.5, r.position.y + 146, "Versunkener Tempel - 30 Minuten ueberstanden" if sim.won else "Versunkener Tempel", 20, Ui.MUTED, 1, 0.6)
 	var t := int(sim.time)
 	@warning_ignore("integer_division")
-	var rows: Array = [["Zeit", "%02d:%02d" % [t / 60, t % 60]], ["Stufe", str(sim.progress.level)], ["Feuerball", "Rang %d" % sim.fireball.rank],
+	var rows: Array = [["Zeit", "%02d:%02d" % [t / 60, t % 60]], ["Stufe", str(sim.progress.level)], ["Aktiv", _build_line(sim.abilities.active)], ["Passiv", _build_line(sim.abilities.passive)],
 		["Besiegte Gegner", str(sim.kills)], ["Besiegte Eliten", str(sim.elite_kills)], ["Schaden", str(int(sim.damage_dealt))],
 		["Erlittene Treffer", str(sim.hits_taken)], ["Perfekt ausgewichen", str(sim.perfect_dodges)], ["Geschosse zerschnitten", str(sim.shots_cut)]]
 	if not sim.won and sim.last_hurt != "":
@@ -272,9 +272,16 @@ func _end() -> void:
 		Ui.text(self, Ui.sans(), r.position.x + 150, y, row[0], 20, Ui.MUTED, 0, 0.5)
 		Ui.text(self, Ui.serif_b(), r.end.x - 150, y, row[1], 20, Ui.TEXT, 2, 0.5)
 		draw_line(Vector2(r.position.x + 150, y + 15), Vector2(r.end.x - 150, y + 15), Color(Ui.GOLD_LO, 0.25), 1.0)
-		y += 32.0
+		y += 31.0
 	_button(Rect2(W * 0.5 - 270, r.end.y - 76, 250, 48), "NEUER LAUF", "restart")
 	_button(Rect2(W * 0.5 + 20, r.end.y - 76, 250, 48), "BEENDEN", "leave", false)
+
+## A half of the build in one line: every ability with its rank.
+func _build_line(list: Array) -> String:
+	var parts: Array = []
+	for f in list:
+		parts.append("%s %d" % [f.title(), f.rank])
+	return "keine" if parts.is_empty() else ", ".join(parts)
 
 func _pause() -> void:
 	var r := Rect2(W * 0.5 - 300, 260, 600, 540)
@@ -283,7 +290,7 @@ func _pause() -> void:
 	Ui.piece(self, "divider", W * 0.5, r.position.y + 102)
 	var y := r.position.y + 146.0
 	for line in ["WASD, Pfeile oder gedrueckte Maustaste: laufen", "Strg: Rolle (schuetzt, Konter nach einem schweren Hieb)", "Leertaste: Sprung, nochmal: Sturzflug und Rutschen",
-			"Die Klinge schlaegt von selbst und zerschneidet Geschosse", "Der Feuerball zielt von selbst"]:
+			"Die Klinge schlaegt von selbst und zerschneidet Geschosse", "Faehigkeiten wirken von selbst: drei aktive, drei passive"]:
 		Ui.text(self, Ui.sans(), W * 0.5, y, line, 18, Ui.TEXT2, 1, 0.5)
 		y += 28.0
 	_button(Rect2(W * 0.5 - 150, r.end.y - 210, 300, 46), "WEITER", "resume")

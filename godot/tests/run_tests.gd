@@ -20,10 +20,10 @@ func check(name: String, ok: bool, detail: String = "") -> void:
 func near(a: float, b: float, eps: float = 0.01) -> bool:
 	return absf(a - b) <= eps
 
-## A run without horde, crowd fire and fireball: what a test puts in is all there is.
+## A run without horde, crowd fire and abilities: what a test puts in is all there is.
 func quiet(seed_value: int = 1) -> Sim:
 	var s := Sim.new(STAGE, seed_value)
-	s.fireball.enabled = false
+	s.abilities.enabled = false
 	s.population.on = false
 	s.shots.crowd_on = false
 	return s
@@ -77,8 +77,8 @@ func _init() -> void:
 		test_heavy()
 		test_combos()
 		test_counter()
-		test_fireball()
 		test_progress()
+		load("res://tests/ability_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()
@@ -394,59 +394,6 @@ func test_counter() -> void:
 	check("counter: one and a half times the damage", near(1000.0 - s.horde.hp[e], float(U.gm_round(43.0 * 1.5)), 0.5), "lost %f" % (1000.0 - s.horde.hp[e]))
 	check("counter: a longer stagger", s.horde.hit_stun[e] > 0.3)
 
-func test_fireball() -> void:
-	var s := Sim.new(STAGE, 1)
-	s.population.on = false
-	s.shots.crowd_on = false
-	var fb := s.fireball
-	check("fireball: rank 1 deals round((142 + 2 * 9.818) * 0.8) = 129", near(fb.damage_value(s.hero), 129.0))
-	check("fireball: rank 6 deals 109 and its radius is 239", near(fb.damage_value(s.hero, 6), 109.0) and near(fb.radius_value(6), 239.2, 0.01),
-		"%f / %f" % [fb.damage_value(s.hero, 6), fb.radius_value(6)])
-	check("fireball: cooldown 90 steps at rank 1, 81 at rank 9", near(fb.cooldown_value(1), 90.0) and near(fb.cooldown_value(9), 81.0))
-	check("fireball: radius 72 at rank 1, 88 at rank 5", near(fb.radius_value(1), 72.0) and near(fb.radius_value(5), 88.0))
-	# a row of three enemies to the east, a fourth beside the row
-	var H := s.horde
-	var ids: Array = []
-	for k in 3:
-		var i := dummy(s, 220.0 + k * 36.0, 0.0, 1000.0)
-		ids.append(H.ids[i])
-	var off := H.ids[dummy(s, 250.0, 300.0, 1000.0)]
-	fb.cooldown = 1.0
-	var cast := false
-	var exploded := false
-	var ex_x := 0.0
-	for i in 200:
-		s.step({})
-		for ev in s.take_events():
-			if ev["t"] == "fireball_cast":
-				cast = true
-			if ev["t"] == "fireball_explode":
-				exploded = true
-				ex_x = ev["x"]
-		if exploded:
-			break
-	check("fireball: casts by itself", cast)
-	check("fireball: explodes at the end of the row", exploded and ex_x > s.hero.x + 250.0, "x %f" % (ex_x - s.hero.x))
-	var all_hit := true
-	for id in ids:
-		var i := H.index_of(id)
-		if i >= 0 and H.hp[i] > 1000.0 - 129.0 + 0.5:
-			all_hit = false
-	check("fireball: pierces the whole row", all_hit)
-	check("fireball: leaves the enemy beside the row alone", near(H.hp[H.index_of(off)], 1000.0))
-	var burning := false
-	for i in H.count:
-		if H.burn_time[i] > 0.0:
-			burning = true
-	check("fireball: sets the struck on fire", burning)
-	# no target outside the picture
-	s = Sim.new(STAGE, 1)
-	s.population.on = false
-	dummy(s, 0.0, 500.0)
-	s.fireball.cooldown = 1.0
-	run(s, 30)
-	check("fireball: no cast at an enemy outside the picture", s.fireball.casts == 0)
-
 func test_progress() -> void:
 	check("progress: first costs 1, 10, 16, 59", Progress.cost(1) == 1 and Progress.cost(2) == 10 and Progress.cost(3) == 16 and Progress.cost(4) == 59,
 		"%d %d %d %d" % [Progress.cost(1), Progress.cost(2), Progress.cost(3), Progress.cost(4)])
@@ -463,13 +410,13 @@ func test_progress() -> void:
 	P.drop(s, s.hero.x + 400.0, s.hero.y)
 	run(s, 30)
 	check("progress: a particle inside the pickup radius flies to her", P.n == 1 and near(P.xp_earned, 1.0), "left %d, earned %f" % [P.n, P.xp_earned])
-	check("progress: the first particle raises the level and opens the choice", P.level == 2 and P.choice.size() == 1 and P.choice[0]["title"] == "Feuerball" and P.choice[0]["rank"] == 2)
+	check("progress: the first particle raises the level and opens the choice of three new abilities", P.level == 2 and P.choice.size() == 3 and P.choice[0]["rank"] == 1)
 	check("progress: the level raises her values", near(s.hero.power, 2.15))
 	var t := s.time
 	run(s, 10)
 	check("progress: the run stands while the choice is open", near(s.time, t, 0.0001))
 	s.step({"choose": 0})
-	check("progress: taking the card raises the fireball to rank 2", P.choice.is_empty() and s.fireball.rank == 2)
+	check("progress: taking a card learns its ability", P.choice.is_empty() and s.abilities.active.size() + s.abilities.passive.size() == 1)
 	var s2 := quiet()
 	s2.progress.xp = 5.0
 	s2.step({})
@@ -484,9 +431,10 @@ func test_progress() -> void:
 	check("progress: six seconds between two level-ups", P.level == 2, "level %d" % P.level)
 	run(s, 80)
 	check("progress: then the next level comes", P.level == 3 and not P.choice.is_empty())
-	# with the fireball at rank 9 the levels go on without a choice
+	# with every ability at rank 9 the levels go on without a choice
 	s = quiet()
-	s.fireball.rank = 9
+	for id in Abilities.BOOK:
+		s.abilities.give(s, id, 9)
 	s.progress.xp = 5.0
 	run(s, 2)
 	check("progress: nothing left to choose - the level rises without a window", s.progress.level == 2 and s.progress.choice.is_empty())
@@ -804,7 +752,7 @@ func test_elites() -> void:
 func test_population() -> void:
 	check("population: 72 at the start, 124 at minute 2, 260 at the end", near(Population.profile(0.0), 72.0) and near(Population.profile(120.0), 124.0) and near(Population.profile(1800.0), 260.0))
 	var s := Sim.new(STAGE, 3)
-	s.fireball.enabled = false
+	s.abilities.enabled = false
 	s.test_no_death = true
 	var outside := true
 	var seen := {}
@@ -828,7 +776,7 @@ func test_population() -> void:
 	check("population: nobody stands in a wall", ok)
 	# a horde event after 75 s, the swarm after 150 s
 	s = Sim.new(STAGE, 3)
-	s.fireball.enabled = false
+	s.abilities.enabled = false
 	s.test_no_death = true
 	check("population: the first horde event waits 75 s", near(s.population.event_t, 75.0) and near(s.population.swarm_t, 150.0))
 	s.time = 73.0
@@ -841,7 +789,7 @@ func test_population() -> void:
 	check("population: the swarm comes every 150 s", s.population.swarms_fired == 1)
 	# stragglers far behind come back ahead of the hero
 	s = Sim.new(STAGE, 3)
-	s.fireball.enabled = false
+	s.abilities.enabled = false
 	s.test_no_death = true
 	put(s, 0.0, 0.0)
 	var far := s.horde.spawn_base(s, s.hero.x - 1700.0, s.hero.y)
@@ -925,7 +873,10 @@ func test_bot_run() -> void:
 	check("bot: she reaches the hall", bot.leg >= 2, "leg %d" % bot.leg)
 	check("bot: she kills and levels", s.kills > 60 and s.progress.level >= 5, "kills %d level %d" % [s.kills, s.progress.level])
 	check("bot: combo 2 opens at level 5", max_k >= 4, "highest hit %d" % max_k)
-	check("bot: the fireball gains ranks through the choice", s.fireball.rank >= 3, "rank %d" % s.fireball.rank)
+	var ranks := 0
+	for f in s.abilities.active + s.abilities.passive:
+		ranks += f.rank
+	check("bot: the build grows through the choice", ranks >= 4 and s.abilities.active.size() >= 1, "%d ranks, %d active, %d passive" % [ranks, s.abilities.active.size(), s.abilities.passive.size()])
 	check("bot: the horde stays within its bounds", s.horde.count <= 300 and s.horde.count >= 40, "%d" % s.horde.count)
 	check("bot: the logic keeps its pace", ms < 60000, "%d ms" % ms)
 
@@ -943,6 +894,12 @@ func _bot_hash(seed_value: int, n: int) -> int:
 		s.step(bot.input(s))
 		s.events.clear()
 	return s.state_hash()
+
+func _build(s: Sim) -> String:
+	var parts: Array = []
+	for f in s.abilities.active + s.abilities.passive:
+		parts.append("%s %d" % [f.title(), f.rank])
+	return ", ".join(parts)
 
 ## The bot plays the whole 30 minutes (option "long"): every kind of enemy, the elites, the events, the end of the run.
 func test_whole_run() -> void:
@@ -972,8 +929,8 @@ func test_whole_run() -> void:
 			if is_nan(s.hero.x) or is_nan(s.hero.hp):
 				bad = true
 		if s.time >= next_report:
-			print("     minute %d: level %d, kills %d, enemies %d, elites killed %d, deaths %d, rank %d, %d s computed" % [int(s.time / 60.0), s.progress.level,
-				s.kills, s.horde.count, s.elite_kills, s.test_deaths, s.fireball.rank, (Time.get_ticks_msec() - t0) / 1000])
+			print("     minute %d: level %d, kills %d, enemies %d, elites killed %d, deaths %d, build %s, %d s computed" % [int(s.time / 60.0), s.progress.level,
+				s.kills, s.horde.count, s.elite_kills, s.test_deaths, _build(s), (Time.get_ticks_msec() - t0) / 1000])
 			next_report += 300.0
 	print("     whole run: %d s computed, kinds seen %s, peak %d enemies, peak %d shots, events %d, swarms %d" % [(Time.get_ticks_msec() - t0) / 1000, str(kinds), peak,
 		peak_shots, s.population.events_fired, s.population.swarms_fired])
@@ -982,7 +939,8 @@ func test_whole_run() -> void:
 	check("whole run: elites came and fell", s.horde.elite_index >= 30 and s.elite_kills >= 1, "made %d killed %d" % [s.horde.elite_index, s.elite_kills])
 	check("whole run: horde events and swarms came", s.population.events_fired >= 15 and s.population.swarms_fired >= 10, "%d / %d" % [s.population.events_fired, s.population.swarms_fired])
 	check("whole run: the finale was played", max_k == 9 or s.progress.level < 10, "highest hit %d at level %d" % [max_k, s.progress.level])
-	check("whole run: the fireball reached rank 9", s.fireball.rank == 9, "rank %d" % s.fireball.rank)
+	check("whole run: all six abilities were learned and reached rank 9", s.abilities.active.size() == 3 and s.abilities.passive.size() == 3
+		and (s.abilities.active + s.abilities.passive).all(func(f): return f.rank == 9), _build(s))
 	# inflow and events stop at 300; only the helpers a caller elite calls come on top (as in the original)
 	check("whole run: the horde stays at its cap (300, plus the helpers of callers), never more than 300 shots",
 		peak <= 300 + 3 * Horde.CALL_MAX and peak_shots <= 300, "%d / %d" % [peak, peak_shots])

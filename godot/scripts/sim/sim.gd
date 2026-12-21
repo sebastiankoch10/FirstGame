@@ -18,7 +18,7 @@ var nav: Nav
 var hero := Hero.new()
 var horde := Horde.new()
 var heavy := Heavy.new()
-var fireball := Fireball.new()
+var abilities := Abilities.new()
 var shots := Shots.new()
 var zones := Zones.new()
 var population := Population.new()
@@ -56,6 +56,7 @@ func _init(stage_path: String, seed_value: int = 1) -> void:
 	hero.facing = 90.0
 	population.setup(self)
 	pickups.setup(seed_value)
+	abilities.setup(seed_value)
 
 func emit(e: Dictionary) -> void:
 	events.append(e)
@@ -104,7 +105,7 @@ func step(inp: Dictionary) -> void:
 		hero.step(self, inp)
 		nav.step(hero.x, hero.y)
 		heavy.step(self)
-		fireball.step(self)
+		abilities.step(self)
 		horde.step(self)
 		shots.step(self)
 		zones.step(self)
@@ -119,7 +120,7 @@ func step(inp: Dictionary) -> void:
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)],
-		["heavy", func(): heavy.step(self)], ["fireball", func(): fireball.step(self)], ["horde", func(): horde.step(self)],
+		["heavy", func(): heavy.step(self)], ["abilities", func(): abilities.step(self)], ["horde", func(): horde.step(self)],
 		["shots", func(): shots.step(self)], ["zones", func(): zones.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self)]]
 	for p in parts:
@@ -165,7 +166,7 @@ func _revive() -> void:
 ## A number that changes with every difference in the state: two runs with the same seed must agree.
 func state_hash() -> int:
 	var h := hash([tick, kills, snappedf(hero.x, 0.001), snappedf(hero.y, 0.001), snappedf(hero.hp, 0.001), horde.count, shots.n,
-		progress.level, snappedf(progress.xp, 0.001), lives, zones.list.size(), pickups.list.size(), pickups.rng_state])
+		progress.level, snappedf(progress.xp, 0.001), lives, zones.list.size(), pickups.list.size(), pickups.rng_state, abilities.state()])
 	for i in horde.count:
 		h = hash([h, snappedf(horde.x[i], 0.001), snappedf(horde.y[i], 0.001), snappedf(horde.hp[i], 0.001)])
 	return h
