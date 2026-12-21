@@ -28,17 +28,24 @@ const MUD := 11
 const BLOOM := 12
 const DUO := 13                   # fire and ice in one block (the witches): its halves take the ramps of both
 const SILK := 14                  # ivory silk with lilac shadows, the colours of the painted queen
+const GLASS := 15                 # white light, the gold of the leading, ruby and violet glass: the painted saint
 const OWN_RAMPS := {
 	SWAMP: [Color(0.9, 1.0, 0.62), Color(0.62, 0.9, 0.26), Color(0.34, 0.6, 0.14), Color(0.12, 0.22, 0.07)],
 	MUD: [Color(0.82, 0.72, 0.52), Color(0.58, 0.47, 0.3), Color(0.38, 0.29, 0.17), Color(0.17, 0.12, 0.07)],
 	BLOOM: [Color(1.0, 0.86, 0.96), Color(0.86, 0.56, 0.86), Color(0.55, 0.3, 0.6), Color(0.22, 0.1, 0.26)],
 	SILK: [Color(1.0, 0.97, 0.93), Color(0.94, 0.86, 0.9), Color(0.7, 0.58, 0.74), Color(0.34, 0.22, 0.38)],
+	GLASS: [Color(1.0, 0.97, 0.9), Color(1.0, 0.8, 0.55), Color(0.9, 0.34, 0.44), Color(0.42, 0.3, 0.7)],
 }
 const THREAD_H := 14.0            # a thread hangs at the height of her knees (art pixels)
 const COCOON_H := 56.0            # the middle of a hanging cocoon over the ground: its tip just above the threads it holds
 const PART_HALF := 38.0           # the painted cocoon reaches 38 art pixels above and below its middle
 const COURT_FLASH := 0.45         # strength of the hit flash of a court boss
 const BETWEEN := 0.09             # COURT_BETWEEN: a painted transition shows this long after a change of pose
+const HOVER := {"glass": 14.0}    # a court boss that floats: art pixels over its shadow (court_draw_actor), it bobs 4 more
+const PRISM_H := 3.0              # a ray of glass runs just over the ground, inside its lane (art pixels)
+const MIRROR_H := 72.0            # the mirror of a Spiegelgang hangs this high over the start of its ray
+const SHARD_FALL := 0.6           # a shard of the Scherbenfall falls in the last 0.6 s of its warning
+const BREAST_H := 104.0           # the breast of the painted saint over her lowest point (art pixels): her rays fall from it
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth keeps
 ## the pixel sprites of the template, one image pixel a world pixel, until it is drawn anew.
 const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0]}
@@ -66,6 +73,8 @@ const LOOKS := {
 	"silk_thread": {"el": SILK, "body": "thread"}, "silk_rage": {"el": SILK, "body": "thread"}, "silk_fang": {"el": SILK, "body": "stab"},
 	"silk_land": {"el": SILK, "body": "earth", "dull": true}, "silk_pendulum": {"el": SILK, "body": "bale", "part": 2},
 	"silk_veil": {"el": SILK, "body": "gauze"},
+	"glass_ray": {"el": GLASS, "body": "prism"}, "glass_mirror": {"el": GLASS, "body": "prism", "mirror": true},
+	"glass_rage": {"el": GLASS, "body": "prism"}, "glass_shard": {"el": GLASS, "body": "shard"},
 }
 const BONE := [Color(1.0, 0.97, 0.9), Color(0.93, 0.84, 0.67), Color(0.72, 0.62, 0.46), Color(0.3, 0.24, 0.18)]
 
@@ -204,7 +213,7 @@ func setup(s: Sim, w: WorldView) -> void:
 	var strand_mat := ShaderMaterial.new()
 	strand_mat.shader = STRAND
 	strand_mat.render_priority = 2
-	strands = Layer.new(strand_mat, QuadMesh.new(), 2400)
+	strands = Layer.new(strand_mat, QuadMesh.new(), 4000)
 	for L in [blobs, bed, dust, fire, orbs, water, crystals, strands]:
 		add_child(L.node)
 	hydra.setup(self, s)
@@ -222,7 +231,7 @@ func _figure(id: String) -> FigureBatch:
 	if not figures.has(id):
 		var f := FigureBatch.new()
 		var cfg: Array = FIGURE.get(id, [false, 0.5])
-		f.setup(id, 12 if id.ends_with("_parts") else 2, FigureBatch.SHADER if cfg[0] else FigureBatch.PAINTED, cfg[1])
+		f.setup(id, 64 if id.ends_with("_parts") else 2, FigureBatch.SHADER if cfg[0] else FigureBatch.PAINTED, cfg[1])
 		add_child(f)
 		figures[id] = f
 	return figures[id]
@@ -246,6 +255,7 @@ func update(dt: float) -> void:
 	for i in H.count:
 		if H.flags[i] & Horde.F_MINION != 0 and _view.has_point(Vector2(H.x[i], H.y[i])):
 			_brood(i)
+	_glass_shots()
 	for z in sim.hazards.list:
 		# the hydra's blocks have no matter of their own: its bodies in hyd.fx are their picture
 		if int(z["owner"]) != 0 and not (String(z["shape"]) in ["tower", "gaze", "mark"]) and not String(z["kind"]).begins_with("hydra_"):
@@ -436,6 +446,8 @@ func _court(b: Dictionary) -> void:
 	var roll := sin(clock * 2.0) * 2.0 + face * (p * 6.0 - fall * 32.0)
 	var hop: float = C["hop"]
 	var lift := hop + p * 4.0 - fall * 28.0
+	if HOVER.has(def.id):
+		lift = HOVER[def.id] + hop + p * 9.0 + 4.0 * sin(clock * 2.7) - fall * 28.0
 	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
 	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
 	var first: int = fig.sheet("pose")[0]
@@ -443,6 +455,9 @@ func _court(b: Dictionary) -> void:
 		Color(1, 1, 1, -deg_to_rad(roll)), dissolve, false)
 	var shrink := 1.0 - 0.5 * clampf(hop / 120.0, 0.0, 1.0)
 	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.4 / U.UNITS_PER_M * shrink, def.radius * 1.0 / U.UNITS_PER_M * shrink, 0.0, Color(1, 1, 1, 0.85 * shrink))
+	if def.id == "glass":
+		_glass(b, lift, p, fall, dissolve)
+		return
 	if def.id != "silk" or b["dying"]:
 		return
 	var R := ramp(SILK)
@@ -460,6 +475,25 @@ func _court(b: Dictionary) -> void:
 	if int(C["cast"]) == 7 and hop > 1.0:
 		# Pendelkokon: she hangs on her thread above the swing
 		_strand_up(Vector2(b["x"], b["y"]), gh, lift + 130.0, 260.0, R)    # from the top of her painted figure (137 art pixels)
+
+## The Glasheilige's glass round her (court_draw_actor): the rose window turns behind her head, on each side a fan of five
+## glass feathers and shards that sways, spreads through a warning and flies apart as she dies. All of it stands a step
+## behind her, so her figure is drawn over it.
+func _glass(b: Dictionary, lift: float, p: float, fall: float, dissolve: float) -> void:
+	var parts := _figure("glass_parts")
+	var first: int = parts.sheet("piece")[0]
+	var t: float = b["clock"]
+	var x: float = b["x"]
+	var back := float(b["y"]) - 3.0
+	var gh := world.ground_m(x, back) * U.UNITS_PER_M
+	parts.add(U.to3(x, back, gh), first, false, 0.0, lift + 132.0, Color(1, 1, 1, -deg_to_rad(t * 19.0)), dissolve, false)
+	for s: float in [-1.0, 1.0]:
+		for i in 5:
+			var a := 37.0 - i * 22.0 + sin(t * 2.3 + i * 0.7) * 4.0 + p * 16.0
+			var dist := 100.0 + (i % 2) * 22.0 + p * 35.0 + fall * 96.0
+			var wx := x + s * U.ldx(dist, a)
+			parts.add(U.to3(wx, back, gh), first + (3 if i % 2 == 1 else 1), s < 0.0, 0.0, lift + 88.0 - U.ldy(dist, a),
+				Color(1, 1, 1, -deg_to_rad(s * (90.0 + a))), dissolve, false)
 
 ## A thread that rises from a hanging thing up out of the picture: from h0 art pixels above its foot, len high, straight
 ## up the screen as the painted figures stand.
@@ -609,6 +643,10 @@ func _matter(z: Dictionary) -> void:
 			_bale(z, el, heat, look.get("part", 0))
 		"gauze":
 			_gauze(z, el, heat)
+		"prism":
+			_prism(z, el, heat, look.get("mirror", false))
+		"shard":
+			_shard(z, el, heat)
 		"magma":
 			_shape(z, el, heat, 1.0)
 			if age >= warn:
@@ -1439,42 +1477,13 @@ func _thread(z: Dictionary, el: int, heat: float) -> void:
 	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
 	var now: float = b.get("clock", 0.0)
 	var step := 8.0 if warning else 12.0               # the slack loops need the finer steps
-	var pts := PackedVector2Array()
-	var across := PackedVector2Array()
-	var along := PackedFloat32Array()
-	var joined := PackedByteArray()                    # 1: the point hangs on the one before it (not across a gap)
-	var x: float = z["x"]
-	var y0 := float(z["y"]) + Hazards.FEET
-	var length := 0.0
-	if z["shape"] == "ring":
-		w = float(z["r"]) - float(z["inner"])
-		var rr := float(z["r"]) - w * 0.5
-		var gap: float = z["gap_w"]
-		var ga := Hazards.gap_angle(z)
-		var nr := clampi(int(TAU * rr / step), 12, 420)
-		var was := false
-		for k in nr + 1:                               # once round, the last point back on the first
-			var a := (k % nr + 0.5) / nr * TAU
-			if gap > 0.0 and absf(U.adiff(rad_to_deg(a), ga)) < gap * 0.5:
-				was = false
-				continue
-			pts.append(Vector2(x + cos(a) * rr, y0 - sin(a) * rr))
-			across.append(Vector2(cos(a), -sin(a)))
-			along.append(rad_to_deg(a) + 90.0)
-			joined.append(1 if was else 0)
-			was = true
-		length = TAU * rr
-	else:
-		var la: float = z["angle"]
-		length = z["r"]
-		var nl := clampi(int(length / step) + 1, 2, 420)
-		var dv := Vector2(U.ldx(1.0, la), U.ldy(1.0, la))
-		var nv := Vector2(U.ldx(1.0, la + 90.0), U.ldy(1.0, la + 90.0))
-		for k in nl:
-			pts.append(Vector2(x, y0) + dv * (float(k) / (nl - 1) * length))
-			across.append(nv)
-			along.append(la)
-			joined.append(0 if k == 0 else 1)
+	var T := _trace(z, step)
+	var pts: PackedVector2Array = T["pts"]
+	var across: PackedVector2Array = T["across"]
+	var along: PackedFloat32Array = T["along"]
+	var joined: PackedByteArray = T["joined"]
+	var length: float = T["length"]
+	w = T["width"]
 	var n := pts.size()
 	if n == 0:
 		return
@@ -1585,6 +1594,48 @@ func _thread(z: Dictionary, el: int, heat: float) -> void:
 				var c: Color = lit * 1.6
 				strands.seg(prev, P3, 0.03, Color(c.r, c.g, c.b, 1.0 - f))
 			prev = P3
+
+## The points of a strip or of the middle of a ring's band, about step apart (y on the ground): where each lies, the way
+## across it and along it (degrees), whether it hangs on the one before it (not across a gap), the length and the width.
+func _trace(z: Dictionary, step: float) -> Dictionary:
+	var pts := PackedVector2Array()
+	var across := PackedVector2Array()
+	var along := PackedFloat32Array()
+	var joined := PackedByteArray()
+	var x: float = z["x"]
+	var y0 := float(z["y"]) + Hazards.FEET
+	var length := 0.0
+	var w: float = z["width"]
+	if z["shape"] == "ring":
+		w = float(z["r"]) - float(z["inner"])
+		var rr := float(z["r"]) - w * 0.5
+		var gap: float = z["gap_w"]
+		var ga := Hazards.gap_angle(z)
+		var nr := clampi(int(TAU * rr / step), 12, 420)
+		var was := false
+		for k in nr + 1:                               # once round, the last point back on the first
+			var a := (k % nr + 0.5) / nr * TAU
+			if gap > 0.0 and absf(U.adiff(rad_to_deg(a), ga)) < gap * 0.5:
+				was = false
+				continue
+			pts.append(Vector2(x + cos(a) * rr, y0 - sin(a) * rr))
+			across.append(Vector2(cos(a), -sin(a)))
+			along.append(rad_to_deg(a) + 90.0)
+			joined.append(1 if was else 0)
+			was = true
+		length = TAU * rr
+	else:
+		var la: float = z["angle"]
+		length = z["r"]
+		var nl := clampi(int(length / step) + 1, 2, 420)
+		var dv := Vector2(U.ldx(1.0, la), U.ldy(1.0, la))
+		var nv := Vector2(U.ldx(1.0, la + 90.0), U.ldy(1.0, la + 90.0))
+		for k in nl:
+			pts.append(Vector2(x, y0) + dv * (float(k) / (nl - 1) * length))
+			across.append(nv)
+			along.append(la)
+			joined.append(0 if k == 0 else 1)
+	return {"pts": pts, "across": across, "along": along, "joined": joined, "length": length, "width": w}
 
 ## A stab along a strip (the queen's Doppelstich): while it warns a row of pale points on the ground runs to where it
 ## will strike and light gathers there; when it strikes a bright spike drives from the height of her forelegs down into
@@ -1722,6 +1773,235 @@ func _gauze(z: Dictionary, el: int, heat: float) -> void:
 				strands.seg(prev, P3, 0.03, Color(c.r, c.g, c.b, ((0.25 + 0.45 * q0) if warning else 0.85 * fade) * dim))
 			prev = P3
 			was = true
+
+# ---------------------------------------------------------------- glass and light (the Glasheilige)
+
+## The shards of her fans: a painted shard of glass in each of her shots, its point along its flight, its glow round it.
+func _glass_shots() -> void:
+	var S := sim.shots
+	var parts: FigureBatch = null
+	for i in S.n:
+		if S.fam[i] != Shots.FAM_GLASS:
+			continue
+		var gx := S.x[i]
+		var gy := S.y[i] + Hero.CORE_H
+		if not _view.has_point(Vector2(gx, gy)):
+			continue
+		if parts == null:
+			parts = _figure("glass_parts")
+		var d := rad_to_deg(atan2(-S.vy[i], S.vx[i]))
+		parts.add(U.to3(gx, gy, sim.map.floor_h(gx, gy)), parts.sheet("piece")[0] + 3, false, 0.0, Hero.CORE_H + 6.0,
+			Color(1.2, 1.2, 1.2, -deg_to_rad(d - 270.0)), 0.0, false, 0.75)
+
+## A ray of light through glass (her Prisma, Fensterrose, Brechung, Spiegelgang, Bleifenster, Morgenlicht and the closing
+## ring of her Glasgericht). It runs level just over the floor of the fight, never up a wall. While it warns, glints
+## gather along its lane a quarter at a time (court_draw_hazard: the pieces of a glass line appear as its warning runs
+## out); from 54 % of the warning a thin line closes between them and two fine edges show how wide it strikes. When it
+## fires a white core runs over a faint gold lane, the light broken at its edges (ruby on one side, violet on the other),
+## sparks running along it; a ray that starts at her falls as a shaft from her breast to the floor. A ring is the same
+## round its band, broken by its gap. A mirror of glass hangs over the start of a Spiegelgang and throws its ray down.
+func _prism(z: Dictionary, el: int, heat: float, mirror: bool) -> void:
+	var R := ramp(el)
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var warning := age < warn
+	var lead: float = float(z["lead"]) if float(z["lead"]) >= 0.0 else warn
+	var p := clampf(1.0 - (warn - age) / maxf(0.01, lead), 0.0, 1.0) if warning else 1.0
+	var fade := minf(1.0, heat) if not warning else 1.0
+	var ring: bool = z["shape"] == "ring"
+	var T := _trace(z, 24.0 if ring else 36.0)
+	var pts: PackedVector2Array = T["pts"]
+	var across: PackedVector2Array = T["across"]
+	var along: PackedFloat32Array = T["along"]
+	var joined: PackedByteArray = T["joined"]
+	var w: float = T["width"]
+	var length: float = T["length"]
+	var n := pts.size()
+	if n == 0:
+		return
+	var id: float = z["id"]
+	var white: Color = R[0]
+	var gold: Color = R[1]
+	var floor_m := world.ground_m(sim.hero.x, sim.hero.y)
+	var up := Vector3(0, floor_m, 0)
+	var floor_px := floor_m * U.UNITS_PER_M
+	# the pieces it is drawn of: a straight ray is one, a ring one per step outside its gap
+	var A := PackedVector2Array()
+	var B := PackedVector2Array()
+	var N := PackedVector2Array()
+	var seen := PackedByteArray()
+	seen.resize(n)
+	for k in n:
+		seen[k] = 1 if _view.has_point(pts[k]) else 0
+	if ring:
+		for k in range(1, n):
+			if joined[k] == 1 and (seen[k] == 1 or seen[k - 1] == 1):
+				A.append(pts[k - 1])
+				B.append(pts[k])
+				N.append((across[k - 1] + across[k]).normalized())
+	else:
+		A.append(pts[0])
+		B.append(pts[n - 1])
+		N.append(across[0])
+	for k in range(0, n, 2 if ring else 1):           # its lane on the ground
+		if seen[k] == 0:
+			continue
+		var lc: Color = gold * ((0.5 + 0.7 * p) if warning else (0.8 + 0.4 * fade))
+		lc.a = (0.04 + 0.14 * p) if warning else 0.26 * fade
+		var piece := 74.0
+		var at := pts[k]
+		if not ring:                                  # no piece reaches past the ends of the ray
+			piece = minf(piece, length)
+			at = pts[0] + (pts[n - 1] - pts[0]).normalized() * clampf(k * length / maxf(1.0, n - 1), piece * 0.5, length - piece * 0.5)
+		bed.flat(U.to3(at.x, at.y, floor_px + 1.0), piece / U.UNITS_PER_M, (w + 14.0) / U.UNITS_PER_M, deg_to_rad(along[k]), lc)
+	if mirror:
+		_mirror(z, R, p, warning, fade, floor_px)
+	if warning:
+		for k in n:
+			if seen[k] == 0 or (k % 4) * 0.17 < 0.54 - p:
+				continue                              # a quarter of the glints at a time, all of them by 54 %
+			var tw := 0.6 + 0.4 * sin(time * 13.0 + k * 1.7 + id)
+			var c: Color = white * (0.8 + 1.4 * p) * tw
+			var sz := 0.07 + 0.06 * p
+			orbs.up(U.fig3(pts[k].x, pts[k].y, PRISM_H) + up, sz, sz, Color(c.r, c.g, c.b, 0.35 + 0.5 * p))
+		if p <= 0.54:
+			return
+		var f := (p - 0.54) / 0.46
+		var lc2: Color = gold.lerp(white, 0.5) * (0.8 + 1.2 * p)
+		var ec: Color = gold * 1.3
+		for j in A.size():
+			var a3 := U.fig3(A[j].x, A[j].y, PRISM_H) + up
+			var b3 := U.fig3(B[j].x, B[j].y, PRISM_H) + up
+			strands.seg(a3, b3, 0.012 + 0.016 * p, Color(lc2.r, lc2.g, lc2.b, f * 0.75))
+			for e: float in [-0.5, 0.5]:              # how wide it will strike
+				var o := N[j] * (w * e)
+				strands.seg(U.fig3(A[j].x + o.x, A[j].y + o.y, 1.5) + up, U.fig3(B[j].x + o.x, B[j].y + o.y, 1.5) + up, 0.012,
+					Color(ec.r, ec.g, ec.b, 0.4 * f))
+		return
+	var core: Color = white * (2.3 + 0.3 * sin(time * 11.0 + id)) * fade
+	var halo: Color = gold * 1.2
+	var ruby := Color(1.3, 0.28, 0.4)                 # saturated: the broken light must read as colour, not as white
+	var violet := Color(0.62, 0.4, 1.4)
+	var thick := 0.028 + w * 0.0012
+	var side := w * 0.42                              # at the edge of what it hits
+	for j in A.size():
+		var a3 := U.fig3(A[j].x, A[j].y, PRISM_H) + up
+		var b3 := U.fig3(B[j].x, B[j].y, PRISM_H) + up
+		strands.seg(a3, b3, thick, Color(core.r, core.g, core.b, 0.95 * fade))
+		strands.seg(a3, b3, (w * 0.6 + 8.0) / U.UNITS_PER_M, Color(halo.r, halo.g, halo.b, 0.16 * fade), 1.0)
+		for e in 2:                                   # the light broken at its edges: a soft band of colour, a fine line in it
+			var o := N[j] * (side * (1.0 if e == 0 else -1.0))
+			var c: Color = ruby if e == 0 else violet
+			var q0 := U.fig3(A[j].x + o.x, A[j].y + o.y, PRISM_H) + up
+			var q1 := U.fig3(B[j].x + o.x, B[j].y + o.y, PRISM_H) + up
+			strands.seg(q0, q1, (w * 0.3 + 6.0) / U.UNITS_PER_M, Color(c.r, c.g, c.b, 0.3 * fade), 1.0)
+			strands.seg(q0, q1, 0.016, Color(c.r, c.g, c.b, 0.6 * fade))
+	for s in 4:                                       # sparks run along it
+		var f2 := fposmod(time * 1.4 + s * 0.25 + id * 0.13, 1.0)
+		var k2 := mini(n - 1, int(f2 * n))
+		if seen[k2] == 1:
+			var c: Color = white * 2.6 * fade
+			orbs.up(U.fig3(pts[k2].x, pts[k2].y, PRISM_H) + up, 0.18, 0.18, Color(c.r, c.g, c.b, 0.9 * fade))
+	if ring or mirror or seen[0] == 0:
+		return
+	var c0: Color = white * (2.0 + 0.6 * sin(time * 17.0 + id)) * fade     # where the light meets the floor
+	orbs.up(U.fig3(pts[0].x, pts[0].y, PRISM_H) + up, 0.45, 0.45, Color(c0.r, c0.g, c0.b, 0.8 * fade))
+	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
+	if b.is_empty() or not HOVER.has((b["def"] as BossDef).id) or Vector2(b["x"], b["y"]).distance_to(Vector2(z["x"], z["y"])) > 16.0:
+		return
+	# a ray that starts at her falls from her breast to the floor, straight down the picture as she is painted
+	var foot := U.to3(pts[0].x, pts[0].y, floor_px)
+	var top: float = HOVER[(b["def"] as BossDef).id] + BREAST_H
+	strands.rise(foot, PRISM_H, top, 2.2, Color(core.r, core.g, core.b, 0.9 * fade))
+	strands.rise(foot, PRISM_H, top, 16.0, Color(halo.r, halo.g, halo.b, 0.22 * fade), 1.0)
+
+## The mirror of a Spiegelgang: a rose of glass that gathers from its shards over the start of the ray as it warns and
+## throws a shaft of light straight down the picture onto it while it fires.
+func _mirror(z: Dictionary, R: Array, p: float, warning: bool, fade: float, floor_px: float) -> void:
+	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
+	if b.is_empty():
+		return
+	var x: float = z["x"]
+	var y := float(z["y"]) + Hazards.FEET
+	if not _view.has_point(Vector2(x, y)):
+		return
+	var parts := _figure((b["def"] as BossDef).id + "_parts")
+	var h := MIRROR_H + 4.0 * sin(time * 2.2 + float(z["id"]))
+	var lit := 0.8 + 0.4 * p if warning else 1.25 + 0.25 * fade
+	parts.add(U.to3(x, y, floor_px), parts.sheet("piece")[0] + 2, false, 0.0, h, Color(lit, lit, lit, -time * 0.6), 1.0 - p if warning else 0.0, false)
+	blobs.flat(U.to3(x, y, floor_px + 1.0), 50.0 / U.UNITS_PER_M, 20.0 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.35 * p))
+	if warning:
+		return
+	var foot := U.to3(x, y, floor_px)
+	var core: Color = (R[0] as Color) * 2.2 * fade
+	var halo: Color = (R[1] as Color) * 1.3
+	strands.rise(foot, PRISM_H, h, 2.4, Color(core.r, core.g, core.b, 0.9 * fade))
+	strands.rise(foot, PRISM_H, h, 20.0, Color(halo.r, halo.g, halo.b, 0.25 * fade), 1.0)
+	orbs.up(U.fig3(x, y, h) + Vector3(0, floor_px / U.UNITS_PER_M, 0), 0.7, 0.7, Color(core.r, core.g, core.b, 0.55 * fade))
+
+## A shard of the Scherbenfall: while it warns a faint ring of light marks where it lands; in its last 0.6 s the
+## painted shard falls turning onto it, its shadow growing beneath. When it strikes it bursts: a white flash, splinters of
+## glass thrown out, a ring of gold light on the ground, ruby and violet sparks; then little is left.
+func _shard(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var x: float = z["x"]
+	var y := float(z["y"]) + Hazards.FEET
+	if not _view.has_point(Vector2(x, y)):
+		return
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var r: float = z["r"]
+	var id: float = z["id"]
+	var gh := world.ground_m(x, y) * U.UNITS_PER_M
+	if age < warn:
+		var lead: float = float(z["lead"]) if float(z["lead"]) >= 0.0 else warn
+		var p := clampf(1.0 - (warn - age) / maxf(0.01, lead), 0.0, 1.0)
+		var c: Color = (R[1] as Color) * (0.6 + 0.8 * p)
+		if p < 0.5:
+			bed.flat(_ground(x, y, 1.0), r * 2.2 / U.UNITS_PER_M, r * 2.2 / U.UNITS_PER_M, 0.0, Color(c.r, c.g, c.b, 0.12 + 0.3 * p))
+		else:                                         # from half its warning its edge shows how far it strikes
+			var size := r * 2.0 * 1.12 / U.UNITS_PER_M
+			bed.flat(_ground(x, y, 1.0), size, size, 0.0, Color(c.r, c.g, c.b, 0.2 + 0.4 * (p - 0.5)), 1.0)
+		var nr := 14
+		for k in nr:                                  # a ring of glints where it lands
+			if (k % 4) * 0.17 < 0.54 - p:
+				continue
+			var a := k * TAU / nr + time * 0.8
+			var q := Vector2(x + cos(a) * r * 0.92, y - sin(a) * r * 0.92)
+			var g: Color = (R[0] as Color) * (0.9 + 1.3 * p)
+			orbs.up(U.fig3(q.x, q.y, 3.0) + Vector3(0, world.ground_m(q.x, q.y), 0), 0.1, 0.1, Color(g.r, g.g, g.b, 0.35 + 0.55 * p))
+		var f := clampf(1.0 - (warn - age) / SHARD_FALL, 0.0, 1.0)
+		if f <= 0.0:
+			return
+		var parts := _figure("glass_parts")
+		var hh := pow(1.0 - f, 1.5) * 420.0 + 14.0
+		parts.add(U.to3(x, y, gh), parts.sheet("piece")[0] + 3, false, 0.0, hh, Color(1.15, 1.15, 1.15, -deg_to_rad(age * 300.0 + id * 40.0)), 0.0, false, 1.5)
+		blobs.flat(U.to3(x, y, gh + 1.0), (20.0 + 30.0 * f) / U.UNITS_PER_M, (8.0 + 12.0 * f) / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.6 * f))
+		var gl: Color = (R[0] as Color) * 2.0
+		orbs.up(U.fig3(x, y, hh + 20.0) + Vector3(0, gh / U.UNITS_PER_M, 0), 0.3, 0.3, Color(gl.r, gl.g, gl.b, 0.5 * f))
+		return
+	var since := age - warn
+	var fade := minf(1.0, heat)
+	var flare := clampf(1.0 - since / 0.12, 0.0, 1.0)
+	var bc: Color = (R[1] as Color) * (1.2 + 0.8 * flare)
+	bed.flat(_ground(x, y, 1.0), r * 2.3 / U.UNITS_PER_M, r * 2.3 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.6 * fade), 1.0)
+	if flare > 0.0:
+		var w: Color = (R[0] as Color) * 2.4
+		orbs.up(U.fig3(x, y, 16.0) + Vector3(0, gh / U.UNITS_PER_M, 0), 0.9 * flare + 0.3, 0.9 * flare + 0.3, Color(w.r, w.g, w.b, flare))
+	for k in 9:                                       # splinters thrown out of it, falling back onto the ground
+		var s := _h(id, k)
+		var a := k * TAU / 9.0 + s * 0.6
+		var u := clampf(since / 0.42, 0.0, 1.0)
+		var rr := 8.0 + (40.0 + 50.0 * s) * (1.0 - pow(1.0 - u, 2.0))
+		var q := Vector2(x + cos(a) * rr, y - sin(a) * rr * 0.75)
+		var up := 4.0 * (0.6 + s) * sin(PI * u) * 12.0
+		var c: Color = (R[0] as Color).lerp(R[2] if k % 2 == 0 else R[3], 0.35 + 0.3 * s) * (1.2 + 0.6 * fade)
+		crystals.up(U.to3(q.x, q.y, gh + up * U.K_UP), (6.0 + 5.0 * s) / U.UNITS_PER_M, (12.0 + 10.0 * s) * U.K_UP / U.UNITS_PER_M,
+			Color(c.r, c.g, c.b, 0.95 * (1.0 - u * u)), (s - 0.5) * 1.2, s, 0.0)
+		if k % 3 == 0:
+			var sp: Color = (R[2] if k % 2 == 0 else R[3]) as Color
+			sp = sp * 2.4
+			orbs.up(U.fig3(q.x, q.y, 6.0 + up) + Vector3(0, gh / U.UNITS_PER_M, 0), 0.1, 0.1, Color(sp.r, sp.g, sp.b, 0.85 * (1.0 - u)))
 
 ## The wall of a cauldron: fire stands along its circle as high as it has risen; touching it burns.
 func _cage(b: Dictionary) -> void:

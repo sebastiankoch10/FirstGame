@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 8: Glasheilige
+- Neu: `godot/scripts/sim/bosses/boss_glass.gd` (neun Angriffe aus Licht und Glas, vier Phasen, Glasgericht), `godot/tests/glass_tests.gd`, Figuren `godot/assets/figures/glass.*`, `glass_parts.*`.
+- Geändert: `bosses.gd` (Heilige in `DEFS`, nicht im Tempel), `boss_court.gd` (`shot_family`), `shots.gd` (`FAM_GLASS`), `boss_view.gd` (Schweben, Rosenfenster und Flügel, `_trace`, Lichtstrahl, Spiegel, Scherbe, gemalte Scherben auf den Geschossen), `world_view.gd`, `fx.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen.
+- `visual-qa` gelaufen, nachgebessert (Strahlen auf Bodenhöhe, Trefferbreite in der Warnung, Lichtschacht, Scherbenringe, Scherben statt Kugeln). Godot 981 PASS, 0 FAIL; Import PASS; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 7: Seidenkönigin
 - Neu: `godot/scripts/sim/bosses/boss_court.gd` (Rahmen der fünf Hofbosse), `boss_silk.gd` (Kokons an vier Ankern, neun Angriffe, vier Phasen, Wut nach 150 s), `godot/shaders/fx_strand.gdshader` (Stränge), `godot/tests/silk_tests.gd`, Figuren `godot/assets/figures/silk.*`, `silk_parts.*`, Klänge `w_bow_shot`, `w_sword_swing`, `w_arrow_hit`, `w_crossbow`.
 - Geändert: `hazards.gd` (`orbit`, `slide`, `tear`, `cue`), `shots.gd` (`bend`, `FAM_PEARL`), `bosses.gd` (Königin in `DEFS`, Minute 20), `boss_view.gd` (`_court`, Schicht `strands`, Faden, Stich, Ballen, Schleier), `fx.gd` (`_court_impact`, `FAM_COL` für alle acht Familien), `world_view.gd`, `import_assets.py`, Tests `boss_tests.gd`, `behemoth_tests.gd`, `run_tests.gd`.
@@ -137,13 +142,3 @@ updated: 2026-12-21
 - Aufnahmen: `tests/tools/godot/record_abilities.py`, elf Bögen in `FirstGame_ArtPack/vfx/godot_faehigkeiten_2026-12-21/`, Film `%LOCALAPPDATA%\FirstGame-Tests\godot\p2_alle_sechs.mp4`; dafür `main.gd` (`build=`, `frames_on=` …), `godot/tests/demo_events.gd`. Ältere Einträge dieses Logs nach [[LOG_2026]] verschoben.
 - [[DECISIONS]], [[Godot-Fassung]], [[Roadmap & Vertical Slice]] K81 Paket 2, [[Bugs & Ideen]] „offen nach Paket 2 Teil 1“, [[HANDOFF]].
 - Tests: Godot-Logik 263 PASS (neu `godot/tests/ability_tests.gd`: Werte aller Ränge gegen die Vorlage, Build, Angebot, Zustände, sechs Formen), Import PASS, ganzer Lauf von 30 Minuten 7 PASS, `docs` PASS; `visual-qa` einmal (Elemente unterscheidbar PASS; Frostnova Rang 6 zu flächig, Fackel der Glutmotte zu hell: beide danach gedämpft, nicht erneut geprüft; Bodenlicht schneidet an Mauern hart ab: offen). GameMaker-Suiten und Messung der fünf Regeln NOT RUN.
-
-### 2026-12-21 · Claude · K81 Godot: Horde nur noch Laubpavian und Skelette
-- Nutzer: „bei den normalen Gegnern … nur die Skelette und diese Paviane … alte hässliche Sprites, alle raus“. Fee, Schlange, Irrwisch und Elite-Irrwisch aus Logik, Bild, Effekten und Bestand entfernt (`godot/scripts/sim/horde.gd`, `shots.gd`, `godot/scripts/fx/fx.gd`, `godot/assets/figures/` 12 Dateien gelöscht); der gemalte Laubpavian neu als Krieger (`tests/tools/godot/import_assets.py`, `godot/assets/figures/baboon.*`, `godot/scripts/view/world_view.gd`, `figure_batch.gd`), gefiltert mit weichem Rand (`godot/shaders/figure.gdshaderinc`, `figure_painted.gdshader`, `figure_painted_edge.gdshader`; `figure.gdshader` und `figure_ghost.gdshader` spiegeln jetzt um den Fußpunkt).
-- [[DECISIONS]], [[Kampf & Begegnungen]] „Normale Gegner der Godot-Fassung“, [[Godot-Fassung]], [[Bugs & Ideen]], [[HANDOFF]]. Parallel lief die Sitzung „K81 Paket 2“ im selben Verzeichnis; committet sind nur die eigenen Änderungen.
-- Tests: Godot-Logik 184 PASS, Import PASS, ganzer Lauf von 30 Minuten 7 PASS (Höchststand 300 Gegner, 300 Geschosse); `docs` FAIL mit einem Fehler in `tests/tools/godot/build_abilities.py` (offene Datei der Sitzung Paket 2, kein Fehler aus diesem Auftrag); `visual-qa` einmal (keine alten Gegner, Kanten sauber, Verdeckung stimmig; Kontaktschatten des Pavians auf dunklem Boden schwach, Umriss der Elite im Gedränge dünn).
-
-### 2026-12-21 · Claude · K81 Godot: verdeckte Heldin als Schattenriss
-- Nutzer: „Schattenriss nehmen“. `godot/shaders/figure_ghost.gdshader`: Fassung C statt B (eine blassblaue Fläche mit heller Linie statt ihrer eigenen Farben); Vergleichsbogen neu beschriftet (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`).
-- [[DECISIONS]] (B ersetzt), [[Kampf & Begegnungen]] 8, [[Godot-Fassung]], [[Bugs & Ideen]], [[HANDOFF]].
-- Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS; `visual-qa` einmal (Heldin zu finden, Geschosse lesbar, Linie ohne Lücken: PASS; Versatz zum sichtbaren Teil aus dem Einzelbild nicht belegbar, die Tafel liegt nach Bauart deckungsgleich).

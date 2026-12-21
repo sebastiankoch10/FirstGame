@@ -25,6 +25,7 @@ var moves: Array = []             # [key, name, warning, active, mechanic, [cues
 var titles: Array = []            # the four phases
 var orders: Array = []            # per phase the numbers of the moves; 0 a rest, 10 where it repeats, negative: cut
 var anchored := false             # it marks four anchors round the fight at its first step (the queen's cocoons)
+var shot_family := Shots.FAM_PEARL   # the look of its fans
 var _phases: Array = []
 
 ## Builds the abilities and the written fight from the moves and orders (court_def).
@@ -216,9 +217,9 @@ func tick(sim, b: Dictionary) -> void:
 			continue
 		for j in int(f["count"]):
 			var a: float = float(f["dir"]) + (j - (int(f["count"]) - 1) * 0.5) * float(f["delta"])
-			sim.shots.single(b["hid"], f["x"], f["y"], a, f["speed"], f["dmg"], Shots.FAM_PEARL, SHOT_LIFE, {}, f["bend"])
+			sim.shots.single(b["hid"], f["x"], f["y"], a, f["speed"], f["dmg"], shot_family, SHOT_LIFE, {}, f["bend"])
 		F.remove_at(i)
-		sim.emit({"t": "boss_shots", "hid": b["hid"], "x": f["x"], "y": float(f["y"]) + Hero.CORE_H, "fam": Shots.FAM_PEARL})
+		sim.emit({"t": "boss_shots", "hid": b["hid"], "x": f["x"], "y": float(f["y"]) + Hero.CORE_H, "fam": shot_family})
 
 ## Its own clock of a running cast (t seconds since it began).
 func own_tick(_sim, _b: Dictionary, _C: Dictionary, _t: float) -> void:

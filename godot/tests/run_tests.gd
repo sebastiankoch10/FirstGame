@@ -99,6 +99,7 @@ func _init() -> void:
 		load("res://tests/behemoth_tests.gd").new().run_all(self)
 		load("res://tests/twins_tests.gd").new().run_all(self)
 		load("res://tests/silk_tests.gd").new().run_all(self)
+		load("res://tests/glass_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

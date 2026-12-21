@@ -28,6 +28,7 @@ const DEFS := {
 	"behemoth": "res://scripts/sim/bosses/boss_behemoth.gd",
 	"twins": "res://scripts/sim/bosses/boss_twins.gd",
 	"silk": "res://scripts/sim/bosses/boss_silk.gd",
+	"glass": "res://scripts/sim/bosses/boss_glass.gd",
 }
 
 var list: Array = []              # the running fights
