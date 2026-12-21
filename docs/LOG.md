@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 2 Abschluss: visual-qa, Dampf und Splitter ruhiger
+- `visual-qa` für Paket 2: bis zu 96 Dampffelder leuchteten als Eisfelder über dem halben Bild. Dampf jetzt graue Schwaden ohne Licht (`rx_steam`), Splitter kleines Splittern, „Weniger bei Masse“ für Reaktionen, Ränge einer Fusion nur mit Ton (`godot/scripts/fx/fx_abilities.gd`, `godot/scripts/sim/reactions.gd`).
+- Doku: `Systeme/Godot-Fassung.md`, Bugs & Ideen (Hinweise des Prüfers), Roadmap, HANDOFF.
+
 ### 2026-12-21 · Claude · Bossfähigkeiten aus gemeinsamen Bausteinen
 - Auftrag des Nutzers festgehalten in `docs/Design/Technische Architektur.md` 8 (dazu der übrig gebliebene Satz „Pixelbilder, ungefiltert“ nach der Grafikregel ersetzt), Roadmap K81 Zeile 3, `DECISIONS.md`, HANDOFF.
 

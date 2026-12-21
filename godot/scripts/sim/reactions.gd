@@ -906,12 +906,14 @@ func pictures(sim) -> Array:
 		var k := clampf(minf(age / 0.2, (float(f["dur"]) - age) / 0.3), 0.0, 1.0)
 		var el: int = f["el"]
 		match f["kind"]:
-			"steam", "magma", "spook", "grave", "eclipse":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "field", "r": f["r"], "k": k, "el": el, "core": f["kind"] != "steam"})
+			"steam":    # thin grey wisps that take the world light, never a glowing field (style_colors steam)
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "steam", "r": f["r"], "k": k, "el": el})
+			"magma", "spook", "grave", "eclipse":
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "field", "r": f["r"], "k": k, "el": el, "core": true})
 			"wings":
 				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "field", "r": 40.0, "k": k, "el": el, "core": true})
 			"shard":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "shot", "h": 14.0, "s": 0.6, "el": el})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "shot", "h": 14.0, "s": 0.6, "el": el, "lit": 0.25})
 			"twist", "sandhose":
 				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "ring", "arcs": 3 if f["kind"] == "twist" else 4, "arc": 50.0, "rr": f["r"],
 					"sq": 0.6, "rot": age * 600.0, "dur": f["dur"], "age": age, "el": el})

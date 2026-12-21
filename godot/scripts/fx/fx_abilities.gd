@@ -14,6 +14,11 @@ const SHOT_H := 18.0              # height of a shot over its ground point (art 
 const CHEST_H := 22.0
 const HAND_H := 30.0
 const CRYSTAL_CAP := 120
+## Dampf of the reactions: wisps alive at once at most (one emitter each, so none is cut off while it lasts) and their
+## life. With many clouds of steam at once only some of them breathe wisps: less when much happens at once.
+const STEAM_PUFFS := 14
+const STEAM_LIFE := 1.4
+const STEAM_EVERY := 0.5
 ## Sparks and grains per element where they differ from the plain set: [image, width, height, intensity, life,
 ## slowest, fastest, spread, gravity, bounce] and [image, size, intensity, life, slowest, fastest, gravity].
 const MATTER := {
@@ -42,6 +47,7 @@ var aura := MeshInstance3D.new()
 var aura_pulse := 0.0
 var crackle: GPUParticles3D
 var crystals := MultiMeshInstance3D.new()
+var _steam_t: Array = []          # when the wisps of steam now alive were breathed out
 
 func setup(kit: Fx) -> void:
 	fx = kit
@@ -83,6 +89,15 @@ func setup(kit: Fx) -> void:
 		"scale_min": 0.6, "scale_max": 1.2, "scale_curve": FxKit.curve([[0.0, 0.4], [0.3, 1.0], [1.0, 0.2]]),
 		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.12, Color(1, 0.7, 0.3, 0.9)], [0.6, Color(1, 0.35, 0.08, 0.6)], [1.0, Color(0.5, 0.08, 0.0, 0.0)]]),
 		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.5, "lifetime_randomness": 0.3}, 0.0)
+	# Dampf of the reactions: thin cool-grey wisps that lie low and take the light of the world (style_colors steam,
+	# drawn at 0.75 in GameMaker); they never glow and carry no light of their own
+	fx.kind("rx_steam", STEAM_PUFFS, 10, STEAM_LIFE, fx.quad(Vector2(0.9, 0.7), "fx_mix", "puff"), ZB, {
+		"direction": Vector3(0, 1, 0), "spread": 60.0, "flatness": 0.6, "initial_velocity_min": 0.3, "initial_velocity_max": 1.1,
+		"gravity": Vector3(0, 0.35, 0), "damping_min": 0.8, "damping_max": 1.4, "scale_min": 0.7, "scale_max": 1.3,
+		"scale_curve": FxKit.curve([[0.0, 0.5], [0.5, 1.0], [1.0, 1.3]]),
+		"color_ramp": FxKit.ramp([[0.0, Color(0.89, 0.92, 0.94, 0.0)], [0.25, Color(0.86, 0.88, 0.92, 0.2)], [0.65, Color(0.75, 0.79, 0.84, 0.13)], [1.0, Color(0.54, 0.59, 0.65, 0.0)]]),
+		"angle_min": 0.0, "angle_max": 360.0, "emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.8,
+		"lifetime_randomness": 0.3}, 0.6)
 	# the shell of a shield around her
 	var shell_mat := ShaderMaterial.new()
 	shell_mat.shader = load("res://shaders/fx_shell.gdshader")
@@ -420,11 +435,12 @@ func _reaction(e: Dictionary) -> void:
 				fx.audio.play(S["hit"], 0.6)
 			if on:
 				var p := _at(e["x"], e["y"], 46.0 if e["big"] else 20.0)
-				fx.glow(p, S["core"], 7.0, 0.12, 0.6, 0.08)
-				if fx.crowd("rx_ignite_fx") < 5:
-					fx.burst(S["spark"], p, 0.45)
+				var n := fx.crowd("rx_ignite_fx")
+				if n <= 3:
+					fx.glow(p, S["core"], 7.0, 0.12, 0.6, 0.08)
+				fx.burst(S["spark"], p, 0.45 if n <= 3 else 0.2)
 		"rx_react":
-			if on:
+			if on and fx.crowd("rx_react") <= 3:
 				fx.glow(_at(e["x"], e["y"], 60.0 if e["big"] else 24.0), S["light"], 4.0, 0.15, 0.6, 0.1)
 		"rx_fire":
 			_rx_fire(e)
@@ -460,17 +476,21 @@ func _reaction(e: Dictionary) -> void:
 				fx.glow(p, S["light"], 3.0, 0.3, 0.9, 0.16)
 				fx.burst(S["grain"], p, 0.3)
 		"rx_fusion":
+			# like learning an ability (sound only for a rank); a new fusion glows a little in both colours, the
+			# level-up just before it already flashed
 			fx.audio.play("spell_upgrade", 1.0)
-			if on:
+			if on and int(e.get("rank", 1)) <= 1:
 				var p := _at(e["x"], e["y"], CHEST_H)
-				fx.glow(p, S["light"], 7.0, 0.4, 1.6, 0.2)
-				fx.flash(p, look(e["el2"])["main"], 6.0, 7.0, 0.35)
-				fx.burst(S["spark"], p, 0.8)
+				fx.glow(p, S["light"], 4.0, 0.3, 0.9, 0.12)
+				fx.flash(p, look(e["el2"])["main"], 3.0, 3.5, 0.25)
+				fx.burst(S["spark"], p, 0.5)
 		"rx_link":
 			if on:
 				fx.bolt(_at(e["x"], e["y"], CHEST_H), _at(e["bx"], e["by"], CHEST_H), S["body"], 1.8, 0.1, 0.3, 0.16)
 
-## The moment a reaction goes off, by what it does: a burst, a ring over the ground, strokes to its targets.
+## The moment a reaction goes off, by what it does: a burst, a ring over the ground, strokes to its targets. Less when
+## much happens at once (rule 5 of "Wucht ohne Fuelle", as `crowd` for the abilities): from the fourth reaction in a
+## third of a second no light of its own and half the particles; sound for the first three, the camera for the first.
 func _rx_fire(e: Dictionary) -> void:
 	var k: String = e["key"]
 	var A := look(e["a"])
@@ -479,22 +499,49 @@ func _rx_fire(e: Dictionary) -> void:
 	var y: float = e["y"]
 	var r: float = e["r"]
 	var dry := sim.map.is_dry(x, y)
+	var n := fx.crowd("rx_fire")
+	var loud := n <= 3
+	var shake := n <= 1
 	var on := fx.enabled
 	var pts: PackedVector2Array = e["points"]
+	if on and n > 3:
+		fx.burst(B["spark"], _at(x, y, CHEST_H), 0.3)
+		on = false
 	match k:
-		"0_2", "1_2", "4_6":
-			fx.audio.play(A["big"], 0.9)
-			fx.rig.add_trauma(0.28)
+		"0_1":    # Dampf: a short hiss of heat, then the grey cloud breathes (no light of ice)
+			if loud:
+				fx.audio.play(A["cast"], 0.6)
 			if on:
-				_burst({"x": x, "y": y, "radius": r, "dry": dry, "big": k != "1_2"}, A if k != "4_6" else look(4))
+				var p := _at(x, y, CHEST_H)
+				fx.glow(p, A["core"], 3.0, 0.14, 0.5, 0.07)
+				fx.burst("steam", _at(x, y, 6.0), 0.9)
+		"1_2":    # Splitter: a small shatter of ice; its six shards fly on as faint lights (Reactions.pictures)
+			var I := look(1)
+			if loud:
+				fx.audio.play(I["hit"], 0.8)
+			if on:
+				var p := _at(x, y, 16.0)
+				fx.glow(p, I["core"], 5.0, 0.12, 0.7, 0.08)
+				fx.burst(I["spark"], p, 0.8)
+				ground(I, x, y, 0.8, 0.6)
+		"0_2", "4_6":
+			if loud:
+				fx.audio.play(A["big"], 0.9)
+			if shake:
+				fx.rig.add_trauma(0.28)
+			if on:
+				_burst({"x": x, "y": y, "radius": r, "dry": dry, "big": true}, A if k != "4_6" else look(4))
 		"1_4", "2_4", "2_6":
-			fx.audio.play(B["big"], 0.9)
-			fx.rig.add_trauma(0.22)
+			if loud:
+				fx.audio.play(B["big"], 0.9)
+			if shake:
+				fx.rig.add_trauma(0.22)
 			if on:
 				_nova({"x": x, "y": y, "radius": r, "big": true}, look(1) if k == "1_4" else (look(2) if k == "2_4" else look(6)))
 		"1_5", "2_5":
 			var L := look(5) if k == "1_5" else look(2)
-			fx.audio.play(L["big"], 0.8)
+			if loud:
+				fx.audio.play(L["big"], 0.8)
 			if on:
 				if k == "1_5":
 					_chain({"points": pts, "x": x, "y": y, "big": false, "forks": []}, L)
@@ -502,13 +549,15 @@ func _rx_fire(e: Dictionary) -> void:
 					for p in pts:
 						_sky({"x": p.x, "y": p.y, "radius": 0.0}, L)
 		"0_5", "3_5":
-			fx.audio.play("heal_cast", 0.6)
+			if loud:
+				fx.audio.play("heal_cast", 0.6)
 			if on:
 				var p := _at(x, y, CHEST_H)
 				fx.glow(p, look(5)["light"], 6.0, 0.3, 1.2, 0.16)
 				fx.burst(look(5)["spark"], p, 0.6)
 		_:
-			fx.audio.play(A["cast"], 0.7)
+			if loud:
+				fx.audio.play(A["cast"], 0.7)
 			if on:
 				var p := _at(x, y, CHEST_H)
 				fx.glow(p, A["core"], 6.0, 0.2, 0.8, 0.1)
@@ -984,8 +1033,33 @@ func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary) -> void:
 			_dots(b, S, t)
 		"front":
 			_front(b, S, t)
+		"steam":
+			_steam(b, t)
 		_:
 			_shot(b, t)
+
+## A cloud of steam of a reaction: every half second it breathes wisps at a place within it, while the budget of wisps
+## alive at once allows (the oldest emitter is never cut off while its wisps live).
+func _steam(b: Dictionary, t: Dictionary) -> void:
+	var now: float = fx.time
+	if now < float(b.get("next", 0.0)) or t.get("k", 1.0) < 0.3:
+		return
+	b["next"] = now + STEAM_EVERY
+	var keep: Array = []
+	for s in _steam_t:
+		if now - s < STEAM_LIFE:
+			keep.append(s)
+	_steam_t = keep
+	if _steam_t.size() >= STEAM_PUFFS:
+		return
+	_steam_t.append(now)
+	var r: float = t["r"]
+	var a := fmod(float(t["id"]) * 2.39 + now * 1.7, TAU)
+	var d := r * 0.45 * (0.3 + 0.7 * absf(sin(now * 2.3 + float(t["id"]))))
+	var x: float = t["x"] + cos(a) * d
+	var y: float = t["y"] + sin(a) * d * 0.8
+	var fh := sim.map.floor_h(x, y)
+	fx.burst("rx_steam", U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 4.0), 1.0, rad_to_deg(a))
 
 func _shot(b: Dictionary, t: Dictionary) -> void:
 	var p := _at(t["x"], t["y"], t.get("h", SHOT_H))
@@ -1363,6 +1437,8 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 				fx.add_child(n)
 				n.set_instance_shader_parameter("shape", Vector4(0.09, 0.14, 3.7 if side == "left" else 9.1, 20.0))
 				b[side] = n
+		"steam":
+			pass                      # its wisps come from the emitters of "rx_steam"
 		"rock":
 			var mesh := SphereMesh.new()
 			mesh.radius = 1.0
