@@ -77,6 +77,31 @@ static func cfg(table: String) -> Dictionary:
 static func rule(key: String) -> float:
 	return data()["rules"][key]
 
+## Rows of the choice ranks 3, 6 and 9 of an ability: [key A, name A, text A, key B, name B, text B] per rank. The 20
+## abilities of before have rows of their own (spell_variant_defs), every other ability those of its form (fmc_form_defs).
+static func choice_rows(id: int) -> Array:
+	var C: Dictionary = data()["choices"]
+	if (C["own"] as Dictionary).has(str(id)):
+		return C["own"][str(id)]
+	return C["forms"].get(str(form_of(id)), [])
+
+## Under which key the picks of an ability are kept (fmc_variant_key): its own id when it has rows of its own, else
+## its form ("f401"), so the picks stay when an orb turns Spuerklinge into Walzstein.
+static func variant_key(id: int) -> String:
+	if (data()["choices"]["own"] as Dictionary).has(str(id)):
+		return str(id)
+	if (data()["choices"]["forms"] as Dictionary).has(str(form_of(id))):
+		return "f%d" % form_of(id)
+	return str(id)
+
+## Is `rank` a choice rank (spell_variant_rank)?
+static func choice_rank(rank: int) -> bool:
+	return rank == 3 or rank == 6 or rank == 9
+
+## The numbers of the choice ranks of the forms (fmc_config).
+static func choice_cfg() -> Dictionary:
+	return data()["choices"]["cfg"]
+
 static func slots(active: bool) -> int:
 	return int(data()["slots"]["active" if active else "passive"])
 

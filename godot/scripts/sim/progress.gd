@@ -179,7 +179,8 @@ func _cards(sim, offers: Array) -> Array:
 
 ## A draw is possible in the level-up with draws left, not at a chest and not on the information card.
 func can_reroll() -> bool:
-	return choice_source == "levelup" and reroll_left > 0 and not choice.is_empty() and not choice[0].get("info", false)
+	return choice_source == "levelup" and reroll_left > 0 and not choice.is_empty() and not choice[0].get("info", false) \
+		and not choice[0].has("variant")
 
 ## The cards of an offer as one key, whatever their order (spell_offer_key).
 static func offer_key(cards: Array) -> String:
@@ -204,12 +205,22 @@ func reroll(sim) -> bool:
 	sim.emit({"t": "choice_reroll"})
 	return true
 
-## The player takes card k of the open choice.
+## The player takes card k of the open choice. A card of a choice rank first shows its two changes in the same window
+## (order 02.12.2026); one of them is then learned with the rank.
 func choose(sim, k: int) -> bool:
 	if choice.is_empty() or k < 0 or k >= choice.size():
 		return false
-	sim.abilities.learn(sim, choice[k]["id"])
+	var c: Dictionary = choice[k]
+	if c.get("variants", false):
+		choice = sim.abilities.variant_cards(c["id"], c["rank"])
+		choice_age = 0.0
+		sim.emit({"t": "choice_variant", "title": c["title"], "rank": c["rank"]})
+		return true
+	sim.abilities.learn(sim, c["id"])
+	if c.has("variant"):
+		sim.abilities.set_pick(c["id"], c["rank"], c["variant"])
 	choice = []
-	next_level_time = sim.time + MIN_GAP
+	if choice_source == "levelup":
+		next_level_time = sim.time + MIN_GAP
 	sim.emit({"t": "choice_taken"})
 	return true

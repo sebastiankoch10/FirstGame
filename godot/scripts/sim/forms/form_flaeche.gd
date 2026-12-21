@@ -376,7 +376,7 @@ func _pit(sim, f: Dictionary, C: Dictionary) -> void:
 		var e := alive(H, eid)
 		if e < 0:
 			continue
-		H.damage(sim, e, H.hp[e] * 4.0 + 1.0, kind(), 270.0)
+		dmg(sim, e, H.hp[e] * 4.0 + 1.0, 270.0)
 		if H.hp[e] <= 0.0:
 			H.flags[e] |= Horde.F_EATEN
 			f["eaten"] += 1

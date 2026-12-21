@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 14 und 15: Elementkugeln, Ziehmenü, Truhe, Wahlränge der Formen
+- Neu `godot/scripts/sim/elements.gd` (Behältnisse, Aufladungen, Zwischenquelle der Kugeln), Truhe und Kugel in `pickups.gd`, `Abilities.give_element`; HUD-Bogen und Ziehmenü in `hud.gd`/`screens.gd`, Lichter in `fx.gd`, `fx_abilities.gd`, `world_view.gd`; Phiolen und Funken über `tests/tools/godot/import_assets.py`.
+- Wahlränge 3/6/9: `build_abilities.py` liest `fmc_form_defs`, `spell_variant_defs`, `fmc_config`; `Form.chose`/`_chosen`/`dmg`, Nachhall in `abilities.gd`, Kettensprünge in `form_kette.gd`, Fenster in zwei Schritten (`progress.gd`, `screens.gd`), Aufnahme-Option `choose=` in `main.gd`.
+- Tests: neu `element_tests.gd`, `choice_tests.gd`; Godot-Logik 535 PASS, ganzer Lauf (Stand Teil 14) 9 PASS; Bilder selbst geprüft.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 13: Angebot aus allen 15 Formen, Neu würfeln
 - `godot/scripts/sim/abilities.gd`: Angebot aus den neutralen Formen des Katalogs (`pool`), gehaltene Form als ihre Fassung, Karte „Build vollständig“; `progress.gd`: Neu würfeln (3 je Lauf, nicht an der Truhe), `open_choice`; `sim.gd`, `main.gd`, `ui/screens.gd` (Knopf, Taste R, höhere Karten für vier Wertzeilen).
 - Tests: `ability_tests.gd` und `run_tests.gd` auf das Angebot der Formen umgestellt; Godot-Logik 473 PASS; Bild des Fensters selbst geprüft.

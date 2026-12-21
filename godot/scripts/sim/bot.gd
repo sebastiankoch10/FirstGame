@@ -3,6 +3,7 @@ extends RefCounted
 ## She plays by herself, the same way every run: for recordings, measurements and the tests of a whole run.
 ## She walks from the start through the south gate into the hall and rounds it, stops to fight, rolls out of heavy
 ## strikes and danger areas, jumps and dives now and then, takes every level-up card and stands up after a lost life.
+## She walks to an element orb or a chest near her and gives every charge to the first ability without an element.
 
 const LOOP := [[0.0, -8.5], [8.5, -7.5], [9.5, 0.0], [8.5, 7.5], [0.0, 8.5], [-8.5, 7.5], [-9.5, 0.0], [-8.5, -7.5]]
 const ENTRY := [[0.0, -17.0], [0.0, -12.0]]
@@ -52,6 +53,10 @@ func input(sim: Sim) -> Dictionary:
 		if answers:
 			out["confirm"] = true
 		return out
+	if answers:
+		var lk := _link(sim)
+		if not lk.is_empty():
+			return {"link": lk}
 	# roll out of a heavy strike that is about to fall, or out of an area that is about to hit
 	if hero.dodge_cooldown <= 0.0 and hero.motion == Hero.GROUNDED:
 		var away := -1.0
@@ -83,6 +88,11 @@ func input(sim: Sim) -> Dictionary:
 			dive_in -= 1
 			if dive_in < 0:
 				out["jump"] = true
+	for p in sim.pickups.list:
+		if (p["kind"] == "orb" or p["kind"] == "chest") and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0:
+			out["mx"] = float(p["x"]) - hero.x
+			out["my"] = float(p["y"]) - hero.y
+			return out
 	if hold > 0:
 		hold -= 1
 		return out
@@ -113,3 +123,12 @@ func input(sim: Sim) -> Dictionary:
 	out["mx"] = goal.x - hero.x
 	out["my"] = goal.y - hero.y
 	return out
+
+## A charge waits: [place, element] for the first ability that has no element yet, else nothing (she keeps it).
+func _link(sim: Sim) -> Array:
+	for el in sim.elements.full():
+		for slot in AbilityData.slots(true) + AbilityData.slots(false):
+			var f: Form = sim.abilities.at_slot(slot)
+			if f != null and f.el < 0 and sim.abilities.can_take(f, el):
+				return [slot, el]
+	return []

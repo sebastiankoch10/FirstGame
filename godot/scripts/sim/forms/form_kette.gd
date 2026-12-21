@@ -67,7 +67,7 @@ func _count(v: Dictionary) -> int:
 	var fin: Dictionary = d.get("final", {})
 	@warning_ignore("integer_division")
 	var n := int(d["chain_base"]) + (int(v["level"]) - 1) / 3 + U.gm_round(float(fin.get("chain", 0.0)) * (1.0 if v["big"] else 0.0))
-	return n + 1
+	return n + 1 + int(v.get("chain_extra", 0))    # the choice "Doppelsprung" of the form (fmc_chain_extra)
 
 func cast(sim, v: Dictionary) -> bool:
 	if el == 2:
@@ -584,7 +584,7 @@ func _band(sim, f: Dictionary, C: Dictionary) -> void:
 		var e := alive(H, q["e"])
 		if sum <= 0.0 or e < 0:
 			continue
-		H.damage(sim, e, sum * C["band_total"] / (n - 1), kind(), 270.0)
+		dmg(sim, e, sum * C["band_total"] / (n - 1), 270.0)
 		q["hp"] = maxf(0.0, H.hp[e])
 		sim.emit(tag("ab_pierce", {"x": H.x[e], "y": H.y[e], "dir": 270.0}))
 
@@ -628,12 +628,12 @@ func _lightning(sim, v: Dictionary) -> bool:
 		var dir := U.pdir(ax, ay, bx, by)
 		visited.append(H.ids[target])
 		points.append(Vector2(bx, H.y[target]))
-		H.damage(sim, target, damage, kind(), dir)
+		dmg(sim, target, damage, dir)
 		shock(H, target, shock_steps)
 		if splash > 0.0:
 			for s in H.in_radius(bx, by, splash):
 				if s != target:
-					H.damage(sim, s, damage * part, kind(), U.pdir(bx, by, H.x[s], H.y[s] - HAND_H))
+					dmg(sim, s, damage * part, U.pdir(bx, by, H.x[s], H.y[s] - HAND_H))
 					if forks.size() < FORKS:
 						forks.append(Vector3(points.size() - 1, H.x[s], H.y[s]))
 		ax = bx

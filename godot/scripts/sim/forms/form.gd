@@ -18,6 +18,14 @@ var casts := 0
 ## "rock" (a ball of the element, radius `r`, turned by `spin`) or "" (nothing to see right now).
 var things: Array = []
 var next_thing := 1
+## Choice ranks 3, 6 and 9 (spell_variant_set): rank -> "a" or "b"; without a pick the first change counts. The pick
+## belongs to the form and stays when an orb changes the element.
+var picks := {}
+var heal_t := -9.0                # f_heal: when the last hit healed
+var _flags := {}
+var _flags_rank := -1
+## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
+static var rules_test := false
 const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are running
 
 func setup(ability_id: int) -> void:
@@ -34,7 +42,77 @@ func values(sim, lv: int = -1) -> Dictionary:
 	return values_at(sim.hero.power, rank if lv < 0 else lv)
 
 func values_at(power: float, lv: int) -> Dictionary:
-	return AbilityData.values(id, lv, power) if active else AbilityData.passive(id, lv, power)
+	return _chosen(AbilityData.values(id, lv, power) if active else AbilityData.passive(id, lv, power))
+
+# ---------------------------------------------------------------- choice ranks (spell_variants, form_choices)
+
+## Is change k in force (spell_var, fmc_on)? Its choice rank is reached, and it was picked or is the first without a pick.
+func chose(k: String) -> bool:
+	if rules_test:
+		_flags = {}
+		_flags_rank = -1
+		return false
+	if _flags_rank != rank:
+		_flags = {}
+		var rows := AbilityData.choice_rows(id)
+		for r in rows.size():
+			if rank < (r + 1) * 3:
+				break
+			var row: Array = rows[r]
+			_flags[row[3] if picks.get((r + 1) * 3, "a") == "b" else row[0]] = true
+		_flags_rank = rank
+	return _flags.has(k)
+
+## The pick of choice rank r: "a" or "b".
+func pick(r: int, ab: String) -> void:
+	picks[r] = ab
+	_flags_rank = -1
+
+## The name of the change in force at choice rank r ("" below it).
+func pick_title(r: int) -> String:
+	var rows := AbilityData.choice_rows(id)
+	var n := int(r / 3.0)
+	if rank < r or rows.size() < n or n < 1:
+		return ""
+	var row: Array = rows[n - 1]
+	return row[4] if picks.get(r, "a") == "b" else row[1]
+
+## Values after the choice ranks of the form (fmc_values, fmc_pv): faster, larger, further, longer, one more.
+func _chosen(v: Dictionary) -> Dictionary:
+	chose("")
+	if _flags.is_empty() or not (_flags.keys()[0] as String).begins_with("f_"):
+		return v
+	var C := AbilityData.choice_cfg()
+	v = v.duplicate()
+	if active:
+		if _flags.has("f_cd"):
+			v["cooldown"] = maxf(18.0, float(U.gm_round(v["cooldown"] * C["cd"])))
+		if _flags.has("f_area"):
+			v["radius"] *= C["area"]
+		if _flags.has("f_range"):
+			v["range"] *= C["range"]
+			v["chain_range"] *= C["range"]
+		if _flags.has("f_dur"):
+			v["duration"] *= C["dur"]
+		if _flags.has("f_n1"):
+			if key == "kette":
+				v["chain_extra"] = 2
+			else:
+				v["stages"] += 1
+	else:
+		if _flags.has("f_pfast"):
+			for k in ["every", "recharge"]:
+				if v.has(k):
+					v[k] *= C["p_fast"]
+		if _flags.has("f_parea"):
+			for k in ["radius", "range", "width"]:
+				if v.has(k):
+					v[k] *= C["p_area"]
+		if _flags.has("f_pcap") and v.has("capacity"):
+			v["capacity"] = float(U.gm_round(v["capacity"] * C["p_cap"]))
+		if _flags.has("f_ppush") and v.has("push"):
+			v["push"] *= C["p_push"]
+	return v
 
 ## Kind of damage for the picture of a hit: 0 blade and steel, else element + 1 (1 fire, 2 ice, 3 lightning, ...).
 func kind() -> int:
@@ -141,8 +219,33 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 	var H: Horde = sim.horde
 	if i < 0 or H.hp[i] <= 0.0:
 		return false
-	H.damage(sim, i, maxf(1.0, amount), kind(), dir)
+	dmg(sim, i, maxf(1.0, amount), dir)
 	return true
+
+## Every blow of this ability on an enemy goes here: the changes of the choice ranks of its form (fmc_factor before,
+## fmc_hit after: more damage, against elites, low life, double hits, slowing, healing), then the horde.
+func dmg(sim, i: int, amount: float, dir: float) -> void:
+	var H: Horde = sim.horde
+	chose("")
+	if _flags.is_empty():
+		H.damage(sim, i, amount, kind(), dir)
+		return
+	var C := AbilityData.choice_cfg()
+	var f := 1.0
+	if _flags.has("f_dmg"):
+		f *= C["dmg"]
+	if _flags.has("f_boss") and (boss(H, i) or H.is_elite(i)):
+		f *= C["boss"]
+	if _flags.has("f_exec") and not boss(H, i) and H.hp[i] < H.max_hp[i] * C["exec_below"]:
+		f *= C["exec"]
+	if _flags.has("f_crit") and sim.rng.randf() < C["crit_chance"]:
+		f *= 2.0
+	H.damage(sim, i, amount * f, kind(), dir)
+	if _flags.has("f_slow") and not boss(H, i):
+		slow(H, i, C["slow_frames"], C["slow_factor"])
+	if _flags.has("f_heal") and sim.time - heal_t >= C["heal_gap"] and sim.hero.hp > 0.0 and sim.hero.hp < sim.hero.max_hp:
+		heal_t = sim.time
+		heal(sim, maxf(1.0, sim.hero.max_hp * C["heal_part"]))
 
 ## Strikes everyone round a ground point (spell_v2_area); how many it struck.
 func area(sim, px: float, py: float, r: float, amount: float) -> int:

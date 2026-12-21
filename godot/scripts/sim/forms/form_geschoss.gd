@@ -167,7 +167,7 @@ func _fly(sim, s: Dictionary) -> bool:
 			if U.pdist(px, py, H.x[i], H.y[i] - 10.0) > contact + Horde.CONTACT_R:
 				continue
 			hits.append(H.ids[i])
-			H.damage(sim, i, s["damage"], kind(), s["dir"])
+			dmg(sim, i, s["damage"], s["dir"])
 			H.ignite(i, s["burn_time"], s["burn_dps"])
 			sim.emit(tag("ab_pierce", {"x": H.x[i], "y": H.y[i], "dir": s["dir"]}))
 		if sim.map.blocked(px, py, 4.0) or not sim.map.play.grow(60.0).has_point(Vector2(px, py)):
@@ -184,7 +184,7 @@ func _explode(sim, s: Dictionary, px: float, py: float) -> void:
 	var n := 0
 	var rad: float = s["radius"]
 	for i in H.in_radius(px, py, rad):
-		H.damage(sim, i, s["damage"], kind(), U.pdir(px, py, H.x[i], H.y[i] - 10.0))
+		dmg(sim, i, s["damage"], U.pdir(px, py, H.x[i], H.y[i] - 10.0))
 		H.ignite(i, s["burn_time"], s["burn_dps"])
 		n += 1
 	# py is a point 10 above the feet in the logic; the ground point under it lies 10 further south

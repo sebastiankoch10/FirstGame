@@ -10,11 +10,14 @@ const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Ketten
 const RNG_MOD := 2147483647
 const INFO := -1                  # the card of a complete build ("Build vollstaendig")
 const ABSORB_ORDER: Array[String] = ["schild", "begleiter", "wall"]
+const ECHO_MAX := 12              # fmc_echo_add: at most so many echoes wait
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
 var passive: Array = []
 var enabled := true               # off: nothing casts and no passive acts (shots in flight still fly)
 var rng := 1                      # the offers have a random sequence of their own (spell_choice_random)
+var echoes: Array = []            # f_echo: [seconds waited, form, values at half damage]
+var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
 
 func setup(seed_value: int) -> void:
 	rng = 1 + (absi(seed_value) * 7919) % (RNG_MOD - 1)
@@ -89,6 +92,53 @@ func of_form(key: String) -> Form:
 			return f
 	return null
 
+## The ability in place `slot` of the bar: 0-2 the active ones, 3-5 the passive ones; null for an empty place.
+func at_slot(slot: int) -> Form:
+	var na := AbilityData.slots(true)
+	if slot >= 0 and slot < na:
+		return active[slot] if slot < active.size() else null
+	var k := slot - na
+	if k >= 0 and k < passive.size():
+		return passive[k]
+	return null
+
+## The Fassung of the form of ability `id` with element `el` (fm_fassung): the ability it becomes.
+static func fassung(id: int, el: int) -> int:
+	var form := AbilityData.form_of(id)
+	var list = AbilityData.entry(form).get("fassung")
+	if list == null or el < 0 or el >= (list as Array).size():
+		return -1
+	return int(list[el])
+
+## Can ability f take element el? Every ability of a form, unless it carries exactly this element (fm_can_take, one
+## element per ability).
+func can_take(f: Form, el: int) -> bool:
+	return f != null and el >= 0 and el < Elements.COUNT and fassung(f.id, el) > 0 and f.el != el
+
+## What f becomes with element el (fm_preview): the new ability and the element it loses (-1 none).
+func preview(f: Form, el: int) -> Dictionary:
+	var to := fassung(f.id, el)
+	return {"id": to, "title": AbilityData.title(to), "text": AbilityData.text(to), "old": f.el, "form": AbilityData.title(AbilityData.form_of(f.id))}
+
+## Element el goes to ability f (fm_give): it turns into the Fassung of its form with that element, in the same
+## place; the rank stays and the running cooldown never grows.
+func give_element(sim, f: Form, el: int) -> Form:
+	if not can_take(f, el):
+		return null
+	var to := fassung(f.id, el)
+	var list := active if f.active else passive
+	var k := list.find(f)
+	var nf := make(to)
+	nf.rank = f.rank
+	nf.casts = f.casts
+	nf.picks = picks_of(to)
+	list[k] = nf
+	nf.ranked(sim, 0)
+	if nf.active:
+		nf.cooldown = minf(f.cooldown, float(nf.values(sim)["cooldown"]))
+	sim.emit(nf.tag("ab_element", {"title": nf.title(), "from": f.id, "old": f.el, "x": sim.hero.x, "y": sim.hero.y}))
+	return nf
+
 ## Learns an ability or raises it by one rank; false when it is at rank 9 or no place is free.
 func learn(sim, id: int) -> bool:
 	if not AbilityData.has(id):
@@ -106,10 +156,25 @@ func learn(sim, id: int) -> bool:
 		if list.size() >= AbilityData.slots(is_active):
 			return false
 		f = make(id)
+		f.picks = picks_of(id)
 		list.append(f)
 	f.ranked(sim, old)
 	sim.emit(f.tag("ab_learn", {"title": f.title(), "new": old == 0}))
 	return true
+
+## The picks of the choice ranks under the key of ability `id`; the form shares the dictionary.
+func picks_of(id: int) -> Dictionary:
+	var k := AbilityData.variant_key(id)
+	if not picks.has(k):
+		picks[k] = {}
+	return picks[k]
+
+## The pick of choice rank `r` of ability `id` (spell_variant_set).
+func set_pick(id: int, r: int, ab: String) -> void:
+	picks_of(id)[r] = ab
+	var f := find(id)
+	if f != null:
+		f.pick(r, ab)
 
 ## Puts an ability on a rank at once (tests, recordings).
 func give(sim, id: int, to_rank: int = 1) -> Form:
@@ -209,8 +274,25 @@ func card(sim, o: Dictionary) -> Dictionary:
 	var held: int = o["level"]
 	var b := mini(AbilityData.MAX_RANK, held + 1)
 	var a := maxi(1, held)
-	return {"id": id, "title": f.title(), "rank": b, "new": held == 0, "text": AbilityData.text(id), "kind": f.key.capitalize(),
+	var c := {"id": id, "title": f.title(), "rank": b, "new": held == 0, "text": AbilityData.text(id), "kind": f.key.capitalize(),
 		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
+	if AbilityData.choice_rank(b) and not AbilityData.choice_rows(id).is_empty():
+		c["variants"] = true      # a choice rank: taking the card shows its two changes (spell_variant_options)
+	return c
+
+## The two cards of choice rank `r` of ability `id`: they replace the offer once the ability card was taken.
+func variant_cards(id: int, r: int) -> Array:
+	var rows := AbilityData.choice_rows(id)
+	var row: Array = rows[clampi(int(r / 3.0) - 1, 0, rows.size() - 1)]
+	var f := find(id)
+	if f == null:
+		f = make(id)
+	var out: Array = []
+	for k in 2:
+		out.append({"id": id, "title": row[k * 3 + 1], "rank": r, "new": false, "text": row[k * 3 + 2], "kind": f.key.capitalize(),
+			"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": [],
+			"variant": "a" if k == 0 else "b", "vkey": row[k * 3], "owner": f.title(), "other": row[(1 - k) * 3 + 1]})
+	return out
 
 func step(sim) -> void:
 	for f in active:
@@ -220,10 +302,36 @@ func step(sim) -> void:
 			if f.cast(sim, v):
 				f.cooldown = v["cooldown"]
 				f.casts += 1
+				if f.chose("f_echo"):
+					_echo_add(f, v)
 		f.step(sim)
 	if enabled:
 		for f in passive:
 			f.step(sim)
+	_echo_step(sim)
+
+## The choice "Nachhall" (fmc_echo_add): the cast comes again echo_delay later at half damage; at most 12 wait.
+func _echo_add(f: Form, v: Dictionary) -> void:
+	if echoes.size() >= ECHO_MAX:
+		return
+	var e := v.duplicate()
+	e["damage"] = maxf(1.0, float(U.gm_round(float(v["damage"]) * float(AbilityData.choice_cfg()["echo_damage"]))))
+	echoes.append([0.0, f, e])
+
+## Queued echoes (fmc_step): an echo is no cast of its own, it leaves cooldown and count alone and does not echo.
+func _echo_step(sim) -> void:
+	if echoes.is_empty():
+		return
+	var delay: float = AbilityData.choice_cfg()["echo_delay"]
+	for k in range(echoes.size() - 1, -1, -1):
+		var e: Array = echoes[k]
+		e[0] += U.DT
+		if e[0] < delay:
+			continue
+		echoes.remove_at(k)
+		var f: Form = e[1]
+		if enabled and sim.hero.hp > 0.0 and active.has(f):
+			f.cast(sim, e[2])
 
 ## A hit on the hero after armour: the shell of the form Schild takes first, the Blitzwiesel answers, then the form
 ## Wall with what is left (pv3_absorb, fm_absorb). Returns what is left for her life.
@@ -288,4 +396,6 @@ func state() -> Array:
 		out.append([f.id, f.rank, f.cooldown, f.casts])
 	for f in passive:
 		out.append([f.id, f.rank, f.casts])
+	out.append(picks.duplicate(true))
+	out.append(echoes.size())
 	return out

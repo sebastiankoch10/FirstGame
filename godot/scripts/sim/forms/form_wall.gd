@@ -64,7 +64,7 @@ func touch(sim, i: int) -> void:
 			return
 		next_hit[eid] = now + v["every"]
 		var a := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
-		H.damage(sim, i, D, kind(), a)
+		dmg(sim, i, D, a)
 		H.knock_vx[i] = U.ldx(v["push"], a)
 		H.knock_vy[i] = U.ldy(v["push"], a)
 		casts += 1

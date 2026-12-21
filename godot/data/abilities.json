@@ -890,6 +890,955 @@
    "soul_range": 220
   }
  },
+ "choices": {
+  "forms": {
+   "401": [
+    [
+     "f_dmg",
+     "Wucht",
+     "30 % mehr Schaden.",
+     "f_cd",
+     "Schnellfeuer",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_n1",
+     "Zweites Geschoss",
+     "Ein Geschoss mehr je Wurf.",
+     "f_slow",
+     "Bremsgeschoss",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_echo",
+     "Nachhall",
+     "Wirft 0,4 s spaeter noch einmal mit halbem Schaden.",
+     "f_boss",
+     "Jaeger",
+     "40 % mehr Schaden gegen Bosse und Eliten."
+    ]
+   ],
+   "402": [
+    [
+     "f_area",
+     "Weiter Faecher",
+     "30 % groessere Wirkflaeche.",
+     "f_dmg",
+     "Scharfe Klingen",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_n1",
+     "Dichter Faecher",
+     "Ein Geschoss mehr je Faecher.",
+     "f_exec",
+     "Gnadenstoss",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ],
+    [
+     "f_echo",
+     "Doppelfaecher",
+     "0,4 s spaeter ein zweiter Faecher mit halbem Schaden.",
+     "f_crit",
+     "Wunde Stelle",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "403": [
+    [
+     "f_dmg",
+     "Brennglas",
+     "30 % mehr Schaden.",
+     "f_range",
+     "Langer Strahl",
+     "35 % mehr Reichweite."
+    ],
+    [
+     "f_slow",
+     "Bannstrahl",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_area",
+     "Breiter Strahl",
+     "30 % breiter."
+    ],
+    [
+     "f_echo",
+     "Zweiter Strahl",
+     "0,4 s spaeter ein zweiter Strahl mit halbem Schaden.",
+     "f_boss",
+     "Durchbohren",
+     "40 % mehr Schaden gegen Bosse und Eliten."
+    ]
+   ],
+   "404": [
+    [
+     "f_n1",
+     "Weite Kette",
+     "Springt zwei Ziele weiter.",
+     "f_dmg",
+     "Starke Kette",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_cd",
+     "Schnelle Kette",
+     "Laedt 20 % schneller.",
+     "f_slow",
+     "Laehmende Kette",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_echo",
+     "Rueckschlag",
+     "0,4 s spaeter springt eine zweite Kette mit halbem Schaden.",
+     "f_crit",
+     "Ueberschlag",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "405": [
+    [
+     "f_area",
+     "Grosse Nova",
+     "30 % groesserer Ring.",
+     "f_cd",
+     "Schnelle Nova",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_slow",
+     "Schockring",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Lebensring",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_echo",
+     "Doppelring",
+     "0,4 s spaeter ein zweiter Ring mit halbem Schaden.",
+     "f_exec",
+     "Ernte",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "406": [
+    [
+     "f_n1",
+     "Dichter Regen",
+     "Ein Einschlag mehr.",
+     "f_area",
+     "Breiter Regen",
+     "30 % groessere Einschlaege."
+    ],
+    [
+     "f_dmg",
+     "Schwerer Regen",
+     "30 % mehr Schaden.",
+     "f_cd",
+     "Haeufiger Regen",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_echo",
+     "Nachregen",
+     "0,4 s spaeter faellt der Regen noch einmal mit halbem Schaden.",
+     "f_slow",
+     "Lastender Regen",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ]
+   ],
+   "407": [
+    [
+     "f_area",
+     "Weites Feld",
+     "30 % groessere Flaeche.",
+     "f_dmg",
+     "Starkes Feld",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_slow",
+     "Zaeher Boden",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Heilender Boden",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_dur",
+     "Langes Feld",
+     "Das Feld bleibt 40 % laenger.",
+     "f_exec",
+     "Verzehren",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "408": [
+    [
+     "f_dmg",
+     "Scharfer Wirbel",
+     "30 % mehr Schaden.",
+     "f_area",
+     "Grosser Wirbel",
+     "30 % groesser."
+    ],
+    [
+     "f_dur",
+     "Langer Wirbel",
+     "Wirbelt 40 % laenger.",
+     "f_slow",
+     "Sog",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_echo",
+     "Zwillingswirbel",
+     "0,4 s spaeter ein zweiter Wirbel mit halbem Schaden.",
+     "f_boss",
+     "Bohrer",
+     "40 % mehr Schaden gegen Bosse und Eliten."
+    ]
+   ],
+   "409": [
+    [
+     "f_area",
+     "Breite Welle",
+     "30 % breiter.",
+     "f_range",
+     "Weite Welle",
+     "35 % mehr Reichweite."
+    ],
+    [
+     "f_dmg",
+     "Brecher",
+     "30 % mehr Schaden.",
+     "f_cd",
+     "Brandung",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_echo",
+     "Zweite Welle",
+     "0,4 s spaeter eine zweite Welle mit halbem Schaden.",
+     "f_crit",
+     "Sturzsee",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "410": [
+    [
+     "f_dmg",
+     "Starke Wesen",
+     "30 % mehr Schaden.",
+     "f_dur",
+     "Ausdauer",
+     "Die Wesen bleiben 40 % laenger."
+    ],
+    [
+     "f_n1",
+     "Rudel",
+     "Ein Wesen mehr.",
+     "f_heal",
+     "Lebensband",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_boss",
+     "Alpha",
+     "40 % mehr Schaden gegen Bosse und Eliten.",
+     "f_exec",
+     "Meute",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "501": [
+    [
+     "f_parea",
+     "Weite Aura",
+     "30 % groesser.",
+     "f_dmg",
+     "Gluehende Aura",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_pfast",
+     "Pulsierende Aura",
+     "Wirkt 25 % oefter.",
+     "f_slow",
+     "Schwere Luft",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_heal",
+     "Lebensaura",
+     "Jeder Treffer heilt dich ein wenig.",
+     "f_exec",
+     "Zehrende Aura",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "502": [
+    [
+     "f_pcap",
+     "Dicker Schild",
+     "Haelt 50 % mehr.",
+     "f_pfast",
+     "Schnelle Ladung",
+     "Laedt 25 % schneller."
+    ],
+    [
+     "f_parea",
+     "Weiter Bruch",
+     "Der Bruch trifft 30 % weiter.",
+     "f_dmg",
+     "Harter Bruch",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_slow",
+     "Kaelteschock",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Nachglut",
+     "Jeder Treffer heilt dich ein wenig."
+    ]
+   ],
+   "503": [
+    [
+     "f_pfast",
+     "Flinker Begleiter",
+     "Greift 25 % oefter an.",
+     "f_dmg",
+     "Starker Begleiter",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_parea",
+     "Weitsicht",
+     "30 % mehr Reichweite.",
+     "f_slow",
+     "Fesselbiss",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_boss",
+     "Bluthund",
+     "40 % mehr Schaden gegen Bosse und Eliten.",
+     "f_crit",
+     "Kehlbiss",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "504": [
+    [
+     "f_dmg",
+     "Harter Schritt",
+     "30 % mehr Schaden.",
+     "f_parea",
+     "Breite Spur",
+     "30 % breiter."
+    ],
+    [
+     "f_slow",
+     "Klebrige Spur",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Heilende Spur",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_exec",
+     "Zertreten",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben.",
+     "f_crit",
+     "Stampfen",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "505": [
+    [
+     "f_dmg",
+     "Dornenwall",
+     "30 % mehr Schaden.",
+     "f_ppush",
+     "Prallwand",
+     "Stoesst 50 % weiter zurueck."
+    ],
+    [
+     "f_pfast",
+     "Schneller Wall",
+     "Wirkt 25 % oefter.",
+     "f_slow",
+     "Zaeher Wall",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_boss",
+     "Bollwerk",
+     "40 % mehr Schaden gegen Bosse und Eliten.",
+     "f_heal",
+     "Lebender Wall",
+     "Jeder Treffer heilt dich ein wenig."
+    ]
+   ]
+  },
+  "own": {
+   "101": [
+    [
+     "ground",
+     "Glutboden",
+     "Die Explosion laesst 3 s brennenden Boden zurueck.",
+     "twins",
+     "Zwillinge",
+     "Zwei kleinere Kugeln auf die zwei dichtesten Gruppen."
+    ],
+    [
+     "pierce",
+     "Grossbrand",
+     "Der Feuerball explodiert am Ende der Gegnerreihe in einem viel groesseren Bereich.",
+     "meteor",
+     "Meteor",
+     "Faellt vom Himmel: groesster Radius, normale Gegner taumeln."
+    ],
+    [
+     "core",
+     "Glutkern",
+     "Nach der Explosion springen drei kleine Kugeln zu nahen Gruppen.",
+     "sun",
+     "Kleine Sonne",
+     "Die Kugel bleibt 3 s als Sonne stehen, zieht Gegner an und brennt sie."
+    ]
+   ],
+   "103": [
+    [
+     "fork",
+     "Gabelung",
+     "Jeder Sprung teilt sich einmal: mehr Ziele, weniger Schaden je Ziel.",
+     "ladder",
+     "Leiter",
+     "Springt zuerst auf brennende, verlangsamte oder markierte Gegner und trifft sie doppelt."
+    ],
+    [
+     "net",
+     "Sturmnetz",
+     "Etwa 30 Ziele, doppelte Sprungweite, an jedem Ziel ein Flaechentreffer.",
+     "cell",
+     "Gewitterzelle",
+     "Eine Wolke ueber der dichtesten Gruppe wirft 4 s lang Blitze."
+    ],
+    [
+     "ball",
+     "Kugelblitz",
+     "Am letzten Ziel entsteht ein Kugelblitz, der 3 s zum naechsten Pulk rollt.",
+     "sky",
+     "Himmelsschlag",
+     "Jeder dritte Kettenblitz endet in einer grossen Blitzsaeule."
+    ]
+   ],
+   "104": [
+    [
+     "shards",
+     "Splitter",
+     "Eingefrorene zerspringen beim Tod und treffen ihre Nachbarn.",
+     "shock",
+     "Schockwelle",
+     "Stoesst weit zurueck statt einzufrieren."
+    ],
+    [
+     "age",
+     "Eiszeit",
+     "Der Ring reicht etwa ueber das halbe Bild.",
+     "prison",
+     "Eisgefaengnis",
+     "Kleiner Ring, aber normale Gegner 3 s und Eliten 1,5 s eingefroren."
+    ],
+    [
+     "perma",
+     "Permafrost",
+     "Der Boden bleibt 4 s gefroren, alles darin ist langsam.",
+     "pillars",
+     "Eissaeulen",
+     "Sechs Saeulen bleiben 5 s als Waende stehen."
+    ]
+   ],
+   "113": [
+    [
+     "shower",
+     "Schauer",
+     "Doppelt so viele Splitter, halb so stark.",
+     "comet",
+     "Komet",
+     "Ein grosser Einschlag statt vieler kleiner."
+    ],
+    [
+     "sky",
+     "Himmelszelt",
+     "Die Splitter fallen auf die Gegner im ganzen Bild.",
+     "ring",
+     "Sternenkreis",
+     "Die Splitter fallen als Ring um dich; wer hindurchlaeuft, wird getroffen."
+    ],
+    [
+     "rain",
+     "Sternenregen",
+     "Das Muster faellt 5 s lang immer wieder.",
+     "polar",
+     "Polarstern",
+     "Ein Stern bleibt 6 s ueber dir und schiesst auf das staerkste Ziel."
+    ]
+   ],
+   "114": [
+    [
+     "implode",
+     "Implosion",
+     "Zum Schluss eine Explosion in der Mitte.",
+     "curse",
+     "Fluch",
+     "Gegner im Sog nehmen 20 % mehr Schaden von allem."
+    ],
+    [
+     "maw",
+     "Schlund",
+     "Der Brunnen wird doppelt so gross.",
+     "pair",
+     "Zwillingsbrunnen",
+     "Zwei Brunnen, zwischen ihnen ein Strahl."
+    ],
+    [
+     "hole",
+     "Schwarzes Loch",
+     "Verschlingt normale Gegner unter 25 % Leben.",
+     "repel",
+     "Gegenpol",
+     "Zum Schluss schleudert er alle nach aussen, sie taumeln 1 s."
+    ]
+   ],
+   "118": [
+    [
+     "mark",
+     "Markierung",
+     "Getroffene sind 4 s markiert und nehmen 15 % mehr Schaden von allem.",
+     "echo",
+     "Echo",
+     "Die Saeule schlaegt 1 s spaeter noch einmal ein."
+    ],
+    [
+     "wrath",
+     "Sonnenzorn",
+     "Die Saeule wird viel groesser und staerker.",
+     "wander",
+     "Wandernde Saeule",
+     "Die Saeule zieht 3 s eine Linie durch den Pulk."
+    ],
+    [
+     "doom",
+     "Juengstes Gericht",
+     "Nach dem Einschlag fallen kleine Saeulen auf die fuenf staerksten Gegner im Bild.",
+     "holy",
+     "Heiliger Boden",
+     "Um die Saeule ein Lichtkreis, der dich 4 s heilt, solange du darin stehst."
+    ]
+   ],
+   "301": [
+    [
+     "calm",
+     "Ruhe",
+     "Dreifache Heilung schon nach 2,5 s ohne Schaden.",
+     "battle",
+     "Kampfheilung",
+     "Immer 50 % mehr Heilung, aber nie dreifach."
+    ],
+    [
+     "over",
+     "Ueberfluss",
+     "Heilung ueber volles Leben wird Schild (bis 20 % des Lebens).",
+     "motes",
+     "Partikelheilung",
+     "Jeder eingesammelte Partikel heilt ein wenig."
+    ],
+    [
+     "tough",
+     "Zaehigkeit",
+     "Unter 30 % Leben doppelte Heilung.",
+     "spring",
+     "Lebensquelle",
+     "Alle 20 s entsteht unter dir eine Quelle, die 4 s stark heilt."
+    ]
+   ],
+   "302": [
+    [
+     "quick",
+     "Schneller Kristall",
+     "Laedt nach 4 statt 7 s.",
+     "burst",
+     "Grosser Bruch",
+     "Die Explosion ist doppelt so gross."
+    ],
+    [
+     "hail",
+     "Splitterhagel",
+     "Die Explosion schiesst Splitter weit hinaus.",
+     "layers",
+     "Zwei Schichten",
+     "Zwei Schichten, jede explodiert."
+    ],
+    [
+     "rain",
+     "Kristallregen",
+     "Solange er haelt, fallen alle 2 s Splitter auf nahe Gegner.",
+     "body",
+     "Kristallkoerper",
+     "Zerbricht er, bist du 1,5 s unverwundbar."
+    ]
+   ],
+   "303": [
+    [
+     "quick",
+     "Schnell",
+     "Laedt nach 6 statt 10 s.",
+     "roots",
+     "Tiefe Wurzeln",
+     "Halber Schild, doppelte Heilung."
+    ],
+    [
+     "thorns",
+     "Dornenschild",
+     "Nimmt der Schild einen Treffer, nehmen Gegner in deiner Naehe Schaden.",
+     "weaken",
+     "Schwaechung",
+     "Zerbricht er, machen nahe Gegner 3 s 30 % weniger Schaden."
+    ],
+    [
+     "phoenix",
+     "Phoenixschild",
+     "Zerbricht er, lodert 3 s ein Feuerkreis um dich.",
+     "combo",
+     "Combo-Schild",
+     "Jeder Combo-Hit laedt ihn sofort wieder."
+    ]
+   ],
+   "304": [
+    [
+     "wide",
+     "Weite Kaelte",
+     "Groesserer Kreis.",
+     "trail",
+     "Frostfaehrte",
+     "Deine Rolle hinterlaesst ein Eisfeld."
+    ],
+    [
+     "freeze",
+     "Einfrieren",
+     "Der Frostpuls friert normale Gegner 1 s ein.",
+     "armor",
+     "Eispanzer",
+     "Je verlangsamtem Gegner in der Naehe 2 % weniger Schaden (hoechstens 20 %)."
+    ],
+    [
+     "storm",
+     "Schneesturm",
+     "Die Kaelte schadet laufend.",
+     "chain",
+     "Kaeltekette",
+     "Verlangsamte verlangsamen ihre Nachbarn."
+    ]
+   ],
+   "305": [
+    [
+     "guard",
+     "Hueter",
+     "Bleibt bei dir und stoesst zurueck, wer zu nahe kommt.",
+     "double",
+     "Doppelsturm",
+     "Zwei Sturmlaeufe nacheinander."
+    ],
+    [
+     "herd",
+     "Herde",
+     "Ein zweiter Hirsch.",
+     "thorns",
+     "Dornenfaehrte",
+     "Der Sturmlauf laesst Ranken zurueck, die festhalten."
+    ],
+    [
+     "great",
+     "Grosser Hirsch",
+     "Sturmlauf durch das ganze Bild.",
+     "pact",
+     "Geisterpakt",
+     "Steht er neben dir, nimmst du 20 % weniger Schaden."
+    ]
+   ],
+   "306": [
+    [
+     "care",
+     "Fuersorge",
+     "Heilt doppelt unter 40 % Leben.",
+     "fight",
+     "Kampffee",
+     "Schiesst immer, heilt halb so oft."
+    ],
+    [
+     "second",
+     "Zweite Fee",
+     "Eine zweite Fee begleitet dich.",
+     "shield",
+     "Lichtschild",
+     "Gibt alle 15 s einen Schild."
+    ],
+    [
+     "circle",
+     "Lichtkreis",
+     "Jede Heilung hinterlaesst 3 s einen Kreis, in dem Gegner langsamer sind.",
+     "band",
+     "Sternenband",
+     "Ein Lichtstrahl zwischen ihr und dir trifft alles, was ihn kreuzt."
+    ]
+   ],
+   "119": [
+    [
+     "wide",
+     "Weiter Kreis",
+     "Grosser, langsamer Kreis.",
+     "tight",
+     "Enger Kreis",
+     "Dicht und schnell, fuer den Nahkampf."
+    ],
+    [
+     "boomerang",
+     "Bumerang",
+     "Der Combo-Hit wirft die Klingen durchs halbe Bild und zurueck.",
+     "catcher",
+     "Geschossfaenger",
+     "Die Klingen zerstoeren Geschosse normaler Gegner."
+    ],
+    [
+     "twister",
+     "Wirbelsturm",
+     "Jeder dritte Combo-Hit macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.",
+     "veil",
+     "Schleier",
+     "Bei jeder Rolle ziehen die Klingen eine Schneise hinter dir her."
+    ]
+   ],
+   "123": [
+    [
+     "tip",
+     "Frostspitze",
+     "Jeder Getroffene ist danach verlangsamt.",
+     "return",
+     "Rueckkehr",
+     "Die Lanze fliegt zu dir zurueck und trifft erneut."
+    ],
+    [
+     "glacier",
+     "Gletscher",
+     "Die Lanze laesst eine Eisspur zurueck, die verlangsamt.",
+     "trident",
+     "Dreizack",
+     "Drei Lanzen im Faecher."
+    ],
+    [
+     "shatter",
+     "Zersplittern",
+     "Wen sie toetet, zerspringt in Splitter, die weiterfliegen.",
+     "wall",
+     "Eiswand",
+     "Die Lanze bleibt am Ende 4 s als Eiswand stehen."
+    ]
+   ],
+   "307": [
+    [
+     "counter",
+     "Konter",
+     "Nach perfektem Ausweichen 2 s 30 % mehr Schaden.",
+     "image",
+     "Nachbild",
+     "Ein Nachbild bleibt 2 s stehen und zieht normale Gegner auf sich."
+    ],
+    [
+     "rift",
+     "Zeitriss",
+     "Perfektes Ausweichen verlangsamt 1 s alle normalen Gegner und Eliten.",
+     "double",
+     "Zweite Rolle",
+     "Du kannst zweimal hintereinander rollen."
+    ],
+    [
+     "strike",
+     "Gegenschlag",
+     "Perfektes Ausweichen gibt eine Combo-Ladung.",
+     "phantom",
+     "Phantom",
+     "Perfektes Ausweichen macht dich 1,5 s unverwundbar."
+    ]
+   ],
+   "308": [
+    [
+     "sharp",
+     "Spitze Dornen",
+     "Doppelter Schaden.",
+     "far",
+     "Weiter Stoss",
+     "Doppelter Rueckstoss, sie taumeln."
+    ],
+    [
+     "vines",
+     "Ranken",
+     "Wer dich beruehrt, haengt 1,5 s fest.",
+     "poison",
+     "Gift",
+     "Gift ueber 4 s, springt beim Tod ueber."
+    ],
+    [
+     "wave",
+     "Dornenwelle",
+     "Alle 8 s eine Dornenwelle um dich.",
+     "mirror",
+     "Spiegeldornen",
+     "Geschosse normaler Gegner, die dich treffen, fliegen als Dornen zurueck."
+    ]
+   ],
+   "309": [
+    [
+     "deep",
+     "Tiefer Atem",
+     "Bis zu 12 Gegner zaehlen.",
+     "wind",
+     "Zweiter Wind",
+     "Jeder Combo-Hit gibt 2 s 15 % mehr Lauftempo."
+    ],
+    [
+     "blood",
+     "Blutrausch",
+     "Unter 50 % Leben doppelte Heilung.",
+     "calm",
+     "Ruhiger Atem",
+     "Jeder Combo-Hit macht die Rolle 0,5 s frueher bereit."
+    ],
+    [
+     "cry",
+     "Kampfschrei",
+     "Der Combo-Hit stoesst nahe Gegner zurueck.",
+     "flawless",
+     "Makelloser Atem",
+     "Solange du Makellos-Ladungen hast, heilt jeder Combo-Hit doppelt."
+    ]
+   ],
+   "310": [
+    [
+     "quick",
+     "Schnell fest",
+     "Wirkt schon nach 0,3 s.",
+     "wander",
+     "Wanderndes Bollwerk",
+     "Die halbe Wirkung auch im Gehen."
+    ],
+    [
+     "wall",
+     "Wall",
+     "Solange du stehst, prallen Geschosse normaler Gegner ab.",
+     "ground",
+     "Erdung",
+     "Stehen heilt laufend."
+    ],
+    [
+     "rock",
+     "Fels",
+     "Nach 3 s Stehen stoesst eine Erdwelle alle nahen Gegner weg.",
+     "burst",
+     "Ausbruch",
+     "Laeufst du nach mindestens 1 s Stehen los, rollt eine Erdwelle in Laufrichtung."
+    ]
+   ],
+   "311": [
+    [
+     "bark",
+     "Dicke Rinde",
+     "Doppeltes Leben.",
+     "thornbark",
+     "Dornenrinde",
+     "Wer ihn schlaegt, nimmt Schaden."
+    ],
+    [
+     "second",
+     "Zweiter Golem",
+     "Ein zweiter Golem auf der anderen Seite.",
+     "stones",
+     "Steinregen",
+     "Faellt er, zerbricht er in Steine, die Gegner treffen."
+    ],
+    [
+     "ancient",
+     "Uralter Golem",
+     "Gross; Wurzeln halten Gegner um ihn fest.",
+     "throw",
+     "Felswurf",
+     "Wirft alle 5 s einen Felsen auf die dichteste Gruppe."
+    ]
+   ],
+   "312": [
+    [
+     "early",
+     "Frueher Alarm",
+     "Schon unter 50 % Leben.",
+     "adrenaline",
+     "Adrenalin",
+     "Beim Eintreten 1,5 s unverwundbar (hoechstens alle 30 s)."
+    ],
+    [
+     "air",
+     "Zweite Luft",
+     "Beim Eintreten heilt dich 15 % (hoechstens alle 60 s).",
+     "frenzy",
+     "Raserei",
+     "30 % mehr Schaden."
+    ],
+    [
+     "spark",
+     "Letzter Funke",
+     "Beim Eintreten eine Flammenexplosion, normale Gegner fliehen 2 s.",
+     "honor",
+     "Blut und Ehre",
+     "In Notwehr gibt jeder Combo-Hit zwei Ladungen."
+    ]
+   ]
+  },
+  "cfg": {
+   "dmg": 1.3,
+   "boss": 1.4,
+   "exec": 1.6,
+   "exec_below": 0.35,
+   "crit_chance": 0.2,
+   "cd": 0.8,
+   "area": 1.3,
+   "range": 1.35,
+   "dur": 1.4,
+   "p_fast": 0.75,
+   "p_area": 1.3,
+   "p_cap": 1.5,
+   "p_push": 1.5,
+   "slow_frames": 72,
+   "slow_factor": 0.65,
+   "heal_part": 0.004,
+   "heal_gap": 0.3,
+   "echo_delay": 0.4,
+   "echo_damage": 0.5,
+   "fus_rank": 0.08,
+   "fus_dmg": 1.4,
+   "fus_big": 1.35,
+   "fus_gap": 0.9,
+   "fus_echo": 0.5,
+   "fus_echo_delay": 0.5,
+   "fus_heal": 0.01,
+   "fus_slow_frames": 120,
+   "fus_slow": 0.6,
+   "fus_slow_r": 110,
+   "fus_chain": 0.6,
+   "fus_chain_r": 160
+  }
+ },
  "catalog": {
   "101": {
    "id": 101,

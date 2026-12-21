@@ -220,7 +220,7 @@ func _moth(sim, v: Dictionary, C: Dictionary, gx: float, gy: float, ti: int) -> 
 					if i != ti:
 						burn(H, i, burn_steps, dps)
 						lit += 1
-				H.damage(sim, ti, maxf(1.0, D * C["motte_part"]), kind(), 90.0)
+				dmg(sim, ti, maxf(1.0, D * C["motte_part"]), 90.0)
 				if H.hp[ti] > 0.0:
 					burn(H, ti, burn_steps, dps)
 				sim.emit(tag("ab_tick", {"x": x, "y": y, "spread": lit}))

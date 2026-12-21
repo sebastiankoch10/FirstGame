@@ -24,6 +24,7 @@ var zones := Zones.new()
 var population := Population.new()
 var progress := Progress.new()
 var pickups := Pickups.new()
+var elements := Elements.new()
 var rng := RandomNumberGenerator.new()
 var events: Array = []
 var tick := 0
@@ -58,6 +59,7 @@ func _init(stage_path: String, seed_value: int = 1) -> void:
 	population.setup(self)
 	pickups.setup(seed_value)
 	abilities.setup(seed_value)
+	elements.setup(seed_value)
 
 func emit(e: Dictionary) -> void:
 	events.append(e)
@@ -80,11 +82,15 @@ func paused() -> bool:
 	return over or life_lost or not progress.choice.is_empty()
 
 ## inp: mx, my (direction), amount (0..1), dodge, jump (pressed this step), confirm (the life window), choose (card
-## number of an open choice, -1 for none), reroll (new cards for the open level-up).
+## number of an open choice, -1 for none), reroll (new cards for the open level-up), link ([place, element]: the drag
+## menu linked an element to an ability).
 func step(inp: Dictionary) -> void:
 	tick += 1
 	if over:
 		return
+	var lk = inp.get("link")
+	if lk is Array and (lk as Array).size() == 2 and progress.choice.is_empty() and not life_lost:
+		elements.link(self, int(lk[0]), int(lk[1]))
 	if not progress.choice.is_empty():
 		progress.choice_age += U.DT
 		var k: int = inp.get("choose", -1)
@@ -115,6 +121,7 @@ func step(inp: Dictionary) -> void:
 		population.step(self)
 		progress.step(self)
 		pickups.step(self)
+		elements.step(self)
 	if not over and time >= RUN_SECONDS:
 		over = true
 		won = true
@@ -125,7 +132,7 @@ func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)],
 		["heavy", func(): heavy.step(self)], ["abilities", func(): abilities.step(self)], ["horde", func(): horde.step(self)],
 		["shots", func(): shots.step(self)], ["zones", func(): zones.step(self)], ["population", func(): population.step(self)],
-		["progress", func(): progress.step(self); pickups.step(self)]]
+		["progress", func(): progress.step(self); pickups.step(self); elements.step(self)]]
 	for p in parts:
 		var t0 := Time.get_ticks_usec()
 		(p[1] as Callable).call()
@@ -169,7 +176,7 @@ func _revive() -> void:
 ## A number that changes with every difference in the state: two runs with the same seed must agree.
 func state_hash() -> int:
 	var h := hash([tick, kills, snappedf(hero.x, 0.001), snappedf(hero.y, 0.001), snappedf(hero.hp, 0.001), horde.count, shots.n,
-		progress.level, snappedf(progress.xp, 0.001), lives, zones.list.size(), pickups.list.size(), pickups.rng_state, abilities.state()])
+		progress.level, snappedf(progress.xp, 0.001), lives, zones.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state()])
 	for i in horde.count:
 		h = hash([h, snappedf(horde.x[i], 0.001), snappedf(horde.y[i], 0.001), snappedf(horde.hp[i], 0.001)])
 	return h

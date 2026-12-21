@@ -382,6 +382,15 @@ func handle(e: Dictionary) -> bool:
 			fx.rig.add_trauma(0.16 + 0.08 * float(e["k"]))
 			if on:
 				_quake(e, S)
+		"ab_element":
+			# an element linked (edrag_link): the ability takes the light and the sparks of its element
+			fx.audio.play("spell_upgrade", 1.0)
+			if on:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p, S["light"], 7.0, 0.4, 1.6, 0.2)
+				fx.flash(p, S["main"], 6.0, 7.0, 0.35)
+				fx.burst(S["spark"], p, 0.8)
+				fx.ring(e["x"], e["y"], 10.0, 120.0, 0.4, S["main"], 2.4, 0.05)
 		"ab_ready":
 			fx.audio.play("spell_upgrade", 0.6)
 			if on:

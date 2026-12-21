@@ -131,7 +131,7 @@ func _frost(sim, v: Dictionary) -> bool:
 	var cy := hero.y - 10.0
 	var n := 0
 	for i in H.in_radius(hero.x, cy, rad):
-		H.damage(sim, i, v["damage"], kind(), U.pdir(hero.x, cy, H.x[i], H.y[i] - 10.0))
+		dmg(sim, i, v["damage"], U.pdir(hero.x, cy, H.x[i], H.y[i] - 10.0))
 		slow(H, i, slow_steps, slow_factor)
 		n += 1
 	if hold > 0.0:

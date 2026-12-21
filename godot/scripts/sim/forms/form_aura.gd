@@ -218,7 +218,7 @@ func _elm(sim, v: Dictionary, C: Dictionary) -> void:
 		var ex2 := H.x[e]
 		var ey2 := H.y[e]
 		points.append(Vector2(ex2, ey2))
-		H.damage(sim, e, hit_amount, kind(), U.pdir(px, py, ex2, ey2))
+		dmg(sim, e, hit_amount, U.pdir(px, py, ex2, ey2))
 		if H.hp[e] > 0.0:
 			shock(H, e, shock_steps)
 		px = ex2

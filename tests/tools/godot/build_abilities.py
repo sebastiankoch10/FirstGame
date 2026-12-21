@@ -157,6 +157,23 @@ def cfg_tables():
     return out
 
 
+def choice_rows(text, func):
+    """`D[$ "401"]=[[key A, name A, text A, key B, name B, text B], ...];` of the choice ranks (fmc_form_defs,
+    spell_variant_defs) -> {id: rows of ranks 3, 6 and 9}; the text constants of the function (DMG="...") resolved."""
+    b = body(text, func)
+    consts = dict(re.findall(r'\b([A-Z]{2,})="([^"]*)"', b))
+    out = {}
+    for m in re.finditer(r'D\[\$ "(\d+)"\]=(\[\[.*?\]\]);', b, re.S):
+        src = re.sub(r'"[^"]*"|\b[A-Z]{2,}\b', lambda q: q.group(0) if q.group(0).startswith('"') else json.dumps(consts[q.group(0)]), m.group(2))
+        rows = json.loads(src)
+        if len(rows) != 3 or any(len(r) != 6 for r in rows):
+            sys.exit(f"build_abilities: choice rows of {m.group(1)} in {func}: three rows of six expected")
+        out[m.group(1)] = rows
+    if not out:
+        sys.exit(f"build_abilities: no choice rows in {func}")
+    return out
+
+
 def active_values(d, lv, pw, balance):
     """spell_v2_values of scripts/spell_v2 without talents, equipment and choice ranks."""
     sid = d["id"]
@@ -230,6 +247,9 @@ def main():
         "steel": steel,
         "passive_values": {str(k): {f: to_godot(x) for f, x in v.items()} for k, v in sorted(passive.items())},
         "cfg": cfg_tables(),
+        # choice ranks 3, 6 and 9: rows of the forms (K72) and of the abilities with rows of their own, numbers of fmc_config
+        "choices": {"forms": choice_rows(gml("form_choices"), "fmc_form_defs"), "own": choice_rows(gml("spell_variants"), "spell_variant_defs"),
+                    "cfg": struct(need(r"static c=\{(.*?)\};", body(gml("form_choices"), "fmc_config"), "fmc_config", re.S).group(1))},
         "catalog": entries,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

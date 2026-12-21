@@ -2,7 +2,8 @@ class_name Hud
 extends Control
 ## The HUD of a run after concept B of K75 (docs/Systeme/UI, HUD & Menues.md): the stone plate with the abilities, the
 ## line of experience with the level, the hits of the combo with the charges, the life globe with the lives, the time
-## and the messages. Reads the game logic, never changes it.
+## and the messages; right of the plate the element globe with the seven containers on an arc around it (concept "B
+## Bogen" of K57, hud_orbs_draw). Reads the game logic, never changes it.
 
 const W := 1920.0
 const H := 1080.0
@@ -19,6 +20,12 @@ const GLOBE_X := 574.0
 const GLOBE_Y := 968.0
 const GLOBE_R := 78.0
 const RING_R := 98.0
+const EX := 1346.0                # the element globe (hud_layout ex, ey) and the arc of the containers around it
+const EY := 968.0
+const ARC_R := 128.0
+const ARC_A0 := 158.0
+const ARC_STEP := 31.0
+const ORB_R := 19.0
 
 var sim: Sim
 var toasts: Array = []            # {text, t, col}
@@ -55,6 +62,10 @@ func handle(e: Dictionary) -> void:
 			toast("Weiter! Noch %d Leben" % int(e["lives"]), Ui.UP)
 		"ab_learn":
 			toast(("Neu: %s" % e["title"]) if e["new"] else ("%s Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
+		"orb_grant":
+			toast("Elementkugel: %s" % e["name"], Ui.element_col(e["el"]))
+		"ab_element":
+			toast("%s: %s verknuepft" % [e["title"], AbilityData.element_name(e["el"])], Ui.element_col(e["el"]))
 		"pickup":
 			match e["kind"]:
 				"heal":
@@ -88,6 +99,8 @@ func _draw() -> void:
 		_combo()
 	_plate()
 	_globe()
+	draw_orbs(self, sim, -1, time)
+	_orb_tip()
 	if hint != "":
 		Ui.text(self, Ui.cond(), 28, H - 26, hint, 17, Color(Ui.MUTED, 0.75), 0, 0.6)
 
@@ -246,3 +259,97 @@ func _globe() -> void:
 	# the lives of the run as hearts above the globe
 	for i in Sim.LIVES:
 		Ui.piece(self, "heart_0" if i < sim.lives else "heart_1", GLOBE_X + (i - (Sim.LIVES - 1) * 0.5) * 32.0, GLOBE_Y - RING_R - 24.0)
+
+# ---------------------------------------------------------------- the element containers
+
+## Middle of the container of element el on the arc.
+static func orb_pos(el: int) -> Vector2:
+	var a := deg_to_rad(ARC_A0 - el * ARC_STEP)
+	return Vector2(EX + cos(a) * ARC_R, EY - sin(a) * ARC_R)
+
+## The container under a point of the 1920 x 1080 surface, -1 for none.
+static func orb_at(p: Vector2) -> int:
+	for el in Elements.COUNT:
+		if p.distance_to(orb_pos(el)) <= ORB_R + 5.0:
+			return el
+	return -1
+
+## The element globe and the seven containers (hud_orbs_draw). held: the element out in the drag menu (an empty socket).
+## The globe shows the particles of this run until the account of the save stands (talents, package 4).
+static func draw_orbs(ci: CanvasItem, s: Sim, held: int, t: float) -> void:
+	Ui.piece(ci, "globe_0", EX - 130.0, EY - 130.0, true)
+	Ui.liquid(ci, EX, EY, GLOBE_R, 1.0, Color("2B2140"), Color("1D1630"), 0.0, 0.0)
+	var motes := Ui.tex("motes")
+	for k in 2:
+		var sc := 0.5 if k == 0 else 0.4
+		ci.draw_set_transform(Vector2(EX, EY + (6.0 if k == 0 else 2.0)), deg_to_rad(t * (3.85 if k == 0 else -5.9)), Vector2(sc, sc))
+		ci.draw_texture(motes, -Vector2(motes.get_width(), motes.get_height()) * 0.5, Color(1, 1, 1, 0.9 if k == 0 else 0.55))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	Ui.piece(ci, "globe_1", EX - 130.0, EY - 130.0, true)
+	Ui.text(ci, Ui.serif_b(), EX, EY - 10, _count_text(int(s.progress.xp_earned)), 34, Color("FFF6E2"), 1, 0.9)
+	Ui.text(ci, Ui.serif_b(), EX, EY + 21, "PARTIKEL", 13, Color("CFC0E6"), 1, 0.8)
+	var E: Elements = s.elements
+	for el in Elements.COUNT:
+		var p := orb_pos(el)
+		var n := E.count(el)
+		_orb(ci, el, p, n > 0, E.fill(el), el == held, t, E.pulse[el])
+		if n > 1 and el != held:
+			Ui.text(ci, Ui.serif_b(), p.x + ORB_R + 4.0, p.y + ORB_R - 4.0, str(n), 15, Ui.GOLD_HI, 1, 0.9)
+
+## Thousands set apart, from ten thousand on in k (hud_account_text).
+static func _count_text(n: int) -> String:
+	if n >= 10000:
+		return ("%.1f k" % (n / 1000.0)).replace(".", ",")
+	@warning_ignore("integer_division")
+	return "%d %03d" % [n / 1000, n % 1000] if n >= 1000 else str(n)
+
+## One container (hud_orb_draw): glass, the liquid of its element, its sign; full it glows and four sparks twinkle.
+static func _orb(ci: CanvasItem, el: int, c: Vector2, full: bool, f: float, held: bool, t: float, pulse: float) -> void:
+	var R: Array = AbilityData.ramp(el)
+	var col: Color = R[2]
+	var deep: Color = (R[3] as Color).lerp(Color.BLACK, 0.45)
+	if full and not held:
+		var a := 0.3 + 0.12 * sin(t * 3.85) + 0.3 * pulse
+		for k in 4:
+			ci.draw_circle(c, 25.0 - k * 3.0, Color(col, a * 0.22))
+	Ui.piece(ci, "phial_0", c.x, c.y)
+	if held:
+		for k in 8:
+			var a0 := -TAU * k / 8.0
+			ci.draw_arc(c, ORB_R - 3.0, a0 - TAU / 16.0, a0, 6, col, 1.6, true)
+		return
+	if full or f > 0.0:
+		Ui.liquid(ci, c.x, c.y, ORB_R, 1.0 if full else f, deep.lerp(col, 0.35), deep, 0.0, 0.0)
+	if full:
+		ci.draw_arc(c, ORB_R, 0.0, TAU, 40, col, 2.0, true)
+	var lit := full or f > 0.0
+	var sign := Ui.tex("elem_%d" % el)
+	if lit:
+		ci.draw_texture_rect(sign, Rect2(c.x - 10.5, c.y - 9.5, 21, 21), false, Color(0, 0, 0, 0.7))
+	ci.draw_texture_rect(sign, Rect2(c.x - 10, c.y - 10, 20, 20), false, ((R[1] as Color) if full else col) if lit else Color(Color("8F8778"), 0.32))
+	Ui.piece(ci, "phial_1", c.x, c.y)
+	if full:
+		for k in 4:
+			var a := deg_to_rad(45.0 + k * 90.0)
+			var tw := 0.5 + 0.5 * sin(t * 7.1 + k * 1.57)
+			Ui.diamond(ci, c.x + cos(a) * (ORB_R + 9.0), c.y - sin(a) * (ORB_R + 9.0), 1.5 + 1.5 * tw, Color(R[0], 0.5 + 0.5 * tw), Color(R[0], 0.0))
+
+## The pointer over a container: its name and what a click does (hud_orb_tip).
+func _orb_tip() -> void:
+	if sim.paused():
+		return
+	var el := orb_at(get_local_mouse_position())
+	if el < 0:
+		return
+	var n: int = sim.elements.count(el)
+	var txt: String = AbilityData.element_name(el) + (": %d %s - Klick oder E zum Einsetzen" % [n, "Aufladung" if n == 1 else "Aufladungen"] if n > 0 else ": leer")
+	var w := Ui.text_w(Ui.sans(), txt, 18) + 28.0
+	var p := orb_pos(el)
+	var x1 := minf(W - 12.0, p.x + w * 0.5)
+	var y1 := p.y - ORB_R - 12.0
+	var r := Rect2(x1 - w, y1 - 34.0, w, 34.0)
+	draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0, 0, 0, 0.5))
+	draw_rect(r, Color(Color("0F0C11"), 0.94))
+	draw_rect(r, Color(AbilityData.ramp(el)[2], 0.9), false, 1.0)
+	Ui.text(self, Ui.sans(), r.get_center().x, r.get_center().y, txt, 18, Color("F3EAD8"), 1, 0.5)
+

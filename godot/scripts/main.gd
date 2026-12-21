@@ -7,7 +7,8 @@ extends Node3D
 ## frames_on=<event,event> (pictures only from such an event on, for frames_after=N steps; frames_min=N: only when N
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
-## quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
+## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
+## marks a place), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
 ## pictures per second every two seconds).
 
 const STAGE := "res://assets/world/schrein/stage.json"
@@ -32,6 +33,7 @@ var _on_events: Array = []        # frames_on: the events that start a row of pi
 var _frames_until := -1
 var _moment_step := 0
 var _takes_left := 1
+var _choose: Array = []           # choose=: the cards recordings take in the open windows
 var _skip_left := 0
 var _beat := 0.0
 var _perf_t := 0.0
@@ -70,9 +72,15 @@ func _ready() -> void:
 		sim.hero.apply_level(sim.progress.level)
 		sim.hero.hp = sim.hero.max_hp
 	sim.abilities.start_with(sim, opt.get("build", ""), int(opt.get("rank", "0")))
+	if opt.has("orbs"):
+		for e in String(opt["orbs"]).split(","):
+			sim.elements.grant(sim, int(e))
+		sim.take_events()
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")
+	if opt.has("choose"):
+		_choose = Array(String(opt["choose"]).split(","))
 	add_child(world)
 	world.setup(sim)
 	add_child(rig)
@@ -107,7 +115,7 @@ func _input_state() -> Dictionary:
 		return bot.input(sim)
 	var mx := Input.get_axis("ui_left", "ui_right") + (1.0 if Input.is_physical_key_pressed(KEY_D) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_A) else 0.0)
 	var my := Input.get_axis("ui_up", "ui_down") + (1.0 if Input.is_physical_key_pressed(KEY_S) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_W) else 0.0)
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and mx == 0.0 and my == 0.0 and not screens.open():
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and mx == 0.0 and my == 0.0 and not screens.open() and not screens.mouse_guard:
 		var p := rig.ground_point(get_viewport().get_mouse_position(), sim.map.floor_h(sim.hero.x, sim.hero.y) / U.UNITS_PER_M)
 		if U.pdist(sim.hero.x, sim.hero.y, p.x, p.y) > 6.0:
 			mx = p.x - sim.hero.x
@@ -118,17 +126,32 @@ func _input_state() -> Dictionary:
 	var space := Input.is_physical_key_pressed(KEY_SPACE)
 	var jump := space and not _space_was
 	_space_was = space
-	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "reroll": screens.take_reroll(), "confirm": screens.take_confirm()}
+	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "reroll": screens.take_reroll(), "confirm": screens.take_confirm(), "link": screens.take_link()}
+
+## The card of the open choice that recordings name (choose=): by ability id or by change "a"/"b"; else the first.
+func _card_of(want: String) -> int:
+	var cards: Array = sim.progress.choice
+	for k in cards.size():
+		if str(cards[k]["id"]) == want or cards[k].get("variant", "") == want:
+			return k
+	return 0
 
 func _physics_process(_dt: float) -> void:
-	if screens.paused:
+	if screens.paused or screens.holding():
+		return
+	if opt.has("element_at") and steps == int(opt["element_at"]):
+		steps += 1
+		screens.open_element(-1, false, int(opt.get("element_slot", "-1")))
 		return
 	if opt.has("pause_at") and steps == int(opt["pause_at"]):
 		steps += 1
 		screens.paused = true
 		return
 	for n in speed:
-		sim.step(_input_state())
+		var inp := _input_state()
+		if not _choose.is_empty() and not sim.progress.choice.is_empty() and sim.progress.choice_age >= 0.6:
+			inp["choose"] = _card_of(_choose.pop_front())
+		sim.step(inp)
 		steps += 1
 		for e in sim.take_events():
 			if e["t"] == "enemy_death" and not e.get("eaten", false):

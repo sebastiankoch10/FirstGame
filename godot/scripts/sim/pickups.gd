@@ -3,8 +3,9 @@ extends RefCounted
 ## What the fallen leave beside experience (run_pickups of the GameMaker version): rarely a healing potion, a bomb or
 ## a magnet; an elite always leaves something. The potion heals a quarter of her life, the bomb fells every ordinary
 ## enemy in the picture and takes a quarter of an elite's life, the magnet pulls every particle of experience to her.
-## Own random numbers, so the stream of the run stays as it is. The chest of the original (a free choice, at most once
-## a minute from an elite) comes with the abilities in package 2: until then that elite leaves nothing.
+## Own random numbers, so the stream of the run stays as it is. An elite leaves a chest at most once a minute: touched,
+## it opens a free choice like a level-up (ObjectChest, handle_chest_selection). An element orb (Elements) lies here
+## too: touched, it gives its container a charge.
 
 const HEAL_CHANCE := 0.0025
 const BOMB_CHANCE := 0.0012
@@ -19,7 +20,7 @@ var list: Array = []              # {kind, x, y, id}
 var rng_state := 1
 var last := {"heal": -1000.0, "bomb": -1000.0, "magnet": -1000.0, "chest": -1000.0}
 var dropped := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0}
-var taken := {"heal": 0, "bomb": 0, "magnet": 0}
+var taken := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0, "orb": 0}
 var bomb_hits := 0
 var next_id := 1
 
@@ -37,8 +38,7 @@ func drop(sim, x: float, y: float, elite: bool) -> void:
 	var t: float = sim.time
 	if elite:
 		if t - float(last["chest"]) >= float(GAP["chest"]):
-			last["chest"] = t
-			dropped["chest"] += 1
+			place(sim, "chest", x, y, true)
 			return
 		var r := _random()
 		place(sim, "heal" if r < 0.4 else ("bomb" if r < 0.75 else "magnet"), x, y, true)
@@ -54,8 +54,8 @@ func drop(sim, x: float, y: float, elite: bool) -> void:
 	if kind != "" and t - float(last[kind]) >= float(GAP[kind]):
 		place(sim, kind, x, y)
 
-## Places a pickup; at most three potions or bombs lie at once unless forced.
-func place(sim, kind: String, x: float, y: float, forced: bool = false) -> bool:
+## Places a pickup; at most three potions or bombs lie at once unless forced. `more` adds fields (the element of an orb).
+func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Dictionary = {}) -> bool:
 	if (kind == "heal" or kind == "bomb") and not forced:
 		var same := 0
 		for p in list:
@@ -64,11 +64,14 @@ func place(sim, kind: String, x: float, y: float, forced: bool = false) -> bool:
 		if same >= MAX_EACH:
 			return false
 	var play: Rect2 = sim.map.play
-	list.append({"kind": kind, "x": clampf(x, play.position.x + 32.0, play.end.x - 32.0), "y": clampf(y, play.position.y + 32.0, play.end.y - 32.0), "id": next_id})
+	var p := {"kind": kind, "x": clampf(x, play.position.x + 32.0, play.end.x - 32.0), "y": clampf(y, play.position.y + 32.0, play.end.y - 32.0), "id": next_id}
+	p.merge(more)
+	list.append(p)
 	next_id += 1
-	last[kind] = sim.time
-	dropped[kind] += 1
-	sim.emit({"t": "pickup_drop", "kind": kind, "x": x, "y": y})
+	if kind != "orb":
+		last[kind] = sim.time
+		dropped[kind] += 1
+	sim.emit({"t": "pickup_drop", "kind": kind, "x": p["x"], "y": p["y"], "el": int(p.get("el", -1))})
 	return true
 
 func step(sim) -> void:
@@ -77,6 +80,9 @@ func step(sim) -> void:
 	while i >= 0:
 		var p: Dictionary = list[i]
 		if U.pdist(p["x"], p["y"], hero.x, hero.y - 6.0) <= RADIUS:
+			if p["kind"] == "chest" and not sim.progress.choice.is_empty():
+				i -= 1
+				continue
 			list.remove_at(i)
 			_take(sim, p)
 		i -= 1
@@ -107,4 +113,8 @@ func _take(sim, p: Dictionary) -> void:
 			bomb_hits += int(amount)
 		"magnet":
 			sim.progress.magnet()
-	sim.emit({"t": "pickup", "kind": kind, "x": hero.x, "y": hero.y, "amount": amount})
+		"orb":
+			sim.elements.grant(sim, int(p["el"]))
+		"chest":
+			sim.progress.open_choice(sim, "chest")
+	sim.emit({"t": "pickup", "kind": kind, "x": hero.x, "y": hero.y, "amount": amount, "el": int(p.get("el", -1))})

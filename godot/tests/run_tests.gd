@@ -78,9 +78,13 @@ func _init() -> void:
 		test_combos()
 		test_counter()
 		test_progress()
+		Form.rules_test = true      # the rule checks of the forms measure without choice ranks (fmc_rules_test)
 		load("res://tests/ability_tests.gd").new().run_all(self)
 		load("res://tests/form_tests.gd").new().run_all(self)
 		load("res://tests/passive_tests.gd").new().run_all(self)
+		Form.rules_test = false
+		load("res://tests/element_tests.gd").new().run_all(self)
+		load("res://tests/choice_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()
@@ -870,9 +874,9 @@ func test_pickups() -> void:
 		s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, false)
 	check("pickup: the first of each kind falls among 4000 kills, then a pause", s.pickups.dropped["heal"] == 1 and s.pickups.dropped["bomb"] == 1 and s.pickups.dropped["magnet"] == 1, str(s.pickups.dropped))
 	s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, true)
-	check("pickup: the first elite of a minute would leave the chest (package 2)", s.pickups.dropped["chest"] == 1 and s.pickups.list.size() == 3)
+	check("pickup: the first elite of a minute leaves the chest", s.pickups.dropped["chest"] == 1 and s.pickups.list.size() == 4 and s.pickups.list[3]["kind"] == "chest")
 	s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, true)
-	check("pickup: the next elite always leaves something", s.pickups.list.size() == 4)
+	check("pickup: the next elite always leaves something", s.pickups.list.size() == 5)
 
 func test_run_end() -> void:
 	var s := quiet()
@@ -965,8 +969,11 @@ func test_whole_run() -> void:
 	check("whole run: elites came and fell", s.horde.elite_index >= 30 and s.elite_kills >= 1, "made %d killed %d" % [s.horde.elite_index, s.elite_kills])
 	check("whole run: horde events and swarms came", s.population.events_fired >= 15 and s.population.swarms_fired >= 10, "%d / %d" % [s.population.events_fired, s.population.swarms_fired])
 	check("whole run: the finale was played", max_k == 9 or s.progress.level < 10, "highest hit %d at level %d" % [max_k, s.progress.level])
-	check("whole run: all six abilities were learned and reached rank 9", s.abilities.active.size() == 3 and s.abilities.passive.size() == 3
+	check("whole run: six abilities of the fifteen forms were learned and reached rank 9", s.abilities.active.size() == 3 and s.abilities.passive.size() == 3
 		and (s.abilities.active + s.abilities.passive).all(func(f): return f.rank == 9), _build(s))
+	check("whole run: the five orbs fell, were picked up and gave abilities their element", s.elements.granted == 5 and s.elements.spent == 5
+		and (s.abilities.active + s.abilities.passive).filter(func(f): return f.el >= 0).size() == 5, "granted %d spent %d, %s" % [s.elements.granted, s.elements.spent, _build(s)])
+	check("whole run: elites left chests and she opened them", s.pickups.dropped["chest"] >= 5 and s.pickups.taken["chest"] >= 3, "%d dropped, %d taken" % [s.pickups.dropped["chest"], s.pickups.taken["chest"]])
 	# inflow and events stop at 300; only the helpers a caller elite calls come on top (as in the original)
 	check("whole run: the horde stays at its cap (300, plus the helpers of callers), never more than 300 shots",
 		peak <= 300 + 3 * Horde.CALL_MAX and peak_shots <= 300, "%d / %d" % [peak, peak_shots])

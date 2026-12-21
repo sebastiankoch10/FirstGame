@@ -313,6 +313,30 @@ func handle(e: Dictionary) -> void:
 					if enabled:
 						glow(p, Color(0.38, 0.94, 0.9), 5.0, 0.3, 1.6, 0.25)
 						ring(e["x"], e["y"], 400.0, 30.0, 0.35, Color(0.38, 0.94, 0.9), 2.0, 0.03)
+				"orb":
+					# an element orb: its container gets a charge (element_orb_grant plays spell_upgrade)
+					var oc: Color = AbilityData.ramp(int(e["el"]))[1]
+					audio.play("spell_upgrade", 0.9)
+					if enabled:
+						glow(p, oc, 6.0, 0.4, 1.8, 0.25)
+						flash(p, oc, 7.0, 8.0, 0.35)
+						ring(e["x"], e["y"], 8.0, 90.0, 0.4, oc, 2.4, 0.05)
+				"chest":
+					audio.play("spell_select", 0.9)
+					if enabled:
+						glow(p, GOLDEN, 6.0, 0.4, 1.8, 0.25)
+						ring(e["x"], e["y"], 8.0, 80.0, 0.4, GOLDEN, 2.4, 0.05)
+		"pickup_drop":
+			if e["kind"] == "orb":
+				# the orb a boss would leave falls with a ring of its element
+				var dc: Color = AbilityData.ramp(int(e["el"]))[1]
+				audio.play("spell_select", 0.7)
+				if enabled:
+					var q := _fig(e["x"], e["y"], 16.0)
+					glow(q, dc, 7.0, 0.5, 2.0, 0.3)
+					ring(e["x"], e["y"], 10.0, 110.0, 0.5, dc, 2.6, 0.04)
+			elif e["kind"] == "chest":
+				audio.play("pickup", 0.8)
 
 ## The blade leaves a path of light. The cut that ends the finale is wider and throws its light over the ground.
 func _swing(e: Dictionary) -> void:

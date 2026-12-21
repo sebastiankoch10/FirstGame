@@ -565,7 +565,7 @@ func _worm_burst(sim, f: Dictionary, C: Dictionary) -> void:
 			ed = dd
 			eat = e
 	if eat >= 0:
-		H.damage(sim, eat, H.hp[eat] * 4.0 + 1.0, kind(), 270.0)
+		dmg(sim, eat, H.hp[eat] * 4.0 + 1.0, 270.0)
 		if H.hp[eat] <= 0.0:
 			H.flags[eat] |= Horde.F_EATEN      # swallowed: no body stays behind
 			H.knock_vx[eat] = 0.0

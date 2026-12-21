@@ -20,7 +20,7 @@ const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9)]      # Shots.FAM
 const AREA_COL := {"frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
-const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9)}
+const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9), "chest": Color(1.0, 0.8, 0.38)}
 
 var sim: Sim
 var hero_batch := FigureBatch.new()
@@ -412,7 +412,8 @@ func _motes() -> void:
 		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(s, s, s)), U.to3(x, y, 0.0) + Vector3(0, ground_m(x, y) + (9.0 + bob) / U.UNITS_PER_M, 0)))
 		mm.set_instance_color(n, XP_COL)
 		n += 1
-	# what the fallen left: a red potion, an orange bomb, a pale blue magnet; each a larger light that breathes
+	# what the fallen left: a red potion, an orange bomb, a pale blue magnet, a golden chest, an element orb in the light
+	# of its element (larger); each a light that breathes
 	for p in sim.pickups.list:
 		if n + 1 >= cap:
 			break
@@ -420,13 +421,15 @@ func _motes() -> void:
 		var qy: float = p["y"]
 		if not view.has_point(Vector2(qx, qy)):
 			continue
-		var col: Color = PICKUP_COL[p["kind"]]
+		var kind: String = p["kind"]
+		var col: Color = AbilityData.ramp(int(p["el"]))[1] if kind == "orb" else PICKUP_COL[kind]
+		var big := 1.7 if kind == "orb" else (1.5 if kind == "chest" else 1.0)
 		var beat := 0.5 + 0.5 * sin(time * 4.0 + int(p["id"]) * 2.1)
-		var at := U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + (14.0 + beat * 3.0) / U.UNITS_PER_M, 0)
-		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (1.25 + 0.2 * beat)), at))
+		var at := U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + (14.0 * big + beat * 3.0) / U.UNITS_PER_M, 0)
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (1.25 + 0.2 * beat) * big), at))
 		mm.set_instance_color(n, Color(col.r, col.g, col.b, 0.35))
 		n += 1
-		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * 0.5), at))
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * 0.5 * big), at))
 		mm.set_instance_color(n, Color(col.r * 1.6, col.g * 1.6, col.b * 1.6, 1.0))
 		n += 1
 	mm.visible_instance_count = n
