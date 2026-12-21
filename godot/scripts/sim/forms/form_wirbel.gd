@@ -29,6 +29,11 @@ var _whirl_t := 0.0               # Klingenwirbel: how long the blades still tur
 var _throw_t := 0.0
 var _whirl_ang := 0.0
 var _finishes := -1               # the combo finishes of her blade seen so far
+var _combos := 0                  # Wirbelsturm: combo finishes while the blades turn (A.combos)
+var _roll_seen := -10.0           # Schleier: the roll seen last, where it began, and whether its cut is still due
+var _veil := false
+var _veil_x := 0.0
+var _veil_y := 0.0
 var _lock := {}                   # enemy id -> until when the blades of the Klingenwirbel pass it (whirl_next)
 
 func rows(power: float, a: int, b: int) -> Array:
@@ -491,6 +496,24 @@ func _reel(sim, f: Dictionary, C: Dictionary) -> void:
 		q["gx"] = f["x"] + U.ldx(20.0, q["a"])
 		q["gy"] = f["y"] + U.ldy(14.0, q["a"])
 
+## Schleier: a roll while the blades turn cuts along her way when it ends (ab3_on_roll, ab3_roll_end).
+func _veil_step(sim) -> void:
+	var hero: Hero = sim.hero
+	if hero.roll_t != _roll_seen:
+		_roll_seen = hero.roll_t
+		if chose("veil") and _whirl_t > 0.0:
+			_veil = true
+			_veil_x = hero.roll_x
+			_veil_y = hero.roll_y
+	if not _veil or hero.dodge_timer > 0.0:
+		return
+	_veil = false
+	var H: Horde = sim.horde
+	var dmg := _blade_dmg(values(sim))
+	for e in seg(H, _veil_x, _veil_y - 10.0, hero.x, hero.y - 10.0, 22.0):
+		hit(sim, e, dmg, U.pdir(_veil_x, _veil_y, hero.x, hero.y))
+	sim.emit(tag("ab_zap", {"x": hero.x, "y": hero.y, "cx": _veil_x, "cy": _veil_y, "r": 0.0}))
+
 ## Gravitationsbrunnen: draws normal enemies in toward its middle and strikes everyone in it every half second.
 func _well(sim, f: Dictionary) -> void:
 	var H: Horde = sim.horde
@@ -563,21 +586,32 @@ func _whirl(sim) -> void:
 	var fin: int = sim.heavy.finishes
 	if _finishes < 0:
 		_finishes = fin
+	# choice ranks (ab3_whirl_radius, ab3_on_combo): wide or tight circle, boomerang, a tornado every third finish
+	var boomerang := chose("boomerang")
+	var throw_s := 0.7 if boomerang else WHIRL_THROW
 	if fin != _finishes:
 		_finishes = fin
 		if _whirl_t > 0.0:
-			_throw_t = WHIRL_THROW
+			_throw_t = throw_s
+			_combos += 1
+			if chose("twister") and _combos % 3 == 0:
+				var near := H.nearest(hero.x, hero.y, 360.0)
+				Fields.add(self, "twister", hero.x, hero.y, 46.0, _blade_dmg(values(sim)), 3.0,
+					{"dir": U.pdir(hero.x, hero.y, H.x[near], H.y[near]) if near >= 0 else 0.0})
+	_veil_step(sim)
 	if _whirl_t <= 0.0:
 		things.clear()
 		return
 	_whirl_t -= U.DT
 	_throw_t = maxf(0.0, _throw_t - U.DT)
-	var r := WHIRL_R
+	var r := 90.0 if chose("wide") else (42.0 if chose("tight") else WHIRL_R)
 	if _throw_t > 0.0:
-		r += sin((1.0 - _throw_t / WHIRL_THROW) * PI) * r * 1.4
-	_whirl_ang += WHIRL_SPIN * U.DT
+		var out := sin((1.0 - _throw_t / throw_s) * PI)
+		r += out * (230.0 if boomerang else r * 1.4)
+	_whirl_ang += (420.0 if chose("tight") else (160.0 if chose("wide") else WHIRL_SPIN)) * U.DT
 	var v := values(sim)
 	var dmg := _blade_dmg(v)
+	var catcher := chose("catcher")
 	for k in 3:
 		var a := _whirl_ang + k * 120.0
 		var bx := hero.x + U.ldx(r, a)
@@ -588,6 +622,9 @@ func _whirl(sim) -> void:
 				continue
 			_lock[eid] = sim.time + WHIRL_LOCK
 			hit(sim, e, dmg, a + 90.0)
+		if catcher:
+			# Geschossfaenger: the blades destroy the shots of normal enemies
+			sim.shots.cut_sector(sim, bx, by, 15.0, 0.0, 360.0)
 	if things.is_empty():
 		add_thing({"x": hero.x, "y": hero.y, "dur": 1.0e6, "look": "ring", "arcs": 3, "arc": 34.0, "rr": r, "sq": 0.75, "rot": 0.0})
 	var t: Dictionary = things[0]

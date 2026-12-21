@@ -51,6 +51,8 @@ static func step(sim, f: Form) -> void:
 				_star(sim, f, t)
 			"pillar":
 				_pillar(sim, t)
+			"twister":
+				_twister(sim, f, t)
 		if t["age"] >= t["dur"]:
 			if not t.get("ended", false):
 				t["ended"] = true
@@ -202,6 +204,25 @@ static func _star(sim, f: Form, t: Dictionary) -> void:
 		f.hit(sim, best, t["dmg"], U.pdir(t["x"], t["y"], H.x[best], H.y[best]))
 		sim.emit(f.tag("ab_zap", {"x": H.x[best], "y": H.y[best], "cx": t["x"], "cy": t["y"], "r": 0.0}))
 
+## The blade tornado of the Klingenwirbel wanders through the enemies (90 units a second toward the nearest within 420 of
+## her), strikes everyone in it every quarter second and shoves normal enemies sideways.
+static func _twister(sim, f: Form, t: Dictionary) -> void:
+	var H: Horde = sim.horde
+	var near := H.nearest(sim.hero.x, sim.hero.y, 420.0)
+	if near >= 0:
+		t["dir"] = U.pdir(t["x"], t["y"], H.x[near], H.y[near])
+	t["x"] += U.ldx(90.0 * U.DT, t["dir"])
+	t["y"] += U.ldy(90.0 * U.DT, t["dir"])
+	if t["age"] < t["next"]:
+		return
+	t["next"] = t["age"] + 0.25
+	for e in Form.around(H, t["x"], t["y"], t["r"]):
+		f.hit(sim, e, t["dmg"], t["dir"])
+		if not Form.boss(H, e):
+			var a := U.pdir(t["x"], t["y"], H.x[e], H.y[e]) + 90.0
+			H.x[e] += U.ldx(6.0, a)
+			H.y[e] += U.ldy(6.0, a)
+
 ## An ice pillar is a wall: an enemy inside one is pushed out (spell_pillars_push).
 static func _pillar(sim, t: Dictionary) -> void:
 	var H: Horde = sim.horde
@@ -215,6 +236,25 @@ static func _pillar(sim, t: Dictionary) -> void:
 			if not sim.map.blocked(nx, ny, Horde.CONTACT_R):
 				H.x[e] = nx
 				H.y[e] = ny
+
+## An enemy marked by the Frostnova or the Frostlanze bursts into shards when it dies: they strike its neighbours
+## (spell_shatter, ObjectMonster Step).
+static func shatter(sim, f: Form) -> void:
+	var H: Horde = sim.horde
+	for k in H.died_ids.size():
+		var eid := H.died_ids[k]
+		if not f.shards.has(eid):
+			continue
+		var s: Array = f.shards[eid]
+		f.shards.erase(eid)
+		if s[0] >= sim.time:
+			var p: Vector2 = H.died[k]
+			var n := f.area(sim, p.x, p.y, 62.0, s[1])
+			sim.emit(f.tag("ab_burst", {"x": p.x, "y": p.y, "radius": 62.0, "dir": 270.0, "shot": 0, "hit": n, "big": false, "dry": sim.map.is_dry(p.x, p.y)}))
+	if f.shards.size() > 400:
+		for eid in f.shards.keys():
+			if f.shards[eid][0] < sim.time:
+				f.shards.erase(eid)
 
 ## What the fields of ability f show: a light on the ground, a ball in the air, a falling stone, a crystal.
 static func pictures(f: Form) -> Array:
@@ -236,6 +276,9 @@ static func pictures(f: Form) -> Array:
 				out.append({"id": t["id"], "x": t["x"], "y": t["y"], "look": "shot", "h": 190.0, "s": 2.6 * k, "lit": 0.6})
 			"pillar":
 				out.append({"id": t["id"], "x": t["x"], "y": t["y"], "look": "rock", "r": 16.0, "k": k})
+			"twister":
+				out.append({"id": t["id"], "x": t["x"], "y": t["y"], "look": "ring", "arcs": 3, "arc": 50.0, "rr": t["r"], "sq": 0.6,
+					"rot": float(t["age"]) * 600.0, "dur": t["dur"], "age": t["age"]})
 			"fall":
 				# what still falls: a stone in the last 0.6 s before it strikes (tech_fx "fall")
 				var P: Array = t["points"]

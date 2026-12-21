@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 18: eigene Wahlränge von Klingenwirbel und Frostlanze
+- `godot/scripts/sim/forms/form_wirbel.gd` (Weiter/Enger Kreis, Bumerang, Geschossfänger, Wirbelsturm, Schleier), `form_strahl.gd` (Frostspitze, Rückkehr, Gletscher, Dreizack, Zersplittern, Eiswand); Tornado in `fields.gd`, Splitter beim Tod für alle Formen (`Form.shards`, `Fields.shatter`).
+- Tests: `choice_tests.gd`; Godot-Logik 581 PASS.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 17: eigene Wahlränge von Sternenfall, Gravitationsbrunnen, Sonnenurteil
 - `godot/scripts/sim/forms/form_regen.gd` (Schauer, Komet, Sternenkreis, Sternenregen, Polarstern), `form_wirbel.gd` (Implosion, Fluch, Zwillingsbrunnen, Schwarzes Loch, Gegenpol), `form_flaeche.gd` (Markierung, Echo, Wandernde Säule, Jüngstes Gericht, Heiliger Boden); `Form.second_target`.
 - Tests: `choice_tests.gd`; Godot-Logik 571 PASS.

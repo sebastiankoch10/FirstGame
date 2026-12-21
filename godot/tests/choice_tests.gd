@@ -20,6 +20,8 @@ func run_all(runner) -> void:
 	test_sternenfall()
 	test_brunnen()
 	test_sonnenurteil()
+	test_klingenwirbel()
+	test_frostlanze()
 
 func test_rows() -> void:
 	T.check("choices: every one of the 15 forms has three choice ranks of two changes", _all_forms_have_rows())
@@ -442,3 +444,81 @@ func test_sonnenurteil() -> void:
 	_cast(s, f)
 	T.run(s, 46)
 	T.check("own choices: Heiliger Boden: a circle of light that heals", _kinds(f) == ["holy"])
+
+func test_klingenwirbel() -> void:
+	var s: Sim = _quiet()
+	var f := s.abilities.give(s, 119, 3)
+	_cast(s, f)
+	T.run(s, 2)
+	T.check("own choices: Weiter Kreis: the blades turn wide", T.near(f.things[0]["rr"], 90.0))
+	s.abilities.set_pick(119, 3, "b")
+	T.run(s, 2)
+	T.check("own choices: Enger Kreis: close round her", T.near(f.things[0]["rr"], 42.0))
+	s = _quiet()
+	f = s.abilities.give(s, 119, 9)
+	_cast(s, f)
+	T.dummy(s, 200, 0, 1.0e9)
+	for k in 3:
+		T.run(s, 5)
+		s.heavy.finishes += 1
+	T.run(s, 2)
+	T.check("own choices: Wirbelsturm: every third combo finish makes a tornado", _kinds(f) == ["twister"], str(_kinds(f)))
+	s = _quiet()
+	f = s.abilities.give(s, 119, 9)
+	s.abilities.set_pick(119, 9, "b")
+	_cast(s, f)
+	var a: int = T.dummy(s, -100, 0)
+	s.hero.roll_t = s.time
+	s.hero.roll_x = s.hero.x - 200.0
+	s.hero.roll_y = s.hero.y
+	s.hero.dodge_timer = 0.0
+	T.run(s, 2)
+	T.check("own choices: Schleier: a roll cuts along her way", s.horde.hp[a] < s.horde.max_hp[a])
+
+func test_frostlanze() -> void:
+	var s: Sim = _quiet()
+	var f := s.abilities.give(s, 123, 3)
+	var a: int = T.dummy(s, 200, 0)
+	_cast(s, f)
+	T.run(s, 20)
+	T.check("own choices: Frostspitze: who it strikes is slowed", s.horde.slow_time[a] > 60.0)
+	s = _quiet()
+	f = s.abilities.give(s, 123, 3)
+	s.abilities.set_pick(123, 3, "b")
+	a = T.dummy(s, 200, 0)
+	var once: float = f.values(s)["damage"]
+	_cast(s, f)
+	T.run(s, 70)
+	T.check("own choices: Rueckkehr: the spear comes back and strikes again", f.things.is_empty() and s.horde.max_hp[a] - s.horde.hp[a] > 1.5 * FormStrahl._lance_dmg(once, 3),
+		str(s.horde.max_hp[a] - s.horde.hp[a]))
+	s = _quiet()
+	f = s.abilities.give(s, 123, 6)
+	T.dummy(s, 200, 0)
+	_cast(s, f)
+	T.run(s, 30)
+	T.check("own choices: Gletscher: the spear leaves a trail of ice", _kinds(f).count("frost") >= 4, str(_kinds(f)))
+	s = _quiet()
+	f = s.abilities.give(s, 123, 6)
+	s.abilities.set_pick(123, 6, "b")
+	T.dummy(s, 200, 0)
+	_cast(s, f)
+	T.check("own choices: Dreizack: three spears in a fan", f.things.size() == 3)
+	s = _quiet()
+	f = s.abilities.give(s, 123, 9)
+	s.abilities.set_pick(123, 9, "b")
+	T.dummy(s, 200, 0)
+	_cast(s, f)
+	T.run(s, 30)
+	T.check("own choices: Eiswand: the spear stands at its end as a wall", _kinds(f).count("pillar") == 4, str(_kinds(f)))
+	s = _quiet()
+	f = s.abilities.give(s, 123, 9)
+	a = T.dummy(s, 200, 0)
+	var aid: int = s.horde.ids[a]
+	var b: int = T.dummy(s, 230, 30)
+	var bid: int = s.horde.ids[b]
+	_cast(s, f)
+	T.run(s, 12)
+	var b0: float = s.horde.hp[s.horde.index_of(bid)]
+	s.horde.damage(s, s.horde.index_of(aid), 1.0e7, 0, 0.0)
+	T.run(s, 3)
+	T.check("own choices: Zersplittern: who it kills bursts into shards", s.horde.hp[s.horde.index_of(bid)] < b0)

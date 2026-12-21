@@ -23,6 +23,7 @@ var next_thing := 1
 var picks := {}
 var heal_t := -9.0                # f_heal: when the last hit healed
 var fields: Array = []            # the small fields of the choice ranks (Fields, spell_fields)
+var shards := {}                  # Splitter, Zersplittern: enemy id -> [second until which it bursts at its death, damage]
 var _flags := {}
 var _flags_rank := -1
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).

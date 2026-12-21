@@ -20,7 +20,6 @@ extends Form
 const MARK_H := 40.0              # the mark of the Strahlenkranz hovers this high over the feet (art pixels)
 const PILLARS_MAX := 18           # spell_pillars_add: at most so many ice pillars stand
 
-var shards := {}                  # Splitter: enemy id -> [second until which it bursts at its death, damage]
 
 func rows(power: float, a: int, b: int) -> Array:
 	var va := values_at(power, a)
@@ -184,28 +183,7 @@ func _variants(sim, rad: float, damage: float, hold: float) -> void:
 					break
 			n -= 1
 
-## A frozen enemy of the nova bursts into shards when it dies: they strike its neighbours (spell_shatter).
-func _shatter(sim) -> void:
-	if shards.is_empty():
-		return
-	var H: Horde = sim.horde
-	for k in H.died_ids.size():
-		var eid := H.died_ids[k]
-		if not shards.has(eid):
-			continue
-		var s: Array = shards[eid]
-		shards.erase(eid)
-		if s[0] >= sim.time:
-			var p: Vector2 = H.died[k]
-			var n := area(sim, p.x, p.y, 62.0, s[1])
-			sim.emit(tag("ab_burst", {"x": p.x, "y": p.y, "radius": 62.0, "dir": 270.0, "shot": 0, "hit": n, "big": false, "dry": sim.map.is_dry(p.x, p.y)}))
-	if shards.size() > 400:
-		for eid in shards.keys():
-			if shards[eid][0] < sim.time:
-				shards.erase(eid)
-
 func step(sim) -> void:
-	_shatter(sim)
 	run_things(sim, _move)
 
 func _move(sim, f: Dictionary) -> void:
