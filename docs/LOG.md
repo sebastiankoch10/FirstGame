@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot: Skelette in Bildschirmauflösung
+- Nutzer: „die anderen Skelettmobs [sehen] auch ok aus, mach die einfach auch hd bildschirmauflösend“. `tests/tools/godot/import_assets.py` (`board_frames`, `_resized`, `_bled`) schneidet Späher und Wache aus den gemalten Tafeln in doppelter Größe; `godot/assets/figures/skeleton_scout.*`, `skeleton_guard.*` neu, `skeleton_warrior.*` gelöscht (ungenutzt); `godot/scripts/view/world_view.gd` (ganze Horde gemalt, `HORDE_BLADE` statt `HORDE_PAINTED`), `fx.gd`, `figure_batch.gd`.
+- [[DECISIONS]], [[Kampf & Begegnungen]] „Normale Gegner der Godot-Fassung“, [[Godot-Fassung]], [[Bugs & Ideen]] (Heldin einzige Pixelfigur), [[HANDOFF]].
+- Tests: Godot-Logik 263 PASS, Import PASS, `docs` PASS; eine Aufnahme aus Minute 7 selbst durchgesehen (Größe wie vorher, Kanten sauber); `visual-qa` einmal für beide Figurenänderungen des Tages: Skelette ohne Pixelraster, Kanten sauber, Stand und Größe plausibel (PASS); die dunklen Wachen heben sich im dunklen Wasserhof im Gedränge nur mäßig ab (Risiko, notiert); Samurai in allen 140 Ausschnitten die normale Figur (PASS; das gemeldete Rot ist ihr Trefferblinken). Bewegung und ganzer Lauf NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Godot: Samurai schlägt alle neun Hiebe mit ihrer normalen Figur
 - Nutzer: beim aufgeladenen neunten Hieb „kommt da eine ganz andere Samurai … der normale Sprite soll einfach wie vorher die Drehung machen“. Die Tafeln `combo4` bis `combo10` (Codex 19.12.) sind aus dem Bestand; `godot/scripts/view/world_view.gd` zeigt für jeden Hieb `hit<Bild>` ihrer Figur, `tests/tools/godot/import_assets.py` übernimmt `hit4`, `hit6` bis `hit9`, `godot/assets/figures/samurai.*` neu, `figure_batch.gd` (Kommentar).
 - Regel für alle Klassen in [[Klassen]] 2 „Angriffe zeigen die eigene Figur“, [[DECISIONS]], [[Godot-Fassung]], [[Bugs & Ideen]] (Vorlage GameMaker zeigt die Tafeln noch), [[HANDOFF]].

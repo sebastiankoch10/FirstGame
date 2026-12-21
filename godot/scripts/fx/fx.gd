@@ -155,8 +155,8 @@ func handle(e: Dictionary) -> void:
 			if enabled and crowd("swept") < 8:
 				burst("bone", U.to3(e["x"], e["y"], sim.map.floor_h(e["x"], e["y"]) + 12.0), 0.6)
 		"enemy_swing":
-			# a painted figure strikes in its own picture; the glint belongs to the blade of a skeleton
-			if enabled and not WorldView.HORDE_PAINTED[e["who"]] and crowd("eswing") < 5:
+			# the Laubpavian strikes in its own pictures; the glint belongs to the blade of a skeleton
+			if enabled and WorldView.HORDE_BLADE[e["who"]] and crowd("eswing") < 5:
 				glow(_fig(e["x"] + U.ldx(22.0, e["dir"]), e["y"] + U.ldy(22.0, e["dir"]), 22.0), BLADE_COL, 2.2, 0.12, 0.42, 0.09)
 		"hero_hit":
 			audio.play("player_hit", 0.9)

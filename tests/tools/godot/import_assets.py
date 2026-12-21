@@ -12,6 +12,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -34,9 +35,11 @@ ACTORS = {
                     "jump", "fall", "dive", "slide", "landing"],
         "dirs": DIRS5,
     },
-    "skeleton_warrior": {"prefix": "spr_master_skeleton_warrior_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
-    "skeleton_scout": {"prefix": "spr_master_skeleton_scout_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
-    "skeleton_guard": {"prefix": "spr_master_skeleton_guard_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
+    # the skeletons, cut from their painted boards at the resolution of the screen (user 21.12.2026: "mach die einfach
+    # auch hd bildschirmaufloesend"): one image pixel is one screen pixel, like the Laubpavian. One pose per action
+    # and facing as on the boards (tests/tools/enemies/import_forest_enemies.py reads the same boards for GameMaker).
+    "skeleton_scout": {"board": "scout", "dirs": DIRS8},
+    "skeleton_guard": {"board": "guard", "dirs": DIRS8},
     # the painted Laubpavian, the horde of the sunken temple: eight pictures per pose, one image pixel is one screen pixel
     "baboon": {"prefix": "spr_probe_baboon_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS5},
 }
@@ -75,6 +78,76 @@ def sprite_frames(name):
     return (yy["width"], yy["height"]), (yy["sequence"]["xorigin"], yy["sequence"]["yorigin"]), frames
 
 
+def _resized(a, factor):
+    """RGBA array at another size: colours weighted by their cover, so no dark seam grows at the edge."""
+    f = a.astype(np.float64) / 255.0
+    pre = np.dstack([f[..., :3] * f[..., 3:4], f[..., 3:4]])
+    w, h = max(1, round(a.shape[1] * factor)), max(1, round(a.shape[0] * factor))
+    chans = [np.asarray(Image.fromarray(pre[..., i].astype(np.float32), "F").resize((w, h), Image.LANCZOS)) for i in range(4)]
+    al = np.clip(chans[3], 0.0, 1.0)
+    rgb = np.dstack(chans[:3]) / np.maximum(al, 1e-4)[..., None]
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., :3] = np.clip(rgb * 255.0, 0, 255).round()
+    out[..., 3] = np.where(al < 0.02, 0, al * 255.0).round()
+    out[out[..., 3] == 0] = 0
+    return out
+
+
+def _bled(a, steps=6):
+    """The colours of the rim drawn out into the transparent surround: a filtered picture then shows no dark edge."""
+    rgb = a[..., :3].astype(np.float64)
+    known = a[..., 3] > 0
+    for _ in range(steps):
+        acc = np.zeros_like(rgb)
+        cnt = np.zeros(known.shape)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            k = np.roll(known, (dy, dx), (0, 1))
+            acc += np.roll(rgb, (dy, dx), (0, 1)) * k[..., None]
+            cnt += k
+        new = ~known & (cnt > 0)
+        rgb[new] = acc[new] / cnt[new][:, None]
+        known |= new
+    out = a.copy()
+    out[..., :3] = np.clip(rgb, 0, 255).round()
+    return out
+
+
+def board_frames(board):
+    """A skeleton from its painted board: key -> frames, all on one canvas, and the canvas with its origin. Every pose
+    stands on its lowest point with the weight of its body over the origin, as in the pixel import; the standing pose
+    is twice the enemy's height in art pixels, so one image pixel is one screen pixel."""
+    sys.path.insert(0, str(ROOT / "tests" / "tools" / "enemies"))
+    import import_forest_enemies as B  # noqa: E402
+    cfg = B.BOARDS[board]
+    cells = B.cut_board(board)
+    factor = 2.0 * cfg["height"] / float(np.median([cells[0][c].shape[0] for c in range(8)]))
+    poses = [[_resized(cells[r][c], factor) for c in range(8)] for r in range(6)]
+    if cfg.get("hit_file"):                                          # the guard's recoil comes from its own board
+        hits = B.cut_row(cfg["hit_file"])
+        hf = 2.0 * cfg["height"] / float(np.median([h.shape[0] for h in hits]))
+        poses[B.ROWS.index("hit")] = [_resized(h, hf) for h in hits]
+    canvas = int(math.ceil(max(max(p.shape[:2]) for row in poses for p in row) / 8) * 8 + 32)
+    org = (canvas // 2, canvas - 12)
+
+    def placed(p):
+        h, w = p.shape[:2]
+        weight = (p[..., 3] > 0).sum(axis=0)
+        cx = float((weight * np.arange(w)).sum() / max(1, weight.sum()))
+        x0, y0 = int(round(org[0] - cx)), org[1] - h
+        out = np.zeros((canvas, canvas, 4), np.uint8)
+        sx, sy, dx, dy = max(0, -x0), max(0, -y0), max(0, x0), max(0, y0)
+        w2, h2 = min(w - sx, canvas - dx), min(h - sy, canvas - dy)
+        out[dy:dy + h2, dx:dx + w2] = p[sy:sy + h2, sx:sx + w2]
+        return Image.fromarray(_bled(out), "RGBA")
+
+    frames = {}
+    for action, rows in B.ACTIONS.items():
+        for c, d in enumerate(cfg["order"]):
+            frames[f"{action}_{d}"] = [placed(poses[B.ROWS.index(rn)][c]) for rn in rows]
+    print(f"figures: {board}: board scaled by {factor:.3f}")
+    return frames, (canvas, canvas), org
+
+
 def import_figures():
     out = OUT / "figures"
     out.mkdir(parents=True, exist_ok=True)
@@ -91,7 +164,13 @@ def import_figures():
             anims[key] = [len(cells), len(frames)]
             cells.extend(frames)
 
-        for action in spec["actions"]:
+        if "board" in spec:
+            frames, cell, origin = board_frames(spec["board"])
+            for action in ["idle", "walk", "attack", "hurt", "death"]:
+                for d in spec["dirs"]:
+                    anims[f"{action}_{d}"] = [len(cells), len(frames[f"{action}_{d}"])]
+                    cells.extend(frames[f"{action}_{d}"])
+        for action in spec.get("actions", []):
             for d in spec["dirs"]:
                 name = f"{spec['prefix']}{action}_{d}"
                 if (ROOT / "sprites" / name).exists():

@@ -7,11 +7,11 @@ extends Node3D
 const BLOB := preload("res://shaders/blob.gdshader")
 const ORB := preload("res://shaders/fx_orb.gdshader")
 const AREA := preload("res://shaders/fx_area.gdshader")
-## The horde of the sunken temple, by role (Horde.K_WARRIOR, K_SCOUT, K_GUARD): the painted Laubpavian is the
-## fighter, scouts and guards are skeletons. Nothing else is a normal enemy (user 21.12.2026). A painted figure is
-## drawn at half size: one image pixel is one screen pixel (PAINT_K in GameMaker).
+## The horde of the sunken temple, by role (Horde.K_WARRIOR, K_SCOUT, K_GUARD): the Laubpavian is the fighter,
+## scouts and guards are skeletons. Nothing else is a normal enemy (user 21.12.2026). All of them are painted figures
+## at the resolution of the screen, drawn at half size: one image pixel is one screen pixel (PAINT_K in GameMaker).
 const HORDE_FIGURE := ["baboon", "skeleton_scout", "skeleton_guard"]
-const HORDE_PAINTED := [true, false, false]
+const HORDE_BLADE := [false, true, true]      # whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures)
 const KIND_CAP := [320, 320, 160]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5]
@@ -61,10 +61,7 @@ func setup(s: Sim) -> void:
 	hero_batch.setup("samurai", 10)
 	for k in HORDE_FIGURE.size():
 		var b := FigureBatch.new()
-		if HORDE_PAINTED[k]:
-			b.setup(HORDE_FIGURE[k], KIND_CAP[k], FigureBatch.PAINTED, 0.5)
-		else:
-			b.setup(HORDE_FIGURE[k], KIND_CAP[k])
+		b.setup(HORDE_FIGURE[k], KIND_CAP[k], FigureBatch.PAINTED, 0.5)
 		batches.append(b)
 		tables.append(b.table(ACTIONS))
 		add_child(b)

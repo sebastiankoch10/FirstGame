@@ -1,6 +1,7 @@
 class_name FigureBatch
 extends MultiMeshInstance3D
-## Draws all figures of one kind in one go (hero: one entry; horde: one batch per enemy kind).
+## Draws all figures of one kind in one go (hero: one entry; horde: one batch per enemy kind). The hero and the
+## small creatures are pixel figures (SHADER), the horde is painted at the resolution of the screen (PAINTED).
 ## The picture of every figure is a cell of the atlas written by tests/tools/godot/import_assets.py.
 
 const SHADER := preload("res://shaders/figure.gdshader")

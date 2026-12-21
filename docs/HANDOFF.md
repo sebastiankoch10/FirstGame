@@ -19,7 +19,7 @@ agent: Claude
 - **Tests (21.12.):** Godot-Logik 263 PASS, Import PASS, ganzer Lauf von 30 Minuten 7 PASS (`run_tests.gd -- long`, alle sechs erreichen Rang 9), `docs` PASS. `visual-qa` einmal: Elemente unterscheidbar; Frostnova Rang 6 zu flächig und Fackel der Glutmotte zu hell (beide danach gedämpft, nicht erneut geprüft); Bodenlicht schneidet an Mauern hart ab (offen). Messung der fünf Regeln und GameMaker-Suiten NOT RUN.
 - **Aufnahmen:** `run.py shot | record | frames` und `record_abilities.py` laufen im Hintergrund ohne Fokus. Godot für Tests nie direkt mit sichtbarem Fenster starten.
 - **Samurai (Nutzer 21.12.):** Alle neun Hiebe und das Aufladen zeigen ihre normale Figur; die anders gezeichneten Tafeln `combo4` bis `combo10` sind aus Godot entfernt. Regel für alle Klassen: nie eine zweite Figur für einen Angriff ([[Klassen]] 2). Die Vorlage GameMaker zeigt die Tafeln noch (nur auf Auftrag).
-- **Horde (Nutzer 21.12.):** nur noch Laubpavian (Krieger) und Skelette (Späher, Wächter); Fee, Schlange, Irrlichter entfernt. Verdeckte Heldin als blassblauer Schattenriss. Beides im Spiel nicht abgenommen.
+- **Horde (Nutzer 21.12.):** nur noch Laubpavian (Krieger) und Skelette (Späher, Wächter); Fee, Schlange, Irrlichter entfernt. Die Skelette sind seit 21.12. wie der Pavian gemalt in Bildschirmauflösung; die Heldin ist die einzige Pixelfigur ([[Bugs & Ideen]]). Verdeckte Heldin als blassblauer Schattenriss. Beides im Spiel nicht abgenommen.
 - **Offen:** [[Bugs & Ideen]] „K81 Godot, offen nach Paket 2 Teil 1“ und „… nach Paket 1“.
 
 ## GameMaker (Vorlage, unverändert spielbar)
