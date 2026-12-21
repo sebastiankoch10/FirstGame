@@ -20,7 +20,7 @@ var horde := Horde.new()
 var heavy := Heavy.new()
 var abilities := Abilities.new()
 var shots := Shots.new()
-var zones := Zones.new()
+var hazards := Hazards.new()
 var population := Population.new()
 var progress := Progress.new()
 var pickups := Pickups.new()
@@ -120,7 +120,7 @@ func step(inp: Dictionary) -> void:
 		reactions.step(self)
 		horde.step(self)
 		shots.step(self)
-		zones.step(self)
+		hazards.step(self)
 		population.step(self)
 		progress.step(self)
 		pickups.step(self)
@@ -134,7 +134,7 @@ func step(inp: Dictionary) -> void:
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)],
 		["heavy", func(): heavy.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
-		["shots", func(): shots.step(self)], ["zones", func(): zones.step(self)], ["population", func(): population.step(self)],
+		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self); elements.step(self)]]
 	for p in parts:
 		var t0 := Time.get_ticks_usec()
@@ -173,13 +173,15 @@ func _revive() -> void:
 			horde.drop(i)
 		i -= 1
 	shots.clear()
-	zones.clear()
+	hazards.clear()
+	hero.root_time = 0.0
+	hero.poison_time = 0.0
 	emit({"t": "revive", "x": hero.x, "y": hero.y, "lives": lives})
 
 ## A number that changes with every difference in the state: two runs with the same seed must agree.
 func state_hash() -> int:
 	var h := hash([tick, kills, snappedf(hero.x, 0.001), snappedf(hero.y, 0.001), snappedf(hero.hp, 0.001), horde.count, shots.n,
-		progress.level, snappedf(progress.xp, 0.001), lives, zones.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state(), reactions.state()])
+		progress.level, snappedf(progress.xp, 0.001), lives, hazards.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state(), reactions.state()])
 	for i in horde.count:
 		h = hash([h, snappedf(horde.x[i], 0.001), snappedf(horde.y[i], 0.001), snappedf(horde.hp[i], 0.001)])
 	return h

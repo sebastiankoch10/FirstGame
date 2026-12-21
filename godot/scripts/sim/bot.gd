@@ -65,9 +65,8 @@ func input(sim: Sim) -> Dictionary:
 			if int(S["stage"]) == 0 and float(S["t"]) >= float(S["wind"]) - 0.12 and U.pdist(S["x"], S["y"], hero.x, hero.y) <= float(S["r"]) + 14.0:
 				away = U.pdir(hero.x, hero.y, S["x"], S["y"])       # through the blow: a perfect dodge
 		if away < 0.0:
-			for z in sim.zones.list:
-				var left: float = float(z["warning"]) - float(z["age"])
-				if z["hit_once"] and left < 0.14 and left > -0.05 and U.pdist(z["x"], z["y"], hero.x, hero.y - 10.0) <= float(z["r"]) + 6.0:
+			for z in sim.hazards.list:
+				if z["hit_once"] and Hazards.threatens(z, hero.x, hero.y, 0.14, 6.0) and float(z["warning"]) - float(z["age"]) > -0.05:
 					away = U.pdir(z["x"], z["y"] + 10.0, hero.x, hero.y) if U.pdist(z["x"], z["y"] + 10.0, hero.x, hero.y) > 4.0 else hero.facing
 		# pressed by a crowd: roll on toward the next place
 		if away < 0.0 and hero.hp < hero.max_hp * 0.75 and sim.horde.in_radius(hero.x, hero.y, 40.0).size() >= 4:

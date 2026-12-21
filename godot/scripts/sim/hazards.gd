@@ -1,0 +1,289 @@
+class_name Hazards
+extends RefCounted
+## The shared building blocks of every boss and miniboss attack and of the elites' areas (Technische Architektur 8,
+## user 21.12.2026; bv2_hazard, bv2_hazards_step, bv2_hazard_hit, bv2_player_status and telegraph_contains of the
+## GameMaker version). One clock per owner drives warning, active time and end, so warning and hit stay in step; the
+## block owns the hit test, the warning, the active time and the end. An owner decides only its script, its numbers and
+## its look ("kind" names the attack for the picture, "el" its element as in FxAbilities.EL_NAMES, -1 none).
+## Shapes: circle, ring, cone, line (from its start along its angle), cross (two lines through its middle), area (a
+## rectangle around its middle), tower (stand in it when it fires, or the whole field hurts), gaze (look away when it
+## fires), mark (follows the hero while it warns, then stays where she was), push (throws her from its middle, with
+## r = 0 across the whole field). Every shape may also carry a push, a root, poison, a gap that turns, a radius that
+## grows while it is active (an expanding ring), a wave that travels along its angle and a core that hits first.
+## Areas test the feet (10 above them, as in the GameMaker version); a jump does not save from them.
+
+const CAP := 128
+const LINGER := 0.35              # it stays in the list this long after its end (the picture fades)
+const INTERVAL := 0.45            # a lasting area hits again after this
+const FEET := 10.0
+const GAZE_HALF := 90.0           # she looks at a gaze while her facing lies within this of the line to it
+const ROOT_PACE := 0.25           # rooted she walks at a quarter of her pace
+const POISON_SHARE := 0.15        # poison takes this share of the hit per second, in two ticks a second
+
+var list: Array = []
+var next_id := 1
+var _clock := {}                  # owner -> seconds of its clock; owner 0 is the run and runs with every step
+
+func clear() -> void:
+	list.clear()
+
+func clock(owner: int) -> float:
+	return float(_clock.get(owner, 0.0))
+
+## The owner's clock runs on (a boss calls this in its own step; it stands while the boss stands).
+func advance(owner: int, dt: float) -> void:
+	_clock[owner] = clock(owner) + dt
+
+## Everything of an owner ends at once (its death, a phase that breaks off).
+func drop_owner(owner: int) -> void:
+	for i in range(list.size() - 1, -1, -1):
+		if int(list[i]["owner"]) == owner:
+			list.remove_at(i)
+	_clock.erase(owner)
+
+func count_of(owner: int, kind: String = "") -> int:
+	var n := 0
+	for h in list:
+		if int(h["owner"]) == owner and (kind == "" or h["kind"] == kind):
+			n += 1
+	return n
+
+# ---------------------------------------------------------------- making
+
+## The common part (bv2_hazard). floor_share < 0: a single blow of a boss takes at least Hero.HURT_BOSS of her life,
+## everything else has no least share. o: further fields (push, root, poison, gap_w, gap_a, spin, grow_from, grow_to,
+## band, wave, lock, quiet, lead, core_r, core_t, follow, el, interval, hit_once, ...).
+func add(owner: int, shape: String, kind: String, x: float, y: float, warning: float, active: float, damage: float,
+		floor_share: float, name: String, o: Dictionary = {}) -> Dictionary:
+	var h := {"id": next_id, "owner": owner, "shape": shape, "kind": kind, "x": x, "y": y, "r": 0.0, "inner": 0.0, "angle": 0.0,
+		"span": 360.0, "width": 48.0, "warning": maxf(0.0, warning), "active": active, "dmg": damage, "floor": floor_share, "name": name,
+		"age": 0.0, "birth": clock(owner), "hit": false, "hit_once": false, "interval": INTERVAL, "next_hit": 0.0, "activated": false,
+		"done": false, "el": -1, "push": 0.0, "root": 0.0, "poison": 0.0, "gap_w": 0.0, "gap_a": 0.0, "spin": 0.0, "grow_from": -1.0,
+		"grow_to": -1.0, "band": 40.0, "sweep_prev": -1.0, "wave": 0.0, "wave_x": x, "wave_y": y, "lock": 0.0, "quiet": false,
+		"lead": -1.0, "core_r": 0.0, "core_t": 0.0, "follow": null, "soaked": false}
+	h.merge(o, true)
+	if h["floor"] < 0.0:
+		h["floor"] = Hero.HURT_BOSS if owner != 0 and h["hit_once"] else 0.0
+	if list.size() >= CAP:
+		h["done"] = true                       # the list is full: the attack is lost, as in the GameMaker version
+		return h
+	next_id += 1
+	list.append(h)
+	return h
+
+## A round area that hits once (bv2_zone).
+func circle(owner: int, kind: String, x: float, y: float, r: float, warning: float, active: float, damage: float,
+		name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "circle", kind, x, y, warning, active, damage, o.get("floor", -1.0), name, _with(o, {"r": r, "hit_once": o.get("hit_once", true)}))
+
+## A ring between inner and outer (bv2_ring); grow_from/grow_to let it run outward or inward while it is active.
+func ring(owner: int, kind: String, x: float, y: float, outer: float, inner: float, warning: float, active: float,
+		damage: float, name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "ring", kind, x, y, warning, active, damage, o.get("floor", -1.0), name, _with(o, {"r": outer, "inner": maxf(0.0, inner), "band": outer - inner}))
+
+## A fan of span degrees around angle (bv2_sector).
+func cone(owner: int, kind: String, x: float, y: float, r: float, angle: float, span: float, warning: float, active: float,
+		damage: float, name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "cone", kind, x, y, warning, active, damage, o.get("floor", -1.0), name, _with(o, {"r": r, "angle": angle, "span": span}))
+
+## A strip from (x, y) to (ex, ey) of the given width (bv2_line).
+func line(owner: int, kind: String, x: float, y: float, ex: float, ey: float, width: float, warning: float, active: float,
+		damage: float, name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "line", kind, x, y, warning, active, damage, o.get("floor", -1.0), name,
+		_with(o, {"r": U.pdist(x, y, ex, ey), "angle": U.pdir(x, y, ex, ey), "width": width}))
+
+## Two strips through (x, y), arm reaches arm from the middle, the first along angle, the second across.
+func cross(owner: int, kind: String, x: float, y: float, arm: float, width: float, angle: float, warning: float, active: float,
+		damage: float, name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "cross", kind, x, y, warning, active, damage, o.get("floor", -1.0), name, _with(o, {"r": arm, "width": width, "angle": angle}))
+
+## A rectangle around (x, y): half its length along angle, its whole width across.
+func area(owner: int, kind: String, x: float, y: float, half_length: float, width: float, angle: float, warning: float,
+		active: float, damage: float, name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "area", kind, x, y, warning, active, damage, o.get("floor", -1.0), name, _with(o, {"r": half_length, "width": width, "angle": angle}))
+
+## A tower: she must stand in it when it fires; if she is outside, the whole field takes the blow.
+func tower(owner: int, kind: String, x: float, y: float, r: float, warning: float, damage: float, name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "tower", kind, x, y, warning, 0.2, damage, o.get("floor", -1.0), name, _with(o, {"r": r, "hit_once": true}))
+
+## A gaze from (x, y): when it fires, she is hit if she looks toward it.
+func gaze(owner: int, kind: String, x: float, y: float, warning: float, damage: float, name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "gaze", kind, x, y, warning, 0.2, damage, o.get("floor", -1.0), name, _with(o, {"hit_once": true}))
+
+## A mark on her: it follows her while it warns, until lock seconds before it fires; then it stays and hits like a circle.
+func mark(owner: int, kind: String, hero: Hero, r: float, warning: float, lock: float, active: float, damage: float,
+		name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "mark", kind, hero.x, hero.y - FEET, warning, active, damage, o.get("floor", -1.0), name,
+		_with(o, {"r": r, "lock": lock, "hit_once": o.get("hit_once", true)}))
+
+## A push from (x, y): throws her strength away from its middle (a negative strength pulls); r = 0 reaches everywhere.
+func push(owner: int, kind: String, x: float, y: float, r: float, strength: float, warning: float, damage: float, name: String,
+		o: Dictionary = {}) -> Dictionary:
+	return add(owner, "push", kind, x, y, warning, 0.2, damage, o.get("floor", 0.0), name, _with(o, {"r": r, "push": strength, "hit_once": true}))
+
+func _with(o: Dictionary, base: Dictionary) -> Dictionary:
+	var d := o.duplicate()
+	for k in base:
+		d[k] = base[k]
+	return d
+
+# ---------------------------------------------------------------- geometry
+
+## Whether a point lies in the shape as it stands now (telegraph_contains; tower, mark and push are circles).
+static func contains(h: Dictionary, px: float, py: float) -> bool:
+	var dx: float = px - float(h["x"])
+	var dy: float = py - float(h["y"])
+	var r: float = h["r"]
+	match String(h["shape"]):
+		"line", "area", "cross":
+			var a: float = h["angle"]
+			var along := dx * U.ldx(1.0, a) + dy * U.ldy(1.0, a)
+			var across := dx * U.ldx(1.0, a + 90.0) + dy * U.ldy(1.0, a + 90.0)
+			var w: float = float(h["width"]) * 0.5
+			if h["shape"] == "line":
+				return along >= 0.0 and along <= r and absf(across) <= w
+			if h["shape"] == "area":
+				return absf(along) <= r and absf(across) <= w
+			return (absf(along) <= r and absf(across) <= w) or (absf(across) <= r and absf(along) <= w)
+		"gaze":
+			return true
+		"push":
+			if r <= 0.0:
+				return true
+	var d := sqrt(dx * dx + dy * dy)
+	if d > r or (h["shape"] == "ring" and d < float(h["inner"])):
+		return false
+	if h["shape"] == "cone":
+		return d < 0.001 or absf(U.adiff(U.pdir(h["x"], h["y"], px, py), h["angle"])) <= float(h["span"]) * 0.5
+	return true
+
+## Whether the shape takes her (bv2_hazard_hit): her feet, the core of an impact, the band an expanding ring swept
+## since the last step, a gap that turns; a gaze takes her while she looks toward it.
+static func hits(h: Dictionary, hero: Hero) -> bool:
+	var px := hero.x
+	var py := hero.y - FEET
+	var since: float = float(h["age"]) - float(h["warning"])
+	if h["core_r"] > 0.0 and since < h["core_t"] and U.pdist(h["x"], h["y"], px, py) < h["core_r"]:
+		return true
+	if h["shape"] == "gaze":
+		return absf(U.adiff(hero.facing, U.pdir(px, py, h["x"], h["y"]))) < GAZE_HALF
+	var inside := contains(h, px, py)
+	if not inside and h["shape"] == "ring" and h["sweep_prev"] >= 0.0:
+		var d := U.pdist(h["x"], h["y"], px, py)
+		var lo := minf(h["sweep_prev"], h["r"]) - (float(h["r"]) - float(h["inner"]))
+		var hi := maxf(h["sweep_prev"], h["r"])
+		inside = d >= lo and d <= hi
+	if not inside:
+		return false
+	if h["gap_w"] > 0.0 and absf(U.adiff(U.pdir(h["x"], h["y"], px, py), gap_angle(h))) < float(h["gap_w"]) * 0.5:
+		return false
+	return true
+
+static func gap_angle(h: Dictionary) -> float:
+	return float(h["gap_a"]) + float(h["spin"]) * maxf(0.0, float(h["age"]) - float(h["warning"]))
+
+## Share of the warning that has run (0..1); 1 while it is active.
+static func progress(h: Dictionary) -> float:
+	return clampf(float(h["age"]) / maxf(0.001, float(h["warning"])), 0.0, 1.0)
+
+static func is_active(h: Dictionary) -> bool:
+	return h["age"] >= h["warning"] and h["age"] < float(h["warning"]) + float(h["active"])
+
+## Whether it will hit her place within the next seconds (the bot and the tests ask this).
+static func threatens(h: Dictionary, px: float, py: float, within: float, pad: float = 0.0) -> bool:
+	var left: float = float(h["warning"]) - float(h["age"])
+	if left > within or float(h["age"]) >= float(h["warning"]) + float(h["active"]) or h["shape"] in ["tower", "gaze", "push"]:
+		return false
+	var g := h.duplicate()
+	g["r"] = float(h["r"]) + pad
+	g["width"] = float(h["width"]) + pad * 2.0
+	g["inner"] = maxf(0.0, float(h["inner"]) - pad)
+	return contains(g, px, py - FEET)
+
+# ---------------------------------------------------------------- one step
+
+func step(sim) -> void:
+	advance(0, U.DT)
+	var hero: Hero = sim.hero
+	var i := list.size() - 1
+	while i >= 0:
+		var h: Dictionary = list[i]
+		var age: float = clock(int(h["owner"])) - float(h["birth"])
+		h["age"] = age
+		var warn: float = h["warning"]
+		var act: float = h["active"]
+		if h["follow"] is Callable:                    # the origin follows a part of the body (bv2_anchor)
+			var p: Vector2 = (h["follow"] as Callable).call()
+			h["x"] = p.x
+			h["y"] = p.y
+		if h["shape"] == "mark" and age < warn - float(h["lock"]):
+			h["x"] = hero.x
+			h["y"] = hero.y - FEET
+		if age >= warn and age < warn + act:
+			var p := clampf((age - warn) / maxf(0.001, act), 0.0, 1.0)
+			if h["grow_from"] >= 0.0 and h["grow_to"] >= 0.0:
+				h["sweep_prev"] = h["r"] if h["activated"] else h["grow_from"]
+				h["r"] = lerpf(h["grow_from"], h["grow_to"], p)
+				h["inner"] = maxf(0.0, float(h["r"]) - float(h["band"]))
+			if h["wave"] > 0.0:
+				h["x"] = float(h["wave_x"]) + U.ldx(p * float(h["wave"]), h["angle"])
+				h["y"] = float(h["wave_y"]) + U.ldy(p * float(h["wave"]), h["angle"])
+			if not h["activated"]:
+				h["activated"] = true
+				_fire(sim, h)
+			if (not h["hit_once"] or not h["hit"]) and age >= h["next_hit"]:
+				_touch(sim, h)
+		if age >= warn + act + LINGER:
+			list.remove_at(i)
+		i -= 1
+
+## The moment it fires: the picture learns of it; a tower is decided now, a push throws now.
+func _fire(sim, h: Dictionary) -> void:
+	var hero: Hero = sim.hero
+	sim.emit({"t": "hz_on", "id": h["id"], "owner": h["owner"], "shape": h["shape"], "kind": h["kind"], "el": h["el"], "x": h["x"],
+		"y": h["y"], "r": h["r"], "angle": h["angle"]})
+	match String(h["shape"]):
+		"tower":
+			h["soaked"] = contains(h, hero.x, hero.y - FEET)
+			h["hit"] = h["soaked"]                     # she stands in it: the tower takes the blow, nothing reaches her
+			if h["soaked"]:
+				sim.emit({"t": "hz_tower", "id": h["id"], "x": h["x"], "y": h["y"], "kind": h["kind"]})
+		"push":
+			if contains(h, hero.x, hero.y - FEET):
+				throw(sim, h["x"], h["y"], h["push"])
+				h["push"] = 0.0                        # the throw is done; a blow of the push is its damage only
+
+## The touch while it is active (the damage part of bv2_hazards_step).
+func _touch(sim, h: Dictionary) -> void:
+	var hero: Hero = sim.hero
+	if h["shape"] == "tower":
+		if h["soaked"]:
+			return
+	elif not hits(h, hero):
+		return
+	if h["dmg"] <= 0.0:
+		return
+	if hero.receive(sim, h["dmg"], h["floor"], h["x"], h["y"], h["name"]):
+		h["hit"] = true
+		h["next_hit"] = float(h["age"]) + float(h["interval"])
+		status(sim, h)
+
+## What a hit leaves on her (bv2_player_status): roots, poison, a push away from its middle.
+func status(sim, h: Dictionary) -> void:
+	var hero: Hero = sim.hero
+	if h["root"] > 0.0:
+		hero.root_time = maxf(hero.root_time, h["root"])
+	if h["poison"] > 0.0:
+		hero.poison_time = maxf(hero.poison_time, h["poison"])
+		hero.poison_dps = maxf(hero.poison_dps, float(h["dmg"]) * POISON_SHARE)
+	if h["push"] != 0.0:
+		throw(sim, h["x"], h["y"], h["push"])
+
+## Throws her strength away from (x, y) at once (a negative strength pulls), stopped by walls and the field.
+static func throw(sim, x: float, y: float, strength: float) -> void:
+	var hero: Hero = sim.hero
+	var a := U.pdir(x, y, hero.x, hero.y)
+	var q: Vector2 = sim.map.resolve(hero.x + U.ldx(strength, a), hero.y + U.ldy(strength, a), Hero.BODY_R)
+	sim.emit({"t": "hz_push", "x": hero.x, "y": hero.y, "tx": q.x, "ty": q.y})
+	hero.x = q.x
+	hero.y = q.y

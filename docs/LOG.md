@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 1: gemeinsame Gefahren-Bausteine
+- `godot/scripts/sim/hazards.gd` (neu, ersetzt `zones.gd`): Kreis, Ring, Kegel, Linie, Kreuz, Fläche, Turm, Blick, Markierung, Rückstoß, eine Uhr je Besitzer, Wurzeln und Gift an der Heldin (`hero.gd`), Eliten nutzen die Bausteine (`horde.gd`, `bot.gd`, `sim.gd`).
+- Bild: `world_view.gd`, `shaders/fx_area.gdshader` (Ring und Streifen dazu), `fx.gd` (`hz_on`). Tests: `godot/tests/hazard_tests.gd` (41 Prüfungen), `run_tests.gd`, `demo_events.gd`.
+
 ### 2026-12-21 · Claude · Samurai-Neuzeichnung zurückgestellt (Wahl C)
 - Nutzer wählt C: Teil 2a wartet auf eine feine Vorlage der Hiebe, des Aufladens und der Kombo-Posen; bis dahin bleibt die Samurai ganz grob. Geändert: `docs/Design/Roadmap & Vertical Slice.md`, `docs/DECISIONS.md`, `docs/HANDOFF.md`, `docs/Bugs & Ideen.md`.
 

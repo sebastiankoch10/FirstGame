@@ -86,6 +86,7 @@ func _init() -> void:
 		load("res://tests/element_tests.gd").new().run_all(self)
 		load("res://tests/choice_tests.gd").new().run_all(self)
 		load("res://tests/reaction_tests.gd").new().run_all(self)
+		load("res://tests/hazard_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()
@@ -618,22 +619,21 @@ func test_foe_heavy() -> void:
 func test_zones() -> void:
 	var s := quiet()
 	var hero := s.hero
-	s.zones.add("test", hero.x, hero.y - 10.0, 50.0, 0.5, 0.25, 20.0, 0.0, "Test")
+	s.hazards.circle(0, "test", hero.x, hero.y - 10.0, 50.0, 0.5, 0.25, 20.0, "Test", {"floor": 0.0})
 	run(s, 28)
 	check("zone: nothing happens during the warning", near(hero.hp, 104.0))
 	run(s, 6)
 	check("zone: it hits once when the warning ends", near(hero.hp, 84.0), "hp %f" % hero.hp)
 	run(s, 60)
-	check("zone: it is gone afterwards", s.zones.list.is_empty() and near(hero.hp, 84.0))
+	check("zone: it is gone afterwards", s.hazards.list.is_empty() and near(hero.hp, 84.0))
 	s = quiet()
 	hero = s.hero
-	s.zones.add("test", hero.x + 80.0, hero.y - 10.0, 50.0, 0.1, 0.25, 20.0, 0.0, "Test")
+	s.hazards.circle(0, "test", hero.x + 80.0, hero.y - 10.0, 50.0, 0.1, 0.25, 20.0, "Test", {"floor": 0.0})
 	run(s, 40)
 	check("zone: outside it nothing hits", near(hero.hp, 104.0))
 	s = quiet()
 	hero = s.hero
-	var z := s.zones.add("test", hero.x, hero.y - 10.0, 50.0, 0.1, 1.6, 10.0, 0.0, "Test")
-	z["hit_once"] = false
+	s.hazards.circle(0, "test", hero.x, hero.y - 10.0, 50.0, 0.1, 1.6, 10.0, "Test", {"floor": 0.0, "hit_once": false, "interval": 0.5})
 	run(s, 110)
 	check("zone: a lasting area hits every half second", near(hero.hp, 104.0 - 40.0, 0.01), "hp %f" % hero.hp)
 
@@ -728,7 +728,7 @@ func test_elites() -> void:
 	H.damage(s, e, 1.0e9, 0, 0.0, true)
 	check("elite: an elite never staggers", H.hit_stun[e] <= 0.0)
 	run(s, 2)
-	check("elite: its death leaves a poison field", s.zones.list.size() == 1 and s.zones.list[0]["kind"] == "toxic" and near(s.zones.list[0]["r"], 85.0) and s.elite_kills == 1)
+	check("elite: its death leaves a poison field", s.hazards.list.size() == 1 and s.hazards.list[0]["kind"] == "toxic" and near(s.hazards.list[0]["r"], 85.0) and s.elite_kills == 1)
 	# the guard halves the damage on its neighbours
 	s = quiet()
 	H = s.horde
@@ -752,7 +752,7 @@ func test_elites() -> void:
 	var tx := s.hero.x
 	var ty := s.hero.y
 	run(s, 3)
-	check("elite: the leap warns at the hero's place", s.zones.list.size() == 1 and s.zones.list[0]["kind"] == "leap" and near(s.zones.list[0]["r"], 70.0) and near(s.zones.list[0]["warning"], 1.4))
+	check("elite: the leap warns at the hero's place", s.hazards.list.size() == 1 and s.hazards.list[0]["kind"] == "leap" and near(s.hazards.list[0]["r"], 70.0) and near(s.hazards.list[0]["warning"], 1.4))
 	run(s, 60, {"mx": 0.0, "my": 1.0})
 	check("elite: it flies after standing half a second", H.lift[l] > 10.0, "lift %f" % H.lift[l])
 	run(s, 22, {"mx": 0.0, "my": 1.0})
@@ -768,7 +768,7 @@ func test_elites() -> void:
 	H.fh_cd[c] = 1000.0
 	run(s, 200)
 	check("elite: the caller summons three every six seconds", H.count == 4, "count %d" % H.count)
-	check("elite: the frost elite leaves a trail of areas", s.zones.list.size() >= 4)
+	check("elite: the frost elite leaves a trail of areas", s.hazards.list.size() >= 4)
 	# an elite fires its patterns in turn
 	s = quiet()
 	H = s.horde

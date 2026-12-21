@@ -31,6 +31,7 @@ const HURT_BLINK := 0.6
 const HURT_NORMAL := 0.07
 const HURT_BULLET := 0.10
 const HURT_HEAVY := 0.25
+const HURT_BOSS := 0.20           # a single blow of a boss (hurt_config().boss_strike)
 # loot_config: ordinary enemies together take at most this share of her life per window
 const CONTACT_INTERVAL := 0.65
 const BURST_SHARE := 0.3
@@ -87,6 +88,11 @@ var attack_timer := 0
 var attack_direction := 270.0
 var attack_sheet := 1
 var weapon_cooldown := 0.0
+# what the areas of the bosses leave on her (bv2_player_status, bv2_status_step)
+var root_time := 0.0
+var poison_time := 0.0
+var poison_dps := 0.0
+var poison_tick := 0.0
 
 func airborne() -> bool:
 	return motion == RISING or motion == FALLING or motion == DIVING
@@ -106,6 +112,7 @@ func step(sim, inp: Dictionary) -> void:
 	slide_iframe = maxf(0.0, slide_iframe - dt)
 	mobility_cooldown = maxf(0.0, mobility_cooldown - dt)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - dt)
+	_status(sim, dt)
 	if hp_trail < hp:
 		hp_trail = hp
 	elif hp_trail > hp:
@@ -158,6 +165,8 @@ func step(sim, inp: Dictionary) -> void:
 	elif motion == GROUNDED:
 		if moving:
 			var amount := MOVE_SPEED * mk * clampf(inp.get("amount", 1.0), 0.0, 1.0)
+			if root_time > 0.0:
+				amount *= Hazards.ROOT_PACE
 			x += U.ldx(amount, dir)
 			y += U.ldy(amount, dir)
 			_horde_block(sim, sx, sy)
@@ -260,6 +269,19 @@ func _horde_block(sim, sx: float, sy: float) -> void:
 				my -= dot * oy
 	x = sx + mx
 	y = sy + my
+
+## Roots wear off; poison takes its share twice a second (bv2_status_step).
+func _status(sim, dt: float) -> void:
+	root_time = maxf(0.0, root_time - dt)
+	if poison_time > 0.0:
+		poison_time = maxf(0.0, poison_time - dt)
+		poison_tick -= dt
+		if poison_tick <= 0.0:
+			receive(sim, poison_dps * 0.5, 0.0, x, y, "Gift")
+			poison_tick = 0.5
+	else:
+		poison_dps = 0.0
+		poison_tick = 0.0
 
 ## What ordinary enemies may still take in the running window (contact_burst_left).
 func burst(sim) -> float:

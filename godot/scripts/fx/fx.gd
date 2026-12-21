@@ -238,7 +238,7 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				ring(e["x"], e["y"], 6.0, 70.0, 0.25, PALE, 2.6, 0.06)
 				glow(_fig(e["x"], e["y"], 30.0), PALE, 5.0, 0.2, 1.0, 0.14)
-		"zone_on":
+		"hz_on":
 			if e["kind"] == "frost":
 				if crowd("frost") < 3:
 					audio.play("e_ice_cast", 0.35)

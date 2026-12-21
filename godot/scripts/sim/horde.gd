@@ -496,9 +496,8 @@ func _deaths(sim) -> void:
 			if elite:
 				var E: Dictionary = elites[ids[i]]
 				if E["ability"] == "toxic":
-					var z: Dictionary = sim.zones.add("toxic", x[i], y[i], TOXIC_RADIUS, TOXIC_WARNING, TOXIC_ACTIVE, dmg[i] * TOXIC_DAMAGE, 0.0, "Giftfeld einer Elite")
-					z["hit_once"] = false
-					z["interval"] = 0.5
+					sim.hazards.circle(0, "toxic", x[i], y[i], TOXIC_RADIUS, TOXIC_WARNING, TOXIC_ACTIVE, dmg[i] * TOXIC_DAMAGE, "Giftfeld einer Elite",
+						{"floor": 0.0, "hit_once": false, "interval": 0.5})
 				sim.freeze(0.06)
 				sim.emit({"t": "elite_death", "x": x[i], "y": y[i]})
 				sim.elite_kills += 1
@@ -854,9 +853,8 @@ func _elite(sim, i: int, dt: float) -> bool:
 		E["frost_t"] -= dt
 		if E["frost_t"] <= 0.0:
 			E["frost_t"] = FROST_EVERY
-			var z: Dictionary = sim.zones.add("frost", x[i], y[i], FROST_RADIUS, FROST_WARNING, FROST_ACTIVE, dmg[i] * FROST_DAMAGE, 0.0, "Frostspur einer Elite")
-			z["hit_once"] = false
-			z["interval"] = 0.5
+			sim.hazards.circle(0, "frost", x[i], y[i], FROST_RADIUS, FROST_WARNING, FROST_ACTIVE, dmg[i] * FROST_DAMAGE, "Frostspur einer Elite",
+				{"floor": 0.0, "hit_once": false, "interval": 0.5, "el": 1})
 	var L = E["leap"]
 	if L == null:
 		# shot patterns in turn, in sight and within 460 (elite_bp_step)
@@ -892,7 +890,7 @@ func _elite(sim, i: int, dt: float) -> bool:
 	var d := U.pdist(x[i], y[i], hero.x, hero.y)
 	if E["timer"] <= 0.0 and d >= LEAP_MIN and d <= LEAP_MAX and visible(i):
 		# the target is fixed when the warning appears; it first winds up where it stands
-		sim.zones.add("leap", hero.x, hero.y, LEAP_RADIUS, LEAP_WINDUP + LEAP_FLIGHT, 0.2, dmg[i] * LEAP_DAMAGE, Hero.HURT_HEAVY, "Sprung einer Elite")
+		sim.hazards.circle(0, "leap", hero.x, hero.y, LEAP_RADIUS, LEAP_WINDUP + LEAP_FLIGHT, 0.2, dmg[i] * LEAP_DAMAGE, "Sprung einer Elite", {"floor": Hero.HURT_HEAVY})
 		E["leap"] = {"sx": x[i], "sy": y[i], "tx": hero.x, "ty": hero.y, "t": -LEAP_WINDUP}
 		sim.emit({"t": "elite_leap", "x": x[i], "y": y[i], "tx": hero.x, "ty": hero.y, "top": 40.0 * scale[i] * BASE_TOP[kind[i]]})
 		return true
