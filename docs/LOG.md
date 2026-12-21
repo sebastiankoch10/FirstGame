@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 11: Form Beschwörung in allen acht Fassungen
+- Neu `godot/scripts/sim/forms/form_beschwoerung.gd` nach `scripts/form_beschwoerung` (Eisenwächter, Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben); `horde.gd` mit Ködern (`lures`, Ziel normaler Gegner statt der Heldin) und `died_ids`; `abilities.gd` kennt die Form.
+- Tests: `godot/tests/form_tests.gd` je Wesen seine Regel; Godot-Logik 419 PASS, Import PASS; Bilder aller acht selbst durchgesehen (Wesen ohne Gestalt, [[Bugs & Ideen]]); `visual-qa` und ganzer Lauf NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 10: Form Welle in allen acht Fassungen
 - Neu `godot/scripts/sim/forms/form_welle.gd` nach `scripts/form_welle` (Doppelwoge, Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt); `abilities.gd` kennt die Form.
 - Bild: `fx_abilities.gd` mit dem Aussehen „front“ (Bogen am Boden mit Gischt, Glut hinter der Flammenwoge, Eisband, Staub der Lawine).

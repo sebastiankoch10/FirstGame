@@ -132,6 +132,10 @@ var curse_by := PackedInt32Array()        # the ability of that curse (fm_reap_s
 var fallen: Array = []
 ## Where every enemy died in the last step (fm_on_death: a fire of the Flaechenbrand spreads there).
 var died: Array = []
+var died_ids := PackedInt32Array()      # and who it was, in the same order (a raven of the Nachtraben)
+## Places normal enemies go for instead of the hero while they are near: Vector3(x, y, reach) (fm_lure_goal: the
+## Eisenwaechter). The abilities set them in their step; the horde uses them in its step and clears them.
+var lures: Array = []
 
 var elites := {}                  # id -> state of an elite (ability, traits, timers, shield)
 var heavies := {}                 # id -> a heavy strike that runs (wind-up, cut, recovery)
@@ -436,15 +440,18 @@ func step(sim) -> void:
 			continue
 		if k > 0:
 			_skeleton(sim, i, dt * k)
+	lures.clear()
 
 ## The fallen leave the list: experience, the death of an elite, the picture of the fall.
 func _deaths(sim) -> void:
 	fallen.clear()
 	died.clear()
+	died_ids.clear()
 	var i := count - 1
 	while i >= 0:
 		if hp[i] <= 0.0:
 			died.append(Vector2(x[i], y[i]))
+			died_ids.append(ids[i])
 			if curse_by[i] != 0 and curse_until[i] >= sim.time:
 				fallen.append({"by": curse_by[i], "x": x[i], "y": y[i]})
 			var elite := flags[i] & F_ELITE != 0
@@ -487,8 +494,17 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 	var px := x[i]
 	var py := y[i]
 	var rad := atan2(py - hy, hx - px)          # the direction to the hero (GameMaker: y grows to the south)
+	var lured := false
+	if not lures.is_empty() and flags[i] & F_ELITE == 0:
+		for g in lures:
+			if absf(px - g.x) < g.z and absf(py - g.y) < g.z and U.pdist(px, py, g.x, g.y) < g.z:
+				rad = atan2(py - g.y, g.x - px)       # an Eisenwaechter: it goes for that instead (spell_enemy_goal)
+				lured = true
+				break
 	# way round the walls (w3_nav_dir): tested every fourth step per enemy; a step of the field holds for ten steps
-	if nav_t[i] > 0.0:
+	if lured:
+		pass
+	elif nav_t[i] > 0.0:
 		nav_t[i] -= k
 		rad = deg_to_rad(nav_dir[i])
 	else:

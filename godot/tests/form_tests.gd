@@ -16,6 +16,7 @@ func run_all(runner) -> void:
 	test_flaeche_own()
 	test_wirbel_own()
 	test_welle_own()
+	test_wesen_own()
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:
@@ -935,3 +936,89 @@ func test_welle_own() -> void:
 	_put(s, 100.0, 0.0, 50000.0)
 	_run(s, 2)
 	T.check("Geisterritt: from rank 6 more warriors", (_acting(s, 686)[0]["riders"] as Array).size() == int(C["ride_n"]) + int(C["ride_more"]))
+
+func test_wesen_own() -> void:
+	var C := AbilityData.cfg("wesen")
+	# Eisenwaechter: strikes who stands round it; normal enemies near it go for it instead of her
+	var s := _with(410)
+	var H := s.horde
+	var v := AbilityData.values(410, 1, s.hero.power)
+	var a := _put(s, 40.0, 0.0, 50000.0)
+	var b := _put(s, 100.0, -60.0, 50000.0)
+	var bi := H.index_of(b)
+	H.x[bi] = s.hero.x + C["guard_ahead"]
+	H.y[bi] = s.hero.y + 100.0
+	H.speed[bi] = 1.0
+	_run(s, 30)
+	bi = H.index_of(b)
+	T.check("Eisenwaechter: a normal enemy near it goes for it", absf(H.x[bi] - (s.hero.x + C["guard_ahead"])) < 6.0 and H.y[bi] < s.hero.y + 95.0, "at %f, %f" % [H.x[bi] - s.hero.x, H.y[bi] - s.hero.y])
+	_run(s, 60)
+	T.check("Eisenwaechter: strikes who stands round it", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["guard_part"]) - 1.0)
+	s = _with(410, 6)
+	_put(s, 40.0, 0.0, 50000.0)
+	_run(s, 2)
+	T.check("Beschwoerung: from rank 6 two creatures", _acting(s, 410).size() == 2)
+	# Lavakroete: spits into the group; the puddle harms and ignites
+	s = _with(690)
+	H = s.horde
+	v = AbilityData.values(690, 1, s.hero.power)
+	a = _put(s, 120.0, 0.0, 50000.0)
+	_put(s, 125.0, 5.0, 50000.0)
+	_run(s, 75)
+	T.check("Lavakroete: the puddle harms and ignites", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["toad_part"]) - 1.0 and H.burn_time[H.index_of(a)] > 0.0)
+	# Winterwoelfe: the pack bites the strongest and freezes it after some bites
+	s = _with(691)
+	H = s.horde
+	v = AbilityData.values(691, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	_run(s, 240)
+	T.check("Winterwoelfe: bite and freeze the strongest", 50000.0 - _hp(s, a) >= C["wolf_bites"] * roundf(v["damage"] * C["wolf_part"]) - 1.0 and H.freeze_lock[H.index_of(a)] > 0.0)
+	# Donnerluchs: never the same enemy twice in a row
+	s = _with(692)
+	H = s.horde
+	v = AbilityData.values(692, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	b = _put(s, 130.0, 20.0, 50000.0)
+	var evs := _run(s, 110)
+	T.check("Donnerluchs: jumps from one to the other", _count(evs, "ab_chain") == 3 and _hp(s, a) < 50000.0 and _hp(s, b) < 50000.0, "%d jumps" % _count(evs, "ab_chain"))
+	# Sturmfalke: stoops, carries it up and lets it fall
+	s = _with(693)
+	H = s.horde
+	v = AbilityData.values(693, 1, s.hero.power)
+	a = _put(s, 60.0, 0.0, 50000.0)
+	_run(s, 75)
+	T.check("Sturmfalke: carries it up", H.lift[H.index_of(a)] > 10.0)
+	_run(s, 60)
+	T.check("Sturmfalke: grip and fall", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["falcon_grab"]) + roundf(v["damage"] * C["falcon_fall"]) - 2.0 and H.lift[H.index_of(a)] == 0.0)
+	# Sandwurm: bursts under the group, throws them back and swallows a weak one
+	s = _with(694)
+	H = s.horde
+	v = AbilityData.values(694, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	b = _put(s, 104.0, 4.0, roundf(v["damage"] * C["worm_part"]) + 5.0)
+	evs = _run(s, 70)
+	var eaten := 0
+	for e in evs:
+		if e["t"] == "enemy_death" and e["eaten"]:
+			eaten += 1
+	T.check("Sandwurm: strikes the group", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["worm_part"]) - 1.0)
+	T.check("Sandwurm: swallows a weak one", eaten == 1)
+	# Lichtkranich: its circle heals her, a feather harms and marks
+	s = _with(695)
+	H = s.horde
+	v = AbilityData.values(695, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	s.hero.hp = s.hero.max_hp - 3.0
+	var before := s.hero.hp
+	_run(s, 130)
+	T.check("Lichtkranich: its circle heals her", s.hero.hp - before >= 0.5)
+	T.check("Lichtkranich: a feather harms", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["crane_part"]) - 1.0)
+	# Nachtraben: a cursed enemy that dies becomes one more raven
+	s = _with(696)
+	H = s.horde
+	v = AbilityData.values(696, 1, s.hero.power)
+	for k in 3:
+		_put(s, 90.0 + k * 20.0, -20.0 + k * 20.0, roundf(v["damage"] * C["raven_part"]) + 1.0)
+	_run(s, 200)
+	var flock: Dictionary = _acting(s, 696)[0]
+	T.check("Nachtraben: a cursed enemy that dies becomes a raven", (flock["birds"] as Array).size() > int(C["raven_n"]), "%d birds" % (flock["birds"] as Array).size())
