@@ -68,9 +68,29 @@ func _cast_bars() -> void:
 		Ui.diamond(self, r.position.x - 10, r.position.y + 3, 4.5, Ui.GOLD_HI, Ui.VOID)
 		Ui.diamond(self, r.end.x + 10, r.position.y + 3, 4.5, Ui.GOLD_HI, Ui.VOID)
 
+## The boss test (F10, boss_test_draw_gui): the circles that hits measure, of every boss (and its parts) and of her.
+var show_bodies := false
+
+func _ring(x: float, y: float, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for k in 33:
+		var a := k * TAU / 32.0
+		pts.append(_screen(x + cos(a) * r, y - sin(a) * r, 0.0))
+	draw_polyline(pts, col, 2.0, true)
+
+func _bodies() -> void:
+	for b in sim.bosses.list:
+		var def: BossDef = b["def"]
+		_ring(b["x"], b["y"], def.radius, Color("FF6F95"))
+		for p in b["parts"]:
+			_ring(p[0], p[1], p[2], Color("FF6F95", 0.7))
+	_ring(sim.hero.x, sim.hero.y, Hero.BODY_R, Color("7AE3DE"))
+
 func _draw() -> void:
 	if sim == null:
 		return
+	if show_bodies:
+		_bodies()
 	var H := sim.horde
 	var hero := sim.hero
 	var view := U.view_rect(hero.x, hero.y, -40.0)

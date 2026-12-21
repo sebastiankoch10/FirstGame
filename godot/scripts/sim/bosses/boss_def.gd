@@ -22,6 +22,10 @@ var enrage_at := -1.0             # its own fight clock until the Vernichtungsan
 var cut_in_windup := false        # its attacks run in their own schedule through the wind-up: a cut ends the wind-up
 
 ## Its life before the factor of all bosses (boss_v2_init: by the tier of its encounter; a miniboss has its own).
+## The boss test (F7, boss_test_tick): the catch-up move without its wait; false when it has none or nothing to catch up.
+func test_catch(_sim, _b: Dictionary) -> bool:
+	return false
+
 func life(_sim, sc: Dictionary) -> float:
 	return base_hp * float(sc["hp"])
 

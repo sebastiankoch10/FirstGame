@@ -47,6 +47,7 @@ func run_all(runner) -> void:
 	test_death()
 	test_cage_and_lift()
 	test_schedule()
+	test_bosstest()
 
 func _sim() -> Sim:
 	var s: Sim = T.quiet()
@@ -221,3 +222,60 @@ func test_schedule() -> void:
 		s.bosses.covers_slot(0) and s.bosses.covers_slot(2) and s.bosses.covers_slot(4) and s.bosses.covers_slot(1) and s.bosses.covers_slot(3) and s.bosses.covers_slot(5) and s.bosses.final_pending())
 	s.bosses.test = {"id": "test", "stage": 3}
 	T.check("boss: the test mode holds the schedule", not s.bosses.covers_slot(1))
+
+## The boss test (boss_test_preset, boss_test_apply_build, boss_test_tick F1, F3..F7): her build of the minute and the
+## keys that steer the fight.
+func test_bosstest() -> void:
+	var p10 := Bosses.test_preset(10.0)
+	var p30 := Bosses.test_preset(30.0)
+	var p7 := Bosses.test_preset(7.5)
+	T.check("bosstest: the test heroine of minute 10, 30 and 7.5 (level and steps of abilities)", p10["level"] == 17 and p10["steps"] == 20
+		and p30["level"] == 52 and p30["steps"] == 56 and p7["level"] == 13 and p7["steps"] == 15, "%s %s %s" % [p10, p30, p7])
+	var s: Sim = T.quiet()
+	s.abilities.enabled = true
+	var b: Dictionary = s.bosses.start_test(s, "dragon", 1)
+	s.bosses.test_equip(s)
+	var A := s.abilities
+	T.check("bosstest: the dragon of stage 1 is fought as in minute 10: level 17, the 20 steps in turn over the six",
+		T.near(s.bosses.test_minute(), 10.0) and s.progress.level == 17 and A.rank_of(101) == 4 and A.rank_of(103) == 4 and A.rank_of(118) == 3
+		and A.rank_of(301) == 3 and A.rank_of(302) == 3 and A.rank_of(305) == 3 and T.near(s.hero.hp, s.hero.max_hp),
+		"%d %d %d %d" % [s.progress.level, A.rank_of(101), A.rank_of(118), A.rank_of(305)])
+	var def: BossDef = b["def"]
+	var H := s.horde
+	var i := H.index_of(b["hid"])
+	var said := s.bosses.test_key(s, "phase")
+	T.check("bosstest: F3 brings its life to its next phase", said == "Phase 2" and def.phase_of(H.hp[i] / H.max_hp[i]) == 2, said)
+	s.bosses.test_key(s, "quarter")
+	T.check("bosstest: F4 leaves it a quarter of its life", T.near(H.hp[i], H.max_hp[i] * 0.25, 0.5))
+	var keys: Array = []
+	for k in 4:
+		s.bosses.test_key(s, "next")
+		keys.append(s.bosses.test.get("ability", ""))
+	T.check("bosstest: F6 goes through its three abilities of stage 1, then back to its script", keys == [def.abilities[0][0],
+		def.abilities[1][0], def.abilities[2][0], ""], str(keys))
+	s.bosses.test_key(s, "next")
+	H.hp[i] = H.max_hp[i]                      # full again: no change of phase comes first
+	b["state"] = "recovery"
+	b["timer"] = 5.0
+	said = s.bosses.test_key(s, "attack")
+	T.check("bosstest: F5 brings the chosen ability at once when it rests", b["timer"] == 0.0 and said == "Attacke: " + def.abilities[0][1], said)
+	s.step({})
+	T.check("bosstest: ... and it begins it", b["state"] == "windup" and b["cast_key"] == def.abilities[0][0], "%s %s" % [b["state"], b["cast_key"]])
+	T.check("bosstest: the line of the test names boss, minute and ability", s.bosses.test_line().begins_with("BOSSTEST | ")
+		and s.bosses.test_line().contains("Min 10") and s.bosses.test_line().contains(def.abilities[0][1]), s.bosses.test_line())
+	T.check("bosstest: a main boss has no catch-up of its own", s.bosses.test_key(s, "catch") == "")
+	s.test_invulnerable = true
+	var hp := s.hero.hp
+	var hit := s.hero.receive(s, 50.0, 0.0, s.hero.x, s.hero.y - 40.0)
+	T.check("bosstest: F1 keeps every hit off her", not hit and T.near(s.hero.hp, hp))
+	var m: Sim = T.quiet()
+	var w: Dictionary = m.bosses.start_test(m, "warden", 1)
+	w["x"] = m.hero.x
+	w["y"] = m.hero.y - 300.0
+	var near := m.bosses.test_key(m, "catch")
+	w["y"] = m.hero.y - 1000.0
+	var far := m.bosses.test_key(m, "catch")
+	T.check("bosstest: F7 lets a miniboss far behind catch up at once (near it does nothing)", near == "" and far == "Aufholen"
+		and T.near(w["mini"]["far_t"], MINI_FAR_DELAY) and T.near(w["mini"]["far_cool"], 0.0))
+
+const MINI_FAR_DELAY := 6.0

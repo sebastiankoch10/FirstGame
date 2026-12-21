@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 13: Bossplatz und Boss-Testmodus
+- Bossplatz: Miniboss der Minute 25 wartet im Saal und erscheint 2,5 s nach ihrem Eintritt, der Endboss erwacht dort ab Minute 30; `time=` lässt frühere Bossplätze als besiegt gelten. Boss-Testmodus: Testcharakter der Minute, Tasten F1–F7 und F10–F12, Testblock oben links, Körperkreise (`bodies`).
+- Geändert: `bosses.gd`, `boss_def.gd`, `boss_mini.gd`, `sim.gd`, `hero.gd`, `main.gd`, `hud.gd`, `overlay.gd`, `fx.gd`, `boss_tests.gd`, `mini_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
+- `visual-qa` gelaufen, nachgebessert (Testblock deckend und heller); Rest in [[Bugs & Ideen]]. Godot-Tests siehe HANDOFF; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 12: Minibosse
 - Neu: `godot/scripts/sim/bosses/boss_mini.gd` (gemeinsamer Rahmen: Reihenfolge im Kreis, Phasenwechsel bei halbem Leben, Gehen, Einholung aus der Ferne), `boss_sentinel.gd` (Waldwächter, Minute 5), `boss_warden.gd` (Runenwächter, Minute 15), `boss_thornkeeper.gd` (Dornenhüter, Minute 25), `godot/tests/mini_tests.gd`, Figuren `godot/assets/figures/sentinel.*`, `warden.*`, `thornkeeper.*` (feiner Golem der Vorlage in der Palette jedes Minibosses).
 - Geändert: `bosses.gd` (im Zeitplan, Leben über `BossDef.life`), `boss_def.gd`, `shots.gd` (`drop_own`), `boss_view.gd` (Körper Blitz, Wurf, Bahn; heller Warnrand der Dornen), `fx.gd` (Licht und Klang der Minibosse; Freigabe der Maskenprozession spielte das Feuer des Drachen), `import_assets.py`, `run_tests.gd`, `boss_tests.gd`, `behemoth_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
@@ -140,8 +145,3 @@ updated: 2026-12-21
 - Neu `godot/scripts/sim/forms/form_faecher.gd` nach `scripts/form_faecher` (Klingenfächer, Glutodem, Kristallfächer, Blitzschere, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen), eingehängt in `abilities.gd`.
 - Bild: `fx_abilities.gd` mit Feuerkegel (`ab_breath`, Partikelart `breath`), Blitzklingen („blades“), Zuschnappen, Krallenrissen, Lichtsäulen; Steine fliegen mit Höhe, kleine Salven dämpfen ihr Licht. Modellregel des Nutzers in [[HANDOFF]] und im Memory.
 - Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 303 PASS, Import PASS; Bilder aller acht im Hintergrund selbst durchgesehen; `visual-qa` (am Ende von Paket 2) und ganzer Lauf NOT RUN.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 2: Form Geschoss in allen acht Fassungen
-- Nutzer: „mach alles hier in diesem Chat … auch die nachfolgenden“ (Rest von Paket 2 und folgende Pakete). Spürklinge, Eisblume, Donnerkeil, Rammwind, Walzstein, Pilgerlicht und Seelenfresser nach `scripts/form_geschoss` (`godot/scripts/sim/forms/form_geschoss.gd`); Werkzeugkasten aller Formen in `forms/form.gd`, `ability_data.gd` (`pierce`, `spread`), `horde.gd` (Wegstoßen, Frostsperre, Gefressene), `main.gd`, `fx.gd`.
-- Bild: `godot/scripts/fx/fx_abilities.gd` zeigt die Dinge aller Formen (Geschoss, Bodenlicht, Stein), Blitz vom Himmel, Aufschlag, Heilung; Klänge aller Elemente und Formen übernommen (`tests/tools/godot/import_assets.py`, `godot/assets/sfx/`).
-- Tests: neu `godot/tests/form_tests.gd` (Werte aller 80 aktiven und passiven Katalogeinträge, je Fähigkeit ihre Regel); Godot-Logik 283 PASS, Import PASS; Bilder im Hintergrund selbst durchgesehen; `visual-qa` am Ende von Paket 2.

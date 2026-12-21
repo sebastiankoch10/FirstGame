@@ -2,7 +2,8 @@ extends RefCounted
 ## Tests of the three minibosses (K81 package 3, scripts/sim/bosses/boss_mini.gd with boss_sentinel.gd, boss_warden.gd
 ## and boss_thornkeeper.gd; boss_definitions, boss_configure, boss_attack_begin, boss_step and boss_navigation_step of
 ## the GameMaker version): their numbers and life, their place in the schedule, their rotations, every attack with its
-## numbers, the second phase of the later two, their walk and their way back near her. Called from run_tests.gd.
+## numbers, the second phase of the later two, their walk and their way back near her; the boss place of minute 25 and 30
+## (dwp_step of the 3D levels). Called from run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
 const MINI := preload("res://scripts/sim/bosses/boss_mini.gd")
@@ -24,6 +25,7 @@ func run_all(runner) -> void:
 	test_walk()
 	test_far()
 	test_death()
+	test_hall()
 
 func _sim() -> Sim:
 	var s: Sim = T.quiet()
@@ -361,3 +363,69 @@ func test_death() -> void:
 	T.check("mini: when it falls a chest falls where it stood", died.size() == 1 and not died[0]["main"] and b["dying"] and chest and not s.population.hold)
 	T.run(s, 70)
 	T.check("mini: then it is gone", s.bosses.list.is_empty())
+
+## Steps n times and gathers the events of the given kinds.
+func _gather(s: Sim, n: int, kinds: Array) -> Array:
+	var out: Array = []
+	s.take_events()
+	for k in n:
+		s.step({})
+		for e in s.take_events():
+			if e["t"] in kinds:
+				out.append(e)
+	return out
+
+## The boss place (dwp_step "arena", dwp_spawn_mini, dwp_spawn_boss): the miniboss of minute 25 waits in the hall and
+## appears 2.5 s after she has entered it, across the middle from her; the fight stays in the hall; the final boss wakes
+## from minute 30 once the miniboss is down and she is in the hall, and leaving it stops the waking.
+func test_hall() -> void:
+	var s := _sim()
+	var R: Rect2 = s.map.hall
+	var c := R.get_center()
+	T.check("hall: the temple has a hall, and the slots of minute 25 and 30 belong to it", R.has_area()
+		and s.bosses.hall_owns(s, 4) and s.bosses.hall_owns(s, 5) and not s.bosses.hall_owns(s, 3))
+	s.bosses.next_slot = 4
+	s.time = 1500.0
+	s.hero.x = c.x
+	s.hero.y = R.end.y + 300.0
+	var told := _gather(s, 120, ["hall_text"])
+	T.check("hall: at minute 25 no miniboss comes to her outside the hall, a line says that something stirs there",
+		s.bosses.list.is_empty() and told.size() == 1 and told[0]["key"] == "stir")
+	s.hero.y = c.y + 140.0
+	_gather(s, int(2.4 * 60.0), [])
+	var early := s.bosses.list.size()
+	told = _gather(s, 12, ["hall_text"])
+	var b: Dictionary = s.bosses.lead()
+	T.check("hall: 2.5 s after she entered the Dornenhueter appears in the hall, a Waechter stands in her way",
+		early == 0 and not b.is_empty() and b["key"] == "thornkeeper" and b["slot"] == 4 and R.has_point(Vector2(b["x"], b["y"]))
+		and told.size() == 1 and told[0]["key"] == "guard", "%d %s" % [early, str(told)])
+	T.check("hall: it stands across the middle from her (north of the middle when she stands south)", float(b["y"]) < c.y + 140.0)
+	b["x"] = R.position.x - 400.0
+	s.step({})
+	T.check("hall: the fight stays in the hall", float(b["x"]) >= R.position.x + 50.0 - 0.01, "%f" % b["x"])
+	var H := s.horde
+	H.hp[H.index_of(b["hid"])] = 0.0
+	_gather(s, 90, [])
+	T.check("hall: the miniboss is down", s.bosses.list.is_empty())
+	s.time = 1800.0
+	s.hero.y = R.end.y + 300.0
+	told = _gather(s, 180, ["hall_text", "hall_stir"])
+	T.check("hall: from minute 30 the final boss waits while she is outside, the hall shakes in a line",
+		s.bosses.list.is_empty() and told.size() == 1 and told[0]["key"] == "seal")
+	s.hero.y = c.y + 140.0
+	_gather(s, 60, [])
+	s.hero.y = R.end.y + 300.0
+	_gather(s, 120, [])
+	T.check("hall: leaving the hall stops the waking", s.bosses.list.is_empty() and s.bosses.hall["boss_t"] < 0.0)
+	s.hero.y = c.y + 140.0
+	told = _gather(s, int(2.6 * 60.0), ["hall_text", "hall_stir"])
+	b = s.bosses.lead()
+	T.check("hall: 2.5 s after she is back in the hall the hydra wakes in her pool, the hall shakes first",
+		not b.is_empty() and b["key"] == "hydra" and b["slot"] == 5 and T.near(b["x"], s.map.boss.x) and T.near(b["y"], s.map.boss.y)
+		and told.size() == 2 and told[0]["t"] == "hall_stir" and told[1]["key"] == "boss", str(told))
+	var t2 := _sim()
+	t2.bosses.start_test(t2, "warden", 1)
+	t2.bosses.next_slot = 6
+	t2.time = 1800.0
+	_gather(t2, 200, [])
+	T.check("hall: the test mode has no boss place", t2.bosses.list.size() == 1 and not t2.bosses.hall["mini"])

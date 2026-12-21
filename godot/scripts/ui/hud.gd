@@ -33,6 +33,8 @@ var time := 0.0
 var level_pop := 0.0
 var charge_pop := 0.0
 var hint := ""
+var test_line := ""                # the boss test: what it tests (top left, above its keys)
+var test_keys: Array = []          # the boss test: its keys, a line each
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -56,6 +58,8 @@ func handle(e: Dictionary) -> void:
 				toast({"ring": "Sie kreisen dich ein", "wall": "Eine Front rueckt an", "pack": "Ein Rudel Spaeher", "swarm": "Der Schwarm kommt"}.get(e["kind"], ""), Ui.GOLD_HI)
 		"elite_spawn":
 			toast("Eine Elite naht", Color("FF9A5A"))
+		"hall_text":
+			toast(e["text"], Ui.GOLD_HI)
 		"perfect_dodge":
 			toast("Perfekt ausgewichen - Konter bereit", Ui.GOLD_HI)
 		"revive":
@@ -107,6 +111,13 @@ func _draw() -> void:
 	_orb_tip()
 	if hint != "":
 		Ui.text(self, Ui.cond(), 28, H - 26, hint, 17, Color(Ui.MUTED, 0.75), 0, 0.6)
+	var ty := 34.0
+	var lines: Array = ([test_line] if test_line != "" else []) + test_keys
+	if not lines.is_empty():
+		draw_rect(Rect2(0, 12, 620, 24.0 * lines.size() + 12.0), Color(0.03, 0.02, 0.03, 0.78))
+	for line in lines:
+		Ui.text(self, Ui.cond(), 28, ty, line, 18, Color("A7DEDC") if line == test_line else Color(Ui.TEXT, 0.92), 0, 0.6)
+		ty += 24.0
 
 func _time() -> void:
 	var t := int(sim.time)

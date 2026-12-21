@@ -255,6 +255,10 @@ func handle(e: Dictionary) -> void:
 			_boss(e)
 		"boss_sfx":
 			_boss_sfx(e)
+		"hall_stir":
+			# the hall shakes before its final boss wakes (dwp_step boss_timer: fg_sfx boss_phase)
+			audio.play("boss_phase", 0.9)
+			rig.add_trauma(0.2)
 		"brood_rise":
 			if crowd("b_brood") < 3:
 				audio.play("swamp_mud", 0.5)

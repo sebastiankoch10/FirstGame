@@ -10,7 +10,9 @@ extends Node3D
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
 ## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
-## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life).
+## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; without build= and level= she
+## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F10 to F12),
+## bodies (the circles of F10 from the start).
 
 const STAGE := "res://assets/world/schrein/stage.json"
 
@@ -39,6 +41,7 @@ var _skip_left := 0
 var _beat := 0.0
 var _perf_t := 0.0
 var _perf_n := 0
+var _testing := false             # boss= or test: the keys of the boss test (boss_test_tick)
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -67,6 +70,7 @@ func _ready() -> void:
 	if opt.has("time"):
 		sim.time = float(opt["time"])
 		sim.set_multipliers()
+		sim.bosses.start_at(sim.time)
 	if opt.has("level"):
 		sim.progress.level = maxi(1, int(opt["level"]))
 		sim.progress.xp_needed = float(Progress.cost(sim.progress.level))
@@ -88,6 +92,9 @@ func _ready() -> void:
 			var i := sim.horde.index_of(b["hid"])
 			sim.horde.hp[i] = sim.horde.max_hp[i] * clampf(float(opt["boss_hp"]), 0.01, 1.0)
 			sim.horde.hp_trail[i] = sim.horde.hp[i]
+		if not b.is_empty() and not opt.has("build") and not opt.has("level") and not opt.has("bare"):
+			sim.bosses.test_equip(sim)
+	_testing = opt.has("boss") or opt.has("test")
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")
@@ -107,6 +114,7 @@ func _ready() -> void:
 	add_child(layer)
 	overlay.setup(sim, rig.cam)
 	overlay.show_numbers = not opt.has("nonumbers")
+	overlay.show_bodies = opt.has("bodies")
 	layer.add_child(overlay)
 	hud.setup(sim)
 	hud.visible = not opt.has("nohud")
@@ -179,6 +187,8 @@ func _process(dt: float) -> void:
 	var hero := sim.hero
 	rig.follow(world.boss_view.focus(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt), dt)
 	fx.frame(dt)
+	if _testing:
+		hud.test_line = sim.bosses.test_line()
 	# her heart beats while her life is low
 	if hero.hp > 0.0 and hero.hp <= hero.max_hp * 0.3 and not sim.paused() and not screens.paused:
 		_beat -= dt
@@ -251,6 +261,9 @@ func _in_ranges(step: int) -> bool:
 
 func _hint() -> void:
 	hud.hint = "%sWASD oder Maus laufen   Strg Rolle   Leertaste Sprung   F Effekte   Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)   ")
+	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
+		"F6 Attacke wechseln   F7 Aufholen   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
+	hud.test_line = sim.bosses.test_line() if _testing else ""
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if not ev.pressed or ev.echo:
@@ -258,3 +271,37 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	if ev.physical_keycode == KEY_F:
 		fx.enabled = not fx.enabled
 		_hint()
+	elif _testing:
+		_test_key(ev.physical_keycode)
+
+## The keys of the boss test (boss_test_tick); F8 talents and F9 a test item come with talents and equipment.
+func _test_key(code: int) -> void:
+	var said := ""
+	match code:
+		KEY_F1:
+			sim.test_invulnerable = not sim.test_invulnerable
+			said = "Schutz " + ("EIN" if sim.test_invulnerable else "AUS")
+		KEY_F2:
+			sim.hero.hp = sim.hero.max_hp
+			sim.hero.hp_trail = sim.hero.hp
+			said = "Geheilt"
+		KEY_F3:
+			said = sim.bosses.test_key(sim, "phase")
+		KEY_F4:
+			said = sim.bosses.test_key(sim, "quarter")
+		KEY_F5:
+			said = sim.bosses.test_key(sim, "attack")
+		KEY_F6:
+			said = sim.bosses.test_key(sim, "next")
+		KEY_F7:
+			said = sim.bosses.test_key(sim, "catch")
+		KEY_F10:
+			overlay.show_bodies = not overlay.show_bodies
+			said = "Koerperboxen " + ("EIN" if overlay.show_bodies else "AUS")
+		KEY_F11, KEY_F12:
+			sim.time = maxf(sim.time, 1500.0 if code == KEY_F11 else 1800.0)
+			sim.set_multipliers()
+			said = "Minute %d" % int(sim.time / 60.0)
+	if said != "":
+		hud.toast(said, Color("A7DEDC"))
+	_hint()

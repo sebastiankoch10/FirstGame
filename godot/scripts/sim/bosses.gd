@@ -43,6 +43,8 @@ var next_slot := 0
 var final_down := false           # the boss of minute 30 is beaten
 var test := {}                    # boss test mode: {"id", "stage" 1..3, "ability" key or ""}
 var banner: Array = []            # names of phases and mechanics shown big: {text, phase, t}
+# the boss place (dwp_step of the 3D levels): the miniboss of minute 25 waits in the hall, the final boss wakes there
+var hall := {"mini": false, "mini_t": -1.0, "boss_t": -1.0, "told_mini": false, "told_boss": false}
 
 # ---------------------------------------------------------------- schedule
 
@@ -52,8 +54,9 @@ func step(sim) -> void:
 			var slot := next_slot
 			next_slot += 1
 			var key: String = MAIN_ORDER[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2]
-			if DEFS.has(key):
+			if DEFS.has(key) and not hall_owns(sim, slot):
 				spawn(sim, load(DEFS[key]).new(), slot)
+		_hall_step(sim)
 	for k in range(list.size() - 1, -1, -1):
 		_flow(sim, list[k])
 	for k in range(banner.size() - 1, -1, -1):
@@ -64,6 +67,107 @@ func step(sim) -> void:
 ## A main boss (or the boss of minute 30) is still to be fought: the run is not won at 30:00 until it is down.
 func final_pending() -> bool:
 	return covers_slot(5) and not final_down
+
+# ---------------------------------------------------------------- the boss place
+
+const STIR := 2.5                 # from entering the hall to its boss (dwp_step mini_timer, boss_timer)
+const HALL_TEXT := {"stir": "Etwas regt sich im Saal ...", "guard": "Ein Waechter stellt sich dir in den Weg.",
+	"seal": "Der Saal bebt ...", "boss": "Der Waechter des versunkenen Tempels erwacht."}
+
+## A run that starts later (time=, run_test_start): the slots before its start count as fought.
+func start_at(seconds: float) -> void:
+	next_slot = 0
+	while next_slot < SLOTS.size() and SLOTS[next_slot] < seconds:
+		next_slot += 1
+
+## The last two slots belong to the boss place where the level has a hall (dwp_owns_slot): the miniboss of minute 25
+## waits there, the final boss awakens there from minute 30 on.
+func hall_owns(sim, slot: int) -> bool:
+	return slot >= 4 and sim.map.hall.has_area() and covers_slot(slot)
+
+func _in_hall(sim) -> bool:
+	return sim.map.hall.has_point(Vector2(sim.hero.x, sim.hero.y))
+
+## dwp_step "arena": the miniboss appears shortly after she has entered the hall, the final boss once it is down and she
+## is in the hall again (leaving it stops that waking). Until the course of the world (gates, mist, arrow; package 5)
+## a line of text says once when each falls due.
+func _hall_step(sim) -> void:
+	if not on or not test.is_empty():
+		return
+	var inside := _in_hall(sim)
+	if next_slot > 4 and hall_owns(sim, 4) and not hall["mini"]:
+		if not hall["told_mini"]:
+			hall["told_mini"] = true
+			_hall_say(sim, "stir")
+		if list.is_empty() and inside:
+			if hall["mini_t"] < 0.0:
+				hall["mini_t"] = STIR
+			hall["mini_t"] -= U.DT
+			if hall["mini_t"] <= 0.0:
+				hall["mini_t"] = -1.0
+				_hall_mini(sim)
+	var mini_done: bool = hall["mini"] or not hall_owns(sim, 4)
+	if next_slot > 5 and hall_owns(sim, 5) and mini_done and not final_down and not _final_up():
+		if not hall["told_boss"] and list.is_empty():
+			hall["told_boss"] = true
+			_hall_say(sim, "seal")
+		if list.is_empty() and inside:
+			if hall["boss_t"] < 0.0:
+				hall["boss_t"] = STIR
+				sim.emit({"t": "hall_stir", "x": sim.map.boss.x, "y": sim.map.boss.y})
+			hall["boss_t"] -= U.DT
+			if hall["boss_t"] <= 0.0:
+				hall["boss_t"] = -1.0
+				_hall_boss(sim)
+		elif hall["boss_t"] >= 0.0 and not inside:
+			hall["boss_t"] = -1.0
+
+func _final_up() -> bool:
+	for b in list:
+		if b["slot"] == 5:
+			return true
+	return false
+
+func _hall_say(sim, key: String) -> void:
+	sim.emit({"t": "hall_text", "key": key, "text": HALL_TEXT[key]})
+
+## dwp_spawn_mini: across the middle of the hall from her, never in a pillar (else its own place of the plan).
+func _hall_mini(sim) -> void:
+	hall["mini"] = true
+	var R: Rect2 = sim.map.hall
+	var c := R.get_center()
+	var hero: Hero = sim.hero
+	var a := U.pdir(hero.x, hero.y, c.x, c.y)
+	var p := Vector2(clampf(c.x + U.ldx(220.0, a), R.position.x + 160.0, R.end.x - 160.0),
+		clampf(c.y + U.ldy(150.0, a) + 40.0, R.position.y + 200.0, R.end.y - 60.0))
+	if not Form.open(sim, p.x, p.y, 70.0):
+		p = sim.map.miniboss
+	var b := spawn(sim, load(DEFS[MINI_ORDER[2]]).new(), 4, p)
+	b["hall"] = true
+	_hall_say(sim, "guard")
+
+## dwp_spawn_boss: a boss with a place of its own (the hydra's pool) wakes there, any other across the middle from her.
+func _hall_boss(sim) -> void:
+	var def: BossDef = load(DEFS[MAIN_ORDER[2]]).new()
+	var p := def.home(sim)
+	if p == Vector2.INF:
+		var R: Rect2 = sim.map.hall
+		var c := R.get_center()
+		var a := U.pdir(sim.hero.x, sim.hero.y, c.x, c.y)
+		p = Vector2(clampf(c.x + U.ldx(260.0, a), R.position.x + 220.0, R.end.x - 220.0),
+			clampf(c.y + U.ldy(170.0, a) + 60.0, R.position.y + 300.0, R.end.y - 60.0))
+		if not Form.open(sim, p.x, p.y, 90.0):
+			p = sim.map.boss
+	var b := spawn(sim, def, 5, p)
+	b["hall"] = def.home(sim) == Vector2.INF
+	_hall_say(sim, "boss")
+
+## The fight stays in the boss place (dwp_step: a plain clamp; the boss logic is untouched).
+func _hall_keep(sim, b: Dictionary, def: BossDef) -> void:
+	var R: Rect2 = sim.map.hall
+	var m := 50.0 if not def.main else def.radius * 0.6
+	b["x"] = clampf(b["x"], R.position.x + m, R.end.x - m)
+	b["y"] = clampf(b["y"], R.position.y + (60.0 if not def.main else m), R.end.y - 10.0)
 
 ## A boss of the schedule exists for this slot (until all are built the interim orbs stand in for the rest).
 func covers_slot(slot: int) -> bool:
@@ -133,6 +237,106 @@ func start_test(sim, key: String, stage: int, ability: String = "") -> Dictionar
 	stage = clampi(stage, 1, 3)
 	test = {"id": key, "stage": stage, "ability": ability if def.index_of(ability) > 0 else ""}
 	return spawn(sim, def, stage * 2 - 1 if def.main else int(def.get("slot")))
+
+# ---------------------------------------------------------------- the boss test (boss_test_tick, boss_test_preset)
+
+## The test heroine of a minute (boss_test_preset, calibrated 26.11. to the bot runs, rescaled 28.11.): [minute, level,
+## steps of abilities]; between the anchors it is interpolated.
+const TEST_PRESET := [[0, 1, 0], [5, 9, 10], [10, 17, 20], [15, 27, 28], [20, 37, 40], [25, 45, 50], [30, 52, 56]]
+const TEST_BUILD: Array[int] = [101, 103, 118, 301, 302, 305]   # Feuerball, Kettenblitz, Sonnenurteil; Erneuerung, Splitterschild, Hirschgeist
+
+static func test_preset(minute: float) -> Dictionary:
+	var m := clampf(minute, 0.0, 30.0)
+	for k in range(1, TEST_PRESET.size()):
+		var hi: Array = TEST_PRESET[k]
+		if m <= float(hi[0]):
+			var lo: Array = TEST_PRESET[k - 1]
+			var f := (m - float(lo[0])) / (float(hi[0]) - float(lo[0]))
+			return {"level": int(roundf(lerpf(lo[1], hi[1], f))), "steps": int(roundf(lerpf(lo[2], hi[2], f)))}
+	var last: Array = TEST_PRESET[-1]
+	return {"level": last[1], "steps": last[2]}
+
+## The minute of the test fight: that of its slot (a main boss of stage 1..3 as in minute 10, 20, 30).
+func test_minute() -> float:
+	var b := lead()
+	return SLOTS[clampi(int(b["slot"]), 0, 5)] / 60.0 if not b.is_empty() else 0.0
+
+## boss_test_apply_build: her level of that minute and its steps over the balanced build, one rank at a time in turn.
+func test_equip(sim) -> void:
+	var pre := test_preset(test_minute())
+	var P: Progress = sim.progress
+	P.level = maxi(1, int(pre["level"]))
+	P.xp = 0.0
+	P.xp_needed = float(Progress.cost(P.level))
+	sim.hero.apply_level(P.level)
+	var n: int = pre["steps"]
+	for k in TEST_BUILD.size():
+		@warning_ignore("integer_division")
+		var rank := n / TEST_BUILD.size() + (1 if k < n % TEST_BUILD.size() else 0)
+		if rank > 0:
+			sim.abilities.give(sim, TEST_BUILD[k], rank)
+	sim.hero.hp = sim.hero.max_hp
+	sim.take_events()
+
+## A key of the test (boss_test_tick F3..F7): returns the line the HUD shows, empty when nothing happened.
+## phase: on to its next phase by its life (after the last back to the first); quarter: a quarter of its life;
+## attack: the chosen ability now; next: the next ability (after the last back to its script); catch: the catch-up
+## of a miniboss left far behind, without its wait.
+func test_key(sim, key: String) -> String:
+	var b := lead()
+	if b.is_empty():
+		return ""
+	var def: BossDef = b["def"]
+	var H: Horde = sim.horde
+	var i := H.index_of(b["hid"])
+	match key:
+		"phase":
+			var want := int(b["phase"]) + 1
+			var share := -1.0
+			for k in range(100, 0, -1):
+				if def.phase_of(k / 100.0) == want:
+					share = k / 100.0
+					break
+			if share < 0.0:
+				want = 1
+				share = 1.0
+			H.hp[i] = H.max_hp[i] * share
+			H.hp_trail[i] = H.hp[i]
+			return "Phase %d" % want
+		"quarter":
+			H.hp[i] = maxf(1.0, H.max_hp[i] * 0.25)
+			H.hp_trail[i] = H.hp[i]
+			return "Leben 25 %"
+		"next":
+			var n := mini(int(b["unlocked"]), def.abilities.size())
+			var at := maxi(0, def.index_of(String(test.get("ability", ""))))   # 1-based index of the present one = 0-based of the next
+			test["ability"] = def.abilities[at][0] if at < n else ""
+			if test["ability"] == "":
+				return "Ablauf"
+			_test_now(b)
+			return "Attacke %d: %s" % [at + 1, def.abilities[at][1]]
+		"attack":
+			if String(test.get("ability", "")) == "":
+				return ""
+			_test_now(b)
+			return "Attacke: %s" % def.label(test["ability"])
+		"catch":
+			return "Aufholen" if def.test_catch(sim, b) else ""
+	return ""
+
+## The chosen ability comes at once when it rests (boss_v2_force_attack), else right after what it does now.
+func _test_now(b: Dictionary) -> void:
+	if b["state"] == "recovery":
+		b["timer"] = 0.0
+
+## What the test shows above the line of keys: boss, minute, ability or script.
+func test_line() -> String:
+	var b := lead()
+	if test.is_empty() or b.is_empty():
+		return ""
+	var def: BossDef = b["def"]
+	var ab := String(test.get("ability", ""))
+	return "BOSSTEST | %s | Min %d | %s | Phase %d" % [b["name"], int(test_minute()), "Attacke %d: %s" % [def.index_of(ab), def.label(ab)] if ab != "" else "Ablauf", b["phase"]]
 
 func _clear_horde(sim) -> void:
 	var H: Horde = sim.horde
@@ -232,6 +436,8 @@ func _flow(sim, b: Dictionary) -> void:
 			else:
 				_next(sim, b)
 	def.move(sim, b)
+	if b.get("hall", false):
+		_hall_keep(sim, b, def)
 	_arena_step(sim, b)
 	_place(sim, b, i, def)
 	_contact(sim, b, def)
@@ -500,7 +706,7 @@ func restart(sim) -> void:
 		state(b, "intro", (b["def"] as BossDef).intro)
 
 func state_of() -> Array:
-	var out: Array = [next_slot, final_down]
+	var out: Array = [next_slot, final_down, hall["mini"], snappedf(hall["mini_t"], 0.001), snappedf(hall["boss_t"], 0.001)]
 	for b in list:
 		out.append([b["hid"], b["state"], b["phase"], b["idx"], snappedf(b["x"], 0.01), snappedf(b["y"], 0.01)])
 	return out

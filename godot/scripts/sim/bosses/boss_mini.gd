@@ -280,6 +280,14 @@ func _go(sim, b: Dictionary, x: float, y: float) -> void:
 	b["x"] = q.x
 	b["y"] = q.y
 
+## F7 of the test: left far behind it comes back at the next step, without the wait of 6 s and its cooldown.
+func test_catch(sim, b: Dictionary) -> bool:
+	if U.pdist(b["x"], b["y"], sim.hero.x, sim.hero.y) <= FAR:
+		return false
+	b["mini"]["far_t"] = FAR_DELAY
+	b["mini"]["far_cool"] = 0.0
+	return true
+
 ## Where chest and orb fall: where it stood (boss_reward_once).
 func reward_at(_sim, b: Dictionary) -> Vector2:
 	return Vector2(b["x"], b["y"])
