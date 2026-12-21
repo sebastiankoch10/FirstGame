@@ -151,6 +151,22 @@ static func dense(H: Horde, px: float, py: float, r: float, near: float, k: int 
 	L.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
 	return L[mini(k, L.size() - 1)][1]
 
+## Enemies whose bodies touch the segment from (ax, ay) to (bx, by) on the ground, w to each side (fm_st_seg,
+## spell_v2_line).
+static func seg(H: Horde, ax: float, ay: float, bx: float, by: float, w: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var a := Vector2(ax, ay)
+	var b := Vector2(bx, by)
+	for i in around(H, (ax + bx) * 0.5, (ay + by) * 0.5, a.distance_to(b) * 0.5 + w):
+		var p := Vector2(H.x[i], H.y[i])
+		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) <= w + Horde.CONTACT_R:
+			out.append(i)
+	return out
+
+## How far along the line from (px, py) in direction `aim` the enemy stands (fm_st_way).
+static func way(H: Horde, i: int, px: float, py: float, aim: float) -> float:
+	return (H.x[i] - px) * U.ldx(1.0, aim) + (H.y[i] - py) * U.ldy(1.0, aim)
+
 ## Up to n targets around a point within r, nearest first, the given one first (fm_targets_near).
 static func near_list(H: Horde, px: float, py: float, r: float, n: int, first: int) -> Array:
 	var out: Array = [first]

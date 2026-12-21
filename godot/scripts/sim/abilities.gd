@@ -23,6 +23,8 @@ static func make(id: int) -> Form:
 			f = FormGeschoss.new()
 		"faecher":
 			f = FormFaecher.new()
+		"strahl":
+			f = FormStrahl.new()
 		"kette":
 			f = FormKette.new()
 		"nova":

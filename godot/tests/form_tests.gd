@@ -9,6 +9,8 @@ func run_all(runner) -> void:
 	test_values_all()
 	test_geschoss_own()
 	test_faecher_own()
+	test_strahl_own()
+	test_kette_own()
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:
@@ -276,3 +278,185 @@ func test_faecher_own() -> void:
 		if e["t"] == "ab_cast":
 			tagged = e["el"] == 0 and e["form"] == "faecher" and e["id"] == 610
 	T.check("Glutodem: its events carry form and element", tagged)
+
+func test_strahl_own() -> void:
+	var C := AbilityData.cfg("strahl")
+	# Stahllanze: everyone on the line at once, nobody beside it
+	var s := _with(403)
+	var on: Array = []
+	for k in 3:
+		on.append(_at(s, 100.0 + k * 100.0, 0.0, 50000.0))
+	var off := _at(s, 160.0, 25.0, 50000.0)
+	var evs := _run(s, 3)
+	var v := AbilityData.values(403, 1, s.hero.power)
+	var all := true
+	for id in on:
+		all = all and T.near(50000.0 - _hp(s, id), v["damage"], 1.0)
+	T.check("Stahllanze: everyone on the line is struck at once", all and _count(evs, "ab_line") == 1)
+	T.check("Stahllanze: who stands beside the line is spared", T.near(_hp(s, off), 50000.0))
+	# Flammenpeitsche: the lash strikes, then the strip burns
+	s = _with(620)
+	var H := s.horde
+	var foe := _at(s, 120.0, 0.0, 50000.0)
+	evs = _run(s, 70)
+	v = AbilityData.values(620, 1, s.hero.power)
+	T.check("Flammenpeitsche: the lash strikes and the strip burns", 50000.0 - _hp(s, foe) >= v["damage"] * (C["whip_part"] + C["whip_tick_part"]) - 1.0 and _count(evs, "ab_strip") >= 1 and H.burn_time[H.index_of(foe)] > 0.0)
+	# Frostlanze: flies at the strongest; a slowed one takes twice
+	s = _with(123)
+	H = s.horde
+	var big := _at(s, 200.0, 11.0, 50000.0)
+	var small := _at(s, 100.0, -60.0, 1000.0)
+	H.slow_time[H.index_of(big)] = 600.0
+	evs = _run(s, 30)
+	v = AbilityData.values(123, 1, s.hero.power)
+	T.check("Frostlanze: flies at the strongest and leaves the small one beside", _hp(s, big) < 50000.0 and T.near(_hp(s, small), 1000.0))
+	T.check("Frostlanze: a slowed enemy takes twice", T.near(50000.0 - _hp(s, big), 2.0 * v["damage"], 1.0))
+	# Blitzschneise: first only the line, a second later the strike, the struck one is stunned
+	s = _with(622)
+	H = s.horde
+	foe = _at(s, 150.0, 0.0, 50000.0)
+	_run(s, 30)
+	var before := _hp(s, foe)
+	evs = _run(s, 40)
+	v = AbilityData.values(622, 1, s.hero.power)
+	T.check("Blitzschneise: first only the thin line", T.near(before, 50000.0))
+	T.check("Blitzschneise: a second later the strike, it stuns", T.near(50000.0 - _hp(s, foe), v["damage"] * C["gash_part"], 1.0) and H.hit_stun[H.index_of(foe)] > 0.0)
+	# Schnittwind: ten cuts, each strikes once and pushes along
+	s = _with(623)
+	H = s.horde
+	foe = _at(s, 150.0, 0.0, 50000.0)
+	var x0 := H.x[H.index_of(foe)]
+	_run(s, 60)
+	v = AbilityData.values(623, 1, s.hero.power)
+	T.check("Schnittwind: ten small cuts", T.near(50000.0 - _hp(s, foe), C["cut_n"] * roundf(v["damage"] * C["cut_part"]), 1.0))
+	T.check("Schnittwind: the cuts push it along", H.x[H.index_of(foe)] > x0 + 3.0)
+	# Erdspalte: a first small hit, held and drawn to the rift, a heavy blow when it closes
+	s = _with(624)
+	H = s.horde
+	_at(s, 80.0, 0.0, 50000.0)
+	foe = _at(s, 150.0, -20.0, 50000.0)
+	H.x[H.index_of(foe)] = s.hero.x + 150.0     # where it was put, even if the spawn found the place taken
+	H.y[H.index_of(foe)] = s.hero.y - 20.0
+	var y0 := H.y[H.index_of(foe)]
+	evs = _run(s, 74)
+	v = AbilityData.values(624, 1, s.hero.power)
+	T.check("Erdspalte: a first hit and the blow when it closes", T.near(50000.0 - _hp(s, foe), v["damage"] * (C["rift_first"] + C["rift_part"]), 1.0) and _count(evs, "ab_rift") == 2)
+	T.check("Erdspalte: who falls in is drawn to the rift", absf(H.y[H.index_of(foe)] - s.hero.y) < 12.0 and absf(y0 - s.hero.y) > 18.0)
+	# Spiegelstrahl: mirrored at the edges, piece after piece
+	s = _with(625)
+	H = s.horde
+	foe = _at(s, 120.0, 0.0, 50000.0)
+	evs = _run(s, 40)
+	v = AbilityData.values(625, 1, s.hero.power)
+	var pieces := 0
+	for e in evs:
+		if e["t"] == "ab_line" and e["style"] == "mirror":
+			pieces += 1
+	T.check("Spiegelstrahl: mirrored at the edges of the picture, piece after piece", pieces == int(C["mir_n"]) + int(C["mir_more"]))
+	T.check("Spiegelstrahl: a piece strikes who stands on it", 50000.0 - _hp(s, foe) >= v["damage"] * C["mir_part"] - 1.0)
+	# Schnitter: a weak one dies at once, a strong one is cursed; who dies under the curse gives a soul that heals
+	s = _with(626)
+	H = s.horde
+	var weak := _at(s, 100.0, 0.0, 10.0)
+	var strong_one := _at(s, 180.0, 0.0, 50000.0)
+	_run(s, 20)
+	var si := H.index_of(strong_one)
+	T.check("Schnitter: a weak normal enemy dies at once", H.index_of(weak) < 0)
+	T.check("Schnitter: a strong one is cursed", si >= 0 and H.curse_until[si] > s.time and H.curse_by[si] == 626)
+	s.hero.hp = 50.0
+	H.hp[si] = 0.0
+	evs = _run(s, 90)
+	T.check("Schnitter: who dies under the curse gives a soul that heals her", _count(evs, "ab_heal") >= 1 and s.hero.hp > 50.0)
+	# its events carry form and element
+	s = _with(123)
+	_at(s, 150.0, 0.0, 50000.0)
+	evs = _run(s, 3)
+	var tagged := false
+	for e in evs:
+		if e["t"] == "ab_cast":
+			tagged = e["el"] == 1 and e["form"] == "strahl" and e["id"] == 123
+	T.check("Frostlanze: its events carry form and element", tagged)
+
+func test_kette_own() -> void:
+	var C := AbilityData.cfg("kette")
+	# Sprungklinge: five enemies one after the other at rank 1 (four jumps), the sixth is left
+	var s := _with(404)
+	var H := s.horde
+	var row: Array = []
+	for k in 6:
+		row.append(_at(s, 80.0 + k * 60.0, 0.0, 50000.0))
+	_run(s, 60)
+	var v := AbilityData.values(404, 1, s.hero.power)
+	var five := true
+	for k in 5:
+		five = five and T.near(50000.0 - _hp(s, row[k]), v["damage"], 1.0)
+	T.check("Sprungklinge: bounces through five enemies at rank 1", five)
+	T.check("Sprungklinge: the sixth is left", T.near(_hp(s, row[5]), 50000.0))
+	# Lunte: creeps to both, then both go up one after the other and burn
+	s = _with(630)
+	H = s.horde
+	var a := _at(s, 80.0, 0.0, 50000.0)
+	var b := _at(s, 160.0, 0.0, 50000.0)
+	var evs := _run(s, 70)
+	v = AbilityData.values(630, 1, s.hero.power)
+	T.check("Lunte: both linked go up one after the other", _count(evs, "ab_burst") == 2 and 50000.0 - _hp(s, a) >= v["damage"] * C["fuse_part"] - 1.0 and 50000.0 - _hp(s, b) >= v["damage"] * C["fuse_part"] - 1.0)
+	T.check("Lunte: and burn", H.burn_time[H.index_of(a)] > 0.0 and H.burn_time[H.index_of(b)] > 0.0)
+	# Kaeltebruecke: a wall of ice between two enemies pushes away who touches it and slows it
+	s = _with(631)
+	H = s.horde
+	_at(s, 80.0, 0.0, 50000.0)
+	_at(s, 180.0, 0.0, 50000.0)
+	_run(s, 32)
+	var f: Form = s.abilities.find(631)
+	var walls := 0
+	for t in f.things:
+		walls += (t.get("walls", []) as Array).size()
+	T.check("Kaeltebruecke: a wall of ice stands between the two", walls == 1)
+	var w := _at(s, 130.0, 4.0, 50000.0)
+	H.x[H.index_of(w)] = s.hero.x + 130.0
+	H.y[H.index_of(w)] = s.hero.y + 4.0
+	var wy := H.y[H.index_of(w)]
+	_run(s, 10)
+	var wi := H.index_of(w)
+	T.check("Kaeltebruecke: who touches the wall is pushed away and slowed", H.y[wi] > wy + 2.0 and H.slow_time[wi] > 0.0, "dy %f slow %f" % [H.y[wi] - wy, H.slow_time[wi]])
+	# Boeenwurf: the first is thrown against the second, that one against the third
+	s = _with(633)
+	H = s.horde
+	var first := _at(s, 80.0, 0.0, 50000.0)
+	_at(s, 170.0, 0.0, 50000.0)
+	var third := _at(s, 260.0, 0.0, 50000.0)
+	var fx0 := H.x[H.index_of(first)]
+	_run(s, 60)
+	T.check("Boeenwurf: the first enemy is thrown on", H.x[H.index_of(first)] > fx0 + 40.0)
+	T.check("Boeenwurf: down the row like skittles", _hp(s, third) < 50000.0)
+	# Prellstein: hops from enemy to enemy, the last impact shakes all round it
+	s = _with(634)
+	H = s.horde
+	row = []
+	for k in 4:
+		row.append(_at(s, 80.0 + k * 75.0, 0.0, 50000.0))
+	evs = _run(s, 80)
+	v = AbilityData.values(634, 1, s.hero.power)
+	T.check("Prellstein: four hops and a quake at the end", _count(evs, "ab_land") == 4 and _count(evs, "ab_burst") == 1)
+	T.check("Prellstein: the first impact is the lightest", T.near(50000.0 - _hp(s, row[0]), v["damage"] * C["rock_part"], 1.0))
+	# Sternzeichen: three stars, then the field between them flares
+	s = _with(635)
+	H = s.horde
+	var stars: Array = [_at(s, 100.0, 0.0, 50000.0), _at(s, 190.0, 30.0, 50000.0), _at(s, 190.0, -30.0, 50000.0)]
+	evs = _run(s, 70)
+	v = AbilityData.values(635, 1, s.hero.power)
+	var all := true
+	for id in stars:
+		all = all and T.near(50000.0 - _hp(s, id), v["damage"] * (C["sign_part"] + C["sign_field"]), 1.0)
+	T.check("Sternzeichen: every star is struck, then the field flares over all of them", all and _count(evs, "ab_flare") == 1)
+	# Schicksalsband: what strikes one strikes the others too
+	s = _with(636)
+	H = s.horde
+	row = []
+	for k in 5:
+		row.append(_at(s, 80.0 + k * 40.0, 0.0, 50000.0))
+	_run(s, 3)
+	var before := _hp(s, row[4])
+	H.damage(s, H.index_of(row[0]), 1000.0, 0, 0.0)
+	_run(s, 2)
+	T.check("Schicksalsband: a blow on one is shared by the others", T.near(before - _hp(s, row[4]), 1000.0 * C["band_total"] / 4.0, 1.0))

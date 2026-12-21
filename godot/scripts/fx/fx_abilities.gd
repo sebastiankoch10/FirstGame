@@ -13,7 +13,7 @@ const EL_NAMES := ["fire", "ice", "bolt", "wind", "earth", "light", "dark"]
 const SHOT_H := 18.0              # height of a shot over its ground point (art pixels)
 const CHEST_H := 22.0
 const HAND_H := 30.0
-const CRYSTAL_CAP := 60
+const CRYSTAL_CAP := 120
 ## Sparks and grains per element where they differ from the plain set: [image, width, height, intensity, life,
 ## slowest, fastest, spread, gravity, bounce] and [image, size, intensity, life, slowest, fastest, gravity].
 const MATTER := {
@@ -318,6 +318,31 @@ func handle(e: Dictionary) -> bool:
 				fx.audio.play(S["hit"], 0.7)
 			if on:
 				_pillar(e, S)
+		"ab_line":
+			var st: String = e["style"]
+			if st == "gash":
+				fx.audio.play(S["big"], 1.0)
+				fx.rig.add_trauma(0.34)
+			elif st != "mark":
+				fx.audio.play(S["hit"], 0.55 if st == "mirror" else 0.75)
+			if on:
+				_line(e, S)
+		"ab_strip":
+			if on and fx.crowd("strip") < 3:
+				_strip(e, S)
+		"ab_rift":
+			if e["close"]:
+				fx.audio.play(S["big"], 1.0)
+				fx.rig.add_trauma(0.3)
+			else:
+				fx.audio.play(S["hit"], 0.8)
+			if on:
+				_rift(e, S)
+		"ab_flare":
+			fx.audio.play(S["big"], 0.9)
+			fx.rig.add_trauma(0.24)
+			if on:
+				_flare(e, S)
 		"ab_tick":
 			if on and fx.crowd("torch") < 4:
 				var p := _at(e["x"], e["y"], 24.0)
@@ -542,6 +567,105 @@ func _pillar(e: Dictionary, S: Dictionary) -> void:
 		fx.burst(S["grain"], foot + Vector3(0, 0.2, 0), 0.5)
 		fx.wash(x, y, r * 0.2, r * 1.1, 0.2, S["body"], 1.1, 0.2, 0.08, 0.2)
 
+## A point on the line of a Strahl, u from 0 (her hand) to 1 (its end), at height h (art pixels).
+func _on_line(e: Dictionary, u: float, h: float) -> Vector3:
+	return _at(lerpf(e["x"], e["bx"], u), lerpf(e["y"], e["by"], u), h)
+
+## Strahl: a line of the element. "lance" thrusts straight and white-hot through the whole line at once; "lash" runs
+## out as a whip in pieces and leaves a glowing strip; "mark" is the thin warning line of the Blitzschneise that stands
+## until "gash", the mighty strike along it; "mirror" is one piece of the Spiegelstrahl; "scythe" runs along the line
+## as a dark sweep.
+func _line(e: Dictionary, S: Dictionary) -> void:
+	var st: String = e["style"]
+	var w: float = e["w"] / U.UNITS_PER_M
+	var a := _on_line(e, 0.0, HAND_H - 6.0)
+	var b := _on_line(e, 1.0, 16.0)
+	var length := a.distance_to(b)
+	var sweep: float = e.get("sweep", 0.0)
+	match st:
+		"mark":
+			# stands thin and quiet until the strike falls (three strokes one after the other, each fades)
+			for k in 3:
+				fx.bolt(a, b, S["light"], 1.4, 0.025, 0.06, sweep * 0.4, k * sweep * 0.32, 9.0)
+		"gash":
+			fx.bolt(a, b, S["body"], 4.0, clampf(w * 0.7, 0.18, 0.6), 0.28, 0.32)
+			fx.bolt(a, b, S["body"], 1.6, 0.1, 0.6, 0.24, 0.0, 30.0)
+			for k in 4:
+				var p := _on_line(e, 0.2 + k * 0.22, 12.0)
+				fx.glow(p, S["core"], 7.0, 0.2, 0.9, 0.1)
+				fx.burst(S["spark"], p, 0.5)
+				ground(S, lerpf(e["x"], e["bx"], 0.2 + k * 0.22), lerpf(e["y"], e["by"], 0.2 + k * 0.22), 1.8, 0.7)
+			fx.flash(_on_line(e, 0.5, 30.0), S["body"], 16.0, length * 0.7, 0.3)
+			fx.bend(_on_line(e, 0.5, 14.0), minf(length * 0.4, 5.0), 0.5, 0.22)
+		"lash", "scythe":
+			# the line runs out in pieces, each a moment after the one before
+			var n := 6
+			var col: Color = S["main"] if st == "lash" else S["light"]
+			for k in n:
+				var p0 := _on_line(e, float(k) / n, HAND_H - 6.0 - k * 2.0)
+				var p1 := _on_line(e, float(k + 1) / n, HAND_H - 8.0 - k * 2.0)
+				fx.bolt(p0, p1, col, 2.6, 0.12 if st == "lash" else 0.08, 0.12 if st == "lash" else 0.04, 0.26, sweep * k / n, 12.0)
+				_after(sweep * (k + 1) / n, fx.glow.bind(p1, S["core"], 5.0, 0.15, 0.5, 0.08))
+			if st == "lash":
+				# the strip burns where it struck
+				for k in 4:
+					var u := 0.15 + k * 0.25
+					var gx: float = lerpf(e["x"], e["bx"], u)
+					var gy: float = lerpf(e["y"], e["by"], u)
+					if sim.map.is_dry(gx, gy):
+						_after(sweep * u, fx.mark.bind(gx, gy, 1.6, 5.0, 0.5, 2.6, 3.2, S["main"]))
+		"mirror":
+			fx.bolt(a if int(e.get("k", 1)) == 1 else _on_line(e, 0.0, 16.0), b, S["light"], 2.6, clampf(w * 0.5, 0.1, 0.3), 0.0, 0.3, 0.0, 6.0)
+			fx.bolt(a if int(e.get("k", 1)) == 1 else _on_line(e, 0.0, 16.0), b, S["core"], 3.0, 0.05, 0.02, 0.22)
+			fx.glow(b, S["core"], 7.0, 0.2, 0.9, 0.1)
+			fx.flash(b + Vector3(0, 0.4, 0), S["body"], 8.0, 5.0, 0.2)
+		_:
+			# the lance: one white-hot thrust through the whole line
+			fx.bolt(a, b, S["light"], 3.0, clampf(w * 0.45, 0.1, 0.45), 0.0, 0.2, 0.0, 4.0)
+			fx.bolt(a, b, S["core"], 3.5, 0.05, 0.01, 0.16)
+			fx.flash(_on_line(e, 0.5, 26.0), S["body"], 9.0, length * 0.6, 0.18)
+			for k in 3:
+				fx.burst(S["spark"], _on_line(e, 0.3 + k * 0.3, 16.0), 0.3)
+	fx.glow(a, S["hot"], 5.0, 0.2, 0.6, 0.1)
+
+## Flammenpeitsche: a tick of the burning strip: embers rise at a few places along it.
+func _strip(e: Dictionary, S: Dictionary) -> void:
+	for k in 3:
+		var u := randf_range(0.1, 0.95)
+		fx.burst(S["grain"], _on_line(e, u, 4.0), 0.35)
+	fx.glow(_on_line(e, randf_range(0.3, 0.8), 6.0), S["hot"], 3.0, 0.4, 1.0, 0.3)
+
+## Erdspalte: the ground tears open along the line (dark cracks that hold until it closes) and closes with a heavy
+## blow, throwing grit up all along it.
+func _rift(e: Dictionary, S: Dictionary) -> void:
+	var n := 5
+	var size: float = clampf(e["w"] / U.UNITS_PER_M * 3.2, 1.6, 3.4)
+	if not e["close"]:
+		var sweep: float = e.get("sweep", 0.2)
+		for k in n:
+			var u := (k + 0.5) / n
+			var gx: float = lerpf(e["x"], e["bx"], u)
+			var gy: float = lerpf(e["y"], e["by"], u)
+			_after(sweep * u, fx.mark.bind(gx, gy, size, 1.6, 0.75, float(e.get("hold", 1.2)), float(e.get("hold", 1.2)) + 0.8, S["body"], "cracks", 0.4))
+			_after(sweep * u, fx.burst.bind(S["grain"], _on_line(e, u, 3.0), 0.4))
+		return
+	for k in n:
+		var u := (k + 0.5) / n
+		var p := _on_line(e, u, 4.0)
+		fx.burst(S["grain"], p, 0.7)
+		fx.glow(p, S["light"], 3.0, 0.3, 1.0, 0.12)
+	fx.flash(_on_line(e, 0.5, 20.0), S["body"], 10.0, 8.0, 0.24)
+
+## Kette of light: the field between the stars of the sign flares; each star lights up once more.
+func _flare(e: Dictionary, S: Dictionary) -> void:
+	var r: float = e["radius"]
+	fx.wash(e["x"], e["y"], r * 0.2, r * 1.15, 0.24, S["body"], 1.4, 0.3, 0.12, 0.25)
+	fx.flash(_at(e["x"], e["y"], 30.0), S["light"], 14.0, r / U.UNITS_PER_M * 2.0, 0.3)
+	for p in e["points"]:
+		fx.glow(_at(p.x, p.y, 14.0), S["core"], 7.0, 0.2, 0.8, 0.12)
+		if fx.crowd("flare_star") < 8:
+			fx.burst(S["grain"], _at(p.x, p.y, 6.0), 0.4)
+
 # ---------------------------------------------------------------- every frame
 
 func frame(dt: float) -> void:
@@ -584,6 +708,8 @@ func _things() -> void:
 						_rock(b, S, t)
 					"blades":
 						_blades(b, S, t)
+					"links":
+						_links(b, S, t)
 					_:
 						_shot(b, t)
 	for id in shots.keys():
@@ -594,6 +720,8 @@ func _things() -> void:
 					b[k].visible = false
 			if b.has("wake"):
 				b["wake"].emitting = false
+			for n in b.get("strips", []):
+				n.visible = false
 			(_shot_pool[b["pool"]] as Array).append(b)
 			shots.erase(id)
 
@@ -671,6 +799,31 @@ func _blades(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 		n.set_instance_shader_parameter("tint", Color(c.r * 2.6, c.g * 2.6, c.b * 2.6, k))
 		n.visible = true
 
+## Links of a Kette: lines from point to point of `show` (ground points), at height `lh`. The element decides the
+## line: a glowing fuse, a low frost track, thin lines of light, a dark band.
+const LINK_STYLE := {0: [0.07, 0.05, 2.6, "main"], 1: [0.16, 0.08, 1.8, "light"], 5: [0.05, 0.0, 2.6, "light"], 6: [0.05, 0.1, 2.2, "light"]}
+
+func _links(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var P: Array = t.get("show", [])
+	var st: Array = LINK_STYLE.get(int(S["el"]), [0.06, 0.05, 2.2, "light"])
+	var c: Color = S[st[3]]
+	var k: float = st[2] * float(t.get("fade", 1.0))
+	var h: float = t.get("lh", 10.0)
+	var strips: Array = b["strips"]
+	for i in strips.size():
+		var n: MeshInstance3D = strips[i]
+		if i + 1 >= P.size():
+			n.visible = false
+			continue
+		var a := _at(P[i].x, P[i].y, h)
+		var z := _at(P[i + 1].x, P[i + 1].y, h)
+		n.position = (a + z) * 0.5
+		n.set_instance_shader_parameter("from_p", a)
+		n.set_instance_shader_parameter("to_p", z)
+		n.set_instance_shader_parameter("shape", Vector4(st[0], st[1], float(i) * 2.3 + float(t["id"]), 8.0))
+		n.set_instance_shader_parameter("tint", Color(c.r * k, c.g * k, c.b * k, 1.0))
+		n.visible = true
+
 ## A set of nodes for one thing, taken from its pool.
 func _set_new(lk: String, S: Dictionary) -> Dictionary:
 	var el: int = S["el"]
@@ -705,6 +858,17 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			var g := fx.new_glow()
 			g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
 			b["glow"] = g
+		"links":
+			var strip: Mesh = (fx.bolts[0]["n"] as MeshInstance3D).mesh
+			var list: Array = []
+			for i in FormKette.LINKS_MAX:
+				var n := MeshInstance3D.new()
+				n.mesh = strip
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				n.visible = false
+				fx.add_child(n)
+				list.append(n)
+			b["strips"] = list
 		"blades":
 			var strip: Mesh = (fx.bolts[0]["n"] as MeshInstance3D).mesh
 			for side in ["left", "right"]:
@@ -829,6 +993,12 @@ func _aura() -> void:
 ## Frozen enemies stand in ice: splinters grow at their feet when the frost takes them and sink when it lets go.
 func _frozen() -> void:
 	var mm := crystals.multimesh
+	var walls: Array = []
+	var bridge = sim.abilities.of_form("kette")
+	if bridge != null and bridge.el == 1:
+		for t in bridge.things:
+			if t.has("walls"):
+				walls.append(t)
 	if not fx.enabled:
 		mm.visible_instance_count = 0
 		return
@@ -858,4 +1028,23 @@ func _frozen() -> void:
 			mm.set_instance_color(n, col)
 			mm.set_instance_custom_data(n, Color(side * (0.12 + 0.05 * float(seed_i % 3)), 0, 0, 0))
 			n += 1
+	# Kaeltebruecke: every wall of ice stands as a comb of crystals between two enemies; it grows in and melts away
+	for t in walls:
+		var k: float = float(t.get("fade", 1.0)) * clampf(float(t["age"]) / 0.25, 0.0, 1.0)
+		if k <= 0.02:
+			continue
+		for w in t["walls"]:
+			var dl := U.pdist(w[0], w[1], w[2], w[3])
+			var m := clampi(int(dl / 16.0), 1, 10)
+			for j in m:
+				if n >= CRYSTAL_CAP:
+					break
+				var u := (j + 0.5) / m
+				var cx: float = lerpf(w[0], w[2], u)
+				var cy: float = lerpf(w[1], w[3], u)
+				var hgt := (0.3 + 0.12 * float((j * 7 + int(t["id"])) % 3)) * k
+				mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(hgt * 0.42, hgt, 1.0)), U.to3(cx, cy, sim.map.floor_h(cx, cy))))
+				mm.set_instance_color(n, col)
+				mm.set_instance_custom_data(n, Color((0.15 if j % 2 == 0 else -0.15), 0, 0, 0))
+				n += 1
 	mm.visible_instance_count = n

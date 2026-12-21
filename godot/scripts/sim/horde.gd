@@ -126,6 +126,10 @@ var lift := PackedFloat32Array()          # picture only: height of a leaping el
 var knock_vx := PackedFloat32Array()      # a push of an ability (units per second), dies away (enemy_reaction_step)
 var knock_vy := PackedFloat32Array()
 var freeze_lock := PackedFloat32Array()   # second of the run before which no frost freezes it again (elem_freeze_lock)
+var curse_until := PackedFloat32Array()   # second of the run until which a curse of an ability lies on it (fm_reap_until)
+var curse_by := PackedInt32Array()        # the ability of that curse (fm_reap_sid)
+## Who died under a curse in the last step: {by, x, y}. The abilities read it in the step after (fm_on_death).
+var fallen: Array = []
 
 var elites := {}                  # id -> state of an elite (ability, traits, timers, shield)
 var heavies := {}                 # id -> a heavy strike that runs (wind-up, cut, recovery)
@@ -156,10 +160,10 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
-		fh_cd, lift, knock_vx, knock_vy, freeze_lock]
+		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until]
 
 func _add() -> int:
 	var i := count
@@ -433,9 +437,12 @@ func step(sim) -> void:
 
 ## The fallen leave the list: experience, the death of an elite, the picture of the fall.
 func _deaths(sim) -> void:
+	fallen.clear()
 	var i := count - 1
 	while i >= 0:
 		if hp[i] <= 0.0:
+			if curse_by[i] != 0 and curse_until[i] >= sim.time:
+				fallen.append({"by": curse_by[i], "x": x[i], "y": y[i]})
 			var elite := flags[i] & F_ELITE != 0
 			sim.emit({"t": "enemy_death", "x": x[i], "y": y[i], "dir": last_dir[i], "kind": last_kind[i], "facing": facing[i],
 				"burning": burn_time[i] > 0.0, "who": kind[i], "elite": elite, "scale": scale[i], "eaten": flags[i] & F_EATEN != 0})
