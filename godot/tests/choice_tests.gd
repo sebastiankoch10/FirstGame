@@ -1,7 +1,8 @@
 extends RefCounted
 ## Tests of the choice ranks 3, 6 and 9 (K72; K81 package 2): scripts/form_choices (fmc_flags, fmc_values, fmc_pv,
 ## fmc_factor, fmc_hit, fmc_echo_add, fmc_step, fmc_chain_extra), scripts/spell_variants (spell_variant_options,
-## spell_variant_set) and the two steps of the level-up window (ObjectController Step). Called from run_tests.gd.
+## spell_variant_set), the own choice ranks of the abilities of before (spell_variants, passives_v3, abilities_v3) and
+## the two steps of the level-up window (ObjectController Step). Called from run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
 
@@ -22,6 +23,15 @@ func run_all(runner) -> void:
 	test_sonnenurteil()
 	test_klingenwirbel()
 	test_frostlanze()
+	test_splitterschild()
+	test_lebensschild()
+	test_bollwerk()
+	test_frosthauch()
+	test_hirschgeist()
+	test_lichtfee()
+	test_moosgolem()
+	test_geisterschritt()
+	test_dornenwall()
 
 func test_rows() -> void:
 	T.check("choices: every one of the 15 forms has three choice ranks of two changes", _all_forms_have_rows())
@@ -99,7 +109,7 @@ func test_hits() -> void:
 	n.dmg(s, c, 10.0, 0.0)
 	T.check("choices: a slowing change slows a normal enemy for 1.2 s", T.near(H.slow_time[c], C["slow_frames"]) and T.near(H.slow_factor[c], C["slow_factor"]))
 	s.hero.hp = s.hero.max_hp * 0.5
-	var hp0 := s.hero.hp
+	var hp0: float = s.hero.hp
 	s.abilities.set_pick(405, 6, "b")
 	n.dmg(s, c, 10.0, 0.0)
 	var healed := s.hero.hp - hp0
@@ -522,3 +532,349 @@ func test_frostlanze() -> void:
 	s.horde.damage(s, s.horde.index_of(aid), 1.0e7, 0, 0.0)
 	T.run(s, 3)
 	T.check("own choices: Zersplittern: who it kills bursts into shards", s.horde.hp[s.horde.index_of(bid)] < b0)
+
+# ---------------------------------------------------------------- own choice ranks of the passives of before
+
+## A run where only passive `id` acts, at `rank`, with the picks `pk` (choice rank -> "a" or "b").
+func _live(id: int, rank: int, pk: Dictionary = {}) -> Sim:
+	var s: Sim = _quiet()
+	s.abilities.enabled = true
+	s.abilities.give(s, id, rank)
+	for r in pk:
+		s.abilities.set_pick(id, r, pk[r])
+	s.take_events()
+	return s
+
+## A blow on her without a sender.
+func _hurt(s: Sim, amount: float) -> void:
+	s.hit_by = 0
+	s.hero.receive(s, amount, 0.0, s.hero.x + 20.0, s.hero.y)
+
+func test_splitterschild() -> void:
+	var s := _live(302, 3, {3: "b"})
+	var f: FormSchild = s.abilities.find(302)
+	var base := AbilityData.passive(302, 3, s.hero.power)
+	T.check("own choices: Splitterschild Grosser Bruch bursts twice as wide", T.near(f.values(s)["radius"], base["radius"] * 2.0))
+	s = _live(302, 3)
+	f = s.abilities.find(302)
+	T.check("own choices: Splitterschild Schneller Kristall is whole again after 4 s", T.near(f.values(s)["recharge"], 4.0))
+	s = _live(302, 6)
+	f = s.abilities.find(302)
+	T.run(s, 2)
+	var a: int = T.dummy(s, 200, 0)
+	_hurt(s, f.cap + 1.0)
+	T.check("own choices: Splitterhagel: the broken shell throws shards 260 far", s.horde.hp[a] < s.horde.max_hp[a] and f.breaks == 1,
+		str(s.horde.max_hp[a] - s.horde.hp[a]))
+	s = _live(302, 6, {6: "b"})
+	f = s.abilities.find(302)
+	T.run(s, 2)
+	_hurt(s, f.cap + 1.0)
+	var back: bool = f.cur >= f.cap
+	_hurt(s, f.cap + 1.0)
+	T.check("own choices: Zwei Schichten: the shell is back once, not twice without a calm", back and f.cur <= 0.0)
+	s = _live(302, 9, {9: "b"})
+	f = s.abilities.find(302)
+	T.run(s, 2)
+	_hurt(s, f.cap + 1.0)
+	T.check("own choices: Kristallkoerper: nothing hurts her for 1.5 s after the break", s.hero.guard_time > 1.4)
+	s = _live(302, 9)
+	f = s.abilities.find(302)
+	a = T.dummy(s, 120, 0)
+	T.run(s, 130)
+	T.check("own choices: Kristallregen: shards fall on the enemies close by while the shell holds", s.horde.hp[a] < s.horde.max_hp[a])
+
+func test_lebensschild() -> void:
+	var s := _live(303, 3, {3: "b"})
+	var f: FormSchild = s.abilities.find(303)
+	var base := AbilityData.passive(303, 3, s.hero.power)
+	var v := f.values(s)
+	T.check("own choices: Lebensschild Tiefe Wurzeln: half the shell, twice the heal",
+		v["capacity"] == maxf(1.0, float(U.gm_round(base["capacity"] * 0.5))) and T.near(v["heal"], base["heal"] * 2.0))
+	s = _live(303, 6)
+	f = s.abilities.find(303)
+	T.run(s, 2)
+	var a: int = T.dummy(s, 40, 0)
+	_hurt(s, 2.0)
+	T.check("own choices: Dornenschild: what the shell takes comes back as thorns", T.near(s.horde.max_hp[a] - s.horde.hp[a], 2.0 * 2.0 + 10.0, 1.0),
+		str(s.horde.max_hp[a] - s.horde.hp[a]))
+	s = _live(303, 6, {6: "b"})
+	f = s.abilities.find(303)
+	T.run(s, 2)
+	a = T.dummy(s, 100, 0)
+	_hurt(s, f.cap + 1.0)
+	T.check("own choices: Schwaechung: who stands close does less damage for 3 s", s.horde.weak_until[a] > s.time + 2.9)
+	s = _live(303, 9)
+	f = s.abilities.find(303)
+	T.run(s, 2)
+	_hurt(s, f.cap + 1.0)
+	T.check("own choices: Phoenixschild: the broken shell leaves a ring of fire", _kinds(f).has("burn"), str(_kinds(f)))
+	s = _live(303, 9, {9: "b"})
+	f = s.abilities.find(303)
+	T.run(s, 2)
+	_hurt(s, 1.0)
+	var low: bool = f.cur < f.cap
+	s.heavy.finishes += 1
+	T.run(s, 1)
+	T.check("own choices: Combo-Schild: the finish of a combo fills the life shield", low and f.cur >= f.cap)
+
+func test_bollwerk() -> void:
+	var s := _live(310, 3)
+	var f: FormSchild = s.abilities.find(310)
+	var v := f.values(s)
+	T.run(s, 21)
+	T.check("own choices: Bollwerk Schnell fest holds after 0.3 s of standing", v["still"] > 0.4 and T.near(f.taken_factor(s), 1.0 - v["reduce"]))
+	s = _live(310, 3, {3: "b"})
+	f = s.abilities.find(310)
+	s.hero.x += 5.0
+	T.run(s, 1)
+	T.check("own choices: Wanderndes Bollwerk: half of it while she walks", T.near(f.taken_factor(s), 1.0 - v["reduce"] * 0.5))
+	s = _live(310, 6)
+	f = s.abilities.find(310)
+	T.run(s, 21)
+	T.check("own choices: Wall: standing she stops the shots", s.abilities.bullet(s, 0, -300.0, 0.0, 5.0))
+	s = _live(310, 6, {6: "b"})
+	f = s.abilities.find(310)
+	s.hero.hp = 50.0
+	T.run(s, 170)
+	T.check("own choices: Erdung: standing she heals one life a second", s.hero.hp >= 51.0, str(s.hero.hp))
+	s = _live(310, 9)
+	f = s.abilities.find(310)
+	var a: int = T.dummy(s, 100, 0)
+	s.horde.dmg[a] = 0.0
+	var shoved := 0.0
+	for k in 200:
+		T.run(s, 1)
+		shoved = maxf(shoved, s.horde.knock_vx[a])
+	T.check("own choices: Fels: after three seconds of standing a shove of rock", shoved > 200.0, str(shoved))
+	s = _live(310, 9, {9: "b"})
+	f = s.abilities.find(310)
+	a = T.dummy(s, 100, 0)
+	T.run(s, 70)
+	s.hero.x += 3.0
+	T.run(s, 1)
+	var crack: bool = _kinds(f).has("quake")
+	T.run(s, 5)
+	T.check("own choices: Ausbruch: walking off after a second, a crack runs ahead of her", crack and s.horde.hp[a] < s.horde.max_hp[a], str(_kinds(f)))
+
+func test_frosthauch() -> void:
+	var s := _live(304, 3)
+	var f: FormAura = s.abilities.find(304)
+	var base := AbilityData.passive(304, 3, s.hero.power)
+	T.check("own choices: Frosthauch Weite Kaelte is 30 % wider", f.values(s)["radius"] == float(U.gm_round(base["radius"] * 1.3)))
+	s = _live(304, 3, {3: "b"})
+	f = s.abilities.find(304)
+	f.roll(s)
+	T.check("own choices: Frostfaehrte: her roll leaves frozen ground", _kinds(f).has("frost"))
+	s = _live(304, 6)
+	f = s.abilities.find(304)
+	var a: int = T.dummy(s, 60, 0)
+	s.horde.dmg[a] = 0.0
+	var held := 0.0
+	for k in int(f.values(s)["pulse_every"] * 60.0) + 30:
+		T.run(s, 1)
+		held = maxf(held, s.horde.hit_stun[a])
+	T.check("own choices: Einfrieren: the pulse holds them for a second", held > 0.9, str(held))
+	s = _live(304, 6, {6: "b"})
+	f = s.abilities.find(304)
+	for k in 5:
+		T.dummy(s, 20 + k * 6, k * 4)
+	T.run(s, 20)
+	T.check("own choices: Eispanzer: every slowed enemy close by takes 2 % off her damage", T.near(f.taken_factor(s), 0.9), str(f.taken_factor(s)))
+	s = _live(304, 9)
+	f = s.abilities.find(304)
+	a = T.dummy(s, 30, 0)
+	T.run(s, 70)
+	T.check("own choices: Schneesturm: the cold hurts every second", s.horde.hp[a] < s.horde.max_hp[a])
+	s = _live(304, 9, {9: "b"})
+	f = s.abilities.find(304)
+	a = T.dummy(s, f.values(s)["radius"] * 1.4, 0)
+	T.run(s, 20)
+	T.check("own choices: Kaeltekette: the slow reaches 60 % further", s.horde.slow_time[a] > 0.0)
+
+func test_hirschgeist() -> void:
+	var s := _live(305, 3)
+	var f: FormBegleiter = s.abilities.find(305)
+	var a: int = T.dummy(s, 40, 0)
+	T.run(s, 1)
+	T.check("own choices: Hueter: who comes too close to her is shoved back", s.horde.knock_vx[a] > 150.0, str(s.horde.knock_vx[a]))
+	s = _live(305, 3, {3: "b"})
+	f = s.abilities.find(305)
+	T.dummy(s, 150, 0)
+	T.dummy(s, -150, 30)
+	var twice := false
+	for k in 400:
+		T.run(s, 1)
+		if f.second_run:
+			twice = true
+			break
+	T.check("own choices: Doppelsturm: a second run right after the first", twice)
+	s = _live(305, 6)
+	f = s.abilities.find(305)
+	T.run(s, 2)
+	T.check("own choices: Herde: a second stag of its own", f.twin != null and f.twin.side == 1 and f.twin.placed and f.pictures().size() > f.things.size())
+	s = _live(305, 6, {6: "b"})
+	f = s.abilities.find(305)
+	T.dummy(s, 200, 0)
+	T.run(s, 300)
+	T.check("own choices: Dornenfaehrte: vines along the run", _kinds(f).has("vines") or f.casts > 0 and f.vine_d > 0.0, str(_kinds(f)))
+	s = _live(305, 9)
+	f = s.abilities.find(305)
+	var base := AbilityData.passive(305, 9, s.hero.power)
+	T.check("own choices: Grosser Hirsch runs three times as far and half as wide again",
+		T.near(f.values(s)["length"], base["length"] * 3.0) and T.near(f.values(s)["width"], base["width"] * 1.5))
+	s = _live(305, 9, {9: "b"})
+	f = s.abilities.find(305)
+	T.run(s, 1)
+	f.st = FormBegleiter.HOME
+	f.x = s.hero.x + 20.0
+	f.y = s.hero.y
+	T.check("own choices: Geisterpakt: the stag close to her takes a fifth off her damage", T.near(s.abilities.taken_factor(s), 0.8))
+
+func test_lichtfee() -> void:
+	var s := _live(306, 3)
+	var f: FormBegleiter = s.abilities.find(306)
+	var v := f.values(s)
+	s.hero.hp = s.hero.max_hp * 0.3
+	var hp0: float = s.hero.hp
+	T.run(s, int(v["every"] * 60.0) + 5)
+	T.check("own choices: Fuersorge: twice the heal below 40 % life", T.near(s.hero.hp - hp0, v["heal"] * 2.0, 0.6), str(s.hero.hp - hp0))
+	s = _live(306, 3, {3: "b"})
+	f = s.abilities.find(306)
+	s.hero.hp = s.hero.max_hp * 0.7
+	hp0 = s.hero.hp
+	T.run(s, int(v["every"] * 60.0) + 5)
+	T.check("own choices: Kampffee heals only below half life", T.near(s.hero.hp, hp0))
+	s = _live(306, 6)
+	f = s.abilities.find(306)
+	T.run(s, 2)
+	T.check("own choices: Zweite Fee: a second fairy of her own", f.twin != null and f.twin.side == 1)
+	s = _live(306, 6, {6: "b"})
+	f = s.abilities.find(306)
+	T.run(s, 15 * 60 + 5)
+	var full: bool = T.near(f.fshield, s.hero.max_hp * 0.12)
+	hp0 = s.hero.hp
+	_hurt(s, 3.0)
+	T.check("own choices: Lichtschild: every 15 s a shield of light that takes the blow", full and T.near(s.hero.hp, hp0) and f.fshield < s.hero.max_hp * 0.12)
+	s = _live(306, 9)
+	f = s.abilities.find(306)
+	s.hero.hp = s.hero.max_hp * 0.5
+	T.run(s, int(v["every"] * 60.0) + 5)
+	T.check("own choices: Lichtkreis: her heal leaves a ring of light", _kinds(f).has("lightcircle"), str(_kinds(f)))
+	s = _live(306, 9, {9: "b"})
+	f = s.abilities.find(306)
+	T.run(s, 30)
+	var a: int = T.dummy(s, (f.x - s.hero.x) * 0.5, (f.y - s.hero.y) * 0.5)
+	T.run(s, 20)
+	T.check("own choices: Sternenband: the beam between fairy and hero strikes", s.horde.hp[a] < s.horde.max_hp[a])
+
+func test_moosgolem() -> void:
+	var s := _live(311, 3)
+	var f: FormBegleiter = s.abilities.find(311)
+	var base := AbilityData.passive(311, 3, s.hero.power)
+	T.check("own choices: Moosgolem Dicke Rinde: twice the life", T.near(f.values(s)["hp"], base["hp"] * 2.0))
+	s = _live(311, 3, {3: "b"})
+	f = s.abilities.find(311)
+	T.run(s, 1)
+	var a: int = T.dummy(s, f.x - s.hero.x + 5.0, f.y - s.hero.y)
+	T.run(s, 30)
+	T.check("own choices: Dornenrinde: who stands at it is struck", s.horde.max_hp[a] - s.horde.hp[a] >= float(U.gm_round(4.0 + 2.0 * 3)) - 0.5,
+		str(s.horde.max_hp[a] - s.horde.hp[a]))
+	s = _live(311, 6)
+	f = s.abilities.find(311)
+	T.run(s, 2)
+	T.check("own choices: Zweiter Golem", f.twin != null and f.twin.golem_hp > 0.0)
+	s = _live(311, 6, {6: "b"})
+	f = s.abilities.find(311)
+	T.run(s, 1)
+	f.golem_hp = 0.0001
+	a = T.dummy(s, f.x - s.hero.x, f.y - s.hero.y)
+	var b: int = T.dummy(s, f.x - s.hero.x + 70.0, f.y - s.hero.y)
+	T.run(s, 1)
+	T.check("own choices: Steinregen: six stones fly off when it falls", f.golem_hp <= 0.0 and s.horde.hp[b] < s.horde.max_hp[b])
+	s = _live(311, 9)
+	f = s.abilities.find(311)
+	T.run(s, 115)
+	a = T.dummy(s, f.x - s.hero.x + 30.0, f.y - s.hero.y)
+	var rooted := 0.0
+	for k in 10:
+		T.run(s, 1)
+		rooted = maxf(rooted, s.horde.hit_stun[a])
+	T.check("own choices: Uralter Golem: every two seconds it roots who stands near", rooted > 0.3)
+	s = _live(311, 9, {9: "b"})
+	f = s.abilities.find(311)
+	a = T.dummy(s, 200, 0)
+	T.run(s, 5 * 60 + 2)
+	var thrown: bool = _kinds(f).has("fall")
+	T.run(s, 40)
+	T.check("own choices: Felswurf: every five seconds a rock on the nearest enemy", thrown and s.horde.hp[a] < s.horde.max_hp[a])
+
+func test_geisterschritt() -> void:
+	var s := _live(307, 3)
+	var f: FormSchritt = s.abilities.find(307)
+	var a: int = T.dummy(s, 100, 0)
+	f.perfect(s)
+	s.horde.damage(s, a, 10.0, 0, 0.0)
+	T.check("own choices: Konter: after a perfect dodge all she deals is 30 % stronger", T.near(s.horde.max_hp[a] - s.horde.hp[a], 13.0))
+	s = _live(307, 3, {3: "b"})
+	f = s.abilities.find(307)
+	f.perfect(s)
+	T.run(s, 60)
+	var stood: bool = not f.decoy.is_empty()
+	T.run(s, 70)
+	T.check("own choices: Nachbild: an after-image lures for 2 s", stood and f.decoy.is_empty())
+	s = _live(307, 6)
+	f = s.abilities.find(307)
+	a = T.dummy(s, 400, 0)
+	f.perfect(s)
+	T.check("own choices: Zeitriss: every normal enemy is slowed hard", s.horde.slow_time[a] >= 59.0 and T.near(s.horde.slow_factor[a], 0.3))
+	s = _live(307, 6, {6: "b"})
+	f = s.abilities.find(307)
+	f.roll(s)
+	s.hero.dodge_cooldown = 1.0
+	s.hero.dodge_timer = 0.0
+	T.run(s, 1)
+	T.check("own choices: Zweite Rolle: the roll is ready again at once, once in 3 s", s.hero.dodge_cooldown <= 0.0 and f.roll_charge == 0)
+	s = _live(307, 9)
+	f = s.abilities.find(307)
+	s.heavy.level = 10
+	var c0: int = s.heavy.charge
+	f.perfect(s)
+	T.check("own choices: Gegenschlag: a perfect dodge gives a combo charge", s.heavy.charge == c0 + 1)
+	s = _live(307, 9, {9: "b"})
+	f = s.abilities.find(307)
+	f.perfect(s)
+	T.check("own choices: Phantom: nothing hurts her for 1.5 s", s.hero.guard_time > 1.4)
+
+func test_dornenwall() -> void:
+	var s := _live(308, 3)
+	var f: FormWall = s.abilities.find(308)
+	var v := f.values(s)
+	var a: int = T.dummy(s, 20, 0)
+	f.touch(s, a)
+	T.check("own choices: Spitze Dornen: twice the thorns", T.near(s.horde.max_hp[a] - s.horde.hp[a], float(U.gm_round(v["damage"] * 2.0)), 1.0))
+	s = _live(308, 3, {3: "b"})
+	f = s.abilities.find(308)
+	a = T.dummy(s, 20, 0)
+	f.touch(s, a)
+	T.check("own choices: Weiter Stoss: twice the push, and it staggers", T.near(s.horde.knock_vx[a], v["push"] * 2.0, 1.0) and s.horde.hit_stun[a] >= 0.5)
+	s = _live(308, 6)
+	f = s.abilities.find(308)
+	a = T.dummy(s, 20, 0)
+	f.touch(s, a)
+	T.check("own choices: Ranken: who touches her is held for 1.5 s", s.horde.hit_stun[a] >= 1.5)
+	s = _live(308, 6, {6: "b"})
+	f = s.abilities.find(308)
+	a = T.dummy(s, 20, 0)
+	f.touch(s, a)
+	T.check("own choices: Gift: who touches her burns for four seconds", s.horde.burn_time[a] >= 240.0)
+	s = _live(308, 9)
+	f = s.abilities.find(308)
+	a = T.dummy(s, 80, 0)
+	T.run(s, 8 * 60 + 2)
+	T.check("own choices: Dornenwelle: every eight seconds a wave of thorns", s.horde.hp[a] < s.horde.max_hp[a])
+	s = _live(308, 9, {9: "b"})
+	f = s.abilities.find(308)
+	a = T.dummy(s, 150, 0)
+	var took: bool = s.abilities.bullet(s, 0, -300.0, 0.0, 10.0)
+	T.check("own choices: Spiegeldornen: a shot on her strikes the nearest enemy three times as hard",
+		not took and T.near(s.horde.max_hp[a] - s.horde.hp[a], 30.0, 1.0))

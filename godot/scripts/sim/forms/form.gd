@@ -86,8 +86,10 @@ func pick_title(r: int) -> String:
 ## Values after the choice ranks of the form (fmc_values, fmc_pv): faster, larger, further, longer, one more.
 func _chosen(v: Dictionary) -> Dictionary:
 	chose("")
-	if _flags.is_empty() or not (_flags.keys()[0] as String).begins_with("f_"):
+	if _flags.is_empty():
 		return v
+	if not (_flags.keys()[0] as String).begins_with("f_"):
+		return v if active else _own_pv(v.duplicate())
 	var C := AbilityData.choice_cfg()
 	v = v.duplicate()
 	if active:
@@ -118,6 +120,32 @@ func _chosen(v: Dictionary) -> Dictionary:
 			v["capacity"] = float(U.gm_round(v["capacity"] * C["p_cap"]))
 		if _flags.has("f_ppush") and v.has("push"):
 			v["push"] *= C["p_push"]
+	return v
+
+## The own choice ranks of the passives of before that change their values (spell_variant_pv3, ab3_golem_step).
+func _own_pv(v: Dictionary) -> Dictionary:
+	match id:
+		302:
+			if _flags.has("quick"):
+				v["recharge"] = 4.0
+			if _flags.has("burst"):
+				v["radius"] *= 2.0
+		303:
+			if _flags.has("quick"):
+				v["recharge"] = 6.0
+			if _flags.has("roots"):
+				v["capacity"] = maxf(1.0, float(U.gm_round(v["capacity"] * 0.5)))
+				v["heal"] *= 2.0
+		304:
+			if _flags.has("wide"):
+				v["radius"] = float(U.gm_round(v["radius"] * 1.3))
+		305:
+			if _flags.has("great"):
+				v["length"] *= 3.0
+				v["width"] *= 1.5
+		311:
+			if _flags.has("bark"):
+				v["hp"] *= 2.0
 	return v
 
 ## Kind of damage for the picture of a hit: 0 blade and steel, else element + 1 (1 fire, 2 ice, 3 lightning, ...).
@@ -184,8 +212,9 @@ func weapon_factor(_sim) -> float:
 func taken_factor(_sim) -> float:
 	return 1.0
 
-## Passive: a shot of enemy `src` flying with (vx, vy) reaches her; true when the ability takes it (spell_bullet_intercept).
-func bullet(_sim, _src: int, _vx: float, _vy: float) -> bool:
+## Passive: a shot of enemy `src` flying with (vx, vy) and `amount` damage reaches her; true when the ability takes it
+## (spell_bullet_intercept).
+func bullet(_sim, _src: int, _vx: float, _vy: float, _amount: float) -> bool:
 	return false
 
 ## The pictures of this ability (default: its things).

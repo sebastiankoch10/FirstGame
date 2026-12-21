@@ -180,7 +180,7 @@ func test_schild() -> void:
 	var behind_hurt := s.hero.hp < hp0
 	_blow(s, front, 5.0)
 	T.check("Gegenwind: a blow from behind passes, one from the front is taken", behind_hurt and T.near(s.hero.hp, hp0 - 5.0))
-	var took := s.abilities.bullet(s, front, -300.0, 0.0)
+	var took := s.abilities.bullet(s, front, -300.0, 0.0, 5.0)
 	_run(s, 20)
 	T.check("Gegenwind: a shot from the front flies back to its owner", took and T.near(_lost(s, front), roundf(v["damage"] * C["wind_back"]), 1.0))
 	# Bollwerk: standing still she takes less damage

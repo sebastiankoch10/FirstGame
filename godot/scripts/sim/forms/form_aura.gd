@@ -6,7 +6,9 @@ extends Form
 ## Lightning Elmsfeuer (702): a spark jumps from enemy to enemy. Wind Windspiel (703): three whirls circle her and
 ## carry who gets into one. Earth Grenzsteine (704): four stones walk with her; nobody stands in one. Light Himmelsauge
 ## (705): an eye over her burns the strongest in the circle. Darkness Totenkranz (706): the souls of who dies in the
-## circle make its strike stronger. Bosses are never carried, pushed or staggered.
+## circle make its strike stronger. Bosses are never carried, pushed or staggered. Frosthauch has choice ranks of its
+## own (passives_v3, spell_event_roll, spell_variant_damage_taken): wider, a trail of frost behind her roll, a pulse that
+## freezes, armour from the slowed, a cold that hurts, a slow that reaches further.
 
 var t := 0.0                      # seconds since the last deed
 var n := 0                        # deeds so far: sparks, targets that go round
@@ -23,6 +25,7 @@ var ex := 0.0
 var ey := 0.0
 var aura_tick := 0.0              # Frosthauch: the cold is renewed four times a second
 var pulse_t := 0.0
+var aura_n := 0                   # Frosthauch: renewals of the cold so far (Schneesturm hurts every fourth)
 var next_hit := {}                # enemy id -> second before which the whirls and stones leave it alone (fm_au_next)
 var _pic: Dictionary = {}         # the picture of the eye or of the souls
 
@@ -173,14 +176,26 @@ func _frost(sim, v: Dictionary) -> void:
 	var near := 0
 	var push: bool = pulse_t >= v["pulse_every"]
 	var rr: float = v["radius"]
+	var reach := rr * (1.6 if chose("chain") else 1.0)       # Kaeltekette: the slow reaches further
+	var fz := chose("freeze")                                   # Einfrieren: the pulse holds them for a second
+	aura_n += 1
+	var sdmg := maxf(1.0, float(U.gm_round(4.0 + 2.0 * rank + hero.power * 0.5))) if chose("storm") and aura_n % 4 == 0 else 0.0
 	for i in H.count:
-		if H.hp[i] <= 0.0 or absf(H.x[i] - hero.x) > rr or absf(H.y[i] - hero.y) > rr:
+		if H.hp[i] <= 0.0 or absf(H.x[i] - hero.x) > reach or absf(H.y[i] - hero.y) > reach:
 			continue
 		var dd := U.pdist(H.x[i], H.y[i], hero.x, hero.y)
-		if dd > rr:
+		if dd > reach:
 			continue
 		slow(H, i, 30.0, v["slow"])
+		if dd > rr:
+			continue
 		near += 1
+		if sdmg > 0.0:                                          # Schneesturm: every second the cold hurts
+			dmg(sim, i, sdmg, U.pdir(hero.x, hero.y, H.x[i], H.y[i]))
+			if H.hp[i] <= 0.0:
+				continue
+		if push and fz and not boss(H, i):
+			H.hit_stun[i] = maxf(H.hit_stun[i], 1.0)
 		if push and dd > 0.0 and not boss(H, i):
 			var pa := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
 			H.knock_vx[i] = clampf(H.knock_vx[i] + U.ldx(v["push"], pa), -190.0, 190.0)
@@ -190,6 +205,24 @@ func _frost(sim, v: Dictionary) -> void:
 		pulse = 0.35
 		casts += 1
 		sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": rr, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
+
+## Frosthauch, Frostfaehrte: her roll leaves frozen ground behind (spell_event_roll).
+func roll(sim) -> void:
+	if el == 1 and chose("trail"):
+		Fields.add(self, "frost", sim.hero.x, sim.hero.y, 52.0, 0.0, 3.0)
+
+## Frosthauch, Eispanzer: every slowed enemy in the circle takes 2 % off the damage she takes, at most a fifth.
+func taken_factor(sim) -> float:
+	if el != 1 or not chose("armor"):
+		return 1.0
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var rr: float = values(sim)["radius"]
+	var n := 0
+	for i in H.count:
+		if H.hp[i] > 0.0 and H.slow_time[i] > 0.0 and absf(H.x[i] - hero.x) <= rr and U.pdist(H.x[i], H.y[i], hero.x, hero.y) <= rr:
+			n += 1
+	return 1.0 - minf(0.2, n * 0.02)
 
 ## Elmsfeuer: once a second a spark jumps from her to an enemy in the circle and on from enemy to enemy; everyone
 ## struck is shocked. With nobody in the circle it waits (fm_au_elm).

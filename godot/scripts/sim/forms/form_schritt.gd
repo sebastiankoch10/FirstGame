@@ -7,7 +7,8 @@ extends Form
 ## once and the way discharges. Wind Luftsprung (733): a long, high leap, a gust where she lands. Earth Felskugel (734):
 ## she rolls as a boulder that throws everyone aside. Light Dreigestirn (735): every roll leaves a star, three close a
 ## triangle that strikes from above. Darkness Geisterschritt (307): a blow met in the roll gives the roll back and heals.
-## Bosses are never pushed, lured or frozen.
+## Bosses are never pushed, lured or frozen. Geisterschritt has choice ranks of its own (spell_event_perfect_dodge,
+## ab3_pv_step): a counter, an after-image that lures, a rift that slows all, a combo charge, a guard, a second roll.
 
 var on := false                   # her roll of this ability runs
 var x := 0.0                      # where the roll began
@@ -29,6 +30,10 @@ var flash := 0.0
 var land := 0.0
 var dodge_t := 0.0                # Geisterschritt: not again before
 var _ball: Dictionary = {}        # Felskugel: the boulder (picture)
+var roll_charge := 1              # Geisterschritt, Zweite Rolle: a free second roll is ready
+var roll_t := 0.0
+var reset_pending := false
+var decoy: Dictionary = {}        # Geisterschritt, Nachbild: the after-image (a thing)
 
 func _cfg() -> Dictionary:
 	return AbilityData.cfg("schritt")
@@ -64,6 +69,10 @@ func rows(power: float, a: int, b: int) -> Array:
 ## The roll begins (spell_event_roll; her roll's time is set already).
 func roll(sim) -> void:
 	if el == 6:
+		if chose("double") and roll_charge > 0:     # Zweite Rolle: once in three seconds the roll is ready again at once
+			roll_charge = 0
+			roll_t = 3.0
+			reset_pending = true
 		return
 	var hero: Hero = sim.hero
 	var C := _cfg()
@@ -251,6 +260,7 @@ func perfect(sim) -> void:
 		heal(sim, values(sim)["heal"])
 		casts += 1
 		sim.emit(tag("ab_ready", {"x": hero.x, "y": hero.y}))
+		_ghost_choices(sim)
 		return
 	if el != -1:
 		return
@@ -260,6 +270,48 @@ func perfect(sim) -> void:
 	rip = now + C["rip_s"]
 	rip_hit = -1.0
 	rip_k = C["rip_k"] + C["rip_k_lv"] * rank
+
+## Geisterschritt after a perfect dodge: Konter (all she deals 30 % stronger for 2 s), Nachbild (an after-image
+## lures the normal enemies for 2 s), Zeitriss (every normal enemy slowed hard for a second), Gegenschlag (a combo charge),
+## Phantom (nothing hurts her for 1.5 s).
+func _ghost_choices(sim) -> void:
+	var hero: Hero = sim.hero
+	var H: Horde = sim.horde
+	if chose("counter"):
+		sim.abilities.counter_until = sim.time + 2.0
+	if chose("image"):
+		if not decoy.is_empty():
+			things.erase(decoy)
+		decoy = add_picture({"look": "field", "x": hero.x, "y": hero.y, "r": 18.0, "k": 1.3, "core": true, "left": 2.0, "dur": 1.0e9})
+	if chose("rift"):
+		for i in H.count:
+			if H.hp[i] > 0.0 and not boss(H, i):
+				slow(H, i, 60.0, 0.3)
+		sim.emit(tag("ab_nova", {"x": hero.x, "y": hero.y, "radius": 120.0, "big": false}))
+	if chose("strike"):
+		sim.heavy.add_charge(sim, 1)
+	if chose("phantom"):
+		hero.guard_time = maxf(hero.guard_time, 1.5)
+
+## Geisterschritt over time: the after-image stands and lures, the second roll comes back.
+func _ghost_step(sim) -> void:
+	var hero: Hero = sim.hero
+	if chose("double"):
+		roll_t = maxf(0.0, roll_t - U.DT)
+		if roll_t <= 0.0:
+			roll_charge = 1
+		if reset_pending and hero.dodge_timer <= 0.0:
+			reset_pending = false
+			hero.dodge_cooldown = 0.0
+	if decoy.is_empty():
+		return
+	decoy["left"] -= U.DT
+	decoy["k"] = 1.3 * clampf(decoy["left"] / 0.4, 0.0, 1.0)
+	if decoy["left"] <= 0.0:
+		things.erase(decoy)
+		decoy = {}
+	else:
+		sim.horde.lures.append(Vector3(decoy["x"], decoy["y"], 250.0))
 
 ## Riposte: the weapon blow that comes first after the narrow roll; everyone this one blow strikes takes it.
 func weapon_factor(sim) -> float:
@@ -286,6 +338,8 @@ func step(sim) -> void:
 	_trail_step(sim)
 	_image_step(sim)
 	_stars_step(sim)
+	if el == 6:
+		_ghost_step(sim)
 	flash = maxf(0.0, flash - U.DT)
 	land = maxf(0.0, land - U.DT)
 	if rip > 0.0 and (now > rip or (rip_hit >= 0.0 and now > rip_hit + C["rip_window"])):

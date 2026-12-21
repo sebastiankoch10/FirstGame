@@ -3,7 +3,7 @@ extends RefCounted
 ## The small fields the choice ranks of the abilities of before leave behind (spell_field_add, spell_v2_step,
 ## spell_variant_field_step and spell_pillars_* of GameMaker): burning ground, a little sun that draws enemies in,
 ## things falling from the sky, a storm cell, a ball lightning, frozen ground, holy ground, vines, a star over the hero
-## and ice pillars that stand as walls. A field belongs to its ability (Form.fields); it lies at a ground point and
+## ice pillars that stand as walls, a ring of light that slows, the crack of the Bollwerk. A field belongs to its ability (Form.fields); it lies at a ground point and
 ## strikes the bodies around it (spell_targets at y - 10). Abilities.step moves them, the effects show Fields.pictures.
 ## What a field does at its strikes beyond the damage the ability decides (Form.field_hit, Form.field_end).
 
@@ -41,8 +41,10 @@ static func step(sim, f: Form) -> void:
 				_cell(sim, f, t)
 			"orb":
 				_orb(sim, f, t)
-			"frost":
+			"frost", "lightcircle":
 				_frost(sim, f, t)
+			"quake":
+				_quake(sim, f, t)
 			"holy":
 				_holy(sim, f, t)
 			"vines":
@@ -101,7 +103,7 @@ static func _fall(sim, f: Form, t: Dictionary) -> void:
 		t["ticks"] = 0
 		cy0 = t["age"]
 	var gap: float = t.get("gap", 0.35)
-	if t["ticks"] < P.size() and t["age"] - cy0 >= 0.28 + t["ticks"] * gap:
+	if t["ticks"] < P.size() and t["age"] - cy0 >= t.get("start", 0.28) + t["ticks"] * gap:
 		var p: Vector2 = P[t["ticks"]]
 		t["ticks"] += 1
 		var H: Horde = sim.horde
@@ -160,6 +162,24 @@ static func _frost(sim, f: Form, t: Dictionary) -> void:
 		Form.slow(H, e, 30.0, 0.9 if Form.boss(H, e) else 0.5)
 		if int(t["ticks"]) % 4 == 0 and t["dmg"] > 0.0:
 			f.hit(sim, e, t["dmg"], 270.0)
+
+## The crack of the Bollwerk (kind "quake"): the line from (x, y) to (ex, ey) breaks open once after a moment; normal
+## enemies close to it stagger.
+static func _quake(sim, f: Form, t: Dictionary) -> void:
+	if t["ticks"] > 0 or t["age"] < 0.05:
+		return
+	t["ticks"] = 1
+	var H: Horde = sim.horde
+	var a := Vector2(t["x"], t["y"])
+	var b := Vector2(t["ex"], t["ey"])
+	var dir := U.pdir(a.x, a.y, b.x, b.y)
+	for e in Form.seg(H, a.x, a.y, b.x, b.y, t["r"]):
+		f.hit(sim, e, t["dmg"], dir)
+	for e in Form.around(H, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, a.distance_to(b) * 0.5 + 30.0):
+		var p := Vector2(H.x[e], H.y[e])
+		if not Form.boss(H, e) and Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < t["r"] + 12.0:
+			H.hit_stun[e] = maxf(H.hit_stun[e], 0.4)
+	sim.emit(f.tag("ab_line", {"x": a.x, "y": a.y, "bx": b.x, "by": b.y, "w": t["r"], "style": "gash"}))
 
 ## Holy ground: heals the hero by 0.75 % of her life each quarter second while she stands in it.
 static func _holy(sim, f: Form, t: Dictionary) -> void:
@@ -262,8 +282,8 @@ static func pictures(f: Form) -> Array:
 	for t in f.fields:
 		var k := clampf(minf(float(t["age"]) / 0.2, (float(t["dur"]) - float(t["age"])) / 0.3), 0.0, 1.0)
 		match t["kind"]:
-			"burn", "frost", "holy", "vines":
-				out.append({"id": t["id"], "x": t["x"], "y": t["y"], "look": "field", "r": t["r"], "k": k, "core": t["kind"] == "holy"})
+			"burn", "frost", "holy", "vines", "lightcircle":
+				out.append({"id": t["id"], "x": t["x"], "y": t["y"], "look": "field", "r": t["r"], "k": k, "core": t["kind"] == "holy" or t["kind"] == "lightcircle"})
 			"pull":
 				out.append({"id": t["id"], "x": t["x"], "y": t["y"], "look": "field", "r": t["r"], "k": k, "core": true})
 				if t.get("sun", false):
@@ -285,7 +305,7 @@ static func pictures(f: Form) -> Array:
 				var cy0: float = t.get("cycle", 0.0)
 				var gap: float = t.get("gap", 0.35)
 				for n in range(int(t["ticks"]), P.size()):
-					var u := (float(t["age"]) - cy0 - (0.28 + n * gap - 0.6)) / 0.6
+					var u := (float(t["age"]) - cy0 - (float(t.get("start", 0.28)) + n * gap - 0.6)) / 0.6
 					if u >= 0.0 and u < 1.0:
 						var p: Vector2 = P[n]
 						out.append({"id": t["id"] + 1000 * (n + 1), "x": p.x, "y": p.y, "look": "shot", "h": (1.0 - u) * 300.0 + 10.0,

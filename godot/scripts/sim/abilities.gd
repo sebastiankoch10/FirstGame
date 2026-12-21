@@ -9,7 +9,7 @@ extends RefCounted
 const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
 const RNG_MOD := 2147483647
 const INFO := -1                  # the card of a complete build ("Build vollstaendig")
-const ABSORB_ORDER: Array[String] = ["schild", "begleiter", "wall"]
+const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall"]     # the fairy's shield of light first (spell_variant_absorb)
 const ECHO_MAX := 12              # fmc_echo_add: at most so many echoes wait
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
@@ -18,6 +18,7 @@ var enabled := true               # off: nothing casts and no passive acts (shot
 var rng := 1                      # the offers have a random sequence of their own (spell_choice_random)
 var echoes: Array = []            # f_echo: [seconds waited, form, values at half damage]
 var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
+var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
 
 func setup(seed_value: int) -> void:
 	rng = 1 + (absi(seed_value) * 7919) % (RNG_MOD - 1)
@@ -386,11 +387,14 @@ func taken_factor(sim) -> float:
 			k *= f.taken_factor(sim)
 	return k
 
-## A shot of enemy `src` reaches her: true when an ability takes it.
-func bullet(sim, src: int, vx: float, vy: float) -> bool:
+## A shot of enemy `src` reaches her with `amount` damage: true when an ability takes it.
+func bullet(sim, src: int, vx: float, vy: float, amount: float) -> bool:
 	if enabled:
+		for f in passive:          # the shells first: a shot the Bollwerk stops is not mirrored
+			if f.key == "schild" and f.bullet(sim, src, vx, vy, amount):
+				return true
 		for f in passive:
-			if f.bullet(sim, src, vx, vy):
+			if f.key != "schild" and f.bullet(sim, src, vx, vy, amount):
 				return true
 	return false
 

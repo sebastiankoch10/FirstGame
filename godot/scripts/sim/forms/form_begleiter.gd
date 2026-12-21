@@ -7,7 +7,9 @@ extends Form
 ## struck, then at the attacker at once. Wind Hirschgeist (305): roams on its own and charges through the enemies.
 ## Earth Moosgolem (311): a golem that draws the normal enemies, slams and stands up again. Light Lichtfee (306):
 ## heals her, at full life it shoots. Darkness Schattenkatze (726): leaps at an enemy, hexes it and gives her life.
-## Bosses are never held, slowed, frozen or hexed.
+## Bosses are never held, slowed, frozen or hexed. Hirschgeist, Lichtfee and Moosgolem have choice ranks of their own
+## (pv3_stag_step, pv3_fairy_step, spell_variant_pv3_step, ab3_golem_step); three of them bring a second creature
+## (Herde, Zweite Fee, Zweiter Golem), which is a FormBegleiter of its own in `twin`.
 
 const HOME := 0
 const FLYING := 1                 # on its way to the enemy (run, leap, charge)
@@ -44,6 +46,18 @@ var spot_i := 0
 var spot_hx := 0.0
 var spot_hy := 0.0
 var _body: Dictionary = {}        # Moosgolem: the picture of its body
+var twin: FormBegleiter = null    # the second creature of the choice ranks; it shares the picks and the fields
+var side := 0                     # 1: the second creature (a spot of its own, the other side)
+var guard_t := 0.0                # Hirschgeist, Hueter: seconds to the next shove
+var second_run := false           # Hirschgeist, Doppelsturm: the second run of this charge came
+var vine_d := 0.0                 # Hirschgeist, Dornenfaehrte: way since the last vines
+var band_t := 0.0                 # Lichtfee, Sternenband: seconds to the next strike of the beam
+var fshield := 0.0                # Lichtfee, Lichtschild: what the shield of light still takes
+var fshield_t := 15.0
+var root_t := 2.0                 # Moosgolem, Uralter Golem: seconds to the next rooting
+var rock_t := 5.0                 # Moosgolem, Felswurf: seconds to the next rock
+var thorn_next := {}              # Moosgolem, Dornenrinde: enemy id -> second before which it is not struck again
+var _band: Dictionary = {}        # the picture of the beam
 
 func _cfg() -> Dictionary:
 	return AbilityData.cfg("begleiter")
@@ -91,12 +105,15 @@ func step(sim) -> void:
 	match el:
 		3:
 			_stag(sim, v)
+			_twin(sim, "herd")
 			return
 		4:
 			_golem(sim, v)
+			_twin(sim, "second")
 			return
 		5:
 			_fairy(sim, v)
+			_twin(sim, "second")
 			return
 	if not placed:
 		placed = true
@@ -277,6 +294,8 @@ func _stoat(sim, v: Dictionary, C: Dictionary, gx: float, gy: float, ti: int) ->
 ## Blitzwiesel: she is struck; it appears at the enemy that struck her (a touch, a heavy blow or a shot, however far
 ## within its reach), strikes and stuns it; then it is unseen again for `every` seconds (fm_begleiter_hurt).
 func absorb(sim, amount: float) -> float:
+	if el == 5:
+		return _fairy_absorb(sim, amount)
 	if el != 2 or cd > 0.0:
 		return amount
 	var H: Horde = sim.horde
@@ -347,13 +366,21 @@ func _stag(sim, v: Dictionary) -> void:
 	var dt := U.DT
 	if not placed:
 		placed = true
-		x = hero.x - 70.0
+		x = hero.x + (70.0 if side == 1 else -70.0)
 		y = hero.y - 20.0
-		t = v["every"] * 0.5
+		t = v["every"] * (0.5 + side * 0.5)
 		st = HOME
 	if st == HOME:
-		var sp := _spot(hero.x, hero.y + 4.0, 21, 80.0, 150.0, true)
-		var k5 := 1.0 - exp(-(5.0 if U.pdist(x, y, sp.x, sp.y) > 170.0 else 2.2) * dt)
+		var guard := chose("guard")
+		var sp: Vector2
+		var k5: float
+		if guard:          # Hueter: it keeps the place behind her, guarding is its point
+			var fd: float = hero.facing + side * 180.0
+			sp = Vector2(hero.x - U.ldx(34.0, fd), hero.y - U.ldy(22.0, fd) + 4.0)
+			k5 = 1.0 - exp(-5.0 * dt)
+		else:
+			sp = _spot(hero.x, hero.y + 4.0, 21 + side * 7, 80.0, 150.0, true)
+			k5 = 1.0 - exp(-(5.0 if U.pdist(x, y, sp.x, sp.y) > 170.0 else 2.2) * dt)
 		if absf(sp.x - x) > 2.0:
 			face = 1 if sp.x > x else -1
 		moving = U.pdist(x, y, sp.x, sp.y) > 4.0
@@ -367,15 +394,29 @@ func _stag(sim, v: Dictionary) -> void:
 				dir = U.pdir(x, y, H.x[tg], H.y[tg])
 				left = v["length"]
 				struck = {}
-				t = v["every"]
+				t = v["every"] * (1.5 if guard else 1.0)
 				face = 1 if H.x[tg] >= x else -1
+				second_run = false
 				casts += 1
 				sim.emit(tag("ab_cast", {"x": x, "y": y}))
 			else:
 				t = 0.5
+		if guard:          # Hueter: who comes too close to her is shoved back, twice a second
+			guard_t -= dt
+			if guard_t <= 0.0:
+				guard_t = 0.5
+				var n := 0
+				for i in H.count:
+					if H.hp[i] > 0.0 and not boss(H, i) and absf(H.x[i] - hero.x) < 62.0 and U.pdist(H.x[i], H.y[i], hero.x, hero.y) < 62.0:
+						var ga := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
+						H.knock_vx[i] = U.ldx(240.0, ga)
+						H.knock_vy[i] = U.ldy(240.0, ga)
+						n += 1
+				if n > 0:
+					sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": 62.0, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 		return
 	moving = true
-	var run := minf(left, v["length"] / 0.35 * dt)
+	var run := minf(left, v["length"] / 0.35 * dt * (2.0 if chose("great") else 1.0))
 	x += U.ldx(run, dir)
 	y += U.ldy(run, dir)
 	left -= run
@@ -387,9 +428,22 @@ func _stag(sim, v: Dictionary) -> void:
 		struck[eid] = true
 		slow(H, i, frames(v["slow_seconds"]), v["slow"])
 		hit(sim, i, v["damage"], dir)
+	if chose("thorns"):    # Dornenfaehrte: vines along the run hold who steps in
+		vine_d += run
+		if vine_d >= 60.0:
+			vine_d = 0.0
+			Fields.add(self, "vines", x, y, 40.0, 0.0, 2.5)
 	if left <= 0.0:
-		st = HOME
-		spot_t = 0.0
+		var tg2 := next_free(H, hero.x, hero.y, v["range"], []) if chose("double") and not second_run else -1
+		if tg2 >= 0:       # Doppelsturm: a second run right after the first
+			second_run = true
+			dir = U.pdir(x, y, H.x[tg2], H.y[tg2])
+			left = v["length"]
+			struck = {}
+			face = 1 if H.x[tg2] >= x else -1
+		else:
+			st = HOME
+			spot_t = 0.0
 
 ## Moosgolem: a heavy golem on a spot of its own 50 to 90 units away. Normal enemies near it go for it instead of her
 ## and hurt it with their own damage per second; every two seconds it slams the ground. When it falls it stands up
@@ -410,12 +464,12 @@ func _golem(sim, v: Dictionary) -> void:
 		_body["look"] = ""
 		if down <= 0.0:
 			golem_hp = v["hp"]
-			x = hero.x + 60.0
+			x = hero.x + (60.0 if side == 0 else -60.0)
 			y = hero.y
 			_body["look"] = "rock"
 			sim.emit(tag("ab_land", {"x": x, "y": y, "radius": 40.0}))
 		return
-	var sp := _spot(hero.x, hero.y + 6.0, 61, 50.0, 90.0, false)
+	var sp := _spot(hero.x, hero.y + 6.0, 61 + side * 7, 50.0, 90.0, false)
 	var k := 1.0 - exp(-(3.0 if U.pdist(x, y, sp.x, sp.y) > 170.0 else 1.5) * dt)
 	moving = U.pdist(x, y, sp.x, sp.y) > 4.0
 	if absf(sp.x - x) > 2.0:
@@ -423,9 +477,19 @@ func _golem(sim, v: Dictionary) -> void:
 	x = lerpf(x, sp.x, k)
 	y = lerpf(y, sp.y, k)
 	var hurt := 0.0
+	var now: float = sim.time
+	var thorns := chose("thornbark")       # Dornenrinde: who stands at it is struck once a second
+	var td := float(U.gm_round(4.0 + 2.0 * rank))
 	for i in H.count:
 		if H.hp[i] > 0.0 and not boss(H, i) and absf(H.x[i] - x) < 28.0 and absf(H.y[i] - y) < 28.0 and U.pdist(H.x[i], H.y[i], x, y) < 28.0:
 			hurt += H.dmg[i] * dt
+			if thorns and thorn_next.get(H.ids[i], -1.0) <= now:
+				thorn_next[H.ids[i]] = now + 1.0
+				hit(sim, i, td, U.pdir(x, y, H.x[i], H.y[i]))
+	if thorn_next.size() > 300:
+		for k2 in thorn_next.keys():
+			if thorn_next[k2] < now:
+				thorn_next.erase(k2)
 	golem_hp -= hurt
 	slam -= dt
 	if slam <= 0.0:
@@ -433,9 +497,32 @@ func _golem(sim, v: Dictionary) -> void:
 		if area(sim, x, y, 50.0, v["slam"]) > 0:
 			casts += 1
 		sim.emit(tag("ab_land", {"x": x, "y": y, "radius": 50.0}))
+	if chose("ancient"):                   # Uralter Golem: every two seconds it roots who stands near
+		root_t -= dt
+		if root_t <= 0.0:
+			root_t = 2.0
+			for i in H.count:
+				if H.hp[i] > 0.0 and not boss(H, i) and absf(H.x[i] - x) < 80.0 and U.pdist(H.x[i], H.y[i], x, y) < 80.0:
+					H.hit_stun[i] = maxf(H.hit_stun[i], 0.5)
+			sim.emit(tag("ab_burst", {"x": x, "y": y, "radius": 80.0, "big": false, "dry": sim.map.is_dry(x, y)}))
+	if chose("throw"):                     # Felswurf: every five seconds a rock on the enemy nearest to her
+		rock_t -= dt
+		if rock_t <= 0.0:
+			rock_t = 5.0
+			var tg := next_free(H, hero.x, hero.y, 360.0, [])
+			if tg >= 0:
+				Fields.add(self, "fall", H.x[tg], H.y[tg], 60.0, v["slam"] * 2.0, 0.9,
+					{"points": [Vector2(H.x[tg], H.y[tg])], "start": 0.5, "rock": true})
 	if golem_hp <= 0.0:
 		down = v["respawn"]
 		sim.emit(tag("ab_burst", {"x": x, "y": y, "radius": 40.0, "big": false, "dry": sim.map.is_dry(x, y)}))
+		if chose("stones"):                # Steinregen: six stones fly off when it falls
+			for s2 in 6:
+				var a := s2 * 60.0
+				var px := x + U.ldx(70.0, a)
+				var py := y + U.ldy(50.0, a)
+				area(sim, px, py, 36.0, v["slam"] * 1.5)
+				sim.emit(tag("ab_burst", {"x": px, "y": py, "radius": 36.0, "big": false, "dry": sim.map.is_dry(px, py)}))
 		return
 	H.lures.append(Vector3(x, y, v["radius"]))
 	_body["x"] = x
@@ -452,20 +539,30 @@ func _fairy(sim, v: Dictionary) -> void:
 		placed = true
 		x = hero.x + 20.0
 		y = hero.y
-		t = v["every"] * 0.5
-	var sp := _spot(hero.x, hero.y, 41, 40.0, 70.0, false)
+		t = v["every"] * (0.5 + side * 0.5)
+	var sp := _spot(hero.x, hero.y, 41 + side * 7, 40.0, 70.0, false)
 	var kf := 1.0 - exp(-2.5 * dt)
 	x = lerpf(x, sp.x, kf)
 	y = lerpf(y, sp.y, kf)
 	hz = 38.0 - U.ldy(5.0, age * 110.0)
+	_fairy_band(sim, v)
+	if side == 0 and chose("shield"):     # Lichtschild: every fifteen seconds a shield of light round her
+		fshield_t -= dt
+		if fshield_t <= 0.0:
+			fshield_t = 15.0
+			fshield = hero.max_hp * 0.12
+			sim.emit(tag("ab_shield_full", {"x": hero.x, "y": hero.y}))
 	t -= dt
 	if t > 0.0:
 		return
-	if hero.hp < hero.max_hp * 0.9:
-		heal(sim, v["heal"])
+	var fight := chose("fight")            # Kampffee: she heals only below half life, and rests longer after it
+	if hero.hp < hero.max_hp * (0.5 if fight else 0.9):
+		heal(sim, v["heal"] * (2.0 if chose("care") and hero.hp < hero.max_hp * 0.4 else 1.0))
 		casts += 1
-		t = v["every"]
+		t = v["every"] * (2.0 if fight else 1.0)
 		sim.emit(tag("ab_spark", {"x": x, "y": y, "points": PackedVector2Array([Vector2(hero.x, hero.y)]), "gap": 0.0}))
+		if chose("circle"):                # Lichtkreis: a ring of light slows everyone round her
+			Fields.add(self, "lightcircle", hero.x, hero.y, 70.0, 0.0, 3.0)
 		return
 	var ft := next_free(H, hero.x, hero.y, v["range"], [])
 	if ft < 0:
@@ -475,6 +572,73 @@ func _fairy(sim, v: Dictionary) -> void:
 	hit(sim, ft, v["damage"], U.pdir(x, y, H.x[ft], H.y[ft]))
 	casts += 1
 	t = v["every"] * 0.5
+
+## Lichtfee, Sternenband: a beam between the fairy and her strikes what crosses it, three times a second.
+func _fairy_band(sim, v: Dictionary) -> void:
+	var hero: Hero = sim.hero
+	if not chose("band"):
+		if not _band.is_empty():
+			things.erase(_band)
+			_band = {}
+		return
+	if _band.is_empty():
+		_band = add_picture({"look": "links", "x": x, "y": y, "show": [], "lh": 22.0, "fade": 0.7, "dur": 1.0e9})
+	_band["x"] = x
+	_band["y"] = y
+	_band["show"] = [Vector2(x, y), Vector2(hero.x, hero.y)]
+	band_t -= U.DT
+	if band_t > 0.0:
+		return
+	band_t = 0.3
+	var H: Horde = sim.horde
+	var a := U.pdir(x, y, hero.x, hero.y)
+	for e in seg(H, x, y, hero.x, hero.y, 10.0):
+		hit(sim, e, maxf(1.0, float(U.gm_round(v["damage"] * 0.5))), a)
+
+## Lichtfee, Lichtschild: the shield of light takes first what would reach her (spell_variant_absorb).
+func _fairy_absorb(sim, amount: float) -> float:
+	if fshield <= 0.0 or amount <= 0.0:
+		return amount
+	var take := minf(fshield, amount)
+	fshield -= take
+	sim.emit(tag("ab_shield_hit", {"x": sim.hero.x, "y": sim.hero.y, "amount": take, "left": fshield}))
+	return amount - take
+
+## Hirschgeist, Geisterpakt: while the stag stands close to her at home she takes a fifth less damage.
+func taken_factor(sim) -> float:
+	if el == 3 and placed and st == HOME and chose("pact") and U.pdist(x, y, sim.hero.x, sim.hero.y) < 70.0:
+		return 0.8
+	return 1.0
+
+## The second creature of the choice ranks: made when its change is in force, gone without it. It runs with the rank,
+## the picks and the fields of this one; what it does counts for this ability.
+func _twin(sim, k: String) -> void:
+	if side != 0:
+		return
+	if not chose(k):
+		twin = null
+		return
+	if twin == null:
+		twin = FormBegleiter.new()
+		twin.setup(id)
+		twin.side = 1
+		twin.picks = picks
+		twin.fields = fields
+		twin.next_thing = 40000
+	twin.rank = rank
+	twin.step(sim)
+	casts += twin.casts
+	twin.casts = 0
+	if el != 4:        # the second stag or fairy shows as a light of its own (the first is drawn by the effects)
+		if twin._body.is_empty():
+			twin._body = twin.add_picture({"look": "shot", "x": twin.x, "y": twin.y, "h": 10.0, "s": 0.9, "lit": 0.7, "dur": 1.0e9})
+		twin._body["x"] = twin.x
+		twin._body["y"] = twin.y
+		twin._body["h"] = twin.hz + 10.0
+
+## Its pictures and those of the second creature.
+func pictures() -> Array:
+	return things if twin == null else things + twin.things
 
 ## A spot of its own beside her (companion_spot): it keeps it a few seconds while she stands (all the time if
 ## `always`), then picks a new one; deterministic, no random number of the run.

@@ -290,6 +290,16 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 			finishes += 1
 			_finish(sim)
 
+## A charge from elsewhere (combo_charge_add without the third): never past two.
+func add_charge(sim, n: int) -> void:
+	if not has_charge():
+		return
+	var was := charge
+	charge = mini(charge + n, maxi(charge, 2))
+	if charge > was:
+		charge_flash = 0.35
+		sim.emit({"t": "charge", "n": charge})
+
 ## The finisher of a combo lands (combo_on_finish): a charge; combo 1 fills up to two, the third comes from combo 2.
 func _finish(sim) -> void:
 	if not has_charge() or seq >= 7:

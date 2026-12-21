@@ -7,7 +7,8 @@ extends Form
 ## touches her hangs helpless in the air. Earth Dornenwall (308): thorns strike and push back who touches her. Light
 ## Suehne (745): who struck her carries a mark; when it dies she gets back the life it took. Darkness Seelenpfand (746):
 ## a touch leaves a soul with her that catches the next blow. A touch is every moment of contact (touch), a blow is
-## absorb with its sender (hitter). Bosses are never lifted, pushed or slowed.
+## absorb with its sender (hitter). Bosses are never lifted, pushed or slowed. Dornenwall has choice ranks of its own
+## (spell_event_touch, ab3_pv_step, spell_bullet_intercept): sharper, further, vines, poison, a wave, mirror thorns.
 
 var blades := 0                   # Vergeltung: blades loaded
 var whirl := 0.0                  # picture: the blades whirl
@@ -21,6 +22,7 @@ var heal_sum := 0.0               # Suehne: life that comes back
 var marks := {}                   # Suehne: enemy id -> [life it took, second until the mark lasts]
 var next_hit := {}                # enemy id -> second before which this enemy does not set it off again
 var _pic: Dictionary = {}         # the blades, the souls or the marks
+var wave_t := 8.0                 # Dornenwall, Dornenwelle: seconds to the next wave
 
 func _cfg() -> Dictionary:
 	return AbilityData.cfg("wall")
@@ -64,9 +66,16 @@ func touch(sim, i: int) -> void:
 			return
 		next_hit[eid] = now + v["every"]
 		var a := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
-		dmg(sim, i, D, a)
-		H.knock_vx[i] = U.ldx(v["push"], a)
-		H.knock_vy[i] = U.ldy(v["push"], a)
+		dmg(sim, i, D * (2.0 if chose("sharp") else 1.0), a)           # Spitze Dornen: twice the thorns
+		var far := chose("far")                                          # Weiter Stoss: twice the push, and it staggers
+		H.knock_vx[i] = U.ldx(v["push"] * (2.0 if far else 1.0), a)
+		H.knock_vy[i] = U.ldy(v["push"] * (2.0 if far else 1.0), a)
+		if far:
+			H.hit_stun[i] = maxf(H.hit_stun[i], 0.5)
+		if chose("vines"):                                               # Ranken: held for 1.5 s
+			H.hit_stun[i] = maxf(H.hit_stun[i], 1.5)
+		if chose("poison"):                                              # Gift: it burns for four seconds
+			burn(H, i, 240.0, D * 0.25)
 		casts += 1
 		sim.emit(tag("ab_pierce", {"x": H.x[i], "y": H.y[i]}))
 		return
@@ -165,6 +174,19 @@ func absorb(sim, left: float) -> float:
 			return 0.0
 	return left
 
+## Dornenwall, Spiegeldornen: a shot that strikes her strikes the nearest normal enemy three times as hard; the shot
+## still hits her.
+func bullet(sim, _src: int, _vx: float, _vy: float, amount: float) -> bool:
+	if el != 4 or not chose("mirror"):
+		return false
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var t := next_free(H, hero.x, hero.y, 260.0, [])
+	if t >= 0 and not boss(H, t):
+		hit(sim, t, amount * 3.0, U.pdir(hero.x, hero.y, H.x[t], H.y[t]))
+		sim.emit(tag("ab_line", {"x": hero.x, "y": hero.y, "bx": H.x[t], "by": H.y[t], "w": 6.0, "style": "mirror"}))
+	return false
+
 ## Every step: needles fly, the lifted hang, the marked who died give life back, the pictures follow her.
 func step(sim) -> void:
 	var H: Horde = sim.horde
@@ -173,6 +195,13 @@ func step(sim) -> void:
 	var now: float = sim.time
 	whirl = maxf(0.0, whirl - U.DT)
 	flash = maxf(0.0, flash - U.DT)
+	if el == 4 and chose("wave"):      # Dornenwelle: every eight seconds a wave of thorns round her
+		wave_t -= U.DT
+		if wave_t <= 0.0:
+			wave_t = 8.0
+			area(sim, hero.x, hero.y, 120.0, values(sim)["damage"] * 2.0)
+			casts += 1
+			sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": 120.0, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 	if el == 5:        # Suehne: the life of a dead marked enemy (fm_wall_death)
 		for eid in H.died_ids:
 			if marks.has(eid):

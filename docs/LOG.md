@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 19: eigene Wahlränge der passiven Fähigkeiten
+- `godot/scripts/sim/forms/form_schild.gd` (Splitterschild, Lebensschild, Bollwerk), `form_aura.gd` (Frosthauch), `form_begleiter.gd` (Hirschgeist, Lichtfee, Moosgolem, zweites Wesen `twin`), `form_schritt.gd` (Geisterschritt), `form_wall.gd` (Dornenwall), `form.gd` (`_own_pv`, Geschoss mit Schaden), `fields.gd` (Lichtkreis, Erdriss, Fallstart).
+- `horde.gd` (`weak_until`, Konter), `heavy.gd` (`add_charge`), `abilities.gd` (`counter_until`, Reihenfolge Lichtschild vor Schild, Geschosse), `shots.gd`; Tests `choice_tests.gd`, `passive_tests.gd`: Godot-Logik 634 PASS.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 18: eigene Wahlränge von Klingenwirbel und Frostlanze
 - `godot/scripts/sim/forms/form_wirbel.gd` (Weiter/Enger Kreis, Bumerang, Geschossfänger, Wirbelsturm, Schleier), `form_strahl.gd` (Frostspitze, Rückkehr, Gletscher, Dreizack, Zersplittern, Eiswand); Tornado in `fields.gd`, Splitter beim Tod für alle Formen (`Form.shards`, `Fields.shatter`).
 - Tests: `choice_tests.gd`; Godot-Logik 581 PASS.

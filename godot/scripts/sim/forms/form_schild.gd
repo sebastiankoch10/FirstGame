@@ -7,6 +7,9 @@ extends Form
 ## takes jumps back as a bolt. Wind Gegenwind (713): stands in front of her only and sends shots from the front back.
 ## Earth Bollwerk (310): no shell; standing still she takes less damage. Light Lebensschild (303): heals her when it
 ## breaks. Darkness Schattenzwilling (716): when it breaks her shadow stays and lures the enemies for some seconds.
+## The abilities of before have choice ranks of their own (spell_variant_shield_break, spell_variant_pv3_step,
+## ab3_pv_step): Splitterschild hail, a second layer, a crystal body, shard rain; Lebensschild thorns, weakening, a ring
+## of fire, a refill on the combo finish; Bollwerk quicker or while walking, stops shots, heals, a shove of rock, a crack.
 
 var cur := 0.0                    # what the shell still takes
 var cap := 0.0
@@ -20,6 +23,11 @@ var mx := 0.0
 var my := 0.0
 var twin: Dictionary = {}         # Schattenzwilling: the shadow that stays (a thing)
 var backs: Array = []             # Gegenwind: shots sent back (things)
+var layer_used := false           # Splitterschild, Zwei Schichten: the shell came back once already
+var rain_t := 2.0                 # Splitterschild, Kristallregen: seconds to the next rain
+var ground_t := 0.0               # Bollwerk, Erdung: the heal of standing
+var rock_done := false            # Bollwerk, Fels: the shove of this standing came already
+var fin := -1                     # Lebensschild, Combo-Schild: the combo finishes seen
 
 func _cfg() -> Dictionary:
 	return AbilityData.cfg("schild")
@@ -68,16 +76,11 @@ func step(sim) -> void:
 	_twin_step(sim)
 	_backs_step(sim)
 	if el == 4:        # Bollwerk: standing still (ab3_pv_step)
-		var moved := U.pdist(mx, my, hero.x, hero.y) > 0.5
-		mx = hero.x
-		my = hero.y
-		still = 0.0 if moved else still + U.DT
-		var on: bool = still >= values(sim)["still"]
-		cap = 1.0
-		cur = 1.0 if on else 0.0
+		_bulwark(sim)
 		return
 	var v := values(sim)
 	_fit(v["capacity"])
+	_choices(sim, v)
 	if cur >= cap:
 		return
 	if _whole():
@@ -91,12 +94,85 @@ func step(sim) -> void:
 			flash = 0.3
 			sim.emit(tag("ab_shield_full", {"x": hero.x, "y": hero.y}))
 
-## Bollwerk: standing still she takes less damage.
+## Bollwerk: standing still (ab3_pv_step). Its choice ranks: the crack when she walks off after a second, the heal of
+## standing, the shove of rock after three seconds.
+func _bulwark(sim) -> void:
+	var hero: Hero = sim.hero
+	var H: Horde = sim.horde
+	var moved := U.pdist(mx, my, hero.x, hero.y) > 0.5
+	if moved:
+		if chose("burst") and still >= 1.0:       # Ausbruch: a crack runs ahead of her where she walks off
+			var fd := U.pdir(mx, my, hero.x, hero.y)
+			Fields.add(self, "quake", hero.x, hero.y, 26.0, float(U.gm_round(12.0 + 6.0 * rank + hero.power)), 0.9,
+				{"ex": hero.x + U.ldx(160.0, fd), "ey": hero.y + U.ldy(160.0, fd)})
+		still = 0.0
+		rock_done = false
+	else:
+		still += U.DT
+	mx = hero.x
+	my = hero.y
+	cap = 1.0
+	cur = 1.0 if still >= _need(sim) else 0.0
+	if chose("ground") and still >= 0.8 and hero.hp < hero.max_hp:       # Erdung: one life a second
+		ground_t += U.DT
+		if ground_t >= 1.0:
+			ground_t = 0.0
+			heal(sim, 1.0)
+	if chose("rock") and still >= 3.0 and not rock_done:                 # Fels: one shove after three seconds
+		rock_done = true
+		for i in H.count:
+			if H.hp[i] <= 0.0 or boss(H, i) or U.pdist(H.x[i], H.y[i], hero.x, hero.y) >= 140.0:
+				continue
+			var a := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
+			H.knock_vx[i] = U.ldx(300.0, a)
+			H.knock_vy[i] = U.ldy(300.0, a)
+			H.hit_stun[i] = maxf(H.hit_stun[i], 0.5)
+		casts += 1
+		sim.emit(tag("ab_nova", {"x": hero.x, "y": hero.y, "radius": 140.0, "big": false}))
+
+## Bollwerk: how long she must stand (Schnell fest: 0.3 s).
+func _need(sim) -> float:
+	return 0.3 if chose("quick") else float(values(sim)["still"])
+
+## The choice ranks of the shells that run over time: the second layer may come again after a calm, the shard rain
+## falls while the shell holds, a combo finish fills the life shield.
+func _choices(sim, v: Dictionary) -> void:
+	var hero: Hero = sim.hero
+	var H: Horde = sim.horde
+	if el == 1:
+		if layer_used and calm >= v["recharge"]:
+			layer_used = false
+		if chose("rain") and cur > 0.0:          # Kristallregen: every two seconds shards on up to three enemies
+			rain_t -= U.DT
+			if rain_t <= 0.0:
+				rain_t = 2.0
+				var T := around(H, hero.x, hero.y, 200.0)
+				var points := PackedVector2Array()
+				for k in mini(3, T.size()):
+					dmg(sim, T[k], maxf(1.0, float(U.gm_round(v["damage"] * 0.4))), U.pdir(hero.x, hero.y, H.x[T[k]], H.y[T[k]]))
+					points.append(Vector2(H.x[T[k]], H.y[T[k]]))
+				if points.size() > 0:
+					casts += 1
+					sim.emit(tag("ab_spark", {"x": hero.x, "y": hero.y, "points": points, "gap": 0.0}))
+	if el == 5:
+		var n: int = sim.heavy.finishes
+		if fin < 0:
+			fin = n
+		if n > fin:
+			fin = n
+			if chose("combo") and cur < cap:      # Combo-Schild: the finish fills the shell
+				cur = cap
+				flash = 0.3
+				sim.emit(tag("ab_shield_full", {"x": hero.x, "y": hero.y}))
+
+## Bollwerk: standing still she takes less damage; Wanderndes Bollwerk: half of it while she walks.
 func taken_factor(sim) -> float:
 	if el != 4:
 		return 1.0
 	var v := values(sim)
-	return 1.0 - v["reduce"] if still >= v["still"] else 1.0
+	if still >= _need(sim):
+		return 1.0 - v["reduce"]
+	return 1.0 - v["reduce"] * 0.5 if chose("wander") else 1.0
 
 func absorb(sim, amount: float) -> float:
 	if el == 4:
@@ -122,6 +198,9 @@ func absorb(sim, amount: float) -> float:
 		_burn(sim, by, D * C["fire_part"], D)          # who strikes the shell catches fire
 	if el == 2:
 		_rod(sim, by, D)                               # every hit it takes jumps back as a bolt
+	if el == 5 and chose("thorns") and take > 0.0:     # Dornenschild: thorns round her answer what the shell takes
+		area(sim, hero.x, hero.y, 70.0, take * 2.0 + 10.0)
+		sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": 70.0, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 	if cur <= 0.0:
 		_break(sim, v)
 	return amount - take
@@ -176,7 +255,16 @@ func _break(sim, v: Dictionary) -> void:
 	if el == 5:        # Lebensschild: it heals her (after the hit)
 		pending += v["heal"]
 		sim.emit(tag("ab_shield_break", {"x": hero.x, "y": hero.y, "radius": 56.0, "hit": 0, "dry": sim.map.is_dry(hero.x, hero.y)}))
+		if chose("weaken"):          # Schwaechung: who stands close does less damage for three seconds
+			for i in H.count:
+				if H.hp[i] > 0.0 and U.pdist(H.x[i], H.y[i], hero.x, hero.y) < 160.0:
+					H.weak_until[i] = sim.time + 3.0
+			sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": 160.0, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
+		if chose("phoenix"):         # Phoenixschild: a ring of fire burns round her for three seconds
+			Fields.add(self, "burn", hero.x, hero.y, 90.0, maxf(1.0, float(U.gm_round(8.0 + rank * 3.0 + hero.power))), 3.0)
 		return
+	if el == 1:
+		_shards(sim, v)
 	var D: float = v["damage"]
 	var r: float = v["radius"]
 	var part := 1.0
@@ -209,6 +297,25 @@ func _break(sim, v: Dictionary) -> void:
 			"left": C["twin_s"], "dur": 1.0e9})
 	sim.emit(tag("ab_shield_break", {"x": hero.x, "y": hero.y, "radius": r, "hit": n, "dry": sim.map.is_dry(hero.x, hero.y)}))
 
+## Splitterschild breaks: a hail of shards in twelve directions, the second layer, the crystal body.
+func _shards(sim, v: Dictionary) -> void:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	if chose("hail"):
+		var d := maxf(1.0, float(U.gm_round(v["damage"] * 0.5)))
+		for k in 12:
+			var a := k * 30.0
+			var ex := hero.x + U.ldx(260.0, a)
+			var ey := hero.y + U.ldy(260.0, a)
+			for e in seg(H, hero.x, hero.y, ex, ey, 10.0):
+				hit(sim, e, d, a)
+			sim.emit(tag("ab_line", {"x": hero.x, "y": hero.y, "bx": ex, "by": ey, "w": 10.0, "style": "lance"}))
+	if chose("layers") and not layer_used:     # Zwei Schichten: the shell is back at once, once until a calm
+		layer_used = true
+		cur = cap
+	if chose("body"):                          # Kristallkoerper: nothing hurts her for 1.5 s
+		hero.guard_time = maxf(hero.guard_time, 1.5)
+
 ## The shadow twin lures the normal enemies while it stands.
 func _twin_step(sim) -> void:
 	if twin.is_empty():
@@ -222,7 +329,10 @@ func _twin_step(sim) -> void:
 	sim.horde.lures.append(Vector3(twin["x"], twin["y"], _cfg()["twin_lure"]))
 
 ## Gegenwind: a shot from the front goes back to its owner while the wall stands (fm_schild_bullet).
-func bullet(sim, src: int, vx: float, vy: float) -> bool:
+func bullet(sim, src: int, vx: float, vy: float, _amount: float) -> bool:
+	if el == 4 and chose("wall") and still >= 0.3:      # Bollwerk, Wall: standing she stops the shots
+		sim.emit(tag("ab_pierce", {"x": sim.hero.x, "y": sim.hero.y}))
+		return true
 	if el != 3 or cur <= 0.0:
 		return false
 	var H: Horde = sim.horde

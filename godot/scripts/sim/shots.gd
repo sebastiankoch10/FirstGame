@@ -141,7 +141,7 @@ func step(sim) -> void:
 				hit = _seg_seg(ox, oy, x[i], y[i], cx, cy, cx, cy - jh) <= rr
 			if hit:
 				sim.hit_by = own[i]
-				if sim.abilities.bullet(sim, own[i], vx[i], vy[i]):     # the Gegenwind sends it back (spell_bullet_intercept)
+				if sim.abilities.bullet(sim, own[i], vx[i], vy[i], dmg[i]):     # the Gegenwind sends it back (spell_bullet_intercept)
 					pass
 				else:
 					if hero.receive(sim, dmg[i], Hero.HURT_BULLET, x[i], y[i] + Hero.CORE_H, "Geschoss"):

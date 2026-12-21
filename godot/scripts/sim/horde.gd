@@ -130,6 +130,7 @@ var curse_until := PackedFloat32Array()   # second of the run until which a curs
 var curse_by := PackedInt32Array()        # the ability of that curse (fm_reap_sid)
 var hex_until := PackedFloat32Array()     # second of the run until which a hex lies on it: it takes a fifth more damage (curse_until)
 var mark_until := PackedFloat32Array()    # second of the run until which a mark of light lies on it: 15 % more damage (mark_until)
+var weak_until := PackedFloat32Array()    # second of the run until which it is weakened: its touch does 30 % less (weak_until)
 ## Who died under a curse in the last step: {by, x, y}. The abilities read it in the step after (fm_on_death).
 var fallen: Array = []
 ## Where every enemy died in the last step (fm_on_death: a fire of the Flaechenbrand spreads there).
@@ -171,7 +172,7 @@ func _init() -> void:
 	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
-		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until]
+		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until]
 
 func _add() -> int:
 	var i := count
@@ -361,6 +362,8 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 		factor *= 1.2
 	if mark_until[i] > sim.time:               # so does a mark of Sonnenurteil
 		factor *= 1.15
+	if sim.abilities.counter_until > sim.time:  # Geisterschritt: the counter after a perfect dodge (spell_player_damage_factor)
+		factor *= 1.3
 	if weapon:                                 # the Riposte's blow (fm_schritt_factor)
 		factor *= sim.abilities.weapon_factor(sim)
 	var actual := float(U.gm_round(maxf(1.0, amount * factor)))
@@ -693,7 +696,8 @@ func _contact(sim, i: int) -> void:
 		return
 	if hp[i] <= 0.0 or sim.time < contact_next[i]:
 		return
-	var amount := minf(maxf(dmg[i], hero.max_hp * Hero.HURT_NORMAL), hero.burst(sim))
+	var base: float = dmg[i] * (0.7 if weak_until[i] > sim.time else 1.0)     # weakened by a broken life shield
+	var amount := minf(maxf(base, hero.max_hp * Hero.HURT_NORMAL), hero.burst(sim))
 	if amount <= 0.0:
 		return
 	sim.hit_by = ids[i]                        # the shield abilities answer who strikes (fm_hit_by)
