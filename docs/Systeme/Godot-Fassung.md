@@ -1,6 +1,6 @@
 ---
 tags: [system, godot, technik]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 # Godot-Fassung
 
@@ -33,7 +33,7 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` ne
   - `world_view.gd`: Umgebung (Nacht, Mond, Glühen), Figuren, Kontaktschatten, Wellen im Wasser, Auflösen Gefallener, feindliche Geschosse, Gefahrenflächen am Boden, Erfahrungspartikel und Fundstücke.
   - `stage_builder.gd`: baut die Welt aus `stage.json` (je Bauteil ein Netz, die Plätze nach Abschnitten des Bodens gebündelt, damit nur Sichtbares gezeichnet wird), Lichter an den Markern, Wasserfläche.
   - `figure_batch.gd` und `shaders/figure.gdshader`: Pixelfiguren als Tafeln parallel zum Bild, jeder Kunstpixel gleich groß (2 Bildpunkte bei 1080 Zeilen), ungefiltert; Licht fällt auf die ganze Figur; Trefferblitz (die dunklen Pixel der Figur bleiben eine Stufe dunkler, damit ihre Form lesbar bleibt), Umriss der Elite, Auflösen, Waten im Wasser.
-  - `shaders/figure_ghost.gdshader` (zweite Tafel der Heldin, `WorldView.hero_ghost`): **die verdeckte Heldin scheint durch.** Dieselbe Tafel wie ihre Figur, gezeichnet nach allem Festen und nur dort, wo etwas Näheres sie verdeckt (umgekehrter Tiefentest; die Tafel liegt 1 cm näher als ihre eigene, deshalb erscheint nichts, wo sie zu sehen ist). Ihre Gestalt mit 62 % Deckkraft, zu 30 % blassblau, dazu eine Linie von einem Kunstpixel; vor Effekten und Geschossen gezeichnet, die bleiben darüber. `fill` und `plain` stellen die Fassung ein (nur Linie: `fill` 0; Schattenriss: `plain` 1).
+  - `shaders/figure_ghost.gdshader` (zweite Tafel der Heldin, `WorldView.hero_ghost`): **die verdeckte Heldin als Schattenriss** (Nutzer 21.12.: „Schattenriss nehmen“). Dieselbe Tafel wie ihre Figur, gezeichnet nach allem Festen und nur dort, wo etwas Näheres sie verdeckt (umgekehrter Tiefentest; die Tafel liegt 1 cm näher als ihre eigene, deshalb erscheint nichts, wo sie zu sehen ist). Ihre Form in einem Blassblau mit 62 % Deckkraft, dazu eine helle Linie von einem Kunstpixel; vor Effekten und Geschossen gezeichnet, die bleiben darüber. `fill` und `plain` stellen die Fassung ein (Schattenriss: `plain` 1; eigene Farben: `plain` 0; nur Linie: `fill` 0).
   - `camera_rig.gd`: Kamera der GameMaker-Fassung, Wackeln wie K76 (Trauma², höchstens 10 Einheiten).
   - `sfx.gd`: spielt die übernommenen Aufnahmen (K63), 70 ms Sperre je Klang.
 - **Oberfläche** (`godot/scripts/ui/`, Aussehen von K75, [[UI, HUD & Menüs]]): `ui.gd` (Farben, Schriften, Grundformen), `hud.gd` (Steinplatte mit Fähigkeit, Erfahrungslinie mit Stufe, Hiebe der Combo mit Ladungen, Lebenskugel mit Leben, Zeit, Meldungen), `overlay.gd` (Schadenszahlen, Lebensbalken getroffener Gegner und der Elite, Bogen der Rolle), `screens.gd` (Stufenaufstieg mit Karten, „Leben verloren“, Lauf-Ende mit Statistik, Pause).
@@ -48,7 +48,7 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` ne
 - Zahlen und Abläufe stammen aus [[Klassen & Startwaffen]], [[Zauber & Passiva]], [[Gegner & Spawns]], [[Spielgefühl]], [[Progression & Level-up]]; Welt aus [[Welt 3D]] (`FirstGame_ArtPack/world3d/level2/`), Figuren aus [[Charaktergrafik]], Klänge aus [[Audio]], Oberfläche aus [[UI, HUD & Menüs]].
 
 ## Probleme und Offenes
-- Die durchscheinende Heldin (20.12., nach Paket 1) ist nicht abgenommen; Vergleich der drei Fassungen: `FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`.
+- Der Schattenriss der verdeckten Heldin ist vom Nutzer gewählt (21.12.), im Spiel noch nicht abgenommen; Vergleich der drei Fassungen: `FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`.
 - Paket 1 ist technisch geprüft, nicht abgenommen; die Liste des Offenen steht in [[Bugs & Ideen]] „K81 Godot, offen nach Paket 1“.
 - Prüfer `visual-qa` (20.12., Kontaktbogen eines Kampfes und vier Standbilder): Gegnerarten, Elite, Pixelraster und Fenster in Ordnung. Nachgebessert: Eine getroffene Gruppe verschmolz zu einem weißen Fleck (Trefferblitz behält jetzt die Form der Figur). Geklärt, kein Fehler: die dunklen Streifen im Saal sind der Teppich des Bausatzes, der schwarze schräge Fleck ist der Schatten einer Säule im Licht der Feuerschale, grüne und rosa Kugeln sind beide feindliche Geschosse (Erfahrung ist golden), Gefahrenflächen sind geschlossene Scheiben mit Rand (eigenes Bild nachgereicht). Offen aus seinem Bericht: Heldin in der dichten Horde kaum zu finden, überlappende Schadenszahlen benachbarter Gegner, kleiner Balken der Elite.
 - Messung der fünf Regeln (Fläche der eigenen Effekte, Dauer des Höhepunkts) und förmlicher Lasttest: NOT RUN (Paket 7). Eine einzelne Messung am 20.12. (Minute 25, bis 290 Gegner und 286 Geschosse, 1080 Zeilen, Fenster im Hintergrund): 134 bis 144 Bilder je Sekunde.

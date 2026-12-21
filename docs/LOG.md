@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-21 · Claude · K81 Godot: verdeckte Heldin als Schattenriss
+- Nutzer: „Schattenriss nehmen“. `godot/shaders/figure_ghost.gdshader`: Fassung C statt B (eine blassblaue Fläche mit heller Linie statt ihrer eigenen Farben); Vergleichsbogen neu beschriftet (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`).
+- [[DECISIONS]] (B ersetzt), [[Kampf & Begegnungen]] 8, [[Godot-Fassung]], [[Bugs & Ideen]], [[HANDOFF]].
+- Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS; `visual-qa` einmal (Heldin zu finden, Geschosse lesbar, Linie ohne Lücken: PASS; Versatz zum sichtbaren Teil aus dem Einzelbild nicht belegbar, die Tafel liegt nach Bauart deckungsgleich).
 
 ### 2026-12-20 · Claude · K81 Godot: verdeckte Heldin scheint durch
 - Nutzer: „Umriss bauen“. Neu `godot/shaders/figure_ghost.gdshader`, zweite Tafel der Heldin in `world_view.gd`, `figure_batch.gd`: Wo Gegner oder Wände sie verdecken, scheint ihre Gestalt durch, mit heller Linie; Geschosse und Effekte bleiben darüber.

@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-20
+updated: 2026-12-21
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 20.12.2026 nachts** · Branch `entwicklung` · K81 Paket 1 (ein ganzer Lauf) gebaut und committet, nicht abgenommen; als Nächstes Paket 2 in einer neuen Sitzung („K81 Paket 2 bauen“). Nicht gepusht.
+**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 Paket 1 (ein ganzer Lauf) gebaut und committet, nicht abgenommen; als Nächstes Paket 2 in einer neuen Sitzung („K81 Paket 2 bauen“). Nicht gepusht.
 
 ## K81 Alles nach Godot (Hauptweg seit 20.12.2026)
 - **Plan und Stand je Paket:** [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“. Sieben Pakete, je Paket eine eigene Sitzung, jedes endet spielbar mit Commit und Tests. Aufbau, Bedienung, Werkzeuge: [[Godot-Fassung]].
@@ -15,7 +15,7 @@ agent: Claude
 - **Spielen:** `godot/Spiel starten.cmd`; WASD, Pfeile oder gehaltene Maustaste laufen, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an und aus.
 - **Tests:** `python tests/tools/godot/run.py test` (Logik ohne Fenster), `import` nach neuen Dateien unter `godot/assets/`. Stand 20.12.: Logik 184 PASS, Import PASS, `docs` PASS, ganzer Lauf von 30 Minuten (`run_tests.gd -- long`, rund 10 Minuten Rechenzeit) 7 PASS. Messung der fünf Regeln und förmlicher Lasttest NOT RUN (Paket 7).
 - **Aufnahmen stören nicht mehr (Nutzer 20.12.):** `run.py shot | record | frames` laufen in einem Fenster außerhalb des sichtbaren Bereichs ohne Fokus; `--front` zeigt es. Godot für Tests nie direkt mit sichtbarem Fenster starten.
-- **Nachtrag 20.12. (Nutzer: „Umriss bauen“):** Die verdeckte Heldin scheint durch Gegner und Wände, mit heller Linie (Fassung B; Vergleich der drei Fassungen: `FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`). Nicht abgenommen.
+- **Nachträge 20. und 21.12. (Nutzer: „Umriss bauen“, „Schattenriss nehmen“):** Wo Gegner oder Wände die Heldin verdecken, erscheint sie als blassblauer Schattenriss mit heller Linie (Fassung C, vom Nutzer gewählt; Vergleich der drei Fassungen: `FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`). Im Spiel noch nicht abgenommen.
 - **Offen:** [[Bugs & Ideen]] „K81 Godot, offen nach Paket 1“. Am wichtigsten: Mit nur dem Feuerball ist der Lauf ab etwa Minute 5 deutlich härter als die Vorlage mit vollem Build.
 
 ## GameMaker (Vorlage, unverändert spielbar)
@@ -30,4 +30,4 @@ agent: Claude
 - `objects/ObjectSpawner/Step_0.gml`, `QA/data/*.json`, `tests/reports/*.json`, `.cache/`, mehrere unversionierte Ordner unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py`.
 
 ## Offen (Information)
-- Nur der Nutzer: Start von Paket 2, die drei Halte, Abnahme von Paket 1 und der durchscheinenden Heldin (Fassung A, B oder C), Schwierigkeit bis Paket 2, ob die Hintergrund-Regel für Aufnahmen in `AGENTS.md` soll, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Löschen von GameMaker-Teilen.
+- Nur der Nutzer: Start von Paket 2, die drei Halte, Abnahme von Paket 1 (samt Schattenriss der verdeckten Heldin) im Spiel, Schwierigkeit bis Paket 2, ob die Hintergrund-Regel für Aufnahmen in `AGENTS.md` soll, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Löschen von GameMaker-Teilen.

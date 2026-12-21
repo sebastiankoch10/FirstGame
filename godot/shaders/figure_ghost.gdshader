@@ -1,7 +1,8 @@
 // The hero where something hides her: the same sheet as figure.gdshader (same place, same cell of the atlas), drawn
-// after everything solid and only where a nearer figure or wall covers her (inverted depth test). Her figure shines
-// through and a pale line runs round it, so she is found in the densest horde. Where she shows anyway, nothing is
-// drawn: this sheet lies a little nearer than her own, so the test fails against her own depth.
+// after everything solid and only where a nearer figure or wall covers her (inverted depth test). She shows as a
+// pale silhouette with a bright line round it, so she is found in the densest horde (chosen by the user, 21.12.2026).
+// Where she shows anyway, nothing is drawn: this sheet lies a little nearer than her own, so the test fails against
+// her own depth.
 shader_type spatial;
 render_mode skip_vertex_transform, cull_disabled, unshaded, blend_mix, depth_draw_never, depth_test_inverted, shadows_disabled;
 
@@ -13,8 +14,8 @@ uniform float px_scale = 2.0;      // screen pixels per art pixel at 1080 lines 
 uniform float pull = 0.51;         // figure.gdshader pulls 0.5 m toward the camera; this sheet a centimetre more
 uniform vec4 line_color : source_color = vec4(0.62, 0.9, 1.0, 1.0);
 uniform float line_gain = 1.7;        // above the glow threshold: the line shines a little
-uniform float fill = 0.62;         // how strongly her own figure shines through
-uniform float plain = 0.3;         // 0: her own colours, 1: one pale colour (a silhouette); a share sets her off from the horde
+uniform float fill = 0.62;         // how strongly the shape covers what stands in front of her
+uniform float plain = 1.0;         // 1: one pale colour (the silhouette); 0 would show her own colours, fill 0 the line alone
 
 varying vec2 v_uv;
 varying vec2 v_cell0;
