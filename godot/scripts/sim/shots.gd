@@ -177,6 +177,12 @@ func step(sim) -> void:
 		i -= 1
 	near = lerpf(near, closest, 1.0 - exp(-10.0 * dt))
 
+## Every shot of one shooter is gone (boss_cleanup: a miniboss changes phase or comes back near her).
+func drop_own(src: int) -> void:
+	for i in range(n - 1, -1, -1):
+		if own[i] == src:
+			_remove(i)
+
 func _remove(i: int) -> void:
 	bursts.erase(sid[i])                   # a cut lobbed shot is gone without its area
 	var l := n - 1

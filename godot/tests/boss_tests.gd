@@ -217,7 +217,7 @@ func test_cage_and_lift() -> void:
 func test_schedule() -> void:
 	var s: Sim = T.quiet()
 	s.bosses.on = true
-	T.check("boss: the behemoth holds minute 10, the queen minute 20 and the hydra minute 30; for the minibosses not built yet the interim orbs stand in",
-		not s.bosses.covers_slot(0) and s.bosses.covers_slot(1) and s.bosses.covers_slot(3) and s.bosses.covers_slot(5) and s.bosses.final_pending())
+	T.check("boss: the behemoth holds minute 10, the queen minute 20 and the hydra minute 30, the minibosses minute 5, 15 and 25",
+		s.bosses.covers_slot(0) and s.bosses.covers_slot(2) and s.bosses.covers_slot(4) and s.bosses.covers_slot(1) and s.bosses.covers_slot(3) and s.bosses.covers_slot(5) and s.bosses.final_pending())
 	s.bosses.test = {"id": "test", "stage": 3}
 	T.check("boss: the test mode holds the schedule", not s.bosses.covers_slot(1))

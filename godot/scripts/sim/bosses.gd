@@ -32,6 +32,9 @@ const DEFS := {
 	"grave": "res://scripts/sim/bosses/boss_grave.gd",
 	"ash": "res://scripts/sim/bosses/boss_ash.gd",
 	"masks": "res://scripts/sim/bosses/boss_masks.gd",
+	"sentinel": "res://scripts/sim/bosses/boss_sentinel.gd",
+	"warden": "res://scripts/sim/bosses/boss_warden.gd",
+	"thornkeeper": "res://scripts/sim/bosses/boss_thornkeeper.gd",
 }
 
 var list: Array = []              # the running fights
@@ -99,7 +102,7 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 	H.y[i] = p.y
 	H.body_r[i] = def.radius
 	H.max_r = maxf(H.max_r, def.radius)
-	H.max_hp[i] = HP_FACTOR * def.base_hp * float(sc["hp"])
+	H.max_hp[i] = HP_FACTOR * def.life(sim, sc)
 	H.hp[i] = H.max_hp[i]
 	H.hp_trail[i] = H.hp[i]
 	H.dmg[i] = 0.0
@@ -122,14 +125,14 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 	return b
 
 ## The boss test mode (boss_dev_start): one boss as in its encounter of the given stage (1-3: minute 10, 20, 30 of a
-## main boss), playing its script, or one ability again and again.
+## main boss; a miniboss in the minute of its own encounter), playing its script, or one ability again and again.
 func start_test(sim, key: String, stage: int, ability: String = "") -> Dictionary:
 	if not DEFS.has(key):
 		return {}
 	var def: BossDef = load(DEFS[key]).new()
 	stage = clampi(stage, 1, 3)
 	test = {"id": key, "stage": stage, "ability": ability if def.index_of(ability) > 0 else ""}
-	return spawn(sim, def, stage * 2 - 1 if def.main else (stage - 1) * 2)
+	return spawn(sim, def, stage * 2 - 1 if def.main else int(def.get("slot")))
 
 func _clear_horde(sim) -> void:
 	var H: Horde = sim.horde

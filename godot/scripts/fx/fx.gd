@@ -16,7 +16,11 @@ const WATER_LIGHT := Color(0.55, 0.8, 0.95)
 const SWAMP_LIGHT := Color(0.58, 0.89, 0.24)   # make_color_rgb(149, 227, 60): the light of the behemoth
 const TWINS_LIGHT := Color(0.73, 0.53, 1.0)    # make_color_rgb(187, 135, 255): the light of the witches' release
 const ICE_LIGHT := Color(0.6, 0.85, 1.0)
-const COURT_LIGHT := {"silk": Color(1.0, 0.88, 0.95), "glass": Color(1.0, 0.9, 0.72), "grave": Color(0.78, 0.74, 1.0), "ash": Color(1.0, 0.62, 0.34)}   # the light of a court boss's blocks (court_impact: light_pulse)
+const COURT_LIGHT := {"silk": Color(1.0, 0.88, 0.95), "glass": Color(1.0, 0.9, 0.72), "grave": Color(0.78, 0.74, 1.0), "ash": Color(1.0, 0.62, 0.34),
+	"masks": Color(1.0, 0.8, 0.62)}   # the light of a court boss's blocks (court_impact: light_pulse)
+## The light of a miniboss: the colour of its runes (hz_look_activate: the light of its lightning and of its throw).
+const MINI_LIGHT := {"sentinel": Color(0.45, 1.0, 0.92), "warden": Color(0.78, 0.5, 1.0), "thornkeeper": Color(1.0, 0.6, 0.34)}
+const BOLT_LIGHT := Color(0.7, 0.85, 1.0)
 const COURT_ACCENT := 0.14        # court_impact: one cue of its blocks at most this often
 
 var world: WorldView
@@ -247,7 +251,7 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				ring(e["x"], e["y"], 6.0, 70.0, 0.25, PALE, 2.6, 0.06)
 				glow(_fig(e["x"], e["y"], 30.0), PALE, 5.0, 0.2, 1.0, 0.14)
-		"boss_spawn", "boss_cast", "boss_release", "boss_phase", "boss_death", "boss_cage", "boss_lift", "boss_land", "boss_enrage", "boss_shots":
+		"boss_spawn", "boss_cast", "boss_release", "boss_phase", "boss_death", "boss_cage", "boss_lift", "boss_land", "boss_enrage", "boss_shots", "boss_blink_warn", "boss_blink":
 			_boss(e)
 		"boss_sfx":
 			_boss_sfx(e)
@@ -372,7 +376,7 @@ func _boss(e: Dictionary) -> void:
 	var dragon := who == "dragon"
 	var swamp := who == "behemoth"
 	var twins := who == "twins"
-	var hot: Color = SWAMP_LIGHT if swamp else (TWINS_LIGHT if twins else COURT_LIGHT.get(who, FIRE_HOT))
+	var hot: Color = SWAMP_LIGHT if swamp else (TWINS_LIGHT if twins else COURT_LIGHT.get(who, MINI_LIGHT.get(who, FIRE_HOT)))
 	match String(e["t"]):
 		"boss_spawn":
 			audio.play("boss_spawn", 0.9)
@@ -394,6 +398,14 @@ func _boss(e: Dictionary) -> void:
 			var k: String = e["key"]
 			if COURT_LIGHT.has(who):
 				return                                    # its blocks sound and shine when they strike (_court_impact)
+			if MINI_LIGHT.has(who):
+				# a miniboss: its fans fly with a dark cast, its rush starts with a heavy swing; the rest sounds when it strikes
+				if k in ["fan", "ring"]:
+					audio.play("e_dark_cast", 0.8)
+				elif k == "charge":
+					audio.play("w_heavy_swing", 1.0)
+					rig.add_trauma(0.15)
+				return
 			if who == "behemoth":
 				# its cue (audio_manager swamp_1..9) and the green light of its release (bv2_encounter_release)
 				for c in SWAMP_CUES.get(k, []):
@@ -424,6 +436,12 @@ func _boss(e: Dictionary) -> void:
 					audio.play("dragon_fire", 0.9)
 			if enabled and k in ["beam", "arc", "vortex"]:
 				flash(_fig(e["x"], e["y"], 200.0), FIRE, 4.0, 9.0, 0.3)
+		"boss_blink_warn", "boss_blink":
+			# a miniboss left far behind comes back near her: a light where it stood and where it appears
+			if enabled:
+				flash(_fig(e["x"], e["y"], 60.0), hot, 3.0, 8.0, 0.35)
+			if e["t"] == "boss_blink":
+				audio.play("boss_phase", 0.6)
 		"boss_phase":
 			audio.play("boss_phase", 0.9)
 			if swamp:
@@ -564,6 +582,30 @@ func _boss_strike(e: Dictionary) -> void:
 	elif k in ["twins_strafe_fire", "twins_strafe_ice"]:
 		audio.play("e_fire_cast" if k == "twins_strafe_fire" else "e_ice_cast", 0.5)
 		rig.add_trauma(0.1)
+	elif k == "mini_lightning":
+		# the bolt strikes from the sky over exactly its circle (hz_look_activate: lightning and its light)
+		audio.play("e_bolt_big", 0.8)
+		rig.add_trauma(0.15)
+		if enabled:
+			var ground := _fig(e["x"], e["y"] + Hazards.FEET, 2.0)
+			bolt(_fig(float(e["x"]) - 14.0, float(e["y"]) + Hazards.FEET, 420.0), ground, BOLT_LIGHT, 3.0, 0.22, 0.6, 0.22)
+			bolt(_fig(float(e["x"]) + 10.0, float(e["y"]) + Hazards.FEET, 300.0), ground, BOLT_LIGHT, 1.4, 0.12, 0.8, 0.16, 0.03, 30.0)
+			flash(_fig(e["x"], e["y"] + Hazards.FEET, 30.0), BOLT_LIGHT, 4.0, 7.0, 0.3)
+			burst("spark", ground, 0.7)
+	elif k == "mini_lob":
+		if crowd("b_impact") <= 3:
+			audio.play("e_fire_big", 0.7)
+			rig.add_trauma(0.15)
+			if enabled:
+				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
+				flash(p, FIRE, 3.0, 5.0, 0.3)
+				burst("spark", p, 0.6)
+	elif k == "mini_charge":
+		audio.play("heavy_slam", 0.8)
+		rig.add_trauma(0.25)
+	elif k == "mini_thorns":
+		if crowd("b_impact") <= 2:
+			audio.play("swamp_roots", 0.55)
 
 ## A block of a court boss strikes (court_impact): at most every COURT_ACCENT per boss its cue (a thread snaps taut with
 ## the bow and its hit) and a light of the boss's colour where it strikes; a landing shakes the picture.

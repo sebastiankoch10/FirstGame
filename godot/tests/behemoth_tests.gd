@@ -66,6 +66,7 @@ func test_spawn() -> void:
 		and def.phase_of(0.4) == 3 and def.phase_of(0.1) == 4)
 	var s2 := _sim()
 	T.check("behemoth: it is the boss of minute 10 in the temple", s2.bosses.covers_slot(1) and Bosses.MAIN_ORDER[0] == "behemoth")
+	s2.bosses.next_slot = 1   # minute 5 (the Waldwaechter) lies behind: the jump to minute 10 brings only its slot
 	s2.time = 600.0
 	s2.step({})
 	T.check("behemoth: minute 10 brings it, with three abilities", s2.bosses.list.size() == 1 and s2.bosses.list[0]["key"] == "behemoth"

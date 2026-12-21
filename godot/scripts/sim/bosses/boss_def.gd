@@ -21,6 +21,10 @@ var transition := 1.1             # length of a change of phase
 var enrage_at := -1.0             # its own fight clock until the Vernichtungsangriff (s), else Bosses.ENRAGE by encounter
 var cut_in_windup := false        # its attacks run in their own schedule through the wind-up: a cut ends the wind-up
 
+## Its life before the factor of all bosses (boss_v2_init: by the tier of its encounter; a miniboss has its own).
+func life(_sim, sc: Dictionary) -> float:
+	return base_hp * float(sc["hp"])
+
 ## Pause after an attack (boss_encounter_timing; the dragon has its own).
 func rest(b: Dictionary) -> float:
 	return maxf(0.65, 1.05 / maxf(1.0, float(b["scaling"]["speed"])))

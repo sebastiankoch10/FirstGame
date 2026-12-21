@@ -10,6 +10,7 @@ const FLAME := preload("res://shaders/boss_flame.gdshader")
 const BEHEMOTH := preload("res://scripts/sim/bosses/boss_behemoth.gd")
 const TWINS := preload("res://scripts/sim/bosses/boss_twins.gd")
 const COURT := preload("res://scripts/sim/bosses/boss_court.gd")
+const MINI := preload("res://scripts/sim/bosses/boss_mini.gd")
 const DUST := preload("res://shaders/boss_dust.gdshader")
 const BED := preload("res://shaders/boss_bed.gdshader")
 const ORB := preload("res://shaders/fx_orb.gdshader")
@@ -35,6 +36,7 @@ const ECLIPSE := 18               # his darkness: pale starlit hems over deep vi
 const ASH := 19                   # the Aschebraut's fire: from the crimson of her roses and lace to orange and gold
 const MOURN := 20                 # the Maskenprozession's mourning: ivory of its masks, pale rose, the crimson of its mantle
 const MASK_GOLD := 21             # its judgements: the gold of its masks and their rays
+const THORN := 22                 # the thorns of the Dornenhueter: pale sap, crimson vines, dark bark
 const OWN_RAMPS := {
 	SWAMP: [Color(0.9, 1.0, 0.62), Color(0.62, 0.9, 0.26), Color(0.34, 0.6, 0.14), Color(0.12, 0.22, 0.07)],
 	MUD: [Color(0.82, 0.72, 0.52), Color(0.58, 0.47, 0.3), Color(0.38, 0.29, 0.17), Color(0.17, 0.12, 0.07)],
@@ -47,7 +49,10 @@ const OWN_RAMPS := {
 	ASH: [Color(1.0, 0.9, 0.7), Color(1.0, 0.64, 0.28), Color(1.0, 0.42, 0.14), Color(0.76, 0.14, 0.08)],
 	MOURN: [Color(1.0, 0.94, 0.84), Color(0.92, 0.5, 0.52), Color(0.6, 0.14, 0.22), Color(0.22, 0.05, 0.1)],
 	MASK_GOLD: [Color(1.0, 0.96, 0.82), Color(1.0, 0.8, 0.4), Color(0.8, 0.5, 0.2), Color(0.3, 0.18, 0.08)],
+	THORN: [Color(1.0, 0.78, 0.62), Color(0.86, 0.32, 0.26), Color(0.48, 0.14, 0.14), Color(0.2, 0.08, 0.06)],
 }
+## The colour of a miniboss's runes: where the shots of its fans gather.
+const MINI_RUNE := {"sentinel": Color(0.45, 1.0, 0.92), "warden": Color(0.78, 0.5, 1.0), "thornkeeper": Color(1.0, 0.6, 0.34)}
 const THREAD_H := 14.0            # a thread hangs at the height of her knees (art pixels)
 const COCOON_H := 56.0            # the middle of a hanging cocoon over the ground: its tip just above the threads it holds
 const PART_HALF := 38.0           # the painted cocoon reaches 38 art pixels above and below its middle
@@ -108,6 +113,8 @@ const LOOKS := {
 	"masks_gold": {"el": MASK_GOLD, "body": "prism", "fringe": [Color(1.3, 0.3, 0.4), Color(1.4, 1.0, 0.4)]},
 	"masks_cry": {"el": MOURN, "body": "gauze", "low": true, "hem": 1, "hem_w": 0.07},
 	"masks_rage": {"el": MOURN, "body": "gauze", "low": true, "hem": 1, "hem_w": 0.07},
+	"mini_lightning": {"el": 2, "body": "bolt"}, "mini_lob": {"el": 0, "body": "lob"}, "mini_charge": {"el": 4, "body": "lane"},
+	"mini_thorns": {"el": THORN, "body": "roots", "rim": true},
 }
 const BONE := [Color(1.0, 0.97, 0.9), Color(0.93, 0.84, 0.67), Color(0.72, 0.62, 0.46), Color(0.3, 0.24, 0.18)]
 
@@ -320,6 +327,9 @@ func _boss(b: Dictionary) -> void:
 	if def is COURT:
 		_court(b)
 		return
+	if def is MINI:
+		_mini(b)
+		return
 	var fig := _figure(def.id)
 	var flash := 0.0
 	if i >= 0:
@@ -347,6 +357,37 @@ func _boss(b: Dictionary) -> void:
 		_gather(b, ramp(SWAMP), m, BEHEMOTH.MOUTH_H, gh, 0.7)
 	if b["cage"] != null:
 		_cage(b)
+
+## A miniboss (boss_large_draw): its golem in its pose, standing, stepping or with both fists raised while it warns;
+## it steps while it walks. The shots of a fan or a ring gather at its breast in the colour of its runes while it
+## warns; when it comes back near her it dissolves where it stood and appears there.
+func _mini(b: Dictionary) -> void:
+	var H := sim.horde
+	var i := H.index_of(b["hid"])
+	var def: BossDef = b["def"]
+	var fig := _figure(def.id)
+	var flash := H.flash[i] * H.flash[i] if i >= 0 else 0.0
+	var st: String = b["state"]
+	var frame := 0
+	if st == "windup" or (st == "active" and b["cast_key"] != "charge"):
+		frame = 2
+	elif b.get("walk", false):
+		frame = 1 if b["cast_key"] == "charge" and st == "active" else posmod(int(float(b["clock"]) * 3.0) + 1, 2)
+	var M: Dictionary = b["mini"]
+	var dissolve := 0.0
+	if b["dying"]:
+		dissolve = clampf(float(b["death_t"]) / def.death, 0.0, 1.0)
+	elif float(M["blink"]) >= 0.0:
+		dissolve = 1.0 - float(M["blink"]) / 0.8
+	elif float(M["far_cool"]) > MINI.FAR_COOLDOWN - 0.3:     # it has just appeared near her
+		dissolve = (float(M["far_cool"]) - (MINI.FAR_COOLDOWN - 0.3)) / 0.3
+	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
+	fig.add(U.to3(b["x"], b["y"], gh), int(fig.anims["pose"][0]) + frame, float(b["facing"]) < 0.0, flash, 0.0, Color(1, 1, 1, 0), dissolve, false)
+	var shade := 1.0 - dissolve
+	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.4 / U.UNITS_PER_M, def.radius * 1.1 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.9 * shade))
+	if st == "windup" and String(b["cast_key"]) in ["fan", "ring"]:
+		var c: Color = MINI_RUNE.get(def.id, Color(1, 1, 1))
+		_gather(b, [c, c, c, c], Vector2(b["x"], b["y"]), def.height * 0.55, gh, 0.8 if b["cast_key"] == "fan" else 1.1)
 
 ## Light gathers at a mouth while the attack warns: a growing core and motes that fall into it.
 func _gather(b: Dictionary, R: Array, m: Vector2, h: float, gh: float, size: float) -> void:
@@ -762,6 +803,12 @@ func _matter(z: Dictionary) -> void:
 			_shard(z, el, heat, look.get("part", 3), look.get("stone", false), look.get("kindle", false), look.get("fill", false))
 		"cinder":
 			_cinder(z, el, heat)
+		"bolt":
+			_bolt(z, el, heat)
+		"lob":
+			_lob(z, el, heat)
+		"lane":
+			_lane(z, el, heat)
 		"magma":
 			_shape(z, el, heat, 1.0)
 			if age >= warn:
@@ -771,7 +818,7 @@ func _matter(z: Dictionary) -> void:
 		"bog":
 			_bog(z, el, heat)
 		"roots":
-			_roots(z, el, heat)
+			_roots(z, el, heat, look.get("rim", false))
 		"cap":
 			_cap(z, el, heat)
 		"cloud":
@@ -1272,7 +1319,8 @@ func _bog(z: Dictionary, el: int, heat: float) -> void:
 			water.up(_ground(q.x, q.y), (40.0 + 20.0 * s) / U.UNITS_PER_M, (16.0 + 14.0 * s) * U.K_UP / U.UNITS_PER_M, _veil(q.x, q.y, Color(c.r, c.g, c.b, 0.22 * minf(heat, 1.0))), 0.0, s, 0.5)
 
 ## Roots: the ground heaves and stirs while they warn, then thorns break out of it, lean outward and sink again.
-func _roots(z: Dictionary, el: int, heat: float) -> void:
+## rim: the warning glows in the bright tone and gains an edge ring (on dark ramps the soft bed alone stays unseen).
+func _roots(z: Dictionary, el: int, heat: float, rim: bool = false) -> void:
 	var R := ramp(el)
 	var x: float = z["x"]
 	var y: float = float(z["y"]) + Hazards.FEET
@@ -1284,8 +1332,11 @@ func _roots(z: Dictionary, el: int, heat: float) -> void:
 		return
 	if age < warn:
 		var q := age / maxf(0.001, warn)
-		var soft: Color = (R[2] as Color) * (0.25 + 0.6 * q)
+		var soft: Color = (R[1] if rim else R[2] as Color) * (0.25 + 0.6 * q)
 		_bed(x, y, r, 0.0, Color(soft.r, soft.g, soft.b, 0.12 + 0.25 * q), 0.2, R, 1.0)
+		if rim and q >= 0.3:
+			var e: Color = (R[1] as Color) * (0.7 + 0.8 * q)
+			bed.flat(_ground(x, y, 1.0), r * 2.1 / U.UNITS_PER_M, r * 2.1 / U.UNITS_PER_M, 0.0, Color(e.r, e.g, e.b, 0.2 + 0.55 * (q - 0.3)), 1.0)
 		var c: Color = (ramp(MUD)[2] as Color).lerp(R[3], 0.4)
 		for k in 6:
 			var rr := r * 0.7 * sqrt((k + 0.5) / 6.0)
@@ -2419,6 +2470,129 @@ func _edges(o: Vector2, dv: Vector2, nv: Vector2, len: float, w: float, c: Color
 			continue
 		strands.seg(U.fig3(a.x, a.y, 1.5) + Vector3(0, world.ground_m(a.x, a.y), 0), U.fig3(e.x, e.y, 1.5) + Vector3(0, world.ground_m(e.x, e.y), 0),
 			0.03 if k % 2 == 0 else 0.025, Color(c.r, c.g, c.b, alpha))
+
+## A bolt from the sky: while it warns sparks jump over the circle it strikes and its edge brightens; when it strikes
+## the ground flashes over exactly that circle (the bolt itself is light, Fx).
+func _bolt(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var x: float = z["x"]
+	var y := float(z["y"]) + Hazards.FEET
+	if not _view.has_point(Vector2(x, y)):
+		return
+	var r: float = z["r"]
+	var id: float = z["id"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	if age < warn:
+		var lead: float = float(z["lead"]) if float(z["lead"]) >= 0.0 else warn
+		var p := clampf(1.0 - (warn - age) / maxf(0.01, lead), 0.0, 1.0)
+		var c: Color = (R[1] as Color) * (0.6 + 0.8 * p)
+		bed.flat(_ground(x, y, 1.0), r * 2.0 / U.UNITS_PER_M, r * 2.0 / U.UNITS_PER_M, 0.0, Color(c.r, c.g, c.b, 0.1 + 0.18 * p))
+		if p >= 0.4:
+			bed.flat(_ground(x, y, 1.0), r * 2.12 / U.UNITS_PER_M, r * 2.12 / U.UNITS_PER_M, 0.0, Color(c.r, c.g, c.b, 0.25 + 0.5 * (p - 0.4)), 1.0)
+		var beat := int(time * 14.0)
+		for k in 7:                                       # sparks jump from place to place over the circle
+			var s := _h(id + beat, k)
+			var a := _h(id + beat, k + 9) * TAU
+			var rr := r * 0.95 * sqrt(s)
+			var g: Color = (R[0] as Color) * (1.4 + 1.6 * p)
+			orbs.up(U.fig3(x + cos(a) * rr, y - sin(a) * rr, 4.0 + 10.0 * s) + Vector3(0, world.ground_m(x, y), 0), 0.08 + 0.06 * p, 0.08 + 0.06 * p,
+				Color(g.r, g.g, g.b, 0.35 + 0.55 * p))
+		return
+	var since := age - warn
+	var fade := minf(1.0, heat)
+	var flare := clampf(1.0 - since / 0.2, 0.0, 1.0)
+	var bc: Color = (R[1] as Color) * (1.3 + 1.2 * flare)
+	bed.flat(_ground(x, y, 1.0), r * 2.2 / U.UNITS_PER_M, r * 2.2 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.65 * fade))
+	bed.flat(_ground(x, y, 1.0), r * 2.2 / U.UNITS_PER_M, r * 2.2 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.8 * fade), 1.0)
+	for k in 10:                                          # the ground crackles over the circle
+		var a := k * TAU / 10.0 + _h(id, k) * 0.5
+		var rr := r * (0.3 + 0.65 * _h(id, k + 3))
+		var g: Color = (R[0] as Color) * 2.4
+		orbs.up(U.fig3(x + cos(a) * rr, y - sin(a) * rr, 3.0) + Vector3(0, world.ground_m(x, y), 0), 0.12 * fade, 0.12 * fade, Color(g.r, g.g, g.b, fade))
+
+## A throw: the ball flies in an arc from where it was thrown over the whole warning while its shadow grows on the
+## circle where it lands, then it bursts into its element.
+func _lob(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var x: float = z["x"]
+	var y := float(z["y"]) + Hazards.FEET
+	var r: float = z["r"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	if age >= warn:
+		_burn(z, el, heat, 1.0)
+		return
+	var p := clampf(age / maxf(0.01, warn), 0.0, 1.0)
+	var gh := world.ground_m(x, y) * U.UNITS_PER_M
+	if _view.has_point(Vector2(x, y)):
+		blobs.flat(U.to3(x, y, gh + 1.0), r * 2.0 * (0.25 + 0.75 * p) / U.UNITS_PER_M, r * 2.0 * (0.25 + 0.75 * p) / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.25 + 0.45 * p))
+		# the place it falls on glows in the body tone of its element (warm for fire), apart from the pale ring of a bolt
+		var w: Color = (R[2] as Color) * (0.8 + 0.9 * p)
+		bed.flat(_ground(x, y, 1.0), r * 2.0 / U.UNITS_PER_M, r * 2.0 / U.UNITS_PER_M, 0.0, Color(w.r, w.g, w.b, 0.1 + 0.22 * p))
+		if p >= 0.35:
+			var c: Color = (R[2] as Color).lerp(R[1], 0.35) * (1.0 + 1.0 * p)
+			bed.flat(_ground(x, y, 1.0), r * 2.1 / U.UNITS_PER_M, r * 2.1 / U.UNITS_PER_M, 0.0, Color(c.r, c.g, c.b, 0.3 + 0.6 * (p - 0.35)), 1.0)
+	var sx: float = z.get("src_x", x)
+	var sy := float(z.get("src_y", y)) + Hazards.FEET
+	for k in 5:                                           # the ball and its trail
+		var q := maxf(0.0, p - k * 0.025)
+		var bx := lerpf(sx, x, q)
+		var by := lerpf(sy, y, q)
+		if not _view.has_point(Vector2(bx, by)):
+			continue
+		var hh := sin(q * PI) * 125.0 + 20.0 * (1.0 - q)
+		var col: Color = (R[1] as Color) * 2.2 if k == 0 else (R[2] as Color) * 1.8   # a hot ball, a warm trail
+		var size := 0.32 if k == 0 else 0.26 - k * 0.04
+		orbs.up(U.fig3(bx, by, hh) + Vector3(0, world.ground_m(bx, by), 0), size, size, Color(col.r, col.g, col.b, 1.0 if k == 0 else 0.6 - k * 0.1))
+		if k == 0:
+			blobs.flat(U.to3(bx, by, world.ground_m(bx, by) * U.UNITS_PER_M + 1.0), 22.0 / U.UNITS_PER_M, 9.0 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.5))
+
+## A lane of a rush: while it warns dust stirs along it and its edges show how wide it is; while the body runs it the
+## dust is thrown up behind it.
+func _lane(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var o := Vector2(z["x"], float(z["y"]) + Hazards.FEET)
+	var a: float = z["angle"]
+	var dv := Vector2(U.ldx(1.0, a), U.ldy(1.0, a))
+	var nv := Vector2(-dv.y, dv.x)
+	var length: float = z["r"]
+	var w: float = z["width"]
+	var id: float = z["id"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var lead: float = float(z["lead"]) if float(z["lead"]) >= 0.0 else warn
+	var p := clampf(1.0 - (warn - age) / maxf(0.01, lead), 0.0, 1.0)
+	var striking := age >= warn
+	var reach := length if not striking else length * clampf((age - warn) / maxf(0.01, float(z["active"])), 0.0, 1.0)
+	var fade := minf(1.0, heat) if striking else 1.0
+	var n := int(length / 34.0)
+	for k in n:
+		var t := (k + 0.5) / n * length
+		if striking and t > reach:
+			break
+		var s := _h(id, k)
+		var q := o + dv * t + nv * (s - 0.5) * w * 0.7
+		if not _view.has_point(q):
+			continue
+		var c: Color = (R[2] as Color).lerp(R[1], 0.3 + 0.4 * s)
+		if striking:
+			dust.up(_ground(q.x, q.y), (40.0 + 26.0 * s) / U.UNITS_PER_M, (36.0 + 40.0 * s) * fade * U.K_UP / U.UNITS_PER_M,
+				_veil(q.x, q.y, Color(c.r, c.g, c.b, 0.8 * fade)), (s - 0.5) * 0.4, s, 0.35)
+		else:
+			dust.up(_ground(q.x, q.y), (26.0 + 16.0 * s) / U.UNITS_PER_M, (8.0 + 16.0 * p * s) * U.K_UP / U.UNITS_PER_M,
+				_veil(q.x, q.y, Color(c.r, c.g, c.b, 0.15 + 0.4 * p)), 0.0, s, 0.3)
+	if not striking:
+		var e: Color = (R[1] as Color) * (0.9 + 0.8 * p)
+		bed.flat(_ground(o.x + dv.x * length * 0.5, o.y + dv.y * length * 0.5, 1.0), length / U.UNITS_PER_M, w / U.UNITS_PER_M, deg_to_rad(a),
+			Color(e.r, e.g, e.b, 0.16 + 0.22 * p))
+		# the run fills the lane from the boss outwards as the warning runs out
+		var fill := length * p
+		if fill > 4.0:
+			var f: Color = (R[0] as Color) * 1.4
+			bed.flat(_ground(o.x + dv.x * fill * 0.5, o.y + dv.y * fill * 0.5, 1.0), fill / U.UNITS_PER_M, w * 0.75 / U.UNITS_PER_M, deg_to_rad(a),
+				Color(f.r, f.g, f.b, 0.16 + 0.26 * p))
+		_edges(o, dv, nv, length, w, e * 1.3, 0.35 + 0.6 * p)
 
 ## The wall of a cauldron: fire stands along its circle as high as it has risen; touching it burns.
 func _cage(b: Dictionary) -> void:

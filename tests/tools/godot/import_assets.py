@@ -84,6 +84,13 @@ ACTORS = {
     # laurel, of the sun and of weeping, a ribbon.
     "masks": {"sprites": {"pose": "spr_boss_court_masks"}, "dirs": ["right"]},
     "masks_parts": {"sprites": {"piece": "spr_boss_court_masks_parts"}, "dirs": ["none"]},
+    # the three minibosses: the golem of the forest (spr_fg_boss_golem, 330 px tall) in the palette of each, the thorn
+    # keeper with its thorns (tests/tools/bosses/build_minibosses.py), not the small pictures baked from it for GameMaker:
+    # at the resolution of the screen, twice their visual height of 116, 130 and 146 world pixels. Three poses: stand,
+    # step, both fists raised; they look to the right and are mirrored.
+    "sentinel": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 116.0, "ref_height": 330.0, "mini": "sentinel", "dirs": ["right"]},
+    "warden": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 130.0, "ref_height": 330.0, "mini": "warden", "dirs": ["right"]},
+    "thornkeeper": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 146.0, "ref_height": 330.0, "mini": "thornkeeper", "dirs": ["right"]},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.
@@ -204,16 +211,25 @@ def board_frames(board):
 
 def pose_frames(spec):
     """A boss from its painted poses: action -> frames on one canvas, scaled so one image pixel is one screen pixel
-    (twice its visual height in world pixels), coloured as in the GameMaker version."""
+    (twice its visual height in world pixels), coloured as in the GameMaker version (a miniboss: the palette and the
+    thorns of build_minibosses.py on the full picture, before it is scaled)."""
     factor = 2.0 * spec["height"] / spec["ref_height"]
     frames, canvas, origin = {}, None, None
+    sys.path.insert(0, str(ROOT / "tests" / "tools" / "bosses"))
     if spec.get("recolor"):
-        sys.path.insert(0, str(ROOT / "tests" / "tools" / "bosses"))
         import recolor_dragon as R  # noqa: E402
+    mini = spec.get("mini")
+    if mini:
+        import build_minibosses as MB  # noqa: E402
     for action, name in spec["poses"].items():
         size, org, pics = sprite_frames(name)
         out = []
-        for im in pics:
+        for k, im in enumerate(pics):
+            if mini:
+                if MB.RULES[mini] is not None:
+                    im = MB.recolour(im, MB.RULES[mini])
+                if mini == "thornkeeper":
+                    im = MB.thorns(im, 7 + k)
             a = np.asarray(im)
             if spec.get("recolor"):
                 a = R.recolor_rgba(a)
