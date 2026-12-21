@@ -387,6 +387,8 @@ func handle(e: Dictionary) -> void:
 				var gp := _fig(e["x"], e["y"], 24.0)
 				flash(gp, pc, 3.0, 170.0 / U.UNITS_PER_M, 0.35)
 				glow(gp, pc, 2.5, 0.3, 1.1, 0.22)
+		"account_level":
+			audio.play("spell_upgrade", 0.9)   # a new account level is a talent point (savegame_xp_add)
 
 ## The blade leaves a path of light. The cut that ends the finale is wider and throws its light over the ground.
 ## A boss: its cry, the light of its breath, the shake of its blows (dragon_encounter_release, boss_v2_die).

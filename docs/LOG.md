@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 4 Teil 3: Kontostufe
+- Neu: `godot/scripts/sim/account.gd` (Kontostufe nach `scripts/savegame`: Erfahrung der Partikel mal 1,6, 1500 + 400 je Stufe, ein Talentpunkt je Stufe, Lauf zählt einmal), `godot/tests/account_tests.gd`.
+- Geändert: `sim.gd` (`LEVEL_XP`, `account`, `end_run` bei Sieg und letztem Tod), `progress.gd`, `hud.gd` und `fx.gd` (Meldung, Klang), `screens.gd` (Kontostufe auf der Abschlusskarte, Karte wächst mit den Zeilen), `main.gd` (`user://account.json`, Boss-Test ohne Konto, `account_xp=`, `end_at=`); Doku: Godot-Fassung, DECISIONS, Roadmap, Technische Architektur, Bugs & Ideen, HANDOFF.
+- Godot-Tests 1277 PASS, 0 FAIL, Import PASS; `visual-qa` ohne Befund zum neuen Block; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 4 Teil 2: Ausrüstung; Modellregel geändert
 - Neu: `godot/scripts/sim/gear.gd` (Ausrüstung nach `scripts/equipment` der Vorlage: Plätze, Rucksack 99, Funde der Bosse, Aufheben, Änderungen `tx_*`, Tooltip, Aufbewahrung), `view/gear_view.gd` (Funde am Boden), `ui/gear_window.gd` (Charakterfenster `T`), `tests/gear_tests.gd`; Symbole `eqi_*`, `eq_icons_*` über `import_assets.py`.
 - Geändert: `hero.gd`, `sim.gd` (`refresh_stats`), `ability_data.gd`, `forms/form.gd` (`tune`), `form_kette.gd`, `fields.gd`, `abilities.gd`, `reactions.gd`, `heavy.gd`, `arcane.gd`, `bosses.gd`, `main.gd` (Aufbewahrung je Klasse, F9, `loot=`, `drops=`, `gear_at=`), `screens.gd`, `hud.gd`, `fx.gd`, `world_view.gd`, `run_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, AGENTS (keine Halte mehr).
@@ -141,8 +146,3 @@ updated: 2026-12-22
 - Neu `godot/scripts/sim/forms/form_welle.gd` nach `scripts/form_welle` (Doppelwoge, Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt); `abilities.gd` kennt die Form.
 - Bild: `fx_abilities.gd` mit dem Aussehen „front“ (Bogen am Boden mit Gischt, Glut hinter der Flammenwoge, Eisband, Staub der Lawine).
 - Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 406 PASS, Import PASS; Bilder aller acht selbst durchgesehen (schwache in [[Bugs & Ideen]]); `visual-qa` und ganzer Lauf NOT RUN.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 6 bis 9: Formen Nova, Regen, Fläche und Wirbel in allen acht Fassungen
-- `godot/scripts/sim/forms/form_nova.gd` neu geschrieben (Frostnova unverändert, dazu die sieben eigenen Fassungen), neu `form_regen.gd`, `form_flaeche.gd`, `form_wirbel.gd` nach den GameMaker-Skripten; `form.gd` mit `hh`, `add_picture`; `horde.gd` mit `died`; `heavy.gd` zählt Schlusshiebe (`finishes`, Klingenwirbel); `abilities.gd` kennt die neuen Formen.
-- Bild: `fx_abilities.gd` mit Speichen, Ringen, Lichtpunkten, Flammensäule am Geschoss und den Ereignissen `ab_drop`, `ab_pulse`, `ab_arcs`, `ab_zap`, `ab_quake`.
-- Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 391 PASS, Import PASS; Bilder aller 32 selbst durchgesehen (schwache in [[Bugs & Ideen]]); `visual-qa` und ganzer Lauf NOT RUN.

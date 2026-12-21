@@ -9,6 +9,7 @@ const LIVES := 3
 const LEVEL_INDEX := 2            # campaign level index of the Versunkener Tempel (Akt 1 - Level 3, campaign_config)
 const LEVEL_HP := 1.80            # its multipliers (level_definitions)
 const LEVEL_DMG := 1.30
+const LEVEL_XP := 1.6             # experience factor of the account in this level (campaign_config xp)
 const HP_PER_MINUTE := 0.07
 const DMG_PER_MINUTE := 0.06
 const REVIVE_GUARD := 3.0
@@ -30,6 +31,7 @@ var pickups := Pickups.new()
 var elements := Elements.new()
 var reactions := Reactions.new()
 var gear := Gear.new()            # her equipment (finds of bosses, worn values)
+var account := Account.new()      # the account level: experience of all runs, a talent point per level
 var rng := RandomNumberGenerator.new()
 var events: Array = []
 var tick := 0
@@ -138,6 +140,7 @@ func step(inp: Dictionary) -> void:
 	if not over and time >= RUN_SECONDS and not bosses.final_pending():
 		over = true
 		won = true
+		account.end_run(time)
 		emit({"t": "run_won"})
 
 ## The same step with a clock on every part (measurements only).
@@ -180,6 +183,7 @@ func hero_fell() -> void:
 		lives = 0
 		over = true
 		won = false
+		account.end_run(time)
 		emit({"t": "game_over", "x": hero.x, "y": hero.y})
 
 ## On with the next life: full life, a moment without damage, the ground around her cleared.

@@ -149,6 +149,7 @@ func step(sim) -> void:
 	if got > 0.0:
 		xp += got
 		xp_earned += got
+		sim.account.add(sim, got, Sim.LEVEL_XP)
 		sim.emit({"t": "xp", "x": hx, "y": hy, "n": got})
 	_try_level(sim)
 

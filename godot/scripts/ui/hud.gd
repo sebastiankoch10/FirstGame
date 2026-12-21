@@ -74,6 +74,9 @@ func handle(e: Dictionary) -> void:
 			toast(e["text"], Gear.RARITY_COL[int(e["rarity"])])
 		"gear_full":
 			toast(e["text"], Gear.NOTE_BAD)
+		"account_level":
+			var np := int(e["points"])
+			toast("Kontostufe %d: +%d Talentpunkt%s" % [int(e["level"]), np, "e" if np > 1 else ""], Account.TOAST_COL)
 		"ab_element":
 			toast("%s: %s verknuepft" % [e["title"], AbilityData.element_name(e["el"])], Ui.element_col(e["el"]))
 		"pickup":

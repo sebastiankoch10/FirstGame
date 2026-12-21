@@ -15,12 +15,15 @@ extends Node3D
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
 ## bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
-## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held).
-## Her equipment is kept per class in user://gear_<class>.json, but only in a real game (no option except class, mute,
-## nofx, nonumbers, perf): until the save games of package 6.
+## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
+## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
+## end screen).
+## Her equipment is kept per class in user://gear_<class>.json and the account in user://account.json, but only in a
+## real game (no option except class, mute, nofx, nonumbers, perf): until the save games of package 6.
 
 const STAGE := "res://assets/world/schrein/stage.json"
-const REAL_OPTS := ["class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: its equipment is kept
+const REAL_OPTS := ["class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
+const ACCOUNT_PATH := "user://account.json"
 
 var opt := {}
 var sim: Sim
@@ -69,7 +72,8 @@ func _ready() -> void:
 		if not REAL_OPTS.has(k):
 			_keep = false
 	if _keep:
-		sim.gear.load_from(_read_gear(), sim)
+		sim.gear.load_from(_read_json(_gear_path()), sim)
+		sim.account.load_from(_read_json(ACCOUNT_PATH))
 	if opt.has("frames_on"):
 		_on_events = Array(String(opt["frames_on"]).split(","))
 		_takes_left = int(opt.get("frames_takes", "1"))
@@ -109,6 +113,9 @@ func _ready() -> void:
 		if not b.is_empty() and not opt.has("build") and not opt.has("level") and not opt.has("bare"):
 			sim.bosses.test_equip(sim)
 	_testing = opt.has("boss") or opt.has("test")
+	sim.account.frozen = _testing      # the boss test changes no account (dev_session_active)
+	if opt.has("account_xp"):
+		sim.account.load_from({"xp": float(opt["account_xp"])})
 	if opt.has("loot"):
 		for k in int(opt["loot"]):
 			var g := sim.gear
@@ -147,14 +154,32 @@ func _ready() -> void:
 	layer.add_child(hud)
 	screens.setup(sim, audio)
 	screens.restart.connect(_restart)
-	screens.leave.connect(func(): get_tree().quit())
+	screens.leave.connect(_leave)
 	layer.add_child(screens)
 	_hint()
 	audio.play("game_start", 0.7)
 	RenderingServer.frame_post_draw.connect(_after_draw)
 
 func _restart() -> void:
+	_close_run()
 	get_tree().reload_current_scene()
+
+func _leave() -> void:
+	_close_run()
+	get_tree().quit()
+
+## The window is closed (Alt+F4, the cross): the run ends like a quit (savegame_flush; a kept run comes with package 6).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and sim != null:
+		_close_run()
+
+## However the run ends, it counts once on the account, and a real game writes what it has.
+func _close_run() -> void:
+	sim.account.end_run(sim.time)
+	if _keep:
+		_write_account()
+		if sim.gear.changed:
+			_write_gear()
 
 func _input_state() -> Dictionary:
 	if bot != null:
@@ -195,6 +220,11 @@ func _physics_process(_dt: float) -> void:
 		steps += 1
 		screens.paused = true
 		return
+	if opt.has("end_at") and steps == int(opt["end_at"]) and not sim.over:
+		steps += 1
+		sim.lives = 1
+		sim.hero_fell()
+		return
 	if opt.has("gear_at") and steps == int(opt["gear_at"]):
 		steps += 1
 		screens.open_gear()
@@ -225,6 +255,8 @@ func _process(dt: float) -> void:
 		hud.test_line = sim.bosses.test_line()
 	if _keep and sim.gear.changed:
 		_write_gear()
+	if _keep and (sim.account.due(dt) or (sim.over and sim.account.changed)):
+		_write_account()
 	# her heart beats while her life is low
 	if hero.hp > 0.0 and hero.hp <= hero.max_hp * 0.3 and not sim.paused() and not screens.paused:
 		_beat -= dt
@@ -299,17 +331,25 @@ func _in_ranges(step: int) -> bool:
 func _gear_path() -> String:
 	return "user://gear_%s.json" % sim.hero.klass
 
-func _read_gear() -> Dictionary:
-	if not FileAccess.file_exists(_gear_path()):
+## A written file of a real game; nothing or a broken file gives an empty one.
+func _read_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
 		return {}
-	var data = JSON.parse_string(FileAccess.get_file_as_string(_gear_path()))
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return data if data is Dictionary else {}
+
+func _write_json(path: String, data: Dictionary) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(data))
 
 func _write_gear() -> void:
 	sim.gear.changed = false
-	var f := FileAccess.open(_gear_path(), FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(sim.gear.snapshot()))
+	_write_json(_gear_path(), sim.gear.snapshot())
+
+## The account of a real game, one for all classes (savegame: experience, test points, runs, play time).
+func _write_account() -> void:
+	_write_json(ACCOUNT_PATH, sim.account.snapshot())
 
 func _hint() -> void:
 	hud.hint = "%sWASD oder Maus laufen   Strg Rolle   Leertaste Sprung   T Ausruestung   F Effekte   Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)   ")

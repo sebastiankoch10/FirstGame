@@ -16,6 +16,10 @@ const EL_S := 84.0                # the places of the drag menu (edrag_layout)
 const EL_GAP := 12.0
 const EL_SPLIT := 28.0
 const EL_Y := H - 262.0
+const END_BAR_FROM := 0.5         # the bar of the account level on the end screen runs from here for END_BAR_LEN s
+const END_BAR_LEN := 1.3
+const ACCOUNT_HI := Color("9CC8FF")   # the account: blue beside the golden experience of the run
+const ACCOUNT_LO := Color("4F86D6")
 
 var sim: Sim
 var audio: Sfx
@@ -339,6 +343,8 @@ func _input(ev: InputEvent) -> void:
 				else:
 					_press(b["id"])
 				break
+		if mode == "end":
+			age = maxf(age, END_BAR_FROM + END_BAR_LEN)   # a click skips the run of the bar
 		get_viewport().set_input_as_handled()
 
 func _button(r: Rect2, label: String, id: String, strong: bool = true) -> void:
@@ -487,11 +493,6 @@ func _life() -> void:
 	_button(Rect2(W * 0.5 - 130, r.end.y - 72, 260, 46), "WEITER", "continue")
 
 func _end() -> void:
-	var r := Rect2(W * 0.5 - 400, 180, 800, 690)
-	Ui.panel(self, r, Ui.CARD, Ui.GOLD if sim.won else Ui.GOLD_LO, 1.0 if sim.won else 0.0)
-	Ui.text(self, Ui.serif_b(), W * 0.5, r.position.y + 70, "SIEG" if sim.won else "GEFALLEN", 52, Ui.GOLD_HI if sim.won else Ui.HP, 1, 0.9)
-	Ui.piece(self, "divider", W * 0.5, r.position.y + 114)
-	Ui.text(self, Ui.sans(), W * 0.5, r.position.y + 146, "Versunkener Tempel - 30 Minuten ueberstanden" if sim.won else "Versunkener Tempel", 20, Ui.MUTED, 1, 0.6)
 	var t := int(sim.time)
 	@warning_ignore("integer_division")
 	var rows: Array = [["Zeit", "%02d:%02d" % [t / 60, t % 60]], ["Stufe", str(sim.progress.level)], ["Aktiv", _build_line(sim.abilities.active)], ["Passiv", _build_line(sim.abilities.passive)],
@@ -499,14 +500,49 @@ func _end() -> void:
 		["Erlittene Treffer", str(sim.hits_taken)], ["Perfekt ausgewichen", str(sim.perfect_dodges)], ["Geschosse zerschnitten", str(sim.shots_cut)]]
 	if not sim.won and sim.last_hurt != "":
 		rows.append(["Gefallen durch", sim.last_hurt])
+	# the card grows with its rows and the account below them (the boss test has none)
+	var shows_account := not sim.account.frozen
+	var h := 200.0 + rows.size() * 31.0 + (120.0 if shows_account else 0.0) + 110.0
+	var r := Rect2(W * 0.5 - 400, roundf((H - h) * 0.5), 800, h)
+	Ui.panel(self, r, Ui.CARD, Ui.GOLD if sim.won else Ui.GOLD_LO, 1.0 if sim.won else 0.0)
+	Ui.text(self, Ui.serif_b(), W * 0.5, r.position.y + 70, "SIEG" if sim.won else "GEFALLEN", 52, Ui.GOLD_HI if sim.won else Ui.HP, 1, 0.9)
+	Ui.piece(self, "divider", W * 0.5, r.position.y + 114)
+	Ui.text(self, Ui.sans(), W * 0.5, r.position.y + 146, "Versunkener Tempel - 30 Minuten ueberstanden" if sim.won else "Versunkener Tempel", 20, Ui.MUTED, 1, 0.6)
 	var y := r.position.y + 200.0
 	for row in rows:
 		Ui.text(self, Ui.sans(), r.position.x + 150, y, row[0], 20, Ui.MUTED, 0, 0.5)
 		Ui.text(self, Ui.serif_b(), r.end.x - 150, y, row[1], 20, Ui.TEXT, 2, 0.5)
 		draw_line(Vector2(r.position.x + 150, y + 15), Vector2(r.end.x - 150, y + 15), Color(Ui.GOLD_LO, 0.25), 1.0)
 		y += 31.0
+	if shows_account:
+		_account(Rect2(r.position.x + 150, y + 6.0, r.size.x - 300, 100))
 	_button(Rect2(W * 0.5 - 270, r.end.y - 76, 250, 48), "NEUER LAUF", "restart")
 	_button(Rect2(W * 0.5 + 20, r.end.y - 76, 250, 48), "BEENDEN", "leave", false)
+
+## What the run brought the account (run_end_draw): the bar of the account level runs up, then the talent points won or
+## the experience to the next level. A click skips the run of the bar.
+func _account(box: Rect2) -> void:
+	var s := sim.account.summary()
+	var k := clampf((age - END_BAR_FROM) / END_BAR_LEN, 0.0, 1.0)
+	var ke := 1.0 - pow(1.0 - k, 3.0)
+	var pr := Account.progress_of(lerpf(float(s["xp0"]), float(s["xp1"]), ke))
+	draw_line(box.position, Vector2(box.end.x, box.position.y), Color(Ui.GOLD_LO, 0.6), 1.0)
+	var y := box.position.y + 28.0
+	Ui.text(self, Ui.serif_b(), box.position.x, y, "Kontostufe %d" % int(pr[0]), 22, Ui.TEXT, 0, 0.6)
+	Ui.text(self, Ui.sans(), box.end.x, y, "+%d Erfahrung" % roundi(float(s["xp"]) * ke), 18, Ui.MUTED, 2, 0.5)
+	var bar := Rect2(box.position.x, y + 22.0, box.size.x, 12.0)
+	draw_rect(bar, Color(0.03, 0.03, 0.05, 0.95))
+	var part := clampf(float(pr[1]) / maxf(1.0, float(pr[2])), 0.0, 1.0)
+	if part > 0.0:
+		Ui.fade_v(self, Rect2(bar.position, Vector2(bar.size.x * part, bar.size.y)), ACCOUNT_HI, ACCOUNT_LO)
+	draw_rect(bar, Color(Ui.GOLD_LO, 0.8), false, 1.0)
+	if k >= 1.0:
+		var n := int(s["points"])
+		if n > 0:
+			var pulse := 0.75 + 0.25 * sin(time * 7.0)
+			Ui.text(self, Ui.sans_b(), box.get_center().x, bar.end.y + 26.0, "+%d Talentpunkt%s" % [n, "e" if n > 1 else ""], 20, Color(ACCOUNT_HI, pulse), 1, 0.6)
+		else:
+			Ui.text(self, Ui.sans(), box.get_center().x, bar.end.y + 26.0, "Naechste Kontostufe in %d Erfahrung" % ceili(float(pr[2]) - float(pr[1])), 18, Ui.TEXT2, 1, 0.5)
 
 ## A half of the build in one line: every ability with its rank.
 func _build_line(list: Array) -> String:
