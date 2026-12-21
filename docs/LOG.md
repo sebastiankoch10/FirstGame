@@ -4,6 +4,9 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 ohne Musterboss und ohne Halt
+- Nutzer: alle Bosse der Reihe nach, kein Halt nach dem ersten; einziger Halt noch der Entwurf des Talentnetzes. Roadmap K81 (Zeile 3, Halte, „Was der Spieler sieht“), `DECISIONS.md`, HANDOFF, `AGENTS.md` (Halte).
+
 ### 2026-12-21 · Claude · Klassen in Godot: nur Samurai und Arkanistin mit Fuchs neu gezeichnet
 - Präzisierung des Nutzers in `docs/Design/Visuelles Leitbild & Animation.md` 4.6 (Frage zu den Optiken C damit entschieden), `Klassen.md` (Look, zweites Aussehen entfällt), Roadmap K81 Paket 4, `DECISIONS.md`, HANDOFF. Held und Waldläufer offen.
 

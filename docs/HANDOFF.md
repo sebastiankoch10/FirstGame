@@ -15,7 +15,7 @@ agent: Claude
 - Läuft ein Opus-Teil auf Fable: sofort sagen und auf den Wechsel warten.
 
 ## K81 Alles nach Godot (Hauptweg seit 20.12.2026)
-- **Plan und Stand:** [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“ (sieben Pakete, drei Halte: nach den ersten sechs Fähigkeiten – vom Nutzer weitergegeben –, nach dem Drachen, mit dem Entwurf des Talentnetzes). Aufbau, Bedienung, Werkzeuge: [[Godot-Fassung]].
+- **Plan und Stand:** [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“ (sieben Pakete; Halte: nach den ersten sechs Fähigkeiten – vom Nutzer weitergegeben –, sonst nur noch mit dem Entwurf des Talentnetzes; Paket 3 ohne Musterboss und ohne Halt, alle Bosse der Reihe nach, Nutzer 21.12.). Aufbau, Bedienung, Werkzeuge: [[Godot-Fassung]].
 - **Paket 1 (20.12., nicht abgenommen):** ganzer Versunkener Tempel, Samurai, Horde und Wellen der 30 Minuten, Erfahrung, Stufen, HUD und Fenster (K75), drei Leben, Lauf-Ende, Fundstücke.
 - **Paket 2, bisher (21.12., nicht abgenommen):** das Angebot hält die 15 neutralen Formen (zehn aktive, fünf passive), jede in allen acht Fassungen gebaut (`godot/scripts/sim/forms/form_*.gd`); Elementkugeln (Zwischenquelle: eine um 5, 10, 15, 20, 25 Minuten) geben über das Ziehmenü (Taste E oder Klick auf eine volle Kugel) einer Fähigkeit ihr Element; Eliten lassen Truhen fallen (freie Wahl). Wahlränge 3/6/9: die Karte zeigt danach zwei Änderungen. Neu würfeln dreimal je Lauf (Knopf, Taste R). Zum Ausprobieren: `& "godot\Spiel starten.cmd" -- build=610:6` (PowerShell im Projektordner; jede Nummer des Katalogs).
 - **Als Nächstes in Paket 2:** Reaktionen, Fusion; `visual-qa` einmal am Ende von Paket 2.
