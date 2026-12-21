@@ -141,19 +141,9 @@ static func mouth(b: Dictionary) -> Vector2:
 static func mouth_height(b: Dictionary) -> float:
 	return -MOUTH.y * S + float(b.get("lift", 0.0))
 
-## bc_complex: the complex form of an attack, chosen by the step of the script, from six abilities on.
-static func complex(b: Dictionary, phase_min: int) -> bool:
-	if int(b["form"]) >= 0:
-		return int(b["form"]) == 1 and int(b["unlocked"]) >= 6
-	return int(b["phase"]) >= phase_min and int(b["unlocked"]) >= 6
-
 static func _hash(a: float, s: float) -> float:
 	var v := sin(a * 12.9898 + s * 78.233) * 43758.5453
 	return (v - floorf(v)) * 2.0 - 1.0
-
-static func _inside(sim, x: float, y: float, pad: float) -> Vector2:
-	var P: Rect2 = sim.map.play
-	return Vector2(clampf(x, P.position.x + pad, P.end.x - pad), clampf(y, P.position.y + pad, P.end.y - pad))
 
 # ---------------------------------------------------------------- the attacks
 
@@ -198,7 +188,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 			if complex(b, 3):
 				for k in 4:
 					var a := k * 90.0 + 45.0
-					var q := _inside(sim, hero.x + U.ldx(150.0, a), hero.y - 10.0 + U.ldy(110.0, a), 60.0)
+					var q := inside(sim, hero.x + U.ldx(150.0, a), hero.y - 10.0 + U.ldy(110.0, a), 60.0)
 					Z.circle(owner, "dragon_meteor", q.x, q.y, 75.0, w + float(c["active"]) * 0.6, 0.35, d, label("meteor"), {"el": 0})
 		"arc":
 			Z.cone(owner, "dragon_arc", m.x, m.y, c["radius"], angle, c["span"], w, c["active"], d, label(key), {"el": 0, "interval": 0.35})
@@ -217,7 +207,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 			for i in count:
 				var a := 30.0 + i * 137.5
 				var dist := 0.0 if i == 0 else ((180.0 + 40.0 * (i % 2)) if i < 6 else 160.0 + 260.0 * fposmod(i * 0.618, 1.0))
-				var q := _inside(sim, hero.x + U.ldx(dist, a), hero.y - 10.0 + U.ldy(dist, a), float(c["radius"]) + 20.0)
+				var q := inside(sim, hero.x + U.ldx(dist, a), hero.y - 10.0 + U.ldy(dist, a), float(c["radius"]) + 20.0)
 				var delay := i * 0.22 if i < 6 else 1.3 + (i - 6) * 0.55
 				Z.circle(owner, "dragon_meteor", q.x, q.y, c["radius"], w + delay, 0.55, d, label(key), {"el": 0})
 			extra = 1.3 + (count - 7) * 0.55
@@ -253,7 +243,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 					for i in 3:
 						var a := 30.0 + i * 137.5 + rd * 61.0
 						var dist := 0.0 if i == 0 else 350.0
-						var q := _inside(sim, hero.x + U.ldx(dist, a), hero.y - 10.0 + U.ldy(dist, a), float(c["radius"]) + 20.0)
+						var q := inside(sim, hero.x + U.ldx(dist, a), hero.y - 10.0 + U.ldy(dist, a), float(c["radius"]) + 20.0)
 						var ok := true
 						for o in made:
 							if o[0] == rd and q.distance_to(o[1]) < float(c["radius"]) * 2.0 + 24.0:
@@ -278,7 +268,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 				for i in 3:
 					var hh := _hash(i, int(b["cycle"]) + 29) * 0.5 + 0.5
 					var sa := dirp + (i - 1) * 58.0
-					var st := _inside(sim, float(b["x"]) + U.ldx(170.0, sa), float(b["y"]) - 10.0 + U.ldy(140.0, sa), 80.0)
+					var st := inside(sim, float(b["x"]) + U.ldx(170.0, sa), float(b["y"]) - 10.0 + U.ldy(140.0, sa), 80.0)
 					var path := {"sx": st.x, "sy": st.y, "cx": cxm, "cy": cym, "ax": 150.0 + 70.0 * hh, "ay": 90.0 + 50.0 * hh,
 						"wx": 0.42 + 0.16 * i, "wy": 0.55 + 0.12 * hh, "px": i * 2.1 + hh, "py": i * 1.3 + hh * 2.0}
 					var tw := Z.circle(owner, "dragon_twister", st.x, st.y, 40.0, w + i * 0.25, 8.0 - i * 0.25, d, "Feuertornado",
@@ -320,7 +310,7 @@ static func _twister_path(sim, h: Dictionary, p: Dictionary) -> Vector2:
 	k = k * k * (3.0 - 2.0 * k)
 	var rx: float = float(p["cx"]) + float(p["ax"]) * sin(float(p["wx"]) * ta + float(p["px"]))
 	var ry: float = float(p["cy"]) + float(p["ay"]) * sin(float(p["wy"]) * ta + float(p["py"]))
-	return _inside(sim, lerpf(p["sx"], rx, k), lerpf(p["sy"], ry, k), 60.0)
+	return inside(sim, lerpf(p["sx"], rx, k), lerpf(p["sy"], ry, k), 60.0)
 
 static func _wave_plan(b: Dictionary, key: String) -> Array:
 	if key == "void":

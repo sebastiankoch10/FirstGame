@@ -7,6 +7,7 @@ extends Node3D
 ## (Hazards), so a new boss gets its look from the same pieces. Reads the game logic, never changes it.
 
 const FLAME := preload("res://shaders/boss_flame.gdshader")
+const BEHEMOTH := preload("res://scripts/sim/bosses/boss_behemoth.gd")
 const DUST := preload("res://shaders/boss_dust.gdshader")
 const BED := preload("res://shaders/boss_bed.gdshader")
 const ORB := preload("res://shaders/fx_orb.gdshader")
@@ -17,6 +18,21 @@ const FALL := 1.0                 # a meteor falls in the last second of its war
 const FALL_H := 560.0
 const VIEW_PAD := 80.0
 const DRAGON_BREATH := ["beam", "arc", "void", "volley", "bite"]
+const BEHEMOTH_BREATH := ["spit", "breath"]
+## Colours of the swamp that are no element of the abilities (BossView only): poison, mud, the decaying bloom.
+const SWAMP := 10
+const MUD := 11
+const BLOOM := 12
+const OWN_RAMPS := {
+	SWAMP: [Color(0.9, 1.0, 0.62), Color(0.62, 0.9, 0.26), Color(0.34, 0.6, 0.14), Color(0.12, 0.22, 0.07)],
+	MUD: [Color(0.82, 0.72, 0.52), Color(0.58, 0.47, 0.3), Color(0.38, 0.29, 0.17), Color(0.17, 0.12, 0.07)],
+	BLOOM: [Color(1.0, 0.86, 0.96), Color(0.86, 0.56, 0.86), Color(0.55, 0.3, 0.6), Color(0.22, 0.1, 0.26)],
+}
+## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth keeps
+## the pixel sprites of the template, one image pixel a world pixel, until it is drawn anew.
+const FIGURE := {"behemoth": [true, 1.0]}
+## The element of a cauldron's wall (fire if not named).
+const CAGE_EL := {"behemoth": SWAMP}
 ## The look of each kind of block: element (FxAbilities.EL_NAMES), body (how it stands in the world), size of its
 ## tongues. Kinds not named here burn in the element of their block.
 const LOOKS := {
@@ -25,6 +41,10 @@ const LOOKS := {
 	"dragon_meteor_cell": {"el": 0, "body": "meteor"}, "dragon_burn_cell": {"el": 0, "body": "fire", "low": true},
 	"dragon_slam": {"el": 4, "body": "earth"}, "dragon_vortex": {"el": 0, "body": "fire"}, "dragon_fire_ring": {"el": 0, "body": "fire"},
 	"dragon_twister": {"el": 0, "body": "twister"}, "dragon_bite": {"el": -1, "body": "slash"}, "dragon_tail": {"el": -1, "body": "slash"},
+	"swamp_acid": {"el": SWAMP, "body": "bog"}, "swamp_spit": {"el": SWAMP, "body": "bog"}, "swamp_roots": {"el": SWAMP, "body": "roots"},
+	"swamp_mushroom": {"el": BLOOM, "body": "cap"}, "swamp_spores": {"el": SWAMP, "body": "cloud"}, "swamp_stomp": {"el": MUD, "body": "earth", "dull": true},
+	"swamp_closing": {"el": SWAMP, "body": "cloud"}, "swamp_breath": {"el": SWAMP, "body": "cloud"}, "swamp_wave": {"el": MUD, "body": "mud"},
+	"swamp_bloom": {"el": BLOOM, "body": "cloud"}, "swamp_bloom_core": {"el": BLOOM, "body": "cloud"}, "swamp_bloom_spores": {"el": BLOOM, "body": "cloud"},
 }
 const BONE := [Color(1.0, 0.97, 0.9), Color(0.93, 0.84, 0.67), Color(0.72, 0.62, 0.46), Color(0.3, 0.24, 0.18)]
 
@@ -124,7 +144,7 @@ func setup(s: Sim, w: WorldView) -> void:
 	blob_mat.render_priority = -2
 	var plane2 := PlaneMesh.new()
 	plane2.size = Vector2(1, 1)
-	blobs = Layer.new(blob_mat, plane2, 8)
+	blobs = Layer.new(blob_mat, plane2, 16)
 	var water_mat := _mat(DUST, "puff", noise, 1)
 	water_mat.set_shader_parameter("grade", 0.0)
 	water = Layer.new(water_mat, QuadMesh.new(), 2400)
@@ -147,14 +167,15 @@ func _mat(shader: Shader, image: String, noise: Texture2D, priority: int) -> Sha
 func _figure(id: String) -> FigureBatch:
 	if not figures.has(id):
 		var f := FigureBatch.new()
-		f.setup(id, 2, FigureBatch.PAINTED, 0.5)
+		var cfg: Array = FIGURE.get(id, [false, 0.5])
+		f.setup(id, 2, FigureBatch.SHADER if cfg[0] else FigureBatch.PAINTED, cfg[1])
 		add_child(f)
 		figures[id] = f
 	return figures[id]
 
 func ramp(el: int) -> Array:
 	if not _ramps.has(el):
-		_ramps[el] = BONE if el < 0 else AbilityData.ramp(el)
+		_ramps[el] = BONE if el < 0 else (OWN_RAMPS[el] if OWN_RAMPS.has(el) else AbilityData.ramp(el))
 	return _ramps[el]
 
 func update(dt: float) -> void:
@@ -167,6 +188,10 @@ func update(dt: float) -> void:
 	hydra.begin()
 	for b in sim.bosses.list:
 		_boss(b)
+	var H := sim.horde
+	for i in H.count:
+		if H.flags[i] & Horde.F_MINION != 0 and _view.has_point(Vector2(H.x[i], H.y[i])):
+			_brood(i)
 	for z in sim.hazards.list:
 		# the hydra's blocks have no matter of their own: its bodies in hyd.fx are their picture
 		if int(z["owner"]) != 0 and not (String(z["shape"]) in ["tower", "gaze", "mark"]) and not String(z["kind"]).begins_with("hydra_"):
@@ -191,31 +216,121 @@ func _boss(b: Dictionary) -> void:
 		hydra.draw(b)
 		return
 	var fig := _figure(def.id)
-	var pose := _pose(b, fig)
 	var flash := 0.0
 	if i >= 0:
 		flash = H.flash[i] * H.flash[i]
+	var at := Vector2(b["x"], b["y"])
+	var flip := float(b["facing"]) < 0.0
+	var pose := 0
+	if (fig.meta["dirs"] as Array).size() == 8:
+		pose = _pose8(b, fig, flash)               # a figure drawn in eight directions turns, it is never mirrored
+		flip = false
+		at += _lunge(b)
+	else:
+		pose = _pose(b, fig)
 	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
 	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
-	fig.add(U.to3(b["x"], b["y"], gh), pose, float(b["facing"]) < 0.0, flash, b["lift"], Color(1, 1, 1, 0), dissolve, false)
+	fig.add(U.to3(at.x, at.y, gh), pose, flip, flash, b["lift"], Color(1, 1, 1, 0), dissolve, false)
 	var shrink := 1.0 - 0.5 * clampf(float(b["lift"]) / 150.0, 0.0, 1.0)
 	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.6 / U.UNITS_PER_M * shrink, def.radius * 1.2 / U.UNITS_PER_M * shrink, 0.0, Color(1, 1, 1, 0.9 * shrink))
 	# the breath gathers at its mouth while it warns
 	if b["state"] == "windup" and def.id == "dragon" and String(b["cast_key"]) in DRAGON_BREATH:
-		var q := clampf(float(b["attack_age"]) / maxf(0.05, float(b["warning"])), 0.0, 1.0)
 		var el := 6 if b["cast_key"] in ["void", "volley"] else (-1 if b["cast_key"] == "bite" else 0)
-		var R := ramp(el)
-		var m: Vector2 = Vector2(float(b["x"]) + float(b["facing"]) * 139.5, b["y"])
-		var p := U.fig3(m.x, m.y, 204.0 + float(b["lift"])) + Vector3(0, gh / U.UNITS_PER_M, 0)
-		var c: Color = (R[1] as Color) * (1.5 + 2.0 * q)
-		orbs.up(p, 0.25 + 0.9 * q, 0.25 + 0.9 * q, Color(c.r, c.g, c.b, 0.5 + 0.5 * q))
-		for k in 5:
-			var a := time * 3.0 + k * 1.2566
-			var rr := (1.0 - fposmod(time * 1.4 + k * 0.2, 1.0)) * 70.0
-			var pk := U.fig3(m.x + cos(a) * rr, m.y, 204.0 + float(b["lift"]) + sin(a) * rr * 0.6) + Vector3(0, gh / U.UNITS_PER_M, 0)
-			orbs.up(pk, 0.12 + 0.12 * q, 0.12 + 0.12 * q, Color(c.r, c.g, c.b, 0.6 * q))
+		_gather(b, ramp(el), Vector2(float(b["x"]) + float(b["facing"]) * 139.5, b["y"]), 204.0 + float(b["lift"]), gh, 1.0)
+	elif b["state"] == "windup" and def.id == "behemoth" and String(b["cast_key"]) in BEHEMOTH_BREATH:
+		var m: Vector2 = BEHEMOTH.mouth(b) + Vector2(0.0, Hazards.FEET)
+		_gather(b, ramp(SWAMP), m, BEHEMOTH.MOUTH_H, gh, 0.7)
 	if b["cage"] != null:
 		_cage(b)
+
+## Light gathers at a mouth while the attack warns: a growing core and motes that fall into it.
+func _gather(b: Dictionary, R: Array, m: Vector2, h: float, gh: float, size: float) -> void:
+	var q := clampf(float(b["attack_age"]) / maxf(0.05, float(b["warning"])), 0.0, 1.0)
+	var p := U.fig3(m.x, m.y, h) + Vector3(0, gh / U.UNITS_PER_M, 0)
+	var c: Color = (R[1] as Color) * (1.5 + 2.0 * q)
+	orbs.up(p, (0.25 + 0.9 * q) * size, (0.25 + 0.9 * q) * size, Color(c.r, c.g, c.b, 0.5 + 0.5 * q))
+	for k in 5:
+		var a := time * 3.0 + k * 1.2566
+		var rr := (1.0 - fposmod(time * 1.4 + k * 0.2, 1.0)) * 70.0 * size
+		var pk := U.fig3(m.x + cos(a) * rr, m.y, h + sin(a) * rr * 0.6) + Vector3(0, gh / U.UNITS_PER_M, 0)
+		orbs.up(pk, (0.12 + 0.12 * q) * size, (0.12 + 0.12 * q) * size, Color(c.r, c.g, c.b, 0.6 * q))
+
+## The picture of a boss drawn in eight directions for its state (bv2_actor_animation): it looks toward her in steps of
+## 45 degrees; a wind-up and its attack play once over their time, so do the change of phase, a hit and its death.
+func _pose8(b: Dictionary, fig: FigureBatch, flash: float) -> int:
+	var st: String = b["state"]
+	var spore: bool = b.get("spore", false)
+	var action := "idle"
+	var frame := int(float(b["clock"]) * 5.0)
+	var once := false
+	if b["dying"]:
+		action = "death"
+		frame = mini(3, int(float(b["death_t"]) * 4.0))
+		once = true
+	elif st == "transition" or st == "enrage":
+		action = "phase"
+		frame = clampi(int(float(b["state_age"]) * 5.0), 0, 3)
+		once = true
+	elif st == "windup":
+		action = "spore_charge" if spore else "slam_charge"
+		frame = clampi(int(float(b["attack_age"]) / maxf(0.1, float(b["warning"])) * 4.0), 0, 3)
+		once = true
+	elif st == "active":
+		action = "spore" if spore else "slam"
+		frame = clampi(int(float(b["state_age"]) * 6.0), 0, 3)
+		once = true
+	elif flash > 0.2:
+		action = "hurt"
+		frame = 0
+		once = true
+	elif b.get("walk", false):
+		action = "walk"
+	var c := fig.cells(action, U.dir8(b.get("dir", 270.0)))
+	var n: int = c[1]
+	return int(c[0]) + (mini(n - 1, int(frame * n / 4.0)) if once else posmod(frame, n))
+
+## bv2_motion_offset: charging pulls the body back from her and down, the first 0.15 s of the attack lunge forward
+## (picture only; its place, its hits and its timing stay).
+func _lunge(b: Dictionary) -> Vector2:
+	if b["dying"]:
+		return Vector2.ZERO
+	var dx := U.ldx(1.0, b.get("dir", 270.0))
+	var face := -1.0 if dx < -0.1 else (1.0 if dx > 0.1 else float(b["facing"]))
+	if b["state"] == "windup":
+		var p := clampf(float(b["attack_age"]) / maxf(0.1, float(b["warning"])), 0.0, 1.0)
+		var e := p * p * (3.0 - 2.0 * p)
+		return Vector2(-face * roundf(e * 6.0), roundf(e * 3.0))
+	if b["state"] == "active" and float(b["state_age"]) < 0.15:
+		var k := 1.0 - float(b["state_age"]) / 0.15
+		return Vector2(face * roundf(k * 8.0), -roundf(k * 2.0))
+	return Vector2.ZERO
+
+## A creature of a boss's brood: a lump of swamp that hops toward her, with two glowing eyes.
+func _brood(i: int) -> void:
+	var H := sim.horde
+	var x: float = H.x[i]
+	var y: float = H.y[i]
+	var gh := world.ground_m(x, y) * U.UNITS_PER_M
+	var s := _h(float(H.ids[i]), 1.0)
+	var hop := absf(sin(float(H.clock[i]) * 8.0 + s * 6.0)) * 5.0
+	var squash := 1.0 - 0.18 * (1.0 - hop / 5.0)
+	var fl := clampf(H.flash[i] * 1.5, 0.0, 1.0)
+	var R := ramp(SWAMP)
+	var M := ramp(MUD)
+	var body: Color = (M[3] as Color).lerp(R[3], 0.6).lerp(Color(1, 1, 1), fl * 0.8)
+	var back: Color = (R[2] as Color).lerp(M[2], 0.35).lerp(Color(1, 1, 1), fl * 0.8)
+	# its puffs draw after the figures: one just behind her (north of her feet) thins out, so it never covers her
+	var hy := sim.hero.y - y
+	var a := 0.3 if hy > -4.0 and hy < 46.0 and absf(x - sim.hero.x) < 30.0 else 1.0
+	blobs.flat(U.to3(x, y, gh + 1.0), 30.0 / U.UNITS_PER_M, 13.0 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.75))
+	var lean := clampf(U.ldx(0.25, H.facing[i]), -0.25, 0.25)
+	dust.up(U.to3(x, y, gh + hop * U.K_UP), 36.0 / U.UNITS_PER_M / squash, 27.0 * squash * U.K_UP / U.UNITS_PER_M, Color(body.r, body.g, body.b, 0.97 * a), lean, s, 0.12)
+	dust.up(U.to3(x - U.ldx(4.0, H.facing[i]), y - 2.0, gh + (hop + 9.0) * U.K_UP), 22.0 / U.UNITS_PER_M, 15.0 * U.K_UP / U.UNITS_PER_M, Color(back.r, back.g, back.b, 0.9 * a), lean, s + 0.3, 0.12)
+	var eye: Color = (R[0] as Color) * 1.8 * a
+	var side := U.ldx(1.0, H.facing[i])
+	for e: float in [-1.0, 1.0]:
+		var ex := x + side * 6.0 + e * 4.5
+		orbs.up(U.fig3(ex, y + 1.0, 15.0 + hop) + Vector3(0, gh / U.UNITS_PER_M, 0), 0.11, 0.11, Color(eye.r, eye.g, eye.b, 0.95))
 
 ## The picture of the dragon for its state (dragon_animation): breath, the stomp, the flight, the change of phase.
 func _pose(b: Dictionary, fig: FigureBatch) -> int:
@@ -307,7 +422,17 @@ func _matter(z: Dictionary) -> void:
 			if age >= warn:
 				_pillar(z, el, heat)
 		"earth":
-			_earth(z, el, heat)
+			_earth(z, el, heat, not look.get("dull", false))
+		"bog":
+			_bog(z, el, heat)
+		"roots":
+			_roots(z, el, heat)
+		"cap":
+			_cap(z, el, heat)
+		"cloud":
+			_cloud(z, el, heat)
+		"mud":
+			_mud(z, el, heat)
 		"twister":
 			_twister(z, el, heat)
 		"slash":
@@ -544,8 +669,8 @@ func _pillar(z: Dictionary, el: int, heat: float) -> void:
 		var s := _h(float(z["id"]) + 7.0, k)
 		_flame(x + cos(a) * rr, y - sin(a) * rr, 36.0, (62.0 + 40.0 * s) * minf(heat, 1.1), _tongue_col(R, minf(heat, 1.0), s), s)
 
-## The ground wave of a slam: dust and soil thrown up along its band.
-func _earth(z: Dictionary, el: int, heat: float) -> void:
+## The ground wave of a slam: dust and soil thrown up along its band (outside its gap); lit: embers glow in it.
+func _earth(z: Dictionary, el: int, heat: float, lit_up: bool = true) -> void:
 	var R := ramp(el)
 	var x: float = z["x"]
 	var y: float = float(z["y"]) + Hazards.FEET
@@ -566,16 +691,29 @@ func _earth(z: Dictionary, el: int, heat: float) -> void:
 	var rr: float = maxf(20.0, float(z["r"]) - 20.0)
 	var nt := clampi(int(TAU * rr / 26.0), 10, 90)
 	var fade := minf(heat, 1.0)
+	var gap: float = z["gap_w"]
+	var ga := Hazards.gap_angle(z)
 	for k in nt:
 		var a := (k + 0.5) / nt * TAU + id
+		if gap > 0.0 and absf(U.adiff(rad_to_deg(a), ga)) < gap * 0.5:
+			continue
 		var px := x + cos(a) * rr
 		var py := y - sin(a) * rr
 		if not _view.has_point(Vector2(px, py)):
 			continue
 		var s := _h(id, k)
 		var c: Color = (R[3] as Color).lerp(R[2], 0.35 + 0.4 * s)
-		dust.up(_ground(px, py), (44.0 + 24.0 * s) / U.UNITS_PER_M, (40.0 + 46.0 * s) * fade * U.K_UP / U.UNITS_PER_M, Color(c.r, c.g, c.b, 0.75 * fade), (s - 0.5) * 0.5, s, 0.35)
-		if k % 2 == 0:
+		var f := fade
+		if not lit_up:
+			# a dull ring (mud, no glow): it strikes all the while it runs, so it stays strong; lighter matter and a
+			# band on the ground, so its edge reads on a dark floor
+			f = maxf(fade, 0.75)
+			c = (R[2] as Color).lerp(R[1], 0.25 + 0.5 * s)
+			var band: Color = (R[1] as Color) * 0.95
+			bed.flat(_ground(px, py, 1.0), 52.0 / U.UNITS_PER_M, 52.0 / U.UNITS_PER_M, 0.0, Color(band.r, band.g, band.b, 0.7 * f))
+		dust.up(_ground(px, py), (44.0 + 24.0 * s) / U.UNITS_PER_M, (40.0 + 46.0 * s) * f * U.K_UP / U.UNITS_PER_M,
+			_veil(px, py, Color(c.r, c.g, c.b, (0.75 if lit_up else 0.95) * f)), (s - 0.5) * 0.5, s, 0.35)
+		if k % 2 == 0 and lit_up:
 			var lit: Color = (R[1] as Color) * (1.2 + 1.0 * fade)
 			fire.up(_ground(px, py), 16.0 / U.UNITS_PER_M, (14.0 + 16.0 * s) * fade * U.K_UP / U.UNITS_PER_M, Color(lit.r, lit.g, lit.b, 0.6 * fade), 0.0, s, 0.5)
 
@@ -634,13 +772,282 @@ func _slash(z: Dictionary, el: int, heat: float) -> void:
 		var hp := U.fig3(px, py, 40.0) + Vector3(0, world.ground_m(px, py), 0)
 		orbs.up(hp, 0.7, 0.7, Color(lit.r, lit.g, lit.b, clampf(1.0 - (p - f) * 2.0, 0.0, 1.0)))
 
+# ---------------------------------------------------------------- the swamp (the Sumpfbehemoth)
+
+## Ground points spread over the shape of a block, about one per spacing x spacing and at most cap: circles in a
+## sunflower, rings in rows outside their gap, fans and strips in rows. y is on the ground (the feet of the blocks).
+func _sample(z: Dictionary, spacing: float, cap: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var x: float = z["x"]
+	var y: float = float(z["y"]) + Hazards.FEET
+	var r: float = z["r"]
+	var id: float = z["id"]
+	match String(z["shape"]):
+		"circle", "mark":
+			var n := clampi(int(PI * r * r / (spacing * spacing)), 3, cap)
+			for k in n:
+				var rr := r * 0.9 * sqrt((k + 0.5) / n)
+				var a := k * 2.39996 + id
+				out.append(Vector2(x + cos(a) * rr, y - sin(a) * rr))
+		"ring":
+			var inner: float = z["inner"]
+			var band := maxf(8.0, r - inner)
+			var rows := maxi(1, int(roundf(band / spacing)))
+			var gap: float = z["gap_w"]
+			var ga := Hazards.gap_angle(z)
+			for row in rows:
+				var rr := inner + band * (row + 0.5) / rows
+				var nt := clampi(int(TAU * rr / spacing), 8, cap)
+				for k in nt:
+					var a := (k + 0.5 * row) / nt * TAU + id * 0.37
+					if gap > 0.0 and absf(U.adiff(rad_to_deg(a), ga)) < gap * 0.5:
+						continue
+					out.append(Vector2(x + cos(a) * rr, y - sin(a) * rr))
+					if out.size() >= cap:
+						return out
+		"cone":
+			var span: float = z["span"]
+			var n2 := clampi(int(r * r * deg_to_rad(span) * 0.5 / (spacing * spacing)), 4, cap)
+			for k in n2:
+				var rr := r * sqrt((k + 0.5) / n2)
+				var a2: float = float(z["angle"]) + (fposmod(k * 0.618034 + id * 0.1, 1.0) - 0.5) * span
+				out.append(Vector2(x + U.ldx(rr, a2), y + U.ldy(rr, a2)))
+		"line", "area":
+			var len: float = r if z["shape"] == "line" else r * 2.0
+			var a3: float = z["angle"]
+			var sx := x if z["shape"] == "line" else x - U.ldx(r, a3)
+			var sy := y if z["shape"] == "line" else y - U.ldy(r, a3)
+			var w: float = z["width"]
+			var rows2 := maxi(1, int(roundf(w / spacing)))
+			var nl := maxi(1, int(len / spacing))
+			for row in rows2:
+				var off := (row + 0.5) / rows2 * w - w * 0.5
+				for k in nl:
+					var tt := minf(len - 2.0, (k + 0.5 + 0.5 * (row % 2)) * spacing)
+					out.append(Vector2(sx + U.ldx(tt, a3) + U.ldx(off, a3 + 90.0), sy + U.ldy(tt, a3) + U.ldy(off, a3 + 90.0)))
+					if out.size() >= cap:
+						return out
+	return out
+
+## The ground glow of a block: for a circle a disc (with its edge while it strikes), for the other shapes soft spots.
+func _floor(z: Dictionary, R: Array, heat: float, pts: PackedVector2Array, every: int, size: float) -> void:
+	var soft: Color = (R[2] as Color) * (0.25 + 0.9 * minf(heat, 1.2))
+	soft.a = 0.16 + 0.32 * minf(heat, 1.0)
+	if z["shape"] in ["circle", "mark"]:
+		_bed(z["x"], float(z["y"]) + Hazards.FEET, z["r"], 0.0, soft, heat, R, 1.0)
+		return
+	for k in range(0, pts.size(), every):
+		var q := pts[k]
+		if _view.has_point(q):
+			bed.flat(_ground(q.x, q.y, 1.0), size / U.UNITS_PER_M, size / U.UNITS_PER_M, 0.0, soft)
+
+## Acid: a pool on the ground that bubbles, a low haze over it; while it warns few bubbles rise, pale.
+func _bog(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var id: float = z["id"]
+	var warning := heat < 0.45
+	var pts := _sample(z, 34.0 if not warning else 52.0, 160)
+	_floor(z, R, heat, pts, 3, 120.0)
+	var bub: Color = (R[1] as Color) * (0.9 + 0.7 * minf(heat, 1.2))
+	for k in pts.size():
+		var q := pts[k]
+		if not _view.has_point(q):
+			continue
+		var s := _h(id, k)
+		var ph := fposmod(time * (0.7 + 0.6 * s) + s * 5.0, 1.0)
+		var sz := (0.06 + 0.2 * s) * (0.3 + 0.7 * ph) * (0.6 if warning else 1.0)
+		orbs.up(U.fig3(q.x, q.y, 2.0 + 6.0 * ph) + Vector3(0, world.ground_m(q.x, q.y), 0), sz, sz, Color(bub.r, bub.g, bub.b, (0.3 if warning else 0.75) * (1.0 - ph * ph)))
+		if k % 3 == 0 and not warning:
+			var c: Color = (R[2] as Color).lerp(R[1], 0.3 * s)
+			water.up(_ground(q.x, q.y), (40.0 + 20.0 * s) / U.UNITS_PER_M, (16.0 + 14.0 * s) * U.K_UP / U.UNITS_PER_M, _veil(q.x, q.y, Color(c.r, c.g, c.b, 0.22 * minf(heat, 1.0))), 0.0, s, 0.5)
+
+## Roots: the ground heaves and stirs while they warn, then thorns break out of it, lean outward and sink again.
+func _roots(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var x: float = z["x"]
+	var y: float = float(z["y"]) + Hazards.FEET
+	var r: float = z["r"]
+	var id: float = z["id"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	if not _view.has_point(Vector2(x, y)):
+		return
+	if age < warn:
+		var q := age / maxf(0.001, warn)
+		var soft: Color = (R[2] as Color) * (0.25 + 0.6 * q)
+		_bed(x, y, r, 0.0, Color(soft.r, soft.g, soft.b, 0.12 + 0.25 * q), 0.2, R, 1.0)
+		var c: Color = (ramp(MUD)[2] as Color).lerp(R[3], 0.4)
+		for k in 6:
+			var rr := r * 0.7 * sqrt((k + 0.5) / 6.0)
+			var a := k * 2.39996 + id
+			var s := _h(id, k)
+			dust.up(_ground(x + cos(a) * rr, y - sin(a) * rr), (22.0 + 12.0 * s) / U.UNITS_PER_M, (6.0 + 16.0 * q * s) * U.K_UP / U.UNITS_PER_M, Color(c.r, c.g, c.b, 0.3 + 0.4 * q), 0.0, s, 0.3)
+		return
+	var since := age - warn
+	var act: float = z["active"]
+	var hh := clampf(since / 0.08, 0.0, 1.0) * clampf((act + Hazards.LINGER - since) / 0.3, 0.0, 1.0)
+	_bed(x, y, r, 0.0, Color(0, 0, 0, 0), heat, R, 1.0)
+	for k in 9:
+		var rr := r * 0.78 * sqrt((k + 0.5) / 9.0)
+		var a := k * 2.39996 + id
+		var s := _h(id + 2.0, k)
+		var px := x + cos(a) * rr
+		var py := y - sin(a) * rr
+		var lean := cos(a) * rr / r * 0.55
+		var c: Color = (R[3] as Color).lerp(R[2], 0.45 + 0.45 * s)
+		crystals.up(_ground(px, py), (15.0 + 9.0 * s) / U.UNITS_PER_M, (42.0 + 40.0 * s) * hh * U.K_UP / U.UNITS_PER_M, Color(c.r, c.g, c.b, 0.96), lean, s, 0.0)
+		if k % 2 == 0:
+			var l: Color = R[1]
+			crystals.up(_ground(px + 6.0, py + 4.0), 8.0 / U.UNITS_PER_M, (24.0 + 20.0 * s) * hh * U.K_UP / U.UNITS_PER_M, Color(l.r, l.g, l.b, 0.9), lean * 1.3, s + 0.3, 0.0)
+	var d: Color = (ramp(MUD)[2] as Color)
+	for k in 8:
+		var a := k * 0.785 + id
+		dust.up(_ground(x + cos(a) * r * 0.9, y - sin(a) * r * 0.9), 30.0 / U.UNITS_PER_M, 22.0 * hh * U.K_UP / U.UNITS_PER_M, Color(d.r, d.g, d.b, 0.55 * hh), 0.0, _h(id, k + 20), 0.35)
+
+## A mushroom: its pod swells on a stalk while it warns, then bursts and throws its spores outward.
+func _cap(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var x: float = z["x"]
+	var y: float = float(z["y"]) + Hazards.FEET
+	var r: float = z["r"]
+	var id: float = z["id"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	if not _view.has_point(Vector2(x, y)):
+		return
+	var gh := world.ground_m(x, y)
+	if age < warn:
+		var q := age / maxf(0.001, warn)
+		var soft: Color = (R[2] as Color) * (0.3 + 0.5 * q)
+		_bed(x, y, r, 0.0, Color(soft.r, soft.g, soft.b, 0.1 + 0.25 * q), 0.2, R, 1.0)
+		var st: Color = (R[3] as Color).lerp(ramp(SWAMP)[2], 0.5)
+		crystals.up(_ground(x, y), 12.0 / U.UNITS_PER_M, (10.0 + 22.0 * q) * U.K_UP / U.UNITS_PER_M, Color(st.r, st.g, st.b, 0.95), 0.0, 0.5, 0.0)
+		var c: Color = (R[1] as Color) * (1.0 + 0.9 * q)
+		var sz := 0.3 + 1.0 * q * q
+		orbs.up(U.fig3(x, y, 12.0 + 24.0 * q) + Vector3(0, gh, 0), sz, sz, Color(c.r, c.g, c.b, 0.55 + 0.4 * q))
+		return
+	var p := clampf((age - warn) / maxf(0.001, float(z["active"])), 0.0, 1.0)
+	_bed(x, y, r, 0.0, Color(0, 0, 0, 0), heat, R, 1.0)
+	for k in 16:
+		var a := k * TAU / 16.0 + id
+		var s := _h(id, k)
+		var rr := r * (0.25 + 0.75 * sqrt(p)) * (0.7 + 0.3 * s)
+		var c: Color = (R[2] as Color).lerp(R[1], s)
+		water.up(_ground(x + cos(a) * rr, y - sin(a) * rr), (30.0 + 34.0 * p) / U.UNITS_PER_M, (24.0 + 30.0 * s) * U.K_UP / U.UNITS_PER_M, _veil(x + cos(a) * rr, y - sin(a) * rr, Color(c.r, c.g, c.b, 0.75 * (1.0 - 0.5 * p))), (s - 0.5) * 0.4, s, 0.5)
+	var f: Color = (R[0] as Color) * 2.2
+	orbs.up(U.fig3(x, y, 30.0) + Vector3(0, gh, 0), 1.7 * (1.0 - p) + 0.3, 1.7 * (1.0 - p) + 0.3, Color(f.r, f.g, f.b, 1.0 - p))
+
+## Spores, the poison breath, the petals of the bloom and the closing ring of poison: haze that stands over its shape,
+## pale and thin while it warns; motes of spores rise in it while it strikes. The breath streams out of the mouth.
+func _cloud(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var id: float = z["id"]
+	var warning := heat < 0.45
+	var body: Color = R[2]
+	var light: Color = R[1]
+	if z["shape"] == "cone":
+		_breath(z, R, heat)
+		return
+	var zz := z
+	if z["kind"] == "swamp_closing":
+		zz = z.duplicate()                   # its band is 900 wide: the haze stands as a wall at its inner edge
+		zz["r"] = float(z["inner"]) + 170.0
+	var pts := _sample(zz, 42.0 if not warning else 60.0, 420)
+	_floor(zz, R, heat, pts, 4, 110.0)
+	for k in pts.size():
+		var q := pts[k]
+		if not _view.has_point(q):
+			continue
+		var s := _h(id, k)
+		var c: Color = body.lerp(light, 0.2 + 0.5 * s)
+		var a := (0.1 + 0.35 * heat) if warning else minf(0.8, 0.42 + 0.28 * heat)
+		var w := (34.0 + 36.0 * s) * (0.65 + 0.35 * minf(heat, 1.0))
+		var h := (22.0 + 32.0 * s) * (0.45 + 0.55 * minf(heat, 1.2))
+		water.up(_ground(q.x, q.y), w / U.UNITS_PER_M, h * U.K_UP / U.UNITS_PER_M, _veil(q.x, q.y, Color(c.r, c.g, c.b, a)), (s - 0.5) * 0.4, s, 0.45)
+		if not warning and k % 3 == 0:
+			var u := fposmod(time * 0.55 + s, 1.0)
+			var m: Color = light * 1.6
+			orbs.up(U.fig3(q.x, q.y, 10.0 + 60.0 * u) + Vector3(0, world.ground_m(q.x, q.y), 0), 0.1, 0.1, Color(m.r, m.g, m.b, (1.0 - u) * 0.8))
+
+## The poison breath: it gathers near the mouth while it warns, then streams out over its whole fan.
+func _breath(z: Dictionary, R: Array, heat: float) -> void:
+	var x: float = z["x"]
+	var y: float = float(z["y"]) + Hazards.FEET
+	var r: float = z["r"]
+	var span: float = z["span"]
+	var ang: float = z["angle"]
+	var id: float = z["id"]
+	var warning := heat < 0.45
+	var n := 70 if warning else 150
+	for k in n:
+		var s := _h(id, k)
+		var u := fposmod(sqrt((k + 0.5) / n) + time * 0.5 * (0.8 + 0.4 * s), 1.0)
+		var rr := r * u * (0.35 if warning else 1.0)
+		var a2 := ang + (fposmod(k * 0.618034 + id * 0.1, 1.0) - 0.5) * span
+		var q := Vector2(x + U.ldx(rr, a2), y + U.ldy(rr, a2))
+		if not _view.has_point(q):
+			continue
+		var c: Color = (R[2] as Color).lerp(R[1], 0.25 + 0.45 * s)
+		var al := (0.12 + 0.3 * heat) if warning else minf(0.8, 0.45 + 0.25 * heat) * clampf((1.0 - u) * 4.0, 0.0, 1.0)
+		var w := (24.0 + 46.0 * u) * (0.8 + 0.4 * s)
+		water.up(_ground(q.x, q.y), w / U.UNITS_PER_M, (18.0 + 30.0 * u + 14.0 * s) * U.K_UP / U.UNITS_PER_M, _veil(q.x, q.y, Color(c.r, c.g, c.b, al)), (s - 0.5) * 0.5, s, 0.5)
+		if not warning and k % 5 == 0:
+			bed.flat(_ground(q.x, q.y, 1.0), 80.0 / U.UNITS_PER_M, 80.0 / U.UNITS_PER_M, 0.0, Color((R[2] as Color).r * 0.6, (R[2] as Color).g * 0.6, (R[2] as Color).b * 0.6, 0.35))
+
+## The mud wave: its lane darkens while it warns, then a wall of mud rolls along it and leaves the ground wet.
+func _mud(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var a: float = z["angle"]
+	var w: float = z["width"]
+	var id: float = z["id"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var ox: float = z["wave_x"]
+	var oy: float = float(z["wave_y"]) + Hazards.FEET
+	var total: float = float(z["wave"]) + float(z["r"])
+	var q := clampf(age / maxf(0.001, warn), 0.0, 1.0)
+	var lane_a := (0.16 + 0.34 * q) if age < warn else 0.25 * minf(heat, 1.0)
+	var lc: Color = (R[2] as Color).lerp(R[1], 0.4)
+	for k in int(total / 90.0):
+		var tt := (k + 0.5) * 90.0
+		var lp := Vector2(ox + U.ldx(tt, a), oy + U.ldy(tt, a))
+		if _view.has_point(lp):
+			bed.flat(_ground(lp.x, lp.y, 1.0), 110.0 / U.UNITS_PER_M, (w + 20.0) / U.UNITS_PER_M, deg_to_rad(a), Color(lc.r, lc.g, lc.b, lane_a))
+	var fx := float(z["x"]) + U.ldx(float(z["r"]) * 0.5, a)
+	var fy := float(z["y"]) + Hazards.FEET + U.ldy(float(z["r"]) * 0.5, a)
+	var rise := 1.0 if age >= warn else q * q * 0.5            # the wall gathers at its start while it warns
+	var fade := minf(heat, 1.0) if age >= warn else 1.0
+	if _view.has_point(Vector2(fx, fy)):
+		# the foot of the wall: a light band across the lane, so its front and width read on the floor
+		var band: Color = (R[1] as Color) * 0.9
+		bed.flat(_ground(fx, fy, 1.0), 44.0 / U.UNITS_PER_M, (w + 10.0) / U.UNITS_PER_M, deg_to_rad(a), Color(band.r, band.g, band.b, 0.5 * rise * fade))
+	for j in 14:
+		var off := (j + 0.5) / 14.0 * w - w * 0.5
+		var s := _h(id, j)
+		var px := fx + U.ldx(off, a + 90.0)
+		var py := fy + U.ldy(off, a + 90.0)
+		if not _view.has_point(Vector2(px, py)):
+			continue
+		var c: Color = (R[2] as Color).lerp(R[1], 0.15 + 0.55 * s)
+		dust.up(_ground(px, py), (40.0 + 14.0 * s) / U.UNITS_PER_M, (62.0 + 40.0 * s) * rise * fade * U.K_UP / U.UNITS_PER_M, _veil(px, py, Color(c.r, c.g, c.b, 0.92 * fade)), (s - 0.5) * 0.3, s, 0.6)
+		var sp: Color = (R[1] as Color)
+		dust.up(_ground(px + U.ldx(14.0, a), py + U.ldy(14.0, a)), 24.0 / U.UNITS_PER_M, (34.0 + 24.0 * s) * rise * fade * U.K_UP / U.UNITS_PER_M, _veil(px, py, Color(sp.r, sp.g, sp.b, 0.6 * fade)), (s - 0.5) * 0.5, s + 0.4, 0.8)
+	if age >= warn:
+		var wet: Color = (R[2] as Color) * 0.8
+		for k in 4:
+			var tb := -(k + 1) * 65.0
+			var wp := Vector2(fx + U.ldx(tb, a), fy + U.ldy(tb, a))
+			if _view.has_point(wp) and U.pdist(wp.x, wp.y, ox, oy) > 40.0:
+				bed.flat(_ground(wp.x, wp.y, 1.0), 70.0 / U.UNITS_PER_M, (w + 10.0) / U.UNITS_PER_M, deg_to_rad(a), Color(wet.r, wet.g, wet.b, 0.4 * fade * (1.0 - k * 0.22)))
+
 ## The wall of a cauldron: fire stands along its circle as high as it has risen; touching it burns.
 func _cage(b: Dictionary) -> void:
 	var A: Dictionary = b["cage"]
 	var rise := Bosses.cage_rise(b)
 	if rise <= 0.0:
 		return
-	var R := ramp(0)
+	var el: int = CAGE_EL.get((b["def"] as BossDef).id, 0)
+	var R := ramp(el)
 	var r := Bosses.cage_radius(b)
 	var x: float = A["x"]
 	var y: float = A["y"]
@@ -655,6 +1062,14 @@ func _cage(b: Dictionary) -> void:
 			continue
 		var s := _h(k, 3.0)
 		var h := (70.0 + 50.0 * s) * rise * (1.25 if lethal else 1.0)
+		if el == SWAMP:
+			# a wall of poisonous haze, dark and low so the blocks inside stay the brightest; a green glow at its foot
+			if k % 2 == 0:
+				var c: Color = (R[3] as Color).lerp(R[2], 0.35 + 0.4 * s)
+				water.up(_ground(px, py), 56.0 / U.UNITS_PER_M, (h * 0.7 + 10.0) * U.K_UP / U.UNITS_PER_M, Color(c.r, c.g, c.b, (0.34 if not lethal else 0.55) * rise), (s - 0.5) * 0.2, s, 0.5)
+			if k % 3 == 0:
+				bed.flat(_ground(px, py, 1.0), 70.0 / U.UNITS_PER_M, 70.0 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.45 * rise))
+			continue
 		fire.up(_ground(px, py), 30.0 / U.UNITS_PER_M, h * U.K_UP / U.UNITS_PER_M, _tongue_col(R, 1.0, s), (s - 0.5) * 0.2, s, 1.0)
 		if k % 3 == 0:
 			bed.flat(_ground(px, py, 1.0), 70.0 / U.UNITS_PER_M, 70.0 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.45 * rise))

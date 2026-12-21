@@ -13,6 +13,7 @@ const FIRE := Color(1.0, 0.45, 0.12)
 const FIRE_HOT := Color(1.0, 0.82, 0.55)
 const STEEL := Color(1.0, 0.9, 0.72)
 const WATER_LIGHT := Color(0.55, 0.8, 0.95)
+const SWAMP_LIGHT := Color(0.58, 0.89, 0.24)   # make_color_rgb(149, 227, 60): the light of the behemoth
 
 var world: WorldView
 var rig: CameraRig
@@ -83,7 +84,7 @@ const HOSTILE := Color(1.0, 0.3, 0.14)
 const GOLDEN := Color(1.0, 0.8, 0.4)
 const PALE := Color(0.75, 0.88, 1.0)
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
-const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83)]   # Shots.FAM_*
+const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24)]   # Shots.FAM_*
 
 func _fig(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
@@ -243,6 +244,16 @@ func handle(e: Dictionary) -> void:
 			_boss(e)
 		"boss_sfx":
 			_boss_sfx(e)
+		"brood_rise":
+			if crowd("b_brood") < 3:
+				audio.play("swamp_mud", 0.5)
+			if enabled:
+				ring(e["x"], e["y"], 6.0, 40.0, 0.3, SWAMP_LIGHT, 1.6, 0.06)
+		"brood_death":
+			if crowd("b_brood") < 3:
+				audio.play("swamp_spit", 0.35)
+			if enabled:
+				glow(_fig(e["x"], e["y"], 10.0), SWAMP_LIGHT, 3.0, 0.2, 0.7, 0.18)
 		"boss_strike":
 			_hydra_strike(e)
 		"hz_on":
@@ -352,6 +363,8 @@ func handle(e: Dictionary) -> void:
 func _boss(e: Dictionary) -> void:
 	var who := String(sim.bosses.by_hid(int(e.get("hid", -1))).get("key", e.get("key", "")))
 	var dragon := who == "dragon"
+	var swamp := who == "behemoth"
+	var hot := SWAMP_LIGHT if swamp else FIRE_HOT
 	match String(e["t"]):
 		"boss_spawn":
 			audio.play("boss_spawn", 0.9)
@@ -359,6 +372,8 @@ func _boss(e: Dictionary) -> void:
 				audio.play("dragon_roar", 0.9)
 			elif who == "hydra":
 				audio.play("hydra_roar", 0.9)
+			elif who == "behemoth":
+				audio.play("swamp_roar", 0.9)
 			rig.add_trauma(0.3)
 		"boss_cast":
 			if dragon:
@@ -367,6 +382,15 @@ func _boss(e: Dictionary) -> void:
 				audio.play("hydra_water" if e["key"] == "flood_rise" else "hydra_roar", 0.8)
 		"boss_release":
 			var k: String = e["key"]
+			if who == "behemoth":
+				# its cue (audio_manager swamp_1..9) and the green light of its release (bv2_encounter_release)
+				for c in SWAMP_CUES.get(k, []):
+					audio.play(c, 0.85)
+				if k == "stomp":
+					rig.add_trauma(0.3)
+				if enabled:
+					flash(_fig(e["x"], e["y"], 90.0), SWAMP_LIGHT, 3.0, 9.0, 0.3)
+				return
 			match k:
 				"wind":
 					audio.play("dragon_wing", 0.9)
@@ -383,20 +407,23 @@ func _boss(e: Dictionary) -> void:
 				flash(_fig(e["x"], e["y"], 200.0), FIRE, 4.0, 9.0, 0.3)
 		"boss_phase":
 			audio.play("boss_phase", 0.9)
+			if swamp:
+				audio.play("swamp_roar", 0.8)
 			rig.add_trauma(0.25)
 			if enabled:
-				flash(_fig(e["x"], e["y"], 120.0), FIRE_HOT, 5.0, 10.0, 0.4)
+				flash(_fig(e["x"], e["y"], 120.0), hot, 5.0, 10.0, 0.4)
 		"boss_death":
 			audio.play("boss_defeated", 1.0)
 			rig.add_trauma(0.6)
 			if enabled:
-				flash(_fig(e["x"], e["y"], 120.0), FIRE_HOT, 9.0, 14.0, 0.6)
-				burst("ember", _fig(e["x"], e["y"], 80.0), 1.0)
+				flash(_fig(e["x"], e["y"], 120.0), hot, 9.0, 14.0, 0.6)
+				if not swamp:
+					burst("ember", _fig(e["x"], e["y"], 80.0), 1.0)
 				burst("spark", _fig(e["x"], e["y"], 40.0), 1.0)
 		"boss_cage":
-			audio.play("dragon_fire", 1.0)
+			audio.play("swamp_mud" if swamp else "dragon_fire", 1.0)
 			if enabled:
-				flash(_fig(e["x"], e["y"], 40.0), FIRE, 4.0, 14.0, 0.5)
+				flash(_fig(e["x"], e["y"], 40.0), SWAMP_LIGHT if swamp else FIRE, 4.0, 14.0, 0.5)
 		"boss_lift":
 			audio.play("dragon_wing", 1.0)
 			rig.add_trauma(0.2)
@@ -404,10 +431,15 @@ func _boss(e: Dictionary) -> void:
 			audio.play("e_earth_big", 1.0)
 			rig.add_trauma(0.5)
 		"boss_enrage":
-			audio.play("dragon_roar" if dragon else "boss_phase", 1.0)
+			audio.play("dragon_roar" if dragon else ("swamp_roar" if swamp else "boss_phase"), 1.0)
 			rig.add_trauma(0.4)
 		"boss_shots":
 			audio.play("e_wind_cast" if int(e["fam"]) == Shots.FAM_WIND else "e_dark_cast", 0.45)
+
+## The cues of the Sumpfbehemoth when an attack starts (audio_manager: swamp_1..9).
+const SWAMP_CUES := {"spit": ["swamp_spit"], "acid": ["swamp_mud"], "roots": ["swamp_roots"], "mushrooms": ["swamp_spores"],
+	"stomp": ["e_earth_big"], "brood": ["swamp_roar"], "breath": ["swamp_breath"], "wave": ["swamp_mud", "f_welle"],
+	"bloom": ["swamp_spores", "e_dark_big"]}
 
 ## The cues of a boss's own schedule (the hydra: hydra_ev "sfx"), after the cue table of the GameMaker version
 ## (audio_manager: hydra_*); the recordings of water, bubbles, geyser, hiss and roar, the rest from the elements.
@@ -471,6 +503,21 @@ func _boss_strike(e: Dictionary) -> void:
 	elif k in ["dragon_fire_ring", "dragon_twister", "dragon_cone"]:
 		if crowd("b_ring") <= 2:
 			audio.play("e_fire_cast", 0.45)
+	elif k in ["swamp_mushroom", "swamp_bloom_core"]:
+		if crowd("b_impact") <= 2:
+			audio.play("swamp_spores", 0.6)
+			rig.add_trauma(0.12)
+			if enabled:
+				flash(_fig(e["x"], e["y"] + Hazards.FEET, 20.0), SWAMP_LIGHT, 2.5, 5.0, 0.25)
+	elif k == "swamp_roots":
+		if crowd("b_impact") <= 2:
+			audio.play("swamp_roots", 0.55)
+	elif k == "swamp_spit":
+		audio.play("swamp_spit", 0.5)
+		if enabled:
+			flash(_fig(e["x"], e["y"] + Hazards.FEET, 10.0), SWAMP_LIGHT, 2.0, 4.0, 0.2)
+	elif k == "swamp_wave":
+		rig.add_trauma(0.2)
 
 func _swing(e: Dictionary) -> void:
 	if e["k"] == 9:

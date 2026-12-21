@@ -52,6 +52,7 @@ func _sim() -> Sim:
 	var s: Sim = T.quiet()
 	s.bosses.on = true
 	s.time = 600.0
+	s.bosses.next_slot = Bosses.SLOTS.size()   # the test bosses stand alone: the schedule (behemoth at minute 10) stays out
 	return s
 
 func _boss(s: Sim, def: BossDef = null, slot: int = 1) -> Dictionary:
@@ -216,6 +217,7 @@ func test_cage_and_lift() -> void:
 func test_schedule() -> void:
 	var s: Sim = T.quiet()
 	s.bosses.on = true
-	T.check("boss: the hydra holds minute 30, for the bosses not built yet the interim orbs stand in", not s.bosses.covers_slot(0) and s.bosses.covers_slot(5) and s.bosses.final_pending())
+	T.check("boss: the behemoth holds minute 10 and the hydra minute 30, for the bosses not built yet the interim orbs stand in",
+		not s.bosses.covers_slot(0) and s.bosses.covers_slot(1) and not s.bosses.covers_slot(3) and s.bosses.covers_slot(5) and s.bosses.final_pending())
 	s.bosses.test = {"id": "test", "stage": 3}
 	T.check("boss: the test mode holds the schedule", not s.bosses.covers_slot(1))

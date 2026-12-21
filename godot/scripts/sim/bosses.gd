@@ -26,6 +26,7 @@ const SPAWN_DIST := 300.0
 const DEFS := {
 	"dragon": "res://scripts/sim/bosses/boss_dragon.gd",
 	"hydra": "res://scripts/sim/bosses/boss_hydra.gd",
+	"behemoth": "res://scripts/sim/bosses/boss_behemoth.gd",
 }
 
 var list: Array = []              # the running fights
@@ -454,6 +455,7 @@ func _die(sim, b: Dictionary, i: int) -> void:
 func _gone(sim, b: Dictionary) -> void:
 	list.erase(b)
 	var H: Horde = sim.horde
+	H.drop_brood(b["hid"])                         # its brood goes with it
 	H.max_r = Horde.CONTACT_R
 	for k in H.count:
 		H.max_r = maxf(H.max_r, H.body_r[k])

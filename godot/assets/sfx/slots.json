@@ -314,5 +314,27 @@
  "hydra_roar": [
   "hydra_roar_1.wav",
   "hydra_roar_2.wav"
+ ],
+ "swamp_spit": [
+  "swamp_spit_1.wav",
+  "swamp_spit_2.wav"
+ ],
+ "swamp_mud": [
+  "swamp_mud_1.wav",
+  "swamp_mud_2.wav"
+ ],
+ "swamp_roots": [
+  "swamp_roots_1.wav",
+  "swamp_roots_2.wav"
+ ],
+ "swamp_spores": [
+  "swamp_spores_1.wav",
+  "swamp_spores_2.wav"
+ ],
+ "swamp_roar": [
+  "swamp_roar_1.wav"
+ ],
+ "swamp_breath": [
+  "swamp_breath_1.wav"
  ]
 }

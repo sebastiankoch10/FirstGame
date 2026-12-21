@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Paket 1 und 2 gebaut; Paket 3 Teil 1–4 gebaut (Bausteine, Bossrahmen, Drache, Hydra). Nicht gepusht.
+**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Paket 1 und 2 gebaut; Paket 3 Teil 1–5 gebaut (Bausteine, Bossrahmen, Drache, Hydra, Sumpfbehemoth). Nicht gepusht.
 
 ## Modellwahl K81 (feste Regel des Nutzers, 21.12.2026)
 - **Alles auf Opus 5.5:** ganzes Paket 3, Paket 4 außer dem Entwurf des Talentnetzes, Pakete 5 bis 7.
@@ -20,12 +20,13 @@ agent: Claude
 - **Paket 2 (21.12., nicht abgenommen):** 15 neutrale Formen in allen acht Fassungen, Elementkugeln mit Ziehmenü, Truhen, Wahlränge 3/6/9, Neu würfeln, 21 Reaktionen, Fusion. Ausprobieren: `& "godot\Spiel starten.cmd" -- build=610:6` (PowerShell im Projektordner).
 - **Paket 3 Teil 1–3 (21.12.):** gemeinsame Gefahren-Bausteine `godot/scripts/sim/hazards.gd`, Bossrahmen `bosses.gd`, Drache `bosses/boss_dragon.gd` mit Bild `boss_view.gd`, Bossleiste, Namensleiste. Ausprobieren: `-- boss=dragon stage=3` (`ability=beam|…`, `boss_hp=0.5`).
 - **Paket 3 Teil 4 Hydra (21.12., nicht abgenommen):** `bosses/boss_hydra.gd`, Bild `view/hydra_view.gd` (Blender-Bilder der Vorlage halb verkleinert, Hälse als Röhren, Wasser-Shader), acht Angriffe, drei Phasen mit Sturmflut, „Ertrinkender Saal“. Sie ist im Lauf der Boss der Minute 30. Ausprobieren: `-- boss=hydra stage=3` (`ability=row|wave|geyser|cross|checker|bite|mist|flood`). `visual-qa` gelaufen, nachgebessert; Rest in [[Bugs & Ideen]] „K81 Godot, Hydra“.
-- **Als Nächstes:** Sumpfbehemoth, dann Zwillingshexen, Seidenkönigin, Glasheilige, Grabastronom, Aschebraut, Maskenprozession, Minibosse (Waldwächter, Runenwächter, Dornenhüter), Bossplatz; Tempelbosse in `Bosses.DEFS` eintragen und den Zeitplan-Test in `boss_tests.gd` nachziehen. Teil 2a (Samurai neu) zurückgestellt (Nutzer 21.12., Wahl C), bis die Hiebe fein vorliegen.
+- **Paket 3 Teil 5 Sumpfbehemoth (21.12., nicht abgenommen):** `bosses/boss_behemoth.gd`, neun Angriffe, Brut (`Horde.F_MINION`), geworfenes Geschoss mit Einschlag (`Shots`), vier Phasen; im Lauf der Boss der Minute 10. Ausprobieren: `-- boss=behemoth stage=3` (`ability=spit|acid|roots|mushrooms|stomp|brood|breath|wave|bloom`, `boss_hp=0.35`). **Frage an den Nutzer:** seine Figur ist noch grob (keine feine Vorlage im Bestand); Empfehlung Blender-Modell ([[Bugs & Ideen]] „K81 Godot, Sumpfbehemoth“ 2). `visual-qa` gelaufen, nachgebessert.
+- **Als Nächstes:** Zwillingshexen, Seidenkönigin, Glasheilige, Grabastronom, Aschebraut, Maskenprozession, Minibosse (Waldwächter, Runenwächter, Dornenhüter), Bossplatz; Tempelbosse in `Bosses.DEFS` eintragen und den Zeitplan-Test in `boss_tests.gd` nachziehen. Teil 2a (Samurai neu) zurückgestellt (Nutzer 21.12., Wahl C), bis die Hiebe fein vorliegen.
 - **Bausteine (Nutzer 21.12.):** alle Bossfähigkeiten aus gemeinsamen Bausteinen, eine Uhr je Boss; ein Boss legt nur Ablauf, Zahlen und Aussehen fest ([[Technische Architektur]] 8).
 - **Grafikregel (Nutzer 21.12.):** alle Figuren in Bildschirmauflösung im Pixel-Look wie die neuen Skelette; Bossfähigkeiten 3D ([[Visuelles Leitbild & Animation]] 4.6). Neu gezeichnet werden nur Samurai und Arkanistin mit Fuchs.
 - **Zwischenlösungen** ([[DECISIONS]] 20./21.12.): Elementkugeln der Zwischenquelle in Minuten ohne gebauten Boss; kein Weltverlauf, keine Talente, Ausrüstung, Minikarte.
 - **Spielen:** WASD/Pfeile/Maus, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an/aus.
-- **Tests (21.12.):** Godot-Logik 832 PASS, 0 FAIL, Import PASS. GameMaker-Suiten NOT RUN (nur Godot und ein Godot-Werkzeug geändert).
+- **Tests (21.12.):** Godot-Logik 871 PASS, 0 FAIL, Import PASS; eine Testdatei allein: `run.py test only=behemoth`. GameMaker-Suiten NOT RUN (nur Godot und Godot-Werkzeuge geändert).
 - **Aufnahmen** nur über `python tests/tools/godot/run.py shot | record | frames` (Fenster im Hintergrund ohne Fokus). Die Blender-Bilder der Hydra rechnet `import_assets.py hydra` neu, wenn sie fehlen (außerhalb des Projekts).
 
 ## GameMaker (Vorlage, unverändert spielbar)
@@ -35,4 +36,4 @@ agent: Claude
 - Nicht pushen, bis der Nutzer es sagt. Nicht mitcommitten: `objects/ObjectSpawner/Step_0.gml`, `QA/data/*.json`, `tests/reports/*.json`, `.cache/`, unversionierte Ordner unter `FirstGame_ArtPack/`, `tests/tools/art/build_guardian_poses.py`.
 
 ## Offen (Information)
-- Nur der Nutzer: Abnahme von Paket 1 und 2, des Drachen und der Hydra im Spiel, Schwierigkeit, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Pavian nur als Krieger statt in allen drei Rollen. Weiteres: [[Bugs & Ideen]] „K81 Godot …“.
+- Nur der Nutzer: Abnahme von Paket 1 und 2, des Drachen, der Hydra und des Behemoths im Spiel, Figur des Behemoths, Schwierigkeit, Stilwahl der Symbole (K78), Balancing-Zahlen, Push, Pavian nur als Krieger statt in allen drei Rollen. Weiteres: [[Bugs & Ideen]] „K81 Godot …“.

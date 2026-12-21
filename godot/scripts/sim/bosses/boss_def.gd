@@ -106,6 +106,17 @@ func reset(_sim, _b: Dictionary) -> void:
 func reward_at(_sim, b: Dictionary) -> Vector2:
 	return Vector2(b["x"], float(b["y"]) + 40.0)
 
+## bc_complex: the complex form of an attack, chosen by the step of the script, from six abilities on.
+static func complex(b: Dictionary, phase_min: int) -> bool:
+	if int(b["form"]) >= 0:
+		return int(b["form"]) == 1 and int(b["unlocked"]) >= 6
+	return int(b["phase"]) >= phase_min and int(b["unlocked"]) >= 6
+
+## A point kept pad inside the play area (bc_clamp_x, bc_clamp_y: the room of the GameMaker version).
+static func inside(sim, x: float, y: float, pad: float) -> Vector2:
+	var P: Rect2 = sim.map.play
+	return Vector2(clampf(x, P.position.x + pad, P.end.x - pad), clampf(y, P.position.y + pad, P.end.y - pad))
+
 ## The share of the attack's damage after the scaling of its encounter.
 static func dmg(b: Dictionary, base: float) -> float:
 	return base * float(b["scaling"]["damage"])

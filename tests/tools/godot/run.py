@@ -1,7 +1,8 @@
 """Godot version (K81): import, tests without a window, pictures and recordings.
 
     python tests/tools/godot/run.py import              take the project's files into Godot (after new assets)
-    python tests/tools/godot/run.py test                game logic without a window: PASS / FAIL lines
+    python tests/tools/godot/run.py test [only=NAME|long]  game logic without a window: PASS / FAIL lines
+                                                        (only=behemoth: just godot/tests/behemoth_tests.gd)
     python tests/tools/godot/run.py shot NAME [--at N] [options]      one picture after N steps
     python tests/tools/godot/run.py record NAME [--steps N] [options] a film (mp4), every step one picture
     python tests/tools/godot/run.py frames NAME [--steps N] [--every K] [options]  small pictures of every K-th step
@@ -48,8 +49,9 @@ def cmd_import():
     return code
 
 
-def cmd_test():
-    code, out = godot(["--headless", "-s", "res://tests/run_tests.gd"], quiet=True)
+def cmd_test(extra=()):
+    # extra: options of the runner, e.g. only=behemoth (one file of tests) or long (the whole run)
+    code, out = godot(["--headless", "-s", "res://tests/run_tests.gd", "--"] + list(extra), quiet=True)
     for line in out.splitlines():
         if line.startswith(("FAIL", "GODOT TESTS", "SCRIPT ERROR", "ERROR")):
             print(line[:300])
@@ -179,7 +181,7 @@ def main():
     if c == "import":
         return cmd_import()
     if c == "test":
-        return cmd_test()
+        return cmd_test(sys.argv[2:])
     if c == "shot":
         return cmd_shot(sys.argv[2:])
     if c == "record":

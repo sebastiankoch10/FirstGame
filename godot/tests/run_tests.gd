@@ -63,11 +63,16 @@ func events(s: Sim, kind: String) -> Array:
 
 func _init() -> void:
 	var long := false
+	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a == "long":
 			long = true
+		elif a.begins_with("only="):
+			only = a.substr(5)         # one file of tests only, e.g. only=behemoth runs tests/behemoth_tests.gd
 	if long:
 		test_whole_run()
+	elif only != "":
+		load("res://tests/%s_tests.gd" % only).new().run_all(self)
 	else:
 		test_units()
 		test_map()
@@ -91,6 +96,7 @@ func _init() -> void:
 		load("res://tests/boss_tests.gd").new().run_all(self)
 		load("res://tests/dragon_tests.gd").new().run_all(self)
 		load("res://tests/hydra_tests.gd").new().run_all(self)
+		load("res://tests/behemoth_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

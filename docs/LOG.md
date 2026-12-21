@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 5: Sumpfbehemoth
+- Neu: `godot/scripts/sim/bosses/boss_behemoth.gd` (neun Angriffe, Brut, vier Phasen, Laufen mit Druck), `godot/tests/behemoth_tests.gd`, Figur `godot/assets/figures/behemoth.*` und Klänge `swamp_*` (über `tests/tools/godot/import_assets.py`).
+- Geändert: `horde.gd` (Brut `F_MINION`), `shots.gd` (geworfenes Geschoss mit Einschlag), `bosses.gd`, `boss_def.gd`, `boss_dragon.gd`, `sim.gd` (Neustart fegt keinen Boss mehr), `population.gd`, `boss_view.gd`, `world_view.gd`, `fx.gd`, `boss_tests.gd`, `run_tests.gd` und `run.py` (`test only=NAME`).
+- `visual-qa` gelaufen, nachgebessert (Stampfer, Schlammwelle, Kesselwand). Godot-Tests 871 PASS, 0 FAIL; Import PASS.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 4: Hydra
 - Neu: `godot/scripts/sim/bosses/boss_hydra.gd` (Becken, Arena, Hälse, acht Angriffe, drei Phasen, Sturmflut, eigene Kampfuhr), `godot/scripts/view/hydra_view.gd`, Shader `figure_cut`, `figure_glow`, `hydra_neck(_ink)`, `hydra_neck.gdshaderinc`, `hydra_water`, `godot/tests/hydra_tests.gd`, Bilder `godot/assets/figures/hydra*`, Klänge `godot/assets/sfx/hydra_*`.
 - Geändert: `bosses.gd` und `boss_def.gd` (Haken für eigenen Ort, Schutz, Kampfuhr, Truhe; Trefferpunkt am nächsten Körperteil; Hydra in `DEFS`), `horde.gd`, `world_map.gd`, `boss_view.gd`, `main.gd` (Kamera), `fx.gd`, `figure.gdshaderinc`, `fx_bolt.gdshader` (`hot`), `boss_tests.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py` (`hydra`, Bossplatz), `stage.json`, `slots.json`.
@@ -137,21 +142,3 @@ updated: 2026-12-21
 - Nutzer: „Umriss bauen“. Neu `godot/shaders/figure_ghost.gdshader`, zweite Tafel der Heldin in `world_view.gd`, `figure_batch.gd`: Wo Gegner oder Wände sie verdecken, scheint ihre Gestalt durch, mit heller Linie; Geschosse und Effekte bleiben darüber.
 - Drei Fassungen verglichen (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`), gebaut ist B „Gestalt und Linie“ ([[DECISIONS]], [[Kampf & Begegnungen]] 8, [[Godot-Fassung]], [[Bugs & Ideen]]).
 - Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS; `visual-qa` einmal (kein klarer Fehler, zwei Beobachtungen in [[Bugs & Ideen]]). Unverdeckt ändert sich kein Bildpunkt (Vergleich zweier Aufnahmen), kein Flimmern in einer Folge von 24 Schritten.
-
-### 2026-12-20 · Claude · K81 Godot Paket 1: ein ganzer Lauf
-- Effekte auf Fassung A „Glutkern“ festgelegt, B und C samt Tasten `1` `2` `3` entfernt (eigener Commit); gebogene Luft nur bei großen Treffern ([[DECISIONS]], [[Fähigkeiten, VFX & Audio]] 3).
-- `godot/`: ganzer Versunkener Tempel (`import_assets.py`, `stage_builder.gd`, `world_map.gd`, `nav.gd`), Samurai vollständig (`hero.gd`, `heavy.gd`), alle Gegnerarten und Wellen (`horde.gd`, `population.gd`, `shots.gd`, `zones.gd`), Erfahrung, Stufen, Fundstücke (`progress.gd`, `pickups.gd`), HUD und Fenster (`scripts/ui/`), Effekte (`fx.gd`, `fx_kit.gd`, neue Shader), selbst spielender Lauf (`bot.gd` statt `demo.gd`), `main.gd`, `sim.gd`.
-- Aufnahmen laufen im Hintergrund ohne Fokus (`tests/tools/godot/run.py`, Nutzer: Tests sollen den PC nicht blockieren). Horde beschleunigt (Raster ohne Listen, kein Wandtest auf freiem Boden).
-- Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS, ganzer Lauf von 30 Minuten (`run_tests.gd -- long`) 7 PASS; `visual-qa` einmal, Trefferblitz nachgebessert, Rest in [[Bugs & Ideen]]. Messung der fünf Regeln und Lasttest NOT RUN. [[Godot-Fassung]], [[Roadmap & Vertical Slice]], [[HANDOFF]].
-
-### 2026-12-20 · Claude · K81 Plan „Alles nach Godot“ freigegeben
-- Nutzer: „Plan freigeben“. [[Roadmap & Vertical Slice]]: Vorschlag wird Plan (sieben Pakete, Stand je Paket), der Plan des Ausschnitts ist ersetzt, K79 und K80 sind Teil von K81. [[DECISIONS]], [[Fähigkeiten, VFX & Audio]] 3 (gewählte Fassung A).
-- `AGENTS.md`: Godot als Hauptweg, GameMaker als Vorlage (Tech-Stack, Lieferung, Arbeitsteilung, Tests); [[00_Index]], [[Godot-Fassung]], [[Bugs & Ideen]].
-- `godot/Ausschnitt starten.cmd` heißt jetzt `godot/Spiel starten.cmd`; Projektname und Kommentare ohne „Ausschnitt“.
-- Tests: Godot-Logik 34 PASS, Import PASS, `docs` PASS. Kein Spielcode geändert.
-
-### 2026-12-20 · Claude · K81 Godot: Paket 0 (Bühne und Muster), Auftrag auf das ganze Spiel erweitert
-- Neu `godot/`: Projekt, Spiellogik ohne Bild (`scripts/sim/`: Samurai mit Laufen, Rolle, Combo 1; Skelettkrieger als Liste; Feuerball Rang 1), Darstellung (`scripts/view/`: Südtor des Versunkenen Tempels mit Licht, Wasser, Pixelfiguren), Effekte in drei Fassungen A „Glutkern“, B „Druckwelle“, C „Feuerblüte“ (`scripts/fx/`, `shaders/`).
-- Neu `tests/tools/godot/`: `import_assets.py` (Figuren, Welt, Klänge aus dem Bestand), `build_fx_textures.py`, `run.py` (Import, Tests, Bilder, Filme), `compare.py`. Neue Notiz [[Godot-Fassung]].
-- Nutzer abends: Wechsel endgültig, das ganze Spiel wird übertragen (mit den besprochenen Änderungen). Plan als Vorschlag in [[Roadmap & Vertical Slice]] K81, wartet auf Freigabe; [[DECISIONS]].
-- Tests: Godot-Logik 34 PASS (`run.py test`), Import PASS, `docs` PASS; Prüfer `visual-qa` einmal mit den drei Vergleichsbögen (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/`), vier Befunde nachgebessert. Messung der fünf Regeln und Lasttest NOT RUN. GameMaker unverändert, dort keine Suite gelaufen.

@@ -69,6 +69,7 @@ const F_ELITE := 1
 const F_HEAVY := 2
 const F_EATEN := 4                 # it died in a maw of darkness: no body stays (fm_swallowed)
 const F_BOSS := 8                  # a boss or miniboss: its own code moves it, strikes and ends it (Bosses)
+const F_MINION := 16               # a creature of a boss's brood (bv2_summon): it hunts and touches, then it is gone
 const KNOCK_DECAY := 13.0         # combat_config().knockback_decay: a push dies away
 
 const A_IDLE := 0
@@ -87,6 +88,7 @@ var last_kind := PackedInt32Array()       # 0 blade, else element + 1: 1 fire, 2
 var phase := PackedInt32Array()           # counts steps: spreads separation and way finding
 var far := PackedInt32Array()             # a walker out of the picture rests one step and moves two the next
 var bp_shots := PackedInt32Array()
+var brood_of := PackedInt32Array()       # the boss whose brood it is (F_MINION)
 var x := PackedFloat32Array()
 var y := PackedFloat32Array()
 var hp := PackedFloat32Array()
@@ -119,6 +121,7 @@ var last_dir := PackedFloat32Array()      # direction of the last hit taken
 var contact_next := PackedFloat32Array()
 var nav_t := PackedFloat32Array()
 var nav_dir := PackedFloat32Array()
+var brood_t := PackedFloat32Array()       # seconds a creature of the brood has left
 var body_r := PackedFloat32Array()       # radius of its body (CONTACT_R; a boss is larger)
 var max_r := CONTACT_R              # the largest body radius in the horde (the prefilters of the queries)
 var hp_trail := PackedFloat32Array()      # gold trail of its life bar
@@ -188,11 +191,11 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
-		fear_until, fear_x, fear_y, hurl_until, body_r]
+		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t]
 
 func _add() -> int:
 	var i := count
@@ -481,6 +484,9 @@ func step(sim) -> void:
 		if hp[i] <= 0.0:
 			continue
 		var f := flags[i]
+		if f & F_MINION != 0:
+			_brood(sim, i, dt)
+			continue
 		if f & F_HEAVY != 0 and _foe_heavy(sim, i, dt):
 			continue
 		if f & F_ELITE != 0 and _elite(sim, i, dt):
@@ -497,7 +503,10 @@ func _deaths(sim) -> void:
 	souls.clear()
 	var i := count - 1
 	while i >= 0:
-		if hp[i] <= 0.0 and flags[i] & F_BOSS == 0:       # a boss ends through its own code (Bosses)
+		if hp[i] <= 0.0 and flags[i] & F_MINION != 0:     # the brood falls without experience, drops or a count of kills
+			sim.emit({"t": "brood_death", "x": x[i], "y": y[i], "faded": brood_t[i] <= 0.0})
+			_remove(i)
+		elif hp[i] <= 0.0 and flags[i] & F_BOSS == 0:     # a boss ends through its own code (Bosses)
 			died.append(Vector2(x[i], y[i]))
 			died_ids.append(ids[i])
 			if curse_by[i] != 0 and curse_until[i] >= sim.time:
@@ -524,6 +533,56 @@ func _deaths(sim) -> void:
 ## Removes an enemy without drops (a straggler that finds no place, the field cleared after a lost life).
 func drop(i: int) -> void:
 	_remove(i)
+
+# ---------------------------------------------------------------- the brood of a boss
+
+## A creature of a boss's brood at (px, py) (bv2_summon): life, the damage of its touch, its pace and body as the boss
+## gives them; it lives `life` seconds. -1 when the boss has `cap` of them already.
+func summon(boss_hid: int, px: float, py: float, life_hp: float, damage: float, pace: float, body: float, life: float, cap: int) -> int:
+	if brood_count(boss_hid) >= cap:
+		return -1
+	var i := _add()
+	flags[i] = F_MINION
+	brood_of[i] = boss_hid
+	x[i] = px
+	y[i] = py
+	kind[i] = K_WARRIOR
+	max_hp[i] = life_hp
+	hp[i] = life_hp
+	hp_trail[i] = life_hp
+	dmg[i] = damage
+	speed[i] = pace
+	scale[i] = 0.6
+	body_r[i] = body
+	brood_t[i] = life
+	return i
+
+func brood_count(boss_hid: int) -> int:
+	var n := 0
+	for i in count:
+		if flags[i] & F_MINION != 0 and brood_of[i] == boss_hid and hp[i] > 0.0:
+			n += 1
+	return n
+
+## The brood goes with its boss (bv2_minion_step: without its owner it is destroyed).
+func drop_brood(boss_hid: int) -> void:
+	for i in range(count - 1, -1, -1):
+		if flags[i] & F_MINION != 0 and brood_of[i] == boss_hid:
+			_remove(i)
+
+## A creature of the brood (bv2_minion_step): it hunts her (the walk of the horde) and hurts at a touch, until its time
+## runs out.
+func _brood(sim, i: int, dt: float) -> void:
+	brood_t[i] -= dt
+	if brood_t[i] <= 0.0:
+		hp[i] = 0.0
+		return
+	var dx := _hx - x[i]
+	var dy := _hy - y[i]
+	facing[i] = fposmod(rad_to_deg(atan2(-dy, dx)), 360.0)
+	clock[i] += dt
+	if sqrt(dx * dx + dy * dy) <= Hero.BODY_R + body_r[i] + 2.0:
+		_contact(sim, i)
 
 func _build_grid() -> void:
 	if _grid.size() != GRID_N * GRID_N:

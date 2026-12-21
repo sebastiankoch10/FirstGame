@@ -170,7 +170,7 @@ func _revive() -> void:
 	hero.hurt_blink = 0.0
 	var i := horde.count - 1
 	while i >= 0:
-		if not horde.is_elite(i) and U.pdist(horde.x[i], horde.y[i], hero.x, hero.y) < REVIVE_CLEAR:
+		if not horde.is_elite(i) and horde.flags[i] & Horde.F_BOSS == 0 and U.pdist(horde.x[i], horde.y[i], hero.x, hero.y) < REVIVE_CLEAR:
 			emit({"t": "enemy_swept", "x": horde.x[i], "y": horde.y[i]})
 			horde.drop(i)
 		i -= 1

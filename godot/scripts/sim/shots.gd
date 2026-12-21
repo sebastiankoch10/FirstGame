@@ -3,7 +3,9 @@ extends RefCounted
 ## Hostile shots in patterns (bullet_patterns of the GameMaker version): a shooter fires one of ten named patterns, an
 ## emitter releases its waves, and every shot flies straight, bends or swings. A shot hits only the small core in the
 ## middle of the hero's body (in a jump its column), takes at least Hero.HURT_BULLET of her life, and for half a
-## second after a hit further shots fly through. The Samurai's blade cuts shots in its arc.
+## second after a hit further shots fly through. The Samurai's blade cuts shots in its arc. A lobbed shot of a boss
+## (single with a burst: the spit of the Sumpfbehemoth) flies to the place it was aimed at and bursts there into an
+## area of its owner's blocks; where it meets her core first, it bursts on her (bv2_bullet with splash_radius).
 
 const RADIUS := 7.0
 const CAP := 300
@@ -15,6 +17,7 @@ const FAM_HORDE := 0
 const FAM_ELITE := 1
 const FAM_DARK := 2       # a boss: void orbs and salvos (the Perle family 4 of GameMaker)
 const FAM_WIND := 3       # a boss: gusts of wind (family 6)
+const FAM_POISON := 4     # a boss: spit of poison
 const NAMES: Array[String] = ["fan", "fan_small", "fan_wide", "ring", "ring_double", "spiral", "wave", "grid", "salvo", "flower"]
 const DEFS := {
 	"fan": {"shape": "fan", "n": 5, "spread": 50.0, "speed": 150.0, "waves": 1, "gap": 0.0, "turn": 0.0, "aim": true, "rest": 2.6},
@@ -53,6 +56,8 @@ var fam := PackedInt32Array()     # colour family of the shooter (picture only)
 var sid := PackedInt32Array()     # a number of its own per shot (picture only)
 var own := PackedInt32Array()     # id of the enemy that fired it (the shield abilities answer it)
 var life := PackedFloat32Array()  # how long it flies (LIFE; a boss sets its own)
+var reach := PackedFloat32Array() # how far a lobbed shot still flies before it bursts (INF: it flies its life)
+var bursts := {}                  # sid -> the area a lobbed shot bursts into: {reach, r, active, kind, name, o}
 var emitters: Array = []          # {src, def, aim, free, wave, t, dmg, fam}
 var crowd_budget := 0.0
 var crowd_on := true
@@ -63,11 +68,12 @@ var near := 0.0                   # 0..1: a shot is close to her core (her core 
 var _arrays: Array = []
 
 func _init() -> void:
-	_arrays = [x, y, px, py, vx, vy, age, dmg, curve, wob, wob_hz, fam, sid, own, life]
+	_arrays = [x, y, px, py, vx, vy, age, dmg, curve, wob, wob_hz, fam, sid, own, life, reach]
 
 func clear() -> void:
 	n = 0
 	emitters.clear()
+	bursts.clear()
 
 func fire(sim, src: int, name: String, damage: float, mods: Dictionary = {}, charge: float = 0.4, family: int = 0) -> void:
 	var H: Horde = sim.horde
@@ -132,7 +138,9 @@ func step(sim) -> void:
 			x[i] = px[i]
 			y[i] = py[i]
 		age[i] += dt
-		var remove := age[i] >= life[i] or x[i] < 0.0 or y[i] < 0.0 or x[i] > U.WORLD_HALF * 2.0 or y[i] > U.WORLD_HALF * 2.0
+		if reach[i] < INF:
+			reach[i] -= U.pdist(ox, oy, x[i], y[i])
+		var remove := reach[i] <= 0.0 or age[i] >= life[i] or x[i] < 0.0 or y[i] < 0.0 or x[i] > U.WORLD_HALF * 2.0 or y[i] > U.WORLD_HALF * 2.0
 		var man := absf(x[i] - cx) + absf(y[i] - (cy - jh))
 		if man < 170.0:
 			closest = maxf(closest, 1.0 - man / 170.0)
@@ -142,7 +150,9 @@ func step(sim) -> void:
 				hit = _point_seg(cx, cy, ox, oy, x[i], y[i]) <= rr
 			else:
 				hit = _seg_seg(ox, oy, x[i], y[i], cx, cy, cx, cy - jh) <= rr
-			if hit:
+			if hit and bursts.has(sid[i]):
+				remove = true                      # it bursts on her: the area does the harm (no shield answers it)
+			elif hit:
 				sim.hit_by = own[i]
 				if sim.abilities.bullet(sim, own[i], vx[i], vy[i], dmg[i]):     # the Gegenwind sends it back (spell_bullet_intercept)
 					pass
@@ -154,11 +164,14 @@ func step(sim) -> void:
 				sim.hit_by = 0
 				remove = true
 		if remove:
+			if bursts.has(sid[i]):
+				_burst(sim, i)
 			_remove(i)
 		i -= 1
 	near = lerpf(near, closest, 1.0 - exp(-10.0 * dt))
 
 func _remove(i: int) -> void:
+	bursts.erase(sid[i])                   # a cut lobbed shot is gone without its area
 	var l := n - 1
 	if i != l:
 		for a in _arrays:
@@ -182,6 +195,7 @@ func _shot(em: Dictionary, sx: float, sy: float, dir: float, speed: float, cv: f
 	vy[n] = U.ldy(speed, dir)
 	age[n] = 0.0
 	life[n] = LIFE
+	reach[n] = INF
 	dmg[n] = em["dmg"]
 	curve[n] = cv
 	wob[n] = wb
@@ -194,11 +208,25 @@ func _shot(em: Dictionary, sx: float, sy: float, dir: float, speed: float, cv: f
 	fired += 1
 
 ## One shot of a boss's own pattern (dragon_encounter_bullets): from (sx, sy) in the plane of her core along dir.
-func single(src: int, sx: float, sy: float, dir: float, speed: float, damage: float, family: int, flight: float = LIFE) -> void:
+func single(src: int, sx: float, sy: float, dir: float, speed: float, damage: float, family: int, flight: float = LIFE,
+		burst: Dictionary = {}) -> void:
 	var k := n
 	_shot({"dmg": damage, "fam": family, "src": src}, sx - U.ldx(MUZZLE, dir), sy - U.ldy(MUZZLE, dir), dir, speed, 0.0, 0.0, 0.0)
 	if n > k:
 		life[k] = flight
+		if not burst.is_empty():
+			reach[k] = float(burst.get("reach", INF))
+			bursts[sid[k]] = burst
+
+## A lobbed shot ends: its area forms at once where it is (on the ground below it), while its owner still fights.
+func _burst(sim, i: int) -> void:
+	var B: Dictionary = bursts[sid[i]]
+	bursts.erase(sid[i])
+	var b: Dictionary = sim.bosses.by_hid(own[i])
+	if b.is_empty() or b["dying"]:
+		return
+	sim.hazards.circle(own[i], B["kind"], x[i], y[i] + Hero.CORE_H - Hazards.FEET, B["r"], 0.0, float(B.get("active", 0.18)), dmg[i], B["name"],
+		B.get("o", {}))
 
 ## One wave of a pattern (bp_wave). The shots start at the shooter's middle, at the height of the hero's core.
 func _wave(sim, em: Dictionary, src: int) -> void:
@@ -251,7 +279,7 @@ func _crowd(sim, dt: float) -> void:
 	var best := -1
 	var bs := 1000000.0
 	for i in H.count:
-		if H.hp[i] <= 0.0 or H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS) != 0 or t < H.bp_next[i]:     # a boss fires its own patterns
+		if H.hp[i] <= 0.0 or H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION) != 0 or t < H.bp_next[i]:     # a boss fires its own patterns, its brood none
 			continue
 		if absf(H.x[i] - hero.x) > CROWD_REACH or absf(H.y[i] - hero.y) > CROWD_REACH:
 			continue

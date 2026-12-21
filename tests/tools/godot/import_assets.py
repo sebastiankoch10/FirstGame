@@ -53,6 +53,11 @@ ACTORS = {
                          "wingbeat": "spr_fg_dragonextra_wingbeat", "channel": "spr_fg_dragonextra_channel",
                          "summon": "spr_fg_dragonextra_summon"},
                "height": 300.0, "ref_height": 430.0, "recolor": True, "dirs": ["right"]},
+    # the Sumpfbehemoth Mireheart (K81 package 3): its pixel sprites of the GameMaker version in eight drawn directions,
+    # taken over as they are (one image pixel is one world pixel, as there; half of its pictures are drawn two by two
+    # pixels). A figure in the pixels of the template until it is drawn anew (DECISIONS 21.12.2026).
+    "behemoth": {"prefix": "spr_boss_mireheart_", "actions": ["idle", "walk", "spore_charge", "spore", "slam_charge", "slam", "hurt",
+                                                             "phase", "death"], "dirs": DIRS8},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.
@@ -72,7 +77,8 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
              "heal_cast", "chest_open",
              # package 3: the bosses
              "dragon_roar", "dragon_fire", "dragon_wing", "boss_spawn", "boss_phase", "boss_defeated",
-             "hydra_water", "hydra_bubble", "hydra_geyser", "hydra_hiss", "hydra_roar"]
+             "hydra_water", "hydra_bubble", "hydra_geyser", "hydra_hiss", "hydra_roar",
+             "swamp_spit", "swamp_mud", "swamp_roots", "swamp_spores", "swamp_roar", "swamp_breath"]
 
 # pieces of the K75 interface kit (sprites/spr_uk_*) and the ability icons the HUD shows; every frame becomes a PNG
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
