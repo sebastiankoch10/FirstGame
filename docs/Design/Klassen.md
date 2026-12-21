@@ -35,7 +35,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 - **Angriffe sperren nie die Bewegung.** Automatische Angriffe laufen beim Laufen und Sliden weiter; ~~beim Springen~~ seit 30.11. (Nutzer, geplant) nicht mehr im Sprung ([[Kampf & Begegnungen]] 2).
 
 ### Darstellung (G7, G8)
-- **Look (Nutzer 21.12.2026):** Alle Klassen samt Arkanistin, Fuchs und Waldläufer erscheinen in Bildschirmauflösung im Pixel-Look wie die neuen Skelette, ohne grobe Pixelgrafik ([[Visuelles Leitbild & Animation]] 4.6). Die Samurai wird dafür nach Paket 2 des Godot-Plans neu gezeichnet.
+- **Look (Nutzer 21.12.2026):** Jede Klasse erscheint in Bildschirmauflösung im Pixel-Look wie die neuen Skelette, ohne grobe Pixelgrafik ([[Visuelles Leitbild & Animation]] 4.6). **In Godot werden nur die Samurai (nach Paket 2) und die neue Arkanistin samt Fuchs (Paket 4) so neu gezeichnet**; die alten Sprites der anderen Klassen werden nicht übernommen. Held und Waldläufer: offen, ob sie entfallen oder später neu gezeichnet kommen (Frage an den Nutzer).
 - **Richtungen:** acht Blickrichtungen. Die Figur ist in jeder Richtung und jedem Zustand **dieselbe Figur**: gleiche Proportionen, Größe, Farben und Details. Abweichungen höchstens 1 Artpixel bei Kopf- und Fußhöhe, siehe [[Qualitätsstandard]].
 - **Angriffe zeigen die eigene Figur (Nutzer 21.12.2026):** Kein Angriff bekommt eine zweite, anders gezeichnete Figur oder eine eigene Figurentafel, weder ein Auto-Hit noch das Aufladen, eine Entladung oder eine Attacke aus dem Talentnetz. Die normale Figur führt die Bewegung selbst aus (Posen ihrer Hiebe, Drehung); was der Angriff zusätzlich zeigt, sind Effekte um sie. Ersetzt die eigenen Posenfolgen „Wirbel und Finale“ der Samurai vom 18. und 19.12.
 - **Zustände:**
@@ -65,7 +65,8 @@ Abnahme nach [[Qualitätsstandard]]:
 - Die Suiten `classes` und `visual` sind um die neue Klasse erweitert.
 
 ### Zweites wählbares Aussehen (Nutzer 10.12.2026, Plan bestätigt)
-- **Soll:** Für Held, Arkanistin mit Fuchs, Waldläufer und Samurai jeweils eine zusätzliche vollständige Figur. Vor dem Run wählt der Spieler zwischen bestehender und zweiter Optik derselben Klasse. Die Wahl ist kosmetisch; Klassenlogik, Trefferformen und Balancing bleiben gleich.
+- **Entfällt (Nutzer 21.12.2026):** „Die zweite Optik je Klasse entfällt.“ Die Godot-Fassung hat je Klasse eine Figur und keine Auswahl der Optik vor dem Run; was unten steht, ist Geschichte und gilt nur noch für die unveränderte GameMaker-Vorlage.
+- ~~**Soll:**~~ (ersetzt, siehe oben) Für Held, Arkanistin mit Fuchs, Waldläufer und Samurai jeweils eine zusätzliche vollständige Figur. Vor dem Run wählt der Spieler zwischen bestehender und zweiter Optik derselben Klasse. Die Wahl ist kosmetisch; Klassenlogik, Trefferformen und Balancing bleiben gleich.
 - **Zunächst Stilfindung:** Drei stark unterschiedliche Entwürfe je Klasse, insgesamt zwölf. Sie unterscheiden sich in Kleidung, Silhouette, Materialbehandlung und Darstellung; keine bloßen Umfärbungen. Der Fuchs bekommt in jeder Fassung der Arkanistin eine passende eigene Gestaltung.
 - **Auswahlfolge:** Erst Konzeptwahl des Nutzers, danach vollständige Animationen/Richtungen und die Auswahl vor dem Run. Eine Tafel ist kein fertiges Spritesheet. Die alten Figuren bleiben bis zum Einbau verfügbar.
 - **Darstellung:** A moderne Pixel-Art, B grafisch gezeichnete Sprites, C malerisch-körperhafte Sprites; B und C dürfen in diesen Stilversuchen ausdrücklich ohne Pixelraster erprobt werden ([[Visuelles Leitbild & Animation]] 2a). Noch keine globale Entscheidung für einen neuen Produktionsstil.

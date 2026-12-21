@@ -4,6 +4,9 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · Klassen in Godot: nur Samurai und Arkanistin mit Fuchs neu gezeichnet
+- Präzisierung des Nutzers in `docs/Design/Visuelles Leitbild & Animation.md` 4.6 (Frage zu den Optiken C damit entschieden), `Klassen.md` (Look, zweites Aussehen entfällt), Roadmap K81 Paket 4, `DECISIONS.md`, HANDOFF. Held und Waldläufer offen.
+
 ### 2026-12-21 · Claude · Grafikregel: alle Figuren in Bildschirmauflösung im Pixel-Look
 - Neue Regel des Nutzers in `docs/Design/Visuelles Leitbild & Animation.md` 4.6 und `Leitbild.md` G8; alte Sätze gestrichen in `AGENTS.md`, `Klassen.md`, `Assets & Pipeline.md`, `Fähigkeiten, VFX & Audio.md`, `Kampf & Begegnungen.md`, `Systeme/Welt 3D.md`, `Systeme/Godot-Fassung.md`, `.claude/agents/visual-qa.md`, `.codex/agents/visual-qa.toml`, HANDOFF, Bugs & Ideen, DECISIONS.
 - Roadmap K81: Teil 2a „Samurai neu gezeichnet“ nach Paket 2.
