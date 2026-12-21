@@ -191,6 +191,8 @@ def main():
             balance[int(sid)] = float("0" + m.group(2) if m.group(2).startswith(".") else m.group(2))
     passive = formulas(gml("forms"), "fm_pv_values_base")
     older = formulas(gml("passives_v3"), "pv3_values_base")
+    # the passives of 02.12.2026 (Geisterschritt, Dornenwall, Bollwerk, Moosgolem ...): pv3_values_base hands them on
+    older.update(formulas(gml("abilities_v3"), "ab3_pv_values"))
     by_id = {d["id"]: d for d in catalog}
     for sid, fields in older.items():
         # pv3_k: the factor of the bot measurement on the damage values of the older passives

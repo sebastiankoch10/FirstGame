@@ -43,6 +43,7 @@ var hits_taken := 0
 var perfect_dodges := 0
 var shots_cut := 0
 var last_hurt := ""
+var hit_by := 0                   # id of the enemy that strikes the hero in this very moment (fm_hit_by); 0 otherwise
 var test_no_death := false        # tests and recordings of a whole run: a lost life costs nothing
 var test_deaths := 0
 var prof = null                   # measurements: set to {} and every part of a step adds its microseconds

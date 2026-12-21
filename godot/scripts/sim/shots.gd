@@ -49,6 +49,7 @@ var wob := PackedFloat32Array()
 var wob_hz := PackedFloat32Array()
 var fam := PackedInt32Array()     # colour family of the shooter (picture only)
 var sid := PackedInt32Array()     # a number of its own per shot (picture only)
+var own := PackedInt32Array()     # id of the enemy that fired it (the shield abilities answer it)
 var emitters: Array = []          # {src, def, aim, free, wave, t, dmg, fam}
 var crowd_budget := 0.0
 var crowd_on := true
@@ -59,7 +60,7 @@ var near := 0.0                   # 0..1: a shot is close to her core (her core 
 var _arrays: Array = []
 
 func _init() -> void:
-	_arrays = [x, y, px, py, vx, vy, age, dmg, curve, wob, wob_hz, fam, sid]
+	_arrays = [x, y, px, py, vx, vy, age, dmg, curve, wob, wob_hz, fam, sid, own]
 
 func clear() -> void:
 	n = 0
@@ -139,10 +140,15 @@ func step(sim) -> void:
 			else:
 				hit = _seg_seg(ox, oy, x[i], y[i], cx, cy, cx, cy - jh) <= rr
 			if hit:
-				if hero.receive(sim, dmg[i], Hero.HURT_BULLET, x[i], y[i] + Hero.CORE_H, "Geschoss"):
-					hero.bullet_guard_until = sim.time + GUARD
-					guard = true
-				sim.emit({"t": "shot_hit", "x": x[i], "y": y[i] + Hero.CORE_H, "fam": fam[i]})
+				sim.hit_by = own[i]
+				if sim.abilities.bullet(sim, own[i], vx[i], vy[i]):     # the Gegenwind sends it back (spell_bullet_intercept)
+					pass
+				else:
+					if hero.receive(sim, dmg[i], Hero.HURT_BULLET, x[i], y[i] + Hero.CORE_H, "Geschoss"):
+						hero.bullet_guard_until = sim.time + GUARD
+						guard = true
+					sim.emit({"t": "shot_hit", "x": x[i], "y": y[i] + Hero.CORE_H, "fam": fam[i]})
+				sim.hit_by = 0
 				remove = true
 		if remove:
 			_remove(i)
@@ -178,6 +184,7 @@ func _shot(em: Dictionary, sx: float, sy: float, dir: float, speed: float, cv: f
 	wob_hz[n] = hz
 	fam[n] = em["fam"]
 	sid[n] = next_sid
+	own[n] = em["src"]
 	next_sid += 1
 	n += 1
 	fired += 1

@@ -139,6 +139,7 @@ func step(sim, inp: Dictionary) -> void:
 			roll_x = x
 			roll_y = y
 			sim.emit({"t": "dodge", "x": x, "y": y, "dir": dir})
+			sim.abilities.roll(sim)            # the form Schritt acts on the roll (spell_event_roll)
 		elif jump_buffer > 0.0 and mobility_cooldown <= 0.0:
 			jump_buffer = 0.0
 			jump_direction = dir
@@ -271,15 +272,19 @@ func burst(sim) -> float:
 func receive(sim, amount: float, floor_share: float, from_x: float, from_y: float, src: String = "Treffer") -> bool:
 	if sim.over or hp <= 0.0 or amount <= 0.0:
 		return false
-	if protected() or guard_time > 0.0:
+	if protected():
+		sim.abilities.perfect(sim)                            # the roll met the blow (spell_event_perfect_dodge)
 		return false
-	var dealt := maxf(1.0, amount)
+	if guard_time > 0.0:
+		return false
+	var dealt: float = maxf(1.0, amount) * sim.abilities.taken_factor(sim)      # Bollwerk (ab3_damage_taken)
 	if floor_share > 0.0:
 		dealt = maxf(dealt, max_hp * floor_share)
 	var taken: float = sim.abilities.absorb(sim, dealt)       # a shield takes first what would reach her life (pv3_absorb)
 	hp_trail = maxf(hp_trail, hp)
 	trail_hold = 0.25
 	hp = maxf(0.0, hp - taken)
+	sim.abilities.after_hit(sim)                              # the heal of a broken life shield (pv3_after_damage)
 	if taken > 0.0:                                           # a hit the shield took whole is no hit taken
 		sim.heavy.seq_break(sim.time)
 		sim.hits_taken += 1

@@ -128,6 +128,7 @@ var knock_vy := PackedFloat32Array()
 var freeze_lock := PackedFloat32Array()   # second of the run before which no frost freezes it again (elem_freeze_lock)
 var curse_until := PackedFloat32Array()   # second of the run until which a curse of an ability lies on it (fm_reap_until)
 var curse_by := PackedInt32Array()        # the ability of that curse (fm_reap_sid)
+var hex_until := PackedFloat32Array()     # second of the run until which a hex lies on it: it takes a fifth more damage (curse_until)
 ## Who died under a curse in the last step: {by, x, y}. The abilities read it in the step after (fm_on_death).
 var fallen: Array = []
 ## Where every enemy died in the last step (fm_on_death: a fire of the Flaechenbrand spreads there).
@@ -169,7 +170,7 @@ func _init() -> void:
 	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
-		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until]
+		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until]
 
 func _add() -> int:
 	var i := count
@@ -355,6 +356,10 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 			if g >= 0 and hp[g] > 0.0 and U.pdist(x[g], y[g], x[i], y[i]) < GUARD_RADIUS:
 				factor = GUARD_FACTOR
 				break
+	if hex_until[i] > sim.time:                # a hex raises the damage (spell_mark_factor)
+		factor *= 1.2
+	if weapon:                                 # the Riposte's blow (fm_schritt_factor)
+		factor *= sim.abilities.weapon_factor(sim)
 	var actual := float(U.gm_round(maxf(1.0, amount * factor)))
 	if elite:                                  # the shield trait takes damage first
 		var E: Dictionary = elites[ids[i]]
@@ -679,13 +684,20 @@ func _skeleton(sim, i: int, sdt: float) -> void:
 ## ordinary enemies together take at most Hero.BURST_SHARE of her life per window.
 func _contact(sim, i: int) -> void:
 	var hero: Hero = sim.hero
-	if hero.protected() or sim.time < contact_next[i]:
+	sim.abilities.touch(sim, i)                # the form Wall answers every moment of contact (spell_event_touch)
+	if hero.protected():
+		sim.abilities.perfect(sim)             # the roll met the blow (spell_event_perfect_dodge)
+		return
+	if hp[i] <= 0.0 or sim.time < contact_next[i]:
 		return
 	var amount := minf(maxf(dmg[i], hero.max_hp * Hero.HURT_NORMAL), hero.burst(sim))
 	if amount <= 0.0:
 		return
-	if not hero.receive(sim, amount, minf(Hero.HURT_NORMAL, amount / maxf(1.0, hero.max_hp)), x[i], y[i],
-			"Elite im Nahkampf" if is_elite(i) else "Gegner im Nahkampf"):
+	sim.hit_by = ids[i]                        # the shield abilities answer who strikes (fm_hit_by)
+	var struck: bool = hero.receive(sim, amount, minf(Hero.HURT_NORMAL, amount / maxf(1.0, hero.max_hp)), x[i], y[i],
+			"Elite im Nahkampf" if is_elite(i) else "Gegner im Nahkampf")
+	sim.hit_by = 0
+	if not struck:
 		return
 	hero.burst_left -= amount
 	contact_next[i] = sim.time + Hero.CONTACT_INTERVAL
@@ -749,11 +761,14 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 			var rel: float = U.adiff(U.pdir(x[i], y[i] - 10.0, hero.x, hero.y - 10.0), S["dir"]) / span
 			if d <= r2 + Hero.BODY_R and rel >= lo - 0.02 and rel <= hi + 0.02:
 				S["done"] = true
+				sim.hit_by = id
 				if hero.protected():       # the roll's protection meets the blow
+					sim.abilities.perfect(sim)
 					_perfect(sim, i)
 				else:
 					hero.receive(sim, maxf(1.0, float(U.gm_round(dmg[i] * S["mult"]))), Hero.HURT_HEAVY if S["elite"] else 0.0, x[i], y[i],
 						"Schwerer Hieb einer Elite" if S["elite"] else "Schwerer Hieb")
+				sim.hit_by = 0
 		if p >= 1.0:
 			if not S["done"]:
 				S["done"] = true

@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 12: passive Formen in allen acht Fassungen
+- `godot/scripts/sim/forms/form_aura.gd`, `form_schild.gd`, `form_begleiter.gd` neu gefasst, neu `form_schritt.gd` und `form_wall.gd` nach `scripts/abilities_v3` und `passives_v3` (je acht Fassungen, Werte aus `ab3_pv_values`, `build_abilities.py` liest sie mit).
+- Haken im Kampf: `form.gd` (touch, roll, perfect, after_hit, weapon_factor, taken_factor, bullet, area, hitter, frames), `abilities.gd`, `hero.gd`, `horde.gd` (Fluch `hex_until`, Angreifer `sim.hit_by`), `shots.gd` (Schütze je Geschoss), `sim.gd`; Bild: `fx_abilities.gd` (passive Dinge, Begleiterfiguren, `ab_ready`).
+- Tests: neu `godot/tests/passive_tests.gd` je Fassung ihre Regel; Godot-Logik 466 PASS, Import PASS; Bilder von acht Fassungen selbst durchgesehen; `visual-qa` und ganzer Lauf NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 11: Form Beschwörung in allen acht Fassungen
 - Neu `godot/scripts/sim/forms/form_beschwoerung.gd` nach `scripts/form_beschwoerung` (Eisenwächter, Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben); `horde.gd` mit Ködern (`lures`, Ziel normaler Gegner statt der Heldin) und `died_ids`; `abilities.gd` kennt die Form.
 - Tests: `godot/tests/form_tests.gd` je Wesen seine Regel; Godot-Logik 419 PASS, Import PASS; Bilder aller acht selbst durchgesehen (Wesen ohne Gestalt, [[Bugs & Ideen]]); `visual-qa` und ganzer Lauf NOT RUN.

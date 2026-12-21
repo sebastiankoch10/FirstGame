@@ -68,6 +68,34 @@ func absorb(_sim, amount: float) -> float:
 func rows(_power: float, _a: int, _b: int) -> Array:
 	return []
 
+## Passive: an enemy touches the hero, every moment of contact (spell_event_touch).
+func touch(_sim, _i: int) -> void:
+	pass
+
+## Passive: the hero begins a roll (spell_event_roll).
+func roll(_sim) -> void:
+	pass
+
+## Passive: a blow met the protection of her roll (spell_event_perfect_dodge).
+func perfect(_sim) -> void:
+	pass
+
+## Passive: a hit reached her life (pv3_after_damage).
+func after_hit(_sim) -> void:
+	pass
+
+## Passive: factor on a blow of her weapon (fm_schritt_factor).
+func weapon_factor(_sim) -> float:
+	return 1.0
+
+## Passive: factor on the damage she takes (ab3_damage_taken).
+func taken_factor(_sim) -> float:
+	return 1.0
+
+## Passive: a shot of enemy `src` flying with (vx, vy) reaches her; true when the ability takes it (spell_bullet_intercept).
+func bullet(_sim, _src: int, _vx: float, _vy: float) -> bool:
+	return false
+
 ## The pictures of this ability (default: its things).
 func pictures() -> Array:
 	return things
@@ -115,6 +143,23 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 		return false
 	H.damage(sim, i, maxf(1.0, amount), kind(), dir)
 	return true
+
+## Strikes everyone round a ground point (spell_v2_area); how many it struck.
+func area(sim, px: float, py: float, r: float, amount: float) -> int:
+	var H: Horde = sim.horde
+	var n := 0
+	for i in around(H, px, py, r):
+		if hit(sim, i, amount, U.pdir(px, py - 10.0, H.x[i], H.y[i] - 10.0)):
+			n += 1
+	return n
+
+## The enemy that strikes the hero in this very moment (fm_hitter: a touch, a heavy blow, a shot), -1 without one.
+static func hitter(sim) -> int:
+	return alive(sim.horde, sim.hit_by)
+
+## Status times count steps: seconds of GameMaker rounded to its 60 steps.
+static func frames(sec: float) -> float:
+	return float(U.gm_round(sec * U.FPS))
 
 ## Enemies whose bodies lie within r of a ground point (spell_targets at y - 10).
 static func around(H: Horde, px: float, py: float, r: float) -> PackedInt32Array:

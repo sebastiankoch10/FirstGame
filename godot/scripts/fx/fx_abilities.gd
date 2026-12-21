@@ -30,6 +30,9 @@ var shots := {}                   # "ability:thing" -> the nodes that show a thi
 var _shot_pool := {}              # "look:element" -> free sets of nodes
 var creatures := FigureBatch.new()
 var moth_cells: Array = [0, 1]
+## The figure of each companion in the sheet of creatures (wesen.png); Hirschgeist, Moosgolem and Lichtfee have none
+## yet and show as their light (Bugs & Ideen).
+const COMPANION_FIGS := {-1: "hund", 0: "motte", 1: "hermelin", 2: "wiesel", 6: "katze"}
 var moth_light := OmniLight3D.new()
 var moth_glow: MeshInstance3D
 var moth_wake: GPUParticles3D
@@ -379,6 +382,12 @@ func handle(e: Dictionary) -> bool:
 			fx.rig.add_trauma(0.16 + 0.08 * float(e["k"]))
 			if on:
 				_quake(e, S)
+		"ab_ready":
+			fx.audio.play("spell_upgrade", 0.6)
+			if on:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p, S["light"], 5.0, 0.3, 0.9, 0.12)
+				fx.burst(S["spark"], p, 0.4)
 		"ab_tick":
 			if on and fx.crowd("torch") < 4:
 				var p := _at(e["x"], e["y"], 24.0)
@@ -809,7 +818,7 @@ func frame(dt: float) -> void:
 func _things() -> void:
 	var seen := {}
 	if fx.enabled:
-		for f in sim.abilities.active:
+		for f in sim.abilities.active + sim.abilities.passive:
 			var S := look(f.el)
 			for t in f.pictures():
 				var lk: String = t.get("look", "shot")
@@ -1283,15 +1292,29 @@ func _moth(dt: float) -> void:
 	var sitting: bool = f.st == FormBegleiter.SITTING
 	var flying: bool = f.st == FormBegleiter.FLYING
 	var t := fx.time
-	var frame_i := int(moth_cells[0]) + int(t * (5.0 if sitting else 11.0)) % int(moth_cells[1])
-	var bob := 0.0 if sitting else sin(t * 7.0) * 2.0 + sin(t * 3.1) * 1.5
-	var fh := sim.map.floor_h(f.x, f.y)
-	var foot := U.to3(f.x, f.y, fh)
+	var el: int = f.el
+	var fig: String = COMPANION_FIGS.get(el, "")
+	var seen := true
+	var cx: float = f.x
+	var cy: float = f.y
+	if el == 2:            # the Blitzwiesel shows only for a moment at the enemy that struck her
+		seen = f.show > 0.0
+		cx = f.zx
+		cy = f.zy
+	elif el == 4:          # the Moosgolem is its stone body (a thing); while it is down nothing shows
+		seen = f.golem_hp > 0.0
+	var air := el == 0 or el == 5
+	var bob := (sin(t * 7.0) * 2.0 + sin(t * 3.1) * 1.5) if air and not sitting else 0.0
 	var lift: float = f.hz + bob
-	creatures.add(foot, frame_i, f.face < 0, 0.0, lift, Color(1.5, 1.3, 1.1, 0))
+	if fig != "" and seen:
+		var cells: Array = creatures.sheet(fig)
+		var rate := (5.0 if sitting else 11.0) if air else (9.0 if f.moving else 2.0)
+		var frame_i := int(cells[0]) + int(t * rate) % int(cells[1])
+		creatures.add(U.to3(cx, cy, sim.map.floor_h(cx, cy)), frame_i, f.face < 0, 0.0, lift, Color(1.5, 1.3, 1.1, 0))
 	creatures.end()
-	var body := _at(f.x, f.y, lift + 8.0)
-	var on := fx.enabled
+	var body := _at(cx, cy, lift + (8.0 if air else 10.0))
+	var on := fx.enabled and seen
+	flying = flying or (el == 3 and f.st == FormBegleiter.FLYING)
 	var flick := 0.85 + 0.15 * sin(t * 31.0)
 	moth_light.visible = on
 	moth_light.light_color = S["main"]
@@ -1307,7 +1330,7 @@ func _moth(dt: float) -> void:
 	moth_wake.global_position = body
 	moth_wake.emitting = on and flying
 	torch.global_position = _at(f.x, f.y, 20.0)
-	torch.emitting = on and sitting
+	torch.emitting = on and sitting and el == 0
 
 ## Schild: the shell around her while it holds; it lights up when it takes a hit or closes again.
 func _shell() -> void:
@@ -1338,7 +1361,8 @@ func _aura() -> void:
 	aura.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(hero.x, hero.y, (fh if fh > 0.0 else sim.map.water_h) + 2.0))
 	var c: Color = S["body"]
 	aura.set_instance_shader_parameter("tint", Color(c.r, c.g, c.b, 1.0))
-	aura.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, 0.07 + 0.3 * aura_pulse / 0.25))
+	var pu := maxf(aura_pulse, f.pulse) / 0.25
+	aura.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, 0.07 + 0.3 * clampf(pu, 0.0, 1.4)))
 
 ## Frozen enemies stand in ice: splinters grow at their feet when the frost takes them and sink when it lets go.
 func _frozen() -> void:

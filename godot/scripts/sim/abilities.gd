@@ -7,6 +7,7 @@ extends RefCounted
 
 const BOOK: Array[int] = [101, 103, 104, 720, 702, 302]      # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
 const RNG_MOD := 2147483647
+const ABSORB_ORDER: Array[String] = ["schild", "begleiter", "wall"]
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
 var passive: Array = []
@@ -45,6 +46,10 @@ static func make(id: int) -> Form:
 			f = FormSchild.new()
 		"begleiter":
 			f = FormBegleiter.new()
+		"schritt":
+			f = FormSchritt.new()
+		"wall":
+			f = FormWall.new()
 		_:
 			f = Form.new()
 	f.setup(id)
@@ -200,11 +205,61 @@ func step(sim) -> void:
 		for f in passive:
 			f.step(sim)
 
-## A hit on the hero after armour: the shields take first. Returns what is left for her life.
+## A hit on the hero after armour: the shell of the form Schild takes first, the Blitzwiesel answers, then the form
+## Wall with what is left (pv3_absorb, fm_absorb). Returns what is left for her life.
 func absorb(sim, amount: float) -> float:
-	for f in passive:
-		amount = f.absorb(sim, amount)
+	for k in ABSORB_ORDER:
+		for f in passive:
+			if f.key == k:
+				amount = f.absorb(sim, amount)
 	return amount
+
+## After the hit reached her life.
+func after_hit(sim) -> void:
+	for f in passive:
+		f.after_hit(sim)
+
+## An enemy touches her (spell_event_touch).
+func touch(sim, i: int) -> void:
+	if enabled:
+		for f in passive:
+			f.touch(sim, i)
+
+## She begins a roll (spell_event_roll).
+func roll(sim) -> void:
+	if enabled:
+		for f in passive:
+			f.roll(sim)
+
+## A blow met the protection of her roll (spell_event_perfect_dodge).
+func perfect(sim) -> void:
+	if enabled:
+		for f in passive:
+			f.perfect(sim)
+
+## Factor on a blow of her weapon.
+func weapon_factor(sim) -> float:
+	var k := 1.0
+	if enabled:
+		for f in passive:
+			k *= f.weapon_factor(sim)
+	return k
+
+## Factor on the damage she takes.
+func taken_factor(sim) -> float:
+	var k := 1.0
+	if enabled:
+		for f in passive:
+			k *= f.taken_factor(sim)
+	return k
+
+## A shot of enemy `src` reaches her: true when an ability takes it.
+func bullet(sim, src: int, vx: float, vy: float) -> bool:
+	if enabled:
+		for f in passive:
+			if f.bullet(sim, src, vx, vy):
+				return true
+	return false
 
 ## Numbers that change with every difference of the build (two runs with the same seed must agree).
 func state() -> Array:
