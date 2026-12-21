@@ -25,6 +25,7 @@ const WALL_TICK := 0.6
 const SPAWN_DIST := 300.0
 const DEFS := {
 	"dragon": "res://scripts/sim/bosses/boss_dragon.gd",
+	"hydra": "res://scripts/sim/bosses/boss_hydra.gd",
 }
 
 var list: Array = []              # the running fights
@@ -76,7 +77,7 @@ static func scaling(seconds: float) -> Dictionary:
 func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionary:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
-	var p := at
+	var p := at if at != Vector2.INF else def.home(sim)
 	if p == Vector2.INF:
 		p = Vector2(hero.x, hero.y - SPAWN_DIST)
 		for k in 8:
@@ -104,11 +105,12 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 		"attack_age": 0.0, "warning": 1.0, "active": 0.0, "phase": 1, "cycle": 0, "fight_t": 0.0, "clock": 0.0, "cast": "",
 		"cast_key": "", "cast_t": 0.0, "cast_len": 0.0, "dying": false, "death_t": 0.0, "idx": 0, "cut": -1.0, "form": -1, "air": false,
 		"hp_lock": 0.0, "enraged": false, "enrage_t": -1.0, "cage": null, "lift": 0.0, "facing": 1.0, "aim": 0.0, "pose": "idle",
-		"walk": false, "cfg": {}}
+		"walk": false, "cfg": {}, "parts": [], "rage_t": 0.0}
 	list.append(b)
 	if def.main:
 		_clear_horde(sim)
 		sim.population.hold = true
+	def.setup(sim, b)
 	sim.emit({"t": "boss_spawn", "key": def.id, "name": def.name, "x": p.x, "y": p.y, "main": def.main, "hid": b["hid"]})
 	_say(b, def.name, true)
 	return b
@@ -174,6 +176,7 @@ func _flow(sim, b: Dictionary) -> void:
 	if b["dying"]:
 		b["death_t"] += dt
 		sim.hazards.advance(b["hid"], dt)
+		def.dying(sim, b)
 		if b["death_t"] >= def.death:
 			H.drop(i)
 			_gone(sim, b)
@@ -221,9 +224,31 @@ func _flow(sim, b: Dictionary) -> void:
 				_next(sim, b)
 	def.move(sim, b)
 	_arena_step(sim, b)
-	H.x[i] = b["x"]
-	H.y[i] = b["y"]
+	_place(sim, b, i, def)
 	_contact(sim, b, def)
+
+## Where the abilities meet it: its body, or of a boss with parts (the hydra's heads and necks, combat_body_distance)
+## the part nearest to the heroine, since every test of a hit measures one circle.
+func _place(sim, b: Dictionary, i: int, def: BossDef) -> void:
+	var H: Horde = sim.horde
+	var P: Array = b["parts"]
+	var best := [float(b["x"]), float(b["y"]), def.radius]
+	if not P.is_empty():
+		var hero: Hero = sim.hero
+		var bd := INF
+		for p in P:
+			var d := U.pdist(p[0], p[1], hero.x, hero.y) - float(p[2])
+			if d < bd:
+				bd = d
+				best = p
+	H.x[i] = best[0]
+	H.y[i] = best[1]
+	H.body_r[i] = best[2]
+
+## A hit on the boss with this entry of the horde counts for nothing now (BossDef.shield).
+func shielded(sim, hid: int) -> bool:
+	var b := by_hid(hid)
+	return not b.is_empty() and not b["dying"] and (b["def"] as BossDef).shield(sim, b)
 
 ## A touch of its body (player_contact for ObjectBossMonster): not capped like the horde, no least share.
 func _contact(sim, b: Dictionary, def: BossDef) -> void:
@@ -240,6 +265,9 @@ func _contact(sim, b: Dictionary, def: BossDef) -> void:
 ## The next step of the written script (dult_next).
 func _next(sim, b: Dictionary) -> void:
 	var def: BossDef = b["def"]
+	if def.waits(sim, b):
+		state(b, "recovery", 0.3)
+		return
 	var force: String = test.get("ability", "")
 	if force != "":
 		def.begin(sim, b, force, -1)
@@ -280,8 +308,10 @@ func _next(sim, b: Dictionary) -> void:
 					continue                               # not yet in this encounter's script
 				b["form"] = int(s.get("form", -1))
 				b["cut"] = float(s.get("cut", -1.0))
+				b["step"] = s                                  # its options (the hydra's geyser at the heroine)
 				def.begin(sim, b, s["k"], b["form"])
 				b["form"] = -1
+				b["step"] = {}
 				if b["state"] != "windup":
 					b["cut"] = -1.0
 					continue
@@ -297,9 +327,13 @@ func _next(sim, b: Dictionary) -> void:
 ## A combined attack whose blocks run on by themselves is cut after a few seconds of its active time; the next step
 ## starts while they still burn. The lift of an intermission (dult_step).
 func _cut_and_air(sim, b: Dictionary, dt: float) -> void:
+	var def: BossDef = b["def"]
+	if b["cut"] >= 0.0 and def.cut_in_windup and b["state"] == "windup" and b["attack_age"] >= b["cut"]:
+		b["cut"] = -1.0
+		state(b, "recovery", 0.05)                     # its attack runs on in its own schedule
 	if b["cut"] >= 0.0 and b["state"] == "active" and b["state_age"] >= b["cut"]:
 		b["cut"] = -1.0
-		(b["def"] as BossDef).finish(sim, b)
+		def.finish(sim, b)
 		state(b, "recovery", 0.2)
 	if b["state"] != "active" and b["state"] != "windup":
 		b["cut"] = -1.0
@@ -309,8 +343,14 @@ func _cut_and_air(sim, b: Dictionary, dt: float) -> void:
 func _enrage_step(sim, b: Dictionary) -> void:
 	if not b["main"] or b["air"]:
 		return
-	var limit: float = ENRAGE[b["stage"] - 1]
-	if not b["enraged"] and b["fight_t"] >= limit and (b["state"] == "recovery" or b["fight_t"] >= limit + 8.0):
+	var def: BossDef = b["def"]
+	if not b["enraged"] and def.enrage_clock(sim, b):
+		b["rage_t"] += U.DT
+	var limit: float = def.enrage_at if def.enrage_at > 0.0 else ENRAGE[b["stage"] - 1]
+	if not b["enraged"] and b["rage_t"] >= limit and def.enrage(sim, b):
+		b["enraged"] = true                           # its own Vernichtungsangriff takes over
+		return
+	if not b["enraged"] and b["rage_t"] >= limit and (b["state"] == "recovery" or b["rage_t"] >= limit + 8.0):
 		b["enraged"] = true
 		b["cut"] = -1.0
 		sim.hazards.drop_owner(b["hid"])
@@ -406,7 +446,8 @@ func _die(sim, b: Dictionary, i: int) -> void:
 	var H: Horde = sim.horde
 	H.hp[i] = 0.0
 	sim.kills += 1
-	sim.pickups.place(sim, "chest", b["x"], float(b["y"]) + 40.0, true)
+	var at := (b["def"] as BossDef).reward_at(sim, b)
+	sim.pickups.place(sim, "chest", at.x, at.y, true)
 	sim.elements.drop(sim, sim.elements.roll())
 	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
 
@@ -439,11 +480,13 @@ func restart(sim) -> void:
 			b[k] = 0
 		b["phase"] = 1
 		b["fight_t"] = 0.0
+		b["rage_t"] = 0.0
 		b["enraged"] = false
 		b["air"] = false
 		b["cage"] = null
 		b["cut"] = -1.0
 		b["cast"] = ""
+		(b["def"] as BossDef).reset(sim, b)
 		state(b, "intro", INTRO)
 
 func state_of() -> Array:

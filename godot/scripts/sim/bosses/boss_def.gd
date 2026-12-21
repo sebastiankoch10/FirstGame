@@ -17,6 +17,8 @@ var enrage_name := "Vernichtung"  # the name bar of its Vernichtungsangriff
 var abilities: Array = []         # [key, name] in the order of its abilities 1..9
 var settle := 0.65                # pause after the entry and after a change of phase (boss_encounter_timing)
 var transition := 1.1             # length of a change of phase
+var enrage_at := -1.0             # its own fight clock until the Vernichtungsangriff (s), else Bosses.ENRAGE by encounter
+var cut_in_windup := false        # its attacks run in their own schedule through the wind-up: a cut ends the wind-up
 
 ## Pause after an attack (boss_encounter_timing; the dragon has its own).
 func rest(b: Dictionary) -> float:
@@ -67,6 +69,42 @@ func interject(_sim, _b: Dictionary) -> bool:
 ## A step of its own kind; true when it was taken.
 func step_extra(_sim, _b: Dictionary, _s: Dictionary) -> bool:
 	return false
+
+## Where it enters (Vector2.INF: in front of the heroine, Bosses.spawn).
+func home(_sim) -> Vector2:
+	return Vector2.INF
+
+## Its own state when it enters (after Bosses.spawn made the fight).
+func setup(_sim, _b: Dictionary) -> void:
+	pass
+
+## True while its script holds (the hydra watches until its hall is closed).
+func waits(_sim, _b: Dictionary) -> bool:
+	return false
+
+## True when a hit on it counts for nothing now (the hydra: from outside its arena).
+func shield(_sim, _b: Dictionary) -> bool:
+	return false
+
+## Whether its fight clock runs toward the Vernichtungsangriff now.
+func enrage_clock(_sim, _b: Dictionary) -> bool:
+	return true
+
+## Its own Vernichtungsangriff; true when it took it (else the whole field is struck).
+func enrage(_sim, _b: Dictionary) -> bool:
+	return false
+
+## Every step while it dies (its parts sink).
+func dying(_sim, _b: Dictionary) -> void:
+	pass
+
+## A lost life starts the attempt over: its own state back to the start.
+func reset(_sim, _b: Dictionary) -> void:
+	pass
+
+## Where chest and orb fall when it dies.
+func reward_at(_sim, b: Dictionary) -> Vector2:
+	return Vector2(b["x"], float(b["y"]) + 40.0)
 
 ## The share of the attack's damage after the scaling of its encounter.
 static func dmg(b: Dictionary, base: float) -> float:

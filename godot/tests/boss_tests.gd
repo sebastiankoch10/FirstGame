@@ -155,6 +155,7 @@ func test_enrage_and_restart() -> void:
 	var b := _boss(s)
 	var H := s.horde
 	b["fight_t"] = Bosses.ENRAGE[0] - 0.05
+	b["rage_t"] = b["fight_t"]
 	var dodging := 0
 	var bar := ""
 	for k in 60 * 9:
@@ -215,6 +216,6 @@ func test_cage_and_lift() -> void:
 func test_schedule() -> void:
 	var s: Sim = T.quiet()
 	s.bosses.on = true
-	T.check("boss: no boss of the temple is built yet, the interim orbs stand in", not s.bosses.covers_slot(0) and not s.bosses.covers_slot(5) and not s.bosses.final_pending())
+	T.check("boss: the hydra holds minute 30, for the bosses not built yet the interim orbs stand in", not s.bosses.covers_slot(0) and s.bosses.covers_slot(5) and s.bosses.final_pending())
 	s.bosses.test = {"id": "test", "stage": 3}
 	T.check("boss: the test mode holds the schedule", not s.bosses.covers_slot(1))

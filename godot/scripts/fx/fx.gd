@@ -12,6 +12,7 @@ extends FxKit
 const FIRE := Color(1.0, 0.45, 0.12)
 const FIRE_HOT := Color(1.0, 0.82, 0.55)
 const STEEL := Color(1.0, 0.9, 0.72)
+const WATER_LIGHT := Color(0.55, 0.8, 0.95)
 
 var world: WorldView
 var rig: CameraRig
@@ -240,6 +241,10 @@ func handle(e: Dictionary) -> void:
 				glow(_fig(e["x"], e["y"], 30.0), PALE, 5.0, 0.2, 1.0, 0.14)
 		"boss_spawn", "boss_cast", "boss_release", "boss_phase", "boss_death", "boss_cage", "boss_lift", "boss_land", "boss_enrage", "boss_shots":
 			_boss(e)
+		"boss_sfx":
+			_boss_sfx(e)
+		"boss_strike":
+			_hydra_strike(e)
 		"hz_on":
 			if int(e.get("owner", 0)) != 0:
 				_boss_strike(e)
@@ -345,16 +350,21 @@ func handle(e: Dictionary) -> void:
 ## The blade leaves a path of light. The cut that ends the finale is wider and throws its light over the ground.
 ## A boss: its cry, the light of its breath, the shake of its blows (dragon_encounter_release, boss_v2_die).
 func _boss(e: Dictionary) -> void:
-	var dragon: bool = String(sim.bosses.by_hid(int(e.get("hid", -1))).get("key", e.get("key", ""))) == "dragon"
+	var who := String(sim.bosses.by_hid(int(e.get("hid", -1))).get("key", e.get("key", "")))
+	var dragon := who == "dragon"
 	match String(e["t"]):
 		"boss_spawn":
 			audio.play("boss_spawn", 0.9)
 			if dragon:
 				audio.play("dragon_roar", 0.9)
+			elif who == "hydra":
+				audio.play("hydra_roar", 0.9)
 			rig.add_trauma(0.3)
 		"boss_cast":
 			if dragon:
 				audio.play("dragon_roar", 0.5)
+			elif who == "hydra" and e["key"] in ["flood_rise", "roar"]:
+				audio.play("hydra_water" if e["key"] == "flood_rise" else "hydra_roar", 0.8)
 		"boss_release":
 			var k: String = e["key"]
 			match k:
@@ -398,6 +408,49 @@ func _boss(e: Dictionary) -> void:
 			rig.add_trauma(0.4)
 		"boss_shots":
 			audio.play("e_wind_cast" if int(e["fam"]) == Shots.FAM_WIND else "e_dark_cast", 0.45)
+
+## The cues of a boss's own schedule (the hydra: hydra_ev "sfx"), after the cue table of the GameMaker version
+## (audio_manager: hydra_*); the recordings of water, bubbles, geyser, hiss and roar, the rest from the elements.
+const HYDRA_CUES := {"hydra_rise": ["hydra_water"], "hydra_dive": ["hydra_water"], "hydra_swell": ["hydra_bubble"],
+	"hydra_wave": ["hydra_water"], "hydra_bubble": ["hydra_bubble"], "hydra_geyser": ["hydra_geyser"], "hydra_burst": ["hydra_water"],
+	"hydra_charge": ["hydra_roar"], "hydra_beam": ["hydra_geyser"], "hydra_hiss": ["hydra_hiss"], "hydra_bite": ["hydra_hiss", "w_heavy_hit"],
+	"hydra_roar": ["hydra_roar"], "hydra_mist": ["e_wind_cast"], "hydra_flood": ["hydra_water"], "hydra_ice": ["e_ice_big"],
+	"hydra_lightning": ["e_bolt_big"], "hydra_dark": ["e_dark_big"]}
+
+func _boss_sfx(e: Dictionary) -> void:
+	for c in HYDRA_CUES.get(String(e["key"]), []):
+		audio.play(c, 0.8)
+
+## A strike of the hydra (hydra_event): light at the floor, the shake of its blows, the sound of its element.
+func _hydra_strike(e: Dictionary) -> void:
+	var k: String = e["key"]
+	var p := _fig(e["x"], e["y"], 12.0)
+	match k:
+		"hydra_light":                               # the cells of the checkerboard burst: one light over the arena
+			if enabled:
+				flash(_fig(e["x"], e["y"], 40.0), WATER_LIGHT, 3.0, 12.0, 0.35)
+		"hydra_row":
+			_boss_sfx({"key": "hydra_" + String(e.get("elk", "ice"))})
+			rig.add_trauma(0.15)
+			if enabled:
+				var R := AbilityData.ramp(int(e.get("el", 1)))
+				flash(p, R[2], 2.2, 4.0, 0.25)                # the burst of the head carries it; the light only accents
+		"hydra_geyser":
+			_boss_sfx({"key": "hydra_geyser"})
+			rig.add_trauma(0.35)
+			world.ripple(e["x"], e["y"], 1.0)
+			if enabled:
+				flash(_fig(e["x"], e["y"], 60.0), WATER_LIGHT, 4.0, 10.0, 0.4)
+		"hydra_beam":
+			if crowd("b_beam") <= 2:
+				_boss_sfx({"key": "hydra_beam"})
+			if enabled:
+				var R := AbilityData.ramp(int(e.get("el", 1)))
+				flash(p, R[1], 3.0, 5.0, 0.25)
+		"hydra_bite":
+			_boss_sfx({"key": "hydra_bite"})
+			rig.add_trauma(0.4)
+			world.ripple(e["x"], e["y"], 0.8)
 
 ## A block of a boss attack fires: impacts throw light, sparks and a shake (the bodies themselves are BossView's).
 func _boss_strike(e: Dictionary) -> void:

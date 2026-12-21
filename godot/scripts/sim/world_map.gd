@@ -11,6 +11,8 @@ var hall := Rect2()            # the dry, raised hall of the sanctuary
 var hall_h := 0.0              # its floor height (world units)
 var water_h := 0.0             # water level over the floor outside the hall (world units)
 var start := Vector2()
+var boss := Vector2()          # the boss point of the hall (w3_level().boss): where the hydra's pool lies
+var miniboss := Vector2()
 var circles: Array = []        # [x, y, r]
 var boxes: Array = []          # [cx, cy, half_w, half_h]
 var gates: Array = []          # [x, y]: the four gates of the hall
@@ -29,6 +31,10 @@ static func load_stage(path: String) -> WorldMap:
 	m.hall_h = float(d["hall_height"]) * U.UNITS_PER_M
 	m.water_h = float(d["water"]) * U.UNITS_PER_M
 	m.start = U.m_to_u(d["start"][0], d["start"][1])
+	var bp: Array = d.get("boss", [0.0, 0.0])
+	var mp: Array = d.get("miniboss", [0.0, 0.0])
+	m.boss = U.m_to_u(bp[0], bp[1])
+	m.miniboss = U.m_to_u(mp[0], mp[1])
 	for b in d["blocks"]:
 		var c := U.m_to_u(b["mitte"][0], b["mitte"][1])
 		if b["form"] == "kreis":

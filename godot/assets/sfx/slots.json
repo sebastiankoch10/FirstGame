@@ -294,5 +294,25 @@
  ],
  "boss_defeated": [
   "boss_defeated_1.wav"
+ ],
+ "hydra_water": [
+  "hydra_water_1.wav",
+  "hydra_water_2.wav",
+  "hydra_water_3.wav"
+ ],
+ "hydra_bubble": [
+  "hydra_bubble_1.wav",
+  "hydra_bubble_2.wav"
+ ],
+ "hydra_geyser": [
+  "hydra_geyser_1.wav"
+ ],
+ "hydra_hiss": [
+  "hydra_hiss_1.wav",
+  "hydra_hiss_2.wav"
+ ],
+ "hydra_roar": [
+  "hydra_roar_1.wav",
+  "hydra_roar_2.wav"
  ]
 }

@@ -1,5 +1,8 @@
 // The shared body of the figure shaders: figure.gdshader (pixel figures), figure_painted.gdshader (painted figures,
 // which define PAINTED before they include this file) and figure_painted_edge.gdshader (PAINTED and EDGE: their soft rim).
+// figure_cut.gdshader (PAINTED and CUT: the heads of the hydra) cuts the picture at a water line: INSTANCE_CUSTOM.w is
+// then the line in art pixels below the foot instead of a lift; figure_glow.gdshader (CUT and GLOW) draws the white of
+// a picture in the colour COLOR.rgb, as strong as INSTANCE_CUSTOM.z.
 #ifdef PAINTED
 uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
 #else
@@ -26,6 +29,7 @@ varying float v_wade;
 varying float v_row;
 varying float v_rim;
 varying vec2 v_cell0;
+varying float v_cut;
 
 void vertex() {
 	// INSTANCE_CUSTOM: frame + dissolve * 0.9, mirrored (+2: wading, +4: outline of an elite), white flash, lift in art
@@ -51,7 +55,11 @@ void vertex() {
 	float tilt = COLOR.a;
 	off = vec2(off.x * cos(tilt) + off.y * sin(tilt), -off.x * sin(tilt) + off.y * cos(tilt));
 	off *= size;
+#ifdef CUT
+	v_cut = origin.y + INSTANCE_CUSTOM.w * texels;   // image row of the water line
+#else
 	off.y += INSTANCE_CUSTOM.w;
+#endif
 	vec3 foot = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	foot *= 1.0 - pull / max(pull + 0.01, length(foot));
 	float px_world = -foot.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
@@ -68,6 +76,18 @@ void fragment() {
 	if (hash21(floor(v_px)) < v_dissolve) {
 		discard;
 	}
+#ifdef CUT
+	if (v_row > v_cut) {
+		discard;
+	}
+#endif
+#ifdef GLOW
+	if (c.a < 0.5) {
+		discard;
+	}
+	ALBEDO = v_tint;
+	ALPHA = clamp(v_flash, 0.0, 1.0);
+#else
 	bool body = c.a >= 0.5;
 #ifdef EDGE
 	// the soft edge of a painted figure, drawn after everything solid: only the thin rim the solid pass cut away
@@ -110,8 +130,11 @@ void fragment() {
 	EMISSION = base * self_light * (1.0 - fl) + vec3(0.98, 0.95, 0.9) * fl * 0.95 * form;
 	ROUGHNESS = 1.0;
 	}
+#endif
 }
 
+#ifndef GLOW
 void light() {
 	DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * light_gain;
 }
+#endif

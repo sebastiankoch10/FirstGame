@@ -7,6 +7,7 @@ instance uniform vec3 from_p = vec3(0.0);
 instance uniform vec3 to_p = vec3(1.0, 0.0, 0.0);
 instance uniform vec4 tint = vec4(1.0);                       // rgb: colour of the halo (brighter than white allowed), a: strength
 instance uniform vec4 shape = vec4(0.1, 0.25, 0.0, 22.0);     // width and jag in metres, seed, throws per second
+instance uniform float hot = 1.0;                             // strength of the white-hot core (0: only the halo)
 
 float hash11(float p) {
 	return fract(sin(p * 127.1 + 311.7) * 43758.5453);
@@ -35,6 +36,6 @@ void fragment() {
 	float dd = abs(UV.y - 0.5) * 2.0;
 	float core = smoothstep(0.3, 0.05, dd);
 	float halo = pow(max(0.0, 1.0 - dd), 2.5);
-	ALBEDO = tint.rgb * halo * 0.6 + vec3(1.0) * core * 3.0;
-	ALPHA = clamp(core + halo * 0.6, 0.0, 1.0) * tint.a;
+	ALBEDO = tint.rgb * halo * 0.6 + vec3(1.0) * core * 3.0 * hot;
+	ALPHA = clamp(core * hot + halo * 0.6, 0.0, 1.0) * tint.a;
 }

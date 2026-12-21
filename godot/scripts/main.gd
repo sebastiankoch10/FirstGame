@@ -177,7 +177,7 @@ func _physics_process(_dt: float) -> void:
 func _process(dt: float) -> void:
 	world.update(dt)
 	var hero := sim.hero
-	rig.follow(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt)
+	rig.follow(world.boss_view.focus(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt), dt)
 	fx.frame(dt)
 	# her heart beats while her life is low
 	if hero.hp > 0.0 and hero.hp <= hero.max_hp * 0.3 and not sim.paused() and not screens.paused:

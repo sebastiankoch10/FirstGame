@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 4: Hydra
+- Neu: `godot/scripts/sim/bosses/boss_hydra.gd` (Becken, Arena, Hälse, acht Angriffe, drei Phasen, Sturmflut, eigene Kampfuhr), `godot/scripts/view/hydra_view.gd`, Shader `figure_cut`, `figure_glow`, `hydra_neck(_ink)`, `hydra_neck.gdshaderinc`, `hydra_water`, `godot/tests/hydra_tests.gd`, Bilder `godot/assets/figures/hydra*`, Klänge `godot/assets/sfx/hydra_*`.
+- Geändert: `bosses.gd` und `boss_def.gd` (Haken für eigenen Ort, Schutz, Kampfuhr, Truhe; Trefferpunkt am nächsten Körperteil; Hydra in `DEFS`), `horde.gd`, `world_map.gd`, `boss_view.gd`, `main.gd` (Kamera), `fx.gd`, `figure.gdshaderinc`, `fx_bolt.gdshader` (`hot`), `boss_tests.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py` (`hydra`, Bossplatz), `stage.json`, `slots.json`.
+- `visual-qa` gelaufen, nachgebessert (Bodenwarnung, Atem, Welle, Kopfreihe). Godot-Tests 832 PASS, 0 FAIL. Ältere LOG-Einträge ins Archiv.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 3: Drache Aschenfluegel
 - Neu: `godot/scripts/sim/bosses/boss_dragon.gd` (neun Fähigkeiten aus den Bausteinen, Nahkampf, Wellen, vier Drehbücher), `godot/scripts/view/boss_view.gd`, `shaders/boss_flame|boss_dust|boss_bed.gdshader`, `boss_matter.gdshaderinc`, `godot/tests/dragon_tests.gd` (28 Prüfungen), Figur `godot/assets/figures/dragon.*`, Klänge, `ui/bosscap.png`.
 - Geändert: `bosses.gd` (Berührung, `interject`, Kessel ab sechs, `start_test`), `boss_def.gd`, `shots.gd` (`single`, Lebensdauer, Familien), `population.gd`, `world_view.gd`, `fx.gd`, `hud.gd` (Bossleiste, Phasentitel), `overlay.gd` (Namensleiste), `main.gd` (`boss=`), `tests/tools/godot/import_assets.py` (Posen des Drachen). `visual-qa` gelaufen, Befunde nachgebessert.
@@ -150,65 +155,3 @@ updated: 2026-12-21
 - Neu `tests/tools/godot/`: `import_assets.py` (Figuren, Welt, Klänge aus dem Bestand), `build_fx_textures.py`, `run.py` (Import, Tests, Bilder, Filme), `compare.py`. Neue Notiz [[Godot-Fassung]].
 - Nutzer abends: Wechsel endgültig, das ganze Spiel wird übertragen (mit den besprochenen Änderungen). Plan als Vorschlag in [[Roadmap & Vertical Slice]] K81, wartet auf Freigabe; [[DECISIONS]].
 - Tests: Godot-Logik 34 PASS (`run.py test`), Import PASS, `docs` PASS; Prüfer `visual-qa` einmal mit den drei Vergleichsbögen (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/`), vier Befunde nachgebessert. Messung der fünf Regeln und Lasttest NOT RUN. GameMaker unverändert, dort keine Suite gelaufen.
-
-### 2026-12-20 · Claude · K78 Anzeige und Effekte (Teile 1, 2, 3, 5)
-- Grüne Heilzahlen (`scripts/combat_feedback`, `reset_round`) und Buff-Leiste nach Fassung A (`scripts/buffs`, `spr_buff_glyph`, `hud`, `menu_v3`).
-- Effekte nach Fassung A „Nur feine Pixel“: 3D-Körper der Fähigkeiten aus (`S3D_BODIES` in `form_skill3d`), Pixelbilder zurück (`form_geschoss`, `form_faecher`, `form_kette`, `form_schild`, `passives_v3`, `spell_v2`, `spell_variants`, `ObjectPlayer` Draw); neu aus feinen Pixeln: Feuerstern, Sturmwolke, Gewitterwolke mit Blitz, Sonnenfeuer, Zündung der Reaktionen, Windkäfig (`form_regen` `fm_cloud_px`, `forms` `fm_burst_px`, `reactions`, `form_flaeche`).
-- Ruckeln: Elementwolken per Shader (`sh_cloud_points`, `elements`), 1,0 statt 4,7 ms je Bild; Schadensmesser rechnet viermal je Sekunde (`damage_meter`). Aufnahme einer Horde mit festem Build: `record_scene.py --build/--fuse/--patch/--swap` (`scene_harness`, `run_native_harness`).
-- Tests: Kompilieren, docs, static, effects, anchors, regression (628), visual (43), level (54) PASS; feature PASS (1649) in der Wiederholung nach einem nativen Absturz; boss, world, perf NOT RUN. Symbole (Teil 4): Konzeptbild, Stilwahl offen. Offenes → [[Bugs & Ideen]] K78.
-
-### 2026-12-20 · Claude · Plan K78–K80 festgehalten, eigenständige Fassung
-- Plan nach dem Spieltest abgenickt: K78 Anzeige und Effekte, K79 Bosse wie in FFXIV, K80 Talentbaum wie in Path of Exile 2; Soll in [[Boss-Design]] E5, [[Kampf & Begegnungen]] 9 und Begegnungen, [[Fähigkeiten, VFX & Audio]] 3, [[Progression & Builds]], [[Roadmap & Vertical Slice]] K78–K80, [[DECISIONS]], Ideen in [[Bugs & Ideen]].
-- Eigenständige Fassung ohne GameMaker gebaut; `tests/tools/build_production.py` wartet jetzt bis 20 Minuten auf Igor (vorher 120 s, zu kurz).
-
-### 2026-12-19 · Claude · Absturz beim Sternenstoß, Messung des Ruckelns
-- `spell_second_target` prüft, ob das erste Ziel noch lebt: Der Sternenstoß der Arkanistin löst verzögert aus, starb das Ziel bis dahin, stürzte das Spiel ab (`scripts/spell_variants`). Kommentar in `scripts/player_looks` an K77 angepasst.
-- Leistung gemessen: K77 ändert die Bildzeit nicht; größte Posten im Profil der Horde in [[Bugs & Ideen]] K61 (5).
-
-### 2026-12-19 · Claude · K77 Schritte am Boden und feinere Arkanistin
-- Nur klassische Samurai und neue Arkanistin mit Fuchs: Geh- und Laufbilder folgen dem zurückgelegten Weg, stehen am Körper statt an den Füßen, Gangart nach Tempo (`scripts/step_sync` erzeugt von `tests/tools/characters/step_sync.py`, `player_looks`, `ObjectPlayer` Step, `alt_flail`, `arcanist_fox`, `player_artpack`). → [[Charaktergrafik]]
-- Arkanistin A und Fuchs fein aus ihren Quellbildern wie die Optiken C (`import_alternates.py --actors arcanist,fox`, `alternate_delivery.py`, 200 Sprites, Texturgruppe mit Mipmaps). `record_scene.py --classic`, Feature-Test.
-- [[Visuelles Leitbild & Animation]] 2a/4.4/4.5/5.2, [[Klassen]], [[DECISIONS]], [[Roadmap & Vertical Slice]] K77, [[Spieler & Bewegung]], [[Tests & QA]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-19 · Codex · Sternengärtnerin mit Fuchs in 3D
-- Eine bewegliche Studie des K65-Skins A mit drehbarer Vorschau, Fußansicht, Film und GLB unter `characters/sternengaertnerin_3d_2026-12`. → [[Charaktergrafik]]
-- `tests/tools/characters/heldenprobe/`, `art_paths.py`, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-19 · Claude · K76 Paket 6: Neu würfeln
-- Im Stufenaufstieg neue Karten nach denselben Regeln, 3 Mal je Lauf; Taste R (dort frei), Y am Pad oder Knopf unten rechts mit Restzahl; nicht bei der Truhe und nicht in der Wahl eines Wahlrangs (`spell_choices_v2`, `spell_ui_v2`, `pad_input`, `reset_round`, `ObjectController` Step, `feature_harness`). → [[Progression & Level-up]]
-- Nach der Sichtprüfung: der Trefferbogen am Bildrand ist schmaler (`hud_cues`). Abschluss K76: Prüfer `qa` und `visual-qa`, Leistungsmessung Horde.
-
-### 2026-12-19 · Claude · K76 Paket 5: Schadenszahlen und Gegnerleisten
-- Schadenszahlen im GUI in einer eigenen Zahlenschrift des Baukastens mit Umriss (`UKF_NUM`), Waffe weiß, Zauber in ihrer Elementfarbe, Krits bernstein und größer, kurzes Anschwellen; Einstellung „Schadenszahlen: Alle / Zusammengefasst / Aus“ (Standard Zusammengefasst). Gegnerleisten schmal, dunkel gerahmt, rot (Elite violett) mit goldener Spur des eben verlorenen Lebens.
-- `combat_feedback`, `ui_kit`, `game_feel`, `settings_list`, `gameplay` (`enemy_draw`), `spell`, `hud`, `ObjectMonster` Create, `feature_harness`. → [[Licht, Wetter & Effekte]], [[Gegner & Spawns]], [[Spielgefühl]]
-
-### 2026-12-19 · Claude · K76 Paket 4: Lesbarkeit
-- Eine Kennzeichnung für Benutzbares (Lichtring, nah Name und Aktion auf dunkler Plakette): Truhe, Arena, Wellenkreis, Fundort, Elementkugel, Ausrüstung, Weg nach unten. Pfeile am Bildrand nur für den offenen Weg nach unten und das Bosstor (Pfeil an der Figur entfernt). Roter Bogen am Rand zur Richtung eines Treffers, unter 30 % Leben roter pulsierender Rand mit Herzschlag.
-- `scripts/hud_cues` neu; `hud`, `map_events`, `world_progression`, `map_markers`, `elements`, `gameplay`, `boss_combat`, `foe_heavy`, `ObjectController` Step und Draw_73, `feature_harness`, `effect_exceptions.json`. → [[Spielgefühl]]
-
-### 2026-12-19 · Claude · K76 Paket 3 entfällt
-- Nutzer: keine Kamera-Vorausschau, die Kamera bleibt fest auf der Figur; das Wackeln aus Paket 2 bleibt. Soll, DECISIONS, Roadmap und HANDOFF angepasst, kein Code (`docs/Design/Kampf & Begegnungen.md`, `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md`).
-
-### 2026-12-19 · Claude · K76 Paket 2: Treffergefühl
-- Trefferpause für alle Klassen, für Krits und schwere Zaubertreffer länger, Zucken in Schlagrichtung ohne Rückstoß; Kurzstopp bis 60 ms bei Elite, Boss und schwerem Treffer am Spieler; ein Bildschirmwackeln mit Obergrenze und Einstellung; besiegte Gegner kippen weg; Töne für Krit, Kill und Elite, steigende Tonhöhe beim Aufsammeln (`game_feel` neu, `combat_feedback`, `audio_manager`, `gameplay`, `spell`, `boss_combat`, `world3d`, Steps der Weltobjekte).
-- Eine Einstellungsliste für Titel, Pause und Optionen (`settings_list` neu, `gameplay`, `menu_v3`, `title_menu`). Tests in `feature_harness`, `visual_harness`; `world_harness` hebt den Kurzstopp nach einem Bosstod im Test auf. → [[Spielgefühl]], [[Speichern & Einstellungen]]
-
-### 2026-12-19 · Claude · K76 Paket 1: Ausweichen reagiert sofort
-- Eingabepuffer 0,15 s für Rolle und Sprung, die Rolle bricht Lande- und Slide-Erholung ab, Bogen der Bereitschaft unter dem Helden mit Aufleuchten und leisem Ton (`gameplay_polish` `movement_step`, `move_ready_draw`; `hud`, `gameplay`).
-- Fünf neue Aufnahmen für K76 (`roll_ready`, `k_crit`, `k_kill`, `k_elite`, `heartbeat`; `Audio/Sources/recorded_picks.py`, `sounds/sfx_rec_*`). Prüfungen in `tests/feature_harness.gml`. Build-Zeitlimit von `QA/tools/run_qa_regression.py` wie bei den anderen Runnern (900 s statt 180 s). → [[Spieler & Bewegung]], [[Audio]], [[Tests & QA]]
-
-### 2026-12-19 · Codex · Einbau der Fähigkeiten abgeschlossen und an Claude übergeben
-- 95 Sprites für sechs Reaktionen samt Fusionen, Symbole, Samurai und Wegpfeil in `FirstGame.yyp`. Zeichenwege in `reactions`, `menu_v3`, `spell_ui_v2`, `hud`, `map_markers`, `player_looks`, `samurai_heavy` und `talent_v3`. Quellen und Import im ArtPack, `tests/tools/art` und `tests/tools/vfx`.
-- Aufnahmen in `scene_harness`, `record_scene.py` und `run_native_harness.py`. → [[Zauber & Passiva]], [[Tests & QA]], [[HANDOFF]]
-
-### 2026-12-19 · Codex · K68 Feuerball aus der Rückmeldung vom 15.12. abgeschlossen
-- Durchschlag der Gegnerreihe ab Rang 1. Gemeinsamer Kontaktradius für Flug und Zielsuche behebt den Fehler beim Spielende. `feature` und `review` PASS.
-- Dateien `cast_spell`, `combat_feedback`, `spell`, `spell_v2`, `spell_variants`, Katalog und Generator, `tests/feature_harness.gml`, [[Formen & Elemente]], [[Zauber & Passiva]], [[Tests & QA]].
-
-### 2026-12-19 · Claude · K76 Spielgefühl geplant
-- Plan vom Nutzer abgenickt: Ausweichen mit Puffer und Vorrang, Treffergefühl, Kamera mit Vorausschau, einheitliche Kennzeichnung, Schadenszahlen und Gegnerleisten neu, Neu würfeln; Tasten bleiben. Umsetzung in einer neuen Sitzung nach Codex' Commit.
-- Dateien [[Kampf & Begegnungen]], [[Progression & Builds]], [[Roadmap & Vertical Slice]], [[DECISIONS]], [[Bugs & Ideen]], `docs/HANDOFF.md`.
-
-### 2026-12-19 · Claude · K73 Nachtrag · Weg nach unten auffindbar
-- Der offene Bogen zur nächsten Etage war im Spiel nicht zu finden (sah aus wie Kulisse, kein Hinweis). Jetzt: violettes Licht im Bogen, Pfeil am Bildrand mit „ABSTIEG“, Schrift „WEG NACH UNTEN“ auf dunkler Plakette, Ring beim Hineinstellen; Meldung nennt den Pfeil.
-- Dateien `scripts/map_events`, [[Karten & Etagen]], [[Bugs & Ideen]] (Vorschläge zum Spielgefühl).

@@ -92,6 +92,9 @@ var dust: Layer
 var bed: Layer
 var orbs: Layer
 var blobs: Layer
+var water: Layer                  # water, foam and mist (the hydra)
+var crystals: Layer               # ice, thorns and stone chips
+var hydra := HydraView.new()
 var time := 0.0
 var _view := Rect2()
 var _ramps := {}
@@ -122,8 +125,16 @@ func setup(s: Sim, w: WorldView) -> void:
 	var plane2 := PlaneMesh.new()
 	plane2.size = Vector2(1, 1)
 	blobs = Layer.new(blob_mat, plane2, 8)
-	for L in [blobs, bed, dust, fire, orbs]:
+	var water_mat := _mat(DUST, "puff", noise, 1)
+	water_mat.set_shader_parameter("grade", 0.0)
+	water = Layer.new(water_mat, QuadMesh.new(), 2400)
+	var crystal_mat := _mat(DUST, "shard", noise, 1)
+	crystal_mat.set_shader_parameter("grade", 0.0)
+	crystals = Layer.new(crystal_mat, QuadMesh.new(), 400)
+	for L in [blobs, bed, dust, fire, orbs, water, crystals]:
 		add_child(L.node)
+	hydra.setup(self, s)
+	add_child(hydra)
 
 func _mat(shader: Shader, image: String, noise: Texture2D, priority: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -149,19 +160,26 @@ func ramp(el: int) -> Array:
 func update(dt: float) -> void:
 	time += dt
 	_view = U.view_rect(sim.hero.x, sim.hero.y, -VIEW_PAD)
-	for L in [fire, dust, bed, orbs, blobs]:
+	for L in [fire, dust, bed, orbs, blobs, water, crystals]:
 		L.begin()
 	for f in figures.values():
 		f.begin()
+	hydra.begin()
 	for b in sim.bosses.list:
 		_boss(b)
 	for z in sim.hazards.list:
-		if int(z["owner"]) != 0 and not (String(z["shape"]) in ["tower", "gaze", "mark"]):
+		# the hydra's blocks have no matter of their own: its bodies in hyd.fx are their picture
+		if int(z["owner"]) != 0 and not (String(z["shape"]) in ["tower", "gaze", "mark"]) and not String(z["kind"]).begins_with("hydra_"):
 			_matter(z)
-	for L in [fire, dust, bed, orbs, blobs]:
+	for L in [fire, dust, bed, orbs, blobs, water, crystals]:
 		L.end()
 	for f in figures.values():
 		f.end()
+	hydra.end()
+
+## The target of the camera: the heroine, or while the hydra lives the point south of its pool.
+func focus(p: Vector3, dt: float) -> Vector3:
+	return hydra.focus(p, dt)
 
 # ---------------------------------------------------------------- the figure
 
@@ -169,6 +187,9 @@ func _boss(b: Dictionary) -> void:
 	var H := sim.horde
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
+	if def.id == "hydra":
+		hydra.draw(b)
+		return
 	var fig := _figure(def.id)
 	var pose := _pose(b, fig)
 	var flash := 0.0

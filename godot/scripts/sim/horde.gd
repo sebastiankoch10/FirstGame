@@ -373,6 +373,8 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	last_actual = 0.0
 	if hp[i] <= 0.0 or amount <= 0.0:
 		return 0.0
+	if flags[i] & F_BOSS != 0 and sim.bosses.shielded(sim, ids[i]):
+		return 0.0                             # the hydra from outside its arena (dult_untargetable)
 	var elite := flags[i] & F_ELITE != 0
 	var tough := flags[i] & (F_ELITE | F_BOSS) != 0   # elites and bosses take no stagger and no guard
 	var factor := 1.0
