@@ -25,10 +25,26 @@ const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const TOWER_COL := Color(1.0, 0.82, 0.35)      # a tower to stand in shows in gold, whatever its element
 const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
 const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9), "chest": Color(1.0, 0.8, 0.38)}
+## The Arkanistin and her fox: painted at the resolution of the screen like the horde, their pictures on several atlas
+## pages (import_assets.py, FigurePages).
+const ARCANIST := ["arcanist_a", "arcanist_b", "arcanist_c", "arcanist_d", "arcanist_e", "arcanist_f"]
+const FOX := ["fox_a", "fox_b"]
+## The drawn direction of each of the eight facings of a figure of five directions (the right side is mirrored).
+const DRAWN5 := ["left", "up_left", "up", "up_left", "left", "down_left", "down", "down_left"]
+## Her run and her fox's follow the ground covered (K77, step_sync): one cycle in world units, the picture where a
+## new run starts, and per drawn direction the shift (image pixels) that keeps the body of each picture in place.
+const ARC_RUN_LEN := 99.15        # 198.29 image pixels at half size
+const ARC_RUN_P0 := 0.875
+const ARC_RUN_OX := {"down": [-5, -3, 2, 0, 1, -2, 4, 1], "down_left": [-24, -7, -6, 33, -9, -5, -8, 26], "left": [0, -6, 24, -51, 9, -1, 25, -7],
+	"up": [-3, 5, 4, -9, -2, 3, 2, 1], "up_left": [-5, -5, 27, -1, -13, -15, 22, -10]}
+const FOX_RUN_OX := {"down": [-2, -2, 0, 3, 0, 2, 1, -1], "down_left": [-8, 0, -1, -11, -2, 7, 16, -3], "left": [2, 24, 12, -30, 20, -12, 11, -29],
+	"up": [-1, -6, -7, -6, -5, 16, 2, 8], "up_left": [11, 13, 2, -8, 5, -12, -13, 2]}
 
 var sim: Sim
-var hero_batch := FigureBatch.new()
-var hero_ghost := FigureBatch.new()      # her figure and a pale line where enemies or walls cover her
+var hero_batch := FigurePages.new()
+var hero_ghost := FigurePages.new()      # her figure and a pale line where enemies or walls cover her
+var fox_batch := FigurePages.new()       # the Arkanistin's fox
+var mage := false                        # she is the Arkanistin
 var batches: Array = []           # one per enemy kind
 var tables: Array = []            # per kind: pose cells by action and facing
 var blobs := MultiMeshInstance3D.new()
@@ -52,6 +68,8 @@ var land_t := 0.0
 var _step_at := 0.0
 var _trail_t := 0.0
 var _was_air := false
+var _run0 := 0.0                  # how far she had walked when her run began
+var _was_run := false
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -63,7 +81,13 @@ func setup(s: Sim) -> void:
 	water_mat = water.mesh.surface_get_material(0)
 	for i in 12:
 		ripples.append(Vector4(0, 0, -100, 0))
-	hero_batch.setup("samurai", 10)
+	mage = sim.hero.klass == "mage"
+	if mage:
+		hero_batch.setup(ARCANIST, 10, FigureBatch.PAINTED, 0.5)
+		fox_batch.setup(FOX, 1, FigureBatch.PAINTED, 0.5)
+		add_child(fox_batch)
+	else:
+		hero_batch.setup(["samurai"], 10)
 	for k in HORDE_FIGURE.size():
 		var b := FigureBatch.new()
 		b.setup(HORDE_FIGURE[k], KIND_CAP[k], FigureBatch.PAINTED, 0.5)
@@ -71,7 +95,7 @@ func setup(s: Sim) -> void:
 		tables.append(b.table(ACTIONS))
 		add_child(b)
 	add_child(hero_batch)
-	hero_ghost.setup("samurai", 1, FigureBatch.GHOST)
+	hero_ghost.setup(ARCANIST if mage else ["samurai"], 1, FigureBatch.GHOST, 0.5 if mage else 1.0)
 	add_child(hero_ghost)
 	blobs.multimesh = _flat_multimesh(BLOB, 360, -2, false)
 	add_child(blobs)
@@ -204,6 +228,8 @@ func _hero(dt: float) -> int:
 	var c: Array
 	var frame := 0
 	var flip := false
+	var step_ox := 0.0
+	var running := false
 	var air := hero.airborne()
 	if _was_air and not air:
 		land_t = 0.12
@@ -240,21 +266,31 @@ func _hero(dt: float) -> int:
 		c = hero_batch.cells("landing", d8)
 		frame = c[0] + clampi(int((1.0 - land_t / 0.12) * c[1]), 0, int(c[1]) - 1)
 		flip = c[2]
-	elif hero.attack_timer > 0 and H.on:
-		# all nine hits are pictures of her own figure; the held pose of the finale is its third picture
+	elif hero.attack_timer > 0 and (H.on or mage):
+		# all nine hits are pictures of her own figure; the held pose of the finale is its third picture; the
+		# Arkanistin raises her staff until the release (Arcane.pose_frame)
 		c = hero_batch.cells("hit%d" % hero.attack_sheet, U.dir8(hero.attack_direction))
-		frame = c[0] + clampi(H.pose_frame(), 0, int(c[1]) - 1)
+		frame = c[0] + clampi(sim.arcane.pose_frame(hero) if mage else H.pose_frame(), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.moving:
 		c = hero_batch.cells("run", d8)
-		frame = c[0] + int(hero.travel / 14.0) % int(c[1])
+		running = true
+		if mage:
+			if not _was_run:
+				_run0 = hero.travel
+			var fi := int(fposmod((hero.travel - _run0) / ARC_RUN_LEN + ARC_RUN_P0, 1.0) * int(c[1])) % int(c[1])
+			frame = c[0] + fi
+			step_ox = float(ARC_RUN_OX[DRAWN5[d8]][fi]) * 0.5 * (-1.0 if c[2] else 1.0)
+		else:
+			frame = c[0] + int(hero.travel / 14.0) % int(c[1])
 		flip = c[2]
 	else:
 		c = hero_batch.cells("idle", d8)
 		frame = c[0] + int(time * 4.0) % int(c[1])
 		flip = c[2]
+	_was_run = running
 	var hh := map.floor_h(hero.x, hero.y)
-	var pos := U.to3(hero.x, hero.y, hh)
+	var pos := U.to3(hero.x + step_ox, hero.y, hh)
 	var tint := Color(1, 1, 1, 0)
 	if hero.hurt_blink > 0.0 and int(hero.hurt_blink * 12.5) % 2 == 1:
 		tint = Color(1.75, 0.5, 0.46, 0)            # the red blink after a hit
@@ -289,7 +325,29 @@ func _hero(dt: float) -> int:
 	var shrink := 1.0 - 0.45 * clampf(hero.jump_height / Hero.JUMP_HEIGHT, 0.0, 1.0)
 	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(0.62 * shrink, 1, 0.3 * shrink)), U.to3(hero.x, hero.y, hh + 1.2)))
 	mm.set_instance_color(0, Color(1, 1, 1, shrink))
+	if mage:
+		return _fox(1)
 	return 1
+
+## The Arkanistin's fox (Fox): its pose, its run in step with the ground, its leap and its shadow (blob nb).
+func _fox(nb: int) -> int:
+	var F: Fox = sim.arcane.fox
+	var q: Array = F.pose()
+	var d8 := U.dir8(F.face)
+	var c: Array = fox_batch.cells(q[0], d8)
+	var fi := clampi(int(q[1]), 0, int(c[1]) - 1)
+	var ox := 0.0
+	if q[0] == "run":
+		ox = float(FOX_RUN_OX[DRAWN5[d8]][fi % 8]) * 0.5 * (-1.0 if c[2] else 1.0)
+	var fh := sim.map.floor_h(F.x, F.y)
+	fox_batch.begin()
+	fox_batch.add(U.to3(F.x + ox, F.y, fh), int(c[0]) + fi, c[2], 0.0, F.z, Color(1, 1, 1, 0), 0.0, fh <= 0.0 and F.z <= 0.0)
+	fox_batch.end()
+	var shrink := 1.0 - 0.4 * clampf(F.z / Fox.LEAP_H, 0.0, 1.0)
+	var mm := blobs.multimesh
+	mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(0.4 * shrink, 1, 0.18 * shrink)), U.to3(F.x - 2.0, F.y + 2.0, fh + 1.2)))
+	mm.set_instance_color(nb, Color(1, 1, 1, 0.8 * shrink))
+	return nb + 1
 
 # ---------------------------------------------------------------- the horde
 

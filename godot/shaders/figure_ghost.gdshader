@@ -16,6 +16,7 @@ uniform vec4 line_color : source_color = vec4(0.62, 0.9, 1.0, 1.0);
 uniform float line_gain = 1.7;        // above the glow threshold: the line shines a little
 uniform float fill = 0.62;         // how strongly the shape covers what stands in front of her
 uniform float plain = 1.0;         // 1: one pale colour (the silhouette); 0 would show her own colours, fill 0 the line alone
+uniform float line_px = 1.0;       // width of the line in image pixels: 2 on a painted figure, so it is as wide on the screen
 
 varying vec2 v_uv;
 varying vec2 v_cell0;
@@ -43,7 +44,7 @@ void fragment() {
 	vec4 c = texture(atlas, v_uv);
 	if (c.a < 0.5) {
 		// the line: an empty pixel next to a painted one of the same cell
-		vec2 px = 1.0 / (grid * cell);
+		vec2 px = line_px / (grid * cell);
 		vec2 lo = v_cell0 + px * 0.5;
 		vec2 hi = v_cell0 + 1.0 / grid - px * 0.5;
 		float near = texture(atlas, clamp(v_uv + vec2(px.x, 0.0), lo, hi)).a + texture(atlas, clamp(v_uv - vec2(px.x, 0.0), lo, hi)).a

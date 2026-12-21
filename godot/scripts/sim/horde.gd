@@ -371,8 +371,10 @@ func look(hero_x: float, hero_y: float) -> void:
 # ---------------------------------------------------------------- damage
 
 ## Damage to enemy i (apply_attack_damage, hit_reaction). kind: 0 blade, else element + 1 (1 fire, 2 ice, ...). dir: direction the blow travels in.
-## weapon: a hit of the Samurai's blade (every one of them is heavy and staggers). Returns what reached its life.
-func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = false) -> float:
+## weapon: a hit of her weapon (the Samurai's blade, the Arkanistin's staff). Returns what reached its life.
+## stagger: a weapon hit staggers in place (every blow of the Samurai; of the Arkanistin only the finishing spells 3,
+## 6 and 9, hit_is_heavy).
+func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = false, stagger: bool = true) -> float:
 	last_actual = 0.0
 	if hp[i] <= 0.0 or amount <= 0.0:
 		return 0.0
@@ -414,7 +416,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	last_kind[i] = kd
 	sim.damage_dealt += dealt
 	# hit reaction: a heavy hit staggers in place, the picture stops and twitches along the blow
-	if not tough and weapon and stun_lockout[i] <= 0.0:
+	if not tough and weapon and stagger and stun_lockout[i] <= 0.0:
 		hit_stun[i] = STUN
 		stun_lockout[i] = STUN_LOCKOUT
 	trail_hold[i] = 0.3

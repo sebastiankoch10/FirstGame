@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 4 Teil 1: Arkanistin mit Fuchs
+- Neu: `godot/scripts/sim/arcane.gd` (neun Zauber nach `class_weapon_auto_step` und `class_effects_step` der Vorlage, Folge, Freischalten nach Stufe 5/10 bis zum Talentnetz), `fox.gd` (Fuchs nur im Bild), `godot/scripts/view/figure_pages.gd` (Figur auf mehreren Atlanten), `godot/tests/mage_tests.gd`; Figuren `arcanist_a`–`_f`, `fox_a`, `fox_b` (BPTC) und Klänge `w_mage_*`.
+- Geändert: `hero.gd` (Klassen), `sim.gd` (`set_class`), `heavy.gd`, `horde.gd` (Taumeln nur beim Schluss einer Folge), `main.gd` (`class=mage`), `world_view.gd`, `figure_batch.gd`, `figure_ghost.gdshader` (Linie gleich breit), `fx.gd`, `fx_abilities.gd`, `hud.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
+- Godot-Tests 1183 PASS, 0 FAIL, Import PASS; `visual-qa` gelaufen (Rest in [[Bugs & Ideen]] „K81 Godot, Arkanistin“); GameMaker-Suiten NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 13: Bossplatz und Boss-Testmodus
 - Bossplatz: Miniboss der Minute 25 wartet im Saal und erscheint 2,5 s nach ihrem Eintritt, der Endboss erwacht dort ab Minute 30; `time=` lässt frühere Bossplätze als besiegt gelten. Boss-Testmodus: Testcharakter der Minute, Tasten F1–F7 und F10–F12, Testblock oben links, Körperkreise (`bodies`).
 - Geändert: `bosses.gd`, `boss_def.gd`, `boss_mini.gd`, `sim.gd`, `hero.gd`, `main.gd`, `hud.gd`, `overlay.gd`, `fx.gd`, `boss_tests.gd`, `mini_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
@@ -135,13 +140,3 @@ updated: 2026-12-21
 - `godot/scripts/sim/forms/form_nova.gd` neu geschrieben (Frostnova unverändert, dazu die sieben eigenen Fassungen), neu `form_regen.gd`, `form_flaeche.gd`, `form_wirbel.gd` nach den GameMaker-Skripten; `form.gd` mit `hh`, `add_picture`; `horde.gd` mit `died`; `heavy.gd` zählt Schlusshiebe (`finishes`, Klingenwirbel); `abilities.gd` kennt die neuen Formen.
 - Bild: `fx_abilities.gd` mit Speichen, Ringen, Lichtpunkten, Flammensäule am Geschoss und den Ereignissen `ab_drop`, `ab_pulse`, `ab_arcs`, `ab_zap`, `ab_quake`.
 - Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 391 PASS, Import PASS; Bilder aller 32 selbst durchgesehen (schwache in [[Bugs & Ideen]]); `visual-qa` und ganzer Lauf NOT RUN.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 4 und 5: Formen Strahl und Kette in allen acht Fassungen
-- Neu `godot/scripts/sim/forms/form_strahl.gd` nach `scripts/form_strahl` (mit Frostlanze 123 aus `scripts/spell`), `form_kette.gd` neu geschrieben (Kettenblitz unverändert, dazu die sieben eigenen Fassungen); `form.gd` mit `seg`, `way`; `horde.gd` mit Fluch und `fallen`.
-- Bild: `fx_abilities.gd` mit Strecken (`ab_line` in sechs Stilen), Brandstreifen, Erdriss, Lichtzeichen, bleibenden Strichen („links“) und den Eiswänden der Kältebrücke.
-- Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 332 PASS, Import PASS; Bilder aller 16 selbst durchgesehen (schwache in [[Bugs & Ideen]]); `visual-qa` und ganzer Lauf NOT RUN.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 3: Form Fächer in allen acht Fassungen
-- Neu `godot/scripts/sim/forms/form_faecher.gd` nach `scripts/form_faecher` (Klingenfächer, Glutodem, Kristallfächer, Blitzschere, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen), eingehängt in `abilities.gd`.
-- Bild: `fx_abilities.gd` mit Feuerkegel (`ab_breath`, Partikelart `breath`), Blitzklingen („blades“), Zuschnappen, Krallenrissen, Lichtsäulen; Steine fliegen mit Höhe, kleine Salven dämpfen ihr Licht. Modellregel des Nutzers in [[HANDOFF]] und im Memory.
-- Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 303 PASS, Import PASS; Bilder aller acht im Hintergrund selbst durchgesehen; `visual-qa` (am Ende von Paket 2) und ganzer Lauf NOT RUN.

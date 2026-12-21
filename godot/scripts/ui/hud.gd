@@ -210,10 +210,11 @@ func _banner() -> void:
 		Ui.text(self, Ui.serif_b() if big else Ui.cond_b(), W * 0.5, y, e["text"], size, Color(Color("FBEAB8") if big else Color("FFB38A"), a), 1, 0.9)
 
 ## The hits of the combo as slanted bars: done ones gold, the running one bright and lifted, red for a moment when
-## damage set the combo back. The charges sit in the gaps between the combos.
+## damage set the combo back. The charges sit in the gaps between the combos. The Arkanistin's spells show the same
+## way, without charges.
 func _combo() -> void:
-	var hv := sim.heavy
-	var n := hv.unlocked()
+	var hv = sim.arcane if sim.arcane.enabled else sim.heavy
+	var n: int = hv.unlocked()
 	@warning_ignore("integer_division")
 	var groups := n / 3
 	var sw := 34.0
@@ -221,19 +222,19 @@ func _combo() -> void:
 	var bg := 40.0 if n >= 6 else gap
 	var hh := 8.0
 	var yy := PLATE_Y - 48.0
-	var k := hv.seq
+	var k: int = hv.seq
 	var flow := n >= 6 and k >= 4
 	var wide := n * sw + (n - 1) * gap + (groups - 1) * (bg - gap)
 	var bx := W * 0.5 - wide * 0.5
-	var broken := hv.seq_broken_at > 0.0 and sim.time - hv.seq_broken_at < 0.8
-	for b in range(1, groups):
+	var broken: bool = hv.seq_broken_at > 0.0 and sim.time - hv.seq_broken_at < 0.8
+	for b in range(1, groups if hv.has_charge() else 1):
 		# the charge points in the gap after combo b: charges c0 + 1 .. c0 + cnt
 		var c0 := 0 if b == 1 else 2
 		var cnt := 2 if b == 1 else 1
 		var gx := bx + 3 * b * (sw + gap) + (b - 1) * (bg - gap) - gap + bg * 0.5
-		var ready := hv.charge >= c0 + cnt
+		var ready: bool = hv.charge >= c0 + cnt
 		for j in cnt:
-			var on := c0 + j < hv.charge
+			var on: bool = c0 + j < hv.charge
 			var name := "charge_2" if on and ready else ("charge_1" if on else "charge_0")
 			var pop := 1.0 + (0.5 * charge_pop / 0.35 if on and c0 + j == hv.charge - 1 else 0.0)
 			var t := Ui.tex(name)

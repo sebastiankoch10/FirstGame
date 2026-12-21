@@ -53,6 +53,8 @@ func _material(actor: String, shader: Shader) -> ShaderMaterial:
 	mat.set_shader_parameter("grid", Vector2(meta["cols"], meta["rows"]))
 	if shader != GHOST:
 		mat.set_shader_parameter("texels", 1.0 / art)
+	else:
+		mat.set_shader_parameter("line_px", 1.0 / art)
 	return mat
 
 ## Atlas cell of an action seen from one of the eight facings: [first frame, frame count, mirrored].

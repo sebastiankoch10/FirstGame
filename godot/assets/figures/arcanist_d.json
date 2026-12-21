@@ -1,0 +1,81 @@
+{
+ "cell": [
+  195,
+  195
+ ],
+ "origin": [
+  105,
+  190
+ ],
+ "cols": 21,
+ "rows": 6,
+ "dirs": [
+  "down",
+  "down_left",
+  "left",
+  "up_left",
+  "up"
+ ],
+ "anims": {
+  "hit1_down": [
+   0,
+   8
+  ],
+  "hit1_down_left": [
+   8,
+   8
+  ],
+  "hit1_left": [
+   16,
+   8
+  ],
+  "hit1_up_left": [
+   24,
+   8
+  ],
+  "hit1_up": [
+   32,
+   8
+  ],
+  "hit2_down": [
+   40,
+   8
+  ],
+  "hit2_down_left": [
+   48,
+   8
+  ],
+  "hit2_left": [
+   56,
+   8
+  ],
+  "hit2_up_left": [
+   64,
+   8
+  ],
+  "hit2_up": [
+   72,
+   8
+  ],
+  "hit3_down": [
+   80,
+   8
+  ],
+  "hit3_down_left": [
+   88,
+   8
+  ],
+  "hit3_left": [
+   96,
+   8
+  ],
+  "hit3_up_left": [
+   104,
+   8
+  ],
+  "hit3_up": [
+   112,
+   8
+  ]
+ }
+}

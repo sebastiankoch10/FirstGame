@@ -145,6 +145,8 @@ func handle(e: Dictionary) -> void:
 				bend(_fig(e["x"], e["y"], 14.0), float(e["r"]) / U.UNITS_PER_M, 0.5, float(e["dur"]) / 60.0)
 				flash(_fig(e["x"], e["y"], 30.0), STEEL, 6.0, 9.0, 0.3)
 				world.ripple(e["x"], e["y"], 0.8)
+		"ar_cast", "ar_release", "ar_land", "ar_bolt_hit":
+			_arcane(e)
 		"circle_hit":
 			if enabled and crowd("circle") < 6:
 				burst("steel", _fig(e["x"], e["y"], 20.0), 0.4, U.pdir(sim.hero.x, sim.hero.y, e["x"], e["y"]))
@@ -641,6 +643,80 @@ func _swing(e: Dictionary) -> void:
 		world.ripple(e["x"], e["y"], 1.0)
 	else:
 		arc(e, STEEL, 2.6, 0.13, 0.5, 0.1)
+
+## The Arkanistin's spells (Arcane). Their light is the steel of a hit without an element (heavy_ramp_el(-1)), a
+## pale star light; their picture keeps to the language of all own effects: a small hot core and the light on the
+## ground, no ring lines (the falling star and the bolts in flight show as shots: FxAbilities). Sounds as fg_sfx
+## mage_*: bolt, sickle (bolt and light), glyph (nova), star (light), the blast of a star (nova and dark hit).
+func _arcane(e: Dictionary) -> void:
+	var S: Dictionary = abilities.look(-1)
+	var core: Color = S["core"]
+	var light: Color = S["light"]
+	var k: int = e.get("k", 1)
+	match e["t"]:
+		"ar_cast":
+			if enabled:
+				glow(_fig(e["x"] + U.ldx(14.0, e["dir"]), e["y"] + U.ldy(14.0, e["dir"]), 44.0), light, 1.6, 0.06, 0.22, 0.25)
+		"ar_release":
+			var at := _fig(e["x"] + U.ldx(16.0, e["dir"]), e["y"] + U.ldy(16.0, e["dir"]), 40.0)
+			match k:
+				1, 5:
+					audio.play("w_mage_bolt", 0.8)
+				2, 7:
+					audio.play("w_mage_bolt", 0.7)
+					audio.play("e_light_cast", 0.6)
+				3:
+					audio.play("w_mage_nova", 0.7)
+				_:
+					audio.play("e_light_cast", 0.8)
+			if not enabled:
+				return
+			# a small hot point at the tip of the staff; its light must not wash out her figure
+			glow(at, core, 2.4, 0.08, 0.3, 0.12)
+			flash(at, light, 1.2, 3.0, 0.14)
+			match k:
+				2, 7:
+					# the sickle: a ribbon of light sweeps the sector (hb_swing 60, six steps; the lance the other way round)
+					arc({"x": e["x"], "y": e["y"], "dir": e["dir"], "from": 1.0 if k == 7 else -1.0, "to": -1.0 if k == 7 else 1.0, "span": 60.0,
+						"r": e["r"], "stab": false, "secs": 0.1, "k": k}, light, 3.2 if k == 7 else 2.6, 0.16, 0.5, 0.14)
+				3:
+					# the glyph gathers under the target until it strikes
+					wash(e["tx"], e["ty"], e["r"] * 0.15, e["r"], 0.3, light, 0.9, 0.18, 0.45, 0.1)
+					glow(_fig(e["tx"], e["ty"], 6.0), light, 2.0, 0.3, 0.9, 0.3)
+		"ar_land":
+			var x: float = e["x"]
+			var y: float = e["y"]
+			var r: float = e["r"]
+			var what: String = e["kind"]
+			if what == "arc":
+				return
+			var big := what == "star" or what == "nova"
+			if big or what == "nova2":
+				audio.play("w_mage_nova", 0.9 if k == 9 else 0.75)
+				audio.play("e_dark_hit", 0.5)
+			rig.add_trauma(0.4 if k == 9 else (0.22 if big else 0.12))
+			if not enabled:
+				return
+			var p := _fig(x, y, 10.0)
+			var heat := 1.0 if k == 9 else (0.8 if big else 0.6)
+			flash(p + Vector3(0, 0.4, 0), light, 6.0 * heat, minf(14.0, r / U.UNITS_PER_M * 2.4), 0.22)
+			glow(p, core, 3.6 * heat, 0.2, minf(2.6, r / U.UNITS_PER_M * 1.1), 0.16)
+			wash(x, y, r * 0.2, r, 0.22, light, 1.4 * heat, 0.22, 0.3, 0.25)
+			burst(S["spark"], _fig(x, y, 6.0), 0.9 * heat)
+			burst(S["grain"], _fig(x, y, 4.0), 0.7 * heat)
+			abilities.ground(S, x, y, minf(3.5, r / U.UNITS_PER_M * 1.2), heat)
+			if what == "nova":
+				# the nova pulls the horde together until its second blast
+				glow(_fig(x, y, 12.0), light, 2.2, minf(3.6, r * 1.3 / U.UNITS_PER_M), 0.3, 0.32)
+			if k == 9 and what == "star":
+				bend(p, r / U.UNITS_PER_M * 1.2, 0.7, 0.24)
+		"ar_bolt_hit":
+			audio.play("w_mage_hit", 0.55)
+			if enabled and crowd("ar_bolt") < 6:
+				var hp := _fig(e["x"], e["y"], 20.0)
+				burst(S["spark"], hp, 0.45, e["dir"])
+				glow(hp, core, 3.0, 0.1, 0.4, 0.1)
+				flash(hp, light, 2.0, 3.0, 0.12)
 
 ## A blade bites an enemy. The finisher that closes a combo is a big hit: the air bends once.
 func _bite(e: Dictionary) -> void:

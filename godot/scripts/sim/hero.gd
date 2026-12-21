@@ -1,11 +1,14 @@
 class_name Hero
 extends RefCounted
-## The classic Samurai: values, movement and the way she takes damage as in GameMaker (reset_round, movement_config,
-## movement_step, player_contact, player_receive_damage, level_growth).
+## The hero: values, movement and the way she takes damage as in GameMaker (reset_round, movement_config,
+## movement_step, player_contact, player_receive_damage, level_growth). The class sets life, pace and power
+## (set_class); everything else is the same for the Samurai and the Arkanistin.
 
-const MOVE_SPEED := 3.4           # world units per step
+const MOVE_SPEED := 3.4           # world units per step (the Samurai's; move_speed holds her class's)
 const MAX_HP := 104.0
 const POWER := 2.0
+## life, pace (world units per step) and power of each class (ObjectPlayer Create: "Samurai", "Mage")
+const CLASSES := {"samurai": [104.0, 3.4, 2.0], "mage": [70.0, 2.8, 4.0]}
 const BODY_R := 10.0
 const PICKUP_R := 96.0
 const CORE_H := 34.0              # her core for flying attacks lies this far above the feet
@@ -43,6 +46,10 @@ const GROW_HASTE := 0.003
 
 enum {GROUNDED, RISING, FALLING, DIVING, SLIDING}
 
+var klass := "samurai"
+var base_hp := MAX_HP
+var move_speed := MOVE_SPEED
+var base_power := POWER
 var x := 0.0
 var y := 0.0
 var hp := MAX_HP
@@ -93,6 +100,18 @@ var root_time := 0.0
 var poison_time := 0.0
 var poison_dps := 0.0
 var poison_tick := 0.0
+
+## Takes the values of a class ("samurai" or "mage") at the start of a run.
+func set_class(name: String) -> void:
+	var c: Array = CLASSES[name]
+	klass = name
+	base_hp = c[0]
+	move_speed = c[1]
+	base_power = c[2]
+	max_hp = base_hp
+	hp = base_hp
+	hp_trail = base_hp
+	power = base_power
 
 func airborne() -> bool:
 	return motion == RISING or motion == FALLING or motion == DIVING
@@ -164,7 +183,7 @@ func step(sim, inp: Dictionary) -> void:
 			mobility_cooldown = maxf(mobility_cooldown, LANDING_RECOVERY)
 	elif motion == GROUNDED:
 		if moving:
-			var amount := MOVE_SPEED * mk * clampf(inp.get("amount", 1.0), 0.0, 1.0)
+			var amount := move_speed * mk * clampf(inp.get("amount", 1.0), 0.0, 1.0)
 			if root_time > 0.0:
 				amount *= Hazards.ROOT_PACE
 			x += U.ldx(amount, dir)
@@ -175,7 +194,7 @@ func step(sim, inp: Dictionary) -> void:
 		jump_time += dt
 		if moving:
 			jump_direction = dir
-		var leap := MOVE_SPEED * mk * 1.25
+		var leap := move_speed * mk * 1.25
 		x += U.ldx(leap, jump_direction)
 		y += U.ldy(leap, jump_direction)
 		var p := clampf(jump_time / JUMP_DURATION, 0.0, 1.0)
@@ -197,8 +216,8 @@ func step(sim, inp: Dictionary) -> void:
 			sim.emit({"t": "land", "x": x, "y": y})
 	elif motion == DIVING:
 		dive_time += dt
-		x += U.ldx(MOVE_SPEED * mk * 1.5, dive_direction)
-		y += U.ldy(MOVE_SPEED * mk * 1.5, dive_direction)
+		x += U.ldx(move_speed * mk * 1.5, dive_direction)
+		y += U.ldy(move_speed * mk * 1.5, dive_direction)
 		jump_height = lerpf(dive_start_height, 0.0, clampf(dive_time / DIVE_DURATION, 0.0, 1.0))
 		if dive_time >= DIVE_DURATION:
 			jump_height = 0.0
@@ -311,6 +330,7 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 	sim.abilities.after_hit(sim)                              # the heal of a broken life shield (pv3_after_damage)
 	if taken > 0.0:                                           # a hit the shield took whole is no hit taken
 		sim.heavy.seq_break(sim.time)
+		sim.arcane.seq_break(sim.time)
 		sim.hits_taken += 1
 		sim.last_hurt = src
 	hurt_blink = HURT_BLINK
@@ -327,9 +347,9 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 ## Every level raises the base values a little (apply_passives, level_growth); more life also heals by the gain.
 func apply_level(level: int) -> void:
 	var n := maxi(0, level - 1)
-	power = POWER + n * GROW_POWER
+	power = base_power + n * GROW_POWER
 	haste = n * GROW_HASTE
-	var new_max := MAX_HP + float(U.gm_round(n * GROW_HP))
+	var new_max := base_hp + float(U.gm_round(n * GROW_HP))
 	if new_max > max_hp:
 		hp = minf(new_max, hp + (new_max - max_hp))
 	max_hp = new_max

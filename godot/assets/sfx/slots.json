@@ -354,5 +354,18 @@
  ],
  "w_crossbow": [
   "w_crossbow_1.wav"
+ ],
+ "w_mage_bolt": [
+  "w_mage_bolt_1.wav",
+  "w_mage_bolt_2.wav",
+  "w_mage_bolt_3.wav"
+ ],
+ "w_mage_nova": [
+  "w_mage_nova_1.wav",
+  "w_mage_nova_2.wav"
+ ],
+ "w_mage_hit": [
+  "w_mage_hit_1.wav",
+  "w_mage_hit_2.wav"
  ]
 }

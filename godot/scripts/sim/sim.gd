@@ -18,6 +18,7 @@ var nav: Nav
 var hero := Hero.new()
 var horde := Horde.new()
 var heavy := Heavy.new()
+var arcane := Arcane.new()        # the Arkanistin's spells (her class)
 var abilities := Abilities.new()
 var shots := Shots.new()
 var hazards := Hazards.new()
@@ -119,6 +120,7 @@ func step(inp: Dictionary) -> void:
 		nav.step(hero.x, hero.y)
 		bosses.step(self)
 		heavy.step(self)
+		arcane.step(self)
 		abilities.step(self)
 		reactions.step(self)
 		horde.step(self)
@@ -136,13 +138,19 @@ func step(inp: Dictionary) -> void:
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self)],
-		["heavy", func(): heavy.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
+		["heavy", func(): heavy.step(self); arcane.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self); elements.step(self)]]
 	for p in parts:
 		var t0 := Time.get_ticks_usec()
 		(p[1] as Callable).call()
 		prof[p[0]] = int(prof.get(p[0], 0)) + Time.get_ticks_usec() - t0
+
+## Her class for the run: "samurai" (heavy hits) or "mage" (the Arkanistin's spells and her fox).
+func set_class(name: String) -> void:
+	hero.set_class(name)
+	heavy.enabled = name == "samurai"
+	arcane.enabled = name == "mage"
 
 ## Her life ran out (run_lives): with a life left the run stops at the window, with none it is over.
 func hero_fell() -> void:

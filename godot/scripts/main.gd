@@ -1,6 +1,7 @@
 extends Node3D
 ## Entry of the game (state: package 1, a whole run in the Versunkener Tempel).
-## Options after "--" on the command line: demo (she plays by herself), nofx (no own effects), seed=N,
+## Options after "--" on the command line: class=mage (the Arkanistin with her fox; without it the Samurai), demo (she
+## plays by herself), nofx (no own effects), seed=N,
 ## at=x,y (start, metres), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
 ## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings),
 ## shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D frames_width=W,
@@ -56,6 +57,7 @@ func _ready() -> void:
 	if opt.has("background"):
 		get_window().position = Vector2i(0, 20000)        # far below every screen (Godot keeps a start position on a screen)
 	sim = Sim.new(STAGE, int(opt.get("seed", "1")))
+	sim.set_class("mage" if String(opt.get("class", "")).to_lower() in ["mage", "arkanistin", "arcanist"] else "samurai")
 	if opt.has("frames_on"):
 		_on_events = Array(String(opt["frames_on"]).split(","))
 		_takes_left = int(opt.get("frames_takes", "1"))

@@ -1,6 +1,7 @@
 """Takes over figures, world parts and sounds of the GameMaker project into the Godot version (K81).
 
     python tests/tools/godot/import_assets.py [figures] [world] [sfx] [ui] [hydra]     (no argument: all five)
+    python tests/tools/godot/import_assets.py figures=arcanist,fox                     (only these figures)
 
 Sources are the finished GameMaker resources (sprites/, sounds/, datafiles/fonts) and the world sources of the sunken
 temple (FirstGame_ArtPack/world3d/level2); the hydra comes from the renders of its Blender model (build_hydra.py, run
@@ -91,7 +92,26 @@ ACTORS = {
     "sentinel": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 116.0, "ref_height": 330.0, "mini": "sentinel", "dirs": ["right"]},
     "warden": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 130.0, "ref_height": 330.0, "mini": "warden", "dirs": ["right"]},
     "thornkeeper": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 146.0, "ref_height": 330.0, "mini": "thornkeeper", "dirs": ["right"]},
+    # the Arkanistin (K81 package 4): the painted figure "Sternengaertnerin" of the 13.12. delivery (spr_alt_arcanist_*,
+    # tests/tools/art/import_alternates.py), already at the resolution of the screen (one image pixel is half a world
+    # pixel). Her 19 actions of eight pictures in five directions do not fit one atlas: six pages, each cut to the poses
+    # on it (godot/scripts/view/figure_pages.gd joins them), stored compressed in video memory (BPTC, "vram"); walk and
+    # turn are not taken over (the Godot hero runs or stands, like the Samurai).
+    "arcanist_a": {"prefix": "spr_alt_arcanist_", "actions": ["idle", "run", "hurt", "landing"], "dirs": DIRS5, "vram": True},
+    "arcanist_b": {"prefix": "spr_alt_arcanist_", "actions": ["jump", "fall", "dodge"], "dirs": DIRS5, "vram": True},
+    "arcanist_c": {"prefix": "spr_alt_arcanist_", "actions": ["dive", "slide", "death"], "dirs": DIRS5, "vram": True},
+    "arcanist_d": {"prefix": "spr_alt_arcanist_", "actions": ["hit1", "hit2", "hit3"], "dirs": DIRS5, "vram": True},
+    "arcanist_e": {"prefix": "spr_alt_arcanist_", "actions": ["hit4", "hit5", "hit6"], "dirs": DIRS5, "vram": True},
+    "arcanist_f": {"prefix": "spr_alt_arcanist_", "actions": ["hit7", "hit8", "hit9"], "dirs": DIRS5, "vram": True},
+    # her fox of the same delivery (spr_alt_fox_*): stands, runs, sits, flinches and has its own pose for each of her
+    # nine hits (fox_alt_pose); its leap and gesture of the older fox are not used by the new one
+    "fox_a": {"prefix": "spr_alt_fox_", "actions": ["idle", "run", "sit", "hurt"], "dirs": DIRS5, "vram": True},
+    "fox_b": {"prefix": "spr_alt_fox_", "actions": [f"hit{k}" for k in range(1, 10)], "dirs": DIRS5, "vram": True},
 }
+
+# import settings of an atlas stored compressed in video memory (ACTORS "vram"): BPTC keeps painted pictures whole at
+# a quarter of the memory; no mipmaps, as for every figure
+VRAM_PARAMS = {"compress/mode": "2", "compress/high_quality": "true", "mipmaps/generate": "false", "detect_3d/compress_to": "0"}
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.
 WORLD_RECT = (-43.0, -43.0, 43.0, 43.0)
@@ -113,7 +133,9 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
              "hydra_water", "hydra_bubble", "hydra_geyser", "hydra_hiss", "hydra_roar",
              "swamp_spit", "swamp_mud", "swamp_roots", "swamp_spores", "swamp_roar", "swamp_breath",
              # the cues of the court bosses (court_roster)
-             "w_bow_shot", "w_sword_swing", "w_arrow_hit", "w_crossbow"]
+             "w_bow_shot", "w_sword_swing", "w_arrow_hit", "w_crossbow",
+             # package 4: the Arkanistin's staff (fg_sfx mage_*: bolt, nova, hit)
+             "w_mage_bolt", "w_mage_nova", "w_mage_hit"]
 
 # pieces of the K75 interface kit (sprites/spr_uk_*) and the ability icons the HUD shows; every frame becomes a PNG
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
@@ -242,10 +264,28 @@ def pose_frames(spec):
     return frames, canvas, origin
 
 
-def import_figures():
+def _vram_import(png):
+    """Sets the import of an atlas to compressed video memory; Godot keeps these settings when it imports anew."""
+    path = png.with_name(png.name + ".import")
+    if not path.exists():
+        lines = ["[remap]", "", 'importer="texture"', 'type="CompressedTexture2D"', "", "[params]", ""]
+        lines += [f"{k}={v}" for k, v in VRAM_PARAMS.items()]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return
+    text = path.read_text(encoding="utf-8")
+    for k, v in VRAM_PARAMS.items():
+        text, n = re.subn(rf"^{re.escape(k)}=.*$", f"{k}={v}", text, flags=re.M)
+        if n == 0:
+            text = text.rstrip("\n") + f"\n{k}={v}\n"
+    path.write_text(text, encoding="utf-8")
+
+
+def import_figures(only=None):
     out = OUT / "figures"
     out.mkdir(parents=True, exist_ok=True)
     for actor, spec in ACTORS.items():
+        if only and not any(actor.startswith(o) for o in only):
+            continue
         cells, anims, cell, origin = [], {}, None, None
 
         def take(key, name):
@@ -295,6 +335,8 @@ def import_figures():
         atlas.save(out / f"{actor}.png")
         meta = {"cell": list(cell), "origin": list(origin), "cols": cols, "rows": rows, "dirs": spec["dirs"], "anims": anims}
         (out / f"{actor}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+        if spec.get("vram"):
+            _vram_import(out / f"{actor}.png")
         print(f"figures: {actor}: {len(cells)} cells of {cell[0]}x{cell[1]}, atlas {atlas.size[0]}x{atlas.size[1]}")
 
 
@@ -561,6 +603,9 @@ if __name__ == "__main__":
     if "figures" in what:
         import_figures()
         import_creatures()
+    for w in what:
+        if w.startswith("figures="):          # only some actors: figures=arcanist,fox (every actor whose name begins so)
+            import_figures(w.split("=", 1)[1].split(","))
     if "world" in what:
         import_world()
     if "sfx" in what:

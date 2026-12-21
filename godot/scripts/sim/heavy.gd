@@ -117,6 +117,8 @@ func blow_end() -> float:
 
 func step(sim) -> void:
 	var hero: Hero = sim.hero
+	if hero.klass != "samurai":
+		return                 # the Arkanistin's staff is Arcane: it counts down the cooldown itself
 	level = sim.progress.level
 	charge_flash = maxf(0.0, charge_flash - U.DT)
 	hero.weapon_cooldown = maxf(0.0, hero.weapon_cooldown - 1.0)
