@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 11: Maskenprozession
+- Neu: `godot/scripts/sim/bosses/boss_masks.gd` (leerer Mantel mit drei Masken, Trauerzug, Goldurteil, Klageschrei, Totenlied, Thronsaal, Echo, Klageband, Richterspruch, Dreiklang, vier Phasen, Totenmesse), `godot/tests/masks_tests.gd`, Figuren `godot/assets/figures/masks.*`, `masks_parts.*` (Pixelbilder der Vorlage, Zwischenfigur).
+- Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `shots.gd` (`FAM_DIRGE`), `boss_view.gd` (Masken über dem Mantel nach der führenden Stimme, Farbreihen Trauer und Maskengold, fallende Masken ohne Drehung, gefüllter Zielkreis `fill`, Farbe und Stärke der Säume `hem`), `world_view.gd`, `fx.gd`, `import_assets.py`, `run_tests.gd`, `ash_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
+- `visual-qa` gelaufen, nachgebessert (Tränen mit gefülltem Zielkreis, kräftigere rosa Säume der Klageringe, eigene karminrote Geschosse). Godot-Tests siehe HANDOFF, Import PASS; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 10: Aschebraut
 - Neu: `godot/scripts/sim/bosses/boss_ash.gd` (Tanzschritte mit Ascheschleppe auf dem Weg des Hofrahmens, Pirouette, Rosenwurf, Schleppe, Kohleregen, Glutkuss, Flammenband, vier Phasen, Aschenhochzeit), `godot/tests/ash_tests.gd`, Figuren `godot/assets/figures/ash.*`, `ash_parts.*` (gemalte Posen und Teile des Bestands).
 - Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `shots.gd` (`FAM_ROSE`), `boss_view.gd` (Schleier und kreisende Rosen, Tanzbilder, Schleppe `_cinder` mit Rändern, entzündete Rose, Säume ihrer Ringe, Farbreihe Asche), `world_view.gd`, `fx.gd`, `import_assets.py`, `run_tests.gd`, `grave_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
@@ -140,8 +145,3 @@ updated: 2026-12-21
 - Nutzer: „die anderen Skelettmobs [sehen] auch ok aus, mach die einfach auch hd bildschirmauflösend“. `tests/tools/godot/import_assets.py` (`board_frames`, `_resized`, `_bled`) schneidet Späher und Wache aus den gemalten Tafeln in doppelter Größe; `godot/assets/figures/skeleton_scout.*`, `skeleton_guard.*` neu, `skeleton_warrior.*` gelöscht (ungenutzt); `godot/scripts/view/world_view.gd` (ganze Horde gemalt, `HORDE_BLADE` statt `HORDE_PAINTED`), `fx.gd`, `figure_batch.gd`.
 - [[DECISIONS]], [[Kampf & Begegnungen]] „Normale Gegner der Godot-Fassung“, [[Godot-Fassung]], [[Bugs & Ideen]] (Heldin einzige Pixelfigur), [[HANDOFF]].
 - Tests: Godot-Logik 263 PASS, Import PASS, `docs` PASS; eine Aufnahme aus Minute 7 selbst durchgesehen (Größe wie vorher, Kanten sauber); `visual-qa` einmal für beide Figurenänderungen des Tages: Skelette ohne Pixelraster, Kanten sauber, Stand und Größe plausibel (PASS); die dunklen Wachen heben sich im dunklen Wasserhof im Gedränge nur mäßig ab (Risiko, notiert); Samurai in allen 140 Ausschnitten die normale Figur (PASS; das gemeldete Rot ist ihr Trefferblinken). Bewegung und ganzer Lauf NOT RUN.
-
-### 2026-12-21 · Claude · K81 Godot: Samurai schlägt alle neun Hiebe mit ihrer normalen Figur
-- Nutzer: beim aufgeladenen neunten Hieb „kommt da eine ganz andere Samurai … der normale Sprite soll einfach wie vorher die Drehung machen“. Die Tafeln `combo4` bis `combo10` (Codex 19.12.) sind aus dem Bestand; `godot/scripts/view/world_view.gd` zeigt für jeden Hieb `hit<Bild>` ihrer Figur, `tests/tools/godot/import_assets.py` übernimmt `hit4`, `hit6` bis `hit9`, `godot/assets/figures/samurai.*` neu, `figure_batch.gd` (Kommentar).
-- Regel für alle Klassen in [[Klassen]] 2 „Angriffe zeigen die eigene Figur“, [[DECISIONS]], [[Godot-Fassung]], [[Bugs & Ideen]] (Vorlage GameMaker zeigt die Tafeln noch), [[HANDOFF]].
-- Tests: Godot-Logik 263 PASS, Import PASS; `docs` PASS; Aufnahme der Hiebe 4 bis 9 im Hintergrund selbst durchgesehen (überall die normale Figur); `visual-qa` und ganzer Lauf NOT RUN.

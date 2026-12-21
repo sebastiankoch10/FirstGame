@@ -186,7 +186,7 @@ func test_bloom() -> void:
 		roses = roses and s.shots.fam[k] == Shots.FAM_ROSE
 	T.check("ash: 12 burning roses fly", roses, "%d" % s.shots.n)
 	T.check("ash: every family of shots has its colour and size in the picture and its light when it hits",
-		WorldView.SHOT_COL.size() == Shots.FAM_ROSE + 1 and WorldView.SHOT_SIZE.size() == Shots.FAM_ROSE + 1 and Fx.FAM_COL.size() == Shots.FAM_ROSE + 1)
+		WorldView.SHOT_COL.size() > Shots.FAM_ROSE and WorldView.SHOT_SIZE.size() > Shots.FAM_ROSE and Fx.FAM_COL.size() > Shots.FAM_ROSE)
 
 func test_train() -> void:
 	var s := _sim()

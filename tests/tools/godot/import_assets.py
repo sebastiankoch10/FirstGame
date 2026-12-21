@@ -79,6 +79,11 @@ ACTORS = {
     # the burning lace of her veil, a swirl of flame, a black rose, a drop of flame
     "ash": {"sprites": {"pose": "spr_probe_court_ash"}, "dirs": ["right"]},
     "ash_parts": {"sprites": {"piece": "spr_probe_court_ash_parts"}, "dirs": ["none"]},
+    # the Maskenprozession: only the pixel sprites of the GameMaker version exist (four pictures of its fluttering
+    # mantle, one image pixel a world pixel), an interim figure like the Grabastronom's. Its pieces: the masks of
+    # laurel, of the sun and of weeping, a ribbon.
+    "masks": {"sprites": {"pose": "spr_boss_court_masks"}, "dirs": ["right"]},
+    "masks_parts": {"sprites": {"piece": "spr_boss_court_masks_parts"}, "dirs": ["none"]},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.

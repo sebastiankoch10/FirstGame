@@ -33,6 +33,8 @@ const GRAVE := 16                 # starlight: white, the pale gold of his brass
 const MOONSTONE := 17             # his moons: the gold glow in their cracks, grey stone and its dust
 const ECLIPSE := 18               # his darkness: pale starlit hems over deep violet and black
 const ASH := 19                   # the Aschebraut's fire: from the crimson of her roses and lace to orange and gold
+const MOURN := 20                 # the Maskenprozession's mourning: ivory of its masks, pale rose, the crimson of its mantle
+const MASK_GOLD := 21             # its judgements: the gold of its masks and their rays
 const OWN_RAMPS := {
 	SWAMP: [Color(0.9, 1.0, 0.62), Color(0.62, 0.9, 0.26), Color(0.34, 0.6, 0.14), Color(0.12, 0.22, 0.07)],
 	MUD: [Color(0.82, 0.72, 0.52), Color(0.58, 0.47, 0.3), Color(0.38, 0.29, 0.17), Color(0.17, 0.12, 0.07)],
@@ -43,19 +45,21 @@ const OWN_RAMPS := {
 	MOONSTONE: [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36), Color(0.56, 0.5, 0.58), Color(0.26, 0.22, 0.28)],
 	ECLIPSE: [Color(0.86, 0.84, 1.0), Color(0.34, 0.22, 0.52), Color(0.12, 0.07, 0.2), Color(0.04, 0.02, 0.08)],
 	ASH: [Color(1.0, 0.9, 0.7), Color(1.0, 0.64, 0.28), Color(1.0, 0.42, 0.14), Color(0.76, 0.14, 0.08)],
+	MOURN: [Color(1.0, 0.94, 0.84), Color(0.92, 0.5, 0.52), Color(0.6, 0.14, 0.22), Color(0.22, 0.05, 0.1)],
+	MASK_GOLD: [Color(1.0, 0.96, 0.82), Color(1.0, 0.8, 0.4), Color(0.8, 0.5, 0.2), Color(0.3, 0.18, 0.08)],
 }
 const THREAD_H := 14.0            # a thread hangs at the height of her knees (art pixels)
 const COCOON_H := 56.0            # the middle of a hanging cocoon over the ground: its tip just above the threads it holds
 const PART_HALF := 38.0           # the painted cocoon reaches 38 art pixels above and below its middle
 const COURT_FLASH := 0.45         # strength of the hit flash of a court boss
 const BETWEEN := 0.09             # COURT_BETWEEN: a painted transition shows this long after a change of pose
-const HOVER := {"glass": 14.0, "grave": 10.0, "ash": 6.0}   # a court boss that floats: art pixels over its shadow (court_draw_actor), it bobs 4 more
+const HOVER := {"glass": 14.0, "grave": 10.0, "ash": 6.0, "masks": 6.0}   # a court boss that floats: art pixels over its shadow (court_draw_actor), it bobs 4 more
 const PRISM_H := 3.0              # a ray of glass runs just over the ground, inside its lane (art pixels)
 const MIRROR_H := 72.0            # the mirror of a Spiegelgang hangs this high over the start of its ray
 const SHARD_FALL := 0.6           # a shard of the Scherbenfall falls in the last 0.6 s of its warning
 ## Where the rays of a floating court boss leave it, over its lowest point (art pixels): the breast of the painted saint,
-## the middle of the Grabastronom's globe.
-const BREAST := {"glass": 104.0, "grave": 75.0}
+## the middle of the Grabastronom's globe, the leading mask of the Maskenprozession.
+const BREAST := {"glass": 104.0, "grave": 75.0, "masks": 137.0}
 const RING_H := 75.0              # the middle of the Grabastronom's broken globe over his lowest point (court_draw_actor)
 const MOON_H := 34.0              # a stone moon rolls this high over the ground: its middle, so it just touches it
 const MOON_SPIN := 74.0           # degrees a second a moon turns (court_draw_hazard)
@@ -67,7 +71,8 @@ const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Sho
 const ASH_DANCE := 14.0           # her eight painted pictures are danced through at 14 a second while she steps (court_paint_frame)
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth keeps
 ## the pixel sprites of the template, one image pixel a world pixel, until it is drawn anew.
-const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0], "grave": [true, 1.0], "grave_parts": [true, 1.0]}
+const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0], "grave": [true, 1.0], "grave_parts": [true, 1.0],
+	"masks": [true, 1.0], "masks_parts": [true, 1.0]}
 ## The element of a cauldron's wall (fire if not named).
 const CAGE_EL := {"behemoth": SWAMP, "twins": DUO}
 ## The look of each kind of block: element (FxAbilities.EL_NAMES), body (how it stands in the world), size of its
@@ -99,6 +104,10 @@ const LOOKS := {
 	"grave_eclipse": {"el": ECLIPSE, "body": "gauze", "night": true}, "grave_rage": {"el": ECLIPSE, "body": "gauze", "night": true},
 	"ash_trail": {"el": ASH, "body": "cinder"}, "ash_train": {"el": ASH, "body": "cinder"}, "ash_ring": {"el": ASH, "body": "fire", "hems": true},
 	"ash_rose": {"el": ASH, "body": "shard", "part": 2, "kindle": true}, "ash_rage": {"el": ASH, "body": "fire", "hems": true},
+	"masks_tear": {"el": MOURN, "body": "shard", "part": 2, "fill": true}, "masks_seal": {"el": MASK_GOLD, "body": "shard", "part": 1},
+	"masks_gold": {"el": MASK_GOLD, "body": "prism", "fringe": [Color(1.3, 0.3, 0.4), Color(1.4, 1.0, 0.4)]},
+	"masks_cry": {"el": MOURN, "body": "gauze", "low": true, "hem": 1, "hem_w": 0.07},
+	"masks_rage": {"el": MOURN, "body": "gauze", "low": true, "hem": 1, "hem_w": 0.07},
 }
 const BONE := [Color(1.0, 0.97, 0.9), Color(0.93, 0.84, 0.67), Color(0.72, 0.62, 0.46), Color(0.3, 0.24, 0.18)]
 
@@ -479,6 +488,8 @@ func _court(b: Dictionary) -> void:
 	var frame := pose if FIGURE.has(def.id) else _paint_frame(int(b["hid"]), pose, clock)
 	if def.id == "ash" and C["run"]:
 		frame = posmod(int(floorf((clock - float(C["start"])) * ASH_DANCE)), 8)   # she dances through all her pictures
+	if def.id == "masks":
+		frame = posmod(int(floorf(clock * (5.0 if st == "windup" else 2.4))), 4)   # its mantle flutters
 	fig.add(U.to3(b["x"], b["y"], gh), first + frame, face < 0.0, flash, lift,
 		Color(1, 1, 1, -deg_to_rad(roll)), dissolve, false)
 	var shrink := 1.0 - 0.5 * clampf(hop / 120.0, 0.0, 1.0)
@@ -491,6 +502,9 @@ func _court(b: Dictionary) -> void:
 		return
 	if def.id == "ash":
 		_ash(b, lift, dissolve)
+		return
+	if def.id == "masks":
+		_masks(b, lift, p, dissolve)
 		return
 	if def.id != "silk" or b["dying"]:
 		return
@@ -561,6 +575,36 @@ func _ash(b: Dictionary, lift: float, dissolve: float) -> void:
 		var a := t * 112.0 + 120.0 * i
 		parts.add(U.to3(x + U.ldx(75.0, a), y + U.ldy(24.0, a), gh), first + 2, false, 0.0, lift + 53.0,
 			Color(1, 1, 1, -deg_to_rad(a)), dissolve, false)
+
+## The three masks of the Maskenprozession (court_draw_actor): they hover over its mantle, the one that leads a cast in
+## the middle and highest, the other two to its sides and lower; at a new cast they change places in 0.36 s, the new
+## leader rising as the old one sinks, each hanging on a ribbon from the mantle. In the Dreiklang each voice leads in turn.
+func _masks(b: Dictionary, lift: float, p: float, dissolve: float) -> void:
+	var parts := _figure("masks_parts")
+	var first: int = parts.sheet("piece")[0]
+	var C: Dictionary = b["court"]
+	var t: float = b["clock"]
+	var beat := t - float(C["start"])
+	var lead: int = C["lead"]
+	var last: int = C["last_lead"]
+	var w: float = C["warn"]
+	if int(C["cast"]) == 9 and beat > w + 0.6:
+		var voice := 1 if beat < w + 1.9 else 2
+		lead = voice
+		last = voice - 1
+		beat -= w + (0.6 if voice == 1 else 1.9)
+	var f := clampf(beat * 2.8, 0.0, 1.0)
+	var x: float = b["x"]
+	var back := float(b["y"]) - 3.0
+	var gh := world.ground_m(x, back) * U.UNITS_PER_M
+	for j in 3:
+		var u := (j - last + 4) % 3 - 1
+		var v := (j - lead + 4) % 3 - 1
+		var dx := lerpf(u, v, f)
+		var mx := x + dx * (94.0 + p * 24.0)
+		var mh := 137.0 - absf(dx) * 42.0 - sin(t * 3.0 + j) * 5.0 + 26.0 * sin(PI * f) * (1.0 if v == 0 else -1.0)
+		parts.add(U.to3((mx + x) * 0.5, back, gh), first + 3, false, 0.0, lift + 85.0, Color(1, 1, 1, -deg_to_rad(dx * 77.0 + p * 14.0)), dissolve, false)
+		parts.add(U.to3(mx, back, gh), first + j, false, 0.0, lift + mh, Color(1, 1, 1, -deg_to_rad(-dx * 17.0 + sin(t * 3.0) * 6.0)), dissolve, false)
 
 ## A thread that rises from a hanging thing up out of the picture: from h0 art pixels above its foot, len high, straight
 ## up the screen as the painted figures stand.
@@ -711,11 +755,11 @@ func _matter(z: Dictionary) -> void:
 		"bale":
 			_bale(z, el, heat, look.get("part", 0), look.get("moon", false))
 		"gauze":
-			_gauze(z, el, heat, look.get("night", false))
+			_gauze(z, el, heat, look.get("night", false), look.get("low", false), look.get("hem", 0), look.get("hem_w", 0.0))
 		"prism":
 			_prism(z, el, heat, look.get("mirror", false), look.get("fringe", PRISM_FRINGE))
 		"shard":
-			_shard(z, el, heat, look.get("part", 3), look.get("stone", false), look.get("kindle", false))
+			_shard(z, el, heat, look.get("part", 3), look.get("stone", false), look.get("kindle", false), look.get("fill", false))
 		"cinder":
 			_cinder(z, el, heat)
 		"magma":
@@ -1925,7 +1969,7 @@ func _moon(z: Dictionary, el: int, heat: float, part: int, b: Dictionary) -> voi
 ## it; pale and thin while it warns, light and dense when it sweeps, bright threads along both its hems.
 ## night (the Grabastronom's Finsternis): darkness instead, the ground under the band falling dark, dark smoke over it
 ## with stars glinting in it, its hems lying pale on the ground.
-func _gauze(z: Dictionary, el: int, heat: float, night: bool = false) -> void:
+func _gauze(z: Dictionary, el: int, heat: float, night: bool = false, low: bool = false, hem: int = 0, hem_w: float = 0.0) -> void:
 	var R := ramp(el)
 	var id: float = z["id"]
 	var age: float = z["age"]
@@ -1951,17 +1995,19 @@ func _gauze(z: Dictionary, el: int, heat: float, night: bool = false) -> void:
 		dust.up(_ground(q.x, q.y), (40.0 + 24.0 * s) / U.UNITS_PER_M, (18.0 + 30.0 * s) * (0.5 if warning else 1.0) * (0.8 if night else 1.0) * U.K_UP / U.UNITS_PER_M,
 			_veil(q.x, q.y, c), lean + (s - 0.5) * 0.2, s, 0.3)
 	if z["shape"] == "ring":
-		_hems(z, R, warning, q0, fade, night, 0.045 if night else 0.03)
+		var thick := hem_w if hem_w > 0.0 else (0.045 if night or low else 0.03)
+		_hems(z, R, warning, q0, fade, night or low, thick, hem)
 
 ## Bright threads along both hems of a ring, broken by its gap: over the ground as a veil hangs, or lying on it (low);
-## on the ground the edges of the gap are marked across the band, so the way out reads.
-func _hems(z: Dictionary, R: Array, warning: bool, q0: float, fade: float, low: bool, thick: float) -> void:
+## on the ground the edges of the gap are marked across the band, so the way out reads. The thread takes the colour R[hem]
+## (a pale one is lost on lit stone).
+func _hems(z: Dictionary, R: Array, warning: bool, q0: float, fade: float, low: bool, thick: float, hem: int = 0) -> void:
 	var rr: float = z["r"]
 	var gap: float = z["gap_w"]
 	var ga := Hazards.gap_angle(z)
 	var x: float = z["x"]
 	var y := float(z["y"]) + Hazards.FEET
-	var c: Color = (R[0] as Color) * ((0.7 + 0.8 * q0) if warning else 1.6 * fade)
+	var c: Color = (R[hem] as Color) * ((0.7 + 0.8 * q0) if warning else 1.6 * fade)
 	var alpha := (0.25 + 0.45 * q0) if warning else 0.85 * fade
 	for edge in 2:
 		var hr: float = rr if edge == 0 else float(z["inner"])
@@ -2167,7 +2213,7 @@ func _mirror(z: Dictionary, R: Array, p: float, warning: bool, fade: float, floo
 ## Of stone (the Grabastronom's craters) the piece is a cracked moon as wide as the crater, falling slower in its turn;
 ## it throws grey stone and a ring of dust, its embers glow gold.
 ## A piece that kindles (the Aschebraut's roses) falls slower in its turn and bursts into the fire of its circle.
-func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = false, kindle: bool = false) -> void:
+func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = false, kindle: bool = false, fill: bool = false) -> void:
 	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
 	if b.is_empty():
 		return
@@ -2185,7 +2231,7 @@ func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = fa
 		var lead: float = float(z["lead"]) if float(z["lead"]) >= 0.0 else warn
 		var p := clampf(1.0 - (warn - age) / maxf(0.01, lead), 0.0, 1.0)
 		var c: Color = (R[1] as Color) * (0.6 + 0.8 * p)
-		if stone:                                     # where a stone lands is filled, not only ringed
+		if stone or fill:                             # where a stone (or a mask) lands is filled, not only ringed
 			bed.flat(_ground(x, y, 1.0), r * 2.0 / U.UNITS_PER_M, r * 2.0 / U.UNITS_PER_M, 0.0, Color(c.r, c.g, c.b, 0.16 + 0.12 * p))
 		if p < 0.5:
 			bed.flat(_ground(x, y, 1.0), r * 2.2 / U.UNITS_PER_M, r * 2.2 / U.UNITS_PER_M, 0.0, Color(c.r, c.g, c.b, 0.12 + 0.3 * p))
@@ -2204,12 +2250,17 @@ func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = fa
 		var f := clampf(1.0 - (warn - age) / SHARD_FALL, 0.0, 1.0)
 		if f <= 0.0:
 			return
-		var parts := _figure((b["def"] as BossDef).id + "_parts")
-		var size := 1.0 if stone else 1.5                # a figure in pixels is never scaled
+		var pid := (b["def"] as BossDef).id + "_parts"
+		var parts := _figure(pid)
+		var pixel := FIGURE.has(pid)
+		var size := 1.0 if pixel else 1.5                # a figure in pixels is never scaled
 		var hh := pow(1.0 - f, 1.5) * 420.0 + (r * 0.45 if stone else 14.0)
 		var lit := 0.85 if stone else 1.15
 		var spin := 80.0 if stone else (140.0 if kindle else 300.0)
-		parts.add(U.to3(x, y, gh), parts.sheet("piece")[0] + part, false, 0.0, hh, Color(lit, lit, lit, -deg_to_rad(age * spin + id * 40.0)),
+		var turn := age * spin + id * 40.0
+		if pixel and not stone:                           # a piece in pixels (a mask) falls face on, swaying
+			turn = sin(age * 5.0 + id) * 14.0
+		parts.add(U.to3(x, y, gh), parts.sheet("piece")[0] + part, false, 0.0, hh, Color(lit, lit, lit, -deg_to_rad(turn)),
 			0.0, false, size)
 		blobs.flat(U.to3(x, y, gh + 1.0), (20.0 + 30.0 * f) / U.UNITS_PER_M, (8.0 + 12.0 * f) / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.6 * f))
 		var gl: Color = (R[0] as Color) * 2.0

@@ -24,6 +24,7 @@ const FAM_PEARL := 7      # a boss: pearls of silk (the fans of the court bosses
 const FAM_GLASS := 8      # a boss: shards of coloured glass (the Glasheilige's wing fans)
 const FAM_STAR := 9       # a boss: stars of gold (the Grabastronom's star dust)
 const FAM_ROSE := 10      # a boss: burning roses (the Aschebraut's Rosenwurf)
+const FAM_DIRGE := 11     # a boss: crimson notes of mourning (the Maskenprozession's Totenlied)
 const NAMES: Array[String] = ["fan", "fan_small", "fan_wide", "ring", "ring_double", "spiral", "wave", "grid", "salvo", "flower"]
 const DEFS := {
 	"fan": {"shape": "fan", "n": 5, "spread": 50.0, "speed": 150.0, "waves": 1, "gap": 0.0, "turn": 0.0, "aim": true, "rest": 2.6},

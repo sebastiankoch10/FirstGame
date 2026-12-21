@@ -90,7 +90,8 @@ const GOLDEN := Color(1.0, 0.8, 0.4)
 const PALE := Color(0.75, 0.88, 1.0)
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
 const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
-	Color(1.0, 0.5, 0.16), Color(0.4, 0.75, 1.0), Color(1.0, 0.9, 0.78), Color(1.0, 0.36, 0.72), Color(1.0, 0.8, 0.42), Color(1.0, 0.42, 0.2)]   # Shots.FAM_* (fire, ice, pearl, glass, star and rose since package 3)
+	Color(1.0, 0.5, 0.16), Color(0.4, 0.75, 1.0), Color(1.0, 0.9, 0.78), Color(1.0, 0.36, 0.72), Color(1.0, 0.8, 0.42), Color(1.0, 0.42, 0.2),
+	Color(0.95, 0.24, 0.4)]   # Shots.FAM_* (fire, ice, pearl, glass, star, rose and dirge since package 3)
 
 func _fig(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
