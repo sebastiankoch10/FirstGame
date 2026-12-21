@@ -249,7 +249,7 @@ func _wheel(sim, f: Dictionary, C: Dictionary) -> void:
 	for e in around(H, fx0, fy0, reach):
 		var dd := maxf(12.0, U.pdist(fx0, fy0, H.x[e], H.y[e]))
 		var ea := U.pdir(fx0, fy0, H.x[e], H.y[e])
-		var hw := rad_to_deg((C["wheel_w"] + Horde.CONTACT_R) / dd) + sweep * 0.5
+		var hw := rad_to_deg((C["wheel_w"] + H.body_r[e]) / dd) + sweep * 0.5
 		var on := false
 		for s in n:
 			if absf(U.adiff(ea, f["rot"] - sweep * 0.5 + s * 360.0 / n)) <= hw:
@@ -282,7 +282,7 @@ func _cage(sim, f: Dictionary, C: Dictionary) -> void:
 	for e in around(H, fx0, fy0, cr + band):
 		var dd := U.pdist(fx0, fy0, H.x[e], H.y[e])
 		var big := boss(H, e)
-		if not sweep and dd < cr - band - Horde.CONTACT_R:
+		if not sweep and dd < cr - band - H.body_r[e]:
 			continue
 		if sweep and dd < cr and not big:
 			var pa: float = U.pdir(fx0, fy0, H.x[e], H.y[e]) if dd > 1.0 else f["aim"]

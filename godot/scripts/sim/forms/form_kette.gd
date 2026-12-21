@@ -539,7 +539,7 @@ func _sign(sim, f: Dictionary, C: Dictionary) -> void:
 	var pad: float = C["sign_alone_r"] if n == 1 else C["sign_line_w"]
 	var hits := 0
 	for e in around(H, c.x, c.y, far + pad + 20.0):
-		if inside(Hl, Vector2(H.x[e], H.y[e]), pad + Horde.CONTACT_R):
+		if inside(Hl, Vector2(H.x[e], H.y[e]), pad + H.body_r[e]):
 			hit(sim, e, f["dmg"] * C["sign_field"], 270.0)
 			hits += 1
 	var pts := PackedVector2Array()

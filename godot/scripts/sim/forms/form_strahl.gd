@@ -202,7 +202,7 @@ func _whip(sim, f: Dictionary, C: Dictionary) -> void:
 	if f["st"] == 0:
 		var front: float = f["len"] * minf(1.0, t / C["whip_lash"])
 		for e in seg(H, f["x"], f["y"], f["bx"], f["by"], f["w"]):
-			if (f["hit"] as Array).has(H.ids[e]) or way(H, e, f["x"], f["y"], f["aim"]) > front + Horde.CONTACT_R:
+			if (f["hit"] as Array).has(H.ids[e]) or way(H, e, f["x"], f["y"], f["aim"]) > front + H.body_r[e]:
 				continue
 			(f["hit"] as Array).append(H.ids[e])
 			hit(sim, e, f["dmg"] * C["whip_part"], f["aim"])
@@ -284,7 +284,7 @@ func _rift(sim, f: Dictionary, C: Dictionary) -> void:
 		sim.emit(tag("ab_rift", {"x": f["x"], "y": f["y"], "bx": f["bx"], "by": f["by"], "w": f["w"] + C["rift_w"], "close": true, "big": f["wide"]}))
 		return
 	for e in T:
-		if (f["hit"] as Array).has(H.ids[e]) or way(H, e, f["x"], f["y"], f["aim"]) > front + Horde.CONTACT_R:
+		if (f["hit"] as Array).has(H.ids[e]) or way(H, e, f["x"], f["y"], f["aim"]) > front + H.body_r[e]:
 			continue
 		(f["hit"] as Array).append(H.ids[e])
 		sim.emit(tag("ab_pierce", {"x": H.x[e], "y": H.y[e], "dir": f["aim"]}))
@@ -328,7 +328,7 @@ func _reap(sim, f: Dictionary, C: Dictionary) -> void:
 	var H: Horde = sim.horde
 	var front: float = f["len"] * minf(1.0, f["age"] / C["reap_sweep"])
 	for e in seg(H, f["x"], f["y"], f["bx"], f["by"], f["w"]):
-		if (f["hit"] as Array).has(H.ids[e]) or way(H, e, f["x"], f["y"], f["aim"]) > front + Horde.CONTACT_R:
+		if (f["hit"] as Array).has(H.ids[e]) or way(H, e, f["x"], f["y"], f["aim"]) > front + H.body_r[e]:
 			continue
 		(f["hit"] as Array).append(H.ids[e])
 		var weak: bool = not boss(H, e) and not H.is_elite(e) and H.hp[e] <= f["dmg"] * C["reap_weak"]

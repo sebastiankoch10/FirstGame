@@ -207,9 +207,10 @@ func _stars_step(sim) -> void:
 		var Cc: Vector2 = tri["c"]
 		var m := (A + B + Cc) / 3.0
 		var rr: float = maxf(maxf(m.distance_to(A), m.distance_to(B)), m.distance_to(Cc)) + C["stern_rim"] + 20.0
-		var rim: float = C["stern_rim"] + Horde.CONTACT_R
+		var rim0: float = C["stern_rim"]
 		for e in around(H, m.x, m.y, rr):
 			var p := Vector2(H.x[e], H.y[e])
+			var rim := rim0 + H.body_r[e]
 			if Geometry2D.point_is_inside_triangle(p, A, B, Cc) or _seg_d(p, A, B) <= rim or _seg_d(p, B, Cc) <= rim or _seg_d(p, Cc, A) <= rim:
 				hit(sim, e, tri["dmg"] * C["stern_part"], U.pdir(m.x, m.y, p.x, p.y))
 		casts += 1

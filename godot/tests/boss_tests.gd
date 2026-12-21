@@ -1,0 +1,220 @@
+extends RefCounted
+## Tests of the frame of the bosses (K81 package 3, scripts/sim/bosses.gd and bosses/boss_def.gd; boss_v2_scaling,
+## boss_v2_init, boss_encounter_flow, boss_v2_die and dult_* of the GameMaker version, K79). A small boss of the test
+## stands in for the real ones. Called from run_tests.gd.
+
+var T                              # the runner (run_tests.gd)
+
+## A boss of the test: three steps in phase 1 (a blow on her, a cut ring, a rest), one in phase 2.
+class TestBoss extends BossDef:
+	var begun: Array = []
+	func _init() -> void:
+		id = "test"
+		name = "Testboss"
+		radius = 70.0
+		enrage_name = "Testende"
+		abilities = [["a", "Hieb A"], ["b", "Ring B"], ["c", "Feld C"], ["d", "Sturz D"]]
+	func timeline(_b: Dictionary, phase: int) -> Dictionary:
+		if phase == 1:
+			return {"loop": 1, "steps": [{"a": "say", "text": "Phase 1", "phase": true}, {"a": "attack", "k": "a"},
+				{"a": "attack", "k": "d"}, {"a": "attack", "k": "b", "cut": 0.3, "say": "Ringschnitt"}, {"a": "rest", "t": 0.5}]}
+		return {"loop": 0, "steps": [{"a": "attack", "k": "c"}, {"a": "rest", "t": 0.4}]}
+	func begin(sim, b: Dictionary, key: String, _form: int) -> void:
+		begun.append(key)
+		var hero: Hero = sim.hero
+		match key:
+			"a":
+				sim.hazards.circle(b["hid"], "t_a", hero.x, hero.y - 10.0, 60, 0.8, 0.2, dmg(b, 10.0), "Hieb A")
+				sim.bosses.windup(b, key, 0.8, 0.2)
+			"b":
+				sim.hazards.ring(b["hid"], "t_b", b["x"], b["y"], 400, 300, 0.6, 3.0, dmg(b, 5.0), "Ring B")
+				sim.bosses.windup(b, key, 0.6, 3.0)
+			"c":
+				sim.hazards.circle(b["hid"], "t_c", hero.x + 300.0, hero.y, 40, 0.5, 0.2, dmg(b, 5.0), "Feld C")
+				sim.bosses.windup(b, key, 0.5, 0.2)
+			"d":
+				sim.bosses.windup(b, key, 0.5, 0.2)
+
+func run_all(runner) -> void:
+	T = runner
+	test_scaling()
+	test_spawn()
+	test_body()
+	test_flow_and_bar()
+	test_script()
+	test_phase()
+	test_enrage_and_restart()
+	test_death()
+	test_cage_and_lift()
+	test_schedule()
+
+func _sim() -> Sim:
+	var s: Sim = T.quiet()
+	s.bosses.on = true
+	s.time = 600.0
+	return s
+
+func _boss(s: Sim, def: BossDef = null, slot: int = 1) -> Dictionary:
+	return s.bosses.spawn(s, def if def != null else TestBoss.new(), slot, Vector2(s.hero.x, s.hero.y - 250.0))
+
+func test_scaling() -> void:
+	var c := Bosses.scaling(600.0)
+	T.check("boss: life and damage of minute 10 as in the template", T.near(c["hp"], 1.9 * Sim.LEVEL_HP) and T.near(c["damage"], 1.6 * Sim.LEVEL_DMG)
+		and T.near(c["speed"], 1.07) and c["projectiles"] == 0)
+	c = Bosses.scaling(1800.0)
+	T.check("boss: life of minute 30 is the last tier", T.near(c["hp"], 14.5 * Sim.LEVEL_HP) and c["tier"] == 5 and c["projectiles"] == 2)
+	T.check("boss: an encounter has 3, 6 or 9 abilities", Bosses.unlocked_for(1) == 3 and Bosses.unlocked_for(3) == 6 and Bosses.unlocked_for(5) == 9)
+
+func test_spawn() -> void:
+	var s := _sim()
+	var H := s.horde
+	for k in 6:
+		T.dummy(s, 200.0 + k * 20.0, 100.0)
+	var b := _boss(s)
+	var i := H.index_of(b["hid"])
+	T.check("boss: it is an entry of the horde with its own body", i >= 0 and H.flags[i] & Horde.F_BOSS != 0 and T.near(H.body_r[i], 70.0) and T.near(H.max_r, 70.0))
+	T.check("boss: its life is the template's", T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 1.9 * Sim.LEVEL_HP, 1.0), "%f" % H.max_hp[i])
+	T.check("boss: a main boss takes the horde away and holds it", H.count == 1 and s.population.hold)
+	var s2 := _sim()
+	for k in 6:
+		T.dummy(s2, 200.0 + k * 20.0, 100.0)
+	var mini := TestBoss.new()
+	mini.main = false
+	_boss(s2, mini, 0)
+	T.check("boss: with a miniboss the horde stays", s2.horde.count == 7 and not s2.population.hold)
+
+func test_body() -> void:
+	var s := _sim()
+	var H := s.horde
+	var b := _boss(s)
+	var i := H.index_of(b["hid"])
+	T.check("boss: abilities know it as a boss", Form.boss(H, i))
+	T.check("boss: its body reaches its radius", T.near(H.body_distance(i, H.x[i] + 80.0, H.y[i] - 10.0), 10.0))
+	T.check("boss: a query finds it by its body", H.in_radius(H.x[i] + 100.0, H.y[i] - 10.0, 40.0).has(i))
+	var hp0 := H.hp[i]
+	H.damage(s, i, 500.0, 0, 0.0, true)
+	T.check("boss: it takes damage and no stagger", H.hp[i] < hp0 and H.hit_stun[i] <= 0.0)
+	H.x[i] += 300.0
+	T.run(s, 1)
+	T.check("boss: its own code keeps its place", T.near(H.x[i], b["x"]))
+
+func test_flow_and_bar() -> void:
+	var s := _sim()
+	var b := _boss(s)
+	T.run(s, 30)
+	T.check("boss: it waits during its entry", b["state"] == "intro" and T.near(s.hero.hp, 104.0))
+	var bar := ""
+	for k in 150:
+		s.step({})
+		if b["state"] == "windup" and bar == "":
+			bar = b["cast"]
+	T.check("boss: the name bar shows the coming mechanic", bar == "Hieb A", bar)
+	T.check("boss: the blow of its clock struck her", s.hero.hp < 104.0, "hp %f" % s.hero.hp)
+	T.check("boss: the phase title is shown", s.bosses.banner.size() >= 1)
+
+func test_script() -> void:
+	var keys: Array = []
+	for run_n in 2:
+		var s := _sim()
+		s.test_no_death = true
+		var def := TestBoss.new()
+		_boss(s, def)
+		T.run(s, 60 * 12)
+		keys.append(def.begun.duplicate())
+	var first: Array = keys[0]
+	T.check("boss: the script runs in its order and repeats from its loop", first.size() >= 6 and first[0] == "a" and first[1] == "b" and first[2] == "a" and first[3] == "b", str(first))
+	T.check("boss: an attack beyond the encounter's abilities is left out", not first.has("d"))
+	T.check("boss: every attempt runs the same script", keys[0] == keys[1])
+	var s := _sim()
+	var b := _boss(s)
+	var cut_seen := false
+	for k in 60 * 6:
+		s.step({})
+		if b["cast"] == "Ringschnitt" and b["state"] == "recovery" and s.hazards.count_of(b["hid"], "t_b") > 0:
+			cut_seen = true
+	T.check("boss: a cut attack lets the next step start while its blocks still burn", cut_seen)
+
+func test_phase() -> void:
+	var s := _sim()
+	s.test_no_death = true
+	var def := TestBoss.new()
+	var b := _boss(s, def)
+	var H := s.horde
+	T.run(s, 200)
+	var i := H.index_of(b["hid"])
+	H.hp[i] = H.max_hp[i] * 0.7
+	var changed := false
+	for k in 60 * 5:
+		s.step({})
+		changed = changed or b["phase"] == 2
+	T.check("boss: below 75 % it turns to phase 2", changed)
+	T.check("boss: phase 2 plays its own script", def.begun.has("c"))
+
+func test_enrage_and_restart() -> void:
+	var s := _sim()
+	var b := _boss(s)
+	var H := s.horde
+	b["fight_t"] = Bosses.ENRAGE[0] - 0.05
+	var dodging := 0
+	var bar := ""
+	for k in 60 * 9:
+		var inp := {}
+		if s.hero.dodge_cooldown <= 0.0:
+			inp = {"dodge": true, "mx": 1.0, "my": 0.0}
+			dodging += 1
+		s.step(inp)
+		if b["state"] == "enrage" and bar == "":
+			bar = b["cast"]
+		if s.life_lost:
+			break
+	T.check("boss: its Vernichtungsangriff shows its name", bar == "Testende", bar)
+	T.check("boss: nothing turns the Vernichtungsangriff aside, it ends the attempt", s.life_lost and s.lives == 2, "lives %d" % s.lives)
+	var i := H.index_of(b["hid"])
+	H.hp[i] = H.max_hp[i] * 0.4
+	s.step({"confirm": true})
+	T.check("boss: a lost life starts the attempt over", T.near(H.hp[i], H.max_hp[i]) and b["phase"] == 1 and b["state"] == "intro" and not b["enraged"] and T.near(b["fight_t"], 0.0))
+
+func test_death() -> void:
+	var s := _sim()
+	var b := _boss(s)
+	var H := s.horde
+	var i := H.index_of(b["hid"])
+	T.run(s, 100)
+	H.hp[i] = 0.0
+	s.step({})
+	var chest := 0
+	var orb := 0
+	for e in T.events(s, "pickup_drop"):
+		chest += 1 if e["kind"] == "chest" else 0
+		orb += 1 if e["kind"] == "orb" else 0
+	T.check("boss: its death leaves a chest and one orb", chest == 1 and orb == 1, "chest %d orb %d" % [chest, orb])
+	T.check("boss: its blocks end with it", s.hazards.count_of(b["hid"]) == 0)
+	T.run(s, int(Bosses.DEATH * 60.0) + 2)
+	T.check("boss: after its death it leaves the field and the horde comes back", s.bosses.list.is_empty() and H.index_of(b["hid"]) < 0 and not s.population.hold
+		and T.near(H.max_r, Horde.CONTACT_R))
+
+func test_cage_and_lift() -> void:
+	var s := _sim()
+	var b := _boss(s)
+	s.bosses._arena_start(s, b, {"r": 200.0, "dur": 10.0})
+	T.run(s, 70)
+	var A: Dictionary = b["cage"]
+	s.hero.x = A["x"] + 600.0
+	s.step({})
+	var d := U.pdist(A["x"], A["y"], s.hero.x, s.hero.y)
+	T.check("boss: the wall of a cauldron holds her in", d <= Bosses.cage_radius(b) - 9.0, "%f" % d)
+	T.check("boss: touching the wall burns", s.hero.hp < 104.0 - 104.0 * Bosses.WALL_SHARE + 0.5)
+	var H := s.horde
+	var i := H.index_of(b["hid"])
+	b["air"] = true
+	b["hp_lock"] = H.hp[i]
+	H.damage(s, i, 5000.0, 0, 0.0)
+	s.step({})
+	T.check("boss: high above the field it takes no damage", T.near(H.hp[i], b["hp_lock"]))
+
+func test_schedule() -> void:
+	var s: Sim = T.quiet()
+	s.bosses.on = true
+	T.check("boss: no boss of the temple is built yet, the interim orbs stand in", not s.bosses.covers_slot(0) and not s.bosses.covers_slot(5) and not s.bosses.final_pending())
+	s.bosses.test = {"id": "test", "stage": 3}
+	T.check("boss: the test mode holds the schedule", not s.bosses.covers_slot(1))

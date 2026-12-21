@@ -26,6 +26,7 @@ func quiet(seed_value: int = 1) -> Sim:
 	s.abilities.enabled = false
 	s.population.on = false
 	s.shots.crowd_on = false
+	s.bosses.on = false
 	return s
 
 func run(s: Sim, n: int, inp: Dictionary = {}) -> void:
@@ -87,6 +88,7 @@ func _init() -> void:
 		load("res://tests/choice_tests.gd").new().run_all(self)
 		load("res://tests/reaction_tests.gd").new().run_all(self)
 		load("res://tests/hazard_tests.gd").new().run_all(self)
+		load("res://tests/boss_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

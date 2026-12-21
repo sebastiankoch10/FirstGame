@@ -180,7 +180,7 @@ func _spent(f: Dictionary, more: float) -> void:
 ## (fm_fc_in_cone).
 static func in_cone(H: Horde, i: int, px: float, py: float, aim: float, half: float) -> bool:
 	var dd := U.pdist(px, py, H.x[i], H.y[i])
-	return dd <= 12.0 or absf(U.adiff(U.pdir(px, py, H.x[i], H.y[i]), aim)) <= half + rad_to_deg(atan2(Horde.CONTACT_R, dd))
+	return dd <= 12.0 or absf(U.adiff(U.pdir(px, py, H.x[i], H.y[i]), aim)) <= half + rad_to_deg(atan2(H.body_r[i], dd))
 
 ## Knives, crystals and swallows fly straight on. An enemy within r of a shot is struck once by it; a shot that does
 ## not pierce ends there, and a boss stops every shot but the swallow. A swallow with a way back turns round at the end
@@ -308,7 +308,7 @@ func _sweep(sim, f: Dictionary, C: Dictionary, T: PackedInt32Array, lo: float, h
 		if dd < 10.0:
 			continue
 		var rel := U.adiff(U.pdir(f["x"], f["y"], H.x[e], H.y[e]), f["aim"])
-		var pad := rad_to_deg(atan2(C["shear_w"] + Horde.CONTACT_R, dd))
+		var pad := rad_to_deg(atan2(C["shear_w"] + H.body_r[e], dd))
 		if absf(rel) < lo - pad or absf(rel) > hi + pad:
 			continue
 		var L: Array = f["hitA"] if rel >= 0.0 else f["hitB"]

@@ -1,0 +1,428 @@
+class_name Bosses
+extends RefCounted
+## Bosses and minibosses of a run (K79, Boss-Design E5; boss_schedule_step, boss_v2_scaling, boss_v2_init,
+## boss_encounter_flow, boss_v2_die and the written fights dult_* of the GameMaker version). Minibosses come in minute 5,
+## 15 and 25, main bosses in minute 10, 20 and 30. Every boss follows the same written script on every attempt; a later
+## encounter has more of it (abilities 1-3, 1-6, 1-9). The name of the coming mechanic runs as a bar over the boss.
+## When the fight clock of a main boss runs out, its Vernichtungsangriff ends the attempt. With a main boss the horde
+## goes and comes back after it; with a miniboss it stays. A lost life starts the attempt over.
+## A boss is an entry of the horde with Horde.F_BOSS (its body takes the abilities like any enemy); its own code moves
+## it, and its clock (Hazards.advance) drives every block of its attacks.
+
+const SLOTS: Array[float] = [300.0, 600.0, 900.0, 1200.0, 1500.0, 1800.0]
+const MAIN_ORDER: Array[String] = ["behemoth", "silk", "hydra"]           # Versunkener Tempel (level_worlds, third level)
+const MINI_ORDER: Array[String] = ["sentinel", "warden", "thornkeeper"]   # Waldwaechter, Runenwaechter, Dornenhueter
+const HP_FACTOR := 2.94                                                   # BOSS_HP_FACTOR
+const HP_TIERS: Array[float] = [1.35, 1.9, 3.6, 6.5, 10.0, 14.5]          # boss_v2_scaling
+const INTRO := 1.2
+## Fight clock of a main boss per encounter (minute 10, 20, 30) until its Vernichtungsangriff: first values of K79,
+## to be checked with the bot measurements.
+const ENRAGE: Array[float] = [150.0, 210.0, 300.0]
+const ENRAGE_CAST := 6.0          # the name bar of the Vernichtungsangriff runs this long, then it strikes
+const WALL_SHARE := 0.08          # DULT_WALL_SHARE: a touch of a cauldron wall
+const WALL_LETHAL := 0.34
+const WALL_TICK := 0.6
+const DEATH := 1.5
+const SPAWN_DIST := 300.0
+const DEFS := {
+	"dragon": "res://scripts/sim/bosses/boss_dragon.gd",
+}
+
+var list: Array = []              # the running fights
+var on := true                    # the schedule spawns bosses (off in most tests)
+var next_slot := 0
+var final_down := false           # the boss of minute 30 is beaten
+var test := {}                    # boss test mode: {"id", "stage" 1..3, "ability" key or ""}
+var banner: Array = []            # names of phases and mechanics shown big: {text, phase, t}
+
+# ---------------------------------------------------------------- schedule
+
+func step(sim) -> void:
+	if on and test.is_empty():
+		while next_slot < SLOTS.size() and sim.time >= SLOTS[next_slot]:
+			var slot := next_slot
+			next_slot += 1
+			var key: String = MAIN_ORDER[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2]
+			if DEFS.has(key):
+				spawn(sim, load(DEFS[key]).new(), slot)
+	for k in range(list.size() - 1, -1, -1):
+		_flow(sim, list[k])
+	for k in range(banner.size() - 1, -1, -1):
+		banner[k]["t"] += U.DT
+		if banner[k]["t"] > 3.0:
+			banner.remove_at(k)
+
+## A main boss (or the boss of minute 30) is still to be fought: the run is not won at 30:00 until it is down.
+func final_pending() -> bool:
+	return covers_slot(5) and not final_down
+
+## A boss of the schedule exists for this slot (until all are built the interim orbs stand in for the rest).
+func covers_slot(slot: int) -> bool:
+	if not on or not test.is_empty() or slot < 0 or slot > 5:
+		return false
+	return DEFS.has(MAIN_ORDER[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2])
+
+## Abilities of an encounter: 3, 6, 9 for the slots of minute 10, 20, 30 (boss_v2_schedule_count).
+static func unlocked_for(slot: int) -> int:
+	return 9 if slot >= 5 else (6 if slot >= 3 else 3)
+
+## boss_v2_scaling: life by tier of five minutes, damage by minute, a little faster from tier to tier.
+static func scaling(seconds: float) -> Dictionary:
+	var minute := maxf(5.0, seconds / 60.0)
+	var tier := clampi(int(floorf(minute / 5.0)) - 1, 0, 5)
+	return {"minute": minute, "tier": tier, "hp": HP_TIERS[tier] * Sim.LEVEL_HP, "damage": (1.0 + minute * 0.06) * Sim.LEVEL_DMG,
+		"speed": 1.0 + tier * 0.07, "projectiles": mini(3, int(floorf((minute - 5.0) / 10.0))), "projectile_speed": 1.0 + tier * 0.08}
+
+## A boss enters: an entry of the horde with its own body; with a main boss the horde goes.
+func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionary:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var p := at
+	if p == Vector2.INF:
+		p = Vector2(hero.x, hero.y - SPAWN_DIST)
+		for k in 8:
+			var a := 90.0 + k * 45.0
+			var q := Vector2(hero.x + U.ldx(SPAWN_DIST, a), hero.y + U.ldy(SPAWN_DIST, a))
+			if Form.open(sim, q.x, q.y, def.radius):
+				p = q
+				break
+	var sc := scaling(sim.time if slot < 0 else SLOTS[clampi(slot, 0, 5)])
+	var i := H._add()
+	H.flags[i] = Horde.F_BOSS
+	H.x[i] = p.x
+	H.y[i] = p.y
+	H.body_r[i] = def.radius
+	H.max_r = maxf(H.max_r, def.radius)
+	H.max_hp[i] = HP_FACTOR * def.base_hp * float(sc["hp"])
+	H.hp[i] = H.max_hp[i]
+	H.hp_trail[i] = H.hp[i]
+	H.dmg[i] = 0.0
+	H.speed[i] = 0.0
+	H.scale[i] = 1.0
+	var stage := clampi(int(test.get("stage", 0)), 1, 3) if not test.is_empty() else (slot / 2 + 1 if def.main else 1)
+	var b := {"def": def, "hid": H.ids[i], "key": def.id, "name": def.name, "main": def.main, "slot": slot, "x": p.x, "y": p.y,
+		"scaling": sc, "unlocked": [3, 6, 9][stage - 1], "stage": stage, "state": "intro", "timer": INTRO, "state_age": 0.0,
+		"attack_age": 0.0, "warning": 1.0, "active": 0.0, "phase": 1, "cycle": 0, "fight_t": 0.0, "clock": 0.0, "cast": "",
+		"cast_key": "", "cast_t": 0.0, "cast_len": 0.0, "dying": false, "death_t": 0.0, "idx": 0, "cut": -1.0, "form": -1, "air": false,
+		"hp_lock": 0.0, "enraged": false, "enrage_t": -1.0, "cage": null, "lift": 0.0, "facing": 1.0}
+	list.append(b)
+	if def.main:
+		_clear_horde(sim)
+		sim.population.hold = true
+	sim.emit({"t": "boss_spawn", "key": def.id, "name": def.name, "x": p.x, "y": p.y, "main": def.main, "hid": b["hid"]})
+	_say(b, def.name, true)
+	return b
+
+func _clear_horde(sim) -> void:
+	var H: Horde = sim.horde
+	for i in range(H.count - 1, -1, -1):
+		if H.flags[i] & Horde.F_BOSS == 0:
+			sim.emit({"t": "enemy_swept", "x": H.x[i], "y": H.y[i]})
+			H.drop(i)
+
+func by_hid(hid: int) -> Dictionary:
+	for b in list:
+		if b["hid"] == hid:
+			return b
+	return {}
+
+## The boss that leads the screen (its bar in the HUD): a main boss before a miniboss.
+func lead() -> Dictionary:
+	var best := {}
+	for b in list:
+		if not b["dying"] and (best.is_empty() or (b["main"] and not best["main"])):
+			best = b
+	return best
+
+# ---------------------------------------------------------------- the flow of a fight
+
+func state(b: Dictionary, s: String, t: float) -> void:
+	b["state"] = s
+	b["timer"] = t
+	b["state_age"] = 0.0
+
+## Starts the warning of an attack (the name bar runs over it).
+func windup(b: Dictionary, key: String, warning: float, active: float, say: String = "") -> void:
+	state(b, "windup", warning)
+	b["warning"] = warning
+	b["active"] = active
+	b["attack_age"] = 0.0
+	b["cast_key"] = key
+	b["cast"] = say if say != "" else (b["def"] as BossDef).label(key)
+	b["cast_t"] = 0.0
+	b["cast_len"] = warning
+
+func _flow(sim, b: Dictionary) -> void:
+	var H: Horde = sim.horde
+	var i := H.index_of(b["hid"])
+	if i < 0:
+		_gone(sim, b)
+		return
+	var dt := U.DT
+	var def: BossDef = b["def"]
+	b["cast_t"] += dt
+	if b["dying"]:
+		b["death_t"] += dt
+		sim.hazards.advance(b["hid"], dt)
+		if b["death_t"] >= DEATH:
+			H.drop(i)
+			_gone(sim, b)
+		return
+	if b["air"]:
+		H.hp[i] = maxf(H.hp[i], b["hp_lock"])             # out of reach high above the field
+	if H.hp[i] <= 0.0:
+		_die(sim, b, i)
+		return
+	sim.hazards.advance(b["hid"], dt)
+	b["clock"] += dt
+	b["state_age"] += dt
+	b["fight_t"] += dt
+	_cut_and_air(sim, b, dt)
+	_enrage_step(sim, b)
+	def.tick(sim, b)
+	b["timer"] = maxf(0.0, b["timer"] - dt)
+	var st: String = b["state"]
+	if st == "windup" or st == "active":
+		b["attack_age"] += dt
+	if st == "enrage":
+		pass
+	elif st == "windup":
+		if b["attack_age"] >= b["warning"]:
+			var over: float = maxf(0.0, b["attack_age"] - b["warning"])
+			state(b, "active", maxf(0.0, b["active"] - over))
+			b["state_age"] = over
+			def.release(sim, b)
+	elif b["timer"] <= 0.0:
+		if st == "active":
+			def.finish(sim, b)
+			state(b, "recovery", def.rest(b))
+		elif st == "intro" or st == "transition":
+			state(b, "recovery", def.settle)
+		else:
+			var ph := def.phase_of(H.hp[i] / maxf(1.0, H.max_hp[i]))
+			if ph != b["phase"] and not b["air"]:
+				b["phase"] = ph
+				b["idx"] = 0
+				b["cycle"] = 0
+				_arena_phase_end(b)
+				state(b, "transition", def.transition)
+				sim.emit({"t": "boss_phase", "hid": b["hid"], "phase": ph, "x": b["x"], "y": b["y"]})
+			else:
+				_next(sim, b)
+	def.move(sim, b)
+	_arena_step(sim, b)
+	H.x[i] = b["x"]
+	H.y[i] = b["y"]
+
+## The next step of the written script (dult_next).
+func _next(sim, b: Dictionary) -> void:
+	var def: BossDef = b["def"]
+	var force: String = test.get("ability", "")
+	if force != "":
+		def.begin(sim, b, force, -1)
+		if b["state"] == "windup":
+			return
+	var T := def.timeline(b, b["phase"])
+	var steps: Array = T["steps"]
+	if steps.is_empty():
+		state(b, "recovery", 1.0)
+		return
+	for guard in 16:
+		if b["idx"] >= steps.size():
+			b["idx"] = int(T["loop"])
+		var s: Dictionary = steps[b["idx"]]
+		b["idx"] += 1
+		match String(s["a"]):
+			"say":
+				_say(b, s["text"], s.get("phase", false))
+			"arena":
+				if b["unlocked"] >= 6 or def.id == "dragon":    # cauldrons from six abilities on
+					_arena_start(sim, b, s)
+			"rest":
+				state(b, "recovery", s["t"])
+				return
+			"lift":
+				b["air"] = true
+				b["hp_lock"] = sim.horde.hp[sim.horde.index_of(b["hid"])]
+				if s.has("say"):
+					_say(b, s["say"], true)
+				sim.emit({"t": "boss_lift", "hid": b["hid"], "x": b["x"], "y": b["y"]})
+			"land":
+				b["air"] = false
+				sim.emit({"t": "boss_land", "hid": b["hid"], "x": b["x"], "y": b["y"]})
+			"attack":
+				if def.index_of(s["k"]) > b["unlocked"]:
+					continue                               # not yet in this encounter's script
+				b["form"] = int(s.get("form", -1))
+				b["cut"] = float(s.get("cut", -1.0))
+				def.begin(sim, b, s["k"], b["form"])
+				b["form"] = -1
+				if b["state"] != "windup":
+					b["cut"] = -1.0
+					continue
+				if s.has("say"):
+					b["cast"] = s["say"]
+					_say(b, s["say"], false)
+				return
+			_:
+				if def.step_extra(sim, b, s):
+					return
+	state(b, "recovery", 0.5)
+
+## A combined attack whose blocks run on by themselves is cut after a few seconds of its active time; the next step
+## starts while they still burn. The lift of an intermission (dult_step).
+func _cut_and_air(sim, b: Dictionary, dt: float) -> void:
+	if b["cut"] >= 0.0 and b["state"] == "active" and b["state_age"] >= b["cut"]:
+		b["cut"] = -1.0
+		(b["def"] as BossDef).finish(sim, b)
+		state(b, "recovery", 0.2)
+	if b["state"] != "active" and b["state"] != "windup":
+		b["cut"] = -1.0
+	b["lift"] = lerpf(b["lift"], 150.0 if b["air"] else 0.0, clampf(dt * 2.5, 0.0, 1.0))
+
+## The fight clock of a main boss: when it runs out, its Vernichtungsangriff (K79) takes the whole field.
+func _enrage_step(sim, b: Dictionary) -> void:
+	if not b["main"] or b["air"]:
+		return
+	var limit: float = ENRAGE[b["stage"] - 1]
+	if not b["enraged"] and b["fight_t"] >= limit and (b["state"] == "recovery" or b["fight_t"] >= limit + 8.0):
+		b["enraged"] = true
+		b["cut"] = -1.0
+		sim.hazards.drop_owner(b["hid"])
+		state(b, "enrage", ENRAGE_CAST + 1.0)
+		b["cast"] = (b["def"] as BossDef).enrage_name
+		b["cast_key"] = "enrage"
+		b["cast_t"] = 0.0
+		b["cast_len"] = ENRAGE_CAST
+		_say(b, b["cast"], true)
+		var play: Rect2 = sim.map.play
+		var c := play.get_center()
+		sim.hazards.area(b["hid"], "enrage", c.x, c.y, play.size.x, play.size.y * 2.0 + 400.0, 0.0, ENRAGE_CAST, 0.5, sim.hero.max_hp * 10.0,
+			b["cast"], {"floor": 1.0, "hit_once": true, "sure": true, "quiet": true})
+		sim.emit({"t": "boss_enrage", "hid": b["hid"], "x": b["x"], "y": b["y"]})
+
+func _say(b: Dictionary, text: String, phase: bool) -> void:
+	banner.append({"text": text, "phase": phase, "t": 0.0, "hid": b["hid"]})
+
+# ---------------------------------------------------------------- the cauldron (dult_arena_*)
+
+func _arena_start(sim, b: Dictionary, s: Dictionary) -> void:
+	var A = b["cage"]
+	if A != null and A["keep"] and not A["closing"]:
+		return                                         # the lasting cauldron of the last phase stays
+	var hero: Hero = sim.hero
+	var cx := lerpf(b["x"], hero.x, 0.55)
+	var cy := lerpf(float(b["y"]) - 10.0, hero.y, 0.55)
+	var r := maxf(float(s["r"]), maxf(U.pdist(cx, cy, hero.x, hero.y) + 90.0, U.pdist(cx, cy, b["x"], b["y"]) + 70.0))
+	var to := r * float(s["to"]) / float(s["r"]) if s.has("to") else r
+	b["cage"] = {"x": cx, "y": cy, "r0": r, "r1": to, "born": b["clock"], "dur": float(s["dur"]), "keep": s.get("keep", false), "closing": false,
+		"close_at": 0.0, "tick": 0.0, "lethal": false}
+	if s.has("say"):
+		_say(b, s["say"], false)
+	sim.emit({"t": "boss_cage", "hid": b["hid"], "x": cx, "y": cy, "r": r})
+
+func _arena_phase_end(b: Dictionary) -> void:
+	var A = b["cage"]
+	if A != null and not A["keep"] and not A["closing"]:
+		A["closing"] = true
+		A["close_at"] = b["clock"]
+
+static func cage_radius(b: Dictionary) -> float:
+	var A: Dictionary = b["cage"]
+	return lerpf(A["r0"], A["r1"], clampf((float(b["clock"]) - float(A["born"])) / maxf(0.01, A["dur"]), 0.0, 1.0))
+
+## 0..1: how far the wall stands (rises in 0.9 s, falls in 0.8 s).
+static func cage_rise(b: Dictionary) -> float:
+	var A: Dictionary = b["cage"]
+	var a := clampf((float(b["clock"]) - float(A["born"])) / 0.9, 0.0, 1.0)
+	if A["closing"]:
+		a *= clampf(1.0 - (float(b["clock"]) - float(A["close_at"])) / 0.8, 0.0, 1.0)
+	return a
+
+func _arena_step(sim, b: Dictionary) -> void:
+	var A = b["cage"]
+	if A == null:
+		return
+	if not A["closing"] and float(b["clock"]) - float(A["born"]) >= A["dur"] and not A["lethal"]:
+		A["closing"] = true
+		A["close_at"] = b["clock"]
+	if A["closing"] and float(b["clock"]) - float(A["close_at"]) >= 0.8:
+		b["cage"] = null
+		return
+	A["tick"] = maxf(0.0, float(A["tick"]) - U.DT)
+	if A["closing"] or cage_rise(b) < 1.0:
+		return
+	var hero: Hero = sim.hero
+	var r := cage_radius(b)
+	var d := U.pdist(A["x"], A["y"], hero.x, hero.y)
+	var lim := maxf(0.0, r - 10.0)
+	if d > lim:                                       # the wall holds her in; touching it burns
+		var f := lim / d if d > 0.0 else 0.0
+		hero.x = A["x"] + (hero.x - A["x"]) * f
+		hero.y = A["y"] + (hero.y - A["y"]) * f
+		if A["tick"] <= 0.0:
+			A["tick"] = WALL_TICK
+			hero.receive(sim, maxf(4.0, hero.max_hp * (WALL_LETHAL if A["lethal"] else WALL_SHARE)), 0.0, A["x"], A["y"], "Kesselwand")
+	var db := U.pdist(A["x"], A["y"], b["x"], b["y"])
+	var bl := maxf(0.0, r - 90.0)
+	if db > bl and db > 0.0:                          # the boss stays inside too
+		b["x"] = A["x"] + (float(b["x"]) - A["x"]) * bl / db
+		b["y"] = A["y"] + (float(b["y"]) - A["y"]) * bl / db
+
+# ---------------------------------------------------------------- the end of a fight
+
+## Its death (boss_v2_die): its blocks end, chest and one orb of an element fall, the body plays its death.
+func _die(sim, b: Dictionary, i: int) -> void:
+	b["dying"] = true
+	b["death_t"] = 0.0
+	b["cage"] = null
+	b["cast"] = ""
+	sim.hazards.drop_owner(b["hid"])
+	var H: Horde = sim.horde
+	H.hp[i] = 0.0
+	sim.kills += 1
+	sim.pickups.place(sim, "chest", b["x"], float(b["y"]) + 40.0, true)
+	sim.elements.drop(sim, sim.elements.roll())
+	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
+
+func _gone(sim, b: Dictionary) -> void:
+	list.erase(b)
+	var H: Horde = sim.horde
+	H.max_r = Horde.CONTACT_R
+	for k in H.count:
+		H.max_r = maxf(H.max_r, H.body_r[k])
+	var any_main := false
+	for o in list:
+		any_main = any_main or o["main"]
+	if b["main"] and not any_main:
+		sim.population.hold = false
+	if b["main"] and b["slot"] == 5:
+		final_down = true
+
+## A lost life during a fight starts the attempt over: full life, the script from its beginning, no cauldron.
+func restart(sim) -> void:
+	var H: Horde = sim.horde
+	for b in list:
+		if b["dying"]:
+			continue
+		var i := H.index_of(b["hid"])
+		if i >= 0 and b["main"]:
+			H.hp[i] = H.max_hp[i]
+			H.hp_trail[i] = H.hp[i]
+		sim.hazards.drop_owner(b["hid"])
+		for k in ["idx", "cycle"]:
+			b[k] = 0
+		b["phase"] = 1
+		b["fight_t"] = 0.0
+		b["enraged"] = false
+		b["air"] = false
+		b["cage"] = null
+		b["cut"] = -1.0
+		b["cast"] = ""
+		state(b, "intro", INTRO)
+
+func state_of() -> Array:
+	var out: Array = [next_slot, final_down]
+	for b in list:
+		out.append([b["hid"], b["state"], b["phase"], b["idx"], snappedf(b["x"], 0.01), snappedf(b["y"], 0.01)])
+	return out

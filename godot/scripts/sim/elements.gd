@@ -94,8 +94,9 @@ func step(sim) -> void:
 	if next_orb < 0.0:
 		next_orb = (floorf(sim.time / ORB_EVERY) + 1.0) * ORB_EVERY
 	if sim.time >= next_orb:
+		var slot := int(roundf(next_orb / ORB_EVERY)) - 1
 		next_orb += ORB_EVERY
-		if sim.time < Sim.RUN_SECONDS:
+		if sim.time < Sim.RUN_SECONDS and not sim.bosses.covers_slot(slot):     # a boss of that slot drops its own
 			drop(sim, roll())
 
 ## An orb falls beside her: in front of her where the ground is free, else to a side.

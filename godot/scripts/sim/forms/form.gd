@@ -247,10 +247,9 @@ func run_things(sim, fn: Callable) -> void:
 			things.remove_at(i)
 		i -= 1
 
-## Bosses are never pushed, frozen, thrown, stunned or eaten (boss_is_actor). The horde holds none yet: the bosses
-## come with package 3, and this is where they will answer true.
-static func boss(_H: Horde, _i: int) -> bool:
-	return false
+## Bosses are never pushed, frozen, thrown, stunned or eaten (boss_is_actor): an entry of the horde with F_BOSS.
+static func boss(H: Horde, i: int) -> bool:
+	return H.flags[i] & Horde.F_BOSS != 0
 
 ## A second group (twin fireballs, twin wells): the nearest enemy in reach standing clear of the first explosion (spell_second_target).
 static func second_target(sim, first: int, radius: float, reach: float) -> int:
@@ -376,7 +375,7 @@ static func seg(H: Horde, ax: float, ay: float, bx: float, by: float, w: float) 
 	var b := Vector2(bx, by)
 	for i in around(H, (ax + bx) * 0.5, (ay + by) * 0.5, a.distance_to(b) * 0.5 + w):
 		var p := Vector2(H.x[i], H.y[i])
-		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) <= w + Horde.CONTACT_R:
+		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) <= w + H.body_r[i]:
 			out.append(i)
 	return out
 

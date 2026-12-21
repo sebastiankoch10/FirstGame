@@ -160,7 +160,7 @@ func _fly(sim, s: Dictionary) -> bool:
 	var steps := maxi(1, int(ceilf(speed / 2.0)))
 	# only enemies near this step of the flight can be met: the fine steps test just those
 	var near := PackedInt32Array()
-	var lim := speed + NOSE + contact + Horde.CONTACT_R + 4.0
+	var lim := speed + NOSE + contact + H.max_r + 4.0
 	var bx: float = s["x"]
 	var by: float = s["y"] + 10.0
 	for i in H.count:
@@ -175,7 +175,7 @@ func _fly(sim, s: Dictionary) -> bool:
 		for i in near:
 			if H.hp[i] <= 0.0 or hits.has(H.ids[i]):
 				continue
-			if U.pdist(px, py, H.x[i], H.y[i] - 10.0) > contact + Horde.CONTACT_R:
+			if U.pdist(px, py, H.x[i], H.y[i] - 10.0) > contact + H.body_r[i]:
 				continue
 			hits.append(H.ids[i])
 			dmg(sim, i, s["damage"], s["dir"])

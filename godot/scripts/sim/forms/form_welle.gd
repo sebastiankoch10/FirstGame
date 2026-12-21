@@ -157,7 +157,7 @@ static func sweep(H: Horde, f: Dictionary, r0: float, r1: float, sp: float) -> A
 	var fy0: float = f["y"]
 	for e in around(H, fx0, fy0, r1 + 4.0):
 		var dd := U.pdist(fx0, fy0, H.x[e], H.y[e])
-		if dd >= r0 - Horde.CONTACT_R and dd <= r1 + Horde.CONTACT_R and (dd < 24.0 or absf(U.adiff(U.pdir(fx0, fy0, H.x[e], H.y[e]), f["dir"])) <= sp):
+		if dd >= r0 - H.body_r[e] and dd <= r1 + H.body_r[e] and (dd < 24.0 or absf(U.adiff(U.pdir(fx0, fy0, H.x[e], H.y[e]), f["dir"])) <= sp):
 			out.append(e)
 	return out
 

@@ -214,7 +214,7 @@ func _winter(sim, f: Dictionary, C: Dictionary) -> void:
 		f["next"] += C["tick"]
 		f["ticks"] += 1
 		for e in around(H, f["x"], f["y"], rr):
-			if U.pdist(H.x[e], H.y[e], f["x"], f["y"]) < fr - Horde.CONTACT_R:
+			if U.pdist(H.x[e], H.y[e], f["x"], f["y"]) < fr - H.body_r[e]:
 				continue
 			if hit(sim, e, f["dmg"] * C["ice_part"], 90.0) and H.hp[e] > 0.0:
 				_chill(H, e, C)
@@ -288,7 +288,7 @@ func _cage(sim, f: Dictionary, C: Dictionary) -> void:
 					H.x[e] = nx
 					H.y[e] = ny
 				dd = lim
-		if tick and absf(dd - rr) <= band + Horde.CONTACT_R:
+		if tick and absf(dd - rr) <= band + H.body_r[e]:
 			struck.append(e)
 	for e in struck:
 		hit(sim, e, f["dmg"] * C["wind_part"], U.pdir(f["x"], f["y"], H.x[e], H.y[e]))

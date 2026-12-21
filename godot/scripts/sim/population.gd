@@ -37,6 +37,7 @@ var alive := 0
 var nearby := 0
 var visible := 0
 var on := true
+var hold := false                 # a main boss fights: no horde comes (K79)
 var events_fired := 0
 var swarms_fired := 0
 
@@ -53,7 +54,7 @@ static func profile(t: float) -> float:
 	return COUNTS[n - 1]
 
 func step(sim) -> void:
-	if not on:
+	if not on or hold:
 		return
 	tick_t += U.DT
 	if tick_t < TICK:

@@ -243,13 +243,13 @@ func _horde_block(sim, sx: float, sy: float) -> void:
 		return
 	var near := PackedInt32Array()
 	for i in H.count:
-		if H.hp[i] > 0.0 and absf(H.x[i] - x) < 48.0 and absf(H.y[i] - y) < 48.0:
+		if H.hp[i] > 0.0 and absf(H.x[i] - x) < 37.0 + H.body_r[i] and absf(H.y[i] - y) < 37.0 + H.body_r[i]:
 			near.append(i)
 	if near.is_empty():
 		return
-	var R := (BODY_R + Horde.CONTACT_R) * 0.9
 	for pass_n in 2:
 		for i in near:
+			var R := (BODY_R + H.body_r[i]) * 0.9
 			var nx := sx + mx - H.x[i]
 			var ny := sy + my - H.y[i]
 			if nx * nx + ny * ny >= R * R:
@@ -292,13 +292,14 @@ func burst(sim) -> float:
 
 ## Damage on her (player_receive_damage). floor: the least share of her life the hit takes. Returns whether it landed.
 ## Ordinary hits give no invulnerability: every attacker keeps its own pause; she only blinks.
-func receive(sim, amount: float, floor_share: float, from_x: float, from_y: float, src: String = "Treffer") -> bool:
+## sure: nothing turns it aside (the Vernichtungsangriff of a boss).
+func receive(sim, amount: float, floor_share: float, from_x: float, from_y: float, src: String = "Treffer", sure: bool = false) -> bool:
 	if sim.over or hp <= 0.0 or amount <= 0.0:
 		return false
-	if protected():
+	if protected() and not sure:
 		sim.abilities.perfect(sim)                            # the roll met the blow (spell_event_perfect_dodge)
 		return false
-	if guard_time > 0.0:
+	if guard_time > 0.0 and not sure:
 		return false
 	var dealt: float = maxf(1.0, amount) * sim.abilities.taken_factor(sim)      # Bollwerk (ab3_damage_taken)
 	if floor_share > 0.0:

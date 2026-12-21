@@ -68,6 +68,7 @@ const FH_RECOVER := 0.45
 const F_ELITE := 1
 const F_HEAVY := 2
 const F_EATEN := 4                 # it died in a maw of darkness: no body stays (fm_swallowed)
+const F_BOSS := 8                  # a boss or miniboss: its own code moves it, strikes and ends it (Bosses)
 const KNOCK_DECAY := 13.0         # combat_config().knockback_decay: a push dies away
 
 const A_IDLE := 0
@@ -118,6 +119,8 @@ var last_dir := PackedFloat32Array()      # direction of the last hit taken
 var contact_next := PackedFloat32Array()
 var nav_t := PackedFloat32Array()
 var nav_dir := PackedFloat32Array()
+var body_r := PackedFloat32Array()       # radius of its body (CONTACT_R; a boss is larger)
+var max_r := CONTACT_R              # the largest body radius in the horde (the prefilters of the queries)
 var hp_trail := PackedFloat32Array()      # gold trail of its life bar
 var trail_hold := PackedFloat32Array()
 var bp_next := PackedFloat32Array()
@@ -189,7 +192,7 @@ func _init() -> void:
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
-		fear_until, fear_x, fear_y, hurl_until]
+		fear_until, fear_x, fear_y, hurl_until, body_r]
 
 func _add() -> int:
 	var i := count
@@ -211,6 +214,7 @@ func _add() -> int:
 	hitstop[i] = -1.0
 	nav_dir[i] = -1.0
 	rx_el[i] = -1
+	body_r[i] = CONTACT_R
 	return i
 
 func _remove(i: int) -> void:
@@ -323,13 +327,13 @@ func refresh_guards() -> void:
 
 ## Distance from a point to the body of enemy i (combat_body_distance: measured 10 above the feet).
 func body_distance(i: int, px: float, py: float) -> float:
-	return maxf(0.0, U.pdist(px, py, x[i], y[i] - 10.0) - CONTACT_R)
+	return maxf(0.0, U.pdist(px, py, x[i], y[i] - 10.0) - body_r[i])
 
 ## Nearest living enemy in the picture within reach of a point (combat_nearest), -1 without one.
 func nearest(px: float, py: float, reach: float) -> int:
 	var best := reach + 0.001
 	var t := -1
-	var lim := reach + CONTACT_R + 12.0
+	var lim := reach + max_r + 12.0
 	for i in count:
 		if hp[i] <= 0.0 or absf(x[i] - px) > lim or absf(y[i] - py) > lim:
 			continue
@@ -346,7 +350,7 @@ func visible(i: int) -> bool:
 
 func in_radius(px: float, py: float, radius: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
-	var lim := radius + CONTACT_R
+	var lim := radius + max_r
 	for i in count:
 		if hp[i] > 0.0 and absf(x[i] - px) <= lim and absf(y[i] - 10.0 - py) <= lim and body_distance(i, px, py) <= radius:
 			out.append(i)
@@ -370,8 +374,9 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	if hp[i] <= 0.0 or amount <= 0.0:
 		return 0.0
 	var elite := flags[i] & F_ELITE != 0
+	var tough := flags[i] & (F_ELITE | F_BOSS) != 0   # elites and bosses take no stagger and no guard
 	var factor := 1.0
-	if not elite and guards.size() > 0:        # a guarding elite halves the damage on its neighbours
+	if not tough and guards.size() > 0:        # a guarding elite halves the damage on its neighbours
 		for gid in guards:
 			var g := index_of(gid)
 			if g >= 0 and hp[g] > 0.0 and U.pdist(x[g], y[g], x[i], y[i]) < GUARD_RADIUS:
@@ -404,7 +409,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	last_kind[i] = kd
 	sim.damage_dealt += dealt
 	# hit reaction: a heavy hit staggers in place, the picture stops and twitches along the blow
-	if not elite and weapon and stun_lockout[i] <= 0.0:
+	if not tough and weapon and stun_lockout[i] <= 0.0:
 		hit_stun[i] = STUN
 		stun_lockout[i] = STUN_LOCKOUT
 	trail_hold[i] = 0.3
@@ -450,6 +455,13 @@ func step(sim) -> void:
 	for i in n0:
 		if flash[i] > 0.0:
 			flash[i] = maxf(0.0, flash[i] - dt * 7.0)
+		if flags[i] & F_BOSS != 0:                # a boss walks and strikes by its own code; it burns like the rest
+			if burn_time[i] > 0.0:
+				var bb := minf(maxf(0.0, hp[i]), burn_dps[i] / 60.0)
+				hp[i] -= bb
+				burn_time[i] -= 1.0
+				sim.damage_dealt += bb
+			continue
 		var in_cull := x[i] > _cl and x[i] < _cr and y[i] > _ct and y[i] < _cb
 		var k := 1
 		if not in_cull:
@@ -483,7 +495,7 @@ func _deaths(sim) -> void:
 	souls.clear()
 	var i := count - 1
 	while i >= 0:
-		if hp[i] <= 0.0:
+		if hp[i] <= 0.0 and flags[i] & F_BOSS == 0:       # a boss ends through its own code (Bosses)
 			died.append(Vector2(x[i], y[i]))
 			died_ids.append(ids[i])
 			if curse_by[i] != 0 and curse_until[i] >= sim.time:

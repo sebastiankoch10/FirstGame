@@ -121,6 +121,51 @@ func push(owner: int, kind: String, x: float, y: float, r: float, strength: floa
 		o: Dictionary = {}) -> Dictionary:
 	return add(owner, "push", kind, x, y, warning, 0.2, damage, o.get("floor", 0.0), name, _with(o, {"r": r, "push": strength, "hit_once": true}))
 
+## A board over the whole field (bc_field_checker): cells of the given size anchored to the world, parity 0 or 1 picks
+## the dangerous colour. A new block of package 3 (the dragon, the twins and the hydra use it).
+func board(owner: int, kind: String, bounds: Rect2, cell: float, parity: int, warning: float, active: float, damage: float,
+		name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "board", kind, bounds.get_center().x, bounds.get_center().y, warning, active, damage, o.get("floor", -1.0), name,
+		_with(o, {"r": cell, "parity": parity, "bounds": bounds, "hit_once": o.get("hit_once", true)}))
+
+## The parity of the cell her feet stand on: the first colour of a board takes her place, so it always forces a move.
+static func parity_at(px: float, py: float, cell: float) -> int:
+	return posmod(int(floorf(px / cell)) + int(floorf((py - FEET) / cell)), 2)
+
+## A follow-up of an impact on the same ground (bc_linger): quiet (the impact announces it), weaker ticks for a while,
+## the first half an interval after the impact.
+func linger(h: Dictionary, kind: String, time: float, damage: float, interval: float = 0.4) -> Dictionary:
+	if h.get("done", false):
+		return h
+	var f := h.duplicate(true)
+	f["follow"] = h["follow"]
+	f["id"] = next_id
+	f["kind"] = kind
+	f["warning"] = float(h["warning"]) + float(h["active"])
+	f["active"] = time
+	f["dmg"] = damage
+	f["floor"] = 0.0
+	f["quiet"] = true
+	f["interval"] = interval
+	f["hit_once"] = false
+	f["hit"] = false
+	f["activated"] = false
+	f["next_hit"] = float(f["warning"]) + interval * 0.5
+	if list.size() >= CAP:
+		f["done"] = true
+		return f
+	next_id += 1
+	list.append(f)
+	return f
+
+## A beam or fan that turns from one angle to another while it burns; it hits her once per pass (bc_sweep).
+static func sweep(h: Dictionary, from: float, to: float) -> Dictionary:
+	h["sweep_from"] = from
+	h["sweep_to"] = from + U.adiff(to, from)
+	h["angle"] = from
+	h["hit_once"] = true
+	return h
+
 func _with(o: Dictionary, base: Dictionary) -> Dictionary:
 	var d := o.duplicate()
 	for k in base:
@@ -147,6 +192,12 @@ static func contains(h: Dictionary, px: float, py: float) -> bool:
 			return (absf(along) <= r and absf(across) <= w) or (absf(across) <= r and absf(along) <= w)
 		"gaze":
 			return true
+		"board":                                       # cells anchored to the world, one colour of two (bc_field_checker)
+			var cell: float = h["r"]
+			var B: Rect2 = h["bounds"]
+			if not B.has_point(Vector2(px, py)):
+				return false
+			return posmod(int(floorf(px / cell)) + int(floorf(py / cell)), 2) == int(h["parity"])
 		"push":
 			if r <= 0.0:
 				return true
@@ -221,9 +272,11 @@ func step(sim) -> void:
 			h["y"] = hero.y - FEET
 		if age >= warn and age < warn + act:
 			var p := clampf((age - warn) / maxf(0.001, act), 0.0, 1.0)
+			if h.has("sweep_from"):                    # a beam or a fan that turns while it burns (bc_hazard_update)
+				h["angle"] = lerpf(h["sweep_from"], h["sweep_to"], p)
 			if h["grow_from"] >= 0.0 and h["grow_to"] >= 0.0:
 				h["sweep_prev"] = h["r"] if h["activated"] else h["grow_from"]
-				h["r"] = lerpf(h["grow_from"], h["grow_to"], p)
+				h["r"] = maxf(float(h.get("grow_min", 0.0)), lerpf(h["grow_from"], h["grow_to"], p))
 				h["inner"] = maxf(0.0, float(h["r"]) - float(h["band"]))
 			if h["wave"] > 0.0:
 				h["x"] = float(h["wave_x"]) + U.ldx(p * float(h["wave"]), h["angle"])
@@ -263,7 +316,7 @@ func _touch(sim, h: Dictionary) -> void:
 		return
 	if h["dmg"] <= 0.0:
 		return
-	if hero.receive(sim, h["dmg"], h["floor"], h["x"], h["y"], h["name"]):
+	if hero.receive(sim, h["dmg"], h["floor"], h["x"], h["y"], h["name"], h.get("sure", false)):
 		h["hit"] = true
 		h["next_hit"] = float(h["age"]) + float(h["interval"])
 		status(sim, h)

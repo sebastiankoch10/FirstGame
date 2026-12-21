@@ -249,7 +249,7 @@ func _sweep(sim, s: Dictionary, p: float) -> void:
 	else:
 		sim.shots.cut_sector(sim, cx, cy, r, sdir + lo * span, sdir + hi * span)
 	var hits: Dictionary = s["hits"]
-	var reach := r + Horde.CONTACT_R + 2.0
+	var reach := r + H.max_r + 2.0
 	for i in H.count:
 		if H.hp[i] <= 0.0:
 			continue
@@ -257,7 +257,7 @@ func _sweep(sim, s: Dictionary, p: float) -> void:
 		var ey := H.y[i] - 10.0
 		if absf(ex - cx) > reach or absf(ey - cy) > reach or hits.has(H.ids[i]):
 			continue
-		var d := maxf(0.0, U.pdist(cx, cy, ex, ey) - Horde.CONTACT_R)
+		var d := maxf(0.0, U.pdist(cx, cy, ex, ey) - H.body_r[i])
 		var rel: float = U.adiff(U.pdir(cx, cy, ex, ey), sdir) / maxf(1.0, span)
 		if stab:
 			if d > r * e1 or absf(rel) > 1.0:
@@ -339,9 +339,9 @@ func _circles(sim) -> void:
 			var wy: float = w["y"] - 10.0
 			var hits: Dictionary = w["hits"]
 			for i in H.count:
-				if H.hp[i] <= 0.0 or absf(H.x[i] - wx) > rr + 12.0 or absf(H.y[i] - 10.0 - wy) > rr + 12.0 or hits.has(H.ids[i]):
+				if H.hp[i] <= 0.0 or absf(H.x[i] - wx) > rr + H.max_r + 1.0 or absf(H.y[i] - 10.0 - wy) > rr + H.max_r + 1.0 or hits.has(H.ids[i]):
 					continue
-				if maxf(0.0, U.pdist(wx, wy, H.x[i], H.y[i] - 10.0) - Horde.CONTACT_R) > rr:
+				if maxf(0.0, U.pdist(wx, wy, H.x[i], H.y[i] - 10.0) - H.body_r[i]) > rr:
 					continue
 				hits[H.ids[i]] = true
 				H.damage(sim, i, w["dmg"], 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)
