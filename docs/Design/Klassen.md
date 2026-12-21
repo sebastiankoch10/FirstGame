@@ -36,6 +36,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 
 ### Darstellung (G7, G8)
 - **Richtungen:** acht Blickrichtungen. Die Figur ist in jeder Richtung und jedem Zustand **dieselbe Figur**: gleiche Proportionen, Größe, Farben und Details. Abweichungen höchstens 1 Artpixel bei Kopf- und Fußhöhe, siehe [[Qualitätsstandard]].
+- **Angriffe zeigen die eigene Figur (Nutzer 21.12.2026):** Kein Angriff bekommt eine zweite, anders gezeichnete Figur oder eine eigene Figurentafel, weder ein Auto-Hit noch das Aufladen, eine Entladung oder eine Attacke aus dem Talentnetz. Die normale Figur führt die Bewegung selbst aus (Posen ihrer Hiebe, Drehung); was der Angriff zusätzlich zeigt, sind Effekte um sie. Ersetzt die eigenen Posenfolgen „Wirbel und Finale“ der Samurai vom 18. und 19.12.
 - **Zustände:**
   - Bewegung: Idle mit Atmung, Gehen, Laufen, Drehen/Richtungswechsel;
   - Sprung: Vorbereitung, Flug, Fall, Landung;

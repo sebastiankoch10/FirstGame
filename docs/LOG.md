@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot: Samurai schlägt alle neun Hiebe mit ihrer normalen Figur
+- Nutzer: beim aufgeladenen neunten Hieb „kommt da eine ganz andere Samurai … der normale Sprite soll einfach wie vorher die Drehung machen“. Die Tafeln `combo4` bis `combo10` (Codex 19.12.) sind aus dem Bestand; `godot/scripts/view/world_view.gd` zeigt für jeden Hieb `hit<Bild>` ihrer Figur, `tests/tools/godot/import_assets.py` übernimmt `hit4`, `hit6` bis `hit9`, `godot/assets/figures/samurai.*` neu, `figure_batch.gd` (Kommentar).
+- Regel für alle Klassen in [[Klassen]] 2 „Angriffe zeigen die eigene Figur“, [[DECISIONS]], [[Godot-Fassung]], [[Bugs & Ideen]] (Vorlage GameMaker zeigt die Tafeln noch), [[HANDOFF]].
+- Tests: Godot-Logik 263 PASS, Import PASS; `docs` PASS; Aufnahme der Hiebe 4 bis 9 im Hintergrund selbst durchgesehen (überall die normale Figur); `visual-qa` und ganzer Lauf NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 1: sechs Musterfähigkeiten, Halt
 - Unterbau Ablauf × Element plus eigene Regel: `godot/scripts/sim/ability_data.gd`, `abilities.gd`, `forms/form.gd` und sechs Formen (`form_geschoss`, `form_kette`, `form_nova`, `form_begleiter`, `form_aura`, `form_schild`); `fireball.gd` entfällt. Zahlen per Werkzeug aus der Vorlage (`tests/tools/godot/build_abilities.py` → `godot/data/abilities.json`, `godot/tests/abilities_reference.json`). Angeschlossen in `sim.gd`, `progress.gd`, `hero.gd` (Schild fängt ab), `horde.gd` (Verlangsamen, Schock, Einfrieren).
 - Bild und Ton: `godot/scripts/fx/fx_abilities.gd` (neu), `fx.gd`, `fx_kit.gd` (`bolt`, `wash`, Bodenmal mit Muster), Shader `fx_bolt`, `fx_wash`, `fx_shell`, `fx_sprite`, `world_view.gd` (Zustandsfarben); Oberfläche `hud.gd`, `screens.gd`, `overlay.gd`, `ui.gd` (drei aktive und drei passive Plätze, Karten, Symbole nach Form und Element). Bestand: `import_assets.py` (Symbole `icon_form_*`, Wesen, Klänge; `icon_101_*` gelöscht), `build_fx_textures.py` (Reif, Kristall), `tests/tools/assets/art_paths.py`.

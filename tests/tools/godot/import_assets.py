@@ -25,15 +25,14 @@ DIRS8 = ["down", "down_left", "left", "up_left", "up", "up_right", "right", "dow
 DIRS5 = ["down", "down_left", "left", "up_left", "up"]
 
 # actor -> sprite prefix, actions and drawn directions (five directions: the right side is the mirrored left side).
-# sheets: single sprites that hold all their poses in one row of frames (the Samurai's combo sheets: eight facings
-# times eight poses), taken into the same atlas under their own name.
-SAMURAI_SHEETS = ["combo4", "combo5", "combo6", "combo7", "combo8", "combo9", "combo4_run", "combo5_run", "combo6_run", "combo10"]
+# The Samurai's nine hits show her own figure (hit1..hit9; the fifth hit plays the pictures of the eighth, Heavy.TABLE).
+# Never a second figure for an attack (user 21.12.2026): the combo sheets of 19.12. are not taken over.
 ACTORS = {
     "samurai": {
         "prefix": "spr_fg_samurai_",
-        "actions": ["idle", "walk", "run", "hit1", "hit2", "hit3", "dodge", "hurt", "death", "jump", "fall", "dive", "slide", "landing"],
+        "actions": ["idle", "walk", "run", "hit1", "hit2", "hit3", "hit4", "hit6", "hit7", "hit8", "hit9", "dodge", "hurt", "death",
+                    "jump", "fall", "dive", "slide", "landing"],
         "dirs": DIRS5,
-        "sheets": {n: "spr_fg_samurai_" + n for n in SAMURAI_SHEETS},
     },
     "skeleton_warrior": {"prefix": "spr_master_skeleton_warrior_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
     "skeleton_scout": {"prefix": "spr_master_skeleton_scout_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
@@ -97,8 +96,6 @@ def import_figures():
                 name = f"{spec['prefix']}{action}_{d}"
                 if (ROOT / "sprites" / name).exists():
                     take(f"{action}_{d}", name)
-        for key, name in spec.get("sheets", {}).items():
-            take(key, name)
         # every cell is cut to the part of the sheet that any pose of this actor uses (the atlas of the Samurai would
         # otherwise be twice as big); the origin moves with the cut
         box = None

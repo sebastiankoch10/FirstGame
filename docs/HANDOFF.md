@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 Paket 2 Teil 1 (sechs Musterfähigkeiten) gebaut und committet. **Halt: wartet auf das OK des Nutzers**, erst danach der Rest von Paket 2. Nicht gepusht.
+**Zuletzt dran: Claude, 21.12.2026** · Branch `entwicklung` · K81 Paket 2 Teil 1 (sechs Musterfähigkeiten) gebaut und committet. Der Nutzer hat am 21.12. weiterarbeiten lassen („mach alles hier in diesem Chat“, keine künstlerische Abnahme): der Rest von Paket 2 und die folgenden Pakete entstehen in einer Sitzung. Nicht gepusht.
 
 ## K81 Alles nach Godot (Hauptweg seit 20.12.2026)
 - **Plan und Stand je Paket:** [[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“. Sieben Pakete, je Paket eine eigene Sitzung, drei Halte. Aufbau, Bedienung, Werkzeuge: [[Godot-Fassung]].
@@ -18,6 +18,7 @@ agent: Claude
 - **Spielen:** WASD, Pfeile oder gehaltene Maustaste laufen, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an und aus.
 - **Tests (21.12.):** Godot-Logik 263 PASS, Import PASS, ganzer Lauf von 30 Minuten 7 PASS (`run_tests.gd -- long`, alle sechs erreichen Rang 9), `docs` PASS. `visual-qa` einmal: Elemente unterscheidbar; Frostnova Rang 6 zu flächig und Fackel der Glutmotte zu hell (beide danach gedämpft, nicht erneut geprüft); Bodenlicht schneidet an Mauern hart ab (offen). Messung der fünf Regeln und GameMaker-Suiten NOT RUN.
 - **Aufnahmen:** `run.py shot | record | frames` und `record_abilities.py` laufen im Hintergrund ohne Fokus. Godot für Tests nie direkt mit sichtbarem Fenster starten.
+- **Samurai (Nutzer 21.12.):** Alle neun Hiebe und das Aufladen zeigen ihre normale Figur; die anders gezeichneten Tafeln `combo4` bis `combo10` sind aus Godot entfernt. Regel für alle Klassen: nie eine zweite Figur für einen Angriff ([[Klassen]] 2). Die Vorlage GameMaker zeigt die Tafeln noch (nur auf Auftrag).
 - **Horde (Nutzer 21.12.):** nur noch Laubpavian (Krieger) und Skelette (Späher, Wächter); Fee, Schlange, Irrlichter entfernt. Verdeckte Heldin als blassblauer Schattenriss. Beides im Spiel nicht abgenommen.
 - **Offen:** [[Bugs & Ideen]] „K81 Godot, offen nach Paket 2 Teil 1“ und „… nach Paket 1“.
 

@@ -236,19 +236,10 @@ func _hero(dt: float) -> int:
 		frame = c[0] + clampi(int((1.0 - land_t / 0.12) * c[1]), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.attack_timer > 0 and H.on:
-		if H.k <= 3:
-			c = hero_batch.cells("hit%d" % H.k, U.dir8(hero.attack_direction))
-			frame = c[0] + clampi(H.pose_frame(), 0, int(c[1]) - 1)
-			flip = c[2]
-		else:
-			# the combo sheets hold all eight facings: down, down-left, left, up-left, up, up-right, right, down-right
-			var row := int(roundf(fposmod(270.0 - H.dir, 360.0) / 45.0)) % 8
-			if H.k == 9 and H.clock >= H.starts[2] and H.clock < H.starts[3]:
-				var s10 := hero_batch.sheet("combo10")
-				frame = s10[0] + row * 4 + int((H.clock - H.starts[2]) / 6.0) % 4
-			else:
-				var sh := hero_batch.sheet("combo%d%s" % [H.k, "_run" if hero.moving and H.k <= 6 else ""])
-				frame = sh[0] + row * 8 + clampi(H.pose_frame(), 0, 7)
+		# all nine hits are pictures of her own figure; the held pose of the finale is its third picture
+		c = hero_batch.cells("hit%d" % hero.attack_sheet, U.dir8(hero.attack_direction))
+		frame = c[0] + clampi(H.pose_frame(), 0, int(c[1]) - 1)
+		flip = c[2]
 	elif hero.moving:
 		c = hero_batch.cells("run", d8)
 		frame = c[0] + int(hero.travel / 14.0) % int(c[1])

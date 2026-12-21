@@ -77,7 +77,7 @@ func cells(action_name: String, dir8: int) -> Array:
 		flip = false
 	return [int(a[0]), int(a[1]), flip]
 
-## A sheet without facings (the combo sheets of the Samurai): [first frame, frame count].
+## A row of pictures without facings (the small creatures): [first frame, frame count].
 func sheet(sheet_name: String) -> Array:
 	var a = anims.get(sheet_name, [0, 1])
 	return [int(a[0]), int(a[1])]
