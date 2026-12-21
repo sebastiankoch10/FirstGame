@@ -8,6 +8,7 @@ extends Node3D
 
 const FLAME := preload("res://shaders/boss_flame.gdshader")
 const BEHEMOTH := preload("res://scripts/sim/bosses/boss_behemoth.gd")
+const TWINS := preload("res://scripts/sim/bosses/boss_twins.gd")
 const DUST := preload("res://shaders/boss_dust.gdshader")
 const BED := preload("res://shaders/boss_bed.gdshader")
 const ORB := preload("res://shaders/fx_orb.gdshader")
@@ -23,6 +24,7 @@ const BEHEMOTH_BREATH := ["spit", "breath"]
 const SWAMP := 10
 const MUD := 11
 const BLOOM := 12
+const DUO := 13                   # fire and ice in one block (the witches): its halves take the ramps of both
 const OWN_RAMPS := {
 	SWAMP: [Color(0.9, 1.0, 0.62), Color(0.62, 0.9, 0.26), Color(0.34, 0.6, 0.14), Color(0.12, 0.22, 0.07)],
 	MUD: [Color(0.82, 0.72, 0.52), Color(0.58, 0.47, 0.3), Color(0.38, 0.29, 0.17), Color(0.17, 0.12, 0.07)],
@@ -30,9 +32,9 @@ const OWN_RAMPS := {
 }
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth keeps
 ## the pixel sprites of the template, one image pixel a world pixel, until it is drawn anew.
-const FIGURE := {"behemoth": [true, 1.0]}
+const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0]}
 ## The element of a cauldron's wall (fire if not named).
-const CAGE_EL := {"behemoth": SWAMP}
+const CAGE_EL := {"behemoth": SWAMP, "twins": DUO}
 ## The look of each kind of block: element (FxAbilities.EL_NAMES), body (how it stands in the world), size of its
 ## tongues. Kinds not named here burn in the element of their block.
 const LOOKS := {
@@ -45,6 +47,13 @@ const LOOKS := {
 	"swamp_mushroom": {"el": BLOOM, "body": "cap"}, "swamp_spores": {"el": SWAMP, "body": "cloud"}, "swamp_stomp": {"el": MUD, "body": "earth", "dull": true},
 	"swamp_closing": {"el": SWAMP, "body": "cloud"}, "swamp_breath": {"el": SWAMP, "body": "cloud"}, "swamp_wave": {"el": MUD, "body": "mud"},
 	"swamp_bloom": {"el": BLOOM, "body": "cloud"}, "swamp_bloom_core": {"el": BLOOM, "body": "cloud"}, "swamp_bloom_spores": {"el": BLOOM, "body": "cloud"},
+	"twins_meteor": {"el": 0, "body": "meteor"}, "twins_ice_rain": {"el": 1, "body": "meteor"}, "twins_ring": {"el": DUO, "body": "duo"},
+	"twins_link": {"el": DUO, "body": "link"}, "twins_strafe_fire": {"el": 0, "body": "fire"}, "twins_trail_fire": {"el": 0, "body": "fire", "low": true},
+	"twins_strafe_ice": {"el": 1, "body": "frost"}, "twins_trail_ice": {"el": 1, "body": "frost", "low": true},
+	"twins_fire_spiral": {"el": 0, "body": "fire"}, "twins_ice_spiral": {"el": 1, "body": "frost"}, "twins_fire_cross": {"el": 0, "body": "beam"},
+	"twins_ice_cross": {"el": 1, "body": "beam"}, "twins_ice_flood": {"el": 1, "body": "frost"}, "twins_fire_flood": {"el": 0, "body": "fire"},
+	"twins_blast": {"el": DUO, "body": "duo"}, "twins_burning_frost": {"el": 1, "body": "frost", "embers": true},
+	"twins_fire_nova": {"el": 0, "body": "fire"}, "twins_ice_nova": {"el": 1, "body": "frost"}, "twins_dual_nova": {"el": DUO, "body": "duo"},
 }
 const BONE := [Color(1.0, 0.97, 0.9), Color(0.93, 0.84, 0.67), Color(0.72, 0.62, 0.46), Color(0.3, 0.24, 0.18)]
 
@@ -150,7 +159,7 @@ func setup(s: Sim, w: WorldView) -> void:
 	water = Layer.new(water_mat, QuadMesh.new(), 2400)
 	var crystal_mat := _mat(DUST, "shard", noise, 1)
 	crystal_mat.set_shader_parameter("grade", 0.0)
-	crystals = Layer.new(crystal_mat, QuadMesh.new(), 400)
+	crystals = Layer.new(crystal_mat, QuadMesh.new(), 2000)
 	for L in [blobs, bed, dust, fire, orbs, water, crystals]:
 		add_child(L.node)
 	hydra.setup(self, s)
@@ -215,6 +224,11 @@ func _boss(b: Dictionary) -> void:
 	if def.id == "hydra":
 		hydra.draw(b)
 		return
+	if def.id == "twins":
+		_twins(b)
+		if b["cage"] != null:
+			_cage(b)
+		return
 	var fig := _figure(def.id)
 	var flash := 0.0
 	if i >= 0:
@@ -257,10 +271,10 @@ func _gather(b: Dictionary, R: Array, m: Vector2, h: float, gh: float, size: flo
 
 ## The picture of a boss drawn in eight directions for its state (bv2_actor_animation): it looks toward her in steps of
 ## 45 degrees; a wind-up and its attack play once over their time, so do the change of phase, a hit and its death.
-func _pose8(b: Dictionary, fig: FigureBatch, flash: float) -> int:
+func _pose8(b: Dictionary, fig: FigureBatch, flash: float, dir: float = -1.0, twin: bool = false) -> int:
 	var st: String = b["state"]
 	var spore: bool = b.get("spore", false)
-	var action := "idle"
+	var action := "fly" if twin else "idle"
 	var frame := int(float(b["clock"]) * 5.0)
 	var once := false
 	if b["dying"]:
@@ -272,38 +286,78 @@ func _pose8(b: Dictionary, fig: FigureBatch, flash: float) -> int:
 		frame = clampi(int(float(b["state_age"]) * 5.0), 0, 3)
 		once = true
 	elif st == "windup":
-		action = "spore_charge" if spore else "slam_charge"
+		action = "charge" if twin else ("spore_charge" if spore else "slam_charge")
 		frame = clampi(int(float(b["attack_age"]) / maxf(0.1, float(b["warning"])) * 4.0), 0, 3)
 		once = true
 	elif st == "active":
-		action = "spore" if spore else "slam"
+		action = "cast" if twin else ("spore" if spore else "slam")
 		frame = clampi(int(float(b["state_age"]) * 6.0), 0, 3)
 		once = true
 	elif flash > 0.2:
 		action = "hurt"
 		frame = 0
 		once = true
+	elif twin:
+		action = "fast" if String(b["formation"]) in ["cross", "dive"] else "fly"
+		frame = int(float(b["clock"]) * 7.0)
 	elif b.get("walk", false):
 		action = "walk"
-	var c := fig.cells(action, U.dir8(b.get("dir", 270.0)))
+	var c := fig.cells(action, U.dir8(dir if dir >= 0.0 else b.get("dir", 270.0)))
 	var n: int = c[1]
 	return int(c[0]) + (mini(n - 1, int(frame * n / 4.0)) if once else posmod(frame, n))
 
-## bv2_motion_offset: charging pulls the body back from her and down, the first 0.15 s of the attack lunge forward
-## (picture only; its place, its hits and its timing stay).
-func _lunge(b: Dictionary) -> Vector2:
+## bv2_motion_offset: charging pulls the body back from her and down (the witches rise), the first 0.15 s of the
+## attack lunge forward (picture only; its place, its hits and its timing stay). y is down in the picture.
+func _lunge(b: Dictionary, dir: float = -1.0, twin: bool = false, face0: float = 0.0) -> Vector2:
 	if b["dying"]:
 		return Vector2.ZERO
-	var dx := U.ldx(1.0, b.get("dir", 270.0))
-	var face := -1.0 if dx < -0.1 else (1.0 if dx > 0.1 else float(b["facing"]))
+	var dx := U.ldx(1.0, dir if dir >= 0.0 else b.get("dir", 270.0))
+	var face := -1.0 if dx < -0.1 else (1.0 if dx > 0.1 else (face0 if face0 != 0.0 else float(b["facing"])))
 	if b["state"] == "windup":
 		var p := clampf(float(b["attack_age"]) / maxf(0.1, float(b["warning"])), 0.0, 1.0)
 		var e := p * p * (3.0 - 2.0 * p)
-		return Vector2(-face * roundf(e * 6.0), roundf(e * 3.0))
+		return Vector2(-face * roundf(e * (4.0 if twin else 6.0)), roundf(e * (-5.0 if twin else 3.0)))
 	if b["state"] == "active" and float(b["state_age"]) < 0.15:
 		var k := 1.0 - float(b["state_age"]) / 0.15
-		return Vector2(face * roundf(k * 8.0), -roundf(k * 2.0))
+		return Vector2(face * roundf(k * (5.0 if twin else 8.0)), 0.0 if twin else -roundf(k * 2.0))
 	return Vector2.ZERO
+
+## The Zwillingshexen (bv2_actor_draw): two figures hovering over their shadows, their light bodies shining with a
+## breathing glow, motes of their element falling from them; in a change of phase a faint thread joins their hands.
+func _twins(b: Dictionary) -> void:
+	var H := sim.horde
+	var i := H.index_of(b["hid"])
+	var def: BossDef = b["def"]
+	var flash := H.flash[i] * H.flash[i] if i >= 0 else 0.0
+	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
+	var clock: float = b["clock"]
+	for w in 2:
+		var fig := _figure("astralfire" if w == 0 else "astralice")
+		var p: Vector2 = TWINS.witch(b, w)
+		var dir: float = b["dir"] if w == 0 else b["dir_ice"]
+		var hover: float = b["hover"] if w == 0 else b["hover_ice"]
+		var mo := _lunge(b, dir, true, float(b["facing"] if w == 0 else b["facing_ice"]))
+		var gh := world.ground_m(p.x, p.y) * U.UNITS_PER_M
+		var glow := 1.3 + 0.1 * sin(clock * 4.0 + (1.6 if w == 1 else 0.0))
+		fig.add(U.to3(p.x + mo.x, p.y, gh), _pose8(b, fig, flash, dir, true), false, flash, hover - mo.y, Color(glow, glow, glow, 0.0), dissolve, false)
+		blobs.flat(U.to3(p.x, p.y, gh + 1.0), 64.0 / U.UNITS_PER_M, 22.0 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.5))
+		if b["dying"]:
+			continue
+		var mc: Color = Color(1.0, 0.53, 0.27) if w == 0 else Color(0.46, 0.82, 1.0)
+		for k in 3:
+			var ph := fposmod(clock * 0.6 + k * 0.33, 1.0)
+			var q := U.fig3(p.x + sin(clock * 2.0 + k) * 15.0, p.y, hover - 10.0 - ph * 28.0) + Vector3(0, gh / U.UNITS_PER_M, 0)
+			orbs.up(q, 0.16 * (1.0 - ph) + 0.04, 0.16 * (1.0 - ph) + 0.04, Color(mc.r * 1.8, mc.g * 1.8, mc.b * 1.8, 0.55))
+	if b["state"] == "transition" and not b["dying"]:
+		var a: Vector2 = TWINS.hand(b, 0) + Vector2(0.0, Hazards.FEET)
+		var e: Vector2 = TWINS.hand(b, 1) + Vector2(0.0, Hazards.FEET)
+		var h0: float = TWINS.hand_height(b, 0)
+		var h1: float = TWINS.hand_height(b, 1)
+		for k in 24:
+			var f := (k + 0.5) / 24.0
+			var q := a.lerp(e, f)
+			var pq := U.fig3(q.x, q.y, lerpf(h0, h1, f)) + Vector3(0, world.ground_m(q.x, q.y), 0)
+			orbs.up(pq, 0.1, 0.1, Color(1.1, 0.8, 1.4, 0.35))
 
 ## A creature of a boss's brood: a lump of swamp that hops toward her, with two glowing eyes.
 func _brood(i: int) -> void:
@@ -417,6 +471,12 @@ func _matter(z: Dictionary) -> void:
 			_beam(z, el, heat)
 		"meteor":
 			_meteor(z, el, heat)
+		"frost":
+			_frost(z, el, heat, 0.55 if look.get("low", false) else 1.0, look.get("embers", false))
+		"duo":
+			_duo(z, heat)
+		"link":
+			_link(z, heat)
 		"magma":
 			_shape(z, el, heat, 1.0)
 			if age >= warn:
@@ -605,11 +665,16 @@ func _beam(z: Dictionary, el: int, heat: float) -> void:
 		for k in n:
 			var t := (k + 0.5) * 34.0
 			var s := _h(float(z["id"]), k)
-			_flame(x + U.ldx(t, a), y + U.ldy(t, a), 18.0, 10.0 + 14.0 * q * s, _tongue_col(R, 0.2 + 0.2 * q, s), s)
+			if el == 1:                                  # cold: rime motes settle along it
+				var pc: Color = (R[1] as Color) * (1.0 + q)
+				var pp := Vector2(x + U.ldx(t, a), y + U.ldy(t, a))
+				if _view.has_point(pp):
+					orbs.up(U.fig3(pp.x, pp.y, 4.0 + 10.0 * s) + Vector3(0, world.ground_m(pp.x, pp.y), 0), 0.14 + 0.1 * q, 0.14 + 0.1 * q, Color(pc.r, pc.g, pc.b, 0.3 + 0.4 * q))
+			else:
+				_flame(x + U.ldx(t, a), y + U.ldy(t, a), 18.0, 10.0 + 14.0 * q * s, _tongue_col(R, 0.2 + 0.2 * q, s), s)
 		return
-	_shape(z, el, heat, 1.1)
-	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
-	var mh := 204.0 + (float(b.get("lift", 0.0)) if not b.is_empty() else 0.0)
+	_burn(z, el, heat, 1.1)
+	var mh := _mouth_h(z)
 	# the stream flows out along the beam: soft glows of unequal size and place, moving away from the mouth, so it
 	# reads as one pouring stream and not as a row of beads; its few hot cores only near the mouth
 	var core: Color = (R[1] as Color) * (1.4 * minf(heat, 1.2))
@@ -632,12 +697,29 @@ func _beam(z: Dictionary, el: int, heat: float) -> void:
 		if t < 200.0 and s > 0.55:
 			orbs.up(p, sz * 0.45, sz * 0.45, Color(core.r, core.g, core.b, 0.7))
 
-## A meteor: it falls in the last second of its warning onto embers that gather, then the ground burns.
+## The height its beam leaves the picture: the dragon's mouth, a witch's hand.
+func _mouth_h(z: Dictionary) -> float:
+	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
+	if b.is_empty():
+		return 204.0
+	if (b["def"] as BossDef).id == "twins":
+		return TWINS.hand_height(b, 1 if String(z["kind"]) == "twins_ice_cross" else 0)
+	return 204.0 + float(b.get("lift", 0.0))
+
+## The ground a block takes: it burns, or of ice it freezes.
+func _burn(z: Dictionary, el: int, heat: float, tall: float) -> void:
+	if el == 1:
+		_frost(z, el, heat, tall, false)
+	else:
+		_shape(z, el, heat, tall)
+
+## A meteor: it falls in the last second of its warning onto embers that gather, then the ground burns (or a shard of
+## ice falls and the ground freezes).
 func _meteor(z: Dictionary, el: int, heat: float) -> void:
 	var R := ramp(el)
 	var age: float = z["age"]
 	var warn: float = z["warning"]
-	_shape(z, el, heat, 1.0)
+	_burn(z, el, heat, 1.0)
 	if age < warn and warn - age < FALL:
 		var x: float = z["x"]
 		var y: float = float(z["y"]) + Hazards.FEET
@@ -1040,6 +1122,174 @@ func _mud(z: Dictionary, el: int, heat: float) -> void:
 			if _view.has_point(wp) and U.pdist(wp.x, wp.y, ox, oy) > 40.0:
 				bed.flat(_ground(wp.x, wp.y, 1.0), 70.0 / U.UNITS_PER_M, (w + 10.0) / U.UNITS_PER_M, deg_to_rad(a), Color(wet.r, wet.g, wet.b, 0.4 * fade * (1.0 - k * 0.22)))
 
+# ---------------------------------------------------------------- ice, and fire with ice (the Zwillingshexen)
+
+## Ice: the ground of a block freezes. While it warns a pale rime spreads and small crystals rise in it; when it
+## strikes, shards break out over its whole shape, leaning outward, the rime brightens with its edge and a low cold mist
+## drifts; then they sink. A block of every boss (the hydra keeps the ice of its own heads). embers: glowing motes rise
+## in the ice (the witches' burning frost).
+func _frost(z: Dictionary, el: int, heat: float, tall: float, embers: bool) -> void:
+	var R := ramp(el)
+	var id: float = z["id"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var warning := age < warn
+	var pts := _sample(z, 36.0 if not warning else 50.0, 260)
+	_floor(z, R, heat, pts, 3, 110.0)
+	var hh := 0.0
+	if warning:
+		var q := age / maxf(0.001, warn)
+		hh = 0.12 + 0.25 * q * q
+	else:
+		var since := age - warn
+		hh = clampf(since / 0.08, 0.0, 1.0) * clampf((float(z["active"]) + Hazards.LINGER - since) / 0.35, 0.0, 1.0)
+	var cx: float = z["x"]
+	var E := ramp(0)
+	if z["shape"] in ["line", "area"]:
+		# a lane freezes as one band of rime, its crystals stand on it
+		var len: float = z["r"] if z["shape"] == "line" else float(z["r"]) * 2.0
+		var a3: float = z["angle"]
+		var sx: float = cx if z["shape"] == "line" else cx - U.ldx(z["r"], a3)
+		var sy: float = float(z["y"]) + Hazards.FEET - (0.0 if z["shape"] == "line" else U.ldy(z["r"], a3))
+		var rc: Color = (R[1] as Color).lerp(R[0], 0.2) * (0.35 + 0.9 * minf(heat, 1.2))
+		rc.a = 0.16 + 0.34 * minf(heat, 1.0)
+		var wl: float = z["width"]
+		var edge: Color = (R[0] as Color) * (0.8 + 0.9 * minf(heat, 1.2))
+		edge.a = 0.25 + 0.45 * minf(heat, 1.0)
+		for k in mini(int(minf(len, 2600.0) / 80.0), 40):
+			var t := (k + 0.5) * 80.0
+			var bp := Vector2(sx + U.ldx(t, a3), sy + U.ldy(t, a3))
+			if not _view.has_point(bp):
+				continue
+			bed.flat(_ground(bp.x, bp.y, 1.0), 130.0 / U.UNITS_PER_M, (wl + 10.0) / U.UNITS_PER_M, deg_to_rad(a3), rc)
+			for side: float in [-1.0, 1.0]:              # its two edges: where the frozen lane ends
+				var ep := bp + Vector2(U.ldx(wl * 0.5 * side, a3 + 90.0), U.ldy(wl * 0.5 * side, a3 + 90.0))
+				bed.flat(_ground(ep.x, ep.y, 1.5), 96.0 / U.UNITS_PER_M, 10.0 / U.UNITS_PER_M, deg_to_rad(a3), edge)
+	for k in pts.size():
+		var q := pts[k]
+		if not _view.has_point(q):
+			continue
+		var s := _h(id, k)
+		var lean := clampf((q.x - cx) / 320.0, -0.35, 0.35) + (s - 0.5) * 0.2
+		var c: Color
+		if warning:
+			c = (R[3] as Color).lerp(R[2], 0.35 + 0.35 * s)
+			c = Color(c.r, c.g, c.b, 0.4 + heat)
+		else:
+			c = (R[1] as Color).lerp(R[0], 0.15 + 0.5 * s) * (0.95 + 0.35 * minf(heat, 1.2))   # near white: ice reads on a blue floor
+			c.a = 0.95
+		crystals.up(_ground(q.x, q.y), (12.0 + 9.0 * s) * (0.7 if warning else 1.0) / U.UNITS_PER_M,
+			(34.0 + 38.0 * s) * tall * hh * U.K_UP / U.UNITS_PER_M, _veil(q.x, q.y, c), lean, s, 0.0)
+		if warning:
+			continue
+		if k % 2 == 0:
+			var l: Color = (R[0] as Color) * 1.25
+			crystals.up(_ground(q.x + 5.0, q.y + 3.0), 6.0 / U.UNITS_PER_M, (18.0 + 18.0 * s) * tall * hh * U.K_UP / U.UNITS_PER_M,
+				_veil(q.x, q.y, Color(l.r, l.g, l.b, 0.9)), lean * 1.3, s + 0.3, 0.0)
+		if k % 4 == 1:
+			var m: Color = R[1]
+			water.up(_ground(q.x, q.y), (44.0 + 26.0 * s) / U.UNITS_PER_M, (10.0 + 12.0 * s) * U.K_UP / U.UNITS_PER_M,
+				_veil(q.x, q.y, Color(m.r, m.g, m.b, 0.2 * minf(heat, 1.0))), (s - 0.5) * 0.3, s, 0.4)
+		if k % 5 == 2 and sin(time * 5.0 + s * 40.0) > 0.55:
+			var tw: Color = (R[0] as Color) * 2.4                 # a glint on a shard
+			orbs.up(U.fig3(q.x, q.y, 20.0 + 30.0 * s) + Vector3(0, world.ground_m(q.x, q.y), 0), 0.12, 0.12, Color(tw.r, tw.g, tw.b, 0.8 * hh))
+		if embers and k % 3 == 0:
+			var u := fposmod(time * 0.7 + s, 1.0)
+			var ec: Color = (E[1] as Color) * 2.0
+			orbs.up(U.fig3(q.x, q.y, 6.0 + 46.0 * u) + Vector3(0, world.ground_m(q.x, q.y), 0), 0.11, 0.11, Color(ec.r, ec.g, ec.b, (1.0 - u) * 0.85))
+
+## Fire and ice in one block (the witches' ring, their blast and their dual nova): one half burns, the other freezes.
+## The seam lies at the gap of a ring and turns with it; a block without a gap turns its halves slowly.
+func _duo(z: Dictionary, heat: float) -> void:
+	var F := ramp(0)
+	var I := ramp(1)
+	var id: float = z["id"]
+	var warning := heat < 0.45
+	var x: float = z["x"]
+	var y: float = float(z["y"]) + Hazards.FEET
+	var ga := Hazards.gap_angle(z) if float(z["gap_w"]) > 0.0 else time * 30.0 + id * 37.0
+	var pts := _sample(z, 30.0 if not warning else 44.0, 320)
+	var th := 44.0 * (0.25 + 0.75 * minf(heat, 1.3))
+	var tw := 30.0 * (0.7 + 0.3 * minf(heat, 1.0))
+	var hh := 0.2 + 0.25 * heat if warning else minf(1.0, heat)
+	for k in pts.size():
+		var q := pts[k]
+		if not _view.has_point(q):
+			continue
+		var s := _h(id, k)
+		var hot := U.adiff(U.pdir(x, y, q.x, q.y), ga) > 0.0
+		var R := F if hot else I
+		if hot:
+			_flame(q.x, q.y, tw, th * (0.6 + 0.6 * s), _tongue_col(R, heat, s), s)
+		else:
+			var c: Color = (R[3] as Color).lerp(R[2], 0.35 + 0.35 * s) if warning else (R[1] as Color).lerp(R[0], 0.15 + 0.5 * s) * (0.95 + 0.35 * minf(heat, 1.2))
+			c.a = (0.4 + heat) if warning else 0.95
+			crystals.up(_ground(q.x, q.y), (12.0 + 9.0 * s) / U.UNITS_PER_M, (34.0 + 36.0 * s) * hh * U.K_UP / U.UNITS_PER_M, _veil(q.x, q.y, c), (s - 0.5) * 0.3, s, 0.0)
+		if k % 3 == 0:
+			var bc: Color = (R[2] as Color) * (0.25 + 0.9 * minf(heat, 1.2))
+			bed.flat(_ground(q.x, q.y, 1.0), 90.0 / U.UNITS_PER_M, 90.0 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.16 + 0.32 * minf(heat, 1.0)))
+
+## The beam between the witches' hands (twins_link): it hangs in the air from hand to hand, from fire to ice, and light
+## falls from it onto its lane on the ground, where it strikes. While it warns a thin thread over a pale lane.
+func _link(z: Dictionary, heat: float) -> void:
+	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
+	if b.is_empty():
+		return
+	var F := ramp(0)
+	var I := ramp(1)
+	var id: float = z["id"]
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var warning := age < warn
+	var q := clampf(age / maxf(0.001, warn), 0.0, 1.0)
+	var a: float = z["angle"]
+	var r: float = z["r"]
+	var w: float = z["width"]
+	var s0 := Vector2(z["x"], float(z["y"]) + Hazards.FEET)
+	var s1 := s0 + Vector2(U.ldx(r, a), U.ldy(r, a))
+	var h0: float = TWINS.hand_height(b, 0)
+	var h1: float = TWINS.hand_height(b, 1)
+	var n := clampi(int(r / 40.0), 2, 70)
+	for k in n:                                       # its lane on the ground: overlapping glows, one band
+		var f := (k + 0.5) / n
+		var p := s0.lerp(s1, f)
+		if not _view.has_point(p):
+			continue
+		var c: Color = (F[2] as Color).lerp(I[2], f) * ((0.5 + 0.8 * q) if warning else (1.0 + 0.6 * minf(heat, 1.2)))
+		c.a = (0.12 + 0.2 * q) if warning else 0.5
+		bed.flat(_ground(p.x, p.y, 1.0), 110.0 / U.UNITS_PER_M, (w + 30.0) / U.UNITS_PER_M, deg_to_rad(a), c)
+		if not warning and k % 2 == 0:
+			var e: Color = (F[1] as Color).lerp(I[1], f) * 1.3
+			bed.flat(_ground(p.x, p.y, 1.5), 90.0 / U.UNITS_PER_M, w * 0.6 / U.UNITS_PER_M, deg_to_rad(a), Color(e.r, e.g, e.b, 0.55))
+	var m := clampi(int(r / 6.0), 6, 220)
+	for k in m:                                       # the thread, then the stream in the air
+		var f := (k + 0.5) / m
+		var p := s0.lerp(s1, f)
+		if not _view.has_point(p):
+			continue
+		var col: Color = (F[1] as Color).lerp(I[1], f)
+		var P3 := U.fig3(p.x, p.y, lerpf(h0, h1, f)) + Vector3(0, world.ground_m(p.x, p.y), 0)
+		if warning:
+			if k % 2 == 0:
+				var c := col * (1.0 + 1.2 * q)
+				orbs.up(P3, 0.1 + 0.1 * q, 0.1 + 0.1 * q, Color(c.r, c.g, c.b, 0.2 + 0.4 * q))
+		else:
+			var c := col * (1.6 + 0.3 * sin(time * 30.0 + k * 0.9)) * minf(1.0, heat + 0.2)
+			orbs.up(P3, 0.55, 0.55, Color(c.r, c.g, c.b, 0.28))
+			if k % 2 == 0:
+				orbs.up(P3, 0.2, 0.2, Color(1.8, 1.7, 1.9, 0.75))
+	if warning:
+		return
+	for k in 26:                                      # light falls from the stream onto its lane
+		var s := _h(id, k)
+		var f := fposmod(s + time * 0.13 * (0.5 + s), 1.0)
+		var u := fposmod(time * (1.2 + s) + s * 3.0, 1.0)
+		var p := s0.lerp(s1, f)
+		if not _view.has_point(p):
+			continue
+		var col: Color = (F[0] as Color).lerp(I[0], f) * 1.8
+		orbs.up(U.fig3(p.x, p.y, lerpf(h0, h1, f) * (1.0 - u)) + Vector3(0, world.ground_m(p.x, p.y), 0), 0.1, 0.1, Color(col.r, col.g, col.b, (1.0 - u) * 0.8))
+
 ## The wall of a cauldron: fire stands along its circle as high as it has risen; touching it burns.
 func _cage(b: Dictionary) -> void:
 	var A: Dictionary = b["cage"]
@@ -1047,7 +1297,8 @@ func _cage(b: Dictionary) -> void:
 	if rise <= 0.0:
 		return
 	var el: int = CAGE_EL.get((b["def"] as BossDef).id, 0)
-	var R := ramp(el)
+	var R := ramp(0 if el == DUO else el)
+	var I := ramp(1)
 	var r := Bosses.cage_radius(b)
 	var x: float = A["x"]
 	var y: float = A["y"]
@@ -1069,6 +1320,14 @@ func _cage(b: Dictionary) -> void:
 				water.up(_ground(px, py), 56.0 / U.UNITS_PER_M, (h * 0.7 + 10.0) * U.K_UP / U.UNITS_PER_M, Color(c.r, c.g, c.b, (0.34 if not lethal else 0.55) * rise), (s - 0.5) * 0.2, s, 0.5)
 			if k % 3 == 0:
 				bed.flat(_ground(px, py, 1.0), 70.0 / U.UNITS_PER_M, 70.0 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.45 * rise))
+			continue
+		if el == DUO and k % 2 == 1:
+			# fire and ice in turn: shards of ice stand between the tongues of fire, the ground beneath rimed
+			var ic: Color = (I[2] as Color).lerp(I[1], 0.3 + 0.5 * s) * (1.0 if not lethal else 1.5)
+			crystals.up(_ground(px, py), 18.0 / U.UNITS_PER_M, h * 0.85 * U.K_UP / U.UNITS_PER_M, Color(ic.r, ic.g, ic.b, 0.95), (s - 0.5) * 0.3, s, 0.0)
+			if k % 3 == 0:
+				var ib: Color = (I[2] as Color) * (0.9 if not lethal else 1.6)
+				bed.flat(_ground(px, py, 1.0), 70.0 / U.UNITS_PER_M, 70.0 / U.UNITS_PER_M, 0.0, Color(ib.r, ib.g, ib.b, 0.45 * rise))
 			continue
 		fire.up(_ground(px, py), 30.0 / U.UNITS_PER_M, h * U.K_UP / U.UNITS_PER_M, _tongue_col(R, 1.0, s), (s - 0.5) * 0.2, s, 1.0)
 		if k % 3 == 0:

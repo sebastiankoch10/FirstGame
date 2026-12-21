@@ -18,6 +18,8 @@ const FAM_ELITE := 1
 const FAM_DARK := 2       # a boss: void orbs and salvos (the Perle family 4 of GameMaker)
 const FAM_WIND := 3       # a boss: gusts of wind (family 6)
 const FAM_POISON := 4     # a boss: spit of poison
+const FAM_FIRE := 5       # a boss: flames (the fire witch's salvo)
+const FAM_ICE := 6        # a boss: shards of ice (the ice witch's salvo)
 const NAMES: Array[String] = ["fan", "fan_small", "fan_wide", "ring", "ring_double", "spiral", "wave", "grid", "salvo", "flower"]
 const DEFS := {
 	"fan": {"shape": "fan", "n": 5, "spread": 50.0, "speed": 150.0, "waves": 1, "gap": 0.0, "turn": 0.0, "aim": true, "rest": 2.6},

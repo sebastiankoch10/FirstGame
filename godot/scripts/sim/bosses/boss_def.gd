@@ -15,6 +15,7 @@ var death := 1.5                  # how long it dies
 var main := true                  # a main boss (minute 10, 20, 30); else a miniboss
 var enrage_name := "Vernichtung"  # the name bar of its Vernichtungsangriff
 var abilities: Array = []         # [key, name] in the order of its abilities 1..9
+var intro := 1.2                  # how long it enters before its first step (the witches and the behemoth 1.7)
 var settle := 0.65                # pause after the entry and after a change of phase (boss_encounter_timing)
 var transition := 1.1             # length of a change of phase
 var enrage_at := -1.0             # its own fight clock until the Vernichtungsangriff (s), else Bosses.ENRAGE by encounter
@@ -124,3 +125,20 @@ static func dmg(b: Dictionary, base: float) -> float:
 ## A warning after the scaling of its encounter (faster from tier to tier, never below the floor).
 static func warn(b: Dictionary, base: float, least: float = 0.55) -> float:
 	return maxf(least, base / maxf(1.0, float(b["scaling"]["speed"])))
+
+## bc_stripes: count parallel strips across the angle through c, every second one (parity 0 or 1); the rest stays safe.
+static func stripes(Z: Hazards, owner: int, kind: String, c: Vector2, angle: float, stripe: float, count: int, length: float,
+		parity: int, warning: float, active: float, damage: float, nm: String, o: Dictionary = {}) -> void:
+	for k in count:
+		if k % 2 != parity:
+			continue
+		var off := (k - (count - 1) * 0.5) * stripe
+		var sx := c.x + U.ldx(off, angle + 90.0) - U.ldx(length * 0.5, angle)
+		var sy := c.y + U.ldy(off, angle + 90.0) - U.ldy(length * 0.5, angle)
+		Z.line(owner, kind, sx, sy, sx + U.ldx(length, angle), sy + U.ldy(length, angle), stripe, warning, active, damage, nm, o)
+
+## bc_quadrants: two opposite quarters round c (fans of 90 degrees at first and first + 180); the other two stay safe.
+static func quarters(Z: Hazards, owner: int, kind: String, c: Vector2, r: float, first: float, warning: float, active: float,
+		damage: float, nm: String, o: Dictionary = {}) -> void:
+	for k in 2:
+		Z.cone(owner, kind, c.x, c.y, r, first + k * 180.0, 90.0, warning, active, damage, nm, o)

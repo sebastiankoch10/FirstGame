@@ -45,6 +45,7 @@ func _init() -> void:
 	main = true
 	enrage_name = "Moorgrab"
 	death = 1.5
+	intro = 1.7                           # bv2_encounter_init
 	abilities = [["spit", "Giftgespucke"], ["acid", "Saeurepfuetzen"], ["roots", "Packende Wurzeln"], ["mushrooms", "Pilzexplosion"],
 		["stomp", "Sumpfstampfer"], ["brood", "Sumpfbrut"], ["breath", "Giftatem"], ["wave", "Sumpfwelle"], ["bloom", "Verfallsbluete"]]
 
@@ -197,7 +198,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 				# acid stripes with alternating gaps: the safe lanes turn dangerous and back, 0.7 s apart
 				var sa := float(int(b["cycle"]) % 4) * 45.0
 				for half in 2:
-					_stripes(Z, owner, "swamp_acid", t, sa, 105.0, 7, 1050.0, half, w + half * 2.3, 1.6, d, nm,
+					stripes(Z, owner, "swamp_acid", t, sa, 105.0, 7, 1050.0, half, w + half * 2.3, 1.6, d, nm,
 						{"hit_once": false, "interval": 0.65, "poison": 1.2})
 			else:
 				for i in 3:
@@ -274,17 +275,6 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 	b["cast_key"] = key
 	sim.bosses.windup(b, key, w, p[1])
 	sim.emit({"t": "boss_cast", "hid": owner, "key": key, "x": b["x"], "y": b["y"], "warning": w})
-
-## bc_stripes: count parallel strips across the angle through c, every second one (parity 0 or 1).
-func _stripes(Z: Hazards, owner: int, kind: String, c: Vector2, angle: float, stripe: float, count: int, length: float,
-		parity: int, warning: float, active: float, damage: float, nm: String, o: Dictionary) -> void:
-	for k in count:
-		if k % 2 != parity:
-			continue
-		var off := (k - (count - 1) * 0.5) * stripe
-		var sx := c.x + U.ldx(off, angle + 90.0) - U.ldx(length * 0.5, angle)
-		var sy := c.y + U.ldy(off, angle + 90.0) - U.ldy(length * 0.5, angle)
-		Z.line(owner, kind, sx, sy, sx + U.ldx(length, angle), sy + U.ldy(length, angle), stripe, warning, active, damage, nm, o)
 
 ## The spit flies to where she stood and bursts there; the brood rises beside it (bv2_encounter_release).
 func release(sim, b: Dictionary) -> void:

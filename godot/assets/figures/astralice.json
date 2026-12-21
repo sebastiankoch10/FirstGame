@@ -1,0 +1,248 @@
+{
+ "cell": [
+  157,
+  152
+ ],
+ "origin": [
+  78,
+  151
+ ],
+ "cols": 26,
+ "rows": 7,
+ "dirs": [
+  "down",
+  "down_left",
+  "left",
+  "up_left",
+  "up",
+  "up_right",
+  "right",
+  "down_right"
+ ],
+ "anims": {
+  "fly_down": [
+   0,
+   4
+  ],
+  "fly_down_left": [
+   4,
+   4
+  ],
+  "fly_left": [
+   8,
+   4
+  ],
+  "fly_up_left": [
+   12,
+   4
+  ],
+  "fly_up": [
+   16,
+   4
+  ],
+  "fly_up_right": [
+   20,
+   4
+  ],
+  "fly_right": [
+   24,
+   4
+  ],
+  "fly_down_right": [
+   28,
+   4
+  ],
+  "fast_down": [
+   32,
+   4
+  ],
+  "fast_down_left": [
+   36,
+   4
+  ],
+  "fast_left": [
+   40,
+   4
+  ],
+  "fast_up_left": [
+   44,
+   4
+  ],
+  "fast_up": [
+   48,
+   4
+  ],
+  "fast_up_right": [
+   52,
+   4
+  ],
+  "fast_right": [
+   56,
+   4
+  ],
+  "fast_down_right": [
+   60,
+   4
+  ],
+  "charge_down": [
+   64,
+   2
+  ],
+  "charge_down_left": [
+   66,
+   2
+  ],
+  "charge_left": [
+   68,
+   2
+  ],
+  "charge_up_left": [
+   70,
+   2
+  ],
+  "charge_up": [
+   72,
+   2
+  ],
+  "charge_up_right": [
+   74,
+   2
+  ],
+  "charge_right": [
+   76,
+   2
+  ],
+  "charge_down_right": [
+   78,
+   2
+  ],
+  "cast_down": [
+   80,
+   2
+  ],
+  "cast_down_left": [
+   82,
+   2
+  ],
+  "cast_left": [
+   84,
+   2
+  ],
+  "cast_up_left": [
+   86,
+   2
+  ],
+  "cast_up": [
+   88,
+   2
+  ],
+  "cast_up_right": [
+   90,
+   2
+  ],
+  "cast_right": [
+   92,
+   2
+  ],
+  "cast_down_right": [
+   94,
+   2
+  ],
+  "hurt_down": [
+   96,
+   2
+  ],
+  "hurt_down_left": [
+   98,
+   2
+  ],
+  "hurt_left": [
+   100,
+   2
+  ],
+  "hurt_up_left": [
+   102,
+   2
+  ],
+  "hurt_up": [
+   104,
+   2
+  ],
+  "hurt_up_right": [
+   106,
+   2
+  ],
+  "hurt_right": [
+   108,
+   2
+  ],
+  "hurt_down_right": [
+   110,
+   2
+  ],
+  "phase_down": [
+   112,
+   3
+  ],
+  "phase_down_left": [
+   115,
+   3
+  ],
+  "phase_left": [
+   118,
+   3
+  ],
+  "phase_up_left": [
+   121,
+   3
+  ],
+  "phase_up": [
+   124,
+   3
+  ],
+  "phase_up_right": [
+   127,
+   3
+  ],
+  "phase_right": [
+   130,
+   3
+  ],
+  "phase_down_right": [
+   133,
+   3
+  ],
+  "death_down": [
+   136,
+   3
+  ],
+  "death_down_left": [
+   139,
+   3
+  ],
+  "death_left": [
+   142,
+   3
+  ],
+  "death_up_left": [
+   145,
+   3
+  ],
+  "death_up": [
+   148,
+   3
+  ],
+  "death_up_right": [
+   151,
+   3
+  ],
+  "death_right": [
+   154,
+   3
+  ],
+  "death_down_right": [
+   157,
+   3
+  ]
+ }
+}

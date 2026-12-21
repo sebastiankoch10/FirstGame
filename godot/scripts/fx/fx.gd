@@ -14,6 +14,8 @@ const FIRE_HOT := Color(1.0, 0.82, 0.55)
 const STEEL := Color(1.0, 0.9, 0.72)
 const WATER_LIGHT := Color(0.55, 0.8, 0.95)
 const SWAMP_LIGHT := Color(0.58, 0.89, 0.24)   # make_color_rgb(149, 227, 60): the light of the behemoth
+const TWINS_LIGHT := Color(0.73, 0.53, 1.0)    # make_color_rgb(187, 135, 255): the light of the witches' release
+const ICE_LIGHT := Color(0.6, 0.85, 1.0)
 
 var world: WorldView
 var rig: CameraRig
@@ -364,7 +366,8 @@ func _boss(e: Dictionary) -> void:
 	var who := String(sim.bosses.by_hid(int(e.get("hid", -1))).get("key", e.get("key", "")))
 	var dragon := who == "dragon"
 	var swamp := who == "behemoth"
-	var hot := SWAMP_LIGHT if swamp else FIRE_HOT
+	var twins := who == "twins"
+	var hot := SWAMP_LIGHT if swamp else (TWINS_LIGHT if twins else FIRE_HOT)
 	match String(e["t"]):
 		"boss_spawn":
 			audio.play("boss_spawn", 0.9)
@@ -390,6 +393,13 @@ func _boss(e: Dictionary) -> void:
 					rig.add_trauma(0.3)
 				if enabled:
 					flash(_fig(e["x"], e["y"], 90.0), SWAMP_LIGHT, 3.0, 9.0, 0.3)
+				return
+			if twins:
+				# their cue (audio_manager twins_1..9) and the violet light of their release (light_pulse at 90 above them)
+				for c in TWINS_CUES.get(k, []):
+					audio.play(c, 0.8)
+				if enabled:
+					flash(_fig(e["x"], e["y"], 90.0), TWINS_LIGHT, 3.0, 9.0, 0.3)
 				return
 			match k:
 				"wind":
@@ -440,6 +450,11 @@ func _boss(e: Dictionary) -> void:
 const SWAMP_CUES := {"spit": ["swamp_spit"], "acid": ["swamp_mud"], "roots": ["swamp_roots"], "mushrooms": ["swamp_spores"],
 	"stomp": ["e_earth_big"], "brood": ["swamp_roar"], "breath": ["swamp_breath"], "wave": ["swamp_mud", "f_welle"],
 	"bloom": ["swamp_spores", "e_dark_big"]}
+
+## The cues of the Zwillingshexen when an attack starts (audio_manager: twins_1..9).
+const TWINS_CUES := {"salvo": ["e_fire_cast", "e_ice_cast"], "ring": ["f_nova", "e_ice_cast"], "rain": ["f_regen", "e_fire_cast"],
+	"link": ["f_strahl", "e_light_cast"], "spirals": ["f_wirbel", "e_fire_cast"], "cross": ["f_strahl", "e_ice_cast"],
+	"frost": ["e_fire_big", "e_ice_hit"], "flood": ["f_welle", "e_fire_cast"], "nova": ["e_fire_big", "e_ice_big"]}
 
 ## The cues of a boss's own schedule (the hydra: hydra_ev "sfx"), after the cue table of the GameMaker version
 ## (audio_manager: hydra_*); the recordings of water, bubbles, geyser, hiss and roar, the rest from the elements.
@@ -518,6 +533,21 @@ func _boss_strike(e: Dictionary) -> void:
 			flash(_fig(e["x"], e["y"] + Hazards.FEET, 10.0), SWAMP_LIGHT, 2.0, 4.0, 0.2)
 	elif k == "swamp_wave":
 		rig.add_trauma(0.2)
+	elif k in ["twins_meteor", "twins_ice_rain", "twins_blast"]:
+		# a meteor or a shard strikes: light of its element on the ground
+		if crowd("b_impact") <= 3:
+			rig.add_trauma(0.12 if k != "twins_blast" else 0.3)
+			if enabled:
+				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
+				flash(p, ICE_LIGHT if k == "twins_ice_rain" else FIRE, 3.0, 5.0, 0.25)
+				burst("spark", p, 0.6)
+	elif k in ["twins_fire_nova", "twins_ice_nova", "twins_dual_nova"]:
+		rig.add_trauma(0.35 if k == "twins_dual_nova" else 0.2)
+		if enabled:
+			flash(_fig(e["x"], e["y"] + Hazards.FEET, 30.0), ICE_LIGHT if k == "twins_ice_nova" else (TWINS_LIGHT if k == "twins_dual_nova" else FIRE), 4.0, 12.0, 0.35)
+	elif k in ["twins_strafe_fire", "twins_strafe_ice"]:
+		audio.play("e_fire_cast" if k == "twins_strafe_fire" else "e_ice_cast", 0.5)
+		rig.add_trauma(0.1)
 
 func _swing(e: Dictionary) -> void:
 	if e["k"] == 9:

@@ -58,6 +58,10 @@ ACTORS = {
     # pixels). A figure in the pixels of the template until it is drawn anew (DECISIONS 21.12.2026).
     "behemoth": {"prefix": "spr_boss_mireheart_", "actions": ["idle", "walk", "spore_charge", "spore", "slam_charge", "slam", "hurt",
                                                              "phase", "death"], "dirs": DIRS8},
+    # the Zwillingshexen (K81 package 3): the fire witch and the ice witch, their pixel sprites of the GameMaker version
+    # in eight drawn directions, taken over as they are (an interim figure like the behemoth's, DECISIONS 21.12.2026)
+    "astralfire": {"prefix": "spr_boss_astralfire_", "actions": ["fly", "fast", "charge", "cast", "hurt", "phase", "death"], "dirs": DIRS8},
+    "astralice": {"prefix": "spr_boss_astralice_", "actions": ["fly", "fast", "charge", "cast", "hurt", "phase", "death"], "dirs": DIRS8},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.

@@ -14,7 +14,6 @@ const MAIN_ORDER: Array[String] = ["behemoth", "silk", "hydra"]           # Vers
 const MINI_ORDER: Array[String] = ["sentinel", "warden", "thornkeeper"]   # Waldwaechter, Runenwaechter, Dornenhueter
 const HP_FACTOR := 2.94                                                   # BOSS_HP_FACTOR
 const HP_TIERS: Array[float] = [1.35, 1.9, 3.6, 6.5, 10.0, 14.5]          # boss_v2_scaling
-const INTRO := 1.2
 ## Fight clock of a main boss per encounter (minute 10, 20, 30) until its Vernichtungsangriff: first values of K79,
 ## to be checked with the bot measurements.
 const ENRAGE: Array[float] = [150.0, 210.0, 300.0]
@@ -27,6 +26,7 @@ const DEFS := {
 	"dragon": "res://scripts/sim/bosses/boss_dragon.gd",
 	"hydra": "res://scripts/sim/bosses/boss_hydra.gd",
 	"behemoth": "res://scripts/sim/bosses/boss_behemoth.gd",
+	"twins": "res://scripts/sim/bosses/boss_twins.gd",
 }
 
 var list: Array = []              # the running fights
@@ -102,7 +102,7 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 	H.scale[i] = 1.0
 	var stage := clampi(int(test.get("stage", 0)), 1, 3) if not test.is_empty() else (slot / 2 + 1 if def.main else 1)
 	var b := {"def": def, "hid": H.ids[i], "key": def.id, "name": def.name, "main": def.main, "slot": slot, "x": p.x, "y": p.y,
-		"scaling": sc, "unlocked": [3, 6, 9][stage - 1], "stage": stage, "state": "intro", "timer": INTRO, "state_age": 0.0,
+		"scaling": sc, "unlocked": [3, 6, 9][stage - 1], "stage": stage, "state": "intro", "timer": def.intro, "state_age": 0.0,
 		"attack_age": 0.0, "warning": 1.0, "active": 0.0, "phase": 1, "cycle": 0, "fight_t": 0.0, "clock": 0.0, "cast": "",
 		"cast_key": "", "cast_t": 0.0, "cast_len": 0.0, "dying": false, "death_t": 0.0, "idx": 0, "cut": -1.0, "form": -1, "air": false,
 		"hp_lock": 0.0, "enraged": false, "enrage_t": -1.0, "cage": null, "lift": 0.0, "facing": 1.0, "aim": 0.0, "pose": "idle",
@@ -489,7 +489,7 @@ func restart(sim) -> void:
 		b["cut"] = -1.0
 		b["cast"] = ""
 		(b["def"] as BossDef).reset(sim, b)
-		state(b, "intro", INTRO)
+		state(b, "intro", (b["def"] as BossDef).intro)
 
 func state_of() -> Array:
 	var out: Array = [next_slot, final_down]

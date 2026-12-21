@@ -16,8 +16,9 @@ const KIND_CAP := [320, 320, 160]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5]
 const BLOB_SIZE := [0.55, 0.5, 0.72]
-const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON
-const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95, 1.15]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16)
+const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
+	Color(2.7, 1.15, 0.28), Color(0.75, 1.75, 2.7)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE
+const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95, 1.15, 0.97, 0.75]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9)
 const AREA_COL := {"frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const TOWER_COL := Color(1.0, 0.82, 0.35)      # a tower to stand in shows in gold, whatever its element
