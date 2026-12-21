@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-19
+updated: 2026-12-21
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -35,6 +35,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 - **Angriffe sperren nie die Bewegung.** Automatische Angriffe laufen beim Laufen und Sliden weiter; ~~beim Springen~~ seit 30.11. (Nutzer, geplant) nicht mehr im Sprung ([[Kampf & Begegnungen]] 2).
 
 ### Darstellung (G7, G8)
+- **Look (Nutzer 21.12.2026):** Alle Klassen samt Arkanistin, Fuchs und Waldläufer erscheinen in Bildschirmauflösung im Pixel-Look wie die neuen Skelette, ohne grobe Pixelgrafik ([[Visuelles Leitbild & Animation]] 4.6). Die Samurai wird dafür nach Paket 2 des Godot-Plans neu gezeichnet.
 - **Richtungen:** acht Blickrichtungen. Die Figur ist in jeder Richtung und jedem Zustand **dieselbe Figur**: gleiche Proportionen, Größe, Farben und Details. Abweichungen höchstens 1 Artpixel bei Kopf- und Fußhöhe, siehe [[Qualitätsstandard]].
 - **Angriffe zeigen die eigene Figur (Nutzer 21.12.2026):** Kein Angriff bekommt eine zweite, anders gezeichnete Figur oder eine eigene Figurentafel, weder ein Auto-Hit noch das Aufladen, eine Entladung oder eine Attacke aus dem Talentnetz. Die normale Figur führt die Bewegung selbst aus (Posen ihrer Hiebe, Drehung); was der Angriff zusätzlich zeigt, sind Effekte um sie. Ersetzt die eigenen Posenfolgen „Wirbel und Finale“ der Samurai vom 18. und 19.12.
 - **Zustände:**

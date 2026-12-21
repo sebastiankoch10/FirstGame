@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-20
+updated: 2026-12-21
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -16,7 +16,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 **Soll:**
 - Die Bewegungsqualität, Körperlichkeit und räumliche Glaubwürdigkeit eines animierten 3D-Modells, in hochwertiger 2D/2.5D-Pixel-Art.
-- ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): Figuren, Gegner, Bosse, Effekte ~~und UI~~ bleiben Pixel-Art (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75; Effekte seit 20.12.2026 nicht mehr: weiche, leuchtende Partikel und Licht, K81, [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“), die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
+- ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): ~~Figuren, Gegner, Bosse,~~ Effekte ~~und UI~~ bleiben Pixel-Art (Figuren, Gegner und Bosse seit 21.12.2026 in Bildschirmauflösung im Pixel-Look, Abschnitt 4.6; die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75; Effekte seit 20.12.2026 nicht mehr: weiche, leuchtende Partikel und Licht, K81, [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“), die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
 - Die Lösung besteht **nicht** darin, nur immer mehr Sprites zu produzieren. Sie besteht aus einer Architektur, die alle visuellen Bausteine verbindet.
 
 > **Das Ziel ist nicht mehr Pixel-Art, sondern besser inszenierte, lebendige und kohärente Pixel-Art.**
@@ -204,12 +204,12 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 ### 4.3 3D-Welt (seit 05.12.2026, Nutzer)
 
-- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse und Effekte bleiben Pixel-Art nach 4.2 (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75; Effekte seit 20.12.2026 nicht mehr, K81). Zuerst der Versunkene Tempel (05.12. als Level 2 „Versunkener Schrein“, seit 06.12.2026 Level 3); ~~der Wald bleibt vorerst 2D~~ seit 06.12.2026 (Nutzer) wird auch Level 1 eine 3D-Welt (nächster Punkt); der 2D-Wald ist seit 09.12.2026 entfernt (Nutzer).
+- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. ~~Figuren, Gegner, Bosse und Effekte bleiben Pixel-Art nach 4.2~~ (Figuren, Gegner und Bosse seit 21.12.2026 nach 4.6; die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75; Effekte seit 20.12.2026 nicht mehr, K81). Zuerst der Versunkene Tempel (05.12. als Level 2 „Versunkener Schrein“, seit 06.12.2026 Level 3); ~~der Wald bleibt vorerst 2D~~ seit 06.12.2026 (Nutzer) wird auch Level 1 eine 3D-Welt (nächster Punkt); der 2D-Wald ist seit 09.12.2026 entfernt (Nutzer).
 - **Drei 3D-Welten in Akt 1 (Nutzer 06.12.2026):** Level 1 „Verzauberter Wald“, Level 2 „Tempel“ (Arbeitstitel, neu), Level 3 „Versunkener Tempel“ (bisher Level 2). Der Nutzer entscheidet je Welt an einer Stilprobe von Codex.
   - **Wald:** „Du sollst den Wald nicht 1:1 so machen, wie er jetzt ist. Hab kreative Freiheit. Mach Sachen, die cool aussehen, Sachen, die vielleicht noch nicht da sind, dann erstell die.“ Der heutige Pixelwald ist der Ausgangspunkt (Nacht, knorrige Bäume, Ruinen des Tempels, leuchtende Farbakzente); neue Motive und Schauplätze sind erwünscht. Ersetzt die Lesart des Agenten vom selben Tag („derselbe Wald, keine neuen Motive“). Kein Tempelhof im Wald; am Nordrand liegt die Bosslichtung vor dem Tor des Tempels.
   - **Tempel:** offene Höfe und dachlose Hallen, warm, trocken und vom Wald zurückerobert. Die Stilrichtung des warm beleuchteten Haupthofs mit Vogelsiegel wurde am 06.12.2026 vom Nutzer bestätigt. Nach Norden wird es nasser. Dort liegt der Abstieg in den versunkenen Tempel (Bossarena). Dieselbe Baukunst wie die Ruinen im Wald und der versunkene Tempel.
   - **Bestätigte Stilrichtung des Waldes (Nutzer 06.12.2026):** Die Mondpilzruine aus der Stilprobe gibt die Richtung vor. Leuchtende türkise Pilze und warme Laternen fassen die dunklen Wege, mit rotgoldenen Kronen und bewachsenen Tempelruinen als Orientierungspunkten.
-  - **Für alle drei gilt:** begehbarer Boden überall eben; Lesbarkeit der Pixelfiguren zuerst (ruhiger, dunkler Kampfboden, Farbe und Leuchten an Rändern und in der Höhe); kein Dach über begehbarer Fläche; Kronen werden ausgeblendet, wo sie den Helden und das Kampffeld verdecken. Offen bis zum Plan des Einbaus: sperrende Stämme, Verbleib des 2D-Waldes ([[Roadmap & Vertical Slice]] K48, K49).
+  - **Für alle drei gilt:** begehbarer Boden überall eben; Lesbarkeit der Figuren zuerst (ruhiger, dunkler Kampfboden, Farbe und Leuchten an Rändern und in der Höhe); kein Dach über begehbarer Fläche; Kronen werden ausgeblendet, wo sie den Helden und das Kampffeld verdecken. Offen bis zum Plan des Einbaus: sperrende Stämme, Verbleib des 2D-Waldes ([[Roadmap & Vertical Slice]] K48, K49).
 - **Weitere 3D-Welt „Burg Nebelgrat“ (Stilrichtung B, Nutzer 07.12.2026):** Eine begehbare Schieferburg am Fels mit kühlem Außenlicht und warmen Wachräumen. Innenräume, Höfe und Wehrgänge bilden eine zusammenhängende Welt. Die Durchgänge zwischen drinnen und draußen sind auf dem Laufweg in beiden Richtungen begehbar. 24 Ausstattungsgruppen und sechs Bodenmaterialien sind gewählt (siehe [[DECISIONS]]).
   - **Kampagne (Nutzer 08.12.2026):** Level 4, erstes Level von Akt 2. Ohne Stilprobe durchgebaut; der Nutzer urteilt am Ende im Spiel.
   - **Arbeitsteilung, Ausnahme nur hier (Nutzer 08.12.2026):** Codex hat nur die Auswahltafeln geliefert. Claude baut Grundriss, Modelle, Materialien und Einbau selbst. Für alle anderen Welten gilt weiter der Punkt „Arbeitsteilung“ unten.
@@ -251,16 +251,25 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 ### 4.5 Bildschirmauflösung mit vorhandenen Sprites (Nutzer, 15.12.2026)
 
 - **Ausgabe.** Die Darstellung der Tempelprobe soll für das ganze Spiel gelten. Welt, Figuren, Gegner, Bosse, Gegenstände, Effekte, Schrift und Anzeigen sollen ohne den Umweg über ein gemeinsames grobes Pixelraster ausgegeben werden. Menüs und HUD haben eigene Zeichenwege. Die 3D-Welt bleibt in Ausgabeauflösung.
-- **Vorhandene Bilder.** Die Sprites behalten ihre Gestaltung. Das gilt auch für Arkanistin A mit Fuchs (seit 19.12.2026 fein aus ihren Quellbildern, Abschnitt 2a), die Optiken C, den Laubpavian und die Seidenkönigin. Die Pixel der Quelldateien dürfen sichtbar bleiben. Die Palette und die Pixelgröße der Arkanistin sind keine Vorgabe für andere Bilder. Der Probebogen vom 15.12. wird nicht eingebaut.
+- **Vorhandene Bilder.** ~~Die Sprites behalten ihre Gestaltung.~~ Für Figuren ersetzt am 21.12.2026 (4.6). Das gilt auch für Arkanistin A mit Fuchs (seit 19.12.2026 fein aus ihren Quellbildern, Abschnitt 2a), die Optiken C, den Laubpavian und die Seidenkönigin. Die Pixel der Quelldateien dürfen sichtbar bleiben. Die Palette und die Pixelgröße der Arkanistin sind keine Vorgabe für andere Bilder. Der Probebogen vom 15.12. wird nicht eingebaut.
 - **Weltmaß.** Die Ausgabeauflösung verändert weder den sichtbaren Kartenausschnitt noch Größen, Drehpunkte, Kollisionen oder Trefferzeiten. Die Ebenen sollen einander in der richtigen Tiefe verdecken. Eine höhere Ausgabeauflösung erzeugt keine zusätzlichen Bilddetails in kleinen Vorlagen.
 - **Ausnahme für K67 (Nutzer, 15.12.2026).** Die Ausrüstung wird separat neu gestaltet und bleibt bei dieser Umstellung unverändert. Andere Fundstücke wie Truhen, Tränke und Magnetkugeln bleiben im Umfang.
 - **Abgrenzung.** Die Probe verwendet eine 1920×1080-Zeichenfläche und skaliert auf das Fenster. Für größere Ausgaben ist die konkrete interne Auflösung noch offen. Die Inhaltsbeschränkungen der Probe gelten nicht für die Kampagne. Bestehende Regeln für 3D-Bossangriffe bleiben gültig ([[Boss-Design]] E3).
 - **Festgelegt am 15.12.2026 (Nutzer: „ok“ zum Plan):**
   - **Zeichenfläche 1920×1080** in jedem Level, auf 1440p und 4K hochgerechnet. Das 960×540-Raster, das Einrasten auf ganze Weltpixel und die scharfe Zusatzebene aus K65 entfallen.
-  - **Pixel-Sprites bleiben knackig:** ungefiltert, in ganzzahliger Vergrößerung, die Pixel sind sichtbar. Gemalte Bilder (Optiken C, Inhalte der Probe) werden weich gefiltert.
+  - ~~**Pixel-Sprites bleiben knackig:** ungefiltert, in ganzzahliger Vergrößerung, die Pixel sind sichtbar.~~ Für Figuren ersetzt am 21.12.2026 (4.6): keine grobe Pixelgrafik mehr. Gemalte Bilder (Optiken C, Inhalte der Probe) werden weich gefiltert.
   - **Zauberpartikel bleiben im Regelfall Pixelquadrate** in Weltgröße. Für die Spielerfähigkeiten sind ab K68 auch dreidimensionale Partikel erlaubt, wenn sie die Hauptform unterstützen (Abschnitt 8).
   - Schadenszahlen nutzen die glatte Schrift der Probe (bisher blockig im Weltraster).
 - **Stand und Umsetzung.** [[Rendering & Pixelraster]], [[Roadmap & Vertical Slice]] K67.
+
+### 4.6 Alle Figuren in Bildschirmauflösung im Pixel-Look (Nutzer 21.12.2026)
+
+- **Regel (ersetzt alle früheren Regeln zu Figuren):** „Eine Grafikregel ersetzt alle früheren zu Figuren: ALLES ist in Bildschirmauflösung im Pixel-Look wie die neuen Skelette – Heldin (Samurai), alle Klassen samt Arkanistin, Fuchs und Waldläufer, alle Gegner, alle Bosse. Keine grobe Pixelgrafik mehr, keine Ausnahme.“
+- **Was das heißt:** Jede Figur ist so gezeichnet wie die Skelette und der Laubpavian der Godot-Fassung ([[Kampf & Begegnungen]] „Normale Gegner der Godot-Fassung“): ein Bildpixel ist ein Bildpunkt bei 1080 Zeilen, die Zeichnung behält die Machart der Pixel-Art (klare Umrisse, gesetzte Farbflächen, Lichtkanten). Ein Kunstpixel aus mehreren Bildpunkten (die bisherige grobe Pixelfigur, zwei Bildpunkte je Kunstpixel) gibt es nicht mehr, auch nicht für die Heldin.
+- **Bossfähigkeiten** sind 3D in der Welt ([[Boss-Design]] E3).
+- **Folgen:** Die Samurai wird als eigener Teil nach Paket 2 des Godot-Plans in diesem Look neu gezeichnet ([[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“). Bosse (Paket 3) und die übrigen Klassen samt Fuchs (Paket 4) kommen von Anfang an in diesem Look nach Godot. Die GameMaker-Vorlage bleibt, wie sie ist.
+- **Ersetzt:** „Figuren, Gegner und Bosse bleiben Pixel“ (05.12., Abschnitte 1 und 4.3), die knackigen Pixel-Sprites in ganzzahliger Vergrößerung und die unveränderten vorhandenen Sprites aus 4.5 (für Figuren), „Arkanistin/Fuchs A bleiben Pixel-Art“ ([[Assets & Pipeline]]) und „die Heldin ist die einzige Pixelfigur“ (Godot, 21.12.).
+- **Offen:** ob die gemalten Optiken C (schon in Bildschirmauflösung, aber malerisch-körperhaft statt im Pixel-Look) so bleiben oder ebenfalls umgezeichnet werden; Frage an den Nutzer spätestens in Paket 4.
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 

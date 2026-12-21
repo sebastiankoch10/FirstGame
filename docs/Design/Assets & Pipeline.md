@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-20
+updated: 2026-12-21
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -87,7 +87,7 @@ Die Tafeln sind Entwürfe; der Import ist ein Prototyp (eine Pose je Aktion und 
 ### 2.5 Alternative Charakteranimationen (Lieferung 13.12.2026)
 - Quelle und technischer Export: `FirstGame_ArtPack/characters/alternativen_animation_2026-12-13/`; Vertrag im dortigen `README.md`, Einzelbefunde in `lieferung.json`. Kein Import in diesem Auftrag. [[Charaktergrafik]]
 - Tatsächliche Silhouettenzuschnitte statt eines angenommenen Rasters; neue Geh-/Laufquellen dürfen je Blickrichtung aus einem eigenen Achtbildstreifen bestehen. Ein gemeinsamer Auflösungsfaktor pro Streifen, niemals je Pose. Kalibrierung getrennt erzeugter Streifen vor dem Einbau prüfen.
-- Die gewählten C-Optiken bleiben malerisch mit RGBA-Kanten; die alte Farbquantisierung der Pixel-Figuren gilt dafür nicht. Arkanistin/Fuchs A bleiben Pixel-Art. Keine globale Stilumstellung. [[Visuelles Leitbild & Animation]] 2a
+- Die gewählten C-Optiken bleiben malerisch mit RGBA-Kanten; die alte Farbquantisierung der Pixel-Figuren gilt dafür nicht. ~~Arkanistin/Fuchs A bleiben Pixel-Art. Keine globale Stilumstellung.~~ Ersetzt am 21.12.2026: alle Figuren in Bildschirmauflösung im Pixel-Look ([[Visuelles Leitbild & Animation]] 4.6). [[Visuelles Leitbild & Animation]] 2a
 - Ein Formatcheck bestätigt keine Handanker, Bodenprojektionen, Trefferbilder oder Laufzeitübergänge; diese erhalten eigene Prüfbefunde. Keine alten Posen als Ersatz für fehlende Zeichnungen ausgeben.
 
 ### 2.6 Fünf Endbosse (K64, 14.12.2026)

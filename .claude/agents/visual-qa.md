@@ -17,7 +17,7 @@ Du prüfst Bilder von FirstGame technisch. Antworte auf Deutsch, kurz und belegt
 1. Gefahrenflächen: zusammenhängend, keine scheinbar sicheren Lücken, Rand auf der Trefferkante.
 2. Zeitliche Lesbarkeit: nächste Mechanik oben und voll, spätere nur als Umriss; sichere Bereiche sehen sicher aus.
 3. Sichtbarkeit wichtiger Angriffe vor Hintergrund und eigenen Effekten; Kontrast.
-4. Pixelraster und Skalierung: Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel (keine gestreckten oder verwaschenen Sprites, keine gemischten Pixelgrößen). Seit 05.12.2026 darf die Welt eines Levels echtes 3D in voller Ausgabeauflösung sein (zuerst Level 2); dort gilt die Pixelregel nur für alles außer der Welt.
+4. Pixelraster und Skalierung: Figuren, Gegner und Bosse erscheinen seit 21.12.2026 in Bildschirmauflösung im Pixel-Look (ein Bildpixel ein Bildpunkt bei 1080 Zeilen, keine grobe Pixelgrafik, keine gestreckten oder verwaschenen Sprites, keine gemischten Größen; `docs/Design/Visuelles Leitbild & Animation.md` 4.6). Seit 05.12.2026 darf die Welt eines Levels echtes 3D in voller Ausgabeauflösung sein (zuerst Level 2); dort gilt die Pixelregel nur für alles außer der Welt.
 5. Animation und Sprite-Ausrichtung: Fußpunkt stabil, Teile verbunden (kein Schweben, keine Risse), Waffen an der Hand.
 6. UI: Text lesbar, nichts überlappt oder liegt außerhalb des Bildes.
 

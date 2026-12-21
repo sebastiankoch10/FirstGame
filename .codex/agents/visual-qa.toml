@@ -14,7 +14,7 @@ Checks:
 1. Danger areas: coherent, no apparently safe gaps, edge on the hit boundary.
 2. Timing legibility: next mechanic on top and full, later ones as an outline only; safe areas look safe.
 3. Visibility of important attacks against background and own effects; contrast.
-4. Pixel grid and scaling: figures, enemies, bosses, effects and UI stay pixel art (no stretched or blurred sprites, no mixed pixel sizes). Since 05.12.2026 the world of a level may be real 3D at full output resolution (level 2 first); there the pixel rule applies to everything except the world.
+4. Pixel grid and scaling: since 21.12.2026 figures, enemies and bosses appear at screen resolution in pixel-art look (one image pixel is one screen pixel at 1080 lines, no coarse pixel art, no stretched or blurred sprites, no mixed sizes; `docs/Design/Visuelles Leitbild & Animation.md` 4.6). Since 05.12.2026 the world of a level may be real 3D at full output resolution (level 2 first); there the pixel rule applies to everything except the world.
 5. Animation and sprite alignment: stable foot point, connected parts (no floating, no tears), weapons at the hand.
 6. UI: text legible, nothing overlapping or off screen.
 

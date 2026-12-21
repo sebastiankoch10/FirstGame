@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-20
+updated: 2026-12-21
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -203,7 +203,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 
 ### Wucht ohne Fülle (Nutzer 20.12.2026, K81; ersetzt „Feine Pixel statt Flächen“ als Leitbild der Effekte)
 - **Anlass:** Nach dem Spielen von K78 gefallen die Effekte dem Nutzer so wenig wie vorher die 3D-Körper. Harte Pixel und flache Bilder kennen nur zwei Zustände: deckende Fläche oder dünne Linie. Vorbild für die Wirkung ist Path of Exile, für Pixelfiguren in einer 3D-Welt mit solchen Effekten Octopath Traveler. Der Nutzer: „Ich möchte vor allem, dass Wert darauf gelegt wird, dass genau das umgesetzt wird.“
-- **Stil:** Effekte sind weiche, leuchtende Partikel und Licht, keine Pixelkunst mehr. Figuren, Gegner und Bosse bleiben Pixel.
+- **Stil:** Effekte sind weiche, leuchtende Partikel und Licht, keine Pixelkunst mehr. Figuren, Gegner und Bosse erscheinen in Bildschirmauflösung im Pixel-Look (seit 21.12.2026, [[Visuelles Leitbild & Animation]] 4.6).
 - **Fünf Regeln, an denen jeder Zauber gemessen wird:**
   1. **Helligkeit statt Fläche.** Ein kleiner, sehr heller Kern mit weichem Schein; der Rest ist fast durchsichtig.
   2. **Das meiste liegt am Boden.** Risse, Glut und Lichtkreise unter den Figuren, kaum etwas davor.

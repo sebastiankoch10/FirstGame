@@ -19,9 +19,10 @@ agent: Claude
 - **Paket 1 (20.12., nicht abgenommen):** ganzer Versunkener Tempel, Samurai, Horde und Wellen der 30 Minuten, Erfahrung, Stufen, HUD und Fenster (K75), drei Leben, Lauf-Ende, Fundstücke.
 - **Paket 2, bisher (21.12., nicht abgenommen):** das Angebot hält die 15 neutralen Formen (zehn aktive, fünf passive), jede in allen acht Fassungen gebaut (`godot/scripts/sim/forms/form_*.gd`); Elementkugeln (Zwischenquelle: eine um 5, 10, 15, 20, 25 Minuten) geben über das Ziehmenü (Taste E oder Klick auf eine volle Kugel) einer Fähigkeit ihr Element; Eliten lassen Truhen fallen (freie Wahl). Wahlränge 3/6/9: die Karte zeigt danach zwei Änderungen. Neu würfeln dreimal je Lauf (Knopf, Taste R). Zum Ausprobieren: `& "godot\Spiel starten.cmd" -- build=610:6` (PowerShell im Projektordner; jede Nummer des Katalogs).
 - **Als Nächstes in Paket 2:** Reaktionen, Fusion; `visual-qa` einmal am Ende von Paket 2.
+- **Grafikregel (Nutzer 21.12.):** alle Figuren (Heldin, alle Klassen samt Fuchs, alle Gegner, alle Bosse) in Bildschirmauflösung im Pixel-Look wie die neuen Skelette, keine grobe Pixelgrafik; Bossfähigkeiten 3D ([[Visuelles Leitbild & Animation]] 4.6). Die Samurai wird als Teil 2a nach Paket 2 neu gezeichnet (Roadmap).
 - **Bild:** jede Fähigkeit aus gemeinsamen Bausteinen in Farbe, Partikeln und Klang ihres Elements ([[DECISIONS]] 21.12.); eigene gezeichnete Gestalten fehlen ([[Bugs & Ideen]]).
 - **Zwischenlösungen** ([[DECISIONS]] 20./21.12.): keine Bosse (Sieg bei 30:00), kein Weltverlauf, keine Talente, Ausrüstung, Minikarte.
-- **Samurai und Horde (Nutzer 21.12.):** alle neun Hiebe mit der normalen Figur ([[Klassen]] 2); Horde nur Laubpavian und Skelette, alle gemalt in Bildschirmauflösung; die Heldin ist die einzige Pixelfigur.
+- **Samurai und Horde (Nutzer 21.12.):** alle neun Hiebe mit der normalen Figur ([[Klassen]] 2); Horde nur Laubpavian und Skelette, alle gemalt in Bildschirmauflösung.
 - **Spielen:** WASD/Pfeile/Maus, Strg Rolle, Leertaste Sprung, Esc Pause, `F` eigene Effekte an/aus.
 - **Tests (21.12.):** Godot-Logik 634 PASS, Import PASS. Ganzer Lauf von 30 Minuten (Stand Teil 14, Formen, Kugeln, Truhen) 9 PASS. GameMaker-Suiten NOT RUN (nur Godot geändert).
 - **Aufnahmen** nur über `python tests/tools/godot/run.py shot | record | frames` (Fenster im Hintergrund ohne Fokus).
