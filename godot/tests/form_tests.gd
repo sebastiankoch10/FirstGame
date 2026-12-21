@@ -15,6 +15,7 @@ func run_all(runner) -> void:
 	test_regen_own()
 	test_flaeche_own()
 	test_wirbel_own()
+	test_welle_own()
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:
@@ -844,3 +845,93 @@ func test_wirbel_own() -> void:
 	_run(s, 40)
 	T.check("Gravitationsbrunnen: draws the enemies in", bx - H.x[H.index_of(b)] >= 30.0)
 	T.check("Gravitationsbrunnen: strikes every half second", T.near(50000.0 - _hp(s, a), 2.0 * v["damage"], 1.0))
+
+func test_welle_own() -> void:
+	var C := AbilityData.cfg("welle")
+	# Doppelwoge: two fronts, each strikes everyone once
+	var s := _with(409)
+	var H := s.horde
+	var v := AbilityData.values(409, 1, s.hero.power)
+	var a := _put(s, 150.0, 0.0, 50000.0)
+	_run(s, 50)
+	T.check("Doppelwoge: two fronts strike once each", T.near(50000.0 - _hp(s, a), 2.0 * roundf(v["damage"] * C["two_part"]), 2.0), "lost %f" % (50000.0 - _hp(s, a)))
+	# only inside its arc: who stands behind her is spared
+	var b := _put(s, 150.0, 180.0, 50000.0)
+	_run(s, 100)
+	T.check("Doppelwoge: who stands behind her is spared", _hp(s, b) == 50000.0)
+	# Flammenwoge: the wall strikes and sets alight; the ground behind it burns on
+	s = _with(680)
+	H = s.horde
+	v = AbilityData.values(680, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	_run(s, 70)
+	T.check("Flammenwoge: the wall strikes and sets alight", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["fire_part"]) - 1.0 and H.burn_time[H.index_of(a)] > 0.0)
+	var lost := 50000.0 - _hp(s, a)
+	H.burn_time[H.index_of(a)] = 0.0
+	_run(s, 40)
+	T.check("Flammenwoge: the glowing ground burns who stands on it", 50000.0 - _hp(s, a) - lost >= roundf(v["damage"] * C["fire_tick_part"]) - 1.0)
+	# Erstarrte Woge: who it reaches freezes; when the ice breaks it is struck again
+	s = _with(681)
+	H = s.horde
+	v = AbilityData.values(681, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	_run(s, 30)
+	T.check("Erstarrte Woge: who it reaches freezes", H.frozen[H.index_of(a)] > 0.0)
+	s.abilities.find(681).cooldown = 1.0e9      # no second wave
+	_run(s, int((C["run_s"] + C["ice_s"]) * 60.0) + 10)
+	T.check("Erstarrte Woge: the ice breaks with a second blow", T.near(50000.0 - _hp(s, a), roundf(v["damage"] * C["ice_part"]) + roundf(v["damage"] * C["ice_break"]), 2.0), "lost %f" % (50000.0 - _hp(s, a)))
+	# Donnerschritt: four jumps, each a row of bolts one more than the last
+	s = _with(682)
+	H = s.horde
+	v = AbilityData.values(682, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	var evs := _run(s, 70)
+	T.check("Donnerschritt: four rows of 4, 5, 6 and 7 bolts", _count(evs, "ab_strike") == 22, "%d strikes" % _count(evs, "ab_strike"))
+	T.check("Donnerschritt: who stands in a band is struck once", T.near(50000.0 - _hp(s, a), roundf(v["damage"] * C["step_part"]), 1.0))
+	# Mitreisser: carries the enemy to the end of its way and drops it there
+	s = _with(683)
+	H = s.horde
+	v = AbilityData.values(683, 1, s.hero.power)
+	var hx := s.hero.x
+	var hy := s.hero.y
+	a = _put(s, 60.0, 0.0, 50000.0)
+	_run(s, 60)
+	var ai := H.index_of(a)
+	T.check("Mitreisser: carries it to the end of its way", absf(U.pdist(hx, hy, H.x[ai], H.y[ai]) - v["radius"]) < 30.0, "at %f of %f" % [U.pdist(hx, hy, H.x[ai], H.y[ai]), v["radius"]])
+	T.check("Mitreisser: strikes it and drops it", T.near(50000.0 - _hp(s, a), roundf(v["damage"] * C["gust_part"]) + roundf(v["damage"] * C["gust_drop"]), 2.0))
+	# Lawine: the rocks strike and push; the rubble at the end slows
+	s = _with(684)
+	H = s.horde
+	v = AbilityData.values(684, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	_run(s, 30)
+	T.check("Lawine: the rocks strike and push", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["rock_part"]) - 1.0 and H.x[H.index_of(a)] > s.hero.x + 100.0)
+	var rubble: Dictionary = _acting(s, 684)[0]
+	_run(s, 50)
+	var c := _put(s, rubble["r"], 0.0, 50000.0)
+	var ci := H.index_of(c)
+	H.x[ci] = rubble["x"] + U.ldx(rubble["r"], rubble["dir"])
+	H.y[ci] = rubble["y"] + U.ldy(rubble["r"], rubble["dir"])
+	_run(s, 20)
+	T.check("Lawine: the rubble slows who stands on it", H.slow_time[H.index_of(c)] > 0.0)
+	# Gnadenwoge: comes home and heals her by every enemy it struck
+	s = _with(685)
+	H = s.horde
+	v = AbilityData.values(685, 1, s.hero.power)
+	for k in 3:
+		_put(s, 100.0, -10.0 + k * 10.0, 50000.0)
+	s.hero.hp = s.hero.max_hp - 3.0
+	var before := s.hero.hp
+	_run(s, 70)
+	T.check("Gnadenwoge: heals by every enemy it struck", T.near(s.hero.hp - before, minf(C["grace_cap"], 3.0 * C["grace_heal"]), 0.01), "healed %f" % (s.hero.hp - before))
+	# Geisterritt: each warrior strikes one enemy no other struck; from rank 6 more warriors
+	s = _with(686)
+	H = s.horde
+	v = AbilityData.values(686, 1, s.hero.power)
+	a = _put(s, 100.0, 0.0, 50000.0)
+	_run(s, 60)
+	T.check("Geisterritt: an enemy is struck by one warrior only", T.near(50000.0 - _hp(s, a), roundf(v["damage"] * C["ride_part"]), 1.0), "lost %f" % (50000.0 - _hp(s, a)))
+	s = _with(686, 6)
+	_put(s, 100.0, 0.0, 50000.0)
+	_run(s, 2)
+	T.check("Geisterritt: from rank 6 more warriors", (_acting(s, 686)[0]["riders"] as Array).size() == int(C["ride_n"]) + int(C["ride_more"]))

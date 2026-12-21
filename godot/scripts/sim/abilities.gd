@@ -35,6 +35,8 @@ static func make(id: int) -> Form:
 			f = FormFlaeche.new()
 		"wirbel":
 			f = FormWirbel.new()
+		"welle":
+			f = FormWelle.new()
 		"aura":
 			f = FormAura.new()
 		"schild":

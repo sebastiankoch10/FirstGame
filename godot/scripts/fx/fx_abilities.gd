@@ -835,6 +835,8 @@ func _things() -> void:
 						_ring(b, S, t)
 					"dots":
 						_dots(b, S, t)
+					"front":
+						_front(b, S, t)
 					_:
 						_shot(b, t)
 	for id in shots.keys():
@@ -1067,6 +1069,89 @@ func _dots(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 		l.light_energy = 1.6
 		l.omni_range = 5.0
 
+## Welle: the front lies flat on the ground as a closed crescent of its element's light, its ends fainter, and spray
+## of its matter leaps up along it. The second front of the Doppelwoge follows lighter; behind the wall of the
+## Flammenwoge the ground glows and small flames stand on it; the Erstarrte Woge stands still as a band of ice; the
+## Donnerschritt shows its front only for a moment after each jump; the Lawine shows only dust behind its rocks (they
+## are things of their own).
+const FRONT_SEGS := 12
+
+func _front(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var x: float = t["x"]
+	var y: float = t["y"]
+	var dir: float = t["dir"]
+	var sp: float = t["span"]
+	var rw: float = t["rw"]
+	var el := int(S["el"])
+	var k: float = t.get("k", 1.0)
+	if el == 2:
+		k *= clampf(1.0 - float(t.get("since", 0.0)) / 0.4, 0.0, 1.0)
+	var frozen: bool = t.get("frozen", false)
+	var fronts: Array = []
+	if not t.get("bare", false) and t.get("wall", true):
+		fronts.append([rw, 0.7 if el == 5 and int(t.get("st", 0)) == 1 else 1.0])
+	if float(t.get("r2", 0.0)) > 0.0:
+		fronts.append([float(t["r2"]), 0.7])
+	var c: Color = S["light"] if frozen else S["body"]
+	var hdr := 2.0 if frozen else 2.6
+	var shape_w := 0.3 if frozen else 0.24
+	var jag := 0.0 if frozen else (0.14 if el == 2 else 0.04)
+	var strips: Array = b["strips"]
+	for i in strips.size():
+		var sn: MeshInstance3D = strips[i]
+		var j := i / FRONT_SEGS
+		var s := i % FRONT_SEGS
+		if j >= fronts.size() or k <= 0.0 or float(fronts[j][0]) < 10.0:
+			sn.visible = false
+			continue
+		var r: float = fronts[j][0]
+		var a0 := dir - sp + s * 2.0 * sp / FRONT_SEGS
+		var a1 := a0 + 2.0 * sp / FRONT_SEGS
+		var edge := 1.0 - 0.5 * absf((s + 0.5) / FRONT_SEGS * 2.0 - 1.0)
+		var w: float = hdr * k * edge * float(fronts[j][1])
+		_strip_to(sn, _at(x + U.ldx(r, a0), y + U.ldy(r, a0), 4.0), _at(x + U.ldx(r, a1), y + U.ldy(r, a1), 4.0),
+			Vector4(shape_w, jag, float(i) * 1.9 + float(t["id"]), 10.0), Color(c.r * w, c.g * w, c.b * w, 1.0))
+	var l: OmniLight3D = b["light"]
+	l.visible = k > 0.0 and rw > 10.0
+	if l.visible:
+		l.position = _at(x + U.ldx(rw, dir), y + U.ldy(rw, dir), 14.0)
+		l.light_energy = 2.2 * k
+		l.omni_range = maxf(2.5, rw * sp * PI / 180.0 / U.UNITS_PER_M * 0.7)
+	# spray along the front, the glowing ground behind the wall of fire, dust behind the rocks, glints on the ice
+	var tk := int(fx.time * 24.0)
+	if tk == int(b.get("tk", -1)) or k < 0.3 or rw < 12.0:
+		return
+	b["tk"] = tk
+	if frozen:
+		if tk % 6 == 0:
+			var ga := dir + randf_range(-sp, sp)
+			fx.burst(S["spark"], _at(x + U.ldx(rw, ga), y + U.ldy(rw, ga), 10.0), 0.12)
+		return
+	if el == 4:
+		for n in 2:
+			var da := dir + randf_range(-sp, sp)
+			var dr := rw - randf_range(6.0, 34.0)
+			if dr > 4.0:
+				fx.burst(S["grain"], _at(x + U.ldx(dr, da), y + U.ldy(dr, da), 3.0), 0.25)
+				if n == 0 and tk % 2 == 0 and int(t.get("st", 0)) == 0:
+					ground(S, x + U.ldx(dr, da), y + U.ldy(dr, da), 1.4, 0.7)
+		return
+	if el == 0:
+		var inner: float = t.get("burn_in", 0.0)
+		if inner < rw - 8.0:
+			var ea := dir + randf_range(-sp, sp)
+			var er := randf_range(inner, rw - 8.0)
+			var ex := x + U.ldx(er, ea)
+			var ey := y + U.ldy(er, ea)
+			fx.burst("flare", _at(ex, ey, 2.0), 0.3)
+			if tk % 3 == 0:
+				ground(S, ex, ey, 1.3, 0.6)
+	if fronts.is_empty():
+		return
+	for n in 2:
+		var pa := dir + randf_range(-sp, sp)
+		fx.burst("flare" if el == 0 else S["spark"], _at(x + U.ldx(rw, pa), y + U.ldy(rw, pa), 6.0), 0.3 if el == 0 else 0.18, pa)
+
 ## A set of nodes for one thing, taken from its pool.
 func _set_new(lk: String, S: Dictionary) -> Dictionary:
 	var el: int = S["el"]
@@ -1101,7 +1186,7 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			var g := fx.new_glow()
 			g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
 			b["glow"] = g
-		"links", "spokes", "ring":
+		"links", "spokes", "ring", "front":
 			var strip: Mesh = (fx.bolts[0]["n"] as MeshInstance3D).mesh
 			var list: Array = []
 			for i in LINK_STRIPS:
