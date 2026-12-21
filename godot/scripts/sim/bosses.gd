@@ -29,6 +29,7 @@ const DEFS := {
 	"twins": "res://scripts/sim/bosses/boss_twins.gd",
 	"silk": "res://scripts/sim/bosses/boss_silk.gd",
 	"glass": "res://scripts/sim/bosses/boss_glass.gd",
+	"grave": "res://scripts/sim/bosses/boss_grave.gd",
 }
 
 var list: Array = []              # the running fights

@@ -115,7 +115,7 @@ func test_wings() -> void:
 		ok = ok and s.shots.fam[k] == Shots.FAM_GLASS and T.near(Vector2(s.shots.vx[k], s.shots.vy[k]).length(), 205.0, 0.5)
 	T.check("glass: the wings throw five shards of glass, then five more", counts == [5, 10] and ok, str(counts))
 	T.check("glass: every family of shots has its colour and size in the picture and its light when it hits",
-		WorldView.SHOT_COL.size() == Shots.FAM_GLASS + 1 and WorldView.SHOT_SIZE.size() == Shots.FAM_GLASS + 1 and Fx.FAM_COL.size() == Shots.FAM_GLASS + 1)
+		WorldView.SHOT_COL.size() > Shots.FAM_GLASS and WorldView.SHOT_SIZE.size() > Shots.FAM_GLASS and Fx.FAM_COL.size() > Shots.FAM_GLASS)
 	var d0 := Vector2(s.shots.vx[0], s.shots.vy[0]).angle()
 	for n in 30:
 		s.step({})

@@ -70,6 +70,11 @@ ACTORS = {
     # the Glasheilige, painted the same way; her pieces: the rose window over her head, a long glass feather, a rose flower, a small shard
     "glass": {"sprites": {"pose": "spr_probe_court_glass"}, "dirs": ["right"]},
     "glass_parts": {"sprites": {"piece": "spr_probe_court_glass_parts"}, "dirs": ["none"]},
+    # the Grabastronom: only the pixel sprites of the GameMaker version exist (four poses, one image pixel a world
+    # pixel), taken over as they are, an interim figure like the behemoth's. His pieces: the broken ring of the sky,
+    # a stone moon with a face, a star, a cracked moon.
+    "grave": {"sprites": {"pose": "spr_boss_court_grave"}, "dirs": ["right"]},
+    "grave_parts": {"sprites": {"piece": "spr_boss_court_grave_parts"}, "dirs": ["none"]},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.

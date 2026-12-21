@@ -181,18 +181,20 @@ static func slide(h: Dictionary, tx: float, ty: float, swing: bool = false) -> D
 	h["path"] = {"orbit": false, "cx": h["x"], "cy": h["y"], "tx": tx, "ty": ty, "swing": swing}
 	return h
 
-## Where a travelling middle stands at the share p (0..1) of its active time (court_hazard_step).
+## Its travelling middle moves to where it stands at the share p (0..1) of its active time (court_hazard_step).
 static func _travel(h: Dictionary, p: float) -> void:
-	var P: Dictionary = h["path"]
+	var q := path_point(h["path"], p)
+	h["x"] = q.x
+	h["y"] = q.y
+
+## Where a travelling middle stands at the share p (0..1) of its active time; the picture asks it for the way ahead.
+static func path_point(P: Dictionary, p: float) -> Vector2:
 	if P["orbit"]:
 		var a: float = float(P["a0"]) + float(P["turn"]) * p
-		h["x"] = float(P["cx"]) + U.ldx(P["rx"], a)
-		h["y"] = float(P["cy"]) + U.ldy(P["ry"], a)
-		return
+		return Vector2(float(P["cx"]) + U.ldx(P["rx"], a), float(P["cy"]) + U.ldy(P["ry"], a))
 	if P["swing"]:
 		p = 0.5 - 0.5 * cos(TAU * p)
-	h["x"] = lerpf(P["cx"], P["tx"], p)
-	h["y"] = lerpf(P["cy"], P["ty"], p)
+	return Vector2(lerpf(P["cx"], P["tx"], p), lerpf(P["cy"], P["ty"], p))
 
 ## Lines of the owner and kind are torn where something lands at (x, y) (court_tear): each one within reach loses 98 to
 ## either side of the point along its length; both pieces keep their age and whether they hit. "snap_start" and
