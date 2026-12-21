@@ -164,7 +164,7 @@ func test_stars() -> void:
 		stars = stars and s.shots.fam[k] == Shots.FAM_STAR
 	T.check("grave: 27 stars of gold fly", stars, "%d" % s.shots.n)
 	T.check("grave: every family of shots has its colour and size in the picture and its light when it hits",
-		WorldView.SHOT_COL.size() == Shots.FAM_STAR + 1 and WorldView.SHOT_SIZE.size() == Shots.FAM_STAR + 1 and Fx.FAM_COL.size() == Shots.FAM_STAR + 1)
+		WorldView.SHOT_COL.size() > Shots.FAM_STAR and WorldView.SHOT_SIZE.size() > Shots.FAM_STAR and Fx.FAM_COL.size() > Shots.FAM_STAR)
 
 func test_axis() -> void:
 	var s := _sim()

@@ -32,6 +32,7 @@ const GLASS := 15                 # white light, the gold of the leading, ruby a
 const GRAVE := 16                 # starlight: white, the pale gold of his brass, violet, the night (the Grabastronom's axis)
 const MOONSTONE := 17             # his moons: the gold glow in their cracks, grey stone and its dust
 const ECLIPSE := 18               # his darkness: pale starlit hems over deep violet and black
+const ASH := 19                   # the Aschebraut's fire: from the crimson of her roses and lace to orange and gold
 const OWN_RAMPS := {
 	SWAMP: [Color(0.9, 1.0, 0.62), Color(0.62, 0.9, 0.26), Color(0.34, 0.6, 0.14), Color(0.12, 0.22, 0.07)],
 	MUD: [Color(0.82, 0.72, 0.52), Color(0.58, 0.47, 0.3), Color(0.38, 0.29, 0.17), Color(0.17, 0.12, 0.07)],
@@ -41,13 +42,14 @@ const OWN_RAMPS := {
 	GRAVE: [Color(0.96, 0.96, 1.0), Color(1.0, 0.86, 0.55), Color(0.5, 0.34, 0.76), Color(0.14, 0.1, 0.22)],
 	MOONSTONE: [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36), Color(0.56, 0.5, 0.58), Color(0.26, 0.22, 0.28)],
 	ECLIPSE: [Color(0.86, 0.84, 1.0), Color(0.34, 0.22, 0.52), Color(0.12, 0.07, 0.2), Color(0.04, 0.02, 0.08)],
+	ASH: [Color(1.0, 0.9, 0.7), Color(1.0, 0.64, 0.28), Color(1.0, 0.42, 0.14), Color(0.76, 0.14, 0.08)],
 }
 const THREAD_H := 14.0            # a thread hangs at the height of her knees (art pixels)
 const COCOON_H := 56.0            # the middle of a hanging cocoon over the ground: its tip just above the threads it holds
 const PART_HALF := 38.0           # the painted cocoon reaches 38 art pixels above and below its middle
 const COURT_FLASH := 0.45         # strength of the hit flash of a court boss
 const BETWEEN := 0.09             # COURT_BETWEEN: a painted transition shows this long after a change of pose
-const HOVER := {"glass": 14.0, "grave": 10.0}   # a court boss that floats: art pixels over its shadow (court_draw_actor), it bobs 4 more
+const HOVER := {"glass": 14.0, "grave": 10.0, "ash": 6.0}   # a court boss that floats: art pixels over its shadow (court_draw_actor), it bobs 4 more
 const PRISM_H := 3.0              # a ray of glass runs just over the ground, inside its lane (art pixels)
 const MIRROR_H := 72.0            # the mirror of a Spiegelgang hangs this high over the start of its ray
 const SHARD_FALL := 0.6           # a shard of the Scherbenfall falls in the last 0.6 s of its warning
@@ -60,7 +62,9 @@ const MOON_SPIN := 74.0           # degrees a second a moon turns (court_draw_ha
 ## The light broken at the edges of a ray (glass: ruby and violet; saturated, so it reads as colour, not as white).
 const PRISM_FRINGE := [Color(1.3, 0.28, 0.4), Color(0.62, 0.4, 1.4)]
 ## The painted shots of a family: [pieces, piece, size, light, turn in degrees a second (0: its point along its flight)].
-const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Shots.FAM_STAR: ["grave_parts", 2, 0.5, 1.2, 240.0]}
+const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Shots.FAM_STAR: ["grave_parts", 2, 0.5, 1.2, 240.0],
+	Shots.FAM_ROSE: ["ash_parts", 2, 0.8, 1.1, 200.0]}
+const ASH_DANCE := 14.0           # her eight painted pictures are danced through at 14 a second while she steps (court_paint_frame)
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth keeps
 ## the pixel sprites of the template, one image pixel a world pixel, until it is drawn anew.
 const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0], "grave": [true, 1.0], "grave_parts": [true, 1.0]}
@@ -93,6 +97,8 @@ const LOOKS := {
 	"grave_moon": {"el": MOONSTONE, "body": "bale", "part": 1, "moon": true}, "grave_crater": {"el": MOONSTONE, "body": "shard", "part": 3, "stone": true},
 	"grave_wave": {"el": MOONSTONE, "body": "earth", "band": true}, "grave_axis": {"el": GRAVE, "body": "prism", "fringe": [Color(0.8, 0.45, 1.5), Color(0.45, 0.85, 1.4)]},
 	"grave_eclipse": {"el": ECLIPSE, "body": "gauze", "night": true}, "grave_rage": {"el": ECLIPSE, "body": "gauze", "night": true},
+	"ash_trail": {"el": ASH, "body": "cinder"}, "ash_train": {"el": ASH, "body": "cinder"}, "ash_ring": {"el": ASH, "body": "fire", "hems": true},
+	"ash_rose": {"el": ASH, "body": "shard", "part": 2, "kindle": true}, "ash_rage": {"el": ASH, "body": "fire", "hems": true},
 }
 const BONE := [Color(1.0, 0.97, 0.9), Color(0.93, 0.84, 0.67), Color(0.72, 0.62, 0.46), Color(0.3, 0.24, 0.18)]
 
@@ -471,6 +477,8 @@ func _court(b: Dictionary) -> void:
 	var first: int = fig.sheet("pose")[0]
 	# a figure in pixels of the template has its four poses only, a painted one a transition after each
 	var frame := pose if FIGURE.has(def.id) else _paint_frame(int(b["hid"]), pose, clock)
+	if def.id == "ash" and C["run"]:
+		frame = posmod(int(floorf((clock - float(C["start"])) * ASH_DANCE)), 8)   # she dances through all her pictures
 	fig.add(U.to3(b["x"], b["y"], gh), first + frame, face < 0.0, flash, lift,
 		Color(1, 1, 1, -deg_to_rad(roll)), dissolve, false)
 	var shrink := 1.0 - 0.5 * clampf(hop / 120.0, 0.0, 1.0)
@@ -480,6 +488,9 @@ func _court(b: Dictionary) -> void:
 		return
 	if def.id == "grave":
 		_grave(b, lift, dissolve)
+		return
+	if def.id == "ash":
+		_ash(b, lift, dissolve)
 		return
 	if def.id != "silk" or b["dying"]:
 		return
@@ -532,6 +543,24 @@ func _grave(b: Dictionary, lift: float, dissolve: float) -> void:
 		var a := t * 57.0 + 120.0 * i
 		parts.add(U.to3(x + U.ldx(94.0, a), back, gh), first + 2, false, 0.0, lift + RING_H - U.ldy(94.0, a),
 			Color(1.25, 1.25, 1.25, -deg_to_rad(a)), dissolve, false)
+
+## The Aschebraut's veil and roses (court_draw_actor): the burning lace of her veil streams out behind her, away from
+## where she faces, and sways; three roses circle round her waist, those behind her hidden by her figure.
+func _ash(b: Dictionary, lift: float, dissolve: float) -> void:
+	var parts := _figure("ash_parts")
+	var first: int = parts.sheet("piece")[0]
+	var t: float = b["clock"]
+	var x: float = b["x"]
+	var y: float = b["y"]
+	var face: float = b["court"]["face"]
+	var gh := world.ground_m(x, y) * U.UNITS_PER_M
+	var sway := sin(t * 4.4) * 14.0
+	parts.add(U.to3(x - face * 54.0, y - 3.0, gh), first, face < 0.0, 0.0, lift + 106.0 - sway * 0.5,
+		Color(1, 1, 1, deg_to_rad(face * (47.0 + sway))), dissolve, false)
+	for i in 3:
+		var a := t * 112.0 + 120.0 * i
+		parts.add(U.to3(x + U.ldx(75.0, a), y + U.ldy(24.0, a), gh), first + 2, false, 0.0, lift + 53.0,
+			Color(1, 1, 1, -deg_to_rad(a)), dissolve, false)
 
 ## A thread that rises from a hanging thing up out of the picture: from h0 art pixels above its foot, len high, straight
 ## up the screen as the painted figures stand.
@@ -654,7 +683,9 @@ func _heat(z: Dictionary) -> float:
 func _matter(z: Dictionary) -> void:
 	var age: float = z["age"]
 	var warn: float = z["warning"]
-	if age < warn and (z["quiet"] or (z["lead"] >= 0.0 and warn - age > z["lead"])):
+	# a strip laid as it is drawn (trace_start) shows from then on, even before its own lead
+	var laid: bool = z.has("trace_start") and age >= float(z["trace_start"])
+	if age < warn and not laid and (z["quiet"] or (z["lead"] >= 0.0 and warn - age > z["lead"])):
 		return
 	var look: Dictionary = LOOKS.get(z["kind"], {})
 	var el: int = look.get("el", int(z["el"]))
@@ -684,7 +715,9 @@ func _matter(z: Dictionary) -> void:
 		"prism":
 			_prism(z, el, heat, look.get("mirror", false), look.get("fringe", PRISM_FRINGE))
 		"shard":
-			_shard(z, el, heat, look.get("part", 3), look.get("stone", false))
+			_shard(z, el, heat, look.get("part", 3), look.get("stone", false), look.get("kindle", false))
+		"cinder":
+			_cinder(z, el, heat)
 		"magma":
 			_shape(z, el, heat, 1.0)
 			if age >= warn:
@@ -707,6 +740,9 @@ func _matter(z: Dictionary) -> void:
 			_slash(z, el, heat)
 		_:
 			_shape(z, el, heat, 0.55 if look.get("low", false) else 1.0)
+			if look.get("hems", false) and z["shape"] == "ring":     # its edges and the edges of its gap on the ground
+				var lead: float = float(z["lead"]) if float(z["lead"]) >= 0.0 else warn
+				_hems(z, ramp(el), age < warn, clampf(1.0 - (warn - age) / maxf(0.01, lead), 0.0, 1.0), minf(heat, 1.0), true, 0.035)
 
 ## Colour of a tongue: pale and dim while it warns, white-hot to its body colour when it burns.
 func _tongue_col(R: Array, heat: float, v: float) -> Color:
@@ -2130,7 +2166,8 @@ func _mirror(z: Dictionary, R: Array, p: float, warning: bool, fade: float, floo
 ## glass thrown out, a ring of gold light on the ground, ruby and violet sparks; then little is left.
 ## Of stone (the Grabastronom's craters) the piece is a cracked moon as wide as the crater, falling slower in its turn;
 ## it throws grey stone and a ring of dust, its embers glow gold.
-func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = false) -> void:
+## A piece that kindles (the Aschebraut's roses) falls slower in its turn and bursts into the fire of its circle.
+func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = false, kindle: bool = false) -> void:
 	var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
 	if b.is_empty():
 		return
@@ -2161,7 +2198,8 @@ func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = fa
 				continue
 			var a := k * TAU / nr + time * 0.8
 			var q := Vector2(x + cos(a) * r * 0.92, y - sin(a) * r * 0.92)
-			var g: Color = (R[0] as Color) * (0.9 + 1.3 * p)
+			var g: Color = (R[1] if kindle else R[0]) as Color
+			g = g * (0.9 + 1.3 * p)
 			orbs.up(U.fig3(q.x, q.y, 3.0) + Vector3(0, world.ground_m(q.x, q.y), 0), 0.1, 0.1, Color(g.r, g.g, g.b, 0.35 + 0.55 * p))
 		var f := clampf(1.0 - (warn - age) / SHARD_FALL, 0.0, 1.0)
 		if f <= 0.0:
@@ -2170,7 +2208,8 @@ func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = fa
 		var size := 1.0 if stone else 1.5                # a figure in pixels is never scaled
 		var hh := pow(1.0 - f, 1.5) * 420.0 + (r * 0.45 if stone else 14.0)
 		var lit := 0.85 if stone else 1.15
-		parts.add(U.to3(x, y, gh), parts.sheet("piece")[0] + part, false, 0.0, hh, Color(lit, lit, lit, -deg_to_rad(age * (80.0 if stone else 300.0) + id * 40.0)),
+		var spin := 80.0 if stone else (140.0 if kindle else 300.0)
+		parts.add(U.to3(x, y, gh), parts.sheet("piece")[0] + part, false, 0.0, hh, Color(lit, lit, lit, -deg_to_rad(age * spin + id * 40.0)),
 			0.0, false, size)
 		blobs.flat(U.to3(x, y, gh + 1.0), (20.0 + 30.0 * f) / U.UNITS_PER_M, (8.0 + 12.0 * f) / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.6 * f))
 		var gl: Color = (R[0] as Color) * 2.0
@@ -2179,6 +2218,13 @@ func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = fa
 	var since := age - warn
 	var fade := minf(1.0, heat)
 	var flare := clampf(1.0 - since / 0.12, 0.0, 1.0)
+	if kindle:
+		_shape(z, el, heat, 1.0)
+		if flare > 0.0:
+			var w0: Color = (R[0] as Color) * 2.2
+			orbs.up(U.fig3(x, y, 18.0) + Vector3(0, gh / U.UNITS_PER_M, 0), 0.4 * flare + 0.25, 0.4 * flare + 0.25, Color(w0.r, w0.g, w0.b, flare))
+		_petals(x, y, gh, r, id, since, R)
+		return
 	var bc: Color = (R[1] as Color) * (1.2 + 0.8 * flare)
 	bed.flat(_ground(x, y, 1.0), r * 2.3 / U.UNITS_PER_M, r * 2.3 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.6 * fade), 1.0)
 	if flare > 0.0:
@@ -2231,6 +2277,97 @@ func _rubble(x: float, y: float, gh: float, r: float, id: float, since: float, f
 		var c: Color = (R[2] as Color).lerp(R[0], 0.2 * s)
 		dust.up(_ground(q.x, q.y), (40.0 + 24.0 * s) / U.UNITS_PER_M, (28.0 + 30.0 * s) * (1.0 - 0.5 * v) * U.K_UP / U.UNITS_PER_M,
 			_veil(q.x, q.y, Color(c.r, c.g, c.b, 0.7 * (1.0 - v * v) * maxf(fade, 0.5))), (s - 0.5) * 0.5, s, 0.35)
+
+## What a rose throws as it kindles: burning petals flung out over its circle, falling back as glowing flakes.
+func _petals(x: float, y: float, gh: float, r: float, id: float, since: float, R: Array) -> void:
+	var u := clampf(since / 0.55, 0.0, 1.0)
+	if u >= 1.0:
+		return
+	for k in 10:
+		var s := _h(id + 7.0, k)
+		var a := k * TAU / 10.0 + s * 0.6
+		var rr := r * 0.2 + (r * 0.7 + 24.0 * s) * (1.0 - pow(1.0 - u, 2.0))
+		var q := Vector2(x + cos(a) * rr, y - sin(a) * rr * 0.75)
+		var up := (34.0 + 40.0 * s) * sin(PI * u)
+		var c: Color = (R[2] as Color).lerp(R[1], 0.6 * (1.0 - u)) * (1.6 - 0.6 * u)
+		orbs.up(U.fig3(q.x, q.y, 4.0 + up) + Vector3(0, gh / U.UNITS_PER_M, 0), 0.09 + 0.05 * s, 0.07 + 0.04 * s, Color(c.r, c.g, c.b, 0.9 * (1.0 - u * u)))
+
+## How much of a strip shows while it warns: one laid as it is drawn (trace_start, trace_duration: the Aschebraut's
+## steps) grows from its start, every other block shows whole.
+static func _traced(z: Dictionary) -> float:
+	if not z.has("trace_duration") or float(z["age"]) >= float(z["warning"]):
+		return 1.0
+	return clampf((float(z["age"]) - float(z["trace_start"])) / maxf(0.001, float(z["trace_duration"])), 0.0, 1.0)
+
+## A train of ash (the Aschebraut's steps, her Schleppe and Flammenband; court_draw_hazard style "ash"): while it warns a
+## charred lane lies on the ground, as far as she has danced it, with smouldering embers in it and grey smoke over it; the
+## embers wake and small flames lick from it as the warning runs out, a glowing point marks where she draws it on. When it
+## strikes the lane bursts into flame.
+func _cinder(z: Dictionary, el: int, heat: float) -> void:
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var R := ramp(el)
+	var x: float = z["x"]
+	var y := float(z["y"]) + Hazards.FEET
+	var a: float = z["angle"]
+	var w: float = z["width"]
+	var id: float = z["id"]
+	var warning := age < warn
+	var share := _traced(z)
+	var len := float(z["r"]) * share
+	if len < 1.0:
+		return
+	var lead: float = float(z["lead"]) if float(z["lead"]) >= 0.0 else warn
+	var p := clampf(1.0 - (warn - age) / maxf(0.01, lead), 0.0, 1.0) if warning else 1.0
+	var dv := Vector2(U.ldx(1.0, a), U.ldy(1.0, a))
+	var nv := Vector2(U.ldx(1.0, a + 90.0), U.ldy(1.0, a + 90.0))
+	var n := clampi(int(len / 12.0) + 1, 2, 90)
+	var fade := 1.0 if warning else minf(1.0, heat)
+	for k in n:
+		var d := (k + 0.5) * len / n
+		var q := Vector2(x, y) + dv * d
+		if not _view.has_point(q):
+			continue
+		var s := _h(id, k)
+		var g := world.ground_m(q.x, q.y)
+		if k % 2 == 0:                                # the charred lane: soft dark pieces, one band
+			blobs.flat(U.to3(q.x, q.y, g * U.UNITS_PER_M + 1.0), minf(len, 36.0) / U.UNITS_PER_M, (w * 1.2) / U.UNITS_PER_M, deg_to_rad(a),
+				Color(1, 1, 1, fade))
+		if not warning:
+			continue
+		if k % 3 == 0 and p > 0.3:                    # its glow beneath wakes with the embers
+			var lc: Color = (R[3] as Color) * (0.4 + 0.6 * p)
+			bed.flat(_ground(q.x, q.y, 1.0), 40.0 / U.UNITS_PER_M, (w + 10.0) / U.UNITS_PER_M, deg_to_rad(a), Color(lc.r, lc.g, lc.b, 0.12 + 0.3 * (p - 0.3)))
+		var off := (s - 0.5) * w * 0.8
+		var e: Color = (R[1] as Color).lerp(R[2], s) * (0.7 + 0.8 * p * p)
+		var es := 0.05 + 0.05 * s
+		orbs.up(U.fig3(q.x + nv.x * off, q.y + nv.y * off, 2.0 + 2.0 * s) + Vector3(0, g, 0), es, es, Color(e.r, e.g, e.b, 0.45 + 0.45 * p))
+		if k % 3 == 1:                                # grey smoke over the ash
+			var sc := _veil(q.x, q.y, Color(0.34, 0.31, 0.3, 0.3 + 0.2 * p))
+			dust.up(_ground(q.x, q.y), (24.0 + 14.0 * s) / U.UNITS_PER_M, (18.0 + 20.0 * s) * (0.6 + 0.4 * p) * U.K_UP / U.UNITS_PER_M, sc, (s - 0.5) * 0.4, s, 0.3)
+		if k % 3 == 2 and p > 0.4:                    # small flames lick from it as it wakes
+			_flame(q.x, q.y, 14.0, 8.0 + 18.0 * (p - 0.4) * (0.5 + s), _tongue_col(R, 0.2 + 0.25 * p, s), s)
+	_edges(Vector2(x, y), dv, nv, len, w, (R[1] as Color) * ((0.7 + 0.8 * p) if warning else 1.5 * fade),
+		(0.3 + 0.45 * p) if warning else 0.75 * fade)
+	if warning and share < 1.0:                       # where she draws it on
+		var tip := Vector2(x, y) + dv * len
+		if _view.has_point(tip):
+			var c: Color = (R[2] as Color) * 1.5
+			orbs.up(U.fig3(tip.x, tip.y, 5.0) + Vector3(0, world.ground_m(tip.x, tip.y), 0), 0.3, 0.3, Color(c.r, c.g, c.b, 0.7))
+	if not warning:
+		_shape(z, el, heat, 0.75)                     # a low fire along the train
+
+## The edges of a strip on the ground, as wide as it strikes: two fine lines along it and across its ends.
+func _edges(o: Vector2, dv: Vector2, nv: Vector2, len: float, w: float, c: Color, alpha: float) -> void:
+	var h := w * 0.5
+	var C := [o + nv * h, o + nv * h + dv * len, o - nv * h + dv * len, o - nv * h]
+	for k in 4:
+		var a: Vector2 = C[k]
+		var e: Vector2 = C[(k + 1) % 4]
+		if not (_view.has_point(a) or _view.has_point(e)):
+			continue
+		strands.seg(U.fig3(a.x, a.y, 1.5) + Vector3(0, world.ground_m(a.x, a.y), 0), U.fig3(e.x, e.y, 1.5) + Vector3(0, world.ground_m(e.x, e.y), 0),
+			0.03 if k % 2 == 0 else 0.025, Color(c.r, c.g, c.b, alpha))
 
 ## The wall of a cauldron: fire stands along its circle as high as it has risen; touching it burns.
 func _cage(b: Dictionary) -> void:

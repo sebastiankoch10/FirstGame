@@ -75,6 +75,10 @@ ACTORS = {
     # a stone moon with a face, a star, a cracked moon.
     "grave": {"sprites": {"pose": "spr_boss_court_grave"}, "dirs": ["right"]},
     "grave_parts": {"sprites": {"piece": "spr_boss_court_grave_parts"}, "dirs": ["none"]},
+    # the Aschebraut, painted: four poses with their transitions, all eight danced through on her steps; her pieces:
+    # the burning lace of her veil, a swirl of flame, a black rose, a drop of flame
+    "ash": {"sprites": {"pose": "spr_probe_court_ash"}, "dirs": ["right"]},
+    "ash_parts": {"sprites": {"piece": "spr_probe_court_ash_parts"}, "dirs": ["none"]},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.
