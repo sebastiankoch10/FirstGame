@@ -74,6 +74,12 @@ func setup(kit: Fx) -> void:
 		"scale_curve": FxKit.curve([[0.0, 0.3], [0.35, 1.0], [1.0, 1.8]]),
 		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.08, Color(1, 0.72, 0.3, 0.9)], [0.45, Color(1, 0.36, 0.07, 0.6)], [1.0, Color(0.4, 0.05, 0.0, 0.0)]]),
 		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.1, "lifetime_randomness": 0.3}, 0.0)
+	# Flaechenbrand: flames that leap up from the burning ground and die away
+	fx.kind("flare", 8, 14, 0.55, fx.quad(Vector2(0.34, 0.5), "fx_add", "flame", {"intensity": 3.0}), ZB, {
+		"direction": Vector3(0, 1, 0), "spread": 18.0, "initial_velocity_min": 1.2, "initial_velocity_max": 2.6, "gravity": Vector3(0, 1.2, 0),
+		"scale_min": 0.6, "scale_max": 1.2, "scale_curve": FxKit.curve([[0.0, 0.4], [0.3, 1.0], [1.0, 0.2]]),
+		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.12, Color(1, 0.7, 0.3, 0.9)], [0.6, Color(1, 0.35, 0.08, 0.6)], [1.0, Color(0.5, 0.08, 0.0, 0.0)]]),
+		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.5, "lifetime_randomness": 0.3}, 0.0)
 	# the shell of a shield around her
 	var shell_mat := ShaderMaterial.new()
 	shell_mat.shader = load("res://shaders/fx_shell.gdshader")
@@ -343,6 +349,36 @@ func handle(e: Dictionary) -> bool:
 			fx.rig.add_trauma(0.24)
 			if on:
 				_flare(e, S)
+		"ab_drop":
+			if fx.crowd("drop") < 3:
+				fx.audio.play(S["hit"], 0.5)
+			if on:
+				var p := _at(e["x"], e["y"], 6.0)
+				var n := fx.crowd("drop_fx")
+				fx.glow(p, S["core"], 6.0, 0.12, 0.45, 0.08)
+				if n < 5:
+					fx.burst(S["spark"], p, 0.3 if n < 3 else 0.15)
+				if n < 3:
+					ground(S, e["x"], e["y"], 1.2, 0.5)
+		"ab_pulse":
+			if fx.crowd("pulse") < 3:
+				fx.audio.play(S["hit"], 0.5)
+			if on:
+				_pulse(e, S)
+		"ab_arcs":
+			fx.audio.play(S["hit"], 0.6)
+			if on:
+				_arcs(e, S)
+		"ab_zap":
+			if fx.crowd("zap") < 4:
+				fx.audio.play(S["hit"], 0.55)
+			if on:
+				_zap(e, S)
+		"ab_quake":
+			fx.audio.play(S["big"], 0.7 + 0.15 * float(e["k"]))
+			fx.rig.add_trauma(0.16 + 0.08 * float(e["k"]))
+			if on:
+				_quake(e, S)
 		"ab_tick":
 			if on and fx.crowd("torch") < 4:
 				var p := _at(e["x"], e["y"], 24.0)
@@ -444,14 +480,16 @@ func _nova(e: Dictionary, S: Dictionary) -> void:
 	var r := radius / U.UNITS_PER_M
 	var big: bool = e["big"]
 	var core := _at(x, y, 12.0)
-	fx.wash(x, y, radius * 0.08, radius * 1.04, 0.2, S["body"], 1.0 if big else 1.3, 0.09 if big else 0.14, 0.04, 0.3)
+	fx.wash(x, y, radius * 0.08, radius * 1.04, e.get("dur", 0.2), S["body"], 1.0 if big else 1.3, 0.09 if big else 0.14, 0.04, 0.3)
 	fx.glow(core, S["core"], 8.0, 0.3, 1.0, 0.08)
 	fx.flash(core + Vector3(0, 0.5, 0), S["body"], 12.0, minf(r * 2.2, 13.0), 0.3)
 	fx.burst(S["spark"], core, 1.0)
 	fx.burst(S["grain"], core, 0.8)
 	if big:
 		fx.bend(core, r * 0.9, 0.6, 0.24)
-	if sim.map.is_dry(x, y):
+	if int(S["el"]) != 1:
+		ground(S, x, y, minf(r * 1.6, 10.0), 0.5)
+	elif sim.map.is_dry(x, y):
 		fx.mark(x, y, minf(r * 2.0, 13.0), 1.1, 0.0, 0.4, 1.9, S["light"], "rime", 2.4)
 	else:
 		# the water takes a skin of ice for a moment
@@ -563,7 +601,17 @@ func _pillar(e: Dictionary, S: Dictionary) -> void:
 	fx.bolt(foot, top, S["core"], 3.0, 0.12, 0.02, 0.26, 0.0, 8.0)
 	fx.glow(foot + Vector3(0, 0.3, 0), S["core"], 7.0, 0.3, 1.0, 0.1)
 	fx.flash(foot + Vector3(0, 1.2, 0), S["body"], 9.0, 6.0, 0.26)
-	if fx.crowd("pillar_fx") < 4:
+	if e.get("big", false):
+		# the Sonnenurteil: a broad column of light, the air bends, its light runs out over the whole circle
+		fx.bolt(foot, foot + Vector3(0, 9.0, 0), S["light"], 2.4, 1.4, 0.0, 0.5, 0.0, 3.0)
+		fx.bolt(foot, foot + Vector3(0, 9.0, 0), S["core"], 3.4, 0.5, 0.02, 0.4, 0.0, 6.0)
+		fx.flash(foot + Vector3(0, 2.0, 0), S["light"], 16.0, minf(r / U.UNITS_PER_M * 1.6, 16.0), 0.4)
+		fx.bend(foot + Vector3(0, 0.6, 0), r / U.UNITS_PER_M, 0.6, 0.26)
+		fx.rig.add_trauma(0.34)
+		fx.burst(S["spark"], foot + Vector3(0, 0.4, 0), 1.0)
+		fx.wash(x, y, r * 0.1, r * 1.05, 0.22, S["body"], 1.4, 0.2, 0.1, 0.35)
+		ground(S, x, y, minf(r / U.UNITS_PER_M * 1.4, 10.0), 0.8)
+	elif fx.crowd("pillar_fx") < 4:
 		fx.burst(S["grain"], foot + Vector3(0, 0.2, 0), 0.5)
 		fx.wash(x, y, r * 0.2, r * 1.1, 0.2, S["body"], 1.1, 0.2, 0.08, 0.2)
 
@@ -668,6 +716,77 @@ func _flare(e: Dictionary, S: Dictionary) -> void:
 
 # ---------------------------------------------------------------- every frame
 
+## Blitzkaefig: a stroke jumps from the wall of the cage into the enemy that touched it.
+func _zap(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var a := U.pdir(e["cx"], e["cy"], x, y)
+	var from := _at(e["cx"] + U.ldx(e["r"], a), e["cy"] + U.ldy(e["r"], a), 6.0)
+	var to := _at(x, y, CHEST_H)
+	fx.bolt(from + Vector3(0, 1.4, 0), to, S["body"], 2.4, 0.12, 0.3, 0.16)
+	fx.glow(to, S["core"], 6.0, 0.14, 0.5, 0.07)
+	if fx.crowd("zap_fx") < 4:
+		fx.burst(S["spark"], to, 0.35)
+		fx.flash(to + Vector3(0, 0.3, 0), S["body"], 5.0, 4.0, 0.16)
+
+## Dreibeben: one band breaks. Its light runs over the ground from its inner to its outer rim, rock bursts out of the
+## ground at its feet, the ground keeps cracks; the third and heaviest band bends the air.
+func _quake(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var r0: float = e["r0"]
+	var r1: float = e["r1"]
+	var k: int = e["k"]
+	fx.wash(x, y, r0, r1 * 1.04, 0.14, S["body"], 1.7 + 0.35 * k, 0.22, 0.04, 0.2)
+	# rock teeth jump out of the band, taller from band to band, with dust at their feet
+	var n := 6 + 3 * k
+	for i in n:
+		var ang := (float(i) + randf() * 0.6) * 360.0 / n
+		var rr := lerpf(maxf(r0, r1 * 0.3), r1, randf_range(0.35, 0.95))
+		var px := x + U.ldx(rr, ang)
+		var py := y + U.ldy(rr, ang)
+		var foot := _at(px, py, 0.0)
+		fx.bolt(foot, foot + Vector3(0, 0.7 + 0.35 * k + randf() * 0.4, 0), S["light"], 2.0, 0.26 + 0.06 * k, 0.03, 0.42)
+		fx.burst(S["grain"], _at(px, py, 4.0), 0.5 + 0.2 * k)
+		if i % 2 == 0:
+			ground(S, px, py, 1.6 + 0.4 * k, 0.8)
+	fx.flash(_at(x, y, 20.0), S["light"], 6.0 + 3.0 * k, minf(r1 / U.UNITS_PER_M * 1.5, 12.0), 0.25)
+	if k == 2:
+		fx.bend(_at(x, y, 10.0), r1 / U.UNITS_PER_M * 0.8, 0.5, 0.22)
+
+## Flaeche: one thrust of the field. Spikes stand up all over it (Dornenfeld), flames leap up (Flaechenbrand).
+func _pulse(e: Dictionary, S: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var r: float = e["r"]
+	var spikes: bool = e["kind"] == "spikes"
+	var n := clampi(int(r / (12.0 if spikes else 30.0)), 5 if spikes else 3, 22 if spikes else 8)
+	for i in n:
+		var ang := randf() * 360.0
+		var rr := r * sqrt(randf()) * 0.92
+		var px := x + U.ldx(rr, ang)
+		var py := y + U.ldy(rr, ang)
+		if spikes:
+			var foot := _at(px, py, 0.0)
+			fx.bolt(foot, foot + Vector3(0, 0.45 + randf() * 0.4, 0), S["light"], 2.4, 0.09, 0.0, 0.24)
+			if i % 4 == 0:
+				fx.burst(S["grain"], _at(px, py, 3.0), 0.25)
+		else:
+			fx.burst("flare", _at(px, py, 2.0), 0.5)
+	if spikes:
+		fx.flash(_at(x, y, 16.0), S["light"], 3.0, minf(r / U.UNITS_PER_M * 1.4, 9.0), 0.16)
+
+## Spannungsfeld: every enemy in the field sparks to another one.
+func _arcs(e: Dictionary, S: Dictionary) -> void:
+	var k := 0
+	for a in e["arcs"]:
+		var from := _at(a[0], a[1], CHEST_H)
+		var to := _at(a[2], a[3], CHEST_H)
+		fx.bolt(from, to, S["body"], 2.0, 0.08, clampf(from.distance_to(to) * 0.15, 0.08, 0.4), 0.14, k * 0.012)
+		if k < 4:
+			fx.glow(to, S["core"], 5.0, 0.12, 0.4, 0.07)
+		k += 1
+
 func frame(dt: float) -> void:
 	var i := later.size() - 1
 	while i >= 0:
@@ -710,6 +829,12 @@ func _things() -> void:
 						_blades(b, S, t)
 					"links":
 						_links(b, S, t)
+					"spokes":
+						_spokes(b, S, t)
+					"ring":
+						_ring(b, S, t)
+					"dots":
+						_dots(b, S, t)
 					_:
 						_shot(b, t)
 	for id in shots.keys():
@@ -720,7 +845,7 @@ func _things() -> void:
 					b[k].visible = false
 			if b.has("wake"):
 				b["wake"].emitting = false
-			for n in b.get("strips", []):
+			for n in b.get("strips", []) + b.get("dots", []):
 				n.visible = false
 			(_shot_pool[b["pool"]] as Array).append(b)
 			shots.erase(id)
@@ -747,6 +872,11 @@ func _shot(b: Dictionary, t: Dictionary) -> void:
 	var w: GPUParticles3D = b["wake"]
 	w.global_position = p
 	w.emitting = true
+	if t.get("flare", false):
+		var tk := int(fx.time * 14.0)
+		if tk != int(b.get("tk", -1)):
+			b["tk"] = tk
+			fx.burst("flare", _at(t["x"], t["y"], 2.0), 0.35)
 
 func _field(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 	var x: float = t["x"]
@@ -801,6 +931,7 @@ func _blades(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 
 ## Links of a Kette: lines from point to point of `show` (ground points), at height `lh`. The element decides the
 ## line: a glowing fuse, a low frost track, thin lines of light, a dark band.
+const LINK_STRIPS := 24           # strips of one set of links (a chain shows at most FormKette.LINKS_MAX of them)
 const LINK_STYLE := {0: [0.07, 0.05, 2.6, "main"], 1: [0.16, 0.08, 1.8, "light"], 5: [0.05, 0.0, 2.6, "light"], 6: [0.05, 0.1, 2.2, "light"]}
 
 func _links(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
@@ -823,6 +954,118 @@ func _links(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 		n.set_instance_shader_parameter("shape", Vector4(st[0], st[1], float(i) * 2.3 + float(t["id"]), 8.0))
 		n.set_instance_shader_parameter("tint", Color(c.r * k, c.g * k, c.b * k, 1.0))
 		n.visible = true
+
+## One strip of a set from a to z (points of the 3D world): width, jag and flicker rate of the stroke, its colour.
+func _strip_to(n: MeshInstance3D, a: Vector3, z: Vector3, shape: Vector4, c: Color) -> void:
+	n.position = (a + z) * 0.5
+	n.set_instance_shader_parameter("from_p", a)
+	n.set_instance_shader_parameter("to_p", z)
+	n.set_instance_shader_parameter("shape", shape)
+	n.set_instance_shader_parameter("tint", c)
+	n.visible = true
+
+## Feuerrad: eight glowing spokes turn round her, low over the ground; flames trail behind them and a warm light
+## stands in the wheel.
+func _spokes(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var x: float = t["x"]
+	var y: float = t["y"]
+	var reach: float = t.get("len", 0.0)
+	var n: int = t.get("arms", int(AbilityData.cfg("nova")["wheel_spokes"]))
+	var sh: float = t.get("sh", 8.0)
+	var jag := 0.14 if int(S["el"]) == 2 else 0.05
+	var k := clampf((float(t["dur"]) - float(t["age"])) / 0.25, 0.0, 1.0)
+	var c: Color = S["main"]
+	var strips: Array = b["strips"]
+	for i in strips.size():
+		var sn: MeshInstance3D = strips[i]
+		if i >= n or reach < 14.0 or k <= 0.0:
+			sn.visible = false
+			continue
+		var ang: float = float(t["rot"]) + i * 360.0 / n
+		var a := _at(x + U.ldx(12.0, ang), y + U.ldy(12.0, ang), sh)
+		var z := _at(x + U.ldx(reach, ang), y + U.ldy(reach, ang), sh)
+		_strip_to(sn, a, z, Vector4(0.13, jag, float(i) * 1.7 + float(t["id"]), 12.0), Color(c.r * 2.8 * k, c.g * 2.8 * k, c.b * 2.8 * k, 1.0))
+	var l: OmniLight3D = b["light"]
+	l.visible = k > 0.0 and reach > 14.0
+	l.position = _at(x, y, 16.0)
+	l.light_energy = 2.6 * k
+	l.omni_range = maxf(2.0, reach / U.UNITS_PER_M * 1.3)
+	# flames trail behind the spokes, a few each moment
+	var tk := int(fx.time * 18.0)
+	if int(S["el"]) == 0 and tk != int(b.get("tk", -1)) and reach > 30.0 and k > 0.3:
+		b["tk"] = tk
+		var s := tk % n
+		var ang: float = float(t["rot"]) + s * 360.0 / n
+		var rr := reach * (0.45 + 0.45 * fmod(fx.time * 3.7, 1.0))
+		fx.burst("breath", _at(x + U.ldx(rr, ang), y + U.ldy(rr, ang), 6.0), 0.12, ang - 100.0)
+
+## Blitzkaefig and Karussell: the ring round her. The cage is a full ring of jagged lightning at her feet; the
+## carousel four bright arcs of wind that chase each other round her and burst outward as it throws.
+func _ring(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var x: float = t["x"]
+	var y: float = t["y"]
+	var rr: float = t.get("rr", 0.0)
+	var arcs: int = t.get("arcs", 0)
+	var k := float(t.get("fade", 1.0)) * clampf((float(t["dur"]) - float(t["age"])) / 0.3, 0.0, 1.0)
+	var strips: Array = b["strips"]
+	var segs: Array = []
+	if arcs == 0:
+		var n := strips.size()
+		var turn := fmod(fx.time * 40.0, 360.0)
+		for i in n:
+			segs.append([turn + i * 360.0 / n, turn + (i + 1) * 360.0 / n])
+	else:
+		var rot: float = t.get("rot", 0.0)
+		var half: float = float(t.get("arc", 62.0)) * 0.5
+		for j in arcs:
+			var a0 := rot + j * 360.0 / arcs
+			segs.append([a0, a0 + half])
+			segs.append([a0 + half, a0 + half * 2.0])
+	var c: Color = S["body"] if arcs == 0 else S["light"]
+	var hdr := 2.6 if arcs == 0 else 2.2
+	var h := 6.0 if arcs == 0 else 10.0
+	for i in strips.size():
+		var sn: MeshInstance3D = strips[i]
+		if i >= segs.size() or rr < 8.0 or k <= 0.0:
+			sn.visible = false
+			continue
+		var p0: float = segs[i][0]
+		var p1: float = segs[i][1]
+		var sq: float = t.get("sq", 1.0)
+		var a := _at(x + U.ldx(rr, p0), y + U.ldy(rr * sq, p0), h)
+		var z := _at(x + U.ldx(rr, p1), y + U.ldy(rr * sq, p1), h)
+		var shape := Vector4(0.08, 0.16, float(i) * 2.9 + float(t["id"]), 20.0) if arcs == 0 else Vector4(0.07, 0.02, float(i) * 1.3, 6.0)
+		_strip_to(sn, a, z, shape, Color(c.r * hdr * k, c.g * hdr * k, c.b * hdr * k, 1.0))
+	var l: OmniLight3D = b["light"]
+	l.visible = k > 0.0 and rr > 8.0
+	l.position = _at(x, y, 14.0)
+	l.light_energy = 1.8 * k
+	l.omni_range = maxf(2.0, rr / U.UNITS_PER_M * 1.5)
+
+## Strahlenkranz and Seelensog: small lights at the points of `show` (x, y and height): the marks over the enemies,
+## the souls on their way to her.
+func _dots(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
+	var P: Array = t.get("show", [])
+	var gl: Array = b["dots"]
+	var mid := Vector3.ZERO
+	for i in gl.size():
+		var g: MeshInstance3D = gl[i]
+		if i >= P.size():
+			g.visible = false
+			continue
+		var p: Vector3 = P[i]
+		var at := _at(p.x, p.y, p.z + sin(fx.time * 6.0 + i) * 2.0)
+		g.position = at
+		var gs := float(t.get("ds", 0.17)) * (0.85 + 0.15 * sin(fx.time * 9.0 + i * 1.7))
+		g.scale = Vector3(gs, gs, gs)
+		g.visible = true
+		mid += at
+	var l: OmniLight3D = b["light"]
+	l.visible = P.size() > 0
+	if l.visible:
+		l.position = mid / mini(P.size(), gl.size())
+		l.light_energy = 1.6
+		l.omni_range = 5.0
 
 ## A set of nodes for one thing, taken from its pool.
 func _set_new(lk: String, S: Dictionary) -> Dictionary:
@@ -858,10 +1101,10 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			var g := fx.new_glow()
 			g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
 			b["glow"] = g
-		"links":
+		"links", "spokes", "ring":
 			var strip: Mesh = (fx.bolts[0]["n"] as MeshInstance3D).mesh
 			var list: Array = []
-			for i in FormKette.LINKS_MAX:
+			for i in LINK_STRIPS:
 				var n := MeshInstance3D.new()
 				n.mesh = strip
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -869,6 +1112,28 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 				fx.add_child(n)
 				list.append(n)
 			b["strips"] = list
+			if lk != "links":
+				var l := OmniLight3D.new()
+				l.light_color = main
+				l.omni_attenuation = 1.5
+				l.shadow_enabled = false
+				l.visible = false
+				fx.add_child(l)
+				b["light"] = l
+		"dots":
+			var list: Array = []
+			for i in int(AbilityData.cfg("nova")["halo_cap"]):
+				var g := fx.new_glow()
+				g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
+				list.append(g)
+			b["dots"] = list
+			var l := OmniLight3D.new()
+			l.light_color = main
+			l.omni_attenuation = 1.5
+			l.shadow_enabled = false
+			l.visible = false
+			fx.add_child(l)
+			b["light"] = l
 		"blades":
 			var strip: Mesh = (fx.bolts[0]["n"] as MeshInstance3D).mesh
 			for side in ["left", "right"]:
@@ -994,6 +1259,12 @@ func _aura() -> void:
 func _frozen() -> void:
 	var mm := crystals.multimesh
 	var walls: Array = []
+	var rings: Array = []
+	var winter = sim.abilities.of_form("flaeche")
+	if winter != null and winter.el == 1:
+		for t in winter.things:
+			if t.has("front") and not t["done"]:
+				rings.append(t)
 	var bridge = sim.abilities.of_form("kette")
 	if bridge != null and bridge.el == 1:
 		for t in bridge.things:
@@ -1047,4 +1318,20 @@ func _frozen() -> void:
 				mm.set_instance_color(n, col)
 				mm.set_instance_custom_data(n, Color((0.15 if j % 2 == 0 else -0.15), 0, 0, 0))
 				n += 1
+	# Winterkreis: the frost walks from the rim inward as a ring of splinters
+	for t in rings:
+		var fr: float = t["front"]
+		var m := clampi(int(fr * TAU / 22.0), 6, 28)
+		var k := clampf(float(t["age"]) / 0.25, 0.0, 1.0)
+		for j in m:
+			if n >= CRYSTAL_CAP:
+				break
+			var ang := (j + 0.5) * 360.0 / m + float(t["id"]) * 17.0
+			var cx: float = t["x"] + U.ldx(fr, ang)
+			var cy: float = t["y"] + U.ldy(fr, ang)
+			var hgt := (0.3 + 0.1 * float((j * 5 + int(t["id"])) % 3)) * k
+			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(hgt * 0.42, hgt, 1.0)), U.to3(cx, cy, sim.map.floor_h(cx, cy))))
+			mm.set_instance_color(n, col)
+			mm.set_instance_custom_data(n, Color((0.15 if j % 2 == 0 else -0.15), 0, 0, 0))
+			n += 1
 	mm.visible_instance_count = n

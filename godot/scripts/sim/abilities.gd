@@ -29,6 +29,12 @@ static func make(id: int) -> Form:
 			f = FormKette.new()
 		"nova":
 			f = FormNova.new()
+		"regen":
+			f = FormRegen.new()
+		"flaeche":
+			f = FormFlaeche.new()
+		"wirbel":
+			f = FormWirbel.new()
 		"aura":
 			f = FormAura.new()
 		"schild":

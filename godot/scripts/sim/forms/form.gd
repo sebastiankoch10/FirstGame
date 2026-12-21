@@ -230,6 +230,15 @@ static func freeze(H: Horde, i: int, seconds: float) -> void:
 	H.hit_stun[i] = maxf(H.hit_stun[i], seconds)
 	H.frozen[i] = maxf(H.frozen[i], seconds)
 
+## A fixed pseudo-random number 0..1 for (i, s): places in a rain, the slip of the hail (fm_h).
+static func hh(i: float, s: float) -> float:
+	return fposmod(absf(sin(i * 12.9898 + s * 78.233)) * 43758.5453, 1.0)
+
+## A thing that only shows something; its form moves it (a crater, a rock of a scree, the ice of a hail).
+func add_picture(t: Dictionary) -> Dictionary:
+	t["pic"] = true
+	return add_thing(t)
+
 static func fmt(v: float) -> String:
 	return "%d" % int(roundf(v))
 

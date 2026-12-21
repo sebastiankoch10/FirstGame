@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 6 bis 9: Formen Nova, Regen, Fläche und Wirbel in allen acht Fassungen
+- `godot/scripts/sim/forms/form_nova.gd` neu geschrieben (Frostnova unverändert, dazu die sieben eigenen Fassungen), neu `form_regen.gd`, `form_flaeche.gd`, `form_wirbel.gd` nach den GameMaker-Skripten; `form.gd` mit `hh`, `add_picture`; `horde.gd` mit `died`; `heavy.gd` zählt Schlusshiebe (`finishes`, Klingenwirbel); `abilities.gd` kennt die neuen Formen.
+- Bild: `fx_abilities.gd` mit Speichen, Ringen, Lichtpunkten, Flammensäule am Geschoss und den Ereignissen `ab_drop`, `ab_pulse`, `ab_arcs`, `ab_zap`, `ab_quake`.
+- Tests: `godot/tests/form_tests.gd` je Fassung ihre Regel; Godot-Logik 391 PASS, Import PASS; Bilder aller 32 selbst durchgesehen (schwache in [[Bugs & Ideen]]); `visual-qa` und ganzer Lauf NOT RUN.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 4 und 5: Formen Strahl und Kette in allen acht Fassungen
 - Neu `godot/scripts/sim/forms/form_strahl.gd` nach `scripts/form_strahl` (mit Frostlanze 123 aus `scripts/spell`), `form_kette.gd` neu geschrieben (Kettenblitz unverändert, dazu die sieben eigenen Fassungen); `form.gd` mit `seg`, `way`; `horde.gd` mit Fluch und `fallen`.
 - Bild: `fx_abilities.gd` mit Strecken (`ab_line` in sechs Stilen), Brandstreifen, Erdriss, Lichtzeichen, bleibenden Strichen („links“) und den Eiswänden der Kältebrücke.

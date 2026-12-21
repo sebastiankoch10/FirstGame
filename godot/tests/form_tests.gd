@@ -11,6 +11,10 @@ func run_all(runner) -> void:
 	test_faecher_own()
 	test_strahl_own()
 	test_kette_own()
+	test_nova_own()
+	test_regen_own()
+	test_flaeche_own()
+	test_wirbel_own()
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:
@@ -460,3 +464,383 @@ func test_kette_own() -> void:
 	H.damage(s, H.index_of(row[0]), 1000.0, 0, 0.0)
 	_run(s, 2)
 	T.check("Schicksalsband: a blow on one is shared by the others", T.near(before - _hp(s, row[4]), 1000.0 * C["band_total"] / 4.0, 1.0))
+
+## An enemy at distance d in direction a from her, exactly there (spawn_base may set it elsewhere).
+func _put(s: Sim, d: float, a: float, life: float) -> int:
+	var eid := _at(s, d, a, life)
+	var i := s.horde.index_of(eid)
+	s.horde.x[i] = s.hero.x + U.ldx(d, a)
+	s.horde.y[i] = s.hero.y + U.ldy(d, a)
+	return eid
+
+func test_nova_own() -> void:
+	var C := AbilityData.cfg("nova")
+	# Klingenkranz: everyone in the circle once, nobody outside
+	var s := _with(405)
+	var H := s.horde
+	var v := AbilityData.values(405, 1, s.hero.power)
+	var a := _put(s, 80.0, 0.0, 50000.0)
+	var far := _put(s, v["radius"] + 60.0, 90.0, 50000.0)
+	_run(s, 40)
+	T.check("Klingenkranz: hits who stands in the circle once", T.near(50000.0 - _hp(s, a), v["damage"], 1.0))
+	T.check("Klingenkranz: not who stands outside", T.near(_hp(s, far), 50000.0))
+	# Feuerrad: every spoke that sweeps over an enemy hits it, and it burns
+	s = _with(640)
+	H = s.horde
+	v = AbilityData.values(640, 1, s.hero.power)
+	a = _put(s, 80.0, 30.0, 50000.0)
+	_run(s, 100)
+	var part := roundf(v["damage"] * C["wheel_part"])
+	var lost := 50000.0 - _hp(s, a)
+	T.check("Feuerrad: the eight spokes of one turn hit it one after the other", lost >= part * 7.0 and lost <= part * 9.0 + v["damage"] * C["wheel_burn_part"] * 2.0 + 2.0, "lost %f part %f" % [lost, part])
+	T.check("Feuerrad: and it burns", H.burn_time[H.index_of(a)] > 0.0)
+	# Blitzkaefig: the ring sweeps who stands inside out to the wall; who touches it is hit and stunned
+	s = _with(642)
+	H = s.horde
+	v = AbilityData.values(642, 1, s.hero.power)
+	a = _put(s, 30.0, 0.0, 50000.0)
+	_run(s, 30)
+	var ai := H.index_of(a)
+	var cr: float = v["radius"] * C["cage_r"]
+	var dd := U.pdist(s.hero.x, s.hero.y, H.x[ai], H.y[ai])
+	T.check("Blitzkaefig: the ring sweeps who stands inside out to its wall", dd >= cr - 4.0, "dist %f cage %f" % [dd, cr])
+	T.check("Blitzkaefig: who touches the wall is hit and stunned", _hp(s, a) < 50000.0 and H.shock_time[ai] > 0.0)
+	# Karussell: grabs, carries round her, then strikes and throws
+	s = _with(643)
+	H = s.horde
+	v = AbilityData.values(643, 1, s.hero.power)
+	a = _put(s, 60.0, 0.0, 50000.0)
+	_run(s, 2)
+	s.abilities.find(643).cooldown = 1.0e6
+	_run(s, 58)
+	ai = H.index_of(a)
+	var grab := roundf(v["damage"] * C["car_grab"])
+	T.check("Karussell: the ring grabs it and carries it round her", absf(U.adiff(U.pdir(s.hero.x, s.hero.y, H.x[ai], H.y[ai]), 0.0)) > 60.0 and T.near(50000.0 - _hp(s, a), grab, 1.0))
+	_run(s, 100)
+	ai = H.index_of(a)
+	dd = U.pdist(s.hero.x, s.hero.y, H.x[ai], H.y[ai])
+	T.check("Karussell: then it is struck and thrown away", T.near(50000.0 - _hp(s, a), grab + roundf(v["damage"] * C["car_part"]), 1.0) and dd > v["radius"] * C["car_ring"] + 20.0, "dist %f" % dd)
+	# Dreibeben: three bands one after the other, each farther out and heavier; the third staggers
+	s = _with(644)
+	H = s.horde
+	v = AbilityData.values(644, 1, s.hero.power)
+	var R: float = v["radius"]
+	var qp: Array = C["quake_part"]
+	var row := [_put(s, R * 0.3, 0.0, 50000.0), _put(s, R * 0.62, 120.0, 50000.0), _put(s, R * 1.0, 240.0, 50000.0)]
+	var evs := _run(s, 82)
+	T.check("Dreibeben: the third band lets stagger", H.hit_stun[H.index_of(row[2])] > 0.0)
+	evs.append_array(_run(s, 20))
+	var three := _count(evs, "ab_quake") == 3
+	for k in 3:
+		three = three and T.near(50000.0 - _hp(s, row[k]), roundf(v["damage"] * qp[k]), 1.0)
+	T.check("Dreibeben: each band strikes only who stands in it, heavier from band to band", three)
+	# Strahlenkranz: marks both, then the strikes of light fall, the first in the direction of the aim
+	s = _with(645)
+	H = s.horde
+	v = AbilityData.values(645, 1, s.hero.power)
+	a = _put(s, 70.0, 0.0, 50000.0)
+	var b := _put(s, 100.0, 180.0, 50000.0)
+	evs = _run(s, 50)
+	var pillars: Array = []
+	for e in evs:
+		if e["t"] == "ab_pillar":
+			pillars.append(e)
+	var hp_a := roundf(v["damage"] * C["halo_part"])
+	T.check("Strahlenkranz: a strike of light falls on each it marked", pillars.size() == 2 and T.near(50000.0 - _hp(s, a), hp_a, 1.0) and T.near(50000.0 - _hp(s, b), hp_a, 1.0))
+	T.check("Strahlenkranz: the first falls in the direction of the aim", pillars.size() > 0 and pillars[0]["x"] > s.hero.x)
+	# Seelensog: takes life from everyone in the ring; the souls fly back and heal her
+	s = _with(646)
+	H = s.horde
+	v = AbilityData.values(646, 1, s.hero.power)
+	a = _put(s, 70.0, 0.0, 50000.0)
+	_put(s, 90.0, 90.0, 50000.0)
+	s.hero.hp = s.hero.max_hp - 5.0
+	evs = _run(s, 90)
+	var healed := 0.0
+	for e in evs:
+		if e["t"] == "ab_heal":
+			healed += e["amount"]
+	T.check("Seelensog: takes a piece of life from everyone in the ring", T.near(50000.0 - _hp(s, a), roundf(v["damage"] * C["soul_part"]), 1.0))
+	T.check("Seelensog: two souls fly back and heal her", T.near(healed, 2.0 * C["soul_heal"], 0.01), "healed %f" % healed)
+
+func test_regen_own() -> void:
+	var C := AbilityData.cfg("regen")
+	# Klingenregen: three blades at rank 1, each on one enemy round the target, the nearest first
+	var s := _with(406)
+	var H := s.horde
+	var v := AbilityData.values(406, 1, s.hero.power)
+	var a := _put(s, 150.0, 0.0, 50000.0)
+	var b := _put(s, 190.0, 0.0, 50000.0)
+	_run(s, 60)
+	var blade := roundf(v["damage"] * C["blade_part"])
+	T.check("Klingenregen: three blades, each on one enemy round the target", T.near(50000.0 - _hp(s, a), 2.0 * blade, 1.0) and T.near(50000.0 - _hp(s, b), blade, 1.0))
+	# Feuerstern: one big meteor strikes the wide circle with all impacts at once; the crater burns
+	s = _with(650)
+	H = s.horde
+	v = AbilityData.values(650, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	var far := _put(s, 150.0 + v["radius"] * C["star_r"] + 60.0, 0.0, 50000.0)
+	var evs := _run(s, 76)
+	var blast := roundf(v["damage"] * v["stages"] * C["star_part"])
+	var lost := 50000.0 - _hp(s, a)
+	T.check("Feuerstern: after its fall one blast with all impacts at once", _count(evs, "ab_burst") == 1 and lost >= blast - 1.0 and lost <= blast + v["damage"] * 0.2, "lost %f blast %f" % [lost, blast])
+	T.check("Feuerstern: who stands in it burns, who stands outside is spared", H.burn_time[H.index_of(a)] > 0.0 and T.near(_hp(s, far), 50000.0))
+	_run(s, 40)
+	T.check("Feuerstern: the crater strikes again and again", 50000.0 - _hp(s, a) >= lost + roundf(v["damage"] * C["star_tick_part"]) - 1.0)
+	# Hagelschlag: many small stones; the ground is slick, everyone on it is slowed hard
+	s = _with(651)
+	H = s.horde
+	v = AbilityData.values(651, 1, s.hero.power)
+	a = _put(s, 120.0, 0.0, 50000.0)
+	evs = _run(s, 160)
+	var ai := H.index_of(a)
+	T.check("Hagelschlag: all its stones fall", _count(evs, "ab_drop") == v["stages"] * int(C["hail_per"]))
+	T.check("Hagelschlag: every second stone at an enemy", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["hail_part"]) * 5.0 - 1.0, "lost %f" % (50000.0 - _hp(s, a)))
+	T.check("Hagelschlag: the slick ground slows hard", H.slow_time[ai] > 0.0 and H.slow_factor[ai] <= C["hail_slow"] + 0.001)
+	# Sturmwolke: walks with her and strikes the nearest that it has not struck in the last moment
+	s = _with(652)
+	H = s.horde
+	v = AbilityData.values(652, 1, s.hero.power)
+	a = _put(s, 60.0, 0.0, 50000.0)
+	b = _put(s, 100.0, 90.0, 50000.0)
+	evs = _run(s, 120)
+	var bolt := roundf(v["damage"] * C["cloud_part"])
+	T.check("Sturmwolke: three bolts in two seconds, the struck one waits its turn", _count(evs, "ab_strike") == 3 and T.near(50000.0 - _hp(s, a), 2.0 * bolt, 1.0) and T.near(50000.0 - _hp(s, b), bolt, 1.0))
+	var cloud: Dictionary = s.abilities.find(652).things[0]
+	T.check("Sturmwolke: the cloud stays over her", T.near(cloud["x"], s.hero.x) and T.near(cloud["y"], s.hero.y))
+	# Schraegregen: the sickles touch down behind the target and glide on through it
+	s = _with(653)
+	H = s.horde
+	v = AbilityData.values(653, 1, s.hero.power)
+	a = _put(s, 200.0, 0.0, 50000.0)
+	var side := _put(s, 200.0, 40.0, 50000.0)
+	_run(s, 60)
+	T.check("Schraegregen: the sickles glide through the target", 50000.0 - _hp(s, a) >= roundf(v["damage"] * C["sickle_part"]) - 1.0)
+	T.check("Schraegregen: not who stands far beside their way", T.near(_hp(s, side), 50000.0))
+	# Geroellhalde: rocks fall at the near rim and roll across the place
+	s = _with(654)
+	H = s.horde
+	v = AbilityData.values(654, 1, s.hero.power)
+	a = _put(s, 200.0, 0.0, 50000.0)
+	var ax := H.x[H.index_of(a)]
+	evs = _run(s, 90)
+	T.check("Geroellhalde: three rocks fall", _count(evs, "ab_land") == 3)
+	T.check("Geroellhalde: one rolls over the target and pushes it along", T.near(50000.0 - _hp(s, a), roundf(v["damage"] * C["scree_roll_part"]), 1.0) and H.x[H.index_of(a)] > ax + 2.0)
+	# Sternenfall: three stars one after the other round the target
+	s = _with(113)
+	H = s.horde
+	v = AbilityData.values(113, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	evs = _run(s, 65)
+	T.check("Sternenfall: three stars round the target, each strikes it", _count(evs, "ab_strike") == 3 and T.near(50000.0 - _hp(s, a), 3.0 * v["damage"], 2.0))
+	# from rank 6 the stars strike the enemies seen all over the picture
+	s = _with(113, 6)
+	H = s.horde
+	v = AbilityData.values(113, 6, s.hero.power)
+	a = _put(s, 150.0, 0.0, 500000.0)
+	b = _put(s, 220.0, 180.0, 500000.0)
+	evs = _run(s, 150)
+	var at_a := 0
+	var at_b := 0
+	for e in evs:
+		if e["t"] == "ab_strike":
+			if e["x"] > s.hero.x:
+				at_a += 1
+			else:
+				at_b += 1
+	T.check("Sternenfall rank 6: the stars strike the enemies seen all over the picture", at_a + at_b == v["stages"] and at_a > 0 and at_b > 0, "%d %d" % [at_a, at_b])
+	# Neumond: the moon sinks, draws the enemies under it, then strikes with all impacts at once
+	s = _with(656)
+	H = s.horde
+	v = AbilityData.values(656, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	b = _put(s, 250.0, 0.0, 50000.0)
+	_run(s, 140)
+	var bi := H.index_of(b)
+	var moon := roundf(v["damage"] * v["stages"] * C["moon_part"])
+	T.check("Neumond: the sinking moon draws the enemies under it", U.pdist(H.x[bi], H.y[bi], s.hero.x + 150.0, s.hero.y) < 40.0)
+	T.check("Neumond: then it strikes with all impacts at once", T.near(50000.0 - _hp(s, a), moon, 1.0) and T.near(50000.0 - _hp(s, b), moon, 1.0))
+
+## The things of an ability that act (not only pictures).
+func _acting(s: Sim, id: int) -> Array:
+	var out: Array = []
+	for t in s.abilities.find(id).things:
+		if not t.has("pic"):
+			out.append(t)
+	return out
+
+func test_flaeche_own() -> void:
+	var C := AbilityData.cfg("flaeche")
+	# Dornenfeld: D every half second to all inside, nobody outside
+	var s := _with(407)
+	var H := s.horde
+	var v := AbilityData.values(407, 1, s.hero.power)
+	var a := _put(s, 150.0, 0.0, 50000.0)
+	var far := _put(s, 150.0 + v["radius"] + 40.0, 0.0, 50000.0)
+	_run(s, 120)
+	T.check("Dornenfeld: the spikes thrust every half second", T.near(50000.0 - _hp(s, a), 4.0 * v["damage"], 2.0), "lost %f" % (50000.0 - _hp(s, a)))
+	T.check("Dornenfeld: not who stands outside", T.near(_hp(s, far), 50000.0))
+	# Flaechenbrand: who dies in the fire leaves a new, smaller fire; who stands in it burns
+	s = _with(660)
+	H = s.horde
+	v = AbilityData.values(660, 1, s.hero.power)
+	_put(s, 150.0, 0.0, v["damage"] * 0.5)
+	var c := _put(s, 180.0, 0.0, 50000.0)
+	_run(s, 30)
+	var kids := 0
+	for t in _acting(s, 660):
+		kids += 1 if t["gen"] == 1 else 0
+	T.check("Flaechenbrand: who dies in the fire leaves a new, smaller fire", kids == 1)
+	T.check("Flaechenbrand: who stands in it burns", H.burn_time[H.index_of(c)] > 0.0)
+	# Winterkreis: the frost walks inward and harms the band outside it; at the end a heavy hit and normal enemies freeze
+	s = _with(661)
+	H = s.horde
+	v = AbilityData.values(661, 1, s.hero.power)
+	_put(s, 150.0, 0.0, 50000.0)
+	var b := _put(s, 240.0, 0.0, 50000.0)
+	_run(s, 60)
+	var bi := H.index_of(b)
+	T.check("Winterkreis: the frost harms and slows who stands in its band", _hp(s, b) < 50000.0 and H.slow_time[bi] > 0.0)
+	_run(s, 130)
+	bi = H.index_of(b)
+	T.check("Winterkreis: the closed circle strikes hard and freezes", 50000.0 - _hp(s, b) >= roundf(v["damage"] * C["ice_final"]) and H.frozen[bi] > 0.0)
+	# Spannungsfeld: the more stand in it, the more damage for each
+	s = _with(662)
+	H = s.horde
+	v = AbilityData.values(662, 1, s.hero.power)
+	var row := [_put(s, 150.0, 0.0, 50000.0), _put(s, 180.0, 10.0, 50000.0), _put(s, 160.0, -12.0, 50000.0)]
+	var evs := _run(s, 10)
+	var each := roundf(v["damage"] * C["bolt_part"] * 3.0)
+	var all3 := _count(evs, "ab_arcs") == 1
+	for e in row:
+		all3 = all3 and T.near(50000.0 - _hp(s, e), each, 1.0)
+	T.check("Spannungsfeld: three in the field, three times the spark for each", all3)
+	# Windkaefig: who is outside stays outside; who touches the wall is hit
+	s = _with(663)
+	H = s.horde
+	v = AbilityData.values(663, 1, s.hero.power)
+	_put(s, 150.0, 0.0, 50000.0)
+	c = _put(s, 150.0 + v["radius"] + 6.0, 0.0, 50000.0)
+	_run(s, 3)
+	var ci := H.index_of(c)
+	H.x[ci] = s.hero.x + 150.0 + v["radius"] - 30.0
+	_run(s, 2)
+	ci = H.index_of(c)
+	T.check("Windkaefig: who is outside cannot cross the wall", H.x[ci] - (s.hero.x + 150.0) >= v["radius"] + C["wind_gap"] - 0.5, "at %f" % (H.x[ci] - s.hero.x - 150.0))
+	_run(s, 30)
+	T.check("Windkaefig: who touches the wall is hit", _hp(s, c) < 50000.0)
+	# Treibsand: who stands in it hardly moves; at the end the sand closes with a heavy blow
+	s = _with(664)
+	H = s.horde
+	v = AbilityData.values(664, 1, s.hero.power)
+	_put(s, 150.0, 0.0, 50000.0)
+	b = _put(s, 190.0, 0.0, 50000.0)
+	c = _put(s, 170.0, 180.0, 50000.0)
+	_run(s, 5)
+	var bx := H.x[H.index_of(b)]
+	var cx := H.x[H.index_of(c)]
+	H.knock_vy[H.index_of(b)] = 200.0
+	H.knock_vy[H.index_of(c)] = 200.0
+	var by := H.y[H.index_of(b)]
+	var cy := H.y[H.index_of(c)]
+	_run(s, 12)
+	var moved_b := absf(H.y[H.index_of(b)] - by)
+	var moved_c := absf(H.y[H.index_of(c)] - cy)
+	T.check("Treibsand: who stands in it hardly moves", moved_b < moved_c * 0.6 and moved_c > 4.0, "sand %f free %f" % [moved_b, moved_c])
+	_run(s, 170)
+	T.check("Treibsand: the sand closes with a heavy blow", 50000.0 - _hp(s, b) >= roundf(v["damage"] * C["sand_final"]) - 1.0 and bx != 0.0 and cx != 0.0)
+	# Sonnenurteil: the column falls on the target and strikes everyone in its wide circle
+	s = _with(118)
+	H = s.horde
+	v = AbilityData.values(118, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	b = _put(s, 150.0 + v["radius"] - 20.0, 0.0, 50000.0)
+	evs = _run(s, 50)
+	T.check("Sonnenurteil: the column of light strikes everyone in its circle", _count(evs, "ab_pillar") == 1 and T.near(50000.0 - _hp(s, a), v["damage"], 1.0) and T.near(50000.0 - _hp(s, b), v["damage"], 1.0))
+	# Abgrund: swallows a weak normal enemy and grows
+	s = _with(666)
+	H = s.horde
+	v = AbilityData.values(666, 1, s.hero.power)
+	_put(s, 150.0, 0.0, 50000.0)
+	var w := _put(s, 180.0, 0.0, v["damage"] * 1.2)
+	_run(s, 30)
+	var pit: Dictionary = _acting(s, 666)[0]
+	T.check("Abgrund: a weak enemy slides into the pit and is gone", H.index_of(w) < 0 and pit["eaten"] == 1)
+	T.check("Abgrund: every one swallowed makes it larger", T.near(pit["r"], v["radius"] * C["pit_r0"] + C["pit_grow"]))
+
+func test_wirbel_own() -> void:
+	var C := AbilityData.cfg("wirbel")
+	# Klingenkreisel: strikes everyone near it every quarter second
+	var s := _with(408)
+	var H := s.horde
+	var v := AbilityData.values(408, 1, s.hero.power)
+	var a := _put(s, 150.0, 0.0, 50000.0)
+	_run(s, 60)
+	T.check("Klingenkreisel: strikes every quarter second", T.near(50000.0 - _hp(s, a), 4.0 * roundf(v["damage"] * C["top_part"]), 2.0), "lost %f" % (50000.0 - _hp(s, a)))
+	# Feuerteufel: wanders on to the next enemy, sets it on fire, leaves a burning trail
+	s = _with(670)
+	H = s.horde
+	v = AbilityData.values(670, 1, s.hero.power)
+	_put(s, 150.0, 0.0, 50000.0)
+	var b := _put(s, 250.0, 0.0, 50000.0)
+	_run(s, 90)
+	var devil: Dictionary = _acting(s, 670)[0]
+	T.check("Feuerteufel: wanders on to the next enemy and burns it", _hp(s, b) < 50000.0 and H.burn_time[H.index_of(b)] > 0.0)
+	T.check("Feuerteufel: drags a burning trail", (devil["trail"] as Array).size() >= 4)
+	# Splitterrose: every turn strikes who stands at it and shoots a splinter per arm
+	s = _with(671)
+	H = s.horde
+	v = AbilityData.values(671, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	_run(s, 12)
+	var rose: Dictionary = _acting(s, 671)[0]
+	T.check("Splitterrose: a turn shoots one splinter per arm", (rose["shards"] as Array).size() == int(C["rose_arms"]))
+	_run(s, 48)
+	var ai := H.index_of(a)
+	T.check("Splitterrose: who stands at it is struck every turn and slowed", 50000.0 - _hp(s, a) >= 2.0 * roundf(v["damage"] * C["rose_near_part"]) - 1.0 and H.slow_time[ai] > 0.0)
+	# Dynamo: the bar sweeps round her and strikes who it passes
+	s = _with(672)
+	H = s.horde
+	v = AbilityData.values(672, 1, s.hero.power)
+	a = _put(s, 60.0, 30.0, 50000.0)
+	_run(s, 60)
+	T.check("Dynamo: the bar sweeps over it again and again", 50000.0 - _hp(s, a) >= 2.0 * roundf(v["damage"] * C["dyn_part"]) - 1.0, "lost %f" % (50000.0 - _hp(s, a)))
+	# Klingenwirbel: three blades turn round her without a target; a combo finish flings them out
+	s = _with(119)
+	H = s.horde
+	v = AbilityData.values(119, 1, s.hero.power)
+	_run(s, 3)
+	var whirl: Form = s.abilities.find(119)
+	T.check("Klingenwirbel: the blades turn without a target", whirl.things.size() == 1)
+	a = _put(s, 46.5, 90.0, 50000.0)
+	_run(s, 60)
+	T.check("Klingenwirbel: the blades strike who they pass", 50000.0 - _hp(s, a) >= 2.0 * v["damage"] - 1.0, "lost %f" % (50000.0 - _hp(s, a)))
+	s.heavy.finishes += 1
+	_run(s, 12)
+	T.check("Klingenwirbel: a combo finish flings them out", whirl.things[0]["rr"] > FormWirbel.WHIRL_R + 20.0)
+	# Felsenmonde: hammer on the strongest, grind who stands near it
+	s = _with(674)
+	H = s.horde
+	v = AbilityData.values(674, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	var c := _put(s, 170.0, 10.0, 1000.0)
+	_run(s, 40)
+	T.check("Felsenmonde: hammer on the strongest", 50000.0 - _hp(s, a) >= 2.0 * v["damage"] - 1.0)
+	T.check("Felsenmonde: and grind who stands near it", 1000.0 - _hp(s, c) >= 2.0 * roundf(v["damage"] * C["moon_near_part"]) - 1.0)
+	# Sternenreigen: the stars leave the round one after the other and stoop on an enemy
+	s = _with(675)
+	H = s.horde
+	v = AbilityData.values(675, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	var evs := _run(s, 120)
+	T.check("Sternenreigen: one star after the other stoops", _count(evs, "ab_pillar") == 3 and T.near(50000.0 - _hp(s, a), 3.0 * roundf(v["damage"] * C["reel_part"]), 2.0))
+	# Gravitationsbrunnen: draws the enemies in and strikes them every half second
+	s = _with(114)
+	H = s.horde
+	v = AbilityData.values(114, 1, s.hero.power)
+	a = _put(s, 150.0, 0.0, 50000.0)
+	b = _put(s, 230.0, 0.0, 50000.0)
+	var bx := H.x[H.index_of(b)]
+	_run(s, 40)
+	T.check("Gravitationsbrunnen: draws the enemies in", bx - H.x[H.index_of(b)] >= 30.0)
+	T.check("Gravitationsbrunnen: strikes every half second", T.near(50000.0 - _hp(s, a), 2.0 * v["damage"], 1.0))

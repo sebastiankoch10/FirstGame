@@ -47,6 +47,7 @@ var seq := 0
 var seq_broken_at := -10.0        # when damage last set the running combo back (HUD)
 var charge := 0                   # 0..3 charges of the combos
 var charge_flash := 0.0
+var finishes := 0                 # finishers landed so far (spell_event_combo: the Klingenwirbel flings its blades)
 var clock := 0.0
 var length := 0.0
 var dir := 0.0
@@ -286,6 +287,7 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 		stop = hit_stop
 		if s["finisher"] and not finished:
 			finished = true
+			finishes += 1
 			_finish(sim)
 
 ## The finisher of a combo lands (combo_on_finish): a charge; combo 1 fills up to two, the third comes from combo 2.

@@ -130,6 +130,8 @@ var curse_until := PackedFloat32Array()   # second of the run until which a curs
 var curse_by := PackedInt32Array()        # the ability of that curse (fm_reap_sid)
 ## Who died under a curse in the last step: {by, x, y}. The abilities read it in the step after (fm_on_death).
 var fallen: Array = []
+## Where every enemy died in the last step (fm_on_death: a fire of the Flaechenbrand spreads there).
+var died: Array = []
 
 var elites := {}                  # id -> state of an elite (ability, traits, timers, shield)
 var heavies := {}                 # id -> a heavy strike that runs (wind-up, cut, recovery)
@@ -438,9 +440,11 @@ func step(sim) -> void:
 ## The fallen leave the list: experience, the death of an elite, the picture of the fall.
 func _deaths(sim) -> void:
 	fallen.clear()
+	died.clear()
 	var i := count - 1
 	while i >= 0:
 		if hp[i] <= 0.0:
+			died.append(Vector2(x[i], y[i]))
 			if curse_by[i] != 0 and curse_until[i] >= sim.time:
 				fallen.append({"by": curse_by[i], "x": x[i], "y": y[i]})
 			var elite := flags[i] & F_ELITE != 0
