@@ -38,10 +38,8 @@ ACTORS = {
     "skeleton_warrior": {"prefix": "spr_master_skeleton_warrior_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
     "skeleton_scout": {"prefix": "spr_master_skeleton_scout_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
     "skeleton_guard": {"prefix": "spr_master_skeleton_guard_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
-    "fairy": {"prefix": "spr_en_fairy_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
-    "snake": {"prefix": "spr_en_snake_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
-    "wisp": {"prefix": "spr_en_wisp_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
-    "wisp_elite": {"prefix": "", "actions": [], "dirs": DIRS8, "sheets": {"idle": "spr_en_wispelite"}},
+    # the painted Laubpavian, the horde of the sunken temple: eight pictures per pose, one image pixel is one screen pixel
+    "baboon": {"prefix": "spr_probe_baboon_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS5},
 }
 
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.

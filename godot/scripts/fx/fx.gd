@@ -82,9 +82,8 @@ func _build_emitters() -> void:
 const HOSTILE := Color(1.0, 0.3, 0.14)
 const GOLDEN := Color(1.0, 0.8, 0.4)
 const PALE := Color(0.75, 0.88, 1.0)
-const KIND_COL := [Color(0.9, 0.86, 0.75), Color(0.9, 0.86, 0.75), Color(0.9, 0.86, 0.75), Color(0.55, 1.0, 0.4), Color(0.5, 0.9, 0.3),
-	Color(0.75, 0.5, 1.0), Color(0.75, 0.5, 1.0)]
-const FAM_COL := [Color(1.0, 0.25, 0.16), Color(0.4, 1.0, 0.3), Color(0.7, 0.42, 1.0), Color(1.0, 0.2, 0.5)]
+const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
+const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5)]           # Shots.FAM_HORDE, FAM_ELITE
 
 func _fig(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
@@ -161,11 +160,7 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				var n := crowd("death")
 				var p := U.to3(e["x"], e["y"], sim.map.floor_h(e["x"], e["y"]) + 12.0)
-				var who: int = e["who"]
-				if who <= Horde.K_GUARD or who == Horde.K_SNAKE:
-					burst("bone", p, 1.0 if n < 4 else 0.5)
-				elif n < 6:
-					glow(p + Vector3(0, 0.3, 0), KIND_COL[who], 3.5, 0.3, 1.0, 0.18)
+				burst("bone", p, 1.0 if n < 4 else 0.5)
 				if e["kind"] == 1:
 					burst("ember", p, 0.35 if n < 4 else 0.15)
 				if e["elite"]:
@@ -178,8 +173,9 @@ func handle(e: Dictionary) -> void:
 			if enabled and crowd("swept") < 8:
 				burst("bone", U.to3(e["x"], e["y"], sim.map.floor_h(e["x"], e["y"]) + 12.0), 0.6)
 		"enemy_swing":
-			if enabled and crowd("eswing") < 5:
-				glow(_fig(e["x"] + U.ldx(22.0, e["dir"]), e["y"] + U.ldy(22.0, e["dir"]), 22.0), KIND_COL[e["who"]], 2.2, 0.12, 0.42, 0.09)
+			# a painted figure strikes in its own picture; the glint belongs to the blade of a skeleton
+			if enabled and not WorldView.HORDE_PAINTED[e["who"]] and crowd("eswing") < 5:
+				glow(_fig(e["x"] + U.ldx(22.0, e["dir"]), e["y"] + U.ldy(22.0, e["dir"]), 22.0), BLADE_COL, 2.2, 0.12, 0.42, 0.09)
 		"hero_hit":
 			audio.play("player_hit", 0.9)
 			rig.add_trauma(e["shake"])
@@ -259,16 +255,6 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				ring(e["x"], e["y"], 6.0, 70.0, 0.25, PALE, 2.6, 0.06)
 				glow(_fig(e["x"], e["y"], 30.0), PALE, 5.0, 0.2, 1.0, 0.14)
-		"forest_burst":
-			var who: int = e["who"]
-			audio.play("e_wind_cast" if who == Horde.K_FAIRY else "e_dark_hit", 0.7)
-			if enabled:
-				var col: Color = KIND_COL[who]
-				ring(e["x"], e["y"], float(e["r"]) * 0.2, e["r"], 0.22, col, 2.6, 0.07)
-				glow(_fig(e["x"], e["y"], 12.0), col, 4.5, 0.3, 1.2, 0.14)
-				if crowd("fburst") < 4:
-					flash(_fig(e["x"], e["y"], 20.0), col, 5.0, float(e["r"]) / U.UNITS_PER_M * 2.5, 0.22)
-				_wet(e["x"], e["y"], 0.6)
 		"zone_on":
 			if e["kind"] == "frost":
 				if crowd("frost") < 3:

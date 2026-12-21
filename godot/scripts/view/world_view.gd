@@ -7,14 +7,17 @@ extends Node3D
 const BLOB := preload("res://shaders/blob.gdshader")
 const ORB := preload("res://shaders/fx_orb.gdshader")
 const AREA := preload("res://shaders/fx_area.gdshader")
-const KIND_CAP := [320, 320, 160, 80, 80, 80, 24]
+## The horde of the sunken temple, by role (Horde.K_WARRIOR, K_SCOUT, K_GUARD): the painted Laubpavian is the
+## fighter, scouts and guards are skeletons. Nothing else is a normal enemy (user 21.12.2026). A painted figure is
+## drawn at half size: one image pixel is one screen pixel (PAINT_K in GameMaker).
+const HORDE_FIGURE := ["baboon", "skeleton_scout", "skeleton_guard"]
+const HORDE_PAINTED := [true, false, false]
+const KIND_CAP := [320, 320, 160]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
-const WALK_RATE := [10.0, 13.0, 7.5, 10.0, 10.0, 10.0, 10.0]
-const BLOB_SIZE := [0.55, 0.5, 0.72, 0.4, 0.6, 0.42, 0.6]
-const FLOAT_PX := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(0.7, 2.2, 0.5), Color(1.5, 0.75, 2.6), Color(2.6, 0.3, 0.9)]
-const AREA_COL := {"fairy": Color(0.55, 1.0, 0.35), "wisp": Color(0.75, 0.5, 1.0), "frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2),
-	"leap": Color(1.0, 0.36, 0.14)}
+const WALK_RATE := [10.0, 13.0, 7.5]
+const BLOB_SIZE := [0.55, 0.5, 0.72]
+const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9)]      # Shots.FAM_HORDE, FAM_ELITE
+const AREA_COL := {"frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
 const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9)}
@@ -56,9 +59,12 @@ func setup(s: Sim) -> void:
 	for i in 12:
 		ripples.append(Vector4(0, 0, -100, 0))
 	hero_batch.setup("samurai", 10)
-	for k in Horde.KIND_NAMES.size():
+	for k in HORDE_FIGURE.size():
 		var b := FigureBatch.new()
-		b.setup(Horde.KIND_NAMES[k], KIND_CAP[k])
+		if HORDE_PAINTED[k]:
+			b.setup(HORDE_FIGURE[k], KIND_CAP[k], FigureBatch.PAINTED, 0.5)
+		else:
+			b.setup(HORDE_FIGURE[k], KIND_CAP[k])
 		batches.append(b)
 		tables.append(b.table(ACTIONS))
 		add_child(b)
@@ -312,7 +318,7 @@ func _horde(dt: float, nb: int) -> int:
 		match act:
 			Horde.A_WALK:
 				row = 1
-			Horde.A_ATTACK, Horde.A_CAST, Horde.A_HEAVY:
+			Horde.A_ATTACK, Horde.A_HEAVY:
 				row = 2
 			Horde.A_HURT:
 				row = 3
@@ -322,16 +328,20 @@ func _horde(dt: float, nb: int) -> int:
 			Horde.A_WALK:
 				fr = int(H.clock[i] * WALK_RATE[k] * (0.45 if cnt == 2 else 1.0)) % cnt
 			Horde.A_ATTACK:
-				fr = 1 if H.attack_time[i] >= 0.2 else 0
-			Horde.A_CAST:
-				fr = maxi(0, H.f_pose[i])
+				fr = FigureBatch.strike_frame(H.attack_time[i]) if cnt >= 8 else (1 if H.attack_time[i] >= 0.2 else 0)
 			Horde.A_HEAVY:
 				var S = H.heavies.get(H.ids[i])
-				fr = 0 if S == null or S["stage"] == 0 else 1
+				if S == null:
+					fr = 0
+				elif cnt >= 8:         # the eight pictures of a painted blow: up, the cut, down again (foe_heavy_pose)
+					var st: float = S["t"]
+					fr = mini(3, int(st / float(S["wind"]) * 4.0)) if S["stage"] == 0 else (4 if S["stage"] == 1 else mini(7, 5 + int(st / Horde.FH_RECOVER * 3.0)))
+				else:
+					fr = 0 if S["stage"] == 0 else 1
 			Horde.A_HURT:
 				fr = mini(cnt - 1, int(H.clock[i] * 20.0))
 			_:
-				fr = int(H.clock[i] * 3.0) % cnt
+				fr = int(H.clock[i] * (8.0 if cnt >= 8 else 3.0)) % cnt      # a painted idle loops its eight pictures
 		# the stop of a hit: the figure stands where it was struck and shakes; a twitch along the blow follows
 		if H.hitstop[i] > 0.0:
 			ex = H.hitstop_x[i] + (2.0 if int(time * 60.0 + H.ids[i]) % 2 == 0 else -2.0)

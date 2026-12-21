@@ -2,29 +2,15 @@ class_name Horde
 extends RefCounted
 ## The horde as a list: every enemy is an entry in these fields, there is no object per enemy
 ## (Technische Architektur 8). Kinds, numbers and behaviour as in GameMaker: population_spawn_enemy_base,
-## ObjectMonster Step, enemy_pursue, master_skeleton_step, forest_enemies, foe_heavy, elite_*.
+## ObjectMonster Step, enemy_pursue, master_skeleton_step, foe_heavy, elite_*.
+## The horde has three roles and nothing else (user 21.12.2026): the fairy, the snake and the wisps of the forest are
+## not part of this version. Which figure a role wears is the business of the picture (WorldView.HORDE_FIGURE).
 
 const K_WARRIOR := 0
 const K_SCOUT := 1
 const K_GUARD := 2
-const K_FAIRY := 3
-const K_SNAKE := 4
-const K_WISP := 5
-const K_WISP_ELITE := 6
-const KIND_NAMES: Array[String] = ["skeleton_warrior", "skeleton_scout", "skeleton_guard", "fairy", "snake", "wisp", "wisp_elite"]
 ## life, damage, pace, drawn scale of the three skeleton roles (before the multipliers of level and minute)
 const BASE := [[78.0, 11.0, 1.12, 1.4], [50.0, 8.0, 1.55, 1.25], [165.0, 15.0, 0.82, 1.65]]
-## forest_enemy_config, by kind - K_FAIRY: share %, from second, life, damage, pace, keeps distance, cast from, cast to,
-## pause, warning, radius, share of its damage the attack deals
-const FOREST := [
-	[5.0, 300.0, 62.0, 12.0, 0.9, 215.0, 120.0, 340.0, 4.8, 0.95, 50.0, 0.65],
-	[7.0, 210.0, 54.0, 9.0, 1.5, 0.0, 120.0, 280.0, 4.2, 0.7, 7.0, 0.55],
-	[5.0, 330.0, 74.0, 12.0, 0.8, 0.0, 0.0, 74.0, 3.6, 0.9, 66.0, 1.1],
-	[0.6, 600.0, 420.0, 16.0, 0.7, 0.0, 0.0, 110.0, 4.4, 1.1, 116.0, 1.3],
-]
-const FOREST_ROLL := [K_WISP_ELITE, K_FAIRY, K_WISP, K_SNAKE]      # order of the roll (forest_enemy_roll)
-const RARE_HP := 5.0              # tough_config: forest enemies have five times the life, and more per hero level
-const RARE_PER_LEVEL := 0.06
 const MONSTER_SPEED := 1.08       # combat_config().monster_speed
 const HORDE_SPEED := 1.485        # horde_config().speed
 const RUSH := 1.8                 # outside the picture the horde rushes in
@@ -81,14 +67,12 @@ const FH_RECOVER := 0.45
 
 const F_ELITE := 1
 const F_HEAVY := 2
-const F_FOREST := 4
 
 const A_IDLE := 0
 const A_WALK := 1
 const A_ATTACK := 2
 const A_HURT := 3
-const A_CAST := 4
-const A_HEAVY := 5
+const A_HEAVY := 4
 
 var count := 0
 var next_id := 1
@@ -99,10 +83,6 @@ var action := PackedInt32Array()
 var last_kind := PackedInt32Array()       # 0 blade, 1 fire
 var phase := PackedInt32Array()           # counts steps: spreads separation and way finding
 var far := PackedInt32Array()             # a walker out of the picture rests one step and moves two the next
-var f_fired := PackedInt32Array()
-var f_pose := PackedInt32Array()
-var f_n := PackedInt32Array()
-var f_bp := PackedInt32Array()            # 0 area, else 1 + index into Shots.NAMES
 var bp_shots := PackedInt32Array()
 var x := PackedFloat32Array()
 var y := PackedFloat32Array()
@@ -136,10 +116,6 @@ var hp_trail := PackedFloat32Array()      # gold trail of its life bar
 var trail_hold := PackedFloat32Array()
 var bp_next := PackedFloat32Array()
 var fh_cd := PackedFloat32Array()
-var f_timer := PackedFloat32Array()
-var f_cast := PackedFloat32Array()
-var f_zx := PackedFloat32Array()
-var f_zy := PackedFloat32Array()
 var lift := PackedFloat32Array()          # picture only: height of a leaping elite
 
 var elites := {}                  # id -> state of an elite (ability, traits, timers, shield)
@@ -170,10 +146,10 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, f_fired, f_pose, f_n, f_bp, bp_shots]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
-		fh_cd, f_timer, f_cast, f_zx, f_zy, lift]
+		fh_cd, lift]
 
 func _add() -> int:
 	var i := count
@@ -194,8 +170,6 @@ func _add() -> int:
 	facing[i] = 270.0
 	hitstop[i] = -1.0
 	nav_dir[i] = -1.0
-	f_cast[i] = -1.0
-	f_pose[i] = -1
 	return i
 
 func _remove(i: int) -> void:
@@ -239,18 +213,6 @@ func spawn_base(sim, px: float, py: float, role: String = "") -> int:
 	dmg[i] = b[1] * sim.dmg_mult
 	speed[i] = b[2]
 	scale[i] = 1.0             # the three roles are drawn 1:1: their size is in the sheets
-	# fairy, snake and wisp: rare, from minute 3.5 / 5 / 5.5 on
-	if role == "":
-		var fr := _forest_roll(sim, elapsed)
-		if fr >= 0:
-			var d: Array = FOREST[fr - K_FAIRY]
-			kd = fr
-			kind[i] = fr
-			flags[i] |= F_FOREST
-			max_hp[i] = d[2] * sim.hp_mult * RARE_HP * (1.0 + RARE_PER_LEVEL * maxf(0.0, sim.progress.level - 1.0))
-			dmg[i] = d[3] * sim.dmg_mult
-			speed[i] = d[4]
-			f_timer[i] = d[8] * sim.rng.randf_range(0.4, 1.0)
 	hp[i] = max_hp[i]
 	hp_trail[i] = hp[i]
 	if kd == K_GUARD:
@@ -265,18 +227,6 @@ func spawn(sim, px: float, py: float, role: String = "") -> int:
 		elite_index += 1
 		make_elite(sim, i, elite_index)
 	return i
-
-func _forest_roll(sim, elapsed: float) -> int:
-	var r: float = sim.rng.randf() * 100.0
-	var acc := 0.0
-	for kd in FOREST_ROLL:
-		var d: Array = FOREST[kd - K_FAIRY]
-		if elapsed < d[1]:
-			continue
-		acc += d[0]
-		if r < acc:
-			return kd
-	return -1
 
 ## Life of every elite: about ELITE_LIFE_SECONDS at the measured damage per second of its minute (elite_life).
 static func elite_life(seconds: float) -> float:
@@ -419,7 +369,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	return dealt
 
 ## How far above the feet numbers and life bar start, relative to the warrior (the sheets differ in height).
-const BASE_TOP := [1.4, 1.25, 1.65, 1.5, 0.9, 1.4, 2.2]
+const BASE_TOP := [1.4, 1.25, 1.65]
 
 func ignite(i: int, time: float, dps: float) -> void:
 	if burn_time[i] <= 0.0 or dps >= burn_dps[i]:
@@ -622,17 +572,14 @@ func _separate(i: int) -> void:
 	sep_x[i] = nx
 	sep_y[i] = ny
 
-## Blow, pose and the attacks of the forest enemies (master_skeleton_step).
+## Blow and pose (master_skeleton_step).
 func _skeleton(sim, i: int, sdt: float) -> void:
 	var hero: Hero = sim.hero
 	var hdx := _hx - x[i]
 	var hdy := _hy - y[i]
 	var dist := sqrt(hdx * hdx + hdy * hdy)
-	var kd := kind[i]
-	var special := kd >= K_FAIRY
-	var melee := not special or kd == K_SNAKE         # only the snake also bites like a skeleton
 	var attacking := attack_time[i] >= 0.0
-	if melee and not attacking and dist < ATTACK_FROM and hit_stun[i] <= 0.0 and not (special and f_cast[i] >= 0.0):
+	if not attacking and dist < ATTACK_FROM and hit_stun[i] <= 0.0:
 		attacking = true
 		attack_time[i] = 0.0
 	var strike := false
@@ -642,8 +589,8 @@ func _skeleton(sim, i: int, sdt: float) -> void:
 		attack_time[i] += sdt
 		strike = attack_time[i] >= 0.20 and attack_time[i] < 0.36
 		act = A_ATTACK
-		if strike and not before and not special:
-			sim.emit({"t": "enemy_swing", "x": x[i], "y": y[i], "dir": U.pdir(x[i], y[i], hero.x, hero.y), "who": kd})
+		if strike and not before:
+			sim.emit({"t": "enemy_swing", "x": x[i], "y": y[i], "dir": U.pdir(x[i], y[i], hero.x, hero.y), "who": kind[i]})
 		if attack_time[i] >= 0.72:
 			attack_time[i] = -1.0
 			strike = false
@@ -653,9 +600,6 @@ func _skeleton(sim, i: int, sdt: float) -> void:
 		strike = false
 	if strike and dist <= ATTACK_REACH:
 		_contact(sim, i)
-	if special and _forest(sim, i, sdt, dist) and act != A_HURT:
-		act = A_CAST
-		attack_time[i] = -1.0
 	# the facing is locked once the telegraphed strike begins
 	if attack_time[i] < 0.12:
 		facing[i] = fposmod(rad_to_deg(atan2(-hdy, hdx)), 360.0)
@@ -678,56 +622,6 @@ func _contact(sim, i: int) -> void:
 		return
 	hero.burst_left -= amount
 	contact_next[i] = sim.time + Hero.CONTACT_INTERVAL
-
-## Fairy, snake, wisp (forest_enemy_step): an area with a warning, or a pattern of shots. True while the attack runs.
-func _forest(sim, i: int, sdt: float, dist: float) -> bool:
-	var hero: Hero = sim.hero
-	var kd := kind[i]
-	var d: Array = FOREST[kd - K_FAIRY]
-	f_pose[i] = -1
-	# the fairy stops at her distance; everyone stands still while the attack runs
-	speed[i] = 0.0 if (f_cast[i] >= 0.0 or (d[5] > 0.0 and dist < d[5])) else d[4]
-	if f_cast[i] >= 0.0:
-		f_cast[i] += sdt
-		if f_cast[i] < d[9]:
-			f_pose[i] = 0
-			return true
-		if f_fired[i] == 0:
-			f_fired[i] = 1
-			if f_bp[i] > 0:        # its cast pose is the wind-up: the pattern fires without a charge
-				var nm: String = Shots.NAMES[f_bp[i] - 1]
-				sim.shots.fire(sim, ids[i], nm, dmg[i] * d[11], Shots.RARE_MODS.get(nm, {}), 0.0, Shots.FAM_WISP if kd >= K_WISP else Shots.FAM_FOREST)
-			else:
-				sim.emit({"t": "forest_burst", "x": f_zx[i], "y": f_zy[i] + 10.0, "who": kd, "r": d[10]})
-		f_pose[i] = 1
-		if f_cast[i] >= d[9] + 0.35:
-			f_cast[i] = -1.0
-			f_timer[i] = d[8]
-		return true
-	f_timer[i] -= sdt
-	if f_timer[i] > 0.0 or hit_stun[i] > 0.0 or dist < d[6] or dist > d[7] or not visible(i):
-		return false
-	# an area's target is fixed when the warning appears; a pattern aims when it fires
-	f_n[i] += 1
-	var bp := ""
-	if kd == K_SNAKE:
-		bp = "salvo"
-	elif f_n[i] % (4 if kd == K_WISP else 2) == 0:   # the others every second attack, the wisp every fourth
-		bp = "flower" if kd == K_FAIRY else ("ring" if kd == K_WISP else "spiral")
-	f_bp[i] = 0 if bp == "" else 1 + Shots.NAMES.find(bp)
-	if bp == "":
-		if kd == K_FAIRY:
-			f_zx[i] = hero.x
-			f_zy[i] = hero.y - 10.0
-			sim.zones.add("fairy", hero.x, hero.y - 10.0, d[10], d[9], 0.25, dmg[i] * d[11], 0.0, "Waldfee")
-		else:
-			f_zx[i] = x[i]
-			f_zy[i] = y[i] - 10.0
-			sim.zones.add("wisp", x[i], y[i] - 10.0, d[10], d[9], 0.25, dmg[i] * d[11], 0.0, "Irrwisch")
-	f_cast[i] = 0.0
-	f_fired[i] = 0
-	f_pose[i] = 0
-	return true
 
 ## The heavy strike of guards and elites (foe_heavy_step): it stands, aims for two thirds of the wind-up, the blade
 ## glints, then a cut of a tenth of a second sweeps its fan. A roll through the blow is a perfect dodge: the enemy

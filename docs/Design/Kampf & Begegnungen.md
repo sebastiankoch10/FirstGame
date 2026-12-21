@@ -225,6 +225,11 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Ergänzungen, selten und andersartig:** Waldfee (hält Abstand, Blätterwirbel unter dem Spieler), Waldschlange (schnell, Biss und Giftspucke aus mittlerer Entfernung), Wald-Irrwisch (schwebt heran, entlädt sich um sich selbst; selten eine große Eliteform).
 - **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch Lichtpunkte in der Farbe des Gegners, die sich im Trefferkreis sammeln (seit 30.11.; vorher ein dünner Ring mit Countdown). Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
 
+### Normale Gegner der Godot-Fassung (Nutzer 21.12.2026)
+- **Soll:** „Bei den normalen Gegnern werden nur die Skelette und diese Paviane verwendet. Ich habe keinen Bock auf alte hässliche Sprites, alle raus.“ In der Godot-Fassung gibt es als normale Gegner nur die drei Rollen der Horde (Krieger, Späher, Wache), gezeigt als Skelett oder als gemalter Laubpavian. Waldfee, Waldschlange, Wald-Irrwisch und seine Eliteform entfallen samt ihren Angriffen. Wo sie erschienen wären, erscheint ein Gegner der drei Rollen; keine andere Zahl ändert sich. Geschossmuster kommen weiter von der Horde und den Eliten, Gefahrenflächen von den Eliten.
+- **Im Tempel (Auswahl des Agenten 21.12., bis zur Abnahme offen):** Der Laubpavian trägt die Rolle des Kriegers, Späher und Wache bleiben Skelette. So hat jede Rolle ihre eigene Gestalt, und beide genannten Arten sind zu sehen. In GameMaker trägt der Pavian im Tempel alle drei Rollen; in Godot ist das eine Zeile (`WorldView.HORDE_FIGURE`).
+- **Folge:** Die Zuordnung unten (Wasserspeier, Laternenseele, Strudel, Tiefenpriesterin für die Waldrollen) hat in Godot kein Ziel mehr. Die GameMaker-Vorlage zeigt die Waldgegner weiter; sie wird nur auf Auftrag geändert.
+
 ### Gegner des Versunkenen Tempels (Nutzer 06.12.2026, Spieltest 20; Auswahl des Agenten 07.12.)
 - **Soll:** Der Versunkene Tempel hat eigene Gegner, nicht die des Waldes. Sie sind, was das Wasser aus dem Tempel gemacht hat: ertrunkene Diener und Wachen, Wesen aus Stein, Muschel und Strömung. Dunkle oder satte Körper mit klarer Silhouette, damit sie sich vom hellen, nassen Stein abheben.
 - **Je Figur eine Rolle des Waldes,** damit Verhalten und Werte gleich bleiben und der Einbau nur die Figuren je Level tauscht:

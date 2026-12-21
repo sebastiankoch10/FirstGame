@@ -28,9 +28,10 @@ void vertex() {
 	vec2 q = UV;
 	float col = mod(fr, grid.x);
 	float row = floor(fr / grid.x + 0.0001);
-	v_uv = (vec2(col, row) + vec2(mix(q.x, 1.0 - q.x, flip), q.y)) / grid;
+	v_uv = (vec2(col, row) + q) / grid;
 	v_cell0 = vec2(col, row) / grid;
 	vec2 off = vec2(q.x * cell.x - origin.x, origin.y - q.y * cell.y) * size;
+	off.x *= 1.0 - 2.0 * flip;         // mirrored around the foot, as figure.gdshaderinc
 	off.y += INSTANCE_CUSTOM.w;
 	vec3 foot = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	foot *= 1.0 - pull / max(pull + 0.01, length(foot));

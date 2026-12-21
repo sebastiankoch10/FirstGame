@@ -12,9 +12,7 @@ const GUARD := 0.5
 const LIFE := 5.0
 # who fired (the colour of the shot)
 const FAM_HORDE := 0
-const FAM_FOREST := 1
-const FAM_WISP := 2
-const FAM_ELITE := 3
+const FAM_ELITE := 1
 const NAMES: Array[String] = ["fan", "fan_small", "fan_wide", "ring", "ring_double", "spiral", "wave", "grid", "salvo", "flower"]
 const DEFS := {
 	"fan": {"shape": "fan", "n": 5, "spread": 50.0, "speed": 150.0, "waves": 1, "gap": 0.0, "turn": 0.0, "aim": true, "rest": 2.6},
@@ -28,8 +26,6 @@ const DEFS := {
 	"salvo": {"shape": "salvo", "n": 1, "speed": 190.0, "waves": 3, "gap": 0.16, "turn": 0.0, "aim": true, "rest": 2.4},
 	"flower": {"shape": "flower", "n": 12, "speed": 95.0, "waves": 2, "gap": 0.7, "turn": 15.0, "curve": 48.0, "aim": false, "rest": 3.8},
 }
-## Rare enemies fire lighter variants (bp_rare_mods).
-const RARE_MODS := {"flower": {"n": 6}, "spiral": {"waves": 7, "gap": 0.22, "turn": 34.0}}
 # bp_crowd_config: the plain horde fires small patterns now and then
 const CROWD_RATE0 := 0.8
 const CROWD_RATE30 := 2.4
@@ -237,7 +233,7 @@ func _crowd(sim, dt: float) -> void:
 	var best := -1
 	var bs := 1000000.0
 	for i in H.count:
-		if H.hp[i] <= 0.0 or H.flags[i] & (Horde.F_ELITE | Horde.F_FOREST) != 0 or t < H.bp_next[i]:
+		if H.hp[i] <= 0.0 or H.flags[i] & Horde.F_ELITE != 0 or t < H.bp_next[i]:
 			continue
 		if absf(H.x[i] - hero.x) > CROWD_REACH or absf(H.y[i] - hero.y) > CROWD_REACH:
 			continue

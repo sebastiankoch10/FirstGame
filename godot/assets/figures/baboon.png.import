@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cimkvfahphyds"
-path="res://.godot/imported/wisp.png-94c167f961b09b2a4704a1b81998223a.ctex"
+uid="uid://7juq5bamd78p"
+path="res://.godot/imported/baboon.png-2701ed09b04b4e3513df9d5725aa0b17.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/figures/wisp.png"
-dest_files=["res://.godot/imported/wisp.png-94c167f961b09b2a4704a1b81998223a.ctex"]
+source_file="res://assets/figures/baboon.png"
+dest_files=["res://.godot/imported/baboon.png-2701ed09b04b4e3513df9d5725aa0b17.ctex"]
 
 [params]
 

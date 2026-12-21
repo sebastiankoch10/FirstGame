@@ -5,27 +5,30 @@ extends MultiMeshInstance3D
 
 const SHADER := preload("res://shaders/figure.gdshader")
 const GHOST := preload("res://shaders/figure_ghost.gdshader")      # the hero where something hides her
+const PAINTED := preload("res://shaders/figure_painted.gdshader")  # a painted figure: filtered, not pixel art
+const PAINTED_EDGE := preload("res://shaders/figure_painted_edge.gdshader")   # its soft rim, a second pass
 
 var meta := {}
 var anims := {}
 var five_dirs := false
 var capacity := 0
+var art := 1.0                 # drawn size of one image pixel, in art pixels of a pixel figure (a painted figure: 0.5)
 var n := 0
 
-func setup(actor: String, cap: int, shader: Shader = SHADER) -> void:
+func setup(actor: String, cap: int, shader: Shader = SHADER, art_size: float = 1.0) -> void:
 	capacity = cap
+	art = art_size
 	var f := FileAccess.open("res://assets/figures/%s.json" % actor, FileAccess.READ)
 	meta = JSON.parse_string(f.get_as_text())
 	anims = meta["anims"]
 	five_dirs = (meta["dirs"] as Array).size() == 5
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
+	var mat := _material(actor, shader)
 	if shader == GHOST:
 		mat.render_priority = -1       # before effects and hostile shots: those stay readable on top of her
-	mat.set_shader_parameter("atlas", load("res://assets/figures/%s.png" % actor))
-	mat.set_shader_parameter("cell", Vector2(meta["cell"][0], meta["cell"][1]))
-	mat.set_shader_parameter("origin", Vector2(meta["origin"][0], meta["origin"][1]))
-	mat.set_shader_parameter("grid", Vector2(meta["cols"], meta["rows"]))
+	elif shader == PAINTED:
+		var edge := _material(actor, PAINTED_EDGE)
+		edge.render_priority = -2      # before her line and before every effect
+		mat.next_pass = edge
 	var quad := QuadMesh.new()
 	quad.material = mat
 	var mm := MultiMesh.new()
@@ -39,6 +42,17 @@ func setup(actor: String, cap: int, shader: Shader = SHADER) -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
 	layers = 2
+
+func _material(actor: String, shader: Shader) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("atlas", load("res://assets/figures/%s.png" % actor))
+	mat.set_shader_parameter("cell", Vector2(meta["cell"][0], meta["cell"][1]))
+	mat.set_shader_parameter("origin", Vector2(meta["origin"][0], meta["origin"][1]))
+	mat.set_shader_parameter("grid", Vector2(meta["cols"], meta["rows"]))
+	if shader != GHOST:
+		mat.set_shader_parameter("texels", 1.0 / art)
+	return mat
 
 ## Atlas cell of an action seen from one of the eight facings: [first frame, frame count, mirrored].
 func cells(action_name: String, dir8: int) -> Array:
@@ -85,7 +99,8 @@ func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float =
 		size: float = 1.0, rim: bool = false) -> void:
 	if n >= capacity:
 		return
-	multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(size, size, size)), pos))
+	var sz := size * art
+	multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(sz, sz, sz)), pos))
 	multimesh.set_instance_custom_data(n, Color(float(frame) + clampf(dissolve, 0.0, 1.0) * 0.9,
 		(1.0 if flip else 0.0) + (2.0 if wade else 0.0) + (4.0 if rim else 0.0), flash, lift))
 	multimesh.set_instance_color(n, tint)
@@ -93,3 +108,14 @@ func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float =
 
 func end() -> void:
 	multimesh.visible_instance_count = n
+
+## Picture of the eight-picture blow of the Laubpavian for the time of the blow (baboon_attack_frame): the hands go up
+## until the stroke at 0.20 s, picture 4 lands with it, then it rises again.
+static func strike_frame(t: float) -> int:
+	if t < 0.2:
+		return int(t / 0.05)
+	if t < 0.28:
+		return 4
+	if t < 0.36:
+		return 5
+	return mini(7, 6 + int((t - 0.36) / 0.18))

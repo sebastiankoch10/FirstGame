@@ -32,6 +32,14 @@ func run(s: Sim, n: int, inp: Dictionary = {}) -> void:
 	for i in n:
 		s.step(inp)
 
+## Runs until the clock of the run has advanced by seconds. A level-up window stops the clock: it is answered.
+func run_time(s: Sim, seconds: float) -> void:
+	var until := s.time + seconds
+	var guard := int(seconds * 60.0) * 4 + 600
+	while s.time < until and guard > 0:
+		s.step({"choose": 0})
+		guard -= 1
+
 func put(s: Sim, mx: float, my: float) -> void:
 	var p := U.m_to_u(mx, my)
 	s.hero.x = p.x
@@ -492,28 +500,26 @@ func test_spawn() -> void:
 	s.time = 600.0
 	s.set_multipliers()
 	check("spawn: life +7 % and damage +6 % per minute", near(s.hp_mult, 1.8 * 1.7, 0.0001) and near(s.dmg_mult, 1.3 * 1.6, 0.0001))
-	# the mix: only warriors at the start, scouts from 20 s, guards from 90 s, forest enemies from 210 s
+	# the mix: only warriors at the start, scouts from 20 s, guards from 90 s; nothing else is a normal enemy
 	var counts := _mix(0.0)
 	check("spawn: only warriors at the start", counts[0] == 600, str(counts))
 	counts = _mix(60.0)
-	check("spawn: scouts from 20 s", counts[1] > 30 and counts[2] == 0 and counts[3] + counts[4] + counts[5] + counts[6] == 0, str(counts))
+	check("spawn: scouts from 20 s", counts[1] > 30 and counts[2] == 0, str(counts))
 	counts = _mix(120.0)
 	check("spawn: guards from 90 s", counts[2] > 30, str(counts))
-	counts = _mix(250.0)
-	check("spawn: snakes from 210 s, no fairy or wisp yet", counts[4] > 10 and counts[3] == 0 and counts[5] == 0, str(counts))
 	counts = _mix(1000.0)
-	check("spawn: all seven kinds late in the run", counts.min() > 0, str(counts))
-	# forest enemies are tough: five times the life, and more per hero level
+	check("spawn: the three roles and nothing else late in the run", counts.size() == 3 and counts.min() > 0 and counts[0] + counts[1] + counts[2] == 600, str(counts))
+	# no rare enemy with a life of its own: every spawn has the life of its role
 	s = quiet()
-	s.time = 400.0
+	s.time = 1000.0
 	s.set_multipliers()
-	var found := -1
+	var plain := true
 	for k in 400:
 		var j := s.horde.spawn_base(s, s.hero.x + 300.0, s.hero.y)
-		if s.horde.kind[j] == Horde.K_SNAKE:
-			found = j
-			break
-	check("spawn: a snake has 54 life times level, minute and five", found >= 0 and near(s.horde.max_hp[found], 54.0 * s.hp_mult * 5.0, 0.01))
+		plain = plain and near(s.horde.max_hp[j], Horde.BASE[s.horde.kind[j]][0] * s.hp_mult, 0.01)
+	check("spawn: every enemy has the life of its role", plain)
+	check("picture: the blow of the baboon lands on its fifth picture", FigureBatch.strike_frame(0.0) == 0 and FigureBatch.strike_frame(0.19) == 3
+		and FigureBatch.strike_frame(0.2) == 4 and FigureBatch.strike_frame(0.3) == 5 and FigureBatch.strike_frame(0.4) == 6 and FigureBatch.strike_frame(0.7) == 7)
 	# the guard carries the heavy strike
 	s = quiet()
 	s.time = 120.0
@@ -529,7 +535,7 @@ func _mix(at: float) -> Array:
 	var s := quiet(7)
 	s.time = at
 	s.set_multipliers()
-	var counts := [0, 0, 0, 0, 0, 0, 0]
+	var counts := [0, 0, 0]
 	for k in 600:
 		var i := s.horde.spawn_base(s, s.hero.x + 300.0, s.hero.y)
 		counts[s.horde.kind[i]] += 1
@@ -827,11 +833,11 @@ func test_population() -> void:
 	check("population: the first horde event waits 75 s", near(s.population.event_t, 75.0) and near(s.population.swarm_t, 150.0))
 	s.time = 73.0
 	s.population.event_t = 2.0
-	run(s, 240)
+	run_time(s, 4.0)
 	check("population: a horde event comes when its time is up", s.population.events_fired == 1 and s.population.event_t > 60.0, "%d" % s.population.events_fired)
 	s.time = 149.0
 	s.population.swarm_t = 1.0
-	run(s, 120)
+	run_time(s, 2.0)
 	check("population: the swarm comes every 150 s", s.population.swarms_fired == 1)
 	# stragglers far behind come back ahead of the hero
 	s = Sim.new(STAGE, 3)
@@ -943,7 +949,7 @@ func test_whole_run() -> void:
 	var s := Sim.new(STAGE, 2)
 	s.test_no_death = true
 	var bot := Bot.new()
-	var kinds := [0, 0, 0, 0, 0, 0, 0]
+	var kinds := [0, 0, 0]
 	var seen := {}
 	var peak := 0
 	var peak_shots := 0
