@@ -52,7 +52,7 @@ func _compare(table: Array, powers: Array, id: int, active: bool) -> Array:
 func test_values() -> void:
 	var ref: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REFERENCE))
 	var powers: Array = ref["powers"]
-	for id in Abilities.BOOK:
+	for id in Abilities.SAMPLES:
 		var active := AbilityData.is_active(id)
 		var table: Array = ref["active" if active else "passive"][str(id)]
 		var bad := _compare(table, powers, id, active)
@@ -95,14 +95,14 @@ func test_build() -> void:
 	T.check("build: learning it again raises the rank", A.rank_of(101) == 2 and A.active.size() == 1)
 	A.give(s, 101, 9)
 	T.check("build: rank 9 is the last", A.rank_of(101) == 9 and not A.learn(s, 101))
-	for id in Abilities.BOOK:
+	for id in Abilities.SAMPLES:
 		A.give(s, id, 1)
 	T.check("build: the six fill three active and three passive places", A.active.size() == 3 and A.passive.size() == 3)
 	# a fourth active ability of the catalog finds no place
 	var other := 0
 	for key in AbilityData.data()["catalog"]:
 		var id := int(key)
-		if id < 400 and AbilityData.is_active(id) and not Abilities.BOOK.has(id):
+		if id < 400 and AbilityData.is_active(id) and not Abilities.SAMPLES.has(id):
 			other = id
 			break
 	T.check("build: a fourth active ability finds no place", other > 0 and not A.learn(s, other) and A.active.size() == 3, "id %d" % other)
@@ -112,6 +112,8 @@ func test_build() -> void:
 	T.check("build: every ability runs the flow of its form", forms == ["geschoss", "kette", "nova", "begleiter", "aura", "schild"], str(forms))
 
 func test_offers() -> void:
+	var pool := Abilities.pool()
+	T.check("offers: the pool is the ten active and five passive neutral forms", pool == [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 501, 502, 503, 504, 505], str(pool))
 	var A := Abilities.new()
 	A.setup(1)
 	var o := A.offers(2)
@@ -120,16 +122,19 @@ func test_offers() -> void:
 	for c in o:
 		ids[c["id"]] = true
 		has_active = has_active or c["active"]
-	T.check("offers: three different new abilities at the first level-up", o.size() == 3 and ids.size() == 3 and o.all(func(c): return c["level"] == 0))
+	T.check("offers: three different new forms at the first level-up", o.size() == 3 and ids.size() == 3 and o.all(func(c): return c["level"] == 0 and pool.has(c["id"])), str(o))
 	var always := true
+	var seen := {}
 	for seed_value in 200:
 		var B := Abilities.new()
 		B.setup(seed_value)
 		var found := false
 		for c in B.offers(2):
 			found = found or c["active"]
+			seen[c["id"]] = true
 		always = always and found
 	T.check("offers: an empty build is always offered an attack", has_active and always)
+	T.check("offers: every one of the fifteen forms comes up", seen.size() == 15, str(seen.keys()))
 	var B1 := Abilities.new()
 	var B2 := Abilities.new()
 	B1.setup(77)
@@ -138,7 +143,7 @@ func test_offers() -> void:
 	# with abilities held: early levels fill the places, later ones offer an upgrade and a new one
 	var s: Sim = T.quiet()
 	var C: Abilities = s.abilities
-	C.learn(s, 101)
+	C.learn(s, 401)
 	var early_ok := true
 	var late_ok := true
 	for k in 60:
@@ -155,7 +160,16 @@ func test_offers() -> void:
 		late_ok = late_ok and late.size() == 3 and up == 1 and new_n == 2
 	T.check("offers: up to level 7 two of the cards are new abilities", early_ok)
 	T.check("offers: later the one upgrade there is and new abilities", late_ok)
-	for id in Abilities.BOOK:
+	# a form held as its Fassung is offered as what it is now, never a second time as the neutral form
+	s = T.quiet()
+	C = s.abilities
+	C.learn(s, 101)
+	var as_fassung := true
+	for k in 60:
+		for c in C.offers(12):
+			as_fassung = as_fassung and c["id"] != 401 and (c["id"] != 101 or c["level"] == 1)
+	T.check("offers: Geschoss held as Feuerball comes as the Feuerball upgrade, never as a new Geschoss", as_fassung)
+	for id in [101, 402, 403, 501, 502, 503]:
 		C.give(s, id, 1)
 	var full := C.offers(12)
 	T.check("offers: a full build is offered upgrades only", full.size() == 3 and full.all(func(c): return c["level"] == 1))
@@ -165,9 +179,10 @@ func test_offers() -> void:
 		for c in C.offers(12):
 			none = none and c["id"] != 101
 	T.check("offers: an ability at rank 9 is not offered again", none)
-	for id in Abilities.BOOK:
-		C.give(s, id, 9)
-	T.check("offers: nothing is left when all six are at rank 9", C.offers(30).is_empty())
+	for f in C.active + C.passive:
+		C.give(s, f.id, 9)
+	var info := C.offers(30)
+	T.check("offers: a complete build gets the information card", info.size() == 1 and info[0]["id"] == Abilities.INFO and C.card(s, info[0])["title"] == "Build vollstaendig", str(info))
 	# the cards of the level-up and the choice
 	s = T.quiet()
 	s.progress.xp = 5.0

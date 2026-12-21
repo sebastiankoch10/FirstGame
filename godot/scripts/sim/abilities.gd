@@ -3,10 +3,12 @@ extends RefCounted
 ## The build of a run: up to three active and three passive abilities with their ranks (learn_spell, spell_slot_limit),
 ## the offer of a level-up (spell_choices_v2) and the step that lets the active ones cast by themselves as soon as
 ## they are ready and find a target (auto_spells_step). A run starts without abilities, as in GameMaker.
-## BOOK lists what is built so far; every entry is an ability of the catalog, its form decides the flow.
+## The offer holds the fifteen neutral forms of the catalog (field pool, K54); an element orb turns a held form into
+## its Fassung (give_element). SAMPLES are the six sample abilities of Teil 1 (build=all of recordings and tests).
 
-const BOOK: Array[int] = [101, 103, 104, 720, 702, 302]      # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
+const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
 const RNG_MOD := 2147483647
+const INFO := -1                  # the card of a complete build ("Build vollstaendig")
 const ABSORB_ORDER: Array[String] = ["schild", "begleiter", "wall"]
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
@@ -68,6 +70,15 @@ func rank_of(id: int) -> int:
 	var f := find(id)
 	return 0 if f == null else f.rank
 
+## The neutral forms of the offer in the order of the catalog (spell_in_pool).
+static func pool() -> Array[int]:
+	var out: Array[int] = []
+	for k in AbilityData.data()["catalog"]:
+		if AbilityData.entry(int(k)).get("pool", false):
+			out.append(int(k))
+	out.sort()
+	return out
+
 ## The learned ability of a form ("geschoss", "schild", ...), null without one.
 func of_form(key: String) -> Form:
 	for f in active:
@@ -116,7 +127,7 @@ func start_with(sim, text: String, default_rank: int = 0) -> void:
 		return
 	var parts: Array = []
 	if text == "all":
-		for id in BOOK:
+		for id in SAMPLES:
 			parts.append(str(id))
 	else:
 		parts = Array(text.split(","))
@@ -135,24 +146,27 @@ func _draw(pool: Array) -> Dictionary:
 	pool.remove_at(n)
 	return o
 
-## Up to three options for the level-up to `level`: {id, level (the rank held, 0 for a new one), active}. While the
-## first levels run, two of the cards are new abilities, so the places fill early; later one upgrade, one new one
-## and a third that favours the upgrade. An empty active build always gets an attack to choose from.
-func offers(level: int) -> Array:
+## Up to three options for the level-up to `level` or a chest (`source` "levelup" or "chest"): {id, level (the rank
+## held, 0 for a new one), active}. Every form of the pool is offered as what its entry is now (Geschoss as Feuerball
+## once fire took it, fm_entry_of_form). While the first levels run, two of the cards are new abilities, so the places
+## fill early; later one upgrade, one new one and a third that favours the upgrade. An empty active build always gets
+## an attack to choose from; a complete build gets the information card.
+func offers(level: int, source: String = "levelup") -> Array:
 	var upgrades: Array = []
 	var fresh: Array = []
-	for id in BOOK:
-		var is_active := AbilityData.is_active(id)
-		var lv := rank_of(id)
+	for form_id in pool():
+		var is_active := AbilityData.is_active(form_id)
+		var held := of_form(AbilityData.form_key(form_id))
+		var lv := 0 if held == null else held.rank
 		if lv >= AbilityData.MAX_RANK or (lv == 0 and (active if is_active else passive).size() >= AbilityData.slots(is_active)):
 			continue
-		var o := {"id": id, "level": lv, "active": is_active}
+		var o := {"id": form_id if held == null else held.id, "level": lv, "active": is_active}
 		if lv > 0:
 			upgrades.append(o)
 		else:
 			fresh.append(o)
 	var options: Array = []
-	if level <= int(AbilityData.rule("early_offers")) + 1:
+	if source == "levelup" and level <= int(AbilityData.rule("early_offers")) + 1:
 		for k in 2:
 			if fresh.size() > 0:
 				options.append(_draw(fresh))
@@ -169,7 +183,7 @@ func offers(level: int) -> Array:
 			if o["active"]:
 				has_active = true
 		if not has_active:
-			for id in BOOK:
+			for id in pool():
 				if AbilityData.is_active(id):
 					options[options.size() - 1] = {"id": id, "level": 0, "active": true}
 					break
@@ -178,11 +192,17 @@ func offers(level: int) -> Array:
 		var tmp = options[i]
 		options[i] = options[j]
 		options[j] = tmp
+	if options.is_empty():
+		options.append({"id": INFO, "level": AbilityData.MAX_RANK, "active": false})
 	return options
 
 ## The card of an option: what the next rank is and what it changes.
 func card(sim, o: Dictionary) -> Dictionary:
 	var id: int = o["id"]
+	if id == INFO:
+		return {"id": INFO, "title": "Build vollstaendig", "rank": AbilityData.MAX_RANK, "new": false, "info": true,
+			"text": "Alle Plaetze sind belegt und jede Faehigkeit steht auf Rang 9.", "kind": "Maximum", "element": "", "el": AbilityData.STEEL,
+			"form": "", "active": false, "rows": []}
 	var f := find(id)
 	if f == null:
 		f = make(id)

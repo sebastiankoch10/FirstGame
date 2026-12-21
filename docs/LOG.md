@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 13: Angebot aus allen 15 Formen, Neu würfeln
+- `godot/scripts/sim/abilities.gd`: Angebot aus den neutralen Formen des Katalogs (`pool`), gehaltene Form als ihre Fassung, Karte „Build vollständig“; `progress.gd`: Neu würfeln (3 je Lauf, nicht an der Truhe), `open_choice`; `sim.gd`, `main.gd`, `ui/screens.gd` (Knopf, Taste R, höhere Karten für vier Wertzeilen).
+- Tests: `ability_tests.gd` und `run_tests.gd` auf das Angebot der Formen umgestellt; Godot-Logik 473 PASS; Bild des Fensters selbst geprüft.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 12: passive Formen in allen acht Fassungen
 - `godot/scripts/sim/forms/form_aura.gd`, `form_schild.gd`, `form_begleiter.gd` neu gefasst, neu `form_schritt.gd` und `form_wall.gd` nach `scripts/abilities_v3` und `passives_v3` (je acht Fassungen, Werte aus `ab3_pv_values`, `build_abilities.py` liest sie mit).
 - Haken im Kampf: `form.gd` (touch, roll, perfect, after_hit, weapon_factor, taken_factor, bullet, area, hitter, frames), `abilities.gd`, `hero.gd`, `horde.gd` (Fluch `hex_until`, Angreifer `sim.hit_by`), `shots.gd` (Schütze je Geschoss), `sim.gd`; Bild: `fx_abilities.gd` (passive Dinge, Begleiterfiguren, `ab_ready`).

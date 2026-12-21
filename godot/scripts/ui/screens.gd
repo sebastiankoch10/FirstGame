@@ -10,7 +10,7 @@ signal leave
 const W := 1920.0
 const H := 1080.0
 const CARD_W := 410.0
-const CARD_H := 580.0
+const CARD_H := 610.0
 
 var sim: Sim
 var audio: Sfx
@@ -19,6 +19,7 @@ var age := 0.0
 var sel := 0
 var paused := false
 var choose := -1                  # the card the player took (main reads it once)
+var reroll := false               # "Neu wuerfeln" was pressed (main reads it once)
 var confirm := false
 var buttons: Array = []           # [{rect, id}] of the picture drawn last
 var hover := ""
@@ -47,6 +48,11 @@ func take_choose() -> int:
 	var k := choose
 	choose = -1
 	return k
+
+func take_reroll() -> bool:
+	var r := reroll
+	reroll = false
+	return r
 
 func take_confirm() -> bool:
 	var c := confirm
@@ -81,6 +87,11 @@ func _press(id: String) -> void:
 			if age >= 0.35:
 				choose = sel
 				audio.play("spell_select", 0.9)
+		"reroll":
+			if age >= 0.35 and sim.progress.can_reroll():
+				reroll = true
+				age = 0.0
+				audio.play("spell_select", 0.7)
 		"continue":
 			if age >= 0.5:
 				confirm = true
@@ -120,6 +131,8 @@ func _input(ev: InputEvent) -> void:
 					sel = (sel + 1) % n
 				elif enter:
 					_press("card")
+				elif key == KEY_R:
+					_press("reroll")
 				elif key >= KEY_1 and key <= KEY_9 and key - KEY_1 < n:
 					sel = key - KEY_1
 					_press("card")
@@ -184,23 +197,33 @@ func _title(y: float, text: String, col: Color, sub: String = "") -> void:
 func _choice(a: float) -> void:
 	var P := sim.progress
 	var cards: Array = P.choice
-	_title(150.0, "STUFE %d" % P.level, Ui.GOLD_HI, "Waehle, was dich staerker macht")
+	var draw_on: bool = P.choice_source == "levelup" and not cards[0].get("info", false)
+	_title(140.0, "STUFE %d" % P.level, Ui.GOLD_HI, "Waehle mit Klick, Enter oder Leertaste" + (", R wuerfelt neu" if draw_on and P.reroll_left > 0 else ""))
 	var n := cards.size()
 	var gap := 36.0
 	var x0 := W * 0.5 - (n * CARD_W + (n - 1) * gap) * 0.5
-	var y0 := 262.0 + (1.0 - a) * 30.0
+	var y0 := 248.0 + (1.0 - a) * 30.0
 	var mouse := get_local_mouse_position()
 	for i in n:
 		var r := Rect2(x0 + i * (CARD_W + gap), y0, CARD_W, CARD_H)
 		if r.has_point(mouse) and sel != i:
 			sel = i
 		_card(r, cards[i], i == sel, i)
-	Ui.text(self, Ui.cond(), W * 0.5, y0 + CARD_H + 44.0, "Enter, Leertaste oder Klick waehlt", 18, Ui.MUTED, 1, 0.7)
+	if draw_on:
+		_button(Rect2(W * 0.5 - 150, y0 + CARD_H + 16.0, 300, 42), "NEU WUERFELN  %d" % P.reroll_left, "reroll", false)
 
 func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if on else Ui.GOLD_LO, 1.0 if on else 0.0)
 	var cx := r.get_center().x
 	var y := r.position.y
+	if c.get("info", false):
+		Ui.text(self, Ui.serif_b(), cx, y + 120, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
+		Ui.text(self, Ui.cond_b(), cx, y + 170, "MAXIMUM", 16, Ui.GOLD_HI, 1, 0.6)
+		for k in 9:
+			Ui.diamond(self, cx + (k - 4) * 26.0, y + 214, 7.0, Ui.GOLD, Ui.GOLD_LO)
+		draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 270), c["text"], HORIZONTAL_ALIGNMENT_CENTER, CARD_W - 64, 17, 5, Ui.TEXT2)
+		_button(Rect2(r.position.x + 32, r.end.y - 62, CARD_W - 64, 42), "WEITER", "card%d" % index, on)
+		return
 	# symbol in its frame
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Color(0.02, 0.015, 0.02, 1.0))
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Ui.GOLD if on else Ui.GOLD_LO, false, 2.0)

@@ -118,7 +118,7 @@ func _input_state() -> Dictionary:
 	var space := Input.is_physical_key_pressed(KEY_SPACE)
 	var jump := space and not _space_was
 	_space_was = space
-	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "confirm": screens.take_confirm()}
+	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "reroll": screens.take_reroll(), "confirm": screens.take_confirm()}
 
 func _physics_process(_dt: float) -> void:
 	if screens.paused:

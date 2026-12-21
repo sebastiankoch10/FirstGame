@@ -80,7 +80,7 @@ func paused() -> bool:
 	return over or life_lost or not progress.choice.is_empty()
 
 ## inp: mx, my (direction), amount (0..1), dodge, jump (pressed this step), confirm (the life window), choose (card
-## number of an open choice, -1 for none).
+## number of an open choice, -1 for none), reroll (new cards for the open level-up).
 func step(inp: Dictionary) -> void:
 	tick += 1
 	if over:
@@ -88,7 +88,9 @@ func step(inp: Dictionary) -> void:
 	if not progress.choice.is_empty():
 		progress.choice_age += U.DT
 		var k: int = inp.get("choose", -1)
-		if k >= 0 and progress.choice_age >= 0.35:
+		if inp.get("reroll", false) and progress.choice_age >= 0.35:
+			progress.reroll(self)
+		elif k >= 0 and progress.choice_age >= 0.35:
 			progress.choose(self, k)
 		return
 	if life_lost:

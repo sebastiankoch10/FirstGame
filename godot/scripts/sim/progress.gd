@@ -3,7 +3,8 @@ extends RefCounted
 ## Experience and levels of a run (progression_cost, progression_try_level, ObjectElementParticle of the GameMaker
 ## version): every fallen enemy leaves a particle of experience, it flies to the hero inside her pickup radius, and a
 ## full bar raises the level and opens the choice: up to three cards, each a new ability or the next rank of one she
-## has (Abilities.offers). With nothing left to offer the levels go on without a choice.
+## has (Abilities.offers); a complete build gets the information card. "Neu wuerfeln" deals new cards for the same
+## level-up, three times a run, never at a chest (spell_reroll, K76).
 
 const PARTICLE_SPEED := 420.0     # world units per second toward the hero
 const COLLECT_R := 16.0
@@ -25,6 +26,7 @@ const MERGE_R := 44.0
 const MAGNET_START := 1000.0      # a magnet pulls every particle that lies: world units per second, growing
 const MAGNET_MAX := 2400.0
 const MAGNET_ACCEL := 1800.0
+const REROLL_PER_RUN := 3
 
 var level := 1
 var xp := 0.0
@@ -33,6 +35,8 @@ var xp_earned := 0.0
 var next_level_time := 0.0
 var choice: Array = []            # the open choice: cards {id, title, rank, text, rows}
 var choice_age := 0.0
+var choice_source := ""           # "levelup" or "chest"
+var reroll_left := REROLL_PER_RUN
 var levelups := 0
 var n := 0
 var px := PackedFloat32Array()
@@ -158,15 +162,47 @@ func _try_level(sim) -> void:
 	sim.hero.apply_level(level)
 	sim.heavy.level = level
 	sim.emit({"t": "level_up", "x": sim.hero.x, "y": sim.hero.y, "level": level})
-	var offers: Array = sim.abilities.offers(level)
-	if offers.is_empty():
-		next_level_time = sim.time + MIN_GAP
-		return
-	choice = []
-	for o in offers:
-		choice.append(sim.abilities.card(sim, o))
+	open_choice(sim, "levelup")
+
+## Opens the cards of a level-up or a chest.
+func open_choice(sim, source: String) -> void:
+	choice = _cards(sim, sim.abilities.offers(level, source))
+	choice_source = source
 	choice_age = 0.0
-	sim.emit({"t": "choice_open"})
+	sim.emit({"t": "choice_open", "source": source})
+
+func _cards(sim, offers: Array) -> Array:
+	var out: Array = []
+	for o in offers:
+		out.append(sim.abilities.card(sim, o))
+	return out
+
+## A draw is possible in the level-up with draws left, not at a chest and not on the information card.
+func can_reroll() -> bool:
+	return choice_source == "levelup" and reroll_left > 0 and not choice.is_empty() and not choice[0].get("info", false)
+
+## The cards of an offer as one key, whatever their order (spell_offer_key).
+static func offer_key(cards: Array) -> String:
+	var k: Array = []
+	for c in cards:
+		k.append(str(c["id"]))
+	k.sort()
+	return "|".join(k)
+
+## "Neu wuerfeln": new cards by the same rules, dealt up to four times until they differ (a small pool may leave no
+## other offer); one of the draws of the run either way.
+func reroll(sim) -> bool:
+	if not can_reroll():
+		return false
+	var before := offer_key(choice)
+	for k in 4:
+		choice = _cards(sim, sim.abilities.offers(level, "levelup"))
+		if offer_key(choice) != before:
+			break
+	reroll_left -= 1
+	choice_age = 0.0
+	sim.emit({"t": "choice_reroll"})
+	return true
 
 ## The player takes card k of the open choice.
 func choose(sim, k: int) -> bool:

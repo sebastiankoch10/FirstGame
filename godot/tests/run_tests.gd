@@ -433,13 +433,37 @@ func test_progress() -> void:
 	check("progress: six seconds between two level-ups", P.level == 2, "level %d" % P.level)
 	run(s, 80)
 	check("progress: then the next level comes", P.level == 3 and not P.choice.is_empty())
-	# with every ability at rank 9 the levels go on without a choice
+	# "Neu wuerfeln": three draws a run, new cards for the same level-up, never at a chest
 	s = quiet()
-	for id in Abilities.BOOK:
+	P = s.progress
+	P.xp = 5.0
+	run(s, 2)
+	var first := Progress.offer_key(P.choice)
+	run(s, 21)
+	s.step({"reroll": true})
+	check("progress: Neu wuerfeln deals other cards for the same level", P.choice.size() == 3 and Progress.offer_key(P.choice) != first and P.level == 2 and P.reroll_left == 2,
+		"%s -> %s, left %d" % [first, Progress.offer_key(P.choice), P.reroll_left])
+	for k in 2:
+		run(s, 21)
+		s.step({"reroll": true})
+	run(s, 21)
+	var key3 := Progress.offer_key(P.choice)
+	s.step({"reroll": true})
+	check("progress: three draws a run, then no more", P.reroll_left == 0 and not P.can_reroll() and Progress.offer_key(P.choice) == key3)
+	s.step({"choose": 0})
+	P.open_choice(s, "chest")
+	check("progress: no draw at a chest", not P.can_reroll() and not P.reroll(s))
+	# with every ability at rank 9 the level-up shows the information card, taking it closes the window
+	s = quiet()
+	for id in [101, 402, 403, 501, 502, 503]:
 		s.abilities.give(s, id, 9)
 	s.progress.xp = 5.0
 	run(s, 2)
-	check("progress: nothing left to choose - the level rises without a window", s.progress.level == 2 and s.progress.choice.is_empty())
+	var only: Array = s.progress.choice
+	check("progress: nothing left to choose - the information card, no draw", only.size() == 1 and only[0].get("info", false) and not s.progress.can_reroll())
+	run(s, 21)
+	s.step({"choose": 0})
+	check("progress: taking it closes the window and changes nothing", s.progress.choice.is_empty() and s.progress.level == 2 and s.abilities.rank_of(101) == 9)
 
 func test_spawn() -> void:
 	var s := quiet()
