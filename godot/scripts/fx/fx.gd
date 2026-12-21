@@ -16,9 +16,12 @@ const WATER_LIGHT := Color(0.55, 0.8, 0.95)
 const SWAMP_LIGHT := Color(0.58, 0.89, 0.24)   # make_color_rgb(149, 227, 60): the light of the behemoth
 const TWINS_LIGHT := Color(0.73, 0.53, 1.0)    # make_color_rgb(187, 135, 255): the light of the witches' release
 const ICE_LIGHT := Color(0.6, 0.85, 1.0)
+const COURT_LIGHT := {"silk": Color(1.0, 0.88, 0.95)}   # the light of a court boss's blocks (court_impact: light_pulse)
+const COURT_ACCENT := 0.14        # court_impact: one cue of its blocks at most this often
 
 var world: WorldView
 var rig: CameraRig
+var _accent := {}                 # owner -> the run's clock until its next cue may sound (court_impact)
 var audio: Sfx
 var enabled := true
 var abilities := FxAbilities.new() # the picture of the abilities: form x element
@@ -86,7 +89,8 @@ const HOSTILE := Color(1.0, 0.3, 0.14)
 const GOLDEN := Color(1.0, 0.8, 0.4)
 const PALE := Color(0.75, 0.88, 1.0)
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
-const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24)]   # Shots.FAM_*
+const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
+	Color(1.0, 0.5, 0.16), Color(0.4, 0.75, 1.0), Color(1.0, 0.9, 0.78)]   # Shots.FAM_* (fire, ice and pearl since package 3)
 
 func _fig(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
@@ -367,7 +371,7 @@ func _boss(e: Dictionary) -> void:
 	var dragon := who == "dragon"
 	var swamp := who == "behemoth"
 	var twins := who == "twins"
-	var hot := SWAMP_LIGHT if swamp else (TWINS_LIGHT if twins else FIRE_HOT)
+	var hot: Color = SWAMP_LIGHT if swamp else (TWINS_LIGHT if twins else COURT_LIGHT.get(who, FIRE_HOT))
 	match String(e["t"]):
 		"boss_spawn":
 			audio.play("boss_spawn", 0.9)
@@ -379,12 +383,16 @@ func _boss(e: Dictionary) -> void:
 				audio.play("swamp_roar", 0.9)
 			rig.add_trauma(0.3)
 		"boss_cast":
+			for c in e.get("cue", []):                    # a court boss sounds the cue of its cast (court_begin: fg_sfx)
+				audio.play(c, 0.8)
 			if dragon:
 				audio.play("dragon_roar", 0.5)
 			elif who == "hydra" and e["key"] in ["flood_rise", "roar"]:
 				audio.play("hydra_water" if e["key"] == "flood_rise" else "hydra_roar", 0.8)
 		"boss_release":
 			var k: String = e["key"]
+			if COURT_LIGHT.has(who):
+				return                                    # its blocks sound and shine when they strike (_court_impact)
 			if who == "behemoth":
 				# its cue (audio_manager swamp_1..9) and the green light of its release (bv2_encounter_release)
 				for c in SWAMP_CUES.get(k, []):
@@ -502,6 +510,9 @@ func _hydra_strike(e: Dictionary) -> void:
 ## A block of a boss attack fires: impacts throw light, sparks and a shake (the bodies themselves are BossView's).
 func _boss_strike(e: Dictionary) -> void:
 	var k: String = e["kind"]
+	if not (e.get("cue", []) as Array).is_empty():
+		_court_impact(e)
+		return
 	if k in ["dragon_meteor", "dragon_magma", "dragon_meteor_ring"]:
 		if crowd("b_impact") <= 3:
 			audio.play("e_fire_big", 0.7)
@@ -548,6 +559,27 @@ func _boss_strike(e: Dictionary) -> void:
 	elif k in ["twins_strafe_fire", "twins_strafe_ice"]:
 		audio.play("e_fire_cast" if k == "twins_strafe_fire" else "e_ice_cast", 0.5)
 		rig.add_trauma(0.1)
+
+## A block of a court boss strikes (court_impact): at most every COURT_ACCENT per boss its cue (a thread snaps taut with
+## the bow and its hit) and a light of the boss's colour where it strikes; a landing shakes the picture.
+func _court_impact(e: Dictionary) -> void:
+	var owner := int(e["owner"])
+	var k: String = e["kind"]
+	if k.ends_with("_land"):
+		rig.add_trauma(0.3)
+	if sim.time < float(_accent.get(owner, -1.0)):
+		return
+	_accent[owner] = sim.time + COURT_ACCENT
+	var cues: Array = ["w_bow_shot", "w_arrow_hit"] if k.ends_with("_thread") else e["cue"]
+	for c in cues:
+		audio.play(c, 0.7)
+	if enabled:
+		var who := String(sim.bosses.by_hid(owner).get("key", ""))
+		var p := Vector2(e["x"], e["y"])
+		if e["shape"] == "line":                      # a strip lights up where it passes nearest to her
+			var d := Vector2(U.ldx(1.0, e["angle"]), U.ldy(1.0, e["angle"]))
+			p += d * clampf(d.dot(Vector2(sim.hero.x, sim.hero.y - Hazards.FEET) - p), 0.0, float(e["r"]))
+		flash(_fig(p.x, p.y + Hazards.FEET, 20.0), COURT_LIGHT.get(who, PALE), 1.4, 3.0, 0.22)   # pale figures blow out under more
 
 func _swing(e: Dictionary) -> void:
 	if e["k"] == 9:

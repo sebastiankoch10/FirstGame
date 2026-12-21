@@ -4,6 +4,11 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · K81 Paket 3 Teil 7: Seidenkönigin
+- Neu: `godot/scripts/sim/bosses/boss_court.gd` (Rahmen der fünf Hofbosse), `boss_silk.gd` (Kokons an vier Ankern, neun Angriffe, vier Phasen, Wut nach 150 s), `godot/shaders/fx_strand.gdshader` (Stränge), `godot/tests/silk_tests.gd`, Figuren `godot/assets/figures/silk.*`, `silk_parts.*`, Klänge `w_bow_shot`, `w_sword_swing`, `w_arrow_hit`, `w_crossbow`.
+- Geändert: `hazards.gd` (`orbit`, `slide`, `tear`, `cue`), `shots.gd` (`bend`, `FAM_PEARL`), `bosses.gd` (Königin in `DEFS`, Minute 20), `boss_view.gd` (`_court`, Schicht `strands`, Faden, Stich, Ballen, Schleier), `fx.gd` (`_court_impact`, `FAM_COL` für alle acht Familien), `world_view.gd`, `import_assets.py`, Tests `boss_tests.gd`, `behemoth_tests.gd`, `run_tests.gd`.
+- `visual-qa` gelaufen, nachgebessert. Godot-Tests 949 PASS, 0 FAIL; Import PASS; `docs` PASS.
+
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 6: Zwillingshexen
 - Neu: `godot/scripts/sim/bosses/boss_twins.gd` (zwei Hexen mit einem Leben, Formationen, neun Angriffe, vier Phasen), `godot/tests/twins_tests.gd`, Figuren `godot/assets/figures/astralfire.*`, `astralice.*`.
 - Geändert: `boss_def.gd` (`intro`, `stripes`, `quarters`), `boss_behemoth.gd` (Streifen aus dem Rahmen, Eintritt 1,7 s), `bosses.gd` (Hexen in `DEFS`, Eintritt je Boss), `shots.gd` (Familien Feuer und Eis), `boss_view.gd` (Hexen, Frost, Feuer-und-Eis, Verbindungsstrahl, Kesselwand), `world_view.gd`, `fx.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku.
@@ -142,8 +147,3 @@ updated: 2026-12-21
 - Nutzer: „Schattenriss nehmen“. `godot/shaders/figure_ghost.gdshader`: Fassung C statt B (eine blassblaue Fläche mit heller Linie statt ihrer eigenen Farben); Vergleichsbogen neu beschriftet (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`).
 - [[DECISIONS]] (B ersetzt), [[Kampf & Begegnungen]] 8, [[Godot-Fassung]], [[Bugs & Ideen]], [[HANDOFF]].
 - Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS; `visual-qa` einmal (Heldin zu finden, Geschosse lesbar, Linie ohne Lücken: PASS; Versatz zum sichtbaren Teil aus dem Einzelbild nicht belegbar, die Tafel liegt nach Bauart deckungsgleich).
-
-### 2026-12-20 · Claude · K81 Godot: verdeckte Heldin scheint durch
-- Nutzer: „Umriss bauen“. Neu `godot/shaders/figure_ghost.gdshader`, zweite Tafel der Heldin in `world_view.gd`, `figure_batch.gd`: Wo Gegner oder Wände sie verdecken, scheint ihre Gestalt durch, mit heller Linie; Geschosse und Effekte bleiben darüber.
-- Drei Fassungen verglichen (`FirstGame_ArtPack/vfx/godot_muster_2026-12-20/heldin_verdeckt.png`), gebaut ist B „Gestalt und Linie“ ([[DECISIONS]], [[Kampf & Begegnungen]] 8, [[Godot-Fassung]], [[Bugs & Ideen]]).
-- Tests: Godot-Logik 184 PASS, Import PASS, `docs` PASS; `visual-qa` einmal (kein klarer Fehler, zwei Beobachtungen in [[Bugs & Ideen]]). Unverdeckt ändert sich kein Bildpunkt (Vergleich zweier Aufnahmen), kein Flimmern in einer Folge von 24 Schritten.

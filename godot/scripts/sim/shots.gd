@@ -20,6 +20,7 @@ const FAM_WIND := 3       # a boss: gusts of wind (family 6)
 const FAM_POISON := 4     # a boss: spit of poison
 const FAM_FIRE := 5       # a boss: flames (the fire witch's salvo)
 const FAM_ICE := 6        # a boss: shards of ice (the ice witch's salvo)
+const FAM_PEARL := 7      # a boss: pearls of silk and glass (the fans of the court bosses)
 const NAMES: Array[String] = ["fan", "fan_small", "fan_wide", "ring", "ring_double", "spiral", "wave", "grid", "salvo", "flower"]
 const DEFS := {
 	"fan": {"shape": "fan", "n": 5, "spread": 50.0, "speed": 150.0, "waves": 1, "gap": 0.0, "turn": 0.0, "aim": true, "rest": 2.6},
@@ -209,11 +210,12 @@ func _shot(em: Dictionary, sx: float, sy: float, dir: float, speed: float, cv: f
 	n += 1
 	fired += 1
 
-## One shot of a boss's own pattern (dragon_encounter_bullets): from (sx, sy) in the plane of her core along dir.
+## One shot of a boss's own pattern (dragon_encounter_bullets): from (sx, sy) in the plane of her core along dir;
+## bend turns its flight by that many degrees a second (the curved fans of the court bosses).
 func single(src: int, sx: float, sy: float, dir: float, speed: float, damage: float, family: int, flight: float = LIFE,
-		burst: Dictionary = {}) -> void:
+		burst: Dictionary = {}, bend: float = 0.0) -> void:
 	var k := n
-	_shot({"dmg": damage, "fam": family, "src": src}, sx - U.ldx(MUZZLE, dir), sy - U.ldy(MUZZLE, dir), dir, speed, 0.0, 0.0, 0.0)
+	_shot({"dmg": damage, "fam": family, "src": src}, sx - U.ldx(MUZZLE, dir), sy - U.ldy(MUZZLE, dir), dir, speed, bend, 0.0, 0.0)
 	if n > k:
 		life[k] = flight
 		if not burst.is_empty():

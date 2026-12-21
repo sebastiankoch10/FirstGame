@@ -9,7 +9,9 @@ extends RefCounted
 ## rectangle around its middle), tower (stand in it when it fires, or the whole field hurts), gaze (look away when it
 ## fires), mark (follows the hero while it warns, then stays where she was), push (throws her from its middle, with
 ## r = 0 across the whole field). Every shape may also carry a push, a root, poison, a gap that turns, a radius that
-## grows while it is active (an expanding ring), a wave that travels along its angle and a core that hits first.
+## grows while it is active (an expanding ring), a wave that travels along its angle, a core that hits first, a
+## middle that travels while it is active (round an ellipse or along a line, there and back like a pendulum) and a cue
+## that sounds when it fires. Lines of a kind can be torn where something lands (tear).
 ## Areas test the feet (10 above them, as in the GameMaker version); a jump does not save from them.
 
 const CAP := 128
@@ -166,6 +168,66 @@ static func sweep(h: Dictionary, from: float, to: float) -> Dictionary:
 	h["hit_once"] = true
 	return h
 
+## Its middle travels round an ellipse while it is active (court_orbit): from angle a0 by turn degrees, radii rx, ry
+## round (cx, cy). New block of package 3 (the court bosses: moons, rings of pearls).
+static func orbit(h: Dictionary, cx: float, cy: float, rx: float, ry: float, a0: float, turn: float) -> Dictionary:
+	h["path"] = {"orbit": true, "cx": cx, "cy": cy, "rx": rx, "ry": ry, "a0": a0, "turn": turn}
+	_travel(h, 0.0)
+	return h
+
+## Its middle slides from where it stands to (tx, ty) while it is active (court_slide); swing: there and back with the
+## ease of a pendulum. New block of package 3 (the court bosses: a swinging cocoon, a thrown moon).
+static func slide(h: Dictionary, tx: float, ty: float, swing: bool = false) -> Dictionary:
+	h["path"] = {"orbit": false, "cx": h["x"], "cy": h["y"], "tx": tx, "ty": ty, "swing": swing}
+	return h
+
+## Where a travelling middle stands at the share p (0..1) of its active time (court_hazard_step).
+static func _travel(h: Dictionary, p: float) -> void:
+	var P: Dictionary = h["path"]
+	if P["orbit"]:
+		var a: float = float(P["a0"]) + float(P["turn"]) * p
+		h["x"] = float(P["cx"]) + U.ldx(P["rx"], a)
+		h["y"] = float(P["cy"]) + U.ldy(P["ry"], a)
+		return
+	if P["swing"]:
+		p = 0.5 - 0.5 * cos(TAU * p)
+	h["x"] = lerpf(P["cx"], P["tx"], p)
+	h["y"] = lerpf(P["cy"], P["ty"], p)
+
+## Lines of the owner and kind are torn where something lands at (x, y) (court_tear): each one within reach loses 98 to
+## either side of the point along its length; both pieces keep their age and whether they hit. "snap_start" and
+## "snap_end" hold the owner's clock at the tear (the picture lets the loose ends recoil). New block of package 3.
+func tear(owner: int, kind: String, x: float, y: float, at: float) -> void:
+	for i in range(list.size() - 1, -1, -1):
+		var h: Dictionary = list[i]
+		if int(h["owner"]) != owner or h["kind"] != kind or h["shape"] != "line" or float(h["age"]) >= float(h["warning"]) + float(h["active"]):
+			continue
+		var r: float = h["r"]
+		var ux := U.ldx(1.0, h["angle"])
+		var uy := U.ldy(1.0, h["angle"])
+		var dx: float = x - float(h["x"])
+		var dy: float = y - float(h["y"])
+		var u := dx * ux + dy * uy
+		var v := absf(dx * uy - dy * ux)
+		if v > 100.0 or u < -80.0 or u > r + 80.0:
+			continue
+		var lo := clampf(u - 98.0, 0.0, r)
+		var hi := clampf(u + 98.0, 0.0, r)
+		if r - hi > 2.0 and list.size() < CAP:
+			var tail := h.duplicate(true)
+			tail["id"] = next_id
+			next_id += 1
+			tail["x"] = float(h["x"]) + ux * hi
+			tail["y"] = float(h["y"]) + uy * hi
+			tail["r"] = r - hi
+			tail["snap_start"] = at                # its far end stays the line's own end (and its snap, if it had one)
+			list.append(tail)
+		if lo <= 2.0:
+			list.remove_at(i)
+		else:
+			h["r"] = lo
+			h["snap_end"] = at
+
 func _with(o: Dictionary, base: Dictionary) -> Dictionary:
 	var d := o.duplicate()
 	for k in base:
@@ -270,6 +332,8 @@ func step(sim) -> void:
 		if h["shape"] == "mark" and age < warn - float(h["lock"]):
 			h["x"] = hero.x
 			h["y"] = hero.y - FEET
+		if h.has("path"):                              # a middle that travels while it is active (court_hazard_step)
+			_travel(h, clampf((age - warn) / maxf(0.001, act), 0.0, 1.0))
 		if age >= warn and age < warn + act:
 			var p := clampf((age - warn) / maxf(0.001, act), 0.0, 1.0)
 			if h.has("sweep_from"):                    # a beam or a fan that turns while it burns (bc_hazard_update)
@@ -294,7 +358,7 @@ func step(sim) -> void:
 func _fire(sim, h: Dictionary) -> void:
 	var hero: Hero = sim.hero
 	sim.emit({"t": "hz_on", "id": h["id"], "owner": h["owner"], "shape": h["shape"], "kind": h["kind"], "el": h["el"], "x": h["x"],
-		"y": h["y"], "r": h["r"], "angle": h["angle"]})
+		"y": h["y"], "r": h["r"], "angle": h["angle"], "cue": h.get("cue", [])})
 	match String(h["shape"]):
 		"tower":
 			h["soaked"] = contains(h, hero.x, hero.y - FEET)

@@ -336,5 +336,23 @@
  ],
  "swamp_breath": [
   "swamp_breath_1.wav"
+ ],
+ "w_bow_shot": [
+  "w_bow_shot_1.wav",
+  "w_bow_shot_2.wav",
+  "w_bow_shot_3.wav"
+ ],
+ "w_sword_swing": [
+  "w_sword_swing_1.wav",
+  "w_sword_swing_2.wav",
+  "w_sword_swing_3.wav"
+ ],
+ "w_arrow_hit": [
+  "w_arrow_hit_1.wav",
+  "w_arrow_hit_2.wav",
+  "w_arrow_hit_3.wav"
+ ],
+ "w_crossbow": [
+  "w_crossbow_1.wav"
  ]
 }
