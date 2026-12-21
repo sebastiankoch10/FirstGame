@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-12-20
+updated: 2026-12-21
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -301,9 +301,13 @@ Gilt für die Godot-Fassung ([[Roadmap & Vertical Slice]] K81). **Seit 20.12.202
 - **Ort:** Ordner `godot/` im selben Repository, Projektdatei `godot/project.godot`. Sprache GDScript (Textdateien, kein Übersetzungsschritt, Läufe ohne Fenster).
 - **Gleicher Takt, gleiche Maße:** Die Spiellogik rechnet in denselben Welteinheiten wie GameMaker auf der Bodenebene (x, y) mit 60 Schritten je Sekunde; Zahlen und Zeiten werden unverändert übernommen. Die Darstellung bildet die Bodenebene auf die 3D-Welt ab.
 - **Wiederholbar:** Jeder Lauf hat einen festen Zufallsstart; dieselbe Szene lässt sich bildgleich zweimal aufnehmen (Messverfahren der fünf Regeln, Tests, Bots).
-- **Darstellung:** 3D-Welt aus den vorhandenen Bausatzteilen (OBJ) mit echtem Licht und Schatten; Figuren, Gegner und Bosse als Pixelbilder aufrecht in der Welt, ungefiltert; Effekte als Partikel auf der Grafikkarte, Lichter, Bodenspuren und Leuchten über helle Werte (HDR mit Glow).
+- **Darstellung:** 3D-Welt aus den vorhandenen Bausatzteilen (OBJ) mit echtem Licht und Schatten; Figuren, Gegner und Bosse als Bilder aufrecht in der Welt, in Bildschirmauflösung im Pixel-Look (seit 21.12.2026, [[Visuelles Leitbild & Animation]] 4.6; ~~Pixelbilder, ungefiltert~~); Effekte als Partikel auf der Grafikkarte, Lichter, Bodenspuren und Leuchten über helle Werte (HDR mit Glow).
 - **Horde als Liste:** Gegner sind Einträge in Feldern, kein Objekt je Gegner; gezeichnet wird je Gegnerart in einem Zug. Anlass: Der Lasttest mit 150 Gegnern fiel in GameMaker durch ([[Bugs & Ideen]] K68).
 - **Bosse:** Mechaniken werden übernommen, ihre Bilder neu gebaut. Die gemeinsame Uhr je Boss (Warnung und Treffer aus derselben Zeit, 4.1) bleibt das Prinzip.
+- **Bossfähigkeiten aus gemeinsamen Bausteinen (Nutzer 21.12.2026, Paket 3):** Jede Fähigkeit eines Bosses oder Minibosses setzt sich aus gemeinsamen Gefahrenarten zusammen: Kreis, Ring, Kegel, Linie, Kreuz, Fläche, Turm (darin stehen), Blick (wegschauen), Markierung auf der Heldin, Rückstoß (Baukasten aus [[Boss-Design]] E5). Jeder Boss hat eine Uhr; Warnung und Treffer jedes Bausteins kommen aus ihr.
+  - Ein Boss legt nur fest, was ihn ausmacht: Ablauf (sein Drehbuch), Zahlen und Aussehen. Treffertest, Warnzeit, Wirkzeit und Ende gehören dem Baustein.
+  - Ein neuer Baustein entsteht nur, wenn keiner der vorhandenen passt, und steht dann allen Bossen und Minibossen zur Verfügung; nie ein eigener Sonderweg für einen Boss.
+  - Die Bausteine liegen in der Spiellogik ohne Bild (`godot/scripts/sim/`); ihr Aussehen (3D in der Welt, [[Visuelles Leitbild & Animation]] 4.6) liest Uhr und Form nur. Die vorhandenen runden Gefahrenflächen (`Zones`) und Geschosse (`Shots`) gehen darin auf; es gibt keine zweite Warnlogik daneben (4.5).
 - **Übernahme von Grafik und Ton:** aus den fertigen GameMaker-Ressourcen (`sprites/`, `sounds/`) und den Quellen der Welt (`FirstGame_ArtPack/world3d/`) über Werkzeuge unter `tests/tools/godot/`; nichts wird von Hand kopiert.
 - **Leistung:** Ziel 60 Bilder je Sekunde bei 150 Gegnern mit allen Effekten.
 - **Logik ohne Bild (20.12.):** Die Spiellogik liegt in reinen Klassen ohne Knoten und meldet Ereignisse; Darstellung, Effekte und Ton lesen sie nur. So laufen Tests ohne Fenster, und derselbe Lauf lässt sich mit und ohne Effekte aufnehmen.

@@ -4,6 +4,9 @@ updated: 2026-12-21
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-21 · Claude · Bossfähigkeiten aus gemeinsamen Bausteinen
+- Auftrag des Nutzers festgehalten in `docs/Design/Technische Architektur.md` 8 (dazu der übrig gebliebene Satz „Pixelbilder, ungefiltert“ nach der Grafikregel ersetzt), Roadmap K81 Zeile 3, `DECISIONS.md`, HANDOFF.
+
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 20: Reaktionen und Fusion
 - Neu `godot/scripts/sim/reactions.gd`: Zustände der Elemente, alle 21 Reaktionen mit den Zahlen der Vorlage, Fusion (Angebot auf Rang 9, Ränge 1–9, Wahlränge 3/6/9); Daten aus `rx_pair` und `fmc_fusion_defs` per `tests/tools/godot/build_abilities.py` nach `godot/data/abilities.json`.
 - Angeschlossen in `horde.gd` (Zustand, Flucht, Würfe, Seelen), `forms/form.gd` (Haken in `dmg`), `abilities.gd`, `progress.gd`, `hero.gd`, `sim.gd`; Bild und Ton in `fx/fx_abilities.gd`, `view/world_view.gd`, `ui/hud.gd`, `ui/screens.gd`.
