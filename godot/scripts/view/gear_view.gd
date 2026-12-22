@@ -48,8 +48,8 @@ func setup(s: Sim) -> void:
 		sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		sp.shaded = false
 		sp.double_sided = true
-		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-		sp.pixel_size = ICON_UNITS / 48.0 / U.UNITS_PER_M
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.pixel_size = ICON_UNITS / 128.0 / U.UNITS_PER_M
 		sp.render_priority = 2
 		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		sp.visible = false
@@ -88,10 +88,7 @@ static func _column_texture() -> ImageTexture:
 
 ## The piece's picture (equipment_item_icon): the weapon of her class, else its place.
 func icon_of(item: Dictionary) -> Texture2D:
-	var kind: String = item["slot"]
-	if kind == "weapon":
-		kind = "weapon_" + sim.gear.klass
-	return Ui.tex("eqi_" + kind)
+	return GearWindow.picture(item["slot"], int(item["rarity"]), sim.gear.klass)
 
 func update(dt: float, ground: Callable) -> void:
 	time += dt

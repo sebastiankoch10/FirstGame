@@ -148,7 +148,7 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
               "charge": "spr_uk_charge", "globe": "spr_uk_globe", "heart": "spr_uk_heart", "divider": "spr_uk_divider",
               "elem": "spr_uk_elem", "fill": "spr_uk_fill", "phial": "spr_uk_phial", "motes": "spr_uk_motes",
-              "bosscap": "spr_uk_bosscap", "eq_icons": "spr_eq_icons",
+              "bosscap": "spr_uk_bosscap",
               # the floating sign over a resting guardian (six pictures of 48 px, guardian_sign_draw)
               "guardian_sign_wald": "spr_ui_guardian_sign_wald", "guardian_sign_schrein": "spr_ui_guardian_sign_schrein",
               # the minimap in its stone frame and the marks of the maps (hud_minimap, map_markers, world_map_icon)
@@ -156,10 +156,6 @@ UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_ra
               "marker_set": "spr_ui_marker_set", "guardian_map16_wald": "spr_ui_guardian_map16_wald",
               "guardian_map16_schrein": "spr_ui_guardian_map16_schrein", "guardian_map12_wald": "spr_ui_guardian_map12_wald",
               "guardian_map12_schrein": "spr_ui_guardian_map12_schrein"}
-# the pictures of the equipment pieces (spr_eqi_<kind>, first draft as icon_variant of GameMaker; the weapon follows the class)
-EQ_ITEMS = ["head", "chest", "hands", "feet", "ring", "trinket", "weapon_mage", "weapon_samurai"]
-# the symbols of the abilities: one sheet per form with eight pictures (steel, then the seven elements), as
-# spell_icon_source of the GameMaker version reads them
 
 
 def load_yy(path):
@@ -672,19 +668,7 @@ def import_ui():
         for i, im in enumerate(frames):
             im.save(out / (f"{key}.png" if len(frames) == 1 else f"{key}_{i}.png"))
             n += 1
-    for kind in EQ_ITEMS:
-        _, _, frames = sprite_frames("spr_eqi_" + kind)
-        frames[0].save(out / f"eqi_{kind}.png")
-        n += 1
-    # the symbols of the abilities are drawn by tests/tools/godot/icons/build_icons.py
-    # the symbols of the talent net and the class tree (icon_v2_* of the talents, icon_tal_* of the stages)
-    net = json.loads((ROOT / "godot" / "data" / "talent_net.json").read_text(encoding="utf-8"))
-    tal = {nd["icon"] for nd in net["nodes"] if nd["icon"]} | {st["icon"] for tree in net["trees"].values() for st in tree}
-    tal |= {"215"}   # the buffs Regeneration and Unverwundbar (buff_list: icon_v2_215)
-    for key in sorted(tal):
-        _, _, frames = sprite_frames(("icon_v2_" if key.isdigit() else "icon_tal_") + key)
-        frames[0].save(out / f"tal_{key}.png")
-        n += 1
+    # the symbols of abilities, talents and equipment are drawn by tests/tools/godot/icons/build_icons.py
     # the signs of the buffs (spr_buff_glyph, K78): 0 Gift, 1 Wurzeln, 2 Verlangsamt, 3 Brennen, 4 Markierung
     _, _, frames = sprite_frames("spr_buff_glyph")
     for i, im in enumerate(frames):

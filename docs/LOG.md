@@ -4,9 +4,13 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81: Symbole der Talente und der Ausrüstung neu
+- Stil „Leuchtlinien“: `tests/tools/godot/icons/motifs_items.py`, `build_icons.py`; `godot/assets/ui/tal_*`, `eqi_*` ersetzt, `eq_icons_*` entfernt; `gear_window.gd`, `gear_view.gd`, `buffs.gd`, `talent_window.gd` (Mindestgröße der großen Knoten); `import_assets.py` ohne diese Bilder; Tests in `ability_tests.gd`, `buff_tests.gd`.
+- Godot-Tests 1825 PASS, 0 FAIL; Import und Doku PASS; `visual-qa`: Größe im Netz FAIL, behoben und selbst geprüft, sonst PASS; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81: Fusion ist ein Zauber aus beiden
 - `sim/reactions.gd` (`joint_step`, `order`, `around`, `joint_cooldown`, `joint_times`), `sim/abilities.gd` (`cast_at`, `full`), `sim/forms/form.gd` (`place`, `goal`, `follow`), Fächer, Strahl, Welle; beide Symbole und Rang der Fusion in HUD, Pause, Schadensmesser (`Ui.ability_icons`); Fusionsränge erst mit vollem Build; Tests in `reaction_tests.gd`.
-- Godot-Tests 1824 PASS, 0 FAIL; Doku PASS; Messung gemeinsam gegen getrennt im Mittel 1,18 ([[Godot-Fassung]]); GameMaker-Suiten NOT RUN.
+- Godot-Tests 1824 PASS, 0 FAIL; Doku PASS; Messung gemeinsam gegen getrennt im Mittel 1,14 (89 Paare) ([[Godot-Fassung]]); GameMaker-Suiten NOT RUN.
 
 ### 2026-12-22 · Claude · K81: Fusionen verständlicher dargestellt
 - Name aus beiden Zaubern überall (`Reactions.name_of`), Text mit dem, was die Fusion bringt, Reaktion klein als „Zuendet: …“: `sim/reactions.gd`, `sim/run_stats.gd`, `sim/test_room.gd`, `ui/screens.gd`, `ui/pause_menu.gd`, `ui/damage_meter.gd`, `ui/hud.gd`, `ui/ui.gd` (`fit_size`), Bild-Option `fuse=N` in `main.gd`; Tests in `reaction_tests.gd`, `meter_tests.gd`.
@@ -137,8 +141,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/element_bank.gd` (Konto, Fassungen, große Partikel), `godot/scripts/sim/weapon_elements.gd` (Glutkern, Frostkern, Sturmkern, Archetypen), `godot/tests/bank_tests.gd`.
 - Geändert: `sim.gd`, `progress.gd`, `talents.gd`, `horde.gd`, `bosses.gd`, `heavy.gd`, `arcane.gd` (Entladungen mit Element), `reactions.gd` (Abschlüsse, Gabe), `abilities.gd` (Gabe eine von acht Stufen), `main.gd`, `world_view.gd`, `shaders/fx_orb.gdshader`, `ui.gd`, `screens.gd`, `hud.gd`, `talent_window.gd`, `fx.gd`, `run_tests.gd`; Doku: Godot-Fassung, DECISIONS, Roadmap, Technische Architektur, Progression & Builds, Bugs & Ideen.
 - Godot-Tests 1407 PASS, 0 FAIL, Import PASS, docs PASS; `visual-qa` mit Befunden, die drei aus dieser Änderung behoben; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81 Paket 4 Teil 4: Talentnetz
-- Neu: `godot/scripts/sim/talents.gd` (Netz nach K80, Klassenbaum, Wege, Planen, Summe der Werte, Bots, Voreinstellungen), `godot/scripts/ui/talent_window.gd` (Fenster `T`), `godot/data/talent_net.json` mit Werkzeug `tests/tools/godot/talent_net.py`, `godot/tests/talent_tests.gd`, Symbole `godot/assets/ui/tal_*.png` (`import_assets.py ui`).
-- Geändert: `sim.gd`, `hero.gd`, `heavy.gd`, `arcane.gd` (Ladungen, Arkane Welle, Sternenstrahl), `horde.gd`, `forms/form.gd`, `reactions.gd`, `pickups.gd`, `abilities.gd`, `progress.gd`, `hud.gd`, `fx.gd`, `screens.gd`, `gear_window.gd` (Taste `C`), `main.gd` (`user://talents_<klasse>.json`, Optionen), Tests; Doku: Godot-Fassung, DECISIONS, Roadmap, Progression & Builds, Technische Architektur, Bugs & Ideen, HANDOFF; LOG gekürzt (zwei Einträge ins Archiv).
-- Godot-Tests 1342 PASS, 0 FAIL, Import PASS, `talent_net.py --check` PASS; `visual-qa` mit Befunden, die vier lesbaren behoben; GameMaker-Suiten NOT RUN.

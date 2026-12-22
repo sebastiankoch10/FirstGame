@@ -1,10 +1,14 @@
-"""Symbols of all abilities of the Godot version, style "Leuchtlinien" (user 22.12.2026): glowing lines in the colour of
-the element on nearly black; an active ability fills the square, a passive one sits in a glowing ring.
+"""Symbols of the Godot version, style "Leuchtlinien" (user 22.12.2026): glowing lines in the colour of the element on
+nearly black; an active ability fills the square, a passive one sits in a glowing ring. The named talents, the stages of
+the class trees and the equipment have the same lines without a ground: talents in the colour of their part of the net,
+equipment in the colour of its rarity.
 
-    python tests/tools/godot/icons/build_icons.py                 all symbols -> godot/assets/ui/icon_ab_<id>.png (128 px)
+    python tests/tools/godot/icons/build_icons.py                 all symbols -> godot/assets/ui/ (128 px): icon_ab_<id>,
+                                                                  tal_<node or stage>, eqi_<kind>_<rarity>
     python tests/tools/godot/icons/build_icons.py sheet [ids]     only contact sheets, %LOCALAPPDATA%/FirstGame-Tests/icons
+    python tests/tools/godot/icons/build_icons.py sheet items     the sheet of the talents and the equipment
 
-The motifs are in motifs_active.py and motifs_passive.py, their building parts in parts.py. The colours of the elements
+The motifs are in motifs_active.py, motifs_passive.py and motifs_items.py, their building parts in parts.py. The colours of the elements
 come from godot/data/abilities.json (ramps core, light, body, deep). Headless Chrome or Edge draws the SVG at twice the
 size, Pillow brings it down. After a build of the symbols: python tests/tools/godot/run.py import
 """
@@ -21,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(HERE))
 from motifs_active import ACTIVE  # noqa: E402
+from motifs_items import EQUIP, OTHER, STAGES, TALENTS  # noqa: E402
 from motifs_passive import PASSIVE  # noqa: E402
 from parts import flat  # noqa: E402
 
@@ -43,6 +48,12 @@ STEEL = DATA["steel"]
 LIFE = ["#fff0ea", "#ffb8ae", "#ee5a52", "#7a1a20"]
 # ramps a layer may name; every other name (steel, gold, leather ...) takes the colour of the element: one colour a symbol
 RAMPS = {"bone": ["#ffffff", "#e6e4dc", "#a8a49a", "#4c4a48"], "life": LIFE, "fire": EL[0], "ice": EL[1], "light": EL[5], "dark": EL[6]}
+# the parts of the talent net (AREA_COL of talent_window.gd) and the rarities of the equipment (Gear.RARITY_COL)
+AREA = {"fight": ["#fff0ea", "#ffbda6", "#e8694a", "#74240f"], "magic": ["#f0f6ff", "#b9d0ff", "#5f8cf5", "#233f94"],
+        "move": ["#fff9e2", "#f8e3a0", "#e3b33c", "#74540f"], "survive": ["#f0fff2", "#b6f0c2", "#54c46e", "#1d6636"]}
+TREE = {"k": STEEL, "m": ["#fbf4ff", "#dcc6ff", "#a06cf5", "#4a2596"]}
+RARITY = [["#ffffff", "#dfe5ea", "#9aa4b0", "#4a525e"], ["#f0f6ff", "#a9cdff", "#4a8cff", "#1c3f96"],
+          ["#fffbe6", "#ffe596", "#f0b830", "#80560c"], ["#fff2e4", "#ffc08a", "#ff7a1e", "#8a300a"]]
 OWN = {301: LIFE, 309: LIFE, 312: LIFE}     # the three abilities without a form: life
 
 
@@ -130,6 +141,13 @@ class Draw:
             return f'<g filter="url(#{self.uid}g)">' + self.path(e, t["body"], t["body"], self.width(e, 2.4)) + "</g>" + self.path(e, t["core"])
         return self.path(e, t["body"], op=op * .4) + self.path(e, "none", t["light"], self.width(e, 1.2), op * .9)
 
+    def bare(self, motif):
+        """Without a ground: for a circle or a cell that has its own."""
+        u = self.uid
+        art = "".join(self.layer(e) for e in flat(motif))
+        self.defs.append(f'<filter id="{u}g" x="-20" y="-20" width="140" height="140" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="1.9"/></filter>')
+        return f"<defs>{''.join(self.defs)}</defs><g transform=\"translate(50,50) scale(.86) translate(-50,-50)\">{art}</g>"
+
     def picture(self, motif, active):
         core, light, body, deep = self.ramp
         u = self.uid
@@ -148,28 +166,47 @@ class Draw:
         return f"<defs>{''.join(self.defs)}</defs>{s}"
 
 
-def render(ids):
-    """The pictures of the ids at CELL px."""
+def render(jobs):
+    """jobs: [(key, svg)] -> {key: picture at CELL px with its transparency}."""
     browser = next((b for b in BROWSERS if os.path.exists(b)), None)
     if not browser:
         sys.exit("no Chrome or Edge found")
     WORK.mkdir(parents=True, exist_ok=True)
-    cells = []
-    for k, sid in enumerate(ids):
-        active = CAT[sid]["type"] == 1
-        svg = Draw(f"i{sid}", ramp_of(sid)).picture(ACTIVE[sid] if active else PASSIVE[sid], active)
-        cells.append(f'<svg style="position:absolute;left:{k % COLS * CELL}px;top:{k // COLS * CELL}px" width="{CELL}" height="{CELL}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">{svg}</svg>')
-    w, h = CELL * COLS, CELL * ((len(ids) + COLS - 1) // COLS)
+    cells = [f'<svg style="position:absolute;left:{k % COLS * CELL}px;top:{k // COLS * CELL}px" width="{CELL}" height="{CELL}" viewBox="0 0 100 100" '
+             f'xmlns="http://www.w3.org/2000/svg">{svg}</svg>' for k, (_, svg) in enumerate(jobs)]
+    w, h = CELL * COLS, CELL * ((len(jobs) + COLS - 1) // COLS)
     page, png = WORK / "page.html", WORK / "page.png"
-    page.write_text(f'<!doctype html><html><body style="margin:0;background:{BG};width:{w}px;height:{h}px;position:relative">{"".join(cells)}</body></html>', encoding="utf-8")
+    page.write_text(f'<!doctype html><html><body style="margin:0;width:{w}px;height:{h}px;position:relative">{"".join(cells)}</body></html>', encoding="utf-8")
     png.unlink(missing_ok=True)
-    subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", f"--user-data-dir={WORK / 'profile'}",
-                    f"--window-size={w},{h}", f"--screenshot={png}", page.as_uri()], check=False, capture_output=True, timeout=300)
-    im = Image.open(png).convert("RGB")
-    out = {sid: im.crop((k % COLS * CELL, k // COLS * CELL, k % COLS * CELL + CELL, k // COLS * CELL + CELL)) for k, sid in enumerate(ids)}
+    subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--default-background-color=00000000",
+                    f"--user-data-dir={WORK / 'profile'}", f"--window-size={w},{h}", f"--screenshot={png}", page.as_uri()], check=False, capture_output=True, timeout=300)
+    im = Image.open(png).convert("RGBA")
+    out = {key: im.crop((k % COLS * CELL, k // COLS * CELL, k % COLS * CELL + CELL, k // COLS * CELL + CELL)) for k, (key, _) in enumerate(jobs)}
     page.unlink()
     png.unlink()
     return out
+
+
+def abilities(ids):
+    jobs = []
+    for sid in ids:
+        active = CAT[sid]["type"] == 1
+        jobs.append((sid, Draw(f"i{sid}", ramp_of(sid)).picture(ACTIVE[sid] if active else PASSIVE[sid], active)))
+    return {k: im.convert("RGB") for k, im in render(jobs).items()}
+
+
+def items():
+    """{file name: picture}: the talents, the stages of the class trees, the equipment in every rarity."""
+    net = json.loads((ROOT / "godot" / "data" / "talent_net.json").read_text(encoding="utf-8"))
+    named = {n["id"]: n for n in net["nodes"] if n["kind"] in ("notable", "keystone")}
+    stages = [s["id"] for tree in net["trees"].values() for s in tree]
+    if set(named) != set(TALENTS) or set(stages) != set(STAGES):
+        sys.exit(f"talents without a motif or motifs without a talent: {set(named) ^ set(TALENTS) | set(stages) ^ set(STAGES)}")
+    jobs = [(f"tal_{k}", Draw(f"t{k}", LIFE if k in ("g_despair", "g_warbreath") else AREA.get(named[k]["area"], STEEL)).bare(m)) for k, m in TALENTS.items()]
+    jobs += [(f"tal_{k}", Draw(f"s{k}", TREE[k[0]]).bare(m)) for k, m in STAGES.items()]
+    jobs += [(f"tal_{k}", Draw(f"o{k}", AREA["survive"]).bare(m)) for k, m in OTHER.items()]
+    jobs += [(f"eqi_{k}_{r}", Draw(f"e{k}{r}", RARITY[r]).bare(m)) for k, m in EQUIP.items() for r in range(4)]
+    return render(jobs)
 
 
 def order():
@@ -181,7 +218,7 @@ def order():
     return out + sorted(set(CAT) - set(out))
 
 
-def sheet(pics, path, cols=8, big=200):
+def sheet(pics, path, cols=8, big=200, name=lambda k: f"{k} {CAT[k]['title']}"):
     f = ImageFont.truetype("arialbd.ttf", 15)
     ids = list(pics)
     rows = (len(ids) + cols - 1) // cols
@@ -189,8 +226,9 @@ def sheet(pics, path, cols=8, big=200):
     d = ImageDraw.Draw(im)
     for k, sid in enumerate(ids):
         x, y = 14 + k % cols * (big + 14), 14 + k // cols * (big + 40)
-        im.paste(pics[sid].resize((big, big), Image.LANCZOS), (x, y))
-        d.text((x, y + big + 5), f"{sid} {CAT[sid]['title']}", font=f, fill=(222, 206, 170))
+        p = pics[sid].convert("RGBA").resize((big, big), Image.LANCZOS)
+        im.paste(p, (x, y), p)
+        d.text((x, y + big + 5), name(sid), font=f, fill=(222, 206, 170))
     im.save(path)
     print(path, im.size)
 
@@ -206,22 +244,28 @@ def mipmaps(path):
 
 def main():
     args = sys.argv[1:]
+    if args == ["sheet", "items"]:
+        sheet(items(), WORK / "items.png", 10, 150, str)
+        return 0
     only = [int(a) for a in args if a.isdigit()]
     ids = only or order()
     missing = [i for i in ids if i not in ACTIVE and i not in PASSIVE]
     if missing:
         print("without a motif:", missing)
         ids = [i for i in ids if i not in missing]
-    pics = render(ids)
+    pics = abilities(ids)
     if "sheet" in args:
         for n in range(0, len(ids), 40):
             sheet({i: pics[i] for i in ids[n:n + 40]}, WORK / f"sheet_{n // 40 + 1}.png")
         return 0
-    for sid, im in pics.items():
-        png = ASSETS / f"icon_ab_{sid}.png"
+    files = {f"icon_ab_{sid}": im for sid, im in pics.items()}
+    if not only:
+        files |= items()
+    for name, im in files.items():
+        png = ASSETS / f"{name}.png"
         im.resize((SIZE, SIZE), Image.LANCZOS).save(png, optimize=True)
         mipmaps(png.with_name(png.name + ".import"))
-    print(f"{len(pics)} symbols -> {ASSETS}")
+    print(f"{len(files)} symbols -> {ASSETS}")
     return 1 if missing else 0
 
 

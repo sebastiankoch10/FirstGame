@@ -31,6 +31,21 @@ func test_icons() -> void:
 		if t == null or t.get_width() != 128 or not t.get_image().has_mipmaps():
 			bad.append(k)
 	T.check("symbols: each of the %d abilities has its own" % ids.size(), ids.size() == 123 and bad.is_empty(), str(bad))
+	# the named talents, the stages of the class trees and the equipment in every rarity
+	var want: Array = ["tal_regen"]
+	var net: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/talent_net.json"))
+	for n in net["nodes"]:
+		if n["kind"] in ["notable", "keystone"]:
+			want.append("tal_" + String(n["id"]))
+	for klass in net["trees"]:
+		for st in net["trees"][klass]:
+			want.append("tal_" + String(st["id"]))
+	for r in 4:
+		for slot in Gear.SLOTS:
+			for klass in (["samurai", "mage"] if slot == "weapon" else [""]):
+				want.append("eqi_%s_%d" % ["weapon_" + klass if slot == "weapon" else slot, r])
+	bad = want.filter(func(k): return not ResourceLoader.exists("res://assets/ui/%s.png" % k) or (load("res://assets/ui/%s.png" % k) as Texture2D).get_width() != 128)
+	T.check("symbols: each of the %d named talents, stages and kinds of equipment too" % want.size(), want.size() == 24 + 14 + 1 + 32 and bad.is_empty(), str(bad))
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:

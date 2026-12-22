@@ -57,8 +57,8 @@ func setup(s: Sim, a: Sfx) -> void:
 		l.set_anchors_preset(Control.PRESET_FULL_RECT)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(l)
-	icons.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	held.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icons.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	held.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	top.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	icons.fn = _draw_icons
 	top.fn = _draw_top
@@ -325,15 +325,16 @@ func _cell(ci: CanvasItem, r: Rect2, item, on: bool, up: bool) -> void:
 			p + Vector2(-2.5, 3), p + Vector2(-2.5, -3), p + Vector2(-7, -3)]), GOOD)
 
 func icon_of(item: Dictionary) -> Texture2D:
-	var kind: String = item["slot"]
-	if kind == "weapon":
-		kind = "weapon_" + sim.gear.klass
-	return Ui.tex("eqi_" + kind)
+	return picture(item["slot"], int(item["rarity"]), sim.gear.klass)
 
-## The symbol of an empty place (equipment_icon_frame of spr_eq_icons).
+## The symbol of a kind of equipment in the colour of a rarity (tests/tools/godot/icons/build_icons.py); the weapon is
+## that of the class.
+static func picture(slot: String, rarity: int, klass: String) -> Texture2D:
+	return Ui.tex("eqi_%s_%d" % ["weapon_" + klass if slot == "weapon" else slot, clampi(rarity, 0, 3)])
+
+## The symbol of an empty place: that of a common piece, faint.
 func _empty_icon(i: int) -> Texture2D:
-	var frame := (1 if sim.gear.klass == "mage" else 0) if i == 0 else 2 + i
-	return Ui.tex("eq_icons_%d" % frame)
+	return picture(Gear.SLOTS[i], 0, sim.gear.klass)
 
 func _draw_icons(ci: CanvasItem) -> void:
 	var lift: bool = drag.get("moved", false)

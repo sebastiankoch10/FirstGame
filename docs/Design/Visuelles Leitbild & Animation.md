@@ -52,6 +52,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - Jede Fähigkeit hat ihr eigenes Motiv; es zeigt, was sie tut, nicht nur ihre Form in anderer Farbe.
   - Ein Symbol trägt eine Farbe: die Rampe seines Elements, Stahl ohne Element. Für dünne Linien sind drei Rampen verschoben, damit Nachbarn sich trennen: Eis nach Türkis, Blitz nach Blauviolett, Erde nach mattem Braun. Ausnahmen: Schädel (Gegner) in Knochenweiß, Herzen (Heilung) und die drei Fähigkeiten ohne Form in Rot.
   - Aktive füllen das Quadrat, passive sitzen in einem leuchtenden Ring (Claude: an der Form zu unterscheiden, ohne Text).
+  - **Talente und Ausrüstung im selben Stil (Nutzer 22.12.2026):** ohne eigenen Grund, weil sie in den Kreisen des Netzes und den Feldern des Inventars stehen. Jedes benannte Talent und jede Klassenstufe hat ein eigenes Motiv in der Farbe seines Bereichs (Kampf rot, Magie blau, Überleben grün, Bewegung gelb; Samurai Stahl, Arkanistin violett); Ausrüstung leuchtet in der Farbe ihrer Seltenheit.
   - Lesbar von 30 bis 128 Punkten; keine Linie feiner als in den Bauteilen vorgesehen.
 - Weiter gültig aus dem alten Menüstil: Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen.
 - **Schrift (Soll seit 18.12.2026, K75):** freie Schriften unter der SIL Open Font License, als SDF zur Laufzeit geladen (`datafiles/fonts`, Lizenztexte daneben):

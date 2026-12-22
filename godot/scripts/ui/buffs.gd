@@ -58,7 +58,7 @@ static func list(sim) -> Array:
 	if sim.reactions.wings_until > now:
 		out.append(make("wings", 0, "Lichtschwingen", "Du laeufst 25 % schneller.", "Reaktion aus Wind und Licht", Ui.tex("elem_5"), sim.reactions.wings_until - now))
 	if hero.guard_time > 0.0:
-		out.append(make("guard", 0, "Unverwundbar", "Kein Treffer schadet dir.", "Ueberlebenswille", Ui.tex("tal_215"), hero.guard_time, 1.5))
+		out.append(make("guard", 0, "Unverwundbar", "Kein Treffer schadet dir.", "Ueberlebenswille", Ui.tex("tal_g_last"), hero.guard_time, 1.5))
 	# talents: the nodes with a behaviour; Notwehr counts as active below its line of life, a spent Ueberlebenswille is gone
 	for n in talent_nodes():
 		var id: String = n["id"]
@@ -70,9 +70,9 @@ static func list(sim) -> Array:
 		if String(n.get("downside", "")) != "":
 			text += " Nachteil: " + String(n["downside"])
 		var src := "Schluesselknoten" if n["kind"] == "keystone" else "Talent"
-		out.append(make("t" + id, 0 if id == "g_despair" and low else 1, String(n["name"]), text, src, Ui.tex("tal_" + String(n["icon"])) if String(n["icon"]) != "" else null))
+		out.append(make("t" + id, 0 if id == "g_despair" and low else 1, String(n["name"]), text, src, Ui.tex("tal_" + id)))
 	if hero.regen > 0.0:
-		out.append(make("regen", 1, "Regeneration", "+%s Leben pro Sekunde." % _num(hero.regen, 2), "Talente und Ausruestung", Ui.tex("tal_215")))
+		out.append(make("regen", 1, "Regeneration", "+%s Leben pro Sekunde." % _num(hero.regen, 2), "Talente und Ausruestung", Ui.tex("tal_regen")))
 	var heal: float = sim.gear.stat("heal_pct")
 	if heal > 0.0:
 		out.append(make("eqheal", 1, "Heilkraft", "Heilungen deiner Faehigkeiten wirken %s %% staerker." % _num(heal * 100.0, 1), "Ausruestung", _item_icon(sim, "heal_pct")))
@@ -128,11 +128,8 @@ static func _item_icon(sim, key: String) -> Texture2D:
 	for slot in Gear.SLOTS:
 		var it = sim.gear.worn.get(slot)
 		if it is Dictionary and (it["stats"] as Dictionary).has(key):
-			var kind: String = it["slot"]
-			if kind == "weapon":
-				kind = "weapon_" + sim.gear.klass
-			return Ui.tex("eqi_" + kind)
-	return Ui.tex("eqi_ring")
+			return GearWindow.picture(it["slot"], int(it["rarity"]), sim.gear.klass)
+	return GearWindow.picture("ring", 0, sim.gear.klass)
 
 # ---------------------------------------------------------------- drawing
 

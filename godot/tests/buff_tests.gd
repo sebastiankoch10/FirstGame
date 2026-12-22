@@ -56,7 +56,7 @@ func test_list() -> void:
 	s.gear.rebuild(s)
 	var heal: Array = Buffs.list(s).filter(func(o): return o["key"] == "eqheal")
 	T.check("buffs: healing of the equipment lasts with the sign of the item that carries it (buff_item_icon)",
-		heal.size() == 1 and heal[0]["text"].contains("12 %") and heal[0]["icon"] == Ui.tex("eqi_ring"), str(heal))
+		heal.size() == 1 and heal[0]["text"].contains("12 %") and (heal[0]["icon"] as Texture2D).resource_path.contains("eqi_ring_"), str(heal))
 
 func test_talents() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)

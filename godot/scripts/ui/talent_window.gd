@@ -70,13 +70,13 @@ func setup(s: Sim, a: Sfx) -> void:
 	audio = a
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	visible = false
 	map.position = MAP.position
 	map.size = MAP.size
 	map.clip_contents = true
 	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	map.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	map.fn = _draw_map
 	add_child(map)
 	top.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -136,9 +136,9 @@ func node_r(n: Dictionary) -> float:
 		"start":
 			return 30.0 * zs
 		"keystone":
-			return 27.0 * zs
+			return maxf(27.0 * zs, 30.0 if zoom >= 0.45 else 20.0)      # large enough for its symbol from the first view on
 		"notable":
-			return 20.0 * zs
+			return maxf(20.0 * zs, 24.0 if zoom >= 0.45 else 15.0)
 	return 9.0 * zs
 
 static func npos(n: Dictionary) -> Vector2:
@@ -458,7 +458,7 @@ func _left() -> void:
 		draw_rect(r, rim, false, 2.0 if learned or ready else 1.0)
 		if hover_stage == i:
 			draw_rect(r.grow(2.0), Color(Ui.GOLD_HI, 0.5), false, 1.0)
-		var icon := Ui.tex("tal_" + String(st[i]["icon"]))
+		var icon := Ui.tex("tal_" + String(st[i]["id"]))
 		var ir := Rect2(r.position.x + 10.0, r.position.y + 9.0, 52.0, 52.0)
 		if icon != null:
 			draw_texture_rect(icon, ir, false, Color.WHITE if learned else Color(0.55, 0.55, 0.6, 0.85))
@@ -721,11 +721,11 @@ func _node(ci: Control, n: Dictionary, p: Vector2, T: Talents, on_way: bool) -> 
 		ci.draw_arc(p, r, 0.0, TAU, 32 if kind == "small" else 48, rim, rim_w, true)
 		if kind == "notable":
 			ci.draw_arc(p, r + 4.0, 0.0, TAU, 48, Color(rim, 0.35), 1.0, true)
-	var icon: String = n.get("icon", "")
-	if icon != "" and kind != "small":
-		var t := Ui.tex("tal_" + icon)
+	if kind == "notable" or kind == "keystone":
+		var t := Ui.tex("tal_" + id)
 		if t != null:
-			var s := r * (1.25 if kind == "keystone" else 1.4)
+			ci.draw_circle(p, r * 0.86, Color("0A090E"))      # a dark disc under the glowing lines; the gold of a learned one stays as its rim
+			var s := r * (1.56 if kind == "keystone" else 1.66)
 			ci.draw_texture_rect(t, Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color.WHITE if learned else Color(0.62, 0.62, 0.68, 0.9))
 	if n.get("new", false) and kind != "small" and zoom >= 0.45:
 		ci.draw_circle(p + Vector2(r * 0.75, -r * 0.75), 3.5, NEW_COL)
