@@ -28,7 +28,13 @@ extends Node3D
 ## takes the act of its minute without it, demo spends the account's points as the bots do), talent_at=<step> (the
 ## talent window opens there; talent_hover=<node id> counts as under the pointer, talent_zoom=Z, talent_cam=x,y,
 ## talent_plan: plan mode, talent_search=<text>), gift_at=<step> (a level-up there, its first card the gift of her
-## abilities and her weapon if one is on offer).
+## abilities and her weapon if one is on offer), difficulty=F (boss test: life and damage of the boss times F),
+## random_build (the test build as random chest choices), preset=M (the heroine of minute M: level and ability ranks of
+## the test, as the boss test gives them), extra=ID:RANK (one more ability at that rank, on the last active place when
+## all are taken), gear=1..3 (a full set of that rarity: magic, rare, legendary), scene (no bosses, no places),
+## noenemies (no horde), run=M (a run from minute M: level-ups go on from here, the bosses before it count as won; with
+## time= of the start), talents_free=N (the points of a talent preset, not spent). The test mode of the title (TestMenu)
+## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
 ## account and the element account are kept in the save game in play (Saves, user://slot<N>/), but only in a real
@@ -75,6 +81,7 @@ func _ready() -> void:
 	opt = Ui.options()
 	Ui.prepare_window(get_window(), opt)
 	Settings.begin(get_window(), opt)     # the settings of all save games; pictures keep the defaults
+	opt.merge(Saves.launch.get("opts", {}))   # the test mode of the title (TestMenu): its options, again on a restart
 	var lv := Campaign.DEFAULT
 	var klass := String(opt.get("class", "")).to_lower()
 	if opt.has("world"):
@@ -96,7 +103,7 @@ func _ready() -> void:
 		sim.course.clock = (Time.get_ticks_usec() + int(Time.get_unix_time_from_system())) % 2147483646
 		sim.places.clock = sim.course.clock      # and the places of the run lie elsewhere every time
 	# the places and goals of a run (run_progress_enabled): in the game and its pictures, not in the boss test
-	sim.places.on = not opt.has("boss") and not opt.has("noplaces")
+	sim.places.on = not opt.has("boss") and not opt.has("noplaces") and not opt.has("scene")
 	# a generated map of the world with arenas, wave circles and the way down (w3g_world, K73): in the game and its
 	# pictures; the boss test and nogen keep the floor plan
 	if not opt.has("boss") and not opt.has("nogen"):
@@ -145,17 +152,19 @@ func _ready() -> void:
 			sim.elements.grant(sim, int(e))
 		sim.take_events()
 	if opt.has("boss"):
+		sim.bosses.difficulty = clampf(float(opt.get("difficulty", "1")), 0.5, 2.0)
 		var b: Dictionary = sim.bosses.start_test(sim, opt["boss"], int(opt.get("stage", "3")), opt.get("ability", ""))
 		if not b.is_empty() and opt.has("boss_hp"):
 			var i := sim.horde.index_of(b["hid"])
 			sim.horde.hp[i] = sim.horde.max_hp[i] * clampf(float(opt["boss_hp"]), 0.01, 1.0)
 			sim.horde.hp_trail[i] = sim.horde.hp[i]
 		if not b.is_empty() and not opt.has("build") and not opt.has("level") and not opt.has("bare"):
-			sim.bosses.test_equip(sim)
+			sim.bosses.test_equip(sim, -1.0, opt.has("random_build"))
 		if not b.is_empty() and not opt.has("talents") and not opt.has("bare"):
 			var m: float = sim.bosses.test_minute()
 			sim.talents.preset(sim, 1 if m <= 10.0 else (2 if m <= 20.0 else 3))   # the talents of the act of its minute
 			sim.hero.hp = sim.hero.max_hp
+	TestMenu.setup_game(sim, opt)      # the scene and the run of the test mode
 	_testing = opt.has("boss") or opt.has("test")
 	sim.account.frozen = _testing      # the boss test changes no account (dev_session_active)
 	if _testing:
@@ -179,8 +188,12 @@ func _ready() -> void:
 		else:
 			sim.talents.respec(sim)
 		sim.hero.hp = sim.hero.max_hp
+	elif opt.has("talents_free"):
+		sim.talents.preset(sim, int(opt["talents_free"]), false)
 	elif opt.has("demo"):
 		sim.talents.bot_invest(sim)
+	if opt.has("run"):
+		TestMenu.run_from(sim, int(opt["run"]))
 	if opt.has("loot"):
 		for k in int(opt["loot"]):
 			var g := sim.gear
@@ -414,7 +427,7 @@ func _process(dt: float) -> void:
 	fx.frame(dt)
 	hud.visible = not opt.has("nohud") and not screens.paused   # the pages of the pause fill the screen
 	if _testing:
-		hud.test_line = sim.bosses.test_line()
+		hud.test_line = TestMenu.game_line(sim, opt)
 	if _keep and sim.gear.changed:
 		_write_gear()
 	if _keep and sim.talents.changed and not screens.talent_open:
@@ -545,7 +558,7 @@ func _hint() -> void:
 	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
 		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
-	hud.test_line = sim.bosses.test_line() if _testing else ""
+	hud.test_line = TestMenu.game_line(sim, opt) if _testing else ""
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if not ev.pressed or ev.echo:

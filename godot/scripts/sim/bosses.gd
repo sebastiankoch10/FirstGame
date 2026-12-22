@@ -42,6 +42,7 @@ var on := true                    # the schedule spawns bosses (off in most test
 var next_slot := 0
 var final_down := false           # the boss of minute 30 is beaten
 var test := {}                    # boss test mode: {"id", "stage" 1..3, "ability" key or ""}
+var difficulty := 1.0             # boss test: life and damage of the boss times this (Leicht 0.8, Normal 1, Hart 1.25)
 var banner: Array = []            # names of phases and mechanics shown big: {text, phase, t}
 # the boss place (dwp_step of the 3D levels): the miniboss of minute 25 waits in the hall, the final boss wakes there
 var hall := {"mini": false, "mini_t": -1.0, "boss_t": -1.0}
@@ -196,6 +197,8 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 				p = q
 				break
 	var sc := scaling(sim.time if slot < 0 else SLOTS[clampi(slot, 0, 5)], sim.level_hp, sim.level_dmg)
+	sc["hp"] *= difficulty            # boss_v2_scaling: the difficulty of the boss test
+	sc["damage"] *= difficulty
 	var i := H._add()
 	H.flags[i] = Horde.F_BOSS
 	H.x[i] = p.x
@@ -257,20 +260,32 @@ func test_minute() -> float:
 	var b := lead()
 	return SLOTS[clampi(int(b["slot"]), 0, 5)] / 60.0 if not b.is_empty() else 0.0
 
-## boss_test_apply_build: her level of that minute and its steps over the balanced build, one rank at a time in turn.
-func test_equip(sim) -> void:
-	var pre := test_preset(test_minute())
+## boss_test_apply_build: her level of that minute (without one: of the test fight) and its steps over the balanced
+## build, one rank at a time in turn; `random`: the steps as chest choices of the run, one card drawn each time (a
+## random valid build, from the seed of the run).
+func test_equip(sim, minute: float = -1.0, random: bool = false) -> void:
+	var pre := test_preset(test_minute() if minute < 0.0 else minute)
 	var P: Progress = sim.progress
 	P.level = maxi(1, int(pre["level"]))
 	P.xp = 0.0
 	P.xp_needed = float(Progress.cost(P.level))
 	sim.hero.apply_level(P.level)
 	var n: int = pre["steps"]
-	for k in TEST_BUILD.size():
-		@warning_ignore("integer_division")
-		var rank := n / TEST_BUILD.size() + (1 if k < n % TEST_BUILD.size() else 0)
-		if rank > 0:
-			sim.abilities.give(sim, TEST_BUILD[k], rank)
+	var A: Abilities = sim.abilities
+	if random:
+		for k in n:
+			var cards: Array = []
+			for o in A.offers(P.level, "chest"):
+				if not o.has("type") and int(o["id"]) != Abilities.INFO:
+					cards.append(o)
+			if cards.is_empty() or not A.learn(sim, int(cards[A._random(cards.size())]["id"])):
+				break
+	else:
+		for k in TEST_BUILD.size():
+			@warning_ignore("integer_division")
+			var rank := n / TEST_BUILD.size() + (1 if k < n % TEST_BUILD.size() else 0)
+			if rank > 0:
+				A.give(sim, TEST_BUILD[k], rank)
 	sim.hero.hp = sim.hero.max_hp
 	sim.take_events()
 

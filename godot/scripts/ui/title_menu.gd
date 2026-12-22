@@ -5,14 +5,15 @@ extends Control
 ## (slots: load, new, delete after a second press), the main list (Spiel fortsetzen while a run is kept, new game,
 ## talents, settings, change the save game, quit; the account of the save game at the bottom right; a new game while a
 ## run is kept asks first, new_confirm, K74), the class, the level of the campaign (three acts of three,
-## open after the end boss of the level before), the settings (Settings, for all save games) and the talent net of
-## either class over the title. Keys: arrows or
+## open after the end boss of the level before), the settings (Settings, for all save games), the talent net of
+## either class over the title and the test mode (TestMenu, the last entry of the main list). Keys: arrows or
 ## WASD choose, Enter or Space confirm, Esc back, Del deletes a save game; the mouse marks and clicks.
 ## Everything is drawn in picture points of 1920 x 1080; the rectangles come from the same functions for drawing and
 ## for the pointer.
 
 signal start_run(klass: String, level: int)
 signal resume_run(data: Dictionary)
+signal start_test(launch: Dictionary)
 
 const W := 1920.0
 const H := 1080.0
@@ -25,6 +26,10 @@ const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite"
 const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Spielstand wechseln", "Beenden"]
 const RESUME := "Spiel fortsetzen"   # first while the save game keeps a run (RunSave)
 const CONFIRM := ["Gespeicherten Lauf verwerfen", "Zurueck"]
+const TEST := "Testmodus"         # the last entry while TestMenu.ENABLED (boss_test_enabled)
+const TEST_X := 150.0             # the rows of the test mode and the card beside them
+const TEST_W := 1040.0
+const TEST_Y := 290.0
 const SLOT_W := 440.0
 const LEVEL_W := 380.0
 
@@ -104,7 +109,9 @@ func _go(m: String, s: int = 0) -> void:
 		bank.load_from(Saves.read(Saves.ELEMENTS))
 	if m == "main" or m == "new_confirm":
 		saved = Saves.run_read()
-		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN
+		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN + ([TEST] if TestMenu.ENABLED else [])
+	if m == "test":
+		TestMenu.seed_fresh = true
 
 ## The main list with entry `label` marked.
 func _go_main(label: String) -> void:
@@ -124,6 +131,8 @@ func _process(dt: float) -> void:
 		if built and splash >= SPLASH_MIN + SPLASH_ON:
 			_leave_splash()
 	var mp := get_local_mouse_position()
+	if mode == "test" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_test_slide(mp)                    # the start minute follows the pointer while it drags on the slider
 	if mode != "talents" and mp != _mouse:
 		_mouse = mp
 		var h := _at(mp)
@@ -131,6 +140,7 @@ func _process(dt: float) -> void:
 			_hover = h
 			if h >= 0 and h != sel:
 				sel = h
+				TestMenu.seed_fresh = true
 				if mode == "slots":
 					confirm = -1
 				audio.play("ui_hover", 0.4)
@@ -174,6 +184,8 @@ func _input(ev: InputEvent) -> void:
 		_key(ev.physical_keycode)
 
 func _key(k: int) -> void:
+	if mode == "test" and _test_key(k):
+		return
 	var n := _count()
 	match k:
 		KEY_UP, KEY_W:
@@ -216,6 +228,7 @@ func _move(d: int) -> void:
 	if mode == "slots":
 		confirm = -1
 	if sel != was:
+		TestMenu.seed_fresh = true
 		audio.play("ui_hover", 0.4)
 
 func _click(p: Vector2) -> void:
@@ -226,6 +239,8 @@ func _click(p: Vector2) -> void:
 	if i < 0:
 		return
 	sel = i
+	if mode == "test" and _test_slide(p):
+		return
 	if mode == "slots" and Saves.exists(i + 1) and _delete_rect(i).has_point(p):
 		_delete(i)
 		return
@@ -252,6 +267,9 @@ func _back() -> void:
 		"settings":
 			audio.play("ui_back", 0.8)
 			_go_main("Einstellungen")
+		"test":
+			audio.play("ui_back", 0.8)
+			_go_main(TEST)
 
 ## The marked entry, as Enter presses it (pictures: title_go=).
 func press() -> void:
@@ -282,6 +300,8 @@ func _activate(i: int) -> void:
 					_go("slots", Saves.slot - 1)
 				"Beenden":
 					get_tree().quit()
+				TEST:
+					_go("test", 0)
 		"new_confirm":
 			audio.play("ui_click", 0.8)
 			if i == 0:
@@ -306,6 +326,8 @@ func _activate(i: int) -> void:
 				Settings.change_row(i, get_window() if is_inside_tree() else null)
 			else:
 				_back()
+		"test":
+			_test_change(i, 1)
 
 ## Spiel fortsetzen (run_resume_start): the kept run goes on in its level and class.
 func _resume() -> void:
@@ -344,6 +366,8 @@ func _count() -> int:
 			return Campaign.count()
 		"settings":
 			return Settings.count() + 1   # and the way back
+		"test":
+			return TestMenu.rows().size()
 	return 0
 
 ## The entry under the pointer, -1 for none.
@@ -361,9 +385,165 @@ func _at(p: Vector2) -> int:
 				r = _level_rect(i)
 			"settings", "new_confirm":
 				r = _list_rows(_count())[i]
+			"test":
+				r = _test_rows(_count())[i]
 		if r.has_point(p):
 			return i
 	return -1
+
+# ---------------------------------------------------------------- the test mode (boss_test_menu_step)
+
+## Keys of the test mode: left and right change the marked row, digits, Backspace and R the seed. True when used.
+func _test_key(k: int) -> bool:
+	var kind: String = TestMenu.rows()[clampi(sel, 0, _count() - 1)][2]
+	match k:
+		KEY_LEFT, KEY_A:
+			if kind in ["pick", "seed", "minute"]:
+				_test_change(sel, -1)
+			return true
+		KEY_RIGHT, KEY_D:
+			if kind in ["pick", "seed", "minute"]:
+				_test_change(sel, 1)
+			return true
+	if kind != "seed":
+		return false
+	if k >= KEY_0 and k <= KEY_9:
+		TestMenu.type_seed(k - KEY_0)
+	elif k >= KEY_KP_0 and k <= KEY_KP_9:
+		TestMenu.type_seed(k - KEY_KP_0)
+	elif k == KEY_BACKSPACE:
+		TestMenu.type_seed(-1)
+	elif k == KEY_R:
+		TestMenu.type_seed(-2)
+		audio.play("ui_click", 0.8)
+	else:
+		return false
+	return true
+
+## A row of the test mode changes (left, right, Enter, a click); a start hands the test to the title, Zurueck goes back.
+func _test_change(i: int, d: int) -> void:
+	var was: String = TestMenu.cfg["mode"]
+	var r := TestMenu.change(i, d)
+	if r.has("back"):
+		_back()
+		return
+	if r.has("start"):
+		audio.play("ui_click", 0.8)
+		start_test.emit(r["start"])
+		return
+	audio.play("ui_back" if TestMenu.message != "" else "ui_click", 0.8)
+	if TestMenu.cfg["mode"] != was:
+		sel = 0                          # another mode has other rows (menu_index = 0)
+
+## The track of the start-minute slider in its row (boss_test_slider_track).
+func _slider(r: Rect2) -> Rect2:
+	return Rect2(r.position.x + 330, r.get_center().y - 14, r.size.x - 330 - 190, 28)
+
+## The pointer on the slider sets the start minute (0..29); true when it was on it.
+func _test_slide(p: Vector2) -> bool:
+	var list := TestMenu.rows()
+	for i in list.size():
+		if list[i][2] == "minute":
+			var tr := _slider(_test_rows(list.size())[i])
+			if tr.grow_individual(10, 12, 10, 12).has_point(p):
+				var m := clampi(roundi((p.x - tr.position.x) / tr.size.x * 29.0), 0, 29)
+				if m != int(TestMenu.cfg["run_minute"]):
+					TestMenu.cfg["run_minute"] = m
+					TestMenu.message = ""
+					audio.play("ui_hover", 0.3)
+				sel = i
+				return true
+	return false
+
+## Rows of the test mode: closer when there are many, the help line and the hints stay free below.
+func _test_rows(n: int) -> Array:
+	var st := minf(62.0, (H - 150.0 - TEST_Y) / maxf(1.0, n))
+	var rows: Array = []
+	for i in n:
+		rows.append(Rect2(TEST_X, TEST_Y + i * st, TEST_W, st - 6.0))
+	return rows
+
+## The test mode (boss_test_menu_draw): the rows with their values on the right, the slider of the start minute, the
+## card of what the test is beside them, the help or the reason a test did not start below.
+func _test() -> void:
+	_head("TESTMODUS", "Nur fuer die Entwicklung: Tests aendern keinen Spielstand.")
+	var list := TestMenu.rows()
+	var rows := _test_rows(list.size())
+	var mouse := get_local_mouse_position()
+	for i in list.size():
+		var r: Rect2 = rows[i]
+		var on := i == sel
+		var over := r.has_point(mouse)
+		var kind: String = list[i][2]
+		if on:
+			draw_rect(r, Color(Color("1A1E27"), 0.94))
+			draw_rect(r, Color(1, 1, 1, 0.08))
+			draw_rect(r, Color(1, 1, 1, 0.16), false, 1.0)
+			draw_rect(Rect2(r.position.x, r.position.y + 10, 6, r.size.y - 20), Ui.ACCENT)
+		else:
+			draw_rect(r, Color(Color("0F1219"), 0.9 if over else 0.8))
+			draw_rect(r, Color(1, 1, 1, 0.16 if over else 0.07), false, 1.0)
+		var cy := r.get_center().y
+		var lc := Ui.ACCENT if kind == "go" else (Color("8FD8CF") if i == 0 else Color(Ui.TEXT, 1.0 if on else 0.82))
+		Ui.text(self, Ui.cond_b(), r.position.x + 30, cy, String(list[i][0]).to_upper(), 22, lc, 0, 0.6)
+		var v := String(list[i][1])
+		if kind == "minute":
+			_test_slider(r, int(TestMenu.cfg["run_minute"]), on)
+		elif kind == "seed" and on:
+			var caret := "_" if fmod(time, 1.0) < 0.55 else " "
+			var sv := (v if TestMenu.seed_fresh else TestMenu.seed_text) + caret
+			Ui.text(self, Ui.cond_b(), r.end.x - 30, cy, sv, 21, Ui.ACCENT, 2, 0.6)
+			Ui.text(self, Ui.sans(), r.end.x - 190, cy, "Ziffern tippen, R neu", 17, Ui.MUTED, 2, 0.0)
+		elif v != "":
+			var vx := r.end.x - (52.0 if on and kind == "pick" else 30.0)
+			var vw := Ui.text(self, Ui.cond_b(), vx, cy, v.to_upper(), 21, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
+			if on and kind == "pick":
+				var lx := vx - vw - 22.0
+				draw_colored_polygon(PackedVector2Array([Vector2(lx + 6, cy - 8), Vector2(lx - 5, cy), Vector2(lx + 6, cy + 8)]), Color(Ui.ACCENT, 0.8))
+				var rx := r.end.x - 30.0
+				draw_colored_polygon(PackedVector2Array([Vector2(rx - 6, cy - 8), Vector2(rx + 5, cy), Vector2(rx - 6, cy + 8)]), Color(Ui.ACCENT, 0.8))
+	_test_card(Rect2(TEST_X + TEST_W + 40, TEST_Y, W - TEST_X - TEST_W - 40 - 110, 0))
+	Ui.text(self, Ui.sans(), TEST_X, H - 124, TestMenu.help(), 19, Ui.HP if TestMenu.message != "" else Ui.MUTED, 0, 0.0)
+	var hints := [[["^", "v"], "Waehlen"], [["<", ">"], "Aendern"], [["Enter"], "Bestaetigen"]]
+	if String(list[clampi(sel, 0, list.size() - 1)][2]) == "seed":
+		hints.append([["0-9", "R"], "Seed"])
+	_hints(132, hints)
+	_back_hint()
+
+## The slider of the start minute: a mark every five minutes (red where a boss comes), the filled part up to the
+## knob, the minute at the right.
+func _test_slider(r: Rect2, m: int, on: bool) -> void:
+	var tr := _slider(r)
+	var cy := tr.get_center().y - 5
+	var kx := lerpf(tr.position.x, tr.end.x, m / 29.0)
+	draw_rect(Rect2(tr.position.x, cy - 2, tr.size.x, 4), Color("343E4C"))
+	draw_rect(Rect2(tr.position.x, cy - 2, kx - tr.position.x, 4), Ui.ACCENT)
+	for m5 in range(0, 30, 5):
+		var tx := lerpf(tr.position.x, tr.end.x, m5 / 29.0)
+		draw_rect(Rect2(tx - 1.5, cy - 8, 3, 16), Color("F0704E") if m5 > 0 else Color("8C99A8"))
+		Ui.text(self, Ui.sans_b(), tx, cy + 17, str(m5), 15, Color("A9B4C2"), 1, 0.0)
+	draw_rect(Rect2(kx - 5, cy - 11, 10, 22), Color.WHITE if on else Color(Ui.TEXT, 0.8))
+	draw_rect(Rect2(kx - 5, cy - 11, 10, 22), Ui.ACCENT, false, 1.5)
+	Ui.text(self, Ui.cond_b(), r.end.x - 30, r.get_center().y, "MINUTE %d" % m, 21, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
+
+## The card beside the rows (TestMenu.info): headings in amber, the lines under them, an empty line a gap.
+func _test_card(r: Rect2) -> void:
+	var lines := TestMenu.info()
+	var h := 40.0
+	for line in lines:
+		h += 14.0 if String(line) == "" else 34.0
+	Ui.panel(self, Rect2(r.position, Vector2(r.size.x, h)), Color(0.059, 0.071, 0.098, 0.92), Ui.GOLD_LO, 0.0)
+	var y := r.position.y + 38
+	for line in lines:
+		var t := String(line)
+		if t == "":
+			y += 14
+			continue
+		if t == t.to_upper() and not t[0].is_valid_int():
+			Ui.text(self, Ui.cond_b(), r.position.x + 26, y, t, 17, Ui.ACCENT, 0, 0.0)
+		else:
+			Ui.text(self, Ui.sans(), r.position.x + 26, y, t, 19, Ui.TEXT2, 0, 0.0)
+		y += 34
 
 # ---------------------------------------------------------------- the talents over the title
 
@@ -451,6 +631,8 @@ func _main_sub(label: String) -> String:
 			return "Das Talentnetz jeder Klasse - %d Punkte im Konto" % account.points_total()
 		"Spielstand wechseln":
 			return "Spielstand %d ist geladen" % Saves.slot
+		TEST:
+			return "Bosskampf, freie Szene oder Lauf ab Minute X - nur fuer die Entwicklung"
 	return ""
 
 ## Rows of the main list: the chosen entry tall with its line, the others smaller (title_main_rows).
@@ -496,7 +678,7 @@ func _draw() -> void:
 	if mode == "splash":
 		_splash()
 		return
-	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode == "new_confirm" else 0.0))
+	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else 0.0))
 	match mode:
 		"slots":
 			_slots()
@@ -510,6 +692,8 @@ func _draw() -> void:
 			_settings()
 		"new_confirm":
 			_new_confirm()
+		"test":
+			_test()
 	_note_draw()
 
 ## The world dark to the left where the lists stand (title_scene_draw); screens with cards in the middle veil it evenly.

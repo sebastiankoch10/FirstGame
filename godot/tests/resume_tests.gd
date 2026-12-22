@@ -180,18 +180,22 @@ func test_files() -> void:
 	Saves.delete(2)
 	T.check("resume: a death, a victory or a restart removes it; a deleted save game takes it along (run_resume_delete)", gone and not Saves.run_exists(2))
 
+## The main list without a kept run: MAIN, then the test mode while it is enabled.
+func _plain() -> Array:
+	return TitleMenu.MAIN + ([TitleMenu.TEST] if TestMenu.ENABLED else [])
+
 func test_title() -> void:
 	Saves.select(1)
 	var m := TitleMenu.new()
 	m.audio = Sfx.new()
 	m.audio.muted = true
 	m._go("main", 0)
-	var plain: bool = m.main_list == TitleMenu.MAIN
+	var plain: bool = m.main_list == _plain()
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	s.time = 400.0
 	Saves.write(Saves.RUN, RunSave.capture(s))
 	m._go("main", 0)
-	var first: bool = m.main_list[0] == TitleMenu.RESUME and m.main_list.size() == TitleMenu.MAIN.size() + 1 and m._main_sub(TitleMenu.RESUME).ends_with("Minute 6")
+	var first: bool = m.main_list[0] == TitleMenu.RESUME and m.main_list.size() == _plain().size() + 1 and m._main_sub(TitleMenu.RESUME).ends_with("Minute 6")
 	T.check("resume: Spiel fortsetzen stands first in the main list while a run is kept, with its line (menu_labels main)", plain and first, str(m.main_list))
 	var got := {}
 	m.resume_run.connect(func(d): got.merge(d))
@@ -209,7 +213,7 @@ func test_title() -> void:
 	T.check("resume: Neues Spiel asks first while a run is kept; Zurueck keeps it, Verwerfen drops it and goes on to the class (new_confirm)",
 		asks and back and dropped, "%s %s %s" % [asks, back, dropped])
 	m._go("main", 0)
-	T.check("resume: without a kept run the main list is as before", m.main_list == TitleMenu.MAIN)
+	T.check("resume: without a kept run the main list is as before", m.main_list == _plain())
 	m.tabs.free()
 	m.free()
 	Saves.delete(1)

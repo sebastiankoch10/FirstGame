@@ -6,10 +6,11 @@ extends Node3D
 ## end of that run comes back here.
 ## Options after "--": none for the game. Any option of the game (campaign=, class=, demo, shot= of a picture of the
 ## game ...) starts the game straight away, as before the title. With "title" the title stays, for its pictures:
-## title_mode=splash|slots|main|class|levels|talents|new_confirm, title_sel=N (the marked entry), title_class=1 (the
+## title_mode=splash|slots|main|class|levels|talents|new_confirm|test, title_sel=N (the marked entry), title_class=1 (the
 ## Arkanistin), title_confirm (the marked slot asks "WIRKLICH?"), title_fill (three save games for pictures in a folder
 ## of their own, never the real ones; slot 1 keeps a run, so the main list begins with Spiel fortsetzen), title_go=<step> (the marked entry is pressed: title_mode=levels title_go=30 starts that
-## level, and shot= then pictures the game), shot=<png> shot_at=<step>, quit_at=<step>, mute, background.
+## level, and shot= then pictures the game), test_set=mode:run,run_minute:12 (values of the test mode, TestMenu.cfg),
+## shot=<png> shot_at=<step>, quit_at=<step>, mute, background.
 
 const PICTURES := "user://_title_pictures/"   # the save games of pictures (title_fill), removed after the picture
 const DRIFT := 38.0               # units the camera wanders about its point
@@ -49,7 +50,13 @@ func _ready() -> void:
 	menu.setup(audio)
 	menu.start_run.connect(_start_run)
 	menu.resume_run.connect(_resume_run)
+	menu.start_test.connect(_start_test)
 	layer.add_child(menu)
+	if opt.has("test_set"):               # pictures of the test mode: its values
+		for pr in String(opt["test_set"]).split(","):
+			var kv: PackedStringArray = pr.split(":")
+			if kv.size() == 2 and TestMenu.cfg.has(kv[0]):
+				TestMenu.cfg[kv[0]] = int(kv[1]) if kv[1].is_valid_int() else (kv[1] == "true" if kv[1] in ["true", "false"] else kv[1])
 	if opt.has("title_mode"):
 		menu.show_mode(String(opt["title_mode"]), int(opt.get("title_sel", "0")), int(opt.get("title_class", "0")), opt.has("title_confirm"))
 	RenderingServer.frame_post_draw.connect(_after_draw)
@@ -89,6 +96,13 @@ func _process(dt: float) -> void:
 
 func _start_run(klass: String, level: int) -> void:
 	Saves.launch = {"class": klass, "level": level}
+	Saves.from_title = true
+	audio.play("game_start", 0.7)
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+## A test of the test mode (TestMenu.launch): its class, level and options; the game is no real game then (main.gd).
+func _start_test(launch: Dictionary) -> void:
+	Saves.launch = launch
 	Saves.from_title = true
 	audio.play("game_start", 0.7)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")

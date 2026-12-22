@@ -389,13 +389,18 @@ func open_hits(sim, n: int) -> void:
 	rebuild(sim)
 
 ## A test preset (talent_test_preset): stage 1-3 the points of the end of act 1, 2 or 3, 4 every node; test points of
-## the account carry them, a real account is not touched (the account of a test run lives in memory).
-func preset(sim, stage: int) -> void:
+## the account carry them, a real account is not touched (the account of a test run lives in memory). Without `invest`
+## the points stay free for her to spend (the run from minute X: "Selbst verteilen").
+func preset(sim, stage: int, invest: bool = true) -> void:
 	learned = {}
 	tree = 0
 	var want: int = (data()["nodes"].size() - 2 + stages().size()) if stage >= 4 else int(ACT_POINTS[clampi(stage, 1, 3) - 1])
 	sim.account.bonus = maxi(0, want - sim.account.level())
-	bot_invest(sim)
+	if invest:
+		bot_invest(sim)
+	else:
+		changed = true
+		rebuild(sim)
 
 # ---------------------------------------------------------------- keeping it
 func snapshot() -> Dictionary:

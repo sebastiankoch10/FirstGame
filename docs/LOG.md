@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 6 Teil 5a: Testmodus
+- Neu: `godot/scripts/ui/test_menu.gd`, `godot/tests/testmode_tests.gd`.
+- Geändert: `ui/title_menu.gd` (Eintrag und Bildschirm „Testmodus“, Regler, Karte), `title.gd` (`start_test`, `test_set=`), `main.gd` (Optionen des Tests), `sim/bosses.gd` (`test_equip` mit Minute und Zufallsbuild, `difficulty`), `sim/talents.gd` (`preset` ohne Verteilen), `ui/hud.gd`, `tests/resume_tests.gd`, `tests/run_tests.gd`; Doku: Godot-Fassung, Boss-Testmodus, Spielstände & Titelmenü, Roadmap, TA 8, Bugs & Ideen, DECISIONS, HANDOFF.
+- Godot-Logik 1717 PASS, 0 FAIL; `visual-qa` alle PASS; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 6 Teil 4: Lauf fortsetzen
 - Neu: `godot/scripts/sim/run_save.gd`, `godot/tests/resume_tests.gd`.
 - Geändert: `main.gd` (Lauf behalten, alle 20 s schreiben, löschen am Ende), `title.gd`, `ui/title_menu.gd` („Spiel fortsetzen“, Rückfrage), `core/saves.gd`, `sim/places.gd`, `sim/map_events.gd`, `ui/hud.gd`, `tests/run_tests.gd`; Doku: Godot-Fassung, Spielstände & Titelmenü, Speichern & Einstellungen, Karten & Etagen, Roadmap, Technische Architektur, Bugs & Ideen, DECISIONS, HANDOFF.
@@ -143,7 +148,3 @@ updated: 2026-12-22
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 3: Drache Aschenfluegel
 - Neu: `godot/scripts/sim/bosses/boss_dragon.gd` (neun Fähigkeiten aus den Bausteinen, Nahkampf, Wellen, vier Drehbücher), `godot/scripts/view/boss_view.gd`, `shaders/boss_flame|boss_dust|boss_bed.gdshader`, `boss_matter.gdshaderinc`, `godot/tests/dragon_tests.gd` (28 Prüfungen), Figur `godot/assets/figures/dragon.*`, Klänge, `ui/bosscap.png`.
 - Geändert: `bosses.gd` (Berührung, `interject`, Kessel ab sechs, `start_test`), `boss_def.gd`, `shots.gd` (`single`, Lebensdauer, Familien), `population.gd`, `world_view.gd`, `fx.gd`, `hud.gd` (Bossleiste, Phasentitel), `overlay.gd` (Namensleiste), `main.gd` (`boss=`), `tests/tools/godot/import_assets.py` (Posen des Drachen). `visual-qa` gelaufen, Befunde nachgebessert.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 2: Bossrahmen nach K79
-- Neu: `godot/scripts/sim/bosses.gd`, `godot/scripts/sim/bosses/boss_def.gd`, `godot/tests/boss_tests.gd` (33 Prüfungen). Zeitplan, Skalierung, Drehbuch, Namensleiste, Kessel, Luft, Vernichtungsangriff, Neustart nach verlorenem Leben, Tod mit Truhe und Kugel.
-- Geändert: `horde.gd` (`F_BOSS`, `body_r`, `max_r`), Treffertests der Formen und `heavy.gd`, `hero.gd` (`receive` mit `sure`), `hazards.gd` (Schachbrett, Nachbrennen, Schwenk), `sim.gd`, `population.gd` (`hold`), `elements.gd`, `run_tests.gd`.

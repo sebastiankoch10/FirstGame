@@ -1,11 +1,13 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 # Boss-Testmodus
 
 ## Zweck
 Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vier Modi, umschaltbar in der ersten Zeile: Bosskampf, freie Szene, Run ab Minute X, Testraum.
+
+**Godot-Fassung (K81 Paket 6 Teil 5a, 22.12.2026):** Bosskampf, freie Szene und Lauf ab Minute X mit den Regeln und Zahlen dieser Notiz in `godot/scripts/ui/test_menu.gd`; Klassen Samurai, Arkanistin, zufällig; der Bosskampf im Versunkenen Tempel wie `-- boss=`; Talente „automatisch“ im Lauf ab Minute X nach dem Akt der Minute (das Talentnetz K80 hängt am Konto). Der Testraum folgt in Teil 5b. Einzelheiten: [[Godot-Fassung]].
 
 ## Wichtige Dateien
 - `scripts/boss_test_mode`:
