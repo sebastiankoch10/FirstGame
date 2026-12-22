@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 6 Teil 3c: Buffs
+- Neu: `godot/scripts/ui/buffs.gd`, `godot/tests/buff_tests.gd`, `godot/assets/ui/buff_glyph_0…4.png`.
+- Geändert: `ui/hud.gd`, `ui/pause_menu.gd` („Wirkt auf dich“), `tests/run_tests.gd`, `tests/tools/godot/import_assets.py` (Zeichen der Buffs); Doku: Godot-Fassung, Roadmap, Technische Architektur, Bugs & Ideen, DECISIONS, HANDOFF.
+- Godot-Logik 1672 PASS, 0 FAIL; `visual-qa` siehe Godot-Fassung; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 6 Teil 3b: Schadensmesser
 - Neu: `godot/scripts/sim/run_stats.gd`, `godot/scripts/ui/damage_meter.gd`, `godot/tests/meter_tests.gd`.
 - Geändert: `sim/sim.gd`, `sim/horde.gd` (Quelle je Treffer und Brand), `sim/forms/form.gd`, `sim/forms/form_geschoss.gd`, `sim/reactions.gd`, `sim/arcane.gd`, `sim/weapon_elements.gd`, `sim/abilities.gd`, `core/settings.gd` (Taste M), `ui/pause_menu.gd` (Status, Streifen im Reiter Zauber), `ui/hud.gd`, `ui/screens.gd` (Lauf-Ende), `main.gd`, `tests/run_tests.gd`; Doku: Godot-Fassung, Roadmap, Technische Architektur, Bugs & Ideen, DECISIONS, HANDOFF.
@@ -148,6 +153,3 @@ updated: 2026-12-22
 ### 2026-12-21 · Claude · K81 Paket 2 Abschluss: visual-qa, Dampf und Splitter ruhiger
 - `visual-qa` für Paket 2: bis zu 96 Dampffelder leuchteten als Eisfelder über dem halben Bild. Dampf jetzt graue Schwaden ohne Licht (`rx_steam`), Splitter kleines Splittern, „Weniger bei Masse“ für Reaktionen, Ränge einer Fusion nur mit Ton (`godot/scripts/fx/fx_abilities.gd`, `godot/scripts/sim/reactions.gd`).
 - Doku: `Systeme/Godot-Fassung.md`, Bugs & Ideen (Hinweise des Prüfers), Roadmap, HANDOFF.
-
-### 2026-12-21 · Claude · Bossfähigkeiten aus gemeinsamen Bausteinen
-- Auftrag des Nutzers festgehalten in `docs/Design/Technische Architektur.md` 8 (dazu der übrig gebliebene Satz „Pixelbilder, ungefiltert“ nach der Grafikregel ersetzt), Roadmap K81 Zeile 3, `DECISIONS.md`, HANDOFF.

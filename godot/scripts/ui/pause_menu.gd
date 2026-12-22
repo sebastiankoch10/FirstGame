@@ -135,6 +135,15 @@ func status_meter() -> Rect2:
 	var g := status_card()
 	return Rect2(g.position.x + 32.0, g.position.y + 68.0, g.size.x - 64.0, maxf(120.0, AREA.size.y * 0.6 - 68.0))
 
+## Where the signs of "Wirkt auf dich" stand on her card of the status tab (buff_menu_draw), below her values.
+func buff_area() -> Rect2:
+	return Rect2(AREA.position.x + 36.0, AREA.position.y + 664.0, 420.0 - 72.0, AREA.size.y - 664.0 - 16.0)
+
+## The signs there with their places ([entry, rect]).
+func buff_signs() -> Array:
+	var B := buff_area()
+	return Buffs.menu_layout(Buffs.list(sim), B.position.x, B.position.y, B.size.x)
+
 func option_rect(i: int) -> Rect2:
 	return Rect2(AREA.position.x + 32.0, AREA.position.y + 84.0 + i * 58.0, minf(760.0, AREA.size.x * 0.5 - 64.0), 48.0)
 
@@ -297,6 +306,8 @@ func _draw() -> void:
 		OPTIONS:
 			_options()
 	_bar()
+	if tab == STATUS:
+		_buffs()
 
 func _draw_icons(ci: Control) -> void:
 	for it in _icons:
@@ -430,6 +441,25 @@ func _status() -> void:
 		Ui.text(self, Ui.sans_b(), x0 + w, yy, "Erledigt" if done else "%d / %d" % [int(goal["progress"]), int(goal["target"])], 19, GOOD if done else Ui.MUTED, 2, 0.5)
 		yy += 44.0
 	Ui.text(self, Ui.sans(), x0 + 4, yy + 4, "Belohnung je Ziel: +%d Erfahrung" % int(Places.GOAL_XP), 17, Ui.MUTED, 0, 0.5)
+
+## "Wirkt auf dich" under her card (buff_menu_draw, K78): the signs in rows, the hint of the one under the pointer on
+## top of everything (buff_tip_draw).
+func _buffs() -> void:
+	var S := buff_signs()
+	if S.is_empty():
+		return
+	var B := buff_area()
+	_ribbon(B.position.x, B.position.y, B.size.x, "Wirkt auf dich")
+	var mouse := get_local_mouse_position()
+	var hit: Array = []
+	for e in S:
+		var r: Rect2 = e[1]
+		Buffs.draw_sign(self, e[0], r.position.x, r.position.y, r.size.x, 0.0, false)
+		if r.grow(3.0).has_point(mouse):
+			hit = e
+	if not hit.is_empty():
+		var r: Rect2 = hit[1]
+		Buffs.tip_draw(self, hit[0], Vector2(r.position.x, r.end.y + 10.0), Vector2(W, H))
 
 # ---------------------------------------------------------------- Zauber
 

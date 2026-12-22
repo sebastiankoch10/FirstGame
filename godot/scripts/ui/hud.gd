@@ -139,6 +139,7 @@ func _draw() -> void:
 	_time()
 	_boss_bar()
 	_minimap()
+	Buffs.hud_draw(self, sim, MAP_FX - 18.0)   # what works on her, from the minimap to the left (buff_hud_draw, K78)
 	_stage_line()
 	_banner()
 	messages_end = 0.0

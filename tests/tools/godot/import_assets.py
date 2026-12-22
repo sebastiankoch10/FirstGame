@@ -672,9 +672,15 @@ def import_ui():
     # the symbols of the talent net and the class tree (icon_v2_* of the talents, icon_tal_* of the stages)
     net = json.loads((ROOT / "godot" / "data" / "talent_net.json").read_text(encoding="utf-8"))
     tal = {nd["icon"] for nd in net["nodes"] if nd["icon"]} | {st["icon"] for tree in net["trees"].values() for st in tree}
+    tal |= {"215"}   # the buffs Regeneration and Unverwundbar (buff_list: icon_v2_215)
     for key in sorted(tal):
         _, _, frames = sprite_frames(("icon_v2_" if key.isdigit() else "icon_tal_") + key)
         frames[0].save(out / f"tal_{key}.png")
+        n += 1
+    # the signs of the buffs (spr_buff_glyph, K78): 0 Gift, 1 Wurzeln, 2 Verlangsamt, 3 Brennen, 4 Markierung
+    _, _, frames = sprite_frames("spr_buff_glyph")
+    for i, im in enumerate(frames):
+        im.save(out / f"buff_glyph_{i}.png")
         n += 1
     fonts = OUT / "fonts"
     fonts.mkdir(parents=True, exist_ok=True)
