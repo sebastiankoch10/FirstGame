@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 5 Teil 6: Wetter und Luft
+- Neu: `godot/scripts/fx/atmos.gd`, `godot/scripts/view/atmos_view.gd`, `godot/shaders/atmos_mote.gdshader`, `godot/tests/atmos_tests.gd`.
+- Geändert: `world_view.gd` (`atmos`), `main.gd` (Luft steht mit dem Spiel), `run_tests.gd`.
+- Godot-Tests 1595 PASS, 0 FAIL, Import PASS; `visual-qa` mit Befunden (Glühwürmchen zu groß, ihr Licht bei Tag zu stark), behoben; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 5 Teil 5: Erzeugte Karten und Etagen
 - Neu: `godot/scripts/sim/map_gen.gd`, `godot/scripts/sim/map_events.gd`, `godot/tests/gen_tests.gd`; `kit` in den vier `godot/assets/world/*/stage.json` (`tests/tools/godot/import_assets.py world`).
 - Geändert: `units.gd` (`U.size`), `world_map.gd` (`from_data`, `remove_circles`), `sim.gd` (Etagen), `places.gd`, `elements.gd`, `pickups.gd`, `progress.gd`, `bosses.gd`, `population.gd`, `horde.gd`, `nav.gd`, `course.gd`, `shots.gd`, `bot.gd`; Bild: `world_view.gd`, `stage_builder.gd`, `shaders/ground.gdshader`, `fx.gd`, `fx_kit.gd`; Oberfläche: `hud.gd`, `overlay.gd`, `screens.gd`, `map_land.gd`, `map_window.gd`; `main.gd`, `run_tests.gd`, `map_tests.gd` (`U.size`).
@@ -141,7 +146,3 @@ updated: 2026-12-22
 ### 2026-12-21 · Claude · Grafikregel: alle Figuren in Bildschirmauflösung im Pixel-Look
 - Neue Regel des Nutzers in `docs/Design/Visuelles Leitbild & Animation.md` 4.6 und `Leitbild.md` G8; alte Sätze gestrichen in `AGENTS.md`, `Klassen.md`, `Assets & Pipeline.md`, `Fähigkeiten, VFX & Audio.md`, `Kampf & Begegnungen.md`, `Systeme/Welt 3D.md`, `Systeme/Godot-Fassung.md`, `.claude/agents/visual-qa.md`, `.codex/agents/visual-qa.toml`, HANDOFF, Bugs & Ideen, DECISIONS.
 - Roadmap K81: Teil 2a „Samurai neu gezeichnet“ nach Paket 2.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 19: eigene Wahlränge der passiven Fähigkeiten
-- `godot/scripts/sim/forms/form_schild.gd` (Splitterschild, Lebensschild, Bollwerk), `form_aura.gd` (Frosthauch), `form_begleiter.gd` (Hirschgeist, Lichtfee, Moosgolem, zweites Wesen `twin`), `form_schritt.gd` (Geisterschritt), `form_wall.gd` (Dornenwall), `form.gd` (`_own_pv`, Geschoss mit Schaden), `fields.gd` (Lichtkreis, Erdriss, Fallstart).
-- `horde.gd` (`weak_until`, Konter), `heavy.gd` (`add_charge`), `abilities.gd` (`counter_until`, Reihenfolge Lichtschild vor Schild, Geschosse), `shots.gd`; Tests `choice_tests.gd`, `passive_tests.gd`: Godot-Logik 634 PASS.

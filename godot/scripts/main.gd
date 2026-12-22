@@ -370,6 +370,7 @@ func _process(dt: float) -> void:
 	var hero := sim.hero
 	rig.follow(world.boss_view.focus(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt), dt)
 	world.clear_round_hero(rig.cam)
+	world.atmos.frame(0.0 if sim.paused() or screens.paused else dt, rig)   # the air stands with the game
 	fx.frame(dt)
 	hud.visible = not opt.has("nohud") and not screens.talent_open   # the talent window fills the screen
 	if _testing:

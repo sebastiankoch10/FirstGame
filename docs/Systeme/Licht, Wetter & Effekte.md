@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 # Licht, Wetter & Effekte
 
@@ -8,6 +8,7 @@ updated: 2026-12-20
 Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- und Angriffspartikel. Seit 26.11. abends Grafik-Overhaul auf HD-2D-Maßstab ([[Visuelles Leitbild & Animation]] 7).
 
 ## Wichtige Dateien
+- **Godot-Fassung (K81 Paket 5 Teil 6, 22.12.2026):** Wetter und Luft der 3D-Level (`weather_step`, `atmos_*`) sind in Godot `godot/scripts/fx/atmos.gd` und `godot/scripts/view/atmos_view.gd` ([[Godot-Fassung]]).
 - **Reaktionsnachtrag (05.12., eingebaut 05.12.):** `FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/NACHTRAG.md`: Wolkenschlag mit Wolken- und Einschlagskontakt (`rx_strike`), Boss-Zündung und die größeren Gabenfassungen für Dampf, Magma und Schneesturm ([[Zauber & Passiva]]). `tech_fx_add` kennt dafür `mx` (um den Ansatz gespiegelt) und `flip` (aus: gedreht, wie es ist). Die drei Welteffekte stehen bei [[Welt 3D]].
 - **Licht im 3D-Level (05.12.):** `atmosphere_draw` baut dieselbe Lichtkarte wie im Wald. Ihre Quellen nennt `w3_lights` (im Versunkenen Tempel Feuerschalen, Kerzen, Laterne, Korallen, Blüten; im Tempel die Lichter seines Bausatzes; im Wald seit 06.12. die Lichter seines Bausatzes), dazu Held, Zauber und Blitze wie überall. Die Karte beleuchtet die Pixel-Ebene (nur Farbe, die Deckung bleibt) und geht über `w3_lm_set` an die Shader der 3D-Welt; Regen, Dunst (`atmos_haze_draw`), Wetter und die 2D-Nachbearbeitung (`fx_post_world`) laufen dort nicht. `weather` gibt als Umgebungsfarbe die Nacht der 3D-Level. Seit 09.12. (2D-Wald entfernt) gibt es kein `weather_2d`, kein `weather_draw` (Regen, Blätter, Schleier) und keine leuchtende Flora (`atmos_flora_draw`) mehr; die 2D-Nachbearbeitung (`fx_post_world`, `sh_fx_*`) wird nicht mehr gezeichnet, ihr Code bleibt bis zum Aufräumen ([[Bugs & Ideen]]).
 - **Mischmodi auf der Pixel-Ebene (05.12.):** Jeder Aufruf von `gpu_set_blendmode` läuft über `w3_blendmode` (Makro in `scripts/world3d`). Solange die Pixel-Ebene des 3D-Levels gezeichnet wird, behält normales Mischen die echte Deckung im Alpha und Addieren lässt das Alpha stehen; überall sonst ändert sich nichts.
