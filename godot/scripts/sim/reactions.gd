@@ -242,6 +242,37 @@ func offers(ab: Abilities) -> Array:
 				out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": k, "el": es, "el2": int(we)})
 	return out
 
+## The name of a fusion wherever it is shown (user 22.12.2026): its two abilities, not its reaction, which also goes off
+## without a fusion ("Feuerball + Hagelschlag").
+static func fusion_name(id: int, partner_id: int) -> String:
+	return "%s + %s" % [AbilityData.title(id), AbilityData.title(partner_id)]
+
+static func name_of(f: Form) -> String:
+	return f.title() if f.fused == 0 else fusion_name(f.id, f.fused)
+
+## What a fusion brings (take, hit): one place for both, each on its own clock, the second place free, and every hit of
+## either sets the reaction off without a state left before.
+func fusion_text(sim, k: String) -> String:
+	return ("Beide Zauber teilen sich einen Platz und wirken weiter wie bisher, jeder in seinem eigenen Takt. Der zweite Platz wird frei.\n"
+		+ "Jeder ihrer Treffer zuendet die Reaktion sofort, hoechstens alle %s s je Gegner.") % ("%.1f" % fus_gap(sim, k)).replace(".", ",")
+
+## What the ranks of a fusion raise, as rows [label, at rank a, at rank b]: the damage of its reaction (fus_factor).
+func fusion_rows(sim, k: String, a: int, b: int) -> Array:
+	var C := AbilityData.choice_cfg()
+	var more: float = C["fus_dmg"] if fus_on(sim, k, "x_dmg") else 1.0
+	var at := func(rk: int) -> String: return "+%d %%" % roundi(((1.0 + C["fus_rank"] * (maxi(1, rk) - 1)) * more - 1.0) * 100.0)
+	return [["Schaden der Reaktion", at.call(a), at.call(b)]]
+
+## The changes of its choice ranks up to rank rk: ["Rang 3: Ausbreitung", ...].
+func fusion_picks(sim, k: String, rk: int) -> Array:
+	var out: Array = []
+	var picks: Dictionary = sim.abilities.picks.get("x" + k, {})
+	for r in [3, 6, 9]:
+		if rk >= r:
+			var row: Array = _data()["fusion"][k]["rows"][int(r / 3.0) - 1]
+			out.append("Rang %d: %s" % [r, row[4] if picks.get(r, "") == "b" else row[1]])
+	return out
+
 ## The next rank of each fusion as a card (fmc_fusion_offers); it counts as an upgrade.
 func rank_offers(ab: Abilities) -> Array:
 	var out: Array = []
@@ -252,7 +283,8 @@ func rank_offers(ab: Abilities) -> Array:
 		out.append({"type": "fusionrank", "id": f.id, "level": maxi(1, f.frank), "active": true, "fa": f.id, "fb": p.id, "key": key(f.el, p.el)})
 	return out
 
-## The card of a fusion offer (spell_choice_card: "fusion" and "fusionrank") or of a gift ("duo").
+## The card of a fusion offer (spell_choice_card: "fusion" and "fusionrank") or of a gift ("duo"). Unlike GameMaker a
+## fusion is named after its abilities and says what it brings; its reaction stands small below ("reaction").
 func card(sim, o: Dictionary) -> Dictionary:
 	if o["type"] == "duo":
 		var Pg := pair(int(o["el"]), int(o["el2"]))
@@ -266,33 +298,23 @@ func card(sim, o: Dictionary) -> Dictionary:
 	var ea := fa.el if fa != null else -1
 	var eb := fb.el if fb != null else -1
 	var P := pair(ea, eb)
-	var c := {"id": o["id"], "type": o["type"], "key": o["key"], "fa": o["fa"], "fb": o["fb"], "title": P.get("name", "Fusion"), "kind": "Fusion",
+	var c := {"id": o["id"], "type": o["type"], "key": o["key"], "fa": o["fa"], "fb": o["fb"], "title": fusion_name(o["fa"], o["fb"]), "kind": "Fusion",
+		"reaction": {"name": P.get("name", ""), "text": P.get("text", "")},
 		"element": "%s + %s" % [AbilityData.element_name(ea), AbilityData.element_name(eb)], "el": ea, "el2": eb,
 		"form": fa.key if fa != null else "", "form2": fb.key if fb != null else "", "active": true, "rows": []}
 	if o["type"] == "fusion":
 		c["rank"] = 1
 		c["new"] = true
-		c["text"] = "%s\n\nAus %s und %s." % [P.get("text", ""), AbilityData.title(o["fa"]), AbilityData.title(o["fb"])]
+		c["text"] = fusion_text(sim, o["key"])
 		return c
 	var rk: int = o["level"]
 	c["rank"] = rk + 1
 	c["new"] = false
-	c["text"] = _rank_text(sim, o["key"], rk, P)
+	c["text"] = "\n".join(["Dieser Rang macht nur die Reaktion staerker. Die beiden Zauber bleiben, wie sie sind."] + fusion_picks(sim, o["key"], rk))
+	c["rows"] = fusion_rows(sim, o["key"], rk, rk + 1)
 	if AbilityData.choice_rank(rk + 1):
 		c["variants"] = true
 	return c
-
-## The text of a rank card of a fusion (fmc_fusion_card_text): its reaction, what a rank gives, the choices made.
-func _rank_text(sim, k: String, rk: int, P: Dictionary) -> String:
-	var s: String = P.get("text", "") + "\n\nJeder Rang macht die Reaktion 8 % staerker. Auf Rang 3, 6 und 9 waehlst du eine von zwei Veraenderungen."
-	var rows: Array = _data()["fusion"][k]["rows"]
-	var picks: Dictionary = sim.abilities.picks.get("x" + k, {})
-	for r in [3, 6, 9]:
-		if rk < r:
-			break
-		var row: Array = rows[int(r / 3.0) - 1]
-		s += "\nRang %d: %s" % [r, row[4] if picks.get(r, "") == "b" else row[1]]
-	return s
 
 ## The two cards of the choice rank a rank card of a fusion leads to.
 func variant_cards(sim, c: Dictionary) -> Array:
@@ -306,7 +328,8 @@ func variant_cards(sim, c: Dictionary) -> Array:
 		v["text"] = row[k * 3 + 2]
 		v["variant"] = "a" if k == 0 else "b"
 		v["vkey"] = row[k * 3]
-		v["owner"] = "Fusion " + String(c["title"])
+		v["owner"] = String(c["title"])
+		v["rows"] = []
 		v["other"] = row[(1 - k) * 3 + 1]
 		out.append(v)
 	return out
@@ -328,7 +351,7 @@ func take(sim, o: Dictionary) -> bool:
 	keep.fused = p.id
 	keep.frank = 1
 	fused.append(p)
-	sim.emit({"t": "rx_fusion", "title": pair(keep.el, p.el).get("name", "Fusion"), "el": keep.el, "el2": p.el, "rank": 1, "x": sim.hero.x, "y": sim.hero.y})
+	sim.emit({"t": "rx_fusion", "title": name_of(keep), "el": keep.el, "el2": p.el, "rank": 1, "x": sim.hero.x, "y": sim.hero.y})
 	return true
 
 ## A gift was taken (rx_take "duo"): the reactions of its pair do a quarter more for the rest of the run.
@@ -347,7 +370,7 @@ func rank_up(sim, c: Dictionary) -> bool:
 		if not sim.abilities.picks.has(k):
 			sim.abilities.picks[k] = {}
 		sim.abilities.picks[k][int(c["rank"])] = c["variant"]
-	sim.emit({"t": "rx_fusion", "title": c["title"] if not c.has("variant") else String(c["owner"]).trim_prefix("Fusion "), "el": e.el,
+	sim.emit({"t": "rx_fusion", "title": name_of(e), "el": e.el,
 		"el2": partner(e).el, "rank": e.frank, "x": sim.hero.x, "y": sim.hero.y})
 	return true
 

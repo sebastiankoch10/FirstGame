@@ -581,7 +581,10 @@ func _spells() -> void:
 			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
 			continue
 		_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
-		Ui.text(self, Ui.sans_b(), r.position.x + 50, r.position.y + 13, _name(f), 18, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.5)
+		var nm := Reactions.name_of(f)
+		var nw := r.size.x - 50.0 - (28.0 if f.fused == 0 else 50.0)
+		var ns := Ui.fit_size(Ui.sans_b(), nm, 18, nw, 13)
+		Ui.text(self, Ui.sans_b(), r.position.x + 50, r.position.y + 13, DamageMeter.fit(Ui.sans_b(), nm, nw, ns), ns, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.5)
 		var rk := f.frank if f.fused != 0 else f.rank
 		for p in 9:
 			draw_circle(Vector2(r.position.x + 54 + p * 11, r.position.y + 32), 3.0, (Ui.GOLD_HI if on else Ui.ACCENT) if p < rk else TRACK)
@@ -596,15 +599,8 @@ func _spells() -> void:
 	_detail(D, rows[spell_sel])
 	_element_window(Rect2(G["ex"], AREA.position.y, G["ew"], AREA.size.y))
 
-func _name(f: Form) -> String:
-	if f.fused != 0:
-		var P := Reactions.pair(f.el, AbilityData.element_of(f.fused))
-		if not P.is_empty():
-			return String(P["name"])
-	return f.title()
-
 ## The detail of the chosen place (mv3_spells_draw): symbol, name, kind, rank and element, its text, the values of its
-## rank, the choices taken and what the next rank brings; a fusion shows its reaction and where it came from.
+## rank, the choices taken and what the next rank brings; a fusion says what it brings and, small, its reaction.
 func _detail(D: Rect2, row: Dictionary) -> void:
 	var f: Form = row["f"]
 	var x := D.position.x + 28.0
@@ -618,7 +614,8 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	_icons.append([Ui.ability_icon(f.id), frame.grow(-6.0)])
 	var fusion := f.fused != 0
 	var rk := f.frank if fusion else f.rank
-	Ui.text(self, Ui.serif_b(), x + 96, D.position.y + 46, _name(f), 28, Ui.TEXT, 0, 0.6)
+	var nm := Reactions.name_of(f)
+	Ui.text(self, Ui.serif_b(), x + 96, D.position.y + 46, nm, Ui.fit_size(Ui.serif_b(), nm, 28, tw - 96.0, 14), Ui.TEXT, 0, 0.6)
 	var el2 := AbilityData.element_of(f.fused) if fusion else -1
 	var kind := "Fusion" if fusion else ("Aktiv" if row["group"] == 0 else "Passiv")
 	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(el2) if fusion else "")
@@ -629,20 +626,26 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	draw_line(Vector2(x, y), Vector2(D.end.x - 28, y), Color(Ui.MUTED, 0.4), 1.0)
 	y += 18.0
 	var text := AbilityData.text(f.id)
-	if fusion:
-		var P := Reactions.pair(f.el, el2)
-		text = "%s\n\nAus %s und %s." % [P.get("text", ""), f.title(), AbilityData.title(f.fused)]
+	var fk := Reactions.key(f.el, el2) if fusion and not Reactions.pair(f.el, el2).is_empty() else ""
+	if fk != "":
+		text = sim.reactions.fusion_text(sim, fk)
 	y = _para(x, y, text, tw, 18, Ui.TEXT2) + 16.0
+	if fk != "":
+		var P := Reactions.pair(f.el, el2)
+		var zw := Ui.text(self, Ui.sans(), x, y + 2.0, "Zuendet:", 16, Ui.MUTED, 0, 0.4)
+		Ui.text(self, Ui.sans_b(), x + zw + 6.0, y + 2.0, P["name"], 16, Ui.TEXT2, 0, 0.4)
+		y = _para(x, y + 14.0, P["text"], tw, 16, Ui.MUTED) + 16.0
+	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b) if not fusion else (sim.reactions.fusion_rows(sim, fk, a, b) if fk != "" else [])
 	var lim := D.end.y - 150.0          # the strip of this run stands below it
-	if not fusion:
+	if not fusion or fk != "":
 		_ribbon(x, y, minf(260.0, tw), "Werte")
 		y += 44.0
-		for v in f.rows(sim.hero.power, rk, rk):
+		for v in values.call(rk, rk):
 			Ui.text(self, Ui.sans(), x, y, v[0], 18, Ui.MUTED, 0, 0.4)
 			Ui.text(self, Ui.sans_b(), D.end.x - 28, y, v[1], 18, Ui.TEXT, 2, 0.4)
 			y += 28.0
 		y += 10.0
-	var choices: Array = []
+	var choices: Array = sim.reactions.fusion_picks(sim, fk, rk) if fk != "" else []
 	for r in [3, 6, 9]:
 		var t := f.pick_title(r) if not fusion else ""
 		if t != "":
@@ -654,10 +657,10 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 			Ui.text(self, Ui.sans(), x, y, c, 18, Ui.TEXT, 0, 0.4)
 			y += 28.0
 		y += 10.0
-	if not fusion and rk < AbilityData.MAX_RANK and y < lim - 80.0:
+	if (not fusion or fk != "") and rk < AbilityData.MAX_RANK and y < lim - 80.0:
 		_ribbon(x, y, minf(260.0, tw), "Naechste Stufe")
 		y += 44.0
-		for v in f.rows(sim.hero.power, rk, rk + 1):
+		for v in values.call(rk, rk + 1):
 			if v[1] == v[2]:
 				continue
 			Ui.text(self, Ui.sans(), x, y, v[0], 18, Ui.MUTED, 0, 0.4)

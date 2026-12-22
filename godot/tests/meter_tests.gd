@@ -124,7 +124,7 @@ func test_fusion() -> void:
 	b.casts = 2
 	var R: Array = s.stats.rows(s, 0)["rows"]
 	var name: String = R[0]["name"] if R.size() > 0 else ""
-	var one: bool = R.size() == 1 and R[0]["amount"] == 160.0 and (name.begins_with("Fusion: ") or name.contains(" + "))
+	var one: bool = R.size() == 1 and R[0]["amount"] == 160.0 and name == Reactions.name_of(a) and name == "%s + %s" % [a.title(), b.title()]
 	var st := s.stats.of_ability(s, a)
 	T.check("meter: a fusion is one row of both its abilities, the strip of the spells tab counts both (K70, spell_fused_partner)",
 		one and st["damage"] == 160.0 and st["casts"] == 5, "%s %s" % [str(R), str(st)])

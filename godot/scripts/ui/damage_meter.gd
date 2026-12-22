@@ -106,7 +106,8 @@ static func hud_draw(ci: CanvasItem, sim, y0: float = 28.0) -> void:
 		var col := color(row)
 		var v := short(row["dps"])
 		var vw := Ui.text_w(Ui.cond_b(), v, 18)
-		Ui.text(ci, Ui.cond(), x0 + 16, yy + 9, fit(Ui.cond(), String(row["name"]), w - 32 - vw - 14, 18), 18, Color("D6CDB9"), 0, 0.5)
+		var fs := Ui.fit_size(Ui.cond(), String(row["name"]), 18, w - 32 - vw - 14, 15)
+		Ui.text(ci, Ui.cond(), x0 + 16, yy + 9, fit(Ui.cond(), String(row["name"]), w - 32 - vw - 14, fs), fs, Color("D6CDB9"), 0, 0.5)
 		Ui.text(ci, Ui.cond_b(), x0 + w - 16, yy + 9, v, 18, Color("F3EAD8"), 2, 0.5)
 		ci.draw_rect(Rect2(x0 + 16, yy + 21, w - 32, 3), Color(Color("D6A955"), 0.13))
 		var bw := maxf(3.0, (w - 32) * row["amount"] / top)
@@ -193,7 +194,8 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		for k in [2, 1, 0]:
 			Ui.text(ci, Ui.sans(), cx, cy, cols[i][k], 16, Ui.TEXT if k == 0 else Ui.TEXT2, 2, 0.7)
 			cx -= cw[k] + COL_GAP
-		Ui.text(ci, Ui.sans(), bx + 8, cy, fit(Ui.sans(), String(row["name"]), cx - bx - 8.0 - 6.0, 17), 17, Ui.TEXT, 0, 0.7)
+		var fs := Ui.fit_size(Ui.sans(), String(row["name"]), 17, cx - bx - 8.0 - 6.0, 14)
+		Ui.text(ci, Ui.sans(), bx + 8, cy, fit(Ui.sans(), String(row["name"]), cx - bx - 8.0 - 6.0, fs), fs, Ui.TEXT, 0, 0.7)
 	if n > room and room > 0:
 		Ui.text(ci, Ui.sans(), x + w, yy + room * ROW_H + 4, "+%d weitere" % (n - room), 15, Ui.MUTED, 2, 0.3)
 	return yy + mini(n, room) * ROW_H

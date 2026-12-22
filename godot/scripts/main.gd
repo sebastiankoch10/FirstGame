@@ -42,7 +42,8 @@ extends Node3D
 ## review_text=<comment> fills it), pack=N (films of one ability: a group of N skeletons stands pack_dx=U units right of
 ## her, with the strength of the run's minute; pack_refill: a new group when it is gone), nolevelup (no level-up
 ## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
-## roll_every=N (without the bot she rolls every N steps, to and fro). The test mode of the title (TestMenu)
+## roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
+## start as a fusion of rank N, its choices on A). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
@@ -166,6 +167,10 @@ func _ready() -> void:
 			var kv := part.split(":")
 			if kv.size() == 3:
 				sim.abilities.set_pick(int(kv[0]), int(kv[1]), kv[2])
+	if opt.has("fuse") and sim.abilities.active.size() >= 2:
+		var fu: Array = sim.abilities.active
+		if sim.reactions.take(sim, {"fa": fu[0].id, "fb": fu[1].id}):
+			fu[0].frank = clampi(int(opt["fuse"]), 1, AbilityData.MAX_RANK)
 	if opt.has("orbs"):
 		for e in String(opt["orbs"]).split(","):
 			sim.elements.grant(sim, int(e))

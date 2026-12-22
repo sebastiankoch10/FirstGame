@@ -435,7 +435,7 @@ func fuse(sim) -> void:
 		f.frank = AbilityData.MAX_RANK
 		A.picks["x" + k] = {3: "a", 6: "a", 9: "a"}
 		sel.y = A.active.find(f)
-		say("Fusion: %s (Rang 9, Wahl A/A/A)" % String(P.get("name", "")))
+		say("Fusion: %s (Rang 9, Wahl A/A/A)" % Reactions.name_of(f))
 		return
 	say("Kein zweiter aktiver Platz mit einem Element, das mit diesem reagiert")
 

@@ -131,6 +131,12 @@ static func text(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: i
 	ci.draw_string(f, Vector2(px, py), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 	return w
 
+## The largest size from `size` down to `least` at which s is at most w wide (names of two abilities in one line).
+static func fit_size(f: Font, s: String, size: int, w: float, least: int) -> int:
+	while size > least and text_w(f, s, size) > w:
+		size -= 1
+	return size
+
 static func text_w(f: Font, s: String, size: int) -> float:
 	return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 

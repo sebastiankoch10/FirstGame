@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81: Fusionen verständlicher dargestellt
+- Name aus beiden Zaubern überall (`Reactions.name_of`), Text mit dem, was die Fusion bringt, Reaktion klein als „Zuendet: …“: `sim/reactions.gd`, `sim/run_stats.gd`, `sim/test_room.gd`, `ui/screens.gd`, `ui/pause_menu.gd`, `ui/damage_meter.gd`, `ui/hud.gd`, `ui/ui.gd` (`fit_size`), Bild-Option `fuse=N` in `main.gd`; Tests in `reaction_tests.gd`, `meter_tests.gd`.
+- Godot-Tests 1810 PASS, 0 FAIL; Doku PASS; `visual-qa` viermal PASS, danach Reaktionszeile größer und Meldung einheitlich „Fusion: A + B, Rang N“; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81: Pause, „Elemente und Reaktionen“ nur mit aktiven Zaubern
 - `godot/scripts/ui/pause_menu.gd` (`owned`, `reaction_rows`, `line_at`, `_element_window`): Kreis und Linien nur aus aktiven Zaubern, Waffe nur mit goldenem Ring und eigenem Abschnitt, Passive entfallen, Zeilen rücken bei Bedarf zusammen; `godot/tests/pause_tests.gd` mit zehn neuen Prüfungen.
 - Godot-Tests 1800 PASS, 0 FAIL; Doku PASS; `visual-qa` (fünf Bilder, mit und ohne Waffenelement) viermal PASS, Schrift der Waffenreaktionen danach einen Punkt größer; GameMaker-Suiten NOT RUN.
@@ -139,9 +143,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/account.gd` (Kontostufe nach `scripts/savegame`: Erfahrung der Partikel mal 1,6, 1500 + 400 je Stufe, ein Talentpunkt je Stufe, Lauf zählt einmal), `godot/tests/account_tests.gd`.
 - Geändert: `sim.gd` (`LEVEL_XP`, `account`, `end_run` bei Sieg und letztem Tod), `progress.gd`, `hud.gd` und `fx.gd` (Meldung, Klang), `screens.gd` (Kontostufe auf der Abschlusskarte, Karte wächst mit den Zeilen), `main.gd` (`user://account.json`, Boss-Test ohne Konto, `account_xp=`, `end_at=`); Doku: Godot-Fassung, DECISIONS, Roadmap, Technische Architektur, Bugs & Ideen, HANDOFF.
 - Godot-Tests 1277 PASS, 0 FAIL, Import PASS; `visual-qa` ohne Befund zum neuen Block; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81 Paket 4 Teil 2: Ausrüstung; Modellregel geändert
-- Neu: `godot/scripts/sim/gear.gd` (Ausrüstung nach `scripts/equipment` der Vorlage: Plätze, Rucksack 99, Funde der Bosse, Aufheben, Änderungen `tx_*`, Tooltip, Aufbewahrung), `view/gear_view.gd` (Funde am Boden), `ui/gear_window.gd` (Charakterfenster `T`), `tests/gear_tests.gd`; Symbole `eqi_*`, `eq_icons_*` über `import_assets.py`.
-- Geändert: `hero.gd`, `sim.gd` (`refresh_stats`), `ability_data.gd`, `forms/form.gd` (`tune`), `form_kette.gd`, `fields.gd`, `abilities.gd`, `reactions.gd`, `heavy.gd`, `arcane.gd`, `bosses.gd`, `main.gd` (Aufbewahrung je Klasse, F9, `loot=`, `drops=`, `gear_at=`), `screens.gd`, `hud.gd`, `fx.gd`, `world_view.gd`, `run_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, AGENTS (keine Halte mehr).
-- Modellregel des Nutzers (21.12. abends): alles auf Opus 5.5, kein Fable-Test, keine STOPP-Zeile, kein Halt; Fragen in Bugs & Ideen und HANDOFF.
-- Godot-Tests 1252 PASS, 0 FAIL, Import PASS; `visual-qa` gelaufen, nachgebessert (Säule nach Seltenheit, Blitz halb so stark); GameMaker-Suiten NOT RUN.

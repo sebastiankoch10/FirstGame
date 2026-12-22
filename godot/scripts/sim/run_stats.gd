@@ -68,7 +68,7 @@ func row(mode: int, ids: Array, name: String, icon: int, el: int, now: float) ->
 	return {"name": name, "sid": icon, "el": el, "amount": amt, "dps": amt / maxf(1.0, now - maxf(0.0, t0)), "share": 0.0}
 
 ## The rows of page mode, largest first, with the total and the summed rate (dmeter_rows): a fusion is one row of both
-## its abilities, named after its reaction; then the weapon, the discharges, the reactions and every other ability.
+## its abilities, named after both; then the weapon, the discharges, the reactions and every other ability.
 func rows(sim, mode: int) -> Dictionary:
 	var out: Array = []
 	var done := {}
@@ -77,10 +77,7 @@ func rows(sim, mode: int) -> Dictionary:
 	for f: Form in A.active + A.passive:
 		if f.fused == 0:
 			continue
-		var eb := AbilityData.element_of(f.fused)
-		var P := Reactions.pair(f.el, eb) if f.el >= 0 and eb >= 0 and f.el != eb else {}
-		var nm := ("Fusion: " + String(P["name"])) if not P.is_empty() else (f.title() + " + " + AbilityData.title(f.fused))
-		var r := row(mode, [f.id, f.fused], nm, f.id, f.el, now)
+		var r := row(mode, [f.id, f.fused], Reactions.name_of(f), f.id, f.el, now)
 		done[f.id] = true
 		done[f.fused] = true
 		if r["amount"] > 0.0:

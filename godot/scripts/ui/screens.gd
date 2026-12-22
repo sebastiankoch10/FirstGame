@@ -640,19 +640,23 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		pix.items.append([Ui.ability_icon(c["fb"]), Rect2(cx + 2, y + 68, 64, 64)])
 	else:
 		pix.items.append([Ui.ability_icon(c["id"]), Rect2(cx - 64, y + 36, 128, 128)])
-	Ui.text(self, Ui.serif_b(), cx, y + 204, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
+	var lines := title_lines(c["title"])
+	for k in lines.size():
+		Ui.text(self, Ui.serif_b(), cx, y + (204.0 if lines.size() == 1 else 188.0 + k * 25.0), lines[k][0], lines[k][1], Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
 	# chips: kind and element
 	var chips: Array = ["Wahl " + (c["variant"] as String).to_upper(), c["owner"]] if vp else ([c["kind"], c["element"]] if gift else [c["kind"], c["element"], "Aktiv" if c["active"] else "Passiv"])
-	var cw := 0.0
-	for s in chips:
-		cw += Ui.text_w(Ui.cond_b(), (s as String).to_upper(), 16) + 28.0
-	var chx := cx - (cw + 8.0 * (chips.size() - 1)) * 0.5
+	var cs := 16                       # the chips stay in the card: with the names of a fusion they get smaller
+	var cw := chips_w(chips, cs)
+	while cs > 11 and cw > CARD_W - 32.0:
+		cs -= 1
+		cw = chips_w(chips, cs)
+	var chx := cx - cw * 0.5
 	for s in chips:
 		var label := (s as String).to_upper()
-		var w := Ui.text_w(Ui.cond_b(), label, 16) + 28.0
+		var w := Ui.text_w(Ui.cond_b(), label, cs) + cs + 12.0
 		draw_rect(Rect2(chx, y + 232, w, 24), Color(0.12, 0.09, 0.06, 0.95))
 		draw_rect(Rect2(chx, y + 232, w, 24), Color(Ui.BRONZE, 0.9), false, 1.0)
-		Ui.text(self, Ui.cond_b(), chx + w * 0.5, y + 244, label, 16, Ui.element_col(c["el"]) if s == c["element"] else Ui.TEXT2, 1, 0.6)
+		Ui.text(self, Ui.cond_b(), chx + w * 0.5, y + 244, label, cs, Ui.element_col(c["el"]) if s == c["element"] else Ui.TEXT2, 1, 0.6)
 		chx += w + 8.0
 	# nine ranks: the ones held gold, the one this card gives bright
 	var rank: int = c["rank"]
@@ -675,13 +679,16 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		line += "  -  GROSSER SPRUNG"
 	var gold: bool = c["new"] or vp or c.get("variants", false)
 	Ui.text(self, Ui.cond_b(), cx, y + 310, line, 16, Ui.GOLD_HI if gold else Ui.MUTED, 1, 0.6)
-	draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 350), c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, 17 if not vp else 19, 5, Ui.TEXT2 if not vp else Ui.TEXT)
+	var size := 17 if not vp else 19
+	draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 350), c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size, 5 if not c.has("reaction") else 7, Ui.TEXT2 if not vp else Ui.TEXT)
+	var ry := y + 452.0
+	if c.has("reaction"):
+		ry = _card_reaction(r, c, reaction_y(c)) + 26.0
 	if vp:
 		Ui.text(self, Ui.sans(), cx, r.end.y - 96, "Statt: " + c["other"], 16, Ui.MUTED, 1, 0.5)
 	elif c.get("variants", false):
 		Ui.text(self, Ui.sans(), cx, r.end.y - 96, "Danach waehlst du eine von zwei Aenderungen.", 16, Ui.GOLD, 1, 0.5)
 	# values before and after
-	var ry := y + 452.0
 	for row in c["rows"]:
 		Ui.text(self, Ui.sans(), r.position.x + 32, ry, row[0], 17, Ui.MUTED, 0, 0.5)
 		var changed: bool = row[1] != row[2] and not c["new"]
@@ -690,6 +697,42 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 			Ui.text(self, Ui.sans(), r.end.x - 32 - wv - 10, ry, row[1] + "  >", 17, Ui.MUTED, 2, 0.5)
 		ry += 24.0
 	_button(Rect2(r.position.x + 32, r.end.y - 62, CARD_W - 64, 42), "WAEHLEN", "card%d" % index, on)
+
+## The title of a card in one line, as large as it fits, or for the two abilities of a fusion in two: [[text, size], ...].
+static func title_lines(s: String) -> Array:
+	var f := Ui.serif_b()
+	var w := CARD_W - 48.0
+	var one := Ui.fit_size(f, s, 30, w, 22)
+	var k := s.find(" + ")
+	if k < 0 or Ui.text_w(f, s, one) <= w:
+		return [[s, one if k >= 0 else 30]]
+	var a := s.substr(0, k)
+	var b := s.substr(k + 1)
+	var size := mini(Ui.fit_size(f, a, 24, w, 14), Ui.fit_size(f, b, 24, w, 14))
+	return [[a, size], [b, size]]
+
+static func chips_w(chips: Array, size: int) -> float:
+	var w := 8.0 * (chips.size() - 1)
+	for s in chips:
+		w += Ui.text_w(Ui.cond_b(), (s as String).to_upper(), size) + size + 12.0
+	return w
+
+## Where the reaction of a fusion card begins, below its text, counted from the top of the card.
+static func reaction_y(c: Dictionary) -> float:
+	var size := 17 if not c.has("variant") else 19
+	var f := Ui.sans()
+	return 350.0 - f.get_ascent(size) + f.get_multiline_string_size(c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size).y + 10.0
+
+## The reaction of a fusion, small: "Zuendet: Dampf" with its short effect. Returns the middle of its last line.
+func _card_reaction(r: Rect2, c: Dictionary, dy: float) -> float:
+	var x := r.position.x + 32.0
+	var y := r.position.y + dy
+	draw_rect(Rect2(x, y, CARD_W - 64.0, 1.0), Color(Ui.GOLD_LO, 0.35))
+	var w := Ui.text(self, Ui.sans(), x, y + 14.0, "Zuendet:", 16, Ui.MUTED, 0, 0.5)
+	Ui.text(self, Ui.sans_b(), x + w + 6.0, y + 14.0, c["reaction"]["name"], 16, Ui.TEXT, 0, 0.5)
+	var t: String = c["reaction"]["text"]
+	Ui.text(self, Ui.sans(), x, y + 34.0, t, Ui.fit_size(Ui.sans(), t, 16, CARD_W - 64.0, 12), Ui.TEXT2, 0, 0.5)
+	return y + 34.0
 
 func _life() -> void:
 	var r := Rect2(W * 0.5 - 330, 340, 660, 330)
@@ -729,7 +772,9 @@ func _end() -> void:
 	var y := r.position.y + 200.0
 	for row in rows:
 		Ui.text(self, Ui.sans(), r.position.x + 150, y, row[0], 20, Ui.MUTED, 0, 0.5)
-		Ui.text(self, Ui.serif_b(), r.end.x - 150, y, row[1], 20, Ui.TEXT, 2, 0.5)
+		var room := r.size.x - 300.0 - Ui.text_w(Ui.sans(), row[0], 20) - 16.0       # names of fusions are long
+		var vs := Ui.fit_size(Ui.serif_b(), row[1], 20, room, 13)
+		Ui.text(self, Ui.serif_b(), r.end.x - 150, y, DamageMeter.fit(Ui.serif_b(), row[1], room, vs), vs, Ui.TEXT, 2, 0.5)
 		draw_line(Vector2(r.position.x + 150, y + 15), Vector2(r.end.x - 150, y + 15), Color(Ui.GOLD_LO, 0.25), 1.0)
 		y += 31.0
 	if shows_account:
@@ -782,7 +827,7 @@ func _account(box: Rect2) -> void:
 func _build_line(list: Array) -> String:
 	var parts: Array = []
 	for f in list:
-		parts.append("%s %d" % [f.title(), f.rank])
+		parts.append("%s %d" % [Reactions.name_of(f), f.rank if f.fused == 0 else f.frank])
 	return "keine" if parts.is_empty() else ", ".join(parts)
 
 func _element() -> void:

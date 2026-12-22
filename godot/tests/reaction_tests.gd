@@ -24,6 +24,7 @@ func run_all(runner) -> void:
 	test_in_play()
 	test_fusion_offer()
 	test_fusion_take()
+	test_fusion_names()
 	test_fusion_ranks()
 
 ## An ability of the form Geschoss in element el (its Fassung): what the tests hit with.
@@ -311,7 +312,9 @@ func test_fusion_offer() -> void:
 			has = true
 	T.check("fusion: a possible fusion always takes a card of the level-up", has)
 	var c := s.abilities.card(s, o[0])
-	T.check("fusion: its card carries the name of its reaction and both abilities", c["title"] == "Dampf" and c["new"] and c.has("form2") and String(c["text"]).contains("Aus "))
+	T.check("fusion: its card is named after its two abilities and says what it brings (user 22.12.2026)", c["title"] == "Feuerball + Frostnova" and c["new"] and c.has("form2")
+		and String(c["text"]).contains("teilen sich einen Platz") and String(c["text"]).contains("Der zweite Platz wird frei") and String(c["text"]).contains("alle 1,5 s"), str(c["text"]))
+	T.check("fusion: its reaction stands only in the small line", c["reaction"] == {"name": "Dampf", "text": "Wolke, bremst und schadet."} and not String(c["text"]).contains("Dampf"))
 
 func test_fusion_take() -> void:
 	var s: Sim = T.quiet()
@@ -333,6 +336,57 @@ func test_fusion_take() -> void:
 	s.abilities.enabled = true
 	T.run(s, 400)
 	T.check("fusion: the partner goes on casting on its own clock", p.casts > casts)
+
+## One name everywhere, and even the longest names stay in the card.
+func test_fusion_names() -> void:
+	var s: Sim = T.quiet()
+	_nine(s, [101, 104])
+	s.take_events()
+	s.reactions.take(s, s.reactions.offers(s.abilities)[0])
+	var want := "Feuerball + Frostnova"
+	var e: Array = T.events(s, "rx_fusion")
+	T.check("fusion: the message of the HUD names both abilities", e.size() == 1 and e[0]["title"] == want and e[0]["rank"] == 1, str(e))
+	var c := s.abilities.card(s, s.reactions.rank_offers(s.abilities)[0])
+	T.check("fusion: a rank card says that only the reaction grows, by 8 % a rank", c["title"] == want and c["reaction"]["name"] == "Dampf" and c["rows"] == [["Schaden der Reaktion", "+0 %", "+8 %"]]
+		and String(c["text"]).begins_with("Dieser Rang macht nur die Reaktion staerker."), str(c))
+	s.take_events()
+	s.reactions.rank_up(s, c)
+	e = T.events(s, "rx_fusion")
+	T.check("fusion: the message of a rank too", e.size() == 1 and e[0]["title"] == want and e[0]["rank"] == 2, str(e))
+	var c3 := s.abilities.card(s, s.reactions.rank_offers(s.abilities)[0])
+	var v: Array = s.reactions.variant_cards(s, c3)
+	T.check("fusion: the two cards of a choice rank belong to both abilities", v[0]["owner"] == want and v[1]["owner"] == want and v[0]["rows"] == [] and v[0]["reaction"]["name"] == "Dampf")
+	v[1]["type"] = "fusionrank"
+	s.reactions.rank_up(s, v[1])
+	T.check("fusion: with Verdichtung the shown damage counts its 40 % (as fus_factor)", s.reactions.fusion_rows(s, "0_1", 3, 4) == [["Schaden der Reaktion", "+62 %", "+74 %"]]
+		and T.near(s.reactions.fus_factor(s, "0_1"), 1.624), str(s.reactions.fusion_rows(s, "0_1", 3, 4)))
+	T.check("fusion: the choices taken are listed", s.reactions.fusion_picks(s, "0_1", 3) == ["Rang 3: Verdichtung"])
+	s.reactions.entry(s, "0_1").frank = 6
+	s.abilities.picks["x0_1"][6] = "b"
+	T.check("fusion: with Takt the text names 0,9 s", s.reactions.fusion_text(s, "0_1").contains("alle 0,9 s"), s.reactions.fusion_text(s, "0_1"))
+	var ids: Array = AbilityData.data()["catalog"].keys().filter(func(k): return AbilityData.is_active(int(k))).map(func(k): return int(k))
+	var bad: Array = []
+	for a in ids:
+		for b in ids:
+			if AbilityData.form_of(a) == AbilityData.form_of(b) or Reactions.pair(AbilityData.element_of(a), AbilityData.element_of(b)).is_empty():
+				continue
+			var name := Reactions.fusion_name(a, b)
+			var L: Array = Screens.title_lines(name)
+			for l in L:
+				if Ui.text_w(Ui.serif_b(), l[0], l[1]) > Screens.CARD_W - 40.0:
+					bad.append(name)
+			if " ".join(L.map(func(l): return l[0])) != name or Screens.chips_w(["Wahl A", name], 11) > Screens.CARD_W - 16.0:
+				bad.append(name + "!")
+	T.check("fusion: the names of all %d active abilities in pairs fit the title and the chips of a card" % ids.size(), ids.size() == 80 and bad.is_empty(), "%d, %s" % [bad.size(), str(bad.slice(0, 4))])
+	# text, reaction and value of every card end above the button (62 from its foot), those with a hint above that
+	var low: Array = []
+	for k in Reactions._data()["fusion"]:
+		for r in [3, 6, 9]:
+			for card in s.reactions.variant_cards(s, {"key": k, "rank": r, "title": want, "rows": [], "reaction": Reactions._data()["pairs"][k]}):
+				if Screens.reaction_y(card) + 34.0 + 9.0 > Screens.CARD_H - 96.0 - 9.0:
+					low.append([k, r, card["title"]])
+	c["text"] = "\n".join(["Dieser Rang macht nur die Reaktion staerker. Die beiden Zauber bleiben, wie sie sind.", "Rang 3: X", "Rang 6: X"])
+	T.check("fusion: the reaction line of every choice card stays above its last line", low.is_empty() and Screens.reaction_y(c) + 34.0 + 26.0 + 9.0 <= Screens.CARD_H - 96.0 - 8.0, "%s %f" % [str(low.slice(0, 4)), Screens.reaction_y(c)])
 
 func test_fusion_ranks() -> void:
 	var s: Sim = T.quiet()

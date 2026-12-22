@@ -89,7 +89,7 @@ func handle(e: Dictionary) -> void:
 		"ab_learn":
 			toast(("Neu: %s" % e["title"]) if e["new"] else ("%s Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
 		"rx_fusion":
-			toast(("Fusion: %s" % e["title"]) if int(e["rank"]) <= 1 else ("Fusion %s Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
+			toast(("Fusion: %s" % e["title"]) if int(e["rank"]) <= 1 else ("Fusion: %s, Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
 		"orb_grant":
 			toast("Elementkugel: %s" % e["name"], Ui.element_col(e["el"]))
 		"gear_get":
