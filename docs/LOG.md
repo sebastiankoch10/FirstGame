@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 7 Teil 6: Aufräumen
+- Vier Funktionen ohne Aufrufer entfernt: `sim/horde.gd` (`has_trait`), `sim/talents.gd` (`open_hits`), `sim/world_map.gd` (`line_free`, `_seg_box`), `sim/bosses/boss_dragon.gd` (`mouth_height`).
+- Überholte Punkte gestrichen: `docs/Bugs & Ideen.md` (K81-Einträge nach Paket 1 und 2, Karte, Fundorte, Talentnetz, Kontostufe), `docs/Systeme/Godot-Fassung.md` („Noch nicht gebaut“), Roadmap Zeile 7 gebaut. Neu offen: Schriften des HUD (Barlow statt Alegreya Sans).
+- Godot-Tests 1789 PASS, 0 FAIL; Doku PASS; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 7 Teil 5: Feinschliff
 - Symbole der Fähigkeiten ohne Form wie in der Vorlage: `tests/tools/godot/import_assets.py` (`icon_ab_301/309/312.png`), `ui/ui.gd` (`ability_icon` mit Nummer), Aufrufer in `buffs`, `damage_meter`, `hud`, `pause_menu`, `screens`, `test_room_ui`.
 - Keine Meldungen mehr beim Start und Beenden: `ui/title_menu.gd` (Maus erst im Baum, Reiter als Kind ab Anfang), `title.gd` (Welt und Kamera erst beim Aufbau, Ton und Menü frei), `view/world_view.gd` (Fuchs nur für die Arkanistin), `main.gd` (Testraum-Oberfläche nur mit `room=`).
@@ -141,8 +146,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/bosses/boss_mini.gd` (gemeinsamer Rahmen: Reihenfolge im Kreis, Phasenwechsel bei halbem Leben, Gehen, Einholung aus der Ferne), `boss_sentinel.gd` (Waldwächter, Minute 5), `boss_warden.gd` (Runenwächter, Minute 15), `boss_thornkeeper.gd` (Dornenhüter, Minute 25), `godot/tests/mini_tests.gd`, Figuren `godot/assets/figures/sentinel.*`, `warden.*`, `thornkeeper.*` (feiner Golem der Vorlage in der Palette jedes Minibosses).
 - Geändert: `bosses.gd` (im Zeitplan, Leben über `BossDef.life`), `boss_def.gd`, `shots.gd` (`drop_own`), `boss_view.gd` (Körper Blitz, Wurf, Bahn; heller Warnrand der Dornen), `fx.gd` (Licht und Klang der Minibosse; Freigabe der Maskenprozession spielte das Feuer des Drachen), `import_assets.py`, `run_tests.gd`, `boss_tests.gd`, `behemoth_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
 - `visual-qa` gelaufen, nachgebessert (Bahn des Sturmlaufs füllt sich, Warnung des Dornenkäfigs mit Rand, Ziel des Feuerwurfs warm gefüllt); Rest in [[Bugs & Ideen]]. Godot-Tests siehe HANDOFF, Import PASS; GameMaker-Suiten NOT RUN.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 11: Maskenprozession
-- Neu: `godot/scripts/sim/bosses/boss_masks.gd` (leerer Mantel mit drei Masken, Trauerzug, Goldurteil, Klageschrei, Totenlied, Thronsaal, Echo, Klageband, Richterspruch, Dreiklang, vier Phasen, Totenmesse), `godot/tests/masks_tests.gd`, Figuren `godot/assets/figures/masks.*`, `masks_parts.*` (Pixelbilder der Vorlage, Zwischenfigur).
-- Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `shots.gd` (`FAM_DIRGE`), `boss_view.gd` (Masken über dem Mantel nach der führenden Stimme, Farbreihen Trauer und Maskengold, fallende Masken ohne Drehung, gefüllter Zielkreis `fill`, Farbe und Stärke der Säume `hem`), `world_view.gd`, `fx.gd`, `import_assets.py`, `run_tests.gd`, `ash_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
-- `visual-qa` gelaufen, nachgebessert (Tränen mit gefülltem Zielkreis, kräftigere rosa Säume der Klageringe, eigene karminrote Geschosse). Godot-Tests siehe HANDOFF, Import PASS; GameMaker-Suiten NOT RUN.

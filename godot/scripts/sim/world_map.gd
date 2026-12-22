@@ -292,33 +292,3 @@ func blocked(x: float, y: float, r: float) -> bool:
 func spawn_ok(x: float, y: float) -> bool:
 	return x > play.position.x + 24.0 and y > play.position.y + 24.0 and x < play.end.x - 24.0 and y < play.end.y - 24.0 \
 		and not blocked(x, y - 6.0, 12.0)
-
-## Is the straight way between two points free of walls? (boxes only; pillars are walked around by the push)
-func line_free(x1: float, y1: float, x2: float, y2: float) -> bool:
-	for b in boxes:
-		if _seg_box(x1, y1, x2, y2, b):
-			return false
-	return true
-
-func _seg_box(x1: float, y1: float, x2: float, y2: float, b: Array) -> bool:
-	var t0 := 0.0
-	var t1 := 1.0
-	var d := [x2 - x1, y2 - y1]
-	var lo := [b[0] - b[2] - x1, b[1] - b[3] - y1]
-	var hi := [b[0] + b[2] - x1, b[1] + b[3] - y1]
-	for i in 2:
-		if absf(d[i]) < 0.0001:
-			if lo[i] > 0.0 or hi[i] < 0.0:
-				return false
-		else:
-			var a: float = lo[i] / d[i]
-			var c: float = hi[i] / d[i]
-			if a > c:
-				var t := a
-				a = c
-				c = t
-			t0 = maxf(t0, a)
-			t1 = minf(t1, c)
-			if t0 > t1:
-				return false
-	return true

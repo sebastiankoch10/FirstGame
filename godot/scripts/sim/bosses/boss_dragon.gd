@@ -137,10 +137,6 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 static func mouth(b: Dictionary) -> Vector2:
 	return Vector2(float(b["x"]) + float(b["facing"]) * MOUTH.x * S, float(b["y"]) - 30.0)
 
-## Height of its mouth over the ground (world pixels): where the breath leaves the figure in the picture.
-static func mouth_height(b: Dictionary) -> float:
-	return -MOUTH.y * S + float(b.get("lift", 0.0))
-
 static func _hash(a: float, s: float) -> float:
 	var v := sin(a * 12.9898 + s * 78.233) * 43758.5453
 	return (v - floorf(v)) * 2.0 - 1.0

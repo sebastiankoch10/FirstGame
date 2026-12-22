@@ -271,9 +271,6 @@ func index_of(id: int) -> int:
 func is_elite(i: int) -> bool:
 	return flags[i] & F_ELITE != 0
 
-func has_trait(i: int, t: String) -> bool:
-	return flags[i] & F_ELITE != 0 and (elites[ids[i]]["traits"] as Array).has(t)
-
 # ---------------------------------------------------------------- spawning
 
 ## An enemy of the usual mix (population_spawn_enemy_base). role "scout" forces a scout (pack of a horde event).

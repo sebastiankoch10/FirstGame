@@ -372,22 +372,6 @@ func force_hits(sim, n: int) -> void:
 		rebuild(null)
 	rebuild(sim)
 
-## Tests and the boss test: learns the stages, and the net points nearest her start they ask for, until her weapon has
-## n hits; missing points come as test points of the account.
-func open_hits(sim, n: int) -> void:
-	var guard := 0
-	while hits() < n and tree < stages().size() and guard < 200:
-		guard += 1
-		if points_free(sim) < 1:
-			sim.account.bonus += 1
-		if stage_reason(sim, tree) == "":
-			tree += 1
-			rebuild(null)
-		elif not _bot_node(sim):
-			break
-	changed = true
-	rebuild(sim)
-
 ## A test preset (talent_test_preset): stage 1-3 the points of the end of act 1, 2 or 3, 4 every node; test points of
 ## the account carry them, a real account is not touched (the account of a test run lives in memory). Without `invest`
 ## the points stay free for her to spend (the run from minute X: "Selbst verteilen").
