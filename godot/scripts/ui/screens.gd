@@ -821,7 +821,7 @@ func _element() -> void:
 		draw_rect(r.grow(2), Color(0.16, 0.12, 0.07, 1.0) if on and ok else Color(0.07, 0.07, 0.1, 1.0))
 		draw_rect(r.grow(2), (Ui.ACCENT if ok else Ui.HP) if on else Color(1, 1, 1, 0.1), false, 2.0 if on else 1.0)
 		if f != null:
-			pix.items.append([Ui.ability_icon(f.key, f.el), Rect2(r.position + Vector2(10, 10), Vector2(64, 64))])
+			pix.items.append([Ui.ability_icon(f.key, f.el, f.id), Rect2(r.position + Vector2(10, 10), Vector2(64, 64))])
 			if not ok:
 				draw_rect(r, Color(0, 0, 0, 0.5))
 			if f.el >= 0:
@@ -882,9 +882,9 @@ func _preview(q: Rect2, f: Form, el: int) -> void:
 	var r := Rect2(cx, cy, cw, ch)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if ok else Ui.GOLD_LO)
 	if ok:
-		pix.items.append([Ui.ability_icon(f.key, f.el), Rect2(cx + 14, cy + 14, 44, 44)])
+		pix.items.append([Ui.ability_icon(f.key, f.el, f.id), Rect2(cx + 14, cy + 14, 44, 44)])
 		Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, ">", 20, Ui.GOLD_HI, 1, 0.6)
-		pix.items.append([Ui.ability_icon(f.key, el), Rect2(cx + 82, cy + 14, 44, 44)])
+		pix.items.append([Ui.ability_icon(f.key, el, f.id), Rect2(cx + 82, cy + 14, 44, 44)])
 		Ui.text(self, Ui.serif_b(), cx + 140, cy + 26, title, 20, Ui.element_col(el), 0, 0.7)
 		Ui.text(self, Ui.sans(), cx + 140, cy + 48, sub, 15, Ui.MUTED, 0, 0.5)
 		var ty := cy + 78.0

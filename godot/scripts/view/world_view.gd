@@ -67,7 +67,7 @@ const FOX_RUN_OX := {"down": [-2, -2, 0, 3, 0, 2, 1, -1], "down_left": [-8, 0, -
 var sim: Sim
 var hero_batch := FigurePages.new()
 var hero_ghost := FigurePages.new()      # her figure and a pale line where enemies or walls cover her
-var fox_batch := FigurePages.new()       # the Arkanistin's fox
+var fox_batch: FigurePages               # the Arkanistin's fox, made only for her
 var mage := false                        # she is the Arkanistin
 var batches: Array = []           # one per enemy kind
 var tables: Array = []            # per kind: pose cells by action and facing
@@ -115,6 +115,7 @@ func setup(s: Sim) -> void:
 	mage = sim.hero.klass == "mage"
 	if mage:
 		hero_batch.setup(ARCANIST, 10, FigureBatch.PAINTED, 0.5)
+		fox_batch = FigurePages.new()
 		fox_batch.setup(FOX, 1, FigureBatch.PAINTED, 0.5)
 		add_child(fox_batch)
 	else:

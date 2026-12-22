@@ -4,6 +4,12 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 7 Teil 5: Feinschliff
+- Symbole der Fähigkeiten ohne Form wie in der Vorlage: `tests/tools/godot/import_assets.py` (`icon_ab_301/309/312.png`), `ui/ui.gd` (`ability_icon` mit Nummer), Aufrufer in `buffs`, `damage_meter`, `hud`, `pause_menu`, `screens`, `test_room_ui`.
+- Keine Meldungen mehr beim Start und Beenden: `ui/title_menu.gd` (Maus erst im Baum, Reiter als Kind ab Anfang), `title.gd` (Welt und Kamera erst beim Aufbau, Ton und Menü frei), `view/world_view.gd` (Fuchs nur für die Arkanistin), `main.gd` (Testraum-Oberfläche nur mit `room=`).
+- `godot/tests/run_tests.gd`: `suite`, Parse- und Skriptfehler zählen als FAIL statt Hängen oder stillem PASS (Gegenprobe mit zwei kaputten Dateien).
+- Godot-Tests 1789 PASS, 0 FAIL; Import PASS; `visual-qa` PASS; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 7 Teil 4: Vergleich der Zahlen mit GameMaker
 - Neu: `tests/tools/godot/compare_numbers.py` (Strukturen der Vorlage, Klassen, Startwaffen, Skelettrollen, Bosse gegen die Konstanten der Godot-Fassung).
 - Ergebnis PASS: 347 Zahlen gleich, keine anders; 31 nur als Literal, 10 erklärt, 59 bewusst weggelassen; Gegenprobe greift. `abilities.json` neu erzeugt unverändert, Talentnetz PASS.
@@ -140,8 +146,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/bosses/boss_masks.gd` (leerer Mantel mit drei Masken, Trauerzug, Goldurteil, Klageschrei, Totenlied, Thronsaal, Echo, Klageband, Richterspruch, Dreiklang, vier Phasen, Totenmesse), `godot/tests/masks_tests.gd`, Figuren `godot/assets/figures/masks.*`, `masks_parts.*` (Pixelbilder der Vorlage, Zwischenfigur).
 - Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `shots.gd` (`FAM_DIRGE`), `boss_view.gd` (Masken über dem Mantel nach der führenden Stimme, Farbreihen Trauer und Maskengold, fallende Masken ohne Drehung, gefüllter Zielkreis `fill`, Farbe und Stärke der Säume `hem`), `world_view.gd`, `fx.gd`, `import_assets.py`, `run_tests.gd`, `ash_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
 - `visual-qa` gelaufen, nachgebessert (Tränen mit gefülltem Zielkreis, kräftigere rosa Säume der Klageringe, eigene karminrote Geschosse). Godot-Tests siehe HANDOFF, Import PASS; GameMaker-Suiten NOT RUN.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 10: Aschebraut
-- Neu: `godot/scripts/sim/bosses/boss_ash.gd` (Tanzschritte mit Ascheschleppe auf dem Weg des Hofrahmens, Pirouette, Rosenwurf, Schleppe, Kohleregen, Glutkuss, Flammenband, vier Phasen, Aschenhochzeit), `godot/tests/ash_tests.gd`, Figuren `godot/assets/figures/ash.*`, `ash_parts.*` (gemalte Posen und Teile des Bestands).
-- Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `shots.gd` (`FAM_ROSE`), `boss_view.gd` (Schleier und kreisende Rosen, Tanzbilder, Schleppe `_cinder` mit Rändern, entzündete Rose, Säume ihrer Ringe, Farbreihe Asche), `world_view.gd`, `fx.gd`, `import_assets.py`, `run_tests.gd`, `grave_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
-- `visual-qa` gelaufen, nachgebessert (Breite der Bahnen und Lücke der Ringe sichtbar, Farben näher am Feuer, kleinerer Glutkern der Rosen). Godot-Tests siehe HANDOFF, Import PASS; GameMaker-Suiten NOT RUN.

@@ -20,8 +20,8 @@ const BACKDROP := 0               # the level behind the title: the forest, wher
 
 var opt := {}
 var sim: Sim
-var world := WorldView.new()
-var rig := CameraRig.new()
+var world: WorldView                 # made in _build: a start with options goes on to the run without them
+var rig: CameraRig
 var audio := Sfx.new()
 var menu := TitleMenu.new()
 var steps := 0
@@ -70,6 +70,8 @@ func _build() -> void:
 	sim.set_class("samurai")
 	sim.places.on = false
 	sim.hero.facing = PI * 0.62           # she looks down and a little to the left, towards the menus
+	world = WorldView.new()
+	rig = CameraRig.new()
 	add_child(world)
 	world.setup(sim)
 	add_child(rig)
@@ -142,9 +144,15 @@ func _fill() -> void:
 		"bosses": {"slot": 2}, "totals": {"kills": 418, "elite_kills": 3}}, 1)
 
 ## Without focus the sound goes quiet unless Ton im Hintergrund is on (fg_audio_apply_focus).
+## The focus of the window; and the sound and the menus go with the title when they never got a parent (a start with
+## options goes straight on to the run), or they would outlive it.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		Settings.focus(what == NOTIFICATION_APPLICATION_FOCUS_IN)
+	elif what == NOTIFICATION_PREDELETE:
+		for n: Node in [audio, menu]:
+			if is_instance_valid(n) and n.get_parent() == null:
+				n.free()
 
 func _remove_pictures() -> void:
 	if Saves.root != PICTURES:

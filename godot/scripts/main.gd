@@ -60,7 +60,7 @@ var audio := Sfx.new()
 var hud := Hud.new()
 var overlay := Overlay.new()
 var screens := Screens.new()
-var room_ui := TestRoomUi.new()    # the test room: its list, its menu and the damage box (only with room=)
+var room_ui: TestRoomUi            # the test room: its list, its menu and the damage box (made only with room=)
 var land := MapLand.new()          # the picture of the land for the world map and the minimap
 var bot: Bot
 var load_test: LoadTest = null  # load=N: the horde held at N enemies, 600 pictures measured (LoadTest)
@@ -271,6 +271,7 @@ func _ready() -> void:
 	screens.set_review(Review.current)
 	layer.add_child(screens)
 	if sim.room != null:               # after the screens: its list and its menu get the input first
+		room_ui = TestRoomUi.new()
 		room_ui.setup(sim, screens, rig.cam, audio)
 		layer.add_child(room_ui)
 		sim.room.show_list = not opt.has("room_nolist")

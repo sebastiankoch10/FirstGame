@@ -83,8 +83,11 @@ static func pix(name: String) -> Texture2D:
 		_pix[name] = c
 	return _pix[name]
 
-## The symbol of an ability: its form in its element (icon_form_<form>, picture 0 steel, then the seven elements).
-static func ability_icon(form_key: String, el: int) -> Texture2D:
+## The symbol of an ability: its form in its element (icon_form_<form>, picture 0 steel, then the seven elements);
+## an ability without a form (Erneuerung, Kriegeratem, Notwehr) has its own picture icon_ab_<id> (spell_icon_source).
+static func ability_icon(form_key: String, el: int, id := 0) -> Texture2D:
+	if form_key == "":
+		return tex("icon_ab_%d" % id)
 	return tex("icon_form_%s_%d" % [form_key, clampi(el + 1, 0, 7)])
 
 ## The colour an element is written in (its light colour, lifted a little so it reads on dark stone).

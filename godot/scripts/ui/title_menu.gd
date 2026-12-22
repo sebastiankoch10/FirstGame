@@ -79,8 +79,6 @@ func setup(a: Sfx) -> void:
 	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tabs.fn = _draw_tabs
 	tabs.visible = false
-	add_child(tabs)
-	_mouse = get_local_mouse_position()
 	Review.current = {}
 	if booted:
 		# back from a run: straight to the main list of the save game in play; "Zurueck zum Review-Center" to its list
@@ -143,6 +141,14 @@ func _go_main(label: String) -> void:
 func _note(s: String) -> void:
 	note = s
 	note_t = 4.0
+
+func _init() -> void:
+	add_child(tabs)                    # its first child; a child from the start, so it goes with the menu
+
+## Where the pointer stands when the menu comes up: it marks an entry only after it moved (setup runs before the menu
+## is in the tree, where there is no pointer yet).
+func _enter_tree() -> void:
+	_mouse = get_local_mouse_position()
 
 func _process(dt: float) -> void:
 	time += dt

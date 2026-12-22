@@ -685,6 +685,17 @@ def import_ui():
         for i, im in enumerate(frames):
             im.save(out / f"icon_form_{key}_{i}.png")
             n += 1
+    # abilities without a form (the passives Erneuerung, Kriegeratem, Notwehr): the picture spell_icon_source takes,
+    # their own icon_ab_<id> or else the icon_sprite_name of the catalog (icon_frame or the first frame)
+    cat = json.loads((ROOT / "godot" / "data" / "abilities.json").read_text(encoding="utf-8"))["catalog"]
+    src = {str(d["id"]): d for d in json.loads(AP.SPELL_CATALOG.read_text(encoding="utf-8"))}
+    for sid, e in sorted(cat.items(), key=lambda kv: int(kv[0])):
+        form = cat.get(str(e.get("form", sid)), {})
+        if "form_key" not in e and "form_key" not in form:
+            own = (ROOT / "sprites" / f"icon_ab_{sid}").is_dir()
+            _, _, frames = sprite_frames(f"icon_ab_{sid}" if own else src[sid]["icon_sprite_name"])
+            frames[0 if own else min(int(src[sid].get("icon_frame", 0)), len(frames) - 1)].save(out / f"icon_ab_{sid}.png")
+            n += 1
     # the symbols of the talent net and the class tree (icon_v2_* of the talents, icon_tal_* of the stages)
     net = json.loads((ROOT / "godot" / "data" / "talent_net.json").read_text(encoding="utf-8"))
     tal = {nd["icon"] for nd in net["nodes"] if nd["icon"]} | {st["icon"] for tree in net["trees"].values() for st in tree}

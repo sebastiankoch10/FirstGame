@@ -65,7 +65,26 @@ func events(s: Sim, kind: String) -> Array:
 			out.append(e)
 	return out
 
+## A file of tests (tests/<name>_tests.gd); one that does not load (a parse error) is a FAIL, not the end of the run.
+func suite(name: String) -> void:
+	var sc = load("res://tests/%s_tests.gd" % name)
+	if sc == null or not sc.can_instantiate():
+		check("tests: %s_tests.gd loads" % name, false, "parse or load error, see the lines above")
+		return
+	sc.new().run_all(self)
+
+## Counts the script errors of the run. Godot leaves the function with the error and goes on, so a test that stopped
+## on one would otherwise count as passed.
+class ScriptErrors extends Logger:
+	var n := 0
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _notify: bool,
+			error_type: int, _trace: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			n += 1
+
 func _init() -> void:
+	var errors := ScriptErrors.new()
+	OS.add_logger(errors)
 	var long := false
 	var only := ""
 	for a in OS.get_cmdline_user_args():
@@ -76,7 +95,7 @@ func _init() -> void:
 	if long:
 		test_whole_run()
 	elif only != "":
-		load("res://tests/%s_tests.gd" % only).new().run_all(self)
+		suite(only)
 	else:
 		test_units()
 		test_map()
@@ -89,48 +108,48 @@ func _init() -> void:
 		test_counter()
 		test_progress()
 		Form.rules_test = true      # the rule checks of the forms measure without choice ranks (fmc_rules_test)
-		load("res://tests/ability_tests.gd").new().run_all(self)
-		load("res://tests/form_tests.gd").new().run_all(self)
-		load("res://tests/passive_tests.gd").new().run_all(self)
+		suite("ability")
+		suite("form")
+		suite("passive")
 		Form.rules_test = false
-		load("res://tests/element_tests.gd").new().run_all(self)
-		load("res://tests/choice_tests.gd").new().run_all(self)
-		load("res://tests/reaction_tests.gd").new().run_all(self)
-		load("res://tests/hazard_tests.gd").new().run_all(self)
-		load("res://tests/boss_tests.gd").new().run_all(self)
-		load("res://tests/dragon_tests.gd").new().run_all(self)
-		load("res://tests/hydra_tests.gd").new().run_all(self)
-		load("res://tests/behemoth_tests.gd").new().run_all(self)
-		load("res://tests/twins_tests.gd").new().run_all(self)
-		load("res://tests/silk_tests.gd").new().run_all(self)
-		load("res://tests/glass_tests.gd").new().run_all(self)
-		load("res://tests/grave_tests.gd").new().run_all(self)
-		load("res://tests/ash_tests.gd").new().run_all(self)
-		load("res://tests/masks_tests.gd").new().run_all(self)
-		load("res://tests/mini_tests.gd").new().run_all(self)
-		load("res://tests/mage_tests.gd").new().run_all(self)
-		load("res://tests/gear_tests.gd").new().run_all(self)
-		load("res://tests/account_tests.gd").new().run_all(self)
-		load("res://tests/talent_tests.gd").new().run_all(self)
-		load("res://tests/bank_tests.gd").new().run_all(self)
-		load("res://tests/world_tests.gd").new().run_all(self)
-		load("res://tests/course_tests.gd").new().run_all(self)
-		load("res://tests/places_tests.gd").new().run_all(self)
-		load("res://tests/map_tests.gd").new().run_all(self)
-		load("res://tests/gen_tests.gd").new().run_all(self)
-		load("res://tests/atmos_tests.gd").new().run_all(self)
-		load("res://tests/saves_tests.gd").new().run_all(self)
-		load("res://tests/settings_tests.gd").new().run_all(self)
-		load("res://tests/pause_tests.gd").new().run_all(self)
-		load("res://tests/meter_tests.gd").new().run_all(self)
-		load("res://tests/buff_tests.gd").new().run_all(self)
-		load("res://tests/resume_tests.gd").new().run_all(self)
-		load("res://tests/testmode_tests.gd").new().run_all(self)
-		load("res://tests/room_tests.gd").new().run_all(self)
-		load("res://tests/review_tests.gd").new().run_all(self)
-		load("res://tests/music_tests.gd").new().run_all(self)
-		load("res://tests/load_tests.gd").new().run_all(self)
-		load("res://tests/rules_tests.gd").new().run_all(self)
+		suite("element")
+		suite("choice")
+		suite("reaction")
+		suite("hazard")
+		suite("boss")
+		suite("dragon")
+		suite("hydra")
+		suite("behemoth")
+		suite("twins")
+		suite("silk")
+		suite("glass")
+		suite("grave")
+		suite("ash")
+		suite("masks")
+		suite("mini")
+		suite("mage")
+		suite("gear")
+		suite("account")
+		suite("talent")
+		suite("bank")
+		suite("world")
+		suite("course")
+		suite("places")
+		suite("map")
+		suite("gen")
+		suite("atmos")
+		suite("saves")
+		suite("settings")
+		suite("pause")
+		suite("meter")
+		suite("buff")
+		suite("resume")
+		suite("testmode")
+		suite("room")
+		suite("review")
+		suite("music")
+		suite("load")
+		suite("rules")
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()
@@ -142,6 +161,8 @@ func _init() -> void:
 		test_run_end()
 		test_bot_run()
 		test_determinism()
+	OS.remove_logger(errors)
+	check("tests: no script error during the run", errors.n == 0, "%d, see SCRIPT ERROR above" % errors.n)
 	print("GODOT TESTS: %d PASS, %d FAIL" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
