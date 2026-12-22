@@ -41,7 +41,11 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 	var groups := {}
 	var fade := {}
 	var flat_part := {}
+	var moving: Array = []            # the wings of gates: one node each, they turn shut in the course of the level
 	for p in data["parts"]:
+		if p.has("gate"):
+			moving.append(p)
+			continue
 		if FADE_ROLES.has(p["role"]):
 			fade[p["p"]] = true
 		flat_part[p["p"]] = FLAT_ROLES.has(p["role"]) and flat_part.get(p["p"], true)
@@ -86,6 +90,31 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if flat else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(inst)
 		drawn += 1
+	# what closes the gates of the boss place: wings stand open and turn shut, closures (bars, rubble, a portcullis)
+	# stand hidden until their gate shuts (dwp_gates_step, w3 closures)
+	var gates := {}
+	var closing: Array = moving + (data.get("closures", []) as Array)
+	for p in closing:
+		var part: String = p["p"]
+		if not meshes.has(part):
+			var m: Mesh = load(PARTS % [world, part])
+			if m != null:
+				_prepare(m, world, alpha, false)
+			meshes[part] = m
+		if meshes[part] == null:
+			continue
+		var node := MeshInstance3D.new()
+		node.mesh = meshes[part]
+		node.transform = _placed(p, c)
+		root.add_child(node)
+		var id: String = p["gate"]
+		if not gates.has(id):
+			gates[id] = {"wings": [], "closures": []}
+		if p.has("shut"):
+			gates[id]["wings"].append([node, _placed(p["shut"].merged({"scale": p["scale"]}), c)])
+		else:
+			node.visible = false
+			gates[id]["closures"].append(node)
 	var lights: Array = []
 	for l in data["lights"]:
 		var o := OmniLight3D.new()
@@ -109,7 +138,13 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		o.set_meta("base", o.light_energy)
 		root.add_child(o)
 		lights.append(o)
-	return {"lights": lights, "groups": drawn}
+	return {"lights": lights, "groups": drawn, "gates": gates}
+
+## The transform of a placement {pos, rot, scale} in metres of Blender.
+static func _placed(p: Dictionary, c: Transform3D) -> Transform3D:
+	var sc: Array = p.get("scale", [1, 1, 1])
+	var b := Basis(Vector3(0, 0, 1), deg_to_rad(p["rot"])) * Basis.from_scale(Vector3(sc[0], sc[1], sc[2]))
+	return c * Transform3D(b, Vector3(p["pos"][0], p["pos"][1], p["pos"][2]))
 
 static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) -> void:
 	for s in mesh.get_surface_count():

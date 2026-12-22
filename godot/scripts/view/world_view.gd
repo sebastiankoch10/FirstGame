@@ -93,6 +93,10 @@ var _trail_t := 0.0
 var _was_air := false
 var _run0 := 0.0                  # how far she had walked when her run began
 var _was_run := false
+var gates := {}                   # gate id -> {wings: [[node, shut transform]], closures: [nodes]} (StageBuilder)
+var mist: Array = []              # the sheets of the mist of the closing level (mist.gdshader)
+var mist_zone := Vector4(0, 0, 1000, 0)   # centre x, z, radius (m), presence: the edge follows the zone softly (w3 zone)
+var seal := OmniLight3D.new()     # the light of the seal of the boss place (dwp_lights)
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -100,6 +104,8 @@ func setup(s: Sim) -> void:
 	var built := StageBuilder.build(self, sim.map.data)
 	stage_lights = built["lights"]
 	stage_groups = built["groups"]
+	gates = built["gates"]
+	_course_setup()
 	ground = StageBuilder.ground(self, sim.map.data)
 	water = StageBuilder.water(self, sim.map.data)
 	water_mat = null if water.is_empty() else (water[0] as MeshInstance3D).mesh.surface_get_material(0)
@@ -274,6 +280,79 @@ func update(dt: float) -> void:
 	_areas()
 	boss_view.update(dt)
 	gear_view.update(dt, ground_m)
+	_course(dt)
+
+# ---------------------------------------------------------------- the course of the level
+
+const MIST_COL := {"night": Color(0.2, 0.14, 0.3), "day": Color(0.44, 0.4, 0.52)}   # w3 mist_col; Nebelgrat: day
+const MIST_SHEETS := [[0.3, 1.0], [0.8, 0.85], [1.4, 0.55], [2.2, 0.3]]   # height (m), share: the upper ones thinner, so figures stay readable
+const MIST_SHARE := 0.5           # with the shares of the sheets and the noise about the strength .62 of the template on the ground
+const SEAL_COL := Color8(170, 215, 170)
+
+## The sheets of the mist over the whole level and the light of the seal, both out until the level closes.
+func _course_setup() -> void:
+	var noise: Texture2D = load("res://assets/fx/noise.png")
+	var col: Color = MIST_COL["day" if String(sim.map.data.get("light", "night")) == "day" else "night"]
+	var mid := U.to3(U.WORLD_HALF, U.WORLD_HALF)
+	for k in MIST_SHEETS.size():
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://shaders/mist.gdshader")
+		mat.set_shader_parameter("col", col)
+		mat.set_shader_parameter("alpha", MIST_SHARE * MIST_SHEETS[k][1])
+		mat.set_shader_parameter("layer", float(k))
+		mat.set_shader_parameter("noise_tex", noise)
+		mat.render_priority = 0          # after the water and the danger areas, before shots and effects (1, 2): they stay readable
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(1, 1) * (U.WORLD_HALF * 2.0 / U.UNITS_PER_M + 16.0)
+		plane.material = mat
+		var m := MeshInstance3D.new()
+		m.mesh = plane
+		m.position = Vector3(mid.x, MIST_SHEETS[k][0], mid.z)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.sorting_offset = 50.0 + k      # drawn after the water of the same priority, the lower sheets first
+		m.visible = false
+		add_child(m)
+		mist.append(m)
+	seal.light_color = SEAL_COL
+	seal.omni_attenuation = 1.3
+	seal.shadow_enabled = false
+	seal.visible = false
+	add_child(seal)
+
+## The mist comes and goes in 1.5 s and its edge follows the zone softly (w3 zone: lerp with 1 - 0.03^dt); the seal
+## glows faintly while it sleeps and strongly while it breaks.
+func _course(dt: float) -> void:
+	var C := sim.course
+	var on := C.active()
+	if on:
+		var cm := U.to3(C.c.x, C.c.y)
+		var r := C.zone_r / U.UNITS_PER_M
+		mist_zone = Vector4(cm.x, cm.z, r if mist_zone.w <= 0.0 else lerpf(mist_zone.z, r, 1.0 - pow(0.03, dt)), mist_zone.w)
+	mist_zone.w = clampf(mist_zone.w + (dt if on else -dt) / 1.5, 0.0, 1.0)
+	for m in mist:
+		m.visible = mist_zone.w > 0.01
+		if m.visible:
+			((m as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("zone", mist_zone)
+	var k := C.seal_light(sim)
+	seal.visible = k > 0.0
+	if seal.visible:
+		seal.position = U.to3(C.c.x, C.c.y, sim.map.floor_h(C.c.x, C.c.y)) + Vector3(0, 1.6, 0)
+		seal.omni_range = (260.0 if sim.bosses.hall["boss_t"] >= 0.0 else 150.0) / U.UNITS_PER_M
+		seal.light_energy = k * 4.0
+
+## A gate of the boss place shuts (Course._gates_step; it is out of view then): its wings turn shut, its closures stand.
+func handle(e: Dictionary) -> void:
+	if e["t"] != "gate_shut":
+		return
+	var info: Array = sim.map.data.get("gate_info", [])
+	var i: int = e["gate"]
+	if i < 0 or i >= info.size():
+		return
+	var G: Dictionary = gates.get(String(info[i]["id"]), {})
+	for w in G.get("wings", []):
+		(w[0] as Node3D).transform = w[1]
+	for n in G.get("closures", []):
+		(n as Node3D).visible = true
 
 # ---------------------------------------------------------------- the hero
 

@@ -46,6 +46,14 @@ func _init(m: WorldMap) -> void:
 		for c in cols:
 			block[r * cols + c] = 1 if map.blocked((c + 0.5) * CELL, (r + 0.5) * CELL, 24.0) else 0
 
+## A wall came in (a gate shut): its cells close, and the field is built anew.
+func refresh(r: Rect2) -> void:
+	for row in range(maxi(0, int(floorf((r.position.y - 24.0) / CELL))), mini(rows - 1, int(floorf((r.end.y + 24.0) / CELL))) + 1):
+		for col in range(maxi(0, int(floorf((r.position.x - 24.0) / CELL))), mini(cols - 1, int(floorf((r.end.x + 24.0) / CELL))) + 1):
+			block[row * cols + col] = 1 if map.blocked((col + 0.5) * CELL, (row + 0.5) * CELL, 24.0) else 0
+	pc = -1
+	pr = -1
+
 func step(hx: float, hy: float) -> void:
 	if not busy:
 		var c := clampi(int(hx / CELL), 0, cols - 1)

@@ -377,7 +377,8 @@ func _gather(s: Sim, n: int, kinds: Array) -> Array:
 
 ## The boss place (dwp_step "arena", dwp_spawn_mini, dwp_spawn_boss): the miniboss of minute 25 waits in the hall and
 ## appears 2.5 s after she has entered it, across the middle from her; the fight stays in the hall; the final boss wakes
-## from minute 30 once the miniboss is down and she is in the hall, and leaving it stops the waking.
+## from minute 30 once the miniboss is down and she is in the hall, and leaving it stops the waking. The lines of the
+## hall come as in the template: "stir" and "seal" when the waking begins, not before (Course: the level closes first).
 func test_hall() -> void:
 	var s := _sim()
 	var R: Rect2 = s.map.hall
@@ -388,16 +389,17 @@ func test_hall() -> void:
 	s.time = 1500.0
 	s.hero.x = c.x
 	s.hero.y = R.end.y + 300.0
-	var told := _gather(s, 120, ["hall_text"])
-	T.check("hall: at minute 25 no miniboss comes to her outside the hall, a line says that something stirs there",
-		s.bosses.list.is_empty() and told.size() == 1 and told[0]["key"] == "stir")
+	var told := _gather(s, 120, ["hall_text", "course_begin"])
+	T.check("hall: at minute 25 the level closes and no miniboss comes to her outside the hall, the hall says nothing yet",
+		s.course.active() and s.bosses.list.is_empty() and told.size() == 1 and told[0]["t"] == "course_begin", str(told))
 	s.hero.y = c.y + 140.0
-	_gather(s, int(2.4 * 60.0), [])
+	told = _gather(s, int(2.4 * 60.0), ["hall_text"])
 	var early := s.bosses.list.size()
+	var stir: bool = told.size() == 1 and told[0]["key"] == "stir"
 	told = _gather(s, 12, ["hall_text"])
 	var b: Dictionary = s.bosses.lead()
-	T.check("hall: 2.5 s after she entered the Dornenhueter appears in the hall, a Waechter stands in her way",
-		early == 0 and not b.is_empty() and b["key"] == "thornkeeper" and b["slot"] == 4 and R.has_point(Vector2(b["x"], b["y"]))
+	T.check("hall: as she enters something stirs in the hall; 2.5 s later the Dornenhueter appears, a Waechter stands in her way",
+		stir and early == 0 and not b.is_empty() and b["key"] == "thornkeeper" and b["slot"] == 4 and R.has_point(Vector2(b["x"], b["y"]))
 		and told.size() == 1 and told[0]["key"] == "guard", "%d %s" % [early, str(told)])
 	T.check("hall: it stands across the middle from her (north of the middle when she stands south)", float(b["y"]) < c.y + 140.0)
 	b["x"] = R.position.x - 400.0
@@ -410,8 +412,8 @@ func test_hall() -> void:
 	s.time = 1800.0
 	s.hero.y = R.end.y + 300.0
 	told = _gather(s, 180, ["hall_text", "hall_stir"])
-	T.check("hall: from minute 30 the final boss waits while she is outside, the hall shakes in a line",
-		s.bosses.list.is_empty() and told.size() == 1 and told[0]["key"] == "seal")
+	T.check("hall: from minute 30 the final boss waits while she is outside, silent",
+		s.bosses.list.is_empty() and told.is_empty(), str(told))
 	s.hero.y = c.y + 140.0
 	_gather(s, 60, [])
 	s.hero.y = R.end.y + 300.0
@@ -420,9 +422,10 @@ func test_hall() -> void:
 	s.hero.y = c.y + 140.0
 	told = _gather(s, int(2.6 * 60.0), ["hall_text", "hall_stir"])
 	b = s.bosses.lead()
-	T.check("hall: 2.5 s after she is back in the hall the hydra wakes in her pool, the hall shakes first",
+	T.check("hall: 2.5 s after she is back in the hall the hydra wakes in her pool, the hall shakes and says so first",
 		not b.is_empty() and b["key"] == "hydra" and b["slot"] == 5 and T.near(b["x"], s.map.boss.x) and T.near(b["y"], s.map.boss.y)
-		and told.size() == 2 and told[0]["t"] == "hall_stir" and told[1]["key"] == "boss", str(told))
+		and told.size() == 3 and told[0]["t"] == "hall_stir" and told[1]["key"] == "seal" and told[2]["key"] == "boss", str(told))
+	T.check("hall: the course follows: in the hall with the final boss up", s.course.phase == "boss", s.course.phase)
 	var t2 := _sim()
 	t2.bosses.start_test(t2, "warden", 1)
 	t2.bosses.next_slot = 6

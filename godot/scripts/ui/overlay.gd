@@ -86,6 +86,47 @@ func _bodies() -> void:
 			_ring(p[0], p[1], p[2], Color("FF6F95", 0.7))
 	_ring(sim.hero.x, sim.hero.y, Hero.BODY_R, Color("7AE3DE"))
 
+## While the level closes, an arrow at the edge of the screen shows the way to the open gate of the boss place, or the
+## next corner of the way round it (dwp_goal_arrow_draw, hc_goal_arrow): it sits where the line from her to the goal
+## leaves the safe part of the screen, the word BOSS a little behind its tip; nothing while the goal is on screen.
+func _goal_arrow() -> void:
+	var g := sim.course.goal(sim)
+	if g == Vector2.INF:
+		return
+	var vs := get_viewport_rect().size
+	var top := 196.0 if not sim.bosses.lead().is_empty() else 120.0
+	var S := Rect2(34.0, top, vs.x - 74.0, vs.y - 200.0 - top)
+	var g3 := U.fig3(g.x, g.y, 0.0) + Vector3(0, sim.map.floor_h(g.x, g.y) / U.UNITS_PER_M, 0)
+	var behind := cam.is_position_behind(g3)
+	var q := cam.unproject_position(g3)
+	if not behind and S.has_point(q):
+		return
+	var h := _screen(sim.hero.x, sim.hero.y, 0.0)
+	var p := Vector2(clampf(h.x, S.position.x + 1.0, S.end.x - 1.0), clampf(h.y, S.position.y + 1.0, S.end.y - 1.0))
+	var d := (q - p).normalized() if not behind else Vector2(g.x - sim.hero.x, g.y - sim.hero.y).normalized()
+	if d == Vector2.ZERO:
+		return
+	var tx := (S.end.x - p.x) / d.x if d.x > 0.0001 else ((S.position.x - p.x) / d.x if d.x < -0.0001 else 99999.0)
+	var ty := (S.end.y - p.y) / d.y if d.y > 0.0001 else ((S.position.y - p.y) / d.y if d.y < -0.0001 else 99999.0)
+	var t := maxf(0.0, minf(tx, ty))
+	var tip := p + d * t
+	var a := 0.85 + 0.15 * sin(time * 1000.0 / 220.0)
+	var n := Vector2(-d.y, d.x)
+	var shape := PackedVector2Array([tip, tip - d * 34.0 + n * 17.0, tip - d * 24.0, tip - d * 34.0 - n * 17.0])
+	var mid := tip - d * 22.0
+	var halo := PackedVector2Array()
+	for v in shape:
+		halo.append(mid + (v - mid) * 1.45)
+	draw_colored_polygon(halo, Color(0.02, 0.015, 0.03, 0.55 * a))   # a dark ground, so it reads on bright leaves and stone
+	var rim := shape.duplicate()
+	rim.append(tip)
+	draw_colored_polygon(shape, Color(Course.ARROW_COL, a))
+	draw_polyline(rim, Color(0.02, 0.015, 0.03, 0.9 * a), 2.5, true)
+	var w := tip - d * 64.0
+	var ww := Ui.text_w(Ui.serif_b(), "BOSS", 20)
+	Ui.fade_h(self, Rect2(w.x - ww * 0.5 - 22.0, w.y - 14.0, ww + 44.0, 28.0), Color(0.02, 0.015, 0.03, 0.6 * a), 0.3)
+	Ui.text(self, Ui.serif_b(), w.x, w.y, "BOSS", 20, Color(Course.ARROW_COL, a), 1, 0.9)
+
 func _draw() -> void:
 	if sim == null:
 		return
@@ -133,6 +174,8 @@ func _draw() -> void:
 		draw_circle(c, 7.5, Color(0, 0, 0, 0.55 * near))
 		draw_circle(c, 5.0, Color(1.0, 1.0, 1.0, 0.95 * near))
 		draw_arc(c, 9.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.3, 0.8 * near), 1.5, true)
+	if not sim.over:
+		_goal_arrow()
 	if not show_numbers:
 		return
 	for m in numbers:

@@ -4,7 +4,7 @@ extends Node3D
 ## 3 Versunkener Tempel, 4 Burg Nebelgrat, 5-9 the forest with their factors), world=wald|tempel|schrein|nebelgrat (the
 ## first level of that world), class=mage (the Arkanistin with her fox; without it the Samurai), demo (she
 ## plays by herself), nofx (no own effects), seed=N,
-## at=x,y (start, metres), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
+## at=x,y (start, metres), goto=x,y,N (she is set there at step N, speed=1: pictures of what changed out of view), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
 ## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings),
 ## shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D frames_width=W,
 ## frames_on=<event,event> (pictures only from such an event on, for frames_after=N steps; frames_min=N: only when N
@@ -80,6 +80,10 @@ func _ready() -> void:
 		lv = Campaign.clamp_index(int(opt["campaign"]) - 1)
 	sim = Sim.new(lv, int(opt.get("seed", "1")))
 	sim.set_class("mage" if String(opt.get("class", "")).to_lower() in ["mage", "arkanistin", "arcanist"] else "samurai")
+	if not opt.has("seed"):
+		# a real game adds the clock to the seed of the gate draw, so the way into the boss place changes from run to
+		# run (dwp: get_timer + date); a given seed keeps it fixed
+		sim.course.clock = (Time.get_ticks_usec() + int(Time.get_unix_time_from_system())) % 2147483646
 	_keep = true
 	for k in opt:
 		if not REAL_OPTS.has(k):
@@ -264,6 +268,12 @@ func _physics_process(_dt: float) -> void:
 		steps += 1
 		screens.paused = true
 		return
+	if opt.has("goto"):
+		var g: PackedStringArray = String(opt["goto"]).split(",")
+		if g.size() == 3 and steps == int(g[2]):
+			var p := U.m_to_u(float(g[0]), float(g[1]))
+			sim.hero.x = p.x
+			sim.hero.y = p.y
 	if opt.has("end_at") and steps == int(opt["end_at"]) and not sim.over:
 		steps += 1
 		sim.lives = 1
@@ -316,6 +326,7 @@ func _physics_process(_dt: float) -> void:
 			fx.handle(e)
 			hud.handle(e)
 			overlay.handle(e)
+			world.handle(e)
 
 func _process(dt: float) -> void:
 	world.update(dt)

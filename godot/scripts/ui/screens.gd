@@ -541,9 +541,16 @@ func _end() -> void:
 	var h := 200.0 + rows.size() * 31.0 + (120.0 if shows_account else 0.0) + 110.0
 	var r := Rect2(W * 0.5 - 400, roundf((H - h) * 0.5), 800, h)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if sim.won else Ui.GOLD_LO, 1.0 if sim.won else 0.0)
-	Ui.text(self, Ui.serif_b(), W * 0.5, r.position.y + 70, "SIEG" if sim.won else "GEFALLEN", 52, Ui.GOLD_HI if sim.won else Ui.HP, 1, 0.9)
+	# the title: the level done after its final boss (dwp_complete_title), the clock survived in a level without a boss
+	# place, or the fall; below it the level of the campaign
+	var title := ("SIEG" if sim.done_title == "" else sim.done_title) if sim.won else "GEFALLEN"
+	var fs := 52
+	while fs > 30 and Ui.text_w(Ui.serif_b(), title, fs) > r.size.x - 80.0:
+		fs -= 2
+	Ui.text(self, Ui.serif_b(), W * 0.5, r.position.y + 70, title, fs, Ui.GOLD_HI if sim.won else Ui.HP, 1, 0.9)
 	Ui.piece(self, "divider", W * 0.5, r.position.y + 114)
-	Ui.text(self, Ui.sans(), W * 0.5, r.position.y + 146, "Versunkener Tempel - 30 Minuten ueberstanden" if sim.won else "Versunkener Tempel", 20, Ui.MUTED, 1, 0.6)
+	var where := String(sim.level.get("name", "Versunkener Tempel"))
+	Ui.text(self, Ui.sans(), W * 0.5, r.position.y + 146, where + (" - 30 Minuten ueberstanden" if sim.won and sim.done_title == "" else ""), 20, Ui.MUTED, 1, 0.6)
 	var y := r.position.y + 200.0
 	for row in rows:
 		Ui.text(self, Ui.sans(), r.position.x + 150, y, row[0], 20, Ui.MUTED, 0, 0.5)

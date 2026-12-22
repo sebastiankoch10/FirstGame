@@ -143,8 +143,38 @@ func _time() -> void:
 	Ui.text(self, Ui.serif(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("E9DCC0"), 1, 0.8)
 	Ui.piece(self, "divider", W * 0.5, 44)
 
+## The course of the level (dwp_hud_draw): in the mist a red veil pulses at the edges of the screen (150, 40, 90), and a
+## band under the top block says where to go, how long the way stays open, or when the boss place wakes; the messages
+## stand below it.
+func _course(y: float) -> bool:
+	var line := sim.course.hud(sim)
+	if line.is_empty():
+		return false
+	if line["veil"] > 0.0:
+		var k := 0.25 + 0.15 * sin(time * 1000.0 / 140.0)
+		var red := Color8(150, 40, 90)
+		var e := 40.0
+		Ui.fade_v(self, Rect2(0, 0, W, e), Color(red, k), Color(red, 0.0))
+		Ui.fade_v(self, Rect2(0, H - e, W, e), Color(red, 0.0), Color(red, k))
+		_fade_x(Rect2(0, 0, e, H), Color(red, k), Color(red, 0.0))
+		_fade_x(Rect2(W - e, 0, e, H), Color(red, 0.0), Color(red, k))
+	var w := maxf(420.0, Ui.text_w(Ui.cond_b(), line["text"], 24) + 200.0)
+	var col: Color = line["col"]
+	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 36), Color(0.03, 0.025, 0.04, 0.8))
+	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 19, w, 1), Color(col, 0.75))
+	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 18, w, 1), Color(col, 0.75))
+	Ui.text(self, Ui.cond_b(), W * 0.5, y, line["text"], 24, col, 1, 0.85)
+	return true
+
+## A box whose colour runs from the left to the right.
+func _fade_x(r: Rect2, left: Color, right: Color) -> void:
+	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		PackedColorArray([left, right, right, left]))
+
 func _messages() -> void:
 	var y := 196.0 if not sim.bosses.lead().is_empty() else 78.0     # under the bar of a boss
+	if _course(y):
+		y += 48.0
 	for m in toasts:
 		var t: float = m["t"]
 		var a := clampf(t / 0.18, 0.0, 1.0) * clampf((3.2 - t) / 0.5, 0.0, 1.0)
@@ -205,6 +235,8 @@ func _boss_bar() -> void:
 	if b["state"] == "transition":
 		Ui.text(self, Ui.cond_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
 
+var _banner_y := 300.0
+
 ## The names of phases and mechanics, big in the middle (dult_banner_draw): a phase title in gold, a mechanic below.
 func _banner() -> void:
 	var title := {}
@@ -214,13 +246,17 @@ func _banner() -> void:
 			title = e
 		else:
 			mech = e
+	# below the stack of the course line and the messages when it reaches down this far
+	var stack := (196.0 if not sim.bosses.lead().is_empty() else 78.0) + 48.0 * (toasts.size() + (0 if sim.course.hud(sim).is_empty() else 1))
+	_banner_y = lerpf(_banner_y, maxf(300.0, stack + 40.0), 0.15)   # it glides when a message comes or goes
+	var y0 := _banner_y
 	for e in [title, mech]:
 		if e.is_empty():
 			continue
 		var t: float = e["t"]
 		var a := clampf(t / 0.25, 0.0, 1.0) * clampf((3.0 - t) / 0.6, 0.0, 1.0)
 		var big: bool = e["phase"]
-		var y := 300.0 if big else 362.0
+		var y := y0 if big else y0 + 62.0
 		var size := 46 if big else 30
 		var w := Ui.text_w(Ui.serif_b() if big else Ui.cond_b(), e["text"], size) + 220.0
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - size * 0.75, w, size * 1.5), Color(0.03, 0.02, 0.03, 0.6 * a))

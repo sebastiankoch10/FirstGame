@@ -5,6 +5,7 @@ extends RefCounted
 ## fight, rolls out of heavy strikes and danger areas, jumps and dives now and then, takes every level-up card and stands
 ## up after a lost life. She walks to an element orb or a chest near her and gives every charge to the first ability
 ## without an element. Her ways are those of the hall of the Versunkener Tempel, fitted to the boss place of the world.
+## Once the level closes (Course) she follows the way to its open gate whenever she is outside the boss place.
 
 # round the middle of the boss place (metres; the hall of the Versunkener Tempel, 14.7 by 12.7 m from its middle)
 const LOOP := [[0.0, -8.5], [8.5, -7.5], [9.5, 0.0], [8.5, 7.5], [0.0, 8.5], [-8.5, 7.5], [-9.5, 0.0], [-8.5, -7.5]]
@@ -50,7 +51,13 @@ func _ways(sim: Sim) -> void:
 	var out := (gp - c).normalized()
 	ENTRY = [[gp.x + out.x * ENTRY_OUT, gp.y + out.y * ENTRY_OUT], [gp.x - out.x * ENTRY_IN, gp.y - out.y * ENTRY_IN]]
 
-func _goal() -> Vector2:
+func _goal(sim: Sim) -> Vector2:
+	var C: Course = sim.course
+	if C.active() and not C.in_court(sim.hero.x, sim.hero.y):
+		var g := C.goal(sim)
+		if g != Vector2.INF:
+			trip = []
+			return g
 	if not trip.is_empty():
 		return trip[0]
 	var e := ENTRY.size()
@@ -100,7 +107,7 @@ func input(sim: Sim) -> Dictionary:
 					away = U.pdir(z["x"], z["y"] + 10.0, hero.x, hero.y) if U.pdist(z["x"], z["y"] + 10.0, hero.x, hero.y) > 4.0 else hero.facing
 		# pressed by a crowd: roll on toward the next place
 		if away < 0.0 and hero.hp < hero.max_hp * 0.75 and sim.horde.in_radius(hero.x, hero.y, 40.0).size() >= 4:
-			var g := _goal()
+			var g := _goal(sim)
 			away = U.pdir(hero.x, hero.y, g.x, g.y)
 			hold = 0
 		if away >= 0.0:
@@ -125,12 +132,13 @@ func input(sim: Sim) -> Dictionary:
 	if hold > 0:
 		hold -= 1
 		return out
-	var goal := _goal()
+	var goal := _goal(sim)
 	var d := U.pdist(hero.x, hero.y, goal.x, goal.y)
 	if d < 18.0:
 		_next()
 		# a trip out of the hall and back through the nearest gate
-		if trip.is_empty() and leg >= ENTRY.size() and places % TRIP_EVERY == 0 and places != tripped_at and not sim.map.gates.is_empty():
+		if trip.is_empty() and leg >= ENTRY.size() and places % TRIP_EVERY == 0 and places != tripped_at and not sim.map.gates.is_empty() \
+				and not sim.course.active():
 			tripped_at = places
 			var bg: Array = sim.map.gates[0]
 			for g in sim.map.gates:

@@ -510,9 +510,11 @@ def import_world(key="schrein", name="stage"):
         part = take(t["teil"])
         rot = float(t.get("drehung_z_grad", 0))
         sc = t.get("skalierung", [1, 1, 1])
+        shut = None
         if t.get("zustand") == "geschlossen" and "drehpunkt_m" in t:
             # wings of a gate are placed shut; the gates of a run stand open: turn each a quarter about its hinge
-            # so that it points into the hall
+            # so that it points into the hall; the shut place is kept for the course of the level (package 5 part 2)
+            shut = {"pos": [x, y, z], "rot": rot}
             a0 = math.radians(rot)
             px, py = t["drehpunkt_m"][0], t["drehpunkt_m"][1]
             hx, hy = x + px * math.cos(a0) - py * math.sin(a0), y + px * math.sin(a0) + py * math.cos(a0)
@@ -522,6 +524,9 @@ def import_world(key="schrein", name="stage"):
             x, y = hx + vx * c - vy * sn, hy + vx * sn + vy * c
             rot += turn
         parts.append({"p": part, "pos": [x, y, z], "rot": rot, "scale": sc, "role": t.get("rolle", "")})
+        if shut and t.get("grundriss_id"):
+            parts[-1]["gate"] = t["grundriss_id"]
+            parts[-1]["shut"] = shut
         lamps(part, x, y, z, rot, sc)
     # a part the placement reserves a place for stands closed, its wings at their places in its frame (build_kit:
     # the outer gate of the temple behind the clearing of the forest)

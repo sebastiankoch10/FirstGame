@@ -3,7 +3,8 @@ extends RefCounted
 ## How many enemies there are and where they come from (population_step, horde_inflow, horde_event_* of the GameMaker
 ## version). Every fifth of a second: the wanted size follows the minute, a steady inflow keeps the horde streaming
 ## in from the edges of the picture, stragglers far behind come back in front of the hero, and every minute and a
-## half a horde event arrives: a ring, a wall or a pack of scouts; every two and a half minutes a swarm.
+## half a horde event arrives: a ring, a wall or a pack of scouts; every two and a half minutes a swarm. While the level
+## closes (Course.population) capped waves take the place of the inflow (population_wave_step).
 
 const TICK := 0.2
 const TIMES := [0.0, 60.0, 180.0, 300.0, 600.0, 1200.0, 1800.0]
@@ -102,6 +103,28 @@ func step(sim) -> void:
 	var fresh: int = sim.kills - kills_seen
 	kills_seen = sim.kills
 	kill_rate = lerpf(kill_rate, fresh / TICK, KILL_FOLLOW)
+	var enc: Dictionary = sim.course.population(sim)
+	if not enc.is_empty():
+		_waves(sim, view, enc)
+	else:
+		_inflow(sim, view)
+	# horde events
+	event_t -= TICK
+	if event_t <= 0.0:
+		event_t = EVENT_EVERY + sim.rng.randf_range(-EVENT_JITTER, EVENT_JITTER)
+		var kind: String = EVENT_KINDS[event_n % 3]
+		event_n += 1
+		var size: Array = EVENT_SIZE[kind]
+		_event(sim, view, kind, mini(U.gm_round(lerpf(size[0], size[1], clampf(t / 1500.0, 0.0, 1.0))), maxi(0, CAP - H.count)))
+	swarm_t -= TICK
+	if swarm_t <= 0.0:
+		swarm_t = SWARM_EVERY
+		_event(sim, view, "swarm", mini(U.gm_round(lerpf(SWARM_SIZE[0], SWARM_SIZE[1], clampf(t / 1500.0, 0.0, 1.0))), maxi(0, CAP - H.count)))
+	H.refresh_guards()
+
+## The steady refill and inflow of the open level.
+func _inflow(sim, view: Rect2) -> void:
+	var H: Horde = sim.horde
 	var bonus: int = U.gm_round(minf(minimum * KILL_MAX_SHARE, kill_rate * KILL_SECONDS))
 	# floor in the picture: fewer than visible_floor in sight raise the wanted size by the gap
 	var visible_floor := int(floorf(minimum * VISIBLE_SHARE))
@@ -128,19 +151,63 @@ func step(sim) -> void:
 			if sim.rng.randi_range(0, 2) == 0:
 				side = (side + 1 + sim.rng.randi_range(0, 1)) % 4
 				anchor = sim.rng.randf_range(0.1, 0.9)
-	# horde events
-	event_t -= TICK
-	if event_t <= 0.0:
-		event_t = EVENT_EVERY + sim.rng.randf_range(-EVENT_JITTER, EVENT_JITTER)
-		var kind: String = EVENT_KINDS[event_n % 3]
-		event_n += 1
-		var size: Array = EVENT_SIZE[kind]
-		_event(sim, view, kind, mini(U.gm_round(lerpf(size[0], size[1], clampf(t / 1500.0, 0.0, 1.0))), maxi(0, CAP - H.count)))
-	swarm_t -= TICK
-	if swarm_t <= 0.0:
-		swarm_t = SWARM_EVERY
-		_event(sim, view, "swarm", mini(U.gm_round(lerpf(SWARM_SIZE[0], SWARM_SIZE[1], clampf(t / 1500.0, 0.0, 1.0))), maxi(0, CAP - H.count)))
-	H.refresh_guards()
+
+## Waves of a closing level (population_wave_step): no steady refill; at most cap enemies live (the share of the
+## level's stock), a new wave only when the field has thinned out to a third of it and the pause since the last is
+## over. Enemies that wait outside the view while the field is over the cap go without drops, so the horde of the open
+## level does not pile up in the boss place; no spawn point lies near the line between her and the boss.
+func _waves(sim, view: Rect2, enc: Dictionary) -> void:
+	var C: Course = sim.course
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	C.wave_pause = maxf(0.0, C.wave_pause - TICK)
+	var cap := mini(CAP, U.gm_round(minimum * float(enc["share"])))
+	C.wave_cap = cap
+	var v := view.grow(90.0)
+	var live := alive
+	var gone := 0
+	var i := H.count - 1
+	while i >= 0 and live - gone > cap and gone < 10:
+		if H.hp[i] > 0.0 and H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION) == 0 and not v.has_point(Vector2(H.x[i], H.y[i])):
+			H.drop(i)
+			gone += 1
+		i -= 1
+	live -= gone
+	if cap <= 0 or C.wave_pause > 0.0 or live > cap * 0.34:
+		return
+	var guard: Dictionary = enc["guard"]
+	var side: int = sim.rng.randi_range(0, 3)
+	var anchor: float = sim.rng.randf_range(0.12, 0.88)
+	var made := 0
+	for n in cap - live:
+		var p := Vector2(-1, -1)
+		for tries in 16:
+			p = spawn_point(sim, view, side, clampf(anchor + sim.rng.randf_range(-0.12, 0.12), 0.03, 0.97))
+			if p.x >= 0.0 and enc["court"] and not C.in_court(p.x, p.y):
+				p = Vector2(-1, -1)
+			if p.x >= 0.0 and not guard.is_empty() and seg_dist(p, Vector2(hero.x, hero.y), Vector2(guard["x"], guard["y"])) < float(enc["clear"]):
+				p = Vector2(-1, -1)
+			if p.x >= 0.0:
+				break
+			side = (side + 1) % 4
+			anchor = sim.rng.randf_range(0.1, 0.9)
+		if p.x >= 0.0:
+			H.spawn(sim, p.x, p.y)
+			made += 1
+		if sim.rng.randi_range(0, 3) == 0:
+			side = (side + 1 + sim.rng.randi_range(0, 1)) % 4
+			anchor = sim.rng.randf_range(0.1, 0.9)
+	if made > 0:
+		C.wave_pause = float(enc["pause"])
+		C.waves += 1
+
+## Distance of p from the segment a-b (boss_point_segment_distance).
+static func seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var l2 := ab.length_squared()
+	if l2 < 0.0001:
+		return p.distance_to(a)
+	return p.distance_to(a + ab * clampf((p - a).dot(ab) / l2, 0.0, 1.0))
 
 ## A place on one side of the picture, just outside it (population_spawn_point). side: 0 top, 1 right, 2 bottom, 3 left.
 ## Returns (-1, -1) when the place is outside the level, too near to the hero or blocked.

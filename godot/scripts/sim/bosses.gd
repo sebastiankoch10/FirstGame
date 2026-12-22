@@ -44,7 +44,7 @@ var final_down := false           # the boss of minute 30 is beaten
 var test := {}                    # boss test mode: {"id", "stage" 1..3, "ability" key or ""}
 var banner: Array = []            # names of phases and mechanics shown big: {text, phase, t}
 # the boss place (dwp_step of the 3D levels): the miniboss of minute 25 waits in the hall, the final boss wakes there
-var hall := {"mini": false, "mini_t": -1.0, "boss_t": -1.0, "told_mini": false, "told_boss": false}
+var hall := {"mini": false, "mini_t": -1.0, "boss_t": -1.0}
 
 # ---------------------------------------------------------------- schedule
 
@@ -71,8 +71,6 @@ func final_pending() -> bool:
 # ---------------------------------------------------------------- the boss place
 
 const STIR := 2.5                 # from entering the hall to its boss (dwp_step mini_timer, boss_timer)
-const HALL_TEXT := {"stir": "Etwas regt sich im Saal ...", "guard": "Ein Waechter stellt sich dir in den Weg.",
-	"seal": "Der Saal bebt ...", "boss": "Der Waechter des versunkenen Tempels erwacht."}
 
 ## A run that starts later (time=, run_test_start): the slots before its start count as fought.
 func start_at(seconds: float) -> void:
@@ -88,33 +86,29 @@ func hall_owns(sim, slot: int) -> bool:
 func _in_hall(sim) -> bool:
 	return sim.map.hall.has_point(Vector2(sim.hero.x, sim.hero.y))
 
-## dwp_step "arena": the miniboss appears shortly after she has entered the hall, the final boss once it is down and she
-## is in the hall again (leaving it stops that waking). Until the course of the world (gates, mist, arrow; package 5)
-## a line of text says once when each falls due.
+## dwp_step "arena": once the level closes (Course), the miniboss appears shortly after she has entered the hall, the
+## final boss from minute 30 once it is down and she is in the hall (leaving it stops that waking). Each says so when
+## its waking begins; the words are those of the world (Course.text).
 func _hall_step(sim) -> void:
-	if not on or not test.is_empty():
+	if not on or not test.is_empty() or not sim.course.active():
 		return
 	var inside := _in_hall(sim)
 	if next_slot > 4 and hall_owns(sim, 4) and not hall["mini"]:
-		if not hall["told_mini"]:
-			hall["told_mini"] = true
-			_hall_say(sim, "stir")
 		if list.is_empty() and inside:
 			if hall["mini_t"] < 0.0:
 				hall["mini_t"] = STIR
+				_hall_say(sim, "stir")
 			hall["mini_t"] -= U.DT
 			if hall["mini_t"] <= 0.0:
 				hall["mini_t"] = -1.0
 				_hall_mini(sim)
 	var mini_done: bool = hall["mini"] or not hall_owns(sim, 4)
-	if next_slot > 5 and hall_owns(sim, 5) and mini_done and not final_down and not _final_up():
-		if not hall["told_boss"] and list.is_empty():
-			hall["told_boss"] = true
-			_hall_say(sim, "seal")
+	if next_slot > 5 and hall_owns(sim, 5) and mini_done and not final_down and not final_up():
 		if list.is_empty() and inside:
 			if hall["boss_t"] < 0.0:
 				hall["boss_t"] = STIR
 				sim.emit({"t": "hall_stir", "x": sim.map.boss.x, "y": sim.map.boss.y})
+				_hall_say(sim, "seal")
 			hall["boss_t"] -= U.DT
 			if hall["boss_t"] <= 0.0:
 				hall["boss_t"] = -1.0
@@ -122,14 +116,15 @@ func _hall_step(sim) -> void:
 		elif hall["boss_t"] >= 0.0 and not inside:
 			hall["boss_t"] = -1.0
 
-func _final_up() -> bool:
+## The boss of minute 30 fights.
+func final_up() -> bool:
 	for b in list:
 		if b["slot"] == 5:
 			return true
 	return false
 
 func _hall_say(sim, key: String) -> void:
-	sim.emit({"t": "hall_text", "key": key, "text": HALL_TEXT[key]})
+	sim.emit({"t": "hall_text", "key": key, "text": sim.course.text(key)})
 
 ## dwp_spawn_mini: across the middle of the hall from her, never in a pillar (else its own place of the plan).
 func _hall_mini(sim) -> void:

@@ -3,7 +3,8 @@ extends RefCounted
 ## The game logic of a run: no nodes, no pictures, no clock of its own. One call of step() is one of the 60 steps of
 ## a second. With the same seed and the same input it runs the same way every time (tests, recordings, measurement).
 ## A run lasts 30 minutes in one level of the campaign (Campaign: its world, factors, main elements and bosses); it
-## ends with the clock or with the hero's third death.
+## ends with the hero's third death, in a level with a boss place when its final boss has fallen (Course), else with the
+## clock.
 
 const RUN_SECONDS := 1800.0
 const LIVES := 3
@@ -27,6 +28,7 @@ var abilities := Abilities.new()
 var shots := Shots.new()
 var hazards := Hazards.new()
 var bosses := Bosses.new()
+var course := Course.new()        # the course of the level: mist, one gate open, the boss place, the end of the level
 var population := Population.new()
 var progress := Progress.new()
 var pickups := Pickups.new()
@@ -38,6 +40,7 @@ var talents := Talents.new()      # the talent net and the class tree (points fr
 var bank := ElementBank.new()     # the element account: particles per element, versions of the stages
 var wel := WeaponElements.new()   # what the element of her weapon does on its hits
 var rng := RandomNumberGenerator.new()
+var run_seed := 1
 var events: Array = []
 var tick := 0
 var time := 0.0                   # seconds of the run (stands in a freeze, a choice and the life window)
@@ -46,6 +49,7 @@ var lives := LIVES
 var life_lost := false            # the window "Leben verloren" is open
 var over := false
 var won := false
+var done_title := ""              # the title of a level done (Course: "WALD BEZWUNGEN"); empty after a run of the clock
 var hp_mult := 1.0
 var dmg_mult := 1.0
 # run statistics
@@ -73,6 +77,7 @@ func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	map = WorldMap.load_stage(level["stage_path"])
 	nav = Nav.new(map)
 	rng.seed = seed_value
+	run_seed = seed_value
 	hero.x = map.start.x
 	hero.y = map.start.y
 	hero.facing = 90.0
@@ -142,6 +147,7 @@ func step(inp: Dictionary) -> void:
 		hero.step(self, inp)
 		nav.step(hero.x, hero.y)
 		bosses.step(self)
+		course.step(self)
 		heavy.step(self)
 		arcane.step(self)
 		wel.step(self)
@@ -155,15 +161,25 @@ func step(inp: Dictionary) -> void:
 		pickups.step(self)
 		elements.step(self)
 		gear.step(self)
-	if not over and time >= RUN_SECONDS and not bosses.final_pending():
+	if not over and time >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
 		over = true
 		won = true
 		account.end_run(time)
 		emit({"t": "run_won"})
 
+## The final boss of the boss place fell and its loot is taken: the level is done (dwp_level_complete).
+func level_done(title: String) -> void:
+	if over:
+		return
+	over = true
+	won = true
+	done_title = title
+	account.end_run(time)
+	emit({"t": "run_won", "title": title})
+
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
-	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self)],
+	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self); course.step(self)],
 		["heavy", func(): heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self); elements.step(self); gear.step(self)]]
@@ -332,7 +348,7 @@ func _revive() -> void:
 ## A number that changes with every difference in the state: two runs with the same seed must agree.
 func state_hash() -> int:
 	var h := hash([tick, kills, snappedf(hero.x, 0.001), snappedf(hero.y, 0.001), snappedf(hero.hp, 0.001), horde.count, shots.n,
-		progress.level, snappedf(progress.xp, 0.001), lives, hazards.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state(), reactions.state(), bosses.state_of()])
+		progress.level, snappedf(progress.xp, 0.001), lives, hazards.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state(), reactions.state(), bosses.state_of(), course.state_of()])
 	for i in horde.count:
 		h = hash([h, snappedf(horde.x[i], 0.001), snappedf(horde.y[i], 0.001), snappedf(horde.hp[i], 0.001)])
 	return h

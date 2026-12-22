@@ -22,7 +22,11 @@ var boss := Vector2()          # the boss point of the hall (w3_level().boss): w
 var miniboss := Vector2()
 var circles: Array = []        # [x, y, r]
 var boxes: Array = []          # [cx, cy, half_w, half_h]
-var gates: Array = []          # [x, y]: the four gates of the hall
+var gates: Array = []          # [x, y]: the gates of the hall (floor plan "tore")
+var gate_side: Array[int] = [] # 0 west, 1 east, 2 north, 3 south (dwp_prepare_fixed)
+var gate_w: Array[float] = []  # width of the opening (world units)
+var front := Rect2()           # the piece on the north side of the hall that reaches the rim (boss_schaustueck: the
+                               # outer gate of the forest, the descent of the temple, the keep of the castle)
 var data := {}
 var _cols := 0
 var _rows := 0
@@ -60,9 +64,16 @@ static func load_stage(path: String) -> WorldMap:
 				w = h
 				h = t
 			m.boxes.append([c.x, c.y, w * 0.5, h * 0.5])
-	for g in d.get("gates", []):
-		var gp := U.m_to_u(g[0], g[1])
+			if b["id"] == "boss_schaustueck":
+				m.front = Rect2(c.x - w * 0.5, c.y - h * 0.5, w, h)
+	var info: Array = d.get("gate_info", [])
+	var gs: Array = d.get("gates", [])
+	for i in gs.size():
+		var gp := U.m_to_u(gs[i][0], gs[i][1])
 		m.gates.append([gp.x, gp.y])
+		var gi: Dictionary = info[i] if i < info.size() else {}
+		m.gate_side.append({"W": 0, "O": 1, "N": 2, "S": 3}.get(String(gi.get("richtung", "S")), 3))
+		m.gate_w.append(float(gi.get("breite", 6.0)) * U.UNITS_PER_M)
 	m._index()
 	return m
 
@@ -105,6 +116,13 @@ func _mark_open() -> void:
 					if busy[j * _cols + i] == 1:
 						free = 0
 			open3[cy * _cols + cx] = free
+
+## A wall added while the level runs (a gate of the boss place shuts, w3_gate_close): it blocks feet and the horde.
+func add_box(r: Rect2) -> void:
+	var n := boxes.size()
+	boxes.append([r.get_center().x, r.get_center().y, r.size.x * 0.5, r.size.y * 0.5])
+	_list(10000 + n, r.position.x, r.position.y, r.end.x, r.end.y)
+	_mark_open()
 
 func _list(n: int, x0: float, y0: float, x1: float, y1: float) -> void:
 	for cy in range(maxi(0, int(floorf((y0 - REACH) / CELL))), mini(_rows - 1, int(floorf((y1 + REACH) / CELL))) + 1):
