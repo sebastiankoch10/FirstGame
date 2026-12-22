@@ -303,7 +303,9 @@ func handle(e: Dictionary) -> void:
 		"boss_strike":
 			_hydra_strike(e)
 		"hz_on":
-			if int(e.get("owner", 0)) != 0:
+			if String(e["kind"]).begins_with("ons_"):
+				_onslaught(e)
+			elif int(e.get("owner", 0)) != 0:
 				_boss_strike(e)
 			elif e["kind"] == "frost":
 				if crowd("frost") < 3:
@@ -749,6 +751,27 @@ func _hydra_strike(e: Dictionary) -> void:
 			world.ripple(e["x"], e["y"], 0.8)
 
 ## A block of a boss attack fires: impacts throw light, sparks and a shake (the bodies themselves are BossView's).
+## The impacts of the onslaught burst like the bomb of the pickups, smaller (user 22.12.2026).
+func _onslaught(e: Dictionary) -> void:
+	if e["shape"] != "circle":
+		audio.play("e_fire_big", 0.5)
+		rig.add_trauma(0.15)
+		return
+	var at := _fig(e["x"], e["y"], 20.0)
+	var k: float = float(e["r"]) / 62.0
+	if crowd("onslaught") < 4:
+		audio.play("e_fire_big", 0.6)
+		rig.add_trauma(0.12)
+	if not enabled:
+		return
+	ring(e["x"], e["y"], 12.0, float(e["r"]) * 1.5, 0.3, FIRE, 2.0, 0.07)
+	glow(at, Color(1.0, 0.6, 0.3), 2.4, 0.4, 1.5 * k, 0.14)
+	flash(at + Vector3(0, 0.6, 0), Color(1.0, 0.55, 0.22), 14.0, 8.0, 0.3)
+	burst("spark", at, 0.8)
+	burst("steam", at, 0.5)
+	world.ripple(e["x"], e["y"], 0.35)
+	mark(e["x"], e["y"], float(e["r"]) * 1.6 / U.UNITS_PER_M, 1.4, 0.7, 0.2, 1.6, FIRE)
+
 func _boss_strike(e: Dictionary) -> void:
 	var k: String = e["kind"]
 	if not (e.get("cue", []) as Array).is_empty():

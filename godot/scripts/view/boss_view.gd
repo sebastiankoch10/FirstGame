@@ -116,6 +116,7 @@ const LOOKS := {
 	"masks_rage": {"el": MOURN, "body": "gauze", "low": true, "hem": 1, "hem_w": 0.07},
 	"mini_lightning": {"el": 2, "body": "bolt"}, "mini_lob": {"el": 0, "body": "lob"}, "mini_charge": {"el": 4, "body": "lane"},
 	"mini_thorns": {"el": THORN, "body": "roots", "rim": true},
+	"ons_blast": {"el": 0, "body": "meteor"}, "ons_zone": {"el": 0, "body": "fire"}, "ons_lane": {"el": 0, "body": "watch"},
 }
 const BONE := [Color(1.0, 0.97, 0.9), Color(0.93, 0.84, 0.67), Color(0.72, 0.62, 0.46), Color(0.3, 0.24, 0.18)]
 
@@ -204,6 +205,7 @@ class Layer:
 
 var sim: Sim
 var world: WorldView
+var watchers: FigureBatch
 var figures := {}                 # boss id -> FigureBatch
 var fire: Layer
 var dust: Layer
@@ -268,6 +270,40 @@ func _mat(shader: Shader, image: String, noise: Texture2D, priority: int) -> Sha
 	m.render_priority = priority
 	return m
 
+## The creatures at the edge of the field (BossOnslaught): a beast of the horde, grown large. While it gathers its
+## power it rises, flames climb round it and the light in it swells; when it shoots it strikes forward.
+func _watch(z: Dictionary, el: int, heat: float) -> void:
+	var R := ramp(el)
+	var x: float = z["x"]
+	var y: float = float(z["y"]) + Hazards.FEET
+	var age: float = z["age"]
+	var warn: float = z["warning"]
+	var q := clampf(age / maxf(0.001, warn), 0.0, 1.0)
+	var fired := age >= warn
+	var id: float = z["id"]
+	if watchers == null:
+		watchers = FigureBatch.new()
+		watchers.setup("baboon" if sim.map.world == "tempel" else "skeleton_scout", 16, FigureBatch.PAINTED, 0.5)
+		add_child(watchers)
+	var c := watchers.cells("attack" if fired or q > 0.6 else "idle", U.dir8(z["angle"]))
+	var frame := int(c[0]) + (mini(int(c[1]) - 1, int((age - warn) * 16.0) + int(c[1]) / 2) if fired else posmod(int(time * 8.0), int(c[1])))
+	var fade := clampf((age - warn - float(z["active"])) / Hazards.LINGER, 0.0, 1.0)
+	watchers.add(_ground(x, y), frame, c[2], 0.0, 0.0, Color(1, 1, 1, 0), maxf(fade, 1.0 - clampf(age / 0.25, 0.0, 1.0)), false, 1.8 + 0.25 * q, true)
+	if fired:
+		return
+	# the gathering: tongues climbing round it, motes drawn into its middle
+	for k in 9:
+		var a := k * 40.0 + time * 70.0
+		var s := _h(id, k)
+		_flame(x + U.ldx(34.0, a), y + U.ldy(20.0, a), 14.0, (12.0 + 46.0 * q) * (0.6 + s), _tongue_col(R, 0.3 + 0.6 * q, s), s)
+	var core: Color = (R[1] as Color) * 1.6
+	for k in 12:
+		var s := _h(id + 3.0, k)
+		var p := fposmod(time * (1.2 + q) + s, 1.0)
+		var d := (1.0 - p) * 70.0
+		var a := k * 30.0 + s * 60.0
+		orbs.up(U.fig3(x + U.ldx(d, a), y + U.ldy(d * 0.5, a), 34.0) + Vector3(0, world.ground_m(x, y), 0), 0.08 + 0.12 * q, 0.08 + 0.12 * q, Color(core.r, core.g, core.b, 0.25 + 0.6 * p * q))
+
 func _figure(id: String) -> FigureBatch:
 	if not figures.has(id):
 		var f := FigureBatch.new()
@@ -289,6 +325,8 @@ func update(dt: float) -> void:
 		L.begin()
 	for f in figures.values():
 		f.begin()
+	if watchers != null:
+		watchers.begin()
 	hydra.begin()
 	for b in sim.bosses.list:
 		_boss(b)
@@ -305,6 +343,8 @@ func update(dt: float) -> void:
 		L.end()
 	for f in figures.values():
 		f.end()
+	if watchers != null:
+		watchers.end()
 	hydra.end()
 
 ## The target of the camera: the heroine, or while the hydra lives the point south of its pool.
@@ -778,6 +818,10 @@ func _matter(z: Dictionary) -> void:
 	var body: String = look.get("body", "fire")
 	var heat := _heat(z)
 	match body:
+		"watch":
+			_watch(z, el, heat)
+			if age >= warn:
+				_beam(z, el, heat)
 		"beam":
 			if age < warn - BEAM_LEAD:
 				return
@@ -2040,8 +2084,8 @@ func _gauze(z: Dictionary, el: int, heat: float, night: bool = false, low: bool 
 		if not _view.has_point(q):
 			continue
 		var s := _h(id, k)
-		var c: Color = (R[2] as Color).lerp(R[1], 0.3 + 0.5 * s) * (0.7 + 0.5 * minf(heat, 1.2))
-		c.a = (0.12 + 0.3 * q0) if warning else 0.42 * fade
+		var c: Color = (R[2] as Color).lerp(R[1], 0.3 + 0.5 * s) * (0.4 + 0.3 * minf(heat, 1.2))
+		c.a = (0.1 + 0.22 * q0) if warning else 0.28 * fade
 		if night:
 			c.a = (0.2 + 0.35 * q0) if warning else 0.75 * fade
 		dust.up(_ground(q.x, q.y), (40.0 + 24.0 * s) / U.UNITS_PER_M, (18.0 + 30.0 * s) * (0.5 if warning else 1.0) * (0.8 if night else 1.0) * U.K_UP / U.UNITS_PER_M,
@@ -2059,8 +2103,8 @@ func _hems(z: Dictionary, R: Array, warning: bool, q0: float, fade: float, low: 
 	var ga := Hazards.gap_angle(z)
 	var x: float = z["x"]
 	var y := float(z["y"]) + Hazards.FEET
-	var c: Color = (R[hem] as Color) * ((0.7 + 0.8 * q0) if warning else 1.6 * fade)
-	var alpha := (0.25 + 0.45 * q0) if warning else 0.85 * fade
+	var c: Color = (R[hem] as Color) * ((0.5 + 0.4 * q0) if warning else 0.85 * fade)
+	var alpha := (0.2 + 0.35 * q0) if warning else 0.55 * fade
 	for edge in 2:
 		var hr: float = rr if edge == 0 else float(z["inner"])
 		if hr <= 1.0:

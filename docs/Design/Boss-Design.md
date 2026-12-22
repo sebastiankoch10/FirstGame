@@ -603,3 +603,7 @@ Statische Code-Analyse, noch kein Laufzeittest:
 
 ## Kampfdauer in der Godot-Fassung (Nutzer 22.12.2026)
 Ein Bosskampf dauert 2 bis 3 Minuten, auch im Testraum auf Normal. Gemessen wird mit dem Bot; das Leben je Boss und Stufe wird danach eingestellt, die Fähigkeiten wirken an Bossen wie an der Horde. Das Leben wächst mit dem Levelfaktor nur gedämpft. Die Uhr des Vernichtungsangriffs liegt darüber (300, 330, 360 s).
+
+## Zusatzangriffe der Godot-Fassung (Nutzer 22.12.2026, K83)
+Jeder Hauptboss bringt neben seinem Ablauf im Wechsel: Einschlagsalven, die wie die Bombe aus den Fundstücken platzen; Flächenmuster, die sich abwechseln (Ringe, Bahnen, Spirale, Gitter, Fächer); Wesen am Rand des Kampfplatzes, die sichtbar aufladen und dann entlang ihrer Bahn quer über das Feld schießen. Phase 1 und 2: Salven und Randwesen, ab Phase 3 dazu Muster; je Phase dichter. Ein Treffer kostet den Mindestanteil eines Bossschlags; jede Gefahr wird mindestens 1,1 s vorher gezeigt. Werte: `BossOnslaught`.
+

@@ -446,6 +446,8 @@ func _flow(sim, b: Dictionary) -> void:
 	_cut_and_air(sim, b, dt)
 	_enrage_step(sim, b)
 	def.tick(sim, b)
+	if def.main and not AbilityData.bare and not b["air"] and not (String(b["state"]) in ["intro", "transition", "enrage"]):
+		BossOnslaught.step(sim, b)
 	b["timer"] = maxf(0.0, b["timer"] - dt)
 	var st: String = b["state"]
 	if st == "windup" or st == "active":

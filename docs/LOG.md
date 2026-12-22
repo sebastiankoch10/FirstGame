@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 22.12.2026 · Claude · K83 B2 Bossangriffe (Godot)
+Jeder Hauptboss bringt zusätzlich Einschlagsalven (Bild der Bombe), fünf wechselnde Flächenmuster und Wesen am Rand, die aufladen und quer schießen. Flammen und Schleier gedämpft. `godot/scripts/sim/bosses/boss_onslaught.gd` (neu), `bosses.gd`, `view/boss_view.gd`, `fx/fx.gd`, Shader.
+
 ### 22.12.2026 · Claude · K84 (Samurai-Stilprobe Arcade/Diorama) ans Ende des Dauerauftrags eingetragen
 - docs: Roadmap, DECISIONS, Bugs & Ideen, HANDOFF. Noch nichts gebaut.
 

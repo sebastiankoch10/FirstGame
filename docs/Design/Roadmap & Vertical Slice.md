@@ -435,6 +435,16 @@ Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]
 
 **Plan, Kollisionen, Empfehlungen:** folgt vor dem Bau (nach K82).
 
+### K84 Samurai-Stilprobe: Arcade und Diorama spielbar (Nutzer 22.12.2026, ganz ans Ende)
+
+Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen, sodass man im Spiel zwischen bisherigem Samurai, Arcade und Diorama wechseln und alle drei spielen kann. Zu beurteilen: Figurengröße im Verhältnis zu Welt und Gegnern, Lesbarkeit der Trefferfläche, Bewegungen und alle Angriffe, Zusammenspiel mit Effekten und Licht.
+
+- Unverändert: Spielregeln, Schadenswerte, Angriffsgeschwindigkeiten, Reichweiten, Hitboxen.
+- Der bisherige Samurai bleibt. Noch keine Stilentscheidung; für diese Probe gelten ausdrücklich Ausnahmen von der Figurenregel (Visuelles Leitbild 4.6).
+- Vorher lesen: `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/README.md` (Einbau, Hieb 5, Ladeschleife von Hieb 9, Schattenriss, unterschiedliche Auflösungen). Lieferung: Commits 8400a259d und ff3826b31; mit den vorhandenen Dateien arbeiten.
+- Offen nach Codex: Einbau und Spielprobe. Danach Tests und Aufnahmen: alle neun Hiebe, Konter, Laufen, Springen, Wasser, verdeckte Figur, Menüs. Persönliche Abnahme durch den Nutzer.
+- Ersetzt den früheren Punkt „Samurai neu ausarbeiten“ (K81 Paket 4 Teil 2a) in der Reihenfolge: erst das Urteil über die Stile, dann die Ausarbeitung.
+
 ### Offene Fragen
 
 **Stand 30.11. abends.** Der Nutzer hat die Fragenliste beantwortet; die Antworten stehen im Kanon ([[Progression & Builds]] „Gesamtplan“, [[Leitbild]], [[Kampf & Begegnungen]], [[Klassen]], [[Boss-Design]]) und in [[DECISIONS]]. Offen bleibt:
@@ -460,13 +470,3 @@ Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]
 **Geklärt am 30.11. abends (Kurzfassung):** Icons: drei Entwürfe zur Wahl, bis dahin Variante 1. Alte Hexen-Sprites löschen. Abgeschaltete Fähigkeiten bleiben abgeschaltet. Alte Berichte aufräumen. Bossfähigkeiten je Lauf zufällig (Übergang). Sprung: Berührung weiter ohne Schaden, aber kein Auto-Hit im Sprung. ArtPack-Geschosse höchstens Platzhalter. Drachen-Ablauf zusammenlegen. Alle Bosse eigene Effekte wie der Drache, nach der Überarbeitung durch den Nutzer; Gegner, Bossattacken und Effekte entwirft der Nutzer. Bossfiguren größer, eigene Minibossfiguren, Drache bleibt umgefärbt. Samurai eigene Grundwerte und Bilder. Waffenfortschritt: ein Fund je Endboss. Hauptmenü darf im Stil des Spiels neu werden. Lieferungen von Codex organisiert der Nutzer selbst; dazu fragt der Agent nicht nach.
 
 Siehe auch „Vorschläge des Agenten“ in [[Progression & Builds]], abschnittsweise Welterweiterung ([[Kampf & Begegnungen]] 10, PLANNED).
-
-### K84 Samurai-Stilprobe: Arcade und Diorama spielbar (Nutzer 22.12.2026, ganz ans Ende)
-
-Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen, sodass man im Spiel zwischen bisherigem Samurai, Arcade und Diorama wechseln und alle drei spielen kann. Zu beurteilen: Figurengröße im Verhältnis zu Welt und Gegnern, Lesbarkeit der Trefferfläche, Bewegungen und alle Angriffe, Zusammenspiel mit Effekten und Licht.
-
-- Unverändert: Spielregeln, Schadenswerte, Angriffsgeschwindigkeiten, Reichweiten, Hitboxen.
-- Der bisherige Samurai bleibt. Noch keine Stilentscheidung; für diese Probe gelten ausdrücklich Ausnahmen von der Figurenregel (Visuelles Leitbild 4.6).
-- Vorher lesen: `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/README.md` (Einbau, Hieb 5, Ladeschleife von Hieb 9, Schattenriss, unterschiedliche Auflösungen). Lieferung: Commits 8400a259d und ff3826b31; mit den vorhandenen Dateien arbeiten.
-- Offen nach Codex: Einbau und Spielprobe. Danach Tests und Aufnahmen: alle neun Hiebe, Konter, Laufen, Springen, Wasser, verdeckte Figur, Menüs. Persönliche Abnahme durch den Nutzer.
-- Ersetzt den früheren Punkt „Samurai neu ausarbeiten“ (K81 Paket 4 Teil 2a) in der Reihenfolge: erst das Urteil über die Stile, dann die Ausarbeitung.

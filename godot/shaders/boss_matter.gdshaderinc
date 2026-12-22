@@ -33,6 +33,6 @@ void fragment() {
 	float a = t.a * mix(1.0, smoothstep(0.18, 0.5, erode), v_lick);
 	// fire runs from a hot foot to a darker, redder tip; dust keeps its colour (grade 0)
 	vec3 g = mix(vec3(1.0), mix(vec3(0.95, 0.42, 0.22), vec3(1.12, 1.0, 0.86), UV.y), grade);
-	ALBEDO = v_col.rgb * mix(vec3(1.0), t.rgb, 0.4) * g;
+	ALBEDO = v_col.rgb * mix(vec3(1.0), t.rgb, 0.4) * g * mix(1.0, 0.5, grade);      // fire must not burn out to white
 	ALPHA = a * v_col.a;
 }

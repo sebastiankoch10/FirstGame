@@ -4,6 +4,7 @@ updated: 2026-12-22
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-22 · K83: Zusatzangriffe als ein gemeinsamer Baustein, nur in Godot.** Salven, Muster und Randwesen liegen neben den zwölf Abläufen statt in jedem einzeln; die Vorlagen-Zahlen (Tests) bleiben ohne sie. Grund: eine Stelle für alle Bosse, GameMaker-Regeln bleiben prüfbar.
 - **2026-12-22 · K84 Samurai-Stilprobe ans Ende (Nutzer).** Arcade und Diorama von Codex werden nach allen anderen offenen Punkten testweise in Godot eingebaut, umschaltbar neben dem bisherigen Samurai; Regeln und Hitboxen unverändert, Ausnahmen von der Figurenregel gelten für die Probe, keine Stilwahl. Ersetzt „Samurai neu ausarbeiten“ als dritten Schritt des Dauerauftrags. [[Roadmap & Vertical Slice]] „K84“.
 - **2026-12-22 · K83: Helligkeit zentral geregelt, „Glutkern“ ersetzt.** Alles Leuchtende läuft durch einen Faktor im Effektbaukasten; keine weißen Kerne und (außer Spiegelstrahl) keine Linien. Wald und Burg dunkler, Tempel bleibt. Grund: Nutzer 22.12. (Seidenkönigin im Kampf kaum zu sehen).
 - **2026-12-22 · Zwei Samurai-Pakete für Claude Code (Nutzer).** Arcade und Diorama als getrennte, animierte Sprites für den vorhandenen Godot-Figurenlader ausarbeiten. Hieb 5 hat eigene Bilder. Keine Auswahl des Produktionsstils, kein Einbau oder Eingriff in die Trefferregeln. [[Roadmap & Vertical Slice]] 2a.

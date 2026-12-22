@@ -48,10 +48,12 @@ var aura_pulse := 0.0
 var crackle: GPUParticles3D
 var crystals := MultiMeshInstance3D.new()
 var _steam_t: Array = []          # when the wisps of steam now alive were breathed out
+var bodies := FxBodies.new()      # the shapes of the abilities (K83)
 
 func setup(kit: Fx) -> void:
 	fx = kit
 	sim = kit.sim
+	bodies.setup(kit, look)
 	creatures.setup("wesen", 6)
 	moth_cells = creatures.sheet("motte")
 	fx.add_child(creatures)
@@ -240,6 +242,8 @@ func handle(e: Dictionary) -> bool:
 		return false
 	var S := look(e["el"])
 	var on := fx.enabled
+	if on and bodies.event(e, S):
+		on = false                  # its bodies show it; only sound and camera follow below
 	match t:
 		"ab_learn":
 			fx.audio.play("spell_select" if e["new"] else "spell_upgrade", 0.9)
@@ -978,6 +982,7 @@ func frame(dt: float) -> void:
 			call.call()
 		i -= 1
 	aura_pulse = maxf(0.0, aura_pulse - dt)
+	bodies.update(dt)
 	_things()
 	_moth(dt)
 	_shell()
@@ -993,7 +998,7 @@ func _things() -> void:
 		for f in sim.abilities.active + sim.abilities.passive + sim.reactions.fused:
 			var S := look(f.el)
 			for t in f.pictures() + Fields.pictures(f):
-				_show(seen, "%d:%d" % [f.id, t["id"]], S, t)
+				_show(seen, "%d:%d" % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
 		# what the reactions leave: each picture carries the element of its matter
 		for t in sim.reactions.pictures(sim):
 			_show(seen, "rx:%d" % t["id"], look(t["el"]), t)
@@ -1003,6 +1008,15 @@ func _things() -> void:
 	for id in shots.keys():
 		if not seen.has(id):
 			var b: Dictionary = shots[id]
+			if b.has("body"):
+				bodies.release(b["body"])
+				shots.erase(id)
+				continue
+			_off(b)
+			shots.erase(id)
+
+## Puts the shared nodes of a thing out and back into their pool.
+func _off(b: Dictionary) -> void:
 			for k in ["light", "glow", "halo", "plane", "ball", "left", "right"]:
 				if b.has(k):
 					b[k].visible = false
@@ -1011,15 +1025,32 @@ func _things() -> void:
 			for n in b.get("strips", []) + b.get("dots", []):
 				n.visible = false
 			(_shot_pool[b["pool"]] as Array).append(b)
-			shots.erase(id)
 
-func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary) -> void:
+func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary, kind: String = "") -> void:
 	var lk: String = t.get("look", "shot")
+	if kind != "":
+		var st: Dictionary = shots[id]["body"] if shots.has(id) and shots[id].has("body") else bodies.new_state()
+		if bodies.show(kind, S, st, t):
+			seen[id] = true
+			if not (shots.has(id) and shots[id].has("body")):
+				if shots.has(id):
+					_off(shots[id])
+				shots[id] = {"body": st}
+			return
+		bodies.release(st)
 	if lk == "":
 		return
 	seen[id] = true
+	# a thing may change its picture (a flying bud becomes a field): the old nodes go back first
+	if shots.has(id) and shots[id].get("lk", "") != lk:
+		if shots[id].has("body"):
+			bodies.release(shots[id]["body"])
+		else:
+			_off(shots[id])
+		shots.erase(id)
 	if not shots.has(id):
 		shots[id] = _set_new(lk, S)
+		shots[id]["lk"] = lk
 	var b: Dictionary = shots[id]
 	match lk:
 		"field":

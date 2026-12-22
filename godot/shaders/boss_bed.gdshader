@@ -35,6 +35,6 @@ void fragment() {
 		a = inside * fill + rim * mix(0.7 + 0.35 * n, 0.32 + 0.2 * n, cell) + halo * mix(0.22, 0.1, cell);
 		lum = mix(0.75, 1.15, clamp(rim + halo, 0.0, 1.0));
 	}
-	ALBEDO = COLOR.rgb * lum;
+	ALBEDO = COLOR.rgb * lum * 0.7;
 	ALPHA = clamp(a, 0.0, 1.0) * COLOR.a;
 }
