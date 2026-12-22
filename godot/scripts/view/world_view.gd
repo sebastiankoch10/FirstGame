@@ -273,7 +273,11 @@ func _environment(light: String) -> void:
 	we.environment = env
 	add_child(we)
 	moon.shadow_enabled = true
-	moon.directional_shadow_max_distance = 70.0
+	# one shadow map up to 36 m from the camera (K81 package 7, load test): the camera looks down from 22.6 m and the
+	# farthest ground of the picture lies about 29 m away; four splits up to 70 m drew every caster about 12 000
+	# times a picture (with 150 enemies under 50 pictures a second) and looked the same
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	moon.directional_shadow_max_distance = 36.0
 	moon.shadow_blur = 1.5
 	add_child(moon)
 

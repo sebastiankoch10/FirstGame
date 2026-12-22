@@ -12,7 +12,7 @@ extends Node3D
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
-## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, perf (prints the
+## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits), perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
@@ -63,6 +63,7 @@ var screens := Screens.new()
 var room_ui := TestRoomUi.new()    # the test room: its list, its menu and the damage box (only with room=)
 var land := MapLand.new()          # the picture of the land for the world map and the minimap
 var bot: Bot
+var load_test: LoadTest = null  # load=N: the horde held at N enemies, 600 pictures measured (LoadTest)
 var steps := 0
 var speed := 1
 var _ctrl_was := false
@@ -227,6 +228,9 @@ func _ready() -> void:
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")
+	if opt.has("load"):
+		load_test = LoadTest.new()
+		load_test.setup(sim, int(opt["load"]))
 	if opt.has("choose"):
 		_choose = Array(String(opt["choose"]).split(","))
 	add_child(world)
@@ -443,7 +447,11 @@ func _physics_process(_dt: float) -> void:
 		var inp := _input_state()
 		if not _choose.is_empty() and not sim.progress.choice.is_empty() and sim.progress.choice_age >= 0.6:
 			inp["choose"] = _card_of(_choose.pop_front())
+		if load_test != null:
+			load_test.step(sim)
 		sim.step(inp)
+		if load_test != null:
+			load_test.step(sim)          # the kills of the step are replaced before the picture
 		steps += 1
 		for e in sim.take_events():
 			if e["t"] == "enemy_death" and not e.get("eaten", false):
@@ -465,6 +473,8 @@ func _process(dt: float) -> void:
 	world.atmos.frame(0.0 if sim.paused() or screens.paused else dt, rig)   # the air stands with the game
 	fx.frame(dt)
 	_music()
+	if load_test != null and load_test.frame(sim, dt):
+		get_tree().quit()
 	hud.visible = not opt.has("nohud") and not screens.paused   # the pages of the pause fill the screen
 	if _testing:
 		hud.test_line = TestMenu.game_line(sim, opt)

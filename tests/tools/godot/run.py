@@ -6,6 +6,8 @@
     python tests/tools/godot/run.py shot NAME [--at N] [options]      one picture after N steps
     python tests/tools/godot/run.py record NAME [--steps N] [options] a film (mp4), every step one picture
     python tests/tools/godot/run.py frames NAME [--steps N] [--every K] [options]  small pictures of every K-th step
+    python tests/tools/godot/run.py perf [--enemies 150[,300]] [options]   the load test: PASS when 60 pictures per second hold
+                                                        (scenarios mage, samurai, mage without own effects; LoadTest)
     python tests/tools/godot/run.py previews            the pictures of the four worlds in the level choice of the title
                                                         (godot/assets/ui/lv_<world>.png, then run import)
 
@@ -176,6 +178,37 @@ PREVIEW_WORLDS = ["wald", "tempel", "schrein", "nebelgrat"]
 PREVIEW_SIZE = (768, 432)   # twice the 384 x 216 of the level choice (the kit stores its pieces at twice their size)
 
 
+# The load test (K81 package 7, Teil 2): the scenario "horde" of tests/perf_harness.gml in Godot. Forest, minute 15,
+# the test heroine of the minute with a rare set and the talents of act 2, seed 1337, the bot plays; the horde is held
+# at the count (load=N, godot/scripts/core/load_test.gd), 600 pictures after a warm-up of 120 are measured without
+# V-Sync. The goal (Faehigkeiten, VFX & Audio 3, Plan K81): 60 pictures per second with 150 enemies; it holds when
+# the mean is at least 60 and 95 % of the pictures take at most 1/60 s (the harness of the template judged 30 so).
+PERF_BASE = ["test", "scene", "campaign=1", "time=900", "preset=15", "gear=2", "talents=2", "demo", "seed=1337", "mute"]
+PERF_SCENARIOS = [("mage", ["class=mage"]), ("samurai", []), ("mage_nofx", ["class=mage", "nofx"])]
+
+
+def cmd_perf(argv):
+    import json
+    vals, rest = split(argv, {"enemies": "150"})
+    failed = 0
+    for n in [int(x) for x in vals["enemies"].split(",") if x.strip()]:
+        for name, extra in PERF_SCENARIOS:
+            code, out = window_run(["--"] + PERF_BASE + extra + rest + [f"load={n}"], timeout=600)
+            line = next((l for l in out.splitlines() if l.startswith("PERF_RESULT ")), "")
+            if not line:
+                print(f"BLOCKED  perf {name} {n}: no result (exit {code})")
+                failed += 1
+                continue
+            r = json.loads(line[len("PERF_RESULT "):])
+            ok = r["fps_mean"] >= 60.0 and r["within_budget"] >= 0.95
+            failed += 0 if ok else 1
+            print(f"{'PASS' if ok else 'FAIL':8} perf {name} {n}: {r['fps_mean']} pictures/s, frame ms mean {r['frame_ms_mean']} "
+                  f"p95 {r['frame_ms_p95']} p99 {r['frame_ms_p99']} max {r['frame_ms_max']}, within 1/60 s {r['within_budget'] * 100:.1f} %, "
+                  f"enemies {r['enemies']}, shots {r['shots']}, particles {r['particles']}, draw calls {r['draw_calls']}, "
+                  f"process {r['process_ms']} ms, physics {r['physics_ms']} ms")
+    return 1 if failed else 0
+
+
 def cmd_previews():
     """A picture of every world at its start, before the horde comes, without HUD; scaled down into godot/assets/ui."""
     from PIL import Image
@@ -216,6 +249,8 @@ def main():
         return cmd_sheet(sys.argv[2:])
     if c == "previews":
         return cmd_previews()
+    if c == "perf":
+        return cmd_perf(sys.argv[2:])
     print(__doc__)
     return 2
 

@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 7 Teil 2: Lasttest
+- Neu: `godot/scripts/core/load_test.gd` (Option `load=N`), `godot/tests/load_tests.gd`, `run.py perf`.
+- Geändert: `view/world_view.gd` (Mondschatten eine Karte bis 36 m statt vier Stufen bis 70 m), `main.gd`, `tests/run_tests.gd`, `tests/tools/godot/run.py`.
+- Lasttest 150 Gegner PASS (69 / 74 / 78 Bilder je Sekunde, vorher 48 bis 52); Godot-Logik 1785 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 7 Teil 1: Musik und Lizenzen
 - Neu: `godot/scripts/view/music.gd`, `godot/tests/music_tests.gd`, `godot/assets/music/*.ogg` (acht Stücke, `import_assets.py music`).
 - Geändert: `ui/title_menu.gd` (Eintrag und Seite „Musik und Lizenzen“, Auswahl nach Eingabe), `title.gd`, `main.gd` (`_music`), `sim/bosses.gd` (`fights`), `tests/run_tests.gd`, `tests/tools/godot/import_assets.py`.
@@ -140,9 +145,4 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/bosses/boss_glass.gd` (neun Angriffe aus Licht und Glas, vier Phasen, Glasgericht), `godot/tests/glass_tests.gd`, Figuren `godot/assets/figures/glass.*`, `glass_parts.*`.
 - Geändert: `bosses.gd` (Heilige in `DEFS`, nicht im Tempel), `boss_court.gd` (`shot_family`), `shots.gd` (`FAM_GLASS`), `boss_view.gd` (Schweben, Rosenfenster und Flügel, `_trace`, Lichtstrahl, Spiegel, Scherbe, gemalte Scherben auf den Geschossen), `world_view.gd`, `fx.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen.
 - `visual-qa` gelaufen, nachgebessert (Strahlen auf Bodenhöhe, Trefferbreite in der Warnung, Lichtschacht, Scherbenringe, Scherben statt Kugeln). Godot 981 PASS, 0 FAIL; Import PASS; GameMaker-Suiten NOT RUN.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 7: Seidenkönigin
-- Neu: `godot/scripts/sim/bosses/boss_court.gd` (Rahmen der fünf Hofbosse), `boss_silk.gd` (Kokons an vier Ankern, neun Angriffe, vier Phasen, Wut nach 150 s), `godot/shaders/fx_strand.gdshader` (Stränge), `godot/tests/silk_tests.gd`, Figuren `godot/assets/figures/silk.*`, `silk_parts.*`, Klänge `w_bow_shot`, `w_sword_swing`, `w_arrow_hit`, `w_crossbow`.
-- Geändert: `hazards.gd` (`orbit`, `slide`, `tear`, `cue`), `shots.gd` (`bend`, `FAM_PEARL`), `bosses.gd` (Königin in `DEFS`, Minute 20), `boss_view.gd` (`_court`, Schicht `strands`, Faden, Stich, Ballen, Schleier), `fx.gd` (`_court_impact`, `FAM_COL` für alle acht Familien), `world_view.gd`, `import_assets.py`, Tests `boss_tests.gd`, `behemoth_tests.gd`, `run_tests.gd`.
-- `visual-qa` gelaufen, nachgebessert. Godot-Tests 949 PASS, 0 FAIL; Import PASS; `docs` PASS.
 
