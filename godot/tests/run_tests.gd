@@ -797,8 +797,10 @@ func test_shots() -> void:
 	check("shots: a fallen shooter fires no more", s.shots.fired == 0)
 
 func test_elites() -> void:
+	AbilityData.bare = true
 	check("elite: life follows the minute", near(Horde.elite_life(120.0, level_hp), 20.0 * 650.0 * 1.8, 0.01) and near(Horde.elite_life(1800.0, level_hp), 20.0 * 5660.0 * 1.8, 0.01)
 		and near(Horde.elite_life(210.0, level_hp), 20.0 * 710.0 * 1.8, 0.01))
+	AbilityData.bare = false
 	var s := quiet()
 	var H := s.horde
 	s.time = 130.0

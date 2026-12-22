@@ -600,3 +600,6 @@ Statische Code-Analyse, noch kein Laufzeittest:
 - Der Feuerstrahl ist bereits lang genug, aber statisch und beim Windup fixiert. Ein Schwenk (`sweep`) existiert, gehört aber nicht zu den neun Fähigkeiten.
 - Die QA-Bots hielten 190–250 px Abstand und hatten keine Max-Range- oder Kiting-Strategie. Die 360 Bosskämpfe sagen deshalb nichts über dieses Problem aus.
 - Konsequenz für Schwenkstrahlen: Auf 580 px bewegt sich ein Schwenk mit 40°/s mit 405 px/s, schneller als jede Klasse läuft. Gegenwehr ist daher ein angekündigter Sektor mit sicheren Bereichen außerhalb oder das Durchqueren per Slide/Dodge (der Strahl trifft auf Höhe „hoch“).
+
+## Kampfdauer in der Godot-Fassung (Nutzer 22.12.2026)
+Ein Bosskampf dauert 2 bis 3 Minuten, auch im Testraum auf Normal. Gemessen wird mit dem Bot; das Leben je Boss und Stufe wird danach eingestellt, die Fähigkeiten wirken an Bossen wie an der Horde. Das Leben wächst mit dem Levelfaktor nur gedämpft. Die Uhr des Vernichtungsangriffs liegt darüber (300, 330, 360 s).

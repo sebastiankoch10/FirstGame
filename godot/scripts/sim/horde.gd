@@ -42,6 +42,8 @@ const ELITE_DAMAGE := 1.25
 const ELITE_SCALE := 1.2
 const ELITE_TRAITS: Array[String] = ["fast", "shield", "caller", "frost", "guard"]
 const ELITE_LIFE_SECONDS := 20.0
+## ELITE_DPS was measured with the abilities of the template; with those of 22.12.2026 an elite would stand for minutes.
+const ELITE_DPS_K := 0.4
 const ELITE_DPS := [[2.0, 650.0], [5.0, 770.0], [8.0, 890.0], [11.0, 1170.0], [15.0, 1520.0], [20.0, 3090.0], [25.0, 4660.0], [30.0, 5660.0]]
 const ELITE_PATTERNS: Array[String] = ["ring_double", "spiral", "grid", "fan_wide", "flower", "wave"]
 const LEAP_COOLDOWN := 5.0
@@ -331,7 +333,8 @@ static func elite_life(seconds: float, level_hp: float) -> float:
 			if m <= ELITE_DPS[i][0]:
 				d = lerpf(ELITE_DPS[i - 1][1], ELITE_DPS[i][1], (m - ELITE_DPS[i - 1][0]) / (ELITE_DPS[i][0] - ELITE_DPS[i - 1][0]))
 				break
-	return ELITE_LIFE_SECONDS * d * level_hp
+	var k := 1.0 if AbilityData.bare else lerpf(ELITE_DPS_K, ELITE_DPS_K * 0.55, clampf((m - 10.0) / 20.0, 0.0, 1.0))
+	return ELITE_LIFE_SECONDS * d * level_hp * k
 
 ## The n-th elite of the run (elite_make): ability and traits in turn, a second trait from minute 15. announce: the
 ## picture says "Eine Elite naht" (not for the guardian of a guard place: its place says it).

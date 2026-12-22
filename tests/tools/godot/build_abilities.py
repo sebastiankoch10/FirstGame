@@ -268,6 +268,11 @@ def reactions():
     return {"pairs": pairs, "fusion": fusion, "times": times}
 
 
+# The forms without an element are weakened only by this power of their factor: the user called the start of a run
+# good and only what comes with the elements too strong (22.12.2026).
+NEUTRAL_POWER = 0.5
+
+
 def tune_ranks(t):
     """The factors of the ranks 1, 5, 6 and 9 as nine: rank 2 as rank 1 (the start the user called good), 3 and 4
     between 1 and 5, 7 and 8 between 6 and 9."""
@@ -346,6 +351,8 @@ def main():
     for d in catalog:
         if str(d["id"]) in tune:
             d["tune"] = tune_ranks(tune[str(d["id"])])
+            if d.get("form_el") is None and (401 <= d["id"] <= 410 or 501 <= d["id"] <= 505):
+                d["tune"] = [round(x ** NEUTRAL_POWER, 4) for x in d["tune"]]
         e = {k: v for k, v in d.items() if k not in DROP}
         if d["id"] in balance:
             e["balance"] = balance[d["id"]]

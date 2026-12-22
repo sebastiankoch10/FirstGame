@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K82 Fähigkeiten, Bosse, Heilung (Godot)
+- Faktoren je Fähigkeit und Rang (`ability_tune.json`), Haltregel, Karussell neu, Heilung als sechste passive Form (`form_heilung.gd`, sieben neue Symbole), Bossleben je Boss und Stufe (2 bis 3 min), Eliten; Messwerkzeug `balance.py`, `godot/tests/bench.gd`. Godot-Tests 1839 PASS. [[Roadmap & Vertical Slice]], [[Godot-Fassung]], [[Boss-Design]], [[DECISIONS]]
+
 ### 2026-12-22 · Codex · Zwei animierte Samurai für Claude Code
 - `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` mit `arcade/`, `diorama/`, `quelle/`, Tempelaufnahmen, `animation.html`, `index.html` und `README.md`. Je 24 Aktionen in acht Richtungen. [[Visuelles Leitbild & Animation]], [[Roadmap & Vertical Slice]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
 - Godot-Render, Import, Figurenlader und Abgleich mit der Vorschau PASS. Nach visueller Zweitprüfung Zopf bei der Rolle und Klingenrücken nachgearbeitet. Spielintegration und Spieltest NOT RUN.

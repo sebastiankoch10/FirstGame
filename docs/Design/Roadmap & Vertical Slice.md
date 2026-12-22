@@ -366,7 +366,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 
 **Regeln dafür:** keine Rückfragen mehr; offene Entscheidungen trifft Claude nach eigener Empfehlung und begründet sie in [[DECISIONS]]. Zahlen der Godot-Fassung dürfen dafür geändert werden (jede Änderung gemessen und im Bericht genannt). Formen, Figuren, Effekte und Klänge baut Claude selbst (kein Codex), ohne Konzeptbilder vorher, mit Aufnahmen am Ende. Push (Nutzer 22.12.2026 später: „wann immer du willst“): `entwicklung` nach jedem abgeschlossenen Teil, wenn die gelaufenen Tests bestanden sind, ohne Force-Push, `main` unberührt. GameMaker unverändert (nichts löschen), keine kostenpflichtigen Dienste, fremde Dateien nicht anfassen. Je Teil ein Commit mit Doku; Tests je Teil nach AGENTS.md (nicht Gelaufenes als NOT RUN). Was technisch hängt, kommt mit Grund nach [[Bugs & Ideen]], dann geht es weiter.
 
-### K82 Fähigkeiten schwächer, Heilung als passive Form (Nutzer 22.12.2026, Plan freigegeben, in Arbeit)
+### K82 Fähigkeiten schwächer, Heilung als passive Form (Nutzer 22.12.2026, gebaut am 22.12., nicht abgenommen)
 **Auftrag:** Nach dem Spielen der Godot-Fassung: Das Balancing des Anfangs gefällt; sobald Elemente da sind, sind die Fähigkeiten zu stark („die Gegner kommen nicht mehr dran“, „die normale Horde ist uninteressant“, „nicht mit allem einen Strom komplett auslöschen“). Bewusst ohne Beispiele: alle Fähigkeiten werden durchgegangen. Heilung war für die Passiven gedacht und fehlt als verlässliche Wahl von Anfang an. Nur die Godot-Fassung; die Vorlage bleibt.
 
 **Was der Spieler sieht:** Normale Gegner überleben den ersten Treffer einer Fähigkeit fast immer; ein Strom wird ausgedünnt und gebremst, nicht gelöscht; die Horde erreicht die Heldin den ganzen Lauf über, die Waffe bleibt wichtig. Aussehen, Reichweite und Tempo der Fähigkeiten bleiben. Unter den Passiven gibt es von den ersten Stufen an Heilzauber.
@@ -374,13 +374,13 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | Teil | Inhalt | Stand |
 |---|---|---|
 | 1 | Messwerkzeug (`tests/tools/godot/balance.py`, `godot/tests/bench.gd`): jede der 120 Fähigkeiten allein auf Rang 1, 5, 6 und 9, ganze Builds mit dem Bot, ganze Läufe | gebaut |
-| 2 | Stärke je Rang: Faktoren je Fähigkeit und Rang auf die Zahlen der Vorlage (`ability_tune.json`); alle untereinander gleich stark mit den Abzügen für Kontrolle und Heilung vom 16.12. | in Arbeit |
-| 3 | Niemand der Horde wird dauerhaft festgehalten (Regel in `Horde`) | in Arbeit |
-| 4 | **Nachtrag 22.12.: Karussell.** Das Werfen von Gegnern funktioniert nicht und entfällt; das Karussell macht nur Schaden und stößt die Gegner in Abständen weg | offen |
-| 5 | **Nachtrag 22.12.: Bosse.** Ein Bosskampf dauert 2 bis 3 Minuten (die Seidenkönigin im Testmodus auf Normal fällt viel zu schnell). Der Punkt des Plans „Bosse nehmen je Sekunde so viel wie heute“ gilt nicht mehr: Der Schaden der Fähigkeiten an Bossen wird so eingestellt, dass die Kämpfe 2 bis 3 Minuten dauern (der Bossfaktor der Vorlage wirkt in Godot bisher nicht); gemessen für alle Bosse, die Zeiten werden gemeldet | offen |
-| 6 | Eliten: Leben so, dass eine Elite weiter rund 20 s steht | offen |
-| 7 | Heilung als sechste passive Form mit acht Fassungen (ohne Element: Erneuerung), in den ersten drei Stufenaufstiegen mindestens einmal im Angebot | offen |
-| 8 | Ganze Läufe als Gegenprobe, Tests, Doku | offen |
+| 2 | Stärke je Rang: Faktoren je Fähigkeit und Rang auf die Zahlen der Vorlage (`ability_tune.json`); alle untereinander gleich stark mit den Abzügen für Kontrolle und Heilung vom 16.12. | gebaut (drei Messrunden; ab Rang 5 liegt die Mitte bei 0,9 bis 1,0, Ausreisser bis 2,3; Grundformen ohne Element halb so stark geschwaecht) |
+| 3 | Niemand der Horde wird dauerhaft festgehalten (Regel in `Horde`) | gebaut |
+| 4 | **Nachtrag 22.12.: Karussell.** Das Werfen von Gegnern funktioniert nicht und entfällt; das Karussell macht nur Schaden und stößt die Gegner in Abständen weg | gebaut (drei Stoesse) |
+| 5 | **Nachtrag 22.12.: Bosse.** Ein Bosskampf dauert 2 bis 3 Minuten (die Seidenkönigin im Testmodus auf Normal fällt viel zu schnell). Der Punkt des Plans „Bosse nehmen je Sekunde so viel wie heute“ gilt nicht mehr: Der Schaden der Fähigkeiten an Bossen wird so eingestellt, dass die Kämpfe 2 bis 3 Minuten dauern (der Bossfaktor der Vorlage wirkt in Godot bisher nicht); gemessen für alle Bosse, die Zeiten werden gemeldet | gebaut und gemessen (Zufallsbuilds meist 1,5 bis 3 min, der feste Testbuild ohne Elemente bis etwa 4 min) |
+| 6 | Eliten: Leben so, dass eine Elite weiter rund 20 s steht | gebaut (Eliten 35 bis 60 s frueh, spaet laenger) |
+| 7 | Heilung als sechste passive Form mit acht Fassungen (ohne Element: Erneuerung), in den ersten drei Stufenaufstiegen mindestens einmal im Angebot | gebaut (Angebot beim ersten Stufenaufstieg) |
+| 8 | Ganze Läufe als Gegenprobe, Tests, Doku | gebaut (Tests PASS, ganze Laeufe Level 1 und 3) |
 
 Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]]; Ist und Messverfahren: [[Godot-Fassung]], [[Tests & QA]].
 
