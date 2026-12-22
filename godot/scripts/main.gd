@@ -15,7 +15,8 @@ extends Node3D
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
-## noplaces (a run without the places and goals of the run), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
+## noplaces (a run without the places and goals of the run), map_at=<step> (the world map opens there; reveal: all of it
+## explored), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
 ## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
 ## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
@@ -42,6 +43,7 @@ var audio := Sfx.new()
 var hud := Hud.new()
 var overlay := Overlay.new()
 var screens := Screens.new()
+var land := MapLand.new()          # the picture of the land for the world map and the minimap
 var bot: Bot
 var steps := 0
 var speed := 1
@@ -203,6 +205,15 @@ func _ready() -> void:
 	screens.restart.connect(_restart)
 	screens.leave.connect(_leave)
 	layer.add_child(screens)
+	land.setup(sim)
+	add_child(land)
+	hud.land = land
+	screens.map_win.land = land
+	if opt.has("marks"):               # pictures: marks of the map, metres x:y,x:y
+		for pr in String(opt["marks"]).split(","):
+			var xy: PackedStringArray = pr.split(":")
+			var mp := U.m_to_u(float(xy[0]), float(xy[1]))
+			sim.markers.add(mp.x, mp.y, MapLand.LAND, -100000)
 	_hint()
 	audio.play("game_start", 0.7)
 	RenderingServer.frame_post_draw.connect(_after_draw)
@@ -260,7 +271,7 @@ func _card_of(want: String) -> int:
 
 func _physics_process(_dt: float) -> void:
 	if screens.paused or screens.holding():
-		if (screens.gear_open and opt.has("gear_at")) or (screens.talent_open and opt.has("talent_at")) or (screens.paused and opt.has("pause_at")):
+		if (screens.gear_open and opt.has("gear_at")) or (screens.talent_open and opt.has("talent_at")) or (screens.paused and opt.has("pause_at")) or (screens.map_open and opt.has("map_at")):
 			steps += 1                 # pictures of the window: shot_at counts on while it holds the run
 		return
 	if opt.has("element_at") and steps == int(opt["element_at"]):
@@ -308,6 +319,12 @@ func _physics_process(_dt: float) -> void:
 			if o["type"] == "duo":
 				sim.progress.choice[0] = sim.abilities.card(sim, o)
 				break
+		return
+	if opt.has("map_at") and steps == int(opt["map_at"]):
+		steps += 1
+		if opt.has("reveal"):            # pictures: the whole map explored
+			sim.places.explored.fill(1)
+		screens.open_map()
 		return
 	if opt.has("gear_at") and steps == int(opt["gear_at"]):
 		steps += 1
@@ -454,7 +471,7 @@ func _write_bank() -> void:
 	_write_json(ELEMENTS_PATH, sim.bank.snapshot())
 
 func _hint() -> void:
-	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
+	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
 		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
 	hud.test_line = sim.bosses.test_line() if _testing else ""

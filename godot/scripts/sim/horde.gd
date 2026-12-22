@@ -568,6 +568,10 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	last_dir[i] = dir
 	last_kind[i] = kd
 	sim.damage_dealt += dealt
+	if weapon:                                 # the run statistics (run_progress_damage): her weapon apart
+		sim.weapon_dealt += dealt
+		if dealt > 0.0:
+			sim.weapon_hits += 1
 	# hit reaction: a heavy hit staggers in place, the picture stops and twitches along the blow
 	if not tough and weapon and stagger and stun_lockout[i] <= 0.0:
 		hit_stun[i] = STUN
@@ -586,8 +590,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 		sim.reactions.weapon_hit(sim, i)        # Lichtschwingen: her blade marks with light (rx_weapon_hit)
 	return dealt
 
-## How far above the feet numbers and life bar start, relative to the warrior (the sheets differ in height).
-## Top of a figure over its feet, in heights of U.fig3 per unit of scale (x40). The guardian stands 164 art pixels tall
+## How far above the feet numbers and life bar start: the top of a figure over its feet, in heights of U.fig3 per unit of scale (x40). The guardian stands 164 art pixels tall
 ## (figur.json standhoehe_px); an upright that high leans toward the camera, so its top shows at 138 (measured).
 const BASE_TOP := [1.4, 1.25, 1.65, 3.45]
 

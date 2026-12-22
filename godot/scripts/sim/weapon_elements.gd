@@ -136,6 +136,7 @@ func on_hit(sim, i: int, dealt: float, el: int) -> void:
 				var b := hero.hp
 				hero.hp = minf(hero.max_hp, hero.hp + h)
 				light_sum += hero.hp - b
+				sim.healed += hero.hp - b
 		6:
 			H.wsoul_until[i] = now + float(ARCH["soul_s"])
 			H.wsoul_dmg[i] = dealt

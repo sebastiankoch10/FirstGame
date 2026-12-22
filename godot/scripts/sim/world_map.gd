@@ -21,6 +21,7 @@ var start := Vector2()
 var boss := Vector2()          # the boss point of the hall (w3_level().boss): where the hydra's pool lies
 var miniboss := Vector2()
 var circles: Array = []        # [x, y, r]
+var plan_circles := 0          # the first ones are those of the floor plan (the maps draw only these)
 var boxes: Array = []          # [cx, cy, half_w, half_h]
 var gates: Array = []          # [x, y]: the gates of the hall (floor plan "tore")
 var gate_side: Array[int] = [] # 0 west, 1 east, 2 north, 3 south (dwp_prepare_fixed)
@@ -74,6 +75,7 @@ static func load_stage(path: String) -> WorldMap:
 		var gi: Dictionary = info[i] if i < info.size() else {}
 		m.gate_side.append({"W": 0, "O": 1, "N": 2, "S": 3}.get(String(gi.get("richtung", "S")), 3))
 		m.gate_w.append(float(gi.get("breite", 6.0)) * U.UNITS_PER_M)
+	m.plan_circles = m.circles.size()
 	m._index()
 	return m
 

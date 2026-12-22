@@ -183,6 +183,7 @@ func heal(sim, amount: float) -> float:
 	var h := clampf(amount * heal_mult, 0.0, max_hp - hp)
 	if h > 0.0:
 		hp += h
+		sim.healed += h
 		sim.emit({"t": "talent_heal", "x": x, "y": y, "amount": h})
 	return h
 

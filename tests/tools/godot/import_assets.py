@@ -150,7 +150,12 @@ UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_ra
               "elem": "spr_uk_elem", "fill": "spr_uk_fill", "phial": "spr_uk_phial", "motes": "spr_uk_motes",
               "bosscap": "spr_uk_bosscap", "eq_icons": "spr_eq_icons",
               # the floating sign over a resting guardian (six pictures of 48 px, guardian_sign_draw)
-              "guardian_sign_wald": "spr_ui_guardian_sign_wald", "guardian_sign_schrein": "spr_ui_guardian_sign_schrein"}
+              "guardian_sign_wald": "spr_ui_guardian_sign_wald", "guardian_sign_schrein": "spr_ui_guardian_sign_schrein",
+              # the minimap in its stone frame and the marks of the maps (hud_minimap, map_markers, world_map_icon)
+              "mapframe": "spr_uk_mapframe", "marker": "spr_ui_marker", "marker_mini": "spr_ui_marker_mini",
+              "marker_set": "spr_ui_marker_set", "guardian_map16_wald": "spr_ui_guardian_map16_wald",
+              "guardian_map16_schrein": "spr_ui_guardian_map16_schrein", "guardian_map12_wald": "spr_ui_guardian_map12_wald",
+              "guardian_map12_schrein": "spr_ui_guardian_map12_schrein"}
 # the pictures of the equipment pieces (spr_eqi_<kind>, first draft as icon_variant of GameMaker; the weapon follows the class)
 EQ_ITEMS = ["head", "chest", "hands", "feet", "ring", "trinket", "weapon_mage", "weapon_samurai"]
 # the symbols of the abilities: one sheet per form with eight pictures (steel, then the seven elements), as

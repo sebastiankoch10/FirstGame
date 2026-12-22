@@ -22,6 +22,7 @@ const FIRE := Color("FF8A3C")
 
 static var _fonts := {}
 static var _tex := {}
+static var _pix := {}
 static var _el_col := {}
 static var _gem_col := {}
 
@@ -52,6 +53,15 @@ static func tex(name: String) -> Texture2D:
 	if not _tex.has(name):
 		_tex[name] = load("res://assets/ui/%s.png" % name)
 	return _tex[name]
+
+## A pixel picture of assets/ui drawn without blending, whatever the filter of the canvas (signs and marks of the maps).
+static func pix(name: String) -> Texture2D:
+	if not _pix.has(name):
+		var c := CanvasTexture.new()
+		c.diffuse_texture = tex(name)
+		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_pix[name] = c
+	return _pix[name]
 
 ## The symbol of an ability: its form in its element (icon_form_<form>, picture 0 steel, then the seven elements).
 static func ability_icon(form_key: String, el: int) -> Texture2D:

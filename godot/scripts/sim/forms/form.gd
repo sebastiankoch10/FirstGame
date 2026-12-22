@@ -423,6 +423,7 @@ func heal(sim, amount: float) -> float:
 		h += clampf(h * sim.gear.stat("heal_pct"), 0.0, hero.max_hp - hero.hp - h)
 		h *= hero.heal_mult                # Arkane Hingabe heals less
 		hero.hp += h
+		sim.healed += h
 		sim.emit(tag("ab_heal", {"x": hero.x, "y": hero.y, "amount": h}))
 	return h
 

@@ -113,18 +113,23 @@ func _goal_arrow() -> void:
 	var g3 := U.fig3(g.x, g.y, 0.0) + Vector3(0, sim.map.floor_h(g.x, g.y) / U.UNITS_PER_M, 0)
 	var behind := cam.is_position_behind(g3)
 	var q := cam.unproject_position(g3)
-	if not behind and S.has_point(q):
+	if not behind and S.has_point(q) and not Hud.MAP_HOLE.has_point(q):
 		return
 	var h := _screen(sim.hero.x, sim.hero.y, 0.0)
 	var p := Vector2(clampf(h.x, S.position.x + 1.0, S.end.x - 1.0), clampf(h.y, S.position.y + 1.0, S.end.y - 1.0))
 	var d := (q - p).normalized() if not behind else Vector2(g.x - sim.hero.x, g.y - sim.hero.y).normalized()
 	if d == Vector2.ZERO:
 		return
-	var tx := (S.end.x - p.x) / d.x if d.x > 0.0001 else ((S.position.x - p.x) / d.x if d.x < -0.0001 else 99999.0)
-	var ty := (S.end.y - p.y) / d.y if d.y > 0.0001 else ((S.position.y - p.y) / d.y if d.y < -0.0001 else 99999.0)
-	var t := maxf(0.0, minf(tx, ty))
-	var tip := p + d * t
+	var tip := p + d * _edge(p, d, S, Hud.MAP_HOLE)
 	var a := 0.85 + 0.15 * sin(time * 1000.0 / 220.0)
+	_arrow(tip, d, Course.ARROW_COL, a)
+	var w := tip - d * 64.0
+	var ww := Ui.text_w(Ui.serif_b(), "BOSS", 20)
+	Ui.fade_h(self, Rect2(w.x - ww * 0.5 - 22.0, w.y - 14.0, ww + 44.0, 28.0), Color(0.02, 0.015, 0.03, 0.6 * a), 0.3)
+	Ui.text(self, Ui.serif_b(), w.x, w.y, "BOSS", 20, Color(Course.ARROW_COL, a), 1, 0.9)
+
+## The arrow at the edge of the screen with its tip at tip, pointing along d (spr_uk_way of the K75 kit).
+func _arrow(tip: Vector2, d: Vector2, col: Color, a: float) -> void:
 	var n := Vector2(-d.y, d.x)
 	var shape := PackedVector2Array([tip, tip - d * 34.0 + n * 17.0, tip - d * 24.0, tip - d * 34.0 - n * 17.0])
 	var mid := tip - d * 22.0
@@ -134,12 +139,63 @@ func _goal_arrow() -> void:
 	draw_colored_polygon(halo, Color(0.02, 0.015, 0.03, 0.55 * a))   # a dark ground, so it reads on bright leaves and stone
 	var rim := shape.duplicate()
 	rim.append(tip)
-	draw_colored_polygon(shape, Color(Course.ARROW_COL, a))
+	draw_colored_polygon(shape, Color(col, a))
 	draw_polyline(rim, Color(0.02, 0.015, 0.03, 0.9 * a), 2.5, true)
-	var w := tip - d * 64.0
-	var ww := Ui.text_w(Ui.serif_b(), "BOSS", 20)
-	Ui.fade_h(self, Rect2(w.x - ww * 0.5 - 22.0, w.y - 14.0, ww + 44.0, 28.0), Color(0.02, 0.015, 0.03, 0.6 * a), 0.3)
-	Ui.text(self, Ui.serif_b(), w.x, w.y, "BOSS", 20, Color(Course.ARROW_COL, a), 1, 0.9)
+
+## Distance from p inside S along d to the edge of S, or to the hole when the ray meets it first (map_marker_edge).
+static func _edge(p: Vector2, d: Vector2, S: Rect2, hole: Rect2) -> float:
+	var tx := (S.end.x - p.x) / d.x if d.x > 0.0001 else ((S.position.x - p.x) / d.x if d.x < -0.0001 else 99999.0)
+	var ty := (S.end.y - p.y) / d.y if d.y > 0.0001 else ((S.position.y - p.y) / d.y if d.y < -0.0001 else 99999.0)
+	var t := maxf(0.0, minf(tx, ty))
+	var t0 := 0.0                                  # slab test of the ray against the hole
+	var t1 := t
+	var hit := true
+	if absf(d.x) < 0.0001:
+		hit = p.x >= hole.position.x and p.x <= hole.end.x
+	else:
+		var ax := (hole.position.x - p.x) / d.x
+		var bx := (hole.end.x - p.x) / d.x
+		t0 = maxf(t0, minf(ax, bx))
+		t1 = minf(t1, maxf(ax, bx))
+	if absf(d.y) < 0.0001:
+		hit = hit and p.y >= hole.position.y and p.y <= hole.end.y
+	else:
+		var ay := (hole.position.y - p.y) / d.y
+		var by := (hole.end.y - p.y) / d.y
+		t0 = maxf(t0, minf(ay, by))
+		t1 = minf(t1, maxf(ay, by))
+	if hit and t0 <= t1:
+		t = t0
+	return t
+
+## Her marks in the run (map_marker_hud_draw): one on screen stands at its place, one off it has an arrow in its colour
+## at the edge with its small pin behind; none in the corner of the minimap.
+func _markers() -> void:
+	var M: Array = sim.markers.list
+	if M.is_empty():
+		return
+	var S := _safe()
+	var hole := Hud.MAP_HOLE
+	var h := _screen(sim.hero.x, sim.hero.y, 0.0)
+	var p := Vector2(clampf(h.x, S.position.x + 1.0, S.end.x - 1.0), clampf(h.y, S.position.y + 1.0, S.end.y - 1.0))
+	var now := Time.get_ticks_msec()
+	var a := 0.85 + 0.15 * sin(time * 1000.0 / 220.0)
+	for m in M:
+		var mx: float = m["x"]
+		var my: float = m["y"]
+		var g3 := U.to3(mx, my, sim.map.floor_h(mx, my))
+		var behind := cam.is_position_behind(g3)
+		var q := cam.unproject_position(g3)
+		if not behind and S.has_point(q) and not hole.has_point(q):
+			MapLand.marker(self, m, q.x, q.y, now)
+			continue
+		var d := (q - p).normalized() if not behind else Vector2(mx - sim.hero.x, my - sim.hero.y).normalized()
+		if d == Vector2.ZERO:
+			continue
+		var t := _edge(p, d, S, hole)
+		_arrow(p + d * t, d, MapMarkers.COLS[int(m["col"])], a)
+		var b := p + d * (t - 69.0)                 # which mark: its small pin behind the arrow
+		MapLand.marker(self, m, b.x, b.y + 10.0, now, true)
 
 ## The safe part of the screen for marks and arrows: under the time or the bar of a boss, above the globes and the
 ## plate (map_marker_screen).
@@ -269,6 +325,7 @@ func _draw() -> void:
 	if not sim.over:
 		_marks()
 		_signs()
+		_markers()
 		_goal_arrow()
 	if not show_numbers:
 		return

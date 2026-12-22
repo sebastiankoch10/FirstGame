@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 5 Teil 4: Karte und Minikarte
+- Neu: `godot/scripts/sim/map_markers.gd`, `godot/scripts/ui/map_land.gd`, `godot/scripts/ui/map_window.gd`, `godot/tests/map_tests.gd`; Rahmen, Marker und Wächtersymbole `godot/assets/ui/mapframe_*`, `marker*`, `guardian_map*`.
+- Geändert: `sim.gd` (Summen, Marker), `horde.gd`, `hero.gd`, `forms/form.gd`, `reactions.gd`, `weapon_elements.gd` (Summen), `world_map.gd` (`plan_circles`), `hud.gd` (Minikarte, Tastenzeile), `overlay.gd` (Marker, Pfeile), `screens.gd` (Tab), `ui.gd` (`pix`), `main.gd` (`map_at`, `reveal`, `marks`), `run_tests.gd`, `tests/tools/godot/import_assets.py`.
+- Godot-Tests 1545 PASS, 0 FAIL, Import PASS; `visual-qa` mit Befunden (Laufstatistik über dem Land, Tastenzeile in der Lebenskugel), behoben; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 5 Teil 3: Fundorte und Laufziele
 - Neu: `godot/scripts/sim/places.gd` (Fundorte und Laufziele nach `run_progress`), `godot/tests/places_tests.gd`; Wächterinnen `godot/assets/figures/guardian_wald|schrein.*`, Zeichen `godot/assets/ui/guardian_sign_*`, Fundort-Stücke je Welt (`godot/assets/world/*/parts/fundort_*`, `sites` in `stage.json`).
 - Geändert: `horde.gd` (Elite-Wache: Ruhe, Wecken, Posten, Hieb), `population.gd`, `hero.gd` (Segen), `pickups.gd` (Fund ohne Zählung), `world_map.gd` (`add_circles`, `blocked_wide`), `sim.gd`, `main.gd` (`noplaces`), `stage_builder.gd`, `world_view.gd`, `overlay.gd` (Marken, Zeichen), `hud.gd`, `fx.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`.
@@ -139,7 +144,3 @@ updated: 2026-12-22
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 18: eigene Wahlränge von Klingenwirbel und Frostlanze
 - `godot/scripts/sim/forms/form_wirbel.gd` (Weiter/Enger Kreis, Bumerang, Geschossfänger, Wirbelsturm, Schleier), `form_strahl.gd` (Frostspitze, Rückkehr, Gletscher, Dreizack, Zersplittern, Eiswand); Tornado in `fields.gd`, Splitter beim Tod für alle Formen (`Form.shards`, `Fields.shatter`).
 - Tests: `choice_tests.gd`; Godot-Logik 581 PASS.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 17: eigene Wahlränge von Sternenfall, Gravitationsbrunnen, Sonnenurteil
-- `godot/scripts/sim/forms/form_regen.gd` (Schauer, Komet, Sternenkreis, Sternenregen, Polarstern), `form_wirbel.gd` (Implosion, Fluch, Zwillingsbrunnen, Schwarzes Loch, Gegenpol), `form_flaeche.gd` (Markierung, Echo, Wandernde Säule, Jüngstes Gericht, Heiliger Boden); `Form.second_target`.
-- Tests: `choice_tests.gd`; Godot-Logik 571 PASS.

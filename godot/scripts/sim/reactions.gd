@@ -439,6 +439,7 @@ func _heal(sim, amount: float) -> void:
 		h += clampf(h * sim.gear.stat("heal_pct"), 0.0, hero.max_hp - hero.hp - h)
 		h *= hero.heal_mult
 		hero.hp += h
+		sim.healed += h
 		sim.emit({"t": "rx_heal", "x": hero.x, "y": hero.y, "amount": h, "el": 5})
 
 func _field(kind: String, x: float, y: float, r: float, dmg: float, dur: float, more: Dictionary = {}) -> Dictionary:

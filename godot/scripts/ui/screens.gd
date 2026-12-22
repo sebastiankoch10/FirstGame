@@ -44,6 +44,8 @@ var gear_open := false            # the character window [C] is open: the run re
 var gear_win := GearWindow.new()
 var talent_open := false          # the talent window [T] is open: the run rests
 var talent_win := TalentWindow.new()
+var map_open := false             # the world map [Tab] is open: the run rests
+var map_win := MapWindow.new()
 
 class PixLayer:
 	extends Control
@@ -66,6 +68,8 @@ func setup(s: Sim, a: Sfx) -> void:
 	add_child(gear_win)
 	talent_win.setup(s, a)
 	add_child(talent_win)
+	map_win.setup(s, a)
+	add_child(map_win)
 
 func take_choose() -> int:
 	var k := choose
@@ -82,9 +86,22 @@ func take_link() -> Array:
 	link = []
 	return l
 
-## The drag menu, the character window and the talent window hold the game.
+## The drag menu, the character window, the talent window and the world map hold the game.
 func holding() -> bool:
-	return held >= 0 or gear_open or talent_open
+	return held >= 0 or gear_open or talent_open or map_open
+
+## Opens the world map ([Tab], world_map_open): only in the running game, not over a window or in the pause.
+func open_map() -> bool:
+	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open or talent_open or paused or map_open:
+		return false
+	map_open = true
+	map_win.open_window()
+	return true
+
+func close_map() -> void:
+	map_open = false
+	map_win.close_window()
+	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
 ## Opens the character window (equipment, [C]); not over another window or after the run.
 func open_gear() -> bool:
@@ -137,6 +154,8 @@ func _process(dt: float) -> void:
 		m = "gear"
 	elif talent_open:
 		m = "talents"
+	elif map_open:
+		m = "map"
 	elif paused:
 		m = "pause"
 	if m != mode:
@@ -308,6 +327,30 @@ func _input(ev: InputEvent) -> void:
 			close_talents()
 		get_viewport().set_input_as_handled()
 		return
+	if mode == "map":
+		map_win.input(ev)
+		if map_win.closing:
+			map_win.closing = false
+			close_map()
+		get_viewport().set_input_as_handled()
+		return
+	if mode == "" and not paused and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_TAB:
+		if open_map():
+			get_viewport().set_input_as_handled()
+			return
+	if mode == "" and not paused and ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		# a click on the minimap is for the map (hud_minimap_step): left sets a mark, right removes the one under it
+		var w := Hud.minimap_at(get_local_mouse_position())
+		if w != Vector2.INF:
+			var k := Hud.MAP_LAND.size.x / MapLand.LAND
+			if ev.button_index == MOUSE_BUTTON_LEFT:
+				sim.markers.add(w.x, w.y, MapLand.LAND, Time.get_ticks_msec())
+				audio.play("ui_click", 0.7)
+				mouse_guard = true     # she does not walk to the corner
+			elif sim.markers.remove_near(w.x, w.y, 12.0 / k, 10.0 / k):
+				audio.play("ui_back", 0.7)
+			get_viewport().set_input_as_handled()
+			return
 	if (mode == "" or mode == "pause") and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_T, KEY_C]:
 		if (open_talents() if ev.physical_keycode == KEY_T else open_gear()):
 			get_viewport().set_input_as_handled()

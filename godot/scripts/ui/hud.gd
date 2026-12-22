@@ -13,6 +13,7 @@ const PITCH := 84.0
 const PLATE_X := 660.0
 const PLATE_Y := 954.0
 const PLATE_W := 600.0
+const HINT_W := PLATE_X - 228.0   # widest line of the key hint, short of the ring of the life orb
 const ACTIVE_X := 694.0
 const PASSIVE_X := 986.0
 const SLOT_Y := 970.0
@@ -26,6 +27,15 @@ const ARC_R := 128.0
 const ARC_A0 := 158.0
 const ARC_STEP := 31.0
 const ORB_R := 19.0
+## The minimap top right in its stone frame (hud_corner, hud_minimap_geometry): the frame 236 wide, the map a square of
+## 220 inside it, the land fitted to it with 2 pixels to spare.
+const MAP_FX := W - 28.0 - 236.0
+const MAP_FY := 28.0
+const MAP_SIZE := 220.0
+const MAP_LAND := Rect2(MAP_FX + 10.0, MAP_FY + 10.0, 216.0, 216.0)
+## No mark of the run and no arrow lies in the corner of the minimap (map_marker_screen hole).
+const MAP_HOLE := Rect2(MAP_FX - 44.0, 0.0, W - MAP_FX + 44.0, MAP_FY + 236.0 + 30.0)
+const MAP_FOG := Color8(8, 12, 16)
 
 var sim: Sim
 var toasts: Array = []            # {text, t, col}
@@ -33,8 +43,14 @@ var time := 0.0
 var level_pop := 0.0
 var charge_pop := 0.0
 var hint := ""
+var _hint_src := ""
+var _hint_lines: Array[String] = []
 var test_line := ""                # the boss test: what it tests (top left, above its keys)
 var test_keys: Array = []          # the boss test: its keys, a line each
+var land: MapLand                  # the picture of the land, shared with the world map
+var fog_img: ImageTexture          # the unexplored cells, drawn again twice a second (hud_minimap_fog)
+var fog_tex := CanvasTexture.new()
+var fog_t := 0.0
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -120,6 +136,7 @@ func _draw() -> void:
 	Ui.fade_v(self, Rect2(0, H - 250, W, 250), Color(0.016, 0.012, 0.024, 0.0), Color(0.016, 0.012, 0.024, 0.72))
 	_time()
 	_boss_bar()
+	_minimap()
 	_banner()
 	if not sim.paused():          # a window is open: its lines stand where messages and combo are
 		_messages()
@@ -128,8 +145,18 @@ func _draw() -> void:
 	_globe()
 	draw_orbs(self, sim, -1, time)
 	_orb_tip()
-	if hint != "":
-		Ui.text(self, Ui.cond(), 28, H - 26, hint, 17, Color(Ui.MUTED, 0.75), 0, 0.6)
+	if hint != "":                  # the key hint in as many lines as fit left of the ring of the life orb
+		if hint != _hint_src:
+			_hint_src = hint
+			_hint_lines = [""]
+			for part in hint.split("  "):
+				var l := _hint_lines[-1] + ("  " if _hint_lines[-1] != "" else "") + part
+				if _hint_lines[-1] != "" and Ui.text_w(Ui.cond(), l, 17) > HINT_W:
+					_hint_lines.append(part)
+				else:
+					_hint_lines[-1] = l
+		for i in _hint_lines.size():
+			Ui.text(self, Ui.cond(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, 0.75), 0, 0.6)
 	var free := sim.talents.points_free(sim)
 	if free > 0 and not sim.over:          # free talent points wait in the window [T]
 		Ui.text(self, Ui.cond_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % free, 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)
@@ -140,6 +167,59 @@ func _draw() -> void:
 	for line in lines:
 		Ui.text(self, Ui.cond(), 28, ty, line, 18, Color("A7DEDC") if line == test_line else Color(Ui.TEXT, 0.92), 0, 0.6)
 		ty += 24.0
+
+## The world point under a point of the minimap, or Vector2.INF off its land (hud_minimap_hit).
+static func minimap_at(p: Vector2) -> Vector2:
+	if not MAP_LAND.has_point(p):
+		return Vector2.INF
+	return (p - MAP_LAND.position) / MAP_LAND.size.x * MapLand.LAND
+
+## The world map in small (hud_minimap): the land, the unexplored part dark, the found places, the goal, the dropped
+## gear, the boss place, what the camera sees, her marks and her pin; a left click sets a mark, a right click removes one.
+func _minimap() -> void:
+	if land == null:
+		return
+	Ui.piece(self, "mapframe_0", MAP_FX - 44.0, MAP_FY - 30.0, true)
+	draw_rect(Rect2(MAP_FX + 8.0, MAP_FY + 8.0, MAP_SIZE, MAP_SIZE), Color(Color("0c0a0e"), 0.8))
+	var L := MAP_LAND
+	var k := L.size.x / MapLand.LAND
+	draw_texture_rect(land.tex(), L, false, Color(1, 1, 1, 0.85))
+	var P := sim.places
+	if P.placed and P.cols > 0:
+		if fog_img == null or time >= fog_t:
+			fog_t = time + 0.5
+			var img := MapLand.fog_image(P, MAP_FOG)
+			if fog_img == null:
+				fog_img = ImageTexture.create_from_image(img)
+				fog_tex.diffuse_texture = fog_img
+				fog_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			else:
+				fog_img.update(img)
+		var span := MapLand.LAND / Places.CELL       # the cells reach past the land; only its part is drawn
+		draw_texture_rect_region(fog_tex, L, Rect2(0, 0, span, span), Color(1, 1, 1, 0.72))
+		for pl in P.list:
+			if pl["found"]:
+				MapLand.icon(self, pl["kind"], L.position.x + pl["x"] * k, L.position.y + pl["y"] * k, 0.6, sim.map.world)
+	var g := MapLand.goal(sim)
+	if not g.is_empty():
+		MapLand.icon(self, "goal", L.position.x + float(g["x"]) * k, L.position.y + float(g["y"]) * k, 0.66)
+	for d in sim.gear.drops:                     # equipment_minimap_draw
+		Ui.diamond(self, L.position.x + d["x"] * k, L.position.y + d["y"] * k, 4.0, Gear.RARITY_COL[int(d["item"]["rarity"])], Color(0, 0, 0, 0.8))
+	if sim.course.enabled(sim):                  # the boss place, a small gate
+		var c := L.position + sim.map.hall.get_center() * k
+		var tc := Color(Color("ecc880"), 0.9)
+		draw_rect(Rect2(c.x - 5.0, c.y - 3.0, 10.0, 7.0), tc, false, 1.5)
+		draw_rect(Rect2(c.x - 1.5, c.y - 6.0, 3.0, 3.0), tc)
+	var v := U.view_rect(sim.hero.x, sim.hero.y)
+	var v0 := Vector2(maxf(0.0, v.position.x), maxf(0.0, v.position.y))
+	var v1 := Vector2(minf(MapLand.LAND, v.end.x), minf(MapLand.LAND, v.end.y))
+	draw_rect(Rect2(L.position + v0 * k, (v1 - v0) * k), Color(Color("e9dcc0"), 0.45), false, 1.5)   # what the camera sees
+	var now := Time.get_ticks_msec()
+	for m in sim.markers.list:                   # inside the frame
+		MapLand.marker(self, m, clampf(L.position.x + m["x"] * k, MAP_FX + 20.0, MAP_FX + 8.0 + MAP_SIZE - 12.0),
+			clampf(L.position.y + m["y"] * k, MAP_FY + 32.0, MAP_FY + 8.0 + MAP_SIZE - 2.0), now, true)
+	MapLand.icon(self, "player", L.position.x + clampf(sim.hero.x, 0.0, MapLand.LAND) * k, L.position.y + clampf(sim.hero.y, 0.0, MapLand.LAND) * k - 3.0, 0.6)
+	Ui.piece(self, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
 
 func _time() -> void:
 	var t := int(sim.time)
