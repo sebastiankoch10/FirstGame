@@ -10,6 +10,7 @@ signal restart
 signal leave
 signal next_level
 signal quit
+signal review_act(id: String)   # the tab Review of the pause: attack, reset, restore, back (main)
 
 const W := 1920.0
 const H := 1080.0
@@ -128,7 +129,7 @@ func open_pause(t: int = -1) -> bool:
 
 ## The pause shows tab t (pause_tab_set): Ausruestung and Talente open their window, the others close it.
 func show_tab(t: int) -> void:
-	pause.tab = clampi(t, 0, PauseMenu.TABS.size() - 1)
+	pause.tab = clampi(t, 0, pause.tabs().size() - 1)
 	var g := paused and pause.tab == PauseMenu.GEAR
 	var k := paused and pause.tab == PauseMenu.TALENTS
 	if g != gear_open:
@@ -144,9 +145,16 @@ func show_tab(t: int) -> void:
 		else:
 			talent_win.close_window(false)
 
+## A scenario of the Review-Center ({} none): the pause gets its tab and opens there first (review_pause_labels).
+func set_review(e: Dictionary) -> void:
+	pause.review = e
+	if not e.is_empty():
+		pause.tab = PauseMenu.REVIEW
+
 func close_pause() -> void:
 	if not paused:
 		return
+	pause.close_verdict()
 	paused = false
 	show_tab(pause.tab)
 	audio.play("ui_back", 0.8)
@@ -236,6 +244,14 @@ func _press(id: String) -> void:
 			open_gear()
 		"talents":
 			open_talents()
+		"review_attack", "review_reset":
+			close_pause()
+			review_act.emit(id.substr(7))
+		"review_restore":
+			audio.play("ui_click", 0.8)
+			review_act.emit("restore")
+		"review_back":
+			review_act.emit("back")
 
 # ---------------------------------------------------------------- the drag menu (edrag_*)
 
@@ -354,6 +370,11 @@ func _input(ev: InputEvent) -> void:
 		mouse_guard = false
 	if mode == "element":
 		_element_input(ev)
+		return
+	if paused and mode == "pause" and pause.typing():
+		# the verdict dialog: its keys and buttons here, the letters go on to its text box (typed or dictated, Win+H)
+		if pause.input(ev):
+			get_viewport().set_input_as_handled()
 		return
 	if paused and mode in ["pause", "gear", "talents"]:
 		# the bar of the pause and its own pages first, the windows of Ausruestung and Talente get the rest

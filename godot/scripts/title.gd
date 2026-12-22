@@ -6,10 +6,11 @@ extends Node3D
 ## end of that run comes back here.
 ## Options after "--": none for the game. Any option of the game (campaign=, class=, demo, shot= of a picture of the
 ## game ...) starts the game straight away, as before the title. With "title" the title stays, for its pictures:
-## title_mode=splash|slots|main|class|levels|talents|new_confirm|test, title_sel=N (the marked entry), title_class=1 (the
+## title_mode=splash|slots|main|class|levels|talents|new_confirm|test|review, title_sel=N (the marked entry), title_class=1 (the
 ## Arkanistin), title_confirm (the marked slot asks "WIRKLICH?"), title_fill (three save games for pictures in a folder
 ## of their own, never the real ones; slot 1 keeps a run, so the main list begins with Spiel fortsetzen), title_go=<step> (the marked entry is pressed: title_mode=levels title_go=30 starts that
 ## level, and shot= then pictures the game), test_set=mode:run,run_minute:12 (values of the test mode, TestMenu.cfg),
+## review_tab=0..3 and review_sel=N (the tab and the marked row of the Review-Center),
 ## shot=<png> shot_at=<step>, quit_at=<step>, mute, background.
 
 const PICTURES := "user://_title_pictures/"   # the save games of pictures (title_fill), removed after the picture
@@ -57,6 +58,8 @@ func _ready() -> void:
 			var kv: PackedStringArray = pr.split(":")
 			if kv.size() == 2 and TestMenu.cfg.has(kv[0]):
 				TestMenu.cfg[kv[0]] = int(kv[1]) if kv[1].is_valid_int() else (kv[1] == "true" if kv[1] in ["true", "false"] else kv[1])
+	if opt.has("review_tab"):             # pictures of the Review-Center: its tab and the marked row
+		Review.ui = {"filter": clampi(int(opt["review_tab"]), 0, 3), "sel": int(opt.get("review_sel", "0")), "scroll": 0}
 	if opt.has("title_mode"):
 		menu.show_mode(String(opt["title_mode"]), int(opt.get("title_sel", "0")), int(opt.get("title_class", "0")), opt.has("title_confirm"))
 	RenderingServer.frame_post_draw.connect(_after_draw)

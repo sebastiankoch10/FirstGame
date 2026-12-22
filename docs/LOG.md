@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 6 Teil 6: Review-Center
+- Neu: `godot/scripts/core/review.gd`, `godot/scripts/ui/review_center.gd`, `godot/tests/review_tests.gd`, `godot/data/review_registry.json` (erzeugt).
+- Geändert: `ui/pause_menu.gd` (Reiter Review, Urteilsdialog), `ui/screens.gd`, `ui/title_menu.gd`, `title.gd`, `main.gd` (`review=`), `tests/run_tests.gd`, `tests/resume_tests.gd`, `tests/tools/review/review.py` (Godot-Daten bei `build`).
+- Godot-Logik 1773 PASS, 0 FAIL; `visual-qa` (Dialog FAIL, behoben); GameMaker-Suiten und `review_e2e` NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 6 Teil 5b: Testraum
 - Neu: `godot/scripts/sim/test_room.gd`, `godot/scripts/ui/test_room_ui.gd`, `godot/scripts/view/dummy_view.gd`, `godot/tests/room_tests.gd`.
 - Geändert: `sim/horde.gd` (`F_DUMMY`, `spawn_kind`), `sim/bosses.gd` (`remove_all`, Sekunde der Stärke), `sim/sim.gd` (`room`), `main.gd` (`room=`, Bild-Optionen, `protect`), `ui/hud.gd`, `ui/test_menu.gd` (Modus Testraum), `view/world_view.gd`, `tests/testmode_tests.gd`, `tests/run_tests.gd`.
@@ -140,8 +145,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/bosses/boss_twins.gd` (zwei Hexen mit einem Leben, Formationen, neun Angriffe, vier Phasen), `godot/tests/twins_tests.gd`, Figuren `godot/assets/figures/astralfire.*`, `astralice.*`.
 - Geändert: `boss_def.gd` (`intro`, `stripes`, `quarters`), `boss_behemoth.gd` (Streifen aus dem Rahmen, Eintritt 1,7 s), `bosses.gd` (Hexen in `DEFS`, Eintritt je Boss), `shots.gd` (Familien Feuer und Eis), `boss_view.gd` (Hexen, Frost, Feuer-und-Eis, Verbindungsstrahl, Kesselwand), `world_view.gd`, `fx.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku.
 - `visual-qa` gelaufen, nachgebessert (Eis heller, Bahnen und Streifen mit Kante). Godot-Tests 907 PASS, 0 FAIL; Import PASS.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 5: Sumpfbehemoth
-- Neu: `godot/scripts/sim/bosses/boss_behemoth.gd` (neun Angriffe, Brut, vier Phasen, Laufen mit Druck), `godot/tests/behemoth_tests.gd`, Figur `godot/assets/figures/behemoth.*` und Klänge `swamp_*` (über `tests/tools/godot/import_assets.py`).
-- Geändert: `horde.gd` (Brut `F_MINION`), `shots.gd` (geworfenes Geschoss mit Einschlag), `bosses.gd`, `boss_def.gd`, `boss_dragon.gd`, `sim.gd` (Neustart fegt keinen Boss mehr), `population.gd`, `boss_view.gd`, `world_view.gd`, `fx.gd`, `boss_tests.gd`, `run_tests.gd` und `run.py` (`test only=NAME`).
-- `visual-qa` gelaufen, nachgebessert (Stampfer, Schlammwelle, Kesselwand). Godot-Tests 871 PASS, 0 FAIL; Import PASS.

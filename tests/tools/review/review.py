@@ -4,6 +4,8 @@ The single source of truth for review scenarios is review/registry.json in the p
 project folder (GameMaker file sandbox): it reads the registry from the generated script review_registry_data and writes
 the user's approvals into its save folder, %LOCALAPPDATA%\\FirstGame\\review_approvals.json plus the append-only log
 review_approvals.log. This tool imports those approvals into the registry.
+The Godot version (K81) reads the same registry from godot/data/review_registry.json (written by build next to the GML
+data, only for the project registry) and writes its verdicts into the same two files (field engine: "godot").
 
   python tests/tools/review/review.py status            open / approved / processed entries and unread approvals
   python tests/tools/review/review.py sync              import approvals (idempotent), mark them processed, regenerate
@@ -34,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 REGISTRY = ROOT / 'review' / 'registry.json'
 OUT = ROOT / 'scripts' / 'review_registry_data' / 'review_registry_data.gml'
+GODOT_OUT = ROOT / 'godot' / 'data' / 'review_registry.json'
 SAVE_DIR = Path(os.environ.get('LOCALAPPDATA', '')) / 'FirstGame'
 STATUSES = ('pending', 'approved', 'processed', 'superseded', 'rejected', 'withdrawn')
 REQUEST_SINCE = '2026-11-27'  # entries created from this day on exist only on the user's explicit request
@@ -132,12 +135,20 @@ def gml_data(reg: dict) -> str:
             '}\n')
 
 
-def build(reg: dict, out: Path) -> None:
+def godot_data(reg: dict) -> str:
+    # The same entries for the Godot version (Review.entries); plain JSON, read once per program run.
+    return json.dumps({'generated': 'by tests/tools/review/review.py from review/registry.json - do not edit by hand',
+                       'entries': [game_entry(e) for e in reg['entries']]}, ensure_ascii=False, indent=1) + '\n'
+
+
+def build(reg: dict, out: Path, godot: Path | None = None) -> None:
     errors = validate(reg)
     if errors:
         print('\n'.join('FEHLER ' + e for e in errors))
         raise SystemExit(1)
     save_atomic(out, gml_data(reg), backup=False)  # generated: no backup next to the GameMaker script
+    if godot is not None:
+        save_atomic(godot, godot_data(reg), backup=False)
 
 
 def sync(reg: dict, save_dir: Path, include_test: bool) -> tuple[list[str], list[str], list[str]]:
@@ -273,6 +284,7 @@ def main() -> None:
     if args.include_test and args.registry.resolve() == REGISTRY.resolve():
         raise SystemExit('--include-test ist nur mit einer Registry-Kopie (--registry) erlaubt; Testfreigaben duerfen das Projekt nie erreichen.')
     reg = load_registry(args.registry)
+    gd = GODOT_OUT if args.registry.resolve() == REGISTRY.resolve() else None  # copies of tests never reach the Godot data
     if args.cmd == 'check':
         errors = validate(reg)
         print('\n'.join('FEHLER ' + e for e in errors) or f'OK: {len(reg["entries"])} Eintraege gueltig')
@@ -281,15 +293,15 @@ def main() -> None:
         status(reg, args.save_dir)
         return
     if args.cmd == 'build':
-        build(reg, args.out)
-        print(f'OK: {args.out} aus {len(reg["entries"])} Eintraegen erzeugt')
+        build(reg, args.out, gd)
+        print(f'OK: {args.out}{" und " + str(gd) if gd else ""} aus {len(reg["entries"])} Eintraegen erzeugt')
         return
     if args.cmd == 'bump':
         if not args.id or not args.reason:
             raise SystemExit('bump braucht ID und --reason')
         msg = bump(reg, args.id, args.reason, args.request.strip())
         save_atomic(args.registry, json.dumps(reg, indent=2, ensure_ascii=False) + '\n')
-        build(reg, args.out)
+        build(reg, args.out, gd)
         print(msg)
         return
     if args.cmd == 'withdraw':
@@ -298,7 +310,7 @@ def main() -> None:
         done = withdraw(reg, args.id, args.all_open, args.reason)
         if done:
             save_atomic(args.registry, json.dumps(reg, indent=2, ensure_ascii=False) + '\n')
-            build(reg, args.out)
+            build(reg, args.out, gd)
         print(f'Zurueckgezogen ({WITHDRAWN_TEXT}): {len(done)}')
         print('\n'.join('  ' + d for d in done))
         return
@@ -306,7 +318,7 @@ def main() -> None:
     processed, rejected, notes = sync(reg, args.save_dir, args.include_test)
     if json.dumps(reg, sort_keys=True) != before:  # something was imported (processed, rejected or recorded as superseded)
         save_atomic(args.registry, json.dumps(reg, indent=2, ensure_ascii=False) + '\n')
-        build(reg, args.out)
+        build(reg, args.out, gd)
     if processed:
         print('Neu verarbeitete persoenliche Freigaben (jetzt verbindliche Qualitaetsreferenz; Kommentare sind Wuensche, siehe AGENTS.md):')
         print('\n'.join('  ' + p for p in processed))

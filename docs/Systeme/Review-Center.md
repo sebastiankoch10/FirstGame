@@ -1,6 +1,6 @@
 ---
 tags: [system, review, qa, entwicklung]
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 # Review-Center (Development Review Center)
 
@@ -32,6 +32,7 @@ Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Die
 |---|---|---|
 | Szenarien (einzige Quelle) | `review/registry.json` im Projekt | Agenten, nur über `tests/tools/review/review.py` (`build`, `bump`, `withdraw`, `sync`) |
 | Spieldaten | `scripts/review_registry_data` (generiert, nicht von Hand ändern) | `review.py build` |
+| Spieldaten der Godot-Fassung (seit 22.12.2026) | `godot/data/review_registry.json` (generiert, nur aus der Registry des Projekts, nie aus Testkopien) | `review.py build` (auch `sync`, `bump`, `withdraw`) |
 | Persönliche Urteile | `%LOCALAPPDATA%\FirstGame\review_approvals.json` plus Protokoll `review_approvals.log` (nur anhängen). Je Datensatz `verdict` (good/bad), `decision` (keep/remove/change), `comment`, `at` | ausschließlich das Spiel, beim Speichern des Nutzers |
 | Testfreigaben | Speicherordner der Testkopie, z. B. `%LOCALAPPDATA%\FirstGameReviewE2E\` (Feld `test: true`) | nur technische Tests |
 
@@ -91,9 +92,15 @@ Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Die
   - `progression_audit_step` schreibt nichts.
 - Szenarien starten immer über `reset_round()` und einen Raumneustart. Dadurch bleiben keine Instanzen, Gefahren, Partikel oder Timer zurück.
 
+## Godot-Fassung (K81 Paket 6 Teil 6, 22.12.2026)
+- Dieselbe Registry und dieselben Urteilsdateien: `godot/scripts/core/review.gd` liest `godot/data/review_registry.json` und schreibt wie die Vorlage nach `%LOCALAPPDATA%\FirstGame\` (Temp-Datei und Umbenennen, `.bak`, beschädigte Datei beiseite, Protokoll); Datensätze tragen `engine: "godot"` und `source: "godot_pause_dialog"`. `review.py sync` braucht keine Änderung.
+- Titel: Eintrag „Review-Center“ vor dem Testmodus (`ui/review_center.gd`). Im Spiel: sechster Reiter „Review“ der Pause mit den Urteilen und Hilfen (`ui/pause_menu.gd`); Textfeld ist ein echtes `TextEdit` (Diktieren mit Win+H wie in der Vorlage nicht automatisch getestet), Umlaute werden gezeigt.
+- Szenarien: Schlüssel der Vorlage werden übersetzt (`Review.launch`, `Review.setup_game`; Einzelheiten in [[Godot-Fassung]]); `scenario.godot` (Wörterbuch) setzt zusätzlich Optionen von `godot/scripts/main.gd` für Einträge, die für Godot angelegt werden. Ohne Gegenstück und im Spiel als Zeile genannt: `talents`, `talent_points` (das Netz K80 hat andere Knoten), `sequence`, `magnet_orb`, `boss_offset`; der Waldläufer spielt als Samurai.
+- Ein Urteil gilt für ID und Revision, gleich in welcher Fassung es gegeben wurde ([[DECISIONS]] 22.12.2026).
+
 ## Abhängigkeiten
 [[Boss-Testmodus]] (gemeinsame Startpipeline) · [[UI, HUD & Menüs]] · [[Talente]] · [[Ausrüstung]] · [[Speichern & Einstellungen]] · [[Tests & QA]] · [[Qualitätsstandard]]
 
 ## Bekannte Probleme
 - Spielerlevel je Minute kommt aus `boss_test_preset` (Entwicklungswerte, nicht gemessen). Eine Kalibrierung über Bot-Simulationen steht in [[Bugs & Ideen]].
-- Neue oder geänderte Szenarien erscheinen erst nach `review.py build` und einem neuen Build (F5).
+- Neue oder geänderte Szenarien erscheinen erst nach `review.py build` und einem neuen Build (F5); in Godot nach `review.py build` beim nächsten Start.

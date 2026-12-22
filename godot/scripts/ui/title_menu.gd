@@ -6,7 +6,8 @@ extends Control
 ## talents, settings, change the save game, quit; the account of the save game at the bottom right; a new game while a
 ## run is kept asks first, new_confirm, K74), the class, the level of the campaign (three acts of three,
 ## open after the end boss of the level before), the settings (Settings, for all save games), the talent net of
-## either class over the title and the test mode (TestMenu, the last entry of the main list). Keys: arrows or
+## either class over the title, the Review-Center (ReviewCenter, before the test mode while it has entries) and the
+## test mode (TestMenu, the last entry of the main list). Keys: arrows or
 ## WASD choose, Enter or Space confirm, Esc back, Del deletes a save game; the mouse marks and clicks.
 ## Everything is drawn in picture points of 1920 x 1080; the rectangles come from the same functions for drawing and
 ## for the pointer.
@@ -27,6 +28,7 @@ const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Spielstand wechseln",
 const RESUME := "Spiel fortsetzen"   # first while the save game keeps a run (RunSave)
 const CONFIRM := ["Gespeicherten Lauf verwerfen", "Zurueck"]
 const TEST := "Testmodus"         # the last entry while TestMenu.ENABLED (boss_test_enabled)
+const REVIEW := "Review-Center"   # before it while Review.available (REVIEW_CENTER_ENABLED)
 const TEST_X := 150.0             # the rows of the test mode and the card beside them
 const TEST_W := 1040.0
 const TEST_Y := 290.0
@@ -55,6 +57,7 @@ var bank := ElementBank.new()
 var tsim: Sim                     # the talents of a class over the title: its own Sim (talents, account, element account)
 var talent_win: TalentWindow
 var tabs := Layer.new()           # the class tabs above the talent window
+var center: ReviewCenter = null   # the screen of the Review-Center (mode review), made when it first opens
 var _hover := -1
 var _mouse := Vector2(-1, -1)     # the pointer marks an entry only when it moves (ui_pointer_moved)
 
@@ -76,9 +79,13 @@ func setup(a: Sfx) -> void:
 	tabs.visible = false
 	add_child(tabs)
 	_mouse = get_local_mouse_position()
+	Review.current = {}
 	if booted:
-		# back from a run: straight to the main list of the save game in play
+		# back from a run: straight to the main list of the save game in play; "Zurueck zum Review-Center" to its list
 		_go("main" if chosen and Saves.exists(Saves.slot) else "slots")
+		if Review.back and chosen:
+			_go("review")
+	Review.back = false
 	if Saves.note != "":               # a run that was left says where it goes on
 		_note(Saves.note)
 		Saves.note = ""
@@ -100,6 +107,10 @@ func _go(m: String, s: int = 0) -> void:
 	age = 0.0
 	confirm = -1
 	_hover = -1
+	if m == "review":
+		_center().open()
+	elif center != null:
+		center.visible = false
 	if m == "slots":
 		peeks.clear()
 		for n in range(1, Saves.SLOTS + 1):
@@ -109,9 +120,18 @@ func _go(m: String, s: int = 0) -> void:
 		bank.load_from(Saves.read(Saves.ELEMENTS))
 	if m == "main" or m == "new_confirm":
 		saved = Saves.run_read()
-		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN + ([TEST] if TestMenu.ENABLED else [])
+		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN + ([REVIEW] if Review.available() else []) + ([TEST] if TestMenu.ENABLED else [])
 	if m == "test":
 		TestMenu.seed_fresh = true
+
+func _center() -> ReviewCenter:
+	if center == null:
+		center = ReviewCenter.new()
+		center.setup(audio)
+		center.start.connect(func(L: Dictionary): start_test.emit(L))
+		center.closed.connect(_back)
+		add_child(center)
+	return center
 
 ## The main list with entry `label` marked.
 func _go_main(label: String) -> void:
@@ -172,6 +192,10 @@ func _input(ev: InputEvent) -> void:
 		if talent_win.closing:
 			talent_win.closing = false
 			_close_talents()
+		get_viewport().set_input_as_handled()
+		return
+	if mode == "review":
+		_center().input(ev)
 		get_viewport().set_input_as_handled()
 		return
 	if mode == "splash":
@@ -270,6 +294,9 @@ func _back() -> void:
 		"test":
 			audio.play("ui_back", 0.8)
 			_go_main(TEST)
+		"review":
+			audio.play("ui_back", 0.8)
+			_go_main(REVIEW)
 
 ## The marked entry, as Enter presses it (pictures: title_go=).
 func press() -> void:
@@ -302,6 +329,8 @@ func _activate(i: int) -> void:
 					get_tree().quit()
 				TEST:
 					_go("test", 0)
+				REVIEW:
+					_go("review", 0)
 		"new_confirm":
 			audio.play("ui_click", 0.8)
 			if i == 0:
@@ -633,6 +662,8 @@ func _main_sub(label: String) -> String:
 			return "Spielstand %d ist geladen" % Saves.slot
 		TEST:
 			return "Bosskampf, freie Szene oder Lauf ab Minute X - nur fuer die Entwicklung"
+		REVIEW:
+			return "%d offen - Inhalte im Spiel pruefen: Gut oder Nicht gut, mit Kommentar" % Review.count(0)
 	return ""
 
 ## Rows of the main list: the chosen entry tall with its line, the others smaller (title_main_rows).
@@ -678,7 +709,7 @@ func _draw() -> void:
 	if mode == "splash":
 		_splash()
 		return
-	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else 0.0))
+	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else (0.5 if mode == "review" else 0.0)))
 	match mode:
 		"slots":
 			_slots()
