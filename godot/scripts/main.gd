@@ -464,6 +464,7 @@ func _process(dt: float) -> void:
 	world.clear_round_hero(rig.cam)
 	world.atmos.frame(0.0 if sim.paused() or screens.paused else dt, rig)   # the air stands with the game
 	fx.frame(dt)
+	_music()
 	hud.visible = not opt.has("nohud") and not screens.paused   # the pages of the pause fill the screen
 	if _testing:
 		hud.test_line = TestMenu.game_line(sim, opt)
@@ -521,6 +522,15 @@ func _after_draw() -> void:
 			@warning_ignore("integer_division")
 			img.resize(w, w * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
 		img.save_png("%s/f%05d.png" % [opt["frames"], steps])
+
+## The music of the run (fg_audio_tick): the world's piece, the boss themes while a boss fights, none once the run is
+## over; quieter while a window or the pause holds the run and while a boss hazard warns.
+func _music() -> void:
+	var m := Music.at(get_tree())
+	m.muted = opt.has("mute")
+	m.want(Music.run_context(sim), Music.run_track(sim))
+	m.paused = not sim.over and (sim.paused() or screens.paused or screens.holding())
+	m.warn = Music.warning(sim.hazards.list)
 
 ## A moment worth a row of pictures (frames_on): it counts when enough enemies are in the picture and no row runs.
 func _frames_moment(e: Dictionary) -> void:

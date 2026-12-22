@@ -1,6 +1,6 @@
 """Takes over figures, world parts and sounds of the GameMaker project into the Godot version (K81).
 
-    python tests/tools/godot/import_assets.py [figures] [world] [sfx] [ui] [hydra]     (no argument: all five)
+    python tests/tools/godot/import_assets.py [figures] [world] [sfx] [music] [ui] [hydra]     (no argument: all six)
     python tests/tools/godot/import_assets.py figures=arcanist,fox                     (only these figures)
     python tests/tools/godot/import_assets.py world=wald,nebelgrat                     (only these worlds)
 
@@ -648,6 +648,22 @@ def import_sfx():
     print("sfx:", ", ".join(f"{k} {len(v)}" for k, v in table.items()))
 
 
+MUSIC = ["title", "wald", "tempel", "schrein", "nebelgrat", "boss_a", "boss_b", "endboss"]
+
+
+def import_music():
+    """The eight pieces of the K74 music (sounds/mus_fg_<key>, Kevin MacLeod, CC BY 4.0) as godot/assets/music/<key>.ogg."""
+    out = OUT / "music"
+    out.mkdir(parents=True, exist_ok=True)
+    done = []
+    for key in MUSIC:
+        src = ROOT / "sounds" / f"mus_fg_{key}" / f"mus_fg_{key}.ogg"
+        if src.exists():
+            shutil.copyfile(src, out / f"{key}.ogg")
+            done.append(key)
+    print(f"music: {len(done)} of {len(MUSIC)} pieces" + ("" if len(done) == len(MUSIC) else " (missing: " + ", ".join(k for k in MUSIC if k not in done) + ")"))
+
+
 def import_ui():
     """Pieces of the interface kit, ability icons and the fonts of the K75 interface."""
     out = OUT / "ui"
@@ -793,7 +809,7 @@ def import_hydra():
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["figures", "world", "sfx", "ui", "hydra"]
+    what = sys.argv[1:] or ["figures", "world", "sfx", "music", "ui", "hydra"]
     if "hydra" in what:
         import_hydra()
     if "figures" in what:
@@ -811,5 +827,7 @@ if __name__ == "__main__":
                 import_world(key)
     if "sfx" in what:
         import_sfx()
+    if "music" in what:
+        import_music()
     if "ui" in what:
         import_ui()

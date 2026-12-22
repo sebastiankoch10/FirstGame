@@ -3,7 +3,7 @@ extends Control
 ## The screens of the title (title_menu of the GameMaker version, K81 package 6) in the kit of the Godot version:
 ## once per program start the name of the game while the world behind builds (splash), then the three save games
 ## (slots: load, new, delete after a second press), the main list (Spiel fortsetzen while a run is kept, new game,
-## talents, settings, change the save game, quit; the account of the save game at the bottom right; a new game while a
+## talents, settings, Musik und Lizenzen (the music and the fonts with their licences), change the save game, quit; the account of the save game at the bottom right; a new game while a
 ## run is kept asks first, new_confirm, K74), the class, the level of the campaign (three acts of three,
 ## open after the end boss of the level before), the settings (Settings, for all save games), the talent net of
 ## either class over the title, the Review-Center (ReviewCenter, before the test mode while it has entries) and the
@@ -24,7 +24,9 @@ const SPLASH_ON := 1.4            # then it goes on by itself
 const CLASSES := ["samurai", "mage"]
 const CLASS_NAMES := ["Samurai", "Arkanistin"]
 const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite", "Sternenstab, maechtige Viererkombo"]
-const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Spielstand wechseln", "Beenden"]
+const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Musik und Lizenzen", "Spielstand wechseln", "Beenden"]
+const CREDITS := "Musik und Lizenzen"   # the music and the fonts with their licences (title_credits_draw, K74)
+const FONTS := [["Barlow, Barlow Condensed", "Jeremy Tribby"], ["Cinzel", "Natanael Gama"], ["Alegreya Sans", "Huerta Tipografica"]]
 const RESUME := "Spiel fortsetzen"   # first while the save game keeps a run (RunSave)
 const CONFIRM := ["Gespeicherten Lauf verwerfen", "Zurueck"]
 const TEST := "Testmodus"         # the last entry while TestMenu.ENABLED (boss_test_enabled)
@@ -210,7 +212,6 @@ func _input(ev: InputEvent) -> void:
 func _key(k: int) -> void:
 	if mode == "test" and _test_key(k):
 		return
-	var n := _count()
 	match k:
 		KEY_UP, KEY_W:
 			_move(-1 if mode != "levels" else -100)
@@ -230,7 +231,7 @@ func _key(k: int) -> void:
 				_delete(sel)
 		KEY_ESCAPE:
 			_back()
-	sel = clampi(sel, 0, maxi(0, n - 1))
+	sel = clampi(sel, 0, maxi(0, _count() - 1))   # the count of the screen it is on now (Enter may have changed it)
 
 ## Up and down; in the level choice up and down run within an act (±100 marks that), left and right go from act to act.
 func _move(d: int) -> void:
@@ -256,7 +257,7 @@ func _move(d: int) -> void:
 		audio.play("ui_hover", 0.4)
 
 func _click(p: Vector2) -> void:
-	if mode != "main" and mode != "slots" and _back_rect().has_point(p):
+	if mode not in ["main", "slots", "credits"] and _back_rect().has_point(p):
 		_back()
 		return
 	var i := _at(p)
@@ -297,6 +298,9 @@ func _back() -> void:
 		"review":
 			audio.play("ui_back", 0.8)
 			_go_main(REVIEW)
+		"credits":
+			audio.play("ui_back", 0.8)
+			_go_main(CREDITS)
 
 ## The marked entry, as Enter presses it (pictures: title_go=).
 func press() -> void:
@@ -323,6 +327,8 @@ func _activate(i: int) -> void:
 					_open_talents(klass)
 				"Einstellungen":
 					_go("settings", 0)
+				CREDITS:
+					_go("credits", 0)
 				"Spielstand wechseln":
 					_go("slots", Saves.slot - 1)
 				"Beenden":
@@ -357,6 +363,8 @@ func _activate(i: int) -> void:
 				_back()
 		"test":
 			_test_change(i, 1)
+		"credits":
+			_back()                        # the one button: Zurueck
 
 ## Spiel fortsetzen (run_resume_start): the kept run goes on in its level and class.
 func _resume() -> void:
@@ -397,6 +405,8 @@ func _count() -> int:
 			return Settings.count() + 1   # and the way back
 		"test":
 			return TestMenu.rows().size()
+		"credits":
+			return 1
 	return 0
 
 ## The entry under the pointer, -1 for none.
@@ -416,6 +426,8 @@ func _at(p: Vector2) -> int:
 				r = _list_rows(_count())[i]
 			"test":
 				r = _test_rows(_count())[i]
+			"credits":
+				r = _credits_back_rect()
 		if r.has_point(p):
 			return i
 	return -1
@@ -654,6 +666,8 @@ func _main_sub(label: String) -> String:
 			return RunSave.info(saved)
 		"Einstellungen":
 			return "Bild, Ton und Effekte"
+		CREDITS:
+			return "Musik, Schriften und ihre Lizenzen"
 		"Neues Spiel":
 			return "Klasse und Level waehlen"
 		"Talente":
@@ -709,7 +723,7 @@ func _draw() -> void:
 	if mode == "splash":
 		_splash()
 		return
-	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else (0.5 if mode == "review" else 0.0)))
+	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else (0.5 if mode in ["review", "credits"] else 0.0)))
 	match mode:
 		"slots":
 			_slots()
@@ -725,6 +739,8 @@ func _draw() -> void:
 			_new_confirm()
 		"test":
 			_test()
+		"credits":
+			_credits()
 	_note_draw()
 
 ## The world dark to the left where the lists stand (title_scene_draw); screens with cards in the middle veil it evenly.
@@ -847,6 +863,41 @@ func _settings() -> void:
 	_list(labels, values)
 	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Aendern"]])
 	_back_hint()
+
+func _credits_back_rect() -> Rect2:
+	return Rect2(W * 0.5 - 170, H - 150, 340, 52)
+
+## Musik und Lizenzen (title_credits_draw): the eight pieces of Kevin MacLeod with the line his licence asks for, and the
+## fonts under the SIL Open Font License; Esc, Enter or the button go back.
+func _credits() -> void:
+	_head("MUSIK UND LIZENZEN")
+	var x0 := 150.0
+	var y0 := 300.0
+	var cw := (1620.0 - 90.0) * 0.5
+	var card := Rect2(x0, y0, 1620, H - 150 - 36 - y0)
+	Ui.panel(self, card, Color(0.059, 0.071, 0.098, 0.82), Ui.GOLD_LO)
+	Ui.text(self, Ui.cond_b(), x0 + 30, y0 + 32, "MUSIK - KEVIN MACLEOD (INCOMPETECH.COM)", 17, Ui.ACCENT, 0, 0.0)
+	for i in Music.CREDITS.size():
+		var y := y0 + 66 + i * 40
+		draw_rect(Rect2(x0 + 30, y, cw, 1), Color(1, 1, 1, 0.07))
+		Ui.text(self, Ui.sans(), x0 + 30, y + 21, Music.CREDITS[i][0], 19, Ui.MUTED, 0, 0.0)
+		Ui.text(self, Ui.sans_b(), x0 + 30 + cw * 0.42, y + 21, "\"%s\"" % Music.CREDITS[i][1], 19, Ui.TEXT, 0, 0.0)
+	_para(x0 + 30, y0 + 66 + Music.CREDITS.size() * 40 + 22, Music.CREDIT_LINE, cw)
+	var fx := x0 + 60 + cw
+	Ui.text(self, Ui.cond_b(), fx, y0 + 32, "SCHRIFTEN - SIL OPEN FONT LICENSE 1.1", 17, Ui.ACCENT, 0, 0.0)
+	for i in FONTS.size():
+		var y := y0 + 66 + i * 40
+		draw_rect(Rect2(fx, y, cw, 1), Color(1, 1, 1, 0.07))
+		Ui.text(self, Ui.sans_b(), fx, y + 21, FONTS[i][0], 19, Ui.TEXT, 0, 0.0)
+		Ui.text(self, Ui.sans(), fx + cw, y + 21, FONTS[i][1], 19, Ui.MUTED, 2, 0.0)
+	_para(fx, y0 + 66 + FONTS.size() * 40 + 22, "Die Schriften liegen mit ihren Lizenztexten unter assets/fonts und duerfen frei genutzt und weitergegeben werden.", cw)
+	var b := _credits_back_rect()
+	_button(b, "ZURUECK", 1 if b.has_point(get_local_mouse_position()) else 2)
+
+func _para(x: float, y: float, s: String, w: float) -> void:
+	for line in TalentWindow.wrap_text(Ui.sans(), s, 17, w):
+		Ui.text(self, Ui.sans(), x, y, line, 17, Ui.MUTED, 0, 0.0)
+		y += 24.0
 
 ## "Neues Spiel" while a run is kept (title_new_confirm_draw): what would be lost, then drop it or go back.
 func _new_confirm() -> void:

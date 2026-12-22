@@ -6,7 +6,7 @@ extends Node3D
 ## end of that run comes back here.
 ## Options after "--": none for the game. Any option of the game (campaign=, class=, demo, shot= of a picture of the
 ## game ...) starts the game straight away, as before the title. With "title" the title stays, for its pictures:
-## title_mode=splash|slots|main|class|levels|talents|new_confirm|test|review, title_sel=N (the marked entry), title_class=1 (the
+## title_mode=splash|slots|main|class|levels|talents|new_confirm|test|review|credits, title_sel=N (the marked entry), title_class=1 (the
 ## Arkanistin), title_confirm (the marked slot asks "WIRKLICH?"), title_fill (three save games for pictures in a folder
 ## of their own, never the real ones; slot 1 keeps a run, so the main list begins with Spiel fortsetzen), title_go=<step> (the marked entry is pressed: title_mode=levels title_go=30 starts that
 ## level, and shot= then pictures the game), test_set=mode:run,run_minute:12 (values of the test mode, TestMenu.cfg),
@@ -92,6 +92,12 @@ func _process(dt: float) -> void:
 		rig.follow(_focus(), dt)
 		world.clear_round_hero(rig.cam)
 		world.atmos.frame(dt, rig)
+	if menu.is_inside_tree():             # the title stays: its piece (fg_music_set "menu")
+		var m := Music.at(get_tree())
+		m.muted = opt.has("mute")
+		m.want("menu", "title")
+		m.paused = false
+		m.warn = false
 	if opt.has("title_go") and steps == int(opt["title_go"]):
 		menu.press()
 	if opt.has("quit_at") and steps >= int(opt["quit_at"]):

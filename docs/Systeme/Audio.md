@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Audio
 
@@ -23,6 +23,7 @@ Musik (seit K74, 18.12.: Titel, ein Stück je Welt, zwei Bossthemen im Wechsel, 
   - Bau: `Audio/Sources/build_music.py build` lädt die MP3s in einen Zwischenspeicher außerhalb von Git, pegelt auf −16 LUFS und schreibt Ogg (q4, 44,1 kHz) nach `sounds/mus_fg_*` (IDE-Ordner Audio/Music); `check` vergleicht Stücke, Ressourcen und Namensnennung. Zusammen etwa 24 MB.
   - Entfernt mit K74: die Waldmusik von Codex (`mus_fg_level1_main`, `mus_fg_level1_phase25`, `Audio/Music/wald_2026-12/`, `compose_wald_music.py`, `wald_samples.json`) und die Reste der Musik vom November (`compose.py`, `import_sounds.py`, Partituren, `Audio/manifest.json`, `Audio/Music/*.wav`, `tests/tools/validate_audio.py`). Die Variante ab Minute 25 entfällt.
   - Gehört hat der Agent die Stücke nicht; Auswahl nach Titel, Stimmung und Länge, Pegel gemessen. Hörabnahme offen ([[Bugs & Ideen]] K74).
+- **Godot-Fassung (K81 Paket 7 Teil 1, 22.12.2026):** dieselben acht Stücke als `godot/assets/music/<name>.ogg` (`tests/tools/godot/import_assets.py music`), gespielt von `godot/scripts/view/music.gd` (`Music`, ein Knoten unter der Wurzel, der den Szenenwechsel überdauert) auf dem Kanal `Musik` der Einstellungen. Regeln wie `fg_music_set` und `fg_audio_tick`: Titel, Stück der Welt (sonst Wald), Bossthemen im Wechsel, Endbossthema für den Boss der Minute 30, nach Tod oder Sieg still; dasselbe Stück spielt über einen Wechsel weiter, ein neues blendet über (2,5 s im selben Zusammenhang, sonst 0,65 s); 45 %, solange ein Fenster oder die Pause den Lauf hält, weich 72 %, solange eine Bossgefahr warnt. Anders als die Vorlage zählt `Bosses.fights` die Kämpfe je Lauf (jeder Lauf beginnt mit „Clash Defiant“). Aufnahmen und Tests (`mute`) spielen keine Musik. Namensnennung im Titel unter „Musik und Lizenzen“ (`Music.CREDITS`, `CREDIT_LINE`, geprüft gegen `music_credits`).
 
 
 ## Klänge aus echten Aufnahmen (K63, 14.12.2026)
@@ -43,3 +44,4 @@ Musik (seit K74, 18.12.: Titel, ein Stück je Welt, zwei Bossthemen im Wechsel, 
 ## Bekannte Probleme
 - Die Klänge aus echten Aufnahmen hat der Agent nicht gehört; die Hörabnahme durch den Nutzer steht aus ([[Bugs & Ideen]]).
 - Lautstärken (Gesamt, Musik, Effekte) werden seit 26.11. in `firstgame_audio.ini` gespeichert und beim Start geladen (`fg_audio_init`, `fg_audio_cycle_volume`).
+- Godot: Wird das Programm beendet, während ein Stück spielt, meldet Godot in der Konsole „resources still in use at exit“ (die Wiedergabe des Stücks ist noch nicht abgebaut); ohne Folgen.

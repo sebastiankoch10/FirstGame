@@ -41,6 +41,7 @@ var main_order: Array[String] = ["behemoth", "silk", "hydra"]   # the main bosse
 var on := true                    # the schedule spawns bosses (off in most tests)
 var next_slot := 0
 var final_down := false           # the boss of minute 30 is beaten
+var fights := 0                   # boss fights begun in the run: the two boss themes take turns (boss_music_n, Music)
 var test := {}                    # boss test mode: {"id", "stage" 1..3, "ability" key or ""}
 var difficulty := 1.0             # boss test: life and damage of the boss times this (Leicht 0.8, Normal 1, Hart 1.25)
 var banner: Array = []            # names of phases and mechanics shown big: {text, phase, t}
@@ -220,6 +221,7 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF, seconds: flo
 		"hp_lock": 0.0, "enraged": false, "enrage_t": -1.0, "cage": null, "lift": 0.0, "facing": 1.0, "aim": 0.0, "pose": "idle",
 		"walk": false, "cfg": {}, "parts": [], "rage_t": 0.0}
 	list.append(b)
+	fights += 1
 	if def.main:
 		_clear_horde(sim)
 		sim.population.hold = true
