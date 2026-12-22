@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 5 Teil 3: Fundorte und Laufziele
+- Neu: `godot/scripts/sim/places.gd` (Fundorte und Laufziele nach `run_progress`), `godot/tests/places_tests.gd`; Wächterinnen `godot/assets/figures/guardian_wald|schrein.*`, Zeichen `godot/assets/ui/guardian_sign_*`, Fundort-Stücke je Welt (`godot/assets/world/*/parts/fundort_*`, `sites` in `stage.json`).
+- Geändert: `horde.gd` (Elite-Wache: Ruhe, Wecken, Posten, Hieb), `population.gd`, `hero.gd` (Segen), `pickups.gd` (Fund ohne Zählung), `world_map.gd` (`add_circles`, `blocked_wide`), `sim.gd`, `main.gd` (`noplaces`), `stage_builder.gd`, `world_view.gd`, `overlay.gd` (Marken, Zeichen), `hud.gd`, `fx.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`.
+- Godot-Tests 1527 PASS, 0 FAIL, Import PASS; `visual-qa` mit Befunden (Platte über der Heldin, dünner Ring, Zeichen und Balken der Wache), behoben; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 5 Teil 2: Weltverlauf
 - Neu: `godot/scripts/sim/course.gd` (Weltverlauf nach `dwp_*`), `godot/shaders/mist.gdshader` (Nebel aus weichen Schichten), `godot/tests/course_tests.gd`.
 - Geändert: `sim.gd` (`course`, `run_seed`, `level_done`), `bosses.gd` (Bossplatz erst im schließenden Level, Saaltexte je Welt im Takt der Vorlage), `population.gd` (Wellen), `bot.gd`, `world_map.gd` (Tore, `add_box`), `nav.gd` (`refresh`), `stage_builder.gd` und `world_view.gd` (Flügel, Verschlüsse, Nebel, Siegel), `hud.gd` (Band, roter Rand, Phasentitel darunter), `overlay.gd` (Pfeil), `screens.gd` (Titel der Abschlusskarte), `main.gd` (Uhr des Torzugs, `goto=`), `tests/tools/godot/import_assets.py` und `godot/assets/world/schrein/stage.json` (geschlossene Lage der Flügel), `mini_tests.gd`, `run_tests.gd`.

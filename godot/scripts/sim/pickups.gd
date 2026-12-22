@@ -55,7 +55,9 @@ func drop(sim, x: float, y: float, elite: bool) -> void:
 		place(sim, kind, x, y)
 
 ## Places a pickup; at most three potions or bombs lie at once unless forced. `more` adds fields (the element of an orb).
-func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Dictionary = {}) -> bool:
+## count: it counts as a drop of its kind (its gap and the totals); not the chest and the magnet of a place of the run,
+## which the template creates directly (run_progress: ObjectChest, magnet_drop).
+func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Dictionary = {}, count: bool = true) -> bool:
 	if (kind == "heal" or kind == "bomb") and not forced:
 		var same := 0
 		for p in list:
@@ -68,7 +70,7 @@ func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Di
 	p.merge(more)
 	list.append(p)
 	next_id += 1
-	if kind != "orb":
+	if kind != "orb" and count:
 		last[kind] = sim.time
 		dropped[kind] += 1
 	sim.emit({"t": "pickup_drop", "kind": kind, "x": p["x"], "y": p["y"], "el": int(p.get("el", -1))})

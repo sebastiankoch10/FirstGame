@@ -1,11 +1,18 @@
 class_name Overlay
 extends Control
 ## What lies on the world but under the HUD: damage numbers, the life bars of struck enemies and of elites, the small
-## core of the hero while shots are near, and the arc that shows when her roll is ready again.
+## core of the hero while shots are near, the arc that shows when her roll is ready again, the marks of what she can
+## use (hud_cues) and the sign over a resting guardian.
 
 const NUMBER_LIFE := 0.7
 const NUMBER_JOIN := 0.35         # hits on one target within this time add up in its newest number
 const TRAIT_NAMES := {"fast": "SCHNELL", "shield": "SCHILD", "caller": "RUFER", "frost": "FROST", "guard": "WACHE"}
+const NEAR := 170.0               # HC_NEAR: closer than this the name and the action stand under a usable thing
+const GUI := 1.5                  # sizes of the marks were set on the 1280 x 720 interface of the template
+const PLACE_COL := Color8(0xb8, 0xe0, 0xa0)
+const RING_COL := Color8(198, 226, 240)
+const GUARD_TOP := 170.0           # the life bar of a guardian: 164 art pixels tall (figur.json standhoehe_px), and a gap
+const SIGN_H := 178.0             # the sign floats this many art pixels over the feet of a resting guardian (sign_y)
 
 var sim: Sim
 var cam: Camera3D
@@ -50,6 +57,11 @@ func _process(dt: float) -> void:
 func _screen(x: float, y: float, h_px: float) -> Vector2:
 	return cam.unproject_position(U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0))
 
+## A point art pixels over the feet as the figure shader draws it: two screen pixels per art pixel at 1080 lines,
+## whatever the depth (U.fig3 leans toward the camera and lands too high on a tall figure).
+func _art(x: float, y: float, art_px: float) -> Vector2:
+	return _screen(x, y, 0.0) - Vector2(0.0, art_px * 2.0 * get_viewport_rect().size.y / 1080.0)
+
 ## The name of the coming mechanic as a bar over the boss (K79, Boss-Design E5): it fills while the attack warns.
 func _cast_bars() -> void:
 	for b in sim.bosses.list:
@@ -71,12 +83,14 @@ func _cast_bars() -> void:
 ## The boss test (F10, boss_test_draw_gui): the circles that hits measure, of every boss (and its parts) and of her.
 var show_bodies := false
 
-func _ring(x: float, y: float, r: float, col: Color) -> void:
+func _ring(x: float, y: float, r: float, col: Color, width: float = 2.0, under: Color = Color(0, 0, 0, 0)) -> void:
 	var pts := PackedVector2Array()
 	for k in 33:
 		var a := k * TAU / 32.0
 		pts.append(_screen(x + cos(a) * r, y - sin(a) * r, 0.0))
-	draw_polyline(pts, col, 2.0, true)
+	if under.a > 0.0:
+		draw_polyline(pts, under, width + 3.0, true)
+	draw_polyline(pts, col, width, true)
 
 func _bodies() -> void:
 	for b in sim.bosses.list:
@@ -127,6 +141,82 @@ func _goal_arrow() -> void:
 	Ui.fade_h(self, Rect2(w.x - ww * 0.5 - 22.0, w.y - 14.0, ww + 44.0, 28.0), Color(0.02, 0.015, 0.03, 0.6 * a), 0.3)
 	Ui.text(self, Ui.serif_b(), w.x, w.y, "BOSS", 20, Color(Course.ARROW_COL, a), 1, 0.9)
 
+## The safe part of the screen for marks and arrows: under the time or the bar of a boss, above the globes and the
+## plate (map_marker_screen).
+func _safe() -> Rect2:
+	var vs := get_viewport_rect().size
+	var top := 196.0 if not sim.bosses.lead().is_empty() else 120.0
+	return Rect2(34.0, top, vs.x - 74.0, vs.y - 200.0 - top)
+
+## Everything she can use glows with a soft ring on the ground; near her its name and what to do stand on a dark plate
+## (hc_marks_draw): a chest, a place of the run she has found and not yet explored (with the ring of her standing in
+## it), an element orb, a find of equipment.
+func _marks() -> void:
+	var L: Array = []               # [x, y, colour, name, action, progress 0..1 or -1]
+	for p in sim.pickups.list:
+		if p["kind"] == "chest":
+			L.append([p["x"], p["y"], Ui.GOLD_HI, "TRUHE", "beruehren zum Oeffnen", -1.0])
+		elif p["kind"] == "orb":
+			L.append([p["x"], p["y"], Ui.element_col(int(p["el"])), "ELEMENTKUGEL", "aufnehmen", -1.0])
+	for o in sim.places.list:
+		if o["found"] and not o["done"] and sim.places.explore_kind(o["kind"]):
+			L.append([o["x"], o["y"], PLACE_COL, Places.NAMES[o["kind"]], "stehen bleiben: erkunden", float(o["t"]) / Places.RUIN_SECONDS])
+			if o["t"] > 0.0:
+				_ring(o["x"], o["y"], Places.RUIN_RADIUS * float(o["t"]) / Places.RUIN_SECONDS, Color(RING_COL, 0.8), 3.0, Color(0, 0, 0, 0.35))
+	for d in sim.gear.drops:
+		L.append([d["x"], d["y"], Gear.RARITY_COL[int(d["item"]["rarity"])], String(d["item"]["name"]).to_upper(), "aufnehmen", -1.0])
+	if L.is_empty():
+		return
+	var S := _safe()
+	var hero := sim.hero
+	for m in L:
+		var g3 := U.to3(m[0], m[1], sim.map.floor_h(m[0], m[1]))
+		if cam.is_position_behind(g3):
+			continue
+		var q := cam.unproject_position(g3)
+		if not S.has_point(q):
+			continue
+		var col: Color = m[2]
+		var pu := 0.5 + 0.5 * sin(time * 1000.0 / 260.0 + q.x * 0.01)
+		var c := q + Vector2(0, -3)
+		draw_arc(c, (15.0 + 3.0 * pu) * GUI, 0.0, TAU, 40, Color(col, 0.35 + 0.35 * pu), 3.0 * GUI, true)
+		draw_arc(c, (24.0 + 5.0 * pu) * GUI, 0.0, TAU, 48, Color(col, 0.12 + 0.12 * pu), 2.0 * GUI, true)
+		var prog: float = m[5]
+		if prog > 0.0:
+			draw_arc(c, 15.0 * GUI, 0.0, TAU, 40, Color(0, 0, 0, 0.45), 3.0 * GUI, true)
+			draw_arc(c, 15.0 * GUI, -PI * 0.5, -PI * 0.5 + TAU * clampf(prog, 0.0, 1.0), 40, col, 3.0 * GUI, true)
+		if U.pdist(hero.x, hero.y, m[0], m[1]) < NEAR:
+			var nm: String = m[3]
+			var act: String = m[4]
+			var w := maxf(Ui.text_w(Ui.serif_b(), nm, 20), Ui.text_w(Ui.sans(), act, 16)) + 42.0
+			var top := q.y + 18.0             # under the mark, and under her feet when she stands on the place
+			var hf := U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y))
+			if not cam.is_position_behind(hf):
+				top = maxf(top, cam.unproject_position(hf).y + 30.0)
+			var r := Rect2(roundf(q.x - w * 0.5), roundf(top), w, 63.0)
+			draw_rect(r, Color(Color8(0x10, 0x0c, 0x16), 0.82))
+			draw_rect(r, Color(col, 0.55), false, 1.5)
+			Ui.text(self, Ui.serif_b(), q.x, r.position.y + 20.0, nm, 20, col, 1, 0.8)
+			Ui.text(self, Ui.sans(), q.x, r.position.y + 45.0, act, 16, Color8(0xe9, 0xdc, 0xc0), 1, 0.8)
+
+## The sign over a resting guardian (guardian_sign_draw): six pictures in a slow beat, it floats while it rests and
+## fades while it rises.
+func _signs() -> void:
+	var H := sim.horde
+	var kind := "wald" if sim.map.world == "wald" else "schrein"
+	var k := 2.0 * get_viewport_rect().size.y / 1080.0           # screen pixels of an art pixel, as on the figure
+	var ms := int(time * 1000.0)
+	for i in H.count:
+		if H.flags[i] & Horde.F_GUARDIAN == 0 or H.flags[i] & Horde.F_REST == 0 or H.hp[i] <= 0.0:
+			continue
+		var a := 1.0 if H.wake_t[i] < 0.0 else 1.0 - clampf(H.wake_t[i] / Horde.GD_AWAKEN, 0.0, 1.0)
+		var tex := Ui.tex("guardian_sign_%s_%d" % [kind, (ms / 125) % 6])
+		if tex == null:
+			return
+		var p := _art(H.x[i], H.y[i], SIGN_H + float((ms / 600) % 2))
+		var sz := 48.0 * k
+		draw_texture_rect(tex, Rect2(roundf(p.x - sz * 0.5), roundf(p.y - sz * 47.0 / 48.0), sz, sz), false, Color(1, 1, 1, a))
+
 func _draw() -> void:
 	if sim == null:
 		return
@@ -142,6 +232,8 @@ func _draw() -> void:
 			continue                                     # a boss has its bar in the HUD
 		var top := maxf(45.0, 40.0 * H.scale[i] * Horde.BASE_TOP[H.kind[i]] + 6.0) + H.lift[i]
 		var p := _screen(H.x[i], H.y[i], top)
+		if H.kind[i] == Horde.K_GUARDIAN:              # that tall, U.fig3 leans up and out: by its art pixels instead
+			p = _art(H.x[i], H.y[i], GUARD_TOP + H.lift[i])
 		var w := 76.0 if elite else 34.0
 		var h := 7.0 if elite else 4.0
 		var r := Rect2(roundf(p.x - w * 0.5), roundf(p.y - h), w, h)
@@ -175,6 +267,8 @@ func _draw() -> void:
 		draw_circle(c, 5.0, Color(1.0, 1.0, 1.0, 0.95 * near))
 		draw_arc(c, 9.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.3, 0.8 * near), 1.5, true)
 	if not sim.over:
+		_marks()
+		_signs()
 		_goal_arrow()
 	if not show_numbers:
 		return

@@ -1,0 +1,52 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl fundort_bluete
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/bluete__bluete_farbe.png
+map_Ke ../tex/bluete__bluete_leuchten.png
+
+newmtl fundort_fliesen
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/fliesen__fliesen_farbe.png
+
+newmtl fundort_kalkstein
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/kalkstein__kalkstein_farbe.png
+
+newmtl fundort_koralle
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/koralle__koralle_farbe.png
+map_Ke ../tex/koralle__koralle_leuchten.png
+
+newmtl fundort_mauerstein
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/mauerstein__mauerstein_farbe.png

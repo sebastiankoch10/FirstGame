@@ -74,7 +74,7 @@ func step(sim) -> void:
 	var ahead: int = [1, 0, 3, 2][int(roundf(fposmod(hero.facing, 360.0) / 90.0)) % 4]
 	var i := H.count - 1
 	while i >= 0 and moved < 8:
-		if H.hp[i] > 0.0 and H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION) == 0 and not far_r.has_point(Vector2(H.x[i], H.y[i])):
+		if H.hp[i] > 0.0 and H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION | Horde.F_REST) == 0 and not far_r.has_point(Vector2(H.x[i], H.y[i])):
 			var p := spawn_point(sim, view, ahead, sim.rng.randf_range(0.15, 0.85))
 			if p.x >= 0.0:
 				H.x[i] = p.x
@@ -168,7 +168,7 @@ func _waves(sim, view: Rect2, enc: Dictionary) -> void:
 	var gone := 0
 	var i := H.count - 1
 	while i >= 0 and live - gone > cap and gone < 10:
-		if H.hp[i] > 0.0 and H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION) == 0 and not v.has_point(Vector2(H.x[i], H.y[i])):
+		if H.hp[i] > 0.0 and H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION | Horde.F_REST) == 0 and not v.has_point(Vector2(H.x[i], H.y[i])):
 			H.drop(i)
 			gone += 1
 		i -= 1

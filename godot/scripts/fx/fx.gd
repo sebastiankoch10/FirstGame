@@ -92,6 +92,8 @@ func _build_emitters() -> void:
 const HOSTILE := Color(1.0, 0.3, 0.14)
 const GOLDEN := Color(1.0, 0.8, 0.4)
 const PALE := Color(0.75, 0.88, 1.0)
+const PLACE_PULSE := Color8(210, 230, 255)
+const PLACE_SOUND := {"ruin": "level_up", "altar": "spell_upgrade", "spring": "heal_cast", "shrine": "level_up", "camp": "ui_click"}
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
 const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
 	Color(1.0, 0.5, 0.16), Color(0.4, 0.75, 1.0), Color(1.0, 0.9, 0.78), Color(1.0, 0.36, 0.72), Color(1.0, 0.8, 0.42), Color(1.0, 0.42, 0.2),
@@ -323,6 +325,22 @@ func handle(e: Dictionary) -> void:
 				ring(e["x"], e["y"], 12.0, Sim.REVIVE_CLEAR, 0.5, PALE, 3.0, 0.03)
 				glow(p, PALE, 7.0, 0.3, 2.2, 0.3)
 				flash(p, PALE, 9.0, 10.0, 0.5)
+		"place":
+			# a place of the run is explored (run_progress_explored): its cue and a pale pulse of light (light_pulse)
+			if e["phase"] == "done" and PLACE_SOUND.has(e["kind"]):
+				audio.play(PLACE_SOUND[e["kind"]], 0.9)
+				if enabled:
+					var p := _fig(e["x"], e["y"], 20.0)
+					flash(p, PLACE_PULSE, 5.0, 220.0 / U.UNITS_PER_M, 0.4)
+					glow(p, PLACE_PULSE, 3.0, 0.4, 2.2, 0.4)
+					if e["kind"] == "spring":           # the spring heals her (fx_heal_motes)
+						var h := _fig(sim.hero.x, sim.hero.y, 26.0)
+						glow(h, Color8(150, 210, 255), 5.0, 0.4, 1.6, 0.25)
+						ring(sim.hero.x, sim.hero.y, 8.0, 70.0, 0.35, Color8(150, 210, 255), 2.2, 0.06)
+		"goal_done":
+			audio.play("level_up", 0.9)
+		"guardian_wake":
+			audio.play("boss_phase", 0.9)        # the guard place wakes: the guardian rises (guardian_wake)
 		"run_won":
 			audio.play("level_up", 1.0)
 		"pickup":

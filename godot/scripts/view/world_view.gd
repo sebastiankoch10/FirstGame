@@ -31,12 +31,15 @@ const LIGHT_PROFILES := {
 	"day": {"ambient": [Color(0.54, 0.6, 0.68), 0.62], "sky": Color(0.72, 0.77, 0.82), "fog": [Color(0.72, 0.77, 0.82), 0.004],
 		"exposure": 0.88, "sun": [Color(1.0, 0.95, 0.86), 1.9, Vector3(-57.0, 48.0, 0.0), 0.3]},
 }
-## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures); of the running world
-static var horde_blade: Array = [false, true, true]
-const KIND_CAP := [320, 320, 160]
+## The guardian of the guard places of a run (Horde.K_GUARDIAN, guardian_level_kind): the Wurzelwaechter in the forest,
+## the Torwaechter in the temples and the castle. A pixel figure of the template, one image pixel a world pixel.
+const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_schrein", "schrein": "guardian_schrein", "nebelgrat": "guardian_schrein"}
+## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures), the guardian; of the running world
+static var horde_blade: Array = [false, true, true, true]
+const KIND_CAP := [320, 320, 160, 4]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
-const WALK_RATE := [10.0, 13.0, 7.5]
-const BLOB_SIZE := [0.55, 0.5, 0.72]
+const WALK_RATE := [10.0, 13.0, 7.5, 6.0]
+const BLOB_SIZE := [0.55, 0.5, 0.72, 1.25]
 const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
 	Color(2.7, 1.15, 0.28), Color(0.75, 1.75, 2.7), Color(2.6, 2.2, 2.05), Color(1.6, 0.5, 1.15), Color(1.1, 0.8, 0.32), Color(1.15, 0.34, 0.12),
 	Color(1.7, 0.22, 0.42)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE
@@ -97,6 +100,7 @@ var gates := {}                   # gate id -> {wings: [[node, shut transform]],
 var mist: Array = []              # the sheets of the mist of the closing level (mist.gdshader)
 var mist_zone := Vector4(0, 0, 1000, 0)   # centre x, z, radius (m), presence: the edge follows the zone softly (w3 zone)
 var seal := OmniLight3D.new()     # the light of the seal of the boss place (dwp_lights)
+var sites_built := false          # the pieces of the places of the run stand (once they are placed)
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -128,6 +132,12 @@ func setup(s: Sim) -> void:
 		batches.append(b)
 		tables.append(b.table(ACTIONS))
 		add_child(b)
+	var gb := FigureBatch.new()                # the guardian: rests and rises facing down (rows 0 and 5)
+	gb.setup(GUARDIAN_FIGURE.get(sim.map.world, "guardian_schrein"), KIND_CAP[Horde.K_GUARDIAN], FigureBatch.SHADER, 1.0)
+	batches.append(gb)
+	tables.append(gb.table(ACTIONS + ["awaken"]))
+	horde_blade.append(true)
+	add_child(gb)
 	add_child(hero_batch)
 	hero_ghost.setup(ARCANIST if mage else ["samurai"], 1, FigureBatch.GHOST, 0.5 if mage else 1.0)
 	add_child(hero_ghost)
@@ -281,6 +291,8 @@ func update(dt: float) -> void:
 	boss_view.update(dt)
 	gear_view.update(dt, ground_m)
 	_course(dt)
+	if not sites_built and sim.places.placed:
+		_sites()
 
 # ---------------------------------------------------------------- the course of the level
 
@@ -339,6 +351,26 @@ func _course(dt: float) -> void:
 		seal.position = U.to3(C.c.x, C.c.y, sim.map.floor_h(C.c.x, C.c.y)) + Vector3(0, 1.6, 0)
 		seal.omni_range = (260.0 if sim.bosses.hall["boss_t"] >= 0.0 else 150.0) / U.UNITS_PER_M
 		seal.light_energy = k * 4.0
+
+## The pieces of the kit at the places of the run that have one (run_progress_w3_sites): each where its place lies,
+## turned as built, with one light at the middle of its markers.
+func _sites() -> void:
+	sites_built = true
+	var S: Dictionary = sim.map.data.get("sites", {})
+	for o in sim.places.list:
+		if String(o["site"]) == "":
+			continue
+		var info: Dictionary = S[o["kind"]]
+		var mx: float = (float(o["x"]) - U.WORLD_HALF) / U.UNITS_PER_M
+		var my: float = (U.WORLD_HALF - float(o["y"])) / U.UNITS_PER_M
+		var mz: float = sim.map.floor_h(o["x"], o["y"]) / U.UNITS_PER_M
+		StageBuilder.piece(self, sim.map.data, info["p"], {"pos": [mx, my, mz], "rot": 0.0})
+		var l = info.get("light")
+		if l is Dictionary:
+			var lp: Array = l["pos"]
+			var o3 := StageBuilder.light({"kind": l["kind"], "pos": [mx + float(lp[0]), my + float(lp[1]), mz + float(lp[2])]})
+			add_child(o3)
+			stage_lights.append(o3)
 
 ## A gate of the boss place shuts (Course._gates_step; it is out of view then): its wings turn shut, its closures stand.
 func handle(e: Dictionary) -> void:
@@ -516,7 +548,15 @@ func _horde(dt: float, nb: int) -> int:
 				row = 3
 		var cell: Array = tables[k][row][U.dir8(H.facing[i])]
 		var cnt: int = cell[1]
+		if k == Horde.K_GUARDIAN:
+			var gp := _guardian_pose(H, i, act)
+			cell = gp[0]
+			cnt = cell[1]
+			fr = gp[1]
+			act = -1                               # its picture is chosen
 		match act:
+			-1:
+				pass
 			Horde.A_WALK:
 				fr = int(H.clock[i] * WALK_RATE[k] * (0.45 if cnt == 2 else 1.0)) % cnt
 			Horde.A_ATTACK:
@@ -586,6 +626,38 @@ func _horde(dt: float, nb: int) -> int:
 	for b in batches:
 		b.end()
 	return nb
+
+## The picture of the guardian (guardian_dormant_step, guardian_step): resting and rising facing down, walking in its
+## eight directions, standing in the first walk picture, its blow over the time of the blow, its heavy strike like a
+## painted blow of eight pictures. Returns [cell, picture].
+func _guardian_pose(H: Horde, i: int, act: int) -> Array:
+	var T: Array = tables[Horde.K_GUARDIAN]
+	var down := 6
+	if H.flags[i] & Horde.F_REST != 0:
+		if H.wake_t[i] < 0.0:
+			var c0: Array = T[0][down]
+			return [c0, int(H.clock[i] * 4.0) % int(c0[1])]
+		var c5: Array = T[5][down]
+		return [c5, mini(int(c5[1]) - 1, int(H.wake_t[i] / Horde.GD_AWAKEN * float(c5[1])))]
+	var d := U.dir8(H.facing[i])
+	match act:
+		Horde.A_WALK:
+			var cw: Array = T[1][d]
+			return [cw, int(H.clock[i] * 6.0) % int(cw[1])]
+		Horde.A_ATTACK:
+			var ca: Array = T[2][d]
+			return [ca, mini(int(ca[1]) - 1, int(H.attack_time[i] / Horde.GD_BLOW_TIME * float(ca[1])))]
+		Horde.A_HEAVY:
+			var ch: Array = T[2][d]
+			var S = H.heavies.get(H.ids[i])
+			if S == null:
+				return [ch, 0]
+			var st: float = S["t"]
+			return [ch, mini(int(ch[1]) - 1, mini(3, int(st / float(S["wind"]) * 4.0)) if S["stage"] == 0 else (4 if S["stage"] == 1 else mini(7, 5 + int(st / Horde.FH_RECOVER * 3.0))))]
+		Horde.A_HURT:
+			var cu: Array = T[3][d]
+			return [cu, mini(int(cu[1]) - 1, int(H.clock[i] * 20.0))]
+	return [T[1][d], 0]
 
 var _rx_tints: Array = []
 

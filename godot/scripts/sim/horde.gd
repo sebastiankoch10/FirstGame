@@ -9,6 +9,7 @@ extends RefCounted
 const K_WARRIOR := 0
 const K_SCOUT := 1
 const K_GUARD := 2
+const K_GUARDIAN := 3             # the guardian of a guard place of the run (Places, guardians.gml): its own figure
 ## life, damage, pace, drawn scale of the three skeleton roles (before the multipliers of level and minute)
 const BASE := [[78.0, 11.0, 1.12, 1.4], [50.0, 8.0, 1.55, 1.25], [165.0, 15.0, 0.82, 1.65]]
 const MONSTER_SPEED := 1.08       # combat_config().monster_speed
@@ -70,6 +71,20 @@ const F_HEAVY := 2
 const F_EATEN := 4                 # it died in a maw of darkness: no body stays (fm_swallowed)
 const F_BOSS := 8                  # a boss or miniboss: its own code moves it, strikes and ends it (Bosses)
 const F_MINION := 16               # a creature of a boss's brood (bv2_summon): it hunts and touches, then it is gone
+const F_REST := 32                 # a member of a guard place that rests at its post until the group is harmed (dormant)
+const F_GUARDIAN := 64             # the guardian of a guard place itself (run_guard, guardian_kind)
+# guardian_config: it rises in AWAKEN s, walks slowly, stops STAND short of her, its blow starts within BLOW_START,
+# lands at BLOW_HIT of BLOW_TIME and reaches GD_REACH; out of sight and LEASH from its post it rests there again
+const GD_AWAKEN := 0.9
+const GD_SPEED := 0.82
+const GD_STAND := 90.0
+const GD_BLOW_START := 100.0
+const GD_REACH := 110.0
+const GD_BLOW_TIME := 0.9
+const GD_BLOW_HIT := 0.45
+const GD_BODY := 24.0              # contact_r: its body is far larger than a skeleton's
+const GD_CULL_EXTRA := 170.0
+const GD_LEASH := 900.0
 const KNOCK_DECAY := 13.0         # combat_config().knockback_decay: a push dies away
 
 const A_IDLE := 0
@@ -155,6 +170,11 @@ var fear_until := PackedFloat32Array()
 var fear_x := PackedFloat32Array()
 var fear_y := PackedFloat32Array()
 var hurl_until := PackedFloat32Array()
+var guard_of := PackedInt32Array()        # the guardian whose guard place it belongs to (its own id for the guardian)
+var wake_t := PackedFloat32Array()        # the guardian rises: seconds since it woke (< 0: not rising)
+var rest_hp := PackedFloat32Array()       # its life when it lay down to rest: any loss wakes the group
+var post_x := PackedFloat32Array()        # the post of the guardian (it returns there when she leaves it far behind)
+var post_y := PackedFloat32Array()
 ## The amount of the last hit after its factors and before the life (apply_attack_damage: actual_damage).
 var last_actual := 0.0
 ## Who died under a curse in the last step: {by, x, y}. The abilities read it in the step after (fm_on_death).
@@ -199,11 +219,11 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
-		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg]
+		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y]
 
 func _add() -> int:
 	var i := count
@@ -226,6 +246,7 @@ func _add() -> int:
 	nav_dir[i] = -1.0
 	rx_el[i] = -1
 	body_r[i] = CONTACT_R
+	wake_t[i] = -1.0
 	return i
 
 func _remove(i: int) -> void:
@@ -298,8 +319,9 @@ static func elite_life(seconds: float, level_hp: float) -> float:
 				break
 	return ELITE_LIFE_SECONDS * d * level_hp
 
-## The n-th elite of the run (elite_make): ability and traits in turn, a second trait from minute 15.
-func make_elite(sim, i: int, n: int, traits = null) -> void:
+## The n-th elite of the run (elite_make): ability and traits in turn, a second trait from minute 15. announce: the
+## picture says "Eine Elite naht" (not for the guardian of a guard place: its place says it).
+func make_elite(sim, i: int, n: int, traits = null, announce: bool = true) -> void:
 	flags[i] |= F_ELITE
 	dmg[i] *= ELITE_DAMAGE
 	scale[i] *= ELITE_SCALE
@@ -322,7 +344,123 @@ func make_elite(sim, i: int, n: int, traits = null) -> void:
 		E["shield"] = E["shield_max"]
 	elites[ids[i]] = E
 	_heavy_enable(i)           # every elite has the heavy strike
-	sim.emit({"t": "elite_spawn", "x": x[i], "y": y[i], "traits": tr})
+	if announce:
+		sim.emit({"t": "elite_spawn", "x": x[i], "y": y[i], "traits": tr})
+
+# ---------------------------------------------------------------- the guard places of the run (guardians.gml)
+
+## The guardian of a guard place at (px, py) (run_progress_spawn_guard, elite_force, guardian_make): a warrior of the
+## usual mix made an elite without traits and without leap or poison, slow and broad, resting at its post until its
+## group is harmed. Returns its index.
+func make_guardian(sim, px: float, py: float) -> int:
+	var i := spawn_base(sim, px, py, "guardian")   # a role: never a scout or a guard of the mix
+	elite_index += 1
+	make_elite(sim, i, elite_index, [], false)
+	elites[ids[i]]["ability"] = ""
+	flags[i] |= F_GUARDIAN | F_REST
+	kind[i] = K_GUARDIAN
+	scale[i] = 1.0                                 # drawn 1:1, its size is in its sheet
+	speed[i] = GD_SPEED
+	body_r[i] = GD_BODY
+	max_r = maxf(max_r, GD_BODY)
+	guard_of[i] = ids[i]
+	rest_hp[i] = hp[i]
+	post_x[i] = px
+	post_y[i] = py
+	return i
+
+## Enemy i rests with the guardian gid and wakes with it (guardian_escort).
+func escort(i: int, gid: int) -> void:
+	flags[i] |= F_REST
+	guard_of[i] = gid
+	wake_t[i] = -1.0
+	rest_hp[i] = hp[i]
+
+## Wakes the guard place of the guardian gid (guardian_wake): its escorts at once, the guardian rises first.
+func wake(sim, gid: int, sound: bool = true) -> void:
+	var woke := -1
+	for i in count:
+		if flags[i] & F_REST == 0 or wake_t[i] >= 0.0 or guard_of[i] != gid:
+			continue
+		if flags[i] & F_GUARDIAN != 0:
+			wake_t[i] = 0.0
+			clock[i] = 0.0
+			woke = i
+		else:
+			flags[i] &= ~F_REST
+	if woke >= 0 and sound:
+		sim.emit({"t": "guardian_wake", "x": x[woke], "y": y[woke]})
+
+## A member of a guard place rests (guardian_dormant_step): any harm wakes the group; the guardian then rises.
+func _rest(sim, i: int, dt: float) -> void:
+	if wake_t[i] < 0.0 and (hp[i] < rest_hp[i] or hit_stun[i] > 0.0 or slow_time[i] > 0.0 or shock_time[i] > 0.0 or burn_time[i] > 0.0 or frozen[i] > 0.0):
+		wake(sim, guard_of[i])
+	clock[i] += dt
+	action[i] = A_IDLE
+	attack_time[i] = -1.0
+	if flags[i] & F_GUARDIAN == 0 or wake_t[i] < 0.0:
+		facing[i] = 270.0
+		return
+	wake_t[i] += dt
+	if wake_t[i] >= GD_AWAKEN:
+		flags[i] &= ~F_REST
+		wake_t[i] = -1.0
+		clock[i] = 0.0
+
+## The awake guardian (guardian_step): back to its post when she left it far behind and it is out of sight; else it
+## walks up to her and strikes its plain blow (its heavy strike runs before this, _foe_heavy).
+func _guardian(sim, i: int, sdt: float) -> void:
+	var hdx := _hx - x[i]
+	var hdy := _hy - y[i]
+	var dist := sqrt(hdx * hdx + hdy * hdy)
+	var seen := x[i] > _cl and x[i] < _cr and y[i] > _ct and y[i] < _cb + GD_CULL_EXTRA
+	if not seen and not heavies.has(ids[i]) and U.pdist(_hx, _hy, post_x[i], post_y[i]) > GD_LEASH:
+		x[i] = post_x[i]
+		y[i] = post_y[i]
+		flags[i] |= F_REST
+		wake_t[i] = -1.0
+		rest_hp[i] = hp[i]
+		attack_time[i] = -1.0
+		clock[i] = 0.0
+		# or the next resting step would wake it at once, out of sight
+		burn_time[i] = 0.0
+		slow_time[i] = 0.0
+		shock_time[i] = 0.0
+		hit_stun[i] = 0.0
+		frozen[i] = 0.0
+		return
+	var attacking := attack_time[i] >= 0.0
+	if not attacking and dist < GD_BLOW_START and hit_stun[i] <= 0.0:
+		attacking = true
+		attack_time[i] = 0.0
+	var strike := false
+	var act := A_WALK if dist > GD_BLOW_START + 8.0 else A_IDLE
+	if attacking:
+		hit_stun[i] = 0.0                          # a heavy body: hits do not stop its blow
+		var before := attack_time[i] >= GD_BLOW_HIT
+		attack_time[i] += sdt
+		act = A_ATTACK
+		strike = attack_time[i] >= GD_BLOW_HIT and attack_time[i] < GD_BLOW_HIT + 0.16
+		if strike and not before:
+			sim.emit({"t": "enemy_swing", "x": x[i], "y": y[i], "dir": U.pdir(x[i], y[i], _hx, _hy), "who": kind[i]})
+		if attack_time[i] >= GD_BLOW_TIME:
+			attack_time[i] = -1.0
+			strike = false
+	elif hurt_timer[i] > 0.0 or hit_stun[i] > 0.0:
+		hurt_timer[i] = maxf(0.0, hurt_timer[i] - 1.0)
+		act = A_HURT
+	if strike and dist <= GD_REACH:
+		_contact(sim, i)
+	if attack_time[i] < 0.12:
+		facing[i] = fposmod(rad_to_deg(atan2(-hdy, hdx)), 360.0)
+	if act != action[i]:
+		clock[i] = 0.0
+		action[i] = act
+	clock[i] += sdt
+
+## The awake guardian stands close enough to strike: it walks no closer (guardian_near).
+func _guard_near(i: int) -> bool:
+	return flags[i] & F_GUARDIAN != 0 and U.pdist(x[i], y[i], _hx, _hy) < GD_STAND
 
 func _heavy_enable(i: int) -> void:
 	flags[i] |= F_HEAVY
@@ -449,7 +587,9 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	return dealt
 
 ## How far above the feet numbers and life bar start, relative to the warrior (the sheets differ in height).
-const BASE_TOP := [1.4, 1.25, 1.65]
+## Top of a figure over its feet, in heights of U.fig3 per unit of scale (x40). The guardian stands 164 art pixels tall
+## (figur.json standhoehe_px); an upright that high leans toward the camera, so its top shows at 138 (measured).
+const BASE_TOP := [1.4, 1.25, 1.65, 3.45]
 
 func ignite(i: int, time: float, dps: float) -> void:
 	if burn_time[i] <= 0.0 or dps >= burn_dps[i]:
@@ -491,7 +631,9 @@ func step(sim) -> void:
 			if flags[i] == 0 and hit_stun[i] <= 0.0 and hurt_timer[i] <= 0.0 and attack_time[i] < 0.0:
 				far[i] = 1 - far[i]
 				k = 2 if far[i] == 1 else 0
-		if k > 0:
+		if flags[i] & F_REST != 0 or (flags[i] & F_GUARDIAN != 0 and _guard_near(i)):
+			_hold(sim, i)                          # a resting guard place stands, the guardian stops before her
+		elif k > 0:
 			_pursue(sim, i, k, in_cull)
 		if burn_time[i] > 0.0:
 			var burn := minf(maxf(0.0, hp[i]), burn_dps[i] / 60.0)
@@ -504,11 +646,16 @@ func step(sim) -> void:
 		if f & F_MINION != 0:
 			_brood(sim, i, dt)
 			continue
+		if f & F_REST != 0:
+			_rest(sim, i, dt)
+			continue
 		if f & F_HEAVY != 0 and _foe_heavy(sim, i, dt):
 			continue
 		if f & F_ELITE != 0 and _elite(sim, i, dt):
 			continue
-		if k > 0:
+		if f & F_GUARDIAN != 0:
+			_guardian(sim, i, dt)
+		elif k > 0:
 			_skeleton(sim, i, dt * k)
 	lures.clear()
 
@@ -534,6 +681,10 @@ func _deaths(sim) -> void:
 			if wsoul_until[i] >= sim.time:
 				wsouls.append({"x": x[i], "y": y[i], "dmg": wsoul_dmg[i]})
 			var elite := flags[i] & F_ELITE != 0
+			if flags[i] & F_GUARDIAN != 0:
+				wake(sim, ids[i], false)                  # felled in one blow while resting: its escorts rise all the same
+			elif flags[i] & F_REST != 0:
+				wake(sim, guard_of[i])                    # a resting escort felled in one blow wakes its group
 			sim.emit({"t": "enemy_death", "x": x[i], "y": y[i], "dir": last_dir[i], "kind": last_kind[i], "facing": facing[i],
 				"burning": burn_time[i] > 0.0, "who": kind[i], "elite": elite, "scale": scale[i], "eaten": flags[i] & F_EATEN != 0})
 			if elite:
@@ -653,29 +804,12 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 			if nd >= 0.0:
 				nav_t[i] = 10.0
 				rad = deg_to_rad(nd)
-	# reaction (enemy_reaction_step)
-	var rdt := U.DT * k
-	hit_stun[i] = maxf(0.0, hit_stun[i] - rdt)
-	stun_lockout[i] = maxf(0.0, stun_lockout[i] - rdt)
+	_react(sim, i, k)
+	px = x[i]
+	py = y[i]
 	# what the elements left on it (enemy_pursue): frost slows, a shock slows a little; both run out by the step
 	# while it walks or stands staggered, not while it strikes
-	frozen[i] = maxf(0.0, frozen[i] - rdt)
 	var held := (slow_factor[i] if slow_time[i] > 0.0 else 1.0) * (_shock_pace if shock_time[i] > 0.0 else 1.0)
-	if hitstop[i] > -1.0:
-		hitstop[i] -= rdt
-	if twitch[i] > 0.0:
-		twitch[i] -= rdt
-	if knock_vx[i] != 0.0 or knock_vy[i] != 0.0:
-		_knock(sim, i, rdt)
-		px = x[i]
-		py = y[i]
-	if hp_trail[i] < hp[i]:
-		hp_trail[i] = hp[i]
-	elif hp_trail[i] > hp[i]:
-		if trail_hold[i] > 0.0:
-			trail_hold[i] -= rdt
-		else:
-			hp_trail[i] = maxf(hp[i], hp_trail[i] - max_hp[i] * 1.5 * rdt)
 	if hit_stun[i] > 0.0 or attack_time[i] >= 0.0:
 		vx[i] = 0.0
 		vy[i] = 0.0
@@ -727,6 +861,36 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 		var p: Vector2 = sim.map.resolve(tx, ty, BODY_R)
 		x[i] = p.x
 		y[i] = p.y
+
+## The timers of a hit run on (enemy_reaction_step): stagger, ice, the stop and twitch of the picture, a push, the
+## gold trail of the life bar.
+func _react(sim, i: int, k: int) -> void:
+	var rdt := U.DT * k
+	hit_stun[i] = maxf(0.0, hit_stun[i] - rdt)
+	stun_lockout[i] = maxf(0.0, stun_lockout[i] - rdt)
+	frozen[i] = maxf(0.0, frozen[i] - rdt)
+	if hitstop[i] > -1.0:
+		hitstop[i] -= rdt
+	if twitch[i] > 0.0:
+		twitch[i] -= rdt
+	if knock_vx[i] != 0.0 or knock_vy[i] != 0.0:
+		_knock(sim, i, rdt)
+	if hp_trail[i] < hp[i]:
+		hp_trail[i] = hp[i]
+	elif hp_trail[i] > hp[i]:
+		if trail_hold[i] > 0.0:
+			trail_hold[i] -= rdt
+		else:
+			hp_trail[i] = maxf(hp[i], hp_trail[i] - max_hp[i] * 1.5 * rdt)
+
+## It stands where it is while the timers of a hit run on (guardian_hold): a resting guard place, the guardian close
+## to her.
+func _hold(sim, i: int) -> void:
+	_react(sim, i, 1)
+	vx[i] = 0.0
+	vy[i] = 0.0
+	slow_time[i] = maxf(0.0, slow_time[i] - 1.0)
+	shock_time[i] = maxf(0.0, shock_time[i] - 1.0)
 
 ## A push of an ability carries it along and dies away; walls stop it (enemy_reaction_step).
 func _knock(sim, i: int, dt: float) -> void:
@@ -847,13 +1011,16 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 		var elite := flags[i] & F_ELITE != 0
 		if elite and elites[id]["leap"] != null:
 			return false
-		var r := 96.0 if elite else 78.0
+		var guardian := flags[i] & F_GUARDIAN != 0
+		var r := 120.0 if guardian else (96.0 if elite else 78.0)
 		if U.pdist(x[i], y[i], hero.x, hero.y) > r * 0.85 or not visible(i):
 			return false
 		fh_next = sim.time + FH_GAP
 		fh_strikes += 1
 		attack_time[i] = -1.0          # the plain blow it may have begun is dropped
-		S = {"t": 0.0, "r": r, "span": 65.0 if elite else 60.0, "wind": 0.9 if elite else 0.8, "cd": 6.0 if elite else 7.0, "mult": 1.6,
+		# foe_heavy_config: the guardian of a guard place, an elite, a guard of the horde
+		S = {"t": 0.0, "r": r, "span": 70.0 if guardian else (65.0 if elite else 60.0), "wind": 1.0 if guardian else (0.9 if elite else 0.8),
+			"cd": 5.0 if guardian else (6.0 if elite else 7.0), "mult": 1.8 if guardian else 1.6, "stagger": 0.6 if guardian else FH_STAGGER,
 			"stage": 0, "dir": U.pdir(x[i], y[i], hero.x, hero.y), "x": x[i], "y": y[i], "done": false, "glint": false,
 			"sense": 1.0 if fh_strikes % 2 == 0 else -1.0, "elite": elite, "id": id}
 		heavies[id] = S
@@ -895,7 +1062,7 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 				sim.hit_by = id
 				if hero.protected():       # the roll's protection meets the blow
 					sim.abilities.perfect(sim)
-					_perfect(sim, i)
+					_perfect(sim, i, S["stagger"])
 				else:
 					hero.receive(sim, maxf(1.0, float(U.gm_round(dmg[i] * S["mult"]))), Hero.HURT_HEAVY if S["elite"] else 0.0, x[i], y[i],
 						"Schwerer Hieb einer Elite" if S["elite"] else "Schwerer Hieb")
@@ -908,7 +1075,7 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 					var d2 := U.pdist(x[i], y[i] - 10.0, hero.roll_x, hero.roll_y - 10.0)
 					var rel2: float = U.adiff(U.pdir(x[i], y[i] - 10.0, hero.roll_x, hero.roll_y - 10.0), S["dir"]) / span
 					if d2 <= r2 + Hero.BODY_R and absf(rel2) <= 1.0:
-						_perfect(sim, i)
+						_perfect(sim, i, S["stagger"])
 			sim.emit({"t": "foe_slam", "x": x[i] + U.ldx(r2 * 0.5, S["dir"]), "y": y[i] + U.ldy(r2 * 0.5, S["dir"])})
 			S["stage"] = 2
 			S["t"] = 0.0
@@ -920,8 +1087,8 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 	facing[i] = S["dir"]
 	return true
 
-func _perfect(sim, i: int) -> void:
-	hit_stun[i] = maxf(hit_stun[i], FH_STAGGER)
+func _perfect(sim, i: int, stagger: float = FH_STAGGER) -> void:
+	hit_stun[i] = maxf(hit_stun[i], stagger)
 	hitstop[i] = 0.15
 	hitstop_x[i] = x[i]
 	hitstop_y[i] = y[i]

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cpedk8yjpdt3i"
+path="res://.godot/imported/fundort_quelle.obj-dd5ad95e57e544eb6d822ec8bd45b847.mesh"
+
+[deps]
+
+files=["res://.godot/imported/fundort_quelle.obj-dd5ad95e57e544eb6d822ec8bd45b847.mesh"]
+
+source_file="res://assets/world/tempel/parts/fundort_quelle.obj"
+dest_files=["res://.godot/imported/fundort_quelle.obj-dd5ad95e57e544eb6d822ec8bd45b847.mesh", "res://.godot/imported/fundort_quelle.obj-dd5ad95e57e544eb6d822ec8bd45b847.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

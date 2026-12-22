@@ -124,6 +124,35 @@ func add_box(r: Rect2) -> void:
 	_list(10000 + n, r.position.x, r.position.y, r.end.x, r.end.y)
 	_mark_open()
 
+## Round islands that block feet, added while the level runs (the pieces of the places of a run, w3_block_add).
+func add_circles(list: Array) -> void:
+	for c in list:
+		var n := circles.size()
+		circles.append(c)
+		_list(n, c[0] - c[2], c[1] - c[2], c[0] + c[2], c[1] + c[2])
+	_mark_open()
+
+## Does something that blocks lie within r of the point, or the edge of the play area (w3_blocked with a pad)? Any
+## radius, for rare questions (where the places of a run may lie).
+func blocked_wide(x: float, y: float, r: float) -> bool:
+	if x < play.position.x + r or y < play.position.y + r or x > play.end.x - r or y > play.end.y - r:
+		return true
+	for cy in range(maxi(0, int(floorf((y - r) / CELL))), mini(_rows - 1, int(floorf((y + r) / CELL))) + 1):
+		for cx in range(maxi(0, int(floorf((x - r) / CELL))), mini(_cols - 1, int(floorf((x + r) / CELL))) + 1):
+			for n in _cells[cy * _cols + cx]:
+				if n < 10000:
+					var c: Array = circles[n]
+					var rr: float = c[2] + r
+					if (x - c[0]) * (x - c[0]) + (y - c[1]) * (y - c[1]) < rr * rr:
+						return true
+				else:
+					var b: Array = boxes[n - 10000]
+					var px: float = clampf(x, b[0] - b[2], b[0] + b[2])
+					var py: float = clampf(y, b[1] - b[3], b[1] + b[3])
+					if (x - px) * (x - px) + (y - py) * (y - py) < r * r:
+						return true
+	return false
+
 func _list(n: int, x0: float, y0: float, x1: float, y1: float) -> void:
 	for cy in range(maxi(0, int(floorf((y0 - REACH) / CELL))), mini(_rows - 1, int(floorf((y1 + REACH) / CELL))) + 1):
 		for cx in range(maxi(0, int(floorf((x0 - REACH) / CELL))), mini(_cols - 1, int(floorf((x1 + REACH) / CELL))) + 1):

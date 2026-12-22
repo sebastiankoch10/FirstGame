@@ -117,28 +117,47 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			gates[id]["closures"].append(node)
 	var lights: Array = []
 	for l in data["lights"]:
-		var o := OmniLight3D.new()
-		o.position = from_m(l["pos"])
-		var kind: String = l["kind"]
-		var L: Array = LIGHTS.get(kind, LIGHTS["licht_bluete"])
-		o.light_color = L[0]
-		o.light_energy = L[1]
-		o.omni_range = L[2]
-		o.omni_attenuation = L[3]
-		o.shadow_enabled = L[4]
-		if kind == "licht_feuer":
-			o.shadow_bias = 0.08
-			o.position.y += 0.55
-		o.light_specular = 0.6
-		o.distance_fade_enabled = true
-		o.distance_fade_begin = LIGHT_FADE_FROM
-		o.distance_fade_length = LIGHT_FADE_LEN
-		o.distance_fade_shadow = SHADOW_FADE_FROM
-		o.set_meta("kind", kind)
-		o.set_meta("base", o.light_energy)
+		var o := light(l)
 		root.add_child(o)
 		lights.append(o)
 	return {"lights": lights, "groups": drawn, "gates": gates}
+
+## A light of a part {kind, pos (metres of Blender)}: its colour, strength and reach by kind; far away it fades out.
+static func light(l: Dictionary) -> OmniLight3D:
+	var o := OmniLight3D.new()
+	o.position = from_m(l["pos"])
+	var kind: String = l["kind"]
+	var L: Array = LIGHTS.get(kind, LIGHTS["licht_bluete"])
+	o.light_color = L[0]
+	o.light_energy = L[1]
+	o.omni_range = L[2]
+	o.omni_attenuation = L[3]
+	o.shadow_enabled = L[4]
+	if kind == "licht_feuer":
+		o.shadow_bias = 0.08
+		o.position.y += 0.55
+	o.light_specular = 0.6
+	o.distance_fade_enabled = true
+	o.distance_fade_begin = LIGHT_FADE_FROM
+	o.distance_fade_length = LIGHT_FADE_LEN
+	o.distance_fade_shadow = SHADOW_FADE_FROM
+	o.set_meta("kind", kind)
+	o.set_meta("base", o.light_energy)
+	return o
+
+## One piece of the kit of a world, standing alone at {pos, rot} (metres of Blender): the pieces of the places of a run.
+static func piece(parent: Node3D, data: Dictionary, part: String, p: Dictionary) -> MeshInstance3D:
+	var world: String = data.get("world", "schrein")
+	var mesh: Mesh = load(PARTS % [world, part])
+	if mesh == null:
+		push_warning("part missing: " + part)
+		return null
+	_prepare(mesh, world, data.get("alpha", {}), false)
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.transform = _placed(p, Transform3D(conv()))
+	parent.add_child(node)
+	return node
 
 ## The transform of a placement {pos, rot, scale} in metres of Blender.
 static func _placed(p: Dictionary, c: Transform3D) -> Transform3D:

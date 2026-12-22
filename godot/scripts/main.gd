@@ -15,7 +15,7 @@ extends Node3D
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
-## bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
+## noplaces (a run without the places and goals of the run), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
 ## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
 ## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
@@ -84,6 +84,9 @@ func _ready() -> void:
 		# a real game adds the clock to the seed of the gate draw, so the way into the boss place changes from run to
 		# run (dwp: get_timer + date); a given seed keeps it fixed
 		sim.course.clock = (Time.get_ticks_usec() + int(Time.get_unix_time_from_system())) % 2147483646
+		sim.places.clock = sim.course.clock      # and the places of the run lie elsewhere every time
+	# the places and goals of a run (run_progress_enabled): in the game and its pictures, not in the boss test
+	sim.places.on = not opt.has("boss") and not opt.has("noplaces")
 	_keep = true
 	for k in opt:
 		if not REAL_OPTS.has(k):

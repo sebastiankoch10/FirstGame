@@ -58,6 +58,10 @@ func handle(e: Dictionary) -> void:
 				toast({"ring": "Sie kreisen dich ein", "wall": "Eine Front rueckt an", "pack": "Ein Rudel Spaeher", "swarm": "Der Schwarm kommt"}.get(e["kind"], ""), Ui.GOLD_HI)
 		"elite_spawn":
 			toast("Eine Elite naht", Color("FF9A5A"))
+		"place":
+			toast(e["text"], Ui.element_col(e["el"]) if e["kind"] == "shrine" and e["phase"] == "done" else e["col"])
+		"goal_done":
+			toast(e["text"], e["col"])
 		"hall_text":
 			toast(e["text"], Ui.GOLD_HI)
 		"perfect_dodge":

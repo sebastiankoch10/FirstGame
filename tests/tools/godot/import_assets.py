@@ -108,6 +108,12 @@ ACTORS = {
     # nine hits (fox_alt_pose); its leap and gesture of the older fox are not used by the new one
     "fox_a": {"prefix": "spr_alt_fox_", "actions": ["idle", "run", "sit", "hurt"], "dirs": DIRS5, "vram": True},
     "fox_b": {"prefix": "spr_alt_fox_", "actions": [f"hit{k}" for k in range(1, 10)], "dirs": DIRS5, "vram": True},
+    # the guardians of the guard places (K81 package 5 part 3, guardians.gml): the Wurzelwaechter of the forest and the
+    # Torwaechter of the temples and the castle, the pixel sprites of the GameMaker version (import_guardians.py) taken
+    # over as they are, one image pixel a world pixel (an interim figure like the behemoth's). Rest and rising only
+    # facing down, the rest in all eight directions.
+    "guardian_wald": {"prefix": "spr_en_guardian_wald_", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
+    "guardian_schrein": {"prefix": "spr_en_guardian_schrein_", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
 }
 
 # import settings of an atlas stored compressed in video memory (ACTORS "vram"): BPTC keeps painted pictures whole at
@@ -142,7 +148,9 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
               "charge": "spr_uk_charge", "globe": "spr_uk_globe", "heart": "spr_uk_heart", "divider": "spr_uk_divider",
               "elem": "spr_uk_elem", "fill": "spr_uk_fill", "phial": "spr_uk_phial", "motes": "spr_uk_motes",
-              "bosscap": "spr_uk_bosscap", "eq_icons": "spr_eq_icons"}
+              "bosscap": "spr_uk_bosscap", "eq_icons": "spr_eq_icons",
+              # the floating sign over a resting guardian (six pictures of 48 px, guardian_sign_draw)
+              "guardian_sign_wald": "spr_ui_guardian_sign_wald", "guardian_sign_schrein": "spr_ui_guardian_sign_schrein"}
 # the pictures of the equipment pieces (spr_eqi_<kind>, first draft as icon_variant of GameMaker; the weapon follows the class)
 EQ_ITEMS = ["head", "chest", "hands", "feet", "ring", "trinket", "weapon_mage", "weapon_samurai"]
 # the symbols of the abilities: one sheet per form with eight pictures (steel, then the seven elements), as
@@ -548,6 +556,24 @@ def import_world(key="schrein", name="stage"):
     for c in place.get("torverschluesse", []):
         closures.append({"gate": c["tor_id"], "p": take(c["teil"]), "pos": c["position_m"], "rot": float(c.get("drehung_z_grad", 0)),
                          "scale": c.get("skalierung", [1, 1, 1])})
+    # the pieces of the places of a run (ruin, altar, spring, shrine, camp; build_kit "sites"), which the game stands
+    # where each run puts its places (package 5 part 3, run_progress_w3_sites): one light at the middle of the markers
+    # of a piece (metres of the piece), and the islands that block feet (build_kit.islands: world units of the piece,
+    # x east, y south; its middle stays free, the hero explores the place standing there)
+    sites = {}
+    for k, teil in sorted((place.get("fundort_teile") or BK.KITS.get(key, {}).get("sites") or {}).items()):
+        if k not in BK.SITE_KIND:
+            continue
+        part = take(teil)
+        pname, folder = BK.source(src, teil)
+        marks = used[part].get("licht_marker", [])
+        light = None
+        if marks:
+            kind = ["licht_feuer", "licht_kerze", "licht_laterne", "licht_koralle", "licht_bluete", "licht_pflanze"][BK.light_kind(pname, [m["art"] for m in marks])]
+            light = {"kind": kind, "pos": [round(sum(m["position_m"][i] for m in marks) / len(marks), 3) for i in range(3)]}
+        BK.CO.ORIGIN = 0.0
+        conv, _ = BK.CO.convert(folder / f"{pname}.obj")
+        sites[BK.SITE_KIND[k]] = {"p": part, "light": light, "islands": BK.islands(conv)}
     blocks = []
     for e in plan["elemente"]:
         if not e.get("blockiert"):
@@ -571,7 +597,7 @@ def import_world(key="schrein", name="stage"):
             "play": list(play), "gates": gates, "gate_info": plan["tore"],
             "water": plan["wasser"]["tiefe"], "hall": hall["rechteck"], "hall_height": hall["bodenhoehe"],
             "boss": hall["boss"], "miniboss": hall["miniboss"], "start": place["start"], "parts": parts, "lights": lights, "blocks": blocks,
-            "closures": closures, "alpha": alpha,
+            "closures": closures, "sites": sites, "alpha": alpha,
             "holes": [h["rechteck"] for h in place.get("bodenoeffnungen", [])],
             "rooms": [r["rechteck"] for r in plan.get("raeume", [])],
             "spawns": [z["rechteck"] for z in plan.get("spawnzonen", [])],
@@ -590,7 +616,7 @@ def import_world(key="schrein", name="stage"):
         data["ground"] = ground
     (out / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
     print(f"world: {key}: {len(parts)} placements of {len(used)} parts, {len(lights)} lights, {len(blocks)} blocks, "
-          f"{len(closures)} closures, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")
+          f"{len(closures)} closures, {len(sites)} site pieces, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")
 
 
 def import_sfx():

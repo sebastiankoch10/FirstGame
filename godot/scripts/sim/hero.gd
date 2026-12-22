@@ -65,6 +65,8 @@ var t_hp_more := 0.0              # its factor (keystone)
 var t_power := 0.0
 var t_haste := 0.0
 var move_mult := 1.0              # pace of the talents (move_pct, keystone)
+var bless_haste := 0.0            # the blessing of an altar (Places): attack tempo and pace while it lasts
+var bless_move := 0.0
 var pickup_r := PICKUP_R          # radius that pulls particles (pickup_radius)
 var armor := 0.0                  # flat off every hit (armor_flat)
 var dr := 0.0                     # share off every hit, at most 0.6 (damage_reduction)
@@ -155,10 +157,10 @@ func set_class(name: String) -> void:
 func airborne() -> bool:
 	return motion == RISING or motion == FALLING or motion == DIVING
 
-## Her pace from the talents (talent_equipment_apply, spell_move_factor): their factor, Windschritt for 2 s after a
-## roll, Notwehr under 35 % life.
+## Her pace from the talents (talent_equipment_apply, spell_move_factor): their factor, the blessing of an altar,
+## Windschritt for 2 s after a roll, Notwehr under 35 % life.
 func pace_factor(sim) -> float:
-	var k := move_mult
+	var k := move_mult * (1.0 + bless_move)
 	if rush_pct > 0.0 and sim.time < rush_until:
 		k *= 1.0 + rush_pct
 	if desperate():
@@ -436,7 +438,7 @@ func apply_level(level: int) -> void:
 ## heals by the gain, less cuts what she has.
 func recompute() -> void:
 	power = base_power + level_n * GROW_POWER + t_power
-	haste = level_n * GROW_HASTE + t_haste
+	haste = level_n * GROW_HASTE + t_haste + bless_haste
 	var new_max := float(roundi((base_hp + float(U.gm_round(level_n * GROW_HP)) + float(roundi(t_hp))) * (1.0 + t_hp_more)))
 	new_max = maxf(1.0, new_max)
 	if new_max > max_hp:
