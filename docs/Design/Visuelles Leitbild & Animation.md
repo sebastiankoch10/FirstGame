@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-21
+updated: 2026-12-22
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -48,6 +48,11 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - **Wahl des Nutzers (18.12.2026):** Das **HUD des Laufs folgt B** (dunkler Stein, Bronze und Gold: Lebenskugel links, Elementkugel mit den sieben Behältern im Bogen rechts, Steinplatte mit den Fähigkeiten dazwischen, verzierte Bossleiste unter der Zeit, Karte im Steinrahmen). **Hauptmenü, Stufenaufstieg und alle übrigen Menüs folgen C** (flach und modern: dunkle, leicht durchscheinende Flächen mit Radius 12 und feiner heller Kante, Bernstein `#f2b84b` als einzige Akzentfarbe, Text `#f1f3f6`, Nebentext `#9aa4b4`). Vorlagen: `tests/tools/ui/k75_concepts/b.html` und `c.html`, Bilder in `FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/`.
   - **Zeichenfläche:** Die Oberfläche wird in Bildpunkten einer Fläche von 1920×1080 gestaltet, die auf das Spielbild gelegt wird (bei 1080p ein Punkt = ein Bildpunkt). Formen und Schrift bleiben bei jeder Fenstergröße scharf (Formen aus Abstandsfeldern, Schrift als SDF); gezeichnete Teile liegen in doppelter Größe vor. Kein Pixelraster in der Oberfläche; Schadenszahlen in der Welt sind nicht Teil von K75.
 - ~~**Menüs (seit 29.11., Stil von Codex)**~~ ersetzt durch K75 (Wahl 18.12.2026, Umbau in Paketen; bis ein Menü umgebaut ist, zeigt es noch den alten Stil): helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten (`FirstGame_ArtPack/ui/menu_style_tests_2026-11/`, `scripts/menu_v3`).
+- **Symbole der Fähigkeiten: „Leuchtlinien“ (Nutzer 22.12.2026, gewählt aus drei Stilproben A Leuchtlinien, B Gemalt, C Gegenlicht):** leuchtende Linien mit hellem Kern und weichem Schein in der Farbe des Elements auf fast schwarzem Grund. Gilt für alle aktiven und passiven Fähigkeiten der Godot-Fassung.
+  - Jede Fähigkeit hat ihr eigenes Motiv; es zeigt, was sie tut, nicht nur ihre Form in anderer Farbe.
+  - Ein Symbol trägt eine Farbe: die Rampe seines Elements, Stahl ohne Element. Für dünne Linien sind drei Rampen verschoben, damit Nachbarn sich trennen: Eis nach Türkis, Blitz nach Blauviolett, Erde nach mattem Braun. Ausnahmen: Schädel (Gegner) in Knochenweiß, Herzen (Heilung) und die drei Fähigkeiten ohne Form in Rot.
+  - Aktive füllen das Quadrat, passive sitzen in einem leuchtenden Ring (Claude: an der Form zu unterscheiden, ohne Text).
+  - Lesbar von 30 bis 128 Punkten; keine Linie feiner als in den Bauteilen vorgesehen.
 - Weiter gültig aus dem alten Menüstil: Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen.
 - **Schrift (Soll seit 18.12.2026, K75):** freie Schriften unter der SIL Open Font License, als SDF zur Laufzeit geladen (`datafiles/fonts`, Lizenztexte daneben):
   - Menüs (C): **Barlow** für Text, **Barlow Condensed** für Überschriften, Knöpfe, Reiter und Beschriftungen (Großbuchstaben mit etwas Sperrung), das Logo in Barlow Condensed Bold;

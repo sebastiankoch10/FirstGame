@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81: Alle 123 Symbole der Fähigkeiten neu
+- Stil A „Leuchtlinien“ (Nutzer), ein eigenes Motiv je Fähigkeit, passive im Ring: neues Werkzeug `tests/tools/godot/icons/` (`build_icons.py`, `parts.py`, `motifs_active.py`, `motifs_passive.py`), Bilder `godot/assets/ui/icon_ab_*.png`; die 120 Formsymbole `icon_form_*` entfernt.
+- `Ui.ability_icon(id)` statt Form und Element (`ui.gd`, `hud.gd`, `screens.gd`, `pause_menu.gd`, `buffs.gd`, `damage_meter.gd`, `test_room_ui.gd`), weiches Verkleinern; `import_assets.py` ohne Formsymbole; ein neuer Test.
+- Godot-Tests 1790 PASS, 0 FAIL; Import, Doku, Statik PASS; `visual-qa`: aktiv/passiv PASS, Lesbarkeit FAIL (Erde nah an Licht, Eis an Blitz, runde Steine gleich); nachgebessert und selbst an neuen Bildern geprüft; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81: Film der zehn aktiven Grundformen
 - Aufnahme-Optionen für Filme einer Fähigkeit vor einer Gruppe in `godot/scripts/main.gd`: `pack=N`, `pack_dx=`, `pack_refill`, `nolevelup`, `stop_on=`, `stop_n=`, `stop_after=`, `roll_every=`; beschrieben in `docs/Systeme/Godot-Fassung.md`.
 - Film der Formen 401 bis 410 (ohne Element, Rang 1, je dreimal in 16 Skelette) dem Nutzer geschickt, nur außerhalb des Projekts.
@@ -141,8 +146,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/arcane.gd` (neun Zauber nach `class_weapon_auto_step` und `class_effects_step` der Vorlage, Folge, Freischalten nach Stufe 5/10 bis zum Talentnetz), `fox.gd` (Fuchs nur im Bild), `godot/scripts/view/figure_pages.gd` (Figur auf mehreren Atlanten), `godot/tests/mage_tests.gd`; Figuren `arcanist_a`–`_f`, `fox_a`, `fox_b` (BPTC) und Klänge `w_mage_*`.
 - Geändert: `hero.gd` (Klassen), `sim.gd` (`set_class`), `heavy.gd`, `horde.gd` (Taumeln nur beim Schluss einer Folge), `main.gd` (`class=mage`), `world_view.gd`, `figure_batch.gd`, `figure_ghost.gdshader` (Linie gleich breit), `fx.gd`, `fx_abilities.gd`, `hud.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
 - Godot-Tests 1183 PASS, 0 FAIL, Import PASS; `visual-qa` gelaufen (Rest in [[Bugs & Ideen]] „K81 Godot, Arkanistin“); GameMaker-Suiten NOT RUN.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 13: Bossplatz und Boss-Testmodus
-- Bossplatz: Miniboss der Minute 25 wartet im Saal und erscheint 2,5 s nach ihrem Eintritt, der Endboss erwacht dort ab Minute 30; `time=` lässt frühere Bossplätze als besiegt gelten. Boss-Testmodus: Testcharakter der Minute, Tasten F1–F7 und F10–F12, Testblock oben links, Körperkreise (`bodies`).
-- Geändert: `bosses.gd`, `boss_def.gd`, `boss_mini.gd`, `sim.gd`, `hero.gd`, `main.gd`, `hud.gd`, `overlay.gd`, `fx.gd`, `boss_tests.gd`, `mini_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
-- `visual-qa` gelaufen, nachgebessert (Testblock deckend und heller); Rest in [[Bugs & Ideen]]. Godot-Tests siehe HANDOFF; GameMaker-Suiten NOT RUN.

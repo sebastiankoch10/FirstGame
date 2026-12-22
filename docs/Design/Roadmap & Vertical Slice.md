@@ -352,7 +352,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
   4. Zahlen unverändert aus GameMaker; die Raffung auf zehn Minuten entfällt. Neue erste Werte nur, wo K79 und K80 Neues verlangen; sie werden gemeldet.
   5. GameMaker bleibt unverändert als Vorlage im Repository; offene GameMaker-Punkte entfallen, sobald ihr Gegenstück in Godot steht; gelöscht wird erst auf Wort des Nutzers.
   6. Reihenfolge der Pakete wie in der Tabelle.
-  7. In Godot baut Claude alles, kein Codex; vorhandene Figuren und Symbole werden übernommen (Symbole: bis zur Stilwahl aus K78 Teil 4 die bisherigen).
+  7. In Godot baut Claude alles, kein Codex; vorhandene Figuren und Symbole werden übernommen (Symbole der Fähigkeiten: seit 22.12. neu von Claude, Stil „Leuchtlinien“, [[Visuelles Leitbild & Animation]]).
   8. Spielstände beginnen neu, keine Übernahme aus GameMaker.
 - **Struktur der Aufträge:** je Paket eine neue Sitzung mit einem Satz („K81 Paket 1 bauen“). Stand und nächster Schritt stehen in [[HANDOFF]] und in dieser Tabelle, nicht im Chat. Große Pakete (2, 3) bekommen Teile mit je einem Commit.
 - **Umfang:** rund 34 000 Zeilen dichter GameMaker-Code in 200 Dateien, 2 200 Bilder, 200 Klänge, 120 Fähigkeiten. Die Pakete 1 und 2 sind etwa die Hälfte.

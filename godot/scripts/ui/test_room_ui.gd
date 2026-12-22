@@ -45,6 +45,7 @@ var time := 0.0
 var force_mouse := Vector2.INF    # pictures: the pointer stands here
 
 func setup(s: Sim, sc: Screens, camera: Camera3D, sfx: Sfx) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # the symbols of the abilities
 	sim = s
 	room = s.room
 	screens = sc
@@ -486,7 +487,7 @@ func _list() -> void:
 		elif (not drag and rr.has_point(m)) or (drag and i == row):
 			draw_rect(rr, Color(PauseMenu.CARD_HI, 0.7))
 		Ui.text(self, Ui.cond_b(), LX + 12.0, ry + RH * 0.5, TestRoom.no_text(i + 1), 17, Ui.GOLD_HI if act else TEAL, 0, 0.4)
-		draw_texture_rect(Ui.ability_icon(AbilityData.form_key(id), AbilityData.element_of(id), id), Rect2(LX + 52.0, ry + 3.0, 36.0, 36.0), false)
+		draw_texture_rect(Ui.ability_icon(id), Rect2(LX + 52.0, ry + 3.0, 36.0, 36.0), false)
 		Ui.text(self, Ui.sans(), LX + 98.0, ry + RH * 0.5, AbilityData.title(id), 17, Ui.TEXT, 0, 0.4)
 		if not act:
 			Ui.text(self, Ui.cond(), LX + LW - (48.0 if slot >= 0 else 20.0), ry + RH * 0.5, "passiv", 15, TEAL, 2, 0.4)
@@ -539,7 +540,7 @@ func _list() -> void:
 		Ui.text(self, Ui.cond_b(), tag.get_center().x, tag.get_center().y, str(int(q["i"]) + 1), 17, Ui.GOLD_HI, 1, 0.0)
 	if drag and row >= 0:
 		var id: int = B[row]
-		draw_texture_rect(Ui.ability_icon(AbilityData.form_key(id), AbilityData.element_of(id), id), Rect2(m.x - 24.0, m.y - 24.0, 48.0, 48.0), false)
+		draw_texture_rect(Ui.ability_icon(id), Rect2(m.x - 24.0, m.y - 24.0, 48.0, 48.0), false)
 		draw_rect(Rect2(m.x - 25.0, m.y - 25.0, 50.0, 50.0), Ui.GOLD_HI, false, 1.5)
 		var tg := Rect2(m.x - 21.0, m.y + 28.0, 42.0, 21.0)
 		draw_rect(tg, Color(Color8(12, 10, 18), 0.85))

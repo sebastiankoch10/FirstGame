@@ -52,9 +52,9 @@ static func list(sim) -> Array:
 			pts = f.cur
 		var nm := f.title()
 		if pts >= 1.0:
-			out.append(make("p%d" % f.id, 0, nm, "Faengt die naechsten %d Schaden ab." % ceili(pts), "Faehigkeit", Ui.ability_icon(f.key, f.el, f.id), -1.0, 0.0, ceili(pts)))
+			out.append(make("p%d" % f.id, 0, nm, "Faengt die naechsten %d Schaden ab." % ceili(pts), "Faehigkeit", Ui.ability_icon(f.id), -1.0, 0.0, ceili(pts)))
 		else:
-			out.append(make("p%d" % f.id, 1, nm, AbilityData.text(f.id), "Faehigkeit", Ui.ability_icon(f.key, f.el, f.id)))
+			out.append(make("p%d" % f.id, 1, nm, AbilityData.text(f.id), "Faehigkeit", Ui.ability_icon(f.id)))
 	if sim.reactions.wings_until > now:
 		out.append(make("wings", 0, "Lichtschwingen", "Du laeufst 25 % schneller.", "Reaktion aus Wind und Licht", Ui.tex("elem_5"), sim.reactions.wings_until - now))
 	if hero.guard_time > 0.0:

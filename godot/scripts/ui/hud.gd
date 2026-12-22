@@ -56,7 +56,7 @@ func setup(s: Sim) -> void:
 	sim = s
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # the symbols of the abilities
 
 func toast(text: String, col: Color = Ui.TEXT) -> void:
 	toasts.append({"text": text, "t": 0.0, "col": col})
@@ -500,7 +500,7 @@ func _plate() -> void:
 ## one shows its cooldown as a dark part that opens clockwise (with seconds from 1.5 s) and a bright frame when it is
 ## ready; a shield shows how much it still takes (the part it lost is dark, it lights up when it closes again).
 func _ability(x: float, y: float, f: Form) -> void:
-	draw_texture_rect(Ui.ability_icon(f.key, f.el, f.id), Rect2(x + 4, y + 4, ICON, ICON), false)
+	draw_texture_rect(Ui.ability_icon(f.id), Rect2(x + 4, y + 4, ICON, ICON), false)
 	if f.active:
 		var full: float = f.values(sim)["cooldown"]
 		var left := f.cooldown

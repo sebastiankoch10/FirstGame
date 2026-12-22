@@ -84,7 +84,7 @@ func setup(s: Sim, a: Sfx) -> void:
 	visible = false
 	icons.set_anchors_preset(Control.PRESET_FULL_RECT)
 	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icons.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icons.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icons.fn = _draw_icons
 	add_child(icons)
 	dlg = Layer.new()
@@ -551,7 +551,7 @@ func _spells() -> void:
 		if f == null:
 			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
 			continue
-		_icons.append([Ui.ability_icon(f.key, f.el, f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
+		_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
 		Ui.text(self, Ui.sans_b(), r.position.x + 50, r.position.y + 13, _name(f), 18, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.5)
 		var rk := f.frank if f.fused != 0 else f.rank
 		for p in 9:
@@ -586,7 +586,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	var frame := Rect2(x, D.position.y + 24, 76, 76)
 	draw_rect(frame, CARD_LO)
 	draw_rect(frame, LINE, false, 1.5)
-	_icons.append([Ui.ability_icon(f.key, f.el, f.id), frame.grow(-6.0)])
+	_icons.append([Ui.ability_icon(f.id), frame.grow(-6.0)])
 	var fusion := f.fused != 0
 	var rk := f.frank if fusion else f.rank
 	Ui.text(self, Ui.serif_b(), x + 96, D.position.y + 46, _name(f), 28, Ui.TEXT, 0, 0.6)

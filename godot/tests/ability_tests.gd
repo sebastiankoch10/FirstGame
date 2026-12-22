@@ -9,6 +9,7 @@ var T                              # the runner (run_tests.gd): check, near, qui
 
 func run_all(runner) -> void:
 	T = runner
+	test_icons()
 	test_values()
 	test_build()
 	test_offers()
@@ -19,6 +20,17 @@ func run_all(runner) -> void:
 	test_begleiter()
 	test_aura()
 	test_schild()
+
+## Every ability has its own symbol (tests/tools/godot/icons/build_icons.py), 128 px with mipmaps.
+func test_icons() -> void:
+	var ids: Array = AbilityData.data()["catalog"].keys()
+	var bad: Array = []
+	for k in ids:
+		var path := "res://assets/ui/icon_ab_%s.png" % k
+		var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+		if t == null or t.get_width() != 128 or not t.get_image().has_mipmaps():
+			bad.append(k)
+	T.check("symbols: each of the %d abilities has its own" % ids.size(), ids.size() == 123 and bad.is_empty(), str(bad))
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:

@@ -69,7 +69,7 @@ func setup(s: Sim, a: Sfx) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pix.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pix.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pix.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pix.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(pix)
 	gear_win.setup(s, a)
 	add_child(gear_win)
@@ -636,10 +636,10 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		Ui.element_gem(self, cx + 26, y + 100, 34.0, c["el2"])
 	elif c.has("form2"):
 		# a fusion: the symbols of its two abilities side by side
-		pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 66, y + 68, 64, 64)])
-		pix.items.append([Ui.ability_icon(c["form2"], c["el2"]), Rect2(cx + 2, y + 68, 64, 64)])
+		pix.items.append([Ui.ability_icon(c["fa"]), Rect2(cx - 66, y + 68, 64, 64)])
+		pix.items.append([Ui.ability_icon(c["fb"]), Rect2(cx + 2, y + 68, 64, 64)])
 	else:
-		pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 64, y + 36, 128, 128)])
+		pix.items.append([Ui.ability_icon(c["id"]), Rect2(cx - 64, y + 36, 128, 128)])
 	Ui.text(self, Ui.serif_b(), cx, y + 204, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
 	# chips: kind and element
 	var chips: Array = ["Wahl " + (c["variant"] as String).to_upper(), c["owner"]] if vp else ([c["kind"], c["element"]] if gift else [c["kind"], c["element"], "Aktiv" if c["active"] else "Passiv"])
@@ -821,7 +821,7 @@ func _element() -> void:
 		draw_rect(r.grow(2), Color(0.16, 0.12, 0.07, 1.0) if on and ok else Color(0.07, 0.07, 0.1, 1.0))
 		draw_rect(r.grow(2), (Ui.ACCENT if ok else Ui.HP) if on else Color(1, 1, 1, 0.1), false, 2.0 if on else 1.0)
 		if f != null:
-			pix.items.append([Ui.ability_icon(f.key, f.el, f.id), Rect2(r.position + Vector2(10, 10), Vector2(64, 64))])
+			pix.items.append([Ui.ability_icon(f.id), Rect2(r.position + Vector2(10, 10), Vector2(64, 64))])
 			if not ok:
 				draw_rect(r, Color(0, 0, 0, 0.5))
 			if f.el >= 0:
@@ -882,9 +882,9 @@ func _preview(q: Rect2, f: Form, el: int) -> void:
 	var r := Rect2(cx, cy, cw, ch)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if ok else Ui.GOLD_LO)
 	if ok:
-		pix.items.append([Ui.ability_icon(f.key, f.el, f.id), Rect2(cx + 14, cy + 14, 44, 44)])
+		pix.items.append([Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
 		Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, ">", 20, Ui.GOLD_HI, 1, 0.6)
-		pix.items.append([Ui.ability_icon(f.key, el, f.id), Rect2(cx + 82, cy + 14, 44, 44)])
+		pix.items.append([Ui.ability_icon(Abilities.fassung(f.id, el)), Rect2(cx + 82, cy + 14, 44, 44)])
 		Ui.text(self, Ui.serif_b(), cx + 140, cy + 26, title, 20, Ui.element_col(el), 0, 0.7)
 		Ui.text(self, Ui.sans(), cx + 140, cy + 48, sub, 15, Ui.MUTED, 0, 0.5)
 		var ty := cy + 78.0
