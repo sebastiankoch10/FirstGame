@@ -33,7 +33,10 @@ func handle(e: Dictionary) -> void:
 	if e["t"] != "enemy_hit":
 		return
 	var id: int = e["id"]
-	for i in range(numbers.size() - 1, -1, -1):
+	if Settings.numbers() == 2:
+		return
+	# Zusammengefasst (the default): hits on one target add up for a moment; Alle: each hit its own number
+	for i in range(numbers.size() - 1 if Settings.numbers() == 1 else -1, -1, -1):
 		var m: Dictionary = numbers[i]
 		if m["id"] == id and m["age"] < NUMBER_JOIN:
 			m["amount"] += e["amount"]

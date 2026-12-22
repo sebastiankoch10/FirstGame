@@ -297,6 +297,7 @@ func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, ho
 	l.position = pos
 	l.light_color = col
 	l.omni_range = reach
+	energy *= Settings.flash_k()      # Lichtblitze: Reduziert keeps 35 %
 	l.light_energy = energy
 	l.visible = true
 	L["t"] = 0.0
@@ -320,10 +321,11 @@ func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float
 	n.visible = true
 
 ## Throws one load of particles. share: 0..1 of the load; dir: where the emitter's x axis points (degrees of the game).
+## Lower effect quality keeps a part of every load (Settings.particles).
 func burst(kind_name: String, pos: Vector3, share: float = 1.0, dir: float = 0.0) -> void:
 	var p := take(kind_name)
 	p.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(dir)), pos)
-	p.amount_ratio = clampf(share, 0.05, 1.0)
+	p.amount_ratio = clampf(share * Settings.particles(), 0.05, 1.0)
 	p.restart()
 	p.emitting = true
 
@@ -409,8 +411,12 @@ func wash(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr:
 	n.set_instance_shader_parameter("wave", Vector4(W["r0"], width, 1.0, veil))
 	n.visible = true
 
-## A front of pressure that bends the picture and runs outward to `size` metres.
+## A front of pressure that bends the picture and runs outward to `size` metres. The heat shimmer comes from effect
+## quality Mittel up; reduced flashes weaken it like the template's shock (fx_shock * fx_flash_k).
 func bend(pos: Vector3, size: float, strength: float, dur: float) -> void:
+	if Settings.quality() < 1:
+		return
+	strength *= Settings.flash_k()
 	var W: Dictionary = waves[_wave_next]
 	_wave_next = (_wave_next + 1) % waves.size()
 	W["pos"] = pos

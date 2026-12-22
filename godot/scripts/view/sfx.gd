@@ -23,8 +23,10 @@ func _ready() -> void:
 			if s != null:
 				list.append(s)
 		slots[k] = list
+	Settings.buses()
 	for i in 16:
 		var p := AudioStreamPlayer.new()
+		p.bus = Settings.EFFECTS_BUS     # the volume of the effects (Settings)
 		add_child(p)
 		players.append(p)
 

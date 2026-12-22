@@ -68,6 +68,7 @@ var _keep := false                # a real game: her equipment is read at the st
 func _ready() -> void:
 	opt = Ui.options()
 	Ui.prepare_window(get_window(), opt)
+	Settings.begin(get_window(), opt)     # the settings of all save games; pictures keep the defaults
 	var lv := Campaign.DEFAULT
 	var klass := String(opt.get("class", "")).to_lower()
 	if opt.has("world"):
@@ -243,9 +244,12 @@ func _next_level() -> void:
 	get_tree().reload_current_scene()
 
 ## The window is closed (Alt+F4, the cross): the run ends like a quit (savegame_flush; a kept run comes with package 6).
+## Without focus the sound goes quiet unless Ton im Hintergrund is on (Settings.focus).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and sim != null:
 		_close_run()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Settings.focus(what == NOTIFICATION_APPLICATION_FOCUS_IN)
 
 ## However the run ends, it counts once on the account, and a real game writes what it has.
 func _close_run() -> void:

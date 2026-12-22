@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 6 Teil 2: Einstellungen
+- Neu: `godot/scripts/core/settings.gd`, `godot/tests/settings_tests.gd`.
+- Geändert: `title.gd`, `ui/title_menu.gd` (Einstellungen in der Hauptliste, Liste der Vorlage), `main.gd`, `view/sfx.gd`, `view/camera_rig.gd`, `view/world_view.gd`, `fx/fx_kit.gd`, `ui/overlay.gd`, `tests/run_tests.gd`; Doku: Godot-Fassung, Speichern & Einstellungen, Roadmap, Technische Architektur, Bugs & Ideen, DECISIONS, HANDOFF.
+- Godot-Logik 1642 PASS, 0 FAIL; `visual-qa` ohne Befund zum Beheben; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 6 Teil 1: Spielstände und Titelmenü
 - Neu: `godot/scripts/core/saves.gd`, `godot/scripts/title.gd`, `godot/scenes/title.tscn`, `godot/scripts/ui/title_menu.gd`, `godot/tests/saves_tests.gd`, `godot/assets/ui/lv_*.png`.
 - Geändert: `project.godot` (erste Szene der Titel), `main.gd` (Spielstände, Lauf aus dem Titel, zurück, nächstes Level), `screens.gd`, `ui.gd`, `talent_window.gd`, `sim/account.gd`, `sim/sim.gd`, `sim/campaign.gd`, `run_tests.gd`, `tests/tools/godot/run.py` (`previews`).
@@ -144,6 +149,3 @@ updated: 2026-12-22
 
 ### 2026-12-21 · Claude · K81 Paket 3 ohne Musterboss und ohne Halt
 - Nutzer: alle Bosse der Reihe nach, kein Halt nach dem ersten; einziger Halt noch der Entwurf des Talentnetzes. Roadmap K81 (Zeile 3, Halte, „Was der Spieler sieht“), `DECISIONS.md`, HANDOFF, `AGENTS.md` (Halte).
-
-### 2026-12-21 · Claude · Klassen in Godot: nur Samurai und Arkanistin mit Fuchs neu gezeichnet
-- Präzisierung des Nutzers in `docs/Design/Visuelles Leitbild & Animation.md` 4.6 (Frage zu den Optiken C damit entschieden), `Klassen.md` (Look, zweites Aussehen entfällt), Roadmap K81 Paket 4, `DECISIONS.md`, HANDOFF. Held und Waldläufer offen.

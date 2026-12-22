@@ -28,7 +28,10 @@ func follow(p: Vector3, dt: float) -> void:
 	target = target.lerp(p, 1.0 - exp(-dt * 9.0))
 	_place(dt)
 
+## Shake (gf_shake_add): the setting Aus adds none, Schwach shakes with half the amplitude (Settings.shake_k).
 func add_trauma(a: float) -> void:
+	if Settings.shake_k() <= 0.0:
+		return
 	trauma = minf(1.0, trauma + a)
 
 func _place(dt: float) -> void:
@@ -39,7 +42,7 @@ func _place(dt: float) -> void:
 	cam.position = target + Vector3(0.0, sin(pitch) * dist, cos(pitch) * dist)
 	cam.look_at(target, Vector3.UP)
 	if trauma > 0.0:
-		var a := SHAKE_UNITS / U.UNITS_PER_M * trauma * trauma
+		var a := SHAKE_UNITS / U.UNITS_PER_M * trauma * trauma * Settings.shake_k()
 		cam.position += cam.global_transform.basis.x * rng.randf_range(-a, a) + cam.global_transform.basis.y * rng.randf_range(-a, a)
 
 ## The ground point (height h metres) under a place of the picture, in world units of the game logic.

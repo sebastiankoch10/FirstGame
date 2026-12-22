@@ -2,9 +2,10 @@ class_name TitleMenu
 extends Control
 ## The screens of the title (title_menu of the GameMaker version, K81 package 6) in the kit of the Godot version:
 ## once per program start the name of the game while the world behind builds (splash), then the three save games
-## (slots: load, new, delete after a second press), the main list (new game, talents, change the save game, quit;
-## the account of the save game at the bottom right), the class, the level of the campaign (three acts of three,
-## open after the end boss of the level before) and the talent net of either class over the title. Keys: arrows or
+## (slots: load, new, delete after a second press), the main list (new game, talents, settings, change the save game,
+## quit; the account of the save game at the bottom right), the class, the level of the campaign (three acts of three,
+## open after the end boss of the level before), the settings (Settings, for all save games) and the talent net of
+## either class over the title. Keys: arrows or
 ## WASD choose, Enter or Space confirm, Esc back, Del deletes a save game; the mouse marks and clicks.
 ## Everything is drawn in picture points of 1920 x 1080; the rectangles come from the same functions for drawing and
 ## for the pointer.
@@ -20,7 +21,7 @@ const CLASSES := ["samurai", "mage"]
 const CLASS_NAMES := ["Samurai", "Arkanistin"]
 const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite", "Sternenstab, maechtige Viererkombo"]
 const FIGURES := {"samurai": ["samurai", 4.0, true], "mage": ["arcanist_a", 2.0, false]}   # atlas, scale, sharp pixels
-const MAIN := ["Neues Spiel", "Talente", "Spielstand wechseln", "Beenden"]
+const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Spielstand wechseln", "Beenden"]
 const SLOT_W := 440.0
 const LEVEL_W := 380.0
 
@@ -167,7 +168,10 @@ func _key(k: int) -> void:
 		KEY_LEFT, KEY_A:
 			_move(-1 if mode == "slots" else (-3 if mode == "levels" else 0))
 		KEY_RIGHT, KEY_D:
-			_move(1 if mode == "slots" else (3 if mode == "levels" else 0))
+			if mode == "settings" and sel < Settings.count():
+				_activate(sel)               # a setting goes on to its next value
+			else:
+				_move(1 if mode == "slots" else (3 if mode == "levels" else 0))
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			_activate(sel)
 		KEY_DELETE:
@@ -227,6 +231,9 @@ func _back() -> void:
 		"levels":
 			audio.play("ui_back", 0.8)
 			_go("class", klass)
+		"settings":
+			audio.play("ui_back", 0.8)
+			_go("main", MAIN.find("Einstellungen"))
 
 ## The marked entry, as Enter presses it (pictures: title_go=).
 func press() -> void:
@@ -246,6 +253,8 @@ func _activate(i: int) -> void:
 					_go("class", klass)
 				"Talente":
 					_open_talents(klass)
+				"Einstellungen":
+					_go("settings", 0)
 				"Spielstand wechseln":
 					_go("slots", Saves.slot - 1)
 				"Beenden":
@@ -260,6 +269,12 @@ func _activate(i: int) -> void:
 			else:
 				audio.play("ui_back", 0.8)
 				_note("Gesperrt: Erst den Endboss von %s besiegen" % Campaign.level(i - 1)["label"])
+		"settings":
+			if i < Settings.count():
+				audio.play("ui_click", 0.8)
+				Settings.change_row(i, get_window() if is_inside_tree() else null)
+			else:
+				_back()
 
 ## Delete: the first press asks, the second one on the same slot deletes (savegame_delete).
 func _delete(i: int) -> void:
@@ -285,6 +300,8 @@ func _count() -> int:
 			return CLASSES.size()
 		"levels":
 			return Campaign.count()
+		"settings":
+			return Settings.count() + 1   # and the way back
 	return 0
 
 ## The entry under the pointer, -1 for none.
@@ -300,6 +317,8 @@ func _at(p: Vector2) -> int:
 				r = _class_rect(i)
 			"levels":
 				r = _level_rect(i)
+			"settings":
+				r = _list_rows(_count())[i]
 		if r.has_point(p):
 			return i
 	return -1
@@ -380,6 +399,8 @@ func _load_rect(i: int, used: bool) -> Rect2:
 
 func _main_sub(label: String) -> String:
 	match label:
+		"Einstellungen":
+			return "Bild, Ton und Effekte"
 		"Neues Spiel":
 			return "Klasse und Level waehlen"
 		"Talente":
@@ -411,6 +432,15 @@ func _level_rect(i: int) -> Rect2:
 	var x0 := W * 0.5 - (3.0 * LEVEL_W + 72.0) * 0.5
 	return Rect2(x0 + act * (LEVEL_W + 36.0), 330 + (i % 3) * 126, LEVEL_W, 112)
 
+## Rows of a list of the title (title_list_rows): x 150, 900 wide, 64 high with a gap of 8, closer when they would
+## run into the hints.
+func _list_rows(n: int, y: float = 320.0, h: float = 64.0, gap: float = 8.0) -> Array:
+	var st := minf(h + gap, (H - 110.0 - y + gap) / maxf(1.0, n))
+	var rows: Array = []
+	for i in n:
+		rows.append(Rect2(150, y + i * st, 900, st - gap))
+	return rows
+
 func _back_rect() -> Rect2:
 	return Rect2(W - 132 - 150, H - 96, 150, 40)
 
@@ -432,6 +462,8 @@ func _draw() -> void:
 			_classes()
 		"levels":
 			_levels()
+		"settings":
+			_settings()
 	_note_draw()
 
 ## The world dark to the left where the lists stand (title_scene_draw); screens with cards in the middle veil it evenly.
@@ -513,6 +545,47 @@ func _splash() -> void:
 	draw_rect(Rect2(750, 640, 420, 6), Color(1, 1, 1, 0.12 * a))
 	draw_rect(Rect2(750, 640, maxf(6.0, 420.0 * k), 6), Color(Ui.ACCENT, a))
 	Ui.text(self, Ui.sans(), W * 0.5, 692, "Weiter mit einer Taste" if built and splash >= SPLASH_MIN else "Lade ...", 20, Color(Ui.TEXT2, a), 1, 0.0)
+
+## A list of the title with a value on the right (title_list_draw): the marked row lit with its amber bar.
+func _list(labels: Array, values: Array) -> void:
+	var rows := _list_rows(labels.size())
+	var mouse := get_local_mouse_position()
+	for i in labels.size():
+		var r: Rect2 = rows[i]
+		var on := i == sel
+		var over := r.has_point(mouse)
+		# plain rows with a thin line (uk_panel), no corner marks: the rows stand close together
+		if on:
+			draw_rect(r, Color(Color("1A1E27"), 0.92))
+			draw_rect(r, Color(1, 1, 1, 0.08))
+			draw_rect(r, Color(1, 1, 1, 0.16), false, 1.0)
+			draw_rect(Rect2(r.position.x, r.position.y + 12, 6, r.size.y - 24), Ui.ACCENT)
+		else:
+			draw_rect(r, Color(Color("0F1219"), 0.9 if over else 0.78))
+			draw_rect(r, Color(1, 1, 1, 0.16 if over else 0.07), false, 1.0)
+		var cy := r.get_center().y
+		Ui.text(self, Ui.cond_b(), r.position.x + 32, cy, String(labels[i]).to_upper(), 24, Color(Ui.TEXT, 1.0 if on else 0.8), 0, 0.6)
+		var v := String(values[i]).to_upper()
+		if v != "":
+			var vw := Ui.text(self, Ui.cond_b(), r.end.x - 30, cy, v, 22, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
+			if on:
+				var ax := r.end.x - 30 - vw - 22
+				draw_colored_polygon(PackedVector2Array([Vector2(ax - 6, cy - 9), Vector2(ax + 5, cy), Vector2(ax - 6, cy + 9)]), Color(Ui.ACCENT, 0.8))
+
+## The settings (title_settings_draw): the one list of Settings and the way back; Enter, a click or the right arrow
+## turns a row on to its next value.
+func _settings() -> void:
+	_head("EINSTELLUNGEN", "Gilt fuer alle Spielstaende.")
+	var labels: Array = []
+	var values: Array = []
+	for r in Settings.rows():
+		labels.append(r[0])
+		values.append(r[1])
+	labels.append("Zurueck zum Titel")
+	values.append("")
+	_list(labels, values)
+	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Aendern"]])
+	_back_hint()
 
 func _slots() -> void:
 	_head("SPIELSTAND WAEHLEN", "Gespeichert wird automatisch.")

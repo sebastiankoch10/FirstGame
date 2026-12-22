@@ -40,6 +40,7 @@ func _ready() -> void:
 		_remove_pictures()
 		if opt.has("title_fill"):
 			_fill()
+	Settings.begin(get_window(), opt)     # pictures keep the defaults (option background)
 	audio.muted = opt.has("mute")
 	add_child(audio)
 	var layer := CanvasLayer.new()
@@ -105,10 +106,16 @@ func _fill() -> void:
 	Saves.write(Saves.ELEMENTS, {"stock": {"fire": 1840.0, "ice": 2310.0, "lightning": 640.0, "wind": 0.0, "earth": 380.0, "light": 120.0, "dark": 1525.0}, "seen": ["fire", "ice", "lightning", "earth", "light", "dark"]}, 1)
 	Saves.write(Saves.ACCOUNT, {"xp": 1180.0, "runs": 2, "seconds": 2460.0, "cleared": 0, "created": "20.12.2026 17:40", "last": "20.12.2026 18:31"}, 2)
 
+## Without focus the sound goes quiet unless Ton im Hintergrund is on (fg_audio_apply_focus).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Settings.focus(what == NOTIFICATION_APPLICATION_FOCUS_IN)
+
 func _remove_pictures() -> void:
 	if Saves.root != PICTURES:
 		return
 	for n in range(1, Saves.SLOTS + 1):
 		Saves.delete(n)
 	DirAccess.remove_absolute(PICTURES + Saves.ADOPTED)
+	DirAccess.remove_absolute(PICTURES + Settings.FILE)
 	DirAccess.remove_absolute(PICTURES)

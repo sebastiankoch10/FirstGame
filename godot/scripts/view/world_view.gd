@@ -85,6 +85,7 @@ var stage_lights: Array = []
 var stage_groups := 0
 var moon := DirectionalLight3D.new()
 var env := Environment.new()
+var _quality_seen := -1           # Settings.stamp the picture of the world was set for
 var ghosts: Array = []            # the fallen while they dissolve: {x, y, dir, t, facing, who, scale, elite}
 var trail: Array = []             # afterimages of her phase step: {x, y, frame, flip, t}
 var time := 0.0
@@ -302,6 +303,9 @@ func clear_round_hero(cam: Camera3D) -> void:
 
 func update(dt: float) -> void:
 	time += dt
+	if _quality_seen != Settings.stamp:
+		_quality_seen = Settings.stamp
+		Settings.apply_env(env)
 	if water_mat != null:
 		for w in water:
 			((w as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("now", time)
