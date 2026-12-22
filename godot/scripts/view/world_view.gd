@@ -108,6 +108,7 @@ func setup(s: Sim) -> void:
 	shots.multimesh = _orb_multimesh(Shots.CAP + 8, 1.0)
 	add_child(shots)
 	motes.multimesh = _orb_multimesh(900, 0.0)
+	((motes.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter("hot", 0.5)   # particles show their element
 	add_child(motes)
 	boss_view.setup(sim, self)
 	add_child(boss_view)
@@ -478,6 +479,23 @@ func _shots() -> void:
 		mm.set_instance_color(i, SHOT_COL[f])
 	mm.visible_instance_count = n
 
+## The light of a particle: the colour of its element, every fourth small one white (K67: every fourth point of a
+## cloud white like experience; white, not the gold of XP_COL, which light and earth would be mistaken for); a large
+## one fully in its element.
+const MOTE_WHITE := Color(1.45, 1.4, 1.3, 1.0)
+var _mote_cols: Array = []
+func _mote_col(el: int, big: bool, id: int) -> Color:
+	if _mote_cols.is_empty():
+		for e in ElementBank.COUNT:
+			# the saturated tone of its element, kept low enough that the glow does not wash it to white
+			var c: Color = AbilityData.ramp(e)[2]
+			var hs := Color.from_hsv(c.h, minf(1.0, c.s * 1.6), c.v)
+			_mote_cols.append(Color(hs.r * 0.8, hs.g * 0.8, hs.b * 0.8, 1.0))
+	if not big and id % 4 == 0:
+		return MOTE_WHITE
+	var c: Color = _mote_cols[clampi(el, 0, ElementBank.COUNT - 1)]
+	return Color(c.r * 1.25, c.g * 1.25, c.b * 1.25, c.a) if big else c
+
 func _motes() -> void:
 	var P := sim.progress
 	var mm := motes.multimesh
@@ -487,14 +505,17 @@ func _motes() -> void:
 	for i in P.n:
 		if n >= cap:
 			break
-		var x := P.px[i]
-		var y := P.py[i]
-		if not view.has_point(Vector2(x, y)):
+		var q := P.at(i)
+		var x := q.x
+		var y := q.y
+		if not view.has_point(q):
 			continue
 		var bob := sin(time * 3.0 + P.pid[i] * 1.7) * 2.0
-		var s := 0.2 + 0.03 * minf(4.0, P.pv[i] - 1.0)
-		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(s, s, s)), U.to3(x, y, 0.0) + Vector3(0, ground_m(x, y) + (9.0 + bob) / U.UNITS_PER_M, 0)))
-		mm.set_instance_color(n, XP_COL)
+		var big := P.pb[i] == 1
+		var s := 0.34 if big else 0.2 + 0.03 * minf(4.0, P.pv[i] - 1.0)
+		var lift := 9.0 + bob + (18.0 * sin(clampf(1.0 + P.bt[i] / maxf(0.01, P.bd[i]), 0.0, 1.0) * PI) if P.bt[i] < 0.0 else 0.0)
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(s, s, s)), U.to3(x, y, 0.0) + Vector3(0, ground_m(x, y) + lift / U.UNITS_PER_M, 0)))
+		mm.set_instance_color(n, _mote_col(P.pe[i], big, P.pid[i]))
 		n += 1
 	# what the fallen left: a red potion, an orange bomb, a pale blue magnet, a golden chest, an element orb in the light
 	# of its element (larger); each a light that breathes

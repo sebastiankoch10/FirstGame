@@ -64,6 +64,8 @@ var rings = null                  # the finale's sword circles still to come: {t
 var waves: Array = []             # circles running out: {x, y, age, dur, r0, r1, dmg, hits, id}
 var wave_id := 0
 var talents: Talents              # her talents (Sim): what is open, the ranks of the stages
+var hit_el := -1                  # the element of the running hit (weapon_element): the version of its stage, -1 steel
+var el_haste := 0.0               # the pace of that element (Glutkern slower, Sturmkern faster)
 
 static func ease_out(p: float) -> float:
 	var q := 1.0 - clampf(p, 0.0, 1.0)
@@ -145,6 +147,8 @@ func _start(sim, target: int, as_counter: bool) -> void:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
 	k = _seq_next()
+	hit_el = sim.hit_element(k)
+	el_haste = WeaponElements.haste(hit_el)
 	var T: Dictionary = TABLE[k - 1]
 	var sh: Array = SHAPE[k - 1]
 	on = true
@@ -168,7 +172,7 @@ func _start(sim, target: int, as_counter: bool) -> void:
 		acc += f
 	starts[8] = acc
 	length = acc
-	base = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true)   # hit_pct, sword_dmg_pct
+	base = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true) * WeaponElements.dmg_factor(hit_el)   # hit_pct, sword_dmg_pct, element
 	var mult: float = sh[2] * (finale_more() if k == 9 else 1.0)
 	var dmg := maxf(1.0, float(U.gm_round(base * mult * (COUNTER_MULT if as_counter else 1.0))))
 	var cuts: int = T["strokes"].size()
@@ -183,12 +187,12 @@ func _start(sim, target: int, as_counter: bool) -> void:
 		n += 1
 	# cooldown share of the hit: combo 1 the weapon's, the cuts of combo 2 and the finale follow at once
 	var cd: float = T["cd"]
-	hero.weapon_cooldown = 0.0 if cd <= 0.0 else maxf(float(U.gm_round(24.0 * cd)), ceilf(WEAPON_COOLDOWN * cd / (1.0 + hero.haste)))
+	hero.weapon_cooldown = 0.0 if cd <= 0.0 else maxf(float(U.gm_round(24.0 * cd)), ceilf(WEAPON_COOLDOWN * cd / (1.0 + hero.haste + el_haste)))
 	if as_counter:
 		counter_until = -10.0
 	hero.attack_sheet = T["sheet"]
 	hero.attack_direction = dir
-	hero.attack_timer = maxi(1, int(ceilf(length / (1.0 + hero.haste))))
+	hero.attack_timer = maxi(1, int(ceilf(length / (1.0 + hero.haste + el_haste))))
 	sim.emit({"t": "heavy_start", "k": k, "counter": as_counter, "x": hero.x, "y": hero.y, "dir": dir})
 
 func _blow(sim) -> void:
@@ -197,7 +201,7 @@ func _blow(sim) -> void:
 	if stop > 0:           # hit-stop: the blow and its picture stand still, the hero keeps moving
 		stop -= 1
 		return
-	var dt := 1.0 + hero.haste
+	var dt := 1.0 + hero.haste + el_haste
 	var c0 := clock
 	clock += dt
 	var first: Dictionary = strokes[0]
@@ -226,10 +230,12 @@ func _blow(sim) -> void:
 			s["y"] = hero.y
 			s["dir"] = dir
 			if T.has("charge"):      # the sword circles start with the cut all around her
+				# they carry the element of the stage "Ladung", else the finale's (heavy_rings_begin)
+				var rel: int = sim.charge_element(false)
 				rings = {"t": 15, "left": RING_COUNT, "r": RING_R * hero.spell_area * (1.0 + sim.talents.stat("sword_reach_pct")),
-					"dmg": maxf(1.0, float(U.gm_round(base * RING_MULT * ring_more())))}
+					"dmg": maxf(1.0, float(U.gm_round(base * RING_MULT * ring_more()))), "el": rel if rel >= 0 else hit_el}
 			sim.emit({"t": "heavy_swing", "x": hero.x, "y": hero.y, "dir": dir, "span": s["span"], "r": s["r"], "from": s["from"],
-				"to": s["to"], "stab": s["stab"], "dur": maxf(1.0, roundf((s["t1"] - s["t0"]) / dt)), "k": k})
+				"to": s["to"], "stab": s["stab"], "dur": maxf(1.0, roundf((s["t1"] - s["t0"]) / dt)), "k": k, "el": hit_el})
 		if s["started"] and not s["done"]:
 			_sweep(sim, s, clampf((clock - s["t0"]) / maxf(1.0, s["t1"] - s["t0"]), 0.0, 1.0))
 			if clock >= s["t1"] + 2.0 * dt:
@@ -286,14 +292,15 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 	var hit_stop: int = int(T["stop"]) + (2 if counter else 0)
 	# cut direction at the enemy: the thrust's direction, the tangent of an arc in its sense of sweep
 	var cd: float = s["dir"] if s["stab"] else U.pdir(s["x"], s["y"] - 10.0, H.x[e], H.y[e] - 10.0) + (90.0 if s["to"] > s["from"] else -90.0)
-	H.damage(sim, e, s["dmg"] * sim.finish_factor(k), 0, cd, true)   # hits 3, 6, 9: equipment and Klingenecho
+	var dealt := H.damage(sim, e, s["dmg"] * sim.finish_factor(k), 0, cd, true)   # hits 3, 6, 9: equipment and Klingenecho
 	# stagger in place: the enemy stops and shakes; elites never stagger
 	if not H.is_elite(e):
 		H.hit_stun[e] = maxf(H.hit_stun[e], 0.8 if counter else float(T["stagger"]))
 	H.hitstop[e] = hit_stop / 60.0
 	H.hitstop_x[e] = H.x[e]
 	H.hitstop_y[e] = H.y[e]
-	sim.emit({"t": "heavy_hit", "x": H.x[e], "y": H.y[e], "dir": cd, "first": first, "finisher": s["finisher"], "k": k, "ground": T["ground"]})
+	sim.emit({"t": "heavy_hit", "x": H.x[e], "y": H.y[e], "dir": cd, "first": first, "finisher": s["finisher"], "k": k, "ground": T["ground"], "el": hit_el})
+	sim.weapon_landed(e, dealt, k, hit_el)   # its element, and the finishers set a state off (weapon_element_hit, rx_weapon_hit)
 	if first:
 		stop = hit_stop
 		if s["finisher"] and not finished:
@@ -336,8 +343,8 @@ func _circles(sim) -> void:
 				rings["t"] = RING_EVERY
 				rings["left"] -= 1
 				wave_id += 1
-				waves.append({"x": hero.x, "y": hero.y, "age": 0, "dur": RING_DUR, "r0": 24.0, "r1": rings["r"], "dmg": rings["dmg"], "hits": {}, "id": wave_id})
-				sim.emit({"t": "sword_circle", "x": hero.x, "y": hero.y, "r": rings["r"], "dur": RING_DUR, "id": wave_id})
+				waves.append({"x": hero.x, "y": hero.y, "age": 0, "dur": RING_DUR, "r0": 24.0, "r1": rings["r"], "dmg": rings["dmg"], "hits": {}, "id": wave_id, "el": rings["el"]})
+				sim.emit({"t": "sword_circle", "x": hero.x, "y": hero.y, "r": rings["r"], "dur": RING_DUR, "id": wave_id, "el": rings["el"]})
 				if rings["left"] <= 0:
 					rings = null
 	var wi := waves.size() - 1
@@ -356,8 +363,9 @@ func _circles(sim) -> void:
 				if maxf(0.0, U.pdist(wx, wy, H.x[i], H.y[i] - 10.0) - H.body_r[i]) > rr:
 					continue
 				hits[H.ids[i]] = true
-				H.damage(sim, i, w["dmg"] * sim.gear.finish_factor(9), 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)   # the circles of the finale
+				var dealt := H.damage(sim, i, w["dmg"] * sim.gear.finish_factor(9), 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)   # the circles of the finale
 				if not H.is_elite(i):
 					H.hit_stun[i] = maxf(H.hit_stun[i], 0.25)
-				sim.emit({"t": "circle_hit", "x": H.x[i], "y": H.y[i]})
+				sim.emit({"t": "circle_hit", "x": H.x[i], "y": H.y[i], "el": w["el"]})
+				sim.weapon_landed(i, dealt, 9, int(w["el"]))   # a combo hit 9 with the element of the circles
 		wi -= 1

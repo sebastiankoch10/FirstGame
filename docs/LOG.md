@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 4 Teil 5: Elementarkonto und Elemente der Waffe
+- Neu: `godot/scripts/sim/element_bank.gd` (Konto, Fassungen, große Partikel), `godot/scripts/sim/weapon_elements.gd` (Glutkern, Frostkern, Sturmkern, Archetypen), `godot/tests/bank_tests.gd`.
+- Geändert: `sim.gd`, `progress.gd`, `talents.gd`, `horde.gd`, `bosses.gd`, `heavy.gd`, `arcane.gd` (Entladungen mit Element), `reactions.gd` (Abschlüsse, Gabe), `abilities.gd` (Gabe eine von acht Stufen), `main.gd`, `world_view.gd`, `shaders/fx_orb.gdshader`, `ui.gd`, `screens.gd`, `hud.gd`, `talent_window.gd`, `fx.gd`, `run_tests.gd`; Doku: Godot-Fassung, DECISIONS, Roadmap, Technische Architektur, Progression & Builds, Bugs & Ideen.
+- Godot-Tests 1407 PASS, 0 FAIL, Import PASS, docs PASS; `visual-qa` mit Befunden, die drei aus dieser Änderung behoben; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 4 Teil 4: Talentnetz
 - Neu: `godot/scripts/sim/talents.gd` (Netz nach K80, Klassenbaum, Wege, Planen, Summe der Werte, Bots, Voreinstellungen), `godot/scripts/ui/talent_window.gd` (Fenster `T`), `godot/data/talent_net.json` mit Werkzeug `tests/tools/godot/talent_net.py`, `godot/tests/talent_tests.gd`, Symbole `godot/assets/ui/tal_*.png` (`import_assets.py ui`).
 - Geändert: `sim.gd`, `hero.gd`, `heavy.gd`, `arcane.gd` (Ladungen, Arkane Welle, Sternenstrahl), `horde.gd`, `forms/form.gd`, `reactions.gd`, `pickups.gd`, `abilities.gd`, `progress.gd`, `hud.gd`, `fx.gd`, `screens.gd`, `gear_window.gd` (Taste `C`), `main.gd` (`user://talents_<klasse>.json`, Optionen), Tests; Doku: Godot-Fassung, DECISIONS, Roadmap, Progression & Builds, Technische Architektur, Bugs & Ideen, HANDOFF; LOG gekürzt (zwei Einträge ins Archiv).

@@ -454,7 +454,12 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 	# symbol in its frame
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Color(0.02, 0.015, 0.02, 1.0))
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Ui.GOLD if on else Ui.GOLD_LO, false, 2.0)
-	if c.has("form2"):
+	var gift: bool = c.get("gift", false)
+	if gift:
+		# a gift: the stones of its two elements, one of her abilities and one of her weapon
+		Ui.element_gem(self, cx - 26, y + 100, 34.0, c["el"])
+		Ui.element_gem(self, cx + 26, y + 100, 34.0, c["el2"])
+	elif c.has("form2"):
 		# a fusion: the symbols of its two abilities side by side
 		pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 66, y + 68, 64, 64)])
 		pix.items.append([Ui.ability_icon(c["form2"], c["el2"]), Rect2(cx + 2, y + 68, 64, 64)])
@@ -462,7 +467,7 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		pix.items.append([Ui.ability_icon(c["form"], c["el"]), Rect2(cx - 64, y + 36, 128, 128)])
 	Ui.text(self, Ui.serif_b(), cx, y + 204, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
 	# chips: kind and element
-	var chips: Array = ["Wahl " + (c["variant"] as String).to_upper(), c["owner"]] if vp else [c["kind"], c["element"], "Aktiv" if c["active"] else "Passiv"]
+	var chips: Array = ["Wahl " + (c["variant"] as String).to_upper(), c["owner"]] if vp else ([c["kind"], c["element"]] if gift else [c["kind"], c["element"], "Aktiv" if c["active"] else "Passiv"])
 	var cw := 0.0
 	for s in chips:
 		cw += Ui.text_w(Ui.cond_b(), (s as String).to_upper(), 16) + 28.0
@@ -476,7 +481,7 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		chx += w + 8.0
 	# nine ranks: the ones held gold, the one this card gives bright
 	var rank: int = c["rank"]
-	for k in 9:
+	for k in (0 if gift else 9):
 		var px := cx + (k - 4) * 26.0
 		if k + 1 < rank:
 			Ui.diamond(self, px, y + 284, 7.0, Ui.GOLD, Ui.GOLD_LO)
@@ -489,6 +494,8 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		line = "WAHLRANG %d" % rank
 	elif c.get("variants", false):
 		line += "  -  WAHLRANG"
+	if gift:
+		line = "EINMAL JE LAUF  -  OHNE PLATZ"
 	if rank == 6 and c["active"]:
 		line += "  -  GROSSER SPRUNG"
 	var gold: bool = c["new"] or vp or c.get("variants", false)

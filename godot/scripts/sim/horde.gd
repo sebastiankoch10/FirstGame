@@ -132,6 +132,12 @@ var lift := PackedFloat32Array()          # picture only: height of a leaping el
 var knock_vx := PackedFloat32Array()      # a push of an ability (units per second), dies away (enemy_reaction_step)
 var knock_vy := PackedFloat32Array()
 var freeze_lock := PackedFloat32Array()   # second of the run before which no frost freezes it again (elem_freeze_lock)
+## Her weapon with an element (WeaponElements): hits of the Frostkern counted toward the freeze and until when they
+## count (elem_frost); a soul of darkness on it until then, with the damage it carries on (fm_soul_until).
+var frost_n := PackedInt32Array()
+var frost_until := PackedFloat32Array()
+var wsoul_until := PackedFloat32Array()
+var wsoul_dmg := PackedFloat32Array()
 var curse_until := PackedFloat32Array()   # second of the run until which a curse of an ability lies on it (fm_reap_until)
 var curse_by := PackedInt32Array()        # the ability of that curse (fm_reap_sid)
 var hex_until := PackedFloat32Array()     # second of the run until which a hex lies on it: it takes a fifth more damage (curse_until)
@@ -155,6 +161,8 @@ var last_actual := 0.0
 var fallen: Array = []
 ## Who died with soul burn or soul frost in the last step: {x, y, soul, dps}. The reactions read it (rx_on_death).
 var souls: Array = []
+## Who died with a soul of her dark weapon in the last step: {x, y, dmg} (fm_on_death).
+var wsouls: Array = []
 ## Where every enemy died in the last step (fm_on_death: a fire of the Flaechenbrand spreads there).
 var died: Array = []
 var died_ids := PackedInt32Array()      # and who it was, in the same order (a raven of the Nachtraben)
@@ -191,11 +199,11 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
-		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t]
+		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg]
 
 func _add() -> int:
 	var i := count
@@ -510,6 +518,7 @@ func _deaths(sim) -> void:
 	died.clear()
 	died_ids.clear()
 	souls.clear()
+	wsouls.clear()
 	var i := count - 1
 	while i >= 0:
 		if hp[i] <= 0.0 and flags[i] & F_MINION != 0:     # the brood falls without experience, drops or a count of kills
@@ -522,6 +531,8 @@ func _deaths(sim) -> void:
 				fallen.append({"by": curse_by[i], "x": x[i], "y": y[i]})
 			if soul[i] != 0:
 				souls.append({"x": x[i], "y": y[i], "soul": soul[i], "dps": burn_dps[i]})
+			if wsoul_until[i] >= sim.time:
+				wsouls.append({"x": x[i], "y": y[i], "dmg": wsoul_dmg[i]})
 			var elite := flags[i] & F_ELITE != 0
 			sim.emit({"t": "enemy_death", "x": x[i], "y": y[i], "dir": last_dir[i], "kind": last_kind[i], "facing": facing[i],
 				"burning": burn_time[i] > 0.0, "who": kind[i], "elite": elite, "scale": scale[i], "eaten": flags[i] & F_EATEN != 0})
@@ -537,6 +548,8 @@ func _deaths(sim) -> void:
 			if sim.kills % 25 == 0 and sim.hero.kill_heal > 0.0:    # Ernte: every 25th fall heals her
 				sim.hero.heal(sim, sim.hero.kill_heal * sim.hero.max_hp)
 			sim.progress.drop(sim, x[i], y[i])
+			if elite:
+				sim.progress.elite_drop(sim, x[i], y[i])      # element_elite_drop: three large ones, no experience
 			sim.pickups.drop(sim, x[i], y[i], elite)
 			_remove(i)
 		i -= 1

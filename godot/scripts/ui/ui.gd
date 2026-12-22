@@ -23,6 +23,7 @@ const FIRE := Color("FF8A3C")
 static var _fonts := {}
 static var _tex := {}
 static var _el_col := {}
+static var _gem_col := {}
 
 static func font(name: String) -> Font:
 	if not _fonts.has(name):
@@ -63,6 +64,31 @@ static func element_col(el: int) -> Color:
 	if not _el_col.has(el):
 		_el_col[el] = (AbilityData.ramp(el)[1] as Color).lerp(Color.WHITE, 0.2)
 	return _el_col[el]
+
+## The colour of a stone of an element: the saturated middle of its ramp, more saturated still, so that small stones
+## keep ice from lightning and earth from light apart (the light colours of element_col lie too close for that).
+static func gem_col(el: int) -> Color:
+	if not _gem_col.has(el):
+		var c: Color = AbilityData.ramp(el)[2]
+		_gem_col[el] = Color.from_hsv(c.h, minf(1.0, c.s * 1.5), maxf(c.v, 0.62))
+	return _gem_col[el]
+
+## A small stone in the colour of an element (the element account, the versions of the class tree, a gift):
+## `lit` in full colour, else dim.
+static func element_gem(ci: CanvasItem, cx: float, cy: float, r: float, el: int, lit: bool = true) -> void:
+	var c := gem_col(el)
+	var base := c if lit else Color(c.r * 0.32, c.g * 0.32, c.b * 0.32, 1.0)
+	ci.draw_circle(Vector2(cx, cy), r + 1.5, Color(0, 0, 0, 0.8))
+	ci.draw_circle(Vector2(cx, cy), r, base.darkened(0.4))
+	ci.draw_circle(Vector2(cx, cy - r * 0.12), r * 0.76, base)
+	ci.draw_circle(Vector2(cx - r * 0.3, cy - r * 0.36), r * 0.26, Color(1, 1, 1, 0.55 if lit else 0.12))
+	if r >= 16.0:
+		# large enough for the sign of its element
+		var sign := tex("elem_%d" % el)
+		if sign != null:
+			var w := r * 1.1
+			ci.draw_texture_rect(sign, Rect2(cx - w * 0.5 + 1.0, cy - w * 0.5 + 1.0, w, w), false, Color(0, 0, 0, 0.6))
+			ci.draw_texture_rect(sign, Rect2(cx - w * 0.5, cy - w * 0.5, w, w), false, Color(1, 1, 1, 0.95 if lit else 0.4))
 
 ## Text with its middle line at y. align: 0 left of x, 1 centred on x, 2 right of x. shadow: strength of the dark edge.
 static func text(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int, col: Color, align: int = 1, shadow: float = 0.7) -> float:

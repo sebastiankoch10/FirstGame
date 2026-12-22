@@ -33,6 +33,8 @@ var reactions := Reactions.new()
 var gear := Gear.new()            # her equipment (finds of bosses, worn values)
 var account := Account.new()      # the account level: experience of all runs, a talent point per level
 var talents := Talents.new()      # the talent net and the class tree (points from the account)
+var bank := ElementBank.new()     # the element account: particles per element, versions of the stages
+var wel := WeaponElements.new()   # what the element of her weapon does on its hits
 var rng := RandomNumberGenerator.new()
 var events: Array = []
 var tick := 0
@@ -70,6 +72,7 @@ func _init(stage_path: String, seed_value: int = 1) -> void:
 	abilities.setup(seed_value)
 	abilities.rx = reactions
 	elements.setup(seed_value)
+	bank.setup(seed_value)
 	gear.setup(seed_value)
 	gear.level_index = LEVEL_INDEX
 	heavy.talents = talents
@@ -130,6 +133,7 @@ func step(inp: Dictionary) -> void:
 		bosses.step(self)
 		heavy.step(self)
 		arcane.step(self)
+		wel.step(self)
 		abilities.step(self)
 		reactions.step(self)
 		horde.step(self)
@@ -149,7 +153,7 @@ func step(inp: Dictionary) -> void:
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self)],
-		["heavy", func(): heavy.step(self); arcane.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
+		["heavy", func(): heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self); elements.step(self); gear.step(self)]]
 	for p in parts:
@@ -231,6 +235,41 @@ func ability_factor(el: int) -> float:
 	if T.stat("flow_pct") > 0.0 and hero.hp >= hero.max_hp * 0.8:
 		f += T.stat("flow_pct")
 	return f * (1.0 + T.stat("ability_more"))
+
+## The element of auto hit k (weapon_element, rx_hit_element): the version of the stage that owns it (hits 1-3 the
+## first, 4-6 the second, 7-9 the finale), while all its ranks are learned; -1 plain steel.
+func hit_element(k: int) -> int:
+	var g := talents.group_for_hit(k)
+	return bank.active_of(g) if g != "" and talents.reached(g) else -1
+
+## The element of a discharge (combo_element): "Ladung" for the charges, the last stage for the flawless ones.
+func charge_element(flawless: bool) -> int:
+	var g := talents.group_id("form3" if flawless else "form2")
+	return bank.active_of(g) if talents.reached(g) else -1
+
+## The elements on her weapon (rx_offers): the versions of the stages that own hits, while they are complete.
+func weapon_elements() -> Array:
+	var out: Array = []
+	for fam in ["core", "flow", "form3"]:
+		var g := talents.group_id(fam)
+		if talents.reached(g):
+			var e := bank.active_of(g)
+			if e >= 0 and not out.has(e):
+				out.append(e)
+	return out
+
+## The cards of a level-up or a chest (spell_offers): the gifts need the elements on her weapon.
+func offers(level: int, source: String) -> Array:
+	reactions.weapon_els = weapon_elements()
+	return abilities.offers(level, source)
+
+## A hit of her weapon landed (apply_attack_damage for spell id 0): what its element does, then a finishing hit (3, 6,
+## 9) with an element sets the state of another element on the enemy off (weapon_element_hit, rx_weapon_hit).
+func weapon_landed(i: int, dealt: float, k: int, el: int) -> void:
+	if dealt <= 0.0:
+		return
+	wel.on_hit(self, i, dealt, el)
+	reactions.finisher(self, i, dealt, k, el)
 
 ## A combo of her weapon finished (spell_event_combo): Kriegeratem heals 0.75 for every enemy near her, at most 6.
 func on_finish() -> void:

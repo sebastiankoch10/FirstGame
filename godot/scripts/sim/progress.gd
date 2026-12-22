@@ -1,7 +1,8 @@
 class_name Progress
 extends RefCounted
 ## Experience and levels of a run (progression_cost, progression_try_level, ObjectElementParticle of the GameMaker
-## version): every fallen enemy leaves a particle of experience, it flies to the hero inside her pickup radius, and a
+## version): every fallen enemy leaves a particle of experience and of an element (ElementBank), it flies to the hero
+## inside her pickup radius, and a
 ## full bar raises the level and opens the choice: up to three cards, each a new ability or the next rank of one she
 ## has (Abilities.offers); a complete build gets the information card. "Neu wuerfeln" deals new cards for the same
 ## level-up, three times a run, never at a chest (spell_reroll, K76).
@@ -44,6 +45,12 @@ var py := PackedFloat32Array()
 var pv := PackedFloat32Array()
 var pid := PackedInt32Array()
 var pm := PackedByteArray()       # 1: pulled by a magnet
+var pe := PackedByteArray()       # its element (0..6)
+var pb := PackedByteArray()       # 1: a large particle of an elite or a boss: only its element, no experience
+var bx := PackedFloat32Array()    # a large one flies out from where it fell: start, goal and age (burst_*)
+var by := PackedFloat32Array()
+var bt := PackedFloat32Array()
+var bd := PackedFloat32Array()
 var magnet_v := 0.0
 var magnet_left := 0
 var next_pid := 1
@@ -85,27 +92,78 @@ static func cost(lv: int) -> int:
 func clear_particles() -> void:
 	n = 0
 
-## A fallen enemy leaves one particle of experience.
-func drop(sim, x: float, y: float, value: float = 1.0) -> void:
+## A fallen enemy leaves one particle of experience in a random element (el -1: rolled by the element account).
+func drop(sim, x: float, y: float, value: float = 1.0, el: int = -1) -> void:
+	if el < 0:
+		el = sim.bank.roll()
 	if n >= MERGE_FROM:
 		for i in range(n - 1, maxi(-1, n - 80), -1):
-			if absf(px[i] - x) < MERGE_R and absf(py[i] - y) < MERGE_R:
+			if pb[i] == 0 and pe[i] == el and absf(px[i] - x) < MERGE_R and absf(py[i] - y) < MERGE_R:
 				pv[i] += value
 				return
+	_add(x, y, value, el, 0)
+
+## A large particle without experience (element_drop big): it flies out from (x0, y0) to (x1, y1) in `t` seconds.
+## Where one is drawn while it flies: see at().
+func drop_big(x0: float, y0: float, x1: float, y1: float, value: float, el: int, t: float) -> void:
+	var i := _add(x1, y1, value, el, 1)
+	bx[i] = x0
+	by[i] = y0
+	bt[i] = -t
+	bd[i] = t
+
+## An elite falls (element_elite_drop): three large particles of random elements around it.
+func elite_drop(sim, x: float, y: float) -> void:
+	for k in ElementBank.ELITE_BIG:
+		var a := deg_to_rad(k * 360.0 / ElementBank.ELITE_BIG + 30.0)
+		drop_big(x, y - 10.0, x + cos(a) * 34.0, y + sin(a) * 22.0, ElementBank.ELITE_VALUE, sim.bank.roll(), 0.45)
+
+## A boss falls (element_boss_burst): its large particles in the colours of its identity, scattered around it.
+func boss_burst(sim, x: float, y: float, key_name: String, main: bool) -> void:
+	var els := ElementBank.boss_elements(key_name)
+	var cnt: int = ElementBank.BOSS_BIG["main" if main else "mini"]
+	var val: float = ElementBank.BOSS_VALUE["main" if main else "mini"]
+	var play: Rect2 = sim.map.play
+	for k in cnt:
+		var a := deg_to_rad(k * 360.0 / cnt + (k % 2) * 11.0)
+		var r := (70.0 if main else 46.0) + ((k * 37) % 5) * (26.0 if main else 16.0)
+		var tx := clampf(x + cos(a) * r, play.position.x + 24.0, play.end.x - 24.0)
+		var ty := clampf(y + sin(a) * r * 0.62, play.position.y + 24.0, play.end.y - 24.0)
+		drop_big(x, y - 30.0, tx, ty, val, int(els[k % els.size()]), 0.55 + ((k * 13) % 7) * 0.03)
+
+## Where particle i is now: a large one on its way out between where it fell and where it lands.
+func at(i: int) -> Vector2:
+	if bt[i] >= 0.0 or bd[i] <= 0.0:
+		return Vector2(px[i], py[i])
+	var q := 1.0 - (-bt[i] / bd[i])
+	q = 1.0 - (1.0 - q) * (1.0 - q)
+	return Vector2(lerpf(bx[i], px[i], q), lerpf(by[i], py[i], q))
+
+func _add(x: float, y: float, value: float, el: int, big: int) -> int:
 	if n >= px.size():
 		var size := maxi(64, n * 2)
 		px.resize(size)
 		py.resize(size)
 		pv.resize(size)
+		bx.resize(size)
+		by.resize(size)
+		bt.resize(size)
+		bd.resize(size)
 		pid.resize(size)
 		pm.resize(size)
+		pe.resize(size)
+		pb.resize(size)
 	pm[n] = 0
 	px[n] = x
 	py[n] = y
 	pv[n] = value
+	pe[n] = el
+	pb[n] = big
+	bt[n] = 0.0
 	pid[n] = next_pid
 	next_pid += 1
 	n += 1
+	return n - 1
 
 ## A magnet was taken: every particle that lies now flies to her, wherever it is.
 func magnet() -> void:
@@ -122,8 +180,13 @@ func step(sim) -> void:
 	var hy := hero.y
 	var r := maxf(16.0, hero.pickup_r)
 	var got := 0.0
+	var bank: ElementBank = sim.bank
 	var i := n - 1
 	while i >= 0:
+		if bt[i] < 0.0:                   # a large one still flies out (burst_time)
+			bt[i] = minf(0.0, bt[i] + U.DT)
+			i -= 1
+			continue
 		var dx := hx - px[i]
 		var dy := hy - py[i]
 		var pulled := pm[i] == 1
@@ -135,7 +198,9 @@ func step(sim) -> void:
 				py[i] += dy / d * s
 				d -= s
 			if d <= COLLECT_R:
-				got += pv[i]
+				if pb[i] == 0:
+					got += pv[i]
+				bank.gain(sim, pe[i], pv[i])
 				if pulled:
 					magnet_left -= 1
 				var l := n - 1
@@ -144,6 +209,12 @@ func step(sim) -> void:
 				pv[i] = pv[l]
 				pid[i] = pid[l]
 				pm[i] = pm[l]
+				pe[i] = pe[l]
+				pb[i] = pb[l]
+				bx[i] = bx[l]
+				by[i] = by[l]
+				bt[i] = bt[l]
+				bd[i] = bd[l]
 				n = l
 		i -= 1
 	if got > 0.0:
@@ -166,7 +237,7 @@ func _try_level(sim) -> void:
 
 ## Opens the cards of a level-up or a chest.
 func open_choice(sim, source: String) -> void:
-	choice = _cards(sim, sim.abilities.offers(level, source))
+	choice = _cards(sim, sim.offers(level, source))
 	choice_source = source
 	choice_age = 0.0
 	sim.emit({"t": "choice_open", "source": source})
@@ -197,7 +268,7 @@ func reroll(sim) -> bool:
 		return false
 	var before := offer_key(choice)
 	for k in 4:
-		choice = _cards(sim, sim.abilities.offers(level, "levelup"))
+		choice = _cards(sim, sim.offers(level, "levelup"))
 		if offer_key(choice) != before:
 			break
 	reroll_left -= 1
@@ -219,6 +290,8 @@ func choose(sim, k: int) -> bool:
 		return true
 	if ty == "fusion":
 		sim.reactions.take(sim, c)                  # rx_take
+	elif ty == "duo":
+		sim.reactions.take_gift(sim, c)             # a gift (rx_take "duo")
 	elif ty == "fusionrank":
 		sim.reactions.rank_up(sim, c)               # fmc_fusion_take, with its choice
 	else:

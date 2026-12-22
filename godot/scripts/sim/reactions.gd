@@ -12,12 +12,16 @@ extends RefCounted
 ##   frees the place of the second, which goes on casting on its own clock (`fused`); every hit of either sets their
 ##   pair off, on one enemy at most every 1.5 s, at half the damage. Ranks 1-9 of a fusion come as cards of their own
 ##   (+8 % each); ranks 3, 6 and 9 are choices (fmc_fusion_defs: fields, bursts and strikes get different ones).
-## - The gift ("Gabe", `duo`) and the finishers of the weapon need the talents (package 4): their rules are kept, nothing
-##   offers them yet. The wings of light let her blade mark enemies with light (weapon_hit).
+## - The finishing hits of her weapon (3, 6, 9) with an element set a state of another element off (rx_weapon_hit,
+##   `finisher`); the wings of light let her blade mark enemies with light instead (weapon_hit).
+## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for an element of her abilities and an element
+##   of her weapon that react; the reactions of that pair then do a quarter more (rx_offers, x1.25).
 ## Bosses are never pushed, stunned, thrown, frightened or eaten (Form.boss); elites are not controlled either.
 ## Numbers are those of GameMaker. Ground points: the fields lie at the feet; GameMaker's y0 is 10 above (gy - 10).
 
 const FUSION := -5                # card id of a new fusion (rx_offers)
+const GIFT := -6                  # card id of a gift (rx_offers "duo")
+const GIFT_MORE := 1.25           # a gift: the reactions of its pair x1.25 (x1.5 until 03.12.2026, user: weaker)
 const STATE_TIME := 4.0           # seconds a state of an element holds (rx_mark)
 const PENDING_MAX := 48           # rx_ignite drops the oldest waiting reaction beyond this
 const FIELDS_MAX := 96            # spell_field_add
@@ -34,7 +38,9 @@ var jumps: Array = []             # soul flames that fly to the neighbours of a 
 var sparks: Array = []            # the heal of the Sonnenfeuer on its way to her
 var fx: Array = []                # echoes and jumps of the fusions (global.fmc_fx)
 var fused: Array = []             # the partners of the fusions (Form): they left the bar and still cast
-var duo := {}                     # gifts ("Gabe"): pair key -> true (none reachable before the talents)
+var duo := {}                     # gifts ("Gabe"): pair key -> true (one a run)
+var weapon_els: Array = []        # the elements on her weapon (Sim.weapon_elements, set before the offers)
+var _winged := -1                 # the enemy the wings of light just marked: no finisher of the same blow on it
 var seen := {}                    # pair key -> how many went off (rx.seen)
 var fired := 0
 var wings_until := 0.0            # Lichtschwingen: she is faster, her blade marks
@@ -97,6 +103,23 @@ func weapon_hit(sim, i: int) -> void:
 	if H.rx_el[i] < 0 or H.rx_until[i] < sim.time:
 		H.rx_el[i] = 5
 		H.rx_until[i] = sim.time + STATE_TIME
+		_winged = H.ids[i]
+
+## A finishing hit of her weapon (3, 6, 9) with element `el` on a state of another element: the reaction of the pair
+## goes off with the damage of the hit and uses the state up (rx_weapon_hit). Other hits, hits without an element and
+## pairs without a reaction leave the state on.
+func finisher(sim, i: int, dealt: float, k: int, el: int) -> void:
+	var H: Horde = sim.horde
+	if _winged == H.ids[i]:
+		_winged = -1
+		return
+	if k <= 0 or k % 3 != 0 or el < 0 or i < 0 or i >= H.count:
+		return
+	var se := H.rx_el[i]
+	if se < 0 or H.rx_until[i] < sim.time or se == el or pair(el, se).is_empty():
+		return
+	spend(sim, i)
+	ignite(sim, el, se, i, dealt)
 
 ## The reaction eats the state and everything elemental on the body: burning, slowing, the shock, the ice (rx_spend).
 func spend(sim, i: int) -> void:
@@ -200,6 +223,23 @@ func offers(ab: Abilities) -> Array:
 			if a.rank < AbilityData.MAX_RANK or b.rank < AbilityData.MAX_RANK or a.fused > 0 or b.fused > 0 or pair(a.el, b.el).is_empty():
 				continue
 			out.append({"type": "fusion", "id": FUSION, "level": AbilityData.MAX_RANK, "active": true, "fa": a.id, "fb": b.id, "key": key(a.el, b.el)})
+	# a gift ("Gabe"): an element of one of her abilities and one of her weapon that react; one a run
+	if not duo.is_empty():
+		return out
+	for f in ab.active + ab.passive:
+		var es: int = (f as Form).el
+		if es < 0:
+			continue
+		for we in weapon_els:
+			if int(we) == es or pair(es, int(we)).is_empty() or duo.has(key(es, int(we))):
+				continue
+			var k := key(es, int(we))
+			var dup := false
+			for q in out:
+				if q["type"] == "duo" and q["key"] == k:
+					dup = true
+			if not dup:
+				out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": k, "el": es, "el2": int(we)})
 	return out
 
 ## The next rank of each fusion as a card (fmc_fusion_offers); it counts as an upgrade.
@@ -212,8 +252,14 @@ func rank_offers(ab: Abilities) -> Array:
 		out.append({"type": "fusionrank", "id": f.id, "level": maxi(1, f.frank), "active": true, "fa": f.id, "fb": p.id, "key": key(f.el, p.el)})
 	return out
 
-## The card of a fusion offer (spell_choice_card: "fusion" and "fusionrank").
+## The card of a fusion offer (spell_choice_card: "fusion" and "fusionrank") or of a gift ("duo").
 func card(sim, o: Dictionary) -> Dictionary:
+	if o["type"] == "duo":
+		var Pg := pair(int(o["el"]), int(o["el2"]))
+		return {"id": GIFT, "type": "duo", "key": o["key"], "title": "Gabe: " + String(Pg.get("name", "")), "kind": "Gabe", "gift": true,
+			"element": "%s + %s" % [AbilityData.element_name(int(o["el"])), AbilityData.element_name(int(o["el2"]))], "el": int(o["el"]), "el2": int(o["el2"]),
+			"form": "", "active": false, "rank": 1, "new": true, "rows": [], "rname": Pg.get("name", ""),
+			"text": "%s\n\nDiese Reaktion wird um 25 %% staerker. Sie verbindet ein Element deiner Faehigkeiten mit dem Element deiner Waffe." % Pg.get("text", "")}
 	var ab: Abilities = sim.abilities
 	var fa := ab.find(o["fa"])
 	var fb := ab.find(o["fb"])
@@ -284,6 +330,11 @@ func take(sim, o: Dictionary) -> bool:
 	fused.append(p)
 	sim.emit({"t": "rx_fusion", "title": pair(keep.el, p.el).get("name", "Fusion"), "el": keep.el, "el2": p.el, "rank": 1, "x": sim.hero.x, "y": sim.hero.y})
 	return true
+
+## A gift was taken (rx_take "duo"): the reactions of its pair do a quarter more for the rest of the run.
+func take_gift(sim, c: Dictionary) -> void:
+	duo[c["key"]] = true
+	sim.emit({"t": "rx_gift", "title": c.get("rname", ""), "el": c.get("el", -1), "el2": c.get("el2", -1)})
 
 ## A rank card of a fusion was taken (fmc_fusion_take): the rank rises, a choice is kept.
 func rank_up(sim, c: Dictionary) -> bool:
@@ -411,7 +462,7 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 	if P.is_empty() or (not alive and not hasp):
 		return
 	var k := key(a, b)
-	var g := 1.25 if duo.has(k) else 1.0              # a gift: x1.25
+	var g := GIFT_MORE if duo.has(k) else 1.0          # a gift: x1.25
 	var dmg := maxf(4.0, float(U.gm_round((base * 2.0 + hero.power * 2.0) * g * fus_factor(sim, k))))
 	var x0: float = p["x"] if hasp else H.x[i]
 	var gy: float = p["y"] if hasp else H.y[i]

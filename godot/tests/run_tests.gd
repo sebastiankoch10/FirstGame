@@ -108,6 +108,7 @@ func _init() -> void:
 		load("res://tests/gear_tests.gd").new().run_all(self)
 		load("res://tests/account_tests.gd").new().run_all(self)
 		load("res://tests/talent_tests.gd").new().run_all(self)
+		load("res://tests/bank_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

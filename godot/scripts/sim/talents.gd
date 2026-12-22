@@ -76,6 +76,42 @@ func hits() -> int:
 		return 9 if stat("weapon_nine") > 0.0 else 6
 	return clampi(1 + roundi(stat("weapon_hit")), 1, 3)
 
+## The group of a stage (a large node of the template with its ranks): "k_core_2" -> "k_core".
+static func group_of(stage_id: String) -> String:
+	if stage_id.ends_with("_1") or stage_id.ends_with("_2"):
+		return stage_id.substr(0, stage_id.length() - 2)
+	return stage_id
+
+## The group of a family of her class: "core", "flow", "form2", "form3" -> "k_core" ...
+func group_id(family: String) -> String:
+	return ("m_" if klass == "mage" else "k_") + family
+
+## The groups of her class tree in their order.
+func groups() -> Array:
+	var out: Array = []
+	for s in stages():
+		var g := group_of(String(s["id"]))
+		if not out.has(g):
+			out.append(g)
+	return out
+
+## All ranks of a group learned (talent_big_reached): only then it plays its element version.
+func reached(group: String) -> bool:
+	var st := stages()
+	var any := false
+	for i in st.size():
+		if group_of(String(st[i]["id"])) == group:
+			any = true
+			if i >= tree:
+				return false
+	return any
+
+## The group that owns auto hit k (talent_big_for_hit): 1-3 the first, 4-6 the second, 7-9 the finale.
+func group_for_hit(k: int) -> String:
+	if k <= 0:
+		return ""
+	return group_id("core" if k <= 3 else ("flow" if k <= 6 else "form3"))
+
 ## Rank of a stage family (talent_rank): "form2" (the charge) or "form3" (the finale / hits 7-9).
 func rank(family: String) -> int:
 	return roundi(stat({"form2": "combo_charge", "form3": "weapon_nine", "core": "weapon_hit", "flow": "weapon_flow"}[family]))

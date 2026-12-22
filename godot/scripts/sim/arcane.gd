@@ -36,6 +36,24 @@ const BEAM_EVERY := 0.15
 const BEAM_MULT := 1.1
 const BEAM_TURN := 90.0           # degrees per second toward the strongest enemy within BEAM_SEEK
 const BEAM_SEEK := 420.0
+# the element of a discharge changes it (combo_discharge, combo_field_step; numbers unchanged): the wave of fire leaves
+# burning ground, of ice it staggers, of lightning a ball lightning circles her; the flawless one becomes the
+# Drachenatem (fire), the Frostsphaere (ice), the Gewitterkrone (lightning), else the Sternenstrahl
+const BURN_R := 0.6               # cx_burn: radius share of the wave, damage share, seconds, a blow every half second
+const BURN_PART := 0.15
+const BURN_DUR := 3.0
+const ORBIT_PART := 0.3           # cx_orbit: a ball lightning 70 x 50 around her at 240 degrees a second, radius 40
+const ORBIT_DUR := 3.0
+const BREATH_W := 22.0            # Drachenatem: wider, weaker, longer, it sweeps through the densest group
+const BREATH_MULT := 0.9
+const BREATH_DUR := 10.0
+const SPHERE_R := 260.0           # Frostsphaere: everything near stands 3 s in ice, then it shatters with x4
+const SPHERE_MULT := 4.0
+const SPHERE_AT := 3.0
+const CROWN_MULT := 1.5           # Gewitterkrone: 8 s a bolt every 0.18 s on what is in the picture, in turn
+const CROWN_DUR := 8.0
+const CROWN_EVERY := 0.18
+const FLAWLESS_NAMES := ["Drachenatem", "Frostsphaere", "Gewitterkrone", "Sternenstrahl"]
 const CHARGE_COL := Color8(170, 210, 255)
 const FLAWLESS_COL := Color8(255, 214, 120)
 ## damage factor, bolts, radius of the nine spells (weapon_move_numbers Mage)
@@ -75,8 +93,9 @@ var charge_flash := 0.0
 var lost := 0.0                   # a hit just cleared the flawless charges (HUD)
 var counter_until := -10.0        # she has no counter (HUD)
 var talents: Talents              # her talents (Sim): what is open, charges and flawless charges
-var waves: Array = []             # Arkane Welle: {id, x, y, age, r, dmg, hits}
-var beams: Array = []             # Sternenstrahl: {id, x, y, age, next, angle, dmg}
+var waves: Array = []             # Arkane Welle: {id, x, y, age, r, dmg, hits, el}
+var beams: Array = []             # Sternenstrahl and Drachenatem: {id, x, y, age, next, angle, dmg, w, dur, sweep, el}
+var fields: Array = []            # what an element leaves: burning ground, the ball lightning, the Frostsphaere, the crown
 var pending := 0                  # steps until the release of the spell under way (0: released)
 var dur := 0                      # steps of its pose
 var release := 0                  # step of its release in the pose
@@ -204,12 +223,31 @@ func _discharge(sim, flawless_one: bool) -> void:
 	if t >= 0:
 		dir = U.pdir(hero.x, hero.y - 10.0, H.x[t], H.y[t] - 10.0)
 	next_id += 1
-	if flawless_one:
-		beams.append({"id": next_id, "x": hero.x, "y": hero.y - 14.0, "age": 0.0, "next": 0.0, "angle": dir, "dmg": float(U.gm_round(pw * BEAM_MULT))})
+	var el: int = sim.charge_element(flawless_one)
+	var dur := WAVE_DUR
+	var r := WAVE_R
+	if not flawless_one:
+		waves.append({"id": next_id, "x": hero.x, "y": hero.y - 10.0, "age": 0.0, "r": WAVE_R, "dmg": float(U.gm_round(pw * WAVE_MULT)), "hits": {}, "el": el})
+	elif el == 1:
+		# Frostsphaere: what is near stands in ice, after three seconds it shatters
+		dur = SPHERE_AT
+		r = SPHERE_R
+		for e in H.in_radius(hero.x, hero.y - 10.0, SPHERE_R):
+			if not Form.boss(H, e):
+				H.hit_stun[e] = maxf(H.hit_stun[e], 3.0)
+				H.frozen[e] = maxf(H.frozen[e], 3.0)
+		fields.append({"kind": "sphere", "id": next_id, "x": hero.x, "y": hero.y - 10.0, "age": 0.0, "dmg": pw * SPHERE_MULT, "done": false})
+	elif el == 2:
+		dur = CROWN_DUR
+		fields.append({"kind": "crown", "id": next_id, "age": 0.0, "next": 0.0, "n": 0, "dmg": float(U.gm_round(pw * CROWN_MULT))})
 	else:
-		waves.append({"id": next_id, "x": hero.x, "y": hero.y - 10.0, "age": 0.0, "r": WAVE_R, "dmg": float(U.gm_round(pw * WAVE_MULT)), "hits": {}})
-	sim.emit({"t": "discharge", "flawless": flawless_one, "name": "Sternenstrahl" if flawless_one else "Arkane Welle", "id": next_id,
-		"x": hero.x, "y": hero.y, "dir": dir, "r": WAVE_R, "dur": BEAM_DUR if flawless_one else WAVE_DUR})
+		var breath := el == 0
+		dur = BREATH_DUR if breath else BEAM_DUR
+		beams.append({"id": next_id, "x": hero.x, "y": hero.y - 14.0, "age": 0.0, "next": 0.0, "angle": dir, "el": el, "sweep": breath,
+			"dmg": float(U.gm_round(pw * (BREATH_MULT if breath else BEAM_MULT))), "w": BREATH_W if breath else BEAM_W, "dur": dur})
+	var name: String = (FLAWLESS_NAMES[el] if el >= 0 and el <= 2 else FLAWLESS_NAMES[3]) if flawless_one else "Arkane Welle"
+	sim.emit({"t": "discharge", "flawless": flawless_one, "name": name, "id": next_id, "el": el,
+		"x": hero.x, "y": hero.y, "dir": dir, "r": r, "dur": dur})
 
 ## The discharges run (combo_field_step cx_wave, cx_beam).
 func _discharges(sim) -> void:
@@ -221,18 +259,32 @@ func _discharges(sim) -> void:
 		w["age"] += U.DT
 		var rr: float = w["r"] * clampf(w["age"] / WAVE_DUR, 0.0, 1.0)
 		var hits: Dictionary = w["hits"]
+		var wel: int = w["el"]
 		for e in H.in_radius(w["x"], w["y"], rr):
 			if not hits.has(H.ids[e]):
 				hits[H.ids[e]] = true
 				H.damage(sim, e, w["dmg"], 0, U.pdir(w["x"], w["y"], H.x[e], H.y[e] - 10.0))
+				if wel == 1 and not Form.boss(H, e):
+					H.hit_stun[e] = maxf(H.hit_stun[e], 1.5)
+		if w["age"] >= WAVE_DUR - 0.05 and not w.has("ended"):
+			w["ended"] = true
+			next_id += 1
+			if wel == 0:
+				fields.append({"kind": "burn", "id": next_id, "x": w["x"], "y": w["y"], "r": w["r"] * BURN_R, "age": 0.0, "next": 0.0,
+					"dmg": maxf(1.0, float(U.gm_round(w["dmg"] * BURN_PART)))})
+				sim.emit({"t": "ar_burn", "id": next_id, "x": w["x"], "y": w["y"] + 10.0, "r": w["r"] * BURN_R, "dur": BURN_DUR})
+			elif wel == 2:
+				fields.append({"kind": "orbit", "id": next_id, "x": hero.x, "y": hero.y - 10.0, "age": 0.0, "next": 0.0,
+					"dmg": maxf(1.0, float(U.gm_round(w["dmg"] * ORBIT_PART)))})
 		if w["age"] >= WAVE_DUR:
 			waves.remove_at(i)
 		i -= 1
+	_fields(sim)
 	i = beams.size() - 1
 	while i >= 0:
 		var b: Dictionary = beams[i]
 		b["age"] += U.DT
-		var t := _strongest(sim, BEAM_SEEK)
+		var t := _densest(sim, BEAM_SEEK) if b["sweep"] else _strongest(sim, BEAM_SEEK)
 		b["x"] = hero.x
 		b["y"] = hero.y - 14.0
 		if t >= 0:
@@ -245,12 +297,80 @@ func _discharges(sim) -> void:
 			var m := (a + z) * 0.5
 			for e in H.in_radius(m.x, m.y, BEAM_LEN * 0.5 + 20.0):
 				var p := Vector2(H.x[e], H.y[e] - 10.0)
-				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, z)) <= BEAM_W + H.body_r[e]:
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, z)) <= b["w"] + H.body_r[e]:
 					H.damage(sim, e, b["dmg"], 0, b["angle"])
-			sim.emit({"t": "beam_tick", "id": b["id"], "x": b["x"], "y": b["y"] + 14.0, "dir": b["angle"], "len": BEAM_LEN, "w": BEAM_W})
-		if b["age"] >= BEAM_DUR:
+					if b["el"] == 0:
+						H.burn_time[e] = maxf(H.burn_time[e], 60.0)
+			sim.emit({"t": "beam_tick", "id": b["id"], "x": b["x"], "y": b["y"] + 14.0, "dir": b["angle"], "len": BEAM_LEN, "w": b["w"], "el": b["el"]})
+		if b["age"] >= b["dur"]:
 			beams.remove_at(i)
 		i -= 1
+
+## What an element left of a discharge (combo_field_step cx_burn, cx_orbit, cx_shatter, cx_crown).
+func _fields(sim) -> void:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var i := fields.size() - 1
+	while i >= 0:
+		var f: Dictionary = fields[i]
+		f["age"] += U.DT
+		var end := 0.0
+		match f["kind"]:
+			"burn":
+				end = BURN_DUR
+				if f["age"] >= f["next"]:
+					f["next"] = f["age"] + 0.5
+					for e in H.in_radius(f["x"], f["y"], f["r"]):
+						H.damage(sim, e, f["dmg"], 0, 0.0)
+						H.burn_time[e] = maxf(H.burn_time[e], 60.0)
+			"orbit":
+				end = ORBIT_DUR
+				var a := deg_to_rad(f["age"] * 240.0)
+				f["x"] = hero.x + cos(a) * 70.0
+				f["y"] = hero.y - 10.0 + sin(a) * 50.0
+				if f["age"] >= f["next"]:
+					f["next"] = f["age"] + 0.25
+					for e in H.in_radius(f["x"], f["y"], 40.0):
+						H.damage(sim, e, f["dmg"], 0, 0.0)
+					sim.emit({"t": "ar_orbit", "id": f["id"], "x": f["x"], "y": f["y"] + 10.0})
+			"sphere":
+				end = SPHERE_AT + 0.05
+				if not f["done"] and f["age"] >= SPHERE_AT:
+					f["done"] = true
+					for e in H.in_radius(f["x"], f["y"], SPHERE_R):
+						H.damage(sim, e, f["dmg"], 0, U.pdir(f["x"], f["y"], H.x[e], H.y[e] - 10.0))
+					sim.emit({"t": "ar_shatter", "x": f["x"], "y": f["y"] + 10.0, "r": SPHERE_R})
+			"crown":
+				end = CROWN_DUR
+				if f["age"] >= f["next"]:
+					f["next"] = f["age"] + CROWN_EVERY
+					var list: Array = []
+					for e in H.count:
+						if H.hp[e] > 0.0 and (H.visible(e) or Form.boss(H, e)):
+							list.append(e)
+					if not list.is_empty():
+						var e: int = list[int(f["n"]) % list.size()]
+						f["n"] += 1
+						H.damage(sim, e, f["dmg"], 0, 270.0)
+						sim.emit({"t": "ar_crown", "x": H.x[e], "y": H.y[e]})
+		if f["age"] >= end:
+			fields.remove_at(i)
+		i -= 1
+
+## The enemy with the most others within 70 within reach (the sweep of the Drachenatem, cx_beam sweep).
+func _densest(sim, reach: float) -> int:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var best := -1
+	var bn := -1
+	for e in H.in_radius(hero.x, hero.y, reach):
+		if H.hp[e] <= 0.0:
+			continue
+		var n := H.in_radius(H.x[e], H.y[e], 70.0).size()
+		if n > bn:
+			bn = n
+			best = e
+	return best
 
 ## The enemy with the most life within reach; a boss always first (spell_strongest).
 func _strongest(sim, reach: float) -> int:
@@ -293,9 +413,10 @@ func _start(sim, t: int) -> void:
 	on = true
 	hero.attack_sheet = k
 	hero.attack_timer = dur
-	hero.weapon_cooldown = maxf(12.0, ceilf(WEAPON_COOLDOWN / (1.0 + hero.haste)))
+	var el: int = sim.hit_element(k)
+	hero.weapon_cooldown = maxf(12.0, ceilf(WEAPON_COOLDOWN / (1.0 + hero.haste + WeaponElements.haste(el))))   # Glutkern slower, Sturmkern faster
 	fox.on_spell(k, tx, ty + 10.0)
-	sim.emit({"t": "ar_cast", "k": k, "x": hero.x, "y": hero.y, "dir": hero.attack_direction})
+	sim.emit({"t": "ar_cast", "k": k, "x": hero.x, "y": hero.y, "dir": hero.attack_direction, "el": el})
 
 ## Picture 0..7 of her pose (player_attack_frame): the staff rises in pictures 0-2 until the release, picture 3 is the
 ## release, 4-7 follow it to the end of the pose.
@@ -309,12 +430,13 @@ func pose_frame(hero: Hero) -> int:
 func _release(sim) -> void:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
-	var amount: float = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true)   # hit_pct, mage_dmg_pct
+	var el: int = sim.hit_element(k)
+	var amount: float = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true) * WeaponElements.dmg_factor(el)   # hit_pct, mage_dmg_pct, element
 	var nm: Array = NUMBERS[k - 1]
 	var r: float = nm[2] * hero.spell_area
 	var dmg: float = amount * nm[0]
 	var dir := hero.attack_direction
-	var ev := {"t": "ar_release", "k": k, "x": hero.x, "y": hero.y, "dir": dir, "tx": tx, "ty": ty + 10.0, "r": r}
+	var ev := {"t": "ar_release", "k": k, "x": hero.x, "y": hero.y, "dir": dir, "tx": tx, "ty": ty + 10.0, "r": r, "el": el}
 	match k:
 		1:
 			_bolt(sim, dir, amount)
@@ -377,7 +499,8 @@ func _second(sim, first: int, radius: float, reach: float) -> int:
 	return best
 
 func _hit(sim, i: int, dmg: float, dir: float, fk: int) -> void:
-	sim.horde.damage(sim, i, dmg * sim.finish_factor(fk), 0, dir, true, fk % 3 == 0)   # spells 3, 6, 9: equipment and Klingenecho
+	var dealt: float = sim.horde.damage(sim, i, dmg * sim.finish_factor(fk), 0, dir, true, fk % 3 == 0)   # spells 3, 6, 9: equipment and Klingenecho
+	sim.weapon_landed(i, dealt, fk, sim.hit_element(fk))   # the element of the stage of that spell (rx_hit_stamp: its number)
 
 # ---------------------------------------------------------------- bolts and areas
 
@@ -414,7 +537,7 @@ func _fly(sim, b: Dictionary) -> bool:
 				hit = i
 		if hit >= 0:
 			_hit(sim, hit, b["dmg"], dir, b["k"])
-			sim.emit({"t": "ar_bolt_hit", "x": px, "y": py + 10.0, "dir": dir, "id": b["id"]})
+			sim.emit({"t": "ar_bolt_hit", "x": px, "y": py + 10.0, "dir": dir, "id": b["id"], "k": b["k"]})
 			return true
 		if not sim.map.play.grow(120.0).has_point(Vector2(px, py)):
 			return true

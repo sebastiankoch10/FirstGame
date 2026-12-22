@@ -259,10 +259,19 @@ func offers(level: int, source: String = "levelup") -> Array:
 	while options.size() < 3 and upgrades.size() + fresh.size() > 0:
 		var use_upgrade := upgrades.size() > 0 and (fresh.size() == 0 or _random(100) < 65)
 		options.append(_draw(upgrades if use_upgrade else fresh))
-	# a possible fusion always takes a card (rx_offers); a gift ("Gabe") needs the talents (package 4)
-	var fus: Array = [] if rx == null else rx.offers(self)
+	# a possible fusion always takes a card; a gift ("Gabe") is rare: one in eight level-ups, at most one a run
+	# (rx_offers, spell_choices_v2)
+	var rxo: Array = [] if rx == null else rx.offers(self)
+	var fus: Array = []
+	var duo: Array = []
+	for o in rxo:
+		(fus if o["type"] == "fusion" else duo).append(o)
+	var pick: Dictionary = {}
 	if fus.size() > 0:
-		var pick: Dictionary = fus[_random(fus.size())]
+		pick = fus[_random(fus.size())]
+	elif duo.size() > 0 and _random(8) == 0:
+		pick = duo[_random(duo.size())]
+	if not pick.is_empty():
 		if options.size() >= 3:
 			options[2] = pick
 		else:

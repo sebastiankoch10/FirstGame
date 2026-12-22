@@ -17,10 +17,12 @@ extends Node3D
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
 ## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
 ## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
-## end screen), talents=N (a talent preset: 1-3 the points of the end of act 1-3, 4 every node, 0 none; the boss test
+## end screen), versions=0 or 0,1,2,0 (the stages of her class tree play these elements: one for all or one per group;
+## `test` and the boss test start with 5000 of every element), talents=N (a talent preset: 1-3 the points of the end of act 1-3, 4 every node, 0 none; the boss test
 ## takes the act of its minute without it, demo spends the account's points as the bots do), talent_at=<step> (the
 ## talent window opens there; talent_hover=<node id> counts as under the pointer, talent_zoom=Z, talent_cam=x,y,
-## talent_plan: plan mode, talent_search=<text>).
+## talent_plan: plan mode, talent_search=<text>), gift_at=<step> (a level-up there, its first card the gift of her
+## abilities and her weapon if one is on offer).
 ## Her equipment and her talents are kept per class in user://gear_<class>.json and user://talents_<class>.json and the
 ## account in user://account.json, but only in a real game (no option except class, mute, nofx, nonumbers, perf): until
 ## the save games of package 6.
@@ -28,6 +30,7 @@ extends Node3D
 const STAGE := "res://assets/world/schrein/stage.json"
 const REAL_OPTS := ["class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
 const ACCOUNT_PATH := "user://account.json"
+const ELEMENTS_PATH := "user://elements.json"
 
 var opt := {}
 var sim: Sim
@@ -78,6 +81,7 @@ func _ready() -> void:
 	if _keep:
 		sim.gear.load_from(_read_json(_gear_path()), sim)
 		sim.account.load_from(_read_json(ACCOUNT_PATH))
+		sim.bank.load_from(_read_json(ELEMENTS_PATH))
 		sim.talents.load_from(_read_json(_talent_path()), sim)
 	if opt.has("frames_on"):
 		_on_events = Array(String(opt["frames_on"]).split(","))
@@ -123,6 +127,18 @@ func _ready() -> void:
 			sim.hero.hp = sim.hero.max_hp
 	_testing = opt.has("boss") or opt.has("test")
 	sim.account.frozen = _testing      # the boss test changes no account (dev_session_active)
+	if _testing:
+		sim.bank.set_dev()             # and starts with 5000 of every element (dev_stock)
+	if opt.has("versions"):
+		# pictures and tests: the stages of her class tree play these elements (one for all, or one per group in order)
+		var vs: PackedStringArray = String(opt["versions"]).split(",")
+		var gs: Array = sim.talents.groups()
+		for gi in gs.size():
+			var el := clampi(int(vs[mini(gi, vs.size() - 1)]), -1, ElementBank.COUNT - 1)
+			if el >= 0:
+				sim.bank.owned[ElementBank.key(gs[gi], el)] = true
+				sim.bank.active[gs[gi]] = el
+		sim.refresh_stats()
 	if opt.has("account_xp"):
 		sim.account.load_from({"xp": float(opt["account_xp"])})
 	if opt.has("talents"):
@@ -200,6 +216,8 @@ func _close_run() -> void:
 			_write_gear()
 		if sim.talents.changed:
 			_write_talents()
+		if sim.bank.changed:
+			_write_bank()
 
 func _input_state() -> Dictionary:
 	if bot != null:
@@ -256,9 +274,21 @@ func _physics_process(_dt: float) -> void:
 			var c: PackedStringArray = String(opt["talent_cam"]).split(",")
 			tw.cam = Vector2(float(c[0]), float(c[1]))
 		tw.planning = opt.has("talent_plan")
+		if opt.has("talent_gem"):
+			var gm: PackedStringArray = String(opt["talent_gem"]).split(":")
+			tw.force_gem = [int(gm[0]), int(gm[1])]
 		if opt.has("talent_search"):
 			tw.search = String(opt["talent_search"]).replace("_", " ")
 			tw._find()
+		return
+	if opt.has("gift_at") and steps == int(opt["gift_at"]) and sim.progress.choice.is_empty():
+		# pictures: a level-up whose first card is the gift of her abilities and her weapon, if one is on offer
+		steps += 1
+		sim.progress.open_choice(sim, "levelup")
+		for o in sim.reactions.offers(sim.abilities):
+			if o["type"] == "duo":
+				sim.progress.choice[0] = sim.abilities.card(sim, o)
+				break
 		return
 	if opt.has("gear_at") and steps == int(opt["gear_at"]):
 		steps += 1
@@ -295,6 +325,8 @@ func _process(dt: float) -> void:
 		_write_talents()
 	if _keep and (sim.account.due(dt) or (sim.over and sim.account.changed)):
 		_write_account()
+	if _keep and (sim.bank.due(dt) or ((sim.over or screens.talent_open) and sim.bank.changed)):
+		_write_bank()
 	# her heart beats while her life is low
 	if hero.hp > 0.0 and hero.hp <= hero.max_hp * 0.3 and not sim.paused() and not screens.paused:
 		_beat -= dt
@@ -395,6 +427,10 @@ func _write_talents() -> void:
 ## The account of a real game, one for all classes (savegame: experience, test points, runs, play time).
 func _write_account() -> void:
 	_write_json(ACCOUNT_PATH, sim.account.snapshot())
+
+## The element account of a real game, one for all classes (element_save: stock, found, versions).
+func _write_bank() -> void:
+	_write_json(ELEMENTS_PATH, sim.bank.snapshot())
 
 func _hint() -> void:
 	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")

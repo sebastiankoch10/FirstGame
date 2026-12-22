@@ -141,15 +141,16 @@ func handle(e: Dictionary) -> void:
 			audio.play("w_heavy_ring", 0.6)
 			rig.add_trauma(0.22)
 			if enabled:
-				ring(e["x"], e["y"], 24.0, e["r"], float(e["dur"]) / 60.0, STEEL, 3.2, 0.035)
+				var cc := _wcol(int(e.get("el", -1)))
+				ring(e["x"], e["y"], 24.0, e["r"], float(e["dur"]) / 60.0, cc, 3.2, 0.035)
 				bend(_fig(e["x"], e["y"], 14.0), float(e["r"]) / U.UNITS_PER_M, 0.5, float(e["dur"]) / 60.0)
-				flash(_fig(e["x"], e["y"], 30.0), STEEL, 6.0, 9.0, 0.3)
+				flash(_fig(e["x"], e["y"], 30.0), cc, 6.0, 9.0, 0.3)
 				world.ripple(e["x"], e["y"], 0.8)
 		"ar_cast", "ar_release", "ar_land", "ar_bolt_hit":
 			_arcane(e)
 		"circle_hit":
 			if enabled and crowd("circle") < 6:
-				burst("steel", _fig(e["x"], e["y"], 20.0), 0.4, U.pdir(sim.hero.x, sim.hero.y, e["x"], e["y"]))
+				burst(_wspark(int(e.get("el", -1))), _fig(e["x"], e["y"], 20.0), 0.4, U.pdir(sim.hero.x, sim.hero.y, e["x"], e["y"]))
 		"enemy_death":
 			audio.play("k_elite" if e["elite"] else "enemy_death", 0.9 if e["elite"] else 0.6)
 			if e["elite"]:
@@ -400,20 +401,39 @@ func handle(e: Dictionary) -> void:
 		"beam_tick":
 			if enabled:
 				_beam(e)
+		"wel_blast", "wel_shatter", "wel_freeze", "wel_arc", "wel_soul_hit", "ar_burn", "ar_orbit", "ar_shatter", "ar_crown":
+			_element(e)
+		"rx_gift":
+			audio.play("spell_upgrade", 0.9)
+			if enabled:
+				glow(_fig(sim.hero.x, sim.hero.y, 30.0), Arcane.FLAWLESS_COL, 3.0, 0.2, 1.0, 0.2)
+		"element_seen":
+			audio.play("ui_click", 0.7)
 
 ## Three charges of the Arkanistin discharge (combo_discharge): the Arkane Welle runs out from her as light over the
 ## ground with the air bending at its front; the Sternenstrahl starts with a golden flash, its blows draw it (_beam).
 func _discharge(e: Dictionary) -> void:
-	var S: Dictionary = abilities.look(-1)
+	var el := int(e.get("el", -1))
+	var S: Dictionary = abilities.look(el)
 	var light: Color = S["light"]
 	var p := _fig(e["x"], e["y"], 20.0)
 	if e["flawless"]:
 		audio.play("e_light_big", 0.9)
 		audio.play("f_strahl", 0.8)
+		if el >= 0:
+			audio.play(S["big"], 0.8)
 		rig.add_trauma(0.35)
 		if enabled:
 			flash(p, Arcane.FLAWLESS_COL, 7.0, 8.0, 0.3)
 			glow(p, Arcane.FLAWLESS_COL, 4.0, 0.2, 1.2, 0.25)
+			if el == 1:
+				# the Frostsphaere: a pale ring of frost stands around her until it shatters
+				var r: float = e["r"]
+				ring(e["x"], e["y"], r * 0.4, r, 0.35, light, 1.6, 0.05)
+				wash(e["x"], e["y"], 24.0, r, 0.35, light, 0.5, 0.12, 0.08, float(e["dur"]) - 0.35)
+			elif el == 2:
+				# the Gewitterkrone: a crown of light over her
+				glow(_fig(e["x"], e["y"], 64.0), light, 3.0, 0.2, 0.8, 0.5)
 		return
 	audio.play("f_welle", 0.9)
 	audio.play("e_light_big", 0.6)
@@ -422,7 +442,7 @@ func _discharge(e: Dictionary) -> void:
 		var r: float = e["r"]
 		var dur: float = e["dur"]
 		# a narrow front of light without a veil behind it: brightness instead of area
-		wash(e["x"], e["y"], 24.0, r, dur, Arcane.CHARGE_COL, 0.9, 0.1, 0.04, 0.05)
+		wash(e["x"], e["y"], 24.0, r, dur, Arcane.CHARGE_COL if el < 0 else light, 0.9, 0.1, 0.04, 0.05)
 		glow(p, S["core"], 3.0, 0.15, 0.6, 0.16)
 		flash(p, light, 4.0, r / U.UNITS_PER_M, 0.25)
 		bend(_fig(e["x"], e["y"], 14.0), r / U.UNITS_PER_M, 0.45, dur)
@@ -436,10 +456,78 @@ func _beam(e: Dictionary) -> void:
 	var len: float = e["len"]
 	var a := _fig(x + U.ldx(18.0, dir), y + U.ldy(18.0, dir), 30.0)
 	var b := _fig(x + U.ldx(len, dir), y + U.ldy(len, dir), 18.0)
+	if int(e.get("el", -1)) == 0:
+		# the Drachenatem: wider, of fire, it leaves embers along its line
+		var F: Dictionary = abilities.look(0)
+		bolt(a, b, F["main"], 2.4, 0.5, 0.0, 0.2)
+		bolt(a, b, F["hot"], 3.0, 0.18, 0.0, 0.2)
+		if crowd("beam") < 3:
+			glow(a, F["hot"], 3.0, 0.12, 0.45, 0.16)
+			burst(F["grain"], _fig(x + U.ldx(len * 0.6, dir), y + U.ldy(len * 0.6, dir), 10.0), 0.4, dir)
+		return
 	bolt(a, b, Color8(190, 170, 255), 2.6, 0.3, 0.0, 0.2)
 	bolt(a, b, Color8(250, 245, 255), 3.2, 0.1, 0.0, 0.2)
 	if crowd("beam") < 3:
 		glow(a, Color8(250, 245, 255), 3.0, 0.1, 0.35, 0.16)
+
+## What an element of her weapon does where it strikes (weapon_element_hit) and what it leaves of a discharge:
+## small and short, in the colours of the element; the souls of darkness show where they strike.
+func _element(e: Dictionary) -> void:
+	var t: String = e["t"]
+	var el: int = {"wel_blast": 0, "ar_burn": 0, "wel_shatter": 1, "wel_freeze": 1, "ar_shatter": 1, "wel_arc": 2, "ar_orbit": 2, "ar_crown": 2, "wel_soul_hit": 6}[t]
+	var S: Dictionary = abilities.look(el)
+	var core: Color = S["core"]
+	var light: Color = S["light"]
+	match t:
+		"wel_blast":
+			audio.play(S["hit"], 0.7)
+			if enabled and crowd("wel_blast") < 4:
+				var p := _fig(e["x"], e["y"], 16.0)
+				var r: float = e["r"]
+				flash(p, light, 4.0, r * 2.2 / U.UNITS_PER_M, 0.22)
+				glow(p, S["hot"], 3.4, 0.2, r / U.UNITS_PER_M * 0.9, 0.18)
+				burst(S["spark"], p, 0.7)
+				wash(e["x"], e["y"], r * 0.2, r, 0.2, light, 0.9, 0.2, 0.15, 0.05)
+		"wel_shatter", "ar_shatter":
+			audio.play(S["hit"], 0.8 if t == "ar_shatter" else 0.5)
+			if enabled and crowd(t) < 5:
+				var big := t == "ar_shatter"
+				var p := _fig(e["x"], e["y"], 18.0)
+				burst(S["spark"], p, 1.0 if big else 0.5)
+				burst(S["grain"], p, 0.8 if big else 0.4)
+				flash(p, light, 5.0 if big else 2.5, (float(e["r"]) * 2.0 if big else 120.0) / U.UNITS_PER_M, 0.2)
+				if big:
+					ring(e["x"], e["y"], 24.0, e["r"], 0.3, light, 2.4, 0.05)
+					rig.add_trauma(0.3)
+		"wel_freeze":
+			if enabled and crowd("wel_freeze") < 6:
+				glow(_fig(e["x"], e["y"], 20.0), light, 2.2, 0.25, 0.55, 0.3)
+		"wel_arc":
+			audio.play(S["hit"], 0.4)
+			if enabled and crowd("wel_arc") < 6:
+				bolt(_fig(e["x0"], e["y0"], 20.0), _fig(e["x1"], e["y1"], 20.0), light, 3.0, 0.12, 0.35, 0.14)
+				glow(_fig(e["x1"], e["y1"], 20.0), core, 2.6, 0.1, 0.35, 0.1)
+		"wel_soul_hit":
+			if enabled and crowd("wel_soul") < 6:
+				var p := _fig(e["x"], e["y"], 20.0)
+				glow(p, light, 2.4, 0.15, 0.5, 0.2)
+				burst(S["grain"], p, 0.4)
+		"ar_burn":
+			audio.play(S["cast"], 0.6)
+			if enabled:
+				var r: float = e["r"]
+				wash(e["x"], e["y"], r * 0.4, r, 0.3, light, 0.7, 0.3, 0.2, float(e["dur"]) - 0.3)
+				burst(S["grain"], _fig(e["x"], e["y"], 6.0), 0.9)
+		"ar_orbit":
+			if enabled and crowd("ar_orbit") < 4:
+				var p := _fig(e["x"], e["y"], 24.0)
+				glow(p, core, 3.0, 0.15, 0.4, 0.22)
+				flash(p, light, 1.6, 2.5, 0.16)
+		"ar_crown":
+			audio.play(S["hit"], 0.45)
+			if enabled and crowd("ar_crown") < 4:
+				bolt(_fig(e["x"] - 20.0, e["y"], 260.0), _fig(e["x"], e["y"], 12.0), light, 3.2, 0.14, 0.4, 0.16)
+				flash(_fig(e["x"], e["y"], 30.0), light, 2.4, 3.0, 0.14)
 
 ## The blade leaves a path of light. The cut that ends the finale is wider and throws its light over the ground.
 ## A boss: its cry, the light of its breath, the shake of its blows (dragon_encounter_release, boss_v2_die).
@@ -701,24 +789,33 @@ func _court_impact(e: Dictionary) -> void:
 		flash(_fig(p.x, p.y + Hazards.FEET, 20.0), COURT_LIGHT.get(who, PALE), 1.4, 3.0, 0.22)   # pale figures blow out under more
 
 func _swing(e: Dictionary) -> void:
+	var c := _wcol(int(e.get("el", -1)))
 	if e["k"] == 9:
-		arc(e, STEEL, 3.6, 0.2, 0.6, 0.16)
+		arc(e, c, 3.6, 0.2, 0.6, 0.16)
 		var p := _fig(e["x"], e["y"], 24.0)
-		flash(p, STEEL, 12.0, 9.0, 0.3)
+		flash(p, c, 12.0, 9.0, 0.3)
 		bend(p, float(e["r"]) / U.UNITS_PER_M * 1.3, 0.8, 0.22)
 		world.ripple(e["x"], e["y"], 1.0)
 	else:
-		arc(e, STEEL, 2.6, 0.13, 0.5, 0.1)
+		arc(e, c, 2.6, 0.13, 0.5, 0.1)
+
+## The light of her weapon: steel without an element, else the light of the element of the stage that owns the hit
+## (weapon_fx_color); the sparks where it bites likewise.
+func _wcol(el: int) -> Color:
+	return STEEL if el < 0 else (abilities.look(el)["light"] as Color)
+
+func _wspark(el: int) -> String:
+	return "steel" if el < 0 else String(abilities.look(el)["spark"])
 
 ## The Arkanistin's spells (Arcane). Their light is the steel of a hit without an element (heavy_ramp_el(-1)), a
 ## pale star light; their picture keeps to the language of all own effects: a small hot core and the light on the
 ## ground, no ring lines (the falling star and the bolts in flight show as shots: FxAbilities). Sounds as fg_sfx
 ## mage_*: bolt, sickle (bolt and light), glyph (nova), star (light), the blast of a star (nova and dark hit).
 func _arcane(e: Dictionary) -> void:
-	var S: Dictionary = abilities.look(-1)
+	var k: int = e.get("k", 1)
+	var S: Dictionary = abilities.look(int(e.get("el", sim.hit_element(k))))   # the element of the stage of that spell
 	var core: Color = S["core"]
 	var light: Color = S["light"]
-	var k: int = e.get("k", 1)
 	match e["t"]:
 		"ar_cast":
 			if enabled:
@@ -788,11 +885,13 @@ func _arcane(e: Dictionary) -> void:
 func _bite(e: Dictionary) -> void:
 	var n := crowd("bite")
 	var p := _fig(e["x"], e["y"], 20.0)
-	burst("steel", p, 0.8 if n < 4 else 0.4, e["dir"])
+	var el := int(e.get("el", -1))
+	var c := _wcol(el)
+	burst(_wspark(el), p, 0.8 if n < 4 else 0.4, e["dir"])
 	if e["first"]:
 		var fin: bool = e["finisher"]
-		glow(p, STEEL, 4.5, 0.15, 0.7 if fin else 0.5, 0.06)
-		flash(p + Vector3(0, 0.3, 0), STEEL, 5.0 if fin else 3.0, 4.5 if fin else 3.5, 0.14)
+		glow(p, c, 4.5, 0.15, 0.7 if fin else 0.5, 0.06)
+		flash(p + Vector3(0, 0.3, 0), c, 5.0 if fin else 3.0, 4.5 if fin else 3.5, 0.14)
 		if fin and int(e["k"]) % 3 == 0 and int(e["k"]) != 9:
 			bend(p, 1.5, 0.6, 0.16)
 		if e["ground"] and sim.map.is_dry(e["x"], e["y"]) and n < 3:

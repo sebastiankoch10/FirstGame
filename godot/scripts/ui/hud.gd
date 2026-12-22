@@ -78,6 +78,10 @@ func handle(e: Dictionary) -> void:
 			toast(e["name"], Arcane.FLAWLESS_COL if e["flawless"] else Arcane.CHARGE_COL)
 		"talent_stage":
 			toast("Klassenbaum: %s" % e["name"], TalentWindow.POINT_COL)
+		"element_seen":
+			toast("Neues Element entdeckt: %s" % e["name"], Ui.element_col(e["el"]))
+		"rx_gift":
+			toast("Gabe: %s" % e["title"], Arcane.FLAWLESS_COL)
 		"account_level":
 			var np := int(e["points"])
 			toast("Kontostufe %d: +%d Talentpunkt%s" % [int(e["level"]), np, "e" if np > 1 else ""], Account.TOAST_COL)
@@ -384,7 +388,8 @@ static func orb_at(p: Vector2) -> int:
 	return -1
 
 ## The element globe and the seven containers (hud_orbs_draw). held: the element out in the drag menu (an empty socket).
-## The globe shows the particles of this run until the account of the save stands (talents, package 4).
+## The globe shows the element account: all particles of all elements (hud_account_text; each element in the talent
+## window).
 static func draw_orbs(ci: CanvasItem, s: Sim, held: int, t: float) -> void:
 	Ui.piece(ci, "globe_0", EX - 130.0, EY - 130.0, true)
 	Ui.liquid(ci, EX, EY, GLOBE_R, 1.0, Color("2B2140"), Color("1D1630"), 0.0, 0.0)
@@ -395,7 +400,7 @@ static func draw_orbs(ci: CanvasItem, s: Sim, held: int, t: float) -> void:
 		ci.draw_texture(motes, -Vector2(motes.get_width(), motes.get_height()) * 0.5, Color(1, 1, 1, 0.9 if k == 0 else 0.55))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	Ui.piece(ci, "globe_1", EX - 130.0, EY - 130.0, true)
-	Ui.text(ci, Ui.serif_b(), EX, EY - 10, _count_text(int(s.progress.xp_earned)), 34, Color("FFF6E2"), 1, 0.9)
+	Ui.text(ci, Ui.serif_b(), EX, EY - 10, _count_text(int(s.bank.total())), 34, Color("FFF6E2"), 1, 0.9)
 	Ui.text(ci, Ui.serif_b(), EX, EY + 21, "PARTIKEL", 13, Color("CFC0E6"), 1, 0.8)
 	var E: Elements = s.elements
 	for el in Elements.COUNT:

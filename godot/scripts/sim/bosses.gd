@@ -665,6 +665,7 @@ func _die(sim, b: Dictionary, i: int) -> void:
 	sim.pickups.place(sim, "chest", at.x, at.y, true)
 	sim.gear.boss_drop(sim, b["main"] and int(b["slot"]) == 5, b["main"], Vector2(b["x"], b["y"]))   # equipment_boss_drop
 	sim.elements.drop(sim, sim.elements.roll())
+	sim.progress.boss_burst(sim, b["x"], b["y"], String(b["key"]), b["main"])   # element_boss_burst
 	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
 
 func _gone(sim, b: Dictionary) -> void:
