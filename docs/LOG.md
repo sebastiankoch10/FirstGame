@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 ### 2026-12-22 · Claude · K81: Fusion ist ein Zauber aus beiden
 - `sim/reactions.gd` (`joint_step`, `order`, `around`, `joint_cooldown`, `joint_times`), `sim/abilities.gd` (`cast_at`, `full`), `sim/forms/form.gd` (`place`, `goal`, `follow`), Fächer, Strahl, Welle; beide Symbole und Rang der Fusion in HUD, Pause, Schadensmesser (`Ui.ability_icons`); Fusionsränge erst mit vollem Build; Tests in `reaction_tests.gd`.
-- Godot-Tests 1824 PASS, 0 FAIL; Doku PASS; Messung gemeinsam gegen getrennt im Mittel 1,14 (89 Paare) ([[Godot-Fassung]]); GameMaker-Suiten NOT RUN.
+- Godot-Tests 1824 PASS, 0 FAIL; Doku PASS; Messung gemeinsam gegen getrennt im Mittel 1,13 (96 Paare) ([[Godot-Fassung]]); GameMaker-Suiten NOT RUN.
 
 ### 2026-12-22 · Claude · K81: Fusionen verständlicher dargestellt
 - Name aus beiden Zaubern überall (`Reactions.name_of`), Text mit dem, was die Fusion bringt, Reaktion klein als „Zuendet: …“: `sim/reactions.gd`, `sim/run_stats.gd`, `sim/test_room.gd`, `ui/screens.gd`, `ui/pause_menu.gd`, `ui/damage_meter.gd`, `ui/hud.gd`, `ui/ui.gd` (`fit_size`), Bild-Option `fuse=N` in `main.gd`; Tests in `reaction_tests.gd`, `meter_tests.gd`.
