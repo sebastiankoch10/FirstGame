@@ -16,6 +16,7 @@ uniform float texels = 1.0;        // image pixels per art pixel: 1 for a pixel 
 uniform float pull = 0.5;          // metres toward the camera: feet and blade tips stay above the floor
 uniform float self_light = 0.3;    // share of the own colours that never goes dark
 uniform float light_gain = 1.0;
+uniform float light_cap = 1.25;   // lamps and effect lights add up to no more than this: a pale figure never burns out white
 uniform float wade_px = 6.0;
 uniform vec4 water_tint : source_color = vec4(0.05, 0.13, 0.2, 0.6);
 uniform vec4 rim_color : source_color = vec4(1.0, 0.66, 0.2, 1.0);   // outline of an elite
@@ -135,6 +136,6 @@ void fragment() {
 
 #ifndef GLOW
 void light() {
-	DIFFUSE_LIGHT += ATTENUATION * LIGHT_COLOR / PI * light_gain;
+	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT + ATTENUATION * LIGHT_COLOR / PI * light_gain, vec3(light_cap));
 }
 #endif

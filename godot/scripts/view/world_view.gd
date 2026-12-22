@@ -24,12 +24,12 @@ const HORDE_FIGURES := {
 ## style probe of its kit (stilprobe/vorschau_1: the temple's stone is lighter than the forest floor, so its light is
 ## lower); the castle has the cool day of w3_light_profile "nebelgrat".
 const LIGHT_PROFILES := {
-	"forest": {"ambient": [Color(0.56, 0.6, 0.68), 1.25], "sky": Color(0.01, 0.016, 0.03), "fog": [Color(0.05, 0.08, 0.12), 0.004],
-		"exposure": 1.35, "sun": [Color(0.78, 0.82, 0.95), 1.6, Vector3(-55.0, -32.0, 0.0), 0.15]},
+	"forest": {"ambient": [Color(0.48, 0.54, 0.66), 0.95], "sky": Color(0.01, 0.016, 0.03), "fog": [Color(0.05, 0.08, 0.12), 0.004],
+		"exposure": 1.18, "sun": [Color(0.72, 0.78, 0.98), 1.3, Vector3(-55.0, -32.0, 0.0), 0.15]},
 	"temple": {"ambient": [Color(0.6, 0.6, 0.68), 0.62], "sky": Color(0.01, 0.016, 0.03), "fog": [Color(0.05, 0.08, 0.12), 0.004],
 		"exposure": 1.2, "sun": [Color(0.78, 0.8, 0.92), 0.85, Vector3(-55.0, -32.0, 0.0), 0.15]},
-	"day": {"ambient": [Color(0.54, 0.6, 0.68), 0.62], "sky": Color(0.72, 0.77, 0.82), "fog": [Color(0.72, 0.77, 0.82), 0.004],
-		"exposure": 0.88, "sun": [Color(1.0, 0.95, 0.86), 1.9, Vector3(-57.0, 48.0, 0.0), 0.3]},
+	"day": {"ambient": [Color(0.46, 0.52, 0.66), 0.45], "sky": Color(0.72, 0.77, 0.82), "fog": [Color(0.72, 0.77, 0.82), 0.004],
+		"exposure": 0.7, "sun": [Color(1.0, 0.93, 0.82), 1.5, Vector3(-57.0, 48.0, 0.0), 0.3]},
 }
 ## The guardian of the guard places of a run (Horde.K_GUARDIAN, guardian_level_kind): the Wurzelwaechter in the forest,
 ## the Torwaechter in the temples and the castle. A pixel figure of the template, one image pixel a world pixel.
@@ -240,10 +240,10 @@ func _environment(light: String) -> void:
 	env.tonemap_white = 6.0
 	env.tonemap_exposure = 1.15
 	env.glow_enabled = true
-	env.glow_intensity = 0.85
+	env.glow_intensity = 0.45
 	env.glow_strength = 1.0
 	env.glow_bloom = 0.0
-	env.glow_hdr_threshold = 1.1
+	env.glow_hdr_threshold = 1.4
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.ssao_enabled = true
 	env.ssao_radius = 0.7
@@ -252,7 +252,7 @@ func _environment(light: String) -> void:
 	env.fog_light_color = Color(0.04, 0.07, 0.12)
 	env.fog_density = 0.008
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.08
+	env.adjustment_contrast = 1.14
 	env.adjustment_saturation = 1.05
 	moon.light_color = Color(0.62, 0.74, 1.0)
 	moon.light_energy = 0.9

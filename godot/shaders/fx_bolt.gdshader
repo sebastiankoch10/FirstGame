@@ -36,6 +36,6 @@ void fragment() {
 	float dd = abs(UV.y - 0.5) * 2.0;
 	float core = smoothstep(0.3, 0.05, dd);
 	float halo = pow(max(0.0, 1.0 - dd), 2.5);
-	ALBEDO = tint.rgb * halo * 0.6 + vec3(1.0) * core * 3.0 * hot;
+	ALBEDO = tint.rgb * halo * 0.6 + mix(vec3(1.0), tint.rgb, 0.55) * core * 1.5 * hot;
 	ALPHA = clamp(core * hot + halo * 0.6, 0.0, 1.0) * tint.a;
 }

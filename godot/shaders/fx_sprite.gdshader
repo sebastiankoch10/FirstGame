@@ -20,6 +20,6 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(tex, UV);
-	ALBEDO = v_col.rgb * t.rgb;
+	ALBEDO = v_col.rgb * t.rgb * 0.6;
 	ALPHA = t.a * v_col.a;
 }

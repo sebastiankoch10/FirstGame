@@ -40,6 +40,6 @@ void fragment() {
 	float core = smoothstep(0.5, 0.1, d) * (1.0 - v_halo);
 	float halo = pow(max(0.0, 1.0 - d), 2.0) * mix(0.35, 1.0, v_halo);
 	float cover = clamp(core + halo, 0.0, 1.0);
-	ALBEDO = v_col.rgb * mix(0.75, 1.35, core);
+	ALBEDO = v_col.rgb * mix(0.6, 0.95, core);
 	ALPHA = cover * v_col.a;
 }

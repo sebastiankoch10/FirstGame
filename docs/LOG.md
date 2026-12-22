@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 22.12.2026 · Claude · K83 B1 Licht und Kontrast (Godot)
+Alles Leuchtende schwächer, Wald und Burg dunkler mit mehr Kontrast, Licht auf Figuren gedeckelt (Seidenkönigin wieder erkennbar), Lichter und Glanzpunkte addieren sich nicht. `godot/shaders/`, `godot/scripts/fx/fx_kit.gd`, `godot/scripts/view/`. Tests 1839 PASS.
+
 ### 2026-12-22 · Claude · K82 Fähigkeiten, Bosse, Heilung (Godot)
 - Faktoren je Fähigkeit und Rang (`ability_tune.json`), Haltregel, Karussell neu, Heilung als sechste passive Form (`form_heilung.gd`, sieben neue Symbole), Bossleben je Boss und Stufe (2 bis 3 min), Eliten; Messwerkzeug `balance.py`, `godot/tests/bench.gd`. Godot-Tests 1839 PASS. [[Roadmap & Vertical Slice]], [[Godot-Fassung]], [[Boss-Design]], [[DECISIONS]]
 

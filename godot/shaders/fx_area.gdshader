@@ -51,6 +51,6 @@ void fragment() {
 		front = smoothstep(0.02, 0.0, abs(ax - v_par.x)) * step(0.02, v_par.x) * step(v_par.x, 0.99);
 	}
 	float a = rimline * 0.9 + edge * 0.7 + fill * (0.1 + 0.08 * n) + front * 0.35 + body * v_par.y * (0.55 + 0.3 * n);
-	ALBEDO = v_col.rgb * (1.0 + v_par.y * 2.5 + rimline * 1.2);
+	ALBEDO = v_col.rgb * (0.8 + v_par.y * 1.4 + rimline * 0.7);
 	ALPHA = clamp(a * v_par.w, 0.0, 1.0);
 }

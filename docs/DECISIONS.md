@@ -4,6 +4,7 @@ updated: 2026-12-22
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-22 · K83: Helligkeit zentral geregelt, „Glutkern“ ersetzt.** Alles Leuchtende läuft durch einen Faktor im Effektbaukasten; keine weißen Kerne und (außer Spiegelstrahl) keine Linien. Wald und Burg dunkler, Tempel bleibt. Grund: Nutzer 22.12. (Seidenkönigin im Kampf kaum zu sehen).
 - **2026-12-22 · Zwei Samurai-Pakete für Claude Code (Nutzer).** Arcade und Diorama als getrennte, animierte Sprites für den vorhandenen Godot-Figurenlader ausarbeiten. Hieb 5 hat eigene Bilder. Keine Auswahl des Produktionsstils, kein Einbau oder Eingriff in die Trefferregeln. [[Roadmap & Vertical Slice]] 2a.
 
 - **2026-12-22 · Samurai-Stilvergleich (Nutzer).** Wegen der schwer einschätzbaren Trefferfläche dieselbe Figur in fünf unterschiedlichen Spielstilen und mehreren Größen im echten Godot-Tempel zeigen. Der Versuch ändert keine Kollisionswerte und legt den Stil des Spiels nicht fest. Siehe [[Visuelles Leitbild & Animation]] 4.6.

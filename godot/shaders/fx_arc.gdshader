@@ -37,6 +37,6 @@ void fragment() {
 	float tip = anim.w > 0.5
 		? 1.0 - smoothstep(0.0, 1.0, abs(UV.y - 0.5) * 2.0 - to_head * 6.0)
 		: smoothstep(0.0, 0.16, to_head);
-	ALBEDO = tint.rgb * t.rgb;
+	ALBEDO = tint.rgb * t.rgb * 0.75;
 	ALPHA = clamp(t.a * inside * tip * anim.y * (0.8 + 0.4 * n), 0.0, 1.0) * tint.a;
 }

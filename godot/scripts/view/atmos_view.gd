@@ -9,13 +9,13 @@ const MOTE_UNIT := 2.6            # units of the quad of one world pixel: a soft
 const POOLS := 12                 # lights for the pools of the shafts in and around the picture
 const POOL_H := 92.0              # units over the ground: the light falls softly from above
 const POOL_REACH := 1.4           # its reach to the radius of the pool of the template
-const POOL_ENERGY := 5.6          # energy for strength 1 (the template's fire bowl, .95 at radius 300, is 7 at 11 m)
+const POOL_ENERGY := 3.0          # energy for strength 1 (the template's fire bowl, .95 at radius 300, is 7 at 11 m)
 const FLY_REACH := 1.6
 const FLY_SIZE := 1.5             # the quad of a firefly to its two world pixels: a small core in a soft halo
 ## By day the lights of the air add little: the template's light map bends softly above .7, so over the bright
 ## ground of the castle a pool or a firefly hardly shows; Godot adds its lights on top, so they are weaker there.
 const DAY_LIGHT := 0.35
-const FLY_ENERGY := 2.4
+const FLY_ENERGY := 1.4
 
 var sim: Sim
 var atmos := Atmos.new()

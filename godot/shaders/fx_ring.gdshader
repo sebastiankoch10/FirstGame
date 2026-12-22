@@ -11,6 +11,6 @@ void fragment() {
 	float line = smoothstep(ring.y, 0.0, abs(d));
 	float wake = smoothstep(-ring.w, 0.0, d) * step(d, 0.0) * 0.35;
 	float n = texture(noise_tex, vec2(atan(c.y, c.x) * 0.6, r * 2.0 - TIME * 0.6)).r;
-	ALBEDO = tint.rgb;
+	ALBEDO = tint.rgb * 0.65;
 	ALPHA = clamp((line + wake * (0.5 + n)) * ring.z, 0.0, 1.0) * tint.a;
 }

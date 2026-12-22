@@ -12,9 +12,9 @@ uniform vec2 origin = vec2(80.0, 145.0);
 uniform vec2 grid = vec2(25.0, 10.0);
 uniform float px_scale = 2.0;      // screen pixels per art pixel at 1080 lines (as figure.gdshader)
 uniform float pull = 0.51;         // figure.gdshader pulls 0.5 m toward the camera; this sheet a centimetre more
-uniform vec4 line_color : source_color = vec4(0.62, 0.9, 1.0, 1.0);
-uniform float line_gain = 1.7;        // above the glow threshold: the line shines a little
-uniform float fill = 0.62;         // how strongly the shape covers what stands in front of her
+uniform vec4 line_color : source_color = vec4(0.5, 0.72, 0.9, 1.0);
+uniform float line_gain = 1.2;        // above the glow threshold: the line shines a little
+uniform float fill = 0.35;         // how strongly the shape covers what stands in front of her
 uniform float plain = 1.0;         // 1: one pale colour (the silhouette); 0 would show her own colours, fill 0 the line alone
 uniform float line_px = 1.0;       // width of the line in image pixels: 2 on a painted figure, so it is as wide on the screen
 

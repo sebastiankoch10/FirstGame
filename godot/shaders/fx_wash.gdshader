@@ -19,6 +19,6 @@ void fragment() {
 	float front = smoothstep(wave.y, 0.0, abs(d)) * (0.03 + 1.5 * n2 * n2 * gap) * wave.z;
 	float veil = smoothstep(0.04, -0.06, d) * (0.1 + 0.9 * n2 * n2) * wave.w;
 	float inside = smoothstep(1.0, 0.82, r);
-	ALBEDO = tint.rgb;
+	ALBEDO = tint.rgb * 0.6;
 	ALPHA = clamp(front + veil, 0.0, 1.0) * tint.a * inside;
 }

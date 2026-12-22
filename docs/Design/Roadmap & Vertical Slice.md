@@ -387,6 +387,15 @@ Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]
 ### K83 Licht, Bossangriffe, Aussehen aller Fähigkeiten (Nutzer 22.12.2026, Folgeauftrag, direkt nach K82, ohne Halt)
 **Auftrag (Nutzer 22.12.2026, vollständig):** Alles baut Claude, kein Codex. Vor dem Bau steht hier ein kurzer Plan mit Kollisionen und Empfehlungen; danach wird ohne Halt gebaut, am Ende Aufnahmen aus Godot.
 
+**Plan (Claude 22.12.2026, ohne Halt):**
+| Teil | Vorgehen |
+|---|---|
+| B1 Licht | Ein zentraler Regler für alles Leuchtende (Blitze, Glanzpunkte, Ringe, Partikel, Lichtblitze), Nachleuchten sparsamer, Trefferblitz der Bosse schwach; Wald und Burg dunkler mit mehr Kontrast, Tempel bleibt; Bodenleuchten und Fundstücke gedämpft |
+| B3 Aussehen | Formen aus Flächen, Splittern, Rauch, Staub und Trümmern statt Linien und weißer Kerne; Linien nur beim Spiegelstrahl; Grundfähigkeiten ohne Element größer; Muster Glutodem und Bombe. Zuerst die Liste B4, dann alle übrigen |
+| B2 Bosse | Gemeinsame Bausteine: Einschlagsalven (Bild der Bombe), abgewandelte Flächenmuster, Wesen am Rand laden auf und schießen quer |
+
+**Kollisionen und Empfehlungen:** (1) Die Effektsprache „Glutkern“ (20.12., helle heiße Kerne und Linienblitze) widerspricht „keine Linien, keine überstrahlten Kugeln“: ersetzt. (2) „Wucht ohne Fülle“ gilt weiter; Wucht kommt jetzt aus Form, Bewegung, Splittern und Beben statt aus Helligkeit. (3) Die fünf Effektregeln werden nach dem Umbau neu gemessen. (4) Neue Bossangriffe erhöhen die Schwierigkeit; ihr Schaden bleibt im Rahmen der bestehenden Angriffe, mit langer Warnung.
+
 **B1 Licht und Kontrast.** Alles ist viel zu stark überbeleuchtet: Die Seidenkönigin sieht man im Kampf kaum, Dinge auf der Karte sind überstrahlt. Grundsätzlich eher düster und mit Kontrast, damit man sieht, wenn zum Beispiel ein Kettenblitz durchfährt. Nicht jedes Level muss düster sein; der Tempel darf hell bleiben.
 
 **B2 Bossangriffe.** Viel mehr Einschläge und Explosionen in der Art der Bombe aus den Fundstücken (deren Effekt gefällt sehr), zum Beispiel Salven, die beim Drachen einschlagen. Mehr Flächenangriffe wie das Schachbrettmuster, aber abgewandelt, nicht immer ein Schachbrett. Die Umgebung spielt mit: Wesen am Rand des Kampfplatzes laden sich sichtbar auf und schießen dann über das ganze Feld, je nachdem, wo sie stehen; man muss auf die Umgebung achten.

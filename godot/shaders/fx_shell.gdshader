@@ -25,6 +25,6 @@ void fragment() {
 	float cracks = smoothstep(0.5, 0.56, n) * smoothstep(0.64, 0.56, n) * (1.0 - r * r);
 	float body = rim * (0.45 + 0.55 * up) + cracks * 0.5 + (1.0 - r) * 0.05;
 	float a = rim * up * (0.08 + 0.2 * state.x) + facet * 0.16 * state.x + state.y * body;
-	ALBEDO = tint.rgb * (1.0 + state.y * 1.4);
+	ALBEDO = tint.rgb * (0.7 + state.y * 0.8);
 	ALPHA = clamp(a, 0.0, 1.0) * tint.a * step(r, 1.0);
 }

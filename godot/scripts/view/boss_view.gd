@@ -56,6 +56,7 @@ const MINI_RUNE := {"sentinel": Color(0.45, 1.0, 0.92), "warden": Color(0.78, 0.
 const THREAD_H := 14.0            # a thread hangs at the height of her knees (art pixels)
 const COCOON_H := 56.0            # the middle of a hanging cocoon over the ground: its tip just above the threads it holds
 const PART_HALF := 38.0           # the painted cocoon reaches 38 art pixels above and below its middle
+const BOSS_FLASH := 0.3           # hit flash of a boss: struck all the time it would stay white
 const COURT_FLASH := 0.45         # strength of the hit flash of a court boss
 const BETWEEN := 0.09             # COURT_BETWEEN: a painted transition shows this long after a change of pose
 const HOVER := {"glass": 14.0, "grave": 10.0, "ash": 6.0, "masks": 6.0}   # a court boss that floats: art pixels over its shadow (court_draw_actor), it bobs 4 more
@@ -333,7 +334,7 @@ func _boss(b: Dictionary) -> void:
 	var fig := _figure(def.id)
 	var flash := 0.0
 	if i >= 0:
-		flash = H.flash[i] * H.flash[i]
+		flash = H.flash[i] * H.flash[i] * BOSS_FLASH
 	var at := Vector2(b["x"], b["y"])
 	var flip := float(b["facing"]) < 0.0
 	var pose := 0
@@ -366,7 +367,7 @@ func _mini(b: Dictionary) -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	var fig := _figure(def.id)
-	var flash := H.flash[i] * H.flash[i] if i >= 0 else 0.0
+	var flash := H.flash[i] * H.flash[i] * BOSS_FLASH if i >= 0 else 0.0
 	var st: String = b["state"]
 	var frame := 0
 	if st == "windup" or (st == "active" and b["cast_key"] != "charge"):
@@ -425,7 +426,7 @@ func _pose8(b: Dictionary, fig: FigureBatch, flash: float, dir: float = -1.0, tw
 		action = "cast" if twin else ("spore" if spore else "slam")
 		frame = clampi(int(float(b["state_age"]) * 6.0), 0, 3)
 		once = true
-	elif flash > 0.2:
+	elif flash > 0.2 * BOSS_FLASH:
 		action = "hurt"
 		frame = 0
 		once = true
@@ -460,7 +461,7 @@ func _twins(b: Dictionary) -> void:
 	var H := sim.horde
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
-	var flash := H.flash[i] * H.flash[i] if i >= 0 else 0.0
+	var flash := H.flash[i] * H.flash[i] * BOSS_FLASH if i >= 0 else 0.0
 	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
 	var clock: float = b["clock"]
 	for w in 2:

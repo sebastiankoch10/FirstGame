@@ -13,6 +13,6 @@ void vertex() {
 }
 void fragment() {
 	vec4 t = texture(tex, turn ? UV.yx : UV);
-	ALBEDO = COLOR.rgb * t.rgb * intensity;
+	ALBEDO = COLOR.rgb * t.rgb * intensity * 0.55;
 	ALPHA = t.a * COLOR.a;
 }

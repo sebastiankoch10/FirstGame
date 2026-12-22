@@ -30,6 +30,8 @@ var _ring_next := 0
 var _bolt_next := 0
 var _wash_next := 0
 
+const FLASH_K := 0.4            # light of a flash on the world (user 22.12.2026: far too bright)
+const GLOW_CAP := 2.4
 var tracing := false            # measuring the five rules (events_log): which parts of the kit an event calls
 var trace := {}
 
@@ -297,12 +299,23 @@ func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, ho
 	if tracing:
 		trace["flash"] = trace.get("flash", 0) + 1
 	var L: Dictionary = lights[_light_next]
-	_light_next = (_light_next + 1) % lights.size()
+	var near := {}
+	for other in lights:                 # lights at one spot do not add up: the stronger one takes it
+		var n: OmniLight3D = other["n"]
+		if n.visible and n.position.distance_squared_to(pos) < 2.3:
+			near = other
+			break
+	if near.is_empty():
+		_light_next = (_light_next + 1) % lights.size()
+	else:
+		if (near["n"] as OmniLight3D).light_energy > energy * Settings.flash_k() * FLASH_K:
+			return
+		L = near
 	var l: OmniLight3D = L["n"]
 	l.position = pos
 	l.light_color = col
 	l.omni_range = reach
-	energy *= Settings.flash_k()      # Lichtblitze: Reduziert keeps 35 %
+	energy *= Settings.flash_k() * FLASH_K      # Lichtblitze: Reduziert keeps 35 %
 	l.light_energy = energy
 	l.visible = true
 	L["t"] = 0.0
@@ -311,10 +324,20 @@ func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, ho
 	L["hold"] = hold
 
 func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float) -> void:
+	hdr = minf(hdr, GLOW_CAP)          # no point of light burns out into a white ball (user 22.12.2026)
 	if tracing:
 		trace["glow"] = trace.get("glow", 0) + 1
 	var g: Dictionary = glows[_glow_next]
-	_glow_next = (_glow_next + 1) % glows.size()
+	var near := {}
+	for other in glows:                  # nor do points of light: a second one at the same spot takes the first
+		var m: MeshInstance3D = other["n"]
+		if m.visible and m.position.distance_squared_to(pos) < 0.6:
+			near = other
+			break
+	if near.is_empty():
+		_glow_next = (_glow_next + 1) % glows.size()
+	else:
+		g = near
 	g["t"] = 0.0
 	g["dur"] = dur
 	g["s0"] = s0
