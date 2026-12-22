@@ -4,6 +4,8 @@ updated: 2026-12-22
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-22 · Zwei Samurai-Pakete für Claude Code (Nutzer).** Arcade und Diorama als getrennte, animierte Sprites für den vorhandenen Godot-Figurenlader ausarbeiten. Hieb 5 hat eigene Bilder. Keine Auswahl des Produktionsstils, kein Einbau oder Eingriff in die Trefferregeln. [[Roadmap & Vertical Slice]] 2a.
+
 - **2026-12-22 · Samurai-Stilvergleich (Nutzer).** Wegen der schwer einschätzbaren Trefferfläche dieselbe Figur in fünf unterschiedlichen Spielstilen und mehreren Größen im echten Godot-Tempel zeigen. Der Versuch ändert keine Kollisionswerte und legt den Stil des Spiels nicht fest. Siehe [[Visuelles Leitbild & Animation]] 4.6.
 
 - **2026-12-22 · K82: eigene Faktoren je Fähigkeit und Rang in Godot.** Die Vorlage bleibt Grundlage, `tests/tools/godot/ability_tune.json` legt Faktoren darüber (Rang 1–2 gemeinsam, 3–4 und 7–8 dazwischen). Ziel je Rang: die Mitte der Messung (`balance.py`), Kontrolle und Heilung mit den Abzügen vom 16.12. Die Regelprüfungen rechnen ohne die Faktoren (`AbilityData.bare`), ein eigener Test prüft, dass sie im Spiel wirken.

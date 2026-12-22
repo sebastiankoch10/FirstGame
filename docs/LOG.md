@@ -4,9 +4,12 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Codex · Zwei animierte Samurai für Claude Code
+- `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` mit `arcade/`, `diorama/`, `quelle/`, Tempelaufnahmen, `animation.html`, `index.html` und `README.md`. Je 24 Aktionen in acht Richtungen. [[Visuelles Leitbild & Animation]], [[Roadmap & Vertical Slice]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
+- Godot-Render, Import, Figurenlader und Abgleich mit der Vorschau PASS. Nach visueller Zweitprüfung Zopf bei der Rolle und Klingenrücken nachgearbeitet. Spielintegration und Spieltest NOT RUN.
+
 ### 2026-12-22 · Codex · Samurai im Tempel vergleichen
-- `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` mit fünf Stilproben, bestehender Figur, Godot-Aufnahmen und `index.html`. Größen von 100 bis 164 px und zuschaltbare Trefferpunkte. [[Visuelles Leitbild & Animation]] 4.6, [[DECISIONS]], [[HANDOFF]].
-- Godot-Aufnahmen mit 25 Größen- und Stilkombinationen sowie Browseransicht PASS. Spiel und Balancing unverändert.
+- `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` mit fünf Stilproben und heutiger Referenz in `index.html`. Godot-Aufnahmen von 100 bis 164 px und Browseransicht mit Trefferpunkten PASS. [[Visuelles Leitbild & Animation]] 4.6, [[DECISIONS]], [[HANDOFF]].
 
 ### 2026-12-22 · Claude · K81: Symbole der Talente und der Ausrüstung neu
 - Stil „Leuchtlinien“: `tests/tools/godot/icons/motifs_items.py`, `build_icons.py`; `godot/assets/ui/tal_*`, `eqi_*` ersetzt, `eq_icons_*` entfernt; `gear_window.gd`, `gear_view.gd`, `buffs.gd`, `talent_window.gd` (Mindestgröße der großen Knoten); `import_assets.py` ohne diese Bilder; Tests in `ability_tests.gd`, `buff_tests.gd`.

@@ -5,7 +5,7 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 22.12.2026** · Branch `entwicklung` · Samurai-Stilvergleich mit fünf Entwürfen und heutiger Referenz in `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/index.html`. Tasten 0–5, Pfeile für die Höhe, H für Bodenpunkt, Körperradius und Geschosskern. Spielstand K81 von Claude bis auf Teil 2a gebaut, K82 in Arbeit, danach K83 laut [[Roadmap & Vertical Slice]]. Keine persönliche Abnahme.
+**Zuletzt dran: Codex, 22.12.2026** · Branch `entwicklung` · Die Samurai-Alternativen Arcade und Diorama liegen für Claude Code in `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/`. `README.md` für den Einbau, `animation.html` für den direkten Vergleich, `index.html` für fünf Stilproben und Trefferpunkte. Je 24 Aktionen, acht Richtungen, 1.280 Bilder. Render-, Import-, Figurenlader- und Browserprüfung PASS. Spiel unverändert, Spieltest und Auswahl offen. Vor Teil 2a [[Roadmap & Vertical Slice]] beachten. K82/K83 laufen separat bei Claude.
 
 ## Modellregel K81 (Nutzer 21.12.2026 abends, ersetzt den Fable-Test)
 - **Alles auf Opus 5.5**, auch der Entwurf des Talentnetzes. Keine STOPP-Zeile, kein Modellwechsel, keine Nutzungswerte.
