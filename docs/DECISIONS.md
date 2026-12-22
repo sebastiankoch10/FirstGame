@@ -4,6 +4,8 @@ updated: 2026-12-22
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-22 · Samurai-Stilvergleich (Nutzer).** Wegen der schwer einschätzbaren Trefferfläche dieselbe Figur in fünf unterschiedlichen Spielstilen und mehreren Größen im echten Godot-Tempel zeigen. Der Versuch ändert keine Kollisionswerte und legt den Stil des Spiels nicht fest. Siehe [[Visuelles Leitbild & Animation]] 4.6.
+
 - **2026-12-22 · K82: eigene Faktoren je Fähigkeit und Rang in Godot.** Die Vorlage bleibt Grundlage, `tests/tools/godot/ability_tune.json` legt Faktoren darüber (Rang 1–2 gemeinsam, 3–4 und 7–8 dazwischen). Ziel je Rang: die Mitte der Messung (`balance.py`), Kontrolle und Heilung mit den Abzügen vom 16.12. Die Regelprüfungen rechnen ohne die Faktoren (`AbilityData.bare`), ein eigener Test prüft, dass sie im Spiel wirken.
 - **2026-12-22 · K82: niemand wird dauerhaft festgehalten.** Nach mindestens 0,6 s Halt ist ein Gegner 3,5 s frei von Halten, kein Halt dauert länger als 3 s; der Stoß der Waffe und die perfekte Abwehr wirken immer, Bosse sind nicht betroffen. Grund: mehrere Fähigkeiten hielten die Horde sonst so fest, dass niemand mehr ankam.
 - **2026-12-22 · K82: Heilung als sechste passive Form.** Erneuerung (301) ohne Element; Phoenixfeder, Eisherz, Herzschlag, Aufwind, Heilquelle, Lichtsamen, Seelenmahl als Fassungen. Beim ersten Stufenaufstieg liegt immer eine Heilung im Angebot (Nutzer: Heilung „von Anfang an verlässlicher“; strenger als die zuvor genannten „ersten drei Aufstiege“, weil erst das sie verlässlich macht).

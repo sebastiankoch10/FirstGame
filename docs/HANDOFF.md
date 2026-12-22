@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-22
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 22.12.2026** · Branch `entwicklung` · K81 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Paket 1, 2, 3 und 4 gebaut (nur Teil 2a zurückgestellt), Paket 5, 6 und 7 ganz gebaut (Paket 7: Musik, Lasttest, Messung der fünf Regeln, Zahlenvergleich, Feinschliff, Aufräumen). Damit ist K81 bis auf Teil 2a gebaut, nichts abgenommen. Nicht gepusht. Zuletzt (22.12. nachmittags): Film der zehn aktiven Grundformen gezeigt (Nutzer: „gefällt mir ganz gut alles“); danach **alle 123 Symbole der Fähigkeiten neu** im Stil A „Leuchtlinien“ (Wahl des Nutzers; `tests/tools/godot/icons/build_icons.py`), gebaut, noch nicht abgenommen; danach Pause, Reiter Zauber, „Elemente und Reaktionen“ nur noch mit den aktiven Zaubern, Fusionen nach ihren beiden Zaubern benannt und **als ein gemeinsamer Zauber** gebaut (`Reactions.joint_step`; Ränge erst mit vollem Build); Symbole der Talente und der Ausrüstung im selben Stil; alles noch nicht abgenommen.
+**Zuletzt dran: Codex, 22.12.2026** · Branch `entwicklung` · Samurai-Stilvergleich mit fünf Entwürfen und heutiger Referenz in `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/index.html`. Tasten 0–5, Pfeile für die Höhe, H für Bodenpunkt, Körperradius und Geschosskern. Spielstand K81 von Claude bis auf Teil 2a gebaut, K82 in Arbeit, danach K83 laut [[Roadmap & Vertical Slice]]. Keine persönliche Abnahme.
 
 ## Modellregel K81 (Nutzer 21.12.2026 abends, ersetzt den Fable-Test)
 - **Alles auf Opus 5.5**, auch der Entwurf des Talentnetzes. Keine STOPP-Zeile, kein Modellwechsel, keine Nutzungswerte.
@@ -30,7 +30,7 @@ agent: Claude
 - Nur auf ausdrücklichen Auftrag. Behält ihre Symbole der Fähigkeiten (K78 Teil 4 ist mit den neuen Symbolen in Godot erledigt). Die Vorlage zeigt für Hieb 4–9 noch die zweite Samurai ([[Bugs & Ideen]]).
 
 ## Push und fremde Änderungen
-- Nicht pushen, bis der Nutzer es sagt. Nicht mitcommitten: `objects/ObjectSpawner/Step_0.gml`, `QA/data/*.json`, `tests/reports/*.json`, `.cache/`, unversionierte Ordner unter `FirstGame_ArtPack/`, `tests/tools/art/build_guardian_poses.py`.
+- Push nach bestandenen Prüfungen gemäß AGENTS und [[Roadmap & Vertical Slice]] „Dauerauftrag“ (22.12.). Laufende Änderungen an Godot, GameMaker, QA, Testberichten und fremden ArtPack-Ordnern getrennt halten.
 
 ## Offen: Entscheidungen nur des Nutzers
 - Abnahme im Spiel: Paket 1 bis 4 (alle Bosse und Minibosse, Arkanistin, Ausrüstung, Kontostufe, Talentnetz, Elementarkonto), Paket 5 Teil 1 (vier Welten), Teil 2 (Weltverlauf, Nebel als eigene weiche Lösung statt der Pixelbänke der Vorlage) Teil 3 (Fundorte und Laufziele), Teil 4 (Karte und Minikarte), Teil 5 (erzeugte Karten und Etagen) und Teil 6 (Wetter und Luft); Paket 6 Teil 1 (Titel und Spielstände) Teil 2 (Einstellungen; Anzeige beginnt im Vollbild statt im Fenster der Vorlage) Teil 3a (Pause mit Reitern), 3b (Schadensmesser), 3c (Buffs), 4 (Lauf fortsetzen), 5a (Testmodus), 5b (Testraum: Puppe als Bosskörper, Waldfee, Schlange, Irrwisch entfallen) und 6 (Review-Center; ein Urteil gilt in beiden Fassungen); Paket 7 Teil 1 (Musik anhören: Pegel, Überblendungen, Bossthemen); fünf Regeln: Effekte nachbessern oder Richtwerte an ein abgenommenes Muster anpassen.
