@@ -77,6 +77,26 @@ func test_tune() -> void:
 		and int(Bosses.test_preset(10.0)["level"]) == 36, "%f" % scaled["hp"])
 	check("tune: the damage in play is the template's times the factor of the rank", f < 0.9 and near(v["damage"], maxf(1.0, round(plain["damage"] * f)), 1.0),
 		"factor %f, %f of %f" % [f, v["damage"], plain["damage"]])
+	# the onslaught beside a main boss's script (K83 B2): salvos, patterns and watchers; none with the template numbers
+	var was_bare := AbilityData.bare
+	for bare in [false, true]:
+		AbilityData.bare = bare
+		var s := Sim.new(Campaign.DEFAULT, 3)
+		s.bosses.on = true
+		s.test_no_death = true
+		var b: Dictionary = s.bosses.start_test(s, "silk", 3)
+		var seen := {}
+		for i in 60 * 40:
+			b["phase"] = 4
+			s.step({})
+			for h in s.hazards.list:
+				if String(h["kind"]).begins_with("ons_"):
+					seen[h["kind"]] = true
+		if bare:
+			check("onslaught: none with the template numbers", seen.is_empty(), str(seen.keys()))
+		else:
+			check("onslaught: impacts, patterns and watchers at the edge", seen.has("ons_blast") and seen.has("ons_zone") and seen.has("ons_lane"), str(seen.keys()))
+	AbilityData.bare = was_bare
 
 ## A file of tests (tests/<name>_tests.gd); one that does not load (a parse error) is a FAIL, not the end of the run.
 func suite(name: String) -> void:

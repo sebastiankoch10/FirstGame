@@ -242,6 +242,8 @@ func handle(e: Dictionary) -> bool:
 		return false
 	var S := look(e["el"])
 	var on := fx.enabled
+	var calm: bool = e.get("form", "") == "welle" and int(e["el"]) == 2      # Donnerschritt (user 22.12.: too much shaking)
+	var shaken := fx.rig.trauma
 	if on and bodies.event(e, S):
 		on = false                  # its bodies show it; only sound and camera follow below
 	match t:
@@ -426,6 +428,8 @@ func handle(e: Dictionary) -> bool:
 				var p := _at(e["x"], e["y"], 24.0)
 				fx.burst(S["grain"], p, 0.2)
 				fx.glow(p, S["hot"], 4.0, 0.2, 0.55, 0.07)
+	if calm:
+		fx.rig.trauma = minf(fx.rig.trauma, maxf(shaken, 0.2))
 	return true
 
 ## Reactions (scripts/reactions): the ignition bursts out of the body in the colour of its state, the reaction itself
@@ -625,9 +629,12 @@ func _chain(e: Dictionary, S: Dictionary) -> void:
 		var length := from.distance_to(to)
 		var delay := k * gap
 		var first := k == 0
-		fx.bolt(from, to, body, 2.4 if first else 1.8, 0.2 if first else 0.15, clampf(length * 0.11, 0.1, 0.5), 0.16, delay)
-		if first:
-			fx.bolt(from, to, body, 1.0, 0.12, clampf(length * 0.2, 0.2, 0.8), 0.12, delay, 30.0)       # a fainter second line beside it
+		if int(S["el"]) != 2:
+			bodies.dart(S, from, to, delay)        # lines only for lightning (user 22.12.2026)
+		else:
+			fx.bolt(from, to, body, 2.4 if first else 1.8, 0.2 if first else 0.15, clampf(length * 0.11, 0.1, 0.5), 0.16, delay)
+			if first:
+				fx.bolt(from, to, body, 1.0, 0.12, clampf(length * 0.2, 0.2, 0.8), 0.12, delay, 30.0)       # a fainter second line beside it
 		_after(delay, _strike.bind(S, p, k, big and first))
 		from = to
 	# the big step: a strike also leaps to the enemies around its target, as short thin forks
@@ -636,7 +643,10 @@ func _chain(e: Dictionary, S: Dictionary) -> void:
 		if k < n:
 			var a := _at(pts[k].x, pts[k].y, CHEST_H)
 			var b := _at(fk.y, fk.z, 14.0)
-			fx.bolt(a, b, body, 1.2, 0.09, clampf(a.distance_to(b) * 0.16, 0.06, 0.25), 0.12, k * gap, 30.0)
+			if int(S["el"]) != 2:
+				bodies.dart(S, a, b, k * gap)
+			else:
+				fx.bolt(a, b, body, 1.2, 0.09, clampf(a.distance_to(b) * 0.16, 0.06, 0.25), 0.12, k * gap, 30.0)
 
 func _strike(S: Dictionary, p: Vector2, k: int, big: bool) -> void:
 	var at := _at(p.x, p.y, CHEST_H)
@@ -707,7 +717,10 @@ func _spark(e: Dictionary, S: Dictionary) -> void:
 	for k in pts.size():
 		var p: Vector2 = pts[k]
 		var to := _at(p.x, p.y, 14.0)
-		fx.bolt(from, to, S["body"], 1.5, 0.13, clampf(from.distance_to(to) * 0.12, 0.08, 0.35), 0.18, k * gap, 26.0)
+		if int(S["el"]) != 2:
+			bodies.dart(S, from, to, k * gap)
+		else:
+			fx.bolt(from, to, S["body"], 1.5, 0.13, clampf(from.distance_to(to) * 0.12, 0.08, 0.35), 0.18, k * gap, 26.0)
 		_after(k * gap, _spark_hit.bind(S, p, k))
 		from = to
 
@@ -983,6 +996,8 @@ func frame(dt: float) -> void:
 		i -= 1
 	aura_pulse = maxf(0.0, aura_pulse - dt)
 	bodies.update(dt)
+	bodies.shield(sim.abilities.of_form("schild"))
+	bodies.companion(sim.abilities.of_form("begleiter"), dt)
 	_things()
 	_moth(dt)
 	_shell()
@@ -1017,19 +1032,25 @@ func _things() -> void:
 
 ## Puts the shared nodes of a thing out and back into their pool.
 func _off(b: Dictionary) -> void:
-			for k in ["light", "glow", "halo", "plane", "ball", "left", "right"]:
-				if b.has(k):
-					b[k].visible = false
-			if b.has("wake"):
-				b["wake"].emitting = false
-			for n in b.get("strips", []) + b.get("dots", []):
-				n.visible = false
-			(_shot_pool[b["pool"]] as Array).append(b)
+	if b.has("extra"):
+		bodies.release(b["extra"])
+		b.erase("extra")
+	for k in ["light", "glow", "halo", "plane", "ball", "left", "right"]:
+		if b.has(k):
+			b[k].visible = false
+	if b.has("wake"):
+		b["wake"].emitting = false
+	for n in b.get("strips", []) + b.get("dots", []):
+		n.visible = false
+	(_shot_pool[b["pool"]] as Array).append(b)
 
 func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary, kind: String = "") -> void:
 	var lk: String = t.get("look", "shot")
+	var extra := {}              # bodies that stand beside the shared picture (flames on a field, say)
 	if kind != "":
-		var st: Dictionary = shots[id]["body"] if shots.has(id) and shots[id].has("body") else bodies.new_state()
+		var st: Dictionary = bodies.new_state()
+		if shots.has(id):
+			st = shots[id].get("body", shots[id].get("extra", st))
 		if bodies.show(kind, S, st, t):
 			seen[id] = true
 			if not (shots.has(id) and shots[id].has("body")):
@@ -1037,8 +1058,11 @@ func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary, kind: Str
 					_off(shots[id])
 				shots[id] = {"body": st}
 			return
-		bodies.release(st)
+		if not (st["nodes"].is_empty() and st["own"].is_empty()):
+			extra = st
 	if lk == "":
+		if not extra.is_empty():
+			bodies.release(extra)
 		return
 	seen[id] = true
 	# a thing may change its picture (a flying bud becomes a field): the old nodes go back first
@@ -1052,6 +1076,8 @@ func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary, kind: Str
 		shots[id] = _set_new(lk, S)
 		shots[id]["lk"] = lk
 	var b: Dictionary = shots[id]
+	if not extra.is_empty():
+		b["extra"] = extra
 	match lk:
 		"field":
 			_field(b, S, t)
@@ -1429,7 +1455,7 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			fx.add_child(l)
 			b["light"] = l
 			var g := fx.new_glow()
-			g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
+			g.set_instance_shader_parameter("tint", Color(core.r * 1.5, core.g * 1.5, core.b * 1.5, 1.0))
 			b["glow"] = g
 		"links", "spokes", "ring", "front":
 			var strip: Mesh = (fx.bolts[0]["n"] as MeshInstance3D).mesh
@@ -1454,7 +1480,7 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			var list: Array = []
 			for i in int(AbilityData.cfg("nova")["halo_cap"]):
 				var g := fx.new_glow()
-				g.set_instance_shader_parameter("tint", Color(core.r * 5.0, core.g * 5.0, core.b * 5.0, 1.0))
+				g.set_instance_shader_parameter("tint", Color(core.r * 1.5, core.g * 1.5, core.b * 1.5, 1.0))
 				list.append(g)
 			b["dots"] = list
 			var l := OmniLight3D.new()
@@ -1559,9 +1585,9 @@ func _moth(dt: float) -> void:
 	moth_light.position = body + Vector3(0, 0.1, 0)
 	moth_light.light_energy = (2.3 if sitting else 1.5) * flick
 	moth_light.omni_range = 3.6 if sitting else 2.4
-	moth_glow.visible = on
+	moth_glow.visible = on and el != 2 and el != 3 and el != 5       # those three are bodies
 	moth_glow.position = body
-	var gs := (0.42 if sitting else 0.36) * flick
+	var gs := (0.3 if sitting else 0.2) * flick
 	moth_glow.scale = Vector3(gs, gs, gs)
 	var main: Color = S["main"]
 	moth_glow.set_instance_shader_parameter("tint", Color(main.r * 1.1, main.g * 1.1, main.b * 1.1, 1.0))

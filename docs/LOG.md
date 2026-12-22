@@ -7,6 +7,9 @@ updated: 2026-12-22
 ### 22.12.2026 · Claude · K83 B2 Bossangriffe (Godot)
 Jeder Hauptboss bringt zusätzlich Einschlagsalven (Bild der Bombe), fünf wechselnde Flächenmuster und Wesen am Rand, die aufladen und quer schießen. Flammen und Schleier gedämpft. `godot/scripts/sim/bosses/boss_onslaught.gd` (neu), `bosses.gd`, `view/boss_view.gd`, `fx/fx.gd`, Shader.
 
+### 23.12.2026 · Claude · K83 B3 Fähigkeiten an der Form erkennbar (Godot)
+- Eigene 3D-Körper je Form und Element (`godot/scripts/fx/fx_shapes.gd`, `fx_bodies.gd`, zwei Shader), Linien nur noch bei Blitz und Spiegelstrahl, keine weißen Kugeln am Boden, Donnerschritt wackelt kaum noch. Godot-Tests 1841 PASS; Stichproben als Kontaktbögen angesehen, nicht abgenommen.
+
 ### 22.12.2026 · Claude · K84 (Samurai-Stilprobe Arcade/Diorama) ans Ende des Dauerauftrags eingetragen
 - docs: Roadmap, DECISIONS, Bugs & Ideen, HANDOFF. Noch nichts gebaut.
 

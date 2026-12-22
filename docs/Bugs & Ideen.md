@@ -6,6 +6,7 @@ updated: 2026-12-22
 
 - **Dauerauftrag des Nutzers vom 22.12.2026 (läuft):** alle offenen Punkte nacheinander abarbeiten, Reihenfolge in [[Roadmap & Vertical Slice]] „Dauerauftrag“.
 
+- **K83 B3, offen (23.12.2026):** (1) Abnahme im Spiel durch den Nutzer. (2) Nur Stichproben angesehen (etwa 50 von rund 100 Fähigkeiten); Reaktionen, Fusionen und die Zauber der Arkanistin zeigen weiter die gemeinsame Sprache aus Licht und Partikeln. (3) Schwächer als der Rest: Nova der Frost- und Lichtfähigkeiten hat noch ein weiches Bodenleuchten, Moosgolem liest sich als Steinhaufen, die Winterwölfe als Gruppe schwer einzeln. (4) Die fünf Effektregeln sind nach dem Umbau nicht neu gemessen (kommt mit B5). (5) Kein Zündschnur-Geräusch bei der Lunte (Ton noch offen).
 - **K84 Samurai-Stilprobe (Nutzer 22.12.2026, wartet hinter allem anderen):** Arcade und Diorama spielbar in Godot, siehe [[Roadmap & Vertical Slice]] „K84“.
 - **K82/K83 Aufträge des Nutzers vom 22.12.2026 (in Arbeit, vollständig in [[Roadmap & Vertical Slice]] „K82“ und „K83“):** K82 Fähigkeiten schwächer und Heilung als passive Form, mit Nachtrag: Bosskampf 2 bis 3 Minuten (Seidenkönigin im Testmodus auf Normal fällt zu schnell), Karussell ohne Werfen. K83 danach ohne Halt: Licht düsterer und mit Kontrast (Seidenkönigin und Fundstücke überstrahlt), Bossangriffe mit Einschlägen wie die Bombe und mit der Umgebung, alle Fähigkeiten ohne Linien und überstrahlte Kugeln. **Zu prüfen als mögliche Fehler:** Blitzwiesel und Eisigel sind nicht zu sehen.
 

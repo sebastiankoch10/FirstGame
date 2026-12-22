@@ -23,7 +23,8 @@ void vertex() {
 	float rise = c < 0.68 ? pow(c / 0.68, 1.7) : 1.0 - pow((c - 0.68) / 0.32, 2.0) * 0.55;
 	float ahead = (c - 0.68) * form.y + (c > 0.68 ? (c - 0.68) * form.y * 0.6 : 0.0);
 	float r = arc.x + ahead * (0.4 + 0.6 * ends);
-	float roll = sin(u * 11.0 - TIME * 7.0 * form.w + form.z) * 0.07 * c;
+	float roll = (sin(u * 11.0 - TIME * 7.0 * form.w + form.z) * 0.12 + sin(u * 29.0 + TIME * 4.0 * form.w) * 0.06) * c;
+	r += sin(u * 17.0 - TIME * 5.0 * form.w + form.z) * 0.12 * c;
 	VERTEX = vec3(cos(a) * r, max(0.02, form.x * rise * ends * swell + roll) * arc.w, -sin(a) * r);
 	v_u = u;
 	v_c = c;

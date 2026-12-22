@@ -133,12 +133,128 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 				_put(_one(st, "b", "shard", S), p, yaw(t["dir"]), _size(0.42))
 				return true
 		"schritt":
-			return _schritt(el, S, st, t, lk)
+			if _schritt(el, S, st, t, lk):
+				return true
+		"flaeche":
+			_flaeche(el, S, st, t, lk)
+			if lk == "field":
+				return false       # the ground light of the field stays beneath
+		"begleiter":
+			if lk == "rock":       # Moosgolem
+				var p := _at(t["x"], t["y"], t.get("h", 0.0))
+				var n := _one(st, "b", "golem", S, [Color(0.07, 0.09, 0.04), Color(0.3, 0.33, 0.18), Color(0.62, 0.8, 0.35)])
+				var f := _heading(st, p, 270.0)
+				_put(n, p + Vector3(0, absf(sin(fx.time * 6.0)) * 0.05, 0), along(Vector3(f.x, 0, f.z)), _size(1.25))
+				return true
+			if lk == "shot":       # the second stag or light fairy
+				_beast(el, S, st, "b", _at(t["x"], t["y"], 0.0), t.get("h", 10.0))
+				return true
+	if form == "geschoss" and el == 0 and lk == "field":
+		_flames(S, st, t)
+		return false
+	if lk == "ring" and form != "nova":      # no ring of lines: pieces of the element circle there (the lightning cage is nova's)
+		_orbit(S, st, t)
+		return true
+	if lk == "shot":               # whatever still flew as a ball of light is a piece of its matter
+		var s: float = t.get("s", 1.0)
+		if s <= 0.01:
+			return true
+		var p := _at(t.get("x", 0.0), t.get("y", 0.0), t.get("h", 18.0))
+		var name: String = {0: "tongue", 1: "crystal", 2: "zig", 3: "crescent", 4: "rock", 5: "star", 6: "claw"}.get(el, "shard")
+		var turn := Basis(Vector3.UP, fx.time * 7.0 + float(t["id"])) * Basis(Vector3.RIGHT, 0.6)
+		_put(_one(st, "b", name, S), p, turn, _size(clampf(s, 0.3, 1.8) * 0.5))
+		return true
 	return false
 
+## Crescents of the element that chase each other round a place.
+func _orbit(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
+	var k := float(t.get("fade", 1.0))
+	var r: float = float(t.get("rr", 0.0)) / U.UNITS_PER_M
+	var n := clampi(int(r * 3.0), 4, 14)
+	if k <= 0.05 or r < 0.2:
+		for i in 14:
+			if st["nodes"].has("o%d" % i):
+				(st["nodes"]["o%d" % i] as Node3D).visible = false
+		return
+	for i in n:
+		var a := fx.time * 6.0 + i * TAU / n
+		var p := _at(t["x"], t["y"], 12.0) + Vector3(cos(a) * r, sin(fx.time * 7.0 + i) * 0.14, sin(a) * r * float(t.get("sq", 1.0)))
+		_put(_one(st, "o%d" % i, "crescent", S), p, Basis(Vector3.UP, -a), _size(0.7 * k))
+	_hide(st, "o", n)
+
+## Flames that stand on burning ground and sway.
+func _flames(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
+	var r: float = t.get("r", 30.0)
+	var k: float = t.get("k", 1.0)
+	var n := clampi(int(r / 7.0), 5, 24)
+	for i in n:
+		var a := i * 137.5
+		var rr := r * sqrt((i + 0.5) / n) * 0.92
+		var x: float = t["x"] + U.ldx(rr, a)
+		var y: float = t["y"] + U.ldy(rr, a)
+		var beat := 0.7 + 0.3 * sin(fx.time * 9.0 + i * 2.1)
+		var lean := Vector3(sin(fx.time * 6.0 + i) * 0.3, 1.0, cos(fx.time * 5.0 + i * 1.3) * 0.2)
+		_put(_one(st, "f%d" % i, "tongue", S), _at(x, y, 6.0), along(lean), _size(1.35 * beat * maxf(k, 0.05)))
+
+## The areas of Flaeche: what stands on them.
+func _flaeche(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> void:
+	if t.has("pic") or not t.has("r") or (lk != "field" and lk != "ring"):
+		return
+	var r: float = t["r"]
+	var k: float = maxf(0.05, t.get("k", 1.0))
+	var now: float = fx.time
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
+	var rm := r / U.UNITS_PER_M
+	match el:
+		0:             # Flaechenbrand
+			_flames(S, st, t)
+		4:             # Treibsand: stones that are drawn round and go under
+			for i in 10:
+				var u := fposmod(now * 0.25 + i / 10.0, 1.0)
+				var a := now * 1.6 + i * 2.2 + u * 4.0
+				var rr := rm * (1.0 - u * 0.85)
+				var p := _at(x, y, 4.0) + Vector3(cos(a) * rr, -0.16 * u, sin(a) * rr)
+				_put(_one(st, "c%d" % i, "rock", S), p, Basis(Vector3.UP, a), _size(0.6 * (1.0 - u * 0.7)))
+			if _beat(st, "dust", 0.12):
+				var a := now * 4.0
+				_dust(_at(x, y, 2.0) + Vector3(cos(a), 0, sin(a)) * rm * 0.7, Color(0.55, 0.43, 0.24, 0.55), 1.1, 0.7)
+		6:             # Abgrund: hooks of the dark that reach up out of the depth
+			for i in 11:
+				var a := i * 2.4
+				var rr := rm * sqrt((i + 0.5) / 11.0) * 0.9
+				var rise := absf(sin(now * 2.2 + i * 1.7))
+				var p := _at(x, y, 0.0) + Vector3(cos(a) * rr, rise * 0.45 - 0.05, sin(a) * rr)
+				_put(_one(st, "c%d" % i, "claw", S, [Color(0.02, 0.0, 0.06), Color(0.3, 0.08, 0.55), Color(0.9, 0.65, 1.0)]), p,
+					Basis(Vector3.UP, -a + now) * Basis(Vector3.BACK, PI * 0.5), _size(1.35 * k))
+		2:             # Spannungsfeld: iron posts that stand round the field
+			for i in 6:
+				var a := i * TAU / 6.0
+				var p := _at(x, y, 0.0) + Vector3(cos(a) * rm, 0.0, sin(a) * rm)
+				_put(_one(st, "c%d" % i, "spike", S), p, Basis(Vector3.UP, a), _size(0.8 * k))
+		-1:            # Dornenfeld: thorns stand all over it
+			var n := clampi(int(r / 9.0), 6, 22)
+			for i in n:
+				var a := i * 137.5
+				var rr := r * sqrt((i + 0.5) / n) * 0.9
+				_put(_one(st, "c%d" % i, "spike", S), _at(x + U.ldx(rr, a), y + U.ldy(rr, a), 0.0), Basis(Vector3.UP, i * 1.9), _size(0.42 * k))
+
+## The stag and the light fairy have no pixel figure: they are bodies.
+func _beast(el: int, S: Dictionary, st: Dictionary, key: String, ground: Vector3, lift_px: float) -> void:
+	var f := _heading(st, ground, 270.0)
+	var flat := along(Vector3(f.x, 0, f.z))
+	if el == 3:
+		var n := _one(st, key, "stag", S, [Color(0.06, 0.18, 0.16), Color(0.3, 0.66, 0.55), Color(0.88, 1.0, 0.95)])
+		_put(n, ground, flat, _size(1.25))
+		FxShapes.gallop(n, fx.time * 10.0, 0.35)
+	else:
+		var n := _one(st, key, "bird", S, [Color(0.6, 0.45, 0.15), Color(0.98, 0.86, 0.5), Color(1.0, 1.0, 0.9)])
+		_put(n, ground + Vector3(0, lift_px / U.UNITS_PER_M * 1.6 + 0.6, 0), flat, Vector3(0.7, 0.7, 1.1))
+		FxShapes.flap(n, sin(fx.time * 20.0) * 0.9)
+
 func _geschoss(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var now: float = fx.time
 	var p := _at(x, y, t.get("h", 18.0))
 	var f := _heading(st, p, t.get("dir", 0.0))
@@ -151,11 +267,11 @@ func _geschoss(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String
 			return true
 		0:             # Feuerball: a small world of embers and smoke that turns
 			var turn := Basis(Vector3(0.3, 1.0, 0.2).normalized(), now * 5.0)
-			_put(_one(st, "b", "boulder", S, [Color(0.22, 0.02, 0.0), Color(0.75, 0.16, 0.02), Color(1.0, 0.55, 0.1)]), p, turn, _size(0.52 * s))
+			_put(_one(st, "b", "boulder", S, [Color(0.22, 0.02, 0.0), Color(0.75, 0.16, 0.02), Color(1.0, 0.55, 0.1)]), p, turn, _size(0.8 * s))
 			for i in 3:
 				var a := now * 7.0 + i * TAU / 3.0
 				var off := Vector3(cos(a), sin(a * 0.7) * 0.5, sin(a)) * 0.34 * s
-				_put(_one(st, "o%d" % i, "tongue", S), p + off, along(Vector3(-sin(a), 0.25, cos(a)) * -1.0), _size(0.34 * s))
+				_put(_one(st, "o%d" % i, "tongue", S), p + off * 1.4, along(Vector3(-sin(a), 0.25, cos(a)) * -1.0), _size(0.55 * s))
 			for i in 2:
 				var a := -now * 3.0 + i * PI
 				var m := _own(st, "s%d" % i, func(): return sh.puff(fx.tex["puff"], Color(0.2, 0.06, 0.02, 0.55)))
@@ -201,10 +317,10 @@ func _geschoss(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String
 				_put(_one(st, "o%d" % i, "star", S), p + bob + Vector3(cos(a) * 0.55, sin(a * 2.0) * 0.12, sin(a) * 0.55), Basis(Vector3.RIGHT, 0.7) * Basis(Vector3.UP, a * 2.0), _size(0.2))
 			return true
 		6:             # Seelenfresser: a floating maw that snaps its way through
-			var n := _one(st, "b", "maw", S)
+			var n := _one(st, "b", "maw", S, [Color(0.0, 0.0, 0.01), Color(0.09, 0.02, 0.17), Color(0.85, 0.62, 1.0)])
 			var big := 1.0 + 0.09 * float(t.get("bites", 0))
-			_put(n, p + Vector3(0, 0.2, 0), along(Vector3(f.x, 0.0, f.z)), _size(0.95 * big))
-			FxShapes.gape(n, 0.25 + 0.75 * absf(sin(now * 11.0)))
+			_put(n, p + Vector3(0, 0.25, 0), along(Vector3(f.x, 0.0, f.z)) * Basis(Vector3.RIGHT, 1.15), _size(1.15 * big))
+			FxShapes.gape(n, 0.5 + 0.7 * absf(sin(now * 11.0)))
 			if _beat(st, "trail", 0.06):
 				_dust(p - f * 0.4, Color(0.09, 0.02, 0.14, 0.7), 0.6 * big, 0.55)
 			return true
@@ -230,17 +346,17 @@ func _dust(at: Vector3, col: Color, size: float, life: float) -> void:
 	tw.chain().tween_callback(m.queue_free)
 
 func _faecher(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var now: float = fx.time
 	if lk == "blades":             # Blitzschere: a real pair of scissors of lightning that opens and snaps
 		var aim: float = t["aim"]
 		var reach: float = float(t["len"]) / U.UNITS_PER_M
 		var hand := _at(x + U.ldx(14.0, aim), y + U.ldy(14.0, aim), 24.0)
-		var n := _one(st, "b", "scissors", S)
+		var n := _one(st, "b", "scissors", S, [Color(0.02, 0.04, 0.16), Color(0.14, 0.32, 0.72), Color(0.62, 0.82, 1.0)])
 		var snapped: bool = t.get("snapped", false)
 		var jit := 0.0 if snapped else sin(now * 60.0) * 0.012
-		_put(n, hand + Vector3(0, jit, 0), yaw(aim), Vector3(reach, reach * 0.8, reach))
+		_put(n, hand + Vector3(0, jit, 0), yaw(aim), Vector3(reach * 0.92, reach * 0.3, reach * 0.55))
 		FxShapes.shear(n, deg_to_rad(maxf(2.0, float(t["a"]))))
 		if _beat(st, "zap", 0.07):
 			var a: float = aim + (float(t["a"]) if randf() < 0.5 else -float(t["a"]))
@@ -275,8 +391,8 @@ func _faecher(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String)
 
 ## The chains: what jumps or binds from enemy to enemy.
 func _kette(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var now: float = fx.time
 	if lk == "shot" and (el == -1 or el == 3 or el == 0):
 		var p := _at(x, y, t.get("h", 16.0))
@@ -391,7 +507,7 @@ func _bridge(st: Dictionary, key: String, S: Dictionary, a: Vector2, b: Vector2,
 	var c := mid - n * R * U.UNITS_PER_M
 	m.position = U.to3(c.x, c.y, sim.map.floor_h(mid.x, mid.y))
 	m.set_instance_shader_parameter("arc", Vector4(R, deg_to_rad(face), span / U.UNITS_PER_M * 0.55 / R, k))
-	m.set_instance_shader_parameter("form", Vector4(0.6, 0.85, float(i) * 2.0, 1.0))
+	m.set_instance_shader_parameter("form", Vector4(0.95, 1.25, float(i) * 2.0, 1.6))
 	_wave_paint(m, S)
 
 func _wave_paint(m: MeshInstance3D, S: Dictionary) -> void:
@@ -401,8 +517,8 @@ func _wave_paint(m: MeshInstance3D, S: Dictionary) -> void:
 	m.set_instance_shader_parameter("lite", t[2])
 
 func _regen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var now: float = fx.time
 	var k: float = t.get("k", 1.0)
 	if lk == "rock":               # Geroellhalde
@@ -413,7 +529,7 @@ func _regen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 	if lk == "dots":               # the hail stones, sickles and stars on their way down
 		var P: Array = t.get("show", [])
 		var name := "shard" if el == 1 else ("sword" if el == -1 else ("crescent" if el == 3 else "star"))
-		var size := 0.5 if el == 1 else (1.25 if el == -1 else (0.85 if el == 3 else 0.42))
+		var size := 0.75 if el == 1 else (1.9 if el == -1 else (1.1 if el == 3 else 0.6))
 		for i in mini(P.size(), 40):
 			var q: Vector3 = P[i]
 			var p := _at(q.x, q.y, q.z)
@@ -442,7 +558,7 @@ func _regen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 				var a := now * 2.4 + i * TAU / 5.0
 				_put(_one(st, "o%d" % i, "claw", S), p + Vector3(cos(a) * 1.35, sin(a * 1.5) * 0.25, sin(a) * 1.35), Basis(Vector3.UP, -a - PI * 0.5), _size(0.7))
 		-1:            # falling swords
-			_put(_one(st, "b", "sword", S), p, Basis(Vector3.BACK, -PI * 0.5), _size(1.3))
+			_put(_one(st, "b", "sword", S), p, Basis(Vector3.BACK, -PI * 0.5), _size(1.9))
 		1:
 			_put(_one(st, "b", "shard", S), p, Basis(Vector3.BACK, -PI * 0.5), Vector3(0.6, 0.5, 0.5))
 		4:
@@ -457,15 +573,17 @@ func _cloud(st: Dictionary, at: Vector3, size: float) -> void:
 	var now: float = fx.time
 	var spots := [Vector3(0, 0, 0), Vector3(-0.75, -0.08, 0.1), Vector3(0.78, -0.05, -0.05), Vector3(-0.3, 0.3, -0.1), Vector3(0.36, 0.34, 0.05),
 		Vector3(-1.25, -0.22, -0.05), Vector3(1.3, -0.2, 0.08), Vector3(0.1, -0.12, 0.45)]
-	for i in spots.size():
-		var light := spots[i].y > 0.1
-		var m := _own(st, "c%d" % i, func(): return sh.puff(fx.tex["puff"], Color(0.62, 0.66, 0.78, 0.92) if light else Color(0.24, 0.26, 0.38, 0.95)))
-		m.position = at + spots[i] * size + Vector3(sin(now * 1.3 + i), cos(now * 1.7 + i * 2.0) * 0.5, 0) * 0.07
-		m.scale = _size((1.5 - 0.1 * i) * size)
+	for i in spots.size() * 3:
+		var spot: Vector3 = spots[i % spots.size()]
+		var light: bool = spot.y > 0.1
+		var m := _own(st, "c%d" % i, func(): return sh.puff(fx.tex["puff"], Color(0.66, 0.7, 0.84, 1.0) if light else Color(0.2, 0.22, 0.36, 1.0)))
+		var j := i / spots.size()
+		m.position = at + spot * size + Vector3(sin(now * 1.3 + i), cos(now * 1.7 + i * 2.0) * 0.5 + j * 0.02, j * 0.12) * 0.11
+		m.scale = _size((1.9 - 0.1 * (i % spots.size()) - 0.2 * j) * size)
 
 func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var now: float = fx.time
 	var k := 1.0
 	if t.has("dur") and t.has("age"):
@@ -473,13 +591,18 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 	if el == 0 and lk == "shot":        # Feuerteufel: a whirl of flames, narrow at the foot, wide above
 		var r: float = float(t.get("rr", 24.0)) / U.UNITS_PER_M
 		var foot := _at(x, y, 0.0)
-		for i in 14:
-			var u := i / 13.0
+		for i in 30:
+			var u := i / 29.0
 			var a := now * (13.0 - 5.0 * u) + i * 2.4
-			var rr := r * (0.25 + 0.85 * u) * k
-			_put(_one(st, "f%d" % i, "tongue", S), foot + Vector3(cos(a) * rr, 0.1 + u * 1.9, sin(a) * rr), along(Vector3(sin(a), 0.35, -cos(a))), _size((0.42 + 0.3 * u) * k))
+			var rr := r * (0.1 + 0.6 * u) * k
+			_put(_one(st, "f%d" % i, "tongue", S), foot + Vector3(cos(a) * rr, 0.1 + u * 1.9, sin(a) * rr), along(Vector3(sin(a), 0.35, -cos(a))), _size((0.55 + 0.45 * u) * k))
 		if _beat(st, "smoke", 0.1):
 			_dust(foot + Vector3(0, 2.0, 0), Color(0.14, 0.07, 0.04, 0.5), 0.9, 0.7)
+		return true
+	if lk == "rock":               # Felsenmonde: real boulders
+		var r: float = float(t["r"]) / U.UNITS_PER_M
+		var p := _at(x, y, t.get("h", 0.0)) + Vector3(0, r * 1.2, 0)
+		_put(_one(st, "b", "boulder", S), p, Basis(Vector3(0.6, 1.0, 0.2).normalized(), float(t.get("spin", 0.0)) + now * 2.0), _size(maxf(0.6, r * 3.2) * maxf(float(t.get("k", 1.0)), 0.05)))
 		return true
 	if lk == "spokes":
 		var reach: float = float(t.get("len", 0.0)) / U.UNITS_PER_M
@@ -513,7 +636,7 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 					var a := deg_to_rad(rot) + i * PI
 					var end := at + Vector3(cos(a), 0, -sin(a)) * reach * 0.85
 					var ring := _one(st, "g%d" % i, "ring_handle", S, [Color(0.18, 0.07, 0.02), Color(0.72, 0.38, 0.14), Color(1.0, 0.75, 0.4)])
-					_put(ring, end, Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, now * 18.0), _size(0.85 * k))
+					_put(ring, end, Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, now * 18.0), _size(1.25 * k))
 					_put(_one(st, "k%d" % i, "knot", S), end, Basis(Vector3(1, 1, 1).normalized(), now * 11.0), _size(0.42 * k))
 					for j in 3:
 						var u := (j + 1) / 4.0
@@ -551,8 +674,8 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 	return false
 
 func _nova(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var now: float = fx.time
 	var k: float = float(t.get("fade", 1.0))
 	if t.has("dur") and t.has("age"):
@@ -562,12 +685,12 @@ func _nova(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) ->
 		var rot: float = t.get("rot", 0.0)
 		var n := 0
 		for arm in 4:
-			for j in 6:
-				var u := j / 5.0
-				var a := rot + arm * 90.0 - u * 75.0 + sin(now * 5.0 + j) * 5.0
+			for j in 11:
+				var u := j / 10.0
+				var a := rot + arm * 90.0 - u * 105.0 + sin(now * 5.0 + j) * 4.0
 				var rr := lerpf(20.0, reach, u)
 				var p := _at(x + U.ldx(rr, a), y + U.ldy(rr, a), float(t.get("sh", 8.0)) + sin(now * 8.0 + j * 1.3 + arm) * 4.0)
-				_put(_one(st, "f%d" % n, "tongue", S), p, yaw(a - 90.0) * Basis(Vector3.BACK, 0.35), _size((0.62 - 0.32 * u) * k))
+				_put(_one(st, "f%d" % n, "tongue", S), p, yaw(a - 90.0) * Basis(Vector3.BACK, 0.35), _size((1.2 - 0.55 * u) * k))
 				n += 1
 		return true
 	if el == 3 and lk == "ring":   # Karussell: the wind itself turns in three storeys and pushes outwards
@@ -576,14 +699,17 @@ func _nova(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) ->
 		for tier in 3:
 			var tr := rr * (0.55 + 0.22 * tier)
 			var spin := now * (9.0 - 2.0 * tier) * (-1.0 if tier == 1 else 1.0)
-			for i in 3 + tier:
-				var a := spin + i * TAU / (3 + tier)
+			var many := 4 + tier * 2
+			for i in many:
+				var a := spin + i * TAU / many
 				var p := _at(x, y, 6.0) + Vector3(cos(a) * tr, 0.2 * tier + sin(now * 4.0 + i) * 0.06, sin(a) * tr)
-				_put(_one(st, "w%d" % n, "crescent", S), p, Basis(Vector3.UP, -a), _size((0.75 + 0.2 * tier) * maxf(k, 0.05)))
+				_put(_one(st, "w%d" % n, "crescent", S), p, Basis(Vector3.UP, -a), _size(maxf(0.8, tr * 0.55) * maxf(k, 0.05)))
 				n += 1
 		if _beat(st, "dust", 0.06):
 			var a := now * 9.0
-			_dust(_at(x, y, 3.0) + Vector3(cos(a), 0, sin(a)) * rr, Color(0.78, 0.82, 0.76, 0.34), 0.8, 0.5)
+			for i in 3:
+				var b := a + i * TAU / 3.0
+				_dust(_at(x, y, 3.0) + Vector3(cos(b), 0, sin(b)) * rr * 0.9, Color(0.78, 0.82, 0.76, 0.42), 1.3, 0.55)
 		return true
 	if el == -1 and lk == "ring":  # Klingenkranz
 		var rr: float = t.get("rr", 40.0)
@@ -606,10 +732,20 @@ func _nova(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) ->
 
 ## The waves of Welle: a body of its element that rolls over the ground and tips over.
 func _welle(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
+	if el == 6 and lk == "shot":   # Geisterritt: every warrior is a knight on a galloping horse
+		var p := _at(t["x"], t["y"], 0.0)
+		var f := _heading(st, p, t.get("dir", 270.0))
+		var n := _one(st, "b", "horseman", S, [Color(0.05, 0.02, 0.12), Color(0.32, 0.16, 0.56), Color(0.85, 0.66, 1.0)])
+		var k0 := clampf(float(t.get("s", 0.8)) / 0.8, 0.0, 1.0)
+		_put(n, p + Vector3(0, absf(sin(fx.time * 11.0 + float(t["id"]))) * 0.16, 0), along(Vector3(f.x, 0, f.z)), _size(1.2 * k0))
+		FxShapes.gallop(n, fx.time * 14.0 + float(t["id"]), 0.75)
+		if _beat(st, "mist", 0.07):
+			_dust(p - f * 0.5 + Vector3(0, 0.2, 0), Color(0.16, 0.07, 0.3, 0.55), 0.8, 0.6)
+		return true
 	if lk != "front":
 		return false
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var dir: float = t["dir"]
 	var span: float = t["span"]
 	var rw: float = t["rw"]
@@ -636,25 +772,17 @@ func _welle(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 		m.set_instance_shader_parameter("arc", Vector4(R, deg_to_rad(dir), deg_to_rad(span), k * (1.0 if i == 0 else 0.7)))
 		m.set_instance_shader_parameter("form", Vector4(tall * (1.0 if i == 0 else 0.7), 0.9, float(t["id"]), 0.0 if frozen else 1.0))
 		_wave_paint(m, S)
+		if el == -1:             # steel blue water, not a white cloud
+			m.set_instance_shader_parameter("deep", Color(0.04, 0.09, 0.2))
+			m.set_instance_shader_parameter("body", Color(0.16, 0.36, 0.62))
+			m.set_instance_shader_parameter("lite", Color(0.66, 0.82, 0.95))
 	if fronts.is_empty() or k <= 0.05:
 		_hide(st, "g", 0)
 		return true
 	# what rides on the wave
 	var front: float = fronts[0]
 	var count := 0
-	if el == 6:            # Geisterritt: little knights that ride through
-		count = clampi(int(front * deg_to_rad(span) * 2.0 / 62.0), 3, 9)
-		for i in count:
-			var a := dir - span * 0.85 + (i + 0.5) * span * 1.7 / count
-			var lag := 14.0 * absf(sin(i * 2.7))
-			var n := _one(st, "g%d" % i, "horseman", S, [Color(0.04, 0.02, 0.09), Color(0.24, 0.12, 0.44), Color(0.75, 0.55, 1.0)])
-			var p := _at(x + U.ldx(front - lag, a), y + U.ldy(front - lag, a), 0.0) + Vector3(0, absf(sin(now * 11.0 + i)) * 0.14, 0)
-			_put(n, p, yaw(a), _size(0.85 * k))
-			FxShapes.gallop(n, now * 14.0 + i * 1.3, 0.75)
-		if _beat(st, "mist", 0.05):
-			var a := dir + randf_range(-span, span)
-			_dust(_at(x + U.ldx(front - 24.0, a), y + U.ldy(front - 24.0, a), 6.0), Color(0.16, 0.07, 0.3, 0.55), 0.8, 0.6)
-	elif frozen:           # Erstarrte Woge: a row of ice that stands
+	if frozen:             # Erstarrte Woge: a row of ice that stands
 		count = clampi(int(front * deg_to_rad(span) * 2.0 / 22.0), 6, 30)
 		for i in count:
 			var a := dir - span + (i + 0.5) * span * 2.0 / count
@@ -688,8 +816,8 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 			_hide(st, "d", mini(P.size(), 16))
 			return true
 		return false
-	var x: float = t["x"]
-	var y: float = t["y"]
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
 	var a: float = clampf(float(t.get("s", 1.0)) / (1.4 if el < 0 else (1.0 if el == 5 else 0.75)), 0.0, 1.0)
 	var face := 0.0 if float(t.get("face", 1.0)) > 0.0 else 180.0
 	match el:
@@ -697,7 +825,7 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 			var hop: float = t.get("hz", 0.0)
 			var n := _one(st, "b", "toad", S, [Color(0.09, 0.03, 0.02), Color(0.36, 0.13, 0.05), Color(1.0, 0.45, 0.08)])
 			var squash := 1.0 + sin(now * 3.0) * 0.04
-			_put(n, _at(x, y, hop), yaw(face - 28.0 if face == 0.0 else face + 28.0), Vector3(1.25, 1.25 * squash, 1.25) * a)
+			_put(n, _at(x, y, hop), yaw(face - 28.0 if face == 0.0 else face + 28.0), Vector3(1.9, 1.9 * squash, 1.9) * a)
 		1:            # Winterwoelfe
 			var wolves: Array = t.get("wolves", [])
 			for i in wolves.size():
@@ -712,11 +840,12 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 				if run:
 					heading = rad_to_deg(atan2(-(p.z - prev.z), p.x - prev.x))
 					st["h%d" % i] = heading
-				_put(n, p, yaw(heading), _size(0.92 * a))
+				var apart := Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 0.9       # so the three read as three
+				_put(n, p + apart, yaw(heading), _size(1.45 * a))
 				FxShapes.gallop(n, now * 15.0 + i * 2.0 if run else 0.0, 0.7 if run else 0.0)
 		2:            # Donnerluchs
 			var n := _one(st, "b", "wolf", S, [Color(0.16, 0.1, 0.02), Color(0.86, 0.66, 0.16), Color(1.0, 0.95, 0.55)])
-			_put(n, _at(x, y, 0.0), yaw(face), Vector3(1.05, 1.0, 1.15) * a)
+			_put(n, _at(x, y, 0.0), yaw(face), Vector3(1.55, 1.5, 1.7) * a)
 			FxShapes.gallop(n, now * 12.0, 0.25)
 			if _beat(st, "zap", 0.16):
 				var p := _at(x, y, 20.0)
@@ -725,7 +854,7 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 			var n := _one(st, "b", "bird", S, [Color(0.08, 0.2, 0.18), Color(0.3, 0.62, 0.52), Color(0.85, 1.0, 0.95)])
 			var p := _at(x, y, t.get("fz", 60.0))
 			var f := _heading(st, p, face)
-			_put(n, p, along(f), _size(1.45 * a))
+			_put(n, p, along(f), _size(2.1 * a))
 			var dive := int(t.get("st", 0)) == 1
 			FxShapes.flap(n, -0.9 if dive else sin(now * 9.0) * 0.6)
 		4:            # Sandwurm: the body in segments, only while it is up
@@ -759,13 +888,13 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 				var prev: Vector3 = st.get(key, p - Vector3.RIGHT)
 				st[key] = p
 				var d := p - prev
-				_put(n, p, along(Vector3(d.x, 0, d.z)) if d.length() > 0.005 else yaw(float(b["a"])), _size(0.55 * a))
+				_put(n, p, along(Vector3(d.x, 0, d.z)) if d.length() > 0.005 else yaw(float(b["a"])), _size(0.85 * a))
 				FxShapes.flap(n, sin(now * 17.0 + i * 2.0) * 0.8)
 		_:            # Eisenwaechter: an armed guard of steel
 			var n := _one(st, "b", "guard", S)
 			var swing: float = t.get("swing", -1.0)
 			var cut := 0.0 if swing < 0.0 else sin(clampf(swing / 0.35, 0.0, 1.0) * PI)
-			_put(n, _at(x, y, 0.0), yaw(face - cut * 80.0), _size(1.35 * a))
+			_put(n, _at(x, y, 0.0), yaw(face - cut * 80.0), _size(1.7 * a))
 	return true
 
 func _aura_things(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
@@ -774,7 +903,7 @@ func _aura_things(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: Str
 		var r: float = float(t["r"]) / U.UNITS_PER_M
 		var p := _at(t["x"], t["y"], t.get("h", 0.0)) + Vector3(0, r * 1.2, 0)
 		var d := _heading(st, p, 0.0)
-		_put(_one(st, "b", "millstone", S), p, along(Vector3(d.x, 0, d.z)) * Basis(Vector3.BACK, -now * 6.0 - float(t.get("spin", 0.0))), _size(r * 2.4))
+		_put(_one(st, "b", "boulder", S), p, along(Vector3(d.x, 0, d.z)) * Basis(Vector3.BACK, -now * 6.0 - float(t.get("spin", 0.0))), _size(r * 2.8))
 		if _beat(st, "trail", 0.12):
 			_dust(_at(t["x"], t["y"], 2.0), Color(0.42, 0.36, 0.28, 0.4), 0.5, 0.4)
 		return true
@@ -787,6 +916,70 @@ func _schritt(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String)
 		_put(_one(st, "b", "boulder", S), p, Basis(Vector3(1, 0, 0.3).normalized(), (p.x + p.z) * 3.0), _size(r * 2.4))
 		return true
 	return false
+
+# ---------------------------------------------------------------- shields and companions
+
+var _guard_state := {"nodes": {}, "own": {}}
+var _pet_state := {"nodes": {}, "own": {}}
+
+## Schild: pieces of its matter circle her while it holds, fewer the weaker it is. f: the form or null.
+func shield(f) -> void:
+	for n in _guard_state["nodes"].values():
+		(n as Node3D).visible = false
+	if f == null or not fx.mine() or f.cur <= 0.0:
+		return
+	if _guard_state.get("el", -9) != f.el:
+		release(_guard_state)
+		_guard_state["el"] = f.el
+	var S: Dictionary = _look.call(f.el)
+	var name: String = {0: "tongue", 1: "crystal", 2: "zig", 3: "crescent", 4: "rock", 5: "star", 6: "claw"}.get(f.el, "blade")
+	var full := clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0)
+	var n := 1 + int(full * 4.0)
+	var hero := sim.hero
+	var mid := _at(hero.x, hero.y, 22.0 + hero.jump_height)
+	for i in n:
+		var a := fx.time * 2.4 + i * TAU / n
+		var p := mid + Vector3(cos(a) * 0.85, sin(a * 2.0) * 0.14, sin(a) * 0.85)
+		var basis := Basis(Vector3.UP, -a - PI * 0.5)
+		if f.el == 0:
+			basis = along(Vector3(0, 1, 0))
+		elif f.el == -1:
+			basis = basis * Basis(Vector3.BACK, -PI * 0.5)
+		_put(_one(_guard_state, "s%d" % i, name, S), p, basis, _size(0.55 if f.flash <= 0.0 else 0.72))
+
+## Companions without a figure (Hirschgeist, Lichtfee) and the weasel of lightning, which stays a moment to be seen.
+func companion(f, dt: float) -> void:
+	for n in _pet_state["nodes"].values():
+		(n as Node3D).visible = false
+	if f == null or not fx.mine():
+		return
+	if _pet_state.get("el", -9) != f.el:
+		release(_pet_state)
+		_pet_state["el"] = f.el
+	var S: Dictionary = _look.call(f.el)
+	if f.el == 3 or f.el == 5:
+		_beast(f.el, S, _pet_state, "b", _at(f.x, f.y, 0.0), f.hz)
+	elif f.el == 2:
+		if f.show > 0.0:
+			_linger = 0.55
+			_linger_at = Vector2(f.zx, f.zy)
+		_linger -= dt
+		if _linger > 0.0:
+			var p := _at(_linger_at.x, _linger_at.y, 0.0) + Vector3(0, maxf(0.0, _linger - 0.35) * 2.0, 0)
+			var away := _at(_linger_at.x, _linger_at.y, 0.0) - _at(sim.hero.x, sim.hero.y, 0.0)
+			_put(_one(_pet_state, "w", "weasel", S, [Color(0.25, 0.18, 0.02), Color(0.95, 0.8, 0.2), Color(1.0, 1.0, 0.75)]), p,
+				along(Vector3(away.x, 0, away.z)), _size(1.5))
+			if _beat(_pet_state, "zap", 0.09):
+				fx.bolt(p + Vector3(0, 0.4, 0), p + Vector3(randf_range(-0.8, 0.8), randf_range(0.0, 0.8), randf_range(-0.8, 0.8)), S["body"], 1.8, 0.07, 0.2, 0.1)
+
+# ---------------------------------------------------------------- flying pieces instead of strokes
+
+## A piece of the element flies from a to b (where the shared picture would draw a line).
+func dart(S: Dictionary, a: Vector3, b: Vector3, delay: float = 0.0) -> void:
+	var name: String = {0: "tongue", 1: "shard", 3: "crescent", 4: "rock", 5: "star", 6: "claw"}.get(int(S["el"]), "blade")
+	var d := b - a
+	var secs := clampf(d.length() / 28.0, 0.06, 0.2)
+	sh.bit(name, FxShapes.tones(S), a, along(d), _size(0.55), secs, {"v": d / secs, "delay": delay, "out": 0.02})
 
 # ---------------------------------------------------------------- what happened
 
@@ -821,7 +1014,7 @@ func event(e: Dictionary, S: Dictionary) -> bool:
 			if form == "regen" and el == -1:       # the swords stay standing in the ground
 				var p := _at(e["x"] + randf_range(-4.0, 4.0), e["y"] + randf_range(-3.0, 3.0), 18.0)
 				var lean := Basis(Vector3.UP, randf() * TAU) * Basis(Vector3.BACK, -PI * 0.5 + randf_range(-0.3, 0.3))
-				sh.bit("sword", FxShapes.tones(S), p, lean, _size(1.3), 1.5, {"out": 0.45})
+				sh.bit("sword", FxShapes.tones(S), p, lean, _size(1.8), 1.8, {"out": 0.45})
 				sh.debris(S, _at(e["x"], e["y"], 4.0), 3, 2.0, 0.14)
 			elif form == "regen" and el == 1:
 				sh.bit("crystal", FxShapes.tones(S), _at(e["x"], e["y"], 0.0), Basis(Vector3.UP, randf() * TAU), _size(0.42), 0.9, {"grow": 0.1, "out": 0.4})
@@ -914,12 +1107,12 @@ func _pillar(S: Dictionary, e: Dictionary) -> void:
 	var big: bool = e.get("big", false)
 	var foot := _at(x, y, 0.0)
 	var rm := r / U.UNITS_PER_M
-	_curtain(S, foot, rm * (0.75 if big else 0.55), 5.5 if big else 2.4, 1.1 if big else 0.55, 1.0 if big else 0.75)
+	_curtain(S, foot, rm * (0.55 if big else 0.45), 5.0 if big else 2.4, 0.9 if big else 0.5, 0.6 if big else 0.55)
 	sh.bit("star", FxShapes.tones(S), foot + Vector3(0, 0.3, 0), Basis(Vector3.RIGHT, 0.6), _size(1.3 if big else 0.6), 0.6,
 		{"v": Vector3(0, 2.0 if big else 1.2, 0), "spin": 7.0, "grow": 0.1})
 	fx.flash(foot + Vector3(0, 1.2, 0), S["body"], 7.0, 6.0, 0.3)
 	if big:
-		_curtain(S, foot, rm * 0.4, 7.0, 0.9, 0.8)
+		_curtain(S, foot, rm * 0.3, 6.0, 0.8, 0.45)
 		fx.bend(foot + Vector3(0, 0.6, 0), rm, 0.6, 0.26)
 		fx.rig.add_trauma(0.34)
 		sh.debris(S, foot + Vector3(0, 0.4, 0), 22, 4.0, 0.3)
@@ -994,20 +1187,20 @@ func _whip(S: Dictionary, x: float, y: float, dir: float, length: float, sweep: 
 		var rad := PackedFloat32Array()
 		var tone := PackedFloat32Array()
 		var glow := PackedFloat32Array()
-		var n := 22
+		var n := 34
 		var out := clampf(t / 0.6, 0.0, 1.0)
 		var fade := clampf((1.0 - t) / 0.3, 0.0, 1.0)
 		for i in n:
 			var u := float(i) / (n - 1)
 			var reach := length * u * out
 			# a wave that runs to the tip: the lash is still curled where the crack has not arrived
-			var curl := sin(u * 7.0 - t * 14.0) * 42.0 * (1.0 - out * 0.8) * u * side + sin(u * 3.14159) * 30.0 * (1.0 - out) * side
+			var curl := sin(u * 9.0 - t * 16.0) * (42.0 * (1.0 - out * 0.8) * u + 13.0 * sin(u * 3.14159)) * side + sin(u * 3.14159) * 30.0 * (1.0 - out) * side
 			var q := Vector2(x + U.ldx(reach, dir) + U.ldx(curl, dir + 90.0), y + U.ldy(reach, dir) + U.ldy(curl, dir + 90.0))
 			var p := _at(q.x, q.y, lerpf(30.0, 12.0, u) + sin(u * 3.14159) * 14.0 * (1.0 - out))
 			pts.append(hand if i == 0 else p)
-			rad.append(lerpf(0.12, 0.028, u) * fade * (1.25 if i % 3 == 0 else 1.0))
-			tone.append(lerpf(0.25, 0.95, u))
-			glow.append(u * 0.8)
+			rad.append(lerpf(0.15, 0.03, u) * fade * (1.45 if i % 2 == 0 else 0.8))
+			tone.append(lerpf(0.2, 0.85, u) + (0.18 if i % 2 == 0 else 0.0))
+			glow.append(u * 0.5)
 		FxShapes.tube(rope.mesh, pts, rad, tone, glow, 5)
 	var tw := rope.create_tween()
 	tw.tween_method(draw, 0.0, 1.0, sweep + 0.22)
