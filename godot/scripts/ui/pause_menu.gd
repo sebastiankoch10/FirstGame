@@ -125,6 +125,16 @@ func spell_row_rect(k: int) -> Rect2:
 	var i := k - na if g == 1 else k
 	return Rect2(G["lx"] + 14.0, AREA.position.y + 62.0 + g * (na * ROW_H + 74.0) + i * ROW_H, G["lw"] - 28.0, ROW_H - 6.0)
 
+## The card right of her card on the status tab, and the damage meter on it (mv3_status_meter): below the ribbon,
+## about 60 % of the height (the goals below).
+func status_card() -> Rect2:
+	var hw := 420.0
+	return Rect2(AREA.position.x + hw + 16.0, AREA.position.y, AREA.size.x - hw - 16.0, AREA.size.y)
+
+func status_meter() -> Rect2:
+	var g := status_card()
+	return Rect2(g.position.x + 32.0, g.position.y + 68.0, g.size.x - 64.0, maxf(120.0, AREA.size.y * 0.6 - 68.0))
+
 func option_rect(i: int) -> Rect2:
 	return Rect2(AREA.position.x + 32.0, AREA.position.y + 84.0 + i * 58.0, minf(760.0, AREA.size.x * 0.5 - 64.0), 48.0)
 
@@ -244,6 +254,10 @@ func input(ev: InputEvent) -> bool:
 		if not own_tab():
 			return false
 		match tab:
+			STATUS:
+				var M := status_meter()
+				if DamageMeter.click(p, M.position.x, M.position.y, M.size.x):   # its pages (mv3_status_step)
+					audio.play("ui_click", 0.8)
 			SPELLS:
 				for k in spell_rows().size():
 					if spell_row_rect(k).has_point(p) and k != spell_sel:
@@ -384,30 +398,21 @@ func _hero_card(r: Rect2) -> void:
 
 # ---------------------------------------------------------------- Status
 
-## Status (mv3_status_draw): her card, the totals of the run and its optional goals.
+## Status (mv3_status_draw): her card; the damage meter with its three pages (K70, before it the totals of the run)
+## and above it kills, auto hits and hits taken in one line; below it the optional goals.
 func _status() -> void:
 	var hw := 420.0
 	_hero_card(Rect2(AREA.position, Vector2(hw, AREA.size.y)))
-	var g := Rect2(AREA.position.x + hw + 16.0, AREA.position.y, AREA.size.x - hw - 16.0, AREA.size.y)
+	var g := status_card()
 	Ui.panel(self, g, Ui.CARD, Ui.GOLD_LO)
 	var x0 := g.position.x + 32.0
 	var w := g.size.x - 64.0
-	_ribbon(x0, g.position.y + 22.0, w, "Dieser Lauf")
-	var totals: Array = [["Monster besiegt", sim.kills], ["Davon Eliten", sim.elite_kills], ["Schaden", sim.damage_dealt],
-		["Davon Waffe", sim.weapon_dealt], ["Auto-Hits", sim.weapon_hits], ["Heilung", sim.healed], ["Erlittene Treffer", sim.hits_taken],
-		["Perfekt ausgewichen", sim.perfect_dodges], ["Geschosse zerschnitten", sim.shots_cut], ["Funde", sim.gear.found]]
-	var cw := (w - 48.0) * 0.5
-	@warning_ignore("integer_division")
-	var half := (totals.size() + 1) / 2
-	for i in totals.size():
-		var col := 0 if i < half else 1
-		var row := i if i < half else i - half
-		var x := x0 + col * (cw + 48.0)
-		var y := g.position.y + 84.0 + row * 42.0
-		Ui.text(self, Ui.sans(), x, y, totals[i][0], 19, Ui.MUTED, 0, 0.5)
-		Ui.text(self, Ui.sans_b(), x + cw, y, number(float(totals[i][1])), 19, Ui.TEXT, 2, 0.5)
-		draw_line(Vector2(x, y + 17), Vector2(x + cw, y + 17), Color(1, 1, 1, 0.05), 1.0)
-	var yy := g.position.y + 84.0 + half * 42.0 + 40.0
+	_ribbon(x0, g.position.y + 22.0, w, "Schadensmesser")
+	var M := status_meter()
+	var info := "Monster besiegt %s   |   Auto-Hits %s   |   Erlittene Treffer %s" % [number(sim.kills), number(sim.weapon_hits), number(sim.hits_taken)]
+	Ui.text(self, Ui.sans(), x0 + w, M.position.y + DamageMeter.TAB_H * 0.5, info, 17, Ui.MUTED, 2, 0.4)
+	var yy := DamageMeter.menu_draw(self, sim, M, DamageMeter.mode, get_local_mouse_position(), _icons)
+	yy = maxf(yy, M.end.y) + 18.0
 	_ribbon(x0, yy, w, "Optionale Ziele")
 	yy += 62.0
 	var P := sim.places
@@ -506,6 +511,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 		var P := Reactions.pair(f.el, el2)
 		text = "%s\n\nAus %s und %s." % [P.get("text", ""), f.title(), AbilityData.title(f.fused)]
 	y = _para(x, y, text, tw, 18, Ui.TEXT2) + 16.0
+	var lim := D.end.y - 150.0          # the strip of this run stands below it
 	if not fusion:
 		_ribbon(x, y, minf(260.0, tw), "Werte")
 		y += 44.0
@@ -519,14 +525,14 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 		var t := f.pick_title(r) if not fusion else ""
 		if t != "":
 			choices.append("Rang %d: %s" % [r, t])
-	if not choices.is_empty() and y < D.end.y - 150.0:
+	if not choices.is_empty() and y < lim - 110.0:
 		_ribbon(x, y, minf(260.0, tw), "Wahlraenge")
 		y += 44.0
 		for c in choices:
 			Ui.text(self, Ui.sans(), x, y, c, 18, Ui.TEXT, 0, 0.4)
 			y += 28.0
 		y += 10.0
-	if not fusion and rk < AbilityData.MAX_RANK and y < D.end.y - 120.0:
+	if not fusion and rk < AbilityData.MAX_RANK and y < lim - 80.0:
 		_ribbon(x, y, minf(260.0, tw), "Naechste Stufe")
 		y += 44.0
 		for v in f.rows(sim.hero.power, rk, rk + 1):
@@ -536,8 +542,25 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 			var wv := Ui.text(self, Ui.sans_b(), D.end.x - 28, y, v[2], 18, Ui.UP, 2, 0.4)
 			Ui.text(self, Ui.sans(), D.end.x - 28 - wv - 10, y, v[1] + "  >", 17, Ui.MUTED, 2, 0.4)
 			y += 28.0
-			if y > D.end.y - 40.0:
+			if y > lim - 10.0:
 				break
+	_run_strip(Rect2(x, D.end.y - 104.0, tw, 76.0), f)
+
+## This run (the strip of mv3_spells_draw, K70): damage, healing, casts and hits of the ability, a fusion with its
+## partner's.
+func _run_strip(r: Rect2, f: Form) -> void:
+	var s := sim.stats.of_ability(sim, f)
+	_ribbon(r.position.x, r.position.y - 44.0, minf(260.0, r.size.x), "In diesem Lauf")
+	draw_rect(r, CARD_LO)
+	draw_rect(r, LINE, false, 1.0)
+	var vals := [["Schaden", s["damage"]], ["Heilung", s["healing"]], ["Ausloesungen", s["casts"]], ["Treffer", s["hits"]]]
+	var cw := r.size.x * 0.5
+	for i in 4:
+		var cx := r.position.x + 16.0 + (i % 2) * cw
+		@warning_ignore("integer_division")
+		var cy := r.position.y + 22.0 + (i / 2) * 32.0
+		Ui.text(self, Ui.sans(), cx, cy, vals[i][0], 17, Ui.MUTED, 0, 0.4)
+		Ui.text(self, Ui.sans_b(), cx + cw - 32.0, cy, number(float(vals[i][1])), 17, Ui.TEXT, 2, 0.4)
 
 ## A paragraph from (x, y) wrapped to width w; returns the line under its last line.
 func _para(x: float, y: float, s: String, w: float, size: int, col: Color) -> float:

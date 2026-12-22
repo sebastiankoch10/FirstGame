@@ -178,6 +178,8 @@ func _draw() -> void:
 		var col := Color("FFAA78") if cheats.has(line) else (Color("A7DEDC") if line == test_line else Color(Ui.TEXT, 0.92))
 		Ui.text(self, Ui.cond(), 28, ty, line, 18, col, 0, 0.6)
 		ty += 24.0
+	# the small damage meter (dmeter_hud_draw, K70), below those lines while they stand
+	DamageMeter.hud_draw(self, sim, 28.0 if lines.is_empty() else 12.0 + 24.0 * lines.size() + 28.0)
 
 ## The world point under a point of the minimap, or Vector2.INF off its land (hud_minimap_hit).
 static func minimap_at(p: Vector2) -> Vector2:

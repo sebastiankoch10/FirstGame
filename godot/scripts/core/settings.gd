@@ -18,7 +18,7 @@ const MUSIC_BUS := "Musik"
 const EFFECTS_BUS := "Effekte"
 # GM defaults, except the display: the Godot version starts in full screen (window/size/mode of project.godot)
 const DEFAULTS := {"display": 2, "master": 1.0, "music": 0.65, "effects": 0.8, "background": false, "quality": 2,
-	"flashes": false, "shake": 2, "numbers": 1}
+	"flashes": false, "shake": 2, "numbers": 1, "meter": true}   # meter: the small damage meter of the HUD (key M, [Anzeige] schadensmesser)
 
 static var v := DEFAULTS.duplicate()
 static var stamp := 0             # grows with every change: views that cache a setting compare it (world_view)
@@ -47,6 +47,8 @@ static func load_file() -> void:
 				v[k] = clampf(float(d[k]), 0.0, 1.0)
 			_:
 				v[k] = clampi(int(d[k]), 0, 2)
+	if d.has("meter"):
+		v["meter"] = bool(d["meter"])
 
 static func save_file() -> void:
 	DirAccess.make_dir_recursive_absolute(Saves.root)
@@ -58,9 +60,9 @@ static func save_file() -> void:
 static func set_from(s: String) -> void:
 	for part in s.split(",", false):
 		var kv := part.split(":")
-		if kv.size() == 2 and KEYS.has(kv[0]):
+		if kv.size() == 2 and (KEYS.has(kv[0]) or kv[0] == "meter"):
 			var k := kv[0]
-			if k in ["background", "flashes"]:
+			if k in ["background", "flashes", "meter"]:
 				v[k] = kv[1] == "1" or kv[1] == "true"
 			elif k in ["master", "music", "effects"]:
 				v[k] = clampf(float(kv[1]), 0.0, 1.0)
@@ -110,6 +112,12 @@ static func change(key: String, win: Window = null) -> void:
 	apply_audio()
 	if key == "display" and win != null:
 		apply_display(win)
+
+## Key M in a run (dmeter_toggle): the small damage meter of the HUD on or off, stored with the settings.
+static func toggle_meter() -> void:
+	v["meter"] = not bool(v["meter"])
+	stamp += 1
+	save_file()
 
 static func change_row(i: int, win: Window = null) -> void:
 	if i >= 0 and i < KEYS.size():

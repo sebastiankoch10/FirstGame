@@ -128,6 +128,7 @@ var clock := PackedFloat32Array()
 var flash := PackedFloat32Array()         # white flash of a hit, 1 -> 0 (picture only)
 var burn_time := PackedFloat32Array()     # steps
 var burn_dps := PackedFloat32Array()
+var burn_src := PackedInt32Array()      # the source of the burn (burn_spell_id): an ability, the weapon, -3, -4
 var slow_time := PackedFloat32Array()     # steps a slow still runs (frost); slow_factor is its share of the pace
 var slow_factor := PackedFloat32Array()
 var shock_time := PackedFloat32Array()    # steps a shock still runs (lightning): it walks a little slower
@@ -219,7 +220,7 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
@@ -518,9 +519,10 @@ func look(hero_x: float, hero_y: float) -> void:
 
 ## Damage to enemy i (apply_attack_damage, hit_reaction). kind: 0 blade, else element + 1 (1 fire, 2 ice, ...). dir: direction the blow travels in.
 ## weapon: a hit of her weapon (the Samurai's blade, the Arkanistin's staff). Returns what reached its life.
+## src: the source the damage meter books it to (RunStats: an ability's id, 0 the weapon, -3 discharges, -4 reactions).
 ## stagger: a weapon hit staggers in place (every blow of the Samurai; of the Arkanistin only the finishing spells 3,
 ## 6 and 9, hit_is_heavy).
-func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = false, stagger: bool = true) -> float:
+func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = false, stagger: bool = true, src: int = RunStats.WEAPON) -> float:
 	last_actual = 0.0
 	if hp[i] <= 0.0 or amount <= 0.0:
 		return 0.0
@@ -570,6 +572,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 	last_dir[i] = dir
 	last_kind[i] = kd
 	sim.damage_dealt += dealt
+	sim.stats.damage(src, dealt, sim.time)
 	if weapon:                                 # the run statistics (run_progress_damage): her weapon apart
 		sim.weapon_dealt += dealt
 		if dealt > 0.0:
@@ -596,10 +599,18 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 ## (figur.json standhoehe_px); an upright that high leans toward the camera, so its top shows at 138 (measured).
 const BASE_TOP := [1.4, 1.25, 1.65, 3.45]
 
-func ignite(i: int, time: float, dps: float) -> void:
+func ignite(i: int, time: float, dps: float, src: int = RunStats.NONE) -> void:
 	if burn_time[i] <= 0.0 or dps >= burn_dps[i]:
 		burn_dps[i] = dps
+		burn_src[i] = src
 	burn_time[i] = maxf(burn_time[i], time)
+
+## A burn where the stronger flame and the longer time stay (Form.burn); the source goes with the flame that burns.
+func burn_max(i: int, steps: float, dps: float, src: int) -> void:
+	if burn_time[i] <= 0.0 or dps >= burn_dps[i]:
+		burn_src[i] = src
+	burn_time[i] = maxf(burn_time[i], steps)
+	burn_dps[i] = maxf(burn_dps[i], dps)
 
 # ---------------------------------------------------------------- one step
 
@@ -628,6 +639,7 @@ func step(sim) -> void:
 				hp[i] -= bb
 				burn_time[i] -= 1.0
 				sim.damage_dealt += bb
+				sim.stats.damage(burn_src[i], bb, sim.time, false)
 			continue
 		var in_cull := x[i] > _cl and x[i] < _cr and y[i] > _ct and y[i] < _cb
 		var k := 1
@@ -645,6 +657,7 @@ func step(sim) -> void:
 			hp[i] -= burn
 			burn_time[i] -= 1.0
 			sim.damage_dealt += burn
+			sim.stats.damage(burn_src[i], burn, sim.time, false)
 		if hp[i] <= 0.0:
 			continue
 		var f := flags[i]

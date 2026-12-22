@@ -307,7 +307,7 @@ func dmg(sim, i: int, amount: float, dir: float) -> void:
 	chose("")
 	amount *= sim.ability_factor(el)   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
 	if _flags.is_empty():
-		H.damage(sim, i, amount, kind(), dir)
+		H.damage(sim, i, amount, kind(), dir, false, true, id)
 		sim.reactions.hit(sim, i, self, H.last_actual)
 		return
 	var C := AbilityData.choice_cfg()
@@ -320,7 +320,7 @@ func dmg(sim, i: int, amount: float, dir: float) -> void:
 		f *= C["exec"]
 	if _flags.has("f_crit") and sim.rng.randf() < C["crit_chance"]:
 		f *= 2.0
-	H.damage(sim, i, amount * f, kind(), dir)
+	H.damage(sim, i, amount * f, kind(), dir, false, true, id)
 	var actual := H.last_actual
 	if _flags.has("f_slow") and not boss(H, i):
 		slow(H, i, C["slow_frames"], C["slow_factor"])
@@ -424,6 +424,7 @@ func heal(sim, amount: float) -> float:
 		h *= hero.heal_mult                # Arkane Hingabe heals less
 		hero.hp += h
 		sim.healed += h
+		sim.stats.heal(id, h, sim.time)
 		sim.emit(tag("ab_heal", {"x": hero.x, "y": hero.y, "amount": h}))
 	return h
 
@@ -445,10 +446,9 @@ static func next_free(H: Horde, px: float, py: float, reach: float, taken: Array
 			best = i
 	return best
 
-## An enemy catches fire (the stronger flame stays).
-static func burn(H: Horde, i: int, steps: float, dps: float) -> void:
-	H.burn_time[i] = maxf(H.burn_time[i], steps)
-	H.burn_dps[i] = maxf(H.burn_dps[i], dps)
+## An enemy catches fire from this ability (the stronger flame stays; the damage meter books it to this ability).
+func burn(H: Horde, i: int, steps: float, dps: float) -> void:
+	H.burn_max(i, steps, dps, id)
 
 ## An enemy is slowed (frost): the stronger slow stays while one runs.
 static func slow(H: Horde, i: int, steps: float, factor: float) -> void:

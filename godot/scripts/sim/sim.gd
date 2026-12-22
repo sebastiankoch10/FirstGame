@@ -64,6 +64,7 @@ var damage_dealt := 0.0
 var weapon_dealt := 0.0          # run statistics of the world map (run_totals): the part of her weapon, its hits, her heals
 var weapon_hits := 0
 var healed := 0.0
+var stats := RunStats.new()       # what every source did in this run (run_spell_stats): the damage meter reads it
 var markers := MapMarkers.new()   # her marks on the map (map_markers)
 var hits_taken := 0
 var perfect_dodges := 0

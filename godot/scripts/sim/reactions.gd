@@ -386,7 +386,7 @@ func _run(sim, p: Dictionary) -> void:
 			var H: Horde = sim.horde
 			var e := Form.alive(H, p["eid"])
 			if e >= 0:
-				H.damage(sim, e, p["dmg"] * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct")), 3, 270.0)
+				H.damage(sim, e, p["dmg"] * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct")), 3, 270.0, false, true, RunStats.REACTION)
 				sim.emit({"t": "rx_bolt_hit", "x": H.x[e], "y": H.y[e], "el": 2})
 
 ## The ignition frame (rx_react): the place follows the enemy; five reactions wait for the damage frame of their form.
@@ -429,7 +429,7 @@ func _verdict(sim, t: int) -> Array:
 func _hit(sim, e: int, amount: float, kd: int, x0: float, y0: float) -> void:
 	var H: Horde = sim.horde
 	if e >= 0 and H.hp[e] > 0.0:
-		H.damage(sim, e, amount * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct")), kd, U.pdir(x0, y0, H.x[e], H.y[e] - 10.0))
+		H.damage(sim, e, amount * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct")), kd, U.pdir(x0, y0, H.x[e], H.y[e] - 10.0), false, true, RunStats.REACTION)
 
 ## Heals her; the equipment heals heal_pct more, within her life (run_stats_heal).
 func _heal(sim, amount: float) -> void:
@@ -440,6 +440,7 @@ func _heal(sim, amount: float) -> void:
 		h *= hero.heal_mult
 		hero.hp += h
 		sim.healed += h
+		sim.stats.heal(RunStats.REACTION, h, sim.time)
 		sim.emit({"t": "rx_heal", "x": hero.x, "y": hero.y, "amount": h, "el": 5})
 
 func _field(kind: String, x: float, y: float, r: float, dmg: float, dur: float, more: Dictionary = {}) -> Dictionary:
@@ -545,8 +546,7 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 			var t := H.index_of(eid)
 			if t >= 0:
 				H.soul[t] |= 1
-				H.burn_time[t] = maxf(H.burn_time[t], 180.0)
-				H.burn_dps[t] = maxf(H.burn_dps[t], dmg * 0.15)
+				H.burn_max(t, 180.0, dmg * 0.15, RunStats.REACTION)
 		"1_6":    # Seelenfrost: the frozen fight for her when they fall
 			if alive:
 				_hit(sim, i, dmg, kd, x0, y0)
@@ -698,8 +698,7 @@ func _jumps(sim) -> void:
 			jumps.remove_at(i)
 			if e >= 0:
 				H.soul[e] |= 1
-				H.burn_time[e] = maxf(H.burn_time[e], 180.0)
-				H.burn_dps[e] = maxf(H.burn_dps[e], j["dps"])
+				H.burn_max(e, 180.0, j["dps"], RunStats.REACTION)
 				sim.emit({"t": "rx_soul", "x": H.x[e], "y": H.y[e], "el": 6})
 		i -= 1
 

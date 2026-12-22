@@ -511,6 +511,9 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	if ev.physical_keycode == KEY_F:
 		fx.enabled = not fx.enabled
 		_hint()
+	elif ev.physical_keycode == KEY_M and not sim.paused() and not sim.over and not screens.paused:
+		Settings.toggle_meter()
+		audio.play("ui_click", 0.8)
 	elif _testing:
 		_test_key(ev.physical_keycode)
 

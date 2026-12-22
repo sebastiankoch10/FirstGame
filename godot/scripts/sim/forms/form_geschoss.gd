@@ -179,7 +179,7 @@ func _fly(sim, s: Dictionary) -> bool:
 				continue
 			hits.append(H.ids[i])
 			dmg(sim, i, s["damage"], s["dir"])
-			H.ignite(i, s["burn_time"], s["burn_dps"])
+			H.ignite(i, s["burn_time"], s["burn_dps"], id)
 			sim.emit(tag("ab_pierce", {"x": H.x[i], "y": H.y[i], "dir": s["dir"]}))
 		if sim.map.blocked(px, py, 4.0) or not sim.map.play.grow(60.0).has_point(Vector2(px, py)):
 			_explode(sim, s, px, py)
@@ -196,7 +196,7 @@ func _explode(sim, s: Dictionary, px: float, py: float) -> void:
 	var rad: float = s["radius"]
 	for i in H.in_radius(px, py, rad):
 		dmg(sim, i, s["damage"], U.pdir(px, py, H.x[i], H.y[i] - 10.0))
-		H.ignite(i, s["burn_time"], s["burn_dps"])
+		H.ignite(i, s["burn_time"], s["burn_dps"], id)
 		n += 1
 	# py is a point 10 above the feet in the logic; the ground point under it lies 10 further south
 	sim.emit(tag("ab_burst", {"x": px, "y": py + 10.0, "radius": rad, "dir": s["dir"], "shot": s["id"], "hit": n, "big": s["big"],

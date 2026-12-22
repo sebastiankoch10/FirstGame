@@ -58,7 +58,7 @@ func on_hit(sim, i: int, dealt: float, el: int) -> void:
 	match el:
 		0:
 			var d: Dictionary = DEFS[0]
-			Form.burn(H, i, float(d["burn_s"]) * 60.0, dealt * float(d["burn_part"]))
+			H.burn_max(i, float(d["burn_s"]) * 60.0, dealt * float(d["burn_part"]), RunStats.WEAPON)
 			hit_count += 1
 			if hit_count >= int(d["blast_every"]) and (now >= blast_next or now < blast_next - float(d["blast_gap"])):
 				hit_count = 0
@@ -137,6 +137,7 @@ func on_hit(sim, i: int, dealt: float, el: int) -> void:
 				hero.hp = minf(hero.max_hp, hero.hp + h)
 				light_sum += hero.hp - b
 				sim.healed += hero.hp - b
+				sim.stats.heal(RunStats.WEAPON, hero.hp - b, sim.time)
 		6:
 			H.wsoul_until[i] = now + float(ARCH["soul_s"])
 			H.wsoul_dmg[i] = dealt

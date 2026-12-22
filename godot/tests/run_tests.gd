@@ -122,6 +122,7 @@ func _init() -> void:
 		load("res://tests/saves_tests.gd").new().run_all(self)
 		load("res://tests/settings_tests.gd").new().run_all(self)
 		load("res://tests/pause_tests.gd").new().run_all(self)
+		load("res://tests/meter_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

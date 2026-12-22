@@ -455,7 +455,20 @@ func _input(ev: InputEvent) -> void:
 				break
 		if mode == "end":
 			age = maxf(age, END_BAR_FROM + END_BAR_LEN)   # a click skips the run of the bar
+			var M := end_meter()
+			if DamageMeter.click(p, M.position.x, M.position.y, M.size.x):   # its pages (dmeter_menu_step)
+				audio.play("ui_click", 0.8)
 		get_viewport().set_input_as_handled()
+
+## The card of the damage meter beside the end of the run (run_end_meter_rect): right of the card in the middle.
+func end_meter_rect() -> Rect2:
+	var rw := minf(380.0, W - (W + 800.0) * 0.5 - 46.0)
+	var ry := Hud.MAP_FY + 296.0           # below the minimap and its line of floors
+	return Rect2(W - rw - 12.0, ry, rw, H - ry - 20.0)
+
+func end_meter() -> Rect2:
+	var R := end_meter_rect()
+	return Rect2(R.position.x + 16.0, R.position.y + 52.0, R.size.x - 32.0, R.size.y - 64.0)
 
 func _button(r: Rect2, label: String, id: String, strong: bool = true) -> void:
 	var over := r.has_point(get_local_mouse_position())
@@ -700,6 +713,11 @@ func _end() -> void:
 		y += 31.0
 	if shows_account:
 		_account(Rect2(r.position.x + 150, y + 6.0, r.size.x - 300, 100))
+	var MR := end_meter_rect()
+	Ui.panel(self, MR, Ui.CARD, Ui.GOLD_LO)
+	draw_rect(Rect2(MR.position.x + 16, MR.position.y + 17, 3, 14), Ui.ACCENT)
+	Ui.text(self, Ui.cond_b(), MR.position.x + 30, MR.position.y + 24, "SCHADENSMESSER", 17, Ui.TEXT2, 0, 0.4)
+	DamageMeter.menu_draw(self, sim, end_meter(), DamageMeter.mode, get_local_mouse_position(), pix.items)
 	# after a won level the next one, if it is open (round_menu_labels, campaign_next_available)
 	var leave_label := "ZUM TITEL" if to_title else "BEENDEN"
 	if next_open():

@@ -263,7 +263,7 @@ func _discharges(sim) -> void:
 		for e in H.in_radius(w["x"], w["y"], rr):
 			if not hits.has(H.ids[e]):
 				hits[H.ids[e]] = true
-				H.damage(sim, e, w["dmg"], 0, U.pdir(w["x"], w["y"], H.x[e], H.y[e] - 10.0))
+				H.damage(sim, e, w["dmg"], 0, U.pdir(w["x"], w["y"], H.x[e], H.y[e] - 10.0), false, true, RunStats.DISCHARGE)
 				if wel == 1 and not Form.boss(H, e):
 					H.hit_stun[e] = maxf(H.hit_stun[e], 1.5)
 		if w["age"] >= WAVE_DUR - 0.05 and not w.has("ended"):
@@ -298,7 +298,7 @@ func _discharges(sim) -> void:
 			for e in H.in_radius(m.x, m.y, BEAM_LEN * 0.5 + 20.0):
 				var p := Vector2(H.x[e], H.y[e] - 10.0)
 				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, z)) <= b["w"] + H.body_r[e]:
-					H.damage(sim, e, b["dmg"], 0, b["angle"])
+					H.damage(sim, e, b["dmg"], 0, b["angle"], false, true, RunStats.DISCHARGE)
 					if b["el"] == 0:
 						H.burn_time[e] = maxf(H.burn_time[e], 60.0)
 			sim.emit({"t": "beam_tick", "id": b["id"], "x": b["x"], "y": b["y"] + 14.0, "dir": b["angle"], "len": BEAM_LEN, "w": b["w"], "el": b["el"]})
@@ -321,7 +321,7 @@ func _fields(sim) -> void:
 				if f["age"] >= f["next"]:
 					f["next"] = f["age"] + 0.5
 					for e in H.in_radius(f["x"], f["y"], f["r"]):
-						H.damage(sim, e, f["dmg"], 0, 0.0)
+						H.damage(sim, e, f["dmg"], 0, 0.0, false, true, RunStats.DISCHARGE)
 						H.burn_time[e] = maxf(H.burn_time[e], 60.0)
 			"orbit":
 				end = ORBIT_DUR
@@ -331,14 +331,14 @@ func _fields(sim) -> void:
 				if f["age"] >= f["next"]:
 					f["next"] = f["age"] + 0.25
 					for e in H.in_radius(f["x"], f["y"], 40.0):
-						H.damage(sim, e, f["dmg"], 0, 0.0)
+						H.damage(sim, e, f["dmg"], 0, 0.0, false, true, RunStats.DISCHARGE)
 					sim.emit({"t": "ar_orbit", "id": f["id"], "x": f["x"], "y": f["y"] + 10.0})
 			"sphere":
 				end = SPHERE_AT + 0.05
 				if not f["done"] and f["age"] >= SPHERE_AT:
 					f["done"] = true
 					for e in H.in_radius(f["x"], f["y"], SPHERE_R):
-						H.damage(sim, e, f["dmg"], 0, U.pdir(f["x"], f["y"], H.x[e], H.y[e] - 10.0))
+						H.damage(sim, e, f["dmg"], 0, U.pdir(f["x"], f["y"], H.x[e], H.y[e] - 10.0), false, true, RunStats.DISCHARGE)
 					sim.emit({"t": "ar_shatter", "x": f["x"], "y": f["y"] + 10.0, "r": SPHERE_R})
 			"crown":
 				end = CROWN_DUR
@@ -351,7 +351,7 @@ func _fields(sim) -> void:
 					if not list.is_empty():
 						var e: int = list[int(f["n"]) % list.size()]
 						f["n"] += 1
-						H.damage(sim, e, f["dmg"], 0, 270.0)
+						H.damage(sim, e, f["dmg"], 0, 270.0, false, true, RunStats.DISCHARGE)
 						sim.emit({"t": "ar_crown", "x": H.x[e], "y": H.y[e]})
 		if f["age"] >= end:
 			fields.remove_at(i)

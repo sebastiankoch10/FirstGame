@@ -385,7 +385,9 @@ func absorb(sim, amount: float) -> float:
 	for k in ABSORB_ORDER:
 		for f in passive:
 			if f.key == k:
+				var before := amount
 				amount = f.absorb(sim, amount)
+				sim.stats.block(f.id, before - amount)   # the page Schutz of the damage meter (.blocked)
 	return amount
 
 ## After the hit reached her life.
