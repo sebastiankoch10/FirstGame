@@ -39,7 +39,10 @@ extends Node3D
 ## pictures: room_panel_at=<step> opens the menu, room_nolist, room_scroll=N rows, room_drag=<row of the book> carries
 ## it, room_mouse=x,y puts the pointer there), review=<id> (a scenario of the Review-Center as the title starts it, Review;
 ## pictures: pause_at=N with pause_tab=5 shows its tab, review_dialog=good|bad opens the verdict dialog there,
-## review_text=<comment> fills it). The test mode of the title (TestMenu)
+## review_text=<comment> fills it), pack=N (films of one ability: a group of N skeletons stands pack_dx=U units right of
+## her, with the strength of the run's minute; pack_refill: a new group when it is gone), nolevelup (no level-up
+## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
+## roll_every=N (without the bot she rolls every N steps, to and fro). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
@@ -84,6 +87,11 @@ var _keep := false                # a real game: her equipment is read at the st
 var _resumable := false           # a real game from the title: its run is kept for "Spiel fortsetzen" (RunSave)
 var _run_t := 0.0                 # seconds of play since the run was last written
 var _run_gone := false            # the run ended: its saved copy is removed
+var _stop_on: Array = []          # stop_on: the events counted towards the end of a film
+var _stop_n := 0                  # how many came
+var _stop_at := -1                # the step the film ends, -1 not yet
+var _pack_wait := 0               # pack_refill: steps until the next group
+var _roll_side := 1.0             # roll_every: the side of the next roll
 
 func _ready() -> void:
 	opt = Ui.options()
@@ -236,6 +244,12 @@ func _ready() -> void:
 		load_test.setup(sim, int(opt["load"]))
 	if opt.has("choose"):
 		_choose = Array(String(opt["choose"]).split(","))
+	if opt.has("nolevelup"):
+		sim.progress.next_level_time = 1.0e12
+	if opt.has("stop_on"):
+		_stop_on = Array(String(opt["stop_on"]).split(","))
+	if opt.has("pack"):
+		_pack()
 	add_child(world)
 	world.setup(sim)
 	add_child(rig)
@@ -347,6 +361,11 @@ func _close_run() -> void:
 func _input_state() -> Dictionary:
 	if bot != null:
 		return bot.input(sim)
+	if opt.has("roll_every"):              # films of the Schritt: she rolls in place, to and fro
+		var every := maxi(10, int(opt["roll_every"]))
+		if steps % every == every - 1:
+			_roll_side = -_roll_side
+			return {"mx": _roll_side, "my": 0.0, "dodge": true, "jump": false, "choose": -1, "reroll": false, "confirm": false, "link": false}
 	var mx := Input.get_axis("ui_left", "ui_right") + (1.0 if Input.is_physical_key_pressed(KEY_D) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_A) else 0.0)
 	var my := Input.get_axis("ui_up", "ui_down") + (1.0 if Input.is_physical_key_pressed(KEY_S) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_W) else 0.0)
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and mx == 0.0 and my == 0.0 and not screens.open() and not screens.mouse_guard:
@@ -361,6 +380,30 @@ func _input_state() -> Dictionary:
 	var jump := space and not _space_was
 	_space_was = space
 	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "reroll": screens.take_reroll(), "confirm": screens.take_confirm(), "link": screens.take_link()}
+
+## Films of one ability (pack=N): a group of skeletons close together right of her, warriors with a guard and a scout
+## here and there, with the strength of the run's minute.
+func _pack() -> void:
+	var hero := sim.hero
+	var n := clampi(int(opt["pack"]), 1, 60)
+	var cx := hero.x + float(opt.get("pack_dx", "300"))
+	for k in n:
+		var a := deg_to_rad(k * 137.5)
+		var d := 16.0 * sqrt(float(k))
+		var p: Vector2 = sim.map.resolve(cx + cos(a) * d, hero.y + sin(a) * d * 0.8, Horde.BODY_R)
+		var kd := Horde.K_GUARD if k % 4 == 3 else (Horde.K_SCOUT if k % 5 == 4 else Horde.K_WARRIOR)
+		sim.horde.spawn_kind(sim, p.x, p.y, kd)
+
+## pack_refill: when no ordinary enemy is left, a new group a second later.
+func _pack_refill() -> void:
+	for i in sim.horde.count:
+		if sim.horde.hp[i] > 0.0 and sim.horde.flags[i] & Horde.F_BOSS == 0:
+			_pack_wait = 60
+			return
+	_pack_wait -= 1
+	if _pack_wait <= 0:
+		_pack()
+		_pack_wait = 60
 
 ## The card of the open choice that recordings name (choose=): by ability id or by change "a"/"b"; else the first.
 func _card_of(want: String) -> int:
@@ -457,6 +500,8 @@ func _physics_process(_dt: float) -> void:
 			inp["choose"] = _card_of(_choose.pop_front())
 		if load_test != null:
 			load_test.step(sim)
+		if opt.has("pack_refill"):
+			_pack_refill()
 		sim.step(inp)
 		if load_test != null:
 			load_test.step(sim)          # the kills of the step are replaced before the picture
@@ -466,6 +511,10 @@ func _physics_process(_dt: float) -> void:
 				world.add_ghost(e)   # an eaten one leaves no body
 			if _on_events.has(e["t"]):
 				_frames_moment(e)
+			if _stop_on.has(e["t"]) and _stop_at < 0:
+				_stop_n += 1
+				if _stop_n >= int(opt.get("stop_n", "3")):
+					_stop_at = steps + int(opt.get("stop_after", "60"))
 			if e["t"] == "stage_next":
 				_stage_changed()
 			if fx.tracing:
@@ -518,6 +567,8 @@ func _process(dt: float) -> void:
 			_perf_t = 0.0
 			_perf_n = 0
 	if opt.has("quit_at") and steps >= int(opt["quit_at"]):
+		get_tree().quit()
+	if _stop_at >= 0 and steps >= _stop_at:
 		get_tree().quit()
 	if not _on_events.is_empty() and _takes_left <= 0 and steps > _frames_until + 2:
 		get_tree().quit()
