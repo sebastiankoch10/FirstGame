@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, progression, speichern]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Spielstände & Titelmenü
 
@@ -8,6 +8,7 @@ updated: 2026-12-19
 Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Kontostufe, ein Talentpunkt je Stufe), der gespeicherte Lauf zum Fortsetzen (seit K74), der Abschluss eines Laufs mit Gutschrift und das Titelmenü im Stil der Spielmenüs samt Ladebildschirm. Seit 30.11. (Nutzerentscheidungen, Soll in [[Progression & Builds]] „Gesamtplan“ und [[Leitbild]] „Kampagne als Spielstand“).
 
 ## Wichtige Dateien
+- **Godot-Fassung (K81 Paket 6 Teil 1, 22.12.2026):** Spielstände in `godot/scripts/core/saves.gd`, der Titel in `godot/scripts/title.gd` und `godot/scripts/ui/title_menu.gd` (hinter den Bildschirmen die lebende Welt statt `spr_uk_title`); Fortsetzen (K74) folgt in Teil 4 ([[Godot-Fassung]]).
 - `scripts/savegame/savegame.gml`:
   - Regeln: `savegame_config` (Erfahrung je Kontostufe: 1500 + 400 je weitere Stufe, Speichertakt 20 s; erste Werte), `SAVE_SLOTS` 3.
   - Zustand `global.save` (`savegame_state`): Platz, Erfahrung, Läufe, Spielzeit, Testpunkte (`bonus`), übernommene Altpunkte (`legacy`), offener Lauf.

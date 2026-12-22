@@ -21,6 +21,11 @@ const LEVELS := [
 	{"hp": 9.50, "dmg": 2.85, "xp": 4.7, "elements": [["ice", 50], ["light", 50]], "bosses": ["ash", "masks", "twins"], "world": "wald"},
 ]
 const WORLD_NAMES := {"wald": "Verzauberter Wald", "tempel": "Tempel", "schrein": "Versunkener Tempel", "nebelgrat": "Burg Nebelgrat"}
+## The line of a world in the level choice (desc of level_definitions, unchanged).
+const WORLD_DESCS := {"wald": "Daemmriger Waldruinen-Grund mit Feuerschalen, Moos und alten Mauern. Skelettkrieger, -spaeher und -wachen.",
+	"tempel": "Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Die Horde sind Laubpaviane.",
+	"schrein": "Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.",
+	"nebelgrat": "Schieferburg auf dem Bergruecken: Hoefe, Wachstube, Schlafsaal und Lager, Wehrgang ueber dem Nebeltal. Gegner des Waldes."}
 
 static func count() -> int:
 	return LEVELS.size()
@@ -29,7 +34,8 @@ static func clamp_index(i: int) -> int:
 	return clampi(i, 0, LEVELS.size() - 1)
 
 ## A level with what follows from its place: act, stage, label ("Akt 1 - Level 3"), the name of its world, its
-## name in the level choice, the main elements as numbers of the element account, the file of its world.
+## name in the level choice, the main elements as numbers of the element account, the file of its world, its line and
+## picture in the level choice (a picture of the world from the Godot version: run.py previews).
 static func level(i: int) -> Dictionary:
 	i = clamp_index(i)
 	var d: Dictionary = (LEVELS[i] as Dictionary).duplicate(true)
@@ -44,6 +50,8 @@ static func level(i: int) -> Dictionary:
 		main.append(ElementBank.IDS.find(e[0]))
 	d["main"] = main
 	d["stage_path"] = stage_path(d["world"])
+	d["desc"] = WORLD_DESCS[d["world"]]
+	d["preview"] = "lv_%s" % d["world"]
 	return d
 
 static func stage_path(world: String) -> String:

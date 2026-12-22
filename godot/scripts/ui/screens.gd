@@ -7,6 +7,7 @@ extends Control
 
 signal restart
 signal leave
+signal next_level
 
 const W := 1920.0
 const H := 1080.0
@@ -46,6 +47,8 @@ var talent_open := false          # the talent window [T] is open: the run rests
 var talent_win := TalentWindow.new()
 var map_open := false             # the world map [Tab] is open: the run rests
 var map_win := MapWindow.new()
+var to_title := false             # the game came from the title: leaving goes back there (else the game ends)
+var dev := false                  # a test session: every level of the campaign is open (campaign_unlocked)
 
 class PixLayer:
 	extends Control
@@ -190,6 +193,9 @@ func _press(id: String) -> void:
 			restart.emit()
 		"leave":
 			leave.emit()
+		"next":
+			audio.play("ui_click", 0.8)
+			next_level.emit()
 		"gear":
 			open_gear()
 		"talents":
@@ -664,8 +670,19 @@ func _end() -> void:
 		y += 31.0
 	if shows_account:
 		_account(Rect2(r.position.x + 150, y + 6.0, r.size.x - 300, 100))
-	_button(Rect2(W * 0.5 - 270, r.end.y - 76, 250, 48), "NEUER LAUF", "restart")
-	_button(Rect2(W * 0.5 + 20, r.end.y - 76, 250, 48), "BEENDEN", "leave", false)
+	# after a won level the next one, if it is open (round_menu_labels, campaign_next_available)
+	var leave_label := "ZUM TITEL" if to_title else "BEENDEN"
+	if next_open():
+		_button(Rect2(W * 0.5 - 375, r.end.y - 76, 240, 48), "NAECHSTES LEVEL", "next")
+		_button(Rect2(W * 0.5 - 120, r.end.y - 76, 240, 48), "NEUER LAUF", "restart", false)
+		_button(Rect2(W * 0.5 + 135, r.end.y - 76, 240, 48), leave_label, "leave", false)
+	else:
+		_button(Rect2(W * 0.5 - 270, r.end.y - 76, 250, 48), "NEUER LAUF", "restart")
+		_button(Rect2(W * 0.5 + 20, r.end.y - 76, 250, 48), leave_label, "leave", false)
+
+## The level was done after its final boss and the next one of the campaign is open (campaign_next_available).
+func next_open() -> bool:
+	return sim.won and sim.done_title != "" and sim.level_index + 1 < Campaign.count() and sim.account.unlocked(sim.level_index + 1, dev)
 
 ## What the run brought the account (run_end_draw): the bar of the account level runs up, then the talent points won or
 ## the experience to the next level. A click skips the run of the bar.
@@ -714,7 +731,7 @@ func _pause() -> void:
 	_button(Rect2(W * 0.5 - 190, r.end.y - 210, 186, 46), "TALENTE", "talents", false)
 	_button(Rect2(W * 0.5 + 4, r.end.y - 210, 186, 46), "AUSRUESTUNG", "gear", false)
 	_button(Rect2(W * 0.5 - 190, r.end.y - 150, 380, 46), "NEUER LAUF", "restart", false)
-	_button(Rect2(W * 0.5 - 190, r.end.y - 90, 380, 46), "BEENDEN", "leave", false)
+	_button(Rect2(W * 0.5 - 190, r.end.y - 90, 380, 46), "ZUM TITEL" if to_title else "BEENDEN", "leave", false)
 
 func _element() -> void:
 	var el := held

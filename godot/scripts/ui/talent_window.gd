@@ -50,6 +50,7 @@ var note := ""                    # the last refusal, shown for a while
 var note_t := 0.0
 var sure_t := 0.0                 # "Alles zurueck" asks once more for this long
 var closing := false              # screens read it once: the window was closed
+var hint := "T oder Esc: schliessen  -  Klick: lernen  -  Rechtsklick: zuruecknehmen  -  Shift+Klick: planen  -  der Lauf ruht"
 var force_hover := ""             # pictures (talent_hover=): this node counts as under the pointer
 var buttons: Array = []           # [{rect, id}] of the picture drawn last
 var time := 0.0
@@ -394,7 +395,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, W, 1080.0), Color(0.01, 0.008, 0.02, 0.55))   # over the veil of the screens: the world far back
 	Ui.text(self, Ui.serif_b(), W * 0.5, 46.0, "TALENTE", 42, Ui.GOLD_HI, 1, 0.9)
 	Ui.piece(self, "divider", W * 0.5, 80.0)
-	Ui.text(self, Ui.sans(), W * 0.5, 104.0, "T oder Esc: schliessen  -  Klick: lernen  -  Rechtsklick: zuruecknehmen  -  Shift+Klick: planen  -  der Lauf ruht", 18, Ui.MUTED, 1, 0.6)
+	Ui.text(self, Ui.sans(), W * 0.5, 104.0, hint, 18, Ui.MUTED, 1, 0.6)
 	# the frame of the map; the map itself draws on its own layer
 	draw_rect(MAP.grow(2.0), Color(0.012, 0.014, 0.024, 1.0))
 	draw_rect(MAP.grow(2.0), Ui.GOLD_LO, false, 2.0)

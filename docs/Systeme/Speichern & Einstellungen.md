@@ -1,6 +1,6 @@
 ---
 tags: [system, speichern]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Speichern & Einstellungen
 
@@ -8,6 +8,7 @@ updated: 2026-12-19
 Es gibt **keinen Spielstand**. Jeder Run beginnt neu. Gespeichert wird nur wenig, im lokalen GameMaker-Ordner (`%LOCALAPPDATA%\FirstGame`).
 
 ## Was wird geschrieben (laut Code)
+- **Godot-Fassung (K81 Paket 6, 22.12.2026):** je Spielstand `user://slot<N>/` mit `account.json`, `elements.json`, `talents_<klasse>.json`, `gear_<klasse>.json` (`godot/scripts/core/saves.gd`); Einstellungen folgen in Teil 2 ([[Godot-Fassung]]).
 - `firstgame_audio.ini`: „Ton im Hintergrund“ und seit 26.11. Gesamt-, Musik- und Effektlautstärke (`master`, `music`, `effects`; `scripts/audio_manager`).
 - `firstgame_settings.ini` (seit 25.11.): Effektqualität, Abschnitt `Grafik`, Schlüssel `effekte` (0 Niedrig, 1 Mittel, 2 Hoch). Menüeintrag „Effektqualitaet“ in beiden Einstellungsmenüs (`scripts/gameplay`, `ObjectMainMenu`).
   - Im selben Abschnitt `vollbild` (0/1), geschrieben von `render_set_fullscreen` und beim Start gelesen ([[Rendering & Pixelraster]]).

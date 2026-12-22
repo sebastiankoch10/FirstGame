@@ -4,7 +4,8 @@ extends RefCounted
 ## experience to the account at once, times the experience factor of the campaign level (level_def().xp_mult); level n
 ## costs 1500 + 400 * (n - 1) experience, and every level is a talent point for every class (savegame_points_total).
 ## A new level in a run shows at once (savegame_xp_add). The boss test changes no account (dev_session_active).
-## Kept by main.gd in a file of its own until the save slots of package 6.
+## Kept in its save game (Saves, package 6) with the levels done: the end boss of a level opens the next one
+## (campaign_unlocked, campaign_level_cleared).
 
 const LEVEL_BASE := 1500.0        # experience of the first account level
 const LEVEL_STEP := 400.0         # every further level costs this much more
@@ -15,6 +16,9 @@ var xp := 0.0                     # experience of the account, all runs
 var bonus := 0                    # test points (savegame_bonus)
 var runs := 0
 var seconds := 0.0                # play time of all counted runs
+var cleared := 0                  # levels done in a row: level i is open while i <= cleared
+var created := ""
+var last := ""                    # the time of the last write
 var frozen := false               # the boss test: nothing goes to the account
 var changed := false              # something to write (main.gd)
 var save_timer := 0.0
@@ -93,7 +97,7 @@ func due(dt: float) -> bool:
 func snapshot() -> Dictionary:
 	changed = false
 	save_timer = 0.0
-	return {"xp": xp, "bonus": bonus, "runs": runs, "seconds": seconds}
+	return {"xp": xp, "bonus": bonus, "runs": runs, "seconds": seconds, "cleared": cleared, "created": created, "last": last}
 
 ## Reads a written account; a broken or missing file gives an empty one.
 func load_from(data: Dictionary) -> void:
@@ -101,8 +105,25 @@ func load_from(data: Dictionary) -> void:
 	bonus = maxi(0, int(data.get("bonus", 0)))
 	runs = maxi(0, int(data.get("runs", 0)))
 	seconds = maxf(0.0, float(data.get("seconds", 0.0)))
+	cleared = clampi(int(data.get("cleared", 0)), 0, Campaign.count())
+	created = String(data.get("created", ""))
+	last = String(data.get("last", ""))
 	changed = false
 	begin_run()
+
+## Level i can be chosen (campaign_unlocked): the first always, the others once the end boss of the level before
+## fell in this save game; `dev` (test mode, boss test) may enter every level.
+func unlocked(i: int, dev: bool = false) -> bool:
+	return i <= 0 or dev or i <= cleared
+
+## The end boss of level i fell (campaign_level_cleared): the next level opens. A level entered ahead of the
+## campaign (a start with campaign=) moves nothing, nor does the boss test. True when a next level exists.
+func clear_level(i: int) -> bool:
+	if frozen or i + 1 <= cleared or i > cleared:
+		return false
+	cleared = i + 1
+	changed = true
+	return i + 1 < Campaign.count()
 
 ## Play time as "3 h 12 min" (savegame_time_text).
 static func time_text(s: float) -> String:

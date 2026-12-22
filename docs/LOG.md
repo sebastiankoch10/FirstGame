@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 6 Teil 1: Spielstände und Titelmenü
+- Neu: `godot/scripts/core/saves.gd`, `godot/scripts/title.gd`, `godot/scenes/title.tscn`, `godot/scripts/ui/title_menu.gd`, `godot/tests/saves_tests.gd`, `godot/assets/ui/lv_*.png`.
+- Geändert: `project.godot` (erste Szene der Titel), `main.gd` (Spielstände, Lauf aus dem Titel, zurück, nächstes Level), `screens.gd`, `ui.gd`, `talent_window.gd`, `sim/account.gd`, `sim/sim.gd`, `sim/campaign.gd`, `run_tests.gd`, `tests/tools/godot/run.py` (`previews`).
+- Godot-Logik 1619 PASS, 0 FAIL; `visual-qa` mit kleinen Befunden, einer behoben; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 5 Teil 6: Wetter und Luft
 - Neu: `godot/scripts/fx/atmos.gd`, `godot/scripts/view/atmos_view.gd`, `godot/shaders/atmos_mote.gdshader`, `godot/tests/atmos_tests.gd`.
 - Geändert: `world_view.gd` (`atmos`), `main.gd` (Luft steht mit dem Spiel), `run_tests.gd`.
@@ -142,7 +147,3 @@ updated: 2026-12-22
 
 ### 2026-12-21 · Claude · Klassen in Godot: nur Samurai und Arkanistin mit Fuchs neu gezeichnet
 - Präzisierung des Nutzers in `docs/Design/Visuelles Leitbild & Animation.md` 4.6 (Frage zu den Optiken C damit entschieden), `Klassen.md` (Look, zweites Aussehen entfällt), Roadmap K81 Paket 4, `DECISIONS.md`, HANDOFF. Held und Waldläufer offen.
-
-### 2026-12-21 · Claude · Grafikregel: alle Figuren in Bildschirmauflösung im Pixel-Look
-- Neue Regel des Nutzers in `docs/Design/Visuelles Leitbild & Animation.md` 4.6 und `Leitbild.md` G8; alte Sätze gestrichen in `AGENTS.md`, `Klassen.md`, `Assets & Pipeline.md`, `Fähigkeiten, VFX & Audio.md`, `Kampf & Begegnungen.md`, `Systeme/Welt 3D.md`, `Systeme/Godot-Fassung.md`, `.claude/agents/visual-qa.md`, `.codex/agents/visual-qa.toml`, HANDOFF, Bugs & Ideen, DECISIONS.
-- Roadmap K81: Teil 2a „Samurai neu gezeichnet“ nach Paket 2.

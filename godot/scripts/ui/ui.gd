@@ -26,6 +26,26 @@ static var _pix := {}
 static var _el_col := {}
 static var _gem_col := {}
 
+## The options after "--" on the command line: name=value, a bare name counts as "1".
+static func options() -> Dictionary:
+	var opt := {}
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	return opt
+
+## The window of the first scene. Pictures in the background (tests/tools/godot/run.py) switch the focus of the window
+## off through a short-lived override.cfg. Started without that option the game must be usable: take the focus and
+## remove a left-over file. With the option the window lies far below every screen (Godot keeps a start position on a
+## screen).
+static func prepare_window(win: Window, opt: Dictionary) -> void:
+	if not opt.has("background") and ProjectSettings.get_setting("display/window/size/no_focus", false):
+		win.unfocusable = false
+		win.grab_focus()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("res://override.cfg"))
+	if opt.has("background"):
+		win.position = Vector2i(0, 20000)
+
 static func font(name: String) -> Font:
 	if not _fonts.has(name):
 		_fonts[name] = load("res://assets/fonts/%s.ttf" % name)

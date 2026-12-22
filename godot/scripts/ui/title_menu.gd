@@ -1,0 +1,693 @@
+class_name TitleMenu
+extends Control
+## The screens of the title (title_menu of the GameMaker version, K81 package 6) in the kit of the Godot version:
+## once per program start the name of the game while the world behind builds (splash), then the three save games
+## (slots: load, new, delete after a second press), the main list (new game, talents, change the save game, quit;
+## the account of the save game at the bottom right), the class, the level of the campaign (three acts of three,
+## open after the end boss of the level before) and the talent net of either class over the title. Keys: arrows or
+## WASD choose, Enter or Space confirm, Esc back, Del deletes a save game; the mouse marks and clicks.
+## Everything is drawn in picture points of 1920 x 1080; the rectangles come from the same functions for drawing and
+## for the pointer.
+
+signal start_run(klass: String, level: int)
+
+const W := 1920.0
+const H := 1080.0
+const INK := Color("07090D")
+const SPLASH_MIN := 1.2           # TITLE_SPLASH_MIN: the name stands at least this long
+const SPLASH_ON := 1.4            # then it goes on by itself
+const CLASSES := ["samurai", "mage"]
+const CLASS_NAMES := ["Samurai", "Arkanistin"]
+const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite", "Sternenstab, maechtige Viererkombo"]
+const FIGURES := {"samurai": ["samurai", 4.0, true], "mage": ["arcanist_a", 2.0, false]}   # atlas, scale, sharp pixels
+const MAIN := ["Neues Spiel", "Talente", "Spielstand wechseln", "Beenden"]
+const SLOT_W := 440.0
+const LEVEL_W := 380.0
+
+static var booted := false        # the splash was shown in this program run
+static var chosen := false        # a save game was chosen in this program run
+
+var audio: Sfx
+var built := false                # the world behind stands (title.gd)
+var mode := "splash"
+var sel := 0
+var age := 0.0
+var time := 0.0
+var splash := 0.0
+var confirm := -1                 # the slot whose delete asks once more
+var klass := 0                    # the chosen class (CLASSES)
+var note := ""
+var note_t := 0.0
+var peeks: Array = []             # what the slots hold (Saves.peek), read when their screen opens
+var account := Account.new()      # the account of the save game in play (its card on the main list)
+var bank := ElementBank.new()
+var tsim: Sim                     # the talents of a class over the title: its own Sim (talents, account, element account)
+var talent_win: TalentWindow
+var tabs := Layer.new()           # the class tabs above the talent window
+var _hover := -1
+var _mouse := Vector2(-1, -1)     # the pointer marks an entry only when it moves (ui_pointer_moved)
+var _figures := {}
+
+class Layer:
+	extends Control
+	var fn: Callable
+	func _draw() -> void:
+		if fn.is_valid():
+			fn.call(self)
+
+func setup(a: Sfx) -> void:
+	audio = a
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	tabs.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tabs.fn = _draw_tabs
+	tabs.visible = false
+	add_child(tabs)
+	_mouse = get_local_mouse_position()
+	if booted:
+		# back from a run: straight to the main list of the save game in play
+		_go("main" if chosen and Saves.exists(Saves.slot) else "slots")
+
+## Pictures: a screen at once (title.gd, title_mode=).
+func show_mode(m: String, s: int, k: int, ask: bool) -> void:
+	booted = true
+	klass = clampi(k, 0, CLASSES.size() - 1)
+	if m == "talents":
+		_open_talents(klass)
+		return
+	_go(m, s)
+	if ask:
+		confirm = s
+
+func _go(m: String, s: int = 0) -> void:
+	mode = m
+	sel = s
+	age = 0.0
+	confirm = -1
+	_hover = -1
+	if m == "slots":
+		peeks.clear()
+		for n in range(1, Saves.SLOTS + 1):
+			peeks.append(Saves.peek(n))
+	if m == "main" or m == "levels":
+		account.load_from(Saves.read(Saves.ACCOUNT))
+		bank.load_from(Saves.read(Saves.ELEMENTS))
+
+func _note(s: String) -> void:
+	note = s
+	note_t = 4.0
+
+func _process(dt: float) -> void:
+	time += dt
+	age += dt
+	note_t = maxf(0.0, note_t - dt)
+	if mode == "splash":
+		splash += dt
+		if built and splash >= SPLASH_MIN + SPLASH_ON:
+			_leave_splash()
+	var mp := get_local_mouse_position()
+	if mode != "talents" and mp != _mouse:
+		_mouse = mp
+		var h := _at(mp)
+		if h != _hover:
+			_hover = h
+			if h >= 0 and h != sel:
+				sel = h
+				if mode == "slots":
+					confirm = -1
+				audio.play("ui_hover", 0.4)
+	queue_redraw()
+	tabs.queue_redraw()
+
+func _leave_splash() -> void:
+	booted = true
+	var first := 0
+	for n in range(1, Saves.SLOTS + 1):
+		if Saves.exists(n):
+			first = n - 1
+			break
+	_go("slots", first)
+
+# ---------------------------------------------------------------- input
+
+func _input(ev: InputEvent) -> void:
+	if mode == "talents":
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			for i in CLASSES.size():
+				if _tab_rect(i).has_point(ev.position):
+					if i != klass:
+						audio.play("ui_click", 0.8)
+						_open_talents(i)
+					get_viewport().set_input_as_handled()
+					return
+		talent_win.input(ev)
+		if talent_win.closing:
+			talent_win.closing = false
+			_close_talents()
+		get_viewport().set_input_as_handled()
+		return
+	if mode == "splash":
+		if built and splash >= SPLASH_MIN and ((ev is InputEventKey and ev.pressed and not ev.echo) or (ev is InputEventMouseButton and ev.pressed)):
+			_leave_splash()
+		return
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		_click(ev.position)
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		_key(ev.physical_keycode)
+
+func _key(k: int) -> void:
+	var n := _count()
+	match k:
+		KEY_UP, KEY_W:
+			_move(-1 if mode != "levels" else -100)
+		KEY_DOWN, KEY_S:
+			_move(1 if mode != "levels" else 100)
+		KEY_LEFT, KEY_A:
+			_move(-1 if mode == "slots" else (-3 if mode == "levels" else 0))
+		KEY_RIGHT, KEY_D:
+			_move(1 if mode == "slots" else (3 if mode == "levels" else 0))
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_activate(sel)
+		KEY_DELETE:
+			if mode == "slots":
+				_delete(sel)
+		KEY_ESCAPE:
+			_back()
+	sel = clampi(sel, 0, maxi(0, n - 1))
+
+## Up and down; in the level choice up and down run within an act (±100 marks that), left and right go from act to act.
+func _move(d: int) -> void:
+	if d == 0:
+		return
+	var n := _count()
+	var was := sel
+	if mode == "levels":
+		@warning_ignore("integer_division")
+		var act := sel / 3
+		var st := sel % 3
+		if absi(d) == 100:
+			st = (st + (2 if d < 0 else 1)) % 3
+		else:
+			act = (act + (2 if d < 0 else 1)) % 3
+		sel = clampi(act * 3 + st, 0, n - 1)
+	else:
+		sel = (sel + d + n) % n
+	if mode == "slots":
+		confirm = -1
+	if sel != was:
+		audio.play("ui_hover", 0.4)
+
+func _click(p: Vector2) -> void:
+	if mode != "main" and mode != "slots" and _back_rect().has_point(p):
+		_back()
+		return
+	var i := _at(p)
+	if i < 0:
+		return
+	sel = i
+	if mode == "slots" and Saves.exists(i + 1) and _delete_rect(i).has_point(p):
+		_delete(i)
+		return
+	_activate(i)
+
+func _back() -> void:
+	match mode:
+		"slots":
+			if confirm >= 0:
+				confirm = -1
+				audio.play("ui_back", 0.8)
+			elif chosen and Saves.exists(Saves.slot):
+				audio.play("ui_back", 0.8)
+				_go("main", 2)
+		"class":
+			audio.play("ui_back", 0.8)
+			_go("main", 0)
+		"levels":
+			audio.play("ui_back", 0.8)
+			_go("class", klass)
+
+## The marked entry, as Enter presses it (pictures: title_go=).
+func press() -> void:
+	_activate(sel)
+
+func _activate(i: int) -> void:
+	match mode:
+		"slots":
+			audio.play("ui_click", 0.8)
+			Saves.select(i + 1)
+			chosen = true
+			_go("main", 0)
+		"main":
+			audio.play("ui_click", 0.8)
+			match MAIN[i]:
+				"Neues Spiel":
+					_go("class", klass)
+				"Talente":
+					_open_talents(klass)
+				"Spielstand wechseln":
+					_go("slots", Saves.slot - 1)
+				"Beenden":
+					get_tree().quit()
+		"class":
+			audio.play("ui_click", 0.8)
+			klass = i
+			_go("levels", mini(account.cleared, Campaign.count() - 1))
+		"levels":
+			if account.unlocked(i):
+				start_run.emit(CLASSES[klass], i)
+			else:
+				audio.play("ui_back", 0.8)
+				_note("Gesperrt: Erst den Endboss von %s besiegen" % Campaign.level(i - 1)["label"])
+
+## Delete: the first press asks, the second one on the same slot deletes (savegame_delete).
+func _delete(i: int) -> void:
+	if not Saves.exists(i + 1):
+		return
+	if confirm == i:
+		Saves.delete(i + 1)
+		confirm = -1
+		audio.play("ui_back", 0.8)
+		_note("Spielstand %d geloescht" % (i + 1))
+		_go("slots", i)
+	else:
+		confirm = i
+		audio.play("ui_click", 0.8)
+
+func _count() -> int:
+	match mode:
+		"slots":
+			return Saves.SLOTS
+		"main":
+			return MAIN.size()
+		"class":
+			return CLASSES.size()
+		"levels":
+			return Campaign.count()
+	return 0
+
+## The entry under the pointer, -1 for none.
+func _at(p: Vector2) -> int:
+	for i in _count():
+		var r: Rect2
+		match mode:
+			"slots":
+				r = _slot_rect(i)
+			"main":
+				r = _main_rows()[i]
+			"class":
+				r = _class_rect(i)
+			"levels":
+				r = _level_rect(i)
+		if r.has_point(p):
+			return i
+	return -1
+
+# ---------------------------------------------------------------- the talents over the title
+
+## The talent net of a class (title_talents_open): its own Sim holds the talents of the class, the account and the
+## element account of the save game; what changes is written when the class changes or the window closes.
+func _open_talents(k: int) -> void:
+	_save_talents()
+	if talent_win != null:
+		talent_win.queue_free()
+	klass = k
+	tsim = Sim.new(Campaign.DEFAULT, 1)
+	tsim.set_class(CLASSES[k])
+	tsim.account.load_from(Saves.read(Saves.ACCOUNT))
+	tsim.bank.load_from(Saves.read(Saves.ELEMENTS))
+	tsim.talents.load_from(Saves.read(Saves.talents_file(CLASSES[k])), tsim)
+	talent_win = TalentWindow.new()
+	talent_win.setup(tsim, audio)
+	talent_win.hint = "Esc: zurueck zum Titel  -  Klick: lernen  -  Rechtsklick: zuruecknehmen  -  Shift+Klick: planen"
+	add_child(talent_win)
+	move_child(tabs, -1)
+	tabs.visible = true
+	talent_win.open_window()
+	mode = "talents"
+	age = 0.0
+
+func _close_talents() -> void:
+	_save_talents()
+	talent_win.queue_free()
+	talent_win = null
+	tsim = null
+	tabs.visible = false
+	_go("main", MAIN.find("Talente"))
+
+func _save_talents() -> void:
+	if tsim == null:
+		return
+	if tsim.talents.changed:
+		Saves.write(Saves.talents_file(tsim.hero.klass), tsim.talents.snapshot())
+	if tsim.bank.changed:
+		Saves.write(Saves.ELEMENTS, tsim.bank.snapshot())
+	if tsim.account.changed:
+		tsim.account.last = Saves.stamp()
+		Saves.write(Saves.ACCOUNT, tsim.account.snapshot())
+
+func _tab_rect(i: int) -> Rect2:
+	return Rect2(30 + i * 186, 26, 176, 44)
+
+func _draw_tabs(ci: Control) -> void:
+	if talent_win == null:
+		return
+	for i in CLASSES.size():
+		var r := _tab_rect(i)
+		var on := i == klass
+		var over := r.has_point(ci.get_local_mouse_position())
+		ci.draw_rect(r, Color(0.16, 0.12, 0.07, 0.95) if on or over else Color(0.06, 0.05, 0.06, 0.95))
+		if on:
+			Ui.fade_v(ci, r, Color(Ui.GOLD_HI, 0.22), Color(Ui.GOLD_LO, 0.04))
+		ci.draw_rect(r, Ui.GOLD if on else (Ui.GOLD_HI if over else Ui.GOLD_LO), false, 2.0)
+		Ui.text(ci, Ui.cond_b(), r.get_center().x, r.get_center().y, CLASS_NAMES[i].to_upper(), 19, Ui.GOLD_HI if on or over else Ui.TEXT2, 1, 0.7)
+	Ui.text(ci, Ui.cond_b(), W - 30, 48, "SPIELSTAND %d   KONTOSTUFE %d" % [Saves.slot, tsim.account.level()], 17, Ui.TEXT2, 2, 0.6)
+
+# ---------------------------------------------------------------- geometry
+
+func _slot_rect(i: int) -> Rect2:
+	var x0 := W * 0.5 - (3.0 * SLOT_W + 2.0 * 36.0) * 0.5
+	return Rect2(x0 + i * (SLOT_W + 36.0), 330, SLOT_W, 450)
+
+func _delete_rect(i: int) -> Rect2:
+	var r := _slot_rect(i)
+	return Rect2(r.end.x - 30 - 150, r.end.y - 30 - 46, 150, 46)
+
+func _load_rect(i: int, used: bool) -> Rect2:
+	var r := _slot_rect(i)
+	return Rect2(r.position.x + 30, r.end.y - 30 - 46, r.size.x - 60 - (162.0 if used else 0.0), 46)
+
+func _main_sub(label: String) -> String:
+	match label:
+		"Neues Spiel":
+			return "Klasse und Level waehlen"
+		"Talente":
+			return "Das Talentnetz jeder Klasse - %d Punkte im Konto" % account.points_total()
+		"Spielstand wechseln":
+			return "Spielstand %d ist geladen" % Saves.slot
+	return ""
+
+## Rows of the main list: the chosen entry tall with its line, the others smaller (title_main_rows).
+func _main_rows() -> Array:
+	var n := MAIN.size()
+	var s := clampi(sel, 0, n - 1)
+	var hs := 116.0 if _main_sub(MAIN[s]) != "" else 80.0
+	var st := minf(60.0, (1000.0 - 372.0 - hs) / maxf(1.0, n - 1.0))
+	var rows: Array = []
+	var y := 372.0
+	for i in n:
+		var h := hs if i == s else st
+		rows.append(Rect2(120, y, 780, h))
+		y += h
+	return rows
+
+func _class_rect(i: int) -> Rect2:
+	return Rect2(120, 330 + i * 112, 820, 100)
+
+func _level_rect(i: int) -> Rect2:
+	@warning_ignore("integer_division")
+	var act := i / 3
+	var x0 := W * 0.5 - (3.0 * LEVEL_W + 72.0) * 0.5
+	return Rect2(x0 + act * (LEVEL_W + 36.0), 330 + (i % 3) * 126, LEVEL_W, 112)
+
+func _back_rect() -> Rect2:
+	return Rect2(W - 132 - 150, H - 96, 150, 40)
+
+# ---------------------------------------------------------------- drawing
+
+func _draw() -> void:
+	if mode == "talents":
+		return
+	if mode == "splash":
+		_splash()
+		return
+	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else 0.0)
+	match mode:
+		"slots":
+			_slots()
+		"main":
+			_main()
+		"class":
+			_classes()
+		"levels":
+			_levels()
+	_note_draw()
+
+## The world dark to the left where the lists stand (title_scene_draw); screens with cards in the middle veil it evenly.
+func _scene_veil(veil: float) -> void:
+	var ink := INK
+	_fade_x(0, 615, Color(ink, 0.9), Color(ink, 0.74))
+	_fade_x(615, 1190, Color(ink, 0.74), Color(ink, 0.2))
+	_fade_x(1190, W, Color(ink, 0.2), Color(ink, 0.06))
+	Ui.fade_v(self, Rect2(0, 0, W, 324), Color(ink, 0.4), Color(ink, 0.0))
+	Ui.fade_v(self, Rect2(0, 756, W, 324), Color(ink, 0.0), Color(ink, 0.6))
+	if veil > 0.0:
+		draw_rect(Rect2(0, 0, W, H), Color(ink, veil * clampf(age / 0.2, 0.0, 1.0)))
+
+func _fade_x(x0: float, x1: float, a: Color, b: Color) -> void:
+	draw_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, H), Vector2(x0, H)]), PackedColorArray([a, b, b, a]))
+
+## Heading of a title screen: the amber bar, the name, a line under it (title_head).
+func _head(title: String, sub: String = "") -> void:
+	draw_rect(Rect2(150, 128, 72, 7), Ui.ACCENT)
+	Ui.text(self, Ui.serif_b(), 146, 192, title, 64, Ui.TEXT, 0, 0.8)
+	if sub != "":
+		Ui.text(self, Ui.sans(), 150, 252, sub, 22, Ui.TEXT2, 0, 0.7)
+
+## Key hints at the bottom: [[keys], what they do] (uk_hints).
+func _hints(x: float, list: Array) -> float:
+	var y := H - 76.0
+	for h in list:
+		for k in h[0]:
+			var kw := maxf(34.0, Ui.text_w(Ui.cond_b(), k, 17) + 18.0)
+			var r := Rect2(x, y - 17, kw, 34)
+			draw_rect(r, Color(0.08, 0.09, 0.12, 0.9))
+			draw_rect(r, Color(Ui.TEXT, 0.35), false, 1.5)
+			Ui.text(self, Ui.cond_b(), r.get_center().x, y, k, 17, Ui.TEXT, 1, 0.0)
+			x += kw + 6.0
+		x += 6.0
+		x += Ui.text(self, Ui.sans(), x, y, h[1], 19, Ui.TEXT2, 0, 0.6) + 34.0
+	return x
+
+## "Esc Zurueck" at the bottom right; a click on it goes back as well.
+func _back_hint() -> void:
+	var r := _back_rect()
+	var over := r.has_point(get_local_mouse_position())
+	if over:
+		draw_rect(r.grow(4), Color(Ui.GOLD_HI, 0.08))
+	var kr := Rect2(r.position.x, r.get_center().y - 17, 46, 34)
+	draw_rect(kr, Color(0.08, 0.09, 0.12, 0.9))
+	draw_rect(kr, Color(Ui.TEXT, 0.35), false, 1.5)
+	Ui.text(self, Ui.cond_b(), kr.get_center().x, r.get_center().y, "Esc", 17, Ui.TEXT, 1, 0.0)
+	Ui.text(self, Ui.sans(), kr.end.x + 12, r.get_center().y, "Zurueck", 19, Ui.GOLD_HI if over else Ui.TEXT2, 0, 0.6)
+
+func _button(r: Rect2, label: String, state: int) -> void:
+	# state 0 quiet, 1 under the pointer, 2 the marked one
+	var hi := state > 0
+	draw_rect(r, Color(0.16, 0.12, 0.07, 0.95) if hi else Color(0.06, 0.05, 0.06, 0.95))
+	if hi:
+		Ui.fade_v(self, r, Color(Ui.GOLD_HI, 0.3 if state == 1 else 0.18), Color(Ui.GOLD_LO, 0.05))
+	draw_rect(r, Ui.GOLD_HI if state == 1 else (Ui.GOLD if state == 2 else Ui.GOLD_LO), false, 2.0)
+	Ui.text(self, Ui.serif_b(), r.get_center().x, r.get_center().y, label, 20, Ui.GOLD_HI if hi else Ui.TEXT2, 1, 0.8)
+
+func _chip(right: float, y: float, s: String, col: Color) -> void:
+	var w := Ui.text_w(Ui.cond_b(), s, 15) + 20.0
+	var r := Rect2(right - w, y, w, 26)
+	draw_rect(r, Color(col, 0.16))
+	draw_rect(r, Color(col, 0.8), false, 1.5)
+	Ui.text(self, Ui.cond_b(), r.get_center().x, r.get_center().y, s, 15, col, 1, 0.0)
+
+## A card: the panel of the kit, the marked one lit and framed in amber.
+func _card(r: Rect2, on: bool, over: bool) -> void:
+	if on:
+		draw_rect(r.grow(7), Color(Ui.ACCENT, 0.12))
+	Ui.panel(self, r, Color(0.086, 0.1, 0.137, 0.97) if on else Color(0.059, 0.071, 0.098, 0.9), Ui.GOLD if on else (Ui.GOLD_LO.lightened(0.2) if over else Ui.GOLD_LO), 1.0 if on else 0.0)
+
+func _splash() -> void:
+	var a := clampf(splash / 0.5, 0.0, 1.0)
+	draw_rect(Rect2(0, 0, W, H), INK)
+	draw_rect(Rect2(924, 374, 72, 7), Color(Ui.ACCENT, a))
+	Ui.text(self, Ui.serif_b(), W * 0.5, 470, "FIRSTGAME", 132, Color(Ui.TEXT, a), 1, 0.0)
+	var k := 1.0 if built else clampf(splash / SPLASH_MIN, 0.0, 0.9)
+	draw_rect(Rect2(750, 640, 420, 6), Color(1, 1, 1, 0.12 * a))
+	draw_rect(Rect2(750, 640, maxf(6.0, 420.0 * k), 6), Color(Ui.ACCENT, a))
+	Ui.text(self, Ui.sans(), W * 0.5, 692, "Weiter mit einer Taste" if built and splash >= SPLASH_MIN else "Lade ...", 20, Color(Ui.TEXT2, a), 1, 0.0)
+
+func _slots() -> void:
+	_head("SPIELSTAND WAEHLEN", "Gespeichert wird automatisch.")
+	var mouse := get_local_mouse_position()
+	for i in Saves.SLOTS:
+		var r := _slot_rect(i)
+		var info: Dictionary = peeks[i]
+		var on := i == sel
+		_card(r, on, r.has_point(mouse))
+		Ui.text(self, Ui.cond_b(), r.position.x + 30, r.position.y + 38, "SPIELSTAND %d" % (i + 1), 17, Ui.ACCENT if on else Ui.MUTED, 0, 0.0)
+		if info["exists"]:
+			Ui.text(self, Ui.serif_b(), r.position.x + 30, r.position.y + 92, "KONTOSTUFE %d" % int(info["level"]), 38, Ui.TEXT, 0, 0.7)
+			var rows := [["Laeufe", str(info["runs"])], ["Spielzeit", Account.time_text(info["seconds"])],
+				["Level geschafft", "%d / %d" % [int(info["cleared"]), Campaign.count()]], ["Zuletzt", "-" if info["last"] == "" else String(info["last"])]]
+			for k in rows.size():
+				var ry: float = r.position.y + 140 + k * 46
+				draw_rect(Rect2(r.position.x + 30, ry, r.size.x - 60, 1), Color(1, 1, 1, 0.07))
+				Ui.text(self, Ui.sans(), r.position.x + 30, ry + 24, rows[k][0], 18, Ui.MUTED, 0, 0.0)
+				Ui.text(self, Ui.sans_b(), r.end.x - 30, ry + 24, rows[k][1], 18, Ui.TEXT, 2, 0.0)
+			var d := _delete_rect(i)
+			if confirm == i:
+				draw_rect(d, Ui.HP)
+				Ui.text(self, Ui.serif_b(), d.get_center().x, d.get_center().y, "WIRKLICH?", 18, Color.WHITE, 1, 0.0)
+				Ui.text(self, Ui.sans(), r.position.x + 30, r.end.y - 104, "Nochmal druecken loescht ihn.", 17, Ui.HP, 0, 0.0)
+			else:
+				_button(d, "LOESCHEN", 1 if d.has_point(mouse) else 0)
+		else:
+			Ui.text(self, Ui.serif_b(), r.get_center().x, r.position.y + 210, "LEER", 46, Color(Ui.TEXT, 0.45), 1, 0.0)
+			Ui.text(self, Ui.sans(), r.get_center().x, r.position.y + 262, "Neues Spiel beginnen", 20, Ui.TEXT2, 1, 0.0)
+		var b := _load_rect(i, info["exists"])
+		_button(b, "LADEN" if info["exists"] else "NEU", 2 if on else (1 if b.has_point(mouse) else 0))
+	_hints(132, [[["<", ">"], "Waehlen"], [["Enter"], "Laden"], [["Entf"], "Loeschen"]])
+	if chosen and Saves.exists(Saves.slot):
+		_back_hint()
+
+func _main() -> void:
+	var rows := _main_rows()
+	var mouse := get_local_mouse_position()
+	draw_rect(Rect2(150, 128, 72, 7), Ui.ACCENT)
+	Ui.text(self, Ui.serif_b(), 142, 232, "FIRSTGAME", 120, Ui.TEXT, 0, 0.6)
+	for i in MAIN.size():
+		var r: Rect2 = rows[i]
+		var label: String = MAIN[i]
+		if i == sel:
+			var sub := _main_sub(label)
+			draw_rect(Rect2(120, r.position.y + 4, 6, 82.0 if sub != "" else 50.0), Ui.ACCENT)
+			Ui.text(self, Ui.serif_b(), 150, r.position.y + 36, label.to_upper(), 50, Ui.TEXT, 0, 0.8)
+			if sub != "":
+				Ui.text(self, Ui.sans(), 152, r.position.y + 84, sub, 21, Color("D7DCE5"), 0, 0.7)
+		else:
+			Ui.text(self, Ui.serif_b(), 150, r.position.y + 30, label.to_upper(), 32, Color(Ui.TEXT, 0.85 if r.has_point(mouse) else 0.6), 0, 0.7)
+	_account_card()
+	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Bestaetigen"]])
+
+## The account at the bottom right: save game, runs and time, account level with its bar, the element stock.
+func _account_card() -> void:
+	var r := Rect2(W - 48 - 450, H - 48 - 212, 450, 212)
+	Ui.panel(self, r, Color(0.059, 0.071, 0.098, 0.86), Ui.GOLD_LO)
+	var x0 := r.position.x
+	var y0 := r.position.y
+	var p := Account.progress_of(account.xp)
+	Ui.text(self, Ui.cond_b(), x0 + 26, y0 + 32, "SPIELSTAND %d" % Saves.slot, 16, Ui.ACCENT, 0, 0.0)
+	Ui.text(self, Ui.cond_b(), r.end.x - 26, y0 + 32, ("%d LAEUFE - %s" % [account.runs, Account.time_text(account.seconds)]).to_upper(), 16, Ui.MUTED, 2, 0.0)
+	Ui.text(self, Ui.serif_b(), x0 + 26, y0 + 74, "KONTOSTUFE %d" % int(p[0]), 32, Ui.TEXT, 0, 0.6)
+	Ui.text(self, Ui.sans(), r.end.x - 26, y0 + 76, "%d / %d EP" % [int(p[1]), int(p[2])], 17, Ui.MUTED, 2, 0.0)
+	var bar := Rect2(x0 + 26, y0 + 104, r.size.x - 52, 6)
+	draw_rect(bar, Color(1, 1, 1, 0.1))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(p[1]) / maxf(1.0, float(p[2])), 0.0, 1.0), bar.size.y)), Ui.ACCENT)
+	for e in ElementBank.COUNT:
+		var cx := x0 + 54 + e * (r.size.x - 108) / (ElementBank.COUNT - 1)
+		var v := bank.stock[e]
+		Ui.element_gem(self, cx, y0 + 144, 13.0, e, v > 0.0)
+		Ui.text(self, Ui.cond_b(), cx, y0 + 180, str(int(v)) if v > 0.0 else "-", 17, Color(Ui.TEXT, 1.0 if v > 0.0 else 0.55), 1, 0.0)
+
+func _classes() -> void:
+	_head("KLASSE WAEHLEN", "Neues Spiel - zuerst die Klasse, danach das Level.")
+	var mouse := get_local_mouse_position()
+	for i in CLASSES.size():
+		var r := _class_rect(i)
+		var on := i == sel
+		if on:
+			draw_rect(r, Color(1, 1, 1, 0.07))
+			draw_rect(r, Color(1, 1, 1, 0.12), false, 1.0)
+			draw_rect(Rect2(r.position.x, r.position.y + 14, 6, r.size.y - 28), Ui.ACCENT)
+		elif r.has_point(mouse):
+			draw_rect(r, Color(1, 1, 1, 0.04))
+		Ui.text(self, Ui.serif_b(), r.position.x + 36, r.position.y + 38, CLASS_NAMES[i].to_upper(), 38, Color(Ui.TEXT, 1.0 if on else 0.7), 0, 0.7)
+		Ui.text(self, Ui.sans(), r.position.x + 38, r.position.y + 76, CLASS_TEXT[i], 19, Color("D7DCE5") if on else Ui.MUTED, 0, 0.6)
+	# the card of the chosen class with her figure at rest
+	var c := Rect2(1080, 300, 620, 590)
+	Ui.panel(self, c, Color(0.059, 0.071, 0.098, 0.9), Ui.GOLD_LO)
+	Ui.fade_v(self, Rect2(c.position + Vector2(1, 1), Vector2(c.size.x - 2, 300)), Color(Ui.ACCENT, 0.1), Color(Ui.ACCENT, 0.0))
+	Ui.text(self, Ui.cond_b(), c.position.x + 30, c.position.y + 38, CLASS_NAMES[sel].to_upper(), 17, Ui.ACCENT, 0, 0.0)
+	_figure(CLASSES[sel], c.get_center().x, c.position.y + 520)
+	_hints(132, [[["^", "v"], "Klasse"], [["Enter"], "Weiter"]])
+	_back_hint()
+
+## A class figure at rest, looking at the player (the first pictures of idle_down of its atlas).
+func _figure(k: String, x: float, foot: float) -> void:
+	if not _figures.has(k):
+		var f: Array = FIGURES[k]
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/figures/%s.json" % f[0]))
+		var tex := CanvasTexture.new()
+		tex.diffuse_texture = load("res://assets/figures/%s.png" % f[0])
+		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if f[2] else CanvasItem.TEXTURE_FILTER_LINEAR
+		_figures[k] = {"tex": tex, "data": data, "scale": f[1]}
+	var g: Dictionary = _figures[k]
+	var d: Dictionary = g["data"]
+	var cell := Vector2(d["cell"][0], d["cell"][1])
+	var origin := Vector2(d["origin"][0], d["origin"][1])
+	var anim: Array = d["anims"]["idle_down"]
+	var frame := int(anim[0]) + int(time * 6.0) % int(anim[1])
+	var cols := int(d["cols"])
+	@warning_ignore("integer_division")
+	var src := Rect2(Vector2(frame % cols, frame / cols) * cell, cell)
+	var s: float = g["scale"]
+	var shadow := Rect2(x - 70, foot - 9, 140, 18)
+	draw_set_transform(shadow.get_center(), 0.0, Vector2(1.0, 0.13))
+	draw_circle(Vector2.ZERO, 70.0, Color(0, 0, 0, 0.45))
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect_region(g["tex"], Rect2(Vector2(x, foot) - origin * s, cell * s), src)
+
+func _levels() -> void:
+	_head("LEVEL WAEHLEN", "Drei Akte mit je drei Leveln. Der Endboss eines Levels oeffnet das naechste.")
+	var mouse := get_local_mouse_position()
+	for a in 3:
+		var r0 := _level_rect(a * 3)
+		Ui.text(self, Ui.cond_b(), r0.position.x + 2, r0.position.y - 20, "AKT %d" % (a + 1), 17, Ui.MUTED, 0, 0.0)
+	for i in Campaign.count():
+		var r := _level_rect(i)
+		var d := Campaign.level(i)
+		var open := account.unlocked(i)
+		var done := i < account.cleared
+		var fa := 1.0 if open else 0.45
+		_card(r, i == sel, r.has_point(mouse))
+		Ui.text(self, Ui.serif_b(), r.position.x + 24, r.position.y + 36, "LEVEL %d" % int(d["stage"]), 28, Color(Ui.TEXT, fa), 0, 0.6)
+		var st := "GESCHAFFT" if done else ("FREI" if open else "GESPERRT")
+		_chip(r.end.x - 20, r.position.y + 18, st, Ui.UP if done else (Ui.ACCENT if open else Ui.MUTED))
+		Ui.text(self, Ui.sans(), r.position.x + 24, r.position.y + 70, d["world_name"], 19, Color(Ui.TEXT2, fa), 0, 0.0)
+		Ui.text(self, Ui.sans(), r.position.x + 24, r.position.y + 94, "Gegner x%s Leben, x%s Schaden" % [_num(d["hp"]), _num(d["dmg"])], 15, Color(Ui.MUTED, fa), 0, 0.0)
+		var main: Array = d["main"]
+		for e in main.size():
+			Ui.element_gem(self, r.end.x - 30 - e * 26, r.position.y + 92, 9.0, main[e], open)
+	# the chosen level
+	var d := Campaign.level(sel)
+	var r0 := _level_rect(0)
+	var p := Rect2(r0.position.x, r0.position.y + 3 * 126 + 20, 3 * LEVEL_W + 72, H - 96 - (r0.position.y + 3 * 126 + 20))
+	Ui.panel(self, p, Color(0.059, 0.071, 0.098, 0.9), Ui.GOLD_LO)
+	var tx := p.position.x + 30
+	if d["preview"] != "":
+		var tex := Ui.tex(d["preview"])
+		var ih := p.size.y - 36
+		var iw := tex.get_width() * ih / tex.get_height()
+		var ir := Rect2(p.position.x + 18, p.position.y + 18, iw, ih)
+		draw_texture_rect(tex, ir, false)
+		draw_rect(ir, Color(Ui.GOLD_LO, 0.8), false, 1.5)
+		tx = ir.end.x + 28
+	Ui.text(self, Ui.cond_b(), tx, p.position.y + 34, String(d["label"]).to_upper(), 17, Ui.ACCENT, 0, 0.0)
+	Ui.text(self, Ui.serif_b(), tx, p.position.y + 74, String(d["world_name"]).to_upper(), 34, Ui.TEXT, 0, 0.6)
+	var line: String = d["desc"] + " 30 Minuten, drei Hauptbosse; der Endboss oeffnet das naechste Level." if account.unlocked(sel) \
+		else "Gesperrt: Erst den Endboss von %s besiegen." % Campaign.level(sel - 1)["label"]
+	draw_multiline_string(Ui.sans(), Vector2(tx, p.position.y + 122), line, HORIZONTAL_ALIGNMENT_LEFT, p.end.x - tx - 30, 19, 4, Ui.TEXT2)
+	_hints(132, [[["^", "v", "<", ">"], "Waehlen"], [["Enter"], "Starten"]])
+	_back_hint()
+
+## A factor as the level choice writes it: two places, a comma.
+static func _num(v: float) -> String:
+	return ("%.2f" % v).replace(".", ",")
+
+func _note_draw() -> void:
+	if note_t <= 0.0 or note == "":
+		return
+	var a := minf(1.0, note_t)
+	var w := Ui.text_w(Ui.sans(), note, 20) + 56.0
+	var r := Rect2(W * 0.5 - w * 0.5, H - 150, w, 46)
+	draw_rect(r, Color(0.059, 0.071, 0.098, 0.94 * a))
+	draw_rect(r, Color(Ui.ACCENT, 0.5 * a), false, 1.5)
+	Ui.text(self, Ui.sans(), W * 0.5, r.get_center().y, note, 20, Color(Ui.TEXT, a), 1, 0.0)

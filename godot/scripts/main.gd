@@ -29,13 +29,12 @@ extends Node3D
 ## talent window opens there; talent_hover=<node id> counts as under the pointer, talent_zoom=Z, talent_cam=x,y,
 ## talent_plan: plan mode, talent_search=<text>), gift_at=<step> (a level-up there, its first card the gift of her
 ## abilities and her weapon if one is on offer).
-## Her equipment and her talents are kept per class in user://gear_<class>.json and user://talents_<class>.json and the
-## account in user://account.json, but only in a real game (no option except campaign, world, class, mute, nofx,
-## nonumbers, perf): until the save games of package 6.
+## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
+## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
+## account and the element account are kept in the save game in play (Saves, user://slot<N>/), but only in a real
+## game (from the title, or no option except campaign, world, class, mute, nofx, nonumbers, perf).
 
 const REAL_OPTS := ["campaign", "world", "class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
-const ACCOUNT_PATH := "user://account.json"
-const ELEMENTS_PATH := "user://elements.json"
 
 var opt := {}
 var sim: Sim
@@ -67,24 +66,19 @@ var _testing := false             # boss= or test: the keys of the boss test (bo
 var _keep := false                # a real game: her equipment is read at the start and written when it changes
 
 func _ready() -> void:
-	for a in OS.get_cmdline_user_args():
-		var kv := a.split("=", true, 1)
-		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	# Pictures in the background (tests/tools/godot/run.py) switch the focus of the window off through a short-lived
-	# override.cfg. Started without that option the game must be usable: take the focus and remove a left-over file.
-	if not opt.has("background") and ProjectSettings.get_setting("display/window/size/no_focus", false):
-		get_window().unfocusable = false
-		get_window().grab_focus()
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("res://override.cfg"))
-	if opt.has("background"):
-		get_window().position = Vector2i(0, 20000)        # far below every screen (Godot keeps a start position on a screen)
+	opt = Ui.options()
+	Ui.prepare_window(get_window(), opt)
 	var lv := Campaign.DEFAULT
+	var klass := String(opt.get("class", "")).to_lower()
 	if opt.has("world"):
 		lv = Campaign.first_in(String(opt["world"]).to_lower())
 	if opt.has("campaign"):
 		lv = Campaign.clamp_index(int(opt["campaign"]) - 1)
+	if not Saves.launch.is_empty():        # the run the title chose
+		lv = Campaign.clamp_index(int(Saves.launch.get("level", lv)))
+		klass = String(Saves.launch.get("class", "samurai"))
 	sim = Sim.new(lv, int(opt.get("seed", "1")))
-	sim.set_class("mage" if String(opt.get("class", "")).to_lower() in ["mage", "arkanistin", "arcanist"] else "samurai")
+	sim.set_class("mage" if klass in ["mage", "arkanistin", "arcanist"] else "samurai")
 	if not opt.has("seed"):
 		# a real game adds the clock to the seed of the gate draw, so the way into the boss place changes from run to
 		# run (dwp: get_timer + date); a given seed keeps it fixed
@@ -101,10 +95,11 @@ func _ready() -> void:
 		if not REAL_OPTS.has(k):
 			_keep = false
 	if _keep:
-		sim.gear.load_from(_read_json(_gear_path()), sim)
-		sim.account.load_from(_read_json(ACCOUNT_PATH))
-		sim.bank.load_from(_read_json(ELEMENTS_PATH))
-		sim.talents.load_from(_read_json(_talent_path()), sim)
+		Saves.select(Saves.slot)          # a start without the title plays slot 1 (it takes the files from before the slots)
+		sim.gear.load_from(Saves.read(Saves.gear_file(sim.hero.klass)), sim)
+		sim.account.load_from(Saves.read(Saves.ACCOUNT))
+		sim.bank.load_from(Saves.read(Saves.ELEMENTS))
+		sim.talents.load_from(Saves.read(Saves.talents_file(sim.hero.klass)), sim)
 	if opt.has("frames_on"):
 		_on_events = Array(String(opt["frames_on"]).split(","))
 		_takes_left = int(opt.get("frames_takes", "1"))
@@ -212,6 +207,9 @@ func _ready() -> void:
 	screens.setup(sim, audio)
 	screens.restart.connect(_restart)
 	screens.leave.connect(_leave)
+	screens.next_level.connect(_next_level)
+	screens.to_title = Saves.from_title
+	screens.dev = not _keep
 	layer.add_child(screens)
 	land.setup(sim)
 	add_child(land)
@@ -230,9 +228,19 @@ func _restart() -> void:
 	_close_run()
 	get_tree().reload_current_scene()
 
+## Back to the title when the game came from there, else the game ends.
 func _leave() -> void:
 	_close_run()
-	get_tree().quit()
+	if Saves.from_title:
+		get_tree().change_scene_to_file("res://scenes/title.tscn")
+	else:
+		get_tree().quit()
+
+## After a level done the end screen offers the next one (campaign_next_available): the same class, the next level.
+func _next_level() -> void:
+	_close_run()
+	Saves.launch = {"class": sim.hero.klass, "level": sim.level_index + 1}
+	get_tree().reload_current_scene()
 
 ## The window is closed (Alt+F4, the cross): the run ends like a quit (savegame_flush; a kept run comes with package 6).
 func _notification(what: int) -> void:
@@ -459,40 +467,23 @@ func _in_ranges(step: int) -> bool:
 			return true
 	return false
 
-## Her equipment of a real game, per class (equipment_save_*); nothing or a broken file gives none.
-func _gear_path() -> String:
-	return "user://gear_%s.json" % sim.hero.klass
-
-## A written file of a real game; nothing or a broken file gives an empty one.
-func _read_json(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
-		return {}
-	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return data if data is Dictionary else {}
-
-func _write_json(path: String, data: Dictionary) -> void:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(data))
-
+## The files of a real game, in its save game (Saves): her equipment and talents per class (equipment_save_*,
+## talent_save), the account and the element account for all classes (savegame, element_save).
 func _write_gear() -> void:
 	sim.gear.changed = false
-	_write_json(_gear_path(), sim.gear.snapshot())
-
-## Her talents of a real game, per class (talent_save): the learned nodes, the stages, the plan.
-func _talent_path() -> String:
-	return "user://talents_%s.json" % sim.hero.klass
+	Saves.write(Saves.gear_file(sim.hero.klass), sim.gear.snapshot())
 
 func _write_talents() -> void:
-	_write_json(_talent_path(), sim.talents.snapshot())
+	Saves.write(Saves.talents_file(sim.hero.klass), sim.talents.snapshot())
 
-## The account of a real game, one for all classes (savegame: experience, test points, runs, play time).
 func _write_account() -> void:
-	_write_json(ACCOUNT_PATH, sim.account.snapshot())
+	sim.account.last = Saves.stamp()
+	if sim.account.created == "":
+		sim.account.created = sim.account.last
+	Saves.write(Saves.ACCOUNT, sim.account.snapshot())
 
-## The element account of a real game, one for all classes (element_save: stock, found, versions).
 func _write_bank() -> void:
-	_write_json(ELEMENTS_PATH, sim.bank.snapshot())
+	Saves.write(Saves.ELEMENTS, sim.bank.snapshot())
 
 func _hint() -> void:
 	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")

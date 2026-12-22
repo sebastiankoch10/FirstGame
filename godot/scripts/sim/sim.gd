@@ -229,6 +229,7 @@ func level_done(title: String) -> void:
 	over = true
 	won = true
 	done_title = title
+	account.clear_level(level_index)    # the next level of the campaign opens
 	account.end_run(time)
 	emit({"t": "run_won", "title": title})
 

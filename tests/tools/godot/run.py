@@ -6,8 +6,11 @@
     python tests/tools/godot/run.py shot NAME [--at N] [options]      one picture after N steps
     python tests/tools/godot/run.py record NAME [--steps N] [options] a film (mp4), every step one picture
     python tests/tools/godot/run.py frames NAME [--steps N] [--every K] [options]  small pictures of every K-th step
+    python tests/tools/godot/run.py previews            the pictures of the four worlds in the level choice of the title
+                                                        (godot/assets/ui/lv_<world>.png, then run import)
 
-Options are those of godot/scripts/main.gd, e.g. demo nofx seed=3 time=900 level=24 at=0,-6.
+Options are those of godot/scripts/main.gd, e.g. demo nofx seed=3 time=900 level=24 at=0,-6; with the option title
+the picture shows the title instead (godot/scripts/title.gd: title_mode=slots|main|class|levels|talents, title_fill).
 Pictures and films go to %LOCALAPPDATA%/FirstGame-Tests/godot, never into the project.
 
 Pictures and films need a real window. By default it lies below all screens and takes no focus, so the PC stays
@@ -24,7 +27,7 @@ PROJECT = ROOT / "godot"
 GODOT = Path(os.environ.get("GODOT_BIN", r"C:\Godot\Godot_v4.8-stable_win64_console.exe"))
 OUT = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "FirstGame-Tests" / "godot"
 # Only while a picture run starts: Godot reads this file beside project.godot, and the window then takes no focus.
-# The game removes a left-over file itself when it is started normally (godot/scripts/main.gd).
+# The game removes a left-over file itself when it is started normally (Ui.prepare_window, godot/scripts/ui/ui.gd).
 OVERRIDE = PROJECT / "override.cfg"
 FRONT = False
 
@@ -169,6 +172,27 @@ def cmd_sheet(argv):
     return 0
 
 
+PREVIEW_WORLDS = ["wald", "tempel", "schrein", "nebelgrat"]
+PREVIEW_SIZE = (768, 432)   # twice the 384 x 216 of the level choice (the kit stores its pieces at twice their size)
+
+
+def cmd_previews():
+    """A picture of every world at its start, before the horde comes, without HUD; scaled down into godot/assets/ui."""
+    from PIL import Image
+    OUT.mkdir(parents=True, exist_ok=True)
+    for w in PREVIEW_WORLDS:
+        png = OUT / f"preview_{w}.png"
+        code, _ = window_run(["--fixed-fps", "60", "--", f"world={w}", "nohud", "nogen", "noplaces", "nonumbers", "seed=1",
+                              "mute", f"shot={png}", "shot_at=8"])
+        if code != 0 or not png.exists():
+            print(f"preview {w}: FAIL")
+            return 1
+        Image.open(png).convert("RGB").resize(PREVIEW_SIZE, Image.LANCZOS).save(PROJECT / "assets" / "ui" / f"lv_{w}.png")
+        png.unlink()
+        print(f"preview {w}: PASS")
+    return 0
+
+
 def main():
     global FRONT
     if "--front" in sys.argv:
@@ -190,6 +214,8 @@ def main():
         return cmd_frames(sys.argv[2:])
     if c == "sheet":
         return cmd_sheet(sys.argv[2:])
+    if c == "previews":
+        return cmd_previews()
     print(__doc__)
     return 2
 
