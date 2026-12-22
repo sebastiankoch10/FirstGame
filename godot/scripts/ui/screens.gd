@@ -636,8 +636,9 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		Ui.element_gem(self, cx + 26, y + 100, 34.0, c["el2"])
 	elif c.has("form2"):
 		# a fusion: the symbols of its two abilities side by side
-		pix.items.append([Ui.ability_icon(c["fa"]), Rect2(cx - 66, y + 68, 64, 64)])
-		pix.items.append([Ui.ability_icon(c["fb"]), Rect2(cx + 2, y + 68, 64, 64)])
+		var o := Reactions.order(c["fa"], c["fb"])
+		pix.items.append([Ui.ability_icon(o[0]), Rect2(cx - 66, y + 68, 64, 64)])
+		pix.items.append([Ui.ability_icon(o[1]), Rect2(cx + 2, y + 68, 64, 64)])
 	else:
 		pix.items.append([Ui.ability_icon(c["id"]), Rect2(cx - 64, y + 36, 128, 128)])
 	var lines := title_lines(c["title"])
@@ -686,6 +687,8 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		ry = _card_reaction(r, c, reaction_y(c)) + 26.0
 	if vp:
 		Ui.text(self, Ui.sans(), cx, r.end.y - 96, "Statt: " + c["other"], 16, Ui.MUTED, 1, 0.5)
+	elif c.has("hint"):
+		Ui.text(self, Ui.sans(), cx, r.end.y - 79, c["hint"], Ui.fit_size(Ui.sans(), c["hint"], 15, CARD_W - 64.0, 12), Ui.GOLD, 1, 0.5)
 	elif c.get("variants", false):
 		Ui.text(self, Ui.sans(), cx, r.end.y - 96, "Danach waehlst du eine von zwei Aenderungen.", 16, Ui.GOLD, 1, 0.5)
 	# values before and after
@@ -866,7 +869,7 @@ func _element() -> void:
 		draw_rect(r.grow(2), Color(0.16, 0.12, 0.07, 1.0) if on and ok else Color(0.07, 0.07, 0.1, 1.0))
 		draw_rect(r.grow(2), (Ui.ACCENT if ok else Ui.HP) if on else Color(1, 1, 1, 0.1), false, 2.0 if on else 1.0)
 		if f != null:
-			pix.items.append([Ui.ability_icon(f.id), Rect2(r.position + Vector2(10, 10), Vector2(64, 64))])
+			pix.items.append_array(Ui.ability_icons(f, Rect2(r.position + Vector2(10, 10), Vector2(64, 64))))
 			if not ok:
 				draw_rect(r, Color(0, 0, 0, 0.5))
 			if f.el >= 0:

@@ -26,6 +26,8 @@ var fields: Array = []            # the small fields of the choice ranks (Fields
 var shards := {}                  # Splitter, Zersplittern: enemy id -> [second until which it bursts at its death, damage]
 var fused := 0                    # a fusion (Reactions.take): the id of the partner that went into it, 0 none
 var frank := 0                    # the rank of that fusion, 1-9
+var joint_bank := 0.0             # casts the faster one of a fusion is behind its own cooldown; a whole one is made up for
+var joint_wait := 0.0             # a fusion ready to cast whose first one finds nobody round the hero: seconds so far
 var _flags := {}
 var _flags_rank := -1
 var area_k := 1.0                 # what her equipment (later the talents) gives on top (tune): area, cooldown, fields,
@@ -34,6 +36,10 @@ var dur_k := 1.0
 var extra := 0
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
 static var rules_test := false
+## The second half of a fusion unfolds where the first struck (Abilities.cast_at): that ground point while it casts, INF
+## else. What it leaves keeps the point ("at") and does not walk with the hero.
+var place := Vector2.INF
+var goal_id := 0                  # and the enemy it aims at then, 0 the nearest
 const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are running
 
 func setup(ability_id: int) -> void:
@@ -246,6 +252,8 @@ func add_thing(t: Dictionary) -> Dictionary:
 	next_thing += 1
 	if not t.has("age"):
 		t["age"] = 0.0
+	if place != Vector2.INF:
+		t["at"] = place
 	things.append(t)
 	return t
 
@@ -259,6 +267,18 @@ func run_things(sim, fn: Callable) -> void:
 		if t["age"] >= t["dur"]:
 			things.remove_at(i)
 		i -= 1
+
+## The enemy a form with a direction aims at: the nearest one in reach, as the second of a fusion the one chosen for it.
+func goal(sim, reach: float) -> int:
+	var i := alive(sim.horde, goal_id)
+	return i if i >= 0 else sim.horde.nearest(sim.hero.x, sim.hero.y, reach)
+
+## What comes from the hero's hand (Glutodem, Blitzschere, Nachtkrallen) walks with her; as the second of a fusion it
+## stands on the place it was cast at.
+static func follow(sim, f: Dictionary) -> void:
+	var at: Vector2 = f.get("at", Vector2(sim.hero.x, sim.hero.y))
+	f["x"] = at.x
+	f["y"] = at.y
 
 ## Bosses are never pushed, frozen, thrown, stunned or eaten (boss_is_actor): an entry of the horde with F_BOSS.
 static func boss(H: Horde, i: int) -> bool:

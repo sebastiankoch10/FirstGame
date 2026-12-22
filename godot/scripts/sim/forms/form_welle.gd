@@ -61,7 +61,7 @@ static func _riders(C: Dictionary, lv: int) -> int:
 func cast(sim, v: Dictionary) -> bool:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
-	var near := H.nearest(hero.x, hero.y, v["range"])
+	var near := goal(sim, v["range"])
 	if near < 0:
 		return false
 	var C := AbilityData.cfg("welle")

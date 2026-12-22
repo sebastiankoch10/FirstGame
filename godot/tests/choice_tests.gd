@@ -142,7 +142,7 @@ func test_echo() -> void:
 	T.check("choices: 0.4 s later it is cast without a cooldown of its own and does not echo again",
 		A.echoes.is_empty() and f.casts == 1 and T.events(s, "ab_cast").size() >= 1, "%d %d" % [A.echoes.size(), f.casts])
 	for k in 20:
-		A._echo_add(f, f.values(s))
+		A.echo_add(f, f.values(s))
 	T.check("choices: at most 12 echoes wait", A.echoes.size() == Abilities.ECHO_MAX)
 
 func test_window() -> void:

@@ -78,6 +78,13 @@ func find(id: int) -> Form:
 func _fused() -> Array:
 	return [] if rx == null else rx.fused
 
+## Every place is taken and every ability stands on rank 9: only now the ranks of the fusions are offered (user
+## 22.12.2026).
+func full() -> bool:
+	if active.size() < AbilityData.slots(true) or passive.size() < AbilityData.slots(false):
+		return false
+	return (active + passive).all(func(f: Form) -> bool: return f.rank >= AbilityData.MAX_RANK)
+
 func rank_of(id: int) -> int:
 	var f := find(id)
 	return 0 if f == null else f.rank
@@ -338,13 +345,15 @@ func step(sim) -> void:
 	var tick := 1.0 + hero.cd_speed + (1.0 if hero.desperate() else 0.0)   # Notwehr (ab3_cooldown_haste), Fliegende Formeln
 	for f in casters:
 		f.cooldown = maxf(0.0, f.cooldown - tick)
-		if enabled and f.cooldown <= 0.0:
+		if rx != null and not rx.fused.is_empty() and (f.fused != 0 or rx.fused.has(f)):
+			f.cooldown = rx.joint_step(sim, f, enabled)     # the two of a fusion cast as one
+		elif enabled and f.cooldown <= 0.0:
 			var v: Dictionary = f.values(sim)
 			if f.cast(sim, v):
 				f.cooldown = v["cooldown"]
 				f.casts += 1
 				if f.chose("f_echo"):
-					_echo_add(f, v)
+					echo_add(f, v)
 		f.step(sim)
 	if enabled:
 		for f in passive:
@@ -357,12 +366,27 @@ func step(sim) -> void:
 	_echo_step(sim)
 
 ## The choice "Nachhall" (fmc_echo_add): the cast comes again echo_delay later at half damage; at most 12 wait.
-func _echo_add(f: Form, v: Dictionary) -> void:
+func echo_add(f: Form, v: Dictionary, at: Vector2 = Vector2.INF) -> void:
 	if echoes.size() >= ECHO_MAX:
 		return
 	var e := v.duplicate()
 	e["damage"] = maxf(1.0, float(U.gm_round(float(v["damage"]) * float(AbilityData.choice_cfg()["echo_damage"]))))
-	echoes.append([0.0, f, e])
+	echoes.append([0.0, f, e, at])
+
+## Ability f casts as if the hero stood at the ground point `at` (INF: from the hero): the second half of a fusion.
+static func cast_at(sim, f: Form, v: Dictionary, at: Vector2) -> bool:
+	if at == Vector2.INF:
+		return f.cast(sim, v)
+	var hero: Hero = sim.hero
+	var own := Vector2(hero.x, hero.y)
+	hero.x = at.x
+	hero.y = at.y
+	f.place = at
+	var ok := f.cast(sim, v)
+	f.place = Vector2.INF
+	hero.x = own.x
+	hero.y = own.y
+	return ok
 
 ## Queued echoes (fmc_step): an echo is no cast of its own, it leaves cooldown and count alone and does not echo.
 func _echo_step(sim) -> void:
@@ -377,7 +401,7 @@ func _echo_step(sim) -> void:
 		echoes.remove_at(k)
 		var f: Form = e[1]
 		if enabled and sim.hero.hp > 0.0 and (active.has(f) or _fused().has(f)):
-			f.cast(sim, e[2])
+			cast_at(sim, f, e[2], e[3])
 
 ## A hit on the hero after armour: the shell of the form Schild takes first, the Blitzwiesel answers, then the form
 ## Wall with what is left (pv3_absorb, fm_absorb). Returns what is left for her life.

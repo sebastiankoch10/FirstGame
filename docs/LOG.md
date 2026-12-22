@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81: Fusion ist ein Zauber aus beiden
+- `sim/reactions.gd` (`joint_step`, `order`, `around`, `joint_cooldown`, `joint_times`), `sim/abilities.gd` (`cast_at`, `full`), `sim/forms/form.gd` (`place`, `goal`, `follow`), Fächer, Strahl, Welle; beide Symbole und Rang der Fusion in HUD, Pause, Schadensmesser (`Ui.ability_icons`); Fusionsränge erst mit vollem Build; Tests in `reaction_tests.gd`.
+- Godot-Tests 1824 PASS, 0 FAIL; Doku PASS; Messung gemeinsam gegen getrennt im Mittel 1,18 ([[Godot-Fassung]]); GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81: Fusionen verständlicher dargestellt
 - Name aus beiden Zaubern überall (`Reactions.name_of`), Text mit dem, was die Fusion bringt, Reaktion klein als „Zuendet: …“: `sim/reactions.gd`, `sim/run_stats.gd`, `sim/test_room.gd`, `ui/screens.gd`, `ui/pause_menu.gd`, `ui/damage_meter.gd`, `ui/hud.gd`, `ui/ui.gd` (`fit_size`), Bild-Option `fuse=N` in `main.gd`; Tests in `reaction_tests.gd`, `meter_tests.gd`.
 - Godot-Tests 1810 PASS, 0 FAIL; Doku PASS; `visual-qa` viermal PASS, danach Reaktionszeile größer und Meldung einheitlich „Fusion: A + B, Rang N“; GameMaker-Suiten NOT RUN.
@@ -138,8 +142,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/talents.gd` (Netz nach K80, Klassenbaum, Wege, Planen, Summe der Werte, Bots, Voreinstellungen), `godot/scripts/ui/talent_window.gd` (Fenster `T`), `godot/data/talent_net.json` mit Werkzeug `tests/tools/godot/talent_net.py`, `godot/tests/talent_tests.gd`, Symbole `godot/assets/ui/tal_*.png` (`import_assets.py ui`).
 - Geändert: `sim.gd`, `hero.gd`, `heavy.gd`, `arcane.gd` (Ladungen, Arkane Welle, Sternenstrahl), `horde.gd`, `forms/form.gd`, `reactions.gd`, `pickups.gd`, `abilities.gd`, `progress.gd`, `hud.gd`, `fx.gd`, `screens.gd`, `gear_window.gd` (Taste `C`), `main.gd` (`user://talents_<klasse>.json`, Optionen), Tests; Doku: Godot-Fassung, DECISIONS, Roadmap, Progression & Builds, Technische Architektur, Bugs & Ideen, HANDOFF; LOG gekürzt (zwei Einträge ins Archiv).
 - Godot-Tests 1342 PASS, 0 FAIL, Import PASS, `talent_net.py --check` PASS; `visual-qa` mit Befunden, die vier lesbaren behoben; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81 Paket 4 Teil 3: Kontostufe
-- Neu: `godot/scripts/sim/account.gd` (Kontostufe nach `scripts/savegame`: Erfahrung der Partikel mal 1,6, 1500 + 400 je Stufe, ein Talentpunkt je Stufe, Lauf zählt einmal), `godot/tests/account_tests.gd`.
-- Geändert: `sim.gd` (`LEVEL_XP`, `account`, `end_run` bei Sieg und letztem Tod), `progress.gd`, `hud.gd` und `fx.gd` (Meldung, Klang), `screens.gd` (Kontostufe auf der Abschlusskarte, Karte wächst mit den Zeilen), `main.gd` (`user://account.json`, Boss-Test ohne Konto, `account_xp=`, `end_at=`); Doku: Godot-Fassung, DECISIONS, Roadmap, Technische Architektur, Bugs & Ideen, HANDOFF.
-- Godot-Tests 1277 PASS, 0 FAIL, Import PASS; `visual-qa` ohne Befund zum neuen Block; GameMaker-Suiten NOT RUN.

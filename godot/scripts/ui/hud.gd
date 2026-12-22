@@ -496,13 +496,16 @@ func _plate() -> void:
 	draw_texture_rect(mt, Rect2(Vector2(W * 0.5, y) - ms * 0.5, ms), false)
 	Ui.text(self, Ui.serif_b(), W * 0.5, y - 1, str(P.level), int(22 * pop), Ui.GOLD_HI.lerp(Color.WHITE, level_pop / 0.6), 1, 0.8)
 
-## An ability in its place: the symbol of its form in its element, the rank in a diamond at the corner. An active
+## An ability in its place: its symbol (of a fusion both, with the rank of the fusion), the rank in a diamond at the corner. An active
 ## one shows its cooldown as a dark part that opens clockwise (with seconds from 1.5 s) and a bright frame when it is
 ## ready; a shield shows how much it still takes (the part it lost is dark, it lights up when it closes again).
 func _ability(x: float, y: float, f: Form) -> void:
-	draw_texture_rect(Ui.ability_icon(f.id), Rect2(x + 4, y + 4, ICON, ICON), false)
+	draw_rect(Rect2(x + 4, y + 4, ICON, ICON), Color("07060a"))
+	for it in Ui.ability_icons(f, Rect2(x + 4, y + 4, ICON, ICON)):
+		draw_texture_rect(it[0], it[1], false)
 	if f.active:
-		var full: float = f.values(sim)["cooldown"]
+		var p: Form = sim.reactions.partner(f) if f.fused != 0 else null
+		var full: float = f.values(sim)["cooldown"] if p == null else sim.reactions.joint_cooldown(sim, f, p)
 		var left := f.cooldown
 		if left > 0.0:
 			Ui.pie(self, x + SIZE * 0.5, y + SIZE * 0.5, ICON * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
@@ -519,7 +522,7 @@ func _ability(x: float, y: float, f: Form) -> void:
 		if f.flash > 0.0:
 			draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
 	Ui.piece(self, "rank", x + SIZE - 4.0, y + SIZE - 4.0)
-	Ui.text(self, Ui.serif_b(), x + SIZE - 4.0, y + SIZE - 5.0, str(f.rank), 15, Ui.GOLD_HI, 1, 0.8)
+	Ui.text(self, Ui.serif_b(), x + SIZE - 4.0, y + SIZE - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
 
 func _globe() -> void:
 	var hero := sim.hero

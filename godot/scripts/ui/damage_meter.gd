@@ -185,7 +185,7 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		var sid: int = row["sid"]
 		var f: Form = sim.abilities.find(sid) if sid > 0 else null
 		if f != null:
-			icons.append([Ui.ability_icon(f.id), Rect2(x, ry - 1, 30, 30)])
+			icons.append_array(Ui.ability_icons(f, Rect2(x, ry - 1, 30, 30)))
 		else:
 			var c := Vector2(x + 15, ry + bh * 0.5)
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(9, 0), c + Vector2(0, 9), c + Vector2(-9, 0)]), col)

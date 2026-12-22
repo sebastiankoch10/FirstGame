@@ -61,7 +61,7 @@ func rows(power: float, a: int, b: int) -> Array:
 func cast(sim, v: Dictionary) -> bool:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
-	var near := H.nearest(hero.x, hero.y, v["range"])
+	var near := goal(sim, v["range"])
 	if near < 0:
 		return false
 	var C := AbilityData.cfg("faecher")
@@ -110,7 +110,8 @@ func cast(sim, v: Dictionary) -> bool:
 			var rr: float = C["rock_roll_r"] * (C["rock_big"] if pierce else 1.0)
 			for i in rn:
 				var a: float = aim + (i - (rn - 1) * 0.5) * C["rock_spread"] / maxi(1, rn - 1)
-				var dd: float = reach * C["rock_land"] * (1.12 if i == 1 else 1.0)
+				# in a fusion they land where the first struck, not a throw beyond it
+				var dd: float = (reach * C["rock_land"] if place == Vector2.INF else Reactions.JOINT_BACK) * (1.12 if i == 1 else 1.0)
 				var t := add_thing({"x": x0, "y": y0, "sx": x0, "sy": y0, "lx": x0 + U.ldx(dd, a), "ly": y0 + U.ldy(dd, a), "dir": a, "st": 0, "t": -i * 0.07,
 					"h": 0.0, "left": roll, "hit": [], "spin": 0.0, "r": rr, "k": 1.0, "dmg": D * n / C["rock_n"],
 					"dur": rn * 0.07 + C["rock_fly"] + roll / C["rock_roll_speed"] + 0.5, "look": ""})
@@ -121,7 +122,7 @@ func cast(sim, v: Dictionary) -> bool:
 			var dur: float = C["star_fall"] + n * 0.05 + C["star_s"] + 0.6
 			for i in n:
 				var a: float = aim + (i - (n - 1) * 0.5) * C["star_spread"] / (n - 1)
-				var dd: float = reach * C["star_dist"] * (0.85 + 0.3 * _h(i, sd))
+				var dd: float = reach * C["star_dist"] * (0.85 + 0.3 * _h(i, sd)) if place == Vector2.INF else Reactions.JOINT_BACK * (0.6 + 1.4 * _h(i, sd))
 				var t := add_thing({"x": x0, "y": y0, "sx": x0, "sy": y0, "gx": x0 + U.ldx(dd, a), "gy": y0 + U.ldy(dd, a), "t": -i * 0.05, "st": 0,
 					"uses": 2 if pierce else 1, "dmg": D * C["star_part"], "dur": dur, "look": "", "h": 30.0, "s": 0.4, "lit": 0.4})
 				if i == 0:
@@ -238,8 +239,7 @@ func _strike(sim, f: Dictionary, e: int, C: Dictionary) -> void:
 ## and set on fire (fm_fc_breath).
 func _breath(sim, f: Dictionary, C: Dictionary) -> void:
 	var H: Horde = sim.horde
-	f["x"] = sim.hero.x
-	f["y"] = sim.hero.y
+	follow(sim, f)
 	if f["age"] > C["breath_s"]:
 		return
 	f["next"] -= U.DT
@@ -261,8 +261,7 @@ func _breath(sim, f: Dictionary, C: Dictionary) -> void:
 ## (fm_fc_shear).
 func _shear(sim, f: Dictionary, C: Dictionary) -> void:
 	var H: Horde = sim.horde
-	f["x"] = sim.hero.x
-	f["y"] = sim.hero.y
+	follow(sim, f)
 	var t: float = f["age"]
 	var u := clampf((t - C["shear_wait"]) / C["shear_close"], 0.0, 2.0)
 	var back := u > 1.0
@@ -417,8 +416,7 @@ func _stars(sim, f: Dictionary, C: Dictionary) -> void:
 func _claws(sim, f: Dictionary, C: Dictionary) -> void:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
-	f["x"] = hero.x
-	f["y"] = hero.y
+	follow(sim, f)
 	while f["rip"] < int(C["claw_n"]) and f["age"] >= f["rip"] * C["claw_gap"]:
 		f["rip"] += 1
 		var got := 0

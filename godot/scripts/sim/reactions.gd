@@ -9,9 +9,12 @@ extends RefCounted
 ## - The ignition flashes on the body at once (rx_trigger_fx); 0.18 s later the reaction begins (rx_react), five of them
 ##   wait for the damage frame of their form, then it goes off (rx_fire): damage, fields, control, healing.
 ## - A fusion: two actives on rank 9 whose elements react are offered as one card (one card of a level-up). Taking it
-##   frees the place of the second, which goes on casting on its own clock (`fused`); every hit of either sets their
-##   pair off, on one enemy at most every 1.5 s, at half the damage. Ranks 1-9 of a fusion come as cards of their own
-##   (+8 % each); ranks 3, 6 and 9 are choices (fmc_fusion_defs: fields, bursts and strikes get different ones).
+##   frees the place of the second. Unlike GameMaker (user 22.12.2026) the two cast as one ability (joint_step): one
+##   cooldown, the middle of both; the first casts as ever, the second unfolds where the first one's first hit fell,
+##   each at its full damage. What works round the hero (around) stays with her: it is always the first, and two of
+##   them start together. Every hit of either sets their pair off, on one enemy at most every 1.5 s, at half the
+##   damage of the hit. Ranks 2-9 of a fusion come as cards once the build is full (Abilities.full; +8 % each); ranks
+##   3, 6 and 9 are choices (fmc_fusion_defs: fields, bursts and strikes get different ones).
 ## - The finishing hits of her weapon (3, 6, 9) with an element set a state of another element off (rx_weapon_hit,
 ##   `finisher`); the wings of light let her blade mark enemies with light instead (weapon_hit).
 ## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for an element of her abilities and an element
@@ -38,6 +41,17 @@ var jumps: Array = []             # soul flames that fly to the neighbours of a 
 var sparks: Array = []            # the heal of the Sonnenfeuer on its way to her
 var fx: Array = []                # echoes and jumps of the fusions (global.fmc_fx)
 var fused: Array = []             # the partners of the fusions (Form): they left the bar and still cast
+var joint: Array = []             # casts of the fusions under way: {a, b, vb, at (first hit of a), t, more_a, more_b, done}
+## Which of two forms goes first in a fusion: what flies or runs to the enemies, before what unfolds at a place.
+const ORDER: Array[String] = ["geschoss", "kette", "strahl", "welle", "faecher", "regen", "flaeche", "nova", "wirbel", "beschwoerung"]
+## Abilities that fly round the hero or work round her, beside every Nova: Klingenwirbel, Dynamo, Sturmwolke, and the
+## creatures that stay with her: Lavakroete, Sturmfalke, Lichtkranich.
+const AROUND: Array[int] = [119, 672, 652, 690, 693, 695]
+const JOINT_WAIT := 1.3           # seconds the second waits for a hit of the first (only Treibsand, Winterkreis and Neumond need longer); then it comes where the first is at work, else from the hero
+const JOINT_GAP := 0.2            # seconds between two casts of the faster one
+const JOINT_BACK := 30.0          # a form with a direction starts this far before the enemy, seen from the hero
+const JOINT_NEAR := 140.0         # so far round the first hit the second looks for the densest group
+static var apart := false         # measuring only: the two cast on their own clocks as in GameMaker
 var duo := {}                     # gifts ("Gabe"): pair key -> true (one a run)
 var weapon_els: Array = []        # the elements on her weapon (Sim.weapon_elements, set before the offers)
 var _winged := -1                 # the enemy the wings of light just marked: no finisher of the same blow on it
@@ -74,6 +88,14 @@ static func lead(seconds: float) -> float:
 
 ## A hit of ability f reached enemy i with `amount` after its factors (apply_attack_damage: rx_mark, rx_fused_hit).
 func hit(sim, i: int, f: Form, amount: float) -> void:
+	for j in joint:
+		if j["a"] == f and j["at"] == Vector2.INF:
+			j["at"] = Vector2(sim.horde.x[i], sim.horde.y[i])
+			if f.key == "flaeche":            # a field strikes anywhere in it, the Windkaefig only at its wall: its middle counts
+				for t in f.things:
+					if t.has("x") and not t.get("pic", false):
+						j["at"] = Vector2(t["x"], t["y"])
+			break
 	if amount <= 0.0:
 		return
 	var H: Horde = sim.horde
@@ -245,16 +267,144 @@ func offers(ab: Abilities) -> Array:
 ## The name of a fusion wherever it is shown (user 22.12.2026): its two abilities, not its reaction, which also goes off
 ## without a fusion ("Feuerball + Hagelschlag").
 static func fusion_name(id: int, partner_id: int) -> String:
-	return "%s + %s" % [AbilityData.title(id), AbilityData.title(partner_id)]
+	var o := order(id, partner_id)
+	return "%s + %s" % [AbilityData.title(o[0]), AbilityData.title(o[1])]
+
+## Does this ability work round the hero? In a fusion it never leaves her (user 22.12.2026).
+static func around(id: int) -> bool:
+	return AbilityData.form_key(id) == "nova" or AROUND.has(id)
+
+## The ids of a fusion in the order they cast: what works round the hero, then by the forms (ORDER).
+static func order(a: int, b: int) -> Array:
+	if around(a) != around(b):
+		return [a, b] if around(a) else [b, a]
+	return [a, b] if ORDER.find(AbilityData.form_key(a)) <= ORDER.find(AbilityData.form_key(b)) else [b, a]
+
+## The common cooldown of a fusion in steps: the middle of both.
+func joint_cooldown(sim, f: Form, p: Form) -> float:
+	return (float(f.values(sim)["cooldown"]) + float(p.values(sim)["cooldown"])) * 0.5
+
+## How often f casts in this cast of its fusion: once, and once more whenever it has fallen a whole cast behind its own
+## cooldown. So the faster one comes as often as it did alone and the slower one more often: no fusion loses casts.
+static func joint_times(f: Form, own: float, common: float) -> int:
+	f.joint_bank += maxf(0.0, common / maxf(1.0, own) - 1.0)
+	var more := floori(f.joint_bank + 0.001)
+	f.joint_bank -= more
+	return 1 + more
+
+## A step of a fused ability after its cooldown fell (Abilities.step); returns its cooldown. The keeper of the place
+## runs the cast of both, its partner only waits.
+func joint_step(sim, f: Form, enabled: bool) -> float:
+	if f.fused == 0 or apart:
+		if not apart:
+			return 0.0
+		if enabled and f.cooldown <= 0.0:
+			var w := f.values(sim)
+			if f.cast(sim, w):
+				f.casts += 1
+				return w["cooldown"]
+		return f.cooldown
+	var p := partner(f)
+	if p == null or not enabled:
+		return f.cooldown
+	var cd := f.cooldown
+	if cd <= 0.0:
+		var common := joint_cooldown(sim, f, p)
+		var first := f if order(f.id, p.id)[0] == f.id else p
+		var second := p if first == f else f
+		var va := first.values(sim).duplicate()
+		var vb := second.values(sim).duplicate()
+		var oa: float = va["cooldown"]
+		var ob: float = vb["cooldown"]
+		va["cooldown"] = common
+		vb["cooldown"] = common
+		var near := around(first.id)
+		if first.cast(sim, va):
+			f.joint_wait = 0.0
+			cd = common
+			f.casts += 1
+			if first.chose("f_echo"):
+				sim.abilities.echo_add(first, va)
+			joint = joint.filter(func(j): return sim.abilities.active.has(j["keep"]))    # an orb made a new ability of it
+			joint.append({"keep": f, "a": first, "b": second, "va": va, "vb": vb, "at": Vector2.INF, "near": near, "both": near and around(second.id), "t": 0.0, "ta": JOINT_GAP, "tb": 0.0,
+				"more_a": joint_times(first, oa, common) - 1, "more_b": joint_times(second, ob, common)})
+		elif near:
+			# nobody close enough for it: after a moment the other comes from her alone
+			f.joint_wait += U.DT
+			if f.joint_wait >= JOINT_WAIT and second.cast(sim, vb):
+				f.joint_wait = 0.0
+				cd = common
+				f.casts += 1
+	for k in range(joint.size() - 1, -1, -1):
+		if joint[k]["keep"] == f and _joint_run(sim, joint[k]):
+			joint.remove_at(k)
+	return cd
+
+## A cast of a fusion goes on: more casts of a faster first one, then the second at the place of the first hit; true
+## when it is over.
+func _joint_run(sim, j: Dictionary) -> bool:
+	j["t"] += U.DT
+	if j["more_a"] > 0 and j["t"] >= j["ta"]:
+		j["more_a"] -= 1
+		j["ta"] += JOINT_GAP
+		(j["a"] as Form).cast(sim, j["va"])
+	if j["more_b"] <= 0:
+		return j["more_a"] <= 0
+	if j["t"] < j["tb"]:
+		return false
+	var at: Vector2 = j["at"]
+	if j["both"]:
+		at = Vector2.INF
+	var over: bool = j["both"] or j["t"] >= JOINT_WAIT or (j["t"] >= 0.3 and (j["a"] as Form).things.is_empty() and j["more_a"] <= 0)
+	if at == Vector2.INF and not over:
+		return false
+	if at == Vector2.INF and not j["near"]:
+		for t in (j["a"] as Form).things:
+			if t.has("x") and not t.get("pic", false) and U.pdist(t["x"], t["y"], sim.hero.x, sim.hero.y) > JOINT_BACK:
+				at = Vector2(t["x"], t["y"])
+	var b: Form = j["b"]
+	b.goal_id = 0
+	if at != Vector2.INF and b.key in ["kette", "strahl", "welle", "faecher"]:
+		# through the struck enemy on into the densest group round it; where it stands in that group, away from the hero
+		var H: Horde = sim.horde
+		var a := U.pdir(sim.hero.x, sim.hero.y, at.x, at.y)
+		var e := Form.dense(H, at.x, at.y, j["vb"]["range"], 80.0) if b.key != "kette" else -1
+		if e >= 0 and U.pdist(H.x[e], H.y[e], at.x, at.y) > 60.0:
+			a = U.pdir(at.x, at.y, H.x[e], H.y[e])
+			b.goal_id = H.ids[e]
+		at -= Vector2(U.ldx(JOINT_BACK, a), U.ldy(JOINT_BACK, a))
+	elif at != Vector2.INF:
+		# in the middle of the densest group round the hit
+		var e := Form.dense(sim.horde, at.x, at.y, JOINT_NEAR, 80.0)
+		if e >= 0:
+			at = Vector2(sim.horde.x[e], sim.horde.y[e])
+	var ok := Abilities.cast_at(sim, b, j["vb"], at) or (at != Vector2.INF and b.cast(sim, j["vb"]))
+	b.goal_id = 0
+	if ok:
+		if b.chose("f_echo"):
+			sim.abilities.echo_add(b, j["vb"], at)
+		j["more_b"] -= 1
+		j["tb"] = j["t"] + JOINT_GAP
+		return j["more_b"] <= 0 and j["more_a"] <= 0
+	return j["t"] >= JOINT_WAIT + 1.5        # nobody left for it
 
 static func name_of(f: Form) -> String:
 	return f.title() if f.fused == 0 else fusion_name(f.id, f.fused)
 
-## What a fusion brings (take, hit): one place for both, each on its own clock, the second place free, and every hit of
-## either sets the reaction off without a state left before.
-func fusion_text(sim, k: String) -> String:
-	return ("Beide Zauber teilen sich einen Platz und wirken weiter wie bisher, jeder in seinem eigenen Takt. Der zweite Platz wird frei.\n"
-		+ "Jeder ihrer Treffer zuendet die Reaktion sofort, hoechstens alle %s s je Gegner.") % ("%.1f" % fus_gap(sim, k)).replace(".", ",")
+## What a fusion brings (joint_step, take, hit): both cast as one, the second where the first struck, the second place
+## free, and every hit of either sets the reaction off without a state left before.
+func fusion_text(sim, k: String, a: int, b: int) -> String:
+	var o := order(a, b)
+	var how := "erst %s, am ersten Treffer dann %s"
+	if around(o[0]):
+		how = "%s und %s gleichzeitig um dich" if around(o[1]) else "erst %s um dich, am ersten Treffer dann %s"
+	return "Beide loesen zusammen aus: %s. Der zweite Platz wird frei.\nIhre Treffer zuenden die Reaktion sofort, hoechstens alle %s s je Gegner." % [
+		how % [AbilityData.title(o[0]), AbilityData.title(o[1])], ("%.1f" % fus_gap(sim, k)).replace(".", ",")]
+
+## The common cooldown as a row of a card or the pause.
+func cooldown_row(sim, f: Form, p: Form) -> Array:
+	var s := Form.secs(roundf(joint_cooldown(sim, f, p) / 6.0) / 10.0)
+	return ["Gemeinsame Abklingzeit", s, s]
 
 ## What the ranks of a fusion raise, as rows [label, at rank a, at rank b]: the damage of its reaction (fus_factor).
 func fusion_rows(sim, k: String, a: int, b: int) -> Array:
@@ -273,9 +423,12 @@ func fusion_picks(sim, k: String, rk: int) -> Array:
 			out.append("Rang %d: %s" % [r, row[4] if picks.get(r, "") == "b" else row[1]])
 	return out
 
-## The next rank of each fusion as a card (fmc_fusion_offers); it counts as an upgrade.
+## The next rank of each fusion as a card (fmc_fusion_offers); it counts as an upgrade. Only once every other ability is
+## full (user 22.12.2026).
 func rank_offers(ab: Abilities) -> Array:
 	var out: Array = []
+	if not ab.full():
+		return out
 	for f in ab.active:
 		var p := partner(f)
 		if p == null or pair(f.el, p.el).is_empty() or f.frank >= AbilityData.MAX_RANK:
@@ -305,7 +458,9 @@ func card(sim, o: Dictionary) -> Dictionary:
 	if o["type"] == "fusion":
 		c["rank"] = 1
 		c["new"] = true
-		c["text"] = fusion_text(sim, o["key"])
+		c["text"] = fusion_text(sim, o["key"], o["fa"], o["fb"])
+		c["rows"] = [cooldown_row(sim, fa, fb)]
+		c["hint"] = "Ihre Raenge folgen, wenn alle anderen Zauber voll sind."
 		return c
 	var rk: int = o["level"]
 	c["rank"] = rk + 1
@@ -350,6 +505,8 @@ func take(sim, o: Dictionary) -> bool:
 	A.remove_at(idx)
 	keep.fused = p.id
 	keep.frank = 1
+	keep.cooldown = minf(keep.cooldown, joint_cooldown(sim, keep, p))
+	p.cooldown = 0.0
 	fused.append(p)
 	sim.emit({"t": "rx_fusion", "title": name_of(keep), "el": keep.el, "el2": p.el, "rank": 1, "x": sim.hero.x, "y": sim.hero.y})
 	return true

@@ -580,7 +580,7 @@ func _spells() -> void:
 		if f == null:
 			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
 			continue
-		_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
+		_icons.append_array(Ui.ability_icons(f, Rect2(r.position.x + 4, r.position.y + 3, 36, 36)))
 		var nm := Reactions.name_of(f)
 		var nw := r.size.x - 50.0 - (28.0 if f.fused == 0 else 50.0)
 		var ns := Ui.fit_size(Ui.sans_b(), nm, 18, nw, 13)
@@ -611,7 +611,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	var frame := Rect2(x, D.position.y + 24, 76, 76)
 	draw_rect(frame, CARD_LO)
 	draw_rect(frame, LINE, false, 1.5)
-	_icons.append([Ui.ability_icon(f.id), frame.grow(-6.0)])
+	_icons.append_array(Ui.ability_icons(f, frame.grow(-6.0)))
 	var fusion := f.fused != 0
 	var rk := f.frank if fusion else f.rank
 	var nm := Reactions.name_of(f)
@@ -628,14 +628,16 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	var text := AbilityData.text(f.id)
 	var fk := Reactions.key(f.el, el2) if fusion and not Reactions.pair(f.el, el2).is_empty() else ""
 	if fk != "":
-		text = sim.reactions.fusion_text(sim, fk)
+		text = sim.reactions.fusion_text(sim, fk, f.id, f.fused)
+		if rk < AbilityData.MAX_RANK and not sim.abilities.full():
+			text += "\nRaenge der Fusion kommen, sobald alle Plaetze belegt und alle anderen Zauber auf Rang 9 sind."
 	y = _para(x, y, text, tw, 18, Ui.TEXT2) + 16.0
 	if fk != "":
 		var P := Reactions.pair(f.el, el2)
 		var zw := Ui.text(self, Ui.sans(), x, y + 2.0, "Zuendet:", 16, Ui.MUTED, 0, 0.4)
 		Ui.text(self, Ui.sans_b(), x + zw + 6.0, y + 2.0, P["name"], 16, Ui.TEXT2, 0, 0.4)
 		y = _para(x, y + 14.0, P["text"], tw, 16, Ui.MUTED) + 16.0
-	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b) if not fusion else (sim.reactions.fusion_rows(sim, fk, a, b) if fk != "" else [])
+	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b) if not fusion else (sim.reactions.fusion_rows(sim, fk, a, b) + [sim.reactions.cooldown_row(sim, f, sim.reactions.partner(f))] if fk != "" else [])
 	var lim := D.end.y - 150.0          # the strip of this run stands below it
 	if not fusion or fk != "":
 		_ribbon(x, y, minf(260.0, tw), "Werte")

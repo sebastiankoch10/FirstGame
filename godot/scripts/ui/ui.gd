@@ -88,6 +88,15 @@ static func pix(name: String) -> Texture2D:
 static func ability_icon(id: int) -> Texture2D:
 	return tex("icon_ab_%d" % id)
 
+## The pictures of an ability in a square, [[texture, rect], ...]: its symbol, of a fusion both (user 22.12.2026), the one
+## that casts first above on the left, the other below on the right.
+static func ability_icons(f: Form, r: Rect2) -> Array:
+	if f.fused == 0:
+		return [[ability_icon(f.id), r]]
+	var o := Reactions.order(f.id, f.fused)
+	var s := r.size * 0.58
+	return [[ability_icon(o[0]), Rect2(r.position, s)], [ability_icon(o[1]), Rect2(r.end - s, s)]]
+
 ## The colour an element is written in (its light colour, lifted a little so it reads on dark stone).
 static func element_col(el: int) -> Color:
 	if el == 0:
