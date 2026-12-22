@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 7 Teil 3: Messung der fünf Regeln
+- Neu: `tests/tools/godot/rules.py` (15 Feuerformen und Horde gegen die fünf Regeln), `godot/tests/rules_tests.gd`.
+- Geändert: `fx/fx.gd` (Proben `fx_probe`, `own`, `mine`), `fx/fx_kit.gd` und `fx/fx_abilities.gd` (Protokoll der Bausteine), `view/camera_rig.gd` (`kicks`), `view/sfx.gd` (`calls`), `main.gd` (`noweapon`, `fx_probe`, `events_log`), `tests/run_tests.gd`.
+- Viele Abweichungen gemessen, gemeldet, nicht behoben ([[Bugs & Ideen]]); Godot-Logik 1788 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 7 Teil 2: Lasttest
 - Neu: `godot/scripts/core/load_test.gd` (Option `load=N`), `godot/tests/load_tests.gd`, `run.py perf`.
 - Geändert: `view/world_view.gd` (Mondschatten eine Karte bis 36 m statt vier Stufen bis 70 m), `main.gd`, `tests/run_tests.gd`, `tests/tools/godot/run.py`.
@@ -140,9 +145,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/bosses/boss_grave.gd` (Steinmonde auf Bahnen, Polachse, Krater, Finsternis, neun Angriffe, vier Phasen, Ewige Nacht), `godot/tests/grave_tests.gd`, Figuren `godot/assets/figures/grave.*`, `grave_parts.*` (Pixelbilder der Vorlage, Zwischenfigur).
 - Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `hazards.gd` (`path_point`), `shots.gd` (`FAM_STAR`), `boss_view.gd` (Himmelsrund und Sterne, Pixelfigur ohne Zwischenbilder, Mond, fallender Stein, Band und Säume eines Rings, Finsternis, gemalte Geschosse als Tabelle, eigene Säume der Lichtstrahlen), `world_view.gd`, `fx.gd` (Farbe, Größe, Licht und Klang der Sterne), `run_tests.gd`, `glass_tests.gd`, `tests/tools/godot/import_assets.py`.
 - `visual-qa` gelaufen, nachgebessert (Stein nicht skaliert, Kraterfläche gefüllt, Säume und Lückenkanten der Ringe, Polachse in Gold, Sterne sichtbar, Mondschatten und Weg). Godot 1012 PASS, 0 FAIL; Import PASS; GameMaker-Suiten NOT RUN.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 8: Glasheilige
-- Neu: `godot/scripts/sim/bosses/boss_glass.gd` (neun Angriffe aus Licht und Glas, vier Phasen, Glasgericht), `godot/tests/glass_tests.gd`, Figuren `godot/assets/figures/glass.*`, `glass_parts.*`.
-- Geändert: `bosses.gd` (Heilige in `DEFS`, nicht im Tempel), `boss_court.gd` (`shot_family`), `shots.gd` (`FAM_GLASS`), `boss_view.gd` (Schweben, Rosenfenster und Flügel, `_trace`, Lichtstrahl, Spiegel, Scherbe, gemalte Scherben auf den Geschossen), `world_view.gd`, `fx.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen.
-- `visual-qa` gelaufen, nachgebessert (Strahlen auf Bodenhöhe, Trefferbreite in der Warnung, Lichtschacht, Scherbenringe, Scherben statt Kugeln). Godot 981 PASS, 0 FAIL; Import PASS; GameMaker-Suiten NOT RUN.
-

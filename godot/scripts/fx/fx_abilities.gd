@@ -191,6 +191,8 @@ func _matter(S: Dictionary) -> void:
 ## What the element leaves where it struck the ground: on dry stone a trace of its own, in water the water answers.
 ## size in metres, k: 0..1 how strong.
 func ground(S: Dictionary, x: float, y: float, size: float, k: float = 1.0) -> void:
+	if fx.tracing:
+		fx.trace["ground"] = fx.trace.get("ground", 0) + 1
 	fx.world.ripple(x, y, k)
 	if not sim.map.is_dry(x, y):
 		var wet := U.to3(x, y, sim.map.water_h)
@@ -987,7 +989,7 @@ func frame(dt: float) -> void:
 ## low light over it (no edge, no ring line); a rock is a ball of the element's matter that rolls and crumbles.
 func _things() -> void:
 	var seen := {}
-	if fx.enabled:
+	if fx.mine():
 		for f in sim.abilities.active + sim.abilities.passive + sim.reactions.fused:
 			var S := look(f.el)
 			for t in f.pictures() + Fields.pictures(f):
@@ -1518,7 +1520,7 @@ func _moth(dt: float) -> void:
 		creatures.add(U.to3(cx, cy, sim.map.floor_h(cx, cy)), frame_i, f.face < 0, 0.0, lift, Color(1.5, 1.3, 1.1, 0))
 	creatures.end()
 	var body := _at(cx, cy, lift + (8.0 if air else 10.0))
-	var on := fx.enabled and seen
+	var on := fx.mine() and seen
 	flying = flying or (el == 3 and f.st == FormBegleiter.FLYING)
 	var flick := 0.85 + 0.15 * sin(t * 31.0)
 	moth_light.visible = on
@@ -1540,7 +1542,7 @@ func _moth(dt: float) -> void:
 ## Schild: the shell around her while it holds; it lights up when it takes a hit or closes again.
 func _shell() -> void:
 	var f = sim.abilities.of_form("schild")
-	if f == null or not fx.enabled or (f.cur <= 0.0 and f.flash <= 0.0):
+	if f == null or not fx.mine() or (f.cur <= 0.0 and f.flash <= 0.0):
 		shell.visible = false
 		return
 	var hero := sim.hero
@@ -1555,7 +1557,7 @@ func _shell() -> void:
 ## Aura: the ground in her circle carries a faint restless light of the element; a spark makes it flare.
 func _aura() -> void:
 	var f = sim.abilities.of_form("aura")
-	if f == null or not fx.enabled or f.radius <= 0.0:
+	if f == null or not fx.mine() or f.radius <= 0.0:
 		aura.visible = false
 		return
 	var hero := sim.hero
@@ -1584,7 +1586,7 @@ func _frozen() -> void:
 		for t in bridge.things:
 			if t.has("walls"):
 				walls.append(t)
-	if not fx.enabled:
+	if not fx.mine():
 		mm.visible_instance_count = 0
 		return
 	var H := sim.horde

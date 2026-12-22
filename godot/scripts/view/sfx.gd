@@ -9,6 +9,7 @@ var players: Array = []
 var last := {}
 var next := 0
 var muted := false
+var calls := 0                  # cues asked for that have a sound (also when muted): measuring the five rules
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -31,7 +32,10 @@ func _ready() -> void:
 		players.append(p)
 
 func play(cue: String, volume: float = 1.0) -> void:
-	if muted or not slots.has(cue) or slots[cue].is_empty():
+	var known: bool = slots.has(cue) and not (slots[cue] as Array).is_empty()
+	if known:
+		calls += 1
+	if muted or not known:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - last.get(cue, -10.0) < THROTTLE:

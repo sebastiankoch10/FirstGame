@@ -28,6 +28,28 @@ var rig: CameraRig
 var _accent := {}                 # owner -> the run's clock until its next cue may sound (court_impact)
 var audio: Sfx
 var enabled := true
+## Measuring the five rules (tests/tools/godot/rules.py, option fx_probe=air,nolight,others): "air" puts every effect
+## above the ground (more than PROBE_GROUND over the floor) on a layer of its own, which the camera then leaves out
+## (figures are left as they are); "nolight" hides the lights of the effects; "others" leaves out hers (own: the
+## pictures of her weapon, her abilities and their reactions), so that only the others' effects show.
+var probe := ""
+const PROBE_GROUND := 0.3
+const PROBE_LAYER := 1 << 9                 # no other picture uses it (figures 2, water 4)
+const OWN_KINDS := ["ab_", "rx_", "heavy_", "ar_", "wel_"]
+const OWN := ["charge", "sword_circle", "circle_hit", "enemy_swept", "discharge", "beam_tick"]
+
+## Is this event one of hers (her weapon, her abilities, their reactions)? For the probe "others".
+static func own(t: String) -> bool:
+	if OWN.has(t):
+		return true
+	for k in OWN_KINDS:
+		if t.begins_with(k):
+			return true
+	return false
+
+## Do her own pictures show? Off without effects, and under the probe "others".
+func mine() -> bool:
+	return enabled and not probe.contains("others")
 var abilities := FxAbilities.new() # the picture of the abilities: form x element
 
 func setup(s: Sim, w: WorldView, r: CameraRig, a: Sfx) -> void:
@@ -110,6 +132,8 @@ func _wet(x: float, y: float, strength: float, spray: float = 0.0) -> void:
 		burst("spray", U.to3(x, y, sim.map.water_h), spray)
 
 func handle(e: Dictionary) -> void:
+	if probe.contains("others") and own(e["t"]):
+		return
 	if abilities.handle(e):
 		return
 	match e["t"]:
@@ -936,3 +960,21 @@ func _bite(e: Dictionary) -> void:
 func frame(dt: float) -> void:
 	abilities.frame(dt)
 	update(dt)
+	if probe != "":
+		_probe(self)
+
+## The probe of the measurement: every light out (nolight), every picture above the ground on the probe's layer (air;
+## a node counts by its own position, particles by their emitter). Only with the option fx_probe.
+func _probe(n: Node) -> void:
+	for c in n.get_children():
+		if c is Light3D:
+			if probe.contains("nolight"):
+				(c as Light3D).visible = false
+		elif c is VisualInstance3D and not c is FigureBatch and probe.contains("air"):
+			var v := c as VisualInstance3D
+			if not v.has_meta("probe_layers"):
+				v.set_meta("probe_layers", v.layers)
+			var p := v.global_position
+			var fl := sim.map.floor_h(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF) / U.UNITS_PER_M
+			v.layers = PROBE_LAYER if p.y - fl > PROBE_GROUND else int(v.get_meta("probe_layers"))
+		_probe(c)

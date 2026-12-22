@@ -12,7 +12,7 @@ extends Node3D
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
-## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits), perf (prints the
+## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits), perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
@@ -228,6 +228,9 @@ func _ready() -> void:
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")
+	if opt.has("noweapon"):            # measuring the five rules: only her abilities act, no hit of her weapon
+		sim.heavy.enabled = false
+		sim.arcane.enabled = false
 	if opt.has("load"):
 		load_test = LoadTest.new()
 		load_test.setup(sim, int(opt["load"]))
@@ -242,6 +245,10 @@ func _ready() -> void:
 	add_child(fx)
 	fx.setup(sim, world, rig, audio)
 	fx.enabled = not opt.has("nofx")
+	fx.probe = String(opt.get("fx_probe", ""))
+	if fx.probe.contains("air"):
+		rig.cam.cull_mask &= ~Fx.PROBE_LAYER        # the effects above the ground are left out of the picture
+	fx.tracing = opt.has("events_log")
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -460,7 +467,10 @@ func _physics_process(_dt: float) -> void:
 				_frames_moment(e)
 			if e["t"] == "stage_next":
 				_stage_changed()
-			fx.handle(e)
+			if fx.tracing:
+				_trace(e)
+			else:
+				fx.handle(e)
 			hud.handle(e)
 			overlay.handle(e)
 			world.handle(e)
@@ -532,6 +542,20 @@ func _after_draw() -> void:
 			@warning_ignore("integer_division")
 			img.resize(w, w * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
 		img.save_png("%s/f%05d.png" % [opt["frames"], steps])
+
+## events_log (measuring the five rules): the event with what the effects did for it, one line EV step type form
+## element sound=N shake=N kit=part:count,... (only events of her abilities and reactions).
+func _trace(e: Dictionary) -> void:
+	var t: String = e["t"]
+	var s0 := audio.calls
+	var k0 := rig.kicks
+	fx.trace.clear()
+	fx.handle(e)
+	if t.begins_with("ab_") or t.begins_with("rx_"):
+		var parts: Array = []
+		for k in fx.trace:
+			parts.append("%s:%d" % [k, fx.trace[k]])
+		print("EV %d %s %s %d sound=%d shake=%d kit=%s" % [steps, t, String(e.get("form", "")), int(e.get("el", -9)), audio.calls - s0, rig.kicks - k0, ",".join(parts)])
 
 ## The music of the run (fg_audio_tick): the world's piece, the boss themes while a boss fights, none once the run is
 ## over; quieter while a window or the pause holds the run and while a boss hazard warns.

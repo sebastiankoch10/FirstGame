@@ -130,6 +130,7 @@ func _init() -> void:
 		load("res://tests/review_tests.gd").new().run_all(self)
 		load("res://tests/music_tests.gd").new().run_all(self)
 		load("res://tests/load_tests.gd").new().run_all(self)
+		load("res://tests/rules_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

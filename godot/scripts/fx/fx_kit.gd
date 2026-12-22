@@ -30,6 +30,9 @@ var _ring_next := 0
 var _bolt_next := 0
 var _wash_next := 0
 
+var tracing := false            # measuring the five rules (events_log): which parts of the kit an event calls
+var trace := {}
+
 func build(s: Sim, camera: Camera3D) -> void:
 	sim = s
 	cam = camera
@@ -291,6 +294,8 @@ func crowd(kind_name: String) -> int:
 	return keep.size()
 
 func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, hold: float = 0.0) -> void:
+	if tracing:
+		trace["flash"] = trace.get("flash", 0) + 1
 	var L: Dictionary = lights[_light_next]
 	_light_next = (_light_next + 1) % lights.size()
 	var l: OmniLight3D = L["n"]
@@ -306,6 +311,8 @@ func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, ho
 	L["hold"] = hold
 
 func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float) -> void:
+	if tracing:
+		trace["glow"] = trace.get("glow", 0) + 1
 	var g: Dictionary = glows[_glow_next]
 	_glow_next = (_glow_next + 1) % glows.size()
 	g["t"] = 0.0
@@ -323,6 +330,8 @@ func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float
 ## Throws one load of particles. share: 0..1 of the load; dir: where the emitter's x axis points (degrees of the game).
 ## Lower effect quality keeps a part of every load (Settings.particles).
 func burst(kind_name: String, pos: Vector3, share: float = 1.0, dir: float = 0.0) -> void:
+	if tracing:
+		trace["burst:" + kind_name] = trace.get("burst:" + kind_name, 0) + 1
 	var p := take(kind_name)
 	p.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(dir)), pos)
 	p.amount_ratio = clampf(share * Settings.particles(), 0.05, 1.0)
@@ -332,6 +341,8 @@ func burst(kind_name: String, pos: Vector3, share: float = 1.0, dir: float = 0.0
 ## A mark on dry ground: lines that glow and cool (heat), a dark stain that fades (dark). lines: the picture of the
 ## glowing part ("cracks" where something struck, "rime" where the ground froze); cool: seconds the glow takes to go.
 func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float, live: float, col: Color, lines: String = "cracks", cool: float = 0.75) -> void:
+	if tracing:
+		trace["mark"] = trace.get("mark", 0) + 1
 	var M: Dictionary = marks[_mark_next]
 	_mark_next = (_mark_next + 1) % marks.size()
 	var p := U.to3(x, y, sim.map.floor_h(x, y))
@@ -358,6 +369,8 @@ func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float
 
 ## A thin ring of light that runs over the ground from radius r0 to r1 (world units of the game logic).
 func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr: float, width: float = 0.06) -> void:
+	if tracing:
+		trace["ring"] = trace.get("ring", 0) + 1
 	var R: Dictionary = rings[_ring_next]
 	_ring_next = (_ring_next + 1) % rings.size()
 	R["t"] = 0.0
@@ -377,6 +390,8 @@ func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr:
 ## A stroke of lightning from a to b (points of the 3D world). It shows after `delay` seconds for `dur` seconds:
 ## at full strength for the first third, then it dies away. width and jag in metres.
 func bolt(a: Vector3, b: Vector3, col: Color, hdr: float, width: float, jag: float, dur: float, delay: float = 0.0, rate: float = 22.0) -> void:
+	if tracing:
+		trace["bolt"] = trace.get("bolt", 0) + 1
 	var B: Dictionary = bolts[_bolt_next]
 	_bolt_next = (_bolt_next + 1) % bolts.size()
 	B["t"] = -delay
@@ -394,6 +409,8 @@ func bolt(a: Vector3, b: Vector3, col: Color, hdr: float, width: float, jag: flo
 ## Light of an element that runs over the ground from radius r0 to r1 (world units) in `dur` seconds, without a line:
 ## a soft ragged front of `width` (share of the radius) and a veil behind it that stays for `hold` seconds.
 func wash(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr: float, width: float = 0.3, veil: float = 0.25, hold: float = 0.3) -> void:
+	if tracing:
+		trace["wash"] = trace.get("wash", 0) + 1
 	var W: Dictionary = washes[_wash_next]
 	_wash_next = (_wash_next + 1) % washes.size()
 	W["t"] = 0.0
@@ -414,6 +431,8 @@ func wash(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr:
 ## A front of pressure that bends the picture and runs outward to `size` metres. The heat shimmer comes from effect
 ## quality Mittel up; reduced flashes weaken it like the template's shock (fx_shock * fx_flash_k).
 func bend(pos: Vector3, size: float, strength: float, dur: float) -> void:
+	if tracing:
+		trace["bend"] = trace.get("bend", 0) + 1
 	if Settings.quality() < 1:
 		return
 	strength *= Settings.flash_k()
@@ -426,6 +445,8 @@ func bend(pos: Vector3, size: float, strength: float, dur: float) -> void:
 	W["strength"] = strength
 
 func arc(e: Dictionary, col: Color, hdr: float, width: float, wake: float, fade_time: float) -> void:
+	if tracing:
+		trace["arc"] = trace.get("arc", 0) + 1
 	var A: Dictionary = arcs[_arc_next]
 	_arc_next = (_arc_next + 1) % arcs.size()
 	A["live"] = true

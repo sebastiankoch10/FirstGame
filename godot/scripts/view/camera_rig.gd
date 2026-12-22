@@ -12,6 +12,8 @@ var trauma := 0.0
 var rng := RandomNumberGenerator.new()
 var _t := 0.0
 
+var kicks := 0                  # shakes asked for (also when the setting adds none): measuring the five rules
+
 func _init() -> void:
 	cam.fov = U.CAM_FOV
 	cam.near = 1.0
@@ -30,6 +32,7 @@ func follow(p: Vector3, dt: float) -> void:
 
 ## Shake (gf_shake_add): the setting Aus adds none, Schwach shakes with half the amplitude (Settings.shake_k).
 func add_trauma(a: float) -> void:
+	kicks += 1
 	if Settings.shake_k() <= 0.0:
 		return
 	trauma = minf(1.0, trauma + a)

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-21
+updated: 2026-12-22
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -221,6 +221,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   5. Masse: Eigene Effekte decken im Schnitt höchstens 10 % des Bildes, außerhalb der Höhepunkte nie über 20 % (K78: die 3D-Körper deckten rund die Hälfte). Ab dem vierten gleichen Effekt zugleich halbe Partikelzahl und kein eigenes Licht.
   - Leistung: Ziel 60 Bilder je Sekunde bei 150 Gegnern.
 - **Messverfahren:** Dieselbe Szene mit 150 Gegnern läuft zweimal mit gleichem Zufall, einmal mit und einmal ohne eigene Effekte; der Unterschied der Aufnahmen ist genau das, was die Effekte vom Bild nehmen.
+- **Lesart der Messung (22.12.2026, K81 Paket 7 Teil 3; Werkzeug und Ergebnis: [[Godot-Fassung]] „Messung der fünf Regeln“):** Dazu laufen dieselben Szenen ohne das Licht der Effekte, ohne ihre Teile über dem Boden und nur mit den Effekten der anderen. Die Fläche eines Effekts ist sein Bild ohne sein Licht (Licht auf dem Boden ist gewollt, Regel 4); Kern heißt Helligkeit ab 0,85, sichtbar bleibt die Welt, wo sie sich um weniger als die Hälfte ändert. Regel 2 zählt, was von diesem Bild ohne die Teile über 0,3 m bleibt. Regel 3 gilt dem hellsten Ereignis einer Fähigkeit (ihrem Höhepunkt), gemittelt über seine Auslösungen und bis zur nächsten; Dauerwirkungen und Ereignisse in Folgen unter 0,5 s werden nicht beurteilt. Regel 4: das Licht zählt weich (ab 8 von 255, Bild und Licht gleich gezählt), die Reichweite ist die Wurzel des Flächenverhältnisses; Ton und Antwort der Welt gelten den Einschlägen (Explosion, Kette, Nova, Schildbruch, Einschlag von oben, Landung, Schnappen, Aufflammen, Beben), nicht kleinen Treffern und dem Auslösen. Regel 5 gilt den Effekten der Heldin (Gegnerangriffe bleiben nach G6 am deutlichsten); „decken“ heißt sichtbar verändert, das wirklich Verdeckte wird daneben genannt. Im Zweifel wird streng geurteilt.
 - **Weiter gültig aus K78:** keine Ringlinien, keine Teppiche gleicher Zeichen, Gleiches am selben Ort zeigt sich einmal; nur das Bild ändert sich, Spielwerte bleiben; Gegnerangriffe bleiben am deutlichsten (G6).
 - **Geltung älterer Regeln (Plan K81):** Die Regeln zum Pixelraster der Effekte in [[Visuelles Leitbild & Animation]] (8.3) und die Bausteine aus [[Techniken & Farben]] gelten nur noch für die GameMaker-Fassung. In Godot gelten daraus weiter: die Farben der Elemente, die drei Ebenen fern, Kern und nah als Gedanke (in Godot: Bodenlicht und Bodenspur, Kern, Funken) und alles zur Lesbarkeit der Gegnerangriffe.
 
