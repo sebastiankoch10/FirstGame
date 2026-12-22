@@ -58,6 +58,22 @@ func setup(sim) -> void:
 	if P.size() == 2:
 		portal = {"x": P[0], "y": P[1], "found": false}
 
+## A saved run goes on (run_resume_apply, RunSave): the guardians in turn, the tasks done on this stage, the arenas and
+## circles found or done; one that was under way waits again.
+func resume(D: Dictionary) -> void:
+	mini_i = int(D.get("mini_i", mini_i))
+	if not on:
+		return
+	arenas = int(D.get("arenas", 0))
+	waves = int(D.get("waves", 0))
+	if not portal.is_empty():
+		portal["found"] = bool(D.get("portal", false))
+	var L: Array = D.get("list", [])
+	for i in mini(list.size(), L.size()):
+		list[i]["found"] = bool(L[i][0])
+		if bool(L[i][1]):
+			list[i]["state"] = "done"
+
 func _msg(text: String, t: float = 4.0) -> void:
 	msg = text
 	msg_t = t

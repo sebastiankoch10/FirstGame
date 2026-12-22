@@ -32,7 +32,10 @@ extends Node3D
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
 ## account and the element account are kept in the save game in play (Saves, user://slot<N>/), but only in a real
-## game (from the title, or no option except campaign, world, class, mute, nofx, nonumbers, perf).
+## game (from the title, or no option except campaign, world, class, mute, nofx, nonumbers, perf). A real game from the
+## title keeps its run when it is left (RunSave, K74: back to the title, Beenden, the window closed) and writes it every
+## 20 s; "Spiel fortsetzen" in the title brings it back (Saves.launch["resume"]). A death, a victory and a restart
+## remove it.
 
 const REAL_OPTS := ["campaign", "world", "class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
 
@@ -64,6 +67,9 @@ var _perf_t := 0.0
 var _perf_n := 0
 var _testing := false             # boss= or test: the keys of the boss test (boss_test_tick)
 var _keep := false                # a real game: her equipment is read at the start and written when it changes
+var _resumable := false           # a real game from the title: its run is kept for "Spiel fortsetzen" (RunSave)
+var _run_t := 0.0                 # seconds of play since the run was last written
+var _run_gone := false            # the run ended: its saved copy is removed
 
 func _ready() -> void:
 	opt = Ui.options()
@@ -75,12 +81,16 @@ func _ready() -> void:
 		lv = Campaign.first_in(String(opt["world"]).to_lower())
 	if opt.has("campaign"):
 		lv = Campaign.clamp_index(int(opt["campaign"]) - 1)
+	var resume: Dictionary = Saves.launch.get("resume", {})   # "Spiel fortsetzen": the saved run (RunSave)
+	Saves.launch.erase("resume")          # a restart of this run begins anew
 	if not Saves.launch.is_empty():        # the run the title chose
 		lv = Campaign.clamp_index(int(Saves.launch.get("level", lv)))
 		klass = String(Saves.launch.get("class", "samurai"))
-	sim = Sim.new(lv, int(opt.get("seed", "1")))
+	sim = Sim.new(lv, int(resume.get("seed", opt.get("seed", "1"))))
 	sim.set_class("mage" if klass in ["mage", "arkanistin", "arcanist"] else "samurai")
-	if not opt.has("seed"):
+	if not resume.is_empty():
+		RunSave.early(sim, resume)        # the same map and the same gate as before
+	elif not opt.has("seed"):
 		# a real game adds the clock to the seed of the gate draw, so the way into the boss place changes from run to
 		# run (dwp: get_timer + date); a given seed keeps it fixed
 		sim.course.clock = (Time.get_ticks_usec() + int(Time.get_unix_time_from_system())) % 2147483646
@@ -90,7 +100,7 @@ func _ready() -> void:
 	# a generated map of the world with arenas, wave circles and the way down (w3g_world, K73): in the game and its
 	# pictures; the boss test and nogen keep the floor plan
 	if not opt.has("boss") and not opt.has("nogen"):
-		sim.use_gen()
+		sim.use_gen(maxi(1, int(resume.get("stage", 1))))
 	_keep = true
 	for k in opt:
 		if not REAL_OPTS.has(k):
@@ -101,6 +111,9 @@ func _ready() -> void:
 		sim.account.load_from(Saves.read(Saves.ACCOUNT))
 		sim.bank.load_from(Saves.read(Saves.ELEMENTS))
 		sim.talents.load_from(Saves.read(Saves.talents_file(sim.hero.klass)), sim)
+	_resumable = _keep and Saves.from_title
+	if not resume.is_empty():
+		RunSave.restore(sim, resume)      # after the save game: talents and equipment are on her
 	if opt.has("frames_on"):
 		_on_events = Array(String(opt["frames_on"]).split(","))
 		_takes_left = int(opt.get("frames_takes", "1"))
@@ -230,17 +243,19 @@ func _restart() -> void:
 	_close_run()
 	get_tree().reload_current_scene()
 
-## Back to the title when the game came from there, else the game ends.
+## Back to the title when the game came from there, else the game ends. A run that goes on is kept (round_end_to_title).
 func _leave() -> void:
-	_close_run()
+	if not _suspend():
+		_close_run()
 	if Saves.from_title:
 		get_tree().change_scene_to_file("res://scenes/title.tscn")
 	else:
 		get_tree().quit()
 
-## Beenden in the pause: the run ends and the game closes, from the title as well.
+## Beenden in the pause: the game closes, from the title as well; a run that goes on is kept (game_end, savegame_flush).
 func _quit() -> void:
-	_close_run()
+	if not _suspend():
+		_close_run()
 	get_tree().quit()
 
 ## After a level done the end screen offers the next one (campaign_next_available): the same class, the next level.
@@ -249,17 +264,20 @@ func _next_level() -> void:
 	Saves.launch = {"class": sim.hero.klass, "level": sim.level_index + 1}
 	get_tree().reload_current_scene()
 
-## The window is closed (Alt+F4, the cross): the run ends like a quit (savegame_flush; a kept run comes with package 6).
+## The window is closed (Alt+F4, the cross): like Beenden, a run that goes on is kept (savegame_flush).
 ## Without focus the sound goes quiet unless Ton im Hintergrund is on (Settings.focus).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and sim != null:
-		_close_run()
+		if not _suspend():
+			_close_run()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		Settings.focus(what == NOTIFICATION_APPLICATION_FOCUS_IN)
 
-## However the run ends, it counts once on the account, and a real game writes what it has.
+## However the run ends, it counts once on the account, and a real game writes what it has; nothing is left to resume.
 func _close_run() -> void:
 	sim.account.end_run(sim.time)
+	if _resumable:
+		Saves.run_delete()
 	if _keep:
 		_write_account()
 		if sim.gear.changed:
@@ -405,6 +423,13 @@ func _process(dt: float) -> void:
 		_write_account()
 	if _keep and (sim.bank.due(dt) or ((sim.over or screens.talent_open) and sim.bank.changed)):
 		_write_bank()
+	if _resumable and sim.over and not _run_gone:
+		_run_gone = true                  # died or won: the saved copy goes at once (savegame_run_end)
+		Saves.run_delete()
+	elif _resumable and not sim.over and not sim.paused() and not screens.paused and sim.time >= 1.0:
+		_run_t += dt                      # run_resume_step: every 20 s of play, not while a choice or the pause is open
+		if _run_t >= RunSave.INTERVAL:
+			_write_run()
 	# her heart beats while her life is low
 	if hero.hp > 0.0 and hero.hp <= hero.max_hp * 0.3 and not sim.paused() and not screens.paused:
 		_beat -= dt
@@ -498,6 +523,23 @@ func _write_account() -> void:
 
 func _write_bank() -> void:
 	Saves.write(Saves.ELEMENTS, sim.bank.snapshot())
+
+func _write_run() -> void:
+	_run_t = 0.0
+	Saves.write(Saves.RUN, RunSave.capture(sim))
+
+## Leave the run and keep it (run_resume_suspend): written with the account, equipment, talents and element account;
+## the run does not count yet. False when it cannot be kept (not a real game from the title, over, never begun).
+func _suspend() -> bool:
+	if not _resumable or sim.over or sim.time < 1.0:
+		return false
+	_write_run()
+	_write_account()
+	_write_gear()
+	_write_talents()
+	_write_bank()
+	Saves.note = "Lauf gespeichert: im Titel mit \"Spiel fortsetzen\" weiterspielen"
+	return true
 
 func _hint() -> void:
 	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")

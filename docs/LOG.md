@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 6 Teil 4: Lauf fortsetzen
+- Neu: `godot/scripts/sim/run_save.gd`, `godot/tests/resume_tests.gd`.
+- Geändert: `main.gd` (Lauf behalten, alle 20 s schreiben, löschen am Ende), `title.gd`, `ui/title_menu.gd` („Spiel fortsetzen“, Rückfrage), `core/saves.gd`, `sim/places.gd`, `sim/map_events.gd`, `ui/hud.gd`, `tests/run_tests.gd`; Doku: Godot-Fassung, Spielstände & Titelmenü, Speichern & Einstellungen, Karten & Etagen, Roadmap, Technische Architektur, Bugs & Ideen, DECISIONS, HANDOFF.
+- Godot-Logik 1694 PASS, 0 FAIL; `visual-qa` alle PASS; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 6 Teil 3c: Buffs
 - Neu: `godot/scripts/ui/buffs.gd`, `godot/tests/buff_tests.gd`, `godot/assets/ui/buff_glyph_0…4.png`.
 - Geändert: `ui/hud.gd`, `ui/pause_menu.gd` („Wirkt auf dich“), `tests/run_tests.gd`, `tests/tools/godot/import_assets.py` (Zeichen der Buffs); Doku: Godot-Fassung, Roadmap, Technische Architektur, Bugs & Ideen, DECISIONS, HANDOFF.
@@ -142,14 +147,3 @@ updated: 2026-12-22
 ### 2026-12-21 · Claude · K81 Paket 3 Teil 2: Bossrahmen nach K79
 - Neu: `godot/scripts/sim/bosses.gd`, `godot/scripts/sim/bosses/boss_def.gd`, `godot/tests/boss_tests.gd` (33 Prüfungen). Zeitplan, Skalierung, Drehbuch, Namensleiste, Kessel, Luft, Vernichtungsangriff, Neustart nach verlorenem Leben, Tod mit Truhe und Kugel.
 - Geändert: `horde.gd` (`F_BOSS`, `body_r`, `max_r`), Treffertests der Formen und `heavy.gd`, `hero.gd` (`receive` mit `sure`), `hazards.gd` (Schachbrett, Nachbrennen, Schwenk), `sim.gd`, `population.gd` (`hold`), `elements.gd`, `run_tests.gd`.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 1: gemeinsame Gefahren-Bausteine
-- `godot/scripts/sim/hazards.gd` (neu, ersetzt `zones.gd`): Kreis, Ring, Kegel, Linie, Kreuz, Fläche, Turm, Blick, Markierung, Rückstoß, eine Uhr je Besitzer, Wurzeln und Gift an der Heldin (`hero.gd`), Eliten nutzen die Bausteine (`horde.gd`, `bot.gd`, `sim.gd`).
-- Bild: `world_view.gd`, `shaders/fx_area.gdshader` (Ring und Streifen dazu), `fx.gd` (`hz_on`). Tests: `godot/tests/hazard_tests.gd` (41 Prüfungen), `run_tests.gd`, `demo_events.gd`.
-
-### 2026-12-21 · Claude · Samurai-Neuzeichnung zurückgestellt (Wahl C)
-- Nutzer wählt C: Teil 2a wartet auf eine feine Vorlage der Hiebe, des Aufladens und der Kombo-Posen; bis dahin bleibt die Samurai ganz grob. Geändert: `docs/Design/Roadmap & Vertical Slice.md`, `docs/DECISIONS.md`, `docs/HANDOFF.md`, `docs/Bugs & Ideen.md`.
-
-### 2026-12-21 · Claude · K81 Paket 2 Abschluss: visual-qa, Dampf und Splitter ruhiger
-- `visual-qa` für Paket 2: bis zu 96 Dampffelder leuchteten als Eisfelder über dem halben Bild. Dampf jetzt graue Schwaden ohne Licht (`rx_steam`), Splitter kleines Splittern, „Weniger bei Masse“ für Reaktionen, Ränge einer Fusion nur mit Ton (`godot/scripts/fx/fx_abilities.gd`, `godot/scripts/sim/reactions.gd`).
-- Doku: `Systeme/Godot-Fassung.md`, Bugs & Ideen (Hinweise des Prüfers), Roadmap, HANDOFF.

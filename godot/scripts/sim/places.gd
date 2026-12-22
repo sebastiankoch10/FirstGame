@@ -131,6 +131,35 @@ func place(sim) -> void:
 	_sites(sim)
 	_pick_goals(sim)
 
+## A saved run goes on (run_resume_apply, RunSave): its places as they were, not placed anew; a chest or a guard found
+## but not taken is found again (what lay there went with the run). The explored land comes back on the same grid.
+func resume(sim, D: Dictionary) -> void:
+	if not bool(D.get("placed", false)):
+		return
+	placed = true
+	seeded = bool(D.get("seeded", true))
+	rng = int(D.get("rng", rng))
+	list.clear()
+	for o in D.get("pois", []):
+		var kind := String(o["kind"])
+		var again: bool = bool(o["found"]) and not bool(o["done"]) and (kind == "chest" or kind == "guard")
+		list.append({"kind": kind, "x": float(o["x"]), "y": float(o["y"]), "found": bool(o["found"]) and not again,
+			"done": bool(o["done"]), "t": float(o.get("t", 0.0)), "ref": 0, "site": ""})
+	_sites(sim)
+	goals.clear()
+	for g in D.get("goals", []):
+		goals.append({"id": String(g["id"]), "text": String(g["text"]), "target": int(g["target"]), "progress": int(g.get("progress", 0)),
+			"done": bool(g.get("done", false)), "base": int(g.get("base", 0))})
+	cols = int(ceilf(U.size / CELL))
+	rows = cols
+	explored.resize(cols * rows)
+	explored.fill(0)
+	var ex: Array = D.get("explored", [])
+	if int(D.get("cols", 0)) == cols and int(D.get("rows", 0)) == rows and ex.size() == explored.size():
+		for i in ex.size():
+			explored[i] = int(ex[i])
+	bless_until = float(D.get("bless", -1.0))
+
 ## The seed of the run (run_progress().seed): the generated maps are made from it too.
 func seed_of(sim) -> int:
 	return (sim.run_seed * 7919 + clock) % 2147483646 + 1

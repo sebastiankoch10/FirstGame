@@ -9,6 +9,7 @@ extends RefCounted
 const SLOTS := 3
 const ACCOUNT := "account.json"
 const ELEMENTS := "elements.json"
+const RUN := "run.json"           # the run that was left, for "Spiel fortsetzen" (RunSave, K74)
 const CLASSES := ["samurai", "mage"]
 ## The files of a slot that came before the slots: the same names in user:// itself.
 const OLD := ["account.json", "elements.json", "talents_samurai.json", "talents_mage.json", "gear_samurai.json", "gear_mage.json"]
@@ -18,6 +19,7 @@ static var root := "user://"      # where the slots lie (the tests use a folder 
 static var slot := 1              # the save game in play
 static var launch := {}           # the run the title chose: {class, level}; empty for a start with options
 static var from_title := false    # the game came from the title: its end leads back there
+static var note := ""             # what the title says once when it opens (a run that was kept)
 
 static func dir(n: int = slot) -> String:
 	return "%sslot%d" % [root, n]
@@ -100,6 +102,18 @@ static func delete(n: int) -> void:
 	for f in d.get_files():
 		d.remove(f)
 	DirAccess.remove_absolute(dir(n))
+
+## The saved run of slot n (run_resume_read): its data, or empty without one or with a file of another version.
+static func run_read(n: int = slot) -> Dictionary:
+	var S := read(RUN, n)
+	return S if RunSave.valid(S) else {}
+
+static func run_exists(n: int = slot) -> bool:
+	return not run_read(n).is_empty()
+
+static func run_delete(n: int = slot) -> void:
+	if FileAccess.file_exists(path(RUN, n)):
+		DirAccess.remove_absolute(path(RUN, n))
 
 ## The time of a write, as the title shows it ("22.12.2026 06:40").
 static func stamp() -> String:

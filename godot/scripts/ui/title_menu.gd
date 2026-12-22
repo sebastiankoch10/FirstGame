@@ -2,8 +2,9 @@ class_name TitleMenu
 extends Control
 ## The screens of the title (title_menu of the GameMaker version, K81 package 6) in the kit of the Godot version:
 ## once per program start the name of the game while the world behind builds (splash), then the three save games
-## (slots: load, new, delete after a second press), the main list (new game, talents, settings, change the save game,
-## quit; the account of the save game at the bottom right), the class, the level of the campaign (three acts of three,
+## (slots: load, new, delete after a second press), the main list (Spiel fortsetzen while a run is kept, new game,
+## talents, settings, change the save game, quit; the account of the save game at the bottom right; a new game while a
+## run is kept asks first, new_confirm, K74), the class, the level of the campaign (three acts of three,
 ## open after the end boss of the level before), the settings (Settings, for all save games) and the talent net of
 ## either class over the title. Keys: arrows or
 ## WASD choose, Enter or Space confirm, Esc back, Del deletes a save game; the mouse marks and clicks.
@@ -11,6 +12,7 @@ extends Control
 ## for the pointer.
 
 signal start_run(klass: String, level: int)
+signal resume_run(data: Dictionary)
 
 const W := 1920.0
 const H := 1080.0
@@ -21,6 +23,8 @@ const CLASSES := ["samurai", "mage"]
 const CLASS_NAMES := ["Samurai", "Arkanistin"]
 const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite", "Sternenstab, maechtige Viererkombo"]
 const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Spielstand wechseln", "Beenden"]
+const RESUME := "Spiel fortsetzen"   # first while the save game keeps a run (RunSave)
+const CONFIRM := ["Gespeicherten Lauf verwerfen", "Zurueck"]
 const SLOT_W := 440.0
 const LEVEL_W := 380.0
 
@@ -39,6 +43,8 @@ var klass := 0                    # the chosen class (CLASSES)
 var note := ""
 var note_t := 0.0
 var peeks: Array = []             # what the slots hold (Saves.peek), read when their screen opens
+var main_list: Array = MAIN.duplicate()   # the entries of the main list: Spiel fortsetzen first while a run is kept
+var saved := {}                   # the kept run of the save game in play (Saves.run_read)
 var account := Account.new()      # the account of the save game in play (its card on the main list)
 var bank := ElementBank.new()
 var tsim: Sim                     # the talents of a class over the title: its own Sim (talents, account, element account)
@@ -68,6 +74,9 @@ func setup(a: Sfx) -> void:
 	if booted:
 		# back from a run: straight to the main list of the save game in play
 		_go("main" if chosen and Saves.exists(Saves.slot) else "slots")
+	if Saves.note != "":               # a run that was left says where it goes on
+		_note(Saves.note)
+		Saves.note = ""
 
 ## Pictures: a screen at once (title.gd, title_mode=).
 func show_mode(m: String, s: int, k: int, ask: bool) -> void:
@@ -93,6 +102,14 @@ func _go(m: String, s: int = 0) -> void:
 	if m == "main" or m == "levels":
 		account.load_from(Saves.read(Saves.ACCOUNT))
 		bank.load_from(Saves.read(Saves.ELEMENTS))
+	if m == "main" or m == "new_confirm":
+		saved = Saves.run_read()
+		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN
+
+## The main list with entry `label` marked.
+func _go_main(label: String) -> void:
+	_go("main", 0)
+	sel = maxi(0, main_list.find(label))
 
 func _note(s: String) -> void:
 	note = s
@@ -222,16 +239,19 @@ func _back() -> void:
 				audio.play("ui_back", 0.8)
 			elif chosen and Saves.exists(Saves.slot):
 				audio.play("ui_back", 0.8)
-				_go("main", 2)
+				_go_main("Spielstand wechseln")
 		"class":
 			audio.play("ui_back", 0.8)
-			_go("main", 0)
+			_go_main("Neues Spiel")
+		"new_confirm":
+			audio.play("ui_back", 0.8)
+			_go_main("Neues Spiel")
 		"levels":
 			audio.play("ui_back", 0.8)
 			_go("class", klass)
 		"settings":
 			audio.play("ui_back", 0.8)
-			_go("main", MAIN.find("Einstellungen"))
+			_go_main("Einstellungen")
 
 ## The marked entry, as Enter presses it (pictures: title_go=).
 func press() -> void:
@@ -246,9 +266,14 @@ func _activate(i: int) -> void:
 			_go("main", 0)
 		"main":
 			audio.play("ui_click", 0.8)
-			match MAIN[i]:
+			match main_list[i]:
+				RESUME:
+					_resume()
 				"Neues Spiel":
-					_go("class", klass)
+					if saved.is_empty():
+						_go("class", klass)
+					else:
+						_go("new_confirm", 1)    # ask first: the kept run would be lost
 				"Talente":
 					_open_talents(klass)
 				"Einstellungen":
@@ -257,6 +282,14 @@ func _activate(i: int) -> void:
 					_go("slots", Saves.slot - 1)
 				"Beenden":
 					get_tree().quit()
+		"new_confirm":
+			audio.play("ui_click", 0.8)
+			if i == 0:
+				Saves.run_delete()
+				_note("Gespeicherter Lauf verworfen")
+				_go("class", klass)
+			else:
+				_go_main("Neues Spiel")
 		"class":
 			audio.play("ui_click", 0.8)
 			klass = i
@@ -273,6 +306,15 @@ func _activate(i: int) -> void:
 				Settings.change_row(i, get_window() if is_inside_tree() else null)
 			else:
 				_back()
+
+## Spiel fortsetzen (run_resume_start): the kept run goes on in its level and class.
+func _resume() -> void:
+	var S := Saves.run_read()
+	if S.is_empty():
+		_note("Kein gespeicherter Lauf")
+		_go("main", 0)
+		return
+	resume_run.emit(S)
 
 ## Delete: the first press asks, the second one on the same slot deletes (savegame_delete).
 func _delete(i: int) -> void:
@@ -293,7 +335,9 @@ func _count() -> int:
 		"slots":
 			return Saves.SLOTS
 		"main":
-			return MAIN.size()
+			return main_list.size()
+		"new_confirm":
+			return CONFIRM.size()
 		"class":
 			return CLASSES.size()
 		"levels":
@@ -315,7 +359,7 @@ func _at(p: Vector2) -> int:
 				r = _class_rect(i)
 			"levels":
 				r = _level_rect(i)
-			"settings":
+			"settings", "new_confirm":
 				r = _list_rows(_count())[i]
 		if r.has_point(p):
 			return i
@@ -351,7 +395,7 @@ func _close_talents() -> void:
 	talent_win = null
 	tsim = null
 	tabs.visible = false
-	_go("main", MAIN.find("Talente"))
+	_go_main("Talente")
 
 func _save_talents() -> void:
 	if tsim == null:
@@ -397,6 +441,8 @@ func _load_rect(i: int, used: bool) -> Rect2:
 
 func _main_sub(label: String) -> String:
 	match label:
+		RESUME:
+			return RunSave.info(saved)
 		"Einstellungen":
 			return "Bild, Ton und Effekte"
 		"Neues Spiel":
@@ -409,9 +455,9 @@ func _main_sub(label: String) -> String:
 
 ## Rows of the main list: the chosen entry tall with its line, the others smaller (title_main_rows).
 func _main_rows() -> Array:
-	var n := MAIN.size()
+	var n := main_list.size()
 	var s := clampi(sel, 0, n - 1)
-	var hs := 116.0 if _main_sub(MAIN[s]) != "" else 80.0
+	var hs := 116.0 if _main_sub(main_list[s]) != "" else 80.0
 	var st := minf(60.0, (1000.0 - 372.0 - hs) / maxf(1.0, n - 1.0))
 	var rows: Array = []
 	var y := 372.0
@@ -450,7 +496,7 @@ func _draw() -> void:
 	if mode == "splash":
 		_splash()
 		return
-	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else 0.0)
+	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode == "new_confirm" else 0.0))
 	match mode:
 		"slots":
 			_slots()
@@ -462,6 +508,8 @@ func _draw() -> void:
 			_levels()
 		"settings":
 			_settings()
+		"new_confirm":
+			_new_confirm()
 	_note_draw()
 
 ## The world dark to the left where the lists stand (title_scene_draw); screens with cards in the middle veil it evenly.
@@ -585,6 +633,14 @@ func _settings() -> void:
 	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Aendern"]])
 	_back_hint()
 
+## "Neues Spiel" while a run is kept (title_new_confirm_draw): what would be lost, then drop it or go back.
+func _new_confirm() -> void:
+	_head("NEUES SPIEL", "Ein neues Spiel ersetzt den gespeicherten Lauf:")
+	Ui.text(self, Ui.sans_b(), 150, 290, RunSave.info(saved), 22, Ui.ACCENT, 0, 0.7)
+	_list(CONFIRM, ["", ""])
+	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Bestaetigen"]])
+	_back_hint()
+
 func _slots() -> void:
 	_head("SPIELSTAND WAEHLEN", "Gespeichert wird automatisch.")
 	var mouse := get_local_mouse_position()
@@ -624,9 +680,9 @@ func _main() -> void:
 	var mouse := get_local_mouse_position()
 	draw_rect(Rect2(150, 128, 72, 7), Ui.ACCENT)
 	Ui.text(self, Ui.serif_b(), 142, 232, "FIRSTGAME", 120, Ui.TEXT, 0, 0.6)
-	for i in MAIN.size():
+	for i in main_list.size():
 		var r: Rect2 = rows[i]
-		var label: String = MAIN[i]
+		var label: String = main_list[i]
 		if i == sel:
 			var sub := _main_sub(label)
 			draw_rect(Rect2(120, r.position.y + 4, 6, 82.0 if sub != "" else 50.0), Ui.ACCENT)

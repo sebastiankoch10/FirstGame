@@ -80,7 +80,7 @@ func handle(e: Dictionary) -> void:
 			toast(e["text"], e["col"])
 		"hall_text":
 			toast(e["text"], Ui.GOLD_HI)
-		"mev_found", "mev_portal", "stage_next":   # the events of a generated map and the way down
+		"mev_found", "mev_portal", "stage_next", "run_resumed":   # the events of a generated map, the way down, a resumed run
 			toast(e["text"], e["col"])
 		"perfect_dodge":
 			toast("Perfekt ausgewichen - Konter bereit", Ui.GOLD_HI)
