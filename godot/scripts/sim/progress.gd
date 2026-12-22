@@ -120,7 +120,7 @@ func elite_drop(sim, x: float, y: float) -> void:
 
 ## A boss falls (element_boss_burst): its large particles in the colours of its identity, scattered around it.
 func boss_burst(sim, x: float, y: float, key_name: String, main: bool) -> void:
-	var els := ElementBank.boss_elements(key_name)
+	var els := ElementBank.boss_elements(key_name, sim.bank.level_main)
 	var cnt: int = ElementBank.BOSS_BIG["main" if main else "mini"]
 	var val: float = ElementBank.BOSS_VALUE["main" if main else "mini"]
 	var play: Rect2 = sim.map.play
@@ -220,7 +220,7 @@ func step(sim) -> void:
 	if got > 0.0:
 		xp += got
 		xp_earned += got
-		sim.account.add(sim, got, Sim.LEVEL_XP)
+		sim.account.add(sim, got, sim.level_xp)
 		sim.emit({"t": "xp", "x": hx, "y": hy, "n": got})
 	_try_level(sim)
 

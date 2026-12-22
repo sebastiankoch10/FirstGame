@@ -7,11 +7,32 @@ extends Node3D
 const BLOB := preload("res://shaders/blob.gdshader")
 const ORB := preload("res://shaders/fx_orb.gdshader")
 const AREA := preload("res://shaders/fx_area.gdshader")
-## The horde of the sunken temple, by role (Horde.K_WARRIOR, K_SCOUT, K_GUARD): the Laubpavian is the fighter,
-## scouts and guards are skeletons. Nothing else is a normal enemy (user 21.12.2026). All of them are painted figures
-## at the resolution of the screen, drawn at half size: one image pixel is one screen pixel (PAINT_K in GameMaker).
-const HORDE_FIGURE := ["baboon", "skeleton_scout", "skeleton_guard"]
-const HORDE_BLADE := [false, true, true]      # whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures)
+## The horde of each world, by role (Horde.K_WARRIOR, K_SCOUT, K_GUARD), as in the template: skeletons in the forest
+## and in the castle, the Laubpavian in all three roles in the temple (level_horde_art); in the Versunkener Tempel the
+## Laubpavian is the fighter, scouts and guards are skeletons (the choice of 21.12.2026, open). Nothing else is a normal
+## enemy (user 21.12.2026). All of them are painted figures at the resolution of the screen, drawn at half size: one
+## image pixel is one screen pixel (PAINT_K in GameMaker).
+const HORDE_FIGURES := {
+	"wald": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
+	"tempel": ["baboon", "baboon", "baboon"],
+	"schrein": ["baboon", "skeleton_scout", "skeleton_guard"],
+	"nebelgrat": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
+}
+## The light of a world beside the night of the Versunkener Tempel (its coral lights and water carry that picture):
+## ambient colour and energy, colour of the sky, fog colour and density, exposure, sun or moon (colour, energy, angles,
+## sheen). The forest and the temple keep the night of the template, each bright enough to read the floor as in the
+## style probe of its kit (stilprobe/vorschau_1: the temple's stone is lighter than the forest floor, so its light is
+## lower); the castle has the cool day of w3_light_profile "nebelgrat".
+const LIGHT_PROFILES := {
+	"forest": {"ambient": [Color(0.56, 0.6, 0.68), 1.25], "sky": Color(0.01, 0.016, 0.03), "fog": [Color(0.05, 0.08, 0.12), 0.004],
+		"exposure": 1.35, "sun": [Color(0.78, 0.82, 0.95), 1.6, Vector3(-55.0, -32.0, 0.0), 0.15]},
+	"temple": {"ambient": [Color(0.6, 0.6, 0.68), 0.62], "sky": Color(0.01, 0.016, 0.03), "fog": [Color(0.05, 0.08, 0.12), 0.004],
+		"exposure": 1.2, "sun": [Color(0.78, 0.8, 0.92), 0.85, Vector3(-55.0, -32.0, 0.0), 0.15]},
+	"day": {"ambient": [Color(0.54, 0.6, 0.68), 0.62], "sky": Color(0.72, 0.77, 0.82), "fog": [Color(0.72, 0.77, 0.82), 0.004],
+		"exposure": 0.88, "sun": [Color(1.0, 0.95, 0.86), 1.9, Vector3(-57.0, 48.0, 0.0), 0.3]},
+}
+## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures); of the running world
+static var horde_blade: Array = [false, true, true]
 const KIND_CAP := [320, 320, 160]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5]
@@ -53,8 +74,9 @@ var motes := MultiMeshInstance3D.new()
 var areas := MultiMeshInstance3D.new()
 var boss_view := BossView.new()   # the bosses: figures, the matter of their attacks, cauldrons
 var gear_view := GearView.new()   # the finds of equipment on the ground
-var water: MeshInstance3D
-var water_mat: ShaderMaterial
+var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
+var water_mat: ShaderMaterial     # null in a world without water
+var ground: MeshInstance3D
 var stage_lights: Array = []
 var stage_groups := 0
 var moon := DirectionalLight3D.new()
@@ -74,12 +96,13 @@ var _was_run := false
 
 func setup(s: Sim) -> void:
 	sim = s
-	_environment()
+	_environment(String(sim.map.data.get("light", "night")))
 	var built := StageBuilder.build(self, sim.map.data)
 	stage_lights = built["lights"]
 	stage_groups = built["groups"]
+	ground = StageBuilder.ground(self, sim.map.data)
 	water = StageBuilder.water(self, sim.map.data)
-	water_mat = water.mesh.surface_get_material(0)
+	water_mat = null if water.is_empty() else (water[0] as MeshInstance3D).mesh.surface_get_material(0)
 	for i in 12:
 		ripples.append(Vector4(0, 0, -100, 0))
 	mage = sim.hero.klass == "mage"
@@ -89,9 +112,13 @@ func setup(s: Sim) -> void:
 		add_child(fox_batch)
 	else:
 		hero_batch.setup(["samurai"], 10)
-	for k in HORDE_FIGURE.size():
+	var figures: Array = HORDE_FIGURES.get(sim.map.world, HORDE_FIGURES["schrein"])
+	horde_blade = []
+	for f in figures:
+		horde_blade.append(String(f).begins_with("skeleton"))
+	for k in figures.size():
 		var b := FigureBatch.new()
-		b.setup(HORDE_FIGURE[k], KIND_CAP[k], FigureBatch.PAINTED, 0.5)
+		b.setup(figures[k], KIND_CAP[k], FigureBatch.PAINTED, 0.5)
 		batches.append(b)
 		tables.append(b.table(ACTIONS))
 		add_child(b)
@@ -150,8 +177,10 @@ func _orb_multimesh(cap: int, rim: float) -> MultiMesh:
 	mm.visible_instance_count = 0
 	return mm
 
-func _environment() -> void:
-	# a sunken temple at night: little light from the sky, so that fire and effects carry the picture
+## The light of the world: the night of the forest and the temples (little light from the sky, so that fire and effects
+## carry the picture), or the cool day of the castle (w3_light_profile "nebelgrat": the sun high in the south-east, so
+## the shadows of walls fall to the north-west, away from the camera; a pale sky, the valley of mist beyond the cliffs).
+func _environment(light: String) -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.004, 0.008, 0.016)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -175,13 +204,25 @@ func _environment() -> void:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.08
 	env.adjustment_saturation = 1.05
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
 	moon.light_color = Color(0.62, 0.74, 1.0)
 	moon.light_energy = 0.9
 	moon.rotation_degrees = Vector3(-50.0, -32.0, 0.0)   # from the south-west: shadows fall away from the camera
 	moon.light_specular = 0.0
+	var P: Dictionary = LIGHT_PROFILES.get(light, {})
+	if P.has("ambient"):
+		env.ambient_light_color = P["ambient"][0]
+		env.ambient_light_energy = P["ambient"][1]
+		env.background_color = P["sky"]
+		env.fog_light_color = P["fog"][0]
+		env.fog_density = P["fog"][1]
+		env.tonemap_exposure = P["exposure"]
+		moon.light_color = P["sun"][0]
+		moon.light_energy = P["sun"][1]
+		moon.rotation_degrees = P["sun"][2]
+		moon.light_specular = P["sun"][3]
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 70.0
 	moon.shadow_blur = 1.5
@@ -189,7 +230,7 @@ func _environment() -> void:
 
 ## A ring through the water at a ground point of the game logic. strength 1 = the impact of a fireball.
 func ripple(x: float, y: float, strength: float) -> void:
-	if sim.map.is_dry(x, y):
+	if water_mat == null or sim.map.is_dry(x, y):
 		return
 	var p := U.to3(x, y)
 	ripples[ripple_next] = Vector4(p.x, p.z, time, strength)
@@ -200,14 +241,27 @@ func add_ghost(e: Dictionary) -> void:
 	if ghosts.size() < 80:
 		ghosts.append({"x": e["x"], "y": e["y"], "dir": e["dir"], "t": 0.0, "facing": e["facing"], "who": e["who"], "scale": e["scale"], "elite": e["elite"]})
 
-## Height of the ground a thing lies on: the hall's floor, or the water level in the court (metres).
+## Height of the ground a thing lies on: the floor, or the water's surface where water stands (metres).
 func ground_m(x: float, y: float) -> float:
-	var fh := sim.map.floor_h(x, y)
-	return (fh if fh > 0.0 else sim.map.water_h) / U.UNITS_PER_M
+	var fh := sim.map.surface_h(x, y)
+	return fh / U.UNITS_PER_M
+
+## Where the crowns of trees and the overhangs thin out (fade_part.gdshader): her middle in the picture of the camera
+## (w3_fade_point: 40 units over her feet, 0.46 half heights, strength 0.92).
+func clear_round_hero(cam: Camera3D) -> void:
+	var vp := cam.get_camera_projection() * Projection(cam.get_camera_transform().affine_inverse())
+	var p := U.to3(sim.hero.x, sim.hero.y, sim.map.floor_h(sim.hero.x, sim.hero.y) + 40.0 + sim.hero.jump_height)
+	var c := vp * Vector4(p.x, p.y, p.z, 1.0)
+	var size := cam.get_viewport().get_visible_rect().size
+	RenderingServer.global_shader_parameter_set("clear_vp", vp)
+	RenderingServer.global_shader_parameter_set("clear_aspect", size.x / maxf(1.0, size.y))
+	RenderingServer.global_shader_parameter_set("hero_clear", Vector4(c.x / c.w, c.y / c.w, 0.46, 0.92) if c.w > 0.0 else Vector4())
 
 func update(dt: float) -> void:
 	time += dt
-	water_mat.set_shader_parameter("now", time)
+	if water_mat != null:
+		for w in water:
+			((w as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("now", time)
 	for l in stage_lights:
 		if l.get_meta("kind") == "licht_feuer":
 			var b: float = l.get_meta("base")

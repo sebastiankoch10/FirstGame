@@ -4,7 +4,7 @@ extends RefCounted
 ## (Technische Architektur 8). Kinds, numbers and behaviour as in GameMaker: population_spawn_enemy_base,
 ## ObjectMonster Step, enemy_pursue, master_skeleton_step, foe_heavy, elite_*.
 ## The horde has three roles and nothing else (user 21.12.2026): the fairy, the snake and the wisps of the forest are
-## not part of this version. Which figure a role wears is the business of the picture (WorldView.HORDE_FIGURE).
+## not part of this version. Which figure a role wears is the business of the picture (WorldView.HORDE_FIGURES).
 
 const K_WARRIOR := 0
 const K_SCOUT := 1
@@ -285,7 +285,7 @@ func spawn(sim, px: float, py: float, role: String = "") -> int:
 	return i
 
 ## Life of every elite: about ELITE_LIFE_SECONDS at the measured damage per second of its minute (elite_life).
-static func elite_life(seconds: float) -> float:
+static func elite_life(seconds: float, level_hp: float) -> float:
 	var m := seconds / 60.0
 	var n := ELITE_DPS.size()
 	var d: float = ELITE_DPS[n - 1][1]
@@ -296,7 +296,7 @@ static func elite_life(seconds: float) -> float:
 			if m <= ELITE_DPS[i][0]:
 				d = lerpf(ELITE_DPS[i - 1][1], ELITE_DPS[i][1], (m - ELITE_DPS[i - 1][0]) / (ELITE_DPS[i][0] - ELITE_DPS[i - 1][0]))
 				break
-	return ELITE_LIFE_SECONDS * d * Sim.LEVEL_HP
+	return ELITE_LIFE_SECONDS * d * level_hp
 
 ## The n-th elite of the run (elite_make): ability and traits in turn, a second trait from minute 15.
 func make_elite(sim, i: int, n: int, traits = null) -> void:
@@ -312,7 +312,7 @@ func make_elite(sim, i: int, n: int, traits = null) -> void:
 			tr.append(ELITE_TRAITS[(n + 2) % 5])
 	var E := {"ability": "leap" if n % 2 == 0 else "toxic", "traits": tr, "bp_n": n, "bp_t": 2.5, "timer": LEAP_COOLDOWN * 0.5, "leap": null,
 		"shield": 0.0, "shield_max": 0.0, "call_t": CALL_EVERY * 0.5, "called": 0, "frost_t": FROST_EVERY, "n": n}
-	max_hp[i] = elite_life(sim.time) / (1.0 + SHIELD_SHARE if tr.has("shield") else 1.0)
+	max_hp[i] = elite_life(sim.time, sim.level_hp) / (1.0 + SHIELD_SHARE if tr.has("shield") else 1.0)
 	hp[i] = max_hp[i]
 	hp_trail[i] = hp[i]
 	if tr.has("fast"):

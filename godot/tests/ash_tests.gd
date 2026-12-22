@@ -80,13 +80,13 @@ func test_spawn() -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	T.check("ash: the test mode brings her as in minute 30", i >= 0 and b["unlocked"] == 9
-		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 39.0), "%f" % H.max_hp[i])
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 39.0), "%f" % H.max_hp[i])
 	T.check("ash: her name, her nine moves and her Vernichtungsangriff", b["name"] == "DIE ASCHEBRAUT" and def.abilities.size() == 9
 		and def.label("ash_step") == "Erster Schritt" and def.label("ash_vow") == "Letzter Schwur" and def.enrage_name == "Aschenhochzeit"
 		and def is COURT and T.near(def.height, 164.0))
 	T.check("ash: she changes her phase at 75, 50 and 25 % of her life", def.phase_of(0.76) == 1 and def.phase_of(0.75) == 2
 		and def.phase_of(0.5) == 3 and def.phase_of(0.25) == 4)
-	T.check("ash: she is no boss of the temple's minutes (her level comes later)", not Bosses.MAIN_ORDER.has("ash")
+	T.check("ash: she is no boss of the temple's minutes (her level comes later)", not T.main_order.has("ash")
 		and Bosses.DEFS.has("ash"))
 
 func test_step() -> void:

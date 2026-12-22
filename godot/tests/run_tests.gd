@@ -4,7 +4,11 @@ extends SceneTree
 ## Every check prints PASS or FAIL; the last line counts them. Exit code 1 on any FAIL.
 ## Option after "--": long (the bot plays the whole 30 minutes; several minutes of computing).
 
-const STAGE := "res://assets/world/schrein/stage.json"
+# the campaign level the tests run in (the Versunkener Tempel, Campaign.DEFAULT): its factors and main bosses
+var level_hp: float = Campaign.LEVELS[Campaign.DEFAULT]["hp"]
+var level_dmg: float = Campaign.LEVELS[Campaign.DEFAULT]["dmg"]
+var level_xp: float = Campaign.LEVELS[Campaign.DEFAULT]["xp"]
+var main_order: Array = Campaign.LEVELS[Campaign.DEFAULT]["bosses"]
 
 var passed := 0
 var failed := 0
@@ -21,8 +25,8 @@ func near(a: float, b: float, eps: float = 0.01) -> bool:
 	return absf(a - b) <= eps
 
 ## A run without horde, crowd fire and abilities: what a test puts in is all there is.
-func quiet(seed_value: int = 1) -> Sim:
-	var s := Sim.new(STAGE, seed_value)
+func quiet(seed_value: int = 1, level_number: int = Campaign.DEFAULT) -> Sim:
+	var s := Sim.new(level_number, seed_value)
 	s.abilities.enabled = false
 	s.population.on = false
 	s.shots.crowd_on = false
@@ -109,6 +113,7 @@ func _init() -> void:
 		load("res://tests/account_tests.gd").new().run_all(self)
 		load("res://tests/talent_tests.gd").new().run_all(self)
 		load("res://tests/bank_tests.gd").new().run_all(self)
+		load("res://tests/world_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()
@@ -734,8 +739,8 @@ func test_shots() -> void:
 	check("shots: a fallen shooter fires no more", s.shots.fired == 0)
 
 func test_elites() -> void:
-	check("elite: life follows the minute", near(Horde.elite_life(120.0), 20.0 * 650.0 * 1.8, 0.01) and near(Horde.elite_life(1800.0), 20.0 * 5660.0 * 1.8, 0.01)
-		and near(Horde.elite_life(210.0), 20.0 * 710.0 * 1.8, 0.01))
+	check("elite: life follows the minute", near(Horde.elite_life(120.0, level_hp), 20.0 * 650.0 * 1.8, 0.01) and near(Horde.elite_life(1800.0, level_hp), 20.0 * 5660.0 * 1.8, 0.01)
+		and near(Horde.elite_life(210.0, level_hp), 20.0 * 710.0 * 1.8, 0.01))
 	var s := quiet()
 	var H := s.horde
 	s.time = 130.0
@@ -753,7 +758,7 @@ func test_elites() -> void:
 	H.make_elite(s, e, 1)
 	var E: Dictionary = H.elites[H.ids[e]]
 	check("elite: number 1 has the shield and leaves poison", E["traits"] == ["shield"] and E["ability"] == "toxic")
-	check("elite: the shield is 34 % of its life and its life is lower by that", near(E["shield"], H.max_hp[e] * 0.34, 0.01) and near(H.max_hp[e], Horde.elite_life(130.0) / 1.34, 0.01))
+	check("elite: the shield is 34 % of its life and its life is lower by that", near(E["shield"], H.max_hp[e] * 0.34, 0.01) and near(H.max_hp[e], Horde.elite_life(130.0, level_hp) / 1.34, 0.01))
 	var before := H.hp[e]
 	H.damage(s, e, 100.0, 0, 0.0)
 	check("elite: the shield takes damage first", near(H.hp[e], before) and near(E["shield"], H.max_hp[e] * 0.34 - 100.0, 0.01))
@@ -814,7 +819,7 @@ func test_elites() -> void:
 
 func test_population() -> void:
 	check("population: 72 at the start, 124 at minute 2, 260 at the end", near(Population.profile(0.0), 72.0) and near(Population.profile(120.0), 124.0) and near(Population.profile(1800.0), 260.0))
-	var s := Sim.new(STAGE, 3)
+	var s := Sim.new(Campaign.DEFAULT, 3)
 	s.abilities.enabled = false
 	s.test_no_death = true
 	var outside := true
@@ -838,7 +843,7 @@ func test_population() -> void:
 			ok = false
 	check("population: nobody stands in a wall", ok)
 	# a horde event after 75 s, the swarm after 150 s
-	s = Sim.new(STAGE, 3)
+	s = Sim.new(Campaign.DEFAULT, 3)
 	s.abilities.enabled = false
 	s.test_no_death = true
 	check("population: the first horde event waits 75 s", near(s.population.event_t, 75.0) and near(s.population.swarm_t, 150.0))
@@ -851,7 +856,7 @@ func test_population() -> void:
 	run_time(s, 2.0)
 	check("population: the swarm comes every 150 s", s.population.swarms_fired == 1)
 	# stragglers far behind come back ahead of the hero
-	s = Sim.new(STAGE, 3)
+	s = Sim.new(Campaign.DEFAULT, 3)
 	s.abilities.enabled = false
 	s.test_no_death = true
 	put(s, 0.0, 0.0)
@@ -918,7 +923,7 @@ func test_run_end() -> void:
 	check("run: it ends won after 30 minutes", s.over and s.won and events(s, "run_won").size() == 1)
 
 func test_bot_run() -> void:
-	var s := Sim.new(STAGE, 5)
+	var s := Sim.new(Campaign.DEFAULT, 5)
 	s.test_no_death = true
 	s.talents.preset(s, 1)               # the talent points of the end of act 1, spent as the bots do
 	var bot := Bot.new()
@@ -952,7 +957,7 @@ func test_determinism() -> void:
 	check("determinism: another seed, another run", a != c)
 
 func _bot_hash(seed_value: int, n: int) -> int:
-	var s := Sim.new(STAGE, seed_value)
+	var s := Sim.new(Campaign.DEFAULT, seed_value)
 	var bot := Bot.new()
 	for i in n:
 		s.step(bot.input(s))
@@ -967,7 +972,7 @@ func _build(s: Sim) -> String:
 
 ## The bot plays the whole 30 minutes (option "long"): every kind of enemy, the elites, the events, the end of the run.
 func test_whole_run() -> void:
-	var s := Sim.new(STAGE, 2)
+	var s := Sim.new(Campaign.DEFAULT, 2)
 	s.test_no_death = true
 	var bot := Bot.new()
 	var kinds := [0, 0, 0]

@@ -74,7 +74,7 @@ func test_spawn() -> void:
 		alive += 1 if k["alive"] else 0
 	T.check("hydra: it lies in its pool at the boss point of the hall", T.near(b["x"], s.map.boss.x) and T.near(b["y"], s.map.boss.y)
 		and T.near(s.map.boss.x, 2048.0) and T.near(s.map.boss.y, 2048.0 - 2.0 * 48.0), str(s.map.boss))
-	T.check("hydra: its life, name and eight abilities", i >= 0 and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0)
+	T.check("hydra: its life, name and eight abilities", i >= 0 and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0)
 		and b["name"] == "DIE HYDRA" and (b["def"] as BossDef).abilities.size() == 8 and b["unlocked"] == 9)
 	T.check("hydra: three of its five heads live at first", alive == 3 and (Y["necks"] as Array).size() == 5)
 	T.check("hydra: body, heads and necks are its hit shapes", (b["parts"] as Array).size() == 3 + 3 * 3, str((b["parts"] as Array).size()))

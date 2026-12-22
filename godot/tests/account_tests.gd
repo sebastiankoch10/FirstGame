@@ -28,7 +28,7 @@ func test_curve() -> void:
 func test_add() -> void:
 	var s: Sim = T.quiet()
 	var A := s.account
-	A.add(s, 100.0, Sim.LEVEL_XP)
+	A.add(s, 100.0, T.level_xp)
 	T.check("account: experience times the factor of the Versunkener Tempel (1.6)", T.near(A.xp, 160.0) and T.near(A.run_xp, 160.0) and A.changed)
 	T.check("account: no new level, no message", s.take_events().filter(func(e): return e["t"] == "account_level").is_empty())
 	A.xp = 1490.0
@@ -36,7 +36,7 @@ func test_add() -> void:
 	var ev: Array = s.take_events().filter(func(e): return e["t"] == "account_level")
 	T.check("account: a new level is a message with its point (savegame_xp_add)", ev.size() == 1 and int(ev[0]["level"]) == 1 and int(ev[0]["points"]) == 1)
 	var s2: Sim = T.quiet()
-	s2.account.add(s2, 2200.0, Sim.LEVEL_XP)
+	s2.account.add(s2, 2200.0, T.level_xp)
 	var ev2: Array = s2.take_events().filter(func(e): return e["t"] == "account_level")
 	T.check("account: two levels at once give one message with two points", ev2.size() == 1 and int(ev2[0]["level"]) == 2 and int(ev2[0]["points"]) == 2)
 	s2.account.bonus = 3
@@ -50,7 +50,7 @@ func test_particles() -> void:
 	var s: Sim = T.quiet()
 	s.progress.drop(s, s.hero.x + 4.0, s.hero.y, 5.0)
 	T.run(s, 30)
-	T.check("account: a collected particle goes to the account at once (ObjectElementParticle)", T.near(s.progress.xp_earned, 5.0) and T.near(s.account.run_xp, 5.0 * Sim.LEVEL_XP))
+	T.check("account: a collected particle goes to the account at once (ObjectElementParticle)", T.near(s.progress.xp_earned, 5.0) and T.near(s.account.run_xp, 5.0 * T.level_xp))
 
 func test_frozen() -> void:
 	var s: Sim = T.quiet()

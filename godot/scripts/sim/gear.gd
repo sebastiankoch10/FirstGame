@@ -67,7 +67,7 @@ const SUFFIX := {"cdr_pct": " der Weisheit", "rx_pct": " der Reaktion", "area_pc
 const NOTE_BAD := Color8(232, 128, 112)
 
 var klass := "samurai"
-var level_index := 2               # the campaign level (Sim.LEVEL_INDEX: Versunkener Tempel)
+var level_index := 2               # the campaign level (Sim.level_index; 2: Versunkener Tempel)
 var worn := {}                     # place -> item (or null)
 var bag: Array = []
 var drops: Array = []              # finds on the ground: {id, x, y, item, age, blocked}

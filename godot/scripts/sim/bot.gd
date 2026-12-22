@@ -1,12 +1,18 @@
 class_name Bot
 extends RefCounted
 ## She plays by herself, the same way every run: for recordings, measurements and the tests of a whole run.
-## She walks from the start through the south gate into the hall and rounds it, stops to fight, rolls out of heavy
-## strikes and danger areas, jumps and dives now and then, takes every level-up card and stands up after a lost life.
-## She walks to an element orb or a chest near her and gives every charge to the first ability without an element.
+## She walks from the start through the gate of the boss place nearest to it into the place and rounds it, stops to
+## fight, rolls out of heavy strikes and danger areas, jumps and dives now and then, takes every level-up card and stands
+## up after a lost life. She walks to an element orb or a chest near her and gives every charge to the first ability
+## without an element. Her ways are those of the hall of the Versunkener Tempel, fitted to the boss place of the world.
 
+# round the middle of the boss place (metres; the hall of the Versunkener Tempel, 14.7 by 12.7 m from its middle)
 const LOOP := [[0.0, -8.5], [8.5, -7.5], [9.5, 0.0], [8.5, 7.5], [0.0, 8.5], [-8.5, 7.5], [-9.5, 0.0], [-8.5, -7.5]]
-const ENTRY := [[0.0, -17.0], [0.0, -12.0]]
+const LOOP_HALF := [14.7, 12.7]
+const ENTRY_OUT := 4.0            # metres before the gate, then one behind it
+const ENTRY_IN := 1.0
+var ENTRY: Array = []             # [x, y] metres, from the gate the start is nearest to
+var loop_m: Array = []
 const STAY := 50                  # steps she holds each place and fights
 const TRIP_EVERY := 5             # every n-th place she leaves the hall through the nearest gate and comes back
 
@@ -22,13 +28,35 @@ var steps := 0
 var tripped_at := -1
 var answers := true               # false: she leaves the windows open (pictures of the windows)
 
+## Her ways in this world: the gate nearest to the start, the round of the boss place scaled to its size.
+func _ways(sim: Sim) -> void:
+	var d: Dictionary = sim.map.data
+	var h: Array = d["hall"]
+	var c := Vector2((float(h[0]) + float(h[2])) * 0.5, (float(h[1]) + float(h[3])) * 0.5)
+	var k := minf((float(h[2]) - float(h[0])) * 0.5 / LOOP_HALF[0], (float(h[3]) - float(h[1])) * 0.5 / LOOP_HALF[1])
+	loop_m = []
+	for p in LOOP:
+		loop_m.append([c.x + float(p[0]) * k, c.y + float(p[1]) * k])
+	ENTRY = []
+	var gates: Array = d.get("gates", [])
+	if gates.is_empty():
+		return
+	var st := Vector2(float(d["start"][0]), float(d["start"][1]))
+	var g: Array = gates[0]
+	for q in gates:
+		if st.distance_to(Vector2(float(q[0]), float(q[1]))) < st.distance_to(Vector2(float(g[0]), float(g[1]))):
+			g = q
+	var gp := Vector2(float(g[0]), float(g[1]))
+	var out := (gp - c).normalized()
+	ENTRY = [[gp.x + out.x * ENTRY_OUT, gp.y + out.y * ENTRY_OUT], [gp.x - out.x * ENTRY_IN, gp.y - out.y * ENTRY_IN]]
+
 func _goal() -> Vector2:
 	if not trip.is_empty():
 		return trip[0]
 	var e := ENTRY.size()
 	if leg < e:
 		return U.m_to_u(ENTRY[leg][0], ENTRY[leg][1])
-	var p: Array = LOOP[(leg - e) % LOOP.size()]
+	var p: Array = loop_m[(leg - e) % loop_m.size()]
 	return U.m_to_u(p[0], p[1])
 
 func _next() -> void:
@@ -42,6 +70,8 @@ func _next() -> void:
 	places += 1
 
 func input(sim: Sim) -> Dictionary:
+	if loop_m.is_empty():
+		_ways(sim)
 	steps += 1
 	var out := {}
 	var hero := sim.hero

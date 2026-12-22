@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://r4h3ntrnyeee"
+path="res://.godot/imported/mauer_2m.obj-4e4686c83ea5d3e44b6e1eed32996803.mesh"
+
+[deps]
+
+files=["res://.godot/imported/mauer_2m.obj-4e4686c83ea5d3e44b6e1eed32996803.mesh"]
+
+source_file="res://assets/world/nebelgrat/parts/mauer_2m.obj"
+dest_files=["res://.godot/imported/mauer_2m.obj-4e4686c83ea5d3e44b6e1eed32996803.mesh", "res://.godot/imported/mauer_2m.obj-4e4686c83ea5d3e44b6e1eed32996803.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

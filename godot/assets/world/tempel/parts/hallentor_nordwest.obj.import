@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://030ri3kom5i"
+path="res://.godot/imported/hallentor_nordwest.obj-618851d94b22863745b0f645538b5956.mesh"
+
+[deps]
+
+files=["res://.godot/imported/hallentor_nordwest.obj-618851d94b22863745b0f645538b5956.mesh"]
+
+source_file="res://assets/world/tempel/parts/hallentor_nordwest.obj"
+dest_files=["res://.godot/imported/hallentor_nordwest.obj-618851d94b22863745b0f645538b5956.mesh", "res://.godot/imported/hallentor_nordwest.obj-618851d94b22863745b0f645538b5956.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

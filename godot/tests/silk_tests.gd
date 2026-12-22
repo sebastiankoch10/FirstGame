@@ -55,7 +55,7 @@ func test_spawn() -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	T.check("silk: the test mode brings her as in minute 30", i >= 0 and b["unlocked"] == 9
-		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 62.0), "%f" % H.max_hp[i])
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 62.0), "%f" % H.max_hp[i])
 	T.check("silk: her name, her nine moves and her Vernichtungsangriff", b["name"] == "DIE SEIDENKOENIGIN" and def.abilities.size() == 9
 		and def.label("silk_crown") == "Kronennetz" and def.label("silk_back") == "Rueckstich" and def.enrage_name == "Seidengrab"
 		and T.near(def.contact, 16.0) and T.near(def.intro, 1.2) and def is COURT)
@@ -75,7 +75,7 @@ func test_spawn() -> void:
 	s2.bosses.next_slot = 3
 	s2.step({})
 	T.check("silk: minute 20 brings her into the temple, with six moves", s2.bosses.list.size() == 1 and s2.bosses.list[0]["key"] == "silk"
-		and s2.bosses.list[0]["unlocked"] == 6 and Bosses.MAIN_ORDER[1] == "silk")
+		and s2.bosses.list[0]["unlocked"] == 6 and T.main_order[1] == "silk")
 
 func test_blocks() -> void:
 	var Z := Hazards.new()

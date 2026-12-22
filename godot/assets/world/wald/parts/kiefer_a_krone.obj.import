@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bbwrl8ngwcnqi"
+path="res://.godot/imported/kiefer_a_krone.obj-f2e9514c531d58bd5d341f7c63b28482.mesh"
+
+[deps]
+
+files=["res://.godot/imported/kiefer_a_krone.obj-f2e9514c531d58bd5d341f7c63b28482.mesh"]
+
+source_file="res://assets/world/wald/parts/kiefer_a_krone.obj"
+dest_files=["res://.godot/imported/kiefer_a_krone.obj-f2e9514c531d58bd5d341f7c63b28482.mesh", "res://.godot/imported/kiefer_a_krone.obj-f2e9514c531d58bd5d341f7c63b28482.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

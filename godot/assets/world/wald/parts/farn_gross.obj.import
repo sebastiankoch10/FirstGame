@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c877c1qb7hjs0"
+path="res://.godot/imported/farn_gross.obj-f9a54fae2e2091ee170ad082b3714001.mesh"
+
+[deps]
+
+files=["res://.godot/imported/farn_gross.obj-f9a54fae2e2091ee170ad082b3714001.mesh"]
+
+source_file="res://assets/world/wald/parts/farn_gross.obj"
+dest_files=["res://.godot/imported/farn_gross.obj-f9a54fae2e2091ee170ad082b3714001.mesh", "res://.godot/imported/farn_gross.obj-f9a54fae2e2091ee170ad082b3714001.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

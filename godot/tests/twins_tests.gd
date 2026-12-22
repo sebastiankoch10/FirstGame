@@ -55,7 +55,7 @@ func test_spawn() -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	T.check("twins: the test mode brings them as in minute 30, with one shared life", i >= 0 and b["unlocked"] == 9
-		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 13000.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 35.0)
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 13000.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 35.0)
 		and (b["parts"] as Array).size() == 2, "%f" % H.max_hp[i])
 	T.check("twins: their name, their nine abilities and their Vernichtungsangriff", b["name"] == "DIE ZWILLINGSHEXEN"
 		and def.abilities.size() == 9 and def.label("nova") == "Duale Nova" and def.enrage_name == "Ewige Sonnenwende"

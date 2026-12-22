@@ -28,3 +28,18 @@ textures/canvas_textures/default_texture_filter=0
 anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/positional_shadow/atlas_size=2048
 environment/defaults/default_clear_color=Color(0.004, 0.008, 0.02, 1)
+
+[shader_globals]
+
+hero_clear={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+clear_vp={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+clear_aspect={
+"type": "float",
+"value": 1.7778
+}

@@ -1,0 +1,45 @@
+// The ground of a world without slabs (forest, temple, castle; the ground mix of sh_w3_world in the GameMaker version):
+// its base material and up to four layers over it, each laid by its cover in the two maps of the world (map 0 red,
+// green, blue, map 1 red), every material repeating every 8 m. No ground where the world has an opening (the descent of
+// the temple, the abyss of the castle).
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D g0 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D g1 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D g2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D g3 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D g4 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D map0 : hint_default_black, filter_linear, repeat_disable;
+uniform sampler2D map1 : hint_default_black, filter_linear, repeat_disable;
+uniform int layers = 0;
+uniform float tile = 8.0;          // metres of one repeat of a material
+uniform float half_m = 42.6667;    // the maps cover the square of the world, this far from its middle
+uniform vec4 holes[4];             // openings: west, south, east, north edge in metres (x east, y north); unused: x > z
+varying vec3 wp;
+
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 m = vec2(wp.x, -wp.z);
+	for (int i = 0; i < 4; i++) {
+		vec4 h = holes[i];
+		if (h.x < h.z && m.x > h.x && m.x < h.z && m.y > h.y && m.y < h.w) {
+			discard;
+		}
+	}
+	vec2 muv = vec2((m.x + half_m) / (2.0 * half_m), (half_m - m.y) / (2.0 * half_m));
+	vec2 tuv = wp.xz / tile;
+	vec3 a = texture(map0, muv).rgb;
+	float b = texture(map1, muv).r;
+	vec3 c = texture(g0, tuv).rgb;
+	if (layers > 0) c = mix(c, texture(g1, tuv).rgb, a.r);
+	if (layers > 1) c = mix(c, texture(g2, tuv).rgb, a.g);
+	if (layers > 2) c = mix(c, texture(g3, tuv).rgb, a.b);
+	if (layers > 3) c = mix(c, texture(g4, tuv).rgb, b);
+	ALBEDO = c;
+	ROUGHNESS = 0.88;
+	SPECULAR = 0.3;
+}

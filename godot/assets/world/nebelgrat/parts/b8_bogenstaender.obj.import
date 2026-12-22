@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ctpvp3qqjgycm"
+path="res://.godot/imported/b8_bogenstaender.obj-1e1e5e39bd59692e4a74b5da5f1db16a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/b8_bogenstaender.obj-1e1e5e39bd59692e4a74b5da5f1db16a.mesh"]
+
+source_file="res://assets/world/nebelgrat/parts/b8_bogenstaender.obj"
+dest_files=["res://.godot/imported/b8_bogenstaender.obj-1e1e5e39bd59692e4a74b5da5f1db16a.mesh", "res://.godot/imported/b8_bogenstaender.obj-1e1e5e39bd59692e4a74b5da5f1db16a.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

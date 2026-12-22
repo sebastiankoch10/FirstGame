@@ -2,19 +2,21 @@ class_name Sim
 extends RefCounted
 ## The game logic of a run: no nodes, no pictures, no clock of its own. One call of step() is one of the 60 steps of
 ## a second. With the same seed and the same input it runs the same way every time (tests, recordings, measurement).
-## A run lasts 30 minutes in the Versunkener Tempel; it ends with the clock or with the hero's third death.
+## A run lasts 30 minutes in one level of the campaign (Campaign: its world, factors, main elements and bosses); it
+## ends with the clock or with the hero's third death.
 
 const RUN_SECONDS := 1800.0
 const LIVES := 3
-const LEVEL_INDEX := 2            # campaign level index of the Versunkener Tempel (Akt 1 - Level 3, campaign_config)
-const LEVEL_HP := 1.80            # its multipliers (level_definitions)
-const LEVEL_DMG := 1.30
-const LEVEL_XP := 1.6             # experience factor of the account in this level (campaign_config xp)
 const HP_PER_MINUTE := 0.07
 const DMG_PER_MINUTE := 0.06
 const REVIVE_GUARD := 3.0
 const REVIVE_CLEAR := 300.0
 
+var level := {}                   # the campaign level of the run (Campaign.level)
+var level_index := Campaign.DEFAULT
+var level_hp := 1.0               # its multipliers of life and damage (level_definitions hp_mult, damage_mult)
+var level_dmg := 1.0
+var level_xp := 1.0               # experience factor of the account in this level (campaign_config xp)
 var map: WorldMap
 var nav: Nav
 var hero := Hero.new()
@@ -44,8 +46,8 @@ var lives := LIVES
 var life_lost := false            # the window "Leben verloren" is open
 var over := false
 var won := false
-var hp_mult := LEVEL_HP
-var dmg_mult := LEVEL_DMG
+var hp_mult := 1.0
+var dmg_mult := 1.0
 # run statistics
 var kills := 0
 var elite_kills := 0
@@ -60,8 +62,15 @@ var test_invulnerable := false    # the boss test (F1, boss_test_tick): nothing 
 var test_deaths := 0
 var prof = null                   # measurements: set to {} and every part of a step adds its microseconds
 
-func _init(stage_path: String, seed_value: int = 1) -> void:
-	map = WorldMap.load_stage(stage_path)
+func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
+	level = Campaign.level(level_number)
+	level_index = level["index"]
+	level_hp = level["hp"]
+	level_dmg = level["dmg"]
+	level_xp = level["xp"]
+	hp_mult = level_hp
+	dmg_mult = level_dmg
+	map = WorldMap.load_stage(level["stage_path"])
 	nav = Nav.new(map)
 	rng.seed = seed_value
 	hero.x = map.start.x
@@ -74,7 +83,9 @@ func _init(stage_path: String, seed_value: int = 1) -> void:
 	elements.setup(seed_value)
 	bank.setup(seed_value)
 	gear.setup(seed_value)
-	gear.level_index = LEVEL_INDEX
+	gear.level_index = level_index
+	bosses.main_order.assign(level["bosses"])
+	bank.level_main = level["main"]
 	heavy.talents = talents
 	arcane.talents = talents
 
@@ -92,8 +103,8 @@ func freeze(seconds: float) -> void:
 
 func set_multipliers() -> void:
 	var minute := time / 60.0
-	hp_mult = LEVEL_HP * (1.0 + minute * HP_PER_MINUTE)
-	dmg_mult = LEVEL_DMG * (1.0 + minute * DMG_PER_MINUTE)
+	hp_mult = level_hp * (1.0 + minute * HP_PER_MINUTE)
+	dmg_mult = level_dmg * (1.0 + minute * DMG_PER_MINUTE)
 
 func paused() -> bool:
 	return over or life_lost or not progress.choice.is_empty()

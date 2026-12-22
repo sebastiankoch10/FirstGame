@@ -1,15 +1,22 @@
 class_name WorldMap
 extends RefCounted
-## Ground plan of the level: what blocks the way, where the dry hall lies, where one may walk.
-## Read from the generated stage file (tests/tools/godot/import_assets.py); all values here are world units.
+## Ground plan of the level: what blocks the way, where the boss place lies, where one may walk, where water stands.
+## Read from the generated stage file of its world (tests/tools/godot/import_assets.py); all values here are world units.
+## Water: everything outside the raised hall (the Versunkener Tempel), the cells of the world's water map (the brook of
+## the forest, the basin of the temple; water_grid.bin of the GameMaker version), or none (the Burg Nebelgrat).
 
 const CELL := 96.0             # cells of the index over the obstacles
 const REACH := 44.0            # an obstacle is listed in every cell it may touch a body of up to this radius in
+const WET_CELL := 16.0
+const WET_COLS := 256
 
 var play := Rect2()            # where hero and horde may be
-var hall := Rect2()            # the dry, raised hall of the sanctuary
+var hall := Rect2()            # the boss place (bossarena): the dry, raised hall of the sanctuary, the clearing, the court
 var hall_h := 0.0              # its floor height (world units)
-var water_h := 0.0             # water level over the floor outside the hall (world units)
+var water_h := 0.0             # water level over the floor where water stands (world units)
+var world := ""                # key of the world (wald, tempel, schrein, nebelgrat)
+var wet_all := false           # water everywhere outside the hall
+var wet := PackedByteArray()   # else per cell of WET_CELL units: 1 where most of the cell is water (empty: no water)
 var start := Vector2()
 var boss := Vector2()          # the boss point of the hall (w3_level().boss): where the hydra's pool lies
 var miniboss := Vector2()
@@ -30,6 +37,12 @@ static func load_stage(path: String) -> WorldMap:
 	m.hall = _rect(d["hall"])
 	m.hall_h = float(d["hall_height"]) * U.UNITS_PER_M
 	m.water_h = float(d["water"]) * U.UNITS_PER_M
+	m.world = String(d.get("world", "schrein"))
+	var wv = d.get("wet")
+	if wv is String:
+		m.wet_all = wv == "all"
+	elif wv is Dictionary:
+		m.wet = Marshalls.base64_to_raw(String(wv["b64"]))
 	m.start = U.m_to_u(d["start"][0], d["start"][1])
 	var bp: Array = d.get("boss", [0.0, 0.0])
 	var mp: Array = d.get("miniboss", [0.0, 0.0])
@@ -104,10 +117,20 @@ func _near(x: float, y: float) -> PackedInt32Array:
 	return _cells[cy * _cols + cx]
 
 func is_dry(x: float, y: float) -> bool:
-	return hall.has_point(Vector2(x, y))
+	if wet_all:
+		return hall.has_point(Vector2(x, y))
+	if wet.is_empty():
+		return true
+	var cx := clampi(int(x / WET_CELL), 0, WET_COLS - 1)
+	var cy := clampi(int(y / WET_CELL), 0, WET_COLS - 1)
+	return wet[cy * WET_COLS + cx] == 0
 
 func floor_h(x: float, y: float) -> float:
 	return hall_h if hall.has_point(Vector2(x, y)) else 0.0
+
+## Height of what a thing lies on (world units): the water's surface where water stands, else the floor.
+func surface_h(x: float, y: float) -> float:
+	return floor_h(x, y) if is_dry(x, y) else floor_h(x, y) + water_h
 
 ## Pushes a body of radius r (at most REACH) out of everything that blocks and keeps it inside the play area.
 func resolve(x: float, y: float, r: float) -> Vector2:

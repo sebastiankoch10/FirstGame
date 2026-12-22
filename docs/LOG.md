@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 5 Teil 1: Vier Welten und Kampagne
+- Neu: `godot/scripts/sim/campaign.gd` (neun Level der Vorlage), `godot/shaders/ground.gdshader` (Boden aus Lagen), `godot/shaders/fade_part.gdshader` (Lichtung der Kronen), `godot/tests/world_tests.gd`; erzeugt `godot/assets/world/wald|tempel|nebelgrat/`, `godot/assets/figures/skeleton_warrior.*`.
+- Geändert: `sim.gd`, `bosses.gd`, `boss_mini.gd`, `horde.gd`, `progress.gd`, `element_bank.gd`, `gear.gd`, `world_map.gd` (Wasserraster, `surface_h`), `bot.gd` (Runde je Welt), `stage_builder.gd`, `world_view.gd` (Licht je Welt, Horde je Welt), `main.gd` (`campaign=`, `world=`), `fx.gd`, `fx_abilities.gd`, `fx_kit.gd`, `water.gdshader`, `project.godot` (globale Shaderwerte), `tests/tools/godot/import_assets.py` (alle vier Welten), die Tests.
+- Godot-Tests 1447 PASS, 0 FAIL, Import PASS; `visual-qa` mit Befunden, die treppigen Ufer behoben, der Rest aus der Vorlage; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 4 Teil 5: Elementarkonto und Elemente der Waffe
 - Neu: `godot/scripts/sim/element_bank.gd` (Konto, Fassungen, große Partikel), `godot/scripts/sim/weapon_elements.gd` (Glutkern, Frostkern, Sturmkern, Archetypen), `godot/tests/bank_tests.gd`.
 - Geändert: `sim.gd`, `progress.gd`, `talents.gd`, `horde.gd`, `bosses.gd`, `heavy.gd`, `arcane.gd` (Entladungen mit Element), `reactions.gd` (Abschlüsse, Gabe), `abilities.gd` (Gabe eine von acht Stufen), `main.gd`, `world_view.gd`, `shaders/fx_orb.gdshader`, `ui.gd`, `screens.gd`, `hud.gd`, `talent_window.gd`, `fx.gd`, `run_tests.gd`; Doku: Godot-Fassung, DECISIONS, Roadmap, Technische Architektur, Progression & Builds, Bugs & Ideen.
@@ -128,22 +133,3 @@ updated: 2026-12-22
 ### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 17: eigene Wahlränge von Sternenfall, Gravitationsbrunnen, Sonnenurteil
 - `godot/scripts/sim/forms/form_regen.gd` (Schauer, Komet, Sternenkreis, Sternenregen, Polarstern), `form_wirbel.gd` (Implosion, Fluch, Zwillingsbrunnen, Schwarzes Loch, Gegenpol), `form_flaeche.gd` (Markierung, Echo, Wandernde Säule, Jüngstes Gericht, Heiliger Boden); `Form.second_target`.
 - Tests: `choice_tests.gd`; Godot-Logik 571 PASS.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 16: eigene Wahlränge von Feuerball, Kettenblitz, Frostnova
-- Neu `godot/scripts/sim/forms/fields.gd` (Felder der Wahlränge nach `spell_field_add`); Haken in `form.gd`, `abilities.gd`, Bilder in `fx_abilities.gd`; `Horde.mark_until`; großer Schritt entfällt bei Wahl B auf Rang 6 (`ability_data.gd`).
-- Feuerball (Glutboden, Zwillinge, Meteor, Glutkern, Kleine Sonne), Kettenblitz (Gabelung, Leiter, Gewitterzelle, Kugelblitz, Himmelsschlag), Frostnova (Splitter, Schockwelle, Eisgefängnis, Permafrost, Eissäulen); Option `picks=` in `main.gd`.
-- Tests: `choice_tests.gd` erweitert; Godot-Logik 554 PASS; Bilder selbst geprüft.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 14 und 15: Elementkugeln, Ziehmenü, Truhe, Wahlränge der Formen
-- Neu `godot/scripts/sim/elements.gd` (Behältnisse, Aufladungen, Zwischenquelle der Kugeln), Truhe und Kugel in `pickups.gd`, `Abilities.give_element`; HUD-Bogen und Ziehmenü in `hud.gd`/`screens.gd`, Lichter in `fx.gd`, `fx_abilities.gd`, `world_view.gd`; Phiolen und Funken über `tests/tools/godot/import_assets.py`.
-- Wahlränge 3/6/9: `build_abilities.py` liest `fmc_form_defs`, `spell_variant_defs`, `fmc_config`; `Form.chose`/`_chosen`/`dmg`, Nachhall in `abilities.gd`, Kettensprünge in `form_kette.gd`, Fenster in zwei Schritten (`progress.gd`, `screens.gd`), Aufnahme-Option `choose=` in `main.gd`.
-- Tests: neu `element_tests.gd`, `choice_tests.gd`; Godot-Logik 535 PASS, ganzer Lauf (Stand Teil 14) 9 PASS; Bilder selbst geprüft.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 13: Angebot aus allen 15 Formen, Neu würfeln
-- `godot/scripts/sim/abilities.gd`: Angebot aus den neutralen Formen des Katalogs (`pool`), gehaltene Form als ihre Fassung, Karte „Build vollständig“; `progress.gd`: Neu würfeln (3 je Lauf, nicht an der Truhe), `open_choice`; `sim.gd`, `main.gd`, `ui/screens.gd` (Knopf, Taste R, höhere Karten für vier Wertzeilen).
-- Tests: `ability_tests.gd` und `run_tests.gd` auf das Angebot der Formen umgestellt; Godot-Logik 473 PASS; Bild des Fensters selbst geprüft.
-
-### 2026-12-21 · Claude · K81 Godot Paket 2 Teil 12: passive Formen in allen acht Fassungen
-- `godot/scripts/sim/forms/form_aura.gd`, `form_schild.gd`, `form_begleiter.gd` neu gefasst, neu `form_schritt.gd` und `form_wall.gd` nach `scripts/abilities_v3` und `passives_v3` (je acht Fassungen, Werte aus `ab3_pv_values`, `build_abilities.py` liest sie mit).
-- Haken im Kampf: `form.gd` (touch, roll, perfect, after_hit, weapon_factor, taken_factor, bullet, area, hitter, frames), `abilities.gd`, `hero.gd`, `horde.gd` (Fluch `hex_until`, Angreifer `sim.hit_by`), `shots.gd` (Schütze je Geschoss), `sim.gd`; Bild: `fx_abilities.gd` (passive Dinge, Begleiterfiguren, `ab_ready`).
-- Tests: neu `godot/tests/passive_tests.gd` je Fassung ihre Regel; Godot-Logik 466 PASS, Import PASS; Bilder von acht Fassungen selbst durchgesehen; `visual-qa` und ganzer Lauf NOT RUN.

@@ -60,11 +60,11 @@ func _boss(s: Sim, def: BossDef = null, slot: int = 1) -> Dictionary:
 	return s.bosses.spawn(s, def if def != null else TestBoss.new(), slot, Vector2(s.hero.x, s.hero.y - 250.0))
 
 func test_scaling() -> void:
-	var c := Bosses.scaling(600.0)
-	T.check("boss: life and damage of minute 10 as in the template", T.near(c["hp"], 1.9 * Sim.LEVEL_HP) and T.near(c["damage"], 1.6 * Sim.LEVEL_DMG)
+	var c := Bosses.scaling(600.0, T.level_hp, T.level_dmg)
+	T.check("boss: life and damage of minute 10 as in the template", T.near(c["hp"], 1.9 * T.level_hp) and T.near(c["damage"], 1.6 * T.level_dmg)
 		and T.near(c["speed"], 1.07) and c["projectiles"] == 0)
-	c = Bosses.scaling(1800.0)
-	T.check("boss: life of minute 30 is the last tier", T.near(c["hp"], 14.5 * Sim.LEVEL_HP) and c["tier"] == 5 and c["projectiles"] == 2)
+	c = Bosses.scaling(1800.0, T.level_hp, T.level_dmg)
+	T.check("boss: life of minute 30 is the last tier", T.near(c["hp"], 14.5 * T.level_hp) and c["tier"] == 5 and c["projectiles"] == 2)
 	T.check("boss: an encounter has 3, 6 or 9 abilities", Bosses.unlocked_for(1) == 3 and Bosses.unlocked_for(3) == 6 and Bosses.unlocked_for(5) == 9)
 
 func test_spawn() -> void:
@@ -75,7 +75,7 @@ func test_spawn() -> void:
 	var b := _boss(s)
 	var i := H.index_of(b["hid"])
 	T.check("boss: it is an entry of the horde with its own body", i >= 0 and H.flags[i] & Horde.F_BOSS != 0 and T.near(H.body_r[i], 70.0) and T.near(H.max_r, 70.0))
-	T.check("boss: its life is the template's", T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 1.9 * Sim.LEVEL_HP, 1.0), "%f" % H.max_hp[i])
+	T.check("boss: its life is the template's", T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 1.9 * T.level_hp, 1.0), "%f" % H.max_hp[i])
 	T.check("boss: a main boss takes the horde away and holds it", H.count == 1 and s.population.hold)
 	var s2 := _sim()
 	for k in 6:

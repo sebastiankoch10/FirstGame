@@ -1,6 +1,7 @@
 // Ankle-deep water of the court: dark and clear. It shows itself through light: a fine net of light on the stone
 // under it (brighter wherever a fire or an effect shines), glints on its surface, and rings that an impact or a
-// step sends through both (no drawn ring).
+// step sends through both (no drawn ring). Where a world has a water map (the brook of the forest, the basin of the
+// temple) it lies only where that map is white, with a soft bank.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, diffuse_burley, specular_schlick_ggx;
 
@@ -10,6 +11,9 @@ uniform float clarity = 0.4;
 uniform float net = 0.2;           // strength of the net of light
 uniform vec4 ripples[12];          // x, z (world), start time, strength
 uniform float now = 0.0;
+uniform sampler2D mask_tex : hint_default_white, filter_linear, repeat_disable;
+uniform float use_mask = 0.0;
+uniform float half_m = 42.6667;    // the mask covers the square of the world, this far from its middle
 varying vec3 world_pos;
 
 void vertex() {
@@ -52,5 +56,13 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = 0.8;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALPHA = clamp(clarity + fres * 0.4 + caust * net * 0.35, 0.0, 1.0);
+	float bank = 1.0;
+	if (use_mask > 0.5) {
+		vec2 muv = vec2((p.x + half_m) / (2.0 * half_m), (half_m + p.y) / (2.0 * half_m));
+		bank = smoothstep(0.3, 0.7, texture(mask_tex, muv).r);
+		if (bank <= 0.001) {
+			discard;
+		}
+	}
+	ALPHA = clamp(clarity + fres * 0.4 + caust * net * 0.35, 0.0, 1.0) * bank;
 }

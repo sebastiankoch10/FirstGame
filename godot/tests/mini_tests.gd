@@ -66,7 +66,7 @@ func _hero_at(s: Sim) -> Vector2:
 	return Vector2(s.hero.x, s.hero.y - Hazards.FEET)
 
 func _dmg(minute: float, base: float) -> float:
-	return base * Sim.LEVEL_DMG * (1.0 + minute * Sim.DMG_PER_MINUTE)
+	return base * T.level_dmg * (1.0 + minute * Sim.DMG_PER_MINUTE)
 
 func test_defs() -> void:
 	var ok := true
@@ -97,13 +97,13 @@ func test_life() -> void:
 		var s := _sim()
 		var b: Dictionary = s.bosses.start_test(s, keys[k], 1)
 		var i := s.horde.index_of(b["hid"])
-		var want: float = Bosses.HP_FACTOR * base[k] * Sim.LEVEL_HP * (1.0 + minute[k] * Sim.HP_PER_MINUTE) * tier_hp[k]
+		var want: float = Bosses.HP_FACTOR * base[k] * T.level_hp * (1.0 + minute[k] * Sim.HP_PER_MINUTE) * tier_hp[k]
 		ok = ok and T.near(s.horde.max_hp[i], want, 0.5) and int(b["slot"]) == k * 2 and not b["main"]
 	T.check("mini: life x2.94 of its value, the multiplier of its minute (5, 15, 25) and x1 / x1.5 / x2.2 by its tier", ok)
 	var s2 := _sim()
 	s2.progress.level = 5
 	var b2: Dictionary = s2.bosses.start_test(s2, "sentinel", 1)
-	var want2: float = Bosses.HP_FACTOR * 4400.0 * Sim.LEVEL_HP * 1.35 * 1.24
+	var want2: float = Bosses.HP_FACTOR * 4400.0 * T.level_hp * 1.35 * 1.24
 	T.check("mini: +6 % life for every level of the heroine above the first", T.near(s2.horde.max_hp[s2.horde.index_of(b2["hid"])], want2, 0.5))
 
 func test_schedule() -> void:

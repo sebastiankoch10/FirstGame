@@ -1,0 +1,12 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl decal_laub
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../tex/decal_laub__decal_laub_farbe.png
+map_d ../tex/decal_laub__decal_laub_farbe.png

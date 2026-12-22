@@ -10,7 +10,6 @@ extends RefCounted
 ## it, and its clock (Hazards.advance) drives every block of its attacks.
 
 const SLOTS: Array[float] = [300.0, 600.0, 900.0, 1200.0, 1500.0, 1800.0]
-const MAIN_ORDER: Array[String] = ["behemoth", "silk", "hydra"]           # Versunkener Tempel (level_worlds, third level)
 const MINI_ORDER: Array[String] = ["sentinel", "warden", "thornkeeper"]   # Waldwaechter, Runenwaechter, Dornenhueter
 const HP_FACTOR := 2.94                                                   # BOSS_HP_FACTOR
 const HP_TIERS: Array[float] = [1.35, 1.9, 3.6, 6.5, 10.0, 14.5]          # boss_v2_scaling
@@ -38,6 +37,7 @@ const DEFS := {
 }
 
 var list: Array = []              # the running fights
+var main_order: Array[String] = ["behemoth", "silk", "hydra"]   # the main bosses of minute 10, 20, 30 of the level (Campaign, boss_order)
 var on := true                    # the schedule spawns bosses (off in most tests)
 var next_slot := 0
 var final_down := false           # the boss of minute 30 is beaten
@@ -53,7 +53,7 @@ func step(sim) -> void:
 		while next_slot < SLOTS.size() and sim.time >= SLOTS[next_slot]:
 			var slot := next_slot
 			next_slot += 1
-			var key: String = MAIN_ORDER[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2]
+			var key: String = main_order[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2]
 			if DEFS.has(key) and not hall_owns(sim, slot):
 				spawn(sim, load(DEFS[key]).new(), slot)
 		_hall_step(sim)
@@ -148,7 +148,7 @@ func _hall_mini(sim) -> void:
 
 ## dwp_spawn_boss: a boss with a place of its own (the hydra's pool) wakes there, any other across the middle from her.
 func _hall_boss(sim) -> void:
-	var def: BossDef = load(DEFS[MAIN_ORDER[2]]).new()
+	var def: BossDef = load(DEFS[main_order[2]]).new()
 	var p := def.home(sim)
 	if p == Vector2.INF:
 		var R: Rect2 = sim.map.hall
@@ -173,17 +173,18 @@ func _hall_keep(sim, b: Dictionary, def: BossDef) -> void:
 func covers_slot(slot: int) -> bool:
 	if not on or not test.is_empty() or slot < 0 or slot > 5:
 		return false
-	return DEFS.has(MAIN_ORDER[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2])
+	return DEFS.has(main_order[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2])
 
 ## Abilities of an encounter: 3, 6, 9 for the slots of minute 10, 20, 30 (boss_v2_schedule_count).
 static func unlocked_for(slot: int) -> int:
 	return 9 if slot >= 5 else (6 if slot >= 3 else 3)
 
-## boss_v2_scaling: life by tier of five minutes, damage by minute, a little faster from tier to tier.
-static func scaling(seconds: float) -> Dictionary:
+## boss_v2_scaling: life by tier of five minutes, damage by minute, a little faster from tier to tier; times the
+## factors of the level (hp_mult, damage_mult).
+static func scaling(seconds: float, level_hp: float, level_dmg: float) -> Dictionary:
 	var minute := maxf(5.0, seconds / 60.0)
 	var tier := clampi(int(floorf(minute / 5.0)) - 1, 0, 5)
-	return {"minute": minute, "tier": tier, "hp": HP_TIERS[tier] * Sim.LEVEL_HP, "damage": (1.0 + minute * 0.06) * Sim.LEVEL_DMG,
+	return {"minute": minute, "tier": tier, "hp": HP_TIERS[tier] * level_hp, "damage": (1.0 + minute * 0.06) * level_dmg,
 		"speed": 1.0 + tier * 0.07, "projectiles": mini(3, int(floorf((minute - 5.0) / 10.0))), "projectile_speed": 1.0 + tier * 0.08}
 
 ## A boss enters: an entry of the horde with its own body; with a main boss the horde goes.
@@ -199,7 +200,7 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 			if Form.open(sim, q.x, q.y, def.radius):
 				p = q
 				break
-	var sc := scaling(sim.time if slot < 0 else SLOTS[clampi(slot, 0, 5)])
+	var sc := scaling(sim.time if slot < 0 else SLOTS[clampi(slot, 0, 5)], sim.level_hp, sim.level_dmg)
 	var i := H._add()
 	H.flags[i] = Horde.F_BOSS
 	H.x[i] = p.x

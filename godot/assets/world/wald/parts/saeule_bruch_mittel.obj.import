@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://di8h3f1xmdtt1"
+path="res://.godot/imported/saeule_bruch_mittel.obj-6e9e727bb0b29e42ff9182414361de13.mesh"
+
+[deps]
+
+files=["res://.godot/imported/saeule_bruch_mittel.obj-6e9e727bb0b29e42ff9182414361de13.mesh"]
+
+source_file="res://assets/world/wald/parts/saeule_bruch_mittel.obj"
+dest_files=["res://.godot/imported/saeule_bruch_mittel.obj-6e9e727bb0b29e42ff9182414361de13.mesh", "res://.godot/imported/saeule_bruch_mittel.obj-6e9e727bb0b29e42ff9182414361de13.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

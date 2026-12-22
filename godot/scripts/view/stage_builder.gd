@@ -1,10 +1,28 @@
 class_name StageBuilder
 extends RefCounted
-## Builds the level from the generated stage file: every kit part once as a mesh, its places gathered by sector of
-## the ground (so only what the picture shows is drawn), lights at the markers of the parts, the water of the court.
+## Builds the level from the generated stage file of its world: every kit part once as a mesh, its places gathered by
+## sector of the ground (so only what the picture shows is drawn), lights at the markers of the parts, the ground of a
+## world without slabs, its water. Crowns of trees and overhangs thin out round the heroine (fade_part.gdshader).
 
-const PARTS := "res://assets/world/schrein/parts/%s.obj"
-const TEX := "res://assets/world/schrein/tex/%s"
+const PARTS := "res://assets/world/%s/parts/%s.obj"
+const TEX := "res://assets/world/%s/tex/%s"
+const FADE := preload("res://shaders/fade_part.gdshader")
+const GROUND := preload("res://shaders/ground.gdshader")
+const WATER := preload("res://shaders/water.gdshader")
+
+const FADE_ROLES := ["krone", "ueberhang"]   # build_kit FADE: they thin out round her instead of hiding her
+const FLAT_ROLES := ["flachdekor", "boden"]  # flat on the floor: they cast no shadow
+const CUT_FOLDERS := ["schilf", "bluete", "koralle", "koralle_blau", "koralle_fuss", "moos", "banner", "wasserpflanze", "ranke"]
+# light of the parts by kind (light_col of w3_room_start): fire bowl, candle, lantern, blue coral, violet blossom,
+# glowing plant of the forest; colour, energy, range, attenuation, shadow
+const LIGHTS := {
+	"licht_feuer": [Color(1.0, 0.52, 0.2), 7.0, 11.0, 1.5, true],
+	"licht_kerze": [Color(1.0, 0.745, 0.47), 1.8, 3.0, 1.3, false],
+	"licht_laterne": [Color(1.0, 0.667, 0.353), 3.4, 6.0, 1.4, false],
+	"licht_koralle": [Color(0.45, 0.4, 1.0), 2.2, 3.2, 1.2, false],
+	"licht_bluete": [Color(0.9, 0.5, 1.0), 2.2, 3.2, 1.2, false],
+	"licht_pflanze": [Color(0.47, 0.92, 0.75), 2.2, 3.4, 1.2, false],
+}
 const SECTOR := 12.0              # metres: places of a part within one sector are drawn in one go
 const LIGHT_FADE_FROM := 33.0     # metres from the camera: lights further away fade out and cost nothing
 const LIGHT_FADE_LEN := 6.0
@@ -18,8 +36,15 @@ static func from_m(p: Array) -> Vector3:
 	return Vector3(p[0], p[2], -p[1])
 
 static func build(parent: Node3D, data: Dictionary) -> Dictionary:
+	var world: String = data.get("world", "schrein")
+	var alpha: Dictionary = data.get("alpha", {})
 	var groups := {}
+	var fade := {}
+	var flat_part := {}
 	for p in data["parts"]:
+		if FADE_ROLES.has(p["role"]):
+			fade[p["p"]] = true
+		flat_part[p["p"]] = FLAT_ROLES.has(p["role"]) and flat_part.get(p["p"], true)
 		var key := "%s|%d|%d" % [p["p"], int(floorf(float(p["pos"][0]) / SECTOR)), int(floorf(float(p["pos"][1]) / SECTOR))]
 		if not groups.has(key):
 			groups[key] = []
@@ -33,11 +58,11 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 	for key in groups:
 		var part: String = key.split("|")[0]
 		if not meshes.has(part):
-			var loaded: Mesh = load(PARTS % part)
+			var loaded: Mesh = load(PARTS % [world, part])
 			if loaded == null:
 				push_warning("part missing: " + part)
 			else:
-				_prepare(loaded, part)
+				_prepare(loaded, world, alpha, fade.has(part))
 			meshes[part] = loaded
 		var mesh: Mesh = meshes[part]
 		if mesh == null:
@@ -56,7 +81,8 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		inst.name = key.replace("|", "_")
 		inst.multimesh = mm
 		inst.layers = 1
-		var flat: bool = part.begins_with("decal_") or part.begins_with("teppich") or part in ["moos", "muscheln", "kiesel", "bodenornament", "feuerschale"]
+		var flat: bool = part.begins_with("decal_") or part.begins_with("teppich") or part in ["moos", "muscheln", "kiesel", "bodenornament", "feuerschale"] \
+			or flat_part.get(part, false)
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if flat else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(inst)
 		drawn += 1
@@ -65,19 +91,15 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		var o := OmniLight3D.new()
 		o.position = from_m(l["pos"])
 		var kind: String = l["kind"]
+		var L: Array = LIGHTS.get(kind, LIGHTS["licht_bluete"])
+		o.light_color = L[0]
+		o.light_energy = L[1]
+		o.omni_range = L[2]
+		o.omni_attenuation = L[3]
+		o.shadow_enabled = L[4]
 		if kind == "licht_feuer":
-			o.light_color = Color(1.0, 0.52, 0.2)
-			o.light_energy = 7.0
-			o.omni_range = 11.0
-			o.omni_attenuation = 1.5
-			o.shadow_enabled = true
 			o.shadow_bias = 0.08
 			o.position.y += 0.55
-		else:
-			o.light_color = Color(0.45, 0.4, 1.0) if kind.contains("koralle") else Color(0.9, 0.5, 1.0)
-			o.light_energy = 2.2
-			o.omni_range = 3.2
-			o.omni_attenuation = 1.2
 		o.light_specular = 0.6
 		o.distance_fade_enabled = true
 		o.distance_fade_begin = LIGHT_FADE_FROM
@@ -89,10 +111,13 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		lights.append(o)
 	return {"lights": lights, "groups": drawn}
 
-static func _prepare(mesh: Mesh, _part: String) -> void:
+static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) -> void:
 	for s in mesh.get_surface_count():
 		var m := mesh.surface_get_material(s) as StandardMaterial3D
 		if m == null:
+			continue
+		if fades:
+			mesh.surface_set_material(s, _fade_material(m, world, alpha))
 			continue
 		m.roughness = 0.82
 		m.metallic = 0.0
@@ -105,38 +130,112 @@ static func _prepare(mesh: Mesh, _part: String) -> void:
 		if folder == "bronze":
 			m.metallic = 0.7
 			m.roughness = 0.45
-		if folder.begins_with("decal_"):
+		var how: String = alpha.get(file, "")
+		if folder.begins_with("decal_") or how == "blend":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.render_priority = -1
-		elif folder in ["schilf", "bluete", "koralle", "koralle_blau", "koralle_fuss", "moos", "banner", "wasserpflanze", "ranke"]:
+		elif folder in CUT_FOLDERS or how == "cut":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			m.alpha_scissor_threshold = 0.4
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var glow := TEX % (folder + "__" + folder + "_leuchten.png")
+		var glow := TEX % [world, folder + "__" + folder + "_leuchten.png"]
 		if folder != "" and ResourceLoader.exists(glow):
 			m.emission_enabled = true
 			m.emission_texture = load(glow)
 			m.emission = Color(1, 1, 1)
 			m.emission_energy_multiplier = 3.0
 
-static func water(parent: Node3D, data: Dictionary) -> MeshInstance3D:
+## A crown or an overhang: the same picture in the material that thins out round her (fade_part.gdshader).
+static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictionary) -> ShaderMaterial:
+	var f := ShaderMaterial.new()
+	f.shader = FADE
+	f.set_shader_parameter("albedo_tex", m.albedo_texture)
+	var file := m.albedo_texture.resource_path.get_file() if m.albedo_texture else ""
+	var folder := file.split("__")[0] if file.contains("__") else ""
+	f.set_shader_parameter("cut", 0.4 if alpha.get(file, "") != "" or folder in CUT_FOLDERS else 0.0)
+	var glow := TEX % [world, folder + "__" + folder + "_leuchten.png"]
+	if folder != "" and ResourceLoader.exists(glow):
+		f.set_shader_parameter("glow_tex", load(glow))
+		f.set_shader_parameter("glow_col", Color(3, 3, 3))
+	return f
+
+## The ground of a world without slabs: one plane over the square of its maps (forest, temple, castle).
+static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
+	var g: Dictionary = data.get("ground", {})
+	if g.is_empty():
+		return null
+	var world: String = data["world"]
+	var half := U.WORLD_HALF / U.UNITS_PER_M
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(half * 2.0, half * 2.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = GROUND
+	var n: int = g["layers"]
+	for i in n + 1:
+		mat.set_shader_parameter("g%d" % i, load("res://assets/world/%s/ground/g%d.png" % [world, i]))
+	for i in 2:
+		var mp := "res://assets/world/%s/ground/map%d.png" % [world, i]
+		if ResourceLoader.exists(mp):
+			mat.set_shader_parameter("map%d" % i, load(mp))
+	mat.set_shader_parameter("layers", n)
+	mat.set_shader_parameter("tile", float(g["tile_m"]))
+	mat.set_shader_parameter("half_m", half)
+	var holes: Array = []
+	for h in data.get("holes", []):
+		holes.append(Vector4(h[0], h[1], h[2], h[3]))
+	while holes.size() < 4:
+		holes.append(Vector4(1, 0, 0, 0))
+	mat.set_shader_parameter("holes", holes.slice(0, 4))
+	plane.material = mat
+	var mi := MeshInstance3D.new()
+	mi.name = "Ground"
+	mi.mesh = plane
+	parent.add_child(mi)
+	return mi
+
+## The water of a world: over everything outside the hall (the Versunkener Tempel), over the box of its water map with
+## that map as its mask (the brook of the forest, the basin of the temple), none (the castle); a world with a descent
+## has more at its foot, below the floor. Returns the planes, the first is the one rings run through.
+static func water(parent: Node3D, data: Dictionary) -> Array:
+	var out: Array = []
+	var w = data.get("wet")
+	if w == null:
+		return out
 	var r: Array = data["rect"]
+	var masked := w is Dictionary
+	if masked:
+		r = (w as Dictionary)["box"]
+	out.append(_water_plane(parent, r, float(data["water"]), data["world"] if masked else ""))
+	var deep: Array = data.get("deep", [])
+	if deep.size() == 5:
+		out.append(_water_plane(parent, deep.slice(0, 4), float(deep[4]), ""))
+	return out
+
+static func _water_plane(parent: Node3D, r: Array, level: float, mask_world: String) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(r[2] - r[0], r[3] - r[1])
 	plane.subdivide_width = 1
 	plane.subdivide_depth = 1
 	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/water.gdshader")
+	mat.shader = WATER
 	mat.set_shader_parameter("noise_tex", load("res://assets/fx/noise.png"))
 	var none: Array = []
 	for i in 12:
 		none.append(Vector4(0, 0, -100, 0))
 	mat.set_shader_parameter("ripples", none)
+	if mask_world != "":
+		mat.set_shader_parameter("mask_tex", load("res://assets/world/%s/water_mask.png" % mask_world))
+		mat.set_shader_parameter("use_mask", 1.0)
+		mat.set_shader_parameter("half_m", U.WORLD_HALF / U.UNITS_PER_M)
+		# under the brighter night of forest and temple: darker water with a fainter net of light
+		mat.set_shader_parameter("tint", Color(0.015, 0.04, 0.055))
+		mat.set_shader_parameter("net", 0.06)
+		mat.set_shader_parameter("clarity", 0.5)
 	plane.material = mat
 	var w := MeshInstance3D.new()
 	w.name = "Water"
 	w.mesh = plane
-	w.position = Vector3((r[0] + r[2]) * 0.5, float(data["water"]), -(r[1] + r[3]) * 0.5)
+	w.position = Vector3((r[0] + r[2]) * 0.5, level, -(r[1] + r[3]) * 0.5)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.layers = 4
 	parent.add_child(w)

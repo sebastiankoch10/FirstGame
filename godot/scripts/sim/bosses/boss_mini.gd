@@ -50,12 +50,12 @@ func _init_mini() -> void:
 ## boss_configure: its life after the time of its encounter, its tier and the heroine's level.
 func life(sim, sc: Dictionary) -> float:
 	var level: int = sim.progress.level
-	return base_hp * Sim.LEVEL_HP * (1.0 + float(sc["minute"]) * Sim.HP_PER_MINUTE) * TIER_HP[tier] * (1.0 + PER_LEVEL * maxf(0.0, level - 1.0))
+	return base_hp * float(sim.level_hp) * (1.0 + float(sc["minute"]) * Sim.HP_PER_MINUTE) * TIER_HP[tier] * (1.0 + PER_LEVEL * maxf(0.0, level - 1.0))
 
 ## Its damage at the minute of the run (global.monster_damage_multiplier, at least the minute of its encounter).
 func hurt(sim, b: Dictionary, base: float) -> float:
 	var minute := maxf(sim.time / 60.0, float(b["scaling"]["minute"]))
-	return base * Sim.LEVEL_DMG * (1.0 + minute * Sim.DMG_PER_MINUTE)
+	return base * float(sim.level_dmg) * (1.0 + minute * Sim.DMG_PER_MINUTE)
 
 func phase_of(share: float) -> int:
 	return 2 if rotation.size() > 1 and share < 0.5 else 1

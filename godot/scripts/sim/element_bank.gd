@@ -20,7 +20,6 @@ const ELITE_BIG := 3
 const ELITE_VALUE := 6.0
 const BOSS_BIG := {"mini": 10, "main": 24}
 const BOSS_VALUE := {"mini": 6.0, "main": 10.0}
-const LEVEL_ELEMENTS := [1, 6]    # the Versunkener Tempel: ice 55, darkness 45 (campaign_config)
 const BOSS_ELEMENTS := {"dragon": [0], "twins": [0, 1], "warden": [2]}   # element_boss_elements: identity, else the level's
 const RNG_MOD := 2147483647
 
@@ -33,6 +32,7 @@ var dev := false                    # test stock, nothing is written
 var changed := false
 var save_timer := 0.0
 var rng := 51749
+var level_main: Array[int] = [1, 6]   # the main elements of the level (Campaign; the Versunkener Tempel: ice, darkness)
 
 func _init() -> void:
 	stock.resize(COUNT)
@@ -169,5 +169,5 @@ func load_from(data: Dictionary) -> void:
 	begin_run()
 
 ## The elements a fallen boss scatters (element_boss_elements): its identity, else the level's main elements.
-static func boss_elements(key_name: String) -> Array:
-	return BOSS_ELEMENTS.get(key_name, LEVEL_ELEMENTS)
+static func boss_elements(key_name: String, level_els: Array) -> Array:
+	return BOSS_ELEMENTS.get(key_name, level_els)

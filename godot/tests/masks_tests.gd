@@ -66,13 +66,13 @@ func test_spawn() -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	T.check("masks: the test mode brings it as in minute 30", i >= 0 and b["unlocked"] == 9
-		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 57.0), "%f" % H.max_hp[i])
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 57.0), "%f" % H.max_hp[i])
 	T.check("masks: its name, its nine moves and its Vernichtungsangriff", b["name"] == "DIE MASKENPROZESSION" and def.abilities.size() == 9
 		and def.label("masks_tear") == "Trauerzug" and def.label("masks_three") == "Dreiklang" and def.enrage_name == "Totenmesse"
 		and def is COURT and T.near(def.height, 184.0))
 	T.check("masks: it changes its phase at 75, 50 and 25 % of its life", def.phase_of(0.76) == 1 and def.phase_of(0.75) == 2
 		and def.phase_of(0.5) == 3 and def.phase_of(0.25) == 4)
-	T.check("masks: it is no boss of the temple's minutes (its level comes later)", not Bosses.MAIN_ORDER.has("masks")
+	T.check("masks: it is no boss of the temple's minutes (its level comes later)", not T.main_order.has("masks")
 		and Bosses.DEFS.has("masks"))
 
 func test_tear() -> void:

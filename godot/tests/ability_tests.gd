@@ -84,7 +84,7 @@ func test_values() -> void:
 		and AbilityData.form_key(720) == "begleiter" and AbilityData.form_key(702) == "aura" and AbilityData.form_key(302) == "schild")
 
 func test_build() -> void:
-	var s := Sim.new(T.STAGE, 3)
+	var s := Sim.new(Campaign.DEFAULT, 3)
 	var A: Abilities = s.abilities
 	T.check("build: a run starts without abilities", A.active.is_empty() and A.passive.is_empty())
 	T.check("build: three active and three passive places", AbilityData.slots(true) == 3 and AbilityData.slots(false) == 3)

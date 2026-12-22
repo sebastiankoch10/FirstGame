@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://34nnanggafht"
+path="res://.godot/imported/laubhaufen_b.obj-2b5d6f674c649cf41a983963f3a05e62.mesh"
+
+[deps]
+
+files=["res://.godot/imported/laubhaufen_b.obj-2b5d6f674c649cf41a983963f3a05e62.mesh"]
+
+source_file="res://assets/world/wald/parts/laubhaufen_b.obj"
+dest_files=["res://.godot/imported/laubhaufen_b.obj-2b5d6f674c649cf41a983963f3a05e62.mesh", "res://.godot/imported/laubhaufen_b.obj-2b5d6f674c649cf41a983963f3a05e62.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

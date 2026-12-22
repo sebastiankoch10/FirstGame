@@ -68,13 +68,13 @@ func test_spawn() -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	T.check("grave: the test mode brings him as in minute 30", i >= 0 and b["unlocked"] == 9
-		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 50.0), "%f" % H.max_hp[i])
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 50.0), "%f" % H.max_hp[i])
 	T.check("grave: his name, his nine moves and his Vernichtungsangriff", b["name"] == "DER GRABASTRONOM" and def.abilities.size() == 9
 		and def.label("grave_moon") == "Steinmond" and def.label("grave_fall") == "Himmelssturz" and def.enrage_name == "Ewige Nacht"
 		and T.near(def.contact, 16.0) and T.near(def.intro, 1.2) and def is COURT and T.near(def.height, 182.0))
 	T.check("grave: he changes his phase at 75, 50 and 25 % of his life", def.phase_of(0.76) == 1 and def.phase_of(0.75) == 2
 		and def.phase_of(0.5) == 3 and def.phase_of(0.25) == 4)
-	T.check("grave: he is no boss of the temple's minutes (his level comes later)", not Bosses.MAIN_ORDER.has("grave")
+	T.check("grave: he is no boss of the temple's minutes (his level comes later)", not T.main_order.has("grave")
 		and Bosses.DEFS.has("grave"))
 
 func test_moons() -> void:

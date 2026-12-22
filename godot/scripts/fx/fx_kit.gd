@@ -353,9 +353,9 @@ func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr:
 	R["hdr"] = hdr
 	R["width"] = width
 	var n: MeshInstance3D = R["n"]
-	var fh := sim.map.floor_h(x, y)
+	var fh := sim.map.surface_h(x, y)
 	var m := r1 / U.UNITS_PER_M
-	n.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 3.0))
+	n.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, fh + 3.0))
 	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
 	n.set_instance_shader_parameter("ring", Vector4(R["r0"], width, 1.0, 0.2))
 	n.visible = true
@@ -390,9 +390,9 @@ func wash(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr:
 	W["hold"] = hold
 	W["live"] = true
 	var n: MeshInstance3D = W["n"]
-	var fh := sim.map.floor_h(x, y)
+	var fh := sim.map.surface_h(x, y)
 	var m := r1 / U.UNITS_PER_M
-	n.transform = Transform3D(Basis(Vector3.UP, fmod(x * 0.21 + y * 0.13, TAU)) * Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 2.5))
+	n.transform = Transform3D(Basis(Vector3.UP, fmod(x * 0.21 + y * 0.13, TAU)) * Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, fh + 2.5))
 	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
 	n.set_instance_shader_parameter("wave", Vector4(W["r0"], width, 1.0, veil))
 	n.visible = true

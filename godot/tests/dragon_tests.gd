@@ -52,7 +52,7 @@ func test_spawn() -> void:
 	var H := s.horde
 	var i := H.index_of(b["hid"])
 	T.check("dragon: the test mode brings it as in minute 30", i >= 0 and b["stage"] == 3 and b["unlocked"] == 9
-		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 108.0), "%f" % H.max_hp[i])
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 108.0), "%f" % H.max_hp[i])
 	T.check("dragon: its name and its nine abilities", b["name"] == "Aschenfluegel" and (b["def"] as BossDef).abilities.size() == 9
 		and (b["def"] as BossDef).label("stomp") == "Magmaeruption")
 	T.check("dragon: an unknown boss is no test", s.bosses.start_test(s, "nobody", 1).is_empty())

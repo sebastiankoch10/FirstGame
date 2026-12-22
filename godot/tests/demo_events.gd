@@ -11,7 +11,7 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	var s := Sim.new("res://assets/world/schrein/stage.json", int(opt.get("seed", "1")))
+	var s := Sim.new(Campaign.clamp_index(int(opt.get("campaign", str(Campaign.DEFAULT + 1))) - 1), int(opt.get("seed", "1")))
 	s.test_no_death = true
 	s.time = float(opt.get("time", "0"))
 	var level := int(opt.get("level", "1"))

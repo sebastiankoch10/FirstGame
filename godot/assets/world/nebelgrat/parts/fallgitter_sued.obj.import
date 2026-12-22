@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dicr3mrmlmvjn"
+path="res://.godot/imported/fallgitter_sued.obj-5587bb6e8daf4044fc360758778c70ad.mesh"
+
+[deps]
+
+files=["res://.godot/imported/fallgitter_sued.obj-5587bb6e8daf4044fc360758778c70ad.mesh"]
+
+source_file="res://assets/world/nebelgrat/parts/fallgitter_sued.obj"
+dest_files=["res://.godot/imported/fallgitter_sued.obj-5587bb6e8daf4044fc360758778c70ad.mesh", "res://.godot/imported/fallgitter_sued.obj-5587bb6e8daf4044fc360758778c70ad.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,6 +1,8 @@
 extends Node3D
-## Entry of the game (state: package 1, a whole run in the Versunkener Tempel).
-## Options after "--" on the command line: class=mage (the Arkanistin with her fox; without it the Samurai), demo (she
+## Entry of the game: a whole run in one level of the campaign (without campaign= the Versunkener Tempel).
+## Options after "--" on the command line: campaign=N (the level 1..9 of the campaign, Campaign.LEVELS: 1 Wald, 2 Tempel,
+## 3 Versunkener Tempel, 4 Burg Nebelgrat, 5-9 the forest with their factors), world=wald|tempel|schrein|nebelgrat (the
+## first level of that world), class=mage (the Arkanistin with her fox; without it the Samurai), demo (she
 ## plays by herself), nofx (no own effects), seed=N,
 ## at=x,y (start, metres), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
 ## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings),
@@ -24,11 +26,10 @@ extends Node3D
 ## talent_plan: plan mode, talent_search=<text>), gift_at=<step> (a level-up there, its first card the gift of her
 ## abilities and her weapon if one is on offer).
 ## Her equipment and her talents are kept per class in user://gear_<class>.json and user://talents_<class>.json and the
-## account in user://account.json, but only in a real game (no option except class, mute, nofx, nonumbers, perf): until
-## the save games of package 6.
+## account in user://account.json, but only in a real game (no option except campaign, world, class, mute, nofx,
+## nonumbers, perf): until the save games of package 6.
 
-const STAGE := "res://assets/world/schrein/stage.json"
-const REAL_OPTS := ["class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
+const REAL_OPTS := ["campaign", "world", "class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
 const ACCOUNT_PATH := "user://account.json"
 const ELEMENTS_PATH := "user://elements.json"
 
@@ -72,7 +73,12 @@ func _ready() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("res://override.cfg"))
 	if opt.has("background"):
 		get_window().position = Vector2i(0, 20000)        # far below every screen (Godot keeps a start position on a screen)
-	sim = Sim.new(STAGE, int(opt.get("seed", "1")))
+	var lv := Campaign.DEFAULT
+	if opt.has("world"):
+		lv = Campaign.first_in(String(opt["world"]).to_lower())
+	if opt.has("campaign"):
+		lv = Campaign.clamp_index(int(opt["campaign"]) - 1)
+	sim = Sim.new(lv, int(opt.get("seed", "1")))
 	sim.set_class("mage" if String(opt.get("class", "")).to_lower() in ["mage", "arkanistin", "arcanist"] else "samurai")
 	_keep = true
 	for k in opt:
@@ -315,6 +321,7 @@ func _process(dt: float) -> void:
 	world.update(dt)
 	var hero := sim.hero
 	rig.follow(world.boss_view.focus(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt), dt)
+	world.clear_round_hero(rig.cam)
 	fx.frame(dt)
 	hud.visible = not opt.has("nohud") and not screens.talent_open   # the talent window fills the screen
 	if _testing:

@@ -2,9 +2,10 @@
 
     python tests/tools/godot/import_assets.py [figures] [world] [sfx] [ui] [hydra]     (no argument: all five)
     python tests/tools/godot/import_assets.py figures=arcanist,fox                     (only these figures)
+    python tests/tools/godot/import_assets.py world=wald,nebelgrat                     (only these worlds)
 
-Sources are the finished GameMaker resources (sprites/, sounds/, datafiles/fonts) and the world sources of the sunken
-temple (FirstGame_ArtPack/world3d/level2); the hydra comes from the renders of its Blender model (build_hydra.py, run
+Sources are the finished GameMaker resources (sprites/, sounds/, datafiles/fonts) and the world sources of the four
+worlds of the campaign (FirstGame_ArtPack/world3d/<world>, art_paths.WORLD3D_DIRS); the hydra comes from the renders of its Blender model (build_hydra.py, run
 with Blender when its renders are missing). Nothing is copied by hand; the output under godot/assets/ is generated.
 """
 import json
@@ -15,14 +16,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tests" / "tools" / "assets"))
 import art_paths as AP  # noqa: E402
 
 OUT = ROOT / "godot" / "assets"
-WORLD_SRC = AP.WORLD3D_DIRS["schrein"]  # sunken temple
 
 DIRS8 = ["down", "down_left", "left", "up_left", "up", "up_right", "right", "down_right"]
 DIRS5 = ["down", "down_left", "left", "up_left", "up"]
@@ -40,6 +40,7 @@ ACTORS = {
     # the skeletons, cut from their painted boards at the resolution of the screen (user 21.12.2026: "mach die einfach
     # auch hd bildschirmaufloesend"): one image pixel is one screen pixel, like the Laubpavian. One pose per action
     # and facing as on the boards (tests/tools/enemies/import_forest_enemies.py reads the same boards for GameMaker).
+    "skeleton_warrior": {"board": "warrior", "dirs": DIRS8},
     "skeleton_scout": {"board": "scout", "dirs": DIRS8},
     "skeleton_guard": {"board": "guard", "dirs": DIRS8},
     # the painted Laubpavian, the horde of the sunken temple: eight pictures per pose, one image pixel is one screen pixel
@@ -113,7 +114,7 @@ ACTORS = {
 # a quarter of the memory; no mipmaps, as for every figure
 VRAM_PARAMS = {"compress/mode": "2", "compress/high_quality": "true", "mipmaps/generate": "false", "detect_3d/compress_to": "0"}
 
-# the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built, the play area comes from the ground plan.
+# the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built of it, the play area comes from the ground plan.
 WORLD_RECT = (-43.0, -43.0, 43.0, 43.0)
 
 SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fire_cast", "e_fire_big", "e_fire_hit",
@@ -375,10 +376,19 @@ def import_creatures():
     print(f"figures: wesen: {len(cells)} cells of {w}x{h}, atlas {atlas.size[0]}x{atlas.size[1]}")
 
 
-def copy_part(part, parts_out, tex_out):
-    """Copies OBJ and MTL of a kit part; textures go to tex/ and the MTL points there."""
-    src = WORLD_SRC / "bausatz" / part
+def _kit_tools():
+    """The kit builder of the GameMaker version (ground layers, kind of light of a piece, alpha of a texture): read, not copied."""
+    sys.path.insert(0, str(ROOT / "tests" / "tools" / "world3d"))
+    import build_kit as BK  # noqa: E402
+    return BK
+
+
+def copy_part(src, part, parts_out, tex_out, alpha):
+    """Copies OBJ and MTL of a kit part from its folder src; textures go to tex/ and the MTL points there. alpha
+    collects how a texture is drawn: "blend" (a decal, flat on the floor), "cut" (leaves, ferns, vines: alpha test)."""
+    BK = _kit_tools()
     shutil.copyfile(src / f"{part}.obj", parts_out / f"{part}.obj")
+    flat = _obj_height(src / f"{part}.obj") < 8.0 / 48.0
     lines = []
     for line in (src / f"{part}.mtl").read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*(map_\w+)\s+(.+)$", line)
@@ -387,29 +397,117 @@ def copy_part(part, parts_out, tex_out):
             name = f"{tex.parent.name}__{tex.name}"
             if not (tex_out / name).exists():
                 shutil.copyfile(tex, tex_out / name)
+            if m.group(1) == "map_Kd" and BK.has_alpha(tex):
+                alpha[name] = "blend" if flat and alpha.get(name) != "cut" else "cut"
             line = f"{m.group(1)} ../tex/{name}"
         lines.append(line)
     (parts_out / f"{part}.mtl").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def import_world(rect=WORLD_RECT, name="stage"):
-    out = OUT / "world" / "schrein"
+def _obj_height(path):
+    """Height of a model in metres (its z, Blender's up), as the kit builder tells a decal from a plant."""
+    lo, hi = 1e9, -1e9
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith("v "):
+            z = float(line.split()[3])
+            lo, hi = min(lo, z), max(hi, z)
+    return hi - lo if hi >= lo else 0.0
+
+
+# the four worlds of the campaign (K81 package 5, level_worlds: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat):
+# rect is the area whose parts are built (metres; None: every part, the cliffs and the sea of mist of the castle
+# included), light the light of the world (WorldView.LIGHT_PROFILES: the night of the Versunkener Tempel, the brighter
+# night of the forest and the temple, the day of the castle, w3_light_profile). The ground of a world without slabs comes from the kit builder's table (build_kit.KITS).
+WORLDS = {
+    "wald": {"rect": None, "light": "forest"},
+    "tempel": {"rect": None, "light": "temple"},
+    "schrein": {"rect": WORLD_RECT, "light": "night"},
+    "nebelgrat": {"rect": None, "light": "day"},
+}
+WORLD_HALF_M = 2048.0 / 48.0   # the square of the ground maps and of the water grid (85.333 m)
+WATER_CELL = 16                # units per cell of the water grid (build_kit.WATER_CELL)
+WATER_SOFT = 6.0               # blur of the shown water mask in texels of a 1024 map (about 0.5 m)
+
+
+def _ground(key, src, out):
+    """Materials of a ground without slabs (base first, then up to four layers) and its two maps of cover: the
+    layers lie in the order of the GameMaker kit (map 1 red, green, blue, map 2 red), each mixed over the one before."""
+    cfg = _kit_tools().KITS.get(key, {}).get("ground")
+    if not cfg:
+        return None
+    gdir = out / "ground"
+    gdir.mkdir(parents=True, exist_ok=True)
+    order = [("bodenkarte.png", "R"), ("bodenkarte.png", "G"), ("bodenkarte.png", "B"), ("bodenkarte_2.png", "R")]
+    if [(m, c) for m, c, _ in cfg["layers"]] != order[:len(cfg["layers"])]:
+        raise SystemExit(f"{key}: ground layers in an order the shader does not know")
+    mats = [cfg["base"]] + [layer[2] for layer in cfg["layers"]]
+    for i, m in enumerate(mats):
+        Image.open((src / m).resolve()).convert("RGB").save(gdir / f"g{i}.png")
+    for i, name in enumerate(["bodenkarte.png", "bodenkarte_2.png"]):
+        if (src / name).is_file():
+            Image.open(src / name).convert("RGB").save(gdir / f"map{i}.png")
+    return {"layers": len(cfg["layers"]), "tile_m": 8.0}
+
+
+def _water(src, plan, out):
+    """Shallow water of a world with a water map: its mask over the level (white: water), a grid of it for the game
+    (one byte per cell of 16 units, 1 where most of the cell is water, build_kit.water_files) and the box it fills.
+    The maps are drawn in steps of about half a metre: the mask the water plane shows is blurred by WATER_SOFT texels
+    (about 0.5 m), so that its bank is soft and round; the grid of the game keeps the hard map."""
+    name = plan.get("wasserkarte")
+    if not name or not (src / name).is_file():
+        return None
+    im = Image.open(src / name).convert("L")
+    im.filter(ImageFilter.GaussianBlur(WATER_SOFT * im.size[0] / 1024.0)).save(out / "water_mask.png")
+    cols = 4096 // WATER_CELL
+    grid = (np.asarray(im.resize((cols, cols), Image.Resampling.BOX)) >= 128).astype(np.uint8)
+    a = np.asarray(im) > 8
+    ys, xs = np.nonzero(a)
+    k = 2.0 * WORLD_HALF_M / a.shape[0]
+    box = [round(xs.min() * k - WORLD_HALF_M - 1.0, 2), round(WORLD_HALF_M - (ys.max() + 1) * k - 1.0, 2),
+           round((xs.max() + 1) * k - WORLD_HALF_M + 1.0, 2), round(WORLD_HALF_M - ys.min() * k + 1.0, 2)]
+    import base64
+    return {"cols": cols, "cell": WATER_CELL, "b64": base64.b64encode(grid.tobytes()).decode("ascii"), "box": box}
+
+
+def import_world(key="schrein", name="stage"):
+    src = AP.WORLD3D_DIRS[key]
+    BK = _kit_tools()
+    out = OUT / "world" / key
     parts_out, tex_out = out / "parts", out / "tex"
     parts_out.mkdir(parents=True, exist_ok=True)
     tex_out.mkdir(parents=True, exist_ok=True)
-    place = json.loads((WORLD_SRC / "platzierung.json").read_text(encoding="utf-8"))
-    plan = json.loads((WORLD_SRC / "grundriss" / "grundriss.json").read_text(encoding="utf-8"))
-    x0, y0, x1, y1 = rect
+    place = json.loads((src / "platzierung.json").read_text(encoding="utf-8"))
+    plan = json.loads((src / "grundriss" / "grundriss.json").read_text(encoding="utf-8"))
+    rect = WORLDS[key]["rect"]
+    x0, y0, x1, y1 = rect if rect else (-1e9, -1e9, 1e9, 1e9)
     play = plan["begehbar"]["rechteck"]
-    parts, lights, used = [], [], {}
+    parts, lights, used, alpha = [], [], {}, {}
+
+    def take(teil):
+        """A kit part once: "<world>/<part>" is the part of another world's kit (the outer gate of the temple in the forest)."""
+        part, folder = BK.source(src, teil)
+        if part not in used:
+            used[part] = json.loads((folder / f"{part}.json").read_text(encoding="utf-8"))
+            copy_part(folder, part, parts_out, tex_out, alpha)
+        return part
+
+    def lamps(part, x, y, z, rot, sc):
+        a = math.radians(rot)
+        marks = used[part].get("licht_marker", [])
+        # the colour of a part's lights is the kind of the part (build_kit.light_kind: corals blue, blossoms violet
+        # though both carry coral markers), its places are those of the markers
+        kind = ["licht_feuer", "licht_kerze", "licht_laterne", "licht_koralle", "licht_bluete", "licht_pflanze"][BK.light_kind(part, [m["art"] for m in marks])]
+        for mk in marks:
+            mx, my, mz = mk["position_m"]
+            mx, my, mz = mx * sc[0], my * sc[1], mz * sc[2]
+            lights.append({"kind": kind, "flame": mk["art"], "pos": [x + mx * math.cos(a) - my * math.sin(a), y + mx * math.sin(a) + my * math.cos(a), z + mz]})
+
     for t in place["teile"]:
         x, y, z = t["position_m"]
         if not (x0 <= x <= x1 and y0 <= y <= y1):
             continue
-        part = t["teil"]
-        if part not in used:
-            used[part] = json.loads((WORLD_SRC / "bausatz" / part / f"{part}.json").read_text(encoding="utf-8"))
-            copy_part(part, parts_out, tex_out)
+        part = take(t["teil"])
         rot = float(t.get("drehung_z_grad", 0))
         sc = t.get("skalierung", [1, 1, 1])
         if t.get("zustand") == "geschlossen" and "drehpunkt_m" in t:
@@ -424,11 +522,27 @@ def import_world(rect=WORLD_RECT, name="stage"):
             x, y = hx + vx * c - vy * sn, hy + vx * sn + vy * c
             rot += turn
         parts.append({"p": part, "pos": [x, y, z], "rot": rot, "scale": sc, "role": t.get("rolle", "")})
-        a = math.radians(rot)
-        for mk in used[part].get("licht_marker", []):
-            mx, my, mz = mk["position_m"]
-            mx, my, mz = mx * sc[0], my * sc[1], mz * sc[2]
-            lights.append({"kind": mk["art"], "pos": [x + mx * math.cos(a) - my * math.sin(a), y + mx * math.sin(a) + my * math.cos(a), z + mz]})
+        lamps(part, x, y, z, rot, sc)
+    # a part the placement reserves a place for stands closed, its wings at their places in its frame (build_kit:
+    # the outer gate of the temple behind the clearing of the forest)
+    for r in place.get("reservierte_teile", []):
+        q = r.get("vorgesehene_quelle", "").split("/")
+        if len(q) < 3 or q[1] != "bausatz":
+            continue
+        teil = f"{q[0]}/{q[2]}"
+        part = take(teil)
+        p0 = r["position_m"]
+        parts.append({"p": part, "pos": list(p0), "rot": 0.0, "scale": [1, 1, 1], "role": "tor"})
+        lamps(part, p0[0], p0[1], p0[2], 0.0, [1, 1, 1])
+        for w in used[part].get("fluegel", []):
+            wp = take(f"{q[0]}/{w['teil']}")
+            wpos = [p0[0] + w["position_m"][0], p0[1] + w["position_m"][1], p0[2] + w["position_m"][2]]
+            parts.append({"p": wp, "pos": wpos, "rot": 0.0, "scale": [1, 1, 1], "role": "tor"})
+    # what closes a gate of the boss place in the course of the level (Teil 2 of package 5): the part, its place
+    closures = []
+    for c in place.get("torverschluesse", []):
+        closures.append({"gate": c["tor_id"], "p": take(c["teil"]), "pos": c["position_m"], "rot": float(c.get("drehung_z_grad", 0)),
+                         "scale": c.get("skalierung", [1, 1, 1])})
     blocks = []
     for e in plan["elemente"]:
         if not e.get("blockiert"):
@@ -446,12 +560,32 @@ def import_world(rect=WORLD_RECT, name="stage"):
         blocks.append(b)
     hall = plan["bossarena"]
     gates = [g["mitte"] for g in plan["tore"]]
-    data = {"einheit": "m, x Ost, y Nord, z oben; Spiel: gx = 2048 + x * 48, gy = 2048 - y * 48", "rect": list(rect),
-            "play": list(play), "gates": gates,
+    W = WORLD_HALF_M
+    data = {"einheit": "m, x Ost, y Nord, z oben; Spiel: gx = 2048 + x * 48, gy = 2048 - y * 48", "world": key,
+            "title": plan.get("titel", key), "light": WORLDS[key]["light"], "rect": list(rect) if rect else [-W, -W, W, W],
+            "play": list(play), "gates": gates, "gate_info": plan["tore"],
             "water": plan["wasser"]["tiefe"], "hall": hall["rechteck"], "hall_height": hall["bodenhoehe"],
-            "boss": hall["boss"], "miniboss": hall["miniboss"], "start": place["start"], "parts": parts, "lights": lights, "blocks": blocks}
+            "boss": hall["boss"], "miniboss": hall["miniboss"], "start": place["start"], "parts": parts, "lights": lights, "blocks": blocks,
+            "closures": closures, "alpha": alpha,
+            "holes": [h["rechteck"] for h in place.get("bodenoeffnungen", [])],
+            "rooms": [r["rechteck"] for r in plan.get("raeume", [])],
+            "spawns": [z["rechteck"] for z in plan.get("spawnzonen", [])],
+            "places": [{"id": p["id"], "name": p.get("name", ""), "mitte": p["mitte"], "radius": p.get("radius", 0)} for p in plan.get("plaetze", [])],
+            "ways": [{"id": w["id"], "breite": w["breite"], "punkte": w["punkte"]} for w in plan.get("wege", [])]}
+    # where the water lies: everything outside the hall (the sunken temple), the cells of its map (forest and temple:
+    # a brook, a basin), nowhere (the castle)
+    if plan["wasser"]["tiefe"] > 0.0:
+        wet = _water(src, place, out)
+        data["wet"] = wet if wet else "all"
+    ab = place.get("abstieg")
+    if ab and ab.get("wasser_rechteck_m"):
+        data["deep"] = list(ab["wasser_rechteck_m"]) + [ab["wasser_z_m"]]   # water at the foot of the descent, below the floor
+    ground = _ground(key, src, out)
+    if ground:
+        data["ground"] = ground
     (out / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
-    print(f"world: {name}: {len(parts)} placements of {len(used)} parts, {len(lights)} lights, {len(blocks)} blocks")
+    print(f"world: {key}: {len(parts)} placements of {len(used)} parts, {len(lights)} lights, {len(blocks)} blocks, "
+          f"{len(closures)} closures, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")
 
 
 def import_sfx():
@@ -620,7 +754,12 @@ if __name__ == "__main__":
         if w.startswith("figures="):          # only some actors: figures=arcanist,fox (every actor whose name begins so)
             import_figures(w.split("=", 1)[1].split(","))
     if "world" in what:
-        import_world()
+        for key in WORLDS:
+            import_world(key)
+    for w in what:
+        if w.startswith("world="):            # only some worlds: world=wald,nebelgrat
+            for key in w.split("=", 1)[1].split(","):
+                import_world(key)
     if "sfx" in what:
         import_sfx()
     if "ui" in what:

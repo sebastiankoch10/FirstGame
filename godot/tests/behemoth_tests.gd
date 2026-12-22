@@ -59,13 +59,13 @@ func test_spawn() -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	T.check("behemoth: the test mode brings it as in minute 30", i >= 0 and b["unlocked"] == 9
-		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * Sim.LEVEL_HP, 1.0) and T.near(H.body_r[i], 96.0), "%f" % H.max_hp[i])
+		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 96.0), "%f" % H.max_hp[i])
 	T.check("behemoth: its name, its nine abilities and its Vernichtungsangriff", b["name"] == "SUMPFBEHEMOTH" and def.abilities.size() == 9
 		and def.label("wave") == "Sumpfwelle" and def.enrage_name == "Moorgrab" and T.near(def.contact, 14.0))
 	T.check("behemoth: it changes its phase at 70, 40 and 10 % of its life", def.phase_of(0.71) == 1 and def.phase_of(0.7) == 2
 		and def.phase_of(0.4) == 3 and def.phase_of(0.1) == 4)
 	var s2 := _sim()
-	T.check("behemoth: it is the boss of minute 10 in the temple", s2.bosses.covers_slot(1) and Bosses.MAIN_ORDER[0] == "behemoth")
+	T.check("behemoth: it is the boss of minute 10 in the temple", s2.bosses.covers_slot(1) and T.main_order[0] == "behemoth")
 	s2.bosses.next_slot = 1   # minute 5 (the Waldwaechter) lies behind: the jump to minute 10 brings only its slot
 	s2.time = 600.0
 	s2.step({})

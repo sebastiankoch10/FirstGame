@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 22.12.2026** · Branch `entwicklung` · K81 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Paket 1, 2, 3 und 4 gebaut (nur Teil 2a zurückgestellt). Nicht gepusht.
+**Zuletzt dran: Claude, 22.12.2026** · Branch `entwicklung` · K81 läuft in einer Sitzung weiter („mach alles hier in diesem Chat … auch die nachfolgenden“, keine künstlerische Abnahme). Paket 1, 2, 3 und 4 gebaut (nur Teil 2a zurückgestellt), Paket 5 Teil 1 gebaut. Nicht gepusht.
 
 ## Modellregel K81 (Nutzer 21.12.2026 abends, ersetzt den Fable-Test)
 - **Alles auf Opus 5.5**, auch der Entwurf des Talentnetzes. Keine STOPP-Zeile, kein Modellwechsel, keine Nutzungswerte.
@@ -17,10 +17,11 @@ agent: Claude
 - **Paket 1 (20.12.) und 2 (21.12.), nicht abgenommen:** ganzer Versunkener Tempel, Samurai, Horde und Wellen, Erfahrung, Stufen, HUD und Fenster (K75), drei Leben, Lauf-Ende, Fundstücke; 15 Formen in allen acht Fassungen, Elementkugeln mit Ziehmenü, Truhen, Wahlränge, Neu würfeln, 21 Reaktionen, Fusion.
 - **Paket 3 (21.12., nicht abgenommen):** Gefahren-Bausteine, Bossrahmen, alle Hauptbosse, Minibosse (Minute 5/15/25), Bossplatz im Saal, Boss-Testmodus (`-- boss=dragon stage=3`, `-- time=1490`).
 - **Paket 4 (21.–22.12., nicht abgenommen):** Arkanistin mit Fuchs (`-- class=mage talents=1`); Ausrüstung (`C`; `-- loot=20 test`, F9 legendärer Fund); Kontostufe (`-- account_xp=1480 end_at=2400 demo build=all`); Talentnetz nach K80 (`T`; `-- talents=1 test`); **Teil 5 (22.12.) Elementarkonto und Elemente der Waffe:** `sim/element_bank.gd`, `sim/weapon_elements.gd`; Partikel mit Element, große Partikel von Eliten und Bossen, Fassungen der Stufen für 500 Partikel als Edelsteine im Talentfenster, Glutkern/Frostkern/Sturmkern und Archetypen auf Hieben und Zaubern, Entladungen der Arkanistin mit Element (Feuerboden, Kugelblitz, Frostsphäre, Gewitterkrone, Drachenatem), Schwertkreise mit Element, Abschlüsse mit Zustand, Gabe (eine von acht Stufen, einmal je Lauf). Ausprobieren: `-- test talents=4 versions=0,1,2,6`, dann `T`. Ein echtes Spiel hält das Konto in `user://elements.json` ([[DECISIONS]] 22.12.).
-- **Als Nächstes:** Paket 5 (Level und Welt: Wald, Tempel, Burg Nebelgrat, erzeugte Karten und Etagen, Weltverlauf, Karte und Laufziele, Wetter), danach 6 und 7. Teil 2a (Samurai neu) zurückgestellt (Nutzer 21.12., Wahl C).
+- **Paket 5 (22.12., nicht abgenommen), Teil 1 Vier Welten und Kampagne:** `sim/campaign.gd` (neun Level der Vorlage mit Faktoren, Bossen, Hauptelementen; `Sim.new(level)`), Wald, Tempel und Burg Nebelgrat ganz übernommen (`import_assets.py world`), Boden aus Lagen (`ground.gdshader`), Wasser nach der Wasserkarte, Licht je Welt, Lichtung der Kronen (`fade_part.gdshader`, globale Shaderwerte), Horde je Welt, Bot-Runde je Welt. Ausprobieren: `-- campaign=1` (Wald), `campaign=2` (Tempel), `campaign=4` (Burg); ohne Option der Versunkene Tempel.
+- **Als Nächstes:** Paket 5 Teil 2 Weltverlauf (Nebel ab 25:00, Tore schließen nach `closures`/`gate_info`, Wegweiser, Miniboss und Endboss, Saaltexte je Welt, Level geschafft), dann Teil 3 Fundorte und Laufziele, 4 Karte und Minikarte, 5 erzeugte Karten und Etagen, 6 Wetter; danach Paket 6 und 7. Teil 2a (Samurai neu) zurückgestellt (Nutzer 21.12., Wahl C).
 - **Bausteine (Nutzer 21.12.):** alle Bossfähigkeiten aus gemeinsamen Bausteinen, eine Uhr je Boss ([[Technische Architektur]] 8). **Grafikregel (Nutzer 21.12.):** alle Figuren in Bildschirmauflösung im Pixel-Look wie die neuen Skelette; Bossfähigkeiten 3D ([[Visuelles Leitbild & Animation]] 4.6).
-- **Zwischenlösungen** ([[DECISIONS]] 20.–22.12.): kein Weltverlauf, keine Minikarte, keine Klassenwahl im Menü, keine Spielstände. **Spielen:** WASD/Pfeile/Maus, Strg Rolle, Leertaste Sprung, `T` Talente, `C` Ausrüstung, Esc Pause, `F` eigene Effekte an/aus.
-- **Tests (22.12.):** Godot-Logik 1407 PASS, 0 FAIL, Import PASS, Doku-Prüfung PASS; eine Testdatei allein: `run.py test only=bank`. GameMaker-Suiten NOT RUN (nur Godot und Doku geändert). **Aufnahmen** nur über `python tests/tools/godot/run.py shot | record | frames`; Talentfenster mit `talent_at=`, `talent_gem=Zeile:Element`, Gabe mit `gift_at=`.
+- **Zwischenlösungen** ([[DECISIONS]] 20.–22.12.): kein Weltverlauf (Tore offen, kein Nebel), keine Minikarte, keine Klassen- und Levelwahl im Menü (`class=`, `campaign=`), keine Spielstände. **Spielen:** WASD/Pfeile/Maus, Strg Rolle, Leertaste Sprung, `T` Talente, `C` Ausrüstung, Esc Pause, `F` eigene Effekte an/aus.
+- **Tests (22.12.):** Godot-Logik 1447 PASS, 0 FAIL, Import PASS, Doku-Prüfung PASS; eine Testdatei allein: `run.py test only=world`. GameMaker-Suiten NOT RUN (nur Godot und Doku geändert). **Aufnahmen** nur über `python tests/tools/godot/run.py shot | record | frames`; Talentfenster mit `talent_at=`, `talent_gem=Zeile:Element`, Gabe mit `gift_at=`.
 
 ## GameMaker (Vorlage, unverändert spielbar)
 - Nur auf ausdrücklichen Auftrag. K78 Teil 4 Symbole: Stilwahl A/B/C des Nutzers offen. Die Vorlage zeigt für Hieb 4–9 noch die zweite Samurai ([[Bugs & Ideen]]).
@@ -29,9 +30,9 @@ agent: Claude
 - Nicht pushen, bis der Nutzer es sagt. Nicht mitcommitten: `objects/ObjectSpawner/Step_0.gml`, `QA/data/*.json`, `tests/reports/*.json`, `.cache/`, unversionierte Ordner unter `FirstGame_ArtPack/`, `tests/tools/art/build_guardian_poses.py`.
 
 ## Offen: Entscheidungen nur des Nutzers
-- Abnahme im Spiel: Paket 1 bis 4 (alle Bosse und Minibosse, Arkanistin, Ausrüstung, Kontostufe, Talentnetz, Elementarkonto).
+- Abnahme im Spiel: Paket 1 bis 4 (alle Bosse und Minibosse, Arkanistin, Ausrüstung, Kontostufe, Talentnetz, Elementarkonto), Paket 5 Teil 1 (vier Welten).
 - Talentnetz: Werte der 24 neuen besonderen und Schlüsselknoten (ungeprüft), Kritisch auf den ganzen Treffer statt nur den Elementteil, freie Startplätze für Held und Waldläufer, 0 Punkte bei neuem Konto (nur Hieb 1), Talente im Boss-Test nach Minute.
 - Elementarkonto: Archetypen auf der Waffe (Zahlen der Formen, auf schnellen Hieben eher schwach).
 - Figuren von Behemoth und Hexen (Empfehlung Blender-Modell), Grabastronom und Maskenprozession aus Pixelbildern der Vorlage; Runenring-Schaden ohne Vervielfacher der Minute.
-- Leben der Arkanistin 70 (normaler Lauf der Vorlage) oder 85 (`reset_round`); Held und Waldläufer (entfallen oder neu); Pavian nur als Krieger statt in allen drei Rollen.
+- Leben der Arkanistin 70 (normaler Lauf der Vorlage) oder 85 (`reset_round`); Held und Waldläufer (entfallen oder neu); Pavian nur als Krieger statt in allen drei Rollen; Horde des Versunkenen Tempels (bleibt gemischt oder wie die Vorlage).
 - Schwierigkeit, Balancing-Zahlen, Stilwahl der Symbole (K78), Push. Einzelheiten: [[Bugs & Ideen]] „K81 Godot …“.

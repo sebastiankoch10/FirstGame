@@ -1,0 +1,22 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl eiche_blatt
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../tex/eiche_blatt__eiche_blatt_farbe.png
+map_d ../tex/eiche_blatt__eiche_blatt_farbe.png
+
+newmtl laub_eiche
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/laub_eiche__laub_eiche_farbe.png

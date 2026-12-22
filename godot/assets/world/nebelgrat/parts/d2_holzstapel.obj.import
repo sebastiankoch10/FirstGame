@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cmjivsvreg34h"
+path="res://.godot/imported/d2_holzstapel.obj-735e4d89332f9d272aa5f07315f5c422.mesh"
+
+[deps]
+
+files=["res://.godot/imported/d2_holzstapel.obj-735e4d89332f9d272aa5f07315f5c422.mesh"]
+
+source_file="res://assets/world/nebelgrat/parts/d2_holzstapel.obj"
+dest_files=["res://.godot/imported/d2_holzstapel.obj-735e4d89332f9d272aa5f07315f5c422.mesh", "res://.godot/imported/d2_holzstapel.obj-735e4d89332f9d272aa5f07315f5c422.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

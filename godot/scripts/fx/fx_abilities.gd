@@ -1061,8 +1061,8 @@ func _steam(b: Dictionary, t: Dictionary) -> void:
 	var d := r * 0.45 * (0.3 + 0.7 * absf(sin(now * 2.3 + float(t["id"]))))
 	var x: float = t["x"] + cos(a) * d
 	var y: float = t["y"] + sin(a) * d * 0.8
-	var fh := sim.map.floor_h(x, y)
-	fx.burst("rx_steam", U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 4.0), 1.0, rad_to_deg(a))
+	var fh := sim.map.surface_h(x, y)
+	fx.burst("rx_steam", U.to3(x, y, fh + 4.0), 1.0, rad_to_deg(a))
 
 func _shot(b: Dictionary, t: Dictionary) -> void:
 	var p := _at(t["x"], t["y"], t.get("h", SHOT_H))
@@ -1096,11 +1096,11 @@ func _field(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 	var x: float = t["x"]
 	var y: float = t["y"]
 	var k: float = t.get("k", 1.0)
-	var fh := sim.map.floor_h(x, y)
+	var fh := sim.map.surface_h(x, y)
 	var m: float = float(t["r"]) / U.UNITS_PER_M * 1.08
 	var pl: MeshInstance3D = b["plane"]
 	pl.visible = true
-	pl.transform = Transform3D(Basis(Vector3.UP, float(t["id"]) * 1.3) * Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, (fh if fh > 0.0 else sim.map.water_h) + 2.0))
+	pl.transform = Transform3D(Basis(Vector3.UP, float(t["id"]) * 1.3) * Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, fh + 2.0))
 	var c: Color = S["body"]
 	pl.set_instance_shader_parameter("tint", Color(c.r * 1.2, c.g * 1.2, c.b * 1.2, 1.0))
 	pl.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, (0.06 + 0.16 * sin(fx.time * 3.0 + float(t["id"])) * 0.5 + 0.08) * k))
@@ -1560,10 +1560,10 @@ func _aura() -> void:
 		return
 	var hero := sim.hero
 	var S := look(f.el)
-	var fh := sim.map.floor_h(hero.x, hero.y)
+	var fh := sim.map.surface_h(hero.x, hero.y)
 	var m: float = f.radius / U.UNITS_PER_M * 1.08
 	aura.visible = true
-	aura.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(hero.x, hero.y, (fh if fh > 0.0 else sim.map.water_h) + 2.0))
+	aura.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(hero.x, hero.y, fh + 2.0))
 	var c: Color = S["body"]
 	aura.set_instance_shader_parameter("tint", Color(c.r, c.g, c.b, 1.0))
 	var pu := maxf(aura_pulse, f.pulse) / 0.25

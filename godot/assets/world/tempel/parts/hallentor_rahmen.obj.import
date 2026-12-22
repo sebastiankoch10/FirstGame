@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cseb72axymh5t"
+path="res://.godot/imported/hallentor_rahmen.obj-84bc4f50972c9e75fea7d4736121173d.mesh"
+
+[deps]
+
+files=["res://.godot/imported/hallentor_rahmen.obj-84bc4f50972c9e75fea7d4736121173d.mesh"]
+
+source_file="res://assets/world/tempel/parts/hallentor_rahmen.obj"
+dest_files=["res://.godot/imported/hallentor_rahmen.obj-84bc4f50972c9e75fea7d4736121173d.mesh", "res://.godot/imported/hallentor_rahmen.obj-84bc4f50972c9e75fea7d4736121173d.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
