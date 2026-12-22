@@ -146,12 +146,13 @@ static func values(id: int, rank: int, power: float, no_big: bool = false, area:
 	_cache[key] = v
 	return v
 
-## Rule tests only: the numbers of the template without the factors of the Godot version.
+## Rule tests only: the numbers of the template without the factors of the Godot version (abilities, the life of the
+## bosses and the heroine of the boss test, Bosses).
 static var bare := false
 
 ## The factor of the Godot balancing on the damage of an ability at a rank (user 22.12.2026: abilities weaker against
 ## the normal horde; tests/tools/godot/balance.py measures it, build_abilities.py writes it as "tune" beside the
-## numbers of the template). Bosses take the damage of before: Form.dmg divides it out again.
+## numbers of the template). It holds against bosses too; their life is set for fights of 2 to 3 minutes (Bosses.LIFE_K).
 static func tune(id: int, rank: int) -> float:
 	if bare:
 		return 1.0

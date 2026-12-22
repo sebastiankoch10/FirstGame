@@ -72,6 +72,9 @@ func test_tune() -> void:
 	AbilityData.bare = true
 	var plain := AbilityData.values(405, 9, 2.0)
 	AbilityData.bare = false
+	var scaled := Bosses.scaling(600.0, 1.8, 1.3)
+	check("tune: a boss's life grows only gently with the level and the test heroine is that of a real run", near(scaled["hp"], 1.9 * pow(1.8, Bosses.LEVEL_LIFE), 0.01)
+		and int(Bosses.test_preset(10.0)["level"]) == 36, "%f" % scaled["hp"])
 	check("tune: the damage in play is the template's times the factor of the rank", f < 0.9 and near(v["damage"], maxf(1.0, round(plain["damage"] * f)), 1.0),
 		"factor %f, %f of %f" % [f, v["damage"], plain["damage"]])
 
@@ -106,7 +109,7 @@ func _init() -> void:
 		test_whole_run()
 	elif only != "":
 		Form.rules_test = only in ["ability", "form", "passive"]
-		AbilityData.bare = Form.rules_test
+		AbilityData.bare = true
 		suite(only)
 		Form.rules_test = false
 		AbilityData.bare = false
@@ -126,13 +129,9 @@ func _init() -> void:
 		suite("ability")
 		suite("form")
 		suite("passive")
-		AbilityData.bare = false
 		Form.rules_test = false
-		test_tune()
 		suite("element")
-		AbilityData.bare = true     # the rules of the choice ranks, on the numbers of the template
 		suite("choice")
-		AbilityData.bare = false
 		suite("reaction")
 		suite("hazard")
 		suite("boss")
@@ -169,6 +168,8 @@ func _init() -> void:
 		suite("music")
 		suite("load")
 		suite("rules")
+		AbilityData.bare = false
+		test_tune()
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()

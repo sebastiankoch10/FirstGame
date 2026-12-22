@@ -299,8 +299,6 @@ func boss_fight(key: String, stage: int, level: int, build: int, opt: Dictionary
 	s.elements.interim = false
 	s.bosses.difficulty = float(opt.get("hard", "1"))
 	var b := s.bosses.start_test(s, key, stage)
-	s.time = s.bosses.test_minute() * 60.0
-	s.set_multipliers()
 	s.bosses.test_equip(s, -1.0, build > 0)
 	if build > 0:
 		var rng := RandomNumberGenerator.new()
@@ -308,7 +306,7 @@ func boss_fight(key: String, stage: int, level: int, build: int, opt: Dictionary
 		for f in s.abilities.active.duplicate() + s.abilities.passive.duplicate():
 			if f.el < 0:
 				s.abilities.give_element(s, f, rng.randi_range(0, 6))
-	s.talents.preset(s, stage)
+	s.talents.preset(s, int(opt.get("talents", str(stage))))
 	s.hero.hp = s.hero.max_hp
 	s.progress.next_level_time = 1.0e12
 	s.progress.xp_needed = 1.0e12

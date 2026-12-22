@@ -13,9 +13,26 @@ const SLOTS: Array[float] = [300.0, 600.0, 900.0, 1200.0, 1500.0, 1800.0]
 const MINI_ORDER: Array[String] = ["sentinel", "warden", "thornkeeper"]   # Waldwaechter, Runenwaechter, Dornenhueter
 const HP_FACTOR := 2.94                                                   # BOSS_HP_FACTOR
 const HP_TIERS: Array[float] = [1.35, 1.9, 3.6, 6.5, 10.0, 14.5]          # boss_v2_scaling
+## A fight lasts 2 to 3 minutes (user 22.12.2026): measured factor on the life of each boss by its stage (godot/tests/
+## bench.gd mode=boss), and the life of a level grows only with this power of the level's factor (her strength grows
+## far less from level to level than the horde's life does).
+const LEVEL_LIFE := 0.35
+const LIFE_K := {
+	"ash": [0.354, 0.145, 0.072],
+	"behemoth": [0.44, 0.171, 0.084],
+	"dragon": [0.32, 0.147, 0.059],
+	"glass": [0.449, 0.153, 0.069],
+	"grave": [0.428, 0.133, 0.066],
+	"hydra": [0.904, 0.324, 0.186],
+	"masks": [0.482, 0.124, 0.05],
+	"sentinel": [0.37, 0.37, 0.37],
+	"silk": [0.666, 0.165, 0.068],
+	"thornkeeper": [0.12, 0.12, 0.12],
+	"twins": [0.377, 0.173, 0.095],
+	"warden": [0.417, 0.417, 0.417]}
 ## Fight clock of a main boss per encounter (minute 10, 20, 30) until its Vernichtungsangriff: first values of K79,
 ## to be checked with the bot measurements.
-const ENRAGE: Array[float] = [150.0, 210.0, 300.0]
+const ENRAGE: Array[float] = [300.0, 330.0, 360.0]
 const ENRAGE_CAST := 6.0          # the name bar of the Vernichtungsangriff runs this long, then it strikes
 const WALL_SHARE := 0.08          # DULT_WALL_SHARE: a touch of a cauldron wall
 const WALL_LETHAL := 0.34
@@ -181,7 +198,7 @@ static func unlocked_for(slot: int) -> int:
 static func scaling(seconds: float, level_hp: float, level_dmg: float) -> Dictionary:
 	var minute := maxf(5.0, seconds / 60.0)
 	var tier := clampi(int(floorf(minute / 5.0)) - 1, 0, 5)
-	return {"minute": minute, "tier": tier, "hp": HP_TIERS[tier] * level_hp, "damage": (1.0 + minute * 0.06) * level_dmg,
+	return {"minute": minute, "tier": tier, "hp": HP_TIERS[tier] * (level_hp if AbilityData.bare else pow(level_hp, LEVEL_LIFE)), "damage": (1.0 + minute * 0.06) * level_dmg,
 		"speed": 1.0 + tier * 0.07, "projectiles": mini(3, int(floorf((minute - 5.0) / 10.0))), "projectile_speed": 1.0 + tier * 0.08}
 
 ## A boss enters: an entry of the horde with its own body; with a main boss the horde goes. seconds: the second of the
@@ -207,13 +224,14 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF, seconds: flo
 	H.y[i] = p.y
 	H.body_r[i] = def.radius
 	H.max_r = maxf(H.max_r, def.radius)
-	H.max_hp[i] = HP_FACTOR * def.life(sim, sc)
+	var at_stage := clampi(int(test.get("stage", 0)), 1, 3) if not test.is_empty() else (slot / 2 + 1 if def.main else 1)
+	H.max_hp[i] = HP_FACTOR * def.life(sim, sc) * life_factor(def.id, at_stage - 1 if def.main else 0)
 	H.hp[i] = H.max_hp[i]
 	H.hp_trail[i] = H.hp[i]
 	H.dmg[i] = 0.0
 	H.speed[i] = 0.0
 	H.scale[i] = 1.0
-	var stage := clampi(int(test.get("stage", 0)), 1, 3) if not test.is_empty() else (slot / 2 + 1 if def.main else 1)
+	var stage := at_stage
 	var b := {"def": def, "hid": H.ids[i], "key": def.id, "name": def.name, "main": def.main, "slot": slot, "x": p.x, "y": p.y,
 		"scaling": sc, "unlocked": [3, 6, 9][stage - 1], "stage": stage, "state": "intro", "timer": def.intro, "state_age": 0.0,
 		"attack_age": 0.0, "warning": 1.0, "active": 0.0, "phase": 1, "cycle": 0, "fight_t": 0.0, "clock": 0.0, "cast": "",
@@ -242,21 +260,29 @@ func start_test(sim, key: String, stage: int, ability: String = "") -> Dictionar
 
 # ---------------------------------------------------------------- the boss test (boss_test_tick, boss_test_preset)
 
-## The test heroine of a minute (boss_test_preset, calibrated 26.11. to the bot runs, rescaled 28.11.): [minute, level,
-## steps of abilities]; between the anchors it is interpolated.
-const TEST_PRESET := [[0, 1, 0], [5, 9, 10], [10, 17, 20], [15, 27, 28], [20, 37, 40], [25, 45, 50], [30, 52, 56]]
+## The template's test heroine (rule tests).
+const TEST_PRESET_TEMPLATE := [[0, 1, 0], [5, 9, 10], [10, 17, 20], [15, 27, 28], [20, 37, 40], [25, 45, 50], [30, 52, 56]]
+## The test heroine of a minute: [minute, level, steps of abilities]; between the anchors it is interpolated. Since
+## 22.12.2026 as the bot's runs of the Godot version have them (the template's were far weaker, so a boss of the test
+## room lived much longer than one in a run).
+const TEST_PRESET := [[0, 1, 0], [5, 18, 22], [10, 36, 40], [15, 46, 48], [20, 56, 52], [25, 65, 54], [30, 72, 54]]
 const TEST_BUILD: Array[int] = [101, 103, 118, 301, 302, 305]   # Feuerball, Kettenblitz, Sonnenurteil; Erneuerung, Splitterschild, Hirschgeist
 
 static func test_preset(minute: float) -> Dictionary:
 	var m := clampf(minute, 0.0, 30.0)
-	for k in range(1, TEST_PRESET.size()):
-		var hi: Array = TEST_PRESET[k]
+	var P: Array = TEST_PRESET_TEMPLATE if AbilityData.bare else TEST_PRESET
+	for k in range(1, P.size()):
+		var hi: Array = P[k]
 		if m <= float(hi[0]):
-			var lo: Array = TEST_PRESET[k - 1]
+			var lo: Array = P[k - 1]
 			var f := (m - float(lo[0])) / (float(hi[0]) - float(lo[0]))
 			return {"level": int(roundf(lerpf(lo[1], hi[1], f))), "steps": int(roundf(lerpf(lo[2], hi[2], f)))}
-	var last: Array = TEST_PRESET[-1]
+	var last: Array = P[-1]
 	return {"level": last[1], "steps": last[2]}
+
+## The measured factor on the life of a boss (LIFE_K), by stage index.
+static func life_factor(id: String, k: int) -> float:
+	return 1.0 if AbilityData.bare else float((LIFE_K.get(id, [1.0, 1.0, 1.0]) as Array)[k])
 
 ## The minute of the test fight: that of its slot (a main boss of stage 1..3 as in minute 10, 20, 30).
 func test_minute() -> float:

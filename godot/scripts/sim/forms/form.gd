@@ -331,8 +331,6 @@ func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")
 	amount *= sim.ability_factor(el) * bench_scale   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
-	if boss(H, i):
-		amount /= AbilityData.tune(id, rank)   # the balancing of 22.12.2026 weakens abilities against the horde only
 	if _flags.is_empty():
 		H.damage(sim, i, amount, kind(), dir, false, true, id)
 		sim.reactions.hit(sim, i, self, H.last_actual)
@@ -475,7 +473,7 @@ static func next_free(H: Horde, px: float, py: float, reach: float, taken: Array
 
 ## An enemy catches fire from this ability (the stronger flame stays; the damage meter books it to this ability).
 func burn(H: Horde, i: int, steps: float, dps: float) -> void:
-	H.burn_max(i, steps, dps * bench_scale / (AbilityData.tune(id, rank) if boss(H, i) else 1.0), id)
+	H.burn_max(i, steps, dps * bench_scale, id)
 
 ## An enemy is slowed (frost): the stronger slow stays while one runs.
 static func slow(H: Horde, i: int, steps: float, factor: float) -> void:
