@@ -5,8 +5,8 @@ extends RefCounted
 ## last pose is held, a very short blow and a follow-through.
 ## Three combos: combo 1 (hits 1-3) repeats and its finisher gives a charge; with two charges comes combo 2 (hits 4-6,
 ## three cuts all around her); with three charges the finale (hits 7-9: two quick blows, two seconds of charging, a cut
-## all around her, then three sword circles). Until the talent net stands, combo 2 opens at hero level 5 and the
-## finale at level 10 (user 20.12.2026).
+## all around her, then three sword circles). What she has comes from the class tree of the talents (weapon_hits_unlocked):
+## hit 1 alone, hits 2 and 3 with "Schwertfolge", combo 2 and the charges with "Klingentanz", the finale with "Finale".
 
 const WEAPON_DAMAGE := 40.0       # weapon_balance: Samurai 40 / 60
 const WEAPON_COOLDOWN := 60.0
@@ -19,8 +19,6 @@ const RING_R := 400.0
 const RING_EVERY := 30
 const RING_COUNT := 3
 const RING_DUR := 36
-const FLOW_LEVEL := 5             # hero level that opens combo 2 and the charges
-const FINALE_LEVEL := 10          # hero level that opens the finale
 
 ## frames: length of the eight poses in steps (1-3 wind-up, the third held; 4-5 blow; 6-8 follow-through; the two-cut
 ## hit 8: 1-2 wind-up, 3-4 and 5-6 the cuts). sheet: the pose sheet it shows. strokes: arc or thrust, sweep from/to in
@@ -65,17 +63,26 @@ var enabled := true               # tests: she starts no hit
 var rings = null                  # the finale's sword circles still to come: {t, left, r, dmg}
 var waves: Array = []             # circles running out: {x, y, age, dur, r0, r1, dmg, hits, id}
 var wave_id := 0
-var level := 1                    # hero level (sets what is unlocked)
+var talents: Talents              # her talents (Sim): what is open, the ranks of the stages
 
 static func ease_out(p: float) -> float:
 	var q := 1.0 - clampf(p, 0.0, 1.0)
 	return 1.0 - q * q
 
+## Hits of her sequence the talents open (weapon_hits_unlocked).
 func unlocked() -> int:
-	return 9 if level >= FINALE_LEVEL else (6 if level >= FLOW_LEVEL else 3)
+	return talents.hits() if talents != null else 1
 
+## Combo 2 and its charges are open (combo_has_charge: weapon_flow).
 func has_charge() -> bool:
-	return level >= FLOW_LEVEL
+	return talents != null and talents.stat("weapon_flow") > 0.0
+
+## Rank 2 of "Ladung": the sword circles +50 %; rank 2 of "Finale": the cut all around her +50 %.
+func ring_more() -> float:
+	return 1.5 if talents != null and talents.rank("form2") >= 2 else 1.0
+
+func finale_more() -> float:
+	return 1.5 if talents != null and talents.rank("form3") >= 2 else 1.0
 
 ## Hit that follows in the sequence (heavy_seq_peek).
 func seq_peek() -> int:
@@ -119,7 +126,6 @@ func step(sim) -> void:
 	var hero: Hero = sim.hero
 	if hero.klass != "samurai":
 		return                 # the Arkanistin's staff is Arcane: it counts down the cooldown itself
-	level = sim.progress.level
 	charge_flash = maxf(0.0, charge_flash - U.DT)
 	hero.weapon_cooldown = maxf(0.0, hero.weapon_cooldown - 1.0)
 	_circles(sim)
@@ -148,7 +154,8 @@ func _start(sim, target: int, as_counter: bool) -> void:
 	counter = as_counter
 	finished = false
 	dir = U.pdir(hero.x, hero.y, H.x[target], H.y[target])
-	radius = sh[0] * hero.spell_area     # her area (equipment, later talents) widens the blow (heavy_shape)
+	var reach: float = 1.0 + sim.talents.stat("sword_reach_pct")
+	radius = sh[0] * hero.spell_area * reach   # her area and the reach of the talents widen the blow (heavy_shape)
 	# pose starts; a counter halves the wind-up (all poses up to the held one)
 	frames = []
 	var acc := 0
@@ -161,8 +168,9 @@ func _start(sim, target: int, as_counter: bool) -> void:
 		acc += f
 	starts[8] = acc
 	length = acc
-	base = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE))
-	var dmg := maxf(1.0, float(U.gm_round(base * sh[2] * (COUNTER_MULT if as_counter else 1.0))))
+	base = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true)   # hit_pct, sword_dmg_pct
+	var mult: float = sh[2] * (finale_more() if k == 9 else 1.0)
+	var dmg := maxf(1.0, float(U.gm_round(base * mult * (COUNTER_MULT if as_counter else 1.0))))
 	var cuts: int = T["strokes"].size()
 	strokes = []
 	var n := 0
@@ -218,7 +226,8 @@ func _blow(sim) -> void:
 			s["y"] = hero.y
 			s["dir"] = dir
 			if T.has("charge"):      # the sword circles start with the cut all around her
-				rings = {"t": 15, "left": RING_COUNT, "r": RING_R * hero.spell_area, "dmg": maxf(1.0, float(U.gm_round(base * RING_MULT)))}
+				rings = {"t": 15, "left": RING_COUNT, "r": RING_R * hero.spell_area * (1.0 + sim.talents.stat("sword_reach_pct")),
+					"dmg": maxf(1.0, float(U.gm_round(base * RING_MULT * ring_more())))}
 			sim.emit({"t": "heavy_swing", "x": hero.x, "y": hero.y, "dir": dir, "span": s["span"], "r": s["r"], "from": s["from"],
 				"to": s["to"], "stab": s["stab"], "dur": maxf(1.0, roundf((s["t1"] - s["t0"]) / dt)), "k": k})
 		if s["started"] and not s["done"]:
@@ -277,7 +286,7 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 	var hit_stop: int = int(T["stop"]) + (2 if counter else 0)
 	# cut direction at the enemy: the thrust's direction, the tangent of an arc in its sense of sweep
 	var cd: float = s["dir"] if s["stab"] else U.pdir(s["x"], s["y"] - 10.0, H.x[e], H.y[e] - 10.0) + (90.0 if s["to"] > s["from"] else -90.0)
-	H.damage(sim, e, s["dmg"] * sim.gear.finish_factor(k), 0, cd, true)   # hits 3, 6, 9: fin_pct of the equipment
+	H.damage(sim, e, s["dmg"] * sim.finish_factor(k), 0, cd, true)   # hits 3, 6, 9: equipment and Klingenecho
 	# stagger in place: the enemy stops and shakes; elites never stagger
 	if not H.is_elite(e):
 		H.hit_stun[e] = maxf(H.hit_stun[e], 0.8 if counter else float(T["stagger"]))
@@ -291,6 +300,7 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 			finished = true
 			finishes += 1
 			_finish(sim)
+			sim.on_finish()
 
 ## A charge from elsewhere (combo_charge_add without the third): never past two.
 func add_charge(sim, n: int) -> void:

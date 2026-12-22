@@ -389,6 +389,57 @@ func handle(e: Dictionary) -> void:
 				glow(gp, pc, 2.5, 0.3, 1.1, 0.22)
 		"account_level":
 			audio.play("spell_upgrade", 0.9)   # a new account level is a talent point (savegame_xp_add)
+		"flawless":
+			audio.play("ui_click", 0.8)
+			if enabled:
+				glow(_fig(sim.hero.x, sim.hero.y, 30.0), Arcane.FLAWLESS_COL, 3.0, 0.15, 0.6, 0.14)
+		"flawless_lost":
+			audio.play("player_hit", 0.5)
+		"discharge":
+			_discharge(e)
+		"beam_tick":
+			if enabled:
+				_beam(e)
+
+## Three charges of the Arkanistin discharge (combo_discharge): the Arkane Welle runs out from her as light over the
+## ground with the air bending at its front; the Sternenstrahl starts with a golden flash, its blows draw it (_beam).
+func _discharge(e: Dictionary) -> void:
+	var S: Dictionary = abilities.look(-1)
+	var light: Color = S["light"]
+	var p := _fig(e["x"], e["y"], 20.0)
+	if e["flawless"]:
+		audio.play("e_light_big", 0.9)
+		audio.play("f_strahl", 0.8)
+		rig.add_trauma(0.35)
+		if enabled:
+			flash(p, Arcane.FLAWLESS_COL, 7.0, 8.0, 0.3)
+			glow(p, Arcane.FLAWLESS_COL, 4.0, 0.2, 1.2, 0.25)
+		return
+	audio.play("f_welle", 0.9)
+	audio.play("e_light_big", 0.6)
+	rig.add_trauma(0.25)
+	if enabled:
+		var r: float = e["r"]
+		var dur: float = e["dur"]
+		# a narrow front of light without a veil behind it: brightness instead of area
+		wash(e["x"], e["y"], 24.0, r, dur, Arcane.CHARGE_COL, 0.9, 0.1, 0.04, 0.05)
+		glow(p, S["core"], 3.0, 0.15, 0.6, 0.16)
+		flash(p, light, 4.0, r / U.UNITS_PER_M, 0.25)
+		bend(_fig(e["x"], e["y"], 14.0), r / U.UNITS_PER_M, 0.45, dur)
+
+## A blow of the Sternenstrahl: a straight line of light from her staff for the length of the beam, with a pale core
+## (cx_beam: its class colour 190,170,255 and 250,245,255); a new one every 0.15 s overlaps the last.
+func _beam(e: Dictionary) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var dir: float = e["dir"]
+	var len: float = e["len"]
+	var a := _fig(x + U.ldx(18.0, dir), y + U.ldy(18.0, dir), 30.0)
+	var b := _fig(x + U.ldx(len, dir), y + U.ldy(len, dir), 18.0)
+	bolt(a, b, Color8(190, 170, 255), 2.6, 0.3, 0.0, 0.2)
+	bolt(a, b, Color8(250, 245, 255), 3.2, 0.1, 0.0, 0.2)
+	if crowd("beam") < 3:
+		glow(a, Color8(250, 245, 255), 3.0, 0.1, 0.35, 0.16)
 
 ## The blade leaves a path of light. The cut that ends the finale is wider and throws its light over the ground.
 ## A boss: its cry, the light of its breath, the shake of its blows (dragon_encounter_release, boss_v2_die).

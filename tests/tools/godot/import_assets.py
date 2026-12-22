@@ -492,6 +492,13 @@ def import_ui():
         for i, im in enumerate(frames):
             im.save(out / f"icon_form_{key}_{i}.png")
             n += 1
+    # the symbols of the talent net and the class tree (icon_v2_* of the talents, icon_tal_* of the stages)
+    net = json.loads((ROOT / "godot" / "data" / "talent_net.json").read_text(encoding="utf-8"))
+    tal = {nd["icon"] for nd in net["nodes"] if nd["icon"]} | {st["icon"] for tree in net["trees"].values() for st in tree}
+    for key in sorted(tal):
+        _, _, frames = sprite_frames(("icon_v2_" if key.isdigit() else "icon_tal_") + key)
+        frames[0].save(out / f"tal_{key}.png")
+        n += 1
     fonts = OUT / "fonts"
     fonts.mkdir(parents=True, exist_ok=True)
     f = 0

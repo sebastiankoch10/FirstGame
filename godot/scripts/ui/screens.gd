@@ -23,7 +23,7 @@ const ACCOUNT_LO := Color("4F86D6")
 
 var sim: Sim
 var audio: Sfx
-var mode := ""                    # "", "choice", "life", "end", "pause", "element", "gear"
+var mode := ""                    # "", "choice", "life", "end", "pause", "element", "gear", "talents"
 var age := 0.0
 var sel := 0
 var paused := false
@@ -40,8 +40,10 @@ var buttons: Array = []           # [{rect, id}] of the picture drawn last
 var hover := ""
 var time := 0.0
 var pix := PixLayer.new()
-var gear_open := false            # the character window [T] is open: the run rests
+var gear_open := false            # the character window [C] is open: the run rests
 var gear_win := GearWindow.new()
+var talent_open := false          # the talent window [T] is open: the run rests
+var talent_win := TalentWindow.new()
 
 class PixLayer:
 	extends Control
@@ -62,6 +64,8 @@ func setup(s: Sim, a: Sfx) -> void:
 	add_child(pix)
 	gear_win.setup(s, a)
 	add_child(gear_win)
+	talent_win.setup(s, a)
+	add_child(talent_win)
 
 func take_choose() -> int:
 	var k := choose
@@ -78,13 +82,13 @@ func take_link() -> Array:
 	link = []
 	return l
 
-## The drag menu and the character window hold the game.
+## The drag menu, the character window and the talent window hold the game.
 func holding() -> bool:
-	return held >= 0 or gear_open
+	return held >= 0 or gear_open or talent_open
 
-## Opens the character window (equipment, [T]); not over another window or after the run.
+## Opens the character window (equipment, [C]); not over another window or after the run.
 func open_gear() -> bool:
-	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open:
+	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open or talent_open:
 		return false
 	paused = false
 	gear_open = true
@@ -94,6 +98,20 @@ func open_gear() -> bool:
 func close_gear() -> void:
 	gear_open = false
 	gear_win.close_window()
+	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+## Opens the talent window ([T]); not over another window or after the run.
+func open_talents() -> bool:
+	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open or talent_open:
+		return false
+	paused = false
+	talent_open = true
+	talent_win.open_window()
+	return true
+
+func close_talents() -> void:
+	talent_open = false
+	talent_win.close_window()
 	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
 func take_confirm() -> bool:
@@ -117,6 +135,8 @@ func _process(dt: float) -> void:
 		m = "element"
 	elif gear_open:
 		m = "gear"
+	elif talent_open:
+		m = "talents"
 	elif paused:
 		m = "pause"
 	if m != mode:
@@ -153,6 +173,8 @@ func _press(id: String) -> void:
 			leave.emit()
 		"gear":
 			open_gear()
+		"talents":
+			open_talents()
 
 # ---------------------------------------------------------------- the drag menu (edrag_*)
 
@@ -279,8 +301,15 @@ func _input(ev: InputEvent) -> void:
 			close_gear()
 		get_viewport().set_input_as_handled()
 		return
-	if (mode == "" or mode == "pause") and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_T:
-		if open_gear():
+	if mode == "talents":
+		talent_win.input(ev)
+		if talent_win.closing:
+			talent_win.closing = false
+			close_talents()
+		get_viewport().set_input_as_handled()
+		return
+	if (mode == "" or mode == "pause") and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_T, KEY_C]:
+		if (open_talents() if ev.physical_keycode == KEY_T else open_gear()):
 			get_viewport().set_input_as_handled()
 			return
 	if mode == "" and not paused:
@@ -559,13 +588,14 @@ func _pause() -> void:
 	var y := r.position.y + 146.0
 	for line in ["WASD, Pfeile oder gedrueckte Maustaste: laufen", "Strg: Rolle (schuetzt, Konter nach einem schweren Hieb)", "Leertaste: Sprung, nochmal: Sturzflug und Rutschen",
 			"Die Klinge schlaegt von selbst und zerschneidet Geschosse", "Faehigkeiten wirken von selbst: drei aktive, drei passive",
-				"E oder Klick auf eine Elementkugel: Element einsetzen", "T: Charakter und Ausruestung (Funde der Bosse)"]:
+				"E oder Klick auf eine Elementkugel: Element einsetzen", "T: Talente  -  C: Charakter und Ausruestung"]:
 		Ui.text(self, Ui.sans(), W * 0.5, y, line, 18, Ui.TEXT2, 1, 0.5)
 		y += 28.0
-	_button(Rect2(W * 0.5 - 150, r.end.y - 270, 300, 46), "WEITER", "resume")
-	_button(Rect2(W * 0.5 - 150, r.end.y - 210, 300, 46), "AUSRUESTUNG", "gear", false)
-	_button(Rect2(W * 0.5 - 150, r.end.y - 150, 300, 46), "NEUER LAUF", "restart", false)
-	_button(Rect2(W * 0.5 - 150, r.end.y - 90, 300, 46), "BEENDEN", "leave", false)
+	_button(Rect2(W * 0.5 - 190, r.end.y - 270, 380, 46), "WEITER", "resume")
+	_button(Rect2(W * 0.5 - 190, r.end.y - 210, 186, 46), "TALENTE", "talents", false)
+	_button(Rect2(W * 0.5 + 4, r.end.y - 210, 186, 46), "AUSRUESTUNG", "gear", false)
+	_button(Rect2(W * 0.5 - 190, r.end.y - 150, 380, 46), "NEUER LAUF", "restart", false)
+	_button(Rect2(W * 0.5 - 190, r.end.y - 90, 380, 46), "BEENDEN", "leave", false)
 
 func _element() -> void:
 	var el := held

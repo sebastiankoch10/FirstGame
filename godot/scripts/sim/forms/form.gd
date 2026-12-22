@@ -58,7 +58,7 @@ func values_at(power: float, lv: int) -> Dictionary:
 func tune(sim) -> void:
 	area_k = sim.hero.spell_area
 	cdr_k = sim.hero.spell_cdr
-	dur_k = 1.0 + sim.gear.stat("dur_pct")
+	dur_k = 1.0 + sim.gear.stat("dur_pct") + sim.talents.stat("dur_pct")
 	extra = sim.gear.form_extra(AbilityData.entry(id).get("form_key", ""))
 
 ## The second change of rank 6 of an ability with rows of its own is picked: it replaces the big step.
@@ -305,8 +305,7 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")
-	if el >= 0:                   # damage with its element from the equipment (equipment_hit_bonus)
-		amount *= 1.0 + sim.gear.stat("el%d_pct" % el)
+	amount *= sim.ability_factor(el)   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
 	if _flags.is_empty():
 		H.damage(sim, i, amount, kind(), dir)
 		sim.reactions.hit(sim, i, self, H.last_actual)
@@ -422,6 +421,7 @@ func heal(sim, amount: float) -> float:
 	var h := clampf(amount, 0.0, hero.max_hp - hero.hp)
 	if h > 0.0:
 		h += clampf(h * sim.gear.stat("heal_pct"), 0.0, hero.max_hp - hero.hp - h)
+		h *= hero.heal_mult                # Arkane Hingabe heals less
 		hero.hp += h
 		sim.emit(tag("ab_heal", {"x": hero.x, "y": hero.y, "amount": h}))
 	return h

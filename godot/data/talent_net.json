@@ -1,0 +1,5715 @@
+{
+ "version": 1,
+ "starts": {
+  "samurai": "start_samurai",
+  "mage": "start_mage"
+ },
+ "nodes": [
+  {
+   "id": "g_arms2_1",
+   "kind": "small",
+   "name": "Wuchtige Hiebe",
+   "x": -794.5,
+   "y": 305.0,
+   "stats": {
+    "hit_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +5 % Schaden"
+   ]
+  },
+  {
+   "id": "g_arms2_2",
+   "kind": "small",
+   "name": "Wuchtige Hiebe",
+   "x": -857.0,
+   "y": 329.0,
+   "stats": {
+    "hit_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +5 % Schaden"
+   ]
+  },
+  {
+   "id": "g_arms2_3",
+   "kind": "small",
+   "name": "Wuchtige Hiebe",
+   "x": -919.6,
+   "y": 353.0,
+   "stats": {
+    "hit_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +5 % Schaden"
+   ]
+  },
+  {
+   "id": "g_arms_1",
+   "kind": "small",
+   "name": "Waffenkunde",
+   "x": -606.8,
+   "y": 232.9,
+   "stats": {
+    "hit_pct": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +4 % Schaden"
+   ]
+  },
+  {
+   "id": "g_arms_2",
+   "kind": "small",
+   "name": "Waffenkunde",
+   "x": -669.4,
+   "y": 256.9,
+   "stats": {
+    "hit_pct": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +4 % Schaden"
+   ]
+  },
+  {
+   "id": "g_arms_3",
+   "kind": "small",
+   "name": "Waffenkunde",
+   "x": -731.9,
+   "y": 281.0,
+   "stats": {
+    "hit_pct": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +4 % Schaden"
+   ]
+  },
+  {
+   "id": "g_blood_1",
+   "kind": "small",
+   "name": "Heilendes Blut",
+   "x": -99.6,
+   "y": 811.4,
+   "stats": {
+    "regen": 0.15
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,15 Leben pro Sekunde"
+   ]
+  },
+  {
+   "id": "g_blood_2",
+   "kind": "small",
+   "name": "Heilendes Blut",
+   "x": -109.8,
+   "y": 894.5,
+   "stats": {
+    "regen": 0.15
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,15 Leben pro Sekunde"
+   ]
+  },
+  {
+   "id": "g_blood_3",
+   "kind": "small",
+   "name": "Heilendes Blut",
+   "x": -120.0,
+   "y": 977.7,
+   "stats": {
+    "regen": 0.15
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,15 Leben pro Sekunde"
+   ]
+  },
+  {
+   "id": "g_breath_1",
+   "kind": "small",
+   "name": "Zweiter Atem",
+   "x": -79.2,
+   "y": -645.2,
+   "stats": {
+    "dodge_cd": 0.1
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Ausweichrolle 0,1 s frueher bereit"
+   ]
+  },
+  {
+   "id": "g_breath_2",
+   "kind": "small",
+   "name": "Zweiter Atem",
+   "x": -87.4,
+   "y": -711.7,
+   "stats": {
+    "dodge_cd": 0.1
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Ausweichrolle 0,1 s frueher bereit"
+   ]
+  },
+  {
+   "id": "g_breath_3",
+   "kind": "small",
+   "name": "Zweiter Atem",
+   "x": -95.5,
+   "y": -778.2,
+   "stats": {
+    "dodge_cd": 0.1
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Ausweichrolle 0,1 s frueher bereit"
+   ]
+  },
+  {
+   "id": "g_critd_1",
+   "kind": "small",
+   "name": "Toedliche Praezision",
+   "x": -794.5,
+   "y": -305.0,
+   "stats": {
+    "critdmg_pct": 0.08
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Kritische Treffer +8 % Schaden"
+   ]
+  },
+  {
+   "id": "g_critd_2",
+   "kind": "small",
+   "name": "Toedliche Praezision",
+   "x": -857.0,
+   "y": -329.0,
+   "stats": {
+    "critdmg_pct": 0.08
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Kritische Treffer +8 % Schaden"
+   ]
+  },
+  {
+   "id": "g_critd_3",
+   "kind": "small",
+   "name": "Toedliche Praezision",
+   "x": -919.6,
+   "y": -353.0,
+   "stats": {
+    "critdmg_pct": 0.08
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Kritische Treffer +8 % Schaden"
+   ]
+  },
+  {
+   "id": "g_despair",
+   "kind": "notable",
+   "name": "Notwehr",
+   "x": -378.8,
+   "y": 986.8,
+   "stats": {
+    "despair": 1
+   },
+   "area": "survive",
+   "icon": "217",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Unter 35 % Leben laeufst du 20 % schneller, und die Abklingzeiten laufen doppelt so schnell"
+   ]
+  },
+  {
+   "id": "g_elem_1",
+   "kind": "small",
+   "name": "Elementarkunde",
+   "x": 794.5,
+   "y": 305.0,
+   "stats": {
+    "elem_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 % Feuer-, Eis- und Blitzschaden der Faehigkeiten"
+   ]
+  },
+  {
+   "id": "g_elem_2",
+   "kind": "small",
+   "name": "Elementarkunde",
+   "x": 857.0,
+   "y": 329.0,
+   "stats": {
+    "elem_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 % Feuer-, Eis- und Blitzschaden der Faehigkeiten"
+   ]
+  },
+  {
+   "id": "g_elem_3",
+   "kind": "small",
+   "name": "Elementarkunde",
+   "x": 919.6,
+   "y": 353.0,
+   "stats": {
+    "elem_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 % Feuer-, Eis- und Blitzschaden der Faehigkeiten"
+   ]
+  },
+  {
+   "id": "g_exec",
+   "kind": "notable",
+   "name": "Hinrichtung",
+   "x": -986.8,
+   "y": 378.8,
+   "stats": {
+    "execute_pct": 0.25
+   },
+   "area": "fight",
+   "icon": "207",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+25 % Schaden gegen normale Gegner unter 30 % Leben"
+   ]
+  },
+  {
+   "id": "g_focus_1",
+   "kind": "small",
+   "name": "Konzentration",
+   "x": 650.0,
+   "y": 0.0,
+   "stats": {
+    "cdr_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -2 %"
+   ]
+  },
+  {
+   "id": "g_focus_2",
+   "kind": "small",
+   "name": "Konzentration",
+   "x": 717.0,
+   "y": 0.0,
+   "stats": {
+    "cdr_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -2 %"
+   ]
+  },
+  {
+   "id": "g_focus_3",
+   "kind": "small",
+   "name": "Konzentration",
+   "x": 784.0,
+   "y": 0.0,
+   "stats": {
+    "cdr_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -2 %"
+   ]
+  },
+  {
+   "id": "g_glide_1",
+   "kind": "small",
+   "name": "Weite Rolle",
+   "x": -0.0,
+   "y": -1165.0,
+   "stats": {
+    "dodge_pct": 0.05
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 % Ausweichdistanz"
+   ]
+  },
+  {
+   "id": "g_glide_2",
+   "kind": "small",
+   "name": "Weite Rolle",
+   "x": -0.0,
+   "y": -1252.5,
+   "stats": {
+    "dodge_pct": 0.05
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 % Ausweichdistanz"
+   ]
+  },
+  {
+   "id": "g_glide_3",
+   "kind": "small",
+   "name": "Weite Rolle",
+   "x": -0.0,
+   "y": -1340.0,
+   "stats": {
+    "dodge_pct": 0.05
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 % Ausweichdistanz"
+   ]
+  },
+  {
+   "id": "g_guard_1",
+   "kind": "small",
+   "name": "Standhaft",
+   "x": -232.9,
+   "y": 606.8,
+   "stats": {
+    "dr": 0.015
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "1,5 % weniger Schaden (Grenze 60 %)"
+   ]
+  },
+  {
+   "id": "g_guard_2",
+   "kind": "small",
+   "name": "Standhaft",
+   "x": -293.0,
+   "y": 763.2,
+   "stats": {
+    "dr": 0.015
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "1,5 % weniger Schaden (Grenze 60 %)"
+   ]
+  },
+  {
+   "id": "g_guard_3",
+   "kind": "small",
+   "name": "Standhaft",
+   "x": -353.0,
+   "y": 919.6,
+   "stats": {
+    "dr": 0.015
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "1,5 % weniger Schaden (Grenze 60 %)"
+   ]
+  },
+  {
+   "id": "g_haste_1",
+   "kind": "small",
+   "name": "Schnelle Formeln",
+   "x": 851.0,
+   "y": 0.0,
+   "stats": {
+    "cdr_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -2 %"
+   ]
+  },
+  {
+   "id": "g_haste_2",
+   "kind": "small",
+   "name": "Schnelle Formeln",
+   "x": 918.0,
+   "y": 0.0,
+   "stats": {
+    "cdr_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -2 %"
+   ]
+  },
+  {
+   "id": "g_haste_3",
+   "kind": "small",
+   "name": "Schnelle Formeln",
+   "x": 985.0,
+   "y": 0.0,
+   "stats": {
+    "cdr_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -2 %"
+   ]
+  },
+  {
+   "id": "g_heart_1",
+   "kind": "small",
+   "name": "Grosses Herz",
+   "x": 305.0,
+   "y": 794.5,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_heart_2",
+   "kind": "small",
+   "name": "Grosses Herz",
+   "x": 329.0,
+   "y": 857.0,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_heart_3",
+   "kind": "small",
+   "name": "Grosses Herz",
+   "x": 353.0,
+   "y": 919.6,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_hide_1",
+   "kind": "small",
+   "name": "Schutzhaut",
+   "x": 79.2,
+   "y": 645.2,
+   "stats": {
+    "armor": 0.4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,4 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "g_hide_2",
+   "kind": "small",
+   "name": "Schutzhaut",
+   "x": 87.4,
+   "y": 711.7,
+   "stats": {
+    "armor": 0.4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,4 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "g_hide_3",
+   "kind": "small",
+   "name": "Schutzhaut",
+   "x": 95.5,
+   "y": 778.2,
+   "stats": {
+    "armor": 0.4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,4 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "g_land_1",
+   "kind": "small",
+   "name": "Sichere Landung",
+   "x": 353.0,
+   "y": -919.6,
+   "stats": {
+    "land_pct": 0.08,
+    "jump_pct": 0.04
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Erholung nach Landung und Rolle 8 % kuerzer",
+    "+4 % Sprungweite"
+   ]
+  },
+  {
+   "id": "g_last",
+   "kind": "notable",
+   "name": "Ueberlebenswille",
+   "x": 378.8,
+   "y": 986.8,
+   "stats": {
+    "last_stand": 1
+   },
+   "area": "survive",
+   "icon": "205",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Einmal je Lauf laesst dich ein toedlicher Treffer mit 1 Leben zurueck, danach 1,5 s unverwundbar"
+   ]
+  },
+  {
+   "id": "g_leap_1",
+   "kind": "small",
+   "name": "Weiter Sprung",
+   "x": 79.2,
+   "y": -645.2,
+   "stats": {
+    "jump_pct": 0.06,
+    "land_pct": 0.08
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 % Sprungweite",
+    "Erholung nach Landung und Rolle 8 % kuerzer"
+   ]
+  },
+  {
+   "id": "g_leap_2",
+   "kind": "small",
+   "name": "Weiter Sprung",
+   "x": 87.4,
+   "y": -711.7,
+   "stats": {
+    "jump_pct": 0.06,
+    "land_pct": 0.08
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 % Sprungweite",
+    "Erholung nach Landung und Rolle 8 % kuerzer"
+   ]
+  },
+  {
+   "id": "g_leap_3",
+   "kind": "small",
+   "name": "Weiter Sprung",
+   "x": 95.5,
+   "y": -778.2,
+   "stats": {
+    "jump_pct": 0.06,
+    "land_pct": 0.08
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 % Sprungweite",
+    "Erholung nach Landung und Rolle 8 % kuerzer"
+   ]
+  },
+  {
+   "id": "g_luck_1",
+   "kind": "small",
+   "name": "Glueckstreffer",
+   "x": -606.8,
+   "y": -232.9,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "g_luck_2",
+   "kind": "small",
+   "name": "Glueckstreffer",
+   "x": -669.4,
+   "y": -256.9,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "g_luck_3",
+   "kind": "small",
+   "name": "Glueckstreffer",
+   "x": -731.9,
+   "y": -281.0,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "g_magnet_1",
+   "kind": "small",
+   "name": "Sog",
+   "x": 281.0,
+   "y": -731.9,
+   "stats": {
+    "pickup": 14
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+14 Sammelradius"
+   ]
+  },
+  {
+   "id": "g_magnet_2",
+   "kind": "small",
+   "name": "Sog",
+   "x": 305.0,
+   "y": -794.5,
+   "stats": {
+    "pickup": 14
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+14 Sammelradius"
+   ]
+  },
+  {
+   "id": "g_magnet_3",
+   "kind": "small",
+   "name": "Sog",
+   "x": 329.0,
+   "y": -857.0,
+   "stats": {
+    "pickup": 14
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+14 Sammelradius"
+   ]
+  },
+  {
+   "id": "g_mend_1",
+   "kind": "small",
+   "name": "Lebenskraft",
+   "x": -79.2,
+   "y": 645.2,
+   "stats": {
+    "regen": 0.15
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,15 Leben pro Sekunde"
+   ]
+  },
+  {
+   "id": "g_mend_2",
+   "kind": "small",
+   "name": "Lebenskraft",
+   "x": -89.4,
+   "y": 728.3,
+   "stats": {
+    "regen": 0.15
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,15 Leben pro Sekunde"
+   ]
+  },
+  {
+   "id": "g_roll_1",
+   "kind": "small",
+   "name": "Gewandte Rolle",
+   "x": 103.7,
+   "y": -844.7,
+   "stats": {
+    "dodge_pct": 0.06
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 % Ausweichdistanz"
+   ]
+  },
+  {
+   "id": "g_roll_2",
+   "kind": "small",
+   "name": "Gewandte Rolle",
+   "x": 111.9,
+   "y": -911.2,
+   "stats": {
+    "dodge_pct": 0.06
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 % Ausweichdistanz"
+   ]
+  },
+  {
+   "id": "g_roll_3",
+   "kind": "small",
+   "name": "Gewandte Rolle",
+   "x": 120.0,
+   "y": -977.7,
+   "stats": {
+    "dodge_pct": 0.06
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 % Ausweichdistanz"
+   ]
+  },
+  {
+   "id": "g_rush",
+   "kind": "notable",
+   "name": "Windschritt",
+   "x": -378.8,
+   "y": -986.8,
+   "stats": {
+    "rush_pct": 0.25
+   },
+   "area": "move",
+   "icon": "203",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Nach einer Ausweichrolle 2 s lang +25 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "g_scav_1",
+   "kind": "small",
+   "name": "Sammlerblick",
+   "x": 232.9,
+   "y": -606.8,
+   "stats": {
+    "pickup": 12
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+12 Sammelradius"
+   ]
+  },
+  {
+   "id": "g_scav_2",
+   "kind": "small",
+   "name": "Sammlerblick",
+   "x": 256.9,
+   "y": -669.4,
+   "stats": {
+    "pickup": 12
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+12 Sammelradius"
+   ]
+  },
+  {
+   "id": "g_spell2_1",
+   "kind": "small",
+   "name": "Entfesselte Magie",
+   "x": 794.5,
+   "y": -305.0,
+   "stats": {
+    "spell_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +5 % Schaden"
+   ]
+  },
+  {
+   "id": "g_spell2_2",
+   "kind": "small",
+   "name": "Entfesselte Magie",
+   "x": 857.0,
+   "y": -329.0,
+   "stats": {
+    "spell_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +5 % Schaden"
+   ]
+  },
+  {
+   "id": "g_spell2_3",
+   "kind": "small",
+   "name": "Entfesselte Magie",
+   "x": 919.6,
+   "y": -353.0,
+   "stats": {
+    "spell_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +5 % Schaden"
+   ]
+  },
+  {
+   "id": "g_spell_1",
+   "kind": "small",
+   "name": "Zauberkraft",
+   "x": 606.8,
+   "y": -232.9,
+   "stats": {
+    "spell_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +4 % Schaden"
+   ]
+  },
+  {
+   "id": "g_spell_2",
+   "kind": "small",
+   "name": "Zauberkraft",
+   "x": 669.4,
+   "y": -256.9,
+   "stats": {
+    "spell_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +4 % Schaden"
+   ]
+  },
+  {
+   "id": "g_spell_3",
+   "kind": "small",
+   "name": "Zauberkraft",
+   "x": 731.9,
+   "y": -281.0,
+   "stats": {
+    "spell_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +4 % Schaden"
+   ]
+  },
+  {
+   "id": "g_stride_1",
+   "kind": "small",
+   "name": "Leichtfuessig",
+   "x": -232.9,
+   "y": -606.8,
+   "stats": {
+    "move_pct": 0.03
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "g_stride_2",
+   "kind": "small",
+   "name": "Leichtfuessig",
+   "x": -256.9,
+   "y": -669.4,
+   "stats": {
+    "move_pct": 0.03
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "g_stride_3",
+   "kind": "small",
+   "name": "Leichtfuessig",
+   "x": -281.0,
+   "y": -731.9,
+   "stats": {
+    "move_pct": 0.03
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "g_surge",
+   "kind": "notable",
+   "name": "Machtfluss",
+   "x": 986.8,
+   "y": -378.8,
+   "stats": {
+    "flow_pct": 0.2
+   },
+   "area": "magic",
+   "icon": "211",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Ab 80 % Leben: Faehigkeiten +20 % Schaden"
+   ]
+  },
+  {
+   "id": "g_swift_1",
+   "kind": "small",
+   "name": "Schnelle Beine",
+   "x": -305.0,
+   "y": -794.5,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "g_swift_2",
+   "kind": "small",
+   "name": "Schnelle Beine",
+   "x": -329.0,
+   "y": -857.0,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "g_swift_3",
+   "kind": "small",
+   "name": "Schnelle Beine",
+   "x": -353.0,
+   "y": -919.6,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "g_tempo2_1",
+   "kind": "small",
+   "name": "Wirbelnde Hand",
+   "x": -851.0,
+   "y": 0.0,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "g_tempo2_2",
+   "kind": "small",
+   "name": "Wirbelnde Hand",
+   "x": -918.0,
+   "y": 0.0,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "g_tempo2_3",
+   "kind": "small",
+   "name": "Wirbelnde Hand",
+   "x": -985.0,
+   "y": 0.0,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "g_tempo_1",
+   "kind": "small",
+   "name": "Schnelle Hand",
+   "x": -650.0,
+   "y": 0.0,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "g_tempo_2",
+   "kind": "small",
+   "name": "Schnelle Hand",
+   "x": -717.0,
+   "y": 0.0,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "g_tempo_3",
+   "kind": "small",
+   "name": "Schnelle Hand",
+   "x": -784.0,
+   "y": 0.0,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "g_titan_1",
+   "kind": "small",
+   "name": "Titanenkraft",
+   "x": 0.0,
+   "y": 1165.0,
+   "stats": {
+    "max_hp": 12
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+12 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_titan_2",
+   "kind": "small",
+   "name": "Titanenkraft",
+   "x": 0.0,
+   "y": 1252.5,
+   "stats": {
+    "max_hp": 12
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+12 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_titan_3",
+   "kind": "small",
+   "name": "Titanenkraft",
+   "x": 0.0,
+   "y": 1340.0,
+   "stats": {
+    "max_hp": 12
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+12 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_vigor_1",
+   "kind": "small",
+   "name": "Zaehigkeit",
+   "x": 232.9,
+   "y": 606.8,
+   "stats": {
+    "max_hp": 6
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_vigor_2",
+   "kind": "small",
+   "name": "Zaehigkeit",
+   "x": 256.9,
+   "y": 669.4,
+   "stats": {
+    "max_hp": 6
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_vigor_3",
+   "kind": "small",
+   "name": "Zaehigkeit",
+   "x": 281.0,
+   "y": 731.9,
+   "stats": {
+    "max_hp": 6
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+6 maximales Leben"
+   ]
+  },
+  {
+   "id": "g_wall_1",
+   "kind": "small",
+   "name": "Bollwerk",
+   "x": 103.7,
+   "y": 844.7,
+   "stats": {
+    "armor": 0.5
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,5 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "g_wall_2",
+   "kind": "small",
+   "name": "Bollwerk",
+   "x": 111.9,
+   "y": 911.2,
+   "stats": {
+    "armor": 0.5
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,5 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "g_wall_3",
+   "kind": "small",
+   "name": "Bollwerk",
+   "x": 120.0,
+   "y": 977.7,
+   "stats": {
+    "armor": 0.5
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+0,5 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "g_warbreath",
+   "kind": "notable",
+   "name": "Kriegeratem",
+   "x": -128.8,
+   "y": 1049.1,
+   "stats": {
+    "war_breath": 1
+   },
+   "area": "survive",
+   "icon": "213",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Jeder Abschluss der Waffe heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)"
+   ]
+  },
+  {
+   "id": "g_wide_1",
+   "kind": "small",
+   "name": "Weite Wirkung",
+   "x": 606.8,
+   "y": 232.9,
+   "stats": {
+    "area_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "g_wide_2",
+   "kind": "small",
+   "name": "Weite Wirkung",
+   "x": 669.4,
+   "y": 256.9,
+   "stats": {
+    "area_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "g_wide_3",
+   "kind": "small",
+   "name": "Weite Wirkung",
+   "x": 731.9,
+   "y": 281.0,
+   "stats": {
+    "area_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "g_wind_1",
+   "kind": "small",
+   "name": "Rueckenwind",
+   "x": -103.7,
+   "y": -844.7,
+   "stats": {
+    "dodge_cd": 0.08
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Ausweichrolle 0,08 s frueher bereit"
+   ]
+  },
+  {
+   "id": "g_wind_2",
+   "kind": "small",
+   "name": "Rueckenwind",
+   "x": -111.9,
+   "y": -911.2,
+   "stats": {
+    "dodge_cd": 0.08
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Ausweichrolle 0,08 s frueher bereit"
+   ]
+  },
+  {
+   "id": "g_wind_3",
+   "kind": "small",
+   "name": "Rueckenwind",
+   "x": -120.0,
+   "y": -977.7,
+   "stats": {
+    "dodge_cd": 0.08
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Ausweichrolle 0,08 s frueher bereit"
+   ]
+  },
+  {
+   "id": "gate_0",
+   "kind": "small",
+   "name": "Wegkreuz der Formeln",
+   "x": 560.0,
+   "y": 0.0,
+   "stats": {
+    "spell_pct": 0.03
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +3 % Schaden"
+   ]
+  },
+  {
+   "id": "gate_135",
+   "kind": "small",
+   "name": "Kreuzung",
+   "x": -396.0,
+   "y": 396.0,
+   "stats": {
+    "max_hp": 4,
+    "hit_pct": 0.02
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben",
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "gate_180",
+   "kind": "small",
+   "name": "Wegkreuz der Klinge",
+   "x": -560.0,
+   "y": 0.0,
+   "stats": {
+    "hit_pct": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +3 % Schaden"
+   ]
+  },
+  {
+   "id": "gate_225",
+   "kind": "small",
+   "name": "Kreuzung",
+   "x": -396.0,
+   "y": -396.0,
+   "stats": {
+    "hit_pct": 0.02,
+    "move_pct": 0.015
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden",
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "gate_270",
+   "kind": "small",
+   "name": "Wegkreuz des Windes",
+   "x": -0.0,
+   "y": -560.0,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "gate_315",
+   "kind": "small",
+   "name": "Kreuzung",
+   "x": 396.0,
+   "y": -396.0,
+   "stats": {
+    "move_pct": 0.015,
+    "spell_pct": 0.02
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo",
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "gate_45",
+   "kind": "small",
+   "name": "Kreuzung",
+   "x": 396.0,
+   "y": 396.0,
+   "stats": {
+    "spell_pct": 0.02,
+    "max_hp": 4
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden",
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "gate_90",
+   "kind": "small",
+   "name": "Wegkreuz des Lebens",
+   "x": 0.0,
+   "y": 560.0,
+   "stats": {
+    "max_hp": 5
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 maximales Leben"
+   ]
+  },
+  {
+   "id": "k_crit_1",
+   "kind": "small",
+   "name": "Schwachstelle",
+   "x": -417.8,
+   "y": -497.9,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "k_crit_2",
+   "kind": "small",
+   "name": "Schwachstelle",
+   "x": -460.9,
+   "y": -549.3,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "k_crit_3",
+   "kind": "small",
+   "name": "Schwachstelle",
+   "x": -503.9,
+   "y": -600.6,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "k_edge2_1",
+   "kind": "small",
+   "name": "Meisterschliff",
+   "x": -497.9,
+   "y": -417.8,
+   "stats": {
+    "sword_dmg_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +5 % Schaden"
+   ]
+  },
+  {
+   "id": "k_edge2_2",
+   "kind": "small",
+   "name": "Meisterschliff",
+   "x": -549.3,
+   "y": -460.9,
+   "stats": {
+    "sword_dmg_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +5 % Schaden"
+   ]
+  },
+  {
+   "id": "k_edge2_3",
+   "kind": "small",
+   "name": "Meisterschliff",
+   "x": -600.6,
+   "y": -503.9,
+   "stats": {
+    "sword_dmg_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +5 % Schaden"
+   ]
+  },
+  {
+   "id": "k_edge_1",
+   "kind": "small",
+   "name": "Geschliffene Klinge",
+   "x": -236.9,
+   "y": -236.9,
+   "stats": {
+    "sword_dmg_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Schaden"
+   ]
+  },
+  {
+   "id": "k_edge_2",
+   "kind": "small",
+   "name": "Geschliffene Klinge",
+   "x": -286.4,
+   "y": -286.4,
+   "stats": {
+    "sword_dmg_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Schaden"
+   ]
+  },
+  {
+   "id": "k_edge_3",
+   "kind": "small",
+   "name": "Geschliffene Klinge",
+   "x": -335.9,
+   "y": -335.9,
+   "stats": {
+    "sword_dmg_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Schaden"
+   ]
+  },
+  {
+   "id": "k_far_1",
+   "kind": "small",
+   "name": "Mondbogen",
+   "x": -737.0,
+   "y": -425.5,
+   "stats": {
+    "sword_reach_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +5 % Reichweite"
+   ]
+  },
+  {
+   "id": "k_far_2",
+   "kind": "small",
+   "name": "Mondbogen",
+   "x": -795.0,
+   "y": -459.0,
+   "stats": {
+    "sword_reach_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +5 % Reichweite"
+   ]
+  },
+  {
+   "id": "k_far_3",
+   "kind": "small",
+   "name": "Mondbogen",
+   "x": -853.0,
+   "y": -492.5,
+   "stats": {
+    "sword_reach_pct": 0.05
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +5 % Reichweite"
+   ]
+  },
+  {
+   "id": "k_fast_1",
+   "kind": "small",
+   "name": "Schlagfolge",
+   "x": -547.0,
+   "y": -651.9,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "k_fast_2",
+   "kind": "small",
+   "name": "Schlagfolge",
+   "x": -590.1,
+   "y": -703.2,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "k_fast_3",
+   "kind": "small",
+   "name": "Schlagfolge",
+   "x": -633.1,
+   "y": -754.6,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "k_guard_1",
+   "kind": "small",
+   "name": "Kampfhaerte",
+   "x": -325.0,
+   "y": -562.9,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "k_guard_2",
+   "kind": "small",
+   "name": "Kampfhaerte",
+   "x": -366.9,
+   "y": -635.4,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "k_guard_3",
+   "kind": "small",
+   "name": "Kampfhaerte",
+   "x": -408.8,
+   "y": -708.0,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "k_master_1",
+   "kind": "small",
+   "name": "Meisterschaft",
+   "x": -651.9,
+   "y": -547.0,
+   "stats": {
+    "sword_dmg_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Schaden"
+   ]
+  },
+  {
+   "id": "k_master_2",
+   "kind": "small",
+   "name": "Meisterschaft",
+   "x": -703.2,
+   "y": -590.1,
+   "stats": {
+    "sword_dmg_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Schaden"
+   ]
+  },
+  {
+   "id": "k_master_3",
+   "kind": "small",
+   "name": "Meisterschaft",
+   "x": -754.6,
+   "y": -633.1,
+   "stats": {
+    "sword_dmg_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Schaden"
+   ]
+  },
+  {
+   "id": "k_reach_1",
+   "kind": "small",
+   "name": "Langer Arm",
+   "x": -562.9,
+   "y": -325.0,
+   "stats": {
+    "sword_reach_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Reichweite"
+   ]
+  },
+  {
+   "id": "k_reach_2",
+   "kind": "small",
+   "name": "Langer Arm",
+   "x": -620.9,
+   "y": -358.5,
+   "stats": {
+    "sword_reach_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Reichweite"
+   ]
+  },
+  {
+   "id": "k_reach_3",
+   "kind": "small",
+   "name": "Langer Arm",
+   "x": -679.0,
+   "y": -392.0,
+   "stats": {
+    "sword_reach_pct": 0.06
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +6 % Reichweite"
+   ]
+  },
+  {
+   "id": "k_rhythm_1",
+   "kind": "small",
+   "name": "Fliessender Schritt",
+   "x": -274.1,
+   "y": -192.6,
+   "stats": {
+    "haste": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+4 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "k_rhythm_2",
+   "kind": "small",
+   "name": "Fliessender Schritt",
+   "x": -371.3,
+   "y": -161.8,
+   "stats": {
+    "haste": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+4 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "k_rhythm_3",
+   "kind": "small",
+   "name": "Fliessender Schritt",
+   "x": -464.6,
+   "y": -98.8,
+   "stats": {
+    "haste": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+4 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "k_stance_1",
+   "kind": "small",
+   "name": "Ruhige Mitte",
+   "x": -450.6,
+   "y": -780.5,
+   "stats": {
+    "armor": 0.5
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+0,5 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "k_stance_2",
+   "kind": "small",
+   "name": "Ruhige Mitte",
+   "x": -492.5,
+   "y": -853.0,
+   "stats": {
+    "armor": 0.5
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+0,5 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "k_step_1",
+   "kind": "small",
+   "name": "Kampfschritt",
+   "x": -192.6,
+   "y": -274.1,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "k_step_2",
+   "kind": "small",
+   "name": "Kampfschritt",
+   "x": -161.8,
+   "y": -371.3,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "k_step_3",
+   "kind": "small",
+   "name": "Kampfschritt",
+   "x": -98.8,
+   "y": -464.6,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "move",
+   "icon": "",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "m_crit_1",
+   "kind": "small",
+   "name": "Schwachstelle",
+   "x": 601.7,
+   "y": 601.7,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "m_crit_2",
+   "kind": "small",
+   "name": "Schwachstelle",
+   "x": 649.1,
+   "y": 649.1,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "m_crit_3",
+   "kind": "small",
+   "name": "Schwachstelle",
+   "x": 696.5,
+   "y": 696.5,
+   "stats": {
+    "crit": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+2 % kritische Trefferchance"
+   ]
+  },
+  {
+   "id": "m_edge2_1",
+   "kind": "small",
+   "name": "Sternenmacht",
+   "x": 519.1,
+   "y": 391.2,
+   "stats": {
+    "mage_dmg_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Stabzauber der Arkanistin +5 % Schaden"
+   ]
+  },
+  {
+   "id": "m_edge2_2",
+   "kind": "small",
+   "name": "Sternenmacht",
+   "x": 572.6,
+   "y": 431.5,
+   "stats": {
+    "mage_dmg_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Stabzauber der Arkanistin +5 % Schaden"
+   ]
+  },
+  {
+   "id": "m_edge2_3",
+   "kind": "small",
+   "name": "Sternenmacht",
+   "x": 626.1,
+   "y": 471.8,
+   "stats": {
+    "mage_dmg_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Stabzauber der Arkanistin +5 % Schaden"
+   ]
+  },
+  {
+   "id": "m_elem_1",
+   "kind": "small",
+   "name": "Elementarfokus",
+   "x": 459.6,
+   "y": 459.6,
+   "stats": {
+    "elem_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+5 % Feuer-, Eis- und Blitzschaden der Faehigkeiten"
+   ]
+  },
+  {
+   "id": "m_elem_2",
+   "kind": "small",
+   "name": "Elementarfokus",
+   "x": 507.0,
+   "y": 507.0,
+   "stats": {
+    "elem_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+5 % Feuer-, Eis- und Blitzschaden der Faehigkeiten"
+   ]
+  },
+  {
+   "id": "m_elem_3",
+   "kind": "small",
+   "name": "Elementarfokus",
+   "x": 554.4,
+   "y": 554.4,
+   "stats": {
+    "elem_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+5 % Feuer-, Eis- und Blitzschaden der Faehigkeiten"
+   ]
+  },
+  {
+   "id": "m_far_1",
+   "kind": "small",
+   "name": "Sternenweite",
+   "x": 744.3,
+   "y": 412.6,
+   "stats": {
+    "area_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+4 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "m_far_2",
+   "kind": "small",
+   "name": "Sternenweite",
+   "x": 802.9,
+   "y": 445.1,
+   "stats": {
+    "area_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+4 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "m_far_3",
+   "kind": "small",
+   "name": "Sternenweite",
+   "x": 861.5,
+   "y": 477.5,
+   "stats": {
+    "area_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+4 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "m_fast_1",
+   "kind": "small",
+   "name": "Schlagfolge",
+   "x": 315.1,
+   "y": 568.5,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "m_fast_2",
+   "kind": "small",
+   "name": "Schlagfolge",
+   "x": 396.3,
+   "y": 715.0,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "m_fast_3",
+   "kind": "small",
+   "name": "Schlagfolge",
+   "x": 477.5,
+   "y": 861.5,
+   "stats": {
+    "haste": 0.03
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+3 % Angriffstempo der Waffe"
+   ]
+  },
+  {
+   "id": "m_flow_cd_1",
+   "kind": "small",
+   "name": "Zauberfluss",
+   "x": 274.1,
+   "y": 192.6,
+   "stats": {
+    "cdr_pct": 0.03
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -3 %"
+   ]
+  },
+  {
+   "id": "m_flow_cd_2",
+   "kind": "small",
+   "name": "Zauberfluss",
+   "x": 371.3,
+   "y": 161.8,
+   "stats": {
+    "cdr_pct": 0.03
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -3 %"
+   ]
+  },
+  {
+   "id": "m_flow_cd_3",
+   "kind": "small",
+   "name": "Zauberfluss",
+   "x": 464.6,
+   "y": 98.8,
+   "stats": {
+    "cdr_pct": 0.03
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -3 %"
+   ]
+  },
+  {
+   "id": "m_glyph_1",
+   "kind": "small",
+   "name": "Weite Glyphen",
+   "x": 568.5,
+   "y": 315.1,
+   "stats": {
+    "area_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+5 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "m_glyph_2",
+   "kind": "small",
+   "name": "Weite Glyphen",
+   "x": 627.1,
+   "y": 347.6,
+   "stats": {
+    "area_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+5 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "m_glyph_3",
+   "kind": "small",
+   "name": "Weite Glyphen",
+   "x": 685.7,
+   "y": 380.1,
+   "stats": {
+    "area_pct": 0.05
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+5 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "m_guard_1",
+   "kind": "small",
+   "name": "Kampfhaerte",
+   "x": 391.2,
+   "y": 519.1,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "m_guard_2",
+   "kind": "small",
+   "name": "Kampfhaerte",
+   "x": 431.5,
+   "y": 572.6,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "m_guard_3",
+   "kind": "small",
+   "name": "Kampfhaerte",
+   "x": 471.8,
+   "y": 626.1,
+   "stats": {
+    "max_hp": 8
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+8 maximales Leben"
+   ]
+  },
+  {
+   "id": "m_master_1",
+   "kind": "small",
+   "name": "Meisterschaft",
+   "x": 679.6,
+   "y": 512.1,
+   "stats": {
+    "mage_dmg_pct": 0.06
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Stabzauber der Arkanistin +6 % Schaden"
+   ]
+  },
+  {
+   "id": "m_master_2",
+   "kind": "small",
+   "name": "Meisterschaft",
+   "x": 733.1,
+   "y": 552.5,
+   "stats": {
+    "mage_dmg_pct": 0.06
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Stabzauber der Arkanistin +6 % Schaden"
+   ]
+  },
+  {
+   "id": "m_master_3",
+   "kind": "small",
+   "name": "Meisterschaft",
+   "x": 786.7,
+   "y": 592.8,
+   "stats": {
+    "mage_dmg_pct": 0.06
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Stabzauber der Arkanistin +6 % Schaden"
+   ]
+  },
+  {
+   "id": "m_power_1",
+   "kind": "small",
+   "name": "Arkane Macht",
+   "x": 236.9,
+   "y": 236.9,
+   "stats": {
+    "power": 1
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+1 Power (Waffe und Faehigkeiten)"
+   ]
+  },
+  {
+   "id": "m_power_2",
+   "kind": "small",
+   "name": "Arkane Macht",
+   "x": 286.4,
+   "y": 286.4,
+   "stats": {
+    "power": 1
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+1 Power (Waffe und Faehigkeiten)"
+   ]
+  },
+  {
+   "id": "m_power_3",
+   "kind": "small",
+   "name": "Arkane Macht",
+   "x": 335.9,
+   "y": 335.9,
+   "stats": {
+    "power": 1
+   },
+   "area": "magic",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+1 Power (Waffe und Faehigkeiten)"
+   ]
+  },
+  {
+   "id": "m_step_1",
+   "kind": "small",
+   "name": "Kampfschritt",
+   "x": 512.1,
+   "y": 679.6,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "m_step_2",
+   "kind": "small",
+   "name": "Kampfschritt",
+   "x": 552.5,
+   "y": 733.1,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "m_step_3",
+   "kind": "small",
+   "name": "Kampfschritt",
+   "x": 592.8,
+   "y": 786.7,
+   "stats": {
+    "move_pct": 0.02
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "m_ward_1",
+   "kind": "small",
+   "name": "Arkaner Schild",
+   "x": 192.6,
+   "y": 274.1,
+   "stats": {
+    "dr": 0.04
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "4 % weniger Schaden (Grenze 60 %)"
+   ]
+  },
+  {
+   "id": "m_ward_2",
+   "kind": "small",
+   "name": "Arkaner Schild",
+   "x": 98.8,
+   "y": 464.6,
+   "stats": {
+    "dr": 0.04
+   },
+   "area": "survive",
+   "icon": "",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "4 % weniger Schaden (Grenze 60 %)"
+   ]
+  },
+  {
+   "id": "n_blade_master",
+   "kind": "notable",
+   "name": "Klingenmeisterin",
+   "x": -770.7,
+   "y": -770.7,
+   "stats": {
+    "sword_dmg_pct": 0.1,
+    "sword_reach_pct": 0.08
+   },
+   "area": "fight",
+   "icon": "k_flow",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Hiebe der Samurai +10 % Schaden",
+    "Hiebe der Samurai +8 % Reichweite"
+   ]
+  },
+  {
+   "id": "n_chain",
+   "kind": "notable",
+   "name": "Kettenreaktion",
+   "x": 986.8,
+   "y": 378.8,
+   "stats": {
+    "rx_pct": 0.25
+   },
+   "area": "magic",
+   "icon": "218",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Reaktionen +25 % Schaden"
+   ]
+  },
+  {
+   "id": "n_cold_eye",
+   "kind": "notable",
+   "name": "Kalter Blick",
+   "x": -986.8,
+   "y": -378.8,
+   "stats": {
+    "crit": 0.05,
+    "critdmg_pct": 0.25
+   },
+   "area": "fight",
+   "icon": "207",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 % kritische Trefferchance",
+    "Kritische Treffer +25 % Schaden"
+   ]
+  },
+  {
+   "id": "n_echo",
+   "kind": "notable",
+   "name": "Klingenecho",
+   "x": -1090.0,
+   "y": 0.0,
+   "stats": {
+    "finish_pct": 0.25
+   },
+   "area": "fight",
+   "icon": "202",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abschluesse der Waffe (Hiebe und Zauber 3, 6, 9) +25 % Schaden"
+   ]
+  },
+  {
+   "id": "n_echo_field",
+   "kind": "notable",
+   "name": "Nachhall",
+   "x": 1090.0,
+   "y": 0.0,
+   "stats": {
+    "dur_pct": 0.2,
+    "area_pct": 0.06
+   },
+   "area": "magic",
+   "icon": "209",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Felder der Faehigkeiten halten 20 % laenger",
+    "+6 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "n_fight_key_1",
+   "kind": "small",
+   "name": "Pfad der Klinge",
+   "x": -1165.0,
+   "y": 0.0,
+   "stats": {
+    "hit_pct": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +4 % Schaden"
+   ]
+  },
+  {
+   "id": "n_fight_key_2",
+   "kind": "small",
+   "name": "Pfad der Klinge",
+   "x": -1340.0,
+   "y": 0.0,
+   "stats": {
+    "hit_pct": 0.04
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +4 % Schaden"
+   ]
+  },
+  {
+   "id": "n_harvest",
+   "kind": "notable",
+   "name": "Weite Ernte",
+   "x": 378.8,
+   "y": -986.8,
+   "stats": {
+    "pickup": 40,
+    "move_pct": 0.05
+   },
+   "area": "move",
+   "icon": "216",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+40 Sammelradius",
+    "+5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "n_iron_path_1",
+   "kind": "small",
+   "name": "Weg des Eisens",
+   "x": -459.6,
+   "y": 459.6,
+   "stats": {
+    "max_hp": 5,
+    "hit_pct": 0.02
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 maximales Leben",
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "n_iron_path_2",
+   "kind": "small",
+   "name": "Weg des Eisens",
+   "x": -556.8,
+   "y": 556.8,
+   "stats": {
+    "max_hp": 5,
+    "hit_pct": 0.02
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 maximales Leben",
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "n_iron_path_3",
+   "kind": "small",
+   "name": "Weg des Eisens",
+   "x": -654.1,
+   "y": 654.1,
+   "stats": {
+    "max_hp": 5,
+    "hit_pct": 0.02
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+5 maximales Leben",
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "n_iron_will",
+   "kind": "notable",
+   "name": "Eisenwille",
+   "x": -770.7,
+   "y": 770.7,
+   "stats": {
+    "max_hp": 20,
+    "armor": 1
+   },
+   "area": "survive",
+   "icon": "214",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+20 maximales Leben",
+    "+1 Ruestung (Abzug je Treffer)"
+   ]
+  },
+  {
+   "id": "n_iron_will_key_1",
+   "kind": "small",
+   "name": "Schwelle",
+   "x": -834.4,
+   "y": 834.4,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "n_iron_will_key_2",
+   "kind": "small",
+   "name": "Schwelle",
+   "x": -940.5,
+   "y": 940.5,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "n_magic_key_1",
+   "kind": "small",
+   "name": "Pfad der Formeln",
+   "x": 1165.0,
+   "y": 0.0,
+   "stats": {
+    "spell_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +4 % Schaden"
+   ]
+  },
+  {
+   "id": "n_magic_key_2",
+   "kind": "small",
+   "name": "Pfad der Formeln",
+   "x": 1340.0,
+   "y": 0.0,
+   "stats": {
+    "spell_pct": 0.04
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +4 % Schaden"
+   ]
+  },
+  {
+   "id": "n_second_skin",
+   "kind": "notable",
+   "name": "Zweite Haut",
+   "x": 0.0,
+   "y": 1090.0,
+   "stats": {
+    "after_hit_dr": 0.25
+   },
+   "area": "survive",
+   "icon": "214",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Nach einem Treffer 2 s lang 25 % weniger Schaden"
+   ]
+  },
+  {
+   "id": "n_shadow_step",
+   "kind": "notable",
+   "name": "Schattenschritt",
+   "x": -0.0,
+   "y": -1090.0,
+   "stats": {
+    "roll_strike": 0.4
+   },
+   "area": "move",
+   "icon": "204",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Nach einer Ausweichrolle trifft der naechste Waffenhieb mit +40 % Schaden (2 s)"
+   ]
+  },
+  {
+   "id": "n_star_master",
+   "kind": "notable",
+   "name": "Sternenmeisterin",
+   "x": 770.7,
+   "y": 770.7,
+   "stats": {
+    "mage_dmg_pct": 0.1,
+    "area_pct": 0.06
+   },
+   "area": "magic",
+   "icon": "m_flow",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Stabzauber der Arkanistin +10 % Schaden",
+    "+6 % Wirkflaeche"
+   ]
+  },
+  {
+   "id": "n_victory",
+   "kind": "notable",
+   "name": "Siegeszug",
+   "x": 128.8,
+   "y": 1049.1,
+   "stats": {
+    "kill_heal": 0.04
+   },
+   "area": "survive",
+   "icon": "215",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Jeder 25. besiegte Gegner heilt 4 % deines Lebens"
+   ]
+  },
+  {
+   "id": "n_whisper",
+   "kind": "notable",
+   "name": "Windgefluester",
+   "x": 770.7,
+   "y": -770.7,
+   "stats": {
+    "cdr_pct": 0.05,
+    "move_pct": 0.04
+   },
+   "area": "move",
+   "icon": "210",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Abklingzeiten der Faehigkeiten -5 %",
+    "+4 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "n_whisper_key_1",
+   "kind": "small",
+   "name": "Schwelle",
+   "x": 834.4,
+   "y": -834.4,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "n_whisper_key_2",
+   "kind": "small",
+   "name": "Schwelle",
+   "x": 940.5,
+   "y": -940.5,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "n_wind_path_1",
+   "kind": "small",
+   "name": "Weg der Brise",
+   "x": 459.6,
+   "y": -459.6,
+   "stats": {
+    "move_pct": 0.02,
+    "cdr_pct": 0.01
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo",
+    "Abklingzeiten der Faehigkeiten -1 %"
+   ]
+  },
+  {
+   "id": "n_wind_path_2",
+   "kind": "small",
+   "name": "Weg der Brise",
+   "x": 556.8,
+   "y": -556.8,
+   "stats": {
+    "move_pct": 0.02,
+    "cdr_pct": 0.01
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo",
+    "Abklingzeiten der Faehigkeiten -1 %"
+   ]
+  },
+  {
+   "id": "n_wind_path_3",
+   "kind": "small",
+   "name": "Weg der Brise",
+   "x": 654.1,
+   "y": -654.1,
+   "stats": {
+    "move_pct": 0.02,
+    "cdr_pct": 0.01
+   },
+   "area": "",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+2 % Bewegungstempo",
+    "Abklingzeiten der Faehigkeiten -1 %"
+   ]
+  },
+  {
+   "id": "outer_0_1",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 1062.5,
+   "y": 284.7,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_0_2",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 952.6,
+   "y": 550.0,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_135_1",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -952.6,
+   "y": 550.0,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_135_2",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -1062.5,
+   "y": 284.7,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_180_1",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -1062.5,
+   "y": -284.7,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_180_2",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -952.6,
+   "y": -550.0,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_225_1",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": -550.0,
+   "y": -952.6,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "outer_225_2",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": -284.7,
+   "y": -1062.5,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "outer_270_1",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": 284.7,
+   "y": -1062.5,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "outer_270_2",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": 550.0,
+   "y": -952.6,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "outer_315_1",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 952.6,
+   "y": -550.0,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_315_2",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 1062.5,
+   "y": -284.7,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "outer_45_1",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": 550.0,
+   "y": 952.6,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "outer_45_2",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": 284.7,
+   "y": 1062.5,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "outer_90_1",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": -284.7,
+   "y": 1062.5,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "outer_90_2",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": -550.0,
+   "y": 952.6,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "ring_0_1",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 540.9,
+   "y": 144.9,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_0_2",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 485.0,
+   "y": 280.0,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_135_1",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -485.0,
+   "y": 280.0,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_135_2",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -540.9,
+   "y": 144.9,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_180_1",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -540.9,
+   "y": -144.9,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_180_2",
+   "kind": "small",
+   "name": "Weg der Klinge",
+   "x": -485.0,
+   "y": -280.0,
+   "stats": {
+    "hit_pct": 0.02
+   },
+   "area": "fight",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Waffe +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_225_1",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": -280.0,
+   "y": -485.0,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "ring_225_2",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": -144.9,
+   "y": -540.9,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "ring_270_1",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": 144.9,
+   "y": -540.9,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "ring_270_2",
+   "kind": "small",
+   "name": "Weg des Windes",
+   "x": 280.0,
+   "y": -485.0,
+   "stats": {
+    "move_pct": 0.015
+   },
+   "area": "move",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+1,5 % Bewegungstempo"
+   ]
+  },
+  {
+   "id": "ring_315_1",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 485.0,
+   "y": -280.0,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_315_2",
+   "kind": "small",
+   "name": "Weg der Formeln",
+   "x": 540.9,
+   "y": -144.9,
+   "stats": {
+    "spell_pct": 0.02
+   },
+   "area": "magic",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "Faehigkeiten +2 % Schaden"
+   ]
+  },
+  {
+   "id": "ring_45_1",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": 280.0,
+   "y": 485.0,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "ring_45_2",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": 144.9,
+   "y": 540.9,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "ring_90_1",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": -144.9,
+   "y": 540.9,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "ring_90_2",
+   "kind": "small",
+   "name": "Weg des Lebens",
+   "x": -280.0,
+   "y": 485.0,
+   "stats": {
+    "max_hp": 4
+   },
+   "area": "survive",
+   "icon": "",
+   "new": true,
+   "klass": "",
+   "downside": "",
+   "text": [
+    "+4 maximales Leben"
+   ]
+  },
+  {
+   "id": "start_mage",
+   "kind": "start",
+   "name": "Arkanistin",
+   "x": 176.8,
+   "y": 176.8,
+   "stats": {},
+   "area": "",
+   "icon": "m_core",
+   "new": false,
+   "klass": "mage",
+   "downside": "",
+   "text": [
+    "Startpunkt der Arkanistin."
+   ]
+  },
+  {
+   "id": "start_samurai",
+   "kind": "start",
+   "name": "Samurai",
+   "x": -176.8,
+   "y": -176.8,
+   "stats": {},
+   "area": "",
+   "icon": "k_core",
+   "new": false,
+   "klass": "samurai",
+   "downside": "",
+   "text": [
+    "Startpunkt der Samurai."
+   ]
+  },
+  {
+   "id": "x_dancer",
+   "kind": "keystone",
+   "name": "Taenzerin",
+   "x": -0.0,
+   "y": -1420.0,
+   "stats": {
+    "roll_fixed": 0.6,
+    "no_defense": 1
+   },
+   "area": "move",
+   "icon": "204",
+   "new": true,
+   "klass": "",
+   "downside": "Ruestung und Schadensminderung wirken nicht",
+   "text": [
+    "Die Ausweichrolle ist nach 0,6 s wieder bereit",
+    "Ruestung und Schadensminderung wirken nicht"
+   ]
+  },
+  {
+   "id": "x_devotion",
+   "kind": "keystone",
+   "name": "Arkane Hingabe",
+   "x": 1420.0,
+   "y": 0.0,
+   "stats": {
+    "ability_more": 0.25,
+    "weapon_more": -0.4
+   },
+   "area": "magic",
+   "icon": "211",
+   "new": true,
+   "klass": "",
+   "downside": "Waffe -40 % Schaden",
+   "text": [
+    "Faehigkeiten +25 % Schaden",
+    "Waffe -40 % Schaden"
+   ]
+  },
+  {
+   "id": "x_flying",
+   "kind": "keystone",
+   "name": "Fliegende Formeln",
+   "x": 1004.1,
+   "y": -1004.1,
+   "stats": {
+    "cd_speed": 0.3,
+    "heal_less": 0.5
+   },
+   "area": "magic",
+   "icon": "210",
+   "new": true,
+   "klass": "",
+   "downside": "Heilung und Regeneration 50 % schwaecher",
+   "text": [
+    "Abklingzeiten laufen 30 % schneller, auch ueber der Grenze",
+    "Heilung und Regeneration 50 % schwaecher"
+   ]
+  },
+  {
+   "id": "x_fury",
+   "kind": "keystone",
+   "name": "Zerbrechlicher Zorn",
+   "x": -1004.1,
+   "y": 1004.1,
+   "stats": {
+    "dmg_more": 0.3,
+    "hp_more": -0.3
+   },
+   "area": "fight",
+   "icon": "205",
+   "new": true,
+   "klass": "",
+   "downside": "Maximales Leben -30 %",
+   "text": [
+    "Alle Treffer +30 % Schaden",
+    "Maximales Leben -30 %"
+   ]
+  },
+  {
+   "id": "x_oath",
+   "kind": "keystone",
+   "name": "Klingenschwur",
+   "x": -1420.0,
+   "y": 0.0,
+   "stats": {
+    "weapon_more": 0.4,
+    "ability_more": -0.25
+   },
+   "area": "fight",
+   "icon": "202",
+   "new": true,
+   "klass": "",
+   "downside": "Faehigkeiten -25 % Schaden",
+   "text": [
+    "Waffe +40 % Schaden",
+    "Faehigkeiten -25 % Schaden"
+   ]
+  },
+  {
+   "id": "x_stone",
+   "kind": "keystone",
+   "name": "Steinerne Haut",
+   "x": 0.0,
+   "y": 1420.0,
+   "stats": {
+    "more_dr": 0.3,
+    "move_more": -0.15
+   },
+   "area": "survive",
+   "icon": "214",
+   "new": true,
+   "klass": "",
+   "downside": "Bewegungstempo -15 %",
+   "text": [
+    "30 % weniger Schaden durch Treffer, auch ueber der Grenze",
+    "Bewegungstempo -15 %"
+   ]
+  }
+ ],
+ "links": [
+  [
+   "g_arms2_1",
+   "g_arms2_2"
+  ],
+  [
+   "g_arms2_1",
+   "g_arms_3"
+  ],
+  [
+   "g_arms2_2",
+   "g_arms2_3"
+  ],
+  [
+   "g_arms2_3",
+   "g_exec"
+  ],
+  [
+   "g_arms_1",
+   "g_arms_2"
+  ],
+  [
+   "g_arms_1",
+   "gate_180"
+  ],
+  [
+   "g_arms_2",
+   "g_arms_3"
+  ],
+  [
+   "g_arms_3",
+   "g_tempo_3"
+  ],
+  [
+   "g_blood_1",
+   "g_blood_2"
+  ],
+  [
+   "g_blood_1",
+   "g_guard_3"
+  ],
+  [
+   "g_blood_1",
+   "g_hide_3"
+  ],
+  [
+   "g_blood_1",
+   "g_mend_2"
+  ],
+  [
+   "g_blood_2",
+   "g_blood_3"
+  ],
+  [
+   "g_blood_3",
+   "g_warbreath"
+  ],
+  [
+   "g_blood_3",
+   "n_second_skin"
+  ],
+  [
+   "g_breath_1",
+   "g_breath_2"
+  ],
+  [
+   "g_breath_1",
+   "gate_270"
+  ],
+  [
+   "g_breath_2",
+   "g_breath_3"
+  ],
+  [
+   "g_breath_3",
+   "g_leap_3"
+  ],
+  [
+   "g_breath_3",
+   "g_stride_3"
+  ],
+  [
+   "g_breath_3",
+   "g_wind_1"
+  ],
+  [
+   "g_critd_1",
+   "g_critd_2"
+  ],
+  [
+   "g_critd_1",
+   "g_luck_3"
+  ],
+  [
+   "g_critd_2",
+   "g_critd_3"
+  ],
+  [
+   "g_critd_3",
+   "n_cold_eye"
+  ],
+  [
+   "g_despair",
+   "g_guard_3"
+  ],
+  [
+   "g_despair",
+   "outer_90_1"
+  ],
+  [
+   "g_elem_1",
+   "g_elem_2"
+  ],
+  [
+   "g_elem_1",
+   "g_wide_3"
+  ],
+  [
+   "g_elem_2",
+   "g_elem_3"
+  ],
+  [
+   "g_elem_3",
+   "n_chain"
+  ],
+  [
+   "g_exec",
+   "outer_135_2"
+  ],
+  [
+   "g_focus_1",
+   "g_focus_2"
+  ],
+  [
+   "g_focus_1",
+   "gate_0"
+  ],
+  [
+   "g_focus_2",
+   "g_focus_3"
+  ],
+  [
+   "g_focus_3",
+   "g_haste_1"
+  ],
+  [
+   "g_focus_3",
+   "g_spell_3"
+  ],
+  [
+   "g_focus_3",
+   "g_wide_3"
+  ],
+  [
+   "g_glide_1",
+   "g_glide_2"
+  ],
+  [
+   "g_glide_1",
+   "n_shadow_step"
+  ],
+  [
+   "g_glide_2",
+   "g_glide_3"
+  ],
+  [
+   "g_glide_3",
+   "x_dancer"
+  ],
+  [
+   "g_guard_1",
+   "g_guard_2"
+  ],
+  [
+   "g_guard_1",
+   "gate_90"
+  ],
+  [
+   "g_guard_2",
+   "g_guard_3"
+  ],
+  [
+   "g_haste_1",
+   "g_haste_2"
+  ],
+  [
+   "g_haste_2",
+   "g_haste_3"
+  ],
+  [
+   "g_haste_3",
+   "n_echo_field"
+  ],
+  [
+   "g_heart_1",
+   "g_heart_2"
+  ],
+  [
+   "g_heart_1",
+   "g_vigor_3"
+  ],
+  [
+   "g_heart_2",
+   "g_heart_3"
+  ],
+  [
+   "g_heart_3",
+   "g_last"
+  ],
+  [
+   "g_hide_1",
+   "g_hide_2"
+  ],
+  [
+   "g_hide_1",
+   "gate_90"
+  ],
+  [
+   "g_hide_2",
+   "g_hide_3"
+  ],
+  [
+   "g_hide_3",
+   "g_vigor_3"
+  ],
+  [
+   "g_hide_3",
+   "g_wall_1"
+  ],
+  [
+   "g_land_1",
+   "g_magnet_3"
+  ],
+  [
+   "g_land_1",
+   "n_harvest"
+  ],
+  [
+   "g_last",
+   "outer_45_2"
+  ],
+  [
+   "g_leap_1",
+   "g_leap_2"
+  ],
+  [
+   "g_leap_1",
+   "gate_270"
+  ],
+  [
+   "g_leap_2",
+   "g_leap_3"
+  ],
+  [
+   "g_leap_3",
+   "g_magnet_1"
+  ],
+  [
+   "g_leap_3",
+   "g_roll_1"
+  ],
+  [
+   "g_luck_1",
+   "g_luck_2"
+  ],
+  [
+   "g_luck_1",
+   "gate_180"
+  ],
+  [
+   "g_luck_2",
+   "g_luck_3"
+  ],
+  [
+   "g_luck_3",
+   "g_tempo_3"
+  ],
+  [
+   "g_magnet_1",
+   "g_magnet_2"
+  ],
+  [
+   "g_magnet_1",
+   "g_scav_2"
+  ],
+  [
+   "g_magnet_2",
+   "g_magnet_3"
+  ],
+  [
+   "g_mend_1",
+   "g_mend_2"
+  ],
+  [
+   "g_mend_1",
+   "gate_90"
+  ],
+  [
+   "g_roll_1",
+   "g_roll_2"
+  ],
+  [
+   "g_roll_2",
+   "g_roll_3"
+  ],
+  [
+   "g_roll_3",
+   "n_shadow_step"
+  ],
+  [
+   "g_rush",
+   "g_swift_3"
+  ],
+  [
+   "g_rush",
+   "outer_225_2"
+  ],
+  [
+   "g_scav_1",
+   "g_scav_2"
+  ],
+  [
+   "g_scav_1",
+   "gate_270"
+  ],
+  [
+   "g_spell2_1",
+   "g_spell2_2"
+  ],
+  [
+   "g_spell2_1",
+   "g_spell_3"
+  ],
+  [
+   "g_spell2_2",
+   "g_spell2_3"
+  ],
+  [
+   "g_spell2_3",
+   "g_surge"
+  ],
+  [
+   "g_spell_1",
+   "g_spell_2"
+  ],
+  [
+   "g_spell_1",
+   "gate_0"
+  ],
+  [
+   "g_spell_2",
+   "g_spell_3"
+  ],
+  [
+   "g_stride_1",
+   "g_stride_2"
+  ],
+  [
+   "g_stride_1",
+   "gate_270"
+  ],
+  [
+   "g_stride_2",
+   "g_stride_3"
+  ],
+  [
+   "g_stride_3",
+   "g_swift_1"
+  ],
+  [
+   "g_surge",
+   "outer_315_2"
+  ],
+  [
+   "g_swift_1",
+   "g_swift_2"
+  ],
+  [
+   "g_swift_2",
+   "g_swift_3"
+  ],
+  [
+   "g_tempo2_1",
+   "g_tempo2_2"
+  ],
+  [
+   "g_tempo2_1",
+   "g_tempo_3"
+  ],
+  [
+   "g_tempo2_2",
+   "g_tempo2_3"
+  ],
+  [
+   "g_tempo2_3",
+   "n_echo"
+  ],
+  [
+   "g_tempo_1",
+   "g_tempo_2"
+  ],
+  [
+   "g_tempo_1",
+   "gate_180"
+  ],
+  [
+   "g_tempo_2",
+   "g_tempo_3"
+  ],
+  [
+   "g_titan_1",
+   "g_titan_2"
+  ],
+  [
+   "g_titan_1",
+   "n_second_skin"
+  ],
+  [
+   "g_titan_2",
+   "g_titan_3"
+  ],
+  [
+   "g_titan_3",
+   "x_stone"
+  ],
+  [
+   "g_vigor_1",
+   "g_vigor_2"
+  ],
+  [
+   "g_vigor_1",
+   "gate_90"
+  ],
+  [
+   "g_vigor_2",
+   "g_vigor_3"
+  ],
+  [
+   "g_wall_1",
+   "g_wall_2"
+  ],
+  [
+   "g_wall_2",
+   "g_wall_3"
+  ],
+  [
+   "g_wall_3",
+   "n_second_skin"
+  ],
+  [
+   "g_wall_3",
+   "n_victory"
+  ],
+  [
+   "g_wide_1",
+   "g_wide_2"
+  ],
+  [
+   "g_wide_1",
+   "gate_0"
+  ],
+  [
+   "g_wide_2",
+   "g_wide_3"
+  ],
+  [
+   "g_wind_1",
+   "g_wind_2"
+  ],
+  [
+   "g_wind_2",
+   "g_wind_3"
+  ],
+  [
+   "g_wind_3",
+   "n_shadow_step"
+  ],
+  [
+   "gate_0",
+   "m_flow_cd_3"
+  ],
+  [
+   "gate_0",
+   "ring_0_1"
+  ],
+  [
+   "gate_0",
+   "ring_315_2"
+  ],
+  [
+   "gate_135",
+   "n_iron_path_1"
+  ],
+  [
+   "gate_135",
+   "ring_135_1"
+  ],
+  [
+   "gate_135",
+   "ring_90_2"
+  ],
+  [
+   "gate_180",
+   "k_rhythm_3"
+  ],
+  [
+   "gate_180",
+   "ring_135_2"
+  ],
+  [
+   "gate_180",
+   "ring_180_1"
+  ],
+  [
+   "gate_225",
+   "k_crit_1"
+  ],
+  [
+   "gate_225",
+   "k_edge2_1"
+  ],
+  [
+   "gate_225",
+   "k_edge_3"
+  ],
+  [
+   "gate_225",
+   "k_guard_1"
+  ],
+  [
+   "gate_225",
+   "k_reach_1"
+  ],
+  [
+   "gate_225",
+   "ring_180_2"
+  ],
+  [
+   "gate_225",
+   "ring_225_1"
+  ],
+  [
+   "gate_270",
+   "k_step_3"
+  ],
+  [
+   "gate_270",
+   "ring_225_2"
+  ],
+  [
+   "gate_270",
+   "ring_270_1"
+  ],
+  [
+   "gate_315",
+   "n_wind_path_1"
+  ],
+  [
+   "gate_315",
+   "ring_270_2"
+  ],
+  [
+   "gate_315",
+   "ring_315_1"
+  ],
+  [
+   "gate_45",
+   "m_edge2_1"
+  ],
+  [
+   "gate_45",
+   "m_elem_1"
+  ],
+  [
+   "gate_45",
+   "m_fast_1"
+  ],
+  [
+   "gate_45",
+   "m_glyph_1"
+  ],
+  [
+   "gate_45",
+   "m_guard_1"
+  ],
+  [
+   "gate_45",
+   "m_power_3"
+  ],
+  [
+   "gate_45",
+   "ring_0_2"
+  ],
+  [
+   "gate_45",
+   "ring_45_1"
+  ],
+  [
+   "gate_90",
+   "m_ward_2"
+  ],
+  [
+   "gate_90",
+   "ring_45_2"
+  ],
+  [
+   "gate_90",
+   "ring_90_1"
+  ],
+  [
+   "k_crit_1",
+   "k_crit_2"
+  ],
+  [
+   "k_crit_2",
+   "k_crit_3"
+  ],
+  [
+   "k_crit_3",
+   "k_edge2_3"
+  ],
+  [
+   "k_crit_3",
+   "k_fast_1"
+  ],
+  [
+   "k_crit_3",
+   "k_guard_3"
+  ],
+  [
+   "k_edge2_1",
+   "k_edge2_2"
+  ],
+  [
+   "k_edge2_2",
+   "k_edge2_3"
+  ],
+  [
+   "k_edge2_3",
+   "k_master_1"
+  ],
+  [
+   "k_edge2_3",
+   "k_reach_3"
+  ],
+  [
+   "k_edge_1",
+   "k_edge_2"
+  ],
+  [
+   "k_edge_1",
+   "start_samurai"
+  ],
+  [
+   "k_edge_2",
+   "k_edge_3"
+  ],
+  [
+   "k_far_1",
+   "k_far_2"
+  ],
+  [
+   "k_far_1",
+   "k_reach_3"
+  ],
+  [
+   "k_far_2",
+   "k_far_3"
+  ],
+  [
+   "k_far_3",
+   "outer_180_2"
+  ],
+  [
+   "k_fast_1",
+   "k_fast_2"
+  ],
+  [
+   "k_fast_2",
+   "k_fast_3"
+  ],
+  [
+   "k_fast_3",
+   "n_blade_master"
+  ],
+  [
+   "k_guard_1",
+   "k_guard_2"
+  ],
+  [
+   "k_guard_2",
+   "k_guard_3"
+  ],
+  [
+   "k_guard_3",
+   "k_stance_1"
+  ],
+  [
+   "k_master_1",
+   "k_master_2"
+  ],
+  [
+   "k_master_2",
+   "k_master_3"
+  ],
+  [
+   "k_master_3",
+   "n_blade_master"
+  ],
+  [
+   "k_reach_1",
+   "k_reach_2"
+  ],
+  [
+   "k_reach_2",
+   "k_reach_3"
+  ],
+  [
+   "k_rhythm_1",
+   "k_rhythm_2"
+  ],
+  [
+   "k_rhythm_1",
+   "start_samurai"
+  ],
+  [
+   "k_rhythm_2",
+   "k_rhythm_3"
+  ],
+  [
+   "k_stance_1",
+   "k_stance_2"
+  ],
+  [
+   "k_stance_2",
+   "outer_225_1"
+  ],
+  [
+   "k_step_1",
+   "k_step_2"
+  ],
+  [
+   "k_step_1",
+   "start_samurai"
+  ],
+  [
+   "k_step_2",
+   "k_step_3"
+  ],
+  [
+   "m_crit_1",
+   "m_crit_2"
+  ],
+  [
+   "m_crit_1",
+   "m_elem_3"
+  ],
+  [
+   "m_crit_2",
+   "m_crit_3"
+  ],
+  [
+   "m_crit_3",
+   "n_star_master"
+  ],
+  [
+   "m_edge2_1",
+   "m_edge2_2"
+  ],
+  [
+   "m_edge2_2",
+   "m_edge2_3"
+  ],
+  [
+   "m_edge2_3",
+   "m_elem_3"
+  ],
+  [
+   "m_edge2_3",
+   "m_glyph_3"
+  ],
+  [
+   "m_edge2_3",
+   "m_master_1"
+  ],
+  [
+   "m_elem_1",
+   "m_elem_2"
+  ],
+  [
+   "m_elem_2",
+   "m_elem_3"
+  ],
+  [
+   "m_elem_3",
+   "m_guard_3"
+  ],
+  [
+   "m_far_1",
+   "m_far_2"
+  ],
+  [
+   "m_far_1",
+   "m_glyph_3"
+  ],
+  [
+   "m_far_2",
+   "m_far_3"
+  ],
+  [
+   "m_far_3",
+   "outer_0_2"
+  ],
+  [
+   "m_fast_1",
+   "m_fast_2"
+  ],
+  [
+   "m_fast_2",
+   "m_fast_3"
+  ],
+  [
+   "m_fast_3",
+   "m_guard_3"
+  ],
+  [
+   "m_fast_3",
+   "outer_45_1"
+  ],
+  [
+   "m_flow_cd_1",
+   "m_flow_cd_2"
+  ],
+  [
+   "m_flow_cd_1",
+   "start_mage"
+  ],
+  [
+   "m_flow_cd_2",
+   "m_flow_cd_3"
+  ],
+  [
+   "m_glyph_1",
+   "m_glyph_2"
+  ],
+  [
+   "m_glyph_2",
+   "m_glyph_3"
+  ],
+  [
+   "m_guard_1",
+   "m_guard_2"
+  ],
+  [
+   "m_guard_2",
+   "m_guard_3"
+  ],
+  [
+   "m_guard_3",
+   "m_step_1"
+  ],
+  [
+   "m_master_1",
+   "m_master_2"
+  ],
+  [
+   "m_master_2",
+   "m_master_3"
+  ],
+  [
+   "m_power_1",
+   "m_power_2"
+  ],
+  [
+   "m_power_1",
+   "start_mage"
+  ],
+  [
+   "m_power_2",
+   "m_power_3"
+  ],
+  [
+   "m_step_1",
+   "m_step_2"
+  ],
+  [
+   "m_step_2",
+   "m_step_3"
+  ],
+  [
+   "m_ward_1",
+   "m_ward_2"
+  ],
+  [
+   "m_ward_1",
+   "start_mage"
+  ],
+  [
+   "n_blade_master",
+   "outer_180_2"
+  ],
+  [
+   "n_blade_master",
+   "outer_225_1"
+  ],
+  [
+   "n_chain",
+   "outer_0_1"
+  ],
+  [
+   "n_cold_eye",
+   "outer_180_1"
+  ],
+  [
+   "n_echo",
+   "n_fight_key_1"
+  ],
+  [
+   "n_echo",
+   "outer_135_2"
+  ],
+  [
+   "n_echo",
+   "outer_180_1"
+  ],
+  [
+   "n_echo_field",
+   "n_magic_key_1"
+  ],
+  [
+   "n_echo_field",
+   "outer_0_1"
+  ],
+  [
+   "n_echo_field",
+   "outer_315_2"
+  ],
+  [
+   "n_fight_key_1",
+   "n_fight_key_2"
+  ],
+  [
+   "n_fight_key_2",
+   "x_oath"
+  ],
+  [
+   "n_harvest",
+   "outer_270_1"
+  ],
+  [
+   "n_iron_path_1",
+   "n_iron_path_2"
+  ],
+  [
+   "n_iron_path_2",
+   "n_iron_path_3"
+  ],
+  [
+   "n_iron_path_3",
+   "n_iron_will"
+  ],
+  [
+   "n_iron_will",
+   "n_iron_will_key_1"
+  ],
+  [
+   "n_iron_will",
+   "outer_135_1"
+  ],
+  [
+   "n_iron_will",
+   "outer_90_2"
+  ],
+  [
+   "n_iron_will_key_1",
+   "n_iron_will_key_2"
+  ],
+  [
+   "n_iron_will_key_2",
+   "x_fury"
+  ],
+  [
+   "n_magic_key_1",
+   "n_magic_key_2"
+  ],
+  [
+   "n_magic_key_2",
+   "x_devotion"
+  ],
+  [
+   "n_second_skin",
+   "outer_45_2"
+  ],
+  [
+   "n_second_skin",
+   "outer_90_1"
+  ],
+  [
+   "n_shadow_step",
+   "outer_225_2"
+  ],
+  [
+   "n_shadow_step",
+   "outer_270_1"
+  ],
+  [
+   "n_star_master",
+   "outer_0_2"
+  ],
+  [
+   "n_star_master",
+   "outer_45_1"
+  ],
+  [
+   "n_whisper",
+   "n_whisper_key_1"
+  ],
+  [
+   "n_whisper",
+   "n_wind_path_3"
+  ],
+  [
+   "n_whisper",
+   "outer_270_2"
+  ],
+  [
+   "n_whisper",
+   "outer_315_1"
+  ],
+  [
+   "n_whisper_key_1",
+   "n_whisper_key_2"
+  ],
+  [
+   "n_whisper_key_2",
+   "x_flying"
+  ],
+  [
+   "n_wind_path_1",
+   "n_wind_path_2"
+  ],
+  [
+   "n_wind_path_2",
+   "n_wind_path_3"
+  ],
+  [
+   "outer_0_1",
+   "outer_0_2"
+  ],
+  [
+   "outer_135_1",
+   "outer_135_2"
+  ],
+  [
+   "outer_180_1",
+   "outer_180_2"
+  ],
+  [
+   "outer_225_1",
+   "outer_225_2"
+  ],
+  [
+   "outer_270_1",
+   "outer_270_2"
+  ],
+  [
+   "outer_315_1",
+   "outer_315_2"
+  ],
+  [
+   "outer_45_1",
+   "outer_45_2"
+  ],
+  [
+   "outer_90_1",
+   "outer_90_2"
+  ],
+  [
+   "ring_0_1",
+   "ring_0_2"
+  ],
+  [
+   "ring_135_1",
+   "ring_135_2"
+  ],
+  [
+   "ring_180_1",
+   "ring_180_2"
+  ],
+  [
+   "ring_225_1",
+   "ring_225_2"
+  ],
+  [
+   "ring_270_1",
+   "ring_270_2"
+  ],
+  [
+   "ring_315_1",
+   "ring_315_2"
+  ],
+  [
+   "ring_45_1",
+   "ring_45_2"
+  ],
+  [
+   "ring_90_1",
+   "ring_90_2"
+  ]
+ ],
+ "trees": {
+  "samurai": [
+   {
+    "id": "k_core_1",
+    "name": "Schwertfolge I",
+    "stats": {
+     "weapon_hit": 1
+    },
+    "need": 2,
+    "text": [
+     "Hieb 2: der Stich."
+    ],
+    "icon": "k_core"
+   },
+   {
+    "id": "k_core_2",
+    "name": "Schwertfolge II",
+    "stats": {
+     "weapon_hit": 1
+    },
+    "need": 2,
+    "text": [
+     "Hieb 3: der Faecher. Combo 1 ist vollstaendig."
+    ],
+    "icon": "k_core"
+   },
+   {
+    "id": "k_flow",
+    "name": "Klingentanz",
+    "stats": {
+     "weapon_flow": 1
+    },
+    "need": 5,
+    "text": [
+     "Combo 2 (Hiebe 4 bis 6): drei schnelle Schnitte rundum. Jeder Abschluss der Combos 1 und 2 gibt eine Ladung; mit zwei Ladungen folgt Combo 2."
+    ],
+    "icon": "k_flow"
+   },
+   {
+    "id": "k_form2_1",
+    "name": "Ladung I",
+    "stats": {
+     "combo_charge": 1
+    },
+    "need": 7,
+    "text": [
+     "Die Schwertkreise des Finales tragen das Element dieses Knotens (mit dem Elementarkonto)."
+    ],
+    "icon": "k_flow"
+   },
+   {
+    "id": "k_form2_2",
+    "name": "Ladung II",
+    "stats": {
+     "combo_charge": 1
+    },
+    "need": 7,
+    "text": [
+     "Schwertkreise des Finales +50 % Schaden."
+    ],
+    "icon": "k_flow"
+   },
+   {
+    "id": "k_form3_1",
+    "name": "Finale I",
+    "stats": {
+     "weapon_nine": 1
+    },
+    "need": 9,
+    "text": [
+     "Finale (Hiebe 7 bis 9) mit drei Ladungen: zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum, danach drei Schwertkreise. Treffer unterbrechen es nicht."
+    ],
+    "icon": "k_core"
+   },
+   {
+    "id": "k_form3_2",
+    "name": "Finale II",
+    "stats": {
+     "weapon_nine": 1
+    },
+    "need": 9,
+    "text": [
+     "Rundumschnitt des Finales +50 % Schaden."
+    ],
+    "icon": "k_core"
+   }
+  ],
+  "mage": [
+   {
+    "id": "m_core_1",
+    "name": "Sternenfolge I",
+    "stats": {
+     "weapon_hit": 1
+    },
+    "need": 2,
+    "text": [
+     "Zauber 2: die Sternensichel."
+    ],
+    "icon": "m_core"
+   },
+   {
+    "id": "m_core_2",
+    "name": "Sternenfolge II",
+    "stats": {
+     "weapon_hit": 1
+    },
+    "need": 2,
+    "text": [
+     "Zauber 3: der Glyphenkreis."
+    ],
+    "icon": "m_core"
+   },
+   {
+    "id": "m_flow",
+    "name": "Sternensturm",
+    "stats": {
+     "weapon_flow": 1
+    },
+    "need": 5,
+    "text": [
+     "Zauber 4 bis 6. Ohne Treffer wiederholen sich 4-5-6; ein Treffer setzt die Folge auf den Anfang."
+    ],
+    "icon": "m_flow"
+   },
+   {
+    "id": "m_form2_1",
+    "name": "Ladung I",
+    "stats": {
+     "combo_charge": 1
+    },
+    "need": 7,
+    "text": [
+     "Jeder Abschluss gibt eine Ladung; drei entladen sich von selbst als Arkane Welle. Ein Treffer setzt nur die Folge zurueck, die Ladungen bleiben."
+    ],
+    "icon": "m_flow"
+   },
+   {
+    "id": "m_form2_2",
+    "name": "Ladung II",
+    "stats": {
+     "combo_charge": 1
+    },
+    "need": 7,
+    "text": [
+     "Entladung +50 % Schaden."
+    ],
+    "icon": "m_flow"
+   },
+   {
+    "id": "m_form3_1",
+    "name": "Combo 7-9 und Makellos I",
+    "stats": {
+     "weapon_nine": 1
+    },
+    "need": 9,
+    "text": [
+     "Zauber 7 bis 9, danach Schleife 7-8-9. Jeder Zauber 9 ohne Treffer gibt eine Makellos-Ladung; drei entladen sich als Sternenstrahl. Jeder Treffer loescht sie."
+    ],
+    "icon": "m_core"
+   },
+   {
+    "id": "m_form3_2",
+    "name": "Combo 7-9 und Makellos II",
+    "stats": {
+     "weapon_nine": 1
+    },
+    "need": 9,
+    "text": [
+     "Sternenstrahl +50 % Schaden."
+    ],
+    "icon": "m_core"
+   }
+  ]
+ },
+ "values": {
+  "ability_more": [
+   "Faehigkeiten {v} % Schaden",
+   "more"
+  ],
+  "after_hit_dr": [
+   "Nach einem Treffer 2 s lang {v} % weniger Schaden",
+   "pct"
+  ],
+  "area_pct": [
+   "+{v} % Wirkflaeche",
+   "pct"
+  ],
+  "armor": [
+   "+{v} Ruestung (Abzug je Treffer)",
+   "num"
+  ],
+  "cd_speed": [
+   "Abklingzeiten laufen {v} % schneller, auch ueber der Grenze",
+   "pct"
+  ],
+  "cdr_pct": [
+   "Abklingzeiten der Faehigkeiten -{v} %",
+   "pct"
+  ],
+  "crit": [
+   "+{v} % kritische Trefferchance",
+   "pct"
+  ],
+  "critdmg_pct": [
+   "Kritische Treffer +{v} % Schaden",
+   "pct"
+  ],
+  "despair": [
+   "Unter 35 % Leben laeufst du 20 % schneller, und die Abklingzeiten laufen doppelt so schnell",
+   "flag"
+  ],
+  "dmg_more": [
+   "Alle Treffer {v} % Schaden",
+   "more"
+  ],
+  "dodge_cd": [
+   "Ausweichrolle {v} s frueher bereit",
+   "sec"
+  ],
+  "dodge_pct": [
+   "+{v} % Ausweichdistanz",
+   "pct"
+  ],
+  "dr": [
+   "{v} % weniger Schaden (Grenze 60 %)",
+   "pct"
+  ],
+  "dur_pct": [
+   "Felder der Faehigkeiten halten {v} % laenger",
+   "pct"
+  ],
+  "elem_pct": [
+   "+{v} % Feuer-, Eis- und Blitzschaden der Faehigkeiten",
+   "pct"
+  ],
+  "execute_pct": [
+   "+{v} % Schaden gegen normale Gegner unter 30 % Leben",
+   "pct"
+  ],
+  "finish_pct": [
+   "Abschluesse der Waffe (Hiebe und Zauber 3, 6, 9) +{v} % Schaden",
+   "pct"
+  ],
+  "flow_pct": [
+   "Ab 80 % Leben: Faehigkeiten +{v} % Schaden",
+   "pct"
+  ],
+  "haste": [
+   "+{v} % Angriffstempo der Waffe",
+   "pct"
+  ],
+  "heal_less": [
+   "Heilung und Regeneration {v} % schwaecher",
+   "pct"
+  ],
+  "hit_pct": [
+   "Waffe +{v} % Schaden",
+   "pct"
+  ],
+  "hp_more": [
+   "Maximales Leben {v} %",
+   "more"
+  ],
+  "jump_pct": [
+   "+{v} % Sprungweite",
+   "pct"
+  ],
+  "kill_heal": [
+   "Jeder 25. besiegte Gegner heilt {v} % deines Lebens",
+   "pct"
+  ],
+  "land_pct": [
+   "Erholung nach Landung und Rolle {v} % kuerzer",
+   "pct"
+  ],
+  "last_stand": [
+   "Einmal je Lauf laesst dich ein toedlicher Treffer mit 1 Leben zurueck, danach 1,5 s unverwundbar",
+   "flag"
+  ],
+  "mage_dmg_pct": [
+   "Stabzauber der Arkanistin +{v} % Schaden",
+   "pct"
+  ],
+  "max_hp": [
+   "+{v} maximales Leben",
+   "num"
+  ],
+  "more_dr": [
+   "{v} % weniger Schaden durch Treffer, auch ueber der Grenze",
+   "pct"
+  ],
+  "move_more": [
+   "Bewegungstempo {v} %",
+   "more"
+  ],
+  "move_pct": [
+   "+{v} % Bewegungstempo",
+   "pct"
+  ],
+  "no_defense": [
+   "Ruestung und Schadensminderung wirken nicht",
+   "flag"
+  ],
+  "pickup": [
+   "+{v} Sammelradius",
+   "num"
+  ],
+  "power": [
+   "+{v} Power (Waffe und Faehigkeiten)",
+   "num"
+  ],
+  "regen": [
+   "+{v} Leben pro Sekunde",
+   "num"
+  ],
+  "roll_fixed": [
+   "Die Ausweichrolle ist nach {v} s wieder bereit",
+   "secv"
+  ],
+  "roll_strike": [
+   "Nach einer Ausweichrolle trifft der naechste Waffenhieb mit +{v} % Schaden (2 s)",
+   "pct"
+  ],
+  "rush_pct": [
+   "Nach einer Ausweichrolle 2 s lang +{v} % Bewegungstempo",
+   "pct"
+  ],
+  "rx_pct": [
+   "Reaktionen +{v} % Schaden",
+   "pct"
+  ],
+  "spell_pct": [
+   "Faehigkeiten +{v} % Schaden",
+   "pct"
+  ],
+  "sword_dmg_pct": [
+   "Hiebe der Samurai +{v} % Schaden",
+   "pct"
+  ],
+  "sword_reach_pct": [
+   "Hiebe der Samurai +{v} % Reichweite",
+   "pct"
+  ],
+  "war_breath": [
+   "Jeder Abschluss der Waffe heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)",
+   "flag"
+  ],
+  "weapon_more": [
+   "Waffe {v} % Schaden",
+   "more"
+  ]
+ }
+}

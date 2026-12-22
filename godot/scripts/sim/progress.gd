@@ -120,7 +120,7 @@ func step(sim) -> void:
 		magnet_v = minf(MAGNET_MAX, magnet_v + MAGNET_ACCEL * U.DT)
 	var hx := hero.x
 	var hy := hero.y
-	var r := maxf(16.0, Hero.PICKUP_R)
+	var r := maxf(16.0, hero.pickup_r)
 	var got := 0.0
 	var i := n - 1
 	while i >= 0:
@@ -161,7 +161,6 @@ func _try_level(sim) -> void:
 	levelups += 1
 	xp_needed = float(cost(level))
 	sim.hero.apply_level(level)
-	sim.heavy.level = level
 	sim.emit({"t": "level_up", "x": sim.hero.x, "y": sim.hero.y, "level": level})
 	open_choice(sim, "levelup")
 

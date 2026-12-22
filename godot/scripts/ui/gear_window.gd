@@ -1,6 +1,6 @@
 class_name GearWindow
 extends Control
-## The character window [T] in the look of K75 (menu_v3 character page, scripts/equipment_ui of GameMaker): left her
+## The character window [C] in the look of K75 (menu_v3 character page, scripts/equipment_ui of GameMaker): left her
 ## values and the sum of what she wears, in the middle the seven places (three by three, the ring alone in the middle
 ## of the third row) under the piece in focus, right the backpack of 99 with a scroll bar. Click: backpack -> place,
 ## place -> backpack; drag and drop; right click: off into the backpack, or thrown away from the backpack; Shift
@@ -151,7 +151,7 @@ func input(ev: InputEvent) -> void:
 		if not drag.is_empty() and key == KEY_ESCAPE:
 			drag = {}
 			audio.play("ui_back", 0.7)
-		elif key == KEY_ESCAPE or key == KEY_T:
+		elif key == KEY_ESCAPE or key == KEY_C:
 			closing = true
 	elif ev is InputEventMouseMotion:
 		if not drag.is_empty() and p.distance_to(Vector2(drag["x0"], drag["y0"])) > 5.0:
@@ -221,7 +221,7 @@ func _close_rect() -> Rect2:
 func _draw() -> void:
 	Ui.text(self, Ui.serif_b(), W * 0.5, 100.0, "CHARAKTER", 46, Ui.GOLD_HI, 1, 0.9)
 	Ui.piece(self, "divider", W * 0.5, 140.0)
-	Ui.text(self, Ui.sans(), W * 0.5, 166.0, "T oder Esc: schliessen  -  der Lauf ruht", 19, Ui.MUTED, 1, 0.6)
+	Ui.text(self, Ui.sans(), W * 0.5, 166.0, "C oder Esc: schliessen  -  der Lauf ruht", 19, Ui.MUTED, 1, 0.6)
 	_hero_card()
 	_eq_card()
 	_bag_card()

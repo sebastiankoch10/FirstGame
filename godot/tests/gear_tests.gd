@@ -302,6 +302,7 @@ func test_weapons() -> void:
 	_wear(m, "hands", {"fin_pct": 0.25, "area_pct": 0.25})
 	var e: int = T.dummy(m, 200.0, 0.0)
 	m.horde.look(m.hero.x, m.hero.y)
+	m.talents.force_hits(m, 3)
 	m.arcane.seq = 2
 	m.arcane._start(m, e)
 	m.hero.weapon_cooldown = 9999.0

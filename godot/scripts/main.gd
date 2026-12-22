@@ -17,9 +17,13 @@ extends Node3D
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
 ## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
 ## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
-## end screen).
-## Her equipment is kept per class in user://gear_<class>.json and the account in user://account.json, but only in a
-## real game (no option except class, mute, nofx, nonumbers, perf): until the save games of package 6.
+## end screen), talents=N (a talent preset: 1-3 the points of the end of act 1-3, 4 every node, 0 none; the boss test
+## takes the act of its minute without it, demo spends the account's points as the bots do), talent_at=<step> (the
+## talent window opens there; talent_hover=<node id> counts as under the pointer, talent_zoom=Z, talent_cam=x,y,
+## talent_plan: plan mode, talent_search=<text>).
+## Her equipment and her talents are kept per class in user://gear_<class>.json and user://talents_<class>.json and the
+## account in user://account.json, but only in a real game (no option except class, mute, nofx, nonumbers, perf): until
+## the save games of package 6.
 
 const STAGE := "res://assets/world/schrein/stage.json"
 const REAL_OPTS := ["class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
@@ -74,6 +78,7 @@ func _ready() -> void:
 	if _keep:
 		sim.gear.load_from(_read_json(_gear_path()), sim)
 		sim.account.load_from(_read_json(ACCOUNT_PATH))
+		sim.talents.load_from(_read_json(_talent_path()), sim)
 	if opt.has("frames_on"):
 		_on_events = Array(String(opt["frames_on"]).split(","))
 		_takes_left = int(opt.get("frames_takes", "1"))
@@ -112,10 +117,23 @@ func _ready() -> void:
 			sim.horde.hp_trail[i] = sim.horde.hp[i]
 		if not b.is_empty() and not opt.has("build") and not opt.has("level") and not opt.has("bare"):
 			sim.bosses.test_equip(sim)
+		if not b.is_empty() and not opt.has("talents") and not opt.has("bare"):
+			var m: float = sim.bosses.test_minute()
+			sim.talents.preset(sim, 1 if m <= 10.0 else (2 if m <= 20.0 else 3))   # the talents of the act of its minute
+			sim.hero.hp = sim.hero.max_hp
 	_testing = opt.has("boss") or opt.has("test")
 	sim.account.frozen = _testing      # the boss test changes no account (dev_session_active)
 	if opt.has("account_xp"):
 		sim.account.load_from({"xp": float(opt["account_xp"])})
+	if opt.has("talents"):
+		var tp := int(opt["talents"])
+		if tp > 0:
+			sim.talents.preset(sim, tp)
+		else:
+			sim.talents.respec(sim)
+		sim.hero.hp = sim.hero.max_hp
+	elif opt.has("demo"):
+		sim.talents.bot_invest(sim)
 	if opt.has("loot"):
 		for k in int(opt["loot"]):
 			var g := sim.gear
@@ -180,6 +198,8 @@ func _close_run() -> void:
 		_write_account()
 		if sim.gear.changed:
 			_write_gear()
+		if sim.talents.changed:
+			_write_talents()
 
 func _input_state() -> Dictionary:
 	if bot != null:
@@ -209,7 +229,7 @@ func _card_of(want: String) -> int:
 
 func _physics_process(_dt: float) -> void:
 	if screens.paused or screens.holding():
-		if screens.gear_open and opt.has("gear_at"):
+		if (screens.gear_open and opt.has("gear_at")) or (screens.talent_open and opt.has("talent_at")) or (screens.paused and opt.has("pause_at")):
 			steps += 1                 # pictures of the window: shot_at counts on while it holds the run
 		return
 	if opt.has("element_at") and steps == int(opt["element_at"]):
@@ -224,6 +244,21 @@ func _physics_process(_dt: float) -> void:
 		steps += 1
 		sim.lives = 1
 		sim.hero_fell()
+		return
+	if opt.has("talent_at") and steps == int(opt["talent_at"]):
+		steps += 1
+		screens.open_talents()
+		var tw := screens.talent_win
+		tw.force_hover = String(opt.get("talent_hover", ""))
+		if opt.has("talent_zoom"):
+			tw.zoom = clampf(float(opt["talent_zoom"]), TalentWindow.ZOOM_MIN, TalentWindow.ZOOM_MAX)
+		if opt.has("talent_cam"):
+			var c: PackedStringArray = String(opt["talent_cam"]).split(",")
+			tw.cam = Vector2(float(c[0]), float(c[1]))
+		tw.planning = opt.has("talent_plan")
+		if opt.has("talent_search"):
+			tw.search = String(opt["talent_search"]).replace("_", " ")
+			tw._find()
 		return
 	if opt.has("gear_at") and steps == int(opt["gear_at"]):
 		steps += 1
@@ -251,10 +286,13 @@ func _process(dt: float) -> void:
 	var hero := sim.hero
 	rig.follow(world.boss_view.focus(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt), dt)
 	fx.frame(dt)
+	hud.visible = not opt.has("nohud") and not screens.talent_open   # the talent window fills the screen
 	if _testing:
 		hud.test_line = sim.bosses.test_line()
 	if _keep and sim.gear.changed:
 		_write_gear()
+	if _keep and sim.talents.changed and not screens.talent_open:
+		_write_talents()
 	if _keep and (sim.account.due(dt) or (sim.over and sim.account.changed)):
 		_write_account()
 	# her heart beats while her life is low
@@ -347,12 +385,19 @@ func _write_gear() -> void:
 	sim.gear.changed = false
 	_write_json(_gear_path(), sim.gear.snapshot())
 
+## Her talents of a real game, per class (talent_save): the learned nodes, the stages, the plan.
+func _talent_path() -> String:
+	return "user://talents_%s.json" % sim.hero.klass
+
+func _write_talents() -> void:
+	_write_json(_talent_path(), sim.talents.snapshot())
+
 ## The account of a real game, one for all classes (savegame: experience, test points, runs, play time).
 func _write_account() -> void:
 	_write_json(ACCOUNT_PATH, sim.account.snapshot())
 
 func _hint() -> void:
-	hud.hint = "%sWASD oder Maus laufen   Strg Rolle   Leertaste Sprung   T Ausruestung   F Effekte   Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)   ")
+	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
 		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
 	hud.test_line = sim.bosses.test_line() if _testing else ""

@@ -325,8 +325,10 @@ func step(sim) -> void:
 	var casters: Array = active if rx == null or rx.fused.is_empty() else active + rx.fused
 	for f in casters + passive:
 		f.tune(sim)
+	var hero: Hero = sim.hero
+	var tick := 1.0 + hero.cd_speed + (1.0 if hero.desperate() else 0.0)   # Notwehr (ab3_cooldown_haste), Fliegende Formeln
 	for f in casters:
-		f.cooldown = maxf(0.0, f.cooldown - 1.0)
+		f.cooldown = maxf(0.0, f.cooldown - tick)
 		if enabled and f.cooldown <= 0.0:
 			var v: Dictionary = f.values(sim)
 			if f.cast(sim, v):

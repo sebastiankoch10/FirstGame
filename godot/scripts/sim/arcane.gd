@@ -10,9 +10,12 @@ extends RefCounted
 ##   3 Glyphenkreis   a circle under the target       8 Doppelnova    a nova on the target and one on a second group
 ##   4 Sternenorb     a star falls on the target      9 Kometenfall   a large star from high above
 ##   5 Sternenfaecher three bolts in a fan
-## Until the talent net stands, spells 4-6 open at hero level 5 and spells 7-9 at level 10, as the Samurai's combos
-## (DECISIONS 21.12.2026); without talents GameMaker has only spell 1. With six spells damage sets the sequence back to
-## spell 1. Her fox (Fox) only shows: it has no body and deals no damage.
+## What she has comes from the class tree of the talents (weapon_hits_unlocked): spell 1 alone, spells 2 and 3 with
+## "Sternenfolge", 4-6 with "Sternensturm", 7-9 with the last stage. With six spells damage sets the sequence back to
+## spell 1. "Ladung" gives a charge at every combo finish, three discharge as the Arkane Welle; the last stage gives a
+## flawless charge at every spell 9 while untouched, three discharge as the Sternenstrahl, a hit on her clears them
+## (scripts/combo_charges; the element of the stage comes with the element account). Her fox (Fox) only shows: it has
+## no body and deals no damage.
 
 const WEAPON_DAMAGE := 56.0       # weapon_definition Mage "Sternenstab" with weapon_balance
 const POWER_SCALE := 1.0
@@ -23,8 +26,18 @@ const BOLT_RADIUS := 10.0         # damage radius at its nose
 const BOLT_NOSE := 26.0           # the nose lies a quarter of its 104 px picture ahead (spell_projectile_step)
 const BOLT_OFF := 23.0            # it leaves the staff this far ahead of her, 20 above her feet
 const BOLT_FAN := 14.0            # Sternenfaecher: degrees between the bolts
-const FLOW_LEVEL := 5             # hero level that opens spells 4-6
-const FINALE_LEVEL := 10          # hero level that opens spells 7-9
+const WAVE_R := 240.0             # Arkane Welle: a ring runs out to this radius in WAVE_DUR, hits every enemy once
+const WAVE_DUR := 0.7
+const WAVE_MULT := 2.4
+const BEAM_LEN := 460.0           # Sternenstrahl: a beam from her for BEAM_DUR, a blow every BEAM_EVERY
+const BEAM_W := 16.0
+const BEAM_DUR := 6.0
+const BEAM_EVERY := 0.15
+const BEAM_MULT := 1.1
+const BEAM_TURN := 90.0           # degrees per second toward the strongest enemy within BEAM_SEEK
+const BEAM_SEEK := 420.0
+const CHARGE_COL := Color8(170, 210, 255)
+const FLAWLESS_COL := Color8(255, 214, 120)
 ## damage factor, bolts, radius of the nine spells (weapon_move_numbers Mage)
 const NUMBERS := [[1.0, 1, 0.0], [1.4, 1, 155.0], [1.8, 1, 130.0], [3.5, 1, 170.0], [0.9, 3, 0.0], [3.5, 1, 190.0],
 	[2.2, 1, 210.0], [2.5, 1, 160.0], [5.0, 1, 230.0]]
@@ -56,9 +69,14 @@ var on := false                   # a pose of a spell runs
 var k := 0                        # the spell under way
 var seq := 0
 var seq_broken_at := -10.0        # when damage last set the sequence back (HUD)
-var charge := 0                   # she has no charges (HUD)
-var counter_until := -10.0        # nor a counter (HUD)
-var level := 1
+var charge := 0                   # charges of "Ladung" (combo_charges)
+var flawless := 0                 # flawless charges of the last stage
+var charge_flash := 0.0
+var lost := 0.0                   # a hit just cleared the flawless charges (HUD)
+var counter_until := -10.0        # she has no counter (HUD)
+var talents: Talents              # her talents (Sim): what is open, charges and flawless charges
+var waves: Array = []             # Arkane Welle: {id, x, y, age, r, dmg, hits}
+var beams: Array = []             # Sternenstrahl: {id, x, y, age, next, angle, dmg}
 var pending := 0                  # steps until the release of the spell under way (0: released)
 var dur := 0                      # steps of its pose
 var release := 0                  # step of its release in the pose
@@ -70,19 +88,27 @@ var areas: Array = []             # {kind, id, k, x, y, sx, sy, sh, dmg, r, dur,
 var next_id := 1
 var fox := Fox.new()
 
+## Spells of her sequence the talents open (weapon_hits_unlocked).
 func unlocked() -> int:
-	return 9 if level >= FINALE_LEVEL else (6 if level >= FLOW_LEVEL else 3)
+	return talents.hits() if talents != null else 1
 
+## "Ladung": charges at every combo finish (combo_has_charge: combo_charge).
 func has_charge() -> bool:
-	return false
+	return talents != null and talents.stat("combo_charge") > 0.0
+
+## The last stage: flawless charges at every spell 9 (combo_has_nine).
+func has_nine() -> bool:
+	return talents != null and talents.stat("weapon_nine") > 0.0 and talents.stat("weapon_flow") > 0.0
 
 func step(sim) -> void:
 	if not enabled:
 		return
 	var hero: Hero = sim.hero
-	level = sim.progress.level
+	charge_flash = maxf(0.0, charge_flash - U.DT)
+	lost = maxf(0.0, lost - U.DT)
 	_fly_all(sim)
 	_areas(sim)
+	_discharges(sim)
 	fox.step(sim, self)
 	if sim.over or hero.hp <= 0.0:
 		return
@@ -133,7 +159,116 @@ func _seq_next(sim) -> int:
 	seq = p
 	if p == n:
 		sim.heavy.finishes += 1
+		_finish(sim, p)
 	return p
+
+## The combo finish (spell_event_combo, combo_on_finish): Kriegeratem, a charge, at spell 9 a flawless charge.
+func _finish(sim, p: int) -> void:
+	sim.on_finish()
+	if has_charge():
+		charge += 1
+		charge_flash = 0.35
+		sim.emit({"t": "charge", "n": charge})
+		if charge >= 3:
+			charge = 0
+			_discharge(sim, false)
+	if has_nine() and p >= 9:
+		flawless += 1
+		charge_flash = 0.35
+		sim.emit({"t": "flawless", "n": flawless})
+		if flawless >= 3:
+			flawless = 0
+			_discharge(sim, true)
+
+## Any hit on her, also one a shield takes, clears the flawless charges (combo_on_hit).
+func on_hurt(sim) -> void:
+	if flawless > 0:
+		flawless = 0
+		lost = 0.8
+		sim.emit({"t": "flawless_lost"})
+
+## Damage of a discharge (combo_power): her weapon hit with hit_pct, x1.5 with rank 2 of its stage, x0.6.
+func power(sim, flawless_one: bool) -> float:
+	var hero: Hero = sim.hero
+	var w: float = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * (1.0 + sim.talents.stat("hit_pct"))
+	var r: int = sim.talents.rank("form3" if flawless_one else "form2")
+	return maxf(1.0, float(U.gm_round(w * (1.5 if r >= 2 else 1.0) * 0.6)))
+
+## Three charges discharge (combo_discharge): the Arkane Welle from her, three flawless ones the Sternenstrahl.
+func _discharge(sim, flawless_one: bool) -> void:
+	var hero: Hero = sim.hero
+	var H: Horde = sim.horde
+	var pw := power(sim, flawless_one)
+	var dir := hero.attack_direction
+	var t := target(sim, BEAM_SEEK)
+	if t >= 0:
+		dir = U.pdir(hero.x, hero.y - 10.0, H.x[t], H.y[t] - 10.0)
+	next_id += 1
+	if flawless_one:
+		beams.append({"id": next_id, "x": hero.x, "y": hero.y - 14.0, "age": 0.0, "next": 0.0, "angle": dir, "dmg": float(U.gm_round(pw * BEAM_MULT))})
+	else:
+		waves.append({"id": next_id, "x": hero.x, "y": hero.y - 10.0, "age": 0.0, "r": WAVE_R, "dmg": float(U.gm_round(pw * WAVE_MULT)), "hits": {}})
+	sim.emit({"t": "discharge", "flawless": flawless_one, "name": "Sternenstrahl" if flawless_one else "Arkane Welle", "id": next_id,
+		"x": hero.x, "y": hero.y, "dir": dir, "r": WAVE_R, "dur": BEAM_DUR if flawless_one else WAVE_DUR})
+
+## The discharges run (combo_field_step cx_wave, cx_beam).
+func _discharges(sim) -> void:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var i := waves.size() - 1
+	while i >= 0:
+		var w: Dictionary = waves[i]
+		w["age"] += U.DT
+		var rr: float = w["r"] * clampf(w["age"] / WAVE_DUR, 0.0, 1.0)
+		var hits: Dictionary = w["hits"]
+		for e in H.in_radius(w["x"], w["y"], rr):
+			if not hits.has(H.ids[e]):
+				hits[H.ids[e]] = true
+				H.damage(sim, e, w["dmg"], 0, U.pdir(w["x"], w["y"], H.x[e], H.y[e] - 10.0))
+		if w["age"] >= WAVE_DUR:
+			waves.remove_at(i)
+		i -= 1
+	i = beams.size() - 1
+	while i >= 0:
+		var b: Dictionary = beams[i]
+		b["age"] += U.DT
+		var t := _strongest(sim, BEAM_SEEK)
+		b["x"] = hero.x
+		b["y"] = hero.y - 14.0
+		if t >= 0:
+			var want := U.pdir(b["x"], b["y"], H.x[t], H.y[t] - 10.0)
+			b["angle"] = b["angle"] + clampf(U.adiff(want, b["angle"]), -BEAM_TURN * U.DT, BEAM_TURN * U.DT)
+		if b["age"] >= b["next"]:
+			b["next"] = b["age"] + BEAM_EVERY
+			var a := Vector2(b["x"], b["y"])
+			var z := a + Vector2(U.ldx(BEAM_LEN, b["angle"]), U.ldy(BEAM_LEN, b["angle"]))
+			var m := (a + z) * 0.5
+			for e in H.in_radius(m.x, m.y, BEAM_LEN * 0.5 + 20.0):
+				var p := Vector2(H.x[e], H.y[e] - 10.0)
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, z)) <= BEAM_W + H.body_r[e]:
+					H.damage(sim, e, b["dmg"], 0, b["angle"])
+			sim.emit({"t": "beam_tick", "id": b["id"], "x": b["x"], "y": b["y"] + 14.0, "dir": b["angle"], "len": BEAM_LEN, "w": BEAM_W})
+		if b["age"] >= BEAM_DUR:
+			beams.remove_at(i)
+		i -= 1
+
+## The enemy with the most life within reach; a boss always first (spell_strongest).
+func _strongest(sim, reach: float) -> int:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var best := -1
+	var bh := -1.0
+	for e in H.count:
+		if H.hp[e] <= 0.0 or not H.visible(e):
+			continue
+		var boss := H.flags[e] & Horde.F_BOSS != 0
+		if U.pdist(H.x[e], H.y[e], hero.x, hero.y) > reach + (H.body_r[e] if boss else 0.0):
+			continue
+		var v := 1e9 if boss else H.max_hp[e]
+		if v > bh:
+			bh = v
+			best = e
+	return best
 
 ## Damage on her starts the sequence again at spell 1 once six spells are open (weapon_seq_break, node "flow").
 func seq_break(now: float) -> void:
@@ -174,7 +309,7 @@ func pose_frame(hero: Hero) -> int:
 func _release(sim) -> void:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
-	var amount := float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE))
+	var amount: float = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true)   # hit_pct, mage_dmg_pct
 	var nm: Array = NUMBERS[k - 1]
 	var r: float = nm[2] * hero.spell_area
 	var dmg: float = amount * nm[0]
@@ -242,7 +377,7 @@ func _second(sim, first: int, radius: float, reach: float) -> int:
 	return best
 
 func _hit(sim, i: int, dmg: float, dir: float, fk: int) -> void:
-	sim.horde.damage(sim, i, dmg * sim.gear.finish_factor(fk), 0, dir, true, fk % 3 == 0)   # spells 3, 6, 9: fin_pct
+	sim.horde.damage(sim, i, dmg * sim.finish_factor(fk), 0, dir, true, fk % 3 == 0)   # spells 3, 6, 9: equipment and Klingenecho
 
 # ---------------------------------------------------------------- bolts and areas
 

@@ -836,7 +836,7 @@ func test_geisterschritt() -> void:
 	T.check("own choices: Zweite Rolle: the roll is ready again at once, once in 3 s", s.hero.dodge_cooldown <= 0.0 and f.roll_charge == 0)
 	s = _live(307, 9)
 	f = s.abilities.find(307)
-	s.heavy.level = 10
+	s.talents.force_hits(s, 9)
 	var c0: int = s.heavy.charge
 	f.perfect(s)
 	T.check("own choices: Gegenschlag: a perfect dodge gives a combo charge", s.heavy.charge == c0 + 1)

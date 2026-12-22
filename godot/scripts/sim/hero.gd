@@ -58,6 +58,40 @@ var power := POWER
 var haste := 0.0
 var spell_area := 1.0             # areas of abilities and weapon (apply_passives: equipment, later the talents; Sim.refresh_stats)
 var spell_cdr := 1.0              # factor on the cooldowns of the abilities, at least 0.6
+# what the talents give (Sim.refresh_stats, talent_equipment_apply): set together, read where they act
+var level_n := 0                  # hero level - 1 (level_growth)
+var t_hp := 0.0                   # extra life of the talents
+var t_hp_more := 0.0              # its factor (keystone)
+var t_power := 0.0
+var t_haste := 0.0
+var move_mult := 1.0              # pace of the talents (move_pct, keystone)
+var pickup_r := PICKUP_R          # radius that pulls particles (pickup_radius)
+var armor := 0.0                  # flat off every hit (armor_flat)
+var dr := 0.0                     # share off every hit, at most 0.6 (damage_reduction)
+var more_dr := 0.0                # a further share off, past the limit (keystone)
+var no_defense := false           # armour and reduction do nothing (keystone)
+var after_hit_dr := 0.0           # share off for 2 s after a hit (notable)
+var last_hurt_t := -10.0
+var dodge_cd := DODGE_COOLDOWN    # seconds until the roll is ready again (at least 0.6)
+var dodge_mult := 1.0             # roll distance (dodge_pct)
+var jump_mult := 1.0              # jump width (jump_pct)
+var land_mult := 1.0              # recovery after landing and roll (land_pct)
+var regen := 0.0                  # life per second (regen_rate)
+var regen_clock := 0.0
+var heal_mult := 1.0              # factor on every heal (keystone)
+var crit := 0.0                   # chance of a critical hit (crit_chance)
+var crit_dmg := 1.6               # its factor (crit_damage)
+var execute := 0.0                # more damage on normal enemies under 30 % life (Hinrichtung)
+var dmg_more := 1.0               # factor on every hit (keystone)
+var rush_pct := 0.0               # pace for 2 s after a roll (Windschritt)
+var rush_until := -10.0
+var despair := false              # Notwehr: under 35 % life faster, cooldowns twice as fast
+var cd_speed := 0.0               # cooldowns of the abilities run this much faster (keystone)
+var last_stand := false           # Ueberlebenswille: once per run a lethal hit leaves 1 life
+var last_stand_used := false
+var roll_strike := 0.0            # the next weapon hit after a roll (Schattenschritt)
+var roll_strike_until := -10.0
+var kill_heal := 0.0              # every 25th fallen enemy heals this share of her life (Siegeszug)
 var facing := 270.0
 var moving := false
 var travel := 0.0                 # distance walked: the run cycle follows it
@@ -114,9 +148,41 @@ func set_class(name: String) -> void:
 	hp = base_hp
 	hp_trail = base_hp
 	power = base_power
+	recompute()
+	hp = max_hp
+	hp_trail = hp
 
 func airborne() -> bool:
 	return motion == RISING or motion == FALLING or motion == DIVING
+
+## Her pace from the talents (talent_equipment_apply, spell_move_factor): their factor, Windschritt for 2 s after a
+## roll, Notwehr under 35 % life.
+func pace_factor(sim) -> float:
+	var k := move_mult
+	if rush_pct > 0.0 and sim.time < rush_until:
+		k *= 1.0 + rush_pct
+	if desperate():
+		k *= 1.2
+	return k
+
+func desperate() -> bool:
+	return despair and hp < max_hp * 0.35
+
+## The regeneration of the talents (spell_passive_step): once a second.
+func _regen(sim, dt: float) -> void:
+	regen_clock += dt
+	if regen_clock >= 1.0:
+		regen_clock -= 1.0
+		if regen > 0.0 and hp > 0.0 and hp < max_hp:
+			heal(sim, regen)
+
+## A heal of the talents (regeneration, Kriegeratem, Siegeszug): the factor of the talents, never past her life.
+func heal(sim, amount: float) -> float:
+	var h := clampf(amount * heal_mult, 0.0, max_hp - hp)
+	if h > 0.0:
+		hp += h
+		sim.emit({"t": "talent_heal", "x": x, "y": y, "amount": h})
+	return h
 
 ## Only the roll and the start of a slide protect (player_protected_from); a jump does not.
 func protected() -> bool:
@@ -134,6 +200,7 @@ func step(sim, inp: Dictionary) -> void:
 	mobility_cooldown = maxf(0.0, mobility_cooldown - dt)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - dt)
 	_status(sim, dt)
+	_regen(sim, dt)
 	if hp_trail < hp:
 		hp_trail = hp
 	elif hp_trail > hp:
@@ -152,7 +219,7 @@ func step(sim, inp: Dictionary) -> void:
 	var my: float = inp.get("my", 0.0)
 	moving = mx != 0.0 or my != 0.0
 	var dir := U.pdir(0, 0, mx, my) if moving else facing
-	var mk: float = sim.reactions.move_factor(sim)       # Lichtschwingen (spell_move_factor)
+	var mk: float = sim.reactions.move_factor(sim) * pace_factor(sim)   # Lichtschwingen (spell_move_factor), talents
 	if moving:
 		facing = dir
 	# on the ground the roll cuts the recovery after a landing or a slide; in the air it stays blocked
@@ -163,8 +230,11 @@ func step(sim, inp: Dictionary) -> void:
 			mobility_cooldown = 0.0
 			dodge_direction = dir
 			dodge_timer = DODGE_DURATION
-			dodge_cooldown = DODGE_COOLDOWN
+			dodge_cooldown = dodge_cd
 			roll_t = sim.time
+			rush_until = sim.time + 2.0                # Windschritt (rush_time)
+			if roll_strike > 0.0:
+				roll_strike_until = sim.time + 2.0     # Schattenschritt
 			roll_x = x
 			roll_y = y
 			sim.emit({"t": "dodge", "x": x, "y": y, "dir": dir})
@@ -178,11 +248,11 @@ func step(sim, inp: Dictionary) -> void:
 			started = true
 			sim.emit({"t": "jump", "x": x, "y": y})
 	if dodge_timer > 0.0:
-		x += U.ldx(DODGE_SPEED * dt, dodge_direction)
-		y += U.ldy(DODGE_SPEED * dt, dodge_direction)
+		x += U.ldx(DODGE_SPEED * dodge_mult * dt, dodge_direction)
+		y += U.ldy(DODGE_SPEED * dodge_mult * dt, dodge_direction)
 		dodge_timer = maxf(0.0, dodge_timer - dt)
 		if dodge_timer <= 0.0:
-			mobility_cooldown = maxf(mobility_cooldown, LANDING_RECOVERY)
+			mobility_cooldown = maxf(mobility_cooldown, LANDING_RECOVERY * land_mult)
 	elif motion == GROUNDED:
 		if moving:
 			var amount := move_speed * mk * clampf(inp.get("amount", 1.0), 0.0, 1.0)
@@ -196,7 +266,7 @@ func step(sim, inp: Dictionary) -> void:
 		jump_time += dt
 		if moving:
 			jump_direction = dir
-		var leap := move_speed * mk * 1.25
+		var leap := move_speed * mk * 1.25 * jump_mult
 		x += U.ldx(leap, jump_direction)
 		y += U.ldy(leap, jump_direction)
 		var p := clampf(jump_time / JUMP_DURATION, 0.0, 1.0)
@@ -214,7 +284,7 @@ func step(sim, inp: Dictionary) -> void:
 			jump_height = 0.0
 			jump_time = 0.0
 			motion = GROUNDED
-			mobility_cooldown = LANDING_RECOVERY
+			mobility_cooldown = LANDING_RECOVERY * land_mult
 			sim.emit({"t": "land", "x": x, "y": y})
 	elif motion == DIVING:
 		dive_time += dt
@@ -322,7 +392,12 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 		return false
 	if guard_time > 0.0 and not sure:
 		return false
-	var dealt: float = maxf(1.0, amount) * sim.abilities.taken_factor(sim)      # Bollwerk (ab3_damage_taken)
+	var raw := maxf(1.0, amount - (0.0 if no_defense else armor))                  # armor_flat
+	sim.arcane.on_hurt(sim)                                   # any hit clears the flawless charges (combo_on_hit)
+	var dealt: float = raw * sim.abilities.taken_factor(sim)      # Bollwerk (ab3_damage_taken)
+	dealt *= (1.0 if no_defense else 1.0 - dr) * (1.0 - more_dr)                   # damage_reduction, keystone
+	if after_hit_dr > 0.0 and sim.time - last_hurt_t < 2.0:
+		dealt *= 1.0 - after_hit_dr                           # Zweite Haut
 	if floor_share > 0.0:
 		dealt = maxf(dealt, max_hp * floor_share)
 	var taken: float = sim.abilities.absorb(sim, dealt)       # a shield takes first what would reach her life (pv3_absorb)
@@ -331,6 +406,7 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 	hp = maxf(0.0, hp - taken)
 	sim.abilities.after_hit(sim)                              # the heal of a broken life shield (pv3_after_damage)
 	if taken > 0.0:                                           # a hit the shield took whole is no hit taken
+		last_hurt_t = sim.time
 		sim.heavy.seq_break(sim.time)
 		sim.arcane.seq_break(sim.time)
 		sim.hits_taken += 1
@@ -342,16 +418,28 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 		sim.freeze(0.05)
 	sim.emit({"t": "hero_hit", "x": x, "y": y, "share": share, "shake": minf(0.6, (0.2 if floor_share > 0.0 else 0.0) + share * 1.5),
 		"dir": U.pdir(from_x, from_y, x, y), "amount": taken, "blocked": dealt - taken})
+	if hp <= 0.0 and last_stand and not last_stand_used:     # Ueberlebenswille: once per run
+		last_stand_used = true
+		hp = 1.0
+		guard_time = 1.5
+		sim.emit({"t": "last_stand", "x": x, "y": y})
 	if hp <= 0.0:
 		sim.hero_fell()
 	return true
 
 ## Every level raises the base values a little (apply_passives, level_growth); more life also heals by the gain.
 func apply_level(level: int) -> void:
-	var n := maxi(0, level - 1)
-	power = base_power + n * GROW_POWER
-	haste = n * GROW_HASTE
-	var new_max := base_hp + float(U.gm_round(n * GROW_HP))
+	level_n = maxi(0, level - 1)
+	recompute()
+
+## Power, attack speed and life from her level and the talents (apply_passives, talent_equipment_apply): more life
+## heals by the gain, less cuts what she has.
+func recompute() -> void:
+	power = base_power + level_n * GROW_POWER + t_power
+	haste = level_n * GROW_HASTE + t_haste
+	var new_max := float(roundi((base_hp + float(U.gm_round(level_n * GROW_HP)) + float(roundi(t_hp))) * (1.0 + t_hp_more)))
+	new_max = maxf(1.0, new_max)
 	if new_max > max_hp:
 		hp = minf(new_max, hp + (new_max - max_hp))
 	max_hp = new_max
+	hp = minf(hp, max_hp)

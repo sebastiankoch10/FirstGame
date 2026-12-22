@@ -397,6 +397,13 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 		factor *= 1.3
 	if weapon:                                 # the Riposte's blow (fm_schritt_factor)
 		factor *= sim.abilities.weapon_factor(sim)
+	var hero: Hero = sim.hero
+	var crit: bool = hero.crit > 0.0 and sim.rng.randf() < hero.crit   # talents: a critical hit (crit_chance, crit_damage)
+	if crit:
+		factor *= hero.crit_dmg
+	if hero.execute > 0.0 and flags[i] & F_BOSS == 0 and hp[i] < max_hp[i] * 0.3:   # Hinrichtung (execute_pct)
+		factor *= 1.0 + hero.execute
+	factor *= hero.dmg_more                    # Zerbrechlicher Zorn
 	var actual := float(U.gm_round(maxf(1.0, amount * factor)))
 	if elite:                                  # the shield trait takes damage first
 		var E: Dictionary = elites[ids[i]]
@@ -427,7 +434,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 		hitstop_y[i] = y[i]
 	twitch[i] = 0.13 if big else 0.1
 	if dealt > 0.0:
-		sim.emit({"t": "enemy_hit", "id": ids[i], "x": x[i], "y": y[i], "amount": dealt, "kind": kd, "dir": dir, "dead": hp[i] <= 0.0,
+		sim.emit({"t": "enemy_hit", "id": ids[i], "x": x[i], "y": y[i], "amount": dealt, "kind": kd, "dir": dir, "dead": hp[i] <= 0.0, "crit": crit,
 			"top": maxf(45.0, 40.0 * scale[i] * BASE_TOP[kind[i]] + 6.0)})
 	if weapon:
 		sim.reactions.weapon_hit(sim, i)        # Lichtschwingen: her blade marks with light (rx_weapon_hit)
@@ -527,6 +534,8 @@ func _deaths(sim) -> void:
 				sim.emit({"t": "elite_death", "x": x[i], "y": y[i]})
 				sim.elite_kills += 1
 			sim.kills += 1
+			if sim.kills % 25 == 0 and sim.hero.kill_heal > 0.0:    # Ernte: every 25th fall heals her
+				sim.hero.heal(sim, sim.hero.kill_heal * sim.hero.max_hp)
 			sim.progress.drop(sim, x[i], y[i])
 			sim.pickups.drop(sim, x[i], y[i], elite)
 			_remove(i)

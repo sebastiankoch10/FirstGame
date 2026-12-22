@@ -94,7 +94,7 @@ func _take(sim, p: Dictionary) -> void:
 	var amount := 0.0
 	match kind:
 		"heal":
-			amount = maxf(0.0, minf(hero.max_hp - hero.hp, hero.max_hp * HEAL_SHARE))
+			amount = maxf(0.0, minf(hero.max_hp - hero.hp, hero.max_hp * HEAL_SHARE)) * hero.heal_mult
 			hero.hp += amount
 		"bomb":
 			var H: Horde = sim.horde

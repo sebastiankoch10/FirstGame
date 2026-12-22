@@ -60,8 +60,7 @@ func _go(s: Sim, t: int) -> void:
 ## The next spell she casts is spell k (the sequence stands just before it).
 func _next(s: Sim, k: int) -> void:
 	s.arcane.seq = k - 1
-	s.progress.level = 10 if k >= 7 else (5 if k >= 4 else 1)
-	s.arcane.level = s.progress.level
+	s.talents.force_hits(s, 9 if k >= 7 else (6 if k >= 4 else 3))
 
 func test_class() -> void:
 	var s: Sim = T.quiet()
@@ -95,28 +94,34 @@ func test_target() -> void:
 func test_sequence() -> void:
 	var s := _sim()
 	var ks: Array = []
+	for i in 3:
+		ks.append(s.arcane._seq_next(s))
+	T.check("mage: without talents spell 1 repeats", ks == [1, 1, 1], str(ks))
+	s = _sim()
+	s.talents.force_hits(s, 3)
+	ks = []
 	for i in 5:
 		ks.append(s.arcane._seq_next(s))
-	T.check("mage: at level 1 spells 1 2 3 repeat", ks == [1, 2, 3, 1, 2], str(ks))
+	T.check("mage: with Sternenfolge I and II spells 1 2 3 repeat", ks == [1, 2, 3, 1, 2], str(ks))
 	s = _sim(5)
-	s.arcane.level = 5
+	s.talents.force_hits(s, 6)
 	ks = []
 	for i in 9:
 		ks.append(s.arcane._seq_next(s))
-	T.check("mage: from level 5 spells 1-6, then 4-5-6 repeat", ks == [1, 2, 3, 4, 5, 6, 4, 5, 6], str(ks))
+	T.check("mage: with Sternensturm spells 1-6, then 4-5-6 repeat", ks == [1, 2, 3, 4, 5, 6, 4, 5, 6], str(ks))
 	s = _sim(10)
-	s.arcane.level = 10
+	s.talents.force_hits(s, 9)
 	ks = []
 	var f0: int = s.heavy.finishes
 	for i in 12:
 		ks.append(s.arcane._seq_next(s))
-	T.check("mage: from level 10 spells 1-9, then 7-8-9 repeat", ks == [1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9], str(ks))
+	T.check("mage: with the last stage spells 1-9, then 7-8-9 repeat", ks == [1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9], str(ks))
 	T.check("mage: the last open spell finishes the combo (spell_event_combo)", s.heavy.finishes - f0 == 2, str(s.heavy.finishes - f0))
 	# damage sets the sequence back once six spells are open
 	s = _sim(5)
 	s.test_invulnerable = false
 	s.time = 10.0
-	s.arcane.level = 5
+	s.talents.force_hits(s, 6)
 	s.arcane.seq = 5
 	s.hero.receive(s, 5.0, 0.0, s.hero.x, s.hero.y)
 	T.check("mage: damage sets the sequence back to spell 1", s.arcane.seq == 0 and s.arcane.seq_broken_at > 0.0)

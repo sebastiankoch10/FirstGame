@@ -107,6 +107,7 @@ func _init() -> void:
 		load("res://tests/mage_tests.gd").new().run_all(self)
 		load("res://tests/gear_tests.gd").new().run_all(self)
 		load("res://tests/account_tests.gd").new().run_all(self)
+		load("res://tests/talent_tests.gd").new().run_all(self)
 		test_spawn()
 		test_enemy_blow()
 		test_foe_heavy()
@@ -325,8 +326,10 @@ func test_heavy() -> void:
 	check("heavy: hit 1 deals round(40 + 2 * 1.5) = 43", near(s.horde.hp[e], 957.0), "hp %f" % s.horde.hp[e])
 	check("heavy: the struck enemy staggers", s.horde.hit_stun[e] > 0.0)
 	check("heavy: hit-stop of 4 steps on the first contact", events(s, "heavy_hit").size() == 1)
-	# one hit per second in combo 1, hits 1 2 3 1
+	check("heavy: without talents only hit 1 (weapon_hits_unlocked)", quiet().heavy.unlocked() == 1)
+	# one hit per second in combo 1, hits 1 2 3 1 (Schwertfolge I and II)
 	s = quiet()
+	s.talents.force_hits(s, 3)
 	dummy(s, 100.0, 0.0)
 	var ks: Array = []
 	var at: Array = []
@@ -336,10 +339,11 @@ func test_heavy() -> void:
 			if ev["t"] == "heavy_start":
 				ks.append(ev["k"])
 				at.append(s.tick)
-	check("heavy: level 1 repeats hits 1 2 3", ks == [1, 2, 3, 1, 2] or ks == [1, 2, 3, 1], str(ks))
+	check("heavy: with Schwertfolge I and II hits 1 2 3 repeat", ks == [1, 2, 3, 1, 2] or ks == [1, 2, 3, 1], str(ks))
 	check("heavy: one hit per second", at.size() >= 3 and at[1] - at[0] >= 60 and at[1] - at[0] <= 66, str(at))
 	# the thrust reaches further and is narrow
 	s = quiet()
+	s.talents.force_hits(s, 3)
 	s.heavy.seq = 1
 	var side := dummy(s, 0.0, -160.0, 1000.0)
 	var front := dummy(s, 150.0, 0.0, 1000.0)
@@ -348,10 +352,11 @@ func test_heavy() -> void:
 		"k %d front %f side %f" % [s.heavy.k, s.horde.hp[front], s.horde.hp[side]])
 
 func test_combos() -> void:
-	# level 10: combo 1 twice (two charges), combo 2 (third charge), the finale, then combo 1 again
+	# every stage: combo 1 twice (two charges), combo 2 (third charge), the finale, then combo 1 again
 	var s := quiet()
 	s.progress.level = 10
 	s.hero.apply_level(10)
+	s.talents.force_hits(s, 9)
 	dummy(s, 70.0, 0.0)
 	var far := dummy(s, 0.0, 300.0)
 	var ks: Array = []
@@ -368,7 +373,7 @@ func test_combos() -> void:
 					circles += 1
 		if ks.size() >= 13:
 			break
-	check("combo: level 10 plays 1 2 3, 1 2 3, 4 5 6, 7 8 9, 1", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1], str(ks))
+	check("combo: every stage plays 1 2 3, 1 2 3, 4 5 6, 7 8 9, 1", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1], str(ks))
 	check("combo: the finisher of combo 1 gives a charge, at most two", charges.size() >= 7 and charges[3] == 1 and charges[6] == 2, str(charges))
 	check("combo: combo 2 gives the third, the finale spends them", charges.size() >= 13 and charges[9] == 0 and charges[12] == 0 and s.heavy.charge == 0, str(charges))
 	run(s, 200)
@@ -376,11 +381,11 @@ func test_combos() -> void:
 		if ev["t"] == "sword_circle":
 			circles += 1
 	check("combo: the finale sends three sword circles", circles == 3, "%d" % circles)
-	var ring_dmg := float(U.gm_round(float(U.gm_round(40.0 + s.hero.power * 1.5)) * 1.5))
+	var ring_dmg := float(U.gm_round(float(U.gm_round(40.0 + s.hero.power * 1.5)) * 1.5 * s.heavy.ring_more()))
 	check("combo: each circle strikes a far enemy once", near(100000.0 - s.horde.hp[far], ring_dmg * 3.0, 0.5), "lost %f, one ring %f" % [100000.0 - s.horde.hp[far], ring_dmg])
-	# level 5: no finale; combo 2 ends and the charges are gone
+	# Klingentanz: no finale; combo 2 ends and the charges are gone
 	s = quiet()
-	s.progress.level = 5
+	s.talents.force_hits(s, 6)
 	dummy(s, 70.0, 0.0)
 	ks = []
 	for i in 700:
@@ -390,12 +395,13 @@ func test_combos() -> void:
 				ks.append(ev["k"])
 		if ks.size() >= 10:
 			break
-	check("combo: level 5 opens combo 2, not the finale", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 1], str(ks))
+	check("combo: Klingentanz opens combo 2, not the finale", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 1], str(ks))
 	check("combo: leaving combo 2 spends the charges", s.heavy.charge == 0)
-	check("combo: unlocked hits by level", _unlocked(1) == 3 and _unlocked(4) == 3 and _unlocked(5) == 6 and _unlocked(9) == 6 and _unlocked(10) == 9)
+	check("combo: hits by the stages of the class tree", _unlocked(0) == 1 and _unlocked(1) == 2 and _unlocked(2) == 3 and _unlocked(3) == 6
+		and _unlocked(5) == 6 and _unlocked(6) == 9, "%d %d %d %d %d %d" % [_unlocked(0), _unlocked(1), _unlocked(2), _unlocked(3), _unlocked(5), _unlocked(6)])
 	# the cuts of combo 2 hit all around her
 	s = quiet()
-	s.progress.level = 5
+	s.talents.force_hits(s, 6)
 	s.heavy.seq = 3
 	s.heavy.charge = 2
 	var behind := dummy(s, -90.0, 0.0, 1000.0)
@@ -405,9 +411,14 @@ func test_combos() -> void:
 	check("combo: hit 4 cuts all around at 60 %", s.heavy.k >= 4 and near(1000.0 - s.horde.hp[behind], float(U.gm_round(base * 0.6)), 0.5) or s.horde.hp[behind] < 1000.0 - base * 0.6,
 		"k %d lost %f" % [s.heavy.k, 1000.0 - s.horde.hp[behind]])
 
-func _unlocked(level: int) -> int:
+## Hits open after the first `stages` stages of the Samurai's class tree.
+func _unlocked(stages: int) -> int:
+	var t := Talents.new()
+	t.set_class("samurai")
+	t.tree = stages
+	t.rebuild(null)
 	var h := Heavy.new()
-	h.level = level
+	h.talents = t
 	return h.unlocked()
 
 func test_counter() -> void:
@@ -908,6 +919,7 @@ func test_run_end() -> void:
 func test_bot_run() -> void:
 	var s := Sim.new(STAGE, 5)
 	s.test_no_death = true
+	s.talents.preset(s, 1)               # the talent points of the end of act 1, spent as the bots do
 	var bot := Bot.new()
 	var max_k := 0
 	var bad := false
@@ -923,7 +935,7 @@ func test_bot_run() -> void:
 	check("bot: two minutes run without a fault", not bad and s.tick == 7200)
 	check("bot: she reaches the hall", bot.leg >= 2, "leg %d" % bot.leg)
 	check("bot: she kills and levels", s.kills > 60 and s.progress.level >= 5, "kills %d level %d" % [s.kills, s.progress.level])
-	check("bot: combo 2 opens at level 5", max_k >= 4, "highest hit %d" % max_k)
+	check("bot: the talents of act 1 open the combos", max_k >= 4, "highest hit %d" % max_k)
 	var ranks := 0
 	for f in s.abilities.active + s.abilities.passive:
 		ranks += f.rank

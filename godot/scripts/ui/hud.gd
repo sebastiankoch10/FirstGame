@@ -74,6 +74,10 @@ func handle(e: Dictionary) -> void:
 			toast(e["text"], Gear.RARITY_COL[int(e["rarity"])])
 		"gear_full":
 			toast(e["text"], Gear.NOTE_BAD)
+		"discharge":
+			toast(e["name"], Arcane.FLAWLESS_COL if e["flawless"] else Arcane.CHARGE_COL)
+		"talent_stage":
+			toast("Klassenbaum: %s" % e["name"], TalentWindow.POINT_COL)
 		"account_level":
 			var np := int(e["points"])
 			toast("Kontostufe %d: +%d Talentpunkt%s" % [int(e["level"]), np, "e" if np > 1 else ""], Account.TOAST_COL)
@@ -118,6 +122,9 @@ func _draw() -> void:
 	_orb_tip()
 	if hint != "":
 		Ui.text(self, Ui.cond(), 28, H - 26, hint, 17, Color(Ui.MUTED, 0.75), 0, 0.6)
+	var free := sim.talents.points_free(sim)
+	if free > 0 and not sim.over:          # free talent points wait in the window [T]
+		Ui.text(self, Ui.cond_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % free, 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)
 	var ty := 34.0
 	var lines: Array = ([test_line] if test_line != "" else []) + test_keys
 	if not lines.is_empty():
@@ -268,6 +275,14 @@ func _combo() -> void:
 			Ui.slant(self, x0, yy - lift, sw, hh, 0.445, Color(hi, a), Color(lo, a), Ui.VOID)
 		else:
 			Ui.slant(self, x0, yy, sw, hh, 0.445, Color(0.07, 0.055, 0.07, 0.9), Color(0.07, 0.055, 0.07, 0.9), Color("7A2A2A") if broken else Color("6B5431"))
+	if sim.arcane.enabled and sim.arcane.has_nine():
+		# her flawless charges: three golden stones right of the bars, red for a moment when a hit clears them
+		for j in 3:
+			var on: bool = j < sim.arcane.flawless
+			var c := Arcane.FLAWLESS_COL if on else Color(0.07, 0.055, 0.07, 0.9)
+			if sim.arcane.lost > 0.0:
+				c = c.lerp(Color("E64646"), 0.7)
+			Ui.diamond(self, bx + wide + 22.0 + j * 18.0, yy + hh * 0.5, 6.0, c, Color("6B5431"))
 	if hv.counter_until > sim.time:
 		Ui.text(self, Ui.cond_b(), W * 0.5, yy - 22, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
 

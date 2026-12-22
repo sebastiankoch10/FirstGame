@@ -32,6 +32,7 @@ var elements := Elements.new()
 var reactions := Reactions.new()
 var gear := Gear.new()            # her equipment (finds of bosses, worn values)
 var account := Account.new()      # the account level: experience of all runs, a talent point per level
+var talents := Talents.new()      # the talent net and the class tree (points from the account)
 var rng := RandomNumberGenerator.new()
 var events: Array = []
 var tick := 0
@@ -71,6 +72,8 @@ func _init(stage_path: String, seed_value: int = 1) -> void:
 	elements.setup(seed_value)
 	gear.setup(seed_value)
 	gear.level_index = LEVEL_INDEX
+	heavy.talents = talents
+	arcane.talents = talents
 
 func emit(e: Dictionary) -> void:
 	events.append(e)
@@ -160,12 +163,82 @@ func set_class(name: String) -> void:
 	heavy.enabled = name == "samurai"
 	arcane.enabled = name == "mage"
 	gear.klass = name
+	talents.set_class(name)
+	talents.rebuild(self)
 
-## What her equipment (later also the talents) gives on top of her class (apply_passives, talent_equipment_apply):
-## the area of abilities and weapon and the factor on cooldowns. The other values act where they happen.
+## What her equipment and the talents give on top of her class (apply_passives, talent_equipment_apply): the area of
+## abilities and weapon and the factor on cooldowns from both, the values of the talents on her. The other values act
+## where they happen (Talents.stat, Gear.stat).
 func refresh_stats() -> void:
-	hero.spell_area = 1.0 + gear.stat("area_pct")
-	hero.spell_cdr = maxf(0.6, 1.0 - gear.stat("cdr_pct"))
+	var T := talents
+	hero.spell_area = 1.0 + T.stat("area_pct") + gear.stat("area_pct")
+	hero.spell_cdr = maxf(0.6, 1.0 - T.stat("cdr_pct") - gear.stat("cdr_pct"))
+	hero.t_hp = T.stat("max_hp")
+	hero.t_hp_more = T.stat("hp_more")
+	hero.t_power = T.stat("power")
+	hero.t_haste = T.stat("haste")
+	hero.move_mult = (1.0 + T.stat("move_pct")) * (1.0 + T.stat("move_more"))
+	hero.pickup_r = Hero.PICKUP_R + T.stat("pickup")
+	hero.armor = T.stat("armor")
+	hero.dr = minf(0.6, T.stat("dr"))
+	hero.more_dr = T.stat("more_dr")
+	hero.no_defense = T.stat("no_defense") > 0.0
+	hero.after_hit_dr = T.stat("after_hit_dr")
+	hero.dodge_cd = T.stat("roll_fixed") if T.stat("roll_fixed") > 0.0 else maxf(0.6, Hero.DODGE_COOLDOWN - T.stat("dodge_cd"))
+	hero.dodge_mult = 1.0 + T.stat("dodge_pct")
+	hero.jump_mult = 1.0 + T.stat("jump_pct")
+	hero.land_mult = maxf(0.0, 1.0 - T.stat("land_pct"))
+	hero.heal_mult = maxf(0.0, 1.0 - T.stat("heal_less"))
+	hero.regen = T.stat("regen")
+	hero.crit = T.stat("crit")
+	hero.crit_dmg = 1.6 + T.stat("critdmg_pct")
+	hero.execute = T.stat("execute_pct")
+	hero.dmg_more = 1.0 + T.stat("dmg_more")
+	hero.rush_pct = T.stat("rush_pct")
+	hero.despair = T.stat("despair") > 0.0
+	hero.cd_speed = T.stat("cd_speed")
+	hero.last_stand = T.stat("last_stand") > 0.0
+	hero.roll_strike = T.stat("roll_strike")
+	hero.kill_heal = T.stat("kill_heal")
+	hero.recompute()
+
+## The factor of the talents on a hit of her weapon (weapon_damage_mult, sword_dmg_pct / mage_dmg_pct, keystones);
+## once with the bonus of a roll before (Schattenschritt), which it spends.
+func weapon_factor(spend_roll: bool = false) -> float:
+	var T := talents
+	var own := T.stat("sword_dmg_pct") if hero.klass == "samurai" else T.stat("mage_dmg_pct")
+	var f := (1.0 + T.stat("hit_pct")) * (1.0 + own) * (1.0 + T.stat("weapon_more"))
+	if spend_roll and hero.roll_strike > 0.0 and time < hero.roll_strike_until:
+		hero.roll_strike_until = -10.0
+		f *= 1.0 + hero.roll_strike
+	return f
+
+## The bonus of a finishing hit (3, 6, 9): equipment and talents (equipment_hit_bonus, Klingenecho).
+func finish_factor(hit: int) -> float:
+	if hit <= 0 or hit % 3 != 0:
+		return 1.0
+	return gear.finish_factor(hit) + talents.stat("finish_pct")
+
+## The factor on a hit of an ability (apply_attack_damage): its element (Feuer, Eis, Blitz of the talents, every
+## element of the equipment), spell damage, Machtfluss from 80 % life, all added; then the keystones.
+func ability_factor(el: int) -> float:
+	var T := talents
+	var f := 1.0 + T.stat("spell_pct")
+	if el >= 0 and el <= 2:
+		f += T.stat("elem_pct")
+	if el >= 0:
+		f += gear.stat("el%d_pct" % el)
+	if T.stat("flow_pct") > 0.0 and hero.hp >= hero.max_hp * 0.8:
+		f += T.stat("flow_pct")
+	return f * (1.0 + T.stat("ability_more"))
+
+## A combo of her weapon finished (spell_event_combo): Kriegeratem heals 0.75 for every enemy near her, at most 6.
+func on_finish() -> void:
+	if talents.stat("war_breath") <= 0.0:
+		return
+	var n := mini(6, horde.in_radius(hero.x, hero.y - 10.0, 120.0).size())
+	if n > 0:
+		hero.heal(self, n * 0.75)
 
 ## Her life ran out (run_lives): with a life left the run stops at the window, with none it is over.
 func hero_fell() -> void:
