@@ -81,6 +81,7 @@ var land_mult := 1.0              # recovery after landing and roll (land_pct)
 var regen := 0.0                  # life per second (regen_rate)
 var regen_clock := 0.0
 var heal_mult := 1.0              # factor on every heal (keystone)
+var last_taken := 0.0             # what the last hit took of her life
 var crit := 0.0                   # chance of a critical hit (crit_chance)
 var crit_dmg := 1.6               # its factor (crit_damage)
 var execute := 0.0                # more damage on normal enemies under 30 % life (Hinrichtung)
@@ -407,6 +408,7 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 	hp_trail = maxf(hp_trail, hp)
 	trail_hold = 0.25
 	hp = maxf(0.0, hp - taken)
+	last_taken = taken                                        # what this hit took (Phoenixfeder)
 	sim.abilities.after_hit(sim)                              # the heal of a broken life shield (pv3_after_damage)
 	if taken > 0.0:                                           # a hit the shield took whole is no hit taken
 		last_hurt_t = sim.time

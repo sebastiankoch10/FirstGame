@@ -1,4 +1,4 @@
-"""The 43 passive abilities: one motif each; the drawing puts them into a ring (build_icons.py)."""
+"""The passive abilities: one motif each; the drawing puts them into a ring (build_icons.py)."""
 from motifs_active import spike
 from parts import *  # noqa: F401,F403
 
@@ -86,4 +86,30 @@ PASSIVE.update({
     301: (L(arc(50, 50, 44, -60, 70), 4, None, True), L(arc(50, 50, 44, 120, 250), 4, None, True), F("M60,84 L74,98 L78,78 Z", None, True), F("M40,16 L26,2 L22,22 Z", None, True), T(50, 52, 0, 1.4, *heart(None, True)), F("M45,38 L55,38 L55,47 L64,47 L64,57 L55,57 L55,66 L45,66 L45,57 L36,57 L36,47 L45,47 Z", "bone", True)),
     309: (T(46, 48, 40, 1.3, *sword("bone")), T(66, 66, 0, 1.28, *heart(None, True)), L("M20,16 L20,34 M11,25 L29,25", 4.4), L("M34,2 L34,12 M29,7 L39,7", 3), L("M8,48 L8,58 M3,53 L13,53", 3)),
     312: (T(54, 52, 0, 1.72, *heart(None, True)), S("M54,24 L46,40 L60,50 L48,62 L54,81 L52,62 L66,49 L53,39 L60,28 Z", "ink"), D("M54,24 L46,40 L60,50 L48,62 L54,81", 2, "core", None, 1), L("M2,34 L16,34", 3.4), L("M-2,50 L16,50", 3.4), L("M6,66 L22,66", 3.4), T(84, 20, 0, 1, F(circ(0, 0, 14), "bone"), D("M0,-9 L0,0 L7,4", 2.6, "core", "bone", 1))),
+})
+
+# ---------------------------------------------------------------- Heilung (user 22.12.2026)
+_CROSS = "M43,30 L57,30 L57,43 L70,43 L70,57 L57,57 L57,70 L43,70 L43,57 L30,57 L30,43 L43,43 Z"
+PASSIVE.update({
+    # Phoenixfeder: a burning feather that rises
+    750: (F("M28,92 C24,62 40,30 82,8 C86,40 66,68 40,80 Z", None, True), D("M30,88 C40,62 54,38 80,12 M44,62 L68,58 M52,46 L74,40 M38,76 L60,74", 2, "core", None, .9),
+          T(20, 60, -20, .62, *flame()), T(74, 74, 24, .5, *flame()), T(58, 90, 6, .42, *flame()), T(16, 24, 0, 1, *star4(9))),
+    # Eisherz: a heart inside a crown of ice
+    751: tuple(T(50, 52, a, 1, *T(0, -38, 0, 1, *shard(8, 18))) for a in (-120, -72, -24, 24, 72, 120)) + (T(50, 54, 0, 1.3, *heart(None, True)),
+          D("M50,38 L46,50 L56,58 L50,70", 2.4, "core", None, .95)),
+    # Herzschlag: a heart and the line of its beat
+    752: (T(50, 50, 0, 1.55, *heart(None, False)), L("M4,52 L30,52 L38,34 L48,74 L58,40 L64,52 L96,52", 5, None, True), T(82, 18, 0, 1, *star4(11)), T(20, 80, 0, 1, *star4(8))),
+    # Aufwind: a heart carried up by the wind
+    753: (T(50, 34, 0, 1.15, *heart(None, True)), L(arc(50, 66, 30, 20, 160, 10), 4.4, None, True), L(arc(50, 80, 24, 20, 160, 8), 3.6), L(arc(50, 92, 16, 20, 160, 6), 2.8),
+          L("M16,62 L16,30 M8,40 L16,28 L24,40", 3.4), L("M84,62 L84,30 M76,40 L84,28 L92,40", 3.4)),
+    # Heilquelle: water that wells up out of a basin, the sign of healing over it
+    754: (F("M8,66 C20,58 80,58 92,66 C88,88 70,96 50,96 C30,96 12,88 8,66 Z"), L(circ(50, 66, 42, 10), 3, None, True), D("M22,74 C34,80 66,80 78,74 M30,86 C40,90 60,90 70,86", 1.8, "light", None, .9),
+          F("M50,4 C58,20 66,30 66,40 C66,49 59,55 50,55 C41,55 34,49 34,40 C34,30 42,20 50,4 Z", None, True), S("M46,29 L54,29 L54,36 L61,36 L61,44 L54,44 L54,51 L46,51 L46,44 L39,44 L39,36 L46,36 Z", "core"),
+          T(18, 34, 0, 1, *orb(6)), T(82, 30, 0, 1, *orb(5))),
+    # Lichtsamen: lights that fell and wait to be picked up
+    755: (T(50, 46, 0, 1, *star4(30)), T(50, 46, 0, 1, *orb(11)), T(18, 74, 0, 1, *orb(8)), T(80, 76, 0, 1, *orb(9)), T(50, 90, 0, 1, *orb(6)), T(84, 22, 0, 1, *star4(10)), T(16, 26, 0, 1, *star4(8)),
+          D("M22,70 L40,54 M76,72 L60,54 M50,84 L50,62", 1.8, "light", None, .8)),
+    # Seelenmahl: souls that flow into the heart
+    756: (T(50, 58, 0, 1.3, *heart(None, False)), T(18, 22, 130, .62, *soul()), T(84, 24, 230, (-.62, .62), *soul()), T(50, 12, 180, .5, *soul()),
+          L("M24,34 C30,44 34,46 40,50", 3, None, True), L("M76,34 C70,44 66,46 60,50", 3, None, True), L("M50,26 L50,42", 3, None, True)),
 })

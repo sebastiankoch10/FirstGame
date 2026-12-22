@@ -43,6 +43,8 @@ func test_rows() -> void:
 
 func _all_forms_have_rows() -> bool:
 	for id in Abilities.pool():
+		if id == Abilities.HEAL_FORM:
+			continue                       # the Erneuerung keeps the rows of its own of the template
 		var rows := AbilityData.choice_rows(id)
 		if rows.size() != 3:
 			return false

@@ -36,6 +36,7 @@ var dur_k := 1.0
 var extra := 0
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
 static var rules_test := false
+static var bench_scale := 1.0      # measuring only (godot/tests/bench.gd): all damage of abilities times this
 ## The second half of a fusion unfolds where the first struck (Abilities.cast_at): that ground point while it casts, INF
 ## else. What it leaves keeps the point ("at") and does not walk with the hero.
 var place := Vector2.INF
@@ -221,6 +222,10 @@ func roll(_sim) -> void:
 func perfect(_sim) -> void:
 	pass
 
+## Passive: an enemy of the horde has fallen at (x, y).
+func fallen(_sim, _x: float, _y: float) -> void:
+	pass
+
 ## Passive: a hit reached her life (pv3_after_damage).
 func after_hit(_sim) -> void:
 	pass
@@ -325,7 +330,9 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")
-	amount *= sim.ability_factor(el)   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
+	amount *= sim.ability_factor(el) * bench_scale   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
+	if boss(H, i):
+		amount /= AbilityData.tune(id, rank)   # the balancing of 22.12.2026 weakens abilities against the horde only
 	if _flags.is_empty():
 		H.damage(sim, i, amount, kind(), dir, false, true, id)
 		sim.reactions.hit(sim, i, self, H.last_actual)
@@ -468,7 +475,7 @@ static func next_free(H: Horde, px: float, py: float, reach: float, taken: Array
 
 ## An enemy catches fire from this ability (the stronger flame stays; the damage meter books it to this ability).
 func burn(H: Horde, i: int, steps: float, dps: float) -> void:
-	H.burn_max(i, steps, dps, id)
+	H.burn_max(i, steps, dps * bench_scale / (AbilityData.tune(id, rank) if boss(H, i) else 1.0), id)
 
 ## An enemy is slowed (frost): the stronger slow stays while one runs.
 static func slow(H: Horde, i: int, steps: float, factor: float) -> void:
@@ -481,6 +488,8 @@ static func shock(H: Horde, i: int, steps: float) -> void:
 
 ## A normal enemy freezes in place for these seconds.
 static func freeze(H: Horde, i: int, seconds: float) -> void:
+	if H.hold_free[i] > 0.0:           # it shook a hold off just now (Horde.HOLD_FREE)
+		return
 	H.hit_stun[i] = maxf(H.hit_stun[i], seconds)
 	H.frozen[i] = maxf(H.frozen[i], seconds)
 

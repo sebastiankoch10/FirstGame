@@ -110,7 +110,7 @@ static func slots(active: bool) -> int:
 ## spell_area and spell_cdr (equipment, later talents); extra: one more projectile, impact, creature or jump of its form
 ## from the equipment (equipment_form_extra).
 static func values(id: int, rank: int, power: float, no_big: bool = false, area: float = 1.0, cdr: float = 1.0, extra: int = 0) -> Dictionary:
-	var key := [id, rank, power, no_big, area, cdr, extra]
+	var key := [id, rank, power, no_big, area, cdr, extra, bare]
 	if _cache.has(key):
 		return _cache[key]
 	var d := entry(id)
@@ -128,7 +128,7 @@ static func values(id: int, rank: int, power: float, no_big: bool = false, area:
 	@warning_ignore("integer_division")
 	var steps := (lv - 1) / int(d["count_every"])
 	var v := {
-		"damage": float(U.gm_round(damage * fd * hi_k)),
+		"damage": _tuned(float(U.gm_round(damage * fd * hi_k)), tune(id, lv)),
 		"cooldown": maxf(18.0, float(U.gm_round(d["cooldown"] * (1.0 - (lv - 1) * d["cooldown_per_level"]) * cdr))),
 		"duration": d["duration"] + (lv - 1) * 0.10,
 		"range": d["projectile_speed"] * d["projectile_lifetime"] if id == 101 else d["target_range"],
@@ -146,17 +146,32 @@ static func values(id: int, rank: int, power: float, no_big: bool = false, area:
 	_cache[key] = v
 	return v
 
+## Rule tests only: the numbers of the template without the factors of the Godot version.
+static var bare := false
+
+## The factor of the Godot balancing on the damage of an ability at a rank (user 22.12.2026: abilities weaker against
+## the normal horde; tests/tools/godot/balance.py measures it, build_abilities.py writes it as "tune" beside the
+## numbers of the template). Bosses take the damage of before: Form.dmg divides it out again.
+static func tune(id: int, rank: int) -> float:
+	if bare:
+		return 1.0
+	var t: Array = entry(id).get("tune", [])
+	return 1.0 if t.is_empty() else float(t[clampi(rank, 1, MAX_RANK) - 1])
+
+static func _tuned(damage: float, f: float) -> float:
+	return damage if f == 1.0 or damage <= 0.0 else maxf(1.0, float(U.gm_round(damage * f)))
+
 ## Values of a passive ability at a rank (pv3_values, fm_pv_values): an ability of its own carries the formulas of its
 ## form with its own factor.
 static func passive(id: int, rank: int, power: float) -> Dictionary:
-	var key := [-id, rank, power]
+	var key := [-id, rank, power, bare]
 	if _cache.has(key):
 		return _cache[key]
 	var d := entry(id)
 	var src := form_of(id) if d.get("own", false) else id
 	var F: Dictionary = data()["passive_values"].get(str(src), {})
-	var k: float = d.get("pv_k", 1.0)
 	var lv := float(clampi(rank, 1, MAX_RANK))
+	var k: float = d.get("pv_k", 1.0) * tune(id, int(lv))
 	var v := {"level": int(lv)}
 	for field in F:
 		v[field] = _formula(F[field], lv, power, k)

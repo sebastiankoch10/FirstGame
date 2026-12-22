@@ -30,7 +30,7 @@ func test_icons() -> void:
 		var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
 		if t == null or t.get_width() != 128 or not t.get_image().has_mipmaps():
 			bad.append(k)
-	T.check("symbols: each of the %d abilities has its own" % ids.size(), ids.size() == 123 and bad.is_empty(), str(bad))
+	T.check("symbols: each of the %d abilities has its own" % ids.size(), ids.size() == 130 and bad.is_empty(), str(bad))
 	# the named talents, the stages of the class trees and the equipment in every rarity
 	var want: Array = ["tal_regen"]
 	var net: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/talent_net.json"))
@@ -140,7 +140,7 @@ func test_build() -> void:
 
 func test_offers() -> void:
 	var pool := Abilities.pool()
-	T.check("offers: the pool is the ten active and five passive neutral forms", pool == [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 501, 502, 503, 504, 505], str(pool))
+	T.check("offers: the pool is the ten active and six passive neutral forms", pool == [301, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 501, 502, 503, 504, 505], str(pool))
 	var A := Abilities.new()
 	A.setup(1)
 	var o := A.offers(2)
@@ -161,7 +161,7 @@ func test_offers() -> void:
 			seen[c["id"]] = true
 		always = always and found
 	T.check("offers: an empty build is always offered an attack", has_active and always)
-	T.check("offers: every one of the fifteen forms comes up", seen.size() == 15, str(seen.keys()))
+	T.check("offers: every one of the sixteen forms comes up", seen.size() == 16, str(seen.keys()))
 	var B1 := Abilities.new()
 	var B2 := Abilities.new()
 	B1.setup(77)

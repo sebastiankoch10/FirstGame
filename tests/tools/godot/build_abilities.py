@@ -8,6 +8,9 @@ Reads  FirstGame_ArtPack/vfx/spell_v2/catalog.json   every ability with its numb
        scripts/gameplay, scripts/gameplay_polish, scripts/spell_autocast, scripts/survivor_balance   single numbers that stand in the code
        objects/ObjectPlayer/Create_0.gml             the drawn size of the hero
        scripts/style_colors, scripts/elements        the colours of the elements
+       tests/tools/godot/ability_tune.json           the balancing of the Godot version (user 22.12.2026): a factor on the
+                                                     damage of every ability at the ranks 1, 5, 6 and 9, measured by
+                                                     tests/tools/godot/balance.py; the other ranks lie between them
 Writes godot/data/abilities.json                     what the game reads (godot/scripts/sim/ability_data.gd)
        godot/tests/abilities_reference.json          the values of every rank, computed here after the GameMaker formulas;
                                                      the Godot tests compare their own computation with it
@@ -17,8 +20,10 @@ factor `k` of the ability; `gm_round` is GameMaker's round (half to even).
 """
 import json
 import math
+import os
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -28,6 +33,7 @@ import art_paths as AP  # noqa: E402
 CATALOG = AP.SPELL_CATALOG
 OUT = ROOT / "godot" / "data" / "abilities.json"
 REF = ROOT / "godot" / "tests" / "abilities_reference.json"
+TUNE = Path(__file__).with_name("ability_tune.json")
 POWERS = [2.0, 7.85]              # the hero's power at level 1 and at level 40 (2 + 39 * 0.15)
 DROP = ("icon_sprite_name", "implemented", "cue")
 
@@ -147,6 +153,58 @@ def elements():
     return out, own(ramps[0])
 
 
+# Where the Godot version deliberately differs from the template (DECISIONS): numbers beside the code of a form and
+# the text of an ability. Karussell (user 22.12.2026): no grabbing and throwing, damage and a push in pulses.
+GODOT_CFG = {"nova": {"car_pulses": 3, "car_gap": 0.6, "car_part": 0.34, "car_push": 420}}
+GODOT_CFG_GONE = {"nova": ("car_grab", "car_cap", "car_throw", "car_ring")}
+GODOT_TEXT = {643: "Ein Ring aus Wind kreist um den Helden. Er verletzt, wer darin steht, und stoesst ihn in Abstaenden weg. "
+                   "Ab Rang 6 erfasst er etwa das halbe Bild."}
+
+
+# The sixth passive form (user 22.12.2026, no template): Heilung. Its neutral version is the Erneuerung (301) of the
+# template, which gets the form; the seven element versions are new. Formulas as those of the template (lv = rank).
+HEAL_FASSUNGEN = [
+    (750, "Phoenixfeder", "Von jedem Treffer kommt ein Teil in den naechsten Sekunden zurueck.", {"share": "0.20+0.04*lv", "over": "4.0"}),
+    (751, "Eisherz", "Faellst du unter 40 % Leben, heilt dich das Eisherz sofort kraeftig. Danach braucht es 20 s.",
+     {"part": "0.18+0.03*lv", "below": "0.4", "every": "20.0"}),
+    (752, "Herzschlag", "Jeder fuenfte Angriff deiner Waffe, der trifft, heilt dich.", {"heal": "1.5+0.8*lv", "every": "5.0"}),
+    (753, "Aufwind", "Jede Rolle und jeder Sprung heilt dich.", {"heal": "2.0+1.1*lv", "every": "1.5"}),
+    (754, "Heilquelle", "Unter dir entspringt regelmaessig eine Quelle. Wer darin steht, heilt.",
+     {"heal": "2.0+1.2*lv", "every": "16.0", "dur": "5.0", "radius": "60.0"}),
+    (755, "Lichtsamen", "Gefallene Gegner lassen Lichter zurueck. Wer eines aufsammelt, heilt.",
+     {"heal": "1.0+0.6*lv", "every": "10.0", "dur": "8.0"}),
+    (756, "Seelenmahl", "Jeder Gegner, der in deiner Naehe faellt, gibt dir ein wenig Leben.",
+     {"heal": "0.25+0.12*lv", "radius": "130.0", "cap": "4.0"}),
+]
+HEAL_CHOICES = [["f_pheal", "Kraeftige Heilung", "Heilt 30 % mehr.", "f_pover", "Ueberfluss", "Heilung ueber volles Leben wird Schild (bis 10 % des Lebens)."],
+                ["f_pcalm", "Atempause", "Ohne Treffer seit 4 s heilt sie 50 % mehr.", "f_pneed", "In der Not", "Unter 35 % Leben heilt sie 50 % mehr."],
+                ["f_pafter", "Nachwirkung", "Jede Heilung kommt zu einem Drittel noch einmal ueber 3 s.", "f_pguard", "Schutz",
+                 "Nach einer Heilung 3 s lang 12 % weniger Schaden."]]
+
+
+def add_heal_form(catalog, passive):
+    neutral = next(d for d in catalog if d["id"] == 301)
+    neutral.update({"pool": True, "form_key": "heilung", "mechanic": "form_heilung", "fassung": [f[0] for f in HEAL_FASSUNGEN]})
+    for el, (sid, name, desc, fields) in enumerate(HEAL_FASSUNGEN):
+        assert not any(d["id"] == sid or d["title"] == name for d in catalog), name
+        catalog.append({"id": sid, "name": name, "title": name, "type": 2, "max_level": 9, "pool": False, "bonus_per_level": 1, "desc": desc,
+                        "mechanic": "form_heilung", "element": 0, "form": 301, "form_el": el})
+        passive[sid] = dict(fields)
+
+
+def write(path, text):
+    """Writes through a file beside it: on Windows another program may hold the old one mapped for a moment."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    for attempt in range(40):
+        try:
+            os.replace(tmp, path)
+            return
+        except OSError:
+            time.sleep(0.25)
+    os.replace(tmp, path)
+
+
 def cfg_tables():
     """Every `fm_<name>_cfg` struct of the forms (numbers of the abilities that stand beside their code)."""
     out = {}
@@ -154,6 +212,11 @@ def cfg_tables():
         text = path.read_text(encoding="utf-8")
         for m in re.finditer(r"function fm_(\w+)_cfg\(\)\s*\{\s*static c=\{(.*?)\};", text, re.S):
             out["element" if m.group(1) == "el" else m.group(1)] = struct(m.group(2))
+    for name, keys in GODOT_CFG_GONE.items():
+        for k in keys:
+            out[name].pop(k, None)
+    for name, values in GODOT_CFG.items():
+        out[name].update(values)
     return out
 
 
@@ -205,8 +268,21 @@ def reactions():
     return {"pairs": pairs, "fusion": fusion, "times": times}
 
 
+def tune_ranks(t):
+    """The factors of the ranks 1, 5, 6 and 9 as nine: rank 2 as rank 1 (the start the user called good), 3 and 4
+    between 1 and 5, 7 and 8 between 6 and 9."""
+    f1, f5, f6, f9 = (float(t.get(k, 1.0)) for k in ("1", "5", "6", "9"))
+    out = [f1, f1, f1 ** (2 / 3) * f5 ** (1 / 3), f1 ** (1 / 3) * f5 ** (2 / 3), f5, f6, f6 ** (2 / 3) * f9 ** (1 / 3), f6 ** (1 / 3) * f9 ** (2 / 3), f9]
+    return [round(x, 4) for x in out]
+
+
+def tuned(damage, f):
+    return damage if f == 1 or damage <= 0 else max(1, round(damage * f))
+
+
 def active_values(d, lv, pw, balance):
-    """spell_v2_values of scripts/spell_v2 without talents, equipment and choice ranks."""
+    """spell_v2_values of scripts/spell_v2 without talents, equipment and choice ranks; the damage times the factor of
+    the Godot balancing."""
     sid = d["id"]
     damage = round((d["base_damage"] * (1 + (lv - 1) * d["scaling"]["level"]) + pw * d["scaling"]["power"]) * balance.get(sid, 1))
     hi = 1 if (lv >= 6 and "final" in d) else 0
@@ -263,12 +339,18 @@ def main():
         "hero_scale": float(need(r"player_scale\s*=\s*([\d.]+);", (ROOT / "objects" / "ObjectPlayer" / "Create_0.gml").read_text(encoding="utf-8"),
                                  "player_scale").group(1)),
     }
+    add_heal_form(catalog, passive)
     els, steel = elements()
+    tune = json.loads(TUNE.read_text(encoding="utf-8")) if TUNE.exists() else {}
     entries = {}
     for d in catalog:
+        if str(d["id"]) in tune:
+            d["tune"] = tune_ranks(tune[str(d["id"])])
         e = {k: v for k, v in d.items() if k not in DROP}
         if d["id"] in balance:
             e["balance"] = balance[d["id"]]
+        if d["id"] in GODOT_TEXT:
+            e["desc"] = GODOT_TEXT[d["id"]]
         entries[str(d["id"])] = e
     data = {
         "generated": "tests/tools/godot/build_abilities.py (from catalog.json and scripts/*.gml); do not edit by hand",
@@ -285,8 +367,9 @@ def main():
         "reactions": reactions(),
         "catalog": entries,
     }
+    data["choices"]["forms"]["301"] = HEAL_CHOICES
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    write(OUT, json.dumps(data, ensure_ascii=False, indent=1))
 
     ref = {"generated": data["generated"], "powers": POWERS, "active": {}, "passive": {}}
     for d in catalog:
@@ -298,8 +381,9 @@ def main():
             if src not in passive:
                 continue
             k = d.get("pv_k", 1)
+            tn = d.get("tune", [1] * 9)
             ref["passive"][str(sid)] = [[{f: evaluate(x, lv, pw, k) for f, x in passive[src].items()} for lv in range(1, 10)] for pw in POWERS]
-    REF.write_text(json.dumps(ref, ensure_ascii=False), encoding="utf-8")
+    write(REF, json.dumps(ref, ensure_ascii=False))
     print(f"abilities: {len(entries)} entries, {len(data['passive_values'])} passive formula sets, {len(data['cfg'])} tables of the forms, "
           f"reference for {len(ref['active'])} active and {len(ref['passive'])} passive -> {OUT.relative_to(ROOT)}")
 

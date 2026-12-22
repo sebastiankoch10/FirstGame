@@ -22,6 +22,14 @@ const ATTACK_FROM := 48.0
 const ATTACK_REACH := 43.0
 const STUN := 0.12                # combat_config: a heavy hit staggers
 const STUN_LOCKOUT := 0.42
+# Nobody of the horde is held for good (user 22.12.2026, DECISIONS): once an enemy stood held (ice, a stun, a cage)
+# for HOLD_COUNT seconds it shakes off every new hold for HOLD_FREE seconds after it; no hold lasts longer than
+# HOLD_MAX. Her own blade (the stagger of a heavy hit) and a perfect guard always stop it. Short staggers that never
+# add up to HOLD_COUNT stay free. Bosses are never held anyway.
+const HOLD_COUNT := 0.6
+const HOLD_MAX := 3.0
+const HOLD_FREE := 3.5
+const HOLD_EASE := 0.4             # the count of a hold runs down at this pace while it walks
 const HITSTOP := 2.0 / 60.0
 const HITSTOP_HEAVY := 3.0 / 60.0
 const CELL := 30.0                # cells of the neighbour search: the spacing, so 3 x 3 cells hold every neighbour
@@ -118,6 +126,9 @@ var sep_x := PackedFloat32Array()
 var sep_y := PackedFloat32Array()
 var hit_stun := PackedFloat32Array()
 var stun_lockout := PackedFloat32Array()
+var own_stun := PackedFloat32Array()      # seconds of hit_stun that her blade or a perfect guard gave: no hold of an ability
+var hold_sum := PackedFloat32Array()      # seconds it stood held by abilities lately (HOLD_COUNT, HOLD_MAX)
+var hold_free := PackedFloat32Array()     # seconds nothing holds it any more
 var hurt_timer := PackedFloat32Array()
 var hitstop := PackedFloat32Array()       # picture only: the figure stands and shakes while > 0 (runs to -0.1: lockout)
 var hitstop_x := PackedFloat32Array()
@@ -222,7 +233,7 @@ var _view := Rect2()
 
 func _init() -> void:
 	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src]
-	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, hurt_timer, hitstop, hitstop_x, hitstop_y,
+	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, own_stun, hold_sum, hold_free, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
 		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y]
@@ -581,7 +592,8 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 			sim.weapon_hits += 1
 	# hit reaction: a heavy hit staggers in place, the picture stops and twitches along the blow
 	if not tough and weapon and stagger and stun_lockout[i] <= 0.0:
-		hit_stun[i] = STUN
+		hit_stun[i] = maxf(hit_stun[i], STUN)
+		own_stun[i] = maxf(own_stun[i], STUN)
 		stun_lockout[i] = STUN_LOCKOUT
 	trail_hold[i] = 0.3
 	var big := not weapon and dealt >= max_hp[i] * 0.25
@@ -716,6 +728,7 @@ func _deaths(sim) -> void:
 				sim.emit({"t": "elite_death", "x": x[i], "y": y[i]})
 				sim.elite_kills += 1
 			sim.kills += 1
+			sim.abilities.fallen(sim, x[i], y[i])
 			if sim.kills % 25 == 0 and sim.hero.kill_heal > 0.0:    # Ernte: every 25th fall heals her
 				sim.hero.heal(sim, sim.hero.kill_heal * sim.hero.max_hp)
 			sim.progress.drop(sim, x[i], y[i])
@@ -887,6 +900,7 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 ## gold trail of the life bar.
 func _react(sim, i: int, k: int) -> void:
 	var rdt := U.DT * k
+	_hold_rule(i, rdt)
 	hit_stun[i] = maxf(0.0, hit_stun[i] - rdt)
 	stun_lockout[i] = maxf(0.0, stun_lockout[i] - rdt)
 	frozen[i] = maxf(0.0, frozen[i] - rdt)
@@ -903,6 +917,30 @@ func _react(sim, i: int, k: int) -> void:
 			trail_hold[i] -= rdt
 		else:
 			hp_trail[i] = maxf(hp[i], hp_trail[i] - max_hp[i] * 1.5 * rdt)
+
+## Nobody is held for good (HOLD_COUNT): counts the seconds abilities hold it and frees it for a while after them.
+func _hold_rule(i: int, rdt: float) -> void:
+	var held := hit_stun[i] > own_stun[i] + 0.001      # a hold of an ability runs, not only her blade's stagger
+	if hold_free[i] > 0.0:
+		hold_free[i] -= rdt
+		if held:
+			hit_stun[i] = own_stun[i]
+			frozen[i] = 0.0
+	elif held:
+		hold_sum[i] += rdt
+		if hold_sum[i] >= HOLD_MAX or (hit_stun[i] <= rdt and hold_sum[i] >= HOLD_COUNT):
+			hit_stun[i] = minf(hit_stun[i], maxf(own_stun[i], rdt))
+			if hold_sum[i] >= HOLD_MAX:
+				frozen[i] = 0.0
+			hold_sum[i] = 0.0
+			hold_free[i] = HOLD_FREE
+	elif hold_sum[i] > 0.0:
+		if hold_sum[i] >= HOLD_COUNT and hit_stun[i] <= 0.0:
+			hold_sum[i] = 0.0
+			hold_free[i] = HOLD_FREE
+		else:
+			hold_sum[i] = maxf(0.0, hold_sum[i] - rdt * HOLD_EASE)
+	own_stun[i] = maxf(0.0, own_stun[i] - rdt)
 
 ## It stands where it is while the timers of a hit run on (guardian_hold): a resting guard place, the guardian close
 ## to her.
@@ -1110,6 +1148,7 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 
 func _perfect(sim, i: int, stagger: float = FH_STAGGER) -> void:
 	hit_stun[i] = maxf(hit_stun[i], stagger)
+	own_stun[i] = maxf(own_stun[i], stagger)
 	hitstop[i] = 0.15
 	hitstop_x[i] = x[i]
 	hitstop_y[i] = y[i]

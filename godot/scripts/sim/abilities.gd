@@ -9,7 +9,8 @@ extends RefCounted
 const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
 const RNG_MOD := 2147483647
 const INFO := -1                  # the card of a complete build ("Build vollstaendig")
-const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall"]     # the fairy's shield of light first (spell_variant_absorb)
+const HEAL_FORM := 301                                                      # the neutral Heilung: Erneuerung
+const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall", "heilung"]     # the fairy's shield of light first (spell_variant_absorb)
 const ECHO_MAX := 12              # fmc_echo_add: at most so many echoes wait
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
@@ -57,6 +58,8 @@ static func make(id: int) -> Form:
 			f = FormSchritt.new()
 		"wall":
 			f = FormWall.new()
+		"heilung":
+			f = FormHeilung.new()
 		_:
 			f = Form.new()
 	f.setup(id)
@@ -283,6 +286,15 @@ func offers(level: int, source: String = "levelup") -> Array:
 			options[2] = pick
 		else:
 			options.append(pick)
+	# a heal is offered at the first level-up at the latest (user 22.12.2026: a reliable heal from the start)
+	if source == "levelup" and level == 2 and of_form("heilung") == null and passive.size() < AbilityData.slots(false) and options.size() > 0 \
+			and not options.any(func(o: Dictionary) -> bool: return o.has("id") and AbilityData.form_key(int(o["id"])) == "heilung"):
+		var at := options.size() - 1
+		for i in options.size():
+			if not options[i].get("active", false):
+				at = i
+				break
+		options[at] = {"id": HEAL_FORM, "level": 0, "active": false}
 	if active.is_empty() and options.size() > 0:
 		var has_active := false
 		for o in options:
@@ -424,6 +436,12 @@ func touch(sim, i: int) -> void:
 	if enabled:
 		for f in passive:
 			f.touch(sim, i)
+
+## An enemy of the horde has fallen at (x, y): the Heilung of light and darkness lives from it.
+func fallen(sim, x: float, y: float) -> void:
+	if enabled:
+		for f in passive:
+			f.fallen(sim, x, y)
 
 ## She begins a roll (spell_event_roll).
 func roll(sim) -> void:

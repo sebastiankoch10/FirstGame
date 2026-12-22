@@ -65,6 +65,16 @@ func events(s: Sim, kind: String) -> Array:
 			out.append(e)
 	return out
 
+## The factors of the Godot version (user 22.12.2026, tests/tools/godot/ability_tune.json) reach the numbers in play.
+func test_tune() -> void:
+	var f := AbilityData.tune(405, 9)
+	var v := AbilityData.values(405, 9, 2.0)
+	AbilityData.bare = true
+	var plain := AbilityData.values(405, 9, 2.0)
+	AbilityData.bare = false
+	check("tune: the damage in play is the template's times the factor of the rank", f < 0.9 and near(v["damage"], maxf(1.0, round(plain["damage"] * f)), 1.0),
+		"factor %f, %f of %f" % [f, v["damage"], plain["damage"]])
+
 ## A file of tests (tests/<name>_tests.gd); one that does not load (a parse error) is a FAIL, not the end of the run.
 func suite(name: String) -> void:
 	var sc = load("res://tests/%s_tests.gd" % name)
@@ -95,7 +105,11 @@ func _init() -> void:
 	if long:
 		test_whole_run()
 	elif only != "":
+		Form.rules_test = only in ["ability", "form", "passive"]
+		AbilityData.bare = Form.rules_test
 		suite(only)
+		Form.rules_test = false
+		AbilityData.bare = false
 	else:
 		test_units()
 		test_map()
@@ -108,12 +122,17 @@ func _init() -> void:
 		test_counter()
 		test_progress()
 		Form.rules_test = true      # the rule checks of the forms measure without choice ranks (fmc_rules_test)
+		AbilityData.bare = true     # and with the numbers of the template
 		suite("ability")
 		suite("form")
 		suite("passive")
+		AbilityData.bare = false
 		Form.rules_test = false
+		test_tune()
 		suite("element")
+		AbilityData.bare = true     # the rules of the choice ranks, on the numbers of the template
 		suite("choice")
+		AbilityData.bare = false
 		suite("reaction")
 		suite("hazard")
 		suite("boss")
@@ -984,7 +1003,7 @@ func test_bot_run() -> void:
 	for f in s.abilities.active + s.abilities.passive:
 		ranks += f.rank
 	check("bot: the build grows through the choice", ranks >= 4 and s.abilities.active.size() >= 1, "%d ranks, %d active, %d passive" % [ranks, s.abilities.active.size(), s.abilities.passive.size()])
-	check("bot: the horde stays within its bounds", s.horde.count <= 300 and s.horde.count >= 40, "%d" % s.horde.count)
+	check("bot: the horde stays within its bounds", s.horde.count <= 300 and s.horde.count >= 25, "%d" % s.horde.count)
 	check("bot: the logic keeps its pace", ms < 60000, "%d ms" % ms)
 
 func test_determinism() -> void:

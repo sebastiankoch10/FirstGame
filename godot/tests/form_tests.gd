@@ -17,6 +17,7 @@ func run_all(runner) -> void:
 	test_wirbel_own()
 	test_welle_own()
 	test_wesen_own()
+	test_heilung()
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:
@@ -475,6 +476,87 @@ func _put(s: Sim, d: float, a: float, life: float) -> int:
 	s.horde.y[i] = s.hero.y + U.ldy(d, a)
 	return eid
 
+## The sixth passive form (user 22.12.2026): every version heals by its own rule.
+func test_heilung() -> void:
+	var s := _with(301)
+	s.hero.hp = 20.0
+	_run(s, 90)
+	T.check("Erneuerung: heals every second", s.hero.hp > 20.0, "hp %f" % s.hero.hp)
+	var slow: float = s.hero.hp - 20.0
+	_run(s, 300)
+	var before: float = s.hero.hp
+	_run(s, 120)
+	T.check("Erneuerung: three times as much after a while without a hit", s.hero.hp - before >= 2.0 * slow - 0.01, "%f then %f" % [slow, s.hero.hp - before])
+	# Phoenixfeder: part of a hit comes back
+	s = _with(750)
+	s.hero.receive(s, 30.0, 0.0, s.hero.x + 50.0, s.hero.y, "Test", true)
+	var after: float = s.hero.hp
+	var lost: float = s.hero.max_hp - after
+	_run(s, 360)
+	var share: float = AbilityData.passive(750, 1, s.hero.power)["share"]
+	T.check("Phoenixfeder: part of the hit comes back", lost > 0.0 and T.near(s.hero.hp - after, lost * share, 1.5), "lost %f back %f" % [lost, s.hero.hp - after])
+	# Eisherz: a large heal below 40 %, not again at once
+	s = _with(751)
+	s.hero.hp = s.hero.max_hp * 0.3
+	before = s.hero.hp
+	_run(s, 5)
+	var part: float = AbilityData.passive(751, 1, s.hero.power)["part"]
+	T.check("Eisherz: a large heal when her life is low", T.near(s.hero.hp - before, s.hero.max_hp * part, 1.0), "%f" % (s.hero.hp - before))
+	s.hero.hp = s.hero.max_hp * 0.3
+	before = s.hero.hp
+	_run(s, 60)
+	T.check("Eisherz: then it has to gather again", T.near(s.hero.hp, before, 0.1))
+	# Herzschlag: every fifth attack that lands
+	s = _with(752)
+	s.hero.hp = 20.0
+	for k in 5:
+		s.weapon_hits += 3
+		_run(s, 15)
+	_run(s, 70)
+	T.check("Herzschlag: the fifth attack heals once, however many it strikes", T.near(s.hero.hp - 20.0, AbilityData.passive(752, 1, s.hero.power)["heal"], 0.6), "%f" % (s.hero.hp - 20.0))
+	# Aufwind: a roll heals
+	s = _with(753)
+	s.hero.hp = 20.0
+	s.step({"mx": 1.0, "my": 0.0, "dodge": true})
+	_run(s, 80)
+	T.check("Aufwind: a roll heals", T.near(s.hero.hp - 20.0, AbilityData.passive(753, 1, s.hero.power)["heal"], 0.6), "%f" % (s.hero.hp - 20.0))
+	# Heilquelle: a spring under her; standing in it heals
+	s = _with(754)
+	s.hero.hp = 20.0
+	_run(s, 200)
+	T.check("Heilquelle: standing in the spring heals", s.hero.hp >= 20.0 + AbilityData.passive(754, 1, s.hero.power)["heal"] * 2.0, "%f" % s.hero.hp)
+	# Lichtsamen: the tenth fallen leaves a light, picking it up heals
+	s = _with(755)
+	s.hero.hp = 20.0
+	for k in 10:
+		s.abilities.fallen(s, s.hero.x + 200.0, s.hero.y)
+	_run(s, 5)
+	T.check("Lichtsamen: a light lies where one fell, far away it heals nothing", s.abilities.find(755).things.size() == 1 and T.near(s.hero.hp, 20.0, 0.01))
+	var light: Dictionary = s.abilities.find(755).things[0]
+	light["x"] = s.hero.x
+	light["y"] = s.hero.y
+	_run(s, 5)
+	T.check("Lichtsamen: picked up it heals", s.hero.hp > 20.5)
+	# Seelenmahl: who falls near her gives life, at most some a second
+	s = _with(756)
+	s.hero.hp = 20.0
+	for k in 40:
+		s.abilities.fallen(s, s.hero.x + 40.0, s.hero.y)
+	_run(s, 70)
+	var cap: float = AbilityData.passive(756, 1, s.hero.power)["cap"]
+	var one: float = AbilityData.passive(756, 1, s.hero.power)["heal"]
+	T.check("Seelenmahl: souls of the near fallen give a little life, no more than some a second", s.hero.hp > 20.5 and s.hero.hp - 20.0 <= one * cap * 2.0 + 0.1, "%f" % (s.hero.hp - 20.0))
+	# the offer: a heal at the first level-up
+	var seen := 0
+	for sd in 12:
+		var q: Sim = T.quiet(sd + 1)
+		q.abilities.enabled = true
+		for o in q.abilities.offers(2, "levelup"):
+			if o.has("id") and AbilityData.form_key(int(o["id"])) == "heilung":
+				seen += 1
+				break
+	T.check("Heilung: offered at the first level-up of every run", seen == 12, "%d of 12" % seen)
+
 func test_nova_own() -> void:
 	var C := AbilityData.cfg("nova")
 	# Klingenkranz: everyone in the circle once, nobody outside
@@ -507,21 +589,21 @@ func test_nova_own() -> void:
 	var dd := U.pdist(s.hero.x, s.hero.y, H.x[ai], H.y[ai])
 	T.check("Blitzkaefig: the ring sweeps who stands inside out to its wall", dd >= cr - 4.0, "dist %f cage %f" % [dd, cr])
 	T.check("Blitzkaefig: who touches the wall is hit and stunned", _hp(s, a) < 50000.0 and H.shock_time[ai] > 0.0)
-	# Karussell: grabs, carries round her, then strikes and throws
+	# Karussell: no grabbing any more; three pulses of damage, each pushes away (user 22.12.2026)
 	s = _with(643)
 	H = s.horde
 	v = AbilityData.values(643, 1, s.hero.power)
 	a = _put(s, 60.0, 0.0, 50000.0)
 	_run(s, 2)
 	s.abilities.find(643).cooldown = 1.0e6
-	_run(s, 58)
+	_run(s, 20)
 	ai = H.index_of(a)
-	var grab := roundf(v["damage"] * C["car_grab"])
-	T.check("Karussell: the ring grabs it and carries it round her", absf(U.adiff(U.pdir(s.hero.x, s.hero.y, H.x[ai], H.y[ai]), 0.0)) > 60.0 and T.near(50000.0 - _hp(s, a), grab, 1.0))
-	_run(s, 100)
-	ai = H.index_of(a)
+	var one := roundf(v["damage"] * C["car_part"])
 	dd = U.pdist(s.hero.x, s.hero.y, H.x[ai], H.y[ai])
-	T.check("Karussell: then it is struck and thrown away", T.near(50000.0 - _hp(s, a), grab + roundf(v["damage"] * C["car_part"]), 1.0) and dd > v["radius"] * C["car_ring"] + 20.0, "dist %f" % dd)
+	T.check("Karussell: the first pulse hurts and pushes away, nobody is carried round", T.near(50000.0 - _hp(s, a), one, 1.0) and dd > 75.0
+		and absf(U.adiff(U.pdir(s.hero.x, s.hero.y, H.x[ai], H.y[ai]), 0.0)) < 30.0, "dist %f" % dd)
+	_run(s, 140)
+	T.check("Karussell: three pulses in all", T.near(50000.0 - _hp(s, a), one * int(C["car_pulses"]), 2.0), "lost %f" % (50000.0 - _hp(s, a)))
 	# Dreibeben: three bands one after the other, each farther out and heavier; the third staggers
 	s = _with(644)
 	H = s.horde

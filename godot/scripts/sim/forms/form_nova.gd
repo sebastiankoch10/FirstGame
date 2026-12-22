@@ -10,7 +10,8 @@ extends Form
 ##                                from rank 6 the circle takes about half the picture (cast_spell, combat_area_hit)
 ##   Blitzkaefig (642, bolt)      a ring of lightning runs out, sweeps the enemies along, stays round the hero as a wall
 ##                                and walks with her; who touches it is hit, stunned and thrown back
-##   Karussell (643, wind)        the ring grabs normal enemies and carries them round the hero; then they fly away
+##   Karussell (643, wind)        a ring of wind round the hero that hurts and pushes away in pulses (user 22.12.2026:
+##                                no grabbing and throwing any more)
 ##   Dreibeben (644, earth)       three rings one after the other, each farther out and heavier; the third staggers
 ##   Strahlenkranz (645, light)   the ring marks everyone it passes; then the strikes of light fall in turn round the
 ##                                circle
@@ -36,8 +37,8 @@ func rows(power: float, a: int, b: int) -> Array:
 			out.append(["Beruehrung", fmt(Da * C["cage_part"]), fmt(Db * C["cage_part"])])
 			out.append(["Dauer", secs(C["cage_s"]), secs(C["cage_s"])])
 		3:
-			out.append(["Griff", fmt(Da * C["car_grab"]), fmt(Db * C["car_grab"])])
-			out.append(["Wurf", fmt(Da * C["car_part"]), fmt(Db * C["car_part"])])
+			out.append(["Je Stoss", fmt(Da * C["car_part"]), fmt(Db * C["car_part"])])
+			out.append(["Stoesse", str(C["car_pulses"]), str(C["car_pulses"])])
 		4:
 			var P: Array = C["quake_part"]
 			out.append(["Drei Ringe", "%s, %s, %s" % [fmt(Da * P[0]), fmt(Da * P[1]), fmt(Da * P[2])],
@@ -88,11 +89,10 @@ func cast(sim, v: Dictionary) -> bool:
 			f["look"] = "ring"
 			ring = f["cr"]
 		3:
-			f["dur"] = C["grow"] + C["car_s"] + 0.4
-			f["cr"] = rad * C["car_ring"]
+			f["dur"] = C["grow"] + C["car_s"] + 0.3
+			f["cr"] = rad
 			f["rr"] = 0.0
-			f["held"] = []
-			f["thrown"] = false
+			f["pulse"] = 0
 			f["arcs"] = 4
 			f["look"] = "ring"
 		4:
@@ -304,62 +304,29 @@ func _cage(sim, f: Dictionary, C: Dictionary) -> void:
 			shock(H, e, float(U.gm_round(C["cage_stun"] * 60.0)))
 			H.hit_stun[e] = maxf(H.hit_stun[e], C["cage_stun"])
 
-## Karussell: the ring runs out, hits and grabs; the grabbed ride round the hero; then all are hit and thrown.
+## Karussell: the ring runs out and stays round her; every car_gap it hurts who stands inside and pushes them away.
 func _carousel(sim, f: Dictionary, C: Dictionary) -> void:
 	var H: Horde = sim.horde
 	var fx0: float = f["x"]
 	var fy0: float = f["y"]
 	var age: float = f["age"]
-	var held: Array = f["held"]
-	# the picture: the ring runs out, closes to the ring that carries, bursts outward as it throws
-	if f["thrown"]:
-		f["rr"] = lerpf(f["cr"], f["r"] * 1.15, clampf((age - C["grow"] - C["car_s"]) / 0.3, 0.0, 1.0))
-		f["fade"] = clampf((f["dur"] - age) / 0.3, 0.0, 1.0)
-	elif age < C["grow"]:
-		f["rr"] = f["r"] * age / C["grow"]
-	else:
-		f["rr"] = lerpf(f["r"], f["cr"], clampf((age - C["grow"]) / 0.25, 0.0, 1.0))
+	# the picture: the ring runs out, stays and fades
+	f["rr"] = f["r"] * clampf(age / C["grow"], 0.0, 1.0)
+	f["fade"] = clampf((f["dur"] - age) / 0.3, 0.0, 1.0)
 	f["rot"] = age * C["car_spin"]
-	if f["thrown"]:
+	var k: int = f["pulse"]
+	if k >= int(C["car_pulses"]) or age < C["grow"] + k * C["car_gap"]:
 		return
-	if age < C["grow"] + 0.05:
-		var seen: Dictionary = f["hit"]
-		for e in around(H, fx0, fy0, _grown(f, C, f["r"])):
-			var eid := H.ids[e]
-			if seen.has(eid):
-				continue
-			seen[eid] = true
-			var a := _out(H, f, e)
-			if hit(sim, e, f["dmg"] * C["car_grab"], a) and H.hp[e] > 0.0 and not boss(H, e) and held.size() < int(C["car_cap"]):
-				held.append({"e": eid, "a": a, "d": U.pdist(fx0, fy0, H.x[e], H.y[e])})
-	var i := held.size() - 1
-	while i >= 0:
-		var h: Dictionary = held[i]
-		var e := alive(H, h["e"])
-		if e < 0:
-			held.remove_at(i)
-			i -= 1
-			continue
-		h["a"] += C["car_spin"] * U.DT
-		h["d"] = lerpf(h["d"], f["cr"], minf(1.0, U.DT * 5.0))
-		_place(sim, e, fx0 + U.ldx(h["d"], h["a"]), fy0 + U.ldy(h["d"], h["a"]))
-		H.hit_stun[e] = maxf(H.hit_stun[e], 0.12)
-		i -= 1
-	if age >= C["grow"] + C["car_s"]:
-		f["thrown"] = true
-		for e in around(H, fx0, fy0, f["r"]):
-			hit(sim, e, f["dmg"] * C["car_part"], _out(H, f, e))
-		for h in held:
-			var e := alive(H, h["e"])
-			if e < 0:
-				continue
-			H.knock_vx[e] = U.ldx(C["car_throw"], h["a"])
-			H.knock_vy[e] = U.ldy(C["car_throw"], h["a"])
-			H.hit_stun[e] = maxf(H.hit_stun[e], 0.3)
-		held.clear()
-		sim.emit(tag("ab_nova", {"x": fx0, "y": fy0, "radius": f["r"] * 1.15, "big": false, "hit": 0, "dry": sim.map.is_dry(fx0, fy0), "dur": 0.3}))
+	f["pulse"] = k + 1
+	for e in around(H, fx0, fy0, f["r"]):
+		var a := _out(H, f, e)
+		if hit(sim, e, f["dmg"] * C["car_part"], a) and H.hp[e] > 0.0 and not boss(H, e):
+			H.push(e, a, C["car_push"])
+	if k == 0:
+		sim.emit(tag("ab_nova", {"x": fx0, "y": fy0, "radius": f["r"], "big": false, "hit": 0, "dry": sim.map.is_dry(fx0, fy0), "dur": 0.3}))
+	else:
+		sim.emit(tag("ab_pulse", {"x": fx0, "y": fy0, "r": f["r"], "kind": "flare"}))
 
-## Dreibeben: three bands break one after the other, from the middle outward; an enemy is struck by the band its
 ## feet stand in (the last band reaches as far as its body), the third lets normal enemies stagger.
 func _quake(sim, f: Dictionary, C: Dictionary) -> void:
 	var H: Horde = sim.horde
