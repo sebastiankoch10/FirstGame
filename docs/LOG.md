@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 22.12.2026 · Claude · K84 (Samurai-Stilprobe Arcade/Diorama) ans Ende des Dauerauftrags eingetragen
+- docs: Roadmap, DECISIONS, Bugs & Ideen, HANDOFF. Noch nichts gebaut.
+
 ### 22.12.2026 · Claude · K83 B1 Licht und Kontrast (Godot)
 Alles Leuchtende schwächer, Wald und Burg dunkler mit mehr Kontrast, Licht auf Figuren gedeckelt (Seidenkönigin wieder erkennbar), Lichter und Glanzpunkte addieren sich nicht. `godot/shaders/`, `godot/scripts/fx/fx_kit.gd`, `godot/scripts/view/`. Tests 1839 PASS.
 
