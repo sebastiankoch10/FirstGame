@@ -276,6 +276,16 @@ func reroll(sim) -> bool:
 	sim.emit({"t": "choice_reroll"})
 	return true
 
+## The choice of an element orb from an event (scripts/element_choice, K71): three different elements as cards, the
+## first the element of the orb; the one taken is a charge of its container. The run waits like at a level-up.
+func open_element_choice(sim, first: int) -> void:
+	choice = []
+	for el in sim.elements.choice_of(first):
+		choice.append({"type": "element", "el": el, "title": AbilityData.element_name(el), "id": -1, "rank": 0, "text": "", "rows": []})
+	choice_source = "element"
+	choice_age = 0.0
+	sim.emit({"t": "choice_open", "source": "element"})
+
 ## The player takes card k of the open choice. A card of a choice rank first shows its two changes in the same window
 ## (order 02.12.2026); one of them is then learned with the rank.
 func choose(sim, k: int) -> bool:
@@ -288,7 +298,9 @@ func choose(sim, k: int) -> bool:
 		choice_age = 0.0
 		sim.emit({"t": "choice_variant", "title": c["title"], "rank": c["rank"]})
 		return true
-	if ty == "fusion":
+	if ty == "element":
+		sim.elements.grant(sim, int(c["el"]))       # echoice_take
+	elif ty == "fusion":
 		sim.reactions.take(sim, c)                  # rx_take
 	elif ty == "duo":
 		sim.reactions.take_gift(sim, c)             # a gift (rx_take "duo")

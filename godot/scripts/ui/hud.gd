@@ -80,6 +80,8 @@ func handle(e: Dictionary) -> void:
 			toast(e["text"], e["col"])
 		"hall_text":
 			toast(e["text"], Ui.GOLD_HI)
+		"mev_found", "mev_portal", "stage_next":   # the events of a generated map and the way down
+			toast(e["text"], e["col"])
 		"perfect_dodge":
 			toast("Perfekt ausgewichen - Konter bereit", Ui.GOLD_HI)
 		"revive":
@@ -137,7 +139,9 @@ func _draw() -> void:
 	_time()
 	_boss_bar()
 	_minimap()
+	_stage_line()
 	_banner()
+	messages_end = 0.0
 	if not sim.paused():          # a window is open: its lines stand where messages and combo are
 		_messages()
 		_combo()
@@ -172,7 +176,7 @@ func _draw() -> void:
 static func minimap_at(p: Vector2) -> Vector2:
 	if not MAP_LAND.has_point(p):
 		return Vector2.INF
-	return (p - MAP_LAND.position) / MAP_LAND.size.x * MapLand.LAND
+	return (p - MAP_LAND.position) / MAP_LAND.size.x * U.size
 
 ## The world map in small (hud_minimap): the land, the unexplored part dark, the found places, the goal, the dropped
 ## gear, the boss place, what the camera sees, her marks and her pin; a left click sets a mark, a right click removes one.
@@ -182,7 +186,7 @@ func _minimap() -> void:
 	Ui.piece(self, "mapframe_0", MAP_FX - 44.0, MAP_FY - 30.0, true)
 	draw_rect(Rect2(MAP_FX + 8.0, MAP_FY + 8.0, MAP_SIZE, MAP_SIZE), Color(Color("0c0a0e"), 0.8))
 	var L := MAP_LAND
-	var k := L.size.x / MapLand.LAND
+	var k := L.size.x / U.size
 	draw_texture_rect(land.tex(), L, false, Color(1, 1, 1, 0.85))
 	var P := sim.places
 	if P.placed and P.cols > 0:
@@ -195,11 +199,12 @@ func _minimap() -> void:
 				fog_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			else:
 				fog_img.update(img)
-		var span := MapLand.LAND / Places.CELL       # the cells reach past the land; only its part is drawn
+		var span := U.size / Places.CELL       # the cells reach past the land; only its part is drawn
 		draw_texture_rect_region(fog_tex, L, Rect2(0, 0, span, span), Color(1, 1, 1, 0.72))
 		for pl in P.list:
 			if pl["found"]:
 				MapLand.icon(self, pl["kind"], L.position.x + pl["x"] * k, L.position.y + pl["y"] * k, 0.6, sim.map.world)
+	MapLand.event_icons(self, sim, L.position.x, L.position.y, k, 0.6)
 	var g := MapLand.goal(sim)
 	if not g.is_empty():
 		MapLand.icon(self, "goal", L.position.x + float(g["x"]) * k, L.position.y + float(g["y"]) * k, 0.66)
@@ -212,13 +217,13 @@ func _minimap() -> void:
 		draw_rect(Rect2(c.x - 1.5, c.y - 6.0, 3.0, 3.0), tc)
 	var v := U.view_rect(sim.hero.x, sim.hero.y)
 	var v0 := Vector2(maxf(0.0, v.position.x), maxf(0.0, v.position.y))
-	var v1 := Vector2(minf(MapLand.LAND, v.end.x), minf(MapLand.LAND, v.end.y))
+	var v1 := Vector2(minf(U.size, v.end.x), minf(U.size, v.end.y))
 	draw_rect(Rect2(L.position + v0 * k, (v1 - v0) * k), Color(Color("e9dcc0"), 0.45), false, 1.5)   # what the camera sees
 	var now := Time.get_ticks_msec()
 	for m in sim.markers.list:                   # inside the frame
 		MapLand.marker(self, m, clampf(L.position.x + m["x"] * k, MAP_FX + 20.0, MAP_FX + 8.0 + MAP_SIZE - 12.0),
 			clampf(L.position.y + m["y"] * k, MAP_FY + 32.0, MAP_FY + 8.0 + MAP_SIZE - 2.0), now, true)
-	MapLand.icon(self, "player", L.position.x + clampf(sim.hero.x, 0.0, MapLand.LAND) * k, L.position.y + clampf(sim.hero.y, 0.0, MapLand.LAND) * k - 3.0, 0.6)
+	MapLand.icon(self, "player", L.position.x + clampf(sim.hero.x, 0.0, U.size) * k, L.position.y + clampf(sim.hero.y, 0.0, U.size) * k - 3.0, 0.6)
 	Ui.piece(self, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
 
 func _time() -> void:
@@ -255,9 +260,14 @@ func _fade_x(r: Rect2, left: Color, right: Color) -> void:
 	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
 		PackedColorArray([left, right, right, left]))
 
+## Where the messages end this picture (0: none): a cast bar of a boss high on the screen stays below them (overlay).
+var messages_end := 0.0
+
 func _messages() -> void:
 	var y := 196.0 if not sim.bosses.lead().is_empty() else 78.0     # under the bar of a boss
+	var bottom := 0.0
 	if _course(y):
+		bottom = y + 18.0
 		y += 48.0
 	for m in toasts:
 		var t: float = m["t"]
@@ -268,7 +278,41 @@ func _messages() -> void:
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(Ui.GOLD, 0.7 * a))
 		var col: Color = m["col"]
 		Ui.text(self, Ui.cond_b(), W * 0.5, y, m["text"], 24, Color(col, a), 1, 0.8)
+		bottom = y + 17.0
 		y += 46.0
+	var M := sim.mev                             # the message of an event of the map, below the stack (mev_hud_draw)
+	if M.on and M.msg_t > 0.0:
+		var a := clampf(M.msg_t / 0.3, 0.0, 1.0)
+		var w := maxf(360.0, Ui.text_w(Ui.cond_b(), M.msg, 24) + 180.0)
+		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 17, w, 34), Color(0.03, 0.025, 0.04, 0.8 * a))
+		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
+		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
+		Ui.text(self, Ui.cond_b(), W * 0.5, y, M.msg, 24, Color(MapEvents.MSG_COL, a), 1, 0.85)
+		bottom = y + 17.0
+	messages_end = bottom + 38.0 if bottom > 0.0 else 0.0
+
+## The stage of a generated map and its tasks in a line under the minimap (mev_hud_draw): "Etage n", a diamond, the
+## tasks done of the stage, or once the way down is open, that it is.
+func _stage_line() -> void:
+	var M := sim.mev
+	if not M.on or sim.over:
+		return
+	var n := sim.places.goals.size()
+	var d := 0
+	for g in sim.places.goals:
+		if g["done"]:
+			d += 1
+	var t1 := "Etage %d" % sim.stage
+	var t2 := "Der Weg nach unten ist offen" if M.portal_open else "Aufgaben %d/%d" % [d, n]
+	var c1 := Color("e9dcc0")
+	var c2 := Color("d2b4ff") if M.portal_open else c1
+	var w1 := Ui.text_w(Ui.serif_b(), t1, 16)
+	var w2 := Ui.text_w(Ui.serif_b(), t2, 16)
+	var x0 := minf(MAP_FX + 118.0 - (w1 + 36.0 + w2) * 0.5, W - 16.0 - (w1 + 36.0 + w2))
+	var y := MAP_FY + 256.0
+	Ui.text(self, Ui.serif_b(), x0, y, t1, 16, c1, 0, 0.8)
+	Ui.diamond(self, x0 + w1 + 18.0, y, 5.0, Color("f6dc9a"), Color("120e12"))
+	Ui.text(self, Ui.serif_b(), x0 + w1 + 36.0, y, t2, 16, c2, 0, 0.8)
 
 var _boss_trail := 1.0
 var _boss_hid := -1

@@ -213,7 +213,9 @@ static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictiona
 		f.set_shader_parameter("glow_col", Color(3, 3, 3))
 	return f
 
-## The ground of a world without slabs: one plane over the square of its maps (forest, temple, castle).
+## The ground of a world without slabs: one plane over the square of its maps (forest, temple, castle). On a generated
+## map the plane covers it all and its cover comes from the plan (gen_ground); the boss block keeps the maps of the floor
+## plan, moved with it.
 static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 	var g: Dictionary = data.get("ground", {})
 	if g.is_empty():
@@ -223,6 +225,22 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(half * 2.0, half * 2.0)
 	var mat := ShaderMaterial.new()
+	var G: Dictionary = data.get("gen", {})
+	var mid := Vector3.ZERO
+	if not G.is_empty():
+		var r: Array = data["rect"]
+		plane.size = Vector2(r[2] - r[0], r[3] - r[1]) + Vector2.ONE * GEN_EDGE * 2.0   # the camera follows her to the rim: the floor goes on past it
+		mid = Vector3((r[0] + r[2]) * 0.5, 0.0, -(r[1] + r[3]) * 0.5)
+		mat.set_shader_parameter("gen_map", gen_ground(G))
+		mat.set_shader_parameter("gen_on", 1.0)
+		mat.set_shader_parameter("gen_rect", Vector4(r[0], r[1], r[2], r[3]))
+		var X: Array = G["src"]
+		var dx: float = G["dx"]
+		var dy: float = G["dy"]
+		var w := MapGen.to_m(float(X[0]) + dx, float(X[3]) + dy)
+		var e := MapGen.to_m(float(X[2]) + dx, float(X[1]) + dy)
+		mat.set_shader_parameter("block_rect", Vector4(w[0], w[1], e[0], e[1]))
+		mat.set_shader_parameter("shift", Vector2(dx / U.UNITS_PER_M, -dy / U.UNITS_PER_M))
 	mat.shader = GROUND
 	var n: int = g["layers"]
 	for i in n + 1:
@@ -244,8 +262,82 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground"
 	mi.mesh = plane
+	mi.position = mid
 	parent.add_child(mi)
 	return mi
+
+const GEN_RES := 512              # texels over a generated map (13.5 units each; the template painted 2048)
+const GEN_EDGE := 20.0            # metres the ground and the water of a generated map reach past its edge
+
+## The cover of a generated map (w3g_ground): the patches of the plan by channel (the strongest wins, soft to their
+## edge), bare ground under the clearings of the events, then the paths in their channel, soft to the sides. The boss
+## block is left to the maps of the floor plan (ground.gdshader).
+static func gen_ground(G: Dictionary) -> ImageTexture:
+	var n := GEN_RES
+	var k := float(n) / float(MapGen.SIZE)
+	var ch: Array = []                         # packed arrays are values: each is taken out, changed and put back
+	for c in 3:
+		var a := PackedFloat32Array()
+		a.resize(n * n)
+		ch.append(a)
+	for e in G["patches"]:                     # [channel, x, y, r, strength]
+		var c := int(e[0])
+		if c < 0 or c > 2:
+			continue
+		var buf: PackedFloat32Array = ch[c]
+		var cx: float = float(e[1]) * k
+		var cy: float = float(e[2]) * k
+		var r: float = float(e[3]) * k
+		var v: float = e[4]
+		for ty in range(maxi(0, int(cy - r)), mini(n - 1, int(cy + r) + 1) + 1):
+			var ddy := ty + 0.5 - cy
+			for tx in range(maxi(0, int(cx - r)), mini(n - 1, int(cx + r) + 1) + 1):
+				var ddx := tx + 0.5 - cx
+				var d := sqrt(ddx * ddx + ddy * ddy)
+				if d < r:
+					var q := v * (1.0 - d / r)
+					var at := ty * n + tx
+					if q > buf[at]:
+						buf[at] = q
+		ch[c] = buf
+	for c in 3:                                # the clearings of the events: the bare base
+		var buf: PackedFloat32Array = ch[c]
+		for e in G["events"]:
+			var cx: float = float(e["x"]) * k
+			var cy: float = float(e["y"]) * k
+			var r: float = (float(e["r"]) + 40.0) * k
+			for ty in range(maxi(0, int(cy - r)), mini(n - 1, int(cy + r) + 1) + 1):
+				for tx in range(maxi(0, int(cx - r)), mini(n - 1, int(cx + r) + 1) + 1):
+					if Vector2(tx + 0.5 - cx, ty + 0.5 - cy).length() < r:
+						buf[ty * n + tx] = 0.0
+		ch[c] = buf
+	var pc := int(G["path_ch"])
+	if pc >= 0 and pc <= 2:
+		var buf: PackedFloat32Array = ch[pc]
+		for e in G["paths"]:                   # [x0, y0, x1, y1, width, ...]: soft to the sides, 0.62 of the width
+			var a := Vector2(e[0], e[1]) * k
+			var b := Vector2(e[2], e[3]) * k
+			var r: float = float(e[4]) * 0.62 * k
+			for ty in range(maxi(0, int(minf(a.y, b.y) - r)), mini(n - 1, int(maxf(a.y, b.y) + r) + 1) + 1):
+				for tx in range(maxi(0, int(minf(a.x, b.x) - r)), mini(n - 1, int(maxf(a.x, b.x) + r) + 1) + 1):
+					var p := Vector2(tx + 0.5, ty + 0.5)
+					var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+					if d < r:
+						var q := 1.0 - d / r
+						var at := ty * n + tx
+						if q > buf[at]:
+							buf[at] = q
+		ch[pc] = buf
+	var bytes := PackedByteArray()
+	bytes.resize(n * n * 3)
+	var c0: PackedFloat32Array = ch[0]
+	var c1: PackedFloat32Array = ch[1]
+	var c2: PackedFloat32Array = ch[2]
+	for i in n * n:
+		bytes[i * 3] = int(clampf(c0[i], 0.0, 1.0) * 255.0)
+		bytes[i * 3 + 1] = int(clampf(c1[i], 0.0, 1.0) * 255.0)
+		bytes[i * 3 + 2] = int(clampf(c2[i], 0.0, 1.0) * 255.0)
+	return ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RGB8, bytes))
 
 ## The water of a world: over everything outside the hall (the Versunkener Tempel), over the box of its water map with
 ## that map as its mask (the brook of the forest, the basin of the temple), none (the castle); a world with a descent
@@ -259,6 +351,8 @@ static func water(parent: Node3D, data: Dictionary) -> Array:
 	var masked := w is Dictionary
 	if masked:
 		r = (w as Dictionary)["box"]
+	elif data.has("gen"):
+		r = [r[0] - GEN_EDGE, r[1] - GEN_EDGE, r[2] + GEN_EDGE, r[3] + GEN_EDGE]
 	out.append(_water_plane(parent, r, float(data["water"]), data["world"] if masked else ""))
 	var deep: Array = data.get("deep", [])
 	if deep.size() == 5:

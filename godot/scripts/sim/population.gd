@@ -103,7 +103,9 @@ func step(sim) -> void:
 	var fresh: int = sim.kills - kills_seen
 	kills_seen = sim.kills
 	kill_rate = lerpf(kill_rate, fresh / TICK, KILL_FOLLOW)
-	var enc: Dictionary = sim.course.population(sim)
+	var enc: Dictionary = sim.mev.population(sim)    # an arena of a generated map first (population_encounter)
+	if enc.is_empty():
+		enc = sim.course.population(sim)
 	if not enc.is_empty():
 		_waves(sim, view, enc)
 	else:

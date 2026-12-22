@@ -34,10 +34,18 @@ var _rows := 0
 var _cells: Array = []         # per cell: PackedInt32Array of obstacle numbers (circles first, boxes from 10000)
 
 static func load_stage(path: String) -> WorldMap:
-	var m := WorldMap.new()
 	var f := FileAccess.open(path, FileAccess.READ)
-	m.data = JSON.parse_string(f.get_as_text())
-	var d: Dictionary = m.data
+	return from_data(JSON.parse_string(f.get_as_text()))
+
+## The level of a stage: a floor plan of the stage file of a world (metres), or a generated map whose floor plan is in
+## world units already ("map", MapGen).
+static func from_data(d: Dictionary) -> WorldMap:
+	var m := WorldMap.new()
+	m.data = d
+	if d.has("map"):
+		m._from_plan(d["map"])
+		return m
+	U.size = 4096.0
 	m.play = _rect(d["play"])
 	m.hall = _rect(d["hall"])
 	m.hall_h = float(d["hall_height"]) * U.UNITS_PER_M
@@ -79,6 +87,29 @@ static func load_stage(path: String) -> WorldMap:
 	m._index()
 	return m
 
+func _from_plan(P: Dictionary) -> void:
+	U.size = float(P["size"])
+	world = String(data.get("world", "schrein"))
+	var pr: Array = P["play"]
+	play = Rect2(pr[0], pr[1], pr[2] - pr[0], pr[3] - pr[1])
+	var h: Array = P["hall"]
+	hall = Rect2(h[0], h[1], h[2], h[3])
+	var fr: Array = P["front"]
+	front = Rect2(fr[0], fr[1], fr[2], fr[3]) if fr.size() == 4 else Rect2()
+	hall_h = float(P["hall_h"])
+	water_h = float(P["water_h"])
+	wet_all = bool(P["wet_all"])
+	start = Vector2(P["start"][0], P["start"][1])
+	boss = Vector2(P["boss"][0], P["boss"][1])
+	miniboss = Vector2(P["miniboss"][0], P["miniboss"][1])
+	circles = (P["circles"] as Array).duplicate(true)
+	boxes = (P["boxes"] as Array).duplicate(true)
+	gates = (P["gates"] as Array).duplicate(true)
+	gate_side.assign(P["gate_side"])
+	gate_w.assign(P["gate_w"])
+	plan_circles = circles.size()
+	_index()
+
 static func _rect(r: Array) -> Rect2:
 	var a := U.m_to_u(r[0], r[3])
 	var b := U.m_to_u(r[2], r[1])
@@ -89,7 +120,7 @@ var busy := PackedByteArray()        # per cell of the index: 1 if something tha
 var open3 := PackedByteArray()       # 1 if the cell and the eight around it are free
 
 func _index() -> void:
-	_cols = int(ceilf(U.WORLD_HALF * 2.0 / CELL))
+	_cols = int(ceilf(U.size / CELL))
 	_rows = _cols
 	_cells.resize(_cols * _rows)
 	for i in _cells.size():
@@ -133,6 +164,16 @@ func add_circles(list: Array) -> void:
 		circles.append(c)
 		_list(n, c[0] - c[2], c[1] - c[2], c[0] + c[2], c[1] + c[2])
 	_mark_open()
+
+## Islands added while the level runs go again (the door of an arena opens, MapEvents): the index is built anew.
+func remove_circles(list: Array) -> void:
+	for c in list:
+		for n in range(circles.size() - 1, plan_circles - 1, -1):
+			var e: Array = circles[n]
+			if is_equal_approx(e[0], c[0]) and is_equal_approx(e[1], c[1]) and is_equal_approx(e[2], c[2]):
+				circles.remove_at(n)
+				break
+	_index()
 
 ## Does something that blocks lie within r of the point, or the edge of the play area (w3_blocked with a pad)? Any
 ## radius, for rare questions (where the places of a run may lie).

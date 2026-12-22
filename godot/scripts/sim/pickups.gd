@@ -82,7 +82,7 @@ func step(sim) -> void:
 	while i >= 0:
 		var p: Dictionary = list[i]
 		if U.pdist(p["x"], p["y"], hero.x, hero.y - 6.0) <= RADIUS:
-			if p["kind"] == "chest" and not sim.progress.choice.is_empty():
+			if (p["kind"] == "chest" or p.get("choice", false)) and not sim.progress.choice.is_empty():   # one window at a time
 				i -= 1
 				continue
 			list.remove_at(i)
@@ -116,7 +116,10 @@ func _take(sim, p: Dictionary) -> void:
 		"magnet":
 			sim.progress.magnet()
 		"orb":
-			sim.elements.grant(sim, int(p["el"]))
+			if p.get("choice", false):
+				sim.progress.open_element_choice(sim, int(p["el"]))
+			else:
+				sim.elements.grant(sim, int(p["el"]))
 		"chest":
 			sim.progress.open_choice(sim, "chest")
 	sim.emit({"t": "pickup", "kind": kind, "x": hero.x, "y": hero.y, "amount": amount, "el": int(p.get("el", -1))})

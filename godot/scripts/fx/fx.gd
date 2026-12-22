@@ -93,6 +93,8 @@ const HOSTILE := Color(1.0, 0.3, 0.14)
 const GOLDEN := Color(1.0, 0.8, 0.4)
 const PALE := Color(0.75, 0.88, 1.0)
 const PLACE_PULSE := Color8(210, 230, 255)
+const MEV_WAVE_PULSE := Color8(210, 230, 255)
+const MEV_PORTAL_PULSE := Color8(190, 140, 255)
 const PLACE_SOUND := {"ruin": "level_up", "altar": "spell_upgrade", "spring": "heal_cast", "shrine": "level_up", "camp": "ui_click"}
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
 const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
@@ -341,6 +343,20 @@ func handle(e: Dictionary) -> void:
 			audio.play("level_up", 0.9)
 		"guardian_wake":
 			audio.play("boss_phase", 0.9)        # the guard place wakes: the guardian rises (guardian_wake)
+		# the events of a generated map (map_events): an arena or a wave circle wakes, a wave circle is held (a pale
+		# pulse), the way down opens; while it is open overlapping violet pulses in its arch read from afar
+		"mev_start":
+			audio.play("boss_phase", 0.9)
+		"mev_done":
+			if e["kind"] == "wave":
+				audio.play("level_up", 0.9)
+				flash(_fig(e["x"], e["y"], 20.0), MEV_WAVE_PULSE, 4.0, 260.0 / U.UNITS_PER_M, 0.5)
+		"mev_portal":
+			audio.play("spell_upgrade", 0.9)
+		"mev_pulse":
+			flash(_fig(e["x"], e["y"], 30.0), MEV_PORTAL_PULSE, 4.5, 250.0 / U.UNITS_PER_M, 0.8)
+		"stage_next":
+			audio.play("boss_spawn", 0.9)
 		"run_won":
 			audio.play("level_up", 1.0)
 		"pickup":

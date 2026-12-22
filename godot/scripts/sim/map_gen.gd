@@ -1,0 +1,955 @@
+class_name MapGen
+extends RefCounted
+## The generated map of a run (w3_gen of the GameMaker version, K73, user 17.12.2026: "Karten pro Run aus
+## Bausatzteilen", about three times the area of a floor plan, with paths; stages). All numbers are the template's.
+## A map is 3 x 3 zones of Z units:
+## - The zones form a maze: a random spanning tree from the start zone (bottom row) plus two extra links (loops). Every
+##   link is an opening in the wall between two zones, with a frame of the kit.
+## - The boss zone (top row) carries the boss place of the floor plan: hall, the piece in front of it and a margin,
+##   copied with every placement, wall, gate, light and the ground under them. Its openings meet the gates of the hall.
+## - Paths run from every opening to the middle of its zone; clearings off the paths take the places of the run
+##   (Places), two arenas, two wave circles and the way down to the next stage (MapEvents).
+## - Walls that run north-south are high, those that run east-west stay low (the camera looks north over them).
+## The same seed, stage and world give the same map. Pieces a kit lacks are left out.
+## build() returns the stage of the level in the form of the stage file of a world (the picture builds it alike) with
+## "map" (the floor plan in world units, WorldMap.from_data) and "gen" (paths, events, the way down, places, ground).
+
+const Z := 2304.0
+const SIZE := 6912.0
+const DOOR := 380.0
+const PATH := 170.0
+const RIM := 176.0
+const ARENA_R := 470.0
+const LIGHT_KINDS := ["licht_feuer", "licht_kerze", "licht_laterne", "licht_koralle", "licht_bluete", "licht_pflanze"]
+
+## Look of the generated parts per world (w3g_style): pieces of the walls, openings, clutter, lights, events; channels
+## of the ground map (0 red, 1 green, 2 blue). Scales are [min, max]; weights are relative.
+const STYLE := {
+	"wald": {"wall": "trees", "wall_hi": "wurzelrand_hoch", "wall_lo": "wurzelrand_niedrig", "frame": "wurzelbogen", "frame_s": [1.39, 1, 1.1], "post": "",
+		"trees": [["eiche", -114.7, 1], ["eiche_b", -123.8, 1], ["eiche_c", -108, 1], ["ahorn", -110.8, 1], ["ahorn_b", -123.8, 1], ["kiefer_a", -84, 1], ["kiefer_b", -87, .6], ["urbaum", -111, .5], ["urbaum_b", -122.4, .5]],
+		"tree_n": 40, "groves": 6,
+		"solids": [["fels", 3, .7, 1.2], ["stehender_stein", .6, .8, 1.1], ["saeule_bruch_klein", .6, .8, 1.1], ["saeule_bruch_mittel", .3, .8, 1], ["waechter_gefallen", .06, .9, 1], ["mauer_zerbrochen_a", .15, .8, 1]], "solid_n": 12,
+		"plants": [["farn_gross", 4, .6, .9], ["farn", 2, .8, 1.1], ["farn_klein", 2, .8, 1.1], ["krautbueschel", 2, .8, 1.2], ["ufergras", 1, .8, 1.1], ["mondpilze", .4, .8, 1.1], ["mondblueten", .15, .8, 1]], "plant_n": 110,
+		"decals": [["laubhaufen_a", 3, .7, 1.1], ["laubhaufen_b", 3, .7, 1.1], ["laubhaufen_c", 2, .7, 1.1], ["moosfeld_a", 3, .8, 1.3], ["moosfeld_b", 2, .8, 1.2], ["erdfleck", 3, .8, 1.3], ["wurzeldecal_a", 2, .8, 1.1], ["wurzeldecal_b", .5, .8, 1], ["pfuetze", 1.5, .8, 1.2]], "decal_n": 80,
+		"pathdecals": [["plattenreste_a", 3, .8, 1.1], ["plattenreste_b", 2, .8, 1.1], ["plattenreste_c", 2, .8, 1.1], ["trittsteine", .5, .9, 1.1]],
+		"lamp": "laternenpfeiler", "lamp_gap": 820, "fire": "feuerschale", "tiles": [],
+		"ring_hi": "wurzelrand_hoch", "ring_lo": "wurzelrand_niedrig", "ring_s": [.85, .65, .96], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "stehender_stein", "stone": "stehender_stein", "stone_s": 1.1, "portal": "wurzelbogen", "seal": "",
+		"path_ch": 2, "patches": [[0, 24, 180, 420, .9], [1, 20, 140, 360, .8]]},
+	"tempel": {"wall": "aussenmauer", "wall_sy": 2.0, "wall_lo": "bruestung", "wall_lo_sy": 3.0, "frame": "hoftor", "frame_s": [1.21, .7, .7], "post": "saeule_ganz", "post_s": [.9, .9, 1.1],
+		"trees": [["ahorn_b", -123.8, 1]], "tree_n": 3, "groves": 0,
+		"solids": [["saeule_bruch", 3, .8, 1.1], ["statue_bruch", 1, .9, 1.1], ["torwaechter", .6, .9, 1], ["hofmauer_bruch", 1, .9, 1.1], ["glimmbecken", .4, .9, 1], ["saeule_vordergrund", .5, .9, 1]], "solid_n": 16,
+		"plants": [["wurzelbruch", 1, .8, 1.1], ["kerzengruppe", .5, .9, 1.1]], "plant_n": 10,
+		"decals": [["decal_laub", 3, .6, 1], ["decal_moos", 3, .6, 1], ["decal_riss", 3, .6, 1], ["decal_russ", 2, .6, 1], ["decal_wurzeln", 2, .6, 1], ["truemmer", 3, .5, .9], ["laubhaufen_a", 1, .7, 1], ["laubhaufen_b", 2, .7, 1]], "decal_n": 70,
+		"pathdecals": [["decal_rinne", 1, .8, 1], ["decal_riss", 1, .6, .9]],
+		"lamp": "feuerschale_gross", "lamp_s": [.8, .8, 1], "lamp_gap": 900, "fire": "feuerschale_gross", "tiles": [],
+		"ring_hi": "hofmauer", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "saeule_ganz", "stone": "saeule_bruch", "stone_s": 1, "portal": "hoftor", "seal": "bodensiegel",
+		"path_ch": 0, "patches": [[1, 20, 160, 380, .9], [2, 12, 120, 300, .8]]},
+	"schrein": {"wall": "mauer_4", "wall_sy": 3.0, "wall_lo": "bruestung", "wall_lo_sy": 3.0, "frame": "tor_rahmen", "frame_s": [1.36, 1, 1], "post": "saeule", "post_s": [.5, .5, 1],
+		"trees": [], "tree_n": 0, "groves": 0,
+		"solids": [["fels_gross", 2, .6, 1], ["saeule_bruch", 1.5, .8, 1.1], ["saeule_bruch_hoch", 1, .8, 1.1], ["saeulen_trommel", 1, .9, 1.2], ["waechterstatue", .15, .9, 1]], "solid_n": 14,
+		"plants": [["koralle_klein", 2, .8, 1.1], ["koralle_mittel", 1, .8, 1.1], ["bluete_klein", 2, .8, 1.1], ["bluete_mittel", 1, .8, 1.1], ["schilf", 3, .9, 1.2], ["wasserpflanze", 2, .9, 1.2]], "plant_n": 45,
+		"decals": [["decal_algen", 3, .8, 1.2], ["decal_moos", 2, .8, 1.2], ["decal_muscheln", 1, .8, 1.1], ["decal_pfuetze", 1, .8, 1.1], ["decal_riss", 1, .8, 1.1], ["geroell", 2, .8, 1.1], ["kiesel", 2, .8, 1.1], ["muscheln", 1, .8, 1.1]], "decal_n": 50,
+		"pathdecals": [],
+		"lamp": "feuerschale", "lamp_s": [.9, .9, 1], "lamp_gap": 900, "fire": "feuerschale",
+		"tiles": [["bodenplatte", 68], ["bodenplatte_riss", 18], ["bodenplatte_schief", 11], ["bodenplatte_gravur", 3]],
+		"ring_hi": "mauer_4", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "tor_fluegel", "closure_s": "tor_fluegel", "door_post": "saeule", "stone": "saeule_bruch_hoch", "stone_s": 1, "portal": "bogen", "seal": "bodenornament",
+		"path_ch": -1, "patches": []},
+	"nebelgrat": {"wall": "mauer_4m", "wall_sy": 1.6, "wall_lo": "wehrmauer", "wall_lo_sy": 2.0, "rim": "ringmauer", "frame": "d5_tuerbogen", "frame_s": [1.18, 1, 1], "post": "pfeiler", "post_s": [.9, .9, 1],
+		"trees": [], "tree_n": 0, "groves": 0,
+		"solids": [["a1_windbirken", 3, .9, 1.1], ["a3_ziehbrunnen", .3, 1, 1], ["a4_traenke", .4, 1, 1], ["a8_trockengestell", .4, 1, 1], ["a9_regenfaesser", .6, 1, 1], ["b1_speerstaender", .4, 1, 1], ["b2_waffenbank", .4, 1, 1],
+			["b3_ruestung", .3, 1, 1], ["b4_uebungspuppe", .5, 1, 1], ["b8_bogenstaender", .3, 1, 1], ["b9_seilwinde", .2, 1, 1], ["d1_karren", .5, 1, 1], ["d2_holzstapel", .6, 1, 1], ["d4_seilrollen", .4, 1, 1], ["a5_feuerkorb", .5, 1, 1]], "solid_n": 14,
+		"plants": [["grasbueschel", 1, .9, 1.3]], "plant_n": 70,
+		"decals": [["decal_laub", 2, .7, 1], ["decal_moos", 3, .7, 1], ["decal_risse", 3, .7, 1], ["decal_russ", 1, .7, 1], ["decal_splitt", 2, .7, 1], ["decal_stroh", 1.5, .7, 1]], "decal_n": 45,
+		"pathdecals": [["decal_splitt", 1, .6, .9]],
+		"lamp": "laternenpfahl", "lamp_s": [1, 1, 1], "lamp_gap": 800, "fire": "feuerschale_hof", "tiles": [],
+		"ring_hi": "mauer_4m", "ring_lo": "wehrmauer", "ring_s": [1, 1, 1], "closure": "fallgitter", "closure_s": "fallgitter_sued", "door_post": "pfeiler", "stone": "pfeiler", "stone_s": .7, "portal": "d5_tuerbogen", "seal": "",
+		"path_ch": 0, "patches": [[1, 16, 160, 380, .8], [2, 10, 140, 320, .7]]},
+}
+
+var key := ""
+var seed_value := 1
+var stage := 1
+var rng := 1
+var info := {}                    # the kit: piece -> {size [x, y, z], solid, marks}
+var st := {}                      # STYLE of the world
+var place: Array = []             # [name, x, y, z (up negative), rot, sx, sy, sz]
+var lights: Array = []            # [light kind, x, y, height]
+var paint: Array = []             # patches of the ground map: [channel, x, y, r, strength]
+var paths: Array = []             # [x0, y0, x1, y1, width, in the boss zone]
+var clear: Array = []             # clearings: [x, y, r]
+var sites: Array = []             # the spots of the places of the run: [x, y]
+var events: Array = []            # {kind arena|wave, x, y, r, door, dx, dy, half}
+var portal: Array = []            # [x, y] of the way down, empty if none fits
+var circles: Array = []           # [x, y, r, height]: islands that block feet
+var boxes: Array = []             # [x0, y0, x1, y1, height, low]
+var solids: Array = []            # [x, y, r]: what clutter keeps off
+var links := {}
+var src := [0.0, 0.0, 0.0, 0.0]   # the boss block in the floor plan
+var dx := 0.0                     # and how far it moves
+var dy := 0.0
+var block := [0.0, 0.0, 0.0, 0.0]
+var bc := 0
+var sc := 0
+var hubs: Array = []
+var doors: Array = []
+
+func _rand() -> float:
+	rng = (rng * 48271) % 2147483647
+	return float(rng) / 2147483647.0
+
+func _range(a: float, b: float) -> float:
+	return a + (b - a) * _rand()
+
+func _pick(a: Array):
+	return a[mini(a.size() - 1, int(floorf(_rand() * a.size())))]
+
+## Weighted pick from [[name, weight, scale min, scale max], ...].
+func _wpick(a: Array) -> Array:
+	var s := 0.0
+	for e in a:
+		s += float(e[1])
+	var r := _rand() * s
+	for e in a:
+		r -= float(e[1])
+		if r <= 0.0:
+			return e
+	return a[a.size() - 1]
+
+func _link(a: int, b: int) -> void:
+	links["%d_%d" % [mini(a, b), maxi(a, b)]] = true
+
+func _linked(a: int, b: int) -> bool:
+	return links.has("%d_%d" % [mini(a, b), maxi(a, b)])
+
+## A placement (w3g_add): rotation as in the kit (the x axis of the piece points along rot), scale per axis, origin over
+## the floor (up is negative). Its lights come from the markers of the piece. false when the kit has no such piece.
+func _add(name: String, x: float, y: float, rot: float = 0.0, sx: float = 1.0, z: float = 0.0, sy = null, sz = null) -> bool:
+	if not info.has(name):
+		return false
+	var fy: float = sx if sy == null else float(sy)
+	var fz: float = sx if sz == null else float(sz)
+	place.append([name, x, y, z, rot, sx, fy, fz])
+	var marks: Array = info[name].get("marks", [])
+	if not marks.is_empty():
+		var c := cos(deg_to_rad(rot))
+		var s := sin(deg_to_rad(rot))
+		for m in marks:
+			var lx := x + float(m[2]) * sx * c + float(m[3]) * fy * s
+			var ly := y - float(m[2]) * sx * s + float(m[3]) * fy * c
+			lights.append([int(m[0]), lx, ly, float(m[4]) * fz - z])
+	return true
+
+func _size(name: String) -> Array:
+	return info[name]["size"] if info.has(name) else [0.0, 0.0, 0.0]
+
+func _solid_r(name: String) -> float:
+	return float(info[name].get("solid", 0.0)) if info.has(name) else 0.0
+
+func _circle(x: float, y: float, r: float, h: float) -> void:
+	if r > 0.0:
+		circles.append([x, y, r, h])
+
+static func seg_dist(px: float, py: float, x0: float, y0: float, x1: float, y1: float) -> float:
+	var vx := x1 - x0
+	var vy := y1 - y0
+	var l2 := vx * vx + vy * vy
+	var t := 0.0 if l2 <= 0.0 else clampf(((px - x0) * vx + (py - y0) * vy) / l2, 0.0, 1.0)
+	return U.pdist(px, py, x0 + vx * t, y0 + vy * t)
+
+## Distance from a point to the nearest path (its middle line).
+func pdist(x: float, y: float) -> float:
+	var best := 100000.0
+	for e in paths:
+		best = minf(best, seg_dist(x, y, e[0], e[1], e[2], e[3]))
+	return best
+
+## Is a spot of radius r free of clearings, the boss block and the rim (and, with path, of the paths)?
+func _spot_ok(x: float, y: float, r: float, path: bool = true) -> bool:
+	var m := RIM + r + 20.0
+	if x < m or y < m or x > SIZE - m or y > SIZE - m:
+		return false
+	if x > block[0] - 60.0 - r and x < block[2] + 60.0 + r and y > block[1] - 60.0 - r and y < block[3] + 60.0 + r:
+		return false
+	for c in clear:
+		if U.pdist(x, y, c[0], c[1]) < c[2] + r:
+			return false
+	if path and pdist(x, y) < PATH * 0.5 + r + 24.0:
+		return false
+	return true
+
+## Near a wall line of the zones (they keep their own pieces)?
+static func near_wall(x: float, y: float, d: float) -> bool:
+	var fx := fposmod(x, Z)
+	var fy := fposmod(y, Z)
+	return minf(fx, Z - fx) < d or minf(fy, Z - fy) < d
+
+func _solid_ok(x: float, y: float, r: float) -> bool:
+	for e in solids:
+		if absf(e[0] - x) < e[2] + r and U.pdist(x, y, e[0], e[1]) < e[2] + r:
+			return false
+	return true
+
+## The stage of a generated map of the world of base (its stage data and its floor plan, WorldMap).
+static func build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
+	var g := MapGen.new()
+	return g._build(base, seed_in, stage_in)
+
+func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
+	var bd: Dictionary = base.data
+	key = base.world
+	seed_value = seed_in
+	stage = stage_in
+	info = bd.get("kit", {})
+	st = STYLE.get(key, STYLE["schrein"])
+	rng = maxi(1, (seed_value + stage * 7919 + key.length() * 104729) % 2147483646)
+	for i in 3:
+		_rand()
+	# ---- zones and the maze
+	bc = int(floorf(_rand() * 3.0))
+	sc = int(floorf(_rand() * 3.0))
+	var seen: Array[bool] = []
+	seen.resize(9)
+	seen.fill(false)
+	var stack: Array[int] = [6 + sc]
+	seen[6 + sc] = true
+	while not stack.is_empty():
+		var z: int = stack[stack.size() - 1]
+		var c := z % 3
+		var nb: Array = []
+		if c > 0 and not seen[z - 1]:
+			nb.append(z - 1)
+		if c < 2 and not seen[z + 1]:
+			nb.append(z + 1)
+		if z >= 3 and not seen[z - 3]:
+			nb.append(z - 3)
+		if z < 6 and not seen[z + 3]:
+			nb.append(z + 3)
+		if nb.is_empty():
+			stack.pop_back()
+			continue
+		var n: int = _pick(nb)
+		seen[n] = true
+		_link(z, n)
+		stack.append(n)
+	var added := 0
+	var t := 0
+	while t < 60 and added < 2:
+		t += 1
+		var z := int(floorf(_rand() * 9.0))
+		var right := _rand() < 0.5
+		var n := ((z + 1) if z % 3 < 2 else -1) if right else ((z + 3) if z < 6 else -1)
+		if n < 0 or _linked(z, n):
+			continue
+		_link(z, n)
+		added += 1
+	# ---- the boss block: hall, the piece before it and a margin, from the floor plan into the boss zone
+	var a := [base.hall.position.x, base.hall.position.y, base.hall.end.x, base.hall.end.y]
+	var hf := base.front.size != Vector2.ZERO
+	var m := minf(300.0, (Z - 40.0 - (a[2] - a[0])) * 0.5)
+	var sx0 := maxf(0.0, a[0] - m)
+	var sx1 := minf(4096.0, a[2] + m)
+	var sy0 := 0.0 if hf else maxf(0.0, a[1] - m)
+	var sy1 := minf(4096.0, a[3] + (240.0 if hf else m))
+	dx = float(U.gm_round(bc * Z + Z * 0.5 - (a[0] + a[2]) * 0.5))
+	dy = 0.0 if hf else float(U.gm_round(maxf(RIM + 20.0, (Z - (sy1 - sy0)) * 0.5) - sy0))
+	src = [sx0, sy0, sx1, sy1]
+	block = [sx0 + dx, sy0 + dy, sx1 + dx, sy1 + dy]
+	boxes = [[0.0, 0.0, SIZE, RIM, 240.0, 0], [0.0, SIZE - RIM, SIZE, SIZE, 72.0, 1], [0.0, RIM, RIM, SIZE - RIM, 192.0, 0], [SIZE - RIM, RIM, SIZE, SIZE - RIM, 192.0, 0]]
+	for e in base.boxes:
+		var b0: float = e[0] - e[2]
+		var b1: float = e[1] - e[3]
+		var b2: float = e[0] + e[2]
+		var b3: float = e[1] + e[3]
+		if b2 <= sx0 or b0 >= sx1 or b3 <= sy0 or b1 >= sy1:
+			continue
+		boxes.append([maxf(b0, sx0) + dx, maxf(b1, sy0) + dy, minf(b2, sx1) + dx, minf(b3, sy1) + dy, 192.0, 0])
+	for i in base.plan_circles:
+		var e: Array = base.circles[i]
+		if e[0] >= sx0 and e[0] <= sx1 and e[1] >= sy0 and e[1] <= sy1:
+			circles.append([e[0] + dx, e[1] + dy, e[2], 192.0])
+	var gw := [] as Array
+	var ge := [] as Array
+	var gs := [] as Array
+	for i in base.gates.size():
+		var q := [base.gates[i][0] + dx, base.gates[i][1] + dy]
+		match base.gate_side[i]:
+			0: gw = q
+			1: ge = q
+			3: gs = q
+	# ---- openings between the zones and the walls
+	hubs.resize(9)
+	var opens: Array = []
+	for z in 9:
+		opens.append([])
+		var zc := z % 3
+		var zr := z / 3
+		var hx := zc * Z + Z * 0.5 + _range(-300.0, 300.0)
+		var hy := zr * Z + Z * 0.5 + _range(-280.0, 280.0)
+		hubs[z] = [hx, hy]
+	var bz := bc
+	hubs[bz] = null
+	for r in 3:
+		for c in 3:
+			var z := r * 3 + c
+			if c < 2:                                    # the line between z and its east neighbour
+				var lx := (c + 1) * Z
+				var y0 := RIM if r == 0 else r * Z
+				var y1 := SIZE - RIM if r == 2 else (r + 1) * Z
+				var gaps: Array = []
+				if _linked(z, z + 1):
+					var oy := 0.0
+					if z == bz and not ge.is_empty():
+						oy = ge[1]
+					elif z + 1 == bz and not gw.is_empty():
+						oy = gw[1]
+					else:
+						oy = r * Z + Z * 0.5 + _range(-480.0, 480.0)
+					oy = clampf(oy, y0 + DOOR, y1 - DOOR)
+					gaps.append([oy - DOOR * 0.5, oy + DOOR * 0.5])
+					opens[z].append([lx, oy, 1, 0])
+					opens[z + 1].append([lx, oy, -1, 0])
+					doors.append([lx, oy, true])
+				_wall(lx, y0, lx, y1, gaps, false)
+			if r < 2:                                    # the line between z and its south neighbour
+				var ly := (r + 1) * Z
+				var x0 := RIM if c == 0 else c * Z
+				var x1 := SIZE - RIM if c == 2 else (c + 1) * Z
+				var gaps: Array = []
+				if _linked(z, z + 3):
+					var ox: float = gs[0] if z == bz and not gs.is_empty() else c * Z + Z * 0.5 + _range(-480.0, 480.0)
+					ox = clampf(ox, x0 + DOOR, x1 - DOOR)
+					gaps.append([ox - DOOR * 0.5, ox + DOOR * 0.5])
+					opens[z].append([ox, ly, 0, 1])
+					opens[z + 3].append([ox, ly, 0, -1])
+					doors.append([ox, ly, false])
+				_wall(x0, ly, x1, ly, gaps, false)
+	# the rim of the map; the boss block keeps its own north rim
+	_wall(0.0, 88.0, SIZE, 88.0, [[block[0] + 30.0, block[2] - 30.0]] if block[1] <= RIM else [], true)
+	_wall(0.0, SIZE - 88.0, SIZE, SIZE - 88.0, [], true)
+	_wall(88.0, 0.0, 88.0, SIZE, [], true)
+	_wall(SIZE - 88.0, 0.0, SIZE - 88.0, SIZE, [], true)
+	# ---- paths: from every opening a short way straight out, then to the middle of the zone; in the boss zone to the
+	# point before the gate that faces the opening
+	for z in 9:
+		for o in opens[z]:
+			var nx: float = -o[2]
+			var ny: float = -o[3]
+			var px: float = o[0] + nx * 220.0
+			var py: float = o[1] + ny * 220.0
+			clear.append([o[0], o[1], 250.0])
+			if z == bz:
+				var tg: Array = gs if o[3] > 0 else (gw if o[2] < 0 else ge)
+				if tg.is_empty():
+					continue
+				var side := 3 if tg == gs else (0 if tg == gw else 1)
+				var tx: float = tg[0] + (-200.0 if side == 0 else (200.0 if side == 1 else 0.0))
+				var ty: float = tg[1] + (200.0 if side == 3 else 0.0)
+				paths.append([o[0], o[1], tx, ty, PATH, true])
+				continue
+			var h: Array = hubs[z]
+			paths.append([o[0], o[1], px, py, PATH, false])
+			var mx: float = (px + h[0]) * 0.5 + _range(-160.0, 160.0)
+			var my: float = (py + h[1]) * 0.5 + _range(-160.0, 160.0)
+			paths.append([px, py, mx, my, PATH, false])
+			paths.append([mx, my, h[0], h[1], PATH, false])
+		if z != bz:
+			clear.append([hubs[z][0], hubs[z][1], 200.0])
+	# start: near the south rim of the start zone, a path to its middle
+	var sz0 := 6 + sc
+	var hs: Array = hubs[sz0]
+	var stx := float(U.gm_round(sc * Z + Z * 0.5 + _range(-360.0, 360.0)))
+	var sty := SIZE - 470.0
+	paths.append([stx, sty, hs[0], hs[1], PATH, false])
+	clear.append([stx, sty, 380.0])
+	# ---- events, the way down and the places of the run: clearings off the paths
+	_places(bz, sz0)
+	# ---- clutter, lights along the paths, floor tiles
+	_lamps()
+	for z in 9:
+		if z != bz:
+			_scatter(z)
+	_tiles()
+	return _stage(base, Vector2(stx, sty))
+
+## One wall line (axis-aligned) without the openings gaps ([from, to] along the line). Its feet block as boxes; lines
+## that run east-west are low, the others high. The rim is thicker. A frame of the kit stands in every opening.
+func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -> void:
+	var vert := x0 == x1
+	var a0 := y0 if vert else x0
+	var a1 := y1 if vert else x1
+	var low := not vert and (not rim or y0 > SIZE * 0.5)
+	var runs: Array = []
+	var from := a0
+	for g in gaps:
+		if g[0] > from:
+			runs.append([from, g[0]])
+		from = maxf(from, g[1])
+	if a1 > from:
+		runs.append([from, a1])
+	var th := RIM * 0.5 if rim else 70.0
+	for r in runs:
+		if r[1] - r[0] < 20.0:
+			continue
+		if not rim:
+			boxes.append([x0 - th, r[0], x0 + th, r[1], 60.0 if low else 192.0, 1 if low else 0] if vert else [r[0], y0 - th, r[1], y0 + th, 60.0 if low else 192.0, 1 if low else 0])
+		if st["wall"] == "trees":
+			_wall_trees(vert, x0 if vert else y0, r[0], r[1], rim, low)
+		else:
+			_wall_pieces(vert, x0 if vert else y0, r[0], r[1], rim, low)
+	if not rim:
+		for g in gaps:                                  # the frame of the opening
+			var cx: float = x0 if vert else (g[0] + g[1]) * 0.5
+			var cy: float = (g[0] + g[1]) * 0.5 if vert else y0
+			var f: Array = st["frame_s"]
+			_add(st["frame"], cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
+
+## A wall of pieces: segments fitted to the run, posts at its ends and every third joint.
+func _wall_pieces(vert: bool, line: float, a: float, b: float, rim: bool, low: bool) -> void:
+	var nm: String = st["wall_lo"] if low else (st["rim"] if rim and st.has("rim") else st["wall"])
+	var sz := _size(nm)
+	var len := b - a
+	if float(sz[0]) <= 0.0:
+		return
+	var n := maxi(1, U.gm_round(len / float(sz[0])))
+	var k := len / (n * float(sz[0]))
+	var sy: float = float(st.get("wall_lo_sy", 1.0)) if low else float(st.get("wall_sy", 1.0))
+	if rim:
+		sy *= 1.3
+	for i in n:
+		var p := a + (i + 0.5) * len / n
+		if vert:
+			_add(nm, line, p, 90.0, k, 0.0, sy, 1.0)
+		else:
+			_add(nm, p, line, 0.0, k, 0.0, sy, 1.0)
+	if st["post"] != "" and not low:
+		var ps: Array = st["post_s"]
+		for i in n + 1:
+			if i > 0 and i < n and i % 3 != 0:
+				continue
+			var p := a + i * len / n
+			if vert:
+				_add(st["post"], line, p, 0.0, ps[0], 0.0, ps[1], ps[2])
+			else:
+				_add(st["post"], p, line, 0.0, ps[0], 0.0, ps[1], ps[2])
+
+## A wall of the forest: two rows of trees with roots between them and ferns at their feet.
+func _wall_trees(vert: bool, line: float, a: float, b: float, rim: bool, low: bool) -> void:
+	var p := a + _range(20.0, 60.0)
+	var side := 1.0
+	while p < b - 30.0:
+		var off := side * _range(22.0, 62.0) + ((-30.0 if line < SIZE * 0.5 else 30.0) if rim else 0.0)
+		var s := _range(0.78, 1.04)
+		_tree(line + off if vert else p, p if vert else line + off, s, false)
+		if _rand() < 0.5:
+			var fo := -side * _range(60.0, 95.0)
+			var fx := line + fo if vert else p + _range(-30.0, 30.0)
+			var fy := p + _range(-30.0, 30.0) if vert else line + fo
+			var fr := _range(0.0, 360.0)
+			_add("farn_gross", fx, fy, fr, _range(0.6, 0.85))
+		p += _range(78.0, 112.0)
+		side = -side
+	# roots along the line, in the gaps between the trunks
+	var nm: String = st["wall_lo"] if low else st["wall_hi"]
+	var sz := _size(nm)
+	if float(sz[0]) > 0.0:
+		var n := maxi(1, U.gm_round((b - a) / (float(sz[0]) * 0.85)))
+		var k := (b - a) / (n * float(sz[0]))
+		for i in n:
+			var q := a + (i + 0.5) * (b - a) / n
+			if vert:
+				_add(nm, line, q, 90.0, k, 0.0, 0.65, 0.96)
+			else:
+				_add(nm, q, line, 0.0, k, 0.0, 0.65, 0.96)
+
+## A tree of the forest: trunk and crown (the crown thins out round the hero), a random species and turn.
+func _tree(x: float, y: float, s: float, solid: bool = true) -> bool:
+	var T := _wpick_tree()
+	var rot := _range(0.0, 360.0)
+	if not _add(T[0] + "_stamm", x, y, rot, s):
+		return false
+	_add(T[0] + "_krone", x, y, rot, s, float(T[1]) * s)
+	if solid:
+		var r := _solid_r(T[0] + "_stamm") * s
+		_circle(x, y, r, 200.0 * s)
+		solids.append([x, y, r + 30.0])
+	return true
+
+func _wpick_tree() -> Array:
+	var A: Array = st["trees"]
+	var s := 0.0
+	for e in A:
+		s += float(e[2])
+	var r := _rand() * s
+	for e in A:
+		r -= float(e[2])
+		if r <= 0.0:
+			return e
+	return A[0]
+
+## A piece of the clutter: solid ones block feet with the radius of the kit.
+func _piece(e: Array, x: float, y: float, solid: bool) -> bool:
+	var s := _range(e[2], e[3])
+	var rot := _range(0.0, 360.0)
+	if not _add(e[0], x, y, rot, s, 0.0):
+		return false
+	if solid:
+		var r := _solid_r(e[0]) * s
+		var sz := _size(e[0])
+		_circle(x, y, r, float(sz[2]) * s)
+		solids.append([x, y, maxf(r, 20.0) + 26.0])
+	return true
+
+## Events, the way down and the places of a run on clearings off the paths. The boss zone keeps none; the start zone
+## only places of the run. Two arenas and two wave circles in four other zones (as many as fit), the way down in the
+## zone farthest from the start.
+func _places(bz: int, sz: int) -> void:
+	var pool: Array = []
+	for z in 9:
+		if z != bz and z != sz:
+			pool.append(z)
+	for k in range(pool.size() - 1, 0, -1):
+		var j := int(floorf(_rand() * (k + 1)))
+		var tk: int = pool[k]
+		pool[k] = pool[j]
+		pool[j] = tk
+	# the way down: the zone with most links between it and the start (breadth first over the maze)
+	var dist: Array[int] = []
+	dist.resize(9)
+	dist.fill(-1)
+	var q: Array[int] = [sz]
+	dist[sz] = 0
+	var i := 0
+	while i < q.size():
+		var z := q[i]
+		i += 1
+		var c := z % 3
+		var nb: Array[int] = []
+		if c > 0:
+			nb.append(z - 1)
+		if c < 2:
+			nb.append(z + 1)
+		if z >= 3:
+			nb.append(z - 3)
+		if z < 6:
+			nb.append(z + 3)
+		for n in nb:
+			if dist[n] < 0 and _linked(z, n):
+				dist[n] = dist[z] + 1
+				q.append(n)
+	var pz := -1
+	var pd := -1
+	for z in pool:
+		if dist[z] > pd:
+			pd = dist[z]
+			pz = z
+	if pz >= 0:
+		var s := _site(pz, 140.0, 460.0, 220.0)
+		if not s.is_empty():
+			portal = [s[0], s[1]]
+			clear.append([s[0], s[1], 230.0])
+			_portal_build(s[0], s[1])
+	# two arenas first (they need the most room), then two wave circles; one event a zone. An arena that finds no room
+	# in a zone tries a smaller ring there (ARENA_R down to 350).
+	var plan := ["arena", "arena", "wave", "wave"]
+	var taken: Array[bool] = []
+	taken.resize(9)
+	taken.fill(false)
+	for e in 4:
+		for z in pool:
+			if taken[z]:
+				continue
+			var s: Array = []
+			var R := ARENA_R
+			if plan[e] == "arena":
+				while R >= 350.0:
+					s = _site(z, R + 170.0, R + 560.0, R + 110.0)
+					if not s.is_empty():
+						break
+					R -= 40.0
+			else:
+				s = _site(z, 420.0, 780.0, 330.0)
+			if s.is_empty():
+				continue
+			if plan[e] == "arena":
+				_arena_build(s[0], s[1], R)
+			else:
+				_wave_build(s[0], s[1])
+			taken[z] = true
+			break
+	# places of the run: up to three per zone (also the start zone)
+	for z in 9:
+		if z == bz:
+			continue
+		for k in 3:
+			var s := _site(z, 170.0, 640.0, 200.0)
+			if s.is_empty():
+				break
+			sites.append([float(U.gm_round(s[0])), float(U.gm_round(s[1]))])
+			clear.append([s[0], s[1], 210.0])
+
+## A free spot in zone z between d0 and d1 from the nearest path, clear of every clearing by r; empty if none.
+func _site(z: int, d0: float, d1: float, r: float) -> Array:
+	var x0 := (z % 3) * Z
+	var y0 := (z / 3) * Z
+	var m := r + 110.0
+	for t in 260:
+		var xx := x0 + _range(m, Z - m)
+		var yy := y0 + _range(m, Z - m)
+		var d := pdist(xx, yy)
+		if d < d0 or d > d1 or not _spot_ok(xx, yy, r, false):
+			continue
+		return [xx, yy]
+	return []
+
+## The point of the paths nearest to (x, y).
+func path_near(x: float, y: float) -> Array:
+	var best := 100000.0
+	var bx := x
+	var by := y
+	for e in paths:
+		var vx: float = e[2] - e[0]
+		var vy: float = e[3] - e[1]
+		var l2 := maxf(1.0, vx * vx + vy * vy)
+		var t := clampf(((x - e[0]) * vx + (y - e[1]) * vy) / l2, 0.0, 1.0)
+		var qx: float = e[0] + vx * t
+		var qy: float = e[1] + vy * t
+		var d := U.pdist(x, y, qx, qy)
+		if d < best:
+			best = d
+			bx = qx
+			by = qy
+	return [bx, by]
+
+## Arena: a ring of wall with one door toward the nearest path; the door closes while its guardian fights (MapEvents).
+## The ring blocks feet as a chain of islands; a short path leads from the door to the path.
+func _arena_build(x: float, y: float, R: float) -> void:
+	var near := path_near(x, y)
+	var dd := U.pdir(x, y, near[0], near[1])
+	var half := rad_to_deg(165.0 / R)
+	# the segments fill the ring from one door post to the other
+	var sz := _size(st["ring_hi"])
+	var rs: Array = st["ring_s"]
+	var slen := maxf(120.0, float(sz[0]) * float(rs[0]))
+	var arc := 360.0 - 2.0 * half
+	var n := maxi(10, U.gm_round(deg_to_rad(arc) * R / slen))
+	var seg := arc / n
+	var k := (deg_to_rad(seg) * R) / maxf(1.0, float(sz[0]))
+	for i in n:
+		var ang := dd + half + (i + 0.5) * seg
+		var px := x + U.ldx(R, ang)
+		var py := y + U.ldy(R, ang)
+		var south := U.ldy(1.0, ang) > 0.25
+		_add(st["ring_lo"] if south else st["ring_hi"], px, py, ang + 90.0, k, 0.0, rs[1], rs[2])
+	for a in range(0, 360, 7):                    # islands along the ring, the door left open
+		if absf(U.adiff(a, dd)) < half:
+			continue
+		_circle(x + U.ldx(R, a), y + U.ldy(R, a), 46.0, 60.0 if U.ldy(1.0, a) > 0.25 else 140.0)
+	for s in [-1.0, 1.0]:
+		var pa: float = dd + s * half
+		var px := x + U.ldx(R, pa)
+		var py := y + U.ldy(R, pa)
+		_add(st["door_post"], px, py, 0.0, 1.0)
+		_circle(px, py, 30.0, 150.0)
+	if st["seal"] != "":
+		_add(st["seal"], x, y, 0.0, 1.0, -0.6)
+	var fx := x + U.ldx(R, dd)
+	var fy := y + U.ldy(R, dd)
+	paths.append([fx, fy, near[0], near[1], PATH * 0.8, false])
+	clear.append([x, y, R + 150.0])
+	events.append({"kind": "arena", "x": x, "y": y, "r": R, "door": dd, "dx": fx, "dy": fy, "half": half})
+	var f: String = st["fire"]
+	_add(f, x + U.ldx(R - 90.0, dd + 90.0), y + U.ldy(R - 90.0, dd + 90.0), 0.0, 0.9)
+	_add(f, x + U.ldx(R - 90.0, dd - 90.0), y + U.ldy(R - 90.0, dd - 90.0), 0.0, 0.9)
+
+## Wave circle: stones in a ring round a clearing; standing in it calls three waves (MapEvents).
+func _wave_build(x: float, y: float) -> void:
+	var R := 300.0
+	for i in 8:
+		var a := i * 45.0 + 22.5
+		var px := x + U.ldx(R, a)
+		var py := y + U.ldy(R, a)
+		_add(st["stone"], px, py, a + 90.0, float(st["stone_s"]))
+		_circle(px, py, 24.0, 90.0)
+	clear.append([x, y, R + 60.0])
+	events.append({"kind": "wave", "x": x, "y": y, "r": R})
+
+## The way down to the next stage: an arch of the kit facing south; it wakes when the tasks of the stage are done.
+func _portal_build(x: float, y: float) -> void:
+	var hw := maxf(90.0, float(_size(st["portal"])[0]) * 0.5 - 26.0)
+	_add(st["portal"], x, y, 0.0, 1.0)
+	_circle(x - hw, y, 26.0, 150.0)
+	_circle(x + hw, y, 26.0, 150.0)
+
+## Lamps along the paths, at alternating sides; flat pieces along them.
+func _lamps() -> void:
+	var side := 1.0
+	var ls: Array = st.get("lamp_s", [1, 1, 1])
+	var acc := _range(100.0, 400.0)
+	var pd: Array = st["pathdecals"]
+	for e in paths:
+		var len := U.pdist(e[0], e[1], e[2], e[3])
+		if e[5] or len < 1.0:
+			continue
+		var ux: float = (e[2] - e[0]) / len
+		var uy: float = (e[3] - e[1]) / len
+		var t := acc
+		while t < len:
+			var off := PATH * 0.5 + 34.0
+			var lx: float = e[0] + ux * t - uy * off * side
+			var ly: float = e[1] + uy * t + ux * off * side
+			if _spot_ok(lx, ly, 20.0, false) and not near_wall(lx, ly, 120.0) and pdist(lx, ly) > PATH * 0.5 + 10.0:
+				_add(st["lamp"], lx, ly, 0.0, ls[0], 0.0, ls[1], ls[2])
+				_circle(lx, ly, maxf(12.0, _solid_r(st["lamp"]) * float(ls[0])), 90.0)
+				solids.append([lx, ly, 40.0])
+				side = -side
+			t += float(st["lamp_gap"])
+		acc = t - len
+		if pd.is_empty():
+			continue
+		var d := _range(40.0, 160.0)
+		while d < len:
+			var o := _range(-PATH * 0.45, PATH * 0.45)
+			var px: float = e[0] + ux * d - uy * o
+			var py: float = e[1] + uy * d + ux * o
+			var pe := _wpick(pd)
+			if _spot_ok(px, py, 0.0, false):
+				var rot := _range(0.0, 360.0)
+				_add(pe[0], px, py, rot, _range(pe[2], pe[3]), -0.5)
+			d += _range(120.0, 260.0)
+
+## Clutter of one zone: groves and single trees, solid pieces, plants and flat pieces, off the paths and clearings;
+## patches of the ground map.
+func _scatter(z: int) -> void:
+	var x0 := (z % 3) * Z
+	var y0 := (z / 3) * Z
+	var mg := 110.0
+	for g in int(st["groves"]):                    # groves: a few trees round a centre
+		var cx := x0 + _range(mg, Z - mg)
+		var cy := y0 + _range(mg, Z - mg)
+		var n := 3 + int(floorf(_rand() * 5.0))
+		for i in n:
+			var tx := cx + _range(-230.0, 230.0)
+			var ty := cy + _range(-180.0, 180.0)
+			var s := _range(0.78, 1.04)
+			if _spot_ok(tx, ty, 70.0) and not near_wall(tx, ty, 150.0) and _solid_ok(tx, ty, 60.0):
+				_tree(tx, ty, s)
+	var i := 0
+	var t := 0
+	while i < int(st["tree_n"]) and t < int(st["tree_n"]) * 6:
+		t += 1
+		var tx := x0 + _range(mg, Z - mg)
+		var ty := y0 + _range(mg, Z - mg)
+		var s := _range(0.76, 1.04)
+		if _spot_ok(tx, ty, 70.0) and not near_wall(tx, ty, 150.0) and _solid_ok(tx, ty, 60.0):
+			_tree(tx, ty, s)
+			i += 1
+	i = 0
+	t = 0
+	while i < int(st["solid_n"]) and t < int(st["solid_n"]) * 8:
+		t += 1
+		var e := _wpick(st["solids"])
+		var r := maxf(24.0, _solid_r(e[0]) * float(e[3]))
+		var px := x0 + _range(mg, Z - mg)
+		var py := y0 + _range(mg, Z - mg)
+		if _spot_ok(px, py, r + 20.0) and not near_wall(px, py, 140.0) and _solid_ok(px, py, r):
+			_piece(e, px, py, true)
+			i += 1
+	i = 0
+	t = 0
+	while i < int(st["plant_n"]) and t < int(st["plant_n"]) * 4:
+		t += 1
+		var e := _wpick(st["plants"])
+		var px := x0 + _range(60.0, Z - 60.0)
+		var py := y0 + _range(60.0, Z - 60.0)
+		if _spot_ok(px, py, 20.0):
+			_piece(e, px, py, false)
+			i += 1
+	i = 0
+	t = 0
+	while i < int(st["decal_n"]) and t < int(st["decal_n"]) * 3:
+		t += 1
+		var e := _wpick(st["decals"])
+		var px := x0 + _range(60.0, Z - 60.0)
+		var py := y0 + _range(60.0, Z - 60.0)
+		if _spot_ok(px, py, 0.0, false):
+			var rot := _range(0.0, 360.0)
+			_add(e[0], px, py, rot, _range(e[2], e[3]), -0.5)
+			i += 1
+	for p in st["patches"]:                        # [channel, count per zone, radius min, max, strength]
+		for k in int(p[1]):
+			var px := x0 + _range(0.0, Z)
+			var py := y0 + _range(0.0, Z)
+			paint.append([int(p[0]), px, py, _range(p[2], p[3]), float(p[4])])
+
+## Floor tiles of the sunken temple over the whole map except the boss block (its own tiles are copied).
+func _tiles() -> void:
+	var T: Array = st["tiles"]
+	if T.is_empty():
+		return
+	var c := 96.0
+	var n := int(ceilf(SIZE / c))
+	var tot := 0.0
+	for e in T:
+		tot += float(e[1])
+	for r in n:
+		for q in n:
+			var xx := q * c + c * 0.5
+			var yy := r * c + c * 0.5
+			if xx > block[0] - c * 0.5 and xx < block[2] + c * 0.5 and yy > block[1] - c * 0.5 and yy < block[3] + c * 0.5:
+				continue
+			var w := _rand() * tot
+			var nm: String = T[0][0]
+			for e in T:
+				w -= float(e[1])
+				if w <= 0.0:
+					nm = e[0]
+					break
+			var rot := floorf(_rand() * 4.0) * 90.0
+			if info.has(nm):
+				place.append([nm, xx, yy, 5.8, rot, 1.0, 1.0, 1.0])
+
+# ---------------- the stage of the picture and the floor plan of the game ----------------
+
+## Metres of Blender (x east, y north) of a point in world units: the frame of the stage files.
+static func to_m(x: float, y: float) -> Array:
+	return [(x - U.WORLD_HALF) / U.UNITS_PER_M, (U.WORLD_HALF - y) / U.UNITS_PER_M]
+
+func _in_src(mx: float, my: float) -> bool:
+	var gx := U.WORLD_HALF + mx * U.UNITS_PER_M
+	var gy := U.WORLD_HALF - my * U.UNITS_PER_M
+	return gx >= src[0] and gx <= src[2] and gy >= src[1] and gy <= src[3]
+
+func _shift_m(p: Array) -> Array:
+	var out := p.duplicate()
+	out[0] = float(p[0]) + dx / U.UNITS_PER_M
+	out[1] = float(p[1]) - dy / U.UNITS_PER_M
+	return out
+
+## A box in metres [west, south, east, north] of the floor plan moved with the block, or empty if outside it.
+func _shift_rect_m(r: Array) -> Array:
+	var gx0 := U.WORLD_HALF + float(r[0]) * U.UNITS_PER_M
+	var gx1 := U.WORLD_HALF + float(r[2]) * U.UNITS_PER_M
+	var gy0 := U.WORLD_HALF - float(r[3]) * U.UNITS_PER_M
+	var gy1 := U.WORLD_HALF - float(r[1]) * U.UNITS_PER_M
+	if not (gx1 > src[0] and gx0 < src[2] and gy1 > src[1] and gy0 < src[3]):
+		return []
+	var mdx := dx / U.UNITS_PER_M
+	var mdy := dy / U.UNITS_PER_M
+	var out := r.duplicate()
+	out[0] = float(r[0]) + mdx
+	out[2] = float(r[2]) + mdx
+	out[1] = float(r[1]) - mdy
+	out[3] = float(r[3]) - mdy
+	return out
+
+func _stage(base: WorldMap, start: Vector2) -> Dictionary:
+	var bd: Dictionary = base.data
+	var d := {}
+	for k in ["world", "title", "light", "alpha", "kit", "sites", "ground", "water", "hall_height"]:
+		if bd.has(k):
+			d[k] = bd[k]
+	var lo := to_m(0.0, SIZE)
+	var hi := to_m(SIZE, 0.0)
+	d["rect"] = [lo[0], lo[1], hi[0], hi[1]]
+	d["size"] = SIZE
+	# the boss place in metres as in a stage file, moved with the block: bot, sparks on the floors, gates of the view
+	d["hall"] = _shift_rect_m(bd["hall"])
+	var gm: Array = []
+	for g in bd.get("gates", []):
+		gm.append(_shift_m(g))
+	d["gates"] = gm
+	var gi: Array = []
+	for g in bd.get("gate_info", []):
+		var q: Dictionary = (g as Dictionary).duplicate()
+		q["mitte"] = _shift_m(g["mitte"])
+		gi.append(q)
+	d["gate_info"] = gi
+	for k in ["boss", "miniboss"]:
+		if bd.has(k):
+			d[k] = _shift_m(bd[k])
+	d["start"] = to_m(start.x, start.y)
+	d["play"] = [to_m(RIM, SIZE - RIM)[0], to_m(RIM, SIZE - RIM)[1], to_m(SIZE - RIM, RIM)[0], to_m(SIZE - RIM, RIM)[1]]
+	# the parts: those of the boss block moved into the boss zone, then the generated ones (w3g_kit_place); the role of
+	# a generated piece is the one it has in the floor plan, else a crown thins out and a flat piece casts no shadow
+	var parts: Array = []
+	var roles := {}
+	for p in bd["parts"]:
+		if not roles.has(p["p"]):
+			roles[p["p"]] = p["role"]
+		if not _in_src(p["pos"][0], p["pos"][1]):
+			continue
+		var q: Dictionary = p.duplicate()
+		q["pos"] = _shift_m(p["pos"])
+		if p.has("shut"):
+			var sh: Dictionary = (p["shut"] as Dictionary).duplicate()
+			sh["pos"] = _shift_m(sh["pos"])
+			q["shut"] = sh
+		parts.append(q)
+	for e in place:
+		var nm: String = e[0]
+		var role: String = roles.get(nm, "krone" if nm.contains("_krone") else ("flachdekor" if float(_size(nm)[2]) < 3.0 else ""))
+		var mp := to_m(e[1], e[2])
+		parts.append({"p": nm, "pos": [mp[0], mp[1], -float(e[3]) / U.UNITS_PER_M], "rot": e[4], "scale": [e[5], e[6], e[7]], "role": role})
+	d["parts"] = parts
+	var ls: Array = []
+	for l in bd["lights"]:
+		if _in_src(l["pos"][0], l["pos"][1]):
+			var q: Dictionary = l.duplicate()
+			q["pos"] = _shift_m(l["pos"])
+			ls.append(q)
+	for l in lights:
+		var mp := to_m(l[1], l[2])
+		ls.append({"kind": LIGHT_KINDS[clampi(l[0], 0, LIGHT_KINDS.size() - 1)], "pos": [mp[0], mp[1], float(l[3]) / U.UNITS_PER_M]})
+	d["lights"] = ls
+	var cl: Array = []
+	for c in bd.get("closures", []):
+		var q: Dictionary = c.duplicate()
+		q["pos"] = _shift_m(c["pos"])
+		cl.append(q)
+	d["closures"] = cl
+	var holes: Array = []
+	for h in bd.get("holes", []):
+		var r := _shift_rect_m(h)
+		if not r.is_empty():
+			holes.append(r)
+	d["holes"] = holes
+	var deep: Array = bd.get("deep", [])
+	if deep.size() == 5:
+		var r := _shift_rect_m(deep.slice(0, 4))
+		if not r.is_empty():
+			d["deep"] = r + [deep[4]]
+	var rooms: Array = []
+	for r in bd.get("rooms", []):
+		var q := _shift_rect_m(r)
+		if not q.is_empty():
+			rooms.append(q)
+	d["rooms"] = rooms
+	# water: the sunken temple stands in it everywhere as on its floor plan; the pools of a water map are not on a
+	# generated map (w3_gen: "Pfuetzen der Wasserkarte gibt es auf erzeugten Karten nicht")
+	if bd.get("wet") is String:
+		d["wet"] = bd["wet"]
+	# the floor plan of the game, in world units (WorldMap.from_data)
+	var bx: Array = []
+	for b in boxes:
+		bx.append([(b[0] + b[2]) * 0.5, (b[1] + b[3]) * 0.5, (b[2] - b[0]) * 0.5, (b[3] - b[1]) * 0.5])
+	var ci: Array = []
+	for c in circles:
+		ci.append([c[0], c[1], c[2]])
+	var gates: Array = []
+	for g in base.gates:
+		gates.append([g[0] + dx, g[1] + dy])
+	d["map"] = {"size": SIZE, "play": [RIM, RIM, SIZE - RIM, SIZE - RIM], "hall": [base.hall.position.x + dx, base.hall.position.y + dy, base.hall.size.x, base.hall.size.y],
+		"front": [base.front.position.x + dx, base.front.position.y + dy, base.front.size.x, base.front.size.y] if base.front.size != Vector2.ZERO else [],
+		"boxes": bx, "circles": ci, "gates": gates, "gate_side": base.gate_side.duplicate(), "gate_w": base.gate_w.duplicate(),
+		"boss": [base.boss.x + dx, base.boss.y + dy], "miniboss": [base.miniboss.x + dx, base.miniboss.y + dy], "start": [start.x, start.y],
+		"hall_h": base.hall_h, "water_h": base.water_h, "wet_all": base.wet_all}
+	# what the game and the picture need of the plan: paths, events, the way down, the places, the ground map
+	var patches: Array = []
+	for e in paint:                                # patches over the boss block are left out (w3g_ground)
+		if e[1] + e[3] > block[0] and e[1] - e[3] < block[2] and e[2] + e[3] > block[1] and e[2] - e[3] < block[3]:
+			continue
+		patches.append(e)
+	d["gen"] = {"key": key, "seed": seed_value, "stage": stage, "paths": paths, "events": events, "portal": portal, "sites": sites,
+		"patches": patches, "path_ch": int(st["path_ch"]), "block": block, "src": src, "dx": dx, "dy": dy, "doors": doors,
+		"bc": bc, "sc": sc, "closure": st["closure"], "closure_s": st["closure_s"], "fire": st["fire"]}
+	return d

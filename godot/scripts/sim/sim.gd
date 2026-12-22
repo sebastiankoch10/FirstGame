@@ -30,6 +30,10 @@ var hazards := Hazards.new()
 var bosses := Bosses.new()
 var course := Course.new()        # the course of the level: mist, one gate open, the boss place, the end of the level
 var places := Places.new()        # the places of the run (chests, ruins, guards, altars, springs, shrines, camps) and its goals
+var mev := MapEvents.new()        # arenas, wave circles and the way down of a generated map
+var gen_on := false               # the level is a generated map (MapGen): in a game and its pictures (main.gd), not in tests
+var stage := 1                    # its stage; the way down counts it up
+var base_map: WorldMap            # the floor plan of the world the maps are generated from
 var population := Population.new()
 var progress := Progress.new()
 var pickups := Pickups.new()
@@ -113,8 +117,52 @@ func freeze(seconds: float) -> void:
 
 func set_multipliers() -> void:
 	var minute := time / 60.0
-	hp_mult = level_hp * (1.0 + minute * HP_PER_MINUTE)
-	dmg_mult = level_dmg * (1.0 + minute * DMG_PER_MINUTE)
+	hp_mult = level_hp * (1.0 + minute * HP_PER_MINUTE) * stage_factor()
+	dmg_mult = level_dmg * (1.0 + minute * DMG_PER_MINUTE) * stage_factor()
+
+## Life and damage of enemies on deeper stages of a generated map (w3g_stage_factor: +20 % per stage, first value of
+## K73, not measured).
+func stage_factor() -> float:
+	return 1.0 + 0.2 * (stage - 1) if gen_on else 1.0
+
+## The level becomes a generated map of the stage (w3g_world): the floor plan of the world gives its boss block; she
+## stands at its start. Before the first step (main.gd) and on the way down (next_stage).
+func use_gen(stage_n: int = 1) -> void:
+	if base_map == null:
+		base_map = map
+	gen_on = true
+	stage = stage_n
+	map = WorldMap.from_data(MapGen.build(base_map, places.seed_of(self), stage))
+	nav = Nav.new(map)
+	hero.x = map.start.x
+	hero.y = map.start.y
+	mev.setup(self)
+
+## To the next stage (mev_stage_next): a new map of the same world. The enemies and shots of the old one go without
+## drops, so do the particles; chests, potions, bombs, magnets, element orbs and items that lie there come along to the
+## new start. The places, the explored land, the marks, the goals and the events begin anew.
+func next_stage() -> void:
+	for i in range(horde.count - 1, -1, -1):
+		horde.drop(i)
+	shots.clear()
+	hazards.clear()
+	progress.clear_particles()
+	use_gen(stage + 1)
+	var sx := map.start.x
+	var sy := map.start.y
+	for i in pickups.list.size():
+		pickups.list[i]["x"] = sx - 120.0 + (i % 4) * 80.0
+		pickups.list[i]["y"] = sy - 150.0 - (i / 4) * 60.0
+	for i in gear.drops.size():
+		gear.drops[i]["x"] = sx + 140.0 + (i % 3) * 50.0
+		gear.drops[i]["y"] = sy - 120.0 - (i / 3) * 50.0
+	var c := Course.new()                          # dwp_reset: the level closes on this stage
+	c.clock = course.clock
+	course = c
+	places.placed = false
+	markers.list.clear()
+	set_multipliers()
+	emit({"t": "stage_next", "stage": stage, "text": "Etage %d: die Gegner werden staerker" % stage, "col": MapEvents.PORTAL_COL})
 
 func paused() -> bool:
 	return over or life_lost or not progress.choice.is_empty()
@@ -165,6 +213,7 @@ func step(inp: Dictionary) -> void:
 		progress.step(self)
 		pickups.step(self)
 		places.step(self)
+		mev.step(self)
 		elements.step(self)
 		gear.step(self)
 	if not over and time >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
@@ -188,7 +237,7 @@ func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self); course.step(self)],
 		["heavy", func(): heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
-		["progress", func(): progress.step(self); pickups.step(self); places.step(self); elements.step(self); gear.step(self)]]
+		["progress", func(): progress.step(self); pickups.step(self); places.step(self); mev.step(self); elements.step(self); gear.step(self)]]
 	for p in parts:
 		var t0 := Time.get_ticks_usec()
 		(p[1] as Callable).call()

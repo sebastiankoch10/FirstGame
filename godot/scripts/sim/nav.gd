@@ -34,7 +34,7 @@ var builds := 0
 
 func _init(m: WorldMap) -> void:
 	map = m
-	cols = int(ceilf(U.WORLD_HALF * 2.0 / CELL))
+	cols = int(ceilf(U.size / CELL))
 	rows = cols
 	block.resize(cols * rows)
 	dist.resize(cols * rows)

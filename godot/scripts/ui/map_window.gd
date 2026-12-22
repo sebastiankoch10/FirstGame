@@ -59,10 +59,10 @@ func _process(_dt: float) -> void:
 
 ## Scale and corner of the drawn land (world_map_layout).
 func k() -> float:
-	return minf(AREA.size.x, AREA.size.y) / MapLand.LAND
+	return minf(AREA.size.x, AREA.size.y) / U.size
 
 func origin() -> Vector2:
-	var d := MapLand.LAND * k()
+	var d := U.size * k()
 	return AREA.position + (AREA.size - Vector2(d, d)) * 0.5
 
 func point(x: float, y: float) -> Vector2:
@@ -70,8 +70,12 @@ func point(x: float, y: float) -> Vector2:
 
 ## A point of the window lies on the land and under neither card (world_map_on_land).
 func on_land(p: Vector2) -> bool:
-	var d := MapLand.LAND * k()
-	return Rect2(origin(), Vector2(d, d)).has_point(p) and not LEGEND.has_point(p) and not STATS.has_point(p)
+	var d := U.size * k()
+	return Rect2(origin(), Vector2(d, d)).has_point(p) and not legend().has_point(p) and not STATS.has_point(p)
+
+## The card of the legend: three rows more on a generated map (arena, wave circle, the way down).
+func legend() -> Rect2:
+	return Rect2(LEGEND.position, Vector2(LEGEND.size.x, 351.0 if sim.gen_on else LEGEND.size.y))
 
 func input(ev: InputEvent) -> void:
 	var p := get_local_mouse_position()
@@ -84,7 +88,7 @@ func input(ev: InputEvent) -> void:
 		elif ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] and on_land(p):
 			var w := (p - origin()) / k()
 			if ev.button_index == MOUSE_BUTTON_LEFT:
-				sim.markers.add(w.x, w.y, MapLand.LAND, Time.get_ticks_msec())
+				sim.markers.add(w.x, w.y, U.size, Time.get_ticks_msec())
 				audio.play("ui_click", 0.7)
 			elif sim.markers.remove_near(w.x, w.y, 28.0 / k(), 18.0 / k()):   # the middle of the pin, two pixels each
 				audio.play("ui_back", 0.7)
@@ -104,7 +108,7 @@ func _draw() -> void:
 	draw_rect(AREA, Color(Ui.GOLD_LO, 0.6), false, 1.5)
 	var kk := k()
 	var o := origin()
-	var d := MapLand.LAND * kk
+	var d := U.size * kk
 	draw_texture_rect(land.tex(), Rect2(o, Vector2(d, d)), false)
 	_fog(o, kk, d)
 	var P := sim.places
@@ -119,6 +123,7 @@ func _draw() -> void:
 		for pl in P.list:
 			if pl["found"] and pl["kind"] == "guard" and pl["done"]:
 				_tick(point(pl["x"], pl["y"]))
+	MapLand.event_icons(self, sim, o.x, o.y, kk, 1.65)
 	var g := MapLand.goal(sim)
 	if not g.is_empty():
 		var q := point(g["x"], g["y"])
@@ -126,7 +131,7 @@ func _draw() -> void:
 		var lw := Ui.text_w(Ui.sans_b(), g["label"], 18) + 24.0
 		draw_rect(Rect2(q.x - lw * 0.5, q.y + 18.0, lw, 28.0), Color(0.04, 0.06, 0.12, 0.85))   # a dark plate: the name reads on any ground
 		Ui.text(self, Ui.sans_b(), q.x, q.y + 32.0, g["label"], 18, Ui.TEXT, 1, 0.6)
-	var hq := point(clampf(sim.hero.x, 0.0, MapLand.LAND), clampf(sim.hero.y, 0.0, MapLand.LAND))
+	var hq := point(clampf(sim.hero.x, 0.0, U.size), clampf(sim.hero.y, 0.0, U.size))
 	MapLand.icon(self, "player", hq.x, hq.y - 9.0, 1.65)
 	_legend()
 	_stats()
@@ -159,9 +164,11 @@ func _tick(q: Vector2) -> void:
 	draw_polyline(PackedVector2Array([q + Vector2(9, 9), q + Vector2(13.5, 15), q + Vector2(22.5, 3)]), DONE, 3.0, true)
 
 func _legend() -> void:
-	Ui.panel(self, LEGEND)
+	Ui.panel(self, legend())
 	var rows := [["player", "Spieler"], ["goal", "Ziel"], ["chest", "Truhe"], ["ruin", "Ruine (optional)"], ["guard", "Waechter (optional)"],
 		["marker", "Marker"], ["fog", "Unerkundetes Gebiet"]]
+	if sim.gen_on:
+		rows += [["arena", "Arena"], ["wave", "Wellenkreis"], ["portal_open", "Weg zur naechsten Etage"]]
 	for i in rows.size():
 		var y := LEGEND.position.y + 33.0 + i * 31.5
 		if rows[i][0] != "guard" and rows[i][0] != "marker":

@@ -201,7 +201,7 @@ var fh_wind_t := -10.0            # an enemy is winding up (the hero's own effec
 var _ints: Array = []
 var _floats: Array = []
 var _shock_pace := AbilityData.rule("shock_pace")
-const GRID_N := 138               # cells of the neighbour search per side of the world (4096 / CELL, rounded up)
+var grid_n := 138                 # cells of the neighbour search per side of the level (U.size / CELL, rounded up)
 var _grid := PackedInt32Array()   # cell -> first enemy in it; _next chains the others (no lists to build each step)
 var _next := PackedInt32Array()
 var _hx := 0.0                    # the hero's place and the bounds of this step (set in step)
@@ -763,13 +763,14 @@ func _brood(sim, i: int, dt: float) -> void:
 		_contact(sim, i)
 
 func _build_grid() -> void:
-	if _grid.size() != GRID_N * GRID_N:
-		_grid.resize(GRID_N * GRID_N)
+	grid_n = int(ceilf(U.size / CELL))
+	if _grid.size() != grid_n * grid_n:
+		_grid.resize(grid_n * grid_n)
 	_grid.fill(-1)
 	if _next.size() < count:
 		_next.resize(count + 64)
 	for i in count:
-		var key := clampi(int(y[i] / CELL), 0, GRID_N - 1) * GRID_N + clampi(int(x[i] / CELL), 0, GRID_N - 1)
+		var key := clampi(int(y[i] / CELL), 0, grid_n - 1) * grid_n + clampi(int(x[i] / CELL), 0, grid_n - 1)
 		_next[i] = _grid[key]
 		_grid[key] = i
 
@@ -915,14 +916,14 @@ func push(i: int, dir: float, strength: float) -> void:
 func _separate(i: int) -> void:
 	var px := x[i]
 	var py := y[i]
-	var cx := clampi(int(px / CELL), 0, GRID_N - 1)
-	var cy := clampi(int(py / CELL), 0, GRID_N - 1)
+	var cx := clampi(int(px / CELL), 0, grid_n - 1)
+	var cy := clampi(int(py / CELL), 0, grid_n - 1)
 	var nx := 0.0
 	var ny := 0.0
 	var lim := count
-	for gy in range(maxi(0, cy - 1), mini(GRID_N, cy + 2)):
-		for gx in range(maxi(0, cx - 1), mini(GRID_N, cx + 2)):
-			var j := _grid[gy * GRID_N + gx]
+	for gy in range(maxi(0, cy - 1), mini(grid_n, cy + 2)):
+		for gx in range(maxi(0, cx - 1), mini(grid_n, cx + 2)):
+			var j := _grid[gy * grid_n + gx]
 			while j >= 0 and j < lim:
 				var ddx := px - x[j]
 				var ddy := py - y[j]

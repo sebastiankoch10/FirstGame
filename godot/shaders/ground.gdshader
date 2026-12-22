@@ -1,7 +1,8 @@
 // The ground of a world without slabs (forest, temple, castle; the ground mix of sh_w3_world in the GameMaker version):
 // its base material and up to four layers over it, each laid by its cover in the two maps of the world (map 0 red,
 // green, blue, map 1 red), every material repeating every 8 m. No ground where the world has an opening (the descent of
-// the temple, the abyss of the castle).
+// the temple, the abyss of the castle). On a generated map (gen_on) the cover comes from its plan (gen_map); the boss
+// block there keeps the two maps of the floor plan, moved with it, and the paths of the plan lie over them.
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
@@ -16,6 +17,11 @@ uniform int layers = 0;
 uniform float tile = 8.0;          // metres of one repeat of a material
 uniform float half_m = 42.6667;    // the maps cover the square of the world, this far from its middle
 uniform vec4 holes[4];             // openings: west, south, east, north edge in metres (x east, y north); unused: x > z
+uniform sampler2D gen_map : hint_default_black, filter_linear, repeat_disable;
+uniform float gen_on = 0.0;
+uniform vec4 gen_rect;             // the generated map in metres: west, south, east, north
+uniform vec4 block_rect;           // the boss block on it (metres)
+uniform vec2 shift;                // metres the block was moved from the floor plan (x east, y north)
 varying vec3 wp;
 
 void vertex() {
@@ -30,10 +36,24 @@ void fragment() {
 			discard;
 		}
 	}
-	vec2 muv = vec2((m.x + half_m) / (2.0 * half_m), (half_m - m.y) / (2.0 * half_m));
 	vec2 tuv = wp.xz / tile;
-	vec3 a = texture(map0, muv).rgb;
-	float b = texture(map1, muv).r;
+	vec3 a;
+	float b;
+	if (gen_on > 0.5) {
+		vec2 guv = vec2((m.x - gen_rect.x) / (gen_rect.z - gen_rect.x), (gen_rect.w - m.y) / (gen_rect.w - gen_rect.y));
+		a = texture(gen_map, guv).rgb;
+		b = 0.0;
+		if (m.x > block_rect.x && m.x < block_rect.z && m.y > block_rect.y && m.y < block_rect.w) {
+			vec2 s = m - shift;
+			vec2 muv = vec2((s.x + half_m) / (2.0 * half_m), (half_m - s.y) / (2.0 * half_m));
+			a = max(a, texture(map0, muv).rgb);
+			b = texture(map1, muv).r;
+		}
+	} else {
+		vec2 muv = vec2((m.x + half_m) / (2.0 * half_m), (half_m - m.y) / (2.0 * half_m));
+		a = texture(map0, muv).rgb;
+		b = texture(map1, muv).r;
+	}
 	vec3 c = texture(g0, tuv).rgb;
 	if (layers > 0) c = mix(c, texture(g1, tuv).rgb, a.r);
 	if (layers > 1) c = mix(c, texture(g2, tuv).rgb, a.g);

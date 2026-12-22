@@ -6,6 +6,7 @@ extends RefCounted
 ## up after a lost life. She walks to an element orb or a chest near her and gives every charge to the first ability
 ## without an element. Her ways are those of the hall of the Versunkener Tempel, fitted to the boss place of the world.
 ## Once the level closes (Course) she follows the way to its open gate whenever she is outside the boss place.
+## On a generated map (MapGen) the zones form a maze: she finds her way to each goal over the cells of the way field.
 
 # round the middle of the boss place (metres; the hall of the Versunkener Tempel, 14.7 by 12.7 m from its middle)
 const LOOP := [[0.0, -8.5], [8.5, -7.5], [9.5, 0.0], [8.5, 7.5], [0.0, 8.5], [-8.5, 7.5], [-9.5, 0.0], [-8.5, -7.5]]
@@ -24,6 +25,8 @@ var trip: Array = []
 var stuck := 0
 var best_d := 1.0e9
 var jump_in := 600
+var _field := PackedInt32Array()  # on a generated map: steps to her goal over the free cells of the way field (Nav)
+var _field_goal := -1
 var dive_in := -1
 var steps := 0
 var tripped_at := -1
@@ -134,6 +137,12 @@ func input(sim: Sim) -> Dictionary:
 		return out
 	var goal := _goal(sim)
 	var d := U.pdist(hero.x, hero.y, goal.x, goal.y)
+	var to := goal
+	if sim.gen_on and d >= 18.0:
+		to = _toward(sim, goal)
+		var own := _field[_cell(sim.nav, hero.x, hero.y)]
+		if own > 1:
+			d = own * Nav.CELL         # the length of the way, not of the line: walking round a wall is no standstill
 	if d < 18.0:
 		_next()
 		# a trip out of the hall and back through the nearest gate
@@ -157,9 +166,59 @@ func input(sim: Sim) -> Dictionary:
 		if stuck > 240:
 			_next()
 			return out
-	out["mx"] = goal.x - hero.x
-	out["my"] = goal.y - hero.y
+	out["mx"] = to.x - hero.x
+	out["my"] = to.y - hero.y
 	return out
+
+static func _cell(N: Nav, x: float, y: float) -> int:
+	return clampi(int((y - 6.0) / Nav.CELL), 0, N.rows - 1) * N.cols + clampi(int(x / Nav.CELL), 0, N.cols - 1)
+
+## The point to walk to on the way to goal: two cells down the field of steps from her cell, built breadth first over
+## the whole map when the goal moves to another cell. Where the field does not reach (or she is next to the goal),
+## the goal itself.
+func _toward(sim: Sim, goal: Vector2) -> Vector2:
+	var N: Nav = sim.nav
+	var cols := N.cols
+	var g := _cell(N, goal.x, goal.y)
+	if g != _field_goal or _field.size() != cols * N.rows:
+		_field_goal = g
+		_field = PackedInt32Array()
+		_field.resize(cols * N.rows)
+		_field.fill(-1)
+		var q := PackedInt32Array([g])
+		_field[g] = 0
+		var qi := 0
+		while qi < q.size():
+			var k := q[qi]
+			qi += 1
+			var c := k % cols
+			for nb in [k - 1 if c > 0 else -1, k + 1 if c < cols - 1 else -1, k - cols, k + cols]:
+				if nb >= 0 and nb < _field.size() and _field[nb] < 0 and N.block[nb] == 0:
+					_field[nb] = _field[k] + 1
+					q.append(nb)
+	var at := _cell(N, sim.hero.x, sim.hero.y)
+	if _field[at] <= 1:
+		return goal
+	for rep in 2:
+		var best := at
+		for j in range(-1, 2):
+			for i in range(-1, 2):
+				@warning_ignore("integer_division")
+				var r := at / cols
+				var c := at % cols
+				if (i == 0 and j == 0) or c + i < 0 or c + i >= cols or r + j < 0 or r + j >= N.rows:
+					continue
+				var nn := (r + j) * cols + c + i
+				if _field[nn] < 0 or _field[nn] >= _field[best]:
+					continue
+				if i != 0 and j != 0 and (N.block[r * cols + c + i] == 1 or N.block[(r + j) * cols + c] == 1):
+					continue           # never across a corner
+				best = nn
+		if best == at or _field[best] == 0:
+			break
+		at = best
+	@warning_ignore("integer_division")
+	return Vector2((at % cols + 0.5) * Nav.CELL, (at / cols + 0.5) * Nav.CELL + 6.0)
 
 ## A charge waits: [place, element] for the first ability that has no element yet, else nothing (she keeps it).
 func _link(sim: Sim) -> Array:

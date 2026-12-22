@@ -1,0 +1,276 @@
+extends RefCounted
+## Tests of the generated maps and their events (K81 package 5, Teil 5; w3_gen and map_events of the GameMaker
+## version): the map of each world (3 x 3 zones, the boss block in the top row, the start in the bottom row, every
+## event, place, gate and the way down reachable from the start), the same map from the same seed, the places on its
+## clearings, the arena (its guardian, the shut door, no horde, the orb with a choice), the wave circle, the choice of
+## three elements, the way down to the next stage, the bot's way through the maze, the cover of the ground. Called from
+## run_tests.gd.
+
+var T                              # the runner (run_tests.gd)
+
+func run_all(runner) -> void:
+	T = runner
+	for w in ["wald", "tempel", "schrein", "nebelgrat"]:
+		test_map(w)
+	test_same_seed()
+	test_places()
+	test_arena()
+	test_wave()
+	test_portal()
+	test_bot()
+	test_ground()
+	U.size = 4096.0                 # the floor plans of the other tests
+
+func _gen(world: String = "schrein", seed_value: int = 1) -> Sim:
+	var s: Sim = T.quiet(seed_value, Campaign.first_in(world))
+	s.use_gen()
+	return s
+
+## Cells of 64 units she can reach from the start (a foot of 20 against walls and islands).
+static func _reach(s: Sim) -> PackedByteArray:
+	var C := 64.0
+	var n := int(ceilf(U.size / C))
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var q: Array[int] = []
+	var c0 := int(s.map.start.y / C) * n + int(s.map.start.x / C)
+	seen[c0] = 1
+	q.append(c0)
+	var i := 0
+	while i < q.size():
+		var c := q[i]
+		i += 1
+		var cx := c % n
+		var cy := c / n
+		for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+			var nx: int = cx + d[0]
+			var ny: int = cy + d[1]
+			if nx < 0 or ny < 0 or nx >= n or ny >= n or seen[ny * n + nx] == 1:
+				continue
+			if s.map.blocked((nx + 0.5) * C, (ny + 0.5) * C, 20.0):
+				continue
+			seen[ny * n + nx] = 1
+			q.append(ny * n + nx)
+	return seen
+
+static func _reached(seen: PackedByteArray, x: float, y: float) -> bool:
+	var C := 64.0
+	var n := int(ceilf(U.size / C))
+	var cx := int(x / C)
+	var cy := int(y / C)
+	for dy in range(-2, 3):                       # the middle of a place may hold its piece: a cell near it will do
+		for dx in range(-2, 3):
+			var k := clampi(cy + dy, 0, n - 1) * n + clampi(cx + dx, 0, n - 1)
+			if seen[k] == 1:
+				return true
+	return false
+
+func test_map(world: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	var s := _gen(world)
+	var ms := Time.get_ticks_msec() - t0
+	var G: Dictionary = s.map.data["gen"]
+	T.check("gen %s: a map of 6912 units, built in %d ms" % [world, ms], U.size == MapGen.SIZE and s.map.play.size.x > 6000.0)
+	T.check("gen %s: the boss block lies in the top row, the start in the bottom row" % world,
+		s.map.hall.end.y <= MapGen.Z + 10.0 and s.map.start.y > MapGen.Z * 2.0 and s.map.hall.get_center().x > G["bc"] * MapGen.Z and s.map.hall.get_center().x < (G["bc"] + 1) * MapGen.Z)
+	var arenas := 0
+	var waves := 0
+	for e in G["events"]:
+		arenas += 1 if e["kind"] == "arena" else 0
+		waves += 1 if e["kind"] == "wave" else 0
+	T.check("gen %s: arenas, wave circles, the way down and clearings for the places (%d, %d, %d places)" % [world, arenas, waves, G["sites"].size()],
+		arenas >= 1 and waves >= 1 and (G["portal"] as Array).size() == 2 and G["sites"].size() >= 16)
+	T.check("gen %s: walls, frames and clutter of the kit stand" % world, s.map.data["parts"].size() > 600 and s.map.boxes.size() > 12 and s.map.circles.size() > 20)
+	var seen := _reach(s)
+	var lost: Array = []
+	for e in G["events"]:
+		if not _reached(seen, e["x"], e["y"]):
+			lost.append(e["kind"])
+	for p in G["sites"]:
+		if not _reached(seen, p[0], p[1]):
+			lost.append("place")
+	if not _reached(seen, G["portal"][0], G["portal"][1]):
+		lost.append("portal")
+	var c := Course.new()
+	c.prepare(s)
+	for g in c.gates:
+		if not _reached(seen, g["ox"], g["oy"]):
+			lost.append("gate")
+	T.check("gen %s: every event, place, gate and the way down can be reached from the start %s" % [world, lost], lost.is_empty() and not c.gates.is_empty())
+
+func test_same_seed() -> void:
+	var a := _gen("wald", 7)
+	var A: Array = a.map.data["parts"]
+	var b := _gen("wald", 7)
+	var B: Array = b.map.data["parts"]
+	T.check("gen: the same seed gives the same map", A.size() == B.size() and A[A.size() - 1]["pos"] == B[B.size() - 1]["pos"] and a.map.start == b.map.start)
+	var c := _gen("wald", 8)
+	T.check("gen: another seed another map", c.map.start != a.map.start or c.map.data["parts"].size() != A.size())
+	a.use_gen(2)
+	T.check("gen: another stage another map", a.map.data["parts"].size() != A.size() or a.map.start != b.map.start)
+
+func test_places() -> void:
+	var s := _gen("tempel")
+	s.places.on = true
+	s.step({})
+	var S: Array = s.map.data["gen"]["sites"]
+	var on := true
+	for o in s.places.list:
+		var hit := false
+		for p in S:
+			hit = hit or (float(p[0]) == o["x"] and float(p[1]) == o["y"])
+		on = on and hit
+	var n := 0
+	for k in Places.GEN_KINDS:
+		n += int(k[1])
+	T.check("gen places: one on each clearing, more of each kind (%d)" % s.places.list.size(), s.places.list.size() == mini(n, S.size()) and on)
+	var ids: Array = s.places.goals.map(func(g): return g["id"])
+	T.check("gen places: two goals, the arenas and wave circles in their pool %s" % [ids], ids.size() == 2)
+
+func _event(s: Sim, kind: String) -> Dictionary:
+	for e in s.mev.list:
+		if e["kind"] == kind:
+			return e
+	return {}
+
+func test_arena() -> void:
+	var s := _gen("schrein", 3)
+	var e := _event(s, "arena")
+	var H: Horde = s.horde
+	s.test_invulnerable = true
+	var foe := H.spawn(s, e["x"] + 40.0, e["y"])
+	var foe_id: int = H.ids[foe]
+	s.hero.x = e["x"]
+	s.hero.y = e["y"] + 60.0
+	var n0 := s.map.circles.size()
+	s.step({})
+	T.check("gen arena: standing in it wakes its guardian, the first miniboss", e["state"] == "fight" and s.bosses.list.size() == 1
+		and s.bosses.list[0]["key"] == "sentinel" and s.bosses.list[0].get("arena", false))
+	T.check("gen arena: the horde inside the ring leaves, the door shuts with islands", H.index_of(foe_id) < 0 and e["shut"] and s.map.circles.size() > n0)
+	T.check("gen arena: no horde comes while it fights", s.mev.population(s).get("share", 1.0) == 0.0 and s.mev.arena_up())
+	var i := H.index_of(s.bosses.list[0]["hid"])
+	var full: float = Bosses.HP_FACTOR * (s.bosses.list[0]["def"] as BossDef).life(s, s.bosses.list[0]["scaling"])
+	T.check("gen arena: its guardian has 60 % of its life", absf(H.max_hp[i] - full * MapEvents.ARENA_HP) < 1.0)
+	H.hp[i] = 0.0
+	var orbs0 := 0
+	for k in 900:
+		if not s.progress.choice.is_empty():       # the orb beside her may be taken at once: its choice
+			orbs0 += 1 if s.progress.choice_source == "element" else 0
+			s.progress.choice_age = 1.0
+			s.step({"choose": 0})
+			continue
+		s.step({})
+		if s.bosses.list.is_empty() and e["state"] == "done":
+			break
+	for p in s.pickups.list:
+		orbs0 += 1 if p["kind"] == "orb" and p.get("choice", false) else 0
+	T.check("gen arena: its fall opens the door and counts for the goal, an orb with a choice falls",
+		e["state"] == "done" and not e["shut"] and s.map.circles.size() == n0 and s.mev.done("arena") == 1 and orbs0 == 1)
+	var e2 := _event(s, "arena")
+	for x in s.mev.list:
+		if x["kind"] == "arena" and x["state"] == "idle":
+			e2 = x
+	if e2["state"] == "idle":
+		s.time = MapEvents.UNTIL + 1.0
+		s.hero.x = e2["x"]
+		s.hero.y = e2["y"] + e2["r"] + 400.0
+		s.step({})
+		T.check("gen arena: from minute 24 an untouched arena stays shut", e2["state"] == "sealed" and e2["shut"])
+
+func test_wave() -> void:
+	var s := _gen("nebelgrat", 2)
+	var e := _event(s, "wave")
+	var H: Horde = s.horde
+	s.test_invulnerable = true
+	s.hero.x = e["x"]
+	s.hero.y = e["y"]
+	s.step({})
+	T.check("gen wave: standing in it calls the first wave of ten round it", e["state"] == "run" and H.count == 10)
+	s.hero.x = e["x"] + 250.0                    # once called the waves go on; the orb in the middle stays lying
+	var elite := false
+	for k in 5000:
+		for j in H.count:
+			if H.flags[j] & Horde.F_ELITE != 0:
+				elite = true
+			H.hp[j] = 0.0
+		s.step({})
+		s.progress.choice = []
+		if e["state"] == "done":
+			break
+	var orb := {}
+	for p in s.pickups.list:
+		if p["kind"] == "orb":
+			orb = p
+	T.check("gen wave: three waves, the last with an elite; the last kill leaves an orb with a choice in the middle",
+		e["state"] == "done" and e["wave"] == 3 and elite and s.mev.done("wave") == 1 and orb.get("choice", false) and absf(float(orb["y"]) - (e["y"] - 10.0)) < 1.0)
+	s.hero.x = orb["x"]
+	s.hero.y = orb["y"]
+	for k in 30:                                  # past the short stop of the last kills
+		s.step({})
+		if not s.progress.choice.is_empty():
+			break
+	var C: Array = s.progress.choice
+	T.check("gen wave: the orb opens the choice of three elements, its own first",
+		s.progress.choice_source == "element" and C.size() == 3 and int(C[0]["el"]) == int(orb["el"]) and C[0]["el"] != C[1]["el"] and C[1]["el"] != C[2]["el"] and C[0]["el"] != C[2]["el"])
+	var el: int = C[1]["el"]
+	s.progress.choice_age = 1.0
+	s.step({"choose": 1})
+	T.check("gen wave: the element taken is a charge of its container", s.elements.count(el) == 1 and s.progress.choice.is_empty())
+
+func test_portal() -> void:
+	var s := _gen("wald", 5)
+	s.places.on = true
+	s.step({})
+	var P: Dictionary = s.mev.portal
+	s.hero.x = P["x"]
+	s.hero.y = P["y"] + 20.0
+	s.step({})
+	T.check("gen way down: shut until both goals are done", not s.mev.portal_open and s.stage == 1)
+	for g in s.places.goals:
+		g["done"] = true
+	s.pickups.place(s, "heal", s.hero.x + 300.0, s.hero.y, true)
+	var hp0 := s.hp_mult
+	var start0 := s.map.start
+	for k in 120:
+		s.step({})
+		if s.stage == 2:
+			break
+	T.check("gen way down: open when they are done; standing in it 1.2 s leads to the next stage", s.mev.portal_open or s.stage == 2)
+	T.check("gen way down: a new map of the same world, she at its start, enemies 20 % stronger",
+		s.stage == 2 and s.map.start != start0 and U.pdist(s.hero.x, s.hero.y, s.map.start.x, s.map.start.y) < 1.0 and absf(s.hp_mult / hp0 - 1.2) < 0.01)
+	var near := true
+	for p in s.pickups.list:
+		near = near and U.pdist(p["x"], p["y"], s.map.start.x, s.map.start.y) < 400.0
+	T.check("gen way down: what lay on the ground comes along to the start; places and goals begin anew",
+		near and s.pickups.list.size() >= 1 and not s.places.placed and s.mev.portal.get("found", true) == false)
+
+## The bot walks the maze: from the start through the zones into the boss place (recordings with demo).
+func test_bot() -> void:
+	var s := _gen("wald", 1)
+	s.places.on = true
+	s.test_invulnerable = true
+	var b := Bot.new()
+	var at := -1
+	for k in 4200:
+		s.step(b.input(s))
+		s.take_events()
+		if s.map.hall.has_point(Vector2(s.hero.x, s.hero.y)):
+			at = k
+			break
+	T.check("gen bot: she finds her way through the zones into the boss place", at >= 0, "step %d" % at)
+
+## The cover of the ground of a generated map (w3g_ground): paths in their channel, bare ground under the clearing of
+## an event, the boss block left to the floor plan's maps.
+func test_ground() -> void:
+	var s := _gen("wald", 1)
+	var G: Dictionary = s.map.data["gen"]
+	var img := StageBuilder.gen_ground(G).get_image()
+	var k := float(img.get_width()) / MapGen.SIZE
+	var e: Dictionary = G["events"][0]
+	var p: Array = G["paths"][0]
+	var mid := Vector2((float(p[0]) + float(p[2])) * 0.5, (float(p[1]) + float(p[3])) * 0.5) * k
+	var pc := int(G["path_ch"])
+	var on_path: float = img.get_pixelv(Vector2i(mid))[pc]
+	var clear := img.get_pixel(int(float(e["x"]) * k), int(float(e["y"]) * k))
+	T.check("gen ground: %d texels, a path in its channel, bare ground under an event" % img.get_width(),
+		img.get_width() == StageBuilder.GEN_RES and on_path > 0.8 and clear.r + clear.g + clear.b < 0.01, "path %.2f" % on_path)

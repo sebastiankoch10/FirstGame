@@ -6,7 +6,9 @@ class_name U
 const FPS := 60
 const DT := 1.0 / 60.0
 const UNITS_PER_M := 48.0
-const WORLD_HALF := 2048.0
+const WORLD_HALF := 2048.0          # the origin of the 3D frame: the middle of a floor plan of 4096 units
+## Side of the square of the running level (world units): a floor plan 4096, a generated map 6912 (WorldMap sets it).
+static var size := 4096.0
 const CAM_FOV := 28.0
 const CAM_PITCH := 52.0
 const CAM_DIST := 1083.0

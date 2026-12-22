@@ -310,7 +310,7 @@ func _begin(sim) -> void:
 	# from beyond the farthest corner of the level down to the boss place with a margin of one layer; the gate of this
 	# run may lie behind the place, so the way round its corners stays clear of the mist too
 	zone_min = maxf(inner.position.distance_to(inner.end) * 0.5 + CELL, c.distance_to(outer.position - Vector2(ROUTE_MARGIN, ROUTE_MARGIN)) + 96.0)
-	var S := U.WORLD_HALF * 2.0
+	var S := U.size
 	var corner := maxf(maxf(c.length(), c.distance_to(Vector2(S, 0.0))), maxf(c.distance_to(Vector2(0.0, S)), c.distance_to(Vector2(S, S))))
 	zone_max = maxf(zone_min + CELL, corner + CELL)
 	zone_r = zone_max

@@ -15,7 +15,10 @@ extends Node3D
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
-## noplaces (a run without the places and goals of the run), map_at=<step> (the world map opens there; reveal: all of it
+## noplaces (a run without the places and goals of the run), nogen (the floor plan of the world instead of a generated
+## map: at=, goto= and the pictures of the earlier parts are in its metres), tasks_done=<step> (pictures: the tasks of
+## the stage count as done there, so the way down opens), echoice_at=<step> (the choice of an element orb of an event
+## opens there, the fire orb first), map_at=<step> (the world map opens there; reveal: all of it
 ## explored), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
 ## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
@@ -89,6 +92,10 @@ func _ready() -> void:
 		sim.places.clock = sim.course.clock      # and the places of the run lie elsewhere every time
 	# the places and goals of a run (run_progress_enabled): in the game and its pictures, not in the boss test
 	sim.places.on = not opt.has("boss") and not opt.has("noplaces")
+	# a generated map of the world with arenas, wave circles and the way down (w3g_world, K73): in the game and its
+	# pictures; the boss test and nogen keep the floor plan
+	if not opt.has("boss") and not opt.has("nogen"):
+		sim.use_gen()
 	_keep = true
 	for k in opt:
 		if not REAL_OPTS.has(k):
@@ -199,6 +206,7 @@ func _ready() -> void:
 	overlay.show_bodies = opt.has("bodies")
 	layer.add_child(overlay)
 	hud.setup(sim)
+	overlay.hud = hud
 	hud.visible = not opt.has("nohud")
 	layer.add_child(hud)
 	screens.setup(sim, audio)
@@ -213,7 +221,7 @@ func _ready() -> void:
 		for pr in String(opt["marks"]).split(","):
 			var xy: PackedStringArray = pr.split(":")
 			var mp := U.m_to_u(float(xy[0]), float(xy[1]))
-			sim.markers.add(mp.x, mp.y, MapLand.LAND, -100000)
+			sim.markers.add(mp.x, mp.y, U.size, -100000)
 	_hint()
 	audio.play("game_start", 0.7)
 	RenderingServer.frame_post_draw.connect(_after_draw)
@@ -320,6 +328,13 @@ func _physics_process(_dt: float) -> void:
 				sim.progress.choice[0] = sim.abilities.card(sim, o)
 				break
 		return
+	if opt.has("echoice_at") and steps == int(opt["echoice_at"]) and sim.progress.choice.is_empty():
+		steps += 1
+		sim.progress.open_element_choice(sim, 0)
+		return
+	if opt.has("tasks_done") and steps == int(opt["tasks_done"]):
+		for g in sim.places.goals:
+			g["done"] = true
 	if opt.has("map_at") and steps == int(opt["map_at"]):
 		steps += 1
 		if opt.has("reveal"):            # pictures: the whole map explored
@@ -343,6 +358,8 @@ func _physics_process(_dt: float) -> void:
 				world.add_ghost(e)   # an eaten one leaves no body
 			if _on_events.has(e["t"]):
 				_frames_moment(e)
+			if e["t"] == "stage_next":
+				_stage_changed()
 			fx.handle(e)
 			hud.handle(e)
 			overlay.handle(e)
@@ -382,6 +399,12 @@ func _process(dt: float) -> void:
 		get_tree().quit()
 	if not _on_events.is_empty() and _takes_left <= 0 and steps > _frames_until + 2:
 		get_tree().quit()
+
+## On the way down the level is a new map: its stage, ground, water and lights, the sparks' floors, the camera at her.
+func _stage_changed() -> void:
+	world.rebuild_stage()
+	fx.stage_changed()
+	rig.snap(U.to3(sim.hero.x, sim.hero.y, sim.map.floor_h(sim.hero.x, sim.hero.y)))
 
 ## Pictures for checks: one picture (shot=) or a row of small ones (frames=<folder>, every frames_every-th step).
 func _after_draw() -> void:

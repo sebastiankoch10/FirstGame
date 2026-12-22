@@ -99,22 +99,16 @@ var _was_run := false
 var gates := {}                   # gate id -> {wings: [[node, shut transform]], closures: [nodes]} (StageBuilder)
 var mist: Array = []              # the sheets of the mist of the closing level (mist.gdshader)
 var mist_zone := Vector4(0, 0, 1000, 0)   # centre x, z, radius (m), presence: the edge follows the zone softly (w3 zone)
-var seal := OmniLight3D.new()     # the light of the seal of the boss place (dwp_lights)
+var seal: OmniLight3D             # the light of the seal of the boss place (dwp_lights)
 var sites_built := false          # the pieces of the places of the run stand (once they are placed)
+var stage_root: Node3D            # what belongs to the map: built anew on the way down of a generated map
+var doors := {}                   # arena (index of its event) -> the closures in its door (mev_door)
+var portal_light: OmniLight3D     # the arch of the way down glows once it is open
 
 func setup(s: Sim) -> void:
 	sim = s
 	_environment(String(sim.map.data.get("light", "night")))
-	var built := StageBuilder.build(self, sim.map.data)
-	stage_lights = built["lights"]
-	stage_groups = built["groups"]
-	gates = built["gates"]
-	_course_setup()
-	ground = StageBuilder.ground(self, sim.map.data)
-	water = StageBuilder.water(self, sim.map.data)
-	water_mat = null if water.is_empty() else (water[0] as MeshInstance3D).mesh.surface_get_material(0)
-	for i in 12:
-		ripples.append(Vector4(0, 0, -100, 0))
+	_build_stage()
 	mage = sim.hero.klass == "mage"
 	if mage:
 		hero_batch.setup(ARCANIST, 10, FigureBatch.PAINTED, 0.5)
@@ -160,6 +154,36 @@ func setup(s: Sim) -> void:
 	for n in [blobs, areas, shots, motes]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
+
+## The map: its kit parts and lights, the mist of the closing level, its ground and water.
+func _build_stage() -> void:
+	stage_root = Node3D.new()
+	stage_root.name = "Level"
+	add_child(stage_root)
+	var built := StageBuilder.build(stage_root, sim.map.data)
+	stage_lights = built["lights"]
+	stage_groups = built["groups"]
+	gates = built["gates"]
+	mist = []
+	mist_zone = Vector4(0, 0, 1000, 0)
+	_course_setup()
+	ground = StageBuilder.ground(stage_root, sim.map.data)
+	water = StageBuilder.water(stage_root, sim.map.data)
+	water_mat = null if water.is_empty() else (water[0] as MeshInstance3D).mesh.surface_get_material(0)
+	ripples = []
+	ripple_next = 0
+	for i in 12:
+		ripples.append(Vector4(0, 0, -100, 0))
+	sites_built = false
+	doors = {}
+	portal_light = null
+
+## The way down of a generated map leads to a new one (stage_next): what stood on the old map goes, the new one stands.
+func rebuild_stage() -> void:
+	stage_root.queue_free()
+	ghosts.clear()
+	trail.clear()
+	_build_stage()
 
 func _flat_multimesh(shader: Shader, cap: int, priority: int, custom: bool, mat: ShaderMaterial = null) -> MultiMesh:
 	if mat == null:
@@ -293,6 +317,8 @@ func update(dt: float) -> void:
 	_course(dt)
 	if not sites_built and sim.places.placed:
 		_sites()
+	if portal_light == null and sim.mev.portal_open:
+		_portal_glow()
 
 # ---------------------------------------------------------------- the course of the level
 
@@ -305,7 +331,7 @@ const SEAL_COL := Color8(170, 215, 170)
 func _course_setup() -> void:
 	var noise: Texture2D = load("res://assets/fx/noise.png")
 	var col: Color = MIST_COL["day" if String(sim.map.data.get("light", "night")) == "day" else "night"]
-	var mid := U.to3(U.WORLD_HALF, U.WORLD_HALF)
+	var mid := U.to3(U.size * 0.5, U.size * 0.5)
 	for k in MIST_SHEETS.size():
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://shaders/mist.gdshader")
@@ -315,7 +341,7 @@ func _course_setup() -> void:
 		mat.set_shader_parameter("noise_tex", noise)
 		mat.render_priority = 0          # after the water and the danger areas, before shots and effects (1, 2): they stay readable
 		var plane := PlaneMesh.new()
-		plane.size = Vector2(1, 1) * (U.WORLD_HALF * 2.0 / U.UNITS_PER_M + 16.0)
+		plane.size = Vector2(1, 1) * (U.size / U.UNITS_PER_M + 16.0)
 		plane.material = mat
 		var m := MeshInstance3D.new()
 		m.mesh = plane
@@ -323,13 +349,14 @@ func _course_setup() -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.sorting_offset = 50.0 + k      # drawn after the water of the same priority, the lower sheets first
 		m.visible = false
-		add_child(m)
+		stage_root.add_child(m)
 		mist.append(m)
+	seal = OmniLight3D.new()
 	seal.light_color = SEAL_COL
 	seal.omni_attenuation = 1.3
 	seal.shadow_enabled = false
 	seal.visible = false
-	add_child(seal)
+	stage_root.add_child(seal)
 
 ## The mist comes and goes in 1.5 s and its edge follows the zone softly (w3 zone: lerp with 1 - 0.03^dt); the seal
 ## glows faintly while it sleeps and strongly while it breaks.
@@ -364,16 +391,55 @@ func _sites() -> void:
 		var mx: float = (float(o["x"]) - U.WORLD_HALF) / U.UNITS_PER_M
 		var my: float = (U.WORLD_HALF - float(o["y"])) / U.UNITS_PER_M
 		var mz: float = sim.map.floor_h(o["x"], o["y"]) / U.UNITS_PER_M
-		StageBuilder.piece(self, sim.map.data, info["p"], {"pos": [mx, my, mz], "rot": 0.0})
+		StageBuilder.piece(stage_root, sim.map.data, info["p"], {"pos": [mx, my, mz], "rot": 0.0})
 		var l = info.get("light")
 		if l is Dictionary:
 			var lp: Array = l["pos"]
 			var o3 := StageBuilder.light({"kind": l["kind"], "pos": [mx + float(lp[0]), my + float(lp[1]), mz + float(lp[2])]})
-			add_child(o3)
+			stage_root.add_child(o3)
 			stage_lights.append(o3)
+
+## The way down is open: the violet light of the kit stands in its arch (mev_portal_step: light 4, 80 high).
+func _portal_glow() -> void:
+	var P: Dictionary = sim.mev.portal
+	var m := MapGen.to_m(P["x"], float(P["y"]) - 8.0)
+	portal_light = StageBuilder.light({"kind": "licht_bluete", "pos": [m[0], m[1], (sim.map.floor_h(P["x"], P["y"]) + 80.0) / U.UNITS_PER_M]})
+	stage_root.add_child(portal_light)
+	stage_lights.append(portal_light)
+
+## The door of an arena shuts or opens (mev_door_close, mev_door_open): while its guardian fights the closure of the
+## kit stands in it, 1.12 wide, turned across the door; wings of a gate stand as two, 80 to either side.
+func _door(e: Dictionary) -> void:
+	var i: int = e["i"]
+	for n in doors.get(i, []):
+		(n as Node).queue_free()
+	doors.erase(i)
+	if not e["shut"]:
+		return
+	var G: Dictionary = sim.map.data.get("gen", {})
+	var a: float = e["door"]
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var nm: String = G.get("closure_s" if U.ldy(1.0, a) > 0.25 else "closure", "")
+	var pieces := [[nm, x, y, 1.12]]
+	if nm == "tor_fluegel":
+		pieces = [["tor_fluegel_links", x + U.ldx(80.0, a + 90.0), y + U.ldy(80.0, a + 90.0), 1.0],
+			["tor_fluegel_rechts", x + U.ldx(80.0, a - 90.0), y + U.ldy(80.0, a - 90.0), 1.0]]
+	var list: Array = []
+	for q in pieces:
+		var m := MapGen.to_m(q[1], q[2])
+		var k: float = q[3]
+		var n := StageBuilder.piece(stage_root, sim.map.data, q[0], {"pos": [m[0], m[1], sim.map.floor_h(q[1], q[2]) / U.UNITS_PER_M],
+			"rot": a + 90.0, "scale": [k, k, 1.0]})
+		if n != null:
+			list.append(n)
+	doors[i] = list
 
 ## A gate of the boss place shuts (Course._gates_step; it is out of view then): its wings turn shut, its closures stand.
 func handle(e: Dictionary) -> void:
+	if e["t"] == "mev_door":
+		_door(e)
+		return
 	if e["t"] != "gate_shut":
 		return
 	var info: Array = sim.map.data.get("gate_info", [])

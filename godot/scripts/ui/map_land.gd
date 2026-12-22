@@ -3,10 +3,9 @@ extends SubViewport
 ## The land of the level for the world map and the minimap (world_map_surface of the GameMaker version): the floor plan
 ## of the 3D world drawn once into a picture of RES pixels, again when the world or the number of its walls changes (a
 ## gate shuts). Water over pale slabs in the sunken temple, paving with its pools where the world has a water map,
-## else dry ground; the boss place as its own floor; walls, pillars and closed gates dark. The icons of both maps
-## (world_map_icon) are here too.
+## else dry ground; the paths of a generated map; the boss place as its own floor; walls, pillars and closed gates dark.
+## The icons of both maps (world_map_icon) are here too. The land is U.size wide: a floor plan or a generated map.
 
-const LAND := 4096.0                # map_land_w: the world of a 3D level (w3_size)
 const RES := 1024
 const WET_GROUND := Color8(36, 58, 74)
 const WET_WALK := Color8(70, 116, 132)
@@ -15,6 +14,8 @@ const DRY_WALK := Color8(104, 98, 88)
 const HALL := Color8(168, 170, 152)
 const WALL := Color8(40, 48, 60)
 const RIM := Color8(64, 92, 120)
+const WET_PATH := Color8(96, 140, 150)
+const DRY_PATH := Color8(150, 138, 112)
 
 var sim: Sim
 var painter := Painter.new()
@@ -27,7 +28,7 @@ class Painter:
 		if sim == null:
 			return
 		var M: WorldMap = sim.map
-		var k := float(MapLand.RES) / MapLand.LAND
+		var k := float(MapLand.RES) / U.size
 		var pools := not M.wet.is_empty()
 		var wet := M.wet_all and not pools
 		draw_rect(Rect2(0, 0, MapLand.RES, MapLand.RES), MapLand.WET_GROUND if wet else MapLand.DRY_GROUND)
@@ -49,6 +50,9 @@ class Painter:
 					elif not on and c0 >= 0:
 						draw_rect(Rect2(c0 * cs, r * cs, (q - c0) * cs, cs), MapLand.WET_WALK)
 						c0 = -1
+		var G: Dictionary = M.data.get("gen", {})
+		for e in G.get("paths", []):    # the paths of a generated map
+			draw_line(Vector2(e[0], e[1]) * k, Vector2(e[2], e[3]) * k, MapLand.WET_PATH if wet else MapLand.DRY_PATH, maxf(1.5, float(e[4]) * k * 0.8))
 		draw_rect(_r(M.hall, k), MapLand.HALL)
 		for b in M.boxes:           # walls of the plan and the closed gates
 			draw_rect(Rect2((b[0] - b[2]) * k, (b[1] - b[3]) * k, maxf(1.0, 2.0 * b[2] * k), maxf(1.0, 2.0 * b[3] * k)), MapLand.WALL)
@@ -72,7 +76,7 @@ func setup(s: Sim) -> void:
 
 ## The picture of the land; drawn again when the world or its walls changed.
 func tex() -> Texture2D:
-	var tag := "%s_%d" % [sim.map.world, sim.map.boxes.size()]
+	var tag := "%s_%d_%d" % [sim.map.world, sim.map.boxes.size(), sim.map.get_instance_id()]   # a new map per stage
 	if tag != _tag:
 		_tag = tag
 		painter.queue_redraw()
@@ -145,6 +149,34 @@ static func icon(ci: CanvasItem, kind: String, x: float, y: float, s: float, wor
 		"fog":
 			_box(ci, x - 7 * s, y - 5 * s, x + 7 * s, y + 5 * s, Color("2A303C"))
 			ci.draw_rect(Rect2(x - 7 * s, y - 5 * s, 14 * s, 10 * s), Color("4A5366"), false, 1.0)
+		# the events of a generated map (K73): arena (ring), wave circle (rings), the way down (arch); grey when done
+		"arena", "arena_done":
+			var on := kind == "arena"
+			ci.draw_circle(Vector2(x, y), 8 * s, Color8(150, 56, 44) if on else Color8(120, 116, 110))
+			ci.draw_circle(Vector2(x, y), 4 * s, Color8(250, 206, 140) if on else Color8(190, 186, 176))
+		"wave", "wave_done":
+			var on := kind == "wave"
+			ci.draw_circle(Vector2(x, y), 8 * s, Color8(48, 140, 166) if on else Color8(120, 126, 130))
+			var inner := Color8(190, 236, 246) if on else Color8(196, 200, 204)
+			ci.draw_arc(Vector2(x, y), 5 * s, 0.0, TAU, 24, inner, maxf(1.0, s), true)
+			ci.draw_circle(Vector2(x, y), 2 * s, inner)
+		"portal", "portal_open":
+			_box(ci, x - 7 * s, y - 9 * s, x + 7 * s, y + 7 * s, Color8(110, 72, 160))
+			_box(ci, x - 4 * s, y - 5 * s, x + 4 * s, y + 7 * s, Color8(220, 190, 255) if kind == "portal_open" else Color8(34, 24, 44))
+
+## The events of a generated map she has found, and the way down (mev_map_icons): at ox + x * k, oy + y * k.
+static func event_icons(ci: CanvasItem, s: Sim, ox: float, oy: float, k: float, sz: float) -> void:
+	var M := s.mev
+	if not M.on:
+		return
+	for e in M.list:
+		if e["found"]:
+			var done: bool = e["state"] == "done" or e["state"] == "sealed"
+			var kind: String = ("arena_done" if done else "arena") if e["kind"] == "arena" else ("wave_done" if e["state"] == "done" else "wave")
+			icon(ci, kind, ox + float(e["x"]) * k, oy + float(e["y"]) * k, sz)
+	var P: Dictionary = M.portal
+	if not P.is_empty() and P.get("found", false):
+		icon(ci, "portal_open" if M.portal_open else "portal", ox + float(P["x"]) * k, oy + float(P["y"]) * k, sz)
 
 ## A marker with its foot at x, y (map_marker_draw): the setting in its first pictures, then the still pin; mini the
 ## small one of the minimap. Pixel pictures at two screen pixels each.

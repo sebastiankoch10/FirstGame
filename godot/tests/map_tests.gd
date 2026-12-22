@@ -17,23 +17,23 @@ func run_all(runner) -> void:
 
 func test_markers() -> void:
 	var M := MapMarkers.new()
-	M.add(100.0, 100.0, MapLand.LAND, 0)
-	M.add(1000.0, 1000.0, MapLand.LAND, 0)
-	M.add(2000.0, 2000.0, MapLand.LAND, 0)
+	M.add(100.0, 100.0, U.size, 0)
+	M.add(1000.0, 1000.0, U.size, 0)
+	M.add(2000.0, 2000.0, U.size, 0)
 	T.check("map marks: each in the next free colour", M.list.map(func(m): return m["col"]) == [0, 1, 2])
 	T.check("map marks: a click beside the pin removes nothing", not M.remove_near(1000.0, 1100.0, 20.0, 10.0))
 	T.check("map marks: a click on the middle of the pin removes it", M.remove_near(1000.0, 990.0, 20.0, 10.0) and M.list.size() == 2)
-	M.add(500.0, 500.0, MapLand.LAND, 0)
+	M.add(500.0, 500.0, U.size, 0)
 	T.check("map marks: a freed colour is taken again", int(M.list[2]["col"]) == 1)
-	M.add(600.0, 600.0, MapLand.LAND, 0)
-	M.add(700.0, 700.0, MapLand.LAND, 0)
+	M.add(600.0, 600.0, U.size, 0)
+	M.add(700.0, 700.0, U.size, 0)
 	T.check("map marks: five at most", M.list.size() == MapMarkers.MAX)
 	var oldest: Dictionary = M.list[0]
-	M.add(800.0, 800.0, MapLand.LAND, 0)
+	M.add(800.0, 800.0, U.size, 0)
 	T.check("map marks: with five the oldest gives way, the new one takes its colour",
 		M.list.size() == MapMarkers.MAX and not M.list.has(oldest) and int(M.list[4]["col"]) == int(oldest["col"]))
-	var e := M.add(-50.0, 5000.0, MapLand.LAND, 0)
-	T.check("map marks: kept on the land", e["x"] == 0.0 and e["y"] == MapLand.LAND)
+	var e := M.add(-50.0, 5000.0, U.size, 0)
+	T.check("map marks: kept on the land", e["x"] == 0.0 and e["y"] == U.size)
 
 func test_totals() -> void:
 	var s: Sim = T.quiet(1)
@@ -77,5 +77,5 @@ func test_plan() -> void:
 func test_minimap_point() -> void:
 	var L := Hud.MAP_LAND
 	T.check("minimap: its corner is the corner of the land", Hud.minimap_at(L.position) == Vector2.ZERO)
-	T.check("minimap: its middle the middle of the land", (Hud.minimap_at(L.get_center()) - Vector2(MapLand.LAND, MapLand.LAND) * 0.5).length() < 0.01)
+	T.check("minimap: its middle the middle of the land", (Hud.minimap_at(L.get_center()) - Vector2(U.size, U.size) * 0.5).length() < 0.01)
 	T.check("minimap: nothing beside it", Hud.minimap_at(L.position - Vector2(3, 3)) == Vector2.INF)

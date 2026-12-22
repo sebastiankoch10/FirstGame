@@ -50,7 +50,7 @@ var hall := {"mini": false, "mini_t": -1.0, "boss_t": -1.0}
 
 func step(sim) -> void:
 	if on and test.is_empty():
-		while next_slot < SLOTS.size() and sim.time >= SLOTS[next_slot]:
+		while not sim.mev.arena_up() and next_slot < SLOTS.size() and sim.time >= SLOTS[next_slot]:
 			var slot := next_slot
 			next_slot += 1
 			var key: String = main_order[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2]
@@ -660,7 +660,7 @@ func _die(sim, b: Dictionary, i: int) -> void:
 	var at := (b["def"] as BossDef).reward_at(sim, b)
 	sim.pickups.place(sim, "chest", at.x, at.y, true)
 	sim.gear.boss_drop(sim, b["main"] and int(b["slot"]) == 5, b["main"], Vector2(b["x"], b["y"]))   # equipment_boss_drop
-	sim.elements.drop(sim, sim.elements.roll())
+	sim.elements.drop(sim, sim.elements.roll(), b.get("arena", false))   # the guardian of an arena: a choice of three
 	sim.progress.boss_burst(sim, b["x"], b["y"], String(b["key"]), b["main"])   # element_boss_burst
 	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
 

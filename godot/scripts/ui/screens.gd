@@ -342,9 +342,9 @@ func _input(ev: InputEvent) -> void:
 		# a click on the minimap is for the map (hud_minimap_step): left sets a mark, right removes the one under it
 		var w := Hud.minimap_at(get_local_mouse_position())
 		if w != Vector2.INF:
-			var k := Hud.MAP_LAND.size.x / MapLand.LAND
+			var k := Hud.MAP_LAND.size.x / U.size
 			if ev.button_index == MOUSE_BUTTON_LEFT:
-				sim.markers.add(w.x, w.y, MapLand.LAND, Time.get_ticks_msec())
+				sim.markers.add(w.x, w.y, U.size, Time.get_ticks_msec())
 				audio.play("ui_click", 0.7)
 				mouse_guard = true     # she does not walk to the corner
 			elif sim.markers.remove_near(w.x, w.y, 12.0 / k, 10.0 / k):
@@ -442,7 +442,10 @@ func _draw() -> void:
 			"element":
 				_element()
 			"choice":
-				_choice(a)
+				if sim.progress.choice_source == "element":
+					_element_choice(a)
+				else:
+					_choice(a)
 			"life":
 				_life()
 			"end":
@@ -480,6 +483,65 @@ func _choice(a: float) -> void:
 		_card(r, cards[i], i == sel, i)
 	if draw_on:
 		_button(Rect2(W * 0.5 - 150, y0 + CARD_H + 16.0, 300, 42), "NEU WUERFELN  %d" % P.reroll_left, "reroll", false)
+
+## The choice of an element orb from an event of the map (echoice_draw, concept C of K75): three dark cards, the
+## chosen one lifted with an amber edge, the glow of its element behind its stone, its name, a band in its colour and
+## its key; the hints below. A click on a card, 1-3, left/right and Enter take one (the keys of every choice).
+func _element_choice(a: float) -> void:
+	var cards: Array = sim.progress.choice
+	var n := cards.size()
+	var cw := 270.0
+	var ch := 300.0
+	var gap := 36.0
+	var x0 := roundf((W - (n * cw + (n - 1) * gap)) * 0.5)
+	var y0 := roundf(H * 0.5 - ch * 0.5) + (1.0 - a) * 30.0
+	Ui.text(self, Ui.serif_b(), W * 0.5, y0 - 84.0, "ELEMENTKUGEL WAEHLEN", 39, Ui.TEXT, 1, 0.9)
+	Ui.text(self, Ui.sans(), W * 0.5, y0 - 45.0, "Die gewaehlte Kugel fuellt das Behaeltnis ihres Elements.", 20, Ui.TEXT2, 1, 0.7)
+	var mouse := get_local_mouse_position()
+	for i in n:
+		var r := Rect2(x0 + i * (cw + gap), y0, cw, ch)
+		if r.has_point(mouse) and sel != i:
+			sel = i
+			audio.play("ui_hover", 0.4)
+		var on := i == sel
+		var el: int = cards[i]["el"]
+		var ec := Ui.element_col(el)
+		var q := Rect2(r.position + Vector2(0, -9.0 if on else 0.0), r.size)
+		draw_rect(Rect2(q.position + Vector2(6, 14), q.size), Color(0, 0, 0, 0.5 if on else 0.32))
+		Ui.panel(self, q, Color("161B25") if on else Ui.CARD, Ui.ACCENT if on else Color(1, 1, 1, 0.08), 1.0 if on else 0.0)
+		var cx := q.get_center().x
+		draw_circle(Vector2(cx, q.position.y + 108.0), 75.0 if on else 63.0, Color(ec, 0.22 if on else 0.12))
+		Ui.element_gem(self, cx, q.position.y + (99.0 if on else 108.0), 51.0 if on else 45.0, el)
+		Ui.text(self, Ui.serif_b(), cx, q.position.y + 192.0, String(cards[i]["title"]).to_upper(), 26, Ui.TEXT if on else Ui.TEXT2, 1, 0.8)
+		draw_rect(Rect2(cx - 39.0, q.end.y - 81.0, 78.0, 4.5), Color(ec, 1.0 if on else 0.6))
+		_keycap(cx, q.end.y - 42.0, str(i + 1), 1.0 if on else 0.7)
+		buttons.append({"rect": q, "id": "card%d" % i})
+	var hints := [[["1", "2", "3"], "Direkt nehmen"], [["<", ">"], "Wechseln"], [["Enter"], "Nehmen"]]
+	var tw := 0.0
+	for h in hints:
+		tw += _hint_w(h) + 42.0
+	var hx := W * 0.5 - (tw - 42.0) * 0.5
+	for h in hints:
+		var x := hx
+		for k in h[0]:
+			x += _keycap(x, y0 + ch + 45.0, k, 1.0, 0) + 6.0
+		Ui.text(self, Ui.sans(), x + 6.0, y0 + ch + 45.0, h[1], 18, Ui.TEXT2, 0, 0.6)
+		hx += _hint_w(h) + 42.0
+
+## A key on a small cap with its middle (align 1) or its left edge (0) at x; returns its width.
+func _keycap(x: float, y: float, label: String, a: float, align: int = 1) -> float:
+	var w := maxf(30.0, Ui.text_w(Ui.cond_b(), label, 17) + 18.0)
+	var r := Rect2(roundf(x - (w * 0.5 if align == 1 else 0.0)), roundf(y - 15.0), w, 30.0)
+	draw_rect(r, Color(0.08, 0.07, 0.09, 0.95 * a))
+	draw_rect(r, Color(Ui.GOLD_LO, a), false, 1.5)
+	Ui.text(self, Ui.cond_b(), r.get_center().x, y, label, 17, Color(Ui.TEXT, a), 1, 0.5)
+	return w
+
+func _hint_w(h: Array) -> float:
+	var w := 0.0
+	for k in h[0]:
+		w += maxf(30.0, Ui.text_w(Ui.cond_b(), k, 17) + 18.0) + 6.0
+	return w + 6.0 + Ui.text_w(Ui.sans(), h[1], 18)
 
 func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if on else Ui.GOLD_LO, 1.0 if on else 0.0)

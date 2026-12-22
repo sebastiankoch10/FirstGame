@@ -19,6 +19,7 @@ const START_GAP := 700.0
 const GAP := 420.0
 const REGIONS := Vector2i(4, 3)
 const KINDS := [["chest", 2], ["ruin", 2], ["guard", 2], ["altar", 2], ["spring", 1], ["shrine", 1], ["camp", 2]]
+const GEN_KINDS := [["chest", 3], ["ruin", 2], ["guard", 3], ["altar", 2], ["spring", 2], ["shrine", 2], ["camp", 2]]   # gen_counts: a generated map is larger
 const EXPLORE := ["ruin", "altar", "spring", "shrine", "camp"]
 const SPOT_PAD := 100.0           # a place keeps this far from walls and pillars
 const HALL_PAD := 200.0           # and this far from the boss place
@@ -54,6 +55,7 @@ const GOAL_COL := Color8(150, 226, 150)
 var on := false
 var clock := 0                    # a real game: the clock joins the seed (run_progress_reset: current_time, get_timer)
 var rng := 1
+var seeded := false               # the generator starts once a run (run_progress_reset); a new stage goes on with it
 var placed := false
 var list: Array = []              # {kind, x, y, found, done, t, ref, site}: ref the id of its chest (Pickups) or guardian (Horde)
 var goals: Array = []             # {id, text, target, progress, done, base}
@@ -81,13 +83,18 @@ func spot_free(sim, x: float, y: float) -> bool:
 ## and from each other; a full region lets its place move anywhere.
 func place(sim) -> void:
 	placed = true
-	rng = (sim.run_seed * 7919 + clock) % 2147483646 + 1
+	if not seeded:
+		rng = seed_of(sim)
+		seeded = true
 	list.clear()
-	var size := U.WORLD_HALF * 2.0
+	var size := U.size
 	cols = int(ceilf(size / CELL))
 	rows = cols
 	explored.resize(cols * rows)
 	explored.fill(0)
+	if sim.gen_on:
+		_place_gen(sim)
+		return
 	var kinds: Array = []
 	for k in KINDS:
 		for n in int(k[1]):
@@ -124,6 +131,28 @@ func place(sim) -> void:
 	_sites(sim)
 	_pick_goals(sim)
 
+## The seed of the run (run_progress().seed): the generated maps are made from it too.
+func seed_of(sim) -> int:
+	return (sim.run_seed * 7919 + clock) % 2147483646 + 1
+
+## A generated map offers its clearings (run_progress_place_gen): more of each kind, the kinds shuffled with the run's
+## own generator, one on each clearing.
+func _place_gen(sim) -> void:
+	var S: Array = sim.map.data["gen"]["sites"]
+	var kinds: Array = []
+	for k in GEN_KINDS:
+		for n in int(k[1]):
+			kinds.append(k[0])
+	for k in range(kinds.size() - 1, 0, -1):
+		var j := int(_rand() * (k + 1))
+		var tk: String = kinds[k]
+		kinds[k] = kinds[j]
+		kinds[j] = tk
+	for k in mini(kinds.size(), S.size()):
+		list.append({"kind": kinds[k], "x": float(S[k][0]), "y": float(S[k][1]), "found": false, "done": false, "t": 0.0, "ref": 0, "site": ""})
+	_sites(sim)
+	_pick_goals(sim)
+
 ## The pieces of the kit at the places of their kind (run_progress_w3_sites): their islands block feet from the start,
 ## as there (the picture stands the pieces, WorldView).
 func _sites(sim) -> void:
@@ -153,6 +182,10 @@ func _pick_goals(sim) -> void:
 		{"id": "explore", "text": "Erkunde vier Orte (Ruine, Altar, Quelle, Schrein, Lager).", "target": 4},
 		{"id": "kills", "text": "Besiege %d Monster." % KILL_GOAL, "target": KILL_GOAL},
 		{"id": "particles", "text": "Sammle %d Elementarpartikel." % PARTICLE_GOAL, "target": PARTICLE_GOAL}]
+	if sim.mev.has("arena"):                       # on a generated map they are the tasks of the stage
+		pool.append({"id": "arena", "text": "Bezwinge eine Arena.", "target": 1})
+	if sim.mev.has("wave"):
+		pool.append({"id": "wave", "text": "Halte einen Wellenkreis.", "target": 1})
 	goals.clear()
 	while goals.size() < GOALS and pool.size() > 0:
 		var i := mini(pool.size() - 1, int(_rand() * pool.size()))
@@ -169,6 +202,8 @@ func goal_value(sim, id: String) -> int:
 			return sim.kills
 		"particles":
 			return int(sim.bank.run_total())
+		"arena", "wave":
+			return sim.mev.done(id)
 		"explore":
 			var n := 0
 			for o in list:

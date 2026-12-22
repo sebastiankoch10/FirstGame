@@ -579,6 +579,13 @@ def import_world(key="schrein", name="stage"):
         BK.CO.ORIGIN = 0.0
         conv, _ = BK.CO.convert(folder / f"{pname}.obj")
         sites[BK.SITE_KIND[k]] = {"p": part, "light": light, "islands": BK.islands(conv)}
+    # every piece of the kit, for the generated maps of a run (package 5 part 5, w3g_world: they set pieces by name):
+    # the parts of the whole placement, and their size, lights and the radius that blocks feet as the GameMaker kit
+    # gives them (datafiles/world3d/<key>/kit.json, world units; marks [light kind, flame or -1, x, y, height])
+    for t in place["teile"]:
+        take(t["teil"])
+    gm_kit = json.loads((ROOT / "datafiles" / "world3d" / key / "kit.json").read_text(encoding="utf-8"))
+    kit = {pc["name"]: {"size": pc["size"], "solid": pc["solid"], "marks": pc["marks"]} for pc in gm_kit["pieces"] if pc["name"] in used}
     blocks = []
     for e in plan["elemente"]:
         if not e.get("blockiert"):
@@ -602,7 +609,7 @@ def import_world(key="schrein", name="stage"):
             "play": list(play), "gates": gates, "gate_info": plan["tore"],
             "water": plan["wasser"]["tiefe"], "hall": hall["rechteck"], "hall_height": hall["bodenhoehe"],
             "boss": hall["boss"], "miniboss": hall["miniboss"], "start": place["start"], "parts": parts, "lights": lights, "blocks": blocks,
-            "closures": closures, "sites": sites, "alpha": alpha,
+            "closures": closures, "sites": sites, "alpha": alpha, "kit": kit,
             "holes": [h["rechteck"] for h in place.get("bodenoeffnungen", [])],
             "rooms": [r["rechteck"] for r in plan.get("raeume", [])],
             "spawns": [z["rechteck"] for z in plan.get("spawnzonen", [])],
@@ -621,7 +628,7 @@ def import_world(key="schrein", name="stage"):
         data["ground"] = ground
     (out / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
     print(f"world: {key}: {len(parts)} placements of {len(used)} parts, {len(lights)} lights, {len(blocks)} blocks, "
-          f"{len(closures)} closures, {len(sites)} site pieces, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")
+          f"{len(closures)} closures, {len(sites)} site pieces, {len(kit)} kit pieces, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")
 
 
 def import_sfx():

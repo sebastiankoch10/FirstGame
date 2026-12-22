@@ -99,8 +99,9 @@ func step(sim) -> void:
 		if sim.time < Sim.RUN_SECONDS and not sim.bosses.covers_slot(slot):     # a boss of that slot drops its own
 			drop(sim, roll())
 
-## An orb falls beside her: in front of her where the ground is free, else to a side.
-func drop(sim, el: int) -> void:
+## An orb falls beside her: in front of her where the ground is free, else to a side. choice: picking it up opens the
+## choice of three elements (element_orb_drop with _choice: the events of a generated map, MapEvents).
+func drop(sim, el: int, choice: bool = false) -> void:
 	var hero: Hero = sim.hero
 	var px := hero.x
 	var py := hero.y + 30.0
@@ -112,7 +113,26 @@ func drop(sim, el: int) -> void:
 			px = qx
 			py = qy
 			break
-	sim.pickups.place(sim, "orb", px, py, true, {"el": el})
+	drop_at(sim, px, py, el, choice)
+
+## An orb at a given place (the middle of a wave circle).
+func drop_at(sim, x: float, y: float, el: int, choice: bool = false) -> void:
+	sim.pickups.place(sim, "orb", x, y, true, {"el": el, "choice": true} if choice else {"el": el})
+
+## The three elements of a choice (element_choice_open): the orb's own first, two others of the seven drawn with the
+## generator of the elements.
+func choice_of(first: int) -> Array:
+	var pool: Array = []
+	for i in COUNT:
+		if i != first:
+			pool.append(i)
+	var els: Array = [clampi(first, 0, COUNT - 1)]
+	while els.size() < 3 and not pool.is_empty():
+		rng = (rng * 16807) % RNG_MOD
+		var k := mini(pool.size() - 1, int(floorf(float(rng) / RNG_MOD * pool.size())))
+		els.append(pool[k])
+		pool.remove_at(k)
+	return els
 
 ## Numbers that change with every difference (two runs with the same seed must agree).
 func state() -> Array:

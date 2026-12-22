@@ -11,6 +11,7 @@ const NEAR := 170.0               # HC_NEAR: closer than this the name and the a
 const GUI := 1.5                  # sizes of the marks were set on the 1280 x 720 interface of the template
 const PLACE_COL := Color8(0xb8, 0xe0, 0xa0)
 const RING_COL := Color8(198, 226, 240)
+const PORTAL_HINT_COL := Color("b48cff")
 const GUARD_TOP := 170.0           # the life bar of a guardian: 164 art pixels tall (figur.json standhoehe_px), and a gap
 const SIGN_H := 178.0             # the sign floats this many art pixels over the feet of a resting guardian (sign_y)
 
@@ -19,6 +20,8 @@ var cam: Camera3D
 var numbers: Array = []           # {id, x, y, top, amount, t, age, kind}
 var time := 0.0
 var show_numbers := true
+
+var hud: Hud                      # where its messages end (a cast bar high on the screen stays below them)
 
 func setup(s: Sim, camera: Camera3D) -> void:
 	sim = s
@@ -71,7 +74,7 @@ func _cast_bars() -> void:
 		var p := _screen(b["x"], b["y"], def.height + 34.0 + float(b["lift"]))
 		var q := clampf(float(b["cast_t"]) / maxf(0.05, float(b["cast_len"])), 0.0, 1.0)
 		var w := maxf(220.0, Ui.text_w(Ui.cond_b(), b["cast"], 24) + 60.0)
-		p.y = maxf(p.y, 190.0)
+		p.y = maxf(p.y, maxf(190.0, hud.messages_end if hud != null else 0.0))   # under the messages of the HUD
 		var r := Rect2(roundf(p.x - w * 0.5), roundf(p.y), w, 6)
 		Ui.fade_h(self, Rect2(r.position.x - 30, r.position.y - 34, w + 60, 46), Color(0.03, 0.02, 0.03, 0.62))
 		Ui.text(self, Ui.cond_b(), p.x, r.position.y - 14, b["cast"], 24, Color("FFB38A"), 1, 0.9)
@@ -105,8 +108,12 @@ func _bodies() -> void:
 ## leaves the safe part of the screen, the word BOSS a little behind its tip; nothing while the goal is on screen.
 func _goal_arrow() -> void:
 	var g := sim.course.goal(sim)
-	if g == Vector2.INF:
-		return
+	if g != Vector2.INF:
+		_edge_arrow(g, Course.ARROW_COL, "BOSS")
+
+## An arrow at the edge of the screen toward the goal g with its word a little behind the tip (hc_goal_arrow); true
+## while the goal is on screen (no arrow then).
+func _edge_arrow(g: Vector2, col: Color, word: String) -> bool:
 	var vs := get_viewport_rect().size
 	var top := 196.0 if not sim.bosses.lead().is_empty() else 120.0
 	var S := Rect2(34.0, top, vs.x - 74.0, vs.y - 200.0 - top)
@@ -114,19 +121,42 @@ func _goal_arrow() -> void:
 	var behind := cam.is_position_behind(g3)
 	var q := cam.unproject_position(g3)
 	if not behind and S.has_point(q) and not Hud.MAP_HOLE.has_point(q):
-		return
+		return true
 	var h := _screen(sim.hero.x, sim.hero.y, 0.0)
 	var p := Vector2(clampf(h.x, S.position.x + 1.0, S.end.x - 1.0), clampf(h.y, S.position.y + 1.0, S.end.y - 1.0))
 	var d := (q - p).normalized() if not behind else Vector2(g.x - sim.hero.x, g.y - sim.hero.y).normalized()
 	if d == Vector2.ZERO:
-		return
+		return false
 	var tip := p + d * _edge(p, d, S, Hud.MAP_HOLE)
 	var a := 0.85 + 0.15 * sin(time * 1000.0 / 220.0)
-	_arrow(tip, d, Course.ARROW_COL, a)
+	_arrow(tip, d, col, a)
 	var w := tip - d * 64.0
-	var ww := Ui.text_w(Ui.serif_b(), "BOSS", 20)
+	var ww := Ui.text_w(Ui.serif_b(), word, 20)
 	Ui.fade_h(self, Rect2(w.x - ww * 0.5 - 22.0, w.y - 14.0, ww + 44.0, 28.0), Color(0.02, 0.015, 0.03, 0.6 * a), 0.3)
-	Ui.text(self, Ui.serif_b(), w.x, w.y, "BOSS", 20, Color(Course.ARROW_COL, a), 1, 0.9)
+	Ui.text(self, Ui.serif_b(), w.x, w.y, word, 20, Color(col, a), 1, 0.9)
+	return false
+
+## The way down while it is open (mev_portal_hint_draw): out of view an arrow in its violet at the edge of the screen
+## with ABSTIEG behind it; in view its glow and its name on a plate before the arch, and while she stands in it a ring
+## at her feet that fills over the time to the next stage.
+func _portal_hint() -> void:
+	var M := sim.mev
+	if not M.on or not M.portal_open or M.portal.is_empty():
+		return
+	var P := Vector2(M.portal["x"], M.portal["y"])
+	if not _edge_arrow(P, PORTAL_HINT_COL, "ABSTIEG"):
+		return
+	var g3 := U.to3(P.x, P.y, sim.map.floor_h(P.x, P.y))
+	if cam.is_position_behind(g3):
+		return
+	var q := cam.unproject_position(g3)
+	_glow(q, PORTAL_HINT_COL)
+	_plate(q, "WEG NACH UNTEN", "hineintreten", PORTAL_HINT_COL, U.pdist(sim.hero.x, sim.hero.y, P.x, P.y) < NEAR)
+	var f := clampf(M.portal_t / MapEvents.PORTAL_SECONDS, 0.0, 1.0)
+	if f > 0.0:
+		var c := _screen(sim.hero.x, sim.hero.y, 0.0)
+		draw_arc(c, 24.0 * GUI, 0.0, TAU, 40, Color(0, 0, 0, 0.45), 3.0 * GUI, true)
+		draw_arc(c, 24.0 * GUI, -PI * 0.5, -PI * 0.5 + TAU * f, 40, PORTAL_HINT_COL, 3.0 * GUI, true)
 
 ## The arrow at the edge of the screen with its tip at tip, pointing along d (spr_uk_way of the K75 kit).
 func _arrow(tip: Vector2, d: Vector2, col: Color, a: float) -> void:
@@ -233,27 +263,35 @@ func _marks() -> void:
 		if not S.has_point(q):
 			continue
 		var col: Color = m[2]
-		var pu := 0.5 + 0.5 * sin(time * 1000.0 / 260.0 + q.x * 0.01)
+		_glow(q, col)
 		var c := q + Vector2(0, -3)
-		draw_arc(c, (15.0 + 3.0 * pu) * GUI, 0.0, TAU, 40, Color(col, 0.35 + 0.35 * pu), 3.0 * GUI, true)
-		draw_arc(c, (24.0 + 5.0 * pu) * GUI, 0.0, TAU, 48, Color(col, 0.12 + 0.12 * pu), 2.0 * GUI, true)
 		var prog: float = m[5]
 		if prog > 0.0:
 			draw_arc(c, 15.0 * GUI, 0.0, TAU, 40, Color(0, 0, 0, 0.45), 3.0 * GUI, true)
 			draw_arc(c, 15.0 * GUI, -PI * 0.5, -PI * 0.5 + TAU * clampf(prog, 0.0, 1.0), 40, col, 3.0 * GUI, true)
 		if U.pdist(hero.x, hero.y, m[0], m[1]) < NEAR:
-			var nm: String = m[3]
-			var act: String = m[4]
-			var w := maxf(Ui.text_w(Ui.serif_b(), nm, 20), Ui.text_w(Ui.sans(), act, 16)) + 42.0
-			var top := q.y + 18.0             # under the mark, and under her feet when she stands on the place
-			var hf := U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y))
-			if not cam.is_position_behind(hf):
-				top = maxf(top, cam.unproject_position(hf).y + 30.0)
-			var r := Rect2(roundf(q.x - w * 0.5), roundf(top), w, 63.0)
-			draw_rect(r, Color(Color8(0x10, 0x0c, 0x16), 0.82))
-			draw_rect(r, Color(col, 0.55), false, 1.5)
-			Ui.text(self, Ui.serif_b(), q.x, r.position.y + 20.0, nm, 20, col, 1, 0.8)
-			Ui.text(self, Ui.sans(), q.x, r.position.y + 45.0, act, 16, Color8(0xe9, 0xdc, 0xc0), 1, 0.8)
+			_plate(q, m[3], m[4], col, true)
+
+## The soft ring of a usable thing at q (hc_glow): two rings breathing in its colour.
+func _glow(q: Vector2, col: Color) -> void:
+	var pu := 0.5 + 0.5 * sin(time * 1000.0 / 260.0 + q.x * 0.01)
+	var c := q + Vector2(0, -3)
+	draw_arc(c, (15.0 + 3.0 * pu) * GUI, 0.0, TAU, 40, Color(col, 0.35 + 0.35 * pu), 3.0 * GUI, true)
+	draw_arc(c, (24.0 + 5.0 * pu) * GUI, 0.0, TAU, 48, Color(col, 0.12 + 0.12 * pu), 2.0 * GUI, true)
+
+## Its name and what to do on a dark plate under q, and under her feet when she is near it (hc_plate).
+func _plate(q: Vector2, nm: String, act: String, col: Color, near: bool) -> void:
+	var hero := sim.hero
+	var w := maxf(Ui.text_w(Ui.serif_b(), nm, 20), Ui.text_w(Ui.sans(), act, 16)) + 42.0
+	var top := q.y + 18.0
+	var hf := U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y))
+	if near and not cam.is_position_behind(hf):
+		top = maxf(top, cam.unproject_position(hf).y + 30.0)
+	var r := Rect2(roundf(q.x - w * 0.5), roundf(top), w, 63.0)
+	draw_rect(r, Color(Color8(0x10, 0x0c, 0x16), 0.82))
+	draw_rect(r, Color(col, 0.55), false, 1.5)
+	Ui.text(self, Ui.serif_b(), q.x, r.position.y + 20.0, nm, 20, col, 1, 0.8)
+	Ui.text(self, Ui.sans(), q.x, r.position.y + 45.0, act, 16, Color8(0xe9, 0xdc, 0xc0), 1, 0.8)
 
 ## The sign over a resting guardian (guardian_sign_draw): six pictures in a slow beat, it floats while it rests and
 ## fades while it rises.
@@ -327,6 +365,7 @@ func _draw() -> void:
 		_signs()
 		_markers()
 		_goal_arrow()
+		_portal_hint()
 	if not show_numbers:
 		return
 	for m in numbers:

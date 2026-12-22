@@ -147,7 +147,7 @@ func step(sim) -> void:
 		age[i] += dt
 		if reach[i] < INF:
 			reach[i] -= U.pdist(ox, oy, x[i], y[i])
-		var remove := reach[i] <= 0.0 or age[i] >= life[i] or x[i] < 0.0 or y[i] < 0.0 or x[i] > U.WORLD_HALF * 2.0 or y[i] > U.WORLD_HALF * 2.0
+		var remove := reach[i] <= 0.0 or age[i] >= life[i] or x[i] < 0.0 or y[i] < 0.0 or x[i] > U.size or y[i] > U.size
 		var man := absf(x[i] - cx) + absf(y[i] - (cy - jh))
 		if man < 170.0:
 			closest = maxf(closest, 1.0 - man / 170.0)

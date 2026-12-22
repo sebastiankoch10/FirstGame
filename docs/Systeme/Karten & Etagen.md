@@ -1,6 +1,6 @@
 ---
 tags: [system, welt3d, karten, ereignisse]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Karten & Etagen
 
@@ -8,6 +8,7 @@ updated: 2026-12-19
 Erzeugte Karten der 3D-Welten (Auftrag K73 des Nutzers vom 17.12.2026, Mechanik nach den Karten von Path of Exile): Jeder Lauf setzt seine Karte aus den Bausatzteilen von Codex zusammen, in allen vier Welten, mit etwa dreimal der Fläche eines Grundrisses und mit Laufwegen. Auf der Karte liegen Ereignisse (Arenen, Wellenkreise) und der Weg zur nächsten Etage. Soll: [[Roadmap & Vertical Slice]] K73, [[Kampf & Begegnungen]]. Grundrisse und Darstellung: [[Welt 3D]].
 
 ## Stand (18.12.2026)
+- **Godot-Fassung (22.12.2026, K81 Paket 5 Teil 5, nicht abgenommen):** übertragen nach `godot/scripts/sim/map_gen.gd` (`MapGen`) und `map_events.gd` (`MapEvents`), Zahlen und Zufallsfolge unverändert; im Spiel und in Aufnahmen ist jede Karte erzeugt, der Boss-Test und `nogen` behalten den Grundriss. Stand und Abweichungen: [[Godot-Fassung]]. Nicht übertragen: das Fortsetzen eines Laufs (Paket 6), Marken über ruhenden Ereignissen (`hud_cues`).
 - **Im Spiel:** Im echten Spiel und in „Run ab Minute X“ ist jede Karte erzeugt. Tests, Bosstests, Testraum und Szenen behalten die festen Grundrisse, außer ein Test setzt `global.w3g_force`.
 - **Aufbau einer Karte** (`scripts/w3_gen`, Präfix `w3g_`): 3 × 3 Zonen zu 2304 Einheiten, also 6912 × 6912 (der Raum `RoomWorld3D` hat diese Größe; ein Grundriss belegt davon 4096 × 4096, `w3_size`).
   - Die Zonen bilden ein Labyrinth: ein zufälliger Spannbaum ab der Startzone in der unteren Reihe, dazu zwei Verbindungen mehr (Schleifen). Jede Verbindung ist eine Öffnung in der Wand zwischen zwei Zonen (380 breit) mit einem Rahmen aus dem Bausatz.

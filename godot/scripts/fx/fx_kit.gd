@@ -191,17 +191,29 @@ func _build_washes() -> void:
 		add_child(n)
 		washes.append({"n": n, "t": 0.0, "dur": 0.0, "r0": 0.0, "width": 0.3, "veil": 0.2, "hold": 0.0, "live": false})
 
-## Sparks and chips skip on the floors of court and hall.
+var _floors: Array = []
+
+## Sparks and chips skip on the floors of court and hall (built anew for the map of the next stage).
 func _build_floor_colliders() -> void:
+	for n in _floors:
+		(n as Node).queue_free()
+	_floors = []
 	var r: Array = sim.map.data["rect"]
-	var hall: Array = sim.map.data["hall"]
-	var hh: float = sim.map.data["hall_height"]
+	var hall: Array = sim.map.data.get("hall", [])
+	var hh: float = sim.map.data.get("hall_height", 0.0)
 	for box in [[r, 0.0], [hall, hh]]:
 		var rect: Array = box[0]
+		if rect.size() < 4:
+			continue
 		var c := GPUParticlesCollisionBox3D.new()
 		c.size = Vector3(rect[2] - rect[0], 2.0, rect[3] - rect[1])
 		c.position = Vector3((rect[0] + rect[2]) * 0.5, float(box[1]) - 1.0, -(rect[1] + rect[3]) * 0.5)
 		add_child(c)
+		_floors.append(c)
+
+## The level is a new map (the way down of a generated map).
+func stage_changed() -> void:
+	_build_floor_colliders()
 
 static func ramp(stops: Array) -> GradientTexture1D:
 	var g := Gradient.new()
