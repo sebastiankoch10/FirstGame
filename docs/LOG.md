@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81: Pause, „Elemente und Reaktionen“ nur mit aktiven Zaubern
+- `godot/scripts/ui/pause_menu.gd` (`owned`, `reaction_rows`, `line_at`, `_element_window`): Kreis und Linien nur aus aktiven Zaubern, Waffe nur mit goldenem Ring und eigenem Abschnitt, Passive entfallen, Zeilen rücken bei Bedarf zusammen; `godot/tests/pause_tests.gd` mit zehn neuen Prüfungen.
+- Godot-Tests 1800 PASS, 0 FAIL; Doku PASS; `visual-qa` (fünf Bilder, mit und ohne Waffenelement) viermal PASS, Schrift der Waffenreaktionen danach einen Punkt größer; GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81: Alle 123 Symbole der Fähigkeiten neu
 - Stil A „Leuchtlinien“ (Nutzer), ein eigenes Motiv je Fähigkeit, passive im Ring: neues Werkzeug `tests/tools/godot/icons/` (`build_icons.py`, `parts.py`, `motifs_active.py`, `motifs_passive.py`), Bilder `godot/assets/ui/icon_ab_*.png`; die 120 Formsymbole `icon_form_*` entfernt.
 - `Ui.ability_icon(id)` statt Form und Element (`ui.gd`, `hud.gd`, `screens.gd`, `pause_menu.gd`, `buffs.gd`, `damage_meter.gd`, `test_room_ui.gd`), weiches Verkleinern; `import_assets.py` ohne Formsymbole; ein neuer Test.
@@ -141,8 +145,3 @@ updated: 2026-12-22
 - Geändert: `hero.gd`, `sim.gd` (`refresh_stats`), `ability_data.gd`, `forms/form.gd` (`tune`), `form_kette.gd`, `fields.gd`, `abilities.gd`, `reactions.gd`, `heavy.gd`, `arcane.gd`, `bosses.gd`, `main.gd` (Aufbewahrung je Klasse, F9, `loot=`, `drops=`, `gear_at=`), `screens.gd`, `hud.gd`, `fx.gd`, `world_view.gd`, `run_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, AGENTS (keine Halte mehr).
 - Modellregel des Nutzers (21.12. abends): alles auf Opus 5.5, kein Fable-Test, keine STOPP-Zeile, kein Halt; Fragen in Bugs & Ideen und HANDOFF.
 - Godot-Tests 1252 PASS, 0 FAIL, Import PASS; `visual-qa` gelaufen, nachgebessert (Säule nach Seltenheit, Blitz halb so stark); GameMaker-Suiten NOT RUN.
-
-### 2026-12-21 · Claude · K81 Paket 4 Teil 1: Arkanistin mit Fuchs
-- Neu: `godot/scripts/sim/arcane.gd` (neun Zauber nach `class_weapon_auto_step` und `class_effects_step` der Vorlage, Folge, Freischalten nach Stufe 5/10 bis zum Talentnetz), `fox.gd` (Fuchs nur im Bild), `godot/scripts/view/figure_pages.gd` (Figur auf mehreren Atlanten), `godot/tests/mage_tests.gd`; Figuren `arcanist_a`–`_f`, `fox_a`, `fox_b` (BPTC) und Klänge `w_mage_*`.
-- Geändert: `hero.gd` (Klassen), `sim.gd` (`set_class`), `heavy.gd`, `horde.gd` (Taumeln nur beim Schluss einer Folge), `main.gd` (`class=mage`), `world_view.gd`, `figure_batch.gd`, `figure_ghost.gdshader` (Linie gleich breit), `fx.gd`, `fx_abilities.gd`, `hud.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
-- Godot-Tests 1183 PASS, 0 FAIL, Import PASS; `visual-qa` gelaufen (Rest in [[Bugs & Ideen]] „K81 Godot, Arkanistin“); GameMaker-Suiten NOT RUN.

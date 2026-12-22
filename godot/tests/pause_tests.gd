@@ -15,6 +15,7 @@ func run_all(runner) -> void:
 	test_keys()
 	test_layout()
 	test_spells()
+	test_reactions()
 	test_options()
 	test_cheats()
 	test_number()
@@ -151,7 +152,7 @@ func test_spells() -> void:
 	var filled: bool = rows[0]["f"] != null and rows[0]["group"] == 0 and rows[3]["group"] == 1
 	var O := P.owned()
 	var els: Array = []
-	for f in s.abilities.active + s.abilities.passive:
+	for f in s.abilities.active:
 		if f.el >= 0 and not els.has(f.el):
 			els.append(f.el)
 	var right := true
@@ -159,16 +160,101 @@ func test_spells() -> void:
 		for b in range(a + 1, ElementBank.COUNT):
 			var want := els.has(a) and els.has(b) and not Reactions.pair(a, b).is_empty()
 			right = right and (O["pairs"].has([a, b]) == want)
-	T.check("pause: six places, three active and three passive; the reactions she can set off are the pairs of her abilities' elements (rx_owned)",
+	T.check("pause: six places, three active and three passive; the reactions of the circle are the pairs of her active abilities' elements",
 		empty and none.is_empty() and filled and right and not O["pairs"].is_empty(), str(O["pairs"]))
 	var E := P.element_geo()
 	var spread := true
 	for i in ElementBank.COUNT:
 		for j in range(i + 1, ElementBank.COUNT):
 			spread = spread and P.element_pos(E, i).distance_to(P.element_pos(E, j)) > 60.0
-	var mid: Vector2 = (P.element_pos(E, 0) + P.element_pos(E, 1)) * 0.5
+	var q0: Array = O["pairs"][0]
+	var mid: Vector2 = (P.element_pos(E, q0[0]) + P.element_pos(E, q0[1])) * 0.5
 	var line := P.line_at(E, O, mid)
-	T.check("pause: the seven elements stand apart on their circle, the pointer on a line finds its pair", spread and line == [0, 1], str(line))
+	T.check("pause: the seven elements stand apart on their circle, the pointer on a line finds its pair", spread and line == q0, str(line))
+	P.icons.free()
+	P.free()
+
+## The panel "Elemente und Reaktionen" (user 22.12.2026): only her active abilities light up and are joined; her weapon has
+## its ring and a list of its own; passive abilities do not appear; nothing twice, nothing outside the panel.
+func test_reactions() -> void:
+	var P := PauseMenu.new()
+	var on := func(list: Array) -> Array: return range(ElementBank.COUNT).filter(func(i): return list[i])
+	# Feuerball and Hagelschlag active; Windspiel and Lebensschild passive
+	var s := Sim.new(Campaign.DEFAULT, 1)
+	P.sim = s
+	s.abilities.start_with(s, "101:1,651:1,703:1,303:1", 1)
+	var O := P.owned()
+	T.check("reactions: only the elements of the active abilities light up, a passive one appears nowhere", s.abilities.passive.size() == 2 and on.call(O["spell"]) == [0, 1]
+		and O["pairs"] == [[0, 1]] and on.call(O["weapon"]) == [] and O["wpairs"] == [], str(O))
+	# her first hits carry Dunkelheit (no active ability has it), then Feuer (Feuerball has it too)
+	s.talents.preset(s, 4)
+	var g: String = s.talents.group_id("core")
+	for el in [6, 0]:
+		s.bank.owned[ElementBank.key(g, el)] = true
+	s.bank.active[g] = 6
+	O = P.owned()
+	T.check("reactions: the element of her weapon has its ring, but neither light nor a line", O["spell"][6] == false and O["weapon"][6] and O["pairs"] == [[0, 1]] and O["wpairs"] == [[6, 0], [6, 1]], str(O))
+	var E := P.element_geo()
+	var mid: Vector2 = (P.element_pos(E, 6) + P.element_pos(E, 0)) * 0.5
+	T.check("reactions: the pointer finds no line at her weapon's element", P.line_at(E, O, mid) == [])
+	var kinds := P.reaction_rows(O, 0.0, 520.0, 0.0, 400.0).map(func(r): return r["kind"])
+	T.check("reactions: first those of the active abilities, below them those with her weapon", kinds == ["pair", "head", "weapon", "weapon"], str(kinds))
+	s.bank.active[g] = 0
+	O = P.owned()
+	T.check("reactions: a weapon with Feuer beside the Feuerball: lit and ringed, no reaction twice", O["spell"][0] and O["weapon"][0] and O["pairs"] == [[0, 1]] and O["wpairs"] == [], str(O))
+	kinds = P.reaction_rows(O, 0.0, 520.0, 0.0, 400.0).map(func(r): return r["kind"])
+	T.check("reactions: without one of her weapon its part is missing", kinds == ["pair"], str(kinds))
+	# only one active ability: a hint above, her weapon below
+	s = Sim.new(Campaign.DEFAULT, 1)
+	P.sim = s
+	s.abilities.start_with(s, "651:1,703:1", 1)
+	O = P.owned()
+	kinds = P.reaction_rows(O, 0.0, 520.0, 0.0, 400.0).map(func(r): return r["kind"])
+	T.check("reactions: none between active abilities: a hint", O["pairs"] == [] and kinds == ["hint"], str(kinds))
+	s.talents.preset(s, 4)
+	s.bank.owned[ElementBank.key(g, 0)] = true
+	s.bank.active[g] = 0
+	O = P.owned()
+	kinds = P.reaction_rows(O, 0.0, 520.0, 0.0, 400.0).map(func(r): return r["kind"])
+	T.check("reactions: her weapon with Feuer, only Hagelschlag active: hint, then the weapon's own", O["wpairs"] == [[0, 1]] and kinds == ["hint", "head", "weapon"], str(kinds))
+	# a fusion carries both elements
+	s = Sim.new(Campaign.DEFAULT, 1)
+	P.sim = s
+	s.abilities.start_with(s, "101:9,651:9,103:1", 1)
+	var took: bool = s.reactions.take(s, {"fa": 101, "fb": 651})
+	O = P.owned()
+	T.check("reactions: a fusion lights both its elements and reacts with the others", took and s.abilities.active.size() == 2 and on.call(O["spell"]) == [0, 1, 2]
+		and O["pairs"] == [[0, 1], [0, 2], [1, 2]], str(O))
+	# every number of elements: nothing twice, every row inside the panel, no two rows on each other
+	var G := P.spell_geo()
+	var top: float = float(E["cy"]) + float(E["R"]) + 72.0 + Ui.sans().get_multiline_string_size(PauseMenu.RULE, HORIZONTAL_ALIGNMENT_LEFT, G["ew"] - 52.0, 17).y + 14.0
+	var bottom: float = PauseMenu.AREA.end.y - 20.0
+	var bad: Array = []
+	for n in range(0, 7):
+		for w in range(0, 8):
+			var F := {"pairs": [], "wpairs": []}
+			for a in ElementBank.COUNT:
+				for b in range(a + 1, ElementBank.COUNT):
+					if b < n:
+						F["pairs"].append([a, b])
+					elif a < n and b < n + w:
+						F["wpairs"].append([b, a])
+			var rows := P.reaction_rows(F, G["ex"] + 26.0, G["ew"] - 52.0, top, bottom)
+			var seen := {}
+			for i in rows.size():
+				var r: Rect2 = rows[i]["rect"]
+				var fits: bool = r.end.y <= bottom and r.end.x <= G["ex"] + G["ew"] - 20.0
+				for j in i:
+					fits = fits and not r.intersects(rows[j]["rect"])
+				if rows[i].has("pair"):
+					var k := [mini(rows[i]["pair"][0], rows[i]["pair"][1]), maxi(rows[i]["pair"][0], rows[i]["pair"][1])]
+					fits = fits and not seen.has(k)
+					seen[k] = true
+				if not fits:
+					bad.append([n, w, i])
+			if seen.size() != F["pairs"].size() + F["wpairs"].size():
+				bad.append([n, w, "missing"])
+	T.check("reactions: up to six active elements and every one on her weapon stay inside the panel, each reaction once", bad.is_empty(), str(bad.slice(0, 6)))
 	P.icons.free()
 	P.free()
 

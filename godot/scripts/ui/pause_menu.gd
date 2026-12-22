@@ -206,9 +206,9 @@ func element_pos(E: Dictionary, i: int) -> Vector2:
 	var a := deg_to_rad(90.0 - i * 360.0 / ElementBank.COUNT)
 	return Vector2(E["cx"] + cos(a) * E["R"], E["cy"] - sin(a) * E["R"])
 
-## Which elements she carries and which reactions she can set off (rx_owned): those of her abilities (with the partner
-## of a fusion), the gold ring of the elements on her weapon's hits, and every pair with a reaction between an element
-## of her abilities and one of her abilities or her weapon.
+## The elements of her active abilities (of a fusion both), those on her weapon's hits and the reactions of the panel
+## (user 22.12.2026, unlike rx_owned of the GameMaker version): "pairs" between two elements of her active abilities,
+## "wpairs" [her weapon's element, that of an active ability] without those of "pairs". Passive abilities stay out.
 func owned() -> Dictionary:
 	var spell: Array = []
 	var weapon: Array = []
@@ -216,46 +216,75 @@ func owned() -> Dictionary:
 	spell.fill(false)
 	weapon.resize(ElementBank.COUNT)
 	weapon.fill(false)
-	var fus: Array = []
-	for f in sim.abilities.active + sim.abilities.passive:
-		if f.el >= 0:
-			spell[f.el] = true
-		if f.fused != 0:
-			var ef := AbilityData.element_of(f.fused)
-			if ef >= 0:
-				spell[ef] = true
-				if f.el >= 0 and ef != f.el:
-					fus.append([mini(f.el, ef), maxi(f.el, ef)])
+	for f in sim.abilities.active:
+		for el in [f.el, AbilityData.element_of(f.fused) if f.fused != 0 else -1]:
+			if el >= 0:
+				spell[el] = true
 	for k in range(1, 10):
 		var we := sim.hit_element(k)
 		if we >= 0 and we < ElementBank.COUNT:
 			weapon[we] = true
 	var pairs: Array = []
+	var wpairs: Array = []
 	for a in ElementBank.COUNT:
 		for b in range(a + 1, ElementBank.COUNT):
-			if Reactions.pair(a, b).is_empty():
-				continue
-			var on: bool = (spell[a] and spell[b]) or (weapon[a] and spell[b]) or (weapon[b] and spell[a]) or fus.has([a, b])
-			if on:
+			if spell[a] and spell[b] and not Reactions.pair(a, b).is_empty():
 				pairs.append([a, b])
-	return {"spell": spell, "weapon": weapon, "pairs": pairs}
+	for we in ElementBank.COUNT:
+		for b in ElementBank.COUNT:
+			if weapon[we] and not spell[we] and spell[b] and not Reactions.pair(we, b).is_empty():
+				wpairs.append([we, b])
+	return {"spell": spell, "weapon": weapon, "pairs": pairs, "wpairs": wpairs}
 
-## The connection line under the pointer ([a, b] or []): within 7 points, her own reactions first, never over a node.
+## The rows under the circle from y0 down to y1: [{kind, rect, pair, text}], kind "pair" (a reaction of her active
+## abilities), "hint" (none of them), "head" and "weapon" (those with her weapon, smaller). Few reactions stand with
+## their line of text; the more there are, the closer they stand: first her weapon's without text, then all, then all
+## in two columns, so that none ever leaves the panel (at most 15 and 6).
+func reaction_rows(O: Dictionary, x: float, w: float, y0: float, y1: float) -> Array:
+	var out: Array = []
+	for step in 4:
+		out = _reaction_rows(O, x, w, y0, step)
+		if (out[-1]["rect"] as Rect2).end.y <= y1:
+			break
+	return out
+
+func _reaction_rows(O: Dictionary, x: float, w: float, y0: float, step: int) -> Array:
+	var out: Array = []
+	var y := y0
+	if O["pairs"].is_empty():
+		out.append({"kind": "hint", "rect": Rect2(x, y, w, 26.0)})
+		y += 26.0
+	for part in [["pair", O["pairs"], step < 2, 19, 16, 30.0], ["weapon", O["wpairs"], step < 1, 16, 15, 25.0]]:
+		if part[1].is_empty():
+			continue
+		if part[0] == "weapon":
+			out.append({"kind": "head", "rect": Rect2(x, y + 12.0, w, 26.0)})
+			y += 44.0
+		var cols := 2 if step == 3 else 1
+		var cw := w / cols
+		for i in part[1].size():
+			var q: Array = part[1][i]
+			var h: float = part[5]
+			var text := String(Reactions.pair(q[0], q[1]).get("text", "")) if part[2] else ""
+			if text != "":
+				h = part[3] + 13.0 + Ui.sans().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w - 4.0, part[4]).y
+			out.append({"kind": part[0], "rect": Rect2(x + (i % cols) * cw, y, cw, h), "pair": q, "text": text, "size": part[3], "small": part[4]})
+			if i % cols == cols - 1 or i == part[1].size() - 1:
+				y += h + (10.0 if text != "" else 0.0)
+	return out
+
+## The connection line under the pointer ([a, b] or []): within 10 points, never over a node.
 func line_at(E: Dictionary, O: Dictionary, p: Vector2) -> Array:
 	for i in ElementBank.COUNT:
 		if p.distance_to(element_pos(E, i)) <= 28.0:
 			return []
 	var best: Array = []
-	var bd := 7.0
-	for a in ElementBank.COUNT:
-		for b in range(a + 1, ElementBank.COUNT):
-			if Reactions.pair(a, b).is_empty():
-				continue
-			var q := Geometry2D.get_closest_point_to_segment(p, element_pos(E, a), element_pos(E, b))
-			var d := p.distance_to(q) - (3.0 if O["pairs"].has([a, b]) else 0.0)
-			if d < bd:
-				bd = d
-				best = [a, b]
+	var bd := 10.0
+	for q in O["pairs"]:
+		var c := Geometry2D.get_closest_point_to_segment(p, element_pos(E, q[0]), element_pos(E, q[1]))
+		if p.distance_to(c) < bd:
+			bd = p.distance_to(c)
+			best = q
 	return best
 
 # ---------------------------------------------------------------- input
@@ -662,9 +691,10 @@ func _para(x: float, y: float, s: String, w: float, size: int, col: Color) -> fl
 	draw_multiline_string(f, Vector2(x, y + f.get_ascent(size)), s, HORIZONTAL_ALIGNMENT_LEFT, w, size, -1, col)
 	return y + h
 
-## The seven elements in a circle (mv3_element_window): lit those of her abilities, a gold ring for those on her
-## weapon's hits; a thin line joins every pair with a reaction, a strong one in both colours the pairs she can set off.
-## Below the rule and her reactions; the pointer on an element or a line explains it.
+## The seven elements in a circle (mv3_element_window): lit only those of her active abilities, a line in both colours
+## between every two of them that react; the elements on her weapon's hits have a gold ring and neither light nor line.
+## Below the rule, her reactions and, smaller, those with her weapon; the pointer on an element, a line or a row
+## without its text explains it.
 func _element_window(R: Rect2) -> void:
 	Ui.panel(self, R, Ui.CARD, Ui.GOLD_LO)
 	_ribbon(R.position.x + 22, R.position.y + 18, R.size.x - 44, "Elemente und Reaktionen")
@@ -672,26 +702,28 @@ func _element_window(R: Rect2) -> void:
 	var O := owned()
 	var mouse := get_local_mouse_position()
 	var hot := line_at(E, O, mouse) if R.has_point(mouse) else []
-	for a in ElementBank.COUNT:
-		for b in range(a + 1, ElementBank.COUNT):
-			if Reactions.pair(a, b).is_empty():
-				continue
-			var pa := element_pos(E, a)
-			var pb := element_pos(E, b)
-			var mine: bool = O["pairs"].has([a, b])
-			var lit: bool = hot == [a, b]
-			if mine or lit:
-				var w := 6.0 if lit else 4.0
-				var m := (pa + pb) * 0.5
-				var k := 1.0 if mine else 0.7
-				draw_line(pa, pb, Color(0.02, 0.02, 0.03, k), w + 4.0)
-				draw_line(pa, m, Color(Ui.element_col(a), k), w)
-				draw_line(m, pb, Color(Ui.element_col(b), k), w)
-			else:
-				draw_line(pa, pb, Color(Ui.MUTED, 0.16), 1.0)
+	var x := R.position.x + 26.0
+	var tw := R.size.x - 52.0
+	var y := _para(x, float(E["cy"]) + float(E["R"]) + 72.0, RULE, tw, 17, Ui.MUTED) + 14.0
+	var rows := reaction_rows(O, x, tw, y, R.end.y - 20.0)
+	var tip := {}                      # the row under the pointer that stands without its text
+	for r in rows:
+		if r.has("pair") and (r["rect"] as Rect2).has_point(mouse):
+			if r["kind"] == "pair":
+				hot = r["pair"]
+			if r["text"] == "":
+				tip = r
+	for q in O["pairs"]:
+		var pa := element_pos(E, q[0])
+		var pb := element_pos(E, q[1])
+		var w := 6.0 if hot == q else 4.0
+		var m := (pa + pb) * 0.5
+		draw_line(pa, pb, Color(0.02, 0.02, 0.03), w + 4.0)
+		draw_line(pa, m, Ui.element_col(q[0]), w)
+		draw_line(m, pb, Ui.element_col(q[1]), w)
 	for i in ElementBank.COUNT:
 		var p := element_pos(E, i)
-		var lit: bool = O["spell"][i] or O["weapon"][i]
+		var lit: bool = O["spell"][i]
 		var col := Ui.element_col(i)
 		if lit:
 			draw_circle(p, 32.0, Color(col, 0.22))
@@ -704,29 +736,32 @@ func _element_window(R: Rect2) -> void:
 		var nw := Ui.text_w(Ui.cond_b(), nm, 16)
 		draw_rect(Rect2(p.x - nw * 0.5 - 4, p.y + 32, nw + 8, 22), Ui.CARD)
 		Ui.text(self, Ui.cond_b(), p.x, p.y + 43, nm, 16, Ui.TEXT if lit else Ui.MUTED, 1, 0.3)
-	var x := R.position.x + 26.0
-	var tw := R.size.x - 52.0
-	var y := float(E["cy"]) + float(E["R"]) + 72.0
-	y = _para(x, y, RULE, tw, 17, Ui.MUTED) + 14.0
-	var pairs: Array = O["pairs"]
-	if pairs.is_empty():
-		Ui.text(self, Ui.sans(), x, y + 10, "Noch keine Reaktion moeglich.", 18, Ui.MUTED, 0, 0.4)
-	for q in pairs:
-		if y > R.end.y - 60.0:
-			break
-		var P := Reactions.pair(q[0], q[1])
-		_equation(x, y + 12, q[0], q[1], String(P.get("name", "")), 19)
-		y = _para(x + 4, y + 30, String(P.get("text", "")), tw - 4, 16, Ui.MUTED) + 12.0
+	for r in rows:
+		var q: Rect2 = r["rect"]
+		match r["kind"]:
+			"hint":
+				Ui.text(self, Ui.sans(), q.position.x, q.position.y + 12, "Deine aktiven Zauber reagieren noch nicht miteinander.", 17, Ui.MUTED, 0, 0.4)
+			"head":
+				draw_rect(Rect2(q.position.x, q.position.y, q.size.x, 1), LINE)
+				draw_arc(q.position + Vector2(7, 17), 5.5, 0.0, TAU, 24, Ui.ACCENT, 2.0, true)
+				Ui.text(self, Ui.cond_b(), q.position.x + 20, q.position.y + 17, "MIT DEINER WAFFE", 15, Ui.MUTED, 0, 0.3)
+			_:
+				var weapon: bool = r["kind"] == "weapon"
+				_equation(q.position.x, q.position.y + 12, r["pair"][0], r["pair"][1], String(Reactions.pair(r["pair"][0], r["pair"][1]).get("name", "")), r["size"], Ui.TEXT2 if weapon else Ui.TEXT)
+				if r["text"] != "":
+					_para(q.position.x + 4, q.position.y + r["size"] + 11.0, r["text"], q.size.x - 4, r["small"], Ui.MUTED)
 	# the explanations under the pointer lie on top
 	for i in ElementBank.COUNT:
 		if mouse.distance_to(element_pos(E, i)) <= 26.0:
 			_element_tip(R, i, O, mouse)
 			return
-	if not hot.is_empty():
-		_pair_tip(R, E, hot[0], hot[1])
+	if not tip.is_empty():
+		_pair_tip(R, tip["pair"][0], tip["pair"][1], (tip["rect"] as Rect2).end.y + 4.0)
+	elif line_at(E, O, mouse) == hot and not hot.is_empty():
+		_pair_tip(R, hot[0], hot[1], float(E["cy"]) + float(E["R"]) + 64.0)
 
 ## "Feuer [gem] + Eis [gem] = Dampf" (mv3_rx_equation); y the middle of the line.
-func _equation(x: float, y: float, a: int, b: int, name: String, size: int) -> void:
+func _equation(x: float, y: float, a: int, b: int, name: String, size: int, col: Color = Ui.TEXT) -> void:
 	var xx := x + 9.0
 	Ui.element_gem(self, xx, y, 8.0, a)
 	xx += 16.0
@@ -734,24 +769,24 @@ func _equation(x: float, y: float, a: int, b: int, name: String, size: int) -> v
 	Ui.element_gem(self, xx, y, 8.0, b)
 	xx += 16.0
 	xx += Ui.text(self, Ui.sans_b(), xx, y, "=", size, Ui.TEXT, 0, 0.3) + 8.0
-	Ui.text(self, Ui.sans_b(), xx, y, name, size, Ui.TEXT, 0, 0.3)
+	Ui.text(self, Ui.sans_b(), xx, y, name, size, col, 0, 0.3)
 
 func _tip_box(r: Rect2) -> void:
 	draw_rect(Rect2(r.position + Vector2(4, 4), r.size), Color(0, 0, 0, 0.4))
 	draw_rect(r, CARD_HI)
 	draw_rect(r, LINE, false, 1.5)
 
-## What an element does and which of her abilities carry it (mv3_element_tip).
+## What an element does and which of her active abilities carry it (mv3_element_tip).
 func _element_tip(R: Rect2, i: int, O: Dictionary, p: Vector2) -> void:
 	var who: Array = []
-	for f in sim.abilities.active + sim.abilities.passive:
+	for f in sim.abilities.active:
 		if f.el == i:
 			who.append(f.title())
 		if f.fused != 0 and AbilityData.element_of(f.fused) == i:
 			who.append(AbilityData.title(f.fused))
 	var s: String = ROLE[i]
 	if not who.is_empty():
-		s += "\nDeine Faehigkeiten: " + ", ".join(who)
+		s += "\nDeine aktiven Zauber: " + ", ".join(who)
 	if O["weapon"][i]:
 		s += "\nGoldring: Deine Combo-Hits tragen dieses Element."
 	var w := 380.0
@@ -761,13 +796,14 @@ func _element_tip(R: Rect2, i: int, O: Dictionary, p: Vector2) -> void:
 	Ui.text(self, Ui.sans_b(), r.position.x + 14, r.position.y + 22, AbilityData.element_name(i), 20, Ui.element_col(i), 0, 0.4)
 	_para(r.position.x + 14, r.position.y + 40, s, w - 28, 17, Ui.TEXT)
 
-## The card of a reaction line (mv3_pair_tip): its band in both colours, the equation and its line, under the circle.
-func _pair_tip(R: Rect2, E: Dictionary, a: int, b: int) -> void:
+## The card of a reaction (mv3_pair_tip): its band in both colours, the equation and its line, from y on or, where the
+## panel ends, above.
+func _pair_tip(R: Rect2, a: int, b: int, y: float) -> void:
 	var P := Reactions.pair(a, b)
 	var w := R.size.x - 52.0
 	var s := String(P.get("text", ""))
 	var h := Ui.sans().get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w - 28, 17).y + 70.0
-	var r := Rect2(R.position.x + 26, float(E["cy"]) + float(E["R"]) + 64.0, w, h)
+	var r := Rect2(R.position.x + 26, y if y + h <= R.end.y - 8.0 else y - h - 38.0, w, h)
 	_tip_box(r)
 	draw_rect(Rect2(r.position.x + 1, r.position.y + 1, w * 0.5 - 1, 4), Ui.element_col(a))
 	draw_rect(Rect2(r.position.x + w * 0.5, r.position.y + 1, w * 0.5 - 1, 4), Ui.element_col(b))
