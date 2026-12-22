@@ -20,7 +20,6 @@ const SPLASH_ON := 1.4            # then it goes on by itself
 const CLASSES := ["samurai", "mage"]
 const CLASS_NAMES := ["Samurai", "Arkanistin"]
 const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite", "Sternenstab, maechtige Viererkombo"]
-const FIGURES := {"samurai": ["samurai", 4.0, true], "mage": ["arcanist_a", 2.0, false]}   # atlas, scale, sharp pixels
 const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Spielstand wechseln", "Beenden"]
 const SLOT_W := 440.0
 const LEVEL_W := 380.0
@@ -47,7 +46,6 @@ var talent_win: TalentWindow
 var tabs := Layer.new()           # the class tabs above the talent window
 var _hover := -1
 var _mouse := Vector2(-1, -1)     # the pointer marks an entry only when it moves (ui_pointer_moved)
-var _figures := {}
 
 class Layer:
 	extends Control
@@ -685,28 +683,7 @@ func _classes() -> void:
 
 ## A class figure at rest, looking at the player (the first pictures of idle_down of its atlas).
 func _figure(k: String, x: float, foot: float) -> void:
-	if not _figures.has(k):
-		var f: Array = FIGURES[k]
-		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/figures/%s.json" % f[0]))
-		var tex := CanvasTexture.new()
-		tex.diffuse_texture = load("res://assets/figures/%s.png" % f[0])
-		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if f[2] else CanvasItem.TEXTURE_FILTER_LINEAR
-		_figures[k] = {"tex": tex, "data": data, "scale": f[1]}
-	var g: Dictionary = _figures[k]
-	var d: Dictionary = g["data"]
-	var cell := Vector2(d["cell"][0], d["cell"][1])
-	var origin := Vector2(d["origin"][0], d["origin"][1])
-	var anim: Array = d["anims"]["idle_down"]
-	var frame := int(anim[0]) + int(time * 6.0) % int(anim[1])
-	var cols := int(d["cols"])
-	@warning_ignore("integer_division")
-	var src := Rect2(Vector2(frame % cols, frame / cols) * cell, cell)
-	var s: float = g["scale"]
-	var shadow := Rect2(x - 70, foot - 9, 140, 18)
-	draw_set_transform(shadow.get_center(), 0.0, Vector2(1.0, 0.13))
-	draw_circle(Vector2.ZERO, 70.0, Color(0, 0, 0, 0.45))
-	draw_set_transform(Vector2.ZERO)
-	draw_texture_rect_region(g["tex"], Rect2(Vector2(x, foot) - origin * s, cell * s), src)
+	Ui.figure(self, k, x, foot, time)
 
 func _levels() -> void:
 	_head("LEVEL WAEHLEN", "Drei Akte mit je drei Leveln. Der Endboss eines Levels oeffnet das naechste.")

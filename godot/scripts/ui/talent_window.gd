@@ -43,6 +43,7 @@ var hover_way: Array = []         # the nodes still to buy on the way to the hov
 var planning := false             # a click plans instead of learning
 var search := ""
 var searching := false            # the search field takes the keys
+var framed := false               # a tab of the pause: its bar names it, the heading gives way
 var found: Array = []             # node ids the search finds
 var found_i := -1
 var drag := {}                    # {x0, y0, cam0, moved, node}
@@ -93,11 +94,12 @@ func open_window() -> void:
 	zoom = ZOOM_START
 	audio.play("ui_click", 0.8)
 
-func close_window() -> void:
+func close_window(sound: bool = true) -> void:
 	visible = false
 	drag = {}
 	searching = false
-	audio.play("ui_back", 0.8)
+	if sound:
+		audio.play("ui_back", 0.8)
 
 func _process(dt: float) -> void:
 	if not visible:
@@ -393,8 +395,9 @@ func _draw() -> void:
 	buttons.clear()
 	var T := sim.talents
 	draw_rect(Rect2(0, 0, W, 1080.0), Color(0.01, 0.008, 0.02, 0.55))   # over the veil of the screens: the world far back
-	Ui.text(self, Ui.serif_b(), W * 0.5, 46.0, "TALENTE", 42, Ui.GOLD_HI, 1, 0.9)
-	Ui.piece(self, "divider", W * 0.5, 80.0)
+	if not framed:
+		Ui.text(self, Ui.serif_b(), W * 0.5, 46.0, "TALENTE", 42, Ui.GOLD_HI, 1, 0.9)
+		Ui.piece(self, "divider", W * 0.5, 80.0)
 	Ui.text(self, Ui.sans(), W * 0.5, 104.0, hint, 18, Ui.MUTED, 1, 0.6)
 	# the frame of the map; the map itself draws on its own layer
 	draw_rect(MAP.grow(2.0), Color(0.012, 0.014, 0.024, 1.0))

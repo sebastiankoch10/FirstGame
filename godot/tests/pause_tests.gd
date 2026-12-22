@@ -1,0 +1,208 @@
+extends RefCounted
+## Tests of the pause with tabs (K81 package 6, Teil 3; pause_tabs and menu_v3 of the GameMaker version): one menu for
+## Esc, C and T with five tabs, the last tab stays, Ausruestung and Talente are the two windows, Q/E and T/C switch,
+## the actions, the six places of the spells tab and the reactions she can set off, the settings and test helpers.
+
+const ROOT := "user://_tests_pause/"
+
+var T
+
+func run_all(runner) -> void:
+	T = runner
+	var root0 := Saves.root
+	Saves.root = ROOT
+	test_tabs()
+	test_keys()
+	test_layout()
+	test_spells()
+	test_options()
+	test_cheats()
+	test_number()
+	DirAccess.remove_absolute(ROOT + Settings.FILE)
+	DirAccess.remove_absolute(ROOT)
+	Settings.reset()
+	Settings.apply_audio()
+	Saves.root = root0
+
+func _screens() -> Screens:
+	var s := Sim.new(Campaign.DEFAULT, 1)
+	var scr := Screens.new()
+	scr.setup(s, Sfx.new())
+	return scr
+
+func _free(scr: Screens) -> void:
+	var a := scr.audio
+	scr.free()
+	a.free()
+
+func _key(k: int) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	e.pressed = true
+	return e
+
+func _click(p: Vector2) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = p
+	return e
+
+func test_tabs() -> void:
+	var scr := _screens()
+	var opened := scr.open_pause()
+	var status := scr.paused and scr.pause.tab == PauseMenu.STATUS and not scr.gear_open and not scr.talent_open
+	scr.show_tab(PauseMenu.GEAR)
+	var gear := scr.gear_open and scr.gear_win.visible and not scr.talent_open
+	scr.show_tab(PauseMenu.TALENTS)
+	var tal := scr.talent_open and scr.talent_win.visible and not scr.gear_open and not scr.gear_win.visible
+	scr.close_pause()
+	var closed := not scr.paused and not scr.talent_open and not scr.talent_win.visible
+	scr.open_pause()
+	var kept := scr.pause.tab == PauseMenu.TALENTS and scr.talent_open
+	scr.close_pause()
+	T.check("pause: Esc opens one menu with five tabs; Ausruestung and Talente open their window, the others close it; the last tab stays (pause_tab_set)",
+		opened and status and gear and tal and closed and kept, "%s %s %s %s %s %s" % [opened, status, gear, tal, closed, kept])
+	scr.open_gear()
+	var c := scr.paused and scr.pause.tab == PauseMenu.GEAR and scr.gear_open
+	scr.close_gear()
+	scr.open_talents()
+	var t := scr.paused and scr.pause.tab == PauseMenu.TALENTS and scr.talent_open
+	scr.close_talents()
+	T.check("pause: C opens the tab Ausruestung, T the tab Talente; closing a window ends the pause", c and t and not scr.paused)
+	scr.sim.over = true
+	T.check("pause: no pause after the end of the run", not scr.open_pause())
+	_free(scr)
+
+func test_keys() -> void:
+	var scr := _screens()
+	var P := scr.pause
+	scr.open_pause(PauseMenu.STATUS)
+	P.input(_key(KEY_E))
+	var e := P.tab == PauseMenu.GEAR
+	P.input(_key(KEY_Q))
+	P.input(_key(KEY_Q))
+	var q := P.tab == PauseMenu.OPTIONS
+	P.input(_key(KEY_T))
+	var t := P.tab == PauseMenu.TALENTS and scr.talent_open
+	P.searching = true
+	var typed := not P.input(_key(KEY_E))
+	P.searching = false
+	P.input(_key(KEY_T))
+	var shut := not scr.paused
+	T.check("pause: Q and E switch the tabs around, T and C open their tab and close the pause on it; while the talent search takes letters they stay its own",
+		e and q and t and typed and shut, "%s %s %s %s %s" % [e, q, t, typed, shut])
+	scr.open_pause(PauseMenu.SPELLS)
+	P.input(_key(KEY_ESCAPE))
+	var esc := not scr.paused
+	scr.open_pause(PauseMenu.GEAR)
+	var to_window := not P.input(_key(KEY_ESCAPE))
+	P.input(_click(P.tab_rect(PauseMenu.OPTIONS).get_center()))
+	var clicked := P.tab == PauseMenu.OPTIONS and not scr.gear_open
+	P.input(_click(P.action_rect(0).get_center()))
+	T.check("pause: Esc on an own tab goes on, on Ausruestung the window takes it (a drag first); a click on a tab opens it, FORTSETZEN goes on",
+		esc and to_window and clicked and not scr.paused, "%s %s %s %s" % [esc, to_window, clicked, scr.paused])
+	_free(scr)
+
+func test_layout() -> void:
+	var P := PauseMenu.new()
+	P.sim = Sim.new(Campaign.DEFAULT, 1)
+	var ok := true
+	for to_title in [false, true]:
+		P.to_title = to_title
+		var rects: Array = []
+		for i in PauseMenu.TABS.size():
+			rects.append(P.tab_rect(i))
+		for i in P.actions().size():
+			rects.append(P.action_rect(i))
+		for i in rects.size():
+			ok = ok and Rect2(0, 0, 1920, PauseMenu.BAR_H).encloses(rects[i])
+			for j in range(i + 1, rects.size()):
+				ok = ok and not (rects[i] as Rect2).intersects(rects[j])
+	P.to_title = false
+	var three := P.actions().size() == 3
+	P.to_title = true
+	var four: bool = P.actions().size() == 4 and P.actions()[2][1] == "leave" and P.actions()[3][1] == "quit"
+	# the talent window's heading gives way to the bar; its map and side cards start below it
+	ok = ok and TalentWindow.MAP.position.y >= PauseMenu.BAR_H and TalentWindow.LEFT.position.y >= PauseMenu.BAR_H and GearWindow.CARD_Y >= PauseMenu.BAR_H
+	T.check("pause: tabs and actions lie in the bar without overlapping, the windows below it; ZUM TITEL only from the title, BEENDEN always", ok and three and four)
+	var rows_ok := true
+	var area := PauseMenu.AREA
+	for k in 6:
+		var r := P.spell_row_rect(k)
+		rows_ok = rows_ok and area.encloses(r)
+		for j in range(k + 1, 6):
+			rows_ok = rows_ok and not r.intersects(P.spell_row_rect(j))
+	for i in Settings.count():
+		rows_ok = rows_ok and area.encloses(P.option_rect(i)) and not P.option_rect(i).intersects(P.cheat_rect(0))
+	T.check("pause: the six places of the spells tab and the rows of the options lie in the page without overlapping", rows_ok)
+	P.icons.free()
+	P.free()
+
+func test_spells() -> void:
+	var P := PauseMenu.new()
+	var s := Sim.new(Campaign.DEFAULT, 1)
+	P.sim = s
+	var rows := P.spell_rows()
+	var empty := rows.size() == 6 and rows.all(func(r): return r["f"] == null)
+	var none: Array = P.owned()["pairs"]
+	s.abilities.start_with(s, "all", 1)
+	rows = P.spell_rows()
+	var filled: bool = rows[0]["f"] != null and rows[0]["group"] == 0 and rows[3]["group"] == 1
+	var O := P.owned()
+	var els: Array = []
+	for f in s.abilities.active + s.abilities.passive:
+		if f.el >= 0 and not els.has(f.el):
+			els.append(f.el)
+	var right := true
+	for a in ElementBank.COUNT:
+		for b in range(a + 1, ElementBank.COUNT):
+			var want := els.has(a) and els.has(b) and not Reactions.pair(a, b).is_empty()
+			right = right and (O["pairs"].has([a, b]) == want)
+	T.check("pause: six places, three active and three passive; the reactions she can set off are the pairs of her abilities' elements (rx_owned)",
+		empty and none.is_empty() and filled and right and not O["pairs"].is_empty(), str(O["pairs"]))
+	var E := P.element_geo()
+	var spread := true
+	for i in ElementBank.COUNT:
+		for j in range(i + 1, ElementBank.COUNT):
+			spread = spread and P.element_pos(E, i).distance_to(P.element_pos(E, j)) > 60.0
+	var mid: Vector2 = (P.element_pos(E, 0) + P.element_pos(E, 1)) * 0.5
+	var line := P.line_at(E, O, mid)
+	T.check("pause: the seven elements stand apart on their circle, the pointer on a line finds its pair", spread and line == [0, 1], str(line))
+	P.icons.free()
+	P.free()
+
+func test_options() -> void:
+	Settings.reset()
+	var scr := _screens()
+	var P := scr.pause
+	scr.open_pause(PauseMenu.OPTIONS)
+	P.input(_click(P.option_rect(Settings.KEYS.find("shake")).get_center()))
+	var shake := Settings.shake_k() == 0.5
+	P.input(_click(P.cheat_rect(0).get_center()))
+	var god := scr.sim.cheat_god and not scr.sim.cheat_oneshot
+	P.input(_click(P.cheat_rect(1).get_center()))
+	P.input(_click(P.cheat_rect(0).get_center()))
+	var one := not scr.sim.cheat_god and scr.sim.cheat_oneshot
+	T.check("pause: Optionen holds the one list of the settings (a click turns a row on) and the test helpers of the run", shake and god and one)
+	_free(scr)
+	Settings.reset()
+
+func test_cheats() -> void:
+	var s := Sim.new(Campaign.DEFAULT, 1)
+	s.cheat_god = true
+	var hp := s.hero.hp
+	s.hero.receive(s, 30.0, 0.0, s.hero.x + 10.0, s.hero.y)
+	var safe := s.hero.hp == hp
+	s.cheat_god = false
+	s.cheat_oneshot = true
+	var H := s.horde
+	var i := H.spawn(s, s.hero.x + 200.0, s.hero.y)
+	var full := H.hp[i] > 1.0
+	H.damage(s, i, 1.0, 0, 0.0)
+	var kills := full and H.hp[i] <= 0.0
+	T.check("pause: Unverwundbar keeps her life, Jeder Treffer toetet takes all of an enemy's life (dev_cheats)", safe and kills, "%s %s %d" % [safe, kills, i])
+
+func test_number() -> void:
+	T.check("pause: large numbers with the decimal comma (mv3_number)",
+		PauseMenu.number(950.0) == "950" and PauseMenu.number(12345.0) == "12,3 Tsd." and PauseMenu.number(2500000.0) == "2,50 Mio." and PauseMenu.clock(125.0) == "02:05")

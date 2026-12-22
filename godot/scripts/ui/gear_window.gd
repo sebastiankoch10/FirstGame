@@ -31,6 +31,8 @@ var scroll := 0                   # rows of the backpack scrolled away
 var note := ""                    # the last refusal, shown for a while
 var note_t := 0.0
 var closing := false              # main reads it once: the window was closed
+var framed := false               # a tab of the pause: its bar names it, the heading gives way
+var hint := "C oder Esc: schliessen  -  der Lauf ruht"
 var force_hover := -1             # pictures (gear_hover=): this cell counts as under the pointer
 var force_shift := false          # pictures (gear_shift): Shift counts as held
 var icons := Layer.new()          # pictures above the cards
@@ -68,10 +70,11 @@ func open_window() -> void:
 	hover = -1
 	audio.play("ui_click", 0.8)
 
-func close_window() -> void:
+func close_window(sound: bool = true) -> void:
 	visible = false
 	drag = {}
-	audio.play("ui_back", 0.8)
+	if sound:
+		audio.play("ui_back", 0.8)
 
 func _process(dt: float) -> void:
 	if not visible:
@@ -219,9 +222,10 @@ func _close_rect() -> Rect2:
 # ---------------------------------------------------------------- drawing
 
 func _draw() -> void:
-	Ui.text(self, Ui.serif_b(), W * 0.5, 100.0, "CHARAKTER", 46, Ui.GOLD_HI, 1, 0.9)
-	Ui.piece(self, "divider", W * 0.5, 140.0)
-	Ui.text(self, Ui.sans(), W * 0.5, 166.0, "C oder Esc: schliessen  -  der Lauf ruht", 19, Ui.MUTED, 1, 0.6)
+	if not framed:
+		Ui.text(self, Ui.serif_b(), W * 0.5, 100.0, "CHARAKTER", 46, Ui.GOLD_HI, 1, 0.9)
+		Ui.piece(self, "divider", W * 0.5, 140.0)
+	Ui.text(self, Ui.sans(), W * 0.5, 160.0 if framed else 166.0, hint, 19, Ui.MUTED, 1, 0.6)
 	_hero_card()
 	_eq_card()
 	_bag_card()

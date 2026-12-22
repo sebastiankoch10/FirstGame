@@ -559,6 +559,8 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 			actual -= take
 			if E["shield"] <= 0.0:
 				sim.emit({"t": "shield_break", "x": x[i], "y": y[i]})
+	if sim.cheat_oneshot:                      # test helper: every hit kills (dev_cheats().oneshot)
+		actual = maxf(actual, ceilf(hp[i]))
 	last_actual = actual
 	var before := hp[i]
 	hp[i] = maxf(0.0, before - actual)

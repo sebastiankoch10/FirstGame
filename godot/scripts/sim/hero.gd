@@ -388,7 +388,7 @@ func burst(sim) -> float:
 ## Ordinary hits give no invulnerability: every attacker keeps its own pause; she only blinks.
 ## sure: nothing turns it aside (the Vernichtungsangriff of a boss).
 func receive(sim, amount: float, floor_share: float, from_x: float, from_y: float, src: String = "Treffer", sure: bool = false) -> bool:
-	if sim.over or hp <= 0.0 or amount <= 0.0 or sim.test_invulnerable:
+	if sim.over or hp <= 0.0 or amount <= 0.0 or sim.test_invulnerable or sim.cheat_god:
 		return false
 	if protected() and not sure:
 		sim.abilities.perfect(sim)                            # the roll met the blow (spell_event_perfect_dodge)

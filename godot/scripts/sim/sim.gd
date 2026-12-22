@@ -72,6 +72,8 @@ var last_hurt := ""
 var hit_by := 0                   # id of the enemy that strikes the hero in this very moment (fm_hit_by); 0 otherwise
 var test_no_death := false        # tests and recordings of a whole run: a lost life costs nothing
 var test_invulnerable := false    # the boss test (F1, boss_test_tick): nothing hurts her
+var cheat_god := false            # test helpers of the pause (dev_cheats, Optionen): nothing hurts her,
+var cheat_oneshot := false        # every hit kills; for the run only, never saved
 var test_deaths := 0
 var prof = null                   # measurements: set to {} and every part of a step adds its microseconds
 

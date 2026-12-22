@@ -2,12 +2,14 @@ class_name Screens
 extends Control
 ## The windows of a run in the look of K75: the choice of a level-up (concept C: the game darkened, a mark with the
 ## level, cards with symbol, name, ranks, text and values before and after), the window of a lost life, the end of the
-## run with its numbers, the pause and the drag menu of the element containers (K57 concept "B Ueber dem Spiel",
-## scripts/element_drag). The windows only report what the player chose; main hands it to the game logic.
+## run with its numbers, the pause with its tabs (PauseMenu; Ausruestung and Talente are the character window and the
+## talent window) and the drag menu of the element containers (K57 concept "B Ueber dem Spiel", scripts/element_drag).
+## The windows only report what the player chose; main hands it to the game logic.
 
 signal restart
 signal leave
 signal next_level
+signal quit
 
 const W := 1920.0
 const H := 1080.0
@@ -47,6 +49,7 @@ var talent_open := false          # the talent window [T] is open: the run rests
 var talent_win := TalentWindow.new()
 var map_open := false             # the world map [Tab] is open: the run rests
 var map_win := MapWindow.new()
+var pause := PauseMenu.new()      # the pause: tabs, actions and the pages Status, Zauber, Optionen
 var to_title := false             # the game came from the title: leaving goes back there (else the game ends)
 var dev := false                  # a test session: every level of the campaign is open (campaign_unlocked)
 
@@ -73,6 +76,14 @@ func setup(s: Sim, a: Sfx) -> void:
 	add_child(talent_win)
 	map_win.setup(s, a)
 	add_child(map_win)
+	pause.setup(s, a)
+	add_child(pause)                  # above the two windows of its tabs
+	pause.pick_tab.connect(show_tab)
+	pause.act.connect(_press)
+	gear_win.framed = true            # the tab names them; their own heading gives way to the bar of the pause
+	talent_win.framed = true
+	gear_win.hint = "Esc oder C: weiter  -  der Lauf ruht"
+	talent_win.hint = "Esc oder T: weiter  -  Klick: lernen  -  Rechtsklick: zuruecknehmen  -  Shift+Klick: planen  -  der Lauf ruht"
 
 func take_choose() -> int:
 	var k := choose
@@ -106,33 +117,54 @@ func close_map() -> void:
 	map_win.close_window()
 	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
-## Opens the character window (equipment, [C]); not over another window or after the run.
-func open_gear() -> bool:
-	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open or talent_open:
+## Opens the pause (Esc) at tab t, -1 the one of the last pause (pause_tab_get); not over another window or after the
+## run.
+func open_pause(t: int = -1) -> bool:
+	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or map_open:
 		return false
-	paused = false
-	gear_open = true
-	gear_win.open_window()
+	paused = true
+	show_tab(pause.tab if t < 0 else t)
 	return true
+
+## The pause shows tab t (pause_tab_set): Ausruestung and Talente open their window, the others close it.
+func show_tab(t: int) -> void:
+	pause.tab = clampi(t, 0, PauseMenu.TABS.size() - 1)
+	var g := paused and pause.tab == PauseMenu.GEAR
+	var k := paused and pause.tab == PauseMenu.TALENTS
+	if g != gear_open:
+		gear_open = g
+		if g:
+			gear_win.open_window()
+		else:
+			gear_win.close_window(false)
+	if k != talent_open:
+		talent_open = k
+		if k:
+			talent_win.open_window()
+		else:
+			talent_win.close_window(false)
+
+func close_pause() -> void:
+	if not paused:
+		return
+	paused = false
+	show_tab(pause.tab)
+	audio.play("ui_back", 0.8)
+	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+## The character window ([C]) is the tab Ausruestung of the pause.
+func open_gear() -> bool:
+	return open_pause(PauseMenu.GEAR)
 
 func close_gear() -> void:
-	gear_open = false
-	gear_win.close_window()
-	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	close_pause()
 
-## Opens the talent window ([T]); not over another window or after the run.
+## The talent window ([T]) is the tab Talente of the pause.
 func open_talents() -> bool:
-	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open or talent_open:
-		return false
-	paused = false
-	talent_open = true
-	talent_win.open_window()
-	return true
+	return open_pause(PauseMenu.TALENTS)
 
 func close_talents() -> void:
-	talent_open = false
-	talent_win.close_window()
-	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	close_pause()
 
 func take_confirm() -> bool:
 	var c := confirm
@@ -167,6 +199,9 @@ func _process(dt: float) -> void:
 		sel = 0
 		hover = ""
 	age += dt
+	pause.visible = paused and mode in ["pause", "gear", "talents"]
+	pause.to_title = to_title
+	pause.searching = talent_open and talent_win.searching
 	queue_redraw()
 
 func _press(id: String) -> void:
@@ -185,14 +220,15 @@ func _press(id: String) -> void:
 				confirm = true
 				audio.play("ui_click", 0.8)
 		"resume":
-			paused = false
-			audio.play("ui_back", 0.8)
+			close_pause()
 		"restart":
 			paused = false
 			audio.play("ui_click", 0.8)
 			restart.emit()
 		"leave":
 			leave.emit()
+		"quit":
+			quit.emit()
 		"next":
 			audio.play("ui_click", 0.8)
 			next_level.emit()
@@ -319,18 +355,19 @@ func _input(ev: InputEvent) -> void:
 	if mode == "element":
 		_element_input(ev)
 		return
-	if mode == "gear":
-		gear_win.input(ev)
-		if gear_win.closing:
-			gear_win.closing = false
-			close_gear()
-		get_viewport().set_input_as_handled()
-		return
-	if mode == "talents":
-		talent_win.input(ev)
-		if talent_win.closing:
-			talent_win.closing = false
-			close_talents()
+	if paused and mode in ["pause", "gear", "talents"]:
+		# the bar of the pause and its own pages first, the windows of Ausruestung and Talente get the rest
+		if not pause.input(ev):
+			if mode == "gear":
+				gear_win.input(ev)
+				if gear_win.closing:
+					gear_win.closing = false
+					close_pause()
+			elif mode == "talents":
+				talent_win.input(ev)
+				if talent_win.closing:
+					talent_win.closing = false
+					close_pause()
 		get_viewport().set_input_as_handled()
 		return
 	if mode == "map":
@@ -357,7 +394,7 @@ func _input(ev: InputEvent) -> void:
 				audio.play("ui_back", 0.7)
 			get_viewport().set_input_as_handled()
 			return
-	if (mode == "" or mode == "pause") and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_T, KEY_C]:
+	if mode == "" and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_T, KEY_C]:
 		if (open_talents() if ev.physical_keycode == KEY_T else open_gear()):
 			get_viewport().set_input_as_handled()
 			return
@@ -376,10 +413,8 @@ func _input(ev: InputEvent) -> void:
 		var key: int = ev.physical_keycode
 		if key == KEY_ESCAPE:
 			if mode == "":
-				paused = true
-				audio.play("ui_click", 0.7)
-			elif mode == "pause":
-				_press("resume")
+				if open_pause():
+					audio.play("ui_click", 0.7)
 			elif mode == "end":
 				_press("leave")
 			get_viewport().set_input_as_handled()
@@ -407,9 +442,6 @@ func _input(ev: InputEvent) -> void:
 			"end":
 				if enter:
 					_press("restart")
-			"pause":
-				if enter:
-					_press("resume")
 		get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and mode != "":
 		var p := get_local_mouse_position()
@@ -456,8 +488,6 @@ func _draw() -> void:
 				_life()
 			"end":
 				_end()
-			"pause":
-				_pause()
 	pix.queue_redraw()
 
 func _title(y: float, text: String, col: Color, sub: String = "") -> void:
@@ -715,23 +745,6 @@ func _build_line(list: Array) -> String:
 	for f in list:
 		parts.append("%s %d" % [f.title(), f.rank])
 	return "keine" if parts.is_empty() else ", ".join(parts)
-
-func _pause() -> void:
-	var r := Rect2(W * 0.5 - 300, 210, 600, 660)
-	Ui.panel(self, r, Ui.CARD, Ui.GOLD_LO)
-	Ui.text(self, Ui.serif_b(), W * 0.5, r.position.y + 62, "PAUSE", 44, Ui.GOLD_HI, 1, 0.9)
-	Ui.piece(self, "divider", W * 0.5, r.position.y + 102)
-	var y := r.position.y + 146.0
-	for line in ["WASD, Pfeile oder gedrueckte Maustaste: laufen", "Strg: Rolle (schuetzt, Konter nach einem schweren Hieb)", "Leertaste: Sprung, nochmal: Sturzflug und Rutschen",
-			"Die Klinge schlaegt von selbst und zerschneidet Geschosse", "Faehigkeiten wirken von selbst: drei aktive, drei passive",
-				"E oder Klick auf eine Elementkugel: Element einsetzen", "T: Talente  -  C: Charakter und Ausruestung"]:
-		Ui.text(self, Ui.sans(), W * 0.5, y, line, 18, Ui.TEXT2, 1, 0.5)
-		y += 28.0
-	_button(Rect2(W * 0.5 - 190, r.end.y - 270, 380, 46), "WEITER", "resume")
-	_button(Rect2(W * 0.5 - 190, r.end.y - 210, 186, 46), "TALENTE", "talents", false)
-	_button(Rect2(W * 0.5 + 4, r.end.y - 210, 186, 46), "AUSRUESTUNG", "gear", false)
-	_button(Rect2(W * 0.5 - 190, r.end.y - 150, 380, 46), "NEUER LAUF", "restart", false)
-	_button(Rect2(W * 0.5 - 190, r.end.y - 90, 380, 46), "ZUM TITEL" if to_title else "BEENDEN", "leave", false)
 
 func _element() -> void:
 	var el := held

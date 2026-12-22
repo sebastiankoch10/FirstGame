@@ -172,6 +172,37 @@ static func slant(ci: CanvasItem, x: float, y: float, w: float, h: float, k: flo
 	ci.draw_polyline(pts, rim, 1.0, true)
 
 ## A dark panel in a double golden line (windows, cards).
+## A class at rest for the menus (title, pause): the atlas of her figure, its scale and whether its pixels stay sharp.
+const FIGURES := {"samurai": ["samurai", 4.0, true], "mage": ["arcanist_a", 2.0, false]}
+static var _figures := {}
+
+## Her figure standing (idle_down) with its shadow; foot: where she stands, k: on top of the scale of FIGURES.
+static func figure(ci: CanvasItem, klass: String, x: float, foot: float, t: float, k: float = 1.0) -> void:
+	if not FIGURES.has(klass):
+		return
+	if not _figures.has(klass):
+		var f: Array = FIGURES[klass]
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/figures/%s.json" % f[0]))
+		var tex := CanvasTexture.new()
+		tex.diffuse_texture = load("res://assets/figures/%s.png" % f[0])
+		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if f[2] else CanvasItem.TEXTURE_FILTER_LINEAR
+		_figures[klass] = {"tex": tex, "data": data, "scale": f[1]}
+	var g: Dictionary = _figures[klass]
+	var d: Dictionary = g["data"]
+	var cell := Vector2(d["cell"][0], d["cell"][1])
+	var origin := Vector2(d["origin"][0], d["origin"][1])
+	var anim: Array = d["anims"]["idle_down"]
+	var frame := int(anim[0]) + int(t * 6.0) % int(anim[1])
+	var cols := int(d["cols"])
+	@warning_ignore("integer_division")
+	var src := Rect2(Vector2(frame % cols, frame / cols) * cell, cell)
+	var s: float = g["scale"] * k
+	var shadow := Rect2(x - 70 * k, foot - 9 * k, 140 * k, 18 * k)
+	ci.draw_set_transform(shadow.get_center(), 0.0, Vector2(1.0, 0.13))
+	ci.draw_circle(Vector2.ZERO, 70.0 * k, Color(0, 0, 0, 0.45))
+	ci.draw_set_transform(Vector2.ZERO)
+	ci.draw_texture_rect_region(g["tex"], Rect2(Vector2(x, foot) - origin * s, cell * s), src)
+
 static func panel(ci: CanvasItem, r: Rect2, fill: Color = CARD, line: Color = GOLD_LO, glow: float = 0.0) -> void:
 	ci.draw_rect(Rect2(r.position + Vector2(0, 6), r.size), Color(0, 0, 0, 0.35))
 	ci.draw_rect(r, fill)

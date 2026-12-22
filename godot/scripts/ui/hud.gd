@@ -165,11 +165,18 @@ func _draw() -> void:
 	if free > 0 and not sim.over:          # free talent points wait in the window [T]
 		Ui.text(self, Ui.cond_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % free, 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)
 	var ty := 34.0
-	var lines: Array = ([test_line] if test_line != "" else []) + test_keys
+	# the test helpers of the pause (Optionen) say what is on (hud_cheat_draw)
+	var cheats: Array = []
+	if sim.cheat_god:
+		cheats.append("Testhilfe: Unverwundbar")
+	if sim.cheat_oneshot:
+		cheats.append("Testhilfe: Jeder Treffer toetet")
+	var lines: Array = cheats + ([test_line] if test_line != "" else []) + test_keys
 	if not lines.is_empty():
 		draw_rect(Rect2(0, 12, 620, 24.0 * lines.size() + 12.0), Color(0.03, 0.02, 0.03, 0.78))
 	for line in lines:
-		Ui.text(self, Ui.cond(), 28, ty, line, 18, Color("A7DEDC") if line == test_line else Color(Ui.TEXT, 0.92), 0, 0.6)
+		var col := Color("FFAA78") if cheats.has(line) else (Color("A7DEDC") if line == test_line else Color(Ui.TEXT, 0.92))
+		Ui.text(self, Ui.cond(), 28, ty, line, 18, col, 0, 0.6)
 		ty += 24.0
 
 ## The world point under a point of the minimap, or Vector2.INF off its land (hud_minimap_hit).

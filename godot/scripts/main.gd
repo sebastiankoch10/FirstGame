@@ -209,6 +209,7 @@ func _ready() -> void:
 	screens.restart.connect(_restart)
 	screens.leave.connect(_leave)
 	screens.next_level.connect(_next_level)
+	screens.quit.connect(_quit)
 	screens.to_title = Saves.from_title
 	screens.dev = not _keep
 	layer.add_child(screens)
@@ -236,6 +237,11 @@ func _leave() -> void:
 		get_tree().change_scene_to_file("res://scenes/title.tscn")
 	else:
 		get_tree().quit()
+
+## Beenden in the pause: the run ends and the game closes, from the title as well.
+func _quit() -> void:
+	_close_run()
+	get_tree().quit()
 
 ## After a level done the end screen offers the next one (campaign_next_available): the same class, the next level.
 func _next_level() -> void:
@@ -300,7 +306,11 @@ func _physics_process(_dt: float) -> void:
 		return
 	if opt.has("pause_at") and steps == int(opt["pause_at"]):
 		steps += 1
-		screens.paused = true
+		screens.open_pause(int(opt.get("pause_tab", "0")))   # pictures: pause_tab=0..4, pause_spell= the marked place
+		screens.pause.spell_sel = int(opt.get("pause_spell", "0"))
+		if opt.has("cheats"):
+			sim.cheat_god = true
+			sim.cheat_oneshot = true
 		return
 	if opt.has("goto"):
 		var g: PackedStringArray = String(opt["goto"]).split(",")
@@ -384,7 +394,7 @@ func _process(dt: float) -> void:
 	world.clear_round_hero(rig.cam)
 	world.atmos.frame(0.0 if sim.paused() or screens.paused else dt, rig)   # the air stands with the game
 	fx.frame(dt)
-	hud.visible = not opt.has("nohud") and not screens.talent_open   # the talent window fills the screen
+	hud.visible = not opt.has("nohud") and not screens.paused   # the pages of the pause fill the screen
 	if _testing:
 		hud.test_line = sim.bosses.test_line()
 	if _keep and sim.gear.changed:
