@@ -361,6 +361,66 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 - ~~**Bis das Talentnetz steht (Paket 4):** Combo 2 der Samurai ab Heldenstufe 5, das Finale ab Stufe 10 (erste Werte, aus dem Plan des Ausschnitts übernommen); bei der Arkanistin ebenso Zauber 4–6 ab Stufe 5 und 7–9 ab Stufe 10.~~ Ersetzt am 22.12.2026 (Paket 4 Teil 4): die Hiebe und Zauber kommen aus dem Klassenbaum der Talente.
 - **Technik:** [[Technische Architektur]] 8, Ist: [[Godot-Fassung]]. Richtwerte der fünf Regeln und Messverfahren: [[Fähigkeiten, VFX & Audio]] 3.
 
+### K82 Fähigkeiten schwächer, Heilung als passive Form (Nutzer 22.12.2026, Plan freigegeben, in Arbeit)
+**Auftrag:** Nach dem Spielen der Godot-Fassung: Das Balancing des Anfangs gefällt; sobald Elemente da sind, sind die Fähigkeiten zu stark („die Gegner kommen nicht mehr dran“, „die normale Horde ist uninteressant“, „nicht mit allem einen Strom komplett auslöschen“). Bewusst ohne Beispiele: alle Fähigkeiten werden durchgegangen. Heilung war für die Passiven gedacht und fehlt als verlässliche Wahl von Anfang an. Nur die Godot-Fassung; die Vorlage bleibt.
+
+**Was der Spieler sieht:** Normale Gegner überleben den ersten Treffer einer Fähigkeit fast immer; ein Strom wird ausgedünnt und gebremst, nicht gelöscht; die Horde erreicht die Heldin den ganzen Lauf über, die Waffe bleibt wichtig. Aussehen, Reichweite und Tempo der Fähigkeiten bleiben. Unter den Passiven gibt es von den ersten Stufen an Heilzauber.
+
+| Teil | Inhalt | Stand |
+|---|---|---|
+| 1 | Messwerkzeug (`tests/tools/godot/balance.py`, `godot/tests/bench.gd`): jede der 120 Fähigkeiten allein auf Rang 1, 5, 6 und 9, ganze Builds mit dem Bot, ganze Läufe | gebaut |
+| 2 | Stärke je Rang: Faktoren je Fähigkeit und Rang auf die Zahlen der Vorlage (`ability_tune.json`); alle untereinander gleich stark mit den Abzügen für Kontrolle und Heilung vom 16.12. | in Arbeit |
+| 3 | Niemand der Horde wird dauerhaft festgehalten (Regel in `Horde`) | in Arbeit |
+| 4 | **Nachtrag 22.12.: Karussell.** Das Werfen von Gegnern funktioniert nicht und entfällt; das Karussell macht nur Schaden und stößt die Gegner in Abständen weg | offen |
+| 5 | **Nachtrag 22.12.: Bosse.** Ein Bosskampf dauert 2 bis 3 Minuten (die Seidenkönigin im Testmodus auf Normal fällt viel zu schnell). Der Punkt des Plans „Bosse nehmen je Sekunde so viel wie heute“ gilt nicht mehr: Der Schaden der Fähigkeiten an Bossen wird so eingestellt, dass die Kämpfe 2 bis 3 Minuten dauern (der Bossfaktor der Vorlage wirkt in Godot bisher nicht); gemessen für alle Bosse, die Zeiten werden gemeldet | offen |
+| 6 | Eliten: Leben so, dass eine Elite weiter rund 20 s steht | offen |
+| 7 | Heilung als sechste passive Form mit acht Fassungen (ohne Element: Erneuerung), in den ersten drei Stufenaufstiegen mindestens einmal im Angebot | offen |
+| 8 | Ganze Läufe als Gegenprobe, Tests, Doku | offen |
+
+Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]]; Ist und Messverfahren: [[Godot-Fassung]], [[Tests & QA]].
+
+### K83 Licht, Bossangriffe, Aussehen aller Fähigkeiten (Nutzer 22.12.2026, Folgeauftrag, direkt nach K82, ohne Halt)
+**Auftrag (Nutzer 22.12.2026, vollständig):** Alles baut Claude, kein Codex. Vor dem Bau steht hier ein kurzer Plan mit Kollisionen und Empfehlungen; danach wird ohne Halt gebaut, am Ende Aufnahmen aus Godot.
+
+**B1 Licht und Kontrast.** Alles ist viel zu stark überbeleuchtet: Die Seidenkönigin sieht man im Kampf kaum, Dinge auf der Karte sind überstrahlt. Grundsätzlich eher düster und mit Kontrast, damit man sieht, wenn zum Beispiel ein Kettenblitz durchfährt. Nicht jedes Level muss düster sein; der Tempel darf hell bleiben.
+
+**B2 Bossangriffe.** Viel mehr Einschläge und Explosionen in der Art der Bombe aus den Fundstücken (deren Effekt gefällt sehr), zum Beispiel Salven, die beim Drachen einschlagen. Mehr Flächenangriffe wie das Schachbrettmuster, aber abgewandelt, nicht immer ein Schachbrett. Die Umgebung spielt mit: Wesen am Rand des Kampfplatzes laden sich sichtbar auf und schießen dann über das ganze Feld, je nachdem, wo sie stehen; man muss auf die Umgebung achten.
+
+**B3 Fähigkeiten, Grundregel.** Keine Linien und keine überstrahlten Kugeln mehr, nirgends; man erkennt an der Form, was die Fähigkeit ist (heute sehen viele gleich aus, weil nur ein heller Ball fliegt). Einzige Ausnahme: Beim Spiegelstrahl sind Linien in Ordnung. Alles eindrucksvoller und mächtiger; die Grundfähigkeiten ohne Element größer und ausgearbeitet, weil man sie von Anfang an hat. Maßstab ist, was gefällt: Glutodem (passt so), die Bombe, Donnerkeil (okay), Sonnenurteil (im Kern okay). Das ersetzt die Effektsprache „Glutkern“ vom 20.12., soweit sie zu hellen Kernen und Linien führt.
+
+**B4 Einzelne Fähigkeiten.**
+
+| Fähigkeit | Soll |
+|---|---|
+| Lunte | Zündschnur, die nicht perfekt gerade zum Ziel brennt, mit Zündschnur-Geräusch; am Ende eine Explosion mit Wucht, eine schwächere Fassung der Boss-Einschläge |
+| Eisblume | fliegt hin, dort steht eine Blume, die bremst und danach kurz explodiert |
+| Blitzschere | eine richtige Schere, aus Blitzen dargestellt, eindrucksvoller |
+| Erdspalte | ein durchgehender Krater, dessen Linie man verfolgen kann, statt einzelner Punkte |
+| Geisterritt | kleine Ritter, die durchreiten, statt Leuchtfiguren |
+| Sonnenurteil | bleibt; das Licht kommt nicht als Linie herunter, sondern schwingt kurz wie ein Seidenvorhang in 3D, nur angedeutet |
+| Sturmfalke | ein ausgearbeiteter Falke |
+| Lavakröte, Winterwölfe | eine echte Kröte, echte Wölfe |
+| Feuerrad | Flammen, die sich dezent umeinander drehen, keine Linien |
+| Splitterrose | eine große Rose, die sich aufdreht und dann vielleicht explodiert |
+| Sturmwolke | eine Wolke statt eines leuchtenden Balls |
+| Kältebrücke | eine Kältewelle, ein Wind, der sich überschlägt, statt einer Linie |
+| Seelenfresser | freie Hand, etwas Eigenes |
+| Klingenregen | mehrere Schwerter, die im Boden stecken bleiben |
+| Klingenfächer | echte Klingen statt Kugeln |
+| Spürklinge | eine Klinge statt eines Balls |
+| Feuerball | ein Ball, der sich wie ein kleiner Planet aus Glut und Wolken dreht; auf Rang 9 sind die Flammen aus dem Boden lebendiger und wackeln etwas |
+| Flammenpeitsche | ein richtiger Peitschenhieb statt einer Linie |
+| Grenzsteine | Felsen, die rollen (tun sie schon), aber besser aussehend |
+| Walzstein, Dynamo | sehen schrecklich aus, neu machen |
+| Glutrolle | zu stark überbeleuchtet |
+| Blitzwiesel, Eisigel | man sieht nichts; prüfen, ob das ein Fehler ist |
+| Donnerschritt | zu viel Wackeln; es darf nicht die ganze Zeit wackeln |
+| Karussell | komplett neu gestalten, passend zur neuen Regel aus K82 Teil 4 |
+
+**B5 Alle übrigen Fähigkeiten** nach derselben Grundregel durchgehen und überarbeiten, auch die nicht genannten.
+
+**Plan, Kollisionen, Empfehlungen:** folgt vor dem Bau (nach K82).
+
 ### Offene Fragen
 
 **Stand 30.11. abends.** Der Nutzer hat die Fragenliste beantwortet; die Antworten stehen im Kanon ([[Progression & Builds]] „Gesamtplan“, [[Leitbild]], [[Kampf & Begegnungen]], [[Klassen]], [[Boss-Design]]) und in [[DECISIONS]]. Offen bleibt:
