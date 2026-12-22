@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 7 Teil 4: Vergleich der Zahlen mit GameMaker
+- Neu: `tests/tools/godot/compare_numbers.py` (Strukturen der Vorlage, Klassen, Startwaffen, Skelettrollen, Bosse gegen die Konstanten der Godot-Fassung).
+- Ergebnis PASS: 347 Zahlen gleich, keine anders; 31 nur als Literal, 10 erklärt, 59 bewusst weggelassen; Gegenprobe greift. `abilities.json` neu erzeugt unverändert, Talentnetz PASS.
+- Godot-Code unverändert; Godot-Tests NOT RUN (nicht nötig), GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 7 Teil 3: Messung der fünf Regeln
 - Neu: `tests/tools/godot/rules.py` (15 Feuerformen und Horde gegen die fünf Regeln), `godot/tests/rules_tests.gd`.
 - Geändert: `fx/fx.gd` (Proben `fx_probe`, `own`, `mine`), `fx/fx_kit.gd` und `fx/fx_abilities.gd` (Protokoll der Bausteine), `view/camera_rig.gd` (`kicks`), `view/sfx.gd` (`calls`), `main.gd` (`noweapon`, `fx_probe`, `events_log`), `tests/run_tests.gd`.
@@ -140,8 +145,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/bosses/boss_ash.gd` (Tanzschritte mit Ascheschleppe auf dem Weg des Hofrahmens, Pirouette, Rosenwurf, Schleppe, Kohleregen, Glutkuss, Flammenband, vier Phasen, Aschenhochzeit), `godot/tests/ash_tests.gd`, Figuren `godot/assets/figures/ash.*`, `ash_parts.*` (gemalte Posen und Teile des Bestands).
 - Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `shots.gd` (`FAM_ROSE`), `boss_view.gd` (Schleier und kreisende Rosen, Tanzbilder, Schleppe `_cinder` mit Rändern, entzündete Rose, Säume ihrer Ringe, Farbreihe Asche), `world_view.gd`, `fx.gd`, `import_assets.py`, `run_tests.gd`, `grave_tests.gd`; Doku: Godot-Fassung, Technische Architektur 8, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF.
 - `visual-qa` gelaufen, nachgebessert (Breite der Bahnen und Lücke der Ringe sichtbar, Farben näher am Feuer, kleinerer Glutkern der Rosen). Godot-Tests siehe HANDOFF, Import PASS; GameMaker-Suiten NOT RUN.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 9: Grabastronom
-- Neu: `godot/scripts/sim/bosses/boss_grave.gd` (Steinmonde auf Bahnen, Polachse, Krater, Finsternis, neun Angriffe, vier Phasen, Ewige Nacht), `godot/tests/grave_tests.gd`, Figuren `godot/assets/figures/grave.*`, `grave_parts.*` (Pixelbilder der Vorlage, Zwischenfigur).
-- Geändert: `bosses.gd` (in `DEFS`, nicht im Tempel), `hazards.gd` (`path_point`), `shots.gd` (`FAM_STAR`), `boss_view.gd` (Himmelsrund und Sterne, Pixelfigur ohne Zwischenbilder, Mond, fallender Stein, Band und Säume eines Rings, Finsternis, gemalte Geschosse als Tabelle, eigene Säume der Lichtstrahlen), `world_view.gd`, `fx.gd` (Farbe, Größe, Licht und Klang der Sterne), `run_tests.gd`, `glass_tests.gd`, `tests/tools/godot/import_assets.py`.
-- `visual-qa` gelaufen, nachgebessert (Stein nicht skaliert, Kraterfläche gefüllt, Säume und Lückenkanten der Ringe, Polachse in Gold, Sterne sichtbar, Mondschatten und Weg). Godot 1012 PASS, 0 FAIL; Import PASS; GameMaker-Suiten NOT RUN.
