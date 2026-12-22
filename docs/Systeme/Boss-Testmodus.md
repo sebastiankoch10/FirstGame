@@ -7,7 +7,7 @@ updated: 2026-12-22
 ## Zweck
 Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vier Modi, umschaltbar in der ersten Zeile: Bosskampf, freie Szene, Run ab Minute X, Testraum.
 
-**Godot-Fassung (K81 Paket 6 Teil 5a, 22.12.2026):** Bosskampf, freie Szene und Lauf ab Minute X mit den Regeln und Zahlen dieser Notiz in `godot/scripts/ui/test_menu.gd`; Klassen Samurai, Arkanistin, zufällig; der Bosskampf im Versunkenen Tempel wie `-- boss=`; Talente „automatisch“ im Lauf ab Minute X nach dem Akt der Minute (das Talentnetz K80 hängt am Konto). Der Testraum folgt in Teil 5b. Einzelheiten: [[Godot-Fassung]].
+**Godot-Fassung (K81 Paket 6 Teil 5a, 22.12.2026):** Bosskampf, freie Szene und Lauf ab Minute X mit den Regeln und Zahlen dieser Notiz in `godot/scripts/ui/test_menu.gd`; Klassen Samurai, Arkanistin, zufällig; der Bosskampf im Versunkenen Tempel wie `-- boss=`; Talente „automatisch“ im Lauf ab Minute X nach dem Akt der Minute (das Talentnetz K80 hängt am Konto). Seit Teil 5b (22.12.2026) auch der **Testraum** nach dem Abschnitt „Testraum“ unten (`godot/scripts/sim/test_room.gd`, `ui/test_room_ui.gd`, `view/dummy_view.gd`). Abweichungen ([[DECISIONS]] 22.12.): die Uhr läuft weiter, nur die Stärke der Gegner bleibt die der Minute; die Puppe ist ein Bosskörper der Horde mit einer Million Leben (unter der Hälfte wieder voll), Frost friert sie nicht ein, Stoß und Zug bewegen sie nicht; rufbar sind Skelettkrieger, -späher, -wache und Elite-Krieger; der Raum spielt auf dem Grundriss der Welt; DPS unter ihren Füßen. Einzelheiten: [[Godot-Fassung]].
 
 ## Wichtige Dateien
 - `scripts/boss_test_mode`:

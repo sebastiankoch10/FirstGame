@@ -44,6 +44,7 @@ var account := Account.new()      # the account level: experience of all runs, a
 var talents := Talents.new()      # the talent net and the class tree (points from the account)
 var bank := ElementBank.new()     # the element account: particles per element, versions of the stages
 var wel := WeaponElements.new()   # what the element of her weapon does on its hits
+var room: TestRoom = null         # the test room of the test mode (TestRoom): the dummy, the strength of one minute
 var rng := RandomNumberGenerator.new()
 var run_seed := 1
 var events: Array = []
@@ -219,7 +220,9 @@ func step(inp: Dictionary) -> void:
 		mev.step(self)
 		elements.step(self)
 		gear.step(self)
-	if not over and time >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
+	if room != null:
+		room.step(self)
+	if not over and room == null and time >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
 		over = true
 		won = true
 		account.end_run(time)

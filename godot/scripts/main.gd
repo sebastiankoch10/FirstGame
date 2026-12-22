@@ -5,7 +5,8 @@ extends Node3D
 ## first level of that world), class=mage (the Arkanistin with her fox; without it the Samurai), demo (she
 ## plays by herself), nofx (no own effects), seed=N,
 ## at=x,y (start, metres), goto=x,y,N (she is set there at step N, speed=1: pictures of what changed out of view), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
-## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings),
+## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings), protect (nothing hurts
+## her, as F1 Schutz of the boss test),
 ## shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D frames_width=W,
 ## frames_on=<event,event> (pictures only from such an event on, for frames_after=N steps; frames_min=N: only when N
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
@@ -33,7 +34,10 @@ extends Node3D
 ## the test, as the boss test gives them), extra=ID:RANK (one more ability at that rank, on the last active place when
 ## all are taken), gear=1..3 (a full set of that rarity: magic, rare, legendary), scene (no bosses, no places),
 ## noenemies (no horde), run=M (a run from minute M: level-ups go on from here, the bosses before it count as won; with
-## time= of the start), talents_free=N (the points of a talent preset, not spent). The test mode of the title (TestMenu)
+## time= of the start), talents_free=N (the points of a talent preset, not spent), room=M (the test room, TestRoom: the
+## training dummy, the list of all abilities [L], the test menu [P], the enemies with the strength of minute M;
+## pictures: room_panel_at=<step> opens the menu, room_nolist, room_scroll=N rows, room_drag=<row of the book> carries
+## it, room_mouse=x,y puts the pointer there). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
@@ -54,6 +58,7 @@ var audio := Sfx.new()
 var hud := Hud.new()
 var overlay := Overlay.new()
 var screens := Screens.new()
+var room_ui := TestRoomUi.new()    # the test room: its list, its menu and the damage box (only with room=)
 var land := MapLand.new()          # the picture of the land for the world map and the minimap
 var bot: Bot
 var steps := 0
@@ -126,6 +131,7 @@ func _ready() -> void:
 		_takes_left = int(opt.get("frames_takes", "1"))
 		_skip_left = int(opt.get("frames_skip", "0"))
 	sim.test_no_death = opt.has("nodeath")
+	sim.test_invulnerable = opt.has("protect")   # the protection of the boss test (F1) from the start: recordings
 	speed = maxi(1, int(opt.get("speed", "1")))
 	if opt.has("at"):
 		var at: PackedStringArray = opt["at"].split(",")
@@ -165,6 +171,9 @@ func _ready() -> void:
 			sim.talents.preset(sim, 1 if m <= 10.0 else (2 if m <= 20.0 else 3))   # the talents of the act of its minute
 			sim.hero.hp = sim.hero.max_hp
 	TestMenu.setup_game(sim, opt)      # the scene and the run of the test mode
+	if opt.has("room"):                # the test room (TestRoom): the dummy, the strength of one minute
+		sim.room = TestRoom.new()
+		sim.room.setup(sim, int(opt["room"]))
 	_testing = opt.has("boss") or opt.has("test")
 	sim.account.frozen = _testing      # the boss test changes no account (dev_session_active)
 	if _testing:
@@ -239,6 +248,18 @@ func _ready() -> void:
 	screens.to_title = Saves.from_title
 	screens.dev = not _keep
 	layer.add_child(screens)
+	if sim.room != null:               # after the screens: its list and its menu get the input first
+		room_ui.setup(sim, screens, rig.cam, audio)
+		layer.add_child(room_ui)
+		sim.room.show_list = not opt.has("room_nolist")
+		if opt.has("room_scroll"):
+			room_ui.scroll_by(float(opt["room_scroll"]) * TestRoomUi.RH)
+		if opt.has("room_mouse"):
+			var rm: PackedStringArray = String(opt["room_mouse"]).split(",")
+			room_ui.force_mouse = Vector2(float(rm[0]), float(rm[1]))
+		if opt.has("room_drag"):
+			room_ui.mode = "drag"
+			room_ui.row = int(opt["room_drag"])
 	land.setup(sim)
 	add_child(land)
 	hud.land = land
@@ -327,8 +348,9 @@ func _card_of(want: String) -> int:
 	return 0
 
 func _physics_process(_dt: float) -> void:
-	if screens.paused or screens.holding():
-		if (screens.gear_open and opt.has("gear_at")) or (screens.talent_open and opt.has("talent_at")) or (screens.paused and opt.has("pause_at")) or (screens.map_open and opt.has("map_at")):
+	var room_hold := sim.room != null and sim.room.panel    # the menu of the test room holds the game
+	if screens.paused or screens.holding() or room_hold:
+		if (screens.gear_open and opt.has("gear_at")) or (screens.talent_open and opt.has("talent_at")) or (screens.paused and opt.has("pause_at")) or (screens.map_open and opt.has("map_at")) or (room_hold and opt.has("room_panel_at")):
 			steps += 1                 # pictures of the window: shot_at counts on while it holds the run
 		return
 	if opt.has("element_at") and steps == int(opt["element_at"]):
@@ -342,6 +364,10 @@ func _physics_process(_dt: float) -> void:
 		if opt.has("cheats"):
 			sim.cheat_god = true
 			sim.cheat_oneshot = true
+		return
+	if opt.has("room_panel_at") and steps == int(opt["room_panel_at"]) and sim.room != null:
+		steps += 1
+		room_ui.open_panel()
 		return
 	if opt.has("goto"):
 		var g: PackedStringArray = String(opt["goto"]).split(",")
@@ -602,9 +628,13 @@ func _test_key(code: int) -> void:
 			overlay.show_bodies = not overlay.show_bodies
 			said = "Koerperboxen " + ("EIN" if overlay.show_bodies else "AUS")
 		KEY_F11, KEY_F12:
-			sim.time = maxf(sim.time, 1500.0 if code == KEY_F11 else 1800.0)
-			sim.set_multipliers()
-			said = "Minute %d" % int(sim.time / 60.0)
+			if sim.room != null:           # the test room keeps its clock: the strength of minute 25 or 30
+				sim.room.set_minute(sim, 25 if code == KEY_F11 else 30)
+				said = "Minute %d" % sim.room.minute
+			else:
+				sim.time = maxf(sim.time, 1500.0 if code == KEY_F11 else 1800.0)
+				sim.set_multipliers()
+				said = "Minute %d" % int(sim.time / 60.0)
 	if said != "":
 		hud.toast(said, Color("A7DEDC"))
 	_hint()

@@ -1,21 +1,23 @@
 class_name TestMenu
 extends RefCounted
 ## The test mode of the title (boss_test_mode of the GameMaker version, K81 package 6 part 5): a development menu with
-## three kinds of test that start the game with options of main.gd (Saves.launch["opts"]).
+## four kinds of test that start the game with options of main.gd (Saves.launch["opts"]).
 ## Bosskampf: one boss as in one of its encounters, its whole fight or one ability, with the heroine of that minute
 ## (balanced or a random valid build), a difficulty for the boss, a seed and a talent preset.
 ## Freie Szene: any level and minute without bosses, an empty, balanced or random build, one more spell at a chosen
 ## rank, a full set of equipment, with or without the horde, a talent preset.
 ## Lauf ab Minute X: a normal run that starts at that minute: the bosses before it count as won, the enemies have its
 ## strength, the heroine is as strong as after that time (level, ability ranks, talents, equipment).
+## Testraum: a level without bosses, places and horde, the strength of the enemies of a minute; the training dummy, the
+## list of all 120 abilities and the test menu [P] (TestRoom, TestRoomUi).
 ## The settings live as long as the program (boss_test_settings); a restart of the test plays the same test again, a
 ## random boss or class is drawn here once. Tests never touch the save game (main.gd: no real game, frozen account).
 ## The game side (setup_game, run_from, game_line) is called by main.gd with its options.
 ## A boss fight plays in the Versunkener Tempel as `-- boss=` does; scene and run in the chosen level.
 
 const ENABLED := true             # BOSS_TEST_MENU_ENABLED: false hides the entry for a release without the test menu
-const MODES := ["boss", "scene", "run"]
-const MODE_NAMES := {"boss": "Bosskampf", "scene": "Freie Szene", "run": "Lauf ab Minute X"}
+const MODES := ["boss", "scene", "run", "room"]
+const MODE_NAMES := {"boss": "Bosskampf", "scene": "Freie Szene", "run": "Lauf ab Minute X", "room": "Testraum"}
 const CLASS_KEYS := ["samurai", "mage", "random"]
 const CLASS_NAMES := ["Samurai", "Arkanistin", "Zufaellig"]
 const DIFFICULTY: Array[float] = [0.8, 1.0, 1.25]
@@ -30,7 +32,7 @@ const SEED_MAX := 999999999
 
 static var cfg := {"mode": "boss", "boss": "dragon", "stage": 3, "klass": 0, "random_build": false, "difficulty": 1,
 	"attack": 0, "seed": 1337, "talents": 4, "level": 0, "scene_minute": 5, "build": 1, "spell": 0, "spell_rank": 9,
-	"gear": 0, "enemies": 0, "run_minute": 24, "run_talents": 0, "run_gear": 0}
+	"gear": 0, "enemies": 0, "run_minute": 24, "run_talents": 0, "run_gear": 0, "room_minute": 10}
 static var message := ""          # why a test did not start; the help of the mode when empty
 static var seed_text := ""        # the digits typed on the seed row
 static var seed_fresh := true     # the seed row was just marked: the next digit starts a new seed
@@ -117,6 +119,9 @@ static func rows() -> Array:
 	var cls: String = CLASS_NAMES[clampi(int(s["klass"]), 0, 2)]
 	var out: Array = [["Modus", MODE_NAMES[s["mode"]], "pick"]]
 	match String(s["mode"]):
+		"room":
+			out.append_array([["Level", Campaign.level(int(s["level"]))["name"], "pick"], ["Spielminute", "%d (Staerke der Monster)" % int(s["room_minute"]), "pick"],
+				["Klasse", cls, "pick"], ["Testraum starten", "", "go"]])
 		"scene":
 			var sp := scene_spells()
 			var spell := "Keiner" if int(s["spell"]) == 0 else AbilityData.title(sp[clampi(int(s["spell"]) - 1, 0, sp.size() - 1)])
@@ -149,6 +154,9 @@ static func rows() -> Array:
 static func info() -> Array:
 	var s := cfg
 	match String(s["mode"]):
+		"room":
+			return ["TESTRAUM", "Ohne Bosse, Fundorte und Horde", "Trainingspuppe mit Schadensmesser", "Monster mit der Staerke von Minute %d" % int(s["room_minute"]),
+				"", "IM SPIEL", "L: alle 120 Faehigkeiten", "P: Testmenue (Monster, Bosse, Figur)"]
 		"run":
 			var m := int(s["run_minute"])
 			var pre := Bosses.test_preset(m)
@@ -180,6 +188,8 @@ static func help() -> String:
 			return "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F9 Gegenstand, F10 Koerperboxen."
 		"run":
 			return "Lauf ab Minute X: normaler Lauf ab dieser Zeit, Figur so stark wie nach X Minuten. Regler: Maus ziehen oder Links / Rechts."
+		"room":
+			return "Testraum: Puppe, alle Faehigkeiten, Monster und Bosse auf Knopfdruck; die Spielminute geht in Schritten von 5."
 	return "Test-Presets ersetzen nur diese Entwicklungsrunde; der Spielstand bleibt unberuehrt."
 
 # ---------------------------------------------------------------- changing them
@@ -240,7 +250,10 @@ static func change(row: int, d: int) -> Dictionary:
 			else:
 				s["talents"] = _cycle(int(s["talents"]), 5, d)
 		"Spielminute":
-			s["scene_minute"] = _step_in(Array(SCENE_MINUTES), int(s["scene_minute"]), d)
+			if s["mode"] == "room":
+				s["room_minute"] = clampi(int(s["room_minute"]) + 5 * d, 0, 30)
+			else:
+				s["scene_minute"] = _step_in(Array(SCENE_MINUTES), int(s["scene_minute"]), d)
 		"Zauber dazu":
 			s["spell"] = _cycle(int(s["spell"]), scene_spells().size() + 1, d)
 		"Zauberstufe":
@@ -287,6 +300,10 @@ static func launch(direct: bool = false) -> Dictionary:
 	var o := {"seed": str(s["seed"])}
 	var level := 0
 	match String(s["mode"]):
+		"room":
+			level = int(s["level"])
+			var rm := int(s["room_minute"])
+			o.merge({"test": "", "room": str(rm), "scene": "", "noenemies": "", "nogen": "", "time": str(rm * 60), "talents": "0"})
 		"scene":
 			level = int(s["level"])
 			var m := int(s["scene_minute"])
@@ -383,6 +400,8 @@ static func run_from(sim, minute: int) -> void:
 ## The line of a test above its keys (boss_test_draw_gui): the boss test, else TESTSZENE or LAUF AB MINUTE with the
 ## level and the seed.
 static func game_line(sim, opt: Dictionary) -> String:
+	if sim.room != null:
+		return "TESTRAUM | %s | Minute %d | Seed %s" % [Campaign.level(sim.level_index)["name"], sim.room.minute, opt.get("seed", "1")]
 	var line: String = sim.bosses.test_line()
 	if line != "" or not (opt.has("scene") or opt.has("run")):
 		return line

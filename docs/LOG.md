@@ -4,6 +4,12 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-22 · Claude · K81 Paket 6 Teil 5b: Testraum
+- Neu: `godot/scripts/sim/test_room.gd`, `godot/scripts/ui/test_room_ui.gd`, `godot/scripts/view/dummy_view.gd`, `godot/tests/room_tests.gd`.
+- Geändert: `sim/horde.gd` (`F_DUMMY`, `spawn_kind`), `sim/bosses.gd` (`remove_all`, Sekunde der Stärke), `sim/sim.gd` (`room`), `main.gd` (`room=`, Bild-Optionen, `protect`), `ui/hud.gd`, `ui/test_menu.gd` (Modus Testraum), `view/world_view.gd`, `tests/testmode_tests.gd`, `tests/run_tests.gd`.
+- Zwischenauftrag: Film des Drachenkampfs (`record`, `boss=dragon stage=3 demo protect`, 2:00) verkleinert geschickt und gelöscht.
+- Godot-Logik 1753 PASS, 0 FAIL; `visual-qa` (Liste FAIL, behoben); GameMaker-Suiten NOT RUN.
+
 ### 2026-12-22 · Claude · K81 Paket 6 Teil 5a: Testmodus
 - Neu: `godot/scripts/ui/test_menu.gd`, `godot/tests/testmode_tests.gd`.
 - Geändert: `ui/title_menu.gd` (Eintrag und Bildschirm „Testmodus“, Regler, Karte), `title.gd` (`start_test`, `test_set=`), `main.gd` (Optionen des Tests), `sim/bosses.gd` (`test_equip` mit Minute und Zufallsbuild, `difficulty`), `sim/talents.gd` (`preset` ohne Verteilen), `ui/hud.gd`, `tests/resume_tests.gd`, `tests/run_tests.gd`; Doku: Godot-Fassung, Boss-Testmodus, Spielstände & Titelmenü, Roadmap, TA 8, Bugs & Ideen, DECISIONS, HANDOFF.
@@ -139,12 +145,3 @@ updated: 2026-12-22
 - Neu: `godot/scripts/sim/bosses/boss_behemoth.gd` (neun Angriffe, Brut, vier Phasen, Laufen mit Druck), `godot/tests/behemoth_tests.gd`, Figur `godot/assets/figures/behemoth.*` und Klänge `swamp_*` (über `tests/tools/godot/import_assets.py`).
 - Geändert: `horde.gd` (Brut `F_MINION`), `shots.gd` (geworfenes Geschoss mit Einschlag), `bosses.gd`, `boss_def.gd`, `boss_dragon.gd`, `sim.gd` (Neustart fegt keinen Boss mehr), `population.gd`, `boss_view.gd`, `world_view.gd`, `fx.gd`, `boss_tests.gd`, `run_tests.gd` und `run.py` (`test only=NAME`).
 - `visual-qa` gelaufen, nachgebessert (Stampfer, Schlammwelle, Kesselwand). Godot-Tests 871 PASS, 0 FAIL; Import PASS.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 4: Hydra
-- Neu: `godot/scripts/sim/bosses/boss_hydra.gd` (Becken, Arena, Hälse, acht Angriffe, drei Phasen, Sturmflut, eigene Kampfuhr), `godot/scripts/view/hydra_view.gd`, Shader `figure_cut`, `figure_glow`, `hydra_neck(_ink)`, `hydra_neck.gdshaderinc`, `hydra_water`, `godot/tests/hydra_tests.gd`, Bilder `godot/assets/figures/hydra*`, Klänge `godot/assets/sfx/hydra_*`.
-- Geändert: `bosses.gd` und `boss_def.gd` (Haken für eigenen Ort, Schutz, Kampfuhr, Truhe; Trefferpunkt am nächsten Körperteil; Hydra in `DEFS`), `horde.gd`, `world_map.gd`, `boss_view.gd`, `main.gd` (Kamera), `fx.gd`, `figure.gdshaderinc`, `fx_bolt.gdshader` (`hot`), `boss_tests.gd`, `run_tests.gd`, `tests/tools/godot/import_assets.py` (`hydra`, Bossplatz), `stage.json`, `slots.json`.
-- `visual-qa` gelaufen, nachgebessert (Bodenwarnung, Atem, Welle, Kopfreihe). Godot-Tests 832 PASS, 0 FAIL. Ältere LOG-Einträge ins Archiv.
-
-### 2026-12-21 · Claude · K81 Paket 3 Teil 3: Drache Aschenfluegel
-- Neu: `godot/scripts/sim/bosses/boss_dragon.gd` (neun Fähigkeiten aus den Bausteinen, Nahkampf, Wellen, vier Drehbücher), `godot/scripts/view/boss_view.gd`, `shaders/boss_flame|boss_dust|boss_bed.gdshader`, `boss_matter.gdshaderinc`, `godot/tests/dragon_tests.gd` (28 Prüfungen), Figur `godot/assets/figures/dragon.*`, Klänge, `ui/bosscap.png`.
-- Geändert: `bosses.gd` (Berührung, `interject`, Kessel ab sechs, `start_test`), `boss_def.gd`, `shots.gd` (`single`, Lebensdauer, Familien), `population.gd`, `world_view.gd`, `fx.gd`, `hud.gd` (Bossleiste, Phasentitel), `overlay.gd` (Namensleiste), `main.gd` (`boss=`), `tests/tools/godot/import_assets.py` (Posen des Drachen). `visual-qa` gelaufen, Befunde nachgebessert.

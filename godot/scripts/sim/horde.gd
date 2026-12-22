@@ -73,6 +73,7 @@ const F_BOSS := 8                  # a boss or miniboss: its own code moves it, 
 const F_MINION := 16               # a creature of a boss's brood (bv2_summon): it hunts and touches, then it is gone
 const F_REST := 32                 # a member of a guard place that rests at its post until the group is harmed (dormant)
 const F_GUARDIAN := 64             # the guardian of a guard place itself (run_guard, guardian_kind)
+const F_DUMMY := 128               # the training dummy of the test room (TestRoom), always with F_BOSS: it stands and counts
 # guardian_config: it rises in AWAKEN s, walks slowly, stops STAND short of her, its blow starts within BLOW_START,
 # lands at BLOW_HIT of BLOW_TIME and reaches GD_REACH; out of sight and LEASH from its post it rests there again
 const GD_AWAKEN := 0.9
@@ -277,12 +278,16 @@ func has_trait(i: int, t: String) -> bool:
 
 ## An enemy of the usual mix (population_spawn_enemy_base). role "scout" forces a scout (pack of a horde event).
 func spawn_base(sim, px: float, py: float, role: String = "") -> int:
-	var i := _add()
 	var elapsed: float = sim.time
 	var roll: int = sim.rng.randi_range(0, 99)
 	var runner := role == "scout" or (role == "" and elapsed >= 20.0 and roll < minf(30.0, 12.0 + elapsed / 15.0))
 	var tank := role == "" and elapsed >= 90.0 and roll >= 88
-	var kd := K_GUARD if tank else (K_SCOUT if runner else K_WARRIOR)
+	return spawn_kind(sim, px, py, K_GUARD if tank else (K_SCOUT if runner else K_WARRIOR))
+
+## An enemy of one role (K_WARRIOR, K_SCOUT, K_GUARD) with the values of its role and the strength of now (the test
+## room calls a role, troom_spawn).
+func spawn_kind(sim, px: float, py: float, kd: int) -> int:
+	var i := _add()
 	var b: Array = BASE[kd]
 	x[i] = px
 	y[i] = py

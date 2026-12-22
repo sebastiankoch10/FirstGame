@@ -180,7 +180,8 @@ func _draw() -> void:
 		Ui.text(self, Ui.cond(), 28, ty, line, 18, col, 0, 0.6)
 		ty += 24.0
 	# the small damage meter (dmeter_hud_draw, K70), below those lines while they stand
-	DamageMeter.hud_draw(self, sim, 28.0 if lines.is_empty() else 12.0 + 24.0 * lines.size() + 28.0)
+	if sim.room == null or not sim.room.show_list:   # the list of the test room stands there
+		DamageMeter.hud_draw(self, sim, 28.0 if lines.is_empty() else 12.0 + 24.0 * lines.size() + 28.0)
 
 ## The world point under a point of the minimap, or Vector2.INF off its land (hud_minimap_hit).
 static func minimap_at(p: Vector2) -> Vector2:
@@ -237,7 +238,7 @@ func _minimap() -> void:
 	Ui.piece(self, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
 
 func _time() -> void:
-	var t := int(sim.time)
+	var t := int(sim.time) if sim.room == null else sim.room.minute * 60   # the test room: the minute of its strength
 	@warning_ignore("integer_division")
 	Ui.text(self, Ui.serif(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("E9DCC0"), 1, 0.8)
 	Ui.piece(self, "divider", W * 0.5, 44)

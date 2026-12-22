@@ -183,8 +183,9 @@ static func scaling(seconds: float, level_hp: float, level_dmg: float) -> Dictio
 	return {"minute": minute, "tier": tier, "hp": HP_TIERS[tier] * level_hp, "damage": (1.0 + minute * 0.06) * level_dmg,
 		"speed": 1.0 + tier * 0.07, "projectiles": mini(3, int(floorf((minute - 5.0) / 10.0))), "projectile_speed": 1.0 + tier * 0.08}
 
-## A boss enters: an entry of the horde with its own body; with a main boss the horde goes.
-func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionary:
+## A boss enters: an entry of the horde with its own body; with a main boss the horde goes. seconds: the second of the
+## run its strength is that of (the test room: its minute), else that of its slot or, without one, of now.
+func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF, seconds: float = -1.0) -> Dictionary:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
 	var p := at if at != Vector2.INF else def.home(sim)
@@ -196,7 +197,7 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF) -> Dictionar
 			if Form.open(sim, q.x, q.y, def.radius):
 				p = q
 				break
-	var sc := scaling(sim.time if slot < 0 else SLOTS[clampi(slot, 0, 5)], sim.level_hp, sim.level_dmg)
+	var sc := scaling(seconds if seconds >= 0.0 else (sim.time if slot < 0 else SLOTS[clampi(slot, 0, 5)]), sim.level_hp, sim.level_dmg)
 	sc["hp"] *= difficulty            # boss_v2_scaling: the difficulty of the boss test
 	sc["damage"] *= difficulty
 	var i := H._add()
@@ -693,6 +694,20 @@ func _gone(sim, b: Dictionary) -> void:
 		sim.population.hold = false
 	if b["main"] and b["slot"] == 5:
 		final_down = true
+
+## Every running fight ends at once without its death (the test room: Boss entfernen, troom_clear_boss): its blocks,
+## its shots, its brood and its body go, nothing falls; the test of a boss ends with it.
+func remove_all(sim) -> void:
+	var H: Horde = sim.horde
+	for b in list.duplicate():
+		sim.hazards.drop_owner(b["hid"])
+		sim.shots.drop_own(b["hid"])
+		var i := H.index_of(b["hid"])
+		if i >= 0:
+			H.drop(i)
+		_gone(sim, b)
+	banner.clear()
+	test = {}
 
 ## A lost life during a fight starts the attempt over: full life, the script from its beginning, no cauldron.
 func restart(sim) -> void:

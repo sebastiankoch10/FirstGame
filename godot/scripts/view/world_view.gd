@@ -77,6 +77,7 @@ var motes := MultiMeshInstance3D.new()
 var areas := MultiMeshInstance3D.new()
 var boss_view := BossView.new()   # the bosses: figures, the matter of their attacks, cauldrons
 var gear_view := GearView.new()   # the finds of equipment on the ground
+var dummy_view: DummyView = null  # the training dummy of the test room (TestRoom)
 var atmos := AtmosView.new()      # the air: motes, fireflies, pools of the shafts (weather and atmos_fx)
 var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
 var water_mat: ShaderMaterial     # null in a world without water
@@ -153,6 +154,10 @@ func setup(s: Sim) -> void:
 	add_child(boss_view)
 	gear_view.setup(sim)
 	add_child(gear_view)
+	if sim.room != null:
+		dummy_view = DummyView.new()
+		dummy_view.setup(sim, self)
+		add_child(dummy_view)
 	atmos.setup(sim)
 	add_child(atmos)
 	for n in [blobs, areas, shots, motes]:
@@ -321,6 +326,8 @@ func update(dt: float) -> void:
 	_areas()
 	boss_view.update(dt)
 	gear_view.update(dt, ground_m)
+	if dummy_view != null:
+		dummy_view.update(dt)
 	_course(dt)
 	if not sites_built and sim.places.placed:
 		_sites()

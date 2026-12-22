@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tests of the test mode of the title (K81 package 6, Teil 5a; boss_test_mode of the GameMaker version): the rows of
-## the three modes and how they change, the seed typed in, what each test hands the game (Saves.launch: class, level,
+## the four modes and how they change, the seed typed in, what each test hands the game (Saves.launch: class, level,
 ## options) with a random boss and class drawn from the seed, the entry in the main list and its way back; on the
 ## side of the game the heroine of a minute (balanced and random valid build), the difficulty of the boss, the talent
 ## points left free, the scene (one more spell, a set of equipment, no bosses, no horde) and the run from minute X.
@@ -41,12 +41,14 @@ func test_rows() -> void:
 	TestMenu.change(0, 1)
 	var run := TestMenu.rows()
 	TestMenu.change(0, 1)
+	var room := TestMenu.rows()
+	TestMenu.change(0, 1)
 	var again: bool = TestMenu.cfg["mode"] == "boss"
 	var ends := true
-	for list in [boss, scene, run]:
+	for list in [boss, scene, run, room]:
 		ends = ends and list[-1][2] == "back" and list[0][0] == "Modus"
-	T.check("testmode: the rows of Bosskampf, Freie Szene and Lauf ab Minute X (boss_test_menu_labels), each ends with Zurueck",
-		boss.size() == 12 and scene.size() == 12 and run.size() == 10 and again and ends, "%d %d %d" % [boss.size(), scene.size(), run.size()])
+	T.check("testmode: the rows of Bosskampf, Freie Szene, Lauf ab Minute X and Testraum (boss_test_menu_labels), each ends with Zurueck",
+		boss.size() == 12 and scene.size() == 12 and run.size() == 10 and room.size() == 6 and again and ends, "%d %d %d %d" % [boss.size(), scene.size(), run.size(), room.size()])
 	var n := TestMenu.bosses().size()
 	var mains := 0
 	for e in TestMenu.bosses():
