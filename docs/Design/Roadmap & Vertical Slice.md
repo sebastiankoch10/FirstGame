@@ -395,7 +395,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R17 | Neue Gegner für die späten Levels (ersetzt die Entscheidung „die Horde bleibt bei drei“) | offen |
 | R18 | Beschworene Wesen (Golem, Wölfe, Raben und die übrigen) im Pixel-Look der Figurenregel | offen |
 | R19 | Samurai neu ausarbeiten; den Stil wählt Claude nach den drei Filmen, umschaltbar bleibt es | offen |
-| R20 | Gamepad mit simulierten Eingaben prüfen (ein echtes Pad hat Claude nicht) | offen |
+| R20 | Gamepad mit simulierten Eingaben prüfen (ein echtes Pad hat Claude nicht) | fertig 23.12.: Lauf und Fenster mit nachgestellten Eingaben geprueft (32 Pruefungen PASS); an einem echten Controller NOT RUN |
 
 ### K82 Fähigkeiten schwächer, Heilung als passive Form (Nutzer 22.12.2026, gebaut am 22.12., nicht abgenommen)
 **Auftrag:** Nach dem Spielen der Godot-Fassung: Das Balancing des Anfangs gefällt; sobald Elemente da sind, sind die Fähigkeiten zu stark („die Gegner kommen nicht mehr dran“, „die normale Horde ist uninteressant“, „nicht mit allem einen Strom komplett auslöschen“). Bewusst ohne Beispiele: alle Fähigkeiten werden durchgegangen. Heilung war für die Passiven gedacht und fehlt als verlässliche Wahl von Anfang an. Nur die Godot-Fassung; die Vorlage bleibt.
