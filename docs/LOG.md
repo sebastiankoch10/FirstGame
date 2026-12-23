@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 8: Boss-Kamera
+`godot/scripts/view/boss_view.gd` (`focus`): die Kamera rückt nach Norden, soweit der Kopf eines Bosses sonst unter der Bossleiste läge (höchstens 135 Einheiten). Behebt die Meldungen zu Drache, Grabastronom, Glasheiliger, Seidenkönigin, Behemoth und Minibossen.
+
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 7: Bodenlicht an Mauern
 `godot/shaders/floor_fade.gdshaderinc` (neu), `fx_wash.gdshader`, `project.godot`, `godot/scripts/view/world_view.gd` (`_floor_map`). Flaches Licht läuft vor Mauern und Kanten weich aus. Godot-Tests 1841 PASS.
 
