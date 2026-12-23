@@ -22,6 +22,8 @@ func run_all(runner) -> void:
 	test_boss_hides()
 	test_whisper()
 	test_names()
+	test_end()
+	test_question()
 	test_life()
 	test_items()
 	test_saved()
@@ -239,6 +241,108 @@ func test_names() -> void:
 	var names: Array = TestMenu.bosses().map(func(e): return e[1])
 	T.check("story: the names of the story in the list of the boss test", names.has("Die Amme") and names.has("Der Chor") and names.has("Aschenflügel")
 		and names.has("Die erste Tür") and names.has("Die dritte Tür"), str(names))
+
+## The last level is won: the finale runs until the question stands. Returns the run and the kinds of its events.
+func _won(level: int = 8) -> Array:
+	var s := _sim(level)
+	s.places.on = false
+	for k in 6:
+		s.horde.spawn_kind(s, s.hero.x + 40.0 * k - 100.0, s.hero.y + 60.0, Horde.K_WARRIOR)
+	s.course.prepare(s)
+	s.course.phase = "cleared"
+	s.course.clear_timer = 0.0
+	s.bosses.final_down = true
+	s.time = 1810.0
+	s.take_events()
+	s.step({})
+	return [s, []]
+
+func _run_end(s: Sim, seconds: float, inp: Dictionary = {}) -> Array:
+	var kinds: Array = []
+	for k in int(seconds * 60.0):
+		s.step(inp)
+		for e in s.take_events():
+			kinds.append(e["t"])
+	return kinds
+
+func test_end() -> void:
+	T.check("story: only the last level ends with the question", not (_won(7)[0] as Sim).story.telling() and (_won(8)[0] as Sim).story.telling())
+	var s: Sim = _won()[0]
+	var hp := s.hero.hp
+	var ev := _run_end(s, 6.5, {"mx": 1.0})
+	var H := s.horde
+	var near := 1.0e9
+	var idle := true
+	for i in H.count:
+		near = minf(near, U.pdist(H.x[i], H.y[i], s.hero.x, s.hero.y))
+	var quiet := not ev.has("tale_knock")
+	ev = _run_end(s, 3.0)
+	T.check("story: the mist and the horde come, it knocks once, then he asks; nothing hurts and she stands",
+		quiet and ev.count("tale_knock") == 1 and s.story.finale.phase == "ask" and s.hero.hp == hp and not s.over and s.time < 1811.0, "%s %s" % [s.story.finale.phase, str(s.hero.hp)])
+	_run_end(s, 6.0)
+	for i in H.count:
+		idle = idle and H.action[i] == Horde.A_IDLE
+	T.check("story: the horde waits in queues round her, nobody closer than arm's length", H.count > 30 and near > 50.0 and idle, "%d %.0f" % [H.count, near])
+	ev = _run_end(s, 1.0, {"answer": "ISOLDE"})
+	var said: String = s.story.finale.lines[0]["text"]
+	ev += _run_end(s, 6.0)
+	T.check("story: a wrong name: he asks on, no bell, and the level ends as always", said == Story.data()["wrong"] and s.over and s.won and s.done_title == s.course.text("title")
+		and s.story.name == "" and not ev.has("tale_bell") and ev.count("run_won") == 1, s.done_title)
+	var q: Sim = _won()[0]
+	_run_end(q, 9.5)
+	ev = _run_end(q, 17.0, {"answer": "ISEBRANDE"})
+	var lines: Array = q.story.finale.lines.map(func(l): return l["text"])
+	T.check("story: the name: one stroke of the bell, the horde lies down, two sentences, and the save game carries the name",
+		ev.count("tale_bell") == 1 and ev.count("lie_down") > 30 and q.horde.count == 0 and lines == Story.data()["right"] and q.over and q.done_title == "ISEBRANDE"
+		and q.story.name == "Isebrande" and Saves.title(q.story.name, 1) == "Isebrande", "%s %s" % [str(lines), q.done_title])
+	var w := _sim(8)
+	w.story.name = "Isebrande"
+	T.check("story: whoever has the name is not asked again", not w.story.ask(w))
+	var r := _sim(8)
+	r.bosses.final_down = true
+	r.bosses.next_slot = Bosses.SLOTS.size()
+	r.time = 1810.0
+	_steps(r, 4)
+	T.check("course: a run left after the fall of its final boss goes on to its end", r.course.phase == "cleared", r.course.phase)
+
+func _typed(c: String) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.unicode = c.unicode_at(0)
+	ev.pressed = true
+	return ev
+
+func test_question() -> void:
+	var s: Sim = _won()[0]
+	var scr := Screens.new()
+	scr.setup(s, Sfx.new())
+	scr._process(0.016)
+	var shut := not scr.open_pause() and not scr.open_map() and scr.mode == "tale"
+	var Q := scr.tale
+	Q.input(_typed("x"))
+	var early := Q.typed == ""
+	_run_end(s, 9.5)
+	for c in ["i", "S", "1", "e", "q"]:
+		Q.input(_typed(c))
+	Q.input(_key(KEY_BACKSPACE))
+	T.check("story: no pause during the end; letters are typed in any case, the back key takes one away", shut and early and Q.typed == "ISE", Q.typed)
+	Q.input(_key(KEY_DOWN))                 # the board comes out at A,
+	Q.input(_key(KEY_RIGHT))                # B
+	Q.input(_key(KEY_ENTER))
+	Q.input(_key(KEY_LEFT))
+	Q.input(_key(KEY_LEFT))                 # round to the arrow back
+	Q.input(_key(KEY_ENTER))
+	var board := Q.typed == "ISE" and Q.answer == null
+	Q.input(_key(KEY_RIGHT))
+	Q.input(_key(KEY_RIGHT))
+	Q.input(_key(KEY_ENTER))
+	for c in ["r", "a", "n", "d", "e", "x"]:
+		Q.input(_typed(c))
+	Q.input(_key(KEY_ENTER))
+	T.check("story: the board gives letters with the arrows, no more than nine fit, Enter answers once", board and Q.answer == "ISEBRANDE" and Q.take_answer() == "ISEBRANDE" and Q.take_answer() == null and not Q.asking(),
+		"%s %s" % [Q.typed, str(board)])
+	var a := scr.audio
+	scr.free()
+	a.free()
 
 func test_life() -> void:
 	var s := _sim(0)

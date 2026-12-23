@@ -44,7 +44,8 @@ extends Node3D
 ## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
 ## story (the sentences of the story as in a real game, a save game without any found; story_all: all of them found,
 ## for the page Chronik with pause_at=N pause_tab=4, story_say=<id>:<step> says the one of data/story.json there,
-## story_whisper=S a skeleton whispers from that second),
+## story_whisper=S a skeleton whispers from that second, story_end=N the question at the very end begins at step N,
+## story_answer=TEXT it is answered with that, "-" for silence; story_board=N with the board of letters, cell N marked),
 ## roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
 ## start as a fusion of rank N, its choices on A), rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
 ## the reaction of the elements a and b goes off on the nearest enemy; several keys rx=0_1,2_3 take turns). The test mode of the title (TestMenu)
@@ -400,6 +401,14 @@ func _close_run() -> void:
 			_write_story()
 
 func _input_state() -> Dictionary:
+	if sim.story.telling():               # the end of the story: only her answer counts
+		if opt.has("story_answer"):
+			if opt.has("story_board"):
+				screens.tale.cell = int(opt["story_board"])
+			screens.tale.play("" if opt["story_answer"] == "-" else String(opt["story_answer"]).to_upper())
+		elif bot != null:
+			return bot.input(sim)
+		return {"answer": screens.tale.take_answer()}
 	if bot != null:
 		return bot.input(sim)
 	if opt.has("roll_every"):              # films of the Schritt: she rolls in place, to and fro
@@ -420,7 +429,7 @@ func _input_state() -> Dictionary:
 	var space := Input.is_physical_key_pressed(KEY_SPACE)
 	var jump := space and not _space_was
 	_space_was = space
-	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "reroll": screens.take_reroll(), "confirm": screens.take_confirm(), "link": screens.take_link()}
+	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "reroll": screens.take_reroll(), "confirm": screens.take_confirm(), "link": screens.take_link(), "answer": screens.tale.take_answer()}
 
 ## rx=a_b: the reaction goes off on the nearest enemy, again and again (only for pictures).
 func _demo_reaction() -> void:
@@ -533,6 +542,13 @@ func _physics_process(_dt: float) -> void:
 		var ss: PackedStringArray = String(opt["story_say"]).split(":")
 		if steps == int(ss[1]) if ss.size() > 1 else steps == 30:
 			sim.story.say(ss[0])
+	if opt.has("story_end") and steps == int(opt["story_end"]):      # pictures: the end of the story begins (story_answer=)
+		if not sim.course.built:
+			sim.course.prepare(sim)
+		sim.hero.x = sim.course.c.x         # in the boss place, as in the game
+		sim.hero.y = sim.course.c.y
+		sim.course.zone_r = 700.0
+		sim.story.finale.begin(sim)
 	if opt.has("gift_at") and steps == int(opt["gift_at"]) and sim.progress.choice.is_empty():
 		# pictures: a level-up whose first card is the gift of her abilities and her weapon, if one is on offer
 		steps += 1
@@ -578,6 +594,8 @@ func _physics_process(_dt: float) -> void:
 		for e in sim.take_events():
 			if e["t"] == "enemy_death" and not e.get("eaten", false):
 				world.add_ghost(e)   # an eaten one leaves no body
+			elif e["t"] == "lie_down":
+				world.lie_down(e)
 			if _on_events.has(e["t"]):
 				_frames_moment(e)
 			if _stop_on.has(e["t"]) and _stop_at < 0:
@@ -604,7 +622,8 @@ func _process(dt: float) -> void:
 	_music()
 	if load_test != null and load_test.frame(sim, dt):
 		get_tree().quit()
-	hud.visible = not opt.has("nohud") and not screens.paused   # the pages of the pause fill the screen
+	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling()   # the pages of the pause fill the screen
+	overlay.visible = not sim.story.telling()
 	if _testing:
 		hud.test_line = TestMenu.game_line(sim, opt)
 	if _keep and sim.gear.changed:

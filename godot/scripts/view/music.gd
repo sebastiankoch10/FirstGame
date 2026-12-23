@@ -79,7 +79,7 @@ static func track_for(ctx: String, world: String, final: bool, fights: int) -> S
 
 ## The context of a run (fg_audio_tick): none once it is over, boss while a boss fights, else level.
 static func run_context(sim) -> String:
-	return "none" if sim.over else ("boss" if not sim.bosses.list.is_empty() else "level")
+	return "none" if sim.over or sim.story.telling() else ("boss" if not sim.bosses.list.is_empty() else "level")
 
 ## The piece of a run now: its world, the boss themes, the end boss theme while the boss of minute 30 fights.
 static func run_track(sim) -> String:

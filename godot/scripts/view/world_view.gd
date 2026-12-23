@@ -349,6 +349,10 @@ func ripple(x: float, y: float, strength: float) -> void:
 	ripple_next = (ripple_next + 1) % 12
 	water_mat.set_shader_parameter("ripples", ripples)
 
+## At the end of the story they lie down instead of falling (Finale): slowly, without a blow, and they stay for a while.
+func lie_down(e: Dictionary) -> void:
+	ghosts.append({"x": e["x"], "y": e["y"], "dir": 0.0, "t": 0.0, "facing": e["facing"], "who": e["who"], "scale": e["scale"], "elite": false, "rest": true})
+
 func add_ghost(e: Dictionary) -> void:
 	if ghosts.size() < 80:
 		ghosts.append({"x": e["x"], "y": e["y"], "dir": e["dir"], "t": 0.0, "facing": e["facing"], "who": e["who"], "scale": e["scale"], "elite": e["elite"]})
@@ -401,6 +405,9 @@ func update(dt: float) -> void:
 
 const MIST_COL := {"night": Color(0.2, 0.14, 0.3), "day": Color(0.44, 0.4, 0.52)}   # w3 mist_col; Nebelgrat: day
 const MIST_SHEETS := [[0.3, 1.0], [0.8, 0.85], [1.4, 0.55], [2.2, 0.3]]   # height (m), share: the upper ones thinner, so figures stay readable
+const REST_FALL := 1.1            # lie_down: seconds until one lies, how long it stays and how long it takes to fade
+const REST_STAY := 8.0
+const REST_FADE := 3.0
 const MIST_SHARE := 0.5           # with the shares of the sheets and the noise about the strength .62 of the template on the ground
 const SEAL_COL := Color8(170, 215, 170)
 
@@ -439,7 +446,7 @@ func _course_setup() -> void:
 ## glows faintly while it sleeps and strongly while it breaks.
 func _course(dt: float) -> void:
 	var C := sim.course
-	var on := C.active()
+	var on := C.active() or sim.story.telling()
 	if on:
 		var cm := U.to3(C.c.x, C.c.y)
 		var r := C.zone_r / U.UNITS_PER_M
@@ -755,7 +762,15 @@ func _horde(dt: float, nb: int) -> int:
 	while gi >= 0:
 		var g: Dictionary = ghosts[gi]
 		g["t"] += dt
-		var p: float = g["t"] / 0.32
+		var rest: bool = g.get("rest", false)
+		var p: float = g["t"] / (REST_FALL if rest else 0.32)
+		if rest and g["t"] < REST_STAY + REST_FADE:
+			var rc: Array = tables[g["who"]][4][U.dir8(g["facing"])]
+			var rh := map.floor_h(g["x"], g["y"])
+			batches[g["who"]].add(U.to3(g["x"], g["y"], rh), rc[0] + clampi(int(p * rc[1]), 0, int(rc[1]) - 1), rc[2], 0.0, 0.0,
+				Color(1, 1, 1, 0), clampf((g["t"] - REST_STAY) / REST_FADE, 0.0, 1.0), rh <= 0.0, g["scale"], false)
+			gi -= 1
+			continue
 		if p >= 1.0:
 			ghosts.remove_at(gi)
 		else:

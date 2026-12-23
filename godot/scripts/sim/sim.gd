@@ -208,6 +208,9 @@ func step(inp: Dictionary) -> void:
 		if inp.get("confirm", false):
 			_revive()
 		return
+	if story.telling():               # the question at the very end: nothing else runs (Finale)
+		story.finale.step(self, inp.get("answer"))
+		return
 	if freeze_t > 0.0:
 		freeze_t -= U.DT
 		return

@@ -91,6 +91,8 @@ func input(sim: Sim) -> Dictionary:
 		if answers:
 			out["choose"] = 0
 		return out
+	if sim.story.telling():
+		return {"answer": ""} if answers else out        # it has no name
 	if sim.life_lost:
 		if answers:
 			out["confirm"] = true

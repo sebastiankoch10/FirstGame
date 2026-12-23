@@ -50,6 +50,7 @@ var talent_open := false          # the talent window [T] is open: the run rests
 var talent_win := TalentWindow.new()
 var map_open := false             # the world map [Tab] is open: the run rests
 var map_win := MapWindow.new()
+var tale := TaleEnd.new()         # the end of the story: the question and its answers
 var pause := PauseMenu.new()      # the pause: tabs, actions and the pages Status, Zauber, Optionen
 var to_title := false             # the game came from the title: leaving goes back there (else the game ends)
 var dev := false                  # a test session: every level of the campaign is open (campaign_unlocked)
@@ -77,6 +78,8 @@ func setup(s: Sim, a: Sfx) -> void:
 	add_child(talent_win)
 	map_win.setup(s, a)
 	add_child(map_win)
+	tale.setup(s, a)
+	add_child(tale)
 	pause.setup(s, a)
 	add_child(pause)                  # above the two windows of its tabs
 	pause.pick_tab.connect(show_tab)
@@ -107,7 +110,7 @@ func holding() -> bool:
 
 ## Opens the world map ([Tab], world_map_open): only in the running game, not over a window or in the pause.
 func open_map() -> bool:
-	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or gear_open or talent_open or paused or map_open:
+	if sim.over or sim.life_lost or sim.story.telling() or not sim.progress.choice.is_empty() or held >= 0 or gear_open or talent_open or paused or map_open:
 		return false
 	map_open = true
 	map_win.open_window()
@@ -121,7 +124,7 @@ func close_map() -> void:
 ## Opens the pause (Esc) at tab t, -1 the one of the last pause (pause_tab_get); not over another window or after the
 ## run.
 func open_pause(t: int = -1) -> bool:
-	if sim.over or sim.life_lost or not sim.progress.choice.is_empty() or held >= 0 or map_open:
+	if sim.over or sim.life_lost or sim.story.telling() or not sim.progress.choice.is_empty() or held >= 0 or map_open:
 		return false
 	paused = true
 	show_tab(pause.tab if t < 0 else t)
@@ -189,6 +192,8 @@ func _process(dt: float) -> void:
 		m = "end"
 	elif sim.life_lost:
 		m = "life"
+	elif sim.story.telling():
+		m = "tale"
 	elif not sim.progress.choice.is_empty():
 		m = "choice"
 	elif held >= 0:
@@ -258,7 +263,7 @@ func _press(id: String) -> void:
 ## Opens the drag menu with element `el` (-1: the first container with a charge); `slot` marks a place (-1: the first
 ## that can take it). False when nothing can be opened.
 func open_element(el: int = -1, drag: bool = false, slot: int = -1) -> bool:
-	if sim.over or sim.paused() or paused:
+	if sim.over or sim.paused() or paused or sim.story.telling():
 		return false
 	var full: Array = sim.elements.full()
 	if full.is_empty():
@@ -368,6 +373,10 @@ func _element_input(ev: InputEvent) -> void:
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
 		mouse_guard = false
+	if sim.story.telling():
+		tale.input(ev)
+		get_viewport().set_input_as_handled()
+		return
 	if mode == "element":
 		_element_input(ev)
 		return
@@ -507,7 +516,7 @@ func _button(r: Rect2, label: String, id: String, strong: bool = true) -> void:
 func _draw() -> void:
 	buttons.clear()
 	pix.items.clear()
-	if mode != "":
+	if mode != "" and mode != "tale":
 		var a := clampf(age / 0.18, 0.0, 1.0)
 		draw_rect(Rect2(0, 0, W, H), Color(0.01, 0.008, 0.02, (0.3 if mode == "element" else 0.62) * a))
 		match mode:

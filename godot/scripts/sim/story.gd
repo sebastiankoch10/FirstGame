@@ -45,6 +45,7 @@ var whisper_at := -1.0            # second of the run from which the whisper wai
 var line := {}                    # the sentence that stands: {id, text, t, wait, a (0..1 to be seen), final}
 var whisper := {}                 # the whisper that stands: {hid, x, y, text, t}
 var life_text := ""               # the line under the window "Leben verloren"
+var finale := Finale.new()        # the question at the very end and its two answers
 var rng := RandomNumberGenerator.new()
 
 # ---------------------------------------------------------------- the texts
@@ -179,6 +180,17 @@ func say(id: String, wait: float = 0.0) -> void:
 		return
 	learn(id)
 	line = {"id": id, "text": e["text"], "t": 0.0, "wait": wait, "a": 0.0, "final": id.begins_with("f")}
+
+## The last level is won: is the question asked (Finale)? In every real run until the name was given.
+func ask(sim) -> bool:
+	if not on or name != "" or sim.level_index != LAST_LEVEL or finale.phase != "":
+		return false
+	finale.begin(sim)
+	return true
+
+## The end is being told: the fight stands, the picture is without the signs of the run.
+func telling() -> bool:
+	return finale.running()
 
 ## She lost a life: now and then a line under the window, each of them once per save game.
 func life_lost() -> void:

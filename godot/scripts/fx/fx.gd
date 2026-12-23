@@ -401,7 +401,15 @@ func handle(e: Dictionary) -> void:
 		"stage_next":
 			audio.play("boss_spawn", 0.9)
 		"run_won":
-			audio.play("level_up", 1.0)
+			if sim.story.finale.phase == "" or not sim.story.finale.right:      # the true end stays quiet
+				audio.play("level_up", 1.0)
+		"tale_knock":
+			audio.play("st_knock", 1.0)
+		"tale_bell":
+			audio.play("st_bell", 1.0)
+			rig.add_trauma(0.25)
+		"tale_beast":
+			audio.play("dragon_wing", 0.3)
 		"pickup":
 			var p := _fig(e["x"], e["y"], 26.0)
 			match e["kind"]:

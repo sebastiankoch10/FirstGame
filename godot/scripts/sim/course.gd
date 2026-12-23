@@ -380,14 +380,15 @@ func step(sim) -> void:
 		sim.emit({"t": "course_arena"})
 	if phase == "arena" and sim.bosses.final_up():
 		phase = "boss"
-	if phase == "boss" and sim.bosses.final_down:
+	# final_down before the boss phase: a run that was left after the final boss had fallen and goes on now
+	if phase in ["closing", "arena", "boss"] and sim.bosses.final_down:
 		phase = "cleared"
 		clear_timer = CLEAR_SECONDS
 		_message(text("done"), 0.0 if sim.story.final_words(sim) else 8.0)   # its last words instead, the first time
 		sim.emit({"t": "course_cleared", "text": msg})
 	if phase == "cleared":
 		clear_timer -= dt
-		if clear_timer <= 0.0 and sim.progress.choice.is_empty():
+		if clear_timer <= 0.0 and sim.progress.choice.is_empty() and not sim.story.ask(sim):
 			phase = "done"
 			sim.level_done(text("title"))
 

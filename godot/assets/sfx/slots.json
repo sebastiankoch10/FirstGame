@@ -371,5 +371,11 @@
  "x_fuse": [
   "x_fuse_1.wav",
   "x_fuse_2.wav"
+ ],
+ "st_knock": [
+  "st_knock_1.wav"
+ ],
+ "st_bell": [
+  "st_bell_1.wav"
  ]
 }
