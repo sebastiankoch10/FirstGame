@@ -181,7 +181,7 @@ func setup(s: Sim) -> void:
 	tables.append(gb.table(ACTIONS + ["awaken"]))
 	horde_blade.append(true)
 	add_child(gb)
-	if sim.map.world == "wald":
+	if sim.map.world == "wald" or sim.room != null:
 		for k in FOREST_FIGURES.size():
 			var fb := FigureBatch.new()
 			fb.setup(FOREST_FIGURES[k], KIND_CAP[Horde.K_FAIRY + k], FigureBatch.PAINTED, 0.5)

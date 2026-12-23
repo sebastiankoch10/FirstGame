@@ -20,7 +20,8 @@ const NOTE_COL := Color8(238, 207, 133)
 const BOOK_FIRST: Array[int] = [630, 601, 612, 624, 686, 118, 693, 640, 671, 652, 631, 606, 610, 625, 406, 704, 716, 722, 730, 741]
 ## What the menu calls (troom_enemy_kinds without the fairy, the snake and the wisp: the horde has the three roles of
 ## the skeletons only, user 21.12.2026).
-const KINDS := [["warrior", "Skelettkrieger"], ["scout", "Skelettspaeher"], ["guard", "Skelettwache"], ["elite", "Elite-Krieger"]]
+const KINDS := [["warrior", "Skelettkrieger"], ["scout", "Skelettspaeher"], ["guard", "Skelettwache"], ["elite", "Elite-Krieger"],
+	["fairy", "Waldfee"], ["snake", "Waldschlange"], ["wisp", "Irrwisch"], ["wisp_great", "Grosser Irrwisch"]]
 
 var minute := 10                  # the strength of the enemies (troom_minute): 0-30
 var dummy := 0                    # id of the dummy in the horde, 0 without one
@@ -200,7 +201,8 @@ func spawn(sim, kind: String, n: int) -> int:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
 	var play: Rect2 = sim.map.play
-	var kd: int = {"scout": Horde.K_SCOUT, "guard": Horde.K_GUARD}.get(kind, Horde.K_WARRIOR)
+	var kd: int = {"scout": Horde.K_SCOUT, "guard": Horde.K_GUARD, "fairy": Horde.K_FAIRY, "snake": Horde.K_SNAKE, "wisp": Horde.K_WISP,
+		"wisp_great": Horde.K_WISP_GREAT}.get(kind, Horde.K_WARRIOR)
 	var t: float = sim.time
 	sim.time = minute * 60.0       # the life and the traits of an elite are those of the minute
 	for k in n:

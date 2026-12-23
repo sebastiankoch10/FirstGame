@@ -186,6 +186,8 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		var f: Form = sim.abilities.find(sid) if sid > 0 else null
 		if f != null:
 			icons.append_array(Ui.ability_icons(f, Rect2(x, ry - 1, 30, 30)))
+		elif sid == RunStats.WEAPON:                       # her weapon: the picture of her class's first one
+			icons.append([Ui.tex("eqi_weapon_%s_0" % sim.hero.klass), Rect2(x, ry - 1, 30, 30)])
 		else:
 			var c := Vector2(x + 15, ry + bh * 0.5)
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(9, 0), c + Vector2(0, 9), c + Vector2(-9, 0)]), col)
