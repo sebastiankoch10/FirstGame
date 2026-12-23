@@ -265,6 +265,8 @@ func _marks() -> void:
 		return
 	var S := _safe()
 	var hero := sim.hero
+	var plate: Array = []                  # only the nearest thing shows its plate: several on a heap would cover each other
+	var plate_d := NEAR
 	for m in L:
 		var g3 := U.to3(m[0], m[1], sim.map.floor_h(m[0], m[1]))
 		if cam.is_position_behind(g3):
@@ -279,8 +281,12 @@ func _marks() -> void:
 		if prog > 0.0:
 			draw_arc(c, 15.0 * GUI, 0.0, TAU, 40, Color(0, 0, 0, 0.45), 3.0 * GUI, true)
 			draw_arc(c, 15.0 * GUI, -PI * 0.5, -PI * 0.5 + TAU * clampf(prog, 0.0, 1.0), 40, col, 3.0 * GUI, true)
-		if U.pdist(hero.x, hero.y, m[0], m[1]) < NEAR:
-			_plate(q, m[3], m[4], col, true)
+		var dist := U.pdist(hero.x, hero.y, m[0], m[1])
+		if dist < plate_d:
+			plate_d = dist
+			plate = [q, m[3], m[4], col]
+	if not plate.is_empty():
+		_plate(plate[0], plate[1], plate[2], plate[3], true)
 
 ## The soft ring of a usable thing at q (hc_glow): two rings breathing in its colour.
 func _glow(q: Vector2, col: Color) -> void:
