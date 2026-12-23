@@ -134,6 +134,19 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			hearth.distance_fade_begin = LIGHT_FADE_FROM
 			hearth.distance_fade_length = LIGHT_FADE_LEN
 			root.add_child(hearth)
+			# less daylight inside its walls (u_inner): a soft dim on the floor only
+			var dim := Decal.new()
+			var shade := GradientTexture2D.new()
+			shade.gradient = Gradient.new()
+			shade.gradient.colors = PackedColorArray([Color(0.05, 0.04, 0.08, 1.0), Color(0.05, 0.04, 0.08, 1.0)])
+			dim.texture_albedo = shade
+			dim.albedo_mix = 0.3
+			dim.size = Vector3(absf(float(r[2]) - float(r[0])), 0.5, absf(float(r[3]) - float(r[1])))
+			dim.position = from_m([(float(r[0]) + float(r[2])) * 0.5, (float(r[1]) + float(r[3])) * 0.5, 0.0])
+			dim.distance_fade_enabled = true
+			dim.distance_fade_begin = LIGHT_FADE_FROM
+			dim.distance_fade_length = LIGHT_FADE_LEN
+			root.add_child(dim)
 	return {"lights": lights, "groups": drawn, "gates": gates}
 
 ## The fire of the bowls and candles: upright tongues (the matter of boss_flame.gdshader) at their light's marker.
