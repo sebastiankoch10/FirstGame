@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FIGURES = ROOT / "godot/assets/figures"
 STANDARD = art_paths.FIGURE_STANDARD
 GROUND = (112, 116, 98)
-SEED, SEEDS = 202, {}
+SEED, SEEDS = 202, {"chor_C": 303}
 
 LOOK = ("Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between "
         "all parts, muted colours, light from the upper left, no pixel grain. ")
@@ -31,6 +31,17 @@ NEW = ("The reference images show figures of a game. Take from them ONLY the pai
        "three quarter view from slightly above, the same level of detail. Do not copy their bodies, clothes or weapons. "
        "Paint {}: {} One single complete figure, {}, " + PLAIN[0].lower() + PLAIN[1:])
 ENEMY, BOSS = "standing, turned towards the lower left", "seen from the front and slightly from above, filling the picture"
+# The model copies the body of its style picture (doors on the roots of the tree stump): beasts and things get the hooded
+# servant as style, people the tree stump.
+THINGS = set("fee schlange irrlicht irrlicht_gross waechter_wald waechter_tempel tuer1 tuer2 tuer3 koenig krebs qualle hund rabe "
+             "grabstein kaefer maulwurf mond stuhl leuchter loewe schlammnest egel reiher baer schaukelpferd kasten kloetze".split())
+STANDS = {"schlange": "one long unbroken body from the tail to the head, two coils on the ground, out of them the thick neck rises in an S curve up to the head like a cobra, no legs, no feet, no arms",
+          "egel": "one thick unbroken body, the rear lies on the ground and the front rises up, no legs, no feet, no arms",
+          "irrlicht": "floating in the air, without arms and legs", "irrlicht_gross": "floating in the air, without arms and legs",
+          "qualle": "floating in the air, without arms and legs", "mond": "floating in the air, without arms and legs",
+          **{n: "an animal on its natural legs, not upright like a person, turned towards the lower left" for n in
+             ("hund", "kaefer", "maulwurf", "loewe", "reiher", "schaukelpferd", "krebs", "rabe")},
+          "fee": "hovering in the air, turned towards the lower left"}
 PLACE = ("The reference image shows the camera and the look of a game world. Keep ONLY these: the high camera looking obliquely down "
          "on the ground, clear large stylised 3D shapes, few small details, soft shadows, warm lamps against cool shade. "
          "Do not copy its castle walls. Show a new place without any people or creatures: {} A wide open floor in the middle for "
@@ -43,23 +54,23 @@ KIT = ("The reference image shows the look of a game world: clear large stylised
 F = {
     "pavian": ("Laubpavian", "Tempel. Die Affen haben die Priester überdauert und falten die Hände, wenn man hinsieht.", ("baboon", "idle_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A stocky baboon with a mane of rust red autumn leaves, grey brown fur, pale grim face, bronze bracelets."),
-        ("trägt die Reste eines Priesters", "a stocky baboon with grey brown fur and a mane of rust red leaves, wearing a torn dark teal priest stole with a faded gold hem and a string of wooden prayer beads, long strong arms, knuckles near the ground."),
-        ("alt, mit Tempelmaske", "a broad old silver grey baboon, a cracked bronze temple mask covering the upper face, a mane of dry brown leaves, a rope belt with small clay tablets, long strong arms.")]),
+        ("trägt die Reste eines Priesters", "a wild hunched baboon leaning on long strong arms with the knuckles on the ground, grey brown fur, a mane of rust red leaves, only a torn dark teal priest stole with a faded gold hem hangs around the neck, a string of wooden prayer beads, no other clothes."),
+        ("alt, mit Tempelmaske", "a wild hunched old silver grey baboon leaning on long strong arms with the knuckles on the ground, a cracked bronze temple mask covering the upper face, a mane of dry brown leaves, small clay tablets on a rope around the neck, no clothes.")]),
     "fee": ("Fee", "Wald. Sie flattert um Lichter, die niemand löscht.", ("forest_fairy", "idle_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A thin forest fairy made of twigs and bark with four moth wings, orange eye spots on the wings, small glowing amber eyes."),
         ("Motte mit Holzgesicht", "a hovering moth creature with four big dusty brown moth wings with dark eye spots, a furry collar, a smooth carved wooden mask as face, thin insect legs."),
         ("trockenes Blatt", "a small hovering leaf spirit, its body and four wings are curled dry autumn leaves in brown and dull orange, a face of bark with two small amber eyes, thin twig arms with claws.")]),
     "schlange": ("Schlange", "Wald. Das Unterholz ist wach geblieben.", ("forest_snake", "idle_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A forest snake made of roots and leaves with a wooden dragon like head, amber eyes and a red forked tongue."),
-        ("Dornenranke", "a thick snake made of twisted thorny bramble vines, long dark red thorns along the back, a wedge shaped head of dark wood with amber eyes, coiled and raised to strike."),
-        ("Rinde und Pilze", "a heavy snake with a body of cracked bark plates, moss between the plates, small pale mushrooms on the back, a broad flat head with yellow eyes, coiled and raised to strike.")]),
+        ("Dornenranke", "a thick snake made of twisted thorny bramble vines, long dark red thorns along the back, a wedge shaped head of dark wood with amber eyes, ready to strike."),
+        ("Rinde und Pilze", "a heavy snake with a body of cracked bark plates, moss between the plates, small pale mushrooms on the back, a broad flat head with yellow eyes, ready to strike.")]),
     "irrlicht": ("Irrlicht", "Wald. Lichter, die keiner ausbläst, weil keiner geht.", ("forest_wisp", "idle_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A floating will-o'-the-wisp, a teal flame inside a small cage of roots and leaves."),
         ("Laterne, die von allein schwebt", "an old rusty iron lantern floating in the air, a cold teal flame inside, a torn piece of dark cloth hanging from it like a ghostly tail, a broken chain."),
         ("Grablicht", "a floating thick melted red grave candle with a tall teal flame, wax drips like small arms, two dark hollow eyes in the wax.")]),
     "irrlicht_gross": ("Großes Irrlicht", "Die große Form, gehört zur Wahl beim Irrlicht.", ("forest_wisp_great", "idle_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A large floating will-o'-the-wisp, a bright teal flame inside a big cage of roots and leaves, a long spiral of teal smoke."),
-        ("drei Laternen an einem Ast", "a crooked dead branch floating in the air with three old rusty iron lanterns hanging from it, cold teal flames inside, torn dark cloth trailing below."),
+        ("drei Laternen an einem Ast", "a crooked dead branch floating in the air with exactly three old rusty iron lanterns hanging from it in a row, left, middle and right, cold teal flames inside, torn dark cloth trailing below."),
         ("Leuchter aus Grablichtern", "a floating cluster of five thick melted red grave candles grown together, tall teal flames, wax drips like long arms, dark hollow eyes in the wax.")]),
     "waechter_wald": ("Elite-Wächter Wald", "Wald. Er steht, wo er zuletzt stand, und ist verwachsen.", ("guardian_wald", "walk_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A hulking monster of thick twisted roots around dark stones, one glowing amber eye, green leaves and orange blossoms on the back, big root claws."),
@@ -67,7 +78,7 @@ F = {
         ("Hirsch aus Holz und Stein", "a huge heavy stag beast on four thick legs of roots and stone, a wooden skull like face with amber eyes, wide broken branch antlers with a few orange leaves, moss on the back.")]),
     "waechter_tempel": ("Elite-Wächter Tempel", "Versunkener Tempel. Eine Steinfigur, die weiter Wache hält.", ("guardian_schrein", "walk_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A hulking temple golem of pale sandstone blocks with bronze edges, dark teal cloth, small coral branches on the shoulders, two small glowing eyes in a dark helmet."),
-        ("Statue mit halbem Gesicht", "a huge walking temple statue of weathered pale stone, a calm carved face with one half broken away, cracks filled with dark green algae, a stone round shield, barnacles and coral on the shoulders."),
+        ("steinerner Wächter mit Schild", "a huge walking temple statue of weathered pale stone, a calm carved face with one half broken away, cracks filled with dark green algae, a stone round shield, barnacles and coral on the shoulders."),
         ("ertrunkener Ritter", "a huge drowned temple knight in heavy green corroded bronze armour, water plants hanging from the closed helmet, a ship anchor on a chain as weapon.")]),
     "tuer1": ("Die erste Tür", "Drei Türen vor einer Kinderstube. Eine Tür, der man Arme gegeben hat.", ("sentinel", "pose", 0), BOSS, [
         ("wie heute, neu gemalt", "A massive forest guardian of mossy stone blocks and roots with small branches as horns, a glowing teal rune in the chest."),
@@ -82,30 +93,30 @@ F = {
         ("Tür als Körper", "a giant boss monster: the body is a tall heavy black wooden door overgrown with thorny vines in a broken stone frame, thick arms and short legs of dark stone wrapped in long red thorns, a big keyhole in the middle of the door glowing orange, no head."),
         ("Kinderzimmertür", "a giant boss monster: the body is a tall painted wooden nursery door, faded red paint, a carved bird on the door, a round brass door knob, long wooden arms and legs like a jointed doll wrapped in thorny vines, an orange glow from the gap under the door, no head.")]),
     "amme": ("Die Amme", "Sie hat genäht und wickelt seither alles ein, damit nichts mehr friert. Sie trägt die Krone des Kindes.", ("silk", "pose", 0), BOSS, [
-        ("wie heute, mit zu kleiner Krone", "A pale tall silk queen with a stern face, wrapped in layers of torn pale silk and webs, a very small golden child crown much too small on her head, behind her a big round cocoon of cloth, a high closed dress."),
-        ("strenge Näherin mit sechs Armen", "a tall gaunt old nurse with a stern tired face, a white cloth cap with a tiny golden crown on top, a high closed grey dress and a long stained apron, six thin arms, the hands hold long needles with red thread and scissors, wrapped cloth bundles hang from her belt."),
+        ("wie heute, mit zu kleiner Krone", "A pale tall silk queen with a stern face, wrapped in layers of torn pale silk and webs. Replace the big spiked headdress by smooth long pale hair with one tiny plain golden crown that is much too small. Her dress is closed up to the chin, thick grey cloth covers chest and shoulders. Behind her a big round cocoon of cloth."),
+        ("strenge Näherin mit vier Armen", "a tall gaunt old nurse with a stern tired face, a white cloth cap with a tiny golden crown on top, a high closed grey dress and a long stained apron, six long thin arms, three on the left side and three on the right side like a spider, the hands hold long needles with red thread and scissors, wrapped cloth bundles hang from her belt."),
         ("Spinne unter dem Rock", "a tall stern nurse with a white veil and a tiny golden crown, a high closed grey dress, the wide skirt of pale sewn blankets is lifted by eight long thin black spider legs, wrapped cloth bundles sewn to the skirt.")]),
     "chor": ("Der Chor", "Sieben Priester. Einer schloss ab, sechs sangen. Sie gingen ins Wasser und wuchsen zusammen.", ("hydra_head", "open", 0), BOSS, [
         ("sieben Hälse aus einem Gewand", "a giant boss monster: one wide heap of wet dark teal priest robes, out of it rise seven long pale necks like snakes, on every neck a bald drowned priest head with a wide open singing mouth and white eyes, gold collars, algae."),
-        ("sieben verwachsene Priester", "a giant boss monster: seven drowned priests grown together at their robes into one wide body, seven hooded heads side by side at different heights, all with wide open singing mouths, pale wet skin, dark teal robes with faded gold hems, algae and barnacles."),
-        ("sieben singende Steinmasken", "a giant boss monster: a low mound of wet dark stone, coral and robes, out of it rise seven long necks of twisted rope and algae, on every neck a pale stone mask of a priest with a wide open singing mouth, dark inside, gold rims.")]),
+        ("sieben verwachsene Priester", "a giant boss monster: seven drowned priests grown together at their robes into one wide body, exactly seven hooded heads, three in the front row and four behind them a little higher, all with wide open singing mouths, pale wet skin, dark teal robes with faded gold hems, algae and barnacles."),
+        ("singende Steinmasken (im Spiel dann sieben)", "a giant boss monster: a low mound of wet dark stone, coral and robes, out of it rise exactly seven long necks of twisted rope and algae, three on the left, three on the right and one in the middle, on every neck a pale stone mask of a priest with a wide open singing mouth, dark inside, gold rims.")]),
     "glas": ("Die Glasheilige", "Sie sah zu und schwieg. Als sie reden wollte, setzte der Chor sie in ein Fenster.", ("glass", "pose", 0), BOSS, [
         ("wie heute, neu gemalt", "A floating saint of stained glass with pale long hair and a small golden crown, a high closed bodice and a long pointed dress of red, violet and white glass pieces with gold edges, open hands."),
-        ("Mund mit Blei verschlossen", "a floating saint made completely of stained glass pieces held by dark lead lines, a calm glass face with a strip of dark lead across the mouth, a round church window as halo behind the head, a long closed dress of red, violet and pale blue glass, open hands."),
-        ("zerbrochen, Licht im Innern", "a floating hooded saint made of sharp broken glass, big shards missing from the long robe, warm golden light shining out from the hollow inside, dark lead lines, splinters floating around her, hands folded.")]),
+        ("Mund mit Blei verschlossen", "A floating holy woman made completely of stained glass pieces held by thick dark lead lines, also her face, hair and hands are glass. A wide strip of dark lead covers her mouth. A round church window as halo behind her head, a high closed bodice, a long pointed dress of red, violet and pale blue glass, open hands."),
+        ("zerbrochen, Licht im Innern", "A floating holy woman made of broken stained glass, big shards are missing from her long dress and from half of her face, warm golden light shines out of the hollow inside, dark lead lines, a high closed bodice, sharp glass splinters float around her.")]),
     "masken": ("Die Maskenprozession", "Drei Räte. Sie tragen einen leeren Mantel durch die Höfe und sagen, dem König gehe es gut.", ("masks", "pose", 0), BOSS, [
         ("wie heute, unten fehlt ein Streifen", "An empty floating dark red royal cloak with a golden collar and golden embroidery, nobody inside, torn hems, at the bottom hem one straight strip of cloth is cut out."),
         ("drei Räte tragen den Mantel", "a boss group: three small bent councillors in black robes with pale gold masks, one weeping, one stern, one wailing, together they hold up a huge empty dark red royal cloak with a golden collar on long poles, nobody inside the cloak, one straight strip is cut out of its hem."),
-        ("der Mantel steht aufrecht, Masken darum", "a boss: a huge empty dark red royal cloak standing upright as if a king wore it, a golden collar with black emptiness inside, empty sleeves with golden gloves, three pale gold masks floating around the collar, one weeping, one stern, one wailing, one straight strip is cut out of the hem.")]),
+        ("der Mantel steht aufrecht, Masken darum", "a huge empty dark red royal cloak with golden embroidery that hangs upright in the air as if an invisible king wore it, a high golden collar with only black emptiness inside, the wide sleeves hang down empty, under the torn hem there is nothing, no body, no legs, no head; exactly three pale gold masks float around the collar: a weeping mask on the left, a stern mask above the collar, a wailing mask on the right.")]),
     "braut": ("Die Aschebraut", "Der Köder. Sie tanzte bis zuletzt. Wo seine Hand lag, da glüht es noch.", ("ash", "pose", 0), BOSS, [
         ("wie heute, eine Hand wie gehalten", "A dancing bride with dark hair and a wreath of dried roses, a high closed layered lace wedding dress in ash grey and dull rose with glowing burnt hems, a long burnt veil, one hand raised as if somebody held it."),
         ("Asche mit glühender Hand", "a dancing bride made of grey ash and charcoal, fine glowing orange cracks, a high closed wedding dress of grey ash lace, a long veil turning into smoke, one hand raised as if somebody held it, that hand glows bright orange."),
-        ("verkohltes Kleid, leeres Gesicht", "a tall bride in a heavy high closed charred white wedding dress, burnt black from the hem upwards with embers in the folds, a thick grey veil covering the whole face, a wreath of burnt flowers, one gloved hand raised as if somebody held it, a glowing hand print on the back of the glove.")]),
+        ("verkohltes Kleid, leeres Gesicht", "a tall bride facing the viewer in a heavy high closed white wedding dress with long sleeves, burnt black from the hem upwards with embers in the folds, a thick grey veil falls over her whole face down to the chest, a wreath of burnt flowers, one raised hand as if somebody held it, a glowing orange hand print on this hand.")]),
     "astronom": ("Der Grabastronom", "Er rechnete aus, wann der Gast kommt, und verschwieg den Rest. Man mauerte ihn ein.", ("grave", "pose", 0), BOSS, [
         ("wie heute, neu gemalt", "A skeletal astronomer in a long dark violet robe with golden star embroidery, a golden disc on the chest, small brass instruments on the belt, one bony hand raised."),
-        ("mit den Steinen seiner Mauer", "a tall gaunt astronomer with a grey beard and blindfolded eyes, a long dark violet robe with golden stars, bricks and mortar still sticking to one shoulder and arm, a big brass ring instrument with small stone moons around his head, one moon has a sleeping child face."),
+        ("mit den Steinen seiner Mauer", "a very tall gaunt old astronomer with a long grey beard and a dirty cloth tied over the eyes, a wide torn long dark violet robe with golden star embroidery and long hanging sleeves, a piece of a broken brick wall still sticks to his shoulder and arm, a big brass orbit ring stands behind his head with small cratered stone moons on it, one moon has a sleeping child face, one bony hand raised."),
         ("Sternenrohr statt Gesicht", "a tall thin astronomer in a long dark violet robe covered with white chalk numbers, instead of a face a big brass telescope lens in the hood glowing pale, long thin fingers holding a brass compass, small stone moons floating around him, one moon has a sleeping child face.")]),
-    "ise": ("Ise", "Eine Hälfte des Kindes, halb erwachsen. Sie hält sich für die Echte.", ("astralice", "fly_down", 0), BOSS, [
+    "ise": ("Ise", "Zwei Hälften eines Kindes, jede halb erwachsen. Jede hält sich für die Echte.", ("astralice", "fly_down", 0), BOSS, [
         ("wie heute, neu gemalt, im langen Gewand", "A floating ice spirit with a calm pale face, big flowing hair of pale blue ice crystals, a long closed heavy robe of frost and blue cloth, long wide sleeves."),
         ("halb Eis, in der Mitte eine Naht", "a floating robed ice witch in a long closed heavy blue gown with wide sleeves, long white hair frozen into icicles, the left half of the figure is solid clear ice, the right half fades into dark frosty mist, a coarse red thread seam runs down the middle."),
         ("Porzellanpuppe", "a floating porcelain doll witch with a cracked white porcelain face, long frozen pale blue hair, a long closed old fashioned blue winter dress with a high collar and frost patterns, jointed doll hands, a red thread seam on one side.")]),
@@ -114,17 +125,17 @@ F = {
         ("halb Feuer, in der Mitte eine Naht", "a floating robed fire witch in a long closed heavy dark red gown with wide sleeves, long burning orange hair, the right half of the figure is glowing embers and flame, the left half fades into dark smoke, a coarse red thread seam runs down the middle."),
         ("Porzellanpuppe", "a floating porcelain doll witch with a cracked sooty white porcelain face, long burning orange hair, a long closed old fashioned dark red dress with a high collar and burnt hems, jointed doll hands, a red thread seam on one side.")]),
     "koenig": ("Der König (zweite Gestalt, Level 8)", "Das Sumpfmonster ist der König. In Level 8 richtet er sich auf.", ("behemoth", "idle_down", 0), BOSS, [
-        ("der Behemoth, aufgerichtet, mit Siegelring", "a giant boss monster: a huge swamp creature of dark mud, moss and reeds standing upright like a tired king, broad heavy shoulders, a sad heavy face of mud with small pale eyes, a golden signet ring on one thick finger, water plants hanging like a cloak."),
-        ("König unter dem Schlamm", "a giant boss: a very tall broad old king covered in black mud and moss, a long beard of water plants, a torn royal tunic under the mud, bare head without a crown, one huge arm of mud and roots, a golden signet ring on the other hand, sad pale eyes."),
-        ("trägt ein leeres Bett", "a giant boss monster: a huge bent swamp giant of mud, roots and reeds with a sad heavy face, in his arms he carefully carries an empty wooden cradle with a small blanket, a golden signet ring on one finger, moss on the shoulders like a cloak.")]),
+        ("der Behemoth, aufgerichtet, mit Siegelring", "a giant swamp creature that has stood up like a tired old king: a massive heavy body of wet dark mud and brown leaves, a broad sad beast face with small yellow eyes and two short tusks, long moss and pink mushrooms hang from the shoulders like a royal cloak, thick arms down to the knees, a golden signet ring on one thick finger, not muscular, no human skin, no clothes, no cloth."),
+        ("König unter dem Schlamm", "a giant very old king who is half swamp: a heavy long royal coat soaked with black mud covers the whole body, moss, reeds and roots grow out of the coat, a very long beard of water plants, a sad tired face, hollow pale eyes, bare head without a crown, one arm has become a huge root arm, a golden signet ring on the other hand."),
+        ("trägt ein leeres Bett", "a giant bent swamp creature of wet dark mud, roots, reeds and moss with a broad sad beast face and small yellow eyes, it carefully holds a small old wooden baby cradle with curved rockers in both arms, the cradle is empty, a golden signet ring on one finger, not muscular, no human skin, long moss on the back like a cloak.")]),
     "schmied": ("Der Scherenschmied (versteckter Boss)", "Der Rat nahm ihm die Hände und setzte ihm Klingen an, damit er nützlich bleibt.", None, BOSS, [
-        ("Koloss mit zwei Scherenblättern", "a giant boss: a sooty broad blacksmith colossus in a scorched leather apron, both forearms end in one huge single scissor blade each, iron bands and screws at the elbows, a bald head with a rusty iron mask, glowing embers on the shoulders."),
-        ("alter, gebeugter Mann", "a boss: a bent old blacksmith with a grey beard and sad eyes, a long burnt leather apron with many scissors on the belt, both arms end in long narrow scissor blades tied on with straps, dirty bandages, thin legs."),
+        ("Koloss mit zwei Scherenblättern", "a giant sooty blacksmith colossus in a scorched leather apron with a rusty iron mask, he has no hands: at both elbows iron clamps and screws hold one enormous straight steel scissor blade each, as long as his legs, the points touch the ground, glowing embers on the shoulders."),
+        ("alter, gebeugter Mann (im Spiel dann ohne Hände)", "a bent thin old blacksmith with a grey beard and sad eyes, a long burnt leather apron with many small scissors on the belt. Both his hands were cut off: like a pirate with a hook instead of a hand he wears an iron cuff on each forearm stump, and out of each cuff grows one long rusty curved blade, half of a giant pair of scissors. There are no hands and no fingers in the picture."),
         ("selbst zur Schere geworden", "a giant boss monster: a tall thin iron man shaped like huge open scissors, the two blades are his long legs, big round scissor handles as shoulders, a small sooty head with a welding mask, thin iron arms, rust.")]),
     "glocke": ("Der Glockenträger (versteckter Boss)", "Er durfte die Glocke nicht schlagen lassen. Er hält sie noch.", None, BOSS, [
         ("Riese mit der Glocke auf dem Rücken", "a giant boss: a huge bent giant in torn grey sackcloth carrying an enormous cracked bronze bell on his back with thick ropes, both hands reach back and hold the bell clapper still, tired bearded face, bare feet."),
         ("Mönch, der den Klöppel umarmt", "a giant boss: a huge monk in a dark brown hooded robe who stands inside an enormous cracked bronze bell, only his hooded head, arms and feet are visible, his arms hug the big iron clapper, moss and rope on the bell."),
-        ("Glocke als Kopf", "a giant boss monster: a huge broad stone skinned giant in torn grey cloth, instead of a head an enormous cracked bronze bell sits on his shoulders, he holds the iron clapper with both hands so that it cannot swing, ropes and chains.")]),
+        ("Glocke als Kopf", "a giant with cracked stone skin in torn grey cloth, he has no head and no face: directly on his shoulders sits an enormous cracked bronze church bell that is as wide as his shoulders, out of the bell hangs the iron clapper in front of his chest, he holds it still with both hands, ropes and chains.")]),
 }
 
 # level: (title, story, end boss, ground colours, enemies [(name, German line, text)], looks [(line, text)], building pieces)
@@ -134,13 +145,13 @@ L = {
         ("kroete", "Krötenspießer", "schon gemalt (Standardtafel)", ""),
         ("diener", "Tempeldiener", "schon gemalt (Standardtafel)", ""),
         ("ertrunkener", "Ertrunkener Messdiener", "trägt noch das Licht", "a drowned temple servant with pale wet skin and wet dark hair over the face, a long soaked dark teal robe with algae, holding exactly one old oil lamp on a chain"),
-        ("krebs", "Säulenkrebs", "wohnt im Tempelstein", "a big crab that lives in a broken carved stone column capital as its shell, thick grey blue claws, small dark eyes, barnacles"),
+        ("krebs", "Säulenkrebs", "wohnt im Tempelstein", "a big hermit crab, on its back it carries a broken carved stone column capital as its shell, only the thick grey blue claws, six legs and two eyes look out under the stone, barnacles"),
         ("qualle", "Qualle", "schwebt wie eine Ampel", "a floating pale violet jellyfish with a bronze ring around its dome, long thin tentacles, a dim cold light inside, small shells"),
         ("muschel", "Muschelwache", "schließt sich hinter dem Schild", "a stout temple guard in green corroded bronze armour and closed helmet, a giant ribbed sea shell as shield, exactly one short trident")], None, None),
     4: ("Burg Nebelgrat", "Der König fehlt, und keiner darf es sagen.", "Die Glasheilige", [
         ("nebelsoldat", "Nebelsoldat", "die Rüstung ist leer", "an empty castle guard armour walking on its own, dark blue grey plates and a torn blue tabard, pale fog flows out of the open helmet and the gaps, exactly one long halberd"),
-        ("kanzlist", "Kanzlist", "schreibt weiter Lügen auf", "a thin chancellery clerk in a long black coat with ink stains, a pale tired face with round glasses, a big quill pen like a spear, a satchel full of papers"),
-        ("hund", "Burghund", "keiner ruft ihn", "a gaunt big grey hunting hound with visible muscles, a heavy iron collar with a broken chain, scars, pale eyes, lowered head"),
+        ("kanzlist", "Kanzlist", "schreibt weiter Lügen auf", "a thin medieval court clerk in a long black robe with a white ruff collar and ink stains, a flat black cap, a pale tired face, exactly one giant quill pen with a sharp iron tip held like a spear, a satchel full of paper rolls"),
+        ("hund", "Burghund", "keiner ruft ihn", "a gaunt big grey hunting hound, a real dog on four legs, with visible muscles, a heavy iron collar with a broken chain, scars, pale eyes, lowered head"),
         ("armbruster", "Armbruster", "steht seit Jahren Wache", "a hunched castle crossbowman in a dark hood and padded blue grey coat, a scarf over the mouth, exactly one heavy wooden crossbow, a quiver"),
         ("rabe", "Schlüsselrabe", "hat alle Schlüssel gestohlen", "a huge ragged black raven standing on the ground, a ring of old iron keys around the neck, a cracked beak, pale eyes, wings half open"),
         ("fahne", "Bannerträger", "trägt die Fahne eines Namenlosen", "a broad castle soldier in rusty chain mail and a closed helmet, exactly one long pole with a torn blue banner whose emblem is scratched out")], None, None),
@@ -184,7 +195,7 @@ L = {
         ("egel", "Blutegel", "", "a big fat dark olive leech raised up like a snake, a round mouth full of small teeth, wet shiny skin with thin rust red stripes"),
         ("reiher", "Moorreiher", "steht still, bis du vorbeigehst", "a tall gaunt grey heron as big as a man, a very long sharp dark beak, ragged feathers with moss, thin black legs, pale eyes"),
         ("fuhrmann", "Versunkener Fuhrmann", "wollte den König suchen", "a sunken coachman in a rotten dark coat with a tall collar, mud and roots grown over one side of the body, exactly one long whip, a dim lantern on the chest")], [
-        ("Bohlenwege und Schlammnester", "a dark foggy moor at night, black shallow water, broad firm islands of moss joined by wooden plank paths, round nests of mud covered with small old blankets, dead birch trees, cold blue light, a few pale lights in the fog."),
+        ("Bohlenwege und Schlammnester", "a dark foggy moor at night, one very wide firm island of moss and old planks fills the whole middle of the picture, around it black shallow water, smaller islands joined by wooden plank paths, round nests of mud covered with small old blankets, dead birch trees, cold blue light, a few pale lights in the fog."),
         ("das versunkene Dorf", "a sunken village in a moor, roofs, a church roof without a bell and half sunken carriages stick out of black mud, a wide old paved road leads through, crooked fences, reeds, grey green dusk with a few warm windows."),
         ("gefroren", "a frozen moor in winter, grey black ice with white cracks over dark water, frozen reeds, big standing stones, a huge stone statue of a king sunken to the chest, snow on islands of moss, pale cold light.")],
         "a wooden plank path, a round mud nest with a blanket, a dead birch tree, a half sunken carriage, a bundle of reeds, a standing stone with moss, a broken fence, a sunken roof, an old boat"),
@@ -264,27 +275,37 @@ def today(source):
 
 
 def jobs(folder):
-    source, look = folder / "quelle", [str(STANDARD / "diener.png"), str(STANDARD / "stumpf.png")]
+    source = folder / "quelle"
     source.mkdir(parents=True, exist_ok=True)
     world = str(ROOT / "godot/assets/ui/lv_nebelgrat.png")
     out = []
 
+    def look(name):
+        return [str(STANDARD / ("diener.png" if name in THINGS else "stumpf.png"))]
+
     def add(name, text, refs):
         out.append({"name": name, "seed": SEEDS.get(name, SEED), "refs": refs, "prompt": text})
 
+    # the forge giant has no figure in the game, but a picture from December in which he already has blades for arms
+    concept = art_paths.BOSS_SELECTION / "exec-f31e7d47-d33a-4035-acd5-f1d042fb1452.png"
+    add("schmied_A", "Paint only the giant blacksmith of this picture as one single figure of a game in a clean high resolution dark fantasy "
+        "style: a huge bent sooty blacksmith, his head with a rusty iron mask is clearly visible between the shoulders, a scorched torn leather apron, his forearms are two enormous steel "
+        "blades, the two halves of one giant pair of scissors, no hands, a round iron screw at the elbow. " + LOOK + PLAIN, [str(concept)])
     for name, (_, _, old, stand, looks) in F.items():
         if old:
             today(old).save(source / f"{name}.png")
         what = "a new enemy" if stand == ENEMY else "a new end boss"
         for letter, (_, text) in zip("ABC", looks):
-            if letter == "A" and text[0].isupper():
-                add(f"{name}_A", AGAIN.format(text), [str(source / f"{name}.png")])
+            if f"{name}_{letter}" == "schmied_A":
+                continue
+            if text[0].isupper():               # over the picture of today
+                add(f"{name}_{letter}", AGAIN.format(text), [str(source / f"{name}.png")])
             else:
-                add(f"{name}_{letter}", NEW.format(what, text, stand), look)
+                add(f"{name}_{letter}", NEW.format(what, text, STANDS.get(name, stand)), look(name))
     for n, (_, _, _, enemies, looks, kit) in L.items():
         for name, _, _, text in enemies:
             if name not in OLD:
-                add(f"level{n}_{name}", NEW.format("a new enemy", text + ".", ENEMY), look)
+                add(f"level{n}_{name}", NEW.format("a new enemy", text + ".", STANDS.get(name, ENEMY)), look(name))
         for letter, (_, text) in zip("ABC", looks or []):
             add(f"level{n}_{letter}", PLACE.format(text), [world])
         if kit:
@@ -322,6 +343,11 @@ def lines(draw, text, face, width):
     return out
 
 
+# figures chosen together, one row each on the board of the first
+TOGETHER = {"irrlicht": ("irrlicht_gross",), "tuer1": ("tuer2", "tuer3"), "ise": ("brande",)}
+TITLES = {"irrlicht": "Irrlicht und großes Irrlicht", "tuer1": "Die drei Türen", "ise": "Ise und Brande"}
+
+
 def board(title, story, cells, target, cols, size=470):
     """cells: [(heading, line, picture)]"""
     gap, rows = 14, -(-len(cells) // cols)
@@ -342,10 +368,16 @@ def board(title, story, cells, target, cols, size=470):
 
 def boards(folder, target):
     target.mkdir(parents=True, exist_ok=True)
-    for name, (title, story, old, _, looks) in F.items():
-        cells = [("heute", "", folder / "quelle" / f"{name}.png")] if old else []
-        cells += [(letter, line, folder / f"{name}_{letter}.png") for letter, (line, _) in zip("ABC", looks)]
-        board(title, story, cells, target / f"figur_{name}.jpg", len(cells))
+    later = {n for group in TOGETHER.values() for n in group}
+    for name, (title, story, _, _, _) in F.items():
+        if name in later:
+            continue
+        cells, rows = [], (name, *TOGETHER.get(name, ()))
+        for row in rows:
+            own, _, old, _, looks = F[row]
+            cells += [("heute" if len(rows) == 1 else own, "" if len(rows) == 1 else "heute", folder / "quelle" / f"{row}.png")] if old else []
+            cells += [(letter, line, folder / f"{row}_{letter}.png") for letter, (line, _) in zip("ABC", looks)]
+        board(TITLES.get(name, title), story, cells, target / f"figur_{name}.jpg", len(cells) // len(rows))
     for n, (title, story, boss, enemies, looks, kit) in L.items():
         cells = [(f"{i + 1}  {head}", line, STANDARD / OLD[name] if name in OLD else folder / f"level{n}_{name}.png")
                  for i, (name, head, line, _) in enumerate(enemies)]
