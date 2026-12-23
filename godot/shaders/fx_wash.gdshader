@@ -5,6 +5,13 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 instance uniform vec4 tint = vec4(1.0);
 instance uniform vec4 wave = vec4(0.5, 0.3, 1.0, 0.2);        // front radius 0..1, width of the front, its strength, veil behind it
+#include "res://shaders/floor_fade.gdshaderinc"
+
+varying vec3 v_world;
+
+void vertex() {
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
 	vec2 c = UV * 2.0 - 1.0;
@@ -20,5 +27,5 @@ void fragment() {
 	float veil = smoothstep(0.04, -0.06, d) * (0.1 + 0.9 * n2 * n2) * wave.w;
 	float inside = smoothstep(1.0, 0.82, r);
 	ALBEDO = tint.rgb * 0.6;
-	ALPHA = clamp(front + veil, 0.0, 1.0) * tint.a * inside;
+	ALPHA = clamp(front + veil, 0.0, 1.0) * tint.a * inside * floor_fade(v_world);
 }

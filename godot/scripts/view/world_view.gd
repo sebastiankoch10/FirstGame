@@ -109,10 +109,41 @@ var stage_root: Node3D            # what belongs to the map: built anew on the w
 var doors := {}                   # arena (index of its event) -> the closures in its door (mev_door)
 var portal_light: OmniLight3D     # the arch of the way down glows once it is open
 
+## The floor as a small picture for the flat lights on it (shaders/floor_fade.gdshaderinc).
+const FLOOR_TEXEL := 12.0          # world units per texel
+var _floor_tex: ImageTexture
+
+func _floor_map() -> void:
+	var M: WorldMap = sim.map
+	var r := M.play.grow(FLOOR_TEXEL * 2.0)
+	var w := int(ceilf(r.size.x / FLOOR_TEXEL))
+	var h := int(ceilf(r.size.y / FLOOR_TEXEL))
+	var data := PackedFloat32Array()
+	data.resize(w * h * 2)
+	for j in h:
+		var y := r.position.y + (j + 0.5) * FLOOR_TEXEL
+		for i in w:
+			var x := r.position.x + (i + 0.5) * FLOOR_TEXEL
+			var k := (j * w + i) * 2
+			data[k] = M.floor_h(x, y) / U.UNITS_PER_M
+			data[k + 1] = 0.0 if M.blocked_wide(x, y, 1.0) else 1.0
+	# the open ground blurred over 5 x 5 texels: light thins out over some 30 units before a wall or a pillar
+	for axis in [1, w]:
+		var src := data.duplicate()
+		for n in w * h:
+			var sum := 0.0
+			for d in range(-2, 3):
+				sum += src[clampi(n + d * axis, 0, w * h - 1) * 2 + 1]
+			data[n * 2 + 1] = sum / 5.0
+	_floor_tex = ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGF, data.to_byte_array()))
+	RenderingServer.global_shader_parameter_set("floor_map", _floor_tex)
+	RenderingServer.global_shader_parameter_set("floor_rect", Vector4(r.position.x, r.position.y, w * FLOOR_TEXEL, h * FLOOR_TEXEL))
+
 func setup(s: Sim) -> void:
 	sim = s
 	_environment(String(sim.map.data.get("light", "night")))
 	_build_stage()
+	_floor_map()
 	mage = sim.hero.klass == "mage"
 	if mage:
 		hero_batch.setup(ARCANIST, 10, FigureBatch.PAINTED, 0.5)
