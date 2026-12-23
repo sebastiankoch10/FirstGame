@@ -321,7 +321,7 @@ Vor dem Einbau sieht der Nutzer jede neue Figur neben dem Skelettkrieger in Spie
 **Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
 
 **Offen, nur der Nutzer entscheidet:**
-- ~~**Wer malt?**~~ Entschieden (Nutzer 23.12.): **kein Codex**, Claude zeichnet die Figuren, flach in 2D. Ob Claudes Zeichnung die Regel gut genug trifft, zeigt eine Probe; das Urteil steht aus.
+- ~~**Wer malt?**~~ Entschieden (Nutzer 23.12.): **kein Codex**, Claude zeichnet die Figuren, flach in 2D. Die Probe (per Code gezeichnet, 23.12.) hat der Nutzer abgelehnt; wie die gemalte Machart ohne Codex entsteht, ist offen.
 - **Vorhandene 3D-Figuren** (Sumpfbehemoth, Zwillingshexen, beide Wächter, Hydra): bleiben bis zum gemalten Ersatz oder sofort zurück auf die groben 2D-Bilder? Von der Hydra gibt es kein 2D-Bild.
 - Die gemalten Bosse sind noch nicht gegen die Werte aus Punkt 1 geprüft.
 
