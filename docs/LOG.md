@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 3: Wächter in Bildschirmauflösung
+`tests/tools/godot/figures3d/guardian.py` (neu), `import_assets.py` (`model`), `godot/scripts/view/world_view.gd`, `main.gd` (`guard=1`), `godot/assets/figures/guardian_*`. Godot-Tests 1841 PASS. Behemoth und Hexen folgen.
+
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 2: Grabastronom und Maskenprozession in Bildschirmauflösung
 Figuren und Teile aus den 1254er Tafeln des Hofs in doppelter Größe geschnitten (`tests/tools/godot/import_assets.py`, `godot/scripts/view/boss_view.gd`, `godot/assets/figures/grave*`, `masks*`). Godot-Tests 1841 PASS. Behemoth, Hexen, Wachen folgen.
 

@@ -12,6 +12,8 @@ import json
 import math
 import re
 import shutil
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -107,12 +109,11 @@ ACTORS = {
     # nine hits (fox_alt_pose); its leap and gesture of the older fox are not used by the new one
     "fox_a": {"prefix": "spr_alt_fox_", "actions": ["idle", "run", "sit", "hurt"], "dirs": DIRS5, "vram": True},
     "fox_b": {"prefix": "spr_alt_fox_", "actions": [f"hit{k}" for k in range(1, 10)], "dirs": DIRS5, "vram": True},
-    # the guardians of the guard places (K81 package 5 part 3, guardians.gml): the Wurzelwaechter of the forest and the
-    # Torwaechter of the temples and the castle, the pixel sprites of the GameMaker version (import_guardians.py) taken
-    # over as they are, one image pixel a world pixel (an interim figure like the behemoth's). Rest and rising only
-    # facing down, the rest in all eight directions.
-    "guardian_wald": {"prefix": "spr_en_guardian_wald_", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
-    "guardian_schrein": {"prefix": "spr_en_guardian_schrein_", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8},
+    # the guardians of the guard places (K81 package 5 part 3): jointed models after Codex' boards at the resolution
+    # of the screen (tests/tools/godot/figures3d/guardian.py, rendered by Blender; 23.12.2026), with the actions and
+    # picture counts of the pixel sprites of the GameMaker version. Rest and rising only facing down.
+    "guardian_wald": {"model": "wald", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8, "vram": True},
+    "guardian_schrein": {"model": "schrein", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8, "vram": True},
 }
 
 # import settings of an atlas stored compressed in video memory (ACTORS "vram"): BPTC keeps painted pictures whole at
@@ -304,6 +305,29 @@ def court_frames(key, parts):
     return pics, pics[0].size, origin
 
 
+BLENDER = Path(os.environ.get("BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"))
+MODEL_CELL, MODEL_ORIGIN = (576, 576), (288, 464)
+
+
+def model_frames(kind, actions, dirs):
+    """The pictures of a jointed model, rendered fresh by Blender outside the project: {action_dir: [picture]}."""
+    out = Path(os.environ["LOCALAPPDATA"]) / "FirstGame-Tests" / "godot" / "figures3d"
+    shutil.rmtree(out / kind, ignore_errors=True)
+    script = ROOT / "tests" / "tools" / "godot" / "figures3d" / "guardian.py"
+    subprocess.run([str(BLENDER), "-b", "-P", str(script), "--", str(out), "--kind", kind], check=True, stdout=subprocess.DEVNULL)
+    frames = {}
+    for action in actions:
+        for d in dirs:
+            pics = []
+            while (out / kind / f"{action}_{d}_{len(pics)}.png").exists():
+                pics.append(Image.open(out / kind / f"{action}_{d}_{len(pics)}.png").convert("RGBA"))
+            if pics:
+                frames[f"{action}_{d}"] = pics
+    if not frames:
+        raise SystemExit(f"model {kind}: Blender rendered nothing")
+    return frames
+
+
 def import_figures(only=None):
     out = OUT / "figures"
     out.mkdir(parents=True, exist_ok=True)
@@ -339,7 +363,12 @@ def import_figures(only=None):
             cells.extend(pics)
         for key, name in spec.get("sprites", {}).items():
             take(key, name)
-        for action in spec.get("actions", []):
+        if "model" in spec:
+            cell, origin = MODEL_CELL, MODEL_ORIGIN
+            for key, pics in model_frames(spec["model"], spec["actions"], spec["dirs"]).items():
+                anims[key] = [len(cells), len(pics)]
+                cells.extend(pics)
+        for action in (spec.get("actions", []) if "model" not in spec else []):
             for d in spec["dirs"]:
                 name = f"{spec['prefix']}{action}_{d}"
                 if (ROOT / "sprites" / name).exists():
@@ -355,7 +384,7 @@ def import_figures(only=None):
         cells = [im.crop(box) for im in cells]
         cell = (box[2] - box[0], box[3] - box[1])
         origin = (origin[0] - box[0], origin[1] - box[1])
-        cols = max(1, min(len(cells), 4096 // cell[0]))
+        cols = max(1, min(len(cells), (8192 if "model" in spec else 4096) // cell[0]))   # no side over 16384
         rows = math.ceil(len(cells) / cols)
         atlas = Image.new("RGBA", (cols * cell[0], rows * cell[1]), (0, 0, 0, 0))
         for i, im in enumerate(cells):

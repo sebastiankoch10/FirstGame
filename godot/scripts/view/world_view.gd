@@ -132,7 +132,7 @@ func setup(s: Sim) -> void:
 		tables.append(b.table(ACTIONS))
 		add_child(b)
 	var gb := FigureBatch.new()                # the guardian: rests and rises facing down (rows 0 and 5)
-	gb.setup(GUARDIAN_FIGURE.get(sim.map.world, "guardian_schrein"), KIND_CAP[Horde.K_GUARDIAN], FigureBatch.SHADER, 1.0)
+	gb.setup(GUARDIAN_FIGURE.get(sim.map.world, "guardian_schrein"), KIND_CAP[Horde.K_GUARDIAN], FigureBatch.SHADER, 0.5)
 	batches.append(gb)
 	tables.append(gb.table(ACTIONS + ["awaken"]))
 	horde_blade.append(true)
