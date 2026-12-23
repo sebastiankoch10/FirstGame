@@ -10,8 +10,29 @@ const K_WARRIOR := 0
 const K_SCOUT := 1
 const K_GUARD := 2
 const K_GUARDIAN := 3             # the guardian of a guard place of the run (Places, guardians.gml): its own figure
+const K_FAIRY := 4                # the other creatures of the forest (FOREST)
+const K_SNAKE := 5
+const K_WISP := 6
+const K_WISP_GREAT := 7
 ## life, damage, pace, drawn scale of the three skeleton roles (before the multipliers of level and minute)
-const BASE := [[78.0, 11.0, 1.12, 1.4], [50.0, 8.0, 1.55, 1.25], [165.0, 15.0, 0.82, 1.65]]
+## Roles by kind; the guardian (3) has no row of its own.
+const BASE := [[78.0, 11.0, 1.12, 1.4], [50.0, 8.0, 1.55, 1.25], [165.0, 15.0, 0.82, 1.65], [],
+	[62.0, 12.0, 0.9, 1.0], [54.0, 9.0, 1.5, 1.0], [74.0, 12.0, 0.8, 1.0], [420.0, 16.0, 0.7, 1.0]]
+## The other creatures of the forest (forest_enemy_config, numbers unchanged): Waldfee, Waldschlange, Wald-Irrwisch and
+## the rare great one. In the late levels (act 2 and 3 without a world of their own) some spawns are one of them.
+## share: chance in percent; from: second of the run; hit: share of its damage its attack deals; keep: distance the
+## fairy stops at; cast_from..cast_to: distance it casts from; warn: seconds from the cast to the burst.
+const FOREST := {
+	K_FAIRY: {"name": "Waldfee", "share": 5.0, "from": 300.0, "keep": 215.0, "cast_from": 120.0, "cast_to": 340.0, "gap": 4.8, "warn": 0.95, "radius": 50.0, "hit": 0.65},
+	K_SNAKE: {"name": "Waldschlange", "share": 7.0, "from": 210.0, "keep": 0.0, "cast_from": 120.0, "cast_to": 280.0, "gap": 4.2, "warn": 0.7, "radius": 0.0, "hit": 0.55},
+	K_WISP: {"name": "Wald-Irrwisch", "share": 5.0, "from": 330.0, "keep": 0.0, "cast_from": 0.0, "cast_to": 74.0, "gap": 3.6, "warn": 0.9, "radius": 66.0, "hit": 1.1},
+	K_WISP_GREAT: {"name": "Grosser Irrwisch", "share": 0.6, "from": 600.0, "keep": 0.0, "cast_from": 0.0, "cast_to": 110.0, "gap": 4.4, "warn": 1.1, "radius": 116.0, "hit": 1.3},
+}
+const FOREST_ROLL: Array[int] = [K_WISP_GREAT, K_FAIRY, K_WISP, K_SNAKE]   # the order of forest_enemy_roll
+const FOREST_LATE := 4            # the first level of the campaign (index) in whose forest they appear
+const FOREST_RARE_HP := 5.0       # tough_config().rare_hp
+const FOREST_PER_LEVEL := 0.06    # tough_config().per_level: life per level of the heroine above the first
+const FOREST_POSE := 0.35         # the pose of the burst is held this long
 const MONSTER_SPEED := 1.08       # combat_config().monster_speed
 const HORDE_SPEED := 1.485        # horde_config().speed
 const RUSH := 1.8                 # outside the picture the horde rushes in
@@ -139,6 +160,9 @@ var twitch := PackedFloat32Array()
 var attack_time := PackedFloat32Array()   # < 0: not attacking
 var facing := PackedFloat32Array()
 var clock := PackedFloat32Array()
+var cast_t := PackedFloat32Array()        # a forest creature: seconds its cast runs (< 0: none)
+var cast_cd := PackedFloat32Array()       # ... until it may cast again
+var cast_n := PackedInt32Array()          # ... how often it has cast
 var flash := PackedFloat32Array()         # white flash of a hit, 1 -> 0 (picture only)
 var burn_time := PackedFloat32Array()     # steps
 var burn_dps := PackedFloat32Array()
@@ -234,11 +258,11 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, own_stun, hold_sum, hold_free, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
-		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y]
+		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y, cast_t, cast_cd]
 
 func _add() -> int:
 	var i := count
@@ -262,6 +286,7 @@ func _add() -> int:
 	rx_el[i] = -1
 	body_r[i] = CONTACT_R
 	wake_t[i] = -1.0
+	cast_t[i] = -1.0
 	return i
 
 func _remove(i: int) -> void:
@@ -292,7 +317,29 @@ func spawn_base(sim, px: float, py: float, role: String = "") -> int:
 	var roll: int = sim.rng.randi_range(0, 99)
 	var runner := role == "scout" or (role == "" and elapsed >= 20.0 and roll < minf(30.0, 12.0 + elapsed / 15.0))
 	var tank := role == "" and elapsed >= 90.0 and roll >= 88
-	return spawn_kind(sim, px, py, K_GUARD if tank else (K_SCOUT if runner else K_WARRIOR))
+	var kd := K_GUARD if tank else (K_SCOUT if runner else K_WARRIOR)
+	if role == "" and sim.room == null and forest_here(sim):
+		var forest := forest_roll(sim, elapsed)
+		if forest >= 0:
+			kd = forest
+	return spawn_kind(sim, px, py, kd)
+
+## The forest of a late level holds the other creatures too.
+static func forest_here(sim) -> bool:
+	return sim.level_index >= FOREST_LATE and String(sim.map.world) == "wald"
+
+## The creature a new spawn becomes, -1 for a skeleton (forest_enemy_roll).
+func forest_roll(sim, elapsed: float) -> int:
+	var r: float = sim.rng.randf() * 100.0
+	var acc := 0.0
+	for kd in FOREST_ROLL:
+		var d: Dictionary = FOREST[kd]
+		if elapsed < d["from"]:
+			continue
+		acc += d["share"]
+		if r < acc:
+			return kd
+	return -1
 
 ## An enemy of one role (K_WARRIOR, K_SCOUT, K_GUARD) with the values of its role and the strength of now (the test
 ## room calls a role, troom_spawn).
@@ -306,6 +353,9 @@ func spawn_kind(sim, px: float, py: float, kd: int) -> int:
 	dmg[i] = b[1] * sim.dmg_mult
 	speed[i] = b[2]
 	scale[i] = 1.0             # the three roles are drawn 1:1: their size is in the sheets
+	if FOREST.has(kd):
+		max_hp[i] *= FOREST_RARE_HP * (1.0 + FOREST_PER_LEVEL * maxf(0.0, sim.progress.level - 1.0))
+		cast_cd[i] = float(FOREST[kd]["gap"]) * sim.rng.randf_range(0.4, 1.0)
 	hp[i] = max_hp[i]
 	hp_trail[i] = hp[i]
 	if kd == K_GUARD:
@@ -614,7 +664,7 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 
 ## How far above the feet numbers and life bar start: the top of a figure over its feet, in heights of U.fig3 per unit of scale (x40). The guardian stands 164 art pixels tall
 ## (figur.json standhoehe_px); an upright that high leans toward the camera, so its top shows at 138 (measured).
-const BASE_TOP := [1.4, 1.25, 1.65, 3.45]
+const BASE_TOP := [1.4, 1.25, 1.65, 3.45, 1.5, 0.95, 1.3, 2.2]
 
 func ignite(i: int, time: float, dps: float, src: int = RunStats.NONE) -> void:
 	if burn_time[i] <= 0.0 or dps >= burn_dps[i]:
@@ -692,6 +742,9 @@ func step(sim) -> void:
 			continue
 		if f & F_GUARDIAN != 0:
 			_guardian(sim, i, dt)
+		elif kind[i] >= K_FAIRY:
+			if k > 0:
+				_forest(sim, i, dt * k)
 		elif k > 0:
 			_skeleton(sim, i, dt * k)
 	lures.clear()
@@ -849,7 +902,7 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 	# what the elements left on it (enemy_pursue): frost slows, a shock slows a little; both run out by the step
 	# while it walks or stands staggered, not while it strikes
 	var held := pace_share(i)
-	if hit_stun[i] > 0.0 or attack_time[i] >= 0.0:
+	if hit_stun[i] > 0.0 or attack_time[i] >= 0.0 or (kind[i] >= K_FAIRY and _forest_stands(i)):
 		vx[i] = 0.0
 		vy[i] = 0.0
 		if hit_stun[i] > 0.0:
@@ -1041,6 +1094,65 @@ func _skeleton(sim, i: int, sdt: float) -> void:
 		clock[i] = 0.0
 		action[i] = act
 	clock[i] += sdt
+
+## A forest creature stands while it casts; the fairy also at her distance.
+func _forest_stands(i: int) -> bool:
+	return cast_t[i] >= 0.0 or U.pdist(x[i], y[i], _hx, _hy) < float(FOREST[kind[i]]["keep"])
+
+## A forest creature (forest_enemy_step): its cast is announced by its pose and, for an area, by a warning on the
+## ground. The snake fires an aimed salvo and also bites like a skeleton; fairy and wisps burst an area, every second
+## time (the wisp every fourth) a pattern of shots instead.
+func _forest(sim, i: int, sdt: float) -> void:
+	var kd := kind[i]
+	var d: Dictionary = FOREST[kd]
+	var was := action[i]
+	var hdx := _hx - x[i]
+	var hdy := _hy - y[i]
+	var dist := sqrt(hdx * hdx + hdy * hdy)
+	if kd == K_SNAKE and cast_t[i] < 0.0:
+		_skeleton(sim, i, sdt)
+	else:
+		var act := A_IDLE if _forest_stands(i) or dist <= 55.0 else A_WALK
+		if hurt_timer[i] > 0.0 or hit_stun[i] > 0.0:
+			hurt_timer[i] = maxf(0.0, hurt_timer[i] - 1.0)
+			act = A_HURT
+		facing[i] = fposmod(rad_to_deg(atan2(-hdy, hdx)), 360.0)
+		action[i] = act
+		clock[i] += sdt
+	if cast_t[i] >= 0.0:
+		var before := cast_t[i]
+		cast_t[i] += sdt
+		if before < d["warn"] and cast_t[i] >= d["warn"]:
+			var pattern := _forest_pattern(kd, cast_n[i])
+			if pattern != "":
+				var mods: Dictionary = {"flower": {"n": 6}, "spiral": {"waves": 7, "gap": 0.22, "turn": 34.0}}.get(pattern, {})
+				sim.shots.fire(sim, ids[i], pattern, dmg[i] * d["hit"], mods, 0.0, Shots.FAM_HORDE if kd <= K_SNAKE else Shots.FAM_WIND)
+		if cast_t[i] >= d["warn"] + FOREST_POSE:
+			cast_t[i] = -1.0
+			cast_cd[i] = d["gap"]
+	else:
+		cast_cd[i] -= sdt
+		if cast_cd[i] > 0.0 or hit_stun[i] > 0.0 or attack_time[i] >= 0.0 or dist < d["cast_from"] or dist > d["cast_to"] or not visible(i):
+			return
+		cast_n[i] += 1
+		cast_t[i] = 0.0
+		if _forest_pattern(kd, cast_n[i]) == "":
+			# an area's place is fixed when the warning appears: under her for the fairy, round itself for a wisp
+			var zx: float = _hx if kd == K_FAIRY else x[i]
+			var zy: float = (_hy if kd == K_FAIRY else y[i]) - Hazards.FEET
+			sim.hazards.circle(0, "forest_fairy" if kd == K_FAIRY else "forest_wisp", zx, zy, d["radius"], d["warn"], 0.25, dmg[i] * d["hit"], d["name"])
+	if cast_t[i] >= 0.0:
+		action[i] = A_HURT if hit_stun[i] > 0.0 else A_ATTACK
+	if action[i] != was:
+		clock[i] = 0.0
+
+## The pattern of shots of the n-th cast, "" for an area burst.
+static func _forest_pattern(kd: int, n: int) -> String:
+	if kd == K_SNAKE:
+		return "salvo"
+	if n % (4 if kd == K_WISP else 2) != 0:
+		return ""
+	return "flower" if kd == K_FAIRY else ("ring" if kd == K_WISP else "spiral")
 
 ## A blow of an ordinary enemy meets the hero (player_contact): only the roll and the start of a slide protect; all
 ## ordinary enemies together take at most Hero.BURST_SHARE of her life per window.

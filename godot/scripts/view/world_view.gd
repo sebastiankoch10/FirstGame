@@ -9,8 +9,8 @@ const ORB := preload("res://shaders/fx_orb.gdshader")
 const AREA := preload("res://shaders/fx_area.gdshader")
 ## The horde of each world, by role (Horde.K_WARRIOR, K_SCOUT, K_GUARD), as in the template: skeletons in the forest
 ## and in the castle, the Laubpavian in all three roles in the temple (level_horde_art); in the Versunkener Tempel the
-## Laubpavian is the fighter, scouts and guards are skeletons (the choice of 21.12.2026, open). Nothing else is a normal
-## enemy (user 21.12.2026). All of them are painted figures at the resolution of the screen, drawn at half size: one
+## Laubpavian is the fighter, scouts and guards are skeletons (the choice of 21.12.2026, open). The forest of the late levels
+## also holds fairy, snake and wisp (FOREST_FIGURES). All of them are painted figures at the resolution of the screen, drawn at half size: one
 ## image pixel is one screen pixel (PAINT_K in GameMaker).
 const HORDE_FIGURES := {
 	"wald": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
@@ -36,16 +36,18 @@ const LIGHT_PROFILES := {
 const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_schrein", "schrein": "guardian_schrein", "nebelgrat": "guardian_schrein"}
 ## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures), the guardian; of the running world
 static var horde_blade: Array = [false, true, true, true]
-const KIND_CAP := [320, 320, 160, 4]
+## The other creatures of the forest (Horde.K_FAIRY ..), painted figures like the skeletons; only the forest has them.
+const FOREST_FIGURES := ["forest_fairy", "forest_snake", "forest_wisp", "forest_wisp_great"]
+const KIND_CAP := [320, 320, 160, 4, 64, 96, 64, 8]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
-const WALK_RATE := [10.0, 13.0, 7.5, 6.0]
-const BLOB_SIZE := [0.55, 0.5, 0.72, 1.25]
+const WALK_RATE := [10.0, 13.0, 7.5, 6.0, 10.0, 10.0, 8.0, 8.0]
+const BLOB_SIZE := [0.55, 0.5, 0.72, 1.25, 0.45, 0.5, 0.5, 0.9]
 const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
 	Color(2.7, 1.15, 0.28), Color(0.75, 1.75, 2.7), Color(2.6, 2.2, 2.05), Color(1.6, 0.5, 1.15), Color(1.1, 0.8, 0.32), Color(1.15, 0.34, 0.12),
 	Color(1.7, 0.22, 0.42)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE
 const SHOT_LIGHT := 0.45   # K83: hostile orbs keep their colour and do not burn out
 const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
-const AREA_COL := {"frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
+const AREA_COL := {"forest_fairy": Color(0.62, 0.95, 0.3), "forest_wisp": Color(0.45, 0.85, 1.0), "frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const TOWER_COL := Color(1.0, 0.82, 0.35)      # a tower to stand in shows in gold, whatever its element
 const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
@@ -179,6 +181,14 @@ func setup(s: Sim) -> void:
 	tables.append(gb.table(ACTIONS + ["awaken"]))
 	horde_blade.append(true)
 	add_child(gb)
+	if sim.map.world == "wald":
+		for k in FOREST_FIGURES.size():
+			var fb := FigureBatch.new()
+			fb.setup(FOREST_FIGURES[k], KIND_CAP[Horde.K_FAIRY + k], FigureBatch.PAINTED, 0.5)
+			batches.append(fb)
+			tables.append(fb.table(ACTIONS))
+			horde_blade.append(false)
+			add_child(fb)
 	_hero_figure()
 	blobs.multimesh = _flat_multimesh(BLOB, 360, -2, false)
 	add_child(blobs)
@@ -724,6 +734,8 @@ func _horde(dt: float, nb: int) -> int:
 		match act:
 			-1:
 				pass
+			Horde.A_ATTACK when k >= Horde.K_FAIRY and H.cast_t[i] >= 0.0:
+				fr = 1 if H.cast_t[i] >= float(Horde.FOREST[k]["warn"]) else 0
 			Horde.A_WALK:
 				fr = int(H.clock[i] * WALK_RATE[k] * (0.45 if cnt == 2 else 1.0)) % cnt
 			Horde.A_ATTACK:

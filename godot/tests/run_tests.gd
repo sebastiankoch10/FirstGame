@@ -626,6 +626,42 @@ func test_spawn() -> void:
 			guard = j
 			break
 	check("spawn: the guard carries the heavy strike", guard >= 0 and s.horde.flags[guard] & Horde.F_HEAVY != 0)
+	_forest_creatures()
+
+## The other creatures of the forest: only in the late levels, their life, their casts.
+func _forest_creatures() -> void:
+	var s := Sim.new(5, 11)
+	s.time = 700.0
+	s.set_multipliers()
+	var H := s.horde
+	var seen := {}
+	for k in 2500:
+		var i := H.spawn_base(s, s.hero.x + 500.0, s.hero.y)
+		seen[H.kind[i]] = true
+	check("forest: fairy, snake and both wisps appear in a late forest level", seen.has(Horde.K_FAIRY) and seen.has(Horde.K_SNAKE)
+		and seen.has(Horde.K_WISP) and seen.has(Horde.K_WISP_GREAT), str(seen.keys()))
+	var j := H.spawn_kind(s, s.hero.x + 300.0, s.hero.y, Horde.K_FAIRY)
+	check("forest: the fairy has five times the life of her row", near(H.max_hp[j], 62.0 * s.hp_mult * 5.0, 0.01), str(H.max_hp[j]))
+	var early := Sim.new(0, 11)
+	early.time = 700.0
+	check("forest: the first levels keep the skeletons alone", not Horde.forest_here(early) and Horde.forest_here(s))
+	# the fairy stands at her distance and lays a warned area under the heroine; the snake fires
+	for pair in [[Horde.K_FAIRY, 200.0], [Horde.K_SNAKE, 200.0]]:
+		var t := quiet()
+		var k := t.horde.spawn_kind(t, t.hero.x + float(pair[1]), t.hero.y, pair[0])
+		t.horde.cast_cd[k] = 0.0
+		var from := t.horde.x[k]
+		var warned := false
+		var shot := false
+		for step_no in 80:
+			t.hero.hp = t.hero.max_hp
+			run(t, 1)
+			warned = warned or t.hazards.count_of(0, "forest_fairy") > 0
+			shot = shot or t.shots.n > 0
+		if pair[0] == Horde.K_FAIRY:
+			check("forest: the fairy keeps her place and warns an area", warned and not shot and absf(t.horde.x[0] - from) < 20.0)
+		else:
+			check("forest: the snake casts a salvo", shot and not warned)
 
 func _mix(at: float) -> Array:
 	var s := quiet(7)

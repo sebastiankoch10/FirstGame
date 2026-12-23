@@ -392,7 +392,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R14 | Zahlen aller Bosse gegen die Vorlage vergleichen (nicht nur Drache); Arkanistin: Ursache der Bot-Tode klären und beheben | fertig 23.12.: alle Bosswerte gleich (eine gewollte Abweichung); die Bot-Tode lagen am Bot, er hält mit ihr jetzt Abstand |
 | R15 | Lebende Vorschau einer Elementversion im Talentfenster | fertig 23.12. (Zeiger auf einem Stein: sie schlägt daneben in einer kleinen Welt mit genau dieser Version; nicht abgenommen) |
 | R16 | ~~Eigene Figuren für die drei Minibosse~~ | gestrichen 23.12. (Nutzer: nicht beauftragt); die Minibosse bleiben, wie sie sind |
-| R17 | Neue Gegner für die späten Levels (ersetzt die Entscheidung „die Horde bleibt bei drei“) | offen |
+| R17 | Neue Gegner für die späten Levels (ersetzt die Entscheidung „die Horde bleibt bei drei“) | fertig: Waldfee, Waldschlange, Irrwisch ab Level 5; nicht abgenommen |
 | R18 | Beschworene Wesen (Golem, Wölfe, Raben und die übrigen) im Pixel-Look der Figurenregel | offen |
 | R19 | Samurai neu ausarbeiten; den Stil wählt Claude nach den drei Filmen, umschaltbar bleibt es | offen |
 | R20 | Gamepad mit simulierten Eingaben prüfen (ein echtes Pad hat Claude nicht) | fertig 23.12.: Lauf und Fenster mit nachgestellten Eingaben geprueft (32 Pruefungen PASS); an einem echten Controller NOT RUN |

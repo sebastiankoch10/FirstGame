@@ -45,6 +45,12 @@ ACTORS = {
     "skeleton_warrior": {"board": "warrior", "dirs": DIRS8},
     "skeleton_scout": {"board": "scout", "dirs": DIRS8},
     "skeleton_guard": {"board": "guard", "dirs": DIRS8},
+    # the other creatures of the forest in the late levels (Codex' boards of 29.11.2026, cut like the skeletons); the
+    # great wisp is one pose for every facing
+    "forest_fairy": {"board": "fairy", "dirs": DIRS8},
+    "forest_snake": {"board": "snake", "dirs": DIRS8},
+    "forest_wisp": {"board": "wisp", "dirs": DIRS8},
+    "forest_wisp_great": {"board": "elite", "dirs": DIRS8},
     # the painted Laubpavian, the horde of the sunken temple: eight pictures per pose, one image pixel is one screen pixel
     "baboon": {"prefix": "spr_probe_baboon_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS5},
     # the dragon Aschenfluegel (K81 package 3): its painted 512 px poses of the GameMaker version, green as there
@@ -214,22 +220,30 @@ def board_frames(board):
     is twice the enemy's height in art pixels, so one image pixel is one screen pixel."""
     sys.path.insert(0, str(ROOT / "tests" / "tools" / "enemies"))
     import import_forest_enemies as B  # noqa: E402
-    cfg = B.BOARDS[board]
-    cells = B.cut_board(board)
+    if board == "elite":                                             # one pose, cut out of the wisp's board
+        cfg = dict(B.ELITE, order=B.ORDER_DOWN)
+        im = np.asarray(Image.open(B.source_dir() / B.BOARDS["wisp"]["file"]).convert("RGBA")).copy()
+        x0, y0, x1, y1 = B.ELITE["box"]
+        pose = B.tight(B.keyed(im[y0:y1, x0:x1]))
+        cells = [[pose] * 8 for _ in range(6)]
+    else:
+        cfg = B.BOARDS[board]
+        cells = B.cut_board(board)
     factor = 2.0 * cfg["height"] / float(np.median([cells[0][c].shape[0] for c in range(8)]))
     poses = [[_resized(cells[r][c], factor) for c in range(8)] for r in range(6)]
+    lift = 2 * cfg.get("lift", 0)                                    # a hovering creature floats above its ground
     if cfg.get("hit_file"):                                          # the guard's recoil comes from its own board
         hits = B.cut_row(cfg["hit_file"])
         hf = 2.0 * cfg["height"] / float(np.median([h.shape[0] for h in hits]))
         poses[B.ROWS.index("hit")] = [_resized(h, hf) for h in hits]
-    canvas = int(math.ceil(max(max(p.shape[:2]) for row in poses for p in row) / 8) * 8 + 32)
+    canvas = int(math.ceil((max(max(p.shape[:2]) for row in poses for p in row) + lift) / 8) * 8 + 32)
     org = (canvas // 2, canvas - 12)
 
     def placed(p):
         h, w = p.shape[:2]
         weight = (p[..., 3] > 0).sum(axis=0)
         cx = float((weight * np.arange(w)).sum() / max(1, weight.sum()))
-        x0, y0 = int(round(org[0] - cx)), org[1] - h
+        x0, y0 = int(round(org[0] - cx)), org[1] - lift - h
         out = np.zeros((canvas, canvas, 4), np.uint8)
         sx, sy, dx, dy = max(0, -x0), max(0, -y0), max(0, x0), max(0, y0)
         w2, h2 = min(w - sx, canvas - dx), min(h - sy, canvas - dy)

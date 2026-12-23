@@ -127,6 +127,18 @@ const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41
 func _fig(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
 
+## The burst of a forest creature's area: the fairy's swirl of leaves, a wisp's discharge.
+func _forest_burst(e: Dictionary) -> void:
+	audio.play("e_wind_hit" if e["kind"] == "forest_fairy" else "e_light_hit", 0.55)
+	if not enabled or crowd("forest") >= 4:
+		return
+	var col: Color = WorldView.AREA_COL[e["kind"]]
+	var y := float(e["y"]) + Hazards.FEET
+	ring(e["x"], y, 8.0, float(e["r"]), 0.3, col, 2.4, 0.06)
+	var p := _fig(e["x"], y, 14.0)
+	glow(p, col, float(e["r"]) / 18.0, 0.3, 1.2, 0.18)
+	burst("spark", p, 0.7)
+
 func _wet(x: float, y: float, strength: float, spray: float = 0.0) -> void:
 	world.ripple(x, y, strength)
 	if spray > 0.0 and not sim.map.is_dry(x, y):
@@ -188,7 +200,7 @@ func handle(e: Dictionary) -> void:
 				var n := crowd("death")
 				var p := U.to3(e["x"], e["y"], sim.map.floor_h(e["x"], e["y"]) + 12.0)
 				if not e.get("eaten", false):
-					burst("bone", p, 1.0 if n < 4 else 0.5)
+					burst("bone" if e["who"] < Horde.K_FAIRY else "spark", p, 1.0 if n < 4 else 0.5)
 				if e["kind"] == 1:
 					burst("ember", p, 0.35 if n < 4 else 0.15)
 				if e["elite"]:
@@ -315,6 +327,8 @@ func handle(e: Dictionary) -> void:
 					audio.play("e_ice_cast", 0.35)
 			elif e["kind"] == "toxic":
 				audio.play("e_dark_cast", 0.6)
+			elif String(e["kind"]).begins_with("forest_"):
+				_forest_burst(e)
 		"shots_charge":
 			# the shooter gathers light before it fires
 			if enabled and e["time"] > 0.0 and crowd("scharge") < 6:

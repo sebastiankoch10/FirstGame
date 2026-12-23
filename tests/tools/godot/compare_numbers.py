@@ -26,7 +26,7 @@ GD_SCRIPTS = ROOT / "godot" / "scripts"
 # compared by their own tools; text, colour and asset tables are left out)
 CONFIGS = ["combat_config", "horde_config", "elite_config", "tough_config", "hurt_config", "movement_config", "progression_config",
            "run_lives_config", "run_pickup_config", "run_progress_config", "mev_config", "loot_config", "equipment_config",
-           "guardian_config", "element_config", "savegame_config", "fmc_config", "forest_enemy_config", "boss_navigation_config",
+           "guardian_config", "element_config", "savegame_config", "fmc_config", "boss_navigation_config",
            "bp_crowd_config", "talent_config", "dragon_config", "dragon_melee_config", "hydra_config", "bc_config", "bc_board_config",
            "campaign_config"]
 
@@ -108,7 +108,6 @@ INLINE = {"dragon_config": ["sim/bosses/boss_dragon.gd"], "hydra_config": ["sim/
 EXPLAINED = {
     ("combat_config", "orb_radius"): "Magnet: 18 + ihr Koerper 10 (contact_radius) = 28 = pickups.gd RADIUS",
     ("combat_config", "sword_range"): "in der Vorlage ungenutzt",
-    ("tough_config", "rare_hp"): "nur fuer Waldfee, Schlange und Irrwisch (forest_enemies, nicht uebertragen)",
     ("run_progress_config", "clearing"): "in der Vorlage ungenutzt",
     ("loot_config", "magnet_chance"): "in der Vorlage ungenutzt (der Magnet kommt aus run_pickup_config)",
     ("loot_config", "magnet_speed"): "in der Vorlage ungenutzt",
@@ -120,7 +119,6 @@ EXPLAINED = {
 
 # not taken over, on purpose: (config, key or "*"): reason
 NOT_PORTED = {
-    ("forest_enemy_config", "*"): "Waldfee, Schlange und Irrwisch: die Horde der Godot-Fassung ist Laubpavian und Skelette (Nutzer 21.12.2026)",
     ("talent_config", "*"): "Punkte je Stufe des alten Talentbaums; in Godot kommen die Punkte aus der Kontostufe (K80)",
     ("guardian_config", "mask_h"): "Bild der Pixelfigur der Vorlage", ("guardian_config", "mask_r"): "Bild der Pixelfigur der Vorlage",
     ("guardian_config", "rest_fps"): "Bild der Pixelfigur der Vorlage", ("guardian_config", "walk_fps"): "Bild der Pixelfigur der Vorlage",
@@ -325,7 +323,7 @@ def gd_constants():
 FAMILY = {"bp_crowd_config": ["CROWD_"], "guardian_config": ["GUARDIAN_", "GD_"], "mev_config": ["MEV_"], "run_pickup_config": ["PICKUP_"],
           "run_progress_config": ["PLACE_", "PLACES_"], "run_lives_config": ["LIVES_", "LIFE_"], "movement_config": ["MOVE_"],
           "progression_config": ["PROGRESS_", "LEVEL_"], "equipment_config": ["GEAR_"], "element_config": ["ELEMENT_", "BANK_"],
-          "forest_enemy_config": ["FOREST_", "FE_"], "dragon_melee_config": ["MELEE_", "DRAGON_"]}
+          "tough_config": ["FOREST_"], "dragon_melee_config": ["MELEE_", "DRAGON_"]}
 
 
 def families(config):
@@ -469,6 +467,21 @@ def tables(G):
         for role, gi, gidx in (("warrior", 3, 0), ("scout", 2, 1), ("guard", 1, 2)):
             rows.append((f"{role}.{k}", float(m.group(gi)) if m else None, f"horde.gd:BASE.{gidx}.{i}"))
     out.append(("Skelettrollen", "scripts/survivor_balance/survivor_balance.gml", rows))
+    # the other creatures of the forest (forest_enemy_config): life, damage and pace in BASE, the rest in FOREST
+    t = gml("scripts/forest_enemies/forest_enemies.gml")
+    horde = TEXTS.get("sim/horde.gd", "")
+    rows = []
+    for kind, (role, gd) in enumerate((("fairy", "K_FAIRY"), ("snake", "K_SNAKE"), ("wisp", "K_WISP"), ("wisp_elite", "K_WISP_GREAT")), 4):
+        m = re.search(r"%s:\{([^}]*)\}" % role, t)
+        a = {k: float(v) for k, v in re.findall(r"(\w+):([\d.]+)", m.group(1))} if m else {}
+        line = re.search(r"%s: \{([^}]*)\}" % gd, horde)
+        b = {k: float(v) for k, v in re.findall(r'"(\w+)": ([\d.]+)', line.group(1))} if line else {}
+        for i, k in enumerate(("hp", "damage", "spd")):
+            rows.append((f"{role}.{k}", a.get(k), f"horde.gd:BASE.{kind}.{i}"))
+        for k in ("share", "from", "keep", "cast_from", "cast_to", "gap", "warn", "radius", "hit"):
+            if not (role == "snake" and k == "radius"):           # the radius of the spit she no longer has
+                rows.append((f"{role}.{k}", a.get(k), ("literal", f"sim/horde.gd:FOREST.{gd}", b.get(k))))
+    out.append(("Waldwesen", "scripts/forest_enemies/forest_enemies.gml", rows))
     # the bosses (boss_definitions): life and touch; the court bosses inherit the values of the dragon (defs[3])
     t = gml("scripts/boss_combat/boss_combat.gml")
     m = re.search(r"static defs=\[", t)
