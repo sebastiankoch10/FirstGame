@@ -383,7 +383,7 @@ func step(sim) -> void:
 	if phase == "boss" and sim.bosses.final_down:
 		phase = "cleared"
 		clear_timer = CLEAR_SECONDS
-		_message(text("done"), 8.0)
+		_message(text("done"), 0.0 if sim.story.final_words(sim) else 8.0)   # its last words instead, the first time
 		sim.emit({"t": "course_cleared", "text": msg})
 	if phase == "cleared":
 		clear_timer -= dt

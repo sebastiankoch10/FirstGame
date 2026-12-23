@@ -188,6 +188,7 @@ func _init() -> void:
 		suite("music")
 		suite("pad")
 		suite("load")
+		suite("story")
 		suite("rules")
 		AbilityData.bare = false
 		test_tune()

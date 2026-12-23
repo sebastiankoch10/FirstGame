@@ -336,6 +336,17 @@ func _signs() -> void:
 		var sz := 48.0 * k
 		draw_texture_rect(tex, Rect2(roundf(p.x - sz * 0.5), roundf(p.y - sz * 47.0 / 48.0), sz, sz), false, Color(1, 1, 1, a))
 
+## The whisper of the story over the head of its skeleton (Story): small and without a frame.
+func _whisper(bar_rise: float) -> void:
+	var a := sim.story.whisper_alpha()
+	if a <= 0.0:
+		return
+	var Q: Dictionary = sim.story.whisper
+	var p := _screen(Q["x"], Q["y"], 0.0) - Vector2(0.0, float(Q["top"]) * bar_rise + 34.0)
+	var w := Ui.text_w(Ui.book(), Q["text"], 30)
+	Ui.fade_h(self, Rect2(p.x - w * 0.5 - 34.0, p.y - 19.0, w + 68.0, 38.0), Color(0.02, 0.015, 0.03, 0.72 * a), 0.35)
+	Ui.text(self, Ui.book(), p.x, p.y, Q["text"], 30, Color(Chronicle.INK, a), 1, 0.85)
+
 func _draw() -> void:
 	if sim == null:
 		return
@@ -377,6 +388,7 @@ func _draw() -> void:
 				var tw := Ui.text_w(Ui.hud_b(), line, 22)
 				Ui.fade_h(self, Rect2(p.x - tw * 0.5 - 20.0, r.position.y - 33.0, tw + 40.0, 26.0), Color(0.02, 0.015, 0.03, 0.72), 0.3)
 				Ui.text(self, Ui.hud_b(), p.x, r.position.y - 20, line, 22, Ui.GOLD_HI, 1, 0.9)
+	_whisper(bar_rise)
 	_cast_bars()
 	# the roll: an arc at her feet fills while it is not ready
 	if hero.dodge_cooldown > 0.0 and not sim.over:

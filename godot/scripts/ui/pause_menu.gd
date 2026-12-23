@@ -1,12 +1,12 @@
 class_name PauseMenu
 extends Control
 ## The pause with its tabs (pause_tabs and menu_v3 of the GameMaker version, K81 package 6 Teil 3): one menu for Esc,
-## C and T. Along the top its name, the five tabs (Status, Ausruestung, Zauber, Talente, Optionen; a click, Q and E,
+## C and T. Along the top its name, the six tabs (Status, Ausruestung, Zauber, Talente, Chronik, Optionen; a click, Q and E,
 ## or the arrows switch; the last one stays for the next pause) and the actions (Fortsetzen, Neuer Lauf, Zum Titel,
 ## Beenden). Ausruestung and Talente show the character window and the talent window of the run under the bar
-## (Screens opens them); Status, Zauber and Optionen are drawn here. Since the windows keep their own bottom rows, the
+## (Screens opens them); Status, Zauber, Chronik (Chronicle) and Optionen are drawn here. Since the windows keep their own bottom rows, the
 ## actions stand at the top right instead of the template's bar along the bottom.
-## In a scenario of the Review-Center a sixth tab, Review, comes first (review_pause_labels): what to look at, the two
+## In a scenario of the Review-Center a tab more, Review, comes last (review_pause_labels): what to look at, the two
 ## verdicts "Gut" and "Nicht gut" with their dialog (a real text box: typed, pasted or dictated with Win+H; Tab
 ## switches komplett weg / anders umsetzen, Enter saves, Esc closes without saving) and the helpers of the scenario.
 
@@ -15,13 +15,14 @@ signal act(id: String)
 
 const W := 1920.0
 const H := 1080.0
-const TABS := ["Status", "Ausruestung", "Zauber", "Talente", "Optionen"]
+const TABS := ["Status", "Ausruestung", "Zauber", "Talente", "Chronik", "Optionen"]
 const STATUS := 0
 const GEAR := 1
 const SPELLS := 2
 const TALENTS := 3
-const OPTIONS := 4
-const REVIEW := 5                 # only in a scenario of the Review-Center (tabs())
+const CHRONICLE := 4
+const OPTIONS := 5
+const REVIEW := 6                 # only in a scenario of the Review-Center (tabs())
 const REVIEW_W := 600.0           # the column of its actions
 const BAR_H := 86.0
 const TAB_X := 176.0
@@ -66,6 +67,8 @@ var fb := {}                      # the open verdict dialog: verdict good|bad, d
 var box: TextEdit = null          # its comment (made in setup)
 var saved_note := ""              # what the last save said, for a few seconds
 var saved_t := 0.0
+var chronicle := Chronicle.new()  # the page Chronik
+var _reading := false             # it is open: what is new in it is known once it closes
 var _icons: Array = []            # [texture, rect]
 
 class Layer:
@@ -115,6 +118,10 @@ func setup(s: Sim, a: Sfx) -> void:
 func _process(dt: float) -> void:
 	time += dt
 	saved_t = maxf(0.0, saved_t - dt)
+	var reading := visible and tab == CHRONICLE
+	if _reading and not reading:
+		sim.story.seen()
+	_reading = reading
 	if visible:
 		queue_redraw()
 		icons.queue_redraw()
@@ -122,9 +129,9 @@ func _process(dt: float) -> void:
 			dlg.queue_redraw()
 
 func own_tab() -> bool:
-	return tab == STATUS or tab == SPELLS or tab == OPTIONS or tab == REVIEW
+	return tab == STATUS or tab == SPELLS or tab == CHRONICLE or tab == OPTIONS or tab == REVIEW
 
-## The tabs of this pause: the five, and Review in a scenario of the Review-Center.
+## The tabs of this pause: the six, and Review in a scenario of the Review-Center.
 func tabs() -> Array:
 	return TABS + (["Review"] if not review.is_empty() else [])
 
@@ -314,6 +321,8 @@ func input(ev: InputEvent) -> bool:
 		if own_tab():
 			if k == KEY_ESCAPE:
 				act.emit("resume")
+			elif tab == CHRONICLE and chronicle.input(ev):
+				pass
 			elif tab == SPELLS and (k == KEY_UP or k == KEY_W or k == KEY_DOWN or k == KEY_S):
 				var n := spell_rows().size()
 				spell_sel = (spell_sel + (n - 1 if k == KEY_UP or k == KEY_W else 1)) % n
@@ -371,6 +380,8 @@ func input(ev: InputEvent) -> bool:
 						review_sel = i
 						_review_press(i)
 		return true
+	if tab == CHRONICLE:
+		chronicle.input(ev)                # the wheel
 	return own_tab() and ev is InputEventMouseButton
 
 func _switch(t: int) -> void:
@@ -389,6 +400,9 @@ func _draw() -> void:
 			_status()
 		SPELLS:
 			_spells()
+		CHRONICLE:
+			Ui.panel(self, AREA, Ui.CARD, Ui.GOLD_LO)
+			chronicle.draw(self, AREA, sim.story)
 		OPTIONS:
 			_options()
 		REVIEW:
@@ -424,6 +438,8 @@ func _bar() -> void:
 			draw_rect(r, Color(CARD_HI if over else Color("161A23"), 0.95 if over else 0.7))
 			draw_rect(r, Color(1, 1, 1, 0.16 if over else 0.06), false, 1.0)
 		Ui.text(self, Ui.cond_b(), r.get_center().x, r.get_center().y, String(T[i]).to_upper(), 17, Ui.ACCENT if on else (Ui.TEXT if over else Ui.TEXT2), 1, 0.5)
+		if i == CHRONICLE and tab != CHRONICLE and not sim.story.fresh.is_empty():
+			draw_circle(Vector2(r.end.x - 11, r.position.y + 10), 3.5, Color(Chronicle.INK, 0.8))
 		if i == TALENTS and sim.talents.points_free(sim) > 0:
 			draw_circle(Vector2(r.end.x - 11, r.position.y + 10), 4.0, Color(Ui.ACCENT, 0.65 + 0.35 * sin(time * 6.0)))
 	_keycap(tab_rect(0).position.x - 22.0, TAB_Y + TAB_H * 0.5, "Q")

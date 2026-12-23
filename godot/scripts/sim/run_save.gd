@@ -83,7 +83,7 @@ static func capture(sim) -> Dictionary:
 		"pop": {"event_t": po.event_t, "event_n": po.event_n, "swarm_t": po.swarm_t, "events": po.events_fired, "swarms": po.swarms_fired},
 		"pick": {"last": pk.last.duplicate(), "dropped": pk.dropped.duplicate(), "taken": pk.taken.duplicate(), "rng": pk.rng_state, "bombs": pk.bomb_hits},
 		"acct": {"xp": sim.account.run_xp, "level": sim.account.run_level},
-		"hp": share, "last_stand": h.last_stand_used}
+		"hp": share, "last_stand": h.last_stand_used, "story": sim.story.run_state()}
 	if not P.choice.is_empty() and P.choice_source == "element":
 		out["echoice"] = int(P.choice[0]["el"])
 	return out

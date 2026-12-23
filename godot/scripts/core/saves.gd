@@ -9,6 +9,7 @@ extends RefCounted
 const SLOTS := 3
 const ACCOUNT := "account.json"
 const ELEMENTS := "elements.json"
+const STORY := "story.json"       # the sentences of the story it has found (Story)
 const RUN := "run.json"           # the run that was left, for "Spiel fortsetzen" (RunSave, K74)
 const CLASSES := ["samurai", "mage"]
 ## The files of a slot that came before the slots: the same names in user:// itself.
@@ -54,15 +55,21 @@ static func write(file: String, data: Dictionary, n: int = slot) -> void:
 static func exists(n: int) -> bool:
 	return FileAccess.file_exists(path(ACCOUNT, n))
 
-## What the title shows of a slot without loading it (savegame_peek): {exists, level, runs, seconds, last, cleared}.
+## What the title shows of a slot without loading it (savegame_peek): {exists, level, runs, seconds, last, cleared,
+## name (what the story calls it, empty before its end)}.
 static func peek(n: int) -> Dictionary:
 	if n == 1:
 		adopt_old()                     # the card of slot 1 shows the game from before the slots
 	if not exists(n):
-		return {"exists": false, "level": 0, "runs": 0, "seconds": 0.0, "last": "", "cleared": 0}
+		return {"exists": false, "level": 0, "runs": 0, "seconds": 0.0, "last": "", "cleared": 0, "name": ""}
 	var a := read(ACCOUNT, n)
 	return {"exists": true, "level": Account.level_of(float(a.get("xp", 0.0))), "runs": int(a.get("runs", 0)),
-		"seconds": float(a.get("seconds", 0.0)), "last": String(a.get("last", "")), "cleared": int(a.get("cleared", 0))}
+		"seconds": float(a.get("seconds", 0.0)), "last": String(a.get("last", "")), "cleared": int(a.get("cleared", 0)),
+		"name": String(read(STORY, n).get("name", ""))}
+
+## What a save game is called: "Spielstand n", or the name she gave at the end of the story.
+static func title(given: String, n: int = slot) -> String:
+	return given if given != "" else "Spielstand %d" % n
 
 ## Make slot n the save game in play (savegame_select): an empty slot starts a new game; slot 1 takes the files of
 ## the time before the slots once.

@@ -64,6 +64,7 @@ const NAMES := {"weapon_mage": ["Eichenstab", "Kristallstab", "Sternenzepter", "
 const SUFFIX := {"cdr_pct": " der Weisheit", "rx_pct": " der Reaktion", "area_pct": " der Weite", "dur_pct": " der Dauer",
 	"fin_pct": " des Abschlusses", "heal_pct": " der Heilung", "el0_pct": " der Glut", "el1_pct": " des Frosts", "el2_pct": " des Sturms",
 	"el3_pct": " des Windes", "el4_pct": " der Erde", "el5_pct": " des Lichts", "el6_pct": " der Schatten"}
+const TALE_COL := Color8(214, 200, 168)
 const NOTE_BAD := Color8(232, 128, 112)
 
 var klass := "samurai"
@@ -226,6 +227,7 @@ func receive(sim, item: Dictionary) -> bool:
 	else:
 		return false
 	found += 1
+	sim.story.take(item)
 	sim.emit({"t": "gear_get", "text": text, "rarity": item["rarity"]})
 	return true
 
@@ -362,7 +364,7 @@ static func stat_delta(key: String, delta: float) -> String:
 static func _num(v: float, dec: int) -> String:
 	return str(int(roundf(v))) if dec == 0 else ("%." + str(dec) + "f") % v
 
-## The lines of a tooltip (equipment_tooltip_lines): [text, colour, size]. With `cmp` every value shows its
+## The lines of a tooltip (equipment_tooltip_lines): [text, colour, size], a line of the story with "book" behind. With `cmp` every value shows its
 ## difference; values only `cmp` has are lost ("entfaellt"), new ones say "(neu)".
 static func tooltip(item: Dictionary, cmp = null, title: String = "") -> Array:
 	var grey := Color8(170, 182, 196)
@@ -397,6 +399,10 @@ static func tooltip(item: Dictionary, cmp = null, title: String = "") -> Array:
 		L.append([line, col, 16])
 	if keys.is_empty():
 		L.append(["Keine Werte", grey, 16])
+	var tale := Story.item_entry(item["name"])        # eleven items carry a line of the story
+	if not tale.is_empty():
+		L.append(["", grey, 6])
+		L.append([tale["text"], TALE_COL, 19, "book"])
 	return L
 
 # ---------------------------------------------------------------- keeping it

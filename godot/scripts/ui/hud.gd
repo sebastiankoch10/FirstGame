@@ -17,6 +17,7 @@ const HINT_W := PLATE_X - 228.0   # widest line of the key hint, short of the ri
 const ACTIVE_X := 694.0
 const PASSIVE_X := 986.0
 const SLOT_Y := 970.0
+const STORY_Y := 778.0             # the sentences of the story, above her lives and the arc of the containers
 const GLOBE_X := 574.0
 const GLOBE_Y := 968.0
 const GLOBE_R := 78.0
@@ -146,6 +147,7 @@ func _draw() -> void:
 	if not sim.paused():          # a window is open: its lines stand where messages and combo are
 		_messages()
 		_combo()
+		_story()
 	_plate()
 	_globe()
 	draw_orbs(self, sim, -1, time)
@@ -401,6 +403,18 @@ func _banner() -> void:
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - size * 0.75, w, size * 1.5), Color(0.03, 0.02, 0.03, 0.6 * a))
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + size * 0.75, w, 1), Color(Ui.GOLD, 0.8 * a))
 		Ui.text(self, Ui.serif_b() if big else Ui.hud_b(), W * 0.5, y, e["text"], size, Color(Color("FBEAB8") if big else Color("FFB38A"), a), 1, 0.9)
+
+## The sentence of the story that stands (Story): small, in the lower part of the picture above the combo, no frame and
+## no sound; the last words of a final boss a little larger.
+func _story() -> void:
+	var L := sim.story.line
+	if L.is_empty() or L["a"] <= 0.0:
+		return
+	var a: float = L["a"]
+	var size := 38 if L["final"] else 32
+	var w := Ui.text_w(Ui.book(), L["text"], size) + 260.0
+	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, STORY_Y - size * 0.85, w, size * 1.7), Color(0.02, 0.015, 0.02, 0.5 * a), 0.3)
+	Ui.text(self, Ui.book(), W * 0.5, STORY_Y, L["text"], size, Color(Chronicle.INK, a), 1, 0.85)
 
 ## The hits of the combo as slanted bars: done ones gold, the running one bright and lifted, red for a moment when
 ## damage set the combo back. The charges sit in the gaps between the combos. The Arkanistin's spells show the same

@@ -3,7 +3,7 @@ extends Control
 ## The screens of the title (title_menu of the GameMaker version, K81 package 6) in the kit of the Godot version:
 ## once per program start the name of the game while the world behind builds (splash), then the three save games
 ## (slots: load, new, delete after a second press), the main list (Spiel fortsetzen while a run is kept, new game,
-## talents, settings, Musik und Lizenzen (the music and the fonts with their licences), change the save game, quit; the account of the save game at the bottom right; a new game while a
+## talents, the chronicle of the story (Chronicle), settings, Musik und Lizenzen (the music and the fonts with their licences), change the save game, quit; the account of the save game at the bottom right; a new game while a
 ## run is kept asks first, new_confirm, K74), the class, the level of the campaign (three acts of three,
 ## open after the end boss of the level before), the settings (Settings, for all save games), the talent net of
 ## either class over the title, the Review-Center (ReviewCenter, before the test mode while it has entries) and the
@@ -24,9 +24,10 @@ const SPLASH_ON := 1.4            # then it goes on by itself
 const CLASSES := ["samurai", "mage"]
 const CLASS_NAMES := ["Samurai", "Arkanistin"]
 const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite", "Sternenstab, maechtige Viererkombo"]
-const MAIN := ["Neues Spiel", "Talente", "Einstellungen", "Musik und Lizenzen", "Spielstand wechseln", "Beenden"]
+const MAIN := ["Neues Spiel", "Talente", CHRONICLE, "Einstellungen", "Musik und Lizenzen", "Spielstand wechseln", "Beenden"]
+const CHRONICLE := "Chronik"        # the sentences of the story the save game has found
 const CREDITS := "Musik und Lizenzen"   # the music and the fonts with their licences (title_credits_draw, K74)
-const FONTS := [["Barlow, Barlow Condensed", "Jeremy Tribby"], ["Cinzel", "Natanael Gama"], ["Alegreya Sans", "Huerta Tipografica"]]
+const FONTS := [["Barlow, Barlow Condensed", "Jeremy Tribby"], ["Cinzel", "Natanael Gama"], ["Alegreya, Alegreya Sans", "Huerta Tipografica"]]
 const RESUME := "Spiel fortsetzen"   # first while the save game keeps a run (RunSave)
 const CONFIRM := ["Gespeicherten Lauf verwerfen", "Zurueck"]
 const TEST := "Testmodus"         # the last entry while TestMenu.ENABLED (boss_test_enabled)
@@ -56,6 +57,8 @@ var main_list: Array = MAIN.duplicate()   # the entries of the main list: Spiel 
 var saved := {}                   # the kept run of the save game in play (Saves.run_read)
 var account := Account.new()      # the account of the save game in play (its card on the main list)
 var bank := ElementBank.new()
+var story := Story.new()          # what the save game in play has found of the story, and its name
+var chronicle := Chronicle.new()
 var tsim: Sim                     # the talents of a class over the title: its own Sim (talents, account, element account)
 var talent_win: TalentWindow
 var tabs := Layer.new()           # the class tabs above the talent window
@@ -118,6 +121,8 @@ func _go(m: String, s: int = 0) -> void:
 	if m == "main" or m == "levels":
 		account.load_from(Saves.read(Saves.ACCOUNT))
 		bank.load_from(Saves.read(Saves.ELEMENTS))
+	if m == "main" or m == "chronicle":
+		story.load_from(Saves.read(Saves.STORY))
 	if m == "main" or m == "new_confirm":
 		saved = Saves.run_read()
 		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN + ([REVIEW] if Review.available() else []) + ([TEST] if TestMenu.ENABLED else [])
@@ -209,6 +214,8 @@ func _input(ev: InputEvent) -> void:
 	if mode == "splash":
 		if built and splash >= SPLASH_MIN and ((ev is InputEventKey and ev.pressed and not ev.echo) or (ev is InputEventMouseButton and ev.pressed)):
 			_leave_splash()
+		return
+	if mode == "chronicle" and chronicle.input(ev):
 		return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		_click(ev.position)
@@ -307,6 +314,12 @@ func _back() -> void:
 		"credits":
 			audio.play("ui_back", 0.8)
 			_go_main(CREDITS)
+		"chronicle":
+			audio.play("ui_back", 0.8)
+			story.seen()                   # nothing in it is new any more
+			if story.changed:
+				Saves.write(Saves.STORY, story.snapshot())
+			_go_main(CHRONICLE)
 
 ## The marked entry, as Enter presses it (pictures: title_go=).
 func press() -> void:
@@ -333,6 +346,8 @@ func _activate(i: int) -> void:
 					_open_talents(klass)
 				"Einstellungen":
 					_go("settings", 0)
+				CHRONICLE:
+					_go("chronicle", 0)
 				CREDITS:
 					_go("credits", 0)
 				"Spielstand wechseln":
@@ -369,7 +384,7 @@ func _activate(i: int) -> void:
 				_back()
 		"test":
 			_test_change(i, 1)
-		"credits":
+		"credits", "chronicle":
 			_back()                        # the one button: Zurueck
 
 ## Spiel fortsetzen (run_resume_start): the kept run goes on in its level and class.
@@ -386,10 +401,11 @@ func _delete(i: int) -> void:
 	if not Saves.exists(i + 1):
 		return
 	if confirm == i:
+		var called := Saves.title(Saves.peek(i + 1)["name"], i + 1)
 		Saves.delete(i + 1)
 		confirm = -1
 		audio.play("ui_back", 0.8)
-		_note("Spielstand %d geloescht" % (i + 1))
+		_note("%s geloescht" % called)
 		_go("slots", i)
 	else:
 		confirm = i
@@ -650,7 +666,7 @@ func _draw_tabs(ci: Control) -> void:
 			Ui.fade_v(ci, r, Color(Ui.GOLD_HI, 0.22), Color(Ui.GOLD_LO, 0.04))
 		ci.draw_rect(r, Ui.GOLD if on else (Ui.GOLD_HI if over else Ui.GOLD_LO), false, 2.0)
 		Ui.text(ci, Ui.cond_b(), r.get_center().x, r.get_center().y, CLASS_NAMES[i].to_upper(), 19, Ui.GOLD_HI if on or over else Ui.TEXT2, 1, 0.7)
-	Ui.text(ci, Ui.cond_b(), W - 30, 48, "SPIELSTAND %d   KONTOSTUFE %d" % [Saves.slot, tsim.account.level()], 17, Ui.TEXT2, 2, 0.6)
+	Ui.text(ci, Ui.cond_b(), W - 30, 48, "%s   KONTOSTUFE %d" % [Saves.title(story.name).to_upper(), tsim.account.level()], 17, Ui.TEXT2, 2, 0.6)
 
 # ---------------------------------------------------------------- geometry
 
@@ -672,6 +688,8 @@ func _main_sub(label: String) -> String:
 			return RunSave.info(saved)
 		"Einstellungen":
 			return "Bild, Ton und Effekte"
+		CHRONICLE:
+			return "Was man sich erzaehlt"
 		CREDITS:
 			return "Musik, Schriften und ihre Lizenzen"
 		"Neues Spiel":
@@ -679,7 +697,7 @@ func _main_sub(label: String) -> String:
 		"Talente":
 			return "Das Talentnetz jeder Klasse - %d Punkte im Konto" % account.points_total()
 		"Spielstand wechseln":
-			return "Spielstand %d ist geladen" % Saves.slot
+			return "%s ist geladen" % Saves.title(story.name)
 		TEST:
 			return "Bosskampf, freie Szene oder Lauf ab Minute X - nur fuer die Entwicklung"
 		REVIEW:
@@ -691,7 +709,7 @@ func _main_rows() -> Array:
 	var n := main_list.size()
 	var s := clampi(sel, 0, n - 1)
 	var hs := 116.0 if _main_sub(main_list[s]) != "" else 80.0
-	var st := minf(60.0, (1000.0 - 372.0 - hs) / maxf(1.0, n - 1.0))
+	var st := minf(60.0, (972.0 - 372.0 - hs) / maxf(1.0, n - 1.0))
 	var rows: Array = []
 	var y := 372.0
 	for i in n:
@@ -729,7 +747,7 @@ func _draw() -> void:
 	if mode == "splash":
 		_splash()
 		return
-	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else (0.5 if mode in ["review", "credits"] else 0.0)))
+	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else (0.5 if mode in ["review", "credits", "chronicle"] else 0.0)))
 	match mode:
 		"slots":
 			_slots()
@@ -747,6 +765,8 @@ func _draw() -> void:
 			_test()
 		"credits":
 			_credits()
+		"chronicle":
+			_chronicle()
 	_note_draw()
 
 ## The world dark to the left where the lists stand (title_scene_draw); screens with cards in the middle veil it evenly.
@@ -903,6 +923,15 @@ func _credits() -> void:
 	var b := _credits_back_rect()
 	_button(b, "ZURUECK", 1 if b.has_point(Ui.mouse(self)) else 2)
 
+## The chronicle (Chronicle): what this save game has found of the story.
+func _chronicle() -> void:
+	_head("CHRONIK")
+	var r := Rect2(132, 262, 1656, 704)
+	Ui.panel(self, r, Color(0.059, 0.071, 0.098, 0.94), Ui.GOLD_LO)
+	chronicle.draw(self, r, story)
+	_hints(132, [[["^", "v"], "Blaettern"]])
+	_back_hint()
+
 func _para(x: float, y: float, s: String, w: float) -> void:
 	for line in TalentWindow.wrap_text(Ui.sans(), s, 17, w):
 		Ui.text(self, Ui.sans(), x, y, line, 17, Ui.MUTED, 0, 0.0)
@@ -924,7 +953,7 @@ func _slots() -> void:
 		var info: Dictionary = peeks[i]
 		var on := i == sel
 		_card(r, on, r.has_point(mouse))
-		Ui.text(self, Ui.cond_b(), r.position.x + 30, r.position.y + 38, "SPIELSTAND %d" % (i + 1), 17, Ui.ACCENT if on else Ui.MUTED, 0, 0.0)
+		Ui.text(self, Ui.cond_b(), r.position.x + 30, r.position.y + 38, Saves.title(info["name"], i + 1).to_upper(), 17, Ui.ACCENT if on else Ui.MUTED, 0, 0.0)
 		if info["exists"]:
 			Ui.text(self, Ui.serif_b(), r.position.x + 30, r.position.y + 92, "KONTOSTUFE %d" % int(info["level"]), 38, Ui.TEXT, 0, 0.7)
 			var rows := [["Laeufe", str(info["runs"])], ["Spielzeit", Account.time_text(info["seconds"])],
@@ -976,7 +1005,7 @@ func _account_card() -> void:
 	var x0 := r.position.x
 	var y0 := r.position.y
 	var p := Account.progress_of(account.xp)
-	Ui.text(self, Ui.cond_b(), x0 + 26, y0 + 32, "SPIELSTAND %d" % Saves.slot, 16, Ui.ACCENT, 0, 0.0)
+	Ui.text(self, Ui.cond_b(), x0 + 26, y0 + 32, Saves.title(story.name).to_upper(), 16, Ui.ACCENT, 0, 0.0)
 	Ui.text(self, Ui.cond_b(), r.end.x - 26, y0 + 32, ("%d LAEUFE - %s" % [account.runs, Account.time_text(account.seconds)]).to_upper(), 16, Ui.MUTED, 2, 0.0)
 	Ui.text(self, Ui.serif_b(), x0 + 26, y0 + 74, "KONTOSTUFE %d" % int(p[0]), 32, Ui.TEXT, 0, 0.6)
 	Ui.text(self, Ui.sans(), r.end.x - 26, y0 + 76, "%d / %d EP" % [int(p[1]), int(p[2])], 17, Ui.MUTED, 2, 0.0)
@@ -1008,7 +1037,8 @@ func _classes() -> void:
 	Ui.panel(self, c, Color(0.059, 0.071, 0.098, 0.9), Ui.GOLD_LO)
 	Ui.fade_v(self, Rect2(c.position + Vector2(1, 1), Vector2(c.size.x - 2, 300)), Color(Ui.ACCENT, 0.1), Color(Ui.ACCENT, 0.0))
 	Ui.text(self, Ui.cond_b(), c.position.x + 30, c.position.y + 38, CLASS_NAMES[sel].to_upper(), 17, Ui.ACCENT, 0, 0.0)
-	_figure(CLASSES[sel], c.get_center().x, c.position.y + 520)
+	_figure(CLASSES[sel], c.get_center().x, c.position.y + 500)
+	Ui.text(self, Ui.book(), c.get_center().x, c.end.y - 38, Story.class_text(CLASSES[sel]), 25, Chronicle.INK, 1, 0.6)
 	_hints(132, [[["^", "v"], "Klasse"], [["Enter"], "Weiter"]])
 	_back_hint()
 

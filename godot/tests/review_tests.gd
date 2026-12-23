@@ -183,10 +183,10 @@ func test_pause() -> void:
 	var scr := Screens.new()
 	scr.setup(s, Sfx.new())
 	scr.audio.muted = true
-	var five: bool = scr.pause.tabs().size() == 5
+	var plain: bool = scr.pause.tabs().size() == 6
 	var e := _entry("t.pause", "pending", {"type": "boss", "boss": "twins", "ability": 3})
 	scr.set_review(e)
-	var six: bool = scr.pause.tabs().size() == 6 and scr.pause.tab == PauseMenu.REVIEW and scr.pause.tabs()[5] == "Review"
+	var more: bool = scr.pause.tabs().size() == 7 and scr.pause.tab == PauseMenu.REVIEW and scr.pause.tabs()[PauseMenu.REVIEW] == "Review"
 	var ids: Array = []
 	for r in scr.pause.review_rows():
 		ids.append(r[1])
@@ -195,7 +195,7 @@ func test_pause() -> void:
 	for i in ids.size():
 		inside = inside and PauseMenu.AREA.encloses(scr.pause.review_rect(i))
 	T.check("pause: a scenario of the Review-Center adds the tab Review and opens there; the verdicts, restart, attack again (a boss with an ability), positions, refill, back",
-		five and six and rows_ok and inside, "%s %s" % [ids, inside])
+		plain and more and rows_ok and inside, "%s %s" % [ids, inside])
 	var acts: Array = []
 	scr.review_act.connect(func(a): acts.append(a))
 	scr._press("review_restore")

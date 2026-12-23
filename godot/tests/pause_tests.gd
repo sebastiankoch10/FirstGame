@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tests of the pause with tabs (K81 package 6, Teil 3; pause_tabs and menu_v3 of the GameMaker version): one menu for
-## Esc, C and T with five tabs, the last tab stays, Ausruestung and Talente are the two windows, Q/E and T/C switch,
+## Esc, C and T with six tabs, the last tab stays, Ausruestung and Talente are the two windows, Q/E and T/C switch,
 ## the actions, the six places of the spells tab and the reactions she can set off, the settings and test helpers.
 
 const ROOT := "user://_tests_pause/"
@@ -62,7 +62,7 @@ func test_tabs() -> void:
 	scr.open_pause()
 	var kept := scr.pause.tab == PauseMenu.TALENTS and scr.talent_open
 	scr.close_pause()
-	T.check("pause: Esc opens one menu with five tabs; Ausruestung and Talente open their window, the others close it; the last tab stays (pause_tab_set)",
+	T.check("pause: Esc opens one menu with six tabs; Ausruestung and Talente open their window, the others close it; the last tab stays (pause_tab_set)",
 		opened and status and gear and tal and closed and kept, "%s %s %s %s %s %s" % [opened, status, gear, tal, closed, kept])
 	scr.open_gear()
 	var c := scr.paused and scr.pause.tab == PauseMenu.GEAR and scr.gear_open

@@ -340,6 +340,7 @@ func _explored(sim, o: Dictionary) -> void:
 	var x: float = o["x"]
 	var y: float = o["y"]
 	var P: Progress = sim.progress
+	sim.story.place(sim, o["kind"])
 	match o["kind"]:
 		"ruin":
 			for i in RUIN_PARTICLES:

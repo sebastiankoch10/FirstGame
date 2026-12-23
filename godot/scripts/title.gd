@@ -6,7 +6,7 @@ extends Node3D
 ## end of that run comes back here.
 ## Options after "--": none for the game. Any option of the game (campaign=, class=, demo, shot= of a picture of the
 ## game ...) starts the game straight away, as before the title. With "title" the title stays, for its pictures:
-## title_mode=splash|slots|main|class|levels|talents|new_confirm|test|review|credits, title_sel=N (the marked entry), title_class=1 (the
+## title_mode=splash|slots|main|class|levels|talents|new_confirm|test|review|credits|chronicle, title_sel=N (the marked entry), title_class=1 (the
 ## Arkanistin), title_confirm (the marked slot asks "WIRKLICH?"), title_fill (three save games for pictures in a folder
 ## of their own, never the real ones; slot 1 keeps a run, so the main list begins with Spiel fortsetzen), title_go=<step> (the marked entry is pressed: title_mode=levels title_go=30 starts that
 ## level, and shot= then pictures the game), test_set=mode:run,run_minute:12 (values of the test mode, TestMenu.cfg),
@@ -141,6 +141,7 @@ func _after_draw() -> void:
 func _fill() -> void:
 	Saves.write(Saves.ACCOUNT, {"xp": 9650.0, "runs": 17, "seconds": 26840.0, "cleared": 3, "created": "18.12.2026 19:02", "last": "21.12.2026 22:14"}, 1)
 	Saves.write(Saves.ELEMENTS, {"stock": {"fire": 1840.0, "ice": 2310.0, "lightning": 640.0, "wind": 0.0, "earth": 380.0, "light": 120.0, "dark": 1525.0}, "seen": ["fire", "ice", "lightning", "earth", "light", "dark"]}, 1)
+	Saves.write(Saves.STORY, {"found": ["f1", "p1_altar_1", "f2", "p1_camp_1", "i_silberring", "p2_spring_1", "w1", "f3", "p3_ruin_1"], "fresh": ["p3_ruin_1"], "quiet": false}, 1)
 	Saves.write(Saves.ACCOUNT, {"xp": 1180.0, "runs": 2, "seconds": 2460.0, "cleared": 0, "created": "20.12.2026 17:40", "last": "20.12.2026 18:31"}, 2)
 	# a kept run of the Arkanistin in the forest, minute 12: four abilities, two lives, a part of her life
 	Saves.write(Saves.RUN, {"v": RunSave.V, "cls": "mage", "lvl": 0, "seconds": 734.0, "seed": 1, "clock": 0, "pclock": 0, "stage": 1,

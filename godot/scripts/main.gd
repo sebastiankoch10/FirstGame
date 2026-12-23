@@ -38,10 +38,13 @@ extends Node3D
 ## training dummy, the list of all abilities [L], the test menu [P], the enemies with the strength of minute M;
 ## pictures: room_panel_at=<step> opens the menu, room_nolist, room_scroll=N rows, room_drag=<row of the book> carries
 ## it, room_mouse=x,y puts the pointer there), review=<id> (a scenario of the Review-Center as the title starts it, Review;
-## pictures: pause_at=N with pause_tab=5 shows its tab, review_dialog=good|bad opens the verdict dialog there,
+## pictures: pause_at=N with pause_tab=6 shows its tab, review_dialog=good|bad opens the verdict dialog there,
 ## review_text=<comment> fills it), pack=N (films of one ability: a group of N skeletons stands pack_dx=U units right of
 ## her, with the strength of the run's minute; pack_refill: a new group when it is gone), nolevelup (no level-up
 ## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
+## story (the sentences of the story as in a real game, a save game without any found; story_all: all of them found,
+## for the page Chronik with pause_at=N pause_tab=4, story_say=<id>:<step> says the one of data/story.json there,
+## story_whisper=S a skeleton whispers from that second),
 ## roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
 ## start as a fusion of rank N, its choices on A), rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
 ## the reaction of the elements a and b goes off on the nearest enemy; several keys rx=0_1,2_3 take turns). The test mode of the title (TestMenu)
@@ -244,6 +247,16 @@ func _ready() -> void:
 			var a := TAU * k / maxf(1.0, n) + 0.4
 			g.drop(sim.hero.x + cos(a) * 90.0, sim.hero.y + sin(a) * 60.0, g.generate(g.random_slot(), k % 4, g.item_level(sim) + 2), sim)
 		sim.take_events()
+	if _keep or opt.keys().any(func(k): return String(k).begins_with("story")):      # the sentences of the story: a real game keeps them, pictures begin without any
+		if _keep:
+			sim.story.load_from(Saves.read(Saves.STORY))
+		if opt.has("story_all"):
+			sim.story.found = Story.data()["final"].map(func(e): return e["id"]) + Story.data()["places"].map(func(e): return e["id"]) \
+				+ Story.data()["items"].map(func(e): return e["id"]) + Story.data()["whisper"].map(func(e): return e["id"])
+			sim.story.fresh = ["f9", "p1_altar_1"]
+		sim.story.begin(sim, int(Time.get_ticks_usec()) if _keep else int(opt.get("seed", "1")), resume.get("story", {}))
+		if opt.has("story_whisper"):
+			sim.story.whisper_at = float(opt["story_whisper"])
 	if opt.has("finds"):               # picture tests: a potion, a bomb, a magnet and a chest lie round her
 		var kinds := ["heal", "bomb", "magnet", "chest"]
 		for k in 4:
@@ -381,6 +394,8 @@ func _close_run() -> void:
 			_write_talents()
 		if sim.bank.changed:
 			_write_bank()
+		if sim.story.changed:
+			_write_story()
 
 func _input_state() -> Dictionary:
 	if bot != null:
@@ -471,7 +486,7 @@ func _physics_process(_dt: float) -> void:
 		return
 	if opt.has("pause_at") and steps == int(opt["pause_at"]):
 		steps += 1
-		screens.open_pause(int(opt.get("pause_tab", "0")))   # pictures: pause_tab=0..4, pause_spell= the marked place
+		screens.open_pause(int(opt.get("pause_tab", "0")))   # pictures: pause_tab=0..5, pause_spell= the marked place
 		screens.pause.spell_sel = int(opt.get("pause_spell", "0"))
 		if opt.has("review_dialog"):       # pictures: the verdict dialog of the tab Review
 			screens.pause.open_verdict(String(opt["review_dialog"]), String(opt.get("review_text", "")).replace("_", " "))
@@ -512,6 +527,10 @@ func _physics_process(_dt: float) -> void:
 			tw.search = String(opt["talent_search"]).replace("_", " ")
 			tw._find()
 		return
+	if opt.has("story_say"):             # pictures: story_say=<id>:<step>
+		var ss: PackedStringArray = String(opt["story_say"]).split(":")
+		if steps == int(ss[1]) if ss.size() > 1 else steps == 30:
+			sim.story.say(ss[0])
 	if opt.has("gift_at") and steps == int(opt["gift_at"]) and sim.progress.choice.is_empty():
 		# pictures: a level-up whose first card is the gift of her abilities and her weapon, if one is on offer
 		steps += 1
@@ -594,6 +613,8 @@ func _process(dt: float) -> void:
 		_write_account()
 	if _keep and (sim.bank.due(dt) or ((sim.over or screens.talent_open) and sim.bank.changed)):
 		_write_bank()
+	if _keep and sim.story.changed:
+		_write_story()
 	if _resumable and sim.over and not _run_gone:
 		_run_gone = true                  # died or won: the saved copy goes at once (savegame_run_end)
 		Saves.run_delete()
@@ -720,6 +741,10 @@ func _write_account() -> void:
 func _write_bank() -> void:
 	Saves.write(Saves.ELEMENTS, sim.bank.snapshot())
 
+func _write_story() -> void:
+	sim.story.changed = false
+	Saves.write(Saves.STORY, sim.story.snapshot())
+
 func _write_run() -> void:
 	_run_t = 0.0
 	Saves.write(Saves.RUN, RunSave.capture(sim))
@@ -734,6 +759,7 @@ func _suspend() -> bool:
 	_write_gear()
 	_write_talents()
 	_write_bank()
+	_write_story()
 	Saves.note = "Lauf gespeichert: im Titel mit \"Spiel fortsetzen\" weiterspielen"
 	return true
 

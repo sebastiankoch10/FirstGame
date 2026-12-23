@@ -58,6 +58,7 @@ var account := Account.new()      # the account level: experience of all runs, a
 var talents := Talents.new()      # the talent net and the class tree (points from the account)
 var bank := ElementBank.new()     # the element account: particles per element, versions of the stages
 var wel := WeaponElements.new()   # what the element of her weapon does on its hits
+var story := Story.new()          # the sentences of the story (off unless a real game or a picture switches it on)
 var room: TestRoom = null         # the test room of the test mode (TestRoom): the dummy, the strength of one minute
 var rng := RandomNumberGenerator.new()
 var run_seed := 1
@@ -234,6 +235,7 @@ func step(inp: Dictionary) -> void:
 		mev.step(self)
 		elements.step(self)
 		gear.step(self)
+	story.step(self)
 	if room != null:
 		room.step(self)
 	if not over and room == null and time >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
@@ -393,6 +395,7 @@ func hero_fell() -> void:
 		lives -= 1
 		hero.hp = 1.0
 		life_lost = true
+		story.life_lost()
 		emit({"t": "life_lost", "x": hero.x, "y": hero.y, "lives": lives})
 	else:
 		lives = 0

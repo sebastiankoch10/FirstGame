@@ -748,6 +748,8 @@ func _life() -> void:
 	if sim.last_hurt != "":
 		Ui.text(self, Ui.sans(), W * 0.5, r.position.y + 220, "Gefallen durch: " + sim.last_hurt, 17, Ui.MUTED, 1, 0.6)
 	_button(Rect2(W * 0.5 - 130, r.end.y - 72, 260, 46), "WEITER", "continue")
+	if sim.story.life_text != "":        # a line of the story, rarely
+		Ui.text(self, Ui.book(), W * 0.5, r.end.y + 58, sim.story.life_text, 32, Color(Chronicle.INK, clampf((age - 0.6) / 1.2, 0.0, 1.0)), 1, 0.8)
 
 func _end() -> void:
 	var t := int(sim.time)

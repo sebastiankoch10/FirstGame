@@ -70,6 +70,10 @@ static func hud() -> Font:
 static func hud_b() -> Font:
 	return font("AlegreyaSans-Bold")
 
+## The sentences of the story: the italic of a printed book, with real umlauts.
+static func book() -> Font:
+	return font("Alegreya-Italic")
+
 ## Where the pointer of the menus is in a control: the mouse, or the gamepad's own pointer while it is in use.
 static var pad_pointer := Vector2.INF
 

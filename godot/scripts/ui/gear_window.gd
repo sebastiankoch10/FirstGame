@@ -400,10 +400,13 @@ func _draw_top(ci: CanvasItem) -> void:
 		_tip(ci, C, x2, clampf(y, 8.0, 1080.0 - _tip_h(C) - 8.0), wc, Gear.RARITY_COL[int(cur["rarity"])])
 	_tip(ci, L, x, y, w, Gear.RARITY_COL[int(item["rarity"])])
 
+static func _tip_font(l: Array) -> Font:
+	return Ui.book() if l.size() > 3 else (Ui.sans_b() if int(l[2]) >= 20 else Ui.sans())
+
 func _tip_w(L: Array) -> float:
 	var w := 300.0
 	for l in L:
-		w = maxf(w, Ui.text_w(Ui.sans_b() if l[2] >= 20 else Ui.sans(), l[0], l[2]) + 32.0)
+		w = maxf(w, Ui.text_w(_tip_font(l), l[0], l[2]) + 32.0)
 	return w
 
 func _tip_h(L: Array) -> float:
@@ -421,7 +424,7 @@ func _tip(ci: CanvasItem, L: Array, x: float, y: float, w: float, col: Color) ->
 	var yy := y + 10.0
 	for l in L:
 		var s := int(l[2])
-		Ui.text(ci, Ui.sans_b() if s >= 20 else Ui.sans(), x + 16, yy + s * 0.5 + 2.0, l[0], s, l[1], 0, 0.5)
+		Ui.text(ci, _tip_font(l), x + 16, yy + s * 0.5 + 2.0, l[0], s, l[1], 0, 0.5)
 		yy += s + 9.0
 
 func _draw_held(ci: CanvasItem) -> void:
