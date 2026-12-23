@@ -4,6 +4,7 @@ updated: 2026-12-23
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-23 · Die Heldin steht vor ihren eigenen Effekten (Claude, Auftrag des Nutzers „besser sichtbar machen“):** In hellen Einschlägen wird das eigene Leuchten hinter ihr gezeichnet, und farbiges Licht färbt sie nur zu 40 %. Bossangriffe und feindliche Geschosse bleiben davor (nur Bahnen am Boden laufen hinter ihren Beinen). Grund: Der Einschlag behält seine volle Helligkeit; ihn abzudunkeln hätte alle Fähigkeiten schwächer gemacht. Technik: [[Godot-Fassung]] `hero_front`.
 - **2026-12-23 · Geschichte bestätigt (Nutzer: „die richtung ist ok … mach einfach mal“):** Der Gast, die Hochzeit und das geteilte Kind sind Kanon ([[Geschichte & Welt]]). In der Godot-Fassung heißen die Seidenkönigin „Die Amme“, die Hydra „Der Chor“, die drei Wächter „Die erste/zweite/dritte Tür“; der Sumpfbehemoth verliert in Level 8 seinen Namen, die Zwillingshexen heißen ab Level 9 „Ise und Brande“. Sätze und Bossnamen schreiben echte Umlaute, die übrige Oberfläche bleibt bei ae/oe/ue. GameMaker unverändert.
 - **2026-12-23 · Die Frage am Ende (Claude):** Sie kommt nach jedem Sieg über Level 9, bis der Name genannt ist, und ein falscher Name kostet nichts. Grund: Wer ihn noch nicht kennt, soll weitersuchen können. Der Tod des Endbosses zählt in jedem Fall als geschafftes Level.
 

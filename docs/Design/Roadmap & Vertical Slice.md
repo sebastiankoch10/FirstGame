@@ -390,10 +390,10 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 |---|---|---|
 | R21 | Elementversionen der Hiebe an der Farbe erkennbar | fertig 23.12. (Bögen in der satten Elementfarbe; nicht abgenommen) |
 | R22 | Kleine Luecken der Oberflaeche: Symbol fuer Erneuerung und Waffe, Marken ueber nutzbaren Dingen, Heilkraft bei den Staerkungen, Talentfensterbreite, Truhe und Elementkugel | fertig 23.12. (das meiste gab es schon; neu: Waffenbild im Schadensmesser, Waldwesen im Testraum) |
-| R23 | Restbefunde der Boss- und Effektbilder ([[Bugs & Ideen]] „K81 Godot …“) | fertig: Meteor in Elementfarbe, Warnung der Finsternis deutlicher; übrige Befunde sind Geschmacksfragen für die Abnahme |
-| R24 | Sichtbarkeit: Heldin im hellsten Einschlag, Schattenriss der Arkanistin, Geschosse der Arkanistin, Balken ueber hohen Figuren | teils: Balken über hohen Figuren, Geschosse der Arkanistin violett; Heldin im hellsten Einschlag und Sprenkel im Schattenriss nicht geändert |
+| R23 | Restbefunde der Boss- und Effektbilder ([[Bugs & Ideen]] „K81 Godot …“) | fertig 23.12.: Meteor, Warnung der Finsternis, Glassplitter mittig, Totenlied und Goldbahn, scharfer Rand der Feuerringe, Brett des Drachen; die Frostnova ist nachgesehen und bleibt (Abnahme offen) |
+| R24 | Sichtbarkeit: Heldin im hellsten Einschlag, Schattenriss der Arkanistin, Geschosse der Arkanistin, Balken ueber hohen Figuren | fertig 23.12.: Balken über hohen Figuren, Geschosse der Arkanistin violett, Heldin vor ihren eigenen Effekten, Schattenriss ohne Sprenkel (Abnahme offen) |
 | R25 | Beschworene Wesen als Figuren in Bildschirmaufloesung (R18, jetzt beauftragt) | fertig: 16 Wesen als 2D-Figuren nach der ersten Vorschlagsrunde (Nutzer 23.12.: so einbauen), nicht abgenommen |
-| R26 | [[Bugs & Ideen]] aufraeumen, Doku, Bericht | offen |
+| R26 | [[Bugs & Ideen]] aufraeumen, Doku, Bericht | fertig 23.12. |
 
 **Nutzer 23.12. (morgens): alles, was als „bleibt offen“ gemeldet war, wird ausgearbeitet.** Reihenfolge:
 
@@ -404,7 +404,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R15 | Lebende Vorschau einer Elementversion im Talentfenster | fertig 23.12. (Zeiger auf einem Stein: sie schlägt daneben in einer kleinen Welt mit genau dieser Version; nicht abgenommen) |
 | R16 | ~~Eigene Figuren für die drei Minibosse~~ | gestrichen 23.12. (Nutzer: nicht beauftragt); die Minibosse bleiben, wie sie sind |
 | R17 | Neue Gegner für die späten Levels (ersetzt die Entscheidung „die Horde bleibt bei drei“) | fertig: Waldfee, Waldschlange, Irrwisch ab Level 5; nicht abgenommen |
-| R18 | Beschworene Wesen (Golem, Wölfe, Raben und die übrigen) im Pixel-Look der Figurenregel | nicht gebaut: eigener Befund von Claude, nicht beauftragt (siehe [[Bugs & Ideen]]) |
+| R18 | Beschworene Wesen (Golem, Wölfe, Raben und die übrigen) im Pixel-Look der Figurenregel | erledigt mit R25 |
 | R19 | Samurai neu ausarbeiten; den Stil wählt Claude nach den drei Filmen, umschaltbar bleibt es | entschieden 23.12.: „Heute“ bleibt Standard; keine neue Zeichnung gebaut |
 | R20 | Gamepad mit simulierten Eingaben prüfen (ein echtes Pad hat Claude nicht) | fertig 23.12.: Lauf und Fenster mit nachgestellten Eingaben geprueft (32 Pruefungen PASS); an einem echten Controller NOT RUN |
 

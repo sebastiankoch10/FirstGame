@@ -124,6 +124,7 @@ func setup(kit: Fx) -> void:
 	var cr_mat := ShaderMaterial.new()
 	cr_mat.shader = load("res://shaders/fx_sprite.gdshader")
 	cr_mat.set_shader_parameter("tex", fx.tex["crystal"])
+	cr_mat.set_shader_parameter("behind_hero", true)
 	cr_mat.render_priority = 1
 	var cr_quad := QuadMesh.new()
 	cr_quad.material = cr_mat

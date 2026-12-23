@@ -10,6 +10,8 @@ instance uniform vec4 deep : source_color = vec4(0.1, 0.2, 0.4, 1.0);
 instance uniform vec4 body : source_color = vec4(0.3, 0.6, 0.9, 1.0);
 instance uniform vec4 lite : source_color = vec4(0.8, 0.9, 1.0, 1.0);
 
+#include "res://shaders/hero_front.gdshaderinc"
+
 varying float v_u;
 varying float v_c;
 
@@ -31,6 +33,7 @@ void vertex() {
 }
 
 void fragment() {
+	DEPTH = depth_round_hero(FRAGCOORD.z, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX);
 	float n = texture(noise_tex, vec2(v_u * 4.0 + TIME * 0.35, v_c * 1.3 - TIME * 0.9)).r;
 	float foam = smoothstep(0.62, 0.9, v_c + (n - 0.5) * 0.55);
 	vec3 col = mix(deep.rgb, body.rgb, smoothstep(0.0, 0.7, v_c + (n - 0.5) * 0.3));

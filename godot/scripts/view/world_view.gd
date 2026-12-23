@@ -42,9 +42,10 @@ const KIND_CAP := [320, 320, 160, 4, 64, 96, 64, 8]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5, 6.0, 10.0, 10.0, 8.0, 8.0]
 const BLOB_SIZE := [0.55, 0.5, 0.72, 1.25, 0.45, 0.5, 0.5, 0.9]
+const HERO_LIGHT_HUE := 0.4         # coloured light tints the heroine less than the world: hit by fire she keeps her own colours
 const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
 	Color(2.7, 1.15, 0.28), Color(0.75, 1.75, 2.7), Color(2.6, 2.2, 2.05), Color(1.6, 0.5, 1.15), Color(1.1, 0.8, 0.32), Color(1.15, 0.34, 0.12),
-	Color(1.7, 0.22, 0.42)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE
+	Color(1.3, 0.05, 0.17)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE
 const SHOT_LIGHT := 0.45   # K83: hostile orbs keep their colour and do not burn out
 const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
 const AREA_COL := {"forest_fairy": Color(0.62, 0.95, 0.3), "forest_wisp": Color(0.45, 0.85, 1.0), "frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
@@ -167,6 +168,7 @@ func setup(s: Sim) -> void:
 		add_child(fox_batch)
 	else:
 		hero_batch.setup(["samurai"], 10)
+	hero_batch.tune("light_hue", HERO_LIGHT_HUE)
 	var figures: Array = HORDE_FIGURES.get(sim.map.world, HORDE_FIGURES["schrein"])
 	horde_blade = []
 	for f in figures:
@@ -372,6 +374,15 @@ func clear_round_hero(cam: Camera3D) -> void:
 	RenderingServer.global_shader_parameter_set("clear_vp", vp)
 	RenderingServer.global_shader_parameter_set("clear_aspect", size.x / maxf(1.0, size.y))
 	RenderingServer.global_shader_parameter_set("hero_clear", Vector4(c.x / c.w, c.y / c.w, 0.46, 0.92) if c.w > 0.0 else Vector4())
+	# her own effects give way to her figure (hero_front.gdshaderinc): the middle of her body in the picture and the
+	# distance of her sheet, which figure.gdshader pulls half a metre toward the camera
+	var foot := U.to3(sim.hero.x, sim.hero.y, sim.map.floor_h(sim.hero.x, sim.hero.y))
+	var seen := cam.get_camera_transform().affine_inverse() * foot
+	var f := vp * Vector4(foot.x, foot.y, foot.z, 1.0)
+	var on := f.w > 0.0 and seen.length() > 1.0
+	var lift := sim.hero.jump_height / 270.0       # art pixels, two screen pixels each, of 540 to half the picture
+	RenderingServer.global_shader_parameter_set("hero_front",
+		Vector4(f.x / f.w, f.y / f.w + 0.12 + lift, -seen.z * (seen.length() - 0.5) / seen.length(), 1.0) if on else Vector4())
 
 func update(dt: float) -> void:
 	time += dt
@@ -613,7 +624,7 @@ func _hero(dt: float) -> int:
 	var pos := U.to3(hero.x + step_ox, hero.y, hh)
 	var tint := Color(1, 1, 1, 0)
 	if hero.hurt_blink > 0.0 and int(hero.hurt_blink * 12.5) % 2 == 1:
-		tint = Color(1.75, 0.5, 0.46, 0)            # the red blink after a hit
+		tint = Color(1.5, 0.78, 0.74, 0)            # the red blink after a hit; her own colours stay, also when a fire hits again and again
 	elif hero.guard_time > 0.0:
 		tint = Color(1.15, 1.25, 1.6, 0) if int(time * 10.0) % 2 == 0 else Color(1, 1, 1, 0)
 	# her phase step leaves pale afterimages

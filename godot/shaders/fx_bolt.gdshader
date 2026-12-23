@@ -9,6 +9,8 @@ instance uniform vec4 tint = vec4(1.0);                       // rgb: colour of 
 instance uniform vec4 shape = vec4(0.1, 0.25, 0.0, 22.0);     // width and jag in metres, seed, throws per second
 instance uniform float hot = 1.0;                             // strength of the white-hot core (0: only the halo)
 
+#include "res://shaders/hero_front.gdshaderinc"
+
 float hash11(float p) {
 	return fract(sin(p * 127.1 + 311.7) * 43758.5453);
 }
@@ -33,6 +35,7 @@ void vertex() {
 }
 
 void fragment() {
+	DEPTH = depth_round_hero(FRAGCOORD.z, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX);
 	float dd = abs(UV.y - 0.5) * 2.0;
 	float core = smoothstep(0.3, 0.05, dd);
 	float halo = pow(max(0.0, 1.0 - dd), 2.5);

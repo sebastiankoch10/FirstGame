@@ -50,6 +50,7 @@ func build(s: Sim, camera: Camera3D) -> void:
 	var glow_mat := ShaderMaterial.new()
 	glow_mat.shader = load("res://shaders/fx_glow.gdshader")
 	glow_mat.set_shader_parameter("tex", tex["glow"])
+	glow_mat.set_shader_parameter("behind_hero", true)
 	glow_quad = QuadMesh.new()
 	glow_quad.material = glow_mat
 	for i in 28:
@@ -157,6 +158,7 @@ func _build_bolts() -> void:
 	strip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/fx_bolt.gdshader")
+	mat.set_shader_parameter("behind_hero", true)
 	strip.surface_set_material(0, mat)
 	strip.custom_aabb = AABB(Vector3(-30, -4, -30), Vector3(60, 12, 60))
 	for i in 40:
@@ -231,6 +233,7 @@ func quad(size: Vector2, shader: String, image: String, params: Dictionary = {})
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/%s.gdshader" % shader)
 	m.set_shader_parameter("tex", tex[image])
+	m.set_shader_parameter("behind_hero", true)
 	for k in params:
 		m.set_shader_parameter(k, params[k])
 	var q := QuadMesh.new()

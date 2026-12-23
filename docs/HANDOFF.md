@@ -5,13 +5,14 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 23.12.2026** · Branch `entwicklung` · Dauerauftrag und die Restliste R1 bis R20 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
+**Zuletzt dran: Claude, 23.12.2026** · Branch `entwicklung` · Dauerauftrag und die Restliste R1 bis R26 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
 
 ## Zuletzt gearbeitet an
+- **Sichtbarkeit und Boss-Optik (23.12., Nutzer):** Die Heldin steht vor ihren eigenen Effekten, ihr Schattenriss ist ohne Sprenkel; Kleinigkeiten an Glasheiliger, Masken, Aschebraut und Drache; Brut und Kesselwand nachgebessert; [[Bugs & Ideen]] von Erledigtem befreit.
 - **Geschichte (23.12., Nutzer „mach einfach mal“):** in Godot gebaut: seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen (Die Amme, Der Chor, drei Türen, König ohne Namen, Ise und Brande), nach Level 9 die Frage mit zwei Enden. Soll und alle Texte: [[Geschichte & Welt]] (verrät alles), Ist: [[Geschichte im Spiel]].
 - **Skelette neu (23.12.):** Krieger, Späher und Wache nach dem neuen Figurenstandard in allen Richtungen und Bewegungen gemalt und im Spiel (Wald, Nebelgrat, Versunkener Tempel).
 - R13 bis R20: Boss-Restbefunde, Zahlenvergleich mit der Vorlage, Talentvorschau, Waldwesen ab Level 5, Gamepad.
-- R16 (Miniboss-Figuren) gestrichen (Nutzer). R18 (beschworene Wesen als Figuren) nicht gebaut: nicht beauftragt.
+- R16 (Miniboss-Figuren) gestrichen (Nutzer).
 - K84 beendet (Nutzer 23.12.): Arcade gelöscht, Diorama nur noch im ArtPack, Einstellung „Samurai-Stil“ raus.
 - Neu 23.12.: die 16 Wesen und Begleiter sind 2D-Figuren (Ausnahme vom Maßstab, [[DECISIONS]]); Behemoth bleibt wie er ist (Nutzer).
 
@@ -22,13 +23,12 @@ agent: Claude
 - Abnahmefilme: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_*.mp4`.
 
 ## Halb fertig und Bugs
-- Am laufenden Bild nicht geprüft: Rand und Augen der Behemoth-Brut, helle Kante der Kesselwand.
-- Elementversionen der Hiebe sind an der Farbe kaum zu unterscheiden (Feuer fast weiß).
+- **Lasttest FAIL (23.12.), auch mit dem Stand vor der letzten Änderung:** Die Grafikkarte war von anderen Programmen belegt. Auf freiem Rechner neu messen (`run.py perf`); Zahlen in [[Bugs & Ideen]] „Lasttest“.
 - Gamepad nur mit nachgestellten Eingaben geprüft, nicht mit echtem Controller.
 - Weitere Punkte: [[Bugs & Ideen]].
 
 ## Tests
-Godot-Logik 1932 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt anders. `qa.py --suites docs` PASS. GameMaker-Suiten NOT RUN (Vorlage unverändert).
+Godot-Logik 1932 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt anders. `qa.py --suites docs` PASS. `visual-qa` ohne FAIL (Standbilder). Lasttest FAIL, deshalb nicht gepusht. GameMaker-Suiten NOT RUN (Vorlage unverändert).
 
 ## Push und fremde Änderungen
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.

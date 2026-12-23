@@ -51,3 +51,7 @@ clear_aspect={
 "type": "float",
 "value": 1.7778
 }
+hero_front={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

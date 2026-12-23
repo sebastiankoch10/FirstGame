@@ -19,7 +19,7 @@ func setup(kit: Fx, look: Callable) -> void:
 	sim = kit.sim
 	_look = look
 	sh = FxShapes.new()
-	sh.setup(fx)
+	sh.setup(fx, true)
 
 func update(dt: float) -> void:
 	sh.update(dt)
@@ -424,7 +424,7 @@ func _dust(at: Vector3, col: Color, size: float, life: float) -> void:
 	tw.set_parallel(true)
 	tw.tween_property(m, "scale", _size(size * 1.5), life)
 	tw.tween_property(m, "position", at + Vector3(randf_range(-0.2, 0.2), 0.35, randf_range(-0.2, 0.2)), life)
-	tw.tween_property((m.mesh as QuadMesh).material, "albedo_color", Color(col.r, col.g, col.b, 0.0), life)
+	tw.tween_property((m.mesh as QuadMesh).material, "shader_parameter/albedo", Color(col.r, col.g, col.b, 0.0), life)
 	tw.chain().tween_callback(m.queue_free)
 
 func _faecher(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:

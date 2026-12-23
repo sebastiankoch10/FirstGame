@@ -17,6 +17,7 @@ uniform float pull = 0.5;          // metres toward the camera: feet and blade t
 uniform float self_light = 0.3;    // share of the own colours that never goes dark
 uniform float light_gain = 1.0;
 uniform float light_cap = 1.25;   // lamps and effect lights add up to no more than this: a pale figure never burns out white
+uniform float light_hue = 1.0;     // how much of the hue of a light falls on the figure: the heroine takes less, so a red hit leaves her her colours
 uniform float wade_px = 6.0;
 uniform vec4 water_tint : source_color = vec4(0.05, 0.13, 0.2, 0.6);
 uniform vec4 rim_color : source_color = vec4(1.0, 0.66, 0.2, 1.0);   // outline of an elite
@@ -136,6 +137,7 @@ void fragment() {
 
 #ifndef GLOW
 void light() {
-	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT + ATTENUATION * LIGHT_COLOR / PI * light_gain, vec3(light_cap));
+	vec3 lit = mix(vec3(dot(LIGHT_COLOR, vec3(0.3, 0.59, 0.11))), LIGHT_COLOR, light_hue);
+	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT + ATTENUATION * lit / PI * light_gain, vec3(light_cap));
 }
 #endif

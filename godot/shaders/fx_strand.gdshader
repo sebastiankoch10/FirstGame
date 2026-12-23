@@ -11,6 +11,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 uniform float pull = 0.3;          // drawn a little toward the camera, like the lights (fx_orb)
 uniform float px_scale = 2.0;      // as the figures: screen pixels per art pixel at 1080 lines
 uniform float fig_pull = 0.5;      // as the figures: metres toward the camera
+#include "res://shaders/hero_front.gdshaderinc"
 varying vec4 v_col;
 varying float v_halo;
 void vertex() {
@@ -36,6 +37,8 @@ void vertex() {
 	v_halo = INSTANCE_CUSTOM.r;
 }
 void fragment() {
+	// a ray along the floor she stands on runs behind her legs; one that passes clearly in front of her stays there
+	DEPTH = -VERTEX.z > hero_front.z - 0.4 ? depth_round_hero(FRAGCOORD.z, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX) : FRAGCOORD.z;
 	float d = abs(UV.y * 2.0 - 1.0);
 	float core = smoothstep(0.5, 0.1, d) * (1.0 - v_halo);
 	float halo = pow(max(0.0, 1.0 - d), 2.0) * mix(0.35, 1.0, v_halo);

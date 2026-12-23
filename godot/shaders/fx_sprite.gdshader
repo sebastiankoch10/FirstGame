@@ -5,6 +5,8 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform float pull = 0.62;
+#include "res://shaders/hero_front.gdshaderinc"
+
 varying vec4 v_col;
 
 void vertex() {
@@ -19,6 +21,7 @@ void vertex() {
 }
 
 void fragment() {
+	DEPTH = depth_round_hero(FRAGCOORD.z, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX);
 	vec4 t = texture(tex, UV);
 	ALBEDO = v_col.rgb * t.rgb * 0.6;
 	ALPHA = t.a * v_col.a;

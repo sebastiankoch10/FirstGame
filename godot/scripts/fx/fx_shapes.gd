@@ -7,16 +7,20 @@ extends RefCounted
 var fx: Node3D
 var _mesh := {}
 var _mat: ShaderMaterial
+var _own := false                  # the shapes of her own abilities (setup)
 var _free := {}                    # name -> [nodes]
 var _bits: Array = []              # {n, name, t, dur, p, v, g, yaw, basis, size, spin, axis, grow, out, floor, delay}
 var _puff: Array = []              # materials of the cloud puffs and flames by colour
 
 const BITS_MAX := 420
 
-func setup(parent: Node3D) -> void:
+## own: the shapes of her abilities give way to the heroine (hero_front); what bosses wear and pickups do not.
+func setup(parent: Node3D, own: bool = false) -> void:
 	fx = parent
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/fx_body.gdshader")
+	_own = own
+	_mat.set_shader_parameter("behind_hero", own)
 
 # ---------------------------------------------------------------- painting and nodes
 
@@ -719,14 +723,11 @@ func rope() -> MeshInstance3D:
 
 ## A soft puff that faces the camera (smoke, cloud, flame): not additive, so it has a body and no glare.
 func puff(image: Texture2D, col: Color) -> MeshInstance3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.billboard_keep_scale = true
-	mat.albedo_texture = image
-	mat.albedo_color = col
-	mat.disable_receive_shadows = true
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/fx_puff.gdshader")
+	mat.set_shader_parameter("tex", image)
+	mat.set_shader_parameter("albedo", col)
+	mat.set_shader_parameter("behind_hero", _own)
 	var q := QuadMesh.new()
 	q.material = mat
 	var m := MeshInstance3D.new()
@@ -754,6 +755,7 @@ func wave_node(noise: Texture2D) -> MeshInstance3D:
 		var m := st.commit()
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/fx_wave.gdshader")
+		mat.set_shader_parameter("behind_hero", _own)
 		mat.set_shader_parameter("noise_tex", noise)
 		m.surface_set_material(0, mat)
 		_mesh["wave_strip"] = m

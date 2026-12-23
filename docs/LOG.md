@@ -4,6 +4,10 @@ updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Heldin sichtbar, Boss-Optik, Notizen aufgeräumt (Godot)
+Die Heldin steht vor ihren eigenen Effekten und wird vom Licht weniger gefärbt; ihr Schattenriss hat keine Sprenkel mehr. Glassplitter mittig, Totenlied karminrot, Goldbahn hinter ihren Beinen, scharfer Rand der Feuerringe, Brett des Drachen orange, Brut mit Rand und Bernsteinaugen, Kesselwand als durchgehende Linie. [[Bugs & Ideen]] von Erledigtem befreit. Geändert: `godot/shaders/` (neu `hero_front.gdshaderinc`, `fx_puff.gdshader`), `scripts/fx/`, `scripts/view/boss_view.gd`, `world_view.gd`, `figure_pages.gd`, `project.godot`.
+Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` ohne FAIL; Lasttest FAIL (vorher auch, Rechner belegt); GameMaker-Suiten NOT RUN.
+
 ### 23.12.2026 · Claude · Die drei Skelette neu gemalt im Spiel (Godot)
 Krieger, Späher und Wache in acht Richtungen und allen Bewegungen nach dem neuen Figurenstandard mit der lokalen Bild-KI über die alten Haltungen gemalt und eingebaut. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (zweiter Durchgang für einzelne Fehler, Klingen beim Freistellen), `tests/tools/godot/import_assets.py` (`painted_frames`), `FirstGame_ArtPack/skelette_2026-12/` (Atlanten, alte Haltungen).
 Godot-Tests 1932 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
@@ -134,13 +138,3 @@ Alles Leuchtende schwächer, Wald und Burg dunkler mit mehr Kontrast, Licht auf 
 ### 2026-12-22 · Claude · K81: Pause, „Elemente und Reaktionen“ nur mit aktiven Zaubern
 - `godot/scripts/ui/pause_menu.gd` (`owned`, `reaction_rows`, `line_at`, `_element_window`): Kreis und Linien nur aus aktiven Zaubern, Waffe nur mit goldenem Ring und eigenem Abschnitt, Passive entfallen, Zeilen rücken bei Bedarf zusammen; `godot/tests/pause_tests.gd` mit zehn neuen Prüfungen.
 - Godot-Tests 1800 PASS, 0 FAIL; Doku PASS; `visual-qa` (fünf Bilder, mit und ohne Waffenelement) viermal PASS, Schrift der Waffenreaktionen danach einen Punkt größer; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81: Alle 123 Symbole der Fähigkeiten neu
-- Stil A „Leuchtlinien“ (Nutzer), ein eigenes Motiv je Fähigkeit, passive im Ring: neues Werkzeug `tests/tools/godot/icons/` (`build_icons.py`, `parts.py`, `motifs_active.py`, `motifs_passive.py`), Bilder `godot/assets/ui/icon_ab_*.png`; die 120 Formsymbole `icon_form_*` entfernt.
-- `Ui.ability_icon(id)` statt Form und Element (`ui.gd`, `hud.gd`, `screens.gd`, `pause_menu.gd`, `buffs.gd`, `damage_meter.gd`, `test_room_ui.gd`), weiches Verkleinern; `import_assets.py` ohne Formsymbole; ein neuer Test.
-- Godot-Tests 1790 PASS, 0 FAIL; Import, Doku, Statik PASS; `visual-qa`: aktiv/passiv PASS, Lesbarkeit FAIL (Erde nah an Licht, Eis an Blitz, runde Steine gleich); nachgebessert und selbst an neuen Bildern geprüft; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81: Film der zehn aktiven Grundformen
-- Aufnahme-Optionen für Filme einer Fähigkeit vor einer Gruppe in `godot/scripts/main.gd`: `pack=N`, `pack_dx=`, `pack_refill`, `nolevelup`, `stop_on=`, `stop_n=`, `stop_after=`, `roll_every=`; beschrieben in `docs/Systeme/Godot-Fassung.md`.
-- Film der Formen 401 bis 410 (ohne Element, Rang 1, je dreimal in 16 Skelette) dem Nutzer geschickt, nur außerhalb des Projekts.
-- Godot-Tests 1789 PASS, 0 FAIL; Doku-Prüfung PASS; GameMaker-Suiten NOT RUN.

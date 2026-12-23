@@ -8,6 +8,8 @@ instance uniform vec4 body = vec4(0.45, 0.45, 0.5, 1.0);
 instance uniform vec4 lite = vec4(0.8, 0.82, 0.85, 1.0);
 instance uniform float gone = 0.0;                  // 0 whole .. 1 crumbled away
 
+#include "res://shaders/hero_front.gdshaderinc"
+
 float hash31(vec3 p) {
 	return fract(sin(dot(floor(p * 38.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
 }
@@ -18,6 +20,7 @@ void vertex() {
 }
 
 void fragment() {
+	DEPTH = depth_round_hero(FRAGCOORD.z, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX);
 	if (gone > 0.0 && hash31(v_local) < gone) {
 		discard;
 	}

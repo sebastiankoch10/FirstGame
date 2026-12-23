@@ -113,7 +113,7 @@ const LOOKS := {
 	"ash_trail": {"el": ASH, "body": "cinder"}, "ash_train": {"el": ASH, "body": "cinder"}, "ash_ring": {"el": ASH, "body": "fire", "hems": true},
 	"ash_rose": {"el": ASH, "body": "shard", "part": 2, "kindle": true}, "ash_rage": {"el": ASH, "body": "fire", "hems": true},
 	"masks_tear": {"el": MOURN, "body": "shard", "part": 2, "fill": true}, "masks_seal": {"el": MASK_GOLD, "body": "shard", "part": 1},
-	"masks_gold": {"el": MASK_GOLD, "body": "prism", "fringe": [Color(1.3, 0.3, 0.4), Color(1.4, 1.0, 0.4)]},
+	"masks_gold": {"el": MASK_GOLD, "body": "prism", "fringe": [Color(1.4, 0.9, 0.3), Color(1.4, 0.9, 0.3)]},
 	"masks_cry": {"el": MOURN, "body": "gauze", "low": true, "hem": 1, "hem_w": 0.07},
 	"masks_rage": {"el": MOURN, "body": "gauze", "low": true, "hem": 1, "hem_w": 0.07},
 	"mini_lightning": {"el": 2, "body": "bolt"}, "mini_lob": {"el": 0, "body": "lob"}, "mini_charge": {"el": 4, "body": "lane"},
@@ -259,6 +259,7 @@ func setup(s: Sim, w: WorldView) -> void:
 	crystals = Layer.new(crystal_mat, QuadMesh.new(), 2000)
 	var strand_mat := ShaderMaterial.new()
 	strand_mat.shader = STRAND
+	strand_mat.set_shader_parameter("behind_hero", true)
 	strand_mat.render_priority = 2
 	strands = Layer.new(strand_mat, QuadMesh.new(), 4000)
 	for L in [blobs, bed, dust, fire, orbs, water, crystals, strands]:
@@ -812,14 +813,14 @@ func _brood(i: int) -> void:
 	blobs.flat(U.to3(x, y, gh + 1.0), 30.0 / U.UNITS_PER_M, 13.0 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.75))
 	var lean := clampf(U.ldx(0.25, H.facing[i]), -0.25, 0.25)
 	# a dark rim behind it and eyes of warm light: in the green of the poison ring it would sink without them
-	dust.up(U.to3(x, y - 3.0, gh + (hop - 3.0) * U.K_UP), 46.0 / U.UNITS_PER_M / squash, 36.0 * squash * U.K_UP / U.UNITS_PER_M, Color(0.015, 0.01, 0.02, 0.9 * a), lean, s, 0.12)
+	for k in 3:                                       # the puff is soft: laid three times it stands as an edge
+		dust.up(U.to3(x, y - 3.0, gh + (hop - 5.0) * U.K_UP), 50.0 / U.UNITS_PER_M / squash, 37.0 * squash * U.K_UP / U.UNITS_PER_M, Color(0.015, 0.01, 0.02, 0.95 * a), lean, s, 0.0)
 	dust.up(U.to3(x, y, gh + hop * U.K_UP), 36.0 / U.UNITS_PER_M / squash, 27.0 * squash * U.K_UP / U.UNITS_PER_M, Color(body.r, body.g, body.b, 0.97 * a), lean, s, 0.12)
 	dust.up(U.to3(x - U.ldx(4.0, H.facing[i]), y - 2.0, gh + (hop + 9.0) * U.K_UP), 22.0 / U.UNITS_PER_M, 15.0 * U.K_UP / U.UNITS_PER_M, Color(back.r, back.g, back.b, 0.9 * a), lean, s + 0.3, 0.12)
-	var eye: Color = Color(1.0, 0.62, 0.14) * 2.4
+	var eye: Color = Color(1.0, 0.5, 0.08) * 1.7       # short strokes and not lights: a light has a white middle
 	var side := U.ldx(1.0, H.facing[i])
 	for e: float in [-1.0, 1.0]:
-		var ex := x + side * 6.0 + e * 4.5
-		orbs.up(U.fig3(ex, y + 1.0, 15.0 + hop) + Vector3(0, gh / U.UNITS_PER_M, 0), 0.11, 0.11, Color(eye.r, eye.g, eye.b, 0.95))
+		strands.rise(U.to3(x + side * 5.0 + e * 5.0, y + 1.0, gh), hop + 19.0, hop + 24.0, 6.0, Color(eye.r, eye.g, eye.b, a))
 
 ## The picture of the dragon for its state (dragon_animation): breath, the stomp, the flight, the change of phase.
 func _pose(b: Dictionary, fig: FigureBatch) -> int:
@@ -987,6 +988,8 @@ func _bed(x: float, y: float, half: float, a: float, soft: Color, heat: float, R
 		bed.flat(_ground(x, y, 1.0), half * 2.3 / U.UNITS_PER_M, half * 2.3 / U.UNITS_PER_M, a, soft)
 		return
 	var c: Color = (R[2] as Color).lerp(R[3], 0.15) * (0.6 + 0.5 * minf(heat, 1.2))
+	if kind > 1.5:                                    # the cells of a board: a deep ember glow, not a pale one
+		c = (R[2] as Color).lerp(R[3], 0.45) * (1.0 + 0.9 * minf(heat, 1.2))
 	c.a = 0.85
 	var size := half * 2.0 * 1.12 / U.UNITS_PER_M
 	bed.flat(_ground(x, y, 1.0), size, size, a, c, kind)
@@ -2245,8 +2248,9 @@ func _painted_shots() -> void:
 		var turn: float = P[4]
 		var tilt := -deg_to_rad(time * turn + i * 37.0) if turn != 0.0 else -deg_to_rad(rad_to_deg(atan2(-S.vy[i], S.vx[i])) - 270.0)
 		var lit: float = P[3]
-		parts.add(U.to3(gx, gy, sim.map.floor_h(gx, gy)), parts.sheet("piece")[0] + int(P[1]), false, 0.0, Hero.CORE_H + 6.0,
-			Color(lit, lit, lit, tilt), 0.0, false, P[2])
+		# at the very point of its light (WorldView._shots), so the glow sits in the middle of the piece
+		parts.add(U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0), parts.sheet("piece")[0] + int(P[1]),
+			false, 0.0, 0.0, Color(lit, lit, lit, tilt), 0.0, false, P[2])
 
 ## A ray of light through glass (her Prisma, Fensterrose, Brechung, Spiegelgang, Bleifenster, Morgenlicht and the closing
 ## ring of her Glasgericht). It runs level just over the floor of the fight, never up a wall. While it warns, glints
@@ -2762,7 +2766,8 @@ func _cage(b: Dictionary) -> void:
 				bed.flat(_ground(px, py, 1.0), 70.0 / U.UNITS_PER_M, 70.0 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.45 * rise))
 			# a bright line at its foot: the haze alone shows no edge, and touching it burns
 			var line: Color = (R[1] as Color) * (1.3 if not lethal else 2.0)
-			bed.flat(_ground(px, py, 2.0), 22.0 / U.UNITS_PER_M, 22.0 / U.UNITS_PER_M, 0.0, Color(line.r, line.g, line.b, 0.85 * rise))
+			# drawn out along the wall, so its pieces run into one line instead of a row of beads
+			bed.flat(_ground(px, py, 2.0), TAU * r / nt * 5.0 / U.UNITS_PER_M, 18.0 / U.UNITS_PER_M, a + PI * 0.5, Color(line.r, line.g, line.b, 0.34 * rise))
 			continue
 		if el == DUO and k % 2 == 1:
 			# fire and ice in turn: shards of ice stand between the tongues of fire, the ground beneath rimed

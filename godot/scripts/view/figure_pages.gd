@@ -26,6 +26,14 @@ func setup(actors: Array, cap: int, shader: Shader = FigureBatch.SHADER, art_siz
 			if not page_of.has(action):
 				page_of[action] = i
 
+## Sets a value of the shader on every page and on the soft edge of a painted one.
+func tune(key: String, value: Variant) -> void:
+	for b in pages:
+		var mat := ((b as FigureBatch).multimesh.mesh as QuadMesh).material as ShaderMaterial
+		while mat != null:
+			mat.set_shader_parameter(key, value)
+			mat = mat.next_pass as ShaderMaterial
+
 ## Cell of an action seen from one of the eight facings: [first frame, frame count, mirrored]; an action no page holds
 ## falls back to standing on the first page (FigureBatch.cells).
 func cells(action_name: String, dir8: int) -> Array:
