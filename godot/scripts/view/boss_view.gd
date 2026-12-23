@@ -56,8 +56,8 @@ const MINI_RUNE := {"sentinel": Color(0.45, 1.0, 0.92), "warden": Color(0.78, 0.
 const THREAD_H := 14.0            # a thread hangs at the height of her knees (art pixels)
 const COCOON_H := 56.0            # the middle of a hanging cocoon over the ground: its tip just above the threads it holds
 const PART_HALF := 38.0           # the painted cocoon reaches 38 art pixels above and below its middle
-const BOSS_FLASH := 0.3           # hit flash of a boss: struck all the time it would stay white
-const COURT_FLASH := 0.45         # strength of the hit flash of a court boss
+const BOSS_FLASH := 0.1           # hit flash of a boss: struck all the time it would stay white
+const COURT_FLASH := 0.16         # strength of the hit flash of a court boss
 const BETWEEN := 0.09             # COURT_BETWEEN: a painted transition shows this long after a change of pose
 const HOVER := {"glass": 14.0, "grave": 10.0, "ash": 6.0, "masks": 6.0}   # a court boss that floats: art pixels over its shadow (court_draw_actor), it bobs 4 more
 const PRISM_H := 3.0              # a ray of glass runs just over the ground, inside its lane (art pixels)
@@ -76,8 +76,10 @@ const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Sho
 	Shots.FAM_ROSE: ["ash_parts", 2, 0.8, 1.1, 200.0]}
 const ASH_DANCE := 14.0           # her eight painted pictures are danced through at 14 a second while she steps (court_paint_frame)
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth and the
-## witches keep the pixel sprites of the template, one image pixel a world pixel, until they are drawn anew.
-const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0]}
+## witches are figures with their own directions and hard pixels (behemoth: a model at the resolution of the screen;
+## the witches still the pixel sprites of the template, one image pixel a world pixel). A third value caps the light on
+## the figure: the big pale-lit beast washed out between the lamps of the temple.
+const FIGURE := {"behemoth": [true, 0.5, 0.65], "astralfire": [true, 1.0], "astralice": [true, 1.0]}
 ## Painted figures with four poses and no transitions between them.
 const PLAIN_POSES: Array[String] = ["grave", "masks"]
 ## The element of a cauldron's wall (fire if not named).
@@ -310,6 +312,10 @@ func _figure(id: String) -> FigureBatch:
 		var f := FigureBatch.new()
 		var cfg: Array = FIGURE.get(id, [false, 0.5])
 		f.setup(id, 64 if id.ends_with("_parts") else 2, FigureBatch.SHADER if cfg[0] else FigureBatch.PAINTED, cfg[1])
+		if cfg.size() > 2:
+			var mat := f.multimesh.mesh.surface_get_material(0) as ShaderMaterial
+			mat.set_shader_parameter("light_cap", float(cfg[2]))
+			mat.set_shader_parameter("self_light", 0.15)
 		add_child(f)
 		figures[id] = f
 	return figures[id]

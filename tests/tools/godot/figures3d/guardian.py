@@ -453,11 +453,13 @@ def apply(J, p):
 
 
 # ---------------------------------------------------------------- scene and render
-def scene_setup():
+def scene_setup(cell=None, foot=None):
+    cw, ch = cell or (CELL, CELL)
+    foot = FOOT if foot is None else foot
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
-    sc.render.resolution_x = sc.render.resolution_y = CELL
+    sc.render.resolution_x, sc.render.resolution_y = cw, ch
     sc.render.film_transparent = True
     sc.render.filter_size = 0.01
     sc.eevee.taa_render_samples = 1
@@ -466,49 +468,64 @@ def scene_setup():
     sc.render.image_settings.color_mode = "RGBA"
     cam = bpy.data.cameras.new("cam")
     cam.type = "ORTHO"
-    cam.ortho_scale = CELL / PPU
+    cam.ortho_scale = max(cw, ch) / PPU
     ob = bpy.data.objects.new("cam", cam)
     sc.collection.objects.link(ob)
     # the world origin (between the feet) lands on the foot pixel of the cell
     up = Vector((0, math.sin(ELEV), math.cos(ELEV)))
     fwd = Vector((0, math.cos(ELEV), -math.sin(ELEV)))
-    centre = up * ((FOOT - CELL / 2) / PPU)
+    centre = up * ((foot - ch / 2) / PPU)
     ob.location = centre - fwd * 20.0
     ob.rotation_euler = (math.radians(90) - ELEV, 0, 0)
     sc.camera = ob
 
 
-def main():
+def arguments():
     argv = sys.argv[sys.argv.index("--") + 1:]
-    out = Path(argv[0])
-    opt = {argv[i][2:]: argv[i + 1] for i in range(1, len(argv) - 1, 2)}
-    kinds = opt.get("kind", "schrein,wald").split(",")
-    for kind in kinds:
-        scene_setup()
-        J, eyes = {}, []
-        {"schrein": build_schrein, "wald": build_wald}[kind](J, eyes)
-        BASE["hips"] = tuple(J["hips"].location)
-        J["root"].scale = (1.0, 1.0, 1.0)
-        (out / kind).mkdir(parents=True, exist_ok=True)
-        for action, n in FRAMES.items():
-            if "only" in opt and action not in opt["only"].split(","):
+    return Path(argv[0]), {argv[i][2:]: argv[i + 1] for i in range(1, len(argv) - 1, 2)}
+
+
+def render(out, opt, kind, build, pose_of, frames, cell, foot, only_down=(), dark=None):
+    """Every picture of a jointed model: build(J, E) makes it, pose_of(J, action, k) sets one picture, dark(action, k, n)
+    says when the things in E are out."""
+    scene_setup(cell, foot)
+    J, eyes = {}, []
+    build(J, eyes)
+    (out / kind).mkdir(parents=True, exist_ok=True)
+    for action, n in frames.items():
+        if "only" in opt and action not in opt["only"].split(","):
+            continue
+        for d, ang in DIRS.items():
+            if action in only_down and d != "down":
                 continue
-            for d, ang in DIRS.items():
-                if action in ONLY_DOWN and d != "down":
+            if "dirs" in opt and d not in opt["dirs"].split(","):
+                continue
+            J["root"].rotation_euler = (0, 0, math.radians(ang))
+            for k in range(n):
+                if "frames" in opt and str(k) not in opt["frames"].split(","):
                     continue
-                if "dirs" in opt and d not in opt["dirs"].split(","):
-                    continue
-                J["root"].rotation_euler = (0, 0, math.radians(ang))
-                for k in range(n):
-                    if "frames" in opt and str(k) not in opt["frames"].split(","):
-                        continue
-                    apply(J, pose(action, k))
-                    # his eyes are dark while he rests
-                    shut = action == "idle" or (action == "awaken" and k < n - 3) or (action == "death" and k > n - 3)
-                    for e in eyes:
-                        e.hide_render = shut
-                    bpy.context.scene.render.filepath = str(out / kind / f"{action}_{d}_{k}.png")
-                    bpy.ops.render.render(write_still=True)
+                pose_of(J, action, k)
+                for e in eyes:
+                    e.hide_render = bool(dark and dark(action, k, n))
+                bpy.context.scene.render.filepath = str(out / kind / f"{action}_{d}_{k}.png")
+                bpy.ops.render.render(write_still=True)
+
+
+def main():
+    out, opt = arguments()
+
+    def pose_of(J, action, k):
+        if "hips" not in BASE:
+            BASE["hips"] = tuple(J["hips"].location)
+        apply(J, pose(action, k))
+
+    def dark(action, k, n):                # his eyes are dark while he rests
+        return action == "idle" or (action == "awaken" and k < n - 3) or (action == "death" and k > n - 3)
+
+    for kind in opt.get("kind", "schrein,wald").split(","):
+        BASE.clear()
+        render(out, opt, kind, {"schrein": build_schrein, "wald": build_wald}[kind], pose_of, FRAMES, (CELL, CELL), FOOT,
+               ONLY_DOWN, dark)
 
 
 if __name__ == "__main__":

@@ -57,11 +57,10 @@ ACTORS = {
                          "wingbeat": "spr_fg_dragonextra_wingbeat", "channel": "spr_fg_dragonextra_channel",
                          "summon": "spr_fg_dragonextra_summon"},
                "height": 300.0, "ref_height": 430.0, "recolor": True, "dirs": ["right"]},
-    # the Sumpfbehemoth Mireheart (K81 package 3): its pixel sprites of the GameMaker version in eight drawn directions,
-    # taken over as they are (one image pixel is one world pixel, as there; half of its pictures are drawn two by two
-    # pixels). A figure in the pixels of the template until it is drawn anew (DECISIONS 21.12.2026).
-    "behemoth": {"prefix": "spr_boss_mireheart_", "actions": ["idle", "walk", "spore_charge", "spore", "slam_charge", "slam", "hurt",
-                                                             "phase", "death"], "dirs": DIRS8},
+    # the Sumpfbehemoth Mireheart (K81 package 3): a jointed model after the pixel sprites of the template at the
+    # resolution of the screen (figures3d/behemoth.py, 23.12.2026), their actions and picture counts.
+    "behemoth": {"model": "behemoth", "script": "behemoth.py", "cell": (800, 780), "origin": (400, 540), "vram": True,
+                 "actions": ["idle", "walk", "spore_charge", "spore", "slam_charge", "slam", "hurt", "phase", "death"], "dirs": DIRS8},
     # the Zwillingshexen (K81 package 3): the fire witch and the ice witch, their pixel sprites of the GameMaker version
     # in eight drawn directions, taken over as they are (an interim figure like the behemoth's, DECISIONS 21.12.2026)
     "astralfire": {"prefix": "spr_boss_astralfire_", "actions": ["fly", "fast", "charge", "cast", "hurt", "phase", "death"], "dirs": DIRS8},
@@ -309,11 +308,11 @@ BLENDER = Path(os.environ.get("BLENDER_BIN", r"C:\Program Files\Blender Foundati
 MODEL_CELL, MODEL_ORIGIN = (576, 576), (288, 464)
 
 
-def model_frames(kind, actions, dirs):
+def model_frames(kind, actions, dirs, script_name="guardian.py"):
     """The pictures of a jointed model, rendered fresh by Blender outside the project: {action_dir: [picture]}."""
     out = Path(os.environ["LOCALAPPDATA"]) / "FirstGame-Tests" / "godot" / "figures3d"
     shutil.rmtree(out / kind, ignore_errors=True)
-    script = ROOT / "tests" / "tools" / "godot" / "figures3d" / "guardian.py"
+    script = ROOT / "tests" / "tools" / "godot" / "figures3d" / script_name
     subprocess.run([str(BLENDER), "-b", "-P", str(script), "--", str(out), "--kind", kind], check=True, stdout=subprocess.DEVNULL)
     frames = {}
     for action in actions:
@@ -364,8 +363,8 @@ def import_figures(only=None):
         for key, name in spec.get("sprites", {}).items():
             take(key, name)
         if "model" in spec:
-            cell, origin = MODEL_CELL, MODEL_ORIGIN
-            for key, pics in model_frames(spec["model"], spec["actions"], spec["dirs"]).items():
+            cell, origin = spec.get("cell", MODEL_CELL), spec.get("origin", MODEL_ORIGIN)
+            for key, pics in model_frames(spec["model"], spec["actions"], spec["dirs"], spec.get("script", "guardian.py")).items():
                 anims[key] = [len(cells), len(pics)]
                 cells.extend(pics)
         for action in (spec.get("actions", []) if "model" not in spec else []):
