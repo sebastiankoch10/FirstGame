@@ -50,7 +50,7 @@ FIGURES = {
             "attack_up_1": (ONE_WEAPON, 11), "walk_down_left_0": (ONE_WEAPON + PLAIN_BLADE, 11),
             "walk_up_right_0": (BARE_FEET, 11), "walk_down_right_0": (BARE_FEET, 11), "attack_left_0": (BARE_FEET, 11)}},
     "skeleton_scout": {
-        "height": 700, "design": "spaeher.png", "even_bones": True, "kind": "skeleton scout", "back": "only the back of the hood, no face",
+        "margin": 14, "height": 700, "design": "spaeher.png", "even_bones": True, "kind": "skeleton scout", "back": "only the back of the hood, no face",
         "look": "A skull of warm ivory bone with black empty eye sockets inside a big brownish olive hood, the hood ends "
                 "in long torn flying cloth strips, the ribcage is completely bare and open, thin skeleton arms and "
                 "skeleton legs of bare bone with visible joints, one brown belt around the waist with a round buckle, "

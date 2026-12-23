@@ -298,7 +298,7 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 
 Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht mehr“ vom 21.12. auf.
 
-**Herstellung, ein Weg für alle:** die lokale [[Bild-KI]] mit den Standardbildern als Stilvorlage, freigestellt auf Spielgröße (1 Bildpunkt = 1 Bildschirmpunkt bei 1080p, nie vergrößert; eine größere Figur hat mehr Bildpunkte). Die Figuren haben 8 Richtungen und Stehen, Laufen, Angriff, Treffer, Tod.
+**Herstellung, ein Weg für alle:** die lokale [[Bild-KI]] mit den Standardbildern als Stilvorlage, freigestellt auf Spielgröße (1 Bildpunkt = 1 Bildschirmpunkt bei 1080p, nie vergrößert; eine größere Figur hat mehr Bildpunkte). Die Figuren haben 8 Richtungen und Stehen, Laufen, Angriff, Treffer, Tod. **Laufen: 8 Bilder je Richtung (Nutzer 23.12.),** Kopf, Kleidung und Waffe dürfen dabei nicht flimmern.
 
 **Entschieden (Nutzer 23.12.):**
 - Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.

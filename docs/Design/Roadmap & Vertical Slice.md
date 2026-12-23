@@ -481,9 +481,10 @@ Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]
 
 Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI]].
 
-1. **Skelette** (Krieger, Späher, Wache): in allen Richtungen und Bewegungen neu gemalt und im Spiel (23.12.); Abnahme durch den Nutzer offen.
-2. Gegner des neuen Levels: Bildtafel, Wahl, Gestaltung.
-3. Bestand: Samurai, Laubpavian, Waldwesen, Arkanistin mit Fuchs, Bosse und Wächter (Reihenfolge offen).
+1. **Skelette** (Krieger, Späher, Wache): in allen Richtungen und Bewegungen neu gemalt und im Spiel, Laufen mit acht Bildern je Richtung (23.12.); Abnahme durch den Nutzer offen.
+2. **Samurai und Arkanistin mit Fuchs** (Nutzer 23.12., vorgezogen): gewählt ist jeweils A (Nutzer 23.12., `FirstGame_ArtPack/helden_2026-12/`); alle Bilder malen und einbauen.
+3. Gegner des neuen Levels: Bildtafel, Wahl, Gestaltung.
+4. Bestand: Laubpavian, Waldwesen, Bosse und Wächter (Reihenfolge offen).
 
 ### Geschichte (Nutzer 23.12.2026)
 Soll: [[Geschichte & Welt]], Ist: [[Geschichte im Spiel]]. Gebaut 23.12.2026, nicht abgenommen: Sätze und Chronik, Bossnamen, die Frage mit zwei Enden. **Offen, nicht beauftragt:** kleine Änderungen an Bossfiguren (zuerst als Bild); je ein eigener Auftrag: Köpfe des Chors, zweite Gestalt des Königs, eigene Welten für Level 5 bis 9, Scherenschmied, Glockenträger.

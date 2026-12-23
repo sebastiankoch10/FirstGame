@@ -4,6 +4,10 @@ updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Skelette laufen mit acht Bildern je Richtung (Godot)
+Krieger, Späher und Wache haben acht statt zwei Laufbilder in allen acht Richtungen: ein ruhiger Oberkörper je Richtung, die Beine je Schritt gemalt, alle Füße auf einer Linie. Vorschläge für Samurai, Arkanistin und Fuchs gemalt; der Nutzer hat jeweils A gewählt. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (neu `laufen.py`; `male.py` wartet auf eine kühle Grafikkarte), `FirstGame_ArtPack/skelette_2026-12/`, `helden_2026-12/`.
+Godot-Tests 1933 PASS, 0 FAIL; `docs` PASS; `visual-qa` ohne FAIL; GameMaker-Suiten und Lasttest NOT RUN.
+
 ### 23.12.2026 · Claude · Kein Bildschirmwackeln durch eigene Angriffe (Godot)
 Alle Wackelstöße der Waffe, Fähigkeiten, Reaktionen, Entladungen und erlegter Eliten entfernt. Geändert: `fx.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `camera_rig.gd`, `rules_tests.gd`.
 Godot-Tests 1933 PASS, 0 FAIL; Gewitterzelle vorher 134 Stöße in 30 s, jetzt 0. GameMaker-Suiten NOT RUN.

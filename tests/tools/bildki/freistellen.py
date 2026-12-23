@@ -7,9 +7,29 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageFilter
 
 ATLAS = Path(__file__).resolve().parents[3] / "godot" / "assets" / "figures"
+
+
+def flooded(free):
+    """The part of free that hangs together with the border of the picture."""
+    seen = np.zeros(free.shape, bool)
+    seen[0], seen[-1], seen[:, 0], seen[:, -1] = free[0], free[-1], free[:, 0], free[:, -1]
+    runs = []
+    for turned in (free, free.T):                   # numbers of the unbroken runs in every row and in every column
+        start = turned.copy()
+        start[:, 1:] &= ~turned[:, :-1]
+        runs.append(np.where(turned, np.cumsum(start).reshape(turned.shape), 0))
+    count = 0
+    while seen.sum() != count:
+        count = seen.sum()
+        for run, view in ((runs[0], seen), (runs[1], seen.T)):
+            hit = np.zeros(run.max() + 1, bool)
+            hit[run[view]] = True
+            hit[0] = False
+            view |= hit[run]
+    return seen
 
 
 def cut(path, crop=True):
@@ -28,13 +48,7 @@ def cut(path, crop=True):
     green, green_bg = calm[..., 1] - (calm[..., 0] + calm[..., 2]) / 2, bg[1] - (bg[0] + bg[2]) / 2
     grey_green = green > green_bg * 0.4 if green_bg > 4 else np.ones(green.shape, bool)
     cool = (r <= g + 2) & (sat < 0.24) & (top > 70) & (calm[..., 2] - calm[..., 1] < 3)
-    w, h = im.size
-    work = Image.fromarray(np.where(cool, 255, 0).astype(np.uint8)).copy()  # writable: floodfill silently skips read-only images
-    for x in range(0, w, 16):
-        for p in ((x, 0), (x, h - 1), (0, x), (w - 1, x)):
-            if work.getpixel(p) == 255:
-                ImageDraw.floodfill(work, p, 128)
-    out = np.asarray(work) == 128
+    out = flooded(cool)
     out |= (np.sqrt(((a - bg) ** 2).sum(2)) < 14) & grey_green      # holes between arm and body
     alpha = Image.fromarray(np.where(out, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))
     res = im.convert("RGBA")

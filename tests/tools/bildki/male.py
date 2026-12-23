@@ -4,9 +4,12 @@
 
 AUFTRAG: {"refs": [png, ...], "jobs": [{"name": ..., "prompt": ..., "seed": ...}], "size": 1024}
 A job with "match": true changes one thing in its reference picture; its colours are pulled back to that picture.
+Before every picture it lets the graphics card cool down (cool_down). Pictures that are already there are kept: after a
+stop the same command goes on; "--neu" paints them again.
 """
 import json
 import shutil
+import subprocess
 import sys
 import time
 import urllib.request
@@ -16,6 +19,7 @@ import numpy as np
 from PIL import Image
 
 HOST = "http://127.0.0.1:8188"
+COOL, WARM = 62, 70                                 # degrees; the PC overheated on 23.12.2026
 COMFY = Path(r"C:\BildKI\ComfyUI_windows_portable\ComfyUI")
 
 
@@ -24,6 +28,25 @@ def call(path, data=None):
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
+
+
+def degrees():
+    try:
+        now = subprocess.run(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader"], capture_output=True, text=True)
+        return int(now.stdout.split()[0])
+    except (OSError, ValueError, IndexError):
+        return 0                                    # no reading: go on
+
+
+def cool_down():
+    """Waits for COOL degrees; when another job keeps the card warm, below WARM as soon as it cools no further."""
+    start, before = time.time(), degrees()
+    while before > COOL and time.time() - start < 160:
+        time.sleep(12)
+        now = degrees()
+        if now < WARM and now >= before:
+            return
+        before = now
 
 
 def graph(prompt, seed, refs, size, prefix):
@@ -69,8 +92,9 @@ def match_colours(picture, reference):
 
 
 def main():
-    order = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    out = Path(sys.argv[2])
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    order = json.loads(Path(args[0]).read_text(encoding="utf-8"))
+    out = Path(args[1])
     out.mkdir(parents=True, exist_ok=True)
     def load(paths):
         names = []
@@ -80,6 +104,9 @@ def main():
             names.append(name)
         return names
     for job in order["jobs"]:
+        if (out / (job["name"] + ".png")).exists() and "--neu" not in sys.argv:
+            continue
+        cool_down()
         t = time.time()
         pid = call("/prompt", {"prompt": graph(job["prompt"], job["seed"], load(job.get("refs") or order["refs"]), order.get("size", 1024), job["name"])})["prompt_id"]
         while True:

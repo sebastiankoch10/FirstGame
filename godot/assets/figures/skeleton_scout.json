@@ -1,14 +1,14 @@
 {
  "cell": [
   214,
-  179
+  180
  ],
  "origin": [
   105,
   175
  ],
  "cols": 19,
- "rows": 4,
+ "rows": 6,
  "dirs": [
   "down",
   "down_left",
@@ -54,130 +54,130 @@
   ],
   "walk_down": [
    8,
-   2
+   8
   ],
   "walk_down_left": [
-   10,
-   2
+   16,
+   8
   ],
   "walk_left": [
-   12,
-   2
+   24,
+   8
   ],
   "walk_up_left": [
-   14,
-   2
+   32,
+   8
   ],
   "walk_up": [
-   16,
-   2
+   40,
+   8
   ],
   "walk_up_right": [
-   18,
-   2
+   48,
+   8
   ],
   "walk_right": [
-   20,
-   2
+   56,
+   8
   ],
   "walk_down_right": [
-   22,
-   2
+   64,
+   8
   ],
   "attack_down": [
-   24,
+   72,
    2
   ],
   "attack_down_left": [
-   26,
+   74,
    2
   ],
   "attack_left": [
-   28,
+   76,
    2
   ],
   "attack_up_left": [
-   30,
+   78,
    2
   ],
   "attack_up": [
-   32,
+   80,
    2
   ],
   "attack_up_right": [
-   34,
+   82,
    2
   ],
   "attack_right": [
-   36,
+   84,
    2
   ],
   "attack_down_right": [
-   38,
+   86,
    2
   ],
   "hurt_down": [
-   40,
+   88,
    1
   ],
   "hurt_down_left": [
-   41,
+   89,
    1
   ],
   "hurt_left": [
-   42,
+   90,
    1
   ],
   "hurt_up_left": [
-   43,
+   91,
    1
   ],
   "hurt_up": [
-   44,
+   92,
    1
   ],
   "hurt_up_right": [
-   45,
+   93,
    1
   ],
   "hurt_right": [
-   46,
+   94,
    1
   ],
   "hurt_down_right": [
-   47,
+   95,
    1
   ],
   "death_down": [
-   48,
+   96,
    2
   ],
   "death_down_left": [
-   50,
+   98,
    2
   ],
   "death_left": [
-   52,
+   100,
    2
   ],
   "death_up_left": [
-   54,
+   102,
    2
   ],
   "death_up": [
-   56,
+   104,
    2
   ],
   "death_up_right": [
-   58,
+   106,
    2
   ],
   "death_right": [
-   60,
+   108,
    2
   ],
   "death_down_right": [
-   62,
+   110,
    2
   ]
  }

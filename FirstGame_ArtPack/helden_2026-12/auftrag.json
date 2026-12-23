@@ -1,0 +1,77 @@
+{
+ "size": 1024,
+ "jobs": [
+  {
+   "name": "samurai_A_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "samurai_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art swordswoman as a high resolution illustration in a dark fantasy style. An adult woman with a serious face and pale skin, dark green hair in a long high ponytail with a red band, a long torn dark red cape around the shoulders, plain dark green black tunic and wide trousers, brown belt, wrapped dark boots, bandaged forearms, exactly one long curved sword with a plain grey steel blade. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "samurai_B_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "samurai_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art swordswoman as a high resolution illustration in a dark fantasy style. An adult woman warrior with a stern face and pale skin, dark green hair in a long high ponytail with a red band, a long heavy dark red cape with ragged edge, samurai armour of black lacquered plates laced with dark red cord on shoulders, chest and thighs, rope belt, dark trousers, iron shin guards, exactly one long curved sword with a plain grey steel blade. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "samurai_C_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "samurai_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art swordswoman as a high resolution illustration in a dark fantasy style. An adult woman wanderer with a calm hard face and pale skin, dark green hair in a long loose high ponytail, a dark red scarf and long torn cape, weathered grey brown kimono with open wide sleeves over a dark leather vest, wide dark hakama trousers, straw sandals with cloth wraps, exactly one long curved sword with a plain grey steel blade. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "arkanistin_A_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "arkanistin_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art sorceress as a high resolution illustration in a dark fantasy style. An adult woman with a calm face, long pale lilac hair in a thick braid with brown wooden flowers, a cream shoulder cape with faded embroidery, a long dark teal coat with old gold leaf embroidery over a cream dress, brown leather belts with a ring buckle, brown boots, a gnarled wooden staff with a pale teal crystal. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "arkanistin_B_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "arkanistin_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art sorceress as a high resolution illustration in a dark fantasy style. An adult woman with a calm face, long pale lilac hair in a thick braid under a wide dark midnight blue hood, a long worn midnight blue mantle with faded old gold stars along the hem, a cream dress under it, brown leather belts with a ring buckle and small bottles, brown boots, a gnarled wooden staff with a pale teal crystal. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "arkanistin_C_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "arkanistin_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art sorceress as a high resolution illustration in a dark fantasy style. An adult woman with a calm face, long pale lilac hair in a thick braid with small green leaves, a shoulder cape of dark moss and grey fur, a long dark olive brown leather coat with leaf shaped hem over a cream dress, brown belts with herb pouches, wrapped boots, a gnarled wooden staff of roots with a pale teal crystal. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "fuchs_A_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "fuchs_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art fox as a high resolution illustration in a dark fantasy style. A lean red fox with rusty orange fur, cream chest and tail tip, dark brown legs, dark ears. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "fuchs_B_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "fuchs_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art fox as a high resolution illustration in a dark fantasy style. A lean dark fox with deep russet fur, cream chest, black legs, a big bushy tail with a pale tip and a few faint pale star shaped marks on the back. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  },
+  {
+   "name": "fuchs_C_idle_down_left_0",
+   "seed": 202,
+   "refs": [
+    "fuchs_idle_down_left.png"
+   ],
+   "prompt": "Repaint this low resolution pixel art fox as a high resolution illustration in a dark fantasy style. A lean grey brown forest fox with rusty flanks, cream chest, dark legs, a big bushy tail and a small collar of green leaves. Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. Keep the pose, the viewing direction, the position of every arm and leg, the size and the placement in the picture exactly as they are. Plain flat grey green background, no ground, no cast shadow, no text."
+  }
+ ]
+}
