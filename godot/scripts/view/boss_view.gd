@@ -2084,7 +2084,7 @@ func _night(z: Dictionary, R: Array, pts: PackedVector2Array, warning: bool, q0:
 		blobs.flat(_ground(q.x, q.y, 1.0), band * 1.5 / U.UNITS_PER_M, band * 1.5 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, (0.5 + 0.5 * q0) if warning else 1.0 * fade))
 		if warning and k % 2 == 0:                    # lightly violet, so the band reads before it darkens fully
 			var v: Color = R[1]
-			bed.flat(_ground(q.x, q.y, 1.0), band * 1.3 / U.UNITS_PER_M, band * 1.3 / U.UNITS_PER_M, 0.0, Color(v.r, v.g, v.b, 0.14 + 0.16 * q0))
+			bed.flat(_ground(q.x, q.y, 1.0), band * 1.3 / U.UNITS_PER_M, band * 1.3 / U.UNITS_PER_M, 0.0, Color(v.r, v.g, v.b, 0.24 + 0.24 * q0))
 		var s := _h(id + 9.0, k)
 		var tw := 0.5 + 0.5 * sin(time * (4.0 + 5.0 * s) + k * 2.1)
 		if s > 0.55 and tw > 0.3:                     # stars in the dark
@@ -2183,19 +2183,19 @@ func _gauze(z: Dictionary, el: int, heat: float, night: bool = false, low: bool 
 			_veil(q.x, q.y, c), lean + (s - 0.5) * 0.2, s, 0.3)
 	if z["shape"] == "ring":
 		var thick := hem_w if hem_w > 0.0 else (0.045 if night or low else 0.03)
-		_hems(z, R, warning, q0, fade, night or low, thick, hem)
+		_hems(z, R, warning, q0, fade, night or low, thick, hem, 1.8 if night else 1.0)
 
 ## Bright threads along both hems of a ring, broken by its gap: over the ground as a veil hangs, or lying on it (low);
 ## on the ground the edges of the gap are marked across the band, so the way out reads. The thread takes the colour R[hem]
 ## (a pale one is lost on lit stone).
-func _hems(z: Dictionary, R: Array, warning: bool, q0: float, fade: float, low: bool, thick: float, hem: int = 0) -> void:
+func _hems(z: Dictionary, R: Array, warning: bool, q0: float, fade: float, low: bool, thick: float, hem: int = 0, loud: float = 1.0) -> void:
 	var rr: float = z["r"]
 	var gap: float = z["gap_w"]
 	var ga := Hazards.gap_angle(z)
 	var x: float = z["x"]
 	var y := float(z["y"]) + Hazards.FEET
 	var c: Color = (R[hem] as Color) * ((0.5 + 0.4 * q0) if warning else 0.85 * fade)
-	var alpha := (0.2 + 0.35 * q0) if warning else 0.55 * fade
+	var alpha := minf(1.0, (0.2 + 0.35 * q0) * loud) if warning else 0.55 * fade
 	for edge in 2:
 		var hr: float = rr if edge == 0 else float(z["inner"])
 		if hr <= 1.0:
