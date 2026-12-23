@@ -12,6 +12,8 @@ const TRAIT_NAMES := {"fast": "SCHNELL", "shield": "SCHILD", "caller": "RUFER", 
 const NEAR := 170.0               # HC_NEAR: closer than this the name and the action stand under a usable thing
 const GUI := 1.5                  # sizes of the marks were set on the 1280 x 720 interface of the template
 const PLACE_COL := Color8(0xb8, 0xe0, 0xa0)
+const ARENA_COL := Color("f08a5f")
+const WAVE_COL := Color("f0d080")
 const RING_COL := Color8(198, 226, 240)
 const PORTAL_HINT_COL := Color("b48cff")
 const GUARD_TOP := 170.0           # the life bar of a guardian: 164 art pixels tall (figur.json standhoehe_px), and a gap
@@ -259,6 +261,13 @@ func _marks() -> void:
 			L.append([o["x"], o["y"], PLACE_COL, Places.NAMES[o["kind"]], "stehen bleiben: erkunden", float(o["t"]) / Places.RUIN_SECONDS])
 			if o["t"] > 0.0:
 				_ring(o["x"], o["y"], Places.RUIN_RADIUS * float(o["t"]) / Places.RUIN_SECONDS, Color(RING_COL, 0.8), 3.0, Color(0, 0, 0, 0.35))
+	for e in sim.mev.list:                  # an arena or a wave circle that still waits
+		if e["state"] != "idle" or sim.time >= MapEvents.UNTIL:
+			continue
+		if e["kind"] == "arena":
+			L.append([e["dx"], e["dy"], ARENA_COL, "ARENA", "hineintreten: der Waechter erwacht", -1.0])
+		else:
+			L.append([e["x"], e["y"], WAVE_COL, "WELLENKREIS", "hineintreten: drei Wellen", -1.0])
 	for d in sim.gear.drops:
 		L.append([d["x"], d["y"], Gear.RARITY_COL[int(d["item"]["rarity"])], String(d["item"]["name"]).to_upper(), "aufnehmen", -1.0])
 	if L.is_empty():
