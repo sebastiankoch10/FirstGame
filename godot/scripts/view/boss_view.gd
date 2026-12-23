@@ -104,7 +104,7 @@ const LOOKS := {
 	"twins_fire_nova": {"el": 0, "body": "fire"}, "twins_ice_nova": {"el": 1, "body": "frost"}, "twins_dual_nova": {"el": DUO, "body": "duo"},
 	"silk_thread": {"el": SILK, "body": "thread"}, "silk_rage": {"el": SILK, "body": "thread"}, "silk_fang": {"el": SILK, "body": "stab"},
 	"silk_land": {"el": SILK, "body": "earth", "dull": true}, "silk_pendulum": {"el": SILK, "body": "bale", "part": 2},
-	"silk_veil": {"el": SILK, "body": "gauze"},
+	"silk_veil": {"el": SILK, "body": "gauze", "hem_w": 0.075},
 	"glass_ray": {"el": GLASS, "body": "prism"}, "glass_mirror": {"el": GLASS, "body": "prism", "mirror": true},
 	"glass_rage": {"el": GLASS, "body": "prism"}, "glass_shard": {"el": GLASS, "body": "shard"},
 	"grave_moon": {"el": MOONSTONE, "body": "bale", "part": 1, "moon": true}, "grave_crater": {"el": MOONSTONE, "body": "shard", "part": 3, "stone": true},
@@ -1653,6 +1653,8 @@ func _frost(z: Dictionary, el: int, heat: float, tall: float, embers: bool) -> v
 		hh = clampf(since / 0.08, 0.0, 1.0) * clampf((float(z["active"]) + Hazards.LINGER - since) / 0.35, 0.0, 1.0)
 	var cx: float = z["x"]
 	var E := ramp(0)
+	if z["shape"] == "ring":                              # its two edges, so the reach of the frost reads
+		_hems(z, R, warning, clampf(age / maxf(0.001, warn), 0.0, 1.0), minf(1.0, heat), true, 0.04)
 	if z["shape"] in ["line", "area"]:
 		# a lane freezes as one band of rime, its crystals stand on it
 		var len: float = z["r"] if z["shape"] == "line" else float(z["r"]) * 2.0

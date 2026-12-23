@@ -466,6 +466,8 @@ func _bodies(b: Dictionary, H: Dictionary, fl: float) -> void:
 					var jy: float = float(B["y"]) + float(P[1])
 					var big := jr >= 30.0
 					W.up(_at(jx, jy, 0.0, fl), jr * 2.0 * w / U.UNITS_PER_M, h / U.UNITS_PER_M, Color(WATER_COL.lightened(0.2), 0.8 - fall * 0.45), 0.0, seed + j * 13.0, 0.3)
+					for sec in 2:                            # two more bodies of water overlap up its height: one closed stream
+						W.up(_at(jx, jy, h * (0.3 + 0.3 * sec), fl), jr * (1.5 - 0.3 * sec) * w / U.UNITS_PER_M, h * 0.45 / U.UNITS_PER_M, Color(WATER_COL.lightened(0.3), 0.75 - fall * 0.45), 0.0, seed + 31.0 + sec, 0.3)
 					if j == 0:
 						W.up(_at(jx, jy, 0.0, fl), jr * 0.9 / U.UNITS_PER_M, h * 1.06 / U.UNITS_PER_M, Color(PALE, 0.45 * (1.0 - fall)), 0.0, seed + 5.0, 0.3)
 					for q in (9 if big else 4):              # foam racing up along it and opening at the top
@@ -584,7 +586,7 @@ func _bodies(b: Dictionary, H: Dictionary, fl: float) -> void:
 							var x: float = float(A["cx"]) + U.ldx(rd, ang)
 							var y: float = float(A["cy"]) + U.ldy(rd, ang)
 							var size := S * (0.16 + 0.05 * ring) * (0.85 + 0.3 * absf(_hash(q, j + ring)))
-							_ball(W, x, y, z + size * 0.4, size, Color(MIST, al), fl, 0.55, 0.6, seed + j * 7.0 + q)
+							_ball(W, x, y, z + size * 0.4, size, Color(MIST, al * (0.35 + 1.3 * absf(_hash(q + 11, ring + j)))), fl, 0.55, 0.6, seed + j * 7.0 + q)      # thick and thin patches
 
 func _spikes(B: Dictionary, a: float, seed: float, fl: float) -> void:
 	var gr := clampf(a / 0.09, 0.0, 1.0)
