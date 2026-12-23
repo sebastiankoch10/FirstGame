@@ -81,6 +81,8 @@ func drop(n: Node3D) -> void:
 ## grow (seconds to full size), out (seconds of crumbling at the end), floor (it comes to rest there), delay,
 ## swell (size gained per second).
 func bit(name: String, three: Array, pos: Vector3, basis: Basis, size: Vector3, dur: float, o: Dictionary = {}) -> Node3D:
+	if not o.get("keep", false) and Settings.particles() < 1.0 and randf() > Settings.particles():
+		return null                         # effect quality: fewer flying pieces
 	if _bits.size() >= BITS_MAX:
 		_end(0)
 	var n := take(name, three)

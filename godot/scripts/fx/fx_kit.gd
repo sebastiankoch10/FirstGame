@@ -33,6 +33,7 @@ var _wash_next := 0
 const FLASH_K := 0.4            # light of a flash on the world (user 22.12.2026: far too bright)
 const GLOW_CAP := 2.4
 var tracing := false            # measuring the five rules (events_log): which parts of the kit an event calls
+var calm: Array = []               # [place, factor, radius squared]: see _calmed
 var trace := {}
 
 func build(s: Sim, camera: Camera3D) -> void:
@@ -296,6 +297,7 @@ func crowd(kind_name: String) -> int:
 	return keep.size()
 
 func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, hold: float = 0.0) -> void:
+	energy *= _calmed(pos)
 	if tracing:
 		trace["flash"] = trace.get("flash", 0) + 1
 	var L: Dictionary = lights[_light_next]
@@ -324,7 +326,7 @@ func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, ho
 	L["hold"] = hold
 
 func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float) -> void:
-	hdr = minf(hdr, GLOW_CAP)          # no point of light burns out into a white ball (user 22.12.2026)
+	hdr = minf(hdr, GLOW_CAP) * _calmed(pos)          # no point of light burns out into a white ball (user 22.12.2026)
 	if tracing:
 		trace["glow"] = trace.get("glow", 0) + 1
 	var g: Dictionary = glows[_glow_next]
@@ -351,6 +353,14 @@ func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float
 	n.visible = true
 
 ## Throws one load of particles. share: 0..1 of the load; dir: where the emitter's x axis points (degrees of the game).
+## Lights are quieter right on her and on a boss (the brightest hit must not swallow her or a painted boss).
+func _calmed(pos: Vector3) -> float:
+	for c in calm:
+		var d: Vector3 = pos - (c[0] as Vector3)
+		if d.x * d.x + d.z * d.z < float(c[2]):
+			return float(c[1])
+	return 1.0
+
 ## Lower effect quality keeps a part of every load (Settings.particles).
 func burst(kind_name: String, pos: Vector3, share: float = 1.0, dir: float = 0.0) -> void:
 	if tracing:

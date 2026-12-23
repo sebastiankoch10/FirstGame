@@ -713,7 +713,7 @@ func _annihilation(hot: Color) -> void:
 			var a := TAU * i / n + wave * 0.6
 			var p := _fig(hero.x, hero.y, 2.0) + Vector3(cos(a) * r, 0.0, sin(a) * r)
 			abilities.bodies.sh.bit("tongue", three, p, up, Vector3.ONE * (1.1 + 0.2 * wave), 1.0,
-				{"delay": wave * 0.95 + 0.012 * i, "grow": 0.3, "out": 0.35, "v": Vector3(0, 0.8, 0)})
+				{"keep": true, "delay": wave * 0.95 + 0.012 * i, "grow": 0.3, "out": 0.35, "v": Vector3(0, 0.8, 0)})
 
 ## The lanes of the Void-Salven are laid out on the ground before the first shot flies.
 func _salvo_lanes(e: Dictionary) -> void:
@@ -731,7 +731,7 @@ func _salvo_lanes(e: Dictionary) -> void:
 			var d := 90.0 + k * 62.0
 			var p := _fig(m.x + U.ldx(d, dir), m.y + U.ldy(d, dir), 3.0)
 			abilities.bodies.sh.bit("shard", three, p, turn, Vector3(1.0, 0.25, 0.8), maxf(0.3, w - k * 0.05 + 0.3),
-				{"delay": k * 0.05, "grow": 0.15, "out": 0.25})
+				{"keep": true, "delay": k * 0.05, "grow": 0.15, "out": 0.25})
 
 ## The sound of a boss's fan as it flies (dark orbs if not named).
 const SHOT_CUE := {Shots.FAM_WIND: "e_wind_cast", Shots.FAM_GLASS: "e_ice_cast", Shots.FAM_STAR: "e_light_hit", Shots.FAM_ROSE: "e_fire_cast"}
@@ -1035,6 +1035,9 @@ func _bite(e: Dictionary) -> void:
 # ---------------------------------------------------------------- every frame
 
 func frame(dt: float) -> void:
+	calm = [[_fig(sim.hero.x, sim.hero.y, 30.0), 0.6, 2.6]]
+	for b in sim.bosses.list:
+		calm.append([_fig(b["x"], b["y"], 40.0), 0.65, 9.0])
 	abilities.frame(dt)
 	update(dt)
 	if probe != "":
