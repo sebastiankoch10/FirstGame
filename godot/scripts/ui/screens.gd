@@ -759,7 +759,7 @@ func _end() -> void:
 		rows.append(["Gefallen durch", sim.last_hurt])
 	# the card grows with its rows and the account below them (the boss test has none)
 	var shows_account := not sim.account.frozen
-	var h := 200.0 + rows.size() * 31.0 + (120.0 if shows_account else 0.0) + 110.0
+	var h := 200.0 + rows.size() * 31.0 + (216.0 if shows_account else 0.0) + 110.0
 	var r := Rect2(W * 0.5 - 400, roundf((H - h) * 0.5), 800, h)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if sim.won else Ui.GOLD_LO, 1.0 if sim.won else 0.0)
 	# the title: the level done after its final boss (dwp_complete_title), the clock survived in a level without a boss
@@ -781,7 +781,8 @@ func _end() -> void:
 		draw_line(Vector2(r.position.x + 150, y + 15), Vector2(r.end.x - 150, y + 15), Color(Ui.GOLD_LO, 0.25), 1.0)
 		y += 31.0
 	if shows_account:
-		_account(Rect2(r.position.x + 150, y + 6.0, r.size.x - 300, 100))
+		_crystals(Rect2(r.position.x + 100, y + 6.0, r.size.x - 200, 96))
+		_account(Rect2(r.position.x + 150, y + 102.0, r.size.x - 300, 100))
 	var MR := end_meter_rect()
 	Ui.panel(self, MR, Ui.CARD, Ui.GOLD_LO)
 	draw_rect(Rect2(MR.position.x + 16, MR.position.y + 17, 3, 14), Ui.ACCENT)
@@ -825,6 +826,38 @@ func _account(box: Rect2) -> void:
 			Ui.text(self, Ui.sans_b(), box.get_center().x, bar.end.y + 26.0, "+%d Talentpunkt%s" % [n, "e" if n > 1 else ""], 20, Color(ACCOUNT_HI, pulse), 1, 0.6)
 		else:
 			Ui.text(self, Ui.sans(), box.get_center().x, bar.end.y + 26.0, "Naechste Kontostufe in %d Erfahrung" % ceili(float(pr[2]) - float(pr[1])), 18, Ui.TEXT2, 1, 0.5)
+
+## The particles of the run by element (run_end_draw): a crystal in the colour of each, its number running up.
+func _crystals(box: Rect2) -> void:
+	var shown: Array = []
+	for e in ElementBank.COUNT:
+		if sim.bank.run[e] > 0.0:
+			shown.append(e)
+	draw_line(box.position, Vector2(box.end.x, box.position.y), Color(Ui.GOLD_LO, 0.6), 1.0)
+	if shown.is_empty():
+		Ui.text(self, Ui.sans(), box.get_center().x, box.position.y + 52.0, "Keine Elementarpartikel gesammelt", 18, Ui.MUTED, 1, 0.5)
+		return
+	var k := clampf((age - 0.4) / 1.6, 0.0, 1.0)
+	var ke := 1.0 - pow(1.0 - k, 3.0)
+	var cell := minf(110.0, box.size.x / shown.size())
+	var x := box.get_center().x - cell * shown.size() * 0.5 + cell * 0.5
+	for e in shown:
+		var c := Vector2(x, box.position.y + 34.0)
+		var col: Color = AbilityData.ramp(e)[2]
+		_crystal(c, 18.0, col.darkened(0.6))
+		_crystal(c, 18.0 * (0.3 + 0.7 * ke), col)
+		Ui.text(self, Ui.serif_b(), x, box.position.y + 68.0, "+%d" % roundi(sim.bank.run[e] * ke), 18, Ui.TEXT, 1, 0.6)
+		Ui.text(self, Ui.sans(), x, box.position.y + 86.0, ElementBank.NAMES[e], 15, Ui.MUTED, 1, 0.5)
+		x += cell
+
+## A six-sided crystal of half height h: its lit left side, its shaded right side.
+func _crystal(c: Vector2, h: float, col: Color) -> void:
+	var w := h * 0.6
+	var top := c + Vector2(0, -h)
+	var low := c + Vector2(0, h)
+	draw_colored_polygon(PackedVector2Array([top, c + Vector2(-w, -h * 0.4), c + Vector2(-w, h * 0.4), low]), col.lightened(0.25))
+	draw_colored_polygon(PackedVector2Array([top, c + Vector2(w, -h * 0.4), c + Vector2(w, h * 0.4), low]), col)
+	draw_line(top, low, Color(1, 1, 1, 0.45 * col.v), 1.5)
 
 ## A half of the build in one line: every ability with its rank.
 func _build_line(list: Array) -> String:
