@@ -476,7 +476,7 @@ func _hero_card(r: Rect2) -> void:
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD_LO)
 	var hero := sim.hero
 	var cx := r.get_center().x
-	var foot := r.position.y + 300.0
+	var foot := r.position.y + 318.0           # her head stays clear of the frame
 	draw_set_transform(Vector2(cx, foot), 0.0, Vector2(1.0, 0.25))
 	draw_circle(Vector2.ZERO, 110.0, Color(Ui.ACCENT, 0.06))
 	draw_set_transform(Vector2.ZERO)

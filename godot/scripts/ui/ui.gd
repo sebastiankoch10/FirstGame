@@ -146,6 +146,11 @@ static func element_gem(ci: CanvasItem, cx: float, cy: float, r: float, el: int,
 			ci.draw_texture_rect(sign, Rect2(cx - w * 0.5, cy - w * 0.5, w, w), false, Color(1, 1, 1, 0.95 if lit else 0.4))
 
 ## Text with its middle line at y. align: 0 left of x, 1 centred on x, 2 right of x. shadow: strength of the dark edge.
+## A dim plate behind a free line of hint text, so it reads over any ground.
+static func hint_plate(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int) -> void:
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	ci.draw_rect(Rect2(x - w * 0.5 - 14.0, y - size * 0.75, w + 28.0, size * 1.5), Color(0.012, 0.014, 0.024, 0.82))
+
 static func text(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int, col: Color, align: int = 1, shadow: float = 0.7) -> float:
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var px := x - (w * 0.5 if align == 1 else (w if align == 2 else 0.0))

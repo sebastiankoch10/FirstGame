@@ -225,6 +225,7 @@ func _draw() -> void:
 	if not framed:
 		Ui.text(self, Ui.serif_b(), W * 0.5, 100.0, "CHARAKTER", 46, Ui.GOLD_HI, 1, 0.9)
 		Ui.piece(self, "divider", W * 0.5, 140.0)
+	Ui.hint_plate(self, Ui.sans(), W * 0.5, 160.0 if framed else 166.0, hint, 19)
 	Ui.text(self, Ui.sans(), W * 0.5, 160.0 if framed else 166.0, hint, 19, Ui.MUTED, 1, 0.6)
 	_hero_card()
 	_eq_card()

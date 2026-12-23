@@ -398,6 +398,7 @@ func _draw() -> void:
 	if not framed:
 		Ui.text(self, Ui.serif_b(), W * 0.5, 46.0, "TALENTE", 42, Ui.GOLD_HI, 1, 0.9)
 		Ui.piece(self, "divider", W * 0.5, 80.0)
+	Ui.hint_plate(self, Ui.sans(), W * 0.5, 104.0, hint, 18)
 	Ui.text(self, Ui.sans(), W * 0.5, 104.0, hint, 18, Ui.MUTED, 1, 0.6)
 	# the frame of the map; the map itself draws on its own layer
 	draw_rect(MAP.grow(2.0), Color(0.012, 0.014, 0.024, 1.0))
@@ -642,8 +643,15 @@ func _draw_map(ci: Control) -> void:
 		var fs := int(clampf(20.0 * zoom * 1.3, 13.0, 22.0))
 		var tw := Ui.text_w(Ui.serif_b(), label, fs)
 		var ly := p.y + node_r(n) + 16.0
-		ci.draw_rect(Rect2(p.x - tw * 0.5 - 8.0, ly - fs * 0.62, tw + 16.0, fs * 1.24), Color(0.012, 0.014, 0.024, 0.85))
-		Ui.text(ci, Ui.serif_b(), p.x, ly, label, fs, Ui.GOLD_HI if own else Ui.MUTED, 1, 0.8)
+		# the name stays whole inside the map and never lies under the search field
+		var lx := clampf(p.x, tw * 0.5 + 12.0, MAP.size.x - tw * 0.5 - 12.0)
+		var plate := Rect2(lx - tw * 0.5 - 8.0, ly - fs * 0.62, tw + 16.0, fs * 1.24)
+		var field := _search_rect()
+		field.position -= MAP.position
+		if plate.intersects(field):
+			continue
+		ci.draw_rect(plate, Color(0.012, 0.014, 0.024, 0.85))
+		Ui.text(ci, Ui.serif_b(), lx, ly, label, fs, Ui.GOLD_HI if own else Ui.MUTED, 1, 0.8)
 	# what the search finds
 	for id in found:
 		var p := to_screen(npos(Talents.node(id))) + off
@@ -733,7 +741,14 @@ func _node(ci: Control, n: Dictionary, p: Vector2, T: Talents, on_way: bool) -> 
 	if hover == id:
 		ci.draw_arc(p, r + 6.0, 0.0, TAU, 40, Color(1, 1, 1, 0.8), 2.0, true)
 	if kind != "small" and zoom >= 0.5:
-		Ui.text(ci, Ui.cond_b(), p.x, p.y + r + 14.0, String(n["name"]), int(clampf(15.0 * zoom * 1.25, 12.0, 17.0)), Color(Ui.TEXT2, 0.9) if learned or reach else Color(Ui.MUTED, 0.75), 1, 0.8)
+		# the name stays whole inside the map and never lies under the search field
+		var fs := int(clampf(15.0 * zoom * 1.25, 12.0, 17.0))
+		var tw := Ui.text_w(Ui.cond_b(), String(n["name"]), fs)
+		var lx := clampf(p.x, tw * 0.5 + 8.0, MAP.size.x - tw * 0.5 - 8.0)
+		var field := _search_rect()
+		field.position -= MAP.position
+		if not Rect2(lx - tw * 0.5, p.y + r + 14.0 - fs * 0.6, tw, fs * 1.2).intersects(field):
+			Ui.text(ci, Ui.cond_b(), lx, p.y + r + 14.0, String(n["name"]), fs, Color(Ui.TEXT2, 0.9) if learned or reach else Color(Ui.MUTED, 0.75), 1, 0.8)
 
 # ---------------------------------------------------------------- the tooltip
 
