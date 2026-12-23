@@ -934,18 +934,23 @@ func _court_impact(e: Dictionary) -> void:
 func _swing(e: Dictionary) -> void:
 	var c := _wcol(int(e.get("el", -1)))
 	if e["k"] == 9:
-		arc(e, c, 3.6, 0.2, 0.6, 0.16)
+		arc(e, c, 3.6 if int(e.get("el", -1)) < 0 else ELEMENT_HDR * 1.4, 0.2, 0.6, 0.16)
 		var p := _fig(e["x"], e["y"], 24.0)
 		flash(p, c, 12.0, 9.0, 0.3)
 		bend(p, float(e["r"]) / U.UNITS_PER_M * 1.3, 0.8, 0.22)
 		world.ripple(e["x"], e["y"], 1.0)
 	else:
-		arc(e, c, 2.6, 0.13, 0.5, 0.1)
+		arc(e, c, 2.6 if int(e.get("el", -1)) < 0 else ELEMENT_HDR, 0.13, 0.5, 0.1)
 
 ## The light of her weapon: steel without an element, else the light of the element of the stage that owns the hit
 ## (weapon_fx_color); the sparks where it bites likewise.
+## An element shows its saturated tone, dimmer than steel: the pale light tone washed out to white under the glow.
+const ELEMENT_HDR := 1.7
 func _wcol(el: int) -> Color:
-	return STEEL if el < 0 else (abilities.look(el)["light"] as Color)
+	if el < 0:
+		return STEEL
+	var c: Color = AbilityData.ramp(el)[2]
+	return Color.from_hsv(c.h, minf(1.0, c.s * 1.35), c.v)
 
 func _wspark(el: int) -> String:
 	return "steel" if el < 0 else String(abilities.look(el)["spark"])
@@ -1037,6 +1042,8 @@ func _bite(e: Dictionary) -> void:
 	var el := int(e.get("el", -1))
 	var c := _wcol(el)
 	burst(_wspark(el), p, 0.8 if n < 4 else 0.4, e["dir"])
+	if el >= 0 and n < 4:
+		glow(p, c, 2.6, 0.22, 0.9, 0.2)                # a short patch of its colour: the sparks alone read white
 	if e["first"]:
 		var fin: bool = e["finisher"]
 		glow(p, c, 4.5, 0.15, 0.7 if fin else 0.5, 0.06)

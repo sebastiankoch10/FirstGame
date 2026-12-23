@@ -384,6 +384,17 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | fertig 23.12. (siehe R14) |
 | R12 | Gesamtlauf der Godot-Tests, Filme aller geänderten Fähigkeiten und aller Bosse, Doku, Bericht | fertig 23.12. (1884 PASS; Filme stehen, teils vor späten Änderungen aufgenommen; nicht abgenommen) |
 
+**Nutzer 23.12.: „mach weiter alles was noch offen ist“** (Reihenfolge, Stand hier):
+
+| Nr. | Inhalt | Stand |
+|---|---|---|
+| R21 | Elementversionen der Hiebe an der Farbe erkennbar | fertig 23.12. (Bögen in der satten Elementfarbe; nicht abgenommen) |
+| R22 | Kleine Luecken der Oberflaeche: Symbol fuer Erneuerung und Waffe, Marken ueber nutzbaren Dingen, Heilkraft bei den Staerkungen, Talentfensterbreite, Truhe und Elementkugel | offen |
+| R23 | Restbefunde der Boss- und Effektbilder ([[Bugs & Ideen]] „K81 Godot …“) | offen |
+| R24 | Sichtbarkeit: Heldin im hellsten Einschlag, Schattenriss der Arkanistin, Geschosse der Arkanistin, Balken ueber hohen Figuren | offen |
+| R25 | Beschworene Wesen als Figuren in Bildschirmaufloesung (R18, jetzt beauftragt) | offen |
+| R26 | [[Bugs & Ideen]] aufraeumen, Doku, Bericht | offen |
+
 **Nutzer 23.12. (morgens): alles, was als „bleibt offen“ gemeldet war, wird ausgearbeitet.** Reihenfolge:
 
 | Nr. | Inhalt | Stand |
