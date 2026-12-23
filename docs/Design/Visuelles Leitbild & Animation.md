@@ -306,6 +306,8 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 
 **Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
 
+**Gewählt (Nutzer 23.12.):** Skelett-Krieger B, Späher B und Wache A, abgelegt in `FirstGame_ArtPack/skelette_2026-12/`.
+
 **Offen:**
 - Ob die Bild-KI dieselbe Figur in 8 Richtungen und in Bewegung gleich hält, ist noch nicht geprüft.
 - Zwillingshexen, Wächter, Hydra und die gemalten Bosse: wann sie nach dem Standard neu gemalt werden. Der Sumpfbehemoth bleibt vorerst, wie er ist (Nutzer 23.12.).

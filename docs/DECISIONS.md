@@ -4,6 +4,7 @@ updated: 2026-12-23
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-23 · Aussehen der neuen Skelette (Nutzer):** Krieger B, Späher B, Wache A (`FirstGame_ArtPack/skelette_2026-12/`).
 - **2026-12-23 · Neuer Figurenstandard (Nutzer):** Die Tafel der Bild-KI (Kröte, Baumstumpf, Tempeldiener) ist der Standard für alle Figuren; die Skelette werden zuerst neu gemacht, von da an alles so. Ersetzt „Maßstab Skelett-Machart“, die am Skelett gemessenen Werte und „neue Gegner zuerst“. [[Visuelles Leitbild & Animation]] 4.7, [[Bild-KI]].
 - **2026-12-23 · 16 beschworene Wesen und Begleiter als 2D-Figuren, einmalige Ausnahme (Nutzer):** Die erste Vorschlagsrunde (von Claude flach gezeichnet, Licht und Gelenke wirken plastisch) kommt so ins Spiel. Ausnahme zur Machart aus [[Visuelles Leitbild & Animation]] 4.7 nur für diese 16; alle anderen Figuren bleiben 2D nach der Grundregel. Je Figur ein Bild nach links (gespiegelt nach rechts) mit vier Bewegungsbildern statt 8 Richtungen.
 - **2026-12-23 · Lokale Bild-KI für Figuren (Nutzer):** ComfyUI mit FLUX.2 klein 4B (Apache 2.0, gewerblich frei) in `C:\BildKI`, kostenlos und lokal; Werkzeuge vorerst in `C:\BildKI\skripte`, ins Repo erst nach seinem Urteil.
