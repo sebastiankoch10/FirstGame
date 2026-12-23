@@ -1020,6 +1020,11 @@ func _things() -> void:
 			var S := look(f.el)
 			for t in f.pictures() + Fields.pictures(f):
 				_show(seen, "%d:%d" % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
+		# the souls of the fallen that fly from the blade to their next enemy (dark element of her weapon)
+		var i := 0
+		for s in sim.wel.souls:
+			_show(seen, "soul:%d" % i, look(6), {"id": i, "x": s["x"], "y": s["y"] + 10.0, "h": 22.0, "look": "shot", "rx": "jump", "el": 6}, "rx:6")
+			i += 1
 		# what the reactions leave: each picture carries the element of its matter
 		for t in sim.reactions.pictures(sim):
 			_show(seen, "rx:%d" % t["id"], look(t["el"]), t, "rx:%d" % t["el"])

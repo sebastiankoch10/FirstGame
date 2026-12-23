@@ -156,15 +156,15 @@ func _draw() -> void:
 			_hint_lines = [""]
 			for part in hint.split("  "):
 				var l := _hint_lines[-1] + ("  " if _hint_lines[-1] != "" else "") + part
-				if _hint_lines[-1] != "" and Ui.text_w(Ui.cond(), l, 17) > HINT_W:
+				if _hint_lines[-1] != "" and Ui.text_w(Ui.hud(), l, 17) > HINT_W:
 					_hint_lines.append(part)
 				else:
 					_hint_lines[-1] = l
 		for i in _hint_lines.size():
-			Ui.text(self, Ui.cond(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, 0.75), 0, 0.6)
+			Ui.text(self, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, 0.75), 0, 0.6)
 	var free := sim.talents.points_free(sim)
 	if free > 0 and not sim.over:          # free talent points wait in the window [T]
-		Ui.text(self, Ui.cond_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % free, 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)
+		Ui.text(self, Ui.hud_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % free, 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)
 	var ty := 34.0
 	# the test helpers of the pause (Optionen) say what is on (hud_cheat_draw)
 	var cheats: Array = []
@@ -177,7 +177,7 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 12, 620, 24.0 * lines.size() + 12.0), Color(0.03, 0.02, 0.03, 0.78))
 	for line in lines:
 		var col := Color("FFAA78") if cheats.has(line) else (Color("A7DEDC") if line == test_line else Color(Ui.TEXT, 0.92))
-		Ui.text(self, Ui.cond(), 28, ty, line, 18, col, 0, 0.6)
+		Ui.text(self, Ui.hud(), 28, ty, line, 18, col, 0, 0.6)
 		ty += 24.0
 	# the small damage meter (dmeter_hud_draw, K70), below those lines while they stand
 	if sim.room == null or not sim.room.show_list:   # the list of the test room stands there
@@ -258,12 +258,12 @@ func _course(y: float) -> bool:
 		Ui.fade_v(self, Rect2(0, H - e, W, e), Color(red, 0.0), Color(red, k))
 		_fade_x(Rect2(0, 0, e, H), Color(red, k), Color(red, 0.0))
 		_fade_x(Rect2(W - e, 0, e, H), Color(red, 0.0), Color(red, k))
-	var w := maxf(420.0, Ui.text_w(Ui.cond_b(), line["text"], 24) + 200.0)
+	var w := maxf(420.0, Ui.text_w(Ui.hud_b(), line["text"], 24) + 200.0)
 	var col: Color = line["col"]
 	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 36), Color(0.03, 0.025, 0.04, 0.8))
 	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 19, w, 1), Color(col, 0.75))
 	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 18, w, 1), Color(col, 0.75))
-	Ui.text(self, Ui.cond_b(), W * 0.5, y, line["text"], 24, col, 1, 0.85)
+	Ui.text(self, Ui.hud_b(), W * 0.5, y, line["text"], 24, col, 1, 0.85)
 	return true
 
 ## A box whose colour runs from the left to the right.
@@ -283,22 +283,22 @@ func _messages() -> void:
 	for m in toasts:
 		var t: float = m["t"]
 		var a := clampf(t / 0.18, 0.0, 1.0) * clampf((3.2 - t) / 0.5, 0.0, 1.0)
-		var w := maxf(360.0, Ui.text_w(Ui.cond_b(), m["text"], 24) + 180.0)
+		var w := maxf(360.0, Ui.text_w(Ui.hud_b(), m["text"], 24) + 180.0)
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 17, w, 34), Color(0.03, 0.025, 0.04, 0.72 * a))
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 1), Color(Ui.GOLD, 0.7 * a))
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(Ui.GOLD, 0.7 * a))
 		var col: Color = m["col"]
-		Ui.text(self, Ui.cond_b(), W * 0.5, y, m["text"], 24, Color(col, a), 1, 0.8)
+		Ui.text(self, Ui.hud_b(), W * 0.5, y, m["text"], 24, Color(col, a), 1, 0.8)
 		bottom = y + 17.0
 		y += 46.0
 	var M := sim.mev                             # the message of an event of the map, below the stack (mev_hud_draw)
 	if M.on and M.msg_t > 0.0:
 		var a := clampf(M.msg_t / 0.3, 0.0, 1.0)
-		var w := maxf(360.0, Ui.text_w(Ui.cond_b(), M.msg, 24) + 180.0)
+		var w := maxf(360.0, Ui.text_w(Ui.hud_b(), M.msg, 24) + 180.0)
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 17, w, 34), Color(0.03, 0.025, 0.04, 0.8 * a))
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
-		Ui.text(self, Ui.cond_b(), W * 0.5, y, M.msg, 24, Color(MapEvents.MSG_COL, a), 1, 0.85)
+		Ui.text(self, Ui.hud_b(), W * 0.5, y, M.msg, 24, Color(MapEvents.MSG_COL, a), 1, 0.85)
 		bottom = y + 17.0
 	messages_end = bottom + 38.0 if bottom > 0.0 else 0.0
 
@@ -372,7 +372,7 @@ func _boss_bar() -> void:
 	draw_texture_rect(cap, Rect2(Vector2.ZERO, cs), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if b["state"] == "transition":
-		Ui.text(self, Ui.cond_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
+		Ui.text(self, Ui.hud_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
 
 var _banner_y := 300.0
 
@@ -397,10 +397,10 @@ func _banner() -> void:
 		var big: bool = e["phase"]
 		var y := y0 if big else y0 + 62.0
 		var size := 46 if big else 30
-		var w := Ui.text_w(Ui.serif_b() if big else Ui.cond_b(), e["text"], size) + 220.0
+		var w := Ui.text_w(Ui.serif_b() if big else Ui.hud_b(), e["text"], size) + 220.0
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - size * 0.75, w, size * 1.5), Color(0.03, 0.02, 0.03, 0.6 * a))
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + size * 0.75, w, 1), Color(Ui.GOLD, 0.8 * a))
-		Ui.text(self, Ui.serif_b() if big else Ui.cond_b(), W * 0.5, y, e["text"], size, Color(Color("FBEAB8") if big else Color("FFB38A"), a), 1, 0.9)
+		Ui.text(self, Ui.serif_b() if big else Ui.hud_b(), W * 0.5, y, e["text"], size, Color(Color("FBEAB8") if big else Color("FFB38A"), a), 1, 0.9)
 
 ## The hits of the combo as slanted bars: done ones gold, the running one bright and lifted, red for a moment when
 ## damage set the combo back. The charges sit in the gaps between the combos. The Arkanistin's spells show the same
@@ -463,7 +463,7 @@ func _combo() -> void:
 				c = c.lerp(Color("E64646"), 0.7)
 			Ui.diamond(self, bx + wide + 22.0 + j * 18.0, yy + hh * 0.5, 6.0, c, Color("6B5431"))
 	if hv.counter_until > sim.time:
-		Ui.text(self, Ui.cond_b(), W * 0.5, yy - 22, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
+		Ui.text(self, Ui.hud_b(), W * 0.5, yy - 22, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
 
 func _plate() -> void:
 	var P := sim.progress
@@ -635,7 +635,7 @@ func _orb_tip() -> void:
 		return
 	var n: int = sim.elements.count(el)
 	var txt: String = AbilityData.element_name(el) + (": %d %s - Klick oder E zum Einsetzen" % [n, "Aufladung" if n == 1 else "Aufladungen"] if n > 0 else ": leer")
-	var w := Ui.text_w(Ui.sans(), txt, 18) + 28.0
+	var w := Ui.text_w(Ui.hud(), txt, 18) + 28.0
 	var p := orb_pos(el)
 	var x1 := minf(W - 12.0, p.x + w * 0.5)
 	var y1 := p.y - ORB_R - 12.0
@@ -643,5 +643,5 @@ func _orb_tip() -> void:
 	draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0, 0, 0, 0.5))
 	draw_rect(r, Color(Color("0F0C11"), 0.94))
 	draw_rect(r, Color(AbilityData.ramp(el)[2], 0.9), false, 1.0)
-	Ui.text(self, Ui.sans(), r.get_center().x, r.get_center().y, txt, 18, Color("F3EAD8"), 1, 0.5)
+	Ui.text(self, Ui.hud(), r.get_center().x, r.get_center().y, txt, 18, Color("F3EAD8"), 1, 0.5)
 

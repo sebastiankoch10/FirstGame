@@ -252,7 +252,7 @@ static func tip_draw(ci: CanvasItem, o: Dictionary, at: Vector2, screen: Vector2
 	var L := tip_lines(o)
 	var w := 320.0
 	var pad := 14.0
-	var f := Ui.sans()
+	var f := Ui.hud()
 	var th := f.get_multiline_string_size(L[1], HORIZONTAL_ALIGNMENT_LEFT, w - pad * 2.0, 16).y
 	var h := pad + 24.0 + th + 10.0 + 18.0 + pad
 	var xx := clampf(at.x, 8.0, screen.x - w - 8.0)
@@ -261,6 +261,6 @@ static func tip_draw(ci: CanvasItem, o: Dictionary, at: Vector2, screen: Vector2
 	ci.draw_rect(r.grow(1.0), Color(0, 0, 0, 0.6))
 	ci.draw_rect(r, Color("11141B"))
 	ci.draw_rect(r, Color(Ui.GOLD_LO, 0.8), false, 1.0)
-	Ui.text(ci, Ui.sans_b(), xx + pad, yy + pad + 9.0, L[0], 18, NAME_BAD if o["kind"] == 2 else Ui.GOLD_HI, 0, 0.5)
+	Ui.text(ci, Ui.hud_b(), xx + pad, yy + pad + 9.0, L[0], 18, NAME_BAD if o["kind"] == 2 else Ui.GOLD_HI, 0, 0.5)
 	ci.draw_multiline_string(f, Vector2(xx + pad, yy + pad + 24.0 + f.get_ascent(16)), L[1], HORIZONTAL_ALIGNMENT_LEFT, w - pad * 2.0, 16, -1, Ui.TEXT2)
-	Ui.text(ci, Ui.sans(), xx + pad, yy + pad + 24.0 + th + 18.0, L[2], 14, Ui.MUTED, 0, 0.3)
+	Ui.text(ci, Ui.hud(), xx + pad, yy + pad + 24.0 + th + 18.0, L[2], 14, Ui.MUTED, 0, 0.3)

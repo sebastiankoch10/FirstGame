@@ -63,6 +63,13 @@ static func sans() -> Font:
 static func sans_b() -> Font:
 	return font("Barlow-SemiBold")
 
+## The HUD (B) writes messages, hints and values in Alegreya Sans (K75); names and titles stay in Cinzel.
+static func hud() -> Font:
+	return font("AlegreyaSans-Medium")
+
+static func hud_b() -> Font:
+	return font("AlegreyaSans-Bold")
+
 static func cond() -> Font:
 	return font("BarlowCondensed-SemiBold")
 

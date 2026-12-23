@@ -105,10 +105,10 @@ static func hud_draw(ci: CanvasItem, sim, y0: float = 28.0) -> void:
 		var yy := y0 + 44.0 + i * 30.0
 		var col := color(row)
 		var v := short(row["dps"])
-		var vw := Ui.text_w(Ui.cond_b(), v, 18)
-		var fs := Ui.fit_size(Ui.cond(), String(row["name"]), 18, w - 32 - vw - 14, 15)
-		Ui.text(ci, Ui.cond(), x0 + 16, yy + 9, fit(Ui.cond(), String(row["name"]), w - 32 - vw - 14, fs), fs, Color("D6CDB9"), 0, 0.5)
-		Ui.text(ci, Ui.cond_b(), x0 + w - 16, yy + 9, v, 18, Color("F3EAD8"), 2, 0.5)
+		var vw := Ui.text_w(Ui.hud_b(), v, 18)
+		var fs := Ui.fit_size(Ui.hud(), String(row["name"]), 18, w - 32 - vw - 14, 15)
+		Ui.text(ci, Ui.hud(), x0 + 16, yy + 9, fit(Ui.hud(), String(row["name"]), w - 32 - vw - 14, fs), fs, Color("D6CDB9"), 0, 0.5)
+		Ui.text(ci, Ui.hud_b(), x0 + w - 16, yy + 9, v, 18, Color("F3EAD8"), 2, 0.5)
 		ci.draw_rect(Rect2(x0 + 16, yy + 21, w - 32, 3), Color(Color("D6A955"), 0.13))
 		var bw := maxf(3.0, (w - 32) * row["amount"] / top)
 		var g := Rect2(x0 + 16, yy + 21, bw, 3)   # dark to light along the line (uk_grad)
@@ -148,15 +148,15 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 			else:
 				ci.draw_rect(t, Color(PauseMenu.CARD_HI if over else Color("161A23"), 0.95 if over else 0.7))
 				ci.draw_rect(t, Color(1, 1, 1, 0.16 if over else 0.06), false, 1.0)
-			Ui.text(ci, Ui.cond_b(), t.get_center().x, t.get_center().y, String(RunStats.MODES[k]).to_upper(), 16, Ui.ACCENT if lit else (Ui.TEXT if over else Ui.TEXT2), 1, 0.5)
+			Ui.text(ci, Ui.hud_b(), t.get_center().x, t.get_center().y, String(RunStats.MODES[k]).to_upper(), 16, Ui.ACCENT if lit else (Ui.TEXT if over else Ui.TEXT2), 1, 0.5)
 		yy += TAB_H + 14.0
 	var head := "%s gesamt %s   |   %s pro Sekunde" % [RunStats.MODES[m], PauseMenu.number(D["total"]), PauseMenu.number(D["dps"])]
-	Ui.text(ci, Ui.sans(), x, yy + 10, head, 17, Ui.MUTED, 0, 0.3)
+	Ui.text(ci, Ui.hud(), x, yy + 10, head, 17, Ui.MUTED, 0, 0.3)
 	yy += 34.0
 	var R: Array = D["rows"]
 	var n := R.size()
 	if n == 0:
-		Ui.text(ci, Ui.sans(), x, yy + 12, RunStats.EMPTY[m], 18, Ui.MUTED, 0, 0.3)
+		Ui.text(ci, Ui.hud(), x, yy + 12, RunStats.EMPTY[m], 18, Ui.MUTED, 0, 0.3)
 		return yy + 36.0
 	var room := maxi(0, floori((r.end.y - yy) / ROW_H))
 	var top := maxf(1.0, R[0]["amount"])
@@ -168,7 +168,7 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		var c3 := [PauseMenu.number(row["amount"]), PauseMenu.number(row["dps"]) + "/s", "%d %%" % roundi(row["share"] * 100.0)]
 		cols.append(c3)
 		for k in 3:
-			cw[k] = maxf(cw[k], Ui.text_w(Ui.sans(), c3[k], 16))
+			cw[k] = maxf(cw[k], Ui.text_w(Ui.hud(), c3[k], 16))
 	for i in mini(n, room):
 		var row: Dictionary = R[i]
 		var ry := yy + i * ROW_H
@@ -192,10 +192,10 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		var cy := ry + bh * 0.5 - 1.0
 		var cx := bx + bw - 8.0
 		for k in [2, 1, 0]:
-			Ui.text(ci, Ui.sans(), cx, cy, cols[i][k], 16, Ui.TEXT if k == 0 else Ui.TEXT2, 2, 0.7)
+			Ui.text(ci, Ui.hud(), cx, cy, cols[i][k], 16, Ui.TEXT if k == 0 else Ui.TEXT2, 2, 0.7)
 			cx -= cw[k] + COL_GAP
-		var fs := Ui.fit_size(Ui.sans(), String(row["name"]), 17, cx - bx - 8.0 - 6.0, 14)
-		Ui.text(ci, Ui.sans(), bx + 8, cy, fit(Ui.sans(), String(row["name"]), cx - bx - 8.0 - 6.0, fs), fs, Ui.TEXT, 0, 0.7)
+		var fs := Ui.fit_size(Ui.hud(), String(row["name"]), 17, cx - bx - 8.0 - 6.0, 14)
+		Ui.text(ci, Ui.hud(), bx + 8, cy, fit(Ui.hud(), String(row["name"]), cx - bx - 8.0 - 6.0, fs), fs, Ui.TEXT, 0, 0.7)
 	if n > room and room > 0:
-		Ui.text(ci, Ui.sans(), x + w, yy + room * ROW_H + 4, "+%d weitere" % (n - room), 15, Ui.MUTED, 2, 0.3)
+		Ui.text(ci, Ui.hud(), x + w, yy + room * ROW_H + 4, "+%d weitere" % (n - room), 15, Ui.MUTED, 2, 0.3)
 	return yy + mini(n, room) * ROW_H

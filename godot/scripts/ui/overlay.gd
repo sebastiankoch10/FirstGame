@@ -83,11 +83,11 @@ func _cast_bars() -> void:
 		var def: BossDef = b["def"]
 		var p := _screen(b["x"], b["y"], def.height + 34.0 + float(b["lift"]))
 		var q := clampf(float(b["cast_t"]) / maxf(0.05, float(b["cast_len"])), 0.0, 1.0)
-		var w := maxf(220.0, Ui.text_w(Ui.cond_b(), b["cast"], 24) + 60.0)
+		var w := maxf(220.0, Ui.text_w(Ui.hud_b(), b["cast"], 24) + 60.0)
 		p.y = maxf(p.y, maxf(190.0, hud.messages_end if hud != null else 0.0))   # under the messages of the HUD
 		var r := Rect2(roundf(p.x - w * 0.5), roundf(p.y), w, 6)
 		Ui.fade_h(self, Rect2(r.position.x - 30, r.position.y - 34, w + 60, 46), Color(0.03, 0.02, 0.03, 0.62))
-		Ui.text(self, Ui.cond_b(), p.x, r.position.y - 14, b["cast"], 24, Color("FFB38A"), 1, 0.9)
+		Ui.text(self, Ui.hud_b(), p.x, r.position.y - 14, b["cast"], 24, Color("FFB38A"), 1, 0.9)
 		draw_rect(r.grow(1.0), Ui.VOID)
 		draw_rect(Rect2(r.position, Vector2(w * q, r.size.y)), Ui.GOLD if b["state"] != "enrage" else Color("FF5A48"))
 		Ui.diamond(self, r.position.x - 10, r.position.y + 3, 4.5, Ui.GOLD_HI, Ui.VOID)
@@ -298,7 +298,7 @@ func _glow(q: Vector2, col: Color) -> void:
 ## Its name and what to do on a dark plate under q, and under her feet when she is near it (hc_plate).
 func _plate(q: Vector2, nm: String, act: String, col: Color, near: bool) -> void:
 	var hero := sim.hero
-	var w := maxf(Ui.text_w(Ui.serif_b(), nm, 20), Ui.text_w(Ui.sans(), act, 16)) + 42.0
+	var w := maxf(Ui.text_w(Ui.serif_b(), nm, 20), Ui.text_w(Ui.hud(), act, 16)) + 42.0
 	var top := q.y + 18.0
 	var hf := U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y))
 	if near and not cam.is_position_behind(hf):
@@ -307,7 +307,7 @@ func _plate(q: Vector2, nm: String, act: String, col: Color, near: bool) -> void
 	draw_rect(r, Color(Color8(0x10, 0x0c, 0x16), 0.82))
 	draw_rect(r, Color(col, 0.55), false, 1.5)
 	Ui.text(self, Ui.serif_b(), q.x, r.position.y + 20.0, nm, 20, col, 1, 0.8)
-	Ui.text(self, Ui.sans(), q.x, r.position.y + 45.0, act, 16, Color8(0xe9, 0xdc, 0xc0), 1, 0.8)
+	Ui.text(self, Ui.hud(), q.x, r.position.y + 45.0, act, 16, Color8(0xe9, 0xdc, 0xc0), 1, 0.8)
 
 ## The sign over a resting guardian (guardian_sign_draw): six pictures in a slow beat, it floats while it rests and
 ## fades while it rises.
@@ -363,9 +363,9 @@ func _draw() -> void:
 				names.append(TRAIT_NAMES.get(tname, ""))
 			var line := " + ".join(names)
 			if line != "":
-				var tw := Ui.text_w(Ui.cond_b(), line, 22)
+				var tw := Ui.text_w(Ui.hud_b(), line, 22)
 				Ui.fade_h(self, Rect2(p.x - tw * 0.5 - 20.0, r.position.y - 33.0, tw + 40.0, 26.0), Color(0.02, 0.015, 0.03, 0.72), 0.3)
-				Ui.text(self, Ui.cond_b(), p.x, r.position.y - 20, line, 22, Ui.GOLD_HI, 1, 0.9)
+				Ui.text(self, Ui.hud_b(), p.x, r.position.y - 20, line, 22, Ui.GOLD_HI, 1, 0.9)
 	_cast_bars()
 	# the roll: an arc at her feet fills while it is not ready
 	if hero.dodge_cooldown > 0.0 and not sim.over:
