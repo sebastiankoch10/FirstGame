@@ -188,7 +188,7 @@ func _draw() -> void:
 	draw_rect(Rect2(150, 128, 72, 7), Ui.ACCENT)
 	Ui.text(self, Ui.serif_b(), 146, 192, "REVIEW-CENTER", 64, Ui.TEXT, 0, 0.8)
 	Ui.text(self, Ui.sans(), 150, 252, "Jeder Eintrag startet ein spielbares Szenario mit den echten Systemen. Im Spiel: Esc, Reiter Review: Gut oder Nicht gut, mit Kommentar.", 21, Ui.TEXT2, 0, 0.7)
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for i in Review.FILTERS.size():
 		var r := tab_rect(i)
 		var on := i == int(Review.ui["filter"])
@@ -303,7 +303,7 @@ func _hints() -> void:
 		x += 6.0
 		x += Ui.text(self, Ui.sans(), x, y, h[1], 19, Ui.TEXT2, 0, 0.6) + 34.0
 	var r := back_rect()
-	var over := r.has_point(get_local_mouse_position())
+	var over := r.has_point(Ui.mouse(self))
 	if over:
 		draw_rect(r.grow(4), Color(Ui.GOLD_HI, 0.08))
 	var kr := Rect2(r.position.x, r.get_center().y - 17, 46, 34)

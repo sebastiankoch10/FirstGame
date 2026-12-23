@@ -111,7 +111,7 @@ func _process(dt: float) -> void:
 		note_t = 3.0
 	note_t = maxf(0.0, note_t - dt)
 	sure_t = maxf(0.0, sure_t - dt)
-	var p := get_local_mouse_position()
+	var p := Ui.mouse(self)
 	hover = force_hover if force_hover != "" else (_node_at(p) if drag.is_empty() or not drag["moved"] else "")
 	hover_gem = force_gem if not force_gem.is_empty() else _gem_at(p)
 	hover_stage = -1 if not hover_gem.is_empty() else _stage_at(p)
@@ -236,7 +236,7 @@ func _find() -> void:
 # ---------------------------------------------------------------- input
 
 func input(ev: InputEvent) -> void:
-	var p := get_local_mouse_position()
+	var p := Ui.mouse(self)
 	if ev is InputEventKey and ev.pressed:
 		_key(ev)
 	elif ev is InputEventMouseMotion:
@@ -414,7 +414,7 @@ func _draw() -> void:
 		Ui.text(self, Ui.sans_b(), MAP.get_center().x, MAP.position.y + 72.0, "Das Netz hat sich geaendert: alle Talentpunkte sind zurueck", 18, NEW_COL, 1, 0.7)
 
 func _button(r: Rect2, label: String, id: String, on: bool = false, active: bool = true) -> void:
-	var over := r.has_point(get_local_mouse_position()) and active
+	var over := r.has_point(Ui.mouse(self)) and active
 	var fill := Color(0.16, 0.12, 0.07, 0.95) if over else (Color(0.1, 0.13, 0.2, 0.95) if on else Color(0.06, 0.05, 0.06, 0.95))
 	draw_rect(r, fill)
 	draw_rect(r, (PLAN_COL if on else (Ui.GOLD_HI if over else Ui.GOLD_LO)) if active else Color(Ui.GOLD_LO, 0.4), false, 2.0)
@@ -808,7 +808,7 @@ func _tip_node(ci: Control, n: Dictionary) -> void:
 			rows.append([Ui.sans_b(), 16, ("Klick: lernen (1 Talentpunkt)" if cost == 1 else "Klick: den Weg lernen (%d Talentpunkte)" % cost), Ui.UP])
 		else:
 			rows.append([Ui.sans_b(), 16, "Der Weg kostet %d %s, frei sind %d  -  Shift+Klick: planen" % [cost, unit, free], NOTE_BAD])
-	_card(ci, rows, to_screen(npos(n)) if force_hover != "" else get_local_mouse_position())
+	_card(ci, rows, to_screen(npos(n)) if force_hover != "" else Ui.mouse(self))
 
 ## What an element version does on a stage, for the stone under the pointer (weapon_element_text and the discharges).
 func version_text(group: String, el: int) -> Array:
@@ -866,4 +866,4 @@ func _tip_stage(ci: Control, i: int) -> void:
 	else:
 		var why := T.stage_reason(sim, i)
 		rows.append([Ui.sans_b(), 16, "Klick: lernen" if why == "" else why, Ui.UP if why == "" else NOTE_BAD])
-	_card(ci, rows, get_local_mouse_position())
+	_card(ci, rows, Ui.mouse(self))

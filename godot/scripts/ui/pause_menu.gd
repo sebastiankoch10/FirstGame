@@ -411,7 +411,7 @@ func _bar() -> void:
 	draw_rect(Rect2(0, BAR_H - 1.0, W, 1.0), Color(1, 1, 1, 0.08))
 	draw_rect(Rect2(32, 30, 24, 3), Ui.ACCENT)
 	Ui.text(self, Ui.serif_b(), 30, 54, "PAUSE", 24, Ui.TEXT, 0, 0.6)
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	var T := tabs()
 	for i in T.size():
 		var r := tab_rect(i)
@@ -439,7 +439,7 @@ func _keycap(cx: float, cy: float, k: String) -> void:
 	Ui.text(self, Ui.serif_b(), cx, cy + 1, k, 17, Ui.TEXT, 1, 0.0)   # the Q of the sans faces reads like a 0
 
 func _button(r: Rect2, label: String, id: String, strong: bool = false) -> void:
-	var over := r.has_point(get_local_mouse_position())
+	var over := r.has_point(Ui.mouse(self))
 	if over and hover != id:
 		hover = id
 		audio.play("ui_hover", 0.4)
@@ -514,7 +514,7 @@ func _status() -> void:
 	var M := status_meter()
 	var info := "Monster besiegt %s   |   Auto-Hits %s   |   Erlittene Treffer %s" % [number(sim.kills), number(sim.weapon_hits), number(sim.hits_taken)]
 	Ui.text(self, Ui.sans(), x0 + w, M.position.y + DamageMeter.TAB_H * 0.5, info, 17, Ui.MUTED, 2, 0.4)
-	var yy := DamageMeter.menu_draw(self, sim, M, DamageMeter.mode, get_local_mouse_position(), _icons)
+	var yy := DamageMeter.menu_draw(self, sim, M, DamageMeter.mode, Ui.mouse(self), _icons)
 	yy = maxf(yy, M.end.y) + 18.0
 	_ribbon(x0, yy, w, "Optionale Ziele")
 	yy += 62.0
@@ -542,7 +542,7 @@ func _buffs() -> void:
 		return
 	var B := buff_area()
 	_ribbon(B.position.x, B.position.y, B.size.x, "Wirkt auf dich")
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	var hit: Array = []
 	for e in S:
 		var r: Rect2 = e[1]
@@ -567,7 +567,7 @@ func _spells() -> void:
 	var na := AbilityData.slots(true)
 	for g in 2:
 		_ribbon(L.position.x + 14, AREA.position.y + 18.0 + g * (na * ROW_H + 74.0), L.size.x - 28, "Aktive Zauber" if g == 0 else "Passive Zauber")
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for k in rows.size():
 		var r := spell_row_rect(k)
 		var f: Form = rows[k]["f"]
@@ -705,7 +705,7 @@ func _element_window(R: Rect2) -> void:
 	_ribbon(R.position.x + 22, R.position.y + 18, R.size.x - 44, "Elemente und Reaktionen")
 	var E := element_geo()
 	var O := owned()
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	var hot := line_at(E, O, mouse) if R.has_point(mouse) else []
 	var x := R.position.x + 26.0
 	var tw := R.size.x - 52.0
@@ -824,7 +824,7 @@ func _options() -> void:
 	var c0 := cheat_rect(0)
 	_ribbon(r0.position.x, AREA.position.y + 26, minf(420.0, r0.size.x), "Einstellungen")
 	_ribbon(c0.position.x, AREA.position.y + 26, minf(420.0, c0.size.x), "Testhilfen")
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	var rows := Settings.rows()
 	for i in rows.size():
 		_option_row(option_rect(i), rows[i][0], rows[i][1], false, mouse)
@@ -1032,7 +1032,7 @@ func _review() -> void:
 	y += 14.0
 	_ribbon(x - 4, y, minf(420.0, w), "Worauf achten")
 	_para(x, y + 46, String(review.get("goal", "")), w, 19, Ui.TEXT)
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	var rows := review_rows()
 	for i in rows.size():
 		_review_row(review_rect(i), rows[i], i == review_sel, mouse)
@@ -1095,7 +1095,7 @@ func _verdict_dialog(ci: Control) -> void:
 	var q := "Was war gut? Wunsch dazu, z. B. \"genau so, nur etwas schneller\" (freiwillig)." if good \
 		else "Soll es komplett weg oder anders umgesetzt werden? Was genau? (Tab oder Klick waehlt)"
 	ci.draw_multiline_string(Ui.sans(), Vector2(r.position.x + 24, r.position.y + 90 + Ui.sans().get_ascent(18)), q, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 48, 18, -1, Ui.TEXT2)
-	var mouse := ci.get_local_mouse_position()
+	var mouse := Ui.mouse(ci)
 	if not good:
 		for k in ["remove", "change"]:
 			var b: Rect2 = g[k]

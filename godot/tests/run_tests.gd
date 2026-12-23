@@ -186,6 +186,7 @@ func _init() -> void:
 		suite("room")
 		suite("review")
 		suite("music")
+		suite("pad")
 		suite("load")
 		suite("rules")
 		AbilityData.bare = false

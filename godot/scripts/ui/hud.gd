@@ -630,7 +630,7 @@ static func _orb(ci: CanvasItem, el: int, c: Vector2, full: bool, f: float, held
 func _orb_tip() -> void:
 	if sim.paused():
 		return
-	var el := orb_at(get_local_mouse_position())
+	var el := orb_at(Ui.mouse(self))
 	if el < 0:
 		return
 	var n: int = sim.elements.count(el)

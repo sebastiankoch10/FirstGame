@@ -85,7 +85,7 @@ func _process(dt: float) -> void:
 		note_t = 3.0
 	note_t = maxf(0.0, note_t - dt)
 	scroll = clampi(scroll, 0, _max_scroll())
-	hover = force_hover if force_hover >= 0 else _hit(get_local_mouse_position())
+	hover = force_hover if force_hover >= 0 else _hit(Ui.mouse(self))
 	queue_redraw()
 	for l in [icons, top, held]:
 		l.queue_redraw()
@@ -147,7 +147,7 @@ func _drop_ok(h: int) -> bool:
 # ---------------------------------------------------------------- input (equipment_input)
 
 func input(ev: InputEvent) -> void:
-	var p := get_local_mouse_position()
+	var p := Ui.mouse(self)
 	var h := _hit(p)
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var key: int = ev.physical_keycode
@@ -230,7 +230,7 @@ func _draw() -> void:
 	_eq_card()
 	_bag_card()
 	var r := _close_rect()
-	var over := r.has_point(get_local_mouse_position())
+	var over := r.has_point(Ui.mouse(self))
 	draw_rect(r, Color(0.16, 0.12, 0.07, 0.95) if over else Color(0.06, 0.05, 0.06, 0.95))
 	draw_rect(r, Ui.GOLD_HI if over else Ui.GOLD_LO, false, 2.0)
 	Ui.text(self, Ui.serif_b(), r.get_center().x, r.get_center().y, "SCHLIESSEN", 20, Ui.GOLD_HI if over else Ui.TEXT2, 1, 0.8)
@@ -383,7 +383,7 @@ func _draw_top(ci: CanvasItem) -> void:
 		if shift and cur == null:
 			L[L.size() - 1] = ["Kein Gegenstand in diesem Platz angelegt", HINT, 14]
 	L.append(["Ziehen oder Klick: anlegen  |  Rechtsklick: wegwerfen" if hover >= 100 else "Ziehen oder Klick: in den Rucksack  |  Rechtsklick: ablegen", HINT, 14])
-	var m := get_local_mouse_position()
+	var m := Ui.mouse(self)
 	if force_hover >= 0:
 		m = (slot_rect(hover) if hover < 100 else bag_rect(hover - 100)[0] as Rect2).get_center()
 	var w := _tip_w(L)
@@ -426,7 +426,7 @@ func _tip(ci: CanvasItem, L: Array, x: float, y: float, w: float, col: Color) ->
 func _draw_held(ci: CanvasItem) -> void:
 	if not drag.get("moved", false):
 		return
-	var m := get_local_mouse_position()
+	var m := Ui.mouse(self)
 	var col: Color = Gear.RARITY_COL[int(drag["item"]["rarity"])]
 	ci.draw_rect(Rect2(m - Vector2(28, 28), Vector2(56, 56)), Color(0.03, 0.035, 0.06, 0.8))
 	ci.draw_rect(Rect2(m - Vector2(28, 28), Vector2(56, 56)), col, false, 2.0)

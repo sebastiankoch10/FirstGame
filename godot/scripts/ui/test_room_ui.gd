@@ -55,7 +55,7 @@ func setup(s: Sim, sc: Screens, camera: Camera3D, sfx: Sfx) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _mouse() -> Vector2:
-	return force_mouse if force_mouse != Vector2.INF else get_local_mouse_position()
+	return force_mouse if force_mouse != Vector2.INF else Ui.mouse(self)
 
 func _process(dt: float) -> void:
 	time += dt

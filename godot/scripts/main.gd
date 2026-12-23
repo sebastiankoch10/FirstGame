@@ -56,6 +56,7 @@ extends Node3D
 
 const REAL_OPTS := ["campaign", "world", "class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
 
+const PAD := preload("res://scripts/ui/pad_input.gd")
 var opt := {}
 var sim: Sim
 var world := WorldView.new()
@@ -297,6 +298,9 @@ func _ready() -> void:
 	screens.dev = not _keep
 	screens.set_review(Review.current)
 	layer.add_child(screens)
+	var pad := PAD.new()      # gamepad: keys and pointer for the run and its windows
+	pad.in_menu = func() -> bool: return screens.open() or screens.paused
+	add_child(pad)
 	if sim.room != null:               # after the screens: its list and its menu get the input first
 		room_ui = TestRoomUi.new()
 		room_ui.setup(sim, screens, rig.cam, audio)

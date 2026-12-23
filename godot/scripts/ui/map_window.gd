@@ -78,7 +78,7 @@ func legend() -> Rect2:
 	return Rect2(LEGEND.position, Vector2(LEGEND.size.x, 351.0 if sim.gen_on else LEGEND.size.y))
 
 func input(ev: InputEvent) -> void:
-	var p := get_local_mouse_position()
+	var p := Ui.mouse(self)
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.physical_keycode in [KEY_TAB, KEY_ESCAPE]:
 			closing = true
@@ -100,7 +100,7 @@ func _draw() -> void:
 	draw_rect(Rect2(FRAME.position + Vector2(36, 24), Vector2(36, 4)), Ui.ACCENT)
 	Ui.text(self, Ui.serif_b(), FRAME.position.x + 36, FRAME.position.y + 50, "WELTKARTE", 33, Ui.TEXT, 0, 0.8)
 	Ui.text(self, Ui.sans(), W * 0.5, FRAME.position.y + 45, "Linksklick: Marker setzen     Rechtsklick: Marker entfernen     der Lauf ruht", 18, Ui.MUTED, 1, 0.6)
-	var over := CLOSE.has_point(get_local_mouse_position())
+	var over := CLOSE.has_point(Ui.mouse(self))
 	draw_rect(CLOSE, Color(0.16, 0.12, 0.07, 0.95) if over else Color(0.06, 0.05, 0.06, 0.95))
 	draw_rect(CLOSE, Ui.GOLD_HI if over else Ui.GOLD_LO, false, 2.0)
 	Ui.text(self, Ui.serif_b(), CLOSE.get_center().x, CLOSE.get_center().y, "TAB / ZURUECK", 19, Ui.GOLD_HI if over else Ui.TEXT2, 1, 0.8)

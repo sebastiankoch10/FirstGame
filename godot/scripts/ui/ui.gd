@@ -70,6 +70,14 @@ static func hud() -> Font:
 static func hud_b() -> Font:
 	return font("AlegreyaSans-Bold")
 
+## Where the pointer of the menus is in a control: the mouse, or the gamepad's own pointer while it is in use.
+static var pad_pointer := Vector2.INF
+
+static func mouse(c: CanvasItem) -> Vector2:
+	if pad_pointer == Vector2.INF:
+		return c.get_local_mouse_position()
+	return c.get_global_transform().affine_inverse() * pad_pointer
+
 static func cond() -> Font:
 	return font("BarlowCondensed-SemiBold")
 

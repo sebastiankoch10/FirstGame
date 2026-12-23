@@ -148,7 +148,7 @@ func _init() -> void:
 ## Where the pointer stands when the menu comes up: it marks an entry only after it moved (setup runs before the menu
 ## is in the tree, where there is no pointer yet).
 func _enter_tree() -> void:
-	_mouse = get_local_mouse_position()
+	_mouse = Ui.mouse(self)
 
 func _process(dt: float) -> void:
 	time += dt
@@ -158,7 +158,7 @@ func _process(dt: float) -> void:
 		splash += dt
 		if built and splash >= SPLASH_MIN + SPLASH_ON:
 			_leave_splash()
-	var mp := get_local_mouse_position()
+	var mp := Ui.mouse(self)
 	if mode == "test" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_test_slide(mp)                    # the start minute follows the pointer while it drags on the slider
 	if mode != "talents" and mp != _mouse:
@@ -516,7 +516,7 @@ func _test() -> void:
 	_head("TESTMODUS", "Nur fuer die Entwicklung: Tests aendern keinen Spielstand.")
 	var list := TestMenu.rows()
 	var rows := _test_rows(list.size())
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for i in list.size():
 		var r: Rect2 = rows[i]
 		var on := i == sel
@@ -644,7 +644,7 @@ func _draw_tabs(ci: Control) -> void:
 	for i in CLASSES.size():
 		var r := _tab_rect(i)
 		var on := i == klass
-		var over := r.has_point(ci.get_local_mouse_position())
+		var over := r.has_point(Ui.mouse(ci))
 		ci.draw_rect(r, Color(0.16, 0.12, 0.07, 0.95) if on or over else Color(0.06, 0.05, 0.06, 0.95))
 		if on:
 			Ui.fade_v(ci, r, Color(Ui.GOLD_HI, 0.22), Color(Ui.GOLD_LO, 0.04))
@@ -788,7 +788,7 @@ func _hints(x: float, list: Array) -> float:
 ## "Esc Zurueck" at the bottom right; a click on it goes back as well.
 func _back_hint() -> void:
 	var r := _back_rect()
-	var over := r.has_point(get_local_mouse_position())
+	var over := r.has_point(Ui.mouse(self))
 	if over:
 		draw_rect(r.grow(4), Color(Ui.GOLD_HI, 0.08))
 	var kr := Rect2(r.position.x, r.get_center().y - 17, 46, 34)
@@ -832,7 +832,7 @@ func _splash() -> void:
 ## A list of the title with a value on the right (title_list_draw): the marked row lit with its amber bar.
 func _list(labels: Array, values: Array) -> void:
 	var rows := _list_rows(labels.size())
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for i in labels.size():
 		var r: Rect2 = rows[i]
 		var on := i == sel
@@ -898,7 +898,7 @@ func _credits() -> void:
 		Ui.text(self, Ui.sans(), fx + cw, y + 21, FONTS[i][1], 19, Ui.MUTED, 2, 0.0)
 	_para(fx, y0 + 66 + FONTS.size() * 40 + 22, "Die Schriften liegen mit ihren Lizenztexten unter assets/fonts und duerfen frei genutzt und weitergegeben werden.", cw)
 	var b := _credits_back_rect()
-	_button(b, "ZURUECK", 1 if b.has_point(get_local_mouse_position()) else 2)
+	_button(b, "ZURUECK", 1 if b.has_point(Ui.mouse(self)) else 2)
 
 func _para(x: float, y: float, s: String, w: float) -> void:
 	for line in TalentWindow.wrap_text(Ui.sans(), s, 17, w):
@@ -915,7 +915,7 @@ func _new_confirm() -> void:
 
 func _slots() -> void:
 	_head("SPIELSTAND WAEHLEN", "Gespeichert wird automatisch.")
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for i in Saves.SLOTS:
 		var r := _slot_rect(i)
 		var info: Dictionary = peeks[i]
@@ -949,7 +949,7 @@ func _slots() -> void:
 
 func _main() -> void:
 	var rows := _main_rows()
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	draw_rect(Rect2(150, 128, 72, 7), Ui.ACCENT)
 	Ui.text(self, Ui.serif_b(), 142, 232, "FIRSTGAME", 120, Ui.TEXT, 0, 0.6)
 	for i in main_list.size():
@@ -988,7 +988,7 @@ func _account_card() -> void:
 
 func _classes() -> void:
 	_head("KLASSE WAEHLEN", "Neues Spiel - zuerst die Klasse, danach das Level.")
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for i in CLASSES.size():
 		var r := _class_rect(i)
 		var on := i == sel
@@ -1015,7 +1015,7 @@ func _figure(k: String, x: float, foot: float) -> void:
 
 func _levels() -> void:
 	_head("LEVEL WAEHLEN", "Drei Akte mit je drei Leveln. Der Endboss eines Levels oeffnet das naechste.")
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for a in 3:
 		var r0 := _level_rect(a * 3)
 		Ui.text(self, Ui.cond_b(), r0.position.x + 2, r0.position.y - 20, "AKT %d" % (a + 1), 17, Ui.MUTED, 0, 0.0)

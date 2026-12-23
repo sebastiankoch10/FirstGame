@@ -18,6 +18,7 @@ const DRIFT := 38.0               # units the camera wanders about its point
 const ASIDE := 190.0              # the camera looks this far left of her: she stands right of the menus
 const BACKDROP := 0               # the level behind the title: the forest, where a new game begins
 
+const PAD := preload("res://scripts/ui/pad_input.gd")
 var opt := {}
 var sim: Sim
 var world: WorldView                 # made in _build: a start with options goes on to the run without them
@@ -53,6 +54,9 @@ func _ready() -> void:
 	menu.resume_run.connect(_resume_run)
 	menu.start_test.connect(_start_test)
 	layer.add_child(menu)
+	var pad := PAD.new()
+	pad.in_menu = func() -> bool: return true
+	add_child(pad)
 	if opt.has("test_set"):               # pictures of the test mode: its values
 		for pr in String(opt["test_set"]).split(","):
 			var kv: PackedStringArray = pr.split(":")

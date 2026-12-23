@@ -341,12 +341,12 @@ func _element_input(ev: InputEvent) -> void:
 				held = full[(full.find(held) + 1) % full.size()]
 				audio.play("ui_click", 0.6)
 	elif ev is InputEventMouseMotion:
-		var k := _slot_at(get_local_mouse_position())
+		var k := _slot_at(Ui.mouse(self))
 		if k >= 0:
 			el_sel = k
 		by_keys = false
 	elif ev is InputEventMouseButton:
-		var p := get_local_mouse_position()
+		var p := Ui.mouse(self)
 		if ev.button_index == MOUSE_BUTTON_RIGHT and ev.pressed:
 			close_element()
 		elif ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
@@ -404,7 +404,7 @@ func _input(ev: InputEvent) -> void:
 			return
 	if mode == "" and not paused and ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		# a click on the minimap is for the map (hud_minimap_step): left sets a mark, right removes the one under it
-		var w := Hud.minimap_at(get_local_mouse_position())
+		var w := Hud.minimap_at(Ui.mouse(self))
 		if w != Vector2.INF:
 			var k := Hud.MAP_LAND.size.x / U.size
 			if ev.button_index == MOUSE_BUTTON_LEFT:
@@ -422,7 +422,7 @@ func _input(ev: InputEvent) -> void:
 	if mode == "" and not paused:
 		# a click on a container with a charge, or E, opens the drag menu
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			var o := Hud.orb_at(get_local_mouse_position())
+			var o := Hud.orb_at(Ui.mouse(self))
 			if o >= 0 and sim.elements.count(o) > 0 and open_element(o, true):
 				get_viewport().set_input_as_handled()
 				return
@@ -465,7 +465,7 @@ func _input(ev: InputEvent) -> void:
 					_press("restart")
 		get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and mode != "":
-		var p := get_local_mouse_position()
+		var p := Ui.mouse(self)
 		for b in buttons:
 			if (b["rect"] as Rect2).has_point(p):
 				if (b["id"] as String).begins_with("card"):
@@ -492,7 +492,7 @@ func end_meter() -> Rect2:
 	return Rect2(R.position.x + 16.0, R.position.y + 52.0, R.size.x - 32.0, R.size.y - 64.0)
 
 func _button(r: Rect2, label: String, id: String, strong: bool = true) -> void:
-	var over := r.has_point(get_local_mouse_position())
+	var over := r.has_point(Ui.mouse(self))
 	if over and hover != id:
 		hover = id
 		audio.play("ui_hover", 0.4)
@@ -545,7 +545,7 @@ func _choice(a: float) -> void:
 	var gap := 36.0
 	var x0 := W * 0.5 - (n * CARD_W + (n - 1) * gap) * 0.5
 	var y0 := 248.0 + (1.0 - a) * 30.0
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for i in n:
 		var r := Rect2(x0 + i * (CARD_W + gap), y0, CARD_W, CARD_H)
 		if r.has_point(mouse) and sel != i:
@@ -567,7 +567,7 @@ func _element_choice(a: float) -> void:
 	var y0 := roundf(H * 0.5 - ch * 0.5) + (1.0 - a) * 30.0
 	Ui.text(self, Ui.serif_b(), W * 0.5, y0 - 84.0, "ELEMENTKUGEL WAEHLEN", 39, Ui.TEXT, 1, 0.9)
 	Ui.text(self, Ui.sans(), W * 0.5, y0 - 45.0, "Die gewaehlte Kugel fuellt das Behaeltnis ihres Elements.", 20, Ui.TEXT2, 1, 0.7)
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	for i in n:
 		var r := Rect2(x0 + i * (cw + gap), y0, cw, ch)
 		if r.has_point(mouse) and sel != i:
@@ -787,7 +787,7 @@ func _end() -> void:
 	Ui.panel(self, MR, Ui.CARD, Ui.GOLD_LO)
 	draw_rect(Rect2(MR.position.x + 16, MR.position.y + 17, 3, 14), Ui.ACCENT)
 	Ui.text(self, Ui.cond_b(), MR.position.x + 30, MR.position.y + 24, "SCHADENSMESSER", 17, Ui.TEXT2, 0, 0.4)
-	DamageMeter.menu_draw(self, sim, end_meter(), DamageMeter.mode, get_local_mouse_position(), pix.items)
+	DamageMeter.menu_draw(self, sim, end_meter(), DamageMeter.mode, Ui.mouse(self), pix.items)
 	# after a won level the next one, if it is open (round_menu_labels, campaign_next_available)
 	var leave_label := "ZUM TITEL" if to_title else "BEENDEN"
 	if next_open():
@@ -884,7 +884,7 @@ func _element() -> void:
 	Ui.panel(self, panel, Color(0.05, 0.06, 0.1, 0.94), Ui.GOLD_LO)
 	Ui.text(self, Ui.cond_b(), first.position.x, panel.position.y + 18, "AKTIV", 14, Ui.ACCENT, 0, 0.5)
 	Ui.text(self, Ui.cond_b(), (rects[na] as Rect2).position.x, panel.position.y + 18, "PASSIV", 14, Ui.ACCENT, 0, 0.5)
-	var mouse := get_local_mouse_position()
+	var mouse := Ui.mouse(self)
 	var q: Rect2 = rects[clampi(el_sel, 0, rects.size() - 1)]
 	var tok := Vector2(q.get_center().x, q.position.y - 14.0 + 2.0 * sin(time * 5.5)) if by_keys and not dragging else mouse
 	# dashes from the container to the element at the pointer
