@@ -49,6 +49,8 @@ static func _size(v: float) -> Vector3:
 	return Vector3(v, v, v)
 
 ## The node `key` of a thing: taken from the shapes once, given back when the thing goes.
+const HEAL_TONES: Array[Color] = [Color(0.02, 0.2, 0.08), Color(0.2, 0.85, 0.42), Color(0.82, 1.0, 0.86)]
+
 func _one(st: Dictionary, key: String, name: String, S: Dictionary, three: Array = []) -> Node3D:
 	var nodes: Dictionary = st["nodes"]
 	if not nodes.has(key):
@@ -109,6 +111,9 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 	var form := kind.get_slice(":", 0)
 	var el := int(kind.get_slice(":", 1))
 	match form:
+		"heilung":
+			if _heal_things(el, S, st, t):
+				return false       # the soft ground light of the field stays beneath
 		"rx":
 			return _reaction_thing(el, S, st, t)
 		"ar":
@@ -232,6 +237,29 @@ func _litter(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 		if el == 0:
 			s *= 0.85 + 0.3 * sin(fx.time * 11.0 + i * 2.0)
 		_put(_one(st, "g%d" % i, name, S), p, b, _size(maxf(0.02, s * k)))
+
+## What the heal passives set down: a spring is a ring of stones with green drops that rise out of it, a seed of light
+## is a star that hovers and waits to be picked up.
+func _heal_things(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
+	var k: float = clampf(t.get("k", 1.0), 0.0, 1.0)
+	if t.get("light", false):
+		var id := float(t.get("id", 0))
+		var p := _at(t["x"], t["y"], 11.0 + sin(fx.time * 3.0 + id) * 3.0)
+		_put(_one(st, "b", "star", S), p, Basis(Vector3.UP, fx.time * 1.8 + id), _size(maxf(0.02, 1.0 * k)))
+		return true
+	if t.get("spring", false):
+		var r: float = t["r"]
+		for i in 11:
+			var a := i * 360.0 / 11.0
+			var p := _at(t["x"] + U.ldx(r * 0.8, a), t["y"] + U.ldy(r * 0.8, a), 2.0)
+			_put(_one(st, "g%d" % i, "rock", S), p, Basis(Vector3.UP, i * 1.9), _size(maxf(0.02, (0.34 + 0.06 * (i % 3)) * k)))
+		if k > 0.3 and _beat(st, "drop", 0.06):
+			var a := randf() * 360.0
+			var rr := r * 0.6 * sqrt(randf())
+			sh.bit("shard", HEAL_TONES, _at(t["x"] + U.ldx(rr, a), t["y"] + U.ldy(rr, a), 3.0), along(Vector3(0, 1, 0)),
+					_size(0.2), 0.7, {"v": Vector3(0, 1.5, 0), "g": 2.6, "keep": true})
+		return true
+	return false
 
 ## Crescents of the element that chase each other round a place.
 func _orbit(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
