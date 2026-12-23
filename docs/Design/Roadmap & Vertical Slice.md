@@ -388,7 +388,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 
 | Nr. | Inhalt | Stand |
 |---|---|---|
-| R13 | Talentfenster auf die Breite der anderen Reiter; Restbefunde zum Aussehen je Boss ([[Bugs & Ideen]] „K81 Godot …“), dazu die Befunde des Bildprüfers vom 23.12. | offen |
+| R13 | Talentfenster auf die Breite der anderen Reiter; Restbefunde zum Aussehen je Boss ([[Bugs & Ideen]] „K81 Godot …“), dazu die Befunde des Bildprüfers vom 23.12. | fertig 23.12. (Abnahme offen) |
 | R14 | Zahlen aller Bosse gegen die Vorlage vergleichen (nicht nur Drache); Arkanistin: Ursache der Bot-Tode klären und beheben | offen |
 | R15 | Lebende Vorschau einer Elementversion im Talentfenster | offen |
 | R16 | Eigene Figuren für die drei Minibosse | offen |

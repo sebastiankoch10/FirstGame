@@ -1264,7 +1264,7 @@ func _earth(z: Dictionary, el: int, heat: float, lit_up: bool = true, banded: bo
 			c = (R[2] as Color).lerp(R[1], 0.25 + 0.5 * s)
 			var band: Color = (R[1] as Color) * 0.95
 			bed.flat(_ground(px, py, 1.0), 52.0 / U.UNITS_PER_M, 52.0 / U.UNITS_PER_M, 0.0, Color(band.r, band.g, band.b, 0.7 * f))
-		dust.up(_ground(px, py), (44.0 + 24.0 * s) / U.UNITS_PER_M, (40.0 + 46.0 * s) * f * U.K_UP / U.UNITS_PER_M,
+		dust.up(_ground(px, py), (44.0 + 24.0 * s) / U.UNITS_PER_M, (40.0 + 46.0 * s) * f * (0.4 if el == SILK else 1.0) * U.K_UP / U.UNITS_PER_M,
 			_veil(px, py, Color(c.r, c.g, c.b, (0.75 if lit_up else 0.95) * f)), (s - 0.5) * 0.5, s, 0.35)
 		if k % 2 == 0 and lit_up:
 			var lit: Color = (R[1] as Color) * (1.2 + 1.0 * fade)
