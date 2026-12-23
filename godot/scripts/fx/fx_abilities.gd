@@ -49,6 +49,7 @@ var aura_pulse := 0.0
 var crackle: GPUParticles3D
 var crystals := MultiMeshInstance3D.new()
 var _steam_t: Array = []          # when the wisps of steam now alive were breathed out
+var worn := {}                   # state of what she carries round her (aura, thorns, loaded blades)
 var bodies := FxBodies.new()      # the shapes of the abilities (K83)
 
 func setup(kit: Fx) -> void:
@@ -80,7 +81,7 @@ func setup(kit: Fx) -> void:
 		"color_ramp": FxKit.ramp([[0.0, Color(fire[1], 1.0)], [0.4, Color(fire[2], 0.9)], [1.0, Color(fire[3], 0.0)]])}, -1.0)
 	moth_wake = fx.take("moth_wake")
 	# Glutodem: flames that leave the hand in a cone along the emitter's x axis and swell as they slow
-	fx.kind("breath", 6, 40, 0.45, fx.quad(Vector2(0.75, 0.75), "fx_add", "soft", {"intensity": 3.2}), ZB, {
+	fx.kind("breath", 6, 40, 0.45, fx.quad(Vector2(0.42, 0.42), "fx_add", "soft", {"intensity": 1.8}), ZB, {
 		"direction": Vector3(1, 0, 0), "spread": 22.0, "flatness": 0.7, "initial_velocity_min": 14.0, "initial_velocity_max": 20.0,
 		"damping_min": 12.0, "damping_max": 16.0, "gravity": Vector3(0, 1.0, 0), "scale_min": 0.6, "scale_max": 1.1,
 		"scale_curve": FxKit.curve([[0.0, 0.3], [0.35, 1.0], [1.0, 1.8]]),
@@ -760,7 +761,13 @@ func _breath(e: Dictionary, S: Dictionary) -> void:
 	var dir: float = e["dir"]
 	var cone: float = e["len"]
 	var hand := _at(x + U.ldx(10.0, dir), y + U.ldy(10.0, dir), HAND_H - 6.0)
-	fx.burst("breath", hand, 1.0, dir)
+	fx.burst("breath", hand, 0.4, dir)         # embers only: the fire itself is tongues of flame that leave her hand
+	for i in 11:
+		var a := dir + randf_range(-0.9, 0.9) * float(e["half"])
+		var way := FxBodies.yaw(a) * Vector3.RIGHT
+		bodies.sh.bit("tongue", FxShapes.tones(S), hand + way * 0.2, FxBodies.along(way), Vector3.ONE * randf_range(0.7, 1.15),
+			0.36, {"v": way * (cone / U.UNITS_PER_M) * randf_range(1.8, 2.8) + Vector3(0, randf_range(0.0, 0.5), 0), "out": 0.2,
+			"delay": i * 0.012, "swell": 1.6})
 	fx.glow(hand, S["hot"], 4.0, 0.2, 0.45, 0.12)
 	var mx := x + U.ldx(cone * 0.5, dir)
 	var my := y + U.ldy(cone * 0.5, dir)
@@ -1008,6 +1015,7 @@ func frame(dt: float) -> void:
 	_moth(dt)
 	_shell()
 	_aura()
+	_worn()
 	_frozen()
 
 ## What the abilities hold in the world (Form.things): a shot in flight is a small white-hot head with a light that
@@ -1177,7 +1185,7 @@ func _field(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 	var l: OmniLight3D = b["light"]
 	l.visible = true
 	l.position = _at(x, y, 10.0)
-	l.light_energy = 1.4 * k
+	l.light_energy = 0.8 * k
 	l.omni_range = maxf(1.5, m * 1.4)
 	var g: MeshInstance3D = b["glow"]
 	g.visible = t.get("core", false)
@@ -1637,7 +1645,31 @@ func _aura() -> void:
 	var c: Color = S["body"]
 	aura.set_instance_shader_parameter("tint", Color(c.r, c.g, c.b, 1.0))
 	var pu := maxf(aura_pulse, f.pulse) / 0.25
-	aura.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, 0.07 + 0.3 * clampf(pu, 0.0, 1.4)))
+	aura.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, 0.14 + 0.3 * clampf(pu, 0.0, 1.4)))
+
+## What the passives keep round her, told by shapes: the pieces that circle at the rim of the aura, the thorns of the
+## Dornenwall, the blades and souls that Vergeltung and Seelenpfand have gathered.
+func _worn() -> void:
+	var mine: bool = fx.mine()
+	var f = sim.abilities.of_form("aura")
+	_keep("aura", mine and f != null and f.radius > 0.0, func(st: Dictionary) -> void:
+		bodies.aura_rim(f.el, look(f.el), st, sim.hero.x, sim.hero.y, f.radius, clampf(maxf(aura_pulse, f.pulse) / 0.25, 0.0, 1.4)))
+	var w = sim.abilities.of_form("wall")
+	var n := 0
+	if w != null:
+		n = 7 if w.el == 4 else (w.blades if w.el == -1 else (w.souls if w.el == 6 else 0))
+	_keep("wall", mine and n > 0, func(st: Dictionary) -> void:
+		bodies.wall_worn(w.el, look(w.el), st, sim.hero.x, sim.hero.y, n))
+
+func _keep(key: String, on: bool, draw: Callable) -> void:
+	if not on:
+		if worn.has(key):
+			bodies.release(worn[key])
+			worn.erase(key)
+		return
+	if not worn.has(key):
+		worn[key] = bodies.new_state()
+	draw.call(worn[key])
 
 ## Frozen enemies stand in ice: splinters grow at their feet when the frost takes them and sink when it lets go.
 func _frozen() -> void:

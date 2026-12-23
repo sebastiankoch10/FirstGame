@@ -165,6 +165,9 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 	if form == "geschoss" and el == 0 and lk == "field":
 		_flames(S, st, t)
 		return false
+	if lk == "field" and form != "flaeche" and t.has("r"):
+		_litter(el, S, st, t)      # pieces of the element lie on the ground: a field is told by shape, not by light
+		return false
 	if form == "strahl" and el == 3 and lk == "shot":   # Schnittwind: a broad blade of wind that races along
 		var p := _at(t["x"], t["y"], t.get("h", 14.0))
 		var b := yaw(t["aim"])
@@ -187,6 +190,48 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 		_put(_one(st, "b", name, S), p, turn, _size(clampf(s, 0.3, 1.8) * 0.5))
 		return true
 	return false
+
+## The pieces of the element that walk the rim of her aura; a strike lifts them.
+func aura_rim(el: int, S: Dictionary, st: Dictionary, x: float, y: float, r: float, pulse: float) -> void:
+	var name: String = {-1: "sword", 0: "tongue", 1: "crystal", 2: "zig", 3: "crescent", 4: "rock", 5: "star", 6: "claw"}.get(el, "shard")
+	var rm := r / U.UNITS_PER_M
+	var n := clampi(int(rm * 4.0), 7, 18)
+	for i in n:
+		var a: float = fx.time * 0.9 + i * TAU / n
+		var p := _at(x, y, 3.0) + Vector3(cos(a) * rm, pulse * 0.14, sin(a) * rm)
+		var b := Basis(Vector3.UP, -a - PI * 0.5)
+		if el == 0:
+			b = along(Vector3(0, 1, 0))
+		_put(_one(st, "r%d" % i, name, S), p, b, _size((0.85 if el == -1 else 0.5) * (1.0 + 0.35 * pulse)))
+	_hide(st, "r", n)
+
+## Thorns round her feet (Dornenwall), or what the touches have loaded: blades and souls that circle her.
+func wall_worn(el: int, S: Dictionary, st: Dictionary, x: float, y: float, n: int) -> void:
+	for i in n:
+		var thorn := el == 4
+		var a: float = (0.0 if thorn else fx.time * 2.2) + i * TAU / n
+		var rm := 0.62 if thorn else 0.75
+		var p := _at(x, y, 2.0 if thorn else 34.0) + Vector3(cos(a) * rm, 0.0, sin(a) * rm)
+		var name := "spike" if thorn else ("sword" if el == -1 else "ghost")
+		var b := Basis(Vector3.UP, -a) * Basis(Vector3.BACK, -0.5) if thorn else (Basis(Vector3.BACK, -PI * 0.5) if el == -1 else Basis(Vector3.UP, -a))
+		_put(_one(st, "w%d" % i, name, S), p, b, _size(0.45 if thorn else (0.7 if el == -1 else 0.55)))
+	_hide(st, "w", n)
+
+func _litter(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> void:
+	var name: String = {-1: "spike", 0: "tongue", 1: "crystal", 2: "zig", 3: "crescent", 4: "rock", 5: "star", 6: "claw"}.get(el, "shard")
+	var r: float = t["r"]
+	var k: float = clampf(t.get("k", 1.0), 0.0, 1.0)
+	var n := clampi(int(r / 11.0), 4, 14)
+	var seed_i := int(t.get("id", 0))
+	for i in n:
+		var a := i * 137.5 + seed_i * 41.0
+		var rr := r * sqrt((i + 0.5) / n) * 0.9
+		var p := _at(t["x"] + U.ldx(rr, a), t["y"] + U.ldy(rr, a), 2.0)
+		var b := along(Vector3(0, 1, 0)) if el == 0 else Basis(Vector3.UP, i * 1.9 + seed_i)
+		var s := 0.34 + 0.1 * float((i * 3 + seed_i) % 3)
+		if el == 0:
+			s *= 0.85 + 0.3 * sin(fx.time * 11.0 + i * 2.0)
+		_put(_one(st, "g%d" % i, name, S), p, b, _size(maxf(0.02, s * k)))
 
 ## Crescents of the element that chase each other round a place.
 func _orbit(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
@@ -520,10 +565,18 @@ func _fuse(S: Dictionary, st: Dictionary, t: Dictionary, P: Array, h: float) -> 
 			var q := a.lerp(b, u) + side * w
 			var burnt := i < burning
 			pts.append(_at(q.x, q.y, 3.0 + absf(sin(u * 17.0 + i)) * 2.0))
-			rad.append((0.022 if burnt else 0.05) * (1.0 if j % 3 else 1.3))
+			rad.append((0.035 if burnt else 0.08) * (1.0 if j % 3 else 1.3))
 			tone.append(0.08 if burnt else 0.55)
 			glow.append(0.9 if burnt and i == burning - 1 and u > 0.6 else 0.0)
 	FxShapes.tube(rope.mesh, pts, rad, tone, glow, 4)
+	var n := 0          # small flames stand on the burnt cord, so it reads as a fuse and not as a line
+	for i in range(3, pts.size(), 5):
+		if glow[i] <= 0.0 and tone[i] > 0.2:
+			continue
+		var beat := 0.7 + 0.3 * sin(fx.time * 11.0 + i)
+		_put(_one(st, "l%d" % n, "tongue", S), pts[i] + Vector3(0, 0.05, 0), along(Vector3(sin(fx.time * 8.0 + i) * 0.4, 1, 0)), _size(0.55 * beat))
+		n += 1
+	_hide(st, "l", n)
 
 ## A wall of the cold bridge: a wave that tips over between two enemies (drawn on a very wide arc, so it runs straight).
 func _bridge(st: Dictionary, key: String, S: Dictionary, a: Vector2, b: Vector2, k: float, i: int) -> void:
