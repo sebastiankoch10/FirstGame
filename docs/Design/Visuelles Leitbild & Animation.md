@@ -284,9 +284,8 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 
 **Entschieden:** Alle Monster, Gegner, Bosse und Charaktere bleiben für immer 2D. Kein 3D-Modell, das zu 2D-Bildern gerendert wird, auch nicht beim Sumpfbehemoth. Ersetzt Claudes Weg „Figur als Blender-Modell“ (21.–23.12.).
 
-**Entwurf, wartet auf das OK des Nutzers** (aus seinen Aussagen vom 23.12. zusammengestellt):
-1. Alle Figuren sehen gleich aus und folgen dieser einen Regel.
-2. Maßstab ist die Machart der gemalten Skelette (Pixeldichte, Ränder, Zeichenweise), nicht das Skelett als Wesen.
+**Bestätigt (Nutzer 23.12.):**
+2. Maßstab ist die Machart der gemalten Skelette, nicht das Skelett als Wesen.
 3. Keine groben Pixel.
 4. Neue Gegner: zuerst Vorschläge als Konzepttafel (Bild, nicht Text), der Nutzer wählt, dann wird gestaltet.
 5. Über das Aussehen entscheidet der Nutzer; nichts wird ohne ihn gewählt.
@@ -294,25 +293,33 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 7. Reihenfolge: zuerst neue Gegner, dann den Bestand anpassen.
 8. Bilder und Videos zum Ansehen kommen direkt in den Chat.
 
-Punkt 4 und 5 würden für Figuren das „angehalten wird nicht mehr“ vom 21.12. aufheben.
+Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht mehr“ vom 21.12. auf.
 
-**Messwerte vom Skelett (Vorschlag von Claude, nicht bestätigt).** Sie übersetzen Punkt 2 in Zahlen; nach dem OK gelten die Zahlen:
+**Punkt 1: Was bei jeder Figur gleich ist (Entwurf, wartet auf OK).** An den drei Skeletten abgelesen und gemessen; „alle sehen gleich aus“ war dem Nutzer zu ungenau.
 
-| Punkt | Wert |
+| Merkmal | Bei jeder Figur |
 |---|---|
-| Pixeldichte | 1 Bildpunkt der Figur = 1 Bildschirmpunkt bei 1080p, nie skaliert |
-| Höhe | Späher 150, Krieger 185, Wache 220 px |
-| Umriss | dunkelbraun statt schwarz, läuft über 3–5 px weich aus |
-| Farben | gedeckte Erdtöne, hunderte Abstufungen, keine flachen Farbflächen |
-| Licht | von oben links |
-| Blick | schräg von oben, 8 Richtungen |
-| Bewegungen | Stehen, Laufen, Angriff, Treffer, Tod |
+| Pixelgröße | 1 Bildpunkt der Figur = 1 Bildschirmpunkt bei 1080p, nie vergrößert oder verkleinert |
+| Linie außen | dunkelbraun, 2 px, rund um die ganze Figur; der äußerste Rand läuft leicht weich aus |
+| Linien innen | dunkel, 2 px, zwischen allen Teilen (Glieder, Gürtel, Knochen, Stoff) |
+| Licht und Schatten | gemalt, helle und dunkle Stellen klar getrennt, starker Kontrast; keine weichen Verläufe wie bei einem 3D-Bild |
+| Lichtrichtung | von oben links |
+| Farben | gedeckt (Sättigung 35–45 %), kein Weiß (hellste Stellen bis etwa 190 von 255); leuchten dürfen nur Augen, Magie und Feuer |
+| Blickwinkel | schräg von oben, 52° wie die Spielkamera |
+| Ansichten und Bewegungen | 8 Richtungen; Stehen, Laufen, Angriff, Treffer, Tod |
+
+Verschieden sein dürfen Gestalt, Wesen, Ausrüstung, Farbton und Größe (Skelette: 150–220 px). Eine größere Figur hat mehr Bildpunkte, sie wird nicht hochskaliert.
+
+Vor dem Einbau sieht der Nutzer jede neue Figur neben dem Skelettkrieger in Spielgröße.
+
+**Entschieden (Nutzer 23.12.):**
+- Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.
+- Samurai und Laubpavian passen nicht und werden nach den neuen Gegnern neu gemalt. Auch die Samurai-Stile Arcade und Diorama (Codex 22.12.) passen nicht: gerenderte 3D-Modelle, Arcade zudem mit groben Pixeln.
 
 **Offen, nur der Nutzer entscheidet:**
 - **Wer malt?** Claude kann diese Machart nicht malen. Nötig ist ein Bildgenerator, etwa Codex; dafür müsste „in Godot kein Codex“ (20.12.) für Figuren fallen.
 - **Vorhandene 3D-Figuren** (Sumpfbehemoth, Zwillingshexen, beide Wächter, Hydra): bleiben bis zum gemalten Ersatz oder sofort zurück auf die groben 2D-Bilder? Von der Hydra gibt es kein 2D-Bild.
-- **2D, aber abweichend:** Samurai (grobe Pixel), Laubpavian (kleiner, heller, ohne dunklen Rand). Die gemalten Bosse sind noch nicht gegen die Werte geprüft.
-- **Welt und Fähigkeiten:** bisher 3D erlaubt; die 2D-Regel ist nur für Figuren verstanden.
+- Die gemalten Bosse sind noch nicht gegen die Werte aus Punkt 1 geprüft.
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 

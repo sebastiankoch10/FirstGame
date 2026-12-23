@@ -4,6 +4,8 @@ updated: 2026-12-23
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-23 · 2D nur für Figuren; Samurai und Pavian neu (Nutzer):** Welt und Fähigkeiten bleiben 3D. Samurai und Laubpavian werden nach den neuen Gegnern neu gemalt; das ersetzt Claudes R19-Wahl „Heute bleibt“.
+- **2026-12-23 · Grundregel Figuren, Punkte 2–8 (Nutzer):** bestätigt (Maßstab Skelett-Machart, keine groben Pixel, Vorschläge vor Gestaltung, der Nutzer entscheidet das Aussehen, messbare Vorgaben, neue Gegner zuerst, Bilder in den Chat). Für das Aussehen von Figuren ersetzt das „angehalten wird nicht mehr“ (21.12.). Punkt 1 (was gleich ist) wartet auf das OK. [[Visuelles Leitbild & Animation]] 4.7.
 - **2026-12-23 · Figuren bleiben für immer 2D (Nutzer):** Alle Monster, Gegner, Bosse und Charaktere; kein 3D-Modell, das zu 2D gerendert wird. Grund: gemischte Verfahren sahen uneinheitlich aus, Claude hatte den Weg ohne Rückfrage gewählt. Die gemeinsame Grundregel liegt als Entwurf in [[Visuelles Leitbild & Animation]] 4.7.
 - **2026-12-23 (Claude, Nutzer „alles ausarbeiten“, R19):** Der heutige Samurai bleibt Standard; Arcade und Diorama bleiben in den Einstellungen umschaltbar. Grund: beide haben grosse Koepfe und passen weder zu den Skeletten noch zur Welt (Standbilder der drei Abnahmefilme). Eine neue Zeichnung wird nicht gebaut. Der Nutzer kann das kippen.
 - **2026-12-23 (Claude, Nutzer „alles ausarbeiten“, R17):** In den Waldstufen ab Level 5 erscheinen in Godot wieder Waldfee, Waldschlange und Irrwisch (selten gross), mit Bildern und Zahlen der Vorlage. Ersetzt fuer diese Level „nichts sonst ist ein normaler Gegner“ (21.12.) und die Entscheidung vom selben Tag, die Horde bleibe bei drei. Gewaehlt statt neuer Figuren, weil sie vorhanden sind.
