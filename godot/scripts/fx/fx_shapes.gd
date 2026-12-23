@@ -515,6 +515,14 @@ func _make(name: String) -> Mesh:
 				var d := Vector3(cos(a) * sqrt(1.0 - up * up) * 0.9 - 0.22, up, sin(a) * sqrt(1.0 - up * up)).normalized()
 				var p := Vector3(0, 0.22, 0) + d * Vector3(0.31, 0.2, 0.26)
 				_cone(p, p + d * 0.2, 0.04, 0.9, 4, 0.2)
+		"ghost":               # a hooded figure without feet: it looks along +X
+			_cone(Vector3(0, 0.34, 0), Vector3(-0.16, -0.36, 0), 0.24, 0.4, 7, 0.1)
+			_lump(Vector3(0, 0.36, 0), Vector3(0.19, 0.2, 0.19), 0.06, 0.55, 111, 5, 9)
+			for s in [-1.0, 1.0]:
+				_lump(Vector3(0.17, 0.38, 0.07 * s), Vector3(0.032, 0.04, 0.032), 0.0, 1.0, 112, 3, 4, 1.0)
+				_limb(Vector3(0.02, 0.2, 0.17 * s), Vector3(0.3, 0.14, 0.2 * s), 0.055, 0.02, 0.5)
+		"orb":                 # a closed ball, rough as a dead star
+			_lump(Vector3.ZERO, Vector3(0.5, 0.5, 0.5), 0.05, 0.2, 113, 8, 12)
 		"knot":                # the head of a fuse, a burr of embers
 			_lump(Vector3.ZERO, Vector3(0.3, 0.3, 0.3), 0.3, 0.7, 101, 4, 7, 0.8)
 			for i in 6:

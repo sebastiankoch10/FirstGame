@@ -1022,10 +1022,10 @@ func _things() -> void:
 				_show(seen, "%d:%d" % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
 		# what the reactions leave: each picture carries the element of its matter
 		for t in sim.reactions.pictures(sim):
-			_show(seen, "rx:%d" % t["id"], look(t["el"]), t)
+			_show(seen, "rx:%d" % t["id"], look(t["el"]), t, "rx:%d" % t["el"])
 		# the bolts and falling stars of the Arkanistin's staff, in steel (her spells have no element yet)
 		for t in sim.arcane.pictures():
-			_show(seen, "ar:%d" % t["id"], look(-1), t)
+			_show(seen, "ar:%d" % t["id"], look(-1), t, "ar:-1")
 	for id in shots.keys():
 		if not seen.has(id):
 			var b: Dictionary = shots[id]

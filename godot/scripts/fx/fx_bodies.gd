@@ -109,6 +109,10 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 	var form := kind.get_slice(":", 0)
 	var el := int(kind.get_slice(":", 1))
 	match form:
+		"rx":
+			return _reaction_thing(el, S, st, t)
+		"ar":
+			return _arcane_thing(S, st, t)
 		"geschoss":
 			if _geschoss(el, S, st, t, lk):
 				return true
@@ -978,6 +982,157 @@ func _schritt(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String)
 		_put(_one(st, "b", "boulder", S), p, Basis(Vector3(1, 0, 0.3).normalized(), (p.x + p.z) * 3.0), _size(r * 2.4))
 		return true
 	return false
+
+# ---------------------------------------------------------------- what reactions leave, and the staff's shots
+
+const GHOST := [Color(0.05, 0.0, 0.1), Color(0.34, 0.18, 0.56), Color(0.86, 0.72, 1.0)]
+const NIGHT := [Color(0.0, 0.0, 0.01), Color(0.05, 0.01, 0.1), Color(0.62, 0.34, 0.95)]
+const ROCKS := [Color(0.06, 0.04, 0.02), Color(0.27, 0.19, 0.11), Color(0.55, 0.42, 0.24)]
+const LAVA := [Color(0.04, 0.015, 0.01), Color(0.16, 0.06, 0.04), Color(1.0, 0.45, 0.08)]
+
+## A cloud of soft puffs under one key: n of them round `at`, turning, `rad` metres wide.
+func _billow(st: Dictionary, key: String, at: Vector3, n: int, rad: float, size: float, col: Color, turn: float) -> void:
+	for i in n:
+		var a := turn + i * TAU / n * 1.618 * 2.0
+		var out := rad * sqrt((i + 0.5) / n)
+		var m := _own(st, key + str(i), func(): return sh.puff(fx.tex["puff"], col))
+		m.position = at + Vector3(cos(a) * out, 0.12 * sin(fx.time * 1.7 + i * 2.0), sin(a) * out * 0.8)
+		m.scale = _size(size * (0.75 + 0.25 * sin(i * 2.7 + fx.time)))
+
+## Each reaction leaves a thing that is seen for what it is. True: the shared picture of light is not shown.
+func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
+	var what: String = t.get("rx", "")
+	var now: float = fx.time
+	var x: float = t.get("x", 0.0)
+	var y: float = t.get("y", 0.0)
+	var k: float = clampf(float(t.get("k", 1.0)), 0.05, 1.0)
+	var r: float = float(t.get("r", t.get("rr", 30.0))) / U.UNITS_PER_M
+	var id := float(t["id"])
+	match what:
+		"steam":      # a heap of white vapour that rolls
+			_billow(st, "p", _at(x, y, 26.0), 13, r * 0.85, 1.5 * k, Color(0.88, 0.91, 0.95, 0.5), now * 0.5 + id)
+			return true
+		"magma":      # plates of black crust afloat on the glow, flames between them
+			for i in 9:
+				var a := i * 2.4 + id
+				var rr := r * sqrt((i + 0.5) / 9.0) * 0.86
+				var bob := 0.03 * sin(now * 3.0 + i * 1.7)
+				_put(_one(st, "c%d" % i, "rock", S, LAVA), _at(x, y, 1.0) + Vector3(cos(a) * rr, bob, sin(a) * rr), Basis(Vector3.UP, a), Vector3(0.62, 0.24, 0.62) * k)
+			for i in 6:
+				var a := i * 1.9 + 0.7
+				var rr := r * sqrt((i + 0.5) / 6.0) * 0.7
+				var lick := absf(sin(now * 4.0 + i * 2.2))
+				_put(_one(st, "f%d" % i, "tongue", S), _at(x, y, 4.0) + Vector3(cos(a) * rr, lick * 0.16, sin(a) * rr), along(Vector3(0.1, 1, 0.05)), _size((0.3 + 0.55 * lick) * k))
+			return false
+		"spook":      # pale figures rise and circle
+			for i in 5:
+				var a := now * 1.3 + i * TAU / 5.0
+				var up := 0.35 + 0.22 * sin(now * 2.6 + i * 2.0)
+				var p := _at(x, y, 0.0) + Vector3(cos(a) * r * 0.7, up, sin(a) * r * 0.7)
+				_put(_one(st, "c%d" % i, "ghost", S, GHOST), p, along(Vector3(-sin(a), 0, cos(a))), _size(1.65 * k))
+			return false
+		"grave":      # slabs of earth close over the ground like jaws
+			var shut := clampf(float(t.get("k", 1.0)), 0.0, 1.0)
+			for i in 10:
+				var a := i * TAU / 10.0
+				var rr := r * (0.35 + 0.6 * shut)
+				var lean := Basis(Vector3.UP, -a) * Basis(Vector3.BACK, 0.75 * (1.0 - shut * 0.5))
+				_put(_one(st, "c%d" % i, "spike", S, ROCKS), _at(x, y, 0.0) + Vector3(cos(a) * rr, -0.06, sin(a) * rr), lean, Vector3(1.5, 1.15, 1.5) * k)
+			if _beat(st, "dust", 0.1):
+				var a := now * 7.0
+				_dust(_at(x, y, 2.0) + Vector3(cos(a), 0, sin(a)) * r * 0.5, Color(0.4, 0.3, 0.2, 0.55), 1.2, 0.6)
+			return false
+		"eclipse":    # a black sun over the place, its ragged corona turning
+			var mid := _at(x, y, 96.0)
+			_put(_one(st, "b", "orb", S, NIGHT), mid, Basis(Vector3.UP, now), _size(1.15 * k))
+			for i in 12:
+				var a := now * 0.9 + i * TAU / 12.0
+				var out := Vector3(cos(a), sin(a), 0.0)
+				_put(_one(st, "c%d" % i, "claw", S, NIGHT), mid + out * (0.72 + 0.06 * sin(now * 5.0 + i)) * k, Basis(Vector3.BACK, a), _size((0.5 + 0.14 * (i % 2)) * k))
+			return false
+		"wings":      # two wings of light at her back
+			var hero := sim.hero
+			var mid := _at(hero.x, hero.y, 30.0 + hero.jump_height) + Vector3(0, 0, -0.22)
+			var beat := 0.35 + 0.3 * sin(now * 7.0)
+			for side in [-1.0, 1.0]:
+				for i in 3:
+					var w := _one(st, "w%d%d" % [i, int(side + 1.0)], "bird_wing", S)
+					var basis := Basis(Vector3.UP, side * (PI * 0.5 - 0.25)) * Basis(Vector3.BACK, PI * 0.5) * Basis(Vector3.RIGHT, -side * (beat + i * 0.33))
+					_put(w, mid + Vector3(side * 0.16, -i * 0.1, -i * 0.04), basis, _size((1.35 - i * 0.28) * k))
+			return false
+		"shard":
+			var d := yaw(float(t.get("dir", 0.0)))
+			_put(_one(st, "b", "shard", S), _at(x, y, t.get("h", 14.0)), d * Basis(Vector3.RIGHT, now * 9.0), _size(0.55))
+			return true
+		"twist", "sandhose":      # a funnel that stands on the ground and turns
+			var sand := what == "sandhose"
+			var name: String = "rock" if sand else ("crystal" if el == 1 else "tongue")
+			for i in 18:
+				var u := i / 17.0
+				var a := now * (9.0 - u * 3.0) + i * 2.4
+				var rr := r * (0.18 + 0.82 * u)
+				var p := _at(x, y, 3.0) + Vector3(cos(a) * rr, u * 1.9, sin(a) * rr)
+				var fly := Vector3(-sin(a), 0.25, cos(a))
+				_put(_one(st, "c%d" % i, name, S), p, along(fly), _size((0.32 + 0.52 * u) * k))
+			var smoke := Color(0.62, 0.5, 0.3, 0.4) if sand else (Color(0.85, 0.92, 1.0, 0.3) if el == 1 else Color(0.2, 0.09, 0.05, 0.38))
+			_billow(st, "p", _at(x, y, 22.0), 8, r * 0.6, 1.25 * k, smoke, now * 4.0)
+			return true
+		"cloud":      # a heavy thundercloud over her, sparks in its belly
+			var mid := _at(x, y, float(t.get("h", 165.0)) * 0.68)
+			_billow(st, "p", mid, 18, 1.6, 1.7 * k, Color(0.55, 0.6, 0.76, 0.8), now * 0.25)
+			for i in 4:
+				var flick := 1.0 if sin(now * 13.0 + i * 2.6) > 0.35 else 0.0
+				var p := mid + Vector3(cos(i * 1.7 + floorf(now * 6.0)) * 1.1, -0.28, sin(i * 2.9 + floorf(now * 6.0)) * 0.7)
+				_put(_one(st, "c%d" % i, "zig", S), p, Basis(Vector3.BACK, -PI * 0.5), _size(0.6 * flick * k))
+			return true
+		"crystal":    # a great cluster of rock crystal that turns slowly
+			_put(_one(st, "b", "crystal", S), _at(x, y, 0.0), Basis(Vector3.UP, now * 0.8), _size(1.9 * k))
+			for i in 5:
+				var a := now * 1.5 + i * TAU / 5.0
+				_put(_one(st, "o%d" % i, "shard", S), _at(x, y, 30.0) + Vector3(cos(a) * 0.9, 0.12 * sin(now * 3.0 + i), sin(a) * 0.9),
+					along(Vector3(0, 1, 0)), _size(0.34 * k))
+			return true
+		"ally":       # the frost knight rides for her
+			var p := _at(x, y, 0.0)
+			var f := _heading(st, p, 270.0)
+			var n := _one(st, "b", "horseman", S, [Color(0.05, 0.14, 0.26), Color(0.32, 0.62, 0.84), Color(0.92, 0.99, 1.0)])
+			_put(n, p, along(Vector3(f.x, 0, f.z)), _size(1.15 * k))
+			FxShapes.gallop(n, now * 11.0, 0.5)
+			return true
+		"pillar":     # a pillar of ice as tall as she is
+			_put(_one(st, "b", "crystal", S), _at(x, y, 0.0), Basis(Vector3.UP, id * 1.7), Vector3(1.5, 2.1, 1.5) * k)
+			return true
+		"spark":      # a little sun that flies home to her
+			_put(_one(st, "b", "star", S), _at(x, y, t.get("h", 24.0)), Basis(Vector3.RIGHT, 0.75) * Basis(Vector3.UP, now * 6.0), _size(0.42))
+			return true
+		"jump":       # a black flame that leaps on
+			var p := _at(x, y, t.get("h", 20.0))
+			var f := _heading(st, p, 0.0)
+			_put(_one(st, "b", "tongue", S, NIGHT), p, along(-f), _size(0.85))
+			if _beat(st, "trail", 0.05):
+				_dust(p, Color(0.1, 0.02, 0.16, 0.6), 0.45, 0.4)
+			return true
+	return false
+
+## The staff of the Arkanistin: a dart of crystal for her bolts, a tumbling star for what falls.
+func _arcane_thing(S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
+	var p := _at(t["x"], t["y"], t.get("h", 20.0))
+	var f := _heading(st, p, 270.0)
+	var s: float = t.get("s", 1.0)
+	if t.get("ar", "") == "star":
+		_put(_one(st, "b", "star", S), p, Basis(Vector3.RIGHT, 0.75) * Basis(Vector3.UP, fx.time * 9.0), _size(0.95 * s))
+		_put(_one(st, "h", "shard", S), p - f * 0.35, along(f), _size(0.7 * s))
+		if _beat(st, "trail", 0.04):
+			sh.bit("star", FxShapes.tones(S), p - f * 0.5, Basis(Vector3.RIGHT, 0.75), _size(0.2 * s), 0.3)
+		return true
+	_put(_one(st, "b", "shard", S), p, along(f) * Basis(Vector3.RIGHT, fx.time * 12.0), Vector3(0.62, 0.55, 0.55))
+	for i in 2:
+		var a := fx.time * 14.0 + i * PI
+		var side := along(f) * Vector3(0.0, cos(a), sin(a))
+		_put(_one(st, "o%d" % i, "crescent", S), p - f * 0.28 + side * 0.13, along(f), _size(0.24))
+	if _beat(st, "trail", 0.05):
+		sh.bit("shard", FxShapes.tones(S), p - f * 0.4, along(f), _size(0.18), 0.2)
+	return true
 
 # ---------------------------------------------------------------- shields and companions
 

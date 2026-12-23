@@ -43,7 +43,8 @@ extends Node3D
 ## her, with the strength of the run's minute; pack_refill: a new group when it is gone), nolevelup (no level-up
 ## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
 ## roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
-## start as a fusion of rank N, its choices on A). The test mode of the title (TestMenu)
+## start as a fusion of rank N, its choices on A), rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
+## the reaction of the elements a and b goes off on the nearest enemy; several keys rx=0_1,2_3 take turns). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
@@ -92,6 +93,8 @@ var _stop_on: Array = []          # stop_on: the events counted towards the end 
 var _stop_n := 0                  # how many came
 var _stop_at := -1                # the step the film ends, -1 not yet
 var _pack_wait := 0               # pack_refill: steps until the next group
+var _rx_wait := 30               # rx=: steps until the next reaction
+var _rx_count := 0
 var _roll_side := 1.0             # roll_every: the side of the next roll
 
 func _ready() -> void:
@@ -391,6 +394,28 @@ func _input_state() -> Dictionary:
 	_space_was = space
 	return {"mx": mx, "my": my, "dodge": roll, "jump": jump, "choose": screens.take_choose(), "reroll": screens.take_reroll(), "confirm": screens.take_confirm(), "link": screens.take_link()}
 
+## rx=a_b: the reaction goes off on the nearest enemy, again and again (only for pictures).
+func _demo_reaction() -> void:
+	var every := maxi(10, int(opt.get("rx_every", "90")))
+	if _rx_wait > 0:
+		_rx_wait -= 1
+		return
+	var keys: PackedStringArray = String(opt["rx"]).split(",")
+	var k: String = keys[_rx_count % keys.size()]
+	var H: Horde = sim.horde
+	var best := -1
+	var far := 1.0e9
+	for i in H.count:
+		var d := U.pdist(sim.hero.x, sim.hero.y, H.x[i], H.y[i])
+		if H.hp[i] > 0.0 and d < far and d > 30.0:
+			far = d
+			best = i
+	if best < 0:
+		return
+	_rx_wait = every
+	_rx_count += 1
+	sim.reactions.fire(sim, int(k.get_slice("_", 0)), int(k.get_slice("_", 1)), H.ids[best], 12.0)
+
 ## Films of one ability (pack=N): a group of skeletons close together right of her, warriors with a guard and a scout
 ## here and there, with the strength of the run's minute.
 func _pack() -> void:
@@ -512,6 +537,8 @@ func _physics_process(_dt: float) -> void:
 			load_test.step(sim)
 		if opt.has("pack_refill"):
 			_pack_refill()
+		if opt.has("rx"):
+			_demo_reaction()
 		sim.step(inp)
 		if load_test != null:
 			load_test.step(sim)          # the kills of the step are replaced before the picture

@@ -611,10 +611,10 @@ func _pull(sim, f: Dictionary) -> void:
 func pictures() -> Array:
 	var out: Array = []
 	for b in bolts:
-		out.append({"id": b["id"], "x": b["x"], "y": b["y"] + 20.0, "look": "shot", "h": 20.0, "s": 0.75})
+		out.append({"id": b["id"], "x": b["x"], "y": b["y"] + 20.0, "look": "shot", "ar": "bolt", "h": 20.0, "s": 0.75})
 	for f in areas:
 		if (f["kind"] == "star" or f["kind"] == "nova") and f["age"] < STAR_FLY and f["sh"] > 0.0:
 			var q: float = f["age"] / STAR_FLY
 			out.append({"id": f["id"], "x": lerpf(f["sx"], f["x"], q), "y": lerpf(f["sy"], f["y"] + 10.0, q), "look": "shot",
-				"h": lerpf(f["sh"], 12.0, q) + sin(PI * q) * STAR_ARC, "s": 1.35 if f["k"] == 9 else 1.0})
+				"ar": "star", "h": lerpf(f["sh"], 12.0, q) + sin(PI * q) * STAR_ARC, "s": 1.35 if f["k"] == 9 else 1.0})
 	return out

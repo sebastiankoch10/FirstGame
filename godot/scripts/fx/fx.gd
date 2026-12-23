@@ -921,8 +921,14 @@ func _arcane(e: Dictionary) -> void:
 			match k:
 				2, 7:
 					# the sickle: a ribbon of light sweeps the sector (hb_swing 60, six steps; the lance the other way round)
-					arc({"x": e["x"], "y": e["y"], "dir": e["dir"], "from": 1.0 if k == 7 else -1.0, "to": -1.0 if k == 7 else 1.0, "span": 60.0,
-						"r": e["r"], "stab": false, "secs": 0.1, "k": k}, light, 3.2 if k == 7 else 2.6, 0.16, 0.5, 0.14)
+					# blades of the sickle one after the other across the sector (a body, no ribbon of light)
+					var reach: float = float(e["r"]) / U.UNITS_PER_M
+					var turn := -1.0 if k == 7 else 1.0
+					for i in 7:
+						var d: float = float(e["dir"]) + turn * lerpf(-60.0, 60.0, i / 6.0)
+						var face := Basis(Vector3.UP, deg_to_rad(d))
+						abilities.bodies.sh.bit("crescent", FxShapes.tones(S), _fig(e["x"], e["y"], 24.0) + face * Vector3(reach * 0.55, 0, 0), face,
+							Vector3.ONE * reach * (0.75 if k == 7 else 0.62), 0.2, {"delay": i * 0.014, "v": face * Vector3(reach * 1.6, 0, 0), "out": 0.1})
 				3:
 					# the glyph gathers under the target until it strikes
 					wash(e["tx"], e["ty"], e["r"] * 0.15, e["r"], 0.3, light, 0.9, 0.18, 0.45, 0.1)

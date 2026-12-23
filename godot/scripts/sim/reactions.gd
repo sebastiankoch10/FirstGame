@@ -1142,34 +1142,34 @@ func pictures(sim) -> Array:
 		var el: int = f["el"]
 		match f["kind"]:
 			"steam":    # thin grey wisps that take the world light, never a glowing field (style_colors steam)
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "steam", "r": f["r"], "k": k, "el": el})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": f["kind"], "look": "steam", "r": f["r"], "k": k, "el": el})
 			"magma", "spook", "grave", "eclipse":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "field", "r": f["r"], "k": k, "el": el, "core": true})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": f["kind"], "look": "field", "r": f["r"], "k": k, "el": el, "core": true})
 			"wings":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "field", "r": 40.0, "k": k, "el": el, "core": true})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": "wings", "look": "field", "r": 40.0, "k": k, "el": el, "core": true})
 			"shard":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "shot", "h": 14.0, "s": 0.6, "el": el, "lit": 0.25})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": "shard", "dir": f["angle"], "look": "shot", "h": 14.0, "s": 0.6, "el": el, "lit": 0.25})
 			"twist", "sandhose":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "ring", "arcs": 3 if f["kind"] == "twist" else 4, "arc": 50.0, "rr": f["r"],
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": f["kind"], "k": k, "look": "ring", "arcs": 3 if f["kind"] == "twist" else 4, "arc": 50.0, "rr": f["r"],
 					"sq": 0.6, "rot": age * 600.0, "dur": f["dur"], "age": age, "el": el})
 			"cloud":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "shot", "h": 165.0, "s": 2.6 * k, "lit": 0.6, "el": el})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": "cloud", "look": "shot", "h": 165.0, "s": 2.6 * k, "lit": 0.6, "el": el})
 			"crystal":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "shot", "h": 22.0, "s": 1.6 * k, "el": el})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": "crystal", "k": k, "look": "shot", "h": 22.0, "s": 1.6 * k, "el": el})
 				out.append({"id": f["id"] + 50000, "x": f["x"], "y": f["y"], "look": "field", "r": f["r"] * 0.35, "k": k, "el": el, "core": true})
 			"ally":
-				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "look": "shot", "h": 24.0, "s": 1.2 * k, "el": el})
+				out.append({"id": f["id"], "x": f["x"], "y": f["y"], "rx": "ally", "k": k, "look": "shot", "h": 24.0, "s": 1.2 * k, "el": el})
 	for p in pillars:
 		var t: float = p["t"]
-		out.append({"id": p["id"], "x": p["x"], "y": p["y"], "look": "rock", "r": 16.0, "k": clampf(minf(t, 5.0 - t) / 0.3, 0.0, 1.0), "el": 1})
+		out.append({"id": p["id"], "x": p["x"], "y": p["y"], "rx": "pillar", "look": "rock", "r": 16.0, "k": clampf(minf(t, 5.0 - t) / 0.3, 0.0, 1.0), "el": 1})
 	var hero: Hero = sim.hero
 	for s in sparks:
 		var u := clampf(float(s["age"]) / float(s["dur"]), 0.0, 1.0)
 		if u < 1.0:
-			out.append({"id": s["id"], "x": lerpf(s["x"], hero.x, u), "y": lerpf(s["y"], hero.y, u), "look": "shot", "h": 24.0 + sin(u * PI) * 26.0, "s": 0.7, "el": 5})
+			out.append({"id": s["id"], "x": lerpf(s["x"], hero.x, u), "y": lerpf(s["y"], hero.y, u), "rx": "spark", "look": "shot", "h": 24.0 + sin(u * PI) * 26.0, "s": 0.7, "el": 5})
 	for j in jumps:
 		var u := clampf(float(j["age"]) / float(j["dur"]), 0.0, 1.0)
-		out.append({"id": j["id"], "x": lerpf(j["x"], j["tx"], u), "y": lerpf(j["y"], j["ty"], u), "look": "shot", "h": 20.0 + sin(u * PI) * 40.0, "s": 0.8, "el": 6})
+		out.append({"id": j["id"], "x": lerpf(j["x"], j["tx"], u), "y": lerpf(j["y"], j["ty"], u), "rx": "jump", "look": "shot", "h": 20.0 + sin(u * PI) * 40.0, "s": 0.8, "el": 6})
 	return out
 
 ## Numbers that change with every difference (two runs with the same seed must agree).

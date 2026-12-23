@@ -372,7 +372,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | Nr. | Inhalt | Stand |
 |---|---|---|
 | R1 | Eigene Gestalten der Formen und passiven Fassungen („Rest von Paket 2“) und die schwachen Körper aus K83 (Frost- und Lichtnova, Moosgolem, Winterwölfe, Nachtraben) | offen |
-| R2 | Eigene Gestalten der Reaktionen, Fusionen und Zauber der Arkanistin | offen |
+| R2 | Eigene Gestalten der Reaktionen, Fusionen und Zauber der Arkanistin | fertig 23.12. (Fusionen zeigen beide Zauber mit ihren Körpern; der Eisritter entsteht nur beim Tod eines Vereisten und ist nicht im Bild geprüft) |
 | R3 | Nicht ausgelöste Passive aufnehmen und prüfen; Eintrag „K82/K83 in Arbeit“ aufräumen | offen |
 | R4 | Bosse: Aufholen bei Abstand (`bc_catchup`, `bc_pressure`), Sammeln der Hexen, Vernichtungsangriff des Drachen mit Bild, Void-Bahnen vorgezeichnet, Trefferradius der Hexengeschosse | offen |
 | R5 | Bosse und Minibosse, Bild: eigene Grafik je Miniboss, Restbefunde der Bildprüfung (Hydra, Seidenkönigin, Glasheilige, Aschebraut, Maskenprozession, Grabastronom, Drache) | offen |
