@@ -233,7 +233,7 @@ survive_rows, survive_hub = sector(90, [
     ([("g_vigor", "Zaehigkeit", 3, {"max_hp": 6}, S), ("g_heart", "Grosses Herz", 3, {"max_hp": 8}, S)],
      ("g_last", "Ueberlebenswille", {"last_stand": 1}, S, "205", False)),
     ([("g_hide", "Schutzhaut", 3, {"armor": .4}, S), ("g_wall", "Bollwerk", 3, {"armor": .5}, S)],
-     ("n_victory", "Siegeszug", {"kill_heal": .04}, S, "215", True)),
+     ("n_victory", "Siegeszug", {"kill_heal": .02}, S, "215", True)),
     ([("g_mend", "Lebenskraft", 2, {"regen": .15}, S), ("g_blood", "Heilendes Blut", 3, {"regen": .15}, S)],
      ("g_warbreath", "Kriegeratem", {"war_breath": 1}, S, "213", False)),
     ([("g_guard", "Standhaft", 3, {"dr": .015}, S)], ("g_despair", "Notwehr", {"despair": 1}, S, "217", False)),

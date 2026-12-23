@@ -7,6 +7,9 @@ updated: 2026-12-22
 ### 22.12.2026 · Claude · K83 B2 Bossangriffe (Godot)
 Jeder Hauptboss bringt zusätzlich Einschlagsalven (Bild der Bombe), fünf wechselnde Flächenmuster und Wesen am Rand, die aufladen und quer schießen. Flammen und Schleier gedämpft. `godot/scripts/sim/bosses/boss_onslaught.gd` (neu), `bosses.gd`, `view/boss_view.gd`, `fx/fx.gd`, Shader.
 
+### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 1 (Godot)
+- Schadenszahlen weichen Nachbarn aus, Elite-Balken und Eigenschaften größer, Siegeszug 2 % statt 4 %, fünf Effektregeln neu gemessen. `ui/overlay.gd`, `data/talent_net.json`, `tests/tools/godot/talent_net.py`.
+
 ### 23.12.2026 · Claude · K83 B4/B5 nachgeprüft (Godot)
 - Alle übrigen Fähigkeiten als Kontaktbögen angesehen und Schwaches ersetzt (Lunte mit Zündschnur-Ton und Einschlägen, Feuerball, Schwalben, Blitzschneise, Schnittwind, Blitzkäfig, Lawine, Raben, Windspiel, Himmelsauge, Motte, Hermelin, Katze u. a.); Gegnerkugeln ohne weißen Kern. `godot/scripts/fx/`, `view/world_view.gd`, `Audio/Sources/build_godot_sfx.py`.
 

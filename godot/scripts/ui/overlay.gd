@@ -6,6 +6,8 @@ extends Control
 
 const NUMBER_LIFE := 0.7
 const NUMBER_JOIN := 0.35         # hits on one target within this time add up in its newest number
+# where a number goes when others just appeared beside it: neighbours must not read as one long number
+const NUMBER_APART := [Vector2(0, 0), Vector2(46, -22), Vector2(-46, -22), Vector2(0, -44), Vector2(70, 8), Vector2(-70, 8)]
 const TRAIT_NAMES := {"fast": "SCHNELL", "shield": "SCHILD", "caller": "RUFER", "frost": "FROST", "guard": "WACHE"}
 const NEAR := 170.0               # HC_NEAR: closer than this the name and the action stand under a usable thing
 const GUI := 1.5                  # sizes of the marks were set on the 1280 x 720 interface of the template
@@ -47,7 +49,12 @@ func handle(e: Dictionary) -> void:
 			return
 	if numbers.size() >= 70:
 		numbers.pop_front()
-	numbers.append({"id": id, "x": e["x"], "y": e["y"], "top": e["top"], "amount": e["amount"], "t": 0.0, "age": 0.0, "kind": e["kind"]})
+	var beside := 0
+	for m in numbers:
+		if m["age"] < 0.45 and absf(m["x"] - e["x"]) < 40.0 and absf(m["y"] - e["y"]) < 40.0:
+			beside += 1
+	numbers.append({"id": id, "x": e["x"], "y": e["y"], "top": e["top"], "amount": e["amount"], "t": 0.0, "age": 0.0, "kind": e["kind"],
+		"off": NUMBER_APART[beside % NUMBER_APART.size()]})
 
 func _process(dt: float) -> void:
 	time += dt
@@ -331,8 +338,8 @@ func _draw() -> void:
 		var p := _screen(H.x[i], H.y[i], top)
 		if H.kind[i] == Horde.K_GUARDIAN:              # that tall, U.fig3 leans up and out: by its art pixels instead
 			p = _art(H.x[i], H.y[i], GUARD_TOP + H.lift[i])
-		var w := 76.0 if elite else 34.0
-		var h := 7.0 if elite else 4.0
+		var w := 116.0 if elite else 34.0
+		var h := 10.0 if elite else 4.0
 		var r := Rect2(roundf(p.x - w * 0.5), roundf(p.y - h), w, h)
 		draw_rect(r.grow(1.0), Color(0.02, 0.015, 0.03, 0.85))
 		var part := clampf(H.hp[i] / H.max_hp[i], 0.0, 1.0)
@@ -348,7 +355,11 @@ func _draw() -> void:
 			var names: Array = []
 			for tname in E["traits"]:
 				names.append(TRAIT_NAMES.get(tname, ""))
-			Ui.text(self, Ui.cond_b(), p.x, r.position.y - 16, " + ".join(names), 15, Ui.GOLD_HI, 1, 0.9)
+			var line := " + ".join(names)
+			if line != "":
+				var tw := Ui.text_w(Ui.cond_b(), line, 22)
+				Ui.fade_h(self, Rect2(p.x - tw * 0.5 - 20.0, r.position.y - 33.0, tw + 40.0, 26.0), Color(0.02, 0.015, 0.03, 0.72), 0.3)
+				Ui.text(self, Ui.cond_b(), p.x, r.position.y - 20, line, 22, Ui.GOLD_HI, 1, 0.9)
 	_cast_bars()
 	# the roll: an arc at her feet fills while it is not ready
 	if hero.dodge_cooldown > 0.0 and not sim.over:
@@ -374,7 +385,7 @@ func _draw() -> void:
 	for m in numbers:
 		var t: float = m["t"]
 		var rise := 26.0 * (1.0 - (1.0 - t / NUMBER_LIFE) * (1.0 - t / NUMBER_LIFE))
-		var p2 := _screen(m["x"], m["y"], float(m["top"]) + 8.0) - Vector2(0, rise)
+		var p2: Vector2 = _screen(m["x"], m["y"], float(m["top"]) + 8.0) - Vector2(0, rise) + m["off"]
 		var amount := int(roundf(m["amount"]))
 		var size := clampi(22 + int(sqrt(float(amount)) * 0.45), 22, 44)
 		var pop := 1.0 + 0.4 * clampf(1.0 - t / 0.09, 0.0, 1.0)

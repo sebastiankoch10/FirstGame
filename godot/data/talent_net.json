@@ -3394,7 +3394,7 @@
    "x": 128.8,
    "y": 1049.1,
    "stats": {
-    "kill_heal": 0.04
+    "kill_heal": 0.02
    },
    "area": "survive",
    "icon": "215",
@@ -3402,7 +3402,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Jeder 25. besiegte Gegner heilt 4 % deines Lebens"
+    "Jeder 25. besiegte Gegner heilt 2 % deines Lebens"
    ]
   },
   {
