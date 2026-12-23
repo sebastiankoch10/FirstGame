@@ -47,6 +47,12 @@ func _ready() -> void:
 	Settings.buses()
 	_players()
 
+## The game ends: the pieces are let go, else Godot reports their streams as still in use.
+func _exit_tree() -> void:
+	for p in players:
+		(p as AudioStreamPlayer).stop()
+		(p as AudioStreamPlayer).stream = null
+
 func _players() -> void:
 	if not players.is_empty():
 		return

@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag: keine Fehlermeldung mehr beim Beenden
+`godot/scripts/view/music.gd`, `docs/Bugs & Ideen.md`.
+
 ### 23.12.2026 · Claude · Dauerauftrag: Kontrolle bremst Minibosse
 `godot/scripts/sim/horde.gd` (`pace_share`), `bosses/boss_mini.gd`, `godot/tests/mini_tests.gd`, `docs/Bugs & Ideen.md`.
 
