@@ -382,7 +382,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R9 | Oberfläche und Welt, Kleinbefunde: Pause, Talentsuche, Buff-Rahmen, Warnfarbe, Trainingspuppe, Meldungen auf hellem Boden, Fundstücke als Bild, Schatten und Lagen der Welten, unbekannte Lichter in Tempel und Burg | fertig 23.12. außer: Talentfenster 20 px breiter als die anderen Reiter |
 | R10 | Kosten und Sichtbarkeit: Effektanteil in der Horde, Heldin im hellsten Einschlag, Licht der Hiebe an Bossen, Effektqualität auf alle Effekte | fertig 23.12. (Effektanteil weicht K83, [[DECISIONS]]) |
 | R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | fertig 23.12. (siehe R14) |
-| R12 | Gesamtlauf der Godot-Tests, Filme aller geänderten Fähigkeiten und aller Bosse, Doku, Bericht | offen |
+| R12 | Gesamtlauf der Godot-Tests, Filme aller geänderten Fähigkeiten und aller Bosse, Doku, Bericht | fertig 23.12. (1884 PASS; Filme stehen, teils vor späten Änderungen aufgenommen; nicht abgenommen) |
 
 **Nutzer 23.12. (morgens): alles, was als „bleibt offen“ gemeldet war, wird ausgearbeitet.** Reihenfolge:
 
@@ -393,8 +393,8 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R15 | Lebende Vorschau einer Elementversion im Talentfenster | fertig 23.12. (Zeiger auf einem Stein: sie schlägt daneben in einer kleinen Welt mit genau dieser Version; nicht abgenommen) |
 | R16 | ~~Eigene Figuren für die drei Minibosse~~ | gestrichen 23.12. (Nutzer: nicht beauftragt); die Minibosse bleiben, wie sie sind |
 | R17 | Neue Gegner für die späten Levels (ersetzt die Entscheidung „die Horde bleibt bei drei“) | fertig: Waldfee, Waldschlange, Irrwisch ab Level 5; nicht abgenommen |
-| R18 | Beschworene Wesen (Golem, Wölfe, Raben und die übrigen) im Pixel-Look der Figurenregel | offen |
-| R19 | Samurai neu ausarbeiten; den Stil wählt Claude nach den drei Filmen, umschaltbar bleibt es | offen |
+| R18 | Beschworene Wesen (Golem, Wölfe, Raben und die übrigen) im Pixel-Look der Figurenregel | nicht gebaut: eigener Befund von Claude, nicht beauftragt (siehe [[Bugs & Ideen]]) |
+| R19 | Samurai neu ausarbeiten; den Stil wählt Claude nach den drei Filmen, umschaltbar bleibt es | entschieden 23.12.: „Heute“ bleibt Standard; keine neue Zeichnung gebaut |
 | R20 | Gamepad mit simulierten Eingaben prüfen (ein echtes Pad hat Claude nicht) | fertig 23.12.: Lauf und Fenster mit nachgestellten Eingaben geprueft (32 Pruefungen PASS); an einem echten Controller NOT RUN |
 
 ### K82 Fähigkeiten schwächer, Heilung als passive Form (Nutzer 22.12.2026, gebaut am 22.12., nicht abgenommen)

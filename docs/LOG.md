@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · R13 bis R20: die gemeldeten offenen Punkte
+Restbefunde der Bosse, Zahlenvergleich (618 gleich, 1 gewollt anders), Bot mit Abstand, lebende Talentvorschau, Waldfee/Waldschlange/Irrwisch ab Level 5, Gamepad mit nachgestellten Eingaben; R16 gestrichen, R18 nicht gebaut, R19 „Heute“ bleibt. `godot/scripts`, `godot/tests`, `tests/tools/godot`, Doku.
+
 ### 23.12.2026 · Claude · K84 Samurai-Stilprobe eingebaut
 Pause → Optionen (und Titel → Einstellungen) → „Samurai-Stil (Probe)“: Heute, Arcade, Diorama; Regeln und Trefferflächen gleich. `godot/scripts/view/world_view.gd`, `ui/ui.gd`, `core/settings.gd`, `tests/settings_tests.gd`, `tests/tools/godot/import_assets.py` (`samurai_styles`), `tests/tools/assets/art_paths.py`, `godot/assets/figures/samurai_arcade_*`, `samurai_diorama_*`.
 

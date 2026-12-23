@@ -283,3 +283,4 @@ Wortlaut sinngemäß, Lesart des Agenten in Klammern. Die Entscheidungen des Nut
 - Eigene Talent-Icons; derzeit werden Zauber-Icons wiederverwendet. → [[Talente]]
 - ~~Eigene Meta-Punkte für ein langsameres Fortschrittstempo zwischen Runs~~ umgesetzt am 25.11. (zwei Punkte-Töpfe, siehe [[Talente]]). → [[Progression & Builds]]
 - Menschliche Spieltests der neuen Bossmuster und Rückmeldungen hier sammeln. → [[HANDOFF]]
+- **Beschworene Wesen im Figuren-Look (23.12.2026, offen, nicht beauftragt):** Golem, Woelfe, Raben und die uebrigen sind Koerper aus Leuchteffekten; sie koennten wie die Gegner als Figuren in Bildschirmaufloesung erscheinen.
