@@ -120,6 +120,12 @@ var portal_light: OmniLight3D     # the arch of the way down glows once it is op
 ## The floor as a small picture for the flat lights on it (shaders/floor_fade.gdshaderinc).
 const FLOOR_TEXEL := 12.0          # world units per texel
 var _floor_tex: ImageTexture
+var _floor_rect := Vector4()
+
+## Puts the floor picture of this world back (another small world wrote its own: TalentPreview).
+func apply_floor() -> void:
+	RenderingServer.global_shader_parameter_set("floor_map", _floor_tex)
+	RenderingServer.global_shader_parameter_set("floor_rect", _floor_rect)
 
 func _floor_map() -> void:
 	var M: WorldMap = sim.map
@@ -144,8 +150,8 @@ func _floor_map() -> void:
 				sum += src[clampi(n + d * axis, 0, w * h - 1) * 2 + 1]
 			data[n * 2 + 1] = sum / 5.0
 	_floor_tex = ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGF, data.to_byte_array()))
-	RenderingServer.global_shader_parameter_set("floor_map", _floor_tex)
-	RenderingServer.global_shader_parameter_set("floor_rect", Vector4(r.position.x, r.position.y, w * FLOOR_TEXEL, h * FLOOR_TEXEL))
+	_floor_rect = Vector4(r.position.x, r.position.y, w * FLOOR_TEXEL, h * FLOOR_TEXEL)
+	apply_floor()
 
 func setup(s: Sim) -> void:
 	sim = s

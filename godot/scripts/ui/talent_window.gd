@@ -30,9 +30,11 @@ const POINT_COL := Color("9CC8FF")    # the talent points: the blue of the accou
 const NOTE_BAD := Color("FF8A7A")
 const STAGE_KEYS := ["weapon_hit", "weapon_flow", "combo_charge", "weapon_nine"]
 const TIP_W := 390.0
+const PREVIEW_W := 620.0
 
 var sim: Sim
 var audio: Sfx
+var preview := TalentPreview.new()   # the living picture of an element version beside its text
 var cam := Vector2.ZERO           # the net point in the middle of the map
 var zoom := ZOOM_START
 var hover := ""                   # node under the pointer
@@ -72,6 +74,10 @@ func setup(s: Sim, a: Sfx) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	visible = false
+	add_child(preview)
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			preview.hide_picture())
 	map.position = MAP.position
 	map.size = MAP.size
 	map.clip_contents = true
@@ -115,6 +121,11 @@ func _process(dt: float) -> void:
 	hover = force_hover if force_hover != "" else (_node_at(p) if drag.is_empty() or not drag["moved"] else "")
 	hover_gem = force_gem if not force_gem.is_empty() else _gem_at(p)
 	hover_stage = -1 if not hover_gem.is_empty() else _stage_at(p)
+	if hover_gem.size() == 2 and hover == "":
+		var st: Dictionary = sim.talents.stages()[hover_gem[0]]
+		preview.present(sim.talents.klass, Talents.group_of(String(st["id"])), int(hover_gem[1]))
+	else:
+		preview.hide_picture()
 	hover_way = sim.talents.path_to(hover, sim.talents.plan if planning else []) if hover != "" else []
 	queue_redraw()
 	map.queue_redraw()
@@ -761,7 +772,7 @@ func _draw_top(ci: Control) -> void:
 		_tip_stage(ci, hover_stage)
 
 ## A card near the pointer: [[font, size, text, colour], ...] lines, wrapped.
-func _card(ci: Control, rows: Array, anchor: Vector2) -> void:
+func _card(ci: Control, rows: Array, anchor: Vector2) -> Rect2:
 	var lines: Array = []
 	for row in rows:
 		var f: Font = row[0]
@@ -783,6 +794,7 @@ func _card(ci: Control, rows: Array, anchor: Vector2) -> void:
 		var sz := float(l[1])
 		Ui.text(ci, l[0], x + 16.0, yy + sz * 0.5, l[2], int(sz), l[3], 0, 0.6)
 		yy += sz + 8.0
+	return r
 
 func _tip_node(ci: Control, n: Dictionary) -> void:
 	if n.is_empty():
@@ -868,7 +880,19 @@ func _tip_gem(ci: Control, row: int, el: int) -> void:
 			Ui.UP if why == "" else NOTE_BAD])
 		rows.append([Ui.sans(), 15, "Gekauft bleibt sie fuer immer; wechseln kostet nichts.", Ui.MUTED])
 	# right of the column beside its row, so that it hides no other stones of the class tree
-	_card(ci, rows, Vector2(LEFT.end.x + 12.0 - 26.0, stage_rect(row).position.y - 22.0))
+	var r := _card(ci, rows, Vector2(LEFT.end.x + 12.0 - 26.0, stage_rect(row).position.y - 22.0))
+	_picture(ci, r)
+
+## The preview under the card of the stone (above it when the screen ends there).
+func _picture(ci: Control, card: Rect2) -> void:
+	if preview.key == "":
+		return
+	var size := Vector2(PREVIEW_W, PREVIEW_W * TalentPreview.SIZE.y / TalentPreview.SIZE.x)
+	var at := Vector2(card.position.x, card.end.y + 8.0)
+	if at.y + size.y > 1068.0:
+		at = Vector2(card.end.x + 8.0, card.position.y)
+	ci.draw_rect(Rect2(at, size).grow(2.0), Ui.GOLD_LO)
+	ci.draw_texture_rect(preview.texture(), Rect2(at, size), false)
 
 func _tip_stage(ci: Control, i: int) -> void:
 	var T := sim.talents

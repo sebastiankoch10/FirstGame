@@ -324,6 +324,7 @@ func _ready() -> void:
 	add_child(land)
 	hud.land = land
 	screens.map_win.land = land
+	screens.talent_win.preview.restore = world.apply_floor
 	if opt.has("marks"):               # pictures: marks of the map, metres x:y,x:y
 		for pr in String(opt["marks"]).split(","):
 			var xy: PackedStringArray = pr.split(":")
