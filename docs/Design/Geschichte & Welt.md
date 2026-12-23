@@ -1,11 +1,13 @@
 ---
-tags: [design, geschichte, vorschlag]
+tags: [design, geschichte]
 updated: 2026-12-23
-status: Vorschlag (Claude, 23.12.2026), vom Nutzer nicht bestätigt; nichts davon ist im Spiel
+status: Richtung vom Nutzer bestätigt (23.12.2026); Schritte 1 bis 3 aus Abschnitt 6 gebaut, nicht abgenommen
 ---
 # Geschichte & Welt
 
 **Auftrag (Nutzer 23.12.2026):** eine tiefe Geschichte wie in Elden Ring oder Dark Souls, dazu etwas Game of Thrones. Man bekommt nur ganz selten einen Satz in altem Deutsch und muss die Teile selbst zusammensetzen. Die Welt ist alt, die Bosse sind alt, jeder trägt einen Groll, auch gegeneinander. Die Geschichte führt: Bosse dürfen dafür angepasst oder neu erfunden werden.
+
+**Bestätigt (Nutzer 23.12.2026):** „ja die richtung ist ok, so stelle ich mir das vor, mach einfach mal“. Was davon im Spiel ist: [[Geschichte im Spiel]]. Aus den Tabellen in Abschnitt 5 entstehen die Texte des Spiels (`tests/tools/godot/build_story.py`): Wer dort einen Satz ändert, ändert das Spiel.
 
 **Achtung:** Abschnitt 1 bis 4 verraten alles. Sie sind für den, der das Spiel baut. Im Spiel steht davon nur, was in Abschnitt 5 steht.
 
@@ -142,7 +144,7 @@ Die Rollen kamen zuerst, die Figuren danach. Von elf Rollen fanden neun eine vor
 | gibt es nicht | **Der Glockenträger** | neuer Boss, versteckt wie der Schmied. Ein Konzeptbild gibt es ([[Boss-Design]], Nr. 01). | sehr groß |
 
 - **Warum versteckt:** Ein Satz im Spiel sagt, dass neun ihre Hand gereicht haben. Wer mitzählt, kommt nur auf sieben und fängt an zu suchen. Ohne die zwei funktioniert die Geschichte trotzdem.
-- **Nach Level 8 ändert sich Level 1:** Auch dort steht dann über dem Sumpfbehemoth kein Name mehr, und die Hexen heißen Ise und Brande.
+- **Nach Level 8 ändern sich die früheren Level:** Überall steht dann über dem Sumpfbehemoth kein Name mehr, und die Hexen heißen Ise und Brande.
 - **Die Bossfolge kann bleiben**, wie sie im [[Bosskatalog]] steht. Dass das Tier in Level 2 und 4 wieder auftaucht, passt: Du hast das Tor geöffnet, und jetzt sucht es im Haus nach seinem Herrn.
 - **Kein Kampf gegen den Gast.** Er ist der Einzige, der niemandem etwas getan hat.
 
@@ -276,7 +278,7 @@ Elf der vorhandenen Gegenstände tragen einen Satz, egal wie selten das Stück i
 1. **Ein Satz unterbricht nie.** Er erscheint klein am unteren Rand, bleibt sieben Sekunden und kommt nie während eines Bosskampfs.
 2. **Jeder gefundene Satz landet in der Chronik**, einer Seite im Titelmenü und in der Pause. Dort stehen die Sätze ohne Sprecher, ohne Erklärung und ohne Zähler „12 von 46“. Die neun Sätze der Endbosse stehen untereinander, ihr erster Buchstabe groß und verziert. So kann man den Namen finden, ohne dass jemand darauf hinweist.
 
-| Was | Wie oft (Vorschlag) | Wo im Spiel |
+| Was | Wie oft | Wo im Spiel |
 |---|---|---|
 | Satz des Endbosses | immer beim ersten Sieg | In den zehn Sekunden zwischen Endboss und Abschlussbild, wo heute „Der Wald ist bezwungen.“ steht (`course.gd`, `CLEAR_SECONDS`). |
 | Fundsatz | höchstens einer je Lauf, etwa in jedem zweiten Lauf | statt „Ruine erkundet“ (`places.gd`, `DONE`) |
@@ -287,11 +289,11 @@ Elf der vorhandenen Gegenstände tragen einen Satz, egal wie selten das Stück i
 In den meisten Läufen sieht man also höchstens ein bis zwei Sätze in 30 Minuten.
 
 **Reihenfolge beim Bauen, jeder Schritt für sich spielbar:**
-1. **Sätze und Chronik:** alle Texte in eine Datei, Anzeige, Speichern je Spielstand, Seite „Chronik“. Damit steht die Geschichte schon, ohne eine neue Grafik.
-2. **Namen:** Amme, Chor, die drei Türen, der namenlose König, Ise und Brande, dazu die Änderung in Level 1 nach Level 8.
-3. **Die Frage und die zwei Enden** nach Level 9.
-4. **Kleine Änderungen an den Bossen** (Blick zum Tor, Hand der Braut, Streifen am Mantel, Kindermond).
-5. **Große Teile, jeder ein eigener Auftrag:** Köpfe des Chors, zweite Gestalt des Königs, die Welten 5 bis 9, Scherenschmied, Glockenträger.
+1. **Sätze und Chronik (gebaut 23.12.2026):** alle Texte in eine Datei, Anzeige, Speichern je Spielstand, Seite „Chronik“. Damit steht die Geschichte schon, ohne eine neue Grafik.
+2. **Namen (gebaut 23.12.2026):** Amme, Chor, die drei Türen, der namenlose König, Ise und Brande, dazu die Änderung der früheren Level nach Level 8.
+3. **Die Frage und die zwei Enden (gebaut 23.12.2026)** nach Level 9.
+4. **Kleine Änderungen an den Bossen, offen, zuerst als Bild** (Blick zum Tor, Hand der Braut, Streifen am Mantel, Kindermond).
+5. **Große Teile, offen, jeder ein eigener Auftrag:** Köpfe des Chors, zweite Gestalt des Königs, die Welten 5 bis 9, Scherenschmied, Glockenträger.
 
 **Zu beachten:**
 - **Umlaute:** Die Oberfläche schreibt heute „ae“ und „ue“ ([[Bugs & Ideen]], K75). „Es sollte nur die Nacht ueberstehen“ zerstört die Stimmung. Die Sätze brauchen echte Umlaute.
@@ -299,8 +301,7 @@ In den meisten Läufen sieht man also höchstens ein bis zwei Sätze in 30 Minut
 - **Übersetzung:** In einer anderen Sprache müssen die neun Anfangsbuchstaben wieder den Namen ergeben.
 - **Aussehen der Figuren:** Jede Änderung an einer Figur wird erst als Bild vorgeschlagen ([[Visuelles Leitbild & Animation]] 4.7).
 
-## 7. Offen: entscheidet der Nutzer
-1. Gefällt die Richtung (der Gast, die Hochzeit, das geteilte Kind)?
-2. Dürfen die Seidenkönigin „Die Amme“ und die Hydra „Der Chor“ heißen?
-3. Echte Umlaute in den Sätzen, oder gleich in der ganzen Oberfläche?
-4. Welche Schritte aus Abschnitt 6 werden gebaut?
+## 7. Entschieden und offen
+Entschieden (Nutzer 23.12.2026, ja zu den Empfehlungen): die Richtung; die Seidenkönigin heißt „Die Amme“ und die Hydra „Der Chor“; echte Umlaute in Sätzen und Bossnamen, die übrige Oberfläche bleibt vorerst bei ae/oe/ue; gebaut werden zuerst die Schritte 1 bis 3.
+
+Offen: ob und wann die Schritte 4 und 5 gebaut werden.

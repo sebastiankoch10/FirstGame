@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-21
+updated: 2026-12-23
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -105,7 +105,7 @@ Der Nutzer hat am 14.12.2026 Entwurf 02, den Laubpavian, für die Horde gewählt
 ### 2.8 Neue Oberfläche · K75 (18.12.2026)
 
 Gestaltet von Claude ([[Visuelles Leitbild & Animation]] „Oberfläche neu“). Konzeptbilder in `FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/`, ihre Vorlagen in `tests/tools/ui/k75_concepts/`.
-- **Schriften:** `datafiles/fonts/` (Included Files): Barlow Regular und SemiBold, Barlow Condensed SemiBold und Bold, Cinzel Regular und Bold, Alegreya Sans Medium, Bold und Italic, je mit `OFL-<Familie>.txt` (SIL Open Font License 1.1; Weitergabe mit dem Spiel erlaubt, die Lizenz liegt bei). `python tests/tools/ui/ui_kit_assets.py fonts` holt fehlende Dateien, meldet sie im Projekt an und misst die Verhältnisse für `uk_faces`.
+- **Schriften:** `datafiles/fonts/` (Included Files): Barlow Regular und SemiBold, Barlow Condensed SemiBold und Bold, Cinzel Regular und Bold, Alegreya Sans Medium, Bold und Italic, je mit `OFL-<Familie>.txt` (SIL Open Font License 1.1; Weitergabe mit dem Spiel erlaubt, die Lizenz liegt bei). `python tests/tools/ui/ui_kit_assets.py fonts` holt fehlende Dateien, meldet sie im Projekt an und misst die Verhältnisse für `uk_faces`. Nur in der Godot-Fassung (`godot/assets/fonts/`): Alegreya Italic für die Sätze der Geschichte, mit `OFL-Alegreya.txt`.
 - **Gezeichnete Teile:** `spr_uk_<teil>` (Texturgruppe `UI`, mit Mipmaps, in doppelter Größe): Quelle ist die Seite `tests/tools/ui/ui_kit_pieces.html` (HTML und SVG), gerendert von Chrome ohne Kopf mit durchsichtigem Grund; `python tests/tools/ui/ui_kit_assets.py sprites` erzeugt und importiert alle (`tests/tools/ui/ui_kit_sprites.py`, Tabelle `PIECES`). Ganze Bilder stehen in der Tabelle `PICTURES` (seit Paket 3 `spr_uk_title` aus `UI_CONCEPTS_K75/szenen/title.jpg`); `sprites title` erneuert nur die genannten. Kein Teil wird von Hand im Sprite-Editor geändert.
 
 ## 3. Umgesetzt am 25.11.2026: IDE-Ressourcenbaum nach Kategorien

@@ -485,6 +485,9 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 2. Gegner des neuen Levels: Bildtafel, Wahl, Gestaltung.
 3. Bestand: Samurai, Laubpavian, Waldwesen, Arkanistin mit Fuchs, Bosse und Wächter (Reihenfolge offen).
 
+### Geschichte (Nutzer 23.12.2026)
+Soll: [[Geschichte & Welt]], Ist: [[Geschichte im Spiel]]. Gebaut 23.12.2026, nicht abgenommen: Sätze und Chronik, Bossnamen, die Frage mit zwei Enden. **Offen, nicht beauftragt:** kleine Änderungen an Bossfiguren (zuerst als Bild); je ein eigener Auftrag: Köpfe des Chors, zweite Gestalt des Königs, eigene Welten für Level 5 bis 9, Scherenschmied, Glockenträger.
+
 ### K84 Samurai-Stilprobe: Arcade und Diorama spielbar (Nutzer 22.12.2026, ganz ans Ende)
 
 Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen, sodass man im Spiel zwischen bisherigem Samurai, Arcade und Diorama wechseln und alle drei spielen kann. Zu beurteilen: Figurengröße im Verhältnis zu Welt und Gegnern, Lesbarkeit der Trefferfläche, Bewegungen und alle Angriffe, Zusammenspiel mit Effekten und Licht.

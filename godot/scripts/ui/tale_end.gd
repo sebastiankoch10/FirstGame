@@ -183,7 +183,7 @@ func _question(a: float) -> void:
 		draw_rect(Rect2(x, SLOT_Y + 36.0, SLOT_W, 2.0), Color(Ui.GOLD_HI if here else Ui.GOLD, a * glow))
 		if i < typed.length():
 			Ui.text(self, Ui.serif_b(), x + SLOT_W * 0.5, SLOT_Y, typed[i], 50, Color(Ui.GOLD_HI, a), 1, 0.9)
-	Ui.text(self, Ui.sans(), W * 0.5, H - 40.0, HINT, 18, Color(Ui.MUTED, a * 0.9), 1, 0.6)
+	Ui.text(self, Ui.sans(), W * 0.5, H - 40.0, HINT, 20, Color(Ui.TEXT2, a * 0.9), 1, 0.85)
 	if board <= 0.0:
 		return
 	var b := board * a
