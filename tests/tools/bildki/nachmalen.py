@@ -28,9 +28,15 @@ ONE_WEAPON = "It holds exactly one dagger in one hand; there is no second handle
 LYING = ("This skeleton has collapsed and lies low on the ground, its body stretched out close to the floor. It has "
          "exactly one skull and one ribcage and nobody stands behind it: paint only the shapes that are in the source "
          "frame, nothing above them. ")
+BARE_FEET = "Both feet are bare bony skeleton feet with toes, without shoes or soles. "
+BARE_LEGS = "The legs are bare bone under the loincloth, it wears no trousers. "
+PLAIN_BLADE = "The blade below the hand is one plain piece of steel down to the tip, without any wrapping. "
 # frames that came out wrong with the plain text: (extra sentence, seed)
-FIXES = {"skeleton_warrior": {"hurt_left_0": (ONE_WEAPON, 11), "death_left_0": (ONE_WEAPON, 11),
-                              "walk_up_0": ("The legs are bare bone under the loincloth, it wears no trousers. ", 11)}}
+FIXES = {"skeleton_warrior": {
+    "hurt_left_0": (ONE_WEAPON, 11), "death_left_0": (ONE_WEAPON, 11), "walk_up_0": (BARE_LEGS, 11),
+    "attack_down_left_0": ("", 21), "attack_up_1": (ONE_WEAPON, 11),
+    "walk_down_left_0": (ONE_WEAPON + PLAIN_BLADE, 11), "walk_up_right_0": (BARE_FEET, 11),
+    "walk_down_right_0": (BARE_FEET, 11), "attack_left_0": (BARE_FEET, 11)}}
 
 
 def prompt(figure, extra):
