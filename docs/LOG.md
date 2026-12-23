@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag: Flammen an Feuerschalen und Kerzen
+`godot/scripts/view/stage_builder.gd` (`flames`, Baustein `boss_flame`), `docs/Bugs & Ideen.md`.
+
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 8: Boss-Kamera
 `godot/scripts/view/boss_view.gd` (`focus`): die Kamera rückt nach Norden, soweit der Kopf eines Bosses sonst unter der Bossleiste läge (höchstens 135 Einheiten). Behebt die Meldungen zu Drache, Grabastronom, Glasheiliger, Seidenkönigin, Behemoth und Minibossen.
 

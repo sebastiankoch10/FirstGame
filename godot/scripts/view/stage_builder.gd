@@ -120,7 +120,56 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		var o := light(l)
 		root.add_child(o)
 		lights.append(o)
+	flames(root, data["lights"])
 	return {"lights": lights, "groups": drawn, "gates": gates}
+
+## The fire of the bowls and candles: upright tongues (the matter of boss_flame.gdshader) at their light's marker.
+## Per kind: tongues, width, height (metres), spread of the feet, colour, lift of the feet over the marker.
+const FLAMES := {
+	"licht_feuer": [7, 0.4, 0.9, 0.2, Color(3.0, 1.35, 0.4, 0.85), 0.1],
+	"licht_kerze": [1, 0.09, 0.22, 0.0, Color(2.4, 1.5, 0.6, 0.85), 0.0],
+}
+
+static func flames(parent: Node3D, lights: Array) -> void:
+	var rows: Array = []      # [foot, width, height, colour, custom]
+	for i in lights.size():
+		var F: Array = FLAMES.get(lights[i]["kind"], [])
+		if F.is_empty():
+			continue
+		var foot := from_m(lights[i]["pos"]) + Vector3(0.0, float(F[5]), 0.0)
+		for k in int(F[0]):
+			var seed_k := fmod(float(i * 7 + k) * 0.6180339, 1.0)
+			var a := TAU * float(k) / maxf(1.0, float(F[0]) - 1.0)
+			var r: float = 0.0 if k == 0 else F[3]          # the first stands in the middle, taller than the rest
+			var size: float = 1.0 if k == 0 else 0.55 + 0.3 * seed_k
+			rows.append([foot + Vector3(cos(a) * r, 0.0, sin(a) * r), F[1] * (0.7 + 0.3 * size), F[2] * size,
+					F[4], Color((seed_k - 0.5) * 0.25, seed_k, 1.0, 0.0)])
+	if rows.is_empty():
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/boss_flame.gdshader")
+	mat.set_shader_parameter("tex", preload("res://assets/fx/flame.png"))
+	mat.set_shader_parameter("noise_tex", preload("res://assets/fx/noise.png"))
+	mat.set_shader_parameter("pull", 0.45)
+	var mesh := QuadMesh.new()
+	mesh.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = rows.size()
+	for i in rows.size():
+		var row: Array = rows[i]
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(row[1], row[2], 1.0)), row[0]))
+		mm.set_instance_color(i, row[3])
+		mm.set_instance_custom_data(i, row[4])
+	var node := MultiMeshInstance3D.new()
+	node.name = "Flammen"
+	node.multimesh = mm
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 80, 400))
+	parent.add_child(node)
 
 ## A light of a part {kind, pos (metres of Blender)}: its colour, strength and reach by kind; far away it fades out.
 static func light(l: Dictionary) -> OmniLight3D:
