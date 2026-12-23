@@ -161,7 +161,7 @@ func _draw() -> void:
 				else:
 					_hint_lines[-1] = l
 		for i in _hint_lines.size():
-			Ui.text(self, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, 0.75), 0, 0.6)
+			Ui.text(self, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, lerpf(0.75, 0.3, clampf((sim.time - 60.0) / 10.0, 0.0, 1.0))), 0, 0.6)     # quieter after the first minute
 	var free := sim.talents.points_free(sim)
 	if free > 0 and not sim.over:          # free talent points wait in the window [T]
 		Ui.text(self, Ui.hud_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % free, 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)

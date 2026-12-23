@@ -66,7 +66,7 @@ static func capture(sim) -> Dictionary:
 	var h: Hero = sim.hero
 	# a lost life whose window is open is paid already: she goes on with her next life
 	var share: float = 1.0 if sim.life_lost else clampf(h.hp / maxf(1.0, h.max_hp), 0.0, 1.0)
-	return {"v": V, "stamp": Saves.stamp(), "cls": h.klass, "lvl": sim.level_index, "seconds": sim.time,
+	var out := {"v": V, "stamp": Saves.stamp(), "cls": h.klass, "lvl": sim.level_index, "seconds": sim.time,
 		"seed": sim.run_seed, "clock": sim.course.clock, "pclock": PL.clock, "stage": sim.stage, "gen": sim.gen_on, "rng": sim.rng.state,
 		"level": lv, "xp": xp, "need": need, "next": nxt, "xp_earned": P.xp_earned, "reroll": P.reroll_left, "levelups": P.levelups,
 		"ab": {"rng": A.rng, "picks": A.picks.duplicate(true), "active": act, "passive": pas},
@@ -84,6 +84,9 @@ static func capture(sim) -> Dictionary:
 		"pick": {"last": pk.last.duplicate(), "dropped": pk.dropped.duplicate(), "taken": pk.taken.duplicate(), "rng": pk.rng_state, "bombs": pk.bomb_hits},
 		"acct": {"xp": sim.account.run_xp, "level": sim.account.run_level},
 		"hp": share, "last_stand": h.last_stand_used}
+	if not P.choice.is_empty() and P.choice_source == "element":
+		out["echoice"] = int(P.choice[0]["el"])
+	return out
 
 static func _form(f: Form) -> Array:
 	return [f.id, f.rank, f.casts, f.fused, f.frank, f.cooldown]
@@ -160,6 +163,9 @@ static func restore(sim, S: Dictionary) -> void:
 	var bk: Dictionary = S.get("bank", {})
 	sim.bank.run = _floats(sim.bank.run, bk.get("run", []))
 	sim.bank.rng = int(bk.get("rng", sim.bank.rng))
+	# an element choice that was open (an event of the map): its orb lies before her again, so the choice comes back
+	if S.has("echoice"):
+		sim.pickups.place(sim, "orb", sim.hero.x, sim.hero.y, true, {"el": int(S["echoice"]), "choice": true})
 	var gr: Dictionary = S.get("gear", {})
 	sim.gear.seed = int(gr.get("seed", sim.gear.seed))
 	sim.gear.found = int(gr.get("found", sim.gear.found))

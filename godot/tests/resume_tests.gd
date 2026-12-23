@@ -18,6 +18,7 @@ func run_all(runner) -> void:
 	_clean()
 	test_round_trip()
 	test_levelup()
+	test_element_choice()
 	test_files()
 	test_title()
 	_clean()
@@ -155,6 +156,15 @@ func test_levelup() -> void:
 		back and r.progress.level == 5 and not r.progress.choice.is_empty() and r.progress.choice_source == "levelup", "%s %d" % [back, r.progress.level])
 	s.progress.choice_source = "chest"
 	T.check("resume: the choice of a chest is not kept", int(RunSave.capture(s)["level"]) == 5)
+
+## A choice of an element from an event stays: the orb lies before her again.
+func test_element_choice() -> void:
+	var s := _run()
+	s.progress.open_element_choice(s, 0)
+	var S := RunSave.capture(s)
+	var b := _back(S)
+	var orbs := b.pickups.list.filter(func(p): return p["kind"] == "orb" and p.get("choice", false))
+	T.check("resume: an open element choice comes back as its orb", S.get("echoice", -1) == 0 and orbs.size() == 1, str(S.get("echoice", -1)))
 
 func test_files() -> void:
 	Saves.select(2)
