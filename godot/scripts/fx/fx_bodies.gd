@@ -160,9 +160,9 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 		"begleiter":
 			if lk == "rock":       # Moosgolem
 				var p := _at(t["x"], t["y"], t.get("h", 0.0))
-				var n := _one(st, "b", "golem", S, [Color(0.07, 0.09, 0.04), Color(0.3, 0.33, 0.18), Color(0.62, 0.8, 0.35)])
+				var n := _one(st, "b", "golem", S, [Color(0.2, 0.19, 0.15), Color(0.4, 0.4, 0.3), Color(0.7, 0.92, 0.42)])
 				var f := _heading(st, p, 270.0)
-				_put(n, p + Vector3(0, absf(sin(fx.time * 6.0)) * 0.05, 0), along(Vector3(f.x, 0, f.z)), _size(1.25))
+				_put(n, p + Vector3(0, absf(sin(fx.time * 6.0)) * 0.05, 0), along(Vector3(f.x * 0.6, 0, f.z * 0.6 + 1.0)), _size(1.35))   # turned toward the eye: head and both arms show
 				return true
 			if lk == "shot":       # the second stag or light fairy
 				_beast(el, S, st, "b", _at(t["x"], t["y"], 0.0), t.get("h", 10.0))
@@ -962,7 +962,7 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 			var wolves: Array = t.get("wolves", [])
 			for i in wolves.size():
 				var w: Dictionary = wolves[i]
-				var n := _one(st, "w%d" % i, "wolf", S, [Color(0.2, 0.27, 0.4), Color(0.6, 0.7, 0.84), Color(0.92, 0.97, 1.0)])
+				var n := _one(st, "w%d" % i, "wolf", S, [Color(0.07, 0.12, 0.26), Color(0.26, 0.4, 0.62), Color(0.8, 0.92, 1.0)])
 				var p := _at(w["x"], w["y"], 0.0)
 				var key := "p%d" % i
 				var prev: Vector3 = st.get(key, p)
@@ -972,7 +972,7 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 				if run:
 					heading = rad_to_deg(atan2(-(p.z - prev.z), p.x - prev.x))
 					st["h%d" % i] = heading
-				var apart := Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 0.9       # so the three read as three
+				var apart := Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 1.7       # so the three read as three
 				_put(n, p + apart, yaw(heading), _size(1.45 * a))
 				FxShapes.gallop(n, now * 15.0 + i * 2.0 if run else 0.0, 0.7 if run else 0.0)
 		2:            # Donnerluchs
@@ -1012,16 +1012,16 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 			FxShapes.flap(n, sin(now * 4.5) * 0.55)
 		6:            # Nachtraben
 			var birds: Array = t.get("birds", [])
-			for i in mini(birds.size(), 8):          # eight that can be told apart, not a clot of wings
+			for i in mini(birds.size(), 6):          # six that can be told apart, not a clot of wings
 				var b: Dictionary = birds[i]
 				var n := _one(st, "r%d" % i, "bird", S, [Color(0.01, 0.0, 0.03), Color(0.09, 0.06, 0.16), Color(0.72, 0.5, 1.0)])
-				var apart := Vector3(cos(i * 2.4 + now * 1.7), 0.25 * sin(i * 1.3 + now * 3.0), sin(i * 2.4 + now * 1.7)) * (1.1 + 0.3 * (i % 3))
+				var apart := Vector3(cos(i * 2.4 + now * 1.7), 0.25 * sin(i * 1.3 + now * 3.0), sin(i * 2.4 + now * 1.7)) * (1.6 + 0.55 * (i % 3))
 				var p := _at(b["x"], b["y"], b["z"]) + apart
 				var key := "p%d" % i
 				var prev: Vector3 = st.get(key, p - Vector3.RIGHT)
 				st[key] = p
 				var d := p - prev
-				_put(n, p, along(Vector3(d.x, 0, d.z)) if d.length() > 0.005 else yaw(float(b["a"])), _size(1.05 * a))
+				_put(n, p, along(Vector3(d.x, 0, d.z)) if d.length() > 0.005 else yaw(float(b["a"])), _size(1.3 * a))
 				FxShapes.flap(n, sin(now * 17.0 + i * 2.0) * 0.8)
 		_:            # Eisenwaechter: an armed guard of steel
 			var n := _one(st, "b", "guard", S)

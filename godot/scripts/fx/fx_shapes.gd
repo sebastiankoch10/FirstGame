@@ -506,15 +506,17 @@ func _make(name: String) -> Mesh:
 				_limb(Vector3(-0.08, 0.3, 0.2 * s), Vector3(0.02, 0.52, 0.3 * s), 0.028, 0.012, 1.0, 0.4)
 				_limb(Vector3(-0.04, 0.16, 0.12 * s), Vector3(0.18, 0.3, 0.2 * s), 0.025, 0.01, 0.9, 0.3)
 				_limb(Vector3(-0.08, 0.34, 0.22 * s), Vector3(-0.3, 0.46, 0.28 * s), 0.022, 0.008, 0.9, 0.3)
-		"golem":               # a squat man of boulders with fists on the ground
-			_lump(Vector3(0, 0.62, 0), Vector3(0.28, 0.3, 0.36), 0.2, 0.4, 121)
-			_lump(Vector3(0.1, 0.98, 0), Vector3(0.16, 0.14, 0.17), 0.18, 0.55, 122, 4, 7)
+		"golem":               # a man of boulders: a head of its own with two bright eyes, shoulders, arms that end in
+			# great fists on the ground, two short legs with a gap between them
+			_lump(Vector3(0, 0.68, 0), Vector3(0.32, 0.34, 0.42), 0.18, 0.46, 121, 5, 9)
+			_lump(Vector3(0.1, 1.14, 0), Vector3(0.17, 0.17, 0.18), 0.08, 0.72, 122, 4, 7)
 			for s in [-1.0, 1.0]:
-				_lump(Vector3(0.23, 1.0, 0.07 * s), Vector3(0.035, 0.035, 0.035), 0.0, 1.0, 123, 3, 4, 1.0)
-				_lump(Vector3(0.02, 0.78, 0.44 * s), Vector3(0.2, 0.19, 0.19), 0.24, 0.5, 124, 4, 7)
-				_lump(Vector3(0.16, 0.45, 0.52 * s), Vector3(0.13, 0.17, 0.13), 0.22, 0.38, 125, 4, 6)
-				_lump(Vector3(0.26, 0.17, 0.55 * s), Vector3(0.2, 0.17, 0.18), 0.22, 0.56, 126, 4, 7)
-				_lump(Vector3(-0.04, 0.2, 0.19 * s), Vector3(0.17, 0.22, 0.15), 0.2, 0.32, 127, 4, 6)
+				_lump(Vector3(0.27, 1.16, 0.08 * s), Vector3(0.05, 0.05, 0.05), 0.0, 1.0, 123, 3, 4, 1.0)
+				_lump(Vector3(0.0, 0.9, 0.42 * s), Vector3(0.21, 0.19, 0.2), 0.18, 0.62, 124, 4, 7)
+				_limb(Vector3(0.02, 0.86, 0.46 * s), Vector3(0.18, 0.34, 0.66 * s), 0.17, 0.14, 0.4)
+				_lump(Vector3(0.26, 0.2, 0.72 * s), Vector3(0.22, 0.2, 0.2), 0.2, 0.55, 126, 4, 7)
+				_limb(Vector3(-0.04, 0.46, 0.17 * s), Vector3(-0.02, 0.08, 0.26 * s), 0.18, 0.15, 0.36)
+				_lump(Vector3(0.06, 0.06, 0.27 * s), Vector3(0.17, 0.08, 0.13), 0.1, 0.42, 127, 4, 6)
 		"horse_leg":
 			_limb(Vector3(0, 0, 0), Vector3(0.08, -0.2, 0), 0.065, 0.045, 0.28)
 			_limb(Vector3(0.08, -0.2, 0), Vector3(0.02, -0.4, 0), 0.04, 0.032, 0.22)
