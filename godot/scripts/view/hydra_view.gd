@@ -87,7 +87,7 @@ func setup(view: BossView, s: Sim) -> void:
 	neck_mat.set_shader_parameter("sun1", Vector4(su[1][0], su[1][1], su[1][2], su[1][3]))
 	var e: Array = look["bands"]
 	neck_mat.set_shader_parameter("edges", Vector4(e[0], e[1], e[2], e[3]))
-	neck_mat.set_shader_parameter("amb", float(look["ambient"]))
+	neck_mat.set_shader_parameter("amb", float(look["ambient"]) + 0.14)   # the shaded side of a neck stays apart from its outline
 	for tag in ["scale", "scale_seam", "belly", "belly_seam"]:
 		var arr := PackedVector3Array()
 		for c in look["ramps"][tag]:

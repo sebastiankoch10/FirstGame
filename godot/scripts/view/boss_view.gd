@@ -46,7 +46,7 @@ const OWN_RAMPS := {
 	GRAVE: [Color(0.96, 0.96, 1.0), Color(1.0, 0.86, 0.55), Color(0.5, 0.34, 0.76), Color(0.14, 0.1, 0.22)],
 	MOONSTONE: [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36), Color(0.56, 0.5, 0.58), Color(0.26, 0.22, 0.28)],
 	ECLIPSE: [Color(0.86, 0.84, 1.0), Color(0.34, 0.22, 0.52), Color(0.12, 0.07, 0.2), Color(0.04, 0.02, 0.08)],
-	ASH: [Color(1.0, 0.9, 0.7), Color(1.0, 0.64, 0.28), Color(1.0, 0.42, 0.14), Color(0.76, 0.14, 0.08)],
+	ASH: [Color(1.0, 0.76, 0.42), Color(1.0, 0.64, 0.28), Color(1.0, 0.42, 0.14), Color(0.76, 0.14, 0.08)],
 	MOURN: [Color(1.0, 0.94, 0.84), Color(0.92, 0.5, 0.52), Color(0.6, 0.14, 0.22), Color(0.22, 0.05, 0.1)],
 	MASK_GOLD: [Color(1.0, 0.96, 0.82), Color(1.0, 0.8, 0.4), Color(0.8, 0.5, 0.2), Color(0.3, 0.18, 0.08)],
 	THORN: [Color(1.0, 0.78, 0.62), Color(0.86, 0.32, 0.26), Color(0.48, 0.14, 0.14), Color(0.2, 0.08, 0.06)],
@@ -939,7 +939,7 @@ func _matter(z: Dictionary) -> void:
 		"lane":
 			_lane(z, el, heat)
 		"magma":
-			_shape(z, el, heat, 1.0)
+			_shape(z, el, heat, 0.7)
 			if age >= warn:
 				_pillar(z, el, heat)
 		"earth":
@@ -1110,7 +1110,7 @@ func _shape(z: Dictionary, el: int, heat: float, tall: float) -> void:
 						var s := _h(cx * 31 + cy, k + id)
 						var px := (cx + 0.22 + 0.56 * _h(cx + k, cy)) * cell
 						var py := (cy + 0.22 + 0.56 * _h(cy + k, cx)) * cell
-						_flame(px, py + Hazards.FEET, tw, th * (0.5 + 0.5 * s), _fill_col(_tongue_col(R, heat, s)), s)
+						_flame(px, py + Hazards.FEET, tw, th * (0.5 + 0.5 * s), _tongue_col(R, heat * 0.8, s), s)
 					var mid := Vector2((cx + 0.5) * cell, (cy + 0.5) * cell + Hazards.FEET)
 					_bed(mid.x, mid.y, cell * 0.5, 0.0, bed_col, heat, R, 2.0)
 
@@ -2171,7 +2171,7 @@ func _gauze(z: Dictionary, el: int, heat: float, night: bool = false, low: bool 
 		var c: Color = (R[2] as Color).lerp(R[1], 0.3 + 0.5 * s) * (0.4 + 0.3 * minf(heat, 1.2))
 		c.a = (0.1 + 0.22 * q0) if warning else 0.28 * fade
 		if night:
-			c.a = (0.2 + 0.35 * q0) if warning else 0.75 * fade
+			c.a = (0.42 + 0.4 * q0) if warning else 0.75 * fade
 		dust.up(_ground(q.x, q.y), (40.0 + 24.0 * s) / U.UNITS_PER_M, (18.0 + 30.0 * s) * (0.5 if warning else 1.0) * (0.8 if night else 1.0) * U.K_UP / U.UNITS_PER_M,
 			_veil(q.x, q.y, c), lean + (s - 0.5) * 0.2, s, 0.3)
 	if z["shape"] == "ring":
@@ -2301,14 +2301,14 @@ func _prism(z: Dictionary, el: int, heat: float, mirror: bool, fringe: Array = P
 		if not ring:                                  # no piece reaches past the ends of the ray
 			piece = minf(piece, length)
 			at = pts[0] + (pts[n - 1] - pts[0]).normalized() * clampf(k * length / maxf(1.0, n - 1), piece * 0.5, length - piece * 0.5)
-		bed.flat(U.to3(at.x, at.y, floor_px + 1.0), piece / U.UNITS_PER_M, (w + 14.0) / U.UNITS_PER_M, deg_to_rad(along[k]), lc)
+		bed.flat(U.to3(at.x, at.y, floor_px + 1.0), piece / U.UNITS_PER_M, (w + 14.0) / U.UNITS_PER_M, deg_to_rad(along[k]), _veil(at.x, at.y, lc))
 	if mirror:
 		_mirror(z, R, p, warning, fade, floor_px)
 	if warning:
 		for k in n:
-			if seen[k] == 0 or (k % 4) * 0.17 < 0.54 - p:
-				continue                              # a quarter of the glints at a time, all of them by 54 %
-			var tw := 0.6 + 0.4 * sin(time * 13.0 + k * 1.7 + id)
+			if seen[k] == 0 or k % 2 == 1 or (k % 8) * 0.085 < 0.54 - p:
+				continue                              # every second glint, a quarter of them at a time, calm
+			var tw := 0.75 + 0.25 * sin(time * 6.0 + k * 1.7 + id)
 			var c: Color = white * (0.8 + 1.4 * p) * tw
 			var sz := 0.07 + 0.06 * p
 			orbs.up(U.fig3(pts[k].x, pts[k].y, PRISM_H) + up, sz, sz, Color(c.r, c.g, c.b, 0.35 + 0.5 * p))
