@@ -17,6 +17,7 @@ func run_all(runner) -> void:
 	test_auto_shot()
 	test_lob()
 	test_fan()
+	test_brake()
 	test_ring()
 	test_charge()
 	test_phase()
@@ -141,6 +142,25 @@ func test_first() -> void:
 			guard += 1
 		seen.append(b["cast_key"])
 	T.check("mini: the forest guardian plays lightning, throw, lightning", seen == ["lightning", "lob", "lightning"], str(seen))
+
+## Frost and shock brake the walk of a miniboss as in the template (boss_step) and run out.
+func test_brake() -> void:
+	var way := []
+	for braked in [false, true]:
+		var s := _sim()
+		var b := _mini(s, "warden")
+		b["y"] = s.hero.y - 600.0
+		var i := s.horde.index_of(b["hid"])
+		if braked:
+			s.horde.slow_time[i] = 90.0
+			s.horde.slow_factor[i] = 0.5
+		var from: float = b["y"]
+		T.run(s, 60)
+		way.append(float(b["y"]) - from)
+		if braked:
+			T.run(s, 40)
+			way.append(s.horde.slow_time[i])
+	T.check("mini: a slow halves its walk and runs out", way[0] > 30.0 and absf(way[1] / way[0] - 0.5) < 0.05 and way[2] == 0.0, str(way))
 
 func test_auto_shot() -> void:
 	var s := _sim()

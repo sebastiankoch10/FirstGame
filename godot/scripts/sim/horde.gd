@@ -657,6 +657,8 @@ func step(sim) -> void:
 				burn_time[i] -= 1.0
 				sim.damage_dealt += bb
 				sim.stats.damage(burn_src[i], bb, sim.time, false)
+			slow_time[i] = maxf(0.0, slow_time[i] - 1.0)          # its own code walks it and reads what is left
+			shock_time[i] = maxf(0.0, shock_time[i] - 1.0)
 			continue
 		var in_cull := x[i] > _cl and x[i] < _cr and y[i] > _ct and y[i] < _cb
 		var k := 1
@@ -846,7 +848,7 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 	py = y[i]
 	# what the elements left on it (enemy_pursue): frost slows, a shock slows a little; both run out by the step
 	# while it walks or stands staggered, not while it strikes
-	var held := (slow_factor[i] if slow_time[i] > 0.0 else 1.0) * (_shock_pace if shock_time[i] > 0.0 else 1.0)
+	var held := pace_share(i)
 	if hit_stun[i] > 0.0 or attack_time[i] >= 0.0:
 		vx[i] = 0.0
 		vy[i] = 0.0
@@ -898,6 +900,10 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 		var p: Vector2 = sim.map.resolve(tx, ty, BODY_R)
 		x[i] = p.x
 		y[i] = p.y
+
+## The share of its pace the elements leave it: frost slows, a shock slows a little (bosses read it too).
+func pace_share(i: int) -> float:
+	return (slow_factor[i] if slow_time[i] > 0.0 else 1.0) * (_shock_pace if shock_time[i] > 0.0 else 1.0)
 
 ## The timers of a hit run on (enemy_reaction_step): stagger, ice, the stop and twitch of the picture, a push, the
 ## gold trail of the life bar.

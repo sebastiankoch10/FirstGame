@@ -267,8 +267,11 @@ func move(sim, b: Dictionary) -> void:
 		var blend := 1.0 - exp(-4.0 * dt)
 		if dist > radius + CHASE_NEAR:
 			var dir := U.pdir(b["x"], b["y"], hero.x, hero.y)
-			M["vx"] = lerpf(M["vx"], U.ldx(CHASE, dir), blend)
-			M["vy"] = lerpf(M["vy"], U.ldy(CHASE, dir), blend)
+			# frost and shock brake its walk as in the template (boss_step), never its rush
+			var i: int = sim.horde.index_of(b["hid"])
+			var pace: float = CHASE * (sim.horde.pace_share(i) if i >= 0 else 1.0)
+			M["vx"] = lerpf(M["vx"], U.ldx(pace, dir), blend)
+			M["vy"] = lerpf(M["vy"], U.ldy(pace, dir), blend)
 			_go(sim, b, float(b["x"]) + float(M["vx"]) * dt, float(b["y"]) + float(M["vy"]) * dt)
 			b["walk"] = true
 	if absf(hero.x - float(b["x"])) > 35.0:
