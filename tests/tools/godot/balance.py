@@ -394,7 +394,7 @@ def runs(a):
     out = []
 
     def work(spec):
-        args = ["mode=run", "level=%s" % spec[0], "seed=%s" % spec[1], "talents=%d" % a.talents, "min=%d" % a.min] + (["weapon"] if a.weapon else []) + (["gear=1"] if a.gear else [])
+        args = ["mode=run", "level=%s" % spec[0], "seed=%s" % spec[1], "talents=%d" % a.talents, "min=%d" % a.min] + (["weapon"] if a.weapon else []) + (["gear=1"] if a.gear else []) + a.extra
         return run_godot(args, timeout=4 * 3600)
 
     with cf.ThreadPoolExecutor(max(1, min(a.jobs, len(specs)))) as ex:
@@ -466,6 +466,7 @@ def main():
     w.add_argument("--jobs", type=int, default=8)
     w.add_argument("--weapon", action="store_true")
     w.add_argument("--gear", action="store_true", help="bring a full set of the level before")
+    w.add_argument("--extra", action="append", default=[], help="another option of bench.gd, e.g. klass=mage")
     wr = sub.add_parser("runs-report")
     wr.add_argument("names", nargs="+")
     lv = sub.add_parser("level")

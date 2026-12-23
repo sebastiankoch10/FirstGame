@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag: Arkanistin 85 Leben
+`godot/scripts/sim/hero.gd`, `godot/tests/mage_tests.gd`, `godot/tests/bench.gd`, `tests/tools/godot/balance.py` (`--extra`), Doku.
+
 ### 23.12.2026 · Claude · Dauerauftrag: Kante an der Kesselwand des Behemoths (am Bild nicht geprüft)
 `godot/scripts/view/boss_view.gd`, `docs/Bugs & Ideen.md`.
 

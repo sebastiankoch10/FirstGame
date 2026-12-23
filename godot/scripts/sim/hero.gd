@@ -8,7 +8,7 @@ const MOVE_SPEED := 3.4           # world units per step (the Samurai's; move_sp
 const MAX_HP := 104.0
 const POWER := 2.0
 ## life, pace (world units per step) and power of each class (ObjectPlayer Create: "Samurai", "Mage")
-const CLASSES := {"samurai": [104.0, 3.4, 2.0], "mage": [70.0, 2.8, 4.0]}
+const CLASSES := {"samurai": [104.0, 3.4, 2.0], "mage": [85.0, 2.8, 4.0]}
 const BODY_R := 10.0
 const PICKUP_R := 96.0
 const CORE_H := 34.0              # her core for flying attacks lies this far above the feet

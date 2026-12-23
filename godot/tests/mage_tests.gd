@@ -67,14 +67,14 @@ func test_class() -> void:
 	T.check("mage: the Samurai is the class without a choice", s.hero.klass == "samurai" and s.heavy.enabled and not s.arcane.enabled
 		and T.near(s.hero.max_hp, 104.0) and T.near(s.hero.move_speed, 3.4))
 	s.set_class("mage")
-	T.check("mage: 70 life, pace 2.8, power 4 (ObjectPlayer Create, Mage)", T.near(s.hero.max_hp, 70.0) and T.near(s.hero.hp, 70.0)
+	T.check("mage: 85 life (reset_round, K33), pace 2.8, power 4", T.near(s.hero.max_hp, 85.0) and T.near(s.hero.hp, 85.0)
 		and T.near(s.hero.move_speed, 2.8) and T.near(s.hero.power, 4.0), "%f %f %f" % [s.hero.max_hp, s.hero.move_speed, s.hero.power])
 	T.check("mage: her staff replaces the blade", s.arcane.enabled and not s.heavy.enabled)
 	var x0 := s.hero.x
 	T.run(s, 30, {"mx": 1.0, "my": 0.0})
 	T.check("mage: she walks 2.8 per step", T.near(s.hero.x - x0, 84.0, 0.5), "%f" % (s.hero.x - x0))
 	s.hero.apply_level(11)
-	T.check("mage: every level grows her as every class (+0.15 power, +1.2 life)", T.near(s.hero.power, 5.5) and T.near(s.hero.max_hp, 82.0),
+	T.check("mage: every level grows her as every class (+0.15 power, +1.2 life)", T.near(s.hero.power, 5.5) and T.near(s.hero.max_hp, 97.0),
 		"%f %f" % [s.hero.power, s.hero.max_hp])
 
 func test_target() -> void:

@@ -357,6 +357,12 @@ func whole_run(opt: Dictionary) -> void:
 	var minutes := float(opt.get("min", "30"))
 	var s := Sim.new(int(opt.get("level", "0")), int(opt.get("seed", "2")))
 	s.test_no_death = true
+	if opt.has("klass"):
+		s.set_class(String(opt["klass"]))
+	if opt.has("hp"):                  # another starting life of the class (to weigh a number)
+		s.hero.base_hp = float(opt["hp"])
+		s.hero.max_hp = s.hero.base_hp
+		s.hero.hp = s.hero.base_hp
 	var tp := int(opt.get("talents", "1"))
 	if tp == ACT_TALENTS:
 		@warning_ignore("integer_division")
