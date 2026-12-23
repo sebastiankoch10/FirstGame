@@ -9,6 +9,7 @@ extends FxKit
 ## Bent air (bend) only shows on big hits: the finisher that closes a combo, the finale and its sword circles, the
 ## big step of an ability from rank 6 (fx_abilities.gd), the landing of a leaping elite and a heavy strike that hits the hero.
 
+const DRAGON := preload("res://scripts/sim/bosses/boss_dragon.gd")
 const FIRE := Color(1.0, 0.45, 0.12)
 const FIRE_HOT := Color(1.0, 0.82, 0.55)
 const STEEL := Color(1.0, 0.9, 0.72)
@@ -610,6 +611,8 @@ func _boss(e: Dictionary) -> void:
 				audio.play("swamp_roar", 0.9)
 			rig.add_trauma(0.3)
 		"boss_cast":
+			if dragon and e["key"] == "volley" and enabled:
+				_salvo_lanes(e)
 			for c in e.get("cue", []):                    # a court boss sounds the cue of its cast (court_begin: fg_sfx)
 				audio.play(c, 0.8)
 			if dragon:
@@ -692,9 +695,43 @@ func _boss(e: Dictionary) -> void:
 		"boss_enrage":
 			audio.play("dragon_roar" if dragon else ("swamp_roar" if swamp else "boss_phase"), 1.0)
 			rig.add_trauma(0.4)
+			if enabled:
+				_annihilation(hot)
 		"boss_shots":
 			var fam := int(e["fam"])
 			audio.play(SHOT_CUE.get(fam, "e_dark_cast"), 0.45)
+
+## The Vernichtungsangriff closes in on her: rings of tall tongues rise from the ground, each nearer than the last.
+func _annihilation(hot: Color) -> void:
+	var hero := sim.hero
+	var three := [hot.darkened(0.8), hot.lerp(FIRE, 0.7).darkened(0.15), hot.lerp(FIRE, 0.35)]
+	var up := FxBodies.along(Vector3(0, 1, 0))
+	for wave in 6:
+		var r := 11.0 - wave * 1.7
+		var n := 30 - wave * 3
+		for i in n:
+			var a := TAU * i / n + wave * 0.6
+			var p := _fig(hero.x, hero.y, 2.0) + Vector3(cos(a) * r, 0.0, sin(a) * r)
+			abilities.bodies.sh.bit("tongue", three, p, up, Vector3.ONE * (1.1 + 0.2 * wave), 1.0,
+				{"delay": wave * 0.95 + 0.012 * i, "grow": 0.3, "out": 0.35, "v": Vector3(0, 0.8, 0)})
+
+## The lanes of the Void-Salven are laid out on the ground before the first shot flies.
+func _salvo_lanes(e: Dictionary) -> void:
+	var b: Dictionary = sim.bosses.by_hid(int(e["hid"]))
+	if b.is_empty():
+		return
+	var m := DRAGON.mouth(b)
+	var aim := U.pdir(m.x, m.y, sim.hero.x, sim.hero.y)
+	var three := [Color(0.03, 0.0, 0.08), Color(0.32, 0.1, 0.6), Color(0.85, 0.65, 1.0)]
+	var w := float(e.get("warning", 0.9))
+	for lane in 5:
+		var dir := aim + (lane - 2) * 13.0
+		var turn := FxBodies.yaw(dir)
+		for k in 8:
+			var d := 90.0 + k * 62.0
+			var p := _fig(m.x + U.ldx(d, dir), m.y + U.ldy(d, dir), 3.0)
+			abilities.bodies.sh.bit("shard", three, p, turn, Vector3(1.0, 0.25, 0.8), maxf(0.3, w - k * 0.05 + 0.3),
+				{"delay": k * 0.05, "grow": 0.15, "out": 0.25})
 
 ## The sound of a boss's fan as it flies (dark orbs if not named).
 const SHOT_CUE := {Shots.FAM_WIND: "e_wind_cast", Shots.FAM_GLASS: "e_ice_cast", Shots.FAM_STAR: "e_light_hit", Shots.FAM_ROSE: "e_fire_cast"}

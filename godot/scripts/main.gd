@@ -186,6 +186,8 @@ func _ready() -> void:
 			var i := sim.horde.index_of(b["hid"])
 			sim.horde.hp[i] = sim.horde.max_hp[i] * clampf(float(opt["boss_hp"]), 0.01, 1.0)
 			sim.horde.hp_trail[i] = sim.horde.hp[i]
+		if not b.is_empty() and opt.has("rage"):           # picture tests: its Vernichtungsangriff starts at once
+			b["rage_t"] = 1.0e9
 		if not b.is_empty() and not opt.has("build") and not opt.has("level") and not opt.has("bare"):
 			sim.bosses.test_equip(sim, -1.0, opt.has("random_build"))
 		if not b.is_empty() and not opt.has("talents") and not opt.has("bare"):
