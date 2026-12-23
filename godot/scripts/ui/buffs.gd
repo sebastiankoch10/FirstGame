@@ -80,7 +80,7 @@ static func list(sim) -> Array:
 	var boss := "Gegner"
 	var lead: Dictionary = sim.bosses.lead()
 	if not lead.is_empty():
-		boss = String(lead["name"])
+		boss = String(lead["name"]) if lead["name"] != "" else "?"
 	if hero.poison_time > 0.0:
 		out.append(make("poison", 2, "Gift", "Du verlierst %s Leben pro Sekunde." % _num(hero.poison_dps, 1), boss, Ui.tex("buff_glyph_0"), hero.poison_time))
 	if hero.root_time > 0.0:

@@ -21,6 +21,7 @@ func run_all(runner) -> void:
 	test_rhythm()
 	test_boss_hides()
 	test_whisper()
+	test_names()
 	test_life()
 	test_items()
 	test_saved()
@@ -220,6 +221,24 @@ func test_whisper() -> void:
 	c.horde.spawn_kind(c, c.hero.x - 200.0, c.hero.y, Horde.K_SCOUT)
 	_steps(c, 5)
 	T.check("story: in the Versunkener Tempel only its skeletons do", beast and not c.story.whisper.is_empty())
+
+## The name of a boss as it comes, and the text of its banner.
+func _called(level: int, key: String, done: int, story: bool = true) -> Array:
+	var s := _sim(level)
+	s.story.on = story
+	s.account.cleared = done
+	var b := s.bosses.spawn(s, load(Bosses.DEFS[key]).new(), 1, Vector2(s.hero.x + 300.0, s.hero.y))
+	return [b["name"], s.bosses.banner.back()["text"]]
+
+func test_names() -> void:
+	T.check("story: the king has a name until level 8 is done, then nowhere; in level 8 never",
+		_called(0, "behemoth", 7) == ["SUMPFBEHEMOTH", "SUMPFBEHEMOTH"] and _called(0, "behemoth", 8) == ["", ""] and _called(7, "behemoth", 7) == ["", ""])
+	T.check("story: the twins are Ise und Brande in level 9 and, once level 8 is done, everywhere",
+		_called(0, "twins", 7)[0] == "DIE ZWILLINGSHEXEN" and _called(1, "twins", 8)[0] == "Ise und Brande" and _called(8, "twins", 8)[0] == "Ise und Brande")
+	T.check("story: outside a real game (boss test, test room) the names stay", _called(7, "behemoth", 9, false)[0] == "SUMPFBEHEMOTH")
+	var names: Array = TestMenu.bosses().map(func(e): return e[1])
+	T.check("story: the names of the story in the list of the boss test", names.has("Die Amme") and names.has("Der Chor") and names.has("Aschenflügel")
+		and names.has("Die erste Tür") and names.has("Die dritte Tür"), str(names))
 
 func test_life() -> void:
 	var s := _sim(0)

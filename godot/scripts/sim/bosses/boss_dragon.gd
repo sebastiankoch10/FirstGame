@@ -27,7 +27,7 @@ const BULLET_LIFE := 4.0
 
 func _init() -> void:
 	id = "dragon"
-	name = "Aschenfluegel"
+	name = "Aschenflügel"
 	base_hp = 9200.0
 	radius = 108.0
 	height = 300.0

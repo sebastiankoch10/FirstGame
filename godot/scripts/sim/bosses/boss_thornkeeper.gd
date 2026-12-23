@@ -6,7 +6,7 @@ extends "res://scripts/sim/bosses/boss_mini.gd"
 func _init() -> void:
 	_init_mini()
 	id = "thornkeeper"
-	name = "Dornenhueter"
+	name = "Die dritte Tür"
 	tier = 2
 	slot = 4
 	base_hp = 8000.0

@@ -71,9 +71,9 @@ func _dmg(minute: float, base: float) -> float:
 
 func test_defs() -> void:
 	var ok := true
-	var want := {"sentinel": ["Waldwaechter", 0, 0, 4400.0, 10.0, 6.0, 30.0, 18.0, 44.0, 116.0],
-		"warden": ["Runenwaechter", 1, 2, 5800.0, 14.0, 10.0, 58.0, 30.0, 48.0, 130.0],
-		"thornkeeper": ["Dornenhueter", 2, 4, 8000.0, 14.0, 10.0, 52.0, 30.0, 54.0, 146.0]}
+	var want := {"sentinel": ["Die erste Tür", 0, 0, 4400.0, 10.0, 6.0, 30.0, 18.0, 44.0, 116.0],
+		"warden": ["Die zweite Tür", 1, 2, 5800.0, 14.0, 10.0, 58.0, 30.0, 48.0, 130.0],
+		"thornkeeper": ["Die dritte Tür", 2, 4, 8000.0, 14.0, 10.0, 52.0, 30.0, 54.0, 146.0]}
 	for key in want:
 		var d = load(Bosses.DEFS[key]).new()
 		var w: Array = want[key]

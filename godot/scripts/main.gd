@@ -121,6 +121,8 @@ func _ready() -> void:
 		klass = String(Saves.launch.get("class", "samurai"))
 	sim = Sim.new(lv, int(resume.get("seed", opt.get("seed", "1"))))
 	sim.set_class("mage" if klass in ["mage", "arkanistin", "arcanist"] else "samurai")
+	var story_pics: bool = opt.keys().any(func(k): return String(k).begins_with("story"))
+	sim.story.on = story_pics             # a picture with one of its options has the names of the story from the start
 	if not resume.is_empty():
 		RunSave.early(sim, resume)        # the same map and the same gate as before
 	elif not opt.has("seed"):
@@ -247,7 +249,7 @@ func _ready() -> void:
 			var a := TAU * k / maxf(1.0, n) + 0.4
 			g.drop(sim.hero.x + cos(a) * 90.0, sim.hero.y + sin(a) * 60.0, g.generate(g.random_slot(), k % 4, g.item_level(sim) + 2), sim)
 		sim.take_events()
-	if _keep or opt.keys().any(func(k): return String(k).begins_with("story")):      # the sentences of the story: a real game keeps them, pictures begin without any
+	if _keep or story_pics:      # the sentences of the story: a real game keeps them, pictures begin without any
 		if _keep:
 			sim.story.load_from(Saves.read(Saves.STORY))
 		if opt.has("story_all"):

@@ -228,7 +228,7 @@ func test_bosses() -> void:
 	T.check("room: Boss entfernen ends the fight without its death: no body, no blocks, no test, nothing falls",
 		B.list.is_empty() and left == 0 and B.test.is_empty() and s.pickups.list.is_empty() and not s.population.hold, str(left))
 	var w := _room(10, 0)
-	T.check("room: the hydra lives in the Versunkener Tempel only", not w.room.boss(w, "hydra") and w.room.note == "Die Hydra lebt im Versunkenen Tempel (Level 3)" and w.bosses.list.is_empty(), w.room.note)
+	T.check("room: the hydra lives in the Versunkener Tempel only", not w.room.boss(w, "hydra") and w.room.note == "Der Chor lebt im Versunkenen Tempel (Level 3)" and w.bosses.list.is_empty(), w.room.note)
 	var bl := TestRoom.boss_list()
 	T.check("room: the menu calls the three minibosses, then the nine main bosses", bl.size() == 12 and bl[0][0] == "sentinel" and bl[3][0] == "dragon", str(bl.size()))
 

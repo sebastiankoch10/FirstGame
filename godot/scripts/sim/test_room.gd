@@ -232,7 +232,7 @@ static func boss_list() -> Array:
 	for e in TestMenu.bosses():
 		if e[0] == "random":
 			continue
-		var label: String = "Hydra (Level 3)" if e[0] == "hydra" else String(e[1])
+		var label: String = "Der Chor (Level 3)" if e[0] == "hydra" else String(e[1])
 		(mains if e[2] else minis).append([e[0], label])
 	return minis + mains
 
@@ -241,7 +241,7 @@ static func boss_list() -> Array:
 func boss(sim, key: String) -> bool:
 	clear_boss(sim)
 	if key == "hydra" and String(sim.level.get("world", "")) != "schrein":
-		say("Die Hydra lebt im Versunkenen Tempel (Level 3)")
+		say("Der Chor lebt im Versunkenen Tempel (Level 3)")
 		return false
 	if not Bosses.DEFS.has(key):
 		say("Dieser Boss laesst sich gerade nicht rufen")

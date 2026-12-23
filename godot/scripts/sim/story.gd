@@ -28,6 +28,8 @@ const WHISPER_FAR := 330.0
 const WHISPER_ROOM := 90.0       # it stands clear of the others by this, when there is such a one
 const BEASTS := {"tempel": [0, 1, 2], "schrein": [0]}     # world -> roles that are Laubpaviane there (WorldView.HORDE_FIGURES)
 const LIFE_CHANCE := 1.0 / 3.0
+const KING_LEVEL := 7             # counted from 0
+const LAST_LEVEL := 8
 
 static var _data := {}
 static var _texts := {}           # id -> the entry of the file
@@ -69,6 +71,19 @@ static func item_entry(item_name: String) -> Dictionary:
 
 static func class_text(klass: String) -> String:
 	return String(data()["class"].get(klass, ""))
+
+# ---------------------------------------------------------------- the names
+
+## What a boss is called. The king gave his name away: he has none in his own level, and once that level is done
+## nowhere any more, neither in level 1. The twins get theirs in the last level, and everywhere from the same moment on.
+func boss_name(sim, def) -> String:
+	if on:
+		var told: bool = sim.account.cleared > KING_LEVEL
+		if def.id == "behemoth" and (told or sim.level_index == KING_LEVEL):
+			return ""
+		if def.id == "twins" and (told or sim.level_index == LAST_LEVEL):
+			return "Ise und Brande"
+	return def.name
 
 # ---------------------------------------------------------------- the save game
 

@@ -75,7 +75,7 @@ func test_spawn() -> void:
 	T.check("hydra: it lies in its pool at the boss point of the hall", T.near(b["x"], s.map.boss.x) and T.near(b["y"], s.map.boss.y)
 		and T.near(s.map.boss.x, 2048.0) and T.near(s.map.boss.y, 2048.0 - 2.0 * 48.0), str(s.map.boss))
 	T.check("hydra: its life, name and eight abilities", i >= 0 and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0)
-		and b["name"] == "DIE HYDRA" and (b["def"] as BossDef).abilities.size() == 8 and b["unlocked"] == 9)
+		and b["name"] == "DER CHOR" and (b["def"] as BossDef).abilities.size() == 8 and b["unlocked"] == 9)
 	T.check("hydra: three of its five heads live at first", alive == 3 and (Y["necks"] as Array).size() == 5)
 	T.check("hydra: body, heads and necks are its hit shapes", (b["parts"] as Array).size() == 3 + 3 * 3, str((b["parts"] as Array).size()))
 	T.check("hydra: phases at 70 and 35 percent", (b["def"] as BossDef).phase_of(0.71) == 1 and (b["def"] as BossDef).phase_of(0.7) == 2
@@ -101,7 +101,7 @@ func test_arena() -> void:
 	var d := U.pdist(A["cx"], A["cy"], s.hero.x, s.hero.y)
 	T.check("hydra: the water holds her at its edge", d <= float(A["r"]) + HYDRA.WADE + 0.5, "%f" % d)
 	var hits := _run(s, b, 1.5)
-	var flood := hits.filter(func(e): return e.get("src", "") == "Flut der Hydra")
+	var flood := hits.filter(func(e): return e.get("src", "") == "Flut des Chors")
 	T.check("hydra: its touch hurts in ticks", flood.size() >= 2, str(hits.size()))
 
 func test_shield() -> void:
@@ -166,7 +166,7 @@ func test_bite() -> void:
 	var b := _hydra(s)
 	_begin(s, b, "bite")
 	var hits := _run(s, b, 1.7)
-	var bites := hits.filter(func(e): return e.get("src", "") == "Biss der Hydra")
+	var bites := hits.filter(func(e): return e.get("src", "") == "Biss des Chors")
 	T.check("hydra: the heavy bite strikes her in its line", bites.size() == 1, str(bites.size()))
 	var s2 := _sim()
 	var b2 := _hydra(s2)
@@ -196,7 +196,7 @@ func test_script() -> void:
 		if order.size() >= 8:
 			break
 	T.check("hydra: phase 1 runs its written order", order == ["row", "bite", "geyser", "cross", "wave", "checker", "mist", "flood"], str(order))
-	T.check("hydra: its names show", said.has("DIE HYDRA") and said.has("Phase 1 - Drei Haeupter") and said.has("Kreuzatem"), str(said))
+	T.check("hydra: its names show", said.has("DER CHOR") and said.has("Phase 1 - Drei Haeupter") and said.has("Kreuzatem"), str(said))
 
 func test_heads_and_storm() -> void:
 	var s := _sim()

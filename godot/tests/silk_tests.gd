@@ -56,7 +56,7 @@ func test_spawn() -> void:
 	var def: BossDef = b["def"]
 	T.check("silk: the test mode brings her as in minute 30", i >= 0 and b["unlocked"] == 9
 		and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0) and T.near(H.body_r[i], 62.0), "%f" % H.max_hp[i])
-	T.check("silk: her name, her nine moves and her Vernichtungsangriff", b["name"] == "DIE SEIDENKOENIGIN" and def.abilities.size() == 9
+	T.check("silk: her name, her nine moves and her Vernichtungsangriff", b["name"] == "DIE AMME" and def.abilities.size() == 9
 		and def.label("silk_crown") == "Kronennetz" and def.label("silk_back") == "Rueckstich" and def.enrage_name == "Seidengrab"
 		and T.near(def.contact, 16.0) and T.near(def.intro, 1.2) and def is COURT)
 	T.check("silk: she changes her phase at 75, 50 and 25 % of her life", def.phase_of(0.76) == 1 and def.phase_of(0.75) == 2

@@ -1,5 +1,5 @@
 extends "res://scripts/sim/bosses/boss_court.gd"
-## Die Seidenkoenigin (court_def "silk" and court_silk of the GameMaker version, Boss-Design 02): a pale spider queen
+## Die Amme (the Seidenkoenigin of the template: court_def "silk" and court_silk of the GameMaker version, Boss-Design 02): a pale spider queen
 ## between four cocoons. Her threads hang slack while they warn and cut once they are taut; her jump lands where she
 ## aimed and tears every thread it lands on; she stabs with her forelegs, throws fans of pearls, strings the loom of
 ## parallel threads with one way through, pins a thread and pulls herself back along it, lets two cocoons swing, sweeps
@@ -11,7 +11,7 @@ const HOP_SWING := 82.0           # court_step: she hangs on her thread while th
 
 func _init() -> void:
 	id = "silk"
-	name = "DIE SEIDENKOENIGIN"
+	name = "DIE AMME"
 	radius = 62.0
 	height = 174.0
 	anchored = true

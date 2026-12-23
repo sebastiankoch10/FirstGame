@@ -81,7 +81,7 @@ func test_rows() -> void:
 	var info := TestMenu.info()
 	var f := TestMenu.fought(24)
 	T.check("testmode: Lauf ab Minute 24 says how far the run is and what comes next (run_test_fought, run_test_next)",
-		f["mini"] == 2 and f["main"] == 2 and String(info[1]) == "Stufe 43, 48 Faehigkeitsstufen" and String(info[5]).begins_with("Minute 25 - Dornenhueter"), str(info))
+		f["mini"] == 2 and f["main"] == 2 and String(info[1]) == "Stufe 43, 48 Faehigkeitsstufen" and String(info[5]).begins_with("Minute 25 - Die dritte Tür"), str(info))
 	TestMenu.change(_row("Startminute"), 1)
 	TestMenu.change(_row("Startminute"), 6)
 	T.check("testmode: the start minute runs from 0 to 29 and round", int(TestMenu.cfg["run_minute"]) == 1, str(TestMenu.cfg["run_minute"]))

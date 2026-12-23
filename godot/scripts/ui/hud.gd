@@ -351,7 +351,10 @@ func _boss_bar() -> void:
 	var bx := cx - bw * 0.5
 	var by := 107.0
 	var bh := 22.0
-	Ui.text(self, Ui.serif_b(), cx, 76, String(b["name"]).to_upper(), 31, Color("FBEAB8"), 1, 0.85)
+	if b["name"] == "":
+		_nameless(cx, 76.0, 170.0, 17.0, 1.0)
+	else:
+		Ui.text(self, Ui.serif_b(), cx, 76, String(b["name"]).to_upper(), 31, Color("FBEAB8"), 1, 0.85)
 	draw_rect(Rect2(bx, by + 6, bw, bh), Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bx - 3, by - 3, bw + 6, bh + 6), Ui.VOID)
 	draw_rect(Rect2(bx - 2, by - 2, bw + 4, bh + 4), Ui.BRONZE)
@@ -376,6 +379,13 @@ func _boss_bar() -> void:
 	if b["state"] == "transition":
 		Ui.text(self, Ui.hud_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
 
+## Where the name of the boss without one would stand: an empty plate between two diamonds (Story.boss_name).
+func _nameless(cx: float, y: float, half: float, tall: float, a: float) -> void:
+	Ui.fade_h(self, Rect2(cx - half, y - tall, half * 2.0, tall * 2.0), Color(0.02, 0.015, 0.03, 0.7 * a), 0.3)
+	for s in [-1.0, 1.0]:
+		Ui.fade_h(self, Rect2(cx - half, y + tall * s, half * 2.0, 1), Color(Ui.GOLD, 0.45 * a), 0.4)
+		Ui.diamond(self, cx + half * s, y, 4.0 + tall * 0.1, Color(Color("F0D28C"), a), Color(Ui.VOID, a))
+
 var _banner_y := 300.0
 
 ## The names of phases and mechanics, big in the middle (dult_banner_draw): a phase title in gold, a mechanic below.
@@ -399,6 +409,9 @@ func _banner() -> void:
 		var big: bool = e["phase"]
 		var y := y0 if big else y0 + 62.0
 		var size := 46 if big else 30
+		if e["text"] == "":
+			_nameless(W * 0.5, y, 240.0, 34.0, a)
+			continue
 		var w := Ui.text_w(Ui.serif_b() if big else Ui.hud_b(), e["text"], size) + 220.0
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - size * 0.75, w, size * 1.5), Color(0.03, 0.02, 0.03, 0.6 * a))
 		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + size * 0.75, w, 1), Color(Ui.GOLD, 0.8 * a))

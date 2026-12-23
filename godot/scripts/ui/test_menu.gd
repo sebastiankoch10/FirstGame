@@ -46,7 +46,8 @@ static func bosses() -> Array:
 		var minis: Array = []
 		for key in Bosses.DEFS:
 			var def: BossDef = load(Bosses.DEFS[key]).new()
-			var e := [key, String(def.name).capitalize(), def.main, int(def.get("slot")) if not def.main else -1, def.abilities.duplicate()]
+			var called: String = def.name if def.name != def.name.to_upper() else def.name.capitalize()
+			var e := [key, called, def.main, int(def.get("slot")) if not def.main else -1, def.abilities.duplicate()]
 			if def.main:
 				_bosses.append(e)
 			else:

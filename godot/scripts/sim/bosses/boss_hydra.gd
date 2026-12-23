@@ -1,5 +1,5 @@
 extends BossDef
-## Die Hydra of the sunken temple (K81 package 3 part 4; Boss-Design E4; scripts/hydra_boss, hydra_attacks and the
+## Der Chor, the Hydra of the sunken temple (K81 package 3 part 4; Boss-Design E4; scripts/hydra_boss, hydra_attacks and the
 ## written fight of the GameMaker version, every number unchanged). The end boss of the temple: a body in a pool at the
 ## boss point of the hall, five necks (three live at first) that spring after their heads, and a half circle in front
 ## of the pool as its arena. Once the heroine stands in it the flood rises round it: its touch hurts and holds her. Eight
@@ -40,7 +40,7 @@ const TABLE := {
 
 func _init() -> void:
 	id = "hydra"
-	name = "DIE HYDRA"
+	name = "DER CHOR"
 	base_hp = 9200.0
 	radius = 170.0
 	height = 110.0
@@ -346,7 +346,7 @@ func _arena_step(sim, b: Dictionary, dt: float) -> void:
 		A["next_hit"] = t + CONTACT_TICK
 		# the Vernichtungsangriff drowns the arena: a touch then costs a third of her life
 		var dmg_now := maxf(4.0, hero.max_hp * 0.34) if A["drown"] else BossDef.dmg(b, TABLE["flood"][3])
-		if hero.receive(sim, dmg_now, 0.0, A["cx"], A["cy"], "Flut der Hydra"):
+		if hero.receive(sim, dmg_now, 0.0, A["cx"], A["cy"], "Flut des Chors"):
 			_splash(H, hero.x, hero.y, 8, 120.0, 5.0)
 
 ## The script holds until the hall is closed and the flood stands (hydra_ready).
@@ -493,7 +493,7 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "attack", "k": "wave"},
 				{"a": "land"},
 				{"a": "heads", "keep": [0, 1, 2, 3, 4], "t": 2.4, "say": "Fuenf Haeupter"},
-				{"a": "say", "text": "Phase 3 - Hydra der Tiefe", "phase": true},
+				{"a": "say", "text": "Phase 3 - Chor der Tiefe", "phase": true},
 				{"a": "shrink", "to": 240.0, "dur": enrage_at},
 				{"a": "attack", "k": "geyser", "cut": 1.0, "say": "Tiefenreihe"},
 				{"a": "attack", "k": "row"},
@@ -976,7 +976,7 @@ func _event(sim, b: Dictionary, e: Dictionary) -> void:
 				if hero.protected():
 					sim.abilities.perfect(sim)
 					_perfect(sim, b, e["n"])
-				elif hero.receive(sim, BossDef.dmg(b, TABLE["bite"][3]), 0.0, a["ex"], a["ey"], "Biss der Hydra"):
+				elif hero.receive(sim, BossDef.dmg(b, TABLE["bite"][3]), 0.0, a["ex"], a["ey"], "Biss des Chors"):
 					a["landed"] = true
 		"bite_after":                              # a roll begun just before the bite from inside its line counts too
 			var k: Dictionary = H["necks"][e["n"]]

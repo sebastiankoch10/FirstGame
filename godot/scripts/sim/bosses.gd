@@ -232,7 +232,8 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF, seconds: flo
 	H.speed[i] = 0.0
 	H.scale[i] = 1.0
 	var stage := at_stage
-	var b := {"def": def, "hid": H.ids[i], "key": def.id, "name": def.name, "main": def.main, "slot": slot, "x": p.x, "y": p.y,
+	var called: String = sim.story.boss_name(sim, def)          # "" for the one without a name
+	var b := {"def": def, "hid": H.ids[i], "key": def.id, "name": called, "main": def.main, "slot": slot, "x": p.x, "y": p.y,
 		"scaling": sc, "unlocked": [3, 6, 9][stage - 1], "stage": stage, "state": "intro", "timer": def.intro, "state_age": 0.0,
 		"attack_age": 0.0, "warning": 1.0, "active": 0.0, "phase": 1, "cycle": 0, "fight_t": 0.0, "clock": 0.0, "cast": "",
 		"cast_key": "", "cast_t": 0.0, "cast_len": 0.0, "dying": false, "death_t": 0.0, "idx": 0, "cut": -1.0, "form": -1, "air": false,
@@ -244,8 +245,8 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF, seconds: flo
 		_clear_horde(sim)
 		sim.population.hold = true
 	def.setup(sim, b)
-	sim.emit({"t": "boss_spawn", "key": def.id, "name": def.name, "x": p.x, "y": p.y, "main": def.main, "hid": b["hid"]})
-	_say(b, def.name, true)
+	sim.emit({"t": "boss_spawn", "key": def.id, "name": called, "x": p.x, "y": p.y, "main": def.main, "hid": b["hid"]})
+	_say(b, called, true)
 	return b
 
 ## The boss test mode (boss_dev_start): one boss as in its encounter of the given stage (1-3: minute 10, 20, 30 of a
@@ -531,7 +532,7 @@ func _catch_start(sim, b: Dictionary, def: BossDef) -> void:
 	var owner: int = b["hid"]
 	var Z: Hazards = sim.hazards
 	var at := goal - Vector2(0, Hazards.FEET)
-	var nm := def.name
+	var nm: String = b["name"]
 	if def.id == "dragon":
 		Z.circle(owner, "dragon_dive", at.x, at.y, R["r"], R["warning"], 0.35, BossDef.dmg(b, DRAGON.config("slam", b["phase"])["damage"]), nm, {"push": R["push"]})
 	elif def.id == "behemoth":
