@@ -1,0 +1,35 @@
+{
+ "size": 1024,
+ "jobs": [
+  {
+   "name": "krieger_202",
+   "seed": 202,
+   "prompt": "Image 1 is the design of an enemy: a skeleton warrior with a bare skull, a torn olive brown shoulder cape, open ribcage, a belt with a big ring buckle, a ragged brown loincloth, wrapped shins and a rusty dagger. Images 2 and 3 show the painting style to use. Paint the skeleton of image 1 again, with the same body, clothes, weapon and pose idea as in image 1, but in exactly the painting style of images 2 and 3: clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. It stays a skeleton with visible bones. One single full body character standing, turned towards the lower left, three quarter view from slightly above, on a plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "C:/BildKI/vorlagen/skeleton_warrior.png",
+    "C:/BildKI/bilder/test2/diener_101.png",
+    "C:/BildKI/bilder/test3/stumpf_101.png"
+   ]
+  },
+  {
+   "name": "spaeher_202",
+   "seed": 202,
+   "prompt": "Image 1 is the design of an enemy: a crouching skeleton scout with an olive green hood with long flying tatters, a skull inside the hood, open ribcage, a belt, a ragged loincloth, wrapped legs and a short knife. Images 2 and 3 show the painting style to use. Paint the skeleton of image 1 again, with the same body, clothes, weapon and pose idea as in image 1, but in exactly the painting style of images 2 and 3: clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. It stays a skeleton with visible bones. One single full body character standing, turned towards the lower left, three quarter view from slightly above, on a plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "C:/BildKI/vorlagen/skeleton_scout.png",
+    "C:/BildKI/bilder/test2/diener_101.png",
+    "C:/BildKI/bilder/test3/stumpf_101.png"
+   ]
+  },
+  {
+   "name": "wache_202",
+   "seed": 202,
+   "prompt": "Image 1 is the design of an enemy: a heavy skeleton guard in rusty plate armour with a round iron helmet and a red plume, a huge wooden tower shield with iron bands and a spiked mace. Images 2 and 3 show the painting style to use. Paint the skeleton of image 1 again, with the same body, clothes, weapon and pose idea as in image 1, but in exactly the painting style of images 2 and 3: clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between all parts, muted colours, light from the upper left, no pixel grain. It stays a skeleton with visible bones. One single full body character standing, turned towards the lower left, three quarter view from slightly above, on a plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "C:/BildKI/vorlagen/skeleton_guard.png",
+    "C:/BildKI/bilder/test2/diener_101.png",
+    "C:/BildKI/bilder/test3/stumpf_101.png"
+   ]
+  }
+ ]
+}
