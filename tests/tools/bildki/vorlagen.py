@@ -1,11 +1,14 @@
-"""Cuts standing frames of the painted skeletons out of the game's atlases and enlarges them as style references."""
+"""Cuts standing frames out of the old atlases of the skeletons and enlarges them as references."""
 import json
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-ATLAS = Path(__file__).resolve().parents[3] / "godot" / "assets" / "figures"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
+import art_paths
+
+ATLAS = art_paths.SKELETONS_PAINTED / "haltung"
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 for name in ("skeleton_warrior", "skeleton_guard", "skeleton_scout"):

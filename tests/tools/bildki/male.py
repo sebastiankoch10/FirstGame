@@ -3,6 +3,7 @@
     python male.py AUFTRAG.json AUSGABEORDNER
 
 AUFTRAG: {"refs": [png, ...], "jobs": [{"name": ..., "prompt": ..., "seed": ...}], "size": 1024}
+A job with "match": true changes one thing in its reference picture; its colours are pulled back to that picture.
 """
 import json
 import shutil
@@ -10,6 +11,9 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
+import numpy as np
+from PIL import Image
 
 HOST = "http://127.0.0.1:8188"
 COMFY = Path(r"C:\BildKI\ComfyUI_windows_portable\ComfyUI")
@@ -51,6 +55,19 @@ def graph(prompt, seed, refs, size, prefix):
     return g
 
 
+def match_colours(picture, reference):
+    """Both show nearly the same thing: one straight line per channel, fitted on the pixels that agree."""
+    a, b = (np.asarray(i.convert("RGB"), float) for i in (picture, reference))
+    out = a.copy()
+    for c in range(3):
+        x, y, use = a[::4, ::4, c].ravel(), b[::4, ::4, c].ravel(), slice(None)
+        for _ in range(4):
+            gain, offset = np.polyfit(x[use], y[use], 1)
+            use = np.abs(gain * x + offset - y) < 12
+        out[..., c] = gain * a[..., c] + offset
+    return Image.fromarray(out.round().clip(0, 255).astype(np.uint8))
+
+
 def main():
     order = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     out = Path(sys.argv[2])
@@ -74,8 +91,13 @@ def main():
             print("FEHLER", job["name"], json.dumps(h[pid]["status"].get("messages"))[-1500:])
             sys.exit(1)
         img = h[pid]["outputs"]["save"]["images"][0]
-        shutil.copyfile(COMFY / "output" / img.get("subfolder", "") / img["filename"], out / (job["name"] + ".png"))
+        painted = COMFY / "output" / img.get("subfolder", "") / img["filename"]
+        if job.get("match"):
+            match_colours(Image.open(painted), Image.open(job["refs"][0])).save(out / (job["name"] + ".png"))
+        else:
+            shutil.copyfile(painted, out / (job["name"] + ".png"))
         print("OK", job["name"], "%.0f s" % (time.time() - t))
 
 
-main()
+if __name__ == "__main__":
+    main()

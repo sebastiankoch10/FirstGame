@@ -481,7 +481,7 @@ Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]
 
 Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI]].
 
-1. **Skelette** (Krieger, Späher, Wache): Aussehen gewählt (23.12.); Probe am Krieger liegt zum Urteil vor (64 Bilder), ob 8 Richtungen und Bewegungen gleich bleiben; erst danach Einbau.
+1. **Skelette** (Krieger, Späher, Wache): in allen Richtungen und Bewegungen neu gemalt und im Spiel (23.12.); Abnahme durch den Nutzer offen.
 2. Gegner des neuen Levels: Bildtafel, Wahl, Gestaltung.
 3. Bestand: Samurai, Laubpavian, Waldwesen, Arkanistin mit Fuchs, Bosse und Wächter (Reihenfolge offen).
 

@@ -4,6 +4,10 @@ updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Die drei Skelette neu gemalt im Spiel (Godot)
+Krieger, Späher und Wache in acht Richtungen und allen Bewegungen nach dem neuen Figurenstandard mit der lokalen Bild-KI über die alten Haltungen gemalt und eingebaut. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (zweiter Durchgang für einzelne Fehler, Klingen beim Freistellen), `tests/tools/godot/import_assets.py` (`painted_frames`), `FirstGame_ArtPack/skelette_2026-12/` (Atlanten, alte Haltungen).
+Godot-Tests 1932 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
+
 ### 23.12.2026 · Claude · Geschichte eingebaut (Godot)
 Seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen, die Frage nach Level 9 mit zwei Enden. Neu: `sim/story.gd`, `sim/finale.gd`, `ui/chronicle.gd`, `ui/tale_end.gd`, `data/story.json`, `tests/story_tests.gd`, `tests/tools/godot/build_story.py`, Klänge `st_knock`, `st_bell`, Schrift Alegreya Italic, Notiz [[Geschichte im Spiel]]. Behoben: Ein nach dem Fall des Endbosses verlassener Lauf geht jetzt zu Ende (`course.gd`).
 Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` mit Befunden, der lesbare Hinweis bei der Frage ist behoben, der Rest steht in [[Bugs & Ideen]]; GameMaker-Suiten NOT RUN.
@@ -140,8 +144,3 @@ Alles Leuchtende schwächer, Wald und Burg dunkler mit mehr Kontrast, Licht auf 
 - Aufnahme-Optionen für Filme einer Fähigkeit vor einer Gruppe in `godot/scripts/main.gd`: `pack=N`, `pack_dx=`, `pack_refill`, `nolevelup`, `stop_on=`, `stop_n=`, `stop_after=`, `roll_every=`; beschrieben in `docs/Systeme/Godot-Fassung.md`.
 - Film der Formen 401 bis 410 (ohne Element, Rang 1, je dreimal in 16 Skelette) dem Nutzer geschickt, nur außerhalb des Projekts.
 - Godot-Tests 1789 PASS, 0 FAIL; Doku-Prüfung PASS; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81 Paket 7 Teil 6: Aufräumen
-- Vier Funktionen ohne Aufrufer entfernt: `sim/horde.gd` (`has_trait`), `sim/talents.gd` (`open_hits`), `sim/world_map.gd` (`line_free`, `_seg_box`), `sim/bosses/boss_dragon.gd` (`mouth_height`).
-- Überholte Punkte gestrichen: `docs/Bugs & Ideen.md` (K81-Einträge nach Paket 1 und 2, Karte, Fundorte, Talentnetz, Kontostufe), `docs/Systeme/Godot-Fassung.md` („Noch nicht gebaut“), Roadmap Zeile 7 gebaut. Neu offen: Schriften des HUD (Barlow statt Alegreya Sans).
-- Godot-Tests 1789 PASS, 0 FAIL; Doku PASS; GameMaker-Suiten NOT RUN.

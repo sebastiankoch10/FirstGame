@@ -15,10 +15,9 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
 import art_paths
 from freistellen import cut
-from nachmalen import FEET, Frames
+from nachmalen import FEET, FIGURES, Frames
 
-DESIGN = {"skeleton_warrior": "krieger.png"}
-MARGIN = 6                                          # room around the old cell
+MARGIN = 6                                          # room around the old cell, more with "margin" of the figure
 COLUMNS = [("idle", 0, "Stehen"), ("walk", 0, "Laufen 1"), ("walk", 1, "Laufen 2"), ("attack", 0, "Angriff 1"),
            ("attack", 1, "Angriff 2"), ("hurt", 0, "Treffer"), ("death", 0, "Tod 1"), ("death", 1, "Tod 2")]
 NAMES = {"down": "unten", "down_left": "unten links", "left": "links", "up_left": "oben links", "up": "oben",
@@ -39,8 +38,27 @@ def colour_table(have, want):
     return table
 
 
+def bone_weight(rgb):
+    """1 on bright warm pixels, which is bare bone, 0 on cloth, leather and steel."""
+    r, g, b = (rgb[..., c].astype(float) for c in range(3))
+    return np.clip((g - 95) / 40, 0, 1) * np.clip((r - b - 8) / 16, 0, 1)
+
+
+def bone_tone(rgb):
+    w = bone_weight(rgb)
+    return np.array([(rgb[..., c] * w).sum() for c in range(3)]) / max(w.sum(), 1)
+
+
+def even_bones(rgb, want):
+    """The model paints bones yellower in the views from behind: pull them to the tone of the standing pose."""
+    have, w = bone_tone(rgb), bone_weight(rgb)[..., None]
+    gain = (want / want[1]) / (have / have[1])
+    return np.clip(rgb * (1 - w) + rgb * gain * w, 0, 255).round().astype(np.uint8)
+
+
 def sheet(old, frames, size, rows, path):
     w, h = size
+    margin = (w - old.meta["cell"][0]) // 2
     left, top = 170, 40
     font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 26)
     img = Image.new("RGBA", (left + len(COLUMNS) * w, top + len(rows) * h), (110, 110, 90, 255))
@@ -55,7 +73,7 @@ def sheet(old, frames, size, rows, path):
             if new:
                 img.alpha_composite(frames[old.index(anim, n)], (left + x * w, top + y * h))
             else:
-                img.alpha_composite(old.cell(anim, n), (left + x * w + MARGIN, top + y * h + MARGIN))
+                img.alpha_composite(old.cell(anim, n), (left + x * w + margin, top + y * h + margin))
     img.convert("RGB").save(path)
 
 
@@ -63,16 +81,29 @@ def main():
     figure, out = sys.argv[1], Path(sys.argv[2])
     old = Frames(figure)
     (w, h), (ox, oy), k, cols = old.meta["cell"], old.meta["origin"], old.scale, old.meta["cols"]
-    table = colour_table(solid(cut(out / "idle_down_left_0.png")), solid(cut(art_paths.SKELETONS_PAINTED / DESIGN[figure])))
-    size = (w + 2 * MARGIN, h + 2 * MARGIN)
-    x0, y0 = FEET[0] - (ox + MARGIN) * k, FEET[1] - (oy + MARGIN) * k
+    standing = solid(cut(out / "idle_down_left_0.png"))
+    table = colour_table(standing, solid(cut(art_paths.SKELETONS_PAINTED / FIGURES[figure]["design"])))
+    margin = FIGURES[figure].get("margin", MARGIN)
+    bones = bone_tone(np.stack([table[c][standing[:, c]] for c in range(3)], 1))
+    size = (w + 2 * margin, h + 2 * margin)
+    x0, y0 = FEET[0] - (ox + margin) * k, FEET[1] - (oy + margin) * k
     frames = {}
     for anim, n in old.names():
-        painted = out / f"{anim}_{n}.png"
+        source, i = old.same[anim, n]
+        painted = out / f"{source}_{i}.png"
         # the whole canvas is kept until the downscale, so nothing moves against the old frame
         a = np.asarray(cut(painted, crop=False)).copy()
         for c in range(3):
             a[..., c] = table[c][a[..., c]]
+        like = FIGURES[figure].get("like", {}).get(f"{source}_{i}")
+        if like:
+            other = solid(cut(out / f"{like}.png"))
+            own = colour_table(solid(a), np.stack([table[c][other[:, c]] for c in range(3)], 1))
+            for c in range(3):
+                a[..., c] = own[c][a[..., c]]
+        if FIGURES[figure].get("even_bones"):
+            solid_part = a[..., 3] > 200
+            a[solid_part, :3] = even_bones(a[solid_part][:, :3], bones)
         big = Image.new("RGBA", (2048, 2048))
         big.paste(Image.fromarray(a, "RGBA"), (512, 512))
         box = (x0 + 512, y0 + 512, x0 + 512 + size[0] * k, y0 + 512 + size[1] * k)
@@ -82,7 +113,7 @@ def main():
     for i, f in frames.items():
         atlas.paste(f, ((i % cols) * size[0], (i // cols) * size[1]))
     atlas.save(out / f"{figure}.png")
-    meta = dict(old.meta, cell=list(size), origin=[ox + MARGIN, oy + MARGIN], rows=rows)
+    meta = dict(old.meta, cell=list(size), origin=[ox + margin, oy + margin], rows=rows)
     (out / f"{figure}.json").write_text(json.dumps(meta), encoding="utf-8")
     sheet(old, frames, size, [("down_left", False, "alt"), ("down_left", True, "neu")], out / "vergleich.png")
     sheet(old, frames, size, [(d, True, NAMES[d]) for d in old.meta["dirs"]], out / "alle_richtungen.png")

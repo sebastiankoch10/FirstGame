@@ -9,7 +9,7 @@ agent: Claude
 
 ## Zuletzt gearbeitet an
 - **Geschichte (23.12., Nutzer „mach einfach mal“):** in Godot gebaut: seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen (Die Amme, Der Chor, drei Türen, König ohne Namen, Ise und Brande), nach Level 9 die Frage mit zwei Enden. Soll und alle Texte: [[Geschichte & Welt]] (verrät alles), Ist: [[Geschichte im Spiel]].
-- Visuelles (23.12.): neuer Figurenstandard (Nutzer), Aussehen der neuen Skelette gewählt; am Spiel nichts geändert.
+- **Skelette neu (23.12.):** Krieger, Späher und Wache nach dem neuen Figurenstandard in allen Richtungen und Bewegungen gemalt und im Spiel (Wald, Nebelgrat, Versunkener Tempel).
 - R13 bis R20: Boss-Restbefunde, Zahlenvergleich mit der Vorlage, Talentvorschau, Waldwesen ab Level 5, Gamepad.
 - R16 (Miniboss-Figuren) gestrichen (Nutzer). R18 (beschworene Wesen als Figuren) nicht gebaut: nicht beauftragt.
 - K84 beendet (Nutzer 23.12.): Arcade gelöscht, Diorama nur noch im ArtPack, Einstellung „Samurai-Stil“ raus.
@@ -35,6 +35,6 @@ Godot-Logik 1932 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt an
 
 ## Offen: Entscheidungen nur des Nutzers
 - **Geschichte:** anhören und abnehmen (Klopfen, Glocke, Sätze, Enden). Kleine Änderungen an Bossfiguren (erst als Bild) und die großen Teile (Köpfe des Chors, zweite Gestalt des Königs, Welten 5 bis 9, zwei versteckte Bosse) sind nicht beauftragt.
-- **Figurenstandard seit 23.12.:** Tafel der [[Bild-KI]] ([[Visuelles Leitbild & Animation]] 4.7). Neue Skelette gewählt (Krieger B, Späher B, Wache A, `FirstGame_ArtPack/skelette_2026-12/`); Krieger in allen Richtungen und Bewegungen nachgemalt, Urteil offen; dann Einbau, Späher und Wache. Kein Codex.
+- **Figurenstandard seit 23.12.:** Tafel der [[Bild-KI]] ([[Visuelles Leitbild & Animation]] 4.7). Die drei Skelette sind im Spiel, Abnahme offen; als Nächstes laut Roadmap Vorschläge für die Gegner des neuen Levels. Kein Codex.
 - Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen. Die neuen Boss- und Wächterfiguren sind 3D-Render und widersprechen der 2D-Regel.
 - Samurai und Pavian: nach dem neuen Standard neu malen (Nutzer 23.12.).

@@ -23,7 +23,11 @@ def cut(path, crop=True):
     r, g, b = soft[..., 0], soft[..., 1], soft[..., 2]
     top = soft.max(2)
     sat = (top - soft.min(2)) / np.maximum(top, 1.0)
-    cool = (r <= g + 2) & (sat < 0.24) & (top > 80)
+    # steel is grey as well: the background always has a little green in it, a shadow is neutral, a blade is bluish
+    calm = np.asarray(im.filter(ImageFilter.MedianFilter(5)), float)
+    green, green_bg = calm[..., 1] - (calm[..., 0] + calm[..., 2]) / 2, bg[1] - (bg[0] + bg[2]) / 2
+    grey_green = green > green_bg * 0.4 if green_bg > 4 else np.ones(green.shape, bool)
+    cool = (r <= g + 2) & (sat < 0.24) & (top > 70) & (calm[..., 2] - calm[..., 1] < 3)
     w, h = im.size
     work = Image.fromarray(np.where(cool, 255, 0).astype(np.uint8)).copy()  # writable: floodfill silently skips read-only images
     for x in range(0, w, 16):
@@ -31,7 +35,7 @@ def cut(path, crop=True):
             if work.getpixel(p) == 255:
                 ImageDraw.floodfill(work, p, 128)
     out = np.asarray(work) == 128
-    out |= np.sqrt(((a - bg) ** 2).sum(2)) < 14          # holes between arm and body
+    out |= (np.sqrt(((a - bg) ** 2).sum(2)) < 14) & grey_green      # holes between arm and body
     alpha = Image.fromarray(np.where(out, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))
     res = im.convert("RGBA")
     res.putalpha(alpha)

@@ -39,14 +39,13 @@ ACTORS = {
                     "jump", "fall", "dive", "slide", "landing"],
         "dirs": DIRS5,
     },
-    # the skeletons, cut from their painted boards at the resolution of the screen (user 21.12.2026: "mach die einfach
-    # auch hd bildschirmaufloesend"): one image pixel is one screen pixel, like the Laubpavian. One pose per action
-    # and facing as on the boards (tests/tools/enemies/import_forest_enemies.py reads the same boards for GameMaker).
-    "skeleton_warrior": {"board": "warrior", "dirs": DIRS8},
-    "skeleton_scout": {"board": "scout", "dirs": DIRS8},
-    "skeleton_guard": {"board": "guard", "dirs": DIRS8},
-    # the other creatures of the forest in the late levels (Codex' boards of 29.11.2026, cut like the skeletons); the
-    # great wisp is one pose for every facing
+    # the skeletons in the figure standard of 23.12.2026: every picture painted anew over the old pose by the local
+    # image AI (tests/tools/bildki/nachmalen.py, atlas.py), one image pixel is one screen pixel
+    "skeleton_warrior": {"painted": True, "dirs": DIRS8},
+    "skeleton_scout": {"painted": True, "dirs": DIRS8},
+    "skeleton_guard": {"painted": True, "dirs": DIRS8},
+    # the other creatures of the forest in the late levels, cut from Codex' painted boards of 29.11.2026 at the
+    # resolution of the screen; one pose per action and facing, the great wisp is one pose for every facing
     "forest_fairy": {"board": "fairy", "dirs": DIRS8},
     "forest_snake": {"board": "snake", "dirs": DIRS8},
     "forest_wisp": {"board": "wisp", "dirs": DIRS8},
@@ -214,8 +213,20 @@ def _bled(a, steps=6):
     return out
 
 
+def painted_frames(actor):
+    """A finished atlas of the image AI (AP.SKELETONS_PAINTED): its cells in order, with bled edges for the filter."""
+    meta = json.loads((AP.SKELETONS_PAINTED / f"{actor}.json").read_text(encoding="utf-8"))
+    atlas = Image.open(AP.SKELETONS_PAINTED / f"{actor}.png").convert("RGBA")
+    (w, h), cols = meta["cell"], meta["cols"]
+    cells = []
+    for i in range(sum(count for _, count in meta["anims"].values())):
+        x, y = (i % cols) * w, (i // cols) * h
+        cells.append(Image.fromarray(_bled(np.asarray(atlas.crop((x, y, x + w, y + h))).copy()), "RGBA"))
+    return cells, meta["anims"], (w, h), tuple(meta["origin"])
+
+
 def board_frames(board):
-    """A skeleton from its painted board: key -> frames, all on one canvas, and the canvas with its origin. Every pose
+    """A creature from its painted board: key -> frames, all on one canvas, and the canvas with its origin. Every pose
     stands on its lowest point with the weight of its body over the origin, as in the pixel import; the standing pose
     is twice the enemy's height in art pixels, so one image pixel is one screen pixel."""
     sys.path.insert(0, str(ROOT / "tests" / "tools" / "enemies"))
@@ -366,6 +377,8 @@ def import_figures(only=None):
             for action, pics in frames.items():
                 anims[action] = [len(cells), len(pics)]
                 cells.extend(pics)
+        if spec.get("painted"):
+            cells, anims, cell, origin = painted_frames(actor)
         if "board" in spec:
             frames, cell, origin = board_frames(spec["board"])
             for action in ["idle", "walk", "attack", "hurt", "death"]:
