@@ -366,6 +366,26 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 
 **Regeln dafür:** keine Rückfragen mehr; offene Entscheidungen trifft Claude nach eigener Empfehlung und begründet sie in [[DECISIONS]]. Zahlen der Godot-Fassung dürfen dafür geändert werden (jede Änderung gemessen und im Bericht genannt). Formen, Figuren, Effekte und Klänge baut Claude selbst (kein Codex), ohne Konzeptbilder vorher, mit Aufnahmen am Ende. Push (Nutzer 22.12.2026 später: „wann immer du willst“): `entwicklung` nach jedem abgeschlossenen Teil, wenn die gelaufenen Tests bestanden sind, ohne Force-Push, `main` unberührt. GameMaker unverändert (nichts löschen), keine kostenpflichtigen Dienste, fremde Dateien nicht anfassen. Je Teil ein Commit mit Doku; Tests je Teil nach AGENTS.md (nicht Gelaufenes als NOT RUN). Was technisch hängt, kommt mit Grund nach [[Bugs & Ideen]], dann geht es weiter.
 
+#### Restliste zu Schritt 4 und K83 (angelegt 23.12. morgens)
+Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 Godot …“ und K83 blieben Punkte liegen. Diese Liste wird Punkt für Punkt abgehakt (Einzelheiten stehen im jeweiligen Eintrag in [[Bugs & Ideen]]). „Fertig“ heißt gebaut, getestet, im Bild geprüft, committet; die Abnahme im Spiel bleibt beim Nutzer.
+
+| Nr. | Inhalt | Stand |
+|---|---|---|
+| R1 | Eigene Gestalten der Formen und passiven Fassungen („Rest von Paket 2“) und die schwachen Körper aus K83 (Frost- und Lichtnova, Moosgolem, Winterwölfe, Nachtraben) | offen |
+| R2 | Eigene Gestalten der Reaktionen, Fusionen und Zauber der Arkanistin | offen |
+| R3 | Nicht ausgelöste Passive aufnehmen und prüfen; Eintrag „K82/K83 in Arbeit“ aufräumen | offen |
+| R4 | Bosse: Aufholen bei Abstand (`bc_catchup`, `bc_pressure`), Sammeln der Hexen, Vernichtungsangriff des Drachen mit Bild, Void-Bahnen vorgezeichnet, Trefferradius der Hexengeschosse | offen |
+| R5 | Bosse und Minibosse, Bild: eigene Grafik je Miniboss, Restbefunde der Bildprüfung (Hydra, Seidenkönigin, Glasheilige, Aschebraut, Maskenprozession, Grabastronom, Drache) | offen |
+| R6 | Fehlende Funktionen: HUD-Schrift Alegreya Sans, Marken über Funden, Zeile „Heilkraft“, fliegende Seelen, Vorschau einer Fassung, Innenlicht der Burg, Marken über ruhenden Ereignissen | offen |
+| R7 | Gamepad: Titel, Lauf, alle Fenster, Ziehmenü, Testraum | offen |
+| R8 | Fragen selbst entscheiden und umsetzen (Held und Waldläufer, Talentwerte gemessen, Archetypen der Waffe, Fusionssymbole, Titelbild, Fenstermodus, Elementwahl beim Fortsetzen, Tastenzeile, Talente im Boss-Test, Anfang eines neuen Kontos, Elite-Male, Wetter je Welt) | offen |
+| R9 | Oberfläche und Welt, Kleinbefunde: Pause, Talentsuche, Buff-Rahmen, Warnfarbe, Trainingspuppe, Meldungen auf hellem Boden, Fundstücke als Bild, Schatten und Lagen der Welten, unbekannte Lichter in Tempel und Burg | offen |
+| R10 | Kosten und Sichtbarkeit: Effektanteil in der Horde, Heldin im hellsten Einschlag, Licht der Hiebe an Bossen, Effektqualität auf alle Effekte | offen |
+| R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | offen |
+| R12 | Gesamtlauf der Godot-Tests, Filme aller geänderten Fähigkeiten und aller Bosse, Doku, Bericht | offen |
+
+„Samurai neu ausarbeiten“ (ursprünglich Schritt 3) ist nicht gebaut: Die Ausarbeitung setzt die Stilwahl aus K84 voraus.
+
 ### K82 Fähigkeiten schwächer, Heilung als passive Form (Nutzer 22.12.2026, gebaut am 22.12., nicht abgenommen)
 **Auftrag:** Nach dem Spielen der Godot-Fassung: Das Balancing des Anfangs gefällt; sobald Elemente da sind, sind die Fähigkeiten zu stark („die Gegner kommen nicht mehr dran“, „die normale Horde ist uninteressant“, „nicht mit allem einen Strom komplett auslöschen“). Bewusst ohne Beispiele: alle Fähigkeiten werden durchgegangen. Heilung war für die Passiven gedacht und fehlt als verlässliche Wahl von Anfang an. Nur die Godot-Fassung; die Vorlage bleibt.
 
