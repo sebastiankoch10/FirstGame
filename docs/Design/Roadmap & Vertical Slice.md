@@ -442,7 +442,8 @@ Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen,
 - Unverändert: Spielregeln, Schadenswerte, Angriffsgeschwindigkeiten, Reichweiten, Hitboxen.
 - Der bisherige Samurai bleibt. Noch keine Stilentscheidung; für diese Probe gelten ausdrücklich Ausnahmen von der Figurenregel (Visuelles Leitbild 4.6).
 - Vorher lesen: `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/README.md` (Einbau, Hieb 5, Ladeschleife von Hieb 9, Schattenriss, unterschiedliche Auflösungen). Lieferung: Commits 8400a259d und ff3826b31; mit den vorhandenen Dateien arbeiten.
-- Offen nach Codex: Einbau und Spielprobe. Danach Tests und Aufnahmen: alle neun Hiebe, Konter, Laufen, Springen, Wasser, verdeckte Figur, Menüs. Persönliche Abnahme durch den Nutzer.
+- **Eingebaut 23.12., nicht abgenommen:** Einstellung „Samurai-Stil (Probe)“ ([[Godot-Fassung]]). Offen: die Spielprobe und das Urteil des Nutzers.
+- Auftrag zum Einbau: Spielprobe. Danach Tests und Aufnahmen: alle neun Hiebe, Konter, Laufen, Springen, Wasser, verdeckte Figur, Menüs. Persönliche Abnahme durch den Nutzer.
 - Ersetzt den früheren Punkt „Samurai neu ausarbeiten“ (K81 Paket 4 Teil 2a) in der Reihenfolge: erst das Urteil über die Stile, dann die Ausarbeitung.
 
 ### Offene Fragen

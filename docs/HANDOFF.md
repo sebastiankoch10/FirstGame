@@ -5,25 +5,28 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 23.12.2026** · Branch `entwicklung` · Dauerauftrag des Nutzers läuft ([[Roadmap & Vertical Slice]] „Dauerauftrag“): ohne Halt und ohne Rückfragen, je Teil ein Commit und Push.
+**Zuletzt dran: Claude, 23.12.2026** · Branch `entwicklung` · Der Dauerauftrag ([[Roadmap & Vertical Slice]] „Dauerauftrag“) ist abgearbeitet. Nichts davon ist persönlich abgenommen.
 
-## Stand des Dauerauftrags
-1. **K82 fertig gebaut, nicht abgenommen:** Fähigkeiten je Rang schwächer (`tests/tools/godot/ability_tune.json`, Grundformen ohne Element nur halb so stark), niemand wird dauerhaft festgehalten, Karussell stößt statt zu werfen, Heilung als sechste passive Form (301, 750–756, beim ersten Aufstieg im Angebot), Bosskämpfe 2 bis 3 Minuten (`Bosses.LIFE_K`), Eliten schwächer. Messverfahren: [[Godot-Fassung]] „Balancing der Godot-Fassung“.
-2. **K83:** B1 (Licht), B2 (Bossangriffe) und B3 (Fähigkeiten an der Form erkennbar, [[Godot-Fassung]] „Körper der Fähigkeiten“) gebaut, nicht abgenommen. B4/B5 nachgeprüft, fünf Effektregeln neu gemessen (Regel 5 verfehlt, [[Bugs & Ideen]]). **Als Nächstes Schritt 4**.
-3. **Ganz am Ende: K84 Samurai-Stilprobe** (Nutzer 22.12.). Codex hat Vergleichspakete Arcade und Diorama in `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` übergeben (`README.md` lesen).
-4. Übriges aus „Offen“ und [[Bugs & Ideen]] „K81 Godot …“, inklusive Level 4 bis 9 und 24 Talentknoten.
-5. Gesamtlauf, Aufnahmen, Bericht mit Abnahmeliste.
+## Zuletzt gearbeitet an
+- K82 (Stärke der Fähigkeiten, Heilung, Bosszeiten), K83 (Licht, Bossangriffe, Körper der Fähigkeiten), offene K81-Punkte (Figuren der Bosse und Wächter, späte Level, Flammen, Abschlusskarte, Minibosse, Arkanistin 85 Leben), K84 (Samurai-Stilprobe).
+- Zahlenänderungen: siehe [[DECISIONS]] 22./23.12. und [[Godot-Fassung]] „Balancing der Godot-Fassung“.
 
-## Bisher gebaut in K81 (Godot, nichts abgenommen)
-- Pakete 1 bis 7 ganz außer 2a (Samurai neu): Tempel, Horde, Formen und Elemente, Bosse, Arkanistin, Ausrüstung, Talente, Elementarkonto, vier Welten und neun Level, Titel, Spielstände, Pause, Testmodus, Review-Center, Musik. Einzelheiten: [[Godot-Fassung]] und Roadmap.
-- Ausprobieren: `& "godot\Spiel starten.cmd" -- …` (PowerShell im Projektordner). Tests: `python tests/tools/godot/run.py test`.
+## Ausprobieren
+- `& "godot\Spiel starten.cmd"` (PowerShell im Projektordner).
+- Samurai-Stil: Pause oder Titel, Einstellungen, „Samurai-Stil (Probe)“.
+- Abnahmefilme: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_*.mp4`.
+
+## Halb fertig und Bugs
+- Am laufenden Bild nicht geprüft: Rand und Augen der Behemoth-Brut, helle Kante der Kesselwand.
+- Effektregel 5 verfehlt; Kleinigkeiten an Pause und Talentsuche: [[Bugs & Ideen]].
+- Der Bot stirbt mit der Arkanistin deutlich öfter als mit der Samurai (Ursache offen).
 
 ## Tests
-Godot-Logik 1841 PASS, 0 FAIL (23.12.). GameMaker-Suiten NOT RUN (nur Godot und Doku geändert).
+Godot-Logik 1843 PASS, 0 FAIL (23.12.). GameMaker-Suiten NOT RUN (nur Godot, Werkzeuge und Doku geändert).
 
 ## Push und fremde Änderungen
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.
 
 ## Offen: Entscheidungen nur des Nutzers
-- Abnahme im Spiel: alle K81-Pakete, K82 (Stärke der Fähigkeiten, Heilung, Karussell, Bosszeiten, Eliten), neue Symbole, Fusion als ein Zauber.
-- Alles andere trifft Claude im Dauerauftrag selbst und begründet es in [[DECISIONS]].
+- Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, neue Boss- und Wächterfiguren.
+- Samurai-Stil: Heute, Arcade oder Diorama (danach Ausarbeitung).

@@ -43,11 +43,11 @@ func test_rows() -> void:
 	for r in Settings.rows():
 		labels.append(r[0])
 		keys.append(r[2])
-	T.check("settings: the nine rows of the template in its order (settings_rows)",
-		labels == ["Anzeige", "Gesamtlautstaerke", "Musik", "Effekte", "Ton im Hintergrund", "Effektqualitaet", "Lichtblitze", "Bildschirmwackeln", "Schadenszahlen"]
+	T.check("settings: the nine rows of the template in its order (settings_rows), then the trial look of K84",
+		labels == ["Anzeige", "Gesamtlautstaerke", "Musik", "Effekte", "Ton im Hintergrund", "Effektqualitaet", "Lichtblitze", "Bildschirmwackeln", "Schadenszahlen", "Samurai-Stil (Probe)"]
 		and keys == Settings.KEYS, str(labels))
 	T.check("settings: defaults of the template (sound 100/65/80 %, background off, quality Hoch, flashes normal, shake Normal, numbers summed up); the Godot version starts in full screen",
-		_values() == ["Vollbild im Fenstermodus", "100 %", "65 %", "80 %", "Aus", "Hoch", "Normal", "Normal", "Zusammengefasst"], str(_values()))
+		_values() == ["Vollbild im Fenstermodus", "100 %", "65 %", "80 %", "Aus", "Hoch", "Normal", "Normal", "Zusammengefasst", "Heute"], str(_values()))
 
 func _cycle(key: String, n: int) -> Array:
 	var seen: Array = []
@@ -67,6 +67,7 @@ func test_cycles() -> void:
 	T.check("settings: quality Hoch, Mittel, Niedrig, Hoch (vfx_quality_cycle)", _cycle("quality", 3) == ["Mittel", "Niedrig", "Hoch"])
 	T.check("settings: shake Normal, Schwach, Aus, Normal (gf_shake_cycle)", _cycle("shake", 3) == ["Schwach", "Aus", "Normal"])
 	T.check("settings: numbers Zusammengefasst, Aus, Alle (gf_dmg_cycle)", _cycle("numbers", 3) == ["Aus", "Alle", "Zusammengefasst"])
+	T.check("settings: the Samurai look goes Arcade, Diorama, Heute (K84)", _cycle("style", 3) == ["Arcade", "Diorama", "Heute"])
 	T.check("settings: background and flashes switch on and off",
 		_cycle("background", 2) == ["Ein", "Aus"] and _cycle("flashes", 2) == ["Reduziert", "Normal"])
 
@@ -84,7 +85,7 @@ func test_file() -> void:
 	f.store_string("{\"quality\": 7, \"music\": 0.6, \"shake\": \"x\"")
 	f.close()
 	Settings.load_file()
-	T.check("settings: a broken file keeps the defaults", _values() == ["Vollbild im Fenstermodus", "100 %", "65 %", "80 %", "Aus", "Hoch", "Normal", "Normal", "Zusammengefasst"])
+	T.check("settings: a broken file keeps the defaults", _values() == ["Vollbild im Fenstermodus", "100 %", "65 %", "80 %", "Aus", "Hoch", "Normal", "Normal", "Zusammengefasst", "Heute"])
 	f = FileAccess.open(ROOT + Settings.FILE, FileAccess.WRITE)
 	f.store_string("{\"quality\": 7, \"music\": 1.7}")
 	f.close()

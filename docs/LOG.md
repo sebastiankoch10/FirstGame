@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · K84 Samurai-Stilprobe eingebaut
+Pause → Optionen (und Titel → Einstellungen) → „Samurai-Stil (Probe)“: Heute, Arcade, Diorama; Regeln und Trefferflächen gleich. `godot/scripts/view/world_view.gd`, `ui/ui.gd`, `core/settings.gd`, `tests/settings_tests.gd`, `tests/tools/godot/import_assets.py` (`samurai_styles`), `tests/tools/assets/art_paths.py`, `godot/assets/figures/samurai_arcade_*`, `samurai_diorama_*`.
+
 ### 23.12.2026 · Claude · Dauerauftrag: Arkanistin 85 Leben
 `godot/scripts/sim/hero.gd`, `godot/tests/mage_tests.gd`, `godot/tests/bench.gd`, `tests/tools/godot/balance.py` (`--extra`), Doku.
 

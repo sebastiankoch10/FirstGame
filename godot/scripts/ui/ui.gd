@@ -190,20 +190,23 @@ static func slant(ci: CanvasItem, x: float, y: float, w: float, h: float, k: flo
 ## A dark panel in a double golden line (windows, cards).
 ## A class at rest for the menus (title, pause): the atlas of her figure, its scale and whether its pixels stay sharp.
 const FIGURES := {"samurai": ["samurai", 4.0, true], "mage": ["arcanist_a", 2.0, false]}
+const STYLE_FIGURES := [["samurai_arcade_a", 4.0, true], ["samurai_diorama_a", 2.0, false]]     # K84
 static var _figures := {}
 
 ## Her figure standing (idle_down) with its shadow; foot: where she stands, k: on top of the scale of FIGURES.
 static func figure(ci: CanvasItem, klass: String, x: float, foot: float, t: float, k: float = 1.0) -> void:
 	if not FIGURES.has(klass):
 		return
-	if not _figures.has(klass):
-		var f: Array = FIGURES[klass]
+	var st := int(Settings.v["style"]) if klass == "samurai" else 0
+	var id := klass + str(st)
+	if not _figures.has(id):
+		var f: Array = FIGURES[klass] if st == 0 else STYLE_FIGURES[st - 1]
 		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/figures/%s.json" % f[0]))
 		var tex := CanvasTexture.new()
 		tex.diffuse_texture = load("res://assets/figures/%s.png" % f[0])
 		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if f[2] else CanvasItem.TEXTURE_FILTER_LINEAR
-		_figures[klass] = {"tex": tex, "data": data, "scale": f[1]}
-	var g: Dictionary = _figures[klass]
+		_figures[id] = {"tex": tex, "data": data, "scale": f[1]}
+	var g: Dictionary = _figures[id]
 	var d: Dictionary = g["data"]
 	var cell := Vector2(d["cell"][0], d["cell"][1])
 	var origin := Vector2(d["origin"][0], d["origin"][1])
