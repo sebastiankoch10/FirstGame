@@ -30,6 +30,8 @@ func follow(p: Vector3, dt: float) -> void:
 	target = target.lerp(p, 1.0 - exp(-dt * 9.0))
 	_place(dt)
 
+## Nothing she does herself shakes the picture (user 23.12.2026): no weapon, ability, reaction or discharge calls
+## this, only what strikes her, bosses, elites and the bomb.
 ## Shake (gf_shake_add): the setting Aus adds none, Schwach shakes with half the amplitude (Settings.shake_k).
 func add_trauma(a: float) -> void:
 	kicks += 1

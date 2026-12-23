@@ -4,6 +4,10 @@ updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Kein Bildschirmwackeln durch eigene Angriffe (Godot)
+Alle Wackelstöße der Waffe, Fähigkeiten, Reaktionen, Entladungen und erlegter Eliten entfernt. Geändert: `fx.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `camera_rig.gd`, `rules_tests.gd`.
+Godot-Tests 1933 PASS, 0 FAIL; Gewitterzelle vorher 134 Stöße in 30 s, jetzt 0. GameMaker-Suiten NOT RUN.
+
 ### 23.12.2026 · Claude · Heldin sichtbar, Boss-Optik, Notizen aufgeräumt (Godot)
 Die Heldin steht vor ihren eigenen Effekten und wird vom Licht weniger gefärbt; ihr Schattenriss hat keine Sprenkel mehr. Glassplitter mittig, Totenlied karminrot, Goldbahn hinter ihren Beinen, scharfer Rand der Feuerringe, Brett des Drachen orange, Brut mit Rand und Bernsteinaugen, Kesselwand als durchgehende Linie. [[Bugs & Ideen]] von Erledigtem befreit. Geändert: `godot/shaders/` (neu `hero_front.gdshaderinc`, `fx_puff.gdshader`), `scripts/fx/`, `scripts/view/boss_view.gd`, `world_view.gd`, `figure_pages.gd`, `project.godot`.
 Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` ohne FAIL; Lasttest FAIL (vorher auch, Rechner belegt); GameMaker-Suiten NOT RUN.

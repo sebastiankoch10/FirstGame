@@ -11,6 +11,7 @@ func run_all(runner) -> void:
 	test_kicks()
 	test_calls()
 	test_own()
+	test_calm()
 
 func test_kicks() -> void:
 	var rig := CameraRig.new()
@@ -42,3 +43,11 @@ func test_own() -> void:
 	for t in theirs:
 		ok = ok and not Fx.own(t)
 	T.check("rules: the probe others leaves out her weapon, her abilities and reactions, not the enemies, deaths and pickups", ok)
+
+## Her abilities, reactions and their bodies never shake the picture (user 23.12.2026): their scripts do not ask for it.
+func test_calm() -> void:
+	var loud: Array = []
+	for f in ["fx_abilities", "fx_bodies", "fx_shapes", "fx_kit"]:
+		if FileAccess.get_file_as_string("res://scripts/fx/%s.gd" % f).contains("add_trauma"):
+			loud.append(f)
+	T.check("rules: no ability, passive or reaction shakes the picture", loud.is_empty(), str(loud))

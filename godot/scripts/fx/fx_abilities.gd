@@ -255,8 +255,6 @@ func handle(e: Dictionary) -> bool:
 		return false
 	var S := look(e["el"])
 	var on := fx.enabled
-	var calm: bool = e.get("form", "") == "welle" and int(e["el"]) == 2      # Donnerschritt (user 22.12.: too much shaking)
-	var shaken := fx.rig.trauma
 	if on and bodies.event(e, S):
 		on = false                  # its bodies show it; only sound and camera follow below
 	match t:
@@ -281,9 +279,7 @@ func handle(e: Dictionary) -> bool:
 		"ab_burst":
 			fx.audio.play(S["big"], 1.0)
 			if int(e.get("id", 0)) == LUNTE:     # a salvo along the fuse: each a smaller boss impact
-				fx._onslaught({"shape": "circle", "x": e["x"], "y": e["y"], "r": float(e["radius"]) * 1.3})
-			else:
-				fx.rig.add_trauma(0.42 if e["big"] else 0.3)
+				fx._onslaught({"shape": "circle", "x": e["x"], "y": e["y"], "r": float(e["radius"]) * 1.3}, true)
 			if on:
 				_burst(e, S)
 		"ab_chain":
@@ -291,13 +287,11 @@ func handle(e: Dictionary) -> bool:
 			fx.audio.play(S["hit"], 0.8)
 			if e["big"]:
 				fx.audio.play(S["big"], 0.8)
-			fx.rig.add_trauma(0.3 if e["big"] else 0.16)
 			if on:
 				_chain(e, S)
 		"ab_nova":
 			fx.audio.play("f_nova", 0.9)
 			fx.audio.play(S["big"], 0.8)
-			fx.rig.add_trauma(0.32 if e["big"] else 0.18)
 			if on:
 				_nova(e, S)
 		"ab_spark":
@@ -314,7 +308,6 @@ func handle(e: Dictionary) -> bool:
 		"ab_shield_break":
 			fx.audio.play(S["big"], 0.9)
 			fx.audio.play("f_schild", 0.9)
-			fx.rig.add_trauma(0.3)
 			if on:
 				_shield_break(e, S)
 		"ab_shield_full":
@@ -331,12 +324,10 @@ func handle(e: Dictionary) -> bool:
 		"ab_strike":
 			fx.audio.play(S["big"], 0.9)
 			fx.audio.play(S["hit"], 0.7)
-			fx.rig.add_trauma(0.32 if e["big"] else 0.22)
 			if on:
 				_sky(e, S)
 		"ab_land":
 			fx.audio.play(S["big"], 0.6)
-			fx.rig.add_trauma(0.12)
 			if on:
 				var p := _at(e["x"], e["y"], 6.0)
 				fx.burst(S["grain"], p, 0.6)
@@ -355,7 +346,6 @@ func handle(e: Dictionary) -> bool:
 		"ab_snap":
 			fx.audio.play(S["hit"], 0.9)
 			fx.audio.play(S["big"], 0.5)
-			fx.rig.add_trauma(0.18)
 			if on:
 				var p := _at(e["x"], e["y"], CHEST_H)
 				fx.glow(p, S["core"], 8.0, 0.2, 0.8, 0.08)
@@ -375,7 +365,6 @@ func handle(e: Dictionary) -> bool:
 			var st: String = e["style"]
 			if st == "gash":
 				fx.audio.play(S["big"], 1.0)
-				fx.rig.add_trauma(0.34)
 			elif st != "mark":
 				fx.audio.play(S["hit"], 0.55 if st == "mirror" else 0.75)
 			if on:
@@ -386,14 +375,12 @@ func handle(e: Dictionary) -> bool:
 		"ab_rift":
 			if e["close"]:
 				fx.audio.play(S["big"], 1.0)
-				fx.rig.add_trauma(0.3)
 			else:
 				fx.audio.play(S["hit"], 0.8)
 			if on:
 				_rift(e, S)
 		"ab_flare":
 			fx.audio.play(S["big"], 0.9)
-			fx.rig.add_trauma(0.24)
 			if on:
 				_flare(e, S)
 		"ab_drop":
@@ -423,7 +410,6 @@ func handle(e: Dictionary) -> bool:
 				_zap(e, S)
 		"ab_quake":
 			fx.audio.play(S["big"], 0.7 + 0.15 * float(e["k"]))
-			fx.rig.add_trauma(0.16 + 0.08 * float(e["k"]))
 			if on:
 				_quake(e, S)
 		"ab_element":
@@ -446,8 +432,6 @@ func handle(e: Dictionary) -> bool:
 				var p := _at(e["x"], e["y"], 24.0)
 				fx.burst(S["grain"], p, 0.2)
 				fx.glow(p, S["hot"], 4.0, 0.2, 0.55, 0.07)
-	if calm:
-		fx.rig.trauma = minf(fx.rig.trauma, maxf(shaken, 0.2))
 	return true
 
 ## Reactions (scripts/reactions): the ignition bursts out of the body in the colour of its state, the reaction itself
@@ -488,13 +472,11 @@ func _reaction(e: Dictionary) -> void:
 				_pulse({"x": e["x"], "y": e["y"], "r": e["r"], "kind": "flare"}, S)
 		"rx_land":
 			fx.audio.play(S["hit"], 0.6)
-			fx.rig.add_trauma(0.12)
 			if on:
 				fx.burst(S["grain"], _at(e["x"], e["y"], 4.0), 0.6)
 				ground(S, e["x"], e["y"], 1.6, 0.7)
 		"rx_shatter":
 			fx.audio.play(S["big"], 0.9)
-			fx.rig.add_trauma(0.24)
 			if on:
 				_nova({"x": e["x"], "y": e["y"], "radius": e["r"], "big": true}, S)
 		"rx_heal":
@@ -529,7 +511,6 @@ func _rx_fire(e: Dictionary) -> void:
 	var dry := sim.map.is_dry(x, y)
 	var n := fx.crowd("rx_fire")
 	var loud := n <= 3
-	var shake := n <= 1
 	var on := fx.enabled
 	var pts: PackedVector2Array = e["points"]
 	if on and n > 3:
@@ -555,15 +536,11 @@ func _rx_fire(e: Dictionary) -> void:
 		"0_2", "4_6":
 			if loud:
 				fx.audio.play(A["big"], 0.9)
-			if shake:
-				fx.rig.add_trauma(0.28)
 			if on:
 				_burst({"x": x, "y": y, "radius": r, "dry": dry, "big": true}, A if k != "4_6" else look(4))
 		"1_4", "2_4", "2_6":
 			if loud:
 				fx.audio.play(B["big"], 0.9)
-			if shake:
-				fx.rig.add_trauma(0.22)
 			if on:
 				_nova({"x": x, "y": y, "radius": r, "big": true}, look(1) if k == "1_4" else (look(2) if k == "2_4" else look(6)))
 		"1_5", "2_5":
@@ -829,7 +806,6 @@ func _pillar(e: Dictionary, S: Dictionary) -> void:
 		fx.bolt(foot, foot + Vector3(0, 9.0, 0), S["core"], 3.4, 0.5, 0.02, 0.4, 0.0, 6.0)
 		fx.flash(foot + Vector3(0, 2.0, 0), S["light"], 16.0, minf(r / U.UNITS_PER_M * 1.6, 16.0), 0.4)
 		fx.bend(foot + Vector3(0, 0.6, 0), r / U.UNITS_PER_M, 0.6, 0.26)
-		fx.rig.add_trauma(0.34)
 		fx.burst(S["spark"], foot + Vector3(0, 0.4, 0), 1.0)
 		fx.wash(x, y, r * 0.1, r * 1.05, 0.22, S["body"], 1.4, 0.2, 0.1, 0.35)
 		ground(S, x, y, minf(r / U.UNITS_PER_M * 1.4, 10.0), 0.8)

@@ -1371,7 +1371,6 @@ func _pillar(S: Dictionary, e: Dictionary) -> void:
 	if big:
 		_curtain(S, foot, rm * 0.3, 6.0, 0.8, 0.45)
 		fx.bend(foot + Vector3(0, 0.6, 0), rm, 0.6, 0.26)
-		fx.rig.add_trauma(0.34)
 		sh.debris(S, foot + Vector3(0, 0.4, 0), 22, 4.0, 0.3)
 		fx.wash(x, y, r * 0.1, r * 1.05, 0.22, S["body"], 1.0, 0.2, 0.1, 0.35)
 	else:

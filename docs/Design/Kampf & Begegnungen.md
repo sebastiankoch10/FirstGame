@@ -361,7 +361,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
 - **Spielgefühl nach modernem Standard (Nutzer 19.12.2026, K76, Soll):**
   - **Trefferpause** für alle Klassen: auch Krits und schwere Treffer von Zaubern frieren das Bild des getroffenen Gegners kurz ein; Spielwerte und Position bleiben. Schwer ist ein Zaubertreffer ab einem Viertel des Lebens des Gegners; Bosse bekommen keine Trefferpause, ihr Rhythmus bleibt (G1) (Festlegung 19.12.2026).
   - **Kurzstopp des ganzen Bildes** höchstens 60 ms, nur wenn eine Elite oder ein Boss fällt und bei einem schweren Treffer gegen den Spieler; nie bei normalen Kills. Eingaben in dieser Zeit gehen in den Eingabepuffer und nicht verloren.
-  - **Bildschirmwackeln** als ein System mit Obergrenze, Einstellung „Bildschirmwackeln: Aus / Schwach / Normal“.
+  - **Bildschirmwackeln** als ein System mit Obergrenze, Einstellung „Bildschirmwackeln: Aus / Schwach / Normal“. Eigene Angriffe und Fähigkeiten wackeln nie (Nutzer 23.12.2026).
   - **Sichtbare Reaktion ohne Rückstoß:** Treffer lassen das Bild des Gegners kurz in Schlagrichtung zucken, ein Toter kippt in Schlagrichtung weg und blitzt auf. Die Position ändert sich nie (Regel vom 07.12. bleibt).
   - **Töne:** Krit, Kill und Elite-Kill klingen verschieden, schnelles Aufsammeln steigt leicht in der Tonhöhe; nur echte Aufnahmen (K63).
   - **Treffer am Spieler:** ein roter Bogen am Bildrand zeigt die Richtung des Treffers; bei wenig Leben pulsiert der Bildrand rot, dazu ein Herzschlag, wenn es eine passende Aufnahme gibt.

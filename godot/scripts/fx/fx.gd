@@ -170,7 +170,6 @@ func handle(e: Dictionary) -> void:
 				audio.play("w_heavy_hit", 1.0)
 				if e["finisher"]:
 					audio.play("w_heavy_ring", 0.8)
-				rig.add_trauma(0.5 if e["k"] == 9 else (0.3 if e["finisher"] else 0.16))
 			if enabled:
 				_bite(e)
 		"charge":
@@ -180,7 +179,6 @@ func handle(e: Dictionary) -> void:
 		"sword_circle":
 			audio.play("w_heavy_swing", 0.9)
 			audio.play("w_heavy_ring", 0.6)
-			rig.add_trauma(0.22)
 			if enabled:
 				var cc := _wcol(int(e.get("el", -1)))
 				ring(e["x"], e["y"], 24.0, e["r"], float(e["dur"]) / 60.0, cc, 3.2, 0.035)
@@ -194,8 +192,6 @@ func handle(e: Dictionary) -> void:
 				burst(_wspark(int(e.get("el", -1))), _fig(e["x"], e["y"], 20.0), 0.4, U.pdir(sim.hero.x, sim.hero.y, e["x"], e["y"]))
 		"enemy_death":
 			audio.play("k_elite" if e["elite"] else "enemy_death", 0.9 if e["elite"] else 0.6)
-			if e["elite"]:
-				rig.add_trauma(0.45)
 			if enabled:
 				var n := crowd("death")
 				var p := U.to3(e["x"], e["y"], sim.map.floor_h(e["x"], e["y"]) + 12.0)
@@ -227,7 +223,6 @@ func handle(e: Dictionary) -> void:
 					flash(p, Color(1.0, 0.3, 0.2), 6.0, 5.0, 0.2)
 		"perfect_dodge":
 			audio.play("heavy_counter", 1.0)
-			rig.add_trauma(0.12)
 			if enabled:
 				var p := _fig(e["x"], e["y"], 28.0)
 				glow(p, PALE, 6.0, 0.2, 1.3, 0.2)
@@ -507,7 +502,6 @@ func _discharge(e: Dictionary) -> void:
 		audio.play("f_strahl", 0.8)
 		if el >= 0:
 			audio.play(S["big"], 0.8)
-		rig.add_trauma(0.35)
 		if enabled:
 			flash(p, Arcane.FLAWLESS_COL, 7.0, 8.0, 0.3)
 			glow(p, Arcane.FLAWLESS_COL, 4.0, 0.2, 1.2, 0.25)
@@ -522,7 +516,6 @@ func _discharge(e: Dictionary) -> void:
 		return
 	audio.play("f_welle", 0.9)
 	audio.play("e_light_big", 0.6)
-	rig.add_trauma(0.25)
 	if enabled:
 		var r: float = e["r"]
 		var dur: float = e["dur"]
@@ -583,7 +576,6 @@ func _element(e: Dictionary) -> void:
 				flash(p, light, 5.0 if big else 2.5, (float(e["r"]) * 2.0 if big else 120.0) / U.UNITS_PER_M, 0.2)
 				if big:
 					ring(e["x"], e["y"], 24.0, e["r"], 0.3, light, 2.4, 0.05)
-					rig.add_trauma(0.3)
 		"wel_freeze":
 			if enabled and crowd("wel_freeze") < 6:
 				glow(_fig(e["x"], e["y"], 20.0), light, 2.2, 0.25, 0.55, 0.3)
@@ -822,7 +814,8 @@ func _hydra_strike(e: Dictionary) -> void:
 
 ## A block of a boss attack fires: impacts throw light, sparks and a shake (the bodies themselves are BossView's).
 ## The impacts of the onslaught burst like the bomb of the pickups, smaller (user 22.12.2026).
-func _onslaught(e: Dictionary) -> void:
+## calm: the salvo of her own fuse, which shakes nothing.
+func _onslaught(e: Dictionary, calm := false) -> void:
 	if e["shape"] != "circle":
 		audio.play("e_fire_big", 0.5)
 		rig.add_trauma(0.15)
@@ -831,7 +824,8 @@ func _onslaught(e: Dictionary) -> void:
 	var k: float = float(e["r"]) / 62.0
 	if crowd("onslaught") < 4:
 		audio.play("e_fire_big", 0.6)
-		rig.add_trauma(0.12)
+		if not calm:
+			rig.add_trauma(0.12)
 	if not enabled:
 		return
 	ring(e["x"], e["y"], 12.0, float(e["r"]) * 1.5, 0.3, FIRE, 2.0, 0.07)
@@ -1019,7 +1013,6 @@ func _arcane(e: Dictionary) -> void:
 			if big or what == "nova2":
 				audio.play("w_mage_nova", 0.9 if k == 9 else 0.75)
 				audio.play("e_dark_hit", 0.5)
-			rig.add_trauma(0.4 if k == 9 else (0.22 if big else 0.12))
 			if not enabled:
 				return
 			var p := _fig(x, y, 10.0)

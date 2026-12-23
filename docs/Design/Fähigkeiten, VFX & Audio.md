@@ -208,7 +208,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   1. **Helligkeit statt Fläche.** Ein kleiner, sehr heller Kern mit weichem Schein; der Rest ist fast durchsichtig.
   2. **Das meiste liegt am Boden.** Risse, Glut und Lichtkreise unter den Figuren, kaum etwas davor.
   3. **Kurzer Höhepunkt.** Zwei bis vier Bilder Blitz und Einschlag, danach nur noch schwaches Nachglühen.
-  4. **Die Welt reagiert.** Licht auf dem Boden, Hitzeflimmern, Wackeln, Trümmer, Ton. Die Wucht kommt aus der Reaktion der Welt, nicht aus der Größe des Bildes.
+  4. **Die Welt reagiert.** Licht auf dem Boden, Hitzeflimmern, Trümmer, Ton; kein Bildschirmwackeln durch eigene Angriffe (Nutzer 23.12.2026). Die Wucht kommt aus der Reaktion der Welt, nicht aus der Größe des Bildes.
   5. **Weniger bei Masse.** Bei vielen gleichen Effekten wird jeder einzelne sparsamer.
 - **Vorrang:** Das ist die erste Anforderung an die Godot-Fassung ([[Roadmap & Vertical Slice]] K81), vor Umfang und Tempo.
 - **Gewählte Sprache der Effekte (Nutzer 20.12.2026 abends, mit der Freigabe des Plans „Alles nach Godot“):** Fassung A „Glutkern“ ist die Grundsprache aller eigenen Effekte: ein kleiner weißglühender Kern, flache Funken und Glut, dazu die Antwort der Welt (Risse glühen im Stein und kühlen ab, Wasser dampft und schlägt weiche Wellen). Die gebogene Luft aus Fassung B „Druckwelle“ gibt es nur bei großen Treffern (das Finale einer Hiebfolge, große Einschläge, Bosse). Festgelegt mit Paket 1 (20.12.2026): der Hieb, der eine Folge schließt (Hiebe 3 und 6 der Samurai), das Finale (Hieb 9) mit seinen Schwertkreisen, die große Explosion des Feuerballs ab Rang 6, die Landung eines Elite-Sprungs, ein schwerer gegnerischer Hieb, der die Heldin trifft, die Bombe; weitere Fähigkeiten und Bosse ordnen sich beim Bau nach demselben Maß ein (nur, was den Kampf wendet). Fassung C „Feuerblüte“ entfällt. Gewählt ist damit die Sprache; künstlerisch abgenommen ist das Muster noch nicht. Vergleichsbögen der drei Fassungen: `FirstGame_ArtPack/vfx/godot_muster_2026-12-20/`.
@@ -218,7 +218,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   1. Helligkeit statt Fläche: Der Kern ist höchstens 15 % der Fläche eines Effekts; daneben bleibt die Welt zu mindestens 70 % sichtbar.
   2. Boden: Mindestens 70 % der Fläche eines Effekts liegen unter den Figuren.
   3. Kurzer Höhepunkt: höchstens 0,1 s; nach 0,3 s höchstens ein Viertel der Helligkeit, nach 1 s nichts mehr. Dauerwirkungen (Aura, Frostboden) zeigen nur schwaches Bodenlicht.
-  4. Die Welt reagiert: Das Licht reicht mindestens doppelt so weit wie das Bild des Effekts; dazu Ton und mindestens zwei aus Wackeln, Flimmern, Trümmern, Bodenspur.
+  4. Die Welt reagiert: Das Licht reicht mindestens doppelt so weit wie das Bild des Effekts; dazu Ton und mindestens zwei aus Flimmern, Trümmern, Bodenspur.
   5. Masse: Eigene Effekte decken im Schnitt höchstens 10 % des Bildes, außerhalb der Höhepunkte nie über 20 % (K78: die 3D-Körper deckten rund die Hälfte). Ab dem vierten gleichen Effekt zugleich halbe Partikelzahl und kein eigenes Licht.
   - Leistung: Ziel 60 Bilder je Sekunde bei 150 Gegnern.
 - **Messverfahren:** Dieselbe Szene mit 150 Gegnern läuft zweimal mit gleichem Zufall, einmal mit und einmal ohne eigene Effekte; der Unterschied der Aufnahmen ist genau das, was die Effekte vom Bild nehmen.
