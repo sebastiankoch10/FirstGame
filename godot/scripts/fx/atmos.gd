@@ -24,6 +24,25 @@ const GROUPS := [
 	{"kind": "firefly", "n": 12, "size": 2.0, "vx": 0.0, "vy": 0.0, "sway": 26.0, "alpha": 1.0, "col": Color(0.949, 1.0, 0.847),
 		"body": Color(0.424, 0.796, 0.227), "fly": true},
 ]
+## Each world has its own air (Claude, 23.12.2026; the template shows the forest's everywhere): in the castle snow
+## falls, in the sunken temple pale spores rise and glow, in the temple golden dust hangs in the light.
+const WORLDS := {
+	"nebelgrat": [
+		{"kind": "snow", "n": 110, "size": 3.0, "vx": 9.0, "vy": 22.0, "sway": 9.0, "alpha": 1.0, "col": Color(0.93, 0.96, 1.0), "fly": false},
+		{"kind": "flake", "n": 35, "size": 4.6, "vx": 14.0, "vy": 30.0, "sway": 14.0, "alpha": 1.0, "col": Color(1.0, 1.0, 1.0), "fly": false},
+	],
+	"schrein": [
+		{"kind": "dust", "n": 40, "size": 1.0, "vx": 4.0, "vy": 3.0, "sway": 10.0, "alpha": 0.8, "col": Color(0.82, 0.93, 1.0), "fly": false},
+		{"kind": "firefly", "n": 20, "size": 1.6, "vx": 1.0, "vy": -7.0, "sway": 16.0, "alpha": 0.9, "col": Color(0.82, 1.0, 0.96),
+			"body": Color(0.2, 0.7, 0.66), "fly": true},
+	],
+	"tempel": [
+		{"kind": "dust", "n": 75, "size": 1.0, "vx": 5.0, "vy": 3.0, "sway": 12.0, "alpha": 0.95, "col": Color(1.0, 0.91, 0.66), "fly": false},
+		{"kind": "pollen", "n": 30, "size": 1.6, "vx": 3.0, "vy": -4.0, "sway": 16.0, "alpha": 0.9, "col": Color(1.0, 0.82, 0.45), "fly": false},
+	],
+}
+var groups: Array = GROUPS          # set before the first fill (AtmosView.setup)
+
 const EDGE := 8.0                 # the motes wrap 8 units beyond the picture
 ## The shafts: a pool on the ground every 430 units (one row a picture high), a quarter of them missing, warm.
 const SHAFT_COL := Color(1.0, 0.871, 0.627)
@@ -116,7 +135,7 @@ func weather_step(dt: float) -> void:
 ## atmos_fill: the motes anew around the picture (view: the ground the camera sees, in units).
 func fill(view: Rect2) -> void:
 	count = 0
-	for g in GROUPS:
+	for g in groups:
 		count += maxi(2, int(g["n"]))
 	mx.resize(count)
 	my.resize(count)
@@ -125,8 +144,8 @@ func fill(view: Rect2) -> void:
 	sp.resize(count)
 	group.resize(count)
 	var i := 0
-	for gi in GROUPS.size():
-		var g: Dictionary = GROUPS[gi]
+	for gi in groups.size():
+		var g: Dictionary = groups[gi]
 		for k in maxi(2, int(g["n"])):
 			mx[i] = rng.randf_range(view.position.x, view.end.x)
 			my[i] = rng.randf_range(view.position.y, view.end.y)
@@ -152,7 +171,7 @@ func step(dt: float, view: Rect2, enemies: int) -> void:
 	var B := view.end.y + EDGE
 	var drift := wind * WIND_DRIFT
 	for i in shown():
-		var g: Dictionary = GROUPS[group[i]]
+		var g: Dictionary = groups[group[i]]
 		var t := clock * sp[i] + ph[i]
 		mx[i] += (float(g["vx"]) * sp[i] + drift + float(g["sway"]) * sin(t * 0.9)) * dt
 		my[i] += (float(g["vy"]) * sp[i] + float(g["sway"]) * 0.6 * cos(t * 1.3)) * dt
@@ -167,7 +186,7 @@ func shown() -> int:
 
 ## How strongly a mote shows now: dust and pollen twinkle as they catch the light, a firefly glows and fades.
 func strength(i: int) -> float:
-	var g: Dictionary = GROUPS[group[i]]
+	var g: Dictionary = groups[group[i]]
 	var t := clock * sp[i] + ph[i]
 	if g["fly"]:
 		return clampf(0.5 + 0.6 * sin(t * 2.1), 0.0, 1.0)
@@ -209,7 +228,7 @@ func firefly_lights() -> Array:
 	for i in shown():
 		if out.size() >= FIREFLY_LIGHTS:
 			break
-		if not GROUPS[group[i]]["fly"]:
+		if not groups[group[i]]["fly"]:
 			continue
 		var glow := strength(i)
 		if glow >= 0.2:

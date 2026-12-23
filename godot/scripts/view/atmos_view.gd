@@ -26,6 +26,7 @@ var light_k := 1.0
 
 func setup(s: Sim) -> void:
 	sim = s
+	atmos.groups = Atmos.WORLDS.get(String(sim.level.get("world", "")), Atmos.GROUPS)
 	light_k = DAY_LIGHT if String(sim.map.data.get("light", "night")) == "day" else 1.0
 	var mat := ShaderMaterial.new()
 	mat.shader = MOTE
@@ -38,7 +39,7 @@ func setup(s: Sim) -> void:
 	mm.use_custom_data = true
 	mm.mesh = quad
 	var cap := 0
-	for g in Atmos.GROUPS:
+	for g in atmos.groups:
 		cap += maxi(2, int(g["n"]))
 	mm.instance_count = cap
 	mm.visible_instance_count = 0
@@ -78,7 +79,7 @@ func frame(dt: float, rig: CameraRig) -> void:
 	var mm := motes.multimesh
 	var n := atmos.shown()
 	for i in n:
-		var g: Dictionary = Atmos.GROUPS[atmos.group[i]]
+		var g: Dictionary = atmos.groups[atmos.group[i]]
 		var x := atmos.mx[i]
 		var y := atmos.my[i]
 		var s := float(g["size"]) * MOTE_UNIT / U.UNITS_PER_M * (FLY_SIZE if g["fly"] else 1.0)
