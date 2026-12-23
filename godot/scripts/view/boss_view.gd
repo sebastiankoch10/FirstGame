@@ -2696,6 +2696,9 @@ func _cage(b: Dictionary) -> void:
 				water.up(_ground(px, py), 56.0 / U.UNITS_PER_M, (h * 0.7 + 10.0) * U.K_UP / U.UNITS_PER_M, Color(c.r, c.g, c.b, (0.34 if not lethal else 0.55) * rise), (s - 0.5) * 0.2, s, 0.5)
 			if k % 3 == 0:
 				bed.flat(_ground(px, py, 1.0), 70.0 / U.UNITS_PER_M, 70.0 / U.UNITS_PER_M, 0.0, Color(bc.r, bc.g, bc.b, 0.45 * rise))
+			# a bright line at its foot: the haze alone shows no edge, and touching it burns
+			var line: Color = (R[1] as Color) * (1.3 if not lethal else 2.0)
+			bed.flat(_ground(px, py, 2.0), 22.0 / U.UNITS_PER_M, 22.0 / U.UNITS_PER_M, 0.0, Color(line.r, line.g, line.b, 0.85 * rise))
 			continue
 		if el == DUO and k % 2 == 1:
 			# fire and ice in turn: shards of ice stand between the tongues of fire, the ground beneath rimed

@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag: Kante an der Kesselwand des Behemoths (am Bild nicht geprüft)
+`godot/scripts/view/boss_view.gd`, `docs/Bugs & Ideen.md`.
+
 ### 23.12.2026 · Claude · Dauerauftrag: Minibosse mit Umriss in Runenfarbe
 `godot/scripts/view/boss_view.gd`, `docs/Bugs & Ideen.md`.
 
