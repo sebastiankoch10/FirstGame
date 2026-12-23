@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 6: Zwillingshexen in Bildschirmauflösung
+`tests/tools/godot/figures3d/witch.py` (neu), `guardian.py` (Konturfarbe), `import_assets.py`, `boss_view.gd`, `godot/assets/figures/astral*`. Damit sind alle fünf genannten Figuren neu.
+
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 5: Level 4 bis 9
 Oberes Ende der Levelfaktoren gedämpft (`godot/scripts/sim/sim.gd`, `horde.gd`), gemessen mit `balance.py runs --gear` und `talents -1`. Godot-Tests 1841 PASS.
 

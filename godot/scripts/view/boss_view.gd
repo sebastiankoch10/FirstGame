@@ -76,10 +76,9 @@ const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Sho
 	Shots.FAM_ROSE: ["ash_parts", 2, 0.8, 1.1, 200.0]}
 const ASH_DANCE := 14.0           # her eight painted pictures are danced through at 14 a second while she steps (court_paint_frame)
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth and the
-## witches are figures with their own directions and hard pixels (behemoth: a model at the resolution of the screen;
-## the witches still the pixel sprites of the template, one image pixel a world pixel). A third value caps the light on
-## the figure: the big pale-lit beast washed out between the lamps of the temple.
-const FIGURE := {"behemoth": [true, 0.5, 0.65], "astralfire": [true, 1.0], "astralice": [true, 1.0]}
+## witches are models with their own eight directions and hard pixels (tests/tools/godot/figures3d). A third value caps
+## the light on the figure, so it keeps its colours between the lamps of the temple.
+const FIGURE := {"behemoth": [true, 0.5, 0.65], "astralfire": [true, 0.5, 0.75], "astralice": [true, 0.5, 0.75]}
 ## Painted figures with four poses and no transitions between them.
 const PLAIN_POSES: Array[String] = ["grave", "masks"]
 ## The element of a cauldron's wall (fire if not named).

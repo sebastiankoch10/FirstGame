@@ -101,16 +101,20 @@ def material(name, grain=0.0, scale=4.0):
     return m
 
 
+CONTOUR = [(18, 12, 18)]          # the colour of the line round every part (the spirits take one of their own hue)
+
+
 def contour_material():
-    if "contour" in bpy.data.materials:
-        return bpy.data.materials["contour"]
-    m = bpy.data.materials.new("contour")
+    key = "contour_%d_%d_%d" % CONTOUR[0]
+    if key in bpy.data.materials:
+        return bpy.data.materials[key]
+    m = bpy.data.materials.new(key)
     m.use_nodes = True
     nt = m.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     emit = nt.nodes.new("ShaderNodeEmission")
-    emit.inputs["Color"].default_value = (*lin((18, 12, 18)), 1.0)
+    emit.inputs["Color"].default_value = (*lin(CONTOUR[0]), 1.0)
     nt.links.new(emit.outputs[0], out.inputs["Surface"])
     m.use_backface_culling = True
     return m

@@ -61,10 +61,12 @@ ACTORS = {
     # resolution of the screen (figures3d/behemoth.py, 23.12.2026), their actions and picture counts.
     "behemoth": {"model": "behemoth", "script": "behemoth.py", "cell": (800, 780), "origin": (400, 540), "vram": True,
                  "actions": ["idle", "walk", "spore_charge", "spore", "slam_charge", "slam", "hurt", "phase", "death"], "dirs": DIRS8},
-    # the Zwillingshexen (K81 package 3): the fire witch and the ice witch, their pixel sprites of the GameMaker version
-    # in eight drawn directions, taken over as they are (an interim figure like the behemoth's, DECISIONS 21.12.2026)
-    "astralfire": {"prefix": "spr_boss_astralfire_", "actions": ["fly", "fast", "charge", "cast", "hurt", "phase", "death"], "dirs": DIRS8},
-    "astralice": {"prefix": "spr_boss_astralice_", "actions": ["fly", "fast", "charge", "cast", "hurt", "phase", "death"], "dirs": DIRS8},
+    # the Zwillingshexen (K81 package 3): spirits of flowing locks after the pixel sprites of the template at the
+    # resolution of the screen (figures3d/witch.py, 23.12.2026), their actions and picture counts.
+    "astralfire": {"model": "astralfire", "script": "witch.py", "cell": (560, 480), "origin": (280, 420), "vram": True,
+                   "actions": ["fly", "fast", "charge", "cast", "hurt", "phase", "death"], "dirs": DIRS8},
+    "astralice": {"model": "astralice", "script": "witch.py", "cell": (560, 480), "origin": (280, 420), "vram": True,
+                  "actions": ["fly", "fast", "charge", "cast", "hurt", "phase", "death"], "dirs": DIRS8},
     # the Seidenkoenigin (K81 package 3): the painted poses of the temple delivery (K66), already two image pixels per
     # world pixel (at the resolution of the screen): four poses, each followed by its transition to the next; she looks
     # to the right. Her pieces: lower leg, upper leg, cocoon, pearl.
