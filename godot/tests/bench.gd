@@ -80,6 +80,9 @@ func bench(id: int, rank: int, opt: Dictionary, build: Array = []) -> void:
 	var tp := int(opt.get("talents", "1"))
 	if tp > 0:
 		s.talents.preset(s, tp)
+	if opt.has("node"):                  # one node of the net alone, for measuring its worth
+		s.talents.learned[String(opt["node"])] = true
+		s.talents.rebuild(s)
 	s.progress.next_level_time = 1.0e12
 	s.hero.hp = s.hero.max_hp * 0.7
 	Form.rules_test = true               # the ability as it is, without the changes of its choice ranks
