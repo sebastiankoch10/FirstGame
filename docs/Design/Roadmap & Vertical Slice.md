@@ -374,11 +374,11 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R1 | Eigene Gestalten der Formen und passiven Fassungen („Rest von Paket 2“) und die schwachen Körper aus K83 (Frost- und Lichtnova, Moosgolem, Winterwölfe, Nachtraben) | offen |
 | R2 | Eigene Gestalten der Reaktionen, Fusionen und Zauber der Arkanistin | fertig 23.12. (Fusionen zeigen beide Zauber mit ihren Körpern; der Eisritter entsteht nur beim Tod eines Vereisten und ist nicht im Bild geprüft) |
 | R3 | Nicht ausgelöste Passive aufnehmen und prüfen; Eintrag „K82/K83 in Arbeit“ aufräumen | offen |
-| R4 | Bosse: Aufholen bei Abstand (`bc_catchup`, `bc_pressure`), Sammeln der Hexen, Vernichtungsangriff des Drachen mit Bild, Void-Bahnen vorgezeichnet, Trefferradius der Hexengeschosse | offen |
+| R4 | Bosse: Aufholen bei Abstand (`bc_catchup`, `bc_pressure`), Sammeln der Hexen, Vernichtungsangriff des Drachen mit Bild, Void-Bahnen vorgezeichnet, Trefferradius der Hexengeschosse | Aufholen gebaut 23.12.; Rest (Vernichtungsangriff des Drachen mit Bild, Void-Bahnen, Trefferradius) offen |
 | R5 | Bosse und Minibosse, Bild: eigene Grafik je Miniboss, Restbefunde der Bildprüfung (Hydra, Seidenkönigin, Glasheilige, Aschebraut, Maskenprozession, Grabastronom, Drache) | offen |
-| R6 | Fehlende Funktionen: HUD-Schrift Alegreya Sans, Marken über Funden, Zeile „Heilkraft“, fliegende Seelen, Vorschau einer Fassung, Innenlicht der Burg, Marken über ruhenden Ereignissen | offen |
-| R7 | Gamepad: Titel, Lauf, alle Fenster, Ziehmenü, Testraum | offen |
-| R8 | Fragen selbst entscheiden und umsetzen (Held und Waldläufer, Talentwerte gemessen, Archetypen der Waffe, Fusionssymbole, Titelbild, Fenstermodus, Elementwahl beim Fortsetzen, Tastenzeile, Talente im Boss-Test, Anfang eines neuen Kontos, Elite-Male, Wetter je Welt) | offen |
+| R6 | Fehlende Funktionen: HUD-Schrift Alegreya Sans, Marken über Funden, Zeile „Heilkraft“, fliegende Seelen, Vorschau einer Fassung, Innenlicht der Burg, Marken über ruhenden Ereignissen | Schrift und Seelen gebaut 23.12.; Marken und „Heilkraft“ waren schon da; Vorschau einer Fassung und Innenlicht der Burg offen |
+| R7 | Gamepad: Titel, Lauf, alle Fenster, Ziehmenü, Testraum | fertig 23.12. (nicht mit echtem Pad geprüft) |
+| R8 | Fragen selbst entscheiden und umsetzen (Held und Waldläufer, Talentwerte gemessen, Archetypen der Waffe, Fusionssymbole, Titelbild, Fenstermodus, Elementwahl beim Fortsetzen, Tastenzeile, Talente im Boss-Test, Anfang eines neuen Kontos, Elite-Male, Wetter je Welt) | entschieden 23.12. ([[DECISIONS]]); offen nur die Messung der Talentwerte |
 | R9 | Oberfläche und Welt, Kleinbefunde: Pause, Talentsuche, Buff-Rahmen, Warnfarbe, Trainingspuppe, Meldungen auf hellem Boden, Fundstücke als Bild, Schatten und Lagen der Welten, unbekannte Lichter in Tempel und Burg | offen |
 | R10 | Kosten und Sichtbarkeit: Effektanteil in der Horde, Heldin im hellsten Einschlag, Licht der Hiebe an Bossen, Effektqualität auf alle Effekte | offen |
 | R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | offen |
