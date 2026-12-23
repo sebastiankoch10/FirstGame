@@ -13,6 +13,8 @@ agent: Claude
 - R16 (Miniboss-Figuren) gestrichen (Nutzer). R18 (beschworene Wesen als Figuren) nicht gebaut: nicht beauftragt.
 - K84 beendet (Nutzer 23.12.): Arcade gelöscht, Diorama nur noch im ArtPack, Einstellung „Samurai-Stil“ raus.
 
+- Neu 23.12.: die 16 Wesen und Begleiter sind 2D-Figuren (Ausnahme vom Maßstab, [[DECISIONS]]); Behemoth bleibt wie er ist (Nutzer).
+
 ## Ausprobieren
 - `& "godot\Spiel starten.cmd"` (PowerShell im Projektordner).
 - Waldwesen: Level 5 bis 9, ab Minute 3 bis 5. Talentvorschau: im Talentfenster auf einen Elementstein zeigen.

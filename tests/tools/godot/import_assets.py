@@ -412,39 +412,6 @@ def import_figures(only=None):
         print(f"figures: {actor}: {len(cells)} cells of {cell[0]}x{cell[1]}, atlas {atlas.size[0]}x{atlas.size[1]}")
 
 
-def import_creatures():
-    """The small creatures of the forms Begleiter and Beschwoerung (tests/tools/art/wesen/figs.py): one atlas, every
-    creature in the colours of its element, its feet on the origin of the cell."""
-    sys.path.insert(0, str(ROOT / "tests" / "tools" / "art" / "wesen"))
-    import figs as F  # noqa: E402
-    ink = (20, 20, 28, 255)
-    w = max(max(F.ORIGIN[n], f.w - F.ORIGIN[n]) for n, (_, frames) in F.FIGS.items() for f in frames) * 2 + 2
-    h = max(f.h for _, frames in F.FIGS.values() for f in frames) + 1
-    cells, anims = [], {}
-    for name, (el, frames) in F.FIGS.items():
-        ramp = F.RAMPS[el]
-        anims[name] = [len(cells), len(frames)]
-        for f in frames:
-            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-            px = im.load()
-            x0, y0 = w // 2 - F.ORIGIN[name], h - f.h
-            for y, row in enumerate(f.rows()):
-                for x, ch in enumerate(row):
-                    if ch != ".":
-                        px[x0 + x, y0 + y] = ink if ch == "e" else ((255, 255, 255, 255) if ch == "w" else ramp[int(ch)] + (255,))
-            cells.append(im)
-    cols = 8
-    rows = math.ceil(len(cells) / cols)
-    atlas = Image.new("RGBA", (cols * w, rows * h), (0, 0, 0, 0))
-    for i, im in enumerate(cells):
-        atlas.paste(im, ((i % cols) * w, (i // cols) * h))
-    out = OUT / "figures"
-    atlas.save(out / "wesen.png")
-    meta = {"cell": [w, h], "origin": [w // 2, h], "cols": cols, "rows": rows, "dirs": [], "anims": anims}
-    (out / "wesen.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    print(f"figures: wesen: {len(cells)} cells of {w}x{h}, atlas {atlas.size[0]}x{atlas.size[1]}")
-
-
 def _kit_tools():
     """The kit builder of the GameMaker version (ground layers, kind of light of a piece, alpha of a texture): read, not copied."""
     sys.path.insert(0, str(ROOT / "tests" / "tools" / "world3d"))
@@ -854,7 +821,6 @@ if __name__ == "__main__":
         import_hydra()
     if "figures" in what:
         import_figures()
-        import_creatures()
     for w in what:
         if w.startswith("figures="):          # only some actors: figures=arcanist,fox (every actor whose name begins so)
             import_figures(w.split("=", 1)[1].split(","))

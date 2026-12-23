@@ -281,4 +281,4 @@ Wortlaut sinngemäß, Lesart des Agenten in Klammern. Die Entscheidungen des Nut
 - Eigene Talent-Icons; derzeit werden Zauber-Icons wiederverwendet. → [[Talente]]
 - ~~Eigene Meta-Punkte für ein langsameres Fortschrittstempo zwischen Runs~~ umgesetzt am 25.11. (zwei Punkte-Töpfe, siehe [[Talente]]). → [[Progression & Builds]]
 - Menschliche Spieltests der neuen Bossmuster und Rückmeldungen hier sammeln. → [[HANDOFF]]
-- **Beschworene Wesen im Figuren-Look (23.12.2026, offen, nicht beauftragt):** Golem, Woelfe, Raben und die uebrigen sind Koerper aus Leuchteffekten; sie koennten wie die Gegner als Figuren in Bildschirmaufloesung erscheinen.
+- **Wesen als 2D-Figuren (23.12.2026, offen):** (1) Abnahme im Spiel durch den Nutzer. (2) Auf Rang 9 stehen mehrere Figuren derselben Art dicht zusammen (Falken, Wächter, Raben, Kraniche) und verdecken Heldin und Gegner; kleiner zeichnen wäre eine Änderung am Bestätigten, wartet auf den Nutzer. (3) Je Figur nur eine Ansicht. (4) Das Blitzwiesel ist nicht im laufenden Bild geprüft. → [[Godot-Fassung]]

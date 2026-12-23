@@ -392,7 +392,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R22 | Kleine Luecken der Oberflaeche: Symbol fuer Erneuerung und Waffe, Marken ueber nutzbaren Dingen, Heilkraft bei den Staerkungen, Talentfensterbreite, Truhe und Elementkugel | fertig 23.12. (das meiste gab es schon; neu: Waffenbild im Schadensmesser, Waldwesen im Testraum) |
 | R23 | Restbefunde der Boss- und Effektbilder ([[Bugs & Ideen]] „K81 Godot …“) | fertig: Meteor in Elementfarbe, Warnung der Finsternis deutlicher; übrige Befunde sind Geschmacksfragen für die Abnahme |
 | R24 | Sichtbarkeit: Heldin im hellsten Einschlag, Schattenriss der Arkanistin, Geschosse der Arkanistin, Balken ueber hohen Figuren | teils: Balken über hohen Figuren, Geschosse der Arkanistin violett; Heldin im hellsten Einschlag und Sprenkel im Schattenriss nicht geändert |
-| R25 | Beschworene Wesen als Figuren in Bildschirmaufloesung (R18, jetzt beauftragt) | wartet: neue Figuren erst nach Vorschlägen und Wahl des Nutzers ([[Visuelles Leitbild & Animation]] 4.7), wer malt ist offen |
+| R25 | Beschworene Wesen als Figuren in Bildschirmaufloesung (R18, jetzt beauftragt) | fertig: 16 Wesen als 2D-Figuren nach der ersten Vorschlagsrunde (Nutzer 23.12.: so einbauen), nicht abgenommen |
 | R26 | [[Bugs & Ideen]] aufraeumen, Doku, Bericht | offen |
 
 **Nutzer 23.12. (morgens): alles, was als „bleibt offen“ gemeldet war, wird ausgearbeitet.** Reihenfolge:

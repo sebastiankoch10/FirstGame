@@ -318,6 +318,8 @@ Vor dem Einbau sieht der Nutzer jede neue Figur neben dem Skelettkrieger in Spie
 - Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.
 - Samurai und Laubpavian passen nicht und werden nach den neuen Gegnern neu gemalt. Die Samurai-Stilprobe (K84) ist beendet: beide Stile waren gerenderte 3D-Modelle. Arcade ist gelöscht, Diorama bleibt im ArtPack liegen und wird nicht eingesetzt.
 
+**Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
+
 **Offen, nur der Nutzer entscheidet:**
 - **Wer malt?** Claude kann diese Machart nicht malen. Nötig ist ein Bildgenerator, etwa Codex; dafür müsste „in Godot kein Codex“ (20.12.) für Figuren fallen.
 - **Vorhandene 3D-Figuren** (Sumpfbehemoth, Zwillingshexen, beide Wächter, Hydra): bleiben bis zum gemalten Ersatz oder sofort zurück auf die groben 2D-Bilder? Von der Hydra gibt es kein 2D-Bild.

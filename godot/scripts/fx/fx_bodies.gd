@@ -9,6 +9,7 @@ var fx: Fx
 var sim: Sim
 var sh: FxShapes
 var _look: Callable                 # element -> its set (FxAbilities.look)
+var beast: Callable                 # draws a creature as its figure (FxAbilities.beast)
 var _linger := 0.0                  # the lightning weasel stays a moment after it has bitten
 var _linger_at := Vector2.ZERO
 var _weasel: Node3D
@@ -160,13 +161,10 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 				return false       # the ground light of the field stays beneath
 		"begleiter":
 			if lk == "rock":       # Moosgolem
-				var p := _at(t["x"], t["y"], t.get("h", 0.0))
-				var n := _one(st, "b", "golem", S, [Color(0.2, 0.19, 0.15), Color(0.4, 0.4, 0.3), Color(0.7, 0.92, 0.42)])
-				var f := _heading(st, p, 270.0)
-				_put(n, p + Vector3(0, absf(sin(fx.time * 6.0)) * 0.05, 0), along(Vector3(f.x * 0.6, 0, f.z * 0.6 + 1.0)), _size(1.35))   # turned toward the eye: head and both arms show
+				beast.call("golem", float(t["x"]), float(t["y"]), float(t.get("h", 0.0)), float(t["x"]) > sim.hero.x, 4.0, 1.0)
 				return true
 			if lk == "shot":       # the second stag or light fairy
-				_beast(el, S, st, "b", _at(t["x"], t["y"], 0.0), t.get("h", 10.0))
+				beast.call("stag" if el == 3 else "fairy", float(t["x"]), float(t["y"]), float(t.get("h", 10.0)) - 10.0, float(t["x"]) > sim.hero.x, 8.0, 1.0)
 				return true
 	if form == "geschoss" and el == 0 and lk == "field":
 		_flames(S, st, t)
@@ -336,18 +334,6 @@ func _flaeche(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String)
 				_put(_one(st, "c%d" % i, "spike", S), _at(x + U.ldx(rr, a), y + U.ldy(rr, a), 0.0), Basis(Vector3.UP, i * 1.9), _size(0.42 * k))
 
 ## The stag and the light fairy have no pixel figure: they are bodies.
-func _beast(el: int, S: Dictionary, st: Dictionary, key: String, ground: Vector3, lift_px: float) -> void:
-	var f := _heading(st, ground, 270.0)
-	var flat := along(Vector3(f.x, 0, f.z))
-	if el == 3:
-		var n := _one(st, key, "stag", S, [Color(0.06, 0.18, 0.16), Color(0.3, 0.66, 0.55), Color(0.88, 1.0, 0.95)])
-		_put(n, ground, flat, _size(1.25))
-		FxShapes.gallop(n, fx.time * 10.0, 0.35)
-	else:
-		var n := _one(st, key, "bird", S, [Color(0.6, 0.45, 0.15), Color(0.98, 0.86, 0.5), Color(1.0, 1.0, 0.9)])
-		_put(n, ground + Vector3(0, lift_px / U.UNITS_PER_M * 1.6 + 0.6, 0), flat, Vector3(0.7, 0.7, 1.1))
-		FxShapes.flap(n, sin(fx.time * 20.0) * 0.9)
-
 func _geschoss(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
 	var x: float = t.get("x", 0.0)
 	var y: float = t.get("y", 0.0)
@@ -932,7 +918,7 @@ func _welle(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 		sh.debris(S, _at(x + U.ldx(front, a), y + U.ldy(front, a), 22.0), 3, 2.0, 0.16)
 	return true
 
-## The creatures of Beschwoerung: real beasts instead of lights.
+## The creatures of Beschwoerung: 2D figures (tests/tools/godot/creatures2d, chosen by the user 23.12.2026).
 func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
 	var now: float = fx.time
 	if t.has("pic"):
@@ -952,83 +938,47 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 	var x: float = t.get("x", 0.0)
 	var y: float = t.get("y", 0.0)
 	var a: float = clampf(float(t.get("s", 1.0)) / (1.4 if el < 0 else (1.0 if el == 5 else 0.75)), 0.0, 1.0)
-	var face := 0.0 if float(t.get("face", 1.0)) > 0.0 else 180.0
+	var right := float(t.get("face", 1.0)) > 0.0
 	match el:
 		0:            # Lavakroete
-			var hop: float = t.get("hz", 0.0)
-			var n := _one(st, "b", "toad", S, [Color(0.09, 0.03, 0.02), Color(0.36, 0.13, 0.05), Color(1.0, 0.45, 0.08)])
-			var squash := 1.0 + sin(now * 3.0) * 0.04
-			_put(n, _at(x, y, hop), yaw(face - 28.0 if face == 0.0 else face + 28.0), Vector3(1.9, 1.9 * squash, 1.9) * a)
+			beast.call("toad", x, y, float(t.get("hz", 0.0)), right, 2.0, a)
 		1:            # Winterwoelfe
 			var wolves: Array = t.get("wolves", [])
 			for i in wolves.size():
 				var w: Dictionary = wolves[i]
-				var n := _one(st, "w%d" % i, "wolf", S, [Color(0.07, 0.12, 0.26), Color(0.26, 0.4, 0.62), Color(0.8, 0.92, 1.0)])
-				var p := _at(w["x"], w["y"], 0.0)
-				var key := "p%d" % i
-				var prev: Vector3 = st.get(key, p)
-				st[key] = p
-				var run := prev.distance_to(p) > 0.004
-				var heading: float = st.get("h%d" % i, face)
-				if run:
-					heading = rad_to_deg(atan2(-(p.z - prev.z), p.x - prev.x))
-					st["h%d" % i] = heading
-				var apart := Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 1.7       # so the three read as three
-				_put(n, p + apart, yaw(heading), _size(1.45 * a))
-				FxShapes.gallop(n, now * 15.0 + i * 2.0 if run else 0.0, 0.7 if run else 0.0)
+				var was: Vector2 = st.get("p%d" % i, Vector2(w["x"], w["y"]))
+				var now_at := Vector2(w["x"], w["y"])
+				st["p%d" % i] = now_at
+				if absf(now_at.x - was.x) > 0.3:
+					st["r%d" % i] = now_at.x > was.x
+				var apart := Vector2.from_angle(i * 2.1) * 34.0          # so the three read as three
+				beast.call("wolf", now_at.x + apart.x, now_at.y + apart.y * 0.6, 0.0, st.get("r%d" % i, right),
+					10.0 if now_at.distance_to(was) > 0.3 else 2.0, a)
 		2:            # Donnerluchs
-			var n := _one(st, "b", "wolf", S, [Color(0.16, 0.1, 0.02), Color(0.86, 0.66, 0.16), Color(1.0, 0.95, 0.55)])
-			_put(n, _at(x, y, 0.0), yaw(face), Vector3(1.55, 1.5, 1.7) * a)
-			FxShapes.gallop(n, now * 12.0, 0.25)
+			beast.call("lynx", x, y, 0.0, right, 9.0, a)
 			if _beat(st, "zap", 0.16):
 				var p := _at(x, y, 20.0)
 				fx.bolt(p, p + Vector3(randf_range(-0.6, 0.6), randf_range(-0.3, 0.4), randf_range(-0.6, 0.6)), S["body"], 1.6, 0.06, 0.16, 0.1)
 		3:            # Sturmfalke
-			var n := _one(st, "b", "bird", S, [Color(0.08, 0.2, 0.18), Color(0.3, 0.62, 0.52), Color(0.85, 1.0, 0.95)])
-			var p := _at(x, y, t.get("fz", 60.0))
-			var f := _heading(st, p, face)
-			_put(n, p, along(f), _size(2.1 * a))
-			var dive := int(t.get("st", 0)) == 1
-			FxShapes.flap(n, -0.9 if dive else sin(now * 9.0) * 0.6)
-		4:            # Sandwurm: the body in segments, only while it is up
-			var P: Array = st.get("trail", [])
-			if int(t.get("st", 0)) != 2:
-				for i in 6:
-					if st["nodes"].has("s%d" % i):
-						(st["nodes"]["s%d" % i] as Node3D).visible = false
-				st["trail"] = []
-				return true
-			var u := clampf(float(t.get("t", 0.0)) / 0.55, 0.0, 1.0)
-			for i in 7:
-				var ui := clampf(u - i * 0.09, 0.0, 1.0)
-				var p := _at(x + (i - 3) * 9.0 * (1.0 if face == 0.0 else -1.0), y, 0.0) + Vector3(0, sin(ui * PI) * (1.9 - i * 0.12) - 0.2, 0)
-				_put(_one(st, "s%d" % i, "boulder", S), p, Basis(Vector3.UP, i * 1.7), _size((0.85 - i * 0.07) * a))
-			var head := _at(x - 27.0 * (1.0 if face == 0.0 else -1.0), y, 0.0) + Vector3(0, sin(u * PI) * 1.9, 0)
-			var maw := _one(st, "m", "maw", S)
-			_put(maw, head, yaw(face + 180.0) * Basis(Vector3.BACK, 0.9 - u * 1.8), _size(0.9 * a))
-			FxShapes.gape(maw, 1.0 - u)
+			beast.call("falcon", x, y, float(t.get("fz", 60.0)), right, 14.0 if int(t.get("st", 0)) == 1 else 8.0, a)
+		4:            # Sandwurm: out of the ground only while it is up
+			if int(t.get("st", 0)) == 2:
+				var u := clampf(float(t.get("t", 0.0)) / 0.55, 0.0, 1.0)
+				beast.call("worm", x, y, 0.0, right, 6.0, a * clampf(sin(u * PI) * 2.0, 0.0, 1.0))
 		5:            # Lichtkranich
-			var n := _one(st, "b", "bird", S, [Color(0.3, 0.2, 0.07), Color(0.62, 0.52, 0.3), Color(0.86, 0.82, 0.68)])
-			_put(n, _at(x, y, t.get("h", 26.0)), yaw(face), Vector3(1.25, 1.0, 1.5) * a)
-			FxShapes.flap(n, sin(now * 4.5) * 0.55)
+			beast.call("crane", x, y, maxf(0.0, float(t.get("h", 26.0)) - 26.0), right, 3.0, a)
 		6:            # Nachtraben
 			var birds: Array = t.get("birds", [])
 			for i in mini(birds.size(), 6):          # six that can be told apart, not a clot of wings
 				var b: Dictionary = birds[i]
-				var n := _one(st, "r%d" % i, "bird", S, [Color(0.01, 0.0, 0.03), Color(0.09, 0.06, 0.16), Color(0.72, 0.5, 1.0)])
-				var apart := Vector3(cos(i * 2.4 + now * 1.7), 0.25 * sin(i * 1.3 + now * 3.0), sin(i * 2.4 + now * 1.7)) * (1.6 + 0.55 * (i % 3))
-				var p := _at(b["x"], b["y"], b["z"]) + apart
-				var key := "p%d" % i
-				var prev: Vector3 = st.get(key, p - Vector3.RIGHT)
-				st[key] = p
-				var d := p - prev
-				_put(n, p, along(Vector3(d.x, 0, d.z)) if d.length() > 0.005 else yaw(float(b["a"])), _size(1.3 * a))
-				FxShapes.flap(n, sin(now * 17.0 + i * 2.0) * 0.8)
-		_:            # Eisenwaechter: an armed guard of steel
-			var n := _one(st, "b", "guard", S)
+				var apart := Vector2.from_angle(i * 2.4 + now * 1.7) * (40.0 + 16.0 * (i % 3))
+				var was: float = st.get("x%d" % i, float(b["x"]))
+				st["x%d" % i] = float(b["x"])
+				beast.call("raven", float(b["x"]) + apart.x, float(b["y"]) + apart.y * 0.6, float(b["z"]), float(b["x"]) >= was, 14.0, a)
+		_:            # Eisenwaechter
 			var swing: float = t.get("swing", -1.0)
 			var cut := 0.0 if swing < 0.0 else sin(clampf(swing / 0.35, 0.0, 1.0) * PI)
-			_put(n, _at(x, y, 0.0), yaw(face - cut * 80.0), _size(1.7 * a))
+			beast.call("armour", x + cut * (14.0 if right else -14.0), y, 0.0, right, 2.0, a)
 	return true
 
 func _aura_things(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
@@ -1246,48 +1196,27 @@ func shield(f) -> void:
 			basis = basis * Basis(Vector3.BACK, -PI * 0.5)
 		_put(_one(_guard_state, "s%d" % i, name, S), p, basis, _size(0.55 if f.flash <= 0.0 else 0.72))
 
-## Companions without a figure (Hirschgeist, Lichtfee) and the weasel of lightning, which stays a moment to be seen.
+## The companion beside her: its 2D figure. The weasel of lightning stays a moment at the enemy it struck.
+const COMPANIONS := {-1: "hound", 0: "moth", 1: "ermine", 2: "weasel", 3: "stag", 5: "fairy", 6: "cat"}
+
 func companion(f, dt: float) -> void:
-	for n in _pet_state["nodes"].values():
-		(n as Node3D).visible = false
 	if f == null or not fx.mine():
 		return
-	if _pet_state.get("el", -9) != f.el:
-		release(_pet_state)
-		_pet_state["el"] = f.el
-	var S: Dictionary = _look.call(f.el)
-	if f.el == 3 or f.el == 5:
-		_beast(f.el, S, _pet_state, "b", _at(f.x, f.y, 0.0), f.hz)
-	elif f.el == 0 or f.el == 1 or f.el == 6:      # Glutmotte, Schneehermelin, Schattenkatze: large enough to see
-		var now: float = fx.time
-		var sits: bool = f.st == FormBegleiter.SITTING
-		var bob := sin(now * 7.0) * 2.0 if f.el == 0 and not sits else 0.0
-		var p := _at(f.x, f.y, f.hz + bob + (10.0 if f.el == 0 else 0.0))
-		var d := _heading(_pet_state, p, 0.0 if f.face > 0 else 180.0)
-		var turn := along(Vector3(d.x, 0, d.z))
-		if f.el == 0:
-			var n := _one(_pet_state, "m", "moth", S, [Color(0.12, 0.03, 0.01), Color(0.72, 0.24, 0.04), Color(1.0, 0.68, 0.2)])
-			_put(n, p, turn, _size(1.35))
-			FxShapes.flap(n, sin(now * (6.0 if sits else 19.0)) * 0.85)
-		elif f.el == 1:
-			var hop := absf(sin(now * 11.0)) * 0.14 if f.moving else 0.0
-			_put(_one(_pet_state, "h", "weasel", S, [Color(0.3, 0.4, 0.55), Color(0.84, 0.9, 0.97), Color(1.0, 1.0, 1.0)]), p + Vector3(0, hop, 0), turn, _size(1.35))
-		else:
-			var n := _one(_pet_state, "c", "wolf", S, [Color(0.02, 0.01, 0.05), Color(0.13, 0.08, 0.24), Color(0.74, 0.5, 1.0)])
-			_put(n, p, turn, Vector3(0.85, 0.85, 0.85))
-			FxShapes.gallop(n, now * 14.0 if f.moving else 0.0, 0.6 if f.moving else 0.0)
-	elif f.el == 2:
+	var now: float = fx.time
+	var name: String = COMPANIONS.get(f.el, "")       # the Moosgolem is its stone body (a picture of its own)
+	if f.el == 2:
 		if f.show > 0.0:
 			_linger = 0.55
 			_linger_at = Vector2(f.zx, f.zy)
 		_linger -= dt
 		if _linger > 0.0:
-			var p := _at(_linger_at.x, _linger_at.y, 0.0) + Vector3(0, maxf(0.0, _linger - 0.35) * 2.0, 0)
-			var away := _at(_linger_at.x, _linger_at.y, 0.0) - _at(sim.hero.x, sim.hero.y, 0.0)
-			_put(_one(_pet_state, "w", "weasel", S, [Color(0.25, 0.18, 0.02), Color(0.95, 0.8, 0.2), Color(1.0, 1.0, 0.75)]), p,
-				along(Vector3(away.x, 0, away.z)), _size(1.5))
-			if _beat(_pet_state, "zap", 0.09):
-				fx.bolt(p + Vector3(0, 0.4, 0), p + Vector3(randf_range(-0.8, 0.8), randf_range(0.0, 0.8), randf_range(-0.8, 0.8)), S["body"], 1.8, 0.07, 0.2, 0.1)
+			beast.call(name, _linger_at.x, _linger_at.y, maxf(0.0, _linger - 0.35) * 30.0, _linger_at.x > sim.hero.x, 12.0, 1.0)
+	elif name != "":
+		var sits: bool = f.st == FormBegleiter.SITTING
+		var air: bool = f.el == 0 or f.el == 5
+		var bob := sin(now * 7.0) * 2.0 if air and not sits else 0.0
+		var rate := (5.0 if sits else 11.0) if air else (9.0 if f.moving else 2.0)
+		beast.call(name, f.x, f.y, f.hz + bob + (10.0 if f.el == 0 else 0.0), f.face > 0, rate, 1.0)
 
 # ---------------------------------------------------------------- flying pieces instead of strokes
 

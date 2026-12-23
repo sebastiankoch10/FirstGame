@@ -34,11 +34,7 @@ var looks := {}                   # element -> its set
 var later: Array = []             # [seconds left, Callable]: what a stroke shows when it arrives
 var shots := {}                   # "ability:thing" -> the nodes that show a thing of an ability (Form.things)
 var _shot_pool := {}              # "look:element" -> free sets of nodes
-var creatures := FigureBatch.new()
-var moth_cells: Array = [0, 1]
-## The figure of each companion in the sheet of creatures (wesen.png); Hirschgeist, Moosgolem and Lichtfee have none
-## yet and show as their light (Bugs & Ideen).
-const COMPANION_FIGS := {-1: "hund", 0: "motte", 1: "hermelin", 2: "wiesel", 6: "katze"}
+var creatures := FigureBatch.new()   # the summoned creatures and companions
 var moth_light := OmniLight3D.new()
 var moth_glow: MeshInstance3D
 var moth_wake: GPUParticles3D
@@ -56,8 +52,8 @@ func setup(kit: Fx) -> void:
 	fx = kit
 	sim = kit.sim
 	bodies.setup(kit, look)
-	creatures.setup("wesen", 6)
-	moth_cells = creatures.sheet("motte")
+	creatures.setup("creatures", 24, FigureBatch.SHADER, 0.5)
+	bodies.beast = beast
 	fx.add_child(creatures)
 	moth_light.light_energy = 0.0
 	moth_light.omni_attenuation = 1.5
@@ -1022,11 +1018,13 @@ func frame(dt: float) -> void:
 			call.call()
 		i -= 1
 	aura_pulse = maxf(0.0, aura_pulse - dt)
+	creatures.begin()
 	bodies.update(dt)
 	bodies.shield(sim.abilities.of_form("schild"))
 	bodies.companion(sim.abilities.of_form("begleiter"), dt)
 	_things()
 	_moth(dt)
+	creatures.end()
 	_shell()
 	_aura()
 	_worn()
@@ -1574,12 +1572,17 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			b["wake"] = fx.take(S["wake"])
 	return b
 
-## Begleiter: the small creature itself (a pixel figure like every creature), its glow and the torch it makes.
+## One creature in this frame: its figure at a ground point, `lift` art pixels up, looking right or left (drawn
+## looking left), moving through its four pictures at `rate`; `a` below 1 while it comes or goes.
+func beast(name: String, x: float, y: float, lift: float, right: bool, rate: float, a: float) -> void:
+	var cells: Array = creatures.sheet(name)
+	creatures.add(U.to3(x, y, sim.map.floor_h(x, y)), int(cells[0]) + int(fx.time * rate) % int(cells[1]), right, 0.0, lift,
+		Color(1, 1, 1, 0), 1.0 - a)
+
+## Begleiter: the light of the small creature and the torch it makes.
 func _moth(dt: float) -> void:
 	var f = sim.abilities.of_form("begleiter")
-	creatures.begin()
 	if f == null:
-		creatures.end()
 		moth_light.visible = false
 		moth_glow.visible = false
 		moth_wake.emitting = false
@@ -1590,7 +1593,6 @@ func _moth(dt: float) -> void:
 	var flying: bool = f.st == FormBegleiter.FLYING
 	var t := fx.time
 	var el: int = f.el
-	var fig: String = COMPANION_FIGS.get(el, "")
 	var seen := true
 	var cx: float = f.x
 	var cy: float = f.y
@@ -1598,17 +1600,11 @@ func _moth(dt: float) -> void:
 		seen = f.show > 0.0
 		cx = f.zx
 		cy = f.zy
-	elif el == 4:          # the Moosgolem is its stone body (a thing); while it is down nothing shows
+	elif el == 4:          # the Moosgolem: while it is down nothing shows
 		seen = f.golem_hp > 0.0
 	var air := el == 0 or el == 5
 	var bob := (sin(t * 7.0) * 2.0 + sin(t * 3.1) * 1.5) if air and not sitting else 0.0
 	var lift: float = f.hz + bob
-	if fig != "" and seen and el != 0 and el != 1 and el != 6:     # those are bodies (FxBodies.companion)
-		var cells: Array = creatures.sheet(fig)
-		var rate := (5.0 if sitting else 11.0) if air else (9.0 if f.moving else 2.0)
-		var frame_i := int(cells[0]) + int(t * rate) % int(cells[1])
-		creatures.add(U.to3(cx, cy, sim.map.floor_h(cx, cy)), frame_i, f.face < 0, 0.0, lift, Color(1.5, 1.3, 1.1, 0))
-	creatures.end()
 	var body := _at(cx, cy, lift + (8.0 if air else 10.0))
 	var on := fx.mine() and seen
 	flying = flying or (el == 3 and f.st == FormBegleiter.FLYING)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhnbgpt4oy6ik"
-path="res://.godot/imported/wesen.png-6f01f82dbe748c72a75424cefb1dd870.ctex"
+uid="uid://djedx4ybh0a82"
+path="res://.godot/imported/creatures.png-66d1b0fca6f64bf0f58a38c34347856a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/figures/wesen.png"
-dest_files=["res://.godot/imported/wesen.png-6f01f82dbe748c72a75424cefb1dd870.ctex"]
+source_file="res://assets/figures/creatures.png"
+dest_files=["res://.godot/imported/creatures.png-66d1b0fca6f64bf0f58a38c34347856a.ctex"]
 
 [params]
 
