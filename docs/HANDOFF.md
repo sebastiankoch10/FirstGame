@@ -31,6 +31,6 @@ Godot-Logik 1884 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt an
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.
 
 ## Offen: Entscheidungen nur des Nutzers
-- **Figuren bleiben 2D** (entschieden 23.12.). Grundregel in [[Visuelles Leitbild & Animation]] 4.7: Punkte 2–8 bestätigt, Punkt 1 wartet auf OK. Vor neuen Figuren offen: wer malt. Uncommittet und verworfen: `tests/tools/godot/figures2d/`, `figures3d/skeleton.py`.
+- **Figuren bleiben 2D** (entschieden 23.12.). Grundregel in [[Visuelles Leitbild & Animation]] 4.7: vom Nutzer bestätigt. Vor neuen Figuren offen: wer malt. Uncommittet und verworfen: `tests/tools/godot/figures2d/`, `figures3d/skeleton.py`.
 - Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen. Die neuen Boss- und Wächterfiguren sind 3D-Render und widersprechen der 2D-Regel.
 - Samurai und Pavian: nach den neuen Gegnern neu malen (Nutzer 23.12.).

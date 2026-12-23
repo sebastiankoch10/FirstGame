@@ -295,7 +295,9 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 
 Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht mehr“ vom 21.12. auf.
 
-**Punkt 1: Was bei jeder Figur gleich ist (Entwurf, wartet auf OK).** An den drei Skeletten abgelesen und gemessen; „alle sehen gleich aus“ war dem Nutzer zu ungenau.
+**Punkt 1: Jede Figur ist gleich gemacht (bestätigt, Nutzer 23.12.):** gleich feine Pixel; dunkle Linien außen herum und zwischen den Teilen; gemaltes Licht von oben links, hell und dunkel klar getrennt; gedeckte Farben; derselbe Blick schräg von oben. Verschieden sein dürfen Gestalt, Größe, Ausrüstung und Farbton.
+
+Die Werte dazu hat Claude an den drei Skeletten abgelesen und gemessen (nicht einzeln bestätigt):
 
 | Merkmal | Bei jeder Figur |
 |---|---|
