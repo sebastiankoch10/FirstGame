@@ -14,6 +14,7 @@ Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außer
 |---|---|
 | Kampf, räumliche Entscheidungen, Warnungen, Gegner, Lesbarkeit | [[Kampf & Begegnungen]] |
 | Hauptbosse | [[Boss-Design]] |
+| Geschichte, Rollen der Bosse, Sätze im Spiel (**Vorschlag**, noch nicht bestätigt) | [[Geschichte & Welt]] |
 | Klassen | [[Klassen]] |
 | Level-ups, Zauber, Talente, Ausrüstung | [[Progression & Builds]] |
 | Formen × Elemente: Handschriften, Fassungen mit Namen, Reaktionen (Katalog) | [[Formen & Elemente]] |

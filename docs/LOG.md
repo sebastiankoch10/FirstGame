@@ -4,6 +4,9 @@ updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Geschichte als Vorschlag
+Hintergrundgeschichte, Rollen und Groll aller Bosse, zwei neue versteckte Bosse, zwei Enden und alle Sätze des Spiels ausgearbeitet; nichts eingebaut, nichts bestätigt. `docs/Design/Geschichte & Welt.md`, Index, Bugs & Ideen, HANDOFF.
+
 ### 23.12.2026 · Claude · 16 Wesen als 2D-Figuren
 Beschworene Wesen und Begleiter erscheinen als Figuren statt als Lichtkörper (Nutzer: erste Vorschläge so einbauen). `tests/tools/godot/creatures2d/`, `godot/assets/figures/creatures.*`, `fx_bodies.gd`, `fx_abilities.gd`; `wesen.*` und sein Import entfernt. Dazu R23/R24: Meteor, Finsternis, Lebensbalken, Geschosse der Arkanistin.
 

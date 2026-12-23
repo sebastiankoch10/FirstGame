@@ -34,5 +34,6 @@ Godot-Logik 1884 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt an
 
 ## Offen: Entscheidungen nur des Nutzers
 - **Figurenstandard seit 23.12.:** Tafel der [[Bild-KI]] ([[Visuelles Leitbild & Animation]] 4.7). Neue Skelette sind gemalt, Wahl des Aussehens offen (`C:\BildKI\bilder\skelette1\wahl.png`); 8 Richtungen und Bewegungen ungeprüft. Kein Codex.
+- **Geschichte:** Vorschlag in [[Geschichte & Welt]] (vier Fragen in Abschnitt 7); nichts eingebaut.
 - Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen. Die neuen Boss- und Wächterfiguren sind 3D-Render und widersprechen der 2D-Regel.
 - Samurai und Pavian: nach dem neuen Standard neu malen (Nutzer 23.12.).
