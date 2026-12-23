@@ -565,7 +565,7 @@ func _catch_run(sim, b: Dictionary, def: BossDef, c: Dictionary) -> void:
 		b["x"] = at.x
 		b["y"] = at.y
 		b["lift"] = sin(PI * p) * 230.0
-		b["facing"] = -1.0 if to.x < (c["from"] as Vector2).x else 1.0
+		DRAGON.look(b, U.pdir(c["from"].x, c["from"].y, to.x, to.y))
 		if p >= 1.0 and c["stage"] == 0:
 			c["stage"] = 1
 			b["lift"] = 0.0

@@ -8,6 +8,7 @@ extends Node3D
 
 const FLAME := preload("res://shaders/boss_flame.gdshader")
 const BEHEMOTH := preload("res://scripts/sim/bosses/boss_behemoth.gd")
+const DRAGON := preload("res://scripts/sim/bosses/boss_dragon.gd")
 const TWINS := preload("res://scripts/sim/bosses/boss_twins.gd")
 const COURT := preload("res://scripts/sim/bosses/boss_court.gd")
 const MINI := preload("res://scripts/sim/bosses/boss_mini.gd")
@@ -209,6 +210,7 @@ var sim: Sim
 var world: WorldView
 var watchers: FigureBatch
 var figures := {}                 # boss id -> FigureBatch
+var dragons := {}                 # hid -> DragonFigure
 var fire: Layer
 var dust: Layer
 var bed: Layer
@@ -221,6 +223,7 @@ var hydra := HydraView.new()
 var regalia := FxShapes.new()     # what each miniboss wears, so that the three are told apart by their shape
 var _worn := {}                   # "hid:n" -> the node
 var time := 0.0
+var _dt := 0.0
 var _view := Rect2()
 var _ramps := {}
 var _poses := {}                  # hid -> [pose, since, transition or -1] of a painted court boss (court_paint_frame)
@@ -330,6 +333,9 @@ func ramp(el: int) -> Array:
 
 func update(dt: float) -> void:
 	time += dt
+	_dt = dt
+	for d in dragons.values():
+		(d as DragonFigure).visible = false
 	_view = U.view_rect(sim.hero.x, sim.hero.y, -VIEW_PAD)
 	for L in [fire, dust, bed, orbs, blobs, water, crystals, strands]:
 		L.begin()
@@ -355,6 +361,10 @@ func update(dt: float) -> void:
 		L.end()
 	for f in figures.values():
 		f.end()
+	for hid in dragons.keys():
+		if not (dragons[hid] as DragonFigure).visible:      # it is gone
+			(dragons[hid] as DragonFigure).queue_free()
+			dragons.erase(hid)
 	if watchers != null:
 		watchers.end()
 	hydra.end()
@@ -399,33 +409,71 @@ func _boss(b: Dictionary) -> void:
 	if def is MINI:
 		_mini(b)
 		return
-	var fig := _figure(def.id)
 	var flash := 0.0
 	if i >= 0:
 		flash = H.flash[i] * H.flash[i] * BOSS_FLASH
-	var at := Vector2(b["x"], b["y"])
-	var flip := float(b["facing"]) < 0.0
-	var pose := 0
-	if (fig.meta["dirs"] as Array).size() == 8:
-		pose = _pose8(b, fig, flash)               # a figure drawn in eight directions turns, it is never mirrored
-		flip = false
-		at += _lunge(b)
-	else:
-		pose = _pose(b, fig)
+	if def.id == "dragon":
+		_dragon(b, flash)
+		return
+	var fig := _figure(def.id)
+	var at := Vector2(b["x"], b["y"]) + _lunge(b)
+	var pose := _pose8(b, fig, flash)               # a figure drawn in eight directions turns, it is never mirrored
 	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
-	var dissolve := maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
-	fig.add(U.to3(at.x, at.y, gh), pose, flip, flash, b["lift"], Color(1, 1, 1, 0), dissolve, false)
+	var dissolve := _dissolve(b)
+	fig.add(U.to3(at.x, at.y, gh), pose, false, flash, b["lift"], Color(1, 1, 1, 0), dissolve, false)
 	var shrink := 1.0 - 0.5 * clampf(float(b["lift"]) / 150.0, 0.0, 1.0)
 	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.6 / U.UNITS_PER_M * shrink, def.radius * 1.2 / U.UNITS_PER_M * shrink, 0.0, Color(1, 1, 1, 0.9 * shrink))
 	# the breath gathers at its mouth while it warns
-	if b["state"] == "windup" and def.id == "dragon" and String(b["cast_key"]) in DRAGON_BREATH:
-		var el := 6 if b["cast_key"] in ["void", "volley"] else (-1 if b["cast_key"] == "bite" else 0)
-		_gather(b, ramp(el), Vector2(float(b["x"]) + float(b["facing"]) * 139.5, b["y"]), 204.0 + float(b["lift"]), gh, 1.0)
-	elif b["state"] == "windup" and def.id == "behemoth" and String(b["cast_key"]) in BEHEMOTH_BREATH:
+	if b["state"] == "windup" and String(b["cast_key"]) in BEHEMOTH_BREATH:
 		var m: Vector2 = BEHEMOTH.mouth(b) + Vector2(0.0, Hazards.FEET)
 		_gather(b, ramp(SWAMP), m, BEHEMOTH.MOUTH_H, gh, 0.7)
 	if b["cage"] != null:
 		_cage(b)
+
+## The dragon: a painted figure moved by its named points (DragonFigure); while it warns, its fire gathers at its mouth,
+## which is where its head is in the picture.
+func _dragon(b: Dictionary, flash: float) -> void:
+	var def: BossDef = b["def"]
+	var hid: int = b["hid"]
+	if not dragons.has(hid):
+		dragons[hid] = DragonFigure.new()
+		add_child(dragons[hid])
+	var fig: DragonFigure = dragons[hid]
+	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
+	var lift: float = b["lift"]
+	fig.visible = true
+	fig.show_boss(b, U.to3(b["x"], b["y"], gh), lift, flash, _dissolve(b), _dt)
+	var shrink := 1.0 - 0.5 * clampf(lift / 150.0, 0.0, 1.0)
+	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.6 / U.UNITS_PER_M * shrink, def.radius * 1.2 / U.UNITS_PER_M * shrink, 0.0, Color(1, 1, 1, 0.9 * shrink))
+	if b["state"] == "windup" and String(b["cast_key"]) in DRAGON_BREATH:
+		var el := 6 if b["cast_key"] in ["void", "volley"] else (-1 if b["cast_key"] == "bite" else 0)
+		var m := fig.point(DragonFigure.P.MOUTH) * 0.5
+		_gather(b, ramp(el), Vector2(float(b["x"]) + m.x, b["y"]), m.y + lift, gh, 1.0, _jaws(b))
+	if b["cage"] != null:
+		_cage(b)
+
+## The dragon's mouth in the world: its picture stands in a plane that faces the camera, so a point of it is not a
+## point high over the ground (that one would be nearer to the camera and drift off with the perspective).
+func _jaws(b: Dictionary) -> Vector3:
+	var fig: DragonFigure = dragons[b["hid"]]
+	var m := fig.point(DragonFigure.P.MOUTH) * 0.5 + Vector2(0.0, b["lift"])
+	return _before(fig.position + _in_picture(m), m.y)
+
+## An offset in the plane of a picture, world units right / up.
+static func _in_picture(o: Vector2) -> Vector3:
+	var pitch := deg_to_rad(U.CAM_PITCH)
+	return Vector3(o.x, o.y * cos(pitch), -o.y * sin(pitch)) / U.UNITS_PER_M
+
+## The same place of the screen, clearly nearer to the camera than the figure it lies on (up: how high on it, for it
+## stands upright in depth, figure_morph.gdshaderinc).
+func _before(p: Vector3, up: float) -> Vector3:
+	var cam := get_viewport().get_camera_3d()
+	return p if cam == null else p.lerp(cam.global_position, 0.07 + maxf(up, 0.0) * 1.28 / U.CAM_DIST)
+
+## How far a dying boss (or one that fades for a move) is dissolved.
+func _dissolve(b: Dictionary) -> float:
+	var end: float = (b["def"] as BossDef).death
+	return maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - end * 0.55) / (end * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
 
 ## A miniboss (boss_large_draw): its golem in its pose, standing, stepping or with both fists raised while it warns;
 ## it steps while it walks. The shots of a fan or a ring gather at its breast in the colour of its runes while it
@@ -514,15 +562,16 @@ func _wear(b: Dictionary, n: int, shape: String, three: Array, p: Vector3, basis
 	node.transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * size), p)
 
 ## Light gathers at a mouth while the attack warns: a growing core and motes that fall into it.
-func _gather(b: Dictionary, R: Array, m: Vector2, h: float, gh: float, size: float) -> void:
+func _gather(b: Dictionary, R: Array, m: Vector2, h: float, gh: float, size: float, at: Vector3 = Vector3.INF) -> void:
 	var q := clampf(float(b["attack_age"]) / maxf(0.05, float(b["warning"])), 0.0, 1.0)
-	var p := U.fig3(m.x, m.y, h) + Vector3(0, gh / U.UNITS_PER_M, 0)
+	var p := at if at != Vector3.INF else U.fig3(m.x, m.y, h) + Vector3(0, gh / U.UNITS_PER_M, 0)
 	var c: Color = (R[1] as Color) * (1.5 + 2.0 * q)
 	orbs.up(p, (0.25 + 0.9 * q) * size, (0.25 + 0.9 * q) * size, Color(c.r, c.g, c.b, 0.5 + 0.5 * q))
 	for k in 5:
 		var a := time * 3.0 + k * 1.2566
 		var rr := (1.0 - fposmod(time * 1.4 + k * 0.2, 1.0)) * 70.0 * size
-		var pk := U.fig3(m.x + cos(a) * rr, m.y, h + sin(a) * rr * 0.6) + Vector3(0, gh / U.UNITS_PER_M, 0)
+		var pk := U.fig3(m.x + cos(a) * rr, m.y, h + sin(a) * rr * 0.6) + Vector3(0, gh / U.UNITS_PER_M, 0) if at == Vector3.INF \
+			else at + _in_picture(Vector2(cos(a), sin(a) * 0.6) * rr)
 		orbs.up(pk, (0.12 + 0.12 * q) * size, (0.12 + 0.12 * q) * size, Color(c.r, c.g, c.b, 0.6 * q))
 
 ## The picture of a boss drawn in eight directions for its state (bv2_actor_animation): it looks toward her in steps of
@@ -585,7 +634,7 @@ func _twins(b: Dictionary) -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	var flash := H.flash[i] * H.flash[i] * BOSS_FLASH if i >= 0 else 0.0
-	var dissolve := maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
+	var dissolve := _dissolve(b)
 	var clock: float = b["clock"]
 	for w in 2:
 		var fig := _figure("astralfire" if w == 0 else "astralice")
@@ -647,7 +696,7 @@ func _court(b: Dictionary) -> void:
 	if HOVER.has(def.id):
 		lift = HOVER[def.id] + hop + p * 9.0 + 4.0 * sin(clock * 2.7) - fall * 28.0
 	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
-	var dissolve := maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
+	var dissolve := _dissolve(b)
 	var first: int = fig.sheet("pose")[0]
 	# a figure in pixels of the template has its four poses only, a painted one a transition after each
 	var frame := pose if FIGURE.has(def.id) or PLAIN_POSES.has(def.id) else _paint_frame(int(b["hid"]), pose, clock)
@@ -821,55 +870,6 @@ func _brood(i: int) -> void:
 	var side := U.ldx(1.0, H.facing[i])
 	for e: float in [-1.0, 1.0]:
 		strands.rise(U.to3(x + side * 5.0 + e * 5.0, y + 1.0, gh), hop + 19.0, hop + 24.0, 6.0, Color(eye.r, eye.g, eye.b, a))
-
-## The picture of the dragon for its state (dragon_animation): breath, the stomp, the flight, the change of phase.
-func _pose(b: Dictionary, fig: FigureBatch) -> int:
-	var A: Dictionary = fig.anims
-	var st: String = b["state"]
-	var key: String = b["cast_key"]
-	var name := "idle"
-	var k := int(time * 4.0)
-	if b["dying"]:
-		name = "death"
-		k = int(float(b["death_t"]) / maxf(0.1, (b["def"] as BossDef).death) * 3.0)
-		return int(A[name][0]) + clampi(k, 0, int(A[name][1]) - 1)
-	if b["air"] or float(b["lift"]) > 20.0:
-		name = "wingbeat"
-		k = int(time * 8.0)
-	elif st == "intro" or st == "transition":
-		name = "phase"
-		k = int(time * 5.0)
-	elif st == "enrage":
-		name = "channel"
-		k = int(time * 6.0)
-	elif st == "windup" or st == "active":
-		var on := st == "active"
-		match key:
-			"beam", "arc", "void", "volley":
-				name = String(b.get("pose", "breath")) if on else "charge"
-				k = int(time * 10.0) if on else (1 if float(b["attack_age"]) > float(b["warning"]) * 0.5 else 0)
-			"bite":
-				name = "charge"
-				k = 1 if on else 0
-			"stomp", "slam", "tail":
-				name = "stomp"
-				k = 1 if on else 0
-			"meteor", "vortex":
-				name = "channel"
-				k = int(time * 6.0)
-			"wind":
-				name = "wingbeat"
-				k = int(time * (12.0 if on else 6.0))
-			_:
-				name = "summon"
-				k = int(time * 6.0)
-	elif b.get("walk", false):
-		name = "walk"
-		k = int(time * 6.0)
-	if not A.has(name):
-		name = "idle"
-	var c: Array = A[name]
-	return int(c[0]) + posmod(k, int(c[1]))
 
 # ---------------------------------------------------------------- the matter of the attacks
 
@@ -1142,6 +1142,11 @@ func _beam(z: Dictionary, el: int, heat: float) -> void:
 		return
 	_burn(z, el, heat, 1.1)
 	var mh := _mouth_h(z)
+	var out := Vector3.ZERO                  # from the start of the stream to the jaws in the picture of the dragon
+	if dragons.has(int(z["owner"])):
+		var b: Dictionary = sim.bosses.by_hid(int(z["owner"]))
+		if not b.is_empty():
+			out = _jaws(b) - U.fig3(x, y, mh) - Vector3(0, world.ground_m(x, y), 0)
 	# the stream flows out along the beam: soft glows of unequal size and place, moving away from the mouth, so it
 	# reads as one pouring stream and not as a row of beads; its few hot cores only near the mouth
 	var core: Color = (R[1] as Color) * (1.4 * minf(heat, 1.2))
@@ -1155,9 +1160,9 @@ func _beam(z: Dictionary, el: int, heat: float) -> void:
 		var side := (_h(id + 5.0, k) - 0.5) * 26.0
 		var px := x + U.ldx(t, a) + U.ldx(side, a + 90.0)
 		var py := y + U.ldy(t, a) + U.ldy(side, a + 90.0)
-		if not _view.has_point(Vector2(px, py)):
+		if not _view.has_point(Vector2(px, py)) and (out == Vector3.ZERO or t > 360.0):
 			continue
-		var p := U.fig3(px, py, hh) + Vector3(0, world.ground_m(px, py), 0)
+		var p := U.fig3(px, py, hh) + Vector3(0, world.ground_m(px, py), 0) + out * (1.0 - clampf(t / 360.0, 0.0, 1.0))
 		var sz := (0.55 + 0.6 * s) * (1.0 - 0.35 * drop)
 		var fade := clampf(1.0 - (t - 760.0) / 280.0, 0.0, 1.0)
 		orbs.up(p, sz, sz, Color(glow.r, glow.g, glow.b, (0.22 + 0.2 * s) * fade))
@@ -1171,7 +1176,7 @@ func _mouth_h(z: Dictionary) -> float:
 		return 204.0
 	if (b["def"] as BossDef).id == "twins":
 		return TWINS.hand_height(b, 1 if String(z["kind"]) == "twins_ice_cross" else 0)
-	return 204.0 + float(b.get("lift", 0.0))
+	return (DRAGON.mouth_height(b) if (b["def"] as BossDef).id == "dragon" else 204.0) + float(b.get("lift", 0.0))
 
 ## The ground a block takes: it burns, or of ice it freezes.
 func _burn(z: Dictionary, el: int, heat: float, tall: float) -> void:

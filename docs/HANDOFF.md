@@ -8,16 +8,16 @@ agent: Claude
 **Zuletzt dran: Claude, 23.12.2026** · Branch `entwicklung` · Dauerauftrag und die Restliste R1 bis R26 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
 
 ## Zuletzt gearbeitet an
-- **Kein Bildschirmwackeln durch eigene Angriffe (23.12., Nutzer):** gilt für Waffe, alle Fähigkeiten, Reaktionen und Entladungen; Test in `rules_tests.gd`.
-- **Sichtbarkeit und Boss-Optik (23.12., Nutzer):** Die Heldin steht vor ihren eigenen Effekten, ihr Schattenriss ist ohne Sprenkel; Kleinigkeiten an Glasheiliger, Masken, Aschebraut und Drache; Brut und Kesselwand nachgebessert; [[Bugs & Ideen]] von Erledigtem befreit.
+- **Drache Aschenflügel neu (23.12., Nutzer „B, leg los“):** grün mit Aschenflügeln, acht Richtungen, 36 gemalte Haltungen, Bewegung dazwischen im Spiel ([[Godot-Fassung]] `dragon_figure.gd`, [[Bild-KI]] `drache.py`). Schaden, Zeiten und Größen gleich. Abnahme offen.
+- **Sichtbarkeit und Ruhe (23.12., Nutzer):** kein Bildschirmwackeln durch eigene Angriffe; die Heldin steht vor ihren eigenen Effekten; Kleinigkeiten an mehreren Bossen.
 - **Geschichte (23.12., Nutzer „mach einfach mal“):** in Godot gebaut: seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen (Die Amme, Der Chor, drei Türen, König ohne Namen, Ise und Brande), nach Level 9 die Frage mit zwei Enden. Soll und alle Texte: [[Geschichte & Welt]] (verrät alles), Ist: [[Geschichte im Spiel]].
 - **Skelette neu (23.12.):** Krieger, Späher und Wache nach dem neuen Figurenstandard in allen Richtungen und Bewegungen gemalt und im Spiel (Wald, Nebelgrat, Versunkener Tempel); Laufen seit dem Abend mit acht Bildern je Richtung ([[Bild-KI]] `laufen.py`).
-- R13 bis R20: Boss-Restbefunde, Zahlenvergleich mit der Vorlage, Talentvorschau, Waldwesen ab Level 5, Gamepad.
 - K84 beendet (Nutzer 23.12.): Arcade gelöscht, Diorama nur noch im ArtPack, Einstellung „Samurai-Stil“ raus.
 - Neu 23.12.: die 16 Wesen und Begleiter sind 2D-Figuren (Ausnahme vom Maßstab, [[DECISIONS]]); Behemoth bleibt wie er ist (Nutzer).
 
 ## Ausprobieren
 - `& "godot\Spiel starten.cmd"` (PowerShell im Projektordner).
+- Der Drache: `& "godot\Spiel starten.cmd" -- boss=dragon stage=3` (`ability=beam` wiederholt nur den Feuerstrahl).
 - Das Ende der Geschichte ohne Durchspielen: `& "godot\Spiel starten.cmd" -- campaign=9 seed=3 time=1500 level=60 nodeath protect story_end=60` (dann selbst antworten; mit `story_answer=ISEBRANDE` antwortet das Spiel).
 - Waldwesen: Level 5 bis 9, ab Minute 3 bis 5. Talentvorschau: im Talentfenster auf einen Elementstein zeigen.
 - Abnahmefilme: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_*.mp4`.
@@ -28,7 +28,7 @@ agent: Claude
 - Weitere Punkte: [[Bugs & Ideen]].
 
 ## Tests
-Godot-Logik 1933 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt anders. `qa.py --suites docs` PASS. `visual-qa` ohne FAIL (Standbilder). Lasttest FAIL, deshalb nicht gepusht. GameMaker-Suiten NOT RUN (Vorlage unverändert).
+Godot-Logik 1942 PASS, 0 FAIL (23.12.). `qa.py --suites docs,static,effects` PASS. `visual-qa` Drache: zwei FAIL behoben, danach nur selbst geprüft. Lasttest mit dem neuen Drachen NOT RUN (zuletzt FAIL, siehe oben); deshalb ist weiter nichts gepusht. GameMaker-Suiten NOT RUN (Vorlage unverändert).
 
 ## Push und fremde Änderungen
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.

@@ -42,6 +42,7 @@ MASTER_WORLD = ART / 'environment' / 'master_world'                  # forest wo
 GUARDIANS = ART / 'enemies' / 'waechter_2026-12'   # guardians of the map places, forest and temples (Codex, 07.12.2026); enemies/import_guardians.py
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
 DRAGON_BOSS = ART / 'bosses' / 'dragon_boss'                    # originals: never modify
+DRAGON_PAINTED = ART / 'bosses' / 'drache_2026-12'                # Aschenfluegel in the figure standard, look chosen by the user (23.12.2026); bildki/drache.py
 BOSS_V2 = ART / 'bosses' / 'boss_v2'
 BOSS_COURT = ART / 'bosses' / 'court_2026-12'
 BOSS_DESIGNS_2026_11 = ART / 'bosses' / 'directional_2026-11'        # boss figures (Codex, 29.11.2026); bosses/import_boss_models.py

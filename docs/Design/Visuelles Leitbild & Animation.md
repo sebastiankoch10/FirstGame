@@ -298,6 +298,8 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 
 Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht mehr“ vom 21.12. auf.
 
+**Drache Aschenflügel (Nutzer 23.12.2026: „B, leg los“):** grün mit Aschenflügeln (`FirstGame_ArtPack/bosses/drache_2026-12/vorschlaege/B_gruen_asche.png`), acht Richtungen, Bewegung aus gemalten Schlüsselhaltungen, die im Spiel weich verformt und überblendet werden ([[Godot-Fassung]] `dragon_figure.gd`). Der Weg eignet sich für große Figuren, bei denen Einzelbilder flimmern oder ruckeln würden.
+
 **Herstellung, ein Weg für alle:** die lokale [[Bild-KI]] mit den Standardbildern als Stilvorlage, freigestellt auf Spielgröße (1 Bildpunkt = 1 Bildschirmpunkt bei 1080p, nie vergrößert; eine größere Figur hat mehr Bildpunkte). Die Figuren haben 8 Richtungen und Stehen, Laufen, Angriff, Treffer, Tod. **Laufen: 8 Bilder je Richtung (Nutzer 23.12.),** Kopf, Kleidung und Waffe dürfen dabei nicht flimmern.
 
 **Entschieden (Nutzer 23.12.):**

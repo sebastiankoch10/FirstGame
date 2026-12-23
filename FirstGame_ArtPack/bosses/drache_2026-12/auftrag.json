@@ -1,0 +1,94 @@
+{
+ "size": 1024,
+ "model": "FLUX.2 klein 4B (distilled, fp8), 4 steps, euler, cfg 1",
+ "jobs": [
+  {
+   "name": "A_101",
+   "seed": 101,
+   "prompt": "Repaint this dragon as a hand painted game boss: thin dark brown outlines around the figure and between all parts, large clear scales instead of pixels, hand painted shading with strong contrast between light and dark, muted colours, light from the upper left. Keep its design: deep green scales, pale grey belly plates, long bone coloured horns swept back, bone spikes on the neck, teal green wing membranes, bone claws. Change the view: it is no longer seen from the side but in a three quarter view from slightly above. The whole dragon is inside the picture with free space around it, wings, tail and horns not cut off. One single dragon standing on four legs, two wings, one head, one tail, turned towards the lower left so that its head and chest come towards the viewer, seen from slightly above, on a plain flat grey green background, no ground, no cast shadow, no fire breath, no text.",
+   "refs": [
+    "heutiger Drache (dragon.png, Bild 0, gespiegelt)"
+   ]
+  },
+  {
+   "name": "asche_11",
+   "seed": 11,
+   "prompt": "Change the material of this dragon to ash and embers: the scales are charcoal black and ash grey like burnt wood, between the chest plates and along the throat run thin glowing orange ember cracks, the chest plates are pale ash grey, the horns are bone coloured, scorched black at the tips and one horn is broken off, the wing membranes are dark soot grey, burnt and torn with holes and a glowing orange burning edge, the eyes glow amber. Keep the same dragon anatomy on four legs, the same pose, the same viewing direction, the same position and size in the picture, the same thin dark brown outlines and hand painted shading with strong contrast, light from the upper left, plain flat grey green background, no ground, no cast shadow, no fire breath, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "vogel_11",
+   "seed": 11,
+   "prompt": "Change this dragon into a creature that is half dragon and half bird of prey: the snout becomes a long hooked dark beak, neck and shoulders are covered with layered ash grey feathers, the horns become a crown of long dark feathers swept back, the wings become large feathered bird wings in ash grey and soot black with ember orange feather tips, the front feet are bird talons, the tail ends in a fan of long feathers, dull green scales stay on belly sides, hind legs and tail, around the neck an old worn leather collar with a broken iron ring, amber eyes. Keep the same dragon anatomy on four legs, the same pose, the same viewing direction, the same position and size in the picture, the same thin dark brown outlines and hand painted shading with strong contrast, light from the upper left, plain flat grey green background, no ground, no cast shadow, no fire breath, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "gruenasche_11",
+   "seed": 11,
+   "prompt": "Keep the dark green scales, the bone horns and the pale belly plates of this dragon and change only this: the wing membranes are dark ash grey, burnt and torn with holes and a glowing orange burning edge, the claws and the wing arms are charcoal black, thin glowing orange ember cracks run between the plates of throat and chest, the eyes glow amber. Keep the same dragon anatomy on four legs, the same pose, the same viewing direction, the same position and size in the picture, the same thin dark brown outlines and hand painted shading with strong contrast, light from the upper left, plain flat grey green background, no ground, no cast shadow, no fire breath, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "vorn_11",
+   "seed": 11,
+   "prompt": "Turn this dragon so that it is seen straight from the front: it walks towards the viewer, its face looks at the viewer, both wings are half open symmetrically left and right, both front feet are side by side, the hind legs and the tail are behind the body, seen from slightly above. It is exactly the same dragon: same head shape, same three pairs of long bone horns, same dark green scales, same pale grey chest plates, same teal wing membranes, same bone spikes along neck, back and tail, same claws, same proportions, same thin dark brown outlines and hand painted shading, light from the upper left. The whole dragon is inside the picture with free space around it. Exactly one head, two wings, four legs, one tail. Plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "seite_11",
+   "seed": 11,
+   "prompt": "Turn this dragon so that it is seen exactly from the side, the head on the left and the tail on the right, body stretched horizontally, all four feet on one line, both wings half folded over the back, seen from slightly above. It is exactly the same dragon: same head shape, same three pairs of long bone horns, same dark green scales, same pale grey chest plates, same teal wing membranes, same bone spikes along neck, back and tail, same claws, same proportions, same thin dark brown outlines and hand painted shading, light from the upper left. The whole dragon is inside the picture with free space around it. Exactly one head, two wings, four legs, one tail. Plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "hinten_11",
+   "seed": 11,
+   "prompt": "Turn this dragon so that it is seen from behind and slightly above: it looks away from the viewer to the upper left, we see the back of its head and horns, its spiked back, both wings half open from behind, its hind legs and its tail coming towards the viewer. The face is not visible. It is exactly the same dragon: same head shape, same three pairs of long bone horns, same dark green scales, same pale grey chest plates, same teal wing membranes, same bone spikes along neck, back and tail, same claws, same proportions, same thin dark brown outlines and hand painted shading, light from the upper left. The whole dragon is inside the picture with free space around it. Exactly one head, two wings, four legs, one tail. Plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "atem_11",
+   "seed": 11,
+   "prompt": "Change only the pose of this dragon: it breathes fire, the neck is stretched far forward to the lower left, the head is low, the jaws are wide open with visible teeth and tongue and a bright orange glow deep inside the throat, the wings are pulled back, the front legs are braced. No flames outside of the mouth. It is exactly the same dragon: same head shape, same three pairs of long bone horns, same dark green scales, same pale grey chest plates, same teal wing membranes, same bone spikes along neck, back and tail, same claws, same proportions, same thin dark brown outlines and hand painted shading, light from the upper left. The whole dragon is inside the picture with free space around it. Exactly one head, two wings, four legs, one tail. Plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "fluegel_11",
+   "seed": 11,
+   "prompt": "Change only the wings and the neck of this dragon: both wings are raised high above the back and fully spread for a mighty wing beat, the neck is drawn back, the body and the four legs stay where they are. It is exactly the same dragon: same head shape, same three pairs of long bone horns, same dark green scales, same pale grey chest plates, same teal wing membranes, same bone spikes along neck, back and tail, same claws, same proportions, same thin dark brown outlines and hand painted shading, light from the upper left. The whole dragon is inside the picture with free space around it. Exactly one head, two wings, four legs, one tail. Plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "stampf_11",
+   "seed": 11,
+   "prompt": "Change only the pose of this dragon: it rears up, the chest is raised, both front feet are lifted high above the ground with spread claws, ready to slam down, it stands on the two hind legs, the mouth is open in a roar, the wings are half open. It is exactly the same dragon: same head shape, same three pairs of long bone horns, same dark green scales, same pale grey chest plates, same teal wing membranes, same bone spikes along neck, back and tail, same claws, same proportions, same thin dark brown outlines and hand painted shading, light from the upper left. The whole dragon is inside the picture with free space around it. Exactly one head, two wings, four legs, one tail. Plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  },
+  {
+   "name": "tot_11",
+   "seed": 11,
+   "prompt": "Change only the pose of this dragon: it has collapsed and lies flat on its belly on the ground, the neck and the head lie stretched out on the ground to the lower left, the eyes are closed, the wings are limp and spread flat on the ground, the legs are folded under the body. It is exactly the same dragon: same head shape, same three pairs of long bone horns, same dark green scales, same pale grey chest plates, same teal wing membranes, same bone spikes along neck, back and tail, same claws, same proportions, same thin dark brown outlines and hand painted shading, light from the upper left. The whole dragon is inside the picture with free space around it. Exactly one head, two wings, four legs, one tail. Plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "vorschlaege/A_gruen.png"
+   ]
+  }
+ ]
+}

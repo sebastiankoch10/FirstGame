@@ -52,16 +52,9 @@ ACTORS = {
     "forest_wisp_great": {"board": "elite", "dirs": DIRS8},
     # the painted Laubpavian, the horde of the sunken temple: eight pictures per pose, one image pixel is one screen pixel
     "baboon": {"prefix": "spr_probe_baboon_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS5},
-    # the dragon Aschenfluegel (K81 package 3): its painted 512 px poses of the GameMaker version, green as there
-    # (recolor_dragon.py), at the resolution of the screen: its visual height of 300 world pixels is 600 image pixels.
-    # The poses look to the right; the picture mirrors them when it looks left (as dragon_draw does).
-    "dragon": {"poses": {"idle": "spr_fg_dragonboss_idle", "walk": "spr_fg_dragonboss_walk", "breath": "spr_fg_dragonboss_breath",
-                         "breath_up": "spr_fg_dragonboss_breath_up", "breath_down": "spr_fg_dragonboss_breath_down",
-                         "charge": "spr_fg_dragonboss_charge", "death": "spr_fg_dragonboss_death", "hurt": "spr_fg_dragonboss_hurt",
-                         "phase": "spr_fg_dragonboss_phase", "stomp": "spr_fg_dragonboss_stomp", "leap": "spr_fg_dragonextra_leap",
-                         "wingbeat": "spr_fg_dragonextra_wingbeat", "channel": "spr_fg_dragonextra_channel",
-                         "summon": "spr_fg_dragonextra_summon"},
-               "height": 300.0, "ref_height": 430.0, "recolor": True, "dirs": ["right"]},
+    # the dragon Aschenfluegel in the figure standard (user 23.12.2026, choice B): one picture per key pose and view with
+    # named points, moved by godot/scripts/view/dragon_figure.gd; painted and packed by tests/tools/bildki/drache.py
+    "dragon": {"morph": "DRAGON_PAINTED", "vram": True},
     # the Sumpfbehemoth Mireheart (K81 package 3): a jointed model after the pixel sprites of the template at the
     # resolution of the screen (figures3d/behemoth.py, 23.12.2026), their actions and picture counts.
     "behemoth": {"model": "behemoth", "script": "behemoth.py", "cell": (800, 780), "origin": (400, 540), "vram": True,
@@ -225,6 +218,15 @@ def painted_frames(actor):
     return cells, meta["anims"], (w, h), tuple(meta["origin"])
 
 
+def morph_atlas(actor, home, out):
+    """The packed pictures of a big figure that moves by its points: every picture has its own place in the atlas."""
+    atlas = Image.open(home / f"{actor}.png").convert("RGBA")
+    Image.fromarray(_bled(np.asarray(atlas).copy()), "RGBA").save(out / f"{actor}.png")
+    shutil.copyfile(home / f"{actor}.json", out / f"{actor}.json")
+    _vram_import(out / f"{actor}.png")
+    print(f"figures: {actor}: atlas {atlas.size[0]}x{atlas.size[1]}")
+
+
 def board_frames(board):
     """A creature from its painted board: key -> frames, all on one canvas, and the canvas with its origin. Every pose
     stands on its lowest point with the weight of its body over the origin, as in the pixel import; the standing pose
@@ -271,13 +273,11 @@ def board_frames(board):
 
 def pose_frames(spec):
     """A boss from its painted poses: action -> frames on one canvas, scaled so one image pixel is one screen pixel
-    (twice its visual height in world pixels), coloured as in the GameMaker version (a miniboss: the palette and the
-    thorns of build_minibosses.py on the full picture, before it is scaled)."""
+    (twice its visual height in world pixels), a miniboss with the palette and the
+    thorns of build_minibosses.py on the full picture, before it is scaled."""
     factor = 2.0 * spec["height"] / spec["ref_height"]
     frames, canvas, origin = {}, None, None
     sys.path.insert(0, str(ROOT / "tests" / "tools" / "bosses"))
-    if spec.get("recolor"):
-        import recolor_dragon as R  # noqa: E402
     mini = spec.get("mini")
     if mini:
         import build_minibosses as MB  # noqa: E402
@@ -290,10 +290,7 @@ def pose_frames(spec):
                     im = MB.recolour(im, MB.RULES[mini])
                 if mini == "thornkeeper":
                     im = MB.thorns(im, 7 + k)
-            a = np.asarray(im)
-            if spec.get("recolor"):
-                a = R.recolor_rgba(a)
-            out.append(Image.fromarray(_bled(_resized(a, factor)), "RGBA"))
+            out.append(Image.fromarray(_bled(_resized(np.asarray(im), factor)), "RGBA"))
         frames[action] = out
         if canvas is None:
             canvas = out[0].size
@@ -359,6 +356,9 @@ def import_figures(only=None):
     out.mkdir(parents=True, exist_ok=True)
     for actor, spec in ACTORS.items():
         if only and not any(actor.startswith(o) for o in only):
+            continue
+        if "morph" in spec:
+            morph_atlas(actor, getattr(AP, spec["morph"]), out)
             continue
         cells, anims, cell, origin = [], {}, None, None
 

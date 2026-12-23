@@ -4,10 +4,11 @@
 
 AUFTRAG: {"refs": [png, ...], "jobs": [{"name": ..., "prompt": ..., "seed": ...}], "size": 1024}
 A job with "match": true changes one thing in its reference picture; its colours are pulled back to that picture.
-Before every picture it lets the graphics card cool down (cool_down). Pictures that are already there are kept: after a
-stop the same command goes on; "--neu" paints them again.
+Before every picture it lets the graphics card cool down, and only one picture is painted at a time on this PC (Turn).
+Pictures that are already there are kept: after a stop the same command goes on; "--neu" paints them again.
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from PIL import Image
 
 HOST = "http://127.0.0.1:8188"
 COOL, WARM = 62, 70                                 # degrees; the PC overheated on 23.12.2026
+LOCK = Path(r"C:\BildKI\malen.lock")
 COMFY = Path(r"C:\BildKI\ComfyUI_windows_portable\ComfyUI")
 
 
@@ -91,6 +93,31 @@ def match_colours(picture, reference):
     return Image.fromarray(out.round().clip(0, 255).astype(np.uint8))
 
 
+class Turn:
+    """One picture at a time, whoever paints: the next one waits until the card has cooled down after this one. Two
+    sessions that only rested before their own pictures heated it to 87 degrees (23.12.2026)."""
+
+    def __enter__(self):
+        while True:
+            try:
+                os.close(os.open(LOCK, os.O_CREAT | os.O_EXCL))
+                break
+            except FileExistsError:
+                try:
+                    if time.time() - LOCK.stat().st_mtime > 600:      # left behind by a stopped run
+                        LOCK.unlink()
+                except OSError:
+                    pass
+                time.sleep(0.05)
+            except PermissionError:                  # just being removed by the other one
+                time.sleep(0.5)
+        cool_down()
+
+    def __exit__(self, *_):
+        LOCK.unlink(missing_ok=True)
+        time.sleep(1)                                # the other one comes first: they take turns
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     order = json.loads(Path(args[0]).read_text(encoding="utf-8"))
@@ -106,14 +133,14 @@ def main():
     for job in order["jobs"]:
         if (out / (job["name"] + ".png")).exists() and "--neu" not in sys.argv:
             continue
-        cool_down()
-        t = time.time()
-        pid = call("/prompt", {"prompt": graph(job["prompt"], job["seed"], load(job.get("refs") or order["refs"]), order.get("size", 1024), job["name"])})["prompt_id"]
-        while True:
-            h = call("/history/" + pid)
-            if pid in h and (h[pid].get("status", {}).get("completed") or h[pid].get("status", {}).get("status_str") == "error"):
-                break
-            time.sleep(2)
+        with Turn():
+            t = time.time()
+            pid = call("/prompt", {"prompt": graph(job["prompt"], job["seed"], load(job.get("refs") or order["refs"]), order.get("size", 1024), job["name"])})["prompt_id"]
+            while True:
+                h = call("/history/" + pid)
+                if pid in h and (h[pid].get("status", {}).get("completed") or h[pid].get("status", {}).get("status_str") == "error"):
+                    break
+                time.sleep(2)
         if h[pid]["status"].get("status_str") == "error":
             print("FEHLER", job["name"], json.dumps(h[pid]["status"].get("messages"))[-1500:])
             sys.exit(1)
@@ -123,7 +150,7 @@ def main():
             match_colours(Image.open(painted), Image.open(job["refs"][0])).save(out / (job["name"] + ".png"))
         else:
             shutil.copyfile(painted, out / (job["name"] + ".png"))
-        print("OK", job["name"], "%.0f s" % (time.time() - t))
+        print("OK", job["name"], "%.0f s, %d Grad" % (time.time() - t, degrees()), flush=True)
 
 
 if __name__ == "__main__":

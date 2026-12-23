@@ -4,6 +4,10 @@ updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Drache Aschenflügel neu gemalt, acht Richtungen (Godot)
+Entwurf B (grün mit Aschenflügeln, Nutzer „B, leg los“): fünf Ansichten mal acht Haltungen mit der [[Bild-KI]] gemalt, 14 Punkte je Bild; Bewegung, Glut und Feuerstart am Maul entstehen im Spiel. Schaden, Zeiten und Größen unverändert. Geändert: `dragon_figure.gd`, `figure_morph*` (neu), `boss_view.gd`, `boss_dragon.gd`, `bosses.gd`, `main.gd` (`boss_from`, `boss_dist`), `dragon_tests.gd`, `tests/tools/bildki/drache.py` (neu), `FirstGame_ArtPack/bosses/drache_2026-12/`.
+Godot-Tests 1942 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` mit zwei FAIL (Kopf folgte dem Strahl nicht, Doppelbild beim Tod), beide behoben und selbst an neuen Aufnahmen geprüft; Lasttest und GameMaker-Suiten NOT RUN.
+
 ### 23.12.2026 · Claude · Skelette laufen mit acht Bildern je Richtung (Godot)
 Krieger, Späher und Wache haben acht statt zwei Laufbilder in allen acht Richtungen: ein ruhiger Oberkörper je Richtung, die Beine je Schritt gemalt, alle Füße auf einer Linie. Vorschläge für Samurai, Arkanistin und Fuchs gemalt; der Nutzer hat jeweils A gewählt. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (neu `laufen.py`; `male.py` wartet auf eine kühle Grafikkarte), `FirstGame_ArtPack/skelette_2026-12/`, `helden_2026-12/`.
 Godot-Tests 1933 PASS, 0 FAIL; `docs` PASS; `visual-qa` ohne FAIL; GameMaker-Suiten und Lasttest NOT RUN.
@@ -134,15 +138,3 @@ Alles Leuchtende schwächer, Wald und Burg dunkler mit mehr Kontrast, Licht auf 
 ### 2026-12-22 · Claude · K81: Symbole der Talente und der Ausrüstung neu
 - Stil „Leuchtlinien“: `tests/tools/godot/icons/motifs_items.py`, `build_icons.py`; `godot/assets/ui/tal_*`, `eqi_*` ersetzt, `eq_icons_*` entfernt; `gear_window.gd`, `gear_view.gd`, `buffs.gd`, `talent_window.gd` (Mindestgröße der großen Knoten); `import_assets.py` ohne diese Bilder; Tests in `ability_tests.gd`, `buff_tests.gd`.
 - Godot-Tests 1825 PASS, 0 FAIL; Import und Doku PASS; `visual-qa`: Größe im Netz FAIL, behoben und selbst geprüft, sonst PASS; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81: Fusion ist ein Zauber aus beiden
-- `sim/reactions.gd` (`joint_step`, `order`, `around`, `joint_cooldown`, `joint_times`), `sim/abilities.gd` (`cast_at`, `full`), `sim/forms/form.gd` (`place`, `goal`, `follow`), Fächer, Strahl, Welle; beide Symbole und Rang der Fusion in HUD, Pause, Schadensmesser (`Ui.ability_icons`); Fusionsränge erst mit vollem Build; Tests in `reaction_tests.gd`.
-- Godot-Tests 1824 PASS, 0 FAIL; Doku PASS; Messung gemeinsam gegen getrennt im Mittel 1,13 (96 Paare) ([[Godot-Fassung]]); GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81: Fusionen verständlicher dargestellt
-- Name aus beiden Zaubern überall (`Reactions.name_of`), Text mit dem, was die Fusion bringt, Reaktion klein als „Zuendet: …“: `sim/reactions.gd`, `sim/run_stats.gd`, `sim/test_room.gd`, `ui/screens.gd`, `ui/pause_menu.gd`, `ui/damage_meter.gd`, `ui/hud.gd`, `ui/ui.gd` (`fit_size`), Bild-Option `fuse=N` in `main.gd`; Tests in `reaction_tests.gd`, `meter_tests.gd`.
-- Godot-Tests 1810 PASS, 0 FAIL; Doku PASS; `visual-qa` viermal PASS, danach Reaktionszeile größer und Meldung einheitlich „Fusion: A + B, Rang N“; GameMaker-Suiten NOT RUN.
-
-### 2026-12-22 · Claude · K81: Pause, „Elemente und Reaktionen“ nur mit aktiven Zaubern
-- `godot/scripts/ui/pause_menu.gd` (`owned`, `reaction_rows`, `line_at`, `_element_window`): Kreis und Linien nur aus aktiven Zaubern, Waffe nur mit goldenem Ring und eigenem Abschnitt, Passive entfallen, Zeilen rücken bei Bedarf zusammen; `godot/tests/pause_tests.gd` mit zehn neuen Prüfungen.
-- Godot-Tests 1800 PASS, 0 FAIL; Doku PASS; `visual-qa` (fünf Bilder, mit und ohne Waffenelement) viermal PASS, Schrift der Waffenreaktionen danach einen Punkt größer; GameMaker-Suiten NOT RUN.

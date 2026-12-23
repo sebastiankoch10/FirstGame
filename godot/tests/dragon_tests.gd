@@ -16,6 +16,8 @@ func run_all(runner) -> void:
 	test_script()
 	test_melee()
 	test_flight()
+	test_views()
+	test_figure()
 
 func _sim() -> Sim:
 	var s: Sim = T.quiet()
@@ -264,3 +266,98 @@ func test_flight() -> void:
 				held = T.near(H.hp[i], b["hp_lock"])
 			air = true
 	T.check("dragon: at half life it rises out of reach (Himmelsbrand)", air and held and b["phase"] == 3)
+
+## It looks at her in eight directions; breath and bite start on her side of its body, the tail on the other.
+func test_views() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	b["x"] = s.map.play.get_center().x
+	b["y"] = s.map.play.get_center().y
+	var looks := true
+	var fronts := true
+	for k in 8:
+		var a := k * 45.0
+		s.hero.x = float(b["x"]) + U.ldx(300.0, a)
+		s.hero.y = float(b["y"]) + U.ldy(300.0, a)
+		_begin(s, b, "arc")
+		looks = looks and U.dir8(b["dir"]) == k
+		var z: Dictionary = s.hazards.list[-1]
+		var out := Vector2(float(z["x"]) - float(b["x"]), float(z["y"]) - float(b["y"]) + 30.0)
+		fronts = fronts and out.dot(Vector2(U.ldx(1.0, a), U.ldy(1.0, a))) > 60.0
+	T.check("dragon: it looks at her in eight directions", looks)
+	T.check("dragon: its breath starts in front of it in every direction", fronts)
+	b["dir"] = 270.0
+	DRAGON.look(b, 295.0)
+	var kept: bool = T.near(b["dir"], 270.0)
+	DRAGON.look(b, 305.0)
+	T.check("dragon: it turns only when she clearly leaves its view", kept and T.near(b["dir"], 315.0) and T.near(b["facing"], 1.0))
+	# the breath outlasts its attack: its jaws stay open and it keeps its view, also when she runs round it
+	s = _sim()
+	b = _dragon(s)
+	_begin(s, b, "beam")
+	var from: float = b["dir"]
+	var held := true
+	var open := true
+	var burned := 0
+	var turned := ""
+	for i in 60 * 9:
+		var burns := false
+		if b["state"] == "windup":
+			from = b["dir"]                                  # it looks at her for the next attack
+		for h in s.hazards.list:
+			burns = burns or (h["kind"] == "dragon_beam" and Hazards.is_active(h))
+		if burns:
+			burned += 1
+			s.hero.x = float(b["x"]) + U.ldx(300.0, i * 2.0)
+			s.hero.y = float(b["y"]) + U.ldy(300.0, i * 2.0)
+			if held and not T.near(b["dir"], from):
+				turned = "%s %s %.2f" % [b["state"], b["cast_key"], b["state_age"]]
+			held = held and T.near(b["dir"], from)
+			open = open and (b["fire"] or burned < 3)
+		s.hero.hp = s.hero.max_hp
+		s.step({})
+	T.check("dragon: as long as its beam burns it keeps its view and its jaws are open", burned > 240 and held and open, "%d frames, turned: %s, open: %s" % [burned, turned, open])
+
+## Its painted figure: every pose in every view with all its points inside the picture; it turns through the views
+## between and its points stay near their places.
+func test_figure() -> void:
+	var cells: Dictionary = DragonFigure.meta()["cells"]
+	var missing: Array = []
+	var stray: Array = []
+	for p in DragonFigure.INTO:
+		for v in ["down", "down_left", "left", "up_left", "up"]:
+			var key := "%s_%s" % [p, v]
+			var c: Dictionary = cells.get(DragonFigure.SAME.get(key, key), {})
+			if c.is_empty():
+				missing.append("%s_%s" % [p, v])
+				continue
+			for q in c["points"]:
+				var at := Vector2(float(c["foot"][0]) + float(q[0]), float(c["foot"][1]) - float(q[1]))
+				if not Rect2(-12, -12, float(c["rect"][2]) + 24.0, float(c["rect"][3]) + 24.0).has_point(at):
+					stray.append("%s_%s %s" % [p, v, at])
+	T.check("dragon: every pose is painted in all five views", missing.is_empty(), str(missing))
+	T.check("dragon: the points lie on its pictures", stray.is_empty(), str(stray))
+	# the fire of the rules starts where the painted mouth is (a unit is two image pixels, ground depth 0.788)
+	var far := 0.0
+	for k in 8:
+		var pic: Array = DragonFigure.picture("breath", k)
+		var at := DragonFigure.rest(pic)[DragonFigure.P.MOUTH] * 0.5
+		var m: Array = DRAGON.MOUTHS[k]
+		far = maxf(far, at.distance_to(Vector2(m[0].x, float(m[1]) - m[0].y * 0.788)))
+	T.check("dragon: its fire starts at its painted mouth in every view", far < 14.0, "%.1f units off" % far)
+	var s := _sim()
+	var b := _dragon(s)
+	var f := DragonFigure.new()
+	b["dir"] = 270.0
+	f.show_boss(b, Vector3.ZERO, 0.0, 0.0, 0.0, 1.0 / 60.0)
+	b["dir"] = 90.0
+	var seen := {}
+	for n in 90:
+		f.show_boss(b, Vector3.ZERO, 0.0, 0.0, 0.0, 1.0 / 60.0)
+		seen[f.view] = true
+	var wild := 0.0
+	for v in f.off:
+		wild = maxf(wild, v.length())
+	T.check("dragon: it turns round through the views between", f.view == 2 and seen.size() == 4, str(seen.keys()))
+	T.check("dragon: standing, its body only breathes", wild < 45.0, "%.1f" % wild)
+	f.free()

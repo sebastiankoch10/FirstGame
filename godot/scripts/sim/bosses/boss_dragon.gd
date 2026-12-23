@@ -2,10 +2,16 @@ extends BossDef
 ## Aschenfluegel, the dragon (dragon_encounter, dragon_boss and dult_timeline of the GameMaker version): nine fire,
 ## void and wind attacks, a bite and a tail sweep when she stays at its jaws, and its written fight in four phases.
 ## Every attack is made of the shared blocks (Hazards); numbers and order come unchanged from GameMaker.
-## In the 3D world its breath leaves the ground below its mouth (GameMaker: the mouth point of the flat picture).
+## In the 3D world its breath leaves the ground below its mouth (GameMaker: the mouth point of the flat picture). It
+## looks in eight directions (b["dir"], user 23.12.2026), so bite, tail and breath start where its head and tail are.
 
 const S := 300.0 / 430.0                  # visual height 300 of the reference height 430 of its poses
-const MOUTH := Vector2(200.0, -292.0)     # the mouth of its breath pose in the 512 px poses (anchors.json)
+## Its mouth in the breath pose for its eight views (U.dir8): the ground below it from its feet, its height over that
+## ground (world units of the picture, as in BossView._gather). Read from the painted pictures; dragon_tests.gd compares.
+const MOUTHS := [[Vector2(200.0, 0.0), 226.0], [Vector2(124.0, -80.0), 237.0], [Vector2(0.0, -110.0), 205.0],
+	[Vector2(-124.0, -80.0), 237.0], [Vector2(-200.0, 0.0), 226.0], [Vector2(-155.0, 70.0), 295.0],
+	[Vector2(0.0, 110.0), 81.0], [Vector2(155.0, 70.0), 295.0]]
+const FIRE := ["dragon_beam", "dragon_arc", "dragon_cone"]    # what leaves its jaws
 const BEAM_LEN := 2600.0                  # bc_config().beam_length
 const CELL := 118.0                       # bc_config().cell
 const BOARD_ACTIVE := 0.25                # bc_board_config: impact_active, burn_time, burn_share, second_delay
@@ -133,9 +139,36 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 
 # ---------------------------------------------------------------- where it breathes from
 
-## The ground below its mouth in the breath pose, on the side it looks to.
+## The ground below its mouth in the breath pose, where it looks to.
 static func mouth(b: Dictionary) -> Vector2:
-	return Vector2(float(b["x"]) + float(b["facing"]) * MOUTH.x * S, float(b["y"]) - 30.0)
+	return Vector2(b["x"], b["y"]) + (MOUTHS[U.dir8(b["dir"])][0] as Vector2)
+
+static func mouth_height(b: Dictionary) -> float:
+	return MOUTHS[U.dir8(b["dir"])][1]
+
+## Its breath that burns or is about to (its attacks run on in their own schedule while it already walks): as long as
+## there is one it keeps its view, because the fire starts at its mouth and would jump with a turn.
+static func breath(sim, b: Dictionary) -> Dictionary:
+	var out := {}
+	for h in sim.hazards.list:
+		if int(h["owner"]) != int(b["hid"]) or not String(h["kind"]) in FIRE or float(h["age"]) >= float(h["warning"]) + float(h["active"]):
+			continue
+		if out.is_empty() or (Hazards.is_active(h) and (not Hazards.is_active(out) or
+				absf(U.adiff(h["angle"], b["dir"])) < absf(U.adiff(out["angle"], b["dir"])))):
+			out = h
+	return out
+
+## It looks toward an angle in steps of 45 degrees and keeps its view until the angle clearly leaves it.
+static func look(b: Dictionary, angle: float) -> void:
+	if absf(U.adiff(angle, b["dir"])) > 30.0:
+		b["dir"] = U.dir8(angle) * 45.0
+	if absf(U.ldx(1.0, b["dir"])) > 0.1:
+		b["facing"] = signf(U.ldx(1.0, b["dir"]))
+
+func setup(_sim, b: Dictionary) -> void:
+	b["dir"] = 270.0
+	b["fire"] = false                       # its breath burns: open jaws, the head follows the fire (picture)
+	b["fire_a"] = 270.0
 
 static func _hash(a: float, s: float) -> float:
 	var v := sin(a * 12.9898 + s * 78.233) * 43758.5453
@@ -155,11 +188,10 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 	c["damage"] = dmg(b, c["damage"])
 	var w: float = c["warning"]
 	var d: float = c["damage"]
-	b["facing"] = -1.0 if hero.x < b["x"] else 1.0
+	look(b, U.pdir(b["x"], b["y"], hero.x, hero.y))
 	var m := mouth(b)
 	var angle := U.pdir(m.x, m.y, hero.x, hero.y - 10.0)
 	b["aim"] = angle
-	b["pose"] = _fire_pose(angle)
 	b["waves"] = 0
 	b["combo"] = {}
 	var extra := 0.0
@@ -294,11 +326,6 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 	sim.bosses.windup(b, key, w, float(c["active"]) + maxf(0.0, extra))
 	sim.emit({"t": "boss_cast", "hid": owner, "key": key, "x": b["x"], "y": b["y"], "warning": w})
 
-## The breath pose by the height of its aim (dragon_fire_pose).
-static func _fire_pose(angle: float) -> String:
-	var v := sin(deg_to_rad(angle))
-	return "breath_up" if v > 0.38 else ("breath_down" if v < -0.38 else "breath")
-
 ## The roaming path of a tornado (dragon_twisters_move): it stands where it forms, then moves into a wandering figure.
 static func _twister_path(sim, h: Dictionary, p: Dictionary) -> Vector2:
 	var ta := maxf(0.0, float(h["age"]) - float(h["warning"]))
@@ -323,9 +350,10 @@ func interject(sim, b: Dictionary) -> bool:
 	var kind := "tail" if behind else "bite"
 	var k: Dictionary = MELEE[kind]
 	b["melee_n"] = n + 1
-	var f: float = b["facing"]
-	var ox: float = float(b["x"]) - f * 95.0 * S if behind else float(b["x"]) + f * 85.0 * S
-	var oy: float = float(b["y"]) - (70.0 if behind else 40.0) * S
+	look(b, U.pdir(b["x"], b["y"], hero.x, hero.y))
+	var reach := (-95.0 if behind else 85.0) * S
+	var ox: float = float(b["x"]) + U.ldx(reach, b["dir"])
+	var oy: float = float(b["y"]) - (70.0 if behind else 40.0) * S + U.ldy(reach, b["dir"])
 	var d := dmg(b, config("arc", b["phase"])["damage"])
 	var a := U.pdir(ox, oy, hero.x, hero.y - Hero.CORE_H)
 	sim.hazards.cone(b["hid"], "dragon_" + kind, ox, oy, k["radius"], a, k["span"], k["warning"], k["active"], d,
@@ -333,7 +361,6 @@ func interject(sim, b: Dictionary) -> bool:
 	b["melee_cd"] = MELEE_COOLDOWN
 	b["close_t"] = 0.0
 	b["cfg"] = {"warning": k["warning"], "active": k["active"], "damage": d}
-	b["pose"] = "stomp" if behind else "charge"
 	b["aim"] = a
 	sim.bosses.windup(b, kind, k["warning"], k["active"], "Schweifhieb" if behind else "Biss")
 	sim.emit({"t": "boss_cast", "hid": b["hid"], "key": kind, "x": b["x"], "y": b["y"], "warning": k["warning"]})
@@ -363,6 +390,11 @@ func move(sim, b: Dictionary) -> void:
 	var hero: Hero = sim.hero
 	var st: String = b["state"]
 	var key: String = b["cast_key"]
+	var fire := breath(sim, b)
+	# between two passes the jaws stay open
+	b["fire"] = not fire.is_empty() and (Hazards.is_active(fire) or (st != "windup" and float(fire["warning"]) - float(fire["age"]) < 0.6))
+	if b["fire"]:
+		b["fire_a"] = fire["angle"]
 	if st == "active":
 		var age: float = b["state_age"]
 		var combo: Dictionary = b.get("combo", {})
@@ -384,13 +416,12 @@ func move(sim, b: Dictionary) -> void:
 					count += int(b["scaling"]["projectiles"])
 					if key == "void":
 						b["aim"] = U.pdir(m.x, m.y, hero.x, hero.y)      # aimed fans follow her
+						look(b, U.pdir(b["x"], b["y"], hero.x, hero.y))
 					_bullets(sim, b, m.x, m.y, b["aim"], count, 18.0 if key == "void" else 13.0, 170.0 if key == "wind" else 220.0,
 						c["damage"], key == "volley" and nw % 2 == 0, fam)
 				b["waves"] = nw + 1
-		if key == "beam":
-			for h in sim.hazards.list:
-				if int(h["owner"]) == int(b["hid"]) and h["kind"] == "dragon_beam" and Hazards.is_active(h):
-					b["aim"] = h["angle"]
+	elif st == "intro":
+		look(b, U.pdir(b["x"], b["y"], hero.x, hero.y))
 	elif st == "recovery":
 		var tx := hero.x + (245.0 if hero.x < b["x"] else -245.0)
 		var ty := hero.y + 200.0
@@ -403,8 +434,8 @@ func move(sim, b: Dictionary) -> void:
 		b["walk"] = q.distance_to(Vector2(b["x"], b["y"])) > 0.05
 		b["x"] = q.x
 		b["y"] = q.y
-		if absf(hero.x - float(b["x"])) > 40.0:
-			b["facing"] = -1.0 if hero.x < b["x"] else 1.0
+		if fire.is_empty():
+			look(b, dir if b["walk"] else U.pdir(b["x"], b["y"], hero.x, hero.y))      # it goes where it looks
 	if st != "recovery":
 		b["walk"] = false
 
