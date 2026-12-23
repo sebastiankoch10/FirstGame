@@ -1207,7 +1207,7 @@ func _arcane_thing(S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 		if _beat(st, "trail", 0.04):
 			sh.bit("star", FxShapes.tones(S), p - f * 0.5, Basis(Vector3.RIGHT, 0.75), _size(0.2 * s), 0.3)
 		return true
-	_put(_one(st, "b", "shard", S), p, along(f) * Basis(Vector3.RIGHT, fx.time * 12.0), Vector3(0.62, 0.55, 0.55))
+	_put(_one(st, "b", "shard", S), p, along(f) * Basis(Vector3.RIGHT, fx.time * 12.0), Vector3(0.95, 0.8, 0.8))
 	for i in 2:
 		var a := fx.time * 14.0 + i * PI
 		var side := along(f) * Vector3(0.0, cos(a), sin(a))

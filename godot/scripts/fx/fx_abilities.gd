@@ -166,6 +166,20 @@ func look(el: int) -> Dictionary:
 	looks[el] = S
 	return S
 
+## Her staff without an element: violet, so her shots part from the hostile ones (red and orange) and the pale lights of
+## the halls (white steel did neither).
+func arcane_look() -> Dictionary:
+	if not looks.has(-2):
+		var S: Dictionary = look(-1).duplicate()
+		S["core"] = Color8(240, 225, 255)
+		S["light"] = Color8(196, 150, 255)
+		S["body"] = Color8(132, 72, 235)
+		S["deep"] = Color8(52, 20, 120)
+		S["hot"] = S["light"]
+		S["main"] = S["body"]
+		looks[-2] = S
+	return looks[-2]
+
 func _matter(S: Dictionary) -> void:
 	var M: Dictionary = MATTER.get(S["name"], MATTER[""])
 	var sp: Array = M["spark"]
@@ -1038,7 +1052,7 @@ func _things() -> void:
 			_show(seen, "rx:%d" % t["id"], look(t["el"]), t, "rx:%d" % t["el"])
 		# the bolts and falling stars of the Arkanistin's staff, in steel (her spells have no element yet)
 		for t in sim.arcane.pictures():
-			_show(seen, "ar:%d" % t["id"], look(-1), t, "ar:-1")
+			_show(seen, "ar:%d" % t["id"], arcane_look(), t, "ar:-1")
 	for id in shots.keys():
 		if not seen.has(id):
 			var b: Dictionary = shots[id]
