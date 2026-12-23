@@ -445,7 +445,10 @@ func _mini(b: Dictionary) -> void:
 	elif float(M["far_cool"]) > MINI.FAR_COOLDOWN - 0.3:     # it has just appeared near her
 		dissolve = (float(M["far_cool"]) - (MINI.FAR_COOLDOWN - 0.3)) / 0.3
 	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
-	fig.add(U.to3(b["x"], b["y"], gh), int(fig.anims["pose"][0]) + frame, float(b["facing"]) < 0.0, flash, 0.0, Color(1, 1, 1, 0), dissolve, false)
+	# an outline in the colour of its runes: a blue guardian would sink into a blue floor without it
+	var rc: Color = MINI_RUNE.get(def.id, Color(1, 1, 1))
+	(fig.multimesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("rim_color", rc)
+	fig.add(U.to3(b["x"], b["y"], gh), int(fig.anims["pose"][0]) + frame, float(b["facing"]) < 0.0, flash, 0.0, Color(1, 1, 1, 0), dissolve, false, 1.0, true)
 	var shade := 1.0 - dissolve
 	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.4 / U.UNITS_PER_M, def.radius * 1.1 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.9 * shade))
 	if st == "windup" and String(b["cast_key"]) in ["fan", "ring"]:
