@@ -371,17 +371,17 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 
 | Nr. | Inhalt | Stand |
 |---|---|---|
-| R1 | Eigene Gestalten der Formen und passiven Fassungen („Rest von Paket 2“) und die schwachen Körper aus K83 (Frost- und Lichtnova, Moosgolem, Winterwölfe, Nachtraben) | offen |
+| R1 | Eigene Gestalten der Formen und passiven Fassungen („Rest von Paket 2“) und die schwachen Körper aus K83 (Frost- und Lichtnova, Moosgolem, Winterwölfe, Nachtraben) | fertig 23.12. (Golem, Wölfe, Raben nachgearbeitet) |
 | R2 | Eigene Gestalten der Reaktionen, Fusionen und Zauber der Arkanistin | fertig 23.12. (Fusionen zeigen beide Zauber mit ihren Körpern; der Eisritter entsteht nur beim Tod eines Vereisten und ist nicht im Bild geprüft) |
-| R3 | Nicht ausgelöste Passive aufnehmen und prüfen; Eintrag „K82/K83 in Arbeit“ aufräumen | offen |
-| R4 | Bosse: Aufholen bei Abstand (`bc_catchup`, `bc_pressure`), Sammeln der Hexen, Vernichtungsangriff des Drachen mit Bild, Void-Bahnen vorgezeichnet, Trefferradius der Hexengeschosse | Aufholen gebaut 23.12.; Rest (Vernichtungsangriff des Drachen mit Bild, Void-Bahnen, Trefferradius) offen |
-| R5 | Bosse und Minibosse, Bild: eigene Grafik je Miniboss, Restbefunde der Bildprüfung (Hydra, Seidenkönigin, Glasheilige, Aschebraut, Maskenprozession, Grabastronom, Drache) | offen |
-| R6 | Fehlende Funktionen: HUD-Schrift Alegreya Sans, Marken über Funden, Zeile „Heilkraft“, fliegende Seelen, Vorschau einer Fassung, Innenlicht der Burg, Marken über ruhenden Ereignissen | Schrift und Seelen gebaut 23.12.; Marken und „Heilkraft“ waren schon da; Vorschau einer Fassung und Innenlicht der Burg offen |
+| R3 | Nicht ausgelöste Passive aufnehmen und prüfen; Eintrag „K82/K83 in Arbeit“ aufräumen | fertig 23.12. (alle Fähigkeiten aufgenommen; Heilquelle und Lichtsamen bekamen eine Gestalt; die übrigen Heilpassiven wirken nur bei Verlust von Leben und zeigen dann die Heilfunken) |
+| R4 | Bosse: Aufholen bei Abstand (`bc_catchup`, `bc_pressure`), Sammeln der Hexen, Vernichtungsangriff des Drachen mit Bild, Void-Bahnen vorgezeichnet, Trefferradius der Hexengeschosse | fertig 23.12. (Trefferradius: kein Unterschied zur Vorlage) |
+| R5 | Bosse und Minibosse, Bild: eigene Grafik je Miniboss, Restbefunde der Bildprüfung (Hydra, Seidenkönigin, Glasheilige, Aschebraut, Maskenprozession, Grabastronom, Drache) | teilweise 23.12.: Miniboss-Aufsätze, Hydra wird nicht mehr weiß, keine gezeichneten Lichtringe; die Restbefunde je Boss in [[Bugs & Ideen]] sind Urteile zum Aussehen |
+| R6 | Fehlende Funktionen: HUD-Schrift Alegreya Sans, Marken über Funden, Zeile „Heilkraft“, fliegende Seelen, Vorschau einer Fassung, Innenlicht der Burg, Marken über ruhenden Ereignissen | fertig 23.12. außer der lebenden Vorschau einer Fassung ([[DECISIONS]]) |
 | R7 | Gamepad: Titel, Lauf, alle Fenster, Ziehmenü, Testraum | fertig 23.12. (nicht mit echtem Pad geprüft) |
-| R8 | Fragen selbst entscheiden und umsetzen (Held und Waldläufer, Talentwerte gemessen, Archetypen der Waffe, Fusionssymbole, Titelbild, Fenstermodus, Elementwahl beim Fortsetzen, Tastenzeile, Talente im Boss-Test, Anfang eines neuen Kontos, Elite-Male, Wetter je Welt) | entschieden 23.12. ([[DECISIONS]]); offen nur die Messung der Talentwerte |
-| R9 | Oberfläche und Welt, Kleinbefunde: Pause, Talentsuche, Buff-Rahmen, Warnfarbe, Trainingspuppe, Meldungen auf hellem Boden, Fundstücke als Bild, Schatten und Lagen der Welten, unbekannte Lichter in Tempel und Burg | offen |
-| R10 | Kosten und Sichtbarkeit: Effektanteil in der Horde, Heldin im hellsten Einschlag, Licht der Hiebe an Bossen, Effektqualität auf alle Effekte | offen |
-| R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | offen |
+| R8 | Fragen selbst entscheiden und umsetzen (Held und Waldläufer, Talentwerte gemessen, Archetypen der Waffe, Fusionssymbole, Titelbild, Fenstermodus, Elementwahl beim Fortsetzen, Tastenzeile, Talente im Boss-Test, Anfang eines neuen Kontos, Elite-Male, Wetter je Welt) | fertig 23.12. (Messung: Talentwerte bleiben, [[DECISIONS]]) |
+| R9 | Oberfläche und Welt, Kleinbefunde: Pause, Talentsuche, Buff-Rahmen, Warnfarbe, Trainingspuppe, Meldungen auf hellem Boden, Fundstücke als Bild, Schatten und Lagen der Welten, unbekannte Lichter in Tempel und Burg | fertig 23.12. außer: Talentfenster 20 px breiter als die anderen Reiter |
+| R10 | Kosten und Sichtbarkeit: Effektanteil in der Horde, Heldin im hellsten Einschlag, Licht der Hiebe an Bossen, Effektqualität auf alle Effekte | fertig 23.12. (Effektanteil weicht K83, [[DECISIONS]]) |
+| R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | teilweise: Drache verglichen; die anderen Bosse stehen im Code, nicht in Strukturen; Arkanistin-Tode mit dem Bot nicht geklärt |
 | R12 | Gesamtlauf der Godot-Tests, Filme aller geänderten Fähigkeiten und aller Bosse, Doku, Bericht | offen |
 
 „Samurai neu ausarbeiten“ (ursprünglich Schritt 3) ist nicht gebaut: Die Ausarbeitung setzt die Stilwahl aus K84 voraus.
