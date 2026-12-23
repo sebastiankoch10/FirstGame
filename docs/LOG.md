@@ -14,6 +14,9 @@ Hintergrundgeschichte, Rollen und Groll aller Bosse, zwei neue versteckte Bosse,
 ### 23.12.2026 · Claude · 16 Wesen als 2D-Figuren
 Beschworene Wesen und Begleiter erscheinen als Figuren statt als Lichtkörper (Nutzer: erste Vorschläge so einbauen). `tests/tools/godot/creatures2d/`, `godot/assets/figures/creatures.*`, `fx_bodies.gd`, `fx_abilities.gd`; `wesen.*` und sein Import entfernt. Dazu R23/R24: Meteor, Finsternis, Lebensbalken, Geschosse der Arkanistin.
 
+### 23.12.2026 · Claude · Skelett-Krieger in allen Haltungen
+Probe: die 64 alten Spielbilder als Haltung neu gemalt (`tests/tools/bildki/nachmalen.py`, `atlas.py`, `freistellen.py`), Ergebnis in `FirstGame_ArtPack/skelette_2026-12/`. Noch nicht im Spiel.
+
 ### 23.12.2026 · Claude · Skelette gewählt
 Nutzer: Krieger B, Späher B, Wache A. Abgelegt in `FirstGame_ArtPack/skelette_2026-12/` (`art_paths.py`), Regel 4.7, Roadmap, DECISIONS.
 

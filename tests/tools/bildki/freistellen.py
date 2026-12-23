@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ATLAS = Path(__file__).resolve().parents[3] / "godot" / "assets" / "figures"
 
 
-def cut(path):
+def cut(path, crop=True):
     im = Image.open(path).convert("RGB")
     a = np.asarray(im, float)
     edge = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
@@ -35,7 +35,7 @@ def cut(path):
     alpha = Image.fromarray(np.where(out, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))
     res = im.convert("RGBA")
     res.putalpha(alpha)
-    return res.crop(alpha.getbbox())
+    return res.crop(alpha.getbbox()) if crop else res
 
 
 def small(img, height):
@@ -53,18 +53,23 @@ def skeleton():
     return f.crop(f.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox())
 
 
-out = Path(sys.argv[1])
-figs = [skeleton()]
-for n, arg in enumerate(sys.argv[2:]):
-    path, height = arg.rsplit(":", 1)
-    f = small(cut(path), int(height))
-    f.save(out / f"figur{n + 1}.png")
-    figs.append(f)
-H = max(f.height for f in figs) + 30
-W = sum(f.width for f in figs) + 30 * (len(figs) + 1)
-row = Image.new("RGBA", (W, H), (110, 110, 90, 255))
-x = 30
-for f in figs:
-    row.alpha_composite(f, (x, H - 15 - f.height))
-    x += f.width + 30
-row.convert("RGB").resize((W * 3, H * 3), Image.NEAREST).save(out / "neben_dem_skelett.png")
+def main():
+    out = Path(sys.argv[1])
+    figs = [skeleton()]
+    for n, arg in enumerate(sys.argv[2:]):
+        path, height = arg.rsplit(":", 1)
+        f = small(cut(path), int(height))
+        f.save(out / f"figur{n + 1}.png")
+        figs.append(f)
+    H = max(f.height for f in figs) + 30
+    W = sum(f.width for f in figs) + 30 * (len(figs) + 1)
+    row = Image.new("RGBA", (W, H), (110, 110, 90, 255))
+    x = 30
+    for f in figs:
+        row.alpha_composite(f, (x, H - 15 - f.height))
+        x += f.width + 30
+    row.convert("RGB").resize((W * 3, H * 3), Image.NEAREST).save(out / "neben_dem_skelett.png")
+
+
+if __name__ == "__main__":
+    main()

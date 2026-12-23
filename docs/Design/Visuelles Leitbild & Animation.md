@@ -309,7 +309,7 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 **Gewählt (Nutzer 23.12.):** Skelett-Krieger B, Späher B und Wache A, abgelegt in `FirstGame_ArtPack/skelette_2026-12/`.
 
 **Offen:**
-- Ob die Bild-KI dieselbe Figur in 8 Richtungen und in Bewegung gleich hält, ist noch nicht geprüft.
+- Der Skelett-Krieger ist in 8 Richtungen und allen Bewegungen nachgemalt (alte Bilder als Haltung); das Urteil des Nutzers steht aus. Für ganz neue Figuren ohne alte Bilder fehlt noch der Weg zu den Haltungen.
 - Zwillingshexen, Wächter, Hydra und die gemalten Bosse: wann sie nach dem Standard neu gemalt werden. Der Sumpfbehemoth bleibt vorerst, wie er ist (Nutzer 23.12.).
 
 ## 5. Animationsqualität: Anforderungen (Soll)

@@ -35,6 +35,6 @@ Godot-Logik 1932 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt an
 
 ## Offen: Entscheidungen nur des Nutzers
 - **Geschichte:** anhören und abnehmen (Klopfen, Glocke, Sätze, Enden). Kleine Änderungen an Bossfiguren (erst als Bild) und die großen Teile (Köpfe des Chors, zweite Gestalt des Königs, Welten 5 bis 9, zwei versteckte Bosse) sind nicht beauftragt.
-- **Figurenstandard seit 23.12.:** Tafel der [[Bild-KI]] ([[Visuelles Leitbild & Animation]] 4.7). Neue Skelette gewählt (Krieger B, Späher B, Wache A, `FirstGame_ArtPack/skelette_2026-12/`); als Nächstes Probe: 8 Richtungen und Bewegungen, dann Einbau. Kein Codex.
+- **Figurenstandard seit 23.12.:** Tafel der [[Bild-KI]] ([[Visuelles Leitbild & Animation]] 4.7). Neue Skelette gewählt (Krieger B, Späher B, Wache A, `FirstGame_ArtPack/skelette_2026-12/`); Krieger in allen Richtungen und Bewegungen nachgemalt, Urteil offen; dann Einbau, Späher und Wache. Kein Codex.
 - Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen. Die neuen Boss- und Wächterfiguren sind 3D-Render und widersprechen der 2D-Regel.
 - Samurai und Pavian: nach dem neuen Standard neu malen (Nutzer 23.12.).
