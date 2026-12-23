@@ -7,6 +7,9 @@ updated: 2026-12-23
 ### 23.12.2026 · Claude · 16 Wesen als 2D-Figuren
 Beschworene Wesen und Begleiter erscheinen als Figuren statt als Lichtkörper (Nutzer: erste Vorschläge so einbauen). `tests/tools/godot/creatures2d/`, `godot/assets/figures/creatures.*`, `fx_bodies.gd`, `fx_abilities.gd`; `wesen.*` und sein Import entfernt. Dazu R23/R24: Meteor, Finsternis, Lebensbalken, Geschosse der Arkanistin.
 
+### 23.12.2026 · Claude · Lokale Bild-KI eingerichtet
+Auf Wunsch des Nutzers ComfyUI mit FLUX.2 klein 4B in `C:\BildKI` (außerhalb des Repos); drei Testfiguren mit den Skeletten als Vorlage, Urteil offen. Nichts im Spiel geändert.
+
 ### 23.12.2026 · Claude · Samurai-Stilprobe beendet, Arcade gelöscht
 Einstellung „Samurai-Stil“ ausgebaut (`settings.gd`, `ui.gd`, `world_view.gd`, `settings_tests.gd`, `import_assets.py`, `art_paths.py`), Arcade samt Quellen gelöscht, Diorama nur noch im ArtPack.
 

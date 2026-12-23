@@ -5,6 +5,7 @@ updated: 2026-12-23
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
 - **2026-12-23 · 16 beschworene Wesen und Begleiter als 2D-Figuren, einmalige Ausnahme (Nutzer):** Die erste Vorschlagsrunde (von Claude flach gezeichnet, Licht und Gelenke wirken plastisch) kommt so ins Spiel. Ausnahme zur Machart aus [[Visuelles Leitbild & Animation]] 4.7 nur für diese 16; alle anderen Figuren bleiben 2D nach der Grundregel. Je Figur ein Bild nach links (gespiegelt nach rechts) mit vier Bewegungsbildern statt 8 Richtungen.
+- **2026-12-23 · Lokale Bild-KI für Figuren (Nutzer):** ComfyUI mit FLUX.2 klein 4B (Apache 2.0, gewerblich frei) in `C:\BildKI`, kostenlos und lokal; Werkzeuge vorerst in `C:\BildKI\skripte`, ins Repo erst nach seinem Urteil.
 - **2026-12-23 · Kein Codex für Figuren (Nutzer):** Claude zeichnet die Figuren selbst, flach in 2D (keine 3D-Modelle). Nicht wieder vorschlagen.
 - **2026-12-23 · Samurai-Stilprobe beendet (Nutzer):** Arcade endgültig gelöscht; Diorama bleibt im ArtPack, wird aber nicht eingesetzt (Claudes Lesart: auch die Kopien im Spiel und die Einstellung „Samurai-Stil“ sind raus). Ersetzt K84.
 - **2026-12-23 · 2D nur für Figuren; Samurai und Pavian neu (Nutzer):** Welt und Fähigkeiten bleiben 3D. Samurai und Laubpavian werden nach den neuen Gegnern neu gemalt; das ersetzt Claudes R19-Wahl „Heute bleibt“.
