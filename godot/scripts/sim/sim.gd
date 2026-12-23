@@ -17,6 +17,20 @@ var level := {}                   # the campaign level of the run (Campaign.leve
 var level_index := Campaign.DEFAULT
 var level_hp := 1.0               # its multipliers of life and damage (level_definitions hp_mult, damage_mult)
 var level_dmg := 1.0
+## The upper end of the campaign's factors is eased (measured 23.12.2026 with whole runs: up to level 6 the horde
+## presses like on level 1 once she brings talents and equipment, on level 9 it did not): above the knee only a part of
+## the growth counts. Rule tests (AbilityData.bare) keep the numbers of the template.
+const HP_KNEE := 4.0              # of life: 4.2 -> 4.1, 5.5 -> 4.7, 7.2 -> 5.4, 9.5 -> 6.2
+const HP_SLOPE := 0.5             # the exponent above the knee
+const ELITE_KNEE := 3.0           # elites once more on top, they stood twice as long there: 4.1 -> 3.5, 6.2 -> 4.3
+const DMG_KNEE := 1.8             # of damage: 1.95 -> 1.88, 2.2 -> 2.0, 2.5 -> 2.15, 2.85 -> 2.33
+const DMG_SLOPE := 0.5            # the part of the growth above the knee
+
+static func eased_life(value: float, knee: float) -> float:
+	return value if AbilityData.bare or value <= knee else knee * pow(value / knee, HP_SLOPE)
+
+static func eased_damage(value: float) -> float:
+	return value if AbilityData.bare or value <= DMG_KNEE else DMG_KNEE + (value - DMG_KNEE) * DMG_SLOPE
 var level_xp := 1.0               # experience factor of the account in this level (campaign_config xp)
 var map: WorldMap
 var nav: Nav
@@ -82,8 +96,8 @@ var prof = null                   # measurements: set to {} and every part of a 
 func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	level = Campaign.level(level_number)
 	level_index = level["index"]
-	level_hp = level["hp"]
-	level_dmg = level["dmg"]
+	level_hp = eased_life(level["hp"], HP_KNEE)
+	level_dmg = eased_damage(level["dmg"])
 	level_xp = level["xp"]
 	hp_mult = level_hp
 	dmg_mult = level_dmg

@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 5: Level 4 bis 9
+Oberes Ende der Levelfaktoren gedämpft (`godot/scripts/sim/sim.gd`, `horde.gd`), gemessen mit `balance.py runs --gear` und `talents -1`. Godot-Tests 1841 PASS.
+
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 4: Behemoth in Bildschirmauflösung, Treffer-Blitz
 `tests/tools/godot/figures3d/behemoth.py` (neu), `guardian.py` (Renderteil gemeinsam), `import_assets.py`, `godot/scripts/view/boss_view.gd` (Treffer-Blitz aller Bosse 0,3→0,1 und 0,45→0,16; Lichtdeckel Behemoth), `godot/assets/figures/behemoth.*`.
 

@@ -351,7 +351,7 @@ func make_elite(sim, i: int, n: int, traits = null, announce: bool = true) -> vo
 			tr.append(ELITE_TRAITS[(n + 2) % 5])
 	var E := {"ability": "leap" if n % 2 == 0 else "toxic", "traits": tr, "bp_n": n, "bp_t": 2.5, "timer": LEAP_COOLDOWN * 0.5, "leap": null,
 		"shield": 0.0, "shield_max": 0.0, "call_t": CALL_EVERY * 0.5, "called": 0, "frost_t": FROST_EVERY, "n": n}
-	max_hp[i] = elite_life(sim.time, sim.level_hp) / (1.0 + SHIELD_SHARE if tr.has("shield") else 1.0)
+	max_hp[i] = elite_life(sim.time, Sim.eased_life(sim.level_hp, Sim.ELITE_KNEE)) / (1.0 + SHIELD_SHARE if tr.has("shield") else 1.0)
 	hp[i] = max_hp[i]
 	hp_trail[i] = hp[i]
 	if tr.has("fast"):

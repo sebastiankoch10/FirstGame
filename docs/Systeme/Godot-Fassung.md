@@ -107,6 +107,7 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` ne
 ## Balancing der Godot-Fassung (22.12.2026)
 - Zahlen der Vorlage mal Faktor je Fähigkeit und Rang: `tests/tools/godot/ability_tune.json` (Ränge 1, 5, 6, 9; `build_abilities.py` schreibt neun Werte als `tune` in die Daten, Grundformen ohne Element mit `NEUTRAL_POWER`). Regelprüfungen rechnen ohne (`AbilityData.bare`, gilt auch für Bossleben, Testheldin und Eliten).
 - Messen: `python tests/tools/godot/balance.py measure NAME --pot` (jede Fähigkeit allein), `report`, `tune NAME --goal t0 --pot t0 --write`, `runs NAME` (ganze Bot-Läufe), mit `--snap` aus einer eingefrorenen Kopie. Ergebnisse unter `%LOCALAPPDATA%\FirstGame-Tests\godot\balance\`. Bosskämpfe: `bench.gd mode=boss jobs=boss:stufe:level:build`.
+- Späte Level (23.12.): oberes Ende der Levelfaktoren gedämpft (`Sim.eased_life`, `eased_damage`, `ELITE_KNEE`). Messen mit Fortschritt: `balance.py runs NAME --levels 0,2,5,6,8 --talents -1 --gear`.
 - Bosse: `Bosses.LIFE_K` je Boss und Stufe, `LEVEL_LIFE`, Vernichtungsangriff nach 300/330/360 s. Eliten: `Horde.ELITE_DPS_K`.
 - Heilung: `form_heilung.gd` (301, 750–756).
 
