@@ -104,6 +104,15 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` ne
 ## Zusatzangriffe der Bosse (K83)
 `sim/bosses/boss_onslaught.gd`, aufgerufen aus `bosses.gd` `_flow` für Hauptbosse (nicht bei `AbilityData.bare`). Arten `ons_blast`, `ons_zone`, `ons_lane`; Bild in `view/boss_view.gd` (`_watch`) und `fx/fx.gd` (`_onslaught`).
 
+## Nachträge vom 23.12.2026
+
+- **Gamepad** (`ui/pad_input.gd`): Lauf, Titel und alle Fenster; in Menüs bewegt der Stick einen Zeiger. Nicht mit echtem Pad geprüft.
+- **Bosse:** Drache, Behemoth und Hexen holen bei Abstand auf; der Vernichtungsangriff des Drachen hat Flammenringe, seine Void-Salven vorgezeichnete Bahnen; die Minibosse unterscheiden sich durch Aufsätze (`view/boss_view.gd` `_regalia`).
+- **Effekte:** dauerhafte Gestalten um die Heldin (`fx_abilities.gd` `_worn`), Stücke des Elements auf Bodenfeldern (`fx_bodies.gd` `_litter`), Heilquelle und Lichtsamen (`_heal_things`). `fx_kit.ring()` zeichnet keine Linie, sondern eine weiche Front. Licht und Leuchtkerne direkt über Heldin (0,6) und Bossen (0,65) sind gedämpft (`fx_kit.calm`), fliegende Stücke folgen der Effektqualität.
+- **Welt und Funde:** warmes Licht und gedämpfter Boden in den dachlosen Räumen der Burg (`stage_builder.gd`); Heiltrank, Bombe, Magnet und Truhe als Körper (`world_view.gd`).
+- **Aufnahmehilfen** (`main.gd`): `rx=…`, `rage=1` (Vernichtungsangriff sofort), `finds=1` (Fundstücke um die Heldin). `tests/bench.gd` `node=<id>` lernt einen einzelnen Talentknoten.
+- **Messung der Talentknoten** (Waffe allein, ein Saatwert): Streuung etwa ±12 %; die Schlüsselknoten verhalten sich wie beschrieben (`x_devotion` Waffe −47 %, `x_fury` +8 % bei 97 statt voller Leben); Werte unverändert.
+
 ## Balancing der Godot-Fassung (22.12.2026)
 - Zahlen der Vorlage mal Faktor je Fähigkeit und Rang: `tests/tools/godot/ability_tune.json` (Ränge 1, 5, 6, 9; `build_abilities.py` schreibt neun Werte als `tune` in die Daten, Grundformen ohne Element mit `NEUTRAL_POWER`). Regelprüfungen rechnen ohne (`AbilityData.bare`, gilt auch für Bossleben, Testheldin und Eliten).
 - Messen: `python tests/tools/godot/balance.py measure NAME --pot` (jede Fähigkeit allein), `report`, `tune NAME --goal t0 --pot t0 --write`, `runs NAME` (ganze Bot-Läufe), mit `--snap` aus einer eingefrorenen Kopie. Ergebnisse unter `%LOCALAPPDATA%\FirstGame-Tests\godot\balance\`. Bosskämpfe: `bench.gd mode=boss jobs=boss:stufe:level:build`.
