@@ -9,9 +9,9 @@ extends Control
 ## rests meanwhile. Every change goes through Talents (whole or nothing).
 
 const W := 1920.0
-const MAP := Rect2(410, 124, 1100, 896)
-const LEFT := Rect2(30, 124, 360, 946)
-const RIGHT := Rect2(1530, 124, 360, 946)
+const MAP := Rect2(426, 124, 1068, 896)
+const LEFT := Rect2(48, 124, 360, 946)
+const RIGHT := Rect2(1512, 124, 360, 946)
 const BAR_Y := 1030.0
 const ZOOM_MIN := 0.28
 const ZOOM_MAX := 1.4
