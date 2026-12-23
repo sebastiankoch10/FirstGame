@@ -129,6 +129,7 @@ NOT_PORTED = {
 
 # differences that are meant: (config, key path): reason
 KNOWN = {}
+KNOWN_TABLE = {"Mage.max_hp": "Arkanistin 85 Leben statt 70 (Godot-Balancing 23.12.2026)"}
 
 # configs a tool of the Godot version writes into its data: config -> (file in godot/data, path in it)
 DATA = {"fmc_config": ("abilities.json", "choices.cfg")}
@@ -504,6 +505,42 @@ def tables(G):
             a = old.get(kind, {}).get(k)
             rows.append((f"dragon.{kind}.{k}", float(a) if a else None, ("literal", f"sim/bosses/boss_dragon.gd:{kind}", float(v))))
     out.append(("Angriffe des Drachen", "scripts/dragon_encounter/dragon_encounter.gml", rows))
+    # the minibosses (boss_definitions, boss_mini_config): shot, strike, throw, size
+    t = gml("scripts/boss_combat/boss_combat.gml")
+    sizes = re.findall(r"\{radius:(\d+),height:(\d+)\}", t)
+    rows = []
+    for d in defs:
+        f = files.get(d.get("id"))
+        if not f or not str(d.get("id")).startswith("mini_"):
+            continue
+        body = TEXTS.get("sim/bosses/" + f, "")
+        want = {k: d.get(k) for k in ("bullet", "strike", "lob")}
+        want["radius"], want["height"] = (float(x) for x in sizes[int(d.get("tier"))])
+        for k, a in want.items():
+            mm = re.search(r"^\t%s = ([\d.]+)" % k, body, re.M)
+            rows.append((f"{d['id']}.{k}", a, ("literal", f"sim/bosses/{f}:{k}", float(mm.group(1)) if mm else None)))
+    out.append(("Minibosse", "scripts/boss_combat/boss_combat.gml", rows))
+    # the five court bosses (court_def): warning and time of each of the nine moves, the order of each phase
+    t = gml("scripts/boss_court/boss_court.gml")
+    rows = []
+    for part in re.split(r'court_def\("', t[t.find("function court_roster"):t.find("return roster")])[1:]:
+        boss = part[:part.find('"')]
+        body = TEXTS.get(f"sim/bosses/boss_{boss}.gd", "")
+        move = r'\["(\w+)",\s*"[^"]*",\s*([\d.]+),\s*([\d.]+),\s*"(\w+)"'
+        new = {m.group(1): m.groups()[1:] for m in re.finditer(move, body)}
+        for m in re.finditer(move, part):
+            key, warn, active, basis = m.groups()
+            got = new.get(key, (None, None, None))
+            rows.append((f"{key}.warning", float(warn), ("literal", f"sim/bosses/boss_{boss}.gd", float(got[0]) if got[0] else None)))
+            rows.append((f"{key}.active", float(active), ("literal", f"sim/bosses/boss_{boss}.gd", float(got[1]) if got[1] else None)))
+            rows.append((f"{key}.basis_is_{basis}", 1.0, ("literal", f"sim/bosses/boss_{boss}.gd", 1.0 if got[2] == basis else 0.0)))
+        a = part.rfind("[[")
+        old = Reader(part, a).value()
+        mm = re.search(r"^\torders = ", body, re.M)
+        got = Reader(body, mm.end()).value() if mm else []
+        for i, order in enumerate(old):
+            rows.append((f"{boss}.order{i + 1}", order, ("literal", f"sim/bosses/boss_{boss}.gd:orders", got[i] if i < len(got) else None)))
+    out.append(("Hofbosse: Zeiten und Folgen", "scripts/boss_court/boss_court.gml", rows))
     return out
 
 
@@ -595,10 +632,13 @@ def main():
                 elif same(a, v):
                     rows.append(("gleich", key, a, v, where))
                     totals["equal"] += 1
+                elif key in KNOWN_TABLE:
+                    rows.append(("gewollt", key, a, v, KNOWN_TABLE[key]))
+                    totals["known"] += 1
                 else:
                     rows.append(("ANDERS", key, a, v, where))
                     totals["different"] += 1
-            bad = sum(1 for r in rows if r[0] != "gleich")
+            bad = sum(1 for r in rows if r[0] not in ("gleich", "gewollt"))
             print(f"{'FAIL    ' if bad else 'PASS    '}{title} ({src}): {len(rows)} Zahlen, gleich {len(rows) - bad}, anders oder nicht gelesen {bad}")
             for r in rows:
                 if r[0] != "gleich" or every:

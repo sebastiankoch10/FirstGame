@@ -381,7 +381,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R8 | Fragen selbst entscheiden und umsetzen (Held und Waldläufer, Talentwerte gemessen, Archetypen der Waffe, Fusionssymbole, Titelbild, Fenstermodus, Elementwahl beim Fortsetzen, Tastenzeile, Talente im Boss-Test, Anfang eines neuen Kontos, Elite-Male, Wetter je Welt) | fertig 23.12. (Messung: Talentwerte bleiben, [[DECISIONS]]) |
 | R9 | Oberfläche und Welt, Kleinbefunde: Pause, Talentsuche, Buff-Rahmen, Warnfarbe, Trainingspuppe, Meldungen auf hellem Boden, Fundstücke als Bild, Schatten und Lagen der Welten, unbekannte Lichter in Tempel und Burg | fertig 23.12. außer: Talentfenster 20 px breiter als die anderen Reiter |
 | R10 | Kosten und Sichtbarkeit: Effektanteil in der Horde, Heldin im hellsten Einschlag, Licht der Hiebe an Bossen, Effektqualität auf alle Effekte | fertig 23.12. (Effektanteil weicht K83, [[DECISIONS]]) |
-| R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | teilweise: Drache verglichen; die anderen Bosse stehen im Code, nicht in Strukturen; Arkanistin-Tode mit dem Bot nicht geklärt |
+| R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | fertig 23.12. (siehe R14) |
 | R12 | Gesamtlauf der Godot-Tests, Filme aller geänderten Fähigkeiten und aller Bosse, Doku, Bericht | offen |
 
 **Nutzer 23.12. (morgens): alles, was als „bleibt offen“ gemeldet war, wird ausgearbeitet.** Reihenfolge:
@@ -389,7 +389,7 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | Nr. | Inhalt | Stand |
 |---|---|---|
 | R13 | Talentfenster auf die Breite der anderen Reiter; Restbefunde zum Aussehen je Boss ([[Bugs & Ideen]] „K81 Godot …“), dazu die Befunde des Bildprüfers vom 23.12. | fertig 23.12. (Abnahme offen) |
-| R14 | Zahlen aller Bosse gegen die Vorlage vergleichen (nicht nur Drache); Arkanistin: Ursache der Bot-Tode klären und beheben | offen |
+| R14 | Zahlen aller Bosse gegen die Vorlage vergleichen (nicht nur Drache); Arkanistin: Ursache der Bot-Tode klären und beheben | fertig 23.12.: alle Bosswerte gleich (eine gewollte Abweichung); die Bot-Tode lagen am Bot, er hält mit ihr jetzt Abstand |
 | R15 | Lebende Vorschau einer Elementversion im Talentfenster | offen |
 | R16 | Eigene Figuren für die drei Minibosse | offen |
 | R17 | Neue Gegner für die späten Levels (ersetzt die Entscheidung „die Horde bleibt bei drei“) | offen |

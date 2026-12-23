@@ -17,6 +17,8 @@ var ENTRY: Array = []             # [x, y] metres, from the gate the start is ne
 var loop_m: Array = []
 const STAY := 50                  # steps she holds each place and fights
 const TRIP_EVERY := 5             # every n-th place she leaves the hall through the nearest gate and comes back
+const KITE_R := 110.0             # the arcanist fights from a distance: she backs off from whoever comes this near
+const KITE_PULL := 0.6            # share of the way to her next place in that step back (so no wall holds her)
 
 var leg := 0
 var hold := 0
@@ -132,6 +134,19 @@ func input(sim: Sim) -> Dictionary:
 			out["mx"] = float(p["x"]) - hero.x
 			out["my"] = float(p["y"]) - hero.y
 			return out
+	if sim.hero.klass == "mage":
+		var back := _away(sim)
+		if back != Vector2.ZERO:
+			var g := _goal(sim)
+			if sim.gen_on:
+				g = _toward(sim, g)
+			var pull := Vector2(g.x - hero.x, g.y - hero.y).normalized()
+			var dir := (back + pull * KITE_PULL).normalized()
+			if U.pdist(hero.x, hero.y, _goal(sim).x, _goal(sim).y) < 40.0:
+				_next()
+			out["mx"] = dir.x
+			out["my"] = dir.y
+			return out
 	if hold > 0:
 		hold -= 1
 		return out
@@ -219,6 +234,15 @@ func _toward(sim: Sim, goal: Vector2) -> Vector2:
 		at = best
 	@warning_ignore("integer_division")
 	return Vector2((at % cols + 0.5) * Nav.CELL, (at / cols + 0.5) * Nav.CELL + 6.0)
+
+## The direction away from the enemies near her (the nearer one counts more); zero when nobody is near.
+func _away(sim: Sim) -> Vector2:
+	var H := sim.horde
+	var sum := Vector2.ZERO
+	for i in H.in_radius(sim.hero.x, sim.hero.y, KITE_R):
+		var v := Vector2(sim.hero.x - H.x[i], sim.hero.y - H.y[i])
+		sum += v / maxf(100.0, v.length_squared())
+	return sum.normalized()
 
 ## A charge waits: [place, element] for the first ability that has no element yet, else nothing (she keeps it).
 func _link(sim: Sim) -> Array:
