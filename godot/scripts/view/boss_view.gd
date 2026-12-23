@@ -751,9 +751,11 @@ func _brood(i: int) -> void:
 	var a := 0.3 if hy > -4.0 and hy < 46.0 and absf(x - sim.hero.x) < 30.0 else 1.0
 	blobs.flat(U.to3(x, y, gh + 1.0), 30.0 / U.UNITS_PER_M, 13.0 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.75))
 	var lean := clampf(U.ldx(0.25, H.facing[i]), -0.25, 0.25)
+	# a dark rim behind it and eyes of warm light: in the green of the poison ring it would sink without them
+	dust.up(U.to3(x, y - 3.0, gh + (hop - 3.0) * U.K_UP), 46.0 / U.UNITS_PER_M / squash, 36.0 * squash * U.K_UP / U.UNITS_PER_M, Color(0.015, 0.01, 0.02, 0.9 * a), lean, s, 0.12)
 	dust.up(U.to3(x, y, gh + hop * U.K_UP), 36.0 / U.UNITS_PER_M / squash, 27.0 * squash * U.K_UP / U.UNITS_PER_M, Color(body.r, body.g, body.b, 0.97 * a), lean, s, 0.12)
 	dust.up(U.to3(x - U.ldx(4.0, H.facing[i]), y - 2.0, gh + (hop + 9.0) * U.K_UP), 22.0 / U.UNITS_PER_M, 15.0 * U.K_UP / U.UNITS_PER_M, Color(back.r, back.g, back.b, 0.9 * a), lean, s + 0.3, 0.12)
-	var eye: Color = (R[0] as Color) * 1.8 * a
+	var eye: Color = Color(1.0, 0.62, 0.14) * 2.4
 	var side := U.ldx(1.0, H.facing[i])
 	for e: float in [-1.0, 1.0]:
 		var ex := x + side * 6.0 + e * 4.5
