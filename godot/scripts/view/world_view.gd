@@ -245,7 +245,7 @@ func _orb_multimesh(cap: int, rim: float) -> MultiMesh:
 	mat.shader = ORB
 	mat.set_shader_parameter("rim", rim)
 	if rim > 0.5:                                # K83: a hostile orb keeps its colour, no white-hot middle
-		mat.set_shader_parameter("hot", 0.55)
+		mat.set_shader_parameter("hot", 0.3)
 	mat.render_priority = 1
 	var quad := QuadMesh.new()
 	quad.material = mat

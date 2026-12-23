@@ -121,6 +121,19 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		root.add_child(o)
 		lights.append(o)
 	flames(root, data["lights"])
+	# the rooms without a roof of the castle: a warm glow of hearth and lanterns (inner_col of the template)
+	if world == "nebelgrat":
+		for r in data.get("rooms", []):
+			var hearth := OmniLight3D.new()
+			hearth.position = from_m([(float(r[0]) + float(r[2])) * 0.5, (float(r[1]) + float(r[3])) * 0.5, 2.2])
+			hearth.light_color = Color(1.0, 0.64, 0.32)
+			hearth.light_energy = 0.9
+			hearth.omni_range = maxf(float(r[2]) - float(r[0]), float(r[3]) - float(r[1])) * 0.75
+			hearth.shadow_enabled = false
+			hearth.distance_fade_enabled = true
+			hearth.distance_fade_begin = LIGHT_FADE_FROM
+			hearth.distance_fade_length = LIGHT_FADE_LEN
+			root.add_child(hearth)
 	return {"lights": lights, "groups": drawn, "gates": gates}
 
 ## The fire of the bowls and candles: upright tongues (the matter of boss_flame.gdshader) at their light's marker.
