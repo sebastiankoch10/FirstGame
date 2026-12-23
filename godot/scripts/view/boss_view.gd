@@ -1190,8 +1190,9 @@ func _meteor(z: Dictionary, el: int, heat: float) -> void:
 		if z["shape"] == "board":
 			return                             # the cells of a board flare up without a rock each
 		var q := 1.0 - (warn - age) / FALL
-		var head: Color = (R[0] as Color) * 3.2
-		var tail: Color = (R[1] as Color) * 2.0
+		# a burning rock in the colour of its element: never a white ball (K83 B3)
+		var head: Color = (R[2] as Color) * 1.25
+		var tail: Color = (R[3] as Color) * 1.6
 		for k in 6:
 			var qq := maxf(0.0, q - k * 0.05)
 			var hh := pow(1.0 - qq, 1.6) * FALL_H
@@ -1199,7 +1200,11 @@ func _meteor(z: Dictionary, el: int, heat: float) -> void:
 			var py := y - (1.0 - qq) * 120.0
 			var p := U.fig3(px, py, hh) + Vector3(0, world.ground_m(x, y), 0)
 			if k == 0:
-				orbs.up(p, 1.3, 1.3, Color(head.r, head.g, head.b, 1.0))
+				orbs.up(p, 1.0, 1.0, Color(head.r, head.g, head.b, 0.85))
+				for n in 3:                                       # tongues that lick back up its way
+					var s := _h(float(z["id"]) + 3.0, n)
+					fire.up(p + Vector3(-0.16 - 0.1 * n, 0.05, 0), 0.42 - 0.08 * n, 1.2 - 0.2 * n, Color(head.r, head.g, head.b, 0.8), -0.75 - 0.15 * s, s, 1.0)
+				crystals.up(p - Vector3(0, 0.3, 0), 0.42, 0.66, _tongue_col(R, 1.0, 0.3), -0.6, _h(float(z["id"]), 9), 0.0)
 			else:
 				orbs.up(p, 1.0 - k * 0.13, 1.0 - k * 0.13, Color(tail.r, tail.g, tail.b, 0.55 - k * 0.07))
 
