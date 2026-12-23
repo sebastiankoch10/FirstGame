@@ -486,6 +486,24 @@ def tables(G):
             v = float(mm.group(1)) if mm else dflt.get(gd)
             rows.append((f"{d['id']}.{gm}", d.get(gm), ("literal", f"sim/bosses/{f}:{gd}", v)))
     out.append(("Bosse", "scripts/boss_combat/boss_combat.gml", rows))
+    # the single attacks of the dragon (dragon_encounter_config): warning, time, damage, reach, span, width
+    t = gml("scripts/dragon_encounter/dragon_encounter.gml")
+    body = TEXTS.get("sim/bosses/boss_dragon.gd", "")
+
+    def attacks(text, pattern):
+        found = {}
+        for m in re.finditer(pattern, text, re.S):
+            found[m.group(1)] = dict(re.findall(r'"?\b(warning|active|damage|radius|span|width)"?\s*:\s*([\d.]+)', m.group(2)))
+        return found
+
+    old = attacks(t[t.find("function dragon_encounter_config"):t.find("function dragon_encounter_begin")], r'case "(\w+)":return \{(.*?)\};')
+    new = attacks(body[body.find("static func config"):body.find("func ", body.find("static func config") + 20)], r'"(\w+)":\s*return \{(.*?)\}')
+    rows = []
+    for kind, vals in new.items():
+        for k, v in vals.items():
+            a = old.get(kind, {}).get(k)
+            rows.append((f"dragon.{kind}.{k}", float(a) if a else None, ("literal", f"sim/bosses/boss_dragon.gd:{kind}", float(v))))
+    out.append(("Angriffe des Drachen", "scripts/dragon_encounter/dragon_encounter.gml", rows))
     return out
 
 
