@@ -344,13 +344,15 @@ func _draw() -> void:
 	var H := sim.horde
 	var hero := sim.hero
 	var view := U.view_rect(hero.x, hero.y, -40.0)
-	# life bars: struck enemies, and every elite with its shield and traits
+	# life bars: struck enemies, and every elite with its shield and traits. Straight over the feet, as high as a point
+	# at that height shows in the middle of the picture: U.fig3 leans tall ones up and, at the sides, outward
+	var bar_rise := (_screen(hero.x, hero.y, 0.0).y - _screen(hero.x, hero.y, 100.0).y) / 100.0
 	for i in H.count:
 		var elite := H.flags[i] & Horde.F_ELITE != 0
 		if H.hp[i] <= 0.0 or (not elite and H.hp_trail[i] >= H.max_hp[i]) or not view.has_point(Vector2(H.x[i], H.y[i])) or H.flags[i] & Horde.F_BOSS != 0:
 			continue                                     # a boss has its bar in the HUD
 		var top := maxf(45.0, 40.0 * H.scale[i] * Horde.BASE_TOP[H.kind[i]] + 6.0) + H.lift[i]
-		var p := _screen(H.x[i], H.y[i], top)
+		var p := _screen(H.x[i], H.y[i], 0.0) - Vector2(0.0, top * bar_rise)
 		if H.kind[i] == Horde.K_GUARDIAN:              # that tall, U.fig3 leans up and out: by its art pixels instead
 			p = _art(H.x[i], H.y[i], GUARD_TOP + H.lift[i])
 		var w := 116.0 if elite else 34.0
