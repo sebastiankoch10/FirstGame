@@ -9,6 +9,7 @@ extends RefCounted
 ## hot core, most of it on the ground, a short peak, the world answers, less when much happens at once. Own effects
 ## draw no ring lines; bent air only shows on the big step of an ability (rank 6 and up).
 
+const LUNTE := 630
 const EL_NAMES := ["fire", "ice", "bolt", "wind", "earth", "light", "dark"]
 const SHOT_H := 18.0              # height of a shot over its ground point (art pixels)
 const CHEST_H := 22.0
@@ -252,6 +253,8 @@ func handle(e: Dictionary) -> bool:
 		"ab_cast":
 			fx.audio.play("f_" + String(e["form"]), 0.8)
 			fx.audio.play(S["cast"], 0.7)
+			if int(e.get("id", 0)) == LUNTE:
+				fx.audio.play("x_fuse", 0.9)
 			if on:
 				var p := U.fig3(e["x"], e["y"] + 10.0, SHOT_H)
 				fx.glow(p, S["hot"], 5.0, 0.2, 0.6, 0.08)
@@ -265,7 +268,10 @@ func handle(e: Dictionary) -> bool:
 				fx.glow(p, S["hot"], 6.0, 0.25, 0.7, 0.07)
 		"ab_burst":
 			fx.audio.play(S["big"], 1.0)
-			fx.rig.add_trauma(0.42 if e["big"] else 0.3)
+			if int(e.get("id", 0)) == LUNTE:     # a salvo along the fuse: each a smaller boss impact
+				fx._onslaught({"shape": "circle", "x": e["x"], "y": e["y"], "r": float(e["radius"]) * 1.3})
+			else:
+				fx.rig.add_trauma(0.42 if e["big"] else 0.3)
 			if on:
 				_burst(e, S)
 		"ab_chain":
@@ -1570,7 +1576,7 @@ func _moth(dt: float) -> void:
 	var air := el == 0 or el == 5
 	var bob := (sin(t * 7.0) * 2.0 + sin(t * 3.1) * 1.5) if air and not sitting else 0.0
 	var lift: float = f.hz + bob
-	if fig != "" and seen:
+	if fig != "" and seen and el != 0 and el != 1 and el != 6:     # those are bodies (FxBodies.companion)
 		var cells: Array = creatures.sheet(fig)
 		var rate := (5.0 if sitting else 11.0) if air else (9.0 if f.moving else 2.0)
 		var frame_i := int(cells[0]) + int(t * rate) % int(cells[1])
@@ -1585,7 +1591,7 @@ func _moth(dt: float) -> void:
 	moth_light.position = body + Vector3(0, 0.1, 0)
 	moth_light.light_energy = (2.3 if sitting else 1.5) * flick
 	moth_light.omni_range = 3.6 if sitting else 2.4
-	moth_glow.visible = on and el != 2 and el != 3 and el != 5       # those three are bodies
+	moth_glow.visible = false        # K83: no ball of light on the creature; its light on the ground stays
 	moth_glow.position = body
 	var gs := (0.3 if sitting else 0.2) * flick
 	moth_glow.scale = Vector3(gs, gs, gs)

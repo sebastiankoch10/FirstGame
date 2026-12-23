@@ -290,6 +290,14 @@ func _make(name: String) -> Mesh:
 			for i in 7:
 				var a := i * 2.4
 				_lump(Vector3(cos(a) * 0.36, sin(i * 1.7) * 0.3, sin(a) * 0.36), Vector3(0.17, 0.13, 0.15), 0.3, 0.58, 20 + i, 4, 6)
+		"emberworld":          # the Feuerball: a dark crust, broken open in glowing places
+			_lump(Vector3.ZERO, Vector3(0.46, 0.44, 0.46), 0.07, 0.12, 31, 7, 10)
+			for i in 22:       # the seams and pools of embers, spread evenly over the ball
+				var y := 1.0 - (i + 0.5) / 11.0
+				var a := i * 2.39996
+				var at := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
+				var size := 0.07 + 0.06 * absf(sin(i * 1.9))
+				_lump(at * 0.425, Vector3(size, size * 0.8, size), 0.35, 0.5 + 0.5 * (i % 2), 40 + i, 3, 6, 0.55 if i % 2 else 0.25)
 		"millstone":           # a wheel of stone: thick rim of blocks, hub and spokes; it rolls along +X, axle along z
 			for i in 10:
 				var a := TAU * i / 10
@@ -399,6 +407,32 @@ func _make(name: String) -> Mesh:
 			for i in 7:
 				var a := i * 2.4
 				_lump(Vector3(cos(a) * 0.24 - 0.08, 0.5, sin(a) * 0.26), Vector3(0.05, 0.035, 0.05), 0.0, 0.66, 57 + i, 3, 5)
+		"moth_body":           # a furry body with two feelers; it flies along +X
+			_lump(Vector3(-0.08, 0, 0), Vector3(0.2, 0.09, 0.09), 0.2, 0.3, 81, 5, 8)
+			_lump(Vector3(0.14, 0.01, 0), Vector3(0.09, 0.08, 0.09), 0.2, 0.75, 82, 4, 7)
+			for s in [-1.0, 1.0]:
+				_limb(Vector3(0.2, 0.05, 0.03 * s), Vector3(0.46, 0.1, 0.19 * s), 0.014, 0.01, 0.85)
+		"moth_wing":           # the right wings, broad and rounded, along +z, with a burning eye spot
+			_plate([Vector2(0.12, 0.0), Vector2(0.3, 0.26), Vector2(0.28, 0.52), Vector2(0.1, 0.56), Vector2(-0.04, 0.36), Vector2(-0.06, 0.0)], 0.014, 0.85, 0.45)
+			_plate([Vector2(-0.06, 0.0), Vector2(-0.08, 0.3), Vector2(-0.24, 0.42), Vector2(-0.38, 0.3), Vector2(-0.3, 0.08), Vector2(-0.18, 0.0)], 0.012, 0.6, 0.3)
+			_lump(Vector3(0.14, 0.012, 0.36), Vector3(0.07, 0.02, 0.07), 0.0, 1.0, 83, 3, 8, 0.6)
+		"eye":                 # an almond of gold round the white, the dark iris with its spark; it lies in x-z
+			_plate([Vector2(-0.62, 0.0), Vector2(-0.3, 0.27), Vector2(0.0, 0.34), Vector2(0.3, 0.27), Vector2(0.62, 0.0),
+				Vector2(0.3, -0.27), Vector2(0.0, -0.34), Vector2(-0.3, -0.27)], 0.04, 0.5, 0.45)
+			_lump(Vector3(0, 0.02, 0), Vector3(0.36, 0.08, 0.21), 0.0, 0.98, 75, 4, 10)
+			_lump(Vector3(0, 0.09, 0), Vector3(0.15, 0.05, 0.15), 0.0, 0.5, 76, 4, 8)
+			_lump(Vector3(0, 0.13, 0), Vector3(0.075, 0.04, 0.075), 0.0, 0.0, 77, 3, 8)
+			_lump(Vector3(-0.04, 0.17, -0.04), Vector3(0.025, 0.02, 0.025), 0.0, 1.0, 78, 3, 5, 0.6)
+			for i in 5:
+				var a := PI * (0.2 + i * 0.15)
+				_cone(Vector3(cos(a) * 0.45, 0, -sin(a) * 0.3), Vector3(cos(a) * 0.68, 0, -sin(a) * 0.54), 0.035, 0.45, 4)
+		"swallow":             # seen from above: long swept wings and the forked tail; it flies along +X
+			_lump(Vector3(0.02, 0, 0), Vector3(0.24, 0.08, 0.08), 0.0, 0.3, 67, 4, 7)
+			_lump(Vector3(0.24, 0.02, 0), Vector3(0.09, 0.07, 0.07), 0.0, 0.2, 68, 3, 6)
+			_cone(Vector3(0.3, 0.02, 0), Vector3(0.4, 0.0, 0), 0.035, 0.95, 4, 0.2)
+			for s in [-1.0, 1.0]:
+				_plate([Vector2(0.14, 0.05 * s), Vector2(0.03, 0.3 * s), Vector2(-0.34, 0.66 * s), Vector2(-0.13, 0.28 * s), Vector2(-0.1, 0.06 * s)], 0.02, 0.85, 0.3)
+				_plate([Vector2(-0.16, 0.01 * s), Vector2(-0.6, 0.2 * s), Vector2(-0.3, 0.02 * s)], 0.01, 0.6, 0.2)
 		"bird_body":
 			_lump(Vector3(0, 0, 0), Vector3(0.28, 0.12, 0.13), 0.04, 0.45, 61, 4, 8)
 			_lump(Vector3(0.27, 0.06, 0), Vector3(0.11, 0.095, 0.095), 0.0, 0.62, 62, 4, 7)
@@ -535,6 +569,19 @@ func _build_node(name: String) -> Node3D:
 			var l := part("bird_wing")
 			l.name = "wl"
 			l.position = Vector3(0.02, 0.04, -0.09)
+			l.scale = Vector3(1, 1, -1)
+			n.add_child(l)
+			return n
+		"moth":
+			var n := Node3D.new()
+			n.add_child(part("moth_body"))
+			var r := part("moth_wing")
+			r.name = "wr"
+			r.position = Vector3(0.02, 0.03, 0.05)
+			n.add_child(r)
+			var l := part("moth_wing")
+			l.name = "wl"
+			l.position = Vector3(0.02, 0.03, -0.05)
 			l.scale = Vector3(1, 1, -1)
 			n.add_child(l)
 			return n

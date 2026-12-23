@@ -43,6 +43,7 @@ const BLOB_SIZE := [0.55, 0.5, 0.72, 1.25]
 const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
 	Color(2.7, 1.15, 0.28), Color(0.75, 1.75, 2.7), Color(2.6, 2.2, 2.05), Color(1.6, 0.5, 1.15), Color(1.1, 0.8, 0.32), Color(1.15, 0.34, 0.12),
 	Color(1.7, 0.22, 0.42)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE
+const SHOT_LIGHT := 0.45   # K83: hostile orbs keep their colour and do not burn out
 const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
 const AREA_COL := {"frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
@@ -216,6 +217,8 @@ func _orb_multimesh(cap: int, rim: float) -> MultiMesh:
 	var mat := ShaderMaterial.new()
 	mat.shader = ORB
 	mat.set_shader_parameter("rim", rim)
+	if rim > 0.5:                                # K83: a hostile orb keeps its colour, no white-hot middle
+		mat.set_shader_parameter("hot", 0.55)
 	mat.render_priority = 1
 	var quad := QuadMesh.new()
 	quad.material = mat
@@ -766,7 +769,8 @@ func _shots() -> void:
 		var p := U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0)
 		var f: int = S.fam[i] % SHOT_COL.size()
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * float(SHOT_SIZE[f])), p))
-		mm.set_instance_color(i, SHOT_COL[f])
+		var c: Color = SHOT_COL[f]
+		mm.set_instance_color(i, Color(c.r * SHOT_LIGHT, c.g * SHOT_LIGHT, c.b * SHOT_LIGHT, c.a))
 	mm.visible_instance_count = n
 
 ## The light of a particle: the colour of its element, every fourth small one white (K67: every fourth point of a

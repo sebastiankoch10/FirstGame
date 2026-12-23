@@ -367,5 +367,9 @@
  "w_mage_hit": [
   "w_mage_hit_1.wav",
   "w_mage_hit_2.wav"
+ ],
+ "x_fuse": [
+  "x_fuse_1.wav",
+  "x_fuse_2.wav"
  ]
 }

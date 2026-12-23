@@ -144,6 +144,8 @@ SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fi
              # package 4: the Arkanistin's staff (fg_sfx mage_*: bolt, nova, hit)
              "w_mage_bolt", "w_mage_nova", "w_mage_hit"]
 
+GODOT_SLOTS = ["x_fuse"]
+
 # pieces of the K75 interface kit (sprites/spr_uk_*) and the ability icons the HUD shows; every frame becomes a PNG
 UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
               "charge": "spr_uk_charge", "globe": "spr_uk_globe", "heart": "spr_uk_heart", "divider": "spr_uk_divider",
@@ -638,6 +640,8 @@ def import_sfx():
                 shutil.copyfile(src, out / f"{slot}_{n}.wav")
                 files.append(f"{slot}_{n}.wav")
         table[slot] = files
+    for slot in GODOT_SLOTS:   # built by Audio/Sources/build_godot_sfx.py, not taken over from GameMaker
+        table[slot] = sorted(q.name for q in out.glob(f"{slot}_*.wav"))
     (out / "slots.json").write_text(json.dumps(table, indent=1), encoding="utf-8")
     print("sfx:", ", ".join(f"{k} {len(v)}" for k, v in table.items()))
 
