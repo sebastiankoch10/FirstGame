@@ -78,6 +78,13 @@ var shots := MultiMeshInstance3D.new()
 var motes := MultiMeshInstance3D.new()
 var areas := MultiMeshInstance3D.new()
 var boss_view := BossView.new()   # the bosses: figures, the matter of their attacks, cauldrons
+const PICKUP_SHAPE := {"heal": "flask", "bomb": "bombshell", "magnet": "horseshoe", "chest": "chest"}
+const PICKUP_TONES := {"heal": [Color(0.3, 0.0, 0.04), Color(0.85, 0.08, 0.14), Color(1.0, 0.62, 0.62)],
+	"bomb": [Color(0.04, 0.03, 0.05), Color(0.2, 0.17, 0.2), Color(1.0, 0.6, 0.15)],
+	"magnet": [Color(0.3, 0.02, 0.05), Color(0.8, 0.12, 0.14), Color(0.8, 0.98, 1.0)],
+	"chest": [Color(0.12, 0.06, 0.02), Color(0.5, 0.28, 0.09), Color(1.0, 0.82, 0.3)]}
+var pickup_shapes := FxShapes.new()
+var _pickup_nodes := {}           # pickup id -> its body
 var gear_view := GearView.new()   # the finds of equipment on the ground
 var dummy_view: DummyView = null  # the training dummy of the test room (TestRoom)
 var atmos := AtmosView.new()      # the air: motes, fireflies, pools of the shafts (weather and atmos_fx)
@@ -183,6 +190,7 @@ func setup(s: Sim) -> void:
 	add_child(boss_view)
 	gear_view.setup(sim)
 	add_child(gear_view)
+	pickup_shapes.setup(self)
 	if sim.room != null:
 		dummy_view = DummyView.new()
 		dummy_view.setup(sim, self)
@@ -878,6 +886,7 @@ func _motes() -> void:
 		n += 1
 	# what the fallen left: a red potion, an orange bomb, a pale blue magnet, a golden chest, an element orb in the light
 	# of its element (larger); each a light that breathes
+	var there := {}
 	for p in sim.pickups.list:
 		if n + 1 >= cap:
 			break
@@ -890,12 +899,29 @@ func _motes() -> void:
 		var big := 1.7 if kind == "orb" else (1.5 if kind == "chest" else 1.0)
 		var beat := 0.5 + 0.5 * sin(time * 4.0 + int(p["id"]) * 2.1)
 		var at := U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + (14.0 * big + beat * 3.0) / U.UNITS_PER_M, 0)
+		if kind != "orb":                   # a thing with its own body; the light under it only marks the place
+			var id := int(p["id"])
+			there[id] = true
+			if not _pickup_nodes.has(id):
+				_pickup_nodes[id] = pickup_shapes.take(PICKUP_SHAPE[kind], PICKUP_TONES[kind])
+			var body: Node3D = _pickup_nodes[id]
+			var size := 0.75 if kind == "chest" else 0.62
+			body.transform = Transform3D(Basis(Vector3.UP, sin(time * 1.4 + id) * 0.45) * Basis.from_scale(Vector3.ONE * size),
+				U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + (4.0 + beat * 4.0) / U.UNITS_PER_M, 0))
+			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * 0.9), U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + 0.02, 0.05)))
+			mm.set_instance_color(n, Color(col.r, col.g, col.b, 0.14))
+			n += 1
+			continue
 		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (1.25 + 0.2 * beat) * big), at))
 		mm.set_instance_color(n, Color(col.r, col.g, col.b, 0.35))
 		n += 1
 		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * 0.5 * big), at))
 		mm.set_instance_color(n, Color(col.r * 1.6, col.g * 1.6, col.b * 1.6, 1.0))
 		n += 1
+	for id in _pickup_nodes.keys():
+		if not there.has(id):
+			pickup_shapes.drop(_pickup_nodes[id])
+			_pickup_nodes.erase(id)
 	mm.visible_instance_count = n
 
 func _areas() -> void:

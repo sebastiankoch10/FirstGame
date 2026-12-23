@@ -127,7 +127,7 @@ func update(dt: float, ground: Callable) -> void:
 		# a glow at its foot and a small shadow under the floating picture
 		var beat := 0.5 + 0.5 * sin(time * 4.0 + int(d["id"]) * 2.1)
 		glows.multimesh.set_instance_transform(ng, Transform3D(Basis.from_scale(Vector3.ONE * (0.9 + 0.12 * beat)), foot + Vector3(0, 4.0 / U.UNITS_PER_M, 0)))
-		glows.multimesh.set_instance_color(ng, Color(col.r, col.g, col.b, 0.3 * fade))
+		glows.multimesh.set_instance_color(ng, Color(col.r, col.g, col.b, 0.14 * fade))
 		shadows.multimesh.set_instance_transform(ng, Transform3D(Basis.from_scale(Vector3(0.46, 1, 0.14)), U.to3(x, y, 0.0) + Vector3(0, g + 0.025, 0)))
 		shadows.multimesh.set_instance_color(ng, Color(1, 1, 1, 0.8 * fade))
 		ng += 1

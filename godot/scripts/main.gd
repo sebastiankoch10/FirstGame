@@ -244,6 +244,10 @@ func _ready() -> void:
 			var a := TAU * k / maxf(1.0, n) + 0.4
 			g.drop(sim.hero.x + cos(a) * 90.0, sim.hero.y + sin(a) * 60.0, g.generate(g.random_slot(), k % 4, g.item_level(sim) + 2), sim)
 		sim.take_events()
+	if opt.has("finds"):               # picture tests: a potion, a bomb, a magnet and a chest lie round her
+		var kinds := ["heal", "bomb", "magnet", "chest"]
+		for k in 4:
+			sim.pickups.list.append({"kind": kinds[k], "x": sim.hero.x - 120.0 + k * 80.0, "y": sim.hero.y + 70.0, "id": 9000 + k})
 	if opt.has("demo"):
 		bot = Bot.new()
 		bot.answers = not opt.has("wait")

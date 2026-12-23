@@ -265,6 +265,32 @@ func _crystal_at(base: Vector3, tip: Vector3, r: float, t: float, glow: float = 
 
 func _make(name: String) -> Mesh:
 	match name:
+		"flask":               # the healing draught: a round belly, a neck and a cork; it stands on its base
+			_limb(Vector3(0, 0.0, 0), Vector3(0, 0.16, 0), 0.18, 0.3, 0.45)
+			_limb(Vector3(0, 0.16, 0), Vector3(0, 0.36, 0), 0.3, 0.3, 0.6)
+			_limb(Vector3(0, 0.36, 0), Vector3(0, 0.52, 0), 0.3, 0.1, 0.72)
+			_limb(Vector3(0, 0.52, 0), Vector3(0, 0.74, 0), 0.09, 0.09, 0.95)
+			_limb(Vector3(0, 0.74, 0), Vector3(0, 0.88, 0), 0.13, 0.13, 0.1)
+		"bombshell":           # an iron ball with its fuse
+			_limb(Vector3(0, 0.0, 0), Vector3(0, 0.14, 0), 0.18, 0.34, 0.12)
+			_limb(Vector3(0, 0.14, 0), Vector3(0, 0.44, 0), 0.36, 0.36, 0.3)
+			_limb(Vector3(0, 0.44, 0), Vector3(0, 0.6, 0), 0.34, 0.16, 0.45)
+			_limb(Vector3(0, 0.6, 0), Vector3(0, 0.7, 0), 0.12, 0.12, 0.55)
+			_limb(Vector3(0, 0.7, 0), Vector3(0.18, 0.9, 0), 0.04, 0.035, 0.8)
+		"horseshoe":           # the magnet: a horseshoe standing on its legs, its two ends pale
+			for i in 8:
+				var a0 := PI * i / 8.0
+				var a1 := PI * (i + 1) / 8.0
+				_limb(Vector3(cos(a0) * 0.34, 0.45 + sin(a0) * 0.34, 0), Vector3(cos(a1) * 0.34, 0.45 + sin(a1) * 0.34, 0), 0.11, 0.11, 0.5)
+			for side in [-0.34, 0.34]:
+				_limb(Vector3(side, 0.45, 0), Vector3(side, 0.18, 0), 0.11, 0.11, 0.5)
+				_limb(Vector3(side, 0.18, 0), Vector3(side, 0.0, 0), 0.12, 0.12, 1.0)
+		"chest":               # a chest with its bands
+			_limb(Vector3(-0.42, 0.18, 0), Vector3(0.42, 0.18, 0), 0.22, 0.22, 0.4)
+			_limb(Vector3(-0.42, 0.42, 0), Vector3(0.42, 0.42, 0), 0.17, 0.17, 0.55)
+			for bx in [-0.25, 0.25]:
+				_limb(Vector3(bx, 0.0, 0), Vector3(bx, 0.6, 0), 0.05, 0.05, 1.0)
+			_limb(Vector3(0, 0.3, 0.2), Vector3(0, 0.42, 0.2), 0.07, 0.07, 1.0)
 		"blade":               # a throwing blade with guard and grip
 			_plate([Vector2(0.55, 0.0), Vector2(0.22, 0.11), Vector2(-0.12, 0.085), Vector2(-0.12, -0.085), Vector2(0.22, -0.11)], 0.035, 0.55, 0.95)
 			_limb(Vector3(-0.13, 0, -0.17), Vector3(-0.13, 0, 0.17), 0.04, 0.04, 0.4)
