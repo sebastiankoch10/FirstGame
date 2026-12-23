@@ -483,11 +483,12 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 
 1. **Skelette** (Krieger, Späher, Wache): in allen Richtungen und Bewegungen neu gemalt und im Spiel, Laufen mit acht Bildern je Richtung (23.12.); Abnahme durch den Nutzer offen.
 2. **Samurai und Arkanistin mit Fuchs** (Nutzer 23.12., vorgezogen): gewählt ist jeweils A (Nutzer 23.12., `FirstGame_ArtPack/helden_2026-12/`); alle Bilder malen und einbauen.
-3. Gegner des neuen Levels: Bildtafel, Wahl, Gestaltung.
-4. Bestand: Laubpavian, Waldwesen, Bosse und Wächter (Reihenfolge offen).
+3. **Vorschläge für alles Offene** (Nutzer 23.12., direkt nach Punkt 2; Werkzeug `tests/tools/bildki/vorschlaege.py`): je Figur A, B, C zur Wahl für Laubpavian, Waldwesen, Elite-Wächter, die drei Türen und die Bosse (Drache in eigener Sitzung; Sumpfbehemoth und die 16 Wesen bleiben), dazu die zweite Gestalt des Königs, Scherenschmied und Glockenträger; je Level 3 bis 9 sechs neue Gegner zur Wahl, passend zur Geschichte.
+4. **Vorlagen für die Level 5 bis 9** (Nutzer 23.12.): Sternwarte, Festsaal, Thronhof, Moor, Kinderstube nach [[Geschichte & Welt]]; der Nutzer wählt, erst dann wird gebaut.
+5. Gewähltes malen und einbauen, Reihenfolge nach seiner Wahl.
 
 ### Geschichte (Nutzer 23.12.2026)
-Soll: [[Geschichte & Welt]], Ist: [[Geschichte im Spiel]]. Gebaut 23.12.2026, nicht abgenommen: Sätze und Chronik, Bossnamen, die Frage mit zwei Enden. **Offen, nicht beauftragt:** kleine Änderungen an Bossfiguren (zuerst als Bild); je ein eigener Auftrag: Köpfe des Chors, zweite Gestalt des Königs, eigene Welten für Level 5 bis 9, Scherenschmied, Glockenträger.
+Soll: [[Geschichte & Welt]], Ist: [[Geschichte im Spiel]]. Gebaut 23.12.2026, nicht abgenommen: Sätze und Chronik, Bossnamen, die Frage mit zwei Enden. **Vorschläge beauftragt** („Figuren neu nach dem Standard“, Punkte 3 und 4), gebaut wird nach der Wahl des Nutzers: Änderungen an Bossfiguren, Köpfe des Chors, zweite Gestalt des Königs, eigene Welten für Level 5 bis 9, Scherenschmied, Glockenträger.
 
 ### K84 Samurai-Stilprobe: Arcade und Diorama spielbar (Nutzer 22.12.2026, ganz ans Ende)
 

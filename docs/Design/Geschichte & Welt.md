@@ -304,4 +304,6 @@ In den meisten Läufen sieht man also höchstens ein bis zwei Sätze in 30 Minut
 ## 7. Entschieden und offen
 Entschieden (Nutzer 23.12.2026, ja zu den Empfehlungen): die Richtung; die Seidenkönigin heißt „Die Amme“ und die Hydra „Der Chor“; echte Umlaute in Sätzen und Bossnamen, die übrige Oberfläche bleibt vorerst bei ae/oe/ue; gebaut werden zuerst die Schritte 1 bis 3.
 
-Offen: ob und wann die Schritte 4 und 5 gebaut werden.
+Entschieden (Nutzer 23.12.2026, abends): Neue Level und ihre Gegner richten sich nach den neun Orten (Abschnitt 4). Zu den Bossfiguren, den versteckten Bossen und den Orten 5 bis 9 bekommt er Vorschläge und wählt aus ([[Roadmap & Vertical Slice]] „Figuren neu nach dem Standard“).
+
+Offen: seine Wahl und wann die Schritte 4 und 5 gebaut werden.
