@@ -218,6 +218,8 @@ var water: Layer                  # water, foam and mist (the hydra)
 var crystals: Layer               # ice, thorns and stone chips
 var strands: Layer                # threads and other thin lines in the air (fx_strand)
 var hydra := HydraView.new()
+var regalia := FxShapes.new()     # what each miniboss wears, so that the three are told apart by their shape
+var _worn := {}                   # "hid:n" -> the node
 var time := 0.0
 var _view := Rect2()
 var _ramps := {}
@@ -263,6 +265,7 @@ func setup(s: Sim, w: WorldView) -> void:
 		add_child(L.node)
 	hydra.setup(self, s)
 	add_child(hydra)
+	regalia.setup(self)
 
 func _mat(shader: Shader, image: String, noise: Texture2D, priority: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -334,6 +337,8 @@ func update(dt: float) -> void:
 	if watchers != null:
 		watchers.begin()
 	hydra.begin()
+	for n in _worn.values():
+		(n as Node3D).visible = false
 	for b in sim.bosses.list:
 		_boss(b)
 	var H := sim.horde
@@ -450,10 +455,62 @@ func _mini(b: Dictionary) -> void:
 	(fig.multimesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("rim_color", rc)
 	fig.add(U.to3(b["x"], b["y"], gh), int(fig.anims["pose"][0]) + frame, float(b["facing"]) < 0.0, flash, 0.0, Color(1, 1, 1, 0), dissolve, false, 1.0, true)
 	var shade := 1.0 - dissolve
+	if dissolve < 0.5:
+		_regalia(b, def, rc, gh)
 	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.4 / U.UNITS_PER_M, def.radius * 1.1 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.9 * shade))
 	if st == "windup" and String(b["cast_key"]) in ["fan", "ring"]:
 		var c: Color = MINI_RUNE.get(def.id, Color(1, 1, 1))
 		_gather(b, [c, c, c, c], Vector2(b["x"], b["y"]), def.height * 0.55, gh, 0.8 if b["cast_key"] == "fan" else 1.1)
+
+## The Waldwaechter bears antlers and leaves that circle it, the Runenwaechter stones with their runes that circle it,
+## the Dornenhueter a crown of thorns and thorns at its feet.
+func _regalia(b: Dictionary, def: BossDef, rc: Color, gh: float) -> void:
+	var at := U.to3(b["x"], b["y"], gh)
+	var h: float = def.height / U.UNITS_PER_M
+	var wide: float = def.radius / U.UNITS_PER_M
+	var three := [rc.darkened(0.75), rc.darkened(0.3), rc.lightened(0.3)]
+	var k := 0
+	match def.id:
+		"sentinel":
+			var wood := [Color(0.08, 0.05, 0.03), Color(0.34, 0.22, 0.11), Color(0.72, 0.55, 0.3)]
+			for side in [-1.0, 1.0]:
+				for j in 3:
+					var tilt: float = side * (0.15 + 0.3 * j)
+					_wear(b, k, "spike", wood, at + Vector3(side * (wide * 0.3 + 0.2 * j), h * 1.08 - 0.12 * j, 0.25),
+						Basis(Vector3.BACK, PI * 0.5 - tilt), 0.95 - 0.2 * j)
+					k += 1
+			for j in 5:
+				var a := time * 1.3 + j * TAU / 5.0
+				_wear(b, k, "crescent", [Color(0.03, 0.16, 0.05), Color(0.2, 0.6, 0.18), Color(0.7, 1.0, 0.45)],
+					at + Vector3(cos(a) * wide * 2.0, h * 0.35 + 0.18 * sin(a * 2.0), sin(a) * wide), Basis(Vector3.UP, -a), 0.7)
+				k += 1
+		"warden":
+			for j in 4:
+				var a := time * 0.8 + j * TAU / 4.0
+				var p := at + Vector3(cos(a) * wide * 2.1, h * 0.55 + 0.14 * sin(time * 2.0 + j), sin(a) * wide * 1.2)
+				_wear(b, k, "rock", [Color(0.05, 0.04, 0.08), Color(0.22, 0.18, 0.32), Color(0.45, 0.38, 0.6)], p, Basis(Vector3.UP, -a), 0.55)
+				k += 1
+				_wear(b, k, "star", three, p + Vector3(0, 0, 0.2), Basis(Vector3.UP, time * 2.0 + j), 0.35)
+				k += 1
+		"thornkeeper":
+			var thorn := [Color(0.1, 0.02, 0.02), Color(0.42, 0.1, 0.08), Color(0.9, 0.5, 0.25)]
+			for j in 7:
+				var u := (j - 3) / 3.0
+				_wear(b, k, "spike", thorn, at + Vector3(u * wide * 0.95, h * 0.95 - 0.16 * u * u, 0.25), Basis(Vector3.BACK, PI * 0.5 - u * 0.8), 0.8 - 0.25 * absf(u))
+				k += 1
+			for j in 10:
+				var a := j * TAU / 10.0 + 0.3
+				_wear(b, k, "spike", thorn, at + Vector3(cos(a) * wide * 1.7, 0.1, sin(a) * wide * 1.0),
+					Basis(Vector3.UP, -a) * Basis(Vector3.BACK, 0.9), 0.55)
+				k += 1
+
+func _wear(b: Dictionary, n: int, shape: String, three: Array, p: Vector3, basis: Basis, size: float) -> void:
+	var key := "%d:%d" % [int(b["hid"]), n]
+	if not _worn.has(key):
+		_worn[key] = regalia.take(shape, three)
+	var node: Node3D = _worn[key]
+	node.visible = true
+	node.transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * size), p)
 
 ## Light gathers at a mouth while the attack warns: a growing core and motes that fall into it.
 func _gather(b: Dictionary, R: Array, m: Vector2, h: float, gh: float, size: float) -> void:
