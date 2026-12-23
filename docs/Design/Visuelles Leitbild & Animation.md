@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-22
+updated: 2026-12-23
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -279,6 +279,40 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 - **Folgen:** Die Samurai wird als eigener Teil des Godot-Plans in diesem Look neu gezeichnet ([[Roadmap & Vertical Slice]] „K81 Alles nach Godot: Plan“), und zwar erst, wenn auch ihre Hiebe, das Aufladen und die Kombo-Posen als Vorlage in hoher Auflösung vorliegen (Nutzer 21.12.2026, Wahl C): nie eine Figur halb fein, halb grob, nie bloß hochgerechnet. Bosse (Paket 3) und die Arkanistin mit Fuchs (Paket 4) kommen von Anfang an in diesem Look nach Godot, ~~die übrigen Klassen samt Fuchs (Paket 4)~~ ersetzt am selben Tag durch die Präzisierung oben. Die GameMaker-Vorlage bleibt, wie sie ist.
 - **Ersetzt:** „Figuren, Gegner und Bosse bleiben Pixel“ (05.12., Abschnitte 1 und 4.3), die knackigen Pixel-Sprites in ganzzahliger Vergrößerung und die unveränderten vorhandenen Sprites aus 4.5 (für Figuren), „Arkanistin/Fuchs A bleiben Pixel-Art“ ([[Assets & Pipeline]]) und „die Heldin ist die einzige Pixelfigur“ (Godot, 21.12.).
 - ~~**Offen:** ob die gemalten Optiken C (schon in Bildschirmauflösung, aber malerisch-körperhaft statt im Pixel-Look) so bleiben oder ebenfalls umgezeichnet werden; Frage an den Nutzer spätestens in Paket 4.~~ Entschieden am 21.12.2026 (Nutzer): die zweite Optik je Klasse entfällt in Godot, die Optiken C kommen nicht hinüber.
+
+### 4.7 Grundregel Figuren (Nutzer 23.12.2026)
+
+**Entschieden:** Alle Monster, Gegner, Bosse und Charaktere bleiben für immer 2D. Kein 3D-Modell, das zu 2D-Bildern gerendert wird, auch nicht beim Sumpfbehemoth. Ersetzt Claudes Weg „Figur als Blender-Modell“ (21.–23.12.).
+
+**Entwurf, wartet auf das OK des Nutzers** (aus seinen Aussagen vom 23.12. zusammengestellt):
+1. Alle Figuren sehen gleich aus und folgen dieser einen Regel.
+2. Maßstab ist die Machart der gemalten Skelette (Pixeldichte, Ränder, Zeichenweise), nicht das Skelett als Wesen.
+3. Keine groben Pixel.
+4. Neue Gegner: zuerst Vorschläge als Konzepttafel (Bild, nicht Text), der Nutzer wählt, dann wird gestaltet.
+5. Über das Aussehen entscheidet der Nutzer; nichts wird ohne ihn gewählt.
+6. Vorgaben sind klar und messbar, kein Verweis „wie Figur X“.
+7. Reihenfolge: zuerst neue Gegner, dann den Bestand anpassen.
+8. Bilder und Videos zum Ansehen kommen direkt in den Chat.
+
+Punkt 4 und 5 würden für Figuren das „angehalten wird nicht mehr“ vom 21.12. aufheben.
+
+**Messwerte vom Skelett (Vorschlag von Claude, nicht bestätigt).** Sie übersetzen Punkt 2 in Zahlen; nach dem OK gelten die Zahlen:
+
+| Punkt | Wert |
+|---|---|
+| Pixeldichte | 1 Bildpunkt der Figur = 1 Bildschirmpunkt bei 1080p, nie skaliert |
+| Höhe | Späher 150, Krieger 185, Wache 220 px |
+| Umriss | dunkelbraun statt schwarz, läuft über 3–5 px weich aus |
+| Farben | gedeckte Erdtöne, hunderte Abstufungen, keine flachen Farbflächen |
+| Licht | von oben links |
+| Blick | schräg von oben, 8 Richtungen |
+| Bewegungen | Stehen, Laufen, Angriff, Treffer, Tod |
+
+**Offen, nur der Nutzer entscheidet:**
+- **Wer malt?** Claude kann diese Machart nicht malen. Nötig ist ein Bildgenerator, etwa Codex; dafür müsste „in Godot kein Codex“ (20.12.) für Figuren fallen.
+- **Vorhandene 3D-Figuren** (Sumpfbehemoth, Zwillingshexen, beide Wächter, Hydra): bleiben bis zum gemalten Ersatz oder sofort zurück auf die groben 2D-Bilder? Von der Hydra gibt es kein 2D-Bild.
+- **2D, aber abweichend:** Samurai (grobe Pixel), Laubpavian (kleiner, heller, ohne dunklen Rand). Die gemalten Bosse sind noch nicht gegen die Werte geprüft.
+- **Welt und Fähigkeiten:** bisher 3D erlaubt; die 2D-Regel ist nur für Figuren verstanden.
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 

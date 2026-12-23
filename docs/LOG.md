@@ -1,8 +1,11 @@
 ---
 tags: [log]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 23.12.2026 · Claude · Figurenregel: 2D für immer, Grundregel als Entwurf
+Nach dem Gespräch mit dem Nutzer: Regel und offene Fragen in `docs/Design/Visuelles Leitbild & Animation.md` 4.7, dazu DECISIONS, Bugs & Ideen, HANDOFF. Die Proben (Konzeptfiguren, 3D-Skelett) sind verworfen, nicht committet, nichts im Spiel geändert.
 
 ### 23.12.2026 · Claude · R13 bis R20: die gemeldeten offenen Punkte
 Restbefunde der Bosse, Zahlenvergleich (618 gleich, 1 gewollt anders), Bot mit Abstand, lebende Talentvorschau, Waldfee/Waldschlange/Irrwisch ab Level 5, Gamepad mit nachgestellten Eingaben; R16 gestrichen, R18 nicht gebaut, R19 „Heute“ bleibt. `godot/scripts`, `godot/tests`, `tests/tools/godot`, Doku.
