@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-12-20
+updated: 2026-12-23
 ---
 # FirstGame – Startseite
 
@@ -74,6 +74,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 **Qualität und Entwicklung**
 - [[Godot-Fassung]] (seit 20.12.: das Spiel in Godot 4.8, Ordner `godot/`; Stand je Paket in [[Roadmap & Vertical Slice]] K81)
 - [[Tests & QA]]
+- [[Bild-KI]] (seit 23.12.: Figuren malen, lokal)
 - [[Review-Center]] (To-do-Liste im Hauptmenü, persönliche Freigaben)
 
 ## Archiv und Export im Vault (nicht verbindlich)

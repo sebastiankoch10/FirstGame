@@ -1,0 +1,70 @@
+"""Cuts a figure painted on a flat background free and puts it at game size next to the skeleton warrior.
+
+    python freistellen.py AUSGABEORDNER BILD:HOEHE [BILD:HOEHE ...]
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ATLAS = Path(__file__).resolve().parents[3] / "godot" / "assets" / "figures"
+
+
+def cut(path):
+    im = Image.open(path).convert("RGB")
+    a = np.asarray(im, float)
+    edge = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
+    bg = np.median(edge, 0)
+    # background, light rays and cast shadows are all a cool grey; figures are warm or closed by their dark outline,
+    # so a flood from the border through cool grey stops at the figure
+    soft = np.asarray(im.filter(ImageFilter.MedianFilter(3)), float)
+    r, g, b = soft[..., 0], soft[..., 1], soft[..., 2]
+    top = soft.max(2)
+    sat = (top - soft.min(2)) / np.maximum(top, 1.0)
+    cool = (r <= g + 2) & (sat < 0.24) & (top > 80)
+    w, h = im.size
+    work = Image.fromarray(np.where(cool, 255, 0).astype(np.uint8)).copy()  # writable: floodfill silently skips read-only images
+    for x in range(0, w, 16):
+        for p in ((x, 0), (x, h - 1), (0, x), (w - 1, x)):
+            if work.getpixel(p) == 255:
+                ImageDraw.floodfill(work, p, 128)
+    out = np.asarray(work) == 128
+    out |= np.sqrt(((a - bg) ** 2).sum(2)) < 14          # holes between arm and body
+    alpha = Image.fromarray(np.where(out, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))
+    res = im.convert("RGBA")
+    res.putalpha(alpha)
+    return res.crop(alpha.getbbox())
+
+
+def small(img, height):
+    k = height / img.height
+    return img.convert("RGBa").resize((round(img.width * k), height), Image.LANCZOS).convert("RGBA")
+
+
+def skeleton():
+    d = json.loads((ATLAS / "skeleton_warrior.json").read_text())
+    a = Image.open(ATLAS / "skeleton_warrior.png").convert("RGBA")
+    i = d["anims"]["idle_down_left"][0]
+    w, h = d["cell"]
+    c = d.get("cols") or a.width // w
+    f = a.crop(((i % c) * w, (i // c) * h, (i % c + 1) * w, (i // c + 1) * h))
+    return f.crop(f.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox())
+
+
+out = Path(sys.argv[1])
+figs = [skeleton()]
+for n, arg in enumerate(sys.argv[2:]):
+    path, height = arg.rsplit(":", 1)
+    f = small(cut(path), int(height))
+    f.save(out / f"figur{n + 1}.png")
+    figs.append(f)
+H = max(f.height for f in figs) + 30
+W = sum(f.width for f in figs) + 30 * (len(figs) + 1)
+row = Image.new("RGBA", (W, H), (110, 110, 90, 255))
+x = 30
+for f in figs:
+    row.alpha_composite(f, (x, H - 15 - f.height))
+    x += f.width + 30
+row.convert("RGB").resize((W * 3, H * 3), Image.NEAREST).save(out / "neben_dem_skelett.png")

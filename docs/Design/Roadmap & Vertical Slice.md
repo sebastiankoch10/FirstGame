@@ -477,6 +477,14 @@ Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]
 
 **Plan, Kollisionen, Empfehlungen:** folgt vor dem Bau (nach K82).
 
+### Figuren neu nach dem Standard (Nutzer 23.12.2026)
+
+Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI]].
+
+1. **Skelette** (Krieger, Späher, Wache): Aussehen wählen; dann Probe an einer Figur, ob 8 Richtungen und Bewegungen gleich bleiben; erst danach Einbau.
+2. Gegner des neuen Levels: Bildtafel, Wahl, Gestaltung.
+3. Bestand: Samurai, Laubpavian, Waldwesen, Arkanistin mit Fuchs, Bosse und Wächter (Reihenfolge offen).
+
 ### K84 Samurai-Stilprobe: Arcade und Diorama spielbar (Nutzer 22.12.2026, ganz ans Ende)
 
 Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen, sodass man im Spiel zwischen bisherigem Samurai, Arcade und Diorama wechseln und alle drei spielen kann. Zu beurteilen: Figurengröße im Verhältnis zu Welt und Gegnern, Lesbarkeit der Trefferfläche, Bewegungen und alle Angriffe, Zusammenspiel mit Effekten und Licht.

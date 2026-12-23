@@ -284,35 +284,21 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 
 **Entschieden:** Alle Monster, Gegner, Bosse und Charaktere bleiben für immer 2D. Kein 3D-Modell, das zu 2D-Bildern gerendert wird, auch nicht beim Sumpfbehemoth. Ersetzt Claudes Weg „Figur als Blender-Modell“ (21.–23.12.).
 
+**Standard (Nutzer 23.12.):** Maßstab für alle Figuren ist die Tafel in `FirstGame_ArtPack/figuren_standard_2026-12/` (Kröte, Baumstumpf, Tempeldiener aus der Bild-KI). Auch die Skelette werden danach neu gemacht; von da an wird alles so gemacht. Ersetzt die gemalten Skelette als Maßstab samt den an ihnen gemessenen Werten.
+
 **Bestätigt (Nutzer 23.12.):**
-2. Maßstab ist die Machart der gemalten Skelette, nicht das Skelett als Wesen.
+1. Jede Figur ist gleich gemacht: gleich feine Pixel; dunkle Linien außen herum und zwischen den Teilen; gemaltes Licht von oben links, hell und dunkel klar getrennt; gedeckte Farben; derselbe Blick schräg von oben. Verschieden sein dürfen Gestalt, Größe, Ausrüstung und Farbton.
+2. Maßstab ist die Standardtafel.
 3. Keine groben Pixel.
-4. Neue Gegner: zuerst Vorschläge als Konzepttafel (Bild, nicht Text), der Nutzer wählt, dann wird gestaltet.
+4. Neue Gegner: zuerst Vorschläge als Bildtafel, der Nutzer wählt, dann wird gestaltet.
 5. Über das Aussehen entscheidet der Nutzer; nichts wird ohne ihn gewählt.
-6. Vorgaben sind klar und messbar, kein Verweis „wie Figur X“.
-7. Reihenfolge: zuerst neue Gegner, dann den Bestand anpassen.
+6. Vorgaben sind klar und messbar.
+7. Reihenfolge: zuerst die Skelette, dann alles Weitere (neue Gegner, Bestand) im Standard.
 8. Bilder und Videos zum Ansehen kommen direkt in den Chat.
 
 Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht mehr“ vom 21.12. auf.
 
-**Punkt 1: Jede Figur ist gleich gemacht (bestätigt, Nutzer 23.12.):** gleich feine Pixel; dunkle Linien außen herum und zwischen den Teilen; gemaltes Licht von oben links, hell und dunkel klar getrennt; gedeckte Farben; derselbe Blick schräg von oben. Verschieden sein dürfen Gestalt, Größe, Ausrüstung und Farbton.
-
-Die Werte dazu hat Claude an den drei Skeletten abgelesen und gemessen (nicht einzeln bestätigt):
-
-| Merkmal | Bei jeder Figur |
-|---|---|
-| Pixelgröße | 1 Bildpunkt der Figur = 1 Bildschirmpunkt bei 1080p, nie vergrößert oder verkleinert |
-| Linie außen | dunkelbraun, 2 px, rund um die ganze Figur; der äußerste Rand läuft leicht weich aus |
-| Linien innen | dunkel, 2 px, zwischen allen Teilen (Glieder, Gürtel, Knochen, Stoff) |
-| Licht und Schatten | gemalt, helle und dunkle Stellen klar getrennt, starker Kontrast; keine weichen Verläufe wie bei einem 3D-Bild |
-| Lichtrichtung | von oben links |
-| Farben | gedeckt (Sättigung 35–45 %), kein Weiß (hellste Stellen bis etwa 190 von 255); leuchten dürfen nur Augen, Magie und Feuer |
-| Blickwinkel | schräg von oben, 52° wie die Spielkamera |
-| Ansichten und Bewegungen | 8 Richtungen; Stehen, Laufen, Angriff, Treffer, Tod |
-
-Verschieden sein dürfen Gestalt, Wesen, Ausrüstung, Farbton und Größe (Skelette: 150–220 px). Eine größere Figur hat mehr Bildpunkte, sie wird nicht hochskaliert.
-
-Vor dem Einbau sieht der Nutzer jede neue Figur neben dem Skelettkrieger in Spielgröße.
+**Herstellung, ein Weg für alle:** die lokale [[Bild-KI]] mit den Standardbildern als Stilvorlage, freigestellt auf Spielgröße (1 Bildpunkt = 1 Bildschirmpunkt bei 1080p, nie vergrößert; eine größere Figur hat mehr Bildpunkte). Die Figuren haben 8 Richtungen und Stehen, Laufen, Angriff, Treffer, Tod.
 
 **Entschieden (Nutzer 23.12.):**
 - Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.
@@ -320,10 +306,9 @@ Vor dem Einbau sieht der Nutzer jede neue Figur neben dem Skelettkrieger in Spie
 
 **Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
 
-**Offen, nur der Nutzer entscheidet:**
-- ~~**Wer malt?**~~ Entschieden (Nutzer 23.12.): **kein Codex**, Claude zeichnet die Figuren, flach in 2D. Die per Code gezeichnete Probe hat der Nutzer abgelehnt. Mit seinem Ja (23.12.) malt eine lokale Bild-KI auf seinem PC (`C:\BildKI`: ComfyUI mit FLUX.2 klein 4B, Lizenz Apache 2.0) mit den Skeletten als Stilvorlage; erste Testfiguren warten auf sein Urteil. Ungeprüft: 8 Richtungen und Bewegungen.
-- **Vorhandene 3D-Figuren** (Sumpfbehemoth, Zwillingshexen, beide Wächter, Hydra): bleiben bis zum gemalten Ersatz oder sofort zurück auf die groben 2D-Bilder? Von der Hydra gibt es kein 2D-Bild.
-- Die gemalten Bosse sind noch nicht gegen die Werte aus Punkt 1 geprüft.
+**Offen:**
+- Ob die Bild-KI dieselbe Figur in 8 Richtungen und in Bewegung gleich hält, ist noch nicht geprüft.
+- Zwillingshexen, Wächter, Hydra und die gemalten Bosse: wann sie nach dem Standard neu gemalt werden. Der Sumpfbehemoth bleibt vorerst, wie er ist (Nutzer 23.12.).
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 

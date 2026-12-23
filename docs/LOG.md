@@ -7,6 +7,9 @@ updated: 2026-12-23
 ### 23.12.2026 · Claude · 16 Wesen als 2D-Figuren
 Beschworene Wesen und Begleiter erscheinen als Figuren statt als Lichtkörper (Nutzer: erste Vorschläge so einbauen). `tests/tools/godot/creatures2d/`, `godot/assets/figures/creatures.*`, `fx_bodies.gd`, `fx_abilities.gd`; `wesen.*` und sein Import entfernt. Dazu R23/R24: Meteor, Finsternis, Lebensbalken, Geschosse der Arkanistin.
 
+### 23.12.2026 · Claude · Neuer Figurenstandard
+Der Nutzer nimmt die Tafel der Bild-KI als Standard. Abgelegt in `FirstGame_ArtPack/figuren_standard_2026-12/`, Werkzeuge in `tests/tools/bildki/`, neue Notiz `docs/Systeme/Bild-KI.md`; Regel in `Visuelles Leitbild & Animation` 4.7, `AGENTS.md`, Roadmap. Neue Skelette als Vorschläge gemalt (`C:\BildKI\bilder\skelette1`), Wahl offen; Freistellen repariert.
+
 ### 23.12.2026 · Claude · Lokale Bild-KI eingerichtet
 Auf Wunsch des Nutzers ComfyUI mit FLUX.2 klein 4B in `C:\BildKI` (außerhalb des Repos); drei Testfiguren mit den Skeletten als Vorlage, Urteil offen. Nichts im Spiel geändert.
 

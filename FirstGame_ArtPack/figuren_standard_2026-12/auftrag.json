@@ -1,0 +1,32 @@
+{
+ "size": 1024,
+ "model": "FLUX.2 klein 4B (distilled, fp8), 4 steps, euler, cfg 1",
+ "jobs": [
+  {
+   "name": "kroete_101",
+   "seed": 101,
+   "prompt": "The reference images show a skeleton enemy of a game. Take from them ONLY the painting style: thin dark brown outlines around the figure and between all parts, hand painted shading with strong contrast, muted earthy colours, light from the upper left, three quarter view from slightly above, the same level of detail. Do not copy the body of the skeleton: the new creature has no ribs, no exposed bones, no skull and no bony joints. Paint a new enemy: a squat swamp toad warrior, very broad flat toad head with a wide grim mouth, warty olive skin, pale soft belly, short thick bent legs with webbed feet, holding exactly one rusty spear, a leather harness and a torn loincloth. One single full body character standing, turned towards the lower left, on a plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "skeleton_warrior",
+    "skeleton_guard"
+   ]
+  },
+  {
+   "name": "stumpf_101",
+   "seed": 101,
+   "prompt": "The reference images show a skeleton enemy of a game. Take from them ONLY the painting style: thin dark brown outlines around the figure and between all parts, hand painted shading with strong contrast, muted earthy colours, light from the upper left, three quarter view from slightly above, the same level of detail. Do not copy the body of the skeleton: the new creature has no ribs, no exposed bones, no skull and no bony joints. Paint a new enemy: a living tree stump monster, short and very wide, one thick hollow tree trunk as body with rough cracked bark, no human chest, no muscles, no clothes, no belt, thick root legs, two long crooked branch arms with wooden claws, moss and small mushrooms on top, a single glowing amber eye inside a dark knot hole. One single full body character standing, turned towards the lower left, on a plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "skeleton_guard"
+   ]
+  },
+  {
+   "name": "diener_101",
+   "seed": 101,
+   "prompt": "The reference images show a skeleton enemy of a game. Take from them ONLY the painting style: thin dark brown outlines around the figure and between all parts, hand painted shading with strong contrast, muted earthy colours, light from the upper left, three quarter view from slightly above, the same level of detail. Do not copy the body of the skeleton: the new creature has no ribs, no exposed bones, no skull and no bony joints. Paint a new enemy: a hooded temple cultist, the whole body covered by layered ragged dark red robes, a carved dark wooden mask with two narrow eye slits, a curved dagger, a rope belt with small brass charms. One single full body character standing, turned towards the lower left, on a plain flat grey green background, no ground, no cast shadow, no text.",
+   "refs": [
+    "skeleton_warrior",
+    "skeleton_guard"
+   ]
+  }
+ ]
+}
