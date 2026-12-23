@@ -75,10 +75,11 @@ const PRISM_FRINGE := [Color(1.3, 0.28, 0.4), Color(0.62, 0.4, 1.4)]
 const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Shots.FAM_STAR: ["grave_parts", 2, 0.5, 1.2, 240.0],
 	Shots.FAM_ROSE: ["ash_parts", 2, 0.8, 1.1, 200.0]}
 const ASH_DANCE := 14.0           # her eight painted pictures are danced through at 14 a second while she steps (court_paint_frame)
-## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth keeps
-## the pixel sprites of the template, one image pixel a world pixel, until it is drawn anew.
-const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0], "grave": [true, 1.0], "grave_parts": [true, 1.0],
-	"masks": [true, 1.0], "masks_parts": [true, 1.0]}
+## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth and the
+## witches keep the pixel sprites of the template, one image pixel a world pixel, until they are drawn anew.
+const FIGURE := {"behemoth": [true, 1.0], "astralfire": [true, 1.0], "astralice": [true, 1.0]}
+## Painted figures with four poses and no transitions between them.
+const PLAIN_POSES: Array[String] = ["grave", "masks"]
 ## The element of a cauldron's wall (fire if not named).
 const CAGE_EL := {"behemoth": SWAMP, "twins": DUO}
 ## The look of each kind of block: element (FxAbilities.EL_NAMES), body (how it stands in the world), size of its
@@ -567,7 +568,7 @@ func _court(b: Dictionary) -> void:
 	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
 	var first: int = fig.sheet("pose")[0]
 	# a figure in pixels of the template has its four poses only, a painted one a transition after each
-	var frame := pose if FIGURE.has(def.id) else _paint_frame(int(b["hid"]), pose, clock)
+	var frame := pose if FIGURE.has(def.id) or PLAIN_POSES.has(def.id) else _paint_frame(int(b["hid"]), pose, clock)
 	if def.id == "ash" and C["run"]:
 		frame = posmod(int(floorf((clock - float(C["start"])) * ASH_DANCE)), 8)   # she dances through all her pictures
 	if def.id == "masks":
@@ -2348,8 +2349,8 @@ func _shard(z: Dictionary, el: int, heat: float, part: int = 3, stone: bool = fa
 			return
 		var pid := (b["def"] as BossDef).id + "_parts"
 		var parts := _figure(pid)
-		var pixel := FIGURE.has(pid)
-		var size := 1.0 if pixel else 1.5                # a figure in pixels is never scaled
+		var pixel := FIGURE.has(pid) or PLAIN_POSES.has(pid.trim_suffix("_parts"))
+		var size := 1.0 if pixel else 1.5                # these pieces come in their size in the fight
 		var hh := pow(1.0 - f, 1.5) * 420.0 + (r * 0.45 if stone else 14.0)
 		var lit := 0.85 if stone else 1.15
 		var spin := 80.0 if stone else (140.0 if kindle else 300.0)

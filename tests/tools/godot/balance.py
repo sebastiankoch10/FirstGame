@@ -3,7 +3,7 @@
     python tests/tools/godot/balance.py measure NAME [--ranks 1,9] [--only 101,601] [--kind active|passive] [--jobs 14]
     python tests/tools/godot/balance.py report NAME [--md FILE]
     python tests/tools/godot/balance.py tune NAME [--damp .8] [--write]      new factors into ability_tune.json
-    python tests/tools/godot/balance.py runs NAME [--levels 0,2] [--seeds 2,3] [--talents 1] [--min 30] [--weapon]
+    python tests/tools/godot/balance.py runs NAME [--levels 0,2] [--seeds 2,3] [--talents 1] [--min 30] [--weapon] [--gear]   (talents -1: by act)
     python tests/tools/godot/balance.py runs-report NAME [NAME2 ...]
     python tests/tools/godot/balance.py level NAME [--builds 16] [--tuned]   whole builds at five points of a run
 
@@ -394,7 +394,7 @@ def runs(a):
     out = []
 
     def work(spec):
-        args = ["mode=run", "level=%s" % spec[0], "seed=%s" % spec[1], "talents=%d" % a.talents, "min=%d" % a.min] + (["weapon"] if a.weapon else [])
+        args = ["mode=run", "level=%s" % spec[0], "seed=%s" % spec[1], "talents=%d" % a.talents, "min=%d" % a.min] + (["weapon"] if a.weapon else []) + (["gear=1"] if a.gear else [])
         return run_godot(args, timeout=4 * 3600)
 
     with cf.ThreadPoolExecutor(max(1, min(a.jobs, len(specs)))) as ex:
@@ -465,6 +465,7 @@ def main():
     w.add_argument("--min", type=int, default=30)
     w.add_argument("--jobs", type=int, default=8)
     w.add_argument("--weapon", action="store_true")
+    w.add_argument("--gear", action="store_true", help="bring a full set of the level before")
     wr = sub.add_parser("runs-report")
     wr.add_argument("names", nargs="+")
     lv = sub.add_parser("level")

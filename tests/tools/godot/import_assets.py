@@ -72,20 +72,19 @@ ACTORS = {
     # the Glasheilige, painted the same way; her pieces: the rose window over her head, a long glass feather, a rose flower, a small shard
     "glass": {"sprites": {"pose": "spr_probe_court_glass"}, "dirs": ["right"]},
     "glass_parts": {"sprites": {"piece": "spr_probe_court_glass_parts"}, "dirs": ["none"]},
-    # the Grabastronom: only the pixel sprites of the GameMaker version exist (four poses, one image pixel a world
-    # pixel), taken over as they are, an interim figure like the behemoth's. His pieces: the broken ring of the sky,
-    # a stone moon with a face, a star, a cracked moon.
-    "grave": {"sprites": {"pose": "spr_boss_court_grave"}, "dirs": ["right"]},
-    "grave_parts": {"sprites": {"piece": "spr_boss_court_grave_parts"}, "dirs": ["none"]},
+    # the Grabastronom: cut from the 1254 px boards of the court delivery at the resolution of the screen (two image
+    # pixels per world pixel, the sizes of the template doubled; the sprites of GameMaker have half of it). His pieces:
+    # the broken ring of the sky, a stone moon with a face, a star, a cracked moon.
+    "grave": {"court": "grave", "dirs": ["right"]},
+    "grave_parts": {"court": "grave", "parts": True, "dirs": ["none"]},
     # the Aschebraut, painted: four poses with their transitions, all eight danced through on her steps; her pieces:
     # the burning lace of her veil, a swirl of flame, a black rose, a drop of flame
     "ash": {"sprites": {"pose": "spr_probe_court_ash"}, "dirs": ["right"]},
     "ash_parts": {"sprites": {"piece": "spr_probe_court_ash_parts"}, "dirs": ["none"]},
-    # the Maskenprozession: only the pixel sprites of the GameMaker version exist (four pictures of its fluttering
-    # mantle, one image pixel a world pixel), an interim figure like the Grabastronom's. Its pieces: the masks of
-    # laurel, of the sun and of weeping, a ribbon.
-    "masks": {"sprites": {"pose": "spr_boss_court_masks"}, "dirs": ["right"]},
-    "masks_parts": {"sprites": {"piece": "spr_boss_court_masks_parts"}, "dirs": ["none"]},
+    # the Maskenprozession: the same way (four pictures of its fluttering mantle). Its pieces: the masks of laurel, of
+    # the sun and of weeping, a ribbon.
+    "masks": {"court": "masks", "dirs": ["right"]},
+    "masks_parts": {"court": "masks", "parts": True, "dirs": ["none"]},
     # the three minibosses: the golem of the forest (spr_fg_boss_golem, 330 px tall) in the palette of each, the thorn
     # keeper with its thorns (tests/tools/bosses/build_minibosses.py), not the small pictures baked from it for GameMaker:
     # at the resolution of the screen, twice their visual height of 116, 130 and 146 world pixels. Three poses: stand,
@@ -292,6 +291,19 @@ def _vram_import(png):
     path.write_text(text, encoding="utf-8")
 
 
+def court_frames(key, parts):
+    """A figure of the court from its 2x2 board (tests/tools/bosses/import_court.py) at twice the size of the template."""
+    sys.path.insert(0, str(ROOT / "tests" / "tools" / "bosses"))
+    import import_court as C  # noqa: E402
+    height, sizes, _ = C.SIZES[key]
+    if parts:
+        frames, origin = C.bake(list(C.cells(key + "_parts")), [2 * v for v in sizes])
+    else:
+        frames, origin = C.bake(list(C.cells(key)), [2 * height] * 4, True)
+    pics = [Image.fromarray(a) for a in frames]
+    return pics, pics[0].size, origin
+
+
 def import_figures(only=None):
     out = OUT / "figures"
     out.mkdir(parents=True, exist_ok=True)
@@ -321,6 +333,10 @@ def import_figures(only=None):
                 for d in spec["dirs"]:
                     anims[f"{action}_{d}"] = [len(cells), len(frames[f"{action}_{d}"])]
                     cells.extend(frames[f"{action}_{d}"])
+        if "court" in spec:
+            pics, cell, origin = court_frames(spec["court"], spec.get("parts", False))
+            anims["piece" if spec.get("parts") else "pose"] = [0, len(pics)]
+            cells.extend(pics)
         for key, name in spec.get("sprites", {}).items():
             take(key, name)
         for action in spec.get("actions", []):

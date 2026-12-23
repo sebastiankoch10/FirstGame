@@ -4,6 +4,9 @@ updated: 2026-12-22
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 2: Grabastronom und Maskenprozession in Bildschirmauflösung
+Figuren und Teile aus den 1254er Tafeln des Hofs in doppelter Größe geschnitten (`tests/tools/godot/import_assets.py`, `godot/scripts/view/boss_view.gd`, `godot/assets/figures/grave*`, `masks*`). Godot-Tests 1841 PASS. Behemoth, Hexen, Wachen folgen.
+
 ### 22.12.2026 · Claude · K83 B2 Bossangriffe (Godot)
 Jeder Hauptboss bringt zusätzlich Einschlagsalven (Bild der Bombe), fünf wechselnde Flächenmuster und Wesen am Rand, die aufladen und quer schießen. Flammen und Schleier gedämpft. `godot/scripts/sim/bosses/boss_onslaught.gd` (neu), `bosses.gd`, `view/boss_view.gd`, `fx/fx.gd`, Shader.
 

@@ -344,13 +344,27 @@ func boss_fight(key: String, stage: int, level: int, build: int, opt: Dictionary
 
 # ---------------------------------------------------------------- a whole run of the bot
 
+const ACT_TALENTS := -1           # talents=-1: the talent points of the act of the level
+
+## What she brings into a later level: a full set of the item level of the level before (act 1 magic, later rare).
+func bring_gear(s: Sim) -> void:
+	var ilvl := 1 + s.level_index * Gear.ILVL_PER_LEVEL
+	for slot in Gear.SLOTS:
+		s.gear.worn[slot] = s.gear.generate(slot, 1 if s.level_index < 3 else 2, ilvl)
+	s.gear.rebuild(s)
+
 func whole_run(opt: Dictionary) -> void:
 	var minutes := float(opt.get("min", "30"))
 	var s := Sim.new(int(opt.get("level", "0")), int(opt.get("seed", "2")))
 	s.test_no_death = true
 	var tp := int(opt.get("talents", "1"))
+	if tp == ACT_TALENTS:
+		@warning_ignore("integer_division")
+		tp = s.level_index / 3 + 1
 	if tp > 0:
 		s.talents.preset(s, tp)
+	if int(opt.get("gear", "0")) > 0 and s.level_index > 0:
+		bring_gear(s)
 	if opt.has("weapon"):
 		s.abilities.enabled = false
 	var bot := Bot.new()
