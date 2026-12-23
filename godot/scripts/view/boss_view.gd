@@ -407,7 +407,7 @@ func _boss(b: Dictionary) -> void:
 	else:
 		pose = _pose(b, fig)
 	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
-	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
+	var dissolve := maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
 	fig.add(U.to3(at.x, at.y, gh), pose, flip, flash, b["lift"], Color(1, 1, 1, 0), dissolve, false)
 	var shrink := 1.0 - 0.5 * clampf(float(b["lift"]) / 150.0, 0.0, 1.0)
 	blobs.flat(U.to3(b["x"], b["y"], gh + 1.0), def.radius * 2.6 / U.UNITS_PER_M * shrink, def.radius * 1.2 / U.UNITS_PER_M * shrink, 0.0, Color(1, 1, 1, 0.9 * shrink))
@@ -527,7 +527,7 @@ func _twins(b: Dictionary) -> void:
 	var i := H.index_of(b["hid"])
 	var def: BossDef = b["def"]
 	var flash := H.flash[i] * H.flash[i] * BOSS_FLASH if i >= 0 else 0.0
-	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
+	var dissolve := maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
 	var clock: float = b["clock"]
 	for w in 2:
 		var fig := _figure("astralfire" if w == 0 else "astralice")
@@ -589,7 +589,7 @@ func _court(b: Dictionary) -> void:
 	if HOVER.has(def.id):
 		lift = HOVER[def.id] + hop + p * 9.0 + 4.0 * sin(clock * 2.7) - fall * 28.0
 	var gh := world.ground_m(b["x"], b["y"]) * U.UNITS_PER_M
-	var dissolve := clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0
+	var dissolve := maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - def.death * 0.55) / (def.death * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
 	var first: int = fig.sheet("pose")[0]
 	# a figure in pixels of the template has its four poses only, a painted one a transition after each
 	var frame := pose if FIGURE.has(def.id) or PLAIN_POSES.has(def.id) else _paint_frame(int(b["hid"]), pose, clock)

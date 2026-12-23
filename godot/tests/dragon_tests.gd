@@ -194,6 +194,7 @@ func test_script() -> void:
 	var b: Dictionary = s.bosses.start_test(s, "dragon", 3)
 	b["x"] = s.hero.x
 	b["y"] = s.hero.y - 600.0
+	b["catch_cd"] = 1.0e9                                    # she stays out of reach on purpose: no catch-up here
 	var order: Array = []
 	var cage := false
 	var said: Array = []
@@ -213,6 +214,7 @@ func test_script() -> void:
 	T.check("dragon: the cauldron and the names of phase 1 show", cage and said.has("Phase 1 - Glutherz") and said.has("Glutkessel") and said.has("Sternenfall"), str(said))
 	var s1 := _sim()
 	var b1: Dictionary = s1.bosses.start_test(s1, "dragon", 1)
+	b1["catch_cd"] = 1.0e9
 	var order1: Array = []
 	var cage1 := false
 	for n in 60 * 40:

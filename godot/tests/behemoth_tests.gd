@@ -13,6 +13,7 @@ func run_all(runner) -> void:
 	test_spit()
 	test_brood()
 	test_walk()
+	test_catch_up()
 	test_script()
 	test_revive()
 
@@ -260,6 +261,28 @@ func test_brood() -> void:
 	for n in 60 * 3:
 		s2.step({})
 	T.check("behemoth: its brood goes with it", s2.horde.index_of(id3) < 0 and s2.bosses.list.is_empty())
+
+## bc_catchup: kept away from, it sinks, travels unseen and breaks out where it announced.
+func test_catch_up() -> void:
+	var s := _sim()
+	var b := _behemoth(s)
+	b["x"] = s.hero.x
+	b["y"] = s.hero.y - 700.0
+	b["timer"] = 99.0
+	b["catch_cd"] = 0.0
+	for i in 90:
+		s.step({})
+		if not (b.get("catch", {}) as Dictionary).is_empty():
+			break
+	T.check("behemoth: out of reach for a moment, it starts to come after her", not (b.get("catch", {}) as Dictionary).is_empty())
+	var to: Vector2 = b["catch"]["to"]
+	T.check("behemoth: the place where it breaks out is announced", not _of(s, b, "swamp_emerge").is_empty())
+	var unseen := false
+	for i in 220:
+		s.step({})
+		unseen = unseen or float(b.get("fade", 0.0)) >= 0.99
+	T.check("behemoth: it travels unseen and stands at the announced place", unseen and Vector2(b["x"], b["y"]).distance_to(to) < 60.0)
+	T.check("behemoth: it is whole again and the move is over", float(b["fade"]) == 0.0 and (b["catch"] as Dictionary).is_empty())
 
 func test_walk() -> void:
 	var s := _sim()

@@ -446,6 +446,10 @@ func _flow(sim, b: Dictionary) -> void:
 	_cut_and_air(sim, b, dt)
 	_enrage_step(sim, b)
 	def.tick(sim, b)
+	if _catch_up(sim, b, def):
+		_place(sim, b, i, def)
+		_contact(sim, b, def)
+		return
 	if def.main and not AbilityData.bare and not b["air"] and not (String(b["state"]) in ["intro", "transition", "enrage"]):
 		BossOnslaught.step(sim, b)
 	b["timer"] = maxf(0.0, b["timer"] - dt)
@@ -483,6 +487,126 @@ func _flow(sim, b: Dictionary) -> void:
 	_arena_step(sim, b)
 	_place(sim, b, i, def)
 	_contact(sim, b, def)
+
+# ---------------------------------------------------------------- catching up (bc_catchup)
+
+const DRAGON := preload("res://scripts/sim/bosses/boss_dragon.gd")
+const BEHEMOTH := preload("res://scripts/sim/bosses/boss_behemoth.gd")
+const TWINS := preload("res://scripts/sim/bosses/boss_twins.gd")
+const CATCH_AFTER := 1.2          # bc_config: this long out of her reach, then an announced move between two attacks
+const CATCH_COOLDOWN := 9.0
+const CATCHERS := {"dragon": {"warning": 1.6, "r": 170.0, "push": 70.0, "sfx": "dragon_wing_1", "rest": 0.9},
+	"behemoth": {"warning": 2.5, "r": 190.0, "push": 80.0, "sfx": "swamp_mud_1", "rest": 0.8},
+	"twins": {"warning": 1.55, "r": 85.0, "sfx": "boss_cast", "rest": 0.7}}
+
+## The dragon, the swamp behemoth and the twins come to her when she keeps away (bc_catchup_step): the place is fixed
+## and announced as it begins and never follows her afterwards. True while such a move owns the boss.
+func _catch_up(sim, b: Dictionary, def: BossDef) -> bool:
+	if not CATCHERS.has(def.id):
+		return false
+	var c: Dictionary = b.get("catch", {})
+	b["catch_cd"] = maxf(0.0, float(b.get("catch_cd", CATCH_COOLDOWN * 0.5)) - U.DT)
+	if not c.is_empty():
+		_catch_run(sim, b, def, c)
+		return true
+	var pressure: float = b.get("pressure", 0.0)
+	b["far_time"] = float(b.get("far_time", 0.0)) + U.DT if pressure > 0.0 else maxf(0.0, float(b.get("far_time", 0.0)) - U.DT * 2.0)
+	if b["state"] != "recovery" or b["cage"] != null or b["air"] or float(b["far_time"]) < CATCH_AFTER or float(b["catch_cd"]) > 0.0:
+		return false
+	_catch_start(sim, b, def)
+	return true
+
+func _catch_start(sim, b: Dictionary, def: BossDef) -> void:
+	var hero: Hero = sim.hero
+	var R: Dictionary = CATCHERS[def.id]
+	var P: Rect2 = sim.map.play
+	var top := 230.0 if def.id == "twins" else 340.0
+	var goal := Vector2(clampf(hero.x, P.position.x + 150.0, P.end.x - 150.0), clampf(hero.y, P.position.y + top, P.end.y - 30.0))
+	goal = sim.map.resolve(goal.x, goal.y, 40.0)
+	var c := {"age": 0.0, "from": Vector2(b["x"], b["y"]), "to": goal, "warning": R["warning"], "stage": 0}
+	b["catch"] = c
+	b["far_time"] = 0.0
+	b["catch_cd"] = CATCH_COOLDOWN
+	state(b, "recovery", float(R["warning"]) + 1.0)
+	var owner: int = b["hid"]
+	var Z: Hazards = sim.hazards
+	var at := goal - Vector2(0, Hazards.FEET)
+	var nm := def.name
+	if def.id == "dragon":
+		Z.circle(owner, "dragon_dive", at.x, at.y, R["r"], R["warning"], 0.35, BossDef.dmg(b, DRAGON.config("slam", b["phase"])["damage"]), nm, {"push": R["push"]})
+	elif def.id == "behemoth":
+		Z.circle(owner, "swamp_emerge", at.x, at.y, R["r"], R["warning"], 0.4, BossDef.dmg(b, BEHEMOTH.PROFILE["stomp"][2]), nm, {"push": R["push"]})
+	else:
+		# the two dissolve into a fire and an ice vortex and form again at her two sides, never on her
+		var a := U.pdir(hero.x, hero.y, b["x"], b["y"]) + 90.0
+		var side := Vector2(U.ldx(220.0, a), U.ldy(150.0, a))
+		for k in 2:
+			var q := hero.x + side.x * (1.0 if k == 0 else -1.0)
+			var r := hero.y + side.y * (1.0 if k == 0 else -1.0)
+			var spot := Vector2(clampf(q, P.position.x + 90.0, P.end.x - 90.0), clampf(r, P.position.y + 240.0, P.end.y - 40.0))
+			c["f%d" % k] = sim.map.resolve(spot.x, spot.y, 40.0)
+			var v: Vector2 = c["f%d" % k] - Vector2(0, Hazards.FEET)
+			Z.circle(owner, "twins_fire_vortex" if k == 0 else "twins_ice_vortex", v.x, v.y, R["r"], R["warning"], 0.3,
+				BossDef.dmg(b, TWINS.PROFILE["frost"][2]) * 0.6, nm)
+	sim.emit({"t": "boss_catch", "x": b["x"], "y": b["y"], "tx": goal.x, "ty": goal.y, "sfx": R["sfx"]})
+
+func _catch_run(sim, b: Dictionary, def: BossDef, c: Dictionary) -> void:
+	c["age"] += U.DT
+	var age: float = c["age"]
+	var warning: float = c["warning"]
+	var p := clampf(age / warning, 0.0, 1.0)
+	var to: Vector2 = c["to"]
+	var done := false
+	b["walk"] = false
+	if def.id == "dragon":
+		# a visible flight: it lifts off, glides to the announced place and comes down as the countdown ends
+		var at: Vector2 = (c["from"] as Vector2).lerp(to, p * p * (3.0 - 2.0 * p))
+		b["x"] = at.x
+		b["y"] = at.y
+		b["lift"] = sin(PI * p) * 230.0
+		b["facing"] = -1.0 if to.x < (c["from"] as Vector2).x else 1.0
+		if p >= 1.0 and c["stage"] == 0:
+			c["stage"] = 1
+			b["lift"] = 0.0
+			sim.emit({"t": "boss_catch", "x": to.x, "y": to.y, "tx": to.x, "ty": to.y, "sfx": "dragon_roar_1", "land": true})
+		done = age >= warning + 0.45
+	elif def.id == "behemoth":
+		# it sinks into the swamp, travels unseen and breaks out at the announced place
+		if age < 0.8:
+			b["fade"] = age / 0.8
+		elif c["stage"] == 0:
+			c["stage"] = 1
+			b["x"] = to.x
+			b["y"] = to.y
+			b["fade"] = 1.0
+		if p >= 1.0:
+			if c["stage"] < 2:
+				c["stage"] = 2
+				sim.emit({"t": "boss_catch", "x": to.x, "y": to.y, "tx": to.x, "ty": to.y, "sfx": "swamp_roar_1", "land": true})
+			b["fade"] = 1.0 - clampf((age - warning) / 0.5, 0.0, 1.0)
+		done = age >= warning + 0.55
+	else:
+		if age < 0.45:
+			b["fade"] = age / 0.45
+		elif c["stage"] == 0:
+			c["stage"] = 1
+			var f: Vector2 = c["f0"]
+			b["x"] = f.x
+			b["y"] = f.y
+			b["ice"] = c["f1"]
+			b["center"] = to - Vector2(0, Hazards.FEET)
+			b["formation"] = "split"
+			b["parts"] = [[f.x, f.y, def.radius], [c["f1"].x, c["f1"].y, def.radius]]
+			b["fade"] = 1.0
+		if p >= 1.0:
+			c["stage"] = 2
+			b["fade"] = 1.0 - clampf((age - warning) / 0.35, 0.0, 1.0)
+		done = age >= warning + 0.4
+	if done:
+		b["catch"] = {}
+		b["fade"] = 0.0
+		b["lift"] = 0.0
+		state(b, "recovery", CATCHERS[def.id]["rest"])
 
 ## Where the abilities meet it: its body, or of a boss with parts (the hydra's heads and necks, combat_body_distance)
 ## the part nearest to the heroine, since every test of a hit measures one circle.

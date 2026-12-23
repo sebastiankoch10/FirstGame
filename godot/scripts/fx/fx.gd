@@ -282,6 +282,8 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				ring(e["x"], e["y"], 6.0, 70.0, 0.25, PALE, 2.6, 0.06)
 				glow(_fig(e["x"], e["y"], 30.0), PALE, 5.0, 0.2, 1.0, 0.14)
+		"boss_catch":
+			_boss_catch(e)
 		"boss_spawn", "boss_cast", "boss_release", "boss_phase", "boss_death", "boss_cage", "boss_lift", "boss_land", "boss_enrage", "boss_shots", "boss_blink_warn", "boss_blink":
 			_boss(e)
 		"boss_sfx":
@@ -718,6 +720,15 @@ const HYDRA_CUES := {"hydra_rise": ["hydra_water"], "hydra_dive": ["hydra_water"
 func _boss_sfx(e: Dictionary) -> void:
 	for c in HYDRA_CUES.get(String(e["key"]), []):
 		audio.play(c, 0.8)
+
+## A boss comes after her (bc_catchup): its cry where it sets off, the blow where it arrives.
+func _boss_catch(e: Dictionary) -> void:
+	audio.play(String(e["sfx"]), 0.9)
+	if e.get("land", false):
+		rig.add_trauma(0.45)
+		if enabled:
+			flash(_fig(e["x"], e["y"], 40.0), Color(1.0, 0.72, 0.4), 4.0, 8.0, 0.25)
+			burst("flare", _fig(e["x"], e["y"], 6.0), 1.0)
 
 ## A strike of the hydra (hydra_event): light at the floor, the shake of its blows, the sound of its element.
 func _hydra_strike(e: Dictionary) -> void:
