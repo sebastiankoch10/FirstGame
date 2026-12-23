@@ -846,6 +846,9 @@ func _list(labels: Array, values: Array) -> void:
 		else:
 			draw_rect(r, Color(Color("0F1219"), 0.9 if over else 0.78))
 			draw_rect(r, Color(1, 1, 1, 0.16 if over else 0.07), false, 1.0)
+		if String(labels[i]) == CONFIRM[0]:          # throwing a run away is marked as such
+			draw_rect(r, Color(0.82, 0.22, 0.18, 0.16))
+			draw_rect(r, Color(0.82, 0.22, 0.18, 0.8), false, 1.0)
 		var cy := r.get_center().y
 		Ui.text(self, Ui.cond_b(), r.position.x + 32, cy, String(labels[i]).to_upper(), 24, Color(Ui.TEXT, 1.0 if on else 0.8), 0, 0.6)
 		var v := String(values[i]).to_upper()

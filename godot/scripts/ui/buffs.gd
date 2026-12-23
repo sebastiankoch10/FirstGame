@@ -13,7 +13,7 @@ extends RefCounted
 const SIZE := 46.0
 const GAP := 12.0
 const PER_ROW := 8                # signs per row before the next row starts
-const GOLD := Color("9A773E")     # frame of a buff
+const GOLD := Color("D9A84E")     # frame of a buff
 const GREY := Color("5F584C")     # frame of a lasting buff
 const RED := Color("D2382E")      # frame of a debuff
 const VOID := Color("07060A")

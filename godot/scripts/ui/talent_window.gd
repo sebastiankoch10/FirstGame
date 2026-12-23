@@ -647,7 +647,8 @@ func _draw_map(ci: Control) -> void:
 	# what the search finds
 	for id in found:
 		var p := to_screen(npos(Talents.node(id))) + off
-		ci.draw_arc(p, node_r(Talents.node(id)) + 7.0 + 2.0 * sin(time * 6.0), 0.0, TAU, 32, Color(1.0, 0.95, 0.6, 0.9), 2.5, true)
+		ci.draw_arc(p, node_r(Talents.node(id)) + (3.0 if found.size() > 8 else 7.0 + 2.0 * sin(time * 6.0)), 0.0, TAU, 32,
+			Color(1.0, 0.95, 0.6, 0.5 if found.size() > 8 else 0.9), 1.5 if found.size() > 8 else 2.5, true)      # many hits: thin rings, no knot
 	# the search field
 	var sr := _search_rect()
 	sr.position += off

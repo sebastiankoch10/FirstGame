@@ -345,7 +345,7 @@ func _draw_icons(ci: CanvasItem) -> void:
 		if it != null:
 			ci.draw_texture_rect(icon_of(it), Rect2(r.get_center() - Vector2(48, 48), Vector2(96, 96)), false, Color(1, 1, 1, 0.3 if src else 1.0))
 		else:
-			ci.draw_texture_rect(_empty_icon(i), Rect2(r.get_center() - Vector2(24, 24), Vector2(48, 48)), false, Color(1, 1, 1, 0.22))
+			ci.draw_texture_rect(_empty_icon(i), Rect2(r.get_center() - Vector2(24, 24), Vector2(48, 48)), false, Color(1, 1, 1, 0.4))
 	for i in mini(Gear.BAG, sim.gear.bag.size()):
 		var br := bag_rect(i)
 		if not br[1]:
