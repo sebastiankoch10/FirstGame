@@ -9,7 +9,7 @@ agent: Claude
 
 ## Stand des Dauerauftrags
 1. **K82 fertig gebaut, nicht abgenommen:** Fähigkeiten je Rang schwächer (`tests/tools/godot/ability_tune.json`, Grundformen ohne Element nur halb so stark), niemand wird dauerhaft festgehalten, Karussell stößt statt zu werfen, Heilung als sechste passive Form (301, 750–756, beim ersten Aufstieg im Angebot), Bosskämpfe 2 bis 3 Minuten (`Bosses.LIFE_K`), Eliten schwächer. Messverfahren: [[Godot-Fassung]] „Balancing der Godot-Fassung“.
-2. **K83:** B1 (Licht), B2 (Bossangriffe) und B3 (Fähigkeiten an der Form erkennbar, [[Godot-Fassung]] „Körper der Fähigkeiten“) gebaut, nicht abgenommen. B4/B5 nachgeprüft. **Als Nächstes die fünf Effektregeln messen** (`tests/tools/godot/rules.py`).
+2. **K83:** B1 (Licht), B2 (Bossangriffe) und B3 (Fähigkeiten an der Form erkennbar, [[Godot-Fassung]] „Körper der Fähigkeiten“) gebaut, nicht abgenommen. B4/B5 nachgeprüft, fünf Effektregeln neu gemessen (Regel 5 verfehlt, [[Bugs & Ideen]]). **Als Nächstes Schritt 4**.
 3. **Ganz am Ende: K84 Samurai-Stilprobe** (Nutzer 22.12.). Codex hat Vergleichspakete Arcade und Diorama in `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` übergeben (`README.md` lesen).
 4. Übriges aus „Offen“ und [[Bugs & Ideen]] „K81 Godot …“, inklusive Level 4 bis 9 und 24 Talentknoten.
 5. Gesamtlauf, Aufnahmen, Bericht mit Abnahmeliste.
