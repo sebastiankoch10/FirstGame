@@ -68,7 +68,6 @@ const FOX_RUN_OX := {"down": [-2, -2, 0, 3, 0, 2, 1, -1], "down_left": [-8, 0, -
 	"up": [-1, -6, -7, -6, -5, 16, 2, 8], "up_left": [11, 13, 2, -8, 5, -12, -13, 2]}
 
 var sim: Sim
-var hero_style := -1             # the look of her figure now (Settings "style"; 0 for the Arkanistin)
 var hero_batch := FigurePages.new()
 var hero_ghost := FigurePages.new()      # her figure and a pale line where enemies or walls cover her
 var fox_batch: FigurePages               # the Arkanistin's fox, made only for her
@@ -162,9 +161,12 @@ func setup(s: Sim) -> void:
 	_floor_map()
 	mage = sim.hero.klass == "mage"
 	if mage:
+		hero_batch.setup(ARCANIST, 10, FigureBatch.PAINTED, 0.5)
 		fox_batch = FigurePages.new()
 		fox_batch.setup(FOX, 1, FigureBatch.PAINTED, 0.5)
 		add_child(fox_batch)
+	else:
+		hero_batch.setup(["samurai"], 10)
 	var figures: Array = HORDE_FIGURES.get(sim.map.world, HORDE_FIGURES["schrein"])
 	horde_blade = []
 	for f in figures:
@@ -189,7 +191,9 @@ func setup(s: Sim) -> void:
 			tables.append(fb.table(ACTIONS))
 			horde_blade.append(false)
 			add_child(fb)
-	_hero_figure()
+	add_child(hero_batch)
+	hero_ghost.setup(ARCANIST if mage else ["samurai"], 1, FigureBatch.GHOST, 0.5 if mage else 1.0)
+	add_child(hero_ghost)
 	blobs.multimesh = _flat_multimesh(BLOB, 360, -2, false)
 	add_child(blobs)
 	var area_mat := ShaderMaterial.new()
@@ -365,40 +369,11 @@ func clear_round_hero(cam: Camera3D) -> void:
 	RenderingServer.global_shader_parameter_set("clear_aspect", size.x / maxf(1.0, size.y))
 	RenderingServer.global_shader_parameter_set("hero_clear", Vector4(c.x / c.w, c.y / c.w, 0.46, 0.92) if c.w > 0.0 else Vector4())
 
-## Her figure and the pale copy of it: the Arkanistin, or the Samurai in the look of the settings (K84: today's, or
-## one of the two trial styles; rules and hit areas are the same for all three). Arcade keeps its pixels at two screen
-## points, Diorama is painted at one.
-func _hero_figure() -> void:
-	var st := 0 if mage else int(Settings.v["style"])
-	if st == hero_style:
-		return
-	if hero_style >= 0:
-		hero_batch.queue_free()
-		hero_ghost.queue_free()
-		hero_batch = FigurePages.new()
-		hero_ghost = FigurePages.new()
-		trail.clear()                  # its pictures belong to the old pages
-	hero_style = st
-	var pages: Array = ARCANIST if mage else ["samurai"]
-	var shader: Shader = FigureBatch.PAINTED if mage else FigureBatch.SHADER
-	var art := 0.5 if mage else 1.0
-	if st > 0:
-		pages = []
-		for page in "abcde":
-			pages.append("samurai_%s_%s" % [["arcade", "diorama"][st - 1], page])
-		shader = FigureBatch.SHADER if st == 1 else FigureBatch.PAINTED
-		art = 1.0 if st == 1 else 0.5
-	hero_batch.setup(pages, 10, shader, art)
-	add_child(hero_batch)
-	hero_ghost.setup(pages, 1, FigureBatch.GHOST, art)
-	add_child(hero_ghost)
-
 func update(dt: float) -> void:
 	time += dt
 	if _quality_seen != Settings.stamp:
 		_quality_seen = Settings.stamp
 		Settings.apply_env(env)
-		_hero_figure()
 	if water_mat != null:
 		for w in water:
 			((w as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("now", time)
@@ -598,7 +573,7 @@ func _hero(dt: float) -> int:
 		flip = c[2]
 	elif hero.hurt_flash > 0.0:
 		c = hero_batch.cells("hurt", d8)
-		frame = c[0] + (clampi(int((1.0 - hero.hurt_flash / 0.2) * c[1]), 0, int(c[1]) - 1) if hero_style > 0 else 0)
+		frame = c[0]
 		flip = c[2]
 	elif land_t > 0.0:
 		c = hero_batch.cells("landing", d8)
@@ -607,17 +582,8 @@ func _hero(dt: float) -> int:
 	elif hero.attack_timer > 0 and (H.on or mage):
 		# all nine hits are pictures of her own figure; the held pose of the finale is its third picture; the
 		# Arkanistin raises her staff until the release (Arcane.pose_frame)
-		var act := "hit%d" % hero.attack_sheet
-		var pose: int = sim.arcane.pose_frame(hero) if mage else H.pose_frame()
-		if hero_style > 0:
-			# the trial styles draw every blow for itself (the template takes the sheet of blow 8 for blow 5) and loop
-			# while the finale is charged (their README)
-			act = "hit%d" % H.k
-			if H.k == 9 and pose == 2:
-				act = "charge"
-				pose = int(maxf(0.0, H.clock - H.starts[2]) * 8.0 / 60.0) % 8
-		c = hero_batch.cells(act, U.dir8(hero.attack_direction))
-		frame = c[0] + clampi(pose, 0, int(c[1]) - 1)
+		c = hero_batch.cells("hit%d" % hero.attack_sheet, U.dir8(hero.attack_direction))
+		frame = c[0] + clampi(sim.arcane.pose_frame(hero) if mage else H.pose_frame(), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.moving:
 		c = hero_batch.cells("run", d8)

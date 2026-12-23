@@ -4,6 +4,9 @@ updated: 2026-12-23
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 23.12.2026 · Claude · Samurai-Stilprobe beendet, Arcade gelöscht
+Einstellung „Samurai-Stil“ ausgebaut (`settings.gd`, `ui.gd`, `world_view.gd`, `settings_tests.gd`, `import_assets.py`, `art_paths.py`), Arcade samt Quellen gelöscht, Diorama nur noch im ArtPack.
+
 ### 23.12.2026 · Claude · Figurenregel: 2D für immer, Grundregel als Entwurf
 Nach dem Gespräch mit dem Nutzer: Regel und offene Fragen in `docs/Design/Visuelles Leitbild & Animation.md` 4.7, dazu DECISIONS, Bugs & Ideen, HANDOFF. Die Proben (Konzeptfiguren, 3D-Skelett) sind verworfen, nicht committet, nichts im Spiel geändert.
 Nachtrag: Punkte 2–8 vom Nutzer bestätigt, Punkt 1 in messbare Merkmale gefasst (wartet auf OK); `AGENTS.md` nachgezogen.

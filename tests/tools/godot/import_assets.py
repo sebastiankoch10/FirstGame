@@ -307,22 +307,6 @@ def _vram_import(png):
     path.write_text(text, encoding="utf-8")
 
 
-def import_samurai_styles():
-    """K84: the trial styles of the Samurai (Codex): their pages as delivered, pictures kept lossless (no mipmaps, and
-    not turned into video memory by a use in 3D)."""
-    for style in ("arcade", "diorama"):
-        for page in "abcde":
-            stem = f"samurai_{style}_{page}"
-            for ext in (".png", ".json"):
-                shutil.copyfile(AP.SAMURAI_STYLES / style / (stem + ext), OUT / "figures" / (stem + ext))
-            path = OUT / "figures" / (stem + ".png.import")
-            if not path.exists():
-                path.write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n'
-                                'compress/mode=0\nmipmaps/generate=false\ndetect_3d/compress_to=0\nprocess/size_limit=0\n',
-                                encoding="utf-8")
-    print("samurai styles: 10 pages")
-
-
 def court_frames(key, parts):
     """A figure of the court from its 2x2 board (tests/tools/bosses/import_court.py) at twice the size of the template."""
     sys.path.insert(0, str(ROOT / "tests" / "tools" / "bosses"))
@@ -881,8 +865,6 @@ if __name__ == "__main__":
         if w.startswith("world="):            # only some worlds: world=wald,nebelgrat
             for key in w.split("=", 1)[1].split(","):
                 import_world(key)
-    if "samurai_styles" in what:
-        import_samurai_styles()
     if "sfx" in what:
         import_sfx()
     if "music" in what:

@@ -4,6 +4,7 @@ updated: 2026-12-23
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-23 · Samurai-Stilprobe beendet (Nutzer):** Arcade endgültig gelöscht; Diorama bleibt im ArtPack, wird aber nicht eingesetzt (Claudes Lesart: auch die Kopien im Spiel und die Einstellung „Samurai-Stil“ sind raus). Ersetzt K84.
 - **2026-12-23 · 2D nur für Figuren; Samurai und Pavian neu (Nutzer):** Welt und Fähigkeiten bleiben 3D. Samurai und Laubpavian werden nach den neuen Gegnern neu gemalt; das ersetzt Claudes R19-Wahl „Heute bleibt“.
 - **2026-12-23 · Grundregel Figuren, Punkte 2–8 (Nutzer):** bestätigt (Maßstab Skelett-Machart, keine groben Pixel, Vorschläge vor Gestaltung, der Nutzer entscheidet das Aussehen, messbare Vorgaben, neue Gegner zuerst, Bilder in den Chat). Für das Aussehen von Figuren ersetzt das „angehalten wird nicht mehr“ (21.12.). Punkt 1 (was gleich ist) wartet auf das OK. [[Visuelles Leitbild & Animation]] 4.7.
 - **2026-12-23 · Figuren bleiben für immer 2D (Nutzer):** Alle Monster, Gegner, Bosse und Charaktere; kein 3D-Modell, das zu 2D gerendert wird. Grund: gemischte Verfahren sahen uneinheitlich aus, Claude hatte den Weg ohne Rückfrage gewählt. Die gemeinsame Grundregel liegt als Entwurf in [[Visuelles Leitbild & Animation]] 4.7.

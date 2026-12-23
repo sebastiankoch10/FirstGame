@@ -1,8 +1,10 @@
 # Samurai für Claude Code · Godot 4.8
 
+**Stand 23.12.2026 (Nutzer):** Arcade ist gelöscht. Diorama bleibt hier liegen und ist **nicht im Spiel** (gerendertes 3D-Modell, widerspricht der 2D-Figurenregel). Was unten zu Arcade oder zum Einbau steht, ist Verlauf.
+
 **Auftrag für die Übergabe, 22.12.2026**
 
-Vergleiche [Arcade und Diorama in Bewegung](animation.html). Unter [Standbilder](index.html) liegen fünf frühere Stilentwürfe mit dem heutigen Spiel als Maßstab. Die beiden ausgewählten Figuren wurden für alle Blickrichtungen und Bewegungen neu modelliert. Die beiden Originalzeichnungen in `quelle/` sind die gestalterischen Vorlagen. Die spielnahen Aufnahmen des Ergebnisses sind [Arcade](arcade_tempel.png), [Diorama](diorama_tempel.png) und [zehn Posen pro Stil](Bewegungen.png).
+Vergleiche [Arcade und Diorama in Bewegung](animation.html). Unter [Standbilder](index.html) liegen fünf frühere Stilentwürfe mit dem heutigen Spiel als Maßstab. Die beiden ausgewählten Figuren wurden für alle Blickrichtungen und Bewegungen neu modelliert. Die beiden Originalzeichnungen in `quelle/` sind die gestalterischen Vorlagen. Die spielnahen Aufnahmen des Ergebnisses sind Arcade (gelöscht), [Diorama](diorama_tempel.png) und [zehn Posen pro Stil](Bewegungen.png).
 
 **Stand** · Zwei alternative Sprite-Pakete zur Einbindung. Kein Paket ist als Spielstandard ausgewählt oder persönlich abgenommen. Die Zeichnungen im Größenvergleich zeigen das Konzept. Die Animationen verwenden die fertigen Tafeln auf einem festen Godot-Hintergrund. Die Tempel-PNGs der Pakete zeigen echte Zeichnung über die Figuren-Shader im isolierten Godot-Test. Bewegung durch die Welt, Schatten, Sprunghöhe, Effekte und Spielregeln bleiben Aufgaben des Spiels.
 

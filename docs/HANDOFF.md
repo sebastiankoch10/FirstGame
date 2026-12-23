@@ -11,7 +11,7 @@ agent: Claude
 - Visuelles (23.12.): Figurenregel festgehalten (2D entschieden, Rest Entwurf); am Spiel nichts geändert.
 - R13 bis R20: Boss-Restbefunde, Zahlenvergleich mit der Vorlage, Talentvorschau, Waldwesen ab Level 5, Gamepad.
 - R16 (Miniboss-Figuren) gestrichen (Nutzer). R18 (beschworene Wesen als Figuren) nicht gebaut: nicht beauftragt.
-- R19: Der heutige Samurai bleibt Standard, Arcade und Diorama umschaltbar.
+- K84 beendet (Nutzer 23.12.): Arcade gelöscht, Diorama nur noch im ArtPack, Einstellung „Samurai-Stil“ raus.
 
 ## Ausprobieren
 - `& "godot\Spiel starten.cmd"` (PowerShell im Projektordner).
@@ -33,4 +33,4 @@ Godot-Logik 1884 PASS, 0 FAIL (23.12.). Zahlenvergleich 618 gleich, 1 gewollt an
 ## Offen: Entscheidungen nur des Nutzers
 - **Figuren bleiben 2D** (entschieden 23.12.). Grundregel in [[Visuelles Leitbild & Animation]] 4.7: Punkte 2–8 bestätigt, Punkt 1 wartet auf OK. Vor neuen Figuren offen: wer malt. Uncommittet und verworfen: `tests/tools/godot/figures2d/`, `figures3d/skeleton.py`.
 - Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen. Die neuen Boss- und Wächterfiguren sind 3D-Render und widersprechen der 2D-Regel.
-- Samurai und Pavian: nach den neuen Gegnern neu malen (Nutzer 23.12.). Arcade und Diorama sind 3D-Render und passen auch nicht.
+- Samurai und Pavian: nach den neuen Gegnern neu malen (Nutzer 23.12.).

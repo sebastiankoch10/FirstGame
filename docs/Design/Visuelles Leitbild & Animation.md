@@ -314,7 +314,7 @@ Vor dem Einbau sieht der Nutzer jede neue Figur neben dem Skelettkrieger in Spie
 
 **Entschieden (Nutzer 23.12.):**
 - Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.
-- Samurai und Laubpavian passen nicht und werden nach den neuen Gegnern neu gemalt. Auch die Samurai-Stile Arcade und Diorama (Codex 22.12.) passen nicht: gerenderte 3D-Modelle, Arcade zudem mit groben Pixeln.
+- Samurai und Laubpavian passen nicht und werden nach den neuen Gegnern neu gemalt. Die Samurai-Stilprobe (K84) ist beendet: beide Stile waren gerenderte 3D-Modelle. Arcade ist gelöscht, Diorama bleibt im ArtPack liegen und wird nicht eingesetzt.
 
 **Offen, nur der Nutzer entscheidet:**
 - **Wer malt?** Claude kann diese Machart nicht malen. Nötig ist ein Bildgenerator, etwa Codex; dafür müsste „in Godot kein Codex“ (20.12.) für Figuren fallen.
