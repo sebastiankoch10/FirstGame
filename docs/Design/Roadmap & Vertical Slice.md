@@ -384,7 +384,18 @@ Die Meldung „Dauerauftrag abgearbeitet“ vom 23.12. war falsch: Unter „K81 
 | R11 | Zahlen: Vergleich der Bossangriffe im Werkzeug; Arkanistin mit dem Bot klären | teilweise: Drache verglichen; die anderen Bosse stehen im Code, nicht in Strukturen; Arkanistin-Tode mit dem Bot nicht geklärt |
 | R12 | Gesamtlauf der Godot-Tests, Filme aller geänderten Fähigkeiten und aller Bosse, Doku, Bericht | offen |
 
-„Samurai neu ausarbeiten“ (ursprünglich Schritt 3) ist nicht gebaut: Die Ausarbeitung setzt die Stilwahl aus K84 voraus.
+**Nutzer 23.12. (morgens): alles, was als „bleibt offen“ gemeldet war, wird ausgearbeitet.** Reihenfolge:
+
+| Nr. | Inhalt | Stand |
+|---|---|---|
+| R13 | Talentfenster auf die Breite der anderen Reiter; Restbefunde zum Aussehen je Boss ([[Bugs & Ideen]] „K81 Godot …“), dazu die Befunde des Bildprüfers vom 23.12. | offen |
+| R14 | Zahlen aller Bosse gegen die Vorlage vergleichen (nicht nur Drache); Arkanistin: Ursache der Bot-Tode klären und beheben | offen |
+| R15 | Lebende Vorschau einer Elementversion im Talentfenster | offen |
+| R16 | Eigene Figuren für die drei Minibosse | offen |
+| R17 | Neue Gegner für die späten Levels (ersetzt die Entscheidung „die Horde bleibt bei drei“) | offen |
+| R18 | Beschworene Wesen (Golem, Wölfe, Raben und die übrigen) im Pixel-Look der Figurenregel | offen |
+| R19 | Samurai neu ausarbeiten; den Stil wählt Claude nach den drei Filmen, umschaltbar bleibt es | offen |
+| R20 | Gamepad mit simulierten Eingaben prüfen (ein echtes Pad hat Claude nicht) | offen |
 
 ### K82 Fähigkeiten schwächer, Heilung als passive Form (Nutzer 22.12.2026, gebaut am 22.12., nicht abgenommen)
 **Auftrag:** Nach dem Spielen der Godot-Fassung: Das Balancing des Anfangs gefällt; sobald Elemente da sind, sind die Fähigkeiten zu stark („die Gegner kommen nicht mehr dran“, „die normale Horde ist uninteressant“, „nicht mit allem einen Strom komplett auslöschen“). Bewusst ohne Beispiele: alle Fähigkeiten werden durchgegangen. Heilung war für die Passiven gedacht und fehlt als verlässliche Wahl von Anfang an. Nur die Godot-Fassung; die Vorlage bleibt.

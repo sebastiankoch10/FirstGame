@@ -49,6 +49,7 @@ static func _size(v: float) -> Vector3:
 	return Vector3(v, v, v)
 
 ## The node `key` of a thing: taken from the shapes once, given back when the thing goes.
+const SEED_TONES: Array[Color] = [Color(0.4, 0.22, 0.0), Color(1.0, 0.7, 0.08), Color(1.0, 0.92, 0.5)]   # gold, unlike any tuft of the ground
 const HEAL_TONES: Array[Color] = [Color(0.02, 0.2, 0.08), Color(0.2, 0.85, 0.42), Color(0.82, 1.0, 0.86)]
 
 func _one(st: Dictionary, key: String, name: String, S: Dictionary, three: Array = []) -> Node3D:
@@ -245,7 +246,7 @@ func _heal_things(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> bool
 	if t.get("light", false):
 		var id := float(t.get("id", 0))
 		var p := _at(t["x"], t["y"], 11.0 + sin(fx.time * 3.0 + id) * 3.0)
-		_put(_one(st, "b", "star", S), p, Basis(Vector3.UP, fx.time * 1.8 + id), _size(maxf(0.02, 1.0 * k)))
+		_put(_one(st, "b", "star", S, SEED_TONES), p, Basis(Vector3.UP, fx.time * 1.8 + id), _size(maxf(0.02, (1.0 + 0.18 * sin(fx.time * 5.0 + id)) * k)))
 		return true
 	if t.get("spring", false):
 		var r: float = t["r"]
