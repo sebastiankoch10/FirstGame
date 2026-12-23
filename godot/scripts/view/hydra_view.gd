@@ -210,7 +210,7 @@ func draw(b: Dictionary) -> void:
 		cam_at = Vector2(H["bx"], float(H["by"]) + CAM_DY)
 	var fl := sim.map.hall_h
 	var hi := sim.horde.index_of(b["hid"])
-	var flash := sim.horde.flash[hi] * sim.horde.flash[hi] if hi >= 0 else 0.0
+	var flash := sim.horde.flash[hi] * sim.horde.flash[hi] * 0.1 if hi >= 0 else 0.0     # as for every boss: struck all the time it would stay white
 	var water := fl + maxf(1.0, 14.0 * float(A["rise"]) + float(A["surge"]))
 	# its pool shows while the flood is down, the flood rises round the arena
 	pool.visible = float(A["rise"]) < 0.98

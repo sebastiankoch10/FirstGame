@@ -11,7 +11,6 @@ var glows: Array = []             # {n: MeshInstance3D, t, dur, s0, s1, col, hdr
 var arcs: Array = []              # {n, ev, head, fade, live, wake, fade_time}
 var marks: Array = []             # {scorch: Decal, cracks: Decal, t, live, heat, hold, dark}
 var waves: Array = []             # fronts of pressure in the finished picture: {pos, t, dur, size, strength}
-var rings: Array = []             # rings of light over the ground: {n, t, dur, r0, r1, col, hdr, width}
 var bolts: Array = []             # strokes of lightning: {n, t, dur, strength}
 var washes: Array = []            # light that runs over the ground without a line: {n, t, dur, r0, width, veil, hold}
 var cam: Camera3D
@@ -26,7 +25,6 @@ var _glow_next := 0
 var _arc_next := 0
 var _mark_next := 0
 var _wave_next := 0
-var _ring_next := 0
 var _bolt_next := 0
 var _wash_next := 0
 
@@ -74,19 +72,6 @@ func build(s: Sim, camera: Camera3D) -> void:
 		marks.append({"scorch": sc, "cracks": cr, "t": 0.0, "live": 0.0, "heat": 0.0, "hold": 0.0, "dark": 0.0})
 	for i in 6:
 		waves.append({"pos": Vector3.ZERO, "t": 0.0, "dur": 0.0, "size": 0.0, "strength": 0.0})
-	var ring_mat := ShaderMaterial.new()
-	ring_mat.shader = load("res://shaders/fx_ring.gdshader")
-	ring_mat.set_shader_parameter("noise_tex", tex["noise"])
-	var ring_plane := PlaneMesh.new()
-	ring_plane.size = Vector2(2, 2)
-	ring_plane.material = ring_mat
-	for i in 10:
-		var rn := MeshInstance3D.new()
-		rn.mesh = ring_plane
-		rn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rn.visible = false
-		add_child(rn)
-		rings.append({"n": rn, "t": 0.0, "dur": 0.0, "r0": 0.0, "r1": 1.0, "col": Color.WHITE, "hdr": 1.0, "width": 0.05})
 	_build_bolts()
 	_build_washes()
 	# bent air is laid over the finished picture (so water and effects bend with it); the HUD lies above
@@ -400,25 +385,12 @@ func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float
 	M["hold"] = hold
 	M["cool"] = cool
 
-## A thin ring of light that runs over the ground from radius r0 to r1 (world units of the game logic).
+## Light that runs outward over the ground (the sword circles of the finale, the bomb, a landing): a soft, ragged
+## front, never a drawn line (user 22.12.2026). width: the share of the radius the front covers, at least 0.16.
 func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr: float, width: float = 0.06) -> void:
 	if tracing:
 		trace["ring"] = trace.get("ring", 0) + 1
-	var R: Dictionary = rings[_ring_next]
-	_ring_next = (_ring_next + 1) % rings.size()
-	R["t"] = 0.0
-	R["dur"] = dur
-	R["r0"] = r0 / maxf(1.0, r1)
-	R["col"] = col
-	R["hdr"] = hdr
-	R["width"] = width
-	var n: MeshInstance3D = R["n"]
-	var fh := sim.map.surface_h(x, y)
-	var m := r1 / U.UNITS_PER_M
-	n.transform = Transform3D(Basis.from_scale(Vector3(m, 1, m)), U.to3(x, y, fh + 3.0))
-	n.set_instance_shader_parameter("tint", Color(col.r * hdr, col.g * hdr, col.b * hdr, 1.0))
-	n.set_instance_shader_parameter("ring", Vector4(R["r0"], width, 1.0, 0.2))
-	n.visible = true
+	wash(x, y, r0, r1, dur, col, minf(hdr, 1.4), maxf(0.16, width * 2.5), 0.04, 0.25)
 
 ## A stroke of lightning from a to b (points of the 3D world). It shows after `delay` seconds for `dur` seconds:
 ## at full strength for the first third, then it dies away. width and jag in metres.
@@ -551,17 +523,6 @@ func update(dt: float) -> void:
 			continue
 		var head := Heavy.ease_out(A["head"])
 		n.set_instance_shader_parameter("anim", Vector4(head * (1.0 + A["wake"] * (1.0 - A["fade"])), A["fade"] * A["fade"], A["wake"], 1.0 if e["stab"] else 0.0))
-	for R in rings:
-		var rn: MeshInstance3D = R["n"]
-		if not rn.visible:
-			continue
-		R["t"] += dt
-		var rp: float = R["t"] / maxf(0.01, R["dur"])
-		if rp >= 1.0:
-			rn.visible = false
-		else:
-			var re := 1.0 - (1.0 - rp) * (1.0 - rp)
-			rn.set_instance_shader_parameter("ring", Vector4(lerpf(R["r0"], 0.97, re), R["width"], (1.0 - rp) * (1.0 - rp * rp), 0.25))
 	for B in bolts:
 		if not B["live"]:
 			continue

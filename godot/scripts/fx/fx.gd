@@ -354,8 +354,8 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				var p := _fig(e["x"], e["y"], 30.0)
 				ring(e["x"], e["y"], 12.0, Sim.REVIVE_CLEAR, 0.5, PALE, 3.0, 0.03)
-				glow(p, PALE, 7.0, 0.3, 2.2, 0.3)
-				flash(p, PALE, 9.0, 10.0, 0.5)
+				glow(p, PALE, 3.0, 0.3, 1.0, 0.25)
+				flash(p, PALE, 4.0, 7.0, 0.5)
 		"place":
 			# a place of the run is explored (run_progress_explored): its cue and a pale pulse of light (light_pulse)
 			if e["phase"] == "done" and PLACE_SOUND.has(e["kind"]):
