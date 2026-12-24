@@ -18,8 +18,8 @@ const CARD_W := 410.0
 const CARD_H := 640.0             # finished abilities need the room (user 24.12.2026: the offer shows them)
 const FOOT_STEP := 20.0           # step of the lines above the button of a card
 const EL_S := 84.0                # the places of the drag menu (edrag_layout)
-const EL_GAP := 12.0
-const EL_SPLIT := 28.0
+const EL_GAP := 8.0                # K85: narrow enough to leave the hearts beside the menu free
+const EL_SPLIT := 12.0
 const EL_Y := H - 262.0
 const END_BAR_FROM := 0.5         # the bar of the account level on the end screen runs from here for END_BAR_LEN s
 const END_BAR_LEN := 1.3
@@ -985,7 +985,7 @@ func _element() -> void:
 	var wk := Elements.weapon_slot()
 	var first: Rect2 = rects[wk]
 	var last: Rect2 = rects[wk - 1]
-	var panel := Rect2(first.position.x - 16, EL_Y - 62, last.end.x - first.position.x + 32, EL_S + 62 + 34)
+	var panel := Rect2(first.position.x - 10, EL_Y - 62, last.end.x - first.position.x + 20, EL_S + 62 + 34)
 	Ui.panel(self, panel, Color(0.05, 0.06, 0.1, 0.94), Ui.GOLD_LO)
 	Ui.text(self, Ui.cond_b(), first.position.x, panel.position.y + 14, "WAFFE", 14, Ui.ACCENT, 0, 0.5)
 	Ui.text(self, Ui.cond_b(), (rects[0] as Rect2).position.x, panel.position.y + 14, "AKTIV", 14, Ui.ACCENT, 0, 0.5)
@@ -1066,7 +1066,7 @@ func _badge(x: float, y: float, el: int) -> void:
 	draw_texture_rect(Ui.tex("elem_%d" % el), Rect2(x - 6, y - 6, 12, 12), false, Color.WHITE)
 
 func _short(t: String) -> String:
-	return t if t.length() <= 13 else t.substr(0, 12) + "."
+	return t if t.length() <= 12 else t.substr(0, 11) + "."
 
 ## The card above the marked place: what the ability becomes with the element, or why it cannot take it.
 func _preview(q: Rect2, k: int, el: int) -> void:

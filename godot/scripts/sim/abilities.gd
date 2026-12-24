@@ -103,9 +103,9 @@ func weapon_hit(sim, dir: float) -> void:
 		return
 	var els: Array = []
 	for f in active:
-		if f.cooldown > 0.0 or f.due >= 0.0:
+		if f.cooldown > 0.0 or f.due > 0.0:
 			continue
-		f.due = 0.0 if els.is_empty() else els.size() * HIT_GAP + 1.0     # this step counts for those that wait their turn
+		f.due = els.size() * HIT_GAP + 1.0     # this step counts: the first one casts in the step of the hit
 		els.append(f.el)
 	if not els.is_empty():
 		sim.emit({"t": "ab_release", "x": sim.hero.x, "y": sim.hero.y, "dir": dir, "el": els[0], "els": els, "gap": HIT_GAP})
@@ -479,6 +479,8 @@ func step(sim) -> void:
 			f.due = -1.0
 		elif f.due > 0.0:
 			f.due -= 1.0
+		elif f.due == 0.0 and not free and f.cooldown > -HIT_WAIT_MAX:
+			f.due = -1.0             # it found no target on its own and her weapon is at work again: it waits for the hit
 		elif f.due < 0.0 and f.cooldown <= 0.0 and (free or f.cooldown <= -HIT_WAIT_MAX):
 			f.due = 0.0
 			if f.cooldown > -tick:

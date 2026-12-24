@@ -4,6 +4,11 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · K85 Kugeln und Hits (gebaut, Abschluss offen)
+Nutzer (Plan per Klick freigegeben): Die Hits der Waffe lösen die bereiten aktiven Fähigkeiten aus; aktive Fähigkeiten haben zwei Sockel für Elementkugeln, passive einen, der Auto-Hit einen (zweite Kugel: Reaktion der beiden oder +25 % Schaden); Ziehmenü mit Waffe und Sockeln, Edelsteine im HUD, zweite Kugel im Pausenmenü. Nach der Bildprüfung nachgebessert: Formen warten bei Gegnern in Waffenreichweite immer auf den Hit, stärkeres Aufblitzen an der Waffe, schmaleres Ziehmenü.
+Tests: Godot-Logik 2056 PASS, 0 FAIL (vor den Nachbesserungen, mit offenen Änderungen eines anderen Chats im Arbeitsordner); nach den Nachbesserungen nur Suite `hit` 53 PASS, Gesamtlauf NOT RUN; `qa.py --suites docs,static,effects` PASS (vor den letzten Doku-Zeilen); `visual-qa`: HUD, Pausenmenü PASS, Ziehmenü, Film, Zahlenschreibweise FAIL (danach nachgebessert, nicht neu geprüft). Bots, Gamepad, GameMaker-Suiten NOT RUN. Nicht gepusht.
+Dateien: `godot/scripts/sim/abilities.gd`, `form.gd`, `reactions.gd`, `elements.gd`, `sim.gd`, `heavy.gd`, `arcane.gd`, `run_save.gd`, `bot.gd`, `godot/scripts/ui/screens.gd`, `hud.gd`, `ui.gd`, `pause_menu.gd`, `godot/scripts/fx/fx.gd`, `fx_abilities.gd`, `godot/scripts/main.gd`, `godot/tests/hit_tests.gd`, `docs/Design/Progression & Builds.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/DECISIONS.md`, `docs/Begriffe.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`
+
 ### 24.12.2026 · Claude · Levelwahl: jedes Level betretbar
 Nutzer: alle Level im normalen Spiel betreten können, auch wenn sie weiter „gesperrt“ heißen. Die Levelwahl der Godot-Fassung startet jetzt auch ein gesperrtes Level; Marke und gedämpfte Karte bleiben, die Zeile im Kasten sagt, dass Betreten geht und der Fortschritt erst zählt, wenn es frei ist. Vorlage GameMaker unverändert. Nachtrag: Der Nutzer hat das Bild der Levelwahl bestätigt („Passt so“).
 Tests: Godot-Logik 2039 PASS, 0 FAIL (neu: eine Prüfung in `saves_tests`); `visual-qa` Levelwahl: Text passt, lesbar, keine Überlappung PASS; `qa.py --suites docs,static` PASS. GameMaker-Suiten NOT RUN (Vorlage unverändert).
@@ -139,15 +144,3 @@ Pause → Optionen (und Titel → Einstellungen) → „Samurai-Stil (Probe)“:
 
 ### 23.12.2026 · Claude · Dauerauftrag: Minibosse mit Umriss in Runenfarbe
 `godot/scripts/view/boss_view.gd`, `docs/Bugs & Ideen.md`.
-
-### 23.12.2026 · Claude · Dauerauftrag: Brut des Behemoths mit Rand und warmen Augen (am Bild nicht geprüft)
-`godot/scripts/view/boss_view.gd`, `docs/Bugs & Ideen.md`.
-
-### 23.12.2026 · Claude · Dauerauftrag: nur der nächste Fund zeigt sein Namensschild
-`godot/scripts/ui/overlay.gd`, `docs/Bugs & Ideen.md`.
-
-### 23.12.2026 · Claude · Dauerauftrag: keine Fehlermeldung mehr beim Beenden
-`godot/scripts/view/music.gd`, `docs/Bugs & Ideen.md`.
-
-### 23.12.2026 · Claude · Dauerauftrag: Kontrolle bremst Minibosse
-`godot/scripts/sim/horde.gd` (`pace_share`), `bosses/boss_mini.gd`, `godot/tests/mini_tests.gd`, `docs/Bugs & Ideen.md`.

@@ -43,7 +43,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Chronik:** die Seite im Titelmenü und in der Pause, auf der jeder gefundene Satz der Geschichte steht. → [[Geschichte im Spiel]]
 
 ## Kampf
-- **Auto-Hit:** der Angriff der Klassenwaffe. Er läuft von selbst in einer festen Folge von Hits; große Talentknoten schalten weitere Hits frei.
+- **Auto-Hit:** der Angriff der Klassenwaffe. Er läuft von selbst in einer festen Folge von Hits; große Talentknoten schalten weitere Hits frei. Jeder Hit löst die aktiven Fähigkeiten aus, die gerade bereit sind.
 - **Combo-Hit:** der letzte Treffer dieser Folge (früher „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
 - **Combo, Ladung, Entladung:** die Belohnung für sauberes Spielen. Sie wachsen, solange man nicht getroffen wird. → [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“
 - **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
@@ -68,8 +68,9 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Zauber & Passiva]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten.
-- **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** auf eine Fähigkeit und **schmiedet** sie damit **um**: Sie wird zur Fassung mit diesem Element.
+- **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
+- **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion oder macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
 
 Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Elemente]].
 

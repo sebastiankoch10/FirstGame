@@ -237,9 +237,12 @@ func _at(x: float, y: float, h_px: float) -> Vector3:
 ## K85: the glint at her weapon as an ability leaves with a hit: a short light and a few sparks along the hit.
 func _release_glint(S: Dictionary, dir: float) -> void:
 	var hero = sim.hero
-	var at := _at(hero.x + U.ldx(26.0, dir), hero.y + U.ldy(26.0, dir), 34.0)
-	fx.glow(at, S["light"], 5.0, 0.1, 0.55, 0.13)
-	fx.burst(S["spark"], at, 0.3, dir)
+	var staff: bool = sim.arcane.enabled            # the head of her staff stands higher and further out than the blade
+	var ahead := 40.0 if staff else 34.0
+	var at := _at(hero.x + U.ldx(ahead, dir), hero.y + U.ldy(ahead, dir), 46.0 if staff else 32.0)
+	fx.glow(at, S["light"], 8.0, 0.3, 1.15, 0.2)
+	fx.flash(at, S["main"], 5.0, 5.0, 0.2)
+	fx.burst(S["spark"], at, 0.6, dir)
 
 func _after(seconds: float, what: Callable) -> void:
 	if seconds <= 0.0:
