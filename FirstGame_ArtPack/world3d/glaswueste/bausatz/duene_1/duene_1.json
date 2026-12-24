@@ -1,0 +1,26 @@
+{
+  "name": "duene_1",
+  "masse_m": [
+    7.5,
+    4.4,
+    0.843
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 640,
+  "texturen": [
+    "materialien/boden_sand/boden_sand_farbe.png"
+  ],
+  "materialien": [
+    "boden_sand"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flache Düne, 7 x 4,4 m, unter 1 m; begehbar."
+}

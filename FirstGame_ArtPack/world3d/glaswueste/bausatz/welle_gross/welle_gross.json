@@ -1,0 +1,28 @@
+{
+  "name": "welle_gross",
+  "masse_m": [
+    9.393,
+    11.6627,
+    6.8216
+  ],
+  "tiefster_punkt_m": -0.264,
+  "dreiecke": 3749,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Riesiger Brecher, 6,6 m hoch, mit kleineren am Fuß: Rand des Levels und Nordseite des Kraters."
+}

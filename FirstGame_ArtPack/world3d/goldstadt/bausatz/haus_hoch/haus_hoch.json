@@ -1,0 +1,50 @@
+{
+  "name": "haus_hoch",
+  "masse_m": [
+    3.8,
+    5.018,
+    5.9567
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 232,
+  "texturen": [
+    "materialien/dach/dach_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/keramik/keramik_farbe.png",
+    "materialien/putz/putz_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/tuch_blau/tuch_blau_farbe.png"
+  ],
+  "materialien": [
+    "dach",
+    "fenster",
+    "gold",
+    "holz_dunkel",
+    "keramik",
+    "putz",
+    "sandstein_quader",
+    "tuch_blau"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -2.5,
+        1.9
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Hohes schmales Haus mit blauem Sonnensegel, 3,6 x 3,6 m, 5,6 m hoch."
+}

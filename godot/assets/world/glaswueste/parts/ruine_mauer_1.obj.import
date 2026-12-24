@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bucnhuhodoikc"
+path="res://.godot/imported/ruine_mauer_1.obj-0c7ab17fb9399a80ef9a7ce2480da762.mesh"
+
+[deps]
+
+files=["res://.godot/imported/ruine_mauer_1.obj-0c7ab17fb9399a80ef9a7ce2480da762.mesh"]
+
+source_file="res://assets/world/glaswueste/parts/ruine_mauer_1.obj"
+dest_files=["res://.godot/imported/ruine_mauer_1.obj-0c7ab17fb9399a80ef9a7ce2480da762.mesh", "res://.godot/imported/ruine_mauer_1.obj-0c7ab17fb9399a80ef9a7ce2480da762.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

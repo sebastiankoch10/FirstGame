@@ -1,0 +1,33 @@
+{
+  "name": "schakalstatue",
+  "masse_m": [
+    2.2,
+    3.02,
+    4.5
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 302,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/tuch_blau/tuch_blau_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_quader",
+    "tuch_blau",
+    "zeichen"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Sitzende goldene Schakalstatue auf einem Sockel mit Zeichen, 4,5 m, Blick nach Süden."
+}

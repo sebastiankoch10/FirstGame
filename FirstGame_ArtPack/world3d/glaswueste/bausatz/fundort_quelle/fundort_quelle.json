@@ -1,0 +1,38 @@
+{
+  "name": "fundort_quelle",
+  "masse_m": [
+    3.69,
+    2.6013,
+    2.3541
+  ],
+  "tiefster_punkt_m": -0.0541,
+  "dreiecke": 434,
+  "texturen": [
+    "materialien/glas_welle/glas_welle_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png"
+  ],
+  "materialien": [
+    "glas_welle",
+    "glut"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        1.4,
+        0.8
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Quelle: ein Quell aus flüssigem Glas zwischen zwei gebogenen Glaszähnen; die Mitte frei."
+}

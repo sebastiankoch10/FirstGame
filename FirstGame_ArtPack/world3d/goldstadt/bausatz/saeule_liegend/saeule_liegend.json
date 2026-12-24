@@ -1,0 +1,28 @@
+{
+  "name": "saeule_liegend",
+  "masse_m": [
+    6.4342,
+    2.6,
+    1.7541
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 320,
+  "texturen": [
+    "materialien/boden_sand/boden_sand_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "boden_sand",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Umgestürzte Säule in drei Trommeln, halb im Sand, 6 m lang (entlang X)."
+}

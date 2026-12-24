@@ -1,0 +1,27 @@
+{
+  "name": "tiefe",
+  "masse_m": [
+    140.0,
+    140.0,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/tiefe/tiefe_farbe.png",
+    "materialien/tiefe/tiefe_leuchten.png"
+  ],
+  "materialien": [
+    "tiefe"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Grund des Abgrunds: Dunst mit fernen Lichtern, 140 x 140 m; die Ausgestaltung setzt ihn 42 m unter den Boden."
+}

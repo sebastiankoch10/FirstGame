@@ -1,0 +1,30 @@
+{
+  "name": "bodenfenster_rund",
+  "masse_m": [
+    6.2,
+    6.2,
+    0.55
+  ],
+  "tiefster_punkt_m": -0.5,
+  "dreiecke": 850,
+  "texturen": [
+    "materialien/boden_block/boden_block_farbe.png",
+    "materialien/decal_glas/decal_glas_farbe.png",
+    "materialien/gold/gold_farbe.png"
+  ],
+  "materialien": [
+    "boden_block",
+    "decal_glas",
+    "gold"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rundes Fenster im Boden, 6,2 x 6,2 m: begehbares Glas zwischen goldenen Strahlen, Rahmen aus Stein; die Karte schneidet den Boden darunter aus."
+}

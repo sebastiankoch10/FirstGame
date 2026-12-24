@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://xr4bx1f8mojh"
+path="res://.godot/imported/mosaik_nacht.obj-7f19e2fa51d69650b0d9ed3d5eaac411.mesh"
+
+[deps]
+
+files=["res://.godot/imported/mosaik_nacht.obj-7f19e2fa51d69650b0d9ed3d5eaac411.mesh"]
+
+source_file="res://assets/world/goldstadt/parts/mosaik_nacht.obj"
+dest_files=["res://.godot/imported/mosaik_nacht.obj-7f19e2fa51d69650b0d9ed3d5eaac411.mesh", "res://.godot/imported/mosaik_nacht.obj-7f19e2fa51d69650b0d9ed3d5eaac411.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

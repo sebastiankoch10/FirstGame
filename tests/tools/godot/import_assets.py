@@ -468,6 +468,10 @@ WORLDS = {
     "tempel": {"rect": None, "light": "temple"},
     "schrein": {"rect": WORLD_RECT, "light": "night"},
     "nebelgrat": {"rect": None, "light": "day"},
+    # the desert of the Godot version (24.12.2026): the evening over the golden city, no kit of GameMaker
+    "goldstadt": {"rect": None, "light": "dusk"},
+    # and its desert of glass: a night of thunder
+    "glaswueste": {"rect": None, "light": "storm"},
 }
 WORLD_HALF_M = 2048.0 / 48.0   # the square of the ground maps and of the water grid (85.333 m)
 WATER_CELL = 16                # units per cell of the water grid (build_kit.WATER_CELL)
@@ -477,7 +481,8 @@ WATER_SOFT = 6.0               # blur of the shown water mask in texels of a 102
 def _ground(key, src, out):
     """Materials of a ground without slabs (base first, then up to four layers) and its two maps of cover: the
     layers lie in the order of the GameMaker kit (map 1 red, green, blue, map 2 red), each mixed over the one before."""
-    cfg = _kit_tools().KITS.get(key, {}).get("ground")
+    BK = _kit_tools()
+    cfg = (BK.KITS.get(key) or BK.PENDING.get(key, {})).get("ground")
     if not cfg:
         return None
     gdir = out / "ground"
@@ -491,7 +496,13 @@ def _ground(key, src, out):
     for i, name in enumerate(["bodenkarte.png", "bodenkarte_2.png"]):
         if (src / name).is_file():
             Image.open(src / name).convert("RGB").save(gdir / f"map{i}.png")
-    return {"layers": len(cfg["layers"]), "tile_m": 8.0}
+    g = {"layers": len(cfg["layers"]), "tile_m": 8.0}
+    if "shader" in cfg:                        # a ground of its own (StageBuilder.GROUNDS), not a mix of materials
+        g["shader"] = cfg["shader"]
+    if (src / "leerkarte.png").is_file():      # where the world has no ground (the depth of the golden city): white
+        Image.open(src / "leerkarte.png").convert("L").save(gdir / "void.png")
+        g["void"] = True
+    return g
 
 
 def _water(src, plan, out):
@@ -616,8 +627,23 @@ def import_world(key="schrein", name="stage"):
     # gives them (datafiles/world3d/<key>/kit.json, world units; marks [light kind, flame or -1, x, y, height])
     for t in place["teile"]:
         take(t["teil"])
-    gm_kit = json.loads((ROOT / "datafiles" / "world3d" / key / "kit.json").read_text(encoding="utf-8"))
-    kit = {pc["name"]: {"size": pc["size"], "solid": pc["solid"], "marks": pc["marks"]} for pc in gm_kit["pieces"] if pc["name"] in used}
+    gm_file = ROOT / "datafiles" / "world3d" / key / "kit.json"
+    if gm_file.is_file():
+        gm_kit = json.loads(gm_file.read_text(encoding="utf-8"))
+        kit = {pc["name"]: {"size": pc["size"], "solid": pc["solid"], "marks": pc["marks"]} for pc in gm_kit["pieces"] if pc["name"] in used}
+    else:
+        # a world GameMaker never got: every piece of its kit, size, lights and radius worked out as build_kit does
+        for d in sorted((src / "bausatz").iterdir()):
+            if (d / f"{d.name}.obj").is_file():
+                take(d.name)
+        kit = {}
+        for part, desc in used.items():
+            size = [round(v * 48.0, 1) for v in desc["masse_m"]]
+            marks = desc.get("licht_marker", [])
+            lk = BK.light_kind(part, [m["art"] for m in marks])
+            kit[part] = {"size": size, "solid": round(min(size[0], size[1]) * .4, 1) if desc.get("blockiert") else 0,
+                         "marks": [[lk, BK.FLAME.get(m["art"], -1), round(m["position_m"][0] * 48.0, 1), round(-m["position_m"][1] * 48.0, 1),
+                                    round(m["position_m"][2] * 48.0, 1)] for m in marks]}
     blocks = []
     for e in plan["elemente"]:
         if not e.get("blockiert"):

@@ -1,0 +1,8358 @@
+{
+ "version": 1,
+ "level": "goldstadt",
+ "einheit": "m",
+ "achsen": "x Ost, y Nord, z oben; Ursprung Levelmitte; im Spiel gx = 2048 + x * 48, gy = 2048 - y * 48",
+ "grundriss": "grundriss/grundriss.json",
+ "grundriss_sha256": "456df8f20da6842b27615b829291f663c469e6a44ed9f0720a5fec990bf4c289",
+ "modellbasis": "bausatz",
+ "start": [
+  0.0,
+  -33.0
+ ],
+ "bossarena": {
+  "rechteck": [
+   -14.5,
+   9.5,
+   14.5,
+   32.5
+  ],
+  "boss": [
+   0.0,
+   22.0
+  ],
+  "miniboss": [
+   0.0,
+   16.0
+  ],
+  "bodenhoehe": 0.0,
+  "hinweis": "In der Pyramide steht alles kopf: der Boden ist die blaue Decke mit goldenen Sternen, Leuchter stehen nach oben, Treppen haengen verkehrt",
+  "verschluss": "Steinplatte mit Zeichen in jedem Zugang, der geschlossen bleibt (im Sueden eine Schwelle mit goldenen Dornen)"
+ },
+ "tore": [
+  {
+   "id": "tor_s",
+   "mitte": [
+    0,
+    9.0
+   ],
+   "breite": 6.0,
+   "richtung": "S"
+  },
+  {
+   "id": "tor_w",
+   "mitte": [
+    -15.0,
+    21.0
+   ],
+   "breite": 6.0,
+   "richtung": "W"
+  },
+  {
+   "id": "tor_o",
+   "mitte": [
+    15.0,
+    21.0
+   ],
+   "breite": 6.0,
+   "richtung": "O"
+  },
+  {
+   "id": "tor_nw",
+   "mitte": [
+    -12,
+    33.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  },
+  {
+   "id": "tor_no",
+   "mitte": [
+    12,
+    33.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  }
+ ],
+ "torverschluesse": [
+  {
+   "tor_id": "tor_s",
+   "teil": "torschwelle",
+   "position_m": [
+    0,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "tor_id": "tor_w",
+   "teil": "torplatte",
+   "position_m": [
+    -15.0,
+    21.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "tor_id": "tor_o",
+   "teil": "torplatte",
+   "position_m": [
+    15.0,
+    21.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "tor_id": "tor_nw",
+   "teil": "torplatte",
+   "position_m": [
+    -12,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "tor_id": "tor_no",
+   "teil": "torplatte",
+   "position_m": [
+    12,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "spawnzonen": [
+  {
+   "id": "spawn_s",
+   "rechteck": [
+    -12,
+    -38,
+    12,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_sw",
+   "rechteck": [
+    -36,
+    -38,
+    -26,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_so",
+   "rechteck": [
+    26,
+    -38,
+    36,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_w",
+   "rechteck": [
+    -38,
+    -12,
+    -34.5,
+    0
+   ]
+  },
+  {
+   "id": "spawn_o",
+   "rechteck": [
+    34.5,
+    -12,
+    38,
+    0
+   ]
+  },
+  {
+   "id": "spawn_nw",
+   "rechteck": [
+    -38,
+    34.5,
+    -26,
+    38
+   ]
+  },
+  {
+   "id": "spawn_no",
+   "rechteck": [
+    26,
+    34.5,
+    38,
+    38
+   ]
+  },
+  {
+   "id": "spawn_wn",
+   "rechteck": [
+    -38,
+    26,
+    -34.5,
+    32
+   ]
+  },
+  {
+   "id": "spawn_on",
+   "rechteck": [
+    34.5,
+    26,
+    38,
+    32
+   ]
+  }
+ ],
+ "bodenkarten": [
+  "bodenkarte.png"
+ ],
+ "leerkarte": "leerkarte.png",
+ "fundort_teile": {
+  "ruine": "fundort_ruine",
+  "altar": "fundort_altar",
+  "quelle": "fundort_quelle",
+  "schrein": "fundort_schrein",
+  "lager": "fundort_lager"
+ },
+ "teile": [
+  {
+   "teil": "bruestung_4m",
+   "position_m": [
+    -13.0,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_sued_w"
+  },
+  {
+   "teil": "bruestung_4m",
+   "position_m": [
+    -9.0,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_sued_w"
+  },
+  {
+   "teil": "bruestung_4m",
+   "position_m": [
+    -5.0,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_sued_w"
+  },
+  {
+   "teil": "bruestung_4m",
+   "position_m": [
+    5.0,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_sued_o"
+  },
+  {
+   "teil": "bruestung_4m",
+   "position_m": [
+    9.0,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_sued_o"
+  },
+  {
+   "teil": "bruestung_4m",
+   "position_m": [
+    13.0,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_sued_o"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    -15.0,
+    11.25,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_s"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    -15.0,
+    15.75,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_s"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    -15.0,
+    26.25,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_n"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    -15.0,
+    30.75,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_n"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    -15.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.25,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_west_aussen"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    -7.5,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_west_innen"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    15.0,
+    11.25,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_s"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    15.0,
+    15.75,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_s"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    15.0,
+    26.25,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_n"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    15.0,
+    30.75,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_n"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    15.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.25,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_ost_aussen"
+  },
+  {
+   "teil": "mauer_4m",
+   "position_m": [
+    7.5,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_ost_innen"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    -15,
+    9,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_s"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    15,
+    9,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_s"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    -15,
+    33,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_n"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    15,
+    33,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_n"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    -15,
+    18,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_s"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    -15,
+    24,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_west_n"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    15,
+    18,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_s"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    15,
+    24,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_ost_n"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    -15.2,
+    33,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_west_aussen"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    -8.8,
+    33,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_west_innen"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    15.2,
+    33,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_ost_aussen"
+  },
+  {
+   "teil": "pfeiler",
+   "position_m": [
+    8.8,
+    33,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_nord_ost_innen"
+  },
+  {
+   "teil": "sonnentor",
+   "position_m": [
+    0,
+    35.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.25,
+    1.2,
+    1.25
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_schaustueck"
+  },
+  {
+   "teil": "torplatte",
+   "position_m": [
+    0,
+    35.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.25,
+    1.2,
+    1.38
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_schaustueck"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -2.2,
+    37.6,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.55,
+    1,
+    1.1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_schaustueck"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    2.2,
+    37.6,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.55,
+    1,
+    1.1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "boss_schaustueck"
+  },
+  {
+   "teil": "bodensonne",
+   "position_m": [
+    0,
+    21,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.15,
+    1.15,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "zeichen_1",
+   "position_m": [
+    -10,
+    12.5,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "zeichen_2",
+   "position_m": [
+    10,
+    12.5,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "zeichen_3",
+   "position_m": [
+    -10.5,
+    26,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "zeichen_4",
+   "position_m": [
+    10.5,
+    26,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "leuchter_kopf",
+   "position_m": [
+    -8.0,
+    13.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_leuchter_sw"
+  },
+  {
+   "teil": "leuchter_kopf",
+   "position_m": [
+    -8.0,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_leuchter_nw"
+  },
+  {
+   "teil": "saeule_kopf",
+   "position_m": [
+    -13.6,
+    15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_saeule_w"
+  },
+  {
+   "teil": "treppe_kopf",
+   "position_m": [
+    -6.2,
+    30.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_treppe_w"
+  },
+  {
+   "teil": "feuerbecken",
+   "position_m": [
+    -4.4,
+    7.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "sockel_feuer_w"
+  },
+  {
+   "teil": "obelisk",
+   "position_m": [
+    -18.0,
+    6.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "sockel_obelisk_w"
+  },
+  {
+   "teil": "leuchter_kopf",
+   "position_m": [
+    8.0,
+    13.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_leuchter_so"
+  },
+  {
+   "teil": "leuchter_kopf",
+   "position_m": [
+    8.0,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_leuchter_no"
+  },
+  {
+   "teil": "saeule_kopf",
+   "position_m": [
+    13.6,
+    15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_saeule_o"
+  },
+  {
+   "teil": "treppe_kopf",
+   "position_m": [
+    6.2,
+    30.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_treppe_o"
+  },
+  {
+   "teil": "feuerbecken",
+   "position_m": [
+    4.4,
+    7.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "sockel_feuer_o"
+  },
+  {
+   "teil": "obelisk",
+   "position_m": [
+    18.0,
+    6.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "sockel_obelisk_o"
+  },
+  {
+   "teil": "statue_kopf",
+   "position_m": [
+    0.0,
+    31.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "halle_statue"
+  },
+  {
+   "teil": "haus_breit",
+   "position_m": [
+    -11.0,
+    -5.6,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "ueberhang"
+  },
+  {
+   "teil": "haus_kuppel",
+   "position_m": [
+    11.5,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "ueberhang"
+  },
+  {
+   "teil": "saeule",
+   "position_m": [
+    -6.0,
+    -18.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "platz_saeule_w"
+  },
+  {
+   "teil": "saeule_bruch",
+   "position_m": [
+    6.0,
+    -18.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "platz_saeule_o"
+  },
+  {
+   "teil": "statuenkopf",
+   "position_m": [
+    -10.5,
+    -15.5,
+    0
+   ],
+   "drehung_z_grad": 20,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "platz_kopf"
+  },
+  {
+   "teil": "stadtlaterne",
+   "position_m": [
+    -4.2,
+    -4.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "platz_laterne_w"
+  },
+  {
+   "teil": "stadtlaterne",
+   "position_m": [
+    4.2,
+    -4.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "platz_laterne_o"
+  },
+  {
+   "teil": "feuerbecken",
+   "position_m": [
+    -13.6,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "platz_feuer_w"
+  },
+  {
+   "teil": "feuerbecken",
+   "position_m": [
+    13.6,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "platz_feuer_o"
+  },
+  {
+   "teil": "pyramidenspitze",
+   "position_m": [
+    0.0,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "ueberhang"
+  },
+  {
+   "teil": "bodensonne",
+   "position_m": [
+    0.0,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "marktstand",
+   "position_m": [
+    -27.6,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "basar_stand_1"
+  },
+  {
+   "teil": "marktstand",
+   "position_m": [
+    -23.4,
+    -18.6,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "basar_stand_2"
+  },
+  {
+   "teil": "kruege",
+   "position_m": [
+    -28.6,
+    -19.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "basar_kruege"
+  },
+  {
+   "teil": "haus_klein",
+   "position_m": [
+    -23.6,
+    -5.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "ueberhang"
+  },
+  {
+   "teil": "schakalstatue",
+   "position_m": [
+    22.8,
+    -5.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "hof_schakal_w"
+  },
+  {
+   "teil": "schakalstatue",
+   "position_m": [
+    28.4,
+    -5.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "hof_schakal_o"
+  },
+  {
+   "teil": "obelisk",
+   "position_m": [
+    25.5,
+    -18.4,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "hof_obelisk"
+  },
+  {
+   "teil": "saeule_liegend",
+   "position_m": [
+    25.0,
+    -14.4,
+    0
+   ],
+   "drehung_z_grad": 8,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "hof_saeule"
+  },
+  {
+   "teil": "saeule_liegend",
+   "position_m": [
+    -17.0,
+    -31.0,
+    0
+   ],
+   "drehung_z_grad": 346,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_saeule_w"
+  },
+  {
+   "teil": "saeule_bruch",
+   "position_m": [
+    15.0,
+    -30.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_saeule_o"
+  },
+  {
+   "teil": "statuenkopf",
+   "position_m": [
+    31.0,
+    -31.5,
+    0
+   ],
+   "drehung_z_grad": 330,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_kopf"
+  },
+  {
+   "teil": "obelisk",
+   "position_m": [
+    -36.0,
+    4.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_obelisk_w"
+  },
+  {
+   "teil": "obelisk",
+   "position_m": [
+    36.0,
+    4.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_obelisk_o"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -31.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -27.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -23.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -30.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -24.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    23.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    27.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    31.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    24.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    24.0,
+    32.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.09914,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    30.0,
+    33.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    30.0,
+    32.5,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.93544,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -31.0,
+    18.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -27.0,
+    18.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -23.0,
+    18.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    23.0,
+    18.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    27.0,
+    18.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    31.0,
+    18.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.9,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -17.7,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -13.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -9.3,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -5.1,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -20.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.875,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -13.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.875,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -6.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.875,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    5.1,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    9.3,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    13.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    17.7,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.9,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.05,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    6.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.875,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    13.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.875,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    20.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.875,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -31.5,
+    -15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -19.5,
+    -15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -16.5,
+    -15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    16.5,
+    -15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    19.5,
+    -15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    31.5,
+    -15.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -28.5,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -28.5,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.375,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -13.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -9.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -5.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -12.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -6.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    5.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    9.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    13.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    6.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    12.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    28.5,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    28.5,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.375,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    26.25,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    30.75,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -33.0,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    -32.5,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.97887,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    -7.0714,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    -3.2143,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    0.6429,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    4.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    8.3571,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    12.2143,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    16.0714,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -33.0,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    -32.5,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.95328,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -33.0,
+    4.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -33.0,
+    13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    -25.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -33.0,
+    -17.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -33.0,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    -32.5,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.03289,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    -33.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -24.0,
+    -1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -24.0,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    -7.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -21.0,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    -25.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    -17.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -21.0,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -21.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    3.0,
+    -1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    3.0,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    3.0,
+    -25.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    3.0,
+    -22.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    15.0,
+    -7.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    15.0,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    15.0,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    15.0,
+    -19.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    15.0,
+    -16.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    15.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    26.25,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    30.75,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    21.0,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    11.25,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    15.75,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    21.0,
+    13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    27.0,
+    4.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    27.0,
+    7.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    27.0,
+    -25.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    27.0,
+    -22.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    30.0,
+    -7.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    30.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    30.0,
+    1.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    30.0,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    30.0,
+    0.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    30.0,
+    -19.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    30.0,
+    -16.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    30.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -31.0,
+    24.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -27.0,
+    24.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -23.0,
+    24.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    23.0,
+    24.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    27.0,
+    24.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    31.0,
+    24.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -25.5,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -22.5,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    22.5,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    25.5,
+    9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -28.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    28.5,
+    3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -22.5,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -13.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -9.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -5.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    5.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    9.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    13.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    22.5,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -31.5,
+    -9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -19.5,
+    -9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -16.5,
+    -9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    16.5,
+    -9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    19.5,
+    -9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    31.5,
+    -9.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -31.5,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -28.5,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -18.75,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -14.25,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -9.75,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -5.25,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    5.25,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    9.75,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    14.25,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    18.75,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    28.5,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    31.5,
+    -27.0,
+    0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -30.0,
+    -7.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -30.0,
+    -3.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -30.0,
+    1.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -30.0,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -30.0,
+    0.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -30.0,
+    -19.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -30.0,
+    -16.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    -30.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -27.0,
+    4.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -27.0,
+    7.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -27.0,
+    -25.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -27.0,
+    -22.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    26.25,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    30.75,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -21.0,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    11.25,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -21.0,
+    15.75,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -21.0,
+    13.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -15.0,
+    -7.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -15.0,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -15.0,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -15.0,
+    -19.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -15.0,
+    -16.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    -15.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -3.0,
+    -1.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -3.0,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -3.0,
+    -25.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    -3.0,
+    -22.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    -7.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    21.0,
+    -6.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    -25.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    21.0,
+    -17.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "stadtwand_1",
+   "position_m": [
+    21.0,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "stadtwand_2",
+   "position_m": [
+    21.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    24.0,
+    -1.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    24.0,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    26.25,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    30.75,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    33.0,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    32.5,
+    28.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.85845,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    -7.0714,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    -3.2143,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    0.6429,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    4.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    8.3571,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    12.2143,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    16.0714,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.96429,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    33.0,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    33.0,
+    4.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    33.0,
+    13.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.125,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    32.5,
+    13.5,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.7523,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    -25.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    -21.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "kante_4m",
+   "position_m": [
+    33.0,
+    -17.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    33.0,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "klippe",
+   "position_m": [
+    33.0,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "sandfall",
+   "position_m": [
+    32.5,
+    -18.0,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    0.98028,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    -27.0,
+    21.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.36364,
+    3.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -31.0,
+    18.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -31.0,
+    23.8,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -27.0,
+    18.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -27.0,
+    23.8,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -23.0,
+    18.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -23.0,
+    23.8,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    27.0,
+    21.0,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1.36364,
+    3.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    23.0,
+    18.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    23.0,
+    23.8,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    27.0,
+    18.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    27.0,
+    23.8,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    31.0,
+    18.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    31.0,
+    23.8,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "block_6m",
+   "position_m": [
+    -24.0,
+    6.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "zeichen_3",
+   "position_m": [
+    -24.0,
+    6.0,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "schwebesteine",
+   "position_m": [
+    -23.3135,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 56.772,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "block_6m",
+   "position_m": [
+    24.0,
+    6.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "zeichen_3",
+   "position_m": [
+    24.0,
+    6.0,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "schwebesteine",
+   "position_m": [
+    23.6537,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 109.929,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "block_6m",
+   "position_m": [
+    -27.0,
+    0.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "zeichen_4",
+   "position_m": [
+    -27.0,
+    0.0,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "schwebesteine",
+   "position_m": [
+    -26.9158,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 132.119,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    0.0,
+    0.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.36364,
+    1.5,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -2.8,
+    -1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    2.8,
+    -1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -2.8,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    2.8,
+    1.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "block_6m",
+   "position_m": [
+    27.0,
+    0.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "zeichen_2",
+   "position_m": [
+    27.0,
+    0.0,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "schwebesteine",
+   "position_m": [
+    27.7874,
+    -4.5,
+    0
+   ],
+   "drehung_z_grad": 332.868,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    -31.5,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.68182,
+    1.5,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -32.8,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -30.2,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -32.8,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -30.2,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    -18.0,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.36364,
+    1.5,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -20.8,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -15.2,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -20.8,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -15.2,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    18.0,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.36364,
+    1.5,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    15.2,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    20.8,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    15.2,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    20.8,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    31.5,
+    -12.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    0.68182,
+    1.5,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    30.2,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    32.8,
+    -13.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    30.2,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    32.8,
+    -10.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "block_6m",
+   "position_m": [
+    -24.0,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "zeichen_1",
+   "position_m": [
+    -24.0,
+    -24.0,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "schwebesteine",
+   "position_m": [
+    -24.3677,
+    -28.5,
+    0
+   ],
+   "drehung_z_grad": 322.121,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "bruecke_4m",
+   "position_m": [
+    0.0,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.36364,
+    1.5,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -2.8,
+    -25.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    2.8,
+    -25.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    -2.8,
+    -22.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "gelaender_4m",
+   "position_m": [
+    2.8,
+    -22.5,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    0.75,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "block_6m",
+   "position_m": [
+    24.0,
+    -24.0,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1.0,
+    1.0,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "zeichen_1",
+   "position_m": [
+    24.0,
+    -24.0,
+    0.012
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "schwebesteine",
+   "position_m": [
+    23.1392,
+    -28.5,
+    0
+   ],
+   "drehung_z_grad": 34.886,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe",
+   "position_m": [
+    0,
+    0,
+    -42
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_3",
+   "position_m": [
+    -36.0,
+    -30.0,
+    -18.5
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_6",
+   "position_m": [
+    -18.0,
+    -30.0,
+    -18.5
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_3",
+   "position_m": [
+    0.0,
+    -30.0,
+    -14.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_6",
+   "position_m": [
+    18.0,
+    -30.0,
+    -16.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_3",
+   "position_m": [
+    36.0,
+    -30.0,
+    -16.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_2",
+   "position_m": [
+    -36.0,
+    -12.0,
+    -16.0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_5",
+   "position_m": [
+    -18.0,
+    -12.0,
+    -14.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_2",
+   "position_m": [
+    0.0,
+    -12.0,
+    -14.0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_5",
+   "position_m": [
+    18.0,
+    -12.0,
+    -14.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_2",
+   "position_m": [
+    36.0,
+    -12.0,
+    -18.5
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_1",
+   "position_m": [
+    -36.0,
+    6.0,
+    -16.0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_4",
+   "position_m": [
+    -18.0,
+    6.0,
+    -14.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_1",
+   "position_m": [
+    0.0,
+    6.0,
+    -18.5
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_4",
+   "position_m": [
+    18.0,
+    6.0,
+    -16.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_1",
+   "position_m": [
+    36.0,
+    6.0,
+    -18.5
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_6",
+   "position_m": [
+    -36.0,
+    24.0,
+    -18.5
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_3",
+   "position_m": [
+    -18.0,
+    24.0,
+    -14.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_6",
+   "position_m": [
+    0.0,
+    24.0,
+    -18.5
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_3",
+   "position_m": [
+    18.0,
+    24.0,
+    -14.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_6",
+   "position_m": [
+    36.0,
+    24.0,
+    -14.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_5",
+   "position_m": [
+    -36.0,
+    42.0,
+    -18.5
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_2",
+   "position_m": [
+    -18.0,
+    42.0,
+    -14.0
+   ],
+   "drehung_z_grad": 180,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_2",
+   "position_m": [
+    18.0,
+    42.0,
+    -16.0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "tiefe_stadt_5",
+   "position_m": [
+    36.0,
+    42.0,
+    -16.0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "kulisse"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -38.6665,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    0.87229
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    -39.2485,
+    -41.1202,
+    0
+   ],
+   "drehung_z_grad": 354.502,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -30.6665,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    0.91401
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    -29.8431,
+    -40.3083,
+    0
+   ],
+   "drehung_z_grad": 13.032,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -22.6665,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    0.91949
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    -21.5087,
+    -40.1139,
+    0
+   ],
+   "drehung_z_grad": 341.35,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -14.6665,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1.10486
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    -14.0575,
+    -40.6735,
+    0
+   ],
+   "drehung_z_grad": 11.473,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -6.6665,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    0.83137
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    -7.922,
+    -40.8064,
+    0
+   ],
+   "drehung_z_grad": 356.367,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    0.9623,
+    -40.6032,
+    0
+   ],
+   "drehung_z_grad": 0.974,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    9.3335,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1.09763
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    10.3483,
+    -40.8619,
+    0
+   ],
+   "drehung_z_grad": 354.878,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    17.3335,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    0.85102
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    18.0674,
+    -41.124,
+    0
+   ],
+   "drehung_z_grad": 3.15,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    25.3335,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1.0813
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    26.566,
+    -40.0902,
+    0
+   ],
+   "drehung_z_grad": 340.615,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    33.3335,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    1.026
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    33.0342,
+    -40.7284,
+    0
+   ],
+   "drehung_z_grad": 351.646,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    41.3335,
+    40.2,
+    0
+   ],
+   "drehung_z_grad": 0,
+   "skalierung": [
+    1,
+    1,
+    0.95773
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_nord"
+  },
+  {
+   "teil": "duene",
+   "position_m": [
+    41.8667,
+    -40.7543,
+    0
+   ],
+   "drehung_z_grad": 14.854,
+   "skalierung": [
+    1.2,
+    1,
+    1.4
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -40.2,
+    -38.6665,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.70256
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    40.2,
+    -38.6665,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.97273
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -40.2,
+    -30.6665,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.84441
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    40.2,
+    -30.6665,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.93785
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -40.2,
+    -22.6665,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.75054
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    40.2,
+    -22.6665,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.76951
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -40.2,
+    -14.6665,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.7378
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    40.2,
+    -14.6665,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.89589
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -40.2,
+    -6.6665,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.87679
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    40.2,
+    -6.6665,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.98353
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -40.2,
+    1.3335,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.74012
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    40.2,
+    1.3335,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.94759
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -40.2,
+    9.3335,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.73385
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    40.2,
+    9.3335,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.72463
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -40.2,
+    17.3335,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.77031
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    40.2,
+    17.3335,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.70712
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -40.2,
+    25.3335,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.99048
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    40.2,
+    25.3335,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.84663
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    -40.2,
+    33.3335,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.75497
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    40.2,
+    33.3335,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.79982
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "felswand_2",
+   "position_m": [
+    -40.2,
+    41.3335,
+    0
+   ],
+   "drehung_z_grad": 270,
+   "skalierung": [
+    1,
+    1,
+    0.79266
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_west"
+  },
+  {
+   "teil": "felswand_1",
+   "position_m": [
+    40.2,
+    41.3335,
+    0
+   ],
+   "drehung_z_grad": 90,
+   "skalierung": [
+    1,
+    1,
+    0.95918
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_ost"
+  },
+  {
+   "teil": "saeule_liegend",
+   "position_m": [
+    -28,
+    -40.4,
+    0
+   ],
+   "drehung_z_grad": 6,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "saeule_liegend",
+   "position_m": [
+    22,
+    -40.6,
+    0
+   ],
+   "drehung_z_grad": 352,
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "rolle": "struktur",
+   "grundriss_id": "rand_sued"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -28.7844,
+    20.6579,
+    0.014
+   ],
+   "drehung_z_grad": 214.971,
+   "skalierung": [
+    1.41197,
+    1.41197,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    1.6713,
+    1.6071,
+    0.014
+   ],
+   "drehung_z_grad": 246.951,
+   "skalierung": [
+    1.0449,
+    1.0449,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -25.5595,
+    -31.0145,
+    0.014
+   ],
+   "drehung_z_grad": 65.389,
+   "skalierung": [
+    1.22475,
+    1.22475,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -4.3738,
+    -11.7843,
+    0.014
+   ],
+   "drehung_z_grad": 305.796,
+   "skalierung": [
+    1.56637,
+    1.56637,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -29.6146,
+    35.8432,
+    0.014
+   ],
+   "drehung_z_grad": 217.699,
+   "skalierung": [
+    1.30943,
+    1.30943,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    22.6389,
+    6.3985,
+    0.014
+   ],
+   "drehung_z_grad": 163.86,
+   "skalierung": [
+    1.59364,
+    1.59364,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -36.0675,
+    -16.5731,
+    0.014
+   ],
+   "drehung_z_grad": 223.864,
+   "skalierung": [
+    1.18059,
+    1.18059,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -1.9144,
+    -16.0797,
+    0.014
+   ],
+   "drehung_z_grad": 123.958,
+   "skalierung": [
+    0.82372,
+    0.82372,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    7.1528,
+    -15.2794,
+    0.014
+   ],
+   "drehung_z_grad": 299.856,
+   "skalierung": [
+    0.9751,
+    0.9751,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -31.4529,
+    -10.508,
+    0.014
+   ],
+   "drehung_z_grad": 162.774,
+   "skalierung": [
+    1.47353,
+    1.47353,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    34.1061,
+    -2.1243,
+    0.014
+   ],
+   "drehung_z_grad": 12.143,
+   "skalierung": [
+    1.13095,
+    1.13095,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -24.936,
+    -34.7413,
+    0.014
+   ],
+   "drehung_z_grad": 280.321,
+   "skalierung": [
+    1.41773,
+    1.41773,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    35.4947,
+    30.3752,
+    0.014
+   ],
+   "drehung_z_grad": 218.373,
+   "skalierung": [
+    1.40966,
+    1.40966,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -10.564,
+    33.1674,
+    0.014
+   ],
+   "drehung_z_grad": 187.173,
+   "skalierung": [
+    1.31623,
+    1.31623,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    9.6161,
+    -9.581,
+    0.014
+   ],
+   "drehung_z_grad": 305.859,
+   "skalierung": [
+    1.02247,
+    1.02247,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -15.9247,
+    5.8684,
+    0.014
+   ],
+   "drehung_z_grad": 5.802,
+   "skalierung": [
+    1.10487,
+    1.10487,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    20.1175,
+    33.5573,
+    0.014
+   ],
+   "drehung_z_grad": 50.152,
+   "skalierung": [
+    1.41311,
+    1.41311,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    2.759,
+    -19.9522,
+    0.014
+   ],
+   "drehung_z_grad": 341.178,
+   "skalierung": [
+    1.28123,
+    1.28123,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    11.9691,
+    35.7878,
+    0.014
+   ],
+   "drehung_z_grad": 208.164,
+   "skalierung": [
+    0.98273,
+    0.98273,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -11.6142,
+    7.4444,
+    0.014
+   ],
+   "drehung_z_grad": 270.611,
+   "skalierung": [
+    0.9845,
+    0.9845,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    34.2387,
+    35.4499,
+    0.014
+   ],
+   "drehung_z_grad": 168.401,
+   "skalierung": [
+    1.24727,
+    1.24727,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    25.2607,
+    21.5447,
+    0.014
+   ],
+   "drehung_z_grad": 354.923,
+   "skalierung": [
+    1.39036,
+    1.39036,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    9.3461,
+    -13.7066,
+    0.014
+   ],
+   "drehung_z_grad": 0.007,
+   "skalierung": [
+    0.95333,
+    0.95333,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    7.5933,
+    34.4228,
+    0.014
+   ],
+   "drehung_z_grad": 15.714,
+   "skalierung": [
+    1.18032,
+    1.18032,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    12.2473,
+    -11.6327,
+    0.014
+   ],
+   "drehung_z_grad": 344.519,
+   "skalierung": [
+    1.02295,
+    1.02295,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -25.7715,
+    4.7633,
+    0.014
+   ],
+   "drehung_z_grad": 83.564,
+   "skalierung": [
+    1.42657,
+    1.42657,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    21.845,
+    -28.4181,
+    0.014
+   ],
+   "drehung_z_grad": 3.777,
+   "skalierung": [
+    0.88926,
+    0.88926,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -10.4092,
+    5.3988,
+    0.014
+   ],
+   "drehung_z_grad": 188.621,
+   "skalierung": [
+    1.12998,
+    1.12998,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    34.5827,
+    -21.6723,
+    0.014
+   ],
+   "drehung_z_grad": 155.64,
+   "skalierung": [
+    0.88007,
+    0.88007,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -14.6347,
+    7.4532,
+    0.014
+   ],
+   "drehung_z_grad": 316.582,
+   "skalierung": [
+    1.37833,
+    1.37833,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    18.4602,
+    -29.9693,
+    0.014
+   ],
+   "drehung_z_grad": 99.808,
+   "skalierung": [
+    1.52307,
+    1.52307,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    36.8059,
+    -4.8939,
+    0.014
+   ],
+   "drehung_z_grad": 35.804,
+   "skalierung": [
+    1.17626,
+    1.17626,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -10.1118,
+    34.7207,
+    0.014
+   ],
+   "drehung_z_grad": 141.106,
+   "skalierung": [
+    1.28382,
+    1.28382,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    35.2335,
+    24.0,
+    0.014
+   ],
+   "drehung_z_grad": 169.243,
+   "skalierung": [
+    0.87586,
+    0.87586,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -35.7886,
+    21.2063,
+    0.014
+   ],
+   "drehung_z_grad": 233.072,
+   "skalierung": [
+    1.41854,
+    1.41854,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    28.4767,
+    36.9468,
+    0.014
+   ],
+   "drehung_z_grad": 65.361,
+   "skalierung": [
+    0.85781,
+    0.85781,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -9.3655,
+    -27.969,
+    0.014
+   ],
+   "drehung_z_grad": 90.654,
+   "skalierung": [
+    1.4214,
+    1.4214,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -12.7282,
+    -18.2366,
+    0.014
+   ],
+   "drehung_z_grad": 204.005,
+   "skalierung": [
+    1.44181,
+    1.44181,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    34.4422,
+    -26.2674,
+    0.014
+   ],
+   "drehung_z_grad": 85.429,
+   "skalierung": [
+    1.58232,
+    1.58232,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    35.4584,
+    -14.2441,
+    0.014
+   ],
+   "drehung_z_grad": 74.098,
+   "skalierung": [
+    1.11837,
+    1.11837,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -28.3533,
+    -16.5665,
+    0.014
+   ],
+   "drehung_z_grad": 304.292,
+   "skalierung": [
+    0.95235,
+    0.95235,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    19.8303,
+    4.8195,
+    0.014
+   ],
+   "drehung_z_grad": 61.767,
+   "skalierung": [
+    0.97461,
+    0.97461,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -24.5604,
+    4.1986,
+    0.014
+   ],
+   "drehung_z_grad": 346.959,
+   "skalierung": [
+    1.23984,
+    1.23984,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -22.4405,
+    -11.0092,
+    0.014
+   ],
+   "drehung_z_grad": 158.683,
+   "skalierung": [
+    1.21043,
+    1.21043,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -15.2597,
+    6.1645,
+    0.014
+   ],
+   "drehung_z_grad": 191.513,
+   "skalierung": [
+    1.58444,
+    1.58444,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandwehe",
+   "position_m": [
+    -33.126,
+    36.8177,
+    0.014
+   ],
+   "drehung_z_grad": 67.87,
+   "skalierung": [
+    0.90988,
+    0.90988,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -21.5141,
+    -28.802,
+    0.014
+   ],
+   "drehung_z_grad": 340.475,
+   "skalierung": [
+    0.98219,
+    0.98219,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    34.9056,
+    -13.3465,
+    0.014
+   ],
+   "drehung_z_grad": 118.74,
+   "skalierung": [
+    1.29207,
+    1.29207,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -3.3798,
+    18.6023,
+    0.014
+   ],
+   "drehung_z_grad": 339.088,
+   "skalierung": [
+    0.98855,
+    0.98855,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    33.847,
+    29.1297,
+    0.014
+   ],
+   "drehung_z_grad": 16.849,
+   "skalierung": [
+    1.25499,
+    1.25499,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -8.5943,
+    -29.2809,
+    0.014
+   ],
+   "drehung_z_grad": 9.439,
+   "skalierung": [
+    0.94185,
+    0.94185,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    13.3778,
+    36.7911,
+    0.014
+   ],
+   "drehung_z_grad": 8.133,
+   "skalierung": [
+    0.87551,
+    0.87551,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -16.5778,
+    15.5415,
+    0.014
+   ],
+   "drehung_z_grad": 53.438,
+   "skalierung": [
+    0.8695,
+    0.8695,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -9.3148,
+    35.4464,
+    0.014
+   ],
+   "drehung_z_grad": 240.542,
+   "skalierung": [
+    1.07934,
+    1.07934,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    22.6056,
+    -28.4213,
+    0.014
+   ],
+   "drehung_z_grad": 94.836,
+   "skalierung": [
+    1.38421,
+    1.38421,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -12.6717,
+    -17.3048,
+    0.014
+   ],
+   "drehung_z_grad": 167.739,
+   "skalierung": [
+    1.26134,
+    1.26134,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -24.855,
+    -2.2849,
+    0.014
+   ],
+   "drehung_z_grad": 103.836,
+   "skalierung": [
+    1.37447,
+    1.37447,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -36.2334,
+    14.9658,
+    0.014
+   ],
+   "drehung_z_grad": 168.257,
+   "skalierung": [
+    0.84564,
+    0.84564,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    5.3895,
+    11.5898,
+    0.014
+   ],
+   "drehung_z_grad": 68.513,
+   "skalierung": [
+    1.15164,
+    1.15164,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    19.479,
+    4.7079,
+    0.014
+   ],
+   "drehung_z_grad": 144.289,
+   "skalierung": [
+    0.81347,
+    0.81347,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    19.3469,
+    34.4735,
+    0.014
+   ],
+   "drehung_z_grad": 56.842,
+   "skalierung": [
+    0.86664,
+    0.86664,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -6.1275,
+    -35.2219,
+    0.014
+   ],
+   "drehung_z_grad": 152.209,
+   "skalierung": [
+    1.17939,
+    1.17939,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -33.0253,
+    -12.4676,
+    0.014
+   ],
+   "drehung_z_grad": 306.659,
+   "skalierung": [
+    1.26261,
+    1.26261,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -21.9298,
+    -16.2429,
+    0.014
+   ],
+   "drehung_z_grad": 19.026,
+   "skalierung": [
+    1.26664,
+    1.26664,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -8.3682,
+    -19.5672,
+    0.014
+   ],
+   "drehung_z_grad": 127.367,
+   "skalierung": [
+    1.14143,
+    1.14143,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    7.5447,
+    34.7577,
+    0.014
+   ],
+   "drehung_z_grad": 331.874,
+   "skalierung": [
+    1.25704,
+    1.25704,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    5.8981,
+    -16.6936,
+    0.014
+   ],
+   "drehung_z_grad": 234.521,
+   "skalierung": [
+    0.89411,
+    0.89411,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -12.7138,
+    33.172,
+    0.014
+   ],
+   "drehung_z_grad": 159.119,
+   "skalierung": [
+    1.25881,
+    1.25881,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    10.711,
+    36.4478,
+    0.014
+   ],
+   "drehung_z_grad": 262.805,
+   "skalierung": [
+    1.07401,
+    1.07401,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    6.4991,
+    -30.3413,
+    0.014
+   ],
+   "drehung_z_grad": 315.221,
+   "skalierung": [
+    0.99376,
+    0.99376,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -4.5417,
+    -10.1007,
+    0.014
+   ],
+   "drehung_z_grad": 197.515,
+   "skalierung": [
+    1.04899,
+    1.04899,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    29.1848,
+    -9.3783,
+    0.014
+   ],
+   "drehung_z_grad": 212.351,
+   "skalierung": [
+    0.97724,
+    0.97724,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -34.1271,
+    25.1742,
+    0.014
+   ],
+   "drehung_z_grad": 14.132,
+   "skalierung": [
+    1.05371,
+    1.05371,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -13.4671,
+    4.7935,
+    0.014
+   ],
+   "drehung_z_grad": 73.686,
+   "skalierung": [
+    1.24055,
+    1.24055,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    29.001,
+    21.3951,
+    0.014
+   ],
+   "drehung_z_grad": 275.686,
+   "skalierung": [
+    0.86246,
+    0.86246,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "bodenriss",
+   "position_m": [
+    -13.6335,
+    -14.7418,
+    0.014
+   ],
+   "drehung_z_grad": 227.306,
+   "skalierung": [
+    1.32271,
+    1.32271,
+    1
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -34.1831,
+    7.4741,
+    0
+   ],
+   "drehung_z_grad": 247.137,
+   "skalierung": [
+    1.12714,
+    1.12714,
+    1.12714
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    0.5999,
+    3.0853,
+    0
+   ],
+   "drehung_z_grad": 245.049,
+   "skalierung": [
+    1.18048,
+    1.18048,
+    1.18048
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -2.0219,
+    -7.3451,
+    0
+   ],
+   "drehung_z_grad": 252.795,
+   "skalierung": [
+    1.17217,
+    1.17217,
+    1.17217
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    26.8033,
+    -30.6409,
+    0
+   ],
+   "drehung_z_grad": 309.675,
+   "skalierung": [
+    1.14129,
+    1.14129,
+    1.14129
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -18.357,
+    18.6855,
+    0
+   ],
+   "drehung_z_grad": 69.664,
+   "skalierung": [
+    0.97422,
+    0.97422,
+    0.97422
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -7.4799,
+    -30.2041,
+    0
+   ],
+   "drehung_z_grad": 44.03,
+   "skalierung": [
+    0.89337,
+    0.89337,
+    0.89337
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -8.0231,
+    -17.5885,
+    0
+   ],
+   "drehung_z_grad": 311.554,
+   "skalierung": [
+    0.8957,
+    0.8957,
+    0.8957
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -36.8175,
+    -20.4522,
+    0
+   ],
+   "drehung_z_grad": 353.218,
+   "skalierung": [
+    1.16567,
+    1.16567,
+    1.16567
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    2.1211,
+    -36.1623,
+    0
+   ],
+   "drehung_z_grad": 150.042,
+   "skalierung": [
+    1.13278,
+    1.13278,
+    1.13278
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -27.95,
+    -3.7265,
+    0
+   ],
+   "drehung_z_grad": 202.02,
+   "skalierung": [
+    1.07796,
+    1.07796,
+    1.07796
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -16.8976,
+    28.5825,
+    0
+   ],
+   "drehung_z_grad": 22.533,
+   "skalierung": [
+    1.04561,
+    1.04561,
+    1.04561
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    34.7798,
+    10.5618,
+    0
+   ],
+   "drehung_z_grad": 182.644,
+   "skalierung": [
+    0.91455,
+    0.91455,
+    0.91455
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    15.6177,
+    21.6881,
+    0
+   ],
+   "drehung_z_grad": 212.263,
+   "skalierung": [
+    0.92011,
+    0.92011,
+    0.92011
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -5.2153,
+    -33.9897,
+    0
+   ],
+   "drehung_z_grad": 67.06,
+   "skalierung": [
+    1.06285,
+    1.06285,
+    1.06285
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    36.7111,
+    -15.2241,
+    0
+   ],
+   "drehung_z_grad": 337.658,
+   "skalierung": [
+    0.85763,
+    0.85763,
+    0.85763
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -7.5653,
+    -34.9447,
+    0
+   ],
+   "drehung_z_grad": 215.868,
+   "skalierung": [
+    0.97527,
+    0.97527,
+    0.97527
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    17.6281,
+    20.8172,
+    0
+   ],
+   "drehung_z_grad": 49.771,
+   "skalierung": [
+    0.99024,
+    0.99024,
+    0.99024
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "truemmer",
+   "position_m": [
+    -0.2944,
+    -27.4437,
+    0
+   ],
+   "drehung_z_grad": 7.187,
+   "skalierung": [
+    1.09771,
+    1.09771,
+    1.09771
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    -28.4586,
+    -29.0904,
+    0
+   ],
+   "drehung_z_grad": 122.927,
+   "skalierung": [
+    1.09431,
+    1.09431,
+    1.09431
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    18.9156,
+    25.4819,
+    0
+   ],
+   "drehung_z_grad": 105.676,
+   "skalierung": [
+    1.19928,
+    1.19928,
+    1.19928
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    -35.4739,
+    -5.2426,
+    0
+   ],
+   "drehung_z_grad": 115.111,
+   "skalierung": [
+    1.06246,
+    1.06246,
+    1.06246
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    7.2479,
+    -34.9171,
+    0
+   ],
+   "drehung_z_grad": 229.0,
+   "skalierung": [
+    1.16203,
+    1.16203,
+    1.16203
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    12.2824,
+    -17.8348,
+    0
+   ],
+   "drehung_z_grad": 217.442,
+   "skalierung": [
+    1.05066,
+    1.05066,
+    1.05066
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    4.4781,
+    -14.914,
+    0
+   ],
+   "drehung_z_grad": 175.147,
+   "skalierung": [
+    1.11501,
+    1.11501,
+    1.11501
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    -6.1647,
+    -6.4693,
+    0
+   ],
+   "drehung_z_grad": 188.517,
+   "skalierung": [
+    0.99537,
+    0.99537,
+    0.99537
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    2.7862,
+    -10.2147,
+    0
+   ],
+   "drehung_z_grad": 218.042,
+   "skalierung": [
+    0.8876,
+    0.8876,
+    0.8876
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    -21.8874,
+    -30.1616,
+    0
+   ],
+   "drehung_z_grad": 175.196,
+   "skalierung": [
+    0.97353,
+    0.97353,
+    0.97353
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    -17.1448,
+    11.8459,
+    0
+   ],
+   "drehung_z_grad": 184.715,
+   "skalierung": [
+    0.94015,
+    0.94015,
+    0.94015
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    30.8537,
+    -35.4727,
+    0
+   ],
+   "drehung_z_grad": 197.929,
+   "skalierung": [
+    0.91273,
+    0.91273,
+    0.91273
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    4.2213,
+    -28.8244,
+    0
+   ],
+   "drehung_z_grad": 311.687,
+   "skalierung": [
+    0.80352,
+    0.80352,
+    0.80352
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    -33.3494,
+    -34.0601,
+    0
+   ],
+   "drehung_z_grad": 95.528,
+   "skalierung": [
+    1.0964,
+    1.0964,
+    1.0964
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "scherben",
+   "position_m": [
+    -3.522,
+    -19.5319,
+    0
+   ],
+   "drehung_z_grad": 84.057,
+   "skalierung": [
+    0.98517,
+    0.98517,
+    0.98517
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandhaufen",
+   "position_m": [
+    -31.3918,
+    20.6245,
+    0
+   ],
+   "drehung_z_grad": 162.657,
+   "skalierung": [
+    0.9167,
+    0.9167,
+    0.9167
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandhaufen",
+   "position_m": [
+    26.155,
+    -20.0735,
+    0
+   ],
+   "drehung_z_grad": 274.326,
+   "skalierung": [
+    0.83972,
+    0.83972,
+    0.83972
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandhaufen",
+   "position_m": [
+    -21.2326,
+    -10.4045,
+    0
+   ],
+   "drehung_z_grad": 37.483,
+   "skalierung": [
+    0.86268,
+    0.86268,
+    0.86268
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandhaufen",
+   "position_m": [
+    -22.9825,
+    -35.8304,
+    0
+   ],
+   "drehung_z_grad": 88.033,
+   "skalierung": [
+    0.91374,
+    0.91374,
+    0.91374
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandhaufen",
+   "position_m": [
+    -20.6209,
+    7.2775,
+    0
+   ],
+   "drehung_z_grad": 176.024,
+   "skalierung": [
+    0.74741,
+    0.74741,
+    0.74741
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandhaufen",
+   "position_m": [
+    -35.6471,
+    1.7722,
+    0
+   ],
+   "drehung_z_grad": 184.649,
+   "skalierung": [
+    0.82027,
+    0.82027,
+    0.82027
+   ],
+   "rolle": "flachdekor"
+  },
+  {
+   "teil": "sandhaufen",
+   "position_m": [
+    27.4414,
+    -7.3042,
+    0
+   ],
+   "drehung_z_grad": 167.472,
+   "skalierung": [
+    0.72516,
+    0.72516,
+    0.72516
+   ],
+   "rolle": "flachdekor"
+  }
+ ]
+}

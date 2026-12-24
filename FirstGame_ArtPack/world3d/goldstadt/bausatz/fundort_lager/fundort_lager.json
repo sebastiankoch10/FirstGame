@@ -1,0 +1,43 @@
+{
+  "name": "fundort_lager",
+  "masse_m": [
+    5.02,
+    3.4003,
+    2.4
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 404,
+  "texturen": [
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/keramik/keramik_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/tuch_blau/tuch_blau_farbe.png",
+    "materialien/tuch_rot/tuch_rot_farbe.png"
+  ],
+  "materialien": [
+    "holz_dunkel",
+    "keramik",
+    "sandstein_quader",
+    "tuch_blau",
+    "tuch_rot"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        -2.4,
+        0.2,
+        0.25
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Lager: blaues Sonnensegel im Norden, Decke, Kiste, Krüge, eine Feuerstelle an der Seite; die Mitte frei."
+}

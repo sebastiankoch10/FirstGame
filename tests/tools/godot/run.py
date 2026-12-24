@@ -8,7 +8,7 @@
     python tests/tools/godot/run.py frames NAME [--steps N] [--every K] [options]  small pictures of every K-th step
     python tests/tools/godot/run.py perf [--enemies 150[,300]] [options]   the load test: PASS when 60 pictures per second hold
                                                         (scenarios mage, samurai, mage without own effects; LoadTest)
-    python tests/tools/godot/run.py previews            the pictures of the four worlds in the level choice of the title
+    python tests/tools/godot/run.py previews [WORLD ...] the pictures of the worlds in the level choice of the title
                                                         (godot/assets/ui/lv_<world>.png, then run import)
 
 Options are those of godot/scripts/main.gd, e.g. demo nofx seed=3 time=900 level=24 at=0,-6; with the option title
@@ -174,7 +174,9 @@ def cmd_sheet(argv):
     return 0
 
 
-PREVIEW_WORLDS = ["wald", "tempel", "schrein", "nebelgrat"]
+PREVIEW_WORLDS = ["wald", "tempel", "schrein", "nebelgrat", "glaswueste", "goldstadt"]
+# worlds whose generated maps show more than their floor plan: seed and place (metres) of the picture
+PREVIEW_AT = {"goldstadt": ["seed=3", "at=-29,-87", "noenemies"]}
 PREVIEW_SIZE = (768, 432)   # twice the 384 x 216 of the level choice (the kit stores its pieces at twice their size)
 
 
@@ -209,13 +211,14 @@ def cmd_perf(argv):
     return 1 if failed else 0
 
 
-def cmd_previews():
-    """A picture of every world at its start, before the horde comes, without HUD; scaled down into godot/assets/ui."""
+def cmd_previews(only):
+    """A picture of every world (or of those named) before the horde comes, without HUD; scaled down into
+    godot/assets/ui. At its start on the floor plan, or where PREVIEW_AT says."""
     from PIL import Image
     OUT.mkdir(parents=True, exist_ok=True)
-    for w in PREVIEW_WORLDS:
+    for w in only or PREVIEW_WORLDS:
         png = OUT / f"preview_{w}.png"
-        code, _ = window_run(["--fixed-fps", "60", "--", f"world={w}", "nohud", "nogen", "noplaces", "nonumbers", "seed=1",
+        code, _ = window_run(["--fixed-fps", "60", "--", f"world={w}", "nohud", "noplaces", "nonumbers", *PREVIEW_AT.get(w, ["nogen", "seed=1"]),
                               "mute", f"shot={png}", "shot_at=8"])
         if code != 0 or not png.exists():
             print(f"preview {w}: FAIL")
@@ -248,7 +251,7 @@ def main():
     if c == "sheet":
         return cmd_sheet(sys.argv[2:])
     if c == "previews":
-        return cmd_previews()
+        return cmd_previews(sys.argv[2:])
     if c == "perf":
         return cmd_perf(sys.argv[2:])
     print(__doc__)

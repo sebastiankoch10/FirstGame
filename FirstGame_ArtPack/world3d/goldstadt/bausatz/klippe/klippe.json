@@ -1,0 +1,26 @@
+{
+  "name": "klippe",
+  "masse_m": [
+    10.6102,
+    5.5718,
+    27.935
+  ],
+  "tiefster_punkt_m": -27.8951,
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/sandstein_fels/sandstein_fels_farbe.png"
+  ],
+  "materialien": [
+    "sandstein_fels"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Klippe am aufgerissenen Rand der Wüste: Fels von 0 bis etwa -30 m, 8 m breit, Schauseite -Y."
+}

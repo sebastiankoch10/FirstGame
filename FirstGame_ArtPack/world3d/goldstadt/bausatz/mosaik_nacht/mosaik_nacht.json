@@ -1,0 +1,26 @@
+{
+  "name": "mosaik_nacht",
+  "masse_m": [
+    5.2,
+    5.2,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.015,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_mosaik_nacht/decal_mosaik_nacht_farbe.png"
+  ],
+  "materialien": [
+    "decal_mosaik_nacht"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rundes Mosaik im Pflaster, 5,2 m, abgetreten, flach."
+}

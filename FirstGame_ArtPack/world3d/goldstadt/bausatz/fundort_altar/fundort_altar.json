@@ -1,0 +1,40 @@
+{
+  "name": "fundort_altar",
+  "masse_m": [
+    5.2,
+    1.4,
+    2.8
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 402,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        1.2,
+        1.2
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Altar: Altar mit goldener Schale und leuchtendem Zeichen im Norden, zwei kleine Obelisken; die Mitte frei."
+}

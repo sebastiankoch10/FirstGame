@@ -1,0 +1,28 @@
+{
+  "name": "welle_flach_2",
+  "masse_m": [
+    6.4267,
+    1.9732,
+    1.2646
+  ],
+  "tiefster_punkt_m": -0.048,
+  "dreiecke": 2878,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Niedrige Brandung, 6 m lang, 1,2 m hoch, vier kleine Brecher."
+}

@@ -1,0 +1,45 @@
+{
+  "name": "wellentor_seite",
+  "masse_m": [
+    2.3863,
+    10.5724,
+    5.4013
+  ],
+  "tiefster_punkt_m": -0.2013,
+  "dreiecke": 301,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.9,
+        3.4,
+        1.3
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -0.9,
+        -3.6,
+        0.7
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Durchgang in einer Linie, die nach Norden und Süden läuft (der Weg führt nach Osten und Westen): im Norden ein Stoßzahn, der sich 5,2 m hoch über den Weg neigt, im Süden ein niedriger Stumpf, über den man sieht."
+}

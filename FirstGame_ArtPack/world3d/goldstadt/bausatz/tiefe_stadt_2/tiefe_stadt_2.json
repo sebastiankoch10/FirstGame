@@ -1,0 +1,40 @@
+{
+  "name": "tiefe_stadt_2",
+  "masse_m": [
+    18.8842,
+    18.6,
+    23.0443
+  ],
+  "tiefster_punkt_m": -14.0,
+  "dreiecke": 1010,
+  "texturen": [
+    "materialien/dach_tief/dach_tief_farbe.png",
+    "materialien/dach_tief/dach_tief_leuchten.png",
+    "materialien/gasse_tief/gasse_tief_farbe.png",
+    "materialien/gasse_tief/gasse_tief_leuchten.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/haus_tief/haus_tief_farbe.png",
+    "materialien/haus_tief/haus_tief_leuchten.png",
+    "materialien/kanal_tief/kanal_tief_farbe.png",
+    "materialien/kanal_tief/kanal_tief_leuchten.png",
+    "materialien/sandstein_fels/sandstein_fels_farbe.png"
+  ],
+  "materialien": [
+    "dach_tief",
+    "gasse_tief",
+    "gold",
+    "haus_tief",
+    "kanal_tief",
+    "sandstein_fels"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Viertel der Stadt in der Tiefe, 18 x 18 m: Gassen, Terrassenhäuser, ein Brunnen; Straße auf z = 0."
+}

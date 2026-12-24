@@ -1,0 +1,28 @@
+{
+  "name": "block_2m",
+  "masse_m": [
+    2.3109,
+    2.1868,
+    2.7263
+  ],
+  "tiefster_punkt_m": -2.7463,
+  "dreiecke": 168,
+  "texturen": [
+    "materialien/sandstein_fels/sandstein_fels_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "sandstein_fels",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Körper eines schwebenden Blocks, 2 x 2 m, hängt von 0 bis -1.4 m unter dem Boden; die Oberseite ist der Boden des Levels."
+}

@@ -1,0 +1,32 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl boden_sand
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/boden_sand/boden_sand_farbe.png
+
+newmtl glas_schwarz
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/glas_schwarz/glas_schwarz_farbe.png
+
+newmtl glas_welle
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/glas_welle/glas_welle_farbe.png

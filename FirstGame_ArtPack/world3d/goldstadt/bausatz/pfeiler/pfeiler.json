@@ -1,0 +1,28 @@
+{
+  "name": "pfeiler",
+  "masse_m": [
+    1.4,
+    1.4,
+    4.4
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 240,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Pfeiler mit goldener Spitze an Ecken und Toren, 4,4 m."
+}

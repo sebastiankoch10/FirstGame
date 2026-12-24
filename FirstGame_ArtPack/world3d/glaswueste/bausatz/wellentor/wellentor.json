@@ -1,0 +1,45 @@
+{
+  "name": "wellentor",
+  "masse_m": [
+    11.3,
+    2.55,
+    5.5859
+  ],
+  "tiefster_punkt_m": -0.1859,
+  "dreiecke": 312,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -3.9,
+        -0.9,
+        1.3
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        3.9,
+        -0.9,
+        1.3
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Durchgang zwischen zwei Gebieten: zwei Stoßzähne aus Glas neigen sich über 8 m zueinander, 5,4 m hoch."
+}

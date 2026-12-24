@@ -1,0 +1,41 @@
+{
+  "name": "fundort_altar",
+  "masse_m": [
+    5.1555,
+    1.6246,
+    2.7
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 391,
+  "texturen": [
+    "materialien/fels_dunkel/fels_dunkel_farbe.png",
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png"
+  ],
+  "materialien": [
+    "fels_dunkel",
+    "glas_klar",
+    "glas_schwarz",
+    "mauer_dunkel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        1.3,
+        1.5
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Altar: Felsblock mit Glasplatte und Kristall im Norden, zwei Glasspitzen; die Mitte frei."
+}

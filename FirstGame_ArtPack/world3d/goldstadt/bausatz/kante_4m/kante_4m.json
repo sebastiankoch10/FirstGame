@@ -1,0 +1,28 @@
+{
+  "name": "kante_4m",
+  "masse_m": [
+    4.0,
+    0.8108,
+    0.935
+  ],
+  "tiefster_punkt_m": -0.9,
+  "dreiecke": 660,
+  "texturen": [
+    "materialien/boden_block/boden_block_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "boden_block",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Aufgerissene Kante eines Platzes über der Tiefe: Platten, die überstehen, 4 m lang (entlang X), die Tiefe liegt in -Y."
+}

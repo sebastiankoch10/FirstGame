@@ -1,0 +1,28 @@
+{
+  "name": "statuenkopf",
+  "masse_m": [
+    3.06,
+    2.96,
+    3.0
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 620,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/gold/gold_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "gold"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Abgebrochener Kopf einer goldenen Kolossalstatue, steht auf dem Hals, 2,6 x 3 x 2,9 m, Gesicht nach Süden. Die Ausgestaltung kippt ihn nicht; er wirkt durch die Größe."
+}

@@ -1,0 +1,36 @@
+{
+  "name": "zeichen_2",
+  "masse_m": [
+    2.5,
+    2.5,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.02,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_zeichen/decal_zeichen_farbe.png",
+    "materialien/decal_zeichen/decal_zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "decal_zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        0.0,
+        0.5
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Leuchtendes Zeichen auf dem Boden eines Blocks, 2,5 m, flach."
+}

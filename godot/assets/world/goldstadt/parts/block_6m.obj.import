@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bw3u3kt0fnhct"
+path="res://.godot/imported/block_6m.obj-2634c05868a0927ebad2f56db874b028.mesh"
+
+[deps]
+
+files=["res://.godot/imported/block_6m.obj-2634c05868a0927ebad2f56db874b028.mesh"]
+
+source_file="res://assets/world/goldstadt/parts/block_6m.obj"
+dest_files=["res://.godot/imported/block_6m.obj-2634c05868a0927ebad2f56db874b028.mesh", "res://.godot/imported/block_6m.obj-2634c05868a0927ebad2f56db874b028.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

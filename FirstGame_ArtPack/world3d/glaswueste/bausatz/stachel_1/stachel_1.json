@@ -1,0 +1,26 @@
+{
+  "name": "stachel_1",
+  "masse_m": [
+    2.1505,
+    1.863,
+    5.4
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 200,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Hohe Glasspitze mit drei kleinen am Fuß, 5,4 m."
+}

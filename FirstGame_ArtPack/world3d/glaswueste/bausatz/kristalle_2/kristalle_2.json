@@ -1,0 +1,35 @@
+{
+  "name": "kristalle_2",
+  "masse_m": [
+    2.7278,
+    2.4456,
+    1.914
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 330,
+  "texturen": [
+    "materialien/glas_klar/glas_klar_farbe.png"
+  ],
+  "materialien": [
+    "glas_klar"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -0.725,
+        1.015
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Druse aus klaren Kristallen, leuchtet türkis, 1.9 m."
+}

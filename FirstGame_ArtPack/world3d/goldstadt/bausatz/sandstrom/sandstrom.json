@@ -1,0 +1,36 @@
+{
+  "name": "sandstrom",
+  "masse_m": [
+    2.866,
+    2.9253,
+    26.0
+  ],
+  "tiefster_punkt_m": -6.0,
+  "dreiecke": 6,
+  "texturen": [
+    "materialien/sandstrom/sandstrom_farbe.png",
+    "materialien/sandstrom/sandstrom_leuchten.png"
+  ],
+  "materialien": [
+    "sandstrom"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        0.0,
+        1.5
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Sandstrom, der nach oben fließt: 3 m breit, von -6 bis +20 m; das Spiel lässt ihn laufen."
+}

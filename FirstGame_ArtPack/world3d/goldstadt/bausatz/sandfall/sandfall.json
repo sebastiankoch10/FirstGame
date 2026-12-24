@@ -1,0 +1,26 @@
+{
+  "name": "sandfall",
+  "masse_m": [
+    6.0,
+    1.5,
+    30.0
+  ],
+  "tiefster_punkt_m": -30.0,
+  "dreiecke": 4,
+  "texturen": [
+    "materialien/sandfall/sandfall_farbe.png"
+  ],
+  "materialien": [
+    "sandfall"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Vorhang aus fallendem Sand, 6 m breit, von 0 bis -30 m; das Spiel lässt ihn laufen."
+}

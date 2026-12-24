@@ -1,0 +1,42 @@
+{
+  "name": "fundort_quelle",
+  "masse_m": [
+    3.2,
+    2.25,
+    2.55
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 322,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_mauer",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        1.4,
+        0.8
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Quelle: Becken an einer Wand mit goldenem Schakalkopf, das Wasser leuchtet türkis; die Mitte frei."
+}

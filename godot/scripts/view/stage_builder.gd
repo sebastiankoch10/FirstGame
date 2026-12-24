@@ -9,6 +9,12 @@ const TEX := "res://assets/world/%s/tex/%s"
 const FADE := preload("res://shaders/fade_part.gdshader")
 const GROUND := preload("res://shaders/ground.gdshader")
 const WATER := preload("res://shaders/water.gdshader")
+const SAND := preload("res://shaders/sand_flow.gdshader")
+const GLASS := preload("res://shaders/glass_part.gdshader")
+const MELT := preload("res://shaders/glass_melt.gdshader")
+const NOISE := preload("res://assets/fx/noise.png")
+## worlds whose ground is no mix of materials but a shader of its own (ground.shader of the stage file)
+const GROUNDS := {"glass": preload("res://shaders/glass_ground.gdshader")}
 
 const FADE_ROLES := ["krone", "ueberhang"]   # build_kit FADE: they thin out round her instead of hiding her
 const FLAT_ROLES := ["flachdekor", "boden"]  # flat on the floor: they cast no shadow
@@ -23,6 +29,29 @@ const LIGHTS := {
 	"licht_bluete": [Color(0.9, 0.5, 1.0), 2.2, 3.2, 1.2, false],
 	"licht_pflanze": [Color(0.47, 0.92, 0.75), 2.2, 3.4, 1.2, false],
 }
+# falling and rising sand of the golden city: texture folder -> [speed along the picture, glow]
+const SAND_FLOW := {"sandfall": [0.55, 0.0, 2.5], "sandstrom": [-0.4, 0.3, 4.33]}
+# Worlds whose glow maps mark single spots of a material (a window in a wall, a sign in stone): only what the map
+# marks glows, with this strength per texture folder ("": every other). The older worlds add their map to a full glow.
+const GLOW_SPOTS := {"goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6},
+	"glaswueste": {"decal_glutriss": 0.6, "decal_einschlag": 0.28, "schmelz": 0.9, "": 1.4}}
+# pictures of a material that lie too bright or too dark on the ground of their world
+const FOLDER_TINT := {"glaswueste": {"decal_sand": Color(1.30, 1.24, 1.02), "boden_sand": Color(1.30, 1.24, 1.02), "decal_einschlag": Color(0.45, 0.45, 0.5),
+	"mauer_dunkel": Color(0.78, 0.82, 1.0)}}
+# and lights of a kind that differ in a world: the signs of the golden city shine turquoise on warm stone
+const WORLD_LIGHTS := {"goldstadt": {"licht_pflanze": [Color(0.25, 0.8, 1.0), 1.5, 3.8, 1.0, false]},
+	# the desert of glass: a caught stroke of lightning in every lantern, the ember of the holes, blue-green and violet crystals
+	"glaswueste": {"licht_laterne": [Color(0.72, 0.66, 1.0), 3.2, 6.4, 1.2, false], "licht_koralle": [Color(1.0, 0.36, 0.09), 2.8, 6.5, 1.1, false],
+		"licht_pflanze": [Color(0.2, 0.75, 0.9), 1.7, 4.0, 1.1, false], "licht_bluete": [Color(0.6, 0.38, 1.0), 2.4, 4.8, 1.1, false]}}
+# the standing glass of the desert of glass (glass_part.gdshader): texture folder -> [colour of the body, light that comes
+# through where it is thin, its strength, how much of the ember glows in its foot, of its sharp edges, of lightning in it]
+const GLASS_PARTS := {
+	"glas_schwarz": [Color(0.09, 0.10, 0.17), Color(0.16, 0.62, 0.70), 0.34, 1.0, 0.0, 0.0],
+	"glas_welle": [Color(0.035, 0.05, 0.11), Color(0.30, 0.76, 1.0), 0.40, 1.0, 1.0, 0.0],
+	"glas_violett": [Color(0.20, 0.10, 0.34), Color(0.62, 0.26, 1.0), 0.50, 0.4, 0.0, 0.9],
+	"glas_klar": [Color(0.12, 0.22, 0.30), Color(0.30, 0.90, 0.95), 0.55, 0.5, 0.0, 0.0],
+}
+const MELT_FOLDERS := {"glut": 1.0}    # molten glass (glass_melt.gdshader) -> its energy
 const SECTOR := 12.0              # metres: places of a part within one sector are drawn in one go
 const LIGHT_FADE_FROM := 33.0     # metres from the camera: lights further away fade out and cost nothing
 const LIGHT_FADE_LEN := 6.0
@@ -87,7 +116,7 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		inst.layers = 1
 		var flat: bool = part.begins_with("decal_") or part.begins_with("teppich") or part in ["moos", "muscheln", "kiesel", "bodenornament", "feuerschale"] \
 			or flat_part.get(part, false)
-		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if flat else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if flat or SAND_FLOW.has(part) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(inst)
 		drawn += 1
 	# what closes the gates of the boss place: wings stand open and turn shut, closures (bars, rubble, a portcullis)
@@ -117,7 +146,7 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			gates[id]["closures"].append(node)
 	var lights: Array = []
 	for l in data["lights"]:
-		var o := light(l)
+		var o := light(l, world)
 		root.add_child(o)
 		lights.append(o)
 	flames(root, data["lights"])
@@ -198,11 +227,11 @@ static func flames(parent: Node3D, lights: Array) -> void:
 	parent.add_child(node)
 
 ## A light of a part {kind, pos (metres of Blender)}: its colour, strength and reach by kind; far away it fades out.
-static func light(l: Dictionary) -> OmniLight3D:
+static func light(l: Dictionary, world: String = "") -> OmniLight3D:
 	var o := OmniLight3D.new()
 	o.position = from_m(l["pos"])
 	var kind: String = l["kind"]
-	var L: Array = LIGHTS.get(kind, LIGHTS["licht_bluete"])
+	var L: Array = (WORLD_LIGHTS.get(world, {}) as Dictionary).get(kind, LIGHTS.get(kind, LIGHTS["licht_bluete"]))
 	o.light_color = L[0]
 	o.light_energy = L[1]
 	o.omni_range = L[2]
@@ -211,7 +240,7 @@ static func light(l: Dictionary) -> OmniLight3D:
 	if kind == "licht_feuer":
 		o.shadow_bias = 0.08
 		o.position.y += 0.55
-	o.light_specular = 0.6
+	o.light_specular = 0.6 if world != "glaswueste" else 0.04   # a mirror shows it as a glaring spot
 	o.distance_fade_enabled = true
 	o.distance_fade_begin = LIGHT_FADE_FROM
 	o.distance_fade_length = LIGHT_FADE_LEN
@@ -245,6 +274,40 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 		var m := mesh.surface_get_material(s) as StandardMaterial3D
 		if m == null:
 			continue
+		var path := m.albedo_texture.resource_path if m.albedo_texture else ""
+		var file := path.get_file()
+		var folder := file.split("__")[0] if file.contains("__") else ""
+		if SAND_FLOW.has(folder):                   # sand that falls or rises: its picture runs along it
+			var f := ShaderMaterial.new()
+			f.shader = SAND
+			f.set_shader_parameter("top", float(SAND_FLOW[folder][2]))
+			f.set_shader_parameter("speed", float(SAND_FLOW[folder][0]))
+			f.set_shader_parameter("glow", float(SAND_FLOW[folder][1]))
+			mesh.surface_set_material(s, f)
+			continue
+		if GLASS_PARTS.has(folder):                 # standing glass: it glows where it is thin and shows the storm
+			var G: Array = GLASS_PARTS[folder]
+			var f := ShaderMaterial.new()
+			f.shader = GLASS
+			f.set_shader_parameter("albedo_tex", m.albedo_texture)
+			f.set_shader_parameter("noise_tex", NOISE)
+			f.set_shader_parameter("body", G[0])
+			f.set_shader_parameter("thin", G[1])
+			f.set_shader_parameter("thin_k", G[2])
+			f.set_shader_parameter("ember", G[3])
+			f.set_shader_parameter("edges", G[4])
+			f.set_shader_parameter("veins", G[5])
+			f.set_shader_parameter("vein_tex", load("res://assets/world/%s/ground/g2.png" % world))
+			f.set_shader_parameter("fades", 1.0 if fades else 0.0)
+			mesh.surface_set_material(s, f)
+			continue
+		if MELT_FOLDERS.has(folder):                # molten glass
+			var f := ShaderMaterial.new()
+			f.shader = MELT
+			f.set_shader_parameter("noise_tex", NOISE)
+			f.set_shader_parameter("energy", MELT_FOLDERS[folder])
+			mesh.surface_set_material(s, f)
+			continue
 		if fades:
 			mesh.surface_set_material(s, _fade_material(m, world, alpha))
 			continue
@@ -253,9 +316,8 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 		m.metallic_specular = 0.35
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		m.albedo_color = Color(1, 1, 1)
-		var path := m.albedo_texture.resource_path if m.albedo_texture else ""
-		var file := path.get_file()
-		var folder := file.split("__")[0] if file.contains("__") else ""
+		if FOLDER_TINT.has(world) and (FOLDER_TINT[world] as Dictionary).has(folder):
+			m.albedo_color = FOLDER_TINT[world][folder]
 		if folder == "bronze":
 			m.metallic = 0.7
 			m.roughness = 0.45
@@ -273,6 +335,10 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 			m.emission_texture = load(glow)
 			m.emission = Color(1, 1, 1)
 			m.emission_energy_multiplier = 3.0
+			if GLOW_SPOTS.has(world):
+				var S: Dictionary = GLOW_SPOTS[world]
+				m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+				m.emission_energy_multiplier = float(S.get(folder, S[""]))
 
 ## A crown or an overhang: the same picture in the material that thins out round her (fade_part.gdshader).
 static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictionary) -> ShaderMaterial:
@@ -285,7 +351,10 @@ static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictiona
 	var glow := TEX % [world, folder + "__" + folder + "_leuchten.png"]
 	if folder != "" and ResourceLoader.exists(glow):
 		f.set_shader_parameter("glow_tex", load(glow))
-		f.set_shader_parameter("glow_col", Color(3, 3, 3))
+		var e := 3.0
+		if GLOW_SPOTS.has(world):
+			e = float((GLOW_SPOTS[world] as Dictionary).get(folder, GLOW_SPOTS[world][""]))
+		f.set_shader_parameter("glow_col", Color(e, e, e))
 	return f
 
 ## The ground of a world without slabs: one plane over the square of its maps (forest, temple, castle). On a generated
@@ -316,7 +385,17 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 		var e := MapGen.to_m(float(X[2]) + dx, float(X[1]) + dy)
 		mat.set_shader_parameter("block_rect", Vector4(w[0], w[1], e[0], e[1]))
 		mat.set_shader_parameter("shift", Vector2(dx / U.UNITS_PER_M, -dy / U.UNITS_PER_M))
-	mat.shader = GROUND
+		if not (G.get("voids", []) as Array).is_empty() or not (G.get("pits", []) as Array).is_empty():   # the depth of the golden city lies open, the glass has holes
+			mat.set_shader_parameter("void_map", gen_void(G))
+			mat.set_shader_parameter("void_on", 1.0)
+			mat.set_shader_parameter("void_rect", Vector4(r[0] - GEN_EDGE, r[1] - GEN_EDGE, r[2] + GEN_EDGE, r[3] + GEN_EDGE))
+	elif g.get("void", false):                                     # and on its floor plan
+		mat.set_shader_parameter("void_map", load("res://assets/world/%s/ground/void.png" % world))
+		mat.set_shader_parameter("void_on", 1.0)
+		mat.set_shader_parameter("void_rect", Vector4(-half, -half, half, half))
+	mat.shader = GROUNDS.get(g.get("shader", ""), GROUND)
+	if g.has("shader"):
+		mat.set_shader_parameter("noise_tex", NOISE)
 	var n: int = g["layers"]
 	for i in n + 1:
 		mat.set_shader_parameter("g%d" % i, load("res://assets/world/%s/ground/g%d.png" % [world, i]))
@@ -343,6 +422,32 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 
 const GEN_RES := 512              # texels over a generated map (13.5 units each; the template painted 2048)
 const GEN_EDGE := 20.0            # metres the ground and the water of a generated map reach past its edge
+const VOID_RES := 2048            # texels of the map of the depth over the whole ground (4.3 units each)
+
+## Where a generated map has no ground (the clefts, openings and the crack round the golden city and what lies under the
+## windows of its floor, MapGen voids and panes): white
+## over the boxes of the plan, over the whole plane of the ground.
+static func gen_void(G: Dictionary) -> ImageTexture:
+	var edge := GEN_EDGE * U.UNITS_PER_M
+	var k := float(VOID_RES) / (float(MapGen.SIZE) + 2.0 * edge)
+	var im := Image.create(VOID_RES, VOID_RES, false, Image.FORMAT_L8)
+	im.fill(Color.BLACK)
+	for v in (G.get("voids", []) as Array) + (G.get("panes", []) as Array):
+		var x0 := clampi(int(round((float(v[0]) + edge) * k)), 0, VOID_RES)
+		var y0 := clampi(int(round((float(v[1]) + edge) * k)), 0, VOID_RES)
+		var x1 := clampi(int(round((float(v[2]) + edge) * k)), 0, VOID_RES)
+		var y1 := clampi(int(round((float(v[3]) + edge) * k)), 0, VOID_RES)
+		if x1 > x0 and y1 > y0:
+			im.fill_rect(Rect2i(x0, y0, x1 - x0, y1 - y0), Color.WHITE)
+	for v in G.get("pits", []):                    # holes with molten glass: discs
+		var c := Vector2(float(v[0]) + edge, float(v[1]) + edge) * k
+		var r := float(v[2]) * k
+		for ty in range(int(c.y - r), int(c.y + r) + 2):
+			var half := r * r - (ty + 0.5 - c.y) * (ty + 0.5 - c.y)
+			if half > 0.0:
+				var x0 := int(round(c.x - sqrt(half)))
+				im.fill_rect(Rect2i(x0, ty, int(round(c.x + sqrt(half))) - x0, 1), Color.WHITE)
+	return ImageTexture.create_from_image(im)
 
 ## The cover of a generated map (w3g_ground): the patches of the plan by channel (the strongest wins, soft to their
 ## edge), bare ground under the clearings of the events, then the paths in their channel, soft to the sides. The boss
@@ -386,6 +491,18 @@ static func gen_ground(G: Dictionary) -> ImageTexture:
 					if Vector2(tx + 0.5 - cx, ty + 0.5 - cy).length() < r:
 						buf[ty * n + tx] = 0.0
 		ch[c] = buf
+	var rc := int(G.get("rim_ch", -1))             # the desert round the golden city: its cover in the band of the south
+	if rc >= 0 and rc <= 2:                        # rim and in the outermost texels, which the ground repeats beyond the map
+		var buf: PackedFloat32Array = ch[rc]
+		var band := (MapGen.RIM + 60.0) * k
+		var all: bool = G.get("rim_all", true)     # the desert of glass has sand only in the south
+		for ty in n:
+			var south := clampf((float(ty) + 0.5 - (float(n) - band)) / (band * 0.5), 0.0, 1.0)
+			for tx in n:
+				var q := 1.0 if (all and (tx < 2 or ty < 2 or tx > n - 3)) else south
+				if q > buf[ty * n + tx]:
+					buf[ty * n + tx] = q
+		ch[rc] = buf
 	var pc := int(G["path_ch"])
 	if pc >= 0 and pc <= 2:
 		var buf: PackedFloat32Array = ch[pc]

@@ -1,0 +1,39 @@
+{
+  "name": "blitzlaterne",
+  "masse_m": [
+    0.68,
+    0.68,
+    3.1
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 220,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "glas_klar",
+    "mauer_dunkel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        0.0,
+        2.5
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Laterne der Wege: ein Eisenkäfig mit Kristallen, in denen ein Blitz gefangen ist; 3,1 m."
+}

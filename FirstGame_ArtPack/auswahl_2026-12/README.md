@@ -5,5 +5,6 @@ Gemalt mit der lokalen Bild-KI, Texte nach `docs/Design/Geschichte & Welt.md`. *
 - `figur_*.jpg`: heute, A, B, C je offener Figur (A ist die heutige Figur im Figurenstandard). Zusammen gewählt werden die drei Türen, die beiden Irrlichter sowie Ise und Brande.
 - `level3_gegner.jpg` bis `level9_gegner.jpg`: je sechs neue Gegner zur Wahl, gedacht sind drei je Level.
 - `level5_vorlage.jpg` bis `level9_vorlage.jpg`: Vorlage je Ort mit drei Bildern zur Wahl, Grundriss, Bausteinen, Licht, Farben, Besonderheiten, Gegnern und Endboss.
+- `wueste_stadt_*.jpg` und `wueste_glas_*.jpg` (24.12.): je Wüstenlevel der Ort (drei Bilder und der Aufbau im Prinzip), Gegner, Bosse und Bausteine; `wueste_stadt_boss_neu.jpg` zeigt sechs Vorschläge für den dritten Boss. Gewählt für die goldene Stadt: Schakalwache, Krokodilbrecher, Tempelskorpion, Goldener Stadtwächter, Die Sphinx, Der Falkenkönig, Der Schakalfürst; für die Wüste aus Glas: Glasskorpion, Blitzechse, Glutschürer und Der Glutwal. Herstellung: `tests/tools/bildki/wueste.py`, Einzelbilder in `C:\BildKI\bilder\wueste\`.
 
 Alle Einzelbilder liegen in `C:\BildKI\bilder\vorschlaege\`. Herstellung: `tests/tools/bildki/vorschlaege.py`, Regeln: `docs/Design/Visuelles Leitbild & Animation.md` 4.7.

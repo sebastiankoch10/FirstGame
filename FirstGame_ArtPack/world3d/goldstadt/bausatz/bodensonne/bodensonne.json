@@ -1,0 +1,26 @@
+{
+  "name": "bodensonne",
+  "masse_m": [
+    11.2,
+    11.2,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.02,
+  "dreiecke": 42,
+  "texturen": [
+    "materialien/gold/gold_farbe.png"
+  ],
+  "materialien": [
+    "gold"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Goldene Sonne im Boden der Arena, Durchmesser 11 m, flach (Rolle flachdekor)."
+}

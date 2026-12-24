@@ -1,0 +1,28 @@
+{
+  "name": "welle_2",
+  "masse_m": [
+    7.4835,
+    5.7117,
+    3.4646
+  ],
+  "tiefster_punkt_m": -0.124,
+  "dreiecke": 3665,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Größere Brecher, 6 m lang, 3,1 m hoch."
+}

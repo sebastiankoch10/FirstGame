@@ -1,0 +1,50 @@
+{
+  "name": "bruecke",
+  "masse_m": [
+    8.32,
+    6.34,
+    5.15
+  ],
+  "tiefster_punkt_m": -2.4,
+  "dreiecke": 830,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_mauer",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -3.74,
+        -3.2,
+        1.5
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        3.74,
+        -3.2,
+        1.5
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Brücke eines Durchgangs: 7,9 m breit (entlang X), 5,5 m über die Tiefe (entlang Y); Platte und Bogen unter dem Boden, Geländer und vier Pfosten mit Zeichen."
+}

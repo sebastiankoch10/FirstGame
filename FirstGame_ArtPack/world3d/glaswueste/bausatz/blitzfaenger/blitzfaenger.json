@@ -1,0 +1,43 @@
+{
+  "name": "blitzfaenger",
+  "masse_m": [
+    4.3465,
+    3.7912,
+    6.0017
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 621,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_violett/glas_violett_farbe.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "glas_klar",
+    "glas_schwarz",
+    "glas_violett",
+    "mauer_dunkel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_bluete",
+      "position_m": [
+        0.0,
+        -0.6,
+        0.9
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Alter eiserner Blitzfänger mit Dornen und Ketten auf Steinfuß, 6 m; am Fuß Glas."
+}

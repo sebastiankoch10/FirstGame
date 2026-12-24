@@ -1,0 +1,26 @@
+{
+  "name": "kruege",
+  "masse_m": [
+    1.8817,
+    1.5767,
+    0.9296
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 344,
+  "texturen": [
+    "materialien/keramik/keramik_farbe.png"
+  ],
+  "materialien": [
+    "keramik"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fünf Tonkrüge, einer liegt."
+}

@@ -27,6 +27,7 @@ var light_k := 1.0
 func setup(s: Sim) -> void:
 	sim = s
 	atmos.groups = Atmos.WORLDS.get(String(sim.level.get("world", "")), Atmos.GROUPS)
+	var air: Array = Atmos.AIR_LIGHT.get(String(sim.level.get("world", "")), [Atmos.SHAFT_COL, Atmos.FIREFLY_LIGHT_COL])
 	light_k = DAY_LIGHT if String(sim.map.data.get("light", "night")) == "day" else 1.0
 	var mat := ShaderMaterial.new()
 	mat.shader = MOTE
@@ -48,9 +49,9 @@ func setup(s: Sim) -> void:
 	motes.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
 	add_child(motes)
 	for i in POOLS:
-		pools.append(_light(Atmos.SHAFT_COL, 1.0))
+		pools.append(_light(air[0], 1.0))
 	for i in Atmos.FIREFLY_LIGHTS:
-		flies.append(_light(Atmos.FIREFLY_LIGHT_COL, 1.4))
+		flies.append(_light(air[1], 1.4))
 
 func _light(col: Color, att: float) -> OmniLight3D:
 	var l := OmniLight3D.new()

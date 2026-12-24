@@ -1,0 +1,28 @@
+{
+  "name": "welle_1",
+  "masse_m": [
+    7.5966,
+    4.949,
+    2.9974
+  ],
+  "tiefster_punkt_m": -0.108,
+  "dreiecke": 3665,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Erstarrte Brecher, 6 m lang (entlang X), 2,7 m hoch: breiter Fuß, die Fließrippen laufen in einer Kralle zusammen; sie schlagen nach Süden (-Y) über, das Spiel dreht das Teil um 90 Grad."
+}

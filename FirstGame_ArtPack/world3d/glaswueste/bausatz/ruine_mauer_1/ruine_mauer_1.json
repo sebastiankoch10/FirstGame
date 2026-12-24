@@ -1,0 +1,31 @@
+{
+  "name": "ruine_mauer_1",
+  "masse_m": [
+    4.0211,
+    2.0188,
+    2.8242
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 979,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png",
+    "materialien/schmelz/schmelz_farbe.png",
+    "materialien/schmelz/schmelz_leuchten.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "mauer_dunkel",
+    "schmelz"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rest einer verbrannten Mauer, 4 m lang (entlang X), bis 2,6 m hoch, oben geschmolzen."
+}

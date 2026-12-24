@@ -1,0 +1,27 @@
+{
+  "name": "glutriss",
+  "masse_m": [
+    3.6,
+    3.6,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.02,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_glutriss/decal_glutriss_farbe.png",
+    "materialien/decal_glutriss/decal_glutriss_leuchten.png"
+  ],
+  "materialien": [
+    "decal_glutriss"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Glühender Riss im Glas, 3,6 m (Decal)."
+}
