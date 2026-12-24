@@ -153,10 +153,14 @@ static func breath(sim, b: Dictionary) -> Dictionary:
 	for h in sim.hazards.list:
 		if int(h["owner"]) != int(b["hid"]) or not String(h["kind"]) in FIRE or float(h["age"]) >= float(h["warning"]) + float(h["active"]):
 			continue
-		if out.is_empty() or (Hazards.is_active(h) and (not Hazards.is_active(out) or
-				absf(U.adiff(h["angle"], b["dir"])) < absf(U.adiff(out["angle"], b["dir"])))):
+		# the burning one before the next one, and of several at once the one it looks at
+		if out.is_empty() or _wait(h) < _wait(out) - 0.01 or (_wait(h) < _wait(out) + 0.01
+				and absf(U.adiff(h["angle"], b["dir"])) < absf(U.adiff(out["angle"], b["dir"]))):
 			out = h
 	return out
+
+static func _wait(h: Dictionary) -> float:
+	return maxf(0.0, float(h["warning"]) - float(h["age"]))
 
 ## It looks toward an angle in steps of 45 degrees and keeps its view until the angle clearly leaves it.
 static func look(b: Dictionary, angle: float) -> void:

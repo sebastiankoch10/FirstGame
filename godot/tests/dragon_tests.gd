@@ -317,6 +317,20 @@ func test_views() -> void:
 		s.hero.hp = s.hero.max_hp
 		s.step({})
 	T.check("dragon: as long as its beam burns it keeps its view and its jaws are open", burned > 240 and held and open, "%d frames, turned: %s, open: %s" % [burned, turned, open])
+	# the split breath: of several cones at once its head follows the one it looks at, before they burn and while they do
+	b = _dragon(s)
+	_begin(s, b, "arc", 1)
+	var worst := 0.0
+	var seen := 0
+	for i in 60 * 12:
+		if b["cast_key"] != "arc":
+			break
+		if b["fire"]:
+			seen += 1
+			worst = maxf(worst, absf(U.adiff(b["fire_a"], b["dir"])))
+		s.hero.hp = s.hero.max_hp
+		s.step({})
+	T.check("dragon: in its split breath it looks at the cone before it", seen > 200 and worst < 36.0, "%d frames, %.1f degrees off" % [seen, worst])
 
 ## Its painted figure: every pose in every view with all its points inside the picture; it turns through the views
 ## between and its points stay near their places.

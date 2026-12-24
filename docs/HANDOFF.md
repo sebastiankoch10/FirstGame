@@ -10,7 +10,7 @@ agent: Claude
 ## Zuletzt gearbeitet an
 - **Levelorte neu (24.12., Nutzer):** Die Orte der Level 5 bis 9 aus der Geschichte sind verworfen; erst spektakuläre Orte, dann wird die Geschichte angepasst ([[Roadmap & Vertical Slice]] „Levelorte“). Sechs Ideen für die Wüste nach dem Versunkenen Tempel liegen in `FirstGame_ArtPack/auswahl_2026-12/ort_wueste_*.jpg`.
 - **Erste Wahl der Figurentafeln (24.12., Nutzer):** Ergebnis in [[Visuelles Leitbild & Animation]] 4.7; gemalt und eingebaut wird noch nichts davon.
-- **Drache Aschenflügel neu (23.12., Nutzer „B, leg los“):** grün mit Aschenflügeln, acht Richtungen, 36 gemalte Haltungen, Bewegung dazwischen im Spiel ([[Godot-Fassung]] `dragon_figure.gd`, [[Bild-KI]] `drache.py`). Schaden, Zeiten und Größen gleich. Aussehen vom Nutzer nach dem Video bestätigt (24.12., „Passt so“).
+- **Drache Aschenflügel neu (23.12., Nutzer „B, leg los“):** grün mit Aschenflügeln, acht Richtungen, 36 gemalte Haltungen, Bewegung dazwischen im Spiel ([[Godot-Fassung]] `dragon_figure.gd`, [[Bild-KI]] `drache.py`). Schaden, Zeiten und Größen gleich. Aussehen vom Nutzer nach dem Video bestätigt (24.12., „Passt so“). Danach Blick beim Geteilten Atem berichtigt; Film aller Attacken `abnahme_drache_attacken.mp4`. Als Nächstes will der Nutzer einen neuen Boss anfangen (welcher, ist offen).
 - **Sichtbarkeit und Ruhe (23.12., Nutzer):** kein Bildschirmwackeln durch eigene Angriffe; die Heldin steht vor ihren eigenen Effekten; Kleinigkeiten an mehreren Bossen.
 - **Geschichte (23.12., Nutzer „mach einfach mal“):** in Godot gebaut: seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen (Die Amme, Der Chor, drei Türen, König ohne Namen, Ise und Brande), nach Level 9 die Frage mit zwei Enden. Soll und alle Texte: [[Geschichte & Welt]] (verrät alles), Ist: [[Geschichte im Spiel]].
 - **Skelette neu (23.12.):** Krieger, Späher und Wache nach dem neuen Figurenstandard in allen Richtungen und Bewegungen gemalt und im Spiel (Wald, Nebelgrat, Versunkener Tempel); Laufen seit dem Abend mit acht Bildern je Richtung ([[Bild-KI]] `laufen.py`).
@@ -27,7 +27,7 @@ agent: Claude
 - Gamepad nur mit nachgestellten Eingaben geprüft, nicht mit echtem Controller. Weitere Punkte: [[Bugs & Ideen]].
 
 ## Tests
-Godot-Logik 1942 PASS, 0 FAIL (23.12.). `qa.py --suites docs,static,effects` PASS. `visual-qa` Drache: zwei FAIL behoben, danach nur selbst geprüft. Lasttest mit dem neuen Drachen NOT RUN (zuletzt FAIL, siehe oben); gepusht am 24.12. auf Wunsch des Nutzers trotz offenem Lasttest. GameMaker-Suiten NOT RUN (Vorlage unverändert).
+Godot-Logik 1943 PASS, 0 FAIL (24.12.). `qa.py --suites docs,static,effects` PASS. `visual-qa` Drache: zwei FAIL behoben, danach nur selbst geprüft. Lasttest mit dem neuen Drachen NOT RUN (zuletzt FAIL, siehe oben); gepusht am 24.12. auf Wunsch des Nutzers trotz offenem Lasttest. GameMaker-Suiten NOT RUN (Vorlage unverändert).
 
 ## Push und fremde Änderungen
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.

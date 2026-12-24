@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Drache schaut beim Geteilten Atem nach vorn (Godot)
+Von mehreren Feuerkegeln zugleich folgt sein Kopf dem, zu dem er schaut, statt dem ersten in der Liste (Bildfehler vom 23.12., aufgefallen beim Film aller Attacken; Schaden und Zeiten unverändert). Geändert: `boss_dragon.gd` (`breath`), `dragon_tests.gd`.
+Film aller 17 Attacken, jede zweimal: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_drache_attacken.mp4` (Zusatzangriffe und Skelette dafür ausgeblendet). Godot-Logik 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; GameMaker-Suiten und Lasttest NOT RUN.
+
 ### 24.12.2026 · Claude · Auswahltafeln, erste Wahl des Nutzers, neue Richtung für die Levelorte
 Tafeln für alle offenen Figuren, neue Gegner und Level 5 bis 9 gemalt (Commit aab69252d); der Nutzer hat gewählt ([[Visuelles Leitbild & Animation]] 4.7), die Originale liegen in `auswahl_2026-12/gewaehlt/`. Danach hat er die Orte der Level 5 bis 9 verworfen: erst spektakuläre Orte, dann die Geschichte ([[Roadmap & Vertical Slice]] „Levelorte“). Sechs Ideen für ein Wüstenlevel gemalt (`ort_wueste_A` bis `F.jpg`), die Wahl fehlt. Geändert: `tests/tools/bildki/vorschlaege.py` (`orte`, `ortstafeln`, zweite Runde), Designdokumente.
 `docs`, `static`, `effects` PASS; Spiel unverändert, Godot-Tests dafür NOT RUN.
