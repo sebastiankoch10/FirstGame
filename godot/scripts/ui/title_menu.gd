@@ -896,8 +896,8 @@ func _settings() -> void:
 func _credits_back_rect() -> Rect2:
 	return Rect2(W * 0.5 - 170, H - 150, 340, 52)
 
-## Musik und Lizenzen (title_credits_draw): the eight pieces of Kevin MacLeod with the line his licence asks for, and the
-## fonts under the SIL Open Font License; Esc, Enter or the button go back.
+## Musik und Lizenzen (title_credits_draw): the eight pieces of Kevin MacLeod with the line his licence asks for, under
+## them our own pieces (Music.OWN), and the fonts under the SIL Open Font License; Esc, Enter or the button go back.
 func _credits() -> void:
 	_head("MUSIK UND LIZENZEN")
 	var x0 := 150.0
@@ -911,7 +911,14 @@ func _credits() -> void:
 		draw_rect(Rect2(x0 + 30, y, cw, 1), Color(1, 1, 1, 0.07))
 		Ui.text(self, Ui.sans(), x0 + 30, y + 21, Music.CREDITS[i][0], 19, Ui.MUTED, 0, 0.0)
 		Ui.text(self, Ui.sans_b(), x0 + 30 + cw * 0.42, y + 21, "\"%s\"" % Music.CREDITS[i][1], 19, Ui.TEXT, 0, 0.0)
-	_para(x0 + 30, y0 + 66 + Music.CREDITS.size() * 40 + 22, Music.CREDIT_LINE, cw)
+	var oy := _para(x0 + 30, y0 + 66 + Music.CREDITS.size() * 40 + 22, Music.CREDIT_LINE, cw) + 22.0
+	Ui.text(self, Ui.cond_b(), x0 + 30, oy, "EIGENE MUSIK", 17, Ui.ACCENT, 0, 0.0)
+	for i in Music.OWN.size():
+		var y := oy + 20 + i * 40
+		draw_rect(Rect2(x0 + 30, y, cw, 1), Color(1, 1, 1, 0.07))
+		Ui.text(self, Ui.sans(), x0 + 30, y + 21, Music.OWN[i][0], 19, Ui.MUTED, 0, 0.0)
+		Ui.text(self, Ui.sans_b(), x0 + 30 + cw * 0.42, y + 21, "Eigenes Stueck", 19, Ui.TEXT, 0, 0.0)
+	_para(x0 + 30, oy + 20 + Music.OWN.size() * 40 + 22, Music.OWN_LINE, cw)
 	var fx := x0 + 60 + cw
 	Ui.text(self, Ui.cond_b(), fx, y0 + 32, "SCHRIFTEN - SIL OPEN FONT LICENSE 1.1", 17, Ui.ACCENT, 0, 0.0)
 	for i in FONTS.size():
@@ -932,10 +939,12 @@ func _chronicle() -> void:
 	_hints(132, [[["^", "v"], "Blaettern"]])
 	_back_hint()
 
-func _para(x: float, y: float, s: String, w: float) -> void:
+## A paragraph in lines of the width w; returns the y under its last line.
+func _para(x: float, y: float, s: String, w: float) -> float:
 	for line in TalentWindow.wrap_text(Ui.sans(), s, 17, w):
 		Ui.text(self, Ui.sans(), x, y, line, 17, Ui.MUTED, 0, 0.0)
 		y += 24.0
+	return y
 
 ## "Neues Spiel" while a run is kept (title_new_confirm_draw): what would be lost, then drop it or go back.
 func _new_confirm() -> void:

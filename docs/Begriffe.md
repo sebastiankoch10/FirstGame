@@ -85,6 +85,7 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 - **Standardtafel:** die Bildtafel, die den gemeinsamen Stil aller Figuren zeigt. An ihr wird jede neue Figur gemessen.
 - **Bildtafel:** mehrere Vorschläge nebeneinander auf einem Bild, aus denen der Nutzer wählt.
 - **Bild-KI:** das Malprogramm auf dem eigenen PC, das die Figuren malt. → [[Bild-KI]]
+- **Musikmodell:** das Programm auf dem eigenen PC, das eigene Musikstücke erzeugt; es läuft in der Bild-KI. Eine **Grundlage** ist ein fertiges Stück, auf dem ein neues aufbaut (Ablauf und Akkorde bleiben). → [[Audio]]
 - **Kontaktbogen:** alle Bilder einer Figur oder eines Effekts auf einem Blatt, zum Prüfen.
 - **Effekt:** alles Sichtbare an einem Angriff. Er hat drei **Ebenen**: fern, Kern und nah. → [[Visuelles Leitbild & Animation]] 8
 - **Technik, Baustein:** die Namen aus dem Technikbuch, mit denen man eine Attacke beschreibt (etwa Flug, Einschlag, Strahl). Sie gelten nur für die GameMaker-Vorlage. → [[Techniken & Farben]]

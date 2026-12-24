@@ -1,0 +1,20 @@
+{
+ "name": "glas_a6_41",
+ "modell": "ace_step_1.5_turbo_aio.safetensors",
+ "lizenz": "MIT (ACE-Step 1.5)",
+ "stil": "dark electronic soundtrack, deep analog synth bass drone, slow heavy pulse, distorted industrial percussion hits, glassy metallic bell textures, distant thunder rumble, ominous, tense, bright singing synth lead melody on top, flowing arpeggios, more movement, cinematic video game background music, instrumental, no vocals",
+ "text": "[instrumental]",
+ "sekunden": 111,
+ "bpm": 88,
+ "tonart": "D minor",
+ "takt": 4,
+ "sprache": "en",
+ "seed": 41,
+ "schritte": 8,
+ "grundlage": "glas_a_21",
+ "neu": 0.5,
+ "plan": true,
+ "quelle": "glas_a2_41",
+ "teile": "15.81-56.49,91.75-",
+ "bearbeitung": "A als Grundlage (neu 0.5), Einstieg zwei Takte, erster Teil 13 Takte, dann direkt der dichte Teil; vom Nutzer am 24.12.2026 gewaehlt"
+}

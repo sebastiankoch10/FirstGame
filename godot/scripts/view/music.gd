@@ -1,13 +1,14 @@
 class_name Music
 extends Node
 ## The music (fg_music_set and fg_audio_tick of the GameMaker version, K74): the title, one piece per world, two boss
-## themes in turn and one for the end boss, all by Kevin MacLeod under CC BY 4.0 (CREDITS, shown in the title under
-## "Musik und Lizenzen"). One node under the root of the tree that lives across the scenes, so the same piece plays
+## themes in turn and one for the end boss, by Kevin MacLeod under CC BY 4.0 (CREDITS, shown in the title under
+## "Musik und Lizenzen"); since 24.12.2026 worlds may have a piece of our own from the local music model (OWN,
+## tests/tools/musik/lied.py). One node under the root of the tree that lives across the scenes, so the same piece plays
 ## on from the title into the run without a restart. The scenes say every frame what plays (want) and what holds the
 ## game (paused, warn); the volume of the setting is on the bus Musik (Settings).
 
 const DIR := "res://assets/music/"
-const WORLDS := ["wald", "tempel", "schrein", "nebelgrat"]   # one piece per world (level_music_asset), else the forest
+const WORLDS := ["wald", "tempel", "schrein", "nebelgrat", "glaswueste"]   # one piece per world (level_music_asset), else the forest
 const SLOW := 2.5           # a new piece in the same context (the end boss theme after a boss theme)
 const FAST := 0.65          # every other change
 const PAUSE_DUCK := 0.45    # in a run that is held by a window or the pause
@@ -17,6 +18,8 @@ const CREDITS := [["Titel", "Crusade"], ["Wald", "Willow and the Light"], ["Temp
 	["Versunkener Tempel", "Shadowlands 1 - Horizon"], ["Burg Nebelgrat", "Lord of the Land"],
 	["Bosskampf", "Clash Defiant"], ["Bosskampf", "Volatile Reaction"], ["Endboss", "Five Armies"]]
 const CREDIT_LINE := "Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/"
+const OWN := [["Die Wueste aus Glas", "glaswueste"]]   # where it plays and its key: our own pieces (how each was made: Audio/Music/ki/<key>.json)
+const OWN_LINE := "Eigene Stuecke, auf dem eigenen Rechner erzeugt mit dem Musikmodell ACE-Step 1.5 (MIT-Lizenz)."
 
 static var one: Music        # the node of the tree (at)
 

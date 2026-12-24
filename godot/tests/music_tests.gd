@@ -20,6 +20,10 @@ func test_tracks() -> void:
 	for w in Music.WORLDS:
 		ok = ok and Music.track_for("level", w, false, 0) == w
 	ok = ok and Music.track_for("level", "irgendwo", false, 0) == "wald"
+	var own: bool = Music.track_for("level", "glaswueste", false, 0) == "glaswueste" and Music.track_for("level", "goldstadt", false, 0) == "wald"
+	for o in Music.OWN:
+		own = own and String(o[1]) in Music.WORLDS and FileAccess.file_exists(ProjectSettings.globalize_path("res://").path_join("../Audio/Music/ki/" + String(o[1]) + ".json"))
+	T.check("music: the Wueste aus Glas plays its own piece, the goldene Stadt still the forest; every own piece has its note of origin (Music.OWN)", own)
 	var turns: bool = Music.track_for("boss", "wald", false, 1) == "boss_a" and Music.track_for("boss", "wald", false, 2) == "boss_b" \
 		and Music.track_for("boss", "wald", false, 3) == "boss_a" and Music.track_for("boss", "wald", true, 2) == "endboss"
 	T.check("music: the title in the menu, the world's piece in a level (else the forest), none after the run (fg_music_set)", ok)
@@ -27,7 +31,7 @@ func test_tracks() -> void:
 	var files := true
 	for k in ["title", "boss_a", "boss_b", "endboss"] + Music.WORLDS:
 		files = files and ResourceLoader.exists(Music.DIR + k + ".ogg")
-	T.check("music: the eight pieces are in the project (assets/music, import_assets.py music)", files)
+	T.check("music: every piece is in the project (assets/music; import_assets.py music, own ones by tests/tools/musik/lied.py)", files)
 
 func test_run() -> void:
 	var s: Sim = T.quiet()
