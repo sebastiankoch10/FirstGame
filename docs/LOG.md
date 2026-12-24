@@ -5,7 +5,7 @@ updated: 2026-12-24
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
 ### 24.12.2026 · Claude · Levelwahl: jedes Level betretbar
-Nutzer: alle Level im normalen Spiel betreten können, auch wenn sie weiter „gesperrt“ heißen. Die Levelwahl der Godot-Fassung startet jetzt auch ein gesperrtes Level; Marke und gedämpfte Karte bleiben, die Zeile im Kasten sagt, dass Betreten geht und der Fortschritt erst zählt, wenn es frei ist. Vorlage GameMaker unverändert.
+Nutzer: alle Level im normalen Spiel betreten können, auch wenn sie weiter „gesperrt“ heißen. Die Levelwahl der Godot-Fassung startet jetzt auch ein gesperrtes Level; Marke und gedämpfte Karte bleiben, die Zeile im Kasten sagt, dass Betreten geht und der Fortschritt erst zählt, wenn es frei ist. Vorlage GameMaker unverändert. Nachtrag: Der Nutzer hat das Bild der Levelwahl bestätigt („Passt so“).
 Tests: Godot-Logik 2039 PASS, 0 FAIL (neu: eine Prüfung in `saves_tests`); `visual-qa` Levelwahl: Text passt, lesbar, keine Überlappung PASS; `qa.py --suites docs,static` PASS. GameMaker-Suiten NOT RUN (Vorlage unverändert).
 Dateien: `godot/scripts/ui/title_menu.gd`, `godot/tests/saves_tests.gd`, `docs/Design/Leitbild.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`
 
