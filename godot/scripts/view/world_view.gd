@@ -55,6 +55,7 @@ const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
 const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9), "chest": Color(1.0, 0.8, 0.38)}
 ## The Arkanistin and her fox: painted at the resolution of the screen like the horde, their pictures on several atlas
 ## pages (import_assets.py, FigurePages).
+const SAMURAI := ["samurai_1", "samurai_2"]
 const ARCANIST := ["arcanist_a", "arcanist_b", "arcanist_c", "arcanist_d", "arcanist_e", "arcanist_f"]
 const FOX := ["fox_a", "fox_b"]
 ## The drawn direction of each of the eight facings of a figure of five directions (the right side is mirrored).
@@ -167,7 +168,7 @@ func setup(s: Sim) -> void:
 		fox_batch.setup(FOX, 1, FigureBatch.PAINTED, 0.5)
 		add_child(fox_batch)
 	else:
-		hero_batch.setup(["samurai"], 10)
+		hero_batch.setup(SAMURAI, 10, FigureBatch.PAINTED, 0.5)
 	hero_batch.tune("light_hue", HERO_LIGHT_HUE)
 	var figures: Array = HORDE_FIGURES.get(sim.map.world, HORDE_FIGURES["schrein"])
 	horde_blade = []
@@ -194,7 +195,7 @@ func setup(s: Sim) -> void:
 			horde_blade.append(false)
 			add_child(fb)
 	add_child(hero_batch)
-	hero_ghost.setup(ARCANIST if mage else ["samurai"], 1, FigureBatch.GHOST, 0.5 if mage else 1.0)
+	hero_ghost.setup(ARCANIST if mage else SAMURAI, 1, FigureBatch.GHOST, 0.5)
 	add_child(hero_ghost)
 	blobs.multimesh = _flat_multimesh(BLOB, 360, -2, false)
 	add_child(blobs)

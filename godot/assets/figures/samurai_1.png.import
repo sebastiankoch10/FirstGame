@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ruyn8671a727"
-path="res://.godot/imported/samurai.png-ff6891aba728134fc3866afe68469fd2.ctex"
+uid="uid://cjac7eq8q7ej5"
+path.bptc="res://.godot/imported/samurai_1.png-af0b97f186c5764653aa3038fbad22ff.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/figures/samurai.png"
-dest_files=["res://.godot/imported/samurai.png-ff6891aba728134fc3866afe68469fd2.ctex"]
+source_file="res://assets/figures/samurai_1.png"
+dest_files=["res://.godot/imported/samurai_1.png-af0b97f186c5764653aa3038fbad22ff.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

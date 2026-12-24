@@ -212,8 +212,8 @@ static func slant(ci: CanvasItem, x: float, y: float, w: float, h: float, k: flo
 	ci.draw_polyline(pts, rim, 1.0, true)
 
 ## A dark panel in a double golden line (windows, cards).
-## A class at rest for the menus (title, pause): the atlas of her figure, its scale and whether its pixels stay sharp.
-const FIGURES := {"samurai": ["samurai", 4.0, true], "mage": ["arcanist_a", 2.0, false]}
+## A class at rest for the menus (title, pause): the atlas of her figure and its scale.
+const FIGURES := {"samurai": ["samurai_1", 2.0], "mage": ["arcanist_a", 2.0]}
 static var _figures := {}
 
 ## Her figure standing (idle_down) with its shadow; foot: where she stands, k: on top of the scale of FIGURES.
@@ -225,7 +225,7 @@ static func figure(ci: CanvasItem, klass: String, x: float, foot: float, t: floa
 		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/figures/%s.json" % f[0]))
 		var tex := CanvasTexture.new()
 		tex.diffuse_texture = load("res://assets/figures/%s.png" % f[0])
-		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if f[2] else CanvasItem.TEXTURE_FILTER_LINEAR
+		tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_figures[klass] = {"tex": tex, "data": data, "scale": f[1]}
 	var g: Dictionary = _figures[klass]
 	var d: Dictionary = g["data"]

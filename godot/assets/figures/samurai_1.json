@@ -1,0 +1,221 @@
+{
+ "cell": [
+  222,
+  207
+ ],
+ "origin": [
+  114,
+  190
+ ],
+ "cols": 18,
+ "rows": 9,
+ "dirs": [
+  "down",
+  "down_left",
+  "left",
+  "up_left",
+  "up"
+ ],
+ "anims": {
+  "idle_down": [
+   0,
+   1
+  ],
+  "idle_down_left": [
+   1,
+   1
+  ],
+  "idle_left": [
+   2,
+   1
+  ],
+  "idle_up_left": [
+   3,
+   1
+  ],
+  "idle_up": [
+   4,
+   1
+  ],
+  "run_down": [
+   5,
+   8
+  ],
+  "run_down_left": [
+   13,
+   8
+  ],
+  "run_left": [
+   21,
+   8
+  ],
+  "run_up_left": [
+   29,
+   8
+  ],
+  "run_up": [
+   37,
+   8
+  ],
+  "dodge_down": [
+   45,
+   5
+  ],
+  "dodge_down_left": [
+   50,
+   5
+  ],
+  "dodge_left": [
+   55,
+   5
+  ],
+  "dodge_up_left": [
+   60,
+   5
+  ],
+  "dodge_up": [
+   65,
+   5
+  ],
+  "hurt_down": [
+   0,
+   1
+  ],
+  "hurt_down_left": [
+   1,
+   1
+  ],
+  "hurt_left": [
+   2,
+   1
+  ],
+  "hurt_up_left": [
+   3,
+   1
+  ],
+  "hurt_up": [
+   4,
+   1
+  ],
+  "death_down": [
+   70,
+   2
+  ],
+  "death_down_left": [
+   72,
+   2
+  ],
+  "death_left": [
+   74,
+   2
+  ],
+  "death_up_left": [
+   76,
+   2
+  ],
+  "death_up": [
+   78,
+   2
+  ],
+  "jump_down": [
+   80,
+   4
+  ],
+  "jump_down_left": [
+   84,
+   4
+  ],
+  "jump_left": [
+   88,
+   4
+  ],
+  "jump_up_left": [
+   92,
+   4
+  ],
+  "jump_up": [
+   96,
+   4
+  ],
+  "fall_down": [
+   100,
+   2
+  ],
+  "fall_down_left": [
+   102,
+   2
+  ],
+  "fall_left": [
+   104,
+   2
+  ],
+  "fall_up_left": [
+   106,
+   2
+  ],
+  "fall_up": [
+   108,
+   2
+  ],
+  "dive_down": [
+   110,
+   4
+  ],
+  "dive_down_left": [
+   114,
+   4
+  ],
+  "dive_left": [
+   118,
+   4
+  ],
+  "dive_up_left": [
+   122,
+   4
+  ],
+  "dive_up": [
+   126,
+   4
+  ],
+  "slide_down": [
+   130,
+   2
+  ],
+  "slide_down_left": [
+   132,
+   2
+  ],
+  "slide_left": [
+   134,
+   2
+  ],
+  "slide_up_left": [
+   136,
+   2
+  ],
+  "slide_up": [
+   138,
+   2
+  ],
+  "landing_down": [
+   140,
+   2
+  ],
+  "landing_down_left": [
+   142,
+   2
+  ],
+  "landing_left": [
+   144,
+   2
+  ],
+  "landing_up_left": [
+   146,
+   2
+  ],
+  "landing_up": [
+   148,
+   2
+  ]
+ }
+}

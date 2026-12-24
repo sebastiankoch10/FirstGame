@@ -482,7 +482,7 @@ Soll und Zahlen: [[Progression & Builds]], [[Formen & Elemente]], [[Boss-Design]
 Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI]].
 
 1. **Skelette** (Krieger, Späher, Wache): in allen Richtungen und Bewegungen neu gemalt und im Spiel, Laufen mit acht Bildern je Richtung (23.12.); Abnahme durch den Nutzer offen.
-2. **Samurai und Arkanistin mit Fuchs** (Nutzer 23.12., vorgezogen): gewählt ist jeweils A (Nutzer 23.12., `FirstGame_ArtPack/helden_2026-12/`); alle Bilder malen und einbauen.
+2. **Samurai und Arkanistin mit Fuchs** (Nutzer 23.12., vorgezogen): gewählt ist jeweils A (Nutzer 23.12., `FirstGame_ArtPack/helden_2026-12/`); alle Bilder gemalt und im Spiel (24.12.); Abnahme durch den Nutzer offen.
 3. **Vorschläge für alles Offene** (Nutzer 23.12., direkt nach Punkt 2; Werkzeug `tests/tools/bildki/vorschlaege.py`): je Figur A, B, C zur Wahl für Laubpavian, Waldwesen, Elite-Wächter, die drei Türen und die Bosse (Drache in eigener Sitzung; Sumpfbehemoth und die 16 Wesen bleiben), dazu die zweite Gestalt des Königs, Scherenschmied und Glockenträger; je Level 3 bis 9 sechs neue Gegner zur Wahl, passend zur Geschichte. **Erste Runde gewählt (Nutzer 24.12.), Ergebnis in [[Visuelles Leitbild & Animation]] 4.7;** die zweite Runde für das Abgelehnte ist halb gemalt und ruht (erst die Orte, siehe unten).
 4. Gewähltes malen und einbauen, Reihenfolge nach seiner Wahl.
 

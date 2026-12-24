@@ -33,12 +33,10 @@ DIRS5 = ["down", "down_left", "left", "up_left", "up"]
 # The Samurai's nine hits show her own figure (hit1..hit9; the fifth hit plays the pictures of the eighth, Heavy.TABLE).
 # Never a second figure for an attack (user 21.12.2026): the combo sheets of 19.12. are not taken over.
 ACTORS = {
-    "samurai": {
-        "prefix": "spr_fg_samurai_",
-        "actions": ["idle", "walk", "run", "hit1", "hit2", "hit3", "hit4", "hit6", "hit7", "hit8", "hit9", "dodge", "hurt", "death",
-                    "jump", "fall", "dive", "slide", "landing"],
-        "dirs": DIRS5,
-    },
+    # the heroes in the figure standard of 23.12.2026: every picture painted anew over the old pose by the local image AI
+    # (tests/tools/bildki/helden.py); the Samurai's hits have their own atlas
+    "samurai_1": {"painted": True, "dirs": DIRS5, "vram": True},
+    "samurai_2": {"painted": True, "dirs": DIRS5, "vram": True},
     # the skeletons in the figure standard of 23.12.2026: every picture painted anew over the old pose by the local
     # image AI (tests/tools/bildki/nachmalen.py, atlas.py), one image pixel is one screen pixel
     "skeleton_warrior": {"painted": True, "dirs": DIRS8},
@@ -93,21 +91,16 @@ ACTORS = {
     "sentinel": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 116.0, "ref_height": 330.0, "mini": "sentinel", "dirs": ["right"]},
     "warden": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 130.0, "ref_height": 330.0, "mini": "warden", "dirs": ["right"]},
     "thornkeeper": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 146.0, "ref_height": 330.0, "mini": "thornkeeper", "dirs": ["right"]},
-    # the Arkanistin (K81 package 4): the painted figure "Sternengaertnerin" of the 13.12. delivery (spr_alt_arcanist_*,
-    # tests/tools/art/import_alternates.py), already at the resolution of the screen (one image pixel is half a world
-    # pixel). Her 19 actions of eight pictures in five directions do not fit one atlas: six pages, each cut to the poses
-    # on it (godot/scripts/view/figure_pages.gd joins them), stored compressed in video memory (BPTC, "vram"); walk and
-    # turn are not taken over (the Godot hero runs or stands, like the Samurai).
-    "arcanist_a": {"prefix": "spr_alt_arcanist_", "actions": ["idle", "run", "hurt", "landing"], "dirs": DIRS5, "vram": True},
-    "arcanist_b": {"prefix": "spr_alt_arcanist_", "actions": ["jump", "fall", "dodge"], "dirs": DIRS5, "vram": True},
-    "arcanist_c": {"prefix": "spr_alt_arcanist_", "actions": ["dive", "slide", "death"], "dirs": DIRS5, "vram": True},
-    "arcanist_d": {"prefix": "spr_alt_arcanist_", "actions": ["hit1", "hit2", "hit3"], "dirs": DIRS5, "vram": True},
-    "arcanist_e": {"prefix": "spr_alt_arcanist_", "actions": ["hit4", "hit5", "hit6"], "dirs": DIRS5, "vram": True},
-    "arcanist_f": {"prefix": "spr_alt_arcanist_", "actions": ["hit7", "hit8", "hit9"], "dirs": DIRS5, "vram": True},
-    # her fox of the same delivery (spr_alt_fox_*): stands, runs, sits, flinches and has its own pose for each of her
-    # nine hits (fox_alt_pose); its leap and gesture of the older fox are not used by the new one
-    "fox_a": {"prefix": "spr_alt_fox_", "actions": ["idle", "run", "sit", "hurt"], "dirs": DIRS5, "vram": True},
-    "fox_b": {"prefix": "spr_alt_fox_", "actions": [f"hit{k}" for k in range(1, 10)], "dirs": DIRS5, "vram": True},
+    # the Arkanistin and her fox, painted anew in the same way over the figures of the 13.12. delivery (spr_alt_*):
+    # several atlases each, because one with all poses would be larger than a texture may be (FigurePages)
+    "arcanist_a": {"painted": True, "dirs": DIRS5, "vram": True},
+    "arcanist_b": {"painted": True, "dirs": DIRS5, "vram": True},
+    "arcanist_c": {"painted": True, "dirs": DIRS5, "vram": True},
+    "arcanist_d": {"painted": True, "dirs": DIRS5, "vram": True},
+    "arcanist_e": {"painted": True, "dirs": DIRS5, "vram": True},
+    "arcanist_f": {"painted": True, "dirs": DIRS5, "vram": True},
+    "fox_a": {"painted": True, "dirs": DIRS5, "vram": True},
+    "fox_b": {"painted": True, "dirs": DIRS5, "vram": True},
     # the guardians of the guard places (K81 package 5 part 3): jointed models after Codex' boards at the resolution
     # of the screen (tests/tools/godot/figures3d/guardian.py, rendered by Blender; 23.12.2026), with the actions and
     # picture counts of the pixel sprites of the GameMaker version. Rest and rising only facing down.
@@ -207,12 +200,14 @@ def _bled(a, steps=6):
 
 
 def painted_frames(actor):
-    """A finished atlas of the image AI (AP.SKELETONS_PAINTED): its cells in order, with bled edges for the filter."""
-    meta = json.loads((AP.SKELETONS_PAINTED / f"{actor}.json").read_text(encoding="utf-8"))
-    atlas = Image.open(AP.SKELETONS_PAINTED / f"{actor}.png").convert("RGBA")
+    """A finished atlas of the image AI (art_paths, SKELETONS_PAINTED or HEROES_PAINTED): its cells in order, with bled
+    edges for the filter."""
+    home = next(h for h in (AP.SKELETONS_PAINTED, AP.HEROES_PAINTED) if (h / f"{actor}.json").exists())
+    meta = json.loads((home / f"{actor}.json").read_text(encoding="utf-8"))
+    atlas = Image.open(home / f"{actor}.png").convert("RGBA")
     (w, h), cols = meta["cell"], meta["cols"]
     cells = []
-    for i in range(sum(count for _, count in meta["anims"].values())):
+    for i in range(max(first + count for first, count in meta["anims"].values())):
         x, y = (i % cols) * w, (i // cols) * h
         cells.append(Image.fromarray(_bled(np.asarray(atlas.crop((x, y, x + w, y + h))).copy()), "RGBA"))
     return cells, meta["anims"], (w, h), tuple(meta["origin"])
