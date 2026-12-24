@@ -1,0 +1,30 @@
+{
+  "name": "duene_glas",
+  "masse_m": [
+    6.8,
+    4.8,
+    2.5781
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 495,
+  "texturen": [
+    "materialien/boden_sand/boden_sand_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "boden_sand",
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Düne, aus der Glasspitzen wachsen, 6,8 x 4,8 m, bis 2,6 m."
+}

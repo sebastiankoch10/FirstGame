@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bgxqkkvmi8qq7"
+path="res://.godot/imported/stachel_2.obj-d426f54b8eaeae7b5cb87b7a5a3933af.mesh"
+
+[deps]
+
+files=["res://.godot/imported/stachel_2.obj-d426f54b8eaeae7b5cb87b7a5a3933af.mesh"]
+
+source_file="res://assets/world/glaswueste/parts/stachel_2.obj"
+dest_files=["res://.godot/imported/stachel_2.obj-d426f54b8eaeae7b5cb87b7a5a3933af.mesh", "res://.godot/imported/stachel_2.obj-d426f54b8eaeae7b5cb87b7a5a3933af.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

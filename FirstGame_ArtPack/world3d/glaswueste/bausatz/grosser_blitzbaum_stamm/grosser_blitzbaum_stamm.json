@@ -1,0 +1,48 @@
+{
+  "name": "grosser_blitzbaum_stamm",
+  "masse_m": [
+    10.8,
+    10.8,
+    3.9054
+  ],
+  "tiefster_punkt_m": -0.2275,
+  "dreiecke": 665,
+  "texturen": [
+    "materialien/decal_einschlag/decal_einschlag_farbe.png",
+    "materialien/decal_einschlag/decal_einschlag_leuchten.png",
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_violett/glas_violett_farbe.png"
+  ],
+  "materialien": [
+    "decal_einschlag",
+    "glas_klar",
+    "glas_violett"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_bluete",
+      "position_m": [
+        0.0,
+        -1.8,
+        1.6
+      ]
+    },
+    {
+      "art": "licht_bluete",
+      "position_m": [
+        0.0,
+        1.6,
+        3.0
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Der große Blitzbaum in der Mitte der Karte: Stamm aus sechs verdrehten Glasröhren, Kranz aus Spitzen, eingebrannter Stern im Boden; 3,6 m."
+}

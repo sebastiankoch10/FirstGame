@@ -1,0 +1,28 @@
+{
+  "name": "blitzbaum_a_krone",
+  "masse_m": [
+    3.5089,
+    3.9673,
+    3.832
+  ],
+  "tiefster_punkt_m": -0.1919,
+  "dreiecke": 1503,
+  "texturen": [
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_violett/glas_violett_farbe.png"
+  ],
+  "materialien": [
+    "glas_klar",
+    "glas_violett"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Glasbaum, den ein Blitz gemacht hat, 5 m. Krone, Fuß bei 1,9 m."
+}

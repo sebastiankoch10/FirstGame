@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b1vgcfsm7ehwv"
+path="res://.godot/imported/duene_glas.obj-8832d85dba38557fed8794f15cee952f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/duene_glas.obj-8832d85dba38557fed8794f15cee952f.mesh"]
+
+source_file="res://assets/world/glaswueste/parts/duene_glas.obj"
+dest_files=["res://.godot/imported/duene_glas.obj-8832d85dba38557fed8794f15cee952f.mesh", "res://.godot/imported/duene_glas.obj-8832d85dba38557fed8794f15cee952f.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

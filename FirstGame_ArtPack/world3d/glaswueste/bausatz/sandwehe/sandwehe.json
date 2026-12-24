@@ -1,0 +1,26 @@
+{
+  "name": "sandwehe",
+  "masse_m": [
+    4.0,
+    3.1,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.02,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_sand/decal_sand_farbe.png"
+  ],
+  "materialien": [
+    "decal_sand"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Sandverwehung flach auf dem Glas, 4 x 3,1 m (Decal)."
+}

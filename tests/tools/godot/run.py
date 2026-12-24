@@ -174,7 +174,7 @@ def cmd_sheet(argv):
     return 0
 
 
-PREVIEW_WORLDS = ["wald", "tempel", "schrein", "nebelgrat", "goldstadt"]
+PREVIEW_WORLDS = ["wald", "tempel", "schrein", "nebelgrat", "glaswueste", "goldstadt"]
 # worlds whose generated maps show more than their floor plan: seed and place (metres) of the picture
 PREVIEW_AT = {"goldstadt": ["seed=3", "at=-29,-87", "noenemies"]}
 PREVIEW_SIZE = (768, 432)   # twice the 384 x 216 of the level choice (the kit stores its pieces at twice their size)

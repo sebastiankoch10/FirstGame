@@ -1,0 +1,50 @@
+{
+  "name": "fundort_schrein",
+  "masse_m": [
+    4.96,
+    1.3,
+    2.8
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 348,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/glas_violett/glas_violett_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "glas_violett",
+    "glut",
+    "mauer_dunkel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        -2.0,
+        2.1,
+        0.95
+      ]
+    },
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        2.0,
+        2.1,
+        0.95
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Schrein: violette Kristalle auf einem Sockel im Norden, zwei Schalen mit flüssigem Glas; die Mitte frei."
+}

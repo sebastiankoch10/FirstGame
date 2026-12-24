@@ -1,0 +1,38 @@
+{
+  "name": "glutschale",
+  "masse_m": [
+    1.32,
+    1.3597,
+    1.1976
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 104,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png"
+  ],
+  "materialien": [
+    "eisen",
+    "glut"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        0.0,
+        1.04
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Eiserne Schale mit flüssigem Glas, 1,15 m; Feuerlicht."
+}

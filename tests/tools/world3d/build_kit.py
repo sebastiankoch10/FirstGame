@@ -100,6 +100,12 @@ PENDING: dict[str, dict] = {
                              'layers': [('bodenkarte.png', 'R', 'materialien/boden_sand/boden_sand_farbe.png'),
                                         ('bodenkarte.png', 'G', 'materialien/boden_block/boden_block_farbe.png'),
                                         ('bodenkarte.png', 'B', 'materialien/boden_decke/boden_decke_farbe.png')]}},
+    # the desert of glass (24.12.2026): three of its pictures are data for the glass ground of the Godot version
+    # (glass_ground.gdshader), the maps say where sand lies, where the glass is clear and where it glows
+    'glaswueste': {'ground': {'shader': 'glass', 'base': 'materialien/glas_platten/glas_platten_farbe.png',
+                              'layers': [('bodenkarte.png', 'R', 'materialien/boden_sand/boden_sand_farbe.png'),
+                                         ('bodenkarte.png', 'G', 'materialien/glas_adern/glas_adern_farbe.png'),
+                                         ('bodenkarte.png', 'B', 'materialien/glas_tiefe/glas_tiefe_farbe.png')]}},
 }
 M, MID, SIZE = 48.0, 2048.0, 4096
 WING_OPEN = 95.0

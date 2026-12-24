@@ -1,0 +1,31 @@
+{
+  "name": "ruine_mauer_2",
+  "masse_m": [
+    4.0726,
+    3.258,
+    2.4952
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 1300,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png",
+    "materialien/schmelz/schmelz_farbe.png",
+    "materialien/schmelz/schmelz_leuchten.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "mauer_dunkel",
+    "schmelz"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Ecke einer verbrannten Ruine, 4 x 3 m, bis 2,3 m hoch."
+}

@@ -45,7 +45,15 @@ const WORLDS := {
 		{"kind": "dust", "n": 100, "size": 1.0, "vx": 16.0, "vy": 4.0, "sway": 10.0, "alpha": 0.9, "col": Color(1.0, 0.86, 0.56), "fly": false},
 		{"kind": "pollen", "n": 40, "size": 1.6, "vx": 10.0, "vy": -3.0, "sway": 14.0, "alpha": 0.85, "col": Color(1.0, 0.78, 0.42), "fly": false},
 	],
+	# the desert of glass: sparks rise from the ember under the glass, fine violet dust of glass drifts on the storm
+	"glaswueste": [
+		{"kind": "dust", "n": 80, "size": 1.0, "vx": 20.0, "vy": 5.0, "sway": 9.0, "alpha": 0.9, "col": Color(0.78, 0.76, 1.0), "fly": false},
+		{"kind": "ember", "n": 22, "size": 1.3, "vx": 7.0, "vy": -15.0, "sway": 13.0, "alpha": 0.85, "col": Color(1.0, 0.80, 0.52),
+			"body": Color(1.0, 0.30, 0.06), "fly": true},
+	],
 }
+## and its own lights: [the pools of the shafts, the small light of what glows in the air]; the storm lets the moon through
+const AIR_LIGHT := {"glaswueste": [Color(0.55, 0.58, 1.0), Color(1.0, 0.36, 0.08)]}
 var groups: Array = GROUPS          # set before the first fill (AtmosView.setup)
 
 const EDGE := 8.0                 # the motes wrap 8 units beyond the picture

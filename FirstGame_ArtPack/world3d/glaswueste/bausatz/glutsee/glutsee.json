@@ -1,0 +1,55 @@
+{
+  "name": "glutsee",
+  "masse_m": [
+    10.8321,
+    10.8435,
+    2.4574
+  ],
+  "tiefster_punkt_m": -1.35,
+  "dreiecke": 952,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glut"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -1.95,
+        1.17,
+        0.3
+      ]
+    },
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        1.95,
+        -1.17,
+        0.3
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "See aus flüssigem Glas, 7,8 m weit, Glasspitzen stehen darin.",
+  "loch_m": 3.9
+}

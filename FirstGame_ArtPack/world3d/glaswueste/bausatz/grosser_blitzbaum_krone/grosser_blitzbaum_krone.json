@@ -1,0 +1,28 @@
+{
+  "name": "grosser_blitzbaum_krone",
+  "masse_m": [
+    9.6669,
+    7.4692,
+    5.9615
+  ],
+  "tiefster_punkt_m": -0.33,
+  "dreiecke": 3075,
+  "texturen": [
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_violett/glas_violett_farbe.png"
+  ],
+  "materialien": [
+    "glas_klar",
+    "glas_violett"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Krone des großen Blitzbaums, Fuß bei 3,6 m, 8 m breit."
+}

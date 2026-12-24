@@ -296,6 +296,8 @@ func _ready() -> void:
 			sim.horde.wake_t[g] = 0.0
 	add_child(world)
 	world.setup(sim)
+	if world.storm != null:               # the desert of glass: a stroke of its storm is heard, far off
+		world.storm.struck.connect(func() -> void: audio.play("e_bolt_big", 0.32))
 	add_child(rig)
 	rig.snap(U.to3(sim.hero.x, sim.hero.y, sim.map.floor_h(sim.hero.x, sim.hero.y)))
 	audio.muted = opt.has("mute")

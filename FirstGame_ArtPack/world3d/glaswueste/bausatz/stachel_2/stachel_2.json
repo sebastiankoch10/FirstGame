@@ -1,0 +1,26 @@
+{
+  "name": "stachel_2",
+  "masse_m": [
+    3.5,
+    2.2719,
+    4.2
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 270,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Bündel aus sechs Glasspitzen, 4,2 m."
+}

@@ -1,0 +1,39 @@
+{
+  "name": "glutloch_klein",
+  "masse_m": [
+    3.809,
+    3.6641,
+    1.639
+  ],
+  "tiefster_punkt_m": -1.35,
+  "dreiecke": 502,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glut"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        0.0,
+        0.5
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Loch im Glas, darunter flüssiges Glas; 2,5 m weit.",
+  "loch_m": 1.25
+}

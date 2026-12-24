@@ -1,0 +1,38 @@
+{
+  "name": "scholle_2",
+  "masse_m": [
+    3.4,
+    3.4,
+    0.9695
+  ],
+  "tiefster_punkt_m": -0.1181,
+  "dreiecke": 212,
+  "texturen": [
+    "materialien/decal_glutriss/decal_glutriss_farbe.png",
+    "materialien/decal_glutriss/decal_glutriss_leuchten.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png"
+  ],
+  "materialien": [
+    "decal_glutriss",
+    "glas_schwarz"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        0.0,
+        0.5
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Aufgebrochene Glasschollen, dazwischen glüht es; 3 m breit, unter 1 m hoch."
+}

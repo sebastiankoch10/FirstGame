@@ -1,0 +1,52 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl eisen
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/eisen/eisen_farbe.png
+
+newmtl fels_dunkel
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/fels_dunkel/fels_dunkel_farbe.png
+
+newmtl glut
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/glut/glut_farbe.png
+map_Ke ../../materialien/glut/glut_leuchten.png
+
+newmtl holz_dunkel
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/holz_dunkel/holz_dunkel_farbe.png
+
+newmtl tuch_violett
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/tuch_violett/tuch_violett_farbe.png

@@ -1,0 +1,31 @@
+{
+  "name": "kranz_flach",
+  "masse_m": [
+    4.0568,
+    1.1783,
+    1.319
+  ],
+  "tiefster_punkt_m": -0.05,
+  "dreiecke": 582,
+  "texturen": [
+    "materialien/fels_dunkel/fels_dunkel_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/schmelz/schmelz_farbe.png",
+    "materialien/schmelz/schmelz_leuchten.png"
+  ],
+  "materialien": [
+    "fels_dunkel",
+    "glas_schwarz",
+    "schmelz"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Kranz des Kraters und der Arenen, 4 m lang (entlang X): dunkler Fels mit Glut, Spitzen nach außen (+Y), 1.2 m hoch."
+}

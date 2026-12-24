@@ -1,0 +1,40 @@
+{
+  "name": "blitzbaum_a_stamm",
+  "masse_m": [
+    4.0,
+    4.0,
+    2.0593
+  ],
+  "tiefster_punkt_m": -0.124,
+  "dreiecke": 178,
+  "texturen": [
+    "materialien/decal_einschlag/decal_einschlag_farbe.png",
+    "materialien/decal_einschlag/decal_einschlag_leuchten.png",
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_violett/glas_violett_farbe.png"
+  ],
+  "materialien": [
+    "decal_einschlag",
+    "glas_klar",
+    "glas_violett"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_bluete",
+      "position_m": [
+        0.0,
+        -0.7,
+        1.0
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Glasbaum, den ein Blitz gemacht hat, 5 m. Stamm bis 1,9 m."
+}

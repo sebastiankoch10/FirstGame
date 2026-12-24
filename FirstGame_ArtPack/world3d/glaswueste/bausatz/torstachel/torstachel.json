@@ -1,0 +1,39 @@
+{
+  "name": "torstachel",
+  "masse_m": [
+    1.5475,
+    1.5421,
+    4.0
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 187,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "glas_klar",
+    "glas_schwarz"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -0.7,
+        1.0
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Pfosten an Toren und Arenen: eine Glasspitze mit Eisenring, 4 m."
+}

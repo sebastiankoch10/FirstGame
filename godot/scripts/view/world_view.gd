@@ -18,6 +18,7 @@ const HORDE_FIGURES := {
 	"schrein": ["baboon", "skeleton_scout", "skeleton_guard"],
 	"nebelgrat": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
 	"goldstadt": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],   # stand-ins until its own figures are painted
+	"glaswueste": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],  # the same
 }
 ## The light of a world beside the night of the Versunkener Tempel (its coral lights and water carry that picture):
 ## ambient colour and energy, colour of the sky, fog colour and density, exposure, sun or moon (colour, energy, angles,
@@ -35,11 +36,15 @@ const LIGHT_PROFILES := {
 	# violet sky; deep: the haze of the depth, from this height (metres) down everything sinks into it
 	"dusk": {"ambient": [Color(0.5, 0.56, 0.82), 0.8], "sky": Color(0.05, 0.065, 0.12), "fog": [Color(0.115, 0.165, 0.36), 0.002],
 		"exposure": 0.9, "sun": [Color(1.0, 0.85, 0.68), 1.35, Vector3(-34.0, -72.0, 0.0), 0.25], "deep": [-3.0, 0.085], "sat": 0.92},
+	# the desert of glass: a night of thunder, violet light from the clouds, a pale moon behind them; the ember under the
+	# glass, the lanterns and the flashes (StormView) carry the picture
+	"storm": {"ambient": [Color(0.42, 0.42, 0.72), 0.62], "sky": Color(0.014, 0.013, 0.03), "fog": [Color(0.05, 0.045, 0.1), 0.004],
+		"exposure": 1.15, "sun": [Color(0.66, 0.66, 1.0), 0.95, Vector3(-52.0, -38.0, 0.0), 0.35]},
 }
 ## The guardian of the guard places of a run (Horde.K_GUARDIAN, guardian_level_kind): the Wurzelwaechter in the forest,
 ## the Torwaechter in the temples and the castle. A pixel figure of the template, one image pixel a world pixel.
 const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_schrein", "schrein": "guardian_schrein", "nebelgrat": "guardian_schrein",
-	"goldstadt": "guardian_schrein"}
+	"goldstadt": "guardian_schrein", "glaswueste": "guardian_schrein"}
 ## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures), the guardian; of the running world
 static var horde_blade: Array = [false, true, true, true]
 ## The other creatures of the forest (Horde.K_FAIRY ..), painted figures like the skeletons; only the forest has them.
@@ -97,6 +102,7 @@ var _pickup_nodes := {}           # pickup id -> its body
 var gear_view := GearView.new()   # the finds of equipment on the ground
 var dummy_view: DummyView = null  # the training dummy of the test room (TestRoom)
 var atmos := AtmosView.new()      # the air: motes, fireflies, pools of the shafts (weather and atmos_fx)
+var storm: StormView = null       # the thunderstorm of the desert of glass
 var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
 var water_mat: ShaderMaterial     # null in a world without water
 var ground: MeshInstance3D
@@ -165,6 +171,10 @@ func _floor_map() -> void:
 func setup(s: Sim) -> void:
 	sim = s
 	_environment(String(sim.map.data.get("light", "night")))
+	if String(sim.map.data.get("light", "")) == "storm":
+		storm = StormView.new()
+		storm.setup(sim, env, moon)
+		add_child(storm)
 	_build_stage()
 	_floor_map()
 	mage = sim.hero.klass == "mage"
@@ -243,6 +253,8 @@ func _build_stage() -> void:
 	mist_zone = Vector4(0, 0, 1000, 0)
 	_course_setup()
 	ground = StageBuilder.ground(stage_root, sim.map.data)
+	if storm != null:
+		storm.stage(ground)
 	water = StageBuilder.water(stage_root, sim.map.data)
 	water_mat = null if water.is_empty() else (water[0] as MeshInstance3D).mesh.surface_get_material(0)
 	ripples = []
@@ -415,6 +427,8 @@ func update(dt: float) -> void:
 	_motes()
 	_areas()
 	boss_view.update(dt)
+	if storm != null:
+		storm.update(dt)
 	gear_view.update(dt, ground_m)
 	if dummy_view != null:
 		dummy_view.update(dt)

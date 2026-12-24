@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dllfvbe4dpy2s"
+path="res://.godot/imported/sandwehe.obj-745569a7fd6e213f50cd47f84ada036f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/sandwehe.obj-745569a7fd6e213f50cd47f84ada036f.mesh"]
+
+source_file="res://assets/world/glaswueste/parts/sandwehe.obj"
+dest_files=["res://.godot/imported/sandwehe.obj-745569a7fd6e213f50cd47f84ada036f.mesh", "res://.godot/imported/sandwehe.obj-745569a7fd6e213f50cd47f84ada036f.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

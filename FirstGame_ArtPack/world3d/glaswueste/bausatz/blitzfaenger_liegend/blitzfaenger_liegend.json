@@ -1,0 +1,30 @@
+{
+  "name": "blitzfaenger_liegend",
+  "masse_m": [
+    5.8081,
+    3.0063,
+    0.95
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 257,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "glas_schwarz",
+    "mauer_dunkel"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Umgestürzter Blitzfänger, 5,4 m lang (entlang X), unter 1 m hoch."
+}

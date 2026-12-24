@@ -1,0 +1,26 @@
+{
+  "name": "stachelreihe_hoch",
+  "masse_m": [
+    4.2493,
+    2.0286,
+    3.563
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 385,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Reihe aus Glasspitzen, 4 m lang (entlang X), bis 3.8 m hoch."
+}

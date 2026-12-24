@@ -1,0 +1,26 @@
+{
+  "name": "splitter_2",
+  "masse_m": [
+    1.0317,
+    0.6767,
+    0.4103
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 140,
+  "texturen": [
+    "materialien/glas_klar/glas_klar_farbe.png"
+  ],
+  "materialien": [
+    "glas_klar"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Glassplitter im Boden, unter 0,45 m, begehbar."
+}

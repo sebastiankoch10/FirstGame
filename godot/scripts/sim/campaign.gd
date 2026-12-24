@@ -5,8 +5,8 @@ extends RefCounted
 ## experience, its main elements (the reactions of each pair; the particles of the horde fall in all seven alike since
 ## K71), the main bosses of minute 10, 20 and 30 (boss_order: every boss is the end boss of exactly one level) and the
 ## world it runs in. Act 1 is one way: Verzauberter Wald, Tempel, Versunkener Tempel; act 2 opens with the Burg
-## Nebelgrat, level 6 is the golden city of the desert (user 24.12.2026; level 5 will be the desert of glass); the other
-## levels are the forest with their own factors until their own worlds exist (user 30.11.2026).
+## Nebelgrat, levels 5 and 6 are the desert (user 24.12.2026): the desert of glass, then the golden city; act 3 is the
+## forest with its own factors until its own worlds exist (user 30.11.2026).
 ## The boss "storm_warden" of the template is the dragon Aschenfluegel ("dragon" here).
 
 const DEFAULT := 2                # the Versunkener Tempel, the level of packages 1 to 4 (tests, a start without campaign=)
@@ -15,14 +15,14 @@ const LEVELS := [
 	{"hp": 1.35, "dmg": 1.15, "xp": 1.3, "elements": [["light", 55], ["lightning", 45]], "bosses": ["twins", "dragon", "silk"], "world": "tempel"},
 	{"hp": 1.80, "dmg": 1.30, "xp": 1.6, "elements": [["ice", 55], ["dark", 45]], "bosses": ["behemoth", "silk", "hydra"], "world": "schrein"},
 	{"hp": 2.40, "dmg": 1.50, "xp": 2.0, "elements": [["earth", 55], ["ice", 45]], "bosses": ["dragon", "silk", "glass"], "world": "nebelgrat"},
-	{"hp": 3.20, "dmg": 1.70, "xp": 2.4, "elements": [["earth", 55], ["fire", 45]], "bosses": ["behemoth", "glass", "grave"], "world": "wald"},
+	{"hp": 3.20, "dmg": 1.70, "xp": 2.4, "elements": [["earth", 55], ["fire", 45]], "bosses": ["behemoth", "glass", "grave"], "world": "glaswueste"},
 	{"hp": 4.20, "dmg": 1.95, "xp": 2.9, "elements": [["fire", 50], ["wind", 50]], "bosses": ["twins", "grave", "ash"], "world": "goldstadt"},
 	{"hp": 5.50, "dmg": 2.20, "xp": 3.4, "elements": [["light", 60], ["fire", 40]], "bosses": ["glass", "ash", "masks"], "world": "wald"},
 	{"hp": 7.20, "dmg": 2.50, "xp": 4.0, "elements": [["dark", 55], ["ice", 45]], "bosses": ["grave", "masks", "behemoth"], "world": "wald"},
 	{"hp": 9.50, "dmg": 2.85, "xp": 4.7, "elements": [["ice", 50], ["light", 50]], "bosses": ["ash", "masks", "twins"], "world": "wald"},
 ]
 const WORLD_NAMES := {"wald": "Verzauberter Wald", "tempel": "Tempel", "schrein": "Versunkener Tempel", "nebelgrat": "Burg Nebelgrat",
-	"goldstadt": "Die goldene Stadt"}
+	"glaswueste": "Die Wueste aus Glas", "goldstadt": "Die goldene Stadt"}
 ## Worlds that are being built and belong to no level yet: the start option world=<key> plays this level (index) in that
 ## world, with the numbers of the level unchanged.
 const TRY_WORLDS := {}
@@ -32,6 +32,7 @@ const WORLD_DESCS := {"wald": "Daemmriger Waldruinen-Grund mit Feuerschalen, Moo
 	"tempel": "Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Die Horde sind Laubpaviane.",
 	"schrein": "Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.",
 	"nebelgrat": "Schieferburg auf dem Bergruecken: Hoefe, Wachstube, Schlafsaal und Lager, Wehrgang ueber dem Nebeltal. Gegner des Waldes.",
+	"glaswueste": "Eine Wueste, von Blitzen zu schwarzem Glas gebrannt: erstarrte Wellen, Glasbaeume, dunkle Ruinen, unter dem Boden gluehendes Glas. Gegner des Waldes.",
 	"goldstadt": "Die goldene Stadt im Riss der Wueste: Plaetze ueber der Tiefe, Bruecken, darueber die umgedrehte Pyramide. Gegner des Waldes."}
 
 static func count() -> int:

@@ -23,7 +23,7 @@ func test_campaign() -> void:
 	for i in 4:
 		worlds.append(Campaign.level(i)["world"])
 	T.check("campaign: act 1 is Wald, Tempel, Versunkener Tempel, act 2 opens with the Burg Nebelgrat", worlds == WORLDS
-		and Campaign.level(4)["world"] == "wald" and Campaign.level(2)["name"] == "Akt 1 - Level 3: Versunkener Tempel", str(worlds))
+		and Campaign.level(4)["world"] == "glaswueste" and Campaign.level(5)["world"] == "goldstadt" and Campaign.level(2)["name"] == "Akt 1 - Level 3: Versunkener Tempel", str(worlds))
 	var ends := {}
 	var twice := false
 	var known := true

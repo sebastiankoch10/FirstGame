@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Die Wüste aus Glas als Welt in Godot (Level 5)
+Nach der gewählten Tafel: Gewitternacht über schwarzem Glas mit Glut darunter, Glaswellen, Stacheln, Blitzbäume, dunkle Ruinen, Blitze mit leisem Donner, Platz für den Glutwal unter dem Glas des Kraters. Neu: `FirstGame_ArtPack/world3d/glaswueste/` (18 Materialien, 58 Bauteile, Grundriss), `godot/scripts/sim/map_glass.gd`, `godot/scripts/view/storm_view.gd`, `godot/shaders/glass_*.gdshader`, `storm_sky.gdshaderinc`, `clear_round_her.gdshaderinc`; geändert `map_gen.gd`, `stage_builder.gd`, `world_view.gd`, `atmos.gd`, `campaign.gd`, `course.gd`, `main.gd`, `gen_tests.gd`, `run.py`, `art_paths.py`, `build_kit.py`, `build_grundriss.py`, `import_assets.py`. Gegner und Bosse sind Platzhalter.
+Godot-Tests 1967 PASS, 0 FAIL; `run.py import` PASS; Wege der Horde auf acht Karten geprüft; Lasttest und GameMaker-Suiten NOT RUN. Branch `wueste`.
+
 ### 24.12.2026 · Claude · Goldene Stadt: „Mehr Tiefe“, jetzt Level 6
 Nutzer: mehr und größere Blicke nach unten, weniger leeres Pflaster. Rund 30 % der Karte offen (vorher etwa halb so viel), Stadt in der Tiefe aus sechs neuen Vierteln, begehbare Bodenfenster aus Glas, Mosaike, Wasserbecken, Palmen, Beete; Sand als gerechnete Körner statt Stoffbahnen, keine Glühwürmchen, hellerer Dunst und Hallenboden. Kartenbau hält Durchgänge für die Horde frei. Level 6 der Kampagne, Zahlen unverändert. Geändert: `map_gen.gd`, `stage_builder.gd`, `sand_flow.gdshader`, `world_view.gd`, `atmos.gd`, `campaign.gd`, `run.py` (`previews [Welt]`), Bausatz und Materialien der `goldstadt`, `gen_tests.gd`, `run_tests.gd`.
 Godot-Tests 1955 PASS, 0 FAIL; `run.py import` PASS; `docs` PASS; `visual-qa` einmal: zwei schwere Mängel (Sandvorhänge, Sandströme) und zwei kleinere behoben, danach nur selbst geprüft; Lasttest und GameMaker-Suiten NOT RUN. Branch `wueste`.

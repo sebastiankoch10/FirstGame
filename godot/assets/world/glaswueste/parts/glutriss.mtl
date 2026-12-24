@@ -1,0 +1,12 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl decal_glutriss
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+illum 2
+map_Kd ../tex/decal_glutriss__decal_glutriss_farbe.png
+map_Ke ../tex/decal_glutriss__decal_glutriss_leuchten.png
+map_d ../tex/decal_glutriss__decal_glutriss_farbe.png

@@ -82,7 +82,24 @@ const STYLE := {
 		"roles": {"pyramidenspitze": "ueberhang", "haus_klein": "ueberhang", "haus_breit": "ueberhang", "haus_hoch": "ueberhang", "haus_kuppel": "ueberhang", "obelisk": "ueberhang", "saeule": "ueberhang", "schakalstatue": "ueberhang", "palme_1": "ueberhang", "palme_2": "ueberhang",
 			"sonnentor": "ueberhang", "mauer_4m": "ueberhang", "pfeiler": "ueberhang"},
 		"path_ch": 1, "rim_ch": 0, "patches": [[0, 14, 160, 420, .9]]},
+	# the desert of glass (MapGlass): breakers of glass between the zones, every zone with a subject of its own, holes
+	# with molten glass. Its ground map: red sand, green smooth clear glass (the ways), blue thin glass over the ember
+	"glaswueste": {"wall": "waves", "wall_th": 128.0, "wall_lo_th": 64.0, "wall_gap": 200.0, "frame": "wellentor", "frame_v": "wellentor_seite", "frame_s": [1, 1, 1], "post": "",
+		"trees": [["blitzbaum_a", -91.2, 1.2], ["blitzbaum_b", -91.2, 1], ["blitzbaum_c", -91.2, 1]], "tree_n": 0, "groves": 0,
+		"solids": [["stachel_3", 1, .8, 1.1]], "solid_n": 10,
+		"solid_r": {"blitzbaum_a_stamm": 26.0, "blitzbaum_b_stamm": 26.0, "blitzbaum_c_stamm": 26.0, "stachel_1": 44.0, "stachel_2": 62.0, "stachel_3": 50.0, "blitzfaenger": 44.0, "blitzfaenger_liegend": 62.0, "duene_glas": 104.0,
+			"scholle_1": 70.0, "scholle_2": 70.0},
+		"plants": [["splitter_1", 1, .8, 1.3], ["splitter_2", 1, .8, 1.3], ["splitter_3", 1, .8, 1.3]], "plant_n": 60,
+		"decals": [["einschlag", 1, .8, 1.2]], "decal_n": 3, "pathdecals": [],
+		"lamp": "blitzlaterne", "lamp_s": [1, 1, 1], "lamp_gap": 820, "fire": "glutschale", "tiles": [],
+		"ring_hi": "kranz_hoch", "ring_lo": "kranz_flach", "ring_s": [1, 1, .8], "ring_turn": 180.0, "closure": "glaswand", "closure_s": "glasschwelle", "door_post": "torstachel", "stone": "kristalle_1", "stone_s": 1.1,
+		"portal": "blitztor", "portal_hw": 126.0, "seal": "",
+		"front": ["turm_geschmolzen", "ruine_bogen", "ruine_mauer_1", "ruine_mauer_2"],
+		"roles": {"welle_1": "ueberhang", "welle_2": "ueberhang", "welle_3": "ueberhang", "stachelreihe_hoch": "ueberhang", "stachel_1": "ueberhang", "stachel_2": "ueberhang", "wellentor": "ueberhang", "wellentor_seite": "ueberhang", "kranz_hoch": "ueberhang",
+			"turm_geschmolzen": "ueberhang", "ruine_bogen": "ueberhang", "saeule_dunkel": "ueberhang", "blitzfaenger": "ueberhang", "blitztor": "ueberhang", "torstachel": "ueberhang", "grosser_blitzbaum_stamm": "ueberhang"},
+		"path_ch": 1, "rim_ch": 0, "patches": [[2, 2, 160, 340, .45], [1, 2, 240, 460, 1.0]]},
 }
+const KEPT := ["chasm", "waves"]   # walls of the worlds with obstacles so close that every one is checked to leave the ways open
 const CH := 144.0                 # the golden city: half the width of a cleft (3 m; its bank is the ledge round the boss place)
 const VOID_IN := 136.0            # its ground ends this far inside the north, west and east edge of the map
 const VOID_OUT := 624.0           # and goes on this far outside it: the other bank of the crack in the desert
@@ -120,6 +137,8 @@ var hubs: Array = []
 var doors: Array = []
 var voids: Array = []             # [x0, y0, x1, y1]: no ground there, the depth of the golden city lies open
 var panes: Array = []             # the same under the windows of its floor: one walks over them
+var pits: Array = []              # [x, y, r]: holes with molten glass in the desert of glass, no ground there either
+var themes: Array = []            # per zone the style of its clutter (MapGlass); empty: the style of the world
 var foot := PackedByteArray()     # its cells of the way of the horde (Nav.block): 1 where no foot stands; empty in other worlds
 var laid: Array = []              # windows and mosaics of its floor as boxes, clutter keeps off them
 
@@ -246,7 +265,7 @@ func _foot_cells(e: Array) -> PackedInt32Array:
 ## Between openings, clefts and houses the golden city has narrow walks: whatever is set there must leave them open. True
 ## (and the shapes are entered) if the free cells round them still join within a few steps.
 func _keeps_ways(shapes: Array) -> bool:
-	if st["wall"] != "chasm":
+	if not st["wall"] in KEPT:
 		return true
 	var n := int(ceilf(SIZE / Nav.CELL))
 	if foot.is_empty():
@@ -302,8 +321,17 @@ func _keeps_ways(shapes: Array) -> bool:
 	return true
 
 ## Ground nobody reaches from the start (a corner behind the ring of an arena) is closed, so no enemy comes in there.
+## The desert of glass closes its slots too: ground between two feet that is too narrow for the way of the horde but wide
+## enough to stand in (a breaker close to a line of breakers).
 func _close_pockets(sx: float, sy: float) -> void:
 	var n := int(ceilf(SIZE / Nav.CELL))
+	var out := PackedByteArray()                    # 1: the middle of the cell lies outside the ground of the level
+	out.resize(n * n)
+	for k in n * n:
+		var x := (k % n + 0.5) * Nav.CELL
+		var y := (k / n + 0.5) * Nav.CELL
+		if x < RIM + 24.0 or y < RIM + 24.0 or x > SIZE - RIM - 24.0 or y > SIZE - RIM - 24.0:
+			out[k] = 1
 	var q: Array = [int(sy / Nav.CELL) * n + int(sx / Nav.CELL)]
 	var seen := {q[0]: true}
 	var i := 0
@@ -312,14 +340,49 @@ func _close_pockets(sx: float, sy: float) -> void:
 		i += 1
 		for d in [1, -1, n, -n]:
 			var j: int = k + d
-			if j >= 0 and j < n * n and foot[j] == 0 and not seen.has(j):
+			if j >= 0 and j < n * n and foot[j] == 0 and out[j] == 0 and not seen.has(j):
 				seen[j] = true
 				q.append(j)
 	for k in n * n:
 		var x := (k % n + 0.5) * Nav.CELL
 		var y := (k / n + 0.5) * Nav.CELL
-		if foot[k] == 0 and not seen.has(k) and not _in_block(x, y, 40.0):
+		if foot[k] == 0 and out[k] == 0 and not seen.has(k) and not _in_block(x, y, 40.0):
 			boxes.append([x - 32.0, y - 32.0, x + 32.0, y + 32.0, 60.0, 1])
+	if st["wall"] != "waves":
+		return
+	const F := 16.0                                 # a fine grid of what stands: a foot of 12 always holds one of its points
+	var m := int(ceilf(SIZE / F))
+	var full := PackedByteArray()
+	full.resize(m * m)
+	for b in boxes:
+		for cy in range(maxi(0, int(ceilf(b[1] / F - 0.5))), mini(m - 1, int(floorf(b[3] / F - 0.5))) + 1):
+			for cx in range(maxi(0, int(ceilf(b[0] / F - 0.5))), mini(m - 1, int(floorf(b[2] / F - 0.5))) + 1):
+				full[cy * m + cx] = 1
+	for c in circles:
+		for cy in range(maxi(0, int((c[1] - c[2]) / F)), mini(m - 1, int((c[1] + c[2]) / F)) + 1):
+			for cx in range(maxi(0, int((c[0] - c[2]) / F)), mini(m - 1, int((c[0] + c[2]) / F)) + 1):
+				if U.pdist((cx + 0.5) * F, (cy + 0.5) * F, c[0], c[1]) < c[2]:
+					full[cy * m + cx] = 1
+	var per := int(Nav.CELL / F)
+	for k in n * n:
+		if foot[k] == 0 or out[k] == 1:
+			continue
+		var cx := k % n
+		var cy := k / n
+		var near := false
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if cx + dx >= 0 and cx + dx < n and cy + dy >= 0 and cy + dy < n and seen.has((cy + dy) * n + cx + dx):
+					near = true
+		if near or _in_block((cx + 0.5) * Nav.CELL, (cy + 0.5) * Nav.CELL, 40.0):
+			continue
+		var open := false
+		for fy in per:
+			for fx in per:
+				if full[(cy * per + fy) * m + cx * per + fx] == 0:
+					open = true
+		if open:
+			boxes.append([cx * Nav.CELL, cy * Nav.CELL, (cx + 1) * Nav.CELL, (cy + 1) * Nav.CELL, 60.0, 1])
 
 func _solid_ok(x: float, y: float, r: float) -> bool:
 	for e in solids:
@@ -505,12 +568,14 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 		_floor_works(bz)
 		_deep_city()
 		_desert_rim()
+	elif st["wall"] == "waves":
+		MapGlass.zones(self, bz, sz0)
 	# ---- clutter, lights along the paths, floor tiles
 	_lamps()
 	for z in 9:
 		if z != bz:
 			_scatter(z)
-	if st["wall"] == "chasm":
+	if st["wall"] in KEPT:
 		_close_pockets(stx, sty)
 	_tiles()
 	return _stage(base, Vector2(stx, sty))
@@ -533,7 +598,7 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 		from = maxf(from, g[1])
 	if a1 > from:
 		runs.append([from, a1])
-	var th := RIM * 0.5 if rim else 70.0
+	var th := RIM * 0.5 if rim else float(st.get("wall_lo_th" if low else "wall_th", 70.0))
 	for r in runs:
 		if r[1] - r[0] < 20.0:
 			continue
@@ -541,6 +606,11 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 			boxes.append([x0 - th, r[0], x0 + th, r[1], 60.0 if low else 192.0, 1 if low else 0] if vert else [r[0], y0 - th, r[1], y0 + th, 60.0 if low else 192.0, 1 if low else 0])
 		if st["wall"] == "trees":
 			_wall_trees(vert, x0 if vert else y0, r[0], r[1], rim, low)
+		elif st["wall"] == "waves":
+			if rim:
+				MapGlass.rim(self, vert, x0 if vert else y0, r[0], r[1])
+			else:
+				MapGlass.wall(self, vert, x0 if vert else y0, r[0], r[1], low)
 		else:
 			_wall_pieces(vert, x0 if vert else y0, r[0], r[1], rim, low)
 	if not rim:
@@ -548,7 +618,10 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 			var cx: float = x0 if vert else (g[0] + g[1]) * 0.5
 			var cy: float = (g[0] + g[1]) * 0.5 if vert else y0
 			var f: Array = st["frame_s"]
-			_add(st["frame"], cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
+			if vert and st.has("frame_v"):                  # its own piece where the way runs east and west
+				_add(st["frame_v"], cx, cy, 0.0, f[0], 0.0, f[1], f[2])
+			else:
+				_add(st["frame"], cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
 
 # ---------------- the golden city: clefts instead of walls ----------------
 
@@ -1015,6 +1088,8 @@ func _wall_trees(vert: bool, line: float, a: float, b: float, rim: bool, low: bo
 func _tree(x: float, y: float, s: float, solid: bool = true) -> bool:
 	var T := _wpick_tree()
 	var rot := _range(0.0, 360.0)
+	if solid and not _keeps_ways([[x, y, _solid_r(T[0] + "_stamm") * s]]):
+		return false
 	if not _add(T[0] + "_stamm", x, y, rot, s):
 		return false
 	_add(T[0] + "_krone", x, y, rot, s, float(T[1]) * s)
@@ -1043,7 +1118,7 @@ func _piece(e: Array, x: float, y: float, solid: bool) -> bool:
 	var front: bool = st.has("front") and e[0] in st["front"]
 	if front:                                       # a house: door and windows to the south, where the camera looks from
 		rot = 0.0
-	if solid and st["wall"] == "chasm":
+	if solid and st["wall"] in KEPT:
 		var hr := _solid_r(e[0]) * s
 		var hw := float(_size(e[0])[0]) * s * 0.46
 		if not _keeps_ways([[x - hw, y - hr, x + hw, y + hr] if front else [x, y, hr]]):
@@ -1107,6 +1182,8 @@ func _places(bz: int, sz: int) -> void:
 			pz = z
 	if st["wall"] == "chasm":
 		_landmark()
+	elif st["wall"] == "waves":
+		MapGlass.landmark(self)
 	if pz >= 0:
 		var s := _site(pz, 140.0, 460.0, 220.0)
 		if not s.is_empty():
@@ -1208,7 +1285,7 @@ func _arena_build(x: float, y: float, R: float) -> void:
 		var px := x + U.ldx(R, ang)
 		var py := y + U.ldy(R, ang)
 		var south := U.ldy(1.0, ang) > 0.25
-		_add(st["ring_lo"] if south else st["ring_hi"], px, py, ang + 90.0, k, 0.0, rs[1], rs[2])
+		_add(st["ring_lo"] if south else st["ring_hi"], px, py, ang + 90.0 + float(st.get("ring_turn", 0.0)), k, 0.0, rs[1], rs[2])
 	for a in range(0, 360, 7):                    # islands along the ring, the door left open
 		if absf(U.adiff(a, dd)) < half:
 			continue
@@ -1245,7 +1322,7 @@ func _wave_build(x: float, y: float) -> void:
 ## The way down to the next stage: an arch of the kit facing south; it wakes when the tasks of the stage are done.
 func _portal_build(x: float, y: float) -> void:
 	var ps := float(st.get("portal_s", 1.0))
-	var hw := maxf(90.0, float(_size(st["portal"])[0]) * ps * 0.5 - 26.0)
+	var hw := float(st.get("portal_hw", maxf(90.0, float(_size(st["portal"])[0]) * ps * 0.5 - 26.0)))
 	_add(st["portal"], x, y, 0.0, ps)
 	_circle(x - hw, y, 26.0, 150.0)
 	_circle(x + hw, y, 26.0, 150.0)
@@ -1294,7 +1371,9 @@ func _scatter(z: int) -> void:
 	var x0 := (z % 3) * Z
 	var y0 := (z / 3) * Z
 	var mg := 110.0
-	for g in int(st["groves"]):                    # groves: a few trees round a centre
+	var T: Dictionary = st if themes.is_empty() else themes[z]      # the desert of glass: every zone has its own subject
+	var gap := float(st.get("wall_gap", 140.0))
+	for g in int(T["groves"]):                    # groves: a few trees round a centre
 		var cx := x0 + _range(mg, Z - mg)
 		var cy := y0 + _range(mg, Z - mg)
 		var n := 3 + int(floorf(_rand() * 5.0))
@@ -1306,7 +1385,7 @@ func _scatter(z: int) -> void:
 				_tree(tx, ty, s)
 	var i := 0
 	var t := 0
-	while i < int(st["tree_n"]) and t < int(st["tree_n"]) * 6:
+	while i < int(T["tree_n"]) and t < int(T["tree_n"]) * 6:
 		t += 1
 		var tx := x0 + _range(mg, Z - mg)
 		var ty := y0 + _range(mg, Z - mg)
@@ -1316,22 +1395,22 @@ func _scatter(z: int) -> void:
 			i += 1
 	i = 0
 	t = 0
-	while i < int(st["solid_n"]) and t < int(st["solid_n"]) * 8:
+	while i < int(T["solid_n"]) and t < int(T["solid_n"]) * 8:
 		t += 1
-		var e := _wpick(st["solids"])
+		var e := _wpick(T["solids"])
 		var r := maxf(24.0, _solid_r(e[0]) * float(e[3]))
 		if st.has("front") and e[0] in st["front"]:             # it stands as wide as it is
 			r = maxf(r, float(_size(e[0])[0]) * float(e[3]) * 0.46)
 		var px := x0 + _range(mg, Z - mg)
 		var py := y0 + _range(mg, Z - mg)
-		if _spot_ok(px, py, r + 20.0) and not near_wall(px, py, 140.0) and _solid_ok(px, py, r):
-			if _piece(e, px, py, true) or st["wall"] != "chasm":
+		if _spot_ok(px, py, r + 20.0) and not near_wall(px, py, gap) and _solid_ok(px, py, r):
+			if _piece(e, px, py, true) or not st["wall"] in KEPT:
 				i += 1
 	i = 0
 	t = 0
-	while i < int(st["plant_n"]) and t < int(st["plant_n"]) * 4:
+	while i < int(T["plant_n"]) and t < int(T["plant_n"]) * 4:
 		t += 1
-		var e := _wpick(st["plants"])
+		var e := _wpick(T["plants"])
 		var px := x0 + _range(60.0, Z - 60.0)
 		var py := y0 + _range(60.0, Z - 60.0)
 		if _spot_ok(px, py, 20.0):
@@ -1339,16 +1418,16 @@ func _scatter(z: int) -> void:
 			i += 1
 	i = 0
 	t = 0
-	while i < int(st["decal_n"]) and t < int(st["decal_n"]) * 3:
+	while i < int(T["decal_n"]) and t < int(T["decal_n"]) * 3:
 		t += 1
-		var e := _wpick(st["decals"])
+		var e := _wpick(T["decals"])
 		var px := x0 + _range(60.0, Z - 60.0)
 		var py := y0 + _range(60.0, Z - 60.0)
 		if _spot_ok(px, py, 0.0, false):
 			var rot := _range(0.0, 360.0)
 			_add(e[0], px, py, rot, _range(e[2], e[3]), -0.5)
 			i += 1
-	for p in st["patches"]:                        # [channel, count per zone, radius min, max, strength]
+	for p in T["patches"]:                        # [channel, count per zone, radius min, max, strength]
 		for k in int(p[1]):
 			var px := x0 + _range(0.0, Z)
 			var py := y0 + _range(0.0, Z)
@@ -1526,6 +1605,10 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 	d["gen"] = {"key": key, "seed": seed_value, "stage": stage, "paths": paths, "events": events, "portal": portal, "sites": sites,
 		"patches": patches, "path_ch": int(st["path_ch"]), "block": block, "src": src, "dx": dx, "dy": dy, "doors": doors,
 		"bc": bc, "sc": sc, "closure": st["closure"], "closure_s": st["closure_s"], "fire": st["fire"]}
+	if st["wall"] == "waves":
+		d["gen"]["pits"] = pits
+		d["gen"]["rim_ch"] = int(st["rim_ch"])
+		d["gen"]["rim_all"] = false
 	if not voids.is_empty():
 		d["gen"]["voids"] = voids
 		d["gen"]["panes"] = panes

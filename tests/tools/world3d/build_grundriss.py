@@ -41,7 +41,8 @@ E, B = 35.0, INNER - 0.5    # band of the spawn zones along the rim
 MATS = {'rand': 'rand', 'mauer': 'mauer', 'saeule': 'saeule', 'saeulenstumpf': 'saeule', 'trommel': 'saeule', 'pfeiler': 'mauer',
         'fels': 'fels', 'sockel': 'licht', 'altar': 'saal', 'baum': 'saeule', 'hain': 'fels', 'wurzel': 'mauer', 'stein': 'fels',
         'torbau': 'saal', 'abstieg': 'saal', 'statue': 'saeule', 'laterne': 'licht', 'bruestung': 'mauer',
-        'bergfried': 'saal', 'turm': 'mauer', 'moebel': 'holz', 'brunnen': 'saeule', 'abgrund': 'rand', 'haus': 'mauer'}
+        'bergfried': 'saal', 'turm': 'mauer', 'moebel': 'holz', 'brunnen': 'saeule', 'abgrund': 'rand', 'haus': 'mauer', 'kranz': 'fels', 'welle': 'mauer',
+        'glas': 'fels', 'glutloch': 'licht', 'ruine': 'mauer', 'eisen': 'saeule'}
 COLS = {'boden': (.32, .42, .46), 'saal': (.62, .58, .5), 'rand': (.25, .25, .27), 'mauer': (.55, .55, .55), 'saeule': (.7, .7, .7),
         'fels': (.4, .38, .36), 'licht': (.85, .55, .2), 'holz': (.5, .38, .26)}
 
@@ -825,7 +826,106 @@ def plan_goldstadt() -> Plan:
     return p
 
 
-PLANS = {'wald': plan_wald, 'tempel': plan_tempel, 'schrein': plan_schrein, 'nebelgrat': plan_nebelgrat, 'goldstadt': plan_goldstadt}
+# ---------------------------------------------------------------- the desert of glass (24.12.2026)
+def plan_glaswueste() -> Plan:
+    """The desert level "Die Wüste aus Glas" (user 24.12.2026, place D): a thunderstorm has burnt the desert to black
+    glass, molten glass glows under it. Dunes only in the south, frozen waves in the east, trees of glass in the west,
+    in the north a crater with a crown of spikes: the boss place, kept empty inside, because its boss swims under the
+    glass, is seen coming and breaks through. A run plays on a generated map of the same kit (MapGen STYLE
+    "glaswueste"); this plan is the boss block of it and the level of the boss test. loecher: holes with molten glass
+    (x, y, radius), there is no ground."""
+    p = Plan('glaswueste', 'glaswueste', 'Die Wueste aus Glas', wall=1.2)
+    box, circle = p.box, p.circle
+    p.bg = (22, 35, 43)
+    p.arena_name = 'bossplatz_boden'
+    props, holes = [], []
+
+    def prop(pid, piece, x, y, rot=0.0, r=None, size=None, h=1.2, note='', kind='glas', role='struktur'):
+        if r is not None:
+            circle(pid, kind, x, y, r, h, note=note)
+        elif size is not None:
+            wide, d = size
+            box(pid, kind, x - wide / 2, y - d / 2, x + wide / 2, y + d / 2, h, note=note)
+        props.append(dict(id=pid, teil=piece, mitte=[x, y], drehung=rot, rolle=role))
+
+    def hole(pid, piece, x, y, r):
+        circle(pid, 'glutloch', x, y, round(r * 1.12, 2), .3, note='Loch mit fluessigem Glas: kein Boden, versperrt den Weg', low=True)
+        props.append(dict(id=pid, teil=piece, mitte=[x, y], drehung=0, rolle='struktur'))
+        holes.append([x, y, r])
+
+    p.rim(6.5, 1.2, 5.0, note_n='Riesige Glaswellen, duerfen hoch sein', note_s='Duenen, niedrig halten: liegt zwischen Kamera und Spieler')
+    ym = boss_place(p, 6.0, 32.0, 18.0, 4.0, 'kranz', 'Kranz aus kurzen Spitzen bis 1,2 m: verdeckt sonst den Spieler',
+                    (6.0, 7.0), 'welle', 'Eine riesige Welle, erstarrt in dem Augenblick, in dem sie in den Krater bricht')
+    p.arena = dict(rechteck=[-18 + .7, 6 + .7, 18 - .7, 32 - .7], boss=[0.0, 21.0], miniboss=[0.0, 16.0], bodenhoehe=0.0,
+                   hinweis='Der Glutkrater: duennes dunkles Glas, darunter glueht es in Ringen. Innen steht nichts: Der Boss schwimmt unter dem Glas und bricht durch',
+                   verschluss='Glasspitzen wachsen in die Zugaenge, die geschlossen bleiben (im Sueden niedrige)')
+    for sx, n in ((-1, 'w'), (1, 'o')):
+        for sy, y, q in ((-1, 7.9, 's'), (1, 30.2, 'n')):
+            circle(f'krater_ecke_{q}{n}', 'kranz', sx * 16.6, y, 1.6, 5.0 if sy > 0 else 1.2, note='Ecke des Kraters')
+        prop(f'krater_schale_{n}', 'glutschale', 4.6 * sx, 4.2, 0, r=.7, h=1.2, note='Eisenschale mit fluessigem Glas vor dem Suedtor (licht_feuer)')
+        prop(f'krater_fels_{n}', 'stachel_1', 21.5 * sx, 4.0, 0, r=.7, h=5.4)
+    # the mirror: open glass in the middle of the way, low things round it
+    for k, (x, y, piece, r) in enumerate(((-8.6, -2.6, 'kristalle_1', .7), (8.4, -3.0, 'kristalle_2', .9), (-9.4, -13.6, 'stachel_3', .8), (9.2, -14.0, 'scholle_2', 1.3))):
+        prop(f'spiegel_{k + 1}', piece, x, y, 0, r=r, h=1.6)
+    # west: the forest the lightning made
+    for k, (x, y, piece) in enumerate(((-22.0, 1.0, 'a'), (-28.5, 2.6, 'b'), (-33.8, -.6, 'c'), (-24.6, -4.8, 'c'), (-32.4, -7.6, 'a'), (-21.6, -12.6, 'b'),
+                                       (-28.0, -14.2, 'a'), (-34.4, -15.6, 'b'), (-24.8, -20.6, 'c'), (-32.0, -22.4, 'a'))):
+        circle(f'blitzbaum_{k + 1}', 'baum', x, y, .55, 5.0, note='Glasbaum')
+        props.append(dict(id=f'blitzbaum_{k + 1}', teil=f'blitzbaum_{piece}', mitte=[x, y], drehung=(k * 67) % 360, rolle='baum'))
+    # east: the frozen sea, breakers that roll south
+    for k, (x, y, piece, rot, wide) in enumerate(((26.5, 1.4, 'welle_2', 0, 5.6), (33.4, -1.2, 'welle_1', -6, 5.6), (24.0, -8.4, 'welle_1', 5, 5.6), (31.2, -10.4, 'welle_2', 0, 5.6),
+                                                  (27.0, -18.4, 'welle_3', -4, 4.2), (34.6, -19.6, 'welle_1', 4, 5.4))):
+        prop(f'meer_welle_{k + 1}', piece, x, y, rot, size=(wide, 2.4), h=3.6, note='Erstarrte Welle')
+    # north-west the tower that melted, north-east the old lightning rods
+    prop('turm', 'turm_geschmolzen', -29.5, 28.0, 0, r=2.3, h=5.9, kind='ruine', note='Halb geschmolzener Turm')
+    prop('turm_mauer_1', 'ruine_mauer_1', -24.4, 24.6, 90, size=(1.0, 4.0), h=2.6, kind='ruine')
+    prop('turm_mauer_2', 'ruine_mauer_2', -35.0, 23.4, 0, size=(4.0, 1.2), h=2.3, kind='ruine')
+    prop('turm_saeule', 'saeule_dunkel', -23.4, 30.4, 0, r=.8, h=4.4, kind='ruine')
+    prop('faenger_1', 'blitzfaenger', 27.0, 29.0, 0, r=.9, h=6.0, kind='eisen', note='Alter Blitzfaenger')
+    prop('faenger_2', 'blitzfaenger', 34.0, 24.4, 50, r=.9, h=6.0, kind='eisen', note='Alter Blitzfaenger')
+    prop('faenger_3', 'blitzfaenger_liegend', 25.6, 24.4, 0, size=(5.4, 1.0), h=.9, kind='eisen')
+    hole('glutloch_1', 'glutloch', -13.6, -21.5, 2.1)
+    hole('glutloch_2', 'glutloch', 14.8, -24.0, 2.1)
+    hole('glutloch_3', 'glutloch_klein', 19.2, -29.0, 1.25)
+    # where the sand turns to glass
+    prop('sand_spitzen_w', 'duene_glas', -16.0, -31.6, 0, r=2.0, h=2.6)
+    prop('sand_spitzen_o', 'stachel_2', 9.6, -30.6, 0, r=1.0, h=4.2)
+    prop('sand_ruine', 'ruine_bogen', 29.5, -30.6, 0, size=(4.6, 1.0), h=4.8, kind='ruine')
+    prop('sand_saeule', 'saeule_stumpf', -30.0, -30.4, 0, r=.8, h=1.7, kind='ruine')
+    for k, y in enumerate((-26.0, -18.0, 0.5)):
+        for sx, n in ((-1, 'w'), (1, 'o')):
+            prop(f'weg_laterne_{k + 1}{n}', 'blitzlaterne', 4.0 * sx, y, 0, r=.35, h=3.1, note='Laterne: ein gefangener Blitz (licht_laterne)')
+    p.places = [
+        dict(id='platz_rand', name='Wo der Sand zu Glas wird', mitte=[0.0, -33.0], radius=4.0, hinweis='Start: Duenen laufen in schwarzen Glasboden aus'),
+        dict(id='platz_spiegel', name='Spiegelsee', mitte=[0.0, -8.0], radius=8.0, hinweis='Glatte schwarze Glasflaeche, darunter Glut'),
+        dict(id='platz_wald', name='Blitzwald', mitte=[-28.0, -9.6], radius=4.0, hinweis='Veraestelte Glasbaeume, von Blitzen gemacht'),
+        dict(id='platz_meer', name='Das erstarrte Meer', mitte=[27.6, -13.8], radius=3.0, hinweis='Glaswellen, hoeher als eine Figur'),
+        dict(id='platz_turm', name='Geschmolzener Turm', mitte=[-29.5, 24.0], radius=2.0, hinweis='Ruine, halb zu Glas zerlaufen'),
+        dict(id='platz_faenger', name='Alte Blitzfaenger', mitte=[30.0, 25.0], radius=3.0, hinweis='Eiserne Masten mit Ketten'),
+        dict(id='platz_krater', name='Glutkrater', mitte=[0.0, ym], radius=12.0, hinweis='Bossplatz: duennes Glas ueber der Glut, innen leer'),
+    ]
+    p.ways = [dict(id='sandweg', breite=5.0, punkte=[[0, -39], [0, 6]]),
+              dict(id='querweg', breite=4.0, punkte=[[-36, -10], [36, -14.4]]),
+              dict(id='westweg', breite=4.0, punkte=[[-28, -10], [-28, 16], [-18, 19]]),
+              dict(id='ostweg', breite=4.0, punkte=[[29.6, -5], [29.6, 16], [18, 19]])]
+    p.spawns = [dict(id='spawn_s', rechteck=[-12, -38, 12, -35]), dict(id='spawn_sw', rechteck=[-37, -38, -26, -35]),
+                dict(id='spawn_so', rechteck=[26, -38, 37, -35]), dict(id='spawn_w', rechteck=[-38, 5, -34, 14]),
+                dict(id='spawn_o', rechteck=[34, 6, 38, 15]), dict(id='spawn_nw', rechteck=[-38, 34.5, -26, 38]),
+                dict(id='spawn_no', rechteck=[26, 34.5, 38, 38])]
+    p.start = [0.0, -33.0]
+    p.water = dict(tiefe=0.0, flaeche='keine: was hier wie Wasser aussieht, ist Glas')
+    p.extra = dict(ausstattung=props, loecher=holes)
+    p.rules = ['Was den Weg versperrt, steht nur dort, wo ein Element mit blockiert=true liegt; jede Ausstattungsgruppe hat ihr Element gleicher id.',
+               'Im Glutkrater steht nichts: Der Platz gehoert dem Boss, der unter dem Glas schwimmt.',
+               'Loecher (loecher) haben keinen Boden und versperren den Weg; Geschosse fliegen darueber.',
+               'Elemente mit niedrig=true liegen zwischen Kamera und Spieler und bleiben niedrig oder offen.',
+               'Die Zugaenge des Kraters sind 6 m breit; ihre Achsen (4 m) bleiben frei.', GATE_RULE]
+    p.caption = 'Die Wueste aus Glas (Level 5): orange = Glutloecher und Ausstattung, rot = Spawnzone, oben der Glutkrater'
+    return p
+
+
+PLANS = {'wald': plan_wald, 'tempel': plan_tempel, 'schrein': plan_schrein, 'nebelgrat': plan_nebelgrat, 'goldstadt': plan_goldstadt,
+         'glaswueste': plan_glaswueste}
 
 
 def main():

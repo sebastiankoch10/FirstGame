@@ -1,0 +1,48 @@
+{
+  "name": "blitztor",
+  "masse_m": [
+    8.0057,
+    4.8,
+    6.0473
+  ],
+  "tiefster_punkt_m": -0.1023,
+  "dreiecke": 1300,
+  "texturen": [
+    "materialien/decal_einschlag/decal_einschlag_farbe.png",
+    "materialien/decal_einschlag/decal_einschlag_leuchten.png",
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_violett/glas_violett_farbe.png"
+  ],
+  "materialien": [
+    "decal_einschlag",
+    "glas_klar",
+    "glas_violett"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_bluete",
+      "position_m": [
+        -2.2,
+        -0.6,
+        1.6
+      ]
+    },
+    {
+      "art": "licht_bluete",
+      "position_m": [
+        2.2,
+        -0.6,
+        1.6
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Der Weg nach unten: ein Bogen aus zwei Blitzbäumen über einem eingebrannten Stern, 5,8 m breit."
+}

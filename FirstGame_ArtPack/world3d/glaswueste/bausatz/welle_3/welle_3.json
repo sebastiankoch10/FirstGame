@@ -1,0 +1,28 @@
+{
+  "name": "welle_3",
+  "masse_m": [
+    3.8288,
+    4.6081,
+    2.8177
+  ],
+  "tiefster_punkt_m": -0.104,
+  "dreiecke": 2133,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "glas_welle"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Einzelner Brecher, 2,6 m hoch, mit zwei kleinen am Fuß: für den offenen Boden."
+}

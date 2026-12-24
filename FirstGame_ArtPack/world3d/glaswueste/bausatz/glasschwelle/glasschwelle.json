@@ -1,0 +1,37 @@
+{
+  "name": "glasschwelle",
+  "masse_m": [
+    5.9354,
+    0.5892,
+    1.135
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 300,
+  "texturen": [
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_klar",
+    "glas_welle"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -0.6,
+        0.8
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Was das Südtor verschließt: niedrige Glasspitzen, 5,8 m breit, unter 1,2 m (man sieht darüber)."
+}

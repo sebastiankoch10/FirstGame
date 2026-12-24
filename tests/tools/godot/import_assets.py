@@ -469,6 +469,8 @@ WORLDS = {
     "nebelgrat": {"rect": None, "light": "day"},
     # the desert of the Godot version (24.12.2026): the evening over the golden city, no kit of GameMaker
     "goldstadt": {"rect": None, "light": "dusk"},
+    # and its desert of glass: a night of thunder
+    "glaswueste": {"rect": None, "light": "storm"},
 }
 WORLD_HALF_M = 2048.0 / 48.0   # the square of the ground maps and of the water grid (85.333 m)
 WATER_CELL = 16                # units per cell of the water grid (build_kit.WATER_CELL)
@@ -494,6 +496,8 @@ def _ground(key, src, out):
         if (src / name).is_file():
             Image.open(src / name).convert("RGB").save(gdir / f"map{i}.png")
     g = {"layers": len(cfg["layers"]), "tile_m": 8.0}
+    if "shader" in cfg:                        # a ground of its own (StageBuilder.GROUNDS), not a mix of materials
+        g["shader"] = cfg["shader"]
     if (src / "leerkarte.png").is_file():      # where the world has no ground (the depth of the golden city): white
         Image.open(src / "leerkarte.png").convert("L").save(gdir / "void.png")
         g["void"] = True

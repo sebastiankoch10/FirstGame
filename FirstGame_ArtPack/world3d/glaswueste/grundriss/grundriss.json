@@ -1,0 +1,1669 @@
+{
+ "version": 1,
+ "level": "glaswueste",
+ "titel": "Die Wueste aus Glas",
+ "einheit": "m",
+ "welteinheiten_je_m": 48,
+ "achsen": "x Ost, y Nord, z oben; Ursprung Levelmitte; im Spiel gx = 2048 + x * 48, gy = 2048 - y * 48",
+ "groesse": [
+  85.333,
+  85.333
+ ],
+ "begehbar": {
+  "rechteck": [
+   -39.0,
+   -39.0,
+   39.0,
+   39.0
+  ]
+ },
+ "wasser": {
+  "tiefe": 0.0,
+  "flaeche": "keine: was hier wie Wasser aussieht, ist Glas"
+ },
+ "elemente": [
+  {
+   "id": "rand_nord",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 6.5,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Riesige Glaswellen, duerfen hoch sein"
+  },
+  {
+   "id": "rand_sued",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    -40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Duenen, niedrig halten: liegt zwischen Kamera und Spieler"
+  },
+  {
+   "id": "rand_west",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    -40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 5.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "rand_ost",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 5.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_sued_w",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    -10.5,
+    6.0
+   ],
+   "masse": [
+    15.0,
+    1.2
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Kranz aus kurzen Spitzen bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_sued_o",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    10.5,
+    6.0
+   ],
+   "masse": [
+    15.0,
+    1.2
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Kranz aus kurzen Spitzen bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_west_s",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    -18.0,
+    11.0
+   ],
+   "masse": [
+    1.2,
+    10.0
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_west_n",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    -18.0,
+    27.0
+   ],
+   "masse": [
+    1.2,
+    10.0
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_aussen",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    -16.5,
+    32.0
+   ],
+   "masse": [
+    3.0,
+    1.2
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_innen",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    -7.5,
+    32.0
+   ],
+   "masse": [
+    3.0,
+    1.2
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_s",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    18.0,
+    11.0
+   ],
+   "masse": [
+    1.2,
+    10.0
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_n",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    18.0,
+    27.0
+   ],
+   "masse": [
+    1.2,
+    10.0
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_aussen",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    16.5,
+    32.0
+   ],
+   "masse": [
+    3.0,
+    1.2
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_innen",
+   "art": "kranz",
+   "form": "box",
+   "mitte": [
+    7.5,
+    32.0
+   ],
+   "masse": [
+    3.0,
+    1.2
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_schaustueck",
+   "art": "welle",
+   "form": "box",
+   "mitte": [
+    0.0,
+    35.2
+   ],
+   "masse": [
+    12.0,
+    7.6
+   ],
+   "hoehe": 7.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Eine riesige Welle, erstarrt in dem Augenblick, in dem sie in den Krater bricht"
+  },
+  {
+   "id": "krater_ecke_sw",
+   "art": "kranz",
+   "form": "kreis",
+   "mitte": [
+    -16.6,
+    7.9
+   ],
+   "radius": 1.6,
+   "hoehe": 1.2,
+   "blockiert": true,
+   "hinweis": "Ecke des Kraters"
+  },
+  {
+   "id": "krater_ecke_nw",
+   "art": "kranz",
+   "form": "kreis",
+   "mitte": [
+    -16.6,
+    30.2
+   ],
+   "radius": 1.6,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Ecke des Kraters"
+  },
+  {
+   "id": "krater_schale_w",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -4.6,
+    4.2
+   ],
+   "radius": 0.7,
+   "hoehe": 1.2,
+   "blockiert": true,
+   "hinweis": "Eisenschale mit fluessigem Glas vor dem Suedtor (licht_feuer)"
+  },
+  {
+   "id": "krater_fels_w",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -21.5,
+    4.0
+   ],
+   "radius": 0.7,
+   "hoehe": 5.4,
+   "blockiert": true
+  },
+  {
+   "id": "krater_ecke_so",
+   "art": "kranz",
+   "form": "kreis",
+   "mitte": [
+    16.6,
+    7.9
+   ],
+   "radius": 1.6,
+   "hoehe": 1.2,
+   "blockiert": true,
+   "hinweis": "Ecke des Kraters"
+  },
+  {
+   "id": "krater_ecke_no",
+   "art": "kranz",
+   "form": "kreis",
+   "mitte": [
+    16.6,
+    30.2
+   ],
+   "radius": 1.6,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Ecke des Kraters"
+  },
+  {
+   "id": "krater_schale_o",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    4.6,
+    4.2
+   ],
+   "radius": 0.7,
+   "hoehe": 1.2,
+   "blockiert": true,
+   "hinweis": "Eisenschale mit fluessigem Glas vor dem Suedtor (licht_feuer)"
+  },
+  {
+   "id": "krater_fels_o",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    21.5,
+    4.0
+   ],
+   "radius": 0.7,
+   "hoehe": 5.4,
+   "blockiert": true
+  },
+  {
+   "id": "spiegel_1",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -8.6,
+    -2.6
+   ],
+   "radius": 0.7,
+   "hoehe": 1.6,
+   "blockiert": true
+  },
+  {
+   "id": "spiegel_2",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    8.4,
+    -3.0
+   ],
+   "radius": 0.9,
+   "hoehe": 1.6,
+   "blockiert": true
+  },
+  {
+   "id": "spiegel_3",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -9.4,
+    -13.6
+   ],
+   "radius": 0.8,
+   "hoehe": 1.6,
+   "blockiert": true
+  },
+  {
+   "id": "spiegel_4",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    9.2,
+    -14.0
+   ],
+   "radius": 1.3,
+   "hoehe": 1.6,
+   "blockiert": true
+  },
+  {
+   "id": "blitzbaum_1",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -22.0,
+    1.0
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_2",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -28.5,
+    2.6
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_3",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -33.8,
+    -0.6
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_4",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -24.6,
+    -4.8
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_5",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -32.4,
+    -7.6
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_6",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -21.6,
+    -12.6
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_7",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -28.0,
+    -14.2
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_8",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -34.4,
+    -15.6
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_9",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -24.8,
+    -20.6
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "blitzbaum_10",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -32.0,
+    -22.4
+   ],
+   "radius": 0.55,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Glasbaum"
+  },
+  {
+   "id": "meer_welle_1",
+   "art": "glas",
+   "form": "box",
+   "mitte": [
+    26.5,
+    1.4
+   ],
+   "masse": [
+    5.6,
+    2.4
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Erstarrte Welle"
+  },
+  {
+   "id": "meer_welle_2",
+   "art": "glas",
+   "form": "box",
+   "mitte": [
+    33.4,
+    -1.2
+   ],
+   "masse": [
+    5.6,
+    2.4
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Erstarrte Welle"
+  },
+  {
+   "id": "meer_welle_3",
+   "art": "glas",
+   "form": "box",
+   "mitte": [
+    24.0,
+    -8.4
+   ],
+   "masse": [
+    5.6,
+    2.4
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Erstarrte Welle"
+  },
+  {
+   "id": "meer_welle_4",
+   "art": "glas",
+   "form": "box",
+   "mitte": [
+    31.2,
+    -10.4
+   ],
+   "masse": [
+    5.6,
+    2.4
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Erstarrte Welle"
+  },
+  {
+   "id": "meer_welle_5",
+   "art": "glas",
+   "form": "box",
+   "mitte": [
+    27.0,
+    -18.4
+   ],
+   "masse": [
+    4.2,
+    2.4
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Erstarrte Welle"
+  },
+  {
+   "id": "meer_welle_6",
+   "art": "glas",
+   "form": "box",
+   "mitte": [
+    34.6,
+    -19.6
+   ],
+   "masse": [
+    5.4,
+    2.4
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Erstarrte Welle"
+  },
+  {
+   "id": "turm",
+   "art": "ruine",
+   "form": "kreis",
+   "mitte": [
+    -29.5,
+    28.0
+   ],
+   "radius": 2.3,
+   "hoehe": 5.9,
+   "blockiert": true,
+   "hinweis": "Halb geschmolzener Turm"
+  },
+  {
+   "id": "turm_mauer_1",
+   "art": "ruine",
+   "form": "box",
+   "mitte": [
+    -24.4,
+    24.6
+   ],
+   "masse": [
+    1.0,
+    4.0
+   ],
+   "hoehe": 2.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "turm_mauer_2",
+   "art": "ruine",
+   "form": "box",
+   "mitte": [
+    -35.0,
+    23.4
+   ],
+   "masse": [
+    4.0,
+    1.2
+   ],
+   "hoehe": 2.3,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "turm_saeule",
+   "art": "ruine",
+   "form": "kreis",
+   "mitte": [
+    -23.4,
+    30.4
+   ],
+   "radius": 0.8,
+   "hoehe": 4.4,
+   "blockiert": true
+  },
+  {
+   "id": "faenger_1",
+   "art": "eisen",
+   "form": "kreis",
+   "mitte": [
+    27.0,
+    29.0
+   ],
+   "radius": 0.9,
+   "hoehe": 6.0,
+   "blockiert": true,
+   "hinweis": "Alter Blitzfaenger"
+  },
+  {
+   "id": "faenger_2",
+   "art": "eisen",
+   "form": "kreis",
+   "mitte": [
+    34.0,
+    24.4
+   ],
+   "radius": 0.9,
+   "hoehe": 6.0,
+   "blockiert": true,
+   "hinweis": "Alter Blitzfaenger"
+  },
+  {
+   "id": "faenger_3",
+   "art": "eisen",
+   "form": "box",
+   "mitte": [
+    25.6,
+    24.4
+   ],
+   "masse": [
+    5.4,
+    1.0
+   ],
+   "hoehe": 0.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "glutloch_1",
+   "art": "glutloch",
+   "form": "kreis",
+   "mitte": [
+    -13.6,
+    -21.5
+   ],
+   "radius": 2.35,
+   "hoehe": 0.3,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Loch mit fluessigem Glas: kein Boden, versperrt den Weg"
+  },
+  {
+   "id": "glutloch_2",
+   "art": "glutloch",
+   "form": "kreis",
+   "mitte": [
+    14.8,
+    -24.0
+   ],
+   "radius": 2.35,
+   "hoehe": 0.3,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Loch mit fluessigem Glas: kein Boden, versperrt den Weg"
+  },
+  {
+   "id": "glutloch_3",
+   "art": "glutloch",
+   "form": "kreis",
+   "mitte": [
+    19.2,
+    -29.0
+   ],
+   "radius": 1.4,
+   "hoehe": 0.3,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Loch mit fluessigem Glas: kein Boden, versperrt den Weg"
+  },
+  {
+   "id": "sand_spitzen_w",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -16.0,
+    -31.6
+   ],
+   "radius": 2.0,
+   "hoehe": 2.6,
+   "blockiert": true
+  },
+  {
+   "id": "sand_spitzen_o",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    9.6,
+    -30.6
+   ],
+   "radius": 1.0,
+   "hoehe": 4.2,
+   "blockiert": true
+  },
+  {
+   "id": "sand_ruine",
+   "art": "ruine",
+   "form": "box",
+   "mitte": [
+    29.5,
+    -30.6
+   ],
+   "masse": [
+    4.6,
+    1.0
+   ],
+   "hoehe": 4.8,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "sand_saeule",
+   "art": "ruine",
+   "form": "kreis",
+   "mitte": [
+    -30.0,
+    -30.4
+   ],
+   "radius": 0.8,
+   "hoehe": 1.7,
+   "blockiert": true
+  },
+  {
+   "id": "weg_laterne_1w",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -4.0,
+    -26.0
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true,
+   "hinweis": "Laterne: ein gefangener Blitz (licht_laterne)"
+  },
+  {
+   "id": "weg_laterne_1o",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    4.0,
+    -26.0
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true,
+   "hinweis": "Laterne: ein gefangener Blitz (licht_laterne)"
+  },
+  {
+   "id": "weg_laterne_2w",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -4.0,
+    -18.0
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true,
+   "hinweis": "Laterne: ein gefangener Blitz (licht_laterne)"
+  },
+  {
+   "id": "weg_laterne_2o",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    4.0,
+    -18.0
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true,
+   "hinweis": "Laterne: ein gefangener Blitz (licht_laterne)"
+  },
+  {
+   "id": "weg_laterne_3w",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    -4.0,
+    0.5
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true,
+   "hinweis": "Laterne: ein gefangener Blitz (licht_laterne)"
+  },
+  {
+   "id": "weg_laterne_3o",
+   "art": "glas",
+   "form": "kreis",
+   "mitte": [
+    4.0,
+    0.5
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true,
+   "hinweis": "Laterne: ein gefangener Blitz (licht_laterne)"
+  }
+ ],
+ "tore": [
+  {
+   "id": "tor_s",
+   "mitte": [
+    0,
+    6.0
+   ],
+   "breite": 6.0,
+   "richtung": "S"
+  },
+  {
+   "id": "tor_w",
+   "mitte": [
+    -18.0,
+    19.0
+   ],
+   "breite": 6.0,
+   "richtung": "W"
+  },
+  {
+   "id": "tor_o",
+   "mitte": [
+    18.0,
+    19.0
+   ],
+   "breite": 6.0,
+   "richtung": "O"
+  },
+  {
+   "id": "tor_nw",
+   "mitte": [
+    -12,
+    32.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  },
+  {
+   "id": "tor_no",
+   "mitte": [
+    12,
+    32.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  }
+ ],
+ "bossarena": {
+  "rechteck": [
+   -17.3,
+   6.7,
+   17.3,
+   31.3
+  ],
+  "boss": [
+   0.0,
+   21.0
+  ],
+  "miniboss": [
+   0.0,
+   16.0
+  ],
+  "bodenhoehe": 0.0,
+  "hinweis": "Der Glutkrater: duennes dunkles Glas, darunter glueht es in Ringen. Innen steht nichts: Der Boss schwimmt unter dem Glas und bricht durch",
+  "verschluss": "Glasspitzen wachsen in die Zugaenge, die geschlossen bleiben (im Sueden niedrige)"
+ },
+ "spawnzonen": [
+  {
+   "id": "spawn_s",
+   "rechteck": [
+    -12,
+    -38,
+    12,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_sw",
+   "rechteck": [
+    -37,
+    -38,
+    -26,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_so",
+   "rechteck": [
+    26,
+    -38,
+    37,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_w",
+   "rechteck": [
+    -38,
+    5,
+    -34,
+    14
+   ]
+  },
+  {
+   "id": "spawn_o",
+   "rechteck": [
+    34,
+    6,
+    38,
+    15
+   ]
+  },
+  {
+   "id": "spawn_nw",
+   "rechteck": [
+    -38,
+    34.5,
+    -26,
+    38
+   ]
+  },
+  {
+   "id": "spawn_no",
+   "rechteck": [
+    26,
+    34.5,
+    38,
+    38
+   ]
+  }
+ ],
+ "start": [
+  0.0,
+  -33.0
+ ],
+ "regeln": [
+  "Was den Weg versperrt, steht nur dort, wo ein Element mit blockiert=true liegt; jede Ausstattungsgruppe hat ihr Element gleicher id.",
+  "Im Glutkrater steht nichts: Der Platz gehoert dem Boss, der unter dem Glas schwimmt.",
+  "Loecher (loecher) haben keinen Boden und versperren den Weg; Geschosse fliegen darueber.",
+  "Elemente mit niedrig=true liegen zwischen Kamera und Spieler und bleiben niedrig oder offen.",
+  "Die Zugaenge des Kraters sind 6 m breit; ihre Achsen (4 m) bleiben frei.",
+  "Zufall je Lauf (Nutzer 06.12.2026): Ab Minute 25 oeffnet das Spiel einen der Zugaenge des Bossplatzes und verschliesst die anderen. Jeder Zugang braucht deshalb ein eigenes Teil, das ihn verschliesst (Feld verschluss)."
+ ],
+ "welt": "glaswueste",
+ "plaetze": [
+  {
+   "id": "platz_rand",
+   "name": "Wo der Sand zu Glas wird",
+   "mitte": [
+    0.0,
+    -33.0
+   ],
+   "radius": 4.0,
+   "hinweis": "Start: Duenen laufen in schwarzen Glasboden aus"
+  },
+  {
+   "id": "platz_spiegel",
+   "name": "Spiegelsee",
+   "mitte": [
+    0.0,
+    -8.0
+   ],
+   "radius": 8.0,
+   "hinweis": "Glatte schwarze Glasflaeche, darunter Glut"
+  },
+  {
+   "id": "platz_wald",
+   "name": "Blitzwald",
+   "mitte": [
+    -28.0,
+    -9.6
+   ],
+   "radius": 4.0,
+   "hinweis": "Veraestelte Glasbaeume, von Blitzen gemacht"
+  },
+  {
+   "id": "platz_meer",
+   "name": "Das erstarrte Meer",
+   "mitte": [
+    27.6,
+    -13.8
+   ],
+   "radius": 3.0,
+   "hinweis": "Glaswellen, hoeher als eine Figur"
+  },
+  {
+   "id": "platz_turm",
+   "name": "Geschmolzener Turm",
+   "mitte": [
+    -29.5,
+    24.0
+   ],
+   "radius": 2.0,
+   "hinweis": "Ruine, halb zu Glas zerlaufen"
+  },
+  {
+   "id": "platz_faenger",
+   "name": "Alte Blitzfaenger",
+   "mitte": [
+    30.0,
+    25.0
+   ],
+   "radius": 3.0,
+   "hinweis": "Eiserne Masten mit Ketten"
+  },
+  {
+   "id": "platz_krater",
+   "name": "Glutkrater",
+   "mitte": [
+    0.0,
+    19.0
+   ],
+   "radius": 12.0,
+   "hinweis": "Bossplatz: duennes Glas ueber der Glut, innen leer"
+  }
+ ],
+ "wege": [
+  {
+   "id": "sandweg",
+   "breite": 5.0,
+   "punkte": [
+    [
+     0,
+     -39
+    ],
+    [
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "querweg",
+   "breite": 4.0,
+   "punkte": [
+    [
+     -36,
+     -10
+    ],
+    [
+     36,
+     -14.4
+    ]
+   ]
+  },
+  {
+   "id": "westweg",
+   "breite": 4.0,
+   "punkte": [
+    [
+     -28,
+     -10
+    ],
+    [
+     -28,
+     16
+    ],
+    [
+     -18,
+     19
+    ]
+   ]
+  },
+  {
+   "id": "ostweg",
+   "breite": 4.0,
+   "punkte": [
+    [
+     29.6,
+     -5
+    ],
+    [
+     29.6,
+     16
+    ],
+    [
+     18,
+     19
+    ]
+   ]
+  }
+ ],
+ "wasserflaechen": [],
+ "ausstattung": [
+  {
+   "id": "krater_schale_w",
+   "teil": "glutschale",
+   "mitte": [
+    -4.6,
+    4.2
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "krater_fels_w",
+   "teil": "stachel_1",
+   "mitte": [
+    -21.5,
+    4.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "krater_schale_o",
+   "teil": "glutschale",
+   "mitte": [
+    4.6,
+    4.2
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "krater_fels_o",
+   "teil": "stachel_1",
+   "mitte": [
+    21.5,
+    4.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "spiegel_1",
+   "teil": "kristalle_1",
+   "mitte": [
+    -8.6,
+    -2.6
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "spiegel_2",
+   "teil": "kristalle_2",
+   "mitte": [
+    8.4,
+    -3.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "spiegel_3",
+   "teil": "stachel_3",
+   "mitte": [
+    -9.4,
+    -13.6
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "spiegel_4",
+   "teil": "scholle_2",
+   "mitte": [
+    9.2,
+    -14.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "blitzbaum_1",
+   "teil": "blitzbaum_a",
+   "mitte": [
+    -22.0,
+    1.0
+   ],
+   "drehung": 0,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_2",
+   "teil": "blitzbaum_b",
+   "mitte": [
+    -28.5,
+    2.6
+   ],
+   "drehung": 67,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_3",
+   "teil": "blitzbaum_c",
+   "mitte": [
+    -33.8,
+    -0.6
+   ],
+   "drehung": 134,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_4",
+   "teil": "blitzbaum_c",
+   "mitte": [
+    -24.6,
+    -4.8
+   ],
+   "drehung": 201,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_5",
+   "teil": "blitzbaum_a",
+   "mitte": [
+    -32.4,
+    -7.6
+   ],
+   "drehung": 268,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_6",
+   "teil": "blitzbaum_b",
+   "mitte": [
+    -21.6,
+    -12.6
+   ],
+   "drehung": 335,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_7",
+   "teil": "blitzbaum_a",
+   "mitte": [
+    -28.0,
+    -14.2
+   ],
+   "drehung": 42,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_8",
+   "teil": "blitzbaum_b",
+   "mitte": [
+    -34.4,
+    -15.6
+   ],
+   "drehung": 109,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_9",
+   "teil": "blitzbaum_c",
+   "mitte": [
+    -24.8,
+    -20.6
+   ],
+   "drehung": 176,
+   "rolle": "baum"
+  },
+  {
+   "id": "blitzbaum_10",
+   "teil": "blitzbaum_a",
+   "mitte": [
+    -32.0,
+    -22.4
+   ],
+   "drehung": 243,
+   "rolle": "baum"
+  },
+  {
+   "id": "meer_welle_1",
+   "teil": "welle_2",
+   "mitte": [
+    26.5,
+    1.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "meer_welle_2",
+   "teil": "welle_1",
+   "mitte": [
+    33.4,
+    -1.2
+   ],
+   "drehung": -6,
+   "rolle": "struktur"
+  },
+  {
+   "id": "meer_welle_3",
+   "teil": "welle_1",
+   "mitte": [
+    24.0,
+    -8.4
+   ],
+   "drehung": 5,
+   "rolle": "struktur"
+  },
+  {
+   "id": "meer_welle_4",
+   "teil": "welle_2",
+   "mitte": [
+    31.2,
+    -10.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "meer_welle_5",
+   "teil": "welle_3",
+   "mitte": [
+    27.0,
+    -18.4
+   ],
+   "drehung": -4,
+   "rolle": "struktur"
+  },
+  {
+   "id": "meer_welle_6",
+   "teil": "welle_1",
+   "mitte": [
+    34.6,
+    -19.6
+   ],
+   "drehung": 4,
+   "rolle": "struktur"
+  },
+  {
+   "id": "turm",
+   "teil": "turm_geschmolzen",
+   "mitte": [
+    -29.5,
+    28.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "turm_mauer_1",
+   "teil": "ruine_mauer_1",
+   "mitte": [
+    -24.4,
+    24.6
+   ],
+   "drehung": 90,
+   "rolle": "struktur"
+  },
+  {
+   "id": "turm_mauer_2",
+   "teil": "ruine_mauer_2",
+   "mitte": [
+    -35.0,
+    23.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "turm_saeule",
+   "teil": "saeule_dunkel",
+   "mitte": [
+    -23.4,
+    30.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "faenger_1",
+   "teil": "blitzfaenger",
+   "mitte": [
+    27.0,
+    29.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "faenger_2",
+   "teil": "blitzfaenger",
+   "mitte": [
+    34.0,
+    24.4
+   ],
+   "drehung": 50,
+   "rolle": "struktur"
+  },
+  {
+   "id": "faenger_3",
+   "teil": "blitzfaenger_liegend",
+   "mitte": [
+    25.6,
+    24.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "glutloch_1",
+   "teil": "glutloch",
+   "mitte": [
+    -13.6,
+    -21.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "glutloch_2",
+   "teil": "glutloch",
+   "mitte": [
+    14.8,
+    -24.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "glutloch_3",
+   "teil": "glutloch_klein",
+   "mitte": [
+    19.2,
+    -29.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sand_spitzen_w",
+   "teil": "duene_glas",
+   "mitte": [
+    -16.0,
+    -31.6
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sand_spitzen_o",
+   "teil": "stachel_2",
+   "mitte": [
+    9.6,
+    -30.6
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sand_ruine",
+   "teil": "ruine_bogen",
+   "mitte": [
+    29.5,
+    -30.6
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sand_saeule",
+   "teil": "saeule_stumpf",
+   "mitte": [
+    -30.0,
+    -30.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "weg_laterne_1w",
+   "teil": "blitzlaterne",
+   "mitte": [
+    -4.0,
+    -26.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "weg_laterne_1o",
+   "teil": "blitzlaterne",
+   "mitte": [
+    4.0,
+    -26.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "weg_laterne_2w",
+   "teil": "blitzlaterne",
+   "mitte": [
+    -4.0,
+    -18.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "weg_laterne_2o",
+   "teil": "blitzlaterne",
+   "mitte": [
+    4.0,
+    -18.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "weg_laterne_3w",
+   "teil": "blitzlaterne",
+   "mitte": [
+    -4.0,
+    0.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "weg_laterne_3o",
+   "teil": "blitzlaterne",
+   "mitte": [
+    4.0,
+    0.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  }
+ ],
+ "loecher": [
+  [
+   -13.6,
+   -21.5,
+   2.1
+  ],
+  [
+   14.8,
+   -24.0,
+   2.1
+  ],
+  [
+   19.2,
+   -29.0,
+   1.25
+  ]
+ ]
+}

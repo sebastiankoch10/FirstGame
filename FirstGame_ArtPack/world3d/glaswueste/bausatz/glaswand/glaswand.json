@@ -1,0 +1,37 @@
+{
+  "name": "glaswand",
+  "masse_m": [
+    6.1318,
+    0.7541,
+    3.6764
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 275,
+  "texturen": [
+    "materialien/glas_klar/glas_klar_farbe.png",
+    "materialien/glas_welle/glas_welle_farbe.png"
+  ],
+  "materialien": [
+    "glas_klar",
+    "glas_welle"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -0.7,
+        1.4
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Was ein Tor verschließt: eine Wand aus Glasspitzen, 5,8 m breit, bis 3,9 m."
+}

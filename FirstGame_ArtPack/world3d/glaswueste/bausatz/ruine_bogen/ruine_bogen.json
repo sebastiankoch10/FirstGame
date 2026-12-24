@@ -1,0 +1,31 @@
+{
+  "name": "ruine_bogen",
+  "masse_m": [
+    4.5044,
+    1.1339,
+    4.81
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 1155,
+  "texturen": [
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png",
+    "materialien/schmelz/schmelz_farbe.png",
+    "materialien/schmelz/schmelz_leuchten.png"
+  ],
+  "materialien": [
+    "glas_schwarz",
+    "mauer_dunkel",
+    "schmelz"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rest eines Bogens, 4,4 m breit, 4,8 m hoch; ein Ende ist abgebrochen und geschmolzen."
+}

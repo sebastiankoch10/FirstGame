@@ -1,0 +1,53 @@
+{
+  "name": "turm_geschmolzen",
+  "masse_m": [
+    4.9226,
+    4.9384,
+    5.8247
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 1066,
+  "texturen": [
+    "materialien/fels_dunkel/fels_dunkel_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/mauer_dunkel/mauer_dunkel_farbe.png",
+    "materialien/schmelz/schmelz_farbe.png",
+    "materialien/schmelz/schmelz_leuchten.png"
+  ],
+  "materialien": [
+    "fels_dunkel",
+    "glas_schwarz",
+    "glut",
+    "mauer_dunkel",
+    "schmelz"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        -0.6,
+        5.4796
+      ]
+    },
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        -1.1,
+        0.9796
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Halb geschmolzener Turm, 4,4 m weit, 5,9 m hoch: oben offen, innen glüht es, Glas läuft an ihm herab."
+}

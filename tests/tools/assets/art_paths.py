@@ -75,7 +75,7 @@ WORLD3D = ART / 'world3d'
 # level1 = forest (level 1), tempel = temple (level 2), level2 = sunken temple (level 3 since the order of 06.12.2026).
 # Game files (datafiles/world3d/<key>) and tools go by the key.
 WORLD3D_DIRS = {'wald': WORLD3D / 'level1', 'tempel': WORLD3D / 'tempel', 'schrein': WORLD3D / 'level2', 'nebelgrat': WORLD3D / 'nebelgrat',
-                'goldstadt': WORLD3D / 'goldstadt'}
+                'goldstadt': WORLD3D / 'goldstadt', 'glaswueste': WORLD3D / 'glaswueste'}
 
 
 def level_dir(name: str) -> Path:

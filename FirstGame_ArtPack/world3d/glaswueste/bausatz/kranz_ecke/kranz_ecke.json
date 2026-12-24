@@ -1,0 +1,37 @@
+{
+  "name": "kranz_ecke",
+  "masse_m": [
+    4.2261,
+    3.6468,
+    5.899
+  ],
+  "tiefster_punkt_m": -0.9,
+  "dreiecke": 305,
+  "texturen": [
+    "materialien/fels_dunkel/fels_dunkel_farbe.png",
+    "materialien/glas_schwarz/glas_schwarz_farbe.png"
+  ],
+  "materialien": [
+    "fels_dunkel",
+    "glas_schwarz"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        -1.7,
+        0.7
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Ecke des Kraters: Fels und ein Fächer hoher Spitzen, 4,2 x 3,2 m, bis 5,2 m hoch."
+}
