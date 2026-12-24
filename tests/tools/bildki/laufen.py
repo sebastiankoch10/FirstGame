@@ -160,6 +160,8 @@ def body_shift(w, view, n):
 
 
 def draw_legs(w, view, n):
+    if "draw" in w:                                  # legs of another build (wesen.py: crawling figures)
+        return w["draw"](w, view, n)
     fx, fy = FORWARD[view]
     lx, ly = -fy, fx                                 # to the side of the figure, on the ground
     hx, hy = w["hips"][view]
@@ -190,6 +192,10 @@ def draw_legs(w, view, n):
         if view == "down":                           # from straight ahead the painted toes always come out longer
             tip = foot(size * 0.72, -high * 0.95, 0)
             sole += [(tip[0] + x, tip[1] + 20) for x in (-half * 1.1, half * 1.1)]
+        if view == "up":                             # from behind the foot points away and the sketch shows none: the
+            heel = foot(-size * 0.30, -high * 0.95, 0)   # painter then leaves a shin without a foot (24.12.2026), so
+            sole += [(heel[0] + x, heel[1] + y) for x, y in      # the heel is drawn, broad and low under the ankle
+                     ((-half * 1.5, -14), (half * 1.5, -14), (-half * 1.7, 12), (half * 1.7, 12))]
         depth = lat * ly + (ankle[0] * fy) * 0.5
         legs.append((depth, at(hip[0], hip[1], lat), at(knee[0], knee[1], lat), at(ankle[0], ankle[1], lat * 0.8), hull(sole)))
     sk = Sketch()
@@ -209,6 +215,12 @@ def draw_legs(w, view, n):
                 sk.draw.line([((q[0] - nx * r) * 2, (q[1] - ny * r - 4) * 2), ((q[0] + nx * r) * 2, (q[1] + ny * r + 4) * 2)],
                              fill=LINE, width=6)
             sk.limb(knee, (knee[0] + 1, knee[1] + 1), knee_r, knee_r, BONE, BONE_DARK)
+        elif w["skin"] == "paint":                  # a figure of its own: (light, dark) of thigh, knee, shin and foot
+            c = w["paint"]
+            sk.shape(sole, *c["foot"])
+            sk.limb(hip, knee, thigh * 1.1, thigh * 0.92, *c["thigh"])
+            sk.limb(knee, ankle, shin, shin * 0.86, *c["shin"])
+            sk.limb(knee, (knee[0] + 1, knee[1] + 1), knee_r, knee_r, *c["knee"])
         else:
             sk.shape(sole, IRON, IRON_DARK)
             sk.limb(hip, knee, thigh * 1.1, thigh * 0.95, IRON, IRON_DARK)
@@ -327,11 +339,95 @@ def sole(picture):
     return int(np.where((np.asarray(picture)[..., 3] > 60).sum(1) > 6)[0][-1])
 
 
+def shown_legs(painted, over, sketch):
+    """Painted legs as the painter set them, for figures whose legs he paints beside the sketch (a foot further out, a
+    leg less bent): all of the painted figure that shows beside and below the body that goes over it and is thick, so
+    the thin rims of a painted body that lies a little off do not show. Only round the sketch, and under the body only
+    next to the legs: the painted picture is moved to the common ground, its body would show beside ours."""
+    a = np.asarray(painted.getchannel("A")) > 60
+    body = np.asarray(over.getchannel("A")) > 60
+    zone = sketch.resize((256, 256)).filter(ImageFilter.MaxFilter(55)).resize((CANVAS, CANVAS))
+    beside = a & ~body & (np.asarray(zone) > 0)
+    grow = np.asarray(Image.fromarray(beside.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(11))) > 0
+    for _ in range(30):                             # back to their whole shape: claws and toes are thin too
+        grow = (np.asarray(Image.fromarray(grow.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0) & beside
+    under = Image.fromarray(grow.astype(np.uint8) * 255).resize((256, 256)).filter(ImageFilter.MaxFilter(15))    # wide filters are slow
+    under = np.asarray(under.resize((CANVAS, CANVAS))) > 0
+    keep = Image.fromarray((grow | body & under).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    painted.putalpha(ImageChops.multiply(painted.getchannel("A"), keep))
+    return painted
+
+
+def hues(rgb):
+    """Hue in degrees, saturation and value (0 to 1) of every pixel."""
+    hsv = np.asarray(Image.fromarray(np.ascontiguousarray(rgb, np.uint8), "RGB").convert("HSV"), float)
+    return hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
+
+
+def bronze(h, s):
+    """Hue with red on both sides of nought, and how much a pixel belongs to the warm browns of armour and skin: from
+    dark red to brass (minus 25 to 52 degrees; olive cloth lies above, grey cloth has no colour)."""
+    h = np.where(h > 180, h - 360, h)
+    return h, np.clip((h + 25) / 8, 0, 1) * np.clip((52 - h) / 7, 0, 1) * (s > 0.2)
+
+
+def tone_of(a, above):
+    """The colour of the bronze in a band of rows of a cut picture, counted up from its sole (above = from, to in
+    canvas pixels; None: in all of it): median hue, saturation and value, and the value of its lit parts (85th
+    percentile). None where there is too little of it."""
+    low = int(np.where((a[..., 3] > 60).sum(1) > 6)[0][-1])
+    part = a if above is None else a[max(low - above[0], 0):low - above[1]]
+    h, s, v = hues(part[part[..., 3] > 200][:, :3].reshape(-1, 1, 3))
+    h, weight = bronze(h, s)
+    use = (weight > 0.5) & (s > 0.25)
+    if use.sum() < 200:
+        return None
+    return float(np.median(h[use])), float(np.median(s[use])), float(np.median(v[use])), float(np.percentile(v[use], 85))
+
+
+def toned(painted, tone, above):
+    """Painted legs take the colour of the standing legs (tone, above: tone_of the standing picture). The painter gives
+    the same plates in one sheet as red brown bronze, in the next as brass and in the third as dark red, and flatter and
+    darker than on the standing picture (Schakalwache 24.12.2026: hue from minus 3 to 34 degrees where the standing
+    picture has 8 to 14, lit parts at 0.35 instead of 0.5): the legs would change colour from step to step and against
+    the standing picture. All that is bronze is drawn to the hue of the standing picture, its middle value to the middle
+    value there and its lit parts to the lit parts there; outlines and all other colours stay. Returns the picture and
+    what the legs measured before."""
+    a = np.asarray(painted.convert("RGBA")).copy()
+    own = tone_of(a, above)
+    if own is None:
+        return painted, None
+    h, s, v = hues(a[..., :3])
+    h, weight = bronze(h, s)
+    weight = weight * (a[..., 3] > 0)
+    turn = h + (tone[0] - h) * 0.9 * weight
+    full = s * (1 + (np.clip(tone[1] / own[1], 0.8, 1.25) - 1) * weight)
+    low, high = np.clip(tone[2] / own[2], 0.8, 1.45), np.clip(tone[3] / own[3], 0.8, 1.6)
+    there = Image.fromarray(((weight > 0) * 255).astype(np.uint8))     # how light it is round a pixel: one gain for a
+    around = np.asarray(Image.fromarray((v * (weight > 0) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), float)
+    around = around / np.maximum(np.asarray(there.filter(ImageFilter.GaussianBlur(5)), float), 1)     # whole patch, or fur turns grainy
+    gain = low + (high - low) * np.clip((around - own[2]) / max(own[3] - own[2], 0.02), 0, 1.5)
+    lit = v * (1 + (gain - 1) * weight * np.clip((v - 0.12) / 0.1, 0, 1))      # outlines stay dark
+    turned = np.stack([turn % 360 * 255 / 360, full * 255, lit * 255], -1).clip(0, 255).astype(np.uint8)
+    new = np.asarray(Image.fromarray(turned, "HSV").convert("RGB"))
+    a[..., :3] = np.where(weight[..., None] > 0, new, a[..., :3])      # untouched pixels keep their exact colour
+    return Image.fromarray(a, "RGBA"), own
+
+
 def painted_legs(w, out, view, n, top):
     """The painted legs of one step, only where the sketch has legs."""
     painted = cut_legs(out / f"{view}_{n}_beine.png")
-    painted = tuned(painted, top) if w["skin"] == "bone" else clothed(painted)
+    painted = tuned(painted, top) if w["skin"] == "bone" else clothed(painted) if w["skin"] == "iron" else painted
     near = draw_legs(w, view, n).getchannel("A").point(lambda v: 255 if v > 40 else 0)
+    if w["skin"] == "paint":
+        legs = shown_legs(painted, moved(swung(top, w, view, n), w, view, n), near)
+        if w.get("tone", {}).get(view):             # only the legs that stay: the body comes from the standing picture
+            tone, above = w["tone"][view]
+            legs, own = toned(legs, tone, above)
+            if own and (abs(own[0] - tone[0]) > 8 or own[3] < 0.75 * tone[3]):
+                print(f"{view} {n}: Beine gemalt mit Farbton {own[0]:.0f} Grad und Lichtern bei {own[3]:.2f}, "
+                      f"Standbild {tone[0]:.0f} Grad und {tone[3]:.2f}: angeglichen")
+        return legs
     feet = near.copy()
     feet.paste(0, (0, 0, CANVAS, GROUND - 130))                 # painted feet may be longer than the sketch
     near = ImageChops.lighter(near.filter(ImageFilter.MaxFilter(25)),
@@ -348,10 +444,15 @@ def together(figure, out, views):
         top = body(out, view)
         legs = [painted_legs(w, out, view, n, top) for n in range(STEPS)]
         soles = [sole(p) for p in legs]
+        mean = round(float(np.mean(soles)))
+        tuck = w["tuck"].get(view, 0)
+        if view not in w["tuck"] and view in w.get("ground", {}):   # no measure set by hand: the walk stands where the
+            tuck = mean - w["ground"][view]                         # standing picture stands, or the figure sinks and grows
+            print(f"{view}: gemalte Sohlen bei {mean}, Stand bei {w['ground'][view]}, Beine {tuck} hoch")
         for n, painted in enumerate(legs):
-            off = max(-LEVEL, min(LEVEL, round(float(np.mean(soles))) - soles[n]))
+            off = max(-LEVEL, min(LEVEL, mean - soles[n]))
             img = Image.new("RGBA", (CANVAS, CANVAS))
-            img.paste(painted, (0, off - w["tuck"].get(view, 0)))
+            img.paste(painted, (0, off - tuck))
             img.alpha_composite(moved(swung(top, w, view, n), w, view, n))
             img.save(out / f"walk_{view}_{n}.png")
     sheet(out, views, lambda v, n: out / f"walk_{v}_{n}.png", "bogen.jpg")

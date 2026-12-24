@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Schakalwache fertig und im Spiel
+Erste Wüstenfigur in allen Richtungen und Bewegungen (75 Bilder): Standbilder aus dem gewählten Bild, Laufbeine gemalt und in der Farbe an den Stand angeglichen, Ausholen aus dem zerlegten Standbild (Waffe in 12 von 12 Bildern richtig, vorher 0 von 6 und 2 von 8), Hieb gemalt, Treffer und Sterben gerechnet. Nutzer nach dem ersten Film: nur „Angriff mit Ausholen“ besser, nach dem zweiten: „Passt so“. Im Spiel der Krieger der goldenen Stadt, Späher und Wächter bleiben dort Skelette. Dazu der Wunsch des Nutzers „für die Zukunft etwas mehr Studio Ghibli“ (nichts Bestehendes überarbeiten, der Wurzelwächter bleibt). Godot-Tests 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs,static,effects` PASS; `visual-qa` einmal (Laufbeine anders als im Stand, in [[Bugs & Ideen]]). Lasttest und GameMaker-Suiten NOT RUN.
+Dateien: `tests/tools/bildki/wesen.py`, `tests/tools/bildki/laufen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/jackal_guard.*`, `FirstGame_ArtPack/gegner_2026-12/jackal_guard.*`, `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/glas_*.png` und `stadt_*.png`, `docs/Systeme/Bild-KI.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, `docs/_archive/LOG_2026.md`.
+
 ### 24.12.2026 · Claude · Kein Entwicklungsbranch mehr: alles auf `main`
 Nutzer: „keine Entwicklungsbranch mehr“. `main` (stand seit 18.10.2025) auf den Stand von `entwicklung` vorgespult, 591 Commits, kein Merge-Commit nötig; `entwicklung` auf GitHub und im Hauptordner entfernt, dort heißt der Branch jetzt `main`; der Arbeitsbranch `wueste` ist danach ebenfalls gelöscht (Nutzer, angeklickt). Regeln in `AGENTS.md` umgestellt. Godot-Tests auf diesem Stand 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS.
 Dateien: `AGENTS.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/_archive/LOG_2026.md`.
@@ -143,6 +147,3 @@ Oberes Ende der Levelfaktoren gedämpft (`godot/scripts/sim/sim.gd`, `horde.gd`)
 
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 3: Wächter in Bildschirmauflösung
 `tests/tools/godot/figures3d/guardian.py` (neu), `import_assets.py` (`model`), `godot/scripts/view/world_view.gd`, `main.gd` (`guard=1`), `godot/assets/figures/guardian_*`. Godot-Tests 1841 PASS. Behemoth und Hexen folgen.
-
-### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 2: Grabastronom und Maskenprozession in Bildschirmauflösung
-Figuren und Teile aus den 1254er Tafeln des Hofs in doppelter Größe geschnitten (`tests/tools/godot/import_assets.py`, `godot/scripts/view/boss_view.gd`, `godot/assets/figures/grave*`, `masks*`). Godot-Tests 1841 PASS. Behemoth, Hexen, Wachen folgen.

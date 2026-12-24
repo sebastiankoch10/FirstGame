@@ -17,8 +17,8 @@ const HORDE_FIGURES := {
 	"tempel": ["baboon", "baboon", "baboon"],
 	"schrein": ["baboon", "skeleton_scout", "skeleton_guard"],
 	"nebelgrat": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
-	"goldstadt": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],   # stand-ins until its own figures are painted
-	"glaswueste": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],  # the same
+	"goldstadt": ["jackal_guard", "skeleton_scout", "skeleton_guard"],       # the Schakalwache fights; scout and guard are stand-ins until painted
+	"glaswueste": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],  # stand-ins until its own figures are painted
 }
 ## The light of a world beside the night of the Versunkener Tempel (its coral lights and water carry that picture):
 ## ambient colour and energy, colour of the sky, fog colour and density, exposure, sun or moon (colour, energy, angles,
@@ -189,7 +189,7 @@ func setup(s: Sim) -> void:
 	var figures: Array = HORDE_FIGURES.get(sim.map.world, HORDE_FIGURES["schrein"])
 	horde_blade = []
 	for f in figures:
-		horde_blade.append(String(f).begins_with("skeleton"))
+		horde_blade.append(String(f).begins_with("skeleton") or String(f) == "jackal_guard")
 	for k in figures.size():
 		var b := FigureBatch.new()
 		b.setup(figures[k], KIND_CAP[k], FigureBatch.PAINTED, 0.5)
