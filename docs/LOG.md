@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Samurai, Arkanistin und Fuchs im neuen Figurenstandard (Godot)
+Alle 1720 Bilder mit der lokalen Bild-KI neu gemalt (gewählt jeweils A), vier Bilder je Blatt über die alten Haltungen; Bildzahlen, Größen und Zeiten wie vorher, keine Spielwerte geändert. Fuchs: helle Schwanzspitze auf jedem Bild, von hinten kein wechselnder Kragen mehr. Geändert: `godot/assets/figures/` (`samurai_1`, `samurai_2` statt `samurai`, `arcanist_*`, `fox_*`), `world_view.gd`, `ui.gd`, `import_assets.py`, `tests/tools/bildki/helden.py` (neu), `FirstGame_ArtPack/helden_2026-12/`.
+Godot-Tests 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` ohne FAIL (zwei Rückfragen zur Haarfarbe geprüft: Blinken nach einem Treffer); Lasttest und GameMaker-Suiten NOT RUN.
+
 ### 24.12.2026 · Claude · Drache schaut beim Geteilten Atem nach vorn (Godot)
 Von mehreren Feuerkegeln zugleich folgt sein Kopf dem, zu dem er schaut, statt dem ersten in der Liste (Bildfehler vom 23.12., aufgefallen beim Film aller Attacken; Schaden und Zeiten unverändert). Geändert: `boss_dragon.gd` (`breath`), `dragon_tests.gd`.
 Film aller 17 Attacken, jede zweimal: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_drache_attacken.mp4` (Zusatzangriffe und Skelette dafür ausgeblendet). Godot-Logik 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; GameMaker-Suiten und Lasttest NOT RUN.
@@ -139,10 +143,3 @@ Alles Leuchtende schwächer, Wald und Burg dunkler mit mehr Kontrast, Licht auf 
 ### 2026-12-22 · Codex · Zwei animierte Samurai für Claude Code
 - `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` mit `arcade/`, `diorama/`, `quelle/`, Tempelaufnahmen, `animation.html`, `index.html` und `README.md`. Je 24 Aktionen in acht Richtungen. [[Visuelles Leitbild & Animation]], [[Roadmap & Vertical Slice]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
 - Godot-Render, Import, Figurenlader und Abgleich mit der Vorschau PASS. Nach visueller Zweitprüfung Zopf bei der Rolle und Klingenrücken nachgearbeitet. Spielintegration und Spieltest NOT RUN.
-
-### 2026-12-22 · Codex · Samurai im Tempel vergleichen
-- `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` mit fünf Stilproben und heutiger Referenz in `index.html`. Godot-Aufnahmen von 100 bis 164 px und Browseransicht mit Trefferpunkten PASS. [[Visuelles Leitbild & Animation]] 4.6, [[DECISIONS]], [[HANDOFF]].
-
-### 2026-12-22 · Claude · K81: Symbole der Talente und der Ausrüstung neu
-- Stil „Leuchtlinien“: `tests/tools/godot/icons/motifs_items.py`, `build_icons.py`; `godot/assets/ui/tal_*`, `eqi_*` ersetzt, `eq_icons_*` entfernt; `gear_window.gd`, `gear_view.gd`, `buffs.gd`, `talent_window.gd` (Mindestgröße der großen Knoten); `import_assets.py` ohne diese Bilder; Tests in `ability_tests.gd`, `buff_tests.gd`.
-- Godot-Tests 1825 PASS, 0 FAIL; Import und Doku PASS; `visual-qa`: Größe im Netz FAIL, behoben und selbst geprüft, sonst PASS; GameMaker-Suiten NOT RUN.

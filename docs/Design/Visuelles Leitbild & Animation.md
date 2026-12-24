@@ -304,7 +304,7 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 
 **Entschieden (Nutzer 23.12.):**
 - Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.
-- Samurai und Laubpavian passen nicht und werden nach den neuen Gegnern neu gemalt. Die Samurai-Stilprobe (K84) ist beendet: beide Stile waren gerenderte 3D-Modelle. Arcade ist gelöscht, Diorama bleibt im ArtPack liegen und wird nicht eingesetzt.
+- Samurai und Laubpavian passen nicht und werden neu gemalt. Die Samurai-Stilprobe (K84) ist beendet: beide Stile waren gerenderte 3D-Modelle. Arcade ist gelöscht, Diorama bleibt im ArtPack liegen und wird nicht eingesetzt.
 
 **Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
 
@@ -318,7 +318,7 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 - **Abgelehnt:** die erste Runde von Fee, Amme, Maskenprozession, Glasheilige, Ise und Brande, König (zweite Gestalt), Gegner für Level 5 und 6. Genommen wurden Kämpfer in Rüstung, Tiere, Monster und bewaffnetes Spielzeug, abgelehnt steife Leute in Roben und Kleidern, Möbel und dünne, zerfranste Formen. Eine zweite Runde ist halb gemalt und ruht (Nutzer 24.12.: Schritt für Schritt, zuerst die Orte).
 
 **Offen:**
-- Die drei Skelette sind in 8 Richtungen und allen Bewegungen neu gemalt (alte Bilder als Haltung) und im Spiel; die Abnahme steht aus. Für ganz neue Figuren ohne alte Bilder fehlt noch der Weg zu den Haltungen.
+- Die drei Skelette sind in 8 Richtungen und allen Bewegungen neu gemalt (alte Bilder als Haltung) und im Spiel; die Abnahme steht aus. Samurai, Arkanistin und Fuchs sind seit 24.12. ebenso neu gemalt und im Spiel, Abnahme offen. Für ganz neue Figuren ohne alte Bilder fehlt noch der Weg zu den Haltungen.
 - Zwillingshexen, Wächter, Hydra und die gemalten Bosse: wann sie nach dem Standard neu gemalt werden. Der Sumpfbehemoth bleibt vorerst, wie er ist (Nutzer 23.12.).
 
 ## 5. Animationsqualität: Anforderungen (Soll)
