@@ -490,7 +490,10 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 **Entschieden:** Die Orte Sternwarte, Festsaal, Thronhof, Moor und Kinderstube sind verworfen und werden nicht ausgearbeitet: zu gewöhnlich, fast alles im Schloss. Gewünscht sind viel spektakulärere, kreative Orte. **Zuerst kommen Level, die dem Nutzer gefallen, danach wird die Geschichte angepasst** (ersetzt „Level richten sich nach der Geschichte“ vom 23.12.).
 
 1. **Weg der Reise:** Wald, Tempel, von dort kracht man hinunter in den Versunkenen Tempel, dann kommt man in der **Wüste** heraus.
-2. **Als Nächstes nur das Wüstenlevel:** sechs Vorschläge für den Ort liegen vor (`FirstGame_ArtPack/auswahl_2026-12/ort_wueste_A` bis `F.jpg`: Gerippe des Riesen, Schiffsfriedhof, umgedrehte Pyramide, Wüste aus Glas, Auge des Sandsturms, goldene Stadt im Abgrund). **Die Wahl des Nutzers fehlt;** danach Gegner, Boss und Grundriss als Vorschlag, dann der Bau.
+2. **Zwei Wüstenlevel (Nutzer 24.12.2026: „ich will D UND C und C soll eine mischung aus C und F sein“):**
+   - **Die Pyramide über der goldenen Stadt** (Orte C und F in einem, Weltschlüssel `goldstadt`): ein Riss in der Wüste, darin die goldene Stadt auf Inseln über der Tiefe, darüber hängt die umgedrehte Pyramide. Gewählt (Nutzer 24.12.): Gegner Schakalwache, Krokodilbrecher, Tempelskorpion, Goldener Stadtwächter; Bosse Die Sphinx, Der Falkenkönig, Der Schakalfürst. Tafeln: `FirstGame_ArtPack/auswahl_2026-12/wueste_stadt_*.jpg`. Gemalt in allen Richtungen und Bewegungen ist noch keine dieser Figuren.
+   - **Die Wüste aus Glas** (Ort D): Gewitternacht über schwarzem Glas, darunter Glut. Tafeln `wueste_glas_*.jpg` (neun Gegner, vier Bosse) liegen vor, **die Wahl des Nutzers fehlt.**
+   - Die sechs ersten Vorschläge für den Ort: `ort_wueste_A` bis `F.jpg`. Wo die beiden Level in der Kampagne liegen, ist offen (Nutzer).
 3. **Danach, noch nicht begonnen:** ein Level in einer Höhle oder der Hölle, eines über den Wolken.
 4. **Offen (Nutzer):** ob Burg Nebelgrat (heute Level 4, schon im Spiel) bleibt und an welcher Stelle.
 

@@ -4,7 +4,7 @@ extends Node3D
 ## 3 Versunkener Tempel, 4 Burg Nebelgrat, 5-9 the forest with their factors), world=wald|tempel|schrein|nebelgrat (the
 ## first level of that world), class=mage (the Arkanistin with her fox; without it the Samurai), demo (she
 ## plays by herself), nofx (no own effects), seed=N,
-## at=x,y (start, metres), goto=x,y,N (she is set there at step N, speed=1: pictures of what changed out of view), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
+## at=x,y (start, metres), goto=x,y,N (she is set there at step N, speed=1: pictures of what changed out of view), walk=x,y:x,y (films of a level: she walks through these points in turn, metres), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
 ## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings), protect (nothing hurts
 ## her, as F1 Schutz of the boss test),
 ## shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D frames_width=W,
@@ -101,6 +101,8 @@ var _pack_wait := 0               # pack_refill: steps until the next group
 var _rx_wait := 30               # rx=: steps until the next reaction
 var _rx_count := 0
 var _roll_side := 1.0             # roll_every: the side of the next roll
+var _walk: Array = []              # walk=: the points still ahead of her (units)
+var _walk_read := false
 
 func _ready() -> void:
 	opt = Ui.options()
@@ -417,6 +419,18 @@ func _input_state() -> Dictionary:
 		return {"answer": screens.tale.take_answer()}
 	if bot != null:
 		return bot.input(sim)
+	if opt.has("walk"):                    # films of a level: she walks through its points in turn
+		if not _walk_read:
+			_walk_read = true
+			for pt in String(opt["walk"]).split(":"):
+				var c := pt.split(",")
+				if c.size() == 2:
+					_walk.append(U.m_to_u(float(c[0]), float(c[1])))
+		while not _walk.is_empty() and U.pdist(sim.hero.x, sim.hero.y, _walk[0].x, _walk[0].y) < 20.0:
+			_walk.pop_front()
+		var wx := 0.0 if _walk.is_empty() else float(_walk[0].x) - sim.hero.x
+		var wy := 0.0 if _walk.is_empty() else float(_walk[0].y) - sim.hero.y
+		return {"mx": wx, "my": wy, "dodge": false, "jump": false, "choose": -1, "reroll": false, "confirm": false, "link": false}
 	if opt.has("roll_every"):              # films of the Schritt: she rolls in place, to and fro
 		var every := maxi(10, int(opt["roll_every"]))
 		if steps % every == every - 1:

@@ -1,0 +1,39 @@
+{
+  "name": "leuchter_kopf",
+  "masse_m": [
+    1.9,
+    1.8951,
+    2.75
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 328,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/putz/putz_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "gold",
+    "putz"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        0.0,
+        2.7
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Kronleuchter, der auf seiner steifen Kette nach oben steht (in der Pyramide ist die Decke der Boden), 2,8 m."
+}

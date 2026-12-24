@@ -1,0 +1,48 @@
+{
+  "name": "haus_klein",
+  "masse_m": [
+    4.2,
+    3.78,
+    3.7824
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 342,
+  "texturen": [
+    "materialien/dach/dach_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/keramik/keramik_farbe.png",
+    "materialien/putz/putz_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "dach",
+    "fenster",
+    "gold",
+    "holz_dunkel",
+    "keramik",
+    "putz",
+    "sandstein_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -2.5,
+        1.9
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Kleines Haus der goldenen Stadt, 4 x 3,6 m, 3,4 m hoch, Tür und Fenster nach Süden (-Y)."
+}

@@ -51,6 +51,11 @@ const TEXTS := {
 		"stir": "Etwas regt sich vor dem Bergfried ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Das Tor des Bergfrieds bebt ...",
 		"boss": "Der Waechter von Nebelgrat erwacht.", "done": "Burg Nebelgrat ist bezwungen.", "title": "NEBELGRAT BEZWUNGEN",
 		"place": "Oberer Hof", "gate": "tor"},
+	"goldstadt": {"begin": "Ein Sandsturm zieht auf! In die Pyramide ueber die ", "mist": "Im Sandsturm! Zurueck auf den Weg zur Pyramide.",
+		"closing": "Der Sandsturm schliesst die Stadt in ", "goal": "zur Pyramide", "closed": "Die Stadt liegt im Sandsturm", "wake": "Die Pyramide erwacht in ",
+		"stir": "Etwas regt sich in der Pyramide ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Das Sonnentor bebt ...",
+		"boss": "Der Waechter der goldenen Stadt erwacht.", "done": "Die goldene Stadt ist bezwungen.", "title": "GOLDENE STADT BEZWUNGEN",
+		"place": "Pyramide", "gate": "bruecke"},
 }
 
 var world := "schrein"

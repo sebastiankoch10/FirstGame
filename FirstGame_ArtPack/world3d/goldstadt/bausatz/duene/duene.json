@@ -1,0 +1,26 @@
+{
+  "name": "duene",
+  "masse_m": [
+    6.4672,
+    4.4,
+    0.5341
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 80,
+  "texturen": [
+    "materialien/boden_sand/boden_sand_farbe.png"
+  ],
+  "materialien": [
+    "boden_sand"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flache Sandverwehung, 6,8 x 4,4 m; begehbar."
+}

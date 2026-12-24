@@ -1,0 +1,47 @@
+{
+  "name": "fundort_schrein",
+  "masse_m": [
+    5.0,
+    1.42,
+    3.0595
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 428,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "gold",
+    "sandstein_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        -2.0,
+        2.2,
+        1.0595
+      ]
+    },
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        2.0,
+        2.2,
+        1.0595
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Schrein: goldener Schakalwächter auf einem Sockel im Norden, zwei Feuerbecken; die Mitte frei."
+}

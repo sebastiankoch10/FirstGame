@@ -1,0 +1,40 @@
+{
+  "name": "block_7m",
+  "masse_m": [
+    7.0532,
+    7.02,
+    5.1569
+  ],
+  "tiefster_punkt_m": -5.1769,
+  "dreiecke": 172,
+  "texturen": [
+    "materialien/sandstein_fels/sandstein_fels_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "sandstein_fels",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -4.1,
+        -1.2
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Körper eines schwebenden Blocks, 7 x 7 m, hängt von 0 bis -4.0 m unter dem Boden; die Oberseite ist der Boden des Levels."
+}

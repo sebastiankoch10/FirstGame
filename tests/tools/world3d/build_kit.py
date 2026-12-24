@@ -92,8 +92,15 @@ KITS = {
                                         ('bodenkarte.png', 'B', 'materialien/boden_fliesen/boden_fliesen_farbe.png'),
                                         ('bodenkarte_2.png', 'R', 'materialien/boden_grasnarbe/boden_grasnarbe_farbe.png')]}},
 }
-# worlds whose kit is prepared but not in the game yet: --dry reads them like KITS (none since the forest joined, 06.12.)
-PENDING: dict[str, dict] = {}
+# worlds whose kit is prepared but not in the GameMaker game: --dry reads them like KITS; the Godot import reads their ground
+PENDING: dict[str, dict] = {
+    # the desert level of the Godot version (24.12.2026, GameMaker does not get it): paving of the city, over it the sand
+    # of the rim, the great slabs of bridges and ways, the starry ceiling that is the floor inside the pyramid
+    'goldstadt': {'ground': {'base': 'materialien/boden_pflaster/boden_pflaster_farbe.png',
+                             'layers': [('bodenkarte.png', 'R', 'materialien/boden_sand/boden_sand_farbe.png'),
+                                        ('bodenkarte.png', 'G', 'materialien/boden_block/boden_block_farbe.png'),
+                                        ('bodenkarte.png', 'B', 'materialien/boden_decke/boden_decke_farbe.png')]}},
+}
 M, MID, SIZE = 48.0, 2048.0, 4096
 WING_OPEN = 95.0
 OCCLUDER = ('struktur', 'tor', 'torfluegel', 'anbau', 'occluder', 'stamm', 'beweglich', 'insel')   # roles that can hide a figure (insel: statues, pillars, bowls)

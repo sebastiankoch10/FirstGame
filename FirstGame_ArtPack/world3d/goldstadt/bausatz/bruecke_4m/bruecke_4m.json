@@ -1,0 +1,28 @@
+{
+  "name": "bruecke_4m",
+  "masse_m": [
+    4.4,
+    4.0,
+    1.98
+  ],
+  "tiefster_punkt_m": -2.0,
+  "dreiecke": 46,
+  "texturen": [
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "sandstein_mauer",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Körper einer Brücke, 4 m lang (entlang Y), 4,4 m breit: Platte und Bogen unter dem Boden."
+}

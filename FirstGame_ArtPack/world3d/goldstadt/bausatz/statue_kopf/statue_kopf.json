@@ -1,0 +1,28 @@
+{
+  "name": "statue_kopf",
+  "masse_m": [
+    1.6,
+    1.6,
+    4.0
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 276,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Goldene Falkenstatue, die mit dem Kopf nach unten auf ihrer Krone steht, der Sockel oben; 4,3 m."
+}

@@ -1,0 +1,28 @@
+{
+  "name": "bruestung_4m",
+  "masse_m": [
+    4.0,
+    0.72,
+    0.84
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 24,
+  "texturen": [
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "sandstein_mauer",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Niedrige Mauer am Rand eines Platzes, 4 m lang (entlang X), 0,85 m hoch."
+}

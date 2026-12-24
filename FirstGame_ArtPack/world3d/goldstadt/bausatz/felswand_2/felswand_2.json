@@ -1,0 +1,28 @@
+{
+  "name": "felswand_2",
+  "masse_m": [
+    10.8999,
+    4.6517,
+    8.6916
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 152,
+  "texturen": [
+    "materialien/boden_sand/boden_sand_farbe.png",
+    "materialien/sandstein_fels/sandstein_fels_farbe.png"
+  ],
+  "materialien": [
+    "boden_sand",
+    "sandstein_fels"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fels am Rand der Wüste, 8 m breit (entlang X), 4 bis 8 m hoch, Sand am Fuß; Schauseite -Y."
+}

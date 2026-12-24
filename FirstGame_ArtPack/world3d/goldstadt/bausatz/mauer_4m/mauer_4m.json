@@ -1,0 +1,33 @@
+{
+  "name": "mauer_4m",
+  "masse_m": [
+    4.0,
+    0.92,
+    3.4
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 38,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_mauer",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Mauer der Halle und der Arenen: Sandstein mit goldener Krone und einem Zeichen nach Süden, 4 m lang (entlang X), 3,4 m hoch."
+}

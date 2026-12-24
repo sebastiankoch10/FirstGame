@@ -1,0 +1,30 @@
+{
+  "name": "marktstand",
+  "masse_m": [
+    3.486,
+    2.2,
+    2.2
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 366,
+  "texturen": [
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/keramik/keramik_farbe.png",
+    "materialien/tuch_rot/tuch_rot_farbe.png"
+  ],
+  "materialien": [
+    "holz_dunkel",
+    "keramik",
+    "tuch_rot"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Marktstand mit rotem Tuch, 3 x 2,2 m."
+}

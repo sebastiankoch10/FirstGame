@@ -1,0 +1,26 @@
+{
+  "name": "bodenriss",
+  "masse_m": [
+    2.6,
+    2.6,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_riss/decal_riss_farbe.png"
+  ],
+  "materialien": [
+    "decal_riss"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Risse im Pflaster, 2,6 m (Decal)."
+}

@@ -40,6 +40,13 @@ const WORLDS := {
 		{"kind": "dust", "n": 75, "size": 1.0, "vx": 5.0, "vy": 3.0, "sway": 12.0, "alpha": 0.95, "col": Color(1.0, 0.91, 0.66), "fly": false},
 		{"kind": "pollen", "n": 30, "size": 1.6, "vx": 3.0, "vy": -4.0, "sway": 16.0, "alpha": 0.9, "col": Color(1.0, 0.82, 0.45), "fly": false},
 	],
+	# the golden city: sand drifts on the evening wind, a few turquoise sparks of its signs rise
+	"goldstadt": [
+		{"kind": "dust", "n": 90, "size": 1.0, "vx": 16.0, "vy": 4.0, "sway": 10.0, "alpha": 0.9, "col": Color(1.0, 0.86, 0.56), "fly": false},
+		{"kind": "pollen", "n": 30, "size": 1.6, "vx": 10.0, "vy": -3.0, "sway": 14.0, "alpha": 0.85, "col": Color(1.0, 0.78, 0.42), "fly": false},
+		{"kind": "firefly", "n": 10, "size": 1.6, "vx": 0.0, "vy": -6.0, "sway": 18.0, "alpha": 0.9, "col": Color(0.6, 1.0, 0.93),
+			"body": Color(0.25, 0.84, 0.77), "fly": true},
+	],
 }
 var groups: Array = GROUPS          # set before the first fill (AtmosView.setup)
 

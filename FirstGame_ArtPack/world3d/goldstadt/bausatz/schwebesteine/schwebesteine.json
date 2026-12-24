@@ -1,0 +1,26 @@
+{
+  "name": "schwebesteine",
+  "masse_m": [
+    3.3141,
+    2.9015,
+    1.9947
+  ],
+  "tiefster_punkt_m": -2.6236,
+  "dreiecke": 540,
+  "texturen": [
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fünf kleine schwebende Steine unter und neben einem Weg (0,5 bis 2,6 m unter dem Boden)."
+}

@@ -1,0 +1,30 @@
+{
+  "name": "treppe_kopf",
+  "masse_m": [
+    2.5,
+    4.4,
+    3.75
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 132,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_mauer",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Treppe, die verkehrt herum hängt: Stufen nach unten, sie führt ins Nichts; 2,5 x 4,4 m, 3,75 m."
+}

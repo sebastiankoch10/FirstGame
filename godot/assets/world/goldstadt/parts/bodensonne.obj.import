@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://t38lyb04ryai"
+path="res://.godot/imported/bodensonne.obj-33199ddfd7224d2406694e391b5e64db.mesh"
+
+[deps]
+
+files=["res://.godot/imported/bodensonne.obj-33199ddfd7224d2406694e391b5e64db.mesh"]
+
+source_file="res://assets/world/goldstadt/parts/bodensonne.obj"
+dest_files=["res://.godot/imported/bodensonne.obj-33199ddfd7224d2406694e391b5e64db.mesh", "res://.godot/imported/bodensonne.obj-33199ddfd7224d2406694e391b5e64db.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

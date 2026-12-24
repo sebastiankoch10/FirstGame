@@ -1,0 +1,38 @@
+{
+  "name": "torplatte",
+  "masse_m": [
+    5.6,
+    0.72,
+    4.6
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 110,
+  "texturen": [
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -1.0,
+        2.4
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Steinplatte mit großem Zeichen, die ein Tor verschließt, 5,6 x 4,6 m."
+}

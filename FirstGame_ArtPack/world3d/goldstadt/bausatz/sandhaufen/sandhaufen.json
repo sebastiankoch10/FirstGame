@@ -1,0 +1,30 @@
+{
+  "name": "sandhaufen",
+  "masse_m": [
+    4.5651,
+    3.4,
+    0.9737
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 316,
+  "texturen": [
+    "materialien/boden_sand/boden_sand_farbe.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/keramik/keramik_farbe.png"
+  ],
+  "materialien": [
+    "boden_sand",
+    "gold",
+    "keramik"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Sandverwehung mit halb begrabenen Krügen und einer goldenen Kiste, 4,8 x 3,4 m; begehbar."
+}

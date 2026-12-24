@@ -1,0 +1,33 @@
+{
+  "name": "stadtwand_2",
+  "masse_m": [
+    11.32,
+    4.7661,
+    31.4384
+  ],
+  "tiefster_punkt_m": -31.4584,
+  "dreiecke": 100,
+  "texturen": [
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/sandstein_fels/sandstein_fels_farbe.png",
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "fenster",
+    "sandstein_fels",
+    "sandstein_mauer",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Wand unter einem Platz der Stadt: Mauer bis -8 m mit Fenstern, darunter Fels bis etwa -30 m; 8 m breit, Schauseite -Y."
+}

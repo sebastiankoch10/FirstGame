@@ -1,0 +1,1941 @@
+{
+ "version": 1,
+ "level": "goldstadt",
+ "titel": "Die Pyramide ueber der goldenen Stadt",
+ "einheit": "m",
+ "welteinheiten_je_m": 48,
+ "achsen": "x Ost, y Nord, z oben; Ursprung Levelmitte; im Spiel gx = 2048 + x * 48, gy = 2048 - y * 48",
+ "groesse": [
+  85.333,
+  85.333
+ ],
+ "begehbar": {
+  "rechteck": [
+   -39.0,
+   -39.0,
+   39.0,
+   39.0
+  ]
+ },
+ "wasser": {
+  "tiefe": 0.0,
+  "flaeche": "keine: die Wueste ist trocken; was fliesst, ist Sand"
+ },
+ "elemente": [
+  {
+   "id": "rand_nord",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 6.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Fels und Duenen der Wueste, darf hoch sein"
+  },
+  {
+   "id": "rand_sued",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    -40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 1.0,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Duenen und gestuerzte Saeulen, niedrig halten: liegt zwischen Kamera und Spieler"
+  },
+  {
+   "id": "rand_west",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    -40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 5.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "rand_ost",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 5.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "abgrund_1",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -30.0,
+    -24.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_2",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -31.5,
+    -18.0
+   ],
+   "masse": [
+    3.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_3",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -31.5,
+    -3.0
+   ],
+   "masse": [
+    3.0,
+    12.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_4",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -30.0,
+    6.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_5",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -27.0,
+    13.5
+   ],
+   "masse": [
+    12.0,
+    9.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_6",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -27.0,
+    28.5
+   ],
+   "masse": [
+    12.0,
+    9.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_7",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -13.5,
+    0.0
+   ],
+   "masse": [
+    21.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_8",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -12.0,
+    -24.0
+   ],
+   "masse": [
+    18.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_9",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -18.0,
+    -18.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_10",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    -18.0,
+    -6.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_11",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    12.0,
+    -24.0
+   ],
+   "masse": [
+    18.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_12",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    13.5,
+    0.0
+   ],
+   "masse": [
+    21.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_13",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    18.0,
+    -18.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_14",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    18.0,
+    -6.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_15",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    27.0,
+    13.5
+   ],
+   "masse": [
+    12.0,
+    9.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_16",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    27.0,
+    28.5
+   ],
+   "masse": [
+    12.0,
+    9.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_17",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    30.0,
+    -24.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_18",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    30.0,
+    6.0
+   ],
+   "masse": [
+    6.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_19",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    31.5,
+    -18.0
+   ],
+   "masse": [
+    3.0,
+    6.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "abgrund_20",
+   "art": "abgrund",
+   "form": "box",
+   "mitte": [
+    31.5,
+    -3.0
+   ],
+   "masse": [
+    3.0,
+    12.0
+   ],
+   "hoehe": 0.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Die Tiefe: kein Boden, man sieht auf die Stadt weit unten"
+  },
+  {
+   "id": "boss_sued_w",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -9.0,
+    9.0
+   ],
+   "masse": [
+    12.0,
+    1.0
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Schwelle bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_sued_o",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    9.0,
+    9.0
+   ],
+   "masse": [
+    12.0,
+    1.0
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Schwelle bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_west_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -15.0,
+    13.5
+   ],
+   "masse": [
+    1.0,
+    9.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_west_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -15.0,
+    28.5
+   ],
+   "masse": [
+    1.0,
+    9.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_aussen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -15.0,
+    33.0
+   ],
+   "masse": [
+    0.0,
+    1.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_innen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -7.5,
+    33.0
+   ],
+   "masse": [
+    3.0,
+    1.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    15.0,
+    13.5
+   ],
+   "masse": [
+    1.0,
+    9.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    15.0,
+    28.5
+   ],
+   "masse": [
+    1.0,
+    9.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_aussen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    15.0,
+    33.0
+   ],
+   "masse": [
+    0.0,
+    1.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_innen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    7.5,
+    33.0
+   ],
+   "masse": [
+    3.0,
+    1.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_schaustueck",
+   "art": "torbau",
+   "form": "box",
+   "mitte": [
+    0.0,
+    35.75
+   ],
+   "masse": [
+    12.0,
+    6.5
+   ],
+   "hoehe": 9.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Das grosse Sonnentor: zwei Pfeiler mit Zeichen, die goldene Scheibe darueber, verschlossen"
+  },
+  {
+   "id": "halle_leuchter_sw",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -8.0,
+    13.5
+   ],
+   "radius": 0.5,
+   "hoehe": 2.8,
+   "blockiert": true,
+   "hinweis": "Kronleuchter, steht nach oben (licht_feuer)"
+  },
+  {
+   "id": "halle_leuchter_nw",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -8.0,
+    28.5
+   ],
+   "radius": 0.5,
+   "hoehe": 2.8,
+   "blockiert": true,
+   "hinweis": "Kronleuchter, steht nach oben (licht_feuer)"
+  },
+  {
+   "id": "halle_saeule_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -13.6,
+    15.0
+   ],
+   "radius": 0.7,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Saeule, die auf ihrem Kapitell steht"
+  },
+  {
+   "id": "halle_treppe_w",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -6.2,
+    30.4
+   ],
+   "masse": [
+    2.6,
+    4.2
+   ],
+   "hoehe": 3.7,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Treppe, die verkehrt herum haengt"
+  },
+  {
+   "id": "sockel_feuer_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -4.4,
+    7.4
+   ],
+   "radius": 0.6,
+   "hoehe": 1.3,
+   "blockiert": true,
+   "hinweis": "Feuerbecken vor dem Suedtor (licht_feuer)"
+  },
+  {
+   "id": "sockel_obelisk_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -18.0,
+    6.0
+   ],
+   "radius": 0.9,
+   "hoehe": 7.0,
+   "blockiert": true,
+   "hinweis": "Obelisk an der Ecke des Sockels"
+  },
+  {
+   "id": "halle_leuchter_so",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    8.0,
+    13.5
+   ],
+   "radius": 0.5,
+   "hoehe": 2.8,
+   "blockiert": true,
+   "hinweis": "Kronleuchter, steht nach oben (licht_feuer)"
+  },
+  {
+   "id": "halle_leuchter_no",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    8.0,
+    28.5
+   ],
+   "radius": 0.5,
+   "hoehe": 2.8,
+   "blockiert": true,
+   "hinweis": "Kronleuchter, steht nach oben (licht_feuer)"
+  },
+  {
+   "id": "halle_saeule_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    13.6,
+    15.0
+   ],
+   "radius": 0.7,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Saeule, die auf ihrem Kapitell steht"
+  },
+  {
+   "id": "halle_treppe_o",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    6.2,
+    30.4
+   ],
+   "masse": [
+    2.6,
+    4.2
+   ],
+   "hoehe": 3.7,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Treppe, die verkehrt herum haengt"
+  },
+  {
+   "id": "sockel_feuer_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    4.4,
+    7.4
+   ],
+   "radius": 0.6,
+   "hoehe": 1.3,
+   "blockiert": true,
+   "hinweis": "Feuerbecken vor dem Suedtor (licht_feuer)"
+  },
+  {
+   "id": "sockel_obelisk_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    18.0,
+    6.0
+   ],
+   "radius": 0.9,
+   "hoehe": 7.0,
+   "blockiert": true,
+   "hinweis": "Obelisk an der Ecke des Sockels"
+  },
+  {
+   "id": "halle_statue",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    0.0,
+    31.4
+   ],
+   "radius": 0.8,
+   "hoehe": 4.3,
+   "blockiert": true,
+   "hinweis": "Falkenstatue, die auf dem Kopf steht"
+  },
+  {
+   "id": "platz_haus_w",
+   "art": "haus",
+   "form": "box",
+   "mitte": [
+    -11.0,
+    -5.6
+   ],
+   "masse": [
+    6.4,
+    4.0
+   ],
+   "hoehe": 3.8,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "platz_haus_o",
+   "art": "haus",
+   "form": "box",
+   "mitte": [
+    11.5,
+    -6.0
+   ],
+   "masse": [
+    5.0,
+    5.0
+   ],
+   "hoehe": 5.8,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "platz_saeule_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -6.0,
+    -18.5
+   ],
+   "radius": 0.8,
+   "hoehe": 5.6,
+   "blockiert": true
+  },
+  {
+   "id": "platz_saeule_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    6.0,
+    -18.5
+   ],
+   "radius": 0.8,
+   "hoehe": 2.9,
+   "blockiert": true
+  },
+  {
+   "id": "platz_kopf",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -10.5,
+    -15.5
+   ],
+   "radius": 1.6,
+   "hoehe": 2.9,
+   "blockiert": true,
+   "hinweis": "Abgebrochener Kopf einer Kolossalstatue"
+  },
+  {
+   "id": "platz_laterne_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -4.2,
+    -4.4
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true
+  },
+  {
+   "id": "platz_laterne_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    4.2,
+    -4.4
+   ],
+   "radius": 0.35,
+   "hoehe": 3.1,
+   "blockiert": true
+  },
+  {
+   "id": "platz_feuer_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -13.6,
+    -12.0
+   ],
+   "radius": 0.6,
+   "hoehe": 1.3,
+   "blockiert": true
+  },
+  {
+   "id": "platz_feuer_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    13.6,
+    -12.0
+   ],
+   "radius": 0.6,
+   "hoehe": 1.3,
+   "blockiert": true
+  },
+  {
+   "id": "basar_stand_1",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -27.6,
+    -6.0
+   ],
+   "masse": [
+    3.0,
+    2.2
+   ],
+   "hoehe": 2.2,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "basar_stand_2",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -23.4,
+    -18.6
+   ],
+   "masse": [
+    3.0,
+    2.2
+   ],
+   "hoehe": 2.2,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "basar_kruege",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -28.6,
+    -19.0
+   ],
+   "radius": 0.9,
+   "hoehe": 0.9,
+   "blockiert": true
+  },
+  {
+   "id": "basar_haus",
+   "art": "haus",
+   "form": "box",
+   "mitte": [
+    -23.6,
+    -5.2
+   ],
+   "masse": [
+    4.0,
+    3.6
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "hof_schakal_w",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    22.8,
+    -5.0
+   ],
+   "masse": [
+    2.2,
+    3.0
+   ],
+   "hoehe": 4.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "hof_schakal_o",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    28.4,
+    -5.0
+   ],
+   "masse": [
+    2.2,
+    3.0
+   ],
+   "hoehe": 4.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "hof_obelisk",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    25.5,
+    -18.4
+   ],
+   "radius": 0.9,
+   "hoehe": 7.0,
+   "blockiert": true
+  },
+  {
+   "id": "hof_saeule",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    25.0,
+    -14.4
+   ],
+   "masse": [
+    6.0,
+    1.6
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "rand_saeule_w",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -17.0,
+    -31.0
+   ],
+   "masse": [
+    6.0,
+    1.6
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "rand_saeule_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    15.0,
+    -30.0
+   ],
+   "radius": 0.8,
+   "hoehe": 2.9,
+   "blockiert": true
+  },
+  {
+   "id": "rand_kopf",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    31.0,
+    -31.5
+   ],
+   "radius": 1.6,
+   "hoehe": 2.9,
+   "blockiert": true
+  },
+  {
+   "id": "rand_obelisk_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -36.0,
+    4.0
+   ],
+   "radius": 0.9,
+   "hoehe": 7.0,
+   "blockiert": true
+  },
+  {
+   "id": "rand_obelisk_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    36.0,
+    4.0
+   ],
+   "radius": 0.9,
+   "hoehe": 7.0,
+   "blockiert": true
+  }
+ ],
+ "tore": [
+  {
+   "id": "tor_s",
+   "mitte": [
+    0,
+    9.0
+   ],
+   "breite": 6.0,
+   "richtung": "S"
+  },
+  {
+   "id": "tor_w",
+   "mitte": [
+    -15.0,
+    21.0
+   ],
+   "breite": 6.0,
+   "richtung": "W"
+  },
+  {
+   "id": "tor_o",
+   "mitte": [
+    15.0,
+    21.0
+   ],
+   "breite": 6.0,
+   "richtung": "O"
+  },
+  {
+   "id": "tor_nw",
+   "mitte": [
+    -12,
+    33.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  },
+  {
+   "id": "tor_no",
+   "mitte": [
+    12,
+    33.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  }
+ ],
+ "bossarena": {
+  "rechteck": [
+   -14.5,
+   9.5,
+   14.5,
+   32.5
+  ],
+  "boss": [
+   0.0,
+   22.0
+  ],
+  "miniboss": [
+   0.0,
+   16.0
+  ],
+  "bodenhoehe": 0.0,
+  "hinweis": "In der Pyramide steht alles kopf: der Boden ist die blaue Decke mit goldenen Sternen, Leuchter stehen nach oben, Treppen haengen verkehrt",
+  "verschluss": "Steinplatte mit Zeichen in jedem Zugang, der geschlossen bleibt (im Sueden eine Schwelle mit goldenen Dornen)"
+ },
+ "spawnzonen": [
+  {
+   "id": "spawn_s",
+   "rechteck": [
+    -12,
+    -38,
+    12,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_sw",
+   "rechteck": [
+    -36,
+    -38,
+    -26,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_so",
+   "rechteck": [
+    26,
+    -38,
+    36,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_w",
+   "rechteck": [
+    -38,
+    -12,
+    -34.5,
+    0
+   ]
+  },
+  {
+   "id": "spawn_o",
+   "rechteck": [
+    34.5,
+    -12,
+    38,
+    0
+   ]
+  },
+  {
+   "id": "spawn_nw",
+   "rechteck": [
+    -38,
+    34.5,
+    -26,
+    38
+   ]
+  },
+  {
+   "id": "spawn_no",
+   "rechteck": [
+    26,
+    34.5,
+    38,
+    38
+   ]
+  },
+  {
+   "id": "spawn_wn",
+   "rechteck": [
+    -38,
+    26,
+    -34.5,
+    32
+   ]
+  },
+  {
+   "id": "spawn_on",
+   "rechteck": [
+    34.5,
+    26,
+    38,
+    32
+   ]
+  }
+ ],
+ "start": [
+  0.0,
+  -33.0
+ ],
+ "regeln": [
+  "Was den Weg versperrt, steht nur dort, wo ein Element mit blockiert=true liegt; jede Ausstattungsgruppe hat ihr Element gleicher id.",
+  "Die Tiefe (abgrund_*) versperrt den Weg und hat keinen Boden; Geschosse fliegen darueber.",
+  "Haeuser stehen nur noerdlich eines Platzes; was suedlich der Heldin steht, bleibt unter 1,2 m.",
+  "Elemente mit niedrig=true liegen zwischen Kamera und Spieler und bleiben niedrig oder offen.",
+  "Die Zugaenge der Pyramide sind 6 m breit; ihre Achsen (4 m) bleiben frei.",
+  "Zufall je Lauf (Nutzer 06.12.2026): Ab Minute 25 oeffnet das Spiel einen der Zugaenge des Bossplatzes und verschliesst die anderen. Jeder Zugang braucht deshalb ein eigenes Teil, das ihn verschliesst (Feld verschluss)."
+ ],
+ "welt": "goldstadt",
+ "plaetze": [
+  {
+   "id": "platz_rand",
+   "name": "Der aufgerissene Rand",
+   "mitte": [
+    0.0,
+    -33.0
+   ],
+   "radius": 4.0,
+   "hinweis": "Start: Duenen, gestuerzte Saeulen, der Sand faellt in die Tiefe"
+  },
+  {
+   "id": "platz_sonne",
+   "name": "Platz der Sonne",
+   "mitte": [
+    0.0,
+    -12.0
+   ],
+   "radius": 9.0,
+   "hinweis": "Darueber haengt die Spitze der Pyramide; goldene Sonne im Pflaster"
+  },
+  {
+   "id": "platz_basar",
+   "name": "Basar",
+   "mitte": [
+    -25.5,
+    -12.0
+   ],
+   "radius": 4.0,
+   "hinweis": "Marktstaende, Kruege"
+  },
+  {
+   "id": "platz_statuen",
+   "name": "Statuenhof",
+   "mitte": [
+    25.5,
+    -12.0
+   ],
+   "radius": 4.0,
+   "hinweis": "Schakalstatuen, Obelisk"
+  },
+  {
+   "id": "platz_bloecke_w",
+   "name": "Schwebende Bloecke",
+   "mitte": [
+    -25.5,
+    3.0
+   ],
+   "radius": 3.0,
+   "hinweis": "Bloecke mit leuchtenden Zeichen, darunter die Tiefe"
+  },
+  {
+   "id": "platz_bloecke_o",
+   "name": "Schwebende Bloecke",
+   "mitte": [
+    25.5,
+    3.0
+   ],
+   "radius": 3.0,
+   "hinweis": "Bloecke mit leuchtenden Zeichen, darunter die Tiefe"
+  },
+  {
+   "id": "platz_sockel",
+   "name": "Sockel der Pyramide",
+   "mitte": [
+    0.0,
+    6.0
+   ],
+   "radius": 3.0,
+   "hinweis": "Feuerbecken vor dem Suedtor"
+  },
+  {
+   "id": "platz_pyramide",
+   "name": "In der Pyramide",
+   "mitte": [
+    0.0,
+    21.0
+   ],
+   "radius": 11.0,
+   "hinweis": "Bossplatz: die Welt steht kopf"
+  }
+ ],
+ "wege": [
+  {
+   "id": "sonnenweg",
+   "breite": 5.0,
+   "punkte": [
+    [
+     0,
+     -39
+    ],
+    [
+     0,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "stadtweg",
+   "breite": 4.0,
+   "punkte": [
+    [
+     -33,
+     -12
+    ],
+    [
+     33,
+     -12
+    ]
+   ]
+  },
+  {
+   "id": "westbruecke",
+   "breite": 4.0,
+   "punkte": [
+    [
+     -36,
+     21
+    ],
+    [
+     -15,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "ostbruecke",
+   "breite": 4.0,
+   "punkte": [
+    [
+     36,
+     21
+    ],
+    [
+     15,
+     21
+    ]
+   ]
+  }
+ ],
+ "wasserflaechen": [],
+ "ausstattung": [
+  {
+   "id": "halle_leuchter_sw",
+   "teil": "leuchter_kopf",
+   "mitte": [
+    -8.0,
+    13.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_leuchter_nw",
+   "teil": "leuchter_kopf",
+   "mitte": [
+    -8.0,
+    28.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_saeule_w",
+   "teil": "saeule_kopf",
+   "mitte": [
+    -13.6,
+    15.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_treppe_w",
+   "teil": "treppe_kopf",
+   "mitte": [
+    -6.2,
+    30.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sockel_feuer_w",
+   "teil": "feuerbecken",
+   "mitte": [
+    -4.4,
+    7.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sockel_obelisk_w",
+   "teil": "obelisk",
+   "mitte": [
+    -18.0,
+    6.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_leuchter_so",
+   "teil": "leuchter_kopf",
+   "mitte": [
+    8.0,
+    13.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_leuchter_no",
+   "teil": "leuchter_kopf",
+   "mitte": [
+    8.0,
+    28.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_saeule_o",
+   "teil": "saeule_kopf",
+   "mitte": [
+    13.6,
+    15.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_treppe_o",
+   "teil": "treppe_kopf",
+   "mitte": [
+    6.2,
+    30.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sockel_feuer_o",
+   "teil": "feuerbecken",
+   "mitte": [
+    4.4,
+    7.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "sockel_obelisk_o",
+   "teil": "obelisk",
+   "mitte": [
+    18.0,
+    6.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "halle_statue",
+   "teil": "statue_kopf",
+   "mitte": [
+    0.0,
+    31.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_haus_w",
+   "teil": "haus_breit",
+   "mitte": [
+    -11.0,
+    -5.6
+   ],
+   "drehung": 0,
+   "rolle": "ueberhang"
+  },
+  {
+   "id": "platz_haus_o",
+   "teil": "haus_kuppel",
+   "mitte": [
+    11.5,
+    -6.0
+   ],
+   "drehung": 0,
+   "rolle": "ueberhang"
+  },
+  {
+   "id": "platz_saeule_w",
+   "teil": "saeule",
+   "mitte": [
+    -6.0,
+    -18.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_saeule_o",
+   "teil": "saeule_bruch",
+   "mitte": [
+    6.0,
+    -18.5
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_kopf",
+   "teil": "statuenkopf",
+   "mitte": [
+    -10.5,
+    -15.5
+   ],
+   "drehung": 20,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_laterne_w",
+   "teil": "stadtlaterne",
+   "mitte": [
+    -4.2,
+    -4.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_laterne_o",
+   "teil": "stadtlaterne",
+   "mitte": [
+    4.2,
+    -4.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_feuer_w",
+   "teil": "feuerbecken",
+   "mitte": [
+    -13.6,
+    -12.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_feuer_o",
+   "teil": "feuerbecken",
+   "mitte": [
+    13.6,
+    -12.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "platz_spitze",
+   "teil": "pyramidenspitze",
+   "mitte": [
+    0.0,
+    -12.0
+   ],
+   "drehung": 0,
+   "rolle": "ueberhang"
+  },
+  {
+   "id": "platz_sonne",
+   "teil": "bodensonne",
+   "mitte": [
+    0.0,
+    -12.0
+   ],
+   "drehung": 0,
+   "rolle": "flachdekor"
+  },
+  {
+   "id": "basar_stand_1",
+   "teil": "marktstand",
+   "mitte": [
+    -27.6,
+    -6.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "basar_stand_2",
+   "teil": "marktstand",
+   "mitte": [
+    -23.4,
+    -18.6
+   ],
+   "drehung": 180,
+   "rolle": "struktur"
+  },
+  {
+   "id": "basar_kruege",
+   "teil": "kruege",
+   "mitte": [
+    -28.6,
+    -19.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "basar_haus",
+   "teil": "haus_klein",
+   "mitte": [
+    -23.6,
+    -5.2
+   ],
+   "drehung": 0,
+   "rolle": "ueberhang"
+  },
+  {
+   "id": "hof_schakal_w",
+   "teil": "schakalstatue",
+   "mitte": [
+    22.8,
+    -5.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "hof_schakal_o",
+   "teil": "schakalstatue",
+   "mitte": [
+    28.4,
+    -5.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "hof_obelisk",
+   "teil": "obelisk",
+   "mitte": [
+    25.5,
+    -18.4
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "hof_saeule",
+   "teil": "saeule_liegend",
+   "mitte": [
+    25.0,
+    -14.4
+   ],
+   "drehung": 8,
+   "rolle": "struktur"
+  },
+  {
+   "id": "rand_saeule_w",
+   "teil": "saeule_liegend",
+   "mitte": [
+    -17.0,
+    -31.0
+   ],
+   "drehung": -14,
+   "rolle": "struktur"
+  },
+  {
+   "id": "rand_saeule_o",
+   "teil": "saeule_bruch",
+   "mitte": [
+    15.0,
+    -30.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "rand_kopf",
+   "teil": "statuenkopf",
+   "mitte": [
+    31.0,
+    -31.5
+   ],
+   "drehung": -30,
+   "rolle": "struktur"
+  },
+  {
+   "id": "rand_obelisk_w",
+   "teil": "obelisk",
+   "mitte": [
+    -36.0,
+    4.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  },
+  {
+   "id": "rand_obelisk_o",
+   "teil": "obelisk",
+   "mitte": [
+    36.0,
+    4.0
+   ],
+   "drehung": 0,
+   "rolle": "struktur"
+  }
+ ],
+ "abgrund": [
+  [
+   -33.0,
+   -27.0,
+   -27.0,
+   -21.0
+  ],
+  [
+   -33.0,
+   -21.0,
+   -30.0,
+   -15.0
+  ],
+  [
+   -33.0,
+   -9.0,
+   -30.0,
+   3.0
+  ],
+  [
+   -33.0,
+   3.0,
+   -27.0,
+   9.0
+  ],
+  [
+   -33.0,
+   9.0,
+   -21.0,
+   18.0
+  ],
+  [
+   -33.0,
+   24.0,
+   -21.0,
+   33.0
+  ],
+  [
+   -24.0,
+   -3.0,
+   -3.0,
+   3.0
+  ],
+  [
+   -21.0,
+   -27.0,
+   -3.0,
+   -21.0
+  ],
+  [
+   -21.0,
+   -21.0,
+   -15.0,
+   -15.0
+  ],
+  [
+   -21.0,
+   -9.0,
+   -15.0,
+   -3.0
+  ],
+  [
+   3.0,
+   -27.0,
+   21.0,
+   -21.0
+  ],
+  [
+   3.0,
+   -3.0,
+   24.0,
+   3.0
+  ],
+  [
+   15.0,
+   -21.0,
+   21.0,
+   -15.0
+  ],
+  [
+   15.0,
+   -9.0,
+   21.0,
+   -3.0
+  ],
+  [
+   21.0,
+   9.0,
+   33.0,
+   18.0
+  ],
+  [
+   21.0,
+   24.0,
+   33.0,
+   33.0
+  ],
+  [
+   27.0,
+   -27.0,
+   33.0,
+   -21.0
+  ],
+  [
+   27.0,
+   3.0,
+   33.0,
+   9.0
+  ],
+  [
+   30.0,
+   -21.0,
+   33.0,
+   -15.0
+  ],
+  [
+   30.0,
+   -9.0,
+   33.0,
+   3.0
+  ]
+ ],
+ "raster": {
+  "zelle_m": 3.0,
+  "zeilen": [
+   "ssssssssssssssssssssssssss",
+   "ssssssssssssssssssssssssss",
+   "ss####qqddddddddddqq####ss",
+   "ss####qqddddddddddqq####ss",
+   "ss####qqddddddddddqq####ss",
+   "sswwwwqqddddddddddqqwwwwss",
+   "sswwwwqqddddddddddqqwwwwss",
+   "ss####qqddddddddddqq####ss",
+   "ss####qqddddddddddqq####ss",
+   "ss####qqddddddddddqq####ss",
+   "ss##bbqqqqqqqqqqqqqqbb##ss",
+   "ss##bbqqqqqqqqqqqqqqbb##ss",
+   "ss#bb#######ww#######bb#ss",
+   "ss#bb#######ww#######bb#ss",
+   "ss#ppp##pppppppppp##ppp#ss",
+   "ss#ppp##pppppppppp##ppp#ss",
+   "sswpppwwppppppppppwwpppwss",
+   "sswpppwwppppppppppwwpppwss",
+   "ss#ppp##pppppppppp##ppp#ss",
+   "ss#ppp##pppppppppp##ppp#ss",
+   "ss##bb######ww######bb##ss",
+   "ss##bb######ww######bb##ss",
+   "ssssssssssssssssssssssssss",
+   "ssssssssssssssssssssssssss",
+   "ssssssssssssssssssssssssss",
+   "ssssssssssssssssssssssssss"
+  ],
+  "zeichen": "s Sand des Randes, p Pflaster, w Bruecke, b schwebender Block, q Sockel der Pyramide, d Boden in der Pyramide, # Tiefe"
+ }
+}

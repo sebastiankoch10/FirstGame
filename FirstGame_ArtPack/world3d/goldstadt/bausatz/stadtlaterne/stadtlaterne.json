@@ -1,0 +1,42 @@
+{
+  "name": "stadtlaterne",
+  "masse_m": [
+    0.6,
+    0.6,
+    3.15
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 228,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "fenster",
+    "gold",
+    "sandstein_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        0.0,
+        2.6
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Laterne der Stadt: Sandsteinfuß, Bronzestange, goldener Käfig mit warmem Licht, 3,15 m."
+}

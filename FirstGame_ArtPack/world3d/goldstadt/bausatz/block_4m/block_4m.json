@@ -1,0 +1,40 @@
+{
+  "name": "block_4m",
+  "masse_m": [
+    4.0948,
+    4.0272,
+    3.4325
+  ],
+  "tiefster_punkt_m": -3.4525,
+  "dreiecke": 172,
+  "texturen": [
+    "materialien/sandstein_fels/sandstein_fels_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "sandstein_fels",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -2.6,
+        -0.78
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Körper eines schwebenden Blocks, 4 x 4 m, hängt von 0 bis -2.6 m unter dem Boden; die Oberseite ist der Boden des Levels."
+}

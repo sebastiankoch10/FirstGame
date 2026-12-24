@@ -1,0 +1,35 @@
+{
+  "name": "tiefe_stadt_3",
+  "masse_m": [
+    18.0,
+    18.0,
+    15.5504
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 432,
+  "texturen": [
+    "materialien/dach/dach_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/putz/putz_farbe.png",
+    "materialien/sandstein_fels/sandstein_fels_farbe.png"
+  ],
+  "materialien": [
+    "dach",
+    "fenster",
+    "gold",
+    "putz",
+    "sandstein_fels"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Häusergruppe der Stadt in der Tiefe auf einem Fels, 18 x 18 m; die Ausgestaltung setzt sie 14 bis 30 m unter den Boden."
+}

@@ -1,0 +1,28 @@
+{
+  "name": "torschwelle",
+  "masse_m": [
+    5.6,
+    0.6,
+    1.15
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 120,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Was das Südtor verschließt: eine Schwelle mit goldenen Dornen, 5,6 m breit, 1,15 m hoch (man sieht darüber)."
+}

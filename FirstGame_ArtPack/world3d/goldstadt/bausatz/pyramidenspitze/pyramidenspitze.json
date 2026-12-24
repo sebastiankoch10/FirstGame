@@ -1,0 +1,52 @@
+{
+  "name": "pyramidenspitze",
+  "masse_m": [
+    3.768,
+    3.768,
+    6.14
+  ],
+  "tiefster_punkt_m": 1.2,
+  "dreiecke": 174,
+  "texturen": [
+    "materialien/boden_decke/boden_decke_farbe.png",
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "boden_decke",
+    "gold",
+    "sandstein_mauer",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        0.0,
+        0.7
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -1.7,
+        3.4
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Spitze der umgedrehten Pyramide: steile goldene Spitze, hängt von 1,2 m bis 7 m über einem Platz, oben 3,8 m breit; von oben blickt man in ein Sternenfeld mit goldenem Rand. Rolle ueberhang."
+}

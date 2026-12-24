@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cj6rlb83rs7is"
+path="res://.godot/imported/schwebesteine.obj-9f97d9920231ac3ed596d5053a181ddb.mesh"
+
+[deps]
+
+files=["res://.godot/imported/schwebesteine.obj-9f97d9920231ac3ed596d5053a181ddb.mesh"]
+
+source_file="res://assets/world/goldstadt/parts/schwebesteine.obj"
+dest_files=["res://.godot/imported/schwebesteine.obj-9f97d9920231ac3ed596d5053a181ddb.mesh", "res://.godot/imported/schwebesteine.obj-9f97d9920231ac3ed596d5053a181ddb.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

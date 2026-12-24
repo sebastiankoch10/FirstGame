@@ -17,6 +17,7 @@ const HORDE_FIGURES := {
 	"tempel": ["baboon", "baboon", "baboon"],
 	"schrein": ["baboon", "skeleton_scout", "skeleton_guard"],
 	"nebelgrat": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
+	"goldstadt": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],   # stand-ins until its own figures are painted
 }
 ## The light of a world beside the night of the Versunkener Tempel (its coral lights and water carry that picture):
 ## ambient colour and energy, colour of the sky, fog colour and density, exposure, sun or moon (colour, energy, angles,
@@ -30,10 +31,15 @@ const LIGHT_PROFILES := {
 		"exposure": 1.2, "sun": [Color(0.78, 0.8, 0.92), 0.85, Vector3(-55.0, -32.0, 0.0), 0.15]},
 	"day": {"ambient": [Color(0.46, 0.52, 0.66), 0.45], "sky": Color(0.72, 0.77, 0.82), "fog": [Color(0.72, 0.77, 0.82), 0.004],
 		"exposure": 0.7, "sun": [Color(1.0, 0.93, 0.82), 1.5, Vector3(-57.0, 48.0, 0.0), 0.3]},
+	# the golden city: a low evening sun from the west (long shadows to the east, warm light on stone and gold), a cool
+	# violet sky; deep: the haze of the depth, from this height (metres) down everything sinks into it
+	"dusk": {"ambient": [Color(0.5, 0.56, 0.82), 0.8], "sky": Color(0.05, 0.065, 0.12), "fog": [Color(0.115, 0.165, 0.36), 0.002],
+		"exposure": 0.9, "sun": [Color(1.0, 0.85, 0.68), 1.35, Vector3(-34.0, -72.0, 0.0), 0.25], "deep": [-2.0, 0.12], "sat": 0.92},
 }
 ## The guardian of the guard places of a run (Horde.K_GUARDIAN, guardian_level_kind): the Wurzelwaechter in the forest,
 ## the Torwaechter in the temples and the castle. A pixel figure of the template, one image pixel a world pixel.
-const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_schrein", "schrein": "guardian_schrein", "nebelgrat": "guardian_schrein"}
+const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_schrein", "schrein": "guardian_schrein", "nebelgrat": "guardian_schrein",
+	"goldstadt": "guardian_schrein"}
 ## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures), the guardian; of the running world
 static var horde_blade: Array = [false, true, true, true]
 ## The other creatures of the forest (Horde.K_FAIRY ..), painted figures like the skeletons; only the forest has them.
@@ -330,6 +336,11 @@ func _environment(light: String) -> void:
 		moon.light_energy = P["sun"][1]
 		moon.rotation_degrees = P["sun"][2]
 		moon.light_specular = P["sun"][3]
+	if P.has("deep"):
+		env.fog_height = P["deep"][0]
+		env.fog_height_density = P["deep"][1]
+	if P.has("sat"):
+		env.adjustment_saturation = P["sat"]
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)

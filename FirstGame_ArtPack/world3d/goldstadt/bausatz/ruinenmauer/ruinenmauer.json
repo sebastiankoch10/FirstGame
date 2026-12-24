@@ -1,0 +1,28 @@
+{
+  "name": "ruinenmauer",
+  "masse_m": [
+    4.0,
+    1.8987,
+    2.2404
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 756,
+  "texturen": [
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "sandstein_mauer",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rest einer Mauer, 4 m lang, bis 2,2 m hoch, zwei gestürzte Blöcke davor."
+}

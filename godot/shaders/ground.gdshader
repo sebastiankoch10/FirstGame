@@ -3,6 +3,7 @@
 // green, blue, map 1 red), every material repeating every 8 m. No ground where the world has an opening (the descent of
 // the temple, the abyss of the castle). On a generated map (gen_on) the cover comes from its plan (gen_map); the boss
 // block there keeps the two maps of the floor plan, moved with it, and the paths of the plan lie over them.
+// The golden city has no ground where its depth lies open (void_map: white = depth, over void_rect).
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
@@ -22,6 +23,9 @@ uniform float gen_on = 0.0;
 uniform vec4 gen_rect;             // the generated map in metres: west, south, east, north
 uniform vec4 block_rect;           // the boss block on it (metres)
 uniform vec2 shift;                // metres the block was moved from the floor plan (x east, y north)
+uniform sampler2D void_map : hint_default_black, filter_linear, repeat_disable;
+uniform float void_on = 0.0;
+uniform vec4 void_rect;            // what the map of the depth covers in metres: west, south, east, north
 varying vec3 wp;
 
 void vertex() {
@@ -33,6 +37,12 @@ void fragment() {
 	for (int i = 0; i < 4; i++) {
 		vec4 h = holes[i];
 		if (h.x < h.z && m.x > h.x && m.x < h.z && m.y > h.y && m.y < h.w) {
+			discard;
+		}
+	}
+	if (void_on > 0.5) {
+		vec2 vuv = vec2((m.x - void_rect.x) / (void_rect.z - void_rect.x), (void_rect.w - m.y) / (void_rect.w - void_rect.y));
+		if (texture(void_map, vuv).r > 0.5) {
 			discard;
 		}
 	}

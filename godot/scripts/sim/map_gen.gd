@@ -64,7 +64,26 @@ const STYLE := {
 		"lamp": "laternenpfahl", "lamp_s": [1, 1, 1], "lamp_gap": 800, "fire": "feuerschale_hof", "tiles": [],
 		"ring_hi": "mauer_4m", "ring_lo": "wehrmauer", "ring_s": [1, 1, 1], "closure": "fallgitter", "closure_s": "fallgitter_sued", "door_post": "pfeiler", "stone": "pfeiler", "stone_s": .7, "portal": "d5_tuerbogen", "seal": "",
 		"path_ch": 0, "patches": [[1, 16, 160, 380, .8], [2, 10, 140, 320, .7]]},
+	# the golden city in the crack of the desert: no walls between the zones but clefts with bridges (_chasm), courts open
+	# to the depth, the tip of the pyramid over the middle; houses face the camera and thin out round her
+	"goldstadt": {"wall": "chasm", "wall_lo": "bruestung_4m", "frame": "bruecke", "frame_s": [1, 1.1, 1], "post": "",
+		"trees": [], "tree_n": 0, "groves": 0,
+		"solids": [["haus_klein", 2, 1, 1], ["haus_breit", 1.5, 1, 1], ["haus_hoch", 1, 1, 1], ["haus_kuppel", .8, 1, 1], ["saeule", 1.5, .9, 1.1], ["saeule_bruch", 2, .8, 1.1], ["obelisk", .6, .8, 1],
+			["schakalstatue", .5, .9, 1], ["statuenkopf", .5, .8, 1.1], ["marktstand", 1.2, 1, 1], ["kruege", 1.5, .9, 1.2], ["ruinenmauer", 1.2, .9, 1.1], ["saeule_liegend", .6, .9, 1], ["feuerbecken", .5, 1, 1]], "solid_n": 16,
+		"plants": [["truemmer", 3, .8, 1.3], ["scherben", 2, .8, 1.2]], "plant_n": 24,
+		"decals": [["sandwehe", 5, .8, 1.5], ["bodenriss", 1.2, .7, 1.1], ["zeichen_1", .2, .8, 1], ["zeichen_2", .2, .8, 1], ["zeichen_3", .2, .8, 1], ["zeichen_4", .2, .8, 1]], "decal_n": 40,
+		"pathdecals": [["bodenriss", 1, .7, 1.1], ["sandwehe", 1, .7, 1.2]],
+		"lamp": "stadtlaterne", "lamp_s": [1, 1, 1], "lamp_gap": 800, "fire": "feuerbecken", "tiles": [],
+		"ring_hi": "mauer_4m", "ring_lo": "bruestung_4m", "ring_s": [1, 1, 1], "closure": "torplatte", "closure_s": "torschwelle", "door_post": "pfeiler", "stone": "saeule_bruch", "stone_s": .8,
+		"portal": "sonnentor", "portal_s": .62, "seal": "bodensonne",
+		"front": ["haus_klein", "haus_breit", "haus_hoch", "haus_kuppel", "marktstand"],
+		"roles": {"pyramidenspitze": "ueberhang", "haus_klein": "ueberhang", "haus_breit": "ueberhang", "haus_hoch": "ueberhang", "haus_kuppel": "ueberhang", "obelisk": "ueberhang", "saeule": "ueberhang", "schakalstatue": "ueberhang",
+			"sonnentor": "ueberhang", "mauer_4m": "ueberhang", "pfeiler": "ueberhang"},
+		"path_ch": 1, "rim_ch": 0, "patches": [[0, 14, 160, 420, .9]]},
 }
+const CH := 144.0                 # the golden city: half the width of a cleft (3 m; its bank is the ledge round the boss place)
+const VOID_IN := 136.0            # its ground ends this far inside the north, west and east edge of the map
+const VOID_OUT := 624.0           # and goes on this far outside it: the other bank of the crack in the desert
 
 var key := ""
 var seed_value := 1
@@ -92,6 +111,7 @@ var bc := 0
 var sc := 0
 var hubs: Array = []
 var doors: Array = []
+var voids: Array = []             # [x0, y0, x1, y1]: no ground there, the depth of the golden city lies open
 
 func _rand() -> float:
 	rng = (rng * 48271) % 2147483647
@@ -173,6 +193,11 @@ func _spot_ok(x: float, y: float, r: float, path: bool = true) -> bool:
 	for c in clear:
 		if U.pdist(x, y, c[0], c[1]) < c[2] + r:
 			return false
+	if not voids.is_empty():                        # the depth of the golden city
+		var vm := maxf(r, 60.0) + 20.0
+		for v in voids:
+			if x > v[0] - vm and x < v[2] + vm and y > v[1] - vm and y < v[3] + vm:
+				return false
 	if path and pdist(x, y) < PATH * 0.5 + r + 24.0:
 		return false
 	return true
@@ -363,6 +388,12 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 	clear.append([stx, sty, 380.0])
 	# ---- events, the way down and the places of the run: clearings off the paths
 	_places(bz, sz0)
+	if st["wall"] == "chasm":
+		_landmark()
+		for z in 9:
+			if z != bz:
+				_court(z)
+		_desert_rim()
 	# ---- clutter, lights along the paths, floor tiles
 	_lamps()
 	for z in 9:
@@ -374,6 +405,9 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 ## One wall line (axis-aligned) without the openings gaps ([from, to] along the line). Its feet block as boxes; lines
 ## that run east-west are low, the others high. The rim is thicker. A frame of the kit stands in every opening.
 func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -> void:
+	if st["wall"] == "chasm":
+		_chasm(x0, y0, x1, y1, gaps, rim)
+		return
 	var vert := x0 == x1
 	var a0 := y0 if vert else x0
 	var a1 := y1 if vert else x1
@@ -402,6 +436,205 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 			var cy: float = (g[0] + g[1]) * 0.5 if vert else y0
 			var f: Array = st["frame_s"]
 			_add(st["frame"], cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
+
+# ---------------- the golden city: clefts instead of walls ----------------
+
+func _in_block(x: float, y: float, pad: float) -> bool:
+	return x > block[0] - pad and x < block[2] + pad and y > block[1] - pad and y < block[3] + pad
+
+## A line between two zones of the golden city: no wall but a cleft with the depth under it. Its openings are bridges
+## (the frame of the style); the ground stays under them, so the deck of a bridge is the floor of the level.
+func _chasm(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -> void:
+	var vert := x0 == x1
+	var line := x0 if vert else y0
+	if rim:
+		_chasm_rim(vert, line)
+		return
+	var a0 := y0 if vert else x0
+	var a1 := y1 if vert else x1
+	var runs: Array = []
+	var from := a0
+	for g in gaps:
+		if g[0] > from:
+			runs.append([from, g[0]])
+		from = maxf(from, g[1])
+	if a1 > from:
+		runs.append([from, a1])
+	var end := SIZE - RIM + 40.0                    # a cleft that runs south ends in the sand of the desert
+	for r in runs:
+		if r[1] - r[0] < 20.0:
+			continue
+		# the depth: through the crossings and out into the crack at the rim
+		var v0: float = -VOID_OUT if r[0] <= RIM else r[0]
+		var v1: float = (end if vert else SIZE + VOID_OUT) if r[1] >= SIZE - RIM else r[1]
+		voids.append([line - CH, v0, line + CH, v1] if vert else [v0, line - CH, v1, line + CH])
+		boxes.append([line - CH - 26.0, r[0], line + CH + 26.0, r[1], 192.0, 0] if vert else [r[0], line - CH - 26.0, r[1], line + CH + 26.0, 192.0, 0])
+		# its banks: from the crack at the rim on, not where another cleft crosses
+		var b0: float = VOID_IN if r[0] <= RIM else (r[0] + CH if is_zero_approx(fposmod(r[0], Z)) else r[0])
+		var b1: float = (end if vert else SIZE - VOID_IN) if r[1] >= SIZE - RIM else (r[1] - CH if is_zero_approx(fposmod(r[1], Z)) else r[1])
+		if vert:
+			_bank(true, line - CH, b0, b1, 90.0, true)      # the ground west of the depth: its face looks east
+			_bank(true, line + CH, b0, b1, 270.0, true)
+			_deep(line, b0, b1)
+			if r[1] >= SIZE - RIM:
+				_bank(false, end, line - CH, line + CH, 180.0, false)
+		else:
+			_bank(false, line - CH, b0, b1, 0.0, true)      # the ground north of it: its face looks south, at the camera
+			_bank(false, line + CH, b0, b1, 180.0, false)   # a face to the north is never seen
+	var f: Array = st["frame_s"]
+	for g in gaps:                                  # the bridge of the opening
+		var cx: float = line if vert else (g[0] + g[1]) * 0.5
+		var cy: float = (g[0] + g[1]) * 0.5 if vert else line
+		_add(st["frame"], cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
+
+## One bank of the depth from a to b along it (turn: 0 the ground lies north of the depth, 90 west, 180 south, 270 east):
+## slabs that jut out over the edge, here and there a railing; with face the wall of the city under the bank and
+## sometimes sand that pours over it. rock: the other bank of the crack, bare cliff of the desert.
+func _bank(vert: bool, edge: float, a: float, b: float, turn: float, face: bool, rock: bool = false) -> void:
+	var len := b - a
+	if len < 60.0:
+		return
+	var inx := -1.0 if turn == 90.0 else (1.0 if turn == 270.0 else 0.0)     # the way inland
+	var iny := -1.0 if turn == 0.0 else (1.0 if turn == 180.0 else 0.0)
+	if not rock:
+		var n := maxi(1, U.gm_round(len / 192.0))
+		var k := len / n / 192.0
+		var rail := _rand() < 0.5
+		for i in n:
+			var p := a + (i + 0.5) * len / n
+			var px := edge if vert else p
+			var py := p if vert else edge
+			_add("kante_4m", px, py, turn, k, 0.0, 1.0, 1.0)
+			if _rand() < 0.3:
+				rail = not rail
+			var qx := px + inx * 17.0
+			var qy := py + iny * 17.0
+			if rail and not _in_block(qx, qy, 30.0):
+				_add("bruestung_4m" if _rand() < 0.25 else "gelaender_4m", qx, qy, turn, k, 0.0, 1.0, 1.0)
+	if not face:
+		return
+	var m := maxi(1, U.gm_round(len / 384.0))
+	var w := len / m / 384.0
+	for i in m:
+		var p := a + (i + 0.5) * len / m
+		var px := edge if vert else p
+		var py := p if vert else edge
+		_add("klippe" if rock else "stadtwand_%d" % (1 + (i + int(edge / 96.0)) % 2), px, py, turn, w, 0.0, 1.0, 1.0)
+		if _rand() < (0.55 if rock else (0.3 if turn == 0.0 else 0.0)):
+			_add("sandfall", px - inx * 24.0, py - iny * 24.0, turn, _range(0.6, 1.1), 0.0, 1.0, 1.0)
+			if not rock:
+				_add("sandwehe", px + inx * 70.0, py + iny * 70.0, _range(0.0, 360.0), _range(1.2, 1.6), -0.5)
+
+## The city in the depth under a cleft that runs north-south (the camera looks along it and far down): groups of houses
+## on rock, their roofs 9 to 18 m under the floor.
+func _deep(line: float, a: float, b: float) -> void:
+	var p := a + _range(150.0, 600.0)
+	while p < b - 100.0:
+		_deep_at(line + _range(-90.0, 90.0), p)
+		p += _range(800.0, 1200.0)
+
+func _deep_at(x: float, y: float) -> void:
+	var nm := "tiefe_stadt_%d" % (1 + int(floorf(_rand() * 3.0)))
+	var sz := _range(0.9, 1.3)
+	var top := _range(9.0, 18.0) * U.UNITS_PER_M
+	_add(nm, x, y, floorf(_rand() * 4.0) * 90.0, 1.0, top + float(_size(nm)[2]) * sz, 1.0, sz)
+
+## The rim of the golden city: in the north, west and east the crack of the desert lies open (the ground ends VOID_IN
+## inside the map, the other bank stands VOID_OUT outside it, cliffs with falling sand, the city far below between
+## them); the boss block keeps its own north side. In the south the desert goes on.
+func _chasm_rim(vert: bool, line: float) -> void:
+	var lo := -VOID_OUT
+	var hi := SIZE + VOID_OUT
+	var south := SIZE - 60.0                        # where the cracks of the west and east side end
+	if not vert and line < SIZE * 0.5:              # north
+		var parts: Array = [[lo, hi]]
+		if block[1] <= RIM:
+			parts = [[lo, block[0]], [block[2], hi]]
+		for q in parts:
+			voids.append([q[0], lo, q[1], VOID_IN])
+			_bank(false, lo, q[0], q[1], 0.0, true, true)
+			var n := maxi(1, U.gm_round((q[1] - q[0]) / 1100.0))
+			for i in n:
+				_deep_at(q[0] + (i + _range(0.2, 0.8)) * (q[1] - q[0]) / n, _range(lo + 260.0, VOID_IN - 220.0))
+		for c in _cut(VOID_IN, SIZE - VOID_IN, [[Z - CH, Z + CH], [2.0 * Z - CH, 2.0 * Z + CH], [block[0] - 20.0, block[2] + 20.0] if block[1] <= RIM else [0.0, 0.0]]):
+			_bank(false, VOID_IN, c[0], c[1], 180.0, false)
+	elif vert:                                      # west and east
+		var west := line < SIZE * 0.5
+		var x0 := lo if west else SIZE - VOID_IN
+		var x1 := VOID_IN if west else hi
+		voids.append([x0, lo, x1, south])
+		_bank(true, lo if west else hi, lo, south, 90.0 if west else 270.0, true, true)
+		for i in 7:
+			_deep_at(_range(x0 + 240.0, x1 - 240.0), VOID_IN + (i + _range(0.2, 0.8)) * (south - VOID_IN) / 7.0)
+		for c in _cut(VOID_IN, south, [[Z - CH, Z + CH], [2.0 * Z - CH, 2.0 * Z + CH]]):
+			_bank(true, VOID_IN if west else SIZE - VOID_IN, c[0], c[1], 270.0 if west else 90.0, false)
+		_bank(false, south, x0, x1, 180.0, false)
+	if voids.size() > 0 and not vert and line > SIZE * 0.5:      # south: once, the ground of the depth
+		_add("tiefe", SIZE * 0.5, SIZE * 0.5, 0.0, 1.5, 42.0 * U.UNITS_PER_M, 1.5, 1.0)
+
+## The pieces of [a, b] outside the cuts ([from, to]).
+static func _cut(a: float, b: float, cuts: Array) -> Array:
+	var out: Array = []
+	var from := a
+	var sorted := cuts.duplicate()
+	sorted.sort_custom(func(p, q): return p[0] < q[0])
+	for c in sorted:
+		if c[1] <= c[0] or c[1] <= from or c[0] >= b:
+			continue
+		if c[0] > from:
+			out.append([from, c[0]])
+		from = maxf(from, c[1])
+	if b > from:
+		out.append([from, b])
+	return out
+
+## The tip of the pyramid hangs over the middle of the map down to the height of her hip, a sun in the floor under it;
+## one walks round the point, and where the piece ends one looks into a field of stars. It thins out round her like a
+## house. Four thin streams of sand rise round it into the pyramid.
+func _landmark() -> void:
+	var h: Array = hubs[4]
+	_add("pyramidenspitze", h[0], h[1])
+	_add("bodensonne", h[0], h[1], 0.0, 0.9, -0.6)
+	for k in 4:
+		var a := PI * 0.25 + k * PI * 0.5
+		_add("sandstrom", h[0] + cos(a) * 168.0, h[1] + sin(a) * 168.0, 45.0 + 90.0 * k, 0.32)
+	_circle(h[0], h[1], 52.0, 400.0)
+	clear.append([h[0], h[1], 330.0])
+
+## A court of a zone that lies open to the depth: a hole of 8 to 12 m off the paths and clearings, slabs and railings
+## round it, the walls of the city under its north, west and east bank, the city below.
+func _court(z: int) -> void:
+	var x0 := (z % 3) * Z
+	var y0 := (z / 3) * Z
+	var made := 0
+	for t in 200:
+		if made >= 3 or (made >= 1 and _rand() < 0.03 * made):
+			break
+		var hw := _range(190.0, 290.0)
+		var hh := _range(170.0, 250.0)
+		var m := CH + maxf(hw, hh) + 190.0
+		var cx := x0 + _range(m, Z - m)
+		var cy := y0 + _range(m, Z - m)
+		if not _spot_ok(cx, cy, maxf(hw, hh) + 70.0):
+			continue
+		voids.append([cx - hw, cy - hh, cx + hw, cy + hh])
+		boxes.append([cx - hw - 26.0, cy - hh - 26.0, cx + hw + 26.0, cy + hh + 26.0, 192.0, 0])
+		clear.append([cx, cy, maxf(hw, hh) * 1.25 + 40.0])
+		_bank(false, cy - hh, cx - hw, cx + hw, 0.0, true)
+		_bank(false, cy + hh, cx - hw, cx + hw, 180.0, false)
+		_bank(true, cx - hw, cy - hh, cy + hh, 90.0, true)
+		_bank(true, cx + hw, cy - hh, cy + hh, 270.0, true)
+		_deep_at(cx + _range(-60.0, 60.0), cy + _range(-40.0, 80.0))
+		made += 1
+
+## The south rim: the desert goes on there, low dunes and fallen columns stand in its band (never over a cleft).
+func _desert_rim() -> void:
+	var x := 140.0 + _range(0.0, 200.0)
+	while x < SIZE - 140.0:
+		if not near_wall(x, Z * 0.5, CH + 190.0):
+			var fallen := _rand() < 0.12
+			_add("saeule_liegend" if fallen else "duene", x, SIZE - RIM * 0.5 + _range(-20.0, 24.0), _range(-20.0, 20.0), 1.0 if fallen else 1.2, 0.0, 1.0, 1.0 if fallen else 1.4)
+		x += _range(280.0, 420.0)
 
 ## A wall of pieces: segments fitted to the run, posts at its ends and every third joint.
 func _wall_pieces(vert: bool, line: float, a: float, b: float, rim: bool, low: bool) -> void:
@@ -490,13 +723,21 @@ func _wpick_tree() -> Array:
 func _piece(e: Array, x: float, y: float, solid: bool) -> bool:
 	var s := _range(e[2], e[3])
 	var rot := _range(0.0, 360.0)
+	var front: bool = st.has("front") and e[0] in st["front"]
+	if front:                                       # a house: door and windows to the south, where the camera looks from
+		rot = 0.0
 	if not _add(e[0], x, y, rot, s, 0.0):
 		return false
 	if solid:
 		var r := _solid_r(e[0]) * s
 		var sz := _size(e[0])
-		_circle(x, y, r, float(sz[2]) * s)
-		solids.append([x, y, maxf(r, 20.0) + 26.0])
+		if front:                                   # its walls block as they stand
+			var hx := float(sz[0]) * s * 0.46
+			boxes.append([x - hx, y - r, x + hx, y + r, float(sz[2]) * s, 0])
+			solids.append([x, y, maxf(hx, r) + 40.0])
+		else:
+			_circle(x, y, r, float(sz[2]) * s)
+			solids.append([x, y, maxf(r, 20.0) + 26.0])
 	return true
 
 ## Events, the way down and the places of a run on clearings off the paths. The boss zone keeps none; the start zone
@@ -675,8 +916,9 @@ func _wave_build(x: float, y: float) -> void:
 
 ## The way down to the next stage: an arch of the kit facing south; it wakes when the tasks of the stage are done.
 func _portal_build(x: float, y: float) -> void:
-	var hw := maxf(90.0, float(_size(st["portal"])[0]) * 0.5 - 26.0)
-	_add(st["portal"], x, y, 0.0, 1.0)
+	var ps := float(st.get("portal_s", 1.0))
+	var hw := maxf(90.0, float(_size(st["portal"])[0]) * ps * 0.5 - 26.0)
+	_add(st["portal"], x, y, 0.0, ps)
 	_circle(x - hw, y, 26.0, 150.0)
 	_circle(x + hw, y, 26.0, 150.0)
 
@@ -885,9 +1127,10 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 			sh["pos"] = _shift_m(sh["pos"])
 			q["shut"] = sh
 		parts.append(q)
+	var own: Dictionary = st.get("roles", {})       # what thins out round her on a generated map (houses of the golden city)
 	for e in place:
 		var nm: String = e[0]
-		var role: String = roles.get(nm, "krone" if nm.contains("_krone") else ("flachdekor" if float(_size(nm)[2]) < 3.0 else ""))
+		var role: String = own.get(nm, roles.get(nm, "krone" if nm.contains("_krone") else ("flachdekor" if float(_size(nm)[2]) < 3.0 else "")))
 		var mp := to_m(e[1], e[2])
 		parts.append({"p": nm, "pos": [mp[0], mp[1], -float(e[3]) / U.UNITS_PER_M], "rot": e[4], "scale": [e[5], e[6], e[7]], "role": role})
 	d["parts"] = parts
@@ -952,4 +1195,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 	d["gen"] = {"key": key, "seed": seed_value, "stage": stage, "paths": paths, "events": events, "portal": portal, "sites": sites,
 		"patches": patches, "path_ch": int(st["path_ch"]), "block": block, "src": src, "dx": dx, "dy": dy, "doors": doors,
 		"bc": bc, "sc": sc, "closure": st["closure"], "closure_s": st["closure_s"], "fire": st["fire"]}
+	if not voids.is_empty():
+		d["gen"]["voids"] = voids
+		d["gen"]["rim_ch"] = int(st.get("rim_ch", -1))
 	return d

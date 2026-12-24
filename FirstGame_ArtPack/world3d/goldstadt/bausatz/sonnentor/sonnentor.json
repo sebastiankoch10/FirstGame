@@ -1,0 +1,48 @@
+{
+  "name": "sonnentor",
+  "masse_m": [
+    9.2,
+    1.8,
+    9.7
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 548,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -3.6,
+        -1.4,
+        2.1
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        3.6,
+        -1.4,
+        2.1
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Tor mit Sonnenscheibe: zwei Pfeiler mit Zeichen, Sturz, goldene Scheibe mit Strahlen; Durchgang 5,6 m breit, 5,2 m hoch, entlang X."
+}

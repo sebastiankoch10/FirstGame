@@ -1,0 +1,30 @@
+{
+  "name": "fundort_ruine",
+  "masse_m": [
+    5.7,
+    5.5976,
+    2.6383
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 836,
+  "texturen": [
+    "materialien/boden_sand/boden_sand_farbe.png",
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "boden_sand",
+    "sandstein_mauer",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Ruine: drei Säulenstümpfe, eine Mauerecke, die Mitte frei; 5,6 x 5,2 m."
+}

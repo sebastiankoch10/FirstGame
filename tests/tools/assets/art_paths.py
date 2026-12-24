@@ -74,7 +74,8 @@ WORLD3D = ART / 'world3d'
 # one source folder per world, by world key (06.12.2026). The folders keep their first names, Codex works in them:
 # level1 = forest (level 1), tempel = temple (level 2), level2 = sunken temple (level 3 since the order of 06.12.2026).
 # Game files (datafiles/world3d/<key>) and tools go by the key.
-WORLD3D_DIRS = {'wald': WORLD3D / 'level1', 'tempel': WORLD3D / 'tempel', 'schrein': WORLD3D / 'level2', 'nebelgrat': WORLD3D / 'nebelgrat'}
+WORLD3D_DIRS = {'wald': WORLD3D / 'level1', 'tempel': WORLD3D / 'tempel', 'schrein': WORLD3D / 'level2', 'nebelgrat': WORLD3D / 'nebelgrat',
+                'goldstadt': WORLD3D / 'goldstadt'}
 
 
 def level_dir(name: str) -> Path:

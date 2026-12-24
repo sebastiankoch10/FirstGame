@@ -1,0 +1,28 @@
+{
+  "name": "truemmer",
+  "masse_m": [
+    1.6111,
+    1.6746,
+    0.2747
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 756,
+  "texturen": [
+    "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png"
+  ],
+  "materialien": [
+    "sandstein_mauer",
+    "sandstein_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Kleine Trümmer, unter 0,3 m, begehbar."
+}

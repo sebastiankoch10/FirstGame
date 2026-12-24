@@ -1,0 +1,40 @@
+{
+  "name": "obelisk",
+  "masse_m": [
+    1.8,
+    1.8,
+    7.0
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 138,
+  "texturen": [
+    "materialien/gold/gold_farbe.png",
+    "materialien/sandstein_quader/sandstein_quader_farbe.png",
+    "materialien/zeichen/zeichen_farbe.png",
+    "materialien/zeichen/zeichen_leuchten.png"
+  ],
+  "materialien": [
+    "gold",
+    "sandstein_quader",
+    "zeichen"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -1.0,
+        2.8
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Obelisk mit goldener Spitze und drei leuchtenden Zeichen nach Süden, 7 m."
+}
