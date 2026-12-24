@@ -10,6 +10,7 @@ Malt Figuren auf dem PC des Nutzers, seit 23.12.2026 der eine Weg für neue Figu
 ## Aufbau
 - Programm außerhalb des Repos in `C:\BildKI` (ComfyUI, portable Fassung), Modell FLUX.2 klein 4B (Apache 2.0, gewerblich frei). Löschen des Ordners entfernt alles.
 - Start: in `C:\BildKI\ComfyUI_windows_portable` `python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --disable-auto-launch`; nach Gebrauch beenden (8 GB Grafikspeicher, wenig freier Arbeitsspeicher).
+- **Musikmodell (24.12.2026):** In demselben ComfyUI liegt ACE-Step 1.5 für eigene Musik (`models\checkpoints\ace_step_1.5_turbo_aio.safetensors`, 10 GB; Werkzeug `tests/tools/musik/lied.py`, [[Audio]]). Ein Musikauftrag tauscht die Modelle im Grafikspeicher; das nächste Bild lädt danach etwas länger.
 - `tests/tools/bildki/male.py AUFTRAG.json ORDNER`: malt die Aufträge (Text, Startwert, Vorlagebilder), etwa 20 s je Bild. Lässt vor jedem Bild die Grafikkarte abkühlen (Ziel 62 Grad, höchstens 160 s) und überspringt fertige Bilder (`--neu` malt sie neu). Laufen zwei Aufträge zugleich, wechseln sie sich ab (Sperre `C:\BildKI\malen.lock`), damit immer nur ein Bild entsteht; die Sperre nennt ihren Prozess und gilt sofort als frei, wenn er nicht mehr läuft; währenddessen keine Spielaufnahmen machen, sie heizen zusätzlich.
 - `tests/tools/bildki/vorlagen.py ORDNER`: schneidet die alten Skelette als Vorlagen aus den Atlanten.
 - `tests/tools/bildki/freistellen.py ORDNER BILD:HOEHE …`: stellt frei, bringt auf Spielgröße und stellt neben das Skelett.

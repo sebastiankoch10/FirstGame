@@ -1,8 +1,10 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-20
+updated: 2026-12-24
 ---
 # Techniken & Farben (Technikbuch, K46)
+
+*Seit 24.12.2026 (Nutzer): Codex zeichnet nichts mehr, Claude gestaltet und baut alles (`AGENTS.md` „Wer gestaltet“). Wo dieses Buch Codex nennt, ist das Geschichte der GameMaker-Vorlage.*
 
 *Seit 20.12.2026 (Plan K81): Die Grundtechniken und Bausteine gelten nur für die GameMaker-Fassung. Für Godot gelten daraus die Farben der Elemente weiter; die Regeln der Effekte stehen in [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“.*
 

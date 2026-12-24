@@ -7,6 +7,17 @@ status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 
 Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technische Architektur]], die Effekte stehen in [[Fähigkeiten, VFX & Audio]].
 
+## 0. Was heute gilt (Stand 24.12.2026)
+
+Dieses Dokument ist in Schichten gewachsen. Gültig sind:
+- **Figuren:** 4.7 (gemalt, für immer 2D, wie die Standardtafel; über das Aussehen entscheidet der Nutzer an Bildtafeln).
+- **Welt:** 4.3 und die Weltregel 4.3a (Maßstab ist die goldene Stadt).
+- **Bossfähigkeiten in 3D:** 4.6. **Effekte:** [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“ und „Gestalt vor Licht“.
+- **Oberfläche, Symbole, Schrift:** Abschnitt 2 (K75, „Leuchtlinien“).
+- **Wer gestaltet:** Claude, kein Codex (`AGENTS.md` „Wer gestaltet“, Nutzer 24.12.2026).
+
+**Nur noch Geschichte oder GameMaker-Vorlage:** 3, 3a, 4.1, 4.2, 4.4, 4.5, 6, 7 und das Stilregelwerk 8 in seiner Pixelfassung; daraus gelten in Godot nur die Farben der Elemente und der Gedanke der drei Ebenen weiter. Das Spiel ist kein Pixel-Art-Spiel mehr (Nutzer 24.12.2026, [[Leitbild]] 2).
+
 ## 1. Das Problem und das Ziel
 
 **Ist (Nutzerbeobachtung 25.11., durch das Audit bestätigt):**
@@ -19,7 +30,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 - ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): ~~Figuren, Gegner, Bosse,~~ Effekte ~~und UI~~ bleiben Pixel-Art (Figuren, Gegner und Bosse seit 21.12.2026 in Bildschirmauflösung im Pixel-Look, Abschnitt 4.6; die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75; Effekte seit 20.12.2026 nicht mehr: weiche, leuchtende Partikel und Licht, K81, [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“), die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
 - Die Lösung besteht **nicht** darin, nur immer mehr Sprites zu produzieren. Sie besteht aus einer Architektur, die alle visuellen Bausteine verbindet.
 
-> **Das Ziel ist nicht mehr Pixel-Art, sondern besser inszenierte, lebendige und kohärente Pixel-Art.**
+> ~~Das Ziel ist nicht mehr Pixel-Art, sondern besser inszenierte, lebendige und kohärente Pixel-Art.~~ **Ersetzt (Nutzer 24.12.2026): kein Pixel-Art-Spiel mehr. Ziel sind gemalte 2D-Figuren aus einem Guss in 3D-Welten, die überraschen (Abschnitt 0).**
 
 ## 2. Art Direction (gesammelte, weiter gültige Regeln)
 
@@ -29,8 +40,8 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 - **Aktuelle Grafikreferenzen (Nutzer 10.12.2026):** ausschließlich moderne Spiele; die bisherige Bindung an das Masterbild des Schwertkämpfers ist ersetzt (Abschnitt 2a).
   - Weitere Referenzen: Konzepttafeln in `FirstGame_ArtPack/references/` (Zaubermeisterin, Waldläufer, Drachenangriffe, Hexen, Behemoth).
 - **Stil:**
-  - hochwertige, detailreiche Fantasy-Grafik nach zeitgenössischen Qualitätsreferenzen (Abschnitt 2a); für die Produktion gilt weiterhin das Pixelraster mit den dort genannten Ausnahmen;
-  - dunkle Welt, die von Magie und Angriffen beleuchtet wird;
+  - hochwertige, detailreiche Fantasy-Grafik nach zeitgenössischen Qualitätsreferenzen (Abschnitt 2a); ~~für die Produktion gilt weiterhin das Pixelraster mit den dort genannten Ausnahmen~~ (kein Pixelraster mehr, Abschnitt 0);
+  - ~~dunkle Welt, die von Magie und Angriffen beleuchtet wird;~~ seit 24.12.2026 (Weltregel 4.3a, Lesart von Claude): Jede Welt hat ihre eigene Lichtstimmung, auch hell wie die goldene Stadt; Figuren und Gefahren heben sich überall vom Boden ab;
   - deutliche Charakter- und Objektschatten.
 - **Ein Guss:**
   - einheitliche Pixelgröße (Abschnitt 4), konsistente Konturen, saubere Transparenz;
@@ -215,7 +226,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
   - **Wald:** „Du sollst den Wald nicht 1:1 so machen, wie er jetzt ist. Hab kreative Freiheit. Mach Sachen, die cool aussehen, Sachen, die vielleicht noch nicht da sind, dann erstell die.“ Der heutige Pixelwald ist der Ausgangspunkt (Nacht, knorrige Bäume, Ruinen des Tempels, leuchtende Farbakzente); neue Motive und Schauplätze sind erwünscht. Ersetzt die Lesart des Agenten vom selben Tag („derselbe Wald, keine neuen Motive“). Kein Tempelhof im Wald; am Nordrand liegt die Bosslichtung vor dem Tor des Tempels.
   - **Tempel:** offene Höfe und dachlose Hallen, warm, trocken und vom Wald zurückerobert. Die Stilrichtung des warm beleuchteten Haupthofs mit Vogelsiegel wurde am 06.12.2026 vom Nutzer bestätigt. Nach Norden wird es nasser. Dort liegt der Abstieg in den versunkenen Tempel (Bossarena). Dieselbe Baukunst wie die Ruinen im Wald und der versunkene Tempel.
   - **Bestätigte Stilrichtung des Waldes (Nutzer 06.12.2026):** Die Mondpilzruine aus der Stilprobe gibt die Richtung vor. Leuchtende türkise Pilze und warme Laternen fassen die dunklen Wege, mit rotgoldenen Kronen und bewachsenen Tempelruinen als Orientierungspunkten.
-  - **Für alle drei gilt:** begehbarer Boden überall eben; Lesbarkeit der Figuren zuerst (ruhiger, dunkler Kampfboden, Farbe und Leuchten an Rändern und in der Höhe); kein Dach über begehbarer Fläche; Kronen werden ausgeblendet, wo sie den Helden und das Kampffeld verdecken. Offen bis zum Plan des Einbaus: sperrende Stämme, Verbleib des 2D-Waldes ([[Roadmap & Vertical Slice]] K48, K49).
+  - **Für alle drei galt bis 24.12.2026 (jetzt 4.3a: Höhe fürs Auge, Dächer mit Ausschnitt, auch helle Böden; die Lesbarkeit der Figuren bleibt Pflicht):** begehbarer Boden überall eben; Lesbarkeit der Figuren zuerst (ruhiger, dunkler Kampfboden, Farbe und Leuchten an Rändern und in der Höhe); kein Dach über begehbarer Fläche; Kronen werden ausgeblendet, wo sie den Helden und das Kampffeld verdecken. Offen bis zum Plan des Einbaus: sperrende Stämme, Verbleib des 2D-Waldes ([[Roadmap & Vertical Slice]] K48, K49).
 - **Weitere 3D-Welt „Burg Nebelgrat“ (Stilrichtung B, Nutzer 07.12.2026):** Eine begehbare Schieferburg am Fels mit kühlem Außenlicht und warmen Wachräumen. Innenräume, Höfe und Wehrgänge bilden eine zusammenhängende Welt. Die Durchgänge zwischen drinnen und draußen sind auf dem Laufweg in beiden Richtungen begehbar. 24 Ausstattungsgruppen und sechs Bodenmaterialien sind gewählt (siehe [[DECISIONS]]).
   - **Kampagne (Nutzer 08.12.2026):** Level 4, erstes Level von Akt 2. Ohne Stilprobe durchgebaut; der Nutzer urteilt am Ende im Spiel.
   - **Arbeitsteilung, Ausnahme nur hier (Nutzer 08.12.2026):** Codex hat nur die Auswahltafeln geliefert. Claude baut Grundriss, Modelle, Materialien und Einbau selbst. Für alle anderen Welten gilt weiter der Punkt „Arbeitsteilung“ unten.
@@ -225,7 +236,32 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 - **Vorbild:** die Bilder des Nutzers aus Dragon Quest III HD-2D (überfluteter Schrein, Ruinen mit Laterne, Palasthalle), **nur als Inspiration**: keine Nachbildung von Orten, Formen, Mustern oder Texturen.
 - **Look (Nutzerwahl „wie auf den Bildern“):** echte Perspektive mit engem Blickwinkel (vertikal 28°, Neigung 52°), scharfes 3D in voller Ausgabeauflösung, Tiefenunschärfe zum oberen und unteren Bildrand, warmes Punktlicht (Feuer, Laternen, Korallen) gegen kühles Umgebungslicht, Wasser mit Spiegelung und Lichtnetz, leichter Nebel in der Tiefe.
 - **Figuren in der 3D-Welt:** aufrecht stehende Bilder (Billboards) mit Abstandsausgleich, sodass ein Artpixel überall auf dem Bild gleich groß ist (G8); Bodeneffekte und Warnflächen liegen auf dem Boden der Welt; Verdeckung durch Säulen und Wände über die Tiefe.
-- **Arbeitsteilung:** Codex modelliert und texturiert in Blender (Aufträge `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md` für den Wald `AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`, für den Tempel `AUFTRAG_CODEX_WELT3D_TEMPEL_2026-12.md`), der Nutzer nimmt die Stilprobe ab; Claude baut Renderer, Kamera, Licht, Wasser, Tiefenunschärfe, Grundriss und Einbau ([[Technische Architektur]] R5, [[Welt 3D]]).
+- **Arbeitsteilung (ersetzt am 24.12.2026: Claude baut alles, kein Codex; was folgt, ist Geschichte):** Codex modelliert und texturiert in Blender (Aufträge `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md` für den Wald `AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`, für den Tempel `AUFTRAG_CODEX_WELT3D_TEMPEL_2026-12.md`), der Nutzer nimmt die Stilprobe ab; Claude baut Renderer, Kamera, Licht, Wasser, Tiefenunschärfe, Grundriss und Einbau ([[Technische Architektur]] R5, [[Welt 3D]]).
+
+### 4.3a Weltregel: jede Welt wie die goldene Stadt (Nutzer 24.12.2026)
+
+**Entschieden (Nutzer 24.12.2026, angeklickt):** Die goldene Stadt (Level 6) ist der Maßstab für alle Welten: „so 'ne Qualität hätte ich ganz gerne überall“, dazu kreative Einfälle, die der Nutzer nicht kennt. Die Regel gilt für alle Welten; Wald, Tempel, Versunkener Tempel und Burg Nebelgrat werden als eigene Aufträge nachgezogen ([[Roadmap & Vertical Slice]] „Weltregel“).
+
+**Jede Welt hat:**
+1. **Eine Raumidee, die nur sie hat** (goldene Stadt: die Stadt in der Tiefe unter Öffnungen und Bodenfenstern; Wüste aus Glas: der Wal unter dem Glas).
+2. **Drei Tiefenebenen, in denen sich etwas bewegt:** unten, hinten, oben.
+3. **Drei Wahrzeichen,** die man von weitem sieht und an denen man sich orientiert.
+4. **Einen Wandel über die 30 Minuten** (Dämmerung wird Nacht, ein Sturm zieht auf, die Stadt beginnt zu leuchten).
+5. **Eine Antwort auf den Kampf** (Gras biegt sich, Glas reißt, Sand behält Spuren, Lampen schwingen).
+
+**Dafür fallen vier Grenzen (Nutzer 24.12.2026, angeklickt):**
+- **Höhe fürs Auge:** Treppen, Terrassen, Dünen, Hügel. Der Kampf rechnet weiter flach ([[Leitbild]] G4, keine Trefferhöhen); nur das Bild bekommt Höhe. Ersetzt „begehbarer Boden überall eben“ (4.3).
+- **Dächer und Höhlen:** Hallen, Höhlen, Bögen und Kronen über dem Weg; um die Heldin bleibt ein Ausschnitt frei (in Godot die Rolle `ueberhang` und `clear_round_her.gdshaderinc`). Ersetzt „kein Dach über begehbarer Fläche“ (4.3).
+- **Eigene Kartenformen:** Statt immer 3 × 3 Felder im Quadrat darf jede Welt ihre Form haben: Ring, Tal, Inselkette, Spirale ([[Karten & Etagen]]).
+- **Kamera mit Ausblick:** Die Kamera fährt bei großen Ausblicken und beim Auftritt eines Bosses kurz zurück; im Kampf bleibt sie wie bisher (Neigung 52°).
+
+**Es bleibt:** Figuren, Gegner und Gefahren heben sich überall vom Boden ab, auch auf hellem oder gemustertem ([[Kampf & Begegnungen]] 8); die Welt verdeckt die Heldin nie ohne Ausschnitt; Zahlen und Regeln des Kampfs ändern sich nicht.
+
+**Eigene Einfälle (Nutzer 24.12.2026, angeklickt):** Bei Welt- und Bossaufträgen baut Claude zwei bis drei eigene Ideen mit ein, zeigt sie im Film und nennt sie im Bericht; was nicht gefällt, fliegt per Klick wieder raus. Ausnahme von [[Leitbild]] Säule 8.
+
+**Techniken (Vorschlag von Claude, noch ungenutzt):** Lichtstrahlen durch Staub und Nebel; Wolkenschatten, die über den Boden ziehen; bewegte Schatten von Feuer und Laternen; Hitzeflimmern; ferne Kulissen, die sich beim Laufen gegeneinander verschieben; Übergänge zwischen Leveln als spielbare Szene (der Sturz in den Versunkenen Tempel).
+
+**Ist (24.12.2026):** Die Regel ist Soll. Im Spiel ist der Boden aller Welten eben, jede Karte hat 3 × 3 Felder, die Kamera ist starr; Überhänge mit Ausschnitt gibt es in den beiden Wüstenleveln. Geprüft wird eine Welt nach [[Qualitätsstandard]] 3 „Welt bzw. Level“.
 
 ### 4.4 Neuer Standard im Probelevel „Tempel (Probe)“ (Nutzer 14.12.2026)
 
@@ -475,7 +511,7 @@ Wo echte neue Pixel-Grafik nötig wäre (z. B. eigene Lichtseiten-Schattierung, 
 
 Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es geht in Grafikfragen den Abschnitten 2, 3a und 7 dieses Dokuments und den VFX-Regeln in [[Fähigkeiten, VFX & Audio]] vor, wo sie widersprechen; die ersetzten Stellen sind dort markiert. Effektregeln im Einzelnen: [[Fähigkeiten, VFX & Audio]] „Stilregelwerk für Effekte“; Bossattacken: [[Boss-Design]] B4; Prüfliste: [[Qualitätsstandard]] 3a; global: [[Leitbild]] G20.
 
-**Arbeitsteilung (Nutzer 03.12.2026, AGENTS.md):** Codex zeichnet alles Gestaltete (Formen von Effekten, Partikelbilder, Einschläge, Schlagbögen, Geschosse, Figuren, Posen). Claude setzt die Regeln technisch um: Licht, zentrale Farben, Ebenen und Zeichenreihenfolge, Tiefe, Zeitablauf, Rangmuster, Einbau. Fehlt ein Bogen, bleibt die bisherige Darstellung, bis er da ist.
+**Arbeitsteilung (Nutzer 03.12.2026; ersetzt am 24.12.2026: Claude gestaltet und baut alles, kein Codex, `AGENTS.md` „Wer gestaltet“; der Rest dieses Absatzes ist Geschichte):** Codex zeichnet alles Gestaltete (Formen von Effekten, Partikelbilder, Einschläge, Schlagbögen, Geschosse, Figuren, Posen). Claude setzt die Regeln technisch um: Licht, zentrale Farben, Ebenen und Zeichenreihenfolge, Tiefe, Zeitablauf, Rangmuster, Einbau. Fehlt ein Bogen, bleibt die bisherige Darstellung, bis er da ist.
 
 **Technikbuch (Nutzer 04.12.2026, K46; ersetzt die Einzelanfertigung je Attacke):** Codex zeichnet wiederverwendbare Grundtechniken und Bausteine in Graustufen; Claude setzt daraus Attacken zusammen und färbt sie über die zentrale Tabelle. Codex beginnt unabhängig von der Farbwahl. Helligkeit kodiert die Farbrampe, Alpha getrennt die Deckkraft. Drei deckungsgleiche Dateien (`ferne`, `kern`, `naehe`), Zellen 512 × 512 (große Formen 1024 × 1024), acht Zeitspalten mit Treffer in Spalte 3; Dauerformen als nahtlose Schleife. Je Grundtechnik Zeilenblöcke für Stufe 1, 6 und 9, Elementzeilen nur bei Formunterschieden. Keine eingebrannten Bodenschatten, Flugbahnen oder Lichtscheine. Verbindlicher vollständiger Lieferauftrag einschließlich Figurenformat: `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Das Dokument „Techniken & Farben“ legt Claude an; kein Spielcode oder Import durch Codex. Vorhandene Hit-Bögen bleiben erhalten; ein neues Drachenmodell nur auf ausdrücklichen Wunsch.
 

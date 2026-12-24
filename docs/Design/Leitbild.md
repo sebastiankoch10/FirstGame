@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-12-21
+updated: 2026-12-24
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -31,7 +31,7 @@ Dieses Dokument ist die oberste verbindliche Designquelle für FirstGame. Es gil
 
 ## 2. Spielidentität
 
-FirstGame ist ein eigenständiges **Pixel-Art-Action-RPG im Run-Format**:
+FirstGame ist ein eigenständiges **Action-RPG im Run-Format** (bis 24.12.2026 „Pixel-Art-Action-RPG“; seit der Godot-Fassung gemalte 2D-Figuren in 3D-Welten, Nutzer 24.12.2026):
 - Top-down, Runs von 30 Minuten.
 - Wachsende Gegnerhorden bilden die Survivors-Schicht, die Klassenwaffen greifen automatisch an.
 - Bauen eines Builds aus drei aktiven Fähigkeiten (lösen automatisch aus) und drei Passiva (seit 04.12. abends, Nutzer: „nur 3 Zauber und 3 Passive“; 02.–04.12. je vier, davor je drei), Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
@@ -39,12 +39,12 @@ FirstGame ist ein eigenständiges **Pixel-Art-Action-RPG im Run-Format**:
 - **Sauberes Spielen wird belohnt (Nutzer 02.12.2026):** Die Auto-Hits sind das Können des Spielers. Kombo, Ladungen und Makellos-Entladungen wachsen, solange man nicht getroffen wird. Auch wenn ein Lauf leicht ist, spielt man vorsichtig, und es baut sich Spannung auf. Die Zauber sind der Build ([[Progression & Builds]], „Fähigkeiten, Wahlränge und Kombo-Ladungen“).
 
 Das langfristige Ziel (Auftrag 25.11.):
-- hochwertige, lebendige und kohärente Pixel-Art;
+- hochwertige, lebendige und kohärente Grafik: gemalte 2D-Figuren aus einem Guss, 3D-Welten nach der Weltregel (G21), weiche, leuchtende Effekte (~~Pixel-Art~~, ersetzt 24.12.2026);
 - anspruchsvolle Bosskämpfe;
 - ausgeprägte Charakterprogression;
 - überzeugende audiovisuelle Kampfinszenierung.
 
-**Nicht mehr Pixel-Art, sondern besser inszenierte Pixel-Art.**
+~~Nicht mehr Pixel-Art, sondern besser inszenierte Pixel-Art.~~ **Ersetzt (Nutzer 24.12.2026): kein Pixel-Art-Spiel mehr. Jede Welt soll überraschen; Maßstab ist die goldene Stadt (G21).**
 
 - **Entschieden (Nutzer, 25.11.): beides.**
   - Das Run-Format bleibt (30 Minuten, automatische Angriffe).
@@ -95,7 +95,7 @@ Kein Teil steht für sich; Details in [[Kampf & Begegnungen]].
 6. **Aus einem Guss:** Alle Assets wirken wie Teile desselben Spiels (Größenverhältnisse, Licht, Palette, Animationsqualität).
 7. **Steuerung zuerst:** Keine Animation verzögert die Eingabe oder sperrt die Bewegung unnötig.
    - **Eingabegeräte (Nutzerentscheidung 30.11.2026, umgesetzt am selben Tag; präzisiert 02.12.):** Ein Gamepad wird automatisch erkannt und gilt gleichzeitig mit Maus und Tastatur. Es gibt keine Umschaltung in den Einstellungen. „Gleichzeitig“ heißt: beide funktionieren, jedes mit eigenem Zeiger; das Pad bewegt nie den Mauszeiger, und in Menüs mit vielen kleinen Zielen (Talentbaum) springt es von Ziel zu Ziel. Belegung: [[UI, HUD & Menüs]], „Eingabe und Gamepad“.
-8. **Systeme statt Einzelanfertigungen:** Höhere Qualität entsteht über wiederverwendbare Bausteine, nicht über Sonderlösungen je Fähigkeit oder Gegner.
+8. **Systeme statt Einzelanfertigungen:** Höhere Qualität entsteht über wiederverwendbare Bausteine, nicht über Sonderlösungen je Fähigkeit oder Gegner. **Ausnahme seit 24.12.2026 (Nutzer):** Welten und Bosse bekommen ausdrücklich Einzelstücke und eigene Einfälle (G21).
 
 ## 5. Globale Grundsätze
 
@@ -110,9 +110,9 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | G5 | **Eigene Effekte verdecken nie überlebenswichtige Informationen.** Es gilt die visuelle Hierarchie. | [[Kampf & Begegnungen]] |
 | G6 | **Visuelle Intensität folgt der tatsächlichen Macht.** Hitbox und sichtbare Schadensfläche stimmen überein. | [[Fähigkeiten, VFX & Audio]] |
 | G7 | **Jede Figur ist in jeder Animation dieselbe Figur:** gleiche Proportionen, Farben und Größe in allen Richtungen. Kleidung, Haare und Umhänge reagieren auf Bewegung. Früher nur für Zaubermeisterin und Waldläufer gefordert, gilt jetzt für alle. | [[Klassen]], [[Visuelles Leitbild & Animation]] |
-| G8 | **Darstellung in Bildschirmauflösung für das ganze Spiel** (Nutzer, 15.12.2026). Die Darstellung aus „Tempel (Probe)“ wird auf alle Level und sichtbaren Ebenen übertragen. ~~Die vorhandenen Sprites einschließlich der Arkanistin A und der gemalten Optiken bleiben erhalten.~~ **Seit 21.12.2026 (Nutzer): Alle Figuren – Heldin, alle Klassen samt Arkanistin, Fuchs und Waldläufer, alle Gegner, alle Bosse – erscheinen in Bildschirmauflösung im Pixel-Look wie die neuen Skelette; keine grobe Pixelgrafik, keine Ausnahme. Bossfähigkeiten sind 3D in der Welt.** Ihre Bildauflösung bestimmt nicht die Auflösung der gesamten Szene. Größenverhältnisse und Proportionen bleiben gewahrt. Die 3D-Welt bleibt in Ausgabeauflösung. Für die Konstruktion von Effekten und die 3D-Angriffe der Bosse gelten die Fachregeln. | [[Visuelles Leitbild & Animation]] 4.5 und 4.6, [[Boss-Design]] E3 |
+| G8 | **Darstellung in Bildschirmauflösung für das ganze Spiel** (Nutzer, 15.12.2026). Die Darstellung aus „Tempel (Probe)“ wird auf alle Level und sichtbaren Ebenen übertragen. ~~Die vorhandenen Sprites einschließlich der Arkanistin A und der gemalten Optiken bleiben erhalten.~~ **Seit 21.12.2026 (Nutzer): Alle Figuren – Heldin, alle Klassen samt Arkanistin, Fuchs und Waldläufer, alle Gegner, alle Bosse – sind gemalte 2D-Bilder in Bildschirmauflösung nach der Standardtafel (seit 23.12.2026, [[Visuelles Leitbild & Animation]] 4.7; ersetzt den „Pixel-Look wie die neuen Skelette“ vom 21.12.); keine grobe Pixelgrafik, keine Ausnahme. Bossfähigkeiten sind 3D in der Welt.** Ihre Bildauflösung bestimmt nicht die Auflösung der gesamten Szene. Größenverhältnisse und Proportionen bleiben gewahrt. Die 3D-Welt bleibt in Ausgabeauflösung. Für die Konstruktion von Effekten und die 3D-Angriffe der Bosse gelten die Fachregeln. | [[Visuelles Leitbild & Animation]] 4.5 und 4.6, [[Boss-Design]] E3 |
 | G9 | **Fähigkeiten sind audiovisuelle Ereignisse** mit Phasen (Vorbereitung bis Abklingen). Ton und Bild werden gemeinsam entworfen. | [[Fähigkeiten, VFX & Audio]] |
-| G10 | **Nur freigegebene Grafikquellen:** FirstGame-ArtPack und daraus abgeleitete eigene Grafik. Keine alten Projektgrafiken als Ersatz, keine kopierten fremden Assets. **Grafikreferenzen ausschließlich aus modernen Spielen (Nutzer 10.12.2026):** neue Formen, Materialien, Silhouetten und Schattierung daran ausarbeiten. Ersetzt die alte Konsolenästhetik und die Bindung an das Masterbild; historische Bewegungsanalysen bleiben technische Dokumentation, keine aktuelle Grafikreferenz. **Octopath Traveler (HD-2D) ist die Qualitätsrichtung** (Nutzer 04.12.2026: so hochwertig und schön soll es werden), keine 1:1-Vorlage: nichts daraus kopieren oder nachbauen. Verbindlich für Form, Farbe und Technik ist das Stilregelwerk ([[Visuelles Leitbild & Animation]] 8). | [[Visuelles Leitbild & Animation]], [[Assets & Pipeline]] |
+| G10 | **Nur freigegebene Grafikquellen:** FirstGame-ArtPack und daraus abgeleitete eigene Grafik. Keine alten Projektgrafiken als Ersatz, keine kopierten fremden Assets. **Grafikreferenzen ausschließlich aus modernen Spielen (Nutzer 10.12.2026):** neue Formen, Materialien, Silhouetten und Schattierung daran ausarbeiten. Ersetzt die alte Konsolenästhetik und die Bindung an das Masterbild; historische Bewegungsanalysen bleiben technische Dokumentation, keine aktuelle Grafikreferenz. **Octopath Traveler (HD-2D) ist die Qualitätsrichtung** (Nutzer 04.12.2026: so hochwertig und schön soll es werden), keine 1:1-Vorlage: nichts daraus kopieren oder nachbauen. **Seit 24.12.2026 (Nutzer) ist der Maßstab für Welten die eigene goldene Stadt (G21); Figuren entstehen seit 23.12.2026 in der lokalen [[Bild-KI]].** Verbindlich für Form, Farbe und Technik ist das Stilregelwerk ([[Visuelles Leitbild & Animation]] 8). | [[Visuelles Leitbild & Animation]], [[Assets & Pipeline]] |
 | G11 | **Ehrlicher Status:** Ein Sprite, eine abspielende Animation oder verursachter Schaden heißt nicht „fertig“. Es gilt die Statusskala des [[Qualitätsstandard]]. | [[Qualitätsstandard]] |
 | G12 | **Keine Balancing-Zahlenänderungen ohne Auftrag** (HP, Schaden, XP, Klassenwerte, Skalierung, Drop-Raten). Darstellung darf sich ändern, Hitbox-Radien und Werte nicht. | `AGENTS.md` |
 | G13 | **Performance-Budgets** gelten für jede neue Funktion (Partikel, Lichter, Stimmen, Instanzen). | [[Technische Architektur]] |
@@ -122,7 +122,8 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | G17 | **Progression ist qualitativ.** Grundstufe kompakt und hochwertig; höhere Stufen bekommen neue Komponenten und Phasen, nicht nur Größe oder Partikelzahl. Gegnerische Gefahren bleiben auch im Endgame lesbar (Phase 2B). | [[Fähigkeiten, VFX & Audio]] |
 | G18 | **Persönliche Freigabe nur durch den Nutzer** im Review-Center. Technische QA ist keine Freigabe; freigegebene Inhalte sind Qualitätsreferenz (Phase 1). Seit 27.11. kommen Inhalte nur auf ausdrücklichen Wunsch des Nutzers ins Review-Center; sonst entscheidet der Agent nach diesem Kanon (Status „zurückgezogen“, keine Freigabe). | AGENTS.md „Review-Workflow“, [[Review-Center]] |
 | G19 | **Die Attacke ist die Warnung** (Designentscheidung des Nutzers 27.11.; seit 30.11. für alle Gegner umgesetzt, Gefahrenmarkierungen gibt es nicht mehr). Gegnerische Attacken kündigen sich durch sich selbst an: Körper, Ansetzen und Elemente, die sich in der späteren Trefferform aufbauen, steigern und auslösen. Keine zusätzlichen Marker, die genauso viel zeigen wie die Attacke selbst. Fairness bleibt Bedingung: Form der Vorzeichen = Trefferfläche, genug Vorlaufzeit, sichere Bereiche erkennbar; Ablauf, Timing und Trefferflächen bleiben unverändert. Vorbild ist das Flair von Final Fantasy XIV (Prinzip und Gefühl, keine Kopie). **Test seit 03.12.2026 (Nutzer: „die Grafik gefällt mir nicht … ausschalten, dann kann ich besser entscheiden, wo man es braucht“):** alle Vorzeichen gegnerischer Attacken sind ausgeschaltet (`global.hazard_warnings_shown`); es warnen nur Körper und Ansetzen der Gegner, Timing und Trefferflächen sind unverändert. Das widerspricht vorerst der Fairness-Bedingung dieser Regel; nach dem Spieltest legt der Nutzer fest, welche Attacken wieder ein Vorzeichen bekommen. | [[Kampf & Begegnungen]] 5.0, [[Boss-Design]] B2 |
-| G20 | **Ein Stilregelwerk für alles Sichtbare an Angriffen** (Nutzer 03.12.2026, K46): Farbsystem mit festen Elementfarben und Akzenten für eigen und feindlich, drei Ebenen (Ferne, Kern, Nähe), Tiefe, weiches Licht mit Obergrenzen, fester Zeitablauf, Rangmuster 1/6/9, Lesbarkeit ohne Marker. Codex zeichnet das Gestaltete, Claude setzt die Technik um. | [[Visuelles Leitbild & Animation]] 8 |
+| G20 | **Ein Stilregelwerk für alles Sichtbare an Angriffen** (Nutzer 03.12.2026, K46): Farbsystem mit festen Elementfarben und Akzenten für eigen und feindlich, drei Ebenen (Ferne, Kern, Nähe), Tiefe, weiches Licht mit Obergrenzen, fester Zeitablauf, Rangmuster 1/6/9, Lesbarkeit ohne Marker. ~~Codex zeichnet das Gestaltete, Claude setzt die Technik um.~~ Seit 24.12.2026 (Nutzer): Claude gestaltet und baut alles, kein Codex (`AGENTS.md` „Wer gestaltet“); das Regelwerk gilt in seiner Pixelfassung nur noch für die GameMaker-Vorlage. | [[Visuelles Leitbild & Animation]] 8 |
+| G21 | **Weltregel: jede Welt wie die goldene Stadt** (Nutzer 24.12.2026). Jede Welt hat eine Raumidee, die nur sie hat, drei Tiefenebenen mit Bewegung, drei Wahrzeichen, einen Wandel über die 30 Minuten und antwortet auf den Kampf. Dafür erlaubt: Höhe fürs Auge (der Kampf bleibt flach, G4), Dächer und Höhlen mit freiem Ausschnitt um die Heldin, eigene Kartenformen, eine Kamera, die für Ausblicke und Bossauftritte zurückfährt. Gilt für alle Welten; die vier älteren werden nachgezogen. | [[Visuelles Leitbild & Animation]] 4.3a, [[Qualitätsstandard]] 3 |
 
 ## 6. Aufgelöste Widersprüche (Audit 25.11.2026)
 

@@ -497,6 +497,19 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 3. **Danach, noch nicht begonnen:** ein Level in einer Höhle oder der Hölle, eines über den Wolken.
 4. **Burg Nebelgrat bleibt Level 4** (Nutzer 24.12.).
 
+### Weltregel: jede Welt wie die goldene Stadt (Nutzer 24.12.2026)
+**Entschieden (angeklickt):** Soll in [[Visuelles Leitbild & Animation]] 4.3a, Prüfung in [[Qualitätsstandard]] 3 (W1 bis W8). Nichts davon ist begonnen; die Reihenfolge bestimmt der Nutzer.
+
+| Nr. | Schritt | Stand |
+|---|---|---|
+| WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | offen |
+| WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | offen (den Ausschnitt gibt es in den Wüstenleveln) |
+| WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | offen |
+| WR4 | Kamera fährt bei Ausblicken und Bossauftritten kurz zurück | offen |
+| WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat, je ein eigener Auftrag | offen |
+| WR6 | Goldene Stadt und Wüste aus Glas gegen W1 bis W8 prüfen; nach erstem Blick fehlen in beiden der Wandel über die 30 Minuten und die Antwort auf den Kampf | offen |
+| WR7 | Eigene Musik für die beiden Wüstenlevel aus dem lokalen Musikmodell ([[Audio]]) | Werkzeug gebaut 24.12., Stücke offen |
+
 ### Geschichte (Nutzer 23.12.2026)
 Soll: [[Geschichte & Welt]], Ist: [[Geschichte im Spiel]]. Gebaut 23.12.2026, nicht abgenommen: Sätze und Chronik, Bossnamen, die Frage mit zwei Enden. Seit 24.12. folgt die Geschichte den Orten („Levelorte“). Gebaut wird erst nach der Wahl des Nutzers: Änderungen an Bossfiguren, zweite Gestalt des Königs, eigene Welten ab Level 5, Scherenschmied, Glockenträger.
 

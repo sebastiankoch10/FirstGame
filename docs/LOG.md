@@ -4,6 +4,11 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Regeln durchgesehen und bereinigt, Weltregel, Musikwerkzeug
+Nutzer: alle Regeln auf Kollisionen und Bremsen für gute Grafik durchsehen, Musik mit einem kostenlosen Werkzeug. Angeklickt und eingearbeitet: kein Codex, kein Pixel-Art-Spiel mehr, Abnahme per Klick, Prüfer auf Godot umgestellt mit Kriterien für Welten; Weltregel nach der goldenen Stadt mit vier gefallenen Grenzen und eigenen Ideen (gebaut ist davon nichts, Schritte WR1 bis WR7). Musik: ACE-Step 1.5 (MIT) in der Bild-KI, `tests/tools/musik/lied.py`, Probestück von 40 s in 26 s; Suno nicht (kostenlos nur privat).
+Tests: `qa.py --suites docs` PASS; Musikmodell Prüfsumme PASS, Probestück PASS (nicht gehört). Godot-Tests NOT RUN (kein Spielcode geändert).
+Dateien: `AGENTS.md`, `.claude/agents/visual-qa.md`, `.codex/agents/visual-qa.toml`, `docs/Design/` (Leitbild, Visuelles Leitbild, Qualitätsstandard, Fähigkeiten VFX & Audio, Techniken & Farben, Roadmap), `docs/Systeme/Audio.md`, `Bild-KI.md`, `docs/DECISIONS.md`, `tests/tools/musik/lied.py`.
+
 ### 24.12.2026 · Claude · Schakalwache fertig und im Spiel
 Erste Wüstenfigur in allen Richtungen und Bewegungen (75 Bilder): Standbilder aus dem gewählten Bild, Laufbeine gemalt und in der Farbe an den Stand angeglichen, Ausholen aus dem zerlegten Standbild (Waffe in 12 von 12 Bildern richtig, vorher 0 von 6 und 2 von 8), Hieb gemalt, Treffer und Sterben gerechnet. Nutzer nach dem ersten Film: nur „Angriff mit Ausholen“ besser, nach dem zweiten: „Passt so“. Im Spiel der Krieger der goldenen Stadt, Späher und Wächter bleiben dort Skelette. Dazu der Wunsch des Nutzers „für die Zukunft etwas mehr Studio Ghibli“ (nichts Bestehendes überarbeiten, der Wurzelwächter bleibt). Godot-Tests 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs,static,effects` PASS; `visual-qa` einmal (Laufbeine anders als im Stand, in [[Bugs & Ideen]]). Lasttest und GameMaker-Suiten NOT RUN.
 Dateien: `tests/tools/bildki/wesen.py`, `tests/tools/bildki/laufen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/jackal_guard.*`, `FirstGame_ArtPack/gegner_2026-12/jackal_guard.*`, `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/glas_*.png` und `stadt_*.png`, `docs/Systeme/Bild-KI.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, `docs/_archive/LOG_2026.md`.
@@ -141,9 +146,3 @@ Pause → Optionen (und Titel → Einstellungen) → „Samurai-Stil (Probe)“:
 
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 5: Level 4 bis 9
 Oberes Ende der Levelfaktoren gedämpft (`godot/scripts/sim/sim.gd`, `horde.gd`), gemessen mit `balance.py runs --gear` und `talents -1`. Godot-Tests 1841 PASS.
-
-### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 4: Behemoth in Bildschirmauflösung, Treffer-Blitz
-`tests/tools/godot/figures3d/behemoth.py` (neu), `guardian.py` (Renderteil gemeinsam), `import_assets.py`, `godot/scripts/view/boss_view.gd` (Treffer-Blitz aller Bosse 0,3→0,1 und 0,45→0,16; Lichtdeckel Behemoth), `godot/assets/figures/behemoth.*`.
-
-### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 3: Wächter in Bildschirmauflösung
-`tests/tools/godot/figures3d/guardian.py` (neu), `import_assets.py` (`model`), `godot/scripts/view/world_view.gd`, `main.gd` (`guard=1`), `godot/assets/figures/guardian_*`. Godot-Tests 1841 PASS. Behemoth und Hexen folgen.

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, qualitaet, abnahme, qa]
-updated: 2026-12-15
+updated: 2026-12-24
 status: verbindlich (Abnahme aller neuen und überarbeiteten Inhalte)
 ---
 # Qualitätsstandard und Abnahme
@@ -17,7 +17,7 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 | **visuell geprüft** | Laufzeitaufnahmen bzw. Kontaktbögen angesehen, die messbaren Kriterien unten erfüllt | Agent mit Bildnachweis |
 | **nach Kanon entschieden** (seit 27.11.) | Der Agent hat den Inhalt nach [[Leitbild]], Fachdokument und diesem Standard beurteilt, mit technischer QA und bei sichtbaren Inhalten einer visual-qa-Zweitmeinung. Im Review-Center kein Eintrag oder Status „zurückgezogen“. **Keine Freigabe.** | Entwickler-Agent mit Nachweis |
 | **reviewbereit** | Szenario auf ausdrücklichen Wunsch des Nutzers (seit 27.11.) im Review-Center registriert und startbar ([[Review-Center]]) | Entwickler-Agent |
-| **künstlerisch abgenommen** (= persönlich freigegeben) | Der Nutzer hat Aussehen, Bewegung und Ton im Spiel (F5, Review-Center) beurteilt und mit „Gut“ freigegeben; gilt nur für die freigegebene Revision | **nur der Nutzer** (Klick im Spiel) |
+| **künstlerisch abgenommen** (= persönlich freigegeben) | Der Nutzer hat Aussehen, Bewegung und Ton beurteilt und freigegeben: in der GameMaker-Vorlage im Spiel (F5, Review-Center, „Gut“), in der Godot-Fassung seit 24.12.2026 per Klick auf „passt“ zu einem Film, Bild oder Stück im Chat; gilt nur für das Gezeigte bzw. die freigegebene Revision | **nur der Nutzer** (Klick im Spiel oder im Chat) |
 | **vollständig** | alle Punkte der Checkliste, inklusive künstlerischer Abnahme und Doku | **nur der Nutzer** |
 
 - Testergebnisse immer als **PASS / FAIL / BLOCKED / NOT RUN**.
@@ -39,6 +39,12 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 | Q9 | **Ton:** Cue je Phase nach Phasentabelle; Drosselung bei hoher Frequenz; keine Lautstärkespitzen | Harness zählt Stimmen; Hörabnahme durch den Nutzer |
 | Q10 | **Dokumentation:** Designdokument bzw. Systemnotiz aktualisiert, Entscheidung in `DECISIONS.md` | Diff |
 | Q11 | **Regression:** passende Suiten über `tests/tools/qa.py` PASS | `tests/reports/qa-last.json` |
+
+**Geltung (Nutzer 24.12.2026, „Prüfer umstellen“):** Q1 bis Q4 und der Punkt „Effekt-Baustein“ gelten in ihrer Pixelfassung nur noch für die GameMaker-Vorlage. In der Godot-Fassung wird geprüft:
+- **Figuren** nach der Grundregel ([[Visuelles Leitbild & Animation]] 4.7): gemacht wie die Standardtafel, keine groben Pixel, nichts gestreckt oder verwaschen, Fußpunkt ruhig, nichts flimmert zwischen den Bildern, dieselbe Figur in allen Richtungen.
+- **Effekte** nach den fünf Regeln aus [[Fähigkeiten, VFX & Audio]] „Wucht ohne Fülle“ und nach „Gestalt vor Licht“.
+- **Welten** nach den Kriterien W1 bis W8 in Abschnitt 3.
+- Q5 bis Q11 gelten unverändert; gemessen wird in Godot mit `python tests/tools/godot/run.py test`, `shot`, `record`, `perf` ([[Godot-Fassung]]).
 
 ## 3. Zusätzliche Kriterien je Inhaltstyp
 
@@ -71,7 +77,18 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 - Sofort als diese Fähigkeit erkennbar (Form, Farbe, Ton).
 - Aufnahme aller drei Bänder nebeneinander.
 
-**Effekt-Baustein**
+**Welt bzw. Level (seit 24.12.2026, Nutzer; Maßstab ist die goldene Stadt, [[Visuelles Leitbild & Animation]] 4.3a)**
+- W1 **Raumidee:** eine räumliche Idee, die nur diese Welt hat, in einem Satz benannt und im Film zu sehen.
+- W2 **Tiefe:** drei Ebenen (unten, hinten, oben), in jeder bewegt sich etwas.
+- W3 **Wahrzeichen:** drei, von weitem sichtbar, aus verschiedenen Zonen zu erkennen.
+- W4 **Wandel:** Licht, Wetter oder die Welt selbst ändern sich über die 30 Minuten; belegt mit Aufnahmen von Minute 1, 15 und 29.
+- W5 **Antwort:** Die Welt reagiert auf Schritte, Treffer und Einschläge (mindestens zwei Arten).
+- W6 **Lesbarkeit:** Heldin, Gegner und Gefahren heben sich überall vom Boden ab; nichts verdeckt die Heldin ohne freien Ausschnitt; keine leeren, gleichförmigen Flächen.
+- W7 **Wege:** Jeder Punkt der Karte ist erreichbar, kein Gegner bleibt hängen, die Horde kommt bei der Heldin an (Prüfung wie bei den Wüstenleveln: `godot/tests/gen_tests.gd`).
+- W8 **Leistung:** 60 Bilder je Sekunde bei 150 Gegnern (`run.py perf`).
+- Nachweis: ein Film (Gang durch alle Zonen, Kampf, Wahrzeichen) im Chat mit Frage zum Anklicken.
+
+**Effekt-Baustein** (GameMaker-Vorlage; in Godot gelten die fünf Regeln, Abschnitt 2 „Geltung“)
 - Auf dem Raster der Figuren (ein Artpixel = eine Welteinheit; [[Visuelles Leitbild & Animation]] 8.3).
 - Element-Sprache eingehalten.
 - Kein Strecken auf beliebige Größen.
@@ -81,7 +98,7 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 - Gleicher Rahmen- und Lichtstil wie das vorhandene Set.
 - UI-Texte auf Deutsch ohne Umlaute (ae/oe/ue).
 
-## 3a. Prüfliste je Effekt (Stilregelwerk, seit 03.12.2026)
+## 3a. Prüfliste je Effekt (Stilregelwerk, seit 03.12.2026; nur noch GameMaker-Vorlage)
 Für jeden Eintrag der Überarbeitung (Fähigkeit je Rang, Auto-Hit, Entladung, Bossattacke, Gegnerangriff), geprüft an einer Aufnahme (`record_scene.py`) im Wald bei echtem Licht:
 1. **Farbe** aus der zentralen Tabelle; Element sofort erkennbar; eigen und feindlich am Akzent unterscheidbar ([[Visuelles Leitbild & Animation]] 8.2).
 2. **Drei Ebenen** vorhanden (Ferne, Kern, Nähe); keine flache Fläche, keine Randlinie, keine alte Darstellung derselben Attacke darunter (8.3).
@@ -91,7 +108,7 @@ Für jeden Eintrag der Überarbeitung (Fähigkeit je Rang, Auto-Hit, Entladung, 
 6. **Rangmuster:** Rang 1 und 6 nebeneinander zeigen den Sprung ohne Wertänderung (8.7); Rang 9 sieht seit 05.12. aus wie Rang 6.
 7. **Lesbarkeit:** feindliche Attacken ohne Marker lesbar, eigene verdecken keine Bossgefahr, eigene Bodeneffekte ≤ 0,35 Deckkraft (8.8).
 8. **Raster und Leistung:** ganze Pixel, keine Streckung; Partikel- und Lichtbudget eingehalten (Q1, Q8).
-9. **Herkunft:** gestaltete Formen von Codex; fehlt ein Bogen, ist der Eintrag in [[Bugs & Ideen]] als „wartet auf Codex“ vermerkt.
+9. ~~**Herkunft:** gestaltete Formen von Codex; fehlt ein Bogen, ist der Eintrag in [[Bugs & Ideen]] als „wartet auf Codex“ vermerkt.~~ Entfällt seit 24.12.2026 (Nutzer: kein Codex, Claude gestaltet alles).
 Die künstlerische Abnahme macht nur der Nutzer.
 
 ## 4. Review- und Abnahmeprozess
@@ -108,6 +125,7 @@ Die künstlerische Abnahme macht nur der Nutzer.
    - Er setzt höchstens „visuell geprüft“.
 3. **Ohne Prüfwunsch des Nutzers** (seit 27.11. der Normalfall): Der Entwickler-Agent entscheidet nach dem Kanon und berichtet den Status „nach Kanon entschieden“ mit den Nachweisen aus 1 und 2. Er legt keinen Review-Eintrag an.
 4. **Nutzer:** bestimmt, was er im Review-Center sehen will, spielt mit F5 das Szenario und urteilt im Escape-Menü mit „Gut“ („künstlerisch abgenommen“) oder „Nicht gut“ mit Kommentar. Ablauf und Revisionsschutz: AGENTS.md „Review-Workflow“, [[Review-Center]] (seit 26.11.).
+   - **Godot-Fassung (Nutzer 24.12.2026):** Film, Bild oder Stück kommt in den Chat, dazu eine Frage zum Anklicken; „passt“ ist die Abnahme des Gezeigten (`AGENTS.md` „Review-Center“ 7).
    - Korrekturen fließen als Entscheidung in das Designdokument ein.
 5. **Abweichungen vom Standard** sind erlaubt, wenn sie begründet und im Designdokument als Ausnahme vermerkt sind.
 
