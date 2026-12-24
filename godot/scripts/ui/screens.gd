@@ -37,6 +37,7 @@ var reroll := false               # "Neu wuerfeln" was pressed (main reads it on
 var link: Array = []              # [place, element] the drag menu linked (main reads it once)
 var held := -1                    # the element out in the drag menu, -1 while it is closed
 var el_sel := 0                   # the marked place of the drag menu
+var el_sock := -1                 # K85: the socket chosen at that place (up/down or the pointer on it), -1: where the orb goes by itself
 var dragging := false             # the element hangs at the pointer while the button is held
 var by_keys := false              # chosen with the keys: the element floats above the marked place
 var mouse_guard := false          # the press that closed the menu must not make her walk
@@ -275,6 +276,7 @@ func open_element(el: int = -1, drag: bool = false, slot: int = -1) -> bool:
 	dragging = drag
 	by_keys = not drag
 	el_sel = slot if slot >= 0 else _first_slot(el)
+	el_sock = -1
 	audio.play("ui_click", 0.8)
 	return true
 
@@ -291,29 +293,59 @@ func _first_slot(el: int) -> int:
 			return k
 	return 0
 
+## The places of the menu: the six of the abilities and, last, her weapon (K85, Elements.weapon_slot).
 func _slot_count() -> int:
-	return AbilityData.slots(true) + AbilityData.slots(false)
+	return Elements.weapon_slot() + 1
 
 func _slot_ok(k: int, el: int) -> bool:
+	if k == Elements.weapon_slot():
+		return sim.elements.weapon_el != el
 	var f: Form = sim.abilities.at_slot(k)
-	return f != null and sim.abilities.can_take(f, el)
+	return f != null and sim.abilities.can_take(f, el, _sock(k, el))
 
-## Places of the menu, large, at the bottom middle (edrag_layout): rectangles in the order of the bar.
+## The socket of place k the held orb would go into (K85): the one chosen there while it can take the orb, else where
+## it goes by itself (Abilities.socket_for); -1 none.
+func _sock(k: int, el: int) -> int:
+	var f: Form = sim.abilities.at_slot(k)
+	if f == null:
+		return -1
+	if k == el_sel and el_sock >= 0 and sim.abilities.can_take(f, el, el_sock):
+		return el_sock
+	return sim.abilities.socket_for(f, el)
+
+## Places of the menu, large, at the bottom middle (edrag_layout): her weapon first, then the abilities in the order
+## of the bar. The rectangle of her weapon is the last of the list (its place number).
 func _slot_rects() -> Array:
 	var na := AbilityData.slots(true)
-	var n := _slot_count()
-	var tw := n * EL_S + (n - 1) * EL_GAP + EL_SPLIT
+	var n := Elements.weapon_slot()
+	var tw := (n + 1) * EL_S + n * EL_GAP + 2.0 * EL_SPLIT
 	var x0 := roundf((W - tw) * 0.5)
 	var out: Array = []
 	for k in n:
-		out.append(Rect2(x0 + k * (EL_S + EL_GAP) + (EL_SPLIT if k >= na else 0.0), EL_Y, EL_S, EL_S))
+		out.append(Rect2(x0 + EL_S + EL_GAP + EL_SPLIT + k * (EL_S + EL_GAP) + (EL_SPLIT if k >= na else 0.0), EL_Y, EL_S, EL_S))
+	out.append(Rect2(x0, EL_Y, EL_S, EL_S))
 	return out
 
 func _slot_at(p: Vector2) -> int:
 	var R := _slot_rects()
 	for k in R.size():
-		if (R[k] as Rect2).has_point(p):
+		if (R[k] as Rect2).grow_individual(0.0, 14.0, 0.0, 0.0).has_point(p):     # the sockets stand on the upper edge
 			return k
+	return -1
+
+## Middle of socket j of n on the upper edge of a place (K85).
+static func _sock_pos(r: Rect2, j: int, n: int) -> Vector2:
+	return Vector2(r.end.x - 8.0 - (n - 1 - j) * 27.0, r.position.y - 2.0)
+
+## The socket of place k under the pointer, -1 none.
+func _sock_at(k: int, p: Vector2) -> int:
+	var f: Form = sim.abilities.at_slot(k)
+	if f == null:
+		return -1
+	var n := Abilities.sockets(f)
+	for j in n:
+		if p.distance_to(_sock_pos(_slot_rects()[k], j, n)) <= 14.0:
+			return j
 	return -1
 
 ## Links the held element to place k; a refusal when it cannot take it.
@@ -321,7 +353,7 @@ func _link(k: int) -> void:
 	if k < 0 or not _slot_ok(k, held):
 		audio.play("ui_back", 0.8)
 		return
-	link = [k, held]
+	link = [k, held] if k == Elements.weapon_slot() else [k, held, _sock(k, held)]
 	close_element(true)
 
 func _element_input(ev: InputEvent) -> void:
@@ -332,12 +364,24 @@ func _element_input(ev: InputEvent) -> void:
 			close_element()
 		elif key == KEY_LEFT or key == KEY_A:
 			el_sel = (el_sel + n - 1) % n
+			el_sock = -1
 			by_keys = true
 			audio.play("ui_hover", 0.4)
 		elif key == KEY_RIGHT or key == KEY_D:
 			el_sel = (el_sel + 1) % n
+			el_sock = -1
 			by_keys = true
 			audio.play("ui_hover", 0.4)
+		elif key == KEY_UP or key == KEY_DOWN or key == KEY_W or key == KEY_S:
+			# K85: the other socket of the marked place, while it can take the orb
+			var f: Form = sim.abilities.at_slot(el_sel)
+			var other := 1 - _sock(el_sel, held)
+			if f != null and other >= 0 and other <= 1 and sim.abilities.can_take(f, held, other):
+				el_sock = other
+				by_keys = true
+				audio.play("ui_hover", 0.4)
+			else:
+				audio.play("ui_back", 0.5)
 		elif key == KEY_ENTER or key == KEY_KP_ENTER or key == KEY_SPACE:
 			_link(el_sel)
 		elif key == KEY_E or key == KEY_TAB:
@@ -350,6 +394,7 @@ func _element_input(ev: InputEvent) -> void:
 		var k := _slot_at(Ui.mouse(self))
 		if k >= 0:
 			el_sel = k
+			el_sock = _sock_at(k, Ui.mouse(self))
 		by_keys = false
 	elif ev is InputEventMouseButton:
 		var p := Ui.mouse(self)
@@ -934,18 +979,24 @@ func _element() -> void:
 	Ui.text(self, Ui.cond_b(), W * 0.5, 41, "PAUSE - ELEMENT EINSETZEN", 15, Ui.TEXT, 1, 0.6)
 	# the arc over the veil, the held container as an empty socket
 	Hud.draw_orbs(self, sim, el, time)
-	# the six places, large
+	# her weapon and the six places, large
 	var rects := _slot_rects()
 	var na := AbilityData.slots(true)
-	var first: Rect2 = rects[0]
-	var last: Rect2 = rects[rects.size() - 1]
-	var panel := Rect2(first.position.x - 16, EL_Y - 38, last.end.x - first.position.x + 32, EL_S + 38 + 34)
+	var wk := Elements.weapon_slot()
+	var first: Rect2 = rects[wk]
+	var last: Rect2 = rects[wk - 1]
+	var panel := Rect2(first.position.x - 16, EL_Y - 62, last.end.x - first.position.x + 32, EL_S + 62 + 34)
 	Ui.panel(self, panel, Color(0.05, 0.06, 0.1, 0.94), Ui.GOLD_LO)
-	Ui.text(self, Ui.cond_b(), first.position.x, panel.position.y + 18, "AKTIV", 14, Ui.ACCENT, 0, 0.5)
-	Ui.text(self, Ui.cond_b(), (rects[na] as Rect2).position.x, panel.position.y + 18, "PASSIV", 14, Ui.ACCENT, 0, 0.5)
+	Ui.text(self, Ui.cond_b(), first.position.x, panel.position.y + 14, "WAFFE", 14, Ui.ACCENT, 0, 0.5)
+	Ui.text(self, Ui.cond_b(), (rects[0] as Rect2).position.x, panel.position.y + 14, "AKTIV", 14, Ui.ACCENT, 0, 0.5)
+	Ui.text(self, Ui.cond_b(), (rects[na] as Rect2).position.x, panel.position.y + 14, "PASSIV", 14, Ui.ACCENT, 0, 0.5)
 	var mouse := Ui.mouse(self)
 	var q: Rect2 = rects[clampi(el_sel, 0, rects.size() - 1)]
-	var tok := Vector2(q.get_center().x, q.position.y - 14.0 + 2.0 * sin(time * 5.5)) if by_keys and not dragging else mouse
+	# chosen with the keys the orb floats above the socket it would go into (K85)
+	var rest := Vector2(q.get_center().x, q.position.y - 24.0)
+	if _slot_ok(el_sel, el):
+		rest = (_sock_pos(q, 0, 1) if el_sel == wk else _sock_pos(q, _sock(el_sel, el), Abilities.sockets(sim.abilities.at_slot(el_sel)))) + Vector2(0.0, -22.0)
+	var tok := rest + Vector2(0.0, 2.0 * sin(time * 5.5)) if by_keys and not dragging else mouse
 	# dashes from the container to the element at the pointer
 	var o := Hud.orb_pos(el)
 	var d := o.distance_to(tok)
@@ -960,16 +1011,25 @@ func _element() -> void:
 		var on := i == el_sel
 		draw_rect(r.grow(2), Color(0.16, 0.12, 0.07, 1.0) if on and ok else Color(0.07, 0.07, 0.1, 1.0))
 		draw_rect(r.grow(2), (Ui.ACCENT if ok else Ui.HP) if on else Color(1, 1, 1, 0.1), false, 2.0 if on else 1.0)
-		if f != null:
+		if i == wk:
+			# K85: her weapon and its one socket
+			pix.items.append([Ui.tex("eqi_weapon_%s_0" % ("mage" if sim.arcane.enabled else "samurai")), Rect2(r.position + Vector2(10, 10), Vector2(64, 64))])
+			if not ok:
+				draw_rect(r, Color(0, 0, 0, 0.5))
+			_socket(_sock_pos(r, 0, 1), sim.elements.weapon_el, on and ok)
+			Ui.text(self, Ui.sans_b(), r.get_center().x, r.end.y + 14.0, "Auto-Hit", 14, Color("F3EAD8"), 1, 0.6)
+		elif f != null:
 			pix.items.append_array(Ui.ability_icons(f, Rect2(r.position + Vector2(10, 10), Vector2(64, 64))))
 			if not ok:
 				draw_rect(r, Color(0, 0, 0, 0.5))
-			if f.el >= 0:
-				_badge(r.end.x - 4.0, r.position.y + 4.0, f.el)
+			var sn := Abilities.sockets(f)
+			var aim := _sock(i, el) if on and ok else -1
+			for j in sn:
+				_socket(_sock_pos(r, j, sn), f.el if j == 0 else f.el2, aim == j)
 			Ui.text(self, Ui.sans_b(), r.get_center().x, r.end.y + 14.0, _short(f.title()), 14, Color("F3EAD8"), 1, 0.6)
 		else:
 			Ui.text(self, Ui.sans(), r.get_center().x, r.get_center().y, "leer", 16, Color("7E869E"), 1, 0.4)
-	_preview(q, sim.abilities.at_slot(el_sel), el)
+	_preview(q, el_sel, el)
 	# the element at the pointer: a soft light, a bright drop of the element in a dark rim and its sign
 	for j in 4:
 		draw_circle(tok, 22.0 - j * 3.0, Color(R[1], 0.12))
@@ -980,7 +1040,22 @@ func _element() -> void:
 	var sign := Ui.tex("elem_%d" % el)
 	draw_texture_rect(sign, Rect2(tok.x - 8.5, tok.y - 7.5, 17, 17), false, Color(0, 0, 0, 0.6))
 	draw_texture_rect(sign, Rect2(tok.x - 8, tok.y - 8, 16, 16), false, Color.WHITE)
-	Ui.text(self, Ui.cond(), W * 0.5, 78, "Halten und ziehen oder Pfeile und Enter - E: naechstes Element - Rechtsklick oder Esc: zuruecklegen", 17, Ui.TEXT2, 1, 0.8)
+	Ui.text(self, Ui.cond(), W * 0.5, 78, "Halten und ziehen oder Pfeile und Enter - Hoch/Runter: anderer Sockel - E: naechstes Element - Rechtsklick oder Esc: zuruecklegen", 17, Ui.TEXT2, 1, 0.8)
+
+## A socket of a place (K85): the orb in it as a plaque, an empty one as a dark hollow with a rim; the socket the held
+## orb would go into glows in the colour of that orb.
+func _socket(p: Vector2, el: int, aim: bool) -> void:
+	if aim:
+		draw_circle(p, 16.0 + 1.5 * sin(time * 7.0), Color(AbilityData.ramp(held)[1], 0.4))
+	if el >= 0:
+		_badge(p.x, p.y, el)
+	else:
+		draw_circle(p, 11.0, Ui.VOID)
+		draw_circle(p, 9.5, Color(0.12, 0.11, 0.15))
+		draw_arc(p, 9.5, 0.0, TAU, 24, Color(Ui.GOLD_LO, 0.95), 1.5, true)
+		draw_circle(p + Vector2(-2.5, -3.0), 2.0, Color(1, 1, 1, 0.12))
+	if aim:
+		draw_arc(p, 12.5, 0.0, TAU, 28, Ui.ACCENT, 2.0, true)
 
 ## An element an ability carries: a small round plaque at the corner of its place.
 func _badge(x: float, y: float, el: int) -> void:
@@ -994,18 +1069,28 @@ func _short(t: String) -> String:
 	return t if t.length() <= 13 else t.substr(0, 12) + "."
 
 ## The card above the marked place: what the ability becomes with the element, or why it cannot take it.
-func _preview(q: Rect2, f: Form, el: int) -> void:
-	var cw := 360.0
-	var ok := f != null and sim.abilities.can_take(f, el)
+func _preview(q: Rect2, k: int, el: int) -> void:
+	var cw := 380.0
+	var weapon := k == Elements.weapon_slot()
+	var f: Form = sim.abilities.at_slot(k)
+	var ok := _slot_ok(k, el)
+	var sock := -1 if weapon else _sock(k, el)
 	var title := ""
 	var sub := ""
 	var txt := ""
 	var old := -1
 	var pv := {}
-	if ok:
-		pv = sim.abilities.preview(f, el)
+	var name := AbilityData.element_name(el)
+	if weapon:
+		# K85: the orb in the socket of her weapon
+		title = String(WeaponElements.DEFS[el]["title"]) if ok and WeaponElements.DEFS.has(el) else "Auto-Hit"
+		sub = "Auto-Hit + %s" % name
+		txt = "%s\nGilt in diesem Lauf fuer alle Hits, denen die Talente kein Element geben." % WeaponElements.TEXT[el] if ok else "Traegt schon %s." % name
+		old = sim.elements.weapon_el if ok else -1
+	elif ok:
+		pv = sim.abilities.preview(f, el, sock)
 		title = pv["title"]
-		sub = "%s + %s" % [pv["form"], AbilityData.element_name(el)]
+		sub = "%s + %s" % [pv["form"], name] if sock == 0 else "Zweiter Sockel: %s + %s" % [AbilityData.element_name(f.el), name]
 		txt = pv["text"]
 		old = pv["old"]
 	elif f == null:
@@ -1013,18 +1098,28 @@ func _preview(q: Rect2, f: Form, el: int) -> void:
 		txt = "Hier liegt noch keine Faehigkeit."
 	else:
 		title = f.title()
-		txt = "Traegt schon %s." % AbilityData.element_name(el) if f.el == el else "Nimmt kein Element auf."
+		txt = "Traegt schon %s." % name if f.el == el else "Nimmt kein Element auf."
 	var font := Ui.sans()
 	var th := font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, cw - 28.0, 16, -1).y
 	var ch := (78.0 if ok else 46.0) + th + (34.0 if ok else 14.0) + (20.0 if old >= 0 else 0.0)
 	var cx := clampf(q.get_center().x - cw * 0.5, 8.0, W - cw - 8.0)
-	var cy := EL_Y - 38.0 - ch - 12.0
+	var cy := EL_Y - 62.0 - ch - 10.0
 	var r := Rect2(cx, cy, cw, ch)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if ok else Ui.GOLD_LO)
 	if ok:
-		pix.items.append([Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
-		Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, ">", 20, Ui.GOLD_HI, 1, 0.6)
-		pix.items.append([Ui.ability_icon(Abilities.fassung(f.id, el)), Rect2(cx + 82, cy + 14, 44, 44)])
+		if weapon or sock == 1:
+			# the ability (her weapon) stays what it is: its picture and the orb that joins it
+			pix.items.append([Ui.tex("eqi_weapon_%s_0" % ("mage" if sim.arcane.enabled else "samurai")) if weapon else Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
+			Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, "+", 22, Ui.GOLD_HI, 1, 0.6)
+			var R: Array = AbilityData.ramp(el)
+			draw_circle(Vector2(cx + 104, cy + 36), 19.0, Ui.VOID)
+			draw_circle(Vector2(cx + 104, cy + 36), 17.5, R[3])
+			draw_circle(Vector2(cx + 104, cy + 36), 15.5, (R[3] as Color).lerp(R[2], 0.5))
+			draw_texture_rect(Ui.tex("elem_%d" % el), Rect2(cx + 94, cy + 26, 20, 20), false, Color.WHITE)
+		else:
+			pix.items.append([Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
+			Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, ">", 20, Ui.GOLD_HI, 1, 0.6)
+			pix.items.append([Ui.ability_icon(Abilities.fassung(f.id, el)), Rect2(cx + 82, cy + 14, 44, 44)])
 		Ui.text(self, Ui.serif_b(), cx + 140, cy + 26, title, 20, Ui.element_col(el), 0, 0.7)
 		Ui.text(self, Ui.sans(), cx + 140, cy + 48, sub, 15, Ui.MUTED, 0, 0.5)
 		var ty := cy + 78.0
@@ -1035,5 +1130,5 @@ func _preview(q: Rect2, f: Form, el: int) -> void:
 		Ui.text(self, Ui.sans_b(), cx + 14, cy + ch - 18, "Loslassen: verknuepfen" if dragging else "Klick oder Enter: verknuepfen", 15, Color("8FB6FF"), 0, 0.5)
 	else:
 		Ui.text(self, Ui.serif_b(), cx + 14, cy + 22, title, 19, Ui.TEXT, 0, 0.6)
-		draw_multiline_string(font, Vector2(cx + 14, cy + 50), txt, HORIZONTAL_ALIGNMENT_LEFT, cw - 28.0, 16, -1, Color(0.85, 0.3, 0.3) if f != null else Ui.MUTED)
+		draw_multiline_string(font, Vector2(cx + 14, cy + 50), txt, HORIZONTAL_ALIGNMENT_LEFT, cw - 28.0, 16, -1, Color(0.85, 0.3, 0.3) if f != null or weapon else Ui.MUTED)
 

@@ -307,3 +307,13 @@ func test_kept() -> void:
 	T.check("kept: then into her weapon, then it keeps the charge", l2.size() == 2 and l2[0] == Elements.weapon_slot(), str(l2))
 	b.elements.weapon_el = 6
 	T.check("kept: with every socket filled the bot keeps its charges", bot._link(b).is_empty())
+	# the start option of pictures and films: "101:3+1" is the fireball of rank 3 with ice in its second socket
+	var o: Sim = T.quiet()
+	o.abilities.start_with(o, "101:3+1,103:2+2,404+1")
+	var o1: Form = o.abilities.find(101)
+	var o2: Form = o.abilities.find(103)
+	var o3: Form = o.abilities.find(404)
+	T.check("kept: a start build names the orb of the second socket", o1 != null and o1.rank == 3 and o1.el2 == 1 and o2 != null and o2.el2 == o2.el)
+	T.check("kept: a passive ability takes none there", o3 != null and o3.el2 == -1)
+	var pv: Dictionary = o.abilities.preview(o1, 2, 1)
+	T.check("kept: the preview writes its seconds with a comma", String(pv.get("text", "")).contains("1,5 s") and not String(pv.get("text", "")).contains("1.5"), String(pv.get("text", "")))

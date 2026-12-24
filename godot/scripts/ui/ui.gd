@@ -117,6 +117,16 @@ static func ability_icons(f: Form, r: Rect2) -> Array:
 	return [[ability_icon(o[0]), Rect2(r.position, s)], [ability_icon(o[1]), Rect2(r.end - s, s)]]
 
 ## The colour an element is written in (its light colour, lifted a little so it reads on dark stone).
+## A socket and its orb (K85), small: the orb as the stone of its element (element_gem), an empty socket as a dark
+## hollow with a rim.
+static func gem(ci: CanvasItem, p: Vector2, el: int, r: float = 6.0) -> void:
+	if el >= 0:
+		element_gem(ci, p.x, p.y, r, el)
+		return
+	ci.draw_circle(p, r + 1.5, Color(0, 0, 0, 0.8))
+	ci.draw_circle(p, r, Color(0.13, 0.12, 0.16))
+	ci.draw_arc(p, r, 0.0, TAU, 20, Color(GOLD_LO, 0.95), 1.2, true)
+
 static func element_col(el: int) -> Color:
 	if el == 0:
 		return FIRE

@@ -110,6 +110,14 @@ func handle(e: Dictionary) -> void:
 			toast("Kontostufe %d: +%d Talentpunkt%s" % [int(e["level"]), np, "e" if np > 1 else ""], Account.TOAST_COL)
 		"ab_element":
 			toast("%s: %s verknuepft" % [e["title"], AbilityData.element_name(e["el"])], Ui.element_col(e["el"]))
+		"ab_socket":
+			# K85: an orb in the second socket
+			if e["same"]:
+				toast("%s: zwei Kugeln %s, staerkere Treffer" % [e["title"], AbilityData.element_name(e["el2"])], Ui.element_col(e["el2"]))
+			else:
+				toast("%s + %s: zuendet %s selbst" % [e["title"], AbilityData.element_name(e["el2"]), e["react"]], Ui.element_col(e["el2"]))
+		"weapon_orb":
+			toast("Auto-Hit: %s im Sockel der Waffe" % AbilityData.element_name(e["el"]), Ui.element_col(e["el"]))
 		"pickup":
 			match e["kind"]:
 				"heal":
@@ -447,6 +455,7 @@ func _combo() -> void:
 	var wide := n * sw + (n - 1) * gap + (groups - 1) * (bg - gap)
 	var bx := W * 0.5 - wide * 0.5
 	var broken: bool = hv.seq_broken_at > 0.0 and sim.time - hv.seq_broken_at < 0.8
+	Ui.gem(self, Vector2(bx - 16.0, yy + hh * 0.5), sim.elements.weapon_el, 6.5)      # K85: the socket of her weapon
 	for b in range(1, groups if hv.has_charge() else 1):
 		# the charge points in the gap after combo b: charges c0 + 1 .. c0 + cnt
 		var c0 := 0 if b == 1 else 2
@@ -550,6 +559,9 @@ func _ability(x: float, y: float, f: Form) -> void:
 			draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
 	Ui.piece(self, "rank", x + SIZE - 4.0, y + SIZE - 4.0)
 	Ui.text(self, Ui.serif_b(), x + SIZE - 4.0, y + SIZE - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
+	# K85: its sockets on the upper edge, the orbs as stones (two for an active ability, one for a passive one)
+	for j in Abilities.sockets(f):
+		Ui.gem(self, Vector2(x + 12.0 + j * 16.0, y + 3.0), f.el if j == 0 else f.el2, 6.0)
 
 func _globe() -> void:
 	var hero := sim.hero

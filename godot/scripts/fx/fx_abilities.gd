@@ -234,6 +234,13 @@ func ground(S: Dictionary, x: float, y: float, size: float, k: float = 1.0) -> v
 func _at(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
 
+## K85: the glint at her weapon as an ability leaves with a hit: a short light and a few sparks along the hit.
+func _release_glint(S: Dictionary, dir: float) -> void:
+	var hero = sim.hero
+	var at := _at(hero.x + U.ldx(26.0, dir), hero.y + U.ldy(26.0, dir), 34.0)
+	fx.glow(at, S["light"], 5.0, 0.1, 0.55, 0.13)
+	fx.burst(S["spark"], at, 0.3, dir)
+
 func _after(seconds: float, what: Callable) -> void:
 	if seconds <= 0.0:
 		what.call()
@@ -412,6 +419,26 @@ func handle(e: Dictionary) -> bool:
 			fx.audio.play(S["big"], 0.7 + 0.15 * float(e["k"]))
 			if on:
 				_quake(e, S)
+		"ab_release":
+			# K85: a hit of her weapon lets the ready abilities go: a glint at the weapon in the colour of each, in their order
+			if on:
+				var els: Array = e["els"]
+				var rdir: float = e["dir"]
+				for n in els.size():
+					var Sn := look(int(els[n]))
+					if n == 0:
+						_release_glint(Sn, rdir)
+					else:
+						_after(n * float(e["gap"]) / 60.0, func(): _release_glint(Sn, rdir))
+		"ab_socket":
+			# K85: an orb goes into the second socket: the light of that element, smaller than a new Fassung
+			fx.audio.play("spell_upgrade", 0.9)
+			if on:
+				var S2 := look(int(e["el2"]))
+				var p2 := _at(e["x"], e["y"], CHEST_H)
+				fx.glow(p2, S2["light"], 6.0, 0.3, 1.2, 0.2)
+				fx.burst(S2["spark"], p2, 0.6)
+				fx.ring(e["x"], e["y"], 10.0, 90.0, 0.35, S2["main"], 2.2, 0.05)
 		"ab_element":
 			# an element linked (edrag_link): the ability takes the light and the sparks of its element
 			fx.audio.play("spell_upgrade", 1.0)

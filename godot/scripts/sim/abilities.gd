@@ -108,7 +108,7 @@ func weapon_hit(sim, dir: float) -> void:
 		f.due = 0.0 if els.is_empty() else els.size() * HIT_GAP + 1.0     # this step counts for those that wait their turn
 		els.append(f.el)
 	if not els.is_empty():
-		sim.emit({"t": "ab_release", "x": sim.hero.x, "y": sim.hero.y, "dir": dir, "els": els, "gap": HIT_GAP})
+		sim.emit({"t": "ab_release", "x": sim.hero.x, "y": sim.hero.y, "dir": dir, "el": els[0], "els": els, "gap": HIT_GAP})
 
 ## The partners of the fusions: they left the bar and go on casting (rx.fused).
 func _fused() -> Array:
@@ -202,7 +202,7 @@ func preview(f: Form, el: int, socket: int = -1) -> Dictionary:
 		var same := el == f.el
 		var txt := "Zwei Kugeln %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(el), int(roundf((SAME_MORE - 1.0) * 100.0))]
 		if not same:
-			txt = "Seine Treffer zuenden die Reaktion %s selbst, bei jedem Gegner hoechstens alle %s s.\n%s" % [p.get("name", ""), String.num(Reactions.time_of("spell_gap"), 1), p.get("text", "")]
+			txt = "Seine Treffer zuenden die Reaktion %s selbst, bei jedem Gegner hoechstens alle %s s.\n%s" % [p.get("name", ""), String.num(Reactions.time_of("spell_gap"), 1).replace(".", ","), p.get("text", "")]
 		return {"id": f.id, "title": f.title(), "text": txt, "old": f.el2, "form": form, "socket": 1, "same": same, "react": "" if same else String(p.get("name", ""))}
 	var to := fassung(f.id, el)
 	return {"id": to, "title": AbilityData.title(to), "text": AbilityData.text(to), "old": f.el, "form": form, "socket": 0, "same": false, "react": ""}
@@ -283,7 +283,8 @@ func give(sim, id: int, to_rank: int = 1) -> Form:
 			break
 	return find(id)
 
-## The build a recording or a test run starts with: "101:6,103" names abilities and ranks, "all" every one of the
+## The build a recording or a test run starts with: "101:6,103" names abilities and ranks ("101:6+1" with an orb of
+## element 1 in the second socket), "all" every one of the
 ## book; `default_rank` is the rank of those without one. With a rank alone she starts with the Feuerball at it.
 func start_with(sim, text: String, default_rank: int = 0) -> void:
 	if text == "" and default_rank > 0:
@@ -297,8 +298,11 @@ func start_with(sim, text: String, default_rank: int = 0) -> void:
 	else:
 		parts = Array(text.split(","))
 	for part in parts:
-		var kv: PackedStringArray = String(part).split(":")
-		give(sim, int(kv[0]), int(kv[1]) if kv.size() > 1 else maxi(1, default_rank))
+		var orb: PackedStringArray = String(part).split("+")      # K85: "101:5+1" puts an orb of ice into its second socket
+		var kv: PackedStringArray = String(orb[0]).split(":")
+		var f := give(sim, int(kv[0]), int(kv[1]) if kv.size() > 1 else maxi(1, default_rank))
+		if f != null and orb.size() > 1 and can_take(f, int(orb[1]), 1):
+			f.el2 = int(orb[1])
 	sim.take_events()
 
 func _random(limit: int) -> int:

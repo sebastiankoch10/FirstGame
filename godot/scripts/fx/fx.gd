@@ -154,6 +154,15 @@ func handle(e: Dictionary) -> void:
 			audio.play("w_heavy_swing", 0.85)
 			if enabled:
 				_swing(e)
+		"weapon_orb":
+			# K85: an orb goes into the socket of her weapon: its light runs over her
+			audio.play("spell_upgrade", 0.9)
+			if enabled:
+				var So: Dictionary = abilities.look(int(e["el"]))
+				var po := _fig(e["x"], e["y"], 30.0)
+				glow(po, So["light"], 6.0, 0.3, 1.3, 0.22)
+				burst(So["spark"], po, 0.7)
+				ring(e["x"], e["y"], 10.0, 100.0, 0.38, So["main"], 2.3, 0.05)
 		"heavy_glint":
 			if enabled:
 				glow(_fig(e["x"] + U.ldx(20.0, e["dir"]), e["y"] + U.ldy(20.0, e["dir"]), 30.0), STEEL, 5.0, 0.12, 0.5, 0.11)

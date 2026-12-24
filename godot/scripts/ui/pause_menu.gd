@@ -224,7 +224,7 @@ func owned() -> Dictionary:
 	weapon.resize(ElementBank.COUNT)
 	weapon.fill(false)
 	for f in sim.abilities.active:
-		for el in [f.el, AbilityData.element_of(f.fused) if f.fused != 0 else -1]:
+		for el in [f.el, f.el2, AbilityData.element_of(f.fused) if f.fused != 0 else -1]:     # K85: the orb in its second socket too
 			if el >= 0:
 				spell[el] = true
 	for k in range(1, 10):
@@ -608,6 +608,9 @@ func _spells() -> void:
 		if f.fused != 0 and AbilityData.element_of(f.fused) >= 0:
 			Ui.element_gem(self, ex, r.get_center().y, 8.0, AbilityData.element_of(f.fused))
 			ex -= 22.0
+		if f.el2 >= 0:
+			Ui.element_gem(self, ex, r.get_center().y, 8.0, f.el2)       # K85: the orb in its second socket
+			ex -= 22.0
 		if f.el >= 0:
 			Ui.element_gem(self, ex, r.get_center().y, 8.0, f.el)
 	var D := Rect2(G["dx"], AREA.position.y, G["dw"], AREA.size.y)
@@ -634,7 +637,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	Ui.text(self, Ui.serif_b(), x + 96, D.position.y + 46, nm, Ui.fit_size(Ui.serif_b(), nm, 28, tw - 96.0, 14), Ui.TEXT, 0, 0.6)
 	var el2 := AbilityData.element_of(f.fused) if fusion else -1
 	var kind := "Fusion" if fusion else ("Aktiv" if row["group"] == 0 else "Passiv")
-	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(el2) if fusion else "")
+	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(f.el2) if f.el2 >= 0 else "") + (" + " + AbilityData.element_name(el2) if fusion else "")
 	Ui.text(self, Ui.cond_b(), x + 98, D.position.y + 78, ("%s  |  Rang %d / 9  |  %s" % [kind, rk, els]).to_upper(), 16, Ui.TEXT2, 0, 0.4)
 	for p in 9:
 		Ui.diamond(self, x + 104 + p * 18.0, D.position.y + 102, 5.0, Ui.GOLD if p < rk else TRACK, Ui.GOLD_LO)
@@ -648,6 +651,14 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 		if rk < AbilityData.MAX_RANK and not sim.abilities.full():
 			text += "\nRaenge der Fusion kommen, sobald alle Plaetze belegt und alle anderen Zauber auf Rang 9 sind."
 	y = _para(x, y, text, tw, 18, Ui.TEXT2) + 16.0
+	if f.el2 >= 0 and f.el2 == f.el:
+		# K85: the orb in its second socket
+		y = _para(x, y, "Zweite Kugel %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(f.el2), int(roundf((Abilities.SAME_MORE - 1.0) * 100.0))], tw, 16, Ui.MUTED) + 16.0
+	elif f.el2 >= 0:
+		var P2 := Reactions.pair(f.el, f.el2)
+		var zw2 := Ui.text(self, Ui.sans(), x, y + 2.0, "Zweite Kugel %s zuendet selbst:" % AbilityData.element_name(f.el2), 16, Ui.MUTED, 0, 0.4)
+		Ui.text(self, Ui.sans_b(), x + zw2 + 6.0, y + 2.0, P2["name"], 16, Ui.TEXT2, 0, 0.4)
+		y = _para(x, y + 14.0, P2["text"], tw, 16, Ui.MUTED) + 16.0
 	if fk != "":
 		var P := Reactions.pair(f.el, el2)
 		var zw := Ui.text(self, Ui.sans(), x, y + 2.0, "Zuendet:", 16, Ui.MUTED, 0, 0.4)

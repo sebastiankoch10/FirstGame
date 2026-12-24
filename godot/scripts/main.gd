@@ -188,6 +188,8 @@ func _ready() -> void:
 		for e in String(opt["orbs"]).split(","):
 			sim.elements.grant(sim, int(e))
 		sim.take_events()
+	if opt.has("weapon_orb"):          # K85: an orb in the socket of her weapon from the start (pictures, tests by hand)
+		sim.elements.weapon_el = clampi(int(opt["weapon_orb"]), -1, Elements.COUNT - 1)
 	if opt.has("boss"):
 		sim.bosses.difficulty = clampf(float(opt.get("difficulty", "1")), 0.5, 2.0)
 		var b: Dictionary = sim.bosses.start_test(sim, opt["boss"], int(opt.get("stage", "3")), opt.get("ability", ""))
