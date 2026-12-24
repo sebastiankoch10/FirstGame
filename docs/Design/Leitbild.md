@@ -14,7 +14,7 @@ Dieses Dokument ist die oberste verbindliche Designquelle für FirstGame. Es gil
 | 1 | `docs/Design/Leitbild.md` (dieses Dokument) | verbindlich, global | Gewinnt bei jedem Widerspruch zwischen Designdokumenten. |
 | 2 | übrige `docs/Design/*.md` | verbindlich, je Fachgebiet | Im eigenen Fachgebiet maßgeblich. Das spezifischere Dokument gilt im Detail, solange es Rang 1 nicht widerspricht. |
 | 3 | `docs/DECISIONS.md` | verbindlich als Entscheidungsprotokoll | Eine neue Entscheidung gilt sofort. Das betroffene Designdokument wird im selben Auftrag nachgezogen. |
-| 4 | `docs/Systeme/*.md` | beschreibend (Ist-Zustand) | Zeigt, wo etwas im Code steht. Keine Anforderungen. |
+| 4 | `docs/Systeme/*.md`, `docs/Begriffe.md` | beschreibend (Ist-Zustand, Wörter) | Zeigt, wo etwas im Code steht. Keine Anforderungen. |
 | 5 | `docs/HANDOFF.md`, `docs/LOG.md` | Stand und Verlauf | Keine Anforderungen. |
 | 6 | `docs/Bugs & Ideen.md` | unverbindlich | Gesammelte Fehler und Ideen. |
 | 7 | Root-`*_REPORT.md`, `docs/_archive/berichte/DEVELOPMENT_PROGRESS.md`, `docs/_archive/berichte/TODO.md`, `QA/*.md`, `FirstGame_ArtPack/**/*.md`, `docs/_archive/`, `docs/_export/` | historisch oder Momentaufnahme | Werte und Aussagen können veraltet sein. |
@@ -142,16 +142,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 
 ## 7. Glossar
 
-- **Klassen:** **Held** (Code `Sword`, Figur `hero`; bis 03.12.2026 Schwertmeister), **Arkanistin** (`Mage`, `arcanist`), **Waldläufer** (`Ranger`, `ranger`); Figuren von Codex seit 29.11.
-  - Umbenannt am 25.11. (Nutzerentscheidung).
-  - Frühere Namen in älteren Texten: Schwertkämpfer, Zaubermeisterin.
-- **Gegnerränge:** normaler Gegner, Elite (ab Minute 3 jeder 60. Gegner), Miniboss (Minute 5, 15, 25), Hauptboss (Minute 10, 20, 30); Zeitplan seit 28.11. für alle Level, siehe [[Boss-Design]] H. Die Bezeichnung beschreibt die Rolle, nicht die Schwierigkeit.
-- **Warnung (Telegraph):** ~~angekündigte Trefferfläche mit Countdown~~ Oberbegriff für alles, was eine Attacke vor dem Treffer ankündigt. Seit 27.11. sind das die **Vorzeichen** der Attacke selbst (G19), keine eigenständigen Marker.
-- **Aktive Phase:** Zeitraum, in dem eine Attacke Schaden verursachen kann.
-- **Trefferart (seit 28.11., statt Trefferhöhe):** Fläche am Boden (prüft die Füße) oder fliegendes Geschoss (prüft den Körper).
-- **Stufen:** Spielerstufe (XP), Zauberstufe 1–9, Talentrang, Gegenstandsstufe (Item-Level).
-- **Welteinheit:** Koordinateneinheit des Raums.
-- **Artpixel:** ein Pixel der Quellgrafik. Ihr Verhältnis regelt [[Visuelles Leitbild & Animation]].
+**Ersetzt am 24.12.2026 (Nutzer):** Die Begriffe des Projekts stehen in [[Begriffe]], in einfachen Sätzen und mit den älteren Wörtern. Das frühere Glossar an dieser Stelle war in Teilen überholt (drei statt vier Klassen, alte Elite-Regel, Trefferart ohne Trefferkern). Regeln und Zahlen stehen in den Fachdokumenten: Gegnerränge in [[Kampf & Begegnungen]] 7, ihr Zeitplan in [[Boss-Design]] H, Warnungen in [[Kampf & Begegnungen]] 5.
 
 ## 8. Die Designdokumente
 

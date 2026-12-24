@@ -8,7 +8,8 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 
 - **Nur Wörter, keine Regeln.** Regeln und Zahlen stehen in den verlinkten Dokumenten. Bei einem Widerspruch gelten sie, nicht diese Liste.
 - **Fett** steht das Wort, wie es in Plänen, Fragen und Berichten vorkommt. Namen aus dem Code stehen nur zum Wiederfinden dabei.
-- Die verbindlichen Festlegungen einzelner Designbegriffe stehen in [[Leitbild]] 7. Hier sind sie nur kurz erklärt.
+- Seit 24.12.2026 ersetzt diese Liste das frühere Glossar in [[Leitbild]] 7 (Nutzer). Agenten benutzen ihre Wörter in Plänen, Fragen und Berichten (`AGENTS.md` „Wörter des Nutzers“).
+- Nicht gemeint ist das geplante Glossar im Pausemenü (K43); das ist eine Seite im Spiel.
 
 ## Spiel und Ablauf
 - **Lauf** (auch Run): ein Durchgang durch ein Level, 30 Minuten. Sieg, Tod und Abbruch zählen gleich: Was gesammelt wurde, wird gutgeschrieben. → [[Leitbild]] 2
@@ -35,7 +36,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Heldin:** die Figur, die man spielt. In der Godot-Fassung ist damit meist die Klasse Samurai gemeint. Der **Held** ist dagegen eine eigene Klasse.
 - **Klassen:** **Held** (im Code `Sword`), **Arkanistin** (`Mage`) mit ihrem **Fuchs**, **Waldläufer** (`Ranger`), **Samurai** (`Samurai`). → [[Klassen]] 3
 - **Horde:** die Menge der normalen Gegner. Das **Fußvolk** sind die normalen Gegner darin.
-- **Elite, Miniboss, Hauptboss:** die höheren Gegnerränge. Der Rang beschreibt die Rolle, nicht die Schwierigkeit. → [[Leitbild]] 7
+- **Elite, Miniboss, Hauptboss:** die höheren Gegnerränge. Der Rang beschreibt die Rolle, nicht die Schwierigkeit. → [[Kampf & Begegnungen]] 7, Zeitplan in [[Boss-Design]] H
 - **Namen der Bosse:** **Der Chor** (`hydra`, früher Hydra), **Die Amme** (`silk`, früher Seidenkönigin), **Aschenflügel** (der Drache, `dragon`), **Die erste, zweite, dritte Tür** (`sentinel`, `warden`, `thornkeeper`; früher Wald-, Runen- und Dornenwächter). → [[Geschichte im Spiel]], [[Bosskatalog]]
 - **Der Gast:** eine Gestalt der Geschichte. → [[Geschichte & Welt]] (verrät alles)
 - **Chronik:** die Seite im Titelmenü und in der Pause, auf der jeder gefundene Satz der Geschichte steht. → [[Geschichte im Spiel]]
@@ -45,7 +46,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Combo-Hit:** der letzte Treffer dieser Folge (früher „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
 - **Combo, Ladung, Entladung:** die Belohnung für sauberes Spielen. Sie wachsen, solange man nicht getroffen wird. → [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“
 - **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
-- **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Leitbild]] 7
+- **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
 - **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Telegraphs & Gefahrenflächen]]
 - **Trefferart:** Eine Fläche am Boden prüft die Füße. Ein Geschoss prüft den **Trefferkern**, einen kleinen Punkt in der Körpermitte. → [[Kampf & Begegnungen]] 7
@@ -77,7 +78,7 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 - **Talentnetz** (auch Talentbaum): alle Knoten einer Klasse. → [[Talente]]
 - **Kleiner, mittlerer, großer Knoten:** Kleine geben Werte, mittlere eine besondere Mechanik, große eine neue Stufe des Auto-Hits. Große Knoten nehmen ein Element an.
 - **Ausrüstung:** Gegenstände. Sie bleiben je Spielstand und Klasse. → [[Ausrüstung]]
-- **Stufe** kann fünf Dinge meinen: Spielerstufe im Lauf, Rang einer Fähigkeit, Rang eines Talents, Gegenstandsstufe oder Kontostufe. → [[Leitbild]] 7
+- **Stufe** kann fünf Dinge meinen: Spielerstufe im Lauf, Rang einer Fähigkeit, Rang eines Talents, Gegenstandsstufe oder Kontostufe.
 
 ## Bild und Ton
 - **Figur:** alles, was lebt: Heldin, Gegner, Bosse. Figuren sind gemalte 2D-Bilder. → [[Visuelles Leitbild & Animation]] 4.7
@@ -87,6 +88,7 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 - **Kontaktbogen:** alle Bilder einer Figur oder eines Effekts auf einem Blatt, zum Prüfen.
 - **Effekt:** alles Sichtbare an einem Angriff. Er hat drei **Ebenen**: fern, Kern und nah. → [[Visuelles Leitbild & Animation]] 8
 - **Technik, Baustein:** die Namen aus dem Technikbuch, mit denen man eine Attacke beschreibt (etwa Flug, Einschlag, Strahl). Sie gelten nur für die GameMaker-Vorlage. → [[Techniken & Farben]]
+- **Welteinheit:** die Maßeinheit für Orte und Größen in der Welt. **Artpixel:** ein Pixel der Quellgrafik. → [[Visuelles Leitbild & Animation]]
 - **Symbol:** das kleine Bild einer Fähigkeit. Der Stil heißt **Leuchtlinien**: leuchtende Linien auf fast schwarzem Grund. → [[Visuelles Leitbild & Animation]] 2
 
 ## Arbeit am Projekt

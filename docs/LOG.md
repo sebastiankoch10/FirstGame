@@ -5,8 +5,8 @@ updated: 2026-12-24
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
 ### 24.12.2026 · Claude · Begriffsliste angelegt
-Nutzer (angeklickt nach der Durchsicht von vier Repos aus einem Video; installiert wurde keines): eine Notiz mit den Wörtern des Projekts in einfachen Sätzen, dazu die alten Wörter und ihre heutigen. Nur beschreibend, das Glossar in Leitbild 7 blieb unberührt (in Teilen überholt, [[Bugs & Ideen]]). Tests: `qa.py --suites docs` PASS.
-Dateien: `docs/Begriffe.md` (neu), `docs/00_Index.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
+Nutzer (angeklickt nach der Durchsicht von vier Repos aus einem Video; installiert wurde keines): eine Notiz mit den Wörtern des Projekts in einfachen Sätzen, dazu die alten Wörter und ihre heutigen. Nur beschreibend. Nachtrag am selben Tag (Nutzer, angeklickt): Die Liste ersetzt das Glossar in Leitbild 7 (dort ein Verweis), `AGENTS.md` bekommt die Zeile „Wörter des Nutzers“. Tests: `qa.py --suites docs` PASS.
+Dateien: `docs/Begriffe.md` (neu), `docs/00_Index.md`, `docs/Design/Leitbild.md`, `AGENTS.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
 
 ### 24.12.2026 · Claude · Regeln durchgesehen und bereinigt, Weltregel, Musikwerkzeug
 Nutzer: alle Regeln auf Kollisionen und Bremsen für gute Grafik durchsehen, Musik mit einem kostenlosen Werkzeug. Angeklickt und eingearbeitet: kein Codex, kein Pixel-Art-Spiel mehr, Abnahme per Klick, Prüfer auf Godot umgestellt mit Kriterien für Welten; Weltregel nach der goldenen Stadt mit vier gefallenen Grenzen und eigenen Ideen (gebaut ist davon nichts, Schritte WR1 bis WR7). Musik: ACE-Step 1.5 (MIT) in der Bild-KI, `tests/tools/musik/lied.py`, Probestück von 40 s in 26 s; Suno nicht (kostenlos nur privat).
@@ -144,9 +144,3 @@ Pause → Optionen (und Titel → Einstellungen) → „Samurai-Stil (Probe)“:
 
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 7: Bodenlicht an Mauern
 `godot/shaders/floor_fade.gdshaderinc` (neu), `fx_wash.gdshader`, `project.godot`, `godot/scripts/view/world_view.gd` (`_floor_map`). Flaches Licht läuft vor Mauern und Kanten weich aus. Godot-Tests 1841 PASS.
-
-### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 6: Zwillingshexen in Bildschirmauflösung
-`tests/tools/godot/figures3d/witch.py` (neu), `guardian.py` (Konturfarbe), `import_assets.py`, `boss_view.gd`, `godot/assets/figures/astral*`. Damit sind alle fünf genannten Figuren neu.
-
-### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 5: Level 4 bis 9
-Oberes Ende der Levelfaktoren gedämpft (`godot/scripts/sim/sim.gd`, `horde.gd`), gemessen mit `balance.py runs --gear` und `talents -1`. Godot-Tests 1841 PASS.
