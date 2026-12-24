@@ -723,7 +723,7 @@ func _wave(sim, b: Dictionary) -> float:
 		else:
 			ex = float(k["rx"]) + float(k["side"]) * 112.0
 			ey = float(H["by"]) - 60.0             # sideways behind the robe, where there is water
-		k["act"] = _act([_key(t, lerpf(k["rx"], ex, 0.4), lerpf(k["ry"], ey, 0.4), 180.0, [A["cx"], float(A["cy"]) + R * 0.5], true, 6.0),
+		k["act"] = _act([_key(t, lerpf(k["rx"], ex, 0.4), lerpf(k["ry"], ey, 0.4), 140.0, [A["cx"], float(A["cy"]) + R * 0.5], true, 6.0),
 			_key(t + 0.75, ex, ey, -95.0, null, false, 7.0), _key_rest(t + 3.1, 4.0)], t + 3.7)
 	_ev(H, t, "sfx", {"s": "roar"})
 	_ev(H, t + 0.95, "sfx", {"s": "dive"})
@@ -800,7 +800,7 @@ func _cross(sim, b: Dictionary) -> float:
 		if keys[ni] == null:
 			keys[ni] = []
 		var from := t if ti == ta else ta + 0.8
-		var h := 215.0 if p == P[0] else 80.0      # the one straight in front looks over the robe
+		var h := 168.0 if p == P[0] else 80.0      # the one straight in front looks over the robe, under the life bar
 		keys[ni].append_array([_key(from, p[1], p[2], h, [p[3], p[4]], false, 7.0), _key(ti - 0.6, p[1], p[2], h, [p[3], p[4]], true, 9.0), _key_rest(ti + 0.8, 5.0)])
 		sim.hazards.line(b["hid"], "hydra_beam", p[1], p[2], p[3], p[4], 70.0, ti - t, 0.8, dmg_c, "Kreuzatem", {"hit_once": true})
 		_fx(H, {"k": "thread", "neck": ni, "x": p[3], "y": p[4], "h": 24.0, "t0": ti - 1.25, "ti": ti, "te": ti + 0.06, "el": k["el"]})
@@ -909,7 +909,7 @@ static func _pose_heavy(k: Dictionary, t: float, hero: Hero) -> Dictionary:
 		var e := clampf((t - float(a["t0"])) / (float(a["ts"]) - float(a["t0"])), 0.0, 1.0)
 		e = e * e * (3.0 - 2.0 * e)
 		var tr := 3.0 * sin(t * 70.0) if t > float(a["ts"]) - 0.3 else 0.0
-		return {"x": float(k["rx"]) + U.ldx(30.0 - 60.0 * e, dir) + tr, "y": float(k["ry"]) + U.ldy(30.0 - 60.0 * e, dir), "h": float(k["rz"]) + 90.0 + 60.0 * e,
+		return {"x": float(k["rx"]) + U.ldx(30.0 - 60.0 * e, dir) + tr, "y": float(k["ry"]) + U.ldy(30.0 - 60.0 * e, dir), "h": float(k["rz"]) + 20.0 + 15.0 * e,
 			"yaw": dir, "open": e > 0.5, "stiff": 7.0}
 	if t < float(a["ts"]) + 0.12 + (1.6 if a["perfect"] else float(a["hold"])):
 		return {"x": a["ex"], "y": a["ey"], "h": 28.0, "yaw": dir, "open": t < float(a["ts"]) + 0.25, "stiff": 22.0}
@@ -934,7 +934,7 @@ func _mist(sim, b: Dictionary) -> float:
 		var q1: float = mids[waves[w][1]]
 		var lx: float = float(A["cx"]) + U.ldx(R * 0.6, (q0 + q1) * 0.5)
 		var ly: float = float(A["cy"]) + U.ldy(R * 0.6, (q0 + q1) * 0.5)
-		keys.append_array([_key(tw, hx, float(A["cy"]) - 35.0, 190.0, [lx, ly], true, 5.0), _key(tw + 1.4, hx, float(A["cy"]) - 35.0, 175.0, [lx, ly], false, 5.0)])
+		keys.append_array([_key(tw, hx, float(A["cy"]) - 35.0, 150.0, [lx, ly], true, 5.0), _key(tw + 1.4, hx, float(A["cy"]) - 35.0, 140.0, [lx, ly], false, 5.0)])
 		for j in 2:
 			var q: float = mids[waves[w][j]]
 			sim.hazards.cone(b["hid"], "hydra_mist", A["cx"], A["cy"], R + 40.0, q, 45.0, tw + 1.3 - t, 1.6, dmg_m, "Nebel der Dunkelheit",
