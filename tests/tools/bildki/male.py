@@ -7,6 +7,7 @@ A job with "match": true changes one thing in its reference picture; its colours
 Before every picture it lets the graphics card cool down, and only one picture is painted at a time on this PC (Turn).
 Pictures that are already there are kept: after a stop the same command goes on; "--neu" paints them again.
 """
+import ctypes
 import json
 import os
 import shutil
@@ -93,19 +94,34 @@ def match_colours(picture, reference):
     return Image.fromarray(out.round().clip(0, 255).astype(np.uint8))
 
 
+def runs(pid):
+    """Whether the process that wrote the lock is still there."""
+    handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return False
+    code = ctypes.c_ulong()
+    ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+    ctypes.windll.kernel32.CloseHandle(handle)
+    return code.value == 259
+
+
 class Turn:
     """One picture at a time, whoever paints: the next one waits until the card has cooled down after this one. Two
-    sessions that only rested before their own pictures heated it to 87 degrees (23.12.2026)."""
+    sessions that only rested before their own pictures heated it to 87 degrees (23.12.2026). The lock names its
+    process: a run that was stopped in the middle of a picture held everyone up for ten minutes (24.12.2026)."""
 
     def __enter__(self):
         while True:
             try:
-                os.close(os.open(LOCK, os.O_CREAT | os.O_EXCL))
+                lock = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(lock, str(os.getpid()).encode())
+                os.close(lock)
                 break
             except FileExistsError:
                 try:
-                    if time.time() - LOCK.stat().st_mtime > 600:      # left behind by a stopped run
-                        LOCK.unlink()
+                    owner = LOCK.read_text().strip()
+                    if owner.isdigit() and not runs(int(owner)) or time.time() - LOCK.stat().st_mtime > 600:
+                        LOCK.unlink()                # left behind by a stopped run
                 except OSError:
                     pass
                 time.sleep(0.05)
@@ -114,7 +130,12 @@ class Turn:
         cool_down()
 
     def __exit__(self, *_):
-        LOCK.unlink(missing_ok=True)
+        for _ in range(200):
+            try:
+                LOCK.unlink(missing_ok=True)
+                break
+            except PermissionError:                  # a waiting run is just reading who holds it
+                time.sleep(0.05)
         time.sleep(1)                                # the other one comes first: they take turns
 
 

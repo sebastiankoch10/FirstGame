@@ -304,14 +304,14 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 
 **Entschieden (Nutzer 23.12.):**
 - Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.
-- Samurai und Laubpavian passen nicht und werden neu gemalt. Die Samurai-Stilprobe (K84) ist beendet: beide Stile waren gerenderte 3D-Modelle. Arcade ist gelöscht, Diorama bleibt im ArtPack liegen und wird nicht eingesetzt.
+- Samurai und Laubpavian passten nicht und sind neu gemalt (24.12.). Die Samurai-Stilprobe (K84) ist beendet: beide Stile waren gerenderte 3D-Modelle. Arcade ist gelöscht, Diorama bleibt im ArtPack liegen und wird nicht eingesetzt.
 
 **Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
 
 **Gewählt (Nutzer 23.12.):** Skelett-Krieger B, Späher B und Wache A, abgelegt in `FirstGame_ArtPack/skelette_2026-12/`; Samurai A, Arkanistin A und Fuchs A, abgelegt in `FirstGame_ArtPack/helden_2026-12/`.
 
 **Gewählt (Nutzer 24.12.2026, erste Runde der Tafeln, Originale in `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/`):**
-- **Gegner im Bestand:** Laubpavian C (alt, mit Tempelmaske), Schlange C (Rinde und Pilze), Irrlicht klein und groß A, Elite-Wächter Wald A, Elite-Wächter Tempel A.
+- **Gegner im Bestand:** Laubpavian C (alt, mit Tempelmaske), Schlange C (Rinde und Pilze), Irrlicht klein und groß A, Elite-Wächter Wald A, Elite-Wächter Tempel A. **Stand 24.12.:** Laubpavian und Schlange sind in allen Richtungen und Bewegungen gemalt und im Spiel, Abnahme durch den Nutzer offen; die anderen sind noch nicht gemalt.
 - **Bosse:** Chor A (sieben Hälse aus einem Gewand), die drei Türen B (Tür als Körper), Scherenschmied C (selbst zur Schere geworden), Glockenträger C (Glocke als Kopf). Grabastronom und Aschebraut nur zur Not A.
 - **Neue Gegner:** Level 3 Krötenspießer, Säulenkrebs, Qualle, Muschelwache; Level 4 Nebelsoldat, Burghund, Armbruster.
 - **Wüste, goldene Stadt (Nutzer 24.12.2026, Tafeln `wueste_stadt_*.jpg`):** Gegner Schakalwache, Krokodilbrecher, Tempelskorpion, Goldener Stadtwächter; Bosse Die Sphinx, Der Falkenkönig, Der Schakalfürst. In allen Richtungen und Bewegungen gemalt ist noch keine davon.

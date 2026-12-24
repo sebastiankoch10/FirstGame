@@ -45,11 +45,12 @@ ACTORS = {
     # the other creatures of the forest in the late levels, cut from Codex' painted boards of 29.11.2026 at the
     # resolution of the screen; one pose per action and facing, the great wisp is one pose for every facing
     "forest_fairy": {"board": "fairy", "dirs": DIRS8},
-    "forest_snake": {"board": "snake", "dirs": DIRS8},
+    "forest_snake": {"painted": True, "dirs": DIRS5},        # look C of 24.12.2026 (tests/tools/bildki/wesen.py)
     "forest_wisp": {"board": "wisp", "dirs": DIRS8},
     "forest_wisp_great": {"board": "elite", "dirs": DIRS8},
-    # the painted Laubpavian, the horde of the sunken temple: eight pictures per pose, one image pixel is one screen pixel
-    "baboon": {"prefix": "spr_probe_baboon_", "actions": ["idle", "walk", "attack", "hurt", "death"], "dirs": DIRS5},
+    # the Laubpavian, the horde of the sunken temple, look C of 24.12.2026: painted anew by the local image AI over
+    # the old poses (tests/tools/bildki/helden.py), eight pictures per pose, one image pixel is one screen pixel
+    "baboon": {"painted": True, "dirs": DIRS5},
     # the dragon Aschenfluegel in the figure standard (user 23.12.2026, choice B): one picture per key pose and view with
     # named points, moved by godot/scripts/view/dragon_figure.gd; painted and packed by tests/tools/bildki/drache.py
     "dragon": {"morph": "DRAGON_PAINTED", "vram": True},
@@ -200,9 +201,9 @@ def _bled(a, steps=6):
 
 
 def painted_frames(actor):
-    """A finished atlas of the image AI (art_paths, SKELETONS_PAINTED or HEROES_PAINTED): its cells in order, with bled
-    edges for the filter."""
-    home = next(h for h in (AP.SKELETONS_PAINTED, AP.HEROES_PAINTED) if (h / f"{actor}.json").exists())
+    """A finished atlas of the image AI (art_paths, SKELETONS_PAINTED, HEROES_PAINTED or ENEMIES_PAINTED): its cells in
+    order, with bled edges for the filter."""
+    home = next(h for h in (AP.SKELETONS_PAINTED, AP.HEROES_PAINTED, AP.ENEMIES_PAINTED) if (h / f"{actor}.json").exists())
     meta = json.loads((home / f"{actor}.json").read_text(encoding="utf-8"))
     atlas = Image.open(home / f"{actor}.png").convert("RGBA")
     (w, h), cols = meta["cell"], meta["cols"]
