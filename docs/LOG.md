@@ -6,7 +6,7 @@ updated: 2026-12-23
 
 ### 23.12.2026 · Claude · Drache Aschenflügel neu gemalt, acht Richtungen (Godot)
 Entwurf B (grün mit Aschenflügeln, Nutzer „B, leg los“): fünf Ansichten mal acht Haltungen mit der [[Bild-KI]] gemalt, 14 Punkte je Bild; Bewegung, Glut und Feuerstart am Maul entstehen im Spiel. Schaden, Zeiten und Größen unverändert. Geändert: `dragon_figure.gd`, `figure_morph*` (neu), `boss_view.gd`, `boss_dragon.gd`, `bosses.gd`, `main.gd` (`boss_from`, `boss_dist`), `dragon_tests.gd`, `tests/tools/bildki/drache.py` (neu), `FirstGame_ArtPack/bosses/drache_2026-12/`.
-Godot-Tests 1942 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` mit zwei FAIL (Kopf folgte dem Strahl nicht, Doppelbild beim Tod), beide behoben und selbst an neuen Aufnahmen geprüft; Lasttest und GameMaker-Suiten NOT RUN.
+Godot-Tests 1942 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` mit zwei FAIL (Kopf folgte dem Strahl nicht, Doppelbild beim Tod), beide behoben und selbst an neuen Aufnahmen geprüft; Lasttest und GameMaker-Suiten NOT RUN. Aussehen am 24.12. vom Nutzer nach dem Video bestätigt.
 
 ### 23.12.2026 · Claude · Skelette laufen mit acht Bildern je Richtung (Godot)
 Krieger, Späher und Wache haben acht statt zwei Laufbilder in allen acht Richtungen: ein ruhiger Oberkörper je Richtung, die Beine je Schritt gemalt, alle Füße auf einer Linie. Vorschläge für Samurai, Arkanistin und Fuchs gemalt; der Nutzer hat jeweils A gewählt. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (neu `laufen.py`; `male.py` wartet auf eine kühle Grafikkarte), `FirstGame_ArtPack/skelette_2026-12/`, `helden_2026-12/`.
