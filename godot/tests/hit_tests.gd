@@ -10,6 +10,7 @@ func run_all(runner) -> void:
 	test_release()
 	test_rate()
 	test_alone()
+	test_contact()
 	test_behind()
 	test_joint()
 	test_sockets()
@@ -130,6 +131,18 @@ func test_alone() -> void:
 		s.horde.x[0] = s.hero.x + 2000.0
 		s.step({})
 	T.check("hits: with nobody in its reach an ability waits at zero and owes no cast", nova.casts == 0 and is_equal_approx(nova.cooldown, 0.0), "%d %f (r %f)" % [nova.casts, nova.cooldown, reach])
+
+## An enemy comes into reach of her weapon while an ability stands ready: it leaves with the first hit, not before it
+## (after the picture check of 24.12.2026: the first volley came ahead of the staff).
+func test_contact() -> void:
+	for klass in ["mage", "samurai"]:
+		var near := 300.0 if klass == "mage" else 60.0
+		var s := _run(klass, 2000.0, [101])
+		var far := _log(s, 90, 2000.0)
+		var L := _log(s, 120, near)
+		var first: int = L[101][0] if not L[101].is_empty() else -1
+		T.check("contact: %s, an enemy comes into reach of her weapon: the ready ability leaves with the first hit, not before" % klass,
+			far[101].is_empty() and first > 0 and L["hit"].has(first) and L["hit"][0] == first, "%s hits %s" % [str(L[101]), str(L["hit"])])
 
 ## A whole cooldown behind: it casts twice.
 func test_behind() -> void:
