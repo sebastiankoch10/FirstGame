@@ -48,6 +48,7 @@ DRAGON_BOSS = ART / 'bosses' / 'dragon_boss'                    # originals: nev
 DRAGON_PAINTED = ART / 'bosses' / 'drache_2026-12'                # Aschenfluegel in the figure standard, look chosen by the user (23.12.2026); bildki/drache.py
 CHOR_PAINTED = ART / 'bosses' / 'chor_2026-12'                    # Der Chor in the figure standard, faces chosen by the user (24.12.2026); bildki/chor.py
 BOSS_V2 = ART / 'bosses' / 'boss_v2'
+GODOT_FIGURES = ART / 'bosses' / 'figuren_godot_2026-12'   # finished poses of Seidenkoenigin, Glasheilige, Aschebraut and the golem of the minibosses; godot/import_assets.py
 BOSS_COURT = ART / 'bosses' / 'court_2026-12'
 BOSS_SELECTION = ART / 'bosses' / 'selection_concepts_2026-12-14'   # 15 boss concepts (14.12.2026); bildki/vorschlaege.py
 BOSS_DESIGNS_2026_11 = ART / 'bosses' / 'directional_2026-11'        # boss figures (Codex, 29.11.2026); bosses/import_boss_models.py

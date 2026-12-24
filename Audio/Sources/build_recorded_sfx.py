@@ -1,12 +1,11 @@
 # K63 (14.12.2026): builds the recorded sound effects of the game from the picks in recorded_picks.py.
 #   python Audio/Sources/build_recorded_sfx.py analyze [cue ...]   where each source is and which takes it holds
 #   python Audio/Sources/build_recorded_sfx.py build [cue ...]     cuts, levels and writes the sounds
-#   python Audio/Sources/build_recorded_sfx.py prune               removes sounds of cues and variants no longer picked
-#   python Audio/Sources/build_recorded_sfx.py check               every pick resolves, every sound exists
+#   python Audio/Sources/build_recorded_sfx.py check               every sound of slots.json has its file and its source
 # Every source is one file of a Sonniss GDC bundle, loaded on its own (sonniss.fetch) and cached outside git.
-# Output: the GameMaker sounds sfx_rec_<cue>_<n> (sounds/, mono, 44.1 kHz, 16 bit, folder Audio/Recorded in the IDE;
-# no second copy of the WAV) and Audio/Recorded/sources.json: for every sound the bundle part, the file inside it,
-# the take and the cut, so each sound can be traced to its recording and rebuilt.
+# Output: godot/assets/sfx/<cue>_<n>.wav (mono, 44.1 kHz, 16 bit) with slots.json, which names the variants of every
+# cue, and Audio/Recorded/sources.json: for every sound the bundle part, the file inside it, the take and the cut, so
+# each sound can be traced to its recording and rebuilt. Sounds of the Godot version alone: build_godot_sfx.py.
 import hashlib, io, json, os, re, sys
 import numpy as np
 import soundfile as sf
@@ -18,7 +17,7 @@ sys.path.insert(0, HERE)
 import sonniss
 from recorded_picks import PICKS
 
-SR = 44100; OUT = os.path.join(ROOT, "Audio", "Recorded")
+SR = 44100; OUT = os.path.join(ROOT, "Audio", "Recorded"); SFX = os.path.join(ROOT, "godot", "assets", "sfx")
 _rows = None
 
 
@@ -139,131 +138,50 @@ def analyze(cues):
                 print("     take %d: %.2f-%.2f s (%.2f s) peak %.0f dB" % (k, t["start"], t["end"], t["end"] - t["start"], t["peak"]))
 
 
-YY = """{
-  "$GMSound":"v2",
-  "%%Name":"%(name)s",
-  "audioGroupId":{
-    "name":"audiogroup_default",
-    "path":"audiogroups/audiogroup_default",
-  },
-  "bitDepth":1,
-  "channelFormat":0,
-  "compression":0,
-  "compressionQuality":4,
-  "conversionMode":0,
-  "duration":%(dur)s,
-  "exportDir":"",
-  "name":"%(name)s",
-  "parent":{
-    "name":"Recorded",
-    "path":"folders/Audio/Recorded.yy",
-  },
-  "preload":true,
-  "resourceType":"GMSound",
-  "resourceVersion":"2.0",
-  "sampleRate":44100,
-  "soundFile":"%(name)s.wav",
-  "volume":1.0,
-}"""
-FOLDER = '    {"$GMFolder":"","%Name":"Recorded","folderPath":"folders/Audio/Recorded.yy","name":"Recorded","resourceType":"GMFolder","resourceVersion":"2.0",},'
+def books():
+    return (json.load(io.open(os.path.join(OUT, "sources.json"), encoding="utf-8")),
+            json.load(io.open(os.path.join(SFX, "slots.json"), encoding="utf-8")))
 
 
-def entry(name): return '    {"id":{"name":"%s","path":"sounds/%s/%s.yy",},},' % (name, name, name)
-
-
-def register(text, names):
-    """Resource list with the folder and these sounds added, each at its alphabetical place."""
-    nl = "\r\n" if "\r\n" in text else "\n"; L = text.split(nl)
-    if FOLDER not in L:
-        i = [k for k, l in enumerate(L) if '"folderPath":"folders/Audio/Music.yy"' in l][0]; L.insert(i + 1, FOLDER)
-    for name in sorted(names):
-        e = entry(name)
-        if e in L: continue
-        a = [k for k, l in enumerate(L) if l.startswith('    {"id":{"name":"')]
-        pos = next((k for k in a if re.match(r'    \{"id":\{"name":"([^"]+)"', L[k]).group(1).lower() > name.lower()), a[-1] + 1)
-        L.insert(pos, e)
-    return nl.join(L)
+def save(prov, slots):
+    with io.open(os.path.join(OUT, "sources.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dict(sorted(prov.items())), f, ensure_ascii=False, indent=1)
+    with io.open(os.path.join(SFX, "slots.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(slots, f, indent=1)
 
 
 def build(cues):
-    os.makedirs(OUT, exist_ok=True); src_path = os.path.join(OUT, "sources.json")
-    prov = json.load(io.open(src_path, encoding="utf-8")) if os.path.exists(src_path) else {}
-    names = []
+    prov, slots = books()
     for cue in cues:
-        P = PICKS[cue]; V = plan(cue)
+        P = PICKS[cue]; V = plan(cue); old = slots.get(cue, [])
+        slots[cue] = ["%s_%d.wav" % (cue, i) for i in range(1, len(V) + 1)]
         for i, (url, member, m, T, k) in enumerate(V, 1):
             y, a, b = cut(m, T[k], P["len"], P.get("mix") == "window"); y = level(y, P["lvl"])
-            name = "sfx_rec_%s_%d" % (cue, i); pcm = (np.clip(y, -1, 1) * 32767).astype("<i2")
-            d = os.path.join(ROOT, "sounds", name); os.makedirs(d, exist_ok=True)
-            sf.write(os.path.join(d, name + ".wav"), pcm, SR, subtype="PCM_16")
-            io.open(os.path.join(d, name + ".yy"), "w", encoding="utf-8", newline="\n").write(YY % dict(name=name, dur=round(len(y) / SR, 3)))
-            prov[name] = dict(cue=cue, part=url, file=member, take=k, cut=[round(a, 3), round(b, 3)], seconds=round(len(y) / SR, 3),
-                              sha256=hashlib.sha256(pcm.tobytes()).hexdigest())
-            names.append(name)
-        for j in range(len(V) + 1, 9):  # fewer variants than before: drop the rest
-            prov.pop("sfx_rec_%s_%d" % (cue, j), None)
+            pcm = (np.clip(y, -1, 1) * 32767).astype("<i2")
+            sf.write(os.path.join(SFX, "%s_%d.wav" % (cue, i)), pcm, SR, subtype="PCM_16")
+            prov["sfx_rec_%s_%d" % (cue, i)] = dict(cue=cue, part=url, file=member, take=k, cut=[round(a, 3), round(b, 3)],
+                                                    seconds=round(len(y) / SR, 3), sha256=hashlib.sha256(pcm.tobytes()).hexdigest())
+        for f in set(old) - set(slots[cue]):  # fewer variants than before: drop the rest
+            prov.pop("sfx_rec_" + f[:-4], None)
+            for path in (os.path.join(SFX, f), os.path.join(SFX, f + ".import")):
+                if os.path.exists(path): os.remove(path)
         print("%-16s %d variants" % (cue, len(V)))
-    json.dump(dict(sorted(prov.items())), io.open(src_path, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
-    p = os.path.join(ROOT, "FirstGame.yyp"); t = io.open(p, encoding="utf-8", newline="").read()
-    io.open(p, "w", encoding="utf-8", newline="").write(register(t, names))
-    print("sounds", len(names))
-
-
-def prune():
-    """Removes the sounds of cues that left PICKS and variants past a cue's count: folder, project entry, source book."""
-    src_path = os.path.join(OUT, "sources.json"); prov = json.load(io.open(src_path, encoding="utf-8"))
-    p = os.path.join(ROOT, "FirstGame.yyp"); t = io.open(p, encoding="utf-8", newline="").read(); nl = "\r\n" if "\r\n" in t else "\n"
-    gone = [name for name, e in prov.items() if e["cue"] not in PICKS or int(name.rsplit("_", 1)[1]) > PICKS[e["cue"]]["n"]]
-    gone += [n for n in os.listdir(os.path.join(ROOT, "sounds")) if n.startswith("sfx_rec_") and n not in prov]  # dropped by build
-    for name in gone:
-        prov.pop(name, None); d = os.path.join(ROOT, "sounds", name)
-        for f in os.listdir(d) if os.path.isdir(d) else []: os.remove(os.path.join(d, f))
-        if os.path.isdir(d): os.rmdir(d)
-        t = nl.join(l for l in t.split(nl) if l != entry(name))
-    io.open(p, "w", encoding="utf-8", newline="").write(t)
-    json.dump(dict(sorted(prov.items())), io.open(src_path, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
-    print("pruned", len(gone), " ".join(gone))
-
-
-def silent_cues():
-    """Cues of the game that would stay silent: every literal of an fg_sfx call (not the right side of a comparison),
-    every entry of fg_audio_cues, the boss families and every form with every element (fg_form_cue)."""
-    src = io.open(os.path.join(ROOT, "scripts", "audio_manager", "audio_manager.gml"), encoding="utf-8").read()
-    C = dict(re.findall(r'(\w+):"([^"]+)"', src[src.index("function fg_audio_cues()"):src.index("function fg_rec_slot(")]))
-    V = re.findall(r's\d+:"(b_\w+)"', src); used = set(C)
-    for base, _, files in [w for top in ("scripts", "objects") for w in os.walk(os.path.join(ROOT, top))]:
-        for f in files:
-            if not f.endswith(".gml"): continue
-            for arg in re.findall(r'fg_sfx\((.*?)\);', io.open(os.path.join(base, f), encoding="utf-8").read()):
-                # whole literals only: not compared (==), not joined (+), not the argument of an inner call (,)
-                used.update(re.findall(r'(?<![=!+,]=)(?<![=!]= )(?<![+,])"([a-z0-9_+]+)"(?!\s*\+)', arg))
-    used.update("%s_%d" % (fam, i) for fam in ("twins", "swamp") for i in range(1, 10))
-    forms = ["geschoss", "faecher", "strahl", "nova", "regen", "flaeche", "wirbel", "welle", "beschwoerung", "schild"]
-    els = ["steel", "fire", "ice", "bolt", "wind", "earth", "light", "dark"]
-    used.update("f_%s+e_%s_%s" % (k, e, ph) for k in forms for e in els for ph in ("cast", "big"))
-    used.update("f_beschwoerung+" + v for v in V)
-    out = []
-    for cue in sorted(used):
-        for slot in C.get(cue, cue).split("+"):
-            if slot not in PICKS: out.append("silent: %s (%s)" % (cue, slot))
-    return out
+    save(prov, slots)
 
 
 def check():
-    prov = json.load(io.open(os.path.join(OUT, "sources.json"), encoding="utf-8")); bad = []
-    for cue in PICKS:
-        for lib, fname, tk in PICKS[cue]["src"]: resolve(lib, fname)
-        if not any(v["cue"] == cue for v in prov.values()): bad.append("not built: " + cue)
-    for name in prov:
-        if not os.path.exists(os.path.join(ROOT, "sounds", name, name + ".wav")): bad.append("missing " + name)
-    bad += [m for m in silent_cues()]
-    print("\n".join(bad) or "check ok: %d cues, %d sounds, every cue of the code sounds" % (len(PICKS), len(prov)))
+    """Every variant slots.json names has its file, and every cue the game takes from the recordings has its source."""
+    prov, slots = books(); bad = []
+    for cue, files in slots.items():
+        bad += ["missing " + f for f in files if not os.path.exists(os.path.join(SFX, f))]
+        if cue in PICKS:
+            bad += ["no source: " + f for f in files if "sfx_rec_" + f[:-4] not in prov]
+    print("\n".join(bad) or "check ok: %d cues, %d files" % (len(slots), sum(map(len, slots.values()))))
     return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    mode = sys.argv[1]; cues = sys.argv[2:] or list(PICKS)
-    if mode == "analyze": analyze(cues)
-    elif mode == "build": build(cues)
-    elif mode == "prune": prune()
+    mode = sys.argv[1] if len(sys.argv) > 1 else "check"; cues = sys.argv[2:]
+    if mode == "analyze": analyze(cues or list(PICKS))
+    elif mode == "build": build(cues or [c for c in books()[1] if c in PICKS])
     else: sys.exit(check())

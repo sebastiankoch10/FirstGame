@@ -1,44 +1,16 @@
-"""Bake the three miniboss models at their in-game size (1 art pixel = 1 world pixel), derived from the one golem
-model `spr_fg_boss_golem` (384 px frames, read only): each miniboss gets its own palette and, for the thorn keeper,
-thorn spikes along the upper silhouette. Until 28.11. both minibosses were this model scaled x0.33 on the GPU.
-
-  python tests/tools/bosses/build_minibosses.py            # spr_mini_sentinel / _warden / _thornkeeper (3 frames each)
-  python tests/tools/bosses/build_minibosses.py --preview  # contact sheet only, nothing written to the project
-
-Frames (order of the source): 0 stand, 1 step (walk, recovery), 2 both fists raised (wind-up). Origin: feet centre. Heights must match `boss_mini_config`
-in scripts/boss_combat. The derived looks are an interim identity; own miniboss art is Roadmap 9.
+"""Palettes and thorns of the three minibosses, all made from the one painted golem (art_paths.GODOT_FIGURES, golem_*):
+the forest guardian keeps its colours, the rune guardian and the thorn keeper get their own, the thorn keeper thorns along
+its upper silhouette. Read by tests/tools/godot/import_assets.py (pose_frames).
 """
 from __future__ import annotations
 
 import math
-import os
-import sys
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'art'))
-sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'levels'))
-import pixelize as P  # noqa: E402
-import json, re  # noqa: E402
 
 
-def load(sprite: str):
-    """Frames and origin of a project sprite (was in build_boss_baked.py, removed 29.11.2026)."""
-    d = ROOT / 'sprites' / sprite
-    yy = json.loads(re.sub(r',(\s*[}\]])', r'\1', (d / f'{sprite}.yy').read_text(encoding='utf-8')))
-    frames = [Image.open(d / f"{f['name']}.png").convert('RGBA') for f in yy['frames']]
-    return frames, (yy['sequence']['xorigin'], yy['sequence']['yorigin'])
-
-
-
-SOURCE = 'spr_fg_boss_golem'
-SRC_HEIGHT = 330          # the figure spans about 330 px of the 384 px frame
-SRC_ORIGIN = (192, 360)   # feet centre in the source frame (same as boss_body_mask)
-# visual height in world pixels (keep in sync with boss_mini_config in scripts/boss_combat)
-VARIANTS = {'sentinel': 116, 'warden': 130, 'thornkeeper': 146}
 
 
 def rgb_to_hsv(a):
@@ -135,48 +107,3 @@ RULES = {
     'thornkeeper': {'glow': {'h': 24, 's': 1.0, 'v': 1.0}, 'moss': {'h': 78, 's': .62, 'v': .5},
                     'wood': {'h': 352, 's': .95, 'v': .72}, 'stone': {'h': 28, 'smin': .24, 's': 1.0, 'v': .6}},
 }
-
-
-def build():
-    frames, _ = load(SOURCE)
-    out = {}
-    for name, height in VARIANTS.items():
-        s = height / SRC_HEIGHT
-        src = [f if RULES[name] is None else recolour(f, RULES[name]) for f in frames]
-        if name == 'thornkeeper':
-            src = [thorns(f, 7 + i) for i, f in enumerate(src)]
-        small = [P.sharpen(P.premul_down(f, s)) for f in src]
-        pal = P.palette_of(small, 40)
-        baked = [P.outline(P.quantize(f, pal)) for f in small]
-        out[name] = (baked, (round(SRC_ORIGIN[0] * s), round(SRC_ORIGIN[1] * s)))
-    return out
-
-
-def main():
-    out = build()
-    if '--preview' in sys.argv:
-        w = sum(sum(f.width for f in v[0]) + 12 for v in out.values())
-        h = max(f.height for v in out.values() for f in v[0]) + 16
-        sheet = Image.new('RGBA', (w, h), (44, 62, 44, 255))
-        x = 6
-        for name, (frames, origin) in out.items():
-            for f in frames:
-                sheet.alpha_composite(f, (x, h - 8 - f.height))
-                x += f.width
-            x += 12
-        big = sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST)
-        path = Path(os.path.expandvars(r'%LOCALAPPDATA%\FirstGame-Tests\overhaul\minibosses.png'))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        big.save(path)
-        print('preview:', path, {k: (v[0][0].size, v[1]) for k, v in out.items()})
-        return
-    from gm_project import Project
-    pj = Project()
-    for name, (frames, origin) in out.items():
-        pj.sprite('spr_mini_' + name, [np.asarray(f) for f in frames], origin)
-    pj.save()
-    print('minibosses baked:', {k: (v[0][0].size, v[1]) for k, v in out.items()}, '| new:', len(pj.added))
-
-
-if __name__ == '__main__':
-    main()

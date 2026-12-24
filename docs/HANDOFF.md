@@ -7,6 +7,9 @@ agent: Claude
 
 **Zuletzt dran: Claude, 24.12.2026** · Branch `main` (Nutzer 24.12.: kein Entwicklungsbranch mehr; `entwicklung` ist entfernt, nicht neu anlegen) · Dauerauftrag und die Restliste R1 bis R26 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
 
+## Halb fertig: GameMaker entfernen (Nutzer 24.12., Plan per Klick freigegeben)
+Letzter Stand mit GameMaker: `281da458b`. **Fertig:** Teil 1, kein Godot-Werkzeug liest mehr aus GameMaker-Ordnern; Zahlen von Held und Waldläufer in [[Klassen]]. **Offen:** (2) GameMaker-Ordner, `QA/`, `Assets/`, alte Tests, Berichte und Werkzeuge, `.mcp.json` löschen; (3) Review-Center ganz entfernen, auch Titel und Pause in Godot, samt Hook; (4) alte Quellgrafik im ArtPack löschen, die nichts mehr liest (gewählte Bilder und Entwürfe für Held und Waldläufer bleiben); (5) AGENTS, README, Index, Systemnotizen, Prüfer `qa`, Doku-Prüfung, DECISIONS, LOG nachziehen; (6) unversioniert, freigegeben: `output/`, `QA/.venv`, `.gms_mcp`, GameMaker-Testbuilds unter `FirstGame-Tests` (nicht `godot`), Spielstände `%LOCALAPPDATA%\FirstGame`. Danach Import, Tests, Push.
+
 ## Aufteilung der Chats (Nutzer 24.12.)
 - **Figuren-Chat:** malt alle Figuren, auch die der Wüste. Jede neue Figur zuerst als ein Bild im Chat mit Frage zum Anklicken, erst danach alle Richtungen und Bewegungen.
 - **Welt-Chat (früher Wüsten-Chat):** hat die beiden Wüstenlevel gebaut und baut seit 24.12. die Weltregel ganz (Nutzer: alles, ohne Rückfragen). Reihenfolge und Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“ (WR1 bis WR7). Fertig: WR4 Kamera mit Ausblick (`camera_rig.gd`, `vista.gd`). Als Nächstes: WR6 (Wandel und Antwort in beiden Wüstenleveln), dann Höhe, Dächer, Kartenformen und die vier älteren Welten; Filme je Schritt im Chat, Fragen gesammelt am Ende. **Boss-Chat:** Drache und Chor sind neu ausgearbeitet; der nächste Boss kommt auf Auftrag.

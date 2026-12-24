@@ -106,23 +106,13 @@ func test_ducks() -> void:
 	T.check("music: a hazard warns while its age is below its warning", warns)
 	m.free()
 
-## The credits as music_credits and music_credit_line of the template say (scripts/audio_manager in the project).
+## The credits the licence asks for (CC BY 4.0): the eight pieces of Audio/Sources/build_music.py and the licence line.
 func test_credits() -> void:
-	var path := ProjectSettings.globalize_path("res://").path_join("../scripts/audio_manager/audio_manager.gml")
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		T.check("music: the credits are those of the template", false, "no " + path)
-		return
-	var gml := f.get_as_text()
-	var re := RegEx.new()
-	re.compile("\\[\"([^\"]+)\",\"([^\"]+)\"\\]")
-	var at := gml.find("function music_credits()")
-	var block := gml.substr(at, gml.find("return c;", at) - at)
-	var got: Array = []
-	for r in re.search_all(block):
-		got.append([r.get_string(1), r.get_string(2)])
-	var same: bool = got.size() == 8 and got == Music.CREDITS and gml.contains("return \"" + Music.CREDIT_LINE + "\"")
-	T.check("music: the eight credits and the licence line are those of the template (music_credits)", same, str(got))
+	var titles: Array = Music.CREDITS.map(func(c: Array) -> String: return c[1])
+	var want := ["Crusade", "Willow and the Light", "Temple of the Manes", "Shadowlands 1 - Horizon", "Lord of the Land",
+		"Clash Defiant", "Volatile Reaction", "Five Armies"]
+	T.check("music: the eight credits and the licence line are complete", titles == want
+		and Music.CREDIT_LINE.contains("Kevin MacLeod") and Music.CREDIT_LINE.contains("creativecommons.org/licenses/by/4.0"), str(titles))
 
 func _key(k: int) -> InputEventKey:
 	var e := InputEventKey.new()

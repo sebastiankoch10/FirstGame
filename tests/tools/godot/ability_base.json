@@ -1,0 +1,2551 @@
+{
+ "slots": {
+  "active": 3,
+  "passive": 3
+ },
+ "balance": {
+  "101": 0.8,
+  "113": 0.8,
+  "114": 0.8,
+  "118": 0.8
+ },
+ "rules": {
+  "chain_splash_part": 0.6,
+  "nova_wait": 20.0,
+  "shock_pace": 0.8,
+  "early_offers": 6,
+  "fireball_contact": 18.0,
+  "hero_scale": 1.3
+ },
+ "passive": {
+  "501": {
+   "radius": "70+5*lv",
+   "every": "1",
+   "damage": "round((3+2*lv+pw*.4)*k)"
+  },
+  "502": {
+   "capacity": "8+5*lv",
+   "recharge": "7",
+   "radius": "100",
+   "damage": "round((12+8*lv+pw*1.2)*k)"
+  },
+  "503": {
+   "every": "1.6-.08*lv",
+   "damage": "round((6+3*lv+pw*.8)*k)",
+   "range": "300"
+  },
+  "504": {
+   "damage": "round((10+6*lv+pw*1.2)*k)",
+   "width": "24"
+  },
+  "505": {
+   "damage": "round((5+3*lv+pw*.6)*k)",
+   "push": "120",
+   "every": "1"
+  },
+  "301": {
+   "regen": ".2+.2*lv",
+   "calm_seconds": "4",
+   "calm_factor": "3"
+  },
+  "302": {
+   "capacity": "10+6*lv",
+   "recharge": "7",
+   "radius": "110",
+   "damage": "round((round(18+10*lv+pw*1.5))*k)"
+  },
+  "303": {
+   "capacity": "6+4*lv",
+   "recharge": "10",
+   "heal": "8+3*lv"
+  },
+  "304": {
+   "radius": "86+6*lv",
+   "slow": ".82-.03*lv",
+   "boss_slow": ".92-.01*lv",
+   "pulse_every": "8.3-.3*lv",
+   "push": "110+8*lv"
+  },
+  "305": {
+   "every": "7.3-.3*lv",
+   "damage": "round((round(12+7*lv+pw*1.2))*k)",
+   "range": "380",
+   "length": "260",
+   "width": "30",
+   "slow_seconds": "1.5",
+   "slow": ".55"
+  },
+  "306": {
+   "every": "9.4-.4*lv",
+   "heal": "4+2*lv",
+   "damage": "round((round(6+3*lv+pw*.8))*k)",
+   "range": "330"
+  },
+  "307": {
+   "heal": "2+lv",
+   "window": ".5"
+  },
+  "308": {
+   "damage": "round((round(6+4*lv+pw*.8))*k)",
+   "push": "160",
+   "every": "1"
+  },
+  "309": {
+   "per_enemy": ".6+.15*lv",
+   "cap": "6"
+  },
+  "310": {
+   "still": ".8",
+   "reduce": ".18+.015*lv"
+  },
+  "311": {
+   "hp": "50+18*lv",
+   "respawn": "12",
+   "slam": "round((round(8+4*lv+pw))*k)",
+   "radius": "160"
+  },
+  "312": {
+   "below": ".35",
+   "speed": ".2",
+   "haste": "1"
+  }
+ },
+ "elements": [
+  {
+   "key": "fire",
+   "name": "Feuer",
+   "ramp": [
+    "#fff6d8",
+    "#eee094",
+    "#ff8a2a",
+    "#b8341a"
+   ]
+  },
+  {
+   "key": "ice",
+   "name": "Eis",
+   "ramp": [
+    "#f4feff",
+    "#c2f7fc",
+    "#5fc8f0",
+    "#2a6fb0"
+   ]
+  },
+  {
+   "key": "lightning",
+   "name": "Blitz",
+   "ramp": [
+    "#ffffff",
+    "#d3f2fc",
+    "#8ec3ff",
+    "#3e5fd8"
+   ]
+  },
+  {
+   "key": "wind",
+   "name": "Wind",
+   "ramp": [
+    "#f2ffd8",
+    "#bdf69f",
+    "#6ccb3a",
+    "#2e7a2a"
+   ]
+  },
+  {
+   "key": "earth",
+   "name": "Erde",
+   "ramp": [
+    "#fae8be",
+    "#d1c690",
+    "#8c683e",
+    "#503c28"
+   ]
+  },
+  {
+   "key": "light",
+   "name": "Licht",
+   "ramp": [
+    "#fffff0",
+    "#eef4c5",
+    "#ffd070",
+    "#b07a20"
+   ]
+  },
+  {
+   "key": "dark",
+   "name": "Dunkelheit",
+   "ramp": [
+    "#fff0ff",
+    "#decdfc",
+    "#b070ff",
+    "#5a2aa8"
+   ]
+  }
+ ],
+ "steel": [
+  "#ffffff",
+  "#ddf0f0",
+  "#aeb6c2",
+  "#5e6672"
+ ],
+ "cfg": {
+  "aura": {
+   "spark_every": 0.5,
+   "spark_fly": 0.4,
+   "spark_near": 0.45,
+   "spark_h": 26,
+   "fire_r": 20,
+   "fire_s": 2.5,
+   "fire_tick": 0.5,
+   "fire_part": 0.5,
+   "fire_burn_s": 2,
+   "fire_burn_part": 0.15,
+   "fire_max": 8,
+   "elm_n": 3,
+   "elm_more": 4,
+   "elm_part": 1.2,
+   "elm_jump": 110,
+   "elm_gap": 0.08,
+   "elm_shock": 0.6,
+   "wind_n": 3,
+   "wind_orbit": 0.75,
+   "wind_spin": 110,
+   "wind_r": 16,
+   "wind_part": 2,
+   "wind_carry": 0.7,
+   "wind_lock": 2.5,
+   "wind_h": 14,
+   "wind_stun": 0.25,
+   "stone_n": 4,
+   "stone_orbit": 0.8,
+   "stone_r": 13,
+   "stone_part": 1.5,
+   "stone_every": 1,
+   "stone_stun": 0.4,
+   "eye_tick": 0.25,
+   "eye_part": 0.75,
+   "eye_h": 62,
+   "soul_base": 0.6,
+   "soul_part": 0.15,
+   "soul_max": 8,
+   "soul_s": 12
+  },
+  "begleiter": {
+   "side": 24,
+   "hund_near": 120,
+   "hund_speed": 300,
+   "hund_part": 1.2,
+   "hund_hold": 1.6,
+   "hund_tick": 0.4,
+   "hund_tick_part": 0.3,
+   "hund_rest": 1.5,
+   "hund_leash": 260,
+   "motte_range": 240,
+   "motte_speed": 210,
+   "motte_s": 4,
+   "motte_tick": 0.5,
+   "motte_part": 0.3,
+   "motte_touch": 26,
+   "motte_burn_s": 2,
+   "motte_burn_part": 0.2,
+   "motte_rest": 0.8,
+   "herm_range": 220,
+   "herm_speed": 340,
+   "herm_part": 0.8,
+   "herm_slow": 0.7,
+   "herm_slow_s": 2,
+   "herm_bites": 3,
+   "herm_keep": 6,
+   "herm_freeze_s": 1.5,
+   "herm_lock": 5,
+   "wiesel_reach": 520,
+   "wiesel_part": 1.5,
+   "wiesel_stun": 1.2,
+   "wiesel_show": 0.5,
+   "katze_orbit": 34,
+   "katze_turn": 70,
+   "katze_range": 160,
+   "katze_speed": 360,
+   "katze_part": 1,
+   "katze_curse_s": 4,
+   "katze_heal": 0.01,
+   "katze_every": 1.3
+  },
+  "wesen": {
+   "rise": 0.35,
+   "leave": 0.4,
+   "guard_ahead": 46,
+   "guard_lure": 130,
+   "guard_every": 1.2,
+   "guard_wind": 0.25,
+   "guard_part": 1.5,
+   "guard_reach": 58,
+   "toad_every": 1.6,
+   "toad_fly": 0.55,
+   "toad_range": 230,
+   "toad_r": 34,
+   "toad_s": 3,
+   "toad_tick": 0.5,
+   "toad_part": 0.4,
+   "toad_burn_s": 2,
+   "toad_burn_part": 0.1,
+   "toad_leash": 120,
+   "toad_hop": 0.4,
+   "wolf_n": 3,
+   "wolf_speed": 230,
+   "wolf_every": 0.6,
+   "wolf_part": 0.33,
+   "wolf_bites": 6,
+   "wolf_freeze_s": 2,
+   "wolf_lock": 5,
+   "lynx_every": 0.6,
+   "lynx_range": 190,
+   "lynx_part": 1,
+   "lynx_shock": 0.6,
+   "falcon_every": 2.4,
+   "falcon_alt": 84,
+   "falcon_ring": 64,
+   "falcon_dive": 0.3,
+   "falcon_grab": 2,
+   "falcon_fall": 2,
+   "falcon_h": 46,
+   "falcon_up": 0.3,
+   "falcon_hold": 0.2,
+   "falcon_drop": 0.22,
+   "falcon_r": 40,
+   "falcon_splash": 0.75,
+   "worm_every": 2,
+   "worm_warn": 0.45,
+   "worm_up": 0.9,
+   "worm_part": 2.5,
+   "worm_r": 54,
+   "worm_push": 240,
+   "worm_weak": 2.5,
+   "crane_r": 70,
+   "crane_heal": 0.5,
+   "crane_speed": 70,
+   "crane_every": 0.6,
+   "crane_part": 0.8,
+   "crane_range": 230,
+   "crane_fly": 420,
+   "crane_mark_s": 2,
+   "raven_n": 3,
+   "raven_cap": 8,
+   "raven_speed": 260,
+   "raven_every": 0.6,
+   "raven_part": 0.33,
+   "raven_curse_s": 4
+  },
+  "faecher": {
+   "knife_speed": 520,
+   "knife_spread": 60,
+   "knife_r": 9,
+   "breath_s": 0.9,
+   "breath_tick": 0.15,
+   "breath_len": 0.5,
+   "breath_half": 24,
+   "breath_half_more": 4,
+   "breath_part": 0.22,
+   "breath_pierce": 1.35,
+   "breath_burn_s": 2.5,
+   "breath_burn_part": 0.12,
+   "cry_more": 2,
+   "cry_spread": 100,
+   "cry_range": 0.4,
+   "cry_speed": 460,
+   "cry_part": 0.7,
+   "cry_r": 9,
+   "cry_hits": 3,
+   "cry_freeze_s": 1.2,
+   "cry_lock": 4.5,
+   "cry_chill": 0.6,
+   "cry_chill_boss": 0.85,
+   "cry_chill_s": 1.5,
+   "shear_open": 50,
+   "shear_len": 0.7,
+   "shear_wait": 0.18,
+   "shear_close": 0.3,
+   "shear_part": 1.5,
+   "shear_w": 9,
+   "shear_stun": 0.5,
+   "shear_snap": 7,
+   "shear_back": 0.5,
+   "swal_more": 3,
+   "swal_speed": 560,
+   "swal_part": 0.5,
+   "swal_r": 10,
+   "swal_push": 110,
+   "swal_spread": 70,
+   "rock_n": 3,
+   "rock_fly": 0.42,
+   "rock_land": 0.35,
+   "rock_r": 24,
+   "rock_roll_speed": 150,
+   "rock_roll": 0.5,
+   "rock_roll_r": 14,
+   "rock_roll_part": 0.5,
+   "rock_stun": 0.35,
+   "rock_spread": 44,
+   "rock_pierce": 1.5,
+   "rock_big": 1.3,
+   "star_fall": 0.35,
+   "star_s": 6,
+   "star_dist": 0.4,
+   "star_spread": 80,
+   "star_step": 14,
+   "star_r": 28,
+   "star_part": 1.2,
+   "star_again": 0.6,
+   "claw_n": 3,
+   "claw_gap": 0.12,
+   "claw_near": 22,
+   "claw_reach": 78,
+   "claw_half": 55,
+   "claw_part": 0.8,
+   "claw_heal": 0.08,
+   "claw_heal_cap": 1.5,
+   "claw_pierce": 1.35
+  },
+  "flaeche": {
+   "tick": 0.5,
+   "fire_burn_s": 3,
+   "fire_burn_part": 0.12,
+   "fire_child_r": 0.7,
+   "fire_gens": 2,
+   "fire_children": 8,
+   "fire_gap": 0.45,
+   "ice_part": 0.5,
+   "ice_chill": 0.6,
+   "ice_chill_boss": 0.85,
+   "ice_chill_s": 1,
+   "ice_final": 3,
+   "ice_freeze_s": 2,
+   "ice_lock": 4.5,
+   "ice_linger": 0.7,
+   "bolt_part": 0.25,
+   "bolt_cap": 5,
+   "bolt_shock_s": 0.4,
+   "wind_part": 0.5,
+   "wind_band": 10,
+   "wind_gap": 8,
+   "sand_slow": 0.3,
+   "sand_final": 6,
+   "sand_stagger": 0.5,
+   "sand_linger": 0.5,
+   "pit_r0": 0.6,
+   "pit_r1": 1.2,
+   "pit_grow": 6,
+   "pit_part": 0.75,
+   "pit_weak": 1.5,
+   "pit_pull": 0.35
+  },
+  "geschoss": {
+   "seek_speed": 340,
+   "seek_turn": 260,
+   "seek_curve": 60,
+   "seek_dodge": 24,
+   "seek_swerve": 70,
+   "seek_life": 3,
+   "bloom_speed": 420,
+   "bloom_hit": 0.3,
+   "bloom_grow": 0.5,
+   "bloom_s": 6,
+   "bloom_slow_r": 60,
+   "bloom_chill": 0.6,
+   "bloom_chill_boss": 0.85,
+   "bloom_core": 14,
+   "bloom_r": 46,
+   "bloom_part": 0.7,
+   "bloom_freeze_s": 1,
+   "bloom_lock": 4.5,
+   "bloom_pierce": 1.3,
+   "keil_wait": 0.12,
+   "keil_stun": 1,
+   "keil_splash_r": 36,
+   "keil_splash": 0.5,
+   "ram_speed": 520,
+   "ram_fly": 420,
+   "ram_dist": 210,
+   "ram_r": 14,
+   "ram_part": 0.5,
+   "ram_bump": 0.5,
+   "ram_last": 0.5,
+   "ram_push": 150,
+   "ram_pierce": 1.4,
+   "roll_speed": 120,
+   "roll_r": 16,
+   "roll_dist": 300,
+   "roll_fan": 16,
+   "roll_part": 0.7,
+   "roll_stun": 0.35,
+   "roll_push": 140,
+   "roll_rock_s": 4,
+   "roll_pierce": 1.3,
+   "pil_speed": 380,
+   "pil_back": 320,
+   "pil_heal": 1,
+   "pil_pass": 0.5,
+   "maw_speed": 210,
+   "maw_r": 11,
+   "maw_grow": 2.5,
+   "maw_part": 0.6,
+   "maw_bonus": 0.1,
+   "maw_cap": 8,
+   "maw_heal": 0.15,
+   "maw_fan": 14,
+   "maw_pierce": 4
+  },
+  "kette": {
+   "blade_speed": 520,
+   "fuse_speed": 300,
+   "fuse_gap": 0.12,
+   "fuse_part": 1,
+   "fuse_r": 34,
+   "fuse_splash": 0.4,
+   "fuse_burn_s": 2,
+   "fuse_burn_part": 0.08,
+   "ice_speed": 420,
+   "ice_part": 0.7,
+   "ice_wall_s": 4,
+   "ice_w": 9,
+   "ice_push": 120,
+   "ice_chill": 0.6,
+   "ice_chill_boss": 0.85,
+   "ice_chill_s": 1.5,
+   "ice_cap": 8,
+   "gust_speed": 560,
+   "gust_fly": 0.18,
+   "gust_part": 0.5,
+   "gust_last": 80,
+   "rock_fly": 0.3,
+   "rock_part": 0.6,
+   "rock_grow": 0.15,
+   "rock_r0": 7,
+   "rock_r_grow": 2,
+   "rock_end_r": 60,
+   "rock_end_part": 0.7,
+   "rock_stun": 0.4,
+   "sign_speed": 520,
+   "sign_part": 0.3,
+   "sign_wait": 0.35,
+   "sign_field": 0.7,
+   "sign_line_w": 12,
+   "sign_alone_r": 30,
+   "band_n": 5,
+   "band_part": 0.3,
+   "band_s": 5,
+   "band_total": 0.6
+  },
+  "nova": {
+   "grow": 0.32,
+   "wheel_spokes": 8,
+   "wheel_turn": 1.6,
+   "wheel_part": 0.15,
+   "wheel_w": 9,
+   "wheel_burn_s": 3,
+   "wheel_burn_part": 0.1,
+   "cage_r": 0.6,
+   "cage_s": 3,
+   "cage_band": 10,
+   "cage_part": 0.4,
+   "cage_gap": 0.75,
+   "cage_stun": 0.5,
+   "cage_push": 150,
+   "car_s": 2,
+   "car_spin": 170,
+   "car_part": 0.34,
+   "quake_at": [
+    0.3,
+    0.8,
+    1.3
+   ],
+   "quake_r": [
+    0.45,
+    0.8,
+    1.2
+   ],
+   "quake_part": [
+    0.6,
+    1,
+    1.4
+   ],
+   "quake_stagger": 0.4,
+   "halo_wait": 0.3,
+   "halo_gap": 0.09,
+   "halo_span": 1.6,
+   "halo_part": 1,
+   "halo_splash": 0.3,
+   "halo_r": 30,
+   "halo_cap": 40,
+   "soul_part": 0.8,
+   "soul_heal": 0.6,
+   "soul_cap": 10,
+   "car_pulses": 3,
+   "car_gap": 0.6,
+   "car_push": 420
+  },
+  "regen": {
+   "blade_gap": 0.14,
+   "blade_fall": 0.28,
+   "blade_part": 1.6,
+   "blade_reach": 140,
+   "star_wait": 1.2,
+   "star_r": 2.2,
+   "star_part": 0.8,
+   "star_crater": 0.7,
+   "star_burn_s": 3,
+   "star_tick": 0.5,
+   "star_tick_part": 0.12,
+   "star_burn_t": 2,
+   "star_burn_part": 0.1,
+   "hail_per": 6,
+   "hail_s": 2.5,
+   "hail_area": 2.6,
+   "hail_r": 14,
+   "hail_part": 0.22,
+   "hail_fall": 0.22,
+   "hail_ice_s": 4,
+   "hail_slow": 0.45,
+   "hail_slow_boss": 0.8,
+   "hail_slide": 70,
+   "hail_slip_every": 0.7,
+   "cloud_s": 6,
+   "cloud_r": 2.4,
+   "cloud_per": 3,
+   "cloud_part": 0.6,
+   "cloud_lock": 1,
+   "cloud_stun": 0.25,
+   "cloud_h": 124,
+   "sickle_gap": 0.16,
+   "sickle_fall": 0.3,
+   "sickle_len": 220,
+   "sickle_speed": 520,
+   "sickle_w": 13,
+   "sickle_part": 0.7,
+   "sickle_push": 50,
+   "scree_gap": 0.12,
+   "scree_fall": 0.3,
+   "scree_r": 20,
+   "scree_part": 0.5,
+   "scree_roll": 2.2,
+   "scree_speed": 230,
+   "scree_w": 15,
+   "scree_roll_part": 0.6,
+   "scree_stun": 0.25,
+   "scree_push": 90,
+   "moon_s": 2.2,
+   "moon_r": 2,
+   "moon_pull_r": 3.4,
+   "moon_pull0": 30,
+   "moon_pull1": 170,
+   "moon_part": 0.75
+  },
+  "schild": {
+   "fire_part": 0.2,
+   "fire_burn_s": 3,
+   "fire_burn_part": 0.15,
+   "fire_reach": 420,
+   "rod_part": 0.6,
+   "rod_n": 3,
+   "rod_jump": 110,
+   "rod_reach": 420,
+   "rod_near": 150,
+   "rod_shock": 0.6,
+   "rod_break": 0.5,
+   "wind_arc": 100,
+   "wind_back": 0.8,
+   "wind_gust": 0.5,
+   "wind_push": 160,
+   "twin_s": 4,
+   "twin_lure": 220,
+   "twin_part": 0.5
+  },
+  "schritt": {
+   "rip_s": 4,
+   "rip_k": 2,
+   "rip_k_lv": 0.15,
+   "rip_window": 0.12,
+   "glut_r": 20,
+   "glut_part": 0.6,
+   "glut_burn_s": 3,
+   "glut_burn_part": 0.15,
+   "glut_gap": 14,
+   "glut_trail_s": 1.5,
+   "glut_trail_r": 14,
+   "glut_tick": 0.5,
+   "glut_trail_part": 0.12,
+   "frost_s": 3,
+   "frost_lure": 200,
+   "frost_touch": 22,
+   "frost_break": 0.8,
+   "frost_r": 70,
+   "frost_part": 1,
+   "frost_freeze_s": 1.5,
+   "frost_lock": 5,
+   "kurz_w": 26,
+   "kurz_part": 1.2,
+   "kurz_shock": 0.6,
+   "luft_s": 0.34,
+   "luft_h": 46,
+   "luft_r": 80,
+   "luft_part": 0.8,
+   "luft_push": 200,
+   "fels_r": 24,
+   "fels_part": 1,
+   "fels_push": 150,
+   "fels_stun": 1,
+   "stern_s": 10,
+   "stern_far": 420,
+   "stern_wait": 0.5,
+   "stern_part": 2.5,
+   "stern_rim": 12
+  },
+  "strahl": {
+   "lance_out": 0.1,
+   "whip_lash": 0.22,
+   "whip_part": 0.6,
+   "whip_s": 3,
+   "whip_tick": 0.5,
+   "whip_tick_part": 0.1,
+   "whip_w": 6,
+   "whip_burn_s": 2,
+   "whip_burn_part": 0.08,
+   "gash_wait": 1,
+   "gash_part": 1.8,
+   "gash_w": 2,
+   "gash_len": 1.5,
+   "gash_stun": 0.6,
+   "cut_n": 10,
+   "cut_gap": 0.07,
+   "cut_fly": 0.18,
+   "cut_part": 0.12,
+   "cut_push": 40,
+   "rift_open": 0.25,
+   "rift_s": 1.2,
+   "rift_w": 8,
+   "rift_first": 0.2,
+   "rift_part": 1.2,
+   "rift_pull": 60,
+   "mir_n": 3,
+   "mir_more": 1,
+   "mir_part": 0.6,
+   "mir_gap": 0.1,
+   "mir_s": 0.35,
+   "mir_w": 300,
+   "mir_h": 165,
+   "reap_sweep": 0.2,
+   "reap_part": 0.8,
+   "reap_weak": 2,
+   "reap_curse_s": 4,
+   "reap_heal": 0.3,
+   "reap_souls": 8,
+   "soul_speed": 240
+  },
+  "wall": {
+   "ring": 40,
+   "ven_n": 5,
+   "ven_r": 74,
+   "ven_part": 2.5,
+   "ven_s": 0.5,
+   "stich_len": 170,
+   "stich_w": 14,
+   "stich_part": 1.2,
+   "stich_burn_s": 2,
+   "stich_burn_part": 0.15,
+   "stich_every": 0.5,
+   "stich_reach": 420,
+   "igel_n": 10,
+   "igel_range": 120,
+   "igel_speed": 300,
+   "igel_part": 0.5,
+   "igel_slow": 0.6,
+   "igel_slow_s": 1.5,
+   "igel_every": 0.8,
+   "igel_w": 5,
+   "rache_part": 1.5,
+   "rache_shock": 0.6,
+   "rache_stun": 0.25,
+   "hebe_part": 0.5,
+   "hebe_s": 2,
+   "hebe_h": 30,
+   "hebe_lock": 4,
+   "suehne_part": 0.6,
+   "suehne_s": 12,
+   "pfand_part": 0.8,
+   "pfand_max": 2,
+   "pfand_every": 3
+  },
+  "welle": {
+   "span": 50,
+   "run_s": 0.45,
+   "two_part": 0.55,
+   "two_gap": 0.18,
+   "fire_speed": 110,
+   "fire_part": 0.6,
+   "fire_glow_s": 2.5,
+   "fire_tick": 0.5,
+   "fire_tick_part": 0.1,
+   "fire_burn_s": 2,
+   "fire_burn_part": 0.08,
+   "ice_part": 0.5,
+   "ice_s": 2,
+   "ice_lock": 6,
+   "ice_break": 0.5,
+   "ice_chill_boss": 0.85,
+   "ice_chill_s": 2,
+   "step_n": 4,
+   "step_gap": 0.22,
+   "step_part": 1,
+   "step_stun": 0.25,
+   "gust_speed": 380,
+   "gust_part": 0.4,
+   "gust_drop": 0.6,
+   "gust_stun": 0.5,
+   "gust_heap": 14,
+   "gust_lift": 16,
+   "rock_speed": 240,
+   "rock_span0": 14,
+   "rock_part": 1,
+   "rock_stun": 0.3,
+   "rock_push": 90,
+   "rock_s": 3,
+   "rock_slow": 0.6,
+   "rock_slow_boss": 0.85,
+   "grace_part": 0.9,
+   "grace_back_s": 0.5,
+   "grace_heal": 0.2,
+   "grace_cap": 2,
+   "ride_n": 5,
+   "ride_more": 3,
+   "ride_gap": 26,
+   "ride_speed": 300,
+   "ride_r": 10,
+   "ride_part": 1.4
+  },
+  "wirbel": {
+   "tick": 0.25,
+   "top_r": 0.7,
+   "top_part": 1.3,
+   "top_speed": 50,
+   "devil_r": 0.35,
+   "devil_speed": 120,
+   "devil_part": 1,
+   "devil_seek": 260,
+   "devil_trail_s": 2,
+   "devil_trail_w": 10,
+   "devil_trail_tick": 0.5,
+   "devil_trail_part": 0.3,
+   "devil_burn_s": 2,
+   "devil_burn_part": 0.1,
+   "rose_turn": 0.75,
+   "rose_arms": 5,
+   "rose_step": 27,
+   "rose_range": 2.2,
+   "rose_max": 230,
+   "rose_speed": 260,
+   "rose_curl": 70,
+   "rose_w": 8,
+   "rose_part": 2,
+   "rose_near": 0.4,
+   "rose_near_part": 2.5,
+   "rose_chill": 0.6,
+   "rose_chill_boss": 0.85,
+   "rose_chill_s": 1.5,
+   "dyn_spin": 320,
+   "dyn_w": 8,
+   "dyn_part": 2.2,
+   "dyn_lock": 0.5,
+   "dyn_stun": 0.15,
+   "moon_n": 3,
+   "moon_orbit": 30,
+   "moon_spin": 300,
+   "moon_part": 1,
+   "moon_near": 0.6,
+   "moon_near_part": 0.6,
+   "moon_seek": 220,
+   "reel_n": 5,
+   "reel_orbit": 40,
+   "reel_h": 92,
+   "reel_first": 0.5,
+   "reel_fall": 0.25,
+   "reel_r": 0.5,
+   "reel_part": 2.4,
+   "reel_reach": 1.6
+  },
+  "element": {
+   "burn_s": 3,
+   "burn_part": 0.12,
+   "chill_s": 2.5,
+   "chill": 0.6,
+   "chill_boss": 0.85,
+   "freeze_hits": 3,
+   "freeze_s": 1,
+   "freeze_lock": 3.5,
+   "arc_range": 150,
+   "arc_part": 0.5,
+   "arc_gap": 0.12,
+   "push": 140,
+   "stagger": 0.3,
+   "earth_dmg": 0.2,
+   "light_part": 0.04,
+   "light_cap": 2,
+   "soul_s": 3,
+   "soul_part": 0.6,
+   "soul_range": 220
+  }
+ },
+ "choices": {
+  "forms": {
+   "401": [
+    [
+     "f_dmg",
+     "Wucht",
+     "30 % mehr Schaden.",
+     "f_cd",
+     "Schnellfeuer",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_n1",
+     "Zweites Geschoss",
+     "Ein Geschoss mehr je Wurf.",
+     "f_slow",
+     "Bremsgeschoss",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_echo",
+     "Nachhall",
+     "Wirft 0,4 s spaeter noch einmal mit halbem Schaden.",
+     "f_boss",
+     "Jaeger",
+     "40 % mehr Schaden gegen Bosse und Eliten."
+    ]
+   ],
+   "402": [
+    [
+     "f_area",
+     "Weiter Faecher",
+     "30 % groessere Wirkflaeche.",
+     "f_dmg",
+     "Scharfe Klingen",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_n1",
+     "Dichter Faecher",
+     "Ein Geschoss mehr je Faecher.",
+     "f_exec",
+     "Gnadenstoss",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ],
+    [
+     "f_echo",
+     "Doppelfaecher",
+     "0,4 s spaeter ein zweiter Faecher mit halbem Schaden.",
+     "f_crit",
+     "Wunde Stelle",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "403": [
+    [
+     "f_dmg",
+     "Brennglas",
+     "30 % mehr Schaden.",
+     "f_range",
+     "Langer Strahl",
+     "35 % mehr Reichweite."
+    ],
+    [
+     "f_slow",
+     "Bannstrahl",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_area",
+     "Breiter Strahl",
+     "30 % breiter."
+    ],
+    [
+     "f_echo",
+     "Zweiter Strahl",
+     "0,4 s spaeter ein zweiter Strahl mit halbem Schaden.",
+     "f_boss",
+     "Durchbohren",
+     "40 % mehr Schaden gegen Bosse und Eliten."
+    ]
+   ],
+   "404": [
+    [
+     "f_n1",
+     "Weite Kette",
+     "Springt zwei Ziele weiter.",
+     "f_dmg",
+     "Starke Kette",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_cd",
+     "Schnelle Kette",
+     "Laedt 20 % schneller.",
+     "f_slow",
+     "Laehmende Kette",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_echo",
+     "Rueckschlag",
+     "0,4 s spaeter springt eine zweite Kette mit halbem Schaden.",
+     "f_crit",
+     "Ueberschlag",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "405": [
+    [
+     "f_area",
+     "Grosse Nova",
+     "30 % groesserer Ring.",
+     "f_cd",
+     "Schnelle Nova",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_slow",
+     "Schockring",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Lebensring",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_echo",
+     "Doppelring",
+     "0,4 s spaeter ein zweiter Ring mit halbem Schaden.",
+     "f_exec",
+     "Ernte",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "406": [
+    [
+     "f_n1",
+     "Dichter Regen",
+     "Ein Einschlag mehr.",
+     "f_area",
+     "Breiter Regen",
+     "30 % groessere Einschlaege."
+    ],
+    [
+     "f_dmg",
+     "Schwerer Regen",
+     "30 % mehr Schaden.",
+     "f_cd",
+     "Haeufiger Regen",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_echo",
+     "Nachregen",
+     "0,4 s spaeter faellt der Regen noch einmal mit halbem Schaden.",
+     "f_slow",
+     "Lastender Regen",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ]
+   ],
+   "407": [
+    [
+     "f_area",
+     "Weites Feld",
+     "30 % groessere Flaeche.",
+     "f_dmg",
+     "Starkes Feld",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_slow",
+     "Zaeher Boden",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Heilender Boden",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_dur",
+     "Langes Feld",
+     "Das Feld bleibt 40 % laenger.",
+     "f_exec",
+     "Verzehren",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "408": [
+    [
+     "f_dmg",
+     "Scharfer Wirbel",
+     "30 % mehr Schaden.",
+     "f_area",
+     "Grosser Wirbel",
+     "30 % groesser."
+    ],
+    [
+     "f_dur",
+     "Langer Wirbel",
+     "Wirbelt 40 % laenger.",
+     "f_slow",
+     "Sog",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_echo",
+     "Zwillingswirbel",
+     "0,4 s spaeter ein zweiter Wirbel mit halbem Schaden.",
+     "f_boss",
+     "Bohrer",
+     "40 % mehr Schaden gegen Bosse und Eliten."
+    ]
+   ],
+   "409": [
+    [
+     "f_area",
+     "Breite Welle",
+     "30 % breiter.",
+     "f_range",
+     "Weite Welle",
+     "35 % mehr Reichweite."
+    ],
+    [
+     "f_dmg",
+     "Brecher",
+     "30 % mehr Schaden.",
+     "f_cd",
+     "Brandung",
+     "Laedt 20 % schneller."
+    ],
+    [
+     "f_echo",
+     "Zweite Welle",
+     "0,4 s spaeter eine zweite Welle mit halbem Schaden.",
+     "f_crit",
+     "Sturzsee",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "410": [
+    [
+     "f_dmg",
+     "Starke Wesen",
+     "30 % mehr Schaden.",
+     "f_dur",
+     "Ausdauer",
+     "Die Wesen bleiben 40 % laenger."
+    ],
+    [
+     "f_n1",
+     "Rudel",
+     "Ein Wesen mehr.",
+     "f_heal",
+     "Lebensband",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_boss",
+     "Alpha",
+     "40 % mehr Schaden gegen Bosse und Eliten.",
+     "f_exec",
+     "Meute",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "501": [
+    [
+     "f_parea",
+     "Weite Aura",
+     "30 % groesser.",
+     "f_dmg",
+     "Gluehende Aura",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_pfast",
+     "Pulsierende Aura",
+     "Wirkt 25 % oefter.",
+     "f_slow",
+     "Schwere Luft",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_heal",
+     "Lebensaura",
+     "Jeder Treffer heilt dich ein wenig.",
+     "f_exec",
+     "Zehrende Aura",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben."
+    ]
+   ],
+   "502": [
+    [
+     "f_pcap",
+     "Dicker Schild",
+     "Haelt 50 % mehr.",
+     "f_pfast",
+     "Schnelle Ladung",
+     "Laedt 25 % schneller."
+    ],
+    [
+     "f_parea",
+     "Weiter Bruch",
+     "Der Bruch trifft 30 % weiter.",
+     "f_dmg",
+     "Harter Bruch",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_slow",
+     "Kaelteschock",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Nachglut",
+     "Jeder Treffer heilt dich ein wenig."
+    ]
+   ],
+   "503": [
+    [
+     "f_pfast",
+     "Flinker Begleiter",
+     "Greift 25 % oefter an.",
+     "f_dmg",
+     "Starker Begleiter",
+     "30 % mehr Schaden."
+    ],
+    [
+     "f_parea",
+     "Weitsicht",
+     "30 % mehr Reichweite.",
+     "f_slow",
+     "Fesselbiss",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_boss",
+     "Bluthund",
+     "40 % mehr Schaden gegen Bosse und Eliten.",
+     "f_crit",
+     "Kehlbiss",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "504": [
+    [
+     "f_dmg",
+     "Harter Schritt",
+     "30 % mehr Schaden.",
+     "f_parea",
+     "Breite Spur",
+     "30 % breiter."
+    ],
+    [
+     "f_slow",
+     "Klebrige Spur",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %.",
+     "f_heal",
+     "Heilende Spur",
+     "Jeder Treffer heilt dich ein wenig."
+    ],
+    [
+     "f_exec",
+     "Zertreten",
+     "60 % mehr Schaden gegen normale Gegner unter 35 % Leben.",
+     "f_crit",
+     "Stampfen",
+     "Jeder Treffer trifft mit 20 % Chance doppelt."
+    ]
+   ],
+   "505": [
+    [
+     "f_dmg",
+     "Dornenwall",
+     "30 % mehr Schaden.",
+     "f_ppush",
+     "Prallwand",
+     "Stoesst 50 % weiter zurueck."
+    ],
+    [
+     "f_pfast",
+     "Schneller Wall",
+     "Wirkt 25 % oefter.",
+     "f_slow",
+     "Zaeher Wall",
+     "Treffer verlangsamen normale Gegner 1,2 s um 35 %."
+    ],
+    [
+     "f_boss",
+     "Bollwerk",
+     "40 % mehr Schaden gegen Bosse und Eliten.",
+     "f_heal",
+     "Lebender Wall",
+     "Jeder Treffer heilt dich ein wenig."
+    ]
+   ]
+  },
+  "own": {
+   "101": [
+    [
+     "ground",
+     "Glutboden",
+     "Die Explosion laesst 3 s brennenden Boden zurueck.",
+     "twins",
+     "Zwillinge",
+     "Zwei kleinere Kugeln auf die zwei dichtesten Gruppen."
+    ],
+    [
+     "pierce",
+     "Grossbrand",
+     "Der Feuerball explodiert am Ende der Gegnerreihe in einem viel groesseren Bereich.",
+     "meteor",
+     "Meteor",
+     "Faellt vom Himmel: groesster Radius, normale Gegner taumeln."
+    ],
+    [
+     "core",
+     "Glutkern",
+     "Nach der Explosion springen drei kleine Kugeln zu nahen Gruppen.",
+     "sun",
+     "Kleine Sonne",
+     "Die Kugel bleibt 3 s als Sonne stehen, zieht Gegner an und brennt sie."
+    ]
+   ],
+   "103": [
+    [
+     "fork",
+     "Gabelung",
+     "Jeder Sprung teilt sich einmal: mehr Ziele, weniger Schaden je Ziel.",
+     "ladder",
+     "Leiter",
+     "Springt zuerst auf brennende, verlangsamte oder markierte Gegner und trifft sie doppelt."
+    ],
+    [
+     "net",
+     "Sturmnetz",
+     "Etwa 30 Ziele, doppelte Sprungweite, an jedem Ziel ein Flaechentreffer.",
+     "cell",
+     "Gewitterzelle",
+     "Eine Wolke ueber der dichtesten Gruppe wirft 4 s lang Blitze."
+    ],
+    [
+     "ball",
+     "Kugelblitz",
+     "Am letzten Ziel entsteht ein Kugelblitz, der 3 s zum naechsten Pulk rollt.",
+     "sky",
+     "Himmelsschlag",
+     "Jeder dritte Kettenblitz endet in einer grossen Blitzsaeule."
+    ]
+   ],
+   "104": [
+    [
+     "shards",
+     "Splitter",
+     "Eingefrorene zerspringen beim Tod und treffen ihre Nachbarn.",
+     "shock",
+     "Schockwelle",
+     "Stoesst weit zurueck statt einzufrieren."
+    ],
+    [
+     "age",
+     "Eiszeit",
+     "Der Ring reicht etwa ueber das halbe Bild.",
+     "prison",
+     "Eisgefaengnis",
+     "Kleiner Ring, aber normale Gegner 3 s und Eliten 1,5 s eingefroren."
+    ],
+    [
+     "perma",
+     "Permafrost",
+     "Der Boden bleibt 4 s gefroren, alles darin ist langsam.",
+     "pillars",
+     "Eissaeulen",
+     "Sechs Saeulen bleiben 5 s als Waende stehen."
+    ]
+   ],
+   "113": [
+    [
+     "shower",
+     "Schauer",
+     "Doppelt so viele Splitter, halb so stark.",
+     "comet",
+     "Komet",
+     "Ein grosser Einschlag statt vieler kleiner."
+    ],
+    [
+     "sky",
+     "Himmelszelt",
+     "Die Splitter fallen auf die Gegner im ganzen Bild.",
+     "ring",
+     "Sternenkreis",
+     "Die Splitter fallen als Ring um dich; wer hindurchlaeuft, wird getroffen."
+    ],
+    [
+     "rain",
+     "Sternenregen",
+     "Das Muster faellt 5 s lang immer wieder.",
+     "polar",
+     "Polarstern",
+     "Ein Stern bleibt 6 s ueber dir und schiesst auf das staerkste Ziel."
+    ]
+   ],
+   "114": [
+    [
+     "implode",
+     "Implosion",
+     "Zum Schluss eine Explosion in der Mitte.",
+     "curse",
+     "Fluch",
+     "Gegner im Sog nehmen 20 % mehr Schaden von allem."
+    ],
+    [
+     "maw",
+     "Schlund",
+     "Der Brunnen wird doppelt so gross.",
+     "pair",
+     "Zwillingsbrunnen",
+     "Zwei Brunnen, zwischen ihnen ein Strahl."
+    ],
+    [
+     "hole",
+     "Schwarzes Loch",
+     "Verschlingt normale Gegner unter 25 % Leben.",
+     "repel",
+     "Gegenpol",
+     "Zum Schluss schleudert er alle nach aussen, sie taumeln 1 s."
+    ]
+   ],
+   "118": [
+    [
+     "mark",
+     "Markierung",
+     "Getroffene sind 4 s markiert und nehmen 15 % mehr Schaden von allem.",
+     "echo",
+     "Echo",
+     "Die Saeule schlaegt 1 s spaeter noch einmal ein."
+    ],
+    [
+     "wrath",
+     "Sonnenzorn",
+     "Die Saeule wird viel groesser und staerker.",
+     "wander",
+     "Wandernde Saeule",
+     "Die Saeule zieht 3 s eine Linie durch den Pulk."
+    ],
+    [
+     "doom",
+     "Juengstes Gericht",
+     "Nach dem Einschlag fallen kleine Saeulen auf die fuenf staerksten Gegner im Bild.",
+     "holy",
+     "Heiliger Boden",
+     "Um die Saeule ein Lichtkreis, der dich 4 s heilt, solange du darin stehst."
+    ]
+   ],
+   "301": [
+    [
+     "calm",
+     "Ruhe",
+     "Dreifache Heilung schon nach 2,5 s ohne Schaden.",
+     "battle",
+     "Kampfheilung",
+     "Immer 50 % mehr Heilung, aber nie dreifach."
+    ],
+    [
+     "over",
+     "Ueberfluss",
+     "Heilung ueber volles Leben wird Schild (bis 20 % des Lebens).",
+     "motes",
+     "Partikelheilung",
+     "Jeder eingesammelte Partikel heilt ein wenig."
+    ],
+    [
+     "tough",
+     "Zaehigkeit",
+     "Unter 30 % Leben doppelte Heilung.",
+     "spring",
+     "Lebensquelle",
+     "Alle 20 s entsteht unter dir eine Quelle, die 4 s stark heilt."
+    ]
+   ],
+   "302": [
+    [
+     "quick",
+     "Schneller Kristall",
+     "Laedt nach 4 statt 7 s.",
+     "burst",
+     "Grosser Bruch",
+     "Die Explosion ist doppelt so gross."
+    ],
+    [
+     "hail",
+     "Splitterhagel",
+     "Die Explosion schiesst Splitter weit hinaus.",
+     "layers",
+     "Zwei Schichten",
+     "Zwei Schichten, jede explodiert."
+    ],
+    [
+     "rain",
+     "Kristallregen",
+     "Solange er haelt, fallen alle 2 s Splitter auf nahe Gegner.",
+     "body",
+     "Kristallkoerper",
+     "Zerbricht er, bist du 1,5 s unverwundbar."
+    ]
+   ],
+   "303": [
+    [
+     "quick",
+     "Schnell",
+     "Laedt nach 6 statt 10 s.",
+     "roots",
+     "Tiefe Wurzeln",
+     "Halber Schild, doppelte Heilung."
+    ],
+    [
+     "thorns",
+     "Dornenschild",
+     "Nimmt der Schild einen Treffer, nehmen Gegner in deiner Naehe Schaden.",
+     "weaken",
+     "Schwaechung",
+     "Zerbricht er, machen nahe Gegner 3 s 30 % weniger Schaden."
+    ],
+    [
+     "phoenix",
+     "Phoenixschild",
+     "Zerbricht er, lodert 3 s ein Feuerkreis um dich.",
+     "combo",
+     "Combo-Schild",
+     "Jeder Combo-Hit laedt ihn sofort wieder."
+    ]
+   ],
+   "304": [
+    [
+     "wide",
+     "Weite Kaelte",
+     "Groesserer Kreis.",
+     "trail",
+     "Frostfaehrte",
+     "Deine Rolle hinterlaesst ein Eisfeld."
+    ],
+    [
+     "freeze",
+     "Einfrieren",
+     "Der Frostpuls friert normale Gegner 1 s ein.",
+     "armor",
+     "Eispanzer",
+     "Je verlangsamtem Gegner in der Naehe 2 % weniger Schaden (hoechstens 20 %)."
+    ],
+    [
+     "storm",
+     "Schneesturm",
+     "Die Kaelte schadet laufend.",
+     "chain",
+     "Kaeltekette",
+     "Verlangsamte verlangsamen ihre Nachbarn."
+    ]
+   ],
+   "305": [
+    [
+     "guard",
+     "Hueter",
+     "Bleibt bei dir und stoesst zurueck, wer zu nahe kommt.",
+     "double",
+     "Doppelsturm",
+     "Zwei Sturmlaeufe nacheinander."
+    ],
+    [
+     "herd",
+     "Herde",
+     "Ein zweiter Hirsch.",
+     "thorns",
+     "Dornenfaehrte",
+     "Der Sturmlauf laesst Ranken zurueck, die festhalten."
+    ],
+    [
+     "great",
+     "Grosser Hirsch",
+     "Sturmlauf durch das ganze Bild.",
+     "pact",
+     "Geisterpakt",
+     "Steht er neben dir, nimmst du 20 % weniger Schaden."
+    ]
+   ],
+   "306": [
+    [
+     "care",
+     "Fuersorge",
+     "Heilt doppelt unter 40 % Leben.",
+     "fight",
+     "Kampffee",
+     "Schiesst immer, heilt halb so oft."
+    ],
+    [
+     "second",
+     "Zweite Fee",
+     "Eine zweite Fee begleitet dich.",
+     "shield",
+     "Lichtschild",
+     "Gibt alle 15 s einen Schild."
+    ],
+    [
+     "circle",
+     "Lichtkreis",
+     "Jede Heilung hinterlaesst 3 s einen Kreis, in dem Gegner langsamer sind.",
+     "band",
+     "Sternenband",
+     "Ein Lichtstrahl zwischen ihr und dir trifft alles, was ihn kreuzt."
+    ]
+   ],
+   "119": [
+    [
+     "wide",
+     "Weiter Kreis",
+     "Grosser, langsamer Kreis.",
+     "tight",
+     "Enger Kreis",
+     "Dicht und schnell, fuer den Nahkampf."
+    ],
+    [
+     "boomerang",
+     "Bumerang",
+     "Der Combo-Hit wirft die Klingen durchs halbe Bild und zurueck.",
+     "catcher",
+     "Geschossfaenger",
+     "Die Klingen zerstoeren Geschosse normaler Gegner."
+    ],
+    [
+     "twister",
+     "Wirbelsturm",
+     "Jeder dritte Combo-Hit macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.",
+     "veil",
+     "Schleier",
+     "Bei jeder Rolle ziehen die Klingen eine Schneise hinter dir her."
+    ]
+   ],
+   "123": [
+    [
+     "tip",
+     "Frostspitze",
+     "Jeder Getroffene ist danach verlangsamt.",
+     "return",
+     "Rueckkehr",
+     "Die Lanze fliegt zu dir zurueck und trifft erneut."
+    ],
+    [
+     "glacier",
+     "Gletscher",
+     "Die Lanze laesst eine Eisspur zurueck, die verlangsamt.",
+     "trident",
+     "Dreizack",
+     "Drei Lanzen im Faecher."
+    ],
+    [
+     "shatter",
+     "Zersplittern",
+     "Wen sie toetet, zerspringt in Splitter, die weiterfliegen.",
+     "wall",
+     "Eiswand",
+     "Die Lanze bleibt am Ende 4 s als Eiswand stehen."
+    ]
+   ],
+   "307": [
+    [
+     "counter",
+     "Konter",
+     "Nach perfektem Ausweichen 2 s 30 % mehr Schaden.",
+     "image",
+     "Nachbild",
+     "Ein Nachbild bleibt 2 s stehen und zieht normale Gegner auf sich."
+    ],
+    [
+     "rift",
+     "Zeitriss",
+     "Perfektes Ausweichen verlangsamt 1 s alle normalen Gegner und Eliten.",
+     "double",
+     "Zweite Rolle",
+     "Du kannst zweimal hintereinander rollen."
+    ],
+    [
+     "strike",
+     "Gegenschlag",
+     "Perfektes Ausweichen gibt eine Combo-Ladung.",
+     "phantom",
+     "Phantom",
+     "Perfektes Ausweichen macht dich 1,5 s unverwundbar."
+    ]
+   ],
+   "308": [
+    [
+     "sharp",
+     "Spitze Dornen",
+     "Doppelter Schaden.",
+     "far",
+     "Weiter Stoss",
+     "Doppelter Rueckstoss, sie taumeln."
+    ],
+    [
+     "vines",
+     "Ranken",
+     "Wer dich beruehrt, haengt 1,5 s fest.",
+     "poison",
+     "Gift",
+     "Gift ueber 4 s, springt beim Tod ueber."
+    ],
+    [
+     "wave",
+     "Dornenwelle",
+     "Alle 8 s eine Dornenwelle um dich.",
+     "mirror",
+     "Spiegeldornen",
+     "Geschosse normaler Gegner, die dich treffen, fliegen als Dornen zurueck."
+    ]
+   ],
+   "309": [
+    [
+     "deep",
+     "Tiefer Atem",
+     "Bis zu 12 Gegner zaehlen.",
+     "wind",
+     "Zweiter Wind",
+     "Jeder Combo-Hit gibt 2 s 15 % mehr Lauftempo."
+    ],
+    [
+     "blood",
+     "Blutrausch",
+     "Unter 50 % Leben doppelte Heilung.",
+     "calm",
+     "Ruhiger Atem",
+     "Jeder Combo-Hit macht die Rolle 0,5 s frueher bereit."
+    ],
+    [
+     "cry",
+     "Kampfschrei",
+     "Der Combo-Hit stoesst nahe Gegner zurueck.",
+     "flawless",
+     "Makelloser Atem",
+     "Solange du Makellos-Ladungen hast, heilt jeder Combo-Hit doppelt."
+    ]
+   ],
+   "310": [
+    [
+     "quick",
+     "Schnell fest",
+     "Wirkt schon nach 0,3 s.",
+     "wander",
+     "Wanderndes Bollwerk",
+     "Die halbe Wirkung auch im Gehen."
+    ],
+    [
+     "wall",
+     "Wall",
+     "Solange du stehst, prallen Geschosse normaler Gegner ab.",
+     "ground",
+     "Erdung",
+     "Stehen heilt laufend."
+    ],
+    [
+     "rock",
+     "Fels",
+     "Nach 3 s Stehen stoesst eine Erdwelle alle nahen Gegner weg.",
+     "burst",
+     "Ausbruch",
+     "Laeufst du nach mindestens 1 s Stehen los, rollt eine Erdwelle in Laufrichtung."
+    ]
+   ],
+   "311": [
+    [
+     "bark",
+     "Dicke Rinde",
+     "Doppeltes Leben.",
+     "thornbark",
+     "Dornenrinde",
+     "Wer ihn schlaegt, nimmt Schaden."
+    ],
+    [
+     "second",
+     "Zweiter Golem",
+     "Ein zweiter Golem auf der anderen Seite.",
+     "stones",
+     "Steinregen",
+     "Faellt er, zerbricht er in Steine, die Gegner treffen."
+    ],
+    [
+     "ancient",
+     "Uralter Golem",
+     "Gross; Wurzeln halten Gegner um ihn fest.",
+     "throw",
+     "Felswurf",
+     "Wirft alle 5 s einen Felsen auf die dichteste Gruppe."
+    ]
+   ],
+   "312": [
+    [
+     "early",
+     "Frueher Alarm",
+     "Schon unter 50 % Leben.",
+     "adrenaline",
+     "Adrenalin",
+     "Beim Eintreten 1,5 s unverwundbar (hoechstens alle 30 s)."
+    ],
+    [
+     "air",
+     "Zweite Luft",
+     "Beim Eintreten heilt dich 15 % (hoechstens alle 60 s).",
+     "frenzy",
+     "Raserei",
+     "30 % mehr Schaden."
+    ],
+    [
+     "spark",
+     "Letzter Funke",
+     "Beim Eintreten eine Flammenexplosion, normale Gegner fliehen 2 s.",
+     "honor",
+     "Blut und Ehre",
+     "In Notwehr gibt jeder Combo-Hit zwei Ladungen."
+    ]
+   ]
+  },
+  "cfg": {
+   "dmg": 1.3,
+   "boss": 1.4,
+   "exec": 1.6,
+   "exec_below": 0.35,
+   "crit_chance": 0.2,
+   "cd": 0.8,
+   "area": 1.3,
+   "range": 1.35,
+   "dur": 1.4,
+   "p_fast": 0.75,
+   "p_area": 1.3,
+   "p_cap": 1.5,
+   "p_push": 1.5,
+   "slow_frames": 72,
+   "slow_factor": 0.65,
+   "heal_part": 0.004,
+   "heal_gap": 0.3,
+   "echo_delay": 0.4,
+   "echo_damage": 0.5,
+   "fus_rank": 0.08,
+   "fus_dmg": 1.4,
+   "fus_big": 1.35,
+   "fus_gap": 0.9,
+   "fus_echo": 0.5,
+   "fus_echo_delay": 0.5,
+   "fus_heal": 0.01,
+   "fus_slow_frames": 120,
+   "fus_slow": 0.6,
+   "fus_slow_r": 110,
+   "fus_chain": 0.6,
+   "fus_chain_r": 160
+  }
+ },
+ "reactions": {
+  "pairs": {
+   "0_1": {
+    "name": "Dampf",
+    "text": "Wolke, bremst und schadet."
+   },
+   "0_2": {
+    "name": "Ueberladung",
+    "text": "Explodiert, trifft Nachbarn."
+   },
+   "1_2": {
+    "name": "Splitter",
+    "text": "Zerspringt, Splitter fliegen."
+   },
+   "0_3": {
+    "name": "Feuersturm",
+    "text": "Feuertornado zieht durch."
+   },
+   "1_3": {
+    "name": "Blizzard",
+    "text": "Schneesturm wandert, bremst."
+   },
+   "2_3": {
+    "name": "Gewitterwolke",
+    "text": "Wolke folgt dir, wirft Blitze."
+   },
+   "0_4": {
+    "name": "Magma",
+    "text": "Boden wird zu Lava."
+   },
+   "1_4": {
+    "name": "Gletscher",
+    "text": "Eisstacheln halten fest."
+   },
+   "2_4": {
+    "name": "Erdung",
+    "text": "Ring betaeubt kurz."
+   },
+   "0_5": {
+    "name": "Sonnenfeuer",
+    "text": "Brand heilt dich."
+   },
+   "1_5": {
+    "name": "Prisma",
+    "text": "Strahl bricht sich dreifach."
+   },
+   "2_5": {
+    "name": "Richtspruch",
+    "text": "Blitz auf alle Markierten."
+   },
+   "0_6": {
+    "name": "Seelenbrand",
+    "text": "Schwarze Flammen springen beim Tod ueber."
+   },
+   "1_6": {
+    "name": "Seelenfrost",
+    "text": "Gefrorene kaempfen fuer dich."
+   },
+   "2_6": {
+    "name": "Leerenblitz",
+    "text": "Zieht Gegner zusammen."
+   },
+   "3_4": {
+    "name": "Sandhose",
+    "text": "Schleudert Gegner in ihre Nachbarn."
+   },
+   "3_5": {
+    "name": "Lichtschwingen",
+    "text": "Du wirst schneller, Treffer markieren."
+   },
+   "3_6": {
+    "name": "Spuk",
+    "text": "Gegner in der Naehe fliehen."
+   },
+   "4_5": {
+    "name": "Bergkristall",
+    "text": "Lockt Gegner, zerspringt in Licht."
+   },
+   "4_6": {
+    "name": "Erdgrab",
+    "text": "Verschlingt schwer verletzte Gegner."
+   },
+   "5_6": {
+    "name": "Finsternis",
+    "text": "Gegner nehmen mehr, du weniger Schaden."
+   }
+  },
+  "fusion": {
+   "0_1": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "0_2": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "1_2": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "0_3": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "1_3": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "2_3": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "0_4": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "1_4": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "2_4": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "0_5": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "1_5": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "2_5": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "0_6": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "1_6": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "2_6": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "3_4": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "3_5": {
+    "pattern": "burst",
+    "rows": [
+     [
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachbeben",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_slow",
+      "Laehmung",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer."
+     ]
+    ]
+   },
+   "3_6": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "4_5": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   },
+   "4_6": {
+    "pattern": "strike",
+    "rows": [
+     [
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s.",
+      "x_dmg",
+      "Wucht",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_chain",
+      "Ueberspringen",
+      "Die Reaktion springt auf einen nahen Gegner ueber (60 % Schaden).",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ],
+     [
+      "x_echo",
+      "Doppelschlag",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_big",
+      "Weite",
+      "Die Reaktion wird 35 % groesser."
+     ]
+    ]
+   },
+   "5_6": {
+    "pattern": "field",
+    "rows": [
+     [
+      "x_big",
+      "Ausbreitung",
+      "Die Reaktion wird 35 % groesser.",
+      "x_dmg",
+      "Verdichtung",
+      "Die Reaktion macht 40 % mehr Schaden."
+     ],
+     [
+      "x_slow",
+      "Zaeher Grund",
+      "Normale Gegner um die Reaktion sind 2 s um 40 % langsamer.",
+      "x_gap",
+      "Takt",
+      "Die Fusion zuendet ihre Reaktion an einem Gegner alle 0,9 s statt alle 1,5 s."
+     ],
+     [
+      "x_echo",
+      "Nachhall",
+      "0,5 s spaeter geht die Reaktion noch einmal mit halbem Schaden los.",
+      "x_heal",
+      "Labsal",
+      "Jede Reaktion heilt dich um 1 % des Lebens."
+     ]
+    ]
+   }
+  },
+  "times": {
+   "ignite_dur": 0.36,
+   "hold_io": 0.32,
+   "spell_gap": 1.5,
+   "spell_queue": 40
+  }
+ }
+}

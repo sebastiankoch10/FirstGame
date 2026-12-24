@@ -269,6 +269,18 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 - **Für künftige Lieferungen** (aus der Prüfung vom 29.11.): jedes Bild im selben Maßstab wie das Standbild abgeben (nicht einzeln auf die Zelle vergrößern), eine Palette für alle Richtungen, Figur am Körper ausrichten (nicht an der Umrissmitte).
 - **Ausweichstufen** (Rückschritt, Phasendash, Phasenlauf; `bewegungsstufen/`): nur Bildentwürfe im ArtPack, nicht im Spiel. Mechanik offen (Nutzerentscheidung 29.11.).
 
+### Zahlen von Held und Waldläufer (aus der GameMaker-Fassung, gesichert 24.12.2026)
+In Godot sind beide Klassen nicht gebaut. Letzter Stand mit GameMaker: Commit `281da458b` (`git show 281da458b:scripts/class_weapons/class_weapons.gml`, `gameplay`, `master_combat`, `combo_charges`, `talents`).
+
+| | Leben | Tempo | Kraft | Waffe | Schaden | Kraftanteil | Abklingzeit (Schritte, 60 je s) | Reichweite |
+|---|---|---|---|---|---|---|---|---|
+| Held | 120 | 3,2 | 2 | Schwert | 25 | 1,5 | 44 | 116 |
+| Waldläufer | 95 | 4,2 | 1 | Waldbogen, Pfeiltempo 16 | 11 | 0,5 | 18 | 580 |
+
+- **Hits des Waldläufers** (Faktor je Pfeil oder Welle): 1 ×1; 2 drei Pfeile ×0,75; 3 fünf ×0,65; 4 Hagel ×1, Radius 125, 5 Wellen; 5 sieben ×0,65; 6 Hagel ×1, Radius 150, 7 Wellen; 7 drei ×1,8; 8 neun ×0,6; 9 Hagel ×1,3, Radius 190, 9 Wellen.
+- **Talente Held** (je Rang, Ränge): Klingenschärfe +6 % Schaden (3), Weiter Schwung +6 % Reichweite (3), Kampfrhythmus +4 % Tempo (3), Eiserne Haltung +0,5 Rüstung (2).
+- **Talente Waldläufer:** Scharfe Spitzen +8 % Schaden (3), Schnelle Sehne +4 % Tempo (3), Falkenauge +10 % Reichweite (2), Jägerinstinkt +3 % Lauftempo (3), Präzision +3 % kritisch (3).
+
 ## 4. Offene Entscheidungen
 1. ~~Klassennamen~~: entschieden am 25.11.: Schwertmeister, Arkanistin, Waldläufer (im Spiel umgesetzt).
 2. **Waffenfortschritt:** Die Karten vom 25.11. sind seit 28.11. entfernt. Neues System bestätigt 30.11.: je Endboss ein Fund, der den Auto-Hit erweitert; Einzelheiten offen.

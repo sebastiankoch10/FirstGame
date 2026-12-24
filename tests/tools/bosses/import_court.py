@@ -1,15 +1,15 @@
-"""GameMaker-Import der zehn transparenten 2×2-Bögen für K64. Die Originale bleiben im ArtPack."""
+"""Schneidet die 2×2-Bögen des Hofs (Grabastronom, Maskenprozession) für tests/tools/godot/import_assets.py zu.
+Die Originale bleiben im ArtPack (art_paths.BOSS_COURT)."""
 from pathlib import Path
 import sys
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'tests/tools/levels'))
-from gm_project import Project
+sys.path.insert(0, str(ROOT / 'tests/tools/assets'))
 import art_paths as AP
 
-# Body height, part longest sides, effect longest sides. Part order matches court_draw_actor.
+# Body height, part longest sides, effect longest sides. Part order as in the figure (boss_court view).
 SIZES = {
     'silk': (137, (109, 74, 76, 24), (36, 21, 21, 16)),
     'glass': (161, (120, 74, 53, 47), (25, 30, 22, 21)),
@@ -55,34 +55,3 @@ def bake(parts, sizes, body=False):
         canvas.paste(frame, ((w-frame.width)//2, (h-frame.height)//2))
         out.append(np.asarray(canvas))
     return out, (w//2, h if body else h//2)
-
-
-def main():
-    project = Project()
-    paths = {}
-    for key, (height, sizes, fx) in SIZES.items():
-        name = 'spr_boss_court_' + key
-        parts = list(cells(key + '_parts'))
-        for suffix, pack in [('', bake(cells(key), [height]*4, True)),
-                             ('_parts', bake(parts, sizes)), ('_fx', bake(parts, fx))]:
-            project.sprite(name + suffix, *pack)
-            paths[name + suffix] = 'sprites'
-    for name in ('boss_court', 'boss_court_attacks', 'boss_court_draw'):
-        code = (ROOT / 'scripts' / name / (name + '.gml')).read_text(encoding='utf-8')
-        project.script(name, code)
-        paths[name] = 'scripts'
-    # Keep the IDE's resource order, including local user changes.
-    file = ROOT / 'FirstGame.yyp'
-    src = file.read_bytes()
-    marker = b'  "resources":['
-    rows = ['    {"id":{"name":"%s","path":"%s/%s/%s.yy",},},' % (n, kind, n, n)
-            for n, kind in sorted(paths.items()) if ('"name":"'+n+'"').encode() not in src]
-    if rows:
-        assert src.count(marker) == 1
-        newline = b'\r\n' if b'\r\n' in src else b'\n'
-        file.write_bytes(src.replace(marker, marker+newline+newline.join(row.encode() for row in rows)))
-    print('K64:', len(paths), 'Ressourcen,', len(rows), 'neu registriert')
-
-
-if __name__ == '__main__':
-    main()

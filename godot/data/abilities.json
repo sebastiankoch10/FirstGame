@@ -1,5 +1,5 @@
 {
- "generated": "tests/tools/godot/build_abilities.py (from catalog.json and scripts/*.gml); do not edit by hand",
+ "generated": "tests/tools/godot/build_abilities.py (from ability_catalog.json, ability_base.json and ability_tune.json); do not edit by hand",
  "slots": {
   "active": 3,
   "passive": 3

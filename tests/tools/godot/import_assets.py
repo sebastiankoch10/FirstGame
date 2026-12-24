@@ -1,12 +1,13 @@
-"""Takes over figures, world parts and sounds of the GameMaker project into the Godot version (K81).
+"""Builds figures and worlds of the Godot version from their sources.
 
-    python tests/tools/godot/import_assets.py [figures] [world] [sfx] [music] [ui] [hydra]     (no argument: all six)
-    python tests/tools/godot/import_assets.py figures=arcanist,fox                     (only these figures)
-    python tests/tools/godot/import_assets.py world=wald,nebelgrat                     (only these worlds)
+    python tests/tools/godot/import_assets.py [figures] [world] [chor]     (no argument: all three)
+    python tests/tools/godot/import_assets.py figures=arcanist,fox          (only these figures)
+    python tests/tools/godot/import_assets.py world=wald,nebelgrat          (only these worlds)
 
-Sources are the finished GameMaker resources (sprites/, sounds/, datafiles/fonts) and the world sources of the four
-worlds of the campaign (FirstGame_ArtPack/world3d/<world>, art_paths.WORLD3D_DIRS); the hydra comes from the renders of its Blender model (build_hydra.py, run
-with Blender when its renders are missing). Nothing is copied by hand; the output under godot/assets/ is generated.
+Sources: the painted figures and boards under FirstGame_ArtPack (art_paths.py), the jointed models of figures3d
+(rendered by Blender) and the world sources (FirstGame_ArtPack/world3d/<world>, art_paths.WORLD3D_DIRS). Sounds, music,
+fonts and the pieces of the interface have no step here: their files under godot/assets are the originals, written by
+Audio/Sources, tests/tools/musik, tests/tools/ui/ui_kit.py and tests/tools/godot/icons.
 """
 import json
 import math
@@ -70,11 +71,11 @@ ACTORS = {
     # the Seidenkoenigin (K81 package 3): the painted poses of the temple delivery (K66), already two image pixels per
     # world pixel (at the resolution of the screen): four poses, each followed by its transition to the next; she looks
     # to the right. Her pieces: lower leg, upper leg, cocoon, pearl.
-    "silk": {"sprites": {"pose": "spr_probe_court_silk"}, "dirs": ["right"]},
-    "silk_parts": {"sprites": {"piece": "spr_probe_court_silk_parts"}, "dirs": ["none"]},
+    "silk": {"sprites": {"pose": "silk"}, "dirs": ["right"]},
+    "silk_parts": {"sprites": {"piece": "silk_parts"}, "dirs": ["none"]},
     # the Glasheilige, painted the same way; her pieces: the rose window over her head, a long glass feather, a rose flower, a small shard
-    "glass": {"sprites": {"pose": "spr_probe_court_glass"}, "dirs": ["right"]},
-    "glass_parts": {"sprites": {"piece": "spr_probe_court_glass_parts"}, "dirs": ["none"]},
+    "glass": {"sprites": {"pose": "glass"}, "dirs": ["right"]},
+    "glass_parts": {"sprites": {"piece": "glass_parts"}, "dirs": ["none"]},
     # the Grabastronom: cut from the 1254 px boards of the court delivery at the resolution of the screen (two image
     # pixels per world pixel, the sizes of the template doubled; the sprites of GameMaker have half of it). His pieces:
     # the broken ring of the sky, a stone moon with a face, a star, a cracked moon.
@@ -82,19 +83,19 @@ ACTORS = {
     "grave_parts": {"court": "grave", "parts": True, "dirs": ["none"]},
     # the Aschebraut, painted: four poses with their transitions, all eight danced through on her steps; her pieces:
     # the burning lace of her veil, a swirl of flame, a black rose, a drop of flame
-    "ash": {"sprites": {"pose": "spr_probe_court_ash"}, "dirs": ["right"]},
-    "ash_parts": {"sprites": {"piece": "spr_probe_court_ash_parts"}, "dirs": ["none"]},
+    "ash": {"sprites": {"pose": "ash"}, "dirs": ["right"]},
+    "ash_parts": {"sprites": {"piece": "ash_parts"}, "dirs": ["none"]},
     # the Maskenprozession: the same way (four pictures of its fluttering mantle). Its pieces: the masks of laurel, of
     # the sun and of weeping, a ribbon.
     "masks": {"court": "masks", "dirs": ["right"]},
     "masks_parts": {"court": "masks", "parts": True, "dirs": ["none"]},
-    # the three minibosses: the golem of the forest (spr_fg_boss_golem, 330 px tall) in the palette of each, the thorn
+    # the three minibosses: the golem of the forest (golem, 330 px tall) in the palette of each, the thorn
     # keeper with its thorns (tests/tools/bosses/build_minibosses.py), not the small pictures baked from it for GameMaker:
     # at the resolution of the screen, twice their visual height of 116, 130 and 146 world pixels. Three poses: stand,
     # step, both fists raised; they look to the right and are mirrored.
-    "sentinel": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 116.0, "ref_height": 330.0, "mini": "sentinel", "dirs": ["right"]},
-    "warden": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 130.0, "ref_height": 330.0, "mini": "warden", "dirs": ["right"]},
-    "thornkeeper": {"poses": {"pose": "spr_fg_boss_golem"}, "height": 146.0, "ref_height": 330.0, "mini": "thornkeeper", "dirs": ["right"]},
+    "sentinel": {"poses": {"pose": "golem"}, "height": 116.0, "ref_height": 330.0, "mini": "sentinel", "dirs": ["right"]},
+    "warden": {"poses": {"pose": "golem"}, "height": 130.0, "ref_height": 330.0, "mini": "warden", "dirs": ["right"]},
+    "thornkeeper": {"poses": {"pose": "golem"}, "height": 146.0, "ref_height": 330.0, "mini": "thornkeeper", "dirs": ["right"]},
     # the Arkanistin and her fox, painted anew in the same way over the figures of the 13.12. delivery (spr_alt_*):
     # several atlases each, because one with all poses would be larger than a texture may be (FigurePages)
     "arcanist_a": {"painted": True, "dirs": DIRS5, "vram": True},
@@ -119,54 +120,14 @@ VRAM_PARAMS = {"compress/mode": "2", "compress/high_quality": "true", "mipmaps/g
 # the whole sunken temple (metres, x east, y north). WORLD_RECT is what is built of it, the play area comes from the ground plan.
 WORLD_RECT = (-43.0, -43.0, 43.0, 43.0)
 
-SFX_SLOTS = ["w_heavy_swing", "w_heavy_hit", "w_heavy_ring", "f_geschoss", "e_fire_cast", "e_fire_big", "e_fire_hit",
-             "f_schritt", "player_hit", "enemy_death", "level_up", "life_lost", "pickup", "game_over", "game_start",
-             "heavy_counter", "heavy_slam", "heavy_warn", "k_elite", "k_kill", "roll_ready", "spell_select", "spell_upgrade",
-             "ui_click", "ui_hover", "ui_back", "e_dark_cast", "e_dark_hit", "e_ice_cast", "e_ice_hit", "e_earth_big",
-             "e_wind_cast", "heartbeat",
-             # package 2: lightning, ice, the forms Nova and Schild, the companion
-             "e_bolt_cast", "e_bolt_hit", "e_bolt_big", "e_ice_big", "f_nova", "f_schild", "b_moth",
-             # the rest of package 2: every element with cast, hit and big step, every form, the creatures, healing
-             "e_steel_cast", "e_steel_hit", "e_steel_big", "e_wind_hit", "e_wind_big", "e_earth_cast", "e_earth_hit",
-             "e_light_cast", "e_light_hit", "e_light_big", "e_dark_big", "f_faecher", "f_strahl", "f_regen", "f_flaeche",
-             "f_wirbel", "f_welle", "f_beschwoerung", "b_cat", "b_dog", "b_falcon", "b_golem", "b_raven", "b_wolf", "b_worm",
-             "heal_cast", "chest_open",
-             # package 3: the bosses
-             "dragon_roar", "dragon_fire", "dragon_wing", "boss_spawn", "boss_phase", "boss_defeated",
-             "hydra_water", "hydra_bubble", "hydra_geyser", "hydra_hiss", "hydra_roar",
-             "swamp_spit", "swamp_mud", "swamp_roots", "swamp_spores", "swamp_roar", "swamp_breath",
-             # the cues of the court bosses (court_roster)
-             "w_bow_shot", "w_sword_swing", "w_arrow_hit", "w_crossbow",
-             # package 4: the Arkanistin's staff (fg_sfx mage_*: bolt, nova, hit)
-             "w_mage_bolt", "w_mage_nova", "w_mage_hit"]
 
-GODOT_SLOTS = ["x_fuse"]
-
-# pieces of the K75 interface kit (sprites/spr_uk_*) and the ability icons the HUD shows; every frame becomes a PNG
-UI_SPRITES = {"plate": "spr_uk_plate", "slot": "spr_uk_slot", "rank": "spr_uk_rank", "medal": "spr_uk_medal",
-              "charge": "spr_uk_charge", "globe": "spr_uk_globe", "heart": "spr_uk_heart", "divider": "spr_uk_divider",
-              "elem": "spr_uk_elem", "fill": "spr_uk_fill", "phial": "spr_uk_phial", "motes": "spr_uk_motes",
-              "bosscap": "spr_uk_bosscap",
-              # the floating sign over a resting guardian (six pictures of 48 px, guardian_sign_draw)
-              "guardian_sign_wald": "spr_ui_guardian_sign_wald", "guardian_sign_schrein": "spr_ui_guardian_sign_schrein",
-              # the minimap in its stone frame and the marks of the maps (hud_minimap, map_markers, world_map_icon)
-              "mapframe": "spr_uk_mapframe", "marker": "spr_ui_marker", "marker_mini": "spr_ui_marker_mini",
-              "marker_set": "spr_ui_marker_set", "guardian_map16_wald": "spr_ui_guardian_map16_wald",
-              "guardian_map16_schrein": "spr_ui_guardian_map16_schrein", "guardian_map12_wald": "spr_ui_guardian_map12_wald",
-              "guardian_map12_schrein": "spr_ui_guardian_map12_schrein"}
-
-
-def load_yy(path):
-    text = path.read_text(encoding="utf-8")
-    return json.loads(re.sub(r",(\s*[}\]])", r"\1", text))
 
 
 def sprite_frames(name):
-    """Size, origin and frames (RGBA images) of a GameMaker sprite."""
-    folder = ROOT / "sprites" / name
-    yy = load_yy(folder / f"{name}.yy")
-    frames = [Image.open(folder / f"{fr['name']}.png").convert("RGBA") for fr in yy["frames"]]
-    return (yy["width"], yy["height"]), (yy["sequence"]["xorigin"], yy["sequence"]["yorigin"]), frames
+    """Size, origin and frames (RGBA images) of a figure kept as finished pictures (art_paths.GODOT_FIGURES)."""
+    meta = json.loads((AP.GODOT_FIGURES / "figuren.json").read_text(encoding="utf-8"))[name]
+    frames = [Image.open(AP.GODOT_FIGURES / f"{name}_{k}.png").convert("RGBA") for k in range(meta["frames"])]
+    return tuple(meta["size"]), tuple(meta["origin"]), frames
 
 
 def _resized(a, factor):
@@ -395,11 +356,6 @@ def import_figures(only=None):
             for key, pics in model_frames(spec["model"], spec["actions"], spec["dirs"], spec.get("script", "guardian.py")).items():
                 anims[key] = [len(cells), len(pics)]
                 cells.extend(pics)
-        for action in (spec.get("actions", []) if "model" not in spec else []):
-            for d in spec["dirs"]:
-                name = f"{spec['prefix']}{action}_{d}"
-                if (ROOT / "sprites" / name).exists():
-                    take(f"{action}_{d}", name)
         # every cell is cut to the part of the sheet that any pose of this actor uses (the atlas of the Samurai would
         # otherwise be twice as big); the origin moves with the cut
         box = None
@@ -425,7 +381,7 @@ def import_figures(only=None):
 
 
 def _kit_tools():
-    """The kit builder of the GameMaker version (ground layers, kind of light of a piece, alpha of a texture): read, not copied."""
+    """The table of the kits (ground layers, kind of light of a piece, alpha of a texture): read, not copied."""
     sys.path.insert(0, str(ROOT / "tests" / "tools" / "world3d"))
     import build_kit as BK  # noqa: E402
     return BK
@@ -471,7 +427,7 @@ WORLDS = {
     "tempel": {"rect": None, "light": "temple"},
     "schrein": {"rect": WORLD_RECT, "light": "night"},
     "nebelgrat": {"rect": None, "light": "day"},
-    # the desert of the Godot version (24.12.2026): the evening over the golden city, no kit of GameMaker
+    # the desert of the Godot version (24.12.2026): the evening over the golden city
     "goldstadt": {"rect": None, "light": "dusk"},
     # and its desert of glass: a night of thunder
     "glaswueste": {"rect": None, "light": "storm"},
@@ -483,7 +439,7 @@ WATER_SOFT = 6.0               # blur of the shown water mask in texels of a 102
 
 def _ground(key, src, out):
     """Materials of a ground without slabs (base first, then up to four layers) and its two maps of cover: the
-    layers lie in the order of the GameMaker kit (map 1 red, green, blue, map 2 red), each mixed over the one before."""
+    layers lie in the order of the kit (map 1 red, green, blue, map 2 red), each mixed over the one before."""
     BK = _kit_tools()
     cfg = (BK.KITS.get(key) or BK.PENDING.get(key, {})).get("ground")
     if not cfg:
@@ -527,6 +483,9 @@ def _water(src, plan, out):
            round((xs.max() + 1) * k - WORLD_HALF_M + 1.0, 2), round(WORLD_HALF_M - ys.min() * k + 1.0, 2)]
     import base64
     return {"cols": cols, "cell": WATER_CELL, "b64": base64.b64encode(grid.tobytes()).decode("ascii"), "box": box}
+
+
+ALL_PIECES = ("goldstadt", "glaswueste")
 
 
 def import_world(key="schrein", name="stage"):
@@ -626,27 +585,22 @@ def import_world(key="schrein", name="stage"):
         conv, _ = BK.CO.convert(folder / f"{pname}.obj")
         sites[BK.SITE_KIND[k]] = {"p": part, "light": light, "islands": BK.islands(conv)}
     # every piece of the kit, for the generated maps of a run (package 5 part 5, w3g_world: they set pieces by name):
-    # the parts of the whole placement, and their size, lights and the radius that blocks feet as the GameMaker kit
-    # gives them (datafiles/world3d/<key>/kit.json, world units; marks [light kind, flame or -1, x, y, height])
+    # the parts of the whole placement, and their size, lights and the radius that blocks feet
+    # (world units; marks [light kind, flame or -1, x, y, height])
     for t in place["teile"]:
         take(t["teil"])
-    gm_file = ROOT / "datafiles" / "world3d" / key / "kit.json"
-    if gm_file.is_file():
-        gm_kit = json.loads(gm_file.read_text(encoding="utf-8"))
-        kit = {pc["name"]: {"size": pc["size"], "solid": pc["solid"], "marks": pc["marks"]} for pc in gm_kit["pieces"] if pc["name"] in used}
-    else:
-        # a world GameMaker never got: every piece of its kit, size, lights and radius worked out as build_kit does
+    if key in ALL_PIECES:         # a world whose generated maps may set every piece of its kit, placed or not
         for d in sorted((src / "bausatz").iterdir()):
             if (d / f"{d.name}.obj").is_file():
                 take(d.name)
-        kit = {}
-        for part, desc in used.items():
-            size = [round(v * 48.0, 1) for v in desc["masse_m"]]
-            marks = desc.get("licht_marker", [])
-            lk = BK.light_kind(part, [m["art"] for m in marks])
-            kit[part] = {"size": size, "solid": round(min(size[0], size[1]) * .4, 1) if desc.get("blockiert") else 0,
-                         "marks": [[lk, BK.FLAME.get(m["art"], -1), round(m["position_m"][0] * 48.0, 1), round(-m["position_m"][1] * 48.0, 1),
-                                    round(m["position_m"][2] * 48.0, 1)] for m in marks]}
+    kit = {}
+    for part, desc in used.items():
+        size = [round(v * 48.0, 1) for v in desc["masse_m"]]
+        marks = desc.get("licht_marker", [])
+        lk = BK.light_kind(part, [m["art"] for m in marks])
+        kit[part] = {"size": size, "solid": round(min(size[0], size[1]) * .4, 1) if desc.get("blockiert") else 0,
+                     "marks": [[lk, BK.FLAME.get(m["art"], -1), round(m["position_m"][0] * 48.0, 1), round(-m["position_m"][1] * 48.0, 1),
+                                round(m["position_m"][2] * 48.0, 1)] for m in marks]}
     blocks = []
     for e in plan["elemente"]:
         if not e.get("blockiert"):
@@ -692,67 +646,6 @@ def import_world(key="schrein", name="stage"):
           f"{len(closures)} closures, {len(sites)} site pieces, {len(kit)} kit pieces, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")
 
 
-def import_sfx():
-    out = OUT / "sfx"
-    out.mkdir(parents=True, exist_ok=True)
-    table = {}
-    for slot in SFX_SLOTS:
-        files = []
-        for n in range(1, 5):
-            name = f"sfx_rec_{slot}_{n}"
-            src = ROOT / "sounds" / name / f"{name}.wav"
-            if src.exists():
-                shutil.copyfile(src, out / f"{slot}_{n}.wav")
-                files.append(f"{slot}_{n}.wav")
-        table[slot] = files
-    for slot in GODOT_SLOTS:   # built by Audio/Sources/build_godot_sfx.py, not taken over from GameMaker
-        table[slot] = sorted(q.name for q in out.glob(f"{slot}_*.wav"))
-    (out / "slots.json").write_text(json.dumps(table, indent=1), encoding="utf-8")
-    print("sfx:", ", ".join(f"{k} {len(v)}" for k, v in table.items()))
-
-
-MUSIC = ["title", "wald", "tempel", "schrein", "nebelgrat", "boss_a", "boss_b", "endboss"]
-
-
-def import_music():
-    """The eight pieces of the K74 music (sounds/mus_fg_<key>, Kevin MacLeod, CC BY 4.0) as godot/assets/music/<key>.ogg."""
-    out = OUT / "music"
-    out.mkdir(parents=True, exist_ok=True)
-    done = []
-    for key in MUSIC:
-        src = ROOT / "sounds" / f"mus_fg_{key}" / f"mus_fg_{key}.ogg"
-        if src.exists():
-            shutil.copyfile(src, out / f"{key}.ogg")
-            done.append(key)
-    print(f"music: {len(done)} of {len(MUSIC)} pieces" + ("" if len(done) == len(MUSIC) else " (missing: " + ", ".join(k for k in MUSIC if k not in done) + ")"))
-
-
-def import_ui():
-    """Pieces of the interface kit, ability icons and the fonts of the K75 interface."""
-    out = OUT / "ui"
-    out.mkdir(parents=True, exist_ok=True)
-    n = 0
-    for key, name in UI_SPRITES.items():
-        _, _, frames = sprite_frames(name)
-        for i, im in enumerate(frames):
-            im.save(out / (f"{key}.png" if len(frames) == 1 else f"{key}_{i}.png"))
-            n += 1
-    # the symbols of abilities, talents and equipment are drawn by tests/tools/godot/icons/build_icons.py
-    # the signs of the buffs (spr_buff_glyph, K78): 0 Gift, 1 Wurzeln, 2 Verlangsamt, 3 Brennen, 4 Markierung
-    _, _, frames = sprite_frames("spr_buff_glyph")
-    for i, im in enumerate(frames):
-        im.save(out / f"buff_glyph_{i}.png")
-        n += 1
-    fonts = OUT / "fonts"
-    fonts.mkdir(parents=True, exist_ok=True)
-    f = 0
-    for src in sorted((ROOT / "datafiles" / "fonts").iterdir()):
-        if src.suffix.lower() in (".ttf", ".otf", ".txt"):
-            shutil.copyfile(src, fonts / src.name)
-            f += 1
-    print(f"ui: {n} pictures, {f} font files")
-
-
 def import_chor():
     """Der Chor (user 24.12.2026), painted and packed by tests/tools/bildki/chor.py: heads and the light of their eyes in
     one grid, the robe in two layers, the strip of the necks, and chor.json with their measures."""
@@ -769,7 +662,7 @@ def import_chor():
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["figures", "world", "sfx", "music", "ui", "chor"]
+    what = sys.argv[1:] or ["figures", "world", "chor"]
     if "chor" in what:
         import_chor()
     if "figures" in what:
@@ -784,9 +677,3 @@ if __name__ == "__main__":
         if w.startswith("world="):            # only some worlds: world=wald,nebelgrat
             for key in w.split("=", 1)[1].split(","):
                 import_world(key)
-    if "sfx" in what:
-        import_sfx()
-    if "music" in what:
-        import_music()
-    if "ui" in what:
-        import_ui()
