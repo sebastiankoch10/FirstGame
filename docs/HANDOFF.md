@@ -5,11 +5,11 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 24.12.2026** · Branch `entwicklung` · Dauerauftrag und die Restliste R1 bis R26 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
+**Zuletzt dran: Claude, 24.12.2026** · Branch `main` (Nutzer 24.12.: kein Entwicklungsbranch mehr; `entwicklung` ist entfernt, nicht neu anlegen) · Dauerauftrag und die Restliste R1 bis R26 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
 
 ## Aufteilung der Chats (Nutzer 24.12.)
 - **Figuren-Chat:** malt alle Figuren, auch die der Wüste. Jede neue Figur zuerst als ein Bild im Chat mit Frage zum Anklicken, erst danach alle Richtungen und Bewegungen.
-- **Wüsten-Chat:** hat die beiden Wüstenlevel gebaut (Welt, Karte, Licht, keine Figuren) und am 24.12. aus dem Branch `wueste` nach `entwicklung` gebracht. **Boss-Chat:** Drache und Chor sind neu ausgearbeitet; der nächste Boss kommt auf Auftrag.
+- **Wüsten-Chat:** hat die beiden Wüstenlevel gebaut (Welt, Karte, Licht, keine Figuren) und am 24.12. aus dem Branch `wueste` in den Hauptbranch gebracht. **Boss-Chat:** Drache und Chor sind neu ausgearbeitet; der nächste Boss kommt auf Auftrag.
 
 ## Zuletzt gearbeitet an
 - **Der Chor (Boss Level 3, 24.12.):** nach Bild Chor A ganz neu: Gewand, Hälse, sieben eigene Gesichter mit vier Mündern, Schlafende sichtbar, der Siebte bricht beim Vernichtungsangriff auf, Stimmen aus echten Aufnahmen ([[Boss-Design]] E4, [[Bild-KI]] `chor.py`, [[Audio]]). Regeln und Zahlen gleich, Halsansätze jetzt am Gewand. Aussehen und Stimmen am 24.12. vom Nutzer bestätigt („Passt so“).

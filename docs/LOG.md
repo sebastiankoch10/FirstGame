@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Kein Entwicklungsbranch mehr: alles auf `main`
+Nutzer: „keine Entwicklungsbranch mehr“. `main` (stand seit 18.10.2025) auf den Stand von `entwicklung` vorgespult, 591 Commits, kein Merge-Commit nötig; `entwicklung` auf GitHub und im Hauptordner entfernt, dort heißt der Branch jetzt `main`. Regeln in `AGENTS.md` umgestellt. Godot-Tests auf diesem Stand 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS.
+Dateien: `AGENTS.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/_archive/LOG_2026.md`.
+
 ### 24.12.2026 · Claude · Wüstenlevel: Aussehen bestätigt
 Der Nutzer hat beide Filme mit „Passt so“ bestätigt (goldene Stadt Level 6, Wüste aus Glas Level 5); die Abnahme im Spiel bleibt offen. `wueste` ist in `entwicklung` aufgegangen (Zusammenführung 7ee404e4a, Godot-Tests dort 1967 PASS, 0 FAIL). Nur Doku, `qa.py --suites docs` PASS.
 Dateien: `docs/HANDOFF.md`, `docs/Bugs & Ideen.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/Systeme/Godot-Fassung.md`.
@@ -142,15 +146,3 @@ Oberes Ende der Levelfaktoren gedämpft (`godot/scripts/sim/sim.gd`, `horde.gd`)
 
 ### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 2: Grabastronom und Maskenprozession in Bildschirmauflösung
 Figuren und Teile aus den 1254er Tafeln des Hofs in doppelter Größe geschnitten (`tests/tools/godot/import_assets.py`, `godot/scripts/view/boss_view.gd`, `godot/assets/figures/grave*`, `masks*`). Godot-Tests 1841 PASS. Behemoth, Hexen, Wachen folgen.
-
-### 22.12.2026 · Claude · K83 B2 Bossangriffe (Godot)
-Jeder Hauptboss bringt zusätzlich Einschlagsalven (Bild der Bombe), fünf wechselnde Flächenmuster und Wesen am Rand, die aufladen und quer schießen. Flammen und Schleier gedämpft. `godot/scripts/sim/bosses/boss_onslaught.gd` (neu), `bosses.gd`, `view/boss_view.gd`, `fx/fx.gd`, Shader.
-
-### 23.12.2026 · Claude · Dauerauftrag Schritt 4, Teil 1 (Godot)
-- Schadenszahlen weichen Nachbarn aus, Elite-Balken und Eigenschaften größer, Siegeszug 2 % statt 4 %, fünf Effektregeln neu gemessen. `ui/overlay.gd`, `data/talent_net.json`, `tests/tools/godot/talent_net.py`.
-
-### 23.12.2026 · Claude · K83 B4/B5 nachgeprüft (Godot)
-- Alle übrigen Fähigkeiten als Kontaktbögen angesehen und Schwaches ersetzt (Lunte mit Zündschnur-Ton und Einschlägen, Feuerball, Schwalben, Blitzschneise, Schnittwind, Blitzkäfig, Lawine, Raben, Windspiel, Himmelsauge, Motte, Hermelin, Katze u. a.); Gegnerkugeln ohne weißen Kern. `godot/scripts/fx/`, `view/world_view.gd`, `Audio/Sources/build_godot_sfx.py`.
-
-### 23.12.2026 · Claude · K83 B3 Fähigkeiten an der Form erkennbar (Godot)
-- Eigene 3D-Körper je Form und Element (`godot/scripts/fx/fx_shapes.gd`, `fx_bodies.gd`, zwei Shader), Linien nur noch bei Blitz und Spiegelstrahl, keine weißen Kugeln am Boden, Donnerschritt wackelt kaum noch. Godot-Tests 1841 PASS; Stichproben als Kontaktbögen angesehen, nicht abgenommen.
