@@ -1,6 +1,6 @@
 ---
 tags: [system, welt3d, karten, ereignisse]
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 # Karten & Etagen
 
@@ -25,6 +25,7 @@ Erzeugte Karten der 3D-Welten (Auftrag K73 des Nutzers vom 17.12.2026, Mechanik 
   - Etagenwechsel (`mev_stage_next`): Gegner und ihre Geschosse gehen ohne Beute, Truhen, Gegenstände am Boden und Elementkugeln kommen mit zum neuen Start. Fundorte, erkundete Fläche, Marker und Aufgaben beginnen neu.
 - **Anzeige:** Unter der Minikarte „ETAGE n ◆ AUFGABEN x/2“ bzw. „Der Weg nach unten ist offen“, Meldungen der Ereignisse als Band unter den Toasts (`mev_hud_draw`, seit K75 im Baukasten, [[UI, HUD & Menüs]]). Weltkarte und Minikarte zeigen die erzeugte Karte mit ihren Wegen und, sobald gefunden, Arena, Wellenkreis und Weg nach unten (`mev_map_icons`, Symbole in `world_map_icon`).
 - **Tests:** Suite `world`, Fälle `gen_wald`, `gen_tempel`, `gen_schrein`, `gen_nebelgrat` (Karte, Wege vom Start zu allen Toren, Ereignissen und Fundorten, Arena, Wellenkreis, Etage 2, Aufnahmen `gen-<welt>-start/-boss/-arena/-wave/-portal/-map`), dazu 80 Karten ohne Zeichnen (20 je Welt) mit Flutung.
+- **Goldene Stadt (24.12.2026, nur Godot, nicht abgenommen):** Wandart `chasm`: Klüfte mit Brücken statt Wänden, ein Riss am Rand, offene Höfe über der Tiefe. Einzelheiten: [[Godot-Fassung]] „Die goldene Stadt“.
 
 ## Abhängigkeiten
 [[Welt 3D]] (Laden, Kollision, Wegfeld, Licht), [[Weltkarte & Laufziele]] (Fundorte, Aufgaben, Karte), [[Level & Welten]] (Verlauf des Levels ab Minute 25), [[Bosse]] (Minibosse, Zeitplan), [[Elemente]] (Kugeln mit Wahl), [[Ausrüstung]] (Fund aus Arenen), [[Gegner & Spawns]] (Horde, Etagenfaktor).

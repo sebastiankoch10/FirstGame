@@ -597,7 +597,7 @@ func _landmark() -> void:
 	_add("bodensonne", h[0], h[1], 0.0, 0.9, -0.6)
 	for k in 4:
 		var a := PI * 0.25 + k * PI * 0.5
-		_add("sandstrom", h[0] + cos(a) * 168.0, h[1] + sin(a) * 168.0, 45.0 + 90.0 * k, 0.32)
+		_add("sandstrom", h[0] + cos(a) * 176.0, h[1] + sin(a) * 176.0, 45.0 + 90.0 * k, 0.42)
 	_circle(h[0], h[1], 52.0, 400.0)
 	clear.append([h[0], h[1], 330.0])
 

@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Wüste: die goldene Stadt als Welt in Godot, Tafeln für beide Wüstenlevel
+Zwei Wüstenlevel (Nutzer): „Die Pyramide über der goldenen Stadt“ (Welt `goldstadt`, gebaut) und „Die Wüste aus Glas“ (Tafeln, Wahl offen). Neu: 23 Materialien, 62 Bauteile, Grundriss mit Bosshalle (`FirstGame_ArtPack/world3d/goldstadt/`), erzeugte Karte mit Klüften, Brücken, Höfen, Stadt in der Tiefe und Pyramidenspitze (`map_gen.gd`), Löcher im Boden, laufender Sand, Abendlicht (`stage_builder.gd`, `world_view.gd`, `ground.gdshader`, `sand_flow.gdshader`), `world=goldstadt` und `walk=` (`campaign.gd`, `main.gd`), Texte und Luft (`course.gd`, `atmos.gd`); Werkzeuge `build_grundriss.py`, `build_kit.py`, `import_assets.py`, `art_paths.py`, `bildki/wueste.py`. Keine Balancing-Zahl geändert.
+Godot-Tests 1943 PASS, 0 FAIL; `run.py import` PASS; `docs` PASS; `visual-qa` einmal, drei Mängel behoben, Rest in [[Bugs & Ideen]]; Lasttest und GameMaker-Suiten NOT RUN. Branch `wueste`, noch nicht in `entwicklung` (siehe [[HANDOFF]]).
+
 ### 24.12.2026 · Claude · Samurai, Arkanistin und Fuchs im neuen Figurenstandard (Godot)
 Alle 1720 Bilder mit der lokalen Bild-KI neu gemalt (gewählt jeweils A), vier Bilder je Blatt über die alten Haltungen; Bildzahlen, Größen und Zeiten wie vorher, keine Spielwerte geändert. Fuchs: helle Schwanzspitze auf jedem Bild, von hinten kein wechselnder Kragen mehr. Geändert: `godot/assets/figures/` (`samurai_1`, `samurai_2` statt `samurai`, `arcanist_*`, `fox_*`), `world_view.gd`, `ui.gd`, `import_assets.py`, `tests/tools/bildki/helden.py` (neu), `FirstGame_ArtPack/helden_2026-12/`.
 Godot-Tests 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` ohne FAIL (zwei Rückfragen zur Haarfarbe geprüft: Blinken nach einem Treffer); Lasttest und GameMaker-Suiten NOT RUN.

@@ -25,7 +25,7 @@ const LIGHTS := {
 	"licht_pflanze": [Color(0.47, 0.92, 0.75), 2.2, 3.4, 1.2, false],
 }
 # falling and rising sand of the golden city: texture folder -> [speed along the picture, glow]
-const SAND_FLOW := {"sandfall": [0.22, 0.0], "sandstrom": [-0.3, 0.6]}
+const SAND_FLOW := {"sandfall": [0.22, 0.0], "sandstrom": [-0.3, 0.12]}
 # Worlds whose glow maps mark single spots of a material (a window in a wall, a sign in stone): only what the map
 # marks glows, with this strength per texture folder ("": every other). The older worlds add their map to a full glow.
 const GLOW_SPOTS := {"goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "": 1.6}}

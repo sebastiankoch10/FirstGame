@@ -5,36 +5,37 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 24.12.2026** · Branch `entwicklung` · Dauerauftrag und die Restliste R1 bis R26 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
+**Zuletzt dran: Claude, 24.12.2026** · Dauerauftrag und die Restliste R1 bis R26 ([[Roadmap & Vertical Slice]]) sind abgearbeitet. Nichts davon ist persönlich abgenommen.
+
+## Branch: `wueste` wartet auf das Zusammenführen
+Die goldene Stadt liegt auf dem Branch `wueste` (Arbeitskopie `%LOCALAPPDATA%\FirstGame-Work\wueste`, enthält `entwicklung` bis 5d5faa4a7, nach `origin` gepusht). Sie ist **noch nicht in `entwicklung`**: Im Hauptordner lagen am 24.12. offene Änderungen des zweiten Chats an `tests/tools/assets/art_paths.py` und `tests/tools/godot/import_assets.py`, die auch hier geändert sind. Sobald sie committet sind: im Hauptordner `git merge wueste`, `run.py import`, `run.py test`, dann pushen.
 
 ## Zuletzt gearbeitet an
-- **Samurai, Arkanistin und Fuchs neu (24.12., Nutzer jeweils A):** alle 1720 Bilder im Figurenstandard gemalt und im Spiel, Haltungen und Bildzahlen wie vorher ([[Bild-KI]] `helden.py`). Abnahme durch den Nutzer offen.
-- **Levelorte neu (24.12., Nutzer):** Die Orte der Level 5 bis 9 aus der Geschichte sind verworfen; erst spektakuläre Orte, dann wird die Geschichte angepasst ([[Roadmap & Vertical Slice]] „Levelorte“). Sechs Ideen für die Wüste nach dem Versunkenen Tempel liegen in `FirstGame_ArtPack/auswahl_2026-12/ort_wueste_*.jpg`.
+- **Wüste (24.12., Nutzer: zwei Level, Ort D und Orte C+F in einem):** „Die Pyramide über der goldenen Stadt“ ist als Welt `goldstadt` in Godot gebaut und spielbar: 62 Bauteile, erzeugte Karte mit Klüften, Brücken, offenen Höfen über der Stadt in der Tiefe, Pyramidenspitze mit Sternenfeld und aufsteigendem Sand, Abendlicht, Bosshalle mit Sternenboden ([[Godot-Fassung]] „Die goldene Stadt“). Gegner und Bosse sind Platzhalter. Gewählt (Nutzer): Schakalwache, Krokodilbrecher, Tempelskorpion, Goldener Stadtwächter; Die Sphinx, Der Falkenkönig, Der Schakalfürst. Für die **Wüste aus Glas** liegen die Tafeln `wueste_glas_*.jpg` vor, die Wahl fehlt.
+- **Samurai, Arkanistin und Fuchs neu (24.12., Nutzer jeweils A):** alle 1720 Bilder im Figurenstandard gemalt und im Spiel ([[Bild-KI]] `helden.py`). Abnahme offen. Der zweite Chat malt den Laubpavian.
+- **Levelorte neu (24.12., Nutzer):** Die Orte der Level 5 bis 9 aus der Geschichte sind verworfen; erst spektakuläre Orte, dann wird die Geschichte angepasst ([[Roadmap & Vertical Slice]] „Levelorte“).
 - **Erste Wahl der Figurentafeln (24.12., Nutzer):** Ergebnis in [[Visuelles Leitbild & Animation]] 4.7; gemalt und eingebaut wird noch nichts davon.
-- **Drache Aschenflügel neu (23.12., Nutzer „B, leg los“):** grün mit Aschenflügeln, acht Richtungen, 36 gemalte Haltungen, Bewegung dazwischen im Spiel ([[Godot-Fassung]] `dragon_figure.gd`, [[Bild-KI]] `drache.py`). Schaden, Zeiten und Größen gleich. Aussehen vom Nutzer nach dem Video bestätigt (24.12., „Passt so“). Danach Blick beim Geteilten Atem berichtigt; Film aller Attacken `abnahme_drache_attacken.mp4`. Als Nächstes will der Nutzer einen neuen Boss anfangen (welcher, ist offen).
-- **Geschichte (23.12., Nutzer „mach einfach mal“):** in Godot gebaut: seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen (Die Amme, Der Chor, drei Türen, König ohne Namen, Ise und Brande), nach Level 9 die Frage mit zwei Enden. Soll und alle Texte: [[Geschichte & Welt]] (verrät alles), Ist: [[Geschichte im Spiel]].
-- **Skelette neu (23.12.):** Krieger, Späher und Wache nach dem neuen Figurenstandard in allen Richtungen und Bewegungen gemalt und im Spiel (Wald, Nebelgrat, Versunkener Tempel); Laufen seit dem Abend mit acht Bildern je Richtung ([[Bild-KI]] `laufen.py`).
+- **Drache Aschenflügel (23.12.):** Aussehen vom Nutzer bestätigt (24.12.). Als Nächstes will der Nutzer einen neuen Boss anfangen (welcher, ist offen).
+- **Geschichte (23.12.):** in Godot gebaut; Soll und Texte in [[Geschichte & Welt]], Ist in [[Geschichte im Spiel]].
 
 ## Ausprobieren
-- `& "godot\Spiel starten.cmd"` (PowerShell im Projektordner).
-- Der Drache: `& "godot\Spiel starten.cmd" -- boss=dragon stage=3` (`ability=beam` wiederholt nur den Feuerstrahl).
-- Das Ende der Geschichte ohne Durchspielen: `& "godot\Spiel starten.cmd" -- campaign=9 seed=3 time=1500 level=60 nodeath protect story_end=60` (dann selbst antworten; mit `story_answer=ISEBRANDE` antwortet das Spiel).
-- Waldwesen: Level 5 bis 9, ab Minute 3 bis 5. Talentvorschau: im Talentfenster auf einen Elementstein zeigen.
+- Die goldene Stadt (bis zum Zusammenführen aus der Arbeitskopie): `& "$env:LOCALAPPDATA\FirstGame-Work\wueste\godot\Spiel starten.cmd" -- world=goldstadt`. Film: `%LOCALAPPDATA%\FirstGame-Tests\godot\gold_rundgang.mp4`.
+- `& "godot\Spiel starten.cmd"` (PowerShell im Projektordner); der Drache: `-- boss=dragon stage=3`.
+- Das Ende der Geschichte: `-- campaign=9 seed=3 time=1500 level=60 nodeath protect story_end=60`.
 - Abnahmefilme: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_*.mp4`.
 
 ## Halb fertig und Bugs
-- **Lasttest FAIL (23.12.), auch mit dem Stand vor der letzten Änderung:** Die Grafikkarte war von anderen Programmen belegt. Auf freiem Rechner neu messen (`run.py perf`); Zahlen in [[Bugs & Ideen]] „Lasttest“.
-- Gamepad nur mit nachgestellten Eingaben geprüft, nicht mit echtem Controller. Weitere Punkte: [[Bugs & Ideen]].
+- **Lasttest FAIL (23.12.):** Die Grafikkarte war von anderen Programmen belegt. Auf freiem Rechner neu messen (`run.py perf`); mit der goldenen Stadt NOT RUN.
+- Goldene Stadt: offene Punkte in [[Bugs & Ideen]] „Goldene Stadt, offen“. Gamepad nur mit nachgestellten Eingaben geprüft.
 
 ## Tests
-Godot-Logik 1943 PASS, 0 FAIL (24.12.). `qa.py --suites docs,static,effects` PASS. `visual-qa` Drache: zwei FAIL behoben, danach nur selbst geprüft. Lasttest mit dem neuen Drachen NOT RUN (zuletzt FAIL, siehe oben); gepusht am 24.12. auf Wunsch des Nutzers trotz offenem Lasttest. GameMaker-Suiten NOT RUN (Vorlage unverändert).
+Godot-Logik 1943 PASS, 0 FAIL (24.12., Branch `wueste` mit `entwicklung` zusammengeführt). `run.py import` PASS. `qa.py --suites docs` PASS. `visual-qa` goldene Stadt: Mängel an Sandströmen, Boden und blauem Segel behoben, danach nur selbst geprüft; Rest in [[Bugs & Ideen]]. Lasttest und GameMaker-Suiten NOT RUN.
 
-## Push und fremde Änderungen
+## Fremde Änderungen
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.
 
 ## Offen: Entscheidungen nur des Nutzers
-- **Wüste:** welcher der sechs Orte A bis F; danach Vorschläge für Gegner, Boss und Grundriss. Ob Burg Nebelgrat (Level 4) bleibt und wo.
-- **Geschichte:** anhören und abnehmen (Klopfen, Glocke, Sätze, Enden). Kleine Änderungen an Bossfiguren (erst als Bild) und die großen Teile (Köpfe des Chors, zweite Gestalt des Königs, zwei versteckte Bosse) warten auf die Orte.
-- **Figurenstandard seit 23.12.:** Tafel der [[Bild-KI]] ([[Visuelles Leitbild & Animation]] 4.7). Die drei Skelette sind im Spiel, Abnahme offen. Kein Codex.
-- Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen. Die neuen Boss- und Wächterfiguren sind 3D-Render und widersprechen der 2D-Regel.
-- **Samurai, Arkanistin und Fuchs:** im Spiel ansehen und abnehmen. Der Laubpavian (gewählt C) folgt später.
+- **Wüste:** goldene Stadt ansehen und abnehmen; Gegner und Bosse der Glaswüste wählen; wo beide Level in der Kampagne liegen; ob Burg Nebelgrat (Level 4) bleibt.
+- **Geschichte:** anhören und abnehmen; die großen Teile warten auf die Orte.
+- **Figuren:** Skelette, Samurai, Arkanistin und Fuchs im Spiel abnehmen. Die Boss- und Wächterfiguren aus 3D-Rendern widersprechen der 2D-Regel. Kein Codex.
+- Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen.

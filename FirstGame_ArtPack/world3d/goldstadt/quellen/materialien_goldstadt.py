@@ -52,10 +52,10 @@ def ripples(waves, seed, bend=1.0):
 
 def boden_sand():
     """Dune sand with wind ripples of about 0.35 m, calm; a few darker damp hollows, no stones."""
-    h = ripples(23, 11) * 5.5 + fbm(4, 3, 13) * 9 + fbm(40, 2, 14) * .8
-    base = mix(flat(SAND_DARK), SAND_LIGHT, .25 + .5 * fbm(3, 4, 15) + .25 * ripples(23, 11))
-    base = base + grain(16, .45)[..., None]
-    base = base * relief(h, .6)[..., None]
+    h = ripples(23, 11) * 2.4 + fbm(4, 3, 13) * 6 + fbm(40, 2, 14) * .6
+    base = mix(flat(SAND_DARK), SAND_LIGHT, .34 + .4 * fbm(3, 4, 15) + .1 * ripples(23, 11))
+    base = base + grain(16, .4)[..., None]
+    base = base * relief(h, .45)[..., None]     # weak ripples: enemies and warnings must read on it
     save('boden_sand', base)
 
 
@@ -71,16 +71,16 @@ def boden_pflaster():
     wob = (fbm(18, 3, 23) - .5) * 5
     dist = np.minimum(np.minimum(lx, w - lx), np.minimum(ly, w - ly)) + wob
     base = cols[sid] + grain(22, .6)[..., None] + (fbm(7, 3, 25)[..., None] - .5) * 16
-    h = smooth(0, 16, dist) * 4 + fbm(24, 3, 27) * 2.2
+    h = smooth(0, 16, dist) * 3 + fbm(24, 3, 27) * 1.8
     # rosettes: two rings and eight petals, carved a little into some slabs
     rng = np.random.default_rng(29)
-    pick = rng.random(n * n) < .2
+    pick = rng.random(n * n) < .1
     cx, cy = lx - w / 2, ly - w / 2
     r, a = np.hypot(cx, cy), np.arctan2(cy, cx)
     petal = np.abs(np.sin(a * 4)) * 26 + 14
     carve = ((np.abs(r - 44) < 1.6) | (np.abs(r - 12) < 1.6) | ((np.abs(r - petal) < 1.5) & (r < 42))) & pick[sid]
     carve = ndimage.gaussian_filter(carve.astype(np.float32), .8, mode='wrap')
-    h = h - carve * 3.0
+    h = h - carve * 1.5
     base = base * relief(h, .6)[..., None]
     base = mix(base, STONE_DARK, carve * .45)
     joint = 1 - smooth(1.4, 4.2, dist)
@@ -100,10 +100,10 @@ def boden_block():
     cols = tone((190, 154, 94), 6, 0, 43, len(pts), hue_k=.05)
     strata = m.stretched(4, 60, 45, 2)
     base = cols[idx] + grain(24, .7)[..., None] + (strata[..., None] - .5) * 14 + (fbm(6, 3, 47)[..., None] - .5) * 14
-    h = smooth(1, 30, edge) * 5 + fbm(18, 3, 49) * 3 + strata * 1.5
-    base = base * relief(h, .55)[..., None]
+    h = smooth(1, 30, edge) * 3.5 + fbm(18, 3, 49) * 2.4 + strata * 1.2
+    base = base * relief(h, .5)[..., None]
     crack = 1 - smooth(1.2, 5.5, edge)
-    base = mix(base, (92, 66, 44), crack * .9)
+    base = mix(base, (112, 84, 56), crack * .7)
     save('boden_block', base)
 
 
@@ -306,9 +306,9 @@ def sandfall():
 def sandstrom():
     """The stream of sand that flows upward: brighter, with turquoise sparks in the glow texture."""
     streak = m.stretched(3, 70, 143, 1) * .6 + m.stretched(8, 180, 145, 1) * .4
-    base = mix(flat(SAND), (246, 220, 150), smooth(.3, .85, streak))
+    base = mix(flat(SAND_DARK), (232, 200, 136), smooth(.25, .85, streak))
     side = np.minimum(XX, S - 1 - XX) / (S * .5)
-    alpha = smooth(0, .6, side) * (.35 + .5 * smooth(.3, .75, streak)) * 255
+    alpha = smooth(0, .5, side) * (.58 + .42 * smooth(.2, .7, streak)) * 255     # a full body, frayed only at its sides
     sparks = smooth(.86, .95, fbm(70, 2, 147)) * smooth(.4, .8, streak)
     glow = np.zeros((S, S, 3), np.float32) + np.array(TURQUOISE, np.float32) * sparks[..., None] + np.array((120, 96, 40), np.float32) * smooth(.5, .9, streak)[..., None]
     save('sandstrom', base, alpha=alpha, glow=glow)
@@ -366,7 +366,7 @@ JOBS = {
     'sandfall': sandfall, 'sandstrom': sandstrom, 'tiefe': tiefe,
     'holz_dunkel': lambda: m.wood('holz_dunkel', (58, 40, 26), (104, 76, 48), 245),
     'tuch_rot': lambda: m.cloth('tuch_rot', (112, 40, 34), (166, 70, 52), 251),
-    'tuch_blau': lambda: m.cloth('tuch_blau', (30, 78, 96), (58, 128, 140), 253),
+    'tuch_blau': lambda: m.cloth('tuch_blau', (38, 46, 92), (66, 78, 136), 253),
     'keramik': lambda: save('keramik', mix(flat((150, 92, 58)), (196, 132, 84), fbm(8, 3, 255)) + grain(36, .5)[..., None]),
 }
 
