@@ -148,5 +148,16 @@ func test_level_choice() -> void:
 	for i in Saves.SLOTS:
 		inside = inside and m._slot_rect(i).encloses(m._delete_rect(i)) and not m._load_rect(i, true).intersects(m._delete_rect(i))
 	T.check("title: the cards of the levels and the slots lie in the picture without overlapping, the buttons inside their card", inside)
+	# every level can be entered from the level choice, a locked one too (user 24.12.2026); its mark stays
+	Saves.select(3)
+	m.audio = Sfx.new()
+	m.audio.muted = true
+	m._go("levels", 0)
+	var got := []
+	m.start_run.connect(func(_k, i): got.append(i))
+	var last := Campaign.count() - 1
+	var locked: bool = not m.account.unlocked(last)
+	m._activate(last)
+	T.check("title: the level choice starts a locked level too, and it stays marked as locked", locked and got == [last] and not m.account.unlocked(last), "%s %s" % [locked, got])
 	m.tabs.free()
 	m.free()

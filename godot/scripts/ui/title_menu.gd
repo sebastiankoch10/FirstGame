@@ -371,11 +371,9 @@ func _activate(i: int) -> void:
 			klass = i
 			_go("levels", mini(account.cleared, Campaign.count() - 1))
 		"levels":
-			if account.unlocked(i):
-				start_run.emit(CLASSES[klass], i)
-			else:
-				audio.play("ui_back", 0.8)
-				_note("Gesperrt: Erst den Endboss von %s besiegen" % Campaign.level(i - 1)["label"])
+			# every level can be entered (user 24.12.2026); a locked one keeps its mark and moves nothing in the
+			# campaign (Account.clear_level)
+			start_run.emit(CLASSES[klass], i)
 		"settings":
 			if i < Settings.count():
 				audio.play("ui_click", 0.8)
@@ -1093,7 +1091,7 @@ func _levels() -> void:
 	Ui.text(self, Ui.cond_b(), tx, p.position.y + 34, String(d["label"]).to_upper(), 17, Ui.ACCENT, 0, 0.0)
 	Ui.text(self, Ui.serif_b(), tx, p.position.y + 74, String(d["world_name"]).to_upper(), 34, Ui.TEXT, 0, 0.6)
 	var line: String = d["desc"] + " 30 Minuten, drei Hauptbosse; der Endboss oeffnet das naechste Level." if account.unlocked(sel) \
-		else "Gesperrt: Erst den Endboss von %s besiegen." % Campaign.level(sel - 1)["label"]
+		else d["desc"] + " Gesperrt, bis der Endboss von %s besiegt ist. Betreten geht trotzdem; der Fortschritt zaehlt erst, wenn es frei ist." % Campaign.level(sel - 1)["label"]
 	draw_multiline_string(Ui.sans(), Vector2(tx, p.position.y + 122), line, HORIZONTAL_ALIGNMENT_LEFT, p.end.x - tx - 30, 19, 4, Ui.TEXT2)
 	_hints(132, [[["^", "v", "<", ">"], "Waehlen"], [["Enter"], "Starten"]])
 	_back_hint()

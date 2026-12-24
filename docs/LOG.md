@@ -4,6 +4,11 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Levelwahl: jedes Level betretbar
+Nutzer: alle Level im normalen Spiel betreten können, auch wenn sie weiter „gesperrt“ heißen. Die Levelwahl der Godot-Fassung startet jetzt auch ein gesperrtes Level; Marke und gedämpfte Karte bleiben, die Zeile im Kasten sagt, dass Betreten geht und der Fortschritt erst zählt, wenn es frei ist. Vorlage GameMaker unverändert.
+Tests: Godot-Logik 2039 PASS, 0 FAIL (neu: eine Prüfung in `saves_tests`); `visual-qa` Levelwahl: Text passt, lesbar, keine Überlappung PASS; `qa.py --suites docs,static` PASS. GameMaker-Suiten NOT RUN (Vorlage unverändert).
+Dateien: `godot/scripts/ui/title_menu.gd`, `godot/tests/saves_tests.gd`, `docs/Design/Leitbild.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`
+
 ### 24.12.2026 · Claude · Weltregel WR4: Kamera mit Ausblick
 Nutzer: alles bauen, was von der Weltregel noch nicht gebaut ist, ohne Rückfragen (Reihenfolge in [[Roadmap & Vertical Slice]] „Weltregel“). Schritt 1: Die Kamera tritt an einem Ausblick (bisher die Wahrzeichen der beiden Wüstenlevel) zurück und neigt sich zu ihm, nur solange wenige Gegner nah sind; beim Auftritt eines Bosses zieht sie kurz auf. Alles, was nach dem Bildrand rechnet (Horde am Rand, Tore, Beute), rechnet mit dem größeren Bild; die Schatten reichen so weit wie das Bild.
 Tests: Godot-Logik 1989 PASS, 0 FAIL (neu: `vista`, 6 Prüfungen); `run.py import` PASS; `qa.py --suites docs` PASS; Filme `wr4_ausblick.mp4`, `wr4_boss.mp4` im Chat, Abnahme offen. Lasttest NOT RUN.
