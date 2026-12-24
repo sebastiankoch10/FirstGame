@@ -295,7 +295,7 @@ In den meisten Läufen sieht man also höchstens ein bis zwei Sätze in 30 Minut
 2. **Namen (gebaut 23.12.2026):** Amme, Chor, die drei Türen, der namenlose König, Ise und Brande, dazu die Änderung der früheren Level nach Level 8.
 3. **Die Frage und die zwei Enden (gebaut 23.12.2026)** nach Level 9.
 4. **Kleine Änderungen an den Bossen, offen, zuerst als Bild** (Blick zum Tor, Hand der Braut, Streifen am Mantel, Kindermond).
-5. **Große Teile, offen, jeder ein eigener Auftrag:** Köpfe des Chors, zweite Gestalt des Königs, die Welten 5 bis 9, Scherenschmied, Glockenträger.
+5. **Große Teile, offen, jeder ein eigener Auftrag:** (die Köpfe des Chors sind seit 24.12. fertig) zweite Gestalt des Königs, die Welten 5 bis 9, Scherenschmied, Glockenträger.
 
 **Zu beachten:**
 - **Umlaute:** Die Oberfläche schreibt heute „ae“ und „ue“ ([[Bugs & Ideen]], K75). „Es sollte nur die Nacht ueberstehen“ zerstört die Stimmung. Die Sätze brauchen echte Umlaute.
