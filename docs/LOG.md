@@ -10,7 +10,7 @@ Dateien: `godot/scripts/sim/abilities.gd`, `godot/scripts/sim/sim.gd`, `godot/sc
 
 ### 24.12.2026 · Claude · Erstes eigenes Lied: Wüste aus Glas
 Nutzer: Lied für die Wüste aus Glas, dunkel und elektronisch, ohne Gesang; von den ersten Fassungen gefiel A, „nimm A und arbeite Fassungen davon aus“. Gewählt per Klick: A6 (A als Grundlage neu gespielt mit Oberstimme, gestrafft, 1:51). Werkzeug: `--grundlage`, `schneiden`, Schnitt auf die Musik, Pegel in zwei Durchgängen. Im Spiel: Welt `glaswueste` spielt ihr Stück, Titel „Musik und Lizenzen“ nennt „Eigene Musik“.
-Tests: Godot-Logik 1976 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS; `visual-qa` Lizenzseite PASS. Nicht gehört von Claude (nur gemessen); Lasttest und GameMaker-Suiten NOT RUN.
+Nachtrag (Nutzer): nicht gewählte Fassungen gelöscht (11 Stücke und die Doppel im Ausgabeordner der Bild-KI); das Werkzeug räumt das Doppel jetzt selbst weg. Tests: Godot-Logik 1976 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS; `visual-qa` Lizenzseite PASS. Nicht gehört von Claude (nur gemessen); Lasttest und GameMaker-Suiten NOT RUN.
 Dateien: `tests/tools/musik/lied.py`, `godot/assets/music/glaswueste.ogg`, `Audio/Music/ki/glaswueste.json`, `godot/scripts/view/music.gd`, `godot/scripts/ui/title_menu.gd`, `godot/tests/music_tests.gd`, `docs/Systeme/Audio.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Begriffe.md`, `docs/Design/` (Fähigkeiten VFX & Audio, Roadmap), `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
 
 ### 24.12.2026 · Claude · Begriffsliste angelegt

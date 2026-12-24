@@ -35,6 +35,7 @@ SERVER = "http://127.0.0.1:8188"
 MODEL = "ace_step_1.5_turbo_aio.safetensors"
 OUT = Path(r"C:\BildKI\musik")
 INPUT = Path(r"C:\BildKI\ComfyUI_windows_portable\ComfyUI\input")   # where LoadAudio of ComfyUI reads the base from
+SERVER_OUT = INPUT.parent / "output"   # where SaveAudio of ComfyUI leaves its own copy of every piece
 ROOT = Path(__file__).resolve().parents[3]
 GAME = ROOT / "godot" / "assets" / "music"
 SOURCES = ROOT / "Audio" / "Music" / "ki"
@@ -172,6 +173,11 @@ def make(a):
         flac = OUT / (name + ".flac")
         with urllib.request.urlopen(url, timeout=120) as r:
             flac.write_bytes(r.read())
+        if f.get("type", "output") == "output":   # one file is enough: the server's copy goes
+            try:
+                (SERVER_OUT / f.get("subfolder", "") / f["filename"]).unlink()
+            except OSError:
+                pass
         music = listen(name)
         note = {"name": name, "modell": MODEL, "lizenz": "MIT (ACE-Step 1.5)", "stil": a.stil, "text": a.lyrics, "sekunden": a.sekunden,
                 "bpm": a.bpm, "tonart": a.tonart, "takt": a.takt, "sprache": a.sprache, "seed": seed, "schritte": 8}
