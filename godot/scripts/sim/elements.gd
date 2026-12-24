@@ -23,6 +23,7 @@ var spent := 0
 var rng := 90211
 var next_orb := -1.0              # second of the run of the next interim orb (-1: not set yet)
 var interim := true               # the interim source drops orbs (off in tests that place their own)
+var weapon_el := -1               # K85: the orb in the socket of her weapon (this run): the element of every hit the talents give none
 
 func _init() -> void:
 	orbs.resize(COUNT)
@@ -75,15 +76,29 @@ func spend(el: int) -> bool:
 
 ## Links element `el` to place `slot` of the build (0-2 active, 3-5 passive): spends a charge and gives the ability
 ## its element (edrag_link). False when the container is empty or the ability cannot take it.
-func link(sim, slot: int, el: int) -> bool:
+## `socket` (K85): 0 the first socket, 1 the second of an active ability, -1 where it goes by itself
+## (Abilities.socket_for). The place after the abilities is her weapon (weapon_slot): its one socket.
+func link(sim, slot: int, el: int, socket: int = -1) -> bool:
 	if el < 0 or el >= COUNT or orbs[el] <= 0:
 		return false
+	if slot == weapon_slot():
+		if weapon_el == el:
+			return false
+		var was := weapon_el
+		weapon_el = el
+		spend(el)
+		sim.emit({"t": "weapon_orb", "el": el, "old": was, "x": sim.hero.x, "y": sim.hero.y})
+		return true
 	var f: Form = sim.abilities.at_slot(slot)
-	if f == null or not sim.abilities.can_take(f, el):
+	if f == null or not sim.abilities.can_take(f, el, socket):
 		return false
-	sim.abilities.give_element(sim, f, el)
+	sim.abilities.give_element(sim, f, el, socket)
 	spend(el)
 	return true
+
+## The place of her weapon in the drag menu: after the active and the passive ones (K85).
+static func weapon_slot() -> int:
+	return AbilityData.slots(true) + AbilityData.slots(false)
 
 func step(sim) -> void:
 	for i in COUNT:
@@ -136,4 +151,4 @@ func choice_of(first: int) -> Array:
 
 ## Numbers that change with every difference (two runs with the same seed must agree).
 func state() -> Array:
-	return [Array(orbs), granted, spent, rng]
+	return [Array(orbs), granted, spent, rng, weapon_el]

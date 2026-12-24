@@ -195,8 +195,8 @@ func step(inp: Dictionary) -> void:
 	if over:
 		return
 	var lk = inp.get("link")
-	if lk is Array and (lk as Array).size() == 2 and progress.choice.is_empty() and not life_lost:
-		elements.link(self, int(lk[0]), int(lk[1]))
+	if lk is Array and (lk as Array).size() >= 2 and progress.choice.is_empty() and not life_lost:
+		elements.link(self, int(lk[0]), int(lk[1]), int(lk[2]) if (lk as Array).size() > 2 else -1)
 	if not progress.choice.is_empty():
 		progress.choice_age += U.DT
 		var k: int = inp.get("choose", -1)
@@ -349,7 +349,8 @@ func ability_factor(el: int) -> float:
 ## first, 4-6 the second, 7-9 the finale), while all its ranks are learned; -1 plain steel.
 func hit_element(k: int) -> int:
 	var g := talents.group_for_hit(k)
-	return bank.active_of(g) if g != "" and talents.reached(g) else -1
+	var e := bank.active_of(g) if g != "" and talents.reached(g) else -1
+	return e if e >= 0 else elements.weapon_el      # K85: else the orb in the socket of her weapon
 
 ## The element of a discharge (combo_element): "Ladung" for the charges, the last stage for the flawless ones.
 func charge_element(flawless: bool) -> int:
@@ -365,6 +366,8 @@ func weapon_elements() -> Array:
 			var e := bank.active_of(g)
 			if e >= 0 and not out.has(e):
 				out.append(e)
+	if elements.weapon_el >= 0 and not out.has(elements.weapon_el):
+		out.append(elements.weapon_el)       # K85: the orb in the socket of her weapon
 	return out
 
 ## The cards of a level-up or a chest (spell_offers): the gifts need the elements on her weapon.

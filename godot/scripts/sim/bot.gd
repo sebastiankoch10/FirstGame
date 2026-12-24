@@ -246,11 +246,20 @@ func _away(sim: Sim) -> Vector2:
 		sum += v / maxf(100.0, v.length_squared())
 	return sum.normalized()
 
-## A charge waits: [place, element] for the first ability that has no element yet, else nothing (she keeps it).
+## A charge waits: [place, element] for the first ability that has no element yet; then (K85) for the first active
+## one with an empty second socket, then for her weapon while its socket is empty; else nothing (she keeps it).
 func _link(sim: Sim) -> Array:
+	var n := AbilityData.slots(true) + AbilityData.slots(false)
 	for el in sim.elements.full():
-		for slot in AbilityData.slots(true) + AbilityData.slots(false):
+		for slot in n:
 			var f: Form = sim.abilities.at_slot(slot)
-			if f != null and f.el < 0 and sim.abilities.can_take(f, el):
-				return [slot, el]
+			if f != null and f.el < 0 and sim.abilities.can_take(f, el, 0):
+				return [slot, el, 0]
+	for el in sim.elements.full():
+		for slot in n:
+			var f: Form = sim.abilities.at_slot(slot)
+			if f != null and f.active and f.el >= 0 and f.el2 < 0:
+				return [slot, el, 1]
+		if sim.elements.weapon_el < 0:
+			return [Elements.weapon_slot(), el]
 	return []

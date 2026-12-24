@@ -274,9 +274,9 @@ func test_finished_offers() -> void:
 	var other := -1
 	if f != null:
 		for e in Elements.COUNT:
-			if other < 0 and A.can_take(f, e):
+			if other < 0 and A.can_take(f, e, 0):
 				other = e
-	var nf: Form = A.give_element(q2, f, other) if f != null and other >= 0 else null
+	var nf: Form = A.give_element(q2, f, other, 0) if f != null and other >= 0 else null
 	T.check("finished offers: an orb still reforges it into another Fassung in its place", nf != null and nf.el == other and nf.key == f.key and nf.rank == 1 and A.active[0] == nf)
 	# the card of a new ability names the abilities of hers its element reacts with
 	var m: Sim = T.quiet()

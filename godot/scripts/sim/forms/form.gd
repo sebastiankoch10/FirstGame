@@ -8,6 +8,7 @@ extends RefCounted
 var id := 0
 var key := ""                     # the form: "geschoss", "kette", "nova", "aura", "schild", "begleiter"
 var el := AbilityData.STEEL
+var el2 := -1                     # K85: the orb in the second socket of an active ability (-1 empty): another element sets the reaction of the two off, the same one makes its hits stronger
 var active := true
 var rank := 1
 var cooldown := 0.0               # active: steps until the next cast; below zero it is ready and waits for a hit of her weapon
@@ -332,6 +333,8 @@ func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")
 	amount *= sim.ability_factor(el) * bench_scale   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
+	if el2 >= 0 and el2 == el:
+		amount *= Abilities.SAME_MORE                 # K85: two orbs of one element
 	if _flags.is_empty():
 		H.damage(sim, i, amount, kind(), dir, false, true, id)
 		sim.reactions.hit(sim, i, self, H.last_actual)

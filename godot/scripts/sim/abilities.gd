@@ -22,6 +22,11 @@ const HIT_GAP := 6.0              # steps between the abilities one hit releases
 const HIT_AGAIN := 8.0            # steps to the second cast of an ability a whole cooldown behind
 const SELF_WAIT := 20.0           # steps without a blow and without an enemy in reach of her weapon: then they cast by themselves
 const HIT_WAIT_MAX := 240.0       # safety: an ability never waits longer than this for a hit
+## The sockets (K85): an active ability has two, a passive one has one. The orb in the first makes it the Fassung of
+## its form (a card with an element brings that orb along). The second of an active one: an orb of another element lets
+## its hits set the reaction of the two off themselves (Reactions.hit, the rule of the states), an orb of the same
+## element makes its hits stronger. An orb stays where it is; a new one may take its place, the old one is gone.
+const SAME_MORE := 1.25           # two orbs of one element in an ability: its hits x1.25 (user 24.12.2026, as the gift)
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
 var passive: Array = []
@@ -163,19 +168,59 @@ static func fassung(id: int, el: int) -> int:
 
 ## Can ability f take element el? Every ability of a form, unless it carries exactly this element (fm_can_take, one
 ## element per ability).
-func can_take(f: Form, el: int) -> bool:
-	return f != null and el >= 0 and el < Elements.COUNT and fassung(f.id, el) > 0 and f.el != el
+func can_take(f: Form, el: int, socket: int = -1) -> bool:
+	if socket < 0:
+		return socket_for(f, el) >= 0
+	if f == null or el < 0 or el >= Elements.COUNT:
+		return false
+	if socket == 0:
+		return fassung(f.id, el) > 0 and f.el != el
+	return socket == 1 and f.active and f.el >= 0 and f.el2 != el
 
-## What f becomes with element el (fm_preview): the new ability and the element it loses (-1 none).
-func preview(f: Form, el: int) -> Dictionary:
+## How many sockets ability f has (K85).
+static func sockets(f: Form) -> int:
+	return 2 if f != null and f.active else 1
+
+## The socket an orb of element el goes into by itself (K85), -1 when f cannot take it: the first while f carries no
+## element; then the second of an active ability, also when it is filled (the first when the second holds el already).
+## A passive ability has the first only.
+func socket_for(f: Form, el: int) -> int:
+	if f == null or el < 0 or el >= Elements.COUNT:
+		return -1
+	if f.el >= 0 and f.active and f.el2 != el:
+		return 1
+	return 0 if f.el != el and fassung(f.id, el) > 0 else -1
+
+## What f becomes with element el (fm_preview): the new ability and the element it loses (-1 none). In the second
+## socket (K85) the ability stays what it is: "react" names the reaction it sets off, "same" the stronger hits.
+func preview(f: Form, el: int, socket: int = -1) -> Dictionary:
+	if socket < 0:
+		socket = socket_for(f, el)
+	var form := AbilityData.title(AbilityData.form_of(f.id))
+	if socket == 1:
+		var p := Reactions.pair(f.el, el)
+		var same := el == f.el
+		var txt := "Zwei Kugeln %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(el), int(roundf((SAME_MORE - 1.0) * 100.0))]
+		if not same:
+			txt = "Seine Treffer zuenden die Reaktion %s selbst, bei jedem Gegner hoechstens alle %s s.\n%s" % [p.get("name", ""), String.num(Reactions.time_of("spell_gap"), 1), p.get("text", "")]
+		return {"id": f.id, "title": f.title(), "text": txt, "old": f.el2, "form": form, "socket": 1, "same": same, "react": "" if same else String(p.get("name", ""))}
 	var to := fassung(f.id, el)
-	return {"id": to, "title": AbilityData.title(to), "text": AbilityData.text(to), "old": f.el, "form": AbilityData.title(AbilityData.form_of(f.id))}
+	return {"id": to, "title": AbilityData.title(to), "text": AbilityData.text(to), "old": f.el, "form": form, "socket": 0, "same": false, "react": ""}
 
 ## Element el goes to ability f (fm_give): it turns into the Fassung of its form with that element, in the same
 ## place; the rank stays and the running cooldown never grows.
-func give_element(sim, f: Form, el: int) -> Form:
-	if not can_take(f, el):
+func give_element(sim, f: Form, el: int, socket: int = -1) -> Form:
+	if socket < 0:
+		socket = socket_for(f, el)
+	if socket < 0 or not can_take(f, el, socket):
 		return null
+	if socket == 1:
+		# K85: the second socket: the ability stays what it is
+		var was := f.el2
+		f.el2 = el
+		var p := Reactions.pair(f.el, el)
+		sim.emit(f.tag("ab_socket", {"title": f.title(), "el2": el, "old": was, "same": el == f.el, "react": String(p.get("name", "")), "x": sim.hero.x, "y": sim.hero.y}))
+		return f
 	var to := fassung(f.id, el)
 	var list := active if f.active else passive
 	var k := list.find(f)
@@ -189,6 +234,8 @@ func give_element(sim, f: Form, el: int) -> Form:
 		nf.cooldown = minf(f.cooldown, float(nf.values(sim)["cooldown"]))
 	nf.fused = f.fused                 # a fusion stays with its ability
 	nf.frank = f.frank
+	nf.el2 = f.el2                     # and so does the orb in its second socket (K85)
+	nf.due = f.due
 	sim.emit(nf.tag("ab_element", {"title": nf.title(), "from": f.id, "old": f.el, "x": sim.hero.x, "y": sim.hero.y}))
 	return nf
 
@@ -572,7 +619,7 @@ func bullet(sim, src: int, vx: float, vy: float, amount: float) -> bool:
 func state() -> Array:
 	var out: Array = [rng]
 	for f in active:
-		out.append([f.id, f.rank, f.cooldown, f.casts])
+		out.append([f.id, f.rank, f.cooldown, f.casts, f.el2])
 	for f in passive:
 		out.append([f.id, f.rank, f.casts])
 	for f in _fused():
