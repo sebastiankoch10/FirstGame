@@ -1,0 +1,92 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl bronze
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/bronze/bronze_farbe.png
+
+newmtl dach_tief
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/dach_tief/dach_tief_farbe.png
+map_Ke ../../materialien/dach_tief/dach_tief_leuchten.png
+
+newmtl gasse_tief
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/gasse_tief/gasse_tief_farbe.png
+map_Ke ../../materialien/gasse_tief/gasse_tief_leuchten.png
+
+newmtl gold
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/gold/gold_farbe.png
+
+newmtl haus_tief
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/haus_tief/haus_tief_farbe.png
+map_Ke ../../materialien/haus_tief/haus_tief_leuchten.png
+
+newmtl sandstein_fels
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/sandstein_fels/sandstein_fels_farbe.png
+
+newmtl sandstein_quader
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/sandstein_quader/sandstein_quader_farbe.png
+
+newmtl tuch_blau
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/tuch_blau/tuch_blau_farbe.png
+
+newmtl tuch_rot
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/tuch_rot/tuch_rot_farbe.png

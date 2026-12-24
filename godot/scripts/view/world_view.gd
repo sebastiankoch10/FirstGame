@@ -34,7 +34,7 @@ const LIGHT_PROFILES := {
 	# the golden city: a low evening sun from the west (long shadows to the east, warm light on stone and gold), a cool
 	# violet sky; deep: the haze of the depth, from this height (metres) down everything sinks into it
 	"dusk": {"ambient": [Color(0.5, 0.56, 0.82), 0.8], "sky": Color(0.05, 0.065, 0.12), "fog": [Color(0.115, 0.165, 0.36), 0.002],
-		"exposure": 0.9, "sun": [Color(1.0, 0.85, 0.68), 1.35, Vector3(-34.0, -72.0, 0.0), 0.25], "deep": [-2.0, 0.12], "sat": 0.92},
+		"exposure": 0.9, "sun": [Color(1.0, 0.85, 0.68), 1.35, Vector3(-34.0, -72.0, 0.0), 0.25], "deep": [-3.0, 0.085], "sat": 0.92},
 }
 ## The guardian of the guard places of a run (Horde.K_GUARDIAN, guardian_level_kind): the Wurzelwaechter in the forest,
 ## the Torwaechter in the temples and the castle. A pixel figure of the template, one image pixel a world pixel.

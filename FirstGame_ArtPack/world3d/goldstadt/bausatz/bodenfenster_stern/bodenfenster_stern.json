@@ -1,0 +1,30 @@
+{
+  "name": "bodenfenster_stern",
+  "masse_m": [
+    4.2,
+    4.2,
+    0.545
+  ],
+  "tiefster_punkt_m": -0.5,
+  "dreiecke": 402,
+  "texturen": [
+    "materialien/boden_block/boden_block_farbe.png",
+    "materialien/decal_glas/decal_glas_farbe.png",
+    "materialien/gold/gold_farbe.png"
+  ],
+  "materialien": [
+    "boden_block",
+    "decal_glas",
+    "gold"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Quadratisches Fenster im Boden, 4,2 x 4,2 m: begehbares Glas, ein goldener Stern mit acht Spitzen."
+}

@@ -200,21 +200,21 @@ def bodies():
 
 
 def depth():
-    """The ground of the depth and the city on it: a group of houses under every wider piece of open depth."""
+    """The ground of the depth and the city on it: its quarters join to one city, 13 to 20 m under the floor, wherever
+    the depth above is open. The camera looks north and down, so a quarter is seen some metres north of its opening."""
     put('tiefe', 0, 0, -42, 0, (1, 1, 1), 'kulisse')
-    spots = []
-    for r in range(1, N, 4):
-        for c in range(1, N, 4):
-            if all(cell(r + a, c + b) == '#' for a in (0, 1) for b in (0, 1)):
-                spots.append((cx(c) + CELL / 2, cy(r) - CELL / 2))
-    for r in range(0, N, 3):                              # and under the narrow clefts between the squares
-        for c in range(0, N, 3):
-            if cell(r, c) == '#' and not any(math.hypot(cx(c) - x, cy(r) - y) < 12 for x, y in spots):
-                spots.append((cx(c), cy(r)))
-    for k, (x, y) in enumerate(spots):
-        sz = RNG.uniform(.9, 1.3)                         # the piece stands on its lowest point: its roofs lie 9 to 18 m down
-        put(f'tiefe_stadt_{1 + k % 3}', x + RNG.uniform(-2, 2), y + RNG.uniform(-2, 2), -RNG.uniform(9, 18) - 16.5 * sz, RNG.choice((0, 90, 180, 270)),
-            (1, 1, sz), 'kulisse')
+    open_at = [(cx(c), cy(r)) for r in range(N) for c in range(N) if cell(r, c) == '#']
+    Q = 18.0
+    n = int(HALF // Q) + 1
+    k = 0
+    for j in range(-n, n + 1):
+        for i in range(-n, n + 1):
+            x, y = i * Q, j * Q + 6
+            if not any(abs(px - x) < Q / 2 + 3 and -6 < y - py < Q / 2 + 14 for px, py in open_at):
+                continue
+            kind = 1 + (i * 3 + j * 5 + 60) % 6
+            put(f'tiefe_stadt_{kind}', x, y, -RNG.choice((14.0, 16.0, 18.5)), RNG.choice((0, 90, 180, 270)) if kind in (1, 2) else 0, (1, 1, 1), 'kulisse')
+            k += 1
 
 
 def rim():

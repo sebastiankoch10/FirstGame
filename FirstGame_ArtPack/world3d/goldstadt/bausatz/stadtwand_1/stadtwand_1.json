@@ -1,21 +1,23 @@
 {
   "name": "stadtwand_1",
   "masse_m": [
-    11.1146,
-    4.3188,
-    31.9626
+    8.1163,
+    1.6884,
+    5.5467
   ],
-  "tiefster_punkt_m": -31.9826,
-  "dreiecke": 102,
+  "tiefster_punkt_m": -5.5667,
+  "dreiecke": 126,
   "texturen": [
     "materialien/fenster/fenster_farbe.png",
     "materialien/fenster/fenster_leuchten.png",
+    "materialien/gold/gold_farbe.png",
     "materialien/sandstein_fels/sandstein_fels_farbe.png",
     "materialien/sandstein_mauer/sandstein_mauer_farbe.png",
     "materialien/sandstein_quader/sandstein_quader_farbe.png"
   ],
   "materialien": [
     "fenster",
+    "gold",
     "sandstein_fels",
     "sandstein_mauer",
     "sandstein_quader"
@@ -29,5 +31,5 @@
     0
   ],
   "achsen": "Z oben, -Y Sueden, +X Osten",
-  "hinweis": "Wand unter einem Platz der Stadt: Mauer bis -8 m mit Fenstern, darunter Fels bis etwa -30 m; 8 m breit, Schauseite -Y."
+  "hinweis": "Rand unter einem Platz der Stadt: 3 m Mauer mit Fenstern und Goldband, darunter abgebrochener Stein bis -6 m; 8 m breit, Schauseite -Y. Darunter sieht man die Stadt in der Tiefe."
 }

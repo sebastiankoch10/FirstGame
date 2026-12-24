@@ -631,7 +631,7 @@ func test_spawn() -> void:
 
 ## The other creatures of the forest: only in the late levels, their life, their casts.
 func _forest_creatures() -> void:
-	var s := Sim.new(5, 11)
+	var s := Sim.new(6, 11)
 	s.time = 700.0
 	s.set_multipliers()
 	var H := s.horde

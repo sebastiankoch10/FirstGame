@@ -1,25 +1,25 @@
 # Blender 5.3.0 MTL File: 'None'
 # www.blender.org
 
-newmtl dach
+newmtl dach_tief
 Ns 39.999996
 Ka 1.000000 1.000000 1.000000
 Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../materialien/dach/dach_farbe.png
+map_Kd ../../materialien/dach_tief/dach_tief_farbe.png
+map_Ke ../../materialien/dach_tief/dach_tief_leuchten.png
 
-newmtl fenster
+newmtl gasse_tief
 Ns 39.999996
 Ka 1.000000 1.000000 1.000000
 Ks 0.500000 0.500000 0.500000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../materialien/fenster/fenster_farbe.png
-map_Ke ../../materialien/fenster/fenster_leuchten.png
+map_Kd ../../materialien/gasse_tief/gasse_tief_farbe.png
+map_Ke ../../materialien/gasse_tief/gasse_tief_leuchten.png
 
 newmtl gold
 Ns 39.999996
@@ -31,15 +31,25 @@ d 1.000000
 illum 2
 map_Kd ../../materialien/gold/gold_farbe.png
 
-newmtl putz
+newmtl haus_tief
 Ns 39.999996
 Ka 1.000000 1.000000 1.000000
 Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../materialien/putz/putz_farbe.png
+map_Kd ../../materialien/haus_tief/haus_tief_farbe.png
+map_Ke ../../materialien/haus_tief/haus_tief_leuchten.png
+
+newmtl kanal_tief
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/kanal_tief/kanal_tief_farbe.png
+map_Ke ../../materialien/kanal_tief/kanal_tief_leuchten.png
 
 newmtl sandstein_fels
 Ns 39.999996

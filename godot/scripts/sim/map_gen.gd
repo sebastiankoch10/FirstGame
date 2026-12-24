@@ -69,7 +69,9 @@ const STYLE := {
 	"goldstadt": {"wall": "chasm", "wall_lo": "bruestung_4m", "frame": "bruecke", "frame_s": [1, 1.1, 1], "post": "",
 		"trees": [], "tree_n": 0, "groves": 0,
 		"solids": [["haus_klein", 2, 1, 1], ["haus_breit", 1.5, 1, 1], ["haus_hoch", 1, 1, 1], ["haus_kuppel", .8, 1, 1], ["saeule", 1.5, .9, 1.1], ["saeule_bruch", 2, .8, 1.1], ["obelisk", .6, .8, 1],
-			["schakalstatue", .5, .9, 1], ["statuenkopf", .5, .8, 1.1], ["marktstand", 1.2, 1, 1], ["kruege", 1.5, .9, 1.2], ["ruinenmauer", 1.2, .9, 1.1], ["saeule_liegend", .6, .9, 1], ["feuerbecken", .5, 1, 1]], "solid_n": 16,
+			["schakalstatue", .5, .9, 1], ["statuenkopf", .5, .8, 1.1], ["marktstand", 1.2, 1, 1], ["kruege", 1.5, .9, 1.2], ["ruinenmauer", 1.2, .9, 1.1], ["saeule_liegend", .6, .9, 1], ["feuerbecken", .5, 1, 1],
+			["palme_1", 2.4, .9, 1.1], ["palme_2", 2.4, .9, 1.1]], "solid_n": 26,
+		"solid_r": {"palme_1": 46.0, "palme_2": 46.0},
 		"plants": [["truemmer", 3, .8, 1.3], ["scherben", 2, .8, 1.2]], "plant_n": 24,
 		"decals": [["sandwehe", 5, .8, 1.5], ["bodenriss", 1.2, .7, 1.1], ["zeichen_1", .2, .8, 1], ["zeichen_2", .2, .8, 1], ["zeichen_3", .2, .8, 1], ["zeichen_4", .2, .8, 1]], "decal_n": 40,
 		"pathdecals": [["bodenriss", 1, .7, 1.1], ["sandwehe", 1, .7, 1.2]],
@@ -77,13 +79,18 @@ const STYLE := {
 		"ring_hi": "mauer_4m", "ring_lo": "bruestung_4m", "ring_s": [1, 1, 1], "closure": "torplatte", "closure_s": "torschwelle", "door_post": "pfeiler", "stone": "saeule_bruch", "stone_s": .8,
 		"portal": "sonnentor", "portal_s": .62, "seal": "bodensonne",
 		"front": ["haus_klein", "haus_breit", "haus_hoch", "haus_kuppel", "marktstand"],
-		"roles": {"pyramidenspitze": "ueberhang", "haus_klein": "ueberhang", "haus_breit": "ueberhang", "haus_hoch": "ueberhang", "haus_kuppel": "ueberhang", "obelisk": "ueberhang", "saeule": "ueberhang", "schakalstatue": "ueberhang",
+		"roles": {"pyramidenspitze": "ueberhang", "haus_klein": "ueberhang", "haus_breit": "ueberhang", "haus_hoch": "ueberhang", "haus_kuppel": "ueberhang", "obelisk": "ueberhang", "saeule": "ueberhang", "schakalstatue": "ueberhang", "palme_1": "ueberhang", "palme_2": "ueberhang",
 			"sonnentor": "ueberhang", "mauer_4m": "ueberhang", "pfeiler": "ueberhang"},
 		"path_ch": 1, "rim_ch": 0, "patches": [[0, 14, 160, 420, .9]]},
 }
 const CH := 144.0                 # the golden city: half the width of a cleft (3 m; its bank is the ledge round the boss place)
 const VOID_IN := 136.0            # its ground ends this far inside the north, west and east edge of the map
 const VOID_OUT := 624.0           # and goes on this far outside it: the other bank of the crack in the desert
+const OPEN_WAY := 165.0           # golden city: from the middle of a way to an opening of the ground
+# its windows in the floor: one walks on glass over the depth (piece, weight, half its width and half its depth)
+const PANES := [["bodenfenster_rund", 3.0, 149.0, 149.0], ["bodenfenster_lang", 2.0, 101.0, 197.0], ["bodenfenster_lang", 2.0, 197.0, 101.0], ["bodenfenster_stern", 1.5, 101.0, 101.0]]
+const PANE_GAP := 560.0           # units of a way between two of them
+const OPEN_MAX := 34              # and how many cells of 4 x 4 m of a zone may be open
 
 var key := ""
 var seed_value := 1
@@ -112,6 +119,9 @@ var sc := 0
 var hubs: Array = []
 var doors: Array = []
 var voids: Array = []             # [x0, y0, x1, y1]: no ground there, the depth of the golden city lies open
+var panes: Array = []             # the same under the windows of its floor: one walks over them
+var foot := PackedByteArray()     # its cells of the way of the horde (Nav.block): 1 where no foot stands; empty in other worlds
+var laid: Array = []              # windows and mosaics of its floor as boxes, clutter keeps off them
 
 func _rand() -> float:
 	rng = (rng * 48271) % 2147483647
@@ -163,6 +173,9 @@ func _size(name: String) -> Array:
 	return info[name]["size"] if info.has(name) else [0.0, 0.0, 0.0]
 
 func _solid_r(name: String) -> float:
+	var own: Dictionary = st.get("solid_r", {})      # a palm blocks with its planter, not with its crown
+	if own.has(name):
+		return float(own[name])
 	return float(info[name].get("solid", 0.0)) if info.has(name) else 0.0
 
 func _circle(x: float, y: float, r: float, h: float) -> void:
@@ -194,10 +207,14 @@ func _spot_ok(x: float, y: float, r: float, path: bool = true) -> bool:
 		if U.pdist(x, y, c[0], c[1]) < c[2] + r:
 			return false
 	if not voids.is_empty():                        # the depth of the golden city
-		var vm := maxf(r, 60.0) + 20.0
+		var vm := clampf(r, 60.0, 150.0) + 20.0     # a place of the run may stand near the edge
 		for v in voids:
 			if x > v[0] - vm and x < v[2] + vm and y > v[1] - vm and y < v[3] + vm:
 				return false
+	var pm := maxf(r, 40.0)
+	for v in laid:
+		if x > v[0] - pm and x < v[2] + pm and y > v[1] - pm and y < v[3] + pm:
+			return false
 	if path and pdist(x, y) < PATH * 0.5 + r + 24.0:
 		return false
 	return true
@@ -207,6 +224,102 @@ static func near_wall(x: float, y: float, d: float) -> bool:
 	var fx := fposmod(x, Z)
 	var fy := fposmod(y, Z)
 	return minf(fx, Z - fx) < d or minf(fy, Z - fy) < d
+
+## The cells of the way of the horde (Nav: 64 units, a foot of 24) that a box [x0, y0, x1, y1] or a circle [x, y, r] closes.
+func _foot_cells(e: Array) -> PackedInt32Array:
+	var n := int(ceilf(SIZE / Nav.CELL))
+	var round := e.size() == 3
+	var x0: float = e[0] - e[2] if round else e[0]
+	var y0: float = e[1] - e[2] if round else e[1]
+	var x1: float = e[0] + e[2] if round else e[2]
+	var y1: float = e[1] + e[2] if round else e[3]
+	var out := PackedInt32Array()
+	for cy in range(maxi(0, int((y0 - 24.0) / Nav.CELL)), mini(n - 1, int((y1 + 24.0) / Nav.CELL)) + 1):
+		for cx in range(maxi(0, int((x0 - 24.0) / Nav.CELL)), mini(n - 1, int((x1 + 24.0) / Nav.CELL)) + 1):
+			var px := (cx + 0.5) * Nav.CELL
+			var py := (cy + 0.5) * Nav.CELL
+			var d: float = U.pdist(px, py, e[0], e[1]) - e[2] if round else U.pdist(px, py, clampf(px, x0, x1), clampf(py, y0, y1))
+			if d < 24.0:
+				out.append(cy * n + cx)
+	return out
+
+## Between openings, clefts and houses the golden city has narrow walks: whatever is set there must leave them open. True
+## (and the shapes are entered) if the free cells round them still join within a few steps.
+func _keeps_ways(shapes: Array) -> bool:
+	if st["wall"] != "chasm":
+		return true
+	var n := int(ceilf(SIZE / Nav.CELL))
+	if foot.is_empty():
+		foot.resize(n * n)
+		for b in boxes:
+			for k in _foot_cells([b[0], b[1], b[2], b[3]]):
+				foot[k] = 1
+		for c in circles:
+			for k in _foot_cells([c[0], c[1], c[2]]):
+				foot[k] = 1
+	var new := {}
+	for e in shapes:
+		for k in _foot_cells(e):
+			if foot[k] == 0:
+				new[k] = true
+	if new.is_empty():
+		return true
+	var edge := {}                                  # the free cells beside them
+	var lo := Vector2i(n, n)
+	var hi := Vector2i(0, 0)
+	for k in new:
+		var c := Vector2i(int(k) % n, int(k) / n)
+		lo = lo.min(c)
+		hi = hi.max(c)
+		for d in [1, -1, n, -n]:
+			var j: int = k + d
+			if j >= 0 and j < n * n and foot[j] == 0 and not new.has(j):
+				edge[j] = true
+	lo -= Vector2i(5, 5)
+	hi += Vector2i(5, 5)
+	if not edge.is_empty():
+		var q: Array = [edge.keys()[0]]
+		var seen := {q[0]: true}
+		var i := 0
+		while i < q.size():
+			var k: int = q[i]
+			i += 1
+			for d in [1, -1, n, -n]:
+				var j: int = k + d
+				if j < 0 or j >= n * n or seen.has(j) or foot[j] == 1 or new.has(j):
+					continue
+				var cx := j % n
+				var cy := j / n
+				if cx < lo.x or cx > hi.x or cy < lo.y or cy > hi.y:
+					continue
+				seen[j] = true
+				q.append(j)
+		for j in edge:
+			if not seen.has(j):
+				return false
+	for k in new:
+		foot[k] = 1
+	return true
+
+## Ground nobody reaches from the start (a corner behind the ring of an arena) is closed, so no enemy comes in there.
+func _close_pockets(sx: float, sy: float) -> void:
+	var n := int(ceilf(SIZE / Nav.CELL))
+	var q: Array = [int(sy / Nav.CELL) * n + int(sx / Nav.CELL)]
+	var seen := {q[0]: true}
+	var i := 0
+	while i < q.size():
+		var k: int = q[i]
+		i += 1
+		for d in [1, -1, n, -n]:
+			var j: int = k + d
+			if j >= 0 and j < n * n and foot[j] == 0 and not seen.has(j):
+				seen[j] = true
+				q.append(j)
+	for k in n * n:
+		var x := (k % n + 0.5) * Nav.CELL
+		var y := (k / n + 0.5) * Nav.CELL
+		if foot[k] == 0 and not seen.has(k) and not _in_block(x, y, 40.0):
+			boxes.append([x - 32.0, y - 32.0, x + 32.0, y + 32.0, 60.0, 1])
 
 func _solid_ok(x: float, y: float, r: float) -> bool:
 	for e in solids:
@@ -389,16 +502,16 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 	# ---- events, the way down and the places of the run: clearings off the paths
 	_places(bz, sz0)
 	if st["wall"] == "chasm":
-		_landmark()
-		for z in 9:
-			if z != bz:
-				_court(z)
+		_floor_works(bz)
+		_deep_city()
 		_desert_rim()
 	# ---- clutter, lights along the paths, floor tiles
 	_lamps()
 	for z in 9:
 		if z != bz:
 			_scatter(z)
+	if st["wall"] == "chasm":
+		_close_pockets(stx, sty)
 	_tiles()
 	return _stage(base, Vector2(stx, sty))
 
@@ -475,7 +588,6 @@ func _chasm(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) 
 		if vert:
 			_bank(true, line - CH, b0, b1, 90.0, true)      # the ground west of the depth: its face looks east
 			_bank(true, line + CH, b0, b1, 270.0, true)
-			_deep(line, b0, b1)
 			if r[1] >= SIZE - RIM:
 				_bank(false, end, line - CH, line + CH, 180.0, false)
 		else:
@@ -521,23 +633,30 @@ func _bank(vert: bool, edge: float, a: float, b: float, turn: float, face: bool,
 		var py := p if vert else edge
 		_add("klippe" if rock else "stadtwand_%d" % (1 + (i + int(edge / 96.0)) % 2), px, py, turn, w, 0.0, 1.0, 1.0)
 		if _rand() < (0.55 if rock else (0.3 if turn == 0.0 else 0.0)):
-			_add("sandfall", px - inx * 24.0, py - iny * 24.0, turn, _range(0.6, 1.1), 0.0, 1.0, 1.0)
+			_add("sandfall", px - inx * 24.0, py - iny * 24.0, turn, _range(0.45, 0.8), 0.0, 1.0, 1.0)
 			if not rock:
 				_add("sandwehe", px + inx * 70.0, py + iny * 70.0, _range(0.0, 360.0), _range(1.2, 1.6), -0.5)
 
-## The city in the depth under a cleft that runs north-south (the camera looks along it and far down): groups of houses
-## on rock, their roofs 9 to 18 m under the floor.
-func _deep(line: float, a: float, b: float) -> void:
-	var p := a + _range(150.0, 600.0)
-	while p < b - 100.0:
-		_deep_at(line + _range(-90.0, 90.0), p)
-		p += _range(800.0, 1200.0)
-
-func _deep_at(x: float, y: float) -> void:
-	var nm := "tiefe_stadt_%d" % (1 + int(floorf(_rand() * 3.0)))
-	var sz := _range(0.9, 1.3)
-	var top := _range(9.0, 18.0) * U.UNITS_PER_M
-	_add(nm, x, y, floorf(_rand() * 4.0) * 90.0, 1.0, top + float(_size(nm)[2]) * sz, 1.0, sz)
+## The city in the depth: quarters of 18 m that join to one city, their streets 14 to 18.5 m under the floor, wherever
+## an opening shows them. The camera looks north and down, so a quarter is seen some metres north of its opening.
+func _deep_city() -> void:
+	var q := 18.0 * U.UNITS_PER_M
+	var n := int(ceilf((SIZE + 2.0 * VOID_OUT) / q))
+	var open := voids + panes
+	for j in n + 1:
+		for i in n:
+			var x := -VOID_OUT + (i + 0.5) * q
+			var y := -VOID_OUT + (j - 0.5) * q
+			var seen := false
+			for v in open:
+				if x + q * 0.5 > v[0] - 90.0 and x - q * 0.5 < v[2] + 90.0 and y + q * 0.5 > v[1] - 660.0 and y - q * 0.5 < v[3] - 60.0:
+					seen = true
+					break
+			if not seen:
+				continue
+			var kind := 1 + (i * 3 + j * 5 + int(floorf(_rand() * 2.0))) % 6
+			var down: float = [14.0, 16.0, 18.5][int(floorf(_rand() * 3.0))]
+			_add("tiefe_stadt_%d" % kind, x, y, floorf(_rand() * 4.0) * 90.0 if kind < 3 else 0.0, 1.0, down * U.UNITS_PER_M)
 
 ## The rim of the golden city: in the north, west and east the crack of the desert lies open (the ground ends VOID_IN
 ## inside the map, the other bank stands VOID_OUT outside it, cliffs with falling sand, the city far below between
@@ -553,9 +672,6 @@ func _chasm_rim(vert: bool, line: float) -> void:
 		for q in parts:
 			voids.append([q[0], lo, q[1], VOID_IN])
 			_bank(false, lo, q[0], q[1], 0.0, true, true)
-			var n := maxi(1, U.gm_round((q[1] - q[0]) / 1100.0))
-			for i in n:
-				_deep_at(q[0] + (i + _range(0.2, 0.8)) * (q[1] - q[0]) / n, _range(lo + 260.0, VOID_IN - 220.0))
 		for c in _cut(VOID_IN, SIZE - VOID_IN, [[Z - CH, Z + CH], [2.0 * Z - CH, 2.0 * Z + CH], [block[0] - 20.0, block[2] + 20.0] if block[1] <= RIM else [0.0, 0.0]]):
 			_bank(false, VOID_IN, c[0], c[1], 180.0, false)
 	elif vert:                                      # west and east
@@ -564,8 +680,6 @@ func _chasm_rim(vert: bool, line: float) -> void:
 		var x1 := VOID_IN if west else hi
 		voids.append([x0, lo, x1, south])
 		_bank(true, lo if west else hi, lo, south, 90.0 if west else 270.0, true, true)
-		for i in 7:
-			_deep_at(_range(x0 + 240.0, x1 - 240.0), VOID_IN + (i + _range(0.2, 0.8)) * (south - VOID_IN) / 7.0)
 		for c in _cut(VOID_IN, south, [[Z - CH, Z + CH], [2.0 * Z - CH, 2.0 * Z + CH]]):
 			_bank(true, VOID_IN if west else SIZE - VOID_IN, c[0], c[1], 270.0 if west else 90.0, false)
 		_bank(false, south, x0, x1, 180.0, false)
@@ -601,31 +715,234 @@ func _landmark() -> void:
 	_circle(h[0], h[1], 52.0, 400.0)
 	clear.append([h[0], h[1], 330.0])
 
-## A court of a zone that lies open to the depth: a hole of 8 to 12 m off the paths and clearings, slabs and railings
-## round it, the walls of the city under its north, west and east bank, the city below.
-func _court(z: int) -> void:
+## Where no way, clearing or place lies, the ground of a zone is gone (user 24.12.2026: more depth): openings of 8 to
+## 24 m on a grid of 4 m, half of them with a second part at an angle, never closer than two cells to each other or to the
+## clefts, so the ground between them stays a broad walk and every place can be reached. Slabs and railings round them,
+## the walls of the city under their north, west and east bank, now and then a block that floats in the depth.
+func _open_ground(z: int) -> void:
+	const G := 192.0
+	const N := 12
 	var x0 := (z % 3) * Z
 	var y0 := (z / 3) * Z
-	var made := 0
-	for t in 200:
-		if made >= 3 or (made >= 1 and _rand() < 0.03 * made):
+	var free: Array[bool] = []
+	free.resize(N * N)
+	free.fill(false)
+	for j in range(2, N - 2):
+		for i in range(2, N - 2):
+			var ok := true
+			for e in [[0.5, 0.5], [0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]:
+				var px: float = x0 + (i + e[0]) * G
+				var py: float = y0 + (j + e[1]) * G
+				if pdist(px, py) < OPEN_WAY or not _spot_ok(px, py, 30.0, false):
+					ok = false
+					break
+			free[j * N + i] = ok
+	var hole: Array[bool] = []
+	hole.resize(N * N)
+	hole.fill(false)
+	var cells := 0
+	while cells < OPEN_MAX:
+		var r := _open_rect(free, 6, 5, [])
+		if r.is_empty():
 			break
-		var hw := _range(190.0, 290.0)
-		var hh := _range(170.0, 250.0)
-		var m := CH + maxf(hw, hh) + 190.0
-		var cx := x0 + _range(m, Z - m)
-		var cy := y0 + _range(m, Z - m)
-		if not _spot_ok(cx, cy, maxf(hw, hh) + 70.0):
+		var got: Array = [r]
+		if _rand() < 0.7:                               # a second part at an angle
+			var s := _open_rect(free, 4, 4, r)
+			if not s.is_empty():
+				got.append(s)
+		for e in got:
+			cells += e[2] * e[3]
+			var a := [x0 + e[0] * G, y0 + e[1] * G, x0 + (e[0] + e[2]) * G, y0 + (e[1] + e[3]) * G]
+			voids.append(a)
+			boxes.append([a[0] - 26.0, a[1] - 26.0, a[2] + 26.0, a[3] + 26.0, 192.0, 0])
+			for j in range(e[1], e[1] + e[3]):
+				for i in range(e[0], e[0] + e[2]):
+					hole[j * N + i] = true
+			if e[2] >= 3 and e[3] >= 3 and _rand() < 0.7:
+				var big := _rand() < 0.4
+				_add("block_4m" if big else "block_2m", (a[0] + a[2]) * 0.5 + _range(-60.0, 60.0), (a[1] + a[3]) * 0.5 + _range(-40.0, 60.0),
+					_range(-25.0, 25.0), 1.0, _range(110.0, 260.0))
+				_add("schwebesteine", (a[0] + a[2]) * 0.5 + _range(-150.0, 150.0), (a[1] + a[3]) * 0.5 + _range(-90.0, 90.0), _range(0.0, 360.0), 1.0, _range(40.0, 160.0))
+		for j in N:
+			for i in N:
+				if not free[j * N + i]:
+					continue
+				for e in got:
+					if i >= e[0] - 2 and i < e[0] + e[2] + 2 and j >= e[1] - 2 and j < e[1] + e[3] + 2:
+						free[j * N + i] = false
+						break
+	# the banks along the outline: runs of cells with the hole on one side
+	for line in range(1, N):
+		for side in 2:                                  # 0: the hole lies after the line, 1: before it
+			for vert in [false, true]:
+				var from := -1
+				for k in range(N + 1):
+					var on := false
+					if k < N:
+						var h1: bool = hole[k * N + line] if vert else hole[line * N + k]
+						var h0: bool = hole[k * N + line - 1] if vert else hole[(line - 1) * N + k]
+						on = (h1 and not h0) if side == 0 else (h0 and not h1)
+					if on and from < 0:
+						from = k
+					elif not on and from >= 0:
+						var o: float = (y0 if vert else x0)
+						var edge: float = (x0 if vert else y0) + line * G
+						if vert:
+							_bank(true, edge, o + from * G, o + k * G, 90.0 if side == 0 else 270.0, true)
+						else:
+							_bank(false, edge, o + from * G, o + k * G, 0.0 if side == 0 else 180.0, side == 0)
+						from = -1
+
+## Is there room for a window or a mosaic with these half sides round (x, y)? Ways may run over it; clefts, openings,
+## bridges, the boss block, events, the way down, the places of the run and other such works keep their ground.
+func _work_ok(x: float, y: float, hx: float, hy: float, gap: float) -> bool:
+	var m := RIM + 60.0
+	if x - hx < m or y - hy < m or x + hx > SIZE - m or y + hy > SIZE - m or _in_block(x, y, maxf(hx, hy) + 40.0):
+		return false
+	for v in voids:
+		if x + hx > v[0] - 50.0 and x - hx < v[2] + 50.0 and y + hy > v[1] - 50.0 and y - hy < v[3] + 50.0:
+			return false
+	for v in laid:
+		if x + hx > v[0] - gap and x - hx < v[2] + gap and y + hy > v[1] - gap and y - hy < v[3] + gap:
+			return false
+	for d in doors:
+		if _box_dist(x, y, hx, hy, d[0], d[1]) < 230.0:
+			return false
+	for e in events:
+		if _box_dist(x, y, hx, hy, e["x"], e["y"]) < float(e["r"]) + 70.0:
+			return false
+	for e in sites:
+		if _box_dist(x, y, hx, hy, e[0], e[1]) < 190.0:
+			return false
+	if not portal.is_empty() and _box_dist(x, y, hx, hy, portal[0], portal[1]) < 200.0:
+		return false
+	return _box_dist(x, y, hx, hy, hubs[4][0], hubs[4][1]) > 300.0 if hubs[4] != null else true
+
+## Room for something that blocks feet: like a work, but a way clears it and the horde passes between it and an edge.
+func _green_ok(x: float, y: float, hx: float, hy: float) -> bool:
+	if not _work_ok(x, y, hx, hy, 60.0):
+		return false
+	for v in voids:
+		if x + hx > v[0] - 110.0 and x - hx < v[2] + 110.0 and y + hy > v[1] - 110.0 and y - hy < v[3] + 110.0:
+			return false
+	for e in [[-1.0, -1.0], [0.0, -1.0], [1.0, -1.0], [-1.0, 0.0], [1.0, 0.0], [-1.0, 1.0], [0.0, 1.0], [1.0, 1.0], [0.0, 0.0]]:
+		if pdist(x + e[0] * hx, y + e[1] * hy) < PATH * 0.5 + 24.0:
+			return false
+	return true
+
+func _block_piece(name: String, x: float, y: float, rot: float, hx: float, hy: float) -> void:
+	_add(name, x, y, rot)
+	boxes.append([x - hx, y - hy, x + hx, y + hy, 60.0, 1])
+
+static func _box_dist(x: float, y: float, hx: float, hy: float, px: float, py: float) -> float:
+	return U.pdist(px, py, clampf(px, x - hx, x + hx), clampf(py, y - hy, y + hy))
+
+func _lay_pane(e: Array, x: float, y: float) -> void:
+	_add(e[0], x, y, 90.0 if float(e[2]) > float(e[3]) else 0.0)
+	var a := [x - float(e[2]) + 4.0, y - float(e[3]) + 4.0, x + float(e[2]) - 4.0, y + float(e[3]) - 4.0]
+	panes.append(a)
+	laid.append(a)
+
+## The floor of the golden city (user 24.12.2026: more depth, less empty paving): windows of glass and golden bars on
+## the ways and on wide paving, one walks over them and sees the city below; round mosaics between them and one in the
+## middle of every wave circle.
+func _floor_works(bz: int) -> void:
+	for e in paths:
+		if e[5]:
 			continue
-		voids.append([cx - hw, cy - hh, cx + hw, cy + hh])
-		boxes.append([cx - hw - 26.0, cy - hh - 26.0, cx + hw + 26.0, cy + hh + 26.0, 192.0, 0])
-		clear.append([cx, cy, maxf(hw, hh) * 1.25 + 40.0])
-		_bank(false, cy - hh, cx - hw, cx + hw, 0.0, true)
-		_bank(false, cy + hh, cx - hw, cx + hw, 180.0, false)
-		_bank(true, cx - hw, cy - hh, cy + hh, 90.0, true)
-		_bank(true, cx + hw, cy - hh, cy + hh, 270.0, true)
-		_deep_at(cx + _range(-60.0, 60.0), cy + _range(-40.0, 80.0))
-		made += 1
+		var len := U.pdist(e[0], e[1], e[2], e[3])
+		var t := 0.0
+		while t <= len:
+			var k := t / maxf(1.0, len)
+			var x := roundf(lerpf(e[0], e[2], k) / 48.0) * 48.0
+			var y := roundf(lerpf(e[1], e[3], k) / 48.0) * 48.0
+			var w := _wpick(PANES)
+			if _work_ok(x, y, w[2], w[3], PANE_GAP - 200.0):
+				_lay_pane(w, x, y)
+			t += 96.0
+	for z in 9:
+		if z == bz:
+			continue
+		var x0 := (z % 3) * Z
+		var y0 := (z / 3) * Z
+		var pools := 0
+		for t in 200:                                   # water with a palm at each end
+			var x := x0 + _range(200.0, Z - 200.0)
+			var y := y0 + _range(200.0, Z - 200.0)
+			var turned := _rand() < 0.5
+			if pools == 2 or not _green_ok(x, y, 84.0 if turned else 230.0, 230.0 if turned else 84.0):
+				continue
+			var shapes: Array = [[x - 77.0, y - 134.0, x + 77.0, y + 134.0] if turned else [x - 134.0, y - 77.0, x + 134.0, y + 77.0]]
+			for k in [-1.0, 1.0]:
+				shapes.append([x + (0.0 if turned else k * 190.0), y + (k * 190.0 if turned else 0.0), 46.0])
+			if not _keeps_ways(shapes):
+				continue
+			pools += 1
+			_block_piece("wasserbecken", x, y, 90.0 if turned else 0.0, 77.0 if turned else 134.0, 134.0 if turned else 77.0)
+			for k in [-1.0, 1.0]:
+				var px: float = x + (0.0 if turned else k * 190.0)
+				var py: float = y + (k * 190.0 if turned else 0.0)
+				_add("palme_1" if _rand() < 0.5 else "palme_2", px, py, _range(0.0, 360.0), _range(0.9, 1.05))
+				_circle(px, py, 46.0, 60.0)
+			laid.append([x - 90.0, y - 240.0, x + 90.0, y + 240.0] if turned else [x - 240.0, y - 90.0, x + 240.0, y + 90.0])
+		for t in 26:                                    # windows on wide paving off the ways
+			var x := roundf((x0 + _range(150.0, Z - 150.0)) / 48.0) * 48.0
+			var y := roundf((y0 + _range(150.0, Z - 150.0)) / 48.0) * 48.0
+			var w := _wpick(PANES)
+			if _work_ok(x, y, w[2], w[3], 250.0):
+				_lay_pane(w, x, y)
+		for t in 40:                                    # mosaics where there is room between them
+			var x := roundf((x0 + _range(150.0, Z - 150.0)) / 48.0) * 48.0
+			var y := roundf((y0 + _range(150.0, Z - 150.0)) / 48.0) * 48.0
+			if _work_ok(x, y, 128.0, 128.0, 110.0):
+				_add("mosaik_sonne" if _rand() < 0.5 else "mosaik_nacht", x, y, floorf(_rand() * 4.0) * 90.0, 1.0, -0.4)
+				laid.append([x - 120.0, y - 120.0, x + 120.0, y + 120.0])
+		var beds := 0
+		for t in 60:                                    # and beds of green
+			var x := x0 + _range(200.0, Z - 200.0)
+			var y := y0 + _range(200.0, Z - 200.0)
+			var hx := 98.0 if _rand() < 0.5 else 30.0
+			var hy := 128.0 - hx
+			if beds < 3 and _green_ok(x, y, hx, hy) and _keeps_ways([[x - hx, y - hy, x + hx, y + hy]]):
+				beds += 1
+				_block_piece("pflanzbeet", x, y, 0.0 if hx > hy else 90.0, hx, hy)
+				laid.append([x - hx, y - hy, x + hx, y + hy])
+	for e in events:
+		if e["kind"] == "wave":
+			_add("mosaik_nacht", e["x"], e["y"], 0.0, 1.7, -0.4)
+
+## The largest free rectangle of cells [i, j, width, height] with some chance in it, at least 2 x 2; with by it shares
+## an edge of two cells or more with that one.
+func _open_rect(free: Array[bool], wide: int, high: int, by: Array) -> Array:
+	const N := 12
+	var best: Array = []
+	var score := -1.0
+	for h in range(2, high + 1):
+		for w in range(2, wide + 1):
+			for j in range(2, N - 1 - h):
+				for i in range(2, N - 1 - w):
+					if not by.is_empty():
+						if i < by[0] + by[2] and i + w > by[0] and j < by[1] + by[3] and j + h > by[1]:
+							continue
+						var ox := mini(i + w, by[0] + by[2]) - maxi(i, by[0])
+						var oy := mini(j + h, by[1] + by[3]) - maxi(j, by[1])
+						if not ((ox >= 2 and oy == 0) or (oy >= 2 and ox == 0)):
+							continue
+					var ok := true
+					for b in range(j, j + h):
+						for a in range(i, i + w):
+							if not free[b * N + a]:
+								ok = false
+								break
+						if not ok:
+							break
+					if not ok:
+						continue
+					var sc := w * h + _rand() * 7.0
+					if sc > score:
+						score = sc
+						best = [i, j, w, h]
+	return best
 
 ## The south rim: the desert goes on there, low dunes and fallen columns stand in its band (never over a cleft).
 func _desert_rim() -> void:
@@ -726,6 +1043,11 @@ func _piece(e: Array, x: float, y: float, solid: bool) -> bool:
 	var front: bool = st.has("front") and e[0] in st["front"]
 	if front:                                       # a house: door and windows to the south, where the camera looks from
 		rot = 0.0
+	if solid and st["wall"] == "chasm":
+		var hr := _solid_r(e[0]) * s
+		var hw := float(_size(e[0])[0]) * s * 0.46
+		if not _keeps_ways([[x - hw, y - hr, x + hw, y + hr] if front else [x, y, hr]]):
+			return false
 	if not _add(e[0], x, y, rot, s, 0.0):
 		return false
 	if solid:
@@ -783,6 +1105,8 @@ func _places(bz: int, sz: int) -> void:
 		if dist[z] > pd:
 			pd = dist[z]
 			pz = z
+	if st["wall"] == "chasm":
+		_landmark()
 	if pz >= 0:
 		var s := _site(pz, 140.0, 460.0, 220.0)
 		if not s.is_empty():
@@ -817,6 +1141,10 @@ func _places(bz: int, sz: int) -> void:
 				_wave_build(s[0], s[1])
 			taken[z] = true
 			break
+	if st["wall"] == "chasm":                       # the depth opens before the places of the run take the ground
+		for z in 9:
+			if z != bz:
+				_open_ground(z)
 	# places of the run: up to three per zone (also the start zone)
 	for z in 9:
 		if z == bz:
@@ -939,7 +1267,8 @@ func _lamps() -> void:
 			var off := PATH * 0.5 + 34.0
 			var lx: float = e[0] + ux * t - uy * off * side
 			var ly: float = e[1] + uy * t + ux * off * side
-			if _spot_ok(lx, ly, 20.0, false) and not near_wall(lx, ly, 120.0) and pdist(lx, ly) > PATH * 0.5 + 10.0:
+			if _spot_ok(lx, ly, 20.0, false) and not near_wall(lx, ly, 120.0) and pdist(lx, ly) > PATH * 0.5 + 10.0 \
+					and _keeps_ways([[lx, ly, maxf(12.0, _solid_r(st["lamp"]) * float(ls[0]))]]):
 				_add(st["lamp"], lx, ly, 0.0, ls[0], 0.0, ls[1], ls[2])
 				_circle(lx, ly, maxf(12.0, _solid_r(st["lamp"]) * float(ls[0])), 90.0)
 				solids.append([lx, ly, 40.0])
@@ -991,11 +1320,13 @@ func _scatter(z: int) -> void:
 		t += 1
 		var e := _wpick(st["solids"])
 		var r := maxf(24.0, _solid_r(e[0]) * float(e[3]))
+		if st.has("front") and e[0] in st["front"]:             # it stands as wide as it is
+			r = maxf(r, float(_size(e[0])[0]) * float(e[3]) * 0.46)
 		var px := x0 + _range(mg, Z - mg)
 		var py := y0 + _range(mg, Z - mg)
 		if _spot_ok(px, py, r + 20.0) and not near_wall(px, py, 140.0) and _solid_ok(px, py, r):
-			_piece(e, px, py, true)
-			i += 1
+			if _piece(e, px, py, true) or st["wall"] != "chasm":
+				i += 1
 	i = 0
 	t = 0
 	while i < int(st["plant_n"]) and t < int(st["plant_n"]) * 4:
@@ -1197,5 +1528,6 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		"bc": bc, "sc": sc, "closure": st["closure"], "closure_s": st["closure_s"], "fire": st["fire"]}
 	if not voids.is_empty():
 		d["gen"]["voids"] = voids
+		d["gen"]["panes"] = panes
 		d["gen"]["rim_ch"] = int(st.get("rim_ch", -1))
 	return d

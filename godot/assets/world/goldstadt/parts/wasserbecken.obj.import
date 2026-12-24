@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bcqs5sbt3w5wg"
+path="res://.godot/imported/wasserbecken.obj-53b50f8c443763059c6213380a8596af.mesh"
+
+[deps]
+
+files=["res://.godot/imported/wasserbecken.obj-53b50f8c443763059c6213380a8596af.mesh"]
+
+source_file="res://assets/world/goldstadt/parts/wasserbecken.obj"
+dest_files=["res://.godot/imported/wasserbecken.obj-53b50f8c443763059c6213380a8596af.mesh", "res://.godot/imported/wasserbecken.obj-53b50f8c443763059c6213380a8596af.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

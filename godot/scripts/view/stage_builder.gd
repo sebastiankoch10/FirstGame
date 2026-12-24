@@ -25,10 +25,10 @@ const LIGHTS := {
 	"licht_pflanze": [Color(0.47, 0.92, 0.75), 2.2, 3.4, 1.2, false],
 }
 # falling and rising sand of the golden city: texture folder -> [speed along the picture, glow]
-const SAND_FLOW := {"sandfall": [0.22, 0.0], "sandstrom": [-0.3, 0.12]}
+const SAND_FLOW := {"sandfall": [0.55, 0.0, 2.5], "sandstrom": [-0.4, 0.3, 4.33]}
 # Worlds whose glow maps mark single spots of a material (a window in a wall, a sign in stone): only what the map
 # marks glows, with this strength per texture folder ("": every other). The older worlds add their map to a full glow.
-const GLOW_SPOTS := {"goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "": 1.6}}
+const GLOW_SPOTS := {"goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6}}
 # and lights of a kind that differ in a world: the signs of the golden city shine turquoise on warm stone
 const WORLD_LIGHTS := {"goldstadt": {"licht_pflanze": [Color(0.25, 0.8, 1.0), 1.5, 3.8, 1.0, false]}}
 const SECTOR := 12.0              # metres: places of a part within one sector are drawn in one go
@@ -259,7 +259,7 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 		if SAND_FLOW.has(folder):                   # sand that falls or rises: its picture runs along it
 			var f := ShaderMaterial.new()
 			f.shader = SAND
-			f.set_shader_parameter("albedo_tex", m.albedo_texture)
+			f.set_shader_parameter("top", float(SAND_FLOW[folder][2]))
 			f.set_shader_parameter("speed", float(SAND_FLOW[folder][0]))
 			f.set_shader_parameter("glow", float(SAND_FLOW[folder][1]))
 			mesh.surface_set_material(s, f)
@@ -376,14 +376,15 @@ const GEN_RES := 512              # texels over a generated map (13.5 units each
 const GEN_EDGE := 20.0            # metres the ground and the water of a generated map reach past its edge
 const VOID_RES := 2048            # texels of the map of the depth over the whole ground (4.3 units each)
 
-## Where a generated map has no ground (the clefts, courts and the crack round the golden city, MapGen voids): white
+## Where a generated map has no ground (the clefts, openings and the crack round the golden city and what lies under the
+## windows of its floor, MapGen voids and panes): white
 ## over the boxes of the plan, over the whole plane of the ground.
 static func gen_void(G: Dictionary) -> ImageTexture:
 	var edge := GEN_EDGE * U.UNITS_PER_M
 	var k := float(VOID_RES) / (float(MapGen.SIZE) + 2.0 * edge)
 	var im := Image.create(VOID_RES, VOID_RES, false, Image.FORMAT_L8)
 	im.fill(Color.BLACK)
-	for v in G["voids"]:
+	for v in (G["voids"] as Array) + (G.get("panes", []) as Array):
 		var x0 := clampi(int(round((float(v[0]) + edge) * k)), 0, VOID_RES)
 		var y0 := clampi(int(round((float(v[1]) + edge) * k)), 0, VOID_RES)
 		var x1 := clampi(int(round((float(v[2]) + edge) * k)), 0, VOID_RES)

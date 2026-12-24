@@ -110,7 +110,7 @@ def boden_block():
 def boden_decke():
     """The painted ceiling one fights on inside the pyramid: deep blue plaster with rows of golden five pointed stars
     (as in old tombs), worn, a little cracked."""
-    base = mix(flat((26, 40, 84)), (40, 60, 116), fbm(5, 4, 51)) + grain(26, .5)[..., None]
+    base = mix(flat((50, 68, 116)), (72, 96, 146), fbm(5, 4, 51)) + grain(26, .5)[..., None]
     im = Image.new('L', (S, S), 0)
     d = ImageDraw.Draw(im)
     n = 16
@@ -323,6 +323,84 @@ def tiefe():
     save('tiefe', base, glow=glow)
 
 
+# ------------------------------------------------------------------ the city in the depth: its light is in the pictures
+WARM = (255, 176, 84)
+
+
+def haus_tief():
+    """Walls of the city below, 10.7 m a tile with the street at the foot: rows of pointed windows, many of them lit,
+    warm light of the street on the lowest three metres."""
+    rng = np.random.default_rng(301)
+    base = mix(flat((172, 136, 96)), (142, 110, 82), fbm(6, 3, 303)) + grain(38, .5)[..., None]
+    lit, dark = np.zeros((S, S), np.float32), np.zeros((S, S), np.float32)
+    nx, ny = 8, 5
+    w, h = S / nx, S / ny
+    for j in range(ny):
+        for i in range(nx):
+            if rng.random() < .14:
+                continue
+            cx, foot = (i + .5) * w, S - (j + .24) * h
+            hw, hh = 21, 74 if rng.random() < .7 else 52
+            top = foot - hh
+            inside = (np.abs(XX - cx) < hw) & (YY < foot) & ((YY > top + hw) | (np.hypot(XX - cx, YY - top - hw) < hw))
+            (lit if rng.random() < .62 else dark)[inside] = 1
+    halo = ndimage.gaussian_filter(lit, 16, mode='wrap')
+    street = smooth(.62, 1.0, YY / S) ** 1.6
+    base = mix(base, (44, 34, 40), dark * .8)
+    base = mix(base, (255, 214, 130), lit)
+    base = mix(base, (214, 140, 72), np.clip(halo * .5 + street * .35, 0, 1) * (1 - lit))
+    glow = np.array(WARM, np.float32) * np.clip(lit * 1.0 + halo * .32 * (1 - lit) + street * .3, 0, 1)[..., None]
+    save('haus_tief', base, glow=glow)
+
+
+def dach_tief():
+    """Flat roofs of the city below, seen from above: pale terraces with seams, here and there a lit lattice, a lamp."""
+    rng = np.random.default_rng(311)
+    base = mix(flat((184, 146, 98)), (150, 116, 84), fbm(5, 3, 313)) + grain(39, .5)[..., None]
+    seam = (np.minimum(XX % 171, 171 - XX % 171) < 2.4) | (np.minimum(YY % 171, 171 - YY % 171) < 2.4)
+    base = mix(base, (104, 80, 64), ndimage.gaussian_filter(seam.astype(np.float32), 1.2) * .6)
+    lit, lamp = np.zeros((S, S), np.float32), np.zeros((S, S), np.float32)
+    for _ in range(9):
+        cx, cy = rng.uniform(60, S - 60, 2)
+        if rng.random() < .5:
+            lit[(np.abs(XX - cx) < 34) & (np.abs(YY - cy) < 34)] = 1
+        else:
+            lamp += np.exp(-(((XX - cx) ** 2 + (YY - cy) ** 2) / (2 * 34 ** 2)))
+    lattice = ((XX + YY) % 22 < 4) | ((XX - YY) % 22 < 4)
+    lit = lit * np.where(lattice, .25, 1)
+    halo = ndimage.gaussian_filter(lit, 20, mode='wrap')
+    base = mix(base, (255, 206, 122), np.clip(lit + lamp * .5, 0, 1))
+    glow = np.array(WARM, np.float32) * np.clip(lit * .95 + halo * .4 + lamp * .55, 0, 1)[..., None]
+    save('dach_tief', base, glow=glow)
+
+
+def gasse_tief():
+    """Streets of the city below: dark paving and pools of warm light under the lamps, a bright point in each."""
+    rng = np.random.default_rng(321)
+    base = mix(flat((116, 88, 70)), (86, 68, 66), fbm(7, 3, 323)) + grain(40, .5)[..., None]
+    pool, point = np.zeros((S, S), np.float32), np.zeros((S, S), np.float32)
+    n = 4
+    for j in range(n):
+        for i in range(n):
+            cx, cy = (i + .5) * S / n + rng.uniform(-40, 40), (j + .5) * S / n + rng.uniform(-40, 40)
+            dx = np.minimum(np.abs(XX - cx), S - np.abs(XX - cx))
+            dy = np.minimum(np.abs(YY - cy), S - np.abs(YY - cy))
+            r2 = dx ** 2 + dy ** 2
+            pool += np.exp(-r2 / (2 * 78 ** 2)) * rng.uniform(.6, 1)
+            point += np.exp(-r2 / (2 * 11 ** 2))
+    base = mix(base, (232, 164, 88), np.clip(pool * .7, 0, 1))
+    glow = np.array(WARM, np.float32) * np.clip(pool * .55 + point, 0, 1)[..., None]
+    save('gasse_tief', base, glow=glow)
+
+
+def kanal_tief():
+    """Canals and basins of the city below: turquoise water that shines, calm streaks."""
+    streak = m.stretched(12, 5, 331, 2)
+    base = mix(flat((18, 96, 104)), (74, 206, 196), smooth(.35, .8, streak))
+    glow = np.array(TURQUOISE, np.float32) * (.3 + .5 * smooth(.4, .85, streak))[..., None]
+    save('kanal_tief', base, glow=glow)
+
+
 def decal_sand():
     """A drift of sand that lies on the paving: thick in the middle with wind ripples, thin and broken at its rim."""
     r = np.hypot((XX - S / 2) / (S * .46), (YY - S / 2) / (S * .40))
@@ -358,12 +436,166 @@ def decal_riss():
     save('decal_riss', base, alpha=np.clip(g * 1.25 + wide * .55, 0, 1) * 235)
 
 
+def decal_glas():
+    """The glass of the windows in the floor: nearly clear, a cool tint, slanting streaks of light, dust at its seams."""
+    t = (XX + YY) / S * 2                                            # slanting: whole repeats, so it tiles
+    streak = smooth(.62, .9, .5 + .5 * np.cos(t * math.tau + (fbm(3, 2, 401) - .5) * 1.6)) * (.5 + .5 * fbm(6, 3, 403))
+    dust = smooth(.5, .85, fbm(6, 4, 405))
+    base = mix(flat((120, 170, 178)), (226, 238, 224), streak)
+    base = mix(base, SAND, dust * .5)
+    save('decal_glas', base, alpha=np.clip(.05 + .15 * streak + .10 * dust, 0, 1) * 255)
+
+
+def mosaic(name, seed, colour):
+    """A round mosaic of small stones laid in rings; colour(ring 0 to 1, angle in turns) gives the picture. Stones are
+    missing here and there, its rim is broken and sand lies on it."""
+    rng = np.random.default_rng(seed)
+    dx, dy = XX - S / 2, YY - S / 2
+    rad, ang = np.hypot(dx, dy), (np.arctan2(dy, dx) / math.tau) % 1.0
+    R, step = S * .485, 15.5
+    ring = np.floor(rad / step).astype(np.int32)
+    count = np.maximum(6, np.round(math.tau * (ring + .5) * step / (step * 1.12))).astype(np.int32)
+    turn = (ang * count + (ring % 2) * .5) % count
+    cell = np.floor(turn).astype(np.int32)
+    fr, fa = rad / step - ring, turn - cell
+    arc = (ring + .5) * step * math.tau / count
+    seam = np.minimum(np.minimum(fr, 1 - fr) * step, np.minimum(fa, 1 - fa) * arc)
+    sid = ring * 512 + cell
+    noise = rng.random(int(sid.max()) + 1)[sid]
+    base = colour((ring + .5) * step / R, ((cell + .5 - (ring % 2) * .5) / count) % 1.0) * (.82 + .32 * noise)[..., None]
+    base = base + grain(41, .5)[..., None]
+    base = base * relief(smooth(0, 4, seam) * 2.2, .5)[..., None]
+    base = mix(base, (92, 70, 48), (1 - smooth(.8, 2.4, seam)) * .85)
+    base = mix(base, mix(flat(SAND_DARK), SAND, fbm(14, 2, seed + 1)), smooth(.56, .78, fbm(5, 4, seed + 2)) * .75)
+    gone = (rng.random(int(sid.max()) + 1)[sid] < .03 + .5 * smooth(.86, 1.0, rad / R))
+    alpha = np.where((rad < R) & ~gone, 1.0, 0.0)
+    alpha = ndimage.gaussian_filter(alpha.astype(np.float32), .9)
+    save(name, base, alpha=alpha * 245)
+
+
+LAPIS, NIGHT, CREAM, RUST, TEAL, INLAY = (52, 74, 128), (34, 44, 84), (222, 200, 156), (150, 74, 52), (66, 142, 138), (208, 164, 70)
+
+
+def decal_mosaik_sonne():
+    """The sun: a golden disc, long and short rays on lapis, a wave of teal, a rust red border."""
+    def colour(r, a):
+        c = flat(LAPIS)
+        wave = np.abs((a * 16) % 1 - .5) * 2                         # 16 rays
+        long = np.where((np.floor(a * 16) % 2) == 0, 1.0, .72)
+        c[(r < .30 + .40 * long * wave) & (r > .24)] = INLAY
+        c[r < .24] = CREAM
+        c[r < .20] = INLAY
+        c[r < .08] = RUST
+        c[(r > .74) & (r < .78)] = CREAM
+        c[(r >= .78) & (r < .90)] = TEAL
+        c[(r >= .78) & (r < .78 + .12 * (.5 + .5 * np.sin(a * math.tau * 28)))] = NIGHT
+        c[r >= .90] = RUST
+        c[(r > .93) & (r < .96)] = CREAM
+        return c
+    mosaic('decal_mosaik_sonne', 411, colour)
+
+
+def decal_mosaik_nacht():
+    """The night: an eye in the middle, stars on dark blue, the phases of the moon in the border."""
+    def colour(r, a):
+        x, y = r * np.cos(a * math.tau), r * np.sin(a * math.tau)
+        c = flat(NIGHT)
+        eye = np.abs(y) < .24 * (1 - (x / .5) ** 2)
+        c[(np.abs(y) < .30 * (1 - (x / .56) ** 2))] = INLAY
+        c[eye] = CREAM
+        c[np.hypot(x, y) < .17] = TEAL
+        c[np.hypot(x, y) < .08] = NIGHT
+        for k in range(10):                                          # stars between the eye and the border
+            t = (k + .5) / 10 * math.tau
+            q = np.hypot(x - .60 * math.cos(t), y - .60 * math.sin(t))
+            w = np.arctan2(y - .60 * math.sin(t), x - .60 * math.cos(t))
+            c[q < .05 + .035 * np.cos(w * 5)] = INLAY
+        c[(r > .74) & (r < .77)] = INLAY
+        c[(r >= .77) & (r < .93)] = LAPIS
+        for k in range(12):
+            t = k / 12 * math.tau
+            q = np.hypot(x - .85 * math.cos(t), y - .85 * math.sin(t))
+            q2 = np.hypot(x - (.85 + .05 * math.cos(k * 1.05)) * math.cos(t), y - (.85 + .05 * math.cos(k * 1.05)) * math.sin(t))
+            c[(q < .06) & ((q2 > .055) | (k % 6 == 0))] = CREAM
+        c[r >= .93] = INLAY
+        return c
+    mosaic('decal_mosaik_nacht', 421, colour)
+
+
+def wasser_becken():
+    """The water of the basins on the squares: deep teal, light that plays on it in a soft net, calm."""
+    rng = np.random.default_rng(451)
+    pts = m.relax(rng.random((46, 2)).astype(np.float32) * S, 1)
+    _, d1, d2 = m.voronoi(pts, warp=70, seed=451)
+    net = (1 - smooth(2, 26, d2 - d1)) * (.35 + .65 * fbm(5, 3, 453))
+    base = mix(flat((16, 74, 84)), (34, 122, 122), fbm(4, 3, 455))
+    base = mix(base, (150, 226, 210), net * .55)
+    glow = np.array(TURQUOISE, np.float32) * (.10 + .45 * net)[..., None]
+    save('wasser_becken', base, glow=glow)
+
+
+def seerose():
+    """Leaf of a water lily seen from above: round, a notch, veins, a paler rim."""
+    dx, dy = (XX - S / 2) / (S * .47), (YY - S / 2) / (S * .47)
+    r, a = np.hypot(dx, dy), np.arctan2(dy, dx)
+    vein = np.abs(((a / math.tau * 14) % 1) - .5) * 2
+    base = mix(flat((52, 92, 56)), (112, 142, 74), smooth(.2, 1.0, r) * .7 + .3 * fbm(6, 3, 461))
+    base = mix(base, (156, 172, 104), smooth(.9, 1.0, vein) * .6 * smooth(.05, .3, r))
+    alpha = np.where((r < .97 + .03 * np.sin(a * 9)) & ~((np.abs(a) < .16) & (r > .08)), 255.0, 0.0)
+    save('seerose', base, alpha=ndimage.gaussian_filter(alpha.astype(np.float32), 1.0))
+
+
+def palmblatt():
+    """One frond of a palm along u: the rib in the middle, narrow leaves to both sides that point to its tip."""
+    k = 2
+    im = Image.new('L', (S * k, S * k), 0)
+    lv = Image.new('L', (S * k, S * k), 0)
+    d, dl = ImageDraw.Draw(im), ImageDraw.Draw(lv)
+    rng = np.random.default_rng(431)
+    n = 30
+    for i in range(n):
+        for side in (-1, 1):
+            t = (i + .5 + rng.uniform(-.2, .2)) / n
+            x0, y0 = (.03 + .93 * t) * S * k, S * k / 2
+            long = (.47 * math.sin(math.pi * min(1, .16 + .84 * t)) ** .6 + .05) * S * k * rng.uniform(.86, 1.0)
+            a = math.radians(62 - 34 * t + rng.uniform(-5, 5))
+            x1, y1 = x0 + math.cos(a) * long, y0 + side * math.sin(a) * long
+            x1 = min(x1, S * k - 6)
+            w = 15 * k * (1 - .35 * t)
+            nx, ny = -math.sin(a) * side, math.cos(a)
+            mx, my = x0 + (x1 - x0) * .4, y0 + (y1 - y0) * .4
+            pts = [(x0 - nx * w * .35, y0 - ny * w * .35), (mx - nx * w, my - ny * w), (x1, y1), (mx + nx * w, my + ny * w), (x0 + nx * w * .35, y0 + ny * w * .35)]
+            d.polygon(pts, fill=255)
+            dl.polygon(pts, fill=int(rng.uniform(70, 235)))
+            dl.line([(x0, y0), (x1, y1)], fill=255, width=2 * k)
+    d.line([(0, S * k / 2), (S * k * .985, S * k / 2)], fill=255, width=13 * k)
+    dl.line([(0, S * k / 2), (S * k * .985, S * k / 2)], fill=250, width=8 * k)
+    a = np.asarray(im.resize((S, S), Image.LANCZOS), np.float32)
+    v = np.asarray(lv.resize((S, S), Image.LANCZOS), np.float32) / 255
+    base = mix(flat((54, 76, 44)), (142, 156, 78), v) + grain(43, .5)[..., None]
+    base = mix(base, (176, 148, 84), smooth(.82, 1.0, XX / S) * .5)
+    save('palmblatt', base, alpha=a)
+
+
+def palmrinde():
+    """The trunk of a palm: rings of old leaf stubs, brown, lighter at their edges."""
+    n = 14
+    t = YY / S * n + (np.abs(((XX / S * 10) % 1) - .5) - .25) * .9 + (fbm(8, 2, 441) - .5) * .5
+    fr = t - np.floor(t)
+    base = mix(flat((86, 62, 40)), (164, 126, 80), smooth(.05, .9, fr) * .8 + fbm(20, 2, 443) * .2)
+    base = base * relief(fr * 6, .6)[..., None] + grain(44, .6)[..., None]
+    save('palmrinde', base)
+
+
 JOBS = {
+    'decal_glas': decal_glas, 'decal_mosaik_sonne': decal_mosaik_sonne, 'decal_mosaik_nacht': decal_mosaik_nacht,
+    'wasser_becken': wasser_becken, 'seerose': seerose, 'palmblatt': palmblatt, 'palmrinde': palmrinde,
     'decal_sand': decal_sand, 'decal_riss': decal_riss, 'decal_zeichen': decal_zeichen,
     'boden_sand': boden_sand, 'boden_pflaster': boden_pflaster, 'boden_block': boden_block, 'boden_decke': boden_decke,
     'sandstein_mauer': sandstein_mauer, 'sandstein_quader': sandstein_quader, 'sandstein_fels': sandstein_fels,
     'gold': gold, 'putz': putz, 'dach': dach, 'bronze': bronze, 'zeichen': zeichen, 'fenster': fenster,
     'sandfall': sandfall, 'sandstrom': sandstrom, 'tiefe': tiefe,
+    'haus_tief': haus_tief, 'dach_tief': dach_tief, 'gasse_tief': gasse_tief, 'kanal_tief': kanal_tief,
     'holz_dunkel': lambda: m.wood('holz_dunkel', (58, 40, 26), (104, 76, 48), 245),
     'tuch_rot': lambda: m.cloth('tuch_rot', (112, 40, 34), (166, 70, 52), 251),
     'tuch_blau': lambda: m.cloth('tuch_blau', (38, 46, 92), (66, 78, 136), 253),

@@ -33,10 +33,13 @@ WALL, QUADER, ROCK, GOLD, PLASTER, ROOF, BRONZE = 'sandstein_mauer', 'sandstein_
 SIGN, WINDOW, WOOD, RED, BLUE, CLAY, SAND = 'zeichen', 'fenster', 'holz_dunkel', 'tuch_rot', 'tuch_blau', 'keramik', 'boden_sand'
 PAVE, SLAB, STARS, FALL, STREAM, DEEP = 'boden_pflaster', 'boden_block', 'boden_decke', 'sandfall', 'sandstrom', 'tiefe'
 DRIFT, CRACK, SIGN_FLOOR = 'decal_sand', 'decal_riss', 'decal_zeichen'
-GLOW = {SIGN, WINDOW, STREAM, DEEP, SIGN_FLOOR}
-CUT = {FALL, STREAM, DRIFT, CRACK, SIGN_FLOOR}
+FAR_WALL, FAR_ROOF, FAR_STREET, FAR_WATER = 'haus_tief', 'dach_tief', 'gasse_tief', 'kanal_tief'     # the city in the depth
+GLASS, MOSAIC_SUN, MOSAIC_NIGHT, FROND, TRUNK = 'decal_glas', 'decal_mosaik_sonne', 'decal_mosaik_nacht', 'palmblatt', 'palmrinde'
+POOL, LILY = 'wasser_becken', 'seerose'
+GLOW = {SIGN, WINDOW, STREAM, DEEP, SIGN_FLOOR, FAR_WALL, FAR_ROOF, FAR_STREET, FAR_WATER, POOL}
+CUT = {FALL, STREAM, DRIFT, CRACK, SIGN_FLOOR, GLASS, MOSAIC_SUN, MOSAIC_NIGHT, FROND, LILY}
 ALL = [WALL, QUADER, ROCK, GOLD, PLASTER, ROOF, BRONZE, SIGN, WINDOW, WOOD, RED, BLUE, CLAY, SAND, PAVE, SLAB, STARS, FALL, STREAM, DEEP, DRIFT, CRACK,
-       SIGN_FLOOR]
+       SIGN_FLOOR, FAR_WALL, FAR_ROOF, FAR_STREET, FAR_WATER, GLASS, MOSAIC_SUN, MOSAIC_NIGHT, FROND, TRUNK, POOL, LILY]
 RNG = Random(241224)
 
 
@@ -145,21 +148,25 @@ def blocks():
 
 
 def cliffs():
-    """What carries the squares of the city: walls of masonry and rock that fall into the depth, in pieces of 8 m."""
+    """What carries the squares of the city: a slab of masonry with lit windows whose underside is broken off, so the
+    squares hang over the city in the depth and one looks on under them. In pieces of 8 m."""
     for k, seed in ((1, 31), (2, 32)):
         start()
         rng = Random(seed)
-        span('Stadtmauer', -4, 0, -7.5, 4, 1.2, -.02, WALL)
-        span('Mauerfuss', -4, -.25, -8.2, 4, 1.4, -7.5, QUADER)
-        for i in range(6):
-            x = -4 + i * 1.6 + rng.uniform(-.2, .2)
-            h = rng.uniform(16, 24)
-            box('Felsplatte', (x, rng.uniform(.5, 1.5), -8 - h / 2), (rng.uniform(1.8, 2.6), rng.uniform(1.6, 2.6), h), ROCK,
-                rot=(rng.uniform(-6, 6), rng.uniform(-4, 4), rng.uniform(-10, 10)))
-        for x in (-2.4, .4, 2.6)[:2 + k % 2]:
-            window(x, -.03, -rng.uniform(3.0, 5.6), .9, 1.3, 's')
+        span('Stadtmauer', -4, 0, -2.9, 4, 1.2, -.02, WALL)
+        span('Mauerband', -4, -.12, -.62, 4, 1.25, -.4, GOLD)
+        span('Mauerfuss', -4, -.2, -3.25, 4, 1.4, -2.9, QUADER)
+        x = -4.0
+        while x < 3.9:                                    # broken stone that hangs under it
+            w = min(4 - x, rng.uniform(.7, 1.7))
+            d = rng.uniform(.7, 2.9)
+            taper('Abbruch', x + w / 2, .55, -3.2 - d, -3.2, w * rng.uniform(.05, .3), rng.uniform(.08, .3), w / 2, rng.uniform(.6, .85), ROCK,
+                  dx=rng.uniform(-.15, .15))
+            x += w
+        for wx in ((-2.9, -.4, 2.4) if k == 1 else (-1.8, 1.3)):
+            window(wx + rng.uniform(-.2, .2), -.03, -2.45, .8, 1.35, 's')
         finish(f'stadtwand_{k}', ground=False, block=False, limit=1200,
-               note='Wand unter einem Platz der Stadt: Mauer bis -8 m mit Fenstern, darunter Fels bis etwa -30 m; 8 m breit, Schauseite -Y.')
+               note='Rand unter einem Platz der Stadt: 3 m Mauer mit Fenstern und Goldband, darunter abgebrochener Stein bis -6 m; 8 m breit, Schauseite -Y. Darunter sieht man die Stadt in der Tiefe.')
     start()
     rng = Random(41)
     for i in range(6):
@@ -432,26 +439,134 @@ def pyramid():
            note='Spitze der umgedrehten Pyramide: steile goldene Spitze, hängt von 1,2 m bis 7 m über einem Platz, oben 3,8 m breit; von oben blickt man in ein Sternenfeld mit goldenem Rand. Rolle ueberhang.')
 
 
+def dome(x, y, z, r, h, mat, n=14, rings=4, tip=True):
+    """A smooth dome of rings on z, h high, with a small golden point."""
+    v, f = [], []
+    for j in range(rings):
+        a = j / rings * math.pi / 2
+        v += [(x + r * math.cos(a) * math.cos(k * math.tau / n), y + r * math.cos(a) * math.sin(k * math.tau / n), z + h * math.sin(a)) for k in range(n)]
+    v.append((x, y, z + h))
+    for j in range(rings - 1):
+        f += [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for k in range(n)]
+    f += [((rings - 1) * n + k, (rings - 1) * n + (k + 1) % n, rings * n) for k in range(n)]
+    ob = mesh('Kuppel', v, f, mat)
+    if tip:
+        cyl('Kuppelspitze', x, y, z + h - .05, z + h + r * .6, r * .1, GOLD, r1=0, n=5)
+    return ob
+
+
+def far_house(x0, y0, x1, y1, h, rng, z=0.0, steps=None):
+    """A house of the city below: one to three stepped terraces, golden edges, sometimes a dome."""
+    steps = steps or rng.choice((1, 2, 2, 3))
+    for i in range(steps):
+        z1 = z + h * (i + 1) / steps
+        span('Haus', x0, y0, z + h * i / steps, x1, y1, z1, FAR_WALL)
+        span('Hausdach', x0 - .12, y0 - .12, z1, x1 + .12, y1 + .12, z1 + .14, GOLD)
+        span('Terrasse', x0 + .18, y0 + .18, z1 + .1, x1 - .18, y1 - .18, z1 + .18, FAR_ROOF)
+        w, d = x1 - x0, y1 - y0
+        if i == steps - 1:
+            if rng.random() < .3 and min(w, d) > 1.8:
+                r = min(w, d) * .4
+                dome((x0 + x1) / 2, (y0 + y1) / 2, z1 + .14, r, r * .95, GOLD)
+            elif rng.random() < .4:
+                box('Dachaufbau', ((x0 + x1) / 2 + rng.uniform(-.2, .2) * w, (y0 + y1) / 2 + .2 * d, z1 + .6), (w * .3, d * .3, 1.0), FAR_WALL)
+        side = rng.randrange(4)
+        cut = rng.uniform(.28, .42)
+        x0, x1 = (x0 + w * cut, x1) if side == 0 else ((x0, x1 - w * cut) if side == 1 else (x0 + w * .12, x1 - w * .12))
+        y0, y1 = (y0 + d * cut, y1) if side == 2 else ((y0, y1 - d * cut) if side == 3 else (y0 + d * .12, y1 - d * .12))
+
+
 def deep_city():
-    """The city again, far below: clusters of roofs, domes and lit windows on rock, low in detail; they stand 14 to 30 m
-    under the floor and the haze of the depth lies over them."""
-    for k, seed in ((1, 81), (2, 82), (3, 83)):
+    """The city again, far below: quarters of 18 x 18 m on rock that join to one city, with streets, terraces, domes,
+    canals and temples. z = 0 is the street, the houses rise 3 to 9 m; the light (windows, lamps, water) is in the
+    pictures, so the quarters cost no lamp. The map sets them 13 to 20 m under the floor, the haze lies over them."""
+    H = 9.3                                               # half a quarter, a little over so neighbours close
+    def ground(rng, water=None):
+        taper('Fels', 0, 0, -14, -.4, H - 1.5, H - 1.5, H, H, ROCK, dx=rng.uniform(-.4, .4))
+        span('Gasse', -H, -H, -.4, H, H, 0, FAR_STREET)
+
+    def lots(rng, xs, ys, free=(), low=3.0, high=8.0):
+        for i in range(len(xs) - 1):
+            for j in range(len(ys) - 1):
+                if (i, j) in free:
+                    continue
+                far_house(xs[i] + .7, ys[j] + .7, xs[i + 1] - .7, ys[j + 1] - .7, rng.uniform(low, high), rng)
+
+    # 1 and 2: dense quarters
+    for k, seed in ((1, 81), (2, 82)):
         start()
         rng = Random(seed)
-        span('Fels', -9, -9, -8, 9, 9, 0, ROCK)
-        for i in range(9):
-            wx, wy, h = rng.uniform(2.6, 5.5), rng.uniform(2.6, 5.0), rng.uniform(2.5, 7.5)
-            x, y = rng.uniform(-6.5, 6.5), rng.uniform(-6.5, 6.5)
-            span('Haus', x - wx / 2, y - wy / 2, 0, x + wx / 2, y + wy / 2, h, PLASTER)
-            span('Hausdach', x - wx / 2 + .2, y - wy / 2 + .2, h, x + wx / 2 - .2, y + wy / 2 - .2, h + .05, ROOF)
-            span('Dachrand', x - wx / 2, y - wy / 2, h, x + wx / 2, y - wy / 2 + .2, h + .35, GOLD)
-            window(x - wx * .2, y - wy / 2 - .03, h * .45, .8, 1.2, 's')
-            window(x + wx / 2 + .03, y, h * .5, .8, 1.2, 'e')
-            if rng.random() < .35:
-                ob = blob('Kuppel', (x, y, h), min(wx, wy) * .38, GOLD, 1, (1, 1, .8))
-                for v in ob.data.vertices:
-                    v.co.z = max(h, v.co.z)
-        finish(f'tiefe_stadt_{k}', block=False, limit=1500, note='Häusergruppe der Stadt in der Tiefe auf einem Fels, 18 x 18 m; die Ausgestaltung setzt sie 14 bis 30 m unter den Boden.')
+        ground(rng)
+        xs = (-9.0, -4.4, .2, 4.2, 9.0) if k == 1 else (-9.0, -3.0, 2.6, 9.0)
+        lots(rng, xs, (-9.0, -3.6, 1.8, 9.0) if k == 1 else (-9.0, -5.0, -.2, 4.4, 9.0), free=((1, 1),) if k == 1 else ((1, 2), (2, 0)))
+        cyl('Brunnen', (xs[1] + xs[2]) / 2, -.9 if k == 1 else 2.1, 0, .5, 1.1, GOLD, n=12)
+        disc('Brunnenwasser', (xs[1] + xs[2]) / 2, -.9 if k == 1 else 2.1, .52, .85, FAR_WATER, 12)
+        finish(f'tiefe_stadt_{k}', block=False, ground=False, limit=2600, note='Viertel der Stadt in der Tiefe, 18 x 18 m: Gassen, Terrassenhäuser, ein Brunnen; Straße auf z = 0.')
+    # 3: a canal with bridges
+    start()
+    rng = Random(83)
+    ground(rng)
+    span('Kanal', -H, -1.7, .02, H, 1.7, .06, FAR_WATER)
+    for y in (-1.95, 1.95):
+        span('Kai', -H, y - .25, 0, H, y + .25, .45, GOLD)
+    for x in (-5.4, 4.6):
+        span('Steg', x - .9, -2.4, .5, x + .9, 2.4, .8, FAR_ROOF)
+        for sx in (-1, 1):
+            span('Steggeländer', x + sx * .9 - .1, -2.4, .8, x + sx * .9 + .1, 2.4, 1.2, GOLD)
+    lots(rng, (-9.0, -4.0, 1.0, 5.2, 9.0), (-9.0, -2.4), low=3.0, high=5.5)
+    lots(rng, (-9.0, -5.0, .4, 9.0), (2.4, 9.0), low=4.0, high=8.5)
+    finish('tiefe_stadt_3', block=False, ground=False, limit=2600, note='Viertel der Stadt in der Tiefe: ein leuchtender Kanal mit zwei Stegen zwischen Terrassenhäusern.')
+    # 4: a stepped temple with a golden top
+    start()
+    rng = Random(84)
+    ground(rng)
+    a, z = 7.2, 0.0
+    for i in range(5):
+        h = 1.7
+        taper('Tempelstufe', 0, 0, z, z + h, a, a, a - .35, a - .35, FAR_WALL if i % 2 == 0 else QUADER)
+        span('Tempelkante', -a + .3, -a + .3, z + h, a - .3, a - .3, z + h + .16, GOLD)
+        span('Tempelterrasse', -a + .6, -a + .6, z + h + .1, a - .6, a - .6, z + h + .2, FAR_ROOF)
+        z += h + .16
+        a -= 1.35
+    taper('Tempelspitze', 0, 0, z, z + 2.4, .75, .75, .02, .02, GOLD)
+    for i in range(11):
+        span('Tempeltreppe', -1.1, -7.6 + i * .52, i * .72, 1.1, -7.6 + i * .52 + 1.4, i * .72 + .72, FAR_ROOF)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl('Eckturm', sx * 8.2, sy * 8.2, 0, 3.4, .75, FAR_WALL, n=8)
+            dome(sx * 8.2, sy * 8.2, 3.4, .85, .9, GOLD, n=8, rings=3)
+    finish('tiefe_stadt_4', block=False, ground=False, limit=2600, note='Viertel der Stadt in der Tiefe: ein Stufentempel mit goldener Spitze und vier Ecktürmen.')
+    # 5: a hall with a great dome and four slender towers over a square of water
+    start()
+    rng = Random(85)
+    ground(rng)
+    span('Becken', -7.8, -8.6, .02, 7.8, -4.2, .08, FAR_WATER)
+    for x0, y0, x1, y1 in ((-8.0, -8.8, 8.0, -8.5), (-8.0, -4.3, 8.0, -4.0), (-8.0, -8.5, -7.7, -4.3), (7.7, -8.5, 8.0, -4.3)):
+        span('Beckenrand', x0, y0, 0, x1, y1, .4, GOLD)
+    span('Halle', -6.2, -2.4, 0, 6.2, 7.6, 4.2, FAR_WALL)
+    span('Hallenkante', -6.4, -2.6, 4.2, 6.4, 7.8, 4.45, GOLD)
+    span('Hallendach', -6.0, -2.2, 4.4, 6.0, 7.4, 4.5, FAR_ROOF)
+    cyl('Tambour', 0, 2.6, 4.45, 5.7, 3.9, FAR_WALL, n=18)
+    dome(0, 2.6, 5.7, 3.9, 3.5, GOLD, n=18, rings=5)
+    for sx in (-1, 1):
+        for y in (-1.6, 7.0):
+            cyl('Turm', sx * 7.6, y, 0, 8.4, .6, FAR_WALL, r1=.45, n=8)
+            dome(sx * 7.6, y, 8.4, .62, .9, GOLD, n=8, rings=3)
+    finish('tiefe_stadt_5', block=False, ground=False, limit=2600, note='Viertel der Stadt in der Tiefe: Kuppelhalle mit vier Türmen vor einem leuchtenden Becken.')
+    # 6: a market square with an obelisk
+    start()
+    rng = Random(86)
+    ground(rng)
+    lots(rng, (-9.0, -4.6, .2, 4.6, 9.0), (3.8, 9.0), low=4.5, high=8.5)
+    lots(rng, (-9.0, -4.8), (-9.0, -4.0, .4, 3.8), low=3.0, high=6.0)
+    lots(rng, (4.8, 9.0), (-9.0, -4.4, 3.8), low=3.0, high=6.5)
+    span('Sockel', -1.3, -1.9, 0, 1.3, .7, .7, GOLD)
+    taper('Obelisk', 0, -.6, .7, 6.6, .55, .55, .34, .34, QUADER)
+    taper('Obeliskspitze', 0, -.6, 6.6, 7.5, .34, .34, .02, .02, GOLD)
+    for x, y, mat in ((-2.9, -6.6, RED), (.2, -7.2, BLUE), (3.0, -6.4, RED), (-3.0, 1.9, BLUE), (2.9, 1.9, RED)):
+        taper('Marktdach', x, y, 1.5, 2.0, 1.15, 1.0, .5, .45, mat)
+        cyl('Marktstange', x, y, 0, 1.6, .08, BRONZE, n=4)
+    finish('tiefe_stadt_6', block=False, ground=False, limit=2600, note='Viertel der Stadt in der Tiefe: Marktplatz mit Obelisk und Zelten zwischen Häusern.')
     start()
     plane = mesh('Tiefe', [(-70, -70, 0), (70, -70, 0), (70, 70, 0), (-70, 70, 0)], [(0, 1, 2, 3)], DEEP)
     uv = plane.data.uv_layers.active.data
@@ -704,7 +819,198 @@ def rim_rocks():
         finish(f'felswand_{k}', limit=800, note='Fels am Rand der Wüste, 8 m breit (entlang X), 4 bis 8 m hoch, Sand am Fuß; Schauseite -Y.')
 
 
-JOBS = [('bloecke', blocks), ('klippen', cliffs), ('bruecken', bridges), ('haeuser', houses), ('saeulen', columns), ('statuen', statues),
+# ------------------------------------------------------------------ what fills a square: windows in the floor, water, green
+def flat_ring(name, r0, r1, z0, z1, mat, n=32, y=0.0):
+    """A ring that lies in the floor from z0 to z1 (its top and both sides)."""
+    v = []
+    for k in range(n):
+        c, sn = math.cos(k * math.tau / n), math.sin(k * math.tau / n)
+        v += [(c * r0, y + sn * r0, z1), (c * r1, y + sn * r1, z1), (c * r0, y + sn * r0, z0), (c * r1, y + sn * r1, z0)]
+    f = []
+    for k in range(n):
+        a, b = k * 4, (k + 1) % n * 4
+        f += [(a, a + 1, b + 1, b), (a + 2, a, b, b + 2), (a + 1, a + 3, b + 3, b + 1)]
+    return mesh(name, v, f, mat)
+
+
+def bar(x0, y0, x1, y1, w, mat=GOLD, z0=-.16, z1=.03):
+    """A bar of a lattice in the floor between two points."""
+    l = math.hypot(x1 - x0, y1 - y0) or 1.0
+    nx, ny = -(y1 - y0) / l * w / 2, (x1 - x0) / l * w / 2
+    v = [(x0 - nx, y0 - ny, z) for z in (z0, z1)] + [(x1 - nx, y1 - ny, z) for z in (z0, z1)] + [(x1 + nx, y1 + ny, z) for z in (z0, z1)] + [(x0 + nx, y0 + ny, z) for z in (z0, z1)]
+    return mesh('Gitterstab', v, [(1, 3, 5, 7), (0, 1, 7, 6), (2, 4, 5, 3), (0, 2, 3, 1), (6, 7, 5, 4)], mat)
+
+
+def border(a, b, w=.07):
+    """A line of gold let into the outer edge of a window's frame: it reads as a frame, not as a patch of paving."""
+    for x0, y0, x1, y1 in ((-a, -b, a, -b + w), (-a, b - w, a, b), (-a, -b + w, -a + w, b - w), (a - w, -b + w, a, b - w)):
+        span('Goldlinie', x0, y0, -.05, x1, y1, .042, GOLD)
+
+
+def glass(a, b):
+    """The pane one walks on, a hand under the bars; one repeat of its picture on 4 m."""
+    return card('Glas', [(-a, -b, -.02), (a, -b, -.02), (a, b, -.02), (-a, b, -.02)], GLASS, ((0, 0), (a / 2, 0), (a / 2, b / 2), (0, b / 2)))
+
+
+def floor_windows():
+    """Windows in the floor (user 24.12.2026: more depth): one walks on glass between golden bars and sees the city
+    below. The map cuts the ground under them (MapGen panes); their frame covers the edge of the cut."""
+    # round, 6 m: a sun of bars in a stone square
+    start()
+    n, R, A = 32, 2.72, 3.1
+    v, f = [], []
+    for k in range(n):                                    # the corners of the square between the circle and its sides
+        a = k * math.tau / n
+        c, sn = math.cos(a), math.sin(a)
+        q = A / max(abs(c), abs(sn))
+        v += [(c * R, sn * R, .03), (c * q, sn * q, .03), (c * R, sn * R, -.5)]
+    for k in range(n):
+        a, b = k * 3, (k + 1) % n * 3
+        f += [(a, a + 1, b + 1, b), (a + 2, a, b, b + 2)]
+    mesh('Fensterrahmen', v, f, SLAB)
+    border(A, A)
+    flat_ring('Goldring', R - .2, R + .04, -.3, .05, GOLD)
+    flat_ring('Goldring', 1.28, 1.44, -.18, .035, GOLD, 24)
+    flat_ring('Sonnenscheibe', .34, .56, -.18, .035, GOLD, 16)
+    for k in range(8):
+        a = k * math.tau / 8
+        r0, r1 = .5 if k % 2 == 0 else 1.4, R - .1
+        bar(math.cos(a) * r0, math.sin(a) * r0, math.cos(a) * r1, math.sin(a) * r1, .09)
+    for k in range(8):                                    # pointed arches between the rays
+        a, b, c = k * math.tau / 8, (k + 1) * math.tau / 8, (k + .5) * math.tau / 8
+        for q in (a, b):
+            bar(math.cos(q) * 1.9, math.sin(q) * 1.9, math.cos(c) * (R - .25), math.sin(c) * (R - .25), .06)
+    glass(R, R)
+    finish('bodenfenster_rund', ground=False, block=False, limit=2200, note='Rundes Fenster im Boden, 6,2 x 6,2 m: begehbares Glas zwischen goldenen Strahlen, Rahmen aus Stein; die Karte schneidet den Boden darunter aus.')
+    # long, 4 x 8 m: panes of a metre and a row of diamonds
+    start()
+    for x0, y0, x1, y1 in ((-2.1, -4.1, 2.1, -3.72), (-2.1, 3.72, 2.1, 4.1), (-2.1, -3.72, -1.72, 3.72), (1.72, -3.72, 2.1, 3.72)):
+        span('Fensterrahmen', x0, y0, -.5, x1, y1, .03, SLAB)
+    for x0, y0, x1, y1 in ((-1.74, -3.74, 1.74, -3.6), (-1.74, 3.6, 1.74, 3.74), (-1.74, -3.6, -1.6, 3.6), (1.6, -3.6, 1.74, 3.6)):
+        span('Goldrand', x0, y0, -.3, x1, y1, .045, GOLD)
+    border(2.1, 4.1)
+    for i in range(1, 4):
+        bar(-1.6, -3.6 + i * 1.8, 1.6, -3.6 + i * 1.8, .1)
+    for i in range(4):
+        y0 = -3.6 + i * 1.8
+        for p, q in (((-1.6, y0 + .9), (0, y0)), ((0, y0), (1.6, y0 + .9)), ((1.6, y0 + .9), (0, y0 + 1.8)), ((0, y0 + 1.8), (-1.6, y0 + .9))):
+            bar(*p, *q, .07)
+        flat_ring('Knauf', .04, .2, -.14, .035, GOLD, 10, y0 + .9)
+    glass(1.74, 3.74)
+    finish('bodenfenster_lang', ground=False, block=False, limit=2200, note='Langes Fenster im Boden, 4,2 x 8,2 m (entlang Y): begehbares Glas zwischen goldenen Rauten.')
+    # square, 4 x 4 m: a star of eight points
+    start()
+    for x0, y0, x1, y1 in ((-2.1, -2.1, 2.1, -1.72), (-2.1, 1.72, 2.1, 2.1), (-2.1, -1.72, -1.72, 1.72), (1.72, -1.72, 2.1, 1.72)):
+        span('Fensterrahmen', x0, y0, -.5, x1, y1, .03, SLAB)
+    for x0, y0, x1, y1 in ((-1.74, -1.74, 1.74, -1.6), (-1.74, 1.6, 1.74, 1.74), (-1.74, -1.6, -1.6, 1.6), (1.6, -1.6, 1.74, 1.6)):
+        span('Goldrand', x0, y0, -.3, x1, y1, .045, GOLD)
+    border(2.1, 2.1)
+    for turn in (0, 45):
+        pts = [(1.24 * math.cos(math.radians(turn + 45 + 90 * k)), 1.24 * math.sin(math.radians(turn + 45 + 90 * k))) for k in range(4)]
+        for k in range(4):
+            bar(*pts[k], *pts[(k + 1) % 4], .08)
+    for k in range(8):
+        a = math.radians(45 * k)
+        q = 1.62 / max(abs(math.cos(a)), abs(math.sin(a)))
+        bar(math.cos(a) * 1.24, math.sin(a) * 1.24, math.cos(a) * q, math.sin(a) * q, .07)
+    flat_ring('Mitte', .34, .5, -.16, .035, GOLD, 16)
+    glass(1.74, 1.74)
+    finish('bodenfenster_stern', ground=False, block=False, limit=2200, note='Quadratisches Fenster im Boden, 4,2 x 4,2 m: begehbares Glas, ein goldener Stern mit acht Spitzen.')
+    for name, mat, r in (('mosaik_sonne', MOSAIC_SUN, 2.6), ('mosaik_nacht', MOSAIC_NIGHT, 2.6)):
+        start()
+        card('Mosaik', [(-r, -r, .015), (r, -r, .015), (r, r, .015), (-r, r, .015)], mat)
+        finish(name, ground=False, block=False, note='Rundes Mosaik im Pflaster, 5,2 m, abgetreten, flach.')
+
+
+def frond(x, y, z, turn, length, wide, rise, droop, rng):
+    """One leaf of a palm: a strip of four pieces that rises a little and bends down, a shallow V across."""
+    c, sn = math.cos(turn), math.sin(turn)
+    v, uv, f = [], [], []
+    n = 5
+    for i in range(n + 1):
+        t = i / n
+        r = length * (t - .10 * t * t)
+        h = rise * math.sin(t * math.pi * .55) - droop * t ** 2.2
+        w = wide / 2
+        for side, dz in ((-1, -.16), (0, .02), (1, -.16)):
+            v.append((x + c * r - sn * side * w, y + sn * r + c * side * w, z + h + dz * wide * (1 if side else 0)))
+            uv.append((t, .5 + side * .5))
+    for i in range(n):
+        a = i * 3
+        f += [(a, a + 3, a + 4, a + 1), (a + 1, a + 4, a + 5, a + 2)]
+    ob = mesh('Palmwedel', v, f, FROND)
+    lay = ob.data.uv_layers.active.data
+    for loop in ob.data.loops:
+        lay[loop.index].uv = uv[loop.vertex_index]
+    return ob
+
+
+def palm(x, y, z, h, seed, leaves=10, size=2.3):
+    """A date palm: a trunk that leans a little, a crown of fronds in two rows, dates below them."""
+    rng = Random(seed)
+    lean, turn = rng.uniform(.25, .6), rng.uniform(0, math.tau)
+    px, py, pz = x, y, z
+    for i in range(5):
+        t = (i + 1) / 5
+        nx, ny, nz = x + math.cos(turn) * lean * t * t, y + math.sin(turn) * lean * t * t, z + h * t
+        rod('Palmstamm', (px, py, pz), (nx, ny, nz + .04), .2 - .02 * i, TRUNK, 8, r1=.18 - .02 * i)
+        px, py, pz = nx, ny, nz
+    for k in range(leaves):
+        a = k * math.tau / leaves + rng.uniform(-.15, .15)
+        low = k % 2 == 1
+        frond(px, py, pz, a, size * rng.uniform(.9, 1.08), size * .46, .75 if not low else .35, .9 if not low else 1.25, rng)
+    for k in range(4):
+        a = k * math.tau / 4 + .4
+        blob('Datteln', (px + math.cos(a) * .26, py + math.sin(a) * .26, pz - .32), .16, CLAY, 1, (1, 1, 1.6))
+
+
+def shrub(x, y, z, s, seed):
+    rng = Random(seed)
+    for k in range(7):
+        frond(x, y, z, k * math.tau / 7 + rng.uniform(-.2, .2), s * rng.uniform(.8, 1.1), s * .44, s * .55, s * .45, rng)
+
+
+def green():
+    """Water and green on the squares: a basin with a fountain, palms in stone planters, a bed of shrubs."""
+    start()
+    A, B = 2.8, 1.6
+    for x0, y0, x1, y1 in ((-A, -B, A, -B + .34), (-A, B - .34, A, B), (-A, -B + .34, -A + .34, B - .34), (A - .34, -B + .34, A, B - .34)):
+        span('Beckenrand', x0, y0, 0, x1, y1, .5, QUADER, wear=.02)
+    for x0, y0, x1, y1 in ((-A - .05, -B - .05, A + .05, -B + .12), (-A - .05, B - .12, A + .05, B + .05), (-A - .05, -B + .12, -A + .12, B - .12), (A - .12, -B + .12, A + .05, B - .12)):
+        span('Beckenkante', x0, y0, .5, x1, y1, .57, GOLD)
+    card('Wasser', [(-A + .3, -B + .3, .36), (A - .3, -B + .3, .36), (A - .3, B - .3, .36), (-A + .3, B - .3, .36)], POOL, ((0, 0), (1.0, 0), (1.0, .55), (0, .55)))
+    cyl('Brunnenschaft', 0, 0, .2, 1.05, .2, QUADER, r1=.14, n=8)
+    cyl('Brunnenschale', 0, 0, 1.05, 1.28, .22, GOLD, r1=.62, n=14)
+    disc('Schalenwasser', 0, 0, 1.24, .54, POOL, 14)
+    rng = Random(91)
+    for k in range(7):
+        x, y = rng.choice((-1, 1)) * rng.uniform(.9, 2.2), rng.uniform(-1.0, 1.0)
+        r, t = rng.uniform(.24, .4), rng.uniform(0, math.tau)
+        c, sn = math.cos(t) * r * 1.414, math.sin(t) * r * 1.414
+        card('Seerose', [(x - c, y - sn, .375 + k * .002), (x + sn, y - c, .375 + k * .002), (x + c, y + sn, .375 + k * .002), (x - sn, y + c, .375 + k * .002)], LILY)
+        if k % 3 == 0:
+            blob('Lotus', (x, y, .43), .1, RED, 1, (1, 1, .8))
+    light('licht_pflanze', (0, 0, 1.0))
+    finish('wasserbecken', limit=1500, note='Wasserbecken mit goldener Schale und Seerosen, 5,6 x 3,2 m, 1,3 m hoch; das Wasser leuchtet türkis.')
+    for k, (h, seed, size) in enumerate(((3.9, 92, 2.4), (3.1, 93, 2.1))):
+        start()
+        cyl('Kuebel', 0, 0, 0, .62, .82, QUADER, r1=.95, n=8)
+        flat_ring('Kuebelrand', .74, .98, .5, .68, GOLD, 8)
+        disc('Erde', 0, 0, .58, .8, SAND, 8)
+        palm(0, 0, .5, h, seed, size=size)
+        shrub(.35, -.25, .55, .75, seed + 10)
+        finish(f'palme_{k + 1}', limit=2500, note=f'Dattelpalme in einem Steinkübel, {h + 1.2:.1f} m hoch, Krone {2 * size:.1f} m breit (Rolle ueberhang).')
+    start()
+    for x0, y0, x1, y1 in ((-2, -.6, 2, -.38), (-2, .38, 2, .6), (-2, -.38, -1.78, .38), (1.78, -.38, 2, .38)):
+        span('Beet', x0, y0, 0, x1, y1, .52, WALL, wear=.02)
+    span('Beetkante', -2.04, -.64, .46, 2.04, -.52, .54, GOLD)
+    card('Erde', [(-1.8, -.4, .44), (1.8, -.4, .44), (1.8, .4, .44), (-1.8, .4, .44)], SAND)
+    for i in range(5):
+        shrub(-1.45 + i * .72, Random(i).uniform(-.08, .08), .42, .85 + .2 * (i % 2), 95 + i)
+    finish('pflanzbeet', limit=2000, note='Steinbeet mit niedrigen Palmbüschen, 4 x 1,2 m, 1,1 m hoch.')
+
+
+JOBS = [('platz', floor_windows), ('gruen', green), ('bloecke', blocks), ('klippen', cliffs), ('bruecken', bridges), ('haeuser', houses), ('saeulen', columns), ('statuen', statues),
         ('dinge', things), ('sand', sand), ('pyramide', pyramid), ('tiefe', deep_city), ('innen', inside), ('kanten', edges), ('strasse', street), ('fundorte', sites), ('rand', rim_rocks)]
 
 

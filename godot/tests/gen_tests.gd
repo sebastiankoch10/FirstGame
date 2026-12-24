@@ -10,8 +10,9 @@ var T                              # the runner (run_tests.gd)
 
 func run_all(runner) -> void:
 	T = runner
-	for w in ["wald", "tempel", "schrein", "nebelgrat"]:
+	for w in ["wald", "tempel", "schrein", "nebelgrat", "goldstadt"]:
 		test_map(w)
+	test_golden_city()
 	test_same_seed()
 	test_places()
 	test_arena()
@@ -97,6 +98,81 @@ func test_map(world: String) -> void:
 		if not _reached(seen, g["ox"], g["oy"]):
 			lost.append("gate")
 	T.check("gen %s: every event, place, gate and the way down can be reached from the start %s" % [world, lost], lost.is_empty() and not c.gates.is_empty())
+
+## The golden city: openings in the ground of every zone and windows one walks over; nobody comes to stand over the
+## depth or on ground the horde cannot leave, and the horde round her finds its way past openings, basins and houses.
+func test_golden_city() -> void:
+	for sd in [1, 4, 6]:
+		var s := _gen("goldstadt", sd)
+		var G: Dictionary = s.map.data["gen"]
+		var N: Nav = s.nav
+		var over := 0
+		for v in G["voids"]:
+			for k in 24:
+				var x: float = lerpf(v[0], v[2], (k % 6 + 0.5) / 6.0)
+				var y: float = lerpf(v[1], v[3], (k / 6 + 0.5) / 4.0)
+				if s.map.play.has_point(Vector2(x, y)) and s.map.spawn_ok(x, y):
+					over += 1
+		var shut := 0
+		for v in G["panes"]:
+			var x: float = (v[0] + v[2]) * 0.5
+			var y: float = (v[1] + v[3]) * 0.5
+			for d in [Vector2.ZERO, Vector2(v[0] - x, 0), Vector2(v[2] - x, 0), Vector2(0, v[1] - y), Vector2(0, v[3] - y)]:
+				if s.map.blocked(x + d.x, y + d.y, 20.0):
+					shut += 1
+		T.check("gen goldstadt %d: %d openings nobody stands over, %d windows one walks across" % [sd, G["voids"].size(), G["panes"].size()],
+			over == 0 and shut == 0 and G["voids"].size() >= 30 and G["panes"].size() >= 10)
+		# every free cell of the way of the horde joins the start
+		var seen := PackedByteArray()
+		seen.resize(N.block.size())
+		var q: Array[int] = [int(s.map.start.y / Nav.CELL) * N.cols + int(s.map.start.x / Nav.CELL)]
+		seen[q[0]] = 1
+		var i := 0
+		while i < q.size():
+			var k := q[i]
+			i += 1
+			for d in [1, -1, N.cols, -N.cols]:
+				var j: int = k + d
+				if j >= 0 and j < seen.size() and seen[j] == 0 and N.block[j] == 0:
+					seen[j] = 1
+					q.append(j)
+		var lost := 0
+		var b: Array = G["block"]
+		for k in seen.size():
+			var x := (k % N.cols + 0.5) * Nav.CELL
+			var y := (k / N.cols + 0.5) * Nav.CELL
+			if N.block[k] == 0 and seen[k] == 0 and s.map.play.has_point(Vector2(x, y)) and not (x > b[0] - 40.0 and x < b[2] + 40.0 and y > b[1] - 40.0 and y < b[3] + 40.0):
+				lost += 1
+		T.check("gen goldstadt %d: no ground is cut off (%d cells)" % [sd, lost], lost == 0)
+	# forty enemies round her in the middle of the map: all but a few stand by her after 30 s
+	var s := _gen("goldstadt", 4)
+	var hub: Array = s.map.data["gen"]["paths"][s.map.data["gen"]["paths"].size() - 1]
+	s.test_invulnerable = true
+	s.hero.x = hub[2]
+	s.hero.y = hub[3]
+	var hx: float = s.hero.x
+	var hy: float = s.hero.y
+	T.run(s, 30)
+	var H: Horde = s.horde
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var put := 0
+	for t in 3000:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(300.0, 700.0)
+		if put < 40 and s.map.spawn_ok(hx + cos(a) * r, hy + sin(a) * r):
+			H.hp[H.spawn(s, hx + cos(a) * r, hy + sin(a) * r)] = 1.0e9
+			put += 1
+	for k in 1800:
+		s.hero.x = hx
+		s.hero.y = hy
+		s.progress.choice = []
+		s.step({})
+	var by := 0
+	for n in H.count:
+		if U.pdist(H.x[n], H.y[n], hx, hy) < 330.0:
+			by += 1
+	T.check("gen goldstadt: the horde finds its way round the openings (%d of %d by her)" % [by, H.count], H.count > 20 and by >= H.count * 0.85)
 
 func test_same_seed() -> void:
 	var a := _gen("wald", 7)

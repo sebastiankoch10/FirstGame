@@ -5,7 +5,8 @@ extends RefCounted
 ## experience, its main elements (the reactions of each pair; the particles of the horde fall in all seven alike since
 ## K71), the main bosses of minute 10, 20 and 30 (boss_order: every boss is the end boss of exactly one level) and the
 ## world it runs in. Act 1 is one way: Verzauberter Wald, Tempel, Versunkener Tempel; act 2 opens with the Burg
-## Nebelgrat; the other levels are the forest with their own factors until their own worlds exist (user 30.11.2026).
+## Nebelgrat, level 6 is the golden city of the desert (user 24.12.2026; level 5 will be the desert of glass); the other
+## levels are the forest with their own factors until their own worlds exist (user 30.11.2026).
 ## The boss "storm_warden" of the template is the dragon Aschenfluegel ("dragon" here).
 
 const DEFAULT := 2                # the Versunkener Tempel, the level of packages 1 to 4 (tests, a start without campaign=)
@@ -15,16 +16,16 @@ const LEVELS := [
 	{"hp": 1.80, "dmg": 1.30, "xp": 1.6, "elements": [["ice", 55], ["dark", 45]], "bosses": ["behemoth", "silk", "hydra"], "world": "schrein"},
 	{"hp": 2.40, "dmg": 1.50, "xp": 2.0, "elements": [["earth", 55], ["ice", 45]], "bosses": ["dragon", "silk", "glass"], "world": "nebelgrat"},
 	{"hp": 3.20, "dmg": 1.70, "xp": 2.4, "elements": [["earth", 55], ["fire", 45]], "bosses": ["behemoth", "glass", "grave"], "world": "wald"},
-	{"hp": 4.20, "dmg": 1.95, "xp": 2.9, "elements": [["fire", 50], ["wind", 50]], "bosses": ["twins", "grave", "ash"], "world": "wald"},
+	{"hp": 4.20, "dmg": 1.95, "xp": 2.9, "elements": [["fire", 50], ["wind", 50]], "bosses": ["twins", "grave", "ash"], "world": "goldstadt"},
 	{"hp": 5.50, "dmg": 2.20, "xp": 3.4, "elements": [["light", 60], ["fire", 40]], "bosses": ["glass", "ash", "masks"], "world": "wald"},
 	{"hp": 7.20, "dmg": 2.50, "xp": 4.0, "elements": [["dark", 55], ["ice", 45]], "bosses": ["grave", "masks", "behemoth"], "world": "wald"},
 	{"hp": 9.50, "dmg": 2.85, "xp": 4.7, "elements": [["ice", 50], ["light", 50]], "bosses": ["ash", "masks", "twins"], "world": "wald"},
 ]
 const WORLD_NAMES := {"wald": "Verzauberter Wald", "tempel": "Tempel", "schrein": "Versunkener Tempel", "nebelgrat": "Burg Nebelgrat",
 	"goldstadt": "Die goldene Stadt"}
-## Worlds that are being built and belong to no level yet (user 24.12.2026: the golden city of the desert): the start
-## option world=<key> plays this level (index) in that world, with the numbers of the level unchanged.
-const TRY_WORLDS := {"goldstadt": 4}
+## Worlds that are being built and belong to no level yet: the start option world=<key> plays this level (index) in that
+## world, with the numbers of the level unchanged.
+const TRY_WORLDS := {}
 static var try_world := ""
 ## The line of a world in the level choice (desc of level_definitions, unchanged).
 const WORLD_DESCS := {"wald": "Daemmriger Waldruinen-Grund mit Feuerschalen, Moos und alten Mauern. Skelettkrieger, -spaeher und -wachen.",

@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Goldene Stadt: „Mehr Tiefe“, jetzt Level 6
+Nutzer: mehr und größere Blicke nach unten, weniger leeres Pflaster. Rund 30 % der Karte offen (vorher etwa halb so viel), Stadt in der Tiefe aus sechs neuen Vierteln, begehbare Bodenfenster aus Glas, Mosaike, Wasserbecken, Palmen, Beete; Sand als gerechnete Körner statt Stoffbahnen, keine Glühwürmchen, hellerer Dunst und Hallenboden. Kartenbau hält Durchgänge für die Horde frei. Level 6 der Kampagne, Zahlen unverändert. Geändert: `map_gen.gd`, `stage_builder.gd`, `sand_flow.gdshader`, `world_view.gd`, `atmos.gd`, `campaign.gd`, `run.py` (`previews [Welt]`), Bausatz und Materialien der `goldstadt`, `gen_tests.gd`, `run_tests.gd`.
+Godot-Tests 1955 PASS, 0 FAIL; `run.py import` PASS; `docs` PASS; `visual-qa` einmal: zwei schwere Mängel (Sandvorhänge, Sandströme) und zwei kleinere behoben, danach nur selbst geprüft; Lasttest und GameMaker-Suiten NOT RUN. Branch `wueste`.
+
 ### 24.12.2026 · Claude · Wüste: die goldene Stadt als Welt in Godot, Tafeln für beide Wüstenlevel
 Zwei Wüstenlevel (Nutzer): „Die Pyramide über der goldenen Stadt“ (Welt `goldstadt`, gebaut) und „Die Wüste aus Glas“ (Tafeln; gewählt Glasskorpion, Blitzechse, Glutschürer, Der Glutwal; noch nicht gebaut). Neu: 23 Materialien, 62 Bauteile, Grundriss mit Bosshalle (`FirstGame_ArtPack/world3d/goldstadt/`), erzeugte Karte mit Klüften, Brücken, Höfen, Stadt in der Tiefe und Pyramidenspitze (`map_gen.gd`), Löcher im Boden, laufender Sand, Abendlicht (`stage_builder.gd`, `world_view.gd`, `ground.gdshader`, `sand_flow.gdshader`), `world=goldstadt` und `walk=` (`campaign.gd`, `main.gd`), Texte und Luft (`course.gd`, `atmos.gd`); Werkzeuge `build_grundriss.py`, `build_kit.py`, `import_assets.py`, `art_paths.py`, `bildki/wueste.py`. Keine Balancing-Zahl geändert.
 Godot-Tests 1943 PASS, 0 FAIL; `run.py import` PASS; `docs` PASS; `visual-qa` einmal, drei Mängel behoben, Rest in [[Bugs & Ideen]]; Lasttest und GameMaker-Suiten NOT RUN. Branch `wueste`, noch nicht in `entwicklung` (siehe [[HANDOFF]]).

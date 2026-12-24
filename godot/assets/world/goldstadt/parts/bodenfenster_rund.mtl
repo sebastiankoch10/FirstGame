@@ -1,0 +1,32 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl boden_block
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/boden_block__boden_block_farbe.png
+
+newmtl decal_glas
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../tex/decal_glas__decal_glas_farbe.png
+map_d ../tex/decal_glas__decal_glas_farbe.png
+
+newmtl gold
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/gold__gold_farbe.png
