@@ -11,7 +11,7 @@ agent: Claude
 Die goldene Stadt liegt auf dem Branch `wueste` (Arbeitskopie `%LOCALAPPDATA%\FirstGame-Work\wueste`, enthält `entwicklung` bis 5d5faa4a7, nach `origin` gepusht). Sie ist **noch nicht in `entwicklung`**: Im Hauptordner lagen am 24.12. offene Änderungen des zweiten Chats an `tests/tools/assets/art_paths.py` und `tests/tools/godot/import_assets.py`, die auch hier geändert sind. Sobald sie committet sind: im Hauptordner `git merge wueste`, `run.py import`, `run.py test`, dann pushen.
 
 ## Zuletzt gearbeitet an
-- **Wüste (24.12., Nutzer: zwei Level, Ort D und Orte C+F in einem):** „Die Pyramide über der goldenen Stadt“ ist als Welt `goldstadt` in Godot gebaut und spielbar: 62 Bauteile, erzeugte Karte mit Klüften, Brücken, offenen Höfen über der Stadt in der Tiefe, Pyramidenspitze mit Sternenfeld und aufsteigendem Sand, Abendlicht, Bosshalle mit Sternenboden ([[Godot-Fassung]] „Die goldene Stadt“). Gegner und Bosse sind Platzhalter. Gewählt (Nutzer): Schakalwache, Krokodilbrecher, Tempelskorpion, Goldener Stadtwächter; Die Sphinx, Der Falkenkönig, Der Schakalfürst. Für die **Wüste aus Glas** liegen die Tafeln `wueste_glas_*.jpg` vor, die Wahl fehlt.
+- **Wüste (24.12., Nutzer: zwei Level, Ort D und Orte C+F in einem):** „Die Pyramide über der goldenen Stadt“ ist als Welt `goldstadt` in Godot gebaut und spielbar: 62 Bauteile, erzeugte Karte mit Klüften, Brücken, offenen Höfen über der Stadt in der Tiefe, Pyramidenspitze mit Sternenfeld und aufsteigendem Sand, Abendlicht, Bosshalle mit Sternenboden ([[Godot-Fassung]] „Die goldene Stadt“). Gegner und Bosse sind Platzhalter. Gewählt (Nutzer): Schakalwache, Krokodilbrecher, Tempelskorpion, Goldener Stadtwächter; Die Sphinx, Der Falkenkönig, Der Schakalfürst. Für die **Wüste aus Glas** gewählt (Nutzer): Glasskorpion, Blitzechse, Glutschürer; Der Glutwal. Gebaut ist davon noch nichts.
 - **Samurai, Arkanistin und Fuchs neu (24.12., Nutzer jeweils A):** alle 1720 Bilder im Figurenstandard gemalt und im Spiel ([[Bild-KI]] `helden.py`). Abnahme offen. Der zweite Chat malt den Laubpavian.
 - **Levelorte neu (24.12., Nutzer):** Die Orte der Level 5 bis 9 aus der Geschichte sind verworfen; erst spektakuläre Orte, dann wird die Geschichte angepasst ([[Roadmap & Vertical Slice]] „Levelorte“).
 - **Erste Wahl der Figurentafeln (24.12., Nutzer):** Ergebnis in [[Visuelles Leitbild & Animation]] 4.7; gemalt und eingebaut wird noch nichts davon.
@@ -35,7 +35,7 @@ Godot-Logik 1943 PASS, 0 FAIL (24.12., Branch `wueste` mit `entwicklung` zusamme
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.
 
 ## Offen: Entscheidungen nur des Nutzers
-- **Wüste:** goldene Stadt ansehen und abnehmen; Gegner und Bosse der Glaswüste wählen; wo beide Level in der Kampagne liegen; ob Burg Nebelgrat (Level 4) bleibt.
+- **Wüste:** goldene Stadt ansehen und abnehmen; wo beide Level in der Kampagne liegen; ob Burg Nebelgrat (Level 4) bleibt.
 - **Geschichte:** anhören und abnehmen; die großen Teile warten auf die Orte.
 - **Figuren:** Skelette, Samurai, Arkanistin und Fuchs im Spiel abnehmen. Die Boss- und Wächterfiguren aus 3D-Rendern widersprechen der 2D-Regel. Kein Codex.
 - Abnahme im Spiel: alle K81-Pakete, K82, K83, neue Symbole, Fusion als ein Zauber, Waldwesen.
