@@ -117,7 +117,7 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 neu, im Ordner `godot/` ne
 - **Aufnahmehilfen** (`main.gd`): `rx=…`, `rage=1` (Vernichtungsangriff sofort), `finds=1` (Fundstücke um die Heldin). `tests/bench.gd` `node=<id>` lernt einen einzelnen Talentknoten.
 - **Messung der Talentknoten** (Waffe allein, ein Saatwert): Streuung etwa ±12 %; die Schlüsselknoten verhalten sich wie beschrieben (`x_devotion` Waffe −47 %, `x_fury` +8 % bei 97 statt voller Leben); Werte unverändert.
 
-## Die goldene Stadt (24.12.2026, nicht abgenommen)
+## Die goldene Stadt (24.12.2026, Aussehen bestätigt, im Spiel nicht abgenommen)
 
 Erste Welt, die nur in Godot entsteht: das Wüstenlevel „Die Pyramide über der goldenen Stadt“ ([[Roadmap & Vertical Slice]] „Levelorte“), Level 6 der Kampagne. Start: `& "godot\Spiel starten.cmd" -- world=goldstadt`.
 
@@ -131,7 +131,7 @@ Erste Welt, die nur in Godot entsteht: das Wüstenlevel „Die Pyramide über de
 - **Tests** (`gen_tests.gd` `test_golden_city`): niemand steht über der Tiefe, Fenster sind frei, keine Fläche ist abgeschnitten, die Horde findet um die Öffnungen herum.
 - **Platzhalter:** Die Horde sind Skelette, die Elite-Wache ist die Schreinwächterin, die Bosse sind die des Bestands; die gewählten Figuren ([[Visuelles Leitbild & Animation]] 4.7) sind noch nicht gemalt. Musik: das Waldstück.
 
-## Die Wüste aus Glas (24.12.2026, nicht abgenommen)
+## Die Wüste aus Glas (24.12.2026, Aussehen bestätigt, im Spiel nicht abgenommen)
 
 Zweites Wüstenlevel, nur in Godot: Gewitternacht über schwarzem Glas, Glut darunter ([[Roadmap & Vertical Slice]] „Levelorte“), Level 5 der Kampagne. Start: `& "godot\Spiel starten.cmd" -- world=glaswueste`.
 
