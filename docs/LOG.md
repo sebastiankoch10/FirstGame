@@ -5,7 +5,7 @@ updated: 2026-12-24
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
 ### 24.12.2026 · Claude · Kein Entwicklungsbranch mehr: alles auf `main`
-Nutzer: „keine Entwicklungsbranch mehr“. `main` (stand seit 18.10.2025) auf den Stand von `entwicklung` vorgespult, 591 Commits, kein Merge-Commit nötig; `entwicklung` auf GitHub und im Hauptordner entfernt, dort heißt der Branch jetzt `main`. Regeln in `AGENTS.md` umgestellt. Godot-Tests auf diesem Stand 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS.
+Nutzer: „keine Entwicklungsbranch mehr“. `main` (stand seit 18.10.2025) auf den Stand von `entwicklung` vorgespult, 591 Commits, kein Merge-Commit nötig; `entwicklung` auf GitHub und im Hauptordner entfernt, dort heißt der Branch jetzt `main`; der Arbeitsbranch `wueste` ist danach ebenfalls gelöscht (Nutzer, angeklickt). Regeln in `AGENTS.md` umgestellt. Godot-Tests auf diesem Stand 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS.
 Dateien: `AGENTS.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/_archive/LOG_2026.md`.
 
 ### 24.12.2026 · Claude · Wüstenlevel: Aussehen bestätigt
