@@ -4,6 +4,8 @@ updated: 2026-12-24
 ---
 # Bugs & Ideen
 
+- **Glossar im Leitbild in Teilen überholt (24.12.2026):** [[Leitbild]] 7 nennt nur drei Klassen (der Samurai fehlt), gibt für die Arkanistin die Figur `arcanist` an ([[Klassen]] 3 sagt `mage`) und beschreibt die Trefferart noch ohne Trefferkern. Offen (Nutzer): nachziehen oder durch einen Verweis auf [[Begriffe]] ersetzen. Ebenfalls offen: ob `AGENTS.md` die Begriffsliste als Pflichtlektüre für Pläne nennen soll; bisher findet man sie nur über den Index.
+
 - **Musik aus dem lokalen Musikmodell, offen (24.12.2026):** (1) Eigene Stücke für die goldene Stadt und die Wüste aus Glas fehlen; beide spielen das Stück des Walds ([[Roadmap & Vertical Slice]] WR7). (2) Hörabnahme durch den Nutzer; Claude kann die Stücke nicht hören, geprüft sind nur Länge, Pegel und Stille. (3) Das Probestück endet nach 34 von 40 Sekunden in Stille: beim Einbauen das Ende schneiden und den Übergang zum Anfang prüfen. (4) Der Hinweis „Musik und Lizenzen“ im Titel nennt eigene Stücke noch nicht. (5) Während die Bild-KI malt, kann kein Stück entstehen (ein Grafikspeicher).
 
 - **Weltregel, offen (24.12.2026):** Die sieben Schritte WR1 bis WR7 stehen in der [[Roadmap & Vertical Slice]] „Weltregel“; begonnen ist keiner. Nicht im Einzelnen durchgesehen wurden die Kampf-, Boss-, Klassen- und Fortschrittsregeln; dort stehen weiter viele Stellen aus der GameMaker- und Codex-Zeit ([[Techniken & Farben]] nennt Codex 91-mal).

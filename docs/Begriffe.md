@@ -1,0 +1,126 @@
+---
+tags: [begriffe, glossar, nachschlagen]
+updated: 2026-12-24
+---
+# Begriffe
+
+Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. Angelegt am 24.12.2026 (Nutzer).
+
+- **Nur Wörter, keine Regeln.** Regeln und Zahlen stehen in den verlinkten Dokumenten. Bei einem Widerspruch gelten sie, nicht diese Liste.
+- **Fett** steht das Wort, wie es in Plänen, Fragen und Berichten vorkommt. Namen aus dem Code stehen nur zum Wiederfinden dabei.
+- Die verbindlichen Festlegungen einzelner Designbegriffe stehen in [[Leitbild]] 7. Hier sind sie nur kurz erklärt.
+
+## Spiel und Ablauf
+- **Lauf** (auch Run): ein Durchgang durch ein Level, 30 Minuten. Sieg, Tod und Abbruch zählen gleich: Was gesammelt wurde, wird gutgeschrieben. → [[Leitbild]] 2
+- **Level:** ein Ort der Reise, gespielt als eigener Lauf. Das nächste wird frei, wenn der Endboss besiegt ist.
+- **Akt, Kampagne:** Drei Level sind ein Akt, drei Akte die Kampagne. → [[Leitbild]] 2
+- **Reise:** die Folge der Orte: 1 Wald, 2 Tempel, 3 Versunkener Tempel, 4 Burg Nebelgrat, 5 Wüste aus Glas, 6 goldene Stadt. Level 7 bis 9 sind offen. → [[Roadmap & Vertical Slice]] „Levelorte“
+- **Welt:** die 3D-Umgebung eines Levels. Im Code hat jede einen Schlüssel, etwa `glaswueste` oder `goldstadt`. → [[Godot-Fassung]]
+- **Weltregel:** Jede Welt wird an der goldenen Stadt gemessen. → [[Leitbild]] G21
+- **Weltverlauf:** Die Welt eines Levels verändert sich über die 30 Minuten. → [[Kampf & Begegnungen]] 10
+- **Spielstand:** einer von dreien; er speichert von selbst. → [[Spielstände & Titelmenü]]
+- **Kontostufe:** die Stufe des Spielstands. Sie wächst mit der Erfahrung aller Läufe, und jede Stufe gibt einen Talentpunkt. Nicht zu verwechseln mit dem Elementarkonto.
+- **Leben:** drei je Lauf.
+
+## Karte und Orte im Lauf
+- **Fundort:** ein besonderer Ort auf der Karte: Truhe, Ruine, Altar, Quelle, Schrein der Elemente, Vorratslager oder Wachort. → [[Weltkarte & Laufziele]]
+- **Laufziel:** eine freiwillige Aufgabe im Lauf. Sie gibt Erfahrung für den Spielstand. → [[Weltkarte & Laufziele]]
+- **Wächter:** die Elite, die an einem Wachort ruht, bis man hingeht (im Wald der Wurzelwächter). → [[Kampf & Begegnungen]] 7
+- **Truhe:** gibt eine freie Wahl wie ein Stufenaufstieg.
+- **Etage:** ein Stockwerk der Karte. Der Weg zur nächsten öffnet sich, wenn alle Aufgaben erledigt sind. → [[Karten & Etagen]]
+- **Ereignis:** ein freiwilliger Kampf auf der Karte, etwa eine **Arena** (Kampf gegen ihren Wächter) oder ein **Wellenkreis** (einen Kreis über drei Wellen halten). Die Belohnung ist eine Elementkugel. → [[Karten & Etagen]]
+- **Bosshalle:** der Raum einer Welt, in dem der Boss wartet.
+
+## Figuren und Gegner
+- **Heldin:** die Figur, die man spielt. In der Godot-Fassung ist damit meist die Klasse Samurai gemeint. Der **Held** ist dagegen eine eigene Klasse.
+- **Klassen:** **Held** (im Code `Sword`), **Arkanistin** (`Mage`) mit ihrem **Fuchs**, **Waldläufer** (`Ranger`), **Samurai** (`Samurai`). → [[Klassen]] 3
+- **Horde:** die Menge der normalen Gegner. Das **Fußvolk** sind die normalen Gegner darin.
+- **Elite, Miniboss, Hauptboss:** die höheren Gegnerränge. Der Rang beschreibt die Rolle, nicht die Schwierigkeit. → [[Leitbild]] 7
+- **Namen der Bosse:** **Der Chor** (`hydra`, früher Hydra), **Die Amme** (`silk`, früher Seidenkönigin), **Aschenflügel** (der Drache, `dragon`), **Die erste, zweite, dritte Tür** (`sentinel`, `warden`, `thornkeeper`; früher Wald-, Runen- und Dornenwächter). → [[Geschichte im Spiel]], [[Bosskatalog]]
+- **Der Gast:** eine Gestalt der Geschichte. → [[Geschichte & Welt]] (verrät alles)
+- **Chronik:** die Seite im Titelmenü und in der Pause, auf der jeder gefundene Satz der Geschichte steht. → [[Geschichte im Spiel]]
+
+## Kampf
+- **Auto-Hit:** der Angriff der Klassenwaffe. Er läuft von selbst in einer festen Folge von Hits; große Talentknoten schalten weitere Hits frei.
+- **Combo-Hit:** der letzte Treffer dieser Folge (früher „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
+- **Combo, Ladung, Entladung:** die Belohnung für sauberes Spielen. Sie wachsen, solange man nicht getroffen wird. → [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“
+- **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
+- **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Leitbild]] 7
+- **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
+- **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Telegraphs & Gefahrenflächen]]
+- **Trefferart:** Eine Fläche am Boden prüft die Füße. Ein Geschoss prüft den **Trefferkern**, einen kleinen Punkt in der Körpermitte. → [[Kampf & Begegnungen]] 7
+- **Kugelhagel:** viele feindliche Geschosse in festen **Schussmustern**. → [[Kugelhagel]]
+- **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Spielgefühl]]
+
+## Fähigkeiten und Elemente
+- **Fähigkeit:** was man im Lauf wählt und verbessert. Es gibt drei aktive Plätze (lösen von selbst aus) und drei passive. Der Nutzer sagt auch **Zauber** für die aktiven und **Passive** für die passiven.
+- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung. **Neu würfeln** zieht drei andere Karten.
+- **Rang:** die Stufe einer Fähigkeit, 1 bis 9.
+- **Wahlrang:** Rang 3, 6 und 9. Dort bietet die Karte zwei Veränderungen an, man nimmt eine. Rang 6 ist der **große Sprung**.
+- **Form:** die Idee einer Fähigkeit. Es gibt zehn aktive (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). → [[Formen & Elemente]]
+- **Element:** das Thema einer Fähigkeit: Feuer, Eis, Blitz, Wind, Erde, Licht oder Dunkelheit.
+- **Fassung:** eine Form mit einem Element. Jede ist eine eigene Fähigkeit mit eigenem Namen (Kette und Blitz ergeben den Kettenblitz). Auch die Elementversion eines großen Knotens heißt Fassung.
+- **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
+- **Reaktion:** was geschieht, wenn zwei Elemente zusammentreffen. → [[Formen & Elemente]] 5
+- **Fusion:** Zwei aktive Fähigkeiten auf Rang 9, deren Elemente eine Reaktion haben, verschmelzen zu einer neuen.
+- **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Zauber & Passiva]]
+- **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs und zählen zugleich auf das Elementarkonto ihres Elements.
+- **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten.
+- **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** auf eine Fähigkeit.
+- **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
+
+Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Elemente]].
+
+## Talente und Ausrüstung
+- **Talent:** eine dauerhafte Verbesserung einer Klasse, bezahlt mit Talentpunkten. Man kann sie jederzeit zurücksetzen.
+- **Knoten:** ein Talent im Talentnetz. Das Wort gilt nur für Talente.
+- **Talentnetz** (auch Talentbaum): alle Knoten einer Klasse. → [[Talente]]
+- **Kleiner, mittlerer, großer Knoten:** Kleine geben Werte, mittlere eine besondere Mechanik, große eine neue Stufe des Auto-Hits. Große Knoten nehmen ein Element an.
+- **Ausrüstung:** Gegenstände. Sie bleiben je Spielstand und Klasse. → [[Ausrüstung]]
+- **Stufe** kann fünf Dinge meinen: Spielerstufe im Lauf, Rang einer Fähigkeit, Rang eines Talents, Gegenstandsstufe oder Kontostufe. → [[Leitbild]] 7
+
+## Bild und Ton
+- **Figur:** alles, was lebt: Heldin, Gegner, Bosse. Figuren sind gemalte 2D-Bilder. → [[Visuelles Leitbild & Animation]] 4.7
+- **Standardtafel:** die Bildtafel, die den gemeinsamen Stil aller Figuren zeigt. An ihr wird jede neue Figur gemessen.
+- **Bildtafel:** mehrere Vorschläge nebeneinander auf einem Bild, aus denen der Nutzer wählt.
+- **Bild-KI:** das Malprogramm auf dem eigenen PC, das die Figuren malt. → [[Bild-KI]]
+- **Kontaktbogen:** alle Bilder einer Figur oder eines Effekts auf einem Blatt, zum Prüfen.
+- **Effekt:** alles Sichtbare an einem Angriff. Er hat drei **Ebenen**: fern, Kern und nah. → [[Visuelles Leitbild & Animation]] 8
+- **Technik, Baustein:** die Namen aus dem Technikbuch, mit denen man eine Attacke beschreibt (etwa Flug, Einschlag, Strahl). Sie gelten nur für die GameMaker-Vorlage. → [[Techniken & Farben]]
+- **Symbol:** das kleine Bild einer Fähigkeit. Der Stil heißt **Leuchtlinien**: leuchtende Linien auf fast schwarzem Grund. → [[Visuelles Leitbild & Animation]] 2
+
+## Arbeit am Projekt
+- **Auftrag:** eine Bitte des Nutzers an einen Agenten. Ein Auftrag endet mit einem Commit.
+- **Plan:** bei großen Aufträgen die Vorschau, die der Nutzer einmal abnickt.
+- **Paket:** ein Teil eines großen Auftrags.
+- **K-Nummer** (etwa K81): die laufende Nummer eines Vorhabens in der Roadmap. → [[Roadmap & Vertical Slice]]
+- **Godot-Fassung:** das Spiel in Godot, an dem gearbeitet wird. Die **Vorlage** ist das ältere GameMaker-Projekt, aus dem Regeln und Zahlen stammen. → [[Godot-Fassung]]
+- **Agent:** die KI, die am Projekt arbeitet (Claude oder Codex). Ein **Chat** ist eine Sitzung mit einem Agenten; mehrere arbeiten nebeneinander, etwa Figuren-Chat und Boss-Chat. → [[HANDOFF]]
+- **Prüfer:** ein zweiter, günstiger Agent, der vor dem Commit gegenliest (`qa` für Code, `visual-qa` für Bilder).
+- **Suite:** eine Gruppe von Tests. → [[Tests & QA]]
+- **PASS, FAIL, BLOCKED, NOT RUN:** bestanden, durchgefallen, konnte nicht laufen, nicht gelaufen.
+- **Soll, Ist, Offen, Vorschlag:** Soll ist die Anforderung, Ist der Stand im Code, Offen wartet auf den Nutzer, Vorschlag ist eine Empfehlung eines Agenten. → [[Leitbild]] 1
+- **Abnahme:** Der Nutzer sagt, dass etwas passt. In Godot geschieht das durch einen Klick auf „passt“ im Chat, in der Vorlage im **Review-Center** mit „Gut“ oder „Nicht gut“. Technisch geprüft ist keine Abnahme. → [[Qualitätsstandard]] 1, [[Review-Center]]
+- **Übergabe, Log, Entscheidungen:** [[HANDOFF]] sagt den Stand, [[LOG]] den Verlauf, [[DECISIONS]] das Warum, [[Bugs & Ideen]] das Offene.
+
+## Alte Wörter
+Sie stehen noch in älteren Texten und im Code. In neuen Texten gilt die rechte Spalte.
+
+| Alt | Heute |
+|---|---|
+| Kugel (für den Behälter eines Elements) | Elementarbehältnis |
+| Kugelschritt | entfallen |
+| Kombo-Abschluss, Abschluss, Hit 3, 6, 9 | Combo-Hit |
+| Kombo | Combo |
+| Warnfläche, Marker | Warnung, Vorzeichen |
+| Trefferhöhe | Trefferart |
+| Duo-Karte | Gabe |
+| Haki-Stufe | entfallen |
+| Schwertkämpfer, Schwertmeister | Held |
+| Zaubermeisterin | Arkanistin |
+| Hydra | Der Chor |
+| Seidenkönigin | Die Amme |
+| Wald-, Runen-, Dornenwächter | Die erste, zweite, dritte Tür |
+| Versunkener Schrein | Versunkener Tempel |
+| Sturmtotem | Donnerluchs |
+| Pixel-Art-Spiel | gilt seit 24.12.2026 nicht mehr |

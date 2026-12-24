@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 # FirstGame – Startseite
 
@@ -33,6 +33,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[LOG]]: Änderungslog, neueste Einträge oben.
 - [[DECISIONS]]: Architektur- und Designentscheidungen.
 - [[Bugs & Ideen]]: gesammelte Auffälligkeiten, nichts davon behoben.
+- [[Begriffe]]: die Wörter des Projekts in einfachen Sätzen (seit 24.12.; nur Wörter, keine Regeln).
 - [[SETUP_REPORT]]: wie diese Struktur und die Hooks eingerichtet wurden.
 - `ai-activity.log` wird automatisch vom Stop-Hook geschrieben (Textdatei, keine Notiz).
 
