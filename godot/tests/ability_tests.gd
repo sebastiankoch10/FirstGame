@@ -13,6 +13,7 @@ func run_all(runner) -> void:
 	test_values()
 	test_build()
 	test_offers()
+	test_finished_offers()
 	test_status()
 	test_geschoss()
 	test_kette()
@@ -225,6 +226,83 @@ func test_offers() -> void:
 	T.check("offers: the card taken is learned", s.progress.choice.is_empty() and s.abilities.rank_of(taken) == 1 and s.abilities.active.size() + s.abilities.passive.size() == 1)
 	var fb_card: Dictionary = s.abilities.card(s, {"id": 101, "level": 5, "active": true})
 	T.check("offers: an upgrade card compares the rank held with the next", fb_card["rank"] == 6 and not fb_card["new"] and fb_card["rows"][2] == ["Radius", "88", "239"], str(fb_card["rows"]))
+
+## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with a main element of the
+## level or the neutral form; the other elements only come with an orb. A new card names what it reacts with.
+func test_finished_offers() -> void:
+	var pool := Abilities.pool()
+	var s: Sim = T.quiet()
+	var main: Array = s.level["main"]
+	var allowed := {}                  # id of an offer -> its element (-1 the neutral form)
+	for form_id in pool:
+		allowed[form_id] = -1
+		for e in main:
+			allowed[Abilities.fassung(form_id, int(e))] = int(e)
+	var only := true
+	var three := true
+	var seen_el := {}
+	for seed_value in 200:
+		var q: Sim = T.quiet(seed_value + 1)
+		var forms := {}
+		for o in q.abilities.offers(2, "levelup"):
+			only = only and allowed.has(o["id"]) and o["level"] == 0
+			seen_el[allowed.get(o["id"], -9)] = true
+			forms[AbilityData.form_key(int(o["id"]))] = true
+		three = three and forms.size() == 3
+	T.check("finished offers: a new ability comes with a main element of the level or without one, never another", only and main.size() >= 2 and not seen_el.has(-9), str(seen_el.keys()))
+	T.check("finished offers: every main element and the neutral form come up", seen_el.size() == main.size() + 1, str(seen_el.keys()))
+	T.check("finished offers: the three cards are three different forms", three)
+	# taking such a card learns the finished ability; its form is not offered anew, an orb still reforges it
+	var q2: Sim = T.quiet(5)
+	var A: Abilities = q2.abilities
+	var pick := {}
+	for k in 50:
+		for o in A.offers(2, "levelup"):
+			if pick.is_empty() and o["active"] and int(allowed.get(o["id"], -1)) >= 0:
+				pick = o
+	var f: Form = null
+	if not pick.is_empty() and A.learn(q2, int(pick["id"])):
+		f = A.find(int(pick["id"]))
+	var again := false
+	if f != null:
+		for k in 60:
+			for o in A.offers(12, "levelup"):
+				if o["level"] == 0 and AbilityData.form_key(int(o["id"])) == f.key:
+					again = true
+	T.check("finished offers: the card taken is the finished ability with its element, its form is not offered anew",
+		f != null and f.el == int(allowed[f.id]) and f.rank == 1 and A.active[0] == f and not again, str(pick))
+	var other := -1
+	if f != null:
+		for e in Elements.COUNT:
+			if other < 0 and A.can_take(f, e):
+				other = e
+	var nf: Form = A.give_element(q2, f, other) if f != null and other >= 0 else null
+	T.check("finished offers: an orb still reforges it into another Fassung in its place", nf != null and nf.el == other and nf.key == f.key and nf.rank == 1 and A.active[0] == nf)
+	# the card of a new ability names the abilities of hers its element reacts with
+	var m: Sim = T.quiet()
+	m.abilities.learn(m, 101)
+	var c1: Dictionary = m.abilities.card(m, {"id": 103, "level": 0, "active": true})
+	var c2: Dictionary = m.abilities.card(m, {"id": Abilities.fassung(402, 0), "level": 0, "active": true})
+	var c3: Dictionary = m.abilities.card(m, {"id": 402, "level": 0, "active": true})
+	var c4: Dictionary = m.abilities.card(m, {"id": 101, "level": 1, "active": true})
+	var ms: Array = c1.get("mates", [])
+	T.check("finished offers: a new card names the ability of hers it reacts with", ms.size() == 1 and ms[0]["with"] == "Feuerball" and ms[0]["name"] == "Ueberladung", str(ms))
+	T.check("finished offers: no such line for the same element, the neutral form or an upgrade", not c2.has("mates") and not c3.has("mates") and not c4.has("mates"))
+	# every finished ability fits its card: the whole text, every value above the lines over the button
+	var bad: Array = []
+	for form_id in pool:
+		var ids: Array = [form_id]
+		for e in Elements.COUNT:
+			ids.append(Abilities.fassung(form_id, e))
+		for id in ids:
+			var c: Dictionary = m.abilities.card(m, {"id": id, "level": 0, "active": AbilityData.is_active(id)})
+			var n: int = (c["rows"] as Array).size()
+			for foot in 3:
+				var fit: Dictionary = Screens.card_fit(c, foot)
+				var last: float = float(fit["ry"]) + (n - 1) * float(fit["rs"]) + float(fit["rs"]) * 0.5
+				if int(fit["lines"]) != -1 or int(fit["size"]) < 14 or (n > 0 and last > Screens.card_limit(int(fit["foot"])) + 0.01) or (foot > 0 and int(fit["foot"]) < 1):
+					bad.append("%d/%d" % [id, foot])
+	T.check("finished offers: the text and the values of every one of the 128 fit the card", bad.is_empty(), str(bad))
 
 ## What the elements leave on an enemy (enemy_pursue): frost slows to 35 %, a shock to 80 %, ice holds in place.
 func test_status() -> void:

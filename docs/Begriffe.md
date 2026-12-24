@@ -55,7 +55,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 
 ## Fähigkeiten und Elemente
 - **Fähigkeit:** was man im Lauf wählt und verbessert. Es gibt drei aktive Plätze (lösen von selbst aus) und drei passive. Der Nutzer sagt auch **Zauber** für die aktiven und **Passive** für die passiven.
-- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung. **Neu würfeln** zieht drei andere Karten.
+- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem Element des Levels oder ohne Element. **Neu würfeln** zieht drei andere Karten.
 - **Rang:** die Stufe einer Fähigkeit, 1 bis 9.
 - **Wahlrang:** Rang 3, 6 und 9. Dort bietet die Karte zwei Veränderungen an, man nimmt eine. Rang 6 ist der **große Sprung**.
 - **Form:** die Idee einer Fähigkeit. Es gibt zehn aktive (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). → [[Formen & Elemente]]
@@ -67,7 +67,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Zauber & Passiva]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten.
-- **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** auf eine Fähigkeit.
+- **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** auf eine Fähigkeit und **schmiedet** sie damit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
 
 Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Elemente]].

@@ -3,8 +3,10 @@ extends RefCounted
 ## The build of a run: up to three active and three passive abilities with their ranks (learn_spell, spell_slot_limit),
 ## the offer of a level-up (spell_choices_v2) and the step that lets the active ones cast by themselves as soon as
 ## they are ready and find a target (auto_spells_step). A run starts without abilities, as in GameMaker.
-## The offer holds the fifteen neutral forms of the catalog (field pool, K54); an element orb turns a held form into
-## its Fassung (give_element). SAMPLES are the six sample abilities of Teil 1 (build=all of recordings and tests).
+## The offer draws from the sixteen forms of the catalog (field pool, K54). Unlike GameMaker (user 24.12.2026) a new
+## ability comes as a finished one: the Fassung of its form with one of the main elements of the level, or the neutral
+## form (main_els, _dress); an element orb only reforges a held ability into another Fassung (give_element).
+## SAMPLES are the six sample abilities of Teil 1 (build=all of recordings and tests).
 
 const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
 const RNG_MOD := 2147483647
@@ -21,6 +23,7 @@ var echoes: Array = []            # f_echo: [seconds waited, form, values at hal
 var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
 var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
 var rx: Reactions                 # the reactions and fusions of the run (Sim sets it): the partners of the fusions cast too
+var main_els: Array = []          # the main elements of her level (Sim sets it): new abilities are offered with one of them; empty: neutral forms only
 
 func setup(seed_value: int) -> void:
 	rng = 1 + (absi(seed_value) * 7919) % (RNG_MOD - 1)
@@ -305,6 +308,8 @@ func offers(level: int, source: String = "levelup") -> Array:
 				if AbilityData.is_active(id):
 					options[options.size() - 1] = {"id": id, "level": 0, "active": true}
 					break
+	for o in options:
+		_dress(o)
 	for i in range(options.size() - 1, 0, -1):
 		var j := _random(i + 1)
 		var tmp = options[i]
@@ -313,6 +318,32 @@ func offers(level: int, source: String = "levelup") -> Array:
 	if options.is_empty():
 		options.append({"id": INFO, "level": AbilityData.MAX_RANK, "active": false})
 	return options
+
+## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with one of the main elements
+## of the level or the neutral form, each alike. The other elements only come with an orb.
+func _dress(o: Dictionary) -> void:
+	if main_els.is_empty() or o.has("type") or int(o.get("level", 1)) != 0:
+		return
+	var n := _random(main_els.size() + 1)
+	if n >= main_els.size():
+		return
+	var to := fassung(int(o["id"]), int(main_els[n]))
+	if to > 0:
+		o["id"] = to
+
+## The abilities she holds whose element reacts with element el: [{with (title), name (of the reaction), el}], the
+## active ones first. A new card names them, so an element can be chosen for what it sets off.
+func mates(el: int) -> Array:
+	var out: Array = []
+	if el < 0:
+		return out
+	for g in active + passive:
+		if g.el < 0 or g.el == el:
+			continue
+		var p := Reactions.pair(el, g.el)
+		if not p.is_empty():
+			out.append({"with": g.title(), "name": p["name"], "el": g.el})
+	return out
 
 ## The card of an option: what the next rank is and what it changes.
 func card(sim, o: Dictionary) -> Dictionary:
@@ -333,6 +364,10 @@ func card(sim, o: Dictionary) -> Dictionary:
 		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
 	if AbilityData.choice_rank(b) and not AbilityData.choice_rows(id).is_empty():
 		c["variants"] = true      # a choice rank: taking the card shows its two changes (spell_variant_options)
+	if held == 0:
+		var m := mates(f.el)
+		if not m.is_empty():
+			c["mates"] = m        # a new ability: which of hers it reacts with
 	return c
 
 ## The two cards of choice rank `r` of ability `id`: they replace the offer once the ability card was taken.

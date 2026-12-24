@@ -113,6 +113,7 @@ func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	pickups.setup(seed_value)
 	abilities.setup(seed_value)
 	abilities.rx = reactions
+	abilities.main_els = level["main"]
 	elements.setup(seed_value)
 	bank.setup(seed_value)
 	gear.setup(seed_value)

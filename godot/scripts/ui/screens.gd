@@ -15,7 +15,8 @@ signal review_act(id: String)   # the tab Review of the pause: attack, reset, re
 const W := 1920.0
 const H := 1080.0
 const CARD_W := 410.0
-const CARD_H := 610.0
+const CARD_H := 640.0             # finished abilities need the room (user 24.12.2026: the offer shows them)
+const FOOT_STEP := 20.0           # step of the lines above the button of a card
 const EL_S := 84.0                # the places of the drag menu (edrag_layout)
 const EL_GAP := 12.0
 const EL_SPLIT := 28.0
@@ -549,11 +550,11 @@ func _choice(a: float) -> void:
 		draw_on = false
 		head = "WAHLRANG %d" % cards[0]["rank"]
 		sub = "%s: eine der beiden Aenderungen gilt ab jetzt" % cards[0]["owner"]
-	_title(140.0, head, Ui.GOLD_HI, sub)
+	_title(122.0, head, Ui.GOLD_HI, sub)    # the taller cards end where they did: the title moved up, the HUD stays free
 	var n := cards.size()
 	var gap := 36.0
 	var x0 := W * 0.5 - (n * CARD_W + (n - 1) * gap) * 0.5
-	var y0 := 248.0 + (1.0 - a) * 30.0
+	var y0 := 218.0 + (1.0 - a) * 30.0
 	var mouse := Ui.mouse(self)
 	for i in n:
 		var r := Rect2(x0 + i * (CARD_W + gap), y0, CARD_W, CARD_H)
@@ -689,26 +690,73 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		line += "  -  GROSSER SPRUNG"
 	var gold: bool = c["new"] or vp or c.get("variants", false)
 	Ui.text(self, Ui.cond_b(), cx, y + 310, line, 16, Ui.GOLD_HI if gold else Ui.MUTED, 1, 0.6)
-	var size := 17 if not vp else 19
-	draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 350), c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size, 5 if not c.has("reaction") else 7, Ui.TEXT2 if not vp else Ui.TEXT)
-	var ry := y + 452.0
+	# above the button: the change a choice replaces, the hint of a fusion, what a new ability reacts with
+	var foot: Array = []
+	if vp:
+		foot = [["Statt: " + c["other"], Ui.MUTED]]
+	elif c.has("hint"):
+		foot = [[c["hint"], Ui.GOLD]]
+	elif c.has("mates"):
+		for m in (c["mates"] as Array).slice(0, 2):
+			foot.append(["Reagiert mit %s: %s" % [m["with"], m["name"]], Ui.GOLD])
+	elif c.get("variants", false):
+		foot = [["Danach waehlst du eine von zwei Aenderungen.", Ui.GOLD]]
+	var fit := card_fit(c, foot.size())
+	var size: int = fit["size"]
+	draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 350), c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size, fit["lines"], Ui.TEXT2 if not vp else Ui.TEXT)
+	var ry: float = y + float(fit["ry"])
 	if c.has("reaction"):
 		ry = _card_reaction(r, c, reaction_y(c)) + 26.0
-	if vp:
-		Ui.text(self, Ui.sans(), cx, r.end.y - 96, "Statt: " + c["other"], 16, Ui.MUTED, 1, 0.5)
-	elif c.has("hint"):
-		Ui.text(self, Ui.sans(), cx, r.end.y - 79, c["hint"], Ui.fit_size(Ui.sans(), c["hint"], 15, CARD_W - 64.0, 12), Ui.GOLD, 1, 0.5)
-	elif c.get("variants", false):
-		Ui.text(self, Ui.sans(), cx, r.end.y - 96, "Danach waehlst du eine von zwei Aenderungen.", 16, Ui.GOLD, 1, 0.5)
+	var fn: int = fit["foot"]
+	for k in fn:
+		var ft: String = foot[k][0]
+		Ui.text(self, Ui.sans(), cx, r.end.y - 79.0 - (fn - 1 - k) * FOOT_STEP, ft, Ui.fit_size(Ui.sans(), ft, 15, CARD_W - 64.0, 12), foot[k][1], 1, 0.5)
 	# values before and after
+	var rs: float = fit["rs"]
+	var rf := clampi(int(rs) - 6, 14, 17)
 	for row in c["rows"]:
-		Ui.text(self, Ui.sans(), r.position.x + 32, ry, row[0], 17, Ui.MUTED, 0, 0.5)
+		Ui.text(self, Ui.sans(), r.position.x + 32, ry, row[0], rf, Ui.MUTED, 0, 0.5)
 		var changed: bool = row[1] != row[2] and not c["new"]
-		var wv := Ui.text(self, Ui.sans_b(), r.end.x - 32, ry, row[2], 18, Ui.UP if changed else Ui.TEXT, 2, 0.5)
+		var wv := Ui.text(self, Ui.sans_b(), r.end.x - 32, ry, row[2], rf + 1, Ui.UP if changed else Ui.TEXT, 2, 0.5)
 		if changed:
-			Ui.text(self, Ui.sans(), r.end.x - 32 - wv - 10, ry, row[1] + "  >", 17, Ui.MUTED, 2, 0.5)
-		ry += 24.0
+			Ui.text(self, Ui.sans(), r.end.x - 32 - wv - 10, ry, row[1] + "  >", rf, Ui.MUTED, 2, 0.5)
+		ry += rs
 	_button(Rect2(r.position.x + 32, r.end.y - 62, CARD_W - 64, 42), "WAEHLEN", "card%d" % index, on)
+
+## How the text and the values of a card fit between its rank line and what stands above its button. A finished
+## ability has up to seven lines of text and six values: first the text gets smaller, then the values move closer,
+## then the second line above the button goes, at last the text ends early. Returns {size (of the text), lines (how
+## many of it, -1: all), rs (step of the values), ry (middle of the first value, from the top of the card), foot
+## (lines kept above the button)}. The card of a fusion keeps its own places (reaction_y).
+static func card_fit(c: Dictionary, foot_n: int) -> Dictionary:
+	var f := Ui.sans()
+	var size := 19 if c.has("variant") else 17
+	var n: int = (c["rows"] as Array).size()
+	if c.has("reaction"):
+		return {"size": size, "lines": 7, "rs": 24.0, "ry": 452.0, "foot": foot_n}
+	var rs := 24.0
+	var foot := foot_n
+	while true:
+		var limit := card_limit(foot)
+		var bottom := 350.0 - f.get_ascent(size) + f.get_multiline_string_size(c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size).y
+		var ry := maxf(bottom + 8.0 + rs * 0.5, minf(452.0, limit - rs * 0.5 - (n - 1) * rs))
+		if (n == 0 and bottom <= limit) or (n > 0 and ry + (n - 1) * rs + rs * 0.5 <= limit):
+			return {"size": size, "lines": -1, "rs": rs, "ry": ry, "foot": foot}
+		if size > 14:
+			size -= 1
+		elif rs > 18.0:
+			rs -= 2.0
+		elif foot > 1:
+			foot -= 1
+		else:
+			break
+	var top := 350.0 - f.get_ascent(size)
+	var room := card_limit(foot) - n * rs - 8.0 - top
+	return {"size": size, "lines": maxi(1, int(room / f.get_height(size))), "rs": rs, "ry": card_limit(foot) - rs * 0.5 - (n - 1) * rs, "foot": foot}
+
+## Down to where the text and the values of a card may reach, from its top: the button, or the lines above it.
+static func card_limit(foot: int) -> float:
+	return CARD_H - 70.0 if foot == 0 else CARD_H - 79.0 - (foot - 1) * FOOT_STEP - 16.0
 
 ## The title of a card in one line, as large as it fits, or for the two abilities of a fusion in two: [[text, size], ...].
 static func title_lines(s: String) -> Array:
