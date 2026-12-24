@@ -1,6 +1,6 @@
 ---
 tags: [design, geschichte]
-updated: 2026-12-23
+updated: 2026-12-24
 status: Richtung vom Nutzer bestätigt (23.12.2026); Schritte 1 bis 3 aus Abschnitt 6 gebaut, nicht abgenommen
 ---
 # Geschichte & Welt
@@ -8,6 +8,8 @@ status: Richtung vom Nutzer bestätigt (23.12.2026); Schritte 1 bis 3 aus Abschn
 **Auftrag (Nutzer 23.12.2026):** eine tiefe Geschichte wie in Elden Ring oder Dark Souls, dazu etwas Game of Thrones. Man bekommt nur ganz selten einen Satz in altem Deutsch und muss die Teile selbst zusammensetzen. Die Welt ist alt, die Bosse sind alt, jeder trägt einen Groll, auch gegeneinander. Die Geschichte führt: Bosse dürfen dafür angepasst oder neu erfunden werden.
 
 **Bestätigt (Nutzer 23.12.2026):** „ja die richtung ist ok, so stelle ich mir das vor, mach einfach mal“. Was davon im Spiel ist: [[Geschichte im Spiel]]. Aus den Tabellen in Abschnitt 5 entstehen die Texte des Spiels (`tests/tools/godot/build_story.py`): Wer dort einen Satz ändert, ändert das Spiel.
+
+**Orte gehen vor (Nutzer 24.12.2026):** Erst entstehen Level, die dem Nutzer gefallen, dann wird diese Geschichte daran angepasst. Die Orte der Level 5 bis 9 in Abschnitt 4 sind verworfen, ihre Sätze und Bosse vorerst nicht ([[Roadmap & Vertical Slice]] „Levelorte“).
 
 **Achtung:** Abschnitt 1 bis 4 verraten alles. Sie sind für den, der das Spiel baut. Im Spiel steht davon nur, was in Abschnitt 5 steht.
 

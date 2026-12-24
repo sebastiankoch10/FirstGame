@@ -1,8 +1,12 @@
 ---
 tags: [log]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 24.12.2026 · Claude · Auswahltafeln, erste Wahl des Nutzers, neue Richtung für die Levelorte
+Tafeln für alle offenen Figuren, neue Gegner und Level 5 bis 9 gemalt (Commit aab69252d); der Nutzer hat gewählt ([[Visuelles Leitbild & Animation]] 4.7), die Originale liegen in `auswahl_2026-12/gewaehlt/`. Danach hat er die Orte der Level 5 bis 9 verworfen: erst spektakuläre Orte, dann die Geschichte ([[Roadmap & Vertical Slice]] „Levelorte“). Sechs Ideen für ein Wüstenlevel gemalt (`ort_wueste_A` bis `F.jpg`), die Wahl fehlt. Geändert: `tests/tools/bildki/vorschlaege.py` (`orte`, `ortstafeln`, zweite Runde), Designdokumente.
+`docs`, `static`, `effects` PASS; Spiel unverändert, Godot-Tests dafür NOT RUN.
 
 ### 23.12.2026 · Claude · Drache Aschenflügel neu gemalt, acht Richtungen (Godot)
 Entwurf B (grün mit Aschenflügeln, Nutzer „B, leg los“): fünf Ansichten mal acht Haltungen mit der [[Bild-KI]] gemalt, 14 Punkte je Bild; Bewegung, Glut und Feuerstart am Maul entstehen im Spiel. Schaden, Zeiten und Größen unverändert. Geändert: `dragon_figure.gd`, `figure_morph*` (neu), `boss_view.gd`, `boss_dragon.gd`, `bosses.gd`, `main.gd` (`boss_from`, `boss_dist`), `dragon_tests.gd`, `tests/tools/bildki/drache.py` (neu), `FirstGame_ArtPack/bosses/drache_2026-12/`.

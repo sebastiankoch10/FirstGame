@@ -1,6 +1,6 @@
 ---
 tags: [system, grafik, figuren, entwicklung]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 # Bild-KI (Figuren malen, lokal)
 
@@ -16,7 +16,7 @@ Malt Figuren auf dem PC des Nutzers, seit 23.12.2026 der eine Weg für neue Figu
 - `tests/tools/bildki/nachmalen.py FIGUR ORDNER`, danach `male.py` (mit `auftrag.json`, dann `auftrag_zwei.json`), dann `atlas.py FIGUR ORDNER`: malt jedes Bild einer Figur im Spiel neu und baut den Atlas. Je Figur stehen Text, Startwerte und Korrekturen in `FIGURES`. Haltung, Blickrichtung, Lage und Größe kommen aus dem alten Bild (auf wenige Punkte genau), das Aussehen aus dem Auftragstext, die Farben aus einer gemeinsamen Tabelle zum gewählten Bild. Je Skelett 64 Bilder, etwa 13 Minuten. Die alten Atlanten (Haltungen) liegen in `FirstGame_ArtPack/skelette_2026-12/haltung/`, ins Spiel kommen die neuen mit `import_assets.py figures=…`.
 - `tests/tools/bildki/laufen.py skizzen FIGUR ORDNER`, dann `male.py`, dann `laufen.py bilder FIGUR ORDNER` und `atlas.py FIGUR ORDNER LAUFORDNER`: acht Laufbilder je Richtung. Kopf, Umhang, Arme und Waffe sind je Richtung ein einziges Bild ohne Beine (`<richtung>_rumpf.png`, für die Skelette unter `FirstGame_ArtPack/skelette_2026-12/laufen/`), das mitwippt, schwingt und flattert, deshalb flimmert nichts. Die Beine zeichnet das Werkzeug als flache Skizze nach einem Schrittzyklus, dessen Schrittlänge zum Tempo im Spiel passt; die KI malt sie fertig, und nur die Beine kommen aus ihrem Bild. Maße je Figur in `WALKS`. `atlas.py` stellt die Füße auf die Höhe des Stands. Je Figur 64 Bilder, etwa 13 Minuten.
 - `tests/tools/bildki/drache.py` (seit 23.12., der Drache Aschenflügel; Weg für große Figuren): aus einem gewählten Bild fünf Ansichten (`stand`), daraus je Ansicht acht Schlüsselhaltungen (`posen`), gemalt mit `male.py`. `blatt` legt ein Raster über die Bilder; daran werden je Bild 14 benannte Punkte abgelesen (Maul, Flügelspitzen, Füße …) und in `FirstGame_ArtPack/bosses/drache_2026-12/punkte.json` eingetragen. `atlas` stellt frei und schreibt Bildtafel und Punkte. Die Bewegung dazwischen entsteht im Spiel ([[Godot-Fassung]] `dragon_figure.gd`), es werden keine Zwischenbilder gemalt.
-- `tests/tools/bildki/vorschlaege.py auftrag ORDNER`, dann `male.py`, dann `vorschlaege.py tafeln ORDNER ZIEL`: Vorschläge zur Wahl für alle offenen Figuren (A heute neu gemalt, B und C neue Entwürfe), neue Gegner je Level und Vorlagen der Level 5 bis 9 (Bilder des Orts, Grundriss, Bausteine, Licht, Farben). Texte nach [[Geschichte & Welt]].
+- `tests/tools/bildki/vorschlaege.py auftrag ORDNER`, dann `male.py`, dann `vorschlaege.py tafeln ORDNER ZIEL`: Vorschläge zur Wahl für alle offenen Figuren (A heute neu gemalt, B und C neue Entwürfe), neue Gegner je Level und Vorlagen der Level 5 bis 9 (Bilder des Orts, Grundriss, Bausteine, Licht, Farben). Texte nach [[Geschichte & Welt]]. `auftrag2` und `tafeln2` sind die zweite Runde für Abgelehntes (ruht). `orte ORDNER wueste`, dann `male.py`, dann `ortstafeln ORDNER wueste ZIEL`: Ideen für einen Levelort, je ein weites Bild und eines aus der steilen Spielkamera.
 - Maßstab: `FirstGame_ArtPack/figuren_standard_2026-12/` (`art_paths.FIGURE_STANDARD`).
 
 ## Bekannte Probleme

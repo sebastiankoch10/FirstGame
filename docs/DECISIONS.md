@@ -1,9 +1,11 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-24 · Erst die Orte, dann die Geschichte (Nutzer):** Sternwarte, Festsaal, Thronhof, Moor und Kinderstube sind verworfen („das ist ja alles im Schloss“, zu unkreativ). Gewünscht sind spektakuläre Orte, Level für Level; nach dem Versunkenen Tempel kommt eine Wüste, später Hölle oder Höhle und über den Wolken. Ersetzt „neue Level richten sich nach der Geschichte“ vom 23.12.; Plan in [[Roadmap & Vertical Slice]] „Levelorte“.
+- **2026-12-24 · Wahl der ersten Figurentafeln (Nutzer):** Ergebnis in [[Visuelles Leitbild & Animation]] 4.7. Laubpavian C, Schlange C, Irrlicht A, beide Elite-Wächter A, Chor A, Türen B, Scherenschmied C, Glockenträger C.
 - **2026-12-23 · Aussehen des Drachen Aschenflügel (Nutzer: „B, leg los“):** grün mit Aschenflügeln, acht Richtungen statt links/rechts; das Feuer kommt aus dem Maul der jeweiligen Richtung, Schaden, Zeiten und Größen bleiben. Ersetzt in Godot die umgefärbten Posen der Vorlage; GameMaker unverändert.
 - **2026-12-23 · Bewegung des Drachen aus 36 Schlüsselbildern statt rund 190 Einzelbildern (Claude):** gemalte Haltungen werden im Spiel über benannte Punkte verformt und überblendet. Grund: Einzeln gemalte Bilder einer so großen Figur flimmern und liefen mit höchstens 12 Bildern je Sekunde; so bewegt er sich mit der vollen Bildrate, und Füße, Kopf und Schweif folgen dem Spiel.
 - **2026-12-23 · Kein Bildschirmwackeln durch die Heldin (Nutzer):** Keine Waffe, keine aktive oder passive Fähigkeit, keine Reaktion oder Entladung rüttelt das Bild (Godot). Grund: Bei vielen schnellen Angriffen wackelte es ohne Pause (Kettenblitz, Gewitterzelle). Es bleibt bei Treffern auf sie, Bossen, Eliten und der Bombe. Ersetzt „Wackeln“ in Regel 4 für ihre Effekte; [[Fähigkeiten, VFX & Audio]] 3.

@@ -2,6 +2,8 @@
 
     python vorschlaege.py auftrag ORDNER        # writes ORDNER/quelle/*.png, auftrag.json and probe.json (then male.py)
     python vorschlaege.py tafeln ORDNER ZIEL    # one board per figure and level as JPG, one template sheet per new level
+    python vorschlaege.py orte ORDNER wueste, ortstafeln ORDNER wueste ZIEL    # places to choose from (PLACES)
+    python vorschlaege.py auftrag2 ORDNER, tafeln2 ORDNER ZIEL    # the same for the second round (SECOND)
 
 A repaints today's figure in the standard, B and C are new designs in the same painting style. Every text follows
 docs/Design/Geschichte & Welt.md. A picture that failed gets another start number in SEEDS and is painted again.
@@ -19,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FIGURES = ROOT / "godot/assets/figures"
 STANDARD = art_paths.FIGURE_STANDARD
 GROUND = (112, 116, 98)
-SEED, SEEDS = 202, {"chor_C": 303}
+SEED, SEEDS = 202, {"chor_C": 303, "zwei_amme_A": 7, "zwei_masken_B": 7, "zwei_koenig_A": 7}
 
 LOOK = ("Clean hand painted shading with strong contrast of light and dark, thin dark outlines around the figure and between "
         "all parts, muted colours, light from the upper left, no pixel grain. ")
@@ -260,6 +262,196 @@ P = {
 }
 
 
+# Second round (user 24.12.2026: "sieht alles scheiße aus"). Chosen in the first round were fighters in armour, beasts and
+# toys with weapons; stiff people in robes, furniture and frayed thin shapes were turned down. So: massive, armed, in a
+# fighting stance. name: (title, story line, "boss" or "enemy", [(short German line, English text) ...])
+FIGHTS = "in a threatening fighting stance, legs apart, turned three quarters towards the lower left, seen slightly from above, filling the picture"
+SECOND = {
+    "fee": ("Fee, zweite Runde", "Wald. Sie flattert um Lichter, die niemand löscht.", "enemy", [
+        ("Dornenwespe", "a vicious forest wasp as big as a dog with a hard dark green and black shell, four sharp smoky wings, a long red thorn as a sting, "
+         "curved claws and glowing amber eyes, flying"),
+        ("Käferkriegerin mit Dornenspeer", "a small fierce fairy warrior in a full armour made of shiny dark green beetle shells with a horned beetle helmet, "
+         "two strong amber dragonfly wings, attacking with a long thorn spear, flying"),
+        ("Totenkopffalter", "a big furry death's head moth monster with a pale bone skull as its face, glowing orange eye sockets, four thick dark brown "
+         "wings with a bone white pattern and long hooked claws, flying")]),
+    "amme": ("Die Amme, zweite Runde", "Sie hat genäht und wickelt seither alles ein, damit nichts mehr friert. Sie trägt die Krone des Kindes.", "boss", [
+        ("Riesenspinne, Beine aus Nähnadeln", "a gigantic heavy spider, its eight long legs are thick sharp steel sewing needles, the fat round body is wrapped "
+         "in layers of dirty white bandages like a cocoon, its face is a cracked white porcelain mask with many small red eyes and black fangs, one single tiny golden child's crown on the head, nothing on the back"),
+        ("Bandagenriesin mit Nadellanze", "a huge heavy giant old nurse wrapped from head to toe in thick dirty bandages, with a white bonnet, long grey braids and a wide torn quilted skirt, broad shoulders, no face, "
+         "only two glowing pale eyes between the bandages, a tiny golden crown on the bonnet, she thrusts a giant steel sewing needle as a lance, red thread hanging from it"),
+        ("halb Spinne, halb Schneiderin", "a monster like a centaur: the lower body is a gigantic black armoured spider with eight thick legs, the upper body is a grim old "
+         "seamstress in a closed black iron breastplate with a high collar, long sleeves of dark cloth and a brown leather apron, an iron mask and long grey braids, she holds giant tailor scissors and a long steel needle as weapons, a tiny golden crown on the head")]),
+    "masken": ("Die Maskenprozession, zweite Runde", "Drei Räte. Sie tragen einen leeren Mantel durch die Höfe und sagen, dem König gehe es gut.", "boss", [
+        ("der leere Mantel kämpft selbst", "a gigantic empty royal coat of dark red velvet and fur that moves like a warrior, inside the high golden collar is only black darkness and no "
+         "head, two huge golden armoured gauntlets float in the sleeves and hold an enormous two handed royal sword, three golden theatre masks are fixed on the chest"),
+        ("ein Körper, drei Masken, sechs Arme", "a three headed giant in heavy dark red and gold armour, exactly three heads in a row on wide shoulders, the left head wears a laughing golden mask, the "
+         "middle head a raging golden mask, the right head a crying golden mask, six strong armoured arms hold a sword, an axe, a mace and a golden sceptre"),
+        ("Maskenbestie unter dem Königsmantel", "a huge hunched beast that crawls on two mighty clawed arms, a torn dark red royal coat with fur collar covers its back, its whole front and "
+         "shoulders are covered with many golden theatre masks, in the middle mask is a wide mouth full of teeth")]),
+    "glas": ("Die Glasheilige, zweite Runde", "Sie sah zu und schwieg. Als sie reden wollte, setzte der Chor sie in ein Fenster.", "boss", [
+        ("Ritterin in Rüstung aus Buntglas", "a tall mighty female knight in a full plate armour made of red, blue and golden stained glass with thick black lead seams, a closed helmet with a halo of a broken "
+         "round church window behind it, she wields a huge lance of sharp glass and a shield that is a piece of a church window"),
+        ("Engel mit Flügeln aus Kirchenfenstern", "a mighty war angel in dark steel armour with a blindfold, two enormous spread wings made of colourful stained glass church windows with black lead seams, "
+         "a long sharp sword of red glass in each hand"),
+        ("Ungeheuer aus zerbrochenen Fenstern", "a gigantic golem built of big jagged shards of colourful stained glass and bent black lead, massive shoulders, one arm is a huge claw of glass blades, "
+         "in the middle of the chest a silent pale woman's face in a small window")]),
+    "ise": ("Ise, zweite Runde", "Zwei Hälften eines Kindes, jede halb erwachsen. Jede hält sich für die Echte.", "boss", [
+        ("Kriegerin mit zwei Klingen", "a fierce knight in a closed heavy full plate armour of sharp blue ice crystals that covers the whole body from the neck to the feet, a thick dark blue coat under it, long wild white hair, a crown of icicles, "
+         "glowing pale blue eyes, a long blade of ice in each hand"),
+        ("Dämonin mit Hörnern", "a tall frightening ice demon with a lean strong body of dark blue frozen stone, big curved horns of clear ice, a face like a white mask with glowing blue eyes, long claws of ice, "
+         "a mane of frost and a torn dark blue cloth around the hips"),
+        ("Kind auf einem Eiswolf", "a small child in a thick long dark blue winter coat with fur collar, long trousers and boots, with long white hair and a golden half crown rides on a gigantic snarling wolf made of blue ice and frost with a spiky mane of icicles, she points forward with a "
+         "sceptre of ice")]),
+    "brande": ("Brande, zweite Runde", "Die andere Hälfte.", "boss", [
+        ("Kriegerin mit zwei Klingen", "a fierce knight in a closed heavy full plate armour of black volcanic rock with glowing orange cracks that covers the whole body from the neck to the feet, a thick dark red coat under it, long wild hair of fire, a crown of flames, "
+         "glowing orange eyes, a long burning blade in each hand"),
+        ("Dämonin mit Hörnern", "a tall frightening fire demon with a lean strong body of black burnt stone with glowing orange cracks, big curved black horns, a face like a white mask with glowing orange eyes, long red hot claws, "
+         "a mane of flames and a torn dark red cloth around the hips"),
+        ("Kind auf einem Glutwolf", "a small child in a thick long dark red winter coat with fur collar, long trousers and boots, with long flaming red hair and a golden half crown rides on a gigantic snarling wolf made of black coal with glowing orange cracks and a mane of fire, she points forward with a "
+         "burning sceptre")]),
+    "koenig": ("Der König (zweite Gestalt), zweite Runde", "Das Sumpfmonster ist der König. In Level 8 richtet er sich auf.", "boss", [
+        ("der Behemoth, aufgerichtet", "Turn this beast into its second form: the same brown giant swamp beast with the same mantle of big green and orange leaves with small pink mushrooms and the same big tusks now stands upright "
+         "on two thick legs, massive shoulders, the huge clawed arms raised to strike, furious glowing yellow eyes under heavy brows, the wide mouth full of long sharp teeth roars, no tongue, a bent golden crown sits on the leaves."),
+        ("Moorkönig in überwachsener Rüstung", "a gigantic undead king in a heavy rusty plate armour overgrown with moss and roots, wet mud drips from it, a long beard of roots, a bent golden crown, glowing green eyes, "
+         "he swings a huge mace made of a tree trunk"),
+        ("Hirschkönig aus Torf", "a gigantic upright bog beast of black peat and roots with a bare deer skull as head, enormous wide antlers hung with moss, a golden crown between the antlers, glowing yellow eyes, "
+         "massive arms with long claws")]),
+    "astronom": ("Der Grabastronom, zweite Runde", "Er rechnete aus, wann der Gast kommt, und verschwieg den Rest. Man mauerte ihn ein. (Bisher A, wenn nichts Besseres kommt.)", "boss", [
+        ("Skelettfürst mit Sternenringen", "a gigantic skeleton sorcerer lord in heavy dark violet and golden plate armour, big golden astronomical rings turn around his shoulders, glowing violet eyes, a horned golden crown, "
+         "he wields a long staff that ends in a sharp golden crescent moon blade"),
+        ("Mauerriese mit Fernrohrkanone", "a gigantic heavy brute grown together with the bricks of a broken wall, brick stones cover the shoulders and the back, a skull face, iron chains hang from him, "
+         "his right arm is a huge brass telescope used as a cannon, his left hand is a stone fist"),
+        ("sechs Knochenarme, im Umhang der Nachthimmel", "a gigantic hooded reaper, inside the hood is only black night sky with small stars, a wide dark blue cloak, six long skeleton arms reach out of it, "
+         "two of them swing a huge scythe with a golden crescent blade, the others grab with sharp bone fingers")]),
+    "braut": ("Die Aschebraut, zweite Runde", "Der Köder. Sie tanzte bis zuletzt. Wo seine Hand lag, da glüht es noch. (Bisher A, wenn nichts Besseres kommt.)", "boss", [
+        ("verbrannte Kriegerbraut", "a tall burnt bride as a warrior in black charred armour with glowing orange cracks over the rags of a wedding dress, a torn veil of dark smoke, a crown of burning roses, "
+         "she swings a heavy iron chain with a burning chandelier at its end"),
+        ("Knochenbraut mit brennendem Brustkorb", "a frightening skeleton bride with a bright fire burning inside her rib cage, a torn black wedding dress with burning edges, long black claws, a crown of thorns and burning roses, "
+         "she leaps forward to grab"),
+        ("Kohleriesin", "a gigantic heavy woman of black coal and ash with bright glowing cracks, long hair of embers and smoke, one enormous red hot burning hand raised to strike, a torn black veil")]),
+    "level5": ("Level 5: Die Sternwarte über leeren Gräbern, zweite Runde", "Endboss: Der Grabastronom. Man wusste, wann der Gast kommt. Und es blieb etwas übrig.", "enemy", [
+        ("Sternritter|bewacht die Kuppel", "a knight in dark blue plate armour with golden star patterns, a closed round helmet like a brass globe with a glowing slit, he holds a halberd with a golden crescent moon blade"),
+        ("Wasserspeier|vom Dach gestiegen", "a grey stone gargoyle monster with bat wings, horns, a wide snout with fangs and long claws, crouched and ready to jump"),
+        ("Grabghul|hat die Gräber geleert", "a lean strong grave ghoul with pale grey skin, bent forward on long arms with huge claws, a wide mouth full of sharp teeth, glowing white eyes, rags around the hips"),
+        ("Uhrwerkwächter|läuft weiter, auch ohne Meister", "a stocky fighting machine of old brass with visible gears, a round glowing eye of glass, heavy iron legs, one arm is a big round saw blade, the other an iron fist"),
+        ("Sterneneule|jagt nur nachts", "a big wild owl with dark blue feathers and white star spots, huge glowing yellow eyes, spread wings and big iron claws, attacking"),
+        ("Sargträger|schlägt mit dem Grab zu", "a huge muscular brute with an iron hood over his head and chains around the body, he swings a heavy stone coffin on a chain as a weapon")]),
+    "level6": ("Level 6: Der Festsaal, noch gedeckt, zweite Runde", "Endboss: Die Aschebraut. Die Hochzeit war eine Falle.", "enemy", [
+        ("Eberschlachter|der Braten wehrt sich", "a massive warrior with the head of a wild boar with big tusks, dark leather armour, he holds a long iron roasting spit as a lance"),
+        ("Gluthund|lag vor dem Kamin", "a big burnt black dog with glowing orange cracks in the skin, smoke rises from its back, bared teeth, ready to jump, four legs"),
+        ("Leerer Bräutigam|die Rüstung kam allein", "a slim elegant black knight armour with golden ornaments, nobody is inside, an orange glow shines out of the open helmet, a long rapier in the hand, a torn white sash"),
+        ("Bissiges Geschenk|nicht aufmachen", "a big wooden treasure chest monster with golden fittings, the lid is a wide open mouth full of sharp teeth with a long red tongue, it walks on four clawed feet"),
+        ("Wachsritter|tropft und brennt", "a heavy knight completely covered with thick layers of melted cream coloured candle wax, a tall flame burns on top of the helmet, he holds a big sword covered with wax"),
+        ("Tafelratte|frisst seit Jahren mit", "a giant scarred brown rat that stands upright on its hind legs in a stolen leather armour, a big kitchen cleaver in one paw and a silver plate as a shield in the other")]),
+}
+SECOND_THINGS = set("fee_A fee_C amme_A koenig_C glas_C ise_C brande_C level5_2 level5_4 level5_5 level6_2 level6_4 level6_6".split())
+
+
+# Places first, the story follows them (user 24.12.2026: more spectacular places, one level after the other). A place:
+# (title, what the player sees, what happens there, English text of the wide view, English text for the steep camera of the game).
+WIDE = ("Concept art of a level of an action game, wide dramatic view from high above: {} In the foreground stands one tiny lone swordswoman with a "
+        "dark red cape, so small that the place looks gigantic. Stylised hand painted look, clear large shapes, strong light and shadow, "
+        "rich atmosphere, depth. No text, no letters, no frame.")
+CAMERA = ("The reference image is a screenshot of a game. Keep exactly its camera: high above, looking steeply down on the floor, the floor fills the whole picture, "
+          "no horizon and no sky are visible. Keep the small swordswoman with green hair and red cape in the middle at the same small size. Replace everything "
+          "else, no castle, no cobblestones, no walls, no lamps, no wooden machines may remain. The new place, seen steeply from above: {} Stylised hand painted look, strong light "
+          "and shadow, rich atmosphere. No text, no letters.")
+PLACES = {"wueste": ("Level nach dem Versunkenen Tempel: Wüste", [
+    ("Im Gerippe des Riesen", "Du läufst durch das Skelett eines Wesens, so groß wie ein Berg, halb im Sand versunken. Die Rippen stehen wie die Bögen einer Kathedrale, am Ende liegt der Schädel.",
+     "Der Bosskampf ist im Schädel. Der Wind pfeift durch die Knochen und kündigt die Sandstürme an.",
+     "the inside of the gigantic skeleton of a dead titan half buried in golden desert dunes, its curved white ribs rise like the arches of a cathedral, torn cloths and lanterns hang between the ribs, "
+     "a huge horned skull lies at the end, low orange evening sun, long shadows.",
+     "a floor of rippled golden sand inside the rib cage of a dead titan, two rows of gigantic white ribs rise out of the sand on the left and on the right and throw long curved shadows over the sand, a huge horned skull lies half buried at the upper edge, torn red cloths and lanterns hang on ropes between the ribs, scattered giant bones, at the lower right the sand breaks off into a deep dark canyon."),
+    ("Schiffsfriedhof im Sandmeer", "Riesige Schiffe liegen schräg in den Dünen, mit zerrissenen Segeln und brennenden Laternen. Der Sand bewegt sich langsam wie Wellen.",
+     "Der Sand trägt dich mit, und unter ihm schwimmt etwas Großes.",
+     "a graveyard of gigantic old wooden sailing ships stranded in a completely dry desert, high sand dunes shaped like frozen waves, no water anywhere, only sand, broken masts, torn red sails, burning lanterns on the decks, planks as bridges between the hulls, "
+     "a deep blue dusk sky with a huge pale moon.",
+     "a hot dry desert floor of ochre sand dunes with fine wind ripples, on the left and on the right the wooden hulls of gigantic old ships are stuck deep in the sand, sand drifts cover their decks and planks, "
+     "fallen masts lie as bridges over the dunes, torn red sails half buried in sand, warm lantern light, evening light with long shadows, dry sand between the ships."),
+    ("Die umgedrehte Pyramide", "Eine Pyramide hängt mit der Spitze nach unten über einem Loch in der Wüste. Der Sand fällt nach oben, Steinblöcke schweben als Inseln.",
+     "Du kämpfst dich auf schwebenden Blöcken hinauf, der Boss wartet in der Pyramide, und dort steht alles kopf.",
+     "a colossal upside down pyramid hangs in the sky like a spinning top: at the top a wide flat square roof with a small temple on it, below it the four golden stone sides get narrower and narrower down to one sharp tip that points to the ground, it floats above a giant round hole in the desert, streams of sand flow upwards into the sky, big sandstone blocks with glowing turquoise "
+     "signs float around it like islands, bright beam of light from the hole, violet and gold sky.",
+     "a group of large flat floating sandstone platforms with glowing turquoise signs carved into the ground, connected by small floating stones as steps, between them one looks into a huge depth with tiny dunes far below, streams of golden sand flow upwards between the platforms, the golden stone side of a gigantic pyramid at the upper edge."),
+    ("Wüste aus Glas", "Blitze haben den Sand zu Glas geschmolzen: erstarrte Wellen, schwarz und türkis, darunter glüht es. Das Gewitter hört nie auf.",
+     "Blitze schlagen sichtbar vorher in Glasspitzen ein, das Glas bricht unter den Füßen und wächst wieder zu.",
+     "a desert whose sand was melted to glass by lightning, frozen waves and tall sharp spikes of black and turquoise glass, glowing orange cracks deep under the transparent floor, reflections, "
+     "an endless purple thunderstorm with giant lightning bolts in the sky.",
+     "a floor of smooth transparent black and turquoise glass like a frozen sea, glowing orange cracks deep under the ground, tall sharp glass spikes at the sides, a bright lightning bolt strikes into one of the spikes, purple storm light and reflections on the ground."),
+    ("Im Auge des Sandsturms", "Eine grüne Oase mit türkisem See und Riesenstatuen, rundherum steht ein Sandsturm wie eine Wand bis in den Himmel.",
+     "Der Sturm wird im Lauf enger. Wer in die Wand gerät, wird quer durch das Level geschleudert.",
+     "a lush oasis with a bright turquoise lake, palm trees, colourful bazaar tents and gigantic broken stone statues of kings, all around it stands a towering circular wall of a raging brown sandstorm "
+     "with lightning inside, a round hole of blue sky with sunbeams above.",
+     "warm sand and grass at the shore of a bright turquoise lake, palm trees, colourful bazaar tents and patterned carpets, the broken head and hand of a gigantic stone statue lie on the ground, at the upper edge a raging brown wall of a sandstorm with lightning swallows the ground."),
+    ("Goldene Stadt im Abgrund", "Die Wüste ist aufgerissen. Im Riss hängt eine goldene Stadt, Sand fällt wie Wasserfälle an ihr vorbei ins Dunkle.",
+     "Brücken über dem Abgrund, Sandfälle, hinter denen Räume liegen, und ganz unten schaut etwas herauf.",
+     "a gigantic crack in the desert, inside hangs an ancient golden city built into the cliffs on many levels, huge waterfalls of sand pour down into a dark abyss, long stone bridges, broken colossal golden statues, "
+     "warm light from the windows, sunbeams with dust fall from above.",
+     "a wide golden stone bridge that opens into a round golden square with old patterns, hanging over a deep dark abyss, at the sides sand pours down like waterfalls, a broken colossal golden statue, far below in the haze golden roofs with warm windows."),
+])}
+
+
+def places(name, folder):
+    world, out = str(ROOT / "godot/assets/ui/lv_nebelgrat.png"), []
+    for i, (_, _, _, wide, steep) in enumerate(PLACES[name][1]):
+        for kind, order, refs in (("weit", WIDE.format(wide), []), ("spiel", CAMERA.format(steep), [world])):
+            title = f"{name}_{'ABCDEF'[i]}_{kind}"
+            out.append({"name": title, "seed": SEEDS.get(title, SEED), "refs": refs, "prompt": order})
+    return out
+
+
+def place_boards(name, folder, target):
+    """One picture per place: wide view, view of the game, what one sees and what happens there."""
+    title, all_places = PLACES[name]
+    for i, (head, seen, happens, _, _) in enumerate(all_places):
+        size, gap = 760, 16
+        im = Image.new("RGB", (2 * size + 3 * gap, size + 290), (34, 37, 34))
+        draw = ImageDraw.Draw(im)
+        draw.text((gap, 10), f"{'ABCDEF'[i]}  {head}", font=font(46, True), fill=(240, 226, 190))
+        for k, (kind, line) in enumerate((("weit", "So wirkt der Ort"), ("spiel", "So etwa aus der Spielkamera"))):
+            x = gap + k * (size + gap)
+            path = folder / f"{name}_{'ABCDEF'[i]}_{kind}.png"
+            if path.exists():
+                im.paste(Image.open(path).convert("RGB").resize((size, size), Image.LANCZOS), (x, 78))
+            draw.text((x + 10, 84 + size - 46), line, font=font(24), fill="white", stroke_width=3, stroke_fill=(24, 22, 20))
+        y = 78 + size + 12
+        for words, colour in ((seen, "white"), ("Im Kampf: " + happens, (205, 208, 196))):
+            for row in lines(draw, words, font(28), 2 * size):
+                draw.text((gap, y), row, font=font(28), fill=colour)
+                y += 37
+        im.crop((0, 0, im.width, min(im.height, y + 14))).save(target / f"ort_{name}_{'ABCDEF'[i]}.jpg", quality=90)
+
+
+def second(folder):
+    """The painting orders of the second round; the king's first look is painted over the beast of today."""
+    out = []
+    for name, (_, _, kind, looks) in SECOND.items():
+        for i, (_, text) in enumerate(looks):
+            title = f"zwei_{name}_{i + 1 if name.startswith('level') else 'ABC'[i]}"
+            if text.startswith("Turn this"):
+                order, refs = text + " High resolution illustration in a dark fantasy style. " + LOOK + PLAIN, [str(folder / "quelle" / f"{name}.png")]
+            else:
+                beast = title[5:] in SECOND_THINGS
+                order = NEW.format("a new enemy" if kind == "enemy" else "a mighty terrifying end boss", text + ".", FIGHTS if not beast else FIGHTS.replace("legs apart, ", ""))
+                refs = [str(STANDARD / ("diener.png" if beast else "stumpf.png"))]
+            out.append({"name": title, "seed": SEEDS.get(title, SEED), "refs": refs, "prompt": order})
+    return out
+
+
+def second_boards(folder, target):
+    for name, (title, story, _, looks) in SECOND.items():
+        if name == "brande":
+            continue
+        cells = []
+        for row in ("ise", "brande") if name == "ise" else (name,):
+            for i, (line, _) in enumerate(SECOND[row][3]):
+                key = str(i + 1) if name.startswith("level") else "ABC"[i]
+                head, _, rest = line.partition("|")
+                cells.append((f"{key}  {head}" if rest else key, rest or line, folder / f"zwei_{row}_{key}.png"))
+        file = f"{name}_gegner" if name.startswith("level") else f"figur_{name}"
+        board("Ise und Brande, zweite Runde" if name == "ise" else title, story, cells, target / f"{file}_runde2.jpg", 3)
+
+
 def today(source):
     """Today's figure as painting source: 1024 x 1024, on the flat ground of the standard pictures."""
     atlas, anim, n = source
@@ -324,6 +516,18 @@ def main():
         for file, chosen in (("auftrag.json", every), ("probe.json", [j for j in every if j["name"] in PROBE])):
             (folder / file).write_text(json.dumps({"refs": [], "size": 1024, "jobs": chosen}, ensure_ascii=False, indent=1), encoding="utf-8")
         print(len(every), "Bilder, Probe", len(PROBE))
+    elif what == "auftrag2":
+        every = second(folder)
+        (folder / "auftrag2.json").write_text(json.dumps({"refs": [], "size": 1024, "jobs": every}, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(len(every), "Bilder")
+    elif what == "orte":
+        every = places(sys.argv[3], folder)
+        (folder / "auftrag_orte.json").write_text(json.dumps({"refs": [], "size": 1024, "jobs": every}, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(len(every), "Bilder")
+    elif what == "ortstafeln":
+        place_boards(sys.argv[3], folder, Path(sys.argv[4]))
+    elif what == "tafeln2":
+        second_boards(folder, Path(sys.argv[3]))
     else:
         boards(folder, Path(sys.argv[3]))
 

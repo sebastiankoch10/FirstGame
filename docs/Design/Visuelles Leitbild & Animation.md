@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-23
+updated: 2026-12-24
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -308,7 +308,14 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 
 **Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
 
-**Gewählt (Nutzer 23.12.):** Skelett-Krieger B, Späher B und Wache A, abgelegt in `FirstGame_ArtPack/skelette_2026-12/`.
+**Gewählt (Nutzer 23.12.):** Skelett-Krieger B, Späher B und Wache A, abgelegt in `FirstGame_ArtPack/skelette_2026-12/`; Samurai A, Arkanistin A und Fuchs A, abgelegt in `FirstGame_ArtPack/helden_2026-12/`.
+
+**Gewählt (Nutzer 24.12.2026, erste Runde der Tafeln, Originale in `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/`):**
+- **Gegner im Bestand:** Laubpavian C (alt, mit Tempelmaske), Schlange C (Rinde und Pilze), Irrlicht klein und groß A, Elite-Wächter Wald A, Elite-Wächter Tempel A.
+- **Bosse:** Chor A (sieben Hälse aus einem Gewand), die drei Türen B (Tür als Körper), Scherenschmied C (selbst zur Schere geworden), Glockenträger C (Glocke als Kopf). Grabastronom und Aschebraut nur zur Not A.
+- **Neue Gegner:** Level 3 Krötenspießer, Säulenkrebs, Qualle, Muschelwache; Level 4 Nebelsoldat, Burghund, Armbruster.
+- **Gefallen dem Nutzer, warten auf einen Ort:** Thronwache, Thronlöwe, Mantelpage, Baumstumpf, Moorleiche, Moorreiher, Zinnsoldat, Stoffbär, Nussknacker (gewählt für Level 7 bis 9, deren Orte am selben Tag verworfen wurden, siehe [[Roadmap & Vertical Slice]] „Levelorte“).
+- **Abgelehnt:** die erste Runde von Fee, Amme, Maskenprozession, Glasheilige, Ise und Brande, König (zweite Gestalt), Gegner für Level 5 und 6. Genommen wurden Kämpfer in Rüstung, Tiere, Monster und bewaffnetes Spielzeug, abgelehnt steife Leute in Roben und Kleidern, Möbel und dünne, zerfranste Formen. Eine zweite Runde ist halb gemalt und ruht (Nutzer 24.12.: Schritt für Schritt, zuerst die Orte).
 
 **Offen:**
 - Die drei Skelette sind in 8 Richtungen und allen Bewegungen neu gemalt (alte Bilder als Haltung) und im Spiel; die Abnahme steht aus. Für ganz neue Figuren ohne alte Bilder fehlt noch der Weg zu den Haltungen.
