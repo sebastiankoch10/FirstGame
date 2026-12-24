@@ -51,6 +51,7 @@ static func landmark(g: MapGen) -> void:
 	g._circle(h[0], h[1], 96.0, 400.0)
 	g.clear.append([h[0], h[1], 340.0])
 	g.paint.append([1, h[0], h[1], 620.0, 1.0])
+	g.vistas.append([h[0], h[1], 560.0])
 
 ## The subject of every zone, and its holes and breakers, before the clutter takes the ground.
 static func zones(g: MapGen, bz: int, sz: int) -> void:

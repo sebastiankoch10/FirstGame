@@ -498,14 +498,14 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 4. **Burg Nebelgrat bleibt Level 4** (Nutzer 24.12.).
 
 ### Weltregel: jede Welt wie die goldene Stadt (Nutzer 24.12.2026)
-**Entschieden (angeklickt):** Soll in [[Visuelles Leitbild & Animation]] 4.3a, Prüfung in [[Qualitätsstandard]] 3 (W1 bis W8). Nichts davon ist begonnen; die Reihenfolge bestimmt der Nutzer.
+**Entschieden (angeklickt):** Soll in [[Visuelles Leitbild & Animation]] 4.3a, Prüfung in [[Qualitätsstandard]] 3 (W1 bis W8). **Auftrag (Nutzer 24.12.2026):** „alles, was noch nicht gebaut ist, bauen, am besten ohne Rückfragen“. Reihenfolge (Claude): WR4 Kamera, WR6 Wandel und Antwort in den Wüstenleveln, die Bausteine WR1 bis WR3, dann WR5 Welt für Welt (Wald: Schlucht mit Stammbrücken; Tempel: Stufentempel über einer Zisterne; Versunkener Tempel: Inseln über dem ertrunkenen Tempel; Burg Nebelgrat: Grat über dem Wolkenmeer), WR7 Lied der goldenen Stadt, zum Schluss der Lasttest aller Welten. Je Schritt ein Commit und ein Film im Chat; die Fragen zum Anklicken kommen gesammelt am Ende.
 
 | Nr. | Schritt | Stand |
 |---|---|---|
 | WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | offen |
 | WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | offen (den Ausschnitt gibt es in den Wüstenleveln) |
 | WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | offen |
-| WR4 | Kamera fährt bei Ausblicken und Bossauftritten kurz zurück | offen |
+| WR4 | Kamera fährt bei Ausblicken und Bossauftritten kurz zurück | gebaut 24.12. (`camera_rig.gd`, `vista.gd`; Ausblick bisher am Wahrzeichen der beiden Wüstenlevel), Film im Chat, Abnahme offen |
 | WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat, je ein eigener Auftrag | offen |
 | WR6 | Goldene Stadt und Wüste aus Glas gegen W1 bis W8 prüfen; nach erstem Blick fehlen in beiden der Wandel über die 30 Minuten und die Antwort auf den Kampf | offen |
 | WR7 | Eigene Musik für die beiden Wüstenlevel aus dem lokalen Musikmodell ([[Audio]]) | Wüste aus Glas eingebaut 24.12. (vom Nutzer per Klick gewählt); goldene Stadt offen |

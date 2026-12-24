@@ -410,6 +410,8 @@ func clear_round_hero(cam: Camera3D) -> void:
 
 func update(dt: float) -> void:
 	time += dt
+	# the shadows reach as far as the picture while the camera stands back for a vista (camera_rig.wide)
+	moon.directional_shadow_max_distance = 36.0 * U.view_k
 	if _quality_seen != Settings.stamp:
 		_quality_seen = Settings.stamp
 		Settings.apply_env(env)

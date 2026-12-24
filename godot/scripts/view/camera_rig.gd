@@ -2,9 +2,14 @@ class_name CameraRig
 extends Node3D
 ## The camera of the GameMaker version: field of view 28 degrees, looking down at 52 degrees from 22.6 m, so the
 ## picture shows 960 x 540 world units around its target. Shake as in K76: trauma squared, at most 10 world units.
+## Since 24.12.2026 (world rule, user) it stands back for a while at a vista and when a boss enters (pull); in a fight
+## it stays as it was.
 
 const SHAKE_UNITS := 10.0
 const SHAKE_DECAY := 1.8
+const PULL_MAX := 0.34          # how much farther it stands at a full pull
+const PULL_IN := 2.2            # how fast it goes back (per second, eased), and how fast it returns
+const PULL_OUT := 1.2
 
 var cam := Camera3D.new()
 var target := Vector3.ZERO
@@ -13,6 +18,8 @@ var rng := RandomNumberGenerator.new()
 var _t := 0.0
 
 var kicks := 0                  # shakes asked for (also when the setting adds none): measuring the five rules
+var pull := 0.0                 # 0..1 how far it stands back now
+var pull_want := 0.0            # where the scene wants it (main.gd: vistas, the entrance of a boss)
 
 func _init() -> void:
 	cam.fov = U.CAM_FOV
@@ -24,7 +31,17 @@ func _init() -> void:
 
 func snap(p: Vector3) -> void:
 	target = p
+	pull = 0.0
+	pull_want = 0.0
 	_place(0.0)
+
+## One frame of the pull towards what the scene wants: back fast, home slowly.
+func ease_pull(dt: float) -> void:
+	pull = lerpf(pull, clampf(pull_want, 0.0, 1.0), 1.0 - exp(-dt * (PULL_IN if pull_want > pull else PULL_OUT)))
+
+## The distance of the camera as a factor of the usual one.
+func wide() -> float:
+	return 1.0 + PULL_MAX * pull
 
 func follow(p: Vector3, dt: float) -> void:
 	target = target.lerp(p, 1.0 - exp(-dt * 9.0))
@@ -43,7 +60,8 @@ func _place(dt: float) -> void:
 	trauma = maxf(0.0, trauma - SHAKE_DECAY * dt)
 	_t += dt
 	var pitch := deg_to_rad(U.CAM_PITCH)
-	var dist := U.CAM_DIST / U.UNITS_PER_M
+	ease_pull(dt)
+	var dist := U.CAM_DIST / U.UNITS_PER_M * wide()
 	cam.position = target + Vector3(0.0, sin(pitch) * dist, cos(pitch) * dist)
 	cam.look_at(target, Vector3.UP)
 	if trauma > 0.0:

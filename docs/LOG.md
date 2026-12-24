@@ -4,6 +4,11 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Weltregel WR4: Kamera mit Ausblick
+Nutzer: alles bauen, was von der Weltregel noch nicht gebaut ist, ohne Rückfragen (Reihenfolge in [[Roadmap & Vertical Slice]] „Weltregel“). Schritt 1: Die Kamera tritt an einem Ausblick (bisher die Wahrzeichen der beiden Wüstenlevel) zurück und neigt sich zu ihm, nur solange wenige Gegner nah sind; beim Auftritt eines Bosses zieht sie kurz auf. Alles, was nach dem Bildrand rechnet (Horde am Rand, Tore, Beute), rechnet mit dem größeren Bild; die Schatten reichen so weit wie das Bild.
+Tests: Godot-Logik 1989 PASS, 0 FAIL (neu: `vista`, 6 Prüfungen); `run.py import` PASS; `qa.py --suites docs` PASS; Filme `wr4_ausblick.mp4`, `wr4_boss.mp4` im Chat, Abnahme offen. Lasttest NOT RUN.
+Dateien: `godot/scripts/view/vista.gd`, `godot/scripts/view/camera_rig.gd`, `godot/scripts/core/units.gd`, `godot/scripts/main.gd`, `godot/scripts/view/world_view.gd`, `godot/scripts/sim/map_gen.gd`, `godot/scripts/sim/map_glass.gd`, `godot/tests/vista_tests.gd`, `godot/tests/run_tests.gd`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Begriffe.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`
+
 ### 24.12.2026 · Claude · Fertige Zauber im Stufenaufstieg (Godot)
 Nutzer: Die Auswahl war auf die 15 Formen gedeckelt, an die 120 Fähigkeiten kam man kaum heran. Aus drei Wegen gewählt: Neue Karten sind fertige Fähigkeiten mit einem Hauptelement des Levels oder ohne Element, Elementkugeln schmieden nur noch um; die Karte nennt, mit welcher eigenen Fähigkeit das Element reagiert. Zahlen unverändert, Auto-Hit unberührt (der Vorschlag „Zauber am Combo-Hit“ ist verworfen). Offen: Tauschkarte ([[Bugs & Ideen]]). Nachtrag: Der Nutzer hat das Bild des Stufenaufstiegs per Klick bestätigt („Passt so“; gilt für das Gezeigte).
 Dateien: `godot/scripts/sim/abilities.gd`, `godot/scripts/sim/sim.gd`, `godot/scripts/ui/screens.gd`, `godot/tests/ability_tests.gd`, `docs/Design/Progression & Builds.md`, `docs/Begriffe.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
@@ -141,9 +146,3 @@ Pause → Optionen (und Titel → Einstellungen) → „Samurai-Stil (Probe)“:
 
 ### 23.12.2026 · Claude · Dauerauftrag: Kontrolle bremst Minibosse
 `godot/scripts/sim/horde.gd` (`pace_share`), `bosses/boss_mini.gd`, `godot/tests/mini_tests.gd`, `docs/Bugs & Ideen.md`.
-
-### 23.12.2026 · Claude · Dauerauftrag: Kristalle je Element auf der Abschlusskarte
-`godot/scripts/ui/screens.gd`, `docs/Bugs & Ideen.md`, `docs/Systeme/Godot-Fassung.md`.
-
-### 23.12.2026 · Claude · Dauerauftrag: Flammen an Feuerschalen und Kerzen
-`godot/scripts/view/stage_builder.gd` (`flames`, Baustein `boss_flame`), `docs/Bugs & Ideen.md`.

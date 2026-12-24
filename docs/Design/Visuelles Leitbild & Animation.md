@@ -261,7 +261,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 **Techniken (Vorschlag von Claude, noch ungenutzt):** Lichtstrahlen durch Staub und Nebel; Wolkenschatten, die über den Boden ziehen; bewegte Schatten von Feuer und Laternen; Hitzeflimmern; ferne Kulissen, die sich beim Laufen gegeneinander verschieben; Übergänge zwischen Leveln als spielbare Szene (der Sturz in den Versunkenen Tempel).
 
-**Ist (24.12.2026):** Die Regel ist Soll. Im Spiel ist der Boden aller Welten eben, jede Karte hat 3 × 3 Felder, die Kamera ist starr; Überhänge mit Ausschnitt gibt es in den beiden Wüstenleveln. Geprüft wird eine Welt nach [[Qualitätsstandard]] 3 „Welt bzw. Level“.
+**Ist (24.12.2026):** Die Regel ist Soll. Im Spiel ist der Boden aller Welten eben, jede Karte hat 3 × 3 Felder; die Kamera fährt seit 24.12. an Ausblicken und beim Auftritt eines Bosses zurück (um bis zu ein Drittel, am Ausblick weniger und nur, solange kein Kampf ist); Überhänge mit Ausschnitt gibt es in den beiden Wüstenleveln. Geprüft wird eine Welt nach [[Qualitätsstandard]] 3 „Welt bzw. Level“.
 
 ### 4.4 Neuer Standard im Probelevel „Tempel (Probe)“ (Nutzer 14.12.2026)
 

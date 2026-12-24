@@ -18,6 +18,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Reise:** die Folge der Orte: 1 Wald, 2 Tempel, 3 Versunkener Tempel, 4 Burg Nebelgrat, 5 Wüste aus Glas, 6 goldene Stadt. Level 7 bis 9 sind offen. → [[Roadmap & Vertical Slice]] „Levelorte“
 - **Welt:** die 3D-Umgebung eines Levels. Im Code hat jede einen Schlüssel, etwa `glaswueste` oder `goldstadt`. → [[Godot-Fassung]]
 - **Weltregel:** Jede Welt wird an der goldenen Stadt gemessen. → [[Leitbild]] G21
+- **Ausblick:** eine Stelle der Karte (ein Wahrzeichen, eine Kante über der Tiefe), an der die Kamera zurückfährt, solange kein Kampf ist. → [[Visuelles Leitbild & Animation]] 4.3a
 - **Weltverlauf:** Die Welt eines Levels verändert sich über die 30 Minuten. → [[Kampf & Begegnungen]] 10
 - **Spielstand:** einer von dreien; er speichert von selbst. → [[Spielstände & Titelmenü]]
 - **Kontostufe:** die Stufe des Spielstands. Sie wächst mit der Erfahrung aller Läufe, und jede Stufe gibt einen Talentpunkt. Nicht zu verwechseln mit dem Elementarkonto.

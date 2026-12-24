@@ -136,6 +136,7 @@ var sc := 0
 var hubs: Array = []
 var doors: Array = []
 var voids: Array = []             # [x0, y0, x1, y1]: no ground there, the depth of the golden city lies open
+var vistas: Array = []            # [x, y, r]: where the camera stands back when no fight is on (Vista): landmarks, edges
 var panes: Array = []             # the same under the windows of its floor: one walks over them
 var pits: Array = []              # [x, y, r]: holes with molten glass in the desert of glass, no ground there either
 var themes: Array = []            # per zone the style of its clutter (MapGlass); empty: the style of the world
@@ -787,6 +788,7 @@ func _landmark() -> void:
 		_add("sandstrom", h[0] + cos(a) * 176.0, h[1] + sin(a) * 176.0, 45.0 + 90.0 * k, 0.42)
 	_circle(h[0], h[1], 52.0, 400.0)
 	clear.append([h[0], h[1], 330.0])
+	vistas.append([h[0], h[1], 560.0])
 
 ## Where no way, clearing or place lies, the ground of a zone is gone (user 24.12.2026: more depth): openings of 8 to
 ## 24 m on a grid of 4 m, half of them with a second part at an angle, never closer than two cells to each other or to the
@@ -1609,6 +1611,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		d["gen"]["pits"] = pits
 		d["gen"]["rim_ch"] = int(st["rim_ch"])
 		d["gen"]["rim_all"] = false
+	d["gen"]["vistas"] = vistas
 	if not voids.is_empty():
 		d["gen"]["voids"] = voids
 		d["gen"]["panes"] = panes

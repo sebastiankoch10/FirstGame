@@ -25,8 +25,12 @@ const VIEW_X := 596.17
 const VIEW_TOP := 425.56
 const VIEW_BOTTOM := 286.8
 
+## How much wider the picture is than usual (the camera of the game stands back at a vista or when a boss enters,
+## CameraRig.pull): what the game keeps out of the picture stays out of the wider one too. 1 everywhere else.
+static var view_k := 1.0
+
 static func view_rect(x: float, y: float, inset: float = 0.0) -> Rect2:
-	return Rect2(x - VIEW_X + inset, y - VIEW_TOP + inset, 2.0 * (VIEW_X - inset), VIEW_TOP + VIEW_BOTTOM - 2.0 * inset)
+	return Rect2(x - VIEW_X * view_k + inset, y - VIEW_TOP * view_k + inset, 2.0 * (VIEW_X * view_k - inset), (VIEW_TOP + VIEW_BOTTOM) * view_k - 2.0 * inset)
 
 static func to3(x: float, y: float, h: float = 0.0) -> Vector3:
 	return Vector3((x - WORLD_HALF) / UNITS_PER_M, h / UNITS_PER_M, (y - WORLD_HALF) / UNITS_PER_M)
