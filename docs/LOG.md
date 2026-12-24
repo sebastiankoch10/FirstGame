@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Laubpavian C und Schlange C im neuen Figurenstandard (Godot)
+Laubpavian: 200 Bilder über die alten Haltungen neu gemalt (grau gemachte Haltungen, eigener Text je Blickrichtung und für liegende Bilder). Schlange: neues Werkzeug `wesen.py` für Figuren ohne alte Bilder, fünf Richtungen aus dem gewählten Bild, 115 Bilder; Stehen, Kriechen, Rückansichten und Sterben gerechnet. Keine Spielwerte geändert. Geändert: `tests/tools/bildki/helden.py`, `wesen.py` (neu), `male.py` (Sperre nennt ihren Prozess), `art_paths.py` (`ENEMIES_PAINTED`, `FIGURE_CHOICES`), `import_assets.py`, `FirstGame_ArtPack/gegner_2026-12/`, `godot/assets/figures/baboon.*`, `forest_snake.*`.
+Godot-Tests 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa`: Freistellung und Stand PASS, Maske des Pavians uneinheitlich und Schlange im Wald schwer zu sehen als offen eingetragen ([[Bugs & Ideen]]); Lasttest und GameMaker-Suiten NOT RUN.
+
 ### 24.12.2026 · Claude · Samurai, Arkanistin und Fuchs im neuen Figurenstandard (Godot)
 Alle 1720 Bilder mit der lokalen Bild-KI neu gemalt (gewählt jeweils A), vier Bilder je Blatt über die alten Haltungen; Bildzahlen, Größen und Zeiten wie vorher, keine Spielwerte geändert. Fuchs: helle Schwanzspitze auf jedem Bild, von hinten kein wechselnder Kragen mehr. Geändert: `godot/assets/figures/` (`samurai_1`, `samurai_2` statt `samurai`, `arcanist_*`, `fox_*`), `world_view.gd`, `ui.gd`, `import_assets.py`, `tests/tools/bildki/helden.py` (neu), `FirstGame_ArtPack/helden_2026-12/`.
 Godot-Tests 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` ohne FAIL (zwei Rückfragen zur Haarfarbe geprüft: Blinken nach einem Treffer); Lasttest und GameMaker-Suiten NOT RUN.

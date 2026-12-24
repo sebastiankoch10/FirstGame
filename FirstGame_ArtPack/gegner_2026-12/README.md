@@ -1,0 +1,9 @@
+# Gegner im Figurenstandard (ab 24.12.2026)
+
+Gegner, die der Nutzer am 24.12.2026 auf den Tafeln gewählt hat (`../auswahl_2026-12/gewaehlt/`), in allen Richtungen und Bewegungen mit der lokalen Bild-KI gemalt. Regel: `docs/Design/Visuelles Leitbild & Animation.md` 4.7.
+
+Fertige Atlanten (`.png` mit `.json`), ins Spiel mit `tests/tools/godot/import_assets.py figures=NAME`:
+- `baboon`: Laubpavian C, über die alten Haltungen gemalt (`tests/tools/bildki/helden.py`, Figur `pavian`).
+- `forest_snake`: Waldschlange C, aus dem gewählten Bild entwickelt (`tests/tools/bildki/wesen.py`, Figur `schlange`).
+
+`haltung/`: die alten Atlanten, aus denen `helden.py` Haltung und Größe nimmt (Laubpavian, Irrlichter, Elite-Wächter; die letzten vier sind noch nicht neu gemalt).

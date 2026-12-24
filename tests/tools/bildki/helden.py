@@ -1,4 +1,5 @@
-"""Repaints the heroes (Samurai, Arkanistin with her fox) frame by frame over their old pictures.
+"""Repaints the heroes (Samurai, Arkanistin with her fox) and enemies with many frames (Laubpavian) frame by frame over
+their old pictures.
 
     python helden.py posen FIGUR ORDNER [ANIM:N ...]    pose pictures, lage.json and auftrag.json
     python male.py ORDNER/auftrag.json ORDNER           paints them (ComfyUI running); goes on after a stop
@@ -11,7 +12,7 @@ Four frames of one animation share one picture: they come out with the same face
 time. Seed 202 keeps every pose; 11 paints its own. A frame painted more than once comes from the sheet that keeps to
 its pose best; a sheet field in verworfen.json ("sheet/frame", sorted out by eye) is never taken, the sheet named for a
 frame in gewaehlt.json always.
-FIGUR: samurai, arkanistin, fuchs. The looks are the ones the user chose on 23.12.2026 (art_paths.HEROES_PAINTED). The
+FIGUR: samurai, arkanistin, fuchs, pavian, irrlicht, irrlicht_gross, waechter_wald, waechter_tempel. The looks are the ones the user chose on 23.12.2026 (art_paths.HEROES_PAINTED). The
 old atlases are kept in its folder "haltung". The Samurai was drawn in coarse pixels: her new atlas has twice the
 resolution. Her blade is drawn into every pose as one long slim nodachi before painting, so it is always the same sword.
 """
@@ -29,7 +30,6 @@ from freistellen import flooded
 CANVAS, FEET = 512, 452                           # one frame; the painted picture holds two by two
 EDGE = 10
 GROUND = (128, 130, 112)
-POSES = art_paths.HEROES_PAINTED / "haltung"
 DIRS = ("down_left", "down_right", "up_left", "up_right", "down", "up", "left", "right")
 
 STYLE = (" All figures in the same bright even light with the same colours. Clean hand painted shading with strong contrast "
@@ -55,10 +55,57 @@ FIGURES = {
                 "buckle, brown boots, gnarled wooden staff with a pale teal crystal."},
     "fuchs": {
         "atlases": ["fox_a", "fox_b"], "scale": 3.5, "out": 1, "kind": "small lean fox",
-        "fur": True, "wide": True, "like": ("fuchs_A", "idle_down_left"),
+        "fur": "red", "wide": True, "like": ("fuchs_A", "idle_down_left"),
         "plain_back": [f"{a}_up" for a in ("run", "hurt", "hit1", "hit2", "hit3", "hit4", "hit8")],
         "look": "rusty orange fur, cream chest, a bushy orange tail with a large cream white tip on every one of the foxes, dark brown "
                 "legs, dark ears."},
+    # enemies (home: art_paths.ENEMIES_PAINTED). The Laubpavian in look C of 24.12.2026: another creature than the old
+    # pictures show, so the painting keeps the poses only ("redo"); from behind there is no mask to tell of ("views")
+    "pavian": {
+        "atlases": ["baboon"], "home": art_paths.ENEMIES_PAINTED, "scale": 3.1, "out": 1, "fur": "grey", "wide": True, "redo": True,
+        "no_gold": True, "grey": True,
+        "kind": "wild hunched old baboon",
+        "look": "short silver grey fur on body, arms and legs, a mane of dry brown leaves over head, neck and shoulders, a "
+                "cracked bronze temple mask covers the upper half of the face, grey muzzle and a white beard below it, two "
+                "ropes crossed over the chest with one small clay tablet where they cross, a rope around the waist with a "
+                "tuft of pale grey fur below it, grey fur down to the bare grey hands and feet. Every figure wears the mask.",
+        "views": {"up": "short silver grey fur on body, arms and legs, seen from behind: a mane of dry brown leaves covers the "
+                        "back of the head, the neck and the shoulders, bare grey hands and feet, grey fur on back and hips.",
+                  # from the side the tuft of fur below the belt came out as a white patch on the wrist
+                  "left": "short silver grey fur on body, arms and legs, seen from the side: a mane of dry brown leaves over "
+                          "head, neck, shoulders and upper back, a cracked bronze temple mask covers the upper half of the "
+                          "face, grey muzzle and a white beard below it, a rope across the chest and a rope around the "
+                          "waist, grey fur on belly and hips, grey fur down to the bare grey hands and feet. Every figure "
+                          "wears the mask.",
+                  "up_left": "short silver grey fur on body, arms and legs, seen from behind and from the side: a mane of dry "
+                             "brown leaves covers the back of the head, the neck, the shoulders and the upper back, a cracked "
+                             "bronze temple mask covers the upper half of the face, grey muzzle and a white beard below it, a "
+                             "rope around the waist, bare grey hands and feet. Every figure wears the mask."},
+        "fallen": ("death", 4, "it lies collapsed flat on the ground, low and wide: a heap of dry brown leaves over head and "
+                               "back, short silver grey fur on arms and legs, bare grey hands on the ground.",
+                   " A cracked bronze temple mask covers the upper half of the face, grey muzzle below it.")},
+    # the two wisps of the forest, look A (as before, painted anew); the great one is a single picture
+    "irrlicht": {
+        "atlases": ["forest_wisp"], "home": art_paths.ENEMIES_PAINTED, "scale": 2.3, "out": 1, "fur": "cool", "wide": True,
+        "kind": "floating will-o'-the-wisp",
+        "look": "a bright teal flame inside a small cage of dark brown roots, a little roof of bark and green leaves above "
+                "it, strands of dull teal smoke above and below."},
+    "irrlicht_gross": {
+        "atlases": ["forest_wisp_great"], "home": art_paths.ENEMIES_PAINTED, "scale": 1.5, "out": 1, "fur": "cool", "wide": True,
+        "kind": "large floating will-o'-the-wisp",
+        "look": "a bright teal flame inside a big round cage of dark brown roots with green and yellow leaves, a long "
+                "spiral of teal smoke above it and long strands of teal smoke below."},
+    # the two elite guardians, look A (as before, painted anew over the pictures of their 3D models)
+    "waechter_wald": {
+        "atlases": ["guardian_wald"], "home": art_paths.ENEMIES_PAINTED, "scale": 1.0, "out": 1, "fur": "gold", "wide": True,
+        "kind": "hulking monster of roots",
+        "look": "thick twisted brown roots wound around dark grey stones, one glowing amber eye in the chest, green leaves "
+                "and small orange blossoms on back and shoulders, bare branches as horns, big claws of roots."},
+    "waechter_tempel": {
+        "atlases": ["guardian_schrein"], "home": art_paths.ENEMIES_PAINTED, "scale": 1.0, "out": 1, "fur": "grey", "wide": True,
+        "kind": "hulking temple golem",
+        "look": "pale sandstone blocks with bronze edges, dark teal cloth, small red coral branches on the shoulders, two "
+                "small glowing eyes in a dark helmet."},
 }
 
 # old blades find_blade cannot see (yellowish, hidden, or strands of hair taken for one): hand end and tip in the cell
@@ -122,11 +169,16 @@ def view_of(anim):
     return next(d for d in DIRS if anim.endswith("_" + d))
 
 
+def home(figure):
+    """Where the chosen look, the old atlases ("haltung") and the finished atlases of a figure lie."""
+    return FIGURES[figure].get("home", art_paths.HEROES_PAINTED)
+
+
 class Atlas:
-    def __init__(self, name):
+    def __init__(self, name, poses):
         self.name = name
-        self.meta = json.loads((POSES / f"{name}.json").read_text(encoding="utf-8"))
-        self.image = Image.open(POSES / f"{name}.png").convert("RGBA")
+        self.meta = json.loads((poses / f"{name}.json").read_text(encoding="utf-8"))
+        self.image = Image.open(poses / f"{name}.png").convert("RGBA")
 
     def cell(self, anim, n):
         (w, h), cols, i = self.meta["cell"], self.meta["cols"], self.meta["anims"][anim][0] + n
@@ -136,7 +188,7 @@ class Atlas:
 def frames_of(figure):
     """All frames as (atlas, anim, n), and for each the first one that is the same picture."""
     every, same, first = [], {}, {}
-    for atlas in (Atlas(a) for a in FIGURES[figure]["atlases"]):
+    for atlas in (Atlas(a, home(figure) / "haltung") for a in FIGURES[figure]["atlases"]):
         for anim, (_, count) in atlas.meta["anims"].items():
             for n in range(count):
                 every.append((atlas, anim, n))
@@ -307,6 +359,27 @@ def pose(figure, atlas, anim, n):
             box = a[y0:y1, x0:x1]
             skin = (box[..., 0].astype(int) > box[..., 1] + 14) & (box[..., 3] > 0)
             box[skin, :3] = (box[skin, :3].mean(1, keepdims=True) * (0.45, 0.5, 0.36)).astype(np.uint8)
+    if f.get("no_gold"):                            # bracelets of the old look would come back as iron or rope: fur grows over them
+        r, g, b = (a[..., c].astype(float) for c in range(3))
+        gold = (r > 85) & (g < r * 0.8) & ((g > r * 0.68) & (b < r * 0.5) | (g > r * 0.62) & (b < r * 0.4)) & (a[..., 3] > 24)
+        bands = np.zeros(gold.shape, np.uint8)
+        for part in pieces(gold):                       # not the specks of light in the mane
+            if len(part) >= 12:
+                bands[part[:, 1].astype(int), part[:, 0].astype(int)] = 255
+        hole = (np.asarray(Image.fromarray(bands).filter(ImageFilter.MaxFilter(9))) > 0) & (a[..., 3] > 24)
+        known, (ys, xs), dice = (a[..., 3] > 24) & ~hole, np.nonzero(hole), np.random.default_rng(7)
+        left, rgb = np.ones(len(ys), bool), a[..., :3].copy()
+        for reach in (3, 5, 8, 12, 20, 40):             # every point takes the colour of a point of fur near by: no flat band is left
+            for _ in range(6):
+                i = np.nonzero(left)[0]
+                y = (ys[i] + dice.normal(0, reach, len(i)).round().astype(int)).clip(0, a.shape[0] - 1)
+                x = (xs[i] + dice.normal(0, reach, len(i)).round().astype(int)).clip(0, a.shape[1] - 1)
+                ok = known[y, x]
+                rgb[ys[i[ok]], xs[i[ok]]], left[i[ok]] = a[y[ok], x[ok], :3], False
+        soft = np.asarray(Image.fromarray(rgb).filter(ImageFilter.GaussianBlur(1.3)))
+        a[..., :3] = np.where(hole[..., None], soft, rgb)
+    if f.get("grey"):                               # the old colours would decide the new ones (red hands read as cuffs)
+        a[..., :3] = (a[..., :3] @ np.array((0.299, 0.587, 0.114)))[..., None].round().astype(np.uint8)
     ys, xs = np.nonzero(a[..., 3] > 24)
     if blade:
         xs, ys = np.append(xs, blade[0][:, 0]), np.append(ys, blade[0][:, 1])
@@ -339,9 +412,18 @@ def prompt(figure, names=()):
     f = FIGURES[figure]
     told = NOTES.get(figure, {})
     notes = "".join(f" The {CORNERS[i]} figure {told[n]}." for i, n in enumerate(names) if n in told)
+    look = f.get("views", {}).get(view_of(names[0].rsplit("_", 1)[0]), f["look"]) if names else f["look"]
+    if names and "fallen" in f:                     # the last pictures of a death lie on the ground: the standing look would raise them
+        action, n = names[0].rsplit("_", 1)
+        if action.startswith(f["fallen"][0]) and int(n) >= f["fallen"][1]:
+            look = f["fallen"][2] + ("" if view_of(action) == "up" else f["fallen"][3])
+    if f.get("redo"):
+        return (f"Repaint this sheet as a clean high resolution hand painted dark fantasy illustration with smooth contours. "
+                f"Every figure becomes the same {f['kind']}, in exactly the pose it has now: same place, same size, same "
+                f"viewing direction, same position of head, body, arms and legs. Its look: {look}{notes}{STYLE}")
     return (f"Turn this low resolution sheet of a {f['kind']} into a clean high resolution hand painted dark fantasy "
             "illustration with smooth contours. Trace every figure exactly: same silhouettes, same poses, same proportions, same "
-            f"heads and hands, only the rendering changes. Dark muted colours and materials: {f['look']}{notes}{STYLE}")
+            f"heads and hands, only the rendering changes. Dark muted colours and materials: {look}{notes}{STYLE}")
 
 
 def groups(names):
@@ -411,7 +493,8 @@ def cut(picture, form, wide=False, fur=False):
     """Cuts a painted frame free. The old frame says where the figure is, so cast shadows and spots of the background
     away from it go, and hair or steel as grey as the background stay. Wide: the painting may leave the old outline
     (chosen by eye, or a figure without shadows and stray blades). Fur: the shade in cream fur is as light as the
-    background but not as green, so it stays."""
+    background but not as green, so it stays; grey fur is as dull and dark as a cast shadow, but a shadow on the ground
+    keeps the green of the ground, so only what is that green goes as shadow."""
     a = np.asarray(picture.convert("RGB"), float)
     near = np.asarray(form.point(lambda v: 255 if v > 90 else 0).resize((256, 256)).filter(ImageFilter.MaxFilter(41 if wide else 9)).resize((CANVAS, CANVAS))) > 127
     bg = backdrop(a, ~near)
@@ -420,11 +503,15 @@ def cut(picture, form, wide=False, fur=False):
     away = np.abs(soft - bg).max(2)
     light, dark = soft.max(2), soft.min(2)
     shadow = (away < 46) & (soft.max(2) < bg.max(2) + 4) & (light - dark < 20)     # the background, only darker
-    free = flooded(((away < 13) | (shadow & ~core)) | ~near)
+    calm = np.asarray(picture.convert("RGB").filter(ImageFilter.GaussianBlur(1.5)), float)
+    green, there = (c[..., 1] - (c[..., 0] + c[..., 2]) / 2 for c in (calm, bg))
+    if fur == "grey":
+        shadow &= green > there * 0.35
+        free = flooded((((away < 13) & (green > there * 0.5)) | (shadow & ~core)) | ~near)
+    else:
+        free = flooded(((away < 13) | (shadow & ~core)) | ~near)
     off = np.abs(a - bg).max(2)                     # between hair and neck, under an arm: closed in, but background
     if fur:
-        calm = np.asarray(picture.convert("RGB").filter(ImageFilter.GaussianBlur(1.5)), float)
-        green, there = (c[..., 1] - (c[..., 0] + c[..., 2]) / 2 for c in (calm, bg))
         off = np.where(green < there * 0.6, 255, off)
     inside = Image.fromarray(((off < 9) | ((off < 13) & ~core)).astype(np.uint8) * 255).filter(ImageFilter.MedianFilter(5))
     free |= np.asarray(inside) > 0
@@ -532,7 +619,7 @@ class Painted:
     """The painted frames of a figure at game size, cut free, all on one common canvas."""
 
     def __init__(self, figure, out):
-        self.f, self.out = FIGURES[figure], out
+        self.f, self.out, self.home = FIGURES[figure], out, home(figure)
         self.every, self.same = frames_of(figure)
         self.places = json.loads((out / "lage.json").read_text())
         choice = Choice(out)
@@ -581,7 +668,7 @@ class Tones:
     def chosen(self):
         """From the evened frames to the chosen picture: a gain for each kind of colour and a curve of brightness."""
         picture, anim = self.painted.f["like"]
-        a = np.asarray(Image.open(art_paths.HEROES_PAINTED / f"{picture}.png").convert("RGB"), float)
+        a = np.asarray(Image.open(self.painted.home / f"{picture}.png").convert("RGB"), float)
         want = a[np.abs(a - np.median(a[:8].reshape(-1, 3), 0)).max(2) > 30]
         have = {self.painted.name(a, n) for _, a, n in self.painted.every if a == anim} & set(self.painted.where)
         have = np.concatenate([solid(self.evened(self.painted.field(n), n)) for n in have]).astype(float)
@@ -644,7 +731,8 @@ class Tones:
 
     def apply(self, picture, name):
         if self.painted.f.get("fur"):                   # one fur, right as painted: only as light as in the other frames
-            gain = (self.middle()[0].mean() / self.measure(name)[0, :3].mean()).clip(0.85, 1.18)
+            k = ("red", "gold", "cool", "violet", "grey").index(self.painted.f["fur"])
+            gain = (self.middle()[k].mean() / self.measure(name)[k, :3].mean()).clip(0.85, 1.18)
             return Image.merge("RGBA", [c.point(lambda v: round(v * gain)) for c in picture.split()[:3]] + [picture.getchannel("A")])
         if self.look is None:
             self.chosen()
@@ -712,7 +800,7 @@ def atlases(figure, out, only=()):
         whole = Image.new("RGBA", (cols * w, rows * h))
         for i, f in enumerate(frames):
             whole.paste(f.crop(box), (i % cols * w, i // cols * h))
-        target = art_paths.HEROES_PAINTED
+        target = painted.home
         whole.save(target / f"{page}.png")
         meta = {"cell": [w, h], "origin": [ox - box[0], oy - box[1]], "cols": cols, "rows": rows, "anims": anims}
         (target / f"{page}.json").write_text(json.dumps(meta), encoding="utf-8")
