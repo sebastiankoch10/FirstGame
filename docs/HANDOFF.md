@@ -28,7 +28,7 @@ agent: Claude
 - Weitere Punkte: [[Bugs & Ideen]].
 
 ## Tests
-Godot-Logik 1942 PASS, 0 FAIL (23.12.). `qa.py --suites docs,static,effects` PASS. `visual-qa` Drache: zwei FAIL behoben, danach nur selbst geprüft. Lasttest mit dem neuen Drachen NOT RUN (zuletzt FAIL, siehe oben); deshalb ist weiter nichts gepusht. GameMaker-Suiten NOT RUN (Vorlage unverändert).
+Godot-Logik 1942 PASS, 0 FAIL (23.12.). `qa.py --suites docs,static,effects` PASS. `visual-qa` Drache: zwei FAIL behoben, danach nur selbst geprüft. Lasttest mit dem neuen Drachen NOT RUN (zuletzt FAIL, siehe oben); gepusht am 24.12. auf Wunsch des Nutzers trotz offenem Lasttest. GameMaker-Suiten NOT RUN (Vorlage unverändert).
 
 ## Push und fremde Änderungen
 `objects/ObjectSpawner/Step_0.gml`, `QA/data`, `tests/reports`, `.cache`, untracked unter `FirstGame_ArtPack/` und `tests/tools/art/build_guardian_poses.py` sind fremd: nicht anfassen, nicht committen.
