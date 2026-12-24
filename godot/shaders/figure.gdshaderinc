@@ -1,8 +1,8 @@
 // The shared body of the figure shaders: figure.gdshader (pixel figures), figure_painted.gdshader (painted figures,
 // which define PAINTED before they include this file) and figure_painted_edge.gdshader (PAINTED and EDGE: their soft rim).
-// figure_cut.gdshader (PAINTED and CUT: the heads of the hydra) cuts the picture at a water line: INSTANCE_CUSTOM.w is
+// figure_cut.gdshader (PAINTED and CUT: the heads of the Chor) cuts the picture at a water line: INSTANCE_CUSTOM.w is
 // then the line in art pixels below the foot instead of a lift; figure_glow.gdshader (CUT and GLOW) draws the white of
-// a picture in the colour COLOR.rgb, as strong as INSTANCE_CUSTOM.z.
+// a picture in the colour COLOR.rgb, as strong as its cover and INSTANCE_CUSTOM.z.
 #ifdef PAINTED
 uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
 #else
@@ -84,11 +84,11 @@ void fragment() {
 	}
 #endif
 #ifdef GLOW
-	if (c.a < 0.5) {
+	if (c.a < 0.02) {
 		discard;
 	}
 	ALBEDO = v_tint;
-	ALPHA = clamp(v_flash, 0.0, 1.0);
+	ALPHA = c.a * clamp(v_flash, 0.0, 1.0);
 #else
 	bool body = c.a >= 0.5;
 #ifdef EDGE

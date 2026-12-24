@@ -312,14 +312,14 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 
 **Gewählt (Nutzer 24.12.2026, erste Runde der Tafeln, Originale in `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/`):**
 - **Gegner im Bestand:** Laubpavian C (alt, mit Tempelmaske), Schlange C (Rinde und Pilze), Irrlicht klein und groß A, Elite-Wächter Wald A, Elite-Wächter Tempel A. **Stand 24.12.:** Laubpavian und Schlange sind in allen Richtungen und Bewegungen gemalt und im Spiel, Abnahme durch den Nutzer offen; die anderen sind noch nicht gemalt.
-- **Bosse:** Chor A (sieben Hälse aus einem Gewand), die drei Türen B (Tür als Körper), Scherenschmied C (selbst zur Schere geworden), Glockenträger C (Glocke als Kopf). Grabastronom und Aschebraut nur zur Not A.
+- **Bosse:** Chor A (sieben Hälse aus einem Gewand; **Stand 24.12.:** gemalt und im Spiel, mit sieben eigenen Gesichtern, [[Boss-Design]] E4, Abnahme offen), die drei Türen B (Tür als Körper), Scherenschmied C (selbst zur Schere geworden), Glockenträger C (Glocke als Kopf). Grabastronom und Aschebraut nur zur Not A.
 - **Neue Gegner:** Level 3 Krötenspießer, Säulenkrebs, Qualle, Muschelwache; Level 4 Nebelsoldat, Burghund, Armbruster.
 - **Gefallen dem Nutzer, warten auf einen Ort:** Thronwache, Thronlöwe, Mantelpage, Baumstumpf, Moorleiche, Moorreiher, Zinnsoldat, Stoffbär, Nussknacker (gewählt für Level 7 bis 9, deren Orte am selben Tag verworfen wurden, siehe [[Roadmap & Vertical Slice]] „Levelorte“).
 - **Abgelehnt:** die erste Runde von Fee, Amme, Maskenprozession, Glasheilige, Ise und Brande, König (zweite Gestalt), Gegner für Level 5 und 6. Genommen wurden Kämpfer in Rüstung, Tiere, Monster und bewaffnetes Spielzeug, abgelehnt steife Leute in Roben und Kleidern, Möbel und dünne, zerfranste Formen. Eine zweite Runde ist halb gemalt und ruht (Nutzer 24.12.: Schritt für Schritt, zuerst die Orte).
 
 **Offen:**
 - Die drei Skelette sind in 8 Richtungen und allen Bewegungen neu gemalt (alte Bilder als Haltung) und im Spiel; die Abnahme steht aus. Samurai, Arkanistin und Fuchs sind seit 24.12. ebenso neu gemalt und im Spiel, Abnahme offen. Für ganz neue Figuren ohne alte Bilder fehlt noch der Weg zu den Haltungen.
-- Zwillingshexen, Wächter, Hydra und die gemalten Bosse: wann sie nach dem Standard neu gemalt werden. Der Sumpfbehemoth bleibt vorerst, wie er ist (Nutzer 23.12.).
+- Zwillingshexen, Wächter und die gemalten Bosse: wann sie nach dem Standard neu gemalt werden. Der Sumpfbehemoth bleibt vorerst, wie er ist (Nutzer 23.12.).
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 

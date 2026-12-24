@@ -8,6 +8,8 @@ const SHADER := preload("res://shaders/figure.gdshader")
 const GHOST := preload("res://shaders/figure_ghost.gdshader")      # the hero where something hides her
 const PAINTED := preload("res://shaders/figure_painted.gdshader")  # a painted figure: filtered, not pixel art
 const PAINTED_EDGE := preload("res://shaders/figure_painted_edge.gdshader")   # its soft rim, a second pass
+const CUT := preload("res://shaders/figure_cut.gdshader")          # a painted figure cut at a water line, and its rim
+const CUT_EDGE := preload("res://shaders/figure_cut_edge.gdshader")
 
 var meta := {}
 var anims := {}
@@ -26,8 +28,8 @@ func setup(actor: String, cap: int, shader: Shader = SHADER, art_size: float = 1
 	var mat := _material(actor, shader)
 	if shader == GHOST:
 		mat.render_priority = -1       # before effects and hostile shots: those stay readable on top of her
-	elif shader == PAINTED:
-		var edge := _material(actor, PAINTED_EDGE)
+	elif shader == PAINTED or shader == CUT:
+		var edge := _material(actor, PAINTED_EDGE if shader == PAINTED else CUT_EDGE)
 		edge.render_priority = -2      # before her line and before every effect
 		mat.next_pass = edge
 	var quad := QuadMesh.new()

@@ -1,0 +1,257 @@
+{
+ "cell": [
+  216,
+  352
+ ],
+ "origin": [
+  125,
+  271
+ ],
+ "cols": 18,
+ "rows": 4,
+ "dirs": [
+  "down"
+ ],
+ "anims": {
+  "greis_vorn_zu": [
+   0,
+   1
+  ],
+  "greis_vorn_singt": [
+   1,
+   1
+  ],
+  "greis_vorn_schreit": [
+   2,
+   1
+  ],
+  "greis_vorn_schlaf": [
+   3,
+   1
+  ],
+  "greis_halb_zu": [
+   4,
+   1
+  ],
+  "greis_halb_singt": [
+   5,
+   1
+  ],
+  "greis_halb_schreit": [
+   6,
+   1
+  ],
+  "greis_seite_zu": [
+   7,
+   1
+  ],
+  "greis_seite_singt": [
+   8,
+   1
+  ],
+  "greis_seite_schreit": [
+   9,
+   1
+  ],
+  "strenger_vorn_zu": [
+   10,
+   1
+  ],
+  "strenger_vorn_singt": [
+   11,
+   1
+  ],
+  "strenger_vorn_schreit": [
+   12,
+   1
+  ],
+  "strenger_vorn_schlaf": [
+   13,
+   1
+  ],
+  "strenger_halb_zu": [
+   14,
+   1
+  ],
+  "strenger_halb_singt": [
+   15,
+   1
+  ],
+  "strenger_halb_schreit": [
+   16,
+   1
+  ],
+  "strenger_seite_zu": [
+   17,
+   1
+  ],
+  "strenger_seite_singt": [
+   18,
+   1
+  ],
+  "strenger_seite_schreit": [
+   19,
+   1
+  ],
+  "dicker_vorn_zu": [
+   20,
+   1
+  ],
+  "dicker_vorn_singt": [
+   21,
+   1
+  ],
+  "dicker_vorn_schreit": [
+   22,
+   1
+  ],
+  "dicker_vorn_schlaf": [
+   23,
+   1
+  ],
+  "dicker_halb_zu": [
+   24,
+   1
+  ],
+  "dicker_halb_singt": [
+   25,
+   1
+  ],
+  "dicker_halb_schreit": [
+   26,
+   1
+  ],
+  "dicker_seite_zu": [
+   27,
+   1
+  ],
+  "dicker_seite_singt": [
+   28,
+   1
+  ],
+  "dicker_seite_schreit": [
+   29,
+   1
+  ],
+  "narbe_vorn_zu": [
+   30,
+   1
+  ],
+  "narbe_vorn_singt": [
+   31,
+   1
+  ],
+  "narbe_vorn_schreit": [
+   32,
+   1
+  ],
+  "narbe_vorn_schlaf": [
+   33,
+   1
+  ],
+  "narbe_halb_zu": [
+   34,
+   1
+  ],
+  "narbe_halb_singt": [
+   35,
+   1
+  ],
+  "narbe_halb_schreit": [
+   36,
+   1
+  ],
+  "narbe_seite_zu": [
+   37,
+   1
+  ],
+  "narbe_seite_singt": [
+   38,
+   1
+  ],
+  "narbe_seite_schreit": [
+   39,
+   1
+  ],
+  "muscheln_vorn_zu": [
+   40,
+   1
+  ],
+  "muscheln_vorn_singt": [
+   41,
+   1
+  ],
+  "muscheln_vorn_schreit": [
+   42,
+   1
+  ],
+  "muscheln_vorn_schlaf": [
+   43,
+   1
+  ],
+  "muscheln_halb_zu": [
+   44,
+   1
+  ],
+  "muscheln_halb_singt": [
+   45,
+   1
+  ],
+  "muscheln_halb_schreit": [
+   46,
+   1
+  ],
+  "muscheln_seite_zu": [
+   47,
+   1
+  ],
+  "muscheln_seite_singt": [
+   48,
+   1
+  ],
+  "muscheln_seite_schreit": [
+   49,
+   1
+  ],
+  "junger_vorn_zu": [
+   50,
+   1
+  ],
+  "junger_vorn_singt": [
+   51,
+   1
+  ],
+  "junger_vorn_schreit": [
+   52,
+   1
+  ],
+  "junger_halb_zu": [
+   53,
+   1
+  ],
+  "junger_halb_singt": [
+   54,
+   1
+  ],
+  "junger_halb_schreit": [
+   55,
+   1
+  ],
+  "schliesser_vorn_zu": [
+   56,
+   1
+  ],
+  "schliesser_vorn_schreit": [
+   57,
+   1
+  ],
+  "schliesser_halb_zu": [
+   58,
+   1
+  ],
+  "schliesser_halb_schreit": [
+   59,
+   1
+  ]
+ }
+}

@@ -1,23 +1,38 @@
 class_name HydraView
 extends Node3D
-## The hydra in the picture (K81 package 3 part 4; hydra_figure_draw, hydra_glow_draw, hydra_pool_draw and hydra_fx of
-## the GameMaker version): its pool and the flood round the arena, the body low in the water, the necks as lit tubes
-## from the water to the heads, the heads cut at the waterline with eyes and throats in the colour of their element, and
-## every attack as a body in the world (Boss-Design B2/B3: nothing lies on the floor as a mark; its warning is a pale,
-## small body, its hit the strong one). Body and heads are toon renders of its Blender model at the resolution of the
-## screen (import_assets.py hydra); the bodies of the attacks are made of the shared matter of BossView.
+## The Chor in the picture (K81 package 3 part 4; painted new 24.12.2026 after the user's choice A with seven faces of
+## their own, tests/tools/bildki/chor.py): its pool and the flood round the arena, the robe of seven priests up to its
+## chest in the water, a strip of painted skin bent along each neck, the heads painted in views and mouths, cut at the
+## waterline, their eyes in the colour of their element, and every attack as a body in the world (Boss-Design B2/B3:
+## nothing lies on the floor as a mark; its warning is a pale, small body, its hit the strong one). The bodies of the
+## attacks are made of the shared matter of BossView.
 
-const NECK := preload("res://shaders/hydra_neck.gdshader")
-const NECK_INK := preload("res://shaders/hydra_neck_ink.gdshader")
+const NECK := preload("res://shaders/chor_neck.gdshader")
+const NECK_EDGE := preload("res://shaders/chor_neck_edge.gdshader")
+const ROBE := preload("res://shaders/chor_robe.gdshader")
+const ROBE_EDGE := preload("res://shaders/chor_robe_edge.gdshader")
 const WATER := preload("res://shaders/hydra_water.gdshader")
 const CUT := preload("res://shaders/figure_cut.gdshader")
 const GLOW := preload("res://shaders/figure_glow.gdshader")
 const STROKE := preload("res://shaders/fx_bolt.gdshader")   # the shared stroke between two points (lightning, beams)
 const HYDRA := preload("res://scripts/sim/bosses/boss_hydra.gd")
-const SEGS := 18
-const SIDES := 10
-const R0 := 23.0                  # tube radius at the water (hydra_config r0)
-const CAM_DY := 150.0             # the camera looks this far south of the boss point while it lives
+const ACTOR := "res://assets/figures/chor"
+## The priests on the five fighting necks, then the two behind.
+const WHO := ["greis", "muscheln", "narbe", "dicker", "strenger", "junger", "schliesser"]
+const SEGS := 30
+const NECK_W := [30.0, 21.0]      # half a neck's width at its collar and at its head, in pixels at 1080 lines
+const ROOT_IN := 40.0             # a neck begins this far below the middle of its collar's opening (world units)
+const HEAD_PULL := 1.2            # metres toward the camera: a head lies before its own neck
+const REAR_BACK := 0.3            # metres behind the foot of the robe: behind it and every other neck, still before the water
+const ROBE_DY := 44.0             # the robe stands this far south of the boss point
+const SINK := 190.0               # world units it goes down when it dives
+const HEM := Vector2(186.0, 22.0) # half axes of its hem in the water
+const BREATH := 0.03
+## The light in their eyes: the colour of the element, full enough to be told apart on the white of the painted eye.
+const EYES := {1: Color(0.08, 0.58, 1.0), 2: Color(1.0, 0.66, 0.04), 6: Color(0.68, 0.12, 1.0)}
+## The camera looks this far south of the boss point while it lives; when she is far south it follows her a little.
+const CAM_DY := 62.0
+const CAM_DY_FAR := 140.0
 const WATER_COL := Color(0.173, 0.345, 0.408)
 const FOAM := Color(0.73, 0.855, 0.886)
 const SPRAY := Color(0.667, 0.816, 0.847)
@@ -33,15 +48,15 @@ const NO_CUT := 9999.0
 
 var bv: BossView
 var sim: Sim
-var body: FigureBatch
 var heads: FigureBatch
 var glows: FigureBatch
+var robes: Array = []             # the whole robe behind the necks, and before them the same without the mouths of its collars
 var necks := MeshInstance3D.new()
 var wall := MeshInstance3D.new()
 var pool := MeshInstance3D.new()
 var flood := MeshInstance3D.new()
 var neck_mat := ShaderMaterial.new()
-var ink_mat := ShaderMaterial.new()
+var neck_edge := ShaderMaterial.new()
 var pool_mat := ShaderMaterial.new()
 var flood_mat := ShaderMaterial.new()
 var wall_mat := ShaderMaterial.new()
@@ -52,21 +67,20 @@ var _seen := false
 var _wall_seen := false
 var strokes: Array = []          # MeshInstance3D: breaths, aims and bolts, used anew every frame
 var _stroke_n := 0
-var _cs := PackedFloat32Array()
-var _sn := PackedFloat32Array()
 
 func setup(view: BossView, s: Sim) -> void:
 	bv = view
 	sim = s
-	look = JSON.parse_string(FileAccess.open("res://assets/figures/hydra.json", FileAccess.READ).get_as_text())
-	body = FigureBatch.new()
-	body.setup("hydra_body", 1, CUT, 0.5)
-	_param(body, "pull", 1.0)                     # its front lies low at the water: the floor must not cut it
+	look = JSON.parse_string(FileAccess.get_file_as_string(ACTOR + ".json"))
 	heads = FigureBatch.new()
-	heads.setup("hydra_head", 5, CUT, 0.5)
+	heads.setup("chor_head", 7, CUT, float(look["art"]))
+	_param(heads, "pull", HEAD_PULL)
+	((heads.multimesh.mesh as QuadMesh).material.next_pass as ShaderMaterial).set_shader_parameter("pull", HEAD_PULL)
 	glows = FigureBatch.new()
-	glows.setup("hydra_glow", 5, GLOW, 0.5)
-	_param(glows, "pull", 0.56)                   # just in front of its own head
+	glows.setup("chor_glow", 7, GLOW, float(look["art"]))
+	_param(glows, "pull", HEAD_PULL + 0.04)                   # just in front of its own head
+	for layer in ["robe", "robe_front"]:
+		robes.append(_robe(layer))
 	var noise: Texture2D = load("res://assets/fx/noise.png")
 	for m in [pool_mat, flood_mat, wall_mat]:
 		m.shader = WATER
@@ -77,23 +91,11 @@ func setup(view: BossView, s: Sim) -> void:
 	pool_mat.render_priority = -3
 	flood_mat.render_priority = -3
 	neck_mat.shader = NECK
-	neck_mat.set_shader_parameter("noise_tex", noise)
-	ink_mat.shader = NECK_INK
-	ink_mat.render_priority = -2
-	ink_mat.set_shader_parameter("ink", _col(look["ink"]))
-	neck_mat.next_pass = ink_mat
-	var su: Array = look["suns"]
-	neck_mat.set_shader_parameter("sun0", Vector4(su[0][0], su[0][1], su[0][2], su[0][3]))
-	neck_mat.set_shader_parameter("sun1", Vector4(su[1][0], su[1][1], su[1][2], su[1][3]))
-	var e: Array = look["bands"]
-	neck_mat.set_shader_parameter("edges", Vector4(e[0], e[1], e[2], e[3]))
-	neck_mat.set_shader_parameter("amb", float(look["ambient"]) + 0.14)   # the shaded side of a neck stays apart from its outline
-	for tag in ["scale", "scale_seam", "belly", "belly_seam"]:
-		var arr := PackedVector3Array()
-		for c in look["ramps"][tag]:
-			var l := Color(c[0], c[1], c[2]).srgb_to_linear()   # the designed colours are sRGB, the shader works linear
-			arr.append(Vector3(l.r, l.g, l.b))
-		neck_mat.set_shader_parameter(tag, arr)
+	neck_edge.shader = NECK_EDGE
+	neck_edge.render_priority = -2
+	neck_mat.next_pass = neck_edge
+	for m in [neck_mat, neck_edge]:
+		m.set_shader_parameter("strip", load(ACTOR + "_neck.png"))
 	var hall: Rect2 = sim.map.hall
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(HYDRA.POOL.x * 2.0, HYDRA.POOL.y * 2.0) / U.UNITS_PER_M
@@ -108,7 +110,7 @@ func setup(view: BossView, s: Sim) -> void:
 	for n in [pool, flood, necks, wall]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 80, 400))
-	for n in [pool, flood, body, necks, heads, glows, wall]:
+	for n in [pool, flood, robes[0], necks, robes[1], heads, glows, wall]:
 		add_child(n)
 	var strip := _strip_mesh()
 	for i in 28:
@@ -118,9 +120,36 @@ func setup(view: BossView, s: Sim) -> void:
 		n.visible = false
 		add_child(n)
 		strokes.append(n)
-	for j in SIDES + 1:
-		_cs.append(cos(j / float(SIDES) * TAU))
-		_sn.append(sin(j / float(SIDES) * TAU))
+
+## One layer of the robe: a quad of its own, placed by the shader (chor_robe.gdshaderinc).
+func _robe(layer: String) -> MeshInstance3D:
+	var R: Dictionary = look["robe"]
+	var mat := ShaderMaterial.new()
+	mat.shader = ROBE
+	var edge := ShaderMaterial.new()
+	edge.shader = ROBE_EDGE
+	edge.render_priority = -2
+	mat.next_pass = edge
+	for m in [mat, edge]:
+		m.set_shader_parameter("robe", load("%s_%s.png" % [ACTOR, layer]))
+		m.set_shader_parameter("size", Vector2(R["size"][0], R["size"][1]))
+		m.set_shader_parameter("origin", Vector2(R["origin"][0], R["origin"][1]))
+		m.set_shader_parameter("collars", float(R["collars"]))
+		m.set_shader_parameter("pull", -0.2 if layer == "robe" else 0.25)
+	var q := QuadMesh.new()
+	q.material = mat
+	var n := MeshInstance3D.new()
+	n.mesh = q
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.custom_aabb = AABB(Vector3(-20, -8, -20), Vector3(40, 30, 40))
+	n.layers = 2
+	return n
+
+func _tell_robe(key: String, v) -> void:
+	for n in robes:
+		var m := ((n as MeshInstance3D).mesh as QuadMesh).material as ShaderMaterial
+		m.set_shader_parameter(key, v)
+		(m.next_pass as ShaderMaterial).set_shader_parameter(key, v)
 
 ## The strip of the shared stroke (as Fx builds it for lightning): 16 pieces along x 0..1, z 0..1 across.
 static func _strip_mesh() -> ArrayMesh:
@@ -173,16 +202,14 @@ func begin() -> void:
 	_seen = false
 	_stroke_n = 0
 	_wall_seen = false
-	body.begin()
 	heads.begin()
 	glows.begin()
 
 func end() -> void:
-	body.end()
 	heads.end()
 	glows.end()
 	if not _seen:
-		for n in [pool, flood, necks]:
+		for n in [pool, flood, necks, robes[0], robes[1]]:
 			n.visible = false
 	wall.visible = _wall_seen
 	for i in range(_stroke_n, strokes.size()):
@@ -207,7 +234,7 @@ func draw(b: Dictionary) -> void:
 	if cam_k <= 0.0 and not sim.bosses.test.is_empty():
 		cam_k = 1.0                                # the test mode looks at the pool at once
 	if not dying:
-		cam_at = Vector2(H["bx"], float(H["by"]) + CAM_DY)
+		cam_at = Vector2(H["bx"], float(H["by"]) + lerpf(CAM_DY, CAM_DY_FAR, smoothstep(230.0, 360.0, sim.hero.y - float(H["by"]))))
 	var fl := sim.map.hall_h
 	var hi := sim.horde.index_of(b["hid"])
 	var flash := sim.horde.flash[hi] * sim.horde.flash[hi] * 0.1 if hi >= 0 else 0.0     # as for every boss: struck all the time it would stay white
@@ -222,118 +249,210 @@ func draw(b: Dictionary) -> void:
 	pool_mat.set_shader_parameter("arena", ar)
 	pool_mat.set_shader_parameter("strength", 1.0 - float(A["rise"]))
 	pool_mat.set_shader_parameter("now", H["clock"])
-	var roots: Array = []
-	for k in H["necks"]:
-		var r := U.to3(k["rx"], k["ry"])
-		roots.append(Vector4(r.x, r.z, 1.0 if k["alive"] else 0.0, 0.0))
-	pool_mat.set_shader_parameter("roots", roots)
-	flood_mat.set_shader_parameter("roots", roots)
+	var foot := U.to3(H["bx"], float(H["by"]) + ROBE_DY)
+	for m in [pool_mat, flood_mat]:
+		m.set_shader_parameter("hem", Vector4(foot.x, foot.z, HEM.x / U.UNITS_PER_M, HEM.y / U.UNITS_PER_M))
+		m.set_shader_parameter("hem_k", 1.0 - float(H["sunk"]))
 	flood.visible = float(A["rise"]) > 0.02
 	var hall: Rect2 = sim.map.hall
 	flood.position = U.to3(hall.get_center().x, hall.get_center().y, water)
 	flood_mat.set_shader_parameter("arena", ar)
 	flood_mat.set_shader_parameter("strength", clampf(float(A["rise"]) * 3.0, 0.0, 1.0))
 	flood_mat.set_shader_parameter("now", H["clock"])
-	# the body lies a step darker than the heads, low in the water behind them
-	var an: Dictionary = body.anims
-	var pose: String = "death" if dying else ("dive" if float(H["dive"]) > 0.01 else "idle")
-	var cell: int = int(an[pose][0]) + clampi(int(H["frame"]), 0, int(an[pose][1]) - 1)
-	body.add(U.to3(H["bx"], float(H["by"]) + HYDRA.BODY_DY, fl), cell, false, flash, NO_CUT, Color(0.82, 0.84, 0.85, 0.0))
-	# heads cut at the waterline (hydra_head_rows); over the dry floor of the arena they stay whole
-	var cam := get_viewport().get_camera_3d()
-	var px_art := 2.0 * get_viewport().get_visible_rect().size.y / 1080.0
-	var ha: Dictionary = heads.anims
-	for k in H["necks"]:
-		if not k["alive"]:
-			continue
-		var hp := U.to3(k["hx"], k["hy"], fl + float(k["hh"]))
-		var cut := NO_CUT
-		var over_dry: bool = float(k["hy"]) >= float(A["cy"]) and (float(A["rise"]) <= 0.02 or U.pdist(A["cx"], A["cy"], k["hx"], k["hy"]) <= float(A["r"]))
-		if over_dry:
-			if float(k["hh"]) < 8.0:
-				continue
-		elif cam != null:
-			var wp := U.to3(k["hx"], k["hy"], water)
-			cut = (cam.unproject_position(wp).y - cam.unproject_position(hp).y) / px_art
-			if heads.meta["origin"][1] + cut * 2.0 <= 0.0:
-				continue
-		var c: int = int(ha["open" if k["open"] else "closed"][0]) + int(k["fr"])
-		heads.add(hp, c, false, flash, cut)
-		if not dying:
-			var R := bv.ramp(int(k["el"]))
-			var g: Color = (R[0] as Color).lerp(R[1], 0.5) * (1.7 if k["open"] else 1.25)
-			glows.add(hp, c, false, 1.0 if k["open"] else 0.9, cut, Color(g.r, g.g, g.b, 0.0))
-	_necks(H, fl, water, ar, flash)
+	_robe_step(H, fl, water, flash)
+	var all: Array = (H["necks"] as Array) + (H["rear"] as Array)
+	_necks(H, all, fl, water, flash)
+	for i in all.size():
+		_head(b, H, all[i], i, fl, water, flash)
 	_bodies(b, H, fl)
 
-## The necks as one mesh in world coordinates (hydra_tube): a cubic curve from under the water to the joint of the head,
-## 18 rings of 10 sides; the radius runs from the water to the neck stub of the head, a tight bend thins it.
-func _necks(H: Dictionary, fl: float, water: float, ar: Vector4, flash: float) -> void:
+func _robe_step(H: Dictionary, fl: float, water: float, flash: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var foot := U.to3(H["bx"], float(H["by"]) + ROBE_DY, fl)
+	var line := 0.0
+	var px := 1.23
+	if cam != null:
+		var k := 1080.0 / get_viewport().get_visible_rect().size.y
+		var at := cam.unproject_position(foot).y
+		line = (at - cam.unproject_position(U.to3(H["bx"], float(H["by"]) + ROBE_DY + HEM.y * 0.5, water)).y) * k
+		px = (at - cam.unproject_position(foot + Vector3(0.0, 1.0, 0.0)).y) * k / U.UNITS_PER_M
+	for n in robes:
+		(n as Node3D).position = foot
+		(n as Node3D).visible = float(H["sunk"]) < 0.99
+	_tell_robe("water", line)
+	_tell_robe("drop", SINK * px * float(H["sunk"]))
+	_tell_robe("breath", BREATH * _breath(H))
+	_tell_robe("now", H["clock"])
+	_tell_robe("flash", flash)
+
+static func _breath(H: Dictionary) -> float:
+	return sin(float(H["clock"]) * 1.25)
+
+## The picture of a head: its view (five from three painted ones, the others mirrored), its mouth and [cell, mirrored].
+## Awake heads that do nothing sing in phrases, one after the other; a blow or a breath makes them scream.
+func _picture(H: Dictionary, k: Dictionary, i: int) -> Array:
+	var a := U.adiff(float(k["fr"]) * 360.0 / HYDRA.STEPS, 270.0)          # 0 looks out of the picture, + to the right
+	var v := "vorn" if absf(a) < 24.0 else ("halb" if absf(a) < 64.0 else "seite")
+	var m := "zu"
+	var t: float = H["clock"]
+	if float(k["doze"]) > 0.5:
+		v = "vorn"
+		m = "schlaf"
+	elif k["open"]:
+		m = "schreit"
+	elif (k.get("act", {}) as Dictionary).is_empty() and sin(t * 1.15 + i * 2.1) + 0.5 * sin(t * 2.7 + i) > 0.15:
+		m = "singt"
+	var A: Dictionary = heads.anims
+	for key in ["%s_%s_%s" % [WHO[i], v, m], "%s_halb_%s" % [WHO[i], m], "%s_%s_zu" % [WHO[i], v], "%s_halb_zu" % WHO[i], "%s_vorn_zu" % WHO[i]]:
+		if A.has(key) and (v != "vorn" or not key.contains("_halb_")):
+			return [int(A[key][0]), a > 0.0 and v != "vorn"]
+	return [0, false]
+
+func _head(b: Dictionary, H: Dictionary, k: Dictionary, i: int, fl: float, water: float, flash: float) -> void:
+	var A: Dictionary = H["arena"]
+	var cam := get_viewport().get_camera_3d()
+	var rear := i >= HYDRA.ROOTS.size()
+	var hp := U.to3(k["hx"], k["hy"], fl + float(k["hh"]))
+	var cut := NO_CUT
+	var over_dry: bool = float(k["hy"]) >= float(A["cy"]) and (float(A["rise"]) <= 0.02 or U.pdist(A["cx"], A["cy"], k["hx"], k["hy"]) <= float(A["r"]))
+	var size := HYDRA.REAR_SIZE if rear else 1.0 + 0.3 * smoothstep(130.0, 330.0, float(k["hy"]) - float(H["by"])) * smoothstep(240.0, 90.0, float(k["hh"]))
+	var px_art := 2.0 * get_viewport().get_visible_rect().size.y / 1080.0 * size
+	if over_dry:
+		if float(k["hh"]) < 8.0:
+			return
+	elif cam != null and not rear:
+		cut = (cam.unproject_position(U.to3(k["hx"], k["hy"], water)).y - cam.unproject_position(hp).y) / px_art
+	elif cam != null:                              # behind the robe the water line is that of its hem
+		cut = (cam.unproject_position(U.to3(k["hx"], float(H["by"]) + ROBE_DY, water)).y - cam.unproject_position(hp).y) / px_art
+	if float(heads.meta["origin"][1]) + cut / float(look["art"]) <= 0.0:
+		return
+	if rear and cam != null:
+		var eye := cam.global_position
+		var F := -cam.global_transform.basis.z
+		var d := (hp - eye).dot(F)
+		var at := (U.to3(H["bx"], float(H["by"]) + ROBE_DY, fl) - eye).dot(F) + REAR_BACK * 0.5 + HEAD_PULL      # before its own neck
+		hp = eye + (hp - eye) * maxf(1.0, at / d)
+	var P := _picture(H, k, i)
+	var tilt := _tilt(k)
+	var shade := 0.74 if rear else 1.0 - 0.16 * float(k["doze"])
+	heads.add(hp, P[0], P[1], flash, cut, Color(shade, shade, shade, tilt), 0.0, false, size)
+	if float(k["doze"]) > 0.5 or b["dying"] and float(H["sunk"]) > 0.7:
+		return
+	var hot: bool = k["open"]
+	var g := Color(1.0, 0.86, 0.6) * 0.4          # the two behind only watch: dimmer than any head that fights
+	if not rear:
+		var R := bv.ramp(int(k["el"]))
+		g = EYES.get(int(k["el"]), R[2]) * (1.7 if hot else 1.0)
+	elif hot:
+		g *= 4.5
+	glows.add(hp, P[0], P[1], 1.0, cut, Color(g.r, g.g, g.b, tilt), 0.0, false, size)
+
+## A head leans the way its neck carries it.
+func _tilt(k: Dictionary) -> float:
+	var lean: Vector2 = k.get("lean", Vector2(0.0, 1.0))
+	return clampf(lean.x * clampf(lean.y * 4.0, -1.0, 1.0) * 0.38, -0.3, 0.3) * (1.0 - 0.6 * float(k["doze"]))
+
+## The necks as one mesh (HYDRA.curve): a strip that faces the camera, its width in pixels like every painted figure. Its
+## foot lies behind the front of its collar (robes[1]); a tight bend narrows its inner side.
+func _necks(H: Dictionary, all: Array, fl: float, water: float, flash: float) -> void:
 	var am: ArrayMesh = necks.mesh
 	am.clear_surfaces()
-	var V := PackedVector3Array()
-	var N := PackedVector3Array()
-	var C := PackedColorArray()
-	var T := PackedVector2Array()
-	var I := PackedInt32Array()
-	var r1: float = look["neck_radius"]
-	for k in H["necks"]:
-		if not k["alive"]:
-			continue
-		var Q := HYDRA.curve(k)
-		var P: Array = []
-		for i in SEGS + 1:
-			P.append(HYDRA.bez(Q, i / float(SEGS)))
-		var f := Vector3(cos(deg_to_rad(k["yaw"])), -sin(deg_to_rad(k["yaw"])), 0.0)
-		var u := f
-		var acc := 0.0
-		var base := V.size()
-		for i in SEGS + 1:
-			var a: int = maxi(0, i - 1)
-			var c: int = mini(SEGS, i + 1)
-			var t: Vector3 = ((P[c] as Vector3) - (P[a] as Vector3)).normalized()
-			if i > 0:
-				acc += (P[i] as Vector3).distance_to(P[i - 1])
-			u = (u - t * u.dot(t)).normalized()
-			var v := t.cross(u)
-			var bel := Vector3(f.x, f.y, -1.0)          # forward and down: the belly
-			bel = (bel - t * bel.dot(t)).normalized()
-			var s := i / float(SEGS)
-			var r := lerpf(R0, r1, pow(s, 0.8)) * (lerpf(1.0, 0.8, (s - 0.8) / 0.2) if s > 0.8 else 1.0)
-			if i > 0 and i < SEGS:
-				var e1: Vector3 = (P[i] as Vector3) - (P[a] as Vector3)
-				var e2: Vector3 = (P[c] as Vector3) - (P[i] as Vector3)
-				var ang := e1.angle_to(e2)
-				if ang > 0.001:
-					r = minf(r, maxf(0.9 * 0.5 * (e1.length() + e2.length()) / ang, r * 0.55))
-			for j in SIDES + 1:
-				var n := u * _cs[j] + v * _sn[j]
-				var p: Vector3 = (P[i] as Vector3) + n * r
-				V.append(Vector3((p.x - U.WORLD_HALF) / U.UNITS_PER_M, (fl + p.z) / U.UNITS_PER_M, (p.y - U.WORLD_HALF) / U.UNITS_PER_M))
-				N.append(Vector3(n.x, n.z, n.y))
-				C.append(Color(clampf(0.5 + 0.5 * n.dot(bel), 0.0, 1.0), 0.0, 0.0))
-				T.append(Vector2(acc / 64.0, j / float(SIDES) * 9.0))
-		for i in SEGS:
-			for j in SIDES:
-				var o := base + i * (SIDES + 1) + j
-				I.append_array([o, o + SIDES + 1, o + 1, o + 1, o + SIDES + 1, o + SIDES + 2])
-	necks.visible = not I.is_empty()
-	if I.is_empty():
+	var cam := get_viewport().get_camera_3d()
+	necks.visible = cam != null
+	if cam == null:
 		return
+	var V := PackedVector3Array()
+	var T := PackedVector2Array()
+	var T2 := PackedVector2Array()
+	var I := PackedInt32Array()
+	var eye := cam.global_position
+	var X := cam.global_transform.basis.x
+	var Y := cam.global_transform.basis.y
+	var F := -cam.global_transform.basis.z
+	var foot := U.to3(H["bx"], float(H["by"]) + ROBE_DY, fl)
+	var foc := 540.0 / tan(deg_to_rad(cam.fov) * 0.5)      # pixels at 1080 lines per share of the depth
+	var tall: float = look["neck"][1]
+	var wide: float = look["neck"][0]
+	for i in all.size():
+		var k: Dictionary = all[i]
+		var rear := i >= HYDRA.ROOTS.size()
+		var size := HYDRA.REAR_SIZE if rear else 1.0
+		var Q := HYDRA.curve(k)
+		Q[0] = (Q[0] as Vector3) + Vector3(0.0, 0.0, BREATH * _breath(H) * float(k["rz"]) - ROOT_IN)
+		# it ends on the axis of its head, which leans the way the neck comes in; seen from the side the skull lies before it
+		var e2 := U.to3(Q[2].x, Q[2].y, fl + Q[2].z) - eye
+		var e3 := U.to3(Q[3].x, Q[3].y, fl + Q[3].z) - eye
+		k["lean"] = (Vector2(e3.dot(X), e3.dot(Y)) / e3.dot(F) - Vector2(e2.dot(X), e2.dot(Y)) / e2.dot(F)).normalized()
+		var face := sin(deg_to_rad(U.adiff(float(k["fr"]) * 360.0 / HYDRA.STEPS, 270.0)))
+		var axis := Vector3((sin(_tilt(k)) * HYDRA.NECK_IN * HYDRA.SCREEN.z / HYDRA.SCREEN.x + face * 5.0 * (1.0 - float(k["doze"]))) * size, 0.0, 0.0)
+		Q[2] = (Q[2] as Vector3) + axis
+		Q[3] = (Q[3] as Vector3) + axis
+		var P: Array = []
+		var S := PackedVector2Array()
+		var D := PackedFloat32Array()
+		for n in SEGS + 1:
+			var q := HYDRA.bez(Q, n / float(SEGS))
+			var p := U.to3(q.x, q.y, fl + q.z)
+			P.append([p, q.z])
+			var d := (p - eye).dot(F)
+			D.append(d)
+			S.append(Vector2((p - eye).dot(X), (p - eye).dot(Y)) / d * foc)
+		var len := PackedFloat32Array([0.0])
+		for n in SEGS:
+			len.append(len[n] + S[n].distance_to(S[n + 1]))
+		var all_len := len[SEGS]
+		var hang := smoothstep(0.6, 0.95, -(k["lean"] as Vector2).y)      # comes in from above
+		var short := (26.0 * hang + 18.0 * smoothstep(0.3, 0.8, (k["lean"] as Vector2).y)) * size      # what its head does not hide
+		var behind := (U.to3(k["hx"], k["hy"], fl + float(k["hh"])) - eye).dot(F) - HEAD_PULL + 0.1
+		var low := smoothstep(0.0, 0.5, float(k["doze"])) if i > 2 else 0.0      # the outer two sleep behind every neck that is awake
+		var base := V.size()
+		for n in SEGS + 1:
+			var a := S[maxi(0, n - 1)]
+			var c := S[mini(SEGS, n + 1)]
+			var t := (c - a).normalized()
+			var side := Vector2(t.y, -t.x)
+			var share := n / float(SEGS)
+			var hw := lerpf(NECK_W[0], NECK_W[1], pow(share, 0.7)) * size
+			var wl := hw
+			var wr := hw
+			if n > 0 and n < SEGS:
+				var turn := (S[n] - S[n - 1]).angle_to(S[n + 1] - S[n])
+				var r := (S[n].distance_to(S[n - 1]) + S[n].distance_to(S[n + 1])) * 0.5 / maxf(0.0001, absf(turn))
+				if turn > 0.0:                         # bends to its left (up is + here): the inner side is the left one
+					wl = minf(hw, maxf(4.0, r * 0.92))
+				else:
+					wr = minf(hw, maxf(4.0, r * 0.92))
+			# inside its collar it lies between the two layers of the robe, then it comes forward to its own place
+			var away := ((foot - eye).dot(F) - D[n]) * maxf(1.0 - smoothstep(55.0, 130.0, len[n]), low)
+			var left := all_len - len[n]                # up to its end
+			if left < short:
+				continue
+			var back := maxf(0.0, (foot - eye).dot(F) + REAR_BACK - D[n] if rear else away)
+			# all of it that its head covers lies behind that head
+			back = maxf(back, (behind - D[n]) * smoothstep(1.0, 0.65, left / (70.0 + 110.0 * hang) / size))
+			var shade := lerpf(0.5, 1.0, smoothstep(0.0, 60.0, len[n])) * (0.72 if rear else 1.0 - 0.16 * float(k["doze"]))
+			var v := (all_len - len[n]) / (tall * 2.0 * NECK_W[0] / wide) + i * 0.37
+			for q in 2:
+				var o := side * (wr if q == 1 else -wl)
+				var p: Vector3 = (P[n][0] as Vector3) + (X * o.x + Y * o.y) * (D[n] / foc)
+				V.append(eye + (p - eye) * (1.0 + back / D[n]))
+				T.append(Vector2(float(q), v))
+				# its lower edge meets the water first: one lying flat goes in along its length, not with a straight cut
+				T2.append(Vector2(float(P[n][1]) / U.UNITS_PER_M + Y.y * o.y * (D[n] / foc), shade))
+			if n > 0:
+				var o := base + n * 2 - 2
+				I.append_array([o, o + 1, o + 2, o + 1, o + 3, o + 2])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V
-	arr[Mesh.ARRAY_NORMAL] = N
-	arr[Mesh.ARRAY_COLOR] = C
 	arr[Mesh.ARRAY_TEX_UV] = T
+	arr[Mesh.ARRAY_TEX_UV2] = T2
 	arr[Mesh.ARRAY_INDEX] = I
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	am.surface_set_material(0, neck_mat)
-	for m in [neck_mat, ink_mat]:
-		m.set_shader_parameter("water_y", (water - 1.0) / U.UNITS_PER_M)
-		m.set_shader_parameter("floor_y", (fl - 1.0) / U.UNITS_PER_M)
-		m.set_shader_parameter("arena", ar)
-	neck_mat.set_shader_parameter("flash", flash)
+	for m in [neck_mat, neck_edge]:
+		m.set_shader_parameter("water_h", (water - fl) / U.UNITS_PER_M)
+		m.set_shader_parameter("flash", flash)
 
 # ---------------------------------------------------------------- the bodies of the attacks (hydra_fx_bodies)
 

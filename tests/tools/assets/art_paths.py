@@ -46,6 +46,7 @@ GUARDIANS = ART / 'enemies' / 'waechter_2026-12'   # guardians of the map places
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
 DRAGON_BOSS = ART / 'bosses' / 'dragon_boss'                    # originals: never modify
 DRAGON_PAINTED = ART / 'bosses' / 'drache_2026-12'                # Aschenfluegel in the figure standard, look chosen by the user (23.12.2026); bildki/drache.py
+CHOR_PAINTED = ART / 'bosses' / 'chor_2026-12'                    # Der Chor in the figure standard, faces chosen by the user (24.12.2026); bildki/chor.py
 BOSS_V2 = ART / 'bosses' / 'boss_v2'
 BOSS_COURT = ART / 'bosses' / 'court_2026-12'
 BOSS_SELECTION = ART / 'bosses' / 'selection_concepts_2026-12-14'   # 15 boss concepts (14.12.2026); bildki/vorschlaege.py

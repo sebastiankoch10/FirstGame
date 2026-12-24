@@ -377,5 +377,35 @@
  ],
  "st_bell": [
   "st_bell_1.wav"
+ ],
+ "chor_scream": [
+  "chor_scream_1.wav",
+  "chor_scream_2.wav",
+  "chor_scream_3.wav",
+  "chor_scream_4.wav",
+  "chor_scream_5.wav"
+ ],
+ "chor_cry": [
+  "chor_cry_1.wav",
+  "chor_cry_2.wav",
+  "chor_cry_3.wav"
+ ],
+ "chor_drown": [
+  "chor_drown_1.wav"
+ ],
+ "chor_sing": [
+  "chor_sing_1.wav",
+  "chor_sing_2.wav",
+  "chor_sing_3.wav"
+ ],
+ "chor_groan": [
+  "chor_groan_1.wav",
+  "chor_groan_2.wav",
+  "chor_groan_3.wav"
+ ],
+ "chor_whisper": [
+  "chor_whisper_1.wav",
+  "chor_whisper_2.wav",
+  "chor_whisper_3.wav"
  ]
 }

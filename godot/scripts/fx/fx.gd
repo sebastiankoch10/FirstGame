@@ -620,7 +620,7 @@ func _boss(e: Dictionary) -> void:
 			if dragon:
 				audio.play("dragon_roar", 0.9)
 			elif who == "hydra":
-				audio.play("hydra_roar", 0.9)
+				audio.play("chor_cry", 1.0)
 			elif who == "behemoth":
 				audio.play("swamp_roar", 0.9)
 			rig.add_trauma(0.3)
@@ -632,7 +632,7 @@ func _boss(e: Dictionary) -> void:
 			if dragon:
 				audio.play("dragon_roar", 0.5)
 			elif who == "hydra" and e["key"] in ["flood_rise", "roar"]:
-				audio.play("hydra_water" if e["key"] == "flood_rise" else "hydra_roar", 0.8)
+				audio.play("hydra_water" if e["key"] == "flood_rise" else "chor_cry", 0.9)
 		"boss_release":
 			var k: String = e["key"]
 			if COURT_LIGHT.has(who):
@@ -760,13 +760,13 @@ const TWINS_CUES := {"salvo": ["e_fire_cast", "e_ice_cast"], "ring": ["f_nova", 
 	"link": ["f_strahl", "e_light_cast"], "spirals": ["f_wirbel", "e_fire_cast"], "cross": ["f_strahl", "e_ice_cast"],
 	"frost": ["e_fire_big", "e_ice_hit"], "flood": ["f_welle", "e_fire_cast"], "nova": ["e_fire_big", "e_ice_big"]}
 
-## The cues of a boss's own schedule (the hydra: hydra_ev "sfx"), after the cue table of the GameMaker version
-## (audio_manager: hydra_*); the recordings of water, bubbles, geyser, hiss and roar, the rest from the elements.
+## The cues of a boss's own schedule (the Chor: hydra_ev "sfx"): the water from the GameMaker version, the elements from
+## the abilities, the voices of men and of a church choir only here (user 24.12.2026, Audio/Sources/build_godot_sfx.py).
 const HYDRA_CUES := {"hydra_rise": ["hydra_water"], "hydra_dive": ["hydra_water"], "hydra_swell": ["hydra_bubble"],
 	"hydra_wave": ["hydra_water"], "hydra_bubble": ["hydra_bubble"], "hydra_geyser": ["hydra_geyser"], "hydra_burst": ["hydra_water"],
-	"hydra_charge": ["hydra_roar"], "hydra_beam": ["hydra_geyser"], "hydra_hiss": ["hydra_hiss"], "hydra_bite": ["hydra_hiss", "w_heavy_hit"],
-	"hydra_roar": ["hydra_roar"], "hydra_mist": ["e_wind_cast"], "hydra_flood": ["hydra_water"], "hydra_ice": ["e_ice_big"],
-	"hydra_lightning": ["e_bolt_big"], "hydra_dark": ["e_dark_big"]}
+	"hydra_charge": ["chor_whisper"], "hydra_beam": ["hydra_geyser", "chor_scream"], "hydra_hiss": ["chor_scream"], "hydra_bite": ["w_heavy_hit"],
+	"hydra_roar": ["chor_cry"], "hydra_mist": ["chor_whisper", "e_wind_cast"], "hydra_flood": ["hydra_water"], "hydra_wake": ["chor_groan"],
+	"hydra_drown": ["chor_drown"], "hydra_sing": ["chor_sing"], "hydra_ice": ["e_ice_big"], "hydra_lightning": ["e_bolt_big"], "hydra_dark": ["e_dark_big"]}
 
 func _boss_sfx(e: Dictionary) -> void:
 	for c in HYDRA_CUES.get(String(e["key"]), []):

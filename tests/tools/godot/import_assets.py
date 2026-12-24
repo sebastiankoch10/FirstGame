@@ -724,110 +724,25 @@ def import_ui():
     print(f"ui: {n} pictures, {f} font files")
 
 
-def _majority2(rgba):
-    """2 x 2 blocks of a render -> one image pixel: opaque if at least two of the four are, its colour the most common
-    opaque colour of the block (no mixed colours: the bands of the toon light stay hard)."""
-    h, w = rgba.shape[0] // 2, rgba.shape[1] // 2
-    b = rgba[:h * 2, :w * 2].reshape(h, 2, w, 2, 4).transpose(0, 2, 1, 3, 4).reshape(h, w, 4, 4)
-    op = b[:, :, :, 3] > 127
-    key = (b[:, :, :, 0].astype(np.int64) << 16) | (b[:, :, :, 1].astype(np.int64) << 8) | b[:, :, :, 2]
-    key = np.where(op, key, -1)
-    count = ((key[:, :, :, None] == key[:, :, None, :]) & op[:, :, None, :]).sum(axis=3)
-    count = np.where(op, count, -1)
-    pick = np.take_along_axis(b, count.argmax(axis=2)[:, :, None, None].repeat(4, axis=3), axis=2)[:, :, 0]
-    out = np.zeros((h, w, 4), np.uint8)
-    keep = op.sum(axis=2) >= 2
-    out[keep, :3] = pick[keep, :3]
-    out[keep, 3] = 255
-    return out
-
-
-def import_hydra():
-    """The hydra (K81 package 3) from the toon renders of its own Blender model (tests/tools/bosses/build_hydra.py, as
-    for GameMaker) at the resolution of the screen: the renders at four times the art pixels are halved instead of
-    quartered, so one image pixel is one screen pixel (user 21.12.2026: every figure in the pixel look of the new
-    skeletons, no coarse pixel art). Hard bands, the shared palette of the design, a dark edge of one image pixel. Three
-    atlases (body, heads, glow of eyes and throat) and hydra.json with the light and colours of the neck tubes."""
-    sys.path.insert(0, str(ROOT / "tests" / "tools" / "bosses"))
-    import build_hydra as BH  # noqa: E402
-    if not (BH.WORK / "renders.json").is_file() or not list(BH.WORK.glob("head_open_31.png")):
-        BH.run_render()
-    meta = json.loads((BH.WORK / "renders.json").read_text(encoding="utf-8"))
-    steps = BH.HEAD_STEPS
-    groups = {"hydra_body": [f"body_{p}_{k}" for p, n in (("idle", 4), ("dive", 6), ("death", 6)) for k in range(n)],
-              "hydra_head": [f"head_{t}_{i:02d}" for t in ("closed", "open") for i in range(steps)],
-              "hydra_glow": [f"glow_{t}_{i:02d}" for t in ("closed", "open") for i in range(steps)]}
-    red = {n: _majority2(np.asarray(Image.open(BH.WORK / f"{n}.png").convert("RGBA"))) for g in groups.values() for n in g}
-    colour = [n for n in red if not n.startswith("glow_")]
-    sample = np.concatenate([red[n][red[n][:, :, 3] > 0][:, :3] for n in colour])
-    uniq = np.unique(sample, axis=0)
-    if len(uniq) <= BH.PALETTE_SIZE:
-        pal = uniq
-    else:
-        q = Image.fromarray(sample.reshape(-1, 1, 3)).quantize(BH.PALETTE_SIZE, method=Image.Quantize.MEDIANCUT)
-        pal = np.array(q.getpalette()[:BH.PALETTE_SIZE * 3], np.uint8).reshape(-1, 3)
-    ink = np.array(BH.hex_rgb(BH.INK), np.uint8)
-    for n, a in red.items():
-        op = a[:, :, 3] > 0
-        if n.startswith("glow_"):
-            a[op, :3] = 255
-        elif op.any():
-            px = a[op][:, :3].astype(np.int32)
-            best = np.zeros(len(px), np.int64)
-            for s in range(0, len(px), 200000):
-                d = ((px[s:s + 200000, None, :] - pal[None, :, :].astype(np.int32)) ** 2).sum(axis=2)
-                best[s:s + 200000] = d.argmin(axis=1)
-            a[op, :3] = pal[best]
-            BH.outline(a, ink)
-        red[n] = BH.drop_specks(a)
-    out = OUT / "figures"
+def import_chor():
+    """Der Chor (user 24.12.2026), painted and packed by tests/tools/bildki/chor.py: heads and the light of their eyes in
+    one grid, the robe in two layers, the strip of the necks, and chor.json with their measures."""
+    home, out = AP.CHOR_PAINTED, OUT / "figures"
     out.mkdir(parents=True, exist_ok=True)
-    origins = {"hydra_body": meta["body"]["idle"][0]["origin"], "hydra_head": meta["head"]["closed"][0]["origin"]}
-    origins["hydra_glow"] = origins["hydra_head"]
-    anims = {"hydra_body": {"idle": [0, 4], "dive": [4, 6], "death": [10, 6]},
-             "hydra_head": {"closed": [0, steps], "open": [steps, steps]}}
-    anims["hydra_glow"] = anims["hydra_head"]
-    box = {}
-    for g, names in groups.items():                  # heads and glow share one cell, so a glow sits on its head
-        key = "hydra_head" if g == "hydra_glow" else g
-        for n in names:
-            b = Image.fromarray(red[n]).getchannel("A").getbbox()
-            if b:
-                o = box.get(key)
-                box[key] = b if o is None else (min(o[0], b[0]), min(o[1], b[1]), max(o[2], b[2]), max(o[3], b[3]))
-    for g, names in groups.items():
-        bx = box["hydra_head" if g == "hydra_glow" else g]
-        org = (origins[g][0] * 2.0, origins[g][1] * 2.0)
-        bx = (max(0, min(bx[0], int(org[0]) - 1) - 1), max(0, min(bx[1], int(org[1]) - 1) - 1), max(bx[2], int(org[0]) + 2) + 1, max(bx[3], int(org[1]) + 2) + 1)
-        cells = [Image.fromarray(red[n]).crop(bx) for n in names]
-        cell = (bx[2] - bx[0], bx[3] - bx[1])
-        cols = max(1, min(len(cells), 4096 // cell[0]))
-        rows = math.ceil(len(cells) / cols)
-        atlas = Image.new("RGBA", (cols * cell[0], rows * cell[1]), (0, 0, 0, 0))
-        for i, im in enumerate(cells):
-            atlas.paste(im, ((i % cols) * cell[0], (i // cols) * cell[1]))
-        atlas.save(out / f"{g}.png", optimize=True)
-        m = {"cell": list(cell), "origin": [round(org[0] - bx[0], 1), round(org[1] - bx[1], 1)], "cols": cols, "rows": rows,
-             "dirs": ["right"], "anims": anims[g]}
-        (out / f"{g}.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
-        print(f"hydra: {g}: {len(cells)} cells of {cell[0]}x{cell[1]}, atlas {atlas.size[0]}x{atlas.size[1]}")
-
-    def near(c):
-        d = ((pal.astype(np.int32) - np.array(c, np.int32)[None, :]) ** 2).sum(axis=1)
-        return [round(int(v) / 255.0, 4) for v in pal[d.argmin()]]
-    # the suns of the model: game axes (x east, y south, z down) -> Godot (x east, y up, z south)
-    suns = [[s[0], -s[2], s[1], s[3]] for s in BH.light_dirs()]
-    look = {"suns": suns, "ambient": BH.AMBIENT, "bands": BH.BAND_EDGES, "ink": [round(int(v) / 255.0, 4) for v in ink],
-            "neck_radius": meta["neck_radius_px"], "palette": len(pal),
-            "ramps": {t: [near(BH.hex_rgb(h)) for h in BH.RAMPS[t]] for t in ("scale", "scale_seam", "belly", "belly_seam")}}
-    (out / "hydra.json").write_text(json.dumps(look, indent=1), encoding="utf-8")
-    print(f"hydra: palette {len(pal)} colours ({len(uniq)} in the renders)")
+    for name in ("chor_head", "chor_glow", "chor_robe", "chor_robe_front", "chor_neck"):
+        a = np.asarray(Image.open(home / f"{name}.png").convert("RGBA")).copy()
+        Image.fromarray(a if name == "chor_glow" else _bled(a), "RGBA").save(out / f"{name}.png")
+        print(f"chor: {name} {a.shape[1]}x{a.shape[0]}")
+    for name in ("chor_head", "chor_glow", "chor"):
+        shutil.copyfile(home / f"{name}.json", out / f"{name}.json")
+    for name in ("chor_head", "chor_glow"):
+        _vram_import(out / f"{name}.png")
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["figures", "world", "sfx", "music", "ui", "hydra"]
-    if "hydra" in what:
-        import_hydra()
+    what = sys.argv[1:] or ["figures", "world", "sfx", "music", "ui", "chor"]
+    if "chor" in what:
+        import_chor()
     if "figures" in what:
         import_figures()
     for w in what:

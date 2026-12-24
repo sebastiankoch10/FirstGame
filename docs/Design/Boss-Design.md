@@ -349,6 +349,14 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   1. Figur: Modell, Pixel, Hälse und Köpfe; im Testraum und im Testmodus.
   2. Arena und Mechaniken mit Effekten und Tönen.
   3. Geschriebener Kampf, Endboss von Level 3, Boss-Suite mit Ausweich-Orakel, Aufnahme, Doku.
+- **Neues Aussehen in Godot: Der Chor (Nutzer 24.12.2026, Bild „Chor A“; ersetzt dort Figur, Hälse und Köpfe oben; Regeln, Zeiten, Schaden und Reichweiten bleiben):**
+  - **Figur:** sieben ertrunkene Priester, zusammengewachsen in einem nassen, blaugrünen Gewand mit Schärpe, das bis zur Brust im Becken steht. Aus fünf goldenen Halsringen kommen lange, geringelte Hälse; Gewand, Hälse und Köpfe sind gemalt (2D-Regel, [[Visuelles Leitbild & Animation]] 4.7).
+  - **Sieben eigene Menschen (Nutzer: „B: eigene Menschen“):** der Greis mit weißem Bart, der mit Muscheln und Korallen auf dem Schädel, der mit der Narbe, der Dicke, der Strenge; dahinter der Junge mit den Tränen und der Schließer. Ein getroffener oder schlafender Kopf ist damit immer wiederzuerkennen.
+  - **Alle sieben sind immer da (Nutzer: „Schlafen sichtbar“):** Zu Beginn singen drei. Die übrigen Kampfköpfe hängen mit geschlossenen Augen am Gewand und sind nicht zu treffen, bis sie in ihrer Phase aufwachen; ein verstummter Kopf sinkt schlafend zurück. Die beiden hinteren greifen nie an und sind nie zu treffen.
+  - **Der Siebte (Nutzer: „Ja, und er bricht auf“):** Seine Lippen sind mit Goldfaden zugenäht, um den Hals hängt ein goldener Schlüssel. Er schweigt den ganzen Kampf; beim Vernichtungsangriff „Ertrinkender Saal“ reißt sein Mund auf und er schreit mit.
+  - **Lesbarkeit:** Die Augen leuchten in der Farbe des Elements (Eis blau, Blitz gold, Dunkelheit violett). Wer nicht angreift, singt in Phrasen; wer angreift, reißt den Mund auf.
+  - **Stimmen (Nutzer: „Ja, Chor und Schreie“):** echte Männerstimmen und ein Kirchenchor statt Fauchen und Brüllen der Schlange ([[Audio]]).
+  - **Festlegung des Agenten:** Die Hälse und die Linie des Schweren Bisses beginnen an den Halsringen des Gewands (0, ±75, ±135 statt 0, ±150, ±262 neben dem Bosspunkt); die ruhenden Köpfe, ihre Trefferkreise und die Reichweite bleiben, wo sie waren.
 - **Status:** Teil 1 umgesetzt 07.12. (Figur, Hälse, Becken, Kamera, Trefferflächen, Testraum und Testmodus). Teil 2 umgesetzt 07.12. (Arena mit Flut, acht Mechaniken als 3D-Körper mit eigenen Tönen; bis Teil 3 wählt der gemeinsame Bossablauf sie der Reihe nach), technisch geprüft, nicht abgenommen. Teil 3 umgesetzt 08.12. (geschriebener Kampf, Endboss von Level 3, Arena-Regel, Boss-Suite mit Ausweich-Orakel), technisch geprüft, nicht abgenommen ([[Bosse]]).
 
 ## E5 – Bosse wie in Final Fantasy XIV (Nutzer 20.12.2026, K79; Soll, noch nicht gebaut)

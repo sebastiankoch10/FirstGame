@@ -1,22 +1,48 @@
 extends BossDef
 ## Der Chor, the Hydra of the sunken temple (K81 package 3 part 4; Boss-Design E4; scripts/hydra_boss, hydra_attacks and the
-## written fight of the GameMaker version, every number unchanged). The end boss of the temple: a body in a pool at the
-## boss point of the hall, five necks (three live at first) that spring after their heads, and a half circle in front
+## written fight of the GameMaker version, every number unchanged). The end boss of the temple: seven drowned priests grown together in one
+## robe (user 24.12.2026) in a pool at the boss point of the hall. Five of them fight on long necks that spring after
+## their heads: three are awake at first, a sleeping one hangs over the robe and cannot be hit until it wakes. Two stand
+## behind them and never fight: the young one sings, the one who locked the gate is silent, his lips sewn, until
+## the Vernichtungsangriff tears them open. In front lies a half circle
 ## of the pool as its arena. Once the heroine stands in it the flood rises round it: its touch hurts and holds her. Eight
 ## mechanics built from the shared blocks (circle, ring, line, cone; the flood and the bite are its own rule), three
-## phases at 70 and 35 % with falling and growing heads, the storm flood as its intermission (dived, out of reach), the
+## phases at 70 and 35 % with heads that fall silent and wake, the storm flood as its intermission (dived, out of reach), the
 ## shrinking arena and its Vernichtungsangriff "Ertrinkender Saal". The heads, the necks and the pictures of the attacks
 ## (H.fx, read by the view) are kept here, so every run is the same.
 
 const POOL := Vector2(310.0, 112.0)        # half axes of the pool round the boss point
-const BODY_DY := -46.0                     # waterline of the body, north of the boss point
 const ARENA_DY := 60.0                     # middle of the arena's diameter south of the boss point
 const ARENA_R := 320.0
 const WADE := 26.0                         # how far the heroine gets into the water
 const CONTACT_TICK := 0.6
 const BOARD := [94.08, 93.7, 36.0]         # cells on the floor tiles of the hall: width, depth, first row south of the diameter
-const ROOTS := [[-150.0, 38.0], [0.0, 52.0], [150.0, 38.0], [-262.0, 22.0], [262.0, 22.0]]
-const REST := [[-215.0, 108.0, 150.0], [0.0, 128.0, 176.0], [215.0, 108.0, 150.0], [-320.0, 80.0, 128.0], [320.0, 80.0, 128.0]]
+## The golden collars of the robe the necks leave (x, y on the ground, height), where the heads rest and where they sleep.
+const ROOTS := [[-72.0, 44.0, 98.0], [0.0, 44.0, 119.0], [76.0, 44.0, 100.0], [-130.0, 44.0, 86.0], [137.0, 44.0, 74.0]]
+const REST := [[-215.0, 108.0, 214.0], [0.0, 128.0, 262.0], [215.0, 108.0, 214.0], [-320.0, 80.0, 166.0], [320.0, 80.0, 166.0]]
+const SLEEP := [[-96.0, 46.0, 34.0], [-40.0, 54.0, 30.0], [100.0, 46.0, 34.0], [-150.0, 56.0, 26.0], [158.0, 56.0, 24.0]]
+const REAR := [{"root": [-40.0, 40.0, 76.0], "rest": [-62.0, 2.0, 128.0]}, {"root": [42.0, 40.0, 76.0], "rest": [60.0, 0.0, 128.0]}]
+const NECK_IN := 40.0                      # a neck ends this far over the joint under the jaw, hidden by its head
+const REAR_SIZE := 0.74                    # the two behind are smaller
+const SCREEN := Vector3(2.0, 1.58, 1.22)   # pixels at 1080 lines of a world unit: across, along the ground, up
+## The inner control points of a neck [out, up from its start, out from its end, down from its end] in screen pixels, by
+## where its head stands: BEND_X outward from its collar, BEND_Y below it (tests/tools/bildki/chor_hals.py).
+const BEND_X := [-580.0, -400.0, -270.0, -170.0, -85.0, 0.0, 85.0, 170.0, 270.0, 400.0, 600.0]
+const BEND_Y := [-480.0, -330.0, -220.0, -130.0, -60.0, 0.0, 50.0, 110.0, 190.0, 290.0, 420.0]
+const BEND := [
+	[[0, 256, -42, 246], [0, 249, -40, 237], [0, 211, -27, 184], [0, 181, -17, 141], [0, 156, -8, 106], [0, 131, 0, 71], [0, 156, 8, 106], [0, 181, 17, 142], [0, 211, 27, 183], [0, 249, 40, 237], [0, 256, 42, 246]],
+	[[0, 256, -42, 246], [0, 250, -40, 237], [0, 211, -27, 183], [0, 181, -17, 142], [0, 155, -8, 106], [0, 131, 0, 71], [0, 156, 8, 106], [0, 181, 17, 141], [0, 211, 27, 184], [0, 249, 40, 237], [0, 256, 42, 246]],
+	[[0, 256, -42, 246], [0, 249, -40, 237], [0, 211, -27, 183], [0, 181, -17, 141], [0, 156, -8, 106], [0, 131, 0, 71], [0, 156, 8, 106], [0, 181, 17, 141], [0, 211, 27, 183], [0, 249, 40, 237], [0, 256, 42, 246]],
+	[[0, 256, -41, 246], [0, 248, -38, 236], [-1, 210, -24, 179], [-2, 180, -18, 135], [-3, 154, -9, 103], [0, 131, 0, 71], [3, 154, 9, 103], [2, 180, 17, 135], [1, 210, 24, 179], [0, 248, 37, 236], [0, 256, 41, 246]],
+	[[-5, 259, -27, 227], [-9, 247, -25, 202], [-22, 216, -26, 156], [-28, 183, -29, 100], [-43, 153, -24, 64], [-1, 132, 2, 64], [42, 153, 26, 64], [28, 183, 30, 101], [22, 216, 26, 156], [9, 247, 25, 202], [4, 260, 26, 227]],
+	[[-22, 232, 104, 74], [-30, 209, 88, 52], [-35, 183, 48, 13], [-33, 155, 3, -23], [-41, 130, -18, -38], [-22, 121, 40, -8], [29, 136, 42, -34], [31, 158, 6, -18], [34, 185, -43, 16], [30, 210, -87, 54], [22, 235, -105, 77]],
+	[[-32, 214, 182, -34], [-35, 186, 155, -53], [-29, 158, 89, -84], [-11, 133, 6, -108], [56, 171, -94, -145], [-100, 262, 252, -144], [-45, 206, 132, -135], [15, 143, 10, -97], [32, 163, -81, -77], [37, 189, -152, -47], [33, 218, -184, -30]],
+	[[-35, 208, 205, -117], [-35, 178, 169, -136], [-24, 148, 91, -171], [-3, 128, -10, -189], [24, 148, -124, -178], [-48, 225, 282, -159], [-15, 174, 158, -166], [10, 139, 23, -176], [28, 154, -83, -162], [38, 183, -166, -128], [37, 214, -205, -110]],
+	[[-35, 212, 192, -196], [-33, 182, 152, -220], [-20, 150, 67, -264], [2, 129, -38, -287], [17, 134, -144, -273], [-9, 170, 288, -218], [-5, 150, 175, -255], [5, 140, 48, -274], [24, 156, -60, -256], [37, 187, -148, -210], [37, 218, -190, -184]],
+	[[-35, 222, 167, -275], [-35, 194, 122, -311], [-22, 161, 31, -367], [1, 138, -73, -397], [18, 131, -164, -400], [-14, 156, 299, -360], [-7, 150, 199, -376], [6, 149, 83, -382], [26, 168, -24, -356], [40, 201, -115, -298], [37, 230, -163, -260]],
+	[[-35, 244, 142, -337], [-48, 222, 84, -390], [-37, 193, -15, -454], [-15, 168, -117, -498], [2, 148, -185, -525], [-1, 163, 309, -497], [9, 174, 235, -484], [24, 182, 130, -474], [43, 201, 22, -437], [53, 229, -77, -372], [37, 252, -136, -317]]]
+const SONG := 8.8                          # a phrase of their song every so many seconds
+const LOCKED := 1                          # which of the two behind has the sewn lips
 const ELEMENTS := ["ice", "lightning", "dark", "ice", "lightning"]
 const EL_INDEX := {"ice": 1, "lightning": 2, "dark": 6}   # FxAbilities.EL_NAMES
 const HEADS := 3
@@ -25,8 +51,10 @@ const REACH := 560.0                       # a bite reaches this far from the ro
 const HIT_HEAD := 40.0
 const HIT_NECK := 22.0
 const STEPS := 32                          # the head turns in 11.25 degree steps
-const MOUTH_CLOSED := [103.5, 14.5]        # hydra_parts_data mouth3d: distance and height of the mouth from the joint
-const MOUTH_OPEN := [87.1, -3.2]
+const MOUTH_CLOSED := [17.0, 30.0]         # distance and height of the mouth from the joint under the jaw
+const MOUTH_OPEN := [19.0, 24.0]
+const HIT_CLOSED := 46.6                   # the hit shape of a head lies this far in front of its joint
+const HIT_OPEN := 39.2
 const CURRENT := 520.0                     # the current that carries her into the arena (px/s)
 const BODY_PARTS := [[-110.0, -50.0, 75.0], [0.0, -50.0, 75.0], [110.0, -50.0, 75.0]]   # the body's box (170 x 110) as circles
 const BITE_R := 46.0
@@ -44,6 +72,7 @@ func _init() -> void:
 	base_hp = 9200.0
 	radius = 170.0
 	height = 110.0
+	bar_h = -30.0                          # the name of its attack stands on its robe, not over its faces
 	contact = 0.0
 	death = 2.4
 	enrage_name = "Ertrinkender Saal"
@@ -67,15 +96,25 @@ func setup(sim, b: Dictionary) -> void:
 	b["x"] = bp.x
 	b["y"] = bp.y
 	b["unlocked"] = 9                      # the end boss shows every attack
-	var H := {"bx": bp.x, "by": bp.y, "clock": 0.0, "necks": [], "frame": 0, "dive": 0.0, "atk": {}, "fx": [], "ev": [],
-		"perfect_n": 0}
+	var H := {"bx": bp.x, "by": bp.y, "clock": 0.0, "necks": [], "sunk": 0.0, "dive": 0.0, "atk": {}, "fx": [], "ev": [],
+		"perfect_n": 0, "song": 2.5}
 	for i in ROOTS.size():
 		var r: Array = ROOTS[i]
 		var t: Array = REST[i]
-		H["necks"].append({"rx": bp.x + r[0], "ry": bp.y + r[1], "hx": bp.x + t[0], "hy": bp.y + t[1] - 30.0, "hh": t[2] - 110.0,
-			"vx": 0.0, "vy": 0.0, "vh": 0.0, "yaw": 270.0, "vyaw": 0.0, "open": false, "el": EL_INDEX[ELEMENTS[i]], "elk": ELEMENTS[i],
-			"alive": i < HEADS, "act": {}, "mx": 0.0, "my": 0.0, "mh": 0.0, "fr": frame(270.0), "wet": false, "fall": -1.0,
-			"fall_at": [0.0, 0.0, 270.0], "grow": -1.0})
+		var up := i < HEADS
+		if not up:
+			t = SLEEP[i]
+		H["necks"].append({"rx": bp.x + r[0], "ry": bp.y + r[1], "rz": r[2], "hx": bp.x + t[0], "hy": bp.y + t[1] - (30.0 if up else 0.0),
+			"hh": t[2] - (110.0 if up else 0.0), "vx": 0.0, "vy": 0.0, "vh": 0.0, "yaw": 270.0, "vyaw": 0.0, "open": false, "el": EL_INDEX[ELEMENTS[i]],
+			"elk": ELEMENTS[i], "alive": up, "act": {}, "mx": 0.0, "my": 0.0, "mh": 0.0, "fr": frame(270.0), "wet": false, "fall": -1.0,
+			"grow": -1.0, "doze": 0.0 if up else 1.0, "drop": 0.0, "size": 1.0, "side": -1.0 if r[0] <= 0 else 1.0})
+	H["rear"] = []
+	for q in REAR:
+		var r: Array = q["root"]
+		var t: Array = q["rest"]
+		H["rear"].append({"rx": bp.x + r[0], "ry": bp.y + r[1], "rz": r[2], "hx": bp.x + t[0], "hy": bp.y + t[1], "hh": t[2], "vx": 0.0, "vy": 0.0,
+			"vh": 0.0, "yaw": 270.0, "vyaw": 0.0, "open": false, "fr": frame(270.0), "doze": 0.0, "drop": 0.0, "size": REAR_SIZE,
+			"side": -1.0 if r[0] <= 0 else 1.0})
 	H["arena"] = {"cx": bp.x, "cy": bp.y + ARENA_DY, "r": ARENA_R, "base": ARENA_R, "base0": ARENA_R, "on": false, "rise": 0.0,
 		"surge": 0.0, "keys": [], "skeys": [], "next_hit": 0.0, "shrink": {}, "drown": false}
 	b["hyd"] = H
@@ -117,46 +156,55 @@ func _step(sim, b: Dictionary, dt: float) -> void:
 	_fx_step(H)
 	var air: bool = b["air"]
 	H["dive"] = clampf(float(H["dive"]) + (dt / 1.2 if air else -dt / 1.4), 0.0, 1.0)
+	var sunk: float = clampf(float(b["death_t"]) / death, 0.0, 1.0) if dying_now else float(H["dive"])
+	sunk = sunk * sunk * (3.0 - 2.0 * sunk)
+	H["sunk"] = sunk
+	var drown: bool = H["arena"]["drown"] and not dying_now
+	if dying_now and float(H["song"]) < 1e8:       # its last song is a scream
+		H["song"] = 1e9
+		_voice(sim, b, "drown")
+	elif now >= float(H["song"]):                  # they sing on through the fight
+		H["song"] = now + SONG
+		if not air and not drown:
+			_voice(sim, b, "sing")
 	var necks: Array = H["necks"]
 	for i in necks.size():
 		var k: Dictionary = necks[i]
-		if not k["alive"]:
-			continue
 		var r: Array = REST[i]
 		var ph := now + i * 1.9
-		var open := false
+		var open := drown                          # the drowning hall: they all scream
 		var s := STIFF
 		var tx: float = float(H["bx"]) + r[0] + 9.0 * sin(ph * 1.1)
 		var ty: float = float(H["by"]) + r[1] + 5.0 * sin(ph * 0.8)
 		var th: float = r[2] + 10.0 * sin(ph * 1.6)
 		var yaw := U.pdir(k["hx"], k["hy"], hero.x, hero.y)
-		# under water a head goes into the pool beside its root
-		var px: float = float(k["rx"]) + (20.0 if r[0] > 0.0 else -20.0)
-		var py: float = float(k["ry"]) - 14.0
+		# under water a head goes into the pool beside its collar, far enough back that none sinks over the dry floor
+		var px: float = float(k["rx"]) + 46.0 * signf(ROOTS[i][0])
+		var py: float = float(k["ry"]) - 26.0
+		var sleeps: bool = not k["alive"] or k["fall"] >= 0.0 or now < float(k["grow"])
 		if dying_now:
-			th = -80.0
+			th = -150.0
 			s = 2.2
 			k["act"] = {}
 			open = true
 			tx = px
 			ty = py
-		elif k["fall"] >= 0.0:               # a head falls: the neck goes limp, the head sinks with open jaws, then it is gone
-			var fa: float = now - float(k["fall"])
-			tx = px
-			ty = py
-			th = -95.0
-			s = 1.7
-			open = true
-			yaw = float(k["fall_at"][2]) + 40.0 * minf(1.0, fa)
-			if fa >= 2.2:
-				k["alive"] = false
-				k["fall"] = -1.0
-				k["act"] = {}
-		elif air or now < float(k["grow"]):    # dived, or a new head still under water
-			th = -90.0
+		elif air:                                  # dived
+			th = -150.0                            # down to its crown
 			s = 2.6
 			tx = px
 			ty = py
+		elif sleeps:                               # it falls silent: the neck goes limp, the head sinks onto the robe
+			tx = float(H["bx"]) + float(SLEEP[i][0]) + 2.0 * sin(ph * 0.7)
+			ty = float(H["by"]) + float(SLEEP[i][1])
+			th = float(SLEEP[i][2]) + 3.0 * sin(ph * 1.2)
+			s = 2.6
+			yaw = 270.0
+			open = false
+			if k["fall"] >= 0.0 and now - float(k["fall"]) >= 2.2:
+				k["alive"] = false
+				k["fall"] = -1.0
+				k["act"] = {}
 		elif not (k["act"] as Dictionary).is_empty():
 			var p: Dictionary = _pose_heavy(k, now, hero) if k["act"]["type"] == "bite" else _pose_keys(k, now, [tx, ty, th, yaw])
 			if not p.is_empty():
@@ -168,6 +216,10 @@ func _step(sim, b: Dictionary, dt: float) -> void:
 				s = p["stiff"]
 			if now >= float(k["act"].get("te", 0.0)):
 				k["act"] = {}
+		elif now < float(k["grow"]) + 0.9:         # it wakes: the head comes up slowly
+			s = 3.4
+		k["doze"] = move_toward(float(k["doze"]), 1.0 if sleeps and not dying_now else 0.0, dt / 1.1)
+		k["drop"] = 190.0 * sunk
 		_spring(k, tx, ty, th, yaw, s, dt)
 		k["open"] = open
 		# a head that breaks the waterline throws up water right there (a little hysteresis)
@@ -175,18 +227,24 @@ func _step(sim, b: Dictionary, dt: float) -> void:
 		var crossed: bool = float(k["hh"]) > wl + 4.0 if k["wet"] else float(k["hh"]) < wl - 4.0
 		if crossed:
 			k["wet"] = not k["wet"]
-			var o := 0.0 if k["wet"] else 16.0
-			_splash(H, float(k["hx"]) + U.ldx(o, k["yaw"]), float(k["hy"]) + U.ldy(o, k["yaw"]), 24, 260.0 if absf(k["vh"]) > 150.0 else 200.0, 8.0)
-		var st := 360.0 / STEPS
-		if absf(U.adiff(k["yaw"], float(k["fr"]) * st)) > st * 0.7:
-			k["fr"] = frame(k["yaw"])
-	if dying_now:
-		H["frame"] = mini(5, int(floorf(float(b["death_t"]) / death * 6.0)))
-	elif float(H["dive"]) > 0.01:
-		H["frame"] = mini(5, int(floorf(float(H["dive"]) * 6.0)))
-	else:
-		H["frame"] = int(floorf(now * 3.2)) % 4
+			_splash(H, float(k["hx"]), float(k["hy"]), 24, 260.0 if absf(k["vh"]) > 150.0 else 200.0, 8.0)
+		_turn(k)
+	for i in (H["rear"] as Array).size():          # the two behind only watch her; they go under with the robe
+		var k: Dictionary = H["rear"][i]
+		var t: Array = REAR[i]["rest"]
+		var ph := now * 0.8 + 5.0 + i * 2.3
+		k["drop"] = 330.0 * minf(1.0, sunk * 1.6)      # they go first: none stays in the air once the robe is gone
+		_spring(k, float(H["bx"]) + t[0] + 7.0 * sin(ph), float(H["by"]) + t[1], t[2] + 7.0 * sin(ph * 1.7) - float(k["drop"]),
+			U.pdir(k["hx"], k["hy"], hero.x, hero.y), 4.0, dt)
+		k["open"] = drown or dying_now
+		_turn(k)
 	_layout(b)
+
+## The picture of a head turns in steps, with a little hysteresis.
+static func _turn(k: Dictionary) -> void:
+	var st := 360.0 / STEPS
+	if absf(U.adiff(k["yaw"], float(k["fr"]) * st)) > st * 0.7:
+		k["fr"] = frame(k["yaw"])
 
 ## Critically damped springs for the head (position, height, facing), sub-stepped so a fast strike stays stable.
 static func _spring(k: Dictionary, tx: float, ty: float, th: float, yaw: float, s: float, dt: float) -> void:
@@ -203,22 +261,25 @@ static func _spring(k: Dictionary, tx: float, ty: float, th: float, yaw: float, 
 		k["vyaw"] = float(k["vyaw"]) + (sy * sy * U.adiff(yaw, k["yaw"]) - 2.0 * sy * float(k["vyaw"])) * h
 		k["yaw"] = float(k["yaw"]) + float(k["vyaw"]) * h
 
-## Control points of a neck (cubic curve; x, y on the ground, z its height): it leaves the water upright below the
-## surface and enters the back of the head nearly level; the more it is stretched, the straighter it runs.
+## Control points of a neck (cubic curve; x, y on the ground, z its height) from the middle of its collar into the middle
+## of its head: looked up by where the head stands in the picture (BEND), so no neck folds over itself. The arch over
+## a head below its collar swings to the side that head is on.
 static func curve(k: Dictionary) -> Array:
-	var x0: float = k["rx"]
-	var y0: float = k["ry"]
-	var z0 := -30.0
-	var x3: float = k["hx"]
-	var y3: float = k["hy"]
-	var z3: float = k["hh"]
-	var L := Vector3(x3 - x0, y3 - y0, z3 - z0).length()
-	var dip := 15.0 * (1.0 - clampf((L - 170.0) / 260.0, 0.0, 1.0))
-	var yaw: float = k["yaw"]
-	var cx := cos(deg_to_rad(yaw)) * cos(deg_to_rad(dip))
-	var cy := -sin(deg_to_rad(yaw)) * cos(deg_to_rad(dip))
-	var cz := -sin(deg_to_rad(dip))
-	return [Vector3(x0, y0, z0), Vector3(x0, y0, z0 + L * 0.5), Vector3(x3 - cx * L * 0.38, y3 - cy * L * 0.38, z3 - cz * L * 0.38), Vector3(x3, y3, z3)]
+	var size: float = k["size"]
+	var out: float = k["side"]
+	var a := Vector3(k["rx"], k["ry"], float(k["rz"]) - float(k["drop"]))
+	var z := Vector3(k["hx"], k["hy"], float(k["hh"]) + NECK_IN * size)
+	var x := (z.x - a.x) * out * SCREEN.x / size
+	var y := ((z.y - a.y) * SCREEN.y - (z.z - a.z) * SCREEN.z) / size
+	var i := clampi(BEND_X.bsearch(x) - 1, 0, BEND_X.size() - 2)
+	var j := clampi(BEND_Y.bsearch(y) - 1, 0, BEND_Y.size() - 2)
+	var u := clampf(inverse_lerp(BEND_X[i], BEND_X[i + 1], x), 0.0, 1.0)
+	var v := clampf(inverse_lerp(BEND_Y[j], BEND_Y[j + 1], y), 0.0, 1.0)
+	var p: Array = []
+	for q in 4:
+		p.append(size * lerpf(lerpf(BEND[j][i][q], BEND[j][i + 1][q], u), lerpf(BEND[j + 1][i][q], BEND[j + 1][i + 1][q], u), v))
+	return [a, a + Vector3(out * p[0] / SCREEN.x, 0.0, p[1] / SCREEN.z - NECK_IN * size),
+		z + Vector3(out * p[2] / SCREEN.x, 0.0, -p[3] / SCREEN.z), z]
 
 static func bez(C: Array, t: float) -> Vector3:
 	var u := 1.0 - t
@@ -237,9 +298,11 @@ func _layout(b: Dictionary) -> void:
 		k["mx"] = m.x
 		k["my"] = m.y
 		k["mh"] = m.z
-		if float(k["hh"]) < 20.0:
-			continue                               # under water
-		parts.append([float(k["hx"]) + (m.x - float(k["hx"])) * 0.45, float(k["hy"]) + (m.y - float(k["hy"])) * 0.45, HIT_HEAD])
+		if float(k["hh"]) < 20.0 or float(H["clock"]) < float(k["grow"]) or k["fall"] >= 0.0 and float(H["clock"]) - float(k["fall"]) > 1.3:
+			continue                               # under water, not yet awake or falling asleep
+		var hd := HIT_OPEN if k["open"] else HIT_CLOSED
+		var ha := float(k["fr"]) * 360.0 / STEPS
+		parts.append([float(k["hx"]) + U.ldx(hd, ha), float(k["hy"]) + U.ldy(hd, ha), HIT_HEAD])
 		var C := curve(k)
 		for t in [0.45, 0.75]:
 			var q := bez(C, t)
@@ -363,6 +426,9 @@ func shield(sim, b: Dictionary) -> bool:
 		sim.emit({"t": "boss_cast", "hid": b["hid"], "key": "flood_rise", "x": A["cx"], "y": A["cy"]})
 	return U.pdist(A["cx"], A["cy"], hero.x, hero.y) > float(A["r"]) + WADE + 12.0 or hero.y < float(A["cy"]) - WADE - 12.0
 
+static func _voice(sim, b: Dictionary, key: String) -> void:
+	sim.emit({"t": "boss_sfx", "hid": b["hid"], "key": "hydra_" + key, "x": b["x"], "y": b["y"]})
+
 ## Its fight clock runs from the shrinking arena of the last phase on (hydra_enrage_clock_on).
 func enrage_clock(_sim, b: Dictionary) -> bool:
 	var A: Dictionary = b["hyd"]["arena"]
@@ -380,10 +446,11 @@ func enrage(sim, b: Dictionary) -> bool:
 	b["cast_t"] = 0.0
 	b["cast_len"] = 9.0
 	sim.bosses._say(b, enrage_name, true)
+	_voice(sim, b, "drown")                    # the sewn mouth tears open: the seventh screams with them
 	sim.emit({"t": "boss_enrage", "hid": b["hid"], "x": b["x"], "y": b["y"]})
 	return true
 
-## Heads that live after this step (step "heads"): the others fall, the missing ones grow once the fallen have sunk.
+## Heads that are awake after this step (step "heads"): the others fall silent, sleepers wake once those have sunk.
 func _heads(sim, b: Dictionary, keep: Array) -> void:
 	var H: Dictionary = b["hyd"]
 	var now: float = H["clock"]
@@ -392,7 +459,6 @@ func _heads(sim, b: Dictionary, keep: Array) -> void:
 		var k: Dictionary = H["necks"][i]
 		if k["alive"] and not keep.has(i) and k["fall"] < 0.0:
 			k["fall"] = now
-			k["fall_at"] = [k["hx"], k["hy"], k["yaw"]]
 			k["act"] = {}
 			fell = true
 		elif k["alive"] and keep.has(i) and k["fall"] >= 0.0:
@@ -400,20 +466,16 @@ func _heads(sim, b: Dictionary, keep: Array) -> void:
 	for i in (H["necks"] as Array).size():
 		var k: Dictionary = H["necks"][i]
 		if not k["alive"] and keep.has(i):
-			k["alive"] = true
-			k["fall"] = -1.0
-			k["act"] = {}
-			k["hx"] = k["rx"]
-			k["hy"] = float(k["ry"]) + 30.0
-			k["hh"] = -90.0
-			k["vx"] = 0.0
-			k["vy"] = 0.0
-			k["vh"] = 0.0
-			k["wet"] = true
-			k["grow"] = now + (1.6 if fell else 0.2)
-			_ev(H, k["grow"], "sfx", {"s": "rise"})
+			_wake(k, now + (1.6 if fell else 0.2))
+			_ev(H, k["grow"], "sfx", {"s": "wake"})
 	if fell:
 		sim.emit({"t": "boss_cast", "hid": b["hid"], "key": "roar", "x": b["x"], "y": b["y"]})
+
+static func _wake(k: Dictionary, at: float) -> void:
+	k["alive"] = true
+	k["fall"] = -1.0
+	k["act"] = {}
+	k["grow"] = at
 
 func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
 	match String(s["a"]):
@@ -442,19 +504,8 @@ func reset(sim, b: Dictionary) -> void:
 	A["drown"] = false
 	for i in (H["necks"] as Array).size():
 		var k: Dictionary = H["necks"][i]
-		k["fall"] = -1.0
-		k["grow"] = -1.0
-		if i < HEADS and not k["alive"]:
-			k["alive"] = true
-			k["hh"] = -90.0
-			k["hx"] = k["rx"]
-			k["hy"] = float(k["ry"]) + 30.0
-			k["vx"] = 0.0
-			k["vy"] = 0.0
-			k["vh"] = 0.0
-			k["wet"] = true
-		elif i >= HEADS:
-			k["alive"] = false
+		_wake(k, -1.0)
+		k["alive"] = i < HEADS
 
 ## The chest falls on the floor of the arena, not into the pool.
 func reward_at(_sim, b: Dictionary) -> Vector2:
@@ -467,7 +518,7 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 	match phase:
 		2:
 			return {"loop": 2, "steps": [
-				{"a": "heads", "keep": [0, 2, 3, 4], "t": 2.6, "say": "Ein Haupt faellt, zwei wachsen nach"},
+				{"a": "heads", "keep": [0, 2, 3, 4], "t": 2.6, "say": "Eine Stimme schweigt, zwei erwachen"},
 				{"a": "say", "text": "Phase 2 - Brodelnde Tiefe", "phase": true},
 				{"a": "attack", "k": "flood", "cut": 2.8, "say": "Flutreihe"},
 				{"a": "attack", "k": "row"},
@@ -483,7 +534,7 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "rest", "t": 1.2}]}
 		3:
 			return {"loop": 12, "steps": [
-				{"a": "heads", "keep": [2, 3, 4], "t": 1.8, "say": "Ein Haupt faellt"},
+				{"a": "heads", "keep": [2, 3, 4], "t": 1.8, "say": "Noch eine Stimme schweigt"},
 				{"a": "lift", "say": "Sturmflut"},
 				{"a": "rest", "t": 1.6},
 				{"a": "attack", "k": "wave", "cut": 2.4},
@@ -492,7 +543,7 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "attack", "k": "geyser", "at": "hero", "r": 110.0},
 				{"a": "attack", "k": "wave"},
 				{"a": "land"},
-				{"a": "heads", "keep": [0, 1, 2, 3, 4], "t": 2.4, "say": "Fuenf Haeupter"},
+				{"a": "heads", "keep": [0, 1, 2, 3, 4], "t": 2.4, "say": "Alle erwachen"},
 				{"a": "say", "text": "Phase 3 - Chor der Tiefe", "phase": true},
 				{"a": "shrink", "to": 240.0, "dur": enrage_at},
 				{"a": "attack", "k": "geyser", "cut": 1.0, "say": "Tiefenreihe"},
@@ -508,7 +559,7 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "attack", "k": "cross"},
 				{"a": "rest", "t": 0.8}]}
 	return {"loop": 1, "steps": [
-		{"a": "say", "text": "Phase 1 - Drei Haeupter", "phase": true},
+		{"a": "say", "text": "Phase 1 - Drei Stimmen", "phase": true},
 		{"a": "attack", "k": "row", "say": "Kopfreihe"},
 		{"a": "attack", "k": "bite", "say": "Schwerer Biss"},
 		{"a": "attack", "k": "geyser", "say": "Geysir"},
@@ -670,9 +721,9 @@ func _wave(sim, b: Dictionary) -> float:
 			ex = float(A["cx"]) + U.ldx(R + 46.0, 6.0)
 			ey = float(A["cy"]) + U.ldy(R + 46.0, 6.0)
 		else:
-			ex = float(k["rx"]) + signf(float(k["rx"]) - float(A["cx"])) * 40.0
-			ey = float(H["by"]) - 6.0
-		k["act"] = _act([_key(t, lerpf(k["rx"], ex, 0.4), lerpf(k["ry"], ey, 0.4), 150.0, [A["cx"], float(A["cy"]) + R * 0.5], true, 6.0),
+			ex = float(k["rx"]) + float(k["side"]) * 112.0
+			ey = float(H["by"]) - 60.0             # sideways behind the robe, where there is water
+		k["act"] = _act([_key(t, lerpf(k["rx"], ex, 0.4), lerpf(k["ry"], ey, 0.4), 180.0, [A["cx"], float(A["cy"]) + R * 0.5], true, 6.0),
 			_key(t + 0.75, ex, ey, -95.0, null, false, 7.0), _key_rest(t + 3.1, 4.0)], t + 3.7)
 	_ev(H, t, "sfx", {"s": "roar"})
 	_ev(H, t + 0.95, "sfx", {"s": "dive"})
@@ -749,7 +800,8 @@ func _cross(sim, b: Dictionary) -> float:
 		if keys[ni] == null:
 			keys[ni] = []
 		var from := t if ti == ta else ta + 0.8
-		keys[ni].append_array([_key(from, p[1], p[2], 80.0, [p[3], p[4]], false, 7.0), _key(ti - 0.6, p[1], p[2], 80.0, [p[3], p[4]], true, 9.0), _key_rest(ti + 0.8, 5.0)])
+		var h := 215.0 if p == P[0] else 80.0      # the one straight in front looks over the robe
+		keys[ni].append_array([_key(from, p[1], p[2], h, [p[3], p[4]], false, 7.0), _key(ti - 0.6, p[1], p[2], h, [p[3], p[4]], true, 9.0), _key_rest(ti + 0.8, 5.0)])
 		sim.hazards.line(b["hid"], "hydra_beam", p[1], p[2], p[3], p[4], 70.0, ti - t, 0.8, dmg_c, "Kreuzatem", {"hit_once": true})
 		_fx(H, {"k": "thread", "neck": ni, "x": p[3], "y": p[4], "h": 24.0, "t0": ti - 1.25, "ti": ti, "te": ti + 0.06, "el": k["el"]})
 		_fx(H, {"k": "orb", "neck": ni, "t0": ti - 1.0, "ti": ti, "te": ti + 0.8, "el": k["el"]})
@@ -787,8 +839,8 @@ func _checker(sim, b: Dictionary) -> float:
 	for j in _alive(H):
 		var k: Dictionary = H["necks"][j]
 		var r: Array = REST[j]
-		k["act"] = _act([_key(t, float(H["bx"]) + r[0] * 0.8, float(H["by"]) + r[1] - 40.0, 235.0, null, true, 6.0),
-			_key(t + 0.9, float(H["bx"]) + r[0], float(H["by"]) + r[1], 70.0, null, false, 5.0), _key_rest(t2 + 0.3, 5.0)], t2 + 1.0)
+		k["act"] = _act([_key(t, float(H["bx"]) + r[0] * 0.8, float(H["by"]) + r[1] - 40.0, 215.0, null, true, 6.0),
+			_key(t + 0.9, float(H["bx"]) + r[0], float(H["by"]) + r[1], r[2] - 40.0, null, false, 5.0), _key_rest(t2 + 0.3, 5.0)], t2 + 1.0)
 	_ev(H, t, "sfx", {"s": "roar"})
 	_ev(H, t + 0.2, "sfx", {"s": "bubble"})
 	_ev(H, t1 - 0.1, "sfx", {"s": "bubble"})
@@ -857,7 +909,7 @@ static func _pose_heavy(k: Dictionary, t: float, hero: Hero) -> Dictionary:
 		var e := clampf((t - float(a["t0"])) / (float(a["ts"]) - float(a["t0"])), 0.0, 1.0)
 		e = e * e * (3.0 - 2.0 * e)
 		var tr := 3.0 * sin(t * 70.0) if t > float(a["ts"]) - 0.3 else 0.0
-		return {"x": float(k["rx"]) + U.ldx(30.0 - 60.0 * e, dir) + tr, "y": float(k["ry"]) + U.ldy(30.0 - 60.0 * e, dir), "h": 160.0 + 60.0 * e,
+		return {"x": float(k["rx"]) + U.ldx(30.0 - 60.0 * e, dir) + tr, "y": float(k["ry"]) + U.ldy(30.0 - 60.0 * e, dir), "h": float(k["rz"]) + 90.0 + 60.0 * e,
 			"yaw": dir, "open": e > 0.5, "stiff": 7.0}
 	if t < float(a["ts"]) + 0.12 + (1.6 if a["perfect"] else float(a["hold"])):
 		return {"x": a["ex"], "y": a["ey"], "h": 28.0, "yaw": dir, "open": t < float(a["ts"]) + 0.25, "stiff": 22.0}
@@ -871,6 +923,7 @@ func _mist(sim, b: Dictionary) -> float:
 	var t: float = H["clock"]
 	var ni := _pick_el(H, "dark")
 	var R: float = A["r"]
+	var hx: float = float(A["cx"]) + float(H["necks"][ni]["side"]) * 150.0     # between the others, so it hides none of them
 	var mids := [202.5, 247.5, 292.5, 337.5]
 	var waves := [[0, 2], [1, 3], [0, 2]]
 	var keys: Array = []
@@ -881,7 +934,7 @@ func _mist(sim, b: Dictionary) -> float:
 		var q1: float = mids[waves[w][1]]
 		var lx: float = float(A["cx"]) + U.ldx(R * 0.6, (q0 + q1) * 0.5)
 		var ly: float = float(A["cy"]) + U.ldy(R * 0.6, (q0 + q1) * 0.5)
-		keys.append_array([_key(tw, A["cx"], float(A["cy"]) - 35.0, 190.0, [lx, ly], true, 5.0), _key(tw + 1.4, A["cx"], float(A["cy"]) - 35.0, 170.0, [lx, ly], false, 5.0)])
+		keys.append_array([_key(tw, hx, float(A["cy"]) - 35.0, 190.0, [lx, ly], true, 5.0), _key(tw + 1.4, hx, float(A["cy"]) - 35.0, 175.0, [lx, ly], false, 5.0)])
 		for j in 2:
 			var q: float = mids[waves[w][j]]
 			sim.hazards.cone(b["hid"], "hydra_mist", A["cx"], A["cy"], R + 40.0, q, 45.0, tw + 1.3 - t, 1.6, dmg_m, "Nebel der Dunkelheit",
@@ -906,8 +959,8 @@ func _flood(_sim, b: Dictionary) -> float:
 	A["skeys"] = [[t, 0.0], [t1, 7.0], [t3, 7.0], [t4, 0.0]]
 	for j in _alive(H):
 		var r: Array = REST[j]
-		H["necks"][j]["act"] = _act([_key(t, float(H["bx"]) + r[0] * 0.85, float(H["by"]) + r[1] - 30.0, 235.0, null, true, 6.0),
-			_key(t + 1.2, float(H["bx"]) + r[0], float(H["by"]) + r[1], 140.0, null, false, 5.0), _key_rest(t4, 5.0)], t4 + 0.3)
+		H["necks"][j]["act"] = _act([_key(t, float(H["bx"]) + r[0] * 0.85, float(H["by"]) + r[1] - 30.0, 215.0, null, true, 6.0),
+			_key(t + 1.2, float(H["bx"]) + r[0], float(H["by"]) + r[1], r[2] - 24.0, null, false, 5.0), _key_rest(t4, 5.0)], t4 + 0.3)
 	_ev(H, t, "sfx", {"s": "roar"})
 	_ev(H, t + 1.1, "sfx", {"s": "flood"})
 	return t4 - t + 0.4
@@ -919,7 +972,7 @@ func _event(sim, b: Dictionary, e: Dictionary) -> void:
 	var hero: Hero = sim.hero
 	match String(e["f"]):
 		"sfx":
-			sim.emit({"t": "boss_sfx", "hid": b["hid"], "key": "hydra_" + String(e["s"]), "x": b["x"], "y": b["y"]})
+			_voice(sim, b, e["s"])
 		"splash":
 			_splash(H, e["x"], e["y"], e["n"], e["v"], e["r"])
 		"light":
@@ -933,7 +986,7 @@ func _event(sim, b: Dictionary, e: Dictionary) -> void:
 			var tx: float = float(k["rx"]) + U.ldx(dist, dir)
 			var ty: float = float(k["ry"]) + U.ldy(dist, dir)
 			var ts: float = e["ts"]
-			k["act"] = _act([_key(t, float(k["rx"]) + (tx - float(k["rx"])) * 0.28, float(k["ry"]) + (ty - float(k["ry"])) * 0.28 - 20.0, 235.0, [tx, ty], false, 7.0),
+			k["act"] = _act([_key(t, float(k["rx"]) + (tx - float(k["rx"])) * 0.28, float(k["ry"]) + (ty - float(k["ry"])) * 0.28 - 20.0, 200.0, [tx, ty], false, 7.0),
 				_key(ts - 0.17, tx, ty, 26.0, [tx + U.ldx(40.0, dir), ty + U.ldy(40.0, dir)], true, 24.0), _key_rest(ts + 0.32, 6.0)], ts + 0.8)
 			sim.hazards.circle(b["hid"], "hydra_row", tx, ty - 10.0, TABLE["row"][4], ts - t, 0.22, BossDef.dmg(b, TABLE["row"][3]), "Kopfreihe",
 				{"el": k["el"]})

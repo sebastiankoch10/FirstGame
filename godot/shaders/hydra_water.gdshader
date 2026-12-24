@@ -1,6 +1,6 @@
 // The water of the hydra (hydra_fx_surfaces, hydra_fx_pool_build, hydra_fx_flood_build, hydra_fx_wall_build and
 // hydra_pool_draw of the GameMaker version), lit with the world. mode 0: its pool, deep water in an ellipse round the
-// boss point that ends at the diameter of the arena, foam on its rim and rings where the necks leave it. mode 1: the
+// boss point that ends at the diameter of the arena, foam on its rim and round the robe of the Chor. mode 1: the
 // flood, the floor of the hall under water except the half circle of the arena, foam along its edge. mode 2: the ring
 // wave, a swell with its crest in foam (UV.y: share of its height).
 shader_type spatial;
@@ -14,7 +14,8 @@ uniform vec2 pool_c = vec2(0.0);        // middle of the pool (x, z in metres)
 uniform vec2 pool_r = vec2(1.0);        // its half axes
 uniform vec4 arena = vec4(0.0, 0.0, 6.0, 0.0);   // middle of the diameter (x, z), radius (metres)
 uniform float strength = 1.0;           // how much it stands (alpha)
-uniform vec4 roots[5];                  // where the necks leave the water: x, z, 1 if alive, phase
+uniform vec4 hem = vec4(0.0, 0.0, 1.0, 1.0);   // the hem of the robe in the water: middle (x, z), half axes (metres)
+uniform float hem_k = 0.0;              // how much of it stands
 uniform float now = 0.0;
 varying vec3 wp;
 
@@ -29,19 +30,14 @@ void fragment() {
 	float u = 1.0;                       // distance to its rim (metres)
 	float ring = 0.0;
 	if (mode < 2) {
-		// where a neck leaves the water: a collar of foam round it and rings running out
-		for (int i = 0; i < 5; i++) {
-			vec4 r = roots[i];
-			if (r.z < 0.5) {
-				continue;
-			}
-			float dc = length(p - r.xy);
-			float ph = fract((now + float(i) * 0.53) / 1.7);
-			float d = dc - (28.0 + 28.0 * ph) / 48.0;
-			ring += exp(-d * d * 900.0) * 0.6 * (1.0 - ph);
-			float c = dc - (0.5 + 0.08 * (n - 0.5));
-			ring += exp(-c * c * 260.0) * (0.55 + 0.4 * n2);
+		// where the robe stands in the water: foam along its hem and rings running out
+		float d = (length((p - hem.xy) / hem.zw) - 1.0) * hem.w;
+		for (int i = 0; i < 2; i++) {
+			float ph = fract((now + float(i) * 1.3) / 2.6);
+			float r = d - 0.9 * ph;
+			ring += exp(-r * r * 500.0) * 0.5 * (1.0 - ph) * hem_k;
 		}
+		ring += exp(-d * d * 90.0) * (0.35 + 0.5 * n2) * hem_k;
 	}
 	if (mode == 0) {
 		vec2 q = (p - pool_c) / pool_r;

@@ -83,7 +83,7 @@ func _cast_bars() -> void:
 		if b["dying"] or String(b["cast"]) == "" or not (b["state"] in ["windup", "enrage"]):
 			continue
 		var def: BossDef = b["def"]
-		var p := _screen(b["x"], b["y"], def.height + 34.0 + float(b["lift"]))
+		var p := _screen(b["x"], b["y"], (def.bar_h if def.bar_h != 0.0 else def.height + 34.0) + float(b["lift"]))
 		var q := clampf(float(b["cast_t"]) / maxf(0.05, float(b["cast_len"])), 0.0, 1.0)
 		var w := maxf(220.0, Ui.text_w(Ui.hud_b(), b["cast"], 24) + 60.0)
 		p.y = maxf(p.y, maxf(190.0, hud.messages_end if hud != null else 0.0))   # under the messages of the HUD

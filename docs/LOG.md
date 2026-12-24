@@ -4,6 +4,10 @@ updated: 2026-12-24
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 24.12.2026 · Claude · Boss Der Chor neu ausgearbeitet (Godot)
+Nach dem gewählten Bild Chor A und vier Antworten des Nutzers: gemaltes Gewand in zwei Ebenen, gemalte Hälse, sieben eigene Gesichter mit vier Mündern, Schlafende sichtbar und nicht treffbar, der Siebte schreit erst beim Vernichtungsangriff, Stimmen aus echten Aufnahmen. Regeln, Zeiten und Schaden gleich; Halsansätze am Gewand, Kamera näher ([[DECISIONS]]). Die Halsbögen kommen aus einer gerechneten Tabelle, damit kein Hals über sich selbst knickt. Neu: `tests/tools/bildki/chor.py`, `chor_hals.py`, `FirstGame_ArtPack/bosses/chor_2026-12/`, `godot/assets/figures/chor*`, `godot/assets/sfx/chor_*`, Shader `chor_*`, `figure_cut_edge`. Geändert: `boss_hydra.gd`, `hydra_view.gd`, `boss_def.gd`, `overlay.gd`, `fx.gd`, `figure_batch.gd`, `build_godot_sfx.py`, `import_assets.py`, `hydra_tests.gd`. Entfernt: `hydra_body/head/glow`, Shader `hydra_neck*`.
+Godot-Tests 1951 PASS, 0 FAIL (neu: Hälse folgen ihrem Kopf ohne Sprung); `docs`, `static`, `effects` PASS; alle Attacken, Sturmflut, Vernichtungsangriff und Tod im Bild geprüft; Prüfer `visual-qa` 4 Punkte FAIL (Halsenden, Knicke, Tauchen, Augenlicht der Hinteren), alle behoben und selbst im Bild nachgeprüft, kein zweiter Prüferlauf; Stimmen nur gemessen, nicht gehört; Lasttest und GameMaker-Suiten NOT RUN.
+
 ### 24.12.2026 · Claude · Laubpavian C und Schlange C im neuen Figurenstandard (Godot)
 Laubpavian: 200 Bilder über die alten Haltungen neu gemalt (grau gemachte Haltungen, eigener Text je Blickrichtung und für liegende Bilder). Schlange: neues Werkzeug `wesen.py` für Figuren ohne alte Bilder, fünf Richtungen aus dem gewählten Bild, 115 Bilder; Stehen, Kriechen, Rückansichten und Sterben gerechnet. Keine Spielwerte geändert. Geändert: `tests/tools/bildki/helden.py`, `wesen.py` (neu), `male.py` (Sperre nennt ihren Prozess), `art_paths.py` (`ENEMIES_PAINTED`, `FIGURE_CHOICES`), `import_assets.py`, `FirstGame_ArtPack/gegner_2026-12/`, `godot/assets/figures/baboon.*`, `forest_snake.*`.
 Godot-Tests 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa`: Freistellung und Stand PASS, Maske des Pavians uneinheitlich und Schlange im Wald schwer zu sehen als offen eingetragen ([[Bugs & Ideen]]); Lasttest und GameMaker-Suiten NOT RUN.
@@ -137,13 +141,3 @@ Jeder Hauptboss bringt zusätzlich Einschlagsalven (Bild der Bombe), fünf wechs
 
 ### 22.12.2026 · Claude · K84 (Samurai-Stilprobe Arcade/Diorama) ans Ende des Dauerauftrags eingetragen
 - docs: Roadmap, DECISIONS, Bugs & Ideen, HANDOFF. Noch nichts gebaut.
-
-### 22.12.2026 · Claude · K83 B1 Licht und Kontrast (Godot)
-Alles Leuchtende schwächer, Wald und Burg dunkler mit mehr Kontrast, Licht auf Figuren gedeckelt (Seidenkönigin wieder erkennbar), Lichter und Glanzpunkte addieren sich nicht. `godot/shaders/`, `godot/scripts/fx/fx_kit.gd`, `godot/scripts/view/`. Tests 1839 PASS.
-
-### 2026-12-22 · Claude · K82 Fähigkeiten, Bosse, Heilung (Godot)
-- Faktoren je Fähigkeit und Rang (`ability_tune.json`), Haltregel, Karussell neu, Heilung als sechste passive Form (`form_heilung.gd`, sieben neue Symbole), Bossleben je Boss und Stufe (2 bis 3 min), Eliten; Messwerkzeug `balance.py`, `godot/tests/bench.gd`. Godot-Tests 1839 PASS. [[Roadmap & Vertical Slice]], [[Godot-Fassung]], [[Boss-Design]], [[DECISIONS]]
-
-### 2026-12-22 · Codex · Zwei animierte Samurai für Claude Code
-- `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/` mit `arcade/`, `diorama/`, `quelle/`, Tempelaufnahmen, `animation.html`, `index.html` und `README.md`. Je 24 Aktionen in acht Richtungen. [[Visuelles Leitbild & Animation]], [[Roadmap & Vertical Slice]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
-- Godot-Render, Import, Figurenlader und Abgleich mit der Vorschau PASS. Nach visueller Zweitprüfung Zopf bei der Rolle und Klingenrücken nachgearbeitet. Spielintegration und Spieltest NOT RUN.

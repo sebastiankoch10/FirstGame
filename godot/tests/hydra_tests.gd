@@ -14,6 +14,8 @@ func run_all(runner) -> void:
 	test_bite()
 	test_script()
 	test_heads_and_storm()
+	test_sleepers()
+	test_necks()
 	test_enrage()
 	test_reset_and_death()
 	test_schedule()
@@ -76,7 +78,7 @@ func test_spawn() -> void:
 		and T.near(s.map.boss.x, 2048.0) and T.near(s.map.boss.y, 2048.0 - 2.0 * 48.0), str(s.map.boss))
 	T.check("hydra: its life, name and eight abilities", i >= 0 and T.near(H.max_hp[i], Bosses.HP_FACTOR * 9200.0 * 14.5 * T.level_hp, 1.0)
 		and b["name"] == "DER CHOR" and (b["def"] as BossDef).abilities.size() == 8 and b["unlocked"] == 9)
-	T.check("hydra: three of its five heads live at first", alive == 3 and (Y["necks"] as Array).size() == 5)
+	T.check("hydra: three of its five fighting heads are awake at first", alive == 3 and (Y["necks"] as Array).size() == 5)
 	T.check("hydra: body, heads and necks are its hit shapes", (b["parts"] as Array).size() == 3 + 3 * 3, str((b["parts"] as Array).size()))
 	T.check("hydra: phases at 70 and 35 percent", (b["def"] as BossDef).phase_of(0.71) == 1 and (b["def"] as BossDef).phase_of(0.7) == 2
 		and (b["def"] as BossDef).phase_of(0.35) == 3)
@@ -196,7 +198,7 @@ func test_script() -> void:
 		if order.size() >= 8:
 			break
 	T.check("hydra: phase 1 runs its written order", order == ["row", "bite", "geyser", "cross", "wave", "checker", "mist", "flood"], str(order))
-	T.check("hydra: its names show", said.has("DER CHOR") and said.has("Phase 1 - Drei Haeupter") and said.has("Kreuzatem"), str(said))
+	T.check("hydra: its names show", said.has("DER CHOR") and said.has("Phase 1 - Drei Stimmen") and said.has("Kreuzatem"), str(said))
 
 func test_heads_and_storm() -> void:
 	var s := _sim()
@@ -215,7 +217,7 @@ func test_heads_and_storm() -> void:
 	for k in (b["hyd"]["necks"] as Array).size():
 		if b["hyd"]["necks"][k]["alive"]:
 			alive.append(k)
-	T.check("hydra: in phase 2 a head falls and two grow", changed and alive == [0, 2, 3, 4], str(alive))
+	T.check("hydra: in phase 2 one head falls silent and two wake", changed and alive == [0, 2, 3, 4], str(alive))
 	var s3 := _sim()
 	var b3 := _hydra(s3)
 	var H3 := s3.horde
@@ -230,6 +232,54 @@ func test_heads_and_storm() -> void:
 	H3.damage(s3, j, 500.0, 0, 90.0)
 	s3.step({})
 	T.check("hydra: in the storm flood it dives out of reach", b3["air"] and b3["phase"] == 3 and H3.hp[j] >= float(b3["hp_lock"]) - 0.01)
+
+## Parts of its body a hit finds near a head.
+func _hittable(b: Dictionary, k: Dictionary) -> bool:
+	for p in b["parts"]:
+		if float(p[2]) == HYDRA.HIT_HEAD and Vector2(p[0], p[1]).distance_to(Vector2(k["hx"], k["hy"])) < 60.0:
+			return true
+	return false
+
+## Seven faces are always there (user 24.12.2026): who sleeps hangs on the robe and cannot be hit until he wakes, and the
+## two behind never can; the seventh opens his sewn mouth only when the hall drowns.
+func test_sleepers() -> void:
+	var s := _sim()
+	var b := _hydra(s)
+	var H: Dictionary = b["hyd"]
+	_run(s, b, 1.0)
+	var N: Array = H["necks"]
+	T.check("Chor: seven heads from the start", N.size() == 5 and (H["rear"] as Array).size() == 2)
+	T.check("Chor: the fourth and fifth head sleep low on the robe", float(N[3]["doze"]) == 1.0 and float(N[4]["doze"]) == 1.0 and float(N[3]["hh"]) < 60.0 and not N[3]["open"])
+	T.check("Chor: only waking heads can be hit", _hittable(b, N[0]) and _hittable(b, N[1]) and _hittable(b, N[2]) and not _hittable(b, N[3]) and not _hittable(b, N[4]))
+	T.check("Chor: the two behind cannot be hit", not _hittable(b, H["rear"][0]) and not _hittable(b, H["rear"][1]))
+	(b["def"] as BossDef).step_extra(s, b, {"a": "heads", "keep": [0, 1, 2, 3, 4], "t": 0.5})
+	_run(s, b, 4.0)
+	T.check("Chor: the sleepers wake, rise and can be hit", N[3]["alive"] and float(N[3]["doze"]) == 0.0 and _hittable(b, N[3]) and _hittable(b, N[4]))
+	T.check("Chor: the seventh keeps his mouth shut", not H["rear"][HYDRA.LOCKED]["open"])
+	(b["def"] as BossDef).enrage(s, b)
+	_run(s, b, 0.2)
+	T.check("Chor: when the hall drowns all seven scream", H["rear"][HYDRA.LOCKED]["open"] and N[0]["open"] and N[4]["open"])
+
+## A head that swings over the whole arena never makes its neck flip from one side to the other.
+func test_necks() -> void:
+	var s := _sim()
+	var b := _hydra(s)
+	var worst := 0.0
+	for n in b["hyd"]["necks"]:
+		var k: Dictionary = (n as Dictionary).duplicate()
+		k["doze"] = 0.0
+		k["yaw"] = 270.0
+		for y in [40.0, 160.0, 300.0]:
+			var last := Vector3.ZERO
+			for i in 121:
+				k["hx"] = float(b["x"]) - 300.0 + i * 5.0
+				k["hy"] = float(b["y"]) + y
+				k["hh"] = 40.0
+				var q := HYDRA.bez(HYDRA.curve(k), 0.45)
+				if i > 0:
+					worst = maxf(worst, q.distance_to(last))
+				last = q
+	T.check("Chor: a neck follows its head without a jump", worst < 15.0, "%.1f per 5" % worst)
 
 func test_enrage() -> void:
 	var s := _sim()
@@ -261,7 +311,7 @@ func test_reset_and_death() -> void:
 	var alive := 0
 	for k in Y["necks"]:
 		alive += 1 if k["alive"] else 0
-	T.check("hydra: a lost life brings back three heads and the whole arena", alive == 3 and T.near(Y["arena"]["base"], HYDRA.ARENA_R))
+	T.check("hydra: a lost life brings back three awake heads and the whole arena", alive == 3 and T.near(Y["arena"]["base"], HYDRA.ARENA_R))
 	var H := s.horde
 	H.hp[H.index_of(b["hid"])] = 0.0
 	s.step({})

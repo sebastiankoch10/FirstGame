@@ -1,10 +1,11 @@
 # Recorded sounds only the Godot version has (K83: the burning fuse of the Lunte; the end of the story, 23.12.2026: the
-# knock at the door and the one great bell). Same source and licence as
+# knock at the door and the one great bell; the voices of the Chor, 24.12.2026). Same source and licence as
 # build_recorded_sfx.py (Sonniss GDC bundles, see sonniss.py); writes godot/assets/sfx/<cue>_<n>.wav and slots.json.
 #
-#   py -3.10 Audio/Sources/build_godot_sfx.py
+#   py -3.10 Audio/Sources/build_godot_sfx.py [CUE ...]      all, or only cues whose name begins so
 import json
 import os
+import sys
 import wave
 
 import numpy as np
@@ -69,39 +70,175 @@ def room(y, seconds, share):
     return w * share * np.abs(y).max() / max(1e-9, np.abs(w).max())
 
 
-MADE = {"st_knock": knock, "st_bell": bell}
+# ---- the voices of the Chor: a church choir's chord in D minor and the screams of single men, each scream tuned to a
+# note of that chord by its speed, so that the seven scream together
+SCREAMS = [("344 Audio - Screaming", "Male Serial Killer Attacking 1"), ("344 Audio - Screaming", "Male in Shock 4"),
+           ("Bottle Rocket", "Scream_Frightened_Male"), ("Medieval Battle", "Male Warrior 2 Scream"), ("SoundBits", "Male_Shout-of-Pain_132")]
+CHOIR = ("Certified Audio", "Church Choir_Dm")
+D3, F3, A3, D4, F4 = 146.8, 174.6, 220.0, 293.7, 349.2
+_voices = {}
+
+
+def voice(src, start=0.0, end=None):
+    if src not in _voices:
+        url, member, _ = B.resolve(*src)
+        _voices[src] = B.load(url, member)[0]
+    m = _voices[src][int(start * B.SR):None if end is None else int(end * B.SR)].copy()
+    return m / max(1e-9, np.abs(m).max())
+
+
+def pitch(y):
+    """The height of a sung or screamed tone (Hz): the strongest repetition in its loudest part."""
+    n = int(0.12 * B.SR)
+    power = np.convolve(y ** 2, np.ones(n), "valid")
+    x = y[int(power.argmax()):][:n]
+    x = x - x.mean()
+    c = np.correlate(x, x, "full")[len(x) - 1:]
+    lo, hi = int(B.SR / 650), int(B.SR / 90)
+    peak = c[lo:hi].max()
+    k = lo + next(i for i in range(1, hi - lo - 1) if c[lo + i] >= 0.86 * peak and c[lo + i] >= c[lo + i - 1] and c[lo + i] >= c[lo + i + 1])
+    return B.SR / k
+
+
+def tuned(y, note):
+    """The scream at the height of a note, brought there by its speed (never faster than it was)."""
+    k = pitch(y) / note
+    while k < 0.98:
+        k *= 2.0
+    return slower(y, k)
+
+
+def dry(y, attack=0.01, tail=0.12):
+    a, b = int(attack * B.SR), min(len(y), int(tail * B.SR))
+    y = y.copy()
+    y[:a] *= np.linspace(0, 1, a)
+    y[-b:] *= np.cos(np.linspace(0, np.pi / 2, b)) ** 2
+    return y
+
+
+def lay(parts, seconds):
+    """Sounds over one another: (start in seconds, share, sound)."""
+    y = np.zeros(int(seconds * B.SR))
+    for at, share, x in parts:
+        i = int(at * B.SR)
+        x = x[:len(y) - i]
+        y[i:i + len(x)] += share * x
+    return dry(y, 0.004, 0.35)
+
+
+def chord(k, attack=0.05):
+    return dry(slower(voice(CHOIR), k), attack, 0.6)
+
+
+def chor_scream():
+    """One head alone: a man's scream, deeper, in the hall."""
+    out = []
+    for src, note in zip(SCREAMS, (A3, D4, D4, A3, F3)):
+        y = dry(tuned(voice(src), note))
+        y = lay([(0.0, 1.0, y)], len(y) / B.SR + 0.9)
+        out.append(y + room(y, 1.3, 0.4))
+    return out, L_MID
+
+
+def chor_cry():
+    """All of them at once, in D minor over the choir's chord: the entry and every call."""
+    out = []
+    for turn in range(3):
+        notes = [D3, F3, A3, D4, F4]
+        parts = [(0.0, 0.85, chord(1.5 + 0.12 * turn, 0.02))]
+        for i, src in enumerate(SCREAMS):
+            parts.append((0.03 + 0.055 * ((i * 2 + turn) % 5), 0.42, dry(tuned(voice(src), notes[(i + turn) % 5]))))
+        y = lay(parts, 3.2)
+        out.append(y + room(y, 1.9, 0.45))
+    return out, L_BIG
+
+
+def chor_drown():
+    """The last attack: the six scream one after the other, then the seventh, whose mouth was sewn shut, over them all."""
+    parts = [(0.0, 0.8, chord(2.2, 0.3)), (1.5, 0.9, chord(1.6, 0.05))]
+    for i in range(6):
+        parts.append((0.22 * i, 0.4, dry(tuned(voice(SCREAMS[i % 5]), (D3, F3, A3, D3, A3, D4)[i]))))
+    last = tuned(voice(SCREAMS[3]), D4)
+    parts += [(1.55, 0.95, dry(last)), (1.57, 0.6, dry(slower(last, 1.5)))]
+    y = lay(parts, 5.0)
+    return [y + room(y, 2.4, 0.5)], L_BIG
+
+
+def chor_sing():
+    """Their song while they wait: slow chords of the choir, a man's depth, over the murmur of the monks."""
+    out = []
+    for turn, steps in enumerate([(0, -2, -5), (0, 3, -2), (-5, -2, 0)]):
+        parts = [(0.0, 0.5, dry(voice(("STRANGE WORLDS PART 2", "monks on mars"), 20 + 31 * turn, 28.5 + 31 * turn), 1.2, 2.0))]
+        for i, st in enumerate(steps):
+            parts.append((0.25 + 2.1 * i, 0.7, chord(1.75 * 2 ** (-st / 12), 0.45)))
+        y = lay(parts, 8.4)
+        y = dry(y + room(y, 2.6, 0.5), 0.5, 1.6)
+        out.append(y)
+    return out, L_SOFT
+
+
+def chor_groan():
+    """A sleeping face wakes."""
+    out = []
+    for src, k in ((("Glitchedtones - Zombie", "Zombie Subject B Groan (8)"), 1.15), (("Human Vocalizations", "voice_male_b_death_low_09"), 1.2),
+                   (("Glitchedtones - Zombie", "Zombie Groan Pitched Down (6)"), 1.0)):
+        x = voice(src)[:int(2.0 * B.SR)]
+        y = lay([(0.0, 1.0, dry(slower(x, k), 0.05, 0.4))], 3.0)
+        out.append(y + room(y, 1.6, 0.4))
+    return out, L_MID
+
+
+def chor_whisper():
+    """A head draws breath for its beam."""
+    out = []
+    for src, a, b in ((("Supernatural Ghosts", "Male Ghostly Voice, Hide"), 2.4, 4.6), (("Ghosts Return", "GHOST Male, Whisper"), 0.0, 1.9),
+                      (("Airborne Sound", "Breaths,Male,Exhale,Ghost"), 0.2, 2.4)):
+        x = dry(voice(src, a, b), 0.05, 0.3)
+        y = lay([(0.0, 1.0, x)], len(x) / B.SR + 0.6)
+        out.append(y + room(y, 1.4, 0.35))
+    return out, L_MID
+
+
+MADE = {"st_knock": knock, "st_bell": bell, "chor_scream": chor_scream, "chor_cry": chor_cry, "chor_drown": chor_drown,
+        "chor_sing": chor_sing, "chor_groan": chor_groan, "chor_whisper": chor_whisper}
+
+
+def write(name, y):
+    with wave.open(os.path.join(OUT, name), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(B.SR)
+        w.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
 
 
 def main():
+    only = tuple(sys.argv[1:])
     path = os.path.join(OUT, "slots.json")
     with open(path, encoding="utf-8") as f:
         table = json.load(f)
     for cue, c in CUES.items():
+        if only and not cue.startswith(only):
+            continue
         table[cue] = []
         for n, (lib, fname, start) in enumerate(c["src"], 1):
             url, member, _ = B.resolve(lib, fname)
             m, _sr, _ch = B.load(url, member)
             y, a, b = B.cut(m, dict(start=start, end=start + c["len"]), c["len"], window=True)
-            y = B.level(y, c["lvl"])
             name = f"{cue}_{n}.wav"
-            with wave.open(os.path.join(OUT, name), "wb") as w:
-                w.setnchannels(1)
-                w.setsampwidth(2)
-                w.setframerate(B.SR)
-                w.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
+            write(name, B.level(y, c["lvl"]))
             table[cue].append(name)
             print(name, member.split("/")[-1][:60], f"{a:.2f}-{b:.2f} s")
     for cue, make in MADE.items():
-        y, lvl = make()
-        y = B.level(y, lvl)
-        name = f"{cue}_1.wav"
-        with wave.open(os.path.join(OUT, name), "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(B.SR)
-            w.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
-        table[cue] = [name]
-        print(name, f"{len(y) / B.SR:.2f} s, peak {np.abs(y).max():.2f}")
+        if only and not cue.startswith(only):
+            continue
+        takes, lvl = make()
+        table[cue] = []
+        for n, y in enumerate(takes if isinstance(takes, list) else [takes], 1):
+            y = B.level(y, lvl)
+            name = f"{cue}_{n}.wav"
+            write(name, y)
+            table[cue].append(name)
+            print(name, f"{len(y) / B.SR:.2f} s, peak {np.abs(y).max():.2f}")
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(table, indent=1))
 
