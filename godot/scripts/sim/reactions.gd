@@ -293,12 +293,12 @@ static func joint_times(f: Form, own: float, common: float) -> int:
 	return 1 + more
 
 ## A step of a fused ability after its cooldown fell (Abilities.step); returns its cooldown. The keeper of the place
-## runs the cast of both, its partner only waits.
-func joint_step(sim, f: Form, enabled: bool) -> float:
+## runs the cast of both, its partner only waits. `go` (K85): a hit of her weapon released it, or her weapon finds no one.
+func joint_step(sim, f: Form, enabled: bool, go: bool = true) -> float:
 	if f.fused == 0 or apart:
 		if not apart:
 			return 0.0
-		if enabled and f.cooldown <= 0.0:
+		if enabled and go and f.cooldown <= 0.0:
 			var w := f.values(sim)
 			if f.cast(sim, w):
 				f.casts += 1
@@ -308,7 +308,7 @@ func joint_step(sim, f: Form, enabled: bool) -> float:
 	if p == null or not enabled:
 		return f.cooldown
 	var cd := f.cooldown
-	if cd <= 0.0:
+	if cd <= 0.0 and go:
 		var common := joint_cooldown(sim, f, p)
 		var first := f if order(f.id, p.id)[0] == f.id else p
 		var second := p if first == f else f

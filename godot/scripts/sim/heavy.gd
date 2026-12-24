@@ -229,6 +229,8 @@ func _blow(sim) -> void:
 			s["x"] = hero.x
 			s["y"] = hero.y
 			s["dir"] = dir
+			if is_same(s, first):
+				sim.abilities.weapon_hit(sim, dir)     # K85: the hit releases the abilities that are ready
 			if T.has("charge"):      # the sword circles start with the cut all around her
 				# they carry the element of the stage "Ladung", else the finale's (heavy_rings_begin)
 				var rel: int = sim.charge_element(false)

@@ -14,6 +14,14 @@ const INFO := -1                  # the card of a complete build ("Build vollsta
 const HEAL_FORM := 301                                                      # the neutral Heilung: Erneuerung
 const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall", "heilung"]     # the fairy's shield of light first (spell_variant_absorb)
 const ECHO_MAX := 12              # fmc_echo_add: at most so many echoes wait
+## K85 "Kugeln und Hits" (user 24.12.2026): the hits of her weapon release the active abilities. A ready ability
+## waits for the next hit; the hit releases all that are ready, one after the other in the order of the places. The
+## time it waited is taken off its next cooldown, so on average every ability casts as often as its cooldown says
+## (one that is a whole cooldown behind casts twice). While her weapon finds no one the abilities cast by themselves.
+const HIT_GAP := 6.0              # steps between the abilities one hit releases
+const HIT_AGAIN := 8.0            # steps to the second cast of an ability a whole cooldown behind
+const SELF_WAIT := 20.0           # steps without a blow and without an enemy in reach of her weapon: then they cast by themselves
+const HIT_WAIT_MAX := 240.0       # safety: an ability never waits longer than this for a hit
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
 var passive: Array = []
@@ -23,6 +31,8 @@ var echoes: Array = []            # f_echo: [seconds waited, form, values at hal
 var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
 var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
 var rx: Reactions                 # the reactions and fusions of the run (Sim sets it): the partners of the fusions cast too
+var on_hits := true               # K85: off, the abilities cast on their own clocks as before (measuring, tests of the forms)
+var idle := SELF_WAIT             # steps her weapon has had no blow under way and no enemy in reach (SELF_WAIT); a weapon that rests counts as that
 var main_els: Array = []          # the main elements of her level (Sim sets it): new abilities are offered with one of them; empty: neutral forms only
 
 func setup(seed_value: int) -> void:
@@ -79,6 +89,21 @@ func find(id: int) -> Form:
 		if f.id == id:
 			return f
 	return null
+
+## A hit of her weapon goes off (Heavy: the first cut of a blow starts; Arcane: the staff lets go; K85): every active
+## ability that is ready is released, one after the other in the order of the places. `dir` is the direction of the hit.
+func weapon_hit(sim, dir: float) -> void:
+	idle = 0.0
+	if not enabled or not on_hits:
+		return
+	var els: Array = []
+	for f in active:
+		if f.cooldown > 0.0 or f.due >= 0.0:
+			continue
+		f.due = 0.0 if els.is_empty() else els.size() * HIT_GAP + 1.0     # this step counts for those that wait their turn
+		els.append(f.el)
+	if not els.is_empty():
+		sim.emit({"t": "ab_release", "x": sim.hero.x, "y": sim.hero.y, "dir": dir, "els": els, "gap": HIT_GAP})
 
 ## The partners of the fusions: they left the bar and go on casting (rx.fused).
 func _fused() -> Array:
@@ -390,17 +415,41 @@ func step(sim) -> void:
 		f.tune(sim)
 	var hero: Hero = sim.hero
 	var tick := 1.0 + hero.cd_speed + (1.0 if hero.desperate() else 0.0)   # Notwehr (ab3_cooldown_haste), Fliegende Formeln
+	idle = SELF_WAIT if not on_hits or not sim.weapon_enabled() else (0.0 if sim.weapon_engaged() else idle + 1.0)
+	var free: bool = idle >= SELF_WAIT         # her weapon finds no one: nothing waits for a hit
 	for f in casters:
-		f.cooldown = maxf(0.0, f.cooldown - tick)
+		if rx != null and rx.fused.has(f) and not Reactions.apart:
+			f.cooldown = rx.joint_step(sim, f, enabled, false)     # the partner of a fusion only waits
+			f.step(sim)
+			continue
+		f.cooldown -= tick
+		if not enabled:
+			f.cooldown = maxf(0.0, f.cooldown)
+			f.due = -1.0
+		elif f.due > 0.0:
+			f.due -= 1.0
+		elif f.due < 0.0 and f.cooldown <= 0.0 and (free or f.cooldown <= -HIT_WAIT_MAX):
+			f.due = 0.0
+			if f.cooldown > -tick:
+				f.cooldown = 0.0      # ready in this very step: there is no wait to count
+		var go: bool = enabled and f.due == 0.0 and f.cooldown <= 0.0
+		var waited: float = f.cooldown
+		var before: int = f.casts
 		if rx != null and not rx.fused.is_empty() and (f.fused != 0 or rx.fused.has(f)):
-			f.cooldown = rx.joint_step(sim, f, enabled)     # the two of a fusion cast as one
-		elif enabled and f.cooldown <= 0.0:
+			f.cooldown = rx.joint_step(sim, f, enabled, go)     # the two of a fusion cast as one
+		elif go:
 			var v: Dictionary = f.values(sim)
 			if f.cast(sim, v):
 				f.cooldown = v["cooldown"]
 				f.casts += 1
 				if f.chose("f_echo"):
 					echo_add(f, v)
+		if f.casts > before:
+			# the time it waited for the hit counts: a whole cooldown at most, and then it casts once more at once
+			f.cooldown += maxf(waited, -f.cooldown)
+			f.due = HIT_AGAIN if f.cooldown <= 0.0 else -1.0
+		elif go:
+			f.cooldown = 0.0        # nobody in its reach: it stays released, and that wait does not count
 		f.step(sim)
 	if enabled:
 		for f in passive:

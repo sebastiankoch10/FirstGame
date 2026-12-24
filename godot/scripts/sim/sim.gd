@@ -372,6 +372,17 @@ func offers(level: int, source: String) -> Array:
 	reactions.weapon_els = weapon_elements()
 	return abilities.offers(level, source)
 
+## Her weapon is at work (K85, Abilities.step): a blow under way or an enemy in its reach. Then the ready abilities wait
+## for its next hit; else they cast by themselves.
+func weapon_engaged() -> bool:
+	if hero.klass == "samurai":
+		return heavy.on or horde.nearest(hero.x, hero.y, float(Heavy.SHAPE[heavy.seq_peek() - 1][0]) + 8.0) >= 0
+	return arcane.on or arcane.pending > 0 or arcane.target(self, Arcane.RANGE) >= 0
+
+## Her weapon strikes at all (tests let it rest): without it nothing waits for a hit.
+func weapon_enabled() -> bool:
+	return hero.hp > 0.0 and (heavy.enabled if hero.klass == "samurai" else arcane.enabled)
+
 ## A hit of her weapon landed (apply_attack_damage for spell id 0): what its element does, then a finishing hit (3, 6,
 ## 9) with an element sets the state of another element on the enemy off (weapon_element_hit, rx_weapon_hit).
 func weapon_landed(i: int, dealt: float, k: int, el: int) -> void:

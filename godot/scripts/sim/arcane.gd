@@ -436,6 +436,7 @@ func _release(sim) -> void:
 	var r: float = nm[2] * hero.spell_area
 	var dmg: float = amount * nm[0]
 	var dir := hero.attack_direction
+	sim.abilities.weapon_hit(sim, dir)     # K85: the hit releases the abilities that are ready
 	var ev := {"t": "ar_release", "k": k, "x": hero.x, "y": hero.y, "dir": dir, "tx": tx, "ty": ty + 10.0, "r": r, "el": el}
 	match k:
 		1:

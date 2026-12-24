@@ -10,7 +10,8 @@ var key := ""                     # the form: "geschoss", "kette", "nova", "aura
 var el := AbilityData.STEEL
 var active := true
 var rank := 1
-var cooldown := 0.0               # active: steps until the next cast
+var cooldown := 0.0               # active: steps until the next cast; below zero it is ready and waits for a hit of her weapon
+var due := -1.0                   # K85: a hit of her weapon released it: steps until its turn (0: it casts as soon as it finds a target), -1 none
 var casts := 0
 ## What the picture shows of this ability while it lasts (fx_abilities.gd reads it every frame). Each is a dictionary
 ## with at least `id`, `x`, `y` (its ground point) and `look`: "shot" (a hot head with light and wake, `h` art pixels

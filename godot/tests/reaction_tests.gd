@@ -387,6 +387,7 @@ func test_fusion_joint() -> void:
 	T.check("joint: the cloud goes on hanging over her", cloud.size() > 0 and T.near(cloud[0]["x"], s.hero.x), str(cloud.size()))
 	# two round her: both at once
 	s = T.quiet()
+	s.heavy.enabled = false     # her blade rests: nothing waits for a hit (K85)
 	_nine(s, [104, 672])
 	s.reactions.take(s, {"fa": 104, "fb": 672})
 	_foe(s, 80.0, 0.0)
@@ -420,6 +421,7 @@ func test_fusion_joint() -> void:
 	T.check("joint: every ability round her is the first of its fusion", stay.is_empty() and Reactions.around(405) and Reactions.around(646) and Reactions.around(119) and not Reactions.around(101) and not Reactions.around(691), str(stay))
 	# a hit that never comes: the second is cast from the hero
 	s = T.quiet()
+	s.heavy.enabled = false     # her blade rests: nothing waits for a hit (K85)
 	_nine(s, [101, 104])
 	s.reactions.take(s, {"fa": 101, "fb": 104})
 	_foe(s, 60.0, 0.0)
