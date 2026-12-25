@@ -522,7 +522,7 @@ Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen,
 - Vorher lesen: `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/README.md` (Einbau, Hieb 5, Ladeschleife von Hieb 9, Schattenriss, unterschiedliche Auflösungen). Lieferung: Commits 8400a259d und ff3826b31; mit den vorhandenen Dateien arbeiten.
 - **Beendet 23.12. (Nutzer):** wieder ausgebaut. Arcade gelöscht, Diorama bleibt im ArtPack und wird nicht eingesetzt.
 
-### K85 Kugeln und Hits (Nutzer 24.12.2026, Plan per Klick freigegeben; gebaut am 24.12., nicht abgenommen)
+### K85 Kugeln und Hits (Nutzer 24.12.2026, Plan per Klick freigegeben; gebaut am 24.12.; Film und Menübild am 25.12. per Klick abgenommen, Abnahme im Spiel offen)
 **Soll:** [[Progression & Builds]] „Kugeln und Hits“. **Teile:** (1) Die Hits der Waffe lösen die bereiten Formen aus, beide Klassen: gebaut. (2) Sockel, zweite Kugel, Karten bringen ihre Kugel mit: gebaut. (3) Sockel am Auto-Hit: gebaut. (4) Menü am Charakter und Edelsteine im HUD: gebaut. (5) Film, Bildprüfung, Doku: erledigt. **Nicht enthalten (Plan):** eigene Bilder je Kombination aus zwei Elementen; ein Hieb in die Luft, um Zauber auf Abstand zu werfen; ein zweiter Sockel für passive Fähigkeiten; eine Messung mit Bots. Offenes: [[Bugs & Ideen]] „Kugeln und Hits“.
 
 ### Offene Fragen
