@@ -43,6 +43,7 @@ var packs := Packs.new()          # the packages of her hits: what each hit thro
 var abilities := Abilities.new()
 var shots := Shots.new()
 var hazards := Hazards.new()
+var foes := FoeAttacks.new()       # what the horde does beside its blow
 var bosses := Bosses.new()
 var course := Course.new()        # the course of the level: mist, one gate open, the boss place, the end of the level
 var places := Places.new()        # the places of the run (chests, ruins, guards, altars, springs, shrines, camps) and its goals
@@ -165,6 +166,7 @@ func next_stage() -> void:
 		horde.drop(i)
 	shots.clear()
 	hazards.clear()
+	foes.clear()
 	progress.clear_particles()
 	use_gen(stage + 1)
 	var sx := map.start.x
@@ -230,6 +232,7 @@ func step(inp: Dictionary) -> void:
 		abilities.step(self)
 		reactions.step(self)
 		horde.step(self)
+		foes.step(self)
 		shots.step(self)
 		hazards.step(self)
 		population.step(self)
@@ -262,7 +265,7 @@ func level_done(title: String) -> void:
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self); course.step(self)],
-		["heavy", func(): packs.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self)],
+		["heavy", func(): packs.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self); foes.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self); places.step(self); mev.step(self); elements.step(self); gear.step(self)]]
 	for p in parts:
@@ -410,6 +413,7 @@ func _revive() -> void:
 		i -= 1
 	shots.clear()
 	hazards.clear()
+	foes.clear()
 	bosses.restart(self)
 	hero.root_time = 0.0
 	hero.poison_time = 0.0

@@ -180,7 +180,7 @@ func test_dirge() -> void:
 		dark = dark and s.shots.fam[k] == Shots.FAM_DIRGE
 	T.check("masks: 15 notes of mourning fly", dark, "%d" % s.shots.n)
 	T.check("masks: every family of shots has its colour and size in the picture and its light when it hits",
-		WorldView.SHOT_COL.size() == Shots.FAM_DIRGE + 1 and WorldView.SHOT_SIZE.size() == Shots.FAM_DIRGE + 1 and Fx.FAM_COL.size() == Shots.FAM_DIRGE + 1)
+		WorldView.SHOT_COL.size() == Shots.FAMILIES and WorldView.SHOT_SIZE.size() == Shots.FAMILIES and Fx.FAM_COL.size() == Shots.FAMILIES)
 
 func test_court() -> void:
 	var s := _sim()

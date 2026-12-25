@@ -1,8 +1,8 @@
 class_name Overlay
 extends Control
-## What lies on the world but under the HUD: damage numbers, the life bars of struck enemies and of elites, the small
-## core of the hero while shots are near, the arc that shows when her roll is ready again, the marks of what she can
-## use (hud_cues) and the sign over a resting guardian.
+## What lies on the world but under the HUD: damage numbers, the life bars of struck enemies and of elites, the
+## small arc that shows when her roll is ready again, the marks of what she can use (hud_cues) and the sign over a
+## resting guardian.
 
 const NUMBER_LIFE := 0.7
 const NUMBERS_MAX := 70
@@ -412,13 +412,6 @@ func _draw() -> void:
 		var q := 1.0 - hero.dodge_cooldown / Hero.DODGE_COOLDOWN
 		draw_arc(f, 26.0, PI * 0.15, PI * 0.85, 20, Color(0, 0, 0, 0.45), 4.0, true)
 		draw_arc(f, 26.0, PI * 0.85 - PI * 0.7 * q, PI * 0.85, 20, Color(0.8, 0.9, 1.0, 0.85), 2.5, true)
-	# her core shows while shots are near: only it can be hit
-	var near := sim.shots.near
-	if near > 0.03:
-		var c := _screen(hero.x, hero.y, Hero.CORE_H + hero.jump_height)
-		draw_circle(c, 7.5, Color(0, 0, 0, 0.55 * near))
-		draw_circle(c, 5.0, Color(1.0, 1.0, 1.0, 0.95 * near))
-		draw_arc(c, 9.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.3, 0.8 * near), 1.5, true)
 	if not sim.over:
 		_marks()
 		_signs()

@@ -24,7 +24,7 @@ func _closing(lv: int = Campaign.DEFAULT, run_seed: int = 1) -> Sim:
 	var s := Sim.new(lv, run_seed)
 	s.abilities.enabled = false
 	s.population.on = false
-	s.shots.crowd_on = false
+	s.foes.on = false
 	s.bosses.next_slot = 4
 	s.time = Course.T_TRANSITION
 	s.step({})

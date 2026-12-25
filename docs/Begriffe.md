@@ -62,8 +62,8 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
 - **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Godot-Fassung|Telegraphs & Gefahrenflächen]]
-- **Trefferart:** Eine Fläche am Boden prüft die Füße. Ein Geschoss prüft den **Trefferkern**, einen kleinen Punkt in der Körpermitte. → [[Kampf & Begegnungen]] 7
-- **Kugelhagel:** viele feindliche Geschosse in festen **Schussmustern**. → [[Godot-Fassung|Kugelhagel]]
+- **Trefferkreis:** der Kreis unter den Füßen der Heldin, so breit wie ihr Körper. Nur er kann getroffen werden, von Flächen und von Geschossen; ihr Schatten ist genau so groß. Früher: Trefferkern in der Körpermitte. → [[Kampf & Begegnungen]] 2
+- **Angriff der Horde:** der eigene Angriff jeder Gegnerart (Sprunghieb, Wurfmesser, Bodenriss, Sandklinge …), ersetzt den Kugelhagel. → [[Kampf & Begegnungen]] 7
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Godot-Fassung|Spielgefühl]]
 
 ## Fähigkeiten und Elemente
@@ -135,7 +135,8 @@ Sie stehen noch in älteren Texten und im Code. In neuen Texten gilt die rechte 
 | Kombo-Abschluss, Abschluss, Combo-Hit, Hit 3, 6, 9 | Ladungshieb (und Finale) |
 | Kombo | Combo |
 | Warnfläche, Marker | Warnung, Vorzeichen |
-| Trefferhöhe | Trefferart |
+| Trefferhöhe, Trefferart, Trefferkern | Trefferkreis |
+| Kugelhagel (der Horde) | Angriff der Horde |
 | Duo-Karte | Gabe |
 | Haki-Stufe | entfallen |
 | Schwertkämpfer, Schwertmeister | Held |

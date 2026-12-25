@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 25.12.2026 · Claude · Eigene Angriffe statt glühender Kugeln
+Nutzer (Plan und zwei Fragen per Klick): Normale Gegner und Eliten werfen keine Kugeln mehr. Jede Art hat einen eigenen Angriff nach dem Vorbild Path of Exile 2 (Sprunghieb, Wurfmesser, Bodenriss, Steinwurf, Sandklinge, Dornenreihe, Hammerschlag, Splitterstoß, Kriechblitz, Glutwurf, Blattklingen, Giftspucke, Geisterflammen), gleich oft, Schaden je Treffer gleich. Getroffen wird nur noch der Kreis unter ihren Füßen, auch von Bossen; Geschosse fliegen flach und werfen Schatten. Nebenbei behoben: Sprungfläche, Giftfeld und Frostspur einer Elite lagen leicht neben ihrem Platz.
+Tests: Godot-Logik, alle 51 Reihen einzeln, 2388 PASS, 0 FAIL (die Zeitprüfung der Logik fiel auf dem überlasteten Rechner einmal durch, allein wiederholt PASS); `vault_check.py` PASS; `qa` einmal, Befunde behoben; `visual-qa` einmal: Unterscheidbarkeit PASS, FAIL bei rotem Spiegellicht auf Glas und blauem Umriss unter fliegenden Steinen, behoben und von Claude nachgeprüft, im dichten Gedränge ist sie weiter schwer zu sehen; Bot-Messung: Schwierigkeit gleich; `run.py import` nicht nötig; Lasttest NOT RUN.
+Dateien: neu `foe_attacks.gd`, `foe_craft.gd`, `foe_ground.gdshader`, `foe_sand.gdshader`, `foe_tests.gd`; geändert `fx_shapes.gd`, `fx_kit.gd`, `hero_front.gdshaderinc`, `shots.gd`, `hazards.gd`, `horde.gd`, `hero.gd`, `sim.gd`, `finale.gd`, `fx.gd`, `boss_craft.gd`, `boss_view.gd`, `world_view.gd`, `overlay.gd`, `main.gd`, vier Testdateien, Doku.
 
 ### 25.12.2026 · Claude · Spielfenster der Agenten gar nicht mehr zu sehen
 Aufnahmen, Filme und Lasttest laufen auf einem unsichtbaren Windows-Desktop statt in einer Ecke des Laptops (Nutzer, für alle Chats; Regel in `AGENTS.md` „Starten und Testen“). Ursache des letzten Fensters: Laptop-Bildschirm aus, Godot holte es auf den einzigen Bildschirm. Der alte Verschiebe-Code, `--front`, `override.cfg` und `screens.py` sind weg.
@@ -140,12 +145,3 @@ Dateien: `tests/tools/bildki/wesen.py`, `laufen.py`, `tests/tools/godot/import_a
 Auftrag „alles benutzen, alles verbessern, nur kostenlos“. Alle sechs Welten haben Relief und Glanz (Teil 1). Feuer, Rauch, Staub und Explosionen der Zauber, Bosse und Fackeln sind bewegte Bildfolgen aus Blender, dazu Leuchtspuren hinter Geschossen und Klingen (Teil 2). Dünner Bodennebel mit Licht darin, Spiegelungen in Glas und Wasser, feinere Bodenbilder auf Entfernung (Teil 3; Nebel und Spiegelung nur auf „Hoch“). Verworfen: Kontaktschatten und die Spiegelung der Engine ([[DECISIONS]]).
 Tests: Godot-Logik 2075 PASS, 0 FAIL; `run.py import` und `vault_check.py` PASS; `qa` ohne belegte Fehler; `visual-qa`: Heldin, Gefahren, Boden PASS, Spiegelbilder unter Feuerbällen FAIL, behoben und von Claude am Bild nachgeprüft, Bosse NOT RUN; Lasttest FAIL wie davor (Arkanistin im Wald 44 Bilder je Sekunde, alter Stand 43 bis 45; Wüste aus Glas 62 statt 65), nebenbei liefen andere Chats. Film per Klick abgenommen, Hochladen trotz Lasttest erlaubt (Nutzer 25.12.).
 Dateien: `fx_matter.gd`, `fx_trail.gd`, `fx_bodies.gd`, `fx_shapes.gd`, `fx_abilities.gd`, `fx_kit.gd`, `fx.gd` (`godot/scripts/fx/`), `air_view.gd`, `boss_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_answer.gd` (`godot/scripts/view/`), Shader, `project.godot`, `tests/tools/vfx/`, `tests/tools/world3d/relief.py`, `import_assets.py`, `build_fx_textures.py`
-
-### 25.12.2026 · Claude · Lebendige Samurai (nur sie)
-Aus ihren fertigen Bildern gerechnet, nichts neu gemalt: Beine laufen unter dem Hieb weiter, sie atmet, Haar und Umhang schwingen, sie lehnt sich in den Lauf, Licht folgt ihrer Form, sie wirft einen echten Schatten ([[Visuelles Leitbild & Animation]] 4.7). Nebenbei behoben: blaue Füße der Samurai auf trockenem Boden. Film am 25.12. vom Nutzer bestätigt („Passt so“).
-Tests: `run.py import` PASS, Godot-Logik 2088 PASS, 0 FAIL, `vault_check.py` PASS; `qa` einmal (zwei kleine Fehler behoben: Pause, Laufen gegen eine Wand); `visual-qa` einmal: Bewegung, Gesicht, Atmen, Größe PASS, Naht an der Hüfte, Schatten und Helligkeit FAIL, alle drei behoben und von Claude nachgemessen (2560 Paare aus Hieb und Laufbild ohne lose Teile, Umhang im Mittel 0,99 bis 1,04 so hell wie vorher); Lasttest NOT RUN.
-Dateien: `living_hero.gd` (neu), `world_view.gd`, `figure_batch.gd`, `figure_pages.gd`, `main.gd`, Shader `figure_living*`, `figure_shadow`, `figure_ghost*`, `figure.gdshaderinc`, `tests/tools/godot/build_living.py` (neu), `living_tests.gd` (neu), `godot/assets/figures/samurai_*`.
-
-### 25.12.2026 · Claude · Spielfenster nur noch auf dem Laptop
-Aufnahmen, Filme und Lasttest öffnen ihr Fenster auf dem Laptop statt kurz auf dem Samsung (Nutzer, für alle Chats; Regel in `AGENTS.md` „Starten und Testen“). Mit echten Fenstern gemessen: 0 Pixel auf dem Samsung, auch mit dem echten Spiel.
-Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein GDScript geändert). Dateien: `tests/tools/godot/screens.py` (neu), `run.py`.

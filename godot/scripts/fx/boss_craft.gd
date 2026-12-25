@@ -1130,10 +1130,10 @@ func _shots(b: Dictionary) -> void:
 		if f != Shots.FAM_FIRE and f != Shots.FAM_ICE:
 			continue
 		var gx := S.x[i]
-		var gy := S.y[i] + Hero.CORE_H
+		var gy := S.ground_y(i)
 		if not _seen(gx, gy):
 			continue
-		var p := U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / M, 0)
+		var p := U.fig3(gx, gy, S.height(i)) + Vector3(0, sim.map.floor_h(gx, gy) / M, 0)
 		var v := Vector3(S.vx[i], 0.0, S.vy[i]).normalized()
 		if i < balls.visible_instance_count:                # the round light of every shot (WorldView) is only its core here
 			balls.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.5), p))

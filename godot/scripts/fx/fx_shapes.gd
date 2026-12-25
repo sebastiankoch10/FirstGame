@@ -15,12 +15,13 @@ var _puff: Array = []              # materials of the cloud puffs and flames by 
 const BITS_MAX := 420
 
 ## own: the shapes of her abilities give way to the heroine (hero_front); what bosses wear and pickups do not.
-func setup(parent: Node3D, own: bool = false) -> void:
+func setup(parent: Node3D, own: bool = false, room: float = 1.0) -> void:
 	fx = parent
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/fx_body.gdshader")
 	_own = own
 	_mat.set_shader_parameter("behind_hero", own)
+	_mat.set_shader_parameter("hero_room", room)
 
 # ---------------------------------------------------------------- painting and nodes
 
@@ -271,6 +272,45 @@ func _crystal_at(base: Vector3, tip: Vector3, r: float, t: float, glow: float = 
 		_tri(p0, p1, tip, shade, glow)
 		_tri(p1, p0, base, shade * 0.7, glow)
 
+## A smooth body of rotation along +X: rings of (x, radius), light from above, a bright spot in front of its crown.
+func _turned(rings: Array, sides: int = 12) -> void:
+	var at := func(i: int, j: int) -> Array:
+		var a := TAU * j / sides
+		var up := cos(a)
+		var u: float = float(i) / (rings.size() - 1)
+		var t := 0.34 + 0.26 * up + 0.5 * maxf(0.0, up - 0.45) * smoothstep(0.35, 0.8, u)
+		return [Vector3(rings[i].x, up * rings[i].y, sin(a) * rings[i].y), Color(clampf(t, 0.0, 1.0), 0.12, 0.0, 1.0)]
+	for i in rings.size() - 1:
+		for j in sides:
+			var q := [at.call(i, j), at.call(i, j + 1), at.call(i + 1, j + 1), at.call(i + 1, j)]
+			for k in [0, 1, 2, 0, 2, 3]:
+				_v.append(q[k][0])
+				_c.append(q[k][1])
+
+## A leaf along +X: two halves folded at the rib, the one in the light, toothed edges, veins and a stem.
+func _leaf(wide: float, n: int = 9) -> void:
+	var rib := func(u: float) -> Vector3:
+		return Vector3(u - 0.5, 0.10 * sin(u * PI), 0.0)
+	for side in [-1.0, 1.0]:
+		var edge: Array = []
+		for i in n + 1:
+			var u := float(i) / n
+			var w := wide * pow(sin(PI * pow(u, 0.75)), 0.85) * (1.0 if i % 2 == 0 else 0.84)
+			edge.append(rib.call(maxf(0.0, u - 0.06)) + Vector3(0, w * 0.45, w * side))
+		for i in n:
+			var a: Vector3 = rib.call(float(i) / n)
+			var b: Vector3 = rib.call(float(i + 1) / n)
+			var t := (0.66 if side > 0.0 else 0.38) + (0.05 if i % 2 == 0 else -0.04)
+			_quad(a, b, edge[i + 1], edge[i], t)
+			_quad(edge[i], edge[i + 1], b, a, t - 0.14)
+		for i in range(1, n - 1, 2):
+			var a: Vector3 = rib.call(float(i) / n) + Vector3(0, 0.012, 0)
+			var b: Vector3 = a.lerp(edge[i + 1], 0.8) + Vector3(0, 0.012, 0)
+			_limb(a, b, 0.010, 0.004, 0.95)
+	for i in n:
+		_limb(rib.call(float(i) / n), rib.call(float(i + 1) / n), 0.018, 0.016, 1.0)
+	_limb(Vector3(-0.68, -0.03, 0.02), Vector3(-0.5, 0, 0), 0.014, 0.018, 0.9)
+
 func _make(name: String) -> Mesh:
 	match name:
 		"flask":               # the healing draught: a round belly, a neck and a cork; it stands on its base
@@ -377,6 +417,23 @@ func _make(name: String) -> Mesh:
 				var u := 1.0 - (i + 1) / 7.0
 				pts.append(Vector2(u, -sin(u * PI) * 0.3 * (0.6 + u * 0.6)))
 			_plate(pts, 0.05, 0.45, 0.85)
+		"leaf":
+			_leaf(0.23)
+		"spit":                # what a snake spits: a drop drawn out by its flight along +X, smaller ones torn off behind it
+			var rings: Array = []
+			for i in 13:
+				var u := i / 12.0
+				rings.append(Vector2(-0.62 + u * 1.0, 0.21 * pow(u, 1.5) * sqrt(maxf(0.0, 1.0 - pow(u, 5.0))) * 1.18))
+			_turned(rings, 14)
+			for d in [[-0.70, 0.07, 0.05, 0.062], [-0.90, -0.04, -0.07, 0.045], [-0.52, -0.13, 0.10, 0.04], [-1.12, 0.05, 0.03, 0.034], [-0.36, 0.15, -0.12, 0.03]]:
+				var ball: Array = []
+				for i in 7:
+					var a := PI * i / 6.0
+					ball.append(Vector2(d[0] - cos(a) * d[3] * 1.5, sin(a) * d[3]))
+				var from := _v.size()
+				_turned(ball, 8)
+				for i in range(from, _v.size()):
+					_v[i] += Vector3(0, d[1], d[2])
 		"tongue":              # a tongue of flame: a pointed, bent drop
 			_lump(Vector3(-0.15, 0, 0), Vector3(0.24, 0.17, 0.17), 0.15, 0.55, 8, 4, 6, 0.55)
 			_cone(Vector3(-0.05, 0, 0), Vector3(0.55, 0.12, 0.05), 0.15, 0.85, 6, 0.7)

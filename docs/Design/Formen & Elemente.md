@@ -257,7 +257,7 @@ Eine Hülle fängt Schaden für dich ab und lädt sich wieder auf. Was sie dabei
 
 **Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** Die Hülle fängt Schaden ab (mit dem Rang mehr), lädt sich nach sieben Sekunden ohne Treffer wieder auf und trifft beim Zerbrechen alle im Radius 100 mit dem Schaden D der Form. Jede Fähigkeit nutzt dieselbe Hülle anders.
-- **Grenzen:** Bosse werden nie zurückgeworfen oder gelockt. Der Gegenwind schützt nur nach vorn (100° zu jeder Seite der Blickrichtung) und wirft nur Geschosse normaler Gegner zurück. Wer zuschlägt, wissen die Fähigkeiten bei Berührung, schwerem Hieb und Geschoss; Gefahren ohne Absender lösen keine Antwort aus.
+- **Grenzen:** Bosse werden nie zurückgeworfen oder gelockt. Der Gegenwind schützt nur nach vorn (100° zu jeder Seite der Blickrichtung) und wirft nur Geschosse normaler Gegner zurück (seit 25.12.2026 auch, was sie über den Boden schicken; [[Kampf & Begegnungen]] 7). Wer zuschlägt, wissen die Fähigkeiten bei Berührung, schwerem Hieb und Geschoss; Gefahren ohne Absender lösen keine Antwort aus.
 
 ### Begleiter: kleine Gefährten (Bogen 13)
 Ein kleiner Gefährte ist immer bei dir und handelt von selbst. Er ist klein, bleibt den ganzen Run und unterstützt dich (die Beschwörung dagegen ist groß und kurz).

@@ -11,8 +11,7 @@ const POWER := 2.0
 const CLASSES := {"samurai": [104.0, 3.4, 2.0], "mage": [85.0, 2.8, 4.0]}
 const BODY_R := 10.0
 const PICKUP_R := 96.0
-const CORE_H := 34.0              # her core for flying attacks lies this far above the feet
-const CORE_R := 4.0
+const CORE_H := 34.0              # the height of her breast; the plane of the shots lies this far north of their ground (Shots)
 # movement_config
 const JUMP_DURATION := 0.66
 const JUMP_HEIGHT := 68.0

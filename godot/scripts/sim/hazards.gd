@@ -13,6 +13,9 @@ extends RefCounted
 ## middle that travels while it is active (round an ellipse or along a line, there and back like a pendulum) and a cue
 ## that sounds when it fires. Lines of a kind can be torn where something lands (tear).
 ## Areas test the feet (10 above them, as in the GameMaker version); a jump does not save from them.
+## The attacks of the horde that run over the ground or come down on it are such blocks too (FoeAttacks): "foe" names the
+## attack for the picture (FoeCraft), "by" is the enemy that struck; like a shot such a blow leaves her alone for
+## Shots.GUARD seconds after a hit.
 
 const CAP := 128
 const LINGER := 0.35              # it stays in the list this long after its end (the picture fades)
@@ -28,6 +31,13 @@ var _clock := {}                  # owner -> seconds of its clock; owner 0 is th
 
 func clear() -> void:
 	list.clear()
+
+## The block with this number is gone at once (what would have come down falls with who threw it).
+func drop(id: int) -> void:
+	for i in range(list.size() - 1, -1, -1):
+		if int(list[i]["id"]) == id:
+			list.remove_at(i)
+			return
 
 func clock(owner: int) -> float:
 	return float(_clock.get(owner, 0.0))
@@ -181,6 +191,13 @@ static func slide(h: Dictionary, tx: float, ty: float, swing: bool = false) -> D
 	h["path"] = {"orbit": false, "cx": h["x"], "cy": h["y"], "tx": tx, "ty": ty, "swing": swing}
 	return h
 
+## Its middle runs along the given points while it is active, at one pace if they lie evenly (FoeAttacks: lightning that
+## crawls, ghost fire).
+static func trace(h: Dictionary, points: PackedVector2Array) -> Dictionary:
+	h["path"] = {"points": points}
+	_travel(h, 0.0)
+	return h
+
 ## Its travelling middle moves to where it stands at the share p (0..1) of its active time (court_hazard_step).
 static func _travel(h: Dictionary, p: float) -> void:
 	var q := path_point(h["path"], p)
@@ -189,6 +206,11 @@ static func _travel(h: Dictionary, p: float) -> void:
 
 ## Where a travelling middle stands at the share p (0..1) of its active time; the picture asks it for the way ahead.
 static func path_point(P: Dictionary, p: float) -> Vector2:
+	if P.has("points"):
+		var pts: PackedVector2Array = P["points"]
+		var at := clampf(p, 0.0, 1.0) * (pts.size() - 1)
+		var k := mini(int(at), pts.size() - 2)
+		return pts[k].lerp(pts[k + 1], at - k)
 	if P["orbit"]:
 		var a: float = float(P["a0"]) + float(P["turn"]) * p
 		return Vector2(float(P["cx"]) + U.ldx(P["rx"], a), float(P["cy"]) + U.ldy(P["ry"], a))
@@ -382,7 +404,19 @@ func _touch(sim, h: Dictionary) -> void:
 		return
 	if h["dmg"] <= 0.0:
 		return
-	if hero.receive(sim, h["dmg"], h["floor"], h["x"], h["y"], h["name"], h.get("sure", false)):
+	var by: int = h.get("by", 0)
+	if by != 0:
+		if sim.time < hero.bullet_guard_until:
+			return
+		if h.has("flies") and sim.abilities.bullet(sim, by, U.ldx(1.0, h["flies"]), U.ldy(1.0, h["flies"]), h["dmg"]):
+			h["hit"] = true                      # the Gegenwind sends it back, the Bollwerk stops it, as they do with a shot
+			return
+	sim.hit_by = by                                # the shield abilities answer who strikes (fm_hit_by)
+	var struck := hero.receive(sim, h["dmg"], h["floor"], h["x"], h["y"], h["name"], h.get("sure", false))
+	sim.hit_by = 0
+	if struck:
+		if by != 0:
+			hero.bullet_guard_until = sim.time + Shots.GUARD
 		h["hit"] = true
 		h["next_hit"] = float(h["age"]) + float(h["interval"])
 		status(sim, h)

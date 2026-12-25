@@ -74,7 +74,6 @@ const ELITE_LIFE_SECONDS := 20.0
 ## ELITE_DPS was measured with the abilities of the template; with those of 22.12.2026 an elite would stand for minutes.
 const ELITE_DPS_K := 0.4
 const ELITE_DPS := [[2.0, 650.0], [5.0, 770.0], [8.0, 890.0], [11.0, 1170.0], [15.0, 1520.0], [20.0, 3090.0], [25.0, 4660.0], [30.0, 5660.0]]
-const ELITE_PATTERNS: Array[String] = ["ring_double", "spiral", "grid", "fan_wide", "flower", "wave"]
 const LEAP_COOLDOWN := 5.0
 const LEAP_MIN := 120.0
 const LEAP_MAX := 360.0
@@ -132,6 +131,7 @@ const A_WALK := 1
 const A_ATTACK := 2
 const A_HURT := 3
 const A_HEAVY := 4
+const A_FOE := 5                   # its attack beside the blow (FoeAttacks)
 
 var count := 0
 var next_id := 1
@@ -143,7 +143,7 @@ var action := PackedInt32Array()
 var last_kind := PackedInt32Array()       # 0 blade, else element + 1: 1 fire, 2 ice, 3 lightning
 var phase := PackedInt32Array()           # counts steps: spreads separation and way finding
 var far := PackedInt32Array()             # a walker out of the picture rests one step and moves two the next
-var bp_shots := PackedInt32Array()
+var acting := PackedInt32Array()         # 1: its attack beside the blow runs (FoeAttacks.acts)
 var brood_of := PackedInt32Array()       # the boss whose brood it is (F_MINION)
 var troop := PackedInt32Array()          # the troop it walks in (Population), 0: it walks alone
 var x := PackedFloat32Array()
@@ -271,7 +271,7 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n, troop, rx_by]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, acting, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n, troop, rx_by]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, own_stun, hold_sum, hold_free, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_by_t,
@@ -415,7 +415,7 @@ func make_elite(sim, i: int, n: int, traits = null, announce: bool = true) -> vo
 		tr.append(ELITE_TRAITS[n % 5])
 		if sim.time >= ELITE_TWO_FROM:
 			tr.append(ELITE_TRAITS[(n + 2) % 5])
-	var E := {"ability": "leap" if n % 2 == 0 else "toxic", "traits": tr, "bp_n": n, "bp_t": 2.5, "timer": LEAP_COOLDOWN * 0.5, "leap": null,
+	var E := {"ability": "leap" if n % 2 == 0 else "toxic", "traits": tr, "bp_t": 2.5, "timer": LEAP_COOLDOWN * 0.5, "leap": null,
 		"shield": 0.0, "shield_max": 0.0, "call_t": CALL_EVERY * 0.5, "called": 0, "frost_t": FROST_EVERY, "n": n}
 	max_hp[i] = elite_life(sim.time, Sim.eased_life(sim.level_hp, Sim.ELITE_KNEE)) / (1.0 + SHIELD_SHARE if tr.has("shield") else 1.0)
 	hp[i] = max_hp[i]
@@ -736,7 +736,7 @@ func step(sim) -> void:
 		var k := 1
 		if not in_cull:
 			# in the picture every step; outside it a plain walker rests one step and moves two the next
-			if flags[i] == 0 and hit_stun[i] <= 0.0 and hurt_timer[i] <= 0.0 and attack_time[i] < 0.0:
+			if flags[i] == 0 and hit_stun[i] <= 0.0 and hurt_timer[i] <= 0.0 and attack_time[i] < 0.0 and acting[i] == 0:
 				far[i] = 1 - far[i]
 				k = 2 if far[i] == 1 else 0
 		if flags[i] & F_REST != 0 or (flags[i] & F_GUARDIAN != 0 and _guard_near(i)):
@@ -757,6 +757,13 @@ func step(sim) -> void:
 			continue
 		if f & F_REST != 0:
 			_rest(sim, i, dt)
+			continue
+		if acting[i] != 0 and sim.foes.run(sim, i, dt):
+			if f & F_ELITE != 0:                   # its clocks run on: it strikes as often as it did with its shots
+				var E: Dictionary = elites[ids[i]]
+				_traits(sim, i, E, dt)
+				E["bp_t"] -= dt
+				E["timer"] -= dt
 			continue
 		if f & F_HEAVY != 0 and _foe_heavy(sim, i, dt):
 			continue
@@ -802,7 +809,7 @@ func _deaths(sim) -> void:
 			if elite:
 				var E: Dictionary = elites[ids[i]]
 				if E["ability"] == "toxic":
-					sim.hazards.circle(0, "toxic", x[i], y[i], TOXIC_RADIUS, TOXIC_WARNING, TOXIC_ACTIVE, dmg[i] * TOXIC_DAMAGE, "Giftfeld einer Elite",
+					sim.hazards.circle(0, "toxic", x[i], y[i] - Hazards.FEET, TOXIC_RADIUS, TOXIC_WARNING, TOXIC_ACTIVE, dmg[i] * TOXIC_DAMAGE, "Giftfeld einer Elite",
 						{"floor": 0.0, "hit_once": false, "interval": 0.5})
 				sim.freeze(0.06)
 				sim.emit({"t": "elite_death", "x": x[i], "y": y[i]})
@@ -934,7 +941,7 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 	# what the elements left on it (enemy_pursue): frost slows, a shock slows a little; both run out by the step
 	# while it walks or stands staggered, not while it strikes
 	var held := pace_share(i)
-	if hit_stun[i] > 0.0 or attack_time[i] >= 0.0 or (kind[i] >= K_FAIRY and _forest_stands(i)):
+	if hit_stun[i] > 0.0 or attack_time[i] >= 0.0 or acting[i] != 0 or (kind[i] >= K_FAIRY and _forest_stands(i)):
 		vx[i] = 0.0
 		vy[i] = 0.0
 		if hit_stun[i] > 0.0:
@@ -1145,8 +1152,8 @@ func _forest_stands(i: int) -> bool:
 	return cast_t[i] >= 0.0 or U.pdist(x[i], y[i], _hx, _hy) < float(FOREST[kind[i]]["keep"])
 
 ## A forest creature (forest_enemy_step): its cast is announced by its pose and, for an area, by a warning on the
-## ground. The snake fires an aimed salvo and also bites like a skeleton; fairy and wisps burst an area, every second
-## time (the wisp every fourth) a pattern of shots instead.
+## ground. The snake spits venom and also bites like a skeleton; fairy and wisps burst an area, every second time (the
+## wisp every fourth) they send leaves or ghost fire instead (FoeAttacks).
 func _forest(sim, i: int, sdt: float) -> void:
 	var kd := kind[i]
 	var d: Dictionary = FOREST[kd]
@@ -1168,10 +1175,9 @@ func _forest(sim, i: int, sdt: float) -> void:
 		var before := cast_t[i]
 		cast_t[i] += sdt
 		if before < d["warn"] and cast_t[i] >= d["warn"]:
-			var pattern := _forest_pattern(kd, cast_n[i])
-			if pattern != "":
-				var mods: Dictionary = {"flower": {"n": 6}, "spiral": {"waves": 7, "gap": 0.22, "turn": 34.0}}.get(pattern, {})
-				sim.shots.fire(sim, ids[i], pattern, dmg[i] * d["hit"], mods, 0.0, Shots.FAM_HORDE if kd <= K_SNAKE else Shots.FAM_WIND)
+			if _forest_throws(kd, cast_n[i]):
+				var k: String = sim.foes.kind_of(sim, i)
+				sim.foes.strike(sim, i, {"k": k, "D": sim.foes.numbers(k, kd == K_WISP_GREAT), "big": false, "dir": facing[i], "dmg": dmg[i] * d["hit"]})
 		if cast_t[i] >= d["warn"] + FOREST_POSE:
 			cast_t[i] = -1.0
 			cast_cd[i] = d["gap"]
@@ -1181,7 +1187,7 @@ func _forest(sim, i: int, sdt: float) -> void:
 			return
 		cast_n[i] += 1
 		cast_t[i] = 0.0
-		if _forest_pattern(kd, cast_n[i]) == "":
+		if not _forest_throws(kd, cast_n[i]):
 			# an area's place is fixed when the warning appears: under her for the fairy, round itself for a wisp
 			var zx: float = _hx if kd == K_FAIRY else x[i]
 			var zy: float = (_hy if kd == K_FAIRY else y[i]) - Hazards.FEET
@@ -1191,13 +1197,9 @@ func _forest(sim, i: int, sdt: float) -> void:
 	if action[i] != was:
 		clock[i] = 0.0
 
-## The pattern of shots of the n-th cast, "" for an area burst.
-static func _forest_pattern(kd: int, n: int) -> String:
-	if kd == K_SNAKE:
-		return "salvo"
-	if n % (4 if kd == K_WISP else 2) != 0:
-		return ""
-	return "flower" if kd == K_FAIRY else ("ring" if kd == K_WISP else "spiral")
+## Whether the n-th cast throws something (else it bursts an area).
+static func _forest_throws(kd: int, n: int) -> bool:
+	return kd == K_SNAKE or n % (4 if kd == K_WISP else 2) == 0
 
 ## A blow of an ordinary enemy meets the hero (player_contact): only the roll and the start of a slide protect; all
 ## ordinary enemies together take at most Hero.BURST_SHARE of her life per window.
@@ -1322,14 +1324,12 @@ func _perfect(sim, i: int, stagger: float = FH_STAGGER) -> void:
 	sim.perfect_dodges += 1
 	sim.emit({"t": "perfect_dodge", "x": sim.hero.x, "y": sim.hero.y, "ex": x[i], "ey": y[i]})
 
-## Traits, shot patterns and the leap of an elite (elite_step). True while it leaps.
-func _elite(sim, i: int, dt: float) -> bool:
-	var hero: Hero = sim.hero
-	var E: Dictionary = elites[ids[i]]
+## The traits of an elite that act over time: it calls others, it leaves a trail of frost.
+func _traits(sim, i: int, E: Dictionary, dt: float) -> void:
 	var tr: Array = E["traits"]
 	if tr.has("caller") and E["called"] < CALL_MAX:
 		E["call_t"] -= dt
-		if E["call_t"] <= 0.0 and U.pdist(x[i], y[i], hero.x, hero.y) < CALL_RANGE:
+		if E["call_t"] <= 0.0 and U.pdist(x[i], y[i], sim.hero.x, sim.hero.y) < CALL_RANGE:
 			E["call_t"] = CALL_EVERY
 			for n in CALL_N:
 				var a: float = n * 360.0 / CALL_N + E["called"] * 29.0
@@ -1343,21 +1343,23 @@ func _elite(sim, i: int, dt: float) -> bool:
 		E["frost_t"] -= dt
 		if E["frost_t"] <= 0.0:
 			E["frost_t"] = FROST_EVERY
-			sim.hazards.circle(0, "frost", x[i], y[i], FROST_RADIUS, FROST_WARNING, FROST_ACTIVE, dmg[i] * FROST_DAMAGE, "Frostspur einer Elite",
+			sim.hazards.circle(0, "frost", x[i], y[i] - Hazards.FEET, FROST_RADIUS, FROST_WARNING, FROST_ACTIVE, dmg[i] * FROST_DAMAGE, "Frostspur einer Elite",
 				{"floor": 0.0, "hit_once": false, "interval": 0.5, "el": 1})
+
+## Traits, the attack of its figure and the leap of an elite (elite_step). True while it leaps.
+func _elite(sim, i: int, dt: float) -> bool:
+	var hero: Hero = sim.hero
+	var E: Dictionary = elites[ids[i]]
+	_traits(sim, i, E, dt)
 	var L = E["leap"]
 	if L == null:
-		# shot patterns in turn, in sight and within 460 (elite_bp_step)
+		# the attack of its figure, larger and several times (elite_bp_step had rows of shots here)
 		E["bp_t"] -= dt
 		if E["bp_t"] <= 0.0:
-			if U.pdist(x[i], y[i], hero.x, hero.y) > 460.0 or not visible(i):
-				E["bp_t"] = 0.5
-			else:
-				var nm: String = ELITE_PATTERNS[E["bp_n"] % ELITE_PATTERNS.size()]
-				var D: Dictionary = Shots.DEFS[nm]
-				E["bp_n"] += 1
-				sim.shots.fire(sim, ids[i], nm, dmg[i] * 0.8, {}, 0.4, Shots.FAM_ELITE)
-				E["bp_t"] = D["waves"] * D["gap"] + D["rest"]
+			E["bp_t"] = 0.5
+			if sim.foes.elite(sim, i):
+				E["bp_t"] = FoeAttacks.ELITE_REST
+				return true
 	else:
 		var was: float = L["t"]
 		L["t"] += dt
@@ -1380,7 +1382,7 @@ func _elite(sim, i: int, dt: float) -> bool:
 	var d := U.pdist(x[i], y[i], hero.x, hero.y)
 	if E["timer"] <= 0.0 and d >= LEAP_MIN and d <= LEAP_MAX and visible(i):
 		# the target is fixed when the warning appears; it first winds up where it stands
-		sim.hazards.circle(0, "leap", hero.x, hero.y, LEAP_RADIUS, LEAP_WINDUP + LEAP_FLIGHT, 0.2, dmg[i] * LEAP_DAMAGE, "Sprung einer Elite", {"floor": Hero.HURT_HEAVY})
+		sim.hazards.circle(0, "leap", hero.x, hero.y - Hazards.FEET, LEAP_RADIUS, LEAP_WINDUP + LEAP_FLIGHT, 0.2, dmg[i] * LEAP_DAMAGE, "Sprung einer Elite", {"floor": Hero.HURT_HEAVY})
 		E["leap"] = {"sx": x[i], "sy": y[i], "tx": hero.x, "ty": hero.y, "t": -LEAP_WINDUP}
 		sim.emit({"t": "elite_leap", "x": x[i], "y": y[i], "tx": hero.x, "ty": hero.y, "top": 40.0 * scale[i] * BASE_TOP[kind[i]]})
 		return true

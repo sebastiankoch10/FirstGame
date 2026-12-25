@@ -1,8 +1,10 @@
 ---
 tags: [bugs, ideen, backlog]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Bugs & Ideen
+
+- **Angriffe der Horde, offen (25.12.2026, [[Kampf & Begegnungen]] 7 „Angriffe der Horde“):** Alle normalen Gegner, Eliten und Waldwesen gebaut, technisch geprüft. (1) Der Film ist im Chat, sein Klick fehlt; danach Abnahme im Spiel. (2) Schwierigkeit mit Bots gemessen (Level 1 und 5, je zwei Läufe von 10 Minuten, gegen den Stand davor): Schaden an ihr 10 283 zu 10 130, Tode 64,5 zu 61,5, also gleich; ganze Läufe und die Arkanistin nicht gemessen. (3) Die Figuren haben keine eigenen Bilder für diese Angriffe: Sie holen mit ihrem vorhandenen Angriff aus. Eigene Posen (Werfen, Sprung) wären Arbeit des Figuren-Chats. (4) Die Geschosse der Bosse treffen jetzt auch unten an den Füßen und werfen Schatten, sehen sonst aber aus wie vorher; ihre Angriffe baut der Boss-Chat um. (5) Stehen Gegner dicht vor ihr, ist von ihr nur der hellblaue Umriss zu sehen (gewollt seit 21.12., aber `visual-qa` findet sie in der goldenen Stadt dann schwer). (6) Das Giftfeld, das eine Elite beim Tod hinterlässt, ist weiter eine grüne Scheibe mit Randlinie; es war nicht Teil des Auftrags. (7) Der Lasttest ist nicht gelaufen.
 
 - **Bosse nach Path of Exile 2 und Final Fantasy XIV, offen (25.12.2026, [[Boss-Design]] E6):** Muster Zwillingshexen gebaut, technisch geprüft. (1) Film per Klick bestätigen, dann folgen die übrigen acht Hauptbosse und die Minibosse ohne weiteren Halt (Tabelle in E6). (2) Schwierigkeit gemessen, nichts nachgestellt: sechs Kämpfe des Bots auf Stufe 3, vorher 11,7 verlorene Leben je Kampf, jetzt 10,1, Dauer gleich (142 und 143 s); die Kesselwand trifft seltener, der Verbindungsstrahl fast nie. Gemessen vor „Ein Zauber je Hieb“. Ob das so bleiben soll, entscheidet der Nutzer. (3) Aus `visual-qa`, klein: Die Wesen am Rand stehen ohne Bodenschatten und wirken aufgesetzt; ist eine Hexe außer Sicht, zeigt nichts am Bildrand, wo sie ist.
 

@@ -2237,7 +2237,7 @@ func _painted_shots() -> void:
 		if not PAINTED_SHOTS.has(S.fam[i]):
 			continue
 		var gx := S.x[i]
-		var gy := S.y[i] + Hero.CORE_H
+		var gy := S.ground_y(i)
 		if not _view.has_point(Vector2(gx, gy)):
 			continue
 		var P: Array = PAINTED_SHOTS[S.fam[i]]
@@ -2246,7 +2246,7 @@ func _painted_shots() -> void:
 		var tilt := -deg_to_rad(time * turn + i * 37.0) if turn != 0.0 else -deg_to_rad(rad_to_deg(atan2(-S.vy[i], S.vx[i])) - 270.0)
 		var lit: float = P[3]
 		# at the very point of its light (WorldView._shots), so the glow sits in the middle of the piece
-		parts.add(U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0), parts.sheet("piece")[0] + int(P[1]),
+		parts.add(U.fig3(gx, gy, S.height(i)) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0), parts.sheet("piece")[0] + int(P[1]),
 			false, 0.0, 0.0, Color(lit, lit, lit, tilt), 0.0, false, P[2])
 
 ## A ray of light through glass (her Prisma, Fensterrose, Brechung, Spiegelgang, Bleifenster, Morgenlicht and the closing

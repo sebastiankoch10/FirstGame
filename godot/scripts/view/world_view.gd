@@ -64,11 +64,11 @@ const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5, 6.0, 10.0, 10.0, 8.0, 8.0]
 const BLOB_SIZE := [0.55, 0.5, 0.72, 1.25, 0.45, 0.5, 0.5, 0.9]
 const HERO_LIGHT_HUE := 0.4         # coloured light tints the heroine less than the world: hit by fire she keeps her own colours
-const SHOT_COL := [Color(2.4, 0.42, 0.3), Color(2.6, 0.3, 0.9), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
+const SHOT_COL := [Color(1, 1, 1), Color(1, 1, 1), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
 	Color(2.7, 1.15, 0.28), Color(0.75, 1.75, 2.7), Color(2.6, 2.2, 2.05), Color(1.6, 0.5, 1.15), Color(1.1, 0.8, 0.32), Color(1.15, 0.34, 0.12),
-	Color(1.3, 0.05, 0.17)]   # Shots.FAM_HORDE, FAM_ELITE, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE
+	Color(1.3, 0.05, 0.17), Color(1, 1, 1)]   # the shots of the bosses; those of the horde are bodies (FoeCraft): Shots.FAM_KNIFE, FAM_SPLINTER, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE, FAM_LEAF
 const SHOT_LIGHT := 0.45   # K83: hostile orbs keep their colour and do not burn out
-const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
+const SHOT_SIZE := [0.0, 0.0, 1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8, 0.0]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
 const AREA_COL := {"forest_fairy": Color(0.62, 0.95, 0.3), "forest_wisp": Color(0.45, 0.85, 1.0), "frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const TOWER_COL := Color(1.0, 0.82, 0.35)      # a tower to stand in shows in gold, whatever its element
@@ -257,6 +257,7 @@ func setup(s: Sim) -> void:
 	areas.multimesh = _flat_multimesh(AREA, 192, -1, true, area_mat)
 	add_child(areas)
 	shots.multimesh = _orb_multimesh(Shots.CAP + 8, 1.0)
+	((shots.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter("pull", 0.05)   # a shot lies at the depth of its ground: behind her it is behind her
 	add_child(shots)
 	motes.multimesh = _orb_multimesh(900, 0.0)
 	((motes.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter("hot", 0.5)   # particles show their element
@@ -768,7 +769,8 @@ func _hero(dt: float) -> int:
 	hero_ghost.add(pos, frame, flip, 0.0, hero.jump_height, tint, 0.0, false, 1.0, false, on_legs)
 	hero_ghost.end()
 	var shrink := 1.0 - 0.45 * clampf(hero.jump_height / Hero.JUMP_HEIGHT, 0.0, 1.0)
-	var spot := Vector2(0.62, 0.3) * shrink if living == null else Vector2(0.42, 0.2) * shrink      # who throws a shadow needs only a hint under the feet
+	# as large as the circle that can be hit (hero.gd BODY_R and the edge of a shot), and round on the ground as it is
+	var spot := Vector2.ONE * 2.0 * (Hero.BODY_R + Shots.HIT_R) / U.UNITS_PER_M * 1.12 * shrink
 	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(spot.x, 1, spot.y)), U.to3(hero.x, hero.y, hh + 1.2)))
 	mm.set_instance_color(0, Color(1, 1, 1, shrink))
 	if mage:
@@ -843,7 +845,7 @@ func _horde(dt: float, nb: int) -> int:
 		match act:
 			Horde.A_WALK:
 				row = 1
-			Horde.A_ATTACK, Horde.A_HEAVY:
+			Horde.A_ATTACK, Horde.A_HEAVY, Horde.A_FOE:
 				row = 2
 			Horde.A_HURT:
 				row = 3
@@ -874,6 +876,8 @@ func _horde(dt: float, nb: int) -> int:
 					fr = mini(3, int(st / float(S["wind"]) * 4.0)) if S["stage"] == 0 else (4 if S["stage"] == 1 else mini(7, 5 + int(st / Horde.FH_RECOVER * 3.0)))
 				else:
 					fr = 0 if S["stage"] == 0 else 1
+			Horde.A_FOE:
+				fr = _foe_frame(h_ids[i], cnt)
 			Horde.A_HURT:
 				fr = mini(cnt - 1, int(h_clock[i] * 20.0))
 			_:
@@ -902,6 +906,8 @@ func _horde(dt: float, nb: int) -> int:
 			tint = Color(0.8, 0.96, 1.22, 0)
 		elif shock_time[i] > 0.0 and int(time * 30.0 + h_ids[i]) % 3 == 0:
 			tint = Color(1.3, 1.22, 0.8, 0)
+		if action[i] == Horde.A_FOE:
+			tint.a = _foe_lean(h_ids[i])
 		var lift := lifts[i]
 		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], flashes[i] * flashes[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, scales[i], elite)
 		if nb < cap:
@@ -939,6 +945,36 @@ func _horde(dt: float, nb: int) -> int:
 		b.end()
 	return nb
 
+## The picture of its attack beside the blow (FoeAttacks.acts): up while it winds up, the stroke, down again.
+func _foe_frame(id: int, cnt: int) -> int:
+	var A = sim.foes.acts.get(id)
+	if A == null:
+		return 0
+	var t: float = A["t"]
+	if cnt < 8:
+		return 0 if A["stage"] == FoeAttacks.READY else mini(1, cnt - 1)
+	match int(A["stage"]):
+		FoeAttacks.READY:
+			return mini(3, int(t / float(A["wind"]) * 4.0))
+		FoeAttacks.STRIKE:
+			return 4
+	return mini(7, 5 + int(t / float(A["D"]["recover"]) * 3.0))
+
+## How far its body leans (radians, to its right in the picture): back while it winds up, into the stroke, upright again.
+func _foe_lean(id: int) -> float:
+	var A = sim.foes.acts.get(id)
+	if A == null:
+		return 0.0
+	var side := cos(deg_to_rad(float(A["dir"])))
+	var t: float = A["t"]
+	match int(A["stage"]):
+		FoeAttacks.READY:
+			var q := clampf(t / float(A["wind"]), 0.0, 1.0)
+			return -0.15 * side * smoothstep(0.0, 0.7, q) + 0.012 * sin(time * 46.0) * q * q
+		FoeAttacks.STRIKE:
+			return 0.17 * side * smoothstep(0.0, 0.07, t)
+	return 0.17 * side * (1.0 - smoothstep(0.0, 1.0, t / float(A["D"]["recover"])))
+
 ## The picture of the guardian (guardian_dormant_step, guardian_step): resting and rising facing down, walking in its
 ## eight directions, standing in the first walk picture, its blow over the time of the blow, its heavy strike like a
 ## painted blow of eight pictures. A painted guardian has two pictures of its blow, up and down: the statue rises by
@@ -971,6 +1007,9 @@ func _guardian_pose(H: Horde, i: int, act: int) -> Array:
 				return [ch, 0 if S["stage"] == 0 else 1]
 			var st: float = S["t"]
 			return [ch, mini(int(ch[1]) - 1, mini(3, int(st / float(S["wind"]) * 4.0)) if S["stage"] == 0 else (4 if S["stage"] == 1 else mini(7, 5 + int(st / Horde.FH_RECOVER * 3.0))))]
+		Horde.A_FOE:
+			var cf: Array = T[2][d]
+			return [cf, _foe_frame(H.ids[i], int(cf[1]))]
 		Horde.A_HURT:
 			var cu: Array = T[3][d]
 			return [cu, mini(int(cu[1]) - 1, int(H.clock[i] * 20.0))]
@@ -994,8 +1033,8 @@ func _shots() -> void:
 	var n := mini(S.n, mm.instance_count)
 	for i in n:
 		var gx := S.x[i]
-		var gy := S.y[i] + Hero.CORE_H
-		var p := U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0)
+		var gy := S.ground_y(i)
+		var p := U.fig3(gx, gy, S.height(i)) + Vector3(0, sim.map.floor_h(gx, gy) / U.UNITS_PER_M, 0)
 		var f: int = S.fam[i] % SHOT_COL.size()
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * float(SHOT_SIZE[f])), p))
 		var c: Color = SHOT_COL[f]
@@ -1115,6 +1154,8 @@ func _areas() -> void:
 		var age: float = z["age"]
 		var warn: float = z["warning"]
 		var act: float = z["active"]
+		if z.has("foe"):
+			continue                               # an attack of the horde is matter (FoeCraft)
 		if age < warn and (z["quiet"] or (z["lead"] >= 0.0 and warn - age > z["lead"])):
 			continue                               # no warning of its own, or not yet (show_lead)
 		if int(z["owner"]) != 0 and not (String(z["shape"]) in ["tower", "gaze", "mark"]):
