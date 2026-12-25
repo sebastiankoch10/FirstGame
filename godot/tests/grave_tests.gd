@@ -18,6 +18,8 @@ func run_all(runner) -> void:
 	test_eclipse()
 	test_tail()
 	test_script()
+	test_strikes()
+	test_task()
 	test_phase()
 	test_rage()
 
@@ -244,26 +246,76 @@ func test_script() -> void:
 		for x in s.bosses.banner:
 			if not says.has(x["text"]):
 				says.append(x["text"])
-	T.check("grave: his fight begins as written", order.size() >= 4 and order.slice(0, 4) == ["grave_moon", "grave_sling", "grave_star", "grave_moon"], str(order))
+	T.check("grave: his fight begins as written", order.size() >= 4 and order.slice(0, 5) == ["strike", "grave_moon", "strike", "grave_sling", "task"], str(order))
 	T.check("grave: the phase is said with its title", says.has("Phase 1 - Erste Bahn"), str(says))
 	var def: BossDef = b["def"]
 	var T3: Array = def.timeline(b, 3)["steps"]
 	T.check("grave: the third phase brings the darkness once, then repeats from the twin moons", def.timeline(b, 3)["loop"] == 2
-		and T3[1]["k"] == "grave_eclipse" and T3[2]["k"] == "grave_twin" and T.near(T3[2]["cut"], 0.3) and T3[4]["a"] == "rest"
-		and T3[6]["k"] == "grave_axis", str(T3))
+		and T3[1]["k"] == "grave_eclipse" and T3[2]["a"] == "strike" and T3[3]["k"] == "grave_twin" and T.near(T3[3]["cut"], 0.3)
+		and T3[5]["a"] == "rest" and T3[6] == {"a": "task", "k": "shade"} and T3[-1]["k"] == "grave_axis", str(T3))
 	var T4: Array = def.timeline(b, 4)["steps"]
 	T.check("grave: the last phase opens with the Himmelssturz, then a moon cuts in", T4[1]["k"] == "grave_fall" and T4[2]["a"] == "rest"
-		and T4[3]["k"] == "grave_eclipse" and T4[4]["k"] == "grave_moon" and T.near(T4[4]["cut"], 0.3) and T4[7]["k"] == "grave_crater")
+		and T4[4]["k"] == "grave_eclipse" and T4[5]["k"] == "grave_moon" and T.near(T4[5]["cut"], 0.3) and T4[-2]["k"] == "grave_crater", str(T4))
 	var s2 := _sim()
 	var b2 := _grave(s2, 1)
 	b2["timer"] = 0.0
 	var seen := {}
-	for n in 60 * 24:
+	for n in 60 * 34:
 		s2.step({})
 		if b2["state"] == "windup":
 			seen[b2["cast_key"]] = true
-	T.check("grave: with three moves he uses his first three only", seen.keys().all(func(k): return k in ["grave_moon", "grave_sling", "grave_star"])
-		and seen.size() == 3, str(seen.keys()))
+	T.check("grave: with three moves he uses his first three only", seen.keys().all(func(k): return k in ["grave_moon", "grave_sling", "grave_star", "strike", "task"])
+		and seen.size() == 5, str(seen.keys()))
+
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _grave(s)
+	var def: BossDef = b["def"]
+	b["y"] = s.hero.y - 180.0
+	T.check("grave: a plain strike has no name bar and a short rest", def.step_extra(s, b, {"a": "strike", "k": "chain"}) and b["cast"] == ""
+		and _of(s, b, "grave_chain").size() == 1 and T.near(def.rest(b), 0.4) and Hazards.contains(_of(s, b, "grave_chain")[0], s.hero.x, s.hero.y - Hazards.FEET))
+	s.hazards.drop_owner(b["hid"])
+	b["y"] = s.hero.y - 420.0
+	def.step_extra(s, b, {"a": "strike", "k": "chain"})
+	T.check("grave: she keeps away: a fist of moon stone falls on her instead", _of(s, b, "grave_chain").is_empty() and _of(s, b, "grave_crater").size() == 1
+		and Hazards.contains(_of(s, b, "grave_crater")[0], s.hero.x, s.hero.y - Hazards.FEET))
+
+func test_task() -> void:
+	var s := _sim()
+	var b := _grave(s)
+	(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "shade"})
+	var moons := _of(s, b, "grave_cover")
+	var g: Dictionary = _of(s, b, "grave_glare")[0]
+	var o := Vector2(g["x"], g["y"])
+	var ok := moons.size() == 3 and (g["covers"] as Array).size() == 3
+	var near := INF
+	for m in moons:
+		var q := Vector2(m["x"], m["y"])
+		var p := q + (q - o).normalized() * 90.0            # behind it
+		var f := q - (q - o).normalized() * 70.0            # before it
+		ok = ok and not Hazards.contains(g, p.x, p.y) and Hazards.contains(g, f.x, f.y) and float(m["warning"]) + 1.8 < float(g["warning"])
+		near = minf(near, p.distance_to(Vector2(s.hero.x, s.hero.y - Hazards.FEET)))
+	T.check("grave: Hinter den Mond: three moons fall first, only behind them there is shadow", b["cast"] == "Hinter den Mond" and ok)
+	T.check("grave: she reaches the nearest shadow in time", near / 204.0 < float(g["warning"]) - 1.5, "%f" % near)
+	for hides in [true, false]:
+		var s2 := _sim()
+		var b2 := _grave(s2)
+		(b2["def"] as BossDef).step_extra(s2, b2, {"a": "task", "k": "shade"})
+		var g2: Dictionary = _of(s2, b2, "grave_glare")[0]
+		var q: Vector2 = g2["covers"][0]
+		var p := q + (q - Vector2(g2["x"], g2["y"])).normalized() * (90.0 if hides else -100.0)
+		var by := ""
+		for n in int((float(g2["warning"]) + 0.6) * 60.0):
+			if float(g2["age"]) > 2.2:
+				s2.hero.x = p.x
+				s2.hero.y = p.y + Hazards.FEET
+			else:
+				s2.hero.hp = s2.hero.max_hp
+			s2.step({})
+			for e in s2.take_events():                      # it may take her whole life: she stands up again at once
+				if by == "" and e["t"] == "hero_hit" and float(g2["age"]) > 2.2:
+					by = s2.last_hurt
+		T.check("grave: %s" % ("the moon keeps his light off her" if hides else "before the moon it burns her"), (by == "Hinter den Mond") != hides, by)
 
 func test_phase() -> void:
 	var s := _sim()

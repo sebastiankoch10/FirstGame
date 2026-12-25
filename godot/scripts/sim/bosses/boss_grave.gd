@@ -7,6 +7,11 @@ extends "res://scripts/sim/bosses/boss_court.gd"
 ## where she stood. Every cast is made of the shared blocks of the court frame (boss_court.gd); numbers and order come
 ## unchanged from GameMaker.
 
+const FIST := 76.0                # Mondfaust: its radius
+const CHAIN := [285.0, 136.0]     # Kettenhieb: radius, span; she stands farther away: Mondfaust
+const CHAIN_REACH := 300.0
+const SHADE := {"moons": 3, "far": 190.0, "r": 66.0, "wide": 104.0, "long": 190.0, "fall": 1.25, "wait": 2.3}
+
 func _init() -> void:
 	id = "grave"
 	name = "DER GRABASTRONOM"
@@ -14,6 +19,11 @@ func _init() -> void:
 	height = 182.0
 	enrage_name = "Ewige Nacht"
 	shot_family = Shots.FAM_STAR
+	mats = ["moon", "night"]
+	strikes = {
+		"fist": ["Mondfaust", 0.85, 0.3, "volley", ["e_earth_hit"]],
+		"chain": ["Kettenhieb", 0.8, 0.3, "volley", ["w_heavy_swing", "e_earth_hit"]]}
+	tasks = {"shade": ["Hinter den Mond", 3.55, 0.5, "slam", ["e_light_big", "f_nova"]]}
 	moves = [
 		["grave_moon", "Steinmond", 1.35, 3.4, "stomp", ["e_earth_cast", "f_wirbel"]],
 		["grave_sling", "Steinschleuder", 1.2, 1.8, "meteor", ["w_heavy_swing", "e_earth_hit"]],
@@ -25,8 +35,39 @@ func _init() -> void:
 		["grave_tail", "Kometenschweif", 1.4, 2.6, "meteor", ["f_regen", "e_earth_cast"]],
 		["grave_fall", "Himmelssturz", 1.6, 3.8, "slam", ["w_heavy_ring", "e_earth_big"]]]
 	titles = ["Erste Bahn", "Schiefe Achse", "Kein Tageslicht", "Das letzte Gestirn"]
-	orders = [[1, 2, 3], [4, 5, 1, 0, 2], [7, 10, -6, 3, 0, 8, 4], [9, 0, 7, -1, 3, 2, 5]]
+	orders = [["s:fist", 1, 0, "s:chain", 2, "t:shade", "s:fist", 3, 0], ["s:chain", 4, 5, 0, "s:fist", 1, "t:shade", "s:chain", 2, 0],
+		[7, 10, "s:fist", -6, 3, 0, "t:shade", "s:chain", 8, 0, "s:fist", 4], [9, 0, "s:chain", 7, -1, 3, 0, "t:shade", "s:fist", 2, 5, 0]]
 	_build()
+
+func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
+	var t := Vector2(C["tx"], C["ty"])
+	var o := Vector2(C["ox"], C["oy"])
+	if key == "chain" and o.distance_to(t) < CHAIN_REACH:
+		sim.hazards.cone(b["hid"], "grave_chain", o.x, o.y, CHAIN[0], C["dir"], CHAIN[1], C["warn"], 0.25, C["dmg"], C["name"], _opts(b, C["warn"]))
+		return "chain"
+	C["name"] = "Mondfaust"
+	zone(sim, b, "grave_crater", t, FIST, C["warn"], 0.3)
+	return "fist"
+
+## Hinter den Mond: three moons fall round her and stay; then he lets all his stars burn at once. Only behind a moon,
+## seen from him, there is shadow.
+func task(sim, b: Dictionary, C: Dictionary, _key: String) -> float:
+	var t := Vector2(C["tx"], C["ty"])
+	var o := Vector2(C["ox"], C["oy"])
+	var rng := chance(b)
+	var a := rng.randf() * 360.0
+	var covers: Array = []
+	for i in int(SHADE["moons"]):
+		var d := a + i * 360.0 / int(SHADE["moons"])
+		var q := inside(sim, t.x + U.ldx(SHADE["far"], d), t.y + U.ldy(SHADE["far"], d), 150.0)
+		if q.distance_to(o) < 120.0:                         # never on him: there would be no shadow
+			q = o + (q - o).normalized() * 120.0 if q.distance_to(o) > 1.0 else o + Vector2(120.0, 0.0)
+		covers.append(q)
+		zone(sim, b, "grave_cover", q, SHADE["r"], float(SHADE["fall"]) + i * 0.12, 0.3)["dmg"] = dmg(b, BASIS["volley"])
+	var w: float = float(SHADE["fall"]) + float(SHADE["wait"])
+	sim.hazards.glare(b["hid"], "grave_glare", o.x, o.y, covers, SHADE["wide"], SHADE["long"], w, C["dmg"], C["name"],
+		{"cue": C["cue"], "from": SHADE["fall"]})
+	return w
 
 func cast(sim, b: Dictionary, C: Dictionary, n: int) -> void:
 	var t := Vector2(C["tx"], C["ty"])
