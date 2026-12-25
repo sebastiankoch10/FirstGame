@@ -14,6 +14,8 @@ func run_all(runner) -> void:
 	test_bullets()
 	test_beam_hits()
 	test_script()
+	test_strikes()
+	test_recall()
 	test_melee()
 	test_flight()
 	test_views()
@@ -204,15 +206,15 @@ func test_script() -> void:
 		s.hero.x = b["x"]
 		s.hero.y = float(b["y"]) + 600.0                          # out of reach of its jaws
 		s.step({})
-		if b["state"] == "windup" and (order.is_empty() or order[-1] != b["cast_key"]):
+		if b["state"] == "windup" and not b["cast_key"] in ["bite", "tail"] and (order.is_empty() or order[-1] != b["cast_key"]):
 			order.append(b["cast_key"])
 		cage = cage or b["cage"] != null
 		for e in s.bosses.banner:
 			if not said.has(e["text"]):
 				said.append(e["text"])
-		if order.size() >= 6:
+		if order.size() >= 11:
 			break
-	T.check("dragon: phase 1 runs its written order", order.slice(0, 6) == ["beam", "stomp", "vortex", "arc", "meteor", "slam"], str(order))
+	T.check("dragon: phase 1 runs its written order", order.slice(0, 11) == ["strike", "beam", "task", "strike", "stomp", "vortex", "arc", "strike", "meteor", "slam", "strike"], str(order))
 	T.check("dragon: the cauldron and the names of phase 1 show", cage and said.has("Phase 1 - Glutherz") and said.has("Glutkessel") and said.has("Sternenfall"), str(said))
 	var s1 := _sim()
 	var b1: Dictionary = s1.bosses.start_test(s1, "dragon", 1)
@@ -229,7 +231,57 @@ func test_script() -> void:
 		if order1.size() >= 4:
 			break
 	T.check("dragon: the first encounter plays only its first three abilities and no cauldron",
-		order1.size() >= 4 and not cage1 and order1.all(func(k): return k in ["beam", "arc", "stomp"]), str(order1))
+		order1.size() >= 4 and not cage1 and order1.all(func(k): return k in ["beam", "arc", "stomp", "strike", "task"]), str(order1))
+
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	var def: BossDef = b["def"]
+	T.check("dragon: a plain strike has no name bar", def.step_extra(s, b, {"a": "strike", "k": "gust"}) and b["cast_key"] == "strike" and b["cast"] == ""
+		and _kinds(s, b) == {"dragon_gust": 1} and T.near(def.rest(b), 0.4))
+	s.hazards.drop_owner(b["hid"])
+	def.step_extra(s, b, {"a": "strike", "k": "rift"})
+	var line: Dictionary = s.hazards.list[0]
+	T.check("dragon: the rift tears through her place and burns on", _kinds(s, b) == {"dragon_rift": 1, "dragon_rift_burn": 1}
+		and Hazards.contains(line, s.hero.x, s.hero.y - Hazards.FEET), str(_kinds(s, b)))
+	# she stands beside its jaws: it breathes the way it looks, not back through its body
+	s.hero.x = float(b["x"]) - 150.0
+	s.hero.y = float(b["y"]) - 40.0
+	s.hazards.drop_owner(b["hid"])
+	def.step_extra(s, b, {"a": "strike", "k": "gust"})
+	T.check("dragon: its breath never runs back through its own body", absf(U.adiff(b["aim"], b["dir"])) < 75.0, "%f %f" % [b["aim"], b["dir"]])
+
+func test_recall() -> void:
+	var s := _sim()
+	var b := _dragon(s)
+	(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "recall"})
+	var shown: Array = b["shown"]
+	var hz: Array = s.hazards.list.filter(func(h): return h["kind"] == "dragon_recall")
+	var same := shown.size() == 3 and hz.size() == 3
+	for i in hz.size():
+		same = same and hz[i]["shape"] == shown[i]["shape"] and float(shown[i]["at"]) + float(shown[i]["time"]) < float(b["clock"]) + float(hz[0]["warning"])
+	T.check("dragon: what glows up burns in the same order, and all is shown before the first blow", same)
+	var kinds := {}
+	for h in hz:
+		kinds[h["shape"]] = true
+	T.check("dragon: near and far both come", kinds.size() == 2, str(kinds))
+	T.check("dragon: the task has its name", b["cast"] == "Gemerkte Glut" and b["state"] == "windup")
+	# one who remembers is not hurt: she stands where it does not burn
+	s.hero.hp = s.hero.max_hp
+	var hurt := false
+	b["timer"] = 99.0
+	for n in 60 * 6:
+		var next: Dictionary = {}
+		for h in s.hazards.list:
+			if h["kind"] == "dragon_recall" and float(h["age"]) < float(h["warning"]) + 0.3 and (next.is_empty() or float(h["warning"]) < float(next["warning"])):
+				next = h
+		if not next.is_empty():
+			s.hero.x = float(b["x"]) + (320.0 if next["shape"] == "circle" else 120.0)
+			s.hero.y = float(b["y"]) + 20.0
+		var before := s.hero.hp
+		s.step({})
+		hurt = hurt or (s.hero.hp < before and s.last_hurt == "Gemerkte Glut")
+	T.check("dragon: who remembers the order is not burnt", not hurt)
 
 func test_melee() -> void:
 	var s := _sim()

@@ -155,10 +155,16 @@ static func ahead(dir: float) -> Vector2:
 
 # ---------------------------------------------------------------- what it shows
 
+## What it does, by the name of the attack that looks the same: a gust of fire is a breath, the rift a blow of its feet.
+static func _key(b: Dictionary) -> String:
+	if b["cast_key"] == "strike":
+		return "arc" if b.get("blow", "") == "gust" else "stomp"
+	return b["cast_key"]
+
 ## The pose for the state of the fight.
 func _pose(b: Dictionary) -> String:
 	var st: String = b["state"]
-	var key: String = b["cast_key"]
+	var key := _key(b)
 	if b["dying"]:
 		return "lying" if float(b["death_t"]) > 0.14 else "stand"
 	if b["air"] or float(b["lift"]) > 20.0:
@@ -271,7 +277,7 @@ func _wish(b: Dictionary, dir: float) -> PackedVector2Array:
 	w.resize(N)
 	var t := clock
 	var st: String = b["state"]
-	var key: String = b["cast_key"]
+	var key := _key(b)
 	var f := ahead(dir)
 	var live := 0.0 if b["dying"] else 1.0
 	var rough := 1.0 + 0.5 * float(int(b["phase"]) - 1)       # it breathes harder in every phase
@@ -486,7 +492,7 @@ func point(i: int) -> Vector2:
 ## the mouth; when it dies everything goes out.
 func _glow(b: Dictionary, dt: float) -> void:
 	var st: String = b["state"]
-	var key: String = b["cast_key"]
+	var key := _key(b)
 	var to := EMBERS[clampi(int(b["phase"]) - 1, 0, 3)] * (1.0 + 0.2 * sin(clock * 2.3))
 	var spot := point(P.BREAST)
 	var power := 0.0

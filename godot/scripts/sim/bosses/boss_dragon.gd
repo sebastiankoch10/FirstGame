@@ -4,6 +4,9 @@ extends BossDef
 ## Every attack is made of the shared blocks (Hazards); numbers and order come unchanged from GameMaker.
 ## In the 3D world its breath leaves the ground below its mouth (GameMaker: the mouth point of the flat picture). It
 ## looks in eight directions (b["dir"], user 23.12.2026), so bite, tail and breath start where its head and tail are.
+## Since 25.12.2026 (user; Boss-Design E6) its fight mixes Path of Exile 2 and Final Fantasy XIV: plain strikes (a gust
+## of fire, a rift that burns through her place), then a great attack, then a pause. Its task is a sequence to remember:
+## the ground near it or everything further off glows for a moment, one after the other, then it burns in that order.
 
 const S := 300.0 / 430.0                  # visual height 300 of the reference height 430 of its poses
 ## Its mouth in the breath pose for its eight views (U.dir8): the ground below it from its feet, its height over that
@@ -11,7 +14,7 @@ const S := 300.0 / 430.0                  # visual height 300 of the reference h
 const MOUTHS := [[Vector2(200.0, 0.0), 226.0], [Vector2(124.0, -80.0), 237.0], [Vector2(0.0, -110.0), 205.0],
 	[Vector2(-124.0, -80.0), 237.0], [Vector2(-200.0, 0.0), 226.0], [Vector2(-155.0, 70.0), 295.0],
 	[Vector2(0.0, 110.0), 81.0], [Vector2(155.0, 70.0), 295.0]]
-const FIRE := ["dragon_beam", "dragon_arc", "dragon_cone"]    # what leaves its jaws
+const FIRE := ["dragon_beam", "dragon_arc", "dragon_cone", "dragon_gust"]    # what leaves its jaws
 const BEAM_LEN := 2600.0                  # bc_config().beam_length
 const CELL := 118.0                       # bc_config().cell
 const BOARD_ACTIVE := 0.25                # bc_board_config: impact_active, burn_time, burn_share, second_delay
@@ -30,6 +33,12 @@ const MELEE := {"bite": {"warning": 0.6, "active": 0.22, "radius": 205.0, "span"
 	"tail": {"warning": 0.75, "active": 0.3, "radius": 250.0, "span": 150.0}}
 const WAVES := {"void": [16, 0.5], "volley": [10, 0.6], "wind": [8, 0.7]}     # dragon_wave_plan (void 20 from phase 3)
 const BULLET_LIFE := 4.0
+const GUST := [335.0, 62.0, 0.72]         # the gust of fire: reach, span, warning
+const RIFT := [640.0, 60.0, 0.78, 2.4]    # the burning rift: length, width, warning, how long it burns on
+const RIFT_SHARE := 0.3
+## Gemerkte Glut: how near is near, how far the far one reaches, how long each is shown, the pause before the first
+## blow, from blow to blow, how long the ground glows again before each.
+const RECALL := {"near": 215.0, "far": 760.0, "show": 0.62, "wait": 0.55, "step": 1.15, "lead": 0.28}
 
 func _init() -> void:
 	id = "dragon"
@@ -40,6 +49,7 @@ func _init() -> void:
 	contact = 16.0
 	main = true
 	enrage_name = "Weltenbrand"
+	mats = ["fire"]
 	settle = 0.8
 	transition = 1.2
 	death = 1.4
@@ -70,10 +80,14 @@ static func config(key: String, phase: int) -> Dictionary:
 			return {"warning": 0.65, "active": 1.7, "damage": 20.0, "radius": 900.0, "span": 70.0, "width": 48.0}
 	return config("beam", phase)
 
+## After a plain strike it is quick, after a great attack it pauses.
 func rest(b: Dictionary) -> float:
+	if b["cast_key"] == "strike":
+		return 0.4
 	return (0.85 if b["phase"] >= 3 else 1.0) * (1.0 - FAR_CUT * float(b.get("pressure", 0.0)))
 
-## The written fight (dult_timeline): four phases, combinations cut short, cauldrons, the flight at half life.
+## The written fight: strikes, a great attack, a pause; four phases, combinations cut short, cauldrons, the flight at
+## half life. The task comes alone first, from phase 3 on while the tornados still roam.
 func timeline(_b: Dictionary, phase: int) -> Dictionary:
 	match phase:
 		2:
@@ -81,14 +95,20 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "say", "text": "Phase 2 - Aschenring", "phase": true},
 				{"a": "attack", "k": "vortex", "form": 1, "cut": 3.0, "say": "Labyrinth der Flammen"},
 				{"a": "attack", "k": "void"},
-				{"a": "rest", "t": 1.0},
-				{"a": "attack", "k": "beam", "form": 0},
+				{"a": "rest", "t": 1.5},
+				{"a": "strike", "k": "gust"},
+				{"a": "strike", "k": "rift"},
 				{"a": "attack", "k": "stomp", "form": 1, "cut": 1.2, "say": "Brennendes Brett"},
 				{"a": "attack", "k": "beam", "form": 0},
+				{"a": "rest", "t": 1.5},
+				{"a": "strike", "k": "rift"},
+				{"a": "task", "k": "recall"},
+				{"a": "rest", "t": 1.4},
 				{"a": "arena", "r": 330.0, "dur": 16.0, "say": "Sturmkessel"},
 				{"a": "attack", "k": "vortex", "form": 0, "cut": 2.5},
 				{"a": "attack", "k": "wind"},
-				{"a": "rest", "t": 1.2}]}
+				{"a": "strike", "k": "gust"},
+				{"a": "rest", "t": 1.6}]}
 		3:
 			return {"loop": 10, "steps": [
 				{"a": "lift", "say": "Himmelsbrand"},
@@ -101,41 +121,61 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "attack", "k": "slam", "say": "Landung"},
 				{"a": "rest", "t": 1.5},
 				{"a": "say", "text": "Phase 3 - Sturmfluegel", "phase": true},
+				{"a": "strike", "k": "rift"},
+				{"a": "strike", "k": "gust"},
 				{"a": "attack", "k": "meteor", "form": 0, "cut": 2.0, "say": "Geteilter Himmel"},
 				{"a": "attack", "k": "arc", "form": 1},
+				{"a": "rest", "t": 1.4},
 				{"a": "arena", "r": 340.0, "dur": 16.0, "say": "Void-Kessel"},
 				{"a": "attack", "k": "stomp", "form": 0, "cut": 2.0},
 				{"a": "attack", "k": "volley"},
-				{"a": "rest", "t": 1.0},
+				{"a": "strike", "k": "rift"},
 				{"a": "attack", "k": "beam", "form": 1},
+				{"a": "rest", "t": 1.4},
 				{"a": "attack", "k": "vortex", "form": 0, "cut": 2.0, "say": "Doppelsturm"},
+				{"a": "task", "k": "recall"},
+				{"a": "rest", "t": 1.3},
+				{"a": "strike", "k": "gust"},
 				{"a": "attack", "k": "slam", "cut": 3.0},
 				{"a": "attack", "k": "wind"},
-				{"a": "rest", "t": 1.2}]}
+				{"a": "rest", "t": 1.5}]}
 		4:
 			return {"loop": 2, "steps": [
 				{"a": "say", "text": "Phase 4 - Weltenbrand", "phase": true},
 				{"a": "arena", "r": 400.0, "dur": 150.0, "to": 230.0, "keep": true},
 				{"a": "attack", "k": "vortex", "form": 1, "cut": 3.0, "say": "Letzter Ring"},
 				{"a": "attack", "k": "arc", "form": 1},
+				{"a": "rest", "t": 1.3},
+				{"a": "strike", "k": "gust"},
 				{"a": "attack", "k": "stomp", "form": 1, "cut": 1.2, "say": "Gluehendes Brett"},
 				{"a": "attack", "k": "beam", "form": 1},
+				{"a": "strike", "k": "rift"},
+				{"a": "task", "k": "recall"},
+				{"a": "rest", "t": 1.3},
 				{"a": "attack", "k": "vortex", "form": 0, "cut": 2.0, "say": "Feuersturm"},
 				{"a": "attack", "k": "void"},
+				{"a": "strike", "k": "gust"},
 				{"a": "attack", "k": "meteor", "form": 1, "cut": 2.0, "say": "Sternenbrand"},
 				{"a": "attack", "k": "slam"},
-				{"a": "rest", "t": 1.0}]}
+				{"a": "rest", "t": 1.3}]}
 	return {"loop": 1, "steps": [
 		{"a": "say", "text": "Phase 1 - Glutherz", "phase": true},
+		{"a": "strike", "k": "rift"},
+		{"a": "strike", "k": "gust"},
 		{"a": "attack", "k": "beam"},
+		{"a": "rest", "t": 1.5},
+		{"a": "task", "k": "recall"},
+		{"a": "rest", "t": 1.6},
+		{"a": "strike", "k": "gust"},
 		{"a": "attack", "k": "stomp", "form": 0},
 		{"a": "arena", "r": 360.0, "dur": 17.0, "say": "Glutkessel"},
 		{"a": "attack", "k": "vortex", "form": 0, "cut": 3.0},
 		{"a": "attack", "k": "arc", "form": 0},
-		{"a": "rest", "t": 1.2},
+		{"a": "rest", "t": 1.5},
+		{"a": "strike", "k": "rift"},
 		{"a": "attack", "k": "meteor", "form": 0, "cut": 2.5, "say": "Sternenfall"},
 		{"a": "attack", "k": "slam"},
-		{"a": "rest", "t": 1.2}]}
+		{"a": "rest", "t": 1.6}]}
 
 # ---------------------------------------------------------------- where it breathes from
 
@@ -169,6 +209,12 @@ static func look(b: Dictionary, angle: float) -> void:
 	if absf(U.ldx(1.0, b["dir"])) > 0.1:
 		b["facing"] = signf(U.ldx(1.0, b["dir"]))
 
+## From its mouth toward her. Beside or behind its jaws the line would run back through its own body: then it breathes
+## the way it looks at her.
+static func _toward(b: Dictionary, m: Vector2, hero: Hero) -> float:
+	var a := U.pdir(m.x, m.y, hero.x, hero.y - Hazards.FEET)
+	return a if absf(U.adiff(a, b["dir"])) < 75.0 else U.pdir(b["x"], b["y"], hero.x, hero.y)
+
 func setup(_sim, b: Dictionary) -> void:
 	b["dir"] = 270.0
 	b["fire"] = false                       # its breath burns: open jaws, the head follows the fire (picture)
@@ -194,7 +240,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 	var d: float = c["damage"]
 	look(b, U.pdir(b["x"], b["y"], hero.x, hero.y))
 	var m := mouth(b)
-	var angle := U.pdir(m.x, m.y, hero.x, hero.y - 10.0)
+	var angle := _toward(b, m, hero)
 	b["aim"] = angle
 	b["waves"] = 0
 	b["combo"] = {}
@@ -338,6 +384,73 @@ static func _twister_path(sim, h: Dictionary, p: Dictionary) -> Vector2:
 	var rx: float = float(p["cx"]) + float(p["ax"]) * sin(float(p["wx"]) * ta + float(p["px"]))
 	var ry: float = float(p["cy"]) + float(p["ay"]) * sin(float(p["wy"]) * ta + float(p["py"]))
 	return inside(sim, lerpf(p["sx"], rx, k), lerpf(p["sy"], ry, k), 60.0)
+
+## The steps of its own: a plain strike (gust: a fan of fire from its jaws, rift: the ground tears open through her
+## place and burns on) or the task to remember.
+func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
+	if b["dying"] or not s["a"] in ["strike", "task"]:
+		return false
+	var hero: Hero = sim.hero
+	var Z: Hazards = sim.hazards
+	var owner: int = b["hid"]
+	look(b, U.pdir(b["x"], b["y"], hero.x, hero.y))
+	b["combo"] = {}
+	b["waves"] = 0
+	if s["a"] == "task":
+		return _recall(sim, b, 4 if int(b["phase"]) >= 3 else 3)
+	var d := dmg(b, config("volley", b["phase"])["damage"])
+	var t := Vector2(hero.x, hero.y - Hazards.FEET)
+	if s["k"] == "gust":
+		var w := warn(b, GUST[2], 0.5)
+		var m := mouth(b)
+		b["aim"] = _toward(b, m, hero)
+		b["cfg"] = {"warning": w, "active": 0.35, "damage": d}
+		Z.cone(owner, "dragon_gust", m.x, m.y, GUST[0], b["aim"], GUST[1], w, 0.35, d, "Feuerstoss", {"el": 0, "hit_once": true})
+		return strike_now(sim, b, "gust", w, 0.35)
+	var w := warn(b, RIFT[2], 0.55)
+	var o := Vector2(b["x"], float(b["y"]) - Hazards.FEET)
+	var a := U.pdir(o.x, o.y, t.x, t.y)
+	b["aim"] = a
+	b["cfg"] = {"warning": w, "active": 0.3, "damage": d}
+	var from := o + Vector2(U.ldx(95.0, a), U.ldy(95.0, a))
+	if from.distance_to(t) > RIFT[0] * 0.6:                      # it always runs through her place and on
+		from = t - Vector2(U.ldx(RIFT[0] * 0.6, a), U.ldy(RIFT[0] * 0.6, a))
+	var h := Z.line(owner, "dragon_rift", from.x, from.y, from.x + U.ldx(RIFT[0], a), from.y + U.ldy(RIFT[0], a), RIFT[1], w, 0.3, d, "Glutriss",
+		{"el": 0, "hit_once": true})
+	Z.linger(h, "dragon_rift_burn", RIFT[3], d * RIFT_SHARE, 0.45)
+	return strike_now(sim, b, "rift", w, 0.3)
+
+## Gemerkte Glut: near it or far from it, `many` times, never three of a kind in a row. First each is only shown, then
+## they burn in the same order. In a cauldron near and far are the middle and the rim of the cauldron.
+func _recall(sim, b: Dictionary, many: int) -> bool:
+	var rng := chance(b)
+	var c := Vector2(b["x"], float(b["y"]) - Hazards.FEET)
+	var near: float = RECALL["near"]
+	if b["cage"] != null:
+		c = Vector2(b["cage"]["x"], float(b["cage"]["y"]) - Hazards.FEET)
+		near = minf(near, Bosses.cage_radius(b) * 0.55)
+	var d := dmg(b, config("slam", b["phase"])["damage"])
+	var show_t: float = RECALL["show"]
+	var first: float = 0.35 + many * show_t + float(RECALL["wait"])
+	var order: Array[bool] = []
+	for i in many:
+		var inner := rng.randf() < 0.5
+		if i >= 2 and order[i - 1] == inner and order[i - 2] == inner:
+			inner = not inner
+		if i == many - 1 and order.count(inner) == i:            # at least one change
+			inner = not inner
+		order.append(inner)
+		show(b, 0.35 + i * show_t, show_t * 0.86, {"shape": "circle" if inner else "ring", "x": c.x, "y": c.y, "r": near if inner else RECALL["far"],
+			"inner": 0.0 if inner else near, "mat": "fire"})
+		var at := first + i * float(RECALL["step"])
+		var o := {"el": 0, "hit_once": true, "lead": RECALL["lead"], "plan": true}
+		if inner:
+			sim.hazards.circle(b["hid"], "dragon_recall", c.x, c.y, near, at, 0.3, d, "Gemerkte Glut", o)
+		else:
+			sim.hazards.ring(b["hid"], "dragon_recall", c.x, c.y, RECALL["far"], near, at, 0.3, d, "Gemerkte Glut", o)
+	b["order"] = order
+	b["cfg"] = {"warning": first, "active": many * float(RECALL["step"]), "damage": d}
+	return task_now(sim, b, first, (many - 1) * float(RECALL["step"]) + 0.4, "Gemerkte Glut")
 
 static func _wave_plan(b: Dictionary, key: String) -> Array:
 	if key == "void":
