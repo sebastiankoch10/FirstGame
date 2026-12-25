@@ -502,8 +502,8 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 
 | Nr. | Schritt | Stand |
 |---|---|---|
-| WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | Baustein gebaut 25.12. (`map_relief.gd`, `relief.gdshaderinc`), im Einsatz im Wald |
-| WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | im Wald gebaut 25.12. (hohle Stämme über dem Weg, Kronendach; Rolle `ueberhang`), übrige Welten offen |
+| WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | Baustein gebaut 25.12. (`map_relief.gd`, `relief.gdshaderinc`), im Einsatz im Wald (seit 25.12. ebene Quadrate mit Stufe am Übergang statt Hügel, Nutzer) |
+| WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | im Wald gebaut 25.12. (hohle Stämme über dem Weg; Rolle `ueberhang`; das Kronendach ist seit 25.12. wieder weg, Nutzer), übrige Welten offen |
 | WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | Wald gebaut 25.12. (eine Schlucht teilt die Karte), übrige Welten offen |
 | WR4 | Kamera fährt bei Ausblicken und Bossauftritten kurz zurück | gebaut 24.12. (`camera_rig.gd`, `vista.gd`; Ausblick bisher am Wahrzeichen der beiden Wüstenlevel), Film im Chat, Abnahme offen |
 | WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat | Wald gebaut 25.12., Abnahme offen; die anderen drei offen |

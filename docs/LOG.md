@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Wald ohne Äste und Hügel, alle Zauber im Pool
+Nutzer: Äste oben im Wald „nerven brutal“, Höhen nur am Übergang ins nächste Quadrat, alle Zauber in den Pool. Kronendach samt drei Modellen entfernt, Riesenbaum auf normale Höhe gebracht; neun ebene Quadrate auf zwei Höhen mit Böschung und Rampe statt Hügeln; der Stufenaufstieg zieht aus allen 128 Fähigkeiten statt nur aus den Hauptelementen ([[DECISIONS]]).
+Tests: Godot-Logik 2113 PASS, 0 FAIL (neu: alle 128 im Pool, ebene Quadrate, nichts ragt bis an die Kamera); `run.py import` und `vault_check.py` PASS; `qa` einmal (eine Schwelle neben dem Bossfeld, behoben); `visual-qa` einmal: Äste, Durchgang, Karten PASS, Stufe nicht erkennbar (danach erhöht), Fleck auf der Heldin hinter ausgedünnten Stämmen FAIL (älter, offen in [[Bugs & Ideen]]); Lasttest und Bot-Messung NOT RUN.
+Dateien: `map_forest.gd`, `map_gen.gd`, `map_relief.gd`, `abilities.gd`, `sim.gd` (`godot/scripts/sim/`), `ability_tests.gd`, `relief_tests.gd`, `godot/assets/world/wald/`, `FirstGame_ArtPack/world3d/level1/` (`kronendach_a` bis `c`, `build_tiefe_wald.py`), Doku.
+
 ### 25.12.2026 · Claude · Horde: am Anfang halb so viele Gegner
 Nutzer: zu viele Monster, vor allem am Anfang; per Klick: Start 36 statt 72, bis Minute 30 auf 260. Nur die Grundmenge (`COUNTS`) geändert, Zahlen und Messung in [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
 Tests: Godot-Logik 2088 PASS, 0 FAIL (saubere Kopie des letzten Commits mit dieser Änderung, weil ein anderer Chat offene Änderungen am Wald im Ordner hatte); `vault_check.py` PASS; Lasttest und `visual-qa` NOT RUN (nur die Menge geändert).
@@ -138,11 +143,3 @@ Film aller 17 Attacken, jede zweimal: `%LOCALAPPDATA%\FirstGame-Tests\godot\abna
 ### 24.12.2026 · Claude · Auswahltafeln, erste Wahl des Nutzers, neue Richtung für die Levelorte
 Tafeln für alle offenen Figuren, neue Gegner und Level 5 bis 9 gemalt (Commit aab69252d); der Nutzer hat gewählt ([[Visuelles Leitbild & Animation]] 4.7), die Originale liegen in `auswahl_2026-12/gewaehlt/`. Danach hat er die Orte der Level 5 bis 9 verworfen: erst spektakuläre Orte, dann die Geschichte ([[Roadmap & Vertical Slice]] „Levelorte“). Sechs Ideen für ein Wüstenlevel gemalt (`ort_wueste_A` bis `F.jpg`), die Wahl fehlt. Geändert: `tests/tools/bildki/vorschlaege.py` (`orte`, `ortstafeln`, zweite Runde), Designdokumente.
 `docs`, `static`, `effects` PASS; Spiel unverändert, Godot-Tests dafür NOT RUN.
-
-### 23.12.2026 · Claude · Drache Aschenflügel neu gemalt, acht Richtungen (Godot)
-Entwurf B (grün mit Aschenflügeln, Nutzer „B, leg los“): fünf Ansichten mal acht Haltungen mit der [[Bild-KI]] gemalt, 14 Punkte je Bild; Bewegung, Glut und Feuerstart am Maul entstehen im Spiel. Schaden, Zeiten und Größen unverändert. Geändert: `dragon_figure.gd`, `figure_morph*` (neu), `boss_view.gd`, `boss_dragon.gd`, `bosses.gd`, `main.gd` (`boss_from`, `boss_dist`), `dragon_tests.gd`, `tests/tools/bildki/drache.py` (neu), `FirstGame_ArtPack/bosses/drache_2026-12/`.
-Godot-Tests 1942 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` mit zwei FAIL (Kopf folgte dem Strahl nicht, Doppelbild beim Tod), beide behoben und selbst an neuen Aufnahmen geprüft; Lasttest und GameMaker-Suiten NOT RUN. Aussehen am 24.12. vom Nutzer nach dem Video bestätigt.
-
-### 23.12.2026 · Claude · Skelette laufen mit acht Bildern je Richtung (Godot)
-Krieger, Späher und Wache haben acht statt zwei Laufbilder in allen acht Richtungen: ein ruhiger Oberkörper je Richtung, die Beine je Schritt gemalt, alle Füße auf einer Linie. Vorschläge für Samurai, Arkanistin und Fuchs gemalt; der Nutzer hat jeweils A gewählt. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (neu `laufen.py`; `male.py` wartet auf eine kühle Grafikkarte), `FirstGame_ArtPack/skelette_2026-12/`, `helden_2026-12/`.
-Godot-Tests 1933 PASS, 0 FAIL; `docs` PASS; `visual-qa` ohne FAIL; GameMaker-Suiten und Lasttest NOT RUN.

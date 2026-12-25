@@ -60,7 +60,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 
 ## Fähigkeiten und Elemente
 - **Fähigkeit:** was man im Lauf wählt und verbessert. Es gibt drei aktive Plätze (lösen von selbst aus) und drei passive. Der Nutzer sagt auch **Zauber** für die aktiven und **Passive** für die passiven.
-- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem Element des Levels oder ohne Element. **Neu würfeln** zieht drei andere Karten.
+- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem der sieben Elemente oder ohne Element (Stahl); in jedem Level sind alle 128 möglich. **Neu würfeln** zieht drei andere Karten.
 - **Rang:** die Stufe einer Fähigkeit, 1 bis 9.
 - **Wahlrang:** Rang 3, 6 und 9. Dort bietet die Karte zwei Veränderungen an, man nimmt eine. Rang 6 ist der **große Sprung**.
 - **Form:** die Idee einer Fähigkeit. Es gibt zehn aktive (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). → [[Formen & Elemente]]

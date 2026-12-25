@@ -1,12 +1,13 @@
 class_name MapForest
 extends RefCounted
 ## What the generated map of the forest has beside walls and clutter (Weltregel W1 to W8, 25.12.2026): its three
-## landmarks, each on a clearing off the paths of its own zone and a vista of the camera, and its roofs: hollow trunks
-## the ways run through and boughs high over the ground. The ravine is MapGen._plan_ravine, the hills MapRelief.
+## landmarks, each on a clearing off the paths of its own zone and a vista of the camera, and the hollow trunks its ways
+## run through. The ravine is MapGen._plan_ravine, the heights of its zones MapRelief. Nothing hangs free between the
+## camera and the ground (user 25.12.2026: the boughs of a roof of leaves that did are gone).
 
 const CLEAR := 330.0
 
-## The old tree with lanterns round its foot, the stone guardian that fell, the ring of giant mushrooms.
+## The broad old tree with lanterns round its foot, the stone guardian that fell, the ring of giant mushrooms.
 static func landmarks(g: MapGen, pool: Array) -> void:
 	var todo := ["tree", "guardian", "ring"]
 	for z in pool:
@@ -34,10 +35,11 @@ static func _solid(g: MapGen, x: float, y: float, r: float, h: float) -> void:
 	g.solids.append([x, y, r + 30.0])
 
 static func _old_tree(g: MapGen, x: float, y: float) -> void:
-	var k := 1.75
-	g._add("urbaum_riese_stamm", x, y, 20.0, k)
-	g._add("urbaum_riese_krone", x, y, 20.0, k, -358.6 * k)
-	_solid(g, x, y, 96.0, 700.0)
+	const WIDE := 1.9                          # broad, but no higher than the wood round it: a giant one reached the camera (user 25.12.2026)
+	const HIGH := 1.25
+	g._add("urbaum_stamm", x, y, 20.0, WIDE, 0.0, WIDE, HIGH)
+	g._add("urbaum_krone", x, y, 20.0, WIDE, -111 * HIGH, WIDE, HIGH)
+	_solid(g, x, y, 100.0, 270.0)
 	for i in 5:
 		var a := TAU * i / 5.0 + 0.3
 		var px := x + cos(a) * 235.0
@@ -71,9 +73,8 @@ static func _ring(g: MapGen, x: float, y: float) -> void:
 		var a := TAU * i / 9.0
 		g._add("mondblueten", x + cos(a) * 110.0, y + sin(a) * 100.0, g._range(0.0, 360.0), 1.0)
 
-## Hollow trunks over the ways (one walks through them) and boughs of the roof of leaves, high over ground nobody
-## needs to see at once: they pass between the camera and the ground and thin out round her.
-static func roofs(g: MapGen, bz: int) -> void:
+## Hollow trunks over the ways: one walks through them.
+static func hollow_trunks(g: MapGen) -> void:
 	var logs := 0
 	for e in g.paths.duplicate():
 		if logs >= 4 or e[5]:
@@ -105,15 +106,6 @@ static func roofs(g: MapGen, bz: int) -> void:
 		g.clear.append([x, y, 230.0])
 		g.wonders.append(["log", x, y])
 		logs += 1
-	for z in 9:
-		if z == bz:
-			continue
-		for i in 3:
-			var x := (z % 3) * MapGen.Z + g._range(180.0, MapGen.Z - 180.0)
-			var y := (z / 3) * MapGen.Z + g._range(180.0, MapGen.Z - 180.0)
-			if g._in_block(x, y, 300.0):
-				continue
-			g._add("kronendach_" + ["a", "b", "c", "a", "b"][int(g._rand() * 5.0)], x, y, g._range(0.0, 360.0), g._range(0.9, 1.25), -g._range(400.0, 520.0))
 
 static func _free(g: MapGen, x: float, y: float, r: float) -> bool:
 	for c in g.clear:
