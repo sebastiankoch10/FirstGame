@@ -184,6 +184,9 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		ci.draw_rect(Rect2(bx, ry + bh - 3.0, fw, 3.0), col)
 		var sid: int = row["sid"]
 		var f: Form = sim.abilities.find(sid) if sid > 0 else null
+		for t: Form in sim.abilities.twins():          # prototype (Packs): what the Ladungshieb mixes in
+			if f == null and t.id == sid:
+				f = t
 		if f != null:
 			icons.append_array(Ui.ability_icons(f, Rect2(x, ry - 1, 30, 30)))
 		elif sid == RunStats.WEAPON:                       # her weapon: the picture of her class's first one

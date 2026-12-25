@@ -1073,10 +1073,10 @@ func frame(dt: float) -> void:
 func _things() -> void:
 	var seen := {}
 	if fx.mine():
-		for f in sim.abilities.active + sim.abilities.passive + sim.reactions.fused:
+		for f: Form in sim.abilities.active + sim.abilities.passive + sim.reactions.fused + sim.abilities.twins():
 			var S := look(f.el)
 			for t in f.pictures() + Fields.pictures(f):
-				_show(seen, "%d:%d" % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
+				_show(seen, ("t%d:%d" if f.mixed_in else "%d:%d") % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
 		# the souls of the fallen that fly from the blade to their next enemy (dark element of her weapon)
 		var i := 0
 		for s in sim.wel.souls:

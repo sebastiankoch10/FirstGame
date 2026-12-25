@@ -596,6 +596,8 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	if f.el2 >= 0 and f.el2 == f.el:
 		# K85: the orb in its second socket
 		y = _para(x, y, "Zweite Kugel %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(f.el2), int(roundf((Abilities.SAME_MORE - 1.0) * 100.0))], tw, 16, Ui.MUTED) + 16.0
+	elif f.el2 >= 0 and sim.abilities.mix != null:
+		y = _para(x, y, "Zweite Kugel %s: Der Ladungshieb mischt %s dazu." % [AbilityData.element_name(f.el2), AbilityData.title(Abilities.fassung(f.id, f.el2))], tw, 16, Ui.MUTED) + 16.0
 	elif f.el2 >= 0:
 		var P2 := Reactions.pair(f.el, f.el2)
 		var zw2 := Ui.text(self, Ui.sans(), x, y + 2.0, "Zweite Kugel %s zuendet selbst:" % AbilityData.element_name(f.el2), 16, Ui.MUTED, 0, 0.4)

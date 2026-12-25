@@ -114,6 +114,8 @@ func handle(e: Dictionary) -> void:
 			# K85: an orb in the second socket
 			if e["same"]:
 				toast("%s: zwei Kugeln %s, staerkere Treffer" % [e["title"], AbilityData.element_name(e["el2"])], Ui.element_col(e["el2"]))
+			elif String(e["mix"]) != "":
+				toast("%s + %s: der Ladungshieb mischt %s dazu" % [e["title"], AbilityData.element_name(e["el2"]), e["mix"]], Ui.element_col(e["el2"]))
 			else:
 				toast("%s + %s: zuendet %s selbst" % [e["title"], AbilityData.element_name(e["el2"]), e["react"]], Ui.element_col(e["el2"]))
 		"weapon_orb":

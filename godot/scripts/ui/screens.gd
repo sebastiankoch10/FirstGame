@@ -1090,11 +1090,14 @@ func _preview(q: Rect2, k: int, el: int) -> void:
 			# the ability (her weapon) stays what it is: its picture and the orb that joins it
 			pix.items.append([Ui.tex("eqi_weapon_%s_0" % ("mage" if sim.arcane.enabled else "samurai")) if weapon else Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
 			Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, "+", 22, Ui.GOLD_HI, 1, 0.6)
-			var R: Array = AbilityData.ramp(el)
-			draw_circle(Vector2(cx + 104, cy + 36), 19.0, Ui.VOID)
-			draw_circle(Vector2(cx + 104, cy + 36), 17.5, R[3])
-			draw_circle(Vector2(cx + 104, cy + 36), 15.5, (R[3] as Color).lerp(R[2], 0.5))
-			draw_texture_rect(Ui.tex("elem_%d" % el), Rect2(cx + 94, cy + 26, 20, 20), false, Color.WHITE)
+			if pv.get("mix", false):
+				pix.items.append([Ui.ability_icon(Abilities.fassung(f.id, el)), Rect2(cx + 82, cy + 14, 44, 44)])     # prototype (Packs): the version it mixes in
+			else:
+				var R: Array = AbilityData.ramp(el)
+				draw_circle(Vector2(cx + 104, cy + 36), 19.0, Ui.VOID)
+				draw_circle(Vector2(cx + 104, cy + 36), 17.5, R[3])
+				draw_circle(Vector2(cx + 104, cy + 36), 15.5, (R[3] as Color).lerp(R[2], 0.5))
+				draw_texture_rect(Ui.tex("elem_%d" % el), Rect2(cx + 94, cy + 26, 20, 20), false, Color.WHITE)
 		else:
 			pix.items.append([Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
 			Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, ">", 20, Ui.GOLD_HI, 1, 0.6)

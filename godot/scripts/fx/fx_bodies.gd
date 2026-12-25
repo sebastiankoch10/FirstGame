@@ -1044,6 +1044,15 @@ func _billow(key: float, at: Vector3, n: int, rad: float, size: float, col: Colo
 		var out := rad * sqrt((i + 0.5) / n)
 		fx.matter.cloud(at + Vector3(cos(a) * out, 0.12 * sin(fx.time * 1.7 + i * 2.0), sin(a) * out * 0.8), size * (1.55 + 0.4 * sin(i * 2.7 + fx.time * 0.6)), col, key + i)
 
+## Prototype (Packs): a Ladungshieb with fire and ice sets several enemies steaming on one spot. Its clouds are a thin
+## mist and share it, so what she throws and who stands in it stay visible.
+func _thin(x: float, y: float) -> float:
+	var n := 0
+	for f in sim.reactions.fields:
+		if f["kind"] == "steam" and Vector2(f["x"] - x, f["y"] - y).length() < 110.0:
+			n += 1
+	return 0.13 / maxi(1, n)
+
 ## Each reaction leaves a thing that is seen for what it is. True: the shared picture of light is not shown.
 func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 	var what: String = t.get("rx", "")
@@ -1055,7 +1064,7 @@ func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> b
 	var id := float(t["id"])
 	match what:
 		"steam":      # a heap of white vapour that rolls
-			_billow(id, _at(x, y, 22.0), 8, r * 0.85, 1.35 * k, Color(0.86, 0.90, 0.95, 0.5), now * 0.35 + id)
+			_billow(id, _at(x, y, 22.0), 8, r * 0.85, 1.35 * k, Color(0.86, 0.90, 0.95, 0.5 if sim.abilities.mix == null else _thin(x, y)), now * 0.35 + id)
 			return true
 		"magma":      # plates of black crust afloat on the glow, flames between them
 			for i in 9:

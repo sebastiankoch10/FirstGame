@@ -9,6 +9,7 @@ var id := 0
 var key := ""                     # the form: "geschoss", "kette", "nova", "aura", "schild", "begleiter"
 var el := AbilityData.STEEL
 var el2 := -1                     # K85: the orb in the second socket of an active ability (-1 empty): another element sets the reaction of the two off, the same one makes its hits stronger
+var mixed_in := false                 # prototype (Packs): the second version of an ability, thrown by the Ladungshieb only
 var active := true
 var rank := 1
 var cooldown := 0.0               # active: steps until the next cast; below zero it is ready and waits for a hit of her weapon

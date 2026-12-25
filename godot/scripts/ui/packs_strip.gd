@@ -3,7 +3,8 @@ extends Control
 ## Prototype of the test room (Packs), drawn over the bar (user 25.12.2026: the three abilities stand there once, only
 ## the sign of the form changes): the place of the hit that runs opens from below while she winds up, and one sign in
 ## the gap behind the three places shows the form of the package she is in - Faecher, Echo, Rundum or the finale. It
-## fills with the hits that landed and glows when the Ladungshieb is ready. A click on it changes the form.
+## fills with the hits that landed and glows when the Ladungshieb is ready. What the Ladungshieb throws in the element
+## of the second orb (Packs.second) has the colour of that element in it. A click on it changes the form.
 
 const AT := Vector2(960.0, Hud.SLOT_Y + Hud.SIZE * 0.5)
 const R := 24.0
@@ -74,22 +75,26 @@ func _sign(part: float, hot: bool) -> void:
 	if part > 0.0:
 		draw_colored_polygon(_filled(R - 2.0, part), Color(Ui.GOLD, 0.75 if hot else 0.5))
 	var col: Color = Color.WHITE if hot else Ui.GOLD_HI
+	var P: Packs = sim.heavy.packs
+	var mine: Form = P.spell(sim, current(P))
+	var t: Form = P.twin(mine) if mine != null else null
+	var mixed: Color = col if t == null else Ui.gem_col(t.el).lightened(0.25)
 	match form:
 		"finale":
 			for i in 3:
 				var f: Form = sim.abilities.active[i] if i < sim.abilities.active.size() else null
-				Ui.gem(self, AT + Vector2(0, -8).rotated(i * TAU / 3.0), f.el if f != null else -1, 5.0)
+				Ui.gem(self, AT + Vector2(0, -8).rotated(i * TAU / 3.0), -1 if f == null else (f.el if P.twin(f) == null else P.twin(f).el), 5.0)
 		"faecher":
 			for i in 3:
 				var d := Vector2(0, -1).rotated((i - 1) * 0.6)
-				draw_line(AT + Vector2(0, 11) + d * 5.0, AT + Vector2(0, 11) + d * 23.0, col, 3.0, true)
+				draw_line(AT + Vector2(0, 11) + d * 5.0, AT + Vector2(0, 11) + d * 23.0, mixed if i == 1 else col, 3.0, true)
 		"echo":
 			for i in 3:
-				draw_arc(AT + Vector2(-10.0 + i * 7.0, 0), 8.0, -1.0, 1.0, 10, Color(col, col.a * (1.0 - i * 0.28)), 3.0, true)
+				draw_arc(AT + Vector2(-10.0 + i * 7.0, 0), 8.0, -1.0, 1.0, 10, mixed if i == 1 and t != null else Color(col, 1.0 - i * 0.28), 3.0, true)
 		_:
 			for i in 8:
 				var d := Vector2(0, -1).rotated(i * TAU / 8.0)
-				draw_line(AT + d * 5.0, AT + d * 14.0, col, 2.5, true)
+				draw_line(AT + d * 5.0, AT + d * 14.0, mixed if i % 2 == 1 else col, 2.5, true)
 
 ## The lower `part` (0..1) of the diamond with half height r.
 static func _filled(r: float, part: float) -> PackedVector2Array:

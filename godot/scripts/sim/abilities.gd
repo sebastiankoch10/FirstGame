@@ -35,6 +35,7 @@ var rng := 1                      # the offers have a random sequence of their o
 var echoes: Array = []            # f_echo: [seconds waited, form, values at half damage]
 var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
 var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
+var mix: Packs                    # prototype of the test room: the second orb colours the Ladungshieb (null: the game as it is)
 var rx: Reactions                 # the reactions and fusions of the run (Sim sets it): the partners of the fusions cast too
 var on_hits := true               # K85: off, the abilities cast on their own clocks as before (measuring, tests of the forms)
 var idle := SELF_WAIT             # steps her weapon has had no blow under way and no enemy in reach (SELF_WAIT); a weapon that rests counts as that
@@ -112,6 +113,15 @@ func weapon_hit(sim, dir: float) -> void:
 ## The partners of the fusions: they left the bar and go on casting (rx.fused).
 func _fused() -> Array:
 	return [] if rx == null else rx.fused
+
+## Prototype: the second versions the Ladungshieb mixes in (Packs.twins). They are no abilities of the build: nothing
+## finds, learns or offers them.
+func twins() -> Array:
+	return [] if mix == null else mix.twins.values()
+
+## Is f still at work: on its place, in a fusion, or the second version of one that is?
+func works(f: Form) -> bool:
+	return active.has(f) or _fused().has(f) or twins().has(f)
 
 ## Every place is taken and every ability stands on rank 9: only now the ranks of the fusions are offered (user
 ## 22.12.2026).
@@ -202,7 +212,9 @@ func preview(f: Form, el: int, socket: int = -1) -> Dictionary:
 		var txt := "Zwei Kugeln %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(el), int(roundf((SAME_MORE - 1.0) * 100.0))]
 		if not same:
 			txt = "Seine Treffer zuenden die Reaktion %s selbst, bei jedem Gegner hoechstens alle %s s.\n%s" % [p.get("name", ""), String.num(Reactions.time_of("spell_gap"), 1).replace(".", ","), p.get("text", "")]
-		return {"id": f.id, "title": f.title(), "text": txt, "old": f.el2, "form": form, "socket": 1, "same": same, "react": "" if same else String(p.get("name", ""))}
+			if mix != null:
+				txt = "Die Hiebe werfen weiter %s. Der Ladungshieb mischt %s dazu, im Finale fliegt %s." % [f.title(), AbilityData.title(fassung(f.id, el)), AbilityData.title(fassung(f.id, el))]
+		return {"id": f.id, "title": f.title(), "text": txt, "old": f.el2, "form": form, "socket": 1, "mix": mix != null and not same, "same": same, "react": "" if same else String(p.get("name", ""))}
 	var to := fassung(f.id, el)
 	return {"id": to, "title": AbilityData.title(to), "text": AbilityData.text(to), "old": f.el, "form": form, "socket": 0, "same": false, "react": ""}
 
@@ -218,7 +230,7 @@ func give_element(sim, f: Form, el: int, socket: int = -1) -> Form:
 		var was := f.el2
 		f.el2 = el
 		var p := Reactions.pair(f.el, el)
-		sim.emit(f.tag("ab_socket", {"title": f.title(), "el2": el, "old": was, "same": el == f.el, "react": String(p.get("name", "")), "x": sim.hero.x, "y": sim.hero.y}))
+		sim.emit(f.tag("ab_socket", {"title": f.title(), "mix": "" if mix == null or el == f.el else AbilityData.title(fassung(f.id, el)), "el2": el, "old": was, "same": el == f.el, "react": String(p.get("name", "")), "x": sim.hero.x, "y": sim.hero.y}))
 		return f
 	var to := fassung(f.id, el)
 	var list := active if f.active else passive
@@ -461,6 +473,8 @@ func variant_cards(id: int, r: int) -> Array:
 
 func step(sim) -> void:
 	var casters: Array = active if rx == null or rx.fused.is_empty() else active + rx.fused
+	if mix != null:
+		casters = casters + twins()
 	for f in casters + passive:
 		f.tune(sim)
 	var hero: Hero = sim.hero
@@ -553,7 +567,7 @@ func _echo_step(sim) -> void:
 			continue
 		echoes.remove_at(k)
 		var f: Form = e[1]
-		if enabled and sim.hero.hp > 0.0 and (active.has(f) or _fused().has(f)):
+		if enabled and sim.hero.hp > 0.0 and works(f):
 			cast_at(sim, f, e[2], e[3])
 
 ## A hit on the hero after armour: the shell of the form Schild takes first, the Blitzwiesel answers, then the form
@@ -632,7 +646,7 @@ func state() -> Array:
 		out.append([f.id, f.rank, f.cooldown, f.casts, f.el2])
 	for f in passive:
 		out.append([f.id, f.rank, f.casts])
-	for f in _fused():
+	for f in _fused() + twins():
 		out.append([f.id, f.rank, f.cooldown, f.casts])
 	out.append(picks.duplicate(true))
 	out.append(echoes.size())
