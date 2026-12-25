@@ -43,7 +43,7 @@ const ROLE := ["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Fe
 	"Bricht den Boden auf: schwere Treffer, haelt fest (Lawine).",
 	"Richtet von oben und schuetzt: Saeulen, Sterne und Heilung (Sternenfall, Sonnenurteil, Lichtfee).",
 	"Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Nachtraben)."]
-const RULE := "Eine Faehigkeit reagiert nur mit sich selbst: Mit Kugeln von zwei Elementen in ihren Sockeln zuenden ihre Treffer die Reaktion."
+const RULE := "Eine Faehigkeit reagiert nur mit sich selbst: Mit Kugeln von zwei Elementen in ihren Sockeln zuenden ihre Treffer die Reaktion. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
 
 var sim: Sim
 var audio: Sfx

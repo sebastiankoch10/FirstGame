@@ -7,6 +7,9 @@ extends RefCounted
 ##   every 1.5 s and only while fewer than 40 reactions wait. What lies on the enemy never matters and is never used up:
 ##   it burns on when ice of another ability or of her weapon strikes it. All 21 pairs react (names and card lines in
 ##   abilities.json "reactions", from rx_pair). H.rx_el only colours the figure after the element that struck it last.
+## - Everyone a throw hits reacts, but reactions do not pile up (user 25.12.2026, "Ueberall, ohne Stapeln"): an enemy
+##   takes the damage of one reaction at a time, its own before those of its neighbours (_takes). Before, ten in a heap
+##   each took ten clouds. What a reaction does beside its damage works on everyone it reaches, as ever.
 ## - The ignition flashes on the body at once (rx_trigger_fx); 0.18 s later the reaction begins (rx_react), five of them
 ##   wait for the damage frame of their form, then it goes off (rx_fire): damage, fields, control, healing.
 ## - A fusion: two actives on rank 9 whose elements react are offered as one card (one card of a level-up). Taking it
@@ -26,6 +29,7 @@ extends RefCounted
 const FUSION := -5                # card id of a new fusion (rx_offers)
 const GIFT := -6                  # card id of a gift (rx_offers "duo")
 const STRENGTH := 0.5             # all damage of the reactions, also of a fusion (user 25.12.2026: "halb so stark"); control and healing stay
+const HOLD := 0.65                # a reaction keeps an enemy so long after each of its blows (the slowest, the knight of ice, strikes every 0.6 s)
 const GIFT_MORE := 1.25           # a gift: the reactions of its pair x1.25 (x1.5 until 03.12.2026, user: weaker)
 const STATE_TIME := 4.0           # seconds the colour of the last element, and the mark of the wings, stay on an enemy
 const PENDING_MAX := 48           # rx_ignite drops the oldest waiting reaction beyond this
@@ -60,6 +64,9 @@ var fired := 0
 var wings_until := 0.0            # Lichtschwingen: she is faster, her blade marks
 var goal_until := 0.0             # Spuk and Bergkristall steer normal enemies until then
 var next_id := 1
+var _rid := 0                     # the reaction whose damage falls right now: its number, and the enemy it was set off on
+var _eid := 0
+var _rids := 0
 
 static var _d := {}
 
@@ -547,7 +554,9 @@ func _run(sim, p: Dictionary) -> void:
 		2:
 			var H: Horde = sim.horde
 			var e := Form.alive(H, p["eid"])
-			if e >= 0:
+			_rid = p["rid"]
+			_eid = p["own"]
+			if e >= 0 and _takes(sim, H, e):
 				H.damage(sim, e, p["dmg"] * _strength(sim), 3, 270.0, false, true, RunStats.REACTION)
 				sim.emit({"t": "rx_bolt_hit", "x": H.x[e], "y": H.y[e], "el": 2})
 
@@ -590,11 +599,33 @@ func _verdict(sim, t: int) -> Array:
 static func _strength(sim) -> float:
 	return STRENGTH * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct"))
 
+## Does enemy e take the damage of the reaction under way (_rid)? It belongs to one at a time: for 1.5 s, the pause of a
+## reaction on one enemy, and as long as that one goes on striking it. Only a newer one set off on itself takes over, and
+## who reacted itself within that pause takes none of its neighbours.
+func _takes(sim, H: Horde, e: int) -> bool:
+	var now: float = sim.time
+	if H.rx_by[e] == _rid:
+		H.rx_by_t[e] = maxf(H.rx_by_t[e], now + HOLD)
+		return true
+	if _eid != H.ids[e]:
+		if maxf(H.rx_by_t[e], maxf(H.rx_spell_t[e], H.rx_fuse_t[e])) > now:
+			return false
+	elif H.rx_by_t[e] > now and _rid < H.rx_by[e]:
+		return false
+	H.rx_by[e] = _rid
+	H.rx_by_t[e] = now + time_of("spell_gap")
+	return true
+
+func _new_rid(eid: int) -> void:
+	_rids += 1
+	_rid = _rids
+	_eid = eid
+
 ## A blow of a reaction (source -4: no element of its own, no choices of an ability); the equipment adds rx_pct
 ## (equipment_hit_bonus).
-func _hit(sim, e: int, amount: float, kd: int, x0: float, y0: float) -> void:
+func _hit(sim, e: int, amount: float, kd: int, x0: float, y0: float, whole: bool = false) -> void:
 	var H: Horde = sim.horde
-	if e >= 0 and H.hp[e] > 0.0:
+	if e >= 0 and H.hp[e] > 0.0 and (whole or _takes(sim, H, e)):
 		H.damage(sim, e, amount * _strength(sim), kd, U.pdir(x0, y0, H.x[e], H.y[e] - 10.0), false, true, RunStats.REACTION)
 
 ## Heals her; the equipment heals heal_pct more, within her life (run_stats_heal).
@@ -612,7 +643,7 @@ func _heal(sim, amount: float) -> void:
 func _field(kind: String, x: float, y: float, r: float, dmg: float, dur: float, more: Dictionary = {}) -> Dictionary:
 	if fields.size() >= FIELDS_MAX:
 		return {}
-	var f := {"kind": kind, "x": x, "y": y, "r": r, "dmg": dmg, "dur": dur, "age": 0.0, "next": 0.0, "hit": [], "id": ID0 + next_id}
+	var f := {"kind": kind, "x": x, "y": y, "r": r, "dmg": dmg, "dur": dur, "age": 0.0, "next": 0.0, "hit": [], "id": ID0 + next_id, "rid": _rid, "own": _eid}
 	next_id += 1
 	f.merge(more, true)
 	fields.append(f)
@@ -629,6 +660,11 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 	var hasp: bool = p != null
 	if P.is_empty() or (not alive and not hasp):
 		return
+	if hasp and p.has("rid"):
+		_rid = p["rid"]                # the echo of a fusion: the same reaction once more
+		_eid = eid
+	else:
+		_new_rid(eid)
 	var k := key(a, b)
 	var g := GIFT_MORE if duo.has(k) else 1.0          # a gift: x1.25
 	var dmg := maxf(4.0, float(U.gm_round((base * 2.0 + hero.power * 2.0) * g * fus_factor(sim, k))))
@@ -773,7 +809,7 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 			for e in v:
 				if H.hp[e] > 0.0 and not Form.boss(H, e) and not H.is_elite(e) and H.hp[e] < H.max_hp[e] * 0.3:
 					ev["points"].append(Vector2(H.x[e], H.y[e]))
-					_hit(sim, e, (H.hp[e] + 1.0) / STRENGTH, kd, x0, y0)     # swallowed whole, whatever the strength
+					_hit(sim, e, (H.hp[e] + 1.0) / STRENGTH, kd, x0, y0, true)     # swallowed whole, whatever the strength
 			_field("grave", x0, gy, gr, 0.0, 1.3, {"el": 4})
 			ev["r"] = gr
 		"5_6":    # Finsternis: they take more, she takes less
@@ -800,7 +836,7 @@ func _after(sim, k: String, a: int, b: int, eid: int, base: float, x0: float, y0
 	if echo or fx.size() >= FX_MAX:
 		return
 	if fus_on(sim, k, "x_echo"):
-		fx.append({"a": a, "b": b, "eid": eid, "x": x0, "y": y0, "base": base * C["fus_echo"], "age": 0.0, "due": C["fus_echo_delay"]})
+		fx.append({"a": a, "b": b, "eid": eid, "x": x0, "y": y0, "base": base * C["fus_echo"], "age": 0.0, "due": C["fus_echo_delay"], "rid": _rid})
 	if fus_on(sim, k, "x_chain"):
 		var n := -1
 		var bd: float = C["fus_chain_r"]
@@ -833,7 +869,10 @@ func _fx_step(sim) -> void:
 							bd = d
 							t = e
 			if t >= 0:
-				fire(sim, f["a"], f["b"], H.ids[t], f["base"], {"x": f["x"], "y": f["y"] + 10.0, "echo": true})
+				var again := {"x": f["x"], "y": f["y"] + 10.0, "echo": true}
+				if f.has("rid"):
+					again["rid"] = f["rid"]
+				fire(sim, f["a"], f["b"], H.ids[t], f["base"], again)
 		i -= 1
 
 ## Who fell with soul burn or soul frost (rx_on_death): the flames jump to up to three neighbours, a knight of ice rises.
@@ -848,6 +887,7 @@ func _deaths(sim) -> void:
 					jumps.append({"x": s["x"], "y": s["y"], "eid": H.ids[e], "tx": H.x[e], "ty": H.y[e], "age": 0.0, "dur": 0.42, "dps": s["dps"], "id": ID0 + next_id})
 					next_id += 1
 		if int(s["soul"]) & 2 and fields.size() < 90:
+			_new_rid(0)
 			_field("ally", s["x"], s["y"], 60.0, maxf(4.0, float(U.gm_round(Heavy.WEAPON_DAMAGE))), 5.0, {"el": 1, "every": 0.6})
 
 func _jumps(sim) -> void:
@@ -905,6 +945,8 @@ func _fields(sim) -> void:
 	while i >= 0:
 		var f: Dictionary = fields[i]
 		f["age"] += U.DT
+		_rid = f["rid"]
+		_eid = f["own"]
 		match f["kind"]:
 			"steam":
 				_steam(sim, f)
@@ -983,7 +1025,7 @@ func _cloud(sim, f: Dictionary) -> void:
 		return
 	if pending.size() >= PENDING_MAX:
 		pending.remove_at(0)
-	pending.append({"kind": 2, "eid": H.ids[t], "dmg": f["dmg"], "age": 0.0, "due": lead(0.4)})
+	pending.append({"kind": 2, "eid": H.ids[t], "dmg": f["dmg"], "age": 0.0, "due": lead(0.4), "rid": f["rid"], "own": f["own"]})
 	f["struck"] = f["age"]
 	sim.emit({"t": "rx_bolt", "x": H.x[t], "y": H.y[t], "cx": f["x"] + clampf(H.x[t] - f["x"], -50.0, 50.0), "cy": f["y"], "el": 2, "lead": lead(0.4)})
 

@@ -217,6 +217,8 @@ var soul := PackedInt32Array()
 var rx_until := PackedFloat32Array()
 var rx_spell_t := PackedFloat32Array()
 var rx_fuse_t := PackedFloat32Array()
+var rx_by := PackedInt32Array()       # the one reaction whose damage it takes, and until when it is that one's (Reactions._takes)
+var rx_by_t := PackedFloat32Array()
 var fear_until := PackedFloat32Array()
 var fear_x := PackedFloat32Array()
 var fear_y := PackedFloat32Array()
@@ -270,10 +272,10 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n, troop]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n, troop, rx_by]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, own_stun, hold_sum, hold_free, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
-		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
+		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t, rx_by_t,
 		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y, cast_t, cast_cd, lane_x, lane_y]
 
 func _add() -> int:

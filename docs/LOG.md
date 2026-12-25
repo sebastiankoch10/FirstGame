@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Reaktionen überall, ohne Stapeln
+Nutzer (Klick): Jeder Getroffene reagiert weiter, aber jeder Gegner nimmt nur den Schaden einer Reaktion zugleich; ersetzt „Eine je Wurf“ vor dem Bau. Anteil am Schaden in acht kurzen Bot-Läufen 27 statt 50 %.
+Tests: Godot-Logik, alle 50 Suiten einzeln: 2320 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal, ohne schwere Befunde (Haltezeit für den Eisritter nachgezogen); Pausenmenü im Bild geprüft; `visual-qa`, Lasttest und ganze Läufe NOT RUN.
+Dateien: `reactions.gd`, `horde.gd`, `pause_menu.gd` (ein Satz), `reaction_tests.gd`, Doku.
+
 ### 25.12.2026 · Claude · Reaktionen halb so stark
 Nutzer (Klick nach der Messung): Reaktionen machen halb so viel Schaden, der schwerere Anfang bleibt, Formen und Zeichen abgenommen. Nachgemessen: im Haufen weiter rund die Hälfte des Schadens, weil jeder Getroffene seine eigene Reaktion zündet ([[Bugs & Ideen]]).
 Tests: Godot-Logik, alle 50 Suiten einzeln: 2313 PASS, 0 FAIL; `vault_check.py` PASS; `qa`, `visual-qa` und Lasttest NOT RUN (eine Zahl, nichts Sichtbares). Dateien: `reactions.gd`, `reaction_tests.gd`, `gear_tests.gd`, Doku.
@@ -142,6 +147,3 @@ Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/run_tests.gd`, `docs/Design/
 
 ### 25.12.2026 · Claude · GameMaker entfernen, Teil 5b: Regeln und Prüfer auf Godot
 `AGENTS.md`, `CLAUDE.md`, `README.md`, Prüfer `qa` und `visual-qa` (Claude und Codex), `.gitignore`, `.gitattributes`, `.claude/settings.json` ohne GameMaker und Review-Center (Nutzer, Klick). Der Prüfer `qa` prüft GDScript mit derselben Grenze von etwa 150 Zeilen. `vault_check.py` PASS.
-
-### 25.12.2026 · Claude · GameMaker entfernen, Teil 2, 4 und 5a: alles gelöscht, Notizen auf Godot
-Projekt, `QA/`, `Assets/`, alte Tests und Werkzeuge (33.360 Dateien, Teil 2) und 9.460 Dateien alter Quellgrafik (1,37 GB, Teil 4) gelöscht; Doku-Prüfung `tests/tools/vault_check.py` neu für Godot. 25 Systemnotizen und 108 Backlog-Punkte entfernt, die nur GameMaker betrafen; Welt 3D, Karten & Etagen, Tests & QA, Audio, Assets & Pipeline, Technische Architektur, Qualitätsstandard, Index auf Godot umgeschrieben. Dazu die freigegebenen Reste außerhalb von Git gelöscht (alte Builds, Testbuilds, Spielstände), ohne `QA/.venv` (noch in Gebrauch). Prüfungen: `run.py import` PASS, Godot-Tests 2035 PASS, 0 FAIL, `vault_check.py` PASS.

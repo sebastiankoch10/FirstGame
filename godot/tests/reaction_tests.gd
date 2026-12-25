@@ -9,6 +9,7 @@ var T                              # the runner (run_tests.gd)
 func run_all(runner) -> void:
 	T = runner
 	test_data()
+	test_no_pile()
 	test_two_orbs()
 	test_gap()
 	test_all_pairs()
@@ -571,3 +572,43 @@ func test_fusion_ranks() -> void:
 	var e := _foe(s, 120.0, 0.0)
 	_fire(s, 0, 1, e)
 	T.check("fusion: the steam of the fusion is larger", T.near(s.reactions.fields[0]["r"], 70.0 * 1.35))
+
+## A heap: everyone reacts, but each takes the damage of one reaction only (user 25.12.2026).
+func test_no_pile() -> void:
+	for pair in [[0, 1, 200], [0, 2, 60]]:                # a cloud that goes on hurting, a burst
+		var lost := {}
+		var worst := 0.0
+		var went := 0
+		var both := _two(pair[0], pair[1])
+		for n in [1, 8]:
+			var s: Sim = T.quiet()
+			var foes: Array = []
+			for i in n:
+				foes.append(_foe(s, 200.0 + 6.0 * i, 0.0))
+			for i in foes:
+				s.reactions.hit(s, i, both, 20.0)
+			for step in pair[2]:
+				s.step({})
+				for i in s.horde.count:                 # nothing but the reactions may hurt them
+					s.horde.burn_time[i] = 0.0
+			went = s.reactions.seen.get(Reactions.key(pair[0], pair[1]), 0)
+			for i in foes:
+				worst = maxf(worst, 100000.0 - s.horde.hp[i])
+				lost[n] = minf(lost.get(n, INF), 100000.0 - s.horde.hp[i])
+		var name: String = Reactions.pair(pair[0], pair[1])["name"]
+		T.check("reactions: %s in a heap of eight: all eight react" % name, went == 8, str(went))
+		T.check("reactions: %s in a heap of eight: each takes one of them, as if it stood alone" % name, lost[1] > 0.0 and lost[8] >= lost[1] and worst <= lost[1] * 1.15,
+			"alone %.0f, in the heap %.0f to %.0f" % [lost[1], lost[8], worst])
+	# its own newer reaction takes over from the one of a neighbour, an older one does not
+	var q: Sim = T.quiet()
+	var a := _foe(q, 200.0, 0.0)
+	var b := _foe(q, 220.0, 0.0)
+	_fire(q, 0, 2, a)
+	var one := 100000.0 - q.horde.hp[b]
+	_fire(q, 0, 2, a)
+	T.check("reactions: a second one of the neighbour does nothing more to it", one > 0.0 and T.near(100000.0 - q.horde.hp[b], one), "%.0f" % (100000.0 - q.horde.hp[b]))
+	_fire(q, 0, 2, b)
+	T.check("reactions: its own strikes it at once", T.near(100000.0 - q.horde.hp[b], one * 2.0), "%.0f" % (100000.0 - q.horde.hp[b]))
+	T.run(q, 95)
+	_fire(q, 0, 2, a)
+	T.check("reactions: after 1.5 s the one of a neighbour strikes it again", 100000.0 - q.horde.hp[b] >= one * 3.0 - 0.5, "%.0f" % (100000.0 - q.horde.hp[b]))
