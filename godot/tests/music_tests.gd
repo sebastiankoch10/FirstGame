@@ -20,10 +20,10 @@ func test_tracks() -> void:
 	for w in Music.WORLDS:
 		ok = ok and Music.track_for("level", w, false, 0) == w
 	ok = ok and Music.track_for("level", "irgendwo", false, 0) == "wald"
-	var own: bool = Music.track_for("level", "glaswueste", false, 0) == "glaswueste" and Music.track_for("level", "goldstadt", false, 0) == "wald"
+	var own: bool = Music.track_for("level", "glaswueste", false, 0) == "glaswueste" and Music.track_for("level", "goldstadt", false, 0) == "goldstadt"
 	for o in Music.OWN:
 		own = own and String(o[1]) in Music.WORLDS and FileAccess.file_exists(ProjectSettings.globalize_path("res://").path_join("../Audio/Music/ki/" + String(o[1]) + ".json"))
-	T.check("music: the Wueste aus Glas plays its own piece, the goldene Stadt still the forest; every own piece has its note of origin (Music.OWN)", own)
+	T.check("music: the Wueste aus Glas plays its own piece, the goldene Stadt has a piece too; every own piece has its note of origin (Music.OWN)", own)
 	var turns: bool = Music.track_for("boss", "wald", false, 1) == "boss_a" and Music.track_for("boss", "wald", false, 2) == "boss_b" \
 		and Music.track_for("boss", "wald", false, 3) == "boss_a" and Music.track_for("boss", "wald", true, 2) == "endboss"
 	T.check("music: the title in the menu, the world's piece in a level (else the forest), none after the run (fg_music_set)", ok)
@@ -106,12 +106,12 @@ func test_ducks() -> void:
 	T.check("music: a hazard warns while its age is below its warning", warns)
 	m.free()
 
-## The credits the licence asks for (CC BY 4.0): the eight pieces of Audio/Sources/build_music.py and the licence line.
+## The credits the licence asks for (CC BY 4.0): the nine pieces of Audio/Sources/build_music.py and the licence line.
 func test_credits() -> void:
 	var titles: Array = Music.CREDITS.map(func(c: Array) -> String: return c[1])
-	var want := ["Crusade", "Willow and the Light", "Temple of the Manes", "Shadowlands 1 - Horizon", "Lord of the Land",
+	var want := ["Crusade", "Willow and the Light", "Temple of the Manes", "Shadowlands 1 - Horizon", "Lord of the Land", "Finding the Balance",
 		"Clash Defiant", "Volatile Reaction", "Five Armies"]
-	T.check("music: the eight credits and the licence line are complete", titles == want
+	T.check("music: the nine credits and the licence line are complete", titles == want
 		and Music.CREDIT_LINE.contains("Kevin MacLeod") and Music.CREDIT_LINE.contains("creativecommons.org/licenses/by/4.0"), str(titles))
 
 func _key(k: int) -> InputEventKey:

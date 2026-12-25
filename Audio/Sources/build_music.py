@@ -23,6 +23,7 @@ TRACKS = [
     ('tempel', 'Temple of the Manes', 'Tempel'),
     ('schrein', 'Shadowlands 1 - Horizon', 'Versunkener Tempel'),
     ('nebelgrat', 'Lord of the Land', 'Burg Nebelgrat'),
+    ('goldstadt', 'Finding the Balance', 'Goldene Stadt'),
     ('boss_a', 'Clash Defiant', 'Bosskampf (abwechselnd)'),
     ('boss_b', 'Volatile Reaction', 'Bosskampf (abwechselnd)'),
     ('endboss', 'Five Armies', 'Endboss'),
