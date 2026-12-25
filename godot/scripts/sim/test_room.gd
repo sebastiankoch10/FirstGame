@@ -45,6 +45,14 @@ static var _book: Array[int] = []
 
 # ---------------------------------------------------------------- the room
 
+## The prototype "ein Zauber je Hieb" (Packs) on and off; only the Samurai has it.
+func turn_packs(sim) -> void:
+	if sim.hero.klass != "samurai":
+		say("Die Hiebe in Paketen gibt es nur mit der Samurai")
+		return
+	Packs.put(sim, sim.heavy.packs == null)
+	say("Probe: jeder Hieb wirft einen Zauber, drei Treffer laden den Ladungshieb" if sim.heavy.packs != null else "Hiebe wie im Spiel")
+
 ## troom_setup: the minute, the dummy right of her and the line that says what the room is.
 func setup(sim, m: int) -> void:
 	sim.bosses.on = false

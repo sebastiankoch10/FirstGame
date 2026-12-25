@@ -242,13 +242,13 @@ func test_title_mode() -> void:
 	var labels := []
 	for r in rows:
 		labels.append(r[0])
-	T.check("room: the rows of Testraum (Modus, Level, Spielminute, Klasse, start, Zurueck)",
-		labels == ["Modus", "Level", "Spielminute", "Klasse", "Testraum starten", "Zurueck"] and String(rows[2][1]) == "10 (Staerke der Monster)", str(labels))
+	T.check("room: the rows of Testraum (Modus, Level, Spielminute, Klasse, Hiebe, start, Zurueck)",
+		labels == ["Modus", "Level", "Spielminute", "Klasse", "Hiebe", "Testraum starten", "Zurueck"] and String(rows[2][1]) == "10 (Staerke der Monster)", str(labels))
 	for k in 6:
 		TestMenu.change(2, 1)
 	var hi := int(TestMenu.cfg["room_minute"])
 	TestMenu.change(2, -1)
-	var L: Dictionary = TestMenu.change(4, 1).get("start", {})
+	var L: Dictionary = TestMenu.change(5, 1).get("start", {})
 	var o: Dictionary = L.get("opts", {})
 	T.check("room: the minute goes in steps of five up to 30; the start hands the game the room (no horde, the floor plan, no talents)",
 		hi == 30 and o.get("room", "") == "25" and o.get("time", "") == "1500" and o.has("nogen") and o.has("noenemies") and o.has("test") and o.get("talents", "") == "0"

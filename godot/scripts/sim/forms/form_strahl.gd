@@ -383,8 +383,8 @@ func _lance_cast(sim, v: Dictionary) -> bool:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
 	var reach: float = v["range"]
-	var t := -1
-	var bh := -1.0
+	var t := H.forced
+	var bh := -1.0 if t < 0 else INF
 	for i in H.count:
 		if H.hp[i] <= 0.0 or H.max_hp[i] <= bh or not H.visible(i) or U.pdist(H.x[i], H.y[i], hero.x, hero.y) > reach:
 			continue

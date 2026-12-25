@@ -468,6 +468,11 @@ func step(sim) -> void:
 	idle = SELF_WAIT if not on_hits or not sim.weapon_enabled() else (0.0 if sim.weapon_engaged() else idle + 1.0)
 	var free: bool = idle >= SELF_WAIT         # her weapon finds no one: nothing waits for a hit
 	for f in casters:
+		if sim.heavy.packs != null:                 # prototype: the hits throw them (Packs), nothing cools down
+			f.cooldown = 0.0
+			f.due = -1.0
+			f.step(sim)
+			continue
 		if rx != null and rx.fused.has(f) and not Reactions.apart:
 			f.cooldown = rx.joint_step(sim, f, enabled, false)     # the partner of a fusion only waits
 			f.step(sim)

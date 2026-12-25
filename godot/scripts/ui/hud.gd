@@ -441,6 +441,8 @@ func _story() -> void:
 ## damage set the combo back. The charges sit in the gaps between the combos. The Arkanistin's spells show the same
 ## way, without charges.
 func _combo() -> void:
+	if sim.heavy.packs != null and not sim.arcane.enabled:
+		return                         # the prototype has its own strip (PacksStrip)
 	var hv = sim.arcane if sim.arcane.enabled else sim.heavy
 	var n: int = hv.unlocked()
 	@warning_ignore("integer_division")
@@ -543,11 +545,12 @@ func _ability(x: float, y: float, f: Form) -> void:
 		var p: Form = sim.reactions.partner(f) if f.fused != 0 else null
 		var full: float = f.values(sim)["cooldown"] if p == null else sim.reactions.joint_cooldown(sim, f, p)
 		var left := f.cooldown
+		var lit: bool = sim.heavy.packs == null or sim.heavy.packs.shows(sim, f)     # prototype: only what the hit throws
 		if left > 0.0:
 			Ui.pie(self, x + SIZE * 0.5, y + SIZE * 0.5, ICON * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
 			if full >= 90.0 and left > 6.0:
 				Ui.text(self, Ui.serif_b(), x + SIZE * 0.5, y + SIZE * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
-		else:
+		elif lit:
 			draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
 			draw_rect(Rect2(x + 1, y + 1, ICON + 6, ICON + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
 	elif f.key == "schild":

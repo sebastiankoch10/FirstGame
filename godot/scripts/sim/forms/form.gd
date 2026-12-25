@@ -381,6 +381,8 @@ static func around(H: Horde, px: float, py: float, r: float) -> PackedInt32Array
 
 ## Enemies around a ground point, the strongest first: elites, then by life (fm_strong; a boss would lead).
 static func strong(H: Horde, px: float, py: float, r: float) -> Array:
+	if H.forced >= 0:
+		return [H.forced]
 	var L: Array = []
 	for i in around(H, px, py, r):
 		L.append([(1.0e9 if H.is_elite(i) else 0.0) + H.hp[i], i])
@@ -428,6 +430,8 @@ static func way(H: Horde, i: int, px: float, py: float, aim: float) -> float:
 
 ## Up to n targets around a point within r, nearest first, the given one first (fm_targets_near).
 static func near_list(H: Horde, px: float, py: float, r: float, n: int, first: int) -> Array:
+	if H.forced >= 0:
+		return [first]
 	var out: Array = [first]
 	var L: Array = []
 	for i in H.count:

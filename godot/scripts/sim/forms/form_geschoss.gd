@@ -89,6 +89,8 @@ func _target(sim, v: Dictionary) -> int:
 	var near := H.nearest(hero.x, hero.y, reach)
 	if near < 0:
 		return -1
+	if H.forced >= 0:
+		return near
 	var cand: Array = []
 	var seen := PackedInt32Array()
 	for i in H.count:

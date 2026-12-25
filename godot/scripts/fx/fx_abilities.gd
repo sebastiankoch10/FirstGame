@@ -434,6 +434,26 @@ func handle(e: Dictionary) -> bool:
 						_release_glint(Sn, rdir)
 					else:
 						_after(n * float(e["gap"]) / 60.0, func(): _release_glint(Sn, rdir))
+		"ab_pack_gather":
+			# prototype (Packs): while she winds up the blade takes the light of the ability it is about to throw
+			if on:
+				var gq: float = e["q"]
+				var gk := 1.5 if e["last"] else 1.0
+				var gat := _at(e["x"] + U.ldx(18.0, e["dir"]), e["y"] + U.ldy(18.0, e["dir"]), 34.0)
+				fx.glow(gat, S["light"], (2.0 + 4.0 * gq) * gk, 0.1, (0.3 + 0.5 * gq) * gk, 0.16)
+				if gq > 0.5:
+					fx.burst(S["spark"], gat, 0.18 * gk, e["dir"])
+		"ab_pack_burst":
+			# the Ladungshieb and the finale: a ring in the colour of every ability they throw
+			fx.audio.play("w_heavy_ring", 0.9)
+			if on:
+				var bels: Array = e["els"]
+				for n in bels.size():
+					var Sb := look(int(bels[n]))
+					fx.ring(e["x"], e["y"], 14.0, 130.0 + 34.0 * n, 0.4 + 0.06 * n, Sb["main"], 2.6, 0.045)
+					fx.burst(Sb["spark"], _at(e["x"], e["y"], CHEST_H), 0.8)
+				fx.bend(_at(e["x"], e["y"], 14.0), 130.0 / U.UNITS_PER_M, 0.35, 0.35)
+				fx.flash(_at(e["x"], e["y"], 30.0), S["main"], 5.0, 7.0, 0.25)
 		"ab_socket":
 			# K85: an orb goes into the second socket: the light of that element, smaller than a new Fassung
 			fx.audio.play("spell_upgrade", 0.9)

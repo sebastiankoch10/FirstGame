@@ -66,6 +66,7 @@ var wave_id := 0
 var talents: Talents              # her talents (Sim): what is open, the ranks of the stages
 var hit_el := -1                  # the element of the running hit (weapon_element): the version of its stage, -1 steel
 var el_haste := 0.0               # the pace of that element (Glutkern slower, Sturmkern faster)
+var packs: Packs                  # prototype of the test room: one ability per hit in packages (null: the game as it is)
 
 static func ease_out(p: float) -> float:
 	var q := 1.0 - clampf(p, 0.0, 1.0)
@@ -107,6 +108,9 @@ func _seq_next() -> int:
 
 ## Damage on the hero sets only the running combo back to its first hit; the finale is protected (weapon_seq_break).
 func seq_break(now: float) -> void:
+	if packs != null:
+		packs.broken()
+		return
 	if seq <= 0 or seq % 3 == 0 or seq >= 7:
 		return
 	seq_broken_at = now
@@ -133,10 +137,15 @@ func step(sim) -> void:
 	_circles(sim)
 	if on:
 		_blow(sim)
+	if packs != null:
+		packs.tick(sim, self)
 	var ready: bool = counter_until > sim.time
 	if on and not (ready and clock >= blow_end()):
 		return
 	if not enabled or hero.motion != Hero.GROUNDED or hero.dodge_timer > 0.0 or (hero.weapon_cooldown > 0.0 and not ready):
+		return
+	if packs != null:
+		packs.start(sim, self, ready)
 		return
 	var sh: Array = SHAPE[seq_peek() - 1]
 	var t: int = sim.horde.nearest(hero.x, hero.y, sh[0] + 8.0)      # a far thrust starts from farther away
@@ -146,7 +155,7 @@ func step(sim) -> void:
 func _start(sim, target: int, as_counter: bool) -> void:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
-	k = _seq_next()
+	k = _seq_next() if packs == null else int(packs.now["k"])
 	hit_el = sim.hit_element(k)
 	el_haste = WeaponElements.haste(hit_el)
 	var T: Dictionary = TABLE[k - 1]
@@ -162,9 +171,10 @@ func _start(sim, target: int, as_counter: bool) -> void:
 	radius = sh[0] * hero.spell_area * reach   # her area and the reach of the talents widen the blow (heavy_shape)
 	# pose starts; a counter halves the wind-up (all poses up to the held one)
 	frames = []
+	var poses: Array = T["frames"] if packs == null else packs.frames(T)
 	var acc := 0
 	for i in 8:
-		var f: int = T["frames"][i]
+		var f: int = poses[i]
 		if as_counter and i <= int(T["hold"]):
 			f = maxi(2, int(ceilf(f * 0.5)))
 		frames.append(f)
@@ -173,7 +183,7 @@ func _start(sim, target: int, as_counter: bool) -> void:
 	starts[8] = acc
 	length = acc
 	base = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true) * WeaponElements.dmg_factor(hit_el)   # hit_pct, sword_dmg_pct, element
-	var mult: float = sh[2] * (finale_more() if k == 9 else 1.0)
+	var mult: float = (sh[2] if packs == null else packs.factor(k)) * (finale_more() if k == 9 else 1.0)
 	var dmg := maxf(1.0, float(U.gm_round(base * mult * (COUNTER_MULT if as_counter else 1.0))))
 	var cuts: int = T["strokes"].size()
 	strokes = []
@@ -186,7 +196,7 @@ func _start(sim, target: int, as_counter: bool) -> void:
 			"x": hero.x, "y": hero.y, "dir": dir, "finisher": (k % 3 == 0 or as_counter) and n == 0})
 		n += 1
 	# cooldown share of the hit: combo 1 the weapon's, the cuts of combo 2 and the finale follow at once
-	var cd: float = T["cd"]
+	var cd: float = T["cd"] if packs == null else 0.0        # in packages the time lies in the wind-up
 	hero.weapon_cooldown = 0.0 if cd <= 0.0 else maxf(float(U.gm_round(24.0 * cd)), ceilf(WEAPON_COOLDOWN * cd / (1.0 + hero.haste + el_haste)))
 	if as_counter:
 		counter_until = -10.0
@@ -207,7 +217,7 @@ func _blow(sim) -> void:
 	var first: Dictionary = strokes[0]
 	# wind-up: she turns slowly toward the nearest target (the blow itself is committed)
 	if clock < first["t0"]:
-		var t := H.nearest(hero.x, hero.y, radius + 24.0)
+		var t := H.nearest(hero.x, hero.y, radius + 24.0 if packs == null else packs.look(radius))
 		if t >= 0:
 			var want := U.pdir(hero.x, hero.y, H.x[t], H.y[t])
 			dir += clampf(U.adiff(want, dir), -4.0 * dt, 4.0 * dt)
@@ -229,7 +239,9 @@ func _blow(sim) -> void:
 			s["x"] = hero.x
 			s["y"] = hero.y
 			s["dir"] = dir
-			if is_same(s, first):
+			if is_same(s, first) and packs != null:
+				packs.release(sim, dir)
+			elif is_same(s, first):
 				sim.abilities.weapon_hit(sim, dir)     # K85: the hit releases the abilities that are ready
 			if T.has("charge"):      # the sword circles start with the cut all around her
 				# they carry the element of the stage "Ladung", else the finale's (heavy_rings_begin)
@@ -305,6 +317,8 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 	sim.weapon_landed(e, dealt, k, hit_el)   # its element, and the finishers set a state off (weapon_element_hit, rx_weapon_hit)
 	if first:
 		stop = hit_stop
+		if packs != null:
+			packs.landed(sim)
 		if s["finisher"] and not finished:
 			finished = true
 			finishes += 1
@@ -313,7 +327,7 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 
 ## A charge from elsewhere (combo_charge_add without the third): never past two.
 func add_charge(sim, n: int) -> void:
-	if not has_charge():
+	if packs != null or not has_charge():
 		return
 	var was := charge
 	charge = mini(charge + n, maxi(charge, 2))
@@ -323,7 +337,7 @@ func add_charge(sim, n: int) -> void:
 
 ## The finisher of a combo lands (combo_on_finish): a charge; combo 1 fills up to two, the third comes from combo 2.
 func _finish(sim) -> void:
-	if not has_charge() or seq >= 7:
+	if packs != null or not has_charge() or seq >= 7:
 		return
 	var was := charge
 	charge = mini(charge + 1, 3 if seq == 6 else maxi(charge, 2))

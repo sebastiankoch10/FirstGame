@@ -9,7 +9,8 @@ extends RefCounted
 ## Lauf ab Minute X: a normal run that starts at that minute: the bosses before it count as won, the enemies have its
 ## strength, the heroine is as strong as after that time (level, ability ranks, talents, equipment).
 ## Testraum: a level without bosses, places and horde, the strength of the enemies of a minute; the training dummy, the
-## list of all 120 abilities and the test menu [P] (TestRoom, TestRoomUi).
+## list of all 120 abilities and the test menu [P] (TestRoom, TestRoomUi). Its row Hiebe starts the prototype "ein Zauber
+## je Hieb" (Packs): option hiebe or hiebe=echo,rundum with the patterns of package 1 and 2 (faecher, echo, rundum).
 ## The settings live as long as the program (boss_test_settings); a restart of the test plays the same test again, a
 ## random boss or class is drawn here once. Tests never touch the save game (main.gd: no real game, frozen account).
 ## The game side (setup_game, run_from, game_line) is called by main.gd with its options.
@@ -27,12 +28,15 @@ const SPELL_RANKS: Array[int] = [1, 3, 5, 7, 9]
 const GEAR_NAMES := ["Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_GEAR := ["Passend zur Minute", "Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_TALENTS := ["Automatisch verteilt", "Selbst verteilen", "Akt 1", "Akt 2", "Akt 3", "Alle Talente"]
+const HIT_NAMES := ["Wie im Spiel", "Probe: ein Zauber je Hieb"]
+const HIT_BUILD := "610:3,622:3,407:3"     # the prototype starts with two light abilities and a heavy one, those of its film
 const LEAD := 10                  # Direkt: Wandel: ten seconds before minute 25
 const SEED_MAX := 999999999
 
 static var cfg := {"mode": "boss", "boss": "dragon", "stage": 3, "klass": 0, "random_build": false, "difficulty": 1,
 	"attack": 0, "seed": 1337, "talents": 4, "level": 0, "scene_minute": 5, "build": 1, "spell": 0, "spell_rank": 9,
-	"gear": 0, "enemies": 0, "run_minute": 24, "run_talents": 0, "run_gear": 0, "room_minute": 10}
+	"gear": 0, "enemies": 0, "run_minute": 24, "run_talents": 0, "run_gear": 0, "room_minute": 10,
+	"room_hits": 0}
 static var message := ""          # why a test did not start; the help of the mode when empty
 static var seed_text := ""        # the digits typed on the seed row
 static var seed_fresh := true     # the seed row was just marked: the next digit starts a new seed
@@ -122,7 +126,7 @@ static func rows() -> Array:
 	match String(s["mode"]):
 		"room":
 			out.append_array([["Level", Campaign.level(int(s["level"]))["name"], "pick"], ["Spielminute", "%d (Staerke der Monster)" % int(s["room_minute"]), "pick"],
-				["Klasse", cls, "pick"], ["Testraum starten", "", "go"]])
+				["Klasse", cls, "pick"], ["Hiebe", HIT_NAMES[int(s["room_hits"])], "pick"], ["Testraum starten", "", "go"]])
 		"scene":
 			var sp := scene_spells()
 			var spell := "Keiner" if int(s["spell"]) == 0 else AbilityData.title(sp[clampi(int(s["spell"]) - 1, 0, sp.size() - 1)])
@@ -157,7 +161,7 @@ static func info() -> Array:
 	match String(s["mode"]):
 		"room":
 			return ["TESTRAUM", "Ohne Bosse, Fundorte und Horde", "Trainingspuppe mit Schadensmesser", "Monster mit der Staerke von Minute %d" % int(s["room_minute"]),
-				"", "IM SPIEL", "L: alle 120 Faehigkeiten", "P: Testmenue (Monster, Bosse, Figur)"]
+				"", "IM SPIEL", "L: alle 120 Faehigkeiten", "P: Testmenue (Monster, Bosse, Figur)", "H: Hiebe wie im Spiel oder in Paketen (Probe, nur Samurai)"]
 		"run":
 			var m := int(s["run_minute"])
 			var pre := Bosses.test_preset(m)
@@ -255,6 +259,8 @@ static func change(row: int, d: int) -> Dictionary:
 				s["room_minute"] = clampi(int(s["room_minute"]) + 5 * d, 0, 30)
 			else:
 				s["scene_minute"] = _step_in(Array(SCENE_MINUTES), int(s["scene_minute"]), d)
+		"Hiebe":
+			s["room_hits"] = _cycle(int(s["room_hits"]), HIT_NAMES.size(), d)
 		"Zauber dazu":
 			s["spell"] = _cycle(int(s["spell"]), scene_spells().size() + 1, d)
 		"Zauberstufe":
@@ -305,6 +311,8 @@ static func launch(direct: bool = false) -> Dictionary:
 			level = int(s["level"])
 			var rm := int(s["room_minute"])
 			o.merge({"test": "", "room": str(rm), "scene": "", "noenemies": "", "nogen": "", "time": str(rm * 60), "talents": "0"})
+			if int(s["room_hits"]) == 1 and klass == "samurai":
+				o.merge({"hiebe": "", "build": HIT_BUILD})
 		"scene":
 			level = int(s["level"])
 			var m := int(s["scene_minute"])
@@ -380,6 +388,12 @@ static func setup_game(sim, opt: Dictionary) -> void:
 		sim.bosses.on = false
 	if opt.has("noenemies"):
 		sim.population.on = false
+	if opt.has("hiebe") and opt.has("room") and sim.hero.klass == "samurai":
+		Packs.put(sim, true)
+		var names: PackedStringArray = String(opt["hiebe"]).split(",", false)
+		for i in mini(sim.heavy.packs.muster.size(), names.size()):
+			if Packs.MUSTER.has(names[i]):
+				sim.heavy.packs.muster[i] = names[i]
 	sim.refresh_stats()
 	sim.hero.hp = sim.hero.max_hp
 	sim.hero.hp_trail = sim.hero.hp

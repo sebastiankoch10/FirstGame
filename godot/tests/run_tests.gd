@@ -154,6 +154,7 @@ func _init() -> void:
 		suite("choice")
 		suite("reaction")
 		suite("hit")
+		suite("packs")
 		suite("hazard")
 		suite("boss")
 		suite("dragon")

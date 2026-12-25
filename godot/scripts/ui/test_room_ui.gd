@@ -43,6 +43,7 @@ var press := Vector2.ZERO
 var scroll0 := 0.0
 var time := 0.0
 var force_mouse := Vector2.INF    # pictures: the pointer stands here
+var strip := PacksStrip.new()     # prototype "ein Zauber je Hieb" [H]
 
 func setup(s: Sim, sc: Screens, camera: Camera3D, sfx: Sfx) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # the symbols of the abilities
@@ -53,6 +54,9 @@ func setup(s: Sim, sc: Screens, camera: Camera3D, sfx: Sfx) -> void:
 	audio = sfx
 	size = Vector2(W, H)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.setup(s)
+	strip.show_behind_parent = true    # the menu [P] darkens it like the room
+	add_child(strip)
 
 func _mouse() -> Vector2:
 	return force_mouse if force_mouse != Vector2.INF else Ui.mouse(self)
@@ -220,6 +224,15 @@ func _input(ev: InputEvent) -> void:
 			audio.play("ui_click" if room.show_list else "ui_back", 0.7)
 			get_viewport().set_input_as_handled()
 			return
+		if ev.physical_keycode == KEY_H:
+			room.turn_packs(sim)
+			audio.play("ui_click", 0.7)
+			get_viewport().set_input_as_handled()
+			return
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed and strip.click(_mouse()):
+		audio.play("ui_click", 0.7)
+		_take()
+		return
 	if room.show_list:
 		_list_input(ev)
 
@@ -382,7 +395,7 @@ func _draw() -> void:
 	if not room.panel:
 		if room.show_list and _free():
 			_list()
-		_note(W * 0.5 - 420.0, 858.0, 840.0)
+		_note(W * 0.5 - 420.0, 858.0 if sim.heavy.packs == null else 790.0, 840.0)
 		return
 	_menu()
 
@@ -416,6 +429,8 @@ func _damage_box() -> void:
 	Ui.text(self, Ui.sans(), BX + 16.0, BY + 100.0, "Groesster Treffer: %d" % roundi(room.maxhit), 16, Ui.TEXT2, 0, 0.5)
 	if not room.panel:
 		Ui.text(self, Ui.cond_b(), BX + 4.0, BY + BH + 20.0, "P: Testmenue", 18, Ui.TEXT2, 0, 0.8)
+		if sim.hero.klass == "samurai":
+			Ui.text(self, Ui.cond_b(), BX + 4.0, BY + BH + 44.0, "H: Hiebe %s" % ("wie im Spiel" if sim.heavy.packs != null else "in Paketen (Probe)"), 18, Ui.TEXT2, 0, 0.8)
 
 ## The answer to the last click on a dark backing (troom_note_draw).
 func _note(x: float, y: float, w: float) -> void:

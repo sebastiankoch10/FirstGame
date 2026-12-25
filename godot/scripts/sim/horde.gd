@@ -135,6 +135,7 @@ const A_HEAVY := 4
 
 var count := 0
 var next_id := 1
+var forced := -1                  # Packs, only while it casts: this entry is everyone's nearest target
 var ids := PackedInt32Array()
 var kind := PackedInt32Array()
 var flags := PackedInt32Array()
@@ -561,6 +562,8 @@ func body_distance(i: int, px: float, py: float) -> float:
 
 ## Nearest living enemy in the picture within reach of a point (combat_nearest), -1 without one.
 func nearest(px: float, py: float, reach: float) -> int:
+	if forced >= 0:
+		return forced
 	var best := reach + 0.001
 	var t := -1
 	var lim := reach + max_r + 12.0
@@ -811,6 +814,16 @@ func _deaths(sim) -> void:
 		i -= 1
 
 ## Removes an enemy without drops (a straggler that finds no place, the field cleared after a lost life).
+## A point of the ground as a target (Packs): an entry without life, there only while an ability is cast at it.
+func ghost(px: float, py: float) -> int:
+	var i := _add()
+	x[i] = px
+	y[i] = py
+	return i
+
+func unghost() -> void:
+	_remove(count - 1)
+
 func drop(i: int) -> void:
 	_remove(i)
 
