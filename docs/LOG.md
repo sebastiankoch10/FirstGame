@@ -5,7 +5,7 @@ updated: 2026-12-25
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
 ### 25.12.2026 · Claude · Lebendige Samurai (nur sie)
-Aus ihren fertigen Bildern gerechnet, nichts neu gemalt: Beine laufen unter dem Hieb weiter, sie atmet, Haar und Umhang schwingen, sie lehnt sich in den Lauf, Licht folgt ihrer Form, sie wirft einen echten Schatten ([[Visuelles Leitbild & Animation]] 4.7). Nebenbei behoben: blaue Füße der Samurai auf trockenem Boden. Abnahme offen.
+Aus ihren fertigen Bildern gerechnet, nichts neu gemalt: Beine laufen unter dem Hieb weiter, sie atmet, Haar und Umhang schwingen, sie lehnt sich in den Lauf, Licht folgt ihrer Form, sie wirft einen echten Schatten ([[Visuelles Leitbild & Animation]] 4.7). Nebenbei behoben: blaue Füße der Samurai auf trockenem Boden. Film am 25.12. vom Nutzer bestätigt („Passt so“).
 Tests: `run.py import` PASS, Godot-Logik 2088 PASS, 0 FAIL, `vault_check.py` PASS; `qa` einmal (zwei kleine Fehler behoben: Pause, Laufen gegen eine Wand); `visual-qa` einmal: Bewegung, Gesicht, Atmen, Größe PASS, Naht an der Hüfte, Schatten und Helligkeit FAIL, alle drei behoben und von Claude nachgemessen (2560 Paare aus Hieb und Laufbild ohne lose Teile, Umhang im Mittel 0,99 bis 1,04 so hell wie vorher); Lasttest NOT RUN.
 Dateien: `living_hero.gd` (neu), `world_view.gd`, `figure_batch.gd`, `figure_pages.gd`, `main.gd`, Shader `figure_living*`, `figure_shadow`, `figure_ghost*`, `figure.gdshaderinc`, `tests/tools/godot/build_living.py` (neu), `living_tests.gd` (neu), `godot/assets/figures/samurai_*`.
 
