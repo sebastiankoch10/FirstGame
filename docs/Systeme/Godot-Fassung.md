@@ -117,6 +117,16 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 im Ordner `godot/`. **Die 
 - **Aufnahmehilfen** (`main.gd`): `rx=…`, `rage=1` (Vernichtungsangriff sofort), `finds=1` (Fundstücke um die Heldin). `tests/bench.gd` `node=<id>` lernt einen einzelnen Talentknoten.
 - **Messung der Talentknoten** (Waffe allein, ein Saatwert): Streuung etwa ±12 %; die Schlüsselknoten verhalten sich wie beschrieben (`x_devotion` Waffe −47 %, `x_fury` +8 % bei 97 statt voller Leben); Werte unverändert.
 
+## Wandel und Antwort der Welten (Weltregel WR6, 25.12.2026, nicht abgenommen)
+
+Nur fürs Bild: keine Regel und keine Zahl des Kampfs liest davon etwas. Soll: [[Visuelles Leitbild & Animation]] 4.3a, Punkte 4 und 5.
+
+- **Wandel** (`world_change.gd`, Klasse `WorldChange`): Licht, Himmel, Dunst, Leuchten und Lampen folgen Marken über die 30 Minuten (`KEYS` je Lichtart der Welt; die erste Marke ist das gebaute Licht). Goldene Stadt: Abendsonne, Abendrot, Mondnacht; die Stadt in der Tiefe leuchtet auf, Lichter steigen aus den Öffnungen (`RISERS`). Wüste aus Glas: Das Gewitter kommt näher (`StormView.rage`: mehr Blitze und Einschläge, schnellere Wolken), die Glut im Glas wacht auf, die Tiefe kippt von Nachtblau zu dunklem Glutrot. Welten ohne Marken bleiben, wie sie sind.
+- **Antwort** (`world_answer.gd`, Klasse `WorldAnswer`, Werte im Bild: `world_answer.gdshaderinc`): Einschläge (`IMPACTS`) schicken eine Welle über den Boden; Palmen und Kronen wackeln, Glas leuchtet auf, Staub oder Splitter fliegen. In der goldenen Stadt bleiben Fußspuren 18 s liegen, die türkisen Zeichen leuchten heller, wenn die Heldin nah ist; in der Wüste aus Glas glimmt das Glas unter ihren Schritten.
+- **Wahrzeichen:** je Level drei in verschiedenen Zonen, alle mit Ausblick der Kamera. Goldene Stadt: Pyramidenspitze, Sonnenuhr, gestürzter Koloss (`map_gen.gd` `_wonders`). Wüste aus Glas: großer Blitzbaum, geschmolzener Turm, Blitzfänger (`map_glass.gd` `VISTA_MARKS`).
+- **Der Schwimmer unter dem Glas** verlässt ab und zu den Krater und zieht unter der Heldin durch (`StormView._passes`, zuerst nach 12 s, dann alle 40 bis 150 s; nie, solange ein Boss lebt; nur ein weicher Schatten fast ohne Glutrand, `PASS_RIM`, damit er nicht wie eine Gefahr aussieht).
+- **Tests:** `godot/tests/change_tests.gd`.
+
 ## Die goldene Stadt (24.12.2026, Aussehen bestätigt, im Spiel nicht abgenommen)
 
 Erste Welt, die nur in Godot entsteht: das Wüstenlevel „Die Pyramide über der goldenen Stadt“ ([[Roadmap & Vertical Slice]] „Levelorte“), Level 6 der Kampagne. Start: `& "godot\Spiel starten.cmd" -- world=goldstadt`.

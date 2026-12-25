@@ -33,8 +33,9 @@ const SWIM_K := 0.62              # its strength there
 const PASS_GAP := [150.0, 40.0]
 const PASS_LEN := 64.0            # metres of its way under the picture
 const PASS_SPEED := 7.5           # metres a second
-const PASS_DEEP := 3.2            # metres under the glass
-const PASS_K := 0.85
+const PASS_DEEP := 4.4             # metres under the glass
+const PASS_K := 0.34              # a soft shade
+const PASS_RIM := 0.12            # almost no ember along its outline: it must never look like the warning of an attack
 const PASS_OFF_HALL := 30.0       # metres she must be from the boss place
 
 var sim: Sim
@@ -263,11 +264,12 @@ func _passes(dt: float, hall: Vector2) -> bool:
 		pass_t = -1.0
 		return false
 	var up := sin(u * PI)
-	swim_at(pass_from + pass_way * PASS_LEN * u, pass_way, lerpf(SWIM_DEEP, PASS_DEEP, up), PASS_K * smoothstep(0.0, 0.2, up))
+	swim_at(pass_from + pass_way * PASS_LEN * u, pass_way, lerpf(SWIM_DEEP, PASS_DEEP, up), PASS_K * smoothstep(0.0, 0.2, up), 6.4, 2.1, PASS_RIM)
 	return true
 
 ## at, way: metres on the ground (x, z); deep: metres under the glass; k: strength of its glow, 0 nothing.
-func swim_at(at: Vector2, way: Vector2, deep: float, k: float, long: float = 6.4, wide: float = 2.1) -> void:
+func swim_at(at: Vector2, way: Vector2, deep: float, k: float, long: float = 6.4, wide: float = 2.1, rim: float = 1.0) -> void:
 	if ground != null:
+		ground.set_shader_parameter("swim_rim", rim)
 		ground.set_shader_parameter("swim", Vector4(at.x, at.y, deep, k))
 		ground.set_shader_parameter("swim_dir", Vector4(way.x, way.y, long, wide))

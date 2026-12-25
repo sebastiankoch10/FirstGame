@@ -11,7 +11,7 @@ extends Node3D
 
 const PRINTS := 120
 const STEP := 31.0                # units she walks between two prints
-const FOOT := Vector2(0.20, 0.34) # metres: a print of hers
+const FOOT := Vector2(0.30, 0.50) # metres: a print of hers
 const FOOT_OFF := 7.0             # units a foot lies beside her line
 const PUSH_GAP := 0.12            # seconds in which a second, weaker push is left out
 const PUSH_LIFE := 1.3            # seconds a push of strength 1 runs (world_answer.gdshaderinc)
@@ -19,7 +19,7 @@ const PUSH_LIFE := 1.3            # seconds a push of strength 1 runs (world_ans
 ## stays], steps (strength of the glow under her feet), dust (colour of what an impact throws up; lit by the world),
 ## shards (colour of sparks that glow), near {kind of light: [radius in metres, how much brighter right at it]}
 const WORLDS := {
-	"goldstadt": {"prints": [Color(0.22, 0.14, 0.08, 0.40), Color(0.96, 0.82, 0.58), 18.0], "dust": Color(0.90, 0.74, 0.50),
+	"goldstadt": {"prints": [Color(0.15, 0.09, 0.05, 0.68), Color(0.96, 0.82, 0.58), 18.0], "dust": Color(0.90, 0.74, 0.50),
 		"near": {"licht_pflanze": [5.0, 1.6]}},
 	"glaswueste": {"steps": 1.0, "shards": Color(0.55, 0.9, 1.0)},
 }

@@ -19,6 +19,8 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Welt:** die 3D-Umgebung eines Levels. Im Code hat jede einen Schlüssel, etwa `glaswueste` oder `goldstadt`. → [[Godot-Fassung]]
 - **Weltregel:** Jede Welt wird an der goldenen Stadt gemessen. → [[Leitbild]] G21
 - **Ausblick:** eine Stelle der Karte (ein Wahrzeichen, eine Kante über der Tiefe), an der die Kamera zurückfährt, solange kein Kampf ist. → [[Visuelles Leitbild & Animation]] 4.3a
+- **Wandel:** was sich in einer Welt über die 30 Minuten ändert (Licht, Wetter, Leuchten). → [[Visuelles Leitbild & Animation]] 4.3a
+- **Antwort der Welt:** was die Welt zeigt, wenn jemand läuft oder etwas einschlägt (Fußspuren, Wellen, wackelnde Palmen); nur fürs Auge. → [[Visuelles Leitbild & Animation]] 4.3a
 - **Weltverlauf:** Die Welt eines Levels verändert sich über die 30 Minuten. → [[Kampf & Begegnungen]] 10
 - **Spielstand:** einer von dreien; er speichert von selbst. → [[Godot-Fassung|Spielstände & Titelmenü]]
 - **Kontostufe:** die Stufe des Spielstands. Sie wächst mit der Erfahrung aller Läufe, und jede Stufe gibt einen Talentpunkt. Nicht zu verwechseln mit dem Elementarkonto.

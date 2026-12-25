@@ -13,7 +13,7 @@ vec3 storm_sky(vec3 dir) {
 	float b = texture(noise_tex, p * 0.43 + wind * 1.9 + a * 0.13).g;
 	float c = smoothstep(0.32, 0.74, a * 0.62 + b * 0.38);
 	vec3 col = mix(vec3(0.010, 0.012, 0.030), vec3(0.115, 0.105, 0.190), c);
-	col += vec3(0.060, 0.012, 0.030) * c * world_age.z;        // the raging storm shows the ember of the ground
+	col += vec3(0.085, 0.018, 0.022) * c * world_age.z;        // the raging storm shows the ember of the ground
 	vec2 q = p - storm.yz;
 	float lit = exp(-dot(q, q) * 0.55);
 	return col + storm.x * vec3(0.95, 0.88, 1.35) * (0.10 + 0.55 * c * b) * (0.25 + 2.6 * lit);
