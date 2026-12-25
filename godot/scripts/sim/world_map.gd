@@ -209,8 +209,8 @@ func _near(x: float, y: float) -> PackedInt32Array:
 	return _cells[cy * _cols + cx]
 
 func is_dry(x: float, y: float) -> bool:
-	if wet_all:
-		return hall.has_point(Vector2(x, y))
+	if wet_all:                                      # the backs of its islands rise out of the water
+		return hall.has_point(Vector2(x, y)) or (not relief.is_empty() and MapRelief.at(relief, x, y) > water_h)
 	if wet.is_empty():
 		return true
 	var cx := clampi(int(x / WET_CELL), 0, WET_COLS - 1)
@@ -224,7 +224,9 @@ func floor_h(x: float, y: float) -> float:
 
 ## Height of what a thing lies on (world units): the water's surface where water stands, else the floor.
 func surface_h(x: float, y: float) -> float:
-	return floor_h(x, y) if is_dry(x, y) else floor_h(x, y) + water_h
+	if is_dry(x, y):
+		return floor_h(x, y)
+	return water_h if wet_all else floor_h(x, y) + water_h
 
 ## Pushes a body of radius r (at most REACH) out of everything that blocks and keeps it inside the play area.
 func resolve(x: float, y: float, r: float) -> Vector2:

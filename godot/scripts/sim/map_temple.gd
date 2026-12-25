@@ -132,7 +132,7 @@ static func cistern(g: MapGen, bz: int) -> void:
 			break
 
 ## Roofed walks over the ways that run north and south or east and west.
-static func walks(g: MapGen, bz: int) -> void:
+static func walks(g: MapGen, bz: int, piece: String = "wandelgang") -> void:
 	var made := 0
 	for e in g.paths.duplicate():
 		if made >= 5 or e[5]:
@@ -153,7 +153,7 @@ static func walks(g: MapGen, bz: int) -> void:
 				near_other = true
 		if near_other or not g._work_ok(x, y, 170.0 if upright else 216.0, 216.0 if upright else 170.0, 40.0):
 			continue
-		g._add("wandelgang", x, y, 0.0 if upright else 90.0)
+		g._add(piece, x, y, 0.0 if upright else 90.0)
 		for s in [-1.0, 1.0]:
 			for k in [-187.0, -62.0, 62.0, 187.0]:
 				var px: float = x + (s * 142.0 if upright else k)

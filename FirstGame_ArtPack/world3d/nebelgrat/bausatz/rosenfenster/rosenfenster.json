@@ -1,0 +1,42 @@
+{
+  "name": "rosenfenster",
+  "masse_m": [
+    10.6475,
+    3.2184,
+    10.4702
+  ],
+  "tiefster_punkt_m": -0.2702,
+  "dreiecke": 4570,
+  "texturen": [
+    "materialien/buntglas/buntglas_farbe.png",
+    "materialien/kerze/kerze_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "buntglas",
+    "kerze",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.0,
+        -1.1,
+        0.6
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

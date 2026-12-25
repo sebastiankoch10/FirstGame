@@ -50,17 +50,22 @@ const STYLE := {
 		"ring_hi": "hofmauer", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "saeule_ganz", "stone": "saeule_bruch", "stone_s": 1, "portal": "hoftor", "seal": "bodensiegel",
 		"path_ch": 0, "patches": [[1, 20, 160, 380, .9], [2, 16, 120, 300, .8]],
 		"roles": {"tempeltor": "ueberhang", "wandelgang": "ueberhang", "glockenhaus": "ueberhang", "vogelbrunnen": "", "zisternengitter": "", "grasbueschel_a": "", "grasbueschel_b": ""}},
-	"schrein": {"wall": "mauer_4", "wall_sy": 3.0, "wall_lo": "bruestung", "wall_lo_sy": 3.0, "frame": "tor_rahmen", "frame_s": [1.36, 1, 1], "post": "saeule", "post_s": [.5, .5, 1],
+	# a ring of islands round a lagoon, stone causeways between them, the drowned city under clear water (MapIsles)
+	"schrein": {"wall": "isles", "wall_gap": 330.0, "wall_lo": "bruestung", "frame": "steg", "frame_s": [1, 1, 1], "post": "",
+		"relief": {"kind": "isles"},
 		"trees": [], "tree_n": 0, "groves": 0,
-		"solids": [["fels_gross", 2, .6, 1], ["saeule_bruch", 1.5, .8, 1.1], ["saeule_bruch_hoch", 1, .8, 1.1], ["saeulen_trommel", 1, .9, 1.2], ["waechterstatue", .15, .9, 1]], "solid_n": 14,
-		"plants": [["koralle_klein", 2, .8, 1.1], ["koralle_mittel", 1, .8, 1.1], ["bluete_klein", 2, .8, 1.1], ["bluete_mittel", 1, .8, 1.1], ["schilf", 3, .9, 1.2], ["wasserpflanze", 2, .9, 1.2]], "plant_n": 45,
-		"decals": [["decal_algen", 3, .8, 1.2], ["decal_moos", 2, .8, 1.2], ["decal_muscheln", 1, .8, 1.1], ["decal_pfuetze", 1, .8, 1.1], ["decal_riss", 1, .8, 1.1], ["geroell", 2, .8, 1.1], ["kiesel", 2, .8, 1.1], ["muscheln", 1, .8, 1.1]], "decal_n": 50,
+		"solids": [["korallenbaum_a", 3, .8, 1.1], ["korallenbaum_b", 3, .8, 1.1], ["fels_gross", 1.5, .6, 1], ["saeule_bruch", 1.5, .8, 1.1], ["saeule_bruch_hoch", 1.2, .8, 1.1], ["saeulen_trommel", 1, .9, 1.2], ["waechterstatue", .3, .9, 1], ["mauer_bruch_a", .8, .9, 1], ["mauer_bruch_b", .8, .9, 1]], "solid_n": 15,
+		"solid_r": {"korallenbaum_a": 34.0, "korallenbaum_b": 30.0, "mauer_bruch_a": 90.0, "mauer_bruch_b": 90.0},
+		"plants": [["koralle_klein", 2, .8, 1.1], ["koralle_mittel", 1.5, .8, 1.1], ["bluete_klein", 2, .8, 1.1], ["bluete_mittel", 1, .8, 1.1], ["schilfgruppe", 2, .6, .9], ["strandgras", 5, .8, 1.3]], "plant_n": 48,
+		"decals": [["decal_algen", 2, .8, 1.2], ["decal_moos", 3, .8, 1.2], ["decal_muscheln", 2, .8, 1.1], ["decal_riss", 1, .8, 1.1], ["geroell", 2, .8, 1.1], ["kiesel", 2, .8, 1.1], ["muscheln", 2, .8, 1.1]], "decal_n": 40,
 		"pathdecals": [],
-		"lamp": "feuerschale", "lamp_s": [.9, .9, 1], "lamp_gap": 900, "fire": "feuerschale",
-		"tiles": [["bodenplatte", 68], ["bodenplatte_riss", 18], ["bodenplatte_schief", 11], ["bodenplatte_gravur", 3]],
+		"lamp": "muschellaterne", "lamp_s": [1, 1, 1], "lamp_gap": 760, "fire": "feuerschale", "tiles": [],
 		"ring_hi": "mauer_4", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "tor_fluegel", "closure_s": "tor_fluegel", "door_post": "saeule", "stone": "saeule_bruch_hoch", "stone_s": 1, "portal": "bogen", "seal": "bodenornament",
-		"path_ch": -1, "patches": []},
-	"nebelgrat": {"wall": "mauer_4m", "wall_sy": 1.6, "wall_lo": "wehrmauer", "wall_lo_sy": 2.0, "rim": "ringmauer", "frame": "d5_tuerbogen", "frame_s": [1.18, 1, 1], "post": "pfeiler", "post_s": [.9, .9, 1],
+		"path_ch": 0, "patches": [[1, 17, 260, 560, 1.7], [2, 12, 140, 320, 1.1]],
+		"roles": {"korallenbaum_a": "ueberhang", "korallenbaum_b": "ueberhang", "rundtempel": "ueberhang", "lampenturm": "ueberhang", "grosstempel": "", "steinhand": "", "steg": "", "seerosen": "", "uferplatten": ""}},
+	# courts on a ridge over a sea of clouds, three rows one above the other, roofed bridges between them (MapRidge)
+	"nebelgrat": {"ridge": true, "relief": {"kind": "ridge"}, "wall": "mauer_4m", "wall_sy": 1.6, "wall_lo": "wehrmauer", "wall_lo_sy": 2.0, "rim": "ringmauer", "frame": "gratbruecke", "arch": "d5_tuerbogen", "frame_s": [1.18, 1, 1], "post": "pfeiler", "post_s": [.9, .9, 1],
+		"roles": {"gratbruecke": "ueberhang", "wehrgang": "ueberhang", "rosenfenster": "ueberhang", "koenigsthron": "ueberhang", "leuchtfeuer": "ueberhang", "a1_windbirken": "ueberhang"},
 		"trees": [], "tree_n": 0, "groves": 0,
 		"solids": [["a1_windbirken", 3, .9, 1.1], ["a3_ziehbrunnen", .3, 1, 1], ["a4_traenke", .4, 1, 1], ["a8_trockengestell", .4, 1, 1], ["a9_regenfaesser", .6, 1, 1], ["b1_speerstaender", .4, 1, 1], ["b2_waffenbank", .4, 1, 1],
 			["b3_ruestung", .3, 1, 1], ["b4_uebungspuppe", .5, 1, 1], ["b8_bogenstaender", .3, 1, 1], ["b9_seilwinde", .2, 1, 1], ["d1_karren", .5, 1, 1], ["d2_holzstapel", .6, 1, 1], ["d4_seilrollen", .4, 1, 1], ["a5_feuerkorb", .5, 1, 1]], "solid_n": 14,
@@ -153,6 +158,8 @@ var foot := PackedByteArray()     # its cells of the way of the horde (Nav.block
 var ravines: Array = []            # [x0, y0, x1, y1]: the lines of the ravine of the forest (MapRelief)
 var gorge := {}                    # the pieces of the zone lines it runs along: "v<line>_<row>", "h<line>_<column>"
 var stairs: Array = []             # [x, y, half width, length]: flights that lead up to the next terrace
+var bays: Array = []              # [x, y, r]: water that eats into the islands of the sunken temple (MapIsles)
+var isles: Array = []             # and islets in it
 var laid: Array = []              # windows and mosaics of its floor as boxes, clutter keeps off them
 
 func _rand() -> float:
@@ -239,6 +246,10 @@ func _spot_ok(x: float, y: float, r: float, path: bool = true) -> bool:
 		if U.pdist(x, y, c[0], c[1]) < c[2] + r:
 			return false
 	if in_ravine(x, y, GORGE + r):
+		return false
+	if st["wall"] == "isles" and MapIsles.shore(self, x, y) < r * 0.75 + 40.0:
+		return false
+	if st.has("ridge") and MapRidge.land(self, x, y) < r * 0.75 + 50.0:
 		return false
 	if not voids.is_empty():                        # the depth of the golden city
 		var vm := clampf(r, 60.0, 150.0) + 20.0     # a place of the run may stand near the edge
@@ -430,11 +441,19 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 	# ---- zones and the maze
 	bc = int(floorf(_rand() * 3.0))
 	sc = int(floorf(_rand() * 3.0))
+	var ring: bool = st["wall"] == "isles"          # no maze: a ring round the lagoon, which is no zone to walk in
+	var lake := MapIsles.LAGOON if ring else -1
 	var seen: Array[bool] = []
 	seen.resize(9)
 	seen.fill(false)
 	var stack: Array[int] = [6 + sc]
 	seen[6 + sc] = true
+	if ring:
+		MapIsles.links(self)
+		stack.clear()
+	elif st.has("ridge"):
+		MapRidge.links(self)
+		stack.clear()
 	while not stack.is_empty():
 		var z: int = stack[stack.size() - 1]
 		var c := z % 3
@@ -456,7 +475,7 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 		stack.append(n)
 	var added := 0
 	var t := 0
-	while t < 60 and added < 2:
+	while t < 60 and added < 2 and not ring and not st.has("ridge"):
 		t += 1
 		var z := int(floorf(_rand() * 9.0))
 		var right := _rand() < 0.5
@@ -513,6 +532,8 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 		hubs[z] = [hx, hy]
 	var bz := bc
 	hubs[bz] = null
+	if ring:
+		hubs[lake] = null
 	for r in 3:
 		for c in 3:
 			var z := r * 3 + c
@@ -577,7 +598,7 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 			var my: float = (py + h[1]) * 0.5 + _range(-160.0, 160.0)
 			paths.append([px, py, mx, my, PATH, false])
 			paths.append([mx, my, h[0], h[1], PATH, false])
-		if z != bz:
+		if z != bz and z != lake:
 			clear.append([hubs[z][0], hubs[z][1], 200.0])
 	# start: near the south rim of the start zone, a path to its middle
 	var sz0 := 6 + sc
@@ -587,8 +608,14 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 	paths.append([stx, sty, hs[0], hs[1], PATH, false])
 	clear.append([stx, sty, 380.0])
 	# ---- events, the way down and the places of the run: clearings off the paths
+	if ring:
+		MapIsles.shores(self)
+	elif st.has("ridge"):
+		MapRidge.edges(self)
 	_places(bz, sz0)
-	if st["wall"] == "chasm":
+	if ring:
+		MapIsles.banks(self)
+	elif st["wall"] == "chasm":
 		_floor_works(bz)
 		_deep_city()
 		_desert_rim()
@@ -596,16 +623,20 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 		MapGlass.zones(self, bz, sz0)
 	elif st["wall"] == "trees":
 		MapForest.roofs(self, bz)
+	elif st.has("ridge"):
+		MapTemple.walks(self, bz, "wehrgang")
 	elif st.has("terrace"):
 		MapTemple.walks(self, bz)
 		MapTemple.cistern(self, bz)
 	# ---- clutter, lights along the paths, floor tiles
 	_lamps()
 	for z in 9:
-		if z != bz:
+		if z != bz and z != lake:
 			_scatter(z)
 	if st["wall"] in KEPT:
 		_close_pockets(stx, sty)
+	if ring:
+		MapIsles.trim(self)
 	_tiles()
 	return _stage(base, Vector2(stx, sty))
 
@@ -615,7 +646,19 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 	if st["wall"] == "chasm":
 		_chasm(x0, y0, x1, y1, gaps, rim)
 		return
+	if st["wall"] == "isles":
+		if not rim:
+			MapIsles.channel(self, x0 == x1, x0 if x0 == x1 else y0, y0 if x0 == x1 else x0, y1 if x0 == x1 else x1, gaps)
+		return
 	var vert := x0 == x1
+	if st.has("ridge"):                             # no wall round the castle but the open edge; gorges between the rows
+		if rim:
+			return
+		if not vert:
+			MapRidge.gorge(self, y0, x0, x1, gaps)
+			return
+		y0 = maxf(y0, MapRidge.EDGE) + (MapRidge.G if y0 > Z * 0.5 else 0.0)
+		y1 = minf(y1, SIZE - MapRidge.EDGE) - (MapRidge.G if y1 < SIZE - Z * 0.5 else 0.0)
 	if not rim and gorge.has(_line_key(vert, x0, y0, x1, y1)):
 		_gorge_wall(vert, x0 if vert else y0, y0 if vert else x0, y1 if vert else x1, gaps)
 		return
@@ -656,7 +699,7 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 			if vert and st.has("frame_v"):                  # its own piece where the way runs east and west
 				_add(st["frame_v"], cx, cy, 0.0, f[0], 0.0, f[1], f[2])
 			else:
-				_add(st["frame"], cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
+				_add(st.get("arch", st["frame"]), cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
 
 # ---------------- the forest: a ravine with a brook ----------------
 
@@ -1301,7 +1344,7 @@ func _piece(e: Array, x: float, y: float, solid: bool) -> bool:
 func _places(bz: int, sz: int) -> void:
 	var pool: Array = []
 	for z in 9:
-		if z != bz and z != sz:
+		if z != bz and z != sz and hubs[z] != null:
 			pool.append(z)
 	for k in range(pool.size() - 1, 0, -1):
 		var j := int(floorf(_rand() * (k + 1)))
@@ -1346,6 +1389,10 @@ func _places(bz: int, sz: int) -> void:
 		MapForest.landmarks(self, pool)
 	elif st.has("terrace"):
 		MapTemple.landmarks(self, pool)
+	elif st["wall"] == "isles":
+		MapIsles.landmarks(self, pool)
+	elif st.has("ridge"):
+		MapRidge.landmarks(self, pool)
 	if pz >= 0:
 		var s := _site(pz, 140.0, 460.0, 220.0)
 		if not s.is_empty():
@@ -1387,7 +1434,7 @@ func _places(bz: int, sz: int) -> void:
 				_open_ground(z)
 	# places of the run: up to three per zone (also the start zone)
 	for z in 9:
-		if z == bz:
+		if hubs[z] == null:
 			continue
 		for k in 3:
 			var s := _site(z, 170.0, 640.0, 200.0)
@@ -1790,6 +1837,8 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		d["gen"]["rim_all"] = false
 	d["gen"]["vistas"] = vistas
 	d["gen"]["ravines"] = ravines
+	if st["wall"] == "isles":
+		d["gen"]["isles"] = isles
 	if not rel.is_empty():
 		d["map"]["relief"] = rel
 	d["gen"]["wonders"] = wonders

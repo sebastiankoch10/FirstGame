@@ -1,0 +1,53 @@
+{
+  "name": "lampenturm",
+  "masse_m": [
+    5.9721,
+    5.0,
+    9.6441
+  ],
+  "tiefster_punkt_m": -0.6,
+  "dreiecke": 1898,
+  "texturen": [
+    "materialien/inselpflaster/inselpflaster_farbe.png",
+    "materialien/inselstein/inselstein_farbe.png",
+    "materialien/korallenrinde/korallenrinde_farbe.png",
+    "materialien/laternenglas/laternenglas_farbe.png",
+    "materialien/laternenglas/laternenglas_leuchten.png",
+    "materialien/schilfhalme/schilfhalme_farbe.png"
+  ],
+  "materialien": [
+    "inselpflaster",
+    "inselstein",
+    "korallenrinde",
+    "laternenglas",
+    "schilfhalme"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -0.6,
+        7.2
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -1.9,
+        2.4
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

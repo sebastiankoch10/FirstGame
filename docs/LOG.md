@@ -4,9 +4,14 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Weltregel WR5: Versunkener Tempel und Burg Nebelgrat neu
+Versunkener Tempel: acht Inseln um eine Lagune, Dämme, klares Wasser über der ertrunkenen Stadt, Nachmittag bis Mondnacht. Burg: Höfe in drei Stufen über einem Wolkenmeer, überdachte Brücken, offener Rand, Morgen bis Nordlicht. Je drei Wahrzeichen und drei eigene Ideen ([[Godot-Fassung]] „Höhe und Tiefe der Welten“). Der Bild-Import packt nur noch geänderte Bilder und bricht nicht mehr nach 15 Minuten ab.
+Tests: @@N@@
+Dateien: `map_isles.gd`, `map_ridge.gd`, `map_gen.gd`, `map_relief.gd`, `world_map.gd` (`godot/scripts/sim/`), `lantern_view.gd`, `cloud_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `sea_water.gdshader`, `lantern_drift.gdshader`, `cloud_sea.gdshader`, `import_assets.py`, `run.py`, `FirstGame_ArtPack/world3d/level2/`, `nebelgrat/`, `relief_tests.gd`
+
 ### 25.12.2026 · Claude · Weltregel WR5: der Tempel neu, drei Terrassen über einer Zisterne
 Drei Terrassen mit Treppen hinauf zum Boss, Stützmauern mit Fries und Vogelspeiern, Mauern und Tore unter türkisen Ziegeln, Wandelgänge, Zisterne unter Bodengittern und Einbrüchen, drei Wahrzeichen. Warmer Morgen statt Nacht; ein Regenschauer zieht durch den Run. Materialien der alten Teile vom Grafik-Chat (Grafik 1).
-Tests: Godot-Logik zusammen mit den Inseln (Eintrag darueber); `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
+Tests: Godot-Logik zusammen mit den beiden nächsten Welten (Eintrag darüber); `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
 Dateien: `map_temple.gd`, `map_gen.gd`, `map_relief.gd` (`godot/scripts/sim/`), `rain_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `temple_water.gdshader`, `rain.gdshader`, `FirstGame_ArtPack/world3d/tempel/`, `relief_tests.gd`
 
 ### 25.12.2026 · Claude · Spielfenster nur noch auf dem Laptop
@@ -127,26 +132,3 @@ Tafeln für alle offenen Figuren, neue Gegner und Level 5 bis 9 gemalt (Commit a
 ### 23.12.2026 · Claude · Drache Aschenflügel neu gemalt, acht Richtungen (Godot)
 Entwurf B (grün mit Aschenflügeln, Nutzer „B, leg los“): fünf Ansichten mal acht Haltungen mit der [[Bild-KI]] gemalt, 14 Punkte je Bild; Bewegung, Glut und Feuerstart am Maul entstehen im Spiel. Schaden, Zeiten und Größen unverändert. Geändert: `dragon_figure.gd`, `figure_morph*` (neu), `boss_view.gd`, `boss_dragon.gd`, `bosses.gd`, `main.gd` (`boss_from`, `boss_dist`), `dragon_tests.gd`, `tests/tools/bildki/drache.py` (neu), `FirstGame_ArtPack/bosses/drache_2026-12/`.
 Godot-Tests 1942 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` mit zwei FAIL (Kopf folgte dem Strahl nicht, Doppelbild beim Tod), beide behoben und selbst an neuen Aufnahmen geprüft; Lasttest und GameMaker-Suiten NOT RUN. Aussehen am 24.12. vom Nutzer nach dem Video bestätigt.
-
-### 23.12.2026 · Claude · Skelette laufen mit acht Bildern je Richtung (Godot)
-Krieger, Späher und Wache haben acht statt zwei Laufbilder in allen acht Richtungen: ein ruhiger Oberkörper je Richtung, die Beine je Schritt gemalt, alle Füße auf einer Linie. Vorschläge für Samurai, Arkanistin und Fuchs gemalt; der Nutzer hat jeweils A gewählt. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (neu `laufen.py`; `male.py` wartet auf eine kühle Grafikkarte), `FirstGame_ArtPack/skelette_2026-12/`, `helden_2026-12/`.
-Godot-Tests 1933 PASS, 0 FAIL; `docs` PASS; `visual-qa` ohne FAIL; GameMaker-Suiten und Lasttest NOT RUN.
-
-### 23.12.2026 · Claude · Kein Bildschirmwackeln durch eigene Angriffe (Godot)
-Alle Wackelstöße der Waffe, Fähigkeiten, Reaktionen, Entladungen und erlegter Eliten entfernt. Geändert: `fx.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `camera_rig.gd`, `rules_tests.gd`.
-Godot-Tests 1933 PASS, 0 FAIL; Gewitterzelle vorher 134 Stöße in 30 s, jetzt 0. GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Heldin sichtbar, Boss-Optik, Notizen aufgeräumt (Godot)
-Die Heldin steht vor ihren eigenen Effekten und wird vom Licht weniger gefärbt; ihr Schattenriss hat keine Sprenkel mehr. Glassplitter mittig, Totenlied karminrot, Goldbahn hinter ihren Beinen, scharfer Rand der Feuerringe, Brett des Drachen orange, Brut mit Rand und Bernsteinaugen, Kesselwand als durchgehende Linie. [[Bugs & Ideen]] von Erledigtem befreit. Geändert: `godot/shaders/` (neu `hero_front.gdshaderinc`, `fx_puff.gdshader`), `scripts/fx/`, `scripts/view/boss_view.gd`, `world_view.gd`, `figure_pages.gd`, `project.godot`.
-Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` ohne FAIL; Lasttest FAIL (vorher auch, Rechner belegt); GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Die drei Skelette neu gemalt im Spiel (Godot)
-Krieger, Späher und Wache in acht Richtungen und allen Bewegungen nach dem neuen Figurenstandard mit der lokalen Bild-KI über die alten Haltungen gemalt und eingebaut. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (zweiter Durchgang für einzelne Fehler, Klingen beim Freistellen), `tests/tools/godot/import_assets.py` (`painted_frames`), `FirstGame_ArtPack/skelette_2026-12/` (Atlanten, alte Haltungen).
-Godot-Tests 1932 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Geschichte eingebaut (Godot)
-Seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen, die Frage nach Level 9 mit zwei Enden. Neu: `sim/story.gd`, `sim/finale.gd`, `ui/chronicle.gd`, `ui/tale_end.gd`, `data/story.json`, `tests/story_tests.gd`, `tests/tools/godot/build_story.py`, Klänge `st_knock`, `st_bell`, Schrift Alegreya Italic, Notiz [[Geschichte im Spiel]]. Behoben: Ein nach dem Fall des Endbosses verlassener Lauf geht jetzt zu Ende (`course.gd`).
-Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` mit Befunden, der lesbare Hinweis bei der Frage ist behoben, der Rest steht in [[Bugs & Ideen]]; GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Geschichte als Vorschlag
-Hintergrundgeschichte, Rollen und Groll aller Bosse, zwei neue versteckte Bosse, zwei Enden und alle Sätze des Spiels ausgearbeitet; nichts eingebaut, nichts bestätigt. `docs/Design/Geschichte & Welt.md`, Index, Bugs & Ideen, HANDOFF.

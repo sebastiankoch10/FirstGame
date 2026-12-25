@@ -32,6 +32,12 @@ const LIGHT_PROFILES := {
 	# the temple: an early summer morning after the forest's night, low warm sun over cool shade, mist in the courts
 	"temple": {"ambient": [Color(0.56, 0.66, 0.76), 0.82], "sky": Color(0.03, 0.06, 0.07), "fog": [Color(0.40, 0.47, 0.46), 0.0035],
 		"exposure": 0.98, "sun": [Color(1.0, 0.86, 0.64), 1.45, Vector3(-36.0, -58.0, 0.0), 0.2], "sat": 1.02},
+	# the sunken temple: a clear afternoon by the sea; it goes on to a rose dusk and a night under the moon
+	"lagoon": {"ambient": [Color(0.52, 0.66, 0.82), 0.66], "sky": Color(0.10, 0.19, 0.24), "fog": [Color(0.36, 0.54, 0.62), 0.0022],
+		"exposure": 0.80, "sun": [Color(1.0, 0.93, 0.80), 1.4, Vector3(-46.0, -42.0, 0.0), 0.3], "sat": 1.0},
+	# the castle over the clouds: a cool clear morning; it goes on to a burning evening and a night of northern lights
+	"ridge": {"ambient": [Color(0.50, 0.58, 0.74), 0.62], "sky": Color(0.60, 0.69, 0.80), "fog": [Color(0.66, 0.74, 0.84), 0.0030],
+		"exposure": 0.92, "sun": [Color(1.0, 0.93, 0.82), 1.45, Vector3(-40.0, 38.0, 0.0), 0.3], "sat": 1.0},
 	"day": {"ambient": [Color(0.46, 0.52, 0.66), 0.45], "sky": Color(0.72, 0.77, 0.82), "fog": [Color(0.72, 0.77, 0.82), 0.004],
 		"exposure": 0.7, "sun": [Color(1.0, 0.93, 0.82), 1.5, Vector3(-57.0, 48.0, 0.0), 0.3]},
 	# the golden city: a low evening sun from the west (long shadows to the east, warm light on stone and gold), a cool
@@ -107,6 +113,8 @@ var atmos := AtmosView.new()      # the air: motes, fireflies, pools of the shaf
 var storm: StormView = null       # the thunderstorm of the desert of glass
 var change := WorldChange.new()   # the change of the world over the run (light, glow, weather)
 var rain := RainView.new()         # the shower of the temple
+var clouds := CloudView.new()       # the sea of clouds under the castle
+var drift := LanternView.new()      # paper lanterns on the water of the sunken temple
 var depth := DepthView.new()       # water and creatures in the depth of a generated map
 var answer := WorldAnswer.new()   # its answer to the fight (prints, pushes, steps)
 var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
@@ -188,6 +196,8 @@ func setup(s: Sim) -> void:
 	add_child(answer)
 	add_child(depth)
 	add_child(rain)
+	add_child(drift)
+	add_child(clouds)
 	if storm != null:                  # a stroke of the storm runs through the glass round it
 		storm.struck.connect(func() -> void: answer.push_m(storm.struck_at.x, storm.struck_at.z, 1.2))
 	_build_stage()
@@ -283,6 +293,8 @@ func _build_stage() -> void:
 	answer.stage()
 	depth.setup(sim)
 	rain.setup(sim)
+	drift.setup(sim)
+	clouds.setup(sim)
 
 ## The way down of a generated map leads to a new one (stage_next): what stood on the old map goes, the new one stands.
 func rebuild_stage() -> void:
@@ -444,6 +456,7 @@ func update(dt: float) -> void:
 	change.update(gdt)
 	depth.update(gdt)
 	rain.update(gdt, float(change.now.get("blow", 0.0)))
+	drift.update(gdt, change.glow)
 	answer.update(gdt)
 	# the lamps of the stage: brighter as the world darkens (WorldChange), some as she comes near (WorldAnswer), fire flickers
 	var hero3 := U.to3(sim.hero.x, sim.hero.y)
@@ -483,7 +496,7 @@ const SEAL_COL := Color8(170, 215, 170)
 ## The sheets of the mist over the whole level and the light of the seal, both out until the level closes.
 func _course_setup() -> void:
 	var noise: Texture2D = load("res://assets/fx/noise.png")
-	var col: Color = MIST_COL["day" if String(sim.map.data.get("light", "night")) == "day" else "night"]
+	var col: Color = MIST_COL["day" if String(sim.map.data.get("light", "night")) in ["day", "ridge"] else "night"]
 	var mid := U.to3(U.size * 0.5, U.size * 0.5)
 	for k in MIST_SHEETS.size():
 		var mat := ShaderMaterial.new()

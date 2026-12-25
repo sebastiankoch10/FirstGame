@@ -1,0 +1,33 @@
+{
+  "name": "felsnadel_a",
+  "masse_m": [
+    9.7064,
+    9.4832,
+    16.3536
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 326,
+  "texturen": [
+    "materialien/birke_laub/birke_laub_farbe.png",
+    "materialien/birke_rinde/birke_rinde_farbe.png",
+    "materialien/gras_buschel/gras_buschel_farbe.png",
+    "materialien/schiefer_fels/schiefer_fels_farbe.png"
+  ],
+  "materialien": [
+    "birke_laub",
+    "birke_rinde",
+    "gras_buschel",
+    "schiefer_fels"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

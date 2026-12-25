@@ -1,12 +1,12 @@
 {
   "name": "kronendach_c",
   "masse_m": [
-    11.1405,
+    11.6663,
     8.0341,
-    3.2614
+    3.5983
   ],
-  "tiefster_punkt_m": -1.9209,
-  "dreiecke": 296,
+  "tiefster_punkt_m": -2.2579,
+  "dreiecke": 314,
   "texturen": [
     "materialien/ahorn_blatt/ahorn_blatt_farbe.png",
     "materialien/rinde/rinde_farbe.png"

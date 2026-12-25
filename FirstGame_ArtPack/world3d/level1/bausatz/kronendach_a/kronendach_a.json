@@ -1,12 +1,12 @@
 {
   "name": "kronendach_a",
   "masse_m": [
-    10.3192,
+    10.3584,
     8.72,
-    3.6398
+    3.6974
   ],
-  "tiefster_punkt_m": -2.3608,
-  "dreiecke": 296,
+  "tiefster_punkt_m": -2.4184,
+  "dreiecke": 314,
   "texturen": [
     "materialien/eiche_blatt/eiche_blatt_farbe.png",
     "materialien/rinde/rinde_farbe.png"

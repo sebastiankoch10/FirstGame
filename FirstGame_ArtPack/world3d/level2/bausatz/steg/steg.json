@@ -1,0 +1,67 @@
+{
+  "name": "steg",
+  "masse_m": [
+    9.3,
+    11.97,
+    7.4503
+  ],
+  "tiefster_punkt_m": -5.2,
+  "dreiecke": 10726,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/inselstein/inselstein_farbe.png",
+    "materialien/korallenrinde/korallenrinde_farbe.png",
+    "materialien/laternenglas/laternenglas_farbe.png",
+    "materialien/laternenglas/laternenglas_leuchten.png"
+  ],
+  "materialien": [
+    "bronze",
+    "inselstein",
+    "korallenrinde",
+    "laternenglas"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        -4.1,
+        -5.6,
+        1.8
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        -4.1,
+        5.4,
+        1.8
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        4.1,
+        -5.6,
+        1.8
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        4.1,
+        5.4,
+        1.8
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

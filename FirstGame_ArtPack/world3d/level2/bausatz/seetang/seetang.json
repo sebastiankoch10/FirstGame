@@ -1,0 +1,27 @@
+{
+  "name": "seetang",
+  "masse_m": [
+    3.6141,
+    3.5999,
+    3.6
+  ],
+  "tiefster_punkt_m": -0.1,
+  "dreiecke": 30,
+  "texturen": [
+    "materialien/seetang_blatt/seetang_blatt_farbe.png"
+  ],
+  "materialien": [
+    "seetang_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

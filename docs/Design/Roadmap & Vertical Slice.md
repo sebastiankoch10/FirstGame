@@ -502,11 +502,11 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 
 | Nr. | Schritt | Stand |
 |---|---|---|
-| WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | Baustein gebaut 25.12. (`map_relief.gd`, `relief.gdshaderinc`), im Einsatz im Wald (Hügel) und im Tempel (Terrassen) |
-| WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | gebaut 25.12. (Rolle `ueberhang`): Wald hohle Stämme und Kronendach, Tempel Wandelgänge, Tore, Glockenhaus; übrige Welten offen |
-| WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | Wald (eine Schlucht teilt die Karte) und Tempel (drei Terrassen hinauf zum Boss) gebaut 25.12., übrige Welten offen |
+| WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | Baustein gebaut 25.12. (`map_relief.gd`, `relief.gdshaderinc`), im Einsatz in allen vier älteren Welten: Hügel, Terrassen, Inseln, Bergrücken |
+| WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | gebaut 25.12. (Rolle `ueberhang`): Wald hohle Stämme und Kronendach, Tempel Wandelgänge, Tore, Glockenhaus; Versunkener Tempel Rundtempel und Korallenbäume; Burg überdachte Brücken und Wehrgänge |
+| WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | Wald (eine Schlucht teilt die Karte) Tempel (drei Terrassen hinauf zum Boss), Versunkener Tempel (Ring aus Inseln) und Burg (Kehren über drei Stufen) gebaut 25.12. |
 | WR4 | Kamera fährt bei Ausblicken und Bossauftritten kurz zurück | gebaut 24.12. (`camera_rig.gd`, `vista.gd`; Ausblick bisher am Wahrzeichen der beiden Wüstenlevel), Film im Chat, Abnahme offen |
-| WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat | Wald und Tempel gebaut 25.12., Abnahme offen; Versunkener Tempel und Burg offen |
+| WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat | alle vier gebaut 25.12., Abnahme offen |
 | WR6 | Goldene Stadt und Wüste aus Glas gegen W1 bis W8: Wandel über die 30 Minuten, Antwort auf den Kampf, je drei Wahrzeichen | gebaut 25.12. (`world_change.gd`, `world_answer.gd`), Abnahme offen; W8 (Lasttest) NOT RUN |
 | WR7 | Eigene Musik für die beiden Wüstenlevel aus dem lokalen Musikmodell ([[Audio]]) | Wüste aus Glas eingebaut 24.12. (vom Nutzer per Klick gewählt); goldene Stadt offen |
 

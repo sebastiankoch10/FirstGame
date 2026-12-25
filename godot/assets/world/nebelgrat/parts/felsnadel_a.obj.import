@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dioi4f7cs1ff1"
+path="res://.godot/imported/felsnadel_a.obj-406d6004bec34d686dd4898f3aa052aa.mesh"
+
+[deps]
+
+files=["res://.godot/imported/felsnadel_a.obj-406d6004bec34d686dd4898f3aa052aa.mesh"]
+
+source_file="res://assets/world/nebelgrat/parts/felsnadel_a.obj"
+dest_files=["res://.godot/imported/felsnadel_a.obj-406d6004bec34d686dd4898f3aa052aa.mesh", "res://.godot/imported/felsnadel_a.obj-406d6004bec34d686dd4898f3aa052aa.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

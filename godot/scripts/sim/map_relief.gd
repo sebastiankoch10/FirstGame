@@ -22,6 +22,16 @@ static func build(g: MapGen) -> Dictionary:
 	match String(R["kind"]):
 		"hills": _hills(g, R, h)
 		"steps": _steps(g, R, h)
+		"ridge":
+			var rock := PackedFloat32Array()
+			rock.resize(N * N)
+			var both := MapRidge.relief(g, h, rock)
+			return {"h": both[0], "bed": both[1]}
+		"isles":
+			var ground := PackedFloat32Array()
+			ground.resize(N * N)
+			var fields := MapIsles.relief(g, h, ground)
+			return {"h": fields[0], "bed": fields[1]}
 	var bed := h.duplicate()
 	for e in g.ravines:
 		_ravine(bed, e, float(R["ravine_depth"]), float(R["ravine_half"]))

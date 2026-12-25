@@ -1,0 +1,51 @@
+{
+  "name": "steinhand",
+  "masse_m": [
+    6.3924,
+    6.6008,
+    13.6396
+  ],
+  "tiefster_punkt_m": -1.1557,
+  "dreiecke": 1204,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/inselstein/inselstein_farbe.png",
+    "materialien/laternenglas/laternenglas_farbe.png",
+    "materialien/laternenglas/laternenglas_leuchten.png",
+    "materialien/seetang_blatt/seetang_blatt_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "inselstein",
+    "laternenglas",
+    "seetang_blatt"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -0.5,
+        10.5
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -0.9,
+        8.6
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

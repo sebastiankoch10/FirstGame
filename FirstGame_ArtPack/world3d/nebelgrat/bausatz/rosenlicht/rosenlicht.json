@@ -1,0 +1,27 @@
+{
+  "name": "rosenlicht",
+  "masse_m": [
+    5.8,
+    8.4,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.03,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/rosenschein/rosenschein_farbe.png"
+  ],
+  "materialien": [
+    "rosenschein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

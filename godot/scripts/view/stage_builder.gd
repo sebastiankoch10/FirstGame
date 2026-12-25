@@ -13,6 +13,7 @@ const SAND := preload("res://shaders/sand_flow.gdshader")
 const GLASS := preload("res://shaders/glass_part.gdshader")
 const MELT := preload("res://shaders/glass_melt.gdshader")
 const FLAT := preload("res://shaders/flat_part.gdshader")
+const SEA := preload("res://shaders/sea_water.gdshader")
 const TEMPLE_WATER := preload("res://shaders/temple_water.gdshader")
 const NOISE := preload("res://assets/fx/noise.png")
 ## the water of the spouts and basins of the temple: texture folder -> 1 it falls, 0 it stands
@@ -22,7 +23,7 @@ const GROUNDS := {"glass": preload("res://shaders/glass_ground.gdshader")}
 
 const FADE_ROLES := ["krone", "ueberhang"]   # build_kit FADE: they thin out round her instead of hiding her
 const FLAT_ROLES := ["flachdekor", "boden"]  # flat on the floor: they cast no shadow
-const CUT_FOLDERS := ["schilf", "bluete", "koralle", "koralle_blau", "koralle_fuss", "moos", "banner", "wasserpflanze", "ranke", "efeu_blatt", "grashalme"]
+const CUT_FOLDERS := ["schilf", "bluete", "koralle", "koralle_blau", "koralle_fuss", "moos", "banner", "wasserpflanze", "ranke", "efeu_blatt", "grashalme", "korallenlaub", "schilfhalme", "strandgras_blatt", "seetang_blatt", "seerose_blatt"]
 # light of the parts by kind (light_col of w3_room_start): fire bowl, candle, lantern, blue coral, violet blossom,
 # glowing plant of the forest; colour, energy, range, attenuation, shadow
 const LIGHTS := {
@@ -37,13 +38,15 @@ const LIGHTS := {
 const SAND_FLOW := {"sandfall": [0.55, 0.0, 2.5], "sandstrom": [-0.4, 0.3, 4.33]}
 # Worlds whose glow maps mark single spots of a material (a window in a wall, a sign in stone): only what the map
 # marks glows, with this strength per texture folder ("": every other). The older worlds add their map to a full glow.
-const GLOW_SPOTS := {"tempel": {"leuchtstein": 1.5, "": 2.4}, "wald": {"pilzsaum": 1.1, "": 2.6}, "goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6},
+const GLOW_SPOTS := {"nebelgrat": {"buntglas": 0.9, "rosenschein": 0.45, "": 2.4}, "schrein": {"fensterglut": 0.55, "laternenglas": 1.5, "": 2.4}, "tempel": {"leuchtstein": 1.5, "": 2.4}, "wald": {"pilzsaum": 1.1, "": 2.6}, "goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6},
 	"glaswueste": {"decal_glutriss": 0.6, "decal_einschlag": 0.28, "schmelz": 0.9, "": 1.4}}
 # pictures of a material that lie too bright or too dark on the ground of their world
 const FOLDER_TINT := {"glaswueste": {"decal_sand": Color(1.30, 1.24, 1.02), "boden_sand": Color(1.30, 1.24, 1.02), "decal_einschlag": Color(0.45, 0.45, 0.5),
 	"mauer_dunkel": Color(0.78, 0.82, 1.0)}}
 # and lights of a kind that differ in a world: the signs of the golden city shine turquoise on warm stone
-const WORLD_LIGHTS := {"tempel": {"licht_pflanze": [Color(0.25, 0.85, 0.85), 2.2, 4.6, 1.1, false]},
+const WORLD_LIGHTS := {"schrein": {"licht_laterne": [Color(1.0, 0.62, 0.30), 3.0, 6.4, 1.3, false], "licht_pflanze": [Color(0.25, 0.85, 0.80), 1.6, 5.0, 1.1, false],
+		"licht_feuer": [Color(1.0, 0.52, 0.2), 4.2, 10.0, 1.5, true], "licht_koralle": [Color(0.45, 0.55, 1.0), 0.7, 3.2, 1.2, false], "licht_bluete": [Color(0.95, 0.5, 0.9), 0.6, 3.0, 1.2, false]},
+	"tempel": {"licht_pflanze": [Color(0.25, 0.85, 0.85), 2.2, 4.6, 1.1, false]},
 	"goldstadt": {"licht_pflanze": [Color(0.25, 0.8, 1.0), 1.5, 3.8, 1.0, false]},
 	# the desert of glass: a caught stroke of lightning in every lantern, the ember of the holes, blue-green and violet crystals
 	"glaswueste": {"licht_laterne": [Color(0.72, 0.66, 1.0), 3.2, 6.4, 1.2, false], "licht_koralle": [Color(1.0, 0.36, 0.09), 2.8, 6.5, 1.1, false],
@@ -641,19 +644,19 @@ static func water(parent: Node3D, data: Dictionary) -> Array:
 		r = (w as Dictionary)["box"]
 	elif data.has("gen"):
 		r = [r[0] - GEN_EDGE, r[1] - GEN_EDGE, r[2] + GEN_EDGE, r[3] + GEN_EDGE]
-	out.append(_water_plane(parent, r, float(data["water"]), data["world"] if masked else ""))
+	out.append(_water_plane(parent, r, float(data["water"]), data["world"] if masked else "", w is String and data.has("gen")))
 	var deep: Array = data.get("deep", [])
 	if deep.size() == 5:
 		out.append(_water_plane(parent, deep.slice(0, 4), float(deep[4]), ""))
 	return out
 
-static func _water_plane(parent: Node3D, r: Array, level: float, mask_world: String) -> MeshInstance3D:
+static func _water_plane(parent: Node3D, r: Array, level: float, mask_world: String, sea: bool = false) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(r[2] - r[0], r[3] - r[1])
 	plane.subdivide_width = 1
 	plane.subdivide_depth = 1
 	var mat := ShaderMaterial.new()
-	mat.shader = WATER
+	mat.shader = SEA if sea else WATER
 	mat.set_shader_parameter("noise_tex", load("res://assets/fx/noise.png"))
 	var none: Array = []
 	for i in 12:

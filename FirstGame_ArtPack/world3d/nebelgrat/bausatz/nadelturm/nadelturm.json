@@ -1,0 +1,53 @@
+{
+  "name": "nadelturm",
+  "masse_m": [
+    9.4147,
+    8.9589,
+    21.0
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 311,
+  "texturen": [
+    "materialien/birke_laub/birke_laub_farbe.png",
+    "materialien/birke_rinde/birke_rinde_farbe.png",
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/schiefer_dach/schiefer_dach_farbe.png",
+    "materialien/schiefer_fels/schiefer_fels_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "birke_laub",
+    "birke_rinde",
+    "eisen",
+    "fenster",
+    "indigo_stoff",
+    "schiefer_dach",
+    "schiefer_fels",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -1.9,
+        14.0
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

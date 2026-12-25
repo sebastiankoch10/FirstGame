@@ -9,6 +9,8 @@ extends Node3D
 const WORLDS := {
 	"wald": {"level": -4.55, "tint": Color(0.004, 0.05, 0.06), "glow": Color(0.08, 0.62, 0.58), "early": 0.22, "late": 0.7, "body": 0.7, "net": 0.22, "flow": 0.9,
 		"swim": [9, 0, 2.1, Color(1.5, 0.75, 0.22), 0.9]},
+	# the sea of the sunken temple has a surface of its own (sea_water.gdshader, no sheet); great rays glide over the city
+	"schrein": {"level": -1.5, "sheet": false, "swim": [7, 1, 4.4, Color(0.22, 0.75, 0.72), 0.9]},
 	# the cistern of the temple: its water stands under every terrace at the same depth (rows), pale rays glide in it
 	"tempel": {"level": -3.15, "rows": true, "tint": Color(0.006, 0.07, 0.085), "glow": Color(0.10, 0.72, 0.68), "early": 0.45, "late": 0.6, "body": 0.62, "net": 0.55, "flow": 0.0,
 		"swim": [7, 1, 2.3, Color(0.55, 1.35, 1.25), 0.8]},
@@ -39,6 +41,12 @@ func stage() -> void:
 	W = WORLDS.get(sim.map.world, {}) if sim.map.data.has("gen") else {}
 	if W.is_empty():
 		return
+	var lines := ways()
+	if W.get("sheet", true):
+		_sheets(lines)
+	_shoal(lines)
+
+func _sheets(lines: Array) -> void:
 	var span := (U.size / U.UNITS_PER_M) + 2.0 * StageBuilder.GEN_EDGE
 	var mid := U.to3(U.size * 0.5, U.size * 0.5)
 	var mat := ShaderMaterial.new()
@@ -47,7 +55,6 @@ func stage() -> void:
 	mat.set_shader_parameter("noise_tex", preload("res://assets/fx/noise.png"))
 	for k in ["tint", "glow", "early", "late", "body", "net", "flow"]:
 		mat.set_shader_parameter({"early": "glow_k", "late": "glow_late"}.get(k, k), W[k])
-	var lines := ways()
 	for e in lines:
 		if e[0] == e[2]:
 			mat.set_shader_parameter("turn_x", U.to3(e[0], 0.0).x)
@@ -65,6 +72,8 @@ func stage() -> void:
 		sheet.position = Vector3(mid.x, W["level"], mid.z) if rows == 1 else Vector3(at.x, _level(r), at.z)
 		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		water.add_child(sheet)
+
+func _shoal(lines: Array) -> void:
 	var S: Array = W["swim"]
 	if lines.is_empty() or int(S[0]) == 0:
 		return
@@ -92,6 +101,12 @@ func stage() -> void:
 ## The lines something can swim along: the ravine of the forest [x0, y0, x1, y1] (world units).
 func ways() -> Array:
 	var G: Dictionary = sim.map.data.get("gen", {})
+	if G.has("isles"):                             # the channels between the islands and the lagoon
+		var far := MapGen.SIZE
+		var a := MapGen.Z
+		var m := far * 0.5
+		return [[a, 0.0, a, far], [2.0 * a, 0.0, 2.0 * a, far], [0.0, a, far, a], [0.0, 2.0 * a, far, 2.0 * a],
+			[a, m - 420.0, 2.0 * a, m - 420.0], [a, m + 460.0, 2.0 * a, m + 460.0], [m - 700.0, a, m - 700.0, 2.0 * a], [m + 700.0, a, m + 700.0, 2.0 * a]]
 	if not W.has("rows"):
 		return G.get("ravines", [])
 	var out: Array = []                            # the cistern: past every opening of the floor

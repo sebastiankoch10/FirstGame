@@ -1,0 +1,61 @@
+{
+  "name": "koenigsthron",
+  "masse_m": [
+    9.2,
+    6.84,
+    9.3
+  ],
+  "tiefster_punkt_m": -0.2,
+  "dreiecke": 2396,
+  "texturen": [
+    "materialien/buntglas/buntglas_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/indigo_banner/indigo_banner_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/kerze/kerze_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_dach/schiefer_dach_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "buntglas",
+    "glut",
+    "indigo_banner",
+    "indigo_stoff",
+    "kerze",
+    "messing",
+    "schiefer_dach",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -2.8,
+        -2.4,
+        1.0
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        2.8,
+        -2.4,
+        1.0
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

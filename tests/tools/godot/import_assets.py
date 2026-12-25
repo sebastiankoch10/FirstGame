@@ -276,12 +276,13 @@ def _vram_import(png, params=None):
         lines += [f"{k}={v}" for k, v in params.items()]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return
-    text = path.read_text(encoding="utf-8")
+    text = before = path.read_text(encoding="utf-8")
     for k, v in params.items():
         text, n = re.subn(rf"^{re.escape(k)}=.*$", f"{k}={v}", text, flags=re.M)
         if n == 0:
             text = text.rstrip("\n") + f"\n{k}={v}\n"
-    path.write_text(text, encoding="utf-8")
+    if text != before:                 # a file written anew makes Godot pack its picture again (15 s each)
+        path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def court_frames(key, parts):
@@ -399,11 +400,37 @@ def _kit_tools():
 FRESH = set()        # pictures of the world in work that lie in the game already (this run)
 
 
+def _one_surface_each(src, dst):
+    """Copies a model with all faces of a material in one object: Godot makes a surface of every object and material and
+    drops what comes after the 256th (25.12.2026: the bridge of the castle lost its roof). Glass keeps its pieces, they
+    are sorted one by one."""
+    lines = src.read_text(encoding="utf-8").splitlines()
+    if "glaswueste" in src.parts or sum(l.startswith("usemtl ") for l in lines) < 2:
+        shutil.copyfile(src, dst)
+        return
+    head, faces, mat, shade = [], {}, "", "s 0"
+    for l in lines:
+        if l.startswith("usemtl "):
+            mat = l
+        elif l.startswith("s "):
+            shade = l
+        elif l.startswith("f "):
+            faces.setdefault(mat, {}).setdefault(shade, []).append(l)
+        elif not l.startswith(("o ", "g ")):
+            head.append(l)
+    out = head + [f"o {src.stem}"]
+    for m, by_shade in faces.items():
+        out += [m] if m else []
+        for sh, fs in by_shade.items():
+            out += [sh] + fs
+    dst.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+
+
 def copy_part(src, part, parts_out, tex_out, alpha):
     """Copies OBJ and MTL of a kit part from its folder src; textures go to tex/ and the MTL points there. alpha
     collects how a texture is drawn: "blend" (a decal, flat on the floor), "cut" (leaves, ferns, vines: alpha test)."""
     BK = _kit_tools()
-    shutil.copyfile(src / f"{part}.obj", parts_out / f"{part}.obj")
+    _one_surface_each(src / f"{part}.obj", parts_out / f"{part}.obj")
     flat = _obj_height(src / f"{part}.obj") < 8.0 / 48.0
     lines = []
     for line in (src / f"{part}.mtl").read_text(encoding="utf-8").splitlines():
@@ -436,13 +463,13 @@ def _obj_height(path):
 
 # the four worlds of the campaign (K81 package 5, level_worlds: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat):
 # rect is the area whose parts are built (metres; None: every part, the cliffs and the sea of mist of the castle
-# included), light the light of the world (WorldView.LIGHT_PROFILES: the night of the Versunkener Tempel, the brighter
+# included), light the light of the world (WorldView.LIGHT_PROFILES: the clear afternoon of the Versunkener Tempel, the brighter
 # night of the forest and the temple, the day of the castle, w3_light_profile). The ground of a world without slabs comes from the kit builder's table (build_kit.KITS).
 WORLDS = {
     "wald": {"rect": None, "light": "forest"},
     "tempel": {"rect": None, "light": "temple"},
-    "schrein": {"rect": WORLD_RECT, "light": "night"},
-    "nebelgrat": {"rect": None, "light": "day"},
+    "schrein": {"rect": WORLD_RECT, "light": "lagoon"},
+    "nebelgrat": {"rect": None, "light": "ridge"},
     # the desert of the Godot version (24.12.2026): the evening over the golden city
     "goldstadt": {"rect": None, "light": "dusk"},
     # and its desert of glass: a night of thunder

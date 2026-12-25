@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cnf76hsps8i87"
+path="res://.godot/imported/muschellaterne.obj-6792601a78449d1bb4231cdfcba7383d.mesh"
+
+[deps]
+
+files=["res://.godot/imported/muschellaterne.obj-6792601a78449d1bb4231cdfcba7383d.mesh"]
+
+source_file="res://assets/world/schrein/parts/muschellaterne.obj"
+dest_files=["res://.godot/imported/muschellaterne.obj-6792601a78449d1bb4231cdfcba7383d.mesh", "res://.godot/imported/muschellaterne.obj-6792601a78449d1bb4231cdfcba7383d.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

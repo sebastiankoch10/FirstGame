@@ -1,0 +1,52 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl bronze
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/bronze__bronze_farbe.png
+
+newmtl inselstein
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/inselstein__inselstein_farbe.png
+
+newmtl korallenrinde
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/korallenrinde__korallenrinde_farbe.png
+
+newmtl laternenglas
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/laternenglas__laternenglas_farbe.png
+map_Ke ../tex/laternenglas__laternenglas_leuchten.png
+
+newmtl strandgras_blatt
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../tex/strandgras_blatt__strandgras_blatt_farbe.png
+map_d ../tex/strandgras_blatt__strandgras_blatt_farbe.png

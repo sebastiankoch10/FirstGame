@@ -28,7 +28,7 @@ func setup(s: Sim) -> void:
 	sim = s
 	atmos.groups = Atmos.WORLDS.get(String(sim.level.get("world", "")), Atmos.GROUPS)
 	var air: Array = Atmos.AIR_LIGHT.get(String(sim.level.get("world", "")), [Atmos.SHAFT_COL, Atmos.FIREFLY_LIGHT_COL])
-	light_k = DAY_LIGHT if String(sim.map.data.get("light", "night")) == "day" else 1.0
+	light_k = DAY_LIGHT if String(sim.map.data.get("light", "night")) in ["day", "ridge"] else 1.0
 	var mat := ShaderMaterial.new()
 	mat.shader = MOTE
 	mat.render_priority = 1

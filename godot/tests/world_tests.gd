@@ -77,7 +77,7 @@ func test_worlds() -> void:
 	T.check("world wald: the ground has the forest's five materials, the outer gate of the temple stands behind the clearing",
 		int(wald["ground"]["layers"]) == 4 and (wald["parts"] as Array).any(func(p): return p["p"] == "tor_aussen"))
 	var burg: Dictionary = T.quiet(1, 3).map.data
-	T.check("world nebelgrat: by day, its rooms, the abyss is open ground", burg["light"] == "day" and (burg["rooms"] as Array).size() == 4
+	T.check("world nebelgrat: by day, its rooms, the abyss is open ground", burg["light"] == "ridge" and (burg["rooms"] as Array).size() == 4
 		and (burg["holes"] as Array).size() == 2 and not burg.has("wet"))
 	var tempel: Dictionary = T.quiet(1, 1).map.data
 	T.check("world tempel: its descent has water at its foot, below the floor", (tempel["deep"] as Array).size() == 5 and float(tempel["deep"][4]) < -3.0

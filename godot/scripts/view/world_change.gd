@@ -52,6 +52,32 @@ const KEYS := {
 		{"at": 1.0, "ambient": [Color(0.56, 0.60, 0.76), 0.82], "fog": [Color(0.46, 0.36, 0.26), 0.003],
 			"exposure": 0.98, "sun": [Color(1.0, 0.76, 0.48), 1.65, Vector3(-30.0, 60.0, 0.0)], "sat": 1.08, "glow": 1.0, "lamps": 1.1, "blow": 0.0},
 	],
+	# the castle over the clouds: a cool morning, a bright noon, an evening that sets the clouds on fire; then stars, the
+	# lanterns and the beacon, and a northern light in the sea of clouds (cloud_sea.gdshader)
+	"ridge": [
+		{"at": 0.0, "glow": 0.0, "lamps": 1.0, "blow": 0.0},
+		{"at": 0.25, "ambient": [Color(0.54, 0.62, 0.76), 0.66], "fog": [Color(0.72, 0.79, 0.86), 0.0022],
+			"exposure": 0.92, "sun": [Color(1.0, 0.96, 0.88), 1.6, Vector3(-52.0, 14.0, 0.0)], "sat": 1.0, "glow": 0.0, "lamps": 0.9, "blow": 0.1},
+		{"at": 0.50, "ambient": [Color(0.54, 0.58, 0.80), 0.74], "sky": Color(0.62, 0.46, 0.42), "fog": [Color(0.76, 0.56, 0.48), 0.0026],
+			"exposure": 0.92, "sun": [Color(1.0, 0.74, 0.46), 1.55, Vector3(-24.0, -58.0, 0.0)], "sat": 1.0, "glow": 0.12, "lamps": 1.2, "blow": 0.3},
+		{"at": 0.66, "ambient": [Color(0.42, 0.42, 0.78), 0.74], "sky": Color(0.07, 0.07, 0.16), "fog": [Color(0.20, 0.18, 0.36), 0.0034],
+			"exposure": 0.94, "sun": [Color(0.62, 0.60, 1.0), 0.5, Vector3(-28.0, -66.0, 0.0)], "sat": 1.0, "glow": 0.7, "lamps": 1.6, "blow": 0.5},
+		{"at": 1.0, "ambient": [Color(0.32, 0.46, 0.78), 0.72], "sky": Color(0.01, 0.02, 0.055), "fog": [Color(0.06, 0.12, 0.22), 0.0030],
+			"exposure": 0.96, "sun": [Color(0.66, 0.80, 1.0), 0.9, Vector3(-50.0, 30.0, 0.0)], "sat": 1.02, "glow": 1.0, "lamps": 1.8, "blow": 0.3},
+	],
+	# the sunken temple: the afternoon turns gold, a rose dusk over the lagoon; then the moon, when the windows of the
+	# drowned city light up, lanterns drift on the water (LanternView) and every ring in it glows
+	"lagoon": [
+		{"at": 0.0, "glow": 0.0, "lamps": 1.0, "blow": 0.0},
+		{"at": 0.28, "ambient": [Color(0.58, 0.62, 0.78), 0.68], "fog": [Color(0.50, 0.50, 0.50), 0.0024],
+			"exposure": 0.82, "sun": [Color(1.0, 0.82, 0.58), 1.45, Vector3(-30.0, -62.0, 0.0)], "sat": 1.02, "glow": 0.05, "lamps": 1.0, "blow": 0.0},
+		{"at": 0.48, "ambient": [Color(0.66, 0.50, 0.74), 0.86], "sky": Color(0.20, 0.10, 0.14), "fog": [Color(0.52, 0.32, 0.38), 0.003],
+			"exposure": 0.86, "sun": [Color(1.0, 0.56, 0.46), 1.0, Vector3(-17.0, -78.0, 0.0)], "sat": 1.04, "glow": 0.35, "lamps": 1.3, "blow": 0.2},
+		{"at": 0.66, "ambient": [Color(0.38, 0.46, 0.90), 0.82], "sky": Color(0.02, 0.035, 0.09), "fog": [Color(0.09, 0.14, 0.32), 0.0032],
+			"exposure": 0.92, "sun": [Color(0.55, 0.64, 1.0), 0.55, Vector3(-32.0, -64.0, 0.0)], "sat": 1.0, "glow": 0.8, "lamps": 1.6, "blow": 0.2},
+		{"at": 1.0, "ambient": [Color(0.32, 0.48, 0.84), 0.78], "sky": Color(0.008, 0.018, 0.05), "fog": [Color(0.05, 0.11, 0.24), 0.003],
+			"exposure": 0.94, "sun": [Color(0.66, 0.80, 1.0), 0.95, Vector3(-54.0, -30.0, 0.0)], "sat": 1.02, "glow": 1.0, "lamps": 1.8, "blow": 0.1},
+	],
 	# the desert of glass: the thunderstorm comes nearer and breaks loose, the ember under the glass wakes
 	"storm": [
 		{"at": 0.0, "glow": 0.0, "lamps": 1.0, "blow": 0.0},
@@ -66,6 +92,8 @@ const GLOW_GAIN := {
 	"glaswueste": {"": 1.7},
 	"wald": {"pilzsaum": 2.0, "": 1.3},
 	"tempel": {"": 1.8},
+	"nebelgrat": {"fenster": 2.0, "buntglas": 1.9, "rosenschein": 1.0, "": 1.4},
+	"schrein": {"fensterglut": 6.0, "laternenglas": 1.7, "": 1.3},
 }
 ## Lights that rise out of the depth of a world once it glows: [from which glow on, how many at full glow, colour of
 ## the core, of the halo, size in metres]

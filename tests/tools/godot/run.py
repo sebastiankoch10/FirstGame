@@ -54,7 +54,7 @@ def godot(args, timeout=600, quiet=False):
 
 
 def cmd_import():
-    code, _ = godot(["--headless", "--import"], timeout=900)
+    code, _ = godot(["--headless", "--import"], timeout=5400)   # cut off, it saves nothing and begins anew next time
     print("import:", "PASS" if code == 0 else f"FAIL (exit {code})")
     return code
 
