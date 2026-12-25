@@ -6,9 +6,6 @@ extends Control
 ## Beenden). Ausruestung and Talente show the character window and the talent window of the run under the bar
 ## (Screens opens them); Status, Zauber, Chronik (Chronicle) and Optionen are drawn here. Since the windows keep their own bottom rows, the
 ## actions stand at the top right instead of the template's bar along the bottom.
-## In a scenario of the Review-Center a tab more, Review, comes last (review_pause_labels): what to look at, the two
-## verdicts "Gut" and "Nicht gut" with their dialog (a real text box: typed, pasted or dictated with Win+H; Tab
-## switches komplett weg / anders umsetzen, Enter saves, Esc closes without saving) and the helpers of the scenario.
 
 signal pick_tab(t: int)
 signal act(id: String)
@@ -22,8 +19,6 @@ const SPELLS := 2
 const TALENTS := 3
 const CHRONICLE := 4
 const OPTIONS := 5
-const REVIEW := 6                 # only in a scenario of the Review-Center (tabs())
-const REVIEW_W := 600.0           # the column of its actions
 const BAR_H := 86.0
 const TAB_X := 176.0
 const TAB_Y := 22.0
@@ -60,13 +55,6 @@ var hover := ""
 var time := 0.0
 var searching := false            # the talent window takes letters (Screens sets it): Q, E, T and C stay its own
 var icons := Layer.new()          # the pixel symbols of the abilities, sharp
-var dlg: Layer = null             # the verdict dialog above the page (made in setup)
-var review_sel := 0               # the marked row of the tab Review
-var review := {}                  # the entry of the Review-Center in play ({}: none, no tab Review)
-var fb := {}                      # the open verdict dialog: verdict good|bad, decision keep|remove|change
-var box: TextEdit = null          # its comment (made in setup)
-var saved_note := ""              # what the last save said, for a few seconds
-var saved_t := 0.0
 var chronicle := Chronicle.new()  # the page Chronik
 var _reading := false             # it is open: what is new in it is known once it closes
 var _icons: Array = []            # [texture, rect]
@@ -90,34 +78,9 @@ func setup(s: Sim, a: Sfx) -> void:
 	icons.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icons.fn = _draw_icons
 	add_child(icons)
-	dlg = Layer.new()
-	dlg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dlg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dlg.fn = _verdict_dialog
-	add_child(dlg)
-	box = TextEdit.new()
-	box.visible = false
-	box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	box.placeholder_text = "Was war gut, was soll anders sein?"
-	box.add_theme_font_override("font", Ui.sans())
-	box.add_theme_font_size_override("font_size", 21)
-	box.add_theme_color_override("font_color", Ui.TEXT)
-	box.add_theme_color_override("font_placeholder_color", Color(Ui.MUTED, 0.7))
-	box.add_theme_color_override("caret_color", Ui.ACCENT)
-	box.add_theme_color_override("selection_color", Color(Ui.ACCENT, 0.35))
-	for st in ["normal", "focus", "read_only"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("0B0E14")
-		sb.border_color = Color(Ui.ACCENT, 0.7) if st == "focus" else Color(1, 1, 1, 0.16)
-		sb.set_border_width_all(1)
-		sb.set_content_margin_all(12)
-		box.add_theme_stylebox_override(st, sb)
-	box.text_changed.connect(_box_changed)
-	add_child(box)
 
 func _process(dt: float) -> void:
 	time += dt
-	saved_t = maxf(0.0, saved_t - dt)
 	var reading := visible and tab == CHRONICLE
 	if _reading and not reading:
 		sim.story.seen()
@@ -125,15 +88,12 @@ func _process(dt: float) -> void:
 	if visible:
 		queue_redraw()
 		icons.queue_redraw()
-		if dlg != null:
-			dlg.queue_redraw()
 
 func own_tab() -> bool:
-	return tab == STATUS or tab == SPELLS or tab == CHRONICLE or tab == OPTIONS or tab == REVIEW
+	return tab == STATUS or tab == SPELLS or tab == CHRONICLE or tab == OPTIONS
 
-## The tabs of this pause: the six, and Review in a scenario of the Review-Center.
 func tabs() -> Array:
-	return TABS + (["Review"] if not review.is_empty() else [])
+	return TABS
 
 # ---------------------------------------------------------------- geometry
 
@@ -298,8 +258,6 @@ func line_at(E: Dictionary, O: Dictionary, p: Vector2) -> Array:
 
 ## The keys and clicks of the pause; true when it took them. The windows of Ausruestung and Talente get the rest.
 func input(ev: InputEvent) -> bool:
-	if typing():
-		return _verdict_input(ev)
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var k: int = ev.physical_keycode
 		if not searching:
@@ -327,12 +285,6 @@ func input(ev: InputEvent) -> bool:
 				var n := spell_rows().size()
 				spell_sel = (spell_sel + (n - 1 if k == KEY_UP or k == KEY_W else 1)) % n
 				audio.play("ui_hover", 0.4)
-			elif tab == REVIEW and (k == KEY_UP or k == KEY_W or k == KEY_DOWN or k == KEY_S):
-				var n := review_rows().size()
-				review_sel = (review_sel + (n - 1 if k == KEY_UP or k == KEY_W else 1)) % n
-				audio.play("ui_hover", 0.4)
-			elif tab == REVIEW and (k == KEY_ENTER or k == KEY_KP_ENTER or k == KEY_SPACE):
-				_review_press(review_sel)
 			elif k == KEY_ENTER or k == KEY_KP_ENTER or k == KEY_SPACE:
 				act.emit("resume")
 			return true
@@ -374,11 +326,6 @@ func input(ev: InputEvent) -> bool:
 							sim.cheat_god = not sim.cheat_god
 						else:
 							sim.cheat_oneshot = not sim.cheat_oneshot
-			REVIEW:
-				for i in review_rows().size():
-					if review_rect(i).has_point(p):
-						review_sel = i
-						_review_press(i)
 		return true
 	if tab == CHRONICLE:
 		chronicle.input(ev)                # the wheel
@@ -405,11 +352,6 @@ func _draw() -> void:
 			chronicle.draw(self, AREA, sim.story)
 		OPTIONS:
 			_options()
-		REVIEW:
-			if typing():                   # the dialog stands alone on the empty card
-				Ui.panel(self, AREA, Ui.CARD, Ui.GOLD_LO)
-			else:
-				_review()
 	_bar()
 	if tab == STATUS:
 		_buffs()
@@ -876,266 +818,3 @@ func _option_row(r: Rect2, label: String, value: String, lit: bool, mouse: Vecto
 		draw_rect(b, Color("161A23"))
 		draw_rect(b, Color(1, 1, 1, 0.1), false, 1.0)
 	Ui.text(self, Ui.cond_b(), b.get_center().x, b.get_center().y, v, 16, INK if over or lit else Ui.TEXT, 1, 0.0)
-
-# ---------------------------------------------------------------- Review (review_pause_labels, review_feedback_*)
-
-## The rows of the tab Review: [label, action, kind]; kind good and bad are the two verdicts.
-func review_rows() -> Array:
-	var v := Review.verdict(String(review.get("id", "")), int(review.get("revision", 1)))
-	var vv := String(v.get("verdict", "good")) if not v.is_empty() else ""
-	var out: Array = [["Gut (gespeichert) - aendern" if vv == "good" else "Gut - freigeben", "review_good", "good"],
-		["Nicht gut (gespeichert) - aendern" if vv == "bad" else "Nicht gut", "review_bad", "bad"],
-		["Szenario neu starten", "restart", ""]]
-	var s: Dictionary = review.get("scenario", {})
-	if String(s.get("type", "")) == "boss" and int(s.get("ability", -1)) > 0:
-		out.append(["Attacke erneut ausloesen", "review_attack", ""])
-	out.append_array([["Positionen zuruecksetzen", "review_reset", ""], ["Leben und Abklingzeiten auffuellen", "review_restore", ""],
-		["Zurueck zum Review-Center", "review_back", ""]])
-	return out
-
-func review_rect(i: int) -> Rect2:
-	return Rect2(AREA.end.x - 32.0 - REVIEW_W, AREA.position.y + 84.0 + i * 70.0 + (18.0 if i >= 2 else 0.0), REVIEW_W, 60.0)
-
-func _review_press(i: int) -> void:
-	var r: Array = review_rows()[clampi(i, 0, review_rows().size() - 1)]
-	match String(r[1]):
-		"review_good":
-			open_verdict("good")
-		"review_bad":
-			open_verdict("bad")
-		_:
-			act.emit(r[1])
-
-## The verdict dialog (review_feedback_open): the row opens it, Speichern saves; closing never saves. A verdict given
-## before for this revision comes back with its decision and comment.
-func open_verdict(v: String, text: String = "") -> void:
-	var old := Review.verdict(String(review.get("id", "")), int(review.get("revision", 1)))
-	var same := not old.is_empty() and String(old.get("verdict", "good")) == v
-	fb = {"verdict": v, "decision": String(old.get("decision", "change")) if same and v == "bad" else ("keep" if v == "good" else "change")}
-	box.text = text if text != "" else (String(old.get("comment", "")) if same else "")
-	var g := verdict_geo()
-	box.position = g["text"].position
-	box.size = g["text"].size
-	box.visible = true
-	box.set_caret_line(box.get_line_count() - 1)
-	box.set_caret_column(box.get_line(box.get_line_count() - 1).length())
-	if is_inside_tree():
-		box.grab_focus()
-	audio.play("ui_click", 0.8)
-
-func close_verdict() -> void:
-	if fb.is_empty():
-		return
-	fb = {}
-	if box != null:
-		box.visible = false
-		if box.is_inside_tree():
-			box.release_focus()
-
-func typing() -> bool:
-	return not fb.is_empty()
-
-## One line, at most COMMENT_MAX characters (pasted line breaks become spaces).
-func _box_changed() -> void:
-	var t := box.text.replace("\r", "").replace("\n", " ")
-	if t.length() > Review.COMMENT_MAX:
-		t = t.left(Review.COMMENT_MAX)
-	if t != box.text:
-		var c := box.get_caret_column()
-		box.text = t
-		box.set_caret_line(0)
-		box.set_caret_column(mini(c, t.length()))
-
-func verdict_geo() -> Dictionary:
-	var w := 900.0
-	var h := 470.0
-	var x0 := (W - w) * 0.5
-	var y0 := (H - h) * 0.5
-	var bad := String(fb.get("verdict", "good")) == "bad"
-	var bw := (w - 60.0) * 0.5
-	return {"r": Rect2(x0, y0, w, h), "remove": Rect2(x0 + 24, y0 + 132, bw, 52), "change": Rect2(x0 + 36 + bw, y0 + 132, bw, 52),
-		"text": Rect2(x0 + 24, y0 + (204.0 if bad else 132.0), w - 48, 150.0 if bad else 222.0),
-		"save": Rect2(x0 + w - 24 - 280, y0 + h - 76, 280, 52), "cancel": Rect2(x0 + 24, y0 + h - 76, 220, 52)}
-
-## The keys and clicks of the dialog (review_feedback_step); false lets the text box have them.
-func _verdict_input(ev: InputEvent) -> bool:
-	var g := verdict_geo()
-	if ev is InputEventKey and ev.pressed:
-		match ev.physical_keycode:
-			KEY_ESCAPE:
-				close_verdict()
-				audio.play("ui_back", 0.8)
-				return true
-			KEY_ENTER, KEY_KP_ENTER:
-				_save_verdict()
-				return true
-			KEY_TAB:
-				if fb["verdict"] == "bad" and not ev.echo:
-					fb["decision"] = "change" if fb["decision"] == "remove" else "remove"
-					audio.play("ui_hover", 0.5)
-				return true
-		return false
-	if ev is InputEventMouseButton:
-		var p: Vector2 = ev.position
-		if g["text"].has_point(p):
-			return false
-		if ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			if fb["verdict"] == "bad" and g["remove"].has_point(p):
-				fb["decision"] = "remove"
-				audio.play("ui_click", 0.7)
-			elif fb["verdict"] == "bad" and g["change"].has_point(p):
-				fb["decision"] = "change"
-				audio.play("ui_click", 0.7)
-			elif g["save"].has_point(p):
-				_save_verdict()
-			elif g["cancel"].has_point(p):
-				close_verdict()
-				audio.play("ui_back", 0.8)
-		return true
-	return false
-
-func _save_verdict() -> void:
-	var v := String(fb["verdict"])
-	var d := String(fb["decision"])
-	var ok := Review.save(review, v, d, box.text)
-	close_verdict()
-	saved_t = 5.0
-	if ok:
-		audio.play("chest_open" if v == "good" else "ui_click", 0.8)
-		saved_note = ("TEST: " if Review.test else "") + ("Gut gespeichert" if v == "good" else ("Nicht gut (komplett weg) gespeichert" if d == "remove" else "Nicht gut (anders umsetzen) gespeichert"))
-	else:
-		audio.play("ui_back", 0.8)
-		saved_note = "Urteil konnte nicht gespeichert werden - bitte erneut versuchen."
-
-static func state_text(st: String) -> String:
-	return {"open": "Offen - wartet auf deine Pruefung", "local": "Von dir als gut bewertet - wartet auf den Agenten",
-		"processed": "Freigegeben und verarbeitet", "local_bad": "Von dir als nicht gut bewertet - wartet auf den Agenten",
-		"rejected": "Nicht gut - der Agent setzt es um oder entfernt es", "superseded": "Durch neue Revision ersetzt",
-		"withdrawn": "Zurueckgezogen - vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"}.get(st, "Freigegeben")
-
-## What the user said about a revision, in a line ("" none).
-static func verdict_text(v: Dictionary) -> String:
-	if v.is_empty():
-		return ""
-	var t := "gut" if String(v.get("verdict", "good")) == "good" else ("nicht gut, komplett weg" if String(v.get("decision", "change")) == "remove" else "nicht gut, anders umsetzen")
-	var c := String(v.get("comment", ""))
-	return t + (" - \"%s\"" % c if c != "" else "")
-
-## The lines of an entry: [label, text] (the detail of review_center_draw).
-static func entry_lines(e: Dictionary) -> Array:
-	var s: Dictionary = e.get("scenario", {})
-	var st := Review.state(e)
-	var stt := state_text(st)
-	var vt := verdict_text(Review.verdict(String(e["id"]), int(e.get("revision", 1))))
-	if vt != "":
-		stt += " | Dein Urteil: " + vt
-	var ab := int(s.get("ability", -1))
-	var sz := "Testraum ohne Gegner" if String(s.get("type", "")) == "showroom" else "Freie Szene"
-	if String(s.get("type", "")) == "boss":
-		var key := Review.boss_key(String(s.get("boss", "")))
-		var bn: String = TestMenu.boss_entry(key)[1] if key != "" else String(s.get("boss", ""))
-		sz = "Bosskampf %s, Stufe %d%s" % [bn, Review.stage(s), (", Attacke %d wiederholt" % ab) if ab > 0 else ", Rotation"]
-	var pl := "%s, Minute %d" % [Review.class_name_of(s), Review.minute(s)]
-	if s.has("level"):
-		pl += ", Level %d" % int(s["level"])
-	var out := [["Kategorie", String(e.get("category", ""))], ["Inhalt", String(e.get("content", ""))], ["Status", stt],
-		["Spieler", pl], ["Szenario", sz], ["Revision", "%d  |  Auftrag: %s  |  seit %s" % [int(e.get("revision", 1)), String(e.get("task", "")), String(e.get("created", ""))]]]
-	var gone := Review.missing(e)
-	if not gone.is_empty():
-		out.append(["Nicht in Godot", ", ".join(gone)])
-	return out
-
-## The tab Review: what the scenario is and what to look at on the left, the verdicts and the helpers on the right.
-func _review() -> void:
-	Ui.panel(self, AREA, Ui.CARD, Ui.GOLD_LO)
-	var x := AREA.position.x + 36.0
-	var w := AREA.size.x - 72.0 - REVIEW_W - 56.0
-	_ribbon(x - 4, AREA.position.y + 26, minf(420.0, w), "Review")
-	var y := _title_para(x, AREA.position.y + 74, String(review.get("title", "")), w)
-	y += 14.0
-	for l in entry_lines(review):
-		Ui.text(self, Ui.cond_b(), x, y + 12, String(l[0]).to_upper(), 15, Ui.MUTED, 0, 0.0)
-		y = _para(x + 170, y, String(l[1]), w - 170, 18, Ui.TEXT2) + 10.0
-	y += 14.0
-	_ribbon(x - 4, y, minf(420.0, w), "Worauf achten")
-	_para(x, y + 46, String(review.get("goal", "")), w, 19, Ui.TEXT)
-	var mouse := Ui.mouse(self)
-	var rows := review_rows()
-	for i in rows.size():
-		_review_row(review_rect(i), rows[i], i == review_sel, mouse)
-	var hr := review_rect(rows.size() - 1)
-	var ty := hr.end.y + 30.0
-	var v := Review.verdict(String(review.get("id", "")), int(review.get("revision", 1)))
-	var hint := "Gut oder Nicht gut waehlen und dazuschreiben, was gut war oder was anders sein soll (tippen oder Win+H). Verlassen ohne Urteil laesst den Eintrag offen."
-	if not v.is_empty():
-		hint = "Du hast \"%s\" gespeichert%s Der Agent liest es beim naechsten Auftrag." % ["Gut" if String(v.get("verdict", "good")) == "good" else "Nicht gut",
-			(": " + String(v.get("comment", ""))) if String(v.get("comment", "")) != "" else "."]
-	ty = _para(hr.position.x + 4, ty, hint, REVIEW_W - 8, 17, Ui.MUTED)
-	if saved_t > 0.0 and saved_note != "":
-		Ui.text(self, Ui.sans_b(), hr.position.x + 4, ty + 22, saved_note, 18, Color(Ui.UP if not saved_note.begins_with("Urteil") else Ui.HP, minf(1.0, saved_t)), 0, 0.4)
-
-func _title_para(x: float, y: float, s: String, w: float) -> float:
-	var f := Ui.serif_b()
-	var h := f.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, 30).y
-	draw_multiline_string(f, Vector2(x, y + f.get_ascent(30)), s, HORIZONTAL_ALIGNMENT_LEFT, w, 30, -1, Ui.ACCENT)
-	return y + h
-
-## A row of the tab Review: the verdicts green with a check and red with a cross (darker once saved), the rest plain.
-func _review_row(r: Rect2, row: Array, on: bool, mouse: Vector2) -> void:
-	var over := r.has_point(mouse)
-	var kind := String(row[2])
-	var label := String(row[0])
-	if kind == "":
-		draw_rect(r, CARD_HI if over or on else CARD_LO)
-		draw_rect(r, Ui.ACCENT if over or on else Color("3A4252"), false, 1.0)
-		Ui.text(self, Ui.sans_b(), r.position.x + 22, r.get_center().y, label, 20, Ui.TEXT, 0, 0.4)
-		return
-	var good := kind == "good"
-	var done := label.contains("gespeichert")
-	var base := (Color8(40, 96, 58) if done else Color8(34, 112, 62)) if good else (Color8(104, 44, 40) if done else Color8(128, 48, 42))
-	draw_rect(r, base.lightened(0.12) if over else base)
-	draw_rect(r, Color.WHITE if over or on else (Ui.UP if good else Ui.HP), false, 2.0)
-	var cx := r.position.x + 32.0
-	var cy := r.get_center().y
-	if good:
-		draw_polyline(PackedVector2Array([Vector2(cx - 10, cy), Vector2(cx - 3, cy + 8), Vector2(cx + 11, cy - 9)]), Color.WHITE, 4.0, true)
-	else:
-		draw_line(Vector2(cx - 9, cy - 9), Vector2(cx + 9, cy + 9), Color.WHITE, 4.0, true)
-		draw_line(Vector2(cx - 9, cy + 9), Vector2(cx + 9, cy - 9), Color.WHITE, 4.0, true)
-	Ui.text(self, Ui.sans_b(), r.position.x + 62, cy, label, 21, Color.WHITE, 0, 0.5)
-
-## The dialog over the pause (review_feedback_draw): heading, the question, komplett weg / anders umsetzen for "Nicht
-## gut", the text box (TextEdit, a child above this layer), the count, Speichern and Abbrechen. Its own layer above the
-## page, so the veil covers every line of it.
-func _verdict_dialog(ci: Control) -> void:
-	if not typing():
-		return
-	var g := verdict_geo()
-	var r: Rect2 = g["r"]
-	var good := String(fb["verdict"]) == "good"
-	var col := Ui.UP if good else Ui.HP
-	ci.draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, 0.7))
-	ci.draw_rect(Rect2(r.position + Vector2(0, 8), r.size), Color(0, 0, 0, 0.45))
-	Ui.panel(ci, r, Color(0.07, 0.085, 0.12, 0.98), col)
-	ci.draw_rect(Rect2(r.position.x + 24, r.position.y + 26, 40, 4), col)
-	Ui.text(ci, Ui.serif_b(), r.position.x + 24, r.position.y + 62, "GUT - FREIGEBEN" if good else "NICHT GUT", 34, col, 0, 0.6)
-	var q := "Was war gut? Wunsch dazu, z. B. \"genau so, nur etwas schneller\" (freiwillig)." if good \
-		else "Soll es komplett weg oder anders umgesetzt werden? Was genau? (Tab oder Klick waehlt)"
-	ci.draw_multiline_string(Ui.sans(), Vector2(r.position.x + 24, r.position.y + 90 + Ui.sans().get_ascent(18)), q, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 48, 18, -1, Ui.TEXT2)
-	var mouse := Ui.mouse(ci)
-	if not good:
-		for k in ["remove", "change"]:
-			var b: Rect2 = g[k]
-			var on: bool = String(fb["decision"]) == k
-			ci.draw_rect(b, SEL if on else (CARD_HI if b.has_point(mouse) else CARD_LO))
-			ci.draw_rect(b, Ui.ACCENT if on else Color(1, 1, 1, 0.16), false, 1.5 if on else 1.0)
-			Ui.text(ci, Ui.sans_b(), b.get_center().x, b.get_center().y, ("> " if on else "") + ("Komplett weg" if k == "remove" else "Anders umsetzen"), 20, Ui.ACCENT if on else Ui.TEXT2, 1, 0.4)
-	var t: Rect2 = g["text"]
-	Ui.text(ci, Ui.sans(), t.position.x, t.end.y + 20, "Tippen, einfuegen oder diktieren (Windows: Win+H)  |  %d / %d Zeichen" % [box.text.length(), Review.COMMENT_MAX], 16, Ui.MUTED, 0, 0.0)
-	for k in ["save", "cancel"]:
-		var b: Rect2 = g[k]
-		var over := b.has_point(mouse)
-		var strong: bool = k == "save"
-		ci.draw_rect(b, Color(0.16, 0.12, 0.07, 0.95) if over else (Color(0.1, 0.08, 0.05, 0.95) if strong else Color(0.06, 0.05, 0.06, 0.95)))
-		ci.draw_rect(b, Ui.GOLD_HI if over else (col if strong else Ui.GOLD_LO), false, 2.0)
-		Ui.text(ci, Ui.sans_b(), b.get_center().x, b.get_center().y, "Speichern (Enter)" if strong else "Abbrechen (Esc)", 20, (col if strong else Ui.TEXT2) if not over else Ui.GOLD_HI, 1, 0.4)

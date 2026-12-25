@@ -4,6 +4,9 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · GameMaker entfernen, Teil 3 (Godot): Review-Center entfernt
+Titel, Pause und Startoptionen ohne Review-Center (Nutzer 24.12., per Klick). Godot-Tests 2035 PASS. Dateien: `godot/scripts/main.gd`, `title.gd`, `ui/pause_menu.gd`, `ui/screens.gd`, `ui/title_menu.gd`; gelöscht `core/review.gd`, `ui/review_center.gd`, `data/review_registry.json`, `tests/review_tests.gd`.
+
 ### 25.12.2026 · Claude · Horde: halbes Tempo und Trupps
 Nutzer (24.12.): Fußvolk zu schnell („vielleicht echt wirklich nur halb so schnell“), und man findet keine Lücken. In Godot läuft das Fußvolk halb so schnell (Eliten, Wächter, Bosse wie bisher); der Zustrom kommt als Trupps von einer wandernden Front, Trupps halten Gassen, Ring, Wand und Schwarm bestehen aus Trupps. Menge je Sekunde, Leben, Schaden unverändert. Gemessen, Folgen und Fassung B: [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“; offen: [[Bugs & Ideen]].
 Tests: Godot-Logik 2055 PASS, 0 FAIL (zwölf neue Prüfungen `test_troops`; im Arbeitsordner lagen offene Änderungen anderer Chats); `qa.py --suites docs,static` PASS; `visual-qa` einmal: Trupps, offene Seite, Lauftakt PASS, Stapeln im Gedränge FAIL (danach nachgebessert, nur selbst nachgesehen); Lasttest NOT RUN.
@@ -11,7 +14,7 @@ Dateien: `godot/scripts/sim/horde.gd`, `population.gd`, `godot/scripts/view/worl
 
 ### 25.12.2026 · Claude · K85 Kugeln und Hits
 Nutzer (Plan per Klick freigegeben): Die Hits der Waffe lösen die bereiten aktiven Fähigkeiten aus; aktive Fähigkeiten haben zwei Sockel für Elementkugeln, passive einen, der Auto-Hit einen (zweite Kugel: Reaktion der beiden oder +25 % Schaden); Ziehmenü mit Waffe und Sockeln, Edelsteine im HUD, zweite Kugel im Pausenmenü. Nach der Bildprüfung nachgebessert: Formen warten bei Gegnern in Waffenreichweite immer auf den Hit, stärkeres Aufblitzen an der Waffe, schmaleres Ziehmenü.
-Tests: Godot-Logik 2055 PASS, 0 FAIL (im Arbeitsordner lagen offene Änderungen anderer Chats), Suite `hit` 55 PASS; `qa.py --suites docs,static,effects` PASS; `visual-qa` einmal: HUD, Pausenmenü PASS, Ziehmenü, Film, Zahlenschreibweise FAIL, die ersten beiden behoben und von Claude an Einzelbildern nachgeprüft. Bots, Gamepad NOT RUN.
+Tests: Godot-Logik 2055 PASS, 0 FAIL (im Arbeitsordner lagen offene Änderungen anderer Chats), Suite `hit` 55 PASS; `qa.py --suites docs,static,effects` PASS; `visual-qa` einmal: HUD, Pausenmenü PASS, Ziehmenü, Film, Zahlenschreibweise FAIL, die ersten beiden behoben und von Claude an Einzelbildern nachgeprüft. Bots, Gamepad NOT RUN. Abnahme: Film und Menübild per Klick bestätigt (Nutzer 25.12., „Passt so“; gilt für das Gezeigte).
 Dateien: `godot/scripts/sim/abilities.gd`, `form.gd`, `reactions.gd`, `elements.gd`, `sim.gd`, `heavy.gd`, `arcane.gd`, `run_save.gd`, `bot.gd`, `godot/scripts/ui/screens.gd`, `hud.gd`, `ui.gd`, `pause_menu.gd`, `godot/scripts/fx/fx.gd`, `fx_abilities.gd`, `godot/scripts/main.gd`, `godot/tests/hit_tests.gd`, `docs/Design/Progression & Builds.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/DECISIONS.md`, `docs/Begriffe.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`
 
 ### 24.12.2026 · Claude · Levelwahl: jedes Level betretbar

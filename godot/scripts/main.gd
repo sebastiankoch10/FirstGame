@@ -37,9 +37,7 @@ extends Node3D
 ## time= of the start), talents_free=N (the points of a talent preset, not spent), room=M (the test room, TestRoom: the
 ## training dummy, the list of all abilities [L], the test menu [P], the enemies with the strength of minute M;
 ## pictures: room_panel_at=<step> opens the menu, room_nolist, room_scroll=N rows, room_drag=<row of the book> carries
-## it, room_mouse=x,y puts the pointer there), review=<id> (a scenario of the Review-Center as the title starts it, Review;
-## pictures: pause_at=N with pause_tab=6 shows its tab, review_dialog=good|bad opens the verdict dialog there,
-## review_text=<comment> fills it), pack=N (films of one ability: a group of N skeletons stands pack_dx=U units right of
+## it, room_mouse=x,y puts the pointer there), pack=N (films of one ability: a group of N skeletons stands pack_dx=U units right of
 ## her, with the strength of the run's minute; pack_refill: a new group when it is gone), nolevelup (no level-up
 ## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
 ## story (the sentences of the story as in a real game, a save game without any found; story_all: all of them found,
@@ -109,8 +107,6 @@ func _ready() -> void:
 	opt = Ui.options()
 	Ui.prepare_window(get_window(), opt)
 	Settings.begin(get_window(), opt)     # the settings of all save games; pictures keep the defaults
-	if opt.has("review") and Saves.launch.is_empty():   # pictures: review=<id> plays its scenario as the title starts it
-		Saves.launch = Review.launch(Review.find(String(opt["review"])))
 	opt.merge(Saves.launch.get("opts", {}))   # the test mode of the title (TestMenu): its options, again on a restart
 	var lv := Campaign.DEFAULT
 	var klass := String(opt.get("class", "")).to_lower()
@@ -244,11 +240,6 @@ func _ready() -> void:
 		sim.talents.bot_invest(sim)
 	if opt.has("run"):
 		TestMenu.run_from(sim, int(opt["run"]))
-	Review.current = {}
-	if opt.has("review"):              # a scenario of the Review-Center: the rest of it after her talents
-		var re := Review.find(String(opt["review"]))
-		if not re.is_empty():
-			Review.setup_game(sim, re)
 	if opt.has("loot"):
 		for k in int(opt["loot"]):
 			var g := sim.gear
@@ -328,10 +319,8 @@ func _ready() -> void:
 	screens.leave.connect(_leave)
 	screens.next_level.connect(_next_level)
 	screens.quit.connect(_quit)
-	screens.review_act.connect(_review_act)
 	screens.to_title = Saves.from_title
 	screens.dev = not _keep
-	screens.set_review(Review.current)
 	layer.add_child(screens)
 	var pad := PAD.new()      # gamepad: keys and pointer for the run and its windows
 	pad.in_menu = func() -> bool: return screens.open() or screens.paused
@@ -527,8 +516,6 @@ func _physics_process(_dt: float) -> void:
 		steps += 1
 		screens.open_pause(int(opt.get("pause_tab", "0")))   # pictures: pause_tab=0..5, pause_spell= the marked place
 		screens.pause.spell_sel = int(opt.get("pause_spell", "0"))
-		if opt.has("review_dialog"):       # pictures: the verdict dialog of the tab Review
-			screens.pause.open_verdict(String(opt["review_dialog"]), String(opt.get("review_text", "")).replace("_", " "))
 		if opt.has("cheats"):
 			sim.cheat_god = true
 			sim.cheat_oneshot = true
@@ -820,26 +807,9 @@ func _hint() -> void:
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
 		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
 	hud.test_line = TestMenu.game_line(sim, opt) if _testing else ""
-	if not Review.current.is_empty():
-		hud.test_line = "REVIEW Rev. %d | %s" % [int(Review.current.get("revision", 1)), hud.test_line]
-
-## The actions of the tab Review of the pause (review_pause_activate); Szenario neu starten is the restart.
-func _review_act(id: String) -> void:
-	match id:
-		"attack":
-			_test_key(KEY_F5)
-		"reset":
-			Review.reset_positions(sim)
-			hud.toast("Positionen zurueckgesetzt", Color("A7DEDC"))
-		"restore":
-			Review.restore(sim)
-			hud.toast("Leben und Abklingzeiten aufgefuellt", Color("A7DEDC"))
-		"back":
-			Review.back = true             # the title opens the list again (review_back_to_center)
-			_leave()
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if not ev.pressed or ev.echo or screens.pause.typing():   # the keys of the verdict dialog are its own
+	if not ev.pressed or ev.echo:
 		return
 	if ev.physical_keycode == KEY_F:
 		fx.enabled = not fx.enabled

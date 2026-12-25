@@ -10,7 +10,6 @@ signal restart
 signal leave
 signal next_level
 signal quit
-signal review_act(id: String)   # the tab Review of the pause: attack, reset, restore, back (main)
 
 const W := 1920.0
 const H := 1080.0
@@ -150,16 +149,9 @@ func show_tab(t: int) -> void:
 		else:
 			talent_win.close_window(false)
 
-## A scenario of the Review-Center ({} none): the pause gets its tab and opens there first (review_pause_labels).
-func set_review(e: Dictionary) -> void:
-	pause.review = e
-	if not e.is_empty():
-		pause.tab = PauseMenu.REVIEW
-
 func close_pause() -> void:
 	if not paused:
 		return
-	pause.close_verdict()
 	paused = false
 	show_tab(pause.tab)
 	audio.play("ui_back", 0.8)
@@ -251,14 +243,6 @@ func _press(id: String) -> void:
 			open_gear()
 		"talents":
 			open_talents()
-		"review_attack", "review_reset":
-			close_pause()
-			review_act.emit(id.substr(7))
-		"review_restore":
-			audio.play("ui_click", 0.8)
-			review_act.emit("restore")
-		"review_back":
-			review_act.emit("back")
 
 # ---------------------------------------------------------------- the drag menu (edrag_*)
 
@@ -425,11 +409,6 @@ func _input(ev: InputEvent) -> void:
 		return
 	if mode == "element":
 		_element_input(ev)
-		return
-	if paused and mode == "pause" and pause.typing():
-		# the verdict dialog: its keys and buttons here, the letters go on to its text box (typed or dictated, Win+H)
-		if pause.input(ev):
-			get_viewport().set_input_as_handled()
 		return
 	if paused and mode in ["pause", "gear", "talents"]:
 		# the bar of the pause and its own pages first, the windows of Ausruestung and Talente get the rest
@@ -1131,4 +1110,3 @@ func _preview(q: Rect2, k: int, el: int) -> void:
 	else:
 		Ui.text(self, Ui.serif_b(), cx + 14, cy + 22, title, 19, Ui.TEXT, 0, 0.6)
 		draw_multiline_string(font, Vector2(cx + 14, cy + 50), txt, HORIZONTAL_ALIGNMENT_LEFT, cw - 28.0, 16, -1, Color(0.85, 0.3, 0.3) if f != null or weapon else Ui.MUTED)
-

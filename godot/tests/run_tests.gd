@@ -185,7 +185,6 @@ func _init() -> void:
 		suite("resume")
 		suite("testmode")
 		suite("room")
-		suite("review")
 		suite("music")
 		suite("vista")
 		suite("pad")
