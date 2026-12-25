@@ -483,6 +483,8 @@ func _pack() -> void:
 		var d := 16.0 * sqrt(float(k))
 		var p: Vector2 = sim.map.resolve(cx + cos(a) * d, hero.y + sin(a) * d * 0.8, Horde.BODY_R)
 		var kd := Horde.K_GUARD if k % 4 == 3 else (Horde.K_SCOUT if k % 5 == 4 else Horde.K_WARRIOR)
+		if opt.has("pack_kind"):           # films of one figure: pack_kind=0 warrior, 1 scout, 2 guard
+			kd = int(opt["pack_kind"])
 		sim.horde.spawn_kind(sim, p.x, p.y, kd)
 
 ## pack_refill: when no ordinary enemy is left, a new group a second later.
