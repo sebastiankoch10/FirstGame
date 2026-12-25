@@ -3,9 +3,8 @@ extends Node3D
 ## The Chor in the picture (K81 package 3 part 4; painted new 24.12.2026 after the user's choice A with seven faces of
 ## their own, tests/tools/bildki/chor.py): its pool and the flood round the arena, the robe of seven priests up to its
 ## chest in the water, a strip of painted skin bent along each neck, the heads painted in views and mouths, cut at the
-## waterline, their eyes in the colour of their element, and every attack as a body in the world (Boss-Design B2/B3:
-## nothing lies on the floor as a mark; its warning is a pale, small body, its hit the strong one). The bodies of the
-## attacks are made of the shared matter of BossView.
+## waterline, their eyes in the colour of their element, the light that gathers in their mouths and the drops they throw
+## up. What their attacks do to the hall is PictureHydra's (fx/bosses/picture_hydra.gd).
 
 const NECK := preload("res://shaders/chor_neck.gdshader")
 const NECK_EDGE := preload("res://shaders/chor_neck_edge.gdshader")
@@ -30,17 +29,9 @@ const HEM := Vector2(186.0, 22.0) # half axes of its hem in the water
 const BREATH := 0.03
 ## The light in their eyes: the colour of the element, full enough to be told apart on the white of the painted eye.
 const EYES := {1: Color(0.08, 0.58, 1.0), 2: Color(1.0, 0.66, 0.04), 6: Color(0.68, 0.12, 1.0)}
-const WATER_COL := Color(0.173, 0.345, 0.408)
-const FOAM := Color(0.73, 0.855, 0.886)
 const SPRAY := Color(0.667, 0.816, 0.847)
-const BUBBLE := Color(0.627, 0.804, 0.839)
 const PALE := Color(0.588, 0.769, 0.808)
-const WET := Color(0.42, 0.7, 0.8)          # the shimmer of water welling up through the floor (additive)
-const STRIKE_EDGE := 0.4                     # how long the edge of a burst glows after it strikes
-const ICE := Color(0.588, 0.808, 0.91)
 const STONE := Color(0.44, 0.41, 0.38)
-const DARK := Color(0.133, 0.078, 0.204)
-const MIST := Color(0.275, 0.188, 0.408)
 const NO_CUT := 9999.0
 
 var bv: BossView
@@ -49,17 +40,14 @@ var heads: FigureBatch
 var glows: FigureBatch
 var robes: Array = []             # the whole robe behind the necks, and before them the same without the mouths of its collars
 var necks := MeshInstance3D.new()
-var wall := MeshInstance3D.new()
 var pool := MeshInstance3D.new()
 var flood := MeshInstance3D.new()
 var neck_mat := ShaderMaterial.new()
 var neck_edge := ShaderMaterial.new()
 var pool_mat := ShaderMaterial.new()
 var flood_mat := ShaderMaterial.new()
-var wall_mat := ShaderMaterial.new()
 var look := {}
 var _seen := false
-var _wall_seen := false
 var strokes: Array = []          # MeshInstance3D: breaths, aims and bolts, used anew every frame
 var _stroke_n := 0
 
@@ -77,12 +65,11 @@ func setup(view: BossView, s: Sim) -> void:
 	for layer in ["robe", "robe_front"]:
 		robes.append(_robe(layer))
 	var noise: Texture2D = load("res://assets/fx/noise.png")
-	for m in [pool_mat, flood_mat, wall_mat]:
+	for m in [pool_mat, flood_mat]:
 		m.shader = WATER
 		m.set_shader_parameter("noise_tex", noise)
 	pool_mat.set_shader_parameter("mode", 0)
 	flood_mat.set_shader_parameter("mode", 1)
-	wall_mat.set_shader_parameter("mode", 2)
 	pool_mat.render_priority = -3
 	flood_mat.render_priority = -3
 	neck_mat.shader = NECK
@@ -101,11 +88,10 @@ func setup(view: BossView, s: Sim) -> void:
 	fm.material = flood_mat
 	flood.mesh = fm
 	necks.mesh = ArrayMesh.new()
-	wall.mesh = ArrayMesh.new()
-	for n in [pool, flood, necks, wall]:
+	for n in [pool, flood, necks]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 80, 400))
-	for n in [pool, flood, robes[0], necks, robes[1], heads, glows, wall]:
+	for n in [pool, flood, robes[0], necks, robes[1], heads, glows]:
 		add_child(n)
 	var strip := _strip_mesh()
 	for i in 28:
@@ -196,7 +182,6 @@ static func _col(a: Array) -> Color:
 func begin() -> void:
 	_seen = false
 	_stroke_n = 0
-	_wall_seen = false
 	heads.begin()
 	glows.begin()
 
@@ -206,7 +191,6 @@ func end() -> void:
 	if not _seen:
 		for n in [pool, flood, necks, robes[0], robes[1]]:
 			n.visible = false
-	wall.visible = _wall_seen
 	for i in range(_stroke_n, strokes.size()):
 		strokes[i].visible = false
 
@@ -450,31 +434,12 @@ func _at(x: float, y: float, h: float, fl: float) -> Vector3:
 func _ball(L, x: float, y: float, h: float, r: float, col: Color, fl: float, tall: float = 1.0, lick: float = 0.0, seed: float = 0.0) -> void:
 	L.up(_at(x, y, h - r * tall, fl), r * 2.0 / U.UNITS_PER_M, r * 2.0 * tall / U.UNITS_PER_M, col, 0.0, seed, lick)
 
-## The floor under a burst (shared glow of the ground, boss_bed, as with the dragon): while it warns a wet shimmer that
-## swells over its whole area, while it strikes the bright rim of its edge, so where it ends reads without a mark laid
-## before it (Boss-Design B2/B3). k: share of the warning, or what is left of the edge.
-func _wet(B: Dictionary, k: float, strike: bool, fl: float) -> void:
-	var el: int = int(B["el"])
-	var c: Color = WET if el < 0 else (bv.ramp(el)[1] as Color)
-	var p := U.to3(B["x"], B["y"], fl + 1.0)
-	var rx: float = float(B["rx"]) + 4.0
-	var ry: float = float(B["ry"]) + 4.0
-	if strike:
-		# a head's own burst stands on it already: its edge in the deeper colour of its element, dimmer
-		var e: Color = Color(c, 0.8 * k) if el < 0 else Color(bv.ramp(el)[2] as Color, 0.3 * k)
-		bv.bed.flat(p, rx * 2.24 / U.UNITS_PER_M, ry * 2.24 / U.UNITS_PER_M, 0.0, e, 2.0 if B["sq"] else 1.0)
-	else:
-		if el >= 0:
-			return                               # a head's aim, the light in its mouth and its lights on the rim warn already
-		bv.bed.flat(p, rx * 2.3 / U.UNITS_PER_M, ry * 2.3 / U.UNITS_PER_M, 0.0, Color(c, 0.12 + 0.3 * k))
-
 ## A soft light (energy), size in world units.
 func _light(x: float, y: float, h: float, size: float, col: Color, fl: float) -> void:
 	bv.orbs.up(_at(x, y, h - size * 0.5, fl), size / U.UNITS_PER_M, size / U.UNITS_PER_M, col)
 
 func _bodies(b: Dictionary, H: Dictionary, fl: float) -> void:
 	var t: float = H["clock"]
-	var A: Dictionary = H["arena"]
 	var W = bv.water
 	for B in H["fx"]:
 		var seed := float(int(float(B.get("x", 0.0)) * 7.0 + float(B.get("y", 0.0)) * 13.0 + float(B["t0"]) * 61.0) % 997)
@@ -499,115 +464,6 @@ func _bodies(b: Dictionary, H: Dictionary, fl: float) -> void:
 						_light(x, y, hz, rr * 2.4, Color((R[0] as Color) * 1.6, 0.9), fl)
 					else:
 						_ball(W, x, y, hz, rr, Color(SPRAY, 0.85), fl)
-			"bubbles":                                 # the warning of a burst: bubbles rise out of the floor, more and more
-				var a: float = t - float(B["t0"])
-				if a < 0.0:
-					continue
-				if t > float(B["ti"]):
-					var s := (t - float(B["ti"])) / STRIKE_EDGE
-					if s < 1.0:
-						_wet(B, 1.0 - s, true, fl)
-					continue
-				var pr := clampf(a / maxf(0.1, float(B["ti"]) - float(B["t0"])), 0.0, 1.0)
-				_wet(B, pr, false, fl)
-				var m := int(roundf(float(B["n"]) * (0.3 + 0.7 * pr)))
-				var rk: int = int(B["rim"])
-				var el: int = int(B["el"])
-				for j in m:
-					var per := 0.45 + 0.3 * absf(_hash(j, seed))
-					var ph := (a + absf(_hash(j, seed + 1.0)) * per) / per
-					var f := ph - floorf(ph)
-					var sd := seed + j * 7.0 + floorf(ph) * 131.0
-					var bx: float
-					var by: float
-					if rk > 0 and j % rk == 0:               # every rim-th rises on the edge: its border reads without a mark
-						if B["sq"]:
-							var e := _hash(sd, 5.0)
-							var s2 := -1.0 if absf(_hash(sd, 6.0)) < 0.5 else 1.0
-							if absf(_hash(sd, 7.0)) < 0.5:
-								bx = float(B["x"]) + e * float(B["rx"])
-								by = float(B["y"]) + s2 * float(B["ry"])
-							else:
-								bx = float(B["x"]) + s2 * float(B["rx"])
-								by = float(B["y"]) + e * float(B["ry"])
-						else:
-							var ang := (_hash(sd, 5.0) * 0.5 + 0.5) * 360.0
-							var r0 := 0.9 + 0.1 * absf(_hash(sd, 6.0))
-							bx = float(B["x"]) + U.ldx(float(B["rx"]) * r0, ang)
-							by = float(B["y"]) + U.ldy(float(B["ry"]) * r0, ang)
-					else:
-						bx = float(B["x"]) + _hash(sd, 3.0) * float(B["rx"])
-						by = float(B["y"]) + _hash(sd, 4.0) * float(B["ry"])
-						if not B["sq"] and pow((bx - float(B["x"])) / float(B["rx"]), 2.0) + pow((by - float(B["y"])) / float(B["ry"]), 2.0) > 1.0:
-							continue
-					var rr := lerpf(1.5, 4.5 + 2.0 * pr, f) * float(B["sz"]) * (1.35 if el < 0 and rk > 0 and j % rk == 0 else 1.0)
-					if el >= 0:
-						var R := bv.ramp(el)
-						_light(bx, by, f * 26.0, rr * 1.2, Color((R[1] as Color) * 1.2, 0.6 * (1.0 - f)), fl)
-					else:
-						_ball(W, bx, by, f * 22.0, rr, Color(BUBBLE, 0.8 * (1.0 - f * f)), fl)
-			"column":                                  # a geyser or the burst of a cell: jets shoot up, boil, collapse
-				var a: float = t - float(B["ti"])
-				if a < 0.0:
-					continue
-				var J: Array = B["jets"]
-				for j in J.size():
-					var P: Array = J[j]
-					var aj: float = a - float(P[4])
-					if aj < 0.0:
-						continue
-					var rise := 1.0 - pow(1.0 - clampf(aj / 0.12, 0.0, 1.0), 3.0)
-					var fall := clampf((aj - float(B["hold"])) / 0.45, 0.0, 1.0)
-					var h: float = float(P[3]) * rise * (1.0 - fall * fall)
-					if h < 3.0:
-						continue
-					var jr: float = P[2]
-					var w := 1.0 + 0.3 * fall
-					var jx: float = float(B["x"]) + float(P[0])
-					var jy: float = float(B["y"]) + float(P[1])
-					var big := jr >= 30.0
-					W.up(_at(jx, jy, 0.0, fl), jr * 2.0 * w / U.UNITS_PER_M, h / U.UNITS_PER_M, Color(WATER_COL.lightened(0.2), 0.8 - fall * 0.45), 0.0, seed + j * 13.0, 0.3)
-					for sec in 2:                            # two more bodies of water overlap up its height: one closed stream
-						W.up(_at(jx, jy, h * (0.3 + 0.3 * sec), fl), jr * (1.5 - 0.3 * sec) * w / U.UNITS_PER_M, h * 0.45 / U.UNITS_PER_M, Color(WATER_COL.lightened(0.3), 0.75 - fall * 0.45), 0.0, seed + 31.0 + sec, 0.3)
-					if j == 0:
-						W.up(_at(jx, jy, 0.0, fl), jr * 0.9 / U.UNITS_PER_M, h * 1.06 / U.UNITS_PER_M, Color(PALE, 0.45 * (1.0 - fall)), 0.0, seed + 5.0, 0.3)
-					for q in (9 if big else 4):              # foam racing up along it and opening at the top
-						var hs := absf(_hash(q, j + seed))
-						var ph := fposmod(aj * 2.3 + hs, 1.0)
-						var ang := q * 137.5 + 360.0 * hs
-						var rd := jr * (0.15 + 0.6 * ph) * (0.5 + 0.5 * absf(_hash(q + 3, j)))
-						var rr := jr * (0.3 + 0.28 * ph)
-						_ball(W, jx + U.ldx(rd, ang), jy + U.ldy(rd, ang) * 0.8, h * (0.06 + 0.96 * ph), rr, Color(FOAM, 0.6 * (1.0 - ph * ph) * (1.0 - fall)), fl, 1.7 - 0.7 * ph)
-					if h > 20.0:                             # spray breaking off the top
-						for q in (6 if big else 3):
-							var ph := fposmod(aj * 1.7 + absf(_hash(q, j + seed)), 1.0)
-							var ang := q * (60.0 if big else 120.0) + _hash(j, q) * 40.0
-							var rd := jr * (0.8 + ph)
-							var dz := h * (1.0 + 0.1 * absf(_hash(q, j))) - ph * ph * h * 0.4
-							var rr := (2.2 + 2.0 * absf(_hash(q + 7, j))) * (1.0 - ph * 0.6)
-							_ball(W, jx + U.ldx(rd, ang), jy + U.ldy(rd, ang) * 0.8, dz, rr, Color(SPRAY, 0.75 * (1.0 - fall)), fl)
-			"wall":                                    # the ring wave: a low swell at the edge, then it rolls in and breaks
-				if t < float(B["t0"]):
-					continue
-				var r: float
-				var h: float
-				var al := 1.0
-				if t < float(B["ti"]):
-					var pr := (t - float(B["t0"])) / maxf(0.1, float(B["ti"]) - float(B["t0"]))
-					r = B["r0"]
-					h = 6.0 + 18.0 * pr
-					al = 0.75
-				elif t < float(B["ti"]) + float(B["dur"]):
-					r = lerpf(B["r0"], B["r1"], (t - float(B["ti"])) / float(B["dur"]))
-					h = 46.0
-				else:
-					var p := clampf((t - float(B["ti"]) - float(B["dur"])) / 0.35, 0.0, 1.0)
-					if p >= 1.0:
-						continue
-					r = float(B["r1"]) - 12.0 * p
-					h = 46.0 * (1.0 - p)
-					al = 1.0 - p * 0.5
-				_wall(A, r, h, fl, al)
 			"thread":                                  # the pale aim of a head: a thin breath from the mouth
 				if t < float(B["t0"]) or t > float(B["te"]):
 					continue
@@ -629,31 +485,6 @@ func _bodies(b: Dictionary, H: Dictionary, fl: float) -> void:
 				var R := bv.ramp(int(B["el"]))
 				_light(k["mx"], k["my"], k["mh"], rr * 2.0, Color((R[1] as Color) * 1.25, 0.75 * out), fl)
 				_light(k["mx"], k["my"], k["mh"], rr * 0.8, Color((R[0] as Color) * 1.4, 0.85 * out), fl)
-			"beam":                                    # the breath: a core and a sheath from the mouth across the arena
-				var a: float = t - float(B["ti"])
-				if a < 0.0 or t > float(B["te"]):
-					continue
-				var k: Dictionary = H["necks"][int(B["neck"])]
-				if not k["alive"]:
-					continue
-				var kin := clampf(a / 0.06, 0.0, 1.0) * clampf((float(B["te"]) - t) / 0.15, 0.0, 1.0)
-				var R := bv.ramp(int(B["el"]))
-				var m0 := Vector3(k["mx"], k["my"], k["mh"])
-				var m1 := Vector3(B["x1"], B["y1"], 24.0)
-				# the sheath as wide as the line it strikes (70), dim, so she stays readable inside it; a thin core
-				_stroke(m0, m1, 58.0 * kin, 1.5, Color((R[1] as Color) * 1.3, 0.9 * kin), seed, fl, 14.0, 0.0)
-				_stroke(m0, m1, 9.0 * kin, 0.0, Color((R[0] as Color) * 1.1, 0.6 * kin), seed + 11.0, fl)
-			"burst":                                   # a head strikes the floor: its element bursts there
-				var a: float = t - float(B["ti"])
-				if a < 0.0:
-					continue
-				match String(B["elk"]):
-					"ice":
-						_spikes(B, a, seed, fl)
-					"lightning":
-						_bolt(B, a, seed, fl)
-					_:
-						_dark(B, a, seed, fl)
 			"shards":                                  # stone chips of the bite, thrown and tumbling
 				var a: float = t - float(B["ti"])
 				if a < 0.0:
@@ -668,133 +499,3 @@ func _bodies(b: Dictionary, H: Dictionary, fl: float) -> void:
 					var rr := 3.0 + 3.0 * absf(_hash(j, seed + 6.0))
 					bv.crystals.up(_at(float(B["x"]) + U.ldx(sp * a, ang), float(B["y"]) + U.ldy(sp * a, ang) * 0.8, hz, fl), rr * 1.4 / U.UNITS_PER_M,
 						rr * 2.2 / U.UNITS_PER_M, STONE, a * 9.0 + j, 0.0, 0.0)
-			"mist":                                    # the dark breath fills a quarter of the arena: thin first, then thick
-				if t < float(B["t0"]):
-					continue
-				var warm := t < float(B["ti"])
-				var out := clampf((float(B["te"]) - t) / 0.4, 0.0, 1.0)
-				var pr := clampf((t - float(B["t0"])) / maxf(0.1, float(B["ti"]) - float(B["t0"])), 0.0, 1.0) if warm else 1.0
-				var S: float = float(A["r"]) + 40.0
-				var layers := 3 if warm else 5
-				for j in layers:
-					var z := 4.0 + j * (6.0 if warm else 13.0)
-					var al := (0.32 + 0.16 * pr if warm else 0.55) * out * 0.55
-					for ring in 4:
-						var rd := S * (0.22 + 0.24 * ring)
-						var n := 2 + ring
-						for q in n:
-							var ang: float = float(B["ang"]) - 18.0 + 36.0 * (q + 0.5 + 0.3 * _hash(q + j, ring + seed)) / n
-							var x: float = float(A["cx"]) + U.ldx(rd, ang)
-							var y: float = float(A["cy"]) + U.ldy(rd, ang)
-							var size := S * (0.16 + 0.05 * ring) * (0.85 + 0.3 * absf(_hash(q, j + ring)))
-							_ball(W, x, y, z + size * 0.4, size, Color(MIST, al * (0.35 + 1.3 * absf(_hash(q + 11, ring + j)))), fl, 0.55, 0.6, seed + j * 7.0 + q)      # thick and thin patches
-
-func _spikes(B: Dictionary, a: float, seed: float, fl: float) -> void:
-	var gr := clampf(a / 0.09, 0.0, 1.0)
-	var sink := clampf((a - 0.55) / 0.3, 0.0, 1.0)
-	if sink >= 1.0:
-		return
-	var R := bv.ramp(1)
-	for j in 9:
-		var ang := j * 40.0 + 20.0 * _hash(j, seed)
-		var d := 0.0 if j == 0 else 26.0 + 34.0 * absf(_hash(j, seed + 1.0))
-		var hh := (72.0 if j == 0 else 30.0 + 26.0 * absf(_hash(j, seed + 2.0))) * gr * (1.0 - sink * 0.92)
-		var rr := (16.0 if j == 0 else 9.0 + 4.0 * absf(_hash(j, seed + 3.0))) * (1.0 - sink * 0.45)
-		if hh < 1.0:
-			continue
-		var lean := 0.0 if j == 0 else deg_to_rad(18.0 + 14.0 * absf(_hash(j, seed + 4.0))) * (1.0 if U.ldx(1.0, ang) >= 0.0 else -1.0)
-		bv.crystals.up(_at(float(B["x"]) + U.ldx(d, ang), float(B["y"]) + U.ldy(d, ang), 0.0, fl), rr * 2.0 / U.UNITS_PER_M, hh / U.UNITS_PER_M,
-			Color(ICE.lerp(R[0], 0.3) * 1.2, 1.0), lean, 0.0, 0.0)
-	_light(B["x"], B["y"], 6.0, 70.0 * (1.0 - sink), Color((R[1] as Color) * 1.2, 0.35 * (1.0 - a / 0.85)), fl)
-
-func _bolt(B: Dictionary, a: float, seed: float, fl: float) -> void:
-	if a > 0.42:
-		return
-	var k := 1.0 - a / 0.42
-	var R := bv.ramp(2)
-	var sd := seed + floorf(a / 0.05) * 31.0
-	var x: float = B["x"]
-	var y: float = B["y"]
-	_stroke(Vector3(x, y, 380.0), Vector3(x, y, 0.0), 5.2, 26.0, Color((R[1] as Color) * 1.2, k), sd, fl)          # from high above
-	_stroke(Vector3(x, y, 380.0), Vector3(x, y, 0.0), 16.0, 26.0, Color((R[1] as Color) * 0.8, k * 0.3), sd, fl)
-	var gr := 10.0 + 22.0 * k
-	_light(x, y, 3.0, gr * 2.2, Color((R[1] as Color) * 1.4, k * k * 0.5), fl)
-	for j in 6:                                    # the discharge runs over the floor to the edge of the struck area
-		var ang := j * 60.0 + 25.0 * _hash(j, sd)
-		var rr := 74.0 + 4.0 * absf(_hash(j, sd + 7.0))
-		_stroke(Vector3(x, y, 2.0), Vector3(x + U.ldx(rr, ang), y + U.ldy(rr, ang), 3.0), 3.2, 12.0, Color((R[1] as Color) * 1.1, k * 0.8), sd + j * 5.0, fl)
-
-func _dark(B: Dictionary, a: float, seed: float, fl: float) -> void:
-	var e := clampf(a / 0.16, 0.0, 1.0)
-	var fall := clampf((a - 0.45) / 0.4, 0.0, 1.0)
-	if fall >= 1.0:
-		return
-	var r := lerpf(14.0, 78.0, 1.0 - pow(1.0 - e, 3.0)) * (1.0 - fall * 0.8)
-	var R := bv.ramp(6)
-	if r > 2.0:                                    # a low, boiling swell of black matter
-		bv.water.up(_at(B["x"], B["y"], -r * 0.15, fl), r * 2.0 / U.UNITS_PER_M, r * 0.62 * (1.0 - fall * 0.6) / U.UNITS_PER_M, Color(DARK, 0.92), 0.0, seed, 0.6)
-		_light(B["x"], B["y"], 8.0, r * 1.4, Color((R[1] as Color) * 1.3, 0.3 * (1.0 - fall)), fl)
-	for j in 11:                                   # thorns lash out of it and fall back
-		var ang := j * 32.7 + seed + 20.0 * _hash(j, seed + 2.0)
-		var out := 0.35 + 0.6 * absf(_hash(j, seed + 4.0))
-		var hh := (38.0 + 64.0 * absf(_hash(j, seed))) * e * (1.0 - fall)
-		var rr := (3.5 + 4.0 * absf(_hash(j, seed + 6.0))) * (1.0 - fall * 0.5)
-		if hh < 2.0:
-			continue
-		var lean := (0.35 + 0.5 * out) * (1.0 if U.ldx(1.0, ang) >= 0.0 else -1.0)
-		bv.crystals.up(_at(float(B["x"]) + U.ldx(r * out, ang), float(B["y"]) + U.ldy(r * out, ang), 0.0, fl), rr * 2.0 / U.UNITS_PER_M, hh / U.UNITS_PER_M,
-			DARK.lerp(R[1], 0.35), lean, 0.0, 0.0)
-
-## The ring wave as a body (hydra_fx_wall_build): half a ring south of the diameter, the steep face towards the middle.
-const WALL_PROFILE := [[-28.0, 0.0], [-24.0, 0.55], [-14.0, 0.95], [-2.0, 1.0], [10.0, 0.6], [24.0, 0.2], [32.0, 0.0]]
-
-func _wall(A: Dictionary, r: float, h: float, fl: float, al: float) -> void:
-	var am: ArrayMesh = wall.mesh
-	am.clear_surfaces()
-	var S := 36
-	var V := PackedVector3Array()
-	var N := PackedVector3Array()
-	var T := PackedVector2Array()
-	var I := PackedInt32Array()
-	var n := WALL_PROFILE.size()
-	for k in n:
-		var pa: Array = WALL_PROFILE[maxi(0, k - 1)]
-		var pb: Array = WALL_PROFILE[mini(n - 1, k + 1)]
-		var nr: float = (float(pb[1]) - float(pa[1])) * h
-		var nh: float = -(float(pb[0]) - float(pa[0]))
-		var l := maxf(0.001, sqrt(nr * nr + nh * nh))
-		nr /= l
-		nh /= l
-		for j in S + 1:
-			var p := PI * j / S
-			var rr := maxf(0.0, r + float(WALL_PROFILE[k][0]))
-			V.append(U.to3(float(A["cx"]) + cos(p) * rr, float(A["cy"]) + sin(p) * rr, fl + 1.0 + float(WALL_PROFILE[k][1]) * h))
-			N.append(Vector3(-cos(p) * nr, nh, -sin(p) * nr).normalized())
-			T.append(Vector2(j / float(S), WALL_PROFILE[k][1]))
-	for k in n - 1:
-		for j in S:
-			var o := k * (S + 1) + j
-			I.append_array([o, o + 1, o + S + 1, o + 1, o + S + 2, o + S + 1])
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = V
-	arr[Mesh.ARRAY_NORMAL] = N
-	arr[Mesh.ARRAY_TEX_UV] = T
-	arr[Mesh.ARRAY_INDEX] = I
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	am.surface_set_material(0, wall_mat)
-	wall_mat.set_shader_parameter("deep", WATER_COL)
-	wall_mat.set_shader_parameter("strength", al)
-	wall_mat.set_shader_parameter("now", sim.time)
-	_wall_seen = true
-	# foam along its crest, and while it rolls spray thrown off the top
-	for j in 26:
-		var p := PI * (j + 0.5 + 0.4 * _hash(j, 3.0)) / 26.0
-		var rr := maxf(0.0, r - 4.0)
-		var fx: float = float(A["cx"]) + cos(p) * rr
-		var fy: float = float(A["cy"]) + sin(p) * rr
-		var sz := (9.0 + 6.0 * absf(_hash(j, 5.0))) * clampf(h / 30.0, 0.3, 1.0)
-		_ball(bv.water, fx, fy, h + 1.0, sz, Color(FOAM, 0.6 * al), fl, 0.7, 0.4, j)
-		if h > 40.0:
-			var ph := fposmod(sim.time * 1.8 + absf(_hash(j, 9.0)), 1.0)
-			_ball(bv.water, fx - cos(p) * 10.0 * ph, fy - sin(p) * 10.0 * ph, h + 6.0 + 26.0 * ph - 30.0 * ph * ph, 3.0 * (1.0 - ph * 0.5), Color(SPRAY, 0.7 * (1.0 - ph)), fl)

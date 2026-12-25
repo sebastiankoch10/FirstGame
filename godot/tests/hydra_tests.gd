@@ -13,6 +13,8 @@ func run_all(runner) -> void:
 	test_attacks()
 	test_bite()
 	test_script()
+	test_strikes()
+	test_task()
 	test_heads_and_storm()
 	test_sleepers()
 	test_necks()
@@ -187,7 +189,7 @@ func test_script() -> void:
 	var b: Dictionary = s.bosses.start_test(s, "hydra", 3)
 	var order: Array = []
 	var said: Array = []
-	for n in 60 * 70:
+	for n in 60 * 110:
 		_inside(s, b)
 		s.step({})
 		if b["state"] == "windup" and (order.is_empty() or order[-1] != b["cast_key"]):
@@ -195,10 +197,57 @@ func test_script() -> void:
 		for e in s.bosses.banner:
 			if not said.has(e["text"]):
 				said.append(e["text"])
-		if order.size() >= 8:
+		if order.size() >= 14:
 			break
-	T.check("hydra: phase 1 runs its written order", order == ["row", "bite", "geyser", "cross", "wave", "checker", "mist", "flood"], str(order))
+	T.check("hydra: phase 1 runs its written order, plain blows between the great attacks, its task in the middle", order == ["strike", "row", "strike", "bite", "geyser", "strike", "cross", "task",
+		"strike", "wave", "checker", "strike", "mist", "flood"], str(order))
 	T.check("hydra: its names show", said.has("DER CHOR") and said.has("Phase 1 - Drei Stimmen") and said.has("Kreuzatem"), str(said))
+
+## Its plain blows: a head snaps down on her place, another spits across the floor; each strikes once and both can be left.
+func test_strikes() -> void:
+	for key in ["jab", "spit"]:
+		var s := _sim()
+		var b := _hydra(s)
+		T.check("Chor: the blow %s begins, without a name over it" % key, (b["def"] as BossDef).step_extra(s, b, {"a": "strike", "k": key}) and b["state"] == "windup" and b["cast"] == "" and T.near(b["warning"], 0.8, 0.1))
+		var h: Dictionary = s.hazards.list[0]
+		T.check("Chor: it is aimed at her", Hazards.contains(h, s.hero.x, s.hero.y - Hazards.FEET), str(h["kind"]))
+		var hits := _run(s, b, 1.6)
+		T.check("Chor: %s strikes her once where she stood" % key, hits.size() == 1 and hits[0]["src"] in ["Kopfstoss", "Wasserstrahl"], str(hits.size()))
+		var s2 := _sim()
+		var b2 := _hydra(s2)
+		(b2["def"] as BossDef).step_extra(s2, b2, {"a": "strike", "k": key})
+		s2.hero.x += 110.0
+		T.check("Chor: who steps aside is missed by %s" % key, _run(s2, b2, 1.6).is_empty())
+
+## Grosser Atem: close to the robe she is thrown short of the wall of water, far out into it; in the last phase they draw
+## her in again.
+func test_task() -> void:
+	var lost := {}
+	for far: float in [40.0, 250.0]:
+		var s := _sim()
+		var b := _hydra(s)
+		var A: Dictionary = b["hyd"]["arena"]
+		s.hero.x = A["cx"]
+		s.hero.y = float(A["cy"]) + far
+		(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "breath"})
+		T.check("Chor: his task shows its name", b["cast"] == "Grosser Atem" and T.near(b["warning"], 3.18, 0.02), "%s %f" % [b["cast"], b["warning"]])
+		var y0 := s.hero.y
+		lost[far] = _run(s, b, 4.2).filter(func(e): return e["src"] == "Grosser Atem").size()
+		if far < 100.0:
+			T.check("Chor: his breath throws her out over the floor", s.hero.y > y0 + 100.0, "%f -> %f" % [y0, s.hero.y])
+	T.check("Chor: close to the robe she lands before the wall, far out in it", lost[40.0] == 0 and lost[250.0] == 1, str(lost))
+	for stay: bool in [true, false]:
+		var s := _sim()
+		var b := _hydra(s)
+		b["phase"] = 3
+		var A: Dictionary = b["hyd"]["arena"]
+		s.hero.x = A["cx"]
+		s.hero.y = float(A["cy"]) + 40.0
+		(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "breath"})
+		var bad := _run(s, b, 4.0).size()                    # until the wall of water at the rim has fallen
+		s.hero.y = float(A["cy"]) + (90.0 if stay else float(A["r"]) - 12.0)
+		var after := _run(s, b, 2.6).filter(func(e): return e["src"] == "Grosser Atem").size()
+		T.check("Chor: in the last phase he draws her in again: %s" % ("near him into his mouths" if stay else "far out she is safe"), bad == 0 and after == (1 if stay else 0), "%d %d" % [bad, after])
 
 func test_heads_and_storm() -> void:
 	var s := _sim()

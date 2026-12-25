@@ -1,8 +1,6 @@
-// The water of the hydra (hydra_fx_surfaces, hydra_fx_pool_build, hydra_fx_flood_build, hydra_fx_wall_build and
-// hydra_pool_draw of the GameMaker version), lit with the world. mode 0: its pool, deep water in an ellipse round the
+// The water of the hydra (hydra_fx_surfaces, hydra_fx_pool_build, hydra_fx_flood_build and hydra_pool_draw of the GameMaker version), lit with the world. mode 0: its pool, deep water in an ellipse round the
 // boss point that ends at the diameter of the arena, foam on its rim and round the robe of the Chor. mode 1: the
-// flood, the floor of the hall under water except the half circle of the arena, foam along its edge. mode 2: the ring
-// wave, a swell with its crest in foam (UV.y: share of its height).
+// flood, the floor of the hall under water except the half circle of the arena, foam along its edge.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
@@ -29,16 +27,14 @@ void fragment() {
 	float n2 = texture(noise_tex, p * 0.53 - vec2(now * 0.05, -now * 0.04)).g;
 	float u = 1.0;                       // distance to its rim (metres)
 	float ring = 0.0;
-	if (mode < 2) {
-		// where the robe stands in the water: foam along its hem and rings running out
-		float d = (length((p - hem.xy) / hem.zw) - 1.0) * hem.w;
-		for (int i = 0; i < 2; i++) {
-			float ph = fract((now + float(i) * 1.3) / 2.6);
-			float r = d - 0.9 * ph;
-			ring += exp(-r * r * 500.0) * 0.5 * (1.0 - ph) * hem_k;
-		}
-		ring += exp(-d * d * 90.0) * (0.35 + 0.5 * n2) * hem_k;
+	// where the robe stands in the water: foam along its hem and rings running out
+	float h = (length((p - hem.xy) / hem.zw) - 1.0) * hem.w;
+	for (int i = 0; i < 2; i++) {
+		float ph = fract((now + float(i) * 1.3) / 2.6);
+		float r = h - 0.9 * ph;
+		ring += exp(-r * r * 500.0) * 0.5 * (1.0 - ph) * hem_k;
 	}
+	ring += exp(-h * h * 90.0) * (0.35 + 0.5 * n2) * hem_k;
 	if (mode == 0) {
 		vec2 q = (p - pool_c) / pool_r;
 		float e = length(q);
@@ -46,7 +42,7 @@ void fragment() {
 			discard;
 		}
 		u = min((1.0 - e) * pool_r.y, arena.y - p.y);
-	} else if (mode == 1) {
+	} else {
 		vec2 d = p - arena.xy;
 		if (p.y >= arena.y) {
 			float dist = length(d);
@@ -57,20 +53,13 @@ void fragment() {
 		} else {
 			u = sqrt(pow(max(0.0, abs(d.x) - arena.z), 2.0) + pow(arena.y - p.y, 2.0));
 		}
-	} else {
-		u = (1.0 - UV.y) * 0.9;
 	}
 	float edge = smoothstep(0.32, 0.0, u - (n - 0.5) * 0.22);
 	float fleck = smoothstep(0.7, 0.86, n2) * 0.18;
-	float f = clamp(edge * (0.55 + 0.6 * n2) + fleck * (mode == 2 ? 1.0 : 0.4) + ring, 0.0, 1.0);
+	float f = clamp(edge * (0.55 + 0.6 * n2) + fleck * 0.4 + ring, 0.0, 1.0);
 	vec3 body = deep.rgb * (0.85 + 0.3 * n);
-	if (mode == 2) {
-		// the swell is lit through from the crest down, so its face is never a flat dark band
-		body = mix(body, mix(deep.rgb, foam.rgb, 0.4), smoothstep(0.1, 0.95, UV.y) * (0.7 + 0.3 * n2));
-		EMISSION = body * 0.22;
-	}
 	ALBEDO = mix(body, foam.rgb, f);
 	ROUGHNESS = mix(0.12, 0.7, f);
 	SPECULAR = 0.6;
-	ALPHA = strength * mix(mode == 2 ? 0.88 : 0.74, 1.0, f);
+	ALPHA = strength * mix(0.74, 1.0, f);
 }

@@ -65,6 +65,13 @@ const TABLE := {
 	"geyser": ["Geysir", 2.0, 0.45, 42.0, 150.0], "cross": ["Kreuzatem", 1.7, 0.8, 36.0, 70.0],
 	"checker": ["Schachbrett der Tiefe", 1.7, 0.3, 38.0, 120.0], "bite": ["Schwerer Biss", 1.45, 0.12, 64.0, 46.0],
 	"mist": ["Nebel der Dunkelheit", 1.3, 1.6, 14.0, 45.0], "flood": ["Steigende Flut", 1.4, 4.1, 14.0, 120.0]}
+const MATTER := {"ice": "ice", "lightning": "storm", "dark": "night"}      # what the breath of a head is made of (BossMatter)
+## Its plain strikes and its task (Boss-Design E6; user 25.12.2026). The damage of the strikes is that of the volleys of
+## the court bosses, that of the task that of their slams.
+const STRIKE_DMG := 20.0
+const JAB := {"warn": 0.8, "r": 62.0}
+const SPIT := {"warn": 0.85, "wide": 52.0, "long": 760.0}
+const BREATH := {"warn": 3.0, "throw": 0.5, "brim": 0.21, "gape": 2.5, "maw": 0.36, "dmg": 42.0}
 
 func _init() -> void:
 	id = "hydra"
@@ -78,6 +85,7 @@ func _init() -> void:
 	enrage_name = "Ertrinkender Saal"
 	enrage_at = 150.0                      # DULT_ENRAGE, from its shrinking arena in the last phase on
 	cut_in_windup = true
+	mats = ["water", "ice", "storm", "night"]
 	abilities = []
 	for k in ["row", "wave", "geyser", "cross", "checker", "bite", "mist", "flood"]:
 		abilities.append([k, TABLE[k][0]])
@@ -450,6 +458,89 @@ func enrage(sim, b: Dictionary) -> bool:
 	sim.emit({"t": "boss_enrage", "hid": b["hid"], "x": b["x"], "y": b["y"]})
 	return true
 
+func rest(b: Dictionary) -> float:
+	return 0.4 if b["cast_key"] == "strike" else super.rest(b)
+
+# ---------------------------------------------------------------- strikes and the task
+
+func _strike(sim, b: Dictionary, key: String) -> bool:
+	var H: Dictionary = b["hyd"]
+	if waits(sim, b) or _alive(H).is_empty() or sim.hero.hp <= 0.0:
+		return false
+	var t: float = H["clock"]
+	var hero: Hero = sim.hero
+	var ni := _pick_free(H, hero.x, hero.y, [int(b.get("struck", -1))] if _alive(H).size() > 1 else [])      # never the same head twice
+	b["struck"] = ni
+	var k: Dictionary = H["necks"][ni]
+	var d := BossDef.dmg(b, STRIKE_DMG)
+	var dir := U.pdir(k["rx"], k["ry"], hero.x, hero.y)
+	if key == "jab":                               # Kopfstoss: it snaps down on her place
+		var w: float = JAB["warn"]
+		var dist := minf(REACH - 40.0, U.pdist(k["rx"], k["ry"], hero.x, hero.y))
+		var tx: float = float(k["rx"]) + U.ldx(dist, dir)
+		var ty: float = float(k["ry"]) + U.ldy(dist, dir)
+		k["act"] = _act([_key(t, float(k["rx"]) + (tx - float(k["rx"])) * 0.35, float(k["ry"]) + (ty - float(k["ry"])) * 0.35 - 20.0, 215.0, [tx, ty], true, 8.0),
+			_key(t + w - 0.15, tx, ty, 26.0, [tx + U.ldx(40.0, dir), ty + U.ldy(40.0, dir)], true, 26.0), _key_rest(t + w + 0.25, 6.0)], t + w + 0.7)
+		sim.hazards.circle(b["hid"], "hydra_jab", tx, ty - Hazards.FEET, JAB["r"], w, 0.2, d, "Kopfstoss", {"mat": MATTER[k["elk"]], "hit_once": true, "neck": ni})
+		_ev(H, t + w, "sfx", {"s": "bite"})
+		return strike_now(sim, b, "jab", w, 0.2)
+	var w: float = SPIT["warn"]                    # Wasserstrahl: it holds still and spits across the floor
+	var mx: float = float(k["rx"]) + U.ldx(66.0, dir)
+	var my: float = float(k["ry"]) + U.ldy(66.0, dir)
+	var ex: float = mx + U.ldx(SPIT["long"], dir)
+	var ey: float = my + U.ldy(SPIT["long"], dir)
+	k["act"] = _act([_key(t, mx, my, 150.0, [ex, ey], true, 9.0), _key(t + w, mx, my, 128.0, [ex, ey], true, 9.0), _key_rest(t + w + 0.45, 6.0)], t + w + 0.9)
+	sim.hazards.line(b["hid"], "hydra_spit", mx, my - Hazards.FEET, ex, ey - Hazards.FEET, SPIT["wide"], w, 0.4, d, "Wasserstrahl", {"hit_once": true, "neck": ni})
+	_ev(H, t + w, "sfx", {"s": "geyser"})
+	return strike_now(sim, b, "spit", w, 0.4)
+
+## Grosser Atem: all heads draw breath while the water rises to a wall along the edge; then they blow, and she is thrown
+## away from the robe. Whoever stands close to the robe lands before the wall, whoever stands far out lands in it. In the
+## last phase they draw it in again: then she must be far out, or she is drawn into their mouths.
+func _breath_task(sim, b: Dictionary) -> bool:
+	var H: Dictionary = b["hyd"]
+	if waits(sim, b) or _alive(H).is_empty() or sim.hero.hp <= 0.0:
+		return false
+	var A: Dictionary = H["arena"]
+	var t: float = H["clock"]
+	var R: float = A["r"]
+	var w: float = BREATH["warn"]
+	var far: float = R * float(BREATH["throw"])
+	var wide: float = R * float(BREATH["brim"])
+	var hid: int = b["hid"]
+	var x: float = A["cx"]
+	var y: float = float(A["cy"]) - 24.0                # just before the hem: whoever stands there is thrown to the south
+	var called := "Grosser Atem"
+	sim.hazards.push(hid, "hydra_exhale", x, y, 0.0, far, w, 0.0, called, {"stand": Vector2(20.0, maxf(30.0, R - wide - far - 26.0))})
+	sim.hazards.ring(hid, "hydra_brim", x, float(A["cy"]) - Hazards.FEET, R + 40.0, R - wide, w + 0.18, 0.7, BossDef.dmg(b, BREATH["dmg"]), called,
+		{"hit_once": true, "gap_a": 90.0, "gap_w": 180.0, "lead": w})
+	var last := w + 0.18
+	var twice := int(b["phase"]) >= 3
+	if twice:
+		last = w + float(BREATH["gape"])
+		var maw: float = R * float(BREATH["maw"])
+		sim.hazards.push(hid, "hydra_inhale", x, y, 0.0, -far, last, 0.0, called, {"stand": Vector2(maw + far + 24.0, R + 20.0), "lead": BREATH["gape"]})
+		sim.hazards.circle(hid, "hydra_maw", x, y, maw, last + 0.2, 0.4, BossDef.dmg(b, BREATH["dmg"]), called, {"hit_once": true, "lead": BREATH["gape"]})
+		last += 0.2
+	for j in _alive(H):
+		var r: Array = REST[j]
+		var south := [float(H["bx"]) + r[0] * 1.2, float(A["cy"]) + R]
+		var keys: Array = [_key(t, float(H["bx"]) + r[0] * 0.75, float(H["by"]) + r[1] - 70.0, 235.0, south, true, 5.0),
+			_key(t + w - 0.12, float(H["bx"]) + r[0] * 1.05, float(H["by"]) + r[1] + 50.0, 120.0, south, true, 20.0)]
+		if twice:
+			keys.append(_key(t + w + 0.9, float(H["bx"]) + r[0] * 0.8, float(H["by"]) + r[1] + 20.0, 150.0, south, true, 6.0))
+			keys.append(_key(t + last - 0.1, float(H["bx"]) + r[0] * 0.55, float(H["by"]) + r[1] + 60.0, 70.0, south, false, 18.0))
+		keys.append(_key_rest(t + last + 0.6, 5.0))
+		H["necks"][j]["act"] = _act(keys, t + last + 1.2)
+	_ev(H, t + 0.2, "sfx", {"s": "charge"})
+	_ev(H, t + 0.6, "sfx", {"s": "swell"})
+	_ev(H, t + w, "sfx", {"s": "roar"})
+	_ev(H, t + w + 0.18, "sfx", {"s": "wave"})
+	if twice:
+		_ev(H, t + w + 0.9, "sfx", {"s": "charge"})
+		_ev(H, t + last, "sfx", {"s": "bite"})
+	return task_now(sim, b, last, 0.7, called)
+
 ## Heads that are awake after this step (step "heads"): the others fall silent, sleepers wake once those have sunk.
 func _heads(sim, b: Dictionary, keep: Array) -> void:
 	var H: Dictionary = b["hyd"]
@@ -479,6 +570,10 @@ static func _wake(k: Dictionary, at: float) -> void:
 
 func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
 	match String(s["a"]):
+		"strike":
+			return _strike(sim, b, s["k"])
+		"task":
+			return _breath_task(sim, b)
 		"heads":
 			_heads(sim, b, s["keep"])
 			if s.has("say"):
@@ -522,13 +617,18 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "say", "text": "Phase 2 - Brodelnde Tiefe", "phase": true},
 				{"a": "attack", "k": "flood", "cut": 2.8, "say": "Flutreihe"},
 				{"a": "attack", "k": "row"},
+				{"a": "strike", "k": "spit"},
 				{"a": "attack", "k": "bite", "say": "Schwerer Biss"},
-				{"a": "rest", "t": 1.0},
+				{"a": "rest", "t": 1.2},
+				{"a": "strike", "k": "jab"},
 				{"a": "attack", "k": "wave", "cut": 1.0, "say": "Kreuzwelle"},
 				{"a": "attack", "k": "cross"},
-				{"a": "rest", "t": 1.0},
+				{"a": "task", "k": "breath"},
+				{"a": "rest", "t": 1.2},
+				{"a": "strike", "k": "spit"},
 				{"a": "attack", "k": "checker", "cut": 3.0, "say": "Nebelbrett"},
 				{"a": "attack", "k": "mist"},
+				{"a": "strike", "k": "jab"},
 				{"a": "attack", "k": "geyser", "cut": 1.4, "say": "Geysirbiss"},
 				{"a": "attack", "k": "bite"},
 				{"a": "rest", "t": 1.2}]}
@@ -546,27 +646,41 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 				{"a": "heads", "keep": [0, 1, 2, 3, 4], "t": 2.4, "say": "Alle erwachen"},
 				{"a": "say", "text": "Phase 3 - Chor der Tiefe", "phase": true},
 				{"a": "shrink", "to": 240.0, "dur": enrage_at},
+				{"a": "strike", "k": "jab"},
 				{"a": "attack", "k": "geyser", "cut": 1.0, "say": "Tiefenreihe"},
 				{"a": "attack", "k": "row"},
+				{"a": "rest", "t": 0.8},
+				{"a": "task", "k": "breath"},
+				{"a": "strike", "k": "spit"},
 				{"a": "attack", "k": "wave", "cut": 1.2, "say": "Brandung"},
 				{"a": "attack", "k": "bite"},
-				{"a": "rest", "t": 0.8},
+				{"a": "rest", "t": 1.0},
+				{"a": "strike", "k": "jab"},
 				{"a": "attack", "k": "flood", "cut": 1.4, "say": "Steigendes Brett"},
 				{"a": "attack", "k": "checker"},
 				{"a": "attack", "k": "mist", "cut": 1.2, "say": "Nebelgeysir"},
 				{"a": "attack", "k": "geyser"},
+				{"a": "strike", "k": "spit"},
 				{"a": "attack", "k": "flood", "cut": 1.6, "say": "Flutkreuz"},
 				{"a": "attack", "k": "cross"},
 				{"a": "rest", "t": 0.8}]}
 	return {"loop": 1, "steps": [
 		{"a": "say", "text": "Phase 1 - Drei Stimmen", "phase": true},
+		{"a": "strike", "k": "jab"},
 		{"a": "attack", "k": "row", "say": "Kopfreihe"},
+		{"a": "strike", "k": "spit"},
 		{"a": "attack", "k": "bite", "say": "Schwerer Biss"},
+		{"a": "rest", "t": 1.2},
 		{"a": "attack", "k": "geyser", "say": "Geysir"},
+		{"a": "strike", "k": "jab"},
 		{"a": "attack", "k": "cross", "say": "Kreuzatem"},
 		{"a": "rest", "t": 1.0},
+		{"a": "task", "k": "breath"},
+		{"a": "strike", "k": "spit"},
 		{"a": "attack", "k": "wave", "say": "Ringwelle"},
 		{"a": "attack", "k": "checker", "say": "Schachbrett der Tiefe"},
+		{"a": "rest", "t": 1.0},
+		{"a": "strike", "k": "jab"},
 		{"a": "attack", "k": "mist", "say": "Nebel der Dunkelheit"},
 		{"a": "attack", "k": "flood", "say": "Steigende Flut"},
 		{"a": "rest", "t": 1.2}]}
@@ -731,7 +845,6 @@ func _wave(sim, b: Dictionary) -> float:
 	_ev(H, t + w, "sfx", {"s": "wave"})
 	sim.hazards.ring(b["hid"], "hydra_wave", A["cx"], A["cy"], R + 30.0, R - 25.0, w, act_t, BossDef.dmg(b, TABLE["wave"][3]), "Ringwelle",
 		{"grow_from": R + 30.0, "grow_to": 170.0, "band": 55.0, "hit_once": true, "gap_a": 90.0, "gap_w": 180.0})
-	_fx(H, {"k": "wall", "t0": t + 1.0, "ti": t + w, "dur": act_t, "r0": R + 3.0, "r1": 143.0, "te": t + w + act_t + 0.4})
 	_ev(H, t + w + act_t, "wave_break")
 	return 3.9
 
@@ -751,19 +864,8 @@ func _geyser(sim, b: Dictionary, o: Dictionary) -> float:
 		var a := U.pdir(A["cx"], A["cy"], hero.x, hero.y)
 		var d := minf(U.pdist(A["cx"], A["cy"], hero.x, hero.y), maxf(0.0, float(A["r"]) - R * 0.4))
 		M = Vector2(float(A["cx"]) + U.ldx(d, a), maxf(float(A["cy"]) + R * 0.25, float(A["cy"]) + U.ldy(d, a)))
-	var s := R / 150.0
 	H["necks"][ni]["act"] = _act([_key(t, M.x, M.y - 70.0, 250.0, [M.x, M.y + 80.0], true, 5.0), _key_rest(t + w - 0.1, 8.0)], t + w + 0.8)
 	sim.hazards.circle(b["hid"], "hydra_geyser", M.x, M.y, R, w, 0.45, BossDef.dmg(b, TABLE["geyser"][3]), "Geysir")
-	_fx(H, {"k": "bubbles", "x": M.x, "y": M.y, "rx": R - 4.0, "ry": R - 4.0, "sq": false, "n": int(roundf(110.0 * s * s)), "sz": 1.5,
-		"rim": 2, "el": -1, "t0": t + 0.25, "ti": t + w, "te": t + w})
-	var J: Array = [[0.0, 0.0, 48.0 * s, 340.0 * (0.55 + 0.45 * s), 0.0]]
-	for j in 6:
-		var a := j * 60.0 + 15.0 + 12.0 * _hash(j, 41)
-		J.append([U.ldx(72.0 * s, a), U.ldy(72.0 * s, a), (26.0 + 6.0 * absf(_hash(j, 43))) * s, (210.0 + 60.0 * absf(_hash(j, 47))) * (0.55 + 0.45 * s), 0.04 + 0.06 * absf(_hash(j, 53))])
-	for j in 7:
-		var a := j * 51.4 + 40.0 + 10.0 * _hash(j, 59)
-		J.append([U.ldx(120.0 * s, a), U.ldy(120.0 * s, a), (18.0 + 6.0 * absf(_hash(j, 61))) * s, (120.0 + 70.0 * absf(_hash(j, 67))) * (0.55 + 0.45 * s), 0.1 + 0.1 * absf(_hash(j, 71))])
-	_fx(H, {"k": "column", "x": M.x, "y": M.y, "jets": J, "ti": t + w, "hold": 0.55, "t0": t + w, "te": t + w + 1.3})
 	_ev(H, t, "sfx", {"s": "roar"})
 	_ev(H, t + 0.25, "sfx", {"s": "bubble"})
 	_ev(H, t + w, "geyser", {"x": M.x, "y": M.y, "r": R})
@@ -802,10 +904,9 @@ func _cross(sim, b: Dictionary) -> float:
 		var from := t if ti == ta else ta + 0.8
 		var h := 168.0 if p == P[0] else 80.0      # the one straight in front looks over the robe, under the life bar
 		keys[ni].append_array([_key(from, p[1], p[2], h, [p[3], p[4]], false, 7.0), _key(ti - 0.6, p[1], p[2], h, [p[3], p[4]], true, 9.0), _key_rest(ti + 0.8, 5.0)])
-		sim.hazards.line(b["hid"], "hydra_beam", p[1], p[2], p[3], p[4], 70.0, ti - t, 0.8, dmg_c, "Kreuzatem", {"hit_once": true})
+		sim.hazards.line(b["hid"], "hydra_beam", p[1], p[2], p[3], p[4], 70.0, ti - t, 0.8, dmg_c, "Kreuzatem", {"hit_once": true, "mat": MATTER[k["elk"]], "neck": ni, "lead": 1.25})
 		_fx(H, {"k": "thread", "neck": ni, "x": p[3], "y": p[4], "h": 24.0, "t0": ti - 1.25, "ti": ti, "te": ti + 0.06, "el": k["el"]})
 		_fx(H, {"k": "orb", "neck": ni, "t0": ti - 1.0, "ti": ti, "te": ti + 0.8, "el": k["el"]})
-		_fx(H, {"k": "beam", "neck": ni, "x1": p[3], "y1": p[4], "t0": ti, "ti": ti, "te": ti + 0.8, "el": k["el"]})
 		_ev(H, ti - 1.2, "sfx", {"s": "charge"})
 		_ev(H, ti, "beam_end", {"x": p[3], "y": p[4], "el": k["el"]})
 	for i in keys.size():
@@ -848,31 +949,15 @@ func _checker(sim, b: Dictionary) -> float:
 	_ev(H, t2, "sfx", {"s": "burst"})
 	return t2 - t + 1.0
 
-const CELL_JETS := [[0.0, 0.0, 24.0, 150.0, 0.0], [-31.0, -30.0, 19.0, 118.0, 0.05], [31.0, -30.0, 18.0, 104.0, 0.08],
-	[-31.0, 30.0, 20.0, 128.0, 0.03], [31.0, 30.0, 17.0, 110.0, 0.06]]
-
 func _checker_set(sim, b: Dictionary, C: Array, t0: float, ti: float, cw: float, ch: float) -> void:
 	var H: Dictionary = b["hyd"]
-	var A: Dictionary = H["arena"]
 	var t: float = H["clock"]
 	var dmg_c := BossDef.dmg(b, TABLE["checker"][3])
 	var hw := cw * 0.5
-	var hh := ch * 0.5
-	var s := cw / 120.0
 	for c in C:
 		var xx: float = c[0]
 		var yy: float = c[1]
-		sim.hazards.line(b["hid"], "hydra_cell", xx - hw, yy, xx + hw, yy, ch, ti - t, 0.3, dmg_c, "Schachbrett der Tiefe", {"hit_once": true})
-		_fx(H, {"k": "bubbles", "x": xx, "y": yy, "rx": hw - 13.0, "ry": hh - 13.0, "sq": true, "n": 34, "sz": 1.4, "rim": 0, "el": -1,
-			"t0": t0, "ti": ti, "te": ti})
-		var J: Array = []
-		for P in CELL_JETS:
-			var jx: float = xx + P[0] * s
-			var jy: float = yy + P[1] * s
-			if jy >= float(A["cy"]) - 16.0 and U.pdist(A["cx"], A["cy"], jx, jy) <= float(A["r"]) - 10.0:
-				J.append([P[0] * s, P[1] * s, P[2] * s, P[3], P[4]])
-		if not J.is_empty():
-			_fx(H, {"k": "column", "x": xx, "y": yy, "jets": J, "ti": ti, "hold": 0.3, "t0": ti, "te": ti + 0.95})
+		sim.hazards.line(b["hid"], "hydra_cell", xx - hw, yy, xx + hw, yy, ch, ti - t, 0.3, dmg_c, "Schachbrett der Tiefe", {"hit_once": true, "lead": ti - t0})
 		_ev(H, ti, "splash", {"x": xx, "y": yy, "n": 5, "v": 190.0, "r": 6.0})
 	var M := mid(H)
 	_ev(H, ti, "light", {"x": M.x, "y": M.y, "r": 300.0})
@@ -938,8 +1023,7 @@ func _mist(sim, b: Dictionary) -> float:
 		for j in 2:
 			var q: float = mids[waves[w][j]]
 			sim.hazards.cone(b["hid"], "hydra_mist", A["cx"], A["cy"], R + 40.0, q, 45.0, tw + 1.3 - t, 1.6, dmg_m, "Nebel der Dunkelheit",
-				{"interval": 0.6})
-			_fx(H, {"k": "mist", "ang": q, "t0": tw, "ti": tw + 1.3, "te": tw + 2.9 + 0.4})
+				{"interval": 0.6, "lead": 1.3})
 		_ev(H, tw, "sfx", {"s": "mist"})
 	keys.append(_key_rest(t + 0.4 + 2.0 * 2.6 + 2.9, 5.0))
 	H["necks"][ni]["act"] = _act(keys, t + 0.4 + 2.0 * 2.6 + 3.5)
@@ -989,11 +1073,9 @@ func _event(sim, b: Dictionary, e: Dictionary) -> void:
 			k["act"] = _act([_key(t, float(k["rx"]) + (tx - float(k["rx"])) * 0.28, float(k["ry"]) + (ty - float(k["ry"])) * 0.28 - 20.0, 200.0, [tx, ty], false, 7.0),
 				_key(ts - 0.17, tx, ty, 26.0, [tx + U.ldx(40.0, dir), ty + U.ldy(40.0, dir)], true, 24.0), _key_rest(ts + 0.32, 6.0)], ts + 0.8)
 			sim.hazards.circle(b["hid"], "hydra_row", tx, ty - 10.0, TABLE["row"][4], ts - t, 0.22, BossDef.dmg(b, TABLE["row"][3]), "Kopfreihe",
-				{"el": k["el"]})
+				{"el": k["el"], "mat": MATTER[k["elk"]], "neck": e["n"]})
 			_fx(H, {"k": "thread", "neck": e["n"], "x": tx, "y": ty - 10.0, "h": 0.0, "t0": t + 0.15, "ti": ts - 0.17, "te": ts, "el": k["el"]})
 			_fx(H, {"k": "orb", "neck": e["n"], "t0": t, "ti": ts - 0.2, "te": ts - 0.1, "el": k["el"]})
-			_fx(H, {"k": "bubbles", "x": tx, "y": ty - 10.0, "rx": 78.0, "ry": 78.0, "sq": false, "n": 48, "sz": 1.7, "rim": 2, "el": k["el"],
-				"t0": t + 0.3, "ti": ts, "te": ts})
 			sim.emit({"t": "boss_sfx", "hid": b["hid"], "key": "hydra_rise", "x": tx, "y": ty})
 			_ev(H, ts, "row_hit", {"n": e["n"], "x": tx, "y": ty})
 		"row_hit":                                 # the head strikes: its element bursts from the floor
@@ -1001,7 +1083,6 @@ func _event(sim, b: Dictionary, e: Dictionary) -> void:
 			var px: float = e["x"]
 			var py: float = float(e["y"]) - 10.0
 			_splash(H, px, py, 10, 170.0, 6.0)
-			_fx(H, {"k": "burst", "x": px, "y": py, "el": k["el"], "elk": k["elk"], "t0": t, "ti": t, "te": t + 1.1})
 			sim.emit({"t": "boss_strike", "hid": b["hid"], "key": "hydra_row", "el": k["el"], "elk": k["elk"], "x": px, "y": py})
 		"wave_break":                              # the wave breaks before the middle
 			var A: Dictionary = H["arena"]
