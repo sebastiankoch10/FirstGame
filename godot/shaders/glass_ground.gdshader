@@ -27,6 +27,7 @@ uniform sampler2D void_map : hint_default_black, filter_linear, repeat_disable;
 uniform float void_on = 0.0;
 uniform vec4 void_rect;            // what the map of the holes covers in metres: west, south, east, north
 uniform vec4 swim = vec4(0.0);     // what swims under the glass: x, z of the world, its depth in metres, strength (0: nothing)
+uniform float swim_rim = 1.0;     // how much of the ember shows along its outline (a pass under her: little, so it is no warning)
 uniform vec4 swim_dir = vec4(0.0, 1.0, 7.0, 2.4);   // the way it looks (x, z), half its length and half its width in metres
 const vec3 EMBER = vec3(1.0, 0.30, 0.030);
 const vec3 GOLD = vec3(1.0, 0.56, 0.12);
@@ -85,6 +86,9 @@ void fragment() {
 	float breath = 0.68 + 0.32 * sin(TIME * 0.55 + deep.b * 11.0 + p.x * 0.08);
 	float melt = smoothstep(0.62, 1.0, heat);               // where the glass itself runs
 	float e = (awake * 0.75 + heat * 1.3) * breath * (1.0 - 0.5 * smooth_k * (1.0 - melt));
+	// the answer of the glass: the front of an impact and her steps wake the cracks for a moment
+	float stir = push_ring(p + slip * 0.28) * 1.5 + step_ring(p + slip * 0.28) * 0.8;
+	e += stir * (0.55 + 0.45 * (1.0 - smooth_k));
 	float line = smoothstep(0.30, 0.85, c1.r);              // thin and clear, a soft light round it
 	float cracks = (line * 0.95 + c1.g * 0.13) * e;
 	cracks += (smoothstep(0.35, 0.9, c2.r) * 0.28 + c2.g * 0.07) * (awake * 0.5 + 0.05 + heat * 0.8) * breath;
@@ -114,18 +118,19 @@ void fragment() {
 		swimmer = exp(-(t * t + s * s * 0.45) * 0.95) * (1.0 - body) * swim.w;
 		ribs = pow(0.5 + 0.5 * sin(t * 11.0), 8.0) * in_body * clamp(1.0 - as / max(w, 0.05), 0.0, 1.0) * smoothstep(-0.9, -0.2, t) * swim.w;
 	}
-	vec3 glow = EMBER * (cracks + pools * 0.55);
+	vec3 glow = EMBER * (cracks + pools * 0.55 + stir * (0.05 + 0.10 * c1.g + 0.12 * deep.r));
 	glow += GOLD * line * line * (e * 0.7 + melt * 1.4);          // the hottest lines turn yellow
-	glow += EMBER * swimmer * (0.07 + 1.5 * line + 0.45 * c1.g + 0.35 * c2.g) + GOLD * line * swimmer * 0.5;
-	glow += COLD * (deep.g * 0.55 + deep2.g * 0.35) * (1.0 - melt) * (0.4 + 0.9 * smooth_k);
+	glow += EMBER * swimmer * swim_rim * (0.07 + 1.5 * line + 0.45 * c1.g + 0.35 * c2.g) + GOLD * line * swimmer * 0.5;
+	glow += mix(COLD, vec3(0.045, 0.009, 0.010), world_age.y * 0.9) * (deep.g * 0.55 + deep2.g * 0.35) * (1.0 - melt) * (0.4 + 0.9 * smooth_k);
 	glow *= 1.0 - 0.94 * body * min(1.0, swim.w * 2.4);
-	glow += (EMBER * 0.85 + GOLD * 0.30) * rim * (0.55 + 0.45 * deep.b) + EMBER * ribs * 0.30;
+	glow += (EMBER * 0.85 + GOLD * 0.30) * rim * swim_rim * (0.55 + 0.45 * deep.b) + EMBER * ribs * swim_rim * 0.30;
 	glow += EMBER * seam * (heat * 0.30 + swimmer * 0.4);
 	// her own light under the glass: she stands out from the black ground
 	vec2 to_her = p + slip * 0.5 - glass_at.xy;
 	float near = exp(-dot(to_her, to_her) / max(0.01, glass_at.z * glass_at.z)) * glass_at.w;
 	glow += vec3(0.008, 0.046, 0.062) * near * (0.75 + 0.5 * plate.r + 0.5 * plate.b + 0.6 * seam);
 	vec3 tone = mix(vec3(0.006, 0.008, 0.016), vec3(0.020, 0.026, 0.046), plate.r * 0.7 + wide.b * 0.3);
+	glow += vec3(0.022, 0.0035, 0.004) * world_age.y * (0.5 + 0.8 * plate.r + 0.6 * deep.b);     // over the run the depth turns from blue to a dark red (WorldChange)
 	tone += vec3(0.05, 0.07, 0.10) * seam * 0.35 + vec3(0.03, 0.04, 0.06) * plate.b * 0.4;
 	vec3 light = glow + sky * fres * (0.6 + 0.35 * smooth_k) * (1.0 - 0.42 * storm.x) + vec3(0.10, 0.14, 0.20) * seam * (0.14 + 0.6 * storm.x);
 	// ---- sand over it; where it ends the desert is melted to a brown crust

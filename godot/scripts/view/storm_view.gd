@@ -13,7 +13,9 @@ extends Node3D
 ## "Lichtblitze: Reduziert" (Settings.flash_k) makes every flash weaker, not rarer.
 
 const GAP := [4.5, 10.0]          # seconds between two flashes in the clouds
-const STRIKE_SHARE := 0.45        # of them a stroke that hits something in the picture
+const GAP_K := [1.7, 0.4]         # times this while the storm is far off (rage 0), and when it rages (rage 1)
+const STRIKE_SHARE := [0.25, 0.7] # of them a stroke that hits something in the picture, far off and raging
+const WIND := [0.7, 2.6]          # how fast its clouds drift
 const WARM := 0.55                # seconds a piece lights up before the stroke
 const AFTER := 1.6                # and crackles after it
 const STROKE := Color(0.80, 0.74, 1.0)
@@ -26,6 +28,15 @@ const TARGETS := {"blitzbaum_a_krone": 3.4, "blitzbaum_b_krone": 3.0, "blitzbaum
 	"blitzfaenger": 6.0, "stachel_1": 5.4, "stachel_2": 4.2, "turm_geschmolzen": 5.8}
 const SWIM_DEEP := 5.2            # metres under the glass while it wanders
 const SWIM_K := 0.62              # its strength there
+## Now and then it leaves the crater and passes under her, wherever she is (own idea of Claude, 24.12.2026): one sees
+## it come under the glass long before the boss. Seconds between two passes while the storm is far off and when it rages.
+const PASS_GAP := [150.0, 40.0]
+const PASS_LEN := 64.0            # metres of its way under the picture
+const PASS_SPEED := 7.5           # metres a second
+const PASS_DEEP := 4.4             # metres under the glass
+const PASS_K := 0.34              # a soft shade
+const PASS_RIM := 0.12            # almost no ember along its outline: it must never look like the warning of an attack
+const PASS_OFF_HALL := 30.0       # metres she must be from the boss place
 
 var sim: Sim
 var env: Environment
@@ -44,6 +55,13 @@ var hot := OmniLight3D.new()      # the light of the stroke
 var ground: ShaderMaterial        # of the glass, for what swims under it
 var swim_k := 0.0
 var level := 0.0                  # the flash now (tests, picture)
+var rage := 0.5                   # how near the storm is, 0..1 (WorldChange: it rises over the run)
+var wind_t := 0.0                 # seconds of its wind
+var struck_at := Vector3()        # the foot of the last stroke
+var pass_wait := 12.0             # seconds to its next pass under her (the first comes early: one sees the idea of this world at once)
+var pass_t := -1.0                # seconds of the running pass (-1: none)
+var pass_from := Vector2()        # metres on the ground (x, z)
+var pass_way := Vector2(1, 0)
 
 func setup(s: Sim, e: Environment, m: DirectionalLight3D) -> void:
 	sim = s
@@ -143,8 +161,8 @@ func update(dt: float) -> void:
 	time += dt
 	next_t -= dt
 	if next_t <= 0.0:
-		next_t = rng.randf_range(GAP[0], GAP[1])
-		if not (rng.randf() < STRIKE_SHARE and strike()):
+		next_t = rng.randf_range(GAP[0], GAP[1]) * lerpf(GAP_K[0], GAP_K[1], rage)
+		if not (rng.randf() < lerpf(STRIKE_SHARE[0], STRIKE_SHARE[1], rage) and strike()):
 			flash(rng.randf_range(0.5, 0.95))
 	var k := Settings.flash_k()
 	level = 0.0
@@ -154,7 +172,8 @@ func update(dt: float) -> void:
 			level = maxf(level, float(p[1]) * minf(1.0, a / 0.03) * exp(-maxf(0.0, a - 0.03) * 5.5))
 	level *= k
 	_strikes(dt, k)
-	RenderingServer.global_shader_parameter_set("storm", Vector4(level, spot.x, spot.y, time))
+	wind_t += dt * lerpf(WIND[0], WIND[1], rage)
+	RenderingServer.global_shader_parameter_set("storm", Vector4(level, spot.x, spot.y, wind_t))
 	env.ambient_light_energy = ambient0 * (1.0 + 0.9 * level)
 	moon.light_energy = moon0 * (1.0 + 0.8 * level)
 	var foot := U.to3(sim.hero.x, sim.hero.y)
@@ -175,6 +194,7 @@ func _strikes(dt: float, k: float) -> void:
 		hot.visible = true
 		if before < 0.0 and t >= 0.0:
 			flash(1.0)
+			struck_at = foot
 			struck.emit()
 		if t < 0.0:                                 # the piece draws the stroke: sparks climb to its tip
 			var w := 1.0 + t / WARM
@@ -209,9 +229,11 @@ func _strikes(dt: float, k: float) -> void:
 func _swimmer(dt: float) -> void:
 	if ground == null:
 		return
-	swim_k = move_toward(swim_k, 1.0 if sim.bosses.list.is_empty() else 0.0, dt * 0.5)
 	var h := sim.map.hall
 	var c := U.to3(h.get_center().x, h.get_center().y)
+	if _passes(dt, Vector2(c.x, c.z)):
+		return
+	swim_k = move_toward(swim_k, 1.0 if sim.bosses.list.is_empty() else 0.0, dt * 0.5)
 	var rx := h.size.x / U.UNITS_PER_M * 0.5 - 6.0
 	var rz := h.size.y / U.UNITS_PER_M * 0.5 - 5.0
 	var a := time * 0.21
@@ -220,8 +242,34 @@ func _swimmer(dt: float) -> void:
 	var rise := 0.5 + 0.5 * sin(time * 0.37)
 	swim_at(at, way, lerpf(SWIM_DEEP, 2.6, rise * rise), SWIM_K * swim_k * (0.55 + 0.45 * rise))
 
+## A pass under her: a straight way through the picture a little beside her, coming up and sinking again. True while
+## one runs (the crater is empty then).
+func _passes(dt: float, hall: Vector2) -> bool:
+	var her3 := U.to3(sim.hero.x, sim.hero.y)
+	var her := Vector2(her3.x, her3.z)
+	if pass_t < 0.0:
+		pass_wait -= dt
+		if pass_wait > 0.0 or not sim.bosses.list.is_empty() or her.distance_to(hall) < PASS_OFF_HALL:
+			return false
+		pass_wait = lerpf(PASS_GAP[0], PASS_GAP[1], rage) * rng.randf_range(0.8, 1.25)
+		var a := rng.randf_range(-0.5, 0.5) + (PI if rng.randf() < 0.5 else 0.0)      # mostly across the picture
+		pass_way = Vector2(cos(a), sin(a))
+		var side := Vector2(-pass_way.y, pass_way.x) * rng.randf_range(2.0, 3.6) * (1.0 if rng.randf() < 0.5 else -1.0)
+		pass_from = her + side - pass_way * PASS_LEN * 0.5
+		pass_t = 0.0
+		swim_k = 0.0
+	pass_t += dt
+	var u := pass_t * PASS_SPEED / PASS_LEN
+	if u >= 1.0:
+		pass_t = -1.0
+		return false
+	var up := sin(u * PI)
+	swim_at(pass_from + pass_way * PASS_LEN * u, pass_way, lerpf(SWIM_DEEP, PASS_DEEP, up), PASS_K * smoothstep(0.0, 0.2, up), 6.4, 2.1, PASS_RIM)
+	return true
+
 ## at, way: metres on the ground (x, z); deep: metres under the glass; k: strength of its glow, 0 nothing.
-func swim_at(at: Vector2, way: Vector2, deep: float, k: float, long: float = 6.4, wide: float = 2.1) -> void:
+func swim_at(at: Vector2, way: Vector2, deep: float, k: float, long: float = 6.4, wide: float = 2.1, rim: float = 1.0) -> void:
 	if ground != null:
+		ground.set_shader_parameter("swim_rim", rim)
 		ground.set_shader_parameter("swim", Vector4(at.x, at.y, deep, k))
 		ground.set_shader_parameter("swim_dir", Vector4(way.x, way.y, long, wide))

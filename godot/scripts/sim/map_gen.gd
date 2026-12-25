@@ -80,7 +80,7 @@ const STYLE := {
 		"portal": "sonnentor", "portal_s": .62, "seal": "bodensonne",
 		"front": ["haus_klein", "haus_breit", "haus_hoch", "haus_kuppel", "marktstand"],
 		"roles": {"pyramidenspitze": "ueberhang", "haus_klein": "ueberhang", "haus_breit": "ueberhang", "haus_hoch": "ueberhang", "haus_kuppel": "ueberhang", "obelisk": "ueberhang", "saeule": "ueberhang", "schakalstatue": "ueberhang", "palme_1": "ueberhang", "palme_2": "ueberhang",
-			"sonnentor": "ueberhang", "mauer_4m": "ueberhang", "pfeiler": "ueberhang"},
+			"sonnentor": "ueberhang", "mauer_4m": "ueberhang", "pfeiler": "ueberhang", "statuenkopf": "ueberhang", "schwebesteine": "ueberhang"},
 		"path_ch": 1, "rim_ch": 0, "patches": [[0, 14, 160, 420, .9]]},
 	# the desert of glass (MapGlass): breakers of glass between the zones, every zone with a subject of its own, holes
 	# with molten glass. Its ground map: red sand, green smooth clear glass (the ways), blue thin glass over the ember
@@ -136,7 +136,8 @@ var sc := 0
 var hubs: Array = []
 var doors: Array = []
 var voids: Array = []             # [x0, y0, x1, y1]: no ground there, the depth of the golden city lies open
-var vistas: Array = []            # [x, y, r]: where the camera stands back when no fight is on (Vista): landmarks, edges
+var vistas: Array = []
+var wonders: Array = []            # the further landmarks of a world: [name, x, y]            # [x, y, r]: where the camera stands back when no fight is on (Vista): landmarks, edges
 var panes: Array = []             # the same under the windows of its floor: one walks over them
 var pits: Array = []              # [x, y, r]: holes with molten glass in the desert of glass, no ground there either
 var themes: Array = []            # per zone the style of its clutter (MapGlass); empty: the style of the world
@@ -790,6 +791,57 @@ func _landmark() -> void:
 	clear.append([h[0], h[1], 330.0])
 	vistas.append([h[0], h[1], 560.0])
 
+## Two more landmarks of the golden city (Weltregel W3: three of them, seen from afar, in different zones), each on a
+## clearing off the paths of a zone other than the middle, each a vista of the camera:
+## - the sundial: an obelisk of twelve metres on a mosaic of the sun, eight signs round it as its hours; its shadow
+##   wanders and grows as the sun of the run sets (WorldChange);
+## - the fallen colossus: the head of a statue of eight metres half in the sand, stones floating over it, two fires.
+## Each stands alone on its clearing of 330 units, so it can cut no way; the check of the ways (_keeps_ways) begins only
+## once the openings exist.
+func _wonders(pool: Array) -> void:
+	var todo := ["sundial", "colossus"]
+	for z in pool:
+		if todo.is_empty():
+			break
+		if z == 4:
+			continue
+		var s := _site(z, 260.0, 760.0, 330.0)
+		if s.is_empty():
+			continue
+		var x: float = s[0]
+		var y: float = s[1]
+		var what: String = todo.pop_front()
+		if what == "sundial":
+			var k := 1.7
+			_add("mosaik_sonne", x, y, 0.0, 1.9, -0.6)
+			_add("obelisk", x, y, 45.0, k)
+			_circle(x, y, _solid_r("obelisk") * k, float(_size("obelisk")[2]) * k)
+			solids.append([x, y, _solid_r("obelisk") * k + 30.0])
+			for i in 8:
+				var a := TAU * i / 8.0
+				_add("zeichen_%d" % (1 + i % 4), x + cos(a) * 290.0, y + sin(a) * 290.0, -rad_to_deg(a), 0.8, -0.8)
+		else:
+			var k := 2.5
+			var r := _solid_r("statuenkopf") * k
+			_add("statuenkopf", x, y, 14.0, k, 26.0)              # sunk a little, its face to the camera in the south
+			_circle(x, y, r, float(_size("statuenkopf")[2]) * k)
+			solids.append([x, y, r + 30.0])
+			for i in 3:
+				var a := TAU * (0.12 + i / 3.0)
+				_add("sandhaufen", x + cos(a) * (r + 40.0), y + sin(a) * (r + 30.0), rad_to_deg(a) + 90.0, 1.5)
+			_add("schwebesteine", x + 40.0, y - 30.0, 30.0, 1.6, -430.0)
+			_add("schwebesteine", x - 150.0, y + 60.0, 190.0, 1.0, -300.0)
+			for sgn in [-1.0, 1.0]:
+				var fx: float = x + sgn * (r + 90.0)
+				var fy: float = y + r + 60.0
+				_add("leuchter_kopf", fx, fy, 0.0, 1.0)
+				_circle(fx, fy, _solid_r("leuchter_kopf"), float(_size("leuchter_kopf")[2]))
+				solids.append([fx, fy, _solid_r("leuchter_kopf") + 26.0])
+		clear.append([x, y, 360.0])
+		laid.append([x - 330.0, y - 330.0, x + 330.0, y + 330.0])    # no window, basin or mosaic of the floor under it
+		vistas.append([x, y, 520.0])
+		wonders.append([what, x, y])
+
 ## Where no way, clearing or place lies, the ground of a zone is gone (user 24.12.2026: more depth): openings of 8 to
 ## 24 m on a grid of 4 m, half of them with a second part at an angle, never closer than two cells to each other or to the
 ## clefts, so the ground between them stays a broad walk and every place can be reached. Slabs and railings round them,
@@ -1221,6 +1273,7 @@ func _places(bz: int, sz: int) -> void:
 			taken[z] = true
 			break
 	if st["wall"] == "chasm":                       # the depth opens before the places of the run take the ground
+		_wonders(pool)
 		for z in 9:
 			if z != bz:
 				_open_ground(z)
@@ -1612,6 +1665,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		d["gen"]["rim_ch"] = int(st["rim_ch"])
 		d["gen"]["rim_all"] = false
 	d["gen"]["vistas"] = vistas
+	d["gen"]["wonders"] = wonders
 	if not voids.is_empty():
 		d["gen"]["voids"] = voids
 		d["gen"]["panes"] = panes

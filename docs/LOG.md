@@ -6,8 +6,13 @@ updated: 2026-12-25
 
 ### 25.12.2026 · Claude · Krokodilbrecher fertig und im Spiel
 Zweite Wüstenfigur in allen Richtungen und Bewegungen gemalt, Film per Klick bestätigt; Wächter der goldenen Stadt, Zahlen unverändert. Werkzeug um Schnitt- und Beinschalter erweitert ([[Bild-KI]]). Schwächen: [[Bugs & Ideen]].
-Tests: `run.py import` PASS, Godot-Logik 2035 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe, Kontrast, Ausholen und Schlag, Lauf im Spiel PASS, Freistellen schräg von vorn FAIL (Loch zwischen Bein und Schwanz, Zeichen am Knie), behoben und von Claude am Bild nachgeprüft, schräg von vorn im Spiel NOT RUN; Lasttest NOT RUN.
+Tests: `run.py import` PASS, Godot-Logik nach dem Zusammenführen mit WR6 2053 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe, Kontrast, Ausholen und Schlag, Lauf im Spiel PASS, Freistellen schräg von vorn FAIL (Loch zwischen Bein und Schwanz, Zeichen am Knie), behoben und von Claude am Bild nachgeprüft, schräg von vorn im Spiel NOT RUN; Lasttest NOT RUN.
 Dateien: `tests/tools/bildki/wesen.py`, `laufen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/crocodile_breaker.*`, `FirstGame_ArtPack/gegner_2026-12/crocodile_breaker.*`.
+
+### 25.12.2026 · Claude · Weltregel WR6: Wandel und Antwort in beiden Wüstenleveln
+Goldene Stadt: Abendsonne, Abendrot, Mondnacht, die Stadt unten leuchtet auf; Fußspuren, Staub, wackelnde Palmen. Wüste aus Glas: Gewitter und Glut wachsen, Glas glimmt unter Schritten und leuchtet bei Einschlägen. Je drei Wahrzeichen mit Ausblick. Eigene Ideen: Lichter aus der Tiefe, Sonnenuhr und gestürzter Koloss, der Schwimmer zieht unter der Heldin durch. Keine Zahl des Kampfs geändert.
+Tests: Godot-Logik 2098 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` goldene Stadt und Wahrzeichen PASS; Fußspuren, Schwimmer und Wandel im Glas FAIL, behoben und von Claude am Bild nachgeprüft; Lasttest NOT RUN. Abnahme offen.
+Dateien: `world_change.gd`, `world_answer.gd`, `storm_view.gd`, `stage_builder.gd`, `world_view.gd` (`godot/scripts/view/`), `map_gen.gd`, `map_glass.gd`, `main.gd`, Shader der beiden Welten, `godot/project.godot`, `godot/tests/change_tests.gd`
 
 ### 25.12.2026 · Claude · Horde: Späher wieder schnell
 Nutzer zum Film: „überall halbes Tempo, aber nur von der Horde, also diese Skelettspäher können schneller sein, die schweren großen Skelette, mehr Leben als normaler und langsamer“; per Klick: Späher altes Tempo (etwa 150 je Sekunde), Wache bleibt (165 Leben, schon langsamer). `FOOT_PACE` je Rolle: Krieger 0,5, Späher 1,0, Wache 0,5; Fassung B entfällt. Messwerte: [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.

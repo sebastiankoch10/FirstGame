@@ -298,6 +298,7 @@ func _ready() -> void:
 	add_child(audio)
 	add_child(fx)
 	fx.setup(sim, world, rig, audio)
+	world.answer.bind(fx)
 	fx.enabled = not opt.has("nofx")
 	fx.probe = String(opt.get("fx_probe", ""))
 	if fx.probe.contains("air"):

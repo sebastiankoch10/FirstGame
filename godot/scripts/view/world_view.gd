@@ -103,6 +103,8 @@ var gear_view := GearView.new()   # the finds of equipment on the ground
 var dummy_view: DummyView = null  # the training dummy of the test room (TestRoom)
 var atmos := AtmosView.new()      # the air: motes, fireflies, pools of the shafts (weather and atmos_fx)
 var storm: StormView = null       # the thunderstorm of the desert of glass
+var change := WorldChange.new()   # the change of the world over the run (light, glow, weather)
+var answer := WorldAnswer.new()   # its answer to the fight (prints, pushes, steps)
 var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
 var water_mat: ShaderMaterial     # null in a world without water
 var ground: MeshInstance3D
@@ -175,6 +177,12 @@ func setup(s: Sim) -> void:
 		storm = StormView.new()
 		storm.setup(sim, env, moon)
 		add_child(storm)
+	change.setup(sim, env, moon, storm)
+	add_child(change)
+	answer.setup(sim)
+	add_child(answer)
+	if storm != null:                  # a stroke of the storm runs through the glass round it
+		storm.struck.connect(func() -> void: answer.push_m(storm.struck_at.x, storm.struck_at.z, 1.2))
 	_build_stage()
 	_floor_map()
 	mage = sim.hero.klass == "mage"
@@ -264,6 +272,8 @@ func _build_stage() -> void:
 	sites_built = false
 	doors = {}
 	portal_light = null
+	change.stage()
+	answer.stage()
 
 ## The way down of a generated map leads to a new one (stage_next): what stood on the old map goes, the new one stands.
 func rebuild_stage() -> void:
@@ -418,10 +428,16 @@ func update(dt: float) -> void:
 	if water_mat != null:
 		for w in water:
 			((w as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("now", time)
+	var gdt := 0.0 if sim.paused() else dt
+	change.update(gdt)
+	answer.update(gdt)
+	# the lamps of the stage: brighter as the world darkens (WorldChange), some as she comes near (WorldAnswer), fire flickers
+	var hero3 := U.to3(sim.hero.x, sim.hero.y)
 	for l in stage_lights:
+		var b: float = float(l.get_meta("base")) * change.lamps * answer.near(l, hero3)
 		if l.get_meta("kind") == "licht_feuer":
-			var b: float = l.get_meta("base")
-			l.light_energy = b * (0.9 + 0.1 * sin(time * 11.0 + l.position.x) + 0.06 * sin(time * 23.0 + l.position.z * 3.0))
+			b *= 0.9 + 0.1 * sin(time * 11.0 + l.position.x) + 0.06 * sin(time * 23.0 + l.position.z * 3.0)
+		l.light_energy = b
 	var nb := _hero(dt)
 	nb = _horde(dt, nb)
 	blobs.multimesh.visible_instance_count = nb
@@ -560,6 +576,7 @@ func _door(e: Dictionary) -> void:
 
 ## A gate of the boss place shuts (Course._gates_step; it is out of view then): its wings turn shut, its closures stand.
 func handle(e: Dictionary) -> void:
+	answer.handle(e)
 	if e["t"] == "mev_door":
 		_door(e)
 		return

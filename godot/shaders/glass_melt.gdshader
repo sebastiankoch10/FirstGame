@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+#include "res://shaders/world_answer.gdshaderinc"
 uniform float energy = 1.0;
 varying vec3 wp;
 
@@ -22,5 +23,5 @@ void fragment() {
 	c = mix(c, vec3(1.0, 0.66, 0.24), smoothstep(0.72, 1.0, hot));
 	ALBEDO = vec3(0.02, 0.012, 0.01);
 	ROUGHNESS = 0.25;
-	EMISSION = c * (0.45 + 1.9 * hot) * energy;
+	EMISSION = c * (0.45 + 1.9 * hot) * energy * (0.85 + 0.55 * world_age.y);
 }

@@ -131,16 +131,23 @@ static func _waves(g: MapGen, z: int) -> void:
 		done += 1
 
 ## What a zone is known by (the molten tower of the ruins) always stands, well inside it.
+const VISTA_MARKS := ["turm_geschmolzen", "blitzfaenger"]
+
 static func _marks(g: MapGen, z: int) -> void:
 	var x0 := (z % 3) * MapGen.Z
 	var y0 := (z / 3) * MapGen.Z
 	var gap := float(g.st.get("wall_gap", 140.0))
+	var seen := {}
 	for e in g.themes[z].get("marks", []):
 		var r := maxf(maxf(24.0, g._solid_r(e[0]) * float(e[3])), float(g._size(e[0])[0]) * float(e[3]) * 0.46)
 		for t in 80:
 			var x := x0 + g._range(420.0, MapGen.Z - 420.0)
 			var y := y0 + g._range(420.0, MapGen.Z - 420.0)
 			if g._spot_ok(x, y, r + 20.0) and not MapGen.near_wall(x, y, gap) and g._solid_ok(x, y, r) and g._piece(e, x, y, true):
+				if e[0] in VISTA_MARKS and not seen.has(e[0]):       # a landmark: the camera stands back at it (Vista)
+					seen[e[0]] = true
+					g.vistas.append([x, y, 480.0])
+					g.wonders.append([e[0], x, y])
 				break
 
 static func _fields(g: MapGen, z: int) -> void:

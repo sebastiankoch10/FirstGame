@@ -507,7 +507,7 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 | WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | offen |
 | WR4 | Kamera fährt bei Ausblicken und Bossauftritten kurz zurück | gebaut 24.12. (`camera_rig.gd`, `vista.gd`; Ausblick bisher am Wahrzeichen der beiden Wüstenlevel), Film im Chat, Abnahme offen |
 | WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat, je ein eigener Auftrag | offen |
-| WR6 | Goldene Stadt und Wüste aus Glas gegen W1 bis W8 prüfen; nach erstem Blick fehlen in beiden der Wandel über die 30 Minuten und die Antwort auf den Kampf | offen |
+| WR6 | Goldene Stadt und Wüste aus Glas gegen W1 bis W8: Wandel über die 30 Minuten, Antwort auf den Kampf, je drei Wahrzeichen | gebaut 25.12. (`world_change.gd`, `world_answer.gd`), Abnahme offen; W8 (Lasttest) NOT RUN |
 | WR7 | Eigene Musik für die beiden Wüstenlevel aus dem lokalen Musikmodell ([[Audio]]) | Wüste aus Glas eingebaut 24.12. (vom Nutzer per Klick gewählt); goldene Stadt offen |
 
 ### Geschichte (Nutzer 23.12.2026)

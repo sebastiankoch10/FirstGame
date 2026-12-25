@@ -10,6 +10,7 @@ uniform float top = 2.5;           // v at the upper end of the card
 uniform vec3 sand : source_color = vec3(0.93, 0.77, 0.5);
 uniform vec3 shade : source_color = vec3(0.66, 0.47, 0.27);
 uniform vec3 spark : source_color = vec3(0.45, 1.0, 0.9);
+#include "res://shaders/world_answer.gdshaderinc"
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -46,6 +47,7 @@ void fragment() {
 	vec3 c = mix(shade, sand, clamp(body * 1.3, 0.0, 1.0));
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
-	EMISSION = c * (0.22 + glow) + spark * grain * glow * 2.4;
+	float lit = glow * (1.0 + 3.0 * world_age.y);               // a rising stream begins to shine as the day goes (WorldChange)
+	EMISSION = c * (0.22 + lit) + spark * grain * lit * 2.4;
 	ALPHA = clamp(body * fade + grain * body * fade * 0.6, 0.0, 0.82);
 }

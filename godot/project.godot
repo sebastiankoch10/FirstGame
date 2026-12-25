@@ -63,3 +63,31 @@ glass_at={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 0)
 }
+world_age={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+world_push0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+world_push1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+world_push2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+world_push3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+world_step0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+world_step1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
