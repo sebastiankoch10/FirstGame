@@ -43,7 +43,7 @@ const ROLE := ["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Fe
 	"Bricht den Boden auf: schwere Treffer, haelt fest (Lawine).",
 	"Richtet von oben und schuetzt: Saeulen, Sterne und Heilung (Sternenfall, Sonnenurteil, Lichtfee).",
 	"Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Nachtraben)."]
-const RULE := "Eine Faehigkeit reagiert nur mit sich selbst: Mit Kugeln von zwei Elementen in ihren Sockeln zuenden ihre Treffer die Reaktion. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
+const RULE := "Ein Treffer eines Zaubers hinterlaesst dessen Element auf dem Gegner. Trifft ein Zauber mit einem anderen Element, zuendet die Reaktion und verbraucht es. Ein Zauber mit Kugeln von zwei Elementen zuendet sie allein. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
 
 var sim: Sim
 var audio: Sfx
@@ -173,8 +173,8 @@ func element_pos(E: Dictionary, i: int) -> Vector2:
 	var a := deg_to_rad(90.0 - i * 360.0 / ElementBank.COUNT)
 	return Vector2(E["cx"] + cos(a) * E["R"], E["cy"] - sin(a) * E["R"])
 
-## The elements of her active abilities (of a fusion both), those on her weapon's hits and the reactions of the panel
-## (user 25.12.2026): "pairs" are those an ability sets off with its own two orbs, and those of a fusion.
+## The elements of her active abilities, those on her weapon's hits and the reactions of the panel
+## (user 25.12.2026): "pairs" are those an ability sets off with its own two orbs.
 func owned() -> Dictionary:
 	var spell: Array = []
 	var weapon: Array = []
@@ -182,46 +182,43 @@ func owned() -> Dictionary:
 	spell.fill(false)
 	weapon.resize(ElementBank.COUNT)
 	weapon.fill(false)
-	var pairs: Array = []
 	for f: Form in sim.abilities.active:
-		var other := AbilityData.element_of(f.fused) if f.fused != 0 else -1
-		for el in [f.el, f.el2, other]:
+		for el in [f.el, f.el2]:
 			if el >= 0:
 				spell[el] = true
-		for b in [f.el2, other]:
-			var q := [mini(f.el, b), maxi(f.el, b)]
-			if not Reactions.pair(f.el, b).is_empty() and not pairs.has(q):
-				pairs.append(q)
-	pairs.sort()
 	for p in sim.packs.got:
 		var we := sim.hit_element(p)
 		if we >= 0 and we < ElementBank.COUNT:
 			weapon[we] = true
-	return {"spell": spell, "weapon": weapon, "pairs": pairs}
+	return {"spell": spell, "weapon": weapon, "pairs": Reactions.pairs_of(sim.abilities)}
 
 ## The rows under the circle from y0 down to y1: [{kind, rect, pair, text}], kind "pair" (a reaction she can set off) or
-## "hint" (none). Few reactions stand with their line of text; the more there are, the closer they stand, so that none
-## ever leaves the panel.
+## "hint" (none). Few reactions stand with their line of text; the more there are, the closer they stand, at last in two
+## columns, so that none ever leaves the panel (at most 15).
 func reaction_rows(O: Dictionary, x: float, w: float, y0: float, y1: float) -> Array:
 	var out: Array = []
-	for text_on in [true, false]:
-		out = _reaction_rows(O, x, w, y0, text_on)
+	for step in 3:
+		out = _reaction_rows(O, x, w, y0, step)
 		if (out[-1]["rect"] as Rect2).end.y <= y1:
 			break
 	return out
 
-func _reaction_rows(O: Dictionary, x: float, w: float, y0: float, text_on: bool) -> Array:
+func _reaction_rows(O: Dictionary, x: float, w: float, y0: float, step: int) -> Array:
 	if O["pairs"].is_empty():
 		return [{"kind": "hint", "rect": Rect2(x, y0, w, 26.0)}]
 	var out: Array = []
 	var y := y0
-	for q in O["pairs"]:
+	var cols := 2 if step == 2 else 1
+	var n: int = O["pairs"].size()
+	for i in n:
+		var q: Array = O["pairs"][i]
 		var h := 30.0
-		var text := String(Reactions.pair(q[0], q[1]).get("text", "")) if text_on else ""
+		var text := String(Reactions.pair(q[0], q[1]).get("text", "")) if step == 0 else ""
 		if text != "":
 			h = 32.0 + Ui.sans().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w - 4.0, 16).y
-		out.append({"kind": "pair", "rect": Rect2(x, y, w, h), "pair": q, "text": text})
-		y += h + (10.0 if text != "" else 0.0)
+		out.append({"kind": "pair", "rect": Rect2(x + (i % cols) * w / cols, y, w / cols, h), "pair": q, "text": text})
+		if i % cols == cols - 1 or i == n - 1:
+			y += h + (10.0 if text != "" else 0.0)
 	return out
 
 ## The connection line under the pointer ([a, b] or []): within 10 points, never over a node.
@@ -522,18 +519,14 @@ func _spells() -> void:
 		if f == null:
 			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
 			continue
-		_icons.append_array(Ui.ability_icons(f, Rect2(r.position.x + 4, r.position.y + 3, 36, 36)))
-		var nm := Reactions.name_of(f)
-		var nw := r.size.x - 50.0 - (28.0 if f.fused == 0 else 50.0)
+		_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
+		var nm := f.title()
+		var nw := r.size.x - 78.0
 		var ns := Ui.fit_size(Ui.sans_b(), nm, 18, nw, 13)
 		Ui.text(self, Ui.sans_b(), r.position.x + 50, r.position.y + 13, DamageMeter.fit(Ui.sans_b(), nm, nw, ns), ns, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.5)
-		var rk := f.frank if f.fused != 0 else f.rank
 		for p in 9:
-			draw_circle(Vector2(r.position.x + 54 + p * 11, r.position.y + 32), 3.0, (Ui.GOLD_HI if on else Ui.ACCENT) if p < rk else TRACK)
+			draw_circle(Vector2(r.position.x + 54 + p * 11, r.position.y + 32), 3.0, (Ui.GOLD_HI if on else Ui.ACCENT) if p < f.rank else TRACK)
 		var ex := r.end.x - 14.0
-		if f.fused != 0 and AbilityData.element_of(f.fused) >= 0:
-			Ui.element_gem(self, ex, r.get_center().y, 8.0, AbilityData.element_of(f.fused))
-			ex -= 22.0
 		if f.el2 >= 0:
 			Ui.element_gem(self, ex, r.get_center().y, 8.0, f.el2)       # K85: the orb in its second socket
 			ex -= 22.0
@@ -545,7 +538,7 @@ func _spells() -> void:
 	_element_window(Rect2(G["ex"], AREA.position.y, G["ew"], AREA.size.y))
 
 ## The detail of the chosen place (mv3_spells_draw): symbol, name, kind, rank and element, its text, the values of its
-## rank, the choices taken and what the next rank brings; a fusion says what it brings and, small, its reaction.
+## rank, the choices taken and what the next rank brings.
 func _detail(D: Rect2, row: Dictionary) -> void:
 	var f: Form = row["f"]
 	var x := D.position.x + 28.0
@@ -556,27 +549,19 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	var frame := Rect2(x, D.position.y + 24, 76, 76)
 	draw_rect(frame, CARD_LO)
 	draw_rect(frame, LINE, false, 1.5)
-	_icons.append_array(Ui.ability_icons(f, frame.grow(-6.0)))
-	var fusion := f.fused != 0
-	var rk := f.frank if fusion else f.rank
-	var nm := Reactions.name_of(f)
+	_icons.append([Ui.ability_icon(f.id), frame.grow(-6.0)])
+	var rk := f.rank
+	var nm := f.title()
 	Ui.text(self, Ui.serif_b(), x + 96, D.position.y + 46, nm, Ui.fit_size(Ui.serif_b(), nm, 28, tw - 96.0, 14), Ui.TEXT, 0, 0.6)
-	var el2 := AbilityData.element_of(f.fused) if fusion else -1
-	var kind := "Fusion" if fusion else ("Aktiv" if row["group"] == 0 else "Passiv")
-	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(f.el2) if f.el2 >= 0 else "") + (" + " + AbilityData.element_name(el2) if fusion else "")
+	var kind := "Aktiv" if row["group"] == 0 else "Passiv"
+	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(f.el2) if f.el2 >= 0 else "")
 	Ui.text(self, Ui.cond_b(), x + 98, D.position.y + 78, ("%s  |  Rang %d / 9  |  %s" % [kind, rk, els]).to_upper(), 16, Ui.TEXT2, 0, 0.4)
 	for p in 9:
 		Ui.diamond(self, x + 104 + p * 18.0, D.position.y + 102, 5.0, Ui.GOLD if p < rk else TRACK, Ui.GOLD_LO)
 	var y := D.position.y + 130.0
 	draw_line(Vector2(x, y), Vector2(D.end.x - 28, y), Color(Ui.MUTED, 0.4), 1.0)
 	y += 18.0
-	var text := AbilityData.text(f.id)
-	var fk := Reactions.key(f.el, el2) if fusion and not Reactions.pair(f.el, el2).is_empty() else ""
-	if fk != "":
-		text = sim.reactions.fusion_text(sim, fk, f.id, f.fused)
-		if rk < AbilityData.MAX_RANK and not sim.abilities.full():
-			text += "\nRaenge der Fusion kommen, sobald alle Plaetze belegt und alle anderen Zauber auf Rang 9 sind."
-	y = _para(x, y, text, tw, 18, Ui.TEXT2) + 16.0
+	y = _para(x, y, AbilityData.text(f.id), tw, 18, Ui.TEXT2) + 16.0
 	if f.el2 >= 0 and f.el2 == f.el:
 		# K85: the orb in its second socket
 		y = _para(x, y, "Zweite Kugel %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(f.el2), int(roundf((Abilities.SAME_MORE - 1.0) * 100.0))], tw, 16, Ui.MUTED) + 16.0
@@ -585,24 +570,18 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 		var zw2 := Ui.text(self, Ui.sans(), x, y + 2.0, "Zweite Kugel %s: Seine Treffer zuenden" % AbilityData.element_name(f.el2), 16, Ui.MUTED, 0, 0.4)
 		Ui.text(self, Ui.sans_b(), x + zw2 + 6.0, y + 2.0, P2["name"], 16, Ui.TEXT2, 0, 0.4)
 		y = _para(x, y + 14.0, P2["text"] + " Der Ladungshieb mischt %s dazu." % AbilityData.title(Abilities.fassung(f.id, f.el2)), tw, 16, Ui.MUTED) + 16.0
-	if fk != "":
-		var P := Reactions.pair(f.el, el2)
-		var zw := Ui.text(self, Ui.sans(), x, y + 2.0, "Zuendet:", 16, Ui.MUTED, 0, 0.4)
-		Ui.text(self, Ui.sans_b(), x + zw + 6.0, y + 2.0, P["name"], 16, Ui.TEXT2, 0, 0.4)
-		y = _para(x, y + 14.0, P["text"], tw, 16, Ui.MUTED) + 16.0
-	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b) if not fusion else (sim.reactions.fusion_rows(sim, fk, a, b) + [sim.reactions.cooldown_row(sim, f, sim.reactions.partner(f))] if fk != "" else [])
+	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b)
 	var lim := D.end.y - 150.0          # the strip of this run stands below it
-	if not fusion or fk != "":
-		_ribbon(x, y, minf(260.0, tw), "Werte")
-		y += 44.0
-		for v in values.call(rk, rk):
-			Ui.text(self, Ui.sans(), x, y, v[0], 18, Ui.MUTED, 0, 0.4)
-			Ui.text(self, Ui.sans_b(), D.end.x - 28, y, v[1], 18, Ui.TEXT, 2, 0.4)
-			y += 28.0
-		y += 10.0
-	var choices: Array = sim.reactions.fusion_picks(sim, fk, rk) if fk != "" else []
+	_ribbon(x, y, minf(260.0, tw), "Werte")
+	y += 44.0
+	for v in values.call(rk, rk):
+		Ui.text(self, Ui.sans(), x, y, v[0], 18, Ui.MUTED, 0, 0.4)
+		Ui.text(self, Ui.sans_b(), D.end.x - 28, y, v[1], 18, Ui.TEXT, 2, 0.4)
+		y += 28.0
+	y += 10.0
+	var choices: Array = []
 	for r in [3, 6, 9]:
-		var t := f.pick_title(r) if not fusion else ""
+		var t := f.pick_title(r)
 		if t != "":
 			choices.append("Rang %d: %s" % [r, t])
 	if not choices.is_empty() and y < lim - 110.0:
@@ -612,7 +591,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 			Ui.text(self, Ui.sans(), x, y, c, 18, Ui.TEXT, 0, 0.4)
 			y += 28.0
 		y += 10.0
-	if (not fusion or fk != "") and rk < AbilityData.MAX_RANK and y < lim - 80.0:
+	if rk < AbilityData.MAX_RANK and y < lim - 80.0:
 		_ribbon(x, y, minf(260.0, tw), "Naechste Stufe")
 		y += 44.0
 		for v in values.call(rk, rk + 1):
@@ -626,8 +605,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 				break
 	_run_strip(Rect2(x, D.end.y - 104.0, tw, 76.0), f)
 
-## This run (the strip of mv3_spells_draw, K70): damage, healing, casts and hits of the ability, a fusion with its
-## partner's.
+## This run (the strip of mv3_spells_draw, K70): damage, healing, casts and hits of the ability.
 func _run_strip(r: Rect2, f: Form) -> void:
 	var s := sim.stats.of_ability(sim, f)
 	_ribbon(r.position.x, r.position.y - 44.0, minf(260.0, r.size.x), "In diesem Lauf")
@@ -650,7 +628,7 @@ func _para(x: float, y: float, s: String, w: float, size: int, col: Color) -> fl
 	return y + h
 
 ## The seven elements in a circle (mv3_element_window): lit only those of her active abilities, a line in both colours
-## between every two that one ability sets off; the elements on her weapon's hits have a gold ring and neither light nor line.
+## between every two of them that react; the elements on her weapon's hits have a gold ring and neither light nor line.
 ## Below the rule, her reactions; the pointer on an element, a line or a row
 ## without its text explains it.
 func _element_window(R: Rect2) -> void:
@@ -698,7 +676,7 @@ func _element_window(R: Rect2) -> void:
 		var q: Rect2 = r["rect"]
 		match r["kind"]:
 			"hint":
-				_para(q.position.x, q.position.y, "Noch keine: Lege eine Kugel eines anderen Elements in den zweiten Sockel.", q.size.x, 17, Ui.MUTED)
+				_para(q.position.x, q.position.y, "Noch keine: Deine aktiven Zauber tragen noch keine zwei Elemente.", q.size.x, 17, Ui.MUTED)
 			_:
 				_equation(q.position.x, q.position.y + 12, r["pair"][0], r["pair"][1], String(Reactions.pair(r["pair"][0], r["pair"][1]).get("name", "")), 19, Ui.TEXT)
 				if r["text"] != "":
@@ -735,8 +713,6 @@ func _element_tip(R: Rect2, i: int, O: Dictionary, p: Vector2) -> void:
 	for f in sim.abilities.active:
 		if f.el == i:
 			who.append(f.title())
-		if f.fused != 0 and AbilityData.element_of(f.fused) == i:
-			who.append(AbilityData.title(f.fused))
 	var s: String = ROLE[i]
 	if not who.is_empty():
 		s += "\nDeine aktiven Zauber: " + ", ".join(who)

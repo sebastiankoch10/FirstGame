@@ -597,8 +597,8 @@ func _choice(a: float) -> void:
 	if draw_on:
 		_button(Rect2(W * 0.5 - 150, y0 + CARD_H + 16.0, 300, 42), "NEU WUERFELN  %d" % P.reroll_left, "reroll", false)
 
-## The window of a new package of her hits (Packs, minute 10 and 20): what is new in one line, then three large cards, one
-## per form, each with a moving picture of its Ladungshieb thrown with her own ability and its orbs. The form package 1
+## The window of a new package of her hits (Packs, after the bosses of minute 10 and 20): what is new in one line, then
+## three large cards, one per form, each with a moving picture of its Ladungshieb thrown with her own ability and its orbs. The form package 1
 ## has is marked.
 const FORM_W := 470.0
 const FORM_H := 600.0
@@ -608,7 +608,7 @@ func _form_choice(a: float) -> void:
 	var target: int = cards[0]["target"]
 	var hits := "%d BIS %d" % [p * 3 + 1, p * 3 + 3]
 	_title(100.0, "AUTO-HITS %s" % hits + ("" if p < 2 else " UND DAS FINALE"), Ui.GOLD_HI,
-		"Drei neue Auto-Hits mit einem eigenen Ladungshieb. Welche Form soll er haben?" if p < 2 else "Der dritte Ladungshieb ist das Finale: alle Faehigkeiten zugleich. Waehle dazu die Form von Paket 1 neu.")
+		"Der Boss ist besiegt: drei neue Auto-Hits mit einem eigenen Ladungshieb. Welche Form soll er haben?" if p < 2 else "Der Boss ist besiegt: Der dritte Ladungshieb ist jetzt das Finale mit allen Faehigkeiten. Dazu darfst du die Form des ersten wechseln.")
 	var f: Form = sim.packs.spell(sim, target)
 	var icon: Texture2D = null if f == null else Ui.ability_icon(f.id)
 	var t2: Form = null if f == null else sim.packs.twin(f)
@@ -719,19 +719,12 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		# a gift: the stones of its two elements, one of her abilities and one of her weapon
 		Ui.element_gem(self, cx - 26, y + 100, 34.0, c["el"])
 		Ui.element_gem(self, cx + 26, y + 100, 34.0, c["el2"])
-	elif c.has("form2"):
-		# a fusion: the symbols of its two abilities side by side
-		var o := Reactions.order(c["fa"], c["fb"])
-		pix.items.append([Ui.ability_icon(o[0]), Rect2(cx - 66, y + 68, 64, 64)])
-		pix.items.append([Ui.ability_icon(o[1]), Rect2(cx + 2, y + 68, 64, 64)])
 	else:
 		pix.items.append([Ui.ability_icon(c["id"]), Rect2(cx - 64, y + 36, 128, 128)])
-	var lines := title_lines(c["title"])
-	for k in lines.size():
-		Ui.text(self, Ui.serif_b(), cx, y + (204.0 if lines.size() == 1 else 188.0 + k * 25.0), lines[k][0], lines[k][1], Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
+	Ui.text(self, Ui.serif_b(), cx, y + 204.0, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
 	# chips: kind and element
 	var chips: Array = ["Wahl " + (c["variant"] as String).to_upper(), c["owner"]] if vp else ([c["kind"], c["element"]] if gift else [c["kind"], c["element"], "Aktiv" if c["active"] else "Passiv"])
-	var cs := 16                       # the chips stay in the card: with the names of a fusion they get smaller
+	var cs := 16                       # the chips stay in the card: with a long name they get smaller
 	var cw := chips_w(chips, cs)
 	while cs > 11 and cw > CARD_W - 32.0:
 		cs -= 1
@@ -765,20 +758,19 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		line += "  -  GROSSER SPRUNG"
 	var gold: bool = c["new"] or vp or c.get("variants", false)
 	Ui.text(self, Ui.cond_b(), cx, y + 310, line, 16, Ui.GOLD_HI if gold else Ui.MUTED, 1, 0.6)
-	# above the button: the change a choice replaces, the hint of a fusion
+	# above the button: the change a choice replaces, what a new ability reacts with
 	var foot: Array = []
 	if vp:
 		foot = [["Statt: " + c["other"], Ui.MUTED]]
-	elif c.has("hint"):
-		foot = [[c["hint"], Ui.GOLD]]
+	elif c.has("mates"):
+		for m in (c["mates"] as Array).slice(0, 2):
+			foot.append(["Reagiert mit %s: %s" % [m["with"], m["name"]], Ui.GOLD])
 	elif c.get("variants", false):
 		foot = [["Danach waehlst du eine von zwei Aenderungen.", Ui.GOLD]]
 	var fit := card_fit(c, foot.size())
 	var size: int = fit["size"]
 	draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 350), c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size, fit["lines"], Ui.TEXT2 if not vp else Ui.TEXT)
 	var ry: float = y + float(fit["ry"])
-	if c.has("reaction"):
-		ry = _card_reaction(r, c, reaction_y(c)) + 26.0
 	var fn: int = fit["foot"]
 	for k in fn:
 		var ft: String = foot[k][0]
@@ -799,13 +791,11 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 ## ability has up to seven lines of text and six values: first the text gets smaller, then the values move closer,
 ## then the second line above the button goes, at last the text ends early. Returns {size (of the text), lines (how
 ## many of it, -1: all), rs (step of the values), ry (middle of the first value, from the top of the card), foot
-## (lines kept above the button)}. The card of a fusion keeps its own places (reaction_y).
+## (lines kept above the button)}.
 static func card_fit(c: Dictionary, foot_n: int) -> Dictionary:
 	var f := Ui.sans()
 	var size := 19 if c.has("variant") else 17
 	var n: int = (c["rows"] as Array).size()
-	if c.has("reaction"):
-		return {"size": size, "lines": 7, "rs": 24.0, "ry": 452.0, "foot": foot_n}
 	var rs := 24.0
 	var foot := foot_n
 	while true:
@@ -830,41 +820,11 @@ static func card_fit(c: Dictionary, foot_n: int) -> Dictionary:
 static func card_limit(foot: int) -> float:
 	return CARD_H - 70.0 if foot == 0 else CARD_H - 79.0 - (foot - 1) * FOOT_STEP - 16.0
 
-## The title of a card in one line, as large as it fits, or for the two abilities of a fusion in two: [[text, size], ...].
-static func title_lines(s: String) -> Array:
-	var f := Ui.serif_b()
-	var w := CARD_W - 48.0
-	var one := Ui.fit_size(f, s, 30, w, 22)
-	var k := s.find(" + ")
-	if k < 0 or Ui.text_w(f, s, one) <= w:
-		return [[s, one if k >= 0 else 30]]
-	var a := s.substr(0, k)
-	var b := s.substr(k + 1)
-	var size := mini(Ui.fit_size(f, a, 24, w, 14), Ui.fit_size(f, b, 24, w, 14))
-	return [[a, size], [b, size]]
-
 static func chips_w(chips: Array, size: int) -> float:
 	var w := 8.0 * (chips.size() - 1)
 	for s in chips:
 		w += Ui.text_w(Ui.cond_b(), (s as String).to_upper(), size) + size + 12.0
 	return w
-
-## Where the reaction of a fusion card begins, below its text, counted from the top of the card.
-static func reaction_y(c: Dictionary) -> float:
-	var size := 17 if not c.has("variant") else 19
-	var f := Ui.sans()
-	return 350.0 - f.get_ascent(size) + f.get_multiline_string_size(c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size).y + 10.0
-
-## The reaction of a fusion, small: "Zuendet: Dampf" with its short effect. Returns the middle of its last line.
-func _card_reaction(r: Rect2, c: Dictionary, dy: float) -> float:
-	var x := r.position.x + 32.0
-	var y := r.position.y + dy
-	draw_rect(Rect2(x, y, CARD_W - 64.0, 1.0), Color(Ui.GOLD_LO, 0.35))
-	var w := Ui.text(self, Ui.sans(), x, y + 14.0, "Zuendet:", 16, Ui.MUTED, 0, 0.5)
-	Ui.text(self, Ui.sans_b(), x + w + 6.0, y + 14.0, c["reaction"]["name"], 16, Ui.TEXT, 0, 0.5)
-	var t: String = c["reaction"]["text"]
-	Ui.text(self, Ui.sans(), x, y + 34.0, t, Ui.fit_size(Ui.sans(), t, 16, CARD_W - 64.0, 12), Ui.TEXT2, 0, 0.5)
-	return y + 34.0
 
 func _life() -> void:
 	var r := Rect2(W * 0.5 - 330, 340, 660, 330)
@@ -906,7 +866,7 @@ func _end() -> void:
 	var y := r.position.y + 200.0
 	for row in rows:
 		Ui.text(self, Ui.sans(), r.position.x + 150, y, row[0], 20, Ui.MUTED, 0, 0.5)
-		var room := r.size.x - 300.0 - Ui.text_w(Ui.sans(), row[0], 20) - 16.0       # names of fusions are long
+		var room := r.size.x - 300.0 - Ui.text_w(Ui.sans(), row[0], 20) - 16.0       # long names get smaller
 		var vs := Ui.fit_size(Ui.serif_b(), row[1], 20, room, 13)
 		Ui.text(self, Ui.serif_b(), r.end.x - 150, y, DamageMeter.fit(Ui.serif_b(), row[1], room, vs), vs, Ui.TEXT, 2, 0.5)
 		draw_line(Vector2(r.position.x + 150, y + 15), Vector2(r.end.x - 150, y + 15), Color(Ui.GOLD_LO, 0.25), 1.0)
@@ -994,7 +954,7 @@ func _crystal(c: Vector2, h: float, col: Color) -> void:
 func _build_line(list: Array) -> String:
 	var parts: Array = []
 	for f in list:
-		parts.append("%s %d" % [Reactions.name_of(f), f.rank if f.fused == 0 else f.frank])
+		parts.append("%s %d" % [f.title(), f.rank])
 	return "keine" if parts.is_empty() else ", ".join(parts)
 
 func _element() -> void:
@@ -1045,7 +1005,7 @@ func _element() -> void:
 			_socket(_sock_pos(r, 0, 1), sim.elements.weapon_el, on and ok)
 			Ui.text(self, Ui.sans_b(), r.get_center().x, r.end.y + 14.0, "Auto-Hit", 14, Color("F3EAD8"), 1, 0.6)
 		elif f != null:
-			pix.items.append_array(Ui.ability_icons(f, Rect2(r.position + Vector2(10, 10), Vector2(64, 64))))
+			pix.items.append([Ui.ability_icon(f.id), Rect2(r.position + Vector2(10, 10), Vector2(64, 64))])
 			if not ok:
 				draw_rect(r, Color(0, 0, 0, 0.5))
 			var sn := Abilities.sockets(f)

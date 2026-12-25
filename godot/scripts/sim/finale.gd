@@ -59,8 +59,9 @@ func begin(sim) -> void:
 func _stand_still(sim) -> void:
 	sim.shots.clear()
 	sim.hazards.clear()
+	sim.foes.clear()
 	sim.wel.clear()
-	for f in sim.abilities.active + sim.abilities.passive + sim.reactions.fused:
+	for f in sim.abilities.active + sim.abilities.passive:
 		if f.active:
 			f.things.clear()
 		f.fields.clear()

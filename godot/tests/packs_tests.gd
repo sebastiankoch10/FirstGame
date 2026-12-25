@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests of the packages (Packs, user 25.12.2026 "Pakete: ein Zauber je Hieb"): no ability leaves without a hit of her
 ## weapon, the order of hits and abilities, the time each hit takes, the charge, the forms of the Ladungshieb, the
-## finale, the air hit, the packages with the time of the run and their windows, the second orb, the saved run. For both
+## finale, the air hit, the packages after the main bosses and their windows, the second orb, the saved run. For both
 ## classes. Called from run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
@@ -17,7 +17,6 @@ func run_all(runner) -> void:
 	test_patterns()
 	test_every_ability()
 	test_damage()
-	test_fusion()
 	test_switch()
 	test_clock()
 	test_windows()
@@ -272,17 +271,6 @@ func test_damage() -> void:
 			h.append(r.state_hash())
 	T.check("packs: two runs with the same seed agree", h[0] == h[1] and h[2] == h[3])
 
-## The two of a fusion leave with one hit, that takes the middle of both; in the finale too.
-func test_fusion() -> void:
-	for klass in CLASSES:
-		var s := _run([Vector2(60, 0)], [101, 104], ["faecher", "rundum"], 9, klass)
-		s.reactions.take(s, {"fa": 101, "fb": 104})
-		var L := _log(s, 700)
-		var keep: Form = s.abilities.active[0]
-		var p: Form = s.reactions.partner(keep)
-		T.check("packs: %s: a fusion leaves with every hit, one cast of both" % klass, L.size() >= 5 and _all(L.slice(0, 3), func(e): return e["casts"] == {101: 1}) and s.reactions.seen.get("0_1", 0) > 0, str(L.slice(0, 3)))
-		T.check("packs: and its hit takes the middle of the two", T.near(Packs.steps_of(s, keep), (Packs._steps(s, keep) + Packs._steps(s, p)) * 0.5))
-
 ## What the list and the signs of the test room do while a blow runs.
 func test_switch() -> void:
 	var s := _run([Vector2(60, 0)], [101, 610, 660])
@@ -314,44 +302,105 @@ func test_switch() -> void:
 			break
 	T.check("packs: Nachhall echoes all three of a Faecher round her", most == 3, str(most))
 
-## The packages come with the time of the run.
+## A run with the schedule of the bosses at second t: the slots before it count as beaten.
+func _boss_run(t: float, ids: Array = [101, 610, 660]) -> Sim:
+	var s := _run([], ids)
+	s.packs.got = 1
+	s.bosses.on = true
+	s.time = t
+	s.bosses.start_at(t)
+	return s
+
+func _of_slot(s: Sim, slot: int) -> Dictionary:
+	for b in s.bosses.list:
+		if int(b["slot"]) == slot:
+			return b
+	return {}
+
+## The boss of this slot falls: one blow, then its death plays. Returns [packages while it dies, steps until it is gone].
+func _fall(s: Sim, slot: int) -> Array:
+	var b := _of_slot(s, slot)
+	s.horde.hp[s.horde.index_of(b["hid"])] = 0.0
+	var n := 0
+	var while_dying := 1
+	while not _of_slot(s, slot).is_empty() and n < 1200:
+		while_dying = maxi(while_dying, s.packs.got if s.progress.choice.is_empty() else 9)
+		s.step({})
+		n += 1
+	return [while_dying, n]
+
+## The packages come from the main bosses (user 25.12.2026, "nach dem Boss"), not with the time.
 func test_clock() -> void:
+	# where no boss comes (tests, films) their minute counts, once it is over
 	var s := _run([], [])
 	s.packs.got = 1
 	var seen := []
-	for t in [0.0, 599.9, 600.0, 1199.9, 1200.0]:
+	for t in [0.0, 600.0, 600.1, 1200.0, 1200.1]:
 		s.time = t
 		s.packs.clock(s)
 		seen.append(s.packs.got)
-	T.check("packs: package 2 comes at minute 10, package 3 at minute 20", seen == [1, 1, 2, 2, 3], str(seen))
+	T.check("packs: without bosses package 2 comes after minute 10, package 3 after minute 20", seen == [1, 1, 2, 2, 3], str(seen))
 	s = _run([Vector2(60, 0)], [101, 610, 660])
 	s.packs.got = 1
-	T.check("packs: before minute 10 she plays package 1 again and again", _log(s, 900).all(func(e): return e["pack"] == 0))
+	T.check("packs: until then she plays package 1 again and again", _log(s, 900).all(func(e): return e["pack"] == 0))
+	# the boss of minute 10 stands: three hits, however long it takes; it falls: six
+	s = _boss_run(599.9)
+	T.run(s, 60)
+	var up := not _of_slot(s, 1).is_empty()
+	s.time = 900.0
+	T.run(s, 60)
+	var waits: bool = up and s.packs.got == 1
+	var f := _fall(s, 1)
+	T.run(s, 2)
+	T.check("packs: while the boss of minute 10 stands and while it dies there is only package 1, then package 2 comes by itself",
+		waits and f[0] == 1 and f[1] < 1200 and s.packs.got == 2, "%s %s %d" % [str(waits), str(f), s.packs.got])
+	T.check("packs: the miniboss of minute 15 brings none", s.bosses.next_slot >= 3 and s.packs.got == 2, str(s.bosses.next_slot))
+	# whichever of the two main bosses falls first brings the second package
+	s = _boss_run(599.9)
+	T.run(s, 30)
+	s.time = 1200.0
+	T.run(s, 30)
+	var both := not _of_slot(s, 1).is_empty() and not _of_slot(s, 3).is_empty()
+	_fall(s, 3)
+	T.run(s, 2)
+	var one := s.packs.got
+	_fall(s, 1)
+	T.run(s, 2)
+	T.check("packs: with both main bosses on the field each that falls brings one package", both and one == 2 and s.packs.got == 3, "%s %d %d" % [both, one, s.packs.got])
+	# a run that starts later counts the bosses before it as beaten
+	seen = []
+	for m in [9, 10, 11, 20, 21]:
+		s = _boss_run(m * 60.0)
+		T.run(s, 2)
+		seen.append(s.packs.got)
+	T.check("packs: a run from minute X has the packages of the bosses before it", seen == [1, 1, 2, 2, 3], str(seen))
 	# the test room has those of its minute, up and down
 	var r := _run([], [])
 	r.packs.got = 1
 	r.packs.pack = 0
 	r.room = TestRoom.new()
 	seen = []
-	for m in [25, 10, 5, 0, 30]:
+	for m in [25, 15, 10, 0, 30]:
 		r.room.minute = m
-		r.packs.pack = 2 if m == 10 else 0
+		r.packs.pack = 2 if m == 15 else 0
 		r.packs.clock(r)
 		seen.append([r.packs.got, r.packs.pack])
 	T.check("packs: the test room has those of its minute", seen == [[3, 0], [2, 0], [1, 0], [1, 0], [3, 0]], str(seen))
+	# the boss test: the boss of minute 20 is fought with the two packages she has then
+	T.check("packs: against the boss of minute 10 one package, minute 20 two, minute 30 three", [600.0, 1200.0, 1800.0].map(func(t): return Packs.count_at(t)) == [1, 2, 3])
 
-## A real game: a window with the three forms at minute 10 and 20; the world waits, and nothing else can be chosen away.
+## A real game: after the bosses of minute 10 and 20 a window with the three forms opens by itself; the world waits, and
+## nothing else can be chosen away.
 func test_windows() -> void:
-	var s := _run([Vector2(60, 0)], [101, 610, 660])
-	s.packs.got = 1
+	var s := _boss_run(599.9)
 	s.packs.ask = true
-	s.time = 599.0
-	T.run(s, 30)
-	var early := s.progress.choice.is_empty()
-	T.run(s, 40)
+	T.run(s, 60)
+	var early := s.progress.choice.is_empty() and not _of_slot(s, 1).is_empty()
+	var f := _fall(s, 1)
+	T.run(s, 2)
 	var C: Array = s.progress.choice
-	T.check("packs: at minute 10 a window with the three forms opens for package 2 and the run waits", early and s.progress.choice_source == "form" and s.paused() and s.packs.got == 1
-		and C.map(func(c): return c["form"]) == Packs.MUSTER and C.all(func(c): return c["target"] == 1 and c["ability"] == 610 and not c["held"]), "%s %s" % [s.progress.choice_source, str(C.map(func(c): return c.get("form", "")))])
+	T.check("packs: once the boss of minute 10 is gone a window with the three forms opens for package 2 and the run waits", early and f[0] == 1 and s.progress.choice_source == "form" and s.paused() and s.packs.got == 1
+		and C.map(func(c): return c["form"]) == Packs.MUSTER and C.all(func(c): return c["target"] == 1 and c["ability"] == 610 and not c["held"]), "%s %s %s" % [s.progress.choice_source, str(f), str(C.map(func(c): return c.get("form", "")))])
 	var at := s.time
 	T.run(s, 30)
 	T.check("packs: no time passes while it is open", T.near(s.time, at, 0.0001))
@@ -359,13 +408,20 @@ func test_windows() -> void:
 	s.step({"choose": 1})
 	var ev: Array = T.events(s, "pack_open")
 	T.check("packs: the form goes to package 2, package 1 keeps its own", s.packs.got == 2 and s.packs.muster == ["faecher", "echo"] and s.progress.choice.is_empty() and ev.size() == 1 and ev[0]["pack"] == 1 and ev[0]["muster"] == "echo", "%d %s" % [s.packs.got, str(s.packs.muster)])
+	s.bosses.on = false
+	T.dummy(s, 60.0, 0.0, 1.0e9)
 	var L := _log(s, 1100)
 	T.check("packs: her Ladungshieb of package 2 throws ability 2 in it", L.any(func(e): return e["pack"] == 1 and e["hit"] == 3 and int(e["casts"].get(610, 0)) >= 2), str(L.filter(func(e): return e["hit"] == 3)))
+	s.bosses.on = true
+	s.bosses.start_at(1200.0)
 	s.time = 1200.0
+	T.run(s, 30)
+	var stands := s.progress.choice.is_empty() and not _of_slot(s, 3).is_empty()
+	_fall(s, 3)
 	T.run(s, 2)
 	C = s.progress.choice
-	T.check("packs: at minute 20 the finale comes and the form of package 1 may be chosen anew, the one she has is marked",
-		s.progress.choice_source == "form" and C.size() == 3 and C.all(func(c): return c["target"] == 0 and c["ability"] == 101) and C.map(func(c): return c["held"]) == [true, false, false])
+	T.check("packs: after the boss of minute 20 the finale comes and the form of package 1 may be chosen anew, the one she has is marked",
+		stands and s.progress.choice_source == "form" and C.size() == 3 and C.all(func(c): return c["target"] == 0 and c["ability"] == 101) and C.map(func(c): return c["held"]) == [true, false, false])
 	T.run(s, 30)
 	s.step({"choose": 2})
 	T.check("packs: taken, all three packages are hers", s.packs.got == 3 and s.packs.muster == ["rundum", "echo"] and s.packs.due(s) == 0)

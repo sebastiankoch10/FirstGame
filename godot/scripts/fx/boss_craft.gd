@@ -1753,13 +1753,14 @@ func _shots() -> void:
 		if not SHOTS.has(S.fam[i]):
 			continue
 		var gx := S.x[i]
-		var gy := S.y[i] + Hero.CORE_H
+		var gy := S.ground_y(i)
 		if not seen(gx, gy):
 			continue
 		var how: Array = SHOTS[S.fam[i]]
 		var mat: int = how[0]
 		var big: float = how[2]
-		var p := U.fig3(gx, gy, Hero.CORE_H) + Vector3(0, sim.map.floor_h(gx, gy) / M, 0)
+		var low := U.fig3(gx, gy, 0.0).y + sim.map.floor_h(gx, gy) / M      # its ground: what it sheds falls no deeper
+		var p := U.fig3(gx, gy, S.height(i)) + Vector3(0, sim.map.floor_h(gx, gy) / M, 0)
 		var v := Vector3(S.vx[i], 0.0, S.vy[i]).normalized()
 		if i < balls.visible_instance_count:                # the round light of every shot (WorldView) is only its core here
 			balls.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * float(how[3])), p))
@@ -1769,21 +1770,21 @@ func _shots() -> void:
 					craft.jet(p + v * 0.18, (-v + Vector3(0, 0.12 * sin(time * 12.0 + k * 3.0 + i), 0)) * (1.7 - 0.4 * k) * big, (1.0 - 0.2 * k) * big, flame(mat), i * 3.0 + k, 1.0, 1.6)
 				shine(p, 0.62 * big, BossMatter.core(mat) * 0.9)
 				if beat("sf%d" % i, 0.06):
-					craft.streak(p, -v * between(0.5, 2.0) + Vector3(0, between(0.0, 1.2), 0), p.y - 0.8, 0.05, 0.08, 0.6, tone(mat, 1.0), 0.6, -4.0, 1.2)
+					craft.streak(p, -v * between(0.5, 2.0) + Vector3(0, between(0.0, 1.2), 0), low, 0.05, 0.08, 0.6, tone(mat, 1.0), 0.6, -4.0, 1.2)
 			"tail":                                         # its painted piece flies in BossView; only its light follows here
 				craft.jet(p - v * 0.1, -v * 1.3 * big, 0.6 * big, flame(mat), i * 3.0, 0.8, 1.6)
 				if beat("sf%d" % i, 0.07):
-					craft.streak(p, -v * between(0.3, 1.2), p.y - 0.8, 0.04, 0.10, 0.5, tone(mat, 1.0), 0.8, -3.0, 1.2)
+					craft.streak(p, -v * between(0.3, 1.2), low, 0.04, 0.10, 0.5, tone(mat, 1.0), 0.8, -3.0, 1.2)
 			"gust":                                         # wind: only what it carries can be seen
 				if beat("sg%d" % i, 0.045):
 					matter.puff(p + Vector3(between(-0.2, 0.2), between(-0.3, 0.2), 0), between(0.9, 1.5) * big, 0.55, matter.earth(0.42), v * 1.5)
-					craft.streak(p + Vector3(0, between(-0.3, 0.3), 0), v * between(5.0, 8.0), p.y - 0.9, 0.05, 0.12, 0.35, Color(0.85, 0.80, 0.70), 0.5, 0.0, 0.5, 0.0, 0.5)
+					craft.streak(p + Vector3(0, between(-0.3, 0.3), 0), v * between(5.0, 8.0), low, 0.05, 0.12, 0.35, Color(0.85, 0.80, 0.70), 0.5, 0.0, 0.5, 0.0, 0.5)
 			_:
 				fly(p - v * 0.75, v * 1.35 * big, 0.27 * big, tone(mat, 1.0), 0.4, BossMatter.SHINE[mat])
 				fly(p - v * 0.85 + Vector3(0, 0.12, 0.08), v * 0.8 * big, 0.17 * big, tone(mat), 0.7, BossMatter.SHINE[mat])
 				shine(p, 0.42 * big, BossMatter.core(mat) * 0.55)
 				if beat("si%d" % i, 0.05):
-					craft.streak(p, -v * between(0.2, 1.0), p.y - 0.8, 0.035, 0.12, 0.4, tone(mat, 1.0), 0.9, -3.0, 1.2)
+					craft.streak(p, -v * between(0.2, 1.0), low, 0.035, 0.12, 0.4, tone(mat, 1.0), 0.9, -3.0, 1.2)
 
 ## The walls of a boss (BossWalls): each piece shoots up when the logic lets it stand and stays as long as it does.
 func _walls_of(b: Dictionary) -> void:

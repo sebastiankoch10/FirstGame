@@ -34,7 +34,6 @@ func _ready() -> void:
 		Saves.from_title = false
 		get_tree().change_scene_to_file.call_deferred("res://scenes/main.tscn")
 		return
-	Ui.prepare_window(get_window(), opt)
 	Saves.launch = {}
 	if opt.has("title"):
 		# pictures of the title never touch the real save games

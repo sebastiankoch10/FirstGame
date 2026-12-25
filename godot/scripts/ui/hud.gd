@@ -167,8 +167,6 @@ func handle(e: Dictionary) -> void:
 			toast("Weiter! Noch %d Leben" % int(e["lives"]), Ui.UP)
 		"ab_learn":
 			toast(("Neu: %s" % e["title"]) if e["new"] else ("%s Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
-		"rx_fusion":
-			toast(("Fusion: %s" % e["title"]) if int(e["rank"]) <= 1 else ("Fusion: %s, Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
 		"orb_grant":
 			toast("Elementkugel: %s" % e["name"], Ui.element_col(e["el"]))
 		"gear_get":
@@ -651,7 +649,7 @@ func _placed(k: int) -> Form:
 	var list: Array = sim.abilities.active if k < 3 else sim.abilities.passive
 	return list[k % 3] if k % 3 < list.size() else null
 
-## A place of the plate with the symbol of its ability (of a fusion both).
+## A place of the plate with the symbol of its ability.
 func _slot(ci: CanvasItem, r: Rect2, k: int) -> void:
 	ci.draw_texture_rect(Ui.tex("slot"), r.grow(4.0 * r.size.x / SIZE), false)
 	var f := _placed(k)
@@ -659,8 +657,7 @@ func _slot(ci: CanvasItem, r: Rect2, k: int) -> void:
 		return
 	var at := _inner(r)
 	ci.draw_rect(at, Color("07060a"))
-	for it in Ui.ability_icons(f, at):
-		ci.draw_texture_rect(it[0], it[1], false)
+	ci.draw_texture_rect(Ui.ability_icon(f.id), at, false)
 
 ## The symbol in a place of the bar.
 static func _inner(r: Rect2) -> Rect2:
@@ -669,7 +666,7 @@ static func _inner(r: Rect2) -> Rect2:
 
 func _slot_state(k: int) -> Array:
 	var f := _placed(k)
-	return [-1] if f == null else [f.id, f.fused]
+	return [-1] if f == null else [f.id]
 
 ## What runs on it. An active one shows the wind-up of the hit that throws it: what is still to come is dark, heavy
 ## abilities open slowly; the next one to be thrown has a bright frame. A shield shows how much it still takes (the part
@@ -712,7 +709,7 @@ func _clock_state(k: int) -> Array:
 		return [_wind(f), sim.packs.shows(sim, f)]
 	return [f.cur, f.cap, f.flash, f.el]
 
-## Its rank in a diamond at the corner (of a fusion the rank of the fusion) and its sockets on the upper edge, the orbs
+## Its rank in a diamond at the corner and its sockets on the upper edge, the orbs
 ## as stones (K85: two for an active ability, one for a passive one).
 func _badge(ci: CanvasItem, r: Rect2, k: int) -> void:
 	var f := _placed(k)
@@ -720,7 +717,7 @@ func _badge(ci: CanvasItem, r: Rect2, k: int) -> void:
 	var y := r.position.y
 	var s := r.size.x
 	Ui.piece(ci, "rank", x + s - 4.0, y + s - 4.0)
-	Ui.text(ci, Ui.serif_b(), x + s - 4.0, y + s - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
+	Ui.text(ci, Ui.serif_b(), x + s - 4.0, y + s - 5.0, str(f.rank), 15, Ui.GOLD_HI, 1, 0.8)
 	for j in Abilities.sockets(f):
 		Ui.gem(ci, Vector2(x + 12.0 + j * 16.0, y + 3.0), f.el if j == 0 else f.el2, 6.0)
 
@@ -743,7 +740,7 @@ func _reaction(ci: CanvasItem, r: Rect2, k: int) -> void:
 
 func _badge_state(k: int) -> Array:
 	var f := _placed(k)
-	return HudPart.NONE if f == null else [f.rank if f.fused == 0 else f.frank, Abilities.sockets(f), f.el, f.el2]
+	return HudPart.NONE if f == null else [f.rank, Abilities.sockets(f), f.el, f.el2]
 
 ## How strongly the red ring round the life globe glows: a hit, or a life below 30 % (it pulses).
 func _globe_red() -> float:

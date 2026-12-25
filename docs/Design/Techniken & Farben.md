@@ -26,8 +26,8 @@ Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine
 - Eine gemeinsame Shader-Familie bewegt kachelbare Graustufenmuster, löst die Oberfläche auf und betont Kanten. So werden aus denselben Körpern eine Flammenkrone, aufklappende Eisblätter oder ein verzweigter Lichtbogen. Eigene Bildfolgen und eigene Shader je Fähigkeit entfallen.
 - Partikel, Licht und Nachbearbeitung des Spiels unterstützen den Treffermoment. Die Regeln in [[Visuelles Leitbild & Animation]] 8 gelten auch beim Zusammentreffen mehrerer Fähigkeiten.
 
-### Wahlränge und Fusionen (18.12.2026)
-Die Form zeigt auf Rang 3 einen hellen Kern oder laufende Querstreifen, auf Rang 6 zwei Adern oder wandernde Winkel, auf Rang 9 Doppelpulse oder kristalline Lichtpunkte. Die drei Entscheidungen bleiben zusammen sichtbar. Bei Fusionen wird die Spur des Partnerelements von Stufe 1 bis 9 breiter. Die Wahlränge bestimmen Richtung, weiche oder gestufte Bewegung und doppelte oder geteilte Spur. Das Muster bleibt innerhalb der vorhandenen Oberfläche. → [[Formen & Elemente]], [[Godot-Fassung|Zauber & Passiva]]
+### Wahlränge (18.12.2026)
+Die Form zeigt auf Rang 3 einen hellen Kern oder laufende Querstreifen, auf Rang 6 zwei Adern oder wandernde Winkel, auf Rang 9 Doppelpulse oder kristalline Lichtpunkte. Die drei Entscheidungen bleiben zusammen sichtbar. Die Wahlränge bestimmen Richtung, weiche oder gestufte Bewegung und doppelte oder geteilte Spur. Das Muster bleibt innerhalb der vorhandenen Oberfläche. → [[Formen & Elemente]], [[Godot-Fassung|Zauber & Passiva]]
 
 ## 2. Grundtechniken
 Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8.3), Tiefe (8.4) und drei Stufen: **Stufe 1** kompakt, **Stufe 6** groß mit einem zusätzlichen Bestandteil, ~~**Stufe 9** wie 6 plus Haki-Kranz (8.7).~~ *Seit 05.12.2026 (Nutzer: Haki komplett raus) zeigt Rang 9 die Stufe 6; die Stufe-9-Zeilen der Bögen und der Haki-Kranz bleiben ungenutzt im ArtPack (Haki-Blitze als Idee für Boss-Attacken).* Die Größe folgt immer der Trefferfläche. Die Angaben „9 dazu Haki-Kranz“ unten sind damit historisch.
@@ -306,7 +306,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Godot-Fassung|Li
 | Moosgolem | Beschwörung, Figur; Angriff als Einschlag mit Staubkranz | Figur von Codex, Erscheinen und Vergehen mit Beschwörung (04.12.), nicht aufgenommen |
 | Notwehr | Welle/Ring (Druckwelle) beim Treffer | Letzter Funke mit dem Nova-Ring in Feuer (04.12.), brauchbar (klein) |
 
-### 5.3 Reaktionen (15) und Fusion
+### 5.3 Reaktionen (15)
 
 **Grafikquellen von Codex, eingebaut 05.12. (technisch geprüft, keine Bewertung):** Elementreaktionen, Kontaktübersicht und Einzelverträge. Alle zwölf beauftragten Gruppen, inklusive sieben Körper-Zündvarianten und Zusatzformen für Wolkenschlag, Eissplitter und Seelenflammensprung. Keine Rangblöcke und kein Haki; die folgende Ist-Tabelle wird durch Quellen allein nicht zum Laufzeitnachweis. Vorhandene Formen für Feuersturm, Gletscher, Erdung und Seelenfrost bleiben unverändert.
 
@@ -331,7 +331,6 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Godot-Fassung|Li
 - **Regeln des Einbaus (05.12.):** Zündbogen in der Farbe des Zustands am Körper (Ferne hinter dem Körper), Trefferbild der Zündung nach 0,18 s; dort startet die Reaktionsform, Schaden, Ton und Licht kommen auf ihrem Trefferbild. Farben je Ebene: Ferne und Kern tragen das Material, die Nähe die Funken des zweiten Elements. Dunkle Massen (Sturmwolke, Leere, Seelenfeuer, Kruste, Dampf) nehmen Materialrampen (`style_material` in `scripts/style_colors`): dunkle Graustufen bleiben dunkel, nur Risse, Adern und Kanten leuchten; Elementrampen sind für Energie gedacht und machten aus ihnen flache helle Farbflächen. Materie nimmt das Weltlicht (vor dem Licht gezeichnet), Glühendes nicht. Der Zündbogen „Dunkel“ nimmt die Leere. Wind hat keine eigene Rampe in diesen Formen (Grün passt weder zu Schnee noch Wolke). Bodenformen sind flache Ellipsen mit dem Ansatz am Vorderrand (0,3 Radius unter der Mitte gezeichnet). Alles in einer Pixelgröße.
 - **Nachtrag von Codex, eingebaut 05.12.** (Übersicht): Bosse und Minibosse zünden mit der großen Zündung (Ferne hinter dem Bosskörper). Eine größere Trefferfläche bekommt eine eigene, größere Zeichnung, nie eine skalierte. Formen mit zwei Kontaktpunkten (Wolkenblitz) werden gewählt, gespiegelt und um ihren Bodenpunkt gedreht.
 - **Pixel-Effekte der 3D-Welt, eingebaut 05.12.** ([Übersicht](../../FirstGame_ArtPack/vfx/stil_2026-12/welt_level2/README.md), `scripts/w3_pixfx`, [[Welt 3D]]): Flammen in der Feuerrampe; Wasserringe mit der Materialrampe „water“ flach auf der Wasserfläche; Nebelbänke mit der Materialrampe „mist“ an der Zonenfront. Ringe und Nebel nehmen das Weltlicht.
-- **Fusion:** die Techniken beider Fähigkeiten in einer Attacke, Farbe der ersten mit Funken der zweiten; Treffer zünden die Reaktion.
 
 ### 5.4 Auto-Hits der Klassen
 | Klasse | Soll | Heute |

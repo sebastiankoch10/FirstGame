@@ -2,7 +2,7 @@ class_name PackSigns
 extends RefCounted
 ## The signs of the packages of her hits (Packs, user 25.12.2026: the forms must be easy to see and joined to the rest
 ## of the interface). Hud draws the three of them over the bar: the form in a diamond that fills with the hits that
-## landed, its name, three points, and on a package she does not have yet the minute it comes. The package she is in
+## landed, its name, three points, and on a package she does not have yet the boss that brings it. The package she is in
 ## stands bright and larger, and glows when the Ladungshieb is ready. What the Ladungshieb throws in the element of the
 ## second orb (Packs.second) has the colour of that element. The window of a new package (Screens) shows each form as a
 ## small moving picture (scene).
@@ -71,7 +71,7 @@ static func draw(ci: CanvasItem, sim: Sim, p: int, pop: float, beat: float) -> v
 		Ui.diamond(ci, c.x, c.y, r, Color(DARK, 0.85), Color(LOCKED, 0.55))
 		mark(ci, c, r / 38.0, S[1], Color(LOCKED, 0.55), [])
 		Ui.text(ci, Ui.cond_b(), tx, Y - 12.0, "PAKET %d" % (p + 1), 18, Color(Ui.TEXT2, 0.9), 0, 0.9)
-		Ui.text(ci, Ui.cond_b(), tx, Y + 11.0, "ab %d:00" % int(Packs.AT[p] / 60.0), 21, Color(Ui.TEXT2, 0.95), 0, 0.9)
+		Ui.text(ci, Ui.cond_b(), tx, Y + 11.0, "Boss %d:00" % Packs.minute_of(p), 21, Color(Ui.TEXT2, 0.95), 0, 0.9)
 		return
 	var hot: bool = S[4]
 	var lost: int = S[5]

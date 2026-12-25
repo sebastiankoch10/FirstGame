@@ -50,6 +50,7 @@ func mine() -> bool:
 	return enabled and not probe.contains("others")
 var abilities := FxAbilities.new() # the picture of the abilities: form x element
 var boss := BossCraft.new()        # the attacks of the bosses that are rebuilt after Path of Exile 2
+var foes := FoeCraft.new()         # the attacks of the horde, and the shadow under every hostile shot
 
 func setup(s: Sim, w: WorldView, r: CameraRig, a: Sfx) -> void:
 	world = w
@@ -60,6 +61,8 @@ func setup(s: Sim, w: WorldView, r: CameraRig, a: Sfx) -> void:
 	abilities.setup(self)
 	add_child(boss)
 	boss.setup(self)
+	add_child(foes)
+	foes.setup(self)
 
 func _build_emitters() -> void:
 	var YV := GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
@@ -108,9 +111,9 @@ const MEV_WAVE_PULSE := Color8(210, 230, 255)
 const MEV_PORTAL_PULSE := Color8(190, 140, 255)
 const PLACE_SOUND := {"ruin": "level_up", "altar": "spell_upgrade", "spring": "heal_cast", "shrine": "level_up", "camp": "ui_click"}
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
-const FAM_COL := [Color(1.0, 0.25, 0.16), Color(1.0, 0.2, 0.5), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
+const FAM_COL := [Color(0.85, 0.88, 0.95), Color(0.72, 0.60, 1.0), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
 	Color(1.0, 0.5, 0.16), Color(0.4, 0.75, 1.0), Color(1.0, 0.9, 0.78), Color(1.0, 0.36, 0.72), Color(1.0, 0.8, 0.42), Color(1.0, 0.42, 0.2),
-	Color(0.95, 0.24, 0.4)]   # Shots.FAM_* (fire, ice, pearl, glass, star, rose and dirge since package 3)
+	Color(0.95, 0.24, 0.4), Color(0.66, 0.86, 0.34)]   # Shots.FAM_*: what flashes where a shot hits
 
 func _fig(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
@@ -138,7 +141,7 @@ func _wet(x: float, y: float, strength: float, spray: float = 0.0, dust: float =
 func handle(e: Dictionary) -> void:
 	if probe.contains("others") and own(e["t"]):
 		return
-	if abilities.handle(e):
+	if abilities.handle(e) or foes.handle(e):
 		return
 	match e["t"]:
 		"heavy_swing":
@@ -220,7 +223,7 @@ func handle(e: Dictionary) -> void:
 				glow(p, Color(1.0, 0.25, 0.2), 4.0, 0.25, 0.8, 0.12)
 				if e["share"] >= 0.2:       # a heavy strike landed: the air bends once
 					bend(p, 2.2, 0.7, 0.2)
-					flash(p, Color(1.0, 0.3, 0.2), 6.0, 5.0, 0.2)
+					flash(p, Color(1.0, 0.3, 0.2), 6.0, 5.0, 0.2, 0.0, 0.0)      # no gleam: glass and water would show it as a red ball under her
 		"perfect_dodge":
 			audio.play("heavy_counter", 1.0)
 			if enabled:
@@ -326,20 +329,12 @@ func handle(e: Dictionary) -> void:
 				audio.play("e_dark_cast", 0.6)
 			elif String(e["kind"]).begins_with("forest_"):
 				_forest_burst(e)
-		"shots_charge":
-			# the shooter gathers light before it fires
-			if enabled and e["time"] > 0.0 and crowd("scharge") < 6:
-				glow(_fig(e["x"], e["y"], Hero.CORE_H), FAM_COL[e["fam"]], 4.0, 0.7, 0.12, e["time"])
-		"shots_wave":
-			audio.play("e_dark_cast", 0.45)
-			if enabled and crowd("swave") < 6:
-				glow(_fig(e["x"], e["y"], Hero.CORE_H), FAM_COL[e["fam"]], 5.0, 0.15, 0.6, 0.09)
 		"shot_hit":
 			if enabled:
-				glow(_fig(e["x"], e["y"], Hero.CORE_H), FAM_COL[e["fam"]], 6.0, 0.15, 0.8, 0.1)
+				glow(_fig(e["x"], e["y"], Shots.FLY_H), FAM_COL[e["fam"]], 5.0, 0.15, 0.7, 0.1)
 		"shot_cut":
 			if enabled:
-				var p := _fig(e["x"], e["y"], Hero.CORE_H)
+				var p := _fig(e["x"], e["y"], Shots.FLY_H)
 				burst("steel", p, 0.3, e["dir"])
 				if crowd("scut") < 4:
 					glow(p, STEEL, 4.0, 0.1, 0.4, 0.07)
@@ -940,6 +935,7 @@ func frame(dt: float) -> void:
 	boss.lit_by(world.env, world.moon)
 	update(dt)
 	boss.frame(dt)
+	foes.frame(dt)
 	if probe != "":
 		_probe(self)
 

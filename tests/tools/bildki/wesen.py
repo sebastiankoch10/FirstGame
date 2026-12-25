@@ -125,7 +125,7 @@ FIGURES = {
     },
     # the Blitzechse of the glass desert: charges itself, then lightning strikes all around
     "blitzechse": {
-        "atlas": "storm_lizard", "choice": "glas_echse.png", "mirror": False, "view": "left", "height": 200, "zoom": 3,
+        "atlas": "storm_lizard", "choice": "glas_echse.png", "mirror": False, "view": "left", "height": 200, "zoom": 3, "limbs": "beast", "feet": 800,
         "kind": "lizard", "cut": "plain",
         "look": "a strong heavy desert lizard on four short legs with dark violet scales and a pale belly, a row of long "
                 "pointed glass spikes on its back in which small bright lightning flashes, an open mouth with teeth, a "
@@ -1421,7 +1421,8 @@ def cut_all(figure, folder):
     """Every picture of the atlas in its order: (key of the row, number, picture at the size of the game)."""
     if FIGURES[figure].get("limbs"):                # its limbs are moved out of the standing pictures (glieder.py)
         import glieder
-        return glieder.cut_all(figure, folder)
+        import vierbeiner
+        return (vierbeiner if FIGURES[figure]["limbs"] == "beast" else glieder).cut_all(figure, folder)
     f, refs, out = FIGURES[figure], folder / "vorlagen", []
     views, cut = views_of(f), plain if f.get("cut") == "plain" else free
     stand = {view: standing(f, folder, view) if f.get("cut") == "plain" else cut(refs / f"stand_{view}.png") for view in views}

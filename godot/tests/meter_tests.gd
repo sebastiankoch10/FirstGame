@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests of the damage meter (K81 package 6, Teil 3b; damage_meter and run_spell_stats of the GameMaker version, K70):
 ## every source books what reached a life (weapon, abilities, discharges, reactions, burns by their source), healing
-## and shielding, a fusion is one row, the rows are sorted with share and rate, the small meter of the HUD (key M,
+## and shielding, the rows are sorted with share and rate, the small meter of the HUD (key M,
 ## stored with the settings), the large one on the status tab, the strip of the spells tab and the end of the run.
 
 const ROOT := "user://_tests_meter/"
@@ -17,7 +17,6 @@ func run_all(runner) -> void:
 	test_burns()
 	test_heal_block()
 	test_rows()
-	test_fusion()
 	test_hud()
 	test_menus()
 	DirAccess.remove_absolute(ROOT + Settings.FILE)
@@ -109,25 +108,6 @@ func test_rows() -> void:
 	var col_ok: bool = DamageMeter.color(R[1]) == DamageMeter.STEEL and DamageMeter.color(R[2]) == DamageMeter.AMBER and DamageMeter.color(R[0]) == (Ui.element_col(f.el) if f.el >= 0 else DamageMeter.PLAIN)
 	T.check("meter: a row in its element, steel for the weapon, amber for the reactions; short numbers (dmeter_color, dmeter_short)",
 		col_ok and DamageMeter.short(950.0) == "950" and DamageMeter.short(12345.0) == "12.3k" and DamageMeter.short(1204000.0) == "1.20M", "%s %s %s" % [DamageMeter.color(R[0]), DamageMeter.short(12345.0), DamageMeter.short(1204000.0)])
-
-func test_fusion() -> void:
-	var s := Sim.new(Campaign.DEFAULT, 1)
-	var a := _form(s, "geschoss")
-	var b := _form(s, "kette")
-	a.fused = b.id
-	s.abilities.active.erase(b)
-	s.abilities.passive.erase(b)
-	s.reactions.fused.append(b)
-	s.stats.damage(a.id, 100.0, 0.0)
-	s.stats.damage(b.id, 60.0, 0.0)
-	a.casts = 3
-	b.casts = 2
-	var R: Array = s.stats.rows(s, 0)["rows"]
-	var name: String = R[0]["name"] if R.size() > 0 else ""
-	var one: bool = R.size() == 1 and R[0]["amount"] == 160.0 and name == Reactions.name_of(a) and name == "%s + %s" % [a.title(), b.title()]
-	var st := s.stats.of_ability(s, a)
-	T.check("meter: a fusion is one row of both its abilities, the strip of the spells tab counts both (K70, spell_fused_partner)",
-		one and st["damage"] == 160.0 and st["casts"] == 5, "%s %s" % [str(R), str(st)])
 
 func test_hud() -> void:
 	Settings.reset()

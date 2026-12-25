@@ -8,7 +8,7 @@ extends Node
 
 const SIZE := Vector2i(960, 600)
 const FOV := 24.0                     # closer than the game's camera: she and the dummy fill the small picture
-const MINUTE := 20                    # all three packages of her hits are there (Packs.clock)
+const MINUTE := 21                    # all three packages of her hits are there: the boss of minute 20 is beaten (Packs.count_at)
 const NEAR := {"samurai": 46.0, "mage": 150.0}      # her distance to the dummy
 const ENEMIES := 5
 const ENDLESS := 1.0e9

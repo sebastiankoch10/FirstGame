@@ -118,9 +118,8 @@ func elite_drop(sim, x: float, y: float) -> void:
 		var a := deg_to_rad(k * 360.0 / ElementBank.ELITE_BIG + 30.0)
 		drop_big(x, y - 10.0, x + cos(a) * 34.0, y + sin(a) * 22.0, ElementBank.ELITE_VALUE, sim.bank.roll(), 0.45)
 
-## A boss falls (element_boss_burst): its large particles in the colours of its identity, scattered around it.
-func boss_burst(sim, x: float, y: float, key_name: String, main: bool) -> void:
-	var els := ElementBank.boss_elements(key_name, sim.bank.level_main)
+## A boss falls (element_boss_burst): its large particles of random elements, scattered around it.
+func boss_burst(sim, x: float, y: float, main: bool) -> void:
 	var cnt: int = ElementBank.BOSS_BIG["main" if main else "mini"]
 	var val: float = ElementBank.BOSS_VALUE["main" if main else "mini"]
 	var play: Rect2 = sim.map.play
@@ -129,7 +128,7 @@ func boss_burst(sim, x: float, y: float, key_name: String, main: bool) -> void:
 		var r := (70.0 if main else 46.0) + ((k * 37) % 5) * (26.0 if main else 16.0)
 		var tx := clampf(x + cos(a) * r, play.position.x + 24.0, play.end.x - 24.0)
 		var ty := clampf(y + sin(a) * r * 0.62, play.position.y + 24.0, play.end.y - 24.0)
-		drop_big(x, y - 30.0, tx, ty, val, int(els[k % els.size()]), 0.55 + ((k * 13) % 7) * 0.03)
+		drop_big(x, y - 30.0, tx, ty, val, sim.bank.roll(), 0.55 + ((k * 13) % 7) * 0.03)
 
 ## Where particle i is now: a large one on its way out between where it fell and where it lands.
 func at(i: int) -> Vector2:
@@ -286,8 +285,8 @@ func open_element_choice(sim, first: int) -> void:
 	choice_age = 0.0
 	sim.emit({"t": "choice_open", "source": "element"})
 
-## The window of a new package (Packs, user 25.12.2026): its form as three large cards, at the third package the form of
-## package 1 anew. The run waits like at a level-up.
+## The window of a new package after a main boss (Packs, user 25.12.2026): its form as three large cards, at the third
+## package the form of package 1 anew. The run waits like at a level-up.
 func open_form_choice(sim, pack: int) -> void:
 	choice = sim.packs.cards(sim, pack)
 	choice_source = "form"
@@ -302,7 +301,7 @@ func choose(sim, k: int) -> bool:
 	var c: Dictionary = choice[k]
 	var ty: String = c.get("type", "")
 	if c.get("variants", false):
-		choice = sim.reactions.variant_cards(sim, c) if ty == "fusionrank" else sim.abilities.variant_cards(c["id"], c["rank"])
+		choice = sim.abilities.variant_cards(c["id"], c["rank"])
 		choice_age = 0.0
 		sim.emit({"t": "choice_variant", "title": c["title"], "rank": c["rank"]})
 		return true
@@ -310,12 +309,8 @@ func choose(sim, k: int) -> bool:
 		sim.elements.grant(sim, int(c["el"]))       # echoice_take
 	elif ty == "form":
 		sim.packs.take(sim, int(c["pack"]), String(c["form"]))
-	elif ty == "fusion":
-		sim.reactions.take(sim, c)                  # rx_take
 	elif ty == "duo":
 		sim.reactions.take_gift(sim, c)             # a gift (rx_take "duo")
-	elif ty == "fusionrank":
-		sim.reactions.rank_up(sim, c)               # fmc_fusion_take, with its choice
 	else:
 		sim.abilities.learn(sim, c["id"])
 		if c.has("variant"):

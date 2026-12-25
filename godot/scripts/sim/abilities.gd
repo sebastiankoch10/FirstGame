@@ -31,7 +31,7 @@ var echoes: Array = []            # f_echo: [seconds waited, form, values at hal
 var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
 var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
 var packs: Packs                  # the packages of her hits (Sim sets it): the second versions they mix in act too
-var rx: Reactions                 # the reactions and fusions of the run (Sim sets it): the partners of the fusions cast too
+var rx: Reactions                 # the reactions of the run (Sim sets it): their gift is a card of the level-up
 var on_hits := true               # off, the abilities cast on their own clocks (measuring, tests of the forms)
 
 func setup(seed_value: int) -> void:
@@ -84,30 +84,16 @@ func find(id: int) -> Form:
 	for f in passive:
 		if f.id == id:
 			return f
-	for f in _fused():
-		if f.id == id:
-			return f
 	return null
-
-## The partners of the fusions: they left the bar and go on casting (rx.fused).
-func _fused() -> Array:
-	return [] if rx == null else rx.fused
 
 ## The second versions the Ladungshieb mixes in (Packs.twins). They are no abilities of the build: nothing
 ## finds, learns or offers them.
 func twins() -> Array:
 	return [] if packs == null else packs.twins.values()
 
-## Is f still at work: on its place, in a fusion, or the second version of one that is?
+## Is f still at work: on its place, or the second version of one that is?
 func works(f: Form) -> bool:
-	return active.has(f) or _fused().has(f) or twins().has(f)
-
-## Every place is taken and every ability stands on rank 9: only now the ranks of the fusions are offered (user
-## 22.12.2026).
-func full() -> bool:
-	if active.size() < AbilityData.slots(true) or passive.size() < AbilityData.slots(false):
-		return false
-	return (active + passive).all(func(f: Form) -> bool: return f.rank >= AbilityData.MAX_RANK)
+	return active.has(f) or twins().has(f)
 
 func rank_of(id: int) -> int:
 	var f := find(id)
@@ -122,16 +108,13 @@ static func pool() -> Array[int]:
 	out.sort()
 	return out
 
-## The learned ability of a form ("geschoss", "schild", ...), null without one; the partner of a fusion counts, so its
-## form is never offered again (fm_entry_of_form).
+## The learned ability of a form ("geschoss", "schild", ...), null without one
+## (fm_entry_of_form).
 func of_form(key: String) -> Form:
 	for f in active:
 		if f.key == key:
 			return f
 	for f in passive:
-		if f.key == key:
-			return f
-	for f in _fused():
 		if f.key == key:
 			return f
 	return null
@@ -220,9 +203,7 @@ func give_element(sim, f: Form, el: int, socket: int = -1) -> Form:
 	nf.ranked(sim, 0)
 	if nf.active:
 		nf.cooldown = minf(f.cooldown, float(nf.values(sim)["cooldown"]))
-	nf.fused = f.fused                 # a fusion stays with its ability
-	nf.frank = f.frank
-	nf.el2 = f.el2                     # and so does the orb in its second socket (K85)
+	nf.el2 = f.el2                     # the orb in its second socket stays (K85)
 	if packs != null and nf.active:
 		packs.swap(sim, f, nf)
 	sim.emit(nf.tag("ab_element", {"title": nf.title(), "from": f.id, "old": f.el, "x": sim.hero.x, "y": sim.hero.y}))
@@ -323,8 +304,6 @@ func offers(level: int, source: String = "levelup") -> Array:
 			upgrades.append(o)
 		else:
 			fresh.append(o)
-	if rx != null:
-		upgrades.append_array(rx.rank_offers(self))   # the next rank of a fusion counts as an upgrade (fmc_fusion_offers)
 	var options: Array = []
 	if source == "levelup" and level <= int(AbilityData.rule("early_offers")) + 1:
 		for k in 2:
@@ -337,19 +316,11 @@ func offers(level: int, source: String = "levelup") -> Array:
 	while options.size() < 3 and upgrades.size() + fresh.size() > 0:
 		var use_upgrade := upgrades.size() > 0 and (fresh.size() == 0 or _random(100) < 65)
 		options.append(_draw(upgrades if use_upgrade else fresh))
-	# a possible fusion always takes a card; a gift ("Gabe") is rare: one in eight level-ups, at most one a run
+	# a gift ("Gabe") is rare: one in eight level-ups, at most one a run
 	# (rx_offers, spell_choices_v2)
-	var rxo: Array = [] if rx == null else rx.offers(self)
-	var fus: Array = []
-	var duo: Array = []
-	for o in rxo:
-		(fus if o["type"] == "fusion" else duo).append(o)
-	var pick: Dictionary = {}
-	if fus.size() > 0:
-		pick = fus[_random(fus.size())]
-	elif duo.size() > 0 and _random(8) == 0:
-		pick = duo[_random(duo.size())]
-	if not pick.is_empty():
+	var gifts: Array = [] if rx == null else rx.offers(self)
+	if gifts.size() > 0 and _random(8) == 0:
+		var pick: Dictionary = gifts[_random(gifts.size())]
 		if options.size() >= 3:
 			options[2] = pick
 		else:
@@ -396,6 +367,18 @@ func _dress(o: Dictionary) -> void:
 	if to > 0:
 		o["id"] = to
 
+## The abilities she holds whose element reacts with the one of f: [{with (title), name (of the reaction), el}], the
+## active ones first. A new card names them, so an element can be chosen for what it sets off.
+func mates(f: Form) -> Array:
+	var out: Array = []
+	if not Reactions.strikes(f):
+		return out
+	for g: Form in active + passive:
+		var p := Reactions.pair(f.el, g.el)
+		if not p.is_empty() and Reactions.strikes(g):
+			out.append({"with": g.title(), "name": p["name"], "el": g.el})
+	return out
+
 ## The card of an option: what the next rank is and what it changes.
 func card(sim, o: Dictionary) -> Dictionary:
 	if o.has("type"):
@@ -415,6 +398,10 @@ func card(sim, o: Dictionary) -> Dictionary:
 		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
 	if AbilityData.choice_rank(b) and not AbilityData.choice_rows(id).is_empty():
 		c["variants"] = true      # a choice rank: taking the card shows its two changes (spell_variant_options)
+	if held == 0:
+		var m := mates(f)
+		if not m.is_empty():
+			c["mates"] = m        # a new ability: which of hers it reacts with
 	return c
 
 ## The two cards of choice rank `r` of ability `id`: they replace the offer once the ability card was taken.
@@ -432,8 +419,7 @@ func variant_cards(id: int, r: int) -> Array:
 	return out
 
 func step(sim) -> void:
-	var casters: Array = active if rx == null or rx.fused.is_empty() else active + rx.fused
-	casters = casters + twins()
+	var casters: Array = active + twins()
 	for f in casters + passive:
 		f.tune(sim)
 	var hero: Hero = sim.hero
@@ -442,8 +428,6 @@ func step(sim) -> void:
 		for f in casters:                    # the hits throw them (Packs): nothing cools down
 			f.cooldown = 0.0
 			f.step(sim)
-		if rx != null and not rx.fused.is_empty():
-			rx.joint_go(sim)
 	else:
 		_own_clocks(sim, casters, tick)
 	if enabled:
@@ -462,14 +446,8 @@ func _own_clocks(sim, casters: Array, tick: float) -> void:
 		if f.mixed_in:
 			f.step(sim)
 			continue
-		if rx != null and rx.fused.has(f) and not Reactions.apart:
-			f.cooldown = rx.joint_step(sim, f, enabled)     # the partner of a fusion only waits
-			f.step(sim)
-			continue
 		f.cooldown = maxf(0.0, f.cooldown - tick)
-		if rx != null and not rx.fused.is_empty() and (f.fused != 0 or rx.fused.has(f)):
-			f.cooldown = rx.joint_step(sim, f, enabled)     # the two of a fusion cast as one
-		elif enabled and f.cooldown <= 0.0:
+		if enabled and f.cooldown <= 0.0:
 			var v: Dictionary = f.values(sim)
 			if f.cast(sim, v):
 				f.cooldown = v["cooldown"]
@@ -486,7 +464,7 @@ func echo_add(f: Form, v: Dictionary, at: Vector2 = Vector2.INF) -> void:
 	e["damage"] = maxf(1.0, float(U.gm_round(float(v["damage"]) * float(AbilityData.choice_cfg()["echo_damage"]))))
 	echoes.append([0.0, f, e, at])
 
-## Ability f casts as if the hero stood at the ground point `at` (INF: from the hero): the second half of a fusion.
+## Ability f casts as if the hero stood at the ground point `at` (INF: from the hero).
 static func cast_at(sim, f: Form, v: Dictionary, at: Vector2) -> bool:
 	if at == Vector2.INF:
 		return f.cast(sim, v)
@@ -592,7 +570,7 @@ func state() -> Array:
 		out.append([f.id, f.rank, f.cooldown, f.casts, f.el2])
 	for f in passive:
 		out.append([f.id, f.rank, f.casts])
-	for f in _fused() + twins():
+	for f in twins():
 		out.append([f.id, f.rank, f.cooldown, f.casts])
 	out.append(picks.duplicate(true))
 	out.append(echoes.size())

@@ -34,18 +34,6 @@ static func options() -> Dictionary:
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	return opt
 
-## The window of the first scene. Pictures in the background (tests/tools/godot/run.py) switch the focus of the window
-## off through a short-lived override.cfg. Started without that option the game must be usable: take the focus and
-## remove a left-over file. With the option the window lies far below every screen (Godot keeps a start position on a
-## screen).
-static func prepare_window(win: Window, opt: Dictionary) -> void:
-	if not opt.has("background") and ProjectSettings.get_setting("display/window/size/no_focus", false):
-		win.unfocusable = false
-		win.grab_focus()
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("res://override.cfg"))
-	if opt.has("background"):
-		win.position = Vector2i(0, 20000)
-
 static func font(name: String) -> Font:
 	if not _fonts.has(name):
 		_fonts[name] = load("res://assets/fonts/%s.ttf" % name)
@@ -106,15 +94,6 @@ static func pix(name: String) -> Texture2D:
 ## px with mipmaps: a layer that shows it smaller draws with TEXTURE_FILTER_LINEAR_WITH_MIPMAPS.
 static func ability_icon(id: int) -> Texture2D:
 	return tex("icon_ab_%d" % id)
-
-## The pictures of an ability in a square, [[texture, rect], ...]: its symbol, of a fusion both (user 22.12.2026), the one
-## that casts first above on the left, the other below on the right.
-static func ability_icons(f: Form, r: Rect2) -> Array:
-	if f.fused == 0:
-		return [[ability_icon(f.id), r]]
-	var o := Reactions.order(f.id, f.fused)
-	var s := r.size * 0.58
-	return [[ability_icon(o[0]), Rect2(r.position, s)], [ability_icon(o[1]), Rect2(r.end - s, s)]]
 
 ## The colour an element is written in (its light colour, lifted a little so it reads on dark stone).
 ## A socket and its orb (K85), small: the orb as the stone of its element (element_gem), an empty socket as a dark

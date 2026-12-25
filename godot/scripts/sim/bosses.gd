@@ -189,6 +189,15 @@ func covers_slot(slot: int) -> bool:
 		return false
 	return DEFS.has(main_order[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2])
 
+## The boss of this slot has fallen and its body is gone (the packages of her hits wait for it, Packs). A run that starts
+## later counts those before its start as beaten (start_at). Without a schedule (tests, films, the boss test): its minute
+## is over.
+func beaten(sim, slot: int) -> bool:
+	for b in list:
+		if int(b["slot"]) == slot and not b.get("arena", false):
+			return false
+	return next_slot > slot if covers_slot(slot) else sim.time > SLOTS[slot]
+
 ## Abilities of an encounter: 3, 6, 9 for the slots of minute 10, 20, 30 (boss_v2_schedule_count).
 static func unlocked_for(slot: int) -> int:
 	return 9 if slot >= 5 else (6 if slot >= 3 else 3)
@@ -838,7 +847,7 @@ func _die(sim, b: Dictionary, i: int) -> void:
 	sim.pickups.place(sim, "chest", at.x, at.y, true)
 	sim.gear.boss_drop(sim, b["main"] and int(b["slot"]) == 5, b["main"], Vector2(b["x"], b["y"]))   # equipment_boss_drop
 	sim.elements.drop(sim, sim.elements.roll(), b.get("arena", false))   # the guardian of an arena: a choice of three
-	sim.progress.boss_burst(sim, b["x"], b["y"], String(b["key"]), b["main"])   # element_boss_burst
+	sim.progress.boss_burst(sim, b["x"], b["y"], b["main"])   # element_boss_burst
 	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
 
 func _gone(sim, b: Dictionary) -> void:

@@ -12,7 +12,7 @@ extends Node3D
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
-## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b, each after choose_wait=S seconds), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits; with load_parts what each part of the picture costs: LoadParts), perf (prints the
+## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b, each after choose_wait=S seconds), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the settings keep their defaults), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits; with load_parts what each part of the picture costs: LoadParts), perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; boss_from=A: it stands off her at this angle, 90 above, boss_dist=N units away; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
@@ -38,15 +38,17 @@ extends Node3D
 ## training dummy, the list of all abilities [L], the test menu [P], the enemies with the strength of minute M;
 ## pictures: room_panel_at=<step> opens the menu, room_nolist, room_scroll=N rows, room_drag=<row of the book> carries
 ## it, room_mouse=x,y puts the pointer there), pack=N (films of one ability: a group of N skeletons stands pack_dx=U units right of
-## her, with the strength of the run's minute; pack_refill: a new group when it is gone), nolevelup (no level-up
+## her, with the strength of the run's minute; pack_refill: a new group when it is gone),
+## foe_show=crack,leap (films of the attacks of the horde, FoeAttacks: one enemy after the other strikes with the next
+## of them from foe_dist=U units, foe_from=<degrees>; 1: all of this world; foe_big: as an elite), nolevelup (no level-up
 ## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
 ## story (the sentences of the story as in a real game, a save game without any found; story_all: all of them found,
 ## for the page Chronik with pause_at=N pause_tab=4, story_say=<id>:<step> says the one of data/story.json there,
 ## story_whisper=S a skeleton whispers from that second, story_end=N the question at the very end begins at step N,
 ## story_answer=TEXT it is answered with that, "-" for silence; story_board=N with the board of letters, cell N marked),
-## forms=echo,rundum (the forms of package 1 and 2 of her hits: faecher, echo, rundum), packs_at=N (she has N packages from the start; without it those of
-## her time), ask_forms (the windows of the packages open as in a real game), roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
-## start as a fusion of rank N, its choices on A), rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
+## forms=echo,rundum (the forms of package 1 and 2 of her hits: faecher, echo, rundum), packs_at=N (she has N packages from the start; without it those
+## of the bosses that fell or, without bosses, of her time), ask_forms (the windows of the packages open as in a real game), roll_every=N (without the bot she rolls every N steps, to and fro),
+## rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
 ## the reaction of the elements a and b goes off on the nearest enemy; several keys rx=0_1,2_3 take turns). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
@@ -98,6 +100,7 @@ var _run_gone := false            # the run ended: its saved copy is removed
 var _stop_on: Array = []          # stop_on: the events counted towards the end of a film
 var _stop_n := 0                  # how many came
 var _stop_at := -1                # the step the film ends, -1 not yet
+var _foe_n := 0                   # foe_show: how many have struck
 var _pack_wait := 0               # pack_refill: steps until the next group
 var _rx_wait := 30               # rx=: steps until the next reaction
 var _rx_count := 0
@@ -107,7 +110,6 @@ var _walk_read := false
 
 func _ready() -> void:
 	opt = Ui.options()
-	Ui.prepare_window(get_window(), opt)
 	Settings.begin(get_window(), opt)     # the settings of all save games; pictures keep the defaults
 	opt.merge(Saves.launch.get("opts", {}))   # the test mode of the title (TestMenu): its options, again on a restart
 	var lv := Campaign.DEFAULT
@@ -178,10 +180,6 @@ func _ready() -> void:
 			var kv := part.split(":")
 			if kv.size() == 3:
 				sim.abilities.set_pick(int(kv[0]), int(kv[1]), kv[2])
-	if opt.has("fuse") and sim.abilities.active.size() >= 2:
-		var fu: Array = sim.abilities.active
-		if sim.reactions.take(sim, {"fa": fu[0].id, "fb": fu[1].id}):
-			fu[0].frank = clampi(int(opt["fuse"]), 1, AbilityData.MAX_RANK)
 	if opt.has("orbs"):
 		for e in String(opt["orbs"]).split(","):
 			sim.elements.grant(sim, int(e))
@@ -215,7 +213,7 @@ func _ready() -> void:
 		sim.room = TestRoom.new()
 		sim.room.setup(sim, int(opt["room"]))
 	_testing = opt.has("boss") or opt.has("test")
-	sim.packs.ask = _keep or opt.has("ask_forms")      # a real game asks for the form of every new package
+	sim.packs.ask = _keep or opt.has("ask_forms")      # a real game asks for the form after each boss
 	if opt.has("boss"):
 		sim.packs.got = Packs.count_at(sim.bosses.test_minute() * 60.0)
 	if opt.has("packs_at"):
@@ -502,6 +500,46 @@ func _pack() -> void:
 			kd = int(opt["pack_kind"])
 		sim.horde.spawn_kind(sim, p.x, p.y, kd)
 
+## Films of the attacks of the horde (foe_show): when nobody strikes, the next one stands there and begins.
+func _foe_show() -> void:
+	var F := sim.foes
+	var H := sim.horde
+	F.on = false
+	for z in sim.hazards.list:
+		if z.has("foe") and z["foe"] != "puddle" and z["foe"] != "burn":
+			return
+	if not F.acts.is_empty() or sim.shots.n > 0:
+		return
+	for i in range(H.count - 1, -1, -1):           # it falls as ever, but leaves nothing behind
+		sim.emit({"t": "enemy_death", "x": H.x[i], "y": H.y[i], "dir": H.facing[i] + 180.0, "kind": 0, "facing": H.facing[i], "burning": false,
+			"who": H.kind[i], "elite": false, "scale": H.scale[i], "eaten": false})
+		H.drop(i)
+	_pack_wait -= 1
+	if _pack_wait > 0:
+		return
+	_pack_wait = 34
+	var here: Array = FoeAttacks.BY_WORLD.get(String(sim.map.world), FoeAttacks.BY_WORLD["schrein"])
+	var want: Array = Array(String(opt["foe_show"]).split(",")) if opt["foe_show"] != "1" else here + (["leaves", "venom", "flames"] if String(sim.map.world) == "wald" else [])
+	var k: String = want[_foe_n % want.size()]
+	_foe_n += 1
+	var kd: int = here.find(k)
+	if kd < 0:
+		kd = FoeAttacks.OF_OTHERS.find_key(k) if String(sim.map.world) == "wald" and FoeAttacks.OF_OTHERS.values().has(k) else Horde.K_WARRIOR
+	var a := float(opt.get("foe_from", "0"))
+	var d := minf(float(opt.get("foe_dist", "210")), float(F.numbers(k, opt.has("foe_big"))["to"]) - 5.0)
+	var i := H.spawn_kind(sim, sim.hero.x + U.ldx(d, a), sim.hero.y + U.ldy(d, a), kd)
+	if opt.has("foe_big") and kd <= Horde.K_GUARD:
+		H.make_elite(sim, i, 1, [])
+		H.elites[H.ids[i]]["bp_t"] = 1.0e9
+	H.speed[i] = 0.0
+	H.fh_cd[i] = 1.0e9
+	F.begin(sim, i, opt.has("foe_big"))
+	var A: Dictionary = F.acts[H.ids[i]]
+	A["k"] = k
+	A["D"] = F.numbers(k, opt.has("foe_big"))
+	A["wind"] = A["D"]["wind"]
+	A["left"] = int(A["D"].get("waves", 1))
+
 ## pack_refill: when no ordinary enemy is left, a new group a second later.
 func _pack_refill() -> void:
 	for i in sim.horde.count:
@@ -619,6 +657,8 @@ func _physics_process(_dt: float) -> void:
 			load_test.step(sim)
 		if opt.has("pack_refill"):
 			_pack_refill()
+		if opt.has("foe_show"):
+			_foe_show()
 		if opt.has("rx"):
 			_demo_reaction()
 		sim.step(inp)

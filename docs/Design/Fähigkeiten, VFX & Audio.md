@@ -240,6 +240,8 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Unverändert:** Schaden, Reichweite und Tempo; die Richtwerte aus „Wucht ohne Fülle“, auch die Grenze, wie viel eigene Zauber vom Bild decken.
 - **Vorgehen (Nutzer 25.12.2026, per Klick):** Zuerst fünf Muster und ein Film im Chat, nach dem Klick alle übrigen Zauber ohne weiteren Halt.
 
+- **Auch für die Angriffe der Horde (Nutzer 25.12.2026):** Tabelle und Regeln in [[Kampf & Begegnungen]] 7 „Angriffe der Horde“.
+
 | Zauber | Vorbild (Path of Exile 2) | Was übernommen ist | Stand |
 |---|---|---|---|
 | Feuerball | Fireball | Flug als Komet mit Glut und Ruß; beim Einschlag fliegen brennende Stücke mit Rauchfahne nach allen Seiten, schlittern und kühlen am Boden aus, die Mitte brennt nach | Muster, nicht abgenommen |

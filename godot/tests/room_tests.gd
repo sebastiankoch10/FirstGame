@@ -2,7 +2,7 @@ extends RefCounted
 ## Tests of the test room (K81 package 6, Teil 5b; test_room.gml): the book of all 120 abilities, the room itself (no
 ## bosses, places, horde; the strength of one minute while the clock goes on; no end at 30:00), the training dummy
 ## (pinned, never dying, refilled below half, its meter), the places of the bar (put, one Fassung per form, no gaps,
-## rank, A/B, fusion, empty), the menu (count, enemies of a kind, an elite of the minute, bosses with all nine abilities
+## rank, A/B, empty), the menu (count, enemies of a kind, an elite of the minute, bosses with all nine abilities
 ## and the strength of the minute, the hydra only in its temple, bosses and enemies removed, level, points, equipment)
 ## and its mode in the test menu of the title.
 
@@ -130,23 +130,8 @@ func test_places() -> void:
 	R.variant(s, 3)
 	T.check("room: A/B switches a choice rank and the note names it (troom_list_variant)",
 		A.picks_of(101).get(3, "") == "b" and R.picks_text(s, 101) == "BAA" and R.note.begins_with("Rang 3 B: ") and R.pick_of(s, R.entry(s), 3) == "b", R.note)
-	R.fuse(s)
-	var e: Form = A.active[0]
-	var fk := R.fusion_key(s, e)
-	T.check("room: Fusion joins the chosen place with the next one whose element reacts: both rank 9, the fusion rank 9 on A/A/A (troom_list_fuse)",
-		A.active.size() == 1 and e.id == 101 and e.fused == 103 and e.rank == 9 and e.frank == 9 and s.reactions.fused.size() == 1 and fk != "" and R.note.begins_with("Fusion: "),
-		"%d %s %s" % [A.active.size(), fk, R.note])
-	R.variant(s, 6)
-	T.check("room: on a fused place A/B switches the choices of the fusion", (A.picks.get("x" + fk, {}) as Dictionary).get(6, "") == "b" and R.note.begins_with("Fusion Rang 6 B"), R.note)
-	R.fuse(s)
-	var twice := R.note == "Dieser Platz traegt schon eine Fusion"
-	R.put(s, 104, 0)
-	T.check("room: a fusion that leaves its place takes its partner along", twice and s.reactions.fused.is_empty() and A.active[0].id == 104, str(twice))
-	R.sel = Vector2i(1, 0)
-	R.fuse(s)
-	var passive_no := R.note == "Fuer eine Fusion einen aktiven Platz waehlen"
 	R.clear_places(s)
-	T.check("room: Plaetze leeren empties all six places", passive_no and A.active.is_empty() and A.passive.is_empty() and R.sel == Vector2i.ZERO and R.note == "Alle Plaetze leer", R.note)
+	T.check("room: Plaetze leeren empties all six places", A.active.is_empty() and A.passive.is_empty() and R.sel == Vector2i.ZERO and R.note == "Alle Plaetze leer", R.note)
 	s.abilities.enabled = true
 	R.rank = 9
 	R.put(s, 101, 0)

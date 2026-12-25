@@ -9,6 +9,7 @@ func run_all(runner) -> void:
 	T = runner
 	test_bank()
 	test_particles()
+	test_no_favourite()
 	test_hit_element()
 	test_fire()
 	test_ice()
@@ -102,27 +103,49 @@ func test_particles() -> void:
 	T.run(s, 140, {"choose": 0})        # the first particle brought a level: its card is answered
 	T.check("elements: they fly out, then count only for the account", P.n == 0 and T.near(P.xp_earned, 1.0) and T.near(s.bank.run_total(), 19.0), "n %d xp %f run %f" % [P.n, P.xp_earned, s.bank.run_total()])
 	P.clear_particles()
-	P.boss_burst(s, s.hero.x + 300.0, s.hero.y, "dragon", true)
-	var fire := 0
-	for i in P.n:
-		if P.pe[i] == 0 and T.near(P.pv[i], 10.0) and P.pb[i] == 1:
-			fire += 1
-	T.check("elements: a main boss scatters 24 worth 10, the dragon in fire", P.n == 24 and fire == 24, "%d / %d" % [fire, P.n])
+	P.boss_burst(s, s.hero.x + 300.0, s.hero.y, true)
+	T.check("elements: a main boss scatters 24 worth 10", P.n == 24 and range(P.n).all(func(i): return T.near(P.pv[i], 10.0) and P.pb[i] == 1), str(P.n))
 	var at := P.at(0)
 	T.check("elements: a large one starts where the boss fell", at.distance_to(Vector2(s.hero.x + 300.0, s.hero.y - 30.0)) < 2.0, str(at))
 	P.clear_particles()
-	P.boss_burst(s, s.hero.x + 300.0, s.hero.y, "warden", false)
-	var bolt := 0
-	for i in P.n:
-		if P.pe[i] == 2 and T.near(P.pv[i], 6.0):
-			bolt += 1
-	T.check("elements: a miniboss 10 worth 6, the Runenwaechter in lightning", P.n == 10 and bolt == 10)
+	P.boss_burst(s, s.hero.x + 300.0, s.hero.y, false)
+	T.check("elements: a miniboss 10 worth 6", P.n == 10 and range(P.n).all(func(i): return T.near(P.pv[i], 6.0)), str(P.n))
 	P.clear_particles()
-	P.boss_burst(s, s.hero.x + 300.0, s.hero.y, "behemoth", true)
-	var temple := true
-	for i in P.n:
-		temple = temple and (P.pe[i] == 1 or P.pe[i] == 6)
-	T.check("elements: other bosses in the elements of the level (ice, darkness)", P.n == 24 and temple)
+
+## Neither a level nor a boss prefers an element (user 25.12.2026): what a fallen boss leaves, in every level.
+func test_no_favourite() -> void:
+	var worst := []
+	for level in Campaign.count():
+		var s := Sim.new(level, 5 + level)
+		var P := s.progress
+		var seen := []
+		seen.resize(ElementBank.COUNT)
+		seen.fill(0)
+		for n in 100:
+			P.clear_particles()
+			P.boss_burst(s, s.hero.x, s.hero.y, true)
+			for i in P.n:
+				seen[P.pe[i]] += 1
+		# 2400 particles, 343 of each on average
+		if seen.min() < 280 or seen.max() > 410:
+			worst.append([level, seen])
+	T.check("elements: in every level the bosses leave all seven elements alike", worst.is_empty(), str(worst))
+	var name := []
+	for key: String in Bosses.DEFS:
+		var s := Sim.new(Campaign.DEFAULT, 9)
+		s.bosses.spawn(s, load(Bosses.DEFS[key]).new(), -1)
+		s.progress.clear_particles()
+		if s.bosses.list.is_empty():
+			name.append(key)
+			continue
+		var b: Dictionary = s.bosses.list[0]
+		s.bosses._die(s, b, s.horde.index_of(b["hid"]))
+		var kinds := {}
+		for i in s.progress.n:
+			kinds[s.progress.pe[i]] = true
+		if kinds.size() < 4:
+			name.append([key, kinds.keys()])
+	T.check("elements: no boss leaves only its own one or two, the dragon neither", name.is_empty(), str(name))
 
 func test_hit_element() -> void:
 	var s := _sim()
@@ -256,7 +279,7 @@ func test_gift() -> void:
 	if gifts.is_empty():
 		return
 	var c: Dictionary = s.abilities.card(s, gifts[0])
-	T.check("elements: its card: Gabe, both elements, once a run", c["gift"] and String(c["title"]).begins_with("Gabe: ") and c["el"] == 1 and c["el2"] == 0 and c["kind"] == "Gabe")
+	T.check("elements: its card: Gabe, both elements, once a run", c["gift"] and String(c["title"]).begins_with("Gabe: ") and c["el"] == 0 and c["el2"] == 1 and c["kind"] == "Gabe")
 	s.progress.choice = [c]
 	s.progress.choice_source = "levelup"
 	s.take_events()

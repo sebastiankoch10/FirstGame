@@ -7,9 +7,10 @@ extends RefCounted
 ## strike of its own, the Ladungshieb: it throws the ability of its package in the form (Muster) of the package, three
 ## side by side, again and again, or all around her. The third package ends with the finale: all three abilities at once.
 ## With nobody in reach of the weapon she strikes into the air at whom the ability reaches; that gives no charge.
-## The packages come with the time of the run, not from the talents: hits 1-3 from the start, 4-6 from minute 10, 7-9
-## with the finale from minute 20. In a real game (`ask`) a window comes with each: the form of package 2, then the form
-## of package 1 anew; without it they come by themselves with DEFAULT.
+## The packages come from the main bosses, not from the talents (user 25.12.2026: "nach dem Boss"): hits 1-3 from the
+## start, 4-6 once the boss of minute 10 has fallen, 7-9 with the finale once that of minute 20 has. Nothing is picked up:
+## in a real game (`ask`) a window opens by itself with each: the form of package 2, then the form of package 1 anew;
+## without it they come with DEFAULT.
 ## The second orb of an ability colours the Ladungshieb: the hits go on throwing the ability itself, the Ladungshieb
 ## throws it and its version in the element of that orb by turns (Feuerball, Eisblume, Feuerball), and in the finale that
 ## version flies. It throws no more than without the orb. Every hit of either sets their reaction off (Reactions.hit).
@@ -22,7 +23,7 @@ const MUSTER_TEXT := {"faecher": "Der Ladungshieb wirft den Zauber dreimal neben
 	"echo": "Der Ladungshieb wirft den Zauber dreimal kurz nacheinander.", "rundum": "Der Ladungshieb wirft den Zauber in alle Richtungen um dich."}
 const NEED := 3                   # hits that landed until the Ladungshieb
 const COUNT := 3
-const AT: Array[float] = [0.0, 600.0, 1200.0]                 # second of the run from which a package is hers
+const AFTER: Array[int] = [1, 3]          # the bosses of the schedule (Bosses.SLOTS: minute 10, 20) that each bring a package
 const DEFAULT: Array[String] = ["faecher", "rundum"]          # package 1 starts with the Faecher
 ## The three hits of each package and its last strike: rows of Heavy.TABLE (pose sheet, arc, hit-stop) or spells of the
 ## Arkanistin's staff.
@@ -64,25 +65,31 @@ var broken_n := 0
 var later: Array = []             # the Echo: [steps left, form, values]
 var twins := {}                   # ability with a second orb of another element -> its version in that element
 
-## The packages come with the time (Sim.step). In the test room they are those of its minute, up and down.
+## The packages come with the bosses (Sim.step). In the test room they are those of its minute, up and down.
 func clock(sim) -> void:
 	if sim.room != null:
 		_have(count_at(sim.room.minute * 60.0))
 	elif not ask:
-		_have(maxi(got, count_at(sim.time)))
+		_have(maxi(got, earned(sim)))
 	elif due(sim) > 0 and not sim.paused():
 		sim.progress.open_form_choice(sim, due(sim))
 
-## How many packages are hers at second t of the run.
-static func count_at(t: float) -> int:
-	var n := 0
-	for a in AT:
-		n += 1 if t >= a else 0
-	return n
+## How many packages the bosses that fell have brought her: whichever falls first brings the second.
+static func earned(sim) -> int:
+	return 1 + AFTER.filter(func(slot): return sim.bosses.beaten(sim, slot)).size()
 
-## The package whose time has come and that she does not have yet, 0 without one.
+## How many she has at second t of the run when every boss falls at once; at minute 10 its boss still stands (the test
+## room, the boss test).
+static func count_at(t: float) -> int:
+	return 1 + AFTER.filter(func(slot): return t > Bosses.SLOTS[slot]).size()
+
+## The minute of the boss that brings package p (1, 2).
+static func minute_of(p: int) -> int:
+	return int(Bosses.SLOTS[AFTER[p - 1]] / 60.0)
+
+## The package a fallen boss has brought and that she does not have yet, 0 without one.
 func due(sim) -> int:
-	return got if got < COUNT and sim.time >= AT[got] else 0
+	return got if got < COUNT and earned(sim) > got else 0
 
 func _have(n: int) -> void:
 	got = n
@@ -171,27 +178,17 @@ static func reach(f: Form, v: Dictionary) -> float:
 		return FormWirbel.WHIRL_R + 40.0
 	return v["range"]
 
-## How far f reaches, or the farther one of a fusion.
+## How far f reaches now.
 static func far(sim, f: Form) -> float:
-	var p: Form = sim.reactions.partner(f)
-	var r := reach(f, f.values(sim))
-	return r if p == null else maxf(r, reach(p, p.values(sim)))
+	return reach(f, f.values(sim))
 
 func _reaches(sim, f: Form) -> bool:
 	return f != null and sim.horde.nearest(sim.hero.x, sim.hero.y, far(sim, f)) >= 0
 
-## Steps from the start of a hit with f to the start of the next one. What shortens cooldowns shortens the wind-up. The
-## hit of a fusion takes the middle of its two.
+## Steps from the start of a hit with f to the start of the next one. What shortens cooldowns shortens the wind-up.
 static func steps_of(sim, f: Form) -> float:
 	if f == null:
 		return BARE
-	var p: Form = sim.reactions.partner(f)
-	return _steps(sim, f) if p == null else joint_steps(sim, f, p)
-
-static func joint_steps(sim, f: Form, p: Form) -> float:
-	return (_steps(sim, f) + _steps(sim, p)) * 0.5
-
-static func _steps(sim, f: Form) -> float:
 	return maxf(SHORTEST, wind(f, f.values(sim)["cooldown"]) / _tick(sim))
 
 ## The wind-up of an ability whose cooldown stands at cd (its cards show it for a rank).
@@ -351,12 +348,6 @@ func release(sim, dir: float) -> void:
 		els.append((both[0] as Form).el)
 		if t != null:
 			els.append(t.el)
-		var p: Form = sim.reactions.partner(f)
-		if p != null and pattern == "" and both[0] == f and not _whirls(f) and not _whirls(p):
-			sim.reactions.joint_throw(sim, f, _values(sim, f), _values(sim, p))      # the second falls where the first strikes
-			continue
-		if p != null:
-			both.append(p)
 		for g: Form in both:
 			var v := _values(sim, g)
 			var m: Form = t if g == f else null

@@ -26,10 +26,6 @@ var picks := {}
 var heal_t := -9.0                # f_heal: when the last hit healed
 var fields: Array = []            # the small fields of the choice ranks (Fields, spell_fields)
 var shards := {}                  # Splitter, Zersplittern: enemy id -> [second until which it bursts at its death, damage]
-var fused := 0                    # a fusion (Reactions.take): the id of the partner that went into it, 0 none
-var frank := 0                    # the rank of that fusion, 1-9
-var joint_bank := 0.0             # casts the faster one of a fusion is behind its own cooldown; a whole one is made up for
-var joint_wait := 0.0             # a fusion ready to cast whose first one finds nobody round the hero: seconds so far
 var _flags := {}
 var _flags_rank := -1
 var area_k := 1.0                 # what her equipment (later the talents) gives on top (tune): area, cooldown, fields,
@@ -40,10 +36,9 @@ var _more_key := "pj_"            # the value of her equipment that gives it
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
 static var rules_test := false
 static var bench_scale := 1.0      # measuring only (godot/tests/bench.gd): all damage of abilities times this
-## The second half of a fusion unfolds where the first struck (Abilities.cast_at): that ground point while it casts, INF
-## else. What it leaves keeps the point ("at") and does not walk with the hero.
+## Thrown as if she stood elsewhere (Abilities.cast_at, the patterns of Packs): that ground point while it casts, INF else.
+## What it leaves keeps the point ("at") and does not walk with the hero.
 var place := Vector2.INF
-var goal_id := 0                  # and the enemy it aims at then, 0 the nearest
 const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are running
 
 func setup(ability_id: int) -> void:
@@ -277,13 +272,12 @@ func run_things(sim, fn: Callable) -> void:
 			things.remove_at(i)
 		i -= 1
 
-## The enemy a form with a direction aims at: the nearest one in reach, as the second of a fusion the one chosen for it.
+## The enemy a form with a direction aims at: the nearest one in reach.
 func goal(sim, reach: float) -> int:
-	var i := alive(sim.horde, goal_id)
-	return i if i >= 0 else sim.horde.nearest(sim.hero.x, sim.hero.y, reach)
+	return sim.horde.nearest(sim.hero.x, sim.hero.y, reach)
 
-## What comes from the hero's hand (Glutodem, Blitzschere, Nachtkrallen) walks with her; as the second of a fusion it
-## stands on the place it was cast at.
+## What comes from the hero's hand (Glutodem, Blitzschere, Nachtkrallen) walks with her; thrown from
+## another place it stands there.
 static func follow(sim, f: Dictionary) -> void:
 	var at: Vector2 = f.get("at", Vector2(sim.hero.x, sim.hero.y))
 	f["x"] = at.x
@@ -330,7 +324,7 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 
 ## Every blow of this ability on an enemy goes here: the changes of the choice ranks of its form (fmc_factor before,
 ## fmc_hit after: more damage, against elites, low life, double hits, slowing, healing), then the horde; the blow
-## leaves its element or sets a reaction off (rx_mark, rx_fused_hit).
+## leaves its element or sets a reaction off (Reactions.hit).
 func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")

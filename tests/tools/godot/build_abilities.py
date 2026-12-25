@@ -166,7 +166,7 @@ def main():
         "cfg": base["cfg"],
         # choice ranks 3, 6 and 9: rows of the forms (K72) and of the abilities with rows of their own
         "choices": base["choices"],
-        # reactions of two elements and the choice rows of their fusions
+        # reactions of two elements
         "reactions": base["reactions"],
         "catalog": entries,
     }

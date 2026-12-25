@@ -50,10 +50,10 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Chronik:** die Seite im Titelmenü und in der Pause, auf der jeder gefundene Satz der Geschichte steht. → [[Geschichte im Spiel]]
 
 ## Kampf
-- **Auto-Hit** (auch Hieb): der Angriff der Klassenwaffe. Er läuft von selbst und wirft jedes Mal genau einen aktiven Zauber. Drei hat man von Anfang an, sechs ab Minute 10, neun ab Minute 20.
+- **Auto-Hit** (auch Hieb): der Angriff der Klassenwaffe. Er läuft von selbst und wirft jedes Mal genau einen aktiven Zauber. Drei hat man von Anfang an, sechs nach dem Boss von Minute 10, neun nach dem von Minute 20.
 - **Paket:** drei Auto-Hits und ihr Ladungshieb. Es gibt drei; sie laufen der Reihe nach und beginnen dann von vorn.
 - **Ladungshieb:** der starke vierte Hieb eines Pakets. Er kommt, wenn drei Hiebe getroffen haben, und wirft den Zauber des Pakets in dessen Form. Er ersetzt das ältere Wort **Combo-Hit** (auch „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
-- **Form des Pakets:** wie der Zauber beim Ladungshieb fliegt: **Fächer** (drei nebeneinander), **Echo** (dreimal kurz nacheinander) oder **Rundum** (in alle Richtungen). Nicht die Form des Zaubers selbst. Man wählt sie bei Minute 10 und 20 in einem Fenster.
+- **Form des Pakets:** wie der Zauber beim Ladungshieb fliegt: **Fächer** (drei nebeneinander), **Echo** (dreimal kurz nacheinander) oder **Rundum** (in alle Richtungen). Nicht die Form des Zaubers selbst. Man wählt sie nach den Bossen von Minute 10 und 20 in einem Fenster, das von selbst aufgeht.
 - **Finale:** der letzte Hieb von Paket 3, alle drei Zauber auf einmal.
 - **Lufthieb:** ein Hieb ohne Gegner in Reichweite der Waffe. Der Zauber fliegt trotzdem, einen Ladungspunkt gibt es nicht.
 - **Zweite Fassung:** derselbe Zauber im Element seiner zweiten Kugel; der Ladungshieb mischt sie dazu. → [[Progression & Builds]] „Pakete: ein Zauber je Hieb“
@@ -62,8 +62,8 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
 - **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Godot-Fassung|Telegraphs & Gefahrenflächen]]
-- **Trefferart:** Eine Fläche am Boden prüft die Füße. Ein Geschoss prüft den **Trefferkern**, einen kleinen Punkt in der Körpermitte. → [[Kampf & Begegnungen]] 7
-- **Kugelhagel:** viele feindliche Geschosse in festen **Schussmustern**. → [[Godot-Fassung|Kugelhagel]]
+- **Trefferkreis:** der Kreis unter den Füßen der Heldin, so breit wie ihr Körper. Nur er kann getroffen werden, von Flächen und von Geschossen; ihr Schatten ist genau so groß. Früher: Trefferkern in der Körpermitte. → [[Kampf & Begegnungen]] 2
+- **Angriff der Horde:** der eigene Angriff jeder Gegnerart (Sprunghieb, Wurfmesser, Bodenriss, Sandklinge …), ersetzt den Kugelhagel. → [[Kampf & Begegnungen]] 7
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Godot-Fassung|Spielgefühl]]
 
 ## Fähigkeiten und Elemente
@@ -75,16 +75,16 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Element:** das Thema einer Fähigkeit: Feuer, Eis, Blitz, Wind, Erde, Licht oder Dunkelheit.
 - **Fassung:** eine Form mit einem Element. Jede ist eine eigene Fähigkeit mit eigenem Namen (Kette und Blitz ergeben den Kettenblitz). Auch die Elementversion der Auto-Hits heißt Fassung.
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
-- **Reaktion:** was geschieht, wenn eine Fähigkeit mit zwei Kugeln verschiedener Elemente trifft, etwa Dampf aus Feuer und Eis. Fähigkeiten reagieren nur mit sich selbst, nie miteinander oder mit der Waffe. → [[Formen & Elemente]] 5
-- **Fusion:** Zwei aktive Fähigkeiten auf Rang 9, deren Elemente eine Reaktion haben, verschmelzen zu einer neuen.
-- **Gabe:** eine seltene Karte, die die Reaktion einer Fähigkeit mit zwei Kugeln verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
+- **Reaktion:** was geschieht, wenn auf einem Gegner zwei verschiedene Elemente zusammenkommen, etwa Dampf aus Feuer und Eis: von zwei Zaubern oder von einem Zauber mit zwei Kugeln. Die Waffe löst keine aus. → [[Formen & Elemente]] 5
+- **Fusion:** gibt es seit 25.12.2026 nicht mehr. Früher verschmolzen zwei aktive Fähigkeiten auf Rang 9 zu einer neuen.
+- **Gabe:** eine seltene Karte, die die Reaktion von zwei Elementen deiner Zauber verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentfenster Elementfassungen der Auto-Hits; der Stand steht nur dort, nicht im HUD (seit 25.12.).
 - **Elementarbehältnis:** je Element eines, nur im Lauf, im HUD rechts als **Rosette** aus sieben Kugeln. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
 - **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion und färbt den Ladungshieb, oder sie macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
 
-Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].
+Regel für Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse und Elementarkonto“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].
 
 ## Talente und Ausrüstung
 - **Talent:** eine dauerhafte Verbesserung einer Klasse, bezahlt mit Talentpunkten. Man kann sie jederzeit zurücksetzen.
@@ -135,7 +135,8 @@ Sie stehen noch in älteren Texten und im Code. In neuen Texten gilt die rechte 
 | Kombo-Abschluss, Abschluss, Combo-Hit, Hit 3, 6, 9 | Ladungshieb (und Finale) |
 | Kombo | Combo |
 | Warnfläche, Marker | Warnung, Vorzeichen |
-| Trefferhöhe | Trefferart |
+| Trefferhöhe, Trefferart, Trefferkern | Trefferkreis |
+| Kugelhagel (der Horde) | Angriff der Horde |
 | Duo-Karte | Gabe |
 | Haki-Stufe | entfallen |
 | Schwertkämpfer, Schwertmeister | Held |

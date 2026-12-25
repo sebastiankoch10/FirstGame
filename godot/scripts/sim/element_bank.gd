@@ -6,8 +6,9 @@ extends RefCounted
 ## of the element each, kept for good; the first one bought works at once, switching is free and loses nothing
 ## (talent_big_buy, talent_big_set_active). A version needs no talent point (user 25.12.2026).
 ## Drops (element_roll, element_elite_drop, element_boss_burst): a normal enemy leaves one particle of a random element
-## (all seven alike since K71, own generator), an elite three large ones of random elements worth 6, a miniboss 10 worth
-## 6 and a main boss 24 worth 10 in the colours of its identity; the large ones give no experience.
+## (all seven alike since K71, own generator), an elite three large ones worth 6, a miniboss 10 worth 6 and a main boss
+## 24 worth 10, of random elements too: neither a level nor a boss prefers any (user 25.12.2026). The large ones give no
+## experience.
 ## The boss test and `test` start with 5000 of every element and write nothing (dev_stock). Kept by main.gd in a file
 ## of its own until the save slots of package 6.
 
@@ -20,7 +21,6 @@ const ELITE_BIG := 3
 const ELITE_VALUE := 6.0
 const BOSS_BIG := {"mini": 10, "main": 24}
 const BOSS_VALUE := {"mini": 6.0, "main": 10.0}
-const BOSS_ELEMENTS := {"dragon": [0], "twins": [0, 1], "warden": [2]}   # element_boss_elements: identity, else the level's
 const RNG_MOD := 2147483647
 
 var stock := PackedFloat32Array()   # the account per element (total)
@@ -32,7 +32,6 @@ var dev := false                    # test stock, nothing is written
 var changed := false
 var save_timer := 0.0
 var rng := 51749
-var level_main: Array[int] = [1, 6]   # the main elements of the level (Campaign; the Versunkener Tempel: ice, darkness)
 
 func _init() -> void:
 	stock.resize(COUNT)
@@ -165,7 +164,3 @@ func load_from(data: Dictionary) -> void:
 			active[String(g)] = el
 	changed = false
 	begin_run()
-
-## The elements a fallen boss scatters (element_boss_elements): its identity, else the level's main elements.
-static func boss_elements(key_name: String, level_els: Array) -> Array:
-	return BOSS_ELEMENTS.get(key_name, level_els)

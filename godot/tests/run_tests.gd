@@ -29,7 +29,7 @@ func quiet(seed_value: int = 1, level_number: int = Campaign.DEFAULT) -> Sim:
 	var s := Sim.new(level_number, seed_value)
 	s.abilities.enabled = false
 	s.population.on = false
-	s.shots.crowd_on = false
+	s.foes.on = false
 	s.bosses.on = false
 	return s
 
@@ -149,6 +149,7 @@ func _init() -> void:
 		suite("reaction")
 		suite("hit")
 		suite("packs")
+		suite("foe")
 		suite("hazard")
 		suite("boss")
 		suite("dragon")
@@ -450,11 +451,11 @@ func test_heavy() -> void:
 		"k %d front %f side %f" % [s.heavy.k, s.horde.hp[front], s.horde.hp[side]])
 
 func test_combos() -> void:
-	check("packs: hits 1-3 from the start, 4-6 from minute 10, 7-9 from minute 20",
-		[0.0, 599.0, 600.0, 1199.0, 1200.0, 1800.0].map(func(t): return Packs.count_at(t)) == [1, 1, 2, 2, 3, 3])
-	# from minute 20: three packages, the finale, then from the first again
+	check("packs: hits 1-3 from the start, 4-6 after minute 10, 7-9 after minute 20",
+		[0.0, 600.0, 601.0, 1200.0, 1201.0, 1800.0].map(func(t): return Packs.count_at(t)) == [1, 1, 2, 2, 3, 3])
+	# after minute 20: three packages, the finale, then from the first again
 	var s := quiet()
-	s.time = 1200.0
+	s.time = 1201.0
 	dummy(s, 70.0, 0.0)
 	var far := dummy(s, 0.0, 300.0)
 	var ks: Array = []
@@ -471,7 +472,7 @@ func test_combos() -> void:
 					circles += 1
 		if ks.size() >= 13:
 			break
-	check("packs: from minute 20 she strikes 1 2 3 and the Ladungshieb, 4 5 6 and the Ladungshieb, 7 8 9 and the finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1], str(ks))
+	check("packs: after minute 20 she strikes 1 2 3 and the Ladungshieb, 4 5 6 and the Ladungshieb, 7 8 9 and the finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1], str(ks))
 	check("packs: three hits that land charge, the last strike spends it", points == [0, 1, 2, 0, 0, 1, 2, 0, 0, 1, 2, 0, 0], str(points))
 	run(s, 200)
 	circles += events(s, "sword_circle").size()
@@ -480,7 +481,7 @@ func test_combos() -> void:
 	check("combo: each circle strikes a far enemy once", near(100000.0 - s.horde.hp[far], ring_dmg * 3.0, 0.5), "lost %f, one ring %f" % [100000.0 - s.horde.hp[far], ring_dmg])
 	# between minute 10 and 20: two packages, no finale
 	s = quiet()
-	s.time = 600.0
+	s.time = 601.0
 	dummy(s, 70.0, 0.0)
 	ks = []
 	for i in 900:
@@ -490,7 +491,7 @@ func test_combos() -> void:
 				ks.append(ev["k"])
 		if ks.size() >= 9:
 			break
-	check("packs: from minute 10 the second package, no finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 1], str(ks))
+	check("packs: after minute 10 the second package, no finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 1], str(ks))
 	# the cuts of the second package hit all around her
 	s = quiet()
 	s.packs.got = 2
@@ -652,11 +653,11 @@ func _forest_creatures() -> void:
 			t.hero.hp = t.hero.max_hp
 			run(t, 1)
 			warned = warned or t.hazards.count_of(0, "forest_fairy") > 0
-			shot = shot or t.shots.n > 0
+			shot = shot or not t.foes.lobs.is_empty()
 		if pair[0] == Horde.K_FAIRY:
 			check("forest: the fairy keeps her place and warns an area", warned and not shot and absf(t.horde.x[0] - from) < 20.0)
 		else:
-			check("forest: the snake casts a salvo", shot and not warned)
+			check("forest: the snake spits venom", shot and not warned)
 
 func _mix(at: float) -> Array:
 	var s := quiet(7)
@@ -785,68 +786,38 @@ func test_zones() -> void:
 	check("zone: a lasting area hits every half second", near(hero.hp, 104.0 - 40.0, 0.01), "hp %f" % hero.hp)
 
 func test_shots() -> void:
+	# only the circle under her feet counts: 14 units round it a shot hits, wherever it seems to pass her body
+	for off in [0.0, 12.0, -12.0, 17.0, -17.0, -34.0]:
+		var s := quiet()
+		_shot_at(s, 120.0, float(off))
+		run(s, 60)
+		var hit: bool = s.hero.hp < 104.0
+		check("shots: one that passes %d units beside her feet %s" % [int(off), "hits" if absf(off) < 14.0 else "misses"], hit == (absf(off) < 14.0), "hp %f" % s.hero.hp)
+	# it takes at least 10 % of her life, then half a second of guard
 	var s := quiet()
-	var H := s.horde
-	var hero := s.hero
-	var i := dummy(s, 300.0, 0.0)
-	var id := H.ids[i]
-	s.shots.fire(s, id, "fan", 10.0, {}, 0.0)
-	s.step({})
-	check("shots: a fan fires five", s.shots.n == 5, "%d" % s.shots.n)
-	s.shots.clear()
-	s.shots.fire(s, id, "ring", 10.0, {}, 0.0)
-	s.step({})
-	check("shots: a ring of 16 leaves a lane open", s.shots.n >= 13 and s.shots.n <= 15, "%d" % s.shots.n)
-	s.shots.clear()
-	s.shots.fire(s, id, "grid", 10.0, {}, 0.0)
-	run(s, 80)
-	check("shots: a grid sends three waves of six", s.shots.fired == 5 + s.shots.fired - 5 and events(s, "shots_wave").size() >= 5, "%d waves" % events(s, "shots_wave").size())
-	# the aimed shot of a salvo hits her core: at least 10 % of her life, then half a second of guard
-	s = quiet()
-	H = s.horde
-	hero = s.hero
-	i = dummy(s, 200.0, 0.0)
-	s.shots.fire(s, H.ids[i], "salvo", 2.0, {}, 0.0)
-	run(s, 120)
-	check("shots: a shot takes at least 10 % of her life", events(s, "shot_hit").size() >= 1 and hero.hp <= 104.0 - 10.4 + 0.01, "hp %f" % hero.hp)
-	check("shots: after a hit further shots fly through for half a second", near(hero.hp, 104.0 - 10.4, 0.01) and events(s, "shot_hit").size() == 1,
-		"hp %f, hits %d" % [hero.hp, events(s, "shot_hit").size()])
-	# only the core counts: a shot that passes her feet misses
-	s = quiet()
-	H = s.horde
-	hero = s.hero
-	i = dummy(s, 200.0, 0.0)
-	s.shots.fire(s, H.ids[i], "fan", 2.0, {}, 0.0)
-	s.step({})
-	var lanes := s.shots.n
-	hero.y += 220.0
-	run(s, 100)
-	check("shots: a shot beside her core misses", lanes == 5 and near(hero.hp, 104.0), "hp %f" % hero.hp)
-	# the roll lets shots pass, the blade cuts them
-	s = quiet()
-	H = s.horde
-	hero = s.hero
-	i = dummy(s, 100.0, 0.0)
-	s.shots.fire(s, H.ids[i], "fan", 2.0, {}, 0.3)
-	run(s, 90)
-	check("shots: her blade cuts shots in its arc", s.shots_cut >= 1, "cut %d, hp %f" % [s.shots_cut, hero.hp])
-	# the horde fires by itself
-	s = quiet()
-	s.shots.crowd_on = true
-	s.hero.guard_time = 1.0e9
-	for k in 6:
-		dummy(s, 200.0 + k * 20.0, 60.0)
-	run(s, 240)
-	check("shots: the plain horde fires small patterns", s.shots.fired >= 3, "%d" % s.shots.fired)
-	check("shots: never more than 300 at once", Shots.CAP == 300)
-	# a shooter that falls takes its pattern with it
-	s = quiet()
-	H = s.horde
-	i = dummy(s, 300.0, 0.0, 10.0)
-	s.shots.fire(s, H.ids[i], "spiral", 10.0, {}, 0.5)
-	H.hp[i] = 0.0
+	for k in 4:
+		_shot_at(s, 100.0 + 12.0 * k, 0.0)
 	run(s, 60)
-	check("shots: a fallen shooter fires no more", s.shots.fired == 0)
+	check("shots: a shot takes at least 10 % of her life", near(s.hero.hp, 104.0 - 10.4, 0.01), "hp %f" % s.hero.hp)
+	check("shots: after a hit further shots fly through for half a second", events(s, "shot_hit").size() == 1, "%d" % events(s, "shot_hit").size())
+	# it sinks to the height of her feet soon after it was thrown
+	s = quiet()
+	_shot_at(s, 300.0, 200.0)
+	var high := s.shots.height(0)
+	run(s, 30)
+	check("shots: a shot sinks low over the ground", high > 30.0 and near(s.shots.height(0), Shots.FLY_H) and near(s.shots.ground_y(0), s.hero.y + 200.0, 0.01), "%f to %f" % [high, s.shots.height(0)])
+	# the blade cuts them
+	s = quiet()
+	dummy(s, 100.0, 0.0)
+	for k in 5:
+		_shot_at(s, 150.0 + 8.0 * k, 10.0 * (k - 2))
+	run(s, 90)
+	check("shots: her blade cuts shots in its arc", s.shots_cut >= 1, "cut %d, hp %f" % [s.shots_cut, s.hero.hp])
+	check("shots: never more than 300 at once", Shots.CAP == 300)
+
+## A shot that starts `far` east of her and flies west; its way over the ground passes `off` units south of her feet.
+func _shot_at(s: Sim, far: float, off: float) -> void:
+	s.shots.single(0, s.hero.x + far, s.hero.y + off - Hero.CORE_H, 180.0, 200.0, 2.0, Shots.FAM_DARK, 5.0)
 
 func test_elites() -> void:
 	AbilityData.bare = true
@@ -918,7 +889,7 @@ func test_elites() -> void:
 	run(s, 200)
 	check("elite: the caller summons three every six seconds", H.count == 4, "count %d" % H.count)
 	check("elite: the frost elite leaves a trail of areas", s.hazards.list.size() >= 4)
-	# an elite fires its patterns in turn
+	# an elite strikes with the attack of its kind
 	s = quiet()
 	H = s.horde
 	s.hero.guard_time = 1.0e9
@@ -927,7 +898,7 @@ func test_elites() -> void:
 	H.speed[p] = 0.0
 	H.fh_cd[p] = 1000.0
 	run(s, 200)
-	check("elite: it fires a pattern of shots after 2.5 s", s.shots.fired > 0, "%d" % s.shots.fired)
+	check("elite: it strikes with its attack after 2.5 s", events(s, "foe_strike").size() > 0 and events(s, "foe_strike")[0]["big"], str(events(s, "foe_strike")))
 
 func test_population() -> void:
 	check("population: 36 at the start, 75 at minute 2, 260 at the end", near(Population.profile(0.0), 36.0) and near(Population.profile(120.0), 75.0) and near(Population.profile(1800.0), 260.0))
@@ -1000,6 +971,7 @@ func test_troops() -> void:
 	# what flows in comes as troops, each at one place outside the picture
 	s = Sim.new(Campaign.DEFAULT, 3)
 	s.abilities.enabled = false
+	s.foes.on = false                 # who stands to strike or leaps leaves its troop
 	s.test_no_death = true
 	run(s, 240)
 	H = s.horde

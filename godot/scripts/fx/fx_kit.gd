@@ -294,7 +294,7 @@ func crowd(kind_name: String) -> int:
 	times.append(time)
 	return times.size()
 
-func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, hold: float = 0.0) -> void:
+func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, hold: float = 0.0, gleam: float = 0.5) -> void:
 	energy *= _calmed(pos)
 	if tracing:
 		trace["flash"] = trace.get("flash", 0) + 1
@@ -314,6 +314,7 @@ func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, ho
 	var l: OmniLight3D = L["n"]
 	l.position = pos
 	l.light_color = col
+	l.light_specular = gleam
 	l.omni_range = reach
 	energy *= Settings.flash_k() * FLASH_K      # Lichtblitze: Reduziert keeps 35 %
 	l.light_energy = energy
