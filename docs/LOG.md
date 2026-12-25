@@ -9,6 +9,11 @@ Nutzer (Klick): „Ladungshieb färben“. Die Hiebe werfen weiter den Zauber, d
 Tests: Godot-Logik 2236 PASS, 0 FAIL (davon 16 neu); `vault_check.py` PASS; `qa`: zwei Fehler behoben; `visual-qa`: zwei Elemente in Rundum und Finale PASS, im Fächer UNKLAR; Gegner im Finale FAIL (Schwertkreise, wie im Spiel), offene Punkte in [[Bugs & Ideen]]; Lasttest NOT RUN.
 Dateien: `packs.gd`, `abilities.gd`, `reactions.gd`, `forms/form.gd` (`godot/scripts/sim/`), `packs_strip.gd`, `hud.gd`, `screens.gd`, `pause_menu.gd`, `test_menu.gd` (`godot/scripts/ui/`), `damage_meter.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `packs_tests.gd`, Doku.
 
+### 25.12.2026 · Claude · Weltregel fertig: Welten abgenommen, Lied der goldenen Stadt
+Filme aller Welten vom Nutzer per Klick abgenommen. Lied „Finding the Balance“ (Kevin MacLeod, CC BY 4.0) gewählt; neue Musik nur noch frei und von Menschen. Unter Dächern bleibt der Boden jetzt fest, Boote liegen im Wasser, keine alten Platten mehr im Sand.
+Tests: Godot-Logik 2268 PASS, 0 FAIL; `run.py import`, `vault_check.py`, `build_music.py check` PASS; Lasttest der neuen Welten BLOCKED (andere Spiele liefen).
+Dateien: `music.gd`, `title_menu.gd`, `music_tests.gd`, `build_music.py`, `goldstadt.ogg`, `clear_round_her.gdshaderinc`, `fade_part.gdshader`, `world_view.gd`, `map_isles.gd`, `map_gen.gd`
+
 ### 25.12.2026 · Claude · Probe: Leiste einfach, zweite Kugel gemessen
 Nutzer zum Film: „sieht schon mal ganz gut aus“, die Leiste aber „doppelt gemoppelt“, eine zweite Kugel tue „gefühlt gar nix“. Die drei Zauber stehen nur noch auf ihren Plätzen, ein Zeichen zeigt die Form des Pakets. Zweite Kugel: im Versuch 28 bis 38 % weniger Schaden bei drei Elementen; Vorschlag und Frage beim Nutzer ([[Progression & Builds]] „Probe: ein Zauber je Hieb“).
 Tests: Godot-Logik 2220 PASS, 0 FAIL (in vier Teilen gleichzeitig); `vault_check.py` PASS; Leiste im Film selbst angesehen; `qa`, `visual-qa` für diesen Nachtrag und Lasttest NOT RUN.
@@ -36,12 +41,12 @@ Dateien: `map_forest.gd`, `map_gen.gd`, `map_relief.gd`, `abilities.gd`, `sim.gd
 
 ### 25.12.2026 · Claude · Weltregel WR5: Versunkener Tempel und Burg Nebelgrat neu
 Versunkener Tempel: acht Inseln um eine Lagune, Dämme, klares Wasser über der ertrunkenen Stadt, Nachmittag bis Mondnacht. Burg: Höfe in drei Stufen über einem Wolkenmeer, überdachte Brücken, offener Rand, Morgen bis Nordlicht. Je drei Wahrzeichen und drei eigene Ideen ([[Godot-Fassung]] „Höhe und Tiefe der Welten“). Der Bild-Import packt nur noch geänderte Bilder und bricht nicht mehr nach 15 Minuten ab.
-Tests: Godot-Logik 2206 PASS, 0 FAIL (mit Samurai, Stadtwächter und Grafik 1 bis 3 zusammengeführt); `run.py import` PASS; `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
+Tests: Godot-Logik 2206 PASS, 0 FAIL (mit Samurai, Stadtwächter und Grafik 1 bis 3 zusammengeführt); `run.py import` PASS; `vault_check.py` PASS; `visual-qa` und Lasttest siehe [[HANDOFF]]. Filme per Klick abgenommen (Nutzer 25.12.).
 Dateien: `map_isles.gd`, `map_ridge.gd`, `map_gen.gd`, `map_relief.gd`, `world_map.gd` (`godot/scripts/sim/`), `lantern_view.gd`, `cloud_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `sea_water.gdshader`, `lantern_drift.gdshader`, `cloud_sea.gdshader`, `import_assets.py`, `run.py`, `FirstGame_ArtPack/world3d/level2/`, `nebelgrat/`, `relief_tests.gd`
 
 ### 25.12.2026 · Claude · Weltregel WR5: der Tempel neu, drei Terrassen über einer Zisterne
 Drei Terrassen mit Treppen hinauf zum Boss, Stützmauern mit Fries und Vogelspeiern, Mauern und Tore unter türkisen Ziegeln, Wandelgänge, Zisterne unter Bodengittern und Einbrüchen, drei Wahrzeichen. Warmer Morgen statt Nacht; ein Regenschauer zieht durch den Run. Materialien der alten Teile vom Grafik-Chat (Grafik 1).
-Tests: Godot-Logik zusammen mit den beiden nächsten Welten (Eintrag darüber); `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
+Tests: Godot-Logik zusammen mit den beiden nächsten Welten (Eintrag darüber); `vault_check.py` PASS; `visual-qa` und Lasttest siehe [[HANDOFF]]. Filme per Klick abgenommen (Nutzer 25.12.).
 Dateien: `map_temple.gd`, `map_gen.gd`, `map_relief.gd` (`godot/scripts/sim/`), `rain_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `temple_water.gdshader`, `rain.gdshader`, `FirstGame_ArtPack/world3d/tempel/`, `relief_tests.gd`
 
 ### 25.12.2026 · Claude · Horde: am Anfang halb so viele Gegner
