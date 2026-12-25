@@ -1,7 +1,7 @@
 // A stroke of lightning between two points: a thin white-hot line in a soft halo of its colour. It is jagged and
 // thrown anew many times a second while it lives, so it crackles instead of standing still. One strip per stroke.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
 uniform float pull = 0.6;
 instance uniform vec3 from_p = vec3(0.0);
 instance uniform vec3 to_p = vec3(1.0, 0.0, 0.0);

@@ -1,7 +1,7 @@
 // The shell of a shield around the hero: almost nothing while it holds (a pale edge lit from above, a few facets that
 // glint), bright for a moment when it takes a hit or closes again. Faces the camera; the scale of the node is its size.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float pull = 0.75;
 instance uniform vec4 tint = vec4(1.0);

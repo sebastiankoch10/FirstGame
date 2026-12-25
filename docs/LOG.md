@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Grafik ohne neue Figuren: Relief, Feuer und Rauch, Leuchtspuren, Luft und Spiegelung
+Auftrag „alles benutzen, alles verbessern, nur kostenlos“. Alle sechs Welten haben Relief und Glanz (Teil 1). Feuer, Rauch, Staub und Explosionen der Zauber, Bosse und Fackeln sind bewegte Bildfolgen aus Blender, dazu Leuchtspuren hinter Geschossen und Klingen (Teil 2). Dünner Bodennebel mit Licht darin, Spiegelungen in Glas und Wasser, feinere Bodenbilder auf Entfernung (Teil 3; Nebel und Spiegelung nur auf „Hoch“). Verworfen: Kontaktschatten und die Spiegelung der Engine ([[DECISIONS]]).
+Tests: Godot-Logik 2075 PASS, 0 FAIL; `run.py import` und `vault_check.py` PASS; `qa` ohne belegte Fehler; `visual-qa`: Heldin, Gefahren, Boden PASS, Spiegelbilder unter Feuerbällen FAIL, behoben und von Claude am Bild nachgeprüft, Bosse NOT RUN; Lasttest FAIL wie davor (Arkanistin im Wald 44 Bilder je Sekunde, alter Stand 43 bis 45; Wüste aus Glas 62 statt 65), nebenbei liefen andere Chats. Abnahme offen.
+Dateien: `fx_matter.gd`, `fx_trail.gd`, `fx_bodies.gd`, `fx_shapes.gd`, `fx_abilities.gd`, `fx_kit.gd`, `fx.gd` (`godot/scripts/fx/`), `air_view.gd`, `boss_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_answer.gd` (`godot/scripts/view/`), Shader, `project.godot`, `tests/tools/vfx/`, `tests/tools/world3d/relief.py`, `import_assets.py`, `build_fx_textures.py`
+
 ### 25.12.2026 · Claude · Spielfenster nur noch auf dem Laptop
 Aufnahmen, Filme und Lasttest öffnen ihr Fenster auf dem Laptop statt kurz auf dem Samsung (Nutzer, für alle Chats; Regel in `AGENTS.md` „Starten und Testen“). Mit echten Fenstern gemessen: 0 Pixel auf dem Samsung, auch mit dem echten Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein GDScript geändert). Dateien: `tests/tools/godot/screens.py` (neu), `run.py`.
@@ -138,22 +143,3 @@ Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` ohne FAIL; Lasttest FAIL (vorher auch
 ### 23.12.2026 · Claude · Die drei Skelette neu gemalt im Spiel (Godot)
 Krieger, Späher und Wache in acht Richtungen und allen Bewegungen nach dem neuen Figurenstandard mit der lokalen Bild-KI über die alten Haltungen gemalt und eingebaut. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (zweiter Durchgang für einzelne Fehler, Klingen beim Freistellen), `tests/tools/godot/import_assets.py` (`painted_frames`), `FirstGame_ArtPack/skelette_2026-12/` (Atlanten, alte Haltungen).
 Godot-Tests 1932 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Geschichte eingebaut (Godot)
-Seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen, die Frage nach Level 9 mit zwei Enden. Neu: `sim/story.gd`, `sim/finale.gd`, `ui/chronicle.gd`, `ui/tale_end.gd`, `data/story.json`, `tests/story_tests.gd`, `tests/tools/godot/build_story.py`, Klänge `st_knock`, `st_bell`, Schrift Alegreya Italic, Notiz [[Geschichte im Spiel]]. Behoben: Ein nach dem Fall des Endbosses verlassener Lauf geht jetzt zu Ende (`course.gd`).
-Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` mit Befunden, der lesbare Hinweis bei der Frage ist behoben, der Rest steht in [[Bugs & Ideen]]; GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Geschichte als Vorschlag
-Hintergrundgeschichte, Rollen und Groll aller Bosse, zwei neue versteckte Bosse, zwei Enden und alle Sätze des Spiels ausgearbeitet; nichts eingebaut, nichts bestätigt. `docs/Design/Geschichte & Welt.md`, Index, Bugs & Ideen, HANDOFF.
-
-### 23.12.2026 · Claude · 16 Wesen als 2D-Figuren
-Beschworene Wesen und Begleiter erscheinen als Figuren statt als Lichtkörper (Nutzer: erste Vorschläge so einbauen). `tests/tools/godot/creatures2d/`, `godot/assets/figures/creatures.*`, `fx_bodies.gd`, `fx_abilities.gd`; `wesen.*` und sein Import entfernt. Dazu R23/R24: Meteor, Finsternis, Lebensbalken, Geschosse der Arkanistin.
-
-### 23.12.2026 · Claude · Skelett-Krieger in allen Haltungen
-Probe: die 64 alten Spielbilder als Haltung neu gemalt (`tests/tools/bildki/nachmalen.py`, `atlas.py`, `freistellen.py`), Ergebnis in `FirstGame_ArtPack/skelette_2026-12/`. Noch nicht im Spiel.
-
-### 23.12.2026 · Claude · Skelette gewählt
-Nutzer: Krieger B, Späher B, Wache A. Abgelegt in `FirstGame_ArtPack/skelette_2026-12/` (`art_paths.py`), Regel 4.7, Roadmap, DECISIONS.
-
-### 23.12.2026 · Claude · Neuer Figurenstandard
-Der Nutzer nimmt die Tafel der Bild-KI als Standard. Abgelegt in `FirstGame_ArtPack/figuren_standard_2026-12/`, Werkzeuge in `tests/tools/bildki/`, neue Notiz `docs/Systeme/Bild-KI.md`; Regel in `Visuelles Leitbild & Animation` 4.7, `AGENTS.md`, Roadmap. Neue Skelette als Vorschläge gemalt (`C:\BildKI\bilder\skelette1`), Wahl offen; Freistellen repariert.

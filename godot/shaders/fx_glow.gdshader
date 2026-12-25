@@ -1,7 +1,7 @@
 // A point of light facing the camera: the hot core of an impact, the head of a shot. Brighter than white, so the
 // picture blooms around it; almost no area of its own.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform float pull = 0.65;
 instance uniform vec4 tint = vec4(1.0);

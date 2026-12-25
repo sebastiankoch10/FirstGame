@@ -52,8 +52,9 @@ const GLASS_PARTS := {
 	"glas_violett": [Color(0.20, 0.10, 0.34), Color(0.62, 0.26, 1.0), 0.50, 0.4, 0.0, 0.9],
 	"glas_klar": [Color(0.12, 0.22, 0.30), Color(0.30, 0.90, 0.95), 0.55, 0.5, 0.0, 0.0],
 }
-## how much of a metal a material is (its relief says how smooth)
-const METAL := {"bronze": 0.7, "tempel_bronze": 0.6, "schalenbronze": 0.6, "messing": 0.75, "gold": 0.8, "eisen": 0.55}
+## how much of a metal a material is (its relief says how smooth). Low: a true metal shows only what stands round it,
+## and a world without a sky has nothing to show, so gold would turn brown; its painted colour has to carry it.
+const METAL := {"bronze": 0.5, "tempel_bronze": 0.3, "schalenbronze": 0.3, "messing": 0.22, "gold": 0.15, "eisen": 0.25}
 const MELT_FOLDERS := {"glut": 1.0}    # molten glass (glass_melt.gdshader) -> its energy
 const SECTOR := 12.0              # metres: places of a part within one sector are drawn in one go
 const LIGHT_FADE_FROM := 33.0     # metres from the camera: lights further away fade out and cost nothing
@@ -253,8 +254,8 @@ static func flames(parent: Node3D, lights: Array) -> void:
 		return
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/boss_flame.gdshader")
-	mat.set_shader_parameter("tex", preload("res://assets/fx/flame.png"))
-	mat.set_shader_parameter("noise_tex", preload("res://assets/fx/noise.png"))
+	mat.set_shader_parameter("tex", preload("res://assets/fx/matter/flame.png"))
+	mat.set_shader_parameter("play", 0.4)
 	mat.set_shader_parameter("pull", 0.45)
 	var mesh := QuadMesh.new()
 	mesh.material = mat
@@ -378,7 +379,7 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 			m.roughness_texture = deep
 			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
 			m.roughness = 1.0
-			m.metallic_specular = 0.45
+			m.metallic_specular = 0.7 if METAL.has(folder) else 0.45
 			m.metallic = METAL.get(folder, 0.0)
 		var how: String = alpha.get(file, "")
 		if folder.begins_with("decal_") or how == "blend":

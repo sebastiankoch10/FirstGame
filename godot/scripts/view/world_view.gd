@@ -107,6 +107,7 @@ var storm: StormView = null       # the thunderstorm of the desert of glass
 var change := WorldChange.new()   # the change of the world over the run (light, glow, weather)
 var depth := DepthView.new()       # water and creatures in the depth of a generated map
 var answer := WorldAnswer.new()   # its answer to the fight (prints, pushes, steps)
+var air := AirView.new()          # mist over the ground, light in the air, reflections
 var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
 var water_mat: ShaderMaterial     # null in a world without water
 var ground: MeshInstance3D
@@ -185,6 +186,8 @@ func setup(s: Sim) -> void:
 	answer.setup(sim)
 	add_child(answer)
 	add_child(depth)
+	air.setup(env, moon, sim.map.world)
+	add_child(air)
 	if storm != null:                  # a stroke of the storm runs through the glass round it
 		storm.struck.connect(func() -> void: answer.push_m(storm.struck_at.x, storm.struck_at.z, 1.2))
 	_build_stage()
@@ -269,6 +272,8 @@ func _build_stage() -> void:
 		storm.stage(ground)
 	water = StageBuilder.water(stage_root, sim.map.data)
 	water_mat = null if water.is_empty() else (water[0] as MeshInstance3D).mesh.surface_get_material(0)
+	air.water = water
+	air.apply()
 	ripples = []
 	ripple_next = 0
 	for i in 12:
@@ -433,6 +438,7 @@ func update(dt: float) -> void:
 	if _quality_seen != Settings.stamp:
 		_quality_seen = Settings.stamp
 		Settings.apply_env(env)
+		air.apply()
 	if water_mat != null:
 		for w in water:
 			((w as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("now", time)
@@ -442,6 +448,7 @@ func update(dt: float) -> void:
 	answer.update(gdt)
 	# the lamps of the stage: brighter as the world darkens (WorldChange), some as she comes near (WorldAnswer), fire flickers
 	var hero3 := U.to3(sim.hero.x, sim.hero.y)
+	air.update(gdt, Vector3(hero3.x, ground_m(sim.hero.x, sim.hero.y), hero3.z))
 	for l in stage_lights:
 		var b: float = float(l.get_meta("base")) * change.lamps * answer.near(l, hero3)
 		if l.get_meta("kind") == "licht_feuer":

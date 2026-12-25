@@ -259,7 +259,9 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 **Eigene Einfälle (Nutzer 24.12.2026, angeklickt):** Bei Welt- und Bossaufträgen baut Claude zwei bis drei eigene Ideen mit ein, zeigt sie im Film und nennt sie im Bericht; was nicht gefällt, fliegt per Klick wieder raus. Ausnahme von [[Leitbild]] Säule 8.
 
-**Techniken (Vorschlag von Claude, noch ungenutzt):** Lichtstrahlen durch Staub und Nebel; Wolkenschatten, die über den Boden ziehen; bewegte Schatten von Feuer und Laternen; Hitzeflimmern; ferne Kulissen, die sich beim Laufen gegeneinander verschieben; Übergänge zwischen Leveln als spielbare Szene (der Sturz in den Versunkenen Tempel).
+**Stoff und Luft (Nutzer 25.12.2026: „dass alles benutzt wird und alles verbessert wird“; Einzelheiten Claude):** Jedes Material einer Welt hat Relief und eigenen Glanz; ein neues Material ist ohne sein Relief nicht fertig. Über dem Boden zieht dünner Nebel, in dem Licht zu sehen ist; er bleibt unter Kniehöhe und so dünn, dass jede Warnung hindurch lesbar ist. Glas und Wasser spiegeln, was fest auf ihnen steht; Stein, schwebende Zauber und dünne Klingen spiegeln sich nicht (sah wie ein Fehler aus). Gold, Bronze und Eisen behalten ihre gemalte Farbe und glänzen nur leicht. Die Figuren bleiben davon unberührt. Technik: [[Godot-Fassung]] „Effekte“, [[Welt 3D]].
+
+**Techniken (Vorschlag von Claude, noch ungenutzt):** Wolkenschatten, die über den Boden ziehen; bewegte Schatten von Feuer und Laternen; Hitzeflimmern; ferne Kulissen, die sich beim Laufen gegeneinander verschieben; Übergänge zwischen Leveln als spielbare Szene (der Sturz in den Versunkenen Tempel).
 
 **Ist (24.12.2026):** Die Regel ist Soll. Im Spiel ist der Boden aller Welten eben, jede Karte hat 3 × 3 Felder; die Kamera fährt seit 24.12. an Ausblicken und beim Auftritt eines Bosses zurück (um bis zu ein Drittel, am Ausblick weniger und nur, solange kein Kampf ist); Überhänge mit Ausschnitt gibt es in den beiden Wüstenleveln. Geprüft wird eine Welt nach [[Qualitätsstandard]] 3 „Welt bzw. Level“.
 

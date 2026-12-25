@@ -24,6 +24,8 @@ func setup(parent: Node3D, own: bool = false) -> void:
 
 # ---------------------------------------------------------------- painting and nodes
 
+const COALS := [Color(0.035, 0.02, 0.018), Color(0.13, 0.055, 0.03), Color(1.0, 0.42, 0.08)]
+
 static func tones(S: Dictionary) -> Array:
 	var deep: Color = S["deep"]
 	var body: Color = S["body"]
@@ -97,14 +99,14 @@ func bit(name: String, three: Array, pos: Vector3, basis: Basis, size: Vector3, 
 	_place(b)
 	return n
 
-## Chips of the element's matter that burst off a blow: ice and light throw splinters, fire tongues and embers, earth
+## Chips of the element's matter that burst off a blow: ice and light throw splinters, fire coals, earth
 ## rock, wind crescents, shadow hooks, the rest sparks of metal.
 func debris(S: Dictionary, pos: Vector3, count: int, speed: float, size: float) -> void:
 	count = maxi(1, int(count * Settings.particles()))
 	var el := int(S["el"])
 	var name := "shard"
 	if el == 0:
-		name = "tongue"
+		name = "rock"                      # coals; the flames are matter (FxMatter)
 	elif el == 2:
 		name = "zig"
 	elif el == 3:
@@ -115,7 +117,7 @@ func debris(S: Dictionary, pos: Vector3, count: int, speed: float, size: float) 
 		name = "star"
 	elif el == 6:
 		name = "claw"
-	var three := tones(S)
+	var three := tones(S) if el != 0 else COALS
 	for i in count:
 		var a := randf() * TAU
 		var v := Vector3(cos(a), randf_range(0.5, 1.6), sin(a)) * speed * randf_range(0.5, 1.0)
@@ -722,21 +724,6 @@ func rope() -> MeshInstance3D:
 	return m
 
 ## A soft puff that faces the camera (smoke, cloud, flame): not additive, so it has a body and no glare.
-func puff(image: Texture2D, col: Color) -> MeshInstance3D:
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/fx_puff.gdshader")
-	mat.set_shader_parameter("tex", image)
-	mat.set_shader_parameter("albedo", col)
-	mat.set_shader_parameter("behind_hero", _own)
-	var q := QuadMesh.new()
-	q.material = mat
-	var m := MeshInstance3D.new()
-	m.mesh = q
-	m.set_meta("own", true)
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	fx.add_child(m)
-	return m
-
 func wave_node(noise: Texture2D) -> MeshInstance3D:
 	if not _mesh.has("wave_strip"):
 		var st := SurfaceTool.new()

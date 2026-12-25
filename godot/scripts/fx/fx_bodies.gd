@@ -107,11 +107,23 @@ func _beat(st: Dictionary, key: String, every: float) -> bool:
 
 # ---------------------------------------------------------------- the things
 
+## Forms whose shots drag their air behind them (FxTrail), with the width of the ribbon in metres.
+const RIBBONS := {"geschoss": 1.25, "faecher": 0.85, "kette": 1.0, "wall": 0.6, "beschwoerung": 0.7}
+
+## The ribbon behind the thing `key`; what has no element drags pale steel, light and lightning add light, dark covers.
+func _ribbon(key: String, S: Dictionary, p: Vector3, wide: float, life: float = 0.24, strength: float = 0.5) -> void:
+	var el := int(S["el"])
+	var col: Color = Color(0.42, 0.45, 0.54) if el < 0 else (S["main"] as Color).lerp(S["light"], 0.0 if el == 6 else 0.35)
+	var heart: Color = Color(0.92, 0.92, 0.88) if el < 0 else S["light"]
+	fx.trails.follow(key, p, wide, life, col, heart, 0.0 if el == 6 else (0.25 if el == 4 else 0.7), strength)
+
 ## Shows the picture t of a form; false when the shared picture should show it.
 func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 	var lk: String = t.get("look", "shot")
 	var form := kind.get_slice(":", 0)
 	var el := int(kind.get_slice(":", 1))
+	if RIBBONS.has(form) and lk == "shot" and int(t.get("st", 0)) == 0 and (form != "faecher" or int(t.get("id", 0)) % 2 == 0):     # a flock drags half of them
+		_ribbon(form + str(t.get("id", 0)), S, _at(t.get("x", 0.0), t.get("y", 0.0), t.get("h", 18.0)), float(RIBBONS[form]) * float(t.get("s", 1.0)))
 	match form:
 		"heilung":
 			if _heal_things(el, S, st, t):
@@ -167,7 +179,7 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 				beast.call("stag" if el == 3 else "fairy", float(t["x"]), float(t["y"]), float(t.get("h", 10.0)) - 10.0, float(t["x"]) > sim.hero.x, 8.0, 1.0)
 				return true
 	if form == "geschoss" and el == 0 and lk == "field":
-		_flames(S, st, t)
+		_flames(S, t)
 		return false
 	if lk == "field" and form != "flaeche" and t.has("r"):
 		_litter(el, S, st, t)      # pieces of the element lie on the ground: a field is told by shape, not by light
@@ -234,7 +246,8 @@ func _litter(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 		var b := along(Vector3(0, 1, 0)) if el == 0 else Basis(Vector3.UP, i * 1.9 + seed_i)
 		var s := 0.34 + 0.1 * float((i * 3 + seed_i) % 3)
 		if el == 0:
-			s *= 0.85 + 0.3 * sin(fx.time * 11.0 + i * 2.0)
+			_fire(S, p, s * 3.0 * k, float(seed_i * 3 + i))
+			continue
 		_put(_one(st, "g%d" % i, name, S), p, b, _size(maxf(0.02, s * k)))
 
 ## What the heal passives set down: a spring is a ring of stones with green drops that rise out of it, a seed of light
@@ -277,18 +290,17 @@ func _orbit(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 	_hide(st, "o", n)
 
 ## Flames that stand on burning ground and sway.
-func _flames(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
+func _flames(S: Dictionary, t: Dictionary) -> void:
 	var r: float = t.get("r", 30.0)
 	var k: float = t.get("k", 1.0)
-	var n := clampi(int(r / 7.0), 5, 24)
+	var n := clampi(int(r / 6.0), 6, 34)
 	for i in n:
 		var a := i * 137.5
 		var rr := r * sqrt((i + 0.5) / n) * 0.92
 		var x: float = t["x"] + U.ldx(rr, a)
 		var y: float = t["y"] + U.ldy(rr, a)
 		var beat := 0.7 + 0.3 * sin(fx.time * 9.0 + i * 2.1) + 0.18 * sin(fx.time * 23.0 + i * 5.0)
-		var lean := Vector3(sin(fx.time * 8.0 + i) * 0.45, 1.0, cos(fx.time * 7.0 + i * 1.3) * 0.35)
-		_put(_one(st, "f%d" % i, "tongue", S), _at(x, y, 6.0), along(lean), _size(1.35 * beat * maxf(k, 0.05)))
+		_fire(S, _at(x, y, 1.0), (1.5 + 0.9 * float((i * 5) % 3) / 2.0) * (0.8 + 0.2 * beat) * k, float(t.get("id", 0)) * 3.0 + i)
 
 ## The areas of Flaeche: what stands on them.
 func _flaeche(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> void:
@@ -302,7 +314,7 @@ func _flaeche(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String)
 	var rm := r / U.UNITS_PER_M
 	match el:
 		0:             # Flaechenbrand
-			_flames(S, st, t)
+			_flames(S, t)
 		4:             # Treibsand: stones that are drawn round and go under
 			for i in 10:
 				var u := fposmod(now * 0.25 + i / 10.0, 1.0)
@@ -350,11 +362,11 @@ func _geschoss(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String
 		0:             # Feuerball: a small world of embers and clouds that turns
 			var turn := Basis(Vector3(0.3, 1.0, 0.2).normalized(), now * 4.0)
 			_put(_one(st, "b", "emberworld", S, [Color(0.09, 0.02, 0.01), Color(0.55, 0.11, 0.02), Color(1.0, 0.56, 0.12)]), p, turn, _size(1.15 * s))
-			for i in 5:        # clouds of smoke that circle it on a tilted belt
-				var a := now * 2.6 + i * TAU / 5.0
-				var m := _own(st, "s%d" % i, func(): return sh.puff(fx.tex["puff"], Color(0.46, 0.33, 0.27, 0.65)))
-				m.position = p + Vector3(cos(a), sin(a) * 0.35, sin(a)) * 0.6 * s
-				m.scale = _size((0.42 + 0.1 * (i % 2)) * s)
+			for i in 4:        # clouds of smoke that circle it on a tilted belt
+				var a := now * 2.6 + i * TAU / 4.0
+				fx.matter.cloud(p + Vector3(cos(a), sin(a) * 0.35, sin(a)) * 0.6 * s, (0.85 + 0.2 * (i % 2)) * s, Color(0.42, 0.29, 0.23, 0.55), float(t.get("id", 0)) + i)
+			if _beat(st, "burn", 0.055):       # it leaves burning air behind that goes up in smoke
+				fx.matter.blast(p - f * 0.35 * s, 1.7 * s, 0.6, S["main"], Fx.SOOT, 0.9, -f * 0.7 + Vector3(0, 0.5, 0), 0.6)
 			for i in 3:        # its flames stream behind it
 				var side := Vector3(-f.z, 0.0, f.x) * (i - 1) * 0.2
 				var lick := 0.75 + 0.25 * sin(now * 17.0 + i * 2.3)
@@ -417,15 +429,13 @@ func _flower(st: Dictionary, key: String, S: Dictionary, at: Vector3, open: floa
 
 ## A soft cloud of dust or smoke that swells and thins out.
 func _dust(at: Vector3, col: Color, size: float, life: float) -> void:
-	var m := sh.puff(fx.tex["puff"], col)
-	m.position = at
-	m.scale = _size(size * 0.5)
-	var tw := m.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(m, "scale", _size(size * 1.5), life)
-	tw.tween_property(m, "position", at + Vector3(randf_range(-0.2, 0.2), 0.35, randf_range(-0.2, 0.2)), life)
-	tw.tween_property((m.mesh as QuadMesh).material, "shader_parameter/albedo", Color(col.r, col.g, col.b, 0.0), life)
-	tw.chain().tween_callback(m.queue_free)
+	var c := col.srgb_to_linear().lerp(col, 0.4)
+	fx.matter.puff(at, maxf(size * 2.0, 1.45) * randf_range(0.85, 1.2), life * 1.5, Color(c.r, c.g, c.b, col.a * 0.9), Vector3(randf_range(-0.3, 0.3), 0.6, randf_range(-0.3, 0.3)), 0.08)
+
+## Fire that stands at a place of the thing (this picture). size: metres high.
+func _fire(S: Dictionary, p: Vector3, size: float, own: float) -> void:
+	if size > 0.08:
+		fx.matter.fire(p, size * 0.66, size, S["main"], own)
 
 func _faecher(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
 	var x: float = t.get("x", 0.0)
@@ -584,14 +594,12 @@ func _fuse(S: Dictionary, st: Dictionary, t: Dictionary, P: Array, h: float) -> 
 			tone.append(0.08 if burnt else 0.55)
 			glow.append(0.9 if burnt and i == burning - 1 and u > 0.6 else 0.0)
 	FxShapes.tube(rope.mesh, pts, rad, tone, glow, 4)
-	var n := 0          # small flames stand on the burnt cord, so it reads as a fuse and not as a line
+	# small flames stand on the burnt cord, so it reads as a fuse and not as a line
 	for i in range(3, pts.size(), 5):
 		if glow[i] <= 0.0 and tone[i] > 0.2:
 			continue
 		var beat := 0.7 + 0.3 * sin(fx.time * 11.0 + i)
-		_put(_one(st, "l%d" % n, "tongue", S), pts[i] + Vector3(0, 0.05, 0), along(Vector3(sin(fx.time * 8.0 + i) * 0.4, 1, 0)), _size(0.55 * beat))
-		n += 1
-	_hide(st, "l", n)
+		_fire(S, pts[i], 0.85 * beat, float(i))
 
 ## A wall of the cold bridge: a wave that tips over between two enemies (drawn on a very wide arc, so it runs straight).
 func _bridge(st: Dictionary, key: String, S: Dictionary, a: Vector2, b: Vector2, k: float, i: int) -> void:
@@ -642,16 +650,16 @@ func _regen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 	var p := _at(x, y, t.get("h", 18.0))
 	match el:
 		2:             # Sturmwolke: a dark, heavy cloud that carries its lightning inside
-			_cloud(st, p, 1.0 + 0.0 * k)
+			_cloud(p, 1.0 + 0.0 * k)
 			if _beat(st, "flick", 0.35):
 				fx.bolt(p + Vector3(randf_range(-0.9, 0.9), -0.1, randf_range(-0.3, 0.3)), p + Vector3(randf_range(-0.9, 0.9), -0.55, 0.3), S["body"], 1.6, 0.07, 0.2, 0.12)
 		0:             # Feuerstern: a burning rock from the sky
 			_put(_one(st, "b", "boulder", S, [Color(0.2, 0.03, 0.0), Color(0.6, 0.14, 0.02), Color(1.0, 0.5, 0.1)]), p, Basis(Vector3(1, 0.4, 0.2).normalized(), now * 5.0), _size(1.25))
 			for i in 4:
 				var a := now * 9.0 + i * 1.6
-				_put(_one(st, "o%d" % i, "tongue", S), p + Vector3(cos(a) * 0.45, 0.45 + 0.25 * i, sin(a) * 0.45), along(Vector3(0, 1, 0)), _size(0.9 - 0.12 * i))
+				_fire(S, p + Vector3(cos(a) * 0.4, 0.05 + 0.16 * i, sin(a) * 0.4), 1.9 - 0.2 * i, float(i))
 			if _beat(st, "smoke", 0.07):
-				_dust(p + Vector3(0, 0.8, 0), Color(0.12, 0.07, 0.05, 0.6), 1.0, 0.8)
+				fx.matter.blast(p + Vector3(0, 0.7, 0), 1.9, 0.85, S["main"], Fx.SOOT, 0.8, Vector3(0, 0.9, 0))
 		6:             # Neumond: a black moon with shards of the dark about it
 			_put(_one(st, "b", "boulder", S, [Color(0.01, 0.0, 0.03), Color(0.07, 0.02, 0.14), Color(0.45, 0.2, 0.75)]), p, Basis(Vector3.UP, now * 0.7), _size(1.7))
 			for i in 5:
@@ -669,17 +677,14 @@ func _regen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 			return false
 	return true
 
-func _cloud(st: Dictionary, at: Vector3, size: float) -> void:
+func _cloud(at: Vector3, size: float) -> void:
 	var now: float = fx.time
-	var spots := [Vector3(0, 0, 0), Vector3(-0.75, -0.08, 0.1), Vector3(0.78, -0.05, -0.05), Vector3(-0.3, 0.3, -0.1), Vector3(0.36, 0.34, 0.05),
-		Vector3(-1.25, -0.22, -0.05), Vector3(1.3, -0.2, 0.08), Vector3(0.1, -0.12, 0.45)]
-	for i in spots.size() * 3:
-		var spot: Vector3 = spots[i % spots.size()]
-		var light: bool = spot.y > 0.1
-		var m := _own(st, "c%d" % i, func(): return sh.puff(fx.tex["puff"], Color(0.66, 0.7, 0.84, 1.0) if light else Color(0.2, 0.22, 0.36, 1.0)))
-		var j := i / spots.size()
-		m.position = at + spot * size + Vector3(sin(now * 1.3 + i), cos(now * 1.7 + i * 2.0) * 0.5 + j * 0.02, j * 0.12) * 0.11
-		m.scale = _size((1.9 - 0.1 * (i % spots.size()) - 0.2 * j) * size)
+	var spots := [Vector3(0, 0, 0), Vector3(-0.75, -0.08, 0.1), Vector3(0.78, -0.05, -0.05), Vector3(-0.3, 0.34, -0.1), Vector3(0.36, 0.38, 0.05),
+		Vector3(-1.25, -0.16, -0.05), Vector3(1.3, -0.14, 0.08), Vector3(0.1, -0.12, 0.45)]
+	for i in spots.size():
+		var spot: Vector3 = spots[i]
+		var col := Color(0.50, 0.53, 0.68, 0.86) if spot.y > 0.1 else Color(0.20, 0.21, 0.33, 0.86)
+		fx.matter.cloud(at + spot * size + Vector3(sin(now * 1.3 + i), cos(now * 1.7 + i * 2.0) * 0.5, 0.0) * 0.11, (2.9 - 0.12 * i) * size, col, float(i))
 
 func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
 	var x: float = t.get("x", 0.0)
@@ -691,11 +696,14 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 	if el == 0 and lk == "shot":        # Feuerteufel: a whirl of flames, narrow at the foot, wide above
 		var r: float = float(t.get("rr", 24.0)) / U.UNITS_PER_M
 		var foot := _at(x, y, 0.0)
-		for i in 30:
-			var u := i / 29.0
+		for i in 22:
+			var u := i / 21.0
 			var a := now * (13.0 - 5.0 * u) + i * 2.4
 			var rr := r * (0.1 + 0.6 * u) * k
-			_put(_one(st, "f%d" % i, "tongue", S), foot + Vector3(cos(a) * rr, 0.1 + u * 1.9, sin(a) * rr), along(Vector3(sin(a), 0.35, -cos(a))), _size((0.55 + 0.45 * u) * k))
+			var p := foot + Vector3(cos(a) * rr, 0.02 + u * 1.7, sin(a) * rr)
+			_fire(S, p, (0.75 + 0.55 * u) * k, float(i))
+			if i % 3 == 0:
+				_put(_one(st, "f%d" % i, "tongue", S), p + Vector3(0, 0.2, 0), along(Vector3(sin(a), 0.35, -cos(a))), _size((0.45 + 0.4 * u) * k))
 		if _beat(st, "smoke", 0.1):
 			_dust(foot + Vector3(0, 2.0, 0), Color(0.14, 0.07, 0.04, 0.5), 0.9, 0.7)
 		return true
@@ -715,6 +723,7 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 					var a := rot + i * 360.0 / arms
 					var p := _at(x + U.ldx(reach * U.UNITS_PER_M * 0.66, a), y + U.ldy(reach * U.UNITS_PER_M * 0.66, a), h)
 					_put(_one(st, "w%d" % i, "sword", S), p, yaw(a + 68.0), _size(clampf(reach * 0.75, 0.3, 1.3) * k))
+					_ribbon("w%s_%d" % [t.get("id", 0), i], S, _at(x + U.ldx(reach * U.UNITS_PER_M * 0.9, a), y + U.ldy(reach * U.UNITS_PER_M * 0.9, a), h), clampf(reach * 0.8, 0.4, 1.4), 0.2, 0.45 * k)
 				_hide(st, "w", arms)
 			1:        # Splitterrose: a great rose that turns itself open
 				var at := _at(x, y, h)
@@ -752,6 +761,7 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 		for i in mini(P.size(), 16):
 			var q: Vector3 = P[i]
 			_put(_one(st, "d%d" % i, "star", S), _at(q.x, q.y, q.z), Basis(Vector3.RIGHT, 0.7) * Basis(Vector3.UP, now * 5.0 + i), _size(0.45))
+			_ribbon("d%s_%d" % [t.get("id", 0), i], S, _at(q.x, q.y, q.z), 0.8, 0.3, 0.42)
 		_hide(st, "d", mini(P.size(), 16))
 		return true
 	if lk == "ring":               # Klingenwirbel: blades that sweep round her
@@ -760,6 +770,8 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 			var a := now * 520.0 + i * 60.0
 			var p := _at(x + U.ldx(rr, a), y + U.ldy(rr * float(t.get("sq", 1.0)), a), 12.0)
 			_put(_one(st, "w%d" % i, "crescent" if i % 2 else "blade", S), p, yaw(a + 90.0), _size(0.6 if i % 2 else 0.75))
+			if i % 2 == 0:
+				_ribbon("r%s_%d" % [t.get("id", 0), i], S, p, 1.1, 0.18, 0.42)
 		return true
 	if el == 6 and lk == "field":  # Gravitationsbrunnen: a black core, stones that circle it
 		var r: float = float(t["r"]) / U.UNITS_PER_M
@@ -790,7 +802,7 @@ func _nova(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) ->
 				var a := rot + arm * 90.0 - u * 105.0 + sin(now * 5.0 + j) * 4.0
 				var rr := lerpf(20.0, reach, u)
 				var p := _at(x + U.ldx(rr, a), y + U.ldy(rr, a), float(t.get("sh", 8.0)) + sin(now * 8.0 + j * 1.3 + arm) * 4.0)
-				_put(_one(st, "f%d" % n, "tongue", S), p, yaw(a - 90.0) * Basis(Vector3.BACK, 0.35), _size((1.2 - 0.55 * u) * k))
+				_fire(S, p - Vector3(0, 0.3, 0), (1.5 + 0.9 * sin(u * PI)) * k, float(n))
 				n += 1
 		return true
 	if el == 3 and lk == "ring":   # Karussell: the wind itself turns in three storeys and pushes outwards
@@ -911,7 +923,10 @@ func _welle(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 		for i in count:
 			var a := dir - span + (i + 0.5) * span * 2.0 / count
 			var p := _at(x + U.ldx(front, a), y + U.ldy(front, a), 26.0 + sin(now * 13.0 + i * 2.0) * 6.0)
-			_put(_one(st, "g%d" % i, "tongue" if el == 0 else "zig", S), p, along(Vector3(0, 1, 0)) if el == 0 else yaw(a), _size(0.55 * k))
+			if el == 0:
+				_fire(S, p - Vector3(0, 0.25, 0), 1.15 * k, float(i))
+			else:
+				_put(_one(st, "g%d" % i, "zig", S), p, yaw(a), _size(0.55 * k))
 	_hide(st, "g", count)
 	if _beat(st, "spray", 0.08):
 		var a := dir + randf_range(-span, span)
@@ -1023,13 +1038,11 @@ const ROCKS := [Color(0.06, 0.04, 0.02), Color(0.27, 0.19, 0.11), Color(0.55, 0.
 const LAVA := [Color(0.04, 0.015, 0.01), Color(0.16, 0.06, 0.04), Color(1.0, 0.45, 0.08)]
 
 ## A cloud of soft puffs under one key: n of them round `at`, turning, `rad` metres wide.
-func _billow(st: Dictionary, key: String, at: Vector3, n: int, rad: float, size: float, col: Color, turn: float) -> void:
+func _billow(key: float, at: Vector3, n: int, rad: float, size: float, col: Color, turn: float) -> void:
 	for i in n:
 		var a := turn + i * TAU / n * 1.618 * 2.0
 		var out := rad * sqrt((i + 0.5) / n)
-		var m := _own(st, key + str(i), func(): return sh.puff(fx.tex["puff"], col))
-		m.position = at + Vector3(cos(a) * out, 0.12 * sin(fx.time * 1.7 + i * 2.0), sin(a) * out * 0.8)
-		m.scale = _size(size * (0.75 + 0.25 * sin(i * 2.7 + fx.time)))
+		fx.matter.cloud(at + Vector3(cos(a) * out, 0.12 * sin(fx.time * 1.7 + i * 2.0), sin(a) * out * 0.8), size * (1.55 + 0.4 * sin(i * 2.7 + fx.time * 0.6)), col, key + i)
 
 ## Each reaction leaves a thing that is seen for what it is. True: the shared picture of light is not shown.
 func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
@@ -1042,7 +1055,7 @@ func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> b
 	var id := float(t["id"])
 	match what:
 		"steam":      # a heap of white vapour that rolls
-			_billow(st, "p", _at(x, y, 26.0), 13, r * 0.85, 1.5 * k, Color(0.88, 0.91, 0.95, 0.5), now * 0.5 + id)
+			_billow(id, _at(x, y, 22.0), 8, r * 0.85, 1.35 * k, Color(0.86, 0.90, 0.95, 0.5), now * 0.35 + id)
 			return true
 		"magma":      # plates of black crust afloat on the glow, flames between them
 			for i in 9:
@@ -1054,7 +1067,7 @@ func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> b
 				var a := i * 1.9 + 0.7
 				var rr := r * sqrt((i + 0.5) / 6.0) * 0.7
 				var lick := absf(sin(now * 4.0 + i * 2.2))
-				_put(_one(st, "f%d" % i, "tongue", S), _at(x, y, 4.0) + Vector3(cos(a) * rr, lick * 0.16, sin(a) * rr), along(Vector3(0.1, 1, 0.05)), _size((0.3 + 0.55 * lick) * k))
+				_fire(S, _at(x, y, 2.0) + Vector3(cos(a) * rr, 0.0, sin(a) * rr), (0.4 + 0.75 * lick) * k, id + i)
 			return false
 		"spook":      # pale figures rise and circle
 			for i in 5:
@@ -1105,13 +1118,16 @@ func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> b
 				var rr := r * (0.18 + 0.82 * u)
 				var p := _at(x, y, 3.0) + Vector3(cos(a) * rr, u * 1.9, sin(a) * rr)
 				var fly := Vector3(-sin(a), 0.25, cos(a))
-				_put(_one(st, "c%d" % i, name, S), p, along(fly), _size((0.32 + 0.52 * u) * k))
+				if name == "tongue":
+					_fire(S, p, (0.55 + 0.7 * u) * k, id + i)
+				else:
+					_put(_one(st, "c%d" % i, name, S), p, along(fly), _size((0.32 + 0.52 * u) * k))
 			var smoke := Color(0.62, 0.5, 0.3, 0.4) if sand else (Color(0.85, 0.92, 1.0, 0.3) if el == 1 else Color(0.2, 0.09, 0.05, 0.38))
-			_billow(st, "p", _at(x, y, 22.0), 8, r * 0.6, 1.25 * k, smoke, now * 4.0)
+			_billow(id, _at(x, y, 22.0), 6, r * 0.6, 1.15 * k, smoke, now * 4.0)
 			return true
 		"cloud":      # a heavy thundercloud over her, sparks in its belly
 			var mid := _at(x, y, float(t.get("h", 165.0)) * 0.68)
-			_billow(st, "p", mid, 18, 1.6, 1.7 * k, Color(0.55, 0.6, 0.76, 0.8), now * 0.25)
+			_billow(id, mid, 11, 1.6, 1.6 * k, Color(0.46, 0.50, 0.68, 0.8), now * 0.25)
 			for i in 4:
 				var flick := 1.0 if sin(now * 13.0 + i * 2.6) > 0.35 else 0.0
 				var p := mid + Vector3(cos(i * 1.7 + floorf(now * 6.0)) * 1.1, -0.28, sin(i * 2.9 + floorf(now * 6.0)) * 0.7)
@@ -1246,8 +1262,9 @@ func event(e: Dictionary, S: Dictionary) -> bool:
 						{"v": Vector3(cos(a), 0.6, -sin(a)) * r * 2.6, "g": -7.0, "axis": Vector3(0, 0, 1), "spin": 7.0})
 				_spikes(S, e["x"], e["y"], e["radius"], 16, "crystal", 0.75)
 			elif el == 0:
-				for i in 4:
-					_dust(c + Vector3(randf_range(-0.5, 0.5), 0.2, randf_range(-0.4, 0.4)) * r * 0.4, Color(0.13, 0.08, 0.06, 0.55), 0.5 + r * 0.4, 0.8)
+				for i in 3:        # the ground burns on for a moment
+					var h := randf_range(0.7, 1.2)
+					fx.matter.lick(c + Vector3(randf_range(-0.5, 0.5) * r, -0.2, randf_range(-0.4, 0.4) * r), h * 0.66, h, randf_range(0.6, 1.0), S["main"])
 		"ab_land":
 			var c := _at(e["x"], e["y"], 8.0)
 			sh.debris(S, c, 9, 3.0, 0.24)
@@ -1288,6 +1305,10 @@ func event(e: Dictionary, S: Dictionary) -> bool:
 				_rise("spike", S, _at(e["x"] + U.ldx(rr, a), e["y"] + U.ldy(rr, a), 0.0), 0.6 + 0.25 * k + randf() * 0.3, 0.55, i * 0.006)
 			fx.wash(e["x"], e["y"], r0, r1 * 1.04, 0.14, S["body"], 1.2, 0.22, 0.04, 0.2)
 			sh.debris(S, _at(e["x"], e["y"], 10.0), 6 + 3 * k, 3.5, 0.26)
+			fx.abilities.skirt(S, e["x"], e["y"], minf(r1 / U.UNITS_PER_M * 2.4, 11.0), 1.0, 0.8 + 0.1 * k)
+			for i in 3 + k:
+				var a := randf() * 360.0
+				fx.abilities.gas(S, _at(e["x"] + U.ldx(r1 * 0.75, a), e["y"] + U.ldy(r1 * 0.75, a), 8.0), 1.4 + 0.4 * k, 0.9, 0.8)
 			return true
 		"ab_pulse":
 			var spikes: bool = e["kind"] == "spikes"
@@ -1326,7 +1347,7 @@ func _crown(S: Dictionary, el: int, e: Dictionary) -> void:
 	var r: float = e["radius"]
 	var dur: float = e.get("dur", 0.2)
 	var n := clampi(int(r / 7.0), 14, 40)
-	var name: String = {1: "crystal", 4: "spike", 0: "tongue", 6: "claw", 5: "star", 3: "crescent", 2: "zig"}.get(el, "shard")
+	var name: String = {1: "crystal", 4: "spike", 6: "claw", 5: "star", 3: "crescent", 2: "zig"}.get(el, "shard")
 	for i in n:
 		var a := i * 360.0 / n + randf_range(-4.0, 4.0)
 		var rr := r * randf_range(0.86, 0.98)
@@ -1334,6 +1355,8 @@ func _crown(S: Dictionary, el: int, e: Dictionary) -> void:
 		if el < 0:            # the Nova without an element: a ring of blades that drives outwards
 			var out := yaw(a) * Vector3.RIGHT
 			sh.bit("blade", FxShapes.tones(iron(S)), foot, yaw(a), _size(1.15), 0.55, {"delay": dur * 0.5, "v": out * 2.6, "grow": 0.08, "out": 0.2})
+		elif el == 0:
+			fx.matter.lick(foot - Vector3(0, 0.28, 0), 0.75, randf_range(1.0, 1.5), randf_range(0.45, 0.7), S["main"])
 		elif el == 1 or el == 4:
 			sh.bit(name, FxShapes.tones(S), foot, Basis(Vector3.UP, deg_to_rad(a)) * Basis(Vector3.BACK, -0.35), _size(0.62 + randf() * 0.35), 0.75,
 				{"grow": 0.08, "out": 0.3, "delay": dur * 0.9})
@@ -1373,6 +1396,7 @@ func _pillar(S: Dictionary, e: Dictionary) -> void:
 		fx.bend(foot + Vector3(0, 0.6, 0), rm, 0.6, 0.26)
 		sh.debris(S, foot + Vector3(0, 0.4, 0), 22, 4.0, 0.3)
 		fx.wash(x, y, r * 0.1, r * 1.05, 0.22, S["body"], 1.0, 0.2, 0.1, 0.35)
+		fx.abilities.skirt(S, x, y, minf(rm * 2.4, 11.0))
 	else:
 		sh.debris(S, foot + Vector3(0, 0.3, 0), 6, 2.2, 0.18)
 
@@ -1425,7 +1449,8 @@ func _line(S: Dictionary, e: Dictionary) -> bool:
 			var gy := lerpf(y, by, u)
 			if sim.map.is_dry(gx, gy):
 				for j in 2:
-					_rise("tongue", S, _at(gx + randf_range(-9.0, 9.0), gy + randf_range(-6.0, 6.0), 2.0), 0.35, 1.0, sweep * u)
+					var h := randf_range(0.6, 1.1)
+					fx.matter.lick(_at(gx + randf_range(-9.0, 9.0), gy + randf_range(-6.0, 6.0), 1.0), h * 0.66, h, 1.0 + 0.4 * u, S["main"])
 		return true
 	if st == "scythe":
 		var w: float = maxf(1.2, float(e["w"]) / U.UNITS_PER_M * 1.8)

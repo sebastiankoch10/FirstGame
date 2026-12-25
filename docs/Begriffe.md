@@ -93,6 +93,9 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 - **Bild-KI:** das Malprogramm auf dem eigenen PC, das die Figuren malt. → [[Bild-KI]]
 - **Musikmodell:** das Programm auf dem eigenen PC, das eigene Musikstücke erzeugt; es läuft in der Bild-KI. Eine **Grundlage** ist ein fertiges Stück, auf dem ein neues aufbaut (Ablauf und Akkorde bleiben). → [[Audio]]
 - **Kontaktbogen:** alle Bilder einer Figur oder eines Effekts auf einem Blatt, zum Prüfen.
+- **Relief:** ein zweites Bild je Material, das sagt, was vorsteht, was tief liegt und was glänzt. Damit streift Licht über Fugen und Risse. → [[Welt 3D]]
+- **Bildfolge:** ein bewegtes Bild aus vielen Einzelbildern, etwa eine Rauchwolke, die sich beim Aufsteigen dreht. → [[Godot-Fassung]]
+- **Leuchtspur:** das zerrissene Band aus Licht hinter einem Geschoss oder einer kreisenden Klinge.
 - **Effekt:** alles Sichtbare an einem Angriff. Er hat drei **Ebenen**: fern, Kern und nah. → [[Visuelles Leitbild & Animation]] 8
 - **Technik, Baustein:** die Namen aus dem Technikbuch, mit denen man eine Attacke beschreibt (etwa Flug, Einschlag, Strahl). Sie stammen aus der entfernten GameMaker-Fassung; heute gelten daraus nur die Farben. → [[Techniken & Farben]]
 - **Welteinheit:** die Maßeinheit für Orte und Größen in der Welt. **Artpixel:** ein Pixel der Quellgrafik. → [[Visuelles Leitbild & Animation]]

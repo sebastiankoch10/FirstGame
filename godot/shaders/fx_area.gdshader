@@ -5,7 +5,7 @@
 // strip whose filling runs from its start, UV.x 0, to its end), INSTANCE_CUSTOM: warning 0..1, lit 0..1 (it hits),
 // half angle in radians (PI: all around), strength 0..1.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 #include "res://shaders/relief.gdshaderinc"
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
