@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Horde: Späher wieder schnell
+Nutzer zum Film: „überall halbes Tempo, aber nur von der Horde, also diese Skelettspäher können schneller sein, die schweren großen Skelette, mehr Leben als normaler und langsamer“; per Klick: Späher altes Tempo (etwa 150 je Sekunde), Wache bleibt (165 Leben, schon langsamer). `FOOT_PACE` je Rolle: Krieger 0,5, Späher 1,0, Wache 0,5; Fassung B entfällt. Messwerte: [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
+Tests: Godot-Logik 2035 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Tempo der Späher, Lauftakt der Krieger, Stapeln (gegen Standbilder des alten Stands), Zittern PASS, Lauftakt der Wache nicht messbar, Raster im Trupp teilweise FAIL; Lasttest NOT RUN.
+Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/run_tests.gd`, `docs/Design/Kampf & Begegnungen.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`.
+
 ### 25.12.2026 · Claude · GameMaker entfernen, Teil 5b: Regeln und Prüfer auf Godot
 `AGENTS.md`, `CLAUDE.md`, `README.md`, Prüfer `qa` und `visual-qa` (Claude und Codex), `.gitignore`, `.gitattributes`, `.claude/settings.json` ohne GameMaker und Review-Center (Nutzer, Klick). Der Prüfer `qa` prüft GDScript mit derselben Grenze von etwa 150 Zeilen. `vault_check.py` PASS.
 
@@ -146,15 +151,3 @@ Nachtrag: Punkte 2–8 vom Nutzer bestätigt, Punkt 1 in Merkmale gefasst und be
 
 ### 23.12.2026 · Claude · R13 bis R20: die gemeldeten offenen Punkte
 Restbefunde der Bosse, Zahlenvergleich (618 gleich, 1 gewollt anders), Bot mit Abstand, lebende Talentvorschau, Waldfee/Waldschlange/Irrwisch ab Level 5, Gamepad mit nachgestellten Eingaben; R16 gestrichen, R18 nicht gebaut, R19 „Heute“ bleibt. `godot/scripts`, `godot/tests`, `tests/tools/godot`, Doku.
-
-### 23.12.2026 · Claude · K84 Samurai-Stilprobe eingebaut
-Pause → Optionen (und Titel → Einstellungen) → „Samurai-Stil (Probe)“: Heute, Arcade, Diorama; Regeln und Trefferflächen gleich. `godot/scripts/view/world_view.gd`, `ui/ui.gd`, `core/settings.gd`, `tests/settings_tests.gd`, `tests/tools/godot/import_assets.py` (`samurai_styles`), `tests/tools/assets/art_paths.py`, `godot/assets/figures/samurai_arcade_*`, `samurai_diorama_*`.
-
-### 23.12.2026 · Claude · Dauerauftrag: Arkanistin 85 Leben
-`godot/scripts/sim/hero.gd`, `godot/tests/mage_tests.gd`, `godot/tests/bench.gd`, `tests/tools/godot/balance.py` (`--extra`), Doku.
-
-### 23.12.2026 · Claude · Dauerauftrag: Kante an der Kesselwand des Behemoths (am Bild nicht geprüft)
-`godot/scripts/view/boss_view.gd`, `docs/Bugs & Ideen.md`.
-
-### 23.12.2026 · Claude · Dauerauftrag: Minibosse mit Umriss in Runenfarbe
-`godot/scripts/view/boss_view.gd`, `docs/Bugs & Ideen.md`.

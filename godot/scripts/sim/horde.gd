@@ -35,10 +35,11 @@ const FOREST_PER_LEVEL := 0.06    # tough_config().per_level: life per level of 
 const FOREST_POSE := 0.35         # the pose of the burst is held this long
 const MONSTER_SPEED := 1.08       # combat_config().monster_speed
 const HORDE_SPEED := 1.485        # horde_config().speed
-# The foot soldiers of the horde (warrior, scout, guard, whatever figure they wear in a level) walk at half the pace
-# of the GameMaker version (user 24.12.2026: "zu schnell, nur halb so schnell"); elites, guardians, the creatures of
-# the forest, broods and bosses keep theirs.
-const FOOT_PACE := 0.5
+# The share of the pace of the GameMaker version the roles of the horde walk at (warrior, scout, guard, whatever
+# figure they wear in a level). Warrior and guard walk at half of it (user 24.12.2026: "zu schnell, nur halb so
+# schnell"), the scout keeps its own (user 25.12.2026: "ueberall halbes Tempo, aber nur von der Horde, diese
+# Skelettspaeher koennen schneller sein"). Elites, guardians, the creatures of the forest, broods and bosses keep theirs.
+const FOOT_PACE := [0.5, 1.0, 0.5]
 # Troops (Population): the share of its pace a member may be steered sideways to keep the lane to the next troop and
 # to stay with its own. It never walks faster than its pace for it.
 const TROOP_STEER := 0.6
@@ -361,7 +362,7 @@ func spawn_kind(sim, px: float, py: float, kd: int) -> int:
 	kind[i] = kd
 	max_hp[i] = b[0] * sim.hp_mult
 	dmg[i] = b[1] * sim.dmg_mult
-	speed[i] = b[2] * (FOOT_PACE if kd <= K_GUARD else 1.0)
+	speed[i] = b[2] * (float(FOOT_PACE[kd]) if kd <= K_GUARD else 1.0)
 	scale[i] = 1.0             # the three roles are drawn 1:1: their size is in the sheets
 	if FOREST.has(kd):
 		max_hp[i] *= FOREST_RARE_HP * (1.0 + FOREST_PER_LEVEL * maxf(0.0, sim.progress.level - 1.0))
@@ -975,7 +976,7 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 		x[i] = p.x
 		y[i] = p.y
 
-## How fast its legs go against the walk of its role (the picture): a foot soldier at half pace steps half as often.
+## How fast its legs go against the walk of its role (the picture): a warrior or guard at half pace steps half as often.
 func stride(i: int) -> float:
 	var kd := kind[i]
 	return clampf(speed[i] / float(BASE[kd][2]), 0.0, 1.0) if kd <= K_GUARD else 1.0

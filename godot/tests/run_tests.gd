@@ -996,10 +996,11 @@ func test_troops() -> void:
 	var el := H.spawn_kind(s, s.hero.x - 300.0, s.hero.y, Horde.K_WARRIOR)
 	H.troop[el] = 5
 	H.make_elite(s, el, 1, [])
-	check("horde: warrior, scout and guard walk at half the pace of their role", near(H.speed[w], 0.56) and near(H.speed[sc], 0.775) and near(H.speed[gd], 0.41),
+	check("horde: warrior and guard walk at half the pace of their role, the scout at its own", near(H.speed[w], 0.56) and near(H.speed[sc], 1.55) and near(H.speed[gd], 0.41),
 		"%f %f %f" % [H.speed[w], H.speed[sc], H.speed[gd]])
 	check("horde: an elite keeps the full pace of its role and walks alone", near(H.speed[el], 1.12) and H.troop[el] == 0, "%f" % H.speed[el])
-	check("horde: the legs of a foot soldier go half as fast, an elite's as ever", near(H.stride(w), 0.5) and near(H.stride(el), 1.0))
+	check("horde: the legs of warrior and guard go half as fast, a scout's and an elite's as ever",
+		near(H.stride(w), 0.5) and near(H.stride(gd), 0.5) and near(H.stride(sc), 1.0) and near(H.stride(el), 1.0))
 	var x0 := H.x[w]
 	run(s, 120)
 	check("horde: a warrior comes about 54 units nearer in a second", x0 - H.x[w] > 96.0 and x0 - H.x[w] < 110.0, "%f in 2 s" % (x0 - H.x[w]))
