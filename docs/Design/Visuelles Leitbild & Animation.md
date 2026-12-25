@@ -344,6 +344,13 @@ Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht m
 - Die 2D-Regel gilt nur für Figuren. Welt und Fähigkeiten bleiben 3D.
 - Samurai und Laubpavian passten nicht und sind neu gemalt (24.12.). Die Samurai-Stilprobe (K84) ist beendet: beide Stile waren gerenderte 3D-Modelle. Arcade ist gelöscht, Diorama bleibt im ArtPack liegen und wird nicht eingesetzt.
 
+**Figuren leben, ohne neu gemalt zu werden (Nutzer 25.12.2026, zuerst nur die Samurai):** „keine neuen Sprites oder andere Versionen, sondern so, wie sie sind, verbessert“: mehr Tiefe, aber weiter ein 2D-Bild; lebendiger; die Beine sollen beim Angreifen im Laufen weiterlaufen. Gewählt per Klick: alles an der Samurai, dann ein Film aus dem Spiel. Arkanistin, Fuchs und Gegner erst, wenn der Nutzer es will.
+1. **Beine:** Greift sie im Laufen an, kommt der Oberkörper aus dem Hieb und die Beine aus dem Lauf, im selben Schritt. Schlägt sie nach hinten, laufen die Beine rückwärts. Im Stehen gilt weiter das ganze Hiebbild.
+2. **Leben:** Brust und Kopf heben sich beim Atmen (nach einem Kampf schneller), Haar und Umhang schwingen den Bewegungen nach, sie lehnt sich beim Loslaufen vor und beim Anhalten zurück.
+3. **Tiefe:** Licht fällt nach der Form auf sie, die Lichtseite wird heller, die abgewandte Seite dunkler und kühler; im Mittel bleibt sie gleich hell. Das Gesicht bleibt fast flach.
+4. **Schatten:** Sie wirft einen echten Schatten in ihrer Haltung, auch von Feuern; der runde Fleck unter den Füßen ist nur noch ein Hauch.
+Grenzen: alles entsteht aus den fertigen Bildern, nichts wird gemalt; die Steuerung bleibt unberührt, jede Eingabe zeigt sich sofort (5.2).
+
 **Ausnahme (Nutzer 23.12.):** Die 16 beschworenen Wesen und Begleiter sind so eingebaut, wie Claude sie vorgeschlagen hat (plastisch wirkend, eine Ansicht statt acht). Das gilt nur für sie und ist kein Maßstab für andere Figuren.
 
 **Gewählt (Nutzer 23.12.):** Skelett-Krieger B, Späher B und Wache A, abgelegt in `FirstGame_ArtPack/skelette_2026-12/`; Samurai A, Arkanistin A und Fuchs A, abgelegt in `FirstGame_ArtPack/helden_2026-12/`.
