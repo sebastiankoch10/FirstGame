@@ -4,8 +4,8 @@ extends RefCounted
 ## the offer of a level-up (spell_choices_v2) and the step that lets the active ones cast by themselves as soon as
 ## they are ready and find a target (auto_spells_step). A run starts without abilities, as in GameMaker.
 ## The offer draws from the sixteen forms of the catalog (field pool, K54). Unlike GameMaker (user 24.12.2026) a new
-## ability comes as a finished one: the Fassung of its form with one of the main elements of the level, or the neutral
-## form (main_els, _dress); an element orb only reforges a held ability into another Fassung (give_element).
+## ability comes as a finished one: the Fassung of its form with any of the seven elements, or the neutral form (_dress;
+## all 128 in every level, user 25.12.2026); an element orb only reforges a held ability into another Fassung (give_element).
 ## SAMPLES are the six sample abilities of Teil 1 (build=all of recordings and tests).
 
 const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
@@ -38,7 +38,6 @@ var counter_until := 0.0          # Geisterschritt, Konter: until when everythin
 var rx: Reactions                 # the reactions and fusions of the run (Sim sets it): the partners of the fusions cast too
 var on_hits := true               # K85: off, the abilities cast on their own clocks as before (measuring, tests of the forms)
 var idle := SELF_WAIT             # steps her weapon has had no blow under way and no enemy in reach (SELF_WAIT); a weapon that rests counts as that
-var main_els: Array = []          # the main elements of her level (Sim sets it): new abilities are offered with one of them; empty: neutral forms only
 
 func setup(seed_value: int) -> void:
 	rng = 1 + (absi(seed_value) * 7919) % (RNG_MOD - 1)
@@ -395,15 +394,15 @@ func offers(level: int, source: String = "levelup") -> Array:
 		options.append({"id": INFO, "level": AbilityData.MAX_RANK, "active": false})
 	return options
 
-## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with one of the main elements
-## of the level or the neutral form, each alike. The other elements only come with an orb.
+## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with one of the seven elements
+## or the neutral form, each alike and in every level (user 25.12.2026: everything in the pool).
 func _dress(o: Dictionary) -> void:
-	if main_els.is_empty() or o.has("type") or int(o.get("level", 1)) != 0:
+	if o.has("type") or int(o.get("level", 1)) != 0:
 		return
-	var n := _random(main_els.size() + 1)
-	if n >= main_els.size():
+	var n := _random(Elements.COUNT + 1)
+	if n >= Elements.COUNT:
 		return
-	var to := fassung(int(o["id"]), int(main_els[n]))
+	var to := fassung(int(o["id"]), n)
 	if to > 0:
 		o["id"] = to
 

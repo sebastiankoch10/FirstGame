@@ -11,6 +11,8 @@ const CELL := 36.0             # units between two nodes
 const ORIGIN := -1152.0        # the first node lies this far outside the map: the drawn ground goes on past its rim
 const FLAT_IN := 260.0         # round the boss block the field is flat this far
 const FLAT_OUT := 760.0        # and has its full height from here on
+const BLOCK_RISE := 120.0      # level zones: round the boss block they rise from 0 to their height within this
+const RAMP_SIDE := 150.0       # beside an opening a ramp runs out into the bank this far
 
 ## h: PackedFloat32Array of what one walks on; bed: of the drawn ground. Empty for a world without a "relief" style.
 static func build(g: MapGen) -> Dictionary:
@@ -20,7 +22,7 @@ static func build(g: MapGen) -> Dictionary:
 	var h := PackedFloat32Array()
 	h.resize(N * N)
 	match String(R["kind"]):
-		"hills": _hills(g, R, h)
+		"zones": _zones(g, R, h)
 		"steps": _steps(g, R, h)
 		"ridge":
 			var rock := PackedFloat32Array()
@@ -52,54 +54,74 @@ static func slope(h: PackedFloat32Array, x: float, y: float) -> Vector2:
 	const D := 40.0
 	return Vector2(at(h, x + D, y) - at(h, x - D, y), at(h, x, y + D) - at(h, x, y - D)) / (2.0 * D)
 
-## Rolling hills: three crossed waves, flat round the boss block and at every opening between two zones.
-static func _hills(g: MapGen, R: Dictionary, h: PackedFloat32Array) -> void:
-	var amp := float(R["amp"])
-	var w := TAU / float(R["wave"])
-	var p: Array[float] = []
-	for i in 6:
-		p.append(g._range(0.0, TAU))
-	var flat: Array = []                       # [x, y, inner, outer]
-	for d in g.doors:
-		flat.append([d[0], d[1], 230.0, 560.0])
-	for e in g.wonders:
-		flat.append([e[1], e[2], 200.0, 520.0])
-	var s1 := PackedFloat32Array()             # the waves along a row, once for all rows
-	var s2 := PackedFloat32Array()
-	var c2 := PackedFloat32Array()
-	var s3 := PackedFloat32Array()
-	var c3 := PackedFloat32Array()
-	var bx2 := PackedFloat32Array()
+## Level zones on two heights (user 25.12.2026: no ground that rolls all the time): each of the nine squares is flat. Where
+## a higher one meets a lower one the ground falls in a bank `bank` units to both sides of their line, under the row of
+## trees where no foot stands; the way through an opening leads over a ramp, `ramp` units to both sides (beside the zone
+## of the boss all of it on the other side). The zone of the boss lies on 0, the two ends of a bridge on one height.
+static func _zones(g: MapGen, R: Dictionary, h: PackedFloat32Array) -> void:
+	var step := float(R["step"])
+	var bank := float(R["bank"])
+	var ramp := float(R["ramp"])
+	var tops := _tops(g)
+	var to := PackedFloat32Array()             # where a node lies among the three zones of an axis: 0, 1, 2, between them on a bank
 	for i in N:
-		var x := ORIGIN + i * CELL
-		s1.append(sin(x * w + p[0]))
-		s2.append(0.55 * sin(x * w * 0.71 + p[2]))
-		c2.append(0.55 * cos(x * w * 0.71 + p[2]))
-		s3.append(0.35 * sin(x * w * 1.37 + p[3]))
-		c3.append(0.35 * cos(x * w * 1.37 + p[3]))
-		var bx := maxf(maxf(g.block[0] - x, x - g.block[2]), 0.0)
-		bx2.append(bx * bx)
-	var far := FLAT_OUT * FLAT_OUT
+		var p := ORIGIN + i * CELL
+		to.append(smoothstep(MapGen.Z - bank, MapGen.Z + bank, p) + smoothstep(2.0 * MapGen.Z - bank, 2.0 * MapGen.Z + bank, p))
 	for j in N:
-		var y := ORIGIN + j * CELL
-		var cy1 := cos(y * w * 0.86 + p[1])
-		var sy2 := sin(y * w * 0.71)
-		var cy2 := cos(y * w * 0.71)
-		var sy3 := sin(y * w * 1.37)
-		var cy3 := cos(y * w * 1.37)
-		var by := maxf(maxf(g.block[1] - y, y - g.block[3]), 0.0)
-		by *= by
-		var row := j * N
+		var r := mini(int(to[j]), 1)
 		for i in N:
-			var v := amp * (s1[i] * cy1 + s2[i] * cy2 + c2[i] * sy2 + s3[i] * cy3 - c3[i] * sy3)
-			var d2 := bx2[i] + by
-			h[row + i] = v if d2 >= far else v * smoothstep(FLAT_IN, FLAT_OUT, sqrt(d2))
-	for e in flat:
-		var r: float = e[3]
-		for j in range(maxi(0, int((e[1] - r - ORIGIN) / CELL)), mini(N, int((e[1] + r - ORIGIN) / CELL) + 2)):
-			for i in range(maxi(0, int((e[0] - r - ORIGIN) / CELL)), mini(N, int((e[0] + r - ORIGIN) / CELL) + 2)):
-				var d := U.pdist(ORIGIN + i * CELL, ORIGIN + j * CELL, e[0], e[1])
-				h[j * N + i] *= smoothstep(e[2], r, d)
+			var c := mini(int(to[i]), 1)
+			var k := r * 3 + c
+			h[j * N + i] = step * lerpf(lerpf(tops[k], tops[k + 1], to[i] - c), lerpf(tops[k + 3], tops[k + 4], to[i] - c), to[j] - r)
+	for d in g.doors:
+		var vert: bool = d[2]
+		var line: float = d[0] if vert else d[1]
+		var mid: float = d[1] if vert else d[0]
+		var n := U.gm_round(line / MapGen.Z)
+		var za := int(mid / MapGen.Z) * 3 + n - 1 if vert else (n - 1) * 3 + int(mid / MapGen.Z)
+		var zb := za + 1 if vert else za + 3
+		if tops[za] == tops[zb]:
+			continue
+		var from := line - ramp * (0.0 if za == g.bc else (2.0 if zb == g.bc else 1.0))
+		var side := MapGen.DOOR * 0.5 + RAMP_SIDE
+		var first := int((minf(from, line - bank) - ORIGIN) / CELL)     # the bank it takes the place of may begin before it
+		var last := int((maxf(from + 2.0 * ramp, line + bank) - ORIGIN) / CELL) + 1
+		for k in range(first, last + 1):
+			var t := smoothstep(from, from + 2.0 * ramp, ORIGIN + k * CELL)
+			for q in range(int((mid - side - ORIGIN) / CELL), int((mid + side - ORIGIN) / CELL) + 2):
+				var w := 1.0 - smoothstep(MapGen.DOOR * 0.5, side, absf(ORIGIN + q * CELL - mid))
+				var at_node := q * N + k if vert else k * N + q
+				h[at_node] = lerpf(h[at_node], step * lerpf(tops[za], tops[zb], t), w)
+	for j in N:                                # nothing of a bank reaches into the block of the boss
+		var y := ORIGIN + j * CELL
+		var by := maxf(maxf(g.block[1] - y, y - g.block[3]), 0.0)
+		if by >= BLOCK_RISE:
+			continue
+		for i in N:
+			var x := ORIGIN + i * CELL
+			var bx := maxf(maxf(g.block[0] - x, x - g.block[2]), 0.0)
+			if bx < BLOCK_RISE:
+				h[j * N + i] *= smoothstep(0.0, BLOCK_RISE, sqrt(bx * bx + by * by))
+
+## 0 or 1 for each of the nine zones: drawn, but alike for zones a bridge joins and 0 where the boss is.
+static func _tops(g: MapGen) -> PackedFloat32Array:
+	var one := range(9)                        # the lowest zone each is joined to by bridges
+	for n in 9:
+		for z in 9:
+			if z % 3 < 2 and g._linked(z, z + 1) and g.gorge.has("v%d_%d" % [z % 3 + 1, z / 3]):
+				one[z] = mini(one[z], one[z + 1])
+				one[z + 1] = one[z]
+			if z < 6 and g._linked(z, z + 3) and g.gorge.has("h%d_%d" % [z / 3 + 1, z % 3]):
+				one[z] = mini(one[z], one[z + 3])
+				one[z + 3] = one[z]
+	var up := PackedFloat32Array()
+	for z in 9:
+		up.append(1.0 if g._rand() < 0.5 else 0.0)
+	up[one[g.bc]] = 0.0
+	var out := PackedFloat32Array()
+	for z in 9:
+		out.append(up[one[z]])
+	return out
 
 ## Terraces: every row of zones lies one step below the one north of it; stairs lead up in the openings (g.stairs:
 ## [x, y of the line, half width, length to the south]).

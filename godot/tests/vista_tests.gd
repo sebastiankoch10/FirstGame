@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests of the camera with a vista (world rule WR4, user 24.12.2026): the pull of the rig, the wider picture of the
-## game, when Vista asks for it (a vista of the map while it is calm round her, the entrance of a boss) and the vistas
-## the maps hand over. Nothing here touches the fight: the pull is a matter of the picture.
+## game, when Vista asks for it (a vista of the map while it is calm round her, never with a boss) and the vistas the maps
+## hand over. Nothing here touches the fight: the pull is a matter of the picture.
 
 var T
 
@@ -43,19 +43,27 @@ func test_view() -> void:
 		wide.encloses(old) and is_equal_approx(wide.size.x, old.size.x * 1.3) and is_equal_approx(wide.size.y, old.size.y * 1.3)
 		and is_equal_approx(wide.position.x - inset.position.x, -20.0), "%s %s" % [old, wide])
 
+## User 25.12.2026: with a boss the camera stays on the heroine at its usual distance, wherever the boss stands, even at
+## a landmark that would pull it in a calm moment.
 func test_boss() -> void:
-	var s: Sim = T.quiet()
-	var v := Vista.new()
-	var none := v.step(s, 0.1)
-	v.handle({"t": "boss_spawn", "main": true})
-	var at := v.step(s, 0.1)
-	var held := v.step(s, Vista.BOSS_TIME - 0.3)
-	var gone := v.step(s, 0.5)
-	var m := Vista.new()
-	m.handle({"t": "boss_spawn", "main": false})
-	var mini := m.step(s, 0.1)
-	T.check("vista: when a boss enters the camera stands back for a moment, for a lesser boss less; then it returns",
-		none == 0.0 and at == 1.0 and held == 1.0 and gone == 0.0 and mini == Vista.MINI_PULL, "%s %s %s %s %s" % [none, at, held, gone, mini])
+	var ok := true
+	var info := ""
+	for id in ["dragon", "hydra", "sentinel"]:
+		var s: Sim = T.quiet(1, Campaign.first_in("goldstadt"))
+		s.use_gen()
+		var p: Array = s.map.data["gen"]["vistas"][0]
+		s.hero.x = p[0] + 150.0
+		s.hero.y = p[1] + 150.0
+		var v := Vista.new()
+		var calm := v.step(s, 0.3)
+		s.bosses.spawn(s, load(Bosses.DEFS[id]).new(), 0, Vector2(s.hero.x + 120.0, s.hero.y - 300.0))
+		for i in 300:
+			v.step(s, 1.0 / 60.0)
+		var pull := v.step(s, 1.0 / 60.0)
+		var off := v.target(s).distance_to(U.to3(s.hero.x, s.hero.y, s.map.floor_h(s.hero.x, s.hero.y))) * U.UNITS_PER_M
+		ok = ok and calm > 0.0 and pull == 0.0 and off < 1.0
+		info += "%s calm %s pull %s off %s; " % [id, calm, pull, off]
+	T.check("vista: with a boss the camera stays on the heroine at its usual distance, never aimed at the boss", ok, info)
 
 func test_vista() -> void:
 	var ok := true

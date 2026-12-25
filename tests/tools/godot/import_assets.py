@@ -57,6 +57,7 @@ ACTORS = {
     "jackal_guard": {"painted": True, "dirs": DIRS5},
     "crocodile_breaker": {"painted": True, "dirs": DIRS5},
     "golden_guard": {"painted": True, "dirs": DIRS5},
+    "ember_stoker": {"painted": True, "dirs": DIRS5},
     # the dragon Aschenfluegel in the figure standard (user 23.12.2026, choice B): one picture per key pose and view with
     # named points, moved by godot/scripts/view/dragon_figure.gd; painted and packed by tests/tools/bildki/drache.py
     "dragon": {"morph": "DRAGON_PAINTED", "vram": True},

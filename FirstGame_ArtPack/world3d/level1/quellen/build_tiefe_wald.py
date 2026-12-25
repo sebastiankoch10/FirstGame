@@ -1,4 +1,4 @@
-"""Depth of the forest (world rule, 25.12.2026, Claude): the pieces of its ravine, its roofs and its landmarks.
+"""Depth of the forest (world rule, 25.12.2026, Claude): the pieces of its ravine, its hollow trunk and its landmarks.
 
 The workbench is the one of the castle (nebelgrat/quellen/build_bausatz_nebelgrat.py), the materials are the forest's.
 
@@ -22,13 +22,13 @@ w.kit.BASE = ROOT
 kit, box, cyl, rod, card, blob, mesh, light, rock = w.kit, w.box, w.cyl, w.rod, w.card, w.blob, w.mesh, w.light, w.rock
 
 BARK, MOSS, STONE, CAP, GILL, STEM, SOIL = 'rinde', 'rinde_moos', 'ruinenstein', 'pilzhaut', 'pilzsaum', 'pilzstiel', 'waldboden_erde'
-FERN, OAK, OLD, MAPLE = 'farn_blatt', 'eiche_blatt', 'urbaum_blatt', 'ahorn_blatt'
-CUT, GLOW = {FERN, OAK, OLD, MAPLE}, {GILL}
+FERN = 'farn_blatt'
+CUT, GLOW = {FERN}, {GILL}
 ONLY = sys.argv[sys.argv.index('--only') + 1:] if '--only' in sys.argv else []
 
 
 def materials():
-    for name in [BARK, MOSS, STONE, CAP, GILL, STEM, SOIL, FERN, OAK, OLD, MAPLE]:
+    for name in [BARK, MOSS, STONE, CAP, GILL, STEM, SOIL, FERN]:
         m = kit.material(name, (.5, .5, .5), image=Path('materialien') / name / f'{name}_farbe.png', emission=1.0 if name in GLOW else 0)
         if name in CUT:
             tree = m.node_tree
@@ -218,29 +218,6 @@ def hollow_log():
     finish('hohler_stamm', block=True, limit=9000, note='Hohler Stamm, durch den der Weg führt (entlang Y, innen 6 m breit); Rolle ueberhang.')
 
 
-def canopy():
-    """Boughs of the roof of leaves high over the ground: seen from above between camera and ground, they thin out round her."""
-    for name, leaf, seed in (('kronendach_a', OAK, 31), ('kronendach_b', OLD, 32), ('kronendach_c', MAPLE, 33)):
-        kit.start_part()
-        rng = Random(seed)
-        kit.tube('Dachast', [(-5, .4, -.6), (-2.2, 0, .2), (.8, -.3, .3), (4.2, .5, -.2)], [.42, .3, .2, .06], BARK, n=8)
-        kit.tube('Dachast', [(-1.6, 0, .2), (.2, 1.6, .5), (1.5, 3.1, .2)], [.2, .13, .04], BARK, n=6)
-        kit.tube('Dachast', [(-.4, -.2, .2), (1.0, -1.9, .5), (1.6, -3.0, .1)], [.18, .11, .04], BARK, n=6)
-        for i in range(46):
-            a, r = rng.uniform(0, math.tau), math.sqrt(rng.random()) * 3.9
-            x, y, z = .6 + r * 1.15 * math.cos(a), r * .95 * math.sin(a), .35 + rng.uniform(-.3, .75)
-            s = rng.uniform(1.0, 1.7)
-            t = rng.uniform(0, math.tau)
-            tilt = rng.uniform(-.45, .45)
-            ux, uy = math.cos(t) * s * .5, math.sin(t) * s * .5
-            vx, vy = -math.sin(t) * s * .5, math.cos(t) * s * .5
-            card('Laub', [(x - ux - vx, y - uy - vy, z - tilt * s * .5), (x + ux - vx, y + uy - vy, z - tilt * s * .3), (x + ux + vx, y + uy + vy, z + tilt * s * .5), (x - ux + vx, y - uy + vy, z + tilt * s * .3)], leaf)
-        for i in range(4):
-            x, y = rng.uniform(-1.5, 3), rng.uniform(-2.2, 2.2)
-            kit.tube('Ranke', [(x, y, .2), (x + .1, y, -.9), (x, y + .1, -rng.uniform(1.4, 2.6))], [.03, .025, .01], BARK, n=4)
-        finish(name, block=False, limit=3000, note='Ast des Kronendachs, 10 m, hängt 8 bis 10 m über dem Boden; Rolle ueberhang.')
-
-
 # ------------------------------------------------------------------ landmarks
 def mushrooms():
     kit.start_part()
@@ -262,7 +239,7 @@ def mushrooms():
 def main():
     materials()
     for fn, names in ((bridge, ['stammbruecke']), (edges, ['wurzelkante', 'bachfels']), (hollow_log, ['hohler_stamm']),
-                      (canopy, ['kronendach_a', 'kronendach_b', 'kronendach_c']), (mushrooms, ['riesenpilz_a', 'riesenpilz_b'])):
+                      (mushrooms, ['riesenpilz_a', 'riesenpilz_b'])):
         if not ONLY or any(n in ONLY for n in names):
             fn()
 

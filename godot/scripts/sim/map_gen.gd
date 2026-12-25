@@ -35,9 +35,9 @@ const STYLE := {
 		"lamp": "laternenpfeiler", "lamp_gap": 820, "fire": "feuerschale", "tiles": [],
 		"ring_hi": "wurzelrand_hoch", "ring_lo": "wurzelrand_niedrig", "ring_s": [.85, .65, .96], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "stehender_stein", "stone": "stehender_stein", "stone_s": 1.1, "portal": "wurzelbogen", "seal": "",
 		"path_ch": 2, "patches": [[0, 24, 180, 420, .9], [1, 20, 140, 360, .8]],
-		# rolling hills and a ravine with a glowing brook across the map, trunks lie over it as bridges (heights in units)
-		"relief": {"kind": "hills", "amp": 66.0, "wave": 1250.0, "ravine_depth": 262.0, "ravine_half": 176.0}, "bridge": "stammbruecke",
-		"roles": {"hohler_stamm": "ueberhang", "kronendach_a": "ueberhang", "kronendach_b": "ueberhang", "kronendach_c": "ueberhang", "riesenpilz_a": "ueberhang", "waechter_gefallen": "ueberhang"}},
+		# level zones on two heights and a ravine with a glowing brook across the map, trunks lie over it as bridges (units)
+		"relief": {"kind": "zones", "step": 120.0, "bank": 72.0, "ramp": 230.0, "ravine_depth": 262.0, "ravine_half": 176.0}, "bridge": "stammbruecke",
+		"roles": {"hohler_stamm": "ueberhang", "riesenpilz_a": "ueberhang", "waechter_gefallen": "ueberhang"}},
 	# three terraces that rise to the hall in the north; walls under glazed tiles, a cistern under the floor (MapTemple)
 	"tempel": {"wall": "tempelmauer_a", "wall_sy": 1.0, "wall_lo": "bruestung", "wall_lo_sy": 1.6, "frame": "tempeltor", "frame_s": [1, 1, 1], "post": "mauerpfeiler", "post_s": [1, 1, 1],
 		"terrace": true, "relief": {"kind": "steps", "step": 110.0},
@@ -622,7 +622,7 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 	elif st["wall"] == "waves":
 		MapGlass.zones(self, bz, sz0)
 	elif st["wall"] == "trees":
-		MapForest.roofs(self, bz)
+		MapForest.hollow_trunks(self)
 	elif st.has("ridge"):
 		MapTemple.walks(self, bz, "wehrgang")
 	elif st.has("terrace"):
