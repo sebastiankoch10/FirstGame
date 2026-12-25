@@ -49,7 +49,7 @@ const STYLE := {
 		"lamp": "steinlaterne", "lamp_s": [1, 1, 1], "lamp_gap": 620, "fire": "feuerschale_gross", "tiles": [],
 		"ring_hi": "hofmauer", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "saeule_ganz", "stone": "saeule_bruch", "stone_s": 1, "portal": "hoftor", "seal": "bodensiegel",
 		"path_ch": 0, "patches": [[1, 20, 160, 380, .9], [2, 16, 120, 300, .8]],
-		"roles": {"tempeltor": "ueberhang", "wandelgang": "ueberhang", "glockenhaus": "ueberhang", "vogelbrunnen": "", "zisternengitter": "", "grasbueschel_a": "", "grasbueschel_b": ""}},
+		"roles": {"tempeltor": "ueberhang", "wandelgang": "ueberhang", "mauerpfeiler": "ueberhang", "glockenhaus": "ueberhang", "vogelbrunnen": "", "zisternengitter": "", "grasbueschel_a": "", "grasbueschel_b": ""}},
 	# a ring of islands round a lagoon, stone causeways between them, the drowned city under clear water (MapIsles)
 	"schrein": {"wall": "isles", "wall_gap": 330.0, "wall_lo": "bruestung", "frame": "steg", "frame_s": [1, 1, 1], "post": "",
 		"relief": {"kind": "isles"},
@@ -1676,6 +1676,9 @@ func _tiles() -> void:
 static func to_m(x: float, y: float) -> Array:
 	return [(x - U.WORLD_HALF) / U.UNITS_PER_M, (U.WORLD_HALF - y) / U.UNITS_PER_M]
 
+static func _in_hall_m(p: Array, hall: Array) -> bool:
+	return p[0] > hall[0] and p[0] < hall[2] and p[1] > hall[1] and p[1] < hall[3]
+
 func _in_src(mx: float, my: float) -> bool:
 	var gx := U.WORLD_HALF + mx * U.UNITS_PER_M
 	var gy := U.WORLD_HALF - my * U.UNITS_PER_M
@@ -1740,6 +1743,8 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 			roles[p["p"]] = p["role"]
 		if not _in_src(p["pos"][0], p["pos"][1]):
 			continue
+		if st["wall"] == "isles" and String(p["p"]).begins_with("bodenplatte") and not _in_hall_m(p["pos"], bd["hall"]):
+			continue                                   # outside the hall sand lies over the old paving
 		var q: Dictionary = p.duplicate()
 		q["pos"] = _shift_m(p["pos"])
 		if p.has("shut"):

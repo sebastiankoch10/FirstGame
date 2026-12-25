@@ -257,8 +257,14 @@ static func banks(g: MapGen) -> void:
 				g._add("uferplatten", x, y, _down(g, x, y), g._range(0.8, 1.15), 0.0)
 			elif w < 0.94:
 				g._add("fels_gross", x, y, g._range(0.0, 360.0), g._range(0.35, 0.65), 0.0)
-			elif d < 0.0:
-				g._add("boot", x, y, _down(g, x, y) + g._range(-30.0, 30.0), 1.0, MapGen.DEEP - 9.6)
+			elif d < 0.0:                         # it lies along the shore, clear of the sand and the reeds
+				var turn := _down(g, x, y)
+				var out := deg_to_rad(turn - 180.0)
+				var bx := x + sin(out) * 150.0
+				var by := y - cos(out) * 150.0
+				if shore(g, bx, by) > -120.0 or _taken(g, bx, by, 130.0):
+					continue
+				g._add("boot", bx, by, turn + 90.0 + g._range(-15.0, 15.0), 1.0, MapGen.DEEP - 9.6)
 			left -= 1
 
 ## Turf keeps to dry ground, shingle to the shore; paving lies under the squares of the ways.

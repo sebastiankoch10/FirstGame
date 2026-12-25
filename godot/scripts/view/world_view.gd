@@ -450,6 +450,7 @@ func clear_round_hero(cam: Camera3D) -> void:
 	var foot := U.to3(sim.hero.x, sim.hero.y, sim.map.floor_h(sim.hero.x, sim.hero.y))
 	var seen := cam.get_camera_transform().affine_inverse() * foot
 	var f := vp * Vector4(foot.x, foot.y, foot.z, 1.0)
+	RenderingServer.global_shader_parameter_set("clear_foot", Vector2(foot.y, f.w))
 	var on := f.w > 0.0 and seen.length() > 1.0
 	var lift := sim.hero.jump_height / 270.0       # art pixels, two screen pixels each, of 540 to half the picture
 	RenderingServer.global_shader_parameter_set("hero_front",
