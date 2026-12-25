@@ -54,44 +54,14 @@ Network Trash Folder
 Temporary Items
 .apdisk
  
-# GameMaker temporary files
-*.resource_order
-*.old
-.gms_mcp/
-output/art-build/
-output/player-smoke/
-output/art-migration-backup.zip
-
-output/spell-smoke/
-
-output/gameplay-smoke/
-output/production-build/
-output/survivor-smoke/
-
-output/atmosphere-smoke/
-
-output/dragon-smoke/
-
-output/combat-smoke/
-
-# Re-creatable native QA environments; retain source snapshots, data, logs and charts.
+# Local Python environment, still used by the figure painting tools
 QA/.venv/
-QA/.matplotlib/
-QA/tools/__pycache__/
-QA/logs/**/project/
-QA/logs/**/cache/
-QA/logs/**/temp/
-QA/logs/**/build/
-output/native-mc-*/
 
-# Testkopien, Builds und Backups (jederzeit neu erzeugbar)
+# Old folder for builds, nothing goes there any more
 output/
 
 # Python bytecode
 __pycache__/
-# Review registry backups written by tests/tools/review/review.py
-review/*.bak
-review/*.tmp
 
 # Local Stop-hook activity log (not versioned since 2026-11-26; history up to then stays in git)
 docs/ai-activity.log
