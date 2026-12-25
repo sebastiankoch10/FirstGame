@@ -12,6 +12,8 @@ extends FxKit
 const DRAGON := preload("res://scripts/sim/bosses/boss_dragon.gd")
 const FIRE := Color(1.0, 0.45, 0.12)
 const FIRE_HOT := Color(1.0, 0.82, 0.55)
+const SOOT := Color(0.085, 0.060, 0.052, 0.44)     # the smoke of a fire: dark, so the fire in it stays the brightest
+const MIRE := Color(0.36, 0.50, 0.18, 0.5)     # what the swamp breathes out
 const STEEL := Color(1.0, 0.9, 0.72)
 const WATER_LIGHT := Color(0.55, 0.8, 0.95)
 const SWAMP_LIGHT := Color(0.58, 0.89, 0.24)   # make_color_rgb(149, 227, 60): the light of the behemoth
@@ -86,24 +88,12 @@ func _build_emitters() -> void:
 		"damping_min": 2.0, "damping_max": 3.5, "scale_min": 0.5, "scale_max": 1.2, "scale_curve": curve([[0.0, 1.0], [0.75, 0.9], [1.0, 0.0]]),
 		"color_ramp": ramp([[0.0, Color(1, 0.8, 0.45, 1)], [0.3, Color(1, 0.42, 0.1, 1)], [1.0, Color(0.6, 0.08, 0.0, 0.0)]]),
 		"lifetime_randomness": 0.4, "collision_mode": RIGID, "collision_bounce": 0.1, "collision_friction": 0.8})
-	# steam: thin wisps that rise where fire meets water
-	kind("steam", 6, 12, 0.9, quad(Vector2(0.42, 0.8), "fx_mix", "puff"), ZB, {
-		"direction": Vector3(0, 1, 0), "spread": 28.0, "initial_velocity_min": 1.0, "initial_velocity_max": 3.2, "gravity": Vector3(0, 0.8, 0),
-		"damping_min": 1.5, "damping_max": 2.5, "scale_min": 0.6, "scale_max": 1.3, "scale_curve": curve([[0.0, 0.4], [0.5, 1.0], [1.0, 1.5]]),
-		"color_ramp": ramp([[0.0, Color(1.0, 0.86, 0.7, 0.0)], [0.15, Color(0.95, 0.9, 0.86, 0.2)], [0.5, Color(0.75, 0.82, 0.9, 0.12)], [1.0, Color(0.6, 0.7, 0.85, 0.0)]]),
-		"angle_min": -20.0, "angle_max": 20.0, "emission_shape": SPHERE, "emission_sphere_radius": 0.75, "lifetime_randomness": 0.4}, 0.8)
 	# spray: drops thrown up from the water
 	kind("spray", 8, 18, 0.5, quad(Vector2(0.03, 0.2), "fx_add", "spark", {"intensity": 2.2, "turn": true}), YV, {
 		"direction": Vector3(0, 1, 0), "spread": 55.0, "initial_velocity_min": 2.5, "initial_velocity_max": 6.5, "gravity": G, "damping_min": 0.5, "damping_max": 1.5,
 		"scale_min": 0.5, "scale_max": 1.0, "scale_curve": shrink,
 		"color_ramp": ramp([[0.0, Color(1.0, 0.9, 0.8, 0.9)], [0.3, Color(0.7, 0.85, 1.0, 0.7)], [1.0, Color(0.5, 0.7, 1.0, 0.0)]]),
 		"lifetime_randomness": 0.4, "emission_shape": SPHERE, "emission_sphere_radius": 0.3})
-	# bone dust of a fallen skeleton
-	kind("bone", 10, 5, 0.5, quad(Vector2(0.7, 0.7), "fx_mix", "puff"), ZB, {
-		"direction": Vector3(0, 1, 0), "spread": 70.0, "initial_velocity_min": 0.6, "initial_velocity_max": 1.8, "gravity": Vector3(0, -0.5, 0), "damping_min": 2.0, "damping_max": 3.0,
-		"scale_min": 0.5, "scale_max": 0.9, "scale_curve": curve([[0.0, 0.4], [1.0, 1.2]]),
-		"color_ramp": ramp([[0.0, Color(0.8, 0.76, 0.66, 0.0)], [0.15, Color(0.7, 0.68, 0.62, 0.22)], [1.0, Color(0.5, 0.52, 0.56, 0.0)]]),
-		"angle_min": 0.0, "angle_max": 360.0, "emission_shape": SPHERE, "emission_sphere_radius": 0.2})
 	# the wake of a shot in flight (runs as long as the shot flies)
 	kind("wake", 4, 16, 0.45, quad(Vector2(0.06, 0.06), "fx_add", "soft", {"intensity": 7.0}), ZB, {
 		"direction": Vector3(0, 1, 0), "spread": 180.0, "initial_velocity_min": 0.2, "initial_velocity_max": 1.0, "gravity": Vector3(0, -3.0, 0), "damping_min": 1.0, "damping_max": 2.0,
@@ -139,8 +129,11 @@ func _forest_burst(e: Dictionary) -> void:
 	glow(p, col, float(e["r"]) / 18.0, 0.3, 1.2, 0.18)
 	burst("spark", p, 0.7)
 
-func _wet(x: float, y: float, strength: float, spray: float = 0.0) -> void:
+## Water splashes, dry ground gives dust: spray and dust 0..1.
+func _wet(x: float, y: float, strength: float, spray: float = 0.0, dust: float = 0.0) -> void:
 	world.ripple(x, y, strength)
+	if dust > 0.0 and sim.map.is_dry(x, y):
+		matter.thud(_fig(x, y, 1.0), 0.8 + 2.4 * dust, dust)
 	if spray > 0.0 and not sim.map.is_dry(x, y):
 		burst("spray", U.to3(x, y, sim.map.water_h), spray)
 
@@ -239,17 +232,17 @@ func handle(e: Dictionary) -> void:
 				ring(e["x"], e["y"], 8.0, 90.0, 0.25, PALE, 2.5, 0.05)
 		"dodge":
 			if enabled:
-				_wet(e["x"], e["y"], 0.5, 0.4)
+				_wet(e["x"], e["y"], 0.5, 0.4, 0.4)
 		"jump":
 			if enabled:
-				_wet(e["x"], e["y"], 0.4, 0.3)
+				_wet(e["x"], e["y"], 0.4, 0.3, 0.3)
 		"land":
 			audio.play("f_schritt", 0.6)
 			if enabled:
-				_wet(e["x"], e["y"], 0.6, 0.5)
+				_wet(e["x"], e["y"], 0.6, 0.5, 0.55)
 		"slide":
 			if enabled:
-				_wet(e["x"], e["y"], 0.6, 0.6)
+				_wet(e["x"], e["y"], 0.6, 0.6, 0.45)
 		"roll_ready":
 			audio.play("roll_ready", 0.35)
 		"foe_wind":
@@ -268,14 +261,14 @@ func handle(e: Dictionary) -> void:
 			rig.add_trauma(0.14)
 			if enabled:
 				glow(_fig(e["x"], e["y"], 8.0), HOSTILE, 3.0, 0.3, 1.0, 0.12)
-				_wet(e["x"], e["y"], 0.7, 0.5)
+				_wet(e["x"], e["y"], 0.7, 0.5, 0.7)
 		"elite_leap":
 			audio.play("heavy_warn", 0.9)
 			if enabled:
 				glow(_fig(e["x"], e["y"], float(e["top"])), HOSTILE, 5.0, 0.2, 0.9, 0.2)
 		"elite_jump":
 			if enabled:
-				_wet(e["x"], e["y"], 0.8, 0.8)
+				_wet(e["x"], e["y"], 0.8, 0.8, 0.7)
 		"elite_land":
 			audio.play("heavy_slam", 1.0)
 			audio.play("e_earth_big", 0.8)
@@ -287,7 +280,7 @@ func handle(e: Dictionary) -> void:
 				glow(p, Color(1.0, 0.7, 0.5), 7.0, 0.4, 1.6, 0.14)
 				flash(p + Vector3(0, 0.4, 0), HOSTILE, 10.0, 7.0, 0.3)
 				burst("spark", p, 0.6)
-				_wet(e["x"], e["y"], 1.0, 0.9)
+				_wet(e["x"], e["y"], 1.0, 0.9, 1.0)
 				if sim.map.is_dry(e["x"], e["y"]):
 					mark(e["x"], e["y"], float(e["r"]) * 2.0 / U.UNITS_PER_M, 4.0, 0.5, 0.12, 2.5, HOSTILE)
 		"elite_call":
@@ -434,6 +427,8 @@ func handle(e: Dictionary) -> void:
 						glow(p, Color(1.0, 0.9, 0.75), 10.0, 0.5, 3.0, 0.14)
 						flash(p + Vector3(0, 0.6, 0), Color(1.0, 0.55, 0.22), 18.0, 16.0, 0.4)
 						burst("spark", p, 1.0)
+						matter.blast(p, 6.5, 1.1, FIRE, SOOT)
+						matter.thud(_fig(e["x"], e["y"], 1.0), 9.0, 1.0)
 						world.ripple(e["x"], e["y"], 1.0)
 				"magnet":
 					audio.play("spell_upgrade", 0.8)
@@ -574,6 +569,7 @@ func _element(e: Dictionary) -> void:
 				flash(p, light, 4.0, r * 2.2 / U.UNITS_PER_M, 0.22)
 				glow(p, S["hot"], 3.4, 0.2, r / U.UNITS_PER_M * 0.9, 0.18)
 				burst(S["spark"], p, 0.7)
+				abilities.gas(S, p, minf(r / U.UNITS_PER_M * 2.2, 3.6), 0.7, 0.8)
 				wash(e["x"], e["y"], r * 0.2, r, 0.2, light, 0.9, 0.2, 0.15, 0.05)
 		"wel_shatter", "ar_shatter":
 			audio.play(S["hit"], 0.8 if t == "ar_shatter" else 0.5)
@@ -582,6 +578,7 @@ func _element(e: Dictionary) -> void:
 				var p := _fig(e["x"], e["y"], 18.0)
 				burst(S["spark"], p, 1.0 if big else 0.5)
 				burst(S["grain"], p, 0.8 if big else 0.4)
+				abilities.gas(S, p, 2.4 if big else 1.4, 0.9, 1.0 if big else 0.7)
 				flash(p, light, 5.0 if big else 2.5, (float(e["r"]) * 2.0 if big else 120.0) / U.UNITS_PER_M, 0.2)
 				if big:
 					ring(e["x"], e["y"], 24.0, e["r"], 0.3, light, 2.4, 0.05)
@@ -603,6 +600,7 @@ func _element(e: Dictionary) -> void:
 			if enabled:
 				var r: float = e["r"]
 				wash(e["x"], e["y"], r * 0.4, r, 0.3, light, 0.7, 0.3, 0.2, float(e["dur"]) - 0.3)
+				burst("flare", _fig(e["x"], e["y"], 2.0), 1.0)
 				burst(S["grain"], _fig(e["x"], e["y"], 6.0), 0.9)
 		"ar_orbit":
 			if enabled and crowd("ar_orbit") < 4:
@@ -705,6 +703,8 @@ func _boss(e: Dictionary) -> void:
 				if not swamp:
 					burst("ember", _fig(e["x"], e["y"], 80.0), 1.0)
 				burst("spark", _fig(e["x"], e["y"], 40.0), 1.0)
+				matter.blast(_fig(e["x"], e["y"], 50.0), 6.0, 1.3, SWAMP_LIGHT if swamp else hot, MIRE if swamp else SOOT, 0.8)
+				matter.thud(_fig(e["x"], e["y"], 1.0), 9.0, 1.0)
 		"boss_cage":
 			audio.play("swamp_mud" if swamp else "dragon_fire", 1.0)
 			if enabled:
@@ -715,6 +715,9 @@ func _boss(e: Dictionary) -> void:
 		"boss_land":
 			audio.play("e_earth_big", 1.0)
 			rig.add_trauma(0.5)
+			if enabled and e.has("x"):
+				_wet(e["x"], e["y"], 1.0, 1.0)
+				matter.thud(_fig(e["x"], e["y"], 1.0), 9.0, 1.0)
 		"boss_enrage":
 			audio.play("dragon_roar" if dragon else ("swamp_roar" if swamp else "boss_phase"), 1.0)
 			rig.add_trauma(0.4)
@@ -724,19 +727,17 @@ func _boss(e: Dictionary) -> void:
 			var fam := int(e["fam"])
 			audio.play(SHOT_CUE.get(fam, "e_dark_cast"), 0.45)
 
-## The Vernichtungsangriff closes in on her: rings of tall tongues rise from the ground, each nearer than the last.
+## The Vernichtungsangriff closes in on her: rings of tall flames rise from the ground, each nearer than the last.
 func _annihilation(hot: Color) -> void:
 	var hero := sim.hero
-	var three := [hot.darkened(0.8), hot.lerp(FIRE, 0.7).darkened(0.15), hot.lerp(FIRE, 0.35)]
-	var up := FxBodies.along(Vector3(0, 1, 0))
 	for wave in 6:
 		var r := 11.0 - wave * 1.7
 		var n := 30 - wave * 3
 		for i in n:
 			var a := TAU * i / n + wave * 0.6
 			var p := _fig(hero.x, hero.y, 2.0) + Vector3(cos(a) * r, 0.0, sin(a) * r)
-			abilities.bodies.sh.bit("tongue", three, p, up, Vector3.ONE * (1.1 + 0.2 * wave), 1.0,
-				{"keep": true, "delay": wave * 0.95 + 0.012 * i, "grow": 0.3, "out": 0.35, "v": Vector3(0, 0.8, 0)})
+			var h := 1.6 + 0.3 * wave
+			abilities.later.append([wave * 0.95 + 0.012 * i, matter.lick.bind(p, h * 0.6, h, 1.1, hot.lerp(FIRE, 0.6))])
 
 ## The lanes of the Void-Salven are laid out on the ground before the first shot flies.
 func _salvo_lanes(e: Dictionary) -> void:
@@ -788,7 +789,7 @@ func _boss_catch(e: Dictionary) -> void:
 		rig.add_trauma(0.45)
 		if enabled:
 			flash(_fig(e["x"], e["y"], 40.0), Color(1.0, 0.72, 0.4), 4.0, 8.0, 0.25)
-			burst("flare", _fig(e["x"], e["y"], 6.0), 1.0)
+			matter.thud(_fig(e["x"], e["y"], 1.0), 6.0, 1.0)
 
 ## A strike of the hydra (hydra_event): light at the floor, the shake of its blows, the sound of its element.
 func _hydra_strike(e: Dictionary) -> void:
@@ -841,7 +842,9 @@ func _onslaught(e: Dictionary, calm := false) -> void:
 	glow(at, Color(1.0, 0.6, 0.3), 2.4, 0.4, 1.5 * k, 0.14)
 	flash(at + Vector3(0, 0.6, 0), Color(1.0, 0.55, 0.22), 14.0, 8.0, 0.3)
 	burst("spark", at, 0.8)
-	burst("steam", at, 0.5)
+	matter.blast(at, 3.0 * k, 0.8, FIRE, SOOT, 0.9)
+	if crowd("onslaught_dust") < 3:
+		matter.thud(_fig(e["x"], e["y"], 1.0), 3.4 * k, 0.6)
 	world.ripple(e["x"], e["y"], 0.35)
 	mark(e["x"], e["y"], float(e["r"]) * 1.6 / U.UNITS_PER_M, 1.4, 0.7, 0.2, 1.6, FIRE)
 
@@ -858,11 +861,14 @@ func _boss_strike(e: Dictionary) -> void:
 				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
 				flash(p, FIRE, 3.0, 5.0, 0.25)
 				burst("spark", p, 0.6)
+				_blow(e, 3.4, FIRE, SOOT)
 	elif k == "dragon_meteor_cell":
 		audio.play("e_fire_big", 0.9)
 		rig.add_trauma(0.3)
+		_blow(e, 5.5, FIRE, SOOT)
 	elif k == "dragon_slam":
 		rig.add_trauma(0.2)
+		_blow(e, 7.0, Color.BLACK, SOOT)
 	elif k in ["dragon_fire_ring", "dragon_twister", "dragon_cone"]:
 		if crowd("b_ring") <= 2:
 			audio.play("e_fire_cast", 0.45)
@@ -872,6 +878,7 @@ func _boss_strike(e: Dictionary) -> void:
 			rig.add_trauma(0.12)
 			if enabled:
 				flash(_fig(e["x"], e["y"] + Hazards.FEET, 20.0), SWAMP_LIGHT, 2.5, 5.0, 0.25)
+				matter.puff(_fig(e["x"], e["y"] + Hazards.FEET, 16.0), 3.2, 1.3, MIRE)
 	elif k == "swamp_roots":
 		if crowd("b_impact") <= 2:
 			audio.play("swamp_roots", 0.55)
@@ -889,6 +896,10 @@ func _boss_strike(e: Dictionary) -> void:
 				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
 				flash(p, ICE_LIGHT if k == "twins_ice_rain" else FIRE, 3.0, 5.0, 0.25)
 				burst("spark", p, 0.6)
+				if k == "twins_ice_rain":
+					matter.puff(p, 2.4, 0.9, Color(0.80, 0.90, 0.98, 0.42))
+				else:
+					_blow(e, 3.0 if k == "twins_meteor" else 5.0, FIRE, SOOT)
 	elif k in ["twins_fire_nova", "twins_ice_nova", "twins_dual_nova"]:
 		rig.add_trauma(0.35 if k == "twins_dual_nova" else 0.2)
 		if enabled:
@@ -914,12 +925,24 @@ func _boss_strike(e: Dictionary) -> void:
 				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
 				flash(p, FIRE, 3.0, 5.0, 0.3)
 				burst("spark", p, 0.6)
+				_blow(e, 3.2, FIRE, SOOT)
 	elif k == "mini_charge":
 		audio.play("heavy_slam", 0.8)
 		rig.add_trauma(0.25)
+		_blow(e, 4.0, Color.BLACK, SOOT)
 	elif k == "mini_thorns":
 		if crowd("b_impact") <= 2:
 			audio.play("swamp_roots", 0.55)
+
+## The matter of a boss's blow: fire that turns to smoke (none if black) and the dust of the ground round it.
+func _blow(e: Dictionary, size: float, fire: Color, smoke: Color) -> void:
+	if not enabled:
+		return
+	var y := float(e["y"]) + Hazards.FEET
+	if fire != Color.BLACK:
+		matter.blast(_fig(e["x"], y, 14.0), size, 0.85, fire, smoke, 0.9)
+	if sim.map.is_dry(e["x"], y) and crowd("b_dust") < 5:
+		matter.thud(_fig(e["x"], y, 1.0), size * 1.15, 0.8)
 
 ## A block of a court boss strikes (court_impact): at most every COURT_ACCENT per boss its cue (a thread snaps taut with
 ## the bow and its hit) and a light of the boss's colour where it strikes; a landing shakes the picture.
@@ -928,6 +951,7 @@ func _court_impact(e: Dictionary) -> void:
 	var k: String = e["kind"]
 	if k.ends_with("_land"):
 		rig.add_trauma(0.3)
+		_blow(e, 5.0, Color.BLACK, SOOT)
 	if sim.time < float(_accent.get(owner, -1.0)):
 		return
 	_accent[owner] = sim.time + COURT_ACCENT
@@ -1031,6 +1055,7 @@ func _arcane(e: Dictionary) -> void:
 			wash(x, y, r * 0.2, r, 0.22, light, 1.4 * heat, 0.22, 0.3, 0.25)
 			burst(S["spark"], _fig(x, y, 6.0), 0.9 * heat)
 			burst(S["grain"], _fig(x, y, 4.0), 0.7 * heat)
+			abilities.gas(S, p, minf(r / U.UNITS_PER_M * 2.0, 4.5), 0.8, heat)
 			abilities.ground(S, x, y, minf(3.5, r / U.UNITS_PER_M * 1.2), heat)
 			if what == "nova":
 				# the nova pulls the horde together until its second blast
@@ -1070,6 +1095,7 @@ func frame(dt: float) -> void:
 	for b in sim.bosses.list:
 		calm.append([_fig(b["x"], b["y"], 40.0), 0.65, 9.0])
 	abilities.frame(dt)
+	matter.lit_by(world.env, world.moon)
 	update(dt)
 	if probe != "":
 		_probe(self)
@@ -1085,6 +1111,9 @@ func _probe(n: Node) -> void:
 			var v := c as VisualInstance3D
 			if not v.has_meta("probe_layers"):
 				v.set_meta("probe_layers", v.layers)
+			if v.has_meta("air"):
+				v.layers = PROBE_LAYER if v.get_meta("air") else int(v.get_meta("probe_layers"))
+				continue
 			var p := v.global_position
 			var fl := sim.map.floor_h(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF) / U.UNITS_PER_M
 			v.layers = PROBE_LAYER if p.y - fl > PROBE_GROUND else int(v.get_meta("probe_layers"))

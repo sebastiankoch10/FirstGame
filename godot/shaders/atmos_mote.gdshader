@@ -4,7 +4,7 @@
 // One instance per mote: COLOR its colour and strength, INSTANCE_CUSTOM.rgb the halo colour of a firefly and
 // INSTANCE_CUSTOM.a 1 for a firefly; the scale of the instance is its size.
 shader_type spatial;
-render_mode blend_add, depth_draw_never, cull_disabled, shadows_disabled, ambient_light_disabled, specular_disabled, skip_vertex_transform;
+render_mode blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, ambient_light_disabled, specular_disabled, skip_vertex_transform;
 uniform float dark = 0.14;        // what a mote shows without any light near it
 uniform float gain = 1.0;         // how strongly the lights pick them out
 uniform float fly_hot = 1.5;      // the core of a firefly, bright enough to glow a little

@@ -5,7 +5,7 @@
 // ends, not a mark laid before it (Boss-Design B2/B3): kinds 1 and 2 are drawn only while the block strikes. They take
 // away part of the floor beneath: light only added to blue stone turns cream instead of fire.
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 varying vec3 v_world;
 varying float v_kind;

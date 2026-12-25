@@ -1,7 +1,7 @@
 // Light of an element that runs over the ground without a line: a soft, ragged front (frost creeping out, the heat of
 // a big blast) and a thin veil behind it that fades. Never a clean circle: the own effects draw no ring lines.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 #include "res://shaders/relief.gdshaderinc"
 uniform sampler2D noise_tex : filter_linear, repeat_enable;

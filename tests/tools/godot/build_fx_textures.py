@@ -73,18 +73,6 @@ def puff():
     save_la("puff.png", 0.75 + 0.25 * nz, a)
 
 
-def flame():
-    n = 128
-    x, y = grid(n)
-    nz = periodic_noise(n, 1.7, 5)
-    yy = (y + 1) * 0.5                      # 0 top .. 1 bottom
-    width = 0.15 + 0.62 * yy ** 0.8
-    wob = (nz - 0.5) * 0.5 * (1 - yy)
-    body = np.clip(1 - np.abs(x + wob) / width, 0, 1)
-    a = body ** 1.3 * np.clip(yy * 1.6, 0, 1) ** 0.6 * np.clip((1 - yy) * 9, 0, 1) * (0.6 + 0.4 * nz)
-    save_la("flame.png", np.clip(0.5 + body, 0, 1), a)
-
-
 def cracks():
     """Branching cracks from the centre: where an impact leaves the ground glowing."""
     n = 256
@@ -206,6 +194,6 @@ def crystal():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in (soft, glow, spark, puff, flame, cracks, scorch, shard, noise, arc, rime, crystal):
+    for f in (soft, glow, spark, puff, cracks, scorch, shard, noise, arc, rime, crystal):
         f()
     print("fx textures:", ", ".join(sorted(p.name for p in OUT.glob("*.png"))))

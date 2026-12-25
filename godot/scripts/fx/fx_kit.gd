@@ -16,6 +16,8 @@ var washes: Array = []            # light that runs over the ground without a li
 var cam: Camera3D
 var post: ColorRect
 var post_mat: ShaderMaterial
+var matter := FxMatter.new()      # moving smoke, fire and dust (sequences computed in Blender)
+var trails := FxTrail.new()       # the ribbons behind what flies
 var emitters := {}                # kind -> {list: [GPUParticles3D], next: int}
 var recent := {}                  # kind of effect -> [times]: less when much happens at once
 var tex := {}
@@ -37,7 +39,7 @@ var trace := {}
 func build(s: Sim, camera: Camera3D) -> void:
 	sim = s
 	cam = camera
-	for n in ["soft", "glow", "spark", "puff", "flame", "cracks", "scorch", "shard", "noise", "arc", "rime", "crystal"]:
+	for n in ["soft", "glow", "spark", "cracks", "scorch", "shard", "noise", "arc", "rime", "crystal"]:
 		tex[n] = load("res://assets/fx/%s.png" % n)
 	for i in 14:
 		var l := OmniLight3D.new()
@@ -75,6 +77,10 @@ func build(s: Sim, camera: Camera3D) -> void:
 		waves.append({"pos": Vector3.ZERO, "t": 0.0, "dur": 0.0, "size": 0.0, "strength": 0.0})
 	_build_bolts()
 	_build_washes()
+	add_child(matter)
+	matter.setup(cam, String(s.map.data.get("world", "")))
+	trails.setup(tex["noise"], true)
+	add_child(trails)
 	# bent air is laid over the finished picture (so water and effects bend with it); the HUD lies above
 	post_mat = ShaderMaterial.new()
 	post_mat.shader = load("res://shaders/bend.gdshader")
@@ -355,6 +361,8 @@ func _calmed(pos: Vector3) -> float:
 func burst(kind_name: String, pos: Vector3, share: float = 1.0, dir: float = 0.0) -> void:
 	if tracing:
 		trace["burst:" + kind_name] = trace.get("burst:" + kind_name, 0) + 1
+	if matter.spill(kind_name, pos, share):
+		return
 	var p := take(kind_name)
 	p.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(dir)), pos)
 	p.amount_ratio = clampf(share * Settings.particles(), 0.05, 1.0)
@@ -578,6 +586,8 @@ func update(dt: float) -> void:
 		cr.emission_energy = M["heat"] * (1.0 - cool) * (1.0 - cool)
 		cr.visible = cool < 1.0 and M["heat"] > 0.0
 		sc.modulate = Color(1, 1, 1, M["dark"] * clampf((M["live"] - t) / 1.2, 0.0, 1.0))
+	matter.update(dt)
+	trails.update(dt)
 	_post()
 
 ## Hands the fronts of this frame to the picture; without any the layer is off.

@@ -94,7 +94,7 @@ func test_isles() -> void:
 		var G: Dictionary = m.data["gen"]
 		var bed: PackedFloat32Array = m.data["map"]["relief"]["bed"]
 		var mid := MapGen.SIZE * 0.5
-		T.check("relief isles %d: the zone in the middle is water nobody walks in" % sd, m.blocked(mid, mid, 20.0) and MapRelief.at(bed, mid + 700.0, mid - 700.0) < -100.0 or not (G["isles"] as Array).is_empty() and m.blocked(mid, mid, 20.0))
+		T.check("relief isles %d: the zone in the middle is water nobody walks in" % sd, m.blocked(mid, mid, 20.0) and m.blocked(mid + 700.0, mid - 700.0, 20.0) and MapRelief.at(bed, mid + 700.0, mid - 700.0) < -100.0)
 		T.check("relief isles %d: eight causeways close the ring" % sd, (G["doors"] as Array).size() == 8)
 		var level := true
 		for d in G["doors"]:

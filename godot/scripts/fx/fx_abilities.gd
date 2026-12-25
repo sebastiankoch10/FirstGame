@@ -38,7 +38,6 @@ var creatures := FigureBatch.new()   # the summoned creatures and companions
 var moth_light := OmniLight3D.new()
 var moth_glow: MeshInstance3D
 var moth_wake: GPUParticles3D
-var torch: GPUParticles3D
 var shell := MeshInstance3D.new()
 var aura := MeshInstance3D.new()
 var aura_pulse := 0.0
@@ -63,41 +62,12 @@ func setup(kit: Fx) -> void:
 	moth_glow = fx.new_glow()
 	var ZB := GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD
 	var fire: Array = AbilityData.ramp(0)
-	# the torch: small flames that rise from the enemy the moth sits on
-	fx.kind("torch", 1, 12, 0.5, fx.quad(Vector2(0.3, 0.42), "fx_add", "flame", {"intensity": 3.2}), ZB, {
-		"direction": Vector3(0, 1, 0), "spread": 14.0, "initial_velocity_min": 0.8, "initial_velocity_max": 1.8, "gravity": Vector3(0, 1.5, 0),
-		"scale_min": 0.6, "scale_max": 1.1, "scale_curve": FxKit.curve([[0.0, 0.5], [0.3, 1.0], [1.0, 0.2]]),
-		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.15, Color(1, 0.7, 0.3, 0.9)], [0.6, Color(1, 0.35, 0.08, 0.6)], [1.0, Color(0.5, 0.08, 0.0, 0.0)]]),
-		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.12, "lifetime_randomness": 0.3}, -1.0)
-	torch = fx.take("torch")
 	# the embers the moth sheds in flight
 	fx.kind("moth_wake", 1, 8, 0.5, fx.quad(Vector2(0.045, 0.045), "fx_add", "soft", {"intensity": 6.0}), ZB, {
 		"direction": Vector3(0, -1, 0), "spread": 60.0, "initial_velocity_min": 0.1, "initial_velocity_max": 0.6, "gravity": Vector3(0, -2.0, 0),
 		"scale_min": 0.5, "scale_max": 1.0, "scale_curve": FxKit.curve([[0.0, 1.0], [1.0, 0.0]]),
 		"color_ramp": FxKit.ramp([[0.0, Color(fire[1], 1.0)], [0.4, Color(fire[2], 0.9)], [1.0, Color(fire[3], 0.0)]])}, -1.0)
 	moth_wake = fx.take("moth_wake")
-	# Glutodem: flames that leave the hand in a cone along the emitter's x axis and swell as they slow
-	fx.kind("breath", 6, 40, 0.45, fx.quad(Vector2(0.42, 0.42), "fx_add", "soft", {"intensity": 1.8}), ZB, {
-		"direction": Vector3(1, 0, 0), "spread": 22.0, "flatness": 0.7, "initial_velocity_min": 14.0, "initial_velocity_max": 20.0,
-		"damping_min": 12.0, "damping_max": 16.0, "gravity": Vector3(0, 1.0, 0), "scale_min": 0.6, "scale_max": 1.1,
-		"scale_curve": FxKit.curve([[0.0, 0.3], [0.35, 1.0], [1.0, 1.8]]),
-		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.08, Color(1, 0.72, 0.3, 0.9)], [0.45, Color(1, 0.36, 0.07, 0.6)], [1.0, Color(0.4, 0.05, 0.0, 0.0)]]),
-		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.1, "lifetime_randomness": 0.3}, 0.0)
-	# Flaechenbrand: flames that leap up from the burning ground and die away
-	fx.kind("flare", 8, 14, 0.55, fx.quad(Vector2(0.34, 0.5), "fx_add", "flame", {"intensity": 3.0}), ZB, {
-		"direction": Vector3(0, 1, 0), "spread": 18.0, "initial_velocity_min": 1.2, "initial_velocity_max": 2.6, "gravity": Vector3(0, 1.2, 0),
-		"scale_min": 0.6, "scale_max": 1.2, "scale_curve": FxKit.curve([[0.0, 0.4], [0.3, 1.0], [1.0, 0.2]]),
-		"color_ramp": FxKit.ramp([[0.0, Color(1, 0.9, 0.6, 0.0)], [0.12, Color(1, 0.7, 0.3, 0.9)], [0.6, Color(1, 0.35, 0.08, 0.6)], [1.0, Color(0.5, 0.08, 0.0, 0.0)]]),
-		"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.5, "lifetime_randomness": 0.3}, 0.0)
-	# Dampf of the reactions: thin cool-grey wisps that lie low and take the light of the world (style_colors steam,
-	# drawn at 0.75 in GameMaker); they never glow and carry no light of their own
-	fx.kind("rx_steam", STEAM_PUFFS, 10, STEAM_LIFE, fx.quad(Vector2(0.9, 0.7), "fx_mix", "puff"), ZB, {
-		"direction": Vector3(0, 1, 0), "spread": 60.0, "flatness": 0.6, "initial_velocity_min": 0.3, "initial_velocity_max": 1.1,
-		"gravity": Vector3(0, 0.35, 0), "damping_min": 0.8, "damping_max": 1.4, "scale_min": 0.7, "scale_max": 1.3,
-		"scale_curve": FxKit.curve([[0.0, 0.5], [0.5, 1.0], [1.0, 1.3]]),
-		"color_ramp": FxKit.ramp([[0.0, Color(0.89, 0.92, 0.94, 0.0)], [0.25, Color(0.86, 0.88, 0.92, 0.2)], [0.65, Color(0.75, 0.79, 0.84, 0.13)], [1.0, Color(0.54, 0.59, 0.65, 0.0)]]),
-		"angle_min": 0.0, "angle_max": 360.0, "emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.8,
-		"lifetime_randomness": 0.3}, 0.6)
 	# the shell of a shield around her
 	var shell_mat := ShaderMaterial.new()
 	shell_mat.shader = load("res://shaders/fx_shell.gdshader")
@@ -233,6 +203,34 @@ func ground(S: Dictionary, x: float, y: float, size: float, k: float = 1.0) -> v
 		_:
 			fx.mark(x, y, size, 3.0 * k, 0.3, 0.1, 2.2, S["body"])
 
+## What an element leaves in the air where it bursts: how strongly its gas burns, the colour of its smoke.
+const GAS := {-1: [0.0, Color(0.62, 0.64, 0.68, 0.34)], 0: [1.0, Fx.SOOT], 1: [0.0, Color(0.66, 0.84, 0.98, 0.32)],
+	2: [0.7, Color(0.36, 0.38, 0.54, 0.3)], 3: [0.0, Color(0.80, 0.88, 0.80, 0.4)], 4: [0.0, Color(0.56, 0.44, 0.29, 0.58)],
+	5: [0.65, Color(0.95, 0.86, 0.60, 0.16)], 6: [0.75, Color(0.17, 0.08, 0.30, 0.58)]}
+
+## Its gas at a burst: fire, light and dark go up in a ball of flame, ice and wind breathe out vapour, earth dust.
+## size: metres across; k: 0..1 how strong. With many at once there are fewer.
+func gas(S: Dictionary, p: Vector3, size: float, life: float = 0.8, k: float = 1.0) -> void:
+	if fx.crowd("gas") > 7:
+		return
+	var G: Array = GAS[int(S["el"])]
+	var smoke: Color = G[1]
+	smoke.a *= k
+	if float(G[0]) > 0.0:
+		fx.matter.blast(p, size, life, S["main"], smoke, float(G[0]) * k)
+	else:
+		fx.matter.puff(p, size, life * 1.15, smoke)
+
+## Its gas as a ring that runs outward over dry ground. size: metres across.
+func skirt(S: Dictionary, x: float, y: float, size: float, life: float = 0.9, k: float = 1.0) -> void:
+	if not sim.map.is_dry(x, y) or fx.crowd("skirt") > 5:
+		return
+	var smoke: Color = GAS[int(S["el"])][1]
+	if int(S["el"]) in [-1, 0, 4]:
+		smoke = fx.matter.earth(0.5)      # a blow, a fire and a stone throw up what lies there
+	smoke.a *= k
+	fx.matter.ring(_at(x, y, 1.0), size, life, smoke)
+
 func _at(x: float, y: float, h_px: float) -> Vector3:
 	return U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0)
 
@@ -343,6 +341,7 @@ func handle(e: Dictionary) -> bool:
 			if on:
 				var p := _at(e["x"], e["y"], 6.0)
 				fx.burst(S["grain"], p, 0.6)
+				skirt(S, e["x"], e["y"], float(e["radius"]) / U.UNITS_PER_M * 2.8)
 				ground(S, e["x"], e["y"], float(e["radius"]) / U.UNITS_PER_M * 2.4, 0.7)
 		"ab_heal":
 			fx.audio.play("heal_cast", 0.35)
@@ -627,12 +626,14 @@ func _burst(e: Dictionary, S: Dictionary) -> void:
 	var share := 1.0 if n < 4 else 0.5
 	var lit := n < 4
 	var main: Color = S["main"]
-	fx.glow(core, Color(1, 0.9, 0.75).lerp(S["core"], 0.0 if int(S["el"]) == 0 else 1.0), 9.0, 0.35, 1.1 if not big else 1.6, 0.08)
-	fx.glow(core, main, 1.6, 1.0, 2.2 if not big else r * 0.9, 0.22)
+	fx.glow(core, Color(1, 0.9, 0.75).lerp(S["core"], 0.0 if int(S["el"]) == 0 else 1.0), 1.4, 0.3, 0.8 if not big else 1.1, 0.07)
 	if lit:
 		fx.flash(core + Vector3(0, 0.5, 0), main.lerp(Color(1.0, 0.55, 0.22), 1.0 if int(S["el"]) == 0 else 0.0), 16.0, minf(r * 4.5, 14.0), 0.32)
 	fx.burst(S["spark"], core, share)
 	fx.burst(S["grain"], floor_p + Vector3(0, 0.1, 0), share)
+	gas(S, core + Vector3(0, 0.15, 0), minf(r * 2.5, 5.5), 0.95 if big else 0.8, share)
+	if big or n < 3:
+		skirt(S, x, y, minf(r * 2.8, 6.5), 0.9, 0.9 if big else 0.6)
 	if big:
 		fx.wash(x, y, float(e["radius"]) * 0.15, e["radius"], 0.26, main, 1.4, 0.18, 0.06, 0.2)
 		if lit:
@@ -707,6 +708,7 @@ func _nova(e: Dictionary, S: Dictionary) -> void:
 	fx.flash(core + Vector3(0, 0.5, 0), S["body"], 12.0, minf(r * 2.2, 13.0), 0.3)
 	fx.burst(S["spark"], core, 1.0)
 	fx.burst(S["grain"], core, 0.8)
+	skirt(S, x, y, minf(r * 2.3, 11.0), 1.0, 1.0 if big else 0.75)
 	if big:
 		fx.bend(core, r * 0.9, 0.6, 0.24)
 	if int(S["el"]) != 1:
@@ -730,6 +732,7 @@ func _sky(e: Dictionary, S: Dictionary) -> void:
 	fx.glow(at, S["core"], 9.0, 0.2, 0.9, 0.08)
 	fx.flash(at + Vector3(0, 0.6, 0), S["body"], 14.0, 9.0, 0.24)
 	fx.burst(S["spark"], at, 0.8)
+	gas(S, at, 1.8, 0.7, 0.8)
 	var rad: float = e["radius"]
 	if rad > 0.0:
 		fx.wash(x, y, rad * 0.2, rad * 1.1, 0.16, S["body"], 1.3, 0.16, 0.05, 0.2)
@@ -770,6 +773,8 @@ func _shield_break(e: Dictionary, S: Dictionary) -> void:
 	fx.burst(S["spark"], core, 1.0)
 	fx.burst(S["spark"], core + Vector3(0, -0.3, 0), 0.7)
 	fx.burst(S["grain"], core, 0.8)
+	gas(S, core, 2.2, 0.9)
+	skirt(S, x, y, radius / U.UNITS_PER_M * 2.2, 0.9, 0.8)
 	fx.wash(x, y, radius * 0.15, radius * 1.05, 0.18, S["body"], 1.3, 0.16, 0.06, 0.3)
 	ground(S, x, y, radius / U.UNITS_PER_M * 1.5, 0.8)
 
@@ -781,13 +786,13 @@ func _breath(e: Dictionary, S: Dictionary) -> void:
 	var dir: float = e["dir"]
 	var cone: float = e["len"]
 	var hand := _at(x + U.ldx(10.0, dir), y + U.ldy(10.0, dir), HAND_H - 6.0)
-	fx.burst("breath", hand, 0.4, dir)         # embers only: the fire itself is tongues of flame that leave her hand
-	for i in 11:
+	# gas that leaves her hand burning, swells as it slows and goes up in smoke
+	var far := cone / U.UNITS_PER_M
+	for i in 6:
 		var a := dir + randf_range(-0.9, 0.9) * float(e["half"])
 		var way := FxBodies.yaw(a) * Vector3.RIGHT
-		bodies.sh.bit("tongue", FxShapes.tones(S), hand + way * 0.2, FxBodies.along(way), Vector3.ONE * randf_range(0.7, 1.15),
-			0.36, {"v": way * (cone / U.UNITS_PER_M) * randf_range(1.8, 2.8) + Vector3(0, randf_range(0.0, 0.5), 0), "out": 0.2,
-			"delay": i * 0.012, "swell": 1.6})
+		fx.matter.blast(hand + way * randf_range(0.2, 0.6), far * randf_range(0.42, 0.66), randf_range(0.42, 0.62), S["main"], Color(Fx.SOOT, 0.3), 1.0,
+			way * far * randf_range(1.6, 3.0), 0.42)
 	fx.glow(hand, S["hot"], 4.0, 0.2, 0.45, 0.12)
 	var mx := x + U.ldx(cone * 0.5, dir)
 	var my := y + U.ldy(cone * 0.5, dir)
@@ -1310,7 +1315,7 @@ func _spokes(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 		var s := tk % n
 		var ang: float = float(t["rot"]) + s * 360.0 / n
 		var rr := reach * (0.45 + 0.45 * fmod(fx.time * 3.7, 1.0))
-		fx.burst("breath", _at(x + U.ldx(rr, ang), y + U.ldy(rr, ang), 6.0), 0.12, ang - 100.0)
+		fx.burst("flare", _at(x + U.ldx(rr, ang), y + U.ldy(rr, ang), 6.0), 0.1)
 
 ## Blitzkaefig and Karussell: the ring round her. The cage is a full ring of jagged lightning at her feet; the
 ## carousel four bright arcs of wind that chase each other round her and burst outward as it throws.
@@ -1542,7 +1547,7 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 				n.set_instance_shader_parameter("shape", Vector4(0.09, 0.14, 3.7 if side == "left" else 9.1, 20.0))
 				b[side] = n
 		"steam":
-			pass                      # its wisps come from the emitters of "rx_steam"
+			pass                      # its cloud is matter (rx_steam)
 		"rock":
 			var mesh := SphereMesh.new()
 			mesh.radius = 1.0
@@ -1597,7 +1602,6 @@ func _moth(dt: float) -> void:
 		moth_light.visible = false
 		moth_glow.visible = false
 		moth_wake.emitting = false
-		torch.emitting = false
 		return
 	var S := look(f.el)
 	var sitting: bool = f.st == FormBegleiter.SITTING
@@ -1633,8 +1637,9 @@ func _moth(dt: float) -> void:
 	moth_glow.set_instance_shader_parameter("tint", Color(main.r * 1.1, main.g * 1.1, main.b * 1.1, 1.0))
 	moth_wake.global_position = body
 	moth_wake.emitting = on and flying
-	torch.global_position = _at(f.x, f.y, 20.0)
-	torch.emitting = on and sitting and el == 0
+	if on and sitting and el == 0:            # the torch: the enemy the moth sits on burns
+		for i in 3:
+			fx.matter.fire(_at(f.x, f.y, 14.0) + Vector3((i - 1) * 0.22, 0.0, 0.05 * i), 0.5, 1.05 - 0.2 * absf(i - 1), Fx.FIRE, 700.0 + i)
 
 ## Schild: the shell around her while it holds; it lights up when it takes a hit or closes again.
 func _shell() -> void:

@@ -1,7 +1,7 @@
 // The path of a blade: a thin, very bright edge that runs along the cut, with a short fading wake behind it.
 // Lies flat at blade height. Arc: sweep between two angles on a radius. Thrust: a straight streak.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
 uniform sampler2D tex : filter_linear, repeat_disable;       // u along the cut (0 tail, 1 head), v across (1 outer rim)
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float pull = 0.6;

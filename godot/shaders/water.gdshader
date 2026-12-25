@@ -5,7 +5,10 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, diffuse_burley, specular_schlick_ggx;
 
+#include "res://shaders/mirror.gdshaderinc"
+
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform float mirror = 0.0;        // how strongly it mirrors what stands in it and round it (AirView: only on "Hoch")
 uniform vec4 tint : source_color = vec4(0.03, 0.09, 0.13, 1.0);
 uniform float clarity = 0.4;
 uniform float net = 0.2;           // strength of the net of light
@@ -64,5 +67,13 @@ void fragment() {
 			discard;
 		}
 	}
-	ALPHA = clamp(clarity + fres * 0.4 + caust * net * 0.35, 0.0, 1.0) * bank;
+	ALPHA = clamp(clarity + fres * 0.4 + caust * net * 0.35, 0.0, 1.0);
+	if (mirror > 0.0) {
+		vec4 m = mirror_at(VERTEX, NORMAL, PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
+		float k = m.a * mirror;
+		ALBEDO *= 1.0 - k;
+		EMISSION = m.rgb * k / max(mix(ALPHA, 1.0, k * 0.7), 0.05);      // it adds to the water and does not hide its floor
+		ALPHA = mix(ALPHA, 1.0, k * 0.7);
+	}
+	ALPHA *= bank;
 }

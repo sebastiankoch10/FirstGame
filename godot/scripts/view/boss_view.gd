@@ -13,6 +13,7 @@ const TWINS := preload("res://scripts/sim/bosses/boss_twins.gd")
 const COURT := preload("res://scripts/sim/bosses/boss_court.gd")
 const MINI := preload("res://scripts/sim/bosses/boss_mini.gd")
 const DUST := preload("res://shaders/boss_dust.gdshader")
+const CRYSTAL := preload("res://shaders/boss_crystal.gdshader")
 const BED := preload("res://shaders/boss_bed.gdshader")
 const ORB := preload("res://shaders/fx_orb.gdshader")
 const STRAND := preload("res://shaders/fx_strand.gdshader")
@@ -232,10 +233,9 @@ func setup(s: Sim, w: WorldView) -> void:
 	sim = s
 	world = w
 	var noise: Texture2D = load("res://assets/fx/noise.png")
-	fire = Layer.new(_mat(FLAME, "flame", noise, 2), QuadMesh.new(), 2600)
-	var dust_mat := _mat(DUST, "puff", noise, 1)
-	dust_mat.set_shader_parameter("grade", 0.0)
-	dust = Layer.new(dust_mat, QuadMesh.new(), 700)
+	fire = Layer.new(_mat(FLAME, "matter/flame", noise, 2), QuadMesh.new(), 2600)
+	(fire.node.multimesh.mesh as QuadMesh).material.set_shader_parameter("play", 0.45)
+	dust = Layer.new(_dust_mat(noise), QuadMesh.new(), 700)
 	var bed_mat := ShaderMaterial.new()
 	bed_mat.shader = BED
 	bed_mat.set_shader_parameter("noise_tex", noise)
@@ -254,12 +254,8 @@ func setup(s: Sim, w: WorldView) -> void:
 	var plane2 := PlaneMesh.new()
 	plane2.size = Vector2(1, 1)
 	blobs = Layer.new(blob_mat, plane2, 400)
-	var water_mat := _mat(DUST, "puff", noise, 1)
-	water_mat.set_shader_parameter("grade", 0.0)
-	water = Layer.new(water_mat, QuadMesh.new(), 2400)
-	var crystal_mat := _mat(DUST, "shard", noise, 1)
-	crystal_mat.set_shader_parameter("grade", 0.0)
-	crystals = Layer.new(crystal_mat, QuadMesh.new(), 2000)
+	water = Layer.new(_dust_mat(noise), QuadMesh.new(), 2400)
+	crystals = Layer.new(_mat(CRYSTAL, "shard", noise, 1), QuadMesh.new(), 2000)
 	var strand_mat := ShaderMaterial.new()
 	strand_mat.shader = STRAND
 	strand_mat.set_shader_parameter("behind_hero", true)
@@ -270,6 +266,13 @@ func setup(s: Sim, w: WorldView) -> void:
 	hydra.setup(self, s)
 	add_child(hydra)
 	regalia.setup(self)
+
+## The clouds of dust and foam: they roll in themselves, bodies among them keep the still picture.
+func _dust_mat(noise: Texture2D) -> ShaderMaterial:
+	var m := _mat(DUST, "matter/cloud", noise, 1)
+	m.set_shader_parameter("still_tex", load("res://assets/fx/puff.png"))
+	m.set_shader_parameter("play", 0.5)
+	return m
 
 func _mat(shader: Shader, image: String, noise: Texture2D, priority: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()

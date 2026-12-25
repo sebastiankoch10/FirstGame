@@ -97,21 +97,7 @@ func bind(f: Fx) -> void:
 	fx = f
 	var ZB := GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD
 	if W.has("dust"):
-		var c: Color = W["dust"]
-		fx.kind("world_dust", 6, 12, 0.9, fx.quad(Vector2(0.8, 0.6), "fx_mix", "puff"), ZB, {
-			"direction": Vector3(0, 1, 0), "spread": 75.0, "flatness": 0.7, "initial_velocity_min": 0.6, "initial_velocity_max": 2.2,
-			"gravity": Vector3(0, 0.25, 0), "damping_min": 1.6, "damping_max": 2.6, "scale_min": 0.6, "scale_max": 1.3,
-			"scale_curve": FxKit.curve([[0.0, 0.45], [0.4, 1.0], [1.0, 1.35]]),
-			"color_ramp": FxKit.ramp([[0.0, Color(c.r, c.g, c.b, 0.0)], [0.15, Color(c.r, c.g, c.b, 0.34)], [0.6, Color(c.r, c.g, c.b, 0.18)], [1.0, Color(c.r, c.g, c.b, 0.0)]]),
-			"angle_min": 0.0, "angle_max": 360.0, "emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.45,
-			"lifetime_randomness": 0.3}, 0.85)
-		fx.kind("world_step_dust", 6, 4, 0.55, fx.quad(Vector2(0.34, 0.26), "fx_mix", "puff"), ZB, {
-			"direction": Vector3(0, 1, 0), "spread": 60.0, "flatness": 0.6, "initial_velocity_min": 0.2, "initial_velocity_max": 0.7,
-			"gravity": Vector3(0, 0.2, 0), "damping_min": 1.2, "damping_max": 2.0, "scale_min": 0.6, "scale_max": 1.1,
-			"scale_curve": FxKit.curve([[0.0, 0.5], [1.0, 1.3]]),
-			"color_ramp": FxKit.ramp([[0.0, Color(c.r, c.g, c.b, 0.0)], [0.2, Color(c.r, c.g, c.b, 0.22)], [1.0, Color(c.r, c.g, c.b, 0.0)]]),
-			"angle_min": 0.0, "angle_max": 360.0, "emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.1,
-			"lifetime_randomness": 0.3}, 0.9)
+		fx.matter.ground = W["dust"]
 	if W.has("shards"):
 		var c: Color = W["shards"]
 		fx.kind("world_shards", 6, 10, 0.6, fx.quad(Vector2(0.07, 0.07), "fx_add", "soft", {"intensity": 3.0}), ZB, {

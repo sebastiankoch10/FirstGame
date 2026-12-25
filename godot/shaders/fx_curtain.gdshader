@@ -1,7 +1,7 @@
 // The light of the Sonnenurteil (K83): not a line from the sky but a hint of a silk curtain that swings once in
 // space and is gone. A tube without caps; folds by noise, faint, fading upwards.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 instance uniform vec4 tint : source_color = vec4(1.0, 0.85, 0.5, 1.0);
 instance uniform vec4 state = vec4(0.0, 1.0, 0.0, 0.0);      // age 0..1, strength, seed

@@ -50,9 +50,11 @@ const LIGHT_PROFILES := {
 		"exposure": 1.15, "sun": [Color(0.66, 0.66, 1.0), 0.95, Vector3(-52.0, -38.0, 0.0), 0.35]},
 }
 ## The guardian of the guard places of a run (Horde.K_GUARDIAN, guardian_level_kind): the Wurzelwaechter in the forest,
-## the Torwaechter in the temples and the castle. A pixel figure of the template, one image pixel a world pixel.
+## the Torwaechter in the temples and the castle (pixel figures of the template, one image pixel a world pixel), the
+## Goldener Stadtwaechter in the golden city, painted (GUARDIAN_PAINTED), a statue until it rises.
 const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_schrein", "schrein": "guardian_schrein", "nebelgrat": "guardian_schrein",
-	"goldstadt": "guardian_schrein", "glaswueste": "guardian_schrein"}
+	"goldstadt": "golden_guard", "glaswueste": "guardian_schrein"}
+const GUARDIAN_PAINTED := ["golden_guard"]
 ## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures), the guardian; of the running world
 static var horde_blade: Array = [false, true, true, true]
 ## The other creatures of the forest (Horde.K_FAIRY ..), painted figures like the skeletons; only the forest has them.
@@ -119,6 +121,7 @@ var clouds := CloudView.new()       # the sea of clouds under the castle
 var drift := LanternView.new()      # paper lanterns on the water of the sunken temple
 var depth := DepthView.new()       # water and creatures in the depth of a generated map
 var answer := WorldAnswer.new()   # its answer to the fight (prints, pushes, steps)
+var air := AirView.new()          # mist over the ground, light in the air, reflections
 var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
 var water_mat: ShaderMaterial     # null in a world without water
 var ground: MeshInstance3D
@@ -200,6 +203,8 @@ func setup(s: Sim) -> void:
 	add_child(rain)
 	add_child(drift)
 	add_child(clouds)
+	air.setup(env, moon, sim.map.world)
+	add_child(air)
 	if storm != null:                  # a stroke of the storm runs through the glass round it
 		storm.struck.connect(func() -> void: answer.push_m(storm.struck_at.x, storm.struck_at.z, 1.2))
 	_build_stage()
@@ -224,7 +229,8 @@ func setup(s: Sim) -> void:
 		tables.append(b.table(ACTIONS))
 		add_child(b)
 	var gb := FigureBatch.new()                # the guardian: rests and rises facing down (rows 0 and 5)
-	gb.setup(GUARDIAN_FIGURE.get(sim.map.world, "guardian_schrein"), KIND_CAP[Horde.K_GUARDIAN], FigureBatch.SHADER, 0.5)
+	var guardian: String = GUARDIAN_FIGURE.get(sim.map.world, "guardian_schrein")
+	gb.setup(guardian, KIND_CAP[Horde.K_GUARDIAN], FigureBatch.PAINTED if guardian in GUARDIAN_PAINTED else FigureBatch.SHADER, 0.5)
 	batches.append(gb)
 	tables.append(gb.table(ACTIONS + ["awaken"]))
 	horde_blade.append(true)
@@ -287,6 +293,8 @@ func _build_stage() -> void:
 		storm.stage(ground)
 	water = StageBuilder.water(stage_root, sim.map.data)
 	water_mat = null if water.is_empty() else (water[0] as MeshInstance3D).mesh.surface_get_material(0)
+	air.water = water
+	air.apply()
 	ripples = []
 	ripple_next = 0
 	for i in 12:
@@ -454,6 +462,7 @@ func update(dt: float) -> void:
 	if _quality_seen != Settings.stamp:
 		_quality_seen = Settings.stamp
 		Settings.apply_env(env)
+		air.apply()
 	if water_mat != null:
 		for w in water:
 			((w as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("now", time)
@@ -465,6 +474,7 @@ func update(dt: float) -> void:
 	answer.update(gdt)
 	# the lamps of the stage: brighter as the world darkens (WorldChange), some as she comes near (WorldAnswer), fire flickers
 	var hero3 := U.to3(sim.hero.x, sim.hero.y)
+	air.update(gdt, Vector3(hero3.x, ground_m(sim.hero.x, sim.hero.y), hero3.z))
 	for l in stage_lights:
 		var b: float = float(l.get_meta("base")) * change.lamps * answer.near(l, hero3)
 		if l.get_meta("kind") == "licht_feuer":
@@ -902,7 +912,8 @@ func _horde(dt: float, nb: int) -> int:
 
 ## The picture of the guardian (guardian_dormant_step, guardian_step): resting and rising facing down, walking in its
 ## eight directions, standing in the first walk picture, its blow over the time of the blow, its heavy strike like a
-## painted blow of eight pictures. Returns [cell, picture].
+## painted blow of eight pictures. A painted guardian has two pictures of its blow, up and down: the statue rises by
+## lifting its weapon. Returns [cell, picture].
 func _guardian_pose(H: Horde, i: int, act: int) -> Array:
 	var T: Array = tables[Horde.K_GUARDIAN]
 	var down := 6
@@ -910,6 +921,8 @@ func _guardian_pose(H: Horde, i: int, act: int) -> Array:
 		if H.wake_t[i] < 0.0:
 			var c0: Array = T[0][down]
 			return [c0, int(H.clock[i] * 4.0) % int(c0[1])]
+		if int(T[2][down][1]) < 8:
+			return [T[2][down] if H.wake_t[i] > Horde.GD_AWAKEN * 0.4 else T[0][down], 0]
 		var c5: Array = T[5][down]
 		return [c5, mini(int(c5[1]) - 1, int(H.wake_t[i] / Horde.GD_AWAKEN * float(c5[1])))]
 	var d := U.dir8(H.facing[i])
@@ -925,6 +938,8 @@ func _guardian_pose(H: Horde, i: int, act: int) -> Array:
 			var S = H.heavies.get(H.ids[i])
 			if S == null:
 				return [ch, 0]
+			if int(ch[1]) < 8:
+				return [ch, 0 if S["stage"] == 0 else 1]
 			var st: float = S["t"]
 			return [ch, mini(int(ch[1]) - 1, mini(3, int(st / float(S["wind"]) * 4.0)) if S["stage"] == 0 else (4 if S["stage"] == 1 else mini(7, 5 + int(st / Horde.FH_RECOVER * 3.0))))]
 		Horde.A_HURT:
