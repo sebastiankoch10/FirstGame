@@ -85,6 +85,9 @@ void fragment() {
 	float breath = 0.68 + 0.32 * sin(TIME * 0.55 + deep.b * 11.0 + p.x * 0.08);
 	float melt = smoothstep(0.62, 1.0, heat);               // where the glass itself runs
 	float e = (awake * 0.75 + heat * 1.3) * breath * (1.0 - 0.5 * smooth_k * (1.0 - melt));
+	// the answer of the glass: the front of an impact and her steps wake the cracks for a moment
+	float stir = push_ring(p + slip * 0.28) * 1.5 + step_ring(p + slip * 0.28) * 0.8;
+	e += stir * (0.55 + 0.45 * (1.0 - smooth_k));
 	float line = smoothstep(0.30, 0.85, c1.r);              // thin and clear, a soft light round it
 	float cracks = (line * 0.95 + c1.g * 0.13) * e;
 	cracks += (smoothstep(0.35, 0.9, c2.r) * 0.28 + c2.g * 0.07) * (awake * 0.5 + 0.05 + heat * 0.8) * breath;
@@ -114,7 +117,7 @@ void fragment() {
 		swimmer = exp(-(t * t + s * s * 0.45) * 0.95) * (1.0 - body) * swim.w;
 		ribs = pow(0.5 + 0.5 * sin(t * 11.0), 8.0) * in_body * clamp(1.0 - as / max(w, 0.05), 0.0, 1.0) * smoothstep(-0.9, -0.2, t) * swim.w;
 	}
-	vec3 glow = EMBER * (cracks + pools * 0.55);
+	vec3 glow = EMBER * (cracks + pools * 0.55 + stir * (0.05 + 0.10 * c1.g + 0.12 * deep.r));
 	glow += GOLD * line * line * (e * 0.7 + melt * 1.4);          // the hottest lines turn yellow
 	glow += EMBER * swimmer * (0.07 + 1.5 * line + 0.45 * c1.g + 0.35 * c2.g) + GOLD * line * swimmer * 0.5;
 	glow += COLD * (deep.g * 0.55 + deep2.g * 0.35) * (1.0 - melt) * (0.4 + 0.9 * smooth_k);

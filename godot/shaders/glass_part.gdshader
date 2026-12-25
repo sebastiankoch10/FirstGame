@@ -54,7 +54,8 @@ void fragment() {
 		float u = abs(fract(UV.x * 2.0 + 0.5) - 0.5) * 2.0;         // 0 at an edge, 1 in the middle of a face
 		lit += edges * (pow(1.0 - clamp(u, 0.0, 1.0), 16.0) * (0.25 + 1.6 * edge));
 	}
-	light += through * lit * thin_k * (1.0 + 2.6 * storm.x);
+	float sing = push_ring(wp.xz);                             // the front of an impact runs through it: it lights up
+	light += through * lit * thin_k * (1.0 + 2.6 * storm.x + 3.2 * sing) + through * sing * (0.05 + 0.30 * rim);
 	if (veins > 0.0) {
 		float run = texture(vein_tex, vec2(UV.x * 0.5, UV.y * 0.55) + wp.xz * 0.013).r;
 		float flick = 0.55 + 0.45 * sin(TIME * 1.7 + wp.x * 1.3 + v * 9.0);

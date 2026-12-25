@@ -56,6 +56,9 @@ const SECTOR := 12.0              # metres: places of a part within one sector a
 const LIGHT_FADE_FROM := 33.0     # metres from the camera: lights further away fade out and cost nothing
 const LIGHT_FADE_LEN := 6.0
 const SHADOW_FADE_FROM := 29.0
+## the glowing spots of the parts of the stage that stands: material -> [its energy as built, texture folder]; WorldChange
+## lets them grow over the run
+static var glowing := {}
 
 ## Blender (x east, y north, z up) -> Godot (x east, y up, z south). The OBJ files keep Blender's axes.
 static func conv() -> Basis:
@@ -67,6 +70,7 @@ static func from_m(p: Array) -> Vector3:
 static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 	var world: String = data.get("world", "schrein")
 	var alpha: Dictionary = data.get("alpha", {})
+	glowing = {}
 	var groups := {}
 	var fade := {}
 	var flat_part := {}
@@ -339,6 +343,7 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 				var S: Dictionary = GLOW_SPOTS[world]
 				m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 				m.emission_energy_multiplier = float(S.get(folder, S[""]))
+			glowing[m] = [m.emission_energy_multiplier, folder]
 
 ## A crown or an overhang: the same picture in the material that thins out round her (fade_part.gdshader).
 static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictionary) -> ShaderMaterial:

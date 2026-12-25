@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 #include "res://shaders/clear_round_her.gdshaderinc"
+#include "res://shaders/world_answer.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float cut = 0.0;           // alpha test of leaves; 0: an opaque material
@@ -12,7 +13,12 @@ uniform sampler2D glow_tex : hint_default_black, filter_linear_mipmap, repeat_en
 varying vec4 clip;
 
 void vertex() {
-	clip = clear_vp * (MODEL_MATRIX * vec4(VERTEX, 1.0));
+	// a crown shakes as the front of an impact passes (WorldAnswer): the higher over the ground, the further
+	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 way = push_way(at.xz) * clamp(at.y * 0.16, 0.0, 0.5);
+	at.xz += way;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
+	clip = clear_vp * vec4(at, 1.0);
 }
 
 void fragment() {
