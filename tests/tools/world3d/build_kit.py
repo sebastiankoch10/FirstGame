@@ -28,7 +28,7 @@ import convert_obj as CO  # noqa: E402
 KITS = {
     'schrein': {'stone': 'materialien/kalkstein/kalkstein_farbe.png', 'net': 'materialien/kaustik/kaustik_*.png',
                 'sites': {'ruine': 'fundort_ruine', 'altar': 'fundort_altar', 'quelle': 'fundort_quelle', 'schrein': 'fundort_schrein', 'lager': 'fundort_lager'}},
-    'tempel': {'net': '../level2/materialien/kaustik/kaustik_*.png',
+    'tempel': {'net': '../level2/materialien/kaustik/kaustik_*.png', 'cliff': 'materialien/tempelquader/tempelquader_farbe.png',
                'ground': {'base': 'materialien/hofpflaster/hofpflaster_farbe.png',
                           'layers': [('bodenkarte.png', 'R', 'materialien/hallenfliesen/hallenfliesen_farbe.png'),
                                      ('bodenkarte.png', 'G', 'materialien/nassstein/nassstein_farbe.png'),

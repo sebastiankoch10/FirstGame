@@ -9,12 +9,15 @@ extends Node3D
 const WORLDS := {
 	"wald": {"level": -4.55, "tint": Color(0.004, 0.05, 0.06), "glow": Color(0.08, 0.62, 0.58), "early": 0.22, "late": 0.7, "body": 0.7, "net": 0.22, "flow": 0.9,
 		"swim": [9, 0, 2.1, Color(1.5, 0.75, 0.22), 0.9]},
+	# the cistern of the temple: its water stands under every terrace at the same depth (rows), pale rays glide in it
+	"tempel": {"level": -3.15, "rows": true, "tint": Color(0.006, 0.07, 0.085), "glow": Color(0.10, 0.72, 0.68), "early": 0.45, "late": 0.6, "body": 0.62, "net": 0.55, "flow": 0.0,
+		"swim": [7, 1, 2.3, Color(0.55, 1.35, 1.25), 0.8]},
 }
 const NEAR_M := 26.0              # swimmers keep within this many metres of her along their way
 
 var sim: Sim
 var W: Dictionary = {}
-var water: MeshInstance3D
+var water: Node3D
 var school: MultiMeshInstance3D
 var fish: Array = []              # {line, at (units along it), off, dir, v, size, phase}
 var rng := RandomNumberGenerator.new()
@@ -48,14 +51,20 @@ func stage() -> void:
 	for e in lines:
 		if e[0] == e[2]:
 			mat.set_shader_parameter("turn_x", U.to3(e[0], 0.0).x)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(span, span)
-	plane.material = mat
-	water = MeshInstance3D.new()
-	water.mesh = plane
-	water.position = Vector3(mid.x, W["level"], mid.z)
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water = Node3D.new()
 	add_child(water)
+	var rows := 3 if W.has("rows") else 1
+	var deep := MapGen.Z / U.UNITS_PER_M
+	for r in rows:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(span, span if rows == 1 else deep)
+		plane.material = mat
+		var sheet := MeshInstance3D.new()
+		sheet.mesh = plane
+		var at := U.to3(U.size * 0.5, (r + 0.5) * MapGen.Z)
+		sheet.position = Vector3(mid.x, W["level"], mid.z) if rows == 1 else Vector3(at.x, _level(r), at.z)
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		water.add_child(sheet)
 	var S: Array = W["swim"]
 	if lines.is_empty() or int(S[0]) == 0:
 		return
@@ -82,7 +91,20 @@ func stage() -> void:
 
 ## The lines something can swim along: the ravine of the forest [x0, y0, x1, y1] (world units).
 func ways() -> Array:
-	return (sim.map.data.get("gen", {}) as Dictionary).get("ravines", [])
+	var G: Dictionary = sim.map.data.get("gen", {})
+	if not W.has("rows"):
+		return G.get("ravines", [])
+	var out: Array = []                            # the cistern: past every opening of the floor
+	for v in (G.get("voids", []) as Array) + (G.get("panes", []) as Array):
+		var y := (float(v[1]) + float(v[3])) * 0.5
+		out.append([float(v[0]) - 420.0, y, float(v[2]) + 420.0, y])
+	return out
+
+## Height of the water under a row of terraces (metres).
+func _level(row: int) -> float:
+	if not W.has("rows"):
+		return W["level"]
+	return float(W["level"]) + sim.map.floor_h(MapGen.RIM + 4.0, (row + 0.5) * MapGen.Z) / U.UNITS_PER_M
 
 ## dt 0 while the game stands.
 func update(dt: float) -> void:
@@ -109,7 +131,7 @@ func update(dt: float) -> void:
 		way = (way + Vector2(1.0 if vert else 0.0, 0.0 if vert else 1.0) * cos(float(f["at"]) * 0.011 + float(f["phase"])) * 0.28 * float(f["dir"])).normalized()
 		var s := float(S[2]) * float(f["size"])
 		var b := Basis(Vector3(-way.y, 0, way.x), Vector3.UP, Vector3(-way.x, 0, -way.y)) * Basis.from_scale(Vector3(s * 0.62, 1.0, s))
-		mm.set_instance_transform(n, Transform3D(b, U.to3(x, y) + Vector3(0.0, float(W["level"]) + 0.04, 0.0)))
+		mm.set_instance_transform(n, Transform3D(b, U.to3(x, y) + Vector3(0.0, _level(clampi(int(y / MapGen.Z), 0, 2)) + 0.04, 0.0)))
 		mm.set_instance_color(n, S[3])
 		mm.set_instance_custom_data(n, Color(f["phase"], 5.0 * float(f["v"]), float(S[1]), 0.85))
 		n += 1

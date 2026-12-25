@@ -8,6 +8,7 @@ var T                              # the runner (run_tests.gd)
 func run_all(runner) -> void:
 	T = runner
 	test_forest()
+	test_temple()
 	test_flat_worlds()
 	U.size = 4096.0
 
@@ -51,6 +52,38 @@ func test_forest() -> void:
 		for e in m.data["gen"]["ravines"]:
 			clean = clean and not m.hall.intersects(Rect2(e[0], e[1], maxf(1.0, e[2] - e[0]), maxf(1.0, e[3] - e[1])).grow(MapGen.GORGE))
 		T.check("relief forest %d: the ravine keeps clear of the boss place" % sd, clean)
+
+func test_temple() -> void:
+	for sd in [1, 2, 3, 4]:
+		var s := _gen("tempel", sd)
+		var m := s.map
+		var G: Dictionary = m.data["gen"]
+		var step: float = MapGen.STYLE["tempel"]["relief"]["step"]
+		var rows := true
+		for c in 3:
+			for r in 3:
+				rows = rows and is_equal_approx(m.floor_h((c + 0.5) * MapGen.Z + 300.0, (r + 0.5) * MapGen.Z), -step * r) if r > 0 or c != int(G["bc"]) else rows
+		T.check("relief temple %d: three terraces, each one step under the one north of it" % sd, rows)
+		var c := m.hall.get_center()
+		T.check("relief temple %d: the boss place is level" % sd, is_equal_approx(m.floor_h(c.x + 200.0, c.y), m.hall_h) and is_equal_approx(m.floor_h(c.x, c.y + 200.0), m.hall_h))
+		var flights := 0
+		var smooth := true
+		for d in G["doors"]:
+			if d[2]:
+				continue
+			flights += 1
+			for k in [-150.0, 0.0, 150.0]:
+				var last := m.floor_h(d[0] + k, d[1] - 60.0)
+				for i in 40:
+					var h := m.floor_h(d[0] + k, d[1] - 60.0 + (i + 1) * 9.0)
+					smooth = smooth and h <= last + 0.01 and last - h < 9.0
+					last = h
+				smooth = smooth and is_equal_approx(m.floor_h(d[0] + k, d[1] - 60.0) - last, step)
+		T.check("relief temple %d: every flight of stairs leads one step down, without a jump over its whole width" % sd, flights > 0 and smooth, "%d flights" % flights)
+		var holes_ok := not (G["panes"] as Array).is_empty()
+		for v in G["voids"]:
+			holes_ok = holes_ok and m.blocked((v[0] + v[2]) * 0.5, (v[1] + v[3]) * 0.5, 10.0)
+		T.check("relief temple %d: one walks over the gratings, never into a hole of the cistern" % sd, holes_ok and not (G["voids"] as Array).is_empty())
 
 func test_flat_worlds() -> void:
 	var s := _gen("goldstadt")

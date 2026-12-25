@@ -1,0 +1,27 @@
+{
+  "name": "grasbueschel_b",
+  "masse_m": [
+    1.6216,
+    0.9136,
+    0.7902
+  ],
+  "tiefster_punkt_m": -0.03,
+  "dreiecke": 12,
+  "texturen": [
+    "materialien/grashalme/grashalme_farbe.png"
+  ],
+  "materialien": [
+    "grashalme"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

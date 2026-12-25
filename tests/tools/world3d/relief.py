@@ -32,9 +32,11 @@ SCRIPTS = {"wald": "materialien_wald_gemalt.py", "nebelgrat": "materialien_nebel
 # data of the glass ground, light, sky, flowing sand: no surface
 DATA = {"glas_platten", "glas_adern", "glas_tiefe", "kaustik", "nebelmeer", "sandfall", "sandstrom", "tiefe", "decal_russ",
         "decal_einschlag", "decal_glutriss", "glas_schwarz", "glas_welle", "glas_violett", "glas_klar", "haus_tief",
-        "dach_tief", "gasse_tief", "kanal_tief", "decal_glas"}
+        "dach_tief", "gasse_tief", "kanal_tief", "decal_glas",
+        "wasserfall", "wasserspiegel", "leuchtstein", "laternenglas", "fensterglut"}
 # [roughness, how much crowns are worn smooth, strength of the relief]; the first name that begins a material counts
 GLOSS = [
+    ("kupferdach", .46, .16, .9), ("inselsand", .84, .08, 1.0), ("inselgras", .82, .05, .8), ("seerose", .4, .05, .8), ("dachziegel", .36, .12, 1.0),
     ("decal_pfuetze", .10, .0, .4), ("decal_rinne", .16, .0, .6), ("wasser", .12, .0, .6), ("nassstein", .34, .20, 1.0),
     ("gold", .30, .10, .9), ("messing", .36, .12, .9), ("bronze", .46, .16, .8), ("tempel_bronze", .46, .16, .8), ("schalenbronze", .52, .16, .8),
     ("eisen", .56, .14, 1.0), ("fenster", .22, .0, .6), ("keramik", .42, .05, 1.0), ("kerze", .5, .0, 1.0),

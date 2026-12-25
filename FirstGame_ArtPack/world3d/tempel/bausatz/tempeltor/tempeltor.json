@@ -1,0 +1,59 @@
+{
+  "name": "tempeltor",
+  "masse_m": [
+    11.52,
+    3.44,
+    6.8
+  ],
+  "tiefster_punkt_m": -0.3,
+  "dreiecke": 1888,
+  "texturen": [
+    "materialien/dachziegel/dachziegel_farbe.png",
+    "materialien/efeu_blatt/efeu_blatt_farbe.png",
+    "materialien/fries/fries_farbe.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/leuchtstein/leuchtstein_farbe.png",
+    "materialien/leuchtstein/leuchtstein_leuchten.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png",
+    "materialien/tempelquader/tempelquader_farbe.png"
+  ],
+  "materialien": [
+    "dachziegel",
+    "efeu_blatt",
+    "fries",
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "leuchtstein",
+    "tempel_bronze",
+    "tempelquader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -2.6,
+        -0.7,
+        3.2
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        2.6,
+        -0.7,
+        3.2
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

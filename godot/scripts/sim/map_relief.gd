@@ -106,7 +106,7 @@ static func _steps(g: MapGen, R: Dictionary, h: PackedFloat32Array) -> void:
 		var top := -step * (roundf(e[1] / MapGen.Z) - 1.0)
 		for j in range(int((e[1] - 60.0 - ORIGIN) / CELL), int((e[1] + e[3] - ORIGIN) / CELL) + 2):
 			var t := clampf((ORIGIN + j * CELL - e[1]) / float(e[3]), 0.0, 1.0)
-			for i in range(int((e[0] - e[2] - ORIGIN) / CELL), int((e[0] + e[2] - ORIGIN) / CELL) + 2):
+			for i in range(int(ceilf((e[0] - e[2] - 10.0 - ORIGIN) / CELL)), int((e[0] + e[2] + 10.0 - ORIGIN) / CELL) + 1):   # its cheeks hide the edge
 				h[j * N + i] = top - step * t
 
 ## A ravine [x0, y0, x1, y1] (axis-aligned): steep sides, a bed that winds a little.

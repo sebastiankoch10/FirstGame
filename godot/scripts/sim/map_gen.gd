@@ -38,15 +38,18 @@ const STYLE := {
 		# rolling hills and a ravine with a glowing brook across the map, trunks lie over it as bridges (heights in units)
 		"relief": {"kind": "hills", "amp": 66.0, "wave": 1250.0, "ravine_depth": 262.0, "ravine_half": 176.0}, "bridge": "stammbruecke",
 		"roles": {"hohler_stamm": "ueberhang", "kronendach_a": "ueberhang", "kronendach_b": "ueberhang", "kronendach_c": "ueberhang", "riesenpilz_a": "ueberhang", "waechter_gefallen": "ueberhang"}},
-	"tempel": {"wall": "aussenmauer", "wall_sy": 2.0, "wall_lo": "bruestung", "wall_lo_sy": 3.0, "frame": "hoftor", "frame_s": [1.21, .7, .7], "post": "saeule_ganz", "post_s": [.9, .9, 1.1],
-		"trees": [["ahorn_b", -123.8, 1]], "tree_n": 3, "groves": 0,
-		"solids": [["saeule_bruch", 3, .8, 1.1], ["statue_bruch", 1, .9, 1.1], ["torwaechter", .6, .9, 1], ["hofmauer_bruch", 1, .9, 1.1], ["glimmbecken", .4, .9, 1], ["saeule_vordergrund", .5, .9, 1]], "solid_n": 16,
-		"plants": [["wurzelbruch", 1, .8, 1.1], ["kerzengruppe", .5, .9, 1.1]], "plant_n": 10,
-		"decals": [["decal_laub", 3, .6, 1], ["decal_moos", 3, .6, 1], ["decal_riss", 3, .6, 1], ["decal_russ", 2, .6, 1], ["decal_wurzeln", 2, .6, 1], ["truemmer", 3, .5, .9], ["laubhaufen_a", 1, .7, 1], ["laubhaufen_b", 2, .7, 1]], "decal_n": 70,
-		"pathdecals": [["decal_rinne", 1, .8, 1], ["decal_riss", 1, .6, .9]],
-		"lamp": "feuerschale_gross", "lamp_s": [.8, .8, 1], "lamp_gap": 900, "fire": "feuerschale_gross", "tiles": [],
+	# three terraces that rise to the hall in the north; walls under glazed tiles, a cistern under the floor (MapTemple)
+	"tempel": {"wall": "tempelmauer_a", "wall_sy": 1.0, "wall_lo": "bruestung", "wall_lo_sy": 1.6, "frame": "tempeltor", "frame_s": [1, 1, 1], "post": "mauerpfeiler", "post_s": [1, 1, 1],
+		"terrace": true, "relief": {"kind": "steps", "step": 110.0},
+		"trees": [["ahorn_b", -123.8, 1]], "tree_n": 9, "groves": 1,
+		"solids": [["saeule_bruch", 3, .8, 1.1], ["statue_bruch", 1, .9, 1.1], ["torwaechter", .6, .9, 1], ["hofmauer_bruch", 1, .9, 1.1], ["glimmbecken", .4, .9, 1], ["saeule_vordergrund", .5, .9, 1]], "solid_n": 13,
+		"plants": [["wurzelbruch", 1, .8, 1.1], ["kerzengruppe", .5, .9, 1.1], ["grasbueschel_a", 5, .8, 1.3], ["grasbueschel_b", 5, .8, 1.3]], "plant_n": 52,
+		"decals": [["decal_laub", 3, .6, 1], ["decal_moos", 3, .6, 1], ["decal_riss", 3, .6, 1], ["decal_wurzeln", 2, .6, 1], ["truemmer", 3, .5, .9], ["laubhaufen_a", 1, .7, 1], ["laubhaufen_b", 2, .7, 1]], "decal_n": 60,
+		"pathdecals": [["decal_riss", 1, .6, .9], ["laubhaufen_a", 1, .6, .9]],
+		"lamp": "steinlaterne", "lamp_s": [1, 1, 1], "lamp_gap": 620, "fire": "feuerschale_gross", "tiles": [],
 		"ring_hi": "hofmauer", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "saeule_ganz", "stone": "saeule_bruch", "stone_s": 1, "portal": "hoftor", "seal": "bodensiegel",
-		"path_ch": 0, "patches": [[1, 20, 160, 380, .9], [2, 12, 120, 300, .8]]},
+		"path_ch": 0, "patches": [[1, 20, 160, 380, .9], [2, 16, 120, 300, .8]],
+		"roles": {"tempeltor": "ueberhang", "wandelgang": "ueberhang", "glockenhaus": "ueberhang", "vogelbrunnen": "", "zisternengitter": "", "grasbueschel_a": "", "grasbueschel_b": ""}},
 	"schrein": {"wall": "mauer_4", "wall_sy": 3.0, "wall_lo": "bruestung", "wall_lo_sy": 3.0, "frame": "tor_rahmen", "frame_s": [1.36, 1, 1], "post": "saeule", "post_s": [.5, .5, 1],
 		"trees": [], "tree_n": 0, "groves": 0,
 		"solids": [["fels_gross", 2, .6, 1], ["saeule_bruch", 1.5, .8, 1.1], ["saeule_bruch_hoch", 1, .8, 1.1], ["saeulen_trommel", 1, .9, 1.2], ["waechterstatue", .15, .9, 1]], "solid_n": 14,
@@ -195,7 +198,7 @@ func _add(name: String, x: float, y: float, rot: float = 0.0, sx: float = 1.0, z
 		for m in marks:
 			var lx := x + float(m[2]) * sx * c + float(m[3]) * fy * s
 			var ly := y - float(m[2]) * sx * s + float(m[3]) * fy * c
-			lights.append([int(m[0]), lx, ly, float(m[4]) * fz - z])
+			lights.append([int(m[0]), lx, ly, float(m[4]) * fz - z, x, y])   # it hangs on its piece: the height of the ground there
 	return true
 
 func _size(name: String) -> Array:
@@ -593,6 +596,9 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 		MapGlass.zones(self, bz, sz0)
 	elif st["wall"] == "trees":
 		MapForest.roofs(self, bz)
+	elif st.has("terrace"):
+		MapTemple.walks(self, bz)
+		MapTemple.cistern(self, bz)
 	# ---- clutter, lights along the paths, floor tiles
 	_lamps()
 	for z in 9:
@@ -615,6 +621,9 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 		return
 	var a0 := y0 if vert else x0
 	var a1 := y1 if vert else x1
+	if not rim and not vert and st.has("terrace"):
+		MapTemple.terrace(self, y0, a0, a1, gaps)
+		return
 	var low := not vert and (not rim or y0 > SIZE * 0.5)
 	var runs: Array = []
 	var from := a0
@@ -1183,6 +1192,8 @@ func _wall_pieces(vert: bool, line: float, a: float, b: float, rim: bool, low: b
 		sy *= 1.3
 	for i in n:
 		var p := a + (i + 0.5) * len / n
+		if st.has("terrace") and not low:
+			nm = MapTemple.wall_piece(self, rim)
 		if vert:
 			_add(nm, line, p, 90.0, k, 0.0, sy, 1.0)
 		else:
@@ -1333,6 +1344,8 @@ func _places(bz: int, sz: int) -> void:
 		MapGlass.landmark(self)
 	elif st["wall"] == "trees":
 		MapForest.landmarks(self, pool)
+	elif st.has("terrace"):
+		MapTemple.landmarks(self, pool)
 	if pz >= 0:
 		var s := _site(pz, 140.0, 460.0, 220.0)
 		if not s.is_empty():
@@ -1717,7 +1730,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		if lh < -DEEP * 0.5:
 			lh += DEEP
 		elif not hh.is_empty():
-			lh += MapRelief.at(hh, l[1], l[2])
+			lh += MapRelief.at(hh, l[4], l[5]) if l.size() > 5 else MapRelief.at(hh, l[1], l[2])
 		ls.append({"kind": LIGHT_KINDS[clampi(l[0], 0, LIGHT_KINDS.size() - 1)], "pos": [mp[0], mp[1], lh / U.UNITS_PER_M]})
 	d["lights"] = ls
 	var cl: Array = []
@@ -1780,7 +1793,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 	if not rel.is_empty():
 		d["map"]["relief"] = rel
 	d["gen"]["wonders"] = wonders
-	if not voids.is_empty():
+	if not voids.is_empty() or not panes.is_empty():
 		d["gen"]["voids"] = voids
 		d["gen"]["panes"] = panes
 		d["gen"]["rim_ch"] = int(st.get("rim_ch", -1))

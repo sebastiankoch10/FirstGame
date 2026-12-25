@@ -29,8 +29,9 @@ const LIGHT_PROFILES := {
 	# the forest: a clear night of late summer, moonlight like water, teal haze that gathers in the ravine (deep)
 	"forest": {"ambient": [Color(0.44, 0.58, 0.72), 0.95], "sky": Color(0.01, 0.022, 0.035), "fog": [Color(0.05, 0.12, 0.16), 0.003],
 		"exposure": 1.0, "sun": [Color(0.74, 0.86, 1.0), 1.25, Vector3(-48.0, -40.0, 0.0), 0.15], "deep": [-2.2, 0.05], "sat": 0.96},
-	"temple": {"ambient": [Color(0.6, 0.6, 0.68), 0.62], "sky": Color(0.01, 0.016, 0.03), "fog": [Color(0.05, 0.08, 0.12), 0.004],
-		"exposure": 1.2, "sun": [Color(0.78, 0.8, 0.92), 0.85, Vector3(-55.0, -32.0, 0.0), 0.15]},
+	# the temple: an early summer morning after the forest's night, low warm sun over cool shade, mist in the courts
+	"temple": {"ambient": [Color(0.56, 0.66, 0.76), 0.82], "sky": Color(0.03, 0.06, 0.07), "fog": [Color(0.40, 0.47, 0.46), 0.0035],
+		"exposure": 0.98, "sun": [Color(1.0, 0.86, 0.64), 1.45, Vector3(-36.0, -58.0, 0.0), 0.2], "sat": 1.02},
 	"day": {"ambient": [Color(0.46, 0.52, 0.66), 0.45], "sky": Color(0.72, 0.77, 0.82), "fog": [Color(0.72, 0.77, 0.82), 0.004],
 		"exposure": 0.7, "sun": [Color(1.0, 0.93, 0.82), 1.5, Vector3(-57.0, 48.0, 0.0), 0.3]},
 	# the golden city: a low evening sun from the west (long shadows to the east, warm light on stone and gold), a cool
@@ -105,6 +106,7 @@ var dummy_view: DummyView = null  # the training dummy of the test room (TestRoo
 var atmos := AtmosView.new()      # the air: motes, fireflies, pools of the shafts (weather and atmos_fx)
 var storm: StormView = null       # the thunderstorm of the desert of glass
 var change := WorldChange.new()   # the change of the world over the run (light, glow, weather)
+var rain := RainView.new()         # the shower of the temple
 var depth := DepthView.new()       # water and creatures in the depth of a generated map
 var answer := WorldAnswer.new()   # its answer to the fight (prints, pushes, steps)
 var water: Array = []             # the planes of water (StageBuilder.water); rings run through the first
@@ -185,6 +187,7 @@ func setup(s: Sim) -> void:
 	answer.setup(sim)
 	add_child(answer)
 	add_child(depth)
+	add_child(rain)
 	if storm != null:                  # a stroke of the storm runs through the glass round it
 		storm.struck.connect(func() -> void: answer.push_m(storm.struck_at.x, storm.struck_at.z, 1.2))
 	_build_stage()
@@ -279,6 +282,7 @@ func _build_stage() -> void:
 	change.stage()
 	answer.stage()
 	depth.setup(sim)
+	rain.setup(sim)
 
 ## The way down of a generated map leads to a new one (stage_next): what stood on the old map goes, the new one stands.
 func rebuild_stage() -> void:
@@ -439,6 +443,7 @@ func update(dt: float) -> void:
 	var gdt := 0.0 if sim.paused() else dt
 	change.update(gdt)
 	depth.update(gdt)
+	rain.update(gdt, float(change.now.get("blow", 0.0)))
 	answer.update(gdt)
 	# the lamps of the stage: brighter as the world darkens (WorldChange), some as she comes near (WorldAnswer), fire flickers
 	var hero3 := U.to3(sim.hero.x, sim.hero.y)

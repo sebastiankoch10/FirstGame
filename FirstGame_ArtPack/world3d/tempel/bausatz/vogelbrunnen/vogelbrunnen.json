@@ -1,0 +1,57 @@
+{
+  "name": "vogelbrunnen",
+  "masse_m": [
+    7.9,
+    7.9,
+    7.753
+  ],
+  "tiefster_punkt_m": -0.3,
+  "dreiecke": 1660,
+  "texturen": [
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/leuchtstein/leuchtstein_farbe.png",
+    "materialien/leuchtstein/leuchtstein_leuchten.png",
+    "materialien/nassstein/nassstein_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png",
+    "materialien/tempelquader/tempelquader_farbe.png",
+    "materialien/wasserfall/wasserfall_farbe.png",
+    "materialien/wasserspiegel/wasserspiegel_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_hoch",
+    "leuchtstein",
+    "nassstein",
+    "tempel_bronze",
+    "tempelquader",
+    "wasserfall",
+    "wasserspiegel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -2.4,
+        1.1
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        2.0,
+        1.1
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

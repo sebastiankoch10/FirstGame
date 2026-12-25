@@ -13,13 +13,16 @@ const SAND := preload("res://shaders/sand_flow.gdshader")
 const GLASS := preload("res://shaders/glass_part.gdshader")
 const MELT := preload("res://shaders/glass_melt.gdshader")
 const FLAT := preload("res://shaders/flat_part.gdshader")
+const TEMPLE_WATER := preload("res://shaders/temple_water.gdshader")
 const NOISE := preload("res://assets/fx/noise.png")
+## the water of the spouts and basins of the temple: texture folder -> 1 it falls, 0 it stands
+const WATERS := {"wasserfall": 1.0, "wasserspiegel": 0.0}
 ## worlds whose ground is no mix of materials but a shader of its own (ground.shader of the stage file)
 const GROUNDS := {"glass": preload("res://shaders/glass_ground.gdshader")}
 
 const FADE_ROLES := ["krone", "ueberhang"]   # build_kit FADE: they thin out round her instead of hiding her
 const FLAT_ROLES := ["flachdekor", "boden"]  # flat on the floor: they cast no shadow
-const CUT_FOLDERS := ["schilf", "bluete", "koralle", "koralle_blau", "koralle_fuss", "moos", "banner", "wasserpflanze", "ranke"]
+const CUT_FOLDERS := ["schilf", "bluete", "koralle", "koralle_blau", "koralle_fuss", "moos", "banner", "wasserpflanze", "ranke", "efeu_blatt", "grashalme"]
 # light of the parts by kind (light_col of w3_room_start): fire bowl, candle, lantern, blue coral, violet blossom,
 # glowing plant of the forest; colour, energy, range, attenuation, shadow
 const LIGHTS := {
@@ -34,13 +37,14 @@ const LIGHTS := {
 const SAND_FLOW := {"sandfall": [0.55, 0.0, 2.5], "sandstrom": [-0.4, 0.3, 4.33]}
 # Worlds whose glow maps mark single spots of a material (a window in a wall, a sign in stone): only what the map
 # marks glows, with this strength per texture folder ("": every other). The older worlds add their map to a full glow.
-const GLOW_SPOTS := {"wald": {"pilzsaum": 1.1, "": 2.6}, "goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6},
+const GLOW_SPOTS := {"tempel": {"leuchtstein": 1.5, "": 2.4}, "wald": {"pilzsaum": 1.1, "": 2.6}, "goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6},
 	"glaswueste": {"decal_glutriss": 0.6, "decal_einschlag": 0.28, "schmelz": 0.9, "": 1.4}}
 # pictures of a material that lie too bright or too dark on the ground of their world
 const FOLDER_TINT := {"glaswueste": {"decal_sand": Color(1.30, 1.24, 1.02), "boden_sand": Color(1.30, 1.24, 1.02), "decal_einschlag": Color(0.45, 0.45, 0.5),
 	"mauer_dunkel": Color(0.78, 0.82, 1.0)}}
 # and lights of a kind that differ in a world: the signs of the golden city shine turquoise on warm stone
-const WORLD_LIGHTS := {"goldstadt": {"licht_pflanze": [Color(0.25, 0.8, 1.0), 1.5, 3.8, 1.0, false]},
+const WORLD_LIGHTS := {"tempel": {"licht_pflanze": [Color(0.25, 0.85, 0.85), 2.2, 4.6, 1.1, false]},
+	"goldstadt": {"licht_pflanze": [Color(0.25, 0.8, 1.0), 1.5, 3.8, 1.0, false]},
 	# the desert of glass: a caught stroke of lightning in every lantern, the ember of the holes, blue-green and violet crystals
 	"glaswueste": {"licht_laterne": [Color(0.72, 0.66, 1.0), 3.2, 6.4, 1.2, false], "licht_koralle": [Color(1.0, 0.36, 0.09), 2.8, 6.5, 1.1, false],
 		"licht_pflanze": [Color(0.2, 0.75, 0.9), 1.7, 4.0, 1.1, false], "licht_bluete": [Color(0.6, 0.38, 1.0), 2.4, 4.8, 1.1, false]}}
@@ -335,6 +339,13 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 			f.set_shader_parameter("glow", float(SAND_FLOW[folder][1]))
 			mesh.surface_set_material(s, f)
 			continue
+		if WATERS.has(folder):
+			var f := ShaderMaterial.new()
+			f.shader = TEMPLE_WATER
+			f.set_shader_parameter("noise_tex", NOISE)
+			f.set_shader_parameter("falls", WATERS[folder])
+			mesh.surface_set_material(s, f)
+			continue
 		if GLASS_PARTS.has(folder):                 # standing glass: it glows where it is thin and shows the storm
 			var G: Array = GLASS_PARTS[folder]
 			var f := ShaderMaterial.new()
@@ -455,7 +466,7 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 		var e := MapGen.to_m(float(X[2]) + dx, float(X[1]) + dy)
 		mat.set_shader_parameter("block_rect", Vector4(w[0], w[1], e[0], e[1]))
 		mat.set_shader_parameter("shift", Vector2(dx / U.UNITS_PER_M, -dy / U.UNITS_PER_M))
-		if not (G.get("voids", []) as Array).is_empty() or not (G.get("pits", []) as Array).is_empty():   # the depth of the golden city lies open, the glass has holes
+		if not (G.get("voids", []) as Array).is_empty() or not (G.get("panes", []) as Array).is_empty() or not (G.get("pits", []) as Array).is_empty():   # the depth of the golden city lies open, the glass has holes
 			mat.set_shader_parameter("void_map", gen_void(G))
 			mat.set_shader_parameter("void_on", 1.0)
 			mat.set_shader_parameter("void_rect", Vector4(r[0] - GEN_EDGE, r[1] - GEN_EDGE, r[2] + GEN_EDGE, r[3] + GEN_EDGE))

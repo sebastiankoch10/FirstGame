@@ -20,6 +20,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Weltregel:** Jede Welt wird an der goldenen Stadt gemessen. → [[Leitbild]] G21
 - **Ausblick:** eine Stelle der Karte (ein Wahrzeichen, eine Kante über der Tiefe), an der die Kamera zurückfährt, solange kein Kampf ist. → [[Visuelles Leitbild & Animation]] 4.3a
 - **Schlucht:** der tiefe Einschnitt quer durch die Waldkarte, unten ein leuchtender Bach; Stämme liegen als Brücken darüber. → [[Godot-Fassung]] „Höhe und Tiefe der Welten“
+- **Zisterne:** das Wasser unter dem Boden des Tempels, zu sehen durch Bodengitter und Einbrüche. → [[Godot-Fassung]] „Höhe und Tiefe der Welten“
 - **Wandel:** was sich in einer Welt über die 30 Minuten ändert (Licht, Wetter, Leuchten). → [[Visuelles Leitbild & Animation]] 4.3a
 - **Antwort der Welt:** was die Welt zeigt, wenn jemand läuft oder etwas einschlägt (Fußspuren, Wellen, wackelnde Palmen); nur fürs Auge. → [[Visuelles Leitbild & Animation]] 4.3a
 - **Weltverlauf:** Die Welt eines Levels verändert sich über die 30 Minuten. → [[Kampf & Begegnungen]] 10

@@ -1,0 +1,35 @@
+{
+  "name": "wandelgang",
+  "masse_m": [
+    7.04,
+    9.17,
+    5.38
+  ],
+  "tiefster_punkt_m": -0.05,
+  "dreiecke": 3348,
+  "texturen": [
+    "materialien/dachziegel/dachziegel_farbe.png",
+    "materialien/efeu_blatt/efeu_blatt_farbe.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempelquader/tempelquader_farbe.png"
+  ],
+  "materialien": [
+    "dachziegel",
+    "efeu_blatt",
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "tempelquader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

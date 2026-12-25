@@ -1,0 +1,37 @@
+{
+  "name": "terrassenwand_bruch",
+  "masse_m": [
+    4.3,
+    2.6672,
+    3.7917
+  ],
+  "tiefster_punkt_m": -0.35,
+  "dreiecke": 1592,
+  "texturen": [
+    "materialien/efeu_blatt/efeu_blatt_farbe.png",
+    "materialien/fries/fries_farbe.png",
+    "materialien/grashalme/grashalme_farbe.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempelquader/tempelquader_farbe.png"
+  ],
+  "materialien": [
+    "efeu_blatt",
+    "fries",
+    "grashalme",
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "tempelquader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}
