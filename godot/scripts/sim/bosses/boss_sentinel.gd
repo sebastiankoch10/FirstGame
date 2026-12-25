@@ -27,7 +27,7 @@ func _init() -> void:
 
 func _task(sim, b: Dictionary) -> bool:
 	var hero: Hero = sim.hero
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	var at := Vector2(hero.x, hero.y - Hazards.FEET)
 	var p := Vector2.INF
 	var way := rng.randf() * 360.0

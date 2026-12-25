@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-25
+updated: 2026-12-26
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -378,23 +378,24 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   1. **Ausholen:** Der Boss zieht sein Element sichtbar an sich. Am Boden zeigt das Element selbst die Stelle (Nutzer, Klick „Am Element selbst“): glühende Risse, kriechender Reif, eine Glutnaht am Rand, erst dünn, zuletzt fast weiß. Keine aufgemalte Markierung (B2 bleibt).
   2. **Einschlag:** höchstens eine Zehntelsekunde fast weiß, dann ein echter Körper: ein geschlossenes Feuer, stehende Kristalle, gebrochene Bodenplatten. Nie Reihen des gleichen Bildes.
   3. **Spur:** Krater, Ruß mit auskühlenden Rissen, Reif und Splitter bleiben bis zum Ende des Kampfs liegen und werden nach einigen Sekunden schwächer, damit der Boden lesbar bleibt. Einen leuchtenden Rand hat nur, was gleich trifft oder noch schadet; eine Spur ist matt, ausgefranst und ohne Rand.
-- **Ablauf (Nutzer, Klick „Neuer Ablauf“):** einige normale Hiebe ohne Namensleiste wie in Path of Exile 2, dann ein großer Angriff mit Namensleiste und einer Aufgabe wie in Final Fantasy XIV, danach eine Pause zum Zuschlagen (1,3 bis 1,8 s). Jede Aufgabe kommt zuerst allein, später zusammen mit einer zweiten.
-- **Zahlen:** Schaden, Leben und Kampfdauer (2 bis 3 Minuten) bleiben. Eine Aufgabe nimmt den Schaden des Angriffs, in dem sie steckt, ein normaler Hieb den der Salve. Die Schwierigkeit darf sich verschieben; sie wird mit dem Bot gemessen und gemeldet, nicht nachgestellt.
+- **Ablauf (Nutzer, Klick „Neuer Ablauf“):** einige normale Hiebe ohne Namensleiste wie in Path of Exile 2, dann ein großer Angriff mit Namensleiste und einer Aufgabe wie in Final Fantasy XIV, danach eine Pause zum Zuschlagen (1,3 bis 1,8 s). Jede Aufgabe kommt zuerst allein, später zusammen mit einer zweiten. Jeder Stoß eines Bosses lässt sie gleiten statt springen, damit sie sieht, wohin es sie trägt.
+- **Zahlen:** Schaden, Leben und Kampfdauer (2 bis 3 Minuten) bleiben. Eine Aufgabe nimmt den Schaden des Angriffs, in dem sie steckt, ein normaler Hieb den der Salve. Die Schwierigkeit darf sich verschieben; sie wird mit dem Bot gemessen und gemeldet, nicht nachgestellt. Ausnahme Zwillingshexen (Nutzer 25.12.2026, Klick „Wieder so schwer“): Der Schaden ihrer eigenen Angriffe ist um ein Fünftel höher (nicht der ihrer Zusatzangriffe), damit der Kampf so schwer ist wie vorher.
 - **Zusatzangriffe (Nutzer, Klick „Je Boss eigene“; ergänzt K83):** dieselben Aufgaben und Zahlen, aber aus den Elementen des Bosses statt überall aus Feuer.
 - **Eigene Ideen (Claude):** Im großen Angriff wird der Raum dunkler und nimmt die Farbe des Bosses an, sodass der Angriff selbst das Licht ist. Spuren bleiben bis Kampfende liegen. Jeder Vernichtungsangriff bekommt ein eigenes Bild.
+- **Sehr große Flächen** brechen in wenige große Platten mit geraden Kanten, nie in ein Netz aus kleinen Kringeln; Flammen und Kristalle stehen nie in Reihen.
 
 | Boss | Vorbild (Path of Exile 2) | Neues Bild | Aufgabe (Final Fantasy XIV) | Stand |
 |---|---|---|---|---|
-| Zwillingshexen | Graf Geonor | Eiswände aus stehenden Kristallen, Feuer sprengt sie | den Einschlag selbst wegtragen | Muster, nicht abgenommen |
-| Drache | Azarian, Tor Gul | geschlossener Feueratem mit Rauch, Meteorkrater | innen oder außen als gemerkte Reihenfolge | geplant |
-| Sumpfbehemoth | König in den Nebeln | Ranken heben den Boden, zähe Giftlachen | Türme: Pilze austreten | geplant |
-| Seidenkönigin (Amme) | Kabala | Käfig aus Fäden mit einem Ausgang | Fessel an einem Kokon | geplant |
-| Glasheilige | Doryani, Graf Geonor | Lichtstrahlen brennen Spuren, Glas splittert | Blick: wegsehen | geplant |
-| Grabastronom | Graf Geonor, Zalmarath | Monde reißen Krater und bleiben liegen | Deckung hinter einem Mond | geplant |
-| Aschebraut | König in den Nebeln | brennende Schleppe, Glut in den Fußspuren | Tanzschritte: Einschläge der Reihe nach | geplant |
-| Maskenprozession | Viper | Runen brechen nacheinander aus, der Platz schrumpft | erst gezeigt, später ausgelöst | geplant |
-| Chor des Versunkenen Tempels | Mektul | Wasser steigt, Wellen mit Gischt | Rückstoß zum Rand | geplant |
-| Minibosse | Jamanra, Kabala | Blitzwände, Runen, Dornenkäfig | je eine einfache | geplant |
+| Zwillingshexen | Graf Geonor | Eiswände aus stehenden Kristallen, Feuer sprengt sie | den Einschlag selbst wegtragen | Film abgenommen (Nutzer 25.12.2026, „Passt so“) |
+| Drache | Azarian, Tor Gul | geschlossener Feueratem mit Rauch, Meteorkrater | innen oder außen als gemerkte Reihenfolge | gebaut 26.12.2026, nicht abgenommen |
+| Sumpfbehemoth | König in den Nebeln | Ranken heben den Boden, zähe Giftlachen | Türme: Pilze austreten | gebaut 26.12.2026, nicht abgenommen |
+| Seidenkönigin (Amme) | Kabala | Käfig aus Fäden mit einem Ausgang | Fessel an einem Kokon | gebaut 26.12.2026, nicht abgenommen |
+| Glasheilige | Doryani, Graf Geonor | Lichtstrahlen brennen Spuren, Glas splittert | Blick: wegsehen | gebaut 26.12.2026, nicht abgenommen |
+| Grabastronom | Graf Geonor, Zalmarath | Monde reißen Krater und bleiben liegen | Deckung hinter einem Mond | gebaut 26.12.2026, nicht abgenommen |
+| Aschebraut | König in den Nebeln | brennende Schleppe, Glut in den Fußspuren | Tanzschritte: Einschläge der Reihe nach | gebaut 26.12.2026, nicht abgenommen |
+| Maskenprozession | Viper | Runen brechen nacheinander aus, der Platz schrumpft | erst gezeigt, später ausgelöst | gebaut 26.12.2026, nicht abgenommen |
+| Chor des Versunkenen Tempels | Mektul | Wasser steigt, Wellen mit Gischt | Rückstoß zum Rand | gebaut 26.12.2026, nicht abgenommen |
+| Minibosse | Jamanra, Kabala | Blitzwände, Runen, Dornenkäfig | je eine einfache | gebaut 26.12.2026, nicht abgenommen |
 
 ### E6a – Die Zwillingshexen im Einzelnen
 Gesehen in Graf Geonors Kampf: Eine dünne helle Linie zeigt die Bahn, in 0,4 s schießen dort stehende Kristalle hoch, sperren den Weg und werden von einem Hieb in hunderte Splitter zerschlagen; die Reste liegen lange. Der Raum wird dunkel, nur der Angriff leuchtet.
@@ -414,6 +415,104 @@ Gesehen in Graf Geonors Kampf: Eine dünne helle Linie zeigt die Bahn, in 0,4 s 
 | Vereinigte Zonenflut, Duale Nova | geschlossene Feuerflächen und Kristallfelder, die von der Mitte nach außen laufen |
 | Kessel | eine Hälfte brennt, eine ist Eis, beide wandern langsam herum |
 | Ewige Sonnenwende (Vernichtungsangriff) | von einer Seite brennt, von der anderen vereist das Feld, Sonne und Mond ziehen über ihr zusammen und fallen |
+
+### E6b – Der Drache im Einzelnen
+Vorbilder: Azarian (Feuerschneisen im Boden, Meteore aus der Glut) und Tor Gul (Atem mit dickem Rauch). Normale Hiebe: **Feuerstoß** (kurzer Atemfächer) und **Glutriss** (Spalt durch ihren Platz, brennt 2,4 s weiter).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Feueratem, Feuerbogen, Kegel | ein geschlossener Strom aus dem gemalten Maul mit dunklem Rauch darüber; der Boden darunter glüht nach |
+| Meteore, Meteorkranz, Meteorfelder | fallen mit Schweif, reißen einen Krater mit gebrochenen Platten, brennen nach |
+| Magma, Rammstoß, Feuerring, Feuerwirbel, Sog | aufbrechende Platten, eine Druckwelle aus Stein, ein Ring aus einem Feuer statt Flammenreihen |
+| Biss, Schweifhieb, Sturzflug | aufgerissene Erde in der Richtung des Schlags |
+| Gemerkte Glut (neu) | **Aufgabe:** Der Boden glüht erst zur Probe nah am Drachen oder weiter draußen auf, mehrmals nacheinander; dann brennt es in dieser Reihenfolge |
+| Weltenbrand (Vernichtungsangriff) | vom Drachen aus reißt der ganze Boden auf, Feuersäulen stehen heraus, der Rand der Welt brennt auf sie zu |
+
+### E6c – Der Sumpfbehemoth im Einzelnen
+Vorbild: der König in den Nebeln (Ranken aus dem Boden, zähe Lachen). Normale Hiebe: **Prankenhieb** (nah) und **Rankenhieb** (fern, eine Ranke hebt den Boden durch ihren Platz).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Wurzeln | wachsen als Körper aus gebrochenen Platten, biegen sich über und bleiben kurz stehen |
+| Säure, Spucke, Atem, Sporen | zähe, unebene Lachen mit Blasen und nassem Glanz, die liegen bleiben; grüner Dunst darüber |
+| Pilze | schießen aus der Lache, schwellen an, zittern, werden blass und platzen mit Fetzen |
+| Schlammwelle | eine Wand aus Schlamm mit Kamm und Gischt |
+| Kessel | ineinander gewachsene Wurzeln |
+| Pilze austreten (neu) | **Aufgabe Türme:** Pilze reifen nacheinander; sie muss auf jeden rechtzeitig treten, sonst platzt er über das ganze Feld |
+| Moorgrab (Vernichtungsangriff) | schwarzes Wasser von allen Seiten, große Wurzeln biegen sich über sie, der trockene Rest schrumpft |
+
+### E6d – Die Amme im Einzelnen
+Vorbild: Kabala (Käfig, der sich zuzieht). Normale Hiebe: **Beinhieb** (nah) und **Fadenschuss** (fern).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Fadenschnitt, Webstuhl, Kronennetz | echte Fäden: Sie hängen erst schlaff am Boden, heben und spannen sich, schneiden und zittern nach |
+| Doppelstich, Rückstich, Kronensprung | ein Netz kriecht über den Boden und schlägt über ihr zusammen |
+| Pendelkokon, Schleiersaum | der Kokon schwingt an seinem Faden, der Schleier zieht Bahnen aus Fäden; der gehobene Saum ist die Lücke |
+| Fadenkäfig (neu) | **Aufgabe Ausgang:** Fäden stehen im Ring auf und neigen sich zusammen, eine Seite bleibt offen |
+| Fessel (neu) | **Aufgabe Fessel:** Ein Kokon fällt neben sie und hält sie am Faden; läuft sie weit genug, reißt er |
+| Seidengrab (Vernichtungsangriff) | Fäden schießen von allen Seiten herein und spinnen einen großen Kokon um ihren Platz |
+
+### E6e – Die Glasheilige im Einzelnen
+Vorbilder: Doryani (Lichtstrahlen brennen Spuren) und Graf Geonor. Normale Hiebe: **Flügelhieb** (nah) und **Lichtlanze** (fern).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| alle Strahlen | erst liegt blasses Licht mit Staub auf dem Stein, dann schmilzt die Mitte der Bahn, spritzt und glüht nach |
+| Spiegel | zwei große Scheiben über ihr, in denen sich das Licht bricht |
+| Scherbenfall | farbige Scheiben (Rot, Gold, Rosa, Klar, Blau) stecken im Boden und zerspringen |
+| Sieh nicht hin (neu) | **Aufgabe Blick:** Ein Licht geht über ihr auf, ab Phase 3 auch über einer leeren Stelle; wer hinsieht, verbrennt |
+| Glasgericht (Vernichtungsangriff) | eine Kathedrale aus hängenden Scheiben schließt sich in drei Ringen um sie |
+
+### E6f – Der Grabastronom im Einzelnen
+Vorbilder: Graf Geonor und Zalmarath. Normale Hiebe: **Kettenhieb** (nah) und **Mondfaust** (fern).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Monde | Kugeln aus grauem Stein mit Kratern und glimmenden Rissen, sie rollen wirklich, werfen Schatten, reißen Krater und bleiben liegen |
+| Polachse, Finsternis | Sternlicht als Strahl, dunkle Flammen im Ring |
+| Hinter den Mond (neu) | **Aufgabe Deckung:** Drei Monde fallen und bleiben liegen, seine Sterne laufen zusammen; nur der Schatten hinter einem Mond schützt vor dem Licht |
+| Ewige Nacht (Vernichtungsangriff) | die Nacht schließt sich um sie, dann kommt der große Mond herunter |
+
+### E6g – Die Aschebraut im Einzelnen
+Vorbild: der König in den Nebeln. Normale Hiebe: **Schleppenhieb** (nah) und **Funkenschritt** (fern, vier Einschläge auf sie zu).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Schritte, Walzer, großer Tanz | die Schleppe zieht eine Glutlinie hinter ihr her und entzündet sich dort, wo sie wirklich getanzt hat; Glut bleibt in den Fußspuren |
+| Schleppen, Feuerring, Rosen, Kohlen | die Schleppe rollt wie Stoff über den Boden, der Ring wirbelt, Rosen fallen brennend |
+| Folge ihren Schritten (neu) | **Aufgabe Tanzschritte:** Kreise aus Licht zeigen ihre Schritte; danach brennt im Takt alles außer dem jeweiligen Schritt |
+| Aschenhochzeit (Vernichtungsangriff) | acht Flammenpaare tanzen im Ring um sie, der immer enger wird, Asche fällt wie Blütenblätter |
+
+### E6h – Die Maskenprozession im Einzelnen
+Vorbild: Viper (Runen, die nacheinander ausbrechen). Normale Hiebe: **Klagehieb** (nah) und **Runenstich** (fern, drei Runen auf sie zu).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Urteile und Siegel aus Gold | Runen werden Strich für Strich in den Boden gezogen, brechen als Lichtschacht aus und glühen nach |
+| Tränen, Klage, Trauerlied | rote Tränen fallen und stehen als niedriges Feuer, der Schrei läuft als Ring |
+| Merk dir die Runen (neu) | **Aufgabe Merken:** Das Muster aus beschriebenen Feldern leuchtet erst auf und verschwindet; später brechen dieselben Felder ohne neue Warnung aus. Zwei von sechs Feldern sind sicher |
+| Totenmesse (Vernichtungsangriff) | Zeichen aus Gold, so groß wie der Saal, werden Strich für Strich in den Boden gefurcht, das rote Trauerfeuer schließt sich um sie |
+
+### E6i – Der Chor im Einzelnen
+Vorbild: Mektul (steigendes Wasser, schwere Wellen). Aussehen und Stimmen (Abnahme 24.12.) sind unverändert. Normale Hiebe: **Kopfstoß** (nah) und **Wasserstrahl** (fern).
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Welle | eine rollende Wand aus dunklem Wasser mit Kamm und Gischt, die am Rand bricht |
+| Geysire, Gitter, Schachbrett | das Wasser wölbt sich, bricht als Säule durch die Platten und fällt zurück |
+| Kreuzatem, Reihe | jeder Kopf atmet sein Element als Körper: Eis, Blitz oder Nacht |
+| Großer Atem (neu) | **Aufgabe Rückstoß:** Alle Köpfe stoßen sie zum Rand; sie muss nah genug stehen, um nicht in den Randring zu geraten. Ab Phase 3 zieht der Chor sie danach ein, dann muss sie weit genug weg stehen. Sie gleitet jetzt, statt zu springen |
+| Ertrinkender Saal (Vernichtungsangriff) | das Wasser steigt von allen Seiten, Säulen brechen aus, der Saal läuft voll |
+
+### E6j – Die Minibosse im Einzelnen
+Vorbilder: Jamanra (Blitze, die am Boden entlangschlagen) und Kabala (Dornenkäfig). Alle drei haben zwei normale Hiebe: die **Faust** (nah) und den **Riss** (fern), jeweils aus ihrem Element.
+
+| Miniboss | Element | Aufgabe (neu) |
+|---|---|---|
+| Waldwächter | Gewitter zwischen Eisenpfählen | **Blitzableiter:** Drei Blitzketten schließen einen Pfahl ein, eine Seite bleibt offen; wer am Pfahl steht, dem tut der große Blitz nichts |
+| Runenwächter | Nacht und violette Runen | **Zwei Hälften:** Eine beschriebene Hälfte bricht aus, gleich danach die andere |
+| Dornenhüter | Dornen, die aus dem Boden wachsen | **Dornenkranz:** erst dicht an ihn heran, dann weg von ihm |
 
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 

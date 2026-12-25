@@ -27,7 +27,7 @@ func _init() -> void:
 
 func _task(sim, b: Dictionary) -> bool:
 	var a := U.pdir(b["x"], b["y"], sim.hero.x, sim.hero.y)
-	var side := 90.0 if chance(b).randf() < 0.5 else -90.0
+	var side := 90.0 if chance(sim, b).randf() < 0.5 else -90.0
 	var called := "Zwei Haelften"
 	for i in 2:
 		var w: float = float(HALF["warn"]) + i * float(HALF["then"])

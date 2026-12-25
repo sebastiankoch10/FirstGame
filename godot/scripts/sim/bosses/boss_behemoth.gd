@@ -174,7 +174,7 @@ static func _swells(sim, b: Dictionary) -> bool:
 ## Pilze austreten: swollen mushrooms grow round her, each with its own time; the tautest bursts first. One she has
 ## trodden out is gone, one that bursts throws its poison over the whole field.
 func _tread(sim, b: Dictionary) -> bool:
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	var many := 3 if int(b["phase"]) >= 3 else 2
 	var t: Vector2 = b["target"]
 	var c := t

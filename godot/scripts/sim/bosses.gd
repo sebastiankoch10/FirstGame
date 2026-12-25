@@ -750,7 +750,7 @@ func _enrage_step(sim, b: Dictionary) -> void:
 	if not b["enraged"] and b["rage_t"] >= limit and (b["state"] == "recovery" or b["rage_t"] >= limit + 8.0):
 		b["enraged"] = true
 		b["cut"] = -1.0
-		sim.hazards.drop_owner(b["hid"])
+		let_go(sim, b)
 		state(b, "enrage", ENRAGE_CAST + 1.0)
 		b["cast"] = (b["def"] as BossDef).enrage_name
 		b["cast_key"] = "enrage"
@@ -833,13 +833,19 @@ func _arena_step(sim, b: Dictionary) -> void:
 
 # ---------------------------------------------------------------- the end of a fight
 
+## What it has put into the world ends: its blocks, its walls, the places it has shown her.
+func let_go(sim, b: Dictionary) -> void:
+	sim.hazards.drop_owner(b["hid"])
+	(b["walls"] as Array).clear()
+	(b["shown"] as Array).clear()
+
 ## Its death (boss_v2_die): its blocks end, chest and one orb of an element fall, the body plays its death.
 func _die(sim, b: Dictionary, i: int) -> void:
 	b["dying"] = true
 	b["death_t"] = 0.0
 	b["cage"] = null
 	b["cast"] = ""
-	sim.hazards.drop_owner(b["hid"])
+	let_go(sim, b)
 	var H: Horde = sim.horde
 	H.hp[i] = 0.0
 	sim.kills += 1
@@ -870,7 +876,7 @@ func _gone(sim, b: Dictionary) -> void:
 func remove_all(sim) -> void:
 	var H: Horde = sim.horde
 	for b in list.duplicate():
-		sim.hazards.drop_owner(b["hid"])
+		let_go(sim, b)
 		sim.shots.drop_own(b["hid"])
 		var i := H.index_of(b["hid"])
 		if i >= 0:
@@ -889,7 +895,7 @@ func restart(sim) -> void:
 		if i >= 0 and b["main"]:
 			H.hp[i] = H.max_hp[i]
 			H.hp_trail[i] = H.hp[i]
-		sim.hazards.drop_owner(b["hid"])
+		let_go(sim, b)
 		for k in ["idx", "cycle"]:
 			b[k] = 0
 		b["phase"] = 1

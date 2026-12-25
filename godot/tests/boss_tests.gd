@@ -44,6 +44,7 @@ func run_all(runner) -> void:
 	test_script()
 	test_phase()
 	test_enrage_and_restart()
+	test_nothing_stays()
 	test_death()
 	test_cage_and_lift()
 	test_schedule()
@@ -176,6 +177,24 @@ func test_enrage_and_restart() -> void:
 	H.hp[i] = H.max_hp[i] * 0.4
 	s.step({"confirm": true})
 	T.check("boss: a lost life starts the attempt over", T.near(H.hp[i], H.max_hp[i]) and b["phase"] == 1 and b["state"] == "intro" and not b["enraged"] and T.near(b["fight_t"], 0.0))
+
+## What stands in her way and what she was shown to remember ends with the attempt and with the boss.
+func test_nothing_stays() -> void:
+	for how in ["restart", "death"]:
+		var s := _sim()
+		var b := _boss(s)
+		T.run(s, 60)
+		var at := Vector2(s.hero.x, s.hero.y - Hazards.FEET)
+		BossWalls.raise(b, BossWalls.round_about(at, 90.0), float(b["clock"]), 0.0, float(b["clock"]) + 30.0)
+		BossDef.show(b, 0.0, 5.0, {"x": s.hero.x, "y": s.hero.y, "r": 60.0})
+		s.step({})
+		T.check("boss: a wall and a shown place are there before the %s" % how, b["walls"].size() == 1 and b["shown"].size() == 1)
+		if how == "restart":
+			s.bosses.restart(s)
+		else:
+			s.horde.hp[s.horde.index_of(b["hid"])] = 0.0
+		s.step({})
+		T.check("boss: no wall and no shown place stays after the %s" % how, b["walls"].is_empty() and b["shown"].is_empty())
 
 func test_death() -> void:
 	var s := _sim()

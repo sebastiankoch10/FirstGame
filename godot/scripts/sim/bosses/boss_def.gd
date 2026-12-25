@@ -97,10 +97,10 @@ static func task_now(sim, b: Dictionary, warning: float, active: float, say: Str
 	sim.emit({"t": "boss_cast", "hid": b["hid"], "key": "task", "x": b["x"], "y": b["y"], "warning": warning})
 	return true
 
-## Chance for a task that every run draws the same way: from the fight and how many tasks it had.
-static func chance(b: Dictionary) -> RandomNumberGenerator:
+## Chance for a task, drawn from the seed of the run: the same run draws it the same way (the fight, its tasks so far).
+static func chance(sim, b: Dictionary) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = int(b["hid"]) * 6101 + int(b.get("task_n", 0)) * 257 + int(b["phase"])
+	rng.seed = int(sim.run_seed) * 15485863 + int(b["hid"]) * 6101 + int(b.get("task_n", 0)) * 257 + int(b["phase"])
 	return rng
 
 ## Shows a place for a moment without a blow (a task that has to be remembered): BossCraft lets it glow from `wait`

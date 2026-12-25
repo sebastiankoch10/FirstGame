@@ -1,6 +1,6 @@
 ---
 tags: [begriffe, glossar, nachschlagen]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Begriffe
 
@@ -64,6 +64,11 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Godot-Fassung|Telegraphs & Gefahrenflächen]]
 - **Trefferkreis:** der Kreis unter den Füßen der Heldin, so breit wie ihr Körper. Nur er kann getroffen werden, von Flächen und von Geschossen; ihr Schatten ist genau so groß. Früher: Trefferkern in der Körpermitte. → [[Kampf & Begegnungen]] 2
 - **Angriff der Horde:** der eigene Angriff jeder Gegnerart (Sprunghieb, Wurfmesser, Bodenriss, Sandklinge …), ersetzt den Kugelhagel. → [[Kampf & Begegnungen]] 7
+- **Normaler Hieb** (eines Bosses): ein schneller Angriff ohne Namensleiste zwischen den großen Angriffen. → [[Boss-Design]] E6
+- **Großer Angriff:** ein Angriff eines Bosses mit Namensleiste.
+- **Aufgabe** (eines Bosses): ein großer Angriff, bei dem man etwas Bestimmtes tun muss, zum Beispiel wegsehen, hinter den Mond laufen oder Pilze austreten. → [[Boss-Design]] E6
+- **Vernichtungsangriff:** der letzte Angriff eines Bosses, wenn seine Kampfzeit abgelaufen ist.
+- **Spur** (eines Bossangriffs): was nach dem Treffer am Boden bleibt, etwa Ruß, Reif oder Krater. Sie schadet nicht und hat keinen leuchtenden Rand.
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Godot-Fassung|Spielgefühl]]
 
 ## Fähigkeiten und Elemente

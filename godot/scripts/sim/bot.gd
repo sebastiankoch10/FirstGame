@@ -72,7 +72,7 @@ func _goal(sim: Sim) -> Vector2:
 	return U.m_to_u(p[0], p[1])
 
 ## The place a boss makes her stand on next (Hazards.tower), the shadow from a glare, away from a gaze; INF: none.
-func _task(sim: Sim) -> Vector2:
+func task_goal(sim: Sim) -> Vector2:
 	var next := {}
 	for z in sim.hazards.list:
 		var left := float(z["warning"]) - float(z["age"])
@@ -196,7 +196,7 @@ func input(sim: Sim) -> Dictionary:
 			dive_in -= 1
 			if dive_in < 0:
 				out["jump"] = true
-	var task := _task(sim)
+	var task := task_goal(sim)
 	if task != Vector2.INF:
 		out["mx"] = task.x - hero.x
 		out["my"] = task.y - hero.y

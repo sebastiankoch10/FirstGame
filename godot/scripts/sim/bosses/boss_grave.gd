@@ -54,7 +54,7 @@ func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
 func task(sim, b: Dictionary, C: Dictionary, _key: String) -> float:
 	var t := Vector2(C["tx"], C["ty"])
 	var o := Vector2(C["ox"], C["oy"])
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	var a := rng.randf() * 360.0
 	var covers: Array = []
 	for i in int(SHADE["moons"]):

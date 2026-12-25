@@ -253,7 +253,7 @@ func tick(sim, b: Dictionary) -> void:
 
 ## What it made ends: its blocks and its shots in flight (boss_cleanup).
 func _drop(sim, b: Dictionary) -> void:
-	sim.hazards.drop_owner(b["hid"])
+	sim.bosses.let_go(sim, b)
 	sim.shots.drop_own(b["hid"])
 	var M: Dictionary = b["mini"]
 	M["wave_left"] = 0

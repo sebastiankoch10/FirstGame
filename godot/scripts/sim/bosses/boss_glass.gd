@@ -54,7 +54,7 @@ func task(sim, b: Dictionary, C: Dictionary, _key: String) -> float:
 	var t := Vector2(C["tx"], C["ty"])
 	var o := Vector2(C["ox"], C["oy"])
 	var w: float = C["warn"]
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	var small: float = dmg(b, BASIS["volley"])
 	for i in 3:
 		var a := rng.randf() * 360.0

@@ -728,7 +728,7 @@ func _clear(sim, b: Dictionary) -> void:
 	for i in range(fx.size() - 1, -1, -1):
 		if float(fx[i]["ti"]) > float(H["clock"]):
 			fx.remove_at(i)
-	sim.hazards.drop_owner(b["hid"])
+	sim.bosses.let_go(sim, b)
 
 func _attack_step(sim, b: Dictionary) -> void:
 	var H: Dictionary = b["hyd"]

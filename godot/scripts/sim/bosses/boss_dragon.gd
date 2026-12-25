@@ -423,7 +423,7 @@ func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
 ## Gemerkte Glut: near it or far from it, `many` times, never three of a kind in a row. First each is only shown, then
 ## they burn in the same order. In a cauldron near and far are the middle and the rim of the cauldron.
 func _recall(sim, b: Dictionary, many: int) -> bool:
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	var c := Vector2(b["x"], float(b["y"]) - Hazards.FEET)
 	var near: float = RECALL["near"]
 	if b["cage"] != null:

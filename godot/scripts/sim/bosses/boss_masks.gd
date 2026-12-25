@@ -54,7 +54,7 @@ func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
 ## Merk dir die Runen: four of six fields round her place light up and go out again; some time later they break out. From
 ## the third phase on two patterns are shown, and they break out in the same order.
 func task(sim, b: Dictionary, C: Dictionary, _key: String) -> float:
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	var many := 2 if int(b["phase"]) >= 3 else 1
 	var t := Vector2(C["tx"], C["ty"])
 	var parts: int = RUNES["parts"]

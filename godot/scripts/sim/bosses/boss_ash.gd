@@ -57,7 +57,7 @@ func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
 ## Folge ihren Schritten: she dances four steps ahead (five from the third phase on): each glows for a moment. Then the
 ## whole field burns, beat by beat, but for the place of the step whose turn it is.
 func task(sim, b: Dictionary, C: Dictionary, _key: String) -> float:
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	var many := 5 if int(b["phase"]) >= 3 else 4
 	var q := Vector2(C["tx"], C["ty"])
 	var way := rng.randf() * 360.0

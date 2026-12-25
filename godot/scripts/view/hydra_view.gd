@@ -30,7 +30,6 @@ const BREATH := 0.03
 ## The light in their eyes: the colour of the element, full enough to be told apart on the white of the painted eye.
 const EYES := {1: Color(0.08, 0.58, 1.0), 2: Color(1.0, 0.66, 0.04), 6: Color(0.68, 0.12, 1.0)}
 const SPRAY := Color(0.667, 0.816, 0.847)
-const PALE := Color(0.588, 0.769, 0.808)
 const STONE := Color(0.44, 0.41, 0.38)
 const NO_CUT := 9999.0
 
@@ -175,9 +174,6 @@ func _stroke(a: Vector3, z: Vector3, width: float, jag: float, col: Color, seed:
 
 func _param(f: FigureBatch, key: String, v) -> void:
 	((f.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(key, v)
-
-static func _col(a: Array) -> Color:
-	return Color(a[0], a[1], a[2])
 
 func begin() -> void:
 	_seen = false

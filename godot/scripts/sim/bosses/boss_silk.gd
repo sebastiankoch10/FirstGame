@@ -65,7 +65,7 @@ func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
 func task(sim, b: Dictionary, C: Dictionary, key: String) -> float:
 	var t := Vector2(C["tx"], C["ty"])
 	var w: float = C["warn"]
-	var rng := chance(b)
+	var rng := chance(sim, b)
 	if key == "cage":
 		# threads stand up round her and draw together; one side stays open. Where they meet, they cut
 		var out := rng.randf() * 360.0

@@ -150,7 +150,7 @@ func _aims(sim, b: Dictionary, C: Dictionary, n: int, m: Array) -> void:
 	C["name"] = m[0]
 	if int(C["phase"]) != int(b["phase"]):
 		C["phase"] = b["phase"]
-		sim.hazards.drop_owner(b["hid"])
+		sim.bosses.let_go(sim, b)
 		C["flights"] = []
 
 ## A plain strike or a task of the orders.
@@ -239,7 +239,7 @@ func tick(sim, b: Dictionary) -> void:
 	if b["state"] == "transition":
 		if int(C["phase"]) != int(b["phase"]):
 			C["phase"] = b["phase"]
-			sim.hazards.drop_owner(b["hid"])
+			sim.bosses.let_go(sim, b)
 			C["flights"] = []
 			C["run"] = false
 			C["hop"] = 0.0
