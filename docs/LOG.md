@@ -14,6 +14,11 @@ Drei Terrassen mit Treppen hinauf zum Boss, Stützmauern mit Fries und Vogelspei
 Tests: Godot-Logik zusammen mit den beiden nächsten Welten (Eintrag darüber); `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
 Dateien: `map_temple.gd`, `map_gen.gd`, `map_relief.gd` (`godot/scripts/sim/`), `rain_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `temple_water.gdshader`, `rain.gdshader`, `FirstGame_ArtPack/world3d/tempel/`, `relief_tests.gd`
 
+### 25.12.2026 · Claude · Horde: am Anfang halb so viele Gegner
+Nutzer: zu viele Monster, vor allem am Anfang; per Klick: Start 36 statt 72, bis Minute 30 auf 260. Nur die Grundmenge (`COUNTS`) geändert, Zahlen und Messung in [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
+Tests: Godot-Logik 2088 PASS, 0 FAIL (saubere Kopie des letzten Commits mit dieser Änderung, weil ein anderer Chat offene Änderungen am Wald im Ordner hatte); `vault_check.py` PASS; Lasttest und `visual-qa` NOT RUN (nur die Menge geändert).
+Dateien: `godot/scripts/sim/population.gd`, `godot/tests/run_tests.gd`, `docs/Design/Kampf & Begegnungen.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
+
 ### 25.12.2026 · Claude · Goldener Stadtwächter fertig und im Spiel
 Dritte Wüstenfigur, Bewegungen per Klick bestätigt, Gold auf Wunsch dunkler; Elite-Wache der goldenen Stadt statt der Schreinwächterin, Zahlen unverändert. Angriff aus dem Standbild gedreht ([[Bild-KI]]). Offenes: [[Bugs & Ideen]].
 Tests: `run.py import` PASS, Godot-Logik 2075 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe zur Heldin, Kontrast, Freistellen, Ausholen und Schlag PASS, Schulter schräg vorn und seitlich FAIL (Lücke), behoben und von Claude an den Bildern nachgeprüft; die Beinfarbe von hinten FAIL (leicht, offen); die behobene Schulter im Spiel und Laufen der übrigen Richtungen im Spiel NOT RUN; Lasttest NOT RUN.
@@ -139,11 +144,3 @@ Godot-Tests 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` ohn
 ### 24.12.2026 · Claude · Drache schaut beim Geteilten Atem nach vorn (Godot)
 Von mehreren Feuerkegeln zugleich folgt sein Kopf dem, zu dem er schaut, statt dem ersten in der Liste (Bildfehler vom 23.12., aufgefallen beim Film aller Attacken; Schaden und Zeiten unverändert). Geändert: `boss_dragon.gd` (`breath`), `dragon_tests.gd`.
 Film aller 17 Attacken, jede zweimal: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_drache_attacken.mp4` (Zusatzangriffe und Skelette dafür ausgeblendet). Godot-Logik 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; GameMaker-Suiten und Lasttest NOT RUN.
-
-### 24.12.2026 · Claude · Auswahltafeln, erste Wahl des Nutzers, neue Richtung für die Levelorte
-Tafeln für alle offenen Figuren, neue Gegner und Level 5 bis 9 gemalt (Commit aab69252d); der Nutzer hat gewählt ([[Visuelles Leitbild & Animation]] 4.7), die Originale liegen in `auswahl_2026-12/gewaehlt/`. Danach hat er die Orte der Level 5 bis 9 verworfen: erst spektakuläre Orte, dann die Geschichte ([[Roadmap & Vertical Slice]] „Levelorte“). Sechs Ideen für ein Wüstenlevel gemalt (`ort_wueste_A` bis `F.jpg`), die Wahl fehlt. Geändert: `tests/tools/bildki/vorschlaege.py` (`orte`, `ortstafeln`, zweite Runde), Designdokumente.
-`docs`, `static`, `effects` PASS; Spiel unverändert, Godot-Tests dafür NOT RUN.
-
-### 23.12.2026 · Claude · Drache Aschenflügel neu gemalt, acht Richtungen (Godot)
-Entwurf B (grün mit Aschenflügeln, Nutzer „B, leg los“): fünf Ansichten mal acht Haltungen mit der [[Bild-KI]] gemalt, 14 Punkte je Bild; Bewegung, Glut und Feuerstart am Maul entstehen im Spiel. Schaden, Zeiten und Größen unverändert. Geändert: `dragon_figure.gd`, `figure_morph*` (neu), `boss_view.gd`, `boss_dragon.gd`, `bosses.gd`, `main.gd` (`boss_from`, `boss_dist`), `dragon_tests.gd`, `tests/tools/bildki/drache.py` (neu), `FirstGame_ArtPack/bosses/drache_2026-12/`.
-Godot-Tests 1942 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` mit zwei FAIL (Kopf folgte dem Strahl nicht, Doppelbild beim Tod), beide behoben und selbst an neuen Aufnahmen geprüft; Lasttest und GameMaker-Suiten NOT RUN. Aussehen am 24.12. vom Nutzer nach dem Video bestätigt.

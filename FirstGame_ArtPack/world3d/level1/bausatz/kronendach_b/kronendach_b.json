@@ -1,12 +1,12 @@
 {
   "name": "kronendach_b",
   "masse_m": [
-    11.4297,
+    10.9687,
     9.2885,
-    3.6702
+    3.4147
   ],
-  "tiefster_punkt_m": -2.2779,
-  "dreiecke": 314,
+  "tiefster_punkt_m": -2.0225,
+  "dreiecke": 296,
   "texturen": [
     "materialien/rinde/rinde_farbe.png",
     "materialien/urbaum_blatt/urbaum_blatt_farbe.png"

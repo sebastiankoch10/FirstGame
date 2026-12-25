@@ -223,7 +223,7 @@ def canopy():
     for name, leaf, seed in (('kronendach_a', OAK, 31), ('kronendach_b', OLD, 32), ('kronendach_c', MAPLE, 33)):
         kit.start_part()
         rng = Random(seed)
-        kit.tube('Dachast', [(-4.2, .3, -.3), (-2.2, 0, .2), (.8, -.3, .3), (4.2, .5, -.2)], [.12, .26, .2, .06], BARK, n=8)
+        kit.tube('Dachast', [(-5, .4, -.6), (-2.2, 0, .2), (.8, -.3, .3), (4.2, .5, -.2)], [.42, .3, .2, .06], BARK, n=8)
         kit.tube('Dachast', [(-1.6, 0, .2), (.2, 1.6, .5), (1.5, 3.1, .2)], [.2, .13, .04], BARK, n=6)
         kit.tube('Dachast', [(-.4, -.2, .2), (1.0, -1.9, .5), (1.6, -3.0, .1)], [.18, .11, .04], BARK, n=6)
         for i in range(46):
@@ -235,9 +235,6 @@ def canopy():
             ux, uy = math.cos(t) * s * .5, math.sin(t) * s * .5
             vx, vy = -math.sin(t) * s * .5, math.cos(t) * s * .5
             card('Laub', [(x - ux - vx, y - uy - vy, z - tilt * s * .5), (x + ux - vx, y + uy - vy, z - tilt * s * .3), (x + ux + vx, y + uy + vy, z + tilt * s * .5), (x - ux + vx, y - uy + vy, z + tilt * s * .3)], leaf)
-        for i in range(9):                                  # leaves hide the end of the bough
-            x, y, s, u = -4.0 + rng.uniform(-.8, 1.0), .3 + rng.uniform(-.8, .8), rng.uniform(1.1, 1.6), rng.uniform(0, math.tau)
-            card('Laub', [(x + s * .7 * math.cos(u + k * math.pi / 2), y + s * .7 * math.sin(u + k * math.pi / 2), rng.uniform(-.1, .45)) for k in range(4)], leaf)
         for i in range(4):
             x, y = rng.uniform(-1.5, 3), rng.uniform(-2.2, 2.2)
             kit.tube('Ranke', [(x, y, .2), (x + .1, y, -.9), (x, y + .1, -rng.uniform(1.4, 2.6))], [.03, .025, .01], BARK, n=4)
