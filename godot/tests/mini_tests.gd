@@ -23,6 +23,10 @@ func run_all(runner) -> void:
 	test_phase()
 	test_thorns()
 	test_cage()
+	test_strikes()
+	test_rod()
+	test_halves()
+	test_wreath()
 	test_walk()
 	test_far()
 	test_death()
@@ -83,9 +87,13 @@ func test_defs() -> void:
 	var S = load(Bosses.DEFS["sentinel"]).new()
 	var W = load(Bosses.DEFS["warden"]).new()
 	var K = load(Bosses.DEFS["thornkeeper"]).new()
-	T.check("mini: their rotations (boss_mini_rotation): the forest guardian one phase, the later two a second one",
-		S.rotation == [["lightning", "lob", "lightning"]] and W.rotation == [["fan", "charge", "lightning"], ["charge", "fan", "ring", "lightning"]]
-		and K.rotation == [["thorns", "fan", "cage"], ["cage", "thorns", "fan", "thorns"]] and S.auto_shot and not W.auto_shot and not K.auto_shot)
+	var great := func(d) -> Array:                       # without the plain blows (s) and the task (t)
+		return d.rotation.map(func(R: Array) -> Array: return R.filter(func(k: String) -> bool: return k.length() > 1))
+	var both := func(d) -> bool:
+		return d.rotation.all(func(R: Array) -> bool: return R.count("s") == 2 and R.count("t") == 1)
+	T.check("mini: their rotations (boss_mini_rotation): the forest guardian one phase, the later two a second one; in each two plain blows and one task",
+		great.call(S) == [["lightning", "lob", "lightning"]] and great.call(W) == [["fan", "charge", "lightning"], ["charge", "fan", "ring", "lightning"]]
+		and great.call(K) == [["thorns", "fan", "cage"], ["cage", "thorns", "fan", "thorns"]] and both.call(S) and both.call(W) and both.call(K) and S.auto_shot and not W.auto_shot and not K.auto_shot)
 	T.check("mini: they enter for 1.5 s, change phase in 1.4 s and attack at once after both", S.intro == 1.5 and S.settle == 0.0 and S.transition == 1.4)
 
 func test_life() -> void:
@@ -132,7 +140,7 @@ func test_first() -> void:
 		and T.near(L[0]["r"], 40.0) and T.near(L[0]["warning"], 1.15) and T.near(L[0]["active"], 0.12) and T.near(L[0]["dmg"], _dmg(5.0, 30.0))
 		and Vector2(L[0]["x"], L[0]["y"]).distance_to(_hero_at(s)) < 1.0, "%d %s" % [guard, b["cast_key"]])
 	var seen: Array = [b["cast_key"]]
-	for n in 2:
+	for n in 5:
 		guard = 0
 		while b["state"] == "windup" and guard < 400:
 			s.step({})
@@ -141,7 +149,7 @@ func test_first() -> void:
 			s.step({})
 			guard += 1
 		seen.append(b["cast_key"])
-	T.check("mini: the forest guardian plays lightning, throw, lightning", seen == ["lightning", "lob", "lightning"], str(seen))
+	T.check("mini: the forest guardian plays lightning, a blow, throw, a blow, lightning, his task", seen == ["lightning", "strike", "lob", "strike", "lightning", "task"], str(seen))
 
 ## Frost and shock brake the walk of a miniboss as in the template (boss_step) and run out.
 func test_brake() -> void:
@@ -328,6 +336,86 @@ func test_cage() -> void:
 		and T.near(mid["dmg"], _dmg(25.0, 52.0)) and T.near(b["warning"], 2.15))
 	_begin(s, b, "cage", 2)
 	T.check("mini: in the second phase its ring is warned 1.15 s", T.near(_of(s, b, "mini_thorns")[0]["warning"], 1.15))
+
+## Their plain blows: near her the fist, far a rift through the ground; no name, the damage of the throw.
+func test_strikes() -> void:
+	for key in ["sentinel", "warden", "thornkeeper"]:
+		var s := _sim()
+		var b := _mini(s, key)
+		var minute: float = b["scaling"]["minute"]
+		(b["def"] as BossDef).step_extra(s, b, {"a": "strike", "k": ""})
+		var far := _of(s, b, "mini_rift")
+		b["y"] = s.hero.y - 120.0
+		b["state"] = "recovery"
+		(b["def"] as BossDef).step_extra(s, b, {"a": "strike", "k": ""})
+		var near := _of(s, b, "mini_fist")
+		var want := _dmg(minute, (b["def"] as MINI).lob)
+		T.check("mini: %s strikes with a rift from afar and with the fist near her, aimed at her, without a name" % key, far.size() == 1 and near.size() == 1 and b["cast"] == ""
+			and T.near(far[0]["dmg"], want) and T.near(near[0]["dmg"], want) and Hazards.contains(near[0], s.hero.x, s.hero.y - Hazards.FEET)
+			and Hazards.contains(far[0], s.hero.x, s.hero.y - Hazards.FEET), "%d %d" % [far.size(), near.size()])
+
+## What a task did to her when she stood at p from `late` seconds before it falls on.
+func _tried(s: Sim, b: Dictionary, name: String, walk: Callable, seconds: float) -> int:
+	var n_hit := 0
+	for n in int(seconds * 60.0):
+		b["timer"] = 99.0 if b["state"] == "recovery" else b["timer"]
+		walk.call(n / 60.0)
+		s.hero.hp = s.hero.max_hp
+		s.take_events()
+		s.step({})
+		for e in s.take_events():
+			if e["t"] == "hero_hit" and s.last_hurt == name:
+				n_hit += 1
+	return n_hit
+
+func test_rod() -> void:
+	var got := {}
+	for holds: bool in [true, false]:
+		var s := _sim()
+		var b := _mini(s, "sentinel")
+		T.check("mini: Blitzableiter begins", (b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "rod"}) and b["cast"] == "Blitzableiter")
+		var rod: Dictionary = _of(s, b, "mini_rod")[0]
+		var chains := _of(s, b, "mini_chain")
+		var open := 0
+		for i in 4:                                      # one side of the square stays open
+			var q := Vector2(rod["x"], rod["y"]) + Vector2(U.ldx(104.0, float(chains[0]["angle"]) + i * 90.0), U.ldy(104.0, float(chains[0]["angle"]) + i * 90.0))
+			open += 1 if not chains.any(func(h): return Hazards.contains(h, q.x, q.y)) else 0
+		T.check("mini: three chains round the stake, one side open, over before the bolt falls", chains.size() == 3 and open == 1
+			and chains.all(func(h): return float(h["warning"]) + float(h["active"]) < float(rod["warning"])), "%d %d" % [chains.size(), open])
+		var at := Vector2(rod["x"], float(rod["y"]) + Hazards.FEET) if holds else Vector2(s.hero.x, s.hero.y)
+		got[holds] = _tried(s, b, "Blitzableiter", func(_t: float) -> void:
+			s.hero.x = at.x
+			s.hero.y = at.y, 4.0)
+	T.check("mini: at the stake the bolt spares her, elsewhere it finds her", got[true] == 0 and got[false] == 1, str(got))
+
+func test_halves() -> void:
+	var got := {}
+	for way in ["changes", "stays"]:
+		var s := _sim()
+		var b := _mini(s, "warden")
+		(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "halves"})
+		var L := _of(s, b, "mini_half")
+		var first: Dictionary = L[0]
+		T.check("mini: Zwei Haelften: one half, 1.25 s later the other", L.size() == 2 and T.near(float(L[1]["warning"]) - float(L[0]["warning"]), 1.25)
+			and T.near(absf(U.adiff(L[0]["angle"], L[1]["angle"])), 180.0) and b["cast"] == "Zwei Haelften")
+		var c := Vector2(b["x"], b["y"])
+		got[way] = _tried(s, b, "Zwei Haelften", func(t: float) -> void:
+			var side := float(first["angle"]) + (180.0 if t < float(first["warning"]) + 0.4 or way == "stays" else 0.0)
+			s.hero.x = c.x + U.ldx(120.0, side)
+			s.hero.y = c.y + U.ldy(120.0, side), 4.2)
+	T.check("mini: who changes over is spared, who stays is struck by the second half", got["changes"] == 0 and got["stays"] == 1, str(got))
+
+func test_wreath() -> void:
+	var got := {}
+	for way in ["dances", "far", "near"]:
+		var s := _sim()
+		var b := _mini(s, "thornkeeper")
+		(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "wreath"})
+		var c := Vector2(b["x"], b["y"])
+		got[way] = _tried(s, b, "Dornenkranz", func(t: float) -> void:
+			s.hero.x = c.x
+			s.hero.y = c.y + (100.0 if way == "near" or way == "dances" and t < 2.9 else 230.0), 4.6)
+	T.check("mini: Dornenkranz: first close to it, then away: who does both is spared", got["dances"] == 0 and got["far"] == 1 and got["near"] == 1, str(got))
 
 func test_walk() -> void:
 	var s := _sim()

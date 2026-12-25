@@ -24,6 +24,10 @@ const RING_SAFE := 36.0
 const RING_SPEED := 145.0
 const AUTO_EVERY := 1.6           # the forest guardian's own shot
 const AUTO_SPEED := 175.0
+## Its plain blows and its task (Boss-Design E6j; user 25.12.2026): near a blow of its fist, far a rift through the
+## ground; both do the damage of its throw, its task that of its strike.
+const FIST := {"reach": 130.0, "span": 100.0, "warn": 0.75}
+const RIFT := {"long": 470.0, "wide": 46.0, "warn": 0.85}
 const FAR := 850.0                # boss_navigation_config: left this far behind for 6 s it comes back near her
 const FAR_DELAY := 6.0
 const FAR_COOLDOWN := 12.0
@@ -38,6 +42,7 @@ var strike := 30.0
 var lob := 18.0
 var rotation: Array = []          # per phase the keys of its attacks, played in a circle
 var auto_shot := false            # the forest guardian also shoots at her every 1.6 s
+var matter := "night"             # what its blows are made of (BossMatter)
 
 func _init_mini() -> void:
 	main = false
@@ -72,19 +77,56 @@ func reset(sim, b: Dictionary) -> void:
 
 ## The next attack of its rotation (boss_step: the counter runs on through a change of phase).
 func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
+	if s["a"] == "strike":
+		return _strike(sim, b, s["k"])
+	if s["a"] == "task":
+		return _task(sim, b)
 	if s["a"] != "mini":
 		return false
 	var R: Array = rotation[clampi(int(b["phase"]), 1, rotation.size()) - 1]
 	var M: Dictionary = b["mini"]
 	var key: String = R[int(M["rot"]) % R.size()]
 	M["rot"] = int(M["rot"]) + 1
+	if key == "s":
+		return _strike(sim, b)
+	if key == "t":
+		return _task(sim, b)
 	begin(sim, b, key, -1)
 	return b["state"] == "windup"
 
 func rest(b: Dictionary) -> float:
+	if b["cast_key"] == "strike":
+		return 0.45
 	if b["cast_key"] == "charge":
 		return 1.25                   # winded after the rush: the longest window to strike it
 	return 1.0 if int(b["phase"]) == 1 else 0.8
+
+# ---------------------------------------------------------------- its blows and its task
+
+## A plain blow without a name over it: near her its fist, else a rift that runs through the ground to her.
+func _strike(sim, b: Dictionary, which: String = "") -> bool:
+	var hero: Hero = sim.hero
+	if hero.hp <= 0.0:
+		return false
+	var a := U.pdir(b["x"], b["y"], hero.x, hero.y)
+	var reach: float = radius + float(FIST["reach"])
+	var key := which
+	if key == "":
+		key = "fist" if U.pdist(b["x"], b["y"], hero.x, hero.y) < reach - 10.0 else "rift"
+	b["aim"] = a
+	var d := hurt(sim, b, lob)
+	var o := {"hit_once": true, "mat": matter}
+	if key == "fist":
+		sim.hazards.cone(b["hid"], "mini_fist", b["x"], float(b["y"]) - Hazards.FEET, reach, a, FIST["span"], FIST["warn"], 0.15, d, "Hieb", o)
+		return strike_now(sim, b, key, FIST["warn"], 0.15)
+	var x := float(b["x"]) + U.ldx(radius * 0.6, a)
+	var y := float(b["y"]) - Hazards.FEET + U.ldy(radius * 0.6, a)
+	sim.hazards.line(b["hid"], "mini_rift", x, y, x + U.ldx(RIFT["long"], a), y + U.ldy(RIFT["long"], a), RIFT["wide"], RIFT["warn"], 0.2, d, "Hieb", o)
+	return strike_now(sim, b, key, RIFT["warn"], 0.2)
+
+## Its own task: each door has another.
+func _task(_sim, _b: Dictionary) -> bool:
+	return false
 
 # ---------------------------------------------------------------- its attacks (boss_attack_begin)
 
