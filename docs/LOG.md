@@ -6,7 +6,7 @@ updated: 2026-12-25
 
 ### 25.12.2026 · Claude · Die Samurai läuft ruhig
 Nutzer: „Ich hasse es, dass die Samurai so dumm springt … Das muss irgendwie ruhiger sein“, Vergleich mit Path of Exile. Ursache: Der Kopf sprang zwischen zwei der acht Laufbilder um bis zu 26 Bildpunkte (jetzt höchstens 1), und sie stand fast immer auf demselben Bein. Jetzt bleibt der Oberkörper je Richtung ein vorhandenes Bild und gleitet, die Beine sind ein gerechneter Schritt in 24 Stufen, Haar und Umhang wehen leise, das Neigen ist halb so stark, beim Anhalten gleiten Kopf und Brust an ihren Platz ([[Visuelles Leitbild & Animation]] 4.7, [[Godot-Fassung]] `living_hero.gd`). Tempo und Steuerung unverändert.
-Tests: Godot-Logik 2242 PASS, 0 FAIL (in fünf Teilen gleichzeitig, der Skriptfehler-Punkt zählt je Teil), `vault_check.py` PASS; `visual-qa` fand Mängel an Mantelsaum, Umhangkante und Anhalten, behoben und von Claude an Einzelbildern nachgeprüft; `qa` nicht nötig (unter 150 Zeilen GDScript, keine Kerndatei); Lasttest NOT RUN. Filme `lauf_vergleich.mp4`, `lauf_hieb.mp4`, Urteil des Nutzers offen.
+Tests: Godot-Logik 2242 PASS, 0 FAIL (in fünf Teilen gleichzeitig, der Skriptfehler-Punkt zählt je Teil), `vault_check.py` PASS; `visual-qa` fand Mängel an Mantelsaum, Umhangkante und Anhalten, behoben und von Claude an Einzelbildern nachgeprüft; `qa` nicht nötig (unter 150 Zeilen GDScript, keine Kerndatei); Lasttest NOT RUN. Filme `lauf_vergleich.mp4`, `lauf_hieb.mp4`, vom Nutzer per Klick bestätigt („Passt so“).
 Dateien: neu `tests/tools/godot/samurai_run.py`; geändert `build_living.py`, `living_hero.gd`, `world_view.gd`, `figure_living.gdshaderinc`, `living_tests.gd`, Beinbilder der Samurai, Doku.
 
 ### 25.12.2026 · Claude · Probe: Die zweite Kugel färbt den Ladungshieb
