@@ -557,6 +557,8 @@ func _draw() -> void:
 			"choice":
 				if sim.progress.choice_source == "element":
 					_element_choice(a)
+				elif sim.progress.choice_source == "form":
+					_form_choice(a)
 				else:
 					_choice(a)
 			"life":
@@ -594,6 +596,48 @@ func _choice(a: float) -> void:
 		_card(r, cards[i], i == sel, i)
 	if draw_on:
 		_button(Rect2(W * 0.5 - 150, y0 + CARD_H + 16.0, 300, 42), "NEU WUERFELN  %d" % P.reroll_left, "reroll", false)
+
+## The window of a new package of her hits (Packs, minute 10 and 20): what is new in one line, then three large cards, one
+## per form, each with a moving picture of its Ladungshieb thrown with her own ability and its orbs. The form package 1
+## has is marked.
+const FORM_W := 470.0
+const FORM_H := 600.0
+func _form_choice(a: float) -> void:
+	var cards: Array = sim.progress.choice
+	var p: int = cards[0]["pack"]
+	var target: int = cards[0]["target"]
+	var hits := "%d BIS %d" % [p * 3 + 1, p * 3 + 3]
+	_title(100.0, "AUTO-HITS %s" % hits + ("" if p < 2 else " UND DAS FINALE"), Ui.GOLD_HI,
+		"Drei neue Auto-Hits mit einem eigenen Ladungshieb. Welche Form soll er haben?" if p < 2 else "Der dritte Ladungshieb ist das Finale: alle Faehigkeiten zugleich. Waehle dazu die Form von Paket 1 neu.")
+	var f: Form = sim.packs.spell(sim, target)
+	var icon: Texture2D = null if f == null else Ui.ability_icon(f.id)
+	var t2: Form = null if f == null else sim.packs.twin(f)
+	var el := -1 if f == null else f.el
+	var el2 := -1 if t2 == null else t2.el
+	var gap := 40.0
+	var n := cards.size()
+	var x0 := roundf(W * 0.5 - (n * FORM_W + (n - 1) * gap) * 0.5)
+	var y0 := 194.0 + (1.0 - a) * 30.0
+	var mouse := Ui.mouse(self)
+	for i in n:
+		var c: Dictionary = cards[i]
+		var r := Rect2(x0 + i * (FORM_W + gap), y0, FORM_W, FORM_H)
+		if r.has_point(mouse) and sel != i:
+			sel = i
+			audio.play("ui_hover", 0.4)
+		var on := i == sel
+		Ui.panel(self, r, Ui.CARD, Ui.GOLD if on else Ui.GOLD_LO, 1.0 if on else 0.0)
+		var cx := r.get_center().x
+		PackSigns.scene(self, Rect2(r.position + Vector2(20, 20), Vector2(FORM_W - 40.0, 340.0)), c["form"], time, icon, el, el2)
+		Ui.diamond(self, r.position.x + 62.0, r.position.y + 412.0, 34.0, PackSigns.DARK, Ui.GOLD_HI if on else Ui.GOLD)
+		PackSigns.mark(self, Vector2(r.position.x + 62.0, r.position.y + 412.0), 34.0 / 38.0, c["form"], Ui.GOLD_HI, [el, el2])
+		Ui.text(self, Ui.serif_b(), r.position.x + 114.0, r.position.y + 402.0, c["title"], 34, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.8)
+		Ui.text(self, Ui.cond_b(), r.position.x + 114.0, r.position.y + 432.0, "FORM FUER PAKET %d" % (target + 1) + ("  -  HAST DU SCHON" if c["held"] else ""), 16, Ui.ACCENT if c["held"] else Ui.MUTED, 0, 0.6)
+		draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, r.position.y + 478.0), c["text"], HORIZONTAL_ALIGNMENT_LEFT, FORM_W - 64.0, 19, 3, Ui.TEXT2)
+		_button(Rect2(r.position.x + 32, r.end.y - 62, FORM_W - 64, 42), "BEHALTEN" if c["held"] else "WAEHLEN", "card%d" % i, on)
+		buttons.append({"rect": r, "id": "card%d" % i})
+	if f != null:
+		Ui.text(self, Ui.sans(), W * 0.5, y0 + FORM_H + 18.0, "Paket %d wirft im Ladungshieb: %s%s" % [target + 1, f.title(), "" if t2 == null else " im Wechsel mit " + t2.title()], 18, Ui.TEXT2, 1, 0.8)
 
 ## The choice of an element orb from an event of the map (echoice_draw, concept C of K75): three dark cards, the
 ## chosen one lifted with an amber edge, the glow of its element behind its stone, its name, a band in its colour and
@@ -721,15 +765,12 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		line += "  -  GROSSER SPRUNG"
 	var gold: bool = c["new"] or vp or c.get("variants", false)
 	Ui.text(self, Ui.cond_b(), cx, y + 310, line, 16, Ui.GOLD_HI if gold else Ui.MUTED, 1, 0.6)
-	# above the button: the change a choice replaces, the hint of a fusion, what a new ability reacts with
+	# above the button: the change a choice replaces, the hint of a fusion
 	var foot: Array = []
 	if vp:
 		foot = [["Statt: " + c["other"], Ui.MUTED]]
 	elif c.has("hint"):
 		foot = [[c["hint"], Ui.GOLD]]
-	elif c.has("mates"):
-		for m in (c["mates"] as Array).slice(0, 2):
-			foot.append(["Reagiert mit %s: %s" % [m["with"], m["name"]], Ui.GOLD])
 	elif c.get("variants", false):
 		foot = [["Danach waehlst du eine von zwei Aenderungen.", Ui.GOLD]]
 	var fit := card_fit(c, foot.size())
@@ -1097,8 +1138,8 @@ func _preview(q: Rect2, k: int, el: int) -> void:
 			# the ability (her weapon) stays what it is: its picture and the orb that joins it
 			pix.items.append([Ui.tex("eqi_weapon_%s_0" % ("mage" if sim.arcane.enabled else "samurai")) if weapon else Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
 			Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, "+", 22, Ui.GOLD_HI, 1, 0.6)
-			if pv.get("mix", false):
-				pix.items.append([Ui.ability_icon(Abilities.fassung(f.id, el)), Rect2(cx + 82, cy + 14, 44, 44)])     # prototype (Packs): the version it mixes in
+			if sock == 1 and not pv["same"]:
+				pix.items.append([Ui.ability_icon(Abilities.fassung(f.id, el)), Rect2(cx + 82, cy + 14, 44, 44)])     # the version its Ladungshieb mixes in
 			else:
 				var R: Array = AbilityData.ramp(el)
 				draw_circle(Vector2(cx + 104, cy + 36), 19.0, Ui.VOID)

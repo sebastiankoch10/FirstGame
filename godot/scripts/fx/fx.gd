@@ -985,7 +985,7 @@ func _wspark(el: int) -> String:
 ## mage_*: bolt, sickle (bolt and light), glyph (nova), star (light), the blast of a star (nova and dark hit).
 func _arcane(e: Dictionary) -> void:
 	var k: int = e.get("k", 1)
-	var S: Dictionary = abilities.look(int(e.get("el", sim.hit_element(k))))   # the element of the stage of that spell
+	var S: Dictionary = abilities.look(int(e.get("el", -1)))   # the element of the package of that spell
 	var core: Color = S["core"]
 	var light: Color = S["light"]
 	match e["t"]:

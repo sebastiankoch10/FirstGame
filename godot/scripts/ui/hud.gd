@@ -1,7 +1,7 @@
 class_name Hud
 extends Control
 ## The HUD of a run after concept B of K75 (docs/Systeme/UI, HUD & Menues.md): the stone plate with the abilities, the
-## line of experience with the level, the hits of the combo with the charges, the life globe with the lives, the time
+## line of experience with the level, over it the three packages of her hits (PackSigns), the life globe with the lives, the time
 ## and the messages; right of the plate the element globe with the seven containers on an arc around it (concept "B
 ## Bogen" of K57, hud_orbs_draw). Reads the game logic, never changes it.
 
@@ -11,7 +11,7 @@ const SIZE := 72.0
 const ICON := 64.0
 const PITCH := 84.0
 ## The bar (user 25.12.2026): the three active abilities below, the three passive ones smaller above them, beside both
-## her hits (the weapon; in the prototype of the test room the form of the package).
+## her weapon with the orb in its socket.
 const PLATE_X := 770.0
 const PLATE_Y := 877.0
 const PLATE_W := 380.0
@@ -23,8 +23,8 @@ const SMALL := 56.0                # a passive place
 const PASSIVE_X := 818.0
 const PASSIVE_Y := 910.0
 const PASSIVE_PITCH := 72.0
-const HITS := Vector2(1097.0, 972.0)   # middle of the place of her hits
-const STORY_Y := 778.0             # the sentences of the story, above her lives and the arc of the containers
+const HITS := Vector2(1097.0, 972.0)   # middle of the place of her weapon
+const STORY_Y := 718.0             # the sentences of the story, above the packages of her hits
 const GLOBE_X := 684.0
 const GLOBE_Y := 968.0
 const GLOBE_R := 78.0
@@ -48,7 +48,10 @@ var sim: Sim
 var toasts: Array = []            # {text, t, col}
 var time := 0.0
 var level_pop := 0.0
-var charge_pop := 0.0
+var orb_menu := false             # the menu of the orbs lies over the signs of the packages: they wait behind it
+var charge_pop := 0.0             # a hit gave its charge: the sign of her package swells
+var pack_pop: Array[float] = [0.0, 0.0, 0.0]        # a new package or a new form: its sign swells longer
+var react_pop := {}               # pair key -> seconds its name still lights up at the places that react
 var hint := ""
 var _hint_src := ""
 var _hint_lines: Array[String] = []
@@ -80,7 +83,9 @@ func _build() -> void:
 	_part(_banner, _banner_state)
 	# a window is open: its lines stand where messages and combo are
 	_part(_messages, _messages_state)
-	_part(_combo, _combo_state)
+	for p in Packs.COUNT:
+		_part(_pack.bind(p), _pack_state.bind(p))
+	_part(_charges, _charges_state)
 	_part(_story, func(): return HudPart.NONE if sim.paused() or sim.story.line.is_empty() else [sim.story.line["text"], sim.story.line["a"], sim.story.line["final"]])
 	_part(_plate)
 	for k in 6:                       # three active places below, three passive ones above them
@@ -89,7 +94,9 @@ func _build() -> void:
 		_part(_slot.bind(r, k), _slot_state.bind(k))
 		_part(_clock.bind(r, k), _clock_state.bind(k))
 		_part(_badge.bind(r, k), _badge_state.bind(k))
-	_part(_hits, func(): return [sim.hero.klass, sim.elements.weapon_el] if sim.heavy.packs == null else HudPart.NONE)   # the prototype shows the form of the package there (PacksStrip)
+		if k < 3:
+			_part(_reaction.bind(r, k), _reaction_state.bind(k))
+	_part(_hits, func(): return [sim.hero.klass, sim.elements.weapon_el])
 	_part(_level, func(): return [sim.progress.xp, sim.progress.xp_needed, sim.progress.level, level_pop])
 	_part(_globe_back, func(): return [_globe_red()])
 	_part(_globe_life, _live.bind(func(): return true))      # its surface always moves
@@ -131,7 +138,16 @@ func handle(e: Dictionary) -> void:
 		"level_up":
 			level_pop = 0.6
 		"charge":
-			charge_pop = 0.35
+			charge_pop = POP
+		"pack_open":
+			var p := int(e["pack"])
+			pack_pop[p] = PACK_POP
+			toast("Auto-Hits %d bis %d sind da%s" % [p * 3 + 1, p * 3 + 3, "" if p < 2 else " - mit dem Finale"], Ui.GOLD_HI)
+			if p == 2:
+				pack_pop[0] = PACK_POP
+				toast("Paket 1: %s" % Packs.MUSTER_NAMES[e["muster"]], Ui.GOLD_HI)
+		"rx_ignite":
+			react_pop[Reactions.key(int(e["a"]), int(e["el"]))] = REACT_POP
 		"horde_event":
 			if int(e["n"]) > 0:
 				toast({"ring": "Sie kreisen dich ein", "wall": "Eine Front rueckt an", "pack": "Ein Rudel Spaeher", "swarm": "Der Schwarm kommt"}.get(e["kind"], ""), Ui.GOLD_HI)
@@ -176,10 +192,8 @@ func handle(e: Dictionary) -> void:
 			# K85: an orb in the second socket
 			if e["same"]:
 				toast("%s: zwei Kugeln %s, staerkere Treffer" % [e["title"], AbilityData.element_name(e["el2"])], Ui.element_col(e["el2"]))
-			elif String(e["mix"]) != "":
-				toast("%s + %s: der Ladungshieb mischt %s dazu" % [e["title"], AbilityData.element_name(e["el2"]), e["mix"]], Ui.element_col(e["el2"]))
 			else:
-				toast("%s + %s: zuendet %s selbst" % [e["title"], AbilityData.element_name(e["el2"]), e["react"]], Ui.element_col(e["el2"]))
+				toast("%s + %s: seine Treffer zuenden %s" % [e["title"], AbilityData.element_name(e["el2"]), e["react"]], Ui.element_col(e["el2"]))
 		"weapon_orb":
 			toast("Auto-Hit: %s im Sockel der Waffe" % AbilityData.element_name(e["el"]), Ui.element_col(e["el"]))
 		"pickup":
@@ -195,6 +209,12 @@ func _process(dt: float) -> void:
 	time += dt
 	level_pop = maxf(0.0, level_pop - dt)
 	charge_pop = maxf(0.0, charge_pop - dt)
+	for p in pack_pop.size():
+		pack_pop[p] = maxf(0.0, pack_pop[p] - dt)
+	for k in react_pop.keys():
+		react_pop[k] -= dt
+		if react_pop[k] <= 0.0:
+			react_pop.erase(k)
 	var i := toasts.size() - 1
 	while i >= 0:
 		toasts[i]["t"] += dt
@@ -430,6 +450,8 @@ func _boss_state() -> Array:
 	if b.is_empty():
 		_boss_hid = -1
 		return HudPart.NONE
+	if not sim.progress.choice.is_empty():
+		return HudPart.NONE               # the title of the window stands there
 	var H := sim.horde
 	var i := H.index_of(b["hid"])
 	if i < 0:
@@ -533,77 +555,47 @@ func _story(ci: CanvasItem) -> void:
 	Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, STORY_Y - size * 0.85, w, size * 1.7), Color(0.02, 0.015, 0.02, 0.5 * a), 0.3)
 	Ui.text(ci, Ui.book(), W * 0.5, STORY_Y, L["text"], size, Color(Chronicle.INK, a), 1, 0.85)
 
-func _combo_state() -> Variant:
-	if sim.paused() or (sim.heavy.packs != null and not sim.arcane.enabled):
-		return HudPart.NONE               # the prototype shows it on the bar (PacksStrip)
-	var hv = sim.arcane if sim.arcane.enabled else sim.heavy
-	if hv.counter_until > sim.time:
-		return null                       # its word blinks
-	return [hv.unlocked(), hv.seq, hv.seq_broken_at > 0.0 and sim.time - hv.seq_broken_at < 0.8, hv.has_charge(), hv.charge, charge_pop,
-		sim.arcane.enabled and sim.arcane.has_nine(), sim.arcane.flawless, sim.arcane.lost > 0.0]
+const POP := 0.35
+const PACK_POP := 2.5
+const REACT_POP := 0.4
 
-## The hits of the combo as slanted bars: done ones gold, the running one bright and lifted, red for a moment when
-## damage set the combo back. The charges sit in the gaps between the combos. The Arkanistin's spells show the same
-## way, without charges.
-func _combo(ci: CanvasItem) -> void:
-	var hv = sim.arcane if sim.arcane.enabled else sim.heavy
-	var n: int = hv.unlocked()
-	@warning_ignore("integer_division")
-	var groups := n / 3
-	var sw := 34.0
-	var gap := 6.0
-	var bg := 40.0 if n >= 6 else gap
-	var hh := 8.0
-	var yy := PLATE_Y - 48.0
-	var k: int = hv.seq
-	var flow := n >= 6 and k >= 4
-	var wide := n * sw + (n - 1) * gap + (groups - 1) * (bg - gap)
-	var bx := W * 0.5 - wide * 0.5
-	var broken: bool = hv.seq_broken_at > 0.0 and sim.time - hv.seq_broken_at < 0.8
-	for b in range(1, groups if hv.has_charge() else 1):
-		# the charge points in the gap after combo b: charges c0 + 1 .. c0 + cnt
-		var c0 := 0 if b == 1 else 2
-		var cnt := 2 if b == 1 else 1
-		var gx := bx + 3 * b * (sw + gap) + (b - 1) * (bg - gap) - gap + bg * 0.5
-		var ready: bool = hv.charge >= c0 + cnt
-		for j in cnt:
-			var on: bool = c0 + j < hv.charge
-			var name := "charge_2" if on and ready else ("charge_1" if on else "charge_0")
-			var pop := 1.0 + (0.5 * charge_pop / 0.35 if on and c0 + j == hv.charge - 1 else 0.0)
-			var t := Ui.tex(name)
-			var s := Vector2(12, 12) * pop
-			ci.draw_texture_rect(t, Rect2(Vector2(gx + (j - (cnt - 1) * 0.5) * 15.0, yy + hh * 0.5) - s * 0.5, s), false,
-				Color(1.0, 0.9, 0.6) if on else Color(1, 1, 1, 0.8))
-	for i in range(1, n + 1):
-		@warning_ignore("integer_division")
-		var x0 := bx + (i - 1) * (sw + gap) + ((i - 1) / 3) * (bg - gap)
-		var cur := i == k
-		var done := i < k
-		var lift := 2.0 if cur else 0.0
-		var hi := (Color("FFF1C4") if flow else Color.WHITE) if cur else Color("FFF1C4")
-		var lo := (Color("F6C95A") if flow else Color("F3E6C4")) if cur else Color("D6A955")
-		if i >= 7 and done:
-			lo = Color("E8B84A")
-		if broken:
-			hi = hi.lerp(Color("E64646"), 0.7)
-			lo = lo.lerp(Color("A01C1C"), 0.7)
-		if cur or done:
-			if cur:
-				ci.draw_rect(Rect2(x0 - 4, yy - lift - 5, sw + 12, hh + 10), Color(hi, 0.14))
-			var a := 0.85 if done else 1.0
-			Ui.slant(ci, x0, yy - lift, sw, hh, 0.445, Color(hi, a), Color(lo, a), Ui.VOID)
-		else:
-			Ui.slant(ci, x0, yy, sw, hh, 0.445, Color(0.07, 0.055, 0.07, 0.9), Color(0.07, 0.055, 0.07, 0.9), Color("7A2A2A") if broken else Color("6B5431"))
-	if sim.arcane.enabled and sim.arcane.has_nine():
-		# her flawless charges: three golden stones right of the bars, red for a moment when a hit clears them
+## Package p of her hits: another drawing when its state changes, in every picture only while it swells or glows.
+func _pack_state(p: int) -> Variant:
+	if sim.paused() or orb_menu:
+		return HudPart.NONE
+	var S := PackSigns.state(sim, p)
+	return null if S[4] or pack_pop[p] > 0.0 or (charge_pop > 0.0 and S[2]) else S
+
+func _pack(ci: CanvasItem, p: int) -> void:
+	var pop := maxf(charge_pop / POP if PackSigns.current(sim.packs) == p else 0.0, 0.5 + 0.5 * sin(time * 9.0) if pack_pop[p] > 0.0 else 0.0)
+	PackSigns.draw(ci, sim, p, pop, 0.5 + 0.5 * sin(time * 12.0))
+
+func _charges_state() -> Variant:
+	if sim.paused() or orb_menu:
+		return HudPart.NONE
+	if sim.heavy.counter_until > sim.time:
+		return null                       # its word blinks
+	var A := sim.arcane
+	return [A.charge, A.flawless, A.lost_n if A.lost > 0.0 else 0, Arcane.has_flawless(sim)] if A.enabled and Arcane.has_charge(sim) else HudPart.NONE
+
+## Under the packages at the right end: the charges of the Arkanistin's discharges (blue for the Arkane Welle, golden for
+## the Sternenstrahl, red for a moment when a hit clears them). The Samurai's counter as a word over the packages.
+func _charges(ci: CanvasItem) -> void:
+	if sim.heavy.counter_until > sim.time:
+		Ui.text(ci, Ui.hud_b(), W * 0.5, PackSigns.Y - 48.0, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
+	var A := sim.arcane
+	if not A.enabled or not Arcane.has_charge(sim):
+		return
+	var x := PackSigns.spot(2).x + 146.0
+	for row in 2 if Arcane.has_flawless(sim) else 1:
+		var y := PackSigns.Y - 13.0 + row * 26.0
+		var lost: int = A.lost_n if row == 1 and A.lost > 0.0 else 0
+		var lit: int = A.charge if row == 0 else A.flawless
+		Ui.fade_h(ci, Rect2(x - 14.0, y - 12.0, 150.0, 24.0), Color(0.02, 0.015, 0.025, 0.76), 0.15)
+		var bright := PackSigns.RED if lost > 0 else (Arcane.CHARGE_COL if row == 0 else Arcane.FLAWLESS_COL)
 		for j in 3:
-			var on: bool = j < sim.arcane.flawless
-			var c := Arcane.FLAWLESS_COL if on else Color(0.07, 0.055, 0.07, 0.9)
-			if sim.arcane.lost > 0.0:
-				c = c.lerp(Color("E64646"), 0.7)
-			Ui.diamond(ci, bx + wide + 22.0 + j * 18.0, yy + hh * 0.5, 6.0, c, Color("6B5431"))
-	if hv.counter_until > sim.time:
-		Ui.text(ci, Ui.hud_b(), W * 0.5, yy - 22, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
+			PackSigns.point(ci, Vector2(x + j * 19.0, y), 7.5, bright if j < lit else PackSigns.EMPTY, Color("8A6C40"), j >= lit and j < lost)
+		Ui.text(ci, Ui.cond_b(), x + 54.0, y, "WELLE" if row == 0 else "MAKELLOS", 16, Color(bright, 0.95), 0, 0.9)
 
 func _plate(ci: CanvasItem) -> void:
 	_stone(ci, PLATE)
@@ -647,7 +639,7 @@ func _stone(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_style_box(_plate_box, Rect2((r.position - Vector2(44.0, 30.0)) * 2.0, (r.size + Vector2(88.0, 86.0)) * 2.0))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-## Her hits: the weapon and the orb in its socket (K85).
+## Her weapon and the orb in its socket (K85).
 func _hits(ci: CanvasItem) -> void:
 	var r := Rect2(HITS - Vector2(SIZE, SIZE) * 0.5, Vector2(SIZE, SIZE))
 	ci.draw_texture_rect(Ui.tex("slot"), r.grow(4.0), false)
@@ -679,47 +671,45 @@ func _slot_state(k: int) -> Array:
 	var f := _placed(k)
 	return [-1] if f == null else [f.id, f.fused]
 
-## What runs on it. An active one shows its cooldown as a dark part that opens clockwise (with seconds from 1.5 s) and
-## a bright frame when it is ready; a shield shows how much it still takes (the part it lost is dark, it lights up when
-## it closes again).
+## What runs on it. An active one shows the wind-up of the hit that throws it: what is still to come is dark, heavy
+## abilities open slowly; the next one to be thrown has a bright frame. A shield shows how much it still takes (the part
+## it lost is dark, it lights up when it closes again).
 func _clock(ci: CanvasItem, r: Rect2, k: int) -> void:
 	var f := _placed(k)
 	var x := r.position.x
 	var y := r.position.y
 	var s := r.size.x                                     # its place, and the symbol in it
-	var q := s - (SIZE - ICON)
+	var q0 := s - (SIZE - ICON)
 	if f.active:
-		var left := f.cooldown
-		if left > 0.0:
-			var full := _full_cooldown(f)
-			Ui.pie(ci, x + s * 0.5, y + s * 0.5, q * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
-			if full >= 90.0 and left > 6.0:
-				Ui.text(ci, Ui.serif_b(), x + s * 0.5, y + s * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
-		elif _lit(f):
-			ci.draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
-			ci.draw_rect(Rect2(x + 1, y + 1, q + 6, q + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
+		var q := _wind(f)
+		if q < 1.0:
+			var h := q * (r.size.y - 8.0)
+			ci.draw_rect(Rect2(x + 4, y + 4, q0, r.size.y - 8.0 - h), Color(0.02, 0.015, 0.03, 0.66))
+			ci.draw_rect(Rect2(x + 4, y + s - 5.0 - h, q0, 2.0), Ui.GOLD_HI)
+		if sim.packs.shows(sim, f):
+			ci.draw_rect(Rect2(x + 3, y + 3, q0 + 2, q0 + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
+			ci.draw_rect(Rect2(x + 1, y + 1, q0 + 6, q0 + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
 	else:
 		var part := clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0)
 		if part < 1.0:
-			ci.draw_rect(Rect2(x + 4, y + 4, q, q * (1.0 - part)), Color(0.02, 0.015, 0.03, 0.74))
-			ci.draw_rect(Rect2(x + 4, y + 4 + q * (1.0 - part) - 1.0, q, 2.0), Color(Ui.element_col(f.el), 0.9))
+			ci.draw_rect(Rect2(x + 4, y + 4, q0, q0 * (1.0 - part)), Color(0.02, 0.015, 0.03, 0.74))
+			ci.draw_rect(Rect2(x + 4, y + 4 + q0 * (1.0 - part) - 1.0, q0, 2.0), Color(Ui.element_col(f.el), 0.9))
 		if f.flash > 0.0:
-			ci.draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
+			ci.draw_rect(Rect2(x + 3, y + 3, q0 + 2, q0 + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
 
-## A ready one has its bright frame; in the prototype (Packs) only what the next hit throws.
-func _lit(f: Form) -> bool:
-	return sim.heavy.packs == null or sim.heavy.packs.shows(sim, f)
-
-func _full_cooldown(f: Form) -> float:
-	var p: Form = sim.reactions.partner(f) if f.fused != 0 else null
-	return f.values(sim)["cooldown"] if p == null else sim.reactions.joint_cooldown(sim, f, p)
+## How far the hit that throws f is wound up, in steps of a picture row: 1 when none runs or it is out.
+func _wind(f: Form) -> float:
+	var now := sim.packs.now
+	if now.is_empty() or not (now["forms"] as Array).has(f):
+		return 1.0
+	return floorf(float(now.get("q", 0.0)) * 32.0) / 32.0
 
 func _clock_state(k: int) -> Array:
 	var f := _placed(k)
 	if f == null or not (f.active or f.key == "schild"):
 		return HudPart.NONE
 	if f.active:
-		return [f.cooldown, _full_cooldown(f)] if f.cooldown > 0.0 else [0.0, _lit(f)]
+		return [_wind(f), sim.packs.shows(sim, f)]
 	return [f.cur, f.cap, f.flash, f.el]
 
 ## Its rank in a diamond at the corner (of a fusion the rank of the fusion) and its sockets on the upper edge, the orbs
@@ -733,6 +723,23 @@ func _badge(ci: CanvasItem, r: Rect2, k: int) -> void:
 	Ui.text(ci, Ui.serif_b(), x + s - 4.0, y + s - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
 	for j in Abilities.sockets(f):
 		Ui.gem(ci, Vector2(x + 12.0 + j * 16.0, y + 3.0), f.el if j == 0 else f.el2, 6.0)
+
+## An ability with orbs of two elements: the name of its reaction on a band over its symbol; it lights up when it goes off.
+func _reaction_state(k: int) -> Variant:
+	var f := _placed(k)
+	if not Reactions.reacts(f):
+		return HudPart.NONE
+	return null if react_pop.has(Reactions.key(f.el, f.el2)) else [f.el, f.el2]
+
+func _reaction(ci: CanvasItem, r: Rect2, k: int) -> void:
+	var f := _placed(k)
+	var hot: float = float(react_pop.get(Reactions.key(f.el, f.el2), 0.0)) / REACT_POP
+	var band := Rect2(r.position + Vector2(4.0, 12.0), Vector2(ICON, 17.0))
+	ci.draw_rect(band, Color(0.03, 0.02, 0.04, 0.82).lerp(Color(Ui.gem_col(f.el2), 0.95), hot))
+	ci.draw_rect(Rect2(band.position + Vector2(0, 16.0), Vector2(ICON * 0.5, 1.5)), Ui.gem_col(f.el))
+	ci.draw_rect(Rect2(band.position + Vector2(ICON * 0.5, 16.0), Vector2(ICON * 0.5, 1.5)), Ui.gem_col(f.el2))
+	var t := String(Reactions.pair(f.el, f.el2)["name"])
+	Ui.text(ci, Ui.cond_b(), band.get_center().x, band.position.y + 8.0, t, Ui.fit_size(Ui.cond_b(), t, 16, ICON - 4.0, 11), Color.WHITE, 1, 0.9)
 
 func _badge_state(k: int) -> Array:
 	var f := _placed(k)

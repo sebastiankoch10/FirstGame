@@ -28,7 +28,7 @@ const WEIGHTS := [[100, 0, 0, 0], [86, 14, 0, 0], [72, 26, 2, 0], [58, 36, 6, 0]
 	[28, 46, 22, 4], [22, 44, 28, 6], [16, 42, 34, 8]]
 ## equipment_stat_info: key -> [label, base, per item level, decimals, percent, shown with a minus, fixed]
 const STATS := {
-	"cdr_pct": ["Abklingzeit der Faehigkeiten", 0.04, 0.001, 1, true, true, false],
+	"cdr_pct": ["Ausholzeit der Auto-Hits", 0.04, 0.001, 1, true, true, false],
 	"el0_pct": ["Schaden mit Feuer", 0.08, 0.002, 1, true, false, false],
 	"el1_pct": ["Schaden mit Eis", 0.08, 0.002, 1, true, false, false],
 	"el2_pct": ["Schaden mit Blitz", 0.08, 0.002, 1, true, false, false],
@@ -39,7 +39,7 @@ const STATS := {
 	"rx_pct": ["Reaktionsschaden", 0.10, 0.002, 1, true, false, false],
 	"area_pct": ["Wirkflaeche", 0.06, 0.002, 1, true, false, false],
 	"dur_pct": ["Dauer von Feldern", 0.08, 0.002, 1, true, false, false],
-	"fin_pct": ["Schaden des Abschlusses (Hit 3, 6, 9)", 0.10, 0.002, 1, true, false, false],
+	"fin_pct": ["Schaden von Ladungshieb und Finale", 0.10, 0.002, 1, true, false, false],
 	"heal_pct": ["Heilung der Faehigkeiten", 0.08, 0.002, 1, true, false, false],
 	"pj_geschoss": ["Geschoss der Form Geschoss", 1.0, 0.0, 0, false, false, true],
 	"pj_faecher": ["Geschoss der Form Faecher", 1.0, 0.0, 0, false, false, true],
@@ -62,7 +62,7 @@ const NAMES := {"weapon_mage": ["Eichenstab", "Kristallstab", "Sternenzepter", "
 	"feet": ["Lederstiefel", "Wanderstiefel", "Runenstiefel", "Schattentreter"], "ring": ["Kupferring", "Silberring", "Mondring", "Drachenring"],
 	"trinket": ["Knochenamulett", "Silberamulett", "Mondtalisman", "Phoenixamulett"]}
 const SUFFIX := {"cdr_pct": " der Weisheit", "rx_pct": " der Reaktion", "area_pct": " der Weite", "dur_pct": " der Dauer",
-	"fin_pct": " des Abschlusses", "heal_pct": " der Heilung", "el0_pct": " der Glut", "el1_pct": " des Frosts", "el2_pct": " des Sturms",
+	"fin_pct": " der Ladung", "heal_pct": " der Heilung", "el0_pct": " der Glut", "el1_pct": " des Frosts", "el2_pct": " des Sturms",
 	"el3_pct": " des Windes", "el4_pct": " der Erde", "el5_pct": " des Lichts", "el6_pct": " der Schatten"}
 const TALE_COL := Color8(214, 200, 168)
 const NOTE_BAD := Color8(232, 128, 112)
@@ -167,9 +167,9 @@ func stat(key: String) -> float:
 func form_extra(form_key: String) -> int:
 	return int(roundf(stat("pj_" + form_key)))
 
-## The finishing hit of the weapon (3, 6, 9) strikes harder (equipment_hit_bonus with rx_is_finisher).
-func finish_factor(hit: int) -> float:
-	return 1.0 + stat("fin_pct") if hit > 0 and hit % 3 == 0 else 1.0
+## The Ladungshieb and the finale strike harder (equipment_hit_bonus with rx_is_finisher).
+func finish_factor(last: bool) -> float:
+	return 1.0 + stat("fin_pct") if last else 1.0
 
 ## The rating of the automatic swap and of the arrow in the backpack (equipment_score).
 static func score(item) -> float:

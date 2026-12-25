@@ -77,10 +77,11 @@ const PRISM_FRINGE := [Color(1.3, 0.28, 0.4), Color(0.62, 0.4, 1.4)]
 const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Shots.FAM_STAR: ["grave_parts", 2, 0.5, 1.2, 240.0],
 	Shots.FAM_ROSE: ["ash_parts", 2, 0.8, 1.1, 200.0]}
 const ASH_DANCE := 14.0           # her eight painted pictures are danced through at 14 a second while she steps (court_paint_frame)
+const BEHIND := preload("res://shaders/figure_behind.gdshader")   # never over the heroine
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth and the
 ## witches are models with their own eight directions and hard pixels (tests/tools/godot/figures3d). A third value caps
-## the light on the figure, so it keeps its colours between the lamps of the temple.
-const FIGURE := {"behemoth": [true, 0.5, 0.65], "astralfire": [true, 0.5, 0.75], "astralice": [true, 0.5, 0.75]}
+## the light on the figure, so it keeps its colours between the lamps of the temple. A fourth: it flies in front of the heroine and gives way to her (BEHIND).
+const FIGURE := {"behemoth": [true, 0.5, 0.65], "astralfire": [true, 0.5, 0.75, true], "astralice": [true, 0.5, 0.75, true]}
 ## Painted figures with four poses and no transitions between them.
 const PLAIN_POSES: Array[String] = ["grave", "masks"]
 ## The element of a cauldron's wall (fire if not named).
@@ -327,6 +328,10 @@ func _figure(id: String) -> FigureBatch:
 			var mat := f.multimesh.mesh.surface_get_material(0) as ShaderMaterial
 			mat.set_shader_parameter("light_cap", float(cfg[2]))
 			mat.set_shader_parameter("self_light", 0.15)
+		if cfg.size() > 3:                                  # they fly in front of the heroine: she stays visible
+			var own := f.multimesh.mesh.surface_get_material(0) as ShaderMaterial
+			own.shader = BEHIND
+			own.set_shader_parameter("behind_hero", true)
 		add_child(f)
 		figures[id] = f
 	return figures[id]
@@ -627,7 +632,7 @@ func _twins(b: Dictionary) -> void:
 		var mo := _lunge(b, dir, true, float(b["facing"] if w == 0 else b["facing_ice"]))
 		var gh := world.ground_m(p.x, p.y) * U.UNITS_PER_M
 		var glow := 1.3 + 0.1 * sin(clock * 4.0 + (1.6 if w == 1 else 0.0))
-		fig.add(U.to3(p.x + mo.x, p.y, gh), _pose8(b, fig, flash, dir, true), false, flash, hover - mo.y, Color(glow, glow, glow, 0.0), maxf(dissolve, _over_her(p)), false)
+		fig.add(U.to3(p.x + mo.x, p.y, gh), _pose8(b, fig, flash, dir, true), false, flash, hover - mo.y, Color(glow, glow, glow, 0.0), dissolve, false)
 		blobs.flat(U.to3(p.x, p.y, gh + 1.0), 64.0 / U.UNITS_PER_M, 22.0 / U.UNITS_PER_M, 0.0, Color(1, 1, 1, 0.5))
 		if b["dying"]:
 			continue
@@ -646,12 +651,6 @@ func _twins(b: Dictionary) -> void:
 			var q := a.lerp(e, f)
 			var pq := U.fig3(q.x, q.y, lerpf(h0, h1, f)) + Vector3(0, world.ground_m(q.x, q.y), 0)
 			orbs.up(pq, 0.1, 0.1, Color(1.1, 0.8, 1.4, 0.35))
-
-## How far a witch thins out while she flies in front of the heroine: the heroine stays visible through her.
-func _over_her(p: Vector2) -> float:
-	var dx := absf(p.x - sim.hero.x)
-	var dy := p.y - sim.hero.y
-	return 0.5 * (1.0 - smoothstep(30.0, 65.0, dx)) * smoothstep(30.0, 65.0, dy) * (1.0 - smoothstep(150.0, 195.0, dy))
 
 ## A court boss (court_draw_actor with its painted poses, court_paint_frame): the pose of its state (0 at rest, 1 the
 ## first 58 % of a warning, 2 the rest of it and a change of phase, 3 the cast and its death), for 0.09 s after a change

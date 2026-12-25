@@ -438,7 +438,7 @@ func handle(e: Dictionary) -> bool:
 					else:
 						_after(n * float(e["gap"]) / 60.0, func(): _release_glint(Sn, rdir))
 		"ab_pack_gather":
-			# prototype (Packs): while she winds up the light of the ability she is about to throw gathers at the blade: it
+			# Packs: while she winds up the light of the ability she is about to throw gathers at the blade: it
 			# shines on her, the ground and whoever stands there, and grows; before a Ladungshieb rings close in on her
 			if on:
 				var gq: float = e["q"]

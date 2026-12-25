@@ -29,7 +29,7 @@ func rows(power: float, a: int, b: int) -> Array:
 	var vb := values_at(power, b)
 	if el == 2:
 		return [["Schaden", fmt(va["damage"]), fmt(vb["damage"])],
-			["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)],
+			time_row(va, vb),
 			["Ziele", str(int(va["chain_targets"])), str(int(vb["chain_targets"]))],
 			["Sprungweite", fmt(va["chain_range"]), fmt(vb["chain_range"])]]
 	var C := AbilityData.cfg("kette")
@@ -60,7 +60,7 @@ func rows(power: float, a: int, b: int) -> Array:
 		_:
 			out.append(["Schaden", fmt(Da), fmt(Db)])
 	out.append(["Gegner", str(ca), str(cb)])
-	out.append(["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)])
+	out.append(time_row(va, vb))
 	return out
 
 ## How many enemies a chain of an own Kette takes: its jumps plus the first (fm_cast "kette").

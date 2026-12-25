@@ -54,7 +54,7 @@ func rows(power: float, a: int, b: int) -> Array:
 		_:
 			out.append(["Schaden", fmt(Da), fmt(Db)])
 			out.append(["Messer", str(na), str(nb)])
-	out.append(["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)])
+	out.append(time_row(va, vb))
 	return out
 
 ## Casts at the nearest enemy in reach (fm_cast, fm_faecher_cast): the fan opens in its direction.

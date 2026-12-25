@@ -326,7 +326,7 @@
     "implemented": true,
     "mechanic": "whirl",
     "element": 0,
-    "desc": "Drei Windklingen kreisen staendig um den Helden. Jeder Combo-Hit schleudert sie kurz nach aussen.",
+    "desc": "Drei Windklingen kreisen staendig um den Helden. Jeder Ladungshieb schleudert sie kurz nach aussen.",
     "base_damage": 55,
     "scaling": {
       "power": 3.102,
@@ -542,7 +542,7 @@
     "implemented": true,
     "pool": false,
     "bonus_per_level": 1,
-    "desc": "Jeder Combo-Hit heilt dich je getroffenem Gegner in der Naehe.",
+    "desc": "Jeder Ladungshieb heilt dich je getroffenem Gegner in der Naehe.",
     "mechanic": "war_breath",
     "element": 0,
     "icon_sprite_name": "icon_v2_205"
@@ -589,7 +589,7 @@
     "implemented": true,
     "pool": false,
     "bonus_per_level": 1,
-    "desc": "Bei wenig Leben laeufst du schneller und deine Abklingzeiten laufen doppelt so schnell.",
+    "desc": "Bei wenig Leben laeufst du schneller und deine Auto-Hits holen doppelt so schnell aus.",
     "mechanic": "last_stand",
     "element": 0,
     "icon_sprite_name": "icon_v2_218"

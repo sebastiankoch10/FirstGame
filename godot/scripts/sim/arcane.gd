@@ -10,16 +10,15 @@ extends RefCounted
 ##   3 Glyphenkreis   a circle under the target       8 Doppelnova    a nova on the target and one on a second group
 ##   4 Sternenorb     a star falls on the target      9 Kometenfall   a large star from high above
 ##   5 Sternenfaecher three bolts in a fan
-## What she has comes from the class tree of the talents (weapon_hits_unlocked): spell 1 alone, spells 2 and 3 with
-## "Sternenfolge", 4-6 with "Sternensturm", 7-9 with the last stage. With six spells damage sets the sequence back to
-## spell 1. "Ladung" gives a charge at every combo finish, three discharge as the Arkane Welle; the last stage gives a
-## flawless charge at every spell 9 while untouched, three discharge as the Sternenstrahl, a hit on her clears them
-## (scripts/combo_charges; the element of the stage comes with the element account). Her fox (Fox) only shows: it has
-## no body and deals no damage.
+## Which spell comes, what it throws and how long it takes say the packages (Packs, user 25.12.2026: the same rules as
+## for the Samurai): spells 1-3 from the start, 4-6 from minute 10, 7-9 from minute 20. The staff rises as long as the
+## ability it throws is heavy, and she turns after her target until it lets go. From minute 10 on every Ladungshieb gives
+## a charge, three discharge as the Arkane Welle; from minute 20 on it also gives a flawless charge while nothing hits
+## her, three discharge as the Sternenstrahl, a hit on her clears them (scripts/combo_charges; their elements come with
+## the element account). Her fox (Fox) only shows: it has no body and deals no damage.
 
 const WEAPON_DAMAGE := 56.0       # weapon_definition Mage "Sternenstab" with weapon_balance
 const POWER_SCALE := 1.0
-const WEAPON_COOLDOWN := 72.0     # steps
 const RANGE := 480.0
 const BOLT_SPEED := 10.0          # world units per step
 const BOLT_RADIUS := 10.0         # damage radius at its nose
@@ -61,7 +60,8 @@ const NUMBERS := [[1.0, 1, 0.0], [1.4, 1, 155.0], [1.8, 1, 130.0], [3.5, 1, 170.
 	[2.2, 1, 210.0], [2.5, 1, 160.0], [5.0, 1, 230.0]]
 const NAMES := ["Sternenbolzen", "Sternensichel", "Glyphenkreis", "Sternenorb", "Sternenfaecher", "Supernova", "Sternenlanze",
 	"Doppelnova", "Kometenfall"]
-## steps of the pose and step of the release of each spell (attack_timeline mage_1..mage_4 as class_move_timeline picks them)
+## steps of the pose and step of the release of each spell (attack_timeline mage_1..mage_4 as class_move_timeline picks
+## them): only the part after the release counts, the wind-up is as long as the ability needs (Packs.steps_of)
 const TIMELINE := [[30, 12], [30, 12], [30, 12], [44, 22], [30, 12], [44, 22], [30, 12], [44, 22], [44, 22]]
 const CONTACT := 3                # the picture of the release in each pose of eight (alt_contact)
 const ARC_HALF := 60.0            # the sickle cuts a sector of 120 degrees (telegraph "sector")
@@ -85,14 +85,12 @@ const SECOND_REACH := 420.0       # Doppelnova: the second target (spell_second_
 var enabled := false              # her class is the Arkanistin (Sim.set_class); tests turn it off
 var on := false                   # a pose of a spell runs
 var k := 0                        # the spell under way
-var seq := 0
-var seq_broken_at := -10.0        # when damage last set the sequence back (HUD)
-var charge := 0                   # charges of "Ladung" (combo_charges)
-var flawless := 0                 # flawless charges of the last stage
-var charge_flash := 0.0
-var lost := 0.0                   # a hit just cleared the flawless charges (HUD)
-var counter_until := -10.0        # she has no counter (HUD)
-var talents: Talents              # her talents (Sim): what is open, charges and flawless charges
+var el := -1                      # its element, -1 plain light
+var last := false                 # it is the Ladungshieb or the finale
+var charge := 0                   # charges of the Arkane Welle (combo_charges)
+var flawless := 0                 # flawless charges of the Sternenstrahl
+var lost := 0.0                   # a hit just cleared the flawless charges (HUD), and how many
+var lost_n := 0
 var waves: Array = []             # Arkane Welle: {id, x, y, age, r, dmg, hits, el}
 var beams: Array = []             # Sternenstrahl and Drachenatem: {id, x, y, age, next, angle, dmg, w, dur, sweep, el}
 var fields: Array = []            # what an element leaves: burning ground, the ball lightning, the Frostsphaere, the crown
@@ -107,23 +105,17 @@ var areas: Array = []             # {kind, id, k, x, y, sx, sy, sh, dmg, r, dur,
 var next_id := 1
 var fox := Fox.new()
 
-## Spells of her sequence the talents open (weapon_hits_unlocked).
-func unlocked() -> int:
-	return talents.hits() if talents != null else 1
+## The charges of the Arkane Welle come with package 2, the flawless ones with package 3.
+static func has_charge(sim) -> bool:
+	return sim.packs.got >= 2
 
-## "Ladung": charges at every combo finish (combo_has_charge: combo_charge).
-func has_charge() -> bool:
-	return talents != null and talents.stat("combo_charge") > 0.0
-
-## The last stage: flawless charges at every spell 9 (combo_has_nine).
-func has_nine() -> bool:
-	return talents != null and talents.stat("weapon_nine") > 0.0 and talents.stat("weapon_flow") > 0.0
+static func has_flawless(sim) -> bool:
+	return sim.packs.got >= 3
 
 func step(sim) -> void:
 	if not enabled:
 		return
 	var hero: Hero = sim.hero
-	charge_flash = maxf(0.0, charge_flash - U.DT)
 	lost = maxf(0.0, lost - U.DT)
 	_fly_all(sim)
 	_areas(sim)
@@ -131,21 +123,36 @@ func step(sim) -> void:
 	fox.step(sim, self)
 	if sim.over or hero.hp <= 0.0:
 		return
-	hero.weapon_cooldown = maxf(0.0, hero.weapon_cooldown - 1.0)
 	if hero.attack_timer > 0:
 		hero.attack_timer -= 1
-	on = hero.attack_timer > 0
+	on = hero.attack_timer > 0 or pending > 0
+	sim.packs.tick(sim, on, 1.0 - pending / maxf(1.0, release), hero.attack_direction)
 	if pending > 0:
 		pending -= 1
+		_aim(sim)
 		if pending <= 0:
 			_release(sim)
 		return
 	# no spell starts in a jump (weapon_auto_step); one under way is released
-	if hero.weapon_cooldown > 0.0 or hero.motion == Hero.RISING or hero.motion == Hero.FALLING:
+	if on or hero.motion == Hero.RISING or hero.motion == Hero.FALLING:
 		return
-	var t := target(sim, RANGE)
+	var t: int = sim.packs.start(sim)
 	if t >= 0:
 		_start(sim, t)
+
+## While the staff rises she turns after her target, or takes the nearest one when it is gone.
+func _aim(sim) -> void:
+	var H: Horde = sim.horde
+	var hero: Hero = sim.hero
+	var t := H.index_of(target_id)
+	if t < 0 or H.hp[t] <= 0.0:
+		t = H.nearest(hero.x, hero.y, float(sim.packs.now.get("reach", RANGE)))
+		if t < 0:
+			return
+		target_id = H.ids[t]
+	tx = H.x[t]
+	ty = H.y[t] - 10.0
+	hero.attack_direction = U.pdir(hero.x, hero.y - 10.0, tx, ty)
 
 ## The nearest living enemy in the picture within reach; a boss within the same reach always comes first
 ## (combat_nearest). -1 without one.
@@ -168,32 +175,15 @@ func target(sim, reach: float) -> int:
 			t = i
 	return boss if boss >= 0 else t
 
-## Next spell of the sequence (weapon_seq_advance): past the last unlocked one it loops 7-8-9, 4-5-6 or 1-2-3. The
-## last unlocked spell finishes the combo (spell_event_combo: the abilities that listen to it count Heavy.finishes).
-func _seq_next(sim) -> int:
-	var n := unlocked()
-	var p := seq + 1
-	if p > n:
-		p = 7 if n >= 9 else (4 if n >= 6 else 1)
-	seq = p
-	if p == n:
-		sim.heavy.finishes += 1
-		_finish(sim, p)
-	return p
-
-## The combo finish (spell_event_combo, combo_on_finish): Kriegeratem, a charge, at spell 9 a flawless charge.
-func _finish(sim, p: int) -> void:
-	sim.on_finish()
-	if has_charge():
+## The Ladungshieb or the finale left the staff (combo_on_finish): a charge, and a flawless one while nothing hits her.
+func _finish(sim) -> void:
+	if has_charge(sim):
 		charge += 1
-		charge_flash = 0.35
-		sim.emit({"t": "charge", "n": charge})
 		if charge >= 3:
 			charge = 0
 			_discharge(sim, false)
-	if has_nine() and p >= 9:
+	if has_flawless(sim):
 		flawless += 1
-		charge_flash = 0.35
 		sim.emit({"t": "flawless", "n": flawless})
 		if flawless >= 3:
 			flawless = 0
@@ -202,16 +192,16 @@ func _finish(sim, p: int) -> void:
 ## Any hit on her, also one a shield takes, clears the flawless charges (combo_on_hit).
 func on_hurt(sim) -> void:
 	if flawless > 0:
+		lost_n = flawless
 		flawless = 0
 		lost = 0.8
 		sim.emit({"t": "flawless_lost"})
 
-## Damage of a discharge (combo_power): her weapon hit with hit_pct, x1.5 with rank 2 of its stage, x0.6.
+## Damage of a discharge (combo_power): her weapon hit with hit_pct, x1.5 with the stage of the class tree, x0.6.
 func power(sim, flawless_one: bool) -> float:
 	var hero: Hero = sim.hero
 	var w: float = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * (1.0 + sim.talents.stat("hit_pct"))
-	var r: int = sim.talents.rank("form3" if flawless_one else "form2")
-	return maxf(1.0, float(U.gm_round(w * (1.5 if r >= 2 else 1.0) * 0.6)))
+	return maxf(1.0, float(U.gm_round(w * (1.0 + sim.talents.stat("beam_more" if flawless_one else "wave_more")) * 0.6)))
 
 ## Three charges discharge (combo_discharge): the Arkane Welle from her, three flawless ones the Sternenstrahl.
 func _discharge(sim, flawless_one: bool) -> void:
@@ -390,14 +380,6 @@ func _strongest(sim, reach: float) -> int:
 			best = e
 	return best
 
-## Damage on her starts the sequence again at spell 1 once six spells are open (weapon_seq_break, node "flow").
-func seq_break(now: float) -> void:
-	if not enabled or unlocked() < 6 or seq <= 0:
-		return
-	if seq > 3:
-		seq_broken_at = now
-	seq = 0
-
 func _start(sim, t: int) -> void:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
@@ -405,16 +387,15 @@ func _start(sim, t: int) -> void:
 	tx = H.x[t]
 	ty = H.y[t] - 10.0
 	hero.attack_direction = U.pdir(hero.x, hero.y - 10.0, tx, ty)
-	k = _seq_next(sim)
+	k = int(sim.packs.now["k"])
+	el = sim.hit_element(int(sim.packs.now["pack"]))
 	var tl: Array = TIMELINE[k - 1]
-	dur = tl[0]
-	release = tl[1]
+	dur = maxi(16, roundi(sim.packs.now["steps"] / (1.0 + hero.haste + WeaponElements.haste(el))))   # Glutkern slower, Sturmkern faster
+	release = dur - mini(int(tl[0]) - int(tl[1]), int(dur * 0.45))
 	pending = release
 	on = true
 	hero.attack_sheet = k
 	hero.attack_timer = dur
-	var el: int = sim.hit_element(k)
-	hero.weapon_cooldown = maxf(12.0, ceilf(WEAPON_COOLDOWN / (1.0 + hero.haste + WeaponElements.haste(el))))   # Glutkern slower, Sturmkern faster
 	fox.on_spell(k, tx, ty + 10.0)
 	sim.emit({"t": "ar_cast", "k": k, "x": hero.x, "y": hero.y, "dir": hero.attack_direction, "el": el})
 
@@ -430,13 +411,15 @@ func pose_frame(hero: Hero) -> int:
 func _release(sim) -> void:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
-	var el: int = sim.hit_element(k)
 	var amount: float = float(U.gm_round(WEAPON_DAMAGE + hero.power * POWER_SCALE)) * sim.weapon_factor(true) * WeaponElements.dmg_factor(el)   # hit_pct, mage_dmg_pct, element
 	var nm: Array = NUMBERS[k - 1]
 	var r: float = nm[2] * hero.spell_area
 	var dmg: float = amount * nm[0]
 	var dir := hero.attack_direction
-	sim.abilities.weapon_hit(sim, dir)     # K85: the hit releases the abilities that are ready
+	last = int(sim.packs.now.get("hit", 0)) == Packs.NEED
+	sim.packs.release(sim, dir)            # now her abilities leave
+	if not sim.packs.now.get("air", false):
+		sim.packs.landed(sim)              # aimed at someone in reach of the staff: the hit counts
 	var ev := {"t": "ar_release", "k": k, "x": hero.x, "y": hero.y, "dir": dir, "tx": tx, "ty": ty + 10.0, "r": r, "el": el}
 	match k:
 		1:
@@ -462,17 +445,19 @@ func _release(sim) -> void:
 				ev["t2x"] = H.x[t2]
 				ev["t2y"] = H.y[t2]
 	sim.emit(ev)
+	if last:
+		_finish(sim)
 
 ## The bolt of the staff (class_weapon_projectile): from 23 ahead of her, 20 above her feet, for the range of the staff.
 func _bolt(sim, dir: float, dmg: float) -> void:
 	var hero: Hero = sim.hero
 	bolts.append({"id": next_id, "x": hero.x + U.ldx(BOLT_OFF, dir), "y": hero.y - 20.0 + U.ldy(BOLT_OFF, dir), "dir": dir,
-		"life": int(ceilf(RANGE / BOLT_SPEED)), "dmg": dmg, "k": k})
+		"life": int(ceilf(RANGE / BOLT_SPEED)), "dmg": dmg, "k": k, "el": el, "last": last})
 	next_id += 1
 
 ## An area of a spell (class_fx_add); x, y lie 10 above the floor as the targets' bodies.
 func _area(kind: String, x: float, y: float, dmg: float, r: float, life: float, dir: float = 0.0) -> Dictionary:
-	var f := {"kind": kind, "id": next_id, "k": k, "x": x, "y": y, "dmg": dmg, "r": r, "dur": life, "age": 0.0, "ticks": 0, "dir": dir,
+	var f := {"kind": kind, "id": next_id, "k": k, "el": el, "last": last, "x": x, "y": y, "dmg": dmg, "r": r, "dur": life, "age": 0.0, "ticks": 0, "dir": dir,
 		"sx": x, "sy": y, "sh": 0.0}
 	next_id += 1
 	areas.append(f)
@@ -499,9 +484,10 @@ func _second(sim, first: int, radius: float, reach: float) -> int:
 			best = i
 	return best
 
-func _hit(sim, i: int, dmg: float, dir: float, fk: int) -> void:
-	var dealt: float = sim.horde.damage(sim, i, dmg * sim.finish_factor(fk), 0, dir, true, fk % 3 == 0)   # spells 3, 6, 9: equipment and Klingenecho
-	sim.weapon_landed(i, dealt, fk, sim.hit_element(fk))   # the element of the stage of that spell (rx_hit_stamp: its number)
+## `src` is the bolt or the area: the element it left the staff with, and whether it was the Ladungshieb.
+func _hit(sim, i: int, dmg: float, dir: float, src: Dictionary) -> void:
+	var dealt: float = sim.horde.damage(sim, i, dmg * sim.finish_factor(src["last"]), 0, dir, true, src["last"])
+	sim.weapon_landed(i, dealt, src["el"])
 
 # ---------------------------------------------------------------- bolts and areas
 
@@ -537,8 +523,8 @@ func _fly(sim, b: Dictionary) -> bool:
 				hd = d
 				hit = i
 		if hit >= 0:
-			_hit(sim, hit, b["dmg"], dir, b["k"])
-			sim.emit({"t": "ar_bolt_hit", "x": px, "y": py + 10.0, "dir": dir, "id": b["id"], "k": b["k"]})
+			_hit(sim, hit, b["dmg"], dir, b)
+			sim.emit({"t": "ar_bolt_hit", "x": px, "y": py + 10.0, "dir": dir, "id": b["id"], "k": b["k"], "el": b["el"]})
 			return true
 		if not sim.map.play.grow(120.0).has_point(Vector2(px, py)):
 			return true
@@ -562,9 +548,9 @@ func _areas(sim) -> void:
 						var ex := H.x[e]
 						var ey := H.y[e] - 10.0
 						if U.pdist(f["x"], f["y"], ex, ey) <= f["r"] and absf(U.adiff(U.pdir(f["x"], f["y"], ex, ey), f["dir"])) <= ARC_HALF:
-							_hit(sim, e, f["dmg"], U.pdir(f["x"], f["y"], ex, ey), f["k"])
+							_hit(sim, e, f["dmg"], U.pdir(f["x"], f["y"], ex, ey), f)
 							n += 1
-					sim.emit({"t": "ar_land", "kind": "arc", "k": f["k"], "x": f["x"], "y": f["y"] + 10.0, "r": f["r"], "hit": n})
+					sim.emit({"t": "ar_land", "kind": "arc", "k": f["k"], "x": f["x"], "y": f["y"] + 10.0, "r": f["r"], "hit": n, "el": f["el"]})
 			"circle":
 				if age >= CIRCLE_AT and f["ticks"] == 0:
 					f["ticks"] = 1
@@ -591,9 +577,9 @@ func _blast(sim, f: Dictionary, r: float, dmg: float, what: String) -> void:
 	var H: Horde = sim.horde
 	var n := 0
 	for e in H.in_radius(f["x"], f["y"], r):
-		_hit(sim, e, dmg, U.pdir(f["x"], f["y"], H.x[e], H.y[e] - 10.0), f["k"])
+		_hit(sim, e, dmg, U.pdir(f["x"], f["y"], H.x[e], H.y[e] - 10.0), f)
 		n += 1
-	sim.emit({"t": "ar_land", "kind": what, "k": f["k"], "x": f["x"], "y": f["y"] + 10.0, "r": r, "hit": n, "id": f["id"]})
+	sim.emit({"t": "ar_land", "kind": what, "k": f["k"], "x": f["x"], "y": f["y"] + 10.0, "r": r, "hit": n, "id": f["id"], "el": f["el"]})
 
 ## Between its blasts the nova pulls every enemy but a boss toward its heart.
 func _pull(sim, f: Dictionary) -> void:

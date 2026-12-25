@@ -117,6 +117,9 @@ float hash21(vec2 p) {
 }
 
 void fragment() {
+#ifdef BEHIND
+	DEPTH = depth_round_hero(FRAGCOORD.z, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX);
+#endif
 #ifdef LIVING
 	vec3 slope;
 	vec4 c = living(atlas, v_at, cell, origin, v_cell0, grid, v_from, v_turn, v_running, slope);

@@ -73,7 +73,7 @@ static func capture(sim) -> Dictionary:
 		"rx": {"duo": R.duo.duplicate(), "seen": R.seen.duplicate(), "fired": R.fired, "fused": fz},
 		"el": {"orbs": Array(E.orbs), "drain": Array(E.drain), "granted": E.granted, "spent": E.spent, "rng": E.rng, "next": E.next_orb, "weapon": E.weapon_el},
 		"bank": {"run": Array(sim.bank.run), "rng": sim.bank.rng}, "gear": {"seed": sim.gear.seed, "found": sim.gear.found},
-		"lives": sim.lives, "bosses": {"slot": slot, "final": B.final_down, "hall_mini": hall_mini},
+		"packs": sim.packs.snapshot(), "lives": sim.lives, "bosses": {"slot": slot, "final": B.final_down, "hall_mini": hall_mini},
 		"totals": {"kills": sim.kills, "elite_kills": sim.elite_kills, "dealt": sim.damage_dealt, "weapon_dealt": sim.weapon_dealt,
 			"weapon_hits": sim.weapon_hits, "healed": sim.healed, "hits_taken": sim.hits_taken, "dodges": sim.perfect_dodges, "cut": sim.shots_cut},
 		"stats": st,
@@ -161,6 +161,8 @@ static func restore(sim, S: Dictionary) -> void:
 	E.rng = int(el.get("rng", E.rng))
 	E.next_orb = float(el.get("next", -1.0))
 	E.weapon_el = clampi(int(el.get("weapon", -1)), -1, Elements.COUNT - 1)
+	# the packages and their forms; a window that was open comes again, for an older run without them one after the other
+	sim.packs.load_from(S.get("packs", {}))
 	var bk: Dictionary = S.get("bank", {})
 	sim.bank.run = _floats(sim.bank.run, bk.get("run", []))
 	sim.bank.rng = int(bk.get("rng", sim.bank.rng))

@@ -290,10 +290,11 @@ func test_fields() -> void:
 func test_weapons() -> void:
 	var s: Sim = T.quiet()
 	_wear(s, "hands", {"fin_pct": 0.25, "area_pct": 0.2})
-	T.check("gear: the finishing hits 3, 6 and 9 strike fin_pct harder", T.near(s.gear.finish_factor(3), 1.25) and T.near(s.gear.finish_factor(9), 1.25)
-		and T.near(s.gear.finish_factor(2), 1.0) and T.near(s.gear.finish_factor(0), 1.0))
+	T.check("gear: the Ladungshieb and the finale strike fin_pct harder", T.near(s.gear.finish_factor(true), 1.25)
+		and T.near(s.gear.finish_factor(false), 1.0))
 	var t: int = T.dummy(s, 60.0, 0.0)
-	s.heavy.seq = 0
+	s.horde.look(s.hero.x, s.hero.y)
+	s.packs.start(s)
 	s.heavy._start(s, t, false)
 	T.check("gear: the area widens the blow of the Samurai (heavy_shape)", T.near(s.heavy.radius, Heavy.SHAPE[s.heavy.k - 1][0] * 1.2))
 	var m: Sim = T.quiet()
@@ -302,22 +303,21 @@ func test_weapons() -> void:
 	_wear(m, "hands", {"fin_pct": 0.25, "area_pct": 0.25})
 	var e: int = T.dummy(m, 200.0, 0.0)
 	m.horde.look(m.hero.x, m.hero.y)
-	m.talents.force_hits(m, 3)
-	m.arcane.seq = 2
+	m.packs.step = 2                       # the Glyphenkreis
+	m.packs.start(m)
 	m.arcane._start(m, e)
-	m.hero.weapon_cooldown = 9999.0
 	var r := -1.0
-	for k in 40:
+	for k in 50:
 		m.step({})
 		for ev in m.take_events():
 			if ev["t"] == "ar_release":
 				r = ev["r"]
 	T.check("gear: and the areas of the Arkanistin", T.near(r, Arcane.NUMBERS[2][2] * 1.25), "r %f" % r)
 	var j: int = T.dummy(m, 0.0, 200.0)
-	m.arcane._hit(m, j, 100.0, 0.0, 3)
+	m.arcane._hit(m, j, 100.0, 0.0, {"k": 6, "el": -1, "last": true})
 	var fin := m.horde.last_actual
-	m.arcane._hit(m, j, 100.0, 0.0, 2)
-	T.check("gear: her spells 3, 6 and 9 strike harder", T.near(fin, 125.0) and T.near(m.horde.last_actual, 100.0), "%f %f" % [fin, m.horde.last_actual])
+	m.arcane._hit(m, j, 100.0, 0.0, {"k": 3, "el": -1, "last": false})
+	T.check("gear: her Ladungshieb strikes harder, no other spell", T.near(fin, 125.0) and T.near(m.horde.last_actual, 100.0), "%f %f" % [fin, m.horde.last_actual])
 
 ## Random changes of the window: none loses or doubles a piece (the invariant of the feature harness).
 func test_transactions() -> void:
@@ -375,7 +375,7 @@ func test_tooltip() -> void:
 	var txt := ""
 	for l in L:
 		txt += String(l[0]) + "\n"
-	T.check("gear: the tooltip compares every value (Shift)", txt.contains("-6.0% Abklingzeit der Faehigkeiten   (+1.0%)") and txt.contains("+10.0% Schaden mit Feuer   (neu)")
+	T.check("gear: the tooltip compares every value (Shift)", txt.contains("-6.0% Ausholzeit der Auto-Hits   (+1.0%)") and txt.contains("+10.0% Schaden mit Feuer   (neu)")
 		and txt.contains("entfaellt: +8.0% Heilung der Faehigkeiten"), txt)
 	T.check("gear: name, rarity, place and item level", txt.contains("Stueck") and txt.contains("Gewoehnlich  |  Ring  |  Stufe 9"))
 

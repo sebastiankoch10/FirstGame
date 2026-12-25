@@ -38,15 +38,15 @@ func test_icons() -> void:
 	for n in net["nodes"]:
 		if n["kind"] in ["notable", "keystone"]:
 			want.append("tal_" + String(n["id"]))
-	for klass in net["trees"]:
-		for st in net["trees"][klass]:
-			want.append("tal_" + String(st["id"]))
+	for klass in net["rows"]:
+		for row in net["rows"][klass]:
+			want.append(TalentWindow.row_icon(String(row["id"])))
 	for r in 4:
 		for slot in Gear.SLOTS:
 			for klass in (["samurai", "mage"] if slot == "weapon" else [""]):
 				want.append("eqi_%s_%d" % ["weapon_" + klass if slot == "weapon" else slot, r])
 	bad = want.filter(func(k): return not ResourceLoader.exists("res://assets/ui/%s.png" % k) or (load("res://assets/ui/%s.png" % k) as Texture2D).get_width() != 128)
-	T.check("symbols: each of the %d named talents, stages and kinds of equipment too" % want.size(), want.size() == 24 + 14 + 1 + 32 and bad.is_empty(), str(bad))
+	T.check("symbols: each of the %d named talents, rows of the class trees and kinds of equipment too" % want.size(), want.size() == 24 + 8 + 1 + 32 and bad.is_empty(), str(bad))
 
 ## A quiet run in which only this ability acts (her blade rests).
 func _with(id: int, rank: int = 1) -> Sim:
@@ -284,16 +284,10 @@ func test_finished_offers() -> void:
 				other = e
 	var nf: Form = A.give_element(q2, f, other, 0) if f != null and other >= 0 else null
 	T.check("finished offers: an orb still reforges it into another Fassung in its place", nf != null and nf.el == other and nf.key == f.key and nf.rank == 1 and A.active[0] == nf)
-	# the card of a new ability names the abilities of hers its element reacts with
+	# a new ability reacts with none of hers: its card says nothing of the kind (user 25.12.2026)
 	var m: Sim = T.quiet()
 	m.abilities.learn(m, 101)
-	var c1: Dictionary = m.abilities.card(m, {"id": 103, "level": 0, "active": true})
-	var c2: Dictionary = m.abilities.card(m, {"id": Abilities.fassung(402, 0), "level": 0, "active": true})
-	var c3: Dictionary = m.abilities.card(m, {"id": 402, "level": 0, "active": true})
-	var c4: Dictionary = m.abilities.card(m, {"id": 101, "level": 1, "active": true})
-	var ms: Array = c1.get("mates", [])
-	T.check("finished offers: a new card names the ability of hers it reacts with", ms.size() == 1 and ms[0]["with"] == "Feuerball" and ms[0]["name"] == "Ueberladung", str(ms))
-	T.check("finished offers: no such line for the same element, the neutral form or an upgrade", not c2.has("mates") and not c3.has("mates") and not c4.has("mates"))
+	T.check("finished offers: no card names a reaction with another ability", not m.abilities.card(m, {"id": 103, "level": 0, "active": true}).has("mates"))
 	# every finished ability fits its card: the whole text, every value above the lines over the button
 	var bad: Array = []
 	for form_id in pool:

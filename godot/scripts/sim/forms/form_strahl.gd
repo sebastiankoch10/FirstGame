@@ -50,7 +50,7 @@ func rows(power: float, a: int, b: int) -> Array:
 			out.append(["Toetet bis", fmt(Da * C["reap_weak"]), fmt(Db * C["reap_weak"])])
 		_:
 			out.append(["Stoss", fmt(Da), fmt(Db)])
-	out.append(["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)])
+	out.append(time_row(va, vb))
 	return out
 
 ## The Frostlanze is 70 % stronger from rank 6 (ab3_dmg).

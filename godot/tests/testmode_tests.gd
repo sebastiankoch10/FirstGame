@@ -48,7 +48,7 @@ func test_rows() -> void:
 	for list in [boss, scene, run, room]:
 		ends = ends and list[-1][2] == "back" and list[0][0] == "Modus"
 	T.check("testmode: the rows of Bosskampf, Freie Szene, Lauf ab Minute X and Testraum (boss_test_menu_labels), each ends with Zurueck",
-		boss.size() == 12 and scene.size() == 12 and run.size() == 10 and room.size() == 7 and again and ends, "%d %d %d %d" % [boss.size(), scene.size(), run.size(), room.size()])
+		boss.size() == 12 and scene.size() == 12 and run.size() == 10 and room.size() == 6 and again and ends, "%d %d %d %d" % [boss.size(), scene.size(), run.size(), room.size()])
 	var n := TestMenu.bosses().size()
 	var mains := 0
 	for e in TestMenu.bosses():

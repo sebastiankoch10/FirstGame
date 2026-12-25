@@ -54,13 +54,29 @@ func _gather(s: Sim, n: int, kinds: Array) -> Array:
 
 ## She casts at enemy t now; no other spell follows by itself while the test watches this one.
 func _go(s: Sim, t: int) -> void:
+	s.packs.start(s)
 	s.arcane._start(s, t)
-	s.hero.weapon_cooldown = 9999.0
+	s.hero.attack_timer = 9999         # her pose does not end
+	s.arcane.dur = 9999
 
-## The next spell she casts is spell k (the sequence stands just before it).
+## The next spell she casts is spell k: the packages stand just before it.
 func _next(s: Sim, k: int) -> void:
-	s.arcane.seq = k - 1
-	s.talents.force_hits(s, 9 if k >= 7 else (6 if k >= 4 else 3))
+	var P := s.packs
+	P.got = Packs.COUNT
+	P.points = 0
+	for p in Packs.COUNT:
+		if Packs.LAST[p] == k:
+			P.pack = p
+			P.points = Packs.NEED
+			return
+		if Packs.HITS[p].has(k):
+			P.pack = p
+			P.step = Packs.HITS[p].find(k)
+			return
+
+## Steps of the wind-up of the spell under way.
+func _rel(s: Sim) -> int:
+	return s.arcane.release
 
 func test_class() -> void:
 	var s: Sim = T.quiet()
@@ -92,56 +108,40 @@ func test_target() -> void:
 	T.check("mage: nothing beyond the reach of 480 of her staff", s2.arcane.target(s2, Arcane.RANGE) == -1)
 
 func test_sequence() -> void:
-	var s := _sim()
-	var ks: Array = []
-	for i in 3:
-		ks.append(s.arcane._seq_next(s))
-	T.check("mage: without talents spell 1 repeats", ks == [1, 1, 1], str(ks))
-	s = _sim()
-	s.talents.force_hits(s, 3)
-	ks = []
-	for i in 5:
-		ks.append(s.arcane._seq_next(s))
-	T.check("mage: with Sternenfolge I and II spells 1 2 3 repeat", ks == [1, 2, 3, 1, 2], str(ks))
-	s = _sim(5)
-	s.talents.force_hits(s, 6)
-	ks = []
-	for i in 9:
-		ks.append(s.arcane._seq_next(s))
-	T.check("mage: with Sternensturm spells 1-6, then 4-5-6 repeat", ks == [1, 2, 3, 4, 5, 6, 4, 5, 6], str(ks))
-	s = _sim(10)
-	s.talents.force_hits(s, 9)
-	ks = []
-	var f0: int = s.heavy.finishes
-	for i in 12:
-		ks.append(s.arcane._seq_next(s))
-	T.check("mage: with the last stage spells 1-9, then 7-8-9 repeat", ks == [1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9], str(ks))
-	T.check("mage: the last open spell finishes the combo (spell_event_combo)", s.heavy.finishes - f0 == 2, str(s.heavy.finishes - f0))
-	# damage sets the sequence back once six spells are open
-	s = _sim(5)
-	s.test_invulnerable = false
-	s.time = 10.0
-	s.talents.force_hits(s, 6)
-	s.arcane.seq = 5
-	s.hero.receive(s, 5.0, 0.0, s.hero.x, s.hero.y)
-	T.check("mage: damage sets the sequence back to spell 1", s.arcane.seq == 0 and s.arcane.seq_broken_at > 0.0)
-	s = _sim()
-	s.test_invulnerable = false
-	s.arcane.seq = 2
-	s.hero.receive(s, 5.0, 0.0, s.hero.x, s.hero.y)
-	T.check("mage: with three spells damage changes nothing", s.arcane.seq == 2)
+	for row in [[0.0, [1, 2, 3, 6, 1, 2, 3, 6]], [600.0, [1, 2, 3, 6, 4, 5, 3, 6, 1]], [1200.0, [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1]]]:
+		var s := _sim()
+		s.time = row[0]
+		T.dummy(s, 0.0, -300.0, 1.0e9)
+		var want: Array = row[1]
+		var ks := _gather(s, want.size() * 80 + 100, ["ar_cast"]).map(func(e): return e["k"]).slice(0, want.size())
+		T.check("mage: from minute %d on she casts %s" % [int(row[0] / 60.0), str(want)], ks == want, str(ks))
+	# damage sets the running package back, a full charge stays
+	var d := _sim()
+	d.test_invulnerable = false
+	d.time = 10.0
+	d.packs.step = 2
+	d.packs.points = 2
+	d.hero.receive(d, 5.0, 0.0, d.hero.x, d.hero.y)
+	T.check("mage: damage sets the running package back", d.packs.step == 0 and d.packs.points == 0)
+	# the charges of the Arkane Welle come with the second package, the flawless ones with the third
+	var c := _sim()
+	var got: Array = []
+	for n in [1, 2, 3]:
+		c.packs.got = n
+		got.append([Arcane.has_charge(c), Arcane.has_flawless(c)])
+	T.check("mage: the Arkane Welle comes with minute 10, Makellos with minute 20", got == [[false, false], [true, false], [true, true]], str(got))
 
 func test_timing() -> void:
 	var s := _sim()
-	T.dummy(s, 0.0, -300.0)
+	T.dummy(s, 0.0, -300.0, 1.0e9)
 	var ev := _gather(s, 160, ["ar_cast", "ar_release"])
 	var casts: Array = []
 	var rels: Array = []
 	for e in ev:
 		(casts if e["t"] == "ar_cast" else rels).append(e["tick"])
 	T.check("mage: she begins at once at a target in reach", casts.size() >= 2 and casts[0] <= 2, str(casts))
-	T.check("mage: the spell leaves the staff 12 steps after it began", rels.size() >= 2 and rels[0] - casts[0] == 12, "%s %s" % [casts, rels])
-	T.check("mage: one spell every 72 steps (the cooldown of the staff)", casts.size() >= 2 and casts[1] - casts[0] == 72, str(casts))
+	T.check("mage: one spell a second without an ability, most of it wind-up", casts.size() >= 2 and rels.size() >= 1 and casts[1] - casts[0] == int(Packs.BARE)
+		and rels[0] - casts[0] >= 35, "%s %s" % [casts, rels])
 	T.check("mage: she faces the target while she casts", T.near(s.hero.attack_direction, 90.0, 0.5))
 	T.check("mage: spell 4 and its kin raise the staff 22 of 44 steps", Arcane.TIMELINE[3] == [44, 22] and Arcane.TIMELINE[5] == [44, 22]
 		and Arcane.TIMELINE[7] == [44, 22] and Arcane.TIMELINE[8] == [44, 22] and Arcane.TIMELINE[4] == [30, 12])
@@ -159,7 +159,11 @@ func test_timing() -> void:
 func test_bolt() -> void:
 	var s := _sim()
 	var e: int = T.dummy(s, 0.0, -300.0, 1000.0)
-	var ev := _gather(s, 60, ["ar_bolt_hit"])
+	var ev: Array = []
+	for i in 90:                          # until the first bolt struck
+		ev += _gather(s, 1, ["ar_bolt_hit"])
+		if not ev.is_empty():
+			break
 	T.check("mage: spell 1 is a bolt that strikes the first enemy", ev.size() == 1 and s.arcane.bolts.is_empty())
 	T.check("mage: it deals round(56 + 4) = 60", T.near(s.horde.hp[e], 940.0), "%f" % s.horde.hp[e])
 	# it flies 10 per step for the reach of the staff and is gone
@@ -183,7 +187,7 @@ func test_sickle() -> void:
 	var far: int = T.dummy(s, 190.0, 0.0)
 	_next(s, 2)
 	_go(s, front)
-	T.run(s, 12 + 7)
+	T.run(s, _rel(s) + 7)
 	var d := float(U.gm_round(_amount(s) * 1.4))
 	T.check("mage: spell 2, the sickle, cuts before her: 1.4 times her damage", T.near(100000.0 - s.horde.hp[front], d), "%f" % (100000.0 - s.horde.hp[front]))
 	T.check("mage: its sector is 120 degrees", T.near(s.horde.hp[side], 100000.0) and T.near(s.horde.hp[behind], 100000.0))
@@ -191,7 +195,7 @@ func test_sickle() -> void:
 	_next(s, 7)
 	_go(s, front)
 	var hp0: float = s.horde.hp[far]
-	T.run(s, 12 + 7)
+	T.run(s, _rel(s) + 7)
 	T.check("mage: spell 7, the lance, reaches 210 with 2.2 times", T.near(hp0 - s.horde.hp[far], float(U.gm_round(_amount(s) * 2.2))), "%f" % (hp0 - s.horde.hp[far]))
 
 func test_glyph() -> void:
@@ -201,7 +205,7 @@ func test_glyph() -> void:
 	var out: int = T.dummy(s, 200.0, 160.0)
 	_next(s, 3)
 	_go(s, t)
-	T.run(s, 12 + 17)
+	T.run(s, _rel(s) + 17)
 	T.check("mage: spell 3, the glyph, waits 0.3 s", T.near(s.horde.hp[t], 100000.0))
 	T.run(s, 2)
 	var d := float(U.gm_round(_amount(s) * 1.8))
@@ -215,7 +219,7 @@ func test_star() -> void:
 	var by: int = T.dummy(s, 250.0, 150.0)
 	_next(s, 4)
 	_go(s, t)
-	T.run(s, 22 + 58)
+	T.run(s, _rel(s) + 58)
 	T.check("mage: spell 4, the star, falls for a second", T.near(s.horde.hp[t], 100000.0))
 	T.run(s, 4)
 	var d := float(U.gm_round(_amount(s) * 3.5))
@@ -227,7 +231,7 @@ func test_fan() -> void:
 	var t: int = T.dummy(s, 300.0, 0.0)
 	_next(s, 5)
 	_go(s, t)
-	T.run(s, 12)
+	T.run(s, _rel(s))
 	var dirs: Array = []
 	for b in s.arcane.bolts:
 		dirs.append(roundf(b["dir"]))
@@ -241,7 +245,7 @@ func test_nova() -> void:
 	var pulled: int = T.dummy(s, 250.0, 240.0)
 	_next(s, 6)
 	_go(s, t)
-	T.run(s, 22 + 61)
+	T.run(s, _rel(s) + 61)
 	var d := float(U.gm_round(_amount(s) * 3.5))
 	T.check("mage: spell 6, the supernova, strikes after a second with 3.5 times", T.near(100000.0 - s.horde.hp[t], d), "%f" % (100000.0 - s.horde.hp[t]))
 	var y0: float = s.horde.y[pulled]
@@ -256,7 +260,7 @@ func test_nova() -> void:
 	var bx: float = s2.horde.x[bt]
 	_next(s2, 6)
 	_go(s2, bt)
-	T.run(s2, 22 + 75)
+	T.run(s2, _rel(s2) + 75)
 	T.check("mage: it never pulls a boss", T.near(s2.horde.x[bt], bx))
 
 func test_double_nova() -> void:
@@ -265,7 +269,7 @@ func test_double_nova() -> void:
 	var other: int = T.dummy(s, -260.0, 0.0)
 	_next(s, 8)
 	_go(s, t)
-	var ev := _gather(s, 22, ["ar_release"])
+	var ev := _gather(s, _rel(s), ["ar_release"])
 	T.check("mage: spell 8 casts a second nova on a group well away from the first", ev.size() == 1 and ev[0].has("t2x")
 		and T.near(ev[0]["t2x"], s.horde.x[other]), str(ev))
 	T.run(s, 62)
@@ -282,7 +286,7 @@ func test_comet() -> void:
 	var by: int = T.dummy(s, 250.0, 215.0)
 	_next(s, 9)
 	_go(s, t)
-	T.run(s, 22 + 62)
+	T.run(s, _rel(s) + 62)
 	var d := float(U.gm_round(_amount(s) * 5.0))
 	T.check("mage: spell 9, the comet, strikes 230 around with 5 times", T.near(100000.0 - s.horde.hp[t], d) and T.near(100000.0 - s.horde.hp[by], d),
 		"%f" % (100000.0 - s.horde.hp[t]))
@@ -292,14 +296,14 @@ func test_stagger() -> void:
 	var t: int = T.dummy(s, 200.0, 0.0)
 	_next(s, 1)
 	_go(s, t)
-	T.run(s, 30)
+	T.run(s, _rel(s) + 20)
 	T.check("mage: a bolt does not stagger", T.near(s.horde.hit_stun[t], 0.0), "%f" % s.horde.hit_stun[t])
 	s = _sim()
 	t = T.dummy(s, 200.0, 0.0)
-	_next(s, 3)
+	_next(s, 6)
 	_go(s, t)
-	T.run(s, 12 + 19)
-	T.check("mage: the finishing spells 3, 6 and 9 stagger (hit_is_heavy)", s.horde.hit_stun[t] > 0.0)
+	T.run(s, _rel(s) + 62)
+	T.check("mage: the Ladungshieb staggers (hit_is_heavy)", s.horde.hit_stun[t] > 0.0)
 
 func test_jump() -> void:
 	var s := _sim()
@@ -312,7 +316,7 @@ func test_jump() -> void:
 	T.dummy(s2, 0.0, -300.0)
 	T.run(s2, 3)
 	s2.step({"jump": true})
-	var ev2 := _gather(s2, 14, ["ar_release"])
+	var ev2 := _gather(s2, 50, ["ar_release"])
 	T.check("mage: a spell under way still leaves the staff in the air", ev2.size() == 1)
 
 func test_fox() -> void:
@@ -344,12 +348,12 @@ func test_pictures() -> void:
 	var t: int = T.dummy(s, 300.0, 0.0)
 	_next(s, 4)
 	_go(s, t)
-	T.run(s, 22 + 25)
+	T.run(s, _rel(s) + 25)
 	var pics: Array = s.arcane.pictures()
 	T.check("mage: the star shows on its arc from the staff", pics.size() == 1 and pics[0]["h"] > 120.0 and pics[0]["x"] > s.hero.x + 60.0, str(pics))
 	_next(s, 1)
 	s.arcane.areas.clear()
 	_go(s, t)
-	T.run(s, 14)
+	T.run(s, _rel(s) + 10)
 	pics = s.arcane.pictures()
 	T.check("mage: a bolt in flight shows as a shot", pics.size() == 1 and pics[0]["look"] == "shot")

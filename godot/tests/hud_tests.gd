@@ -23,6 +23,7 @@ func test_parts() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	s.set_class("mage")
 	s.bosses.test_equip(s, 15.0)
+	s.packs.got = 3
 	s.take_events()
 	var h := Hud.new()
 	h.setup(s)
@@ -44,15 +45,21 @@ func test_parts() -> void:
 		"experience": func(): s.progress.xp += 1.0,
 		"level": func(): s.progress.level += 1,
 		"level pop": func(): h.level_pop = 0.4,
-		"cooldown": func(): f.cooldown = 50.0,
-		"cooldown runs": func(): f.cooldown -= 1.0,
+		"wind-up": func(): s.packs.now = {"pack": 0, "hit": 0, "forms": [f], "q": 0.2},
+		"wind-up runs": func(): s.packs.now["q"] = 0.6,
+		"wind-up over": func(): s.packs.now = {},
 		"rank": func(): f.rank += 1,
 		"element": func(): f.el = 3 if f.el != 3 else 4,
 		"second orb": func(): f.el2 = 5 if f.el2 != 5 else 6,
 		"rank of a passive one": func(): g.rank += 1,
 		"ability gone": func(): s.abilities.active.pop_back(),
 		"charge": func(): s.arcane.charge += 1,
-		"hit of the combo": func(): s.arcane.seq += 1,
+		"next hit": func(): s.packs.step = 1,
+		"hit that landed": func(): s.packs.points += 1,
+		"form": func(): s.packs.turn(0),
+		"next package": func(): s.packs.pack = 1,
+		"package gone": func(): s.packs.got = 2,
+		"reaction": func(): f.el2 = (f.el + 1) % 7,
 		"flawless charge": func(): s.arcane.flawless += 1,
 		"orb in the weapon": func(): s.elements.weapon_el = 2 if s.elements.weapon_el != 2 else 1,
 		"container filled": func(): s.elements.orbs[4] += 1,
@@ -69,19 +76,23 @@ func test_parts() -> void:
 	T.check("hud: every change of what it shows is drawn", lost.is_empty(), str(lost))
 	T.check("hud: and then it rests again", _anew(h) == 0)
 	h.free()
-	# prototype "ein Zauber je Hieb" (Packs): the bars of the combo go, only what the next hit throws has its frame
+	# the packages at a fresh start: one open, the others with their minute; the Samurai has no charges
 	var r := Sim.new(Campaign.DEFAULT, 1)
 	r.set_class("samurai")
-	r.bosses.test_equip(r, 15.0)
 	r.take_events()
 	h = Hud.new()
 	h.setup(r)
 	_anew(h)
-	for q in r.abilities.active:
-		q.cooldown = 0.0
-	_anew(h)
-	r.heavy.packs = Packs.new()
-	T.check("hud: the prototype changes the combo and the frames", _anew(h) >= 2 and h._combo_state() == HudPart.NONE)
+	T.check("hud: at the start package 1 is open, 2 and 3 are locked", PackSigns.state(r, 0)[0] and not PackSigns.state(r, 1)[0] and not PackSigns.state(r, 2)[0]
+		and h._charges_state() == HudPart.NONE)
+	h.handle({"t": "pack_open", "pack": 1, "muster": "echo", "x": 0.0, "y": 0.0})
+	r.packs.muster[1] = "echo"
+	r.packs.got = 2
+	T.check("hud: a new package is announced and its sign swells", h.pack_pop[1] > 0.0 and String(h.toasts[-1]["text"]).contains("4 bis 6") and h._pack_state(1) == null and PackSigns.state(r, 1)[1] == "echo")
+	var apart := true
+	for p in 3:
+		apart = apart and PackSigns.at(PackSigns.spot(p)) == p and PackSigns.spot(p).y + PackSigns.R_NOW < Hud.PLATE_Y - 40.0
+	T.check("hud: the pointer finds each sign, all above the bar", apart and PackSigns.at(Vector2(100, 100)) == -1)
 	h.free()
 
 func test_lines() -> void:

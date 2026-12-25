@@ -1,6 +1,6 @@
 """The talent net of the Godot version (K80, package 4 of K81): one net for every class, as in Path of Exile 2, every
 class starting at its own point; small nodes with values, notable nodes with a noticeable effect and keystones that
-change a rule and carry a drawback; the auto-hit stages as a small class tree beside it.
+change a rule and carry a drawback; beside it the class tree: the elements of her hits and two stages.
 
 The values of the small nodes and the notable nodes of GameMaker (scripts/talents: talent_definitions and
 talent_definitions_more) stay as they were: a talent with N ranks becomes a chain of N equal nodes (as the net of
@@ -31,7 +31,7 @@ R_START, R_RING, R_SPOKE0, R_SPOKE1, R_HUB, R_KEY = 250.0, 560.0, 650.0, 985.0, 
 STATS = {
     "max_hp": ("+{v} maximales Leben", "num"), "move_pct": ("+{v} % Bewegungstempo", "pct"),
     "pickup": ("+{v} Sammelradius", "num"), "armor": ("+{v} Ruestung (Abzug je Treffer)", "num"),
-    "dodge_cd": ("Ausweichrolle {v} s frueher bereit", "sec"), "cdr_pct": ("Abklingzeiten der Faehigkeiten -{v} %", "pct"),
+    "dodge_cd": ("Ausweichrolle {v} s frueher bereit", "sec"), "cdr_pct": ("Auto-Hits mit Faehigkeiten holen {v} % kuerzer aus", "pct"),
     "regen": ("+{v} Leben pro Sekunde", "num"), "crit": ("+{v} % kritische Trefferchance", "pct"),
     "jump_pct": ("+{v} % Sprungweite", "pct"), "land_pct": ("Erholung nach Landung und Rolle {v} % kuerzer", "pct"),
     "dodge_pct": ("+{v} % Ausweichdistanz", "pct"), "sword_dmg_pct": ("Hiebe der Samurai +{v} % Schaden", "pct"),
@@ -45,9 +45,11 @@ STATS = {
     "rush_pct": ("Nach einer Ausweichrolle 2 s lang +{v} % Bewegungstempo", "pct"),
     "last_stand": ("Einmal je Lauf laesst dich ein toedlicher Treffer mit 1 Leben zurueck, danach 1,5 s unverwundbar", "flag"),
     "war_breath": ("Jeder Abschluss der Waffe heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)", "flag"),
-    "despair": ("Unter 35 % Leben laeufst du 20 % schneller, und die Abklingzeiten laufen doppelt so schnell", "flag"),
+    "despair": ("Unter 35 % Leben laeufst du 20 % schneller, und deine Auto-Hits holen doppelt so schnell aus", "flag"),
     # new keys (notable nodes and keystones of the net, values of the agent)
-    "finish_pct": ("Abschluesse der Waffe (Hiebe und Zauber 3, 6, 9) +{v} % Schaden", "pct"),
+    "finish_pct": ("Ladungshieb und Finale: Schaden der Waffe +{v} %", "pct"),
+    "ring_more": ("Schwertkreise des Finales +{v} % Schaden", "pct"), "cut_more": ("Rundumschnitt des Finales +{v} % Schaden", "pct"),
+    "wave_more": ("Arkane Welle +{v} % Schaden", "pct"), "beam_more": ("Sternenstrahl +{v} % Schaden", "pct"),
     "dur_pct": ("Felder der Faehigkeiten halten {v} % laenger", "pct"), "rx_pct": ("Reaktionen +{v} % Schaden", "pct"),
     "roll_strike": ("Nach einer Ausweichrolle trifft der naechste Waffenhieb mit +{v} % Schaden (2 s)", "pct"),
     "after_hit_dr": ("Nach einem Treffer 2 s lang {v} % weniger Schaden", "pct"),
@@ -57,7 +59,7 @@ STATS = {
     "move_more": ("Bewegungstempo {v} %", "more"), "more_dr": ("{v} % weniger Schaden durch Treffer, auch ueber der Grenze", "pct"),
     "roll_fixed": ("Die Ausweichrolle ist nach {v} s wieder bereit", "secv"),
     "no_defense": ("Ruestung und Schadensminderung wirken nicht", "flag"),
-    "cd_speed": ("Abklingzeiten laufen {v} % schneller, auch ueber der Grenze", "pct"),
+    "cd_speed": ("Auto-Hits mit Faehigkeiten holen {v} % schneller aus, auch ueber der Grenze", "pct"),
     "heal_less": ("Heilung und Regeneration {v} % schwaecher", "pct"),
 }
 
@@ -312,26 +314,27 @@ for t in terminals:
     if math.hypot(best["x"] - nodes[t]["x"], best["y"] - nodes[t]["y"]) < 190.0:
         link(t, best["id"])
 
-# ---------------------------------------------------------------- the class trees: the auto-hit stages in their order
-# need: talent points the class must have spent in the net before (the small nodes GameMaker asked for: k_edge 2,
-# k_rhythm 3, k_edge2 2, k_fast 2), so the stages come at the same account levels as before
+# ---------------------------------------------------------------- the class trees
+# The hits come with the time of the run (Packs, user 25.12.2026), no longer from here. Two stages are left; need: talent
+# points the class must have spent in the net before. TREE_VERSION: a save of the older tree with the hits in it gives
+# its stages back, their points are free again.
+TREE_VERSION = 2
 TREES = {
-    "samurai": [
-        ("k_core_1", "Schwertfolge I", {"weapon_hit": 1}, 2, "Hieb 2: der Stich.", "k_core"),
-        ("k_core_2", "Schwertfolge II", {"weapon_hit": 1}, 2, "Hieb 3: der Faecher. Combo 1 ist vollstaendig.", "k_core"),
-        ("k_flow", "Klingentanz", {"weapon_flow": 1}, 5, "Combo 2 (Hiebe 4 bis 6): drei schnelle Schnitte rundum. Jeder Abschluss der Combos 1 und 2 gibt eine Ladung; mit zwei Ladungen folgt Combo 2.", "k_flow"),
-        ("k_form2_1", "Ladung I", {"combo_charge": 1}, 7, "Die Schwertkreise des Finales tragen das Element dieses Knotens (mit dem Elementarkonto).", "k_flow"),
-        ("k_form2_2", "Ladung II", {"combo_charge": 1}, 7, "Schwertkreise des Finales +50 % Schaden.", "k_flow"),
-        ("k_form3_1", "Finale I", {"weapon_nine": 1}, 9, "Finale (Hiebe 7 bis 9) mit drei Ladungen: zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum, danach drei Schwertkreise. Treffer unterbrechen es nicht.", "k_core"),
-        ("k_form3_2", "Finale II", {"weapon_nine": 1}, 9, "Rundumschnitt des Finales +50 % Schaden.", "k_core")],
-    "mage": [
-        ("m_core_1", "Sternenfolge I", {"weapon_hit": 1}, 2, "Zauber 2: die Sternensichel.", "m_core"),
-        ("m_core_2", "Sternenfolge II", {"weapon_hit": 1}, 2, "Zauber 3: der Glyphenkreis.", "m_core"),
-        ("m_flow", "Sternensturm", {"weapon_flow": 1}, 5, "Zauber 4 bis 6. Ohne Treffer wiederholen sich 4-5-6; ein Treffer setzt die Folge auf den Anfang.", "m_flow"),
-        ("m_form2_1", "Ladung I", {"combo_charge": 1}, 7, "Jeder Abschluss gibt eine Ladung; drei entladen sich von selbst als Arkane Welle. Ein Treffer setzt nur die Folge zurueck, die Ladungen bleiben.", "m_flow"),
-        ("m_form2_2", "Ladung II", {"combo_charge": 1}, 7, "Entladung +50 % Schaden.", "m_flow"),
-        ("m_form3_1", "Combo 7-9 und Makellos I", {"weapon_nine": 1}, 9, "Zauber 7 bis 9, danach Schleife 7-8-9. Jeder Zauber 9 ohne Treffer gibt eine Makellos-Ladung; drei entladen sich als Sternenstrahl. Jeder Treffer loescht sie.", "m_core"),
-        ("m_form3_2", "Combo 7-9 und Makellos II", {"weapon_nine": 1}, 9, "Sternenstrahl +50 % Schaden.", "m_core")]}
+    "samurai": [("k_form2", "Schwertkreise", {"ring_more": .5}, 7, "Die Schwertkreise des Finales +50 % Schaden.", "k_flow"),
+                ("k_form3", "Finale", {"cut_more": .5}, 9, "Der Rundumschnitt des Finales +50 % Schaden.", "k_core")],
+    "mage": [("m_form2", "Arkane Welle", {"wave_more": .5}, 7, "Die Arkane Welle +50 % Schaden.", "m_flow"),
+             ("m_form3", "Makellos", {"beam_more": .5}, 9, "Der Sternenstrahl +50 % Schaden.", "m_core")]}
+# The rows of the tree: what can carry an element of the element account. They cost no talent points. A row with the id
+# of a stage shows that stage too. (id, name, the package it comes with, text)
+ROWS = {
+    "samurai": [("k_core", "Auto-Hits 1 bis 3", 1, "Drei Treffer laden den Ladungshieb."),
+                ("k_flow", "Auto-Hits 4 bis 6", 2, "Mit einem eigenen Ladungshieb und eigener Form."),
+                ("k_form2", "Schwertkreise", 3, "Drei Kreise laufen nach dem Finale aus."),
+                ("k_form3", "Auto-Hits 7 bis 9 und Finale", 3, "Das Finale wirft alle Faehigkeiten zugleich.")],
+    "mage": [("m_core", "Auto-Hits 1 bis 3", 1, "Drei Treffer laden den Ladungshieb."),
+             ("m_flow", "Auto-Hits 4 bis 6", 2, "Mit einem eigenen Ladungshieb und eigener Form."),
+             ("m_form2", "Arkane Welle", 2, "Nach drei Ladungshieben."),
+             ("m_form3", "Auto-Hits 7 bis 9 und Makellos", 3, "Makellos: drei Ladungshiebe ohne Treffer an dir.")]}
 
 
 def build():
@@ -343,7 +346,8 @@ def build():
     trees = {}
     for k, rows in TREES.items():
         trees[k] = [{"id": r[0], "name": r[1], "stats": r[2], "need": r[3], "text": [r[4]], "icon": r[5]} for r in rows]
-    return {"version": VERSION, "starts": starts, "nodes": sorted(nodes.values(), key=lambda n: n["id"]),
+    rows = {k: [{"id": r[0], "name": r[1], "pack": r[2], "text": [r[3]]} for r in v] for k, v in ROWS.items()}
+    return {"version": VERSION, "tree_version": TREE_VERSION, "rows": rows, "starts": starts, "nodes": sorted(nodes.values(), key=lambda n: n["id"]),
             "links": sorted([list(l) for l in links]), "trees": trees,
             "values": {k: list(v) for k, v in sorted(STATS.items())}}   # text and kind of every value (the totals of the window)
 

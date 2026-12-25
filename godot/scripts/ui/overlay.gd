@@ -327,6 +327,8 @@ func _plate(q: Vector2, nm: String, act: String, col: Color, near: bool) -> void
 	if near and not cam.is_position_behind(hf):
 		top = maxf(top, cam.unproject_position(hf).y + 30.0)
 	var r := Rect2(roundf(q.x - w * 0.5), roundf(top), w, 63.0)
+	if r.intersects(PackSigns.ROW):          # never on the signs of the packages: then over them
+		r.position.y = PackSigns.ROW.position.y - r.size.y - 4.0
 	draw_rect(r, Color(Color8(0x10, 0x0c, 0x16), 0.82))
 	draw_rect(r, Color(col, 0.55), false, 1.5)
 	Ui.text(self, Ui.serif_b(), q.x, r.position.y + 20.0, nm, 20, col, 1, 0.8)

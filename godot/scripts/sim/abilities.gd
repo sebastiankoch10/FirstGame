@@ -14,17 +14,12 @@ const INFO := -1                  # the card of a complete build ("Build vollsta
 const HEAL_FORM := 301                                                      # the neutral Heilung: Erneuerung
 const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall", "heilung"]     # the fairy's shield of light first (spell_variant_absorb)
 const ECHO_MAX := 12              # fmc_echo_add: at most so many echoes wait
-## K85 "Kugeln und Hits" (user 24.12.2026): the hits of her weapon release the active abilities. A ready ability
-## waits for the next hit; the hit releases all that are ready, one after the other in the order of the places. The
-## time it waited is taken off its next cooldown, so on average every ability casts as often as its cooldown says
-## (one that is a whole cooldown behind casts twice). While her weapon finds no one the abilities cast by themselves.
-const HIT_GAP := 6.0              # steps between the abilities one hit releases
-const HIT_AGAIN := 8.0            # steps to the second cast of an ability a whole cooldown behind
-const SELF_WAIT := 20.0           # steps without a blow and without an enemy in reach of her weapon: then they cast by themselves
-const HIT_WAIT_MAX := 240.0       # safety: an ability never waits longer than this for a hit
+## The hits of her weapon throw the active abilities, one per hit (Packs, user 25.12.2026; before, K85, a hit let all
+## that were ready go). None goes off without a hit. Only without her weapon (tests, measuring) they cast on their own
+## clocks, as soon as they are ready and find a target.
 ## The sockets (K85): an active ability has two, a passive one has one. The orb in the first makes it the Fassung of
 ## its form (a card with an element brings that orb along). The second of an active one: an orb of another element lets
-## its hits set the reaction of the two off themselves (Reactions.hit, the rule of the states), an orb of the same
+## its hits set the reaction of the two off (Reactions.hit) and colours its Ladungshieb (Packs), an orb of the same
 ## element makes its hits stronger. An orb stays where it is; a new one may take its place, the old one is gone.
 const SAME_MORE := 1.25           # two orbs of one element in an ability: its hits x1.25 (user 24.12.2026, as the gift)
 
@@ -35,10 +30,9 @@ var rng := 1                      # the offers have a random sequence of their o
 var echoes: Array = []            # f_echo: [seconds waited, form, values at half damage]
 var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
 var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
-var mix: Packs                    # prototype of the test room: the second orb colours the Ladungshieb (null: the game as it is)
+var packs: Packs                  # the packages of her hits (Sim sets it): the second versions they mix in act too
 var rx: Reactions                 # the reactions and fusions of the run (Sim sets it): the partners of the fusions cast too
-var on_hits := true               # K85: off, the abilities cast on their own clocks as before (measuring, tests of the forms)
-var idle := SELF_WAIT             # steps her weapon has had no blow under way and no enemy in reach (SELF_WAIT); a weapon that rests counts as that
+var on_hits := true               # off, the abilities cast on their own clocks (measuring, tests of the forms)
 
 func setup(seed_value: int) -> void:
 	rng = 1 + (absi(seed_value) * 7919) % (RNG_MOD - 1)
@@ -95,29 +89,14 @@ func find(id: int) -> Form:
 			return f
 	return null
 
-## A hit of her weapon goes off (Heavy: the first cut of a blow starts; Arcane: the staff lets go; K85): every active
-## ability that is ready is released, one after the other in the order of the places. `dir` is the direction of the hit.
-func weapon_hit(sim, dir: float) -> void:
-	idle = 0.0
-	if not enabled or not on_hits:
-		return
-	var els: Array = []
-	for f in active:
-		if f.cooldown > 0.0 or f.due > 0.0:
-			continue
-		f.due = els.size() * HIT_GAP + 1.0     # this step counts: the first one casts in the step of the hit
-		els.append(f.el)
-	if not els.is_empty():
-		sim.emit({"t": "ab_release", "x": sim.hero.x, "y": sim.hero.y, "dir": dir, "el": els[0], "els": els, "gap": HIT_GAP})
-
 ## The partners of the fusions: they left the bar and go on casting (rx.fused).
 func _fused() -> Array:
 	return [] if rx == null else rx.fused
 
-## Prototype: the second versions the Ladungshieb mixes in (Packs.twins). They are no abilities of the build: nothing
+## The second versions the Ladungshieb mixes in (Packs.twins). They are no abilities of the build: nothing
 ## finds, learns or offers them.
 func twins() -> Array:
-	return [] if mix == null else mix.twins.values()
+	return [] if packs == null else packs.twins.values()
 
 ## Is f still at work: on its place, in a fusion, or the second version of one that is?
 func works(f: Form) -> bool:
@@ -211,10 +190,8 @@ func preview(f: Form, el: int, socket: int = -1) -> Dictionary:
 		var same := el == f.el
 		var txt := "Zwei Kugeln %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(el), int(roundf((SAME_MORE - 1.0) * 100.0))]
 		if not same:
-			txt = "Seine Treffer zuenden die Reaktion %s selbst, bei jedem Gegner hoechstens alle %s s.\n%s" % [p.get("name", ""), String.num(Reactions.time_of("spell_gap"), 1).replace(".", ","), p.get("text", "")]
-			if mix != null:
-				txt = "Die Hiebe werfen weiter %s. Der Ladungshieb mischt %s dazu, im Finale fliegt %s." % [f.title(), AbilityData.title(fassung(f.id, el)), AbilityData.title(fassung(f.id, el))]
-		return {"id": f.id, "title": f.title(), "text": txt, "old": f.el2, "form": form, "socket": 1, "mix": mix != null and not same, "same": same, "react": "" if same else String(p.get("name", ""))}
+			txt = "Seine Treffer zuenden %s, bei jedem Gegner hoechstens alle %s s: %s\nSein Ladungshieb mischt %s dazu." % [p.get("name", ""), String.num(Reactions.time_of("spell_gap"), 1).replace(".", ","), p.get("text", ""), AbilityData.title(fassung(f.id, el))]
+		return {"id": f.id, "title": f.title(), "text": txt, "old": f.el2, "form": form, "socket": 1, "same": same, "react": "" if same else String(p.get("name", ""))}
 	var to := fassung(f.id, el)
 	return {"id": to, "title": AbilityData.title(to), "text": AbilityData.text(to), "old": f.el, "form": form, "socket": 0, "same": false, "react": ""}
 
@@ -230,7 +207,7 @@ func give_element(sim, f: Form, el: int, socket: int = -1) -> Form:
 		var was := f.el2
 		f.el2 = el
 		var p := Reactions.pair(f.el, el)
-		sim.emit(f.tag("ab_socket", {"title": f.title(), "mix": "" if mix == null or el == f.el else AbilityData.title(fassung(f.id, el)), "el2": el, "old": was, "same": el == f.el, "react": String(p.get("name", "")), "x": sim.hero.x, "y": sim.hero.y}))
+		sim.emit(f.tag("ab_socket", {"title": f.title(), "mix": "" if el == f.el else AbilityData.title(fassung(f.id, el)), "el2": el, "old": was, "same": el == f.el, "react": String(p.get("name", "")), "x": sim.hero.x, "y": sim.hero.y}))
 		return f
 	var to := fassung(f.id, el)
 	var list := active if f.active else passive
@@ -246,7 +223,8 @@ func give_element(sim, f: Form, el: int, socket: int = -1) -> Form:
 	nf.fused = f.fused                 # a fusion stays with its ability
 	nf.frank = f.frank
 	nf.el2 = f.el2                     # and so does the orb in its second socket (K85)
-	nf.due = f.due
+	if packs != null and nf.active:
+		packs.swap(sim, f, nf)
 	sim.emit(nf.tag("ab_element", {"title": nf.title(), "from": f.id, "old": f.el, "x": sim.hero.x, "y": sim.hero.y}))
 	return nf
 
@@ -418,20 +396,6 @@ func _dress(o: Dictionary) -> void:
 	if to > 0:
 		o["id"] = to
 
-## The abilities she holds whose element reacts with element el: [{with (title), name (of the reaction), el}], the
-## active ones first. A new card names them, so an element can be chosen for what it sets off.
-func mates(el: int) -> Array:
-	var out: Array = []
-	if el < 0:
-		return out
-	for g in active + passive:
-		if g.el < 0 or g.el == el:
-			continue
-		var p := Reactions.pair(el, g.el)
-		if not p.is_empty():
-			out.append({"with": g.title(), "name": p["name"], "el": g.el})
-	return out
-
 ## The card of an option: what the next rank is and what it changes.
 func card(sim, o: Dictionary) -> Dictionary:
 	if o.has("type"):
@@ -451,10 +415,6 @@ func card(sim, o: Dictionary) -> Dictionary:
 		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
 	if AbilityData.choice_rank(b) and not AbilityData.choice_rows(id).is_empty():
 		c["variants"] = true      # a choice rank: taking the card shows its two changes (spell_variant_options)
-	if held == 0:
-		var m := mates(f.el)
-		if not m.is_empty():
-			c["mates"] = m        # a new ability: which of hers it reacts with
 	return c
 
 ## The two cards of choice rank `r` of ability `id`: they replace the offer once the ability card was taken.
@@ -473,55 +433,19 @@ func variant_cards(id: int, r: int) -> Array:
 
 func step(sim) -> void:
 	var casters: Array = active if rx == null or rx.fused.is_empty() else active + rx.fused
-	if mix != null:
-		casters = casters + twins()
+	casters = casters + twins()
 	for f in casters + passive:
 		f.tune(sim)
 	var hero: Hero = sim.hero
 	var tick := 1.0 + hero.cd_speed + (1.0 if hero.desperate() else 0.0)   # Notwehr (ab3_cooldown_haste), Fliegende Formeln
-	idle = SELF_WAIT if not on_hits or not sim.weapon_enabled() else (0.0 if sim.weapon_engaged() else idle + 1.0)
-	var free: bool = idle >= SELF_WAIT         # her weapon finds no one: nothing waits for a hit
-	for f in casters:
-		if sim.heavy.packs != null:                 # prototype: the hits throw them (Packs), nothing cools down
+	if on_hits and sim.weapon_enabled():
+		for f in casters:                    # the hits throw them (Packs): nothing cools down
 			f.cooldown = 0.0
-			f.due = -1.0
 			f.step(sim)
-			continue
-		if rx != null and rx.fused.has(f) and not Reactions.apart:
-			f.cooldown = rx.joint_step(sim, f, enabled, false)     # the partner of a fusion only waits
-			f.step(sim)
-			continue
-		f.cooldown -= tick
-		if not enabled:
-			f.cooldown = maxf(0.0, f.cooldown)
-			f.due = -1.0
-		elif f.due > 0.0:
-			f.due -= 1.0
-		elif f.due == 0.0 and not free and f.cooldown > -HIT_WAIT_MAX:
-			f.due = -1.0             # it found no target on its own and her weapon is at work again: it waits for the hit
-		elif f.due < 0.0 and f.cooldown <= 0.0 and (free or f.cooldown <= -HIT_WAIT_MAX):
-			f.due = 0.0
-			if f.cooldown > -tick:
-				f.cooldown = 0.0      # ready in this very step: there is no wait to count
-		var go: bool = enabled and f.due == 0.0 and f.cooldown <= 0.0
-		var waited: float = f.cooldown
-		var before: int = f.casts
-		if rx != null and not rx.fused.is_empty() and (f.fused != 0 or rx.fused.has(f)):
-			f.cooldown = rx.joint_step(sim, f, enabled, go)     # the two of a fusion cast as one
-		elif go:
-			var v: Dictionary = f.values(sim)
-			if f.cast(sim, v):
-				f.cooldown = v["cooldown"]
-				f.casts += 1
-				if f.chose("f_echo"):
-					echo_add(f, v)
-		if f.casts > before:
-			# the time it waited for the hit counts: a whole cooldown at most, and then it casts once more at once
-			f.cooldown += maxf(waited, -f.cooldown)
-			f.due = HIT_AGAIN if f.cooldown <= 0.0 else -1.0
-		elif go:
-			f.cooldown = 0.0        # nobody in its reach: it stays released, and that wait does not count
-		f.step(sim)
+		if rx != null and not rx.fused.is_empty():
+			rx.joint_go(sim)
+	else:
+		_own_clocks(sim, casters, tick)
 	if enabled:
 		for f in passive:
 			f.step(sim)
@@ -531,6 +455,28 @@ func step(sim) -> void:
 		if not f.shards.is_empty():
 			Fields.shatter(sim, f)
 	_echo_step(sim)
+
+## Without her weapon (tests, measuring): each casts as soon as it is ready and finds a target (auto_spells_step).
+func _own_clocks(sim, casters: Array, tick: float) -> void:
+	for f in casters:
+		if f.mixed_in:
+			f.step(sim)
+			continue
+		if rx != null and rx.fused.has(f) and not Reactions.apart:
+			f.cooldown = rx.joint_step(sim, f, enabled)     # the partner of a fusion only waits
+			f.step(sim)
+			continue
+		f.cooldown = maxf(0.0, f.cooldown - tick)
+		if rx != null and not rx.fused.is_empty() and (f.fused != 0 or rx.fused.has(f)):
+			f.cooldown = rx.joint_step(sim, f, enabled)     # the two of a fusion cast as one
+		elif enabled and f.cooldown <= 0.0:
+			var v: Dictionary = f.values(sim)
+			if f.cast(sim, v):
+				f.cooldown = v["cooldown"]
+				f.casts += 1
+				if f.chose("f_echo"):
+					echo_add(f, v)
+		f.step(sim)
 
 ## The choice "Nachhall" (fmc_echo_add): the cast comes again echo_delay later at half damage; at most 12 wait.
 func echo_add(f: Form, v: Dictionary, at: Vector2 = Vector2.INF) -> void:

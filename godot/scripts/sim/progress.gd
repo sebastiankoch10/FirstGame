@@ -36,7 +36,7 @@ var xp_earned := 0.0
 var next_level_time := 0.0
 var choice: Array = []            # the open choice: cards {id, title, rank, text, rows}
 var choice_age := 0.0
-var choice_source := ""           # "levelup" or "chest"
+var choice_source := ""           # "levelup", "chest", "element" or "form"
 var reroll_left := REROLL_PER_RUN
 var levelups := 0
 var n := 0
@@ -286,6 +286,14 @@ func open_element_choice(sim, first: int) -> void:
 	choice_age = 0.0
 	sim.emit({"t": "choice_open", "source": "element"})
 
+## The window of a new package (Packs, user 25.12.2026): its form as three large cards, at the third package the form of
+## package 1 anew. The run waits like at a level-up.
+func open_form_choice(sim, pack: int) -> void:
+	choice = sim.packs.cards(sim, pack)
+	choice_source = "form"
+	choice_age = 0.0
+	sim.emit({"t": "choice_open", "source": "form"})
+
 ## The player takes card k of the open choice. A card of a choice rank first shows its two changes in the same window
 ## (order 02.12.2026); one of them is then learned with the rank.
 func choose(sim, k: int) -> bool:
@@ -300,6 +308,8 @@ func choose(sim, k: int) -> bool:
 		return true
 	if ty == "element":
 		sim.elements.grant(sim, int(c["el"]))       # echoice_take
+	elif ty == "form":
+		sim.packs.take(sim, int(c["pack"]), String(c["form"]))
 	elif ty == "fusion":
 		sim.reactions.take(sim, c)                  # rx_take
 	elif ty == "duo":
