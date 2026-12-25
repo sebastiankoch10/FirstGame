@@ -435,14 +435,17 @@ func handle(e: Dictionary) -> bool:
 					else:
 						_after(n * float(e["gap"]) / 60.0, func(): _release_glint(Sn, rdir))
 		"ab_pack_gather":
-			# prototype (Packs): while she winds up the blade takes the light of the ability it is about to throw
+			# prototype (Packs): while she winds up the light of the ability she is about to throw gathers at the blade: it
+			# shines on her, the ground and whoever stands there, and grows; before a Ladungshieb rings close in on her
 			if on:
 				var gq: float = e["q"]
-				var gk := 1.5 if e["last"] else 1.0
-				var gat := _at(e["x"] + U.ldx(18.0, e["dir"]), e["y"] + U.ldy(18.0, e["dir"]), 34.0)
-				fx.glow(gat, S["light"], (2.0 + 4.0 * gq) * gk, 0.1, (0.3 + 0.5 * gq) * gk, 0.16)
-				if gq > 0.5:
-					fx.burst(S["spark"], gat, 0.18 * gk, e["dir"])
+				var gat := _at(e["x"] + U.ldx(24.0, e["dir"]), e["y"] + U.ldy(24.0, e["dir"]), 30.0)
+				var gk := 1.6 if e["last"] else 1.0
+				fx.flash(gat, S["main"], (1.5 + 3.5 * gq) * gk, (2.4 + 1.4 * gq) * gk, 0.24)
+				fx.burst(S["spark"], gat, (0.12 + 0.2 * gq) * gk, e["dir"])
+				if e["last"]:
+					var gr := lerpf(150.0, 34.0, gq)
+					fx.ring(e["x"], e["y"], gr * 1.12, gr * 1.2, 0.16, S["main"], 1.4, 0.05)
 		"ab_pack_burst":
 			# the Ladungshieb and the finale: a ring in the colour of every ability they throw
 			fx.audio.play("w_heavy_ring", 0.9)

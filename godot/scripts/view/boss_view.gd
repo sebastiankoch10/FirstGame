@@ -372,26 +372,6 @@ func update(dt: float) -> void:
 		watchers.end()
 	hydra.end()
 
-const FRAME_TOP := 165.0       # world units above the middle of the picture that stay clear of the boss bar
-const FRAME_MAX := 135.0       # how far the camera leaves the heroine at most: she stays above the hud
-var _frame := 0.0
-
-## The target of the camera: while the hydra lives the point south of its pool; else the heroine, moved north as far as
-## the head of a boss above her needs to stay under the boss bar (reported: heads cut off at the top of the picture).
-func focus(p: Vector3, dt: float) -> Vector3:
-	var want := 0.0
-	var hy: float = sim.hero.y
-	for b in sim.bosses.list:
-		var def: BossDef = b["def"]
-		if b["dying"] or def.id == "hydra":
-			continue
-		var north := hy - float(b["y"])
-		var near := 1.0 - smoothstep(420.0, 620.0, Vector2(float(b["x"]) - sim.hero.x, north).length())
-		var top := north * sin(deg_to_rad(U.CAM_PITCH)) + def.height + float(HOVER.get(def.id, 0.0))
-		want = maxf(want, clampf((top - FRAME_TOP) / sin(deg_to_rad(U.CAM_PITCH)), 0.0, FRAME_MAX) * near)
-	_frame = lerpf(_frame, want, 1.0 - exp(-dt * 2.5))
-	return hydra.focus(p + Vector3(0.0, 0.0, -_frame / U.UNITS_PER_M), dt)
-
 # ---------------------------------------------------------------- the figure
 
 func _boss(b: Dictionary) -> void:

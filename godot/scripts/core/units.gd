@@ -25,7 +25,7 @@ const VIEW_X := 596.17
 const VIEW_TOP := 425.56
 const VIEW_BOTTOM := 286.8
 
-## How much wider the picture is than usual (the camera of the game stands back at a vista or when a boss enters,
+## How much wider the picture is than usual (the camera of the game stands back at a vista,
 ## CameraRig.pull): what the game keeps out of the picture stays out of the wider one too. 1 everywhere else.
 static var view_k := 1.0
 

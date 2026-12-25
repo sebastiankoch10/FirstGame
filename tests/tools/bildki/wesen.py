@@ -465,21 +465,55 @@ FIGURES = {
         "legs": {"which": "both legs below the apron", "parts": "the knees, the shins with their cloth wraps and the bare feet",
                  "keep": "the round iron helmet, the body, both arms with the gloves, the leather apron down to its torn "
                          "hem, the belt, the iron furnace tank on his back and the long iron pipe with the glowing ball",
-                 "hem": "leather apron", "hip": 1.0, "thick": (0.2, 0.18, 0.17), "foot": 0.3, "wide": 0.17, "stride": 0.3, "raise": 0.14,
+                 "hem": "leather apron", "tone": 1.05, "warm": (15, 0.38), "thick": (0.17, 0.16, 0.15), "foot": 0.34, "wide": 0.21, "stride": 0.34, "raise": 0.16,
+                 # counted from the hem the hip lay at the shoulders: the apron hides the whole thigh
+                 "hips": {"down": (566, 682), "down_left": (578, 682), "left": (572, 682), "up_left": (606, 682), "up": (606, 682)},
                  # written with the enlarged standing picture open (24.12.2026; the first text had bare pink legs, the
                  # picture has grey brown skin and a cloth wrap on the lower shins). Wrap and foot colours sampled, the
                  # skin of thigh and knee by eye.
                  "text": "two short thick legs with grey brown skin: bare strong knees and calves, a worn brown cloth wrap "
                          "round the lower half of each shin down to the ankle, big bare feet with toes",
                  "paint": {"thigh": ((132, 100, 90), (88, 64, 58)), "knee": ((146, 112, 100), (96, 70, 62)),
-                           "shin": ((116, 86, 67), (72, 52, 42)), "foot": ((161, 122, 100), (104, 76, 66))}},
-        "poses": {
-            "aim": "He swings the long iron pipe back over his shoulder for a throw: both hands grip the pipe, the glowing "
-                   "orange ball of molten glass at its end is raised high behind his head, the knees are bent.",
-            "strike": "He hurls the molten glass: the long iron pipe is swung forward with both arms stretched out and "
-                      "points {ahead} and down, the glowing orange ball of molten glass at its end is {ahead} of him, his "
-                      "upper body leans {ahead}.",
-        },
+                           "shin": ((116, 86, 67), (72, 52, 42)), "foot": ((161, 122, 100), (104, 76, 66)),},
+                 "behind_text": "two short thick legs with grey brown skin, a worn brown cloth wrap round the lower half of each shin "
+                                "down to the ankle, big bare feet",
+                 # straight from behind the painter gave loose legs beside the figure in 4 of 4: the legs of the standing picture
+                 "own": ("up",),
+                 # behind the apron: edges of the painted sheet's own apron and pipe
+                 "stray": {"down": [[(200, 400), (800, 400), (800, 695), (200, 695)]],
+                           "down_left": [[(200, 400), (800, 400), (800, 690), (480, 690), (468, 730), (200, 730)]],
+                           "left": [[(200, 400), (800, 400), (800, 690), (484, 690), (482, 750), (200, 750)]],
+                           "up_left": [[(200, 400), (800, 400), (800, 690), (200, 690)]]}},
+        "swing": {
+            "butt": 80,
+            "views": {
+                "down": {"shoulder": (468, 472), "wrist": (414, 645), "shaft": [(352, 723), (382, 687)], "cap": 490,
+                         "arm": [(440, 462), (484, 462), (483, 500), (480, 545), (468, 555), (466, 580), (462, 606), (434, 634), (386, 634),
+                                 (388, 580), (402, 560), (420, 530), (428, 505)],
+                         "weapon": [(384, 630), (436, 630), (442, 668), (434, 690), (410, 704), (350, 760), (345, 850), (240, 850),
+                                    (240, 740), (320, 725), (374, 680), (372, 655)],
+                         "rest": [(428, 640), (462, 606), (460, 594), (486, 582), (487, 608), (440, 664)]},
+                "down_left": {"arm_from": "down", "shoulder_to": (474, 474),
+                              "clear": [(450, 492), (473, 492), (473, 520), (481, 535), (480, 556), (483, 580), (483, 622), (455, 640),
+                                        (446, 658), (420, 670), (340, 720), (330, 800), (225, 800), (225, 660), (300, 660), (384, 630),
+                                        (405, 590), (412, 550), (440, 525)]},
+                "left": {"arm_from": "down", "shoulder_to": (496, 478),
+                         "clear": [(466, 530), (480, 534), (480, 560), (482, 580), (483, 622), (458, 645), (450, 672), (410, 682),
+                                   (340, 725), (330, 800), (225, 800), (225, 670), (395, 640), (425, 590), (435, 550)]},
+                "up_left": {"shoulder": (510, 470), "wrist": (446, 642), "shaft": [(362, 678), (420, 652)], "cap": 490,
+                            "arm": [(484, 460), (530, 460), (533, 500), (530, 520), (518, 546), (508, 570), (498, 595), (474, 625),
+                                    (424, 625), (430, 570), (445, 555), (465, 535), (472, 510)],
+                            "weapon": [(420, 622), (474, 622), (478, 645), (470, 662), (440, 674), (428, 668), (350, 704), (335, 770),
+                                       (240, 770), (240, 670), (330, 662), (420, 635)],
+                            "rest": [(464, 628), (496, 594), (520, 594), (522, 608), (512, 624), (474, 645)]},
+                "up": {"arm_from": "up_left", "shoulder_to": (510, 470),
+                       "clear": [(478, 490), (518, 490), (518, 540), (514, 560), (500, 592), (518, 592), (518, 614), (478, 645),
+                                 (476, 662), (440, 676), (350, 704), (335, 770), (240, 770), (240, 670), (330, 662), (418, 632),
+                                 (430, 570), (445, 555), (465, 535), (470, 510)]}},
+            "poses": {"aim": {"down": (78, 108, -4), "down_left": (80, 104, -5), "left": (84, 106, -6), "up_left": (80, 112, -4),
+                              "up": (76, 110, -3)},
+                      "strike": {"down": (28, -60, 3), "down_left": (52, -18, 6), "left": (64, -8, 8), "up_left": (72, 34, 5),
+                                 "up": (80, 44, 3)}}},
         "moves": {"idle": ("stand", 1, 0.0), "walk": "legs", "attack": ["aim", "strike"], "hurt": ["lean:9"],
                   "death": ["lean:28", "lean:58", "lean:84"]},
     },
@@ -762,6 +796,8 @@ def swung_arm(f, folder, view, pose):
         a[np.bincount(parts.ravel())[parts] < 60] = 0       # loose bits of outline
         return a
     gone = inside(s["clear"]) if "clear" in s else inside(s["arm"]) | inside(s["weapon"])
+    if "cap" in s:                                  # a bare shoulder stays on the body down to this row and covers the joint
+        gone[:s["cap"]] = False
     gone |= inside(s["rest"]) if "rest" in s else False                     # the end of the shaft that shows beside the hip
     body = own.copy()
     body[gone] = 0
@@ -1150,6 +1186,7 @@ def walk_of(figure, folder):
          # the colour of the standing legs: painted legs that came out redder, yellower or darker are drawn to it (toned)
          # "tone": False for none, a number for how much lighter the legs may get at most (laufen.toned)
          "tone": {view: plate_tone(standing(f, folder, view)) for view in views_of(f)} if f["legs"].get("tone", True) else {},
+         "warm": f["legs"].get("warm"),             # (hue, saturation) for skin that came out grey (laufen.warmed)
          "tone_most": None if isinstance(f["legs"].get("tone", True), bool) else f["legs"]["tone"],
          "gaps": f["legs"].get("gaps", False),      # ground closed in between leg and tail goes too (laufen.without_gaps)
          "from": starts if f["legs"].get("gaps") else {},

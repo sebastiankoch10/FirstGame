@@ -9,8 +9,8 @@ const GAP := 4.0
 const LAST := 42.0
 const BLOCK := 3.0 * ICON + 2.0 * GAP + 8.0 + LAST
 const APART := 16.0
-const X0 := 960.0 - (3.0 * BLOCK + 2.0 * APART) * 0.5
-const Y := 858.0
+const X0 := 932.0 - (3.0 * BLOCK + 2.0 * APART) * 0.5       # left of the middle: the sockets of the right orb stay free
+const Y := 856.0
 const DARK := Color(0.07, 0.055, 0.07, 0.92)
 
 var sim: Sim

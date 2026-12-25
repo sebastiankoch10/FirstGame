@@ -171,7 +171,7 @@ func tick(sim, hv) -> void:
 		return
 	if hv.clock >= gather:
 		var q: float = clampf(hv.clock / maxf(1.0, hv.strokes[0]["t0"]), 0.0, 1.0)
-		gather = hv.clock + lerpf(12.0, 6.0, q)
+		gather = hv.clock + (5.0 if now["hit"] == NEED else lerpf(12.0, 6.0, q))
 		var F: Array = now["forms"]
 		var f: Form = F[int(hv.clock / 6.0) % F.size()]
 		sim.emit({"t": "ab_pack_gather", "x": sim.hero.x, "y": sim.hero.y, "dir": hv.dir, "el": f.el, "q": q, "last": now["hit"] == NEED})

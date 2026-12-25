@@ -2,8 +2,8 @@ class_name CameraRig
 extends Node3D
 ## The camera of the GameMaker version: field of view 28 degrees, looking down at 52 degrees from 22.6 m, so the
 ## picture shows 960 x 540 world units around its target. Shake as in K76: trauma squared, at most 10 world units.
-## Since 24.12.2026 (world rule, user) it stands back for a while at a vista and when a boss enters (pull); in a fight
-## it stays as it was.
+## Since 24.12.2026 (world rule, user) it stands back for a while at a vista (pull); in a fight and with a boss it stays
+## on the heroine at this distance (user 25.12.2026).
 
 const SHAKE_UNITS := 10.0
 const SHAKE_DECAY := 1.8
@@ -19,7 +19,7 @@ var _t := 0.0
 
 var kicks := 0                  # shakes asked for (also when the setting adds none): measuring the five rules
 var pull := 0.0                 # 0..1 how far it stands back now
-var pull_want := 0.0            # where the scene wants it (main.gd: vistas, the entrance of a boss)
+var pull_want := 0.0            # where the scene wants it (main.gd: vistas)
 
 func _init() -> void:
 	cam.fov = U.CAM_FOV

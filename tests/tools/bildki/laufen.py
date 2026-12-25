@@ -455,6 +455,18 @@ def toned(painted, tone, above, most=None):
     return Image.fromarray(a, "RGBA"), own
 
 
+def warmed(legs, hue, full):
+    """Grey skin of painted legs in the colour of the standing picture (Glutschuerer 25.12.2026: grey brown legs under a
+    body with warm skin): pixels with little colour get this hue and at least this saturation, lines stay dark."""
+    a = np.asarray(legs.convert("RGBA")).copy()
+    h, s, v = hues(a[..., :3])
+    grey = np.clip((0.34 - s) / 0.08, 0, 1) * np.clip((v - 0.12) / 0.1, 0, 1) * (a[..., 3] > 0)
+    new = np.stack([np.full(h.shape, hue * 255 / 360), np.maximum(s, full) * 255, v * 255], -1).clip(0, 255).astype(np.uint8)
+    new = np.asarray(Image.fromarray(new, "HSV").convert("RGB"))
+    a[..., :3] = (a[..., :3] * (1 - grey[..., None]) + new * grey[..., None]).round().astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
+
 def painted_legs(w, out, view, n, top):
     """The painted legs of one step, only where the sketch has legs."""
     painted = cut_legs(out / f"{view}_{n}_beine.png")
@@ -470,7 +482,7 @@ def painted_legs(w, out, view, n, top):
             if own and (abs(own[0] - tone[0]) > 8 or own[3] < 0.75 * tone[3]):
                 print(f"{view} {n}: Beine gemalt mit Farbton {own[0]:.0f} Grad und Lichtern bei {own[3]:.2f}, "
                       f"Standbild {tone[0]:.0f} Grad und {tone[3]:.2f}: angeglichen")
-        return legs
+        return warmed(legs, *w["warm"]) if w.get("warm") else legs
     feet = near.copy()
     feet.paste(0, (0, 0, CANVAS, GROUND - 130))                 # painted feet may be longer than the sketch
     near = ImageChops.lighter(near.filter(ImageFilter.MaxFilter(25)),
