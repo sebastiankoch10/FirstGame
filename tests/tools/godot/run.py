@@ -16,13 +16,18 @@ the picture shows the title instead (godot/scripts/title.gd: title_mode=slots|ma
 Pictures and films go to %LOCALAPPDATA%/FirstGame-Tests/godot, never into the project.
 
 Pictures and films need a real window. By default it lies below all screens and takes no focus, so the PC stays
-usable while they run (user 20.12.2026); --front shows the window on the main screen instead.
+usable while they run (user 20.12.2026); --front shows it in full screen instead. Either way it opens on the screen of
+the laptop, never on the external monitor (user 25.12.2026; screens.py): Godot shows a corner of it until the game has
+loaded and moves it away.
 """
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import screens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 PROJECT = ROOT / "godot"
@@ -86,13 +91,17 @@ def window_run(args, timeout=600):
     """Runs the game in a window (pictures, films). In the background unless --front was given: the window lies
     far below every screen and cannot take the focus."""
     size = ["--windowed", "--resolution", "1920x1080"]
+    lap = screens.laptop()
     if FRONT:
-        return godot(["--fullscreen"] + args, timeout=timeout)
+        place = ["--position", f"{lap[0]},{lap[1]}"] if lap else []
+        return godot(["--fullscreen"] + place + args, timeout=timeout)
     # The project starts as full screen; for pictures it is a plain window that takes no focus. Godot keeps the start
-    # position on a screen (a strip at the lower edge for a moment); the game then moves it away (option background).
+    # position on a screen, on the main one if it lies on none: so the window starts in the lower right corner of the
+    # laptop (a third of it shows for a moment); the game then moves it away (option background).
+    place = f"{lap[0] + lap[2] - 640},{lap[1] + lap[3] - 360}" if lap else "0,20000"
     OVERRIDE.write_text("[display]\n\nwindow/size/no_focus=true\nwindow/size/mode=0\n", encoding="utf-8")
     try:
-        return godot(size + ["--position", "0,20000"] + args + ["background"], timeout=timeout)
+        return godot(size + ["--position", place] + args + ["background"], timeout=timeout)
     finally:
         OVERRIDE.unlink(missing_ok=True)
 
