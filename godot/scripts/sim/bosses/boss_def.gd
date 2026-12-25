@@ -17,6 +17,7 @@ var main := true                  # a main boss (minute 10, 20, 30); else a mini
 var enrage_name := "Vernichtung"  # the name bar of its Vernichtungsangriff
 var abilities: Array = []         # [key, name] in the order of its abilities 1..9
 var mats: Array[String] = []      # what its onslaught is made of, in turn ("fire", "ice", ...; BossCraft); none: fire as before
+var breaks: Array[String] = []    # kinds of its blocks that break the walls it raised (BossWalls)
 var intro := 1.2                  # how long it enters before its first step (the witches and the behemoth 1.7)
 var settle := 0.65                # pause after the entry and after a change of phase (boss_encounter_timing)
 var transition := 1.1             # length of a change of phase
@@ -80,6 +81,35 @@ func interject(_sim, _b: Dictionary) -> bool:
 ## A step of its own kind; true when it was taken.
 func step_extra(_sim, _b: Dictionary, _s: Dictionary) -> bool:
 	return false
+
+## A plain strike of the script (step "strike", Boss-Design E6): no name bar. blow: which one (the figure's pose).
+static func strike_now(sim, b: Dictionary, blow: String, warning: float, active: float) -> bool:
+	sim.bosses.windup(b, "strike", warning, active)
+	b["cast"] = ""
+	b["blow"] = blow
+	sim.emit({"t": "boss_cast", "hid": b["hid"], "key": "strike", "x": b["x"], "y": b["y"], "warning": warning})
+	return true
+
+## A task of the script (step "task"): its name runs over the boss until it is decided the first time.
+static func task_now(sim, b: Dictionary, warning: float, active: float, say: String) -> bool:
+	sim.bosses.windup(b, "task", warning, active, say)
+	b["task_n"] = int(b.get("task_n", 0)) + 1
+	sim.emit({"t": "boss_cast", "hid": b["hid"], "key": "task", "x": b["x"], "y": b["y"], "warning": warning})
+	return true
+
+## Chance for a task that every run draws the same way: from the fight and how many tasks it had.
+static func chance(b: Dictionary) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(b["hid"]) * 6101 + int(b.get("task_n", 0)) * 257 + int(b["phase"])
+	return rng
+
+## Shows a place for a moment without a blow (a task that has to be remembered): BossCraft lets it glow from `wait`
+## seconds on for `time`. o: the fields of a block that give its shape (shape, x, y, r, inner, angle, span, width, mat).
+static func show(b: Dictionary, wait: float, time: float, o: Dictionary) -> void:
+	var s := {"at": float(b["clock"]) + wait, "time": time, "shape": "circle", "inner": 0.0, "angle": 0.0, "span": 360.0, "width": 48.0,
+		"gap_w": 0.0, "gap_a": 0.0, "spin": 0.0, "age": 0.0, "warning": 1.0, "mat": "fire", "id": 9000 + (b["shown"] as Array).size()}
+	s.merge(o, true)
+	b["shown"].append(s)
 
 ## Where it enters (Vector2.INF: in front of the heroine, Bosses.spawn).
 func home(_sim) -> Vector2:

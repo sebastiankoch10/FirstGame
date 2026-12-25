@@ -9,7 +9,6 @@ extends FxKit
 ## Bent air (bend) only shows on big hits: the finisher that closes a combo, the finale and its sword circles, the
 ## big step of an ability from rank 6 (fx_abilities.gd), the landing of a leaping elite and a heavy strike that hits the hero.
 
-const DRAGON := preload("res://scripts/sim/bosses/boss_dragon.gd")
 const FIRE := Color(1.0, 0.45, 0.12)
 const FIRE_HOT := Color(1.0, 0.82, 0.55)
 const SOOT := Color(0.085, 0.060, 0.052, 0.44)     # the smoke of a fire: dark, so the fire in it stays the brightest
@@ -22,12 +21,9 @@ const COURT_LIGHT := {"silk": Color(1.0, 0.88, 0.95), "glass": Color(1.0, 0.9, 0
 	"masks": Color(1.0, 0.8, 0.62)}   # the light of a court boss's blocks (court_impact: light_pulse)
 ## The light of a miniboss: the colour of its runes (hz_look_activate: the light of its lightning and of its throw).
 const MINI_LIGHT := {"sentinel": Color(0.45, 1.0, 0.92), "warden": Color(0.78, 0.5, 1.0), "thornkeeper": Color(1.0, 0.6, 0.34)}
-const BOLT_LIGHT := Color(0.7, 0.85, 1.0)
-const COURT_ACCENT := 0.14        # court_impact: one cue of its blocks at most this often
 
 var world: WorldView
 var rig: CameraRig
-var _accent := {}                 # owner -> the run's clock until its next cue may sound (court_impact)
 var audio: Sfx
 var enabled := true
 ## Measuring the five rules (tests/tools/godot/rules.py, option fx_probe=air,nolight,others): "air" puts every effect
@@ -316,17 +312,13 @@ func handle(e: Dictionary) -> void:
 				glow(_fig(e["x"], e["y"], 10.0), SWAMP_LIGHT, 3.0, 0.2, 0.7, 0.18)
 		"boss_strike":
 			_hydra_strike(e)
-		"boss_ice_break":
+		"boss_wall_break":
 			boss.shatter(e)
 		"hz_on":
-			if int(e.get("owner", 0)) != 0 and boss.strike(e):
-				return
 			if e["kind"] == "enrage":
 				boss.doom(String(sim.bosses.by_hid(int(e["owner"])).get("key", "")))
-			elif String(e["kind"]).begins_with("ons_"):
-				_onslaught(e)
 			elif int(e.get("owner", 0)) != 0:
-				_boss_strike(e)
+				boss.strike(e)
 			elif e["kind"] == "frost":
 				if crowd("frost") < 3:
 					audio.play("e_ice_cast", 0.35)
@@ -640,8 +632,6 @@ func _boss(e: Dictionary) -> void:
 				audio.play("swamp_roar", 0.9)
 			rig.add_trauma(0.3)
 		"boss_cast":
-			if dragon and e["key"] == "volley" and enabled:
-				_salvo_lanes(e)
 			for c in e.get("cue", []):                    # a court boss sounds the cue of its cast (court_begin: fg_sfx)
 				audio.play(c, 0.8)
 			if dragon:
@@ -651,7 +641,7 @@ func _boss(e: Dictionary) -> void:
 		"boss_release":
 			var k: String = e["key"]
 			if COURT_LIGHT.has(who):
-				return                                    # its blocks sound and shine when they strike (_court_impact)
+				return                                    # its blocks sound and shine when they strike (BossCraft.strike)
 			if MINI_LIGHT.has(who):
 				# a miniboss: its fans fly with a dark cast, its rush starts with a heavy swing; the rest sounds when it strikes
 				if k in ["fan", "ring"]:
@@ -729,41 +719,9 @@ func _boss(e: Dictionary) -> void:
 		"boss_enrage":
 			audio.play("dragon_roar" if dragon else ("swamp_roar" if swamp else "boss_phase"), 1.0)
 			rig.add_trauma(0.4)
-			if enabled and not twins:
-				_annihilation(hot)
 		"boss_shots":
 			var fam := int(e["fam"])
 			audio.play(SHOT_CUE.get(fam, "e_dark_cast"), 0.45)
-
-## The Vernichtungsangriff closes in on her: rings of tall flames rise from the ground, each nearer than the last.
-func _annihilation(hot: Color) -> void:
-	var hero := sim.hero
-	for wave in 6:
-		var r := 11.0 - wave * 1.7
-		var n := 30 - wave * 3
-		for i in n:
-			var a := TAU * i / n + wave * 0.6
-			var p := _fig(hero.x, hero.y, 2.0) + Vector3(cos(a) * r, 0.0, sin(a) * r)
-			var h := 1.6 + 0.3 * wave
-			abilities.later.append([wave * 0.95 + 0.012 * i, matter.lick.bind(p, h * 0.6, h, 1.1, hot.lerp(FIRE, 0.6))])
-
-## The lanes of the Void-Salven are laid out on the ground before the first shot flies.
-func _salvo_lanes(e: Dictionary) -> void:
-	var b: Dictionary = sim.bosses.by_hid(int(e["hid"]))
-	if b.is_empty():
-		return
-	var m := DRAGON.mouth(b)
-	var aim := U.pdir(m.x, m.y, sim.hero.x, sim.hero.y)
-	var three := [Color(0.03, 0.0, 0.08), Color(0.32, 0.1, 0.6), Color(0.85, 0.65, 1.0)]
-	var w := float(e.get("warning", 0.9))
-	for lane in 5:
-		var dir := aim + (lane - 2) * 13.0
-		var turn := FxBodies.yaw(dir)
-		for k in 8:
-			var d := 90.0 + k * 62.0
-			var p := _fig(m.x + U.ldx(d, dir), m.y + U.ldy(d, dir), 3.0)
-			abilities.bodies.sh.bit("shard", three, p, turn, Vector3(1.0, 0.25, 0.8), maxf(0.3, w - k * 0.05 + 0.3),
-				{"keep": true, "delay": k * 0.05, "grow": 0.15, "out": 0.25})
 
 ## The sound of a boss's fan as it flies (dark orbs if not named).
 const SHOT_CUE := {Shots.FAM_WIND: "e_wind_cast", Shots.FAM_GLASS: "e_ice_cast", Shots.FAM_STAR: "e_light_hit", Shots.FAM_ROSE: "e_fire_cast"}
@@ -830,130 +788,23 @@ func _hydra_strike(e: Dictionary) -> void:
 			rig.add_trauma(0.4)
 			world.ripple(e["x"], e["y"], 0.8)
 
-## A block of a boss attack fires: impacts throw light, sparks and a shake (the bodies themselves are BossView's).
-## The impacts of the onslaught burst like the bomb of the pickups, smaller (user 22.12.2026).
-## calm: the salvo of her own fuse, which shakes nothing.
-func _onslaught(e: Dictionary, calm := false) -> void:
-	if e["shape"] != "circle":
-		audio.play("e_fire_big", 0.5)
-		rig.add_trauma(0.15)
-		return
-	var at := _fig(e["x"], e["y"], 20.0)
-	var k: float = float(e["r"]) / 62.0
+## The salvo of her own fuse bursts like the bomb of the pickups, smaller (user 22.12.2026); it shakes nothing.
+func fuse_burst(x: float, y: float, r: float) -> void:
+	var at := _fig(x, y, 20.0)
+	var k := r / 62.0
 	if crowd("onslaught") < 4:
 		audio.play("e_fire_big", 0.6)
-		if not calm:
-			rig.add_trauma(0.12)
 	if not enabled:
 		return
-	ring(e["x"], e["y"], 12.0, float(e["r"]) * 1.5, 0.3, FIRE, 2.0, 0.07)
+	ring(x, y, 12.0, r * 1.5, 0.3, FIRE, 2.0, 0.07)
 	glow(at, Color(1.0, 0.6, 0.3), 2.4, 0.4, 1.5 * k, 0.14)
 	flash(at + Vector3(0, 0.6, 0), Color(1.0, 0.55, 0.22), 14.0, 8.0, 0.3)
 	burst("spark", at, 0.8)
 	matter.blast(at, 3.0 * k, 0.8, FIRE, SOOT, 0.9)
 	if crowd("onslaught_dust") < 3:
-		matter.thud(_fig(e["x"], e["y"], 1.0), 3.4 * k, 0.6)
-	world.ripple(e["x"], e["y"], 0.35)
-	mark(e["x"], e["y"], float(e["r"]) * 1.6 / U.UNITS_PER_M, 1.4, 0.7, 0.2, 1.6, FIRE)
-
-func _boss_strike(e: Dictionary) -> void:
-	var k: String = e["kind"]
-	if not (e.get("cue", []) as Array).is_empty():
-		_court_impact(e)
-		return
-	if k in ["dragon_meteor", "dragon_magma", "dragon_meteor_ring"]:
-		if crowd("b_impact") <= 3:
-			audio.play("e_fire_big", 0.7)
-			rig.add_trauma(0.12)
-			if enabled:
-				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
-				flash(p, FIRE, 3.0, 5.0, 0.25)
-				burst("spark", p, 0.6)
-				_blow(e, 3.4, FIRE, SOOT)
-	elif k == "dragon_meteor_cell":
-		audio.play("e_fire_big", 0.9)
-		rig.add_trauma(0.3)
-		_blow(e, 5.5, FIRE, SOOT)
-	elif k == "dragon_slam":
-		rig.add_trauma(0.2)
-		_blow(e, 7.0, Color.BLACK, SOOT)
-	elif k in ["dragon_fire_ring", "dragon_twister", "dragon_cone"]:
-		if crowd("b_ring") <= 2:
-			audio.play("e_fire_cast", 0.45)
-	elif k in ["swamp_mushroom", "swamp_bloom_core"]:
-		if crowd("b_impact") <= 2:
-			audio.play("swamp_spores", 0.6)
-			rig.add_trauma(0.12)
-			if enabled:
-				flash(_fig(e["x"], e["y"] + Hazards.FEET, 20.0), SWAMP_LIGHT, 2.5, 5.0, 0.25)
-				matter.puff(_fig(e["x"], e["y"] + Hazards.FEET, 16.0), 3.2, 1.3, MIRE)
-	elif k == "swamp_roots":
-		if crowd("b_impact") <= 2:
-			audio.play("swamp_roots", 0.55)
-	elif k == "swamp_spit":
-		audio.play("swamp_spit", 0.5)
-		if enabled:
-			flash(_fig(e["x"], e["y"] + Hazards.FEET, 10.0), SWAMP_LIGHT, 2.0, 4.0, 0.2)
-	elif k == "swamp_wave":
-		rig.add_trauma(0.2)
-	elif k == "mini_lightning":
-		# the bolt strikes from the sky over exactly its circle (hz_look_activate: lightning and its light)
-		audio.play("e_bolt_big", 0.8)
-		rig.add_trauma(0.15)
-		if enabled:
-			var ground := _fig(e["x"], e["y"] + Hazards.FEET, 2.0)
-			bolt(_fig(float(e["x"]) - 14.0, float(e["y"]) + Hazards.FEET, 420.0), ground, BOLT_LIGHT, 3.0, 0.22, 0.6, 0.22)
-			bolt(_fig(float(e["x"]) + 10.0, float(e["y"]) + Hazards.FEET, 300.0), ground, BOLT_LIGHT, 1.4, 0.12, 0.8, 0.16, 0.03, 30.0)
-			flash(_fig(e["x"], e["y"] + Hazards.FEET, 30.0), BOLT_LIGHT, 4.0, 7.0, 0.3)
-			burst("spark", ground, 0.7)
-	elif k == "mini_lob":
-		if crowd("b_impact") <= 3:
-			audio.play("e_fire_big", 0.7)
-			rig.add_trauma(0.15)
-			if enabled:
-				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
-				flash(p, FIRE, 3.0, 5.0, 0.3)
-				burst("spark", p, 0.6)
-				_blow(e, 3.2, FIRE, SOOT)
-	elif k == "mini_charge":
-		audio.play("heavy_slam", 0.8)
-		rig.add_trauma(0.25)
-		_blow(e, 4.0, Color.BLACK, SOOT)
-	elif k == "mini_thorns":
-		if crowd("b_impact") <= 2:
-			audio.play("swamp_roots", 0.55)
-
-## The matter of a boss's blow: fire that turns to smoke (none if black) and the dust of the ground round it.
-func _blow(e: Dictionary, size: float, fire: Color, smoke: Color) -> void:
-	if not enabled:
-		return
-	var y := float(e["y"]) + Hazards.FEET
-	if fire != Color.BLACK:
-		matter.blast(_fig(e["x"], y, 14.0), size, 0.85, fire, smoke, 0.9)
-	if sim.map.is_dry(e["x"], y) and crowd("b_dust") < 5:
-		matter.thud(_fig(e["x"], y, 1.0), size * 1.15, 0.8)
-
-## A block of a court boss strikes (court_impact): at most every COURT_ACCENT per boss its cue (a thread snaps taut with
-## the bow and its hit) and a light of the boss's colour where it strikes; a landing shakes the picture.
-func _court_impact(e: Dictionary) -> void:
-	var owner := int(e["owner"])
-	var k: String = e["kind"]
-	if k.ends_with("_land"):
-		rig.add_trauma(0.3)
-		_blow(e, 5.0, Color.BLACK, SOOT)
-	if sim.time < float(_accent.get(owner, -1.0)):
-		return
-	_accent[owner] = sim.time + COURT_ACCENT
-	var cues: Array = ["w_bow_shot", "w_arrow_hit"] if k.ends_with("_thread") else e["cue"]
-	for c in cues:
-		audio.play(c, 0.7)
-	if enabled:
-		var who := String(sim.bosses.by_hid(owner).get("key", ""))
-		var p := Vector2(e["x"], e["y"])
-		if e["shape"] == "line":                      # a strip lights up where it passes nearest to her
-			var d := Vector2(U.ldx(1.0, e["angle"]), U.ldy(1.0, e["angle"]))
-			p += d * clampf(d.dot(Vector2(sim.hero.x, sim.hero.y - Hazards.FEET) - p), 0.0, float(e["r"]))
-		flash(_fig(p.x, p.y + Hazards.FEET, 20.0), COURT_LIGHT.get(who, PALE), 1.4, 3.0, 0.22)   # pale figures blow out under more
+		matter.thud(_fig(x, y, 1.0), 3.4 * k, 0.6)
+	world.ripple(x, y, 0.35)
+	mark(x, y, r * 1.6 / U.UNITS_PER_M, 1.4, 0.7, 0.2, 1.6, FIRE)
 
 func _swing(e: Dictionary) -> void:
 	var c := _wcol(int(e.get("el", -1)))

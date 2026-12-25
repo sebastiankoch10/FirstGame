@@ -71,6 +71,71 @@ func _goal(sim: Sim) -> Vector2:
 	var p: Array = loop_m[(leg - e) % loop_m.size()]
 	return U.m_to_u(p[0], p[1])
 
+## The place a boss makes her stand on next (Hazards.tower), the shadow from a glare, away from a gaze; INF: none.
+func _task(sim: Sim) -> Vector2:
+	var next := {}
+	for z in sim.hazards.list:
+		var left := float(z["warning"]) - float(z["age"])
+		if z["shape"] == "gaze" and left < 0.35 and left > -0.2:
+			return Vector2(sim.hero.x * 2.0 - float(z["x"]), sim.hero.y * 2.0 - float(z["y"]))
+		if z["shape"] == "glare" and left > -0.2 and left < 1.9:
+			var o := Vector2(z["x"], z["y"])
+			var her := Vector2(sim.hero.x, sim.hero.y - Hazards.FEET)
+			var to := Vector2.INF
+			for q: Vector2 in z["covers"]:
+				var p := q + (q - o).normalized() * float(z["r"]) * 0.45
+				if to == Vector2.INF or her.distance_to(p) < her.distance_to(to):
+					to = p
+			return to + Vector2(0, Hazards.FEET) if to.distance_to(her) > 8.0 else Vector2.INF
+	for z in sim.hazards.list:                             # what she has to run out of: a cage through its gap, a tie straight away
+		if z.get("leave", false) and float(z["age"]) < float(z["warning"]) + float(z["active"]):
+			var r := maxf(float(z["r"]), float(z["grow_from"]))
+			var her := Vector2(sim.hero.x, sim.hero.y - Hazards.FEET)
+			if her.distance_to(Vector2(z["x"], z["y"])) > r + 24.0:
+				continue
+			var a := Hazards.gap_angle(z) if float(z["gap_w"]) > 0.0 else U.pdir(z["x"], z["y"], her.x, her.y)
+			return Vector2(float(z["x"]) + U.ldx(r + 70.0, a), float(z["y"]) + U.ldy(r + 70.0, a) + Hazards.FEET)
+	var kept := _remembered(sim)
+	if kept != Vector2.INF:
+		return kept
+	for z in sim.hazards.list:                             # a throw: she stands where it does not carry her into harm
+		if z["shape"] == "push" and z.has("stand") and float(z["age"]) < float(z["warning"]) and float(z["warning"]) - float(z["age"]) < 2.2:
+			var d := U.pdist(z["x"], z["y"], sim.hero.x, sim.hero.y - Hazards.FEET)
+			var a := U.pdir(z["x"], z["y"], sim.hero.x, sim.hero.y - Hazards.FEET)
+			var want: Vector2 = z["stand"]
+			if d < want.x or d > want.y:
+				var to := (want.x + want.y) * 0.5
+				return Vector2(float(z["x"]) + U.ldx(to, a), maxf(float(z["y"]), float(z["y"]) + U.ldy(to, a)) + Hazards.FEET)
+			return Vector2.INF
+	for z in sim.hazards.list:
+		if z["shape"] == "tower" and float(z["age"]) < float(z["warning"]) and (next.is_empty() or float(z["warning"]) - float(z["age"]) < float(next["warning"]) - float(next["age"])):
+			next = z
+	if next.is_empty() or Hazards.contains(next, sim.hero.x, sim.hero.y - Hazards.FEET) and U.pdist(sim.hero.x, sim.hero.y, next["x"], float(next["y"]) + Hazards.FEET) < 8.0:
+		return Vector2.INF
+	return Vector2(next["x"], float(next["y"]) + Hazards.FEET)
+
+## A pattern she was shown before (Hazards "plan"): the nearest place its next blow leaves out, and there she stays.
+func _remembered(sim: Sim) -> Vector2:
+	var soon := 2.0
+	var blow: Array = []
+	for z in sim.hazards.list:
+		var left := float(z["warning"]) - float(z["age"])
+		if not z.get("plan", false) or left < -float(z["active"]) or left > soon + 0.05:
+			continue
+		if left < soon - 0.05:
+			blow = []
+			soon = left
+		blow.append(z)
+	if blow.is_empty():
+		return Vector2.INF
+	var her := Vector2(sim.hero.x, sim.hero.y - Hazards.FEET)
+	for r in range(0, 420, 20):
+		for i in (1 if r == 0 else 16):
+			var p := her + Vector2(U.ldx(r, i * 22.5), U.ldy(r, i * 22.5))
+			if not blow.any(func(z: Dictionary) -> bool: return Hazards.threatens(z, p.x, p.y + Hazards.FEET, 9.0, 14.0)) and Form.open(sim, p.x, p.y, 16.0):
+				return p + Vector2(0, Hazards.FEET)
+	return Vector2.INF
+
 func _next() -> void:
 	hold = STAY
 	stuck = 0
@@ -131,6 +196,11 @@ func input(sim: Sim) -> Dictionary:
 			dive_in -= 1
 			if dive_in < 0:
 				out["jump"] = true
+	var task := _task(sim)
+	if task != Vector2.INF:
+		out["mx"] = task.x - hero.x
+		out["my"] = task.y - hero.y
+		return out
 	for p in sim.pickups.list:
 		if (p["kind"] == "orb" or p["kind"] == "chest") and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0:
 			out["mx"] = float(p["x"]) - hero.x

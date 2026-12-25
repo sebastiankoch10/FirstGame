@@ -147,9 +147,9 @@ func fire(p: Vector3, wide: float, high: float, col: Color, own: float, strength
 func blaze(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float = 1.0, soft: float = 0.0) -> void:
 	now["blaze"].append(_flame_row(p, wide, high, col, own, strength, soft))
 
-## A broad fire that leaps up and dies.
-func blaze_up(p: Vector3, wide: float, high: float, life: float, col: Color) -> void:
-	_add("blaze", {"p": p, "v": Vector3.ZERO, "size": wide, "high": high, "dur": life, "col": col})
+## A broad fire that leaps up and dies. thin: it burns down to single tongues instead of to a low broad strip.
+func blaze_up(p: Vector3, wide: float, high: float, life: float, col: Color, thin: bool = false) -> void:
+	_add("blaze", {"p": p, "v": Vector3.ZERO, "size": wide, "high": high, "dur": life, "col": col, "thin": thin})
 
 func _flame_row(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float, soft: float = 0.0) -> Array:
 	return [p, wide, Color(col.r * 0.3, col.g * 0.24, col.b * 0.3, 0.8 * strength), fmod(own * 0.61803399, 1.0), pack(col), strength, high, soft]
@@ -165,7 +165,12 @@ func update(dt: float) -> void:
 			once.remove_at(i)
 		elif o["sheet"] == "flame" or o["sheet"] == "blaze":
 			var up := sin(pow(u, 0.6) * PI)
-			now[o["sheet"]].append(_flame_row(o["p"], o["size"] * (0.55 + 0.45 * up), o["high"] * maxf(0.05, up), o["col"], o["seed"] * 40.0, minf(1.0, up * 1.6)))
+			var full := 0.55 + 0.45 * up
+			var foot: Vector3 = o["p"]
+			if o.get("thin", false) and u > 0.35:
+				full = 0.05 + 0.95 * up
+				foot.y += o["high"] * (1.0 - up) * 0.75 * fmod(o["seed"] * 7.13, 1.0)      # its last tongues tear off the ground
+			now[o["sheet"]].append(_flame_row(foot, o["size"] * full, o["high"] * maxf(0.05, up), o["col"], o["seed"] * 40.0, minf(1.0, up * 1.6)))
 		else:
 			o["p"] = (o["p"] as Vector3) + (o["v"] as Vector3) * dt * (1.0 - u)
 			# a gas is fast at first: half of the sequence is over after a third of the time

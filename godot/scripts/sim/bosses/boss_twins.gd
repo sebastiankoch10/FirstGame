@@ -41,9 +41,6 @@ const STRAFE_DASH := 0.14
 const STRAFE_LINGER := 1.5
 const STRAFE_SHARE := 0.4
 const STRAFE_LENGTH := 1500.0
-const ICE_R := 20.0                       # half the thickness of a wall of ice
-const ICE_STEP := 26.0                    # one crystal of it every so far
-const ICE_LEAP := 60.0                    # a leap of more than this in one step passes a wall (a blink)
 const LANCE := [520.0, 46.0, 0.62, 2.8]   # the frost lance: length, width, warning, how long its wall stands
 const LASH := [340.0, 46.0, 0.72]         # the lash of fire: reach, span, warning
 const PINCER := [86.0, 1.35]              # both: how far beside her the two walls rise, when the fire runs between them
@@ -52,7 +49,7 @@ const CARRY_STEP := 1.1                   # from one carried impact to the next
 const EMBERS := 5.0                       # the ground it leaves burning
 const CAGE := [168.0, 0.55, 1.7]          # Brennender Froststoss: radius of the ring of ice, when it rises, how long after the fire the blast comes
 ## What of theirs burns and so breaks the ice it touches.
-const BURNS := ["twins_meteor", "twins_brand", "twins_lash", "twins_fire_spiral", "twins_fire_cross", "twins_fire_flood", "twins_fire_nova", "twins_strafe_fire", "twins_blast", "twins_dual_nova"]
+const BURNS: Array[String] = ["twins_meteor", "twins_brand", "twins_lash", "twins_fire_spiral", "twins_fire_cross", "twins_fire_flood", "twins_fire_nova", "twins_strafe_fire", "twins_blast", "twins_dual_nova"]
 ## bv2_attack_profile "twins": warning, active, damage, the formation they fly while it runs.
 const PROFILE := {
 	"salvo": [0.55, 1.1, 14.0, "eight"], "ring": [1.2, 2.4, 22.0, "circle"], "rain": [1.4, 1.8, 25.0, "cross"],
@@ -82,6 +79,7 @@ func _init() -> void:
 		["frost", "Brennender Froststoss"], ["flood", "Vereinigte Zonenflut"], ["nova", "Duale Nova"]]
 
 	mats = ["fire", "ice"]
+	breaks = BURNS
 
 ## After a plain strike they are quick, after a great attack they pause.
 func rest(b: Dictionary) -> float:
@@ -211,8 +209,6 @@ func _fresh(sim, b: Dictionary) -> void:
 	b["pressure"] = 0.0
 	b["turn"] = 0.0
 	b["turn_ice"] = 0.0
-	b["walls"] = []
-	b["was"] = Vector2(hero.x, hero.y - Hazards.FEET)
 
 func reset(sim, b: Dictionary) -> void:
 	_fresh(sim, b)
@@ -236,97 +232,6 @@ func tick(sim, b: Dictionary) -> void:
 		far = true
 	b["far"] = far
 	b["pressure"] = clampf((dist - FAR_EXIT) / FAR_SPAN, 0.25, 1.0) if far else 0.0
-	_ice_step(sim, b)
-
-# ---------------------------------------------------------------- the walls of ice
-
-## A wall of crystals along the points p: it runs up from the first to the last within `run` seconds from the clock
-## `start` on and stands until `until`. What stands on it when it rises is pushed to its side.
-static func raise_ice(b: Dictionary, p: PackedVector2Array, start: float, run: float, until: float) -> Dictionary:
-	var gone := PackedByteArray()
-	gone.resize(p.size())
-	b["ice_n"] = int(b.get("ice_n", 0)) + 1
-	var w := {"id": b["ice_n"], "p": p, "start": start, "run": run, "until": until, "gone": gone}
-	b["walls"].append(w)
-	return w
-
-static func along(a: Vector2, e: Vector2) -> PackedVector2Array:
-	var n := maxi(1, int(roundf(a.distance_to(e) / ICE_STEP)))
-	var out := PackedVector2Array()
-	for i in n + 1:
-		out.append(a.lerp(e, float(i) / n))
-	return out
-
-static func round_about(c: Vector2, r: float) -> PackedVector2Array:
-	var n := int(roundf(TAU * r / ICE_STEP))
-	var out := PackedVector2Array()
-	for i in n + 1:                                # the first again at the end: the ring is closed
-		out.append(c + Vector2(U.ldx(r, 360.0 * i / n), U.ldy(r, 360.0 * i / n)))
-	return out
-
-static func stands(b: Dictionary, w: Dictionary, i: int) -> bool:
-	var n: int = w["p"].size()
-	return i >= 0 and i < n and w["gone"][i] == 0 and float(b["clock"]) < float(w["until"]) \
-		and float(b["clock"]) >= float(w["start"]) + float(w["run"]) * i / maxf(1.0, n - 1.0)
-
-## Fire that burns now breaks what it touches; what is left holds the heroine.
-func _ice_step(sim, b: Dictionary) -> void:
-	var walls: Array = b["walls"]
-	var hero: Hero = sim.hero
-	var at := Vector2(hero.x, hero.y - Hazards.FEET)
-	if b["dying"]:
-		walls.clear()
-	for k in range(walls.size() - 1, -1, -1):
-		if float(b["clock"]) > float(walls[k]["until"]) + 0.5:
-			walls.remove_at(k)
-	if walls.is_empty():
-		b["was"] = at
-		return
-	for h in sim.hazards.list:
-		if int(h["owner"]) == int(b["hid"]) and h["kind"] in BURNS and Hazards.is_active(h):
-			_melt(sim, b, h)
-	var held := _hold(b, b["was"], at)
-	if held != at:
-		var q: Vector2 = sim.map.resolve(held.x, held.y + Hazards.FEET, Hero.BODY_R)
-		hero.x = q.x
-		hero.y = q.y
-		at = Vector2(q.x, q.y - Hazards.FEET)
-	b["was"] = at
-
-func _melt(sim, b: Dictionary, h: Dictionary) -> void:
-	var broke := PackedVector2Array()
-	h = h.duplicate()                              # a crystal is thicker than a point
-	h["r"] = float(h["r"]) + ICE_R
-	h["width"] = float(h["width"]) + ICE_R
-	for w in b["walls"]:
-		var p: PackedVector2Array = w["p"]
-		for i in p.size():
-			if stands(b, w, i) and Hazards.contains(h, p[i].x, p[i].y):
-				w["gone"][i] = 1
-				broke.append(p[i])
-	if broke.size() > 0:
-		sim.emit({"t": "boss_ice_break", "hid": b["hid"], "points": broke, "x": broke[0].x, "y": broke[0].y})
-
-## Where she is after the walls held her on her way from `was` to `at` (the level of the blocks).
-static func _hold(b: Dictionary, was: Vector2, at: Vector2) -> Vector2:
-	var leapt := was.distance_to(at) > ICE_LEAP
-	for w in b["walls"]:
-		var p: PackedVector2Array = w["p"]
-		for i in p.size():
-			if not stands(b, w, i):
-				continue
-			var a := p[i]
-			var e := p[i + 1] if stands(b, w, i + 1) else a
-			var q := a if e == a else Geometry2D.get_closest_point_to_segment(at, a, e)
-			var crossed: bool = not leapt and e != a and Geometry2D.segment_intersects_segment(was, at, a, e) != null
-			if not crossed and at.distance_to(q) >= ICE_R:
-				continue
-			var from := a if e == a else Geometry2D.get_closest_point_to_segment(was, a, e)
-			var side := at - q if leapt else was - from
-			if side.length() < 0.01:
-				side = Vector2(-(e - a).y, (e - a).x) if e != a else Vector2.DOWN
-			at = q + side.normalized() * (ICE_R + 0.01)
-	return at
 
 ## Their flight (bv2_encounter_move): between the attacks the middle of their formation follows her, faster when she
 ## keeps away; the formation of the attack or of the pause, then the beams and fields that ride with them.
@@ -510,7 +415,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 					var side := -1.0 if i % 4 == 1 else 1.0
 					var q := inside(sim, t.x + side * 135.0, t.y + (i / 2 - 1) * 80.0, 85.0)
 					Z.circle(owner, "twins_ice_rain", q.x, q.y, 70.0, last, 0.35, d, nm)
-					raise_ice(b, along(q + Vector2(-side * 26.0, -52.0), q + Vector2(side * 26.0, 52.0)), float(b["clock"]) + last, 0.1, float(b["clock"]) + last + EMBERS)
+					BossWalls.raise(b, BossWalls.along(q + Vector2(-side * 26.0, -52.0), q + Vector2(side * 26.0, 52.0)), float(b["clock"]) + last, 0.1, float(b["clock"]) + last + EMBERS)
 				active = maxf(active, last - w + 0.4)
 		"link":
 			b["formation"] = "spin"
@@ -534,7 +439,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 			# where she carries it, and through that gap she gets out
 			var fall := maxf(w, CAGE[1] + 1.4)
 			warning = fall + CAGE[2]
-			raise_ice(b, round_about(t, CAGE[0]), float(b["clock"]) + CAGE[1], 0.35, float(b["clock"]) + warning)
+			BossWalls.raise(b, BossWalls.round_about(t, CAGE[0]), float(b["clock"]) + CAGE[1], 0.35, float(b["clock"]) + warning)
 			_carried(sim, b, "twins_brand", 75.0, fall, fall - 0.2, d, nm)
 			Z.circle(owner, "twins_blast", t.x, t.y, 155.0, warning, 0.3, d, nm)
 			Z.circle(owner, "twins_burning_frost", t.x, t.y, 125.0, warning + 0.3, 2.1, dmg(b, 8.0), nm, {"hit_once": false, "interval": 0.65})
@@ -598,7 +503,7 @@ func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
 			var from := t + o - Vector2(U.ldx(LANCE[0] * 0.55, a), U.ldy(LANCE[0] * 0.55, a))
 			var to := from + Vector2(U.ldx(LANCE[0], a), U.ldy(LANCE[0], a))
 			Z.line(owner, "twins_lance", from.x, from.y, to.x, to.y, LANCE[1], w, 0.2, d, "Frostlanze", {"hit_once": true})
-			raise_ice(b, along(from, to), float(b["clock"]) + w, 0.14, float(b["clock"]) + w + LANCE[3])
+			BossWalls.raise(b, BossWalls.along(from, to), float(b["clock"]) + w, 0.14, float(b["clock"]) + w + LANCE[3])
 		if k == "pincer":
 			last = PINCER[1]
 			var from := t - Vector2(U.ldx(LASH[0] * 0.72, a), U.ldy(LASH[0] * 0.72, a))
@@ -665,9 +570,6 @@ func release(sim, b: Dictionary) -> void:
 				sim.shots.single(b["hid"], g.x, g.y - Hero.CORE_H, angle + (i - (count - 1) * 0.5) * SALVO_SPREAD,
 					SALVO_SPEED[w] * float(sc["projectile_speed"]), dmg(b, PROFILE["salvo"][2]), Shots.FAM_FIRE if w == 0 else Shots.FAM_ICE, SALVO_LIFE)
 	sim.emit({"t": "boss_release", "hid": b["hid"], "key": key, "x": b["x"], "y": b["y"]})
-
-func dying(_sim, b: Dictionary) -> void:
-	b["walls"].clear()
 
 ## Chest and orb fall between them.
 func reward_at(_sim, b: Dictionary) -> Vector2:

@@ -238,7 +238,7 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF, seconds: flo
 		"attack_age": 0.0, "warning": 1.0, "active": 0.0, "phase": 1, "cycle": 0, "fight_t": 0.0, "clock": 0.0, "cast": "",
 		"cast_key": "", "cast_t": 0.0, "cast_len": 0.0, "dying": false, "death_t": 0.0, "idx": 0, "cut": -1.0, "form": -1, "air": false,
 		"hp_lock": 0.0, "enraged": false, "enrage_t": -1.0, "cage": null, "lift": 0.0, "facing": 1.0, "aim": 0.0, "pose": "idle",
-		"walk": false, "cfg": {}, "parts": [], "rage_t": 0.0}
+		"walk": false, "cfg": {}, "parts": [], "rage_t": 0.0, "walls": [], "was": Vector2(hero.x, hero.y - Hazards.FEET), "shown": []}
 	list.append(b)
 	fights += 1
 	if def.main:
@@ -447,6 +447,9 @@ func _flow(sim, b: Dictionary) -> void:
 	_cut_and_air(sim, b, dt)
 	_enrage_step(sim, b)
 	def.tick(sim, b)
+	BossWalls.step(sim, b)
+	if not b["shown"].is_empty() and float(b["clock"]) > float(b["shown"][-1]["at"]) + float(b["shown"][-1]["time"]) + 1.0:
+		b["shown"].clear()
 	if _catch_up(sim, b, def):
 		_place(sim, b, i, def)
 		_contact(sim, b, def)
@@ -651,6 +654,9 @@ func _next(sim, b: Dictionary) -> void:
 		state(b, "recovery", 0.3)
 		return
 	var force: String = test.get("ability", "")
+	var one: String = test.get("step", "")                     # one step of its script again and again: "strike:gust"
+	if one != "" and def.step_extra(sim, b, {"a": one.get_slice(":", 0), "k": one.get_slice(":", 1)}):
+		return
 	if force != "":
 		def.begin(sim, b, force, -1)
 		if b["state"] == "windup":

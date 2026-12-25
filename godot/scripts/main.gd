@@ -191,6 +191,7 @@ func _ready() -> void:
 	if opt.has("boss"):
 		sim.bosses.difficulty = clampf(float(opt.get("difficulty", "1")), 0.5, 2.0)
 		var b: Dictionary = sim.bosses.start_test(sim, opt["boss"], int(opt.get("stage", "3")), opt.get("ability", ""))
+		sim.bosses.test["step"] = opt.get("step", "")   # one strike or task again and again: step=strike:gust
 		if not b.is_empty() and opt.has("boss_hp"):
 			var i := sim.horde.index_of(b["hid"])
 			sim.horde.hp[i] = sim.horde.max_hp[i] * clampf(float(opt["boss_hp"]), 0.01, 1.0)

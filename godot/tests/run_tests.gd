@@ -161,6 +161,7 @@ func _init() -> void:
 		suite("ash")
 		suite("masks")
 		suite("mini")
+		suite("picture")
 		suite("mage")
 		suite("gear")
 		suite("account")

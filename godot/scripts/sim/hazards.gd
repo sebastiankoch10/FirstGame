@@ -18,16 +18,19 @@ const CAP := 128
 const LINGER := 0.35              # it stays in the list this long after its end (the picture fades)
 const INTERVAL := 0.45            # a lasting area hits again after this
 const FEET := 10.0
+const FLING := 0.16               # a throw takes her along for so many seconds
 const GAZE_HALF := 90.0           # she looks at a gaze while her facing lies within this of the line to it
 const ROOT_PACE := 0.25           # rooted she walks at a quarter of her pace
 const POISON_SHARE := 0.15        # poison takes this share of the hit per second, in two ticks a second
 
 var list: Array = []
 var next_id := 1
+var flung := {}                   # the throw that carries her now: {dx, dy, t}
 var _clock := {}                  # owner -> seconds of its clock; owner 0 is the run and runs with every step
 
 func clear() -> void:
 	list.clear()
+	flung = {}
 
 func clock(owner: int) -> float:
 	return float(_clock.get(owner, 0.0))
@@ -104,13 +107,21 @@ func area(owner: int, kind: String, x: float, y: float, half_length: float, widt
 		active: float, damage: float, name: String, o: Dictionary = {}) -> Dictionary:
 	return add(owner, "area", kind, x, y, warning, active, damage, o.get("floor", -1.0), name, _with(o, {"r": half_length, "width": width, "angle": angle}))
 
-## A tower: she must stand in it when it fires; if she is outside, the whole field takes the blow.
+## A tower: she must stand in it when it fires; if she is outside, the whole field takes the blow. With tread (seconds)
+## it is over as soon as she has stood in it that long, from tread_from seconds of its age on.
 func tower(owner: int, kind: String, x: float, y: float, r: float, warning: float, damage: float, name: String, o: Dictionary = {}) -> Dictionary:
 	return add(owner, "tower", kind, x, y, warning, 0.2, damage, o.get("floor", -1.0), name, _with(o, {"r": r, "hit_once": true}))
 
 ## A gaze from (x, y): when it fires, she is hit if she looks toward it.
 func gaze(owner: int, kind: String, x: float, y: float, warning: float, damage: float, name: String, o: Dictionary = {}) -> Dictionary:
 	return add(owner, "gaze", kind, x, y, warning, 0.2, damage, o.get("floor", -1.0), name, _with(o, {"hit_once": true}))
+
+## A glare from (x, y) that reaches everywhere but into the shadow of its covers (places, [Vector2]): behind one of
+## them, seen from the glare, no farther than `shade` and no more than half `wide` aside.
+func glare(owner: int, kind: String, x: float, y: float, covers: Array, wide: float, shade: float, warning: float, damage: float,
+		name: String, o: Dictionary = {}) -> Dictionary:
+	return add(owner, "glare", kind, x, y, warning, 0.2, damage, o.get("floor", -1.0), name,
+		_with(o, {"covers": covers, "width": wide, "r": shade, "hit_once": true}))
 
 ## A mark on her: it follows her while it warns, until lock seconds before it fires; then it stays and hits like a circle.
 func mark(owner: int, kind: String, hero: Hero, r: float, warning: float, lock: float, active: float, damage: float,
@@ -256,6 +267,15 @@ static func contains(h: Dictionary, px: float, py: float) -> bool:
 			return (absf(along) <= r and absf(across) <= w) or (absf(across) <= r and absf(along) <= w)
 		"gaze":
 			return true
+		"glare":
+			var o := Vector2(h["x"], h["y"])
+			for q: Vector2 in h["covers"]:
+				var d := (q - o).normalized()
+				var v := Vector2(px, py) - q
+				var u := v.dot(d)
+				if u > 0.0 and u < float(h["r"]) and absf(v.cross(d)) < float(h["width"]) * 0.5:
+					return false
+			return true
 		"board":                                       # cells anchored to the world, one colour of two (bc_field_checker)
 			var cell: float = h["r"]
 			var B: Rect2 = h["bounds"]
@@ -318,6 +338,8 @@ static func threatens(h: Dictionary, px: float, py: float, within: float, pad: f
 # ---------------------------------------------------------------- one step
 
 func step(sim) -> void:
+	if not flung.is_empty():
+		_slides(sim)
 	advance(0, U.DT)
 	var hero: Hero = sim.hero
 	var i := list.size() - 1
@@ -336,6 +358,11 @@ func step(sim) -> void:
 			h["y"] = hero.y - FEET
 		if h.has("path"):                              # a middle that travels while it is active (court_hazard_step)
 			_travel(h, clampf((age - warn) / maxf(0.001, act), 0.0, 1.0))
+		if h.has("tread") and age < warn and age > float(h["tread_from"]):       # a tower she treads out: it need not wait
+			h["trod"] = float(h.get("trod", 0.0)) + U.DT if contains(h, hero.x, hero.y - FEET) and hero.motion == Hero.GROUNDED else 0.0
+			if float(h["trod"]) >= float(h["tread"]):
+				h["warning"] = age
+				warn = age
 		if age >= warn and age < warn + act:
 			var p := clampf((age - warn) / maxf(0.001, act), 0.0, 1.0)
 			if h.has("sweep_from"):                    # a beam or a fan that turns while it burns (bc_hazard_update)
@@ -398,11 +425,22 @@ func status(sim, h: Dictionary) -> void:
 	if h["push"] != 0.0:
 		throw(sim, h["x"], h["y"], h["push"])
 
-## Throws her strength away from (x, y) at once (a negative strength pulls), stopped by walls and the field.
-static func throw(sim, x: float, y: float, strength: float) -> void:
+## Throws her strength away from (x, y) (a negative strength pulls), stopped by walls and the field: she slides there
+## within FLING seconds, fast at first.
+func throw(sim, x: float, y: float, strength: float) -> void:
 	var hero: Hero = sim.hero
 	var a := U.pdir(x, y, hero.x, hero.y)
 	var q: Vector2 = sim.map.resolve(hero.x + U.ldx(strength, a), hero.y + U.ldy(strength, a), Hero.BODY_R)
 	sim.emit({"t": "hz_push", "x": hero.x, "y": hero.y, "tx": q.x, "ty": q.y})
+	flung = {"dx": q.x - hero.x, "dy": q.y - hero.y, "t": 0.0}
+
+func _slides(sim) -> void:
+	var hero: Hero = sim.hero
+	var was := 1.0 - pow(1.0 - float(flung["t"]) / FLING, 2.0)
+	flung["t"] = minf(FLING, float(flung["t"]) + U.DT)
+	var share := 1.0 - pow(1.0 - float(flung["t"]) / FLING, 2.0) - was
+	var q: Vector2 = sim.map.resolve(hero.x + float(flung["dx"]) * share, hero.y + float(flung["dy"]) * share, Hero.BODY_R)
 	hero.x = q.x
 	hero.y = q.y
+	if float(flung["t"]) >= FLING:
+		flung = {}

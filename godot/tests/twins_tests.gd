@@ -316,22 +316,22 @@ func test_walls() -> void:
 	var hero := s.hero
 	var at := Vector2(hero.x, hero.y - Hazards.FEET)
 	var now := float(b["clock"])
-	var w: Dictionary = TWINS.raise_ice(b, TWINS.along(at + Vector2(60.0, -200.0), at + Vector2(60.0, 200.0)), now, 0.0, now + 20.0)
+	var w: Dictionary = BossWalls.raise(b, BossWalls.along(at + Vector2(60.0, -200.0), at + Vector2(60.0, 200.0)), now, 0.0, now + 20.0)
 	for n in 60:
 		s.step({"mx": 1.0, "my": 0.0})
-	T.check("twins: a wall of ice stops her", hero.x < at.x + 60.0 - TWINS.ICE_R + 0.5 and hero.x > at.x + 20.0, "%f of %f" % [hero.x, at.x + 60.0])
-	T.check("twins: she cannot be thrown through it, a blink passes", TWINS._hold(b, at, at + Vector2(66.0 - 10.0, 0.0)).x < at.x + 41.0
-		and TWINS._hold(b, at, at + Vector2(140.0, 0.0)).x > at.x + 139.0)
+	T.check("twins: a wall of ice stops her", hero.x < at.x + 60.0 - BossWalls.HALF + 0.5 and hero.x > at.x + 20.0, "%f of %f" % [hero.x, at.x + 60.0])
+	T.check("twins: she cannot be thrown through it, a blink passes", BossWalls.hold(b, at, at + Vector2(66.0 - 10.0, 0.0)).x < at.x + 41.0
+		and BossWalls.hold(b, at, at + Vector2(140.0, 0.0)).x > at.x + 139.0)
 	s.hazards.circle(b["hid"], "twins_meteor", at.x + 60.0, at.y, 70.0, 0.0, 0.3, 0.0, "x")
 	s.hazards.circle(b["hid"], "twins_ice_rain", at.x + 60.0, at.y + 180.0, 40.0, 0.0, 0.3, 0.0, "x")
 	s.take_events()
 	for n in 6:
 		s.step({})
-	var broke: Array = T.events(s, "boss_ice_break")
+	var broke: Array = T.events(s, "boss_wall_break")
 	var left := 0
 	for i in w["p"].size():
-		left += 1 if TWINS.stands(b, w, i) else 0
-	T.check("twins: fire breaks the ice it touches and nothing else", broke.size() == 1 and left > 4 and left < w["p"].size() - 4 and not TWINS.stands(b, w, 8), "%d of %d" % [left, w["p"].size()])
+		left += 1 if BossWalls.stands(b, w, i) else 0
+	T.check("twins: fire breaks the ice it touches and nothing else", broke.size() == 1 and left > 4 and left < w["p"].size() - 4 and not BossWalls.stands(b, w, 8), "%d of %d" % [left, w["p"].size()])
 	for n in 60:
 		s.step({"mx": 1.0, "my": 0.0})
 	T.check("twins: through the gap she walks on", hero.x > at.x + 100.0, "%f" % (hero.x - at.x))

@@ -13,6 +13,7 @@ const SAND := preload("res://shaders/sand_flow.gdshader")
 const GLASS := preload("res://shaders/glass_part.gdshader")
 const MELT := preload("res://shaders/glass_melt.gdshader")
 const FLAT := preload("res://shaders/flat_part.gdshader")
+const LAID := -4                  # a picture laid on the floor (mosaic, moss) comes before shadows, water, marks and blows: none may vanish under it
 const SEA := preload("res://shaders/sea_water.gdshader")
 const TEMPLE_WATER := preload("res://shaders/temple_water.gdshader")
 const NOISE := preload("res://assets/fx/noise.png")
@@ -212,7 +213,7 @@ static func _drape(mesh: Mesh) -> void:
 			continue
 		var f := ShaderMaterial.new()
 		f.shader = FLAT
-		f.render_priority = -1
+		f.render_priority = LAID
 		f.set_shader_parameter("albedo_tex", m.albedo_texture)
 		f.set_shader_parameter("tint", m.albedo_color)
 		if m.normal_enabled:
@@ -398,7 +399,7 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 		var how: String = alpha.get(file, "")
 		if folder.begins_with("decal_") or how == "blend":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.render_priority = -1
+			m.render_priority = LAID if folder.begins_with("decal_") else -1
 		elif folder in CUT_FOLDERS or how == "cut":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			m.alpha_scissor_threshold = 0.4

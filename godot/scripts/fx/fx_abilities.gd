@@ -292,7 +292,7 @@ func handle(e: Dictionary) -> bool:
 		"ab_burst":
 			fx.audio.play(S["big"], 1.0)
 			if int(e.get("id", 0)) == LUNTE:     # a salvo along the fuse: each a smaller boss impact
-				fx._onslaught({"shape": "circle", "x": e["x"], "y": e["y"], "r": float(e["radius"]) * 1.3}, true)
+				fx.fuse_burst(e["x"], e["y"], float(e["radius"]) * 1.3)
 			if on:
 				_burst(e, S)
 		"ab_chain":

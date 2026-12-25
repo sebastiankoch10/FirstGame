@@ -7,6 +7,8 @@ godot/assets/fx/boss_ground.png (then run.py import):
   green  the same for the fine cracks between them
   blue   a number of its own for every plate (cracks spread plate by plate, plates lie a little brighter or darker)
   alpha  ferns of frost
+godot/assets/fx/boss_plates.png, for vast places (13 m a tile): slabs with straight broken edges, not the winding cracks:
+  red    how near the next break between two slabs is, green the same for the splinters, blue a number for every slab
 """
 from pathlib import Path
 
@@ -25,7 +27,7 @@ def soft_noise(sigma):
     return n / np.abs(n).max()
 
 
-def plates(count, bend):
+def plates(count, bend, wobble=0.18):
     """Distance to the nearest border between cells (share of a cell) and the number of the cell, both repeating."""
     side = int(np.sqrt(count))
     g = np.stack(np.meshgrid(np.arange(side), np.arange(side)), -1).reshape(-1, 2)
@@ -34,8 +36,8 @@ def plates(count, bend):
     near = np.concatenate([pts + (i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
     own = np.tile(own, 9)
     y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE
-    x = x + soft_noise(18) * bend / side + soft_noise(5) * bend * 0.18 / side
-    y = y + soft_noise(18) * bend / side + soft_noise(5) * bend * 0.18 / side
+    x = x + soft_noise(18) * bend / side + soft_noise(5) * bend * wobble / side
+    y = y + soft_noise(18) * bend / side + soft_noise(5) * bend * wobble / side
     q = np.stack([x, y], -1).reshape(-1, 2)
     _, at = cKDTree(near).query(q, k=5)
     a = near[at[:, 0]]
@@ -82,4 +84,11 @@ fine, _ = plates(484, 0.8)
 out = np.stack([np.clip(1 - big / 0.34, 0, 1), np.clip(1 - fine / 0.40, 0, 1), own, ferns().clip(0.02, 1)], -1)
 path = ROOT / "godot/assets/fx/boss_ground.png"
 Image.fromarray((out * 255).astype(np.uint8), "RGBA").save(path)
+print(path, out.mean((0, 1)).round(3))
+
+slab, own = plates(49, 0.09, 0.8)
+splinter, _ = plates(256, 0.10, 0.8)
+out = np.stack([np.clip(1 - slab / 0.26, 0, 1), np.clip(1 - splinter / 0.34, 0, 1), own], -1)
+path = ROOT / "godot/assets/fx/boss_plates.png"
+Image.fromarray((out * 255).astype(np.uint8), "RGB").save(path)
 print(path, out.mean((0, 1)).round(3))

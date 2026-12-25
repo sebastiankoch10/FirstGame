@@ -6,12 +6,14 @@ extends BossDef
 ## them, starts every cast, fires its delayed fans, runs its jumps and paths, walks it toward her between the casts and
 ## in the last phase draws a closing ring round her with every cast. A court boss decides only its casts (cast), every
 ## one made of the shared blocks (Hazards, the single shot of Shots). Numbers come unchanged from GameMaker; their
-## warnings are not shortened by the tier (court_begin takes them as written).
+## warnings are not shortened by the tier (court_begin takes them as written). Since 25.12.2026 (Boss-Design E6) plain
+## strikes and tasks of its own (strikes, tasks) stand between the moves of the orders.
 
 ## dragon_encounter_config: the damage of each mechanic, the only damage table of the court
 const BASIS := {"beam": 36.0, "arc": 32.0, "sweep": 30.0, "meteor": 38.0, "slam": 42.0, "wind": 14.0, "void": 24.0, "stomp": 64.0,
 	"vortex": 32.0, "volley": 20.0}
-const REST := 1.15                # order 0: a rest
+const REST := 1.4                 # order 0: a rest (1.15 until 25.12.2026)
+const STRIKE_REST := 0.4          # after a plain strike
 const CUT := 0.3                  # a negative order: the next cast starts over the remaining effects
 const RAGE_AFTER := 150.0         # DULT_ENRAGE: seconds of the last phase (with all nine moves) until court_enrage
 const WALK_NEAR := 160.0          # court_step: between the casts it walks toward her when she is farther than this
@@ -24,9 +26,14 @@ const REACH := 44.0               # WorldMap.REACH: the widest body its test of 
 var moves: Array = []             # [key, name, warning, active, mechanic, [cues]]
 var titles: Array = []            # the four phases
 var orders: Array = []            # per phase the numbers of the moves; 0 a rest, 10 where it repeats, negative: cut
+var strikes: Dictionary = {}      # plain strikes: key -> [name, warning, active, mechanic, [cues]]; "s:key" in the orders
+var tasks: Dictionary = {}        # tasks: the same table; "t:key" in the orders. Their name runs over it
 var anchored := false             # it marks four anchors round the fight at its first step (the queen's cocoons)
 var shot_family := Shots.FAM_PEARL   # the look of its fans
 var _phases: Array = []
+
+func rest(b: Dictionary) -> float:
+	return STRIKE_REST if b["cast_key"] == "strike" else super.rest(b)
 
 ## Builds the abilities and the written fight from the moves and orders (court_def).
 func _build() -> void:
@@ -40,8 +47,10 @@ func _build() -> void:
 	for p in 4:
 		var steps: Array = [{"a": "say", "text": "Phase %d - %s" % [p + 1, titles[p]], "phase": true}]
 		var restart := 1
-		for n: int in orders[p]:
-			if n == 0:
+		for n in orders[p]:
+			if n is String:
+				steps.append({"a": "strike" if n.begins_with("s:") else "task", "k": n.substr(2)})
+			elif n == 0:
 				steps.append({"a": "rest", "t": REST})
 			elif n == 10:
 				restart = steps.size()                  # what came before plays once
@@ -104,31 +113,11 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 	var n := index_of(key)
 	if b["dying"] or n < 0:
 		return
-	var hero: Hero = sim.hero
 	var m: Array = moves[n - 1]
 	var C: Dictionary = b["court"]
-	C["cast"] = n
-	C["start"] = b["clock"]
-	C["run"] = false
-	C["drop"] = false
-	C["path"] = []
-	C["hop"] = 0.0
-	C["face"] = -1.0 if hero.x < float(b["x"]) else 1.0
 	C["last_lead"] = C["lead"]
 	C["lead"] = 0 if n == 9 else (n - 1) % 3
-	C["dmg"] = dmg(b, BASIS[m[4]])
-	C["warn"] = float(m[2])
-	C["cue"] = m[5]
-	C["ox"] = b["x"]
-	C["oy"] = b["y"]
-	C["tx"] = hero.x
-	C["ty"] = hero.y - Hazards.FEET
-	C["dir"] = U.pdir(b["x"], b["y"], hero.x, hero.y - Hazards.FEET)
-	C["name"] = m[1]
-	if int(C["phase"]) != int(b["phase"]):
-		C["phase"] = b["phase"]
-		sim.hazards.drop_owner(b["hid"])
-		C["flights"] = []
+	_aims(sim, b, C, n, m.slice(1))
 	cast(sim, b, C, n)
 	if C["rage"] and n != 9:
 		# the last phase: a ring closes round her with every cast, its gap behind her as seen from it
@@ -138,6 +127,52 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 	b["cast_key"] = key
 	sim.bosses.windup(b, key, float(m[2]), float(m[3]))
 	sim.emit({"t": "boss_cast", "hid": b["hid"], "key": key, "x": b["x"], "y": b["y"], "warning": float(m[2]), "cue": m[5]})
+
+## Where it and she stand as a cast, a strike or a task begins; m: name, warning, active, mechanic, cues. n: 0 for what
+## is no move of its nine.
+func _aims(sim, b: Dictionary, C: Dictionary, n: int, m: Array) -> void:
+	var hero: Hero = sim.hero
+	C["cast"] = n
+	C["start"] = b["clock"]
+	C["run"] = false
+	C["drop"] = false
+	C["path"] = []
+	C["hop"] = 0.0
+	C["face"] = -1.0 if hero.x < float(b["x"]) else 1.0
+	C["dmg"] = dmg(b, BASIS[m[3]])
+	C["warn"] = float(m[1])
+	C["cue"] = m[4]
+	C["ox"] = b["x"]
+	C["oy"] = b["y"]
+	C["tx"] = hero.x
+	C["ty"] = hero.y - Hazards.FEET
+	C["dir"] = U.pdir(b["x"], b["y"], hero.x, hero.y - Hazards.FEET)
+	C["name"] = m[0]
+	if int(C["phase"]) != int(b["phase"]):
+		C["phase"] = b["phase"]
+		sim.hazards.drop_owner(b["hid"])
+		C["flights"] = []
+
+## A plain strike or a task of the orders.
+func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
+	var plain: bool = s["a"] == "strike"
+	if b["dying"] or not (plain or s["a"] == "task"):
+		return false
+	var m: Array = strikes[s["k"]] if plain else tasks[s["k"]]
+	var C: Dictionary = b["court"]
+	_aims(sim, b, C, 0, m)
+	if plain:
+		var blow := strike(sim, b, C, s["k"])
+		return strike_now(sim, b, blow, float(C["warn"]), float(m[2]))
+	return task_now(sim, b, task(sim, b, C, s["k"]), float(m[2]), m[0])
+
+## Its own strike; returns which one it became (one that needs her near turns into another when she is far).
+func strike(_sim, _b: Dictionary, _C: Dictionary, key: String) -> String:
+	return key
+
+## Its own task; returns the seconds until it is decided.
+func task(_sim, _b: Dictionary, C: Dictionary, _key: String) -> float:
+	return C["warn"]
 
 ## Its own cast n (1..9) of the shared blocks; C holds where it and she stood (ox, oy, tx, ty), its angle to her
 ## (dir), the warning (warn), the damage and the cue.

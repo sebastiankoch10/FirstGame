@@ -14,6 +14,8 @@ func run_all(runner) -> void:
 	test_floor_and_events()
 	test_tower()
 	test_gaze()
+	test_tread()
+	test_glare()
 	test_mark()
 	test_push()
 	test_root_and_poison()
@@ -94,6 +96,34 @@ func test_tower() -> void:
 	s.hazards.tower(BOSS, "t", hero.x + 200, hero.y - 10.0, 60, 0.5, 30, "Turm")
 	_boss(s, 60)
 	T.check("hazard: an empty tower strikes her wherever she is", hero.hp < 104.0 - 29.0, "hp %f" % hero.hp)
+
+## A tower she may tread out before its time.
+func test_tread() -> void:
+	var s: Sim = T.quiet()
+	var hero := s.hero
+	s.hazards.tower(BOSS, "t", hero.x, hero.y - 10.0, 60, 3.0, 30, "Turm", {"tread": 0.12, "tread_from": 0.5})
+	var at := -1
+	for k in 90:
+		s.hazards.advance(BOSS, U.DT)
+		s.step({})
+		if at < 0 and T.events(s, "hz_tower").size() > 0:
+			at = k
+		s.take_events()
+	T.check("hazard: a tower can be trodden out before its time, not before it stands", at > 30 and at < 45 and T.near(hero.hp, 104.0), "%d" % at)
+
+## A glare reaches everywhere but behind its covers.
+func test_glare() -> void:
+	var s: Sim = T.quiet()
+	var hero := s.hero
+	var p := Vector2(hero.x, hero.y - Hazards.FEET)
+	var h := s.hazards.glare(BOSS, "t", p.x, p.y - 300.0, [p + Vector2(0, -60)], 100.0, 190.0, 0.4, 25, "Licht")
+	T.check("hazard: behind the cover, seen from the glare, there is shadow", not Hazards.contains(h, p.x, p.y) and not Hazards.contains(h, p.x + 40.0, p.y)
+		and Hazards.contains(h, p.x + 60.0, p.y) and Hazards.contains(h, p.x, p.y - 100.0) and Hazards.contains(h, p.x, p.y + 150.0))
+	_boss(s, 40)
+	T.check("hazard: a glare spares her in the shadow", T.near(hero.hp, 104.0))
+	s.hazards.glare(BOSS, "t", p.x, p.y - 300.0, [p + Vector2(200, -60)], 100.0, 190.0, 0.4, 25, "Licht")
+	_boss(s, 40)
+	T.check("hazard: a glare burns her in the open", hero.hp < 104.0 - 24.0, "hp %f" % hero.hp)
 
 func test_gaze() -> void:
 	var s: Sim = T.quiet()

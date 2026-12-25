@@ -71,7 +71,6 @@ const SHOT_LIGHT := 0.45   # K83: hostile orbs keep their colour and do not burn
 const SHOT_SIZE := [0.62, 0.62, 1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
 const AREA_COL := {"forest_fairy": Color(0.62, 0.95, 0.3), "forest_wisp": Color(0.45, 0.85, 1.0), "frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
-const TOWER_COL := Color(1.0, 0.82, 0.35)      # a tower to stand in shows in gold, whatever its element
 const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
 const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9), "chest": Color(1.0, 0.8, 0.38)}
 ## The Arkanistin and her fox: painted at the resolution of the screen like the horde, their pictures on several atlas
@@ -1117,8 +1116,8 @@ func _areas() -> void:
 		var act: float = z["active"]
 		if age < warn and (z["quiet"] or (z["lead"] >= 0.0 and warn - age > z["lead"])):
 			continue                               # no warning of its own, or not yet (show_lead)
-		if int(z["owner"]) != 0 and not (String(z["shape"]) in ["tower", "gaze", "mark"]):
-			continue                               # a boss attack shows itself as matter (BossView), no mark on the ground
+		if int(z["owner"]) != 0:
+			continue                               # a boss attack shows itself as matter (BossCraft), no mark on the ground
 		var prog := clampf(age / maxf(0.001, warn), 0.0, 1.0)
 		var lit := 0.0
 		var strength := 1.0
@@ -1135,51 +1134,14 @@ func _areas() -> void:
 	n = _heavy_fans(mm, n, cap)
 	mm.visible_instance_count = n
 
-## One building block on the ground (Hazards): a disc, a ring, a fan, one strip or two; a gaze shows as a ring round
-## its source, a push as a thin ring, a tower in gold. Returns the next free instance.
+## A place an enemy of the horde is about to strike: a disc. Returns the next free instance.
 func _hazard_area(mm: MultiMesh, n: int, z: Dictionary, col: Color, par: Color) -> int:
-	var shape: String = z["shape"]
-	var x: float = z["x"]
 	var y: float = float(z["y"]) + Hazards.FEET
 	var r: float = float(z["r"]) / U.UNITS_PER_M
-	var lift := Vector3(0, ground_m(x, y) + 0.04, 0)
-	match shape:
-		"line", "area", "cross":
-			var w: float = float(z["width"]) / U.UNITS_PER_M
-			var a: float = z["angle"]
-			var arms := [a, a + 90.0] if shape == "cross" else [a]
-			for k in arms.size():
-				var len_m := r if shape == "line" else r * 2.0
-				var mid := Vector2(x, y) if shape != "line" else Vector2(x + U.ldx(float(z["r"]) * 0.5, a), y + U.ldy(float(z["r"]) * 0.5, a))
-				var basis := Basis(Vector3.UP, deg_to_rad(arms[k])) * Basis.from_scale(Vector3(len_m, 1, w))
-				mm.set_instance_transform(n, Transform3D(basis, U.to3(mid.x, mid.y, 0.0) + lift))
-				mm.set_instance_color(n, Color(col.r, col.g, col.b, 0.75))
-				mm.set_instance_custom_data(n, par)
-				n += 1
-			return n
-		"ring", "push", "gaze":
-			var rr := r
-			var inner := float(z["inner"]) / U.UNITS_PER_M if shape == "ring" else r * 0.9
-			if shape == "gaze":
-				rr = 70.0 / U.UNITS_PER_M
-				inner = rr * 0.86
-			elif shape == "push" and r <= 0.0:
-				rr = 140.0 / U.UNITS_PER_M
-				inner = rr * 0.9
-			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(rr * 2.0, 1, rr * 2.0)), U.to3(x, y, 0.0) + lift))
-			mm.set_instance_color(n, Color(col.r, col.g, col.b, clampf(inner / maxf(0.001, rr), 0.0, 0.98) * 0.5))
-			mm.set_instance_custom_data(n, par)
-			return n + 1
-	if shape == "tower":
-		col = TOWER_COL
-	var basis2 := Basis.from_scale(Vector3(r * 2.0, 1, r * 2.0))
-	var half := PI
-	if shape == "cone":
-		basis2 = Basis(Vector3.UP, deg_to_rad(z["angle"])) * basis2
-		half = deg_to_rad(float(z["span"]) * 0.5)
-	mm.set_instance_transform(n, Transform3D(basis2, U.to3(x, y, 0.0) + lift))
-	mm.set_instance_color(n, Color(col.r, col.g, col.b, 1.0))
-	mm.set_instance_custom_data(n, Color(par.r, par.g, half, par.a))
+	var at := U.to3(z["x"], y, 0.0) + Vector3(0, ground_m(z["x"], y) + 0.04, 0)
+	mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(r * 2.0, 1, r * 2.0)), at))
+	mm.set_instance_color(n, col)
+	mm.set_instance_custom_data(n, par)
 	return n + 1
 
 ## The fan of an enemy's heavy strike.
