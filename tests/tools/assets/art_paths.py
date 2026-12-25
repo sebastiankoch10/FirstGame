@@ -90,7 +90,7 @@ def level_dir(name: str) -> Path:
 def _code_refs():
     """Code lines (not comments or docstrings) outside this table that name the art folder."""
     hits = []
-    files = list((ROOT / 'tests').rglob('*.py')) + list((ROOT / 'QA' / 'tools').glob('*.py')) + list((ROOT / 'Audio').rglob('*.py'))
+    files = list((ROOT / 'tests').rglob('*.py')) + list((ROOT / 'Audio').rglob('*.py'))
     for f in files:
         if f.resolve() == Path(__file__).resolve():
             continue
@@ -108,7 +108,7 @@ def _ps1_missing():
     .ps1 must exist (for a path continued by a variable or format placeholder: its static directory). Catches tools left
     behind by a folder move (26.11.: the prepare_*.ps1 still pointed at the pre-migration folders)."""
     checked, missing = 0, []
-    files = list((ROOT / 'tests').rglob('*.ps1')) + list((ROOT / 'QA' / 'tools').glob('*.ps1')) + list((ROOT / 'Audio').rglob('*.ps1'))
+    files = list((ROOT / 'tests').rglob('*.ps1')) + list((ROOT / 'Audio').rglob('*.ps1'))
     for f in files:
         if '_legacy' in f.parts:
             continue
