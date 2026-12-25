@@ -1,7 +1,0 @@
-{
-  "tool": "image_gen",
-  "file": "quellen/funkeln.png",
-  "prompt": "Create a SQUARE transparent professional 4 BY 4 animation sprite sheet of sixteen separate tiny painted light effects for a realistic medieval fantasy top-down game. Exact regular grid of FOUR COLUMNS, FOUR ROWS, 16 equally square cells with a single effect centered in each cell. No touching, centered, ample empty transparent gutters. No text, cell borders, backgrounds, shadow, smoke, objects, additional particles or game UI. No pixel art, no line art. Smooth hand painted soft edges. \nThe FIRST TWO ROWS form an 8 frame sequence in left to right reading order. A single golden four-point sparkle of reflected light on metal growing, then receding in eight different pictures. Start with a tiny lit amber four-tip speck in first cell, wider golden cross flare next, then a bigger one, the widest very bright ivory long four-pointed star core on the fourth, and gradually shrink over the second row to a tiny point. Center of each glint exactly at the middle of its own grid cell.\nThe LOWER TWO ROWS show the eight cel loop of a single short ember flickering on a wick. Just the bright hot spark itself isolated. Star-shaped ragged marigold and deep orange, white-hot center, a tiny tapering animated lick leaning left then right, golden yellow then orange then ivory core. No wick, no container. Emphasize strong variation of shape. All sixteen marks have distinct silhouettes. Each separate and fully contained inside its square.",
-  "transparent_background": true,
-  "referenced_image_paths": []
-}

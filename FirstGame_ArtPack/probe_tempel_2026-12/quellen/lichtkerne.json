@@ -1,7 +1,0 @@
-{
-  "tool": "image_gen",
-  "file": "quellen/lichtkerne.png",
-  "prompt": "Wide 2:1 sprite atlas. Paint exactly EIGHT tiny luminous circular motes of light for a hand-painted dark fantasy top-down game. Exact grid of FOUR columns by TWO rows. Transparent RGBA. Each mote is ONE isolated round speck with a very bright nearly white ivory highlight, a saturated colored halo just inside its edge and soft painterly edges like luminous dew. No cast shadows, no tails, no surrounding stars, no additional motes, no text, no internal symbols or icons, no faceting. The motes are the same size, each occupies 60% of the width and height of a grid cell. Broad transparent gutters. Row 1 left to right: a warm flame-orange ember, an icy cyan mote, a more blue periwinkle electric-blue mote, a bright spring leaf green mote. Row 2 left to right: an earthy dark amber ochre mote, a pale lemon gold mote, a vibrant amethyst violet mote, a bright silvery white pearl. Rich colors distinguishable when tiny, smooth lovingly rendered diffusion of light.",
-  "transparent_background": true,
-  "referenced_image_paths": []
-}
