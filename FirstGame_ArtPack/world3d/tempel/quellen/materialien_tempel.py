@@ -9,7 +9,12 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 
 
+PAINTED = {"kalkstein_hoch", "kalkstein_dunkel", "hofpflaster", "hallenfliesen", "nassstein", "tempel_bronze", "wein_blatt"}   # materialien_gemalt.py, 25.12.2026
+
+
 def save(name, image):
+    if name in PAINTED:
+        return
     p=ROOT/"materialien"/name
     p.mkdir(parents=True,exist_ok=True)
     image.save(p/f"{name}_farbe.png",compress_level=7)

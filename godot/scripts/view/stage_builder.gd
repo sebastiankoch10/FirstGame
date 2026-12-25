@@ -51,6 +51,8 @@ const GLASS_PARTS := {
 	"glas_violett": [Color(0.20, 0.10, 0.34), Color(0.62, 0.26, 1.0), 0.50, 0.4, 0.0, 0.9],
 	"glas_klar": [Color(0.12, 0.22, 0.30), Color(0.30, 0.90, 0.95), 0.55, 0.5, 0.0, 0.0],
 }
+## how much of a metal a material is (its relief says how smooth)
+const METAL := {"bronze": 0.7, "tempel_bronze": 0.6, "schalenbronze": 0.6, "messing": 0.75, "gold": 0.8, "eisen": 0.55}
 const MELT_FOLDERS := {"glut": 1.0}    # molten glass (glass_melt.gdshader) -> its energy
 const SECTOR := 12.0              # metres: places of a part within one sector are drawn in one go
 const LIGHT_FADE_FROM := 33.0     # metres from the camera: lights further away fade out and cost nothing
@@ -325,6 +327,15 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 		if folder == "bronze":
 			m.metallic = 0.7
 			m.roughness = 0.45
+		var deep := _surface(world, folder)
+		if deep != null:                            # its relief lights up under every fire, its gloss shows the sky
+			m.normal_enabled = true
+			m.normal_texture = deep
+			m.roughness_texture = deep
+			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+			m.roughness = 1.0
+			m.metallic_specular = 0.45
+			m.metallic = METAL.get(folder, 0.0)
 		var how: String = alpha.get(file, "")
 		if folder.begins_with("decal_") or how == "blend":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -345,6 +356,11 @@ static func _prepare(mesh: Mesh, world: String, alpha: Dictionary, fades: bool) 
 				m.emission_energy_multiplier = float(S.get(folder, S[""]))
 			glowing[m] = [m.emission_energy_multiplier, folder]
 
+## The relief of a material of a world (tests/tools/world3d/relief.py), null: it has none.
+static func _surface(world: String, folder: String) -> Texture2D:
+	var path := TEX % [world, folder + "__" + folder + "_relief.png"]
+	return load(path) if folder != "" and ResourceLoader.exists(path) else null
+
 ## A crown or an overhang: the same picture in the material that thins out round her (fade_part.gdshader).
 static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictionary) -> ShaderMaterial:
 	var f := ShaderMaterial.new()
@@ -352,6 +368,10 @@ static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictiona
 	f.set_shader_parameter("albedo_tex", m.albedo_texture)
 	var file := m.albedo_texture.resource_path.get_file() if m.albedo_texture else ""
 	var folder := file.split("__")[0] if file.contains("__") else ""
+	var deep := _surface(world, folder)
+	if deep != null:
+		f.set_shader_parameter("surface_tex", deep)
+		f.set_shader_parameter("rough_from", 1.0)
 	f.set_shader_parameter("cut", 0.4 if alpha.get(file, "") != "" or folder in CUT_FOLDERS else 0.0)
 	var glow := TEX % [world, folder + "__" + folder + "_leuchten.png"]
 	if folder != "" and ResourceLoader.exists(glow):
@@ -404,6 +424,9 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 	var n: int = g["layers"]
 	for i in n + 1:
 		mat.set_shader_parameter("g%d" % i, load("res://assets/world/%s/ground/g%d.png" % [world, i]))
+		var deep := "res://assets/world/%s/ground/g%d_relief.png" % [world, i]
+		if ResourceLoader.exists(deep):
+			mat.set_shader_parameter("r%d" % i, load(deep))
 	for i in 2:
 		var mp := "res://assets/world/%s/ground/map%d.png" % [world, i]
 		if ResourceLoader.exists(mp):

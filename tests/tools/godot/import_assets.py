@@ -260,16 +260,24 @@ def pose_frames(spec):
     return frames, canvas, origin
 
 
-def _vram_import(png):
-    """Sets the import of an atlas to compressed video memory; Godot keeps these settings when it imports anew."""
+# pictures of the 3D worlds (25.12.2026): video memory in good quality, smaller copies for the distance; leaves keep
+# their fullness there (Godot 4.8); a relief is data, no colour
+WORLD_TEX = {"compress/mode": "2", "compress/high_quality": "true", "compress/normal_map": "2", "roughness/mode": "1",
+             "mipmaps/generate": "true", "detect_3d/compress_to": "0"}
+CUT_TEX = {**WORLD_TEX, "mipmaps/preserve_alpha_test_coverage": "true", "mipmaps/alpha_test_threshold": "0.4"}
+
+
+def _vram_import(png, params=None):
+    """Sets the import of an atlas (or of a picture of a world) to compressed video memory; Godot keeps these settings when it imports anew."""
+    params = params or VRAM_PARAMS
     path = png.with_name(png.name + ".import")
     if not path.exists():
         lines = ["[remap]", "", 'importer="texture"', 'type="CompressedTexture2D"', "", "[params]", ""]
-        lines += [f"{k}={v}" for k, v in VRAM_PARAMS.items()]
+        lines += [f"{k}={v}" for k, v in params.items()]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return
     text = path.read_text(encoding="utf-8")
-    for k, v in VRAM_PARAMS.items():
+    for k, v in params.items():
         text, n = re.subn(rf"^{re.escape(k)}=.*$", f"{k}={v}", text, flags=re.M)
         if n == 0:
             text = text.rstrip("\n") + f"\n{k}={v}\n"
@@ -388,6 +396,9 @@ def _kit_tools():
     return BK
 
 
+FRESH = set()        # pictures of the world in work that lie in the game already (this run)
+
+
 def copy_part(src, part, parts_out, tex_out, alpha):
     """Copies OBJ and MTL of a kit part from its folder src; textures go to tex/ and the MTL points there. alpha
     collects how a texture is drawn: "blend" (a decal, flat on the floor), "cut" (leaves, ferns, vines: alpha test)."""
@@ -400,8 +411,12 @@ def copy_part(src, part, parts_out, tex_out, alpha):
         if m:
             tex = (src / m.group(2).strip()).resolve()
             name = f"{tex.parent.name}__{tex.name}"
-            if not (tex_out / name).exists():
+            if name not in FRESH:
+                FRESH.add(name)
                 shutil.copyfile(tex, tex_out / name)
+                deep = tex.with_name(tex.name.replace("_farbe", "_relief"))      # tests/tools/world3d/relief.py
+                if deep != tex and deep.is_file():
+                    shutil.copyfile(deep, tex_out / f"{deep.parent.name}__{deep.name}")
             if m.group(1) == "map_Kd" and BK.has_alpha(tex):
                 alpha[name] = "blend" if flat and alpha.get(name) != "cut" else "cut"
             line = f"{m.group(1)} ../tex/{name}"
@@ -452,7 +467,11 @@ def _ground(key, src, out):
         raise SystemExit(f"{key}: ground layers in an order the shader does not know")
     mats = [cfg["base"]] + [layer[2] for layer in cfg["layers"]]
     for i, m in enumerate(mats):
-        Image.open((src / m).resolve()).convert("RGB").save(gdir / f"g{i}.png")
+        tex = (src / m).resolve()
+        Image.open(tex).convert("RGB").save(gdir / f"g{i}.png")
+        deep = tex.with_name(tex.name.replace("_farbe", "_relief"))
+        if deep.is_file():
+            shutil.copyfile(deep, gdir / f"g{i}_relief.png")
     for i, name in enumerate(["bodenkarte.png", "bodenkarte_2.png"]):
         if (src / name).is_file():
             Image.open(src / name).convert("RGB").save(gdir / f"map{i}.png")
@@ -494,6 +513,7 @@ def import_world(key="schrein", name="stage"):
     BK = _kit_tools()
     out = OUT / "world" / key
     parts_out, tex_out = out / "parts", out / "tex"
+    FRESH.clear()
     parts_out.mkdir(parents=True, exist_ok=True)
     tex_out.mkdir(parents=True, exist_ok=True)
     place = json.loads((src / "platzierung.json").read_text(encoding="utf-8"))
@@ -643,6 +663,8 @@ def import_world(key="schrein", name="stage"):
     if ground:
         data["ground"] = ground
     (out / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+    for png in list(tex_out.glob("*.png")) + list((out / "ground").glob("g?*.png")):
+        _vram_import(png, CUT_TEX if alpha.get(png.name) == "cut" else WORLD_TEX)
     print(f"world: {key}: {len(parts)} placements of {len(used)} parts, {len(lights)} lights, {len(blocks)} blocks, "
           f"{len(closures)} closures, {len(sites)} site pieces, {len(kit)} kit pieces, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")
 

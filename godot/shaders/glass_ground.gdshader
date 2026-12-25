@@ -13,6 +13,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D g0 : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;                // plates: tone, seams, bubbles
 uniform sampler2D g1 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;                      // sand
+uniform sampler2D r1 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;   // and its relief
 uniform sampler2D g2 : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;                // cracks: core, halo, fine net
 uniform sampler2D g3 : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;                // depth: molten pools, cold veils, slow noise
 uniform sampler2D map0 : hint_default_black, filter_linear, repeat_disable;
@@ -146,7 +147,9 @@ void fragment() {
 	light *= 1.0 - crust * 0.75;
 	light += EMBER * crust * c1.r * 0.35;
 	light *= 1.0 - sand_k;
-	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, vec3(0.0, 1.0, 0.0), sand_k), 0.0)).xyz);
+	vec2 sd = texture(r1, p / tile).rg * 2.0 - 1.0;            // the ripples of the sand
+	vec3 sn = vec3(sd.x, sqrt(max(0.05, 1.0 - dot(sd, sd))), -sd.y);
+	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, sn, sand_k), 0.0)).xyz);
 	ALBEDO = col;
 	ROUGHNESS = mix(mix(0.16 + 0.12 * plate.b, 0.09, smooth_k), 0.92, max(sand_k, crust * 0.6));
 	SPECULAR = mix(0.75, 0.25, sand_k);

@@ -12,6 +12,13 @@ uniform sampler2D g1 : source_color, filter_linear_mipmap_anisotropic, repeat_en
 uniform sampler2D g2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D g3 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D g4 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// the relief of the materials (tests/tools/world3d/relief.py): red, green its direction, blue how rough, alpha how high
+uniform sampler2D r0 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D r1 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D r2 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D r3 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D r4 : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float surface = 1.0;
 uniform sampler2D map0 : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D map1 : hint_default_black, filter_linear, repeat_disable;
 uniform int layers = 0;
@@ -27,6 +34,14 @@ uniform sampler2D void_map : hint_default_black, filter_linear, repeat_disable;
 uniform float void_on = 0.0;
 uniform vec4 void_rect;            // what the map of the depth covers in metres: west, south, east, north
 varying vec3 wp;
+
+// A layer over what lies below it: where both meet, the higher one shows (moss in the joints, leaves on the edges).
+void lay(inout vec3 c, inout vec4 deep, vec3 over_c, vec4 over, float k) {
+	float lie = (over.a - deep.a) * 0.5 * 4.0 * k * (1.0 - k);
+	float t = smoothstep(0.24, 0.76, k + lie);
+	c = mix(c, over_c, t);
+	deep = mix(deep, over, t);
+}
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -65,11 +80,14 @@ void fragment() {
 		b = texture(map1, muv).r;
 	}
 	vec3 c = texture(g0, tuv).rgb;
-	if (layers > 0) c = mix(c, texture(g1, tuv).rgb, a.r);
-	if (layers > 1) c = mix(c, texture(g2, tuv).rgb, a.g);
-	if (layers > 2) c = mix(c, texture(g3, tuv).rgb, a.b);
-	if (layers > 3) c = mix(c, texture(g4, tuv).rgb, b);
+	vec4 r = texture(r0, tuv);
+	if (layers > 0) lay(c, r, texture(g1, tuv).rgb, texture(r1, tuv), a.r);
+	if (layers > 1) lay(c, r, texture(g2, tuv).rgb, texture(r2, tuv), a.g);
+	if (layers > 2) lay(c, r, texture(g3, tuv).rgb, texture(r3, tuv), a.b);
+	if (layers > 3) lay(c, r, texture(g4, tuv).rgb, texture(r4, tuv), b);
+	vec2 d = (r.rg * 2.0 - 1.0) * surface;                       // the picture's right is east, its top north
+	NORMAL = normalize((VIEW_MATRIX * vec4(d.x, sqrt(max(0.05, 1.0 - dot(d, d))), -d.y, 0.0)).xyz);
 	ALBEDO = c;
-	ROUGHNESS = 0.88;
-	SPECULAR = 0.3;
+	ROUGHNESS = r.b;
+	SPECULAR = 0.4;
 }

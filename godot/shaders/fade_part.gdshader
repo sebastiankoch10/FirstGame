@@ -7,6 +7,8 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/world_answer.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D surface_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float rough_from = 0.0;    // 1: how rough it is stands in the blue of the relief
 uniform float cut = 0.0;           // alpha test of leaves; 0: an opaque material
 uniform vec4 glow_col : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform sampler2D glow_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
@@ -30,7 +32,9 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = t.rgb;
-	ROUGHNESS = 0.82;
+	vec4 r = texture(surface_tex, UV);
+	NORMAL_MAP = vec3(r.rg, 1.0);
+	ROUGHNESS = mix(0.82, r.b, rough_from);
 	SPECULAR = 0.35;
 	EMISSION = texture(glow_tex, UV).rgb * glow_col.rgb;
 }
