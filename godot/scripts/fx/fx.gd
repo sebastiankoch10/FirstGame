@@ -1096,6 +1096,7 @@ func frame(dt: float) -> void:
 		calm.append([_fig(b["x"], b["y"], 40.0), 0.65, 9.0])
 	abilities.frame(dt)
 	matter.lit_by(world.env, world.moon)
+	craft.lit_by(matter.air_light)
 	update(dt)
 	if probe != "":
 		_probe(self)

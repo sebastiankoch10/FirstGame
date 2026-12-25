@@ -239,6 +239,17 @@ func _litter(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 	var k: float = clampf(t.get("k", 1.0), 0.0, 1.0)
 	var n := clampi(int(r / 11.0), 4, 14)
 	var seed_i := int(t.get("id", 0))
+	if el == 0:                # burning ground: a few broad low fires, not a bed of candles
+		n = clampi(int(r / 20.0), 3, 8)
+	if el == 1:                # frozen ground: splinters go on growing out of it and break
+		if k > 0.3 and _beat(st, "grow", maxf(0.05, 9.0 / maxf(30.0, r) * 0.5)):
+			var a := randf() * 360.0
+			var rr := r * sqrt(randf()) * 0.92
+			var at := _at(t["x"] + U.ldx(rr, a), t["y"] + U.ldy(rr, a), 0.0)
+			var long := randf_range(0.28, 0.7)
+			fx.craft.shard(at - Vector3(0, 0.04, 0), Vector3(randf_range(-0.6, 0.6), 1.0, randf_range(-0.6, 0.6)).normalized() * long, long * randf_range(0.2, 0.32),
+				(S["body"] as Color).lerp(S["light"], randf() * 0.4), randf_range(1.0, 1.8))
+		return
 	for i in n:
 		var a := i * 137.5 + seed_i * 41.0
 		var rr := r * sqrt((i + 0.5) / n) * 0.9
@@ -246,7 +257,7 @@ func _litter(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 		var b := along(Vector3(0, 1, 0)) if el == 0 else Basis(Vector3.UP, i * 1.9 + seed_i)
 		var s := 0.34 + 0.1 * float((i * 3 + seed_i) % 3)
 		if el == 0:
-			_fire(S, p, s * 3.0 * k, float(seed_i * 3 + i))
+			_fire(S, p, s * (2.2 + 1.2 * float(i % 3)) * k, float(seed_i * 3 + i))
 			continue
 		_put(_one(st, "g%d" % i, name, S), p, b, _size(maxf(0.02, s * k)))
 
@@ -435,7 +446,7 @@ func _dust(at: Vector3, col: Color, size: float, life: float) -> void:
 ## Fire that stands at a place of the thing (this picture). size: metres high.
 func _fire(S: Dictionary, p: Vector3, size: float, own: float) -> void:
 	if size > 0.08:
-		fx.matter.fire(p, size * 0.66, size, S["main"], own)
+		fx.matter.blaze(p, size * (1.0 + 0.4 * sin(own * 5.1)), size, S["main"], own)
 
 func _faecher(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -> bool:
 	var x: float = t.get("x", 0.0)

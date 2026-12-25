@@ -46,11 +46,13 @@ var crystals := MultiMeshInstance3D.new()
 var _steam_t: Array = []          # when the wisps of steam now alive were breathed out
 var worn := {}                   # state of what she carries round her (aura, thorns, loaded blades)
 var bodies := FxBodies.new()      # the shapes of the abilities (K83)
+var spells := FxSpells.new()      # the spells built after Path of Exile (25.12.2026)
 
 func setup(kit: Fx) -> void:
 	fx = kit
 	sim = kit.sim
 	bodies.setup(kit, look)
+	spells.setup(kit)
 	creatures.setup("creatures", 24, FigureBatch.SHADER, 0.5)
 	bodies.beast = beast
 	fx.add_child(creatures)
@@ -265,7 +267,7 @@ func handle(e: Dictionary) -> bool:
 		return false
 	var S := look(e["el"])
 	var on := fx.enabled
-	if on and bodies.event(e, S):
+	if on and (spells.event(e, S) or bodies.event(e, S)):
 		on = false                  # its bodies show it; only sound and camera follow below
 	match t:
 		"ab_learn":
@@ -1030,7 +1032,7 @@ func _pulse(e: Dictionary, S: Dictionary) -> void:
 			if i % 4 == 0:
 				fx.burst(S["grain"], _at(px, py, 3.0), 0.25)
 		else:
-			fx.burst("flare", _at(px, py, 2.0), 0.5)
+			spells.leap(S, px, py)
 	if spikes:
 		fx.flash(_at(x, y, 16.0), S["light"], 3.0, minf(r / U.UNITS_PER_M * 1.4, 9.0), 0.16)
 
@@ -1119,7 +1121,7 @@ func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary, kind: Str
 		var st: Dictionary = bodies.new_state()
 		if shots.has(id):
 			st = shots[id].get("body", shots[id].get("extra", st))
-		if bodies.show(kind, S, st, t):
+		if spells.show(kind, S, st, t) or bodies.show(kind, S, st, t):
 			seen[id] = true
 			if not (shots.has(id) and shots[id].has("body")):
 				if shots.has(id):

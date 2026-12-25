@@ -21,6 +21,10 @@ SIMS = {
     "flame": {"size": (2.2, 2.2, 4.4), "res": 128, "first": 40, "count": 84, "domain": {"vorticity": .06, "beta": 2.2, "alpha": .4,
               "burning_rate": .34, "flame_smoke": .2, "flame_vorticity": .45, "flame_max_temp": 2.6, "use_dissolve_smoke": True, "dissolve_speed": 12, "time_scale": 1.5},
               "wind": .5},
+    # a broad fire: many tongues that grow out of one bed and pull at each other (walls, wheels, burning ground); it repeats
+    "blaze": {"size": (4.6, 1.9, 3.2), "res": 144, "first": 40, "count": 84, "domain": {"vorticity": .10, "beta": 1.9, "alpha": .4,
+              "burning_rate": .42, "flame_smoke": .2, "flame_vorticity": .6, "flame_max_temp": 2.6, "use_dissolve_smoke": True, "dissolve_speed": 12, "time_scale": 1.6},
+              "wind": .8},
     # a ball of fire that bursts from the ground, cools and goes up in smoke
     "burst": {"size": (5.0, 5.0, 4.4), "res": 104, "first": 1, "count": 64, "domain": {"vorticity": .16, "beta": .8, "alpha": .1,
               "burning_rate": .55, "flame_smoke": 1.8, "flame_vorticity": .8, "flame_max_temp": 3.2, "use_dissolve_smoke": True, "dissolve_speed": 46, "time_scale": 1.9},
@@ -72,6 +76,16 @@ def sources(name, rng):
             for fr in range(1, 130, 4):
                 q = rng.uniform(.10, .34)
                 o.location = (math.cos(a + rng.uniform(-.6, .6)) * q, math.sin(a + rng.uniform(-.6, .6)) * q, .2)
+                o.keyframe_insert("location", frame=fr)
+    elif name == "blaze":
+        # a row of fires of uneven strength that wander along the bed; the ends are weak, so two of them run into each other
+        for i in range(11):
+            u = (i + .5) / 11 * 2 - 1
+            r = (.24 - .10 * u * u) * rng.uniform(.75, 1.2)
+            o = ball(r, (u * 1.6, 0, .14))
+            flow(o, "FIRE", fuel_amount=rng.uniform(.9, 1.6) * (1.0 - .45 * u * u), temperature=2.0)
+            for fr in range(1, 130, 5):
+                o.location = (u * 1.6 + rng.uniform(-.2, .2), rng.uniform(-.24, .24), .14)
                 o.keyframe_insert("location", frame=fr)
     elif name == "burst":
         for i in range(11):

@@ -23,9 +23,11 @@ OUT = Path(__file__).resolve().parents[3] / "godot/assets/fx/matter"
 GRID = 8
 # px: edge of one picture; tilt: how far the view looks down (degrees; the game's camera: 52, upright fire less);
 # thick: how dense; flame: how bright; loop: frames that overlap; narrow: the picture is this much narrower than high;
+# fit: the picture is as high as the matter and as much wider as that is (its height and width are printed);
 # crisp: from where to where the heat rises, so that tongues have an edge
 VIEWS = {
     "flame": dict(px=192, tilt=12, thick=1.1, flame=2.9, loop=20, narrow=.44, crisp=(.20, .99)),
+    "blaze": dict(px=256, tilt=14, thick=1.1, flame=2.6, loop=20, fit=True, crisp=(.20, .99)),
     "burst": dict(px=256, tilt=38, thick=7.0, flame=5.0, loop=0),
     "puff": dict(px=160, tilt=30, thick=7.5, flame=0, loop=0),
     "cloud": dict(px=192, tilt=30, thick=7.5, flame=0, loop=20),
@@ -45,6 +47,8 @@ def framed(dens, fire, size, V):
         wide = max(wide, abs(x[[0, -1]] - size[0] / 2).max())
         up = [zz * np.cos(t) + (yy - size[1] / 2) * np.sin(t) * .8 for zz in (z[0], z[-1]) for yy in (y[0], y[-1])]
         lo, hi = min(lo, *up), max(hi, *up)
+    if V.get("fit"):
+        return dict(V, mid=(lo + hi) / 2 / np.cos(t), span=(hi - lo) * 1.04, narrow=wide * 2 * 1.1 / ((hi - lo) * 1.04))
     return dict(V, mid=(lo + hi) / 2 / np.cos(t), span=min(max(wide * 2, hi - lo) * 1.12, max(size) * 1.1))
 
 
@@ -109,7 +113,7 @@ def sheet(name, home, pool):
     px = V["px"]
     r = np.abs(np.linspace(-1, 1, px))
     edge = np.clip((1 - r) / .10, 0, 1)      # nothing is cut at the edge of a picture
-    rim = np.minimum.outer(edge, edge)[..., None] if name != "flame" else np.minimum.outer(np.clip((1 - np.linspace(-1, 1, px)) / .02, 0, 1) * edge.clip(0, 1) ** .5, edge)[..., None]
+    rim = np.minimum.outer(edge, edge)[..., None] if name not in ("flame", "blaze") else np.minimum.outer(np.clip((1 - np.linspace(-1, 1, px)) / .02, 0, 1) * edge.clip(0, 1) ** .5, edge)[..., None]
     top = max(float(np.percentile(f[..., 0][f[..., 3] > .3], 98)) for f in frames if (f[..., 3] > .3).any())
     out = np.zeros((px * GRID, px * GRID, 4), np.float32)
     for i, f in enumerate(frames):
@@ -124,7 +128,7 @@ def sheet(name, home, pool):
         out[y * px:(y + 1) * px, x * px:(x + 1) * px] = f
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)).save(OUT / f"{name}.png", compress_level=6)
-    return f"{name}: {len(frames)} pictures of {px} px, covers up to {out[..., 3].max():.2f}, flame up to {out[..., 2].max():.2f}, {V['span']:.1f} m wide"
+    return f"{name}: {len(frames)} pictures of {px} px, covers up to {out[..., 3].max():.2f}, flame up to {out[..., 2].max():.2f}, {V['span'] * V.get('narrow', 1.0):.1f} m wide, {V['span']:.1f} m high"
 
 
 def main():

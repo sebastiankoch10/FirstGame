@@ -8,9 +8,10 @@ extends Node3D
 ## Each sequence is one draw call, whatever the number of its pictures.
 
 const SHADER := preload("res://shaders/matter_sprite.gdshader")
-const SHEETS := ["puff", "burst", "dust", "cloud", "flame"]
-const CAP := {"puff": 90, "burst": 26, "dust": 18, "cloud": 260, "flame": 220}
-const FOOT := {"puff": 0.0, "burst": 0.0, "dust": 2.0, "cloud": 0.0, "flame": 1.0}   # how a picture stands: 0 on its middle, 1 on its foot, 2 lies over the ground
+const SHEETS := ["puff", "burst", "dust", "cloud", "flame", "blaze"]
+const CAP := {"puff": 90, "burst": 26, "dust": 18, "cloud": 260, "flame": 220, "blaze": 200}
+const FOOT := {"puff": 0.0, "burst": 0.0, "dust": 2.0, "cloud": 0.0, "flame": 1.0, "blaze": 1.0}   # how a picture stands: 0 on its middle, 1 on its foot, 2 lies over the ground
+const LOOPED := ["cloud", "flame", "blaze"]
 const COVER_MAX := 0.62            # nothing of hers hides what stands behind it (rule: legible fights)
 ## The dust of the ground, by world (what steps, falls and blows throw up).
 const GROUND := {"wald": Color(0.52, 0.50, 0.30), "tempel": Color(0.62, 0.56, 0.46), "schrein": Color(0.50, 0.56, 0.58), "nebelgrat": Color(0.62, 0.65, 0.70),
@@ -22,6 +23,7 @@ var once: Array = []               # {sheet, p, v, size, grow, t, dur, col, fire
 var now := {}                      # sheet -> rows of this picture
 var ground := Color(0.6, 0.55, 0.45)
 var _seed := 0.0
+var air_light := Vector3.ONE       # the light of the world, as lit_by last found it
 
 ## behind: her own effects give way to the heroine.
 func setup(camera: Camera3D, world: String, behind: bool = true) -> void:
@@ -32,8 +34,9 @@ func setup(camera: Camera3D, world: String, behind: bool = true) -> void:
 		mat.shader = SHADER
 		mat.set_shader_parameter("tex", load("res://assets/fx/matter/%s.png" % s))
 		mat.set_shader_parameter("stand", FOOT[s])
-		mat.set_shader_parameter("looped", s == "cloud" or s == "flame")
+		mat.set_shader_parameter("looped", LOOPED.has(s))
 		mat.set_shader_parameter("behind_hero", behind)
+		mat.set_shader_parameter("golden", 1.0 if behind and FOOT[s] == 1.0 else 0.0)
 		var q := QuadMesh.new()
 		q.material = mat
 		var mm := MultiMesh.new()
@@ -123,10 +126,10 @@ func spill(what: String, p: Vector3, share: float) -> bool:
 		"world_step_dust":
 			puff(p, 0.62, 0.6, earth(0.34), Vector3(0, 0.25, 0), 0.2)
 		"flare":            # burning ground leaps up
-			for i in 1 + int(3.0 * share):
+			for i in 1 + int(2.0 * share):
 				var a := randf() * TAU
-				var h := randf_range(0.7, 1.3)
-				lick(p + Vector3(cos(a), 0, sin(a) * 0.7) * randf() * 0.55, h * 0.62, h, randf_range(0.35, 0.6), Fx.FIRE)
+				var h := randf_range(0.6, 1.15)
+				blaze_up(p + Vector3(cos(a), 0, sin(a) * 0.7) * randf() * 0.55, h * 1.15, h, randf_range(0.4, 0.7), Fx.FIRE)
 		_:
 			return false
 	return true
@@ -139,6 +142,14 @@ func cloud(p: Vector3, size: float, col: Color, own: float) -> void:
 func fire(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float = 1.0) -> void:
 	now["flame"].append(_flame_row(p, wide, high, col, own, strength))
 
+## A broad fire of many tongues that stands on its foot (this picture): laid side by side they close to one body.
+func blaze(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float = 1.0) -> void:
+	now["blaze"].append(_flame_row(p, wide, high, col, own, strength))
+
+## A broad fire that leaps up and dies.
+func blaze_up(p: Vector3, wide: float, high: float, life: float, col: Color) -> void:
+	_add("blaze", {"p": p, "v": Vector3.ZERO, "size": wide, "high": high, "dur": life, "col": col})
+
 func _flame_row(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float) -> Array:
 	return [p, wide, Color(col.r * 0.3, col.g * 0.24, col.b * 0.3, 0.8 * strength), fmod(own * 0.61803399, 1.0), pack(col), strength, high]
 
@@ -150,9 +161,9 @@ func update(dt: float) -> void:
 		var u: float = o["t"] / o["dur"]
 		if u >= 1.0:
 			once.remove_at(i)
-		elif o["sheet"] == "flame":
+		elif o["sheet"] == "flame" or o["sheet"] == "blaze":
 			var up := sin(pow(u, 0.6) * PI)
-			now["flame"].append(_flame_row(o["p"], o["size"] * (0.55 + 0.45 * up), o["high"] * maxf(0.05, up), o["col"], o["seed"] * 40.0, minf(1.0, up * 1.6)))
+			now[o["sheet"]].append(_flame_row(o["p"], o["size"] * (0.55 + 0.45 * up), o["high"] * maxf(0.05, up), o["col"], o["seed"] * 40.0, minf(1.0, up * 1.6)))
 		else:
 			o["p"] = (o["p"] as Vector3) + (o["v"] as Vector3) * dt * (1.0 - u)
 			# a gas is fast at first: half of the sequence is over after a third of the time
@@ -176,7 +187,7 @@ func update(dt: float) -> void:
 			var r: Array = rows[over + k]
 			mm.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3(r[1], r[6], 1.0)), r[0]))
 			mm.set_instance_color(k, r[2])
-			mm.set_instance_custom_data(k, Color(r[7] if sheet != "cloud" and sheet != "flame" else 0.0, r[3], r[4], r[5]))
+			mm.set_instance_custom_data(k, Color(r[7] if not LOOPED.has(sheet) else 0.0, r[3], r[4], r[5]))
 		mm.visible_instance_count = n
 		rows.clear()
 
@@ -184,5 +195,6 @@ func update(dt: float) -> void:
 func lit_by(env: Environment, sun: DirectionalLight3D) -> void:
 	var a := env.ambient_light_color * env.ambient_light_energy + sun.light_color * sun.light_energy * 0.6
 	var air := Vector3(clampf(a.r * 0.72, 0.2, 0.86), clampf(a.g * 0.72, 0.2, 0.86), clampf(a.b * 0.72, 0.2, 0.86))
+	air_light = air
 	for s in SHEETS:
 		((layers[s] as MultiMesh).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("air", air)

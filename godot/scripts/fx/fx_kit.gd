@@ -18,6 +18,7 @@ var post: ColorRect
 var post_mat: ShaderMaterial
 var matter := FxMatter.new()      # moving smoke, fire and dust (sequences computed in Blender)
 var trails := FxTrail.new()       # the ribbons behind what flies
+var craft := FxCraft.new()        # splinters, burning pieces, branched lightning, plates of the ground
 var emitters := {}                # kind -> {list: [GPUParticles3D], next: int}
 var recent := {}                  # kind of effect -> [times]: less when much happens at once
 var tex := {}
@@ -32,6 +33,7 @@ var _wash_next := 0
 
 const FLASH_K := 0.4            # light of a flash on the world (user 22.12.2026: far too bright)
 const GLOW_CAP := 2.4
+const FLARE := 6.5
 var tracing := false            # measuring the five rules (events_log): which parts of the kit an event calls
 var calm: Array = []               # [place, factor, radius squared]: see _calmed
 var trace := {}
@@ -80,6 +82,8 @@ func build(s: Sim, camera: Camera3D) -> void:
 	add_child(matter)
 	matter.setup(cam, String(s.map.data.get("world", "")))
 	trails.setup(tex["noise"], true)
+	add_child(craft)
+	craft.setup(self, String(s.map.data.get("world", "")))
 	add_child(trails)
 	# bent air is laid over the finished picture (so water and effects bend with it); the HUD lies above
 	post_mat = ShaderMaterial.new()
@@ -321,8 +325,13 @@ func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, ho
 	L["e"] = energy
 	L["hold"] = hold
 
-func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float) -> void:
-	hdr = minf(hdr, GLOW_CAP) * _calmed(pos)          # no point of light burns out into a white ball (user 22.12.2026)
+## The blow of an impact: white for a tenth of a second at most (user 25.12.2026: allowed in the moment of the impact
+## only; everything else stays under GLOW_CAP). size: metres.
+func flare(pos: Vector3, col: Color, size: float) -> void:
+	glow(pos, col, FLARE * Settings.flash_k(), size * 0.55, size, 0.1, FLARE)
+
+func glow(pos: Vector3, col: Color, hdr: float, s0: float, s1: float, dur: float, cap: float = GLOW_CAP) -> void:
+	hdr = minf(hdr, cap) * _calmed(pos)          # no point of light burns out into a white ball (user 22.12.2026)
 	if tracing:
 		trace["glow"] = trace.get("glow", 0) + 1
 	var g: Dictionary = glows[_glow_next]
@@ -588,6 +597,7 @@ func update(dt: float) -> void:
 		sc.modulate = Color(1, 1, 1, M["dark"] * clampf((M["live"] - t) / 1.2, 0.0, 1.0))
 	matter.update(dt)
 	trails.update(dt)
+	craft.update(dt)
 	_post()
 
 ## Hands the fronts of this frame to the picture; without any the layer is off.

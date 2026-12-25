@@ -3,6 +3,7 @@
 // light from below, blue how hot it burns, alpha how much it covers.
 uniform sampler2D tex : filter_linear_mipmap, repeat_disable;
 uniform vec3 air = vec3(1.0);      // the light of the world on the smoke (FxMatter.lit_by)
+uniform float golden = 0.0;        // 1: a warm fire stays golden in its heart instead of turning pale (her spells)
 
 vec4 _matter_cell(vec2 uv, float i) {
 	return texture(tex, (vec2(mod(i, 8.0), floor(i / 8.0)) + clamp(uv, 0.006, 0.994)) / 8.0);
@@ -27,5 +28,6 @@ vec3 matter_fire(float heat, vec3 col) {
 	float top = max(max(col.r, col.g), max(col.b, 0.001));
 	vec3 hue = col / top;
 	vec3 c = mix(hue * hue * 0.45, hue * 1.1, smoothstep(0.08, 0.55, heat));
-	return mix(c, mix(hue, vec3(1.0, 0.86, 0.62), 0.45) * 1.25, smoothstep(0.62, 1.0, heat));
+	vec3 heart = mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.70, 0.16), golden * step(hue.b * 2.0, hue.r));
+	return mix(c, mix(hue, heart, 0.45 + 0.2 * golden) * 1.25, smoothstep(0.62, 1.0, heat));
 }

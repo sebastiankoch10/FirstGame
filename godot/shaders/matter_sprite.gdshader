@@ -47,6 +47,11 @@ void fragment() {
 	DEPTH = depth_round_hero(own_depth, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX);
 	vec2 uv = vec2(fract(v_own.y * 7.0) < 0.5 ? UV.x : 1.0 - UV.x, UV.y);
 	vec4 m = looped ? matter(uv, TIME * turns * (0.85 + 0.3 * fract(v_own.y * 3.7)) + v_own.y, true) : matter(uv, v_own.x, false);
+	if (golden > 0.5 && stand == 1.0) {               // no flat foot: it frays where it stands on the ground
+		float low = 1.0 - uv.y;
+		float ragged = 0.07 + 0.05 * sin(uv.x * 19.0 + v_own.y * 40.0) + 0.04 * sin(uv.x * 43.0 + v_own.y * 90.0 + TIME * 3.0);
+		m *= smoothstep(ragged - 0.06, ragged + 0.07, low) * smoothstep(0.0, 0.10, uv.x) * smoothstep(1.0, 0.90, uv.x);
+	}
 	float cover = m.a * v_col.a;
 	ALBEDO = matter_smoke(m, v_col.rgb) * cover * (1.0 - m.b) + matter_fire(m.b, v_fire) * m.b * v_own.w;
 	ALPHA = cover * (1.0 - 0.45 * m.b);

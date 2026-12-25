@@ -212,7 +212,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   5. **Weniger bei Masse.** Bei vielen gleichen Effekten wird jeder einzelne sparsamer.
 - **Vorrang:** Das ist die erste Anforderung an die Godot-Fassung ([[Roadmap & Vertical Slice]] K81), vor Umfang und Tempo.
 - **Gewählte Sprache der Effekte (Nutzer 20.12.2026 abends, mit der Freigabe des Plans „Alles nach Godot“):** Fassung A „Glutkern“ ist die Grundsprache aller eigenen Effekte: ein kleiner weißglühender Kern, flache Funken und Glut, dazu die Antwort der Welt (Risse glühen im Stein und kühlen ab, Wasser dampft und schlägt weiche Wellen). Die gebogene Luft aus Fassung B „Druckwelle“ gibt es nur bei großen Treffern (das Finale einer Hiebfolge, große Einschläge, Bosse). Festgelegt mit Paket 1 (20.12.2026): der Hieb, der eine Folge schließt (Hiebe 3 und 6 der Samurai), das Finale (Hieb 9) mit seinen Schwertkreisen, die große Explosion des Feuerballs ab Rang 6, die Landung eines Elite-Sprungs, ein schwerer gegnerischer Hieb, der die Heldin trifft, die Bombe; weitere Fähigkeiten und Bosse ordnen sich beim Bau nach demselben Maß ein (nur, was den Kampf wendet). Fassung C „Feuerblüte“ entfällt. Gewählt ist damit die Sprache; künstlerisch abgenommen ist das Muster noch nicht. Vergleichsbögen der drei Fassungen: `FirstGame_ArtPack/vfx/godot_muster_2026-12-20/`.
-- **Gestalt vor Licht (Nutzer 22.12.2026, K83; ersetzt „Glutkern“, soweit es zu hellen Kernen und Linien führt):** Man erkennt jede Fähigkeit an ihrer Form (Klinge, Schere, Blüte, Fels, Welle, Wolke, Tier), nicht an einer Lichtkugel. Keine Linien; Ausnahmen: der Spiegelstrahl und gezackte Blitze bei Blitzfähigkeiten (Lesart von Claude). Keine überstrahlten Kerne. Die Grundfähigkeiten ohne Element sind groß und ausgearbeitet.
+- **Gestalt vor Licht (Nutzer 22.12.2026, K83; ersetzt „Glutkern“, soweit es zu hellen Kernen und Linien führt):** Man erkennt jede Fähigkeit an ihrer Form (Klinge, Schere, Blüte, Fels, Welle, Wolke, Tier), nicht an einer Lichtkugel. Keine Linien; Ausnahmen: der Spiegelstrahl und gezackte Blitze bei Blitzfähigkeiten (Lesart von Claude). Keine überstrahlten Kerne (Ausnahme seit 25.12.2026: der Augenblick des Einschlags, unten „Vorbild Path of Exile“). Die Grundfähigkeiten ohne Element sind groß und ausgearbeitet.
 - **Vorgehen (Plan K81, Nutzer 20.12.2026 freigegeben):** Zuerst ein Zauber als Muster (Feuerball und ein Hieb der Samurai in drei Fassungen), das der Nutzer im Spiel und in Aufnahmen sieht, erst danach die übrigen. Jeder Zauber wird in einer Aufnahme in voller Horde an allen fünf Regeln geprüft, bevor er als gebaut gilt.
 - **Richtwerte (erste Werte, Plan K81; das vom Nutzer abgenommene Muster wird gemessen und ist dann die Referenz):**
   1. Helligkeit statt Fläche: Der Kern ist höchstens 15 % der Fläche eines Effekts; daneben bleibt die Welt zu mindestens 70 % sichtbar.
@@ -227,6 +227,26 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Feuer und Rauch bewegen sich (Nutzer 25.12.2026: „dass alles verbessert wird“; Umsetzung Claude; Film mit Feuerball, Frostnova und Drache per Klick abgenommen, Nutzer 25.12.2026):** Feuer, Rauch, Staub und Explosionen sind bewegte Bildfolgen aus gerechneter Strömung, nie stehende Flecken, die nur wachsen und verblassen. Sie werden vom Licht der Welt und vom Feuer in ihnen beschienen. Was fliegt oder kreist, darf ein zerrissenes Band aus Licht hinter sich herziehen, nie eine glatte Linie. Die fünf Regeln und „Gestalt vor Licht“ gelten unverändert. Nur kostenlose, selbst erzeugte Bilder (Blender); EmberGen und Effekseer sind abgelehnt.
 - **Die Heldin bleibt sichtbar (Nutzer 23.12.2026):** Auch im hellsten eigenen Einschlag ist sie zu erkennen. In Godot liegen ihre eigenen Effekte dafür hinter ihr; was ihr schadet, bleibt davor ([[DECISIONS]]).
 - **Geltung älterer Regeln (Plan K81):** Die Regeln zum Pixelraster der Effekte in [[Visuelles Leitbild & Animation]] (8.3) und die Bausteine aus [[Techniken & Farben]] gelten nur noch für die GameMaker-Fassung. In Godot gelten daraus weiter: die Farben der Elemente, die drei Ebenen fern, Kern und nah als Gedanke (in Godot: Bodenlicht und Bodenspur, Kern, Funken) und alles zur Lesbarkeit der Gegnerangriffe.
+
+### Vorbild Path of Exile (Nutzer 25.12.2026)
+- **Auftrag:** „Ich möchte, dass immer geschaut wird, gibt es eine ähnliche Fähigkeit bei Path of Exile? Falls ja, wie haben die das animiert und gemacht und so viele Ideen davon anwenden.“ Gilt für jeden Zauber, der neu entsteht oder überarbeitet wird.
+- **Vorgehen je Zauber:**
+  1. Das Gegenstück suchen und sein Vorführvideo Bild für Bild ansehen (Path of Exile 2: poe2db.tw, Seite der Fähigkeit). Nur ansehen, nichts herunterladen oder ins Projekt legen.
+  2. Aufschreiben, was dort geschieht: was sammelt sich, was fliegt, was geschieht beim Einschlag, was bleibt am Boden, wie lange dauert jedes davon.
+  3. Aufbau, Ablauf und Technik übernehmen. Bilder, Farben und Figuren bleiben unsere; es wird nichts abgezeichnet.
+  4. Das Vorbild in die Tabelle unten eintragen. Gibt es keines, gelten dieselben drei Momente: Ausholen oder Flug, Einschlag, Nachwirkung am Boden.
+- **Was die Vorbilder gemeinsam haben (17 Videos, 25.12.2026):** Ein Zauber ist eine Masse aus vielen verschiedenen Stücken, nie dasselbe Bild dutzendfach. Ein Feuer ist ein geschlossener Körper. Der Boden selbst antwortet (Platten, Risse, Glut, Reif) und behält die Spur länger als der Zauber dauert. Was fliegt, zieht eine Fahne.
+- **Heller Einschlag (Nutzer 25.12.2026, per Klick):** Im Augenblick des Einschlags darf es fast weiß aufblitzen, höchstens 0,1 Sekunden. Heldin und Gegnerangriffe bleiben sichtbar. Sonst gilt weiter: keine überstrahlten Kerne.
+- **Unverändert:** Schaden, Reichweite und Tempo; die Richtwerte aus „Wucht ohne Fülle“, auch die Grenze, wie viel eigene Zauber vom Bild decken.
+- **Vorgehen (Nutzer 25.12.2026, per Klick):** Zuerst fünf Muster und ein Film im Chat, nach dem Klick alle übrigen Zauber ohne weiteren Halt.
+
+| Zauber | Vorbild (Path of Exile 2) | Was übernommen ist | Stand |
+|---|---|---|---|
+| Feuerball | Fireball | Flug als Komet mit Glut und Ruß; beim Einschlag fliegen brennende Stücke mit Rauchfahne nach allen Seiten, schlittern und kühlen am Boden aus, die Mitte brennt nach | Muster, nicht abgenommen |
+| Frostnova | Ice Nova | dichter Strahlenkranz aus vielen Eissplittern von der Mitte zum Rand, davor ein Hauch aus Frost; das Eis steht und zerbricht von innen nach außen | Muster, nicht abgenommen |
+| Kettenblitz | Arc | verästelter Blitz, der in einem Augenblick dreimal auf neuem Weg einschlägt; Funken kriechen über die Getroffenen und laufen über den Boden ab | Muster, nicht abgenommen |
+| Flammenwoge | Flame Wall | eine geschlossene, hohe Feuerwand statt Bändern, Glut und Rauch darüber, dahinter brennt der Boden niedrig weiter | Muster, nicht abgenommen |
+| Dreibeben | Earthquake, Earthshatter | der Boden bricht in Platten auf, die sich nach außen stellen, dazwischen Felszähne, Staub und Geröll; danach sinkt alles zurück | Muster, nicht abgenommen |
 
 ## 4. Visuelle Progression und Power Scaling
 
