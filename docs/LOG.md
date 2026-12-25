@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Lebendige Samurai (nur sie)
+Aus ihren fertigen Bildern gerechnet, nichts neu gemalt: Beine laufen unter dem Hieb weiter, sie atmet, Haar und Umhang schwingen, sie lehnt sich in den Lauf, Licht folgt ihrer Form, sie wirft einen echten Schatten ([[Visuelles Leitbild & Animation]] 4.7). Nebenbei behoben: blaue Füße der Samurai auf trockenem Boden. Abnahme offen.
+Tests: `run.py import` PASS, Godot-Logik 2088 PASS, 0 FAIL, `vault_check.py` PASS; `qa` einmal (zwei kleine Fehler behoben: Pause, Laufen gegen eine Wand); `visual-qa` einmal: Bewegung, Gesicht, Atmen, Größe PASS, Naht an der Hüfte, Schatten und Helligkeit FAIL, alle drei behoben und von Claude nachgemessen (2560 Paare aus Hieb und Laufbild ohne lose Teile, Umhang im Mittel 0,99 bis 1,04 so hell wie vorher); Lasttest NOT RUN.
+Dateien: `living_hero.gd` (neu), `world_view.gd`, `figure_batch.gd`, `figure_pages.gd`, `main.gd`, Shader `figure_living*`, `figure_shadow`, `figure_ghost*`, `figure.gdshaderinc`, `tests/tools/godot/build_living.py` (neu), `living_tests.gd` (neu), `godot/assets/figures/samurai_*`.
+
 ### 25.12.2026 · Claude · Spielfenster nur noch auf dem Laptop
 Aufnahmen, Filme und Lasttest öffnen ihr Fenster auf dem Laptop statt kurz auf dem Samsung (Nutzer, für alle Chats; Regel in `AGENTS.md` „Starten und Testen“). Mit echten Fenstern gemessen: 0 Pixel auf dem Samsung, auch mit dem echten Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein GDScript geändert). Dateien: `tests/tools/godot/screens.py` (neu), `run.py`.
@@ -142,18 +147,3 @@ Godot-Tests 1932 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
 ### 23.12.2026 · Claude · Geschichte eingebaut (Godot)
 Seltene Sätze im Lauf, Seite „Chronik“, neue Bossnamen, die Frage nach Level 9 mit zwei Enden. Neu: `sim/story.gd`, `sim/finale.gd`, `ui/chronicle.gd`, `ui/tale_end.gd`, `data/story.json`, `tests/story_tests.gd`, `tests/tools/godot/build_story.py`, Klänge `st_knock`, `st_bell`, Schrift Alegreya Italic, Notiz [[Geschichte im Spiel]]. Behoben: Ein nach dem Fall des Endbosses verlassener Lauf geht jetzt zu Ende (`course.gd`).
 Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` mit Befunden, der lesbare Hinweis bei der Frage ist behoben, der Rest steht in [[Bugs & Ideen]]; GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Geschichte als Vorschlag
-Hintergrundgeschichte, Rollen und Groll aller Bosse, zwei neue versteckte Bosse, zwei Enden und alle Sätze des Spiels ausgearbeitet; nichts eingebaut, nichts bestätigt. `docs/Design/Geschichte & Welt.md`, Index, Bugs & Ideen, HANDOFF.
-
-### 23.12.2026 · Claude · 16 Wesen als 2D-Figuren
-Beschworene Wesen und Begleiter erscheinen als Figuren statt als Lichtkörper (Nutzer: erste Vorschläge so einbauen). `tests/tools/godot/creatures2d/`, `godot/assets/figures/creatures.*`, `fx_bodies.gd`, `fx_abilities.gd`; `wesen.*` und sein Import entfernt. Dazu R23/R24: Meteor, Finsternis, Lebensbalken, Geschosse der Arkanistin.
-
-### 23.12.2026 · Claude · Skelett-Krieger in allen Haltungen
-Probe: die 64 alten Spielbilder als Haltung neu gemalt (`tests/tools/bildki/nachmalen.py`, `atlas.py`, `freistellen.py`), Ergebnis in `FirstGame_ArtPack/skelette_2026-12/`. Noch nicht im Spiel.
-
-### 23.12.2026 · Claude · Skelette gewählt
-Nutzer: Krieger B, Späher B, Wache A. Abgelegt in `FirstGame_ArtPack/skelette_2026-12/` (`art_paths.py`), Regel 4.7, Roadmap, DECISIONS.
-
-### 23.12.2026 · Claude · Neuer Figurenstandard
-Der Nutzer nimmt die Tafel der Bild-KI als Standard. Abgelegt in `FirstGame_ArtPack/figuren_standard_2026-12/`, Werkzeuge in `tests/tools/bildki/`, neue Notiz `docs/Systeme/Bild-KI.md`; Regel in `Visuelles Leitbild & Animation` 4.7, `AGENTS.md`, Roadmap. Neue Skelette als Vorschläge gemalt (`C:\BildKI\bilder\skelette1`), Wahl offen; Freistellen repariert.

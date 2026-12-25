@@ -10,6 +10,8 @@ const PAINTED := preload("res://shaders/figure_painted.gdshader")  # a painted f
 const PAINTED_EDGE := preload("res://shaders/figure_painted_edge.gdshader")   # its soft rim, a second pass
 const CUT := preload("res://shaders/figure_cut.gdshader")          # a painted figure cut at a water line, and its rim
 const CUT_EDGE := preload("res://shaders/figure_cut_edge.gdshader")
+## The soft rim of each painted figure, a second pass over the solid one.
+const EDGES := {PAINTED: PAINTED_EDGE, CUT: CUT_EDGE, LivingHero.FIGURE: LivingHero.EDGE}
 
 var meta := {}
 var anims := {}
@@ -26,10 +28,10 @@ func setup(actor: String, cap: int, shader: Shader = SHADER, art_size: float = 1
 	anims = meta["anims"]
 	five_dirs = (meta["dirs"] as Array).size() == 5
 	var mat := _material(actor, shader)
-	if shader == GHOST:
+	if shader == GHOST or shader == LivingHero.GHOST:
 		mat.render_priority = -1       # before effects and hostile shots: those stay readable on top of her
-	elif shader == PAINTED or shader == CUT:
-		var edge := _material(actor, PAINTED_EDGE if shader == PAINTED else CUT_EDGE)
+	elif EDGES.has(shader):
+		var edge := _material(actor, EDGES[shader])
 		edge.render_priority = -2      # before her line and before every effect
 		mat.next_pass = edge
 	var quad := QuadMesh.new()
@@ -42,7 +44,7 @@ func setup(actor: String, cap: int, shader: Shader = SHADER, art_size: float = 1
 	mm.instance_count = cap
 	mm.visible_instance_count = 0
 	multimesh = mm
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shader == LivingHero.SHADOW else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
 	layers = 2
 
@@ -53,7 +55,7 @@ func _material(actor: String, shader: Shader) -> ShaderMaterial:
 	mat.set_shader_parameter("cell", Vector2(meta["cell"][0], meta["cell"][1]))
 	mat.set_shader_parameter("origin", Vector2(meta["origin"][0], meta["origin"][1]))
 	mat.set_shader_parameter("grid", Vector2(meta["cols"], meta["rows"]))
-	if shader != GHOST:
+	if shader != GHOST and shader != LivingHero.GHOST:
 		mat.set_shader_parameter("texels", 1.0 / art)
 	else:
 		mat.set_shader_parameter("line_px", 1.0 / art)
@@ -101,13 +103,13 @@ func begin() -> void:
 	n = 0
 
 func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float = 0.0, tint: Color = Color(1, 1, 1, 0), dissolve: float = 0.0, wade: bool = false,
-		size: float = 1.0, rim: bool = false) -> void:
+		size: float = 1.0, rim: bool = false, on_legs: bool = false) -> void:
 	if n >= capacity:
 		return
 	var sz := size * art
 	multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(sz, sz, sz)), pos))
 	multimesh.set_instance_custom_data(n, Color(float(frame) + clampf(dissolve, 0.0, 1.0) * 0.9,
-		(1.0 if flip else 0.0) + (2.0 if wade else 0.0) + (4.0 if rim else 0.0), flash, lift))
+		(1.0 if flip else 0.0) + (2.0 if wade else 0.0) + (4.0 if rim else 0.0) + (8.0 if on_legs else 0.0), flash, lift))
 	multimesh.set_instance_color(n, tint)
 	n += 1
 

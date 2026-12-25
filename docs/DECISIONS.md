@@ -4,6 +4,7 @@ updated: 2026-12-24
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-25 · Figuren werden lebendiger, nicht neu gemalt (Nutzer, per Klick; zuerst nur die Samurai):** Beine laufen unter dem Hieb weiter, Atmen, Schwingen und Neigung, Licht nach der Form, echter Schatten ([[Visuelles Leitbild & Animation]] 4.7). Wege (Claude): alles wird aus den fertigen Bildern gerechnet statt mit einem Knochenprogramm wie Spine, das jede Figur in Teile zerlegen und neu bewegen müsste; die Form kommt aus den dunklen Linien der Bilder, ein zusätzliches Programm (Laigter, Tiefen-KI) war nicht nötig.
 - **2026-12-25 · Spielfenster der Agenten nur auf dem Laptop (Nutzer):** „auf dem Laptop-Bildschirm und nicht auf meinem Samsung … trotzdem 3 Sekunden nervig im Bild.“ Gilt für alle Chats. Ergänzt „Aufnahmen laufen im Hintergrund“ (20.12.): Godot zwingt jedes Fenster beim Start kurz auf einen Bildschirm, bisher den Hauptbildschirm. Der eigene Start des Nutzers bleibt, wie er ist (Claude). Technik: [[Godot-Fassung]] „Aufnahmen stören nicht“.
 - **25.12.2026 · Materialien des Waldes neu gemalt (Claude):** Laub, Farn, Rinde, Pilze und Steine waren noch Pixelbilder und widersprachen der Regel „kein Pixel-Art-Spiel mehr“ (Nutzer 24.12.). Sie sind unter gleichem Namen ersetzt; die alten stehen in Git.
 - **25.12.2026 · Wandel und Antwort nur fürs Bild (Claude):** Licht, Wetter, Spuren und Wellen lesen den Lauf, der Kampf liest nichts davon. Der Schwimmer unter dem Glas bleibt weg, solange ein Boss lebt, damit ihn niemand für einen Angriff hält.
