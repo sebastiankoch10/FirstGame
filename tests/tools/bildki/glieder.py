@@ -98,6 +98,83 @@ LIMBS = {"tempelskorpion": {
         "claws": [(-1, [(148, 540), (148, 440), (173, 368), (235, 362), (282, 430), (267, 460), (307, 470), (377, 540), (370, 567), (330, 550), (252, 507), (200, 542)], (365, 550)),
                   (1, [(348, 250), (400, 233), (530, 258), (537, 310), (502, 337), (491, 337), (499, 422), (455, 407), (443, 340), (410, 352), (355, 302)], (475, 405))],
         "strike": {"back": 0.72, "hit": 1.3, "turn_back": 6, "turn": -38}}}}
+LIMBS["glasskorpion"] = {
+    "down": {
+        "pic": "stand_down_702", "scale": 0.6, "mid": (512, 807), "ahead": (0, 34),
+        "legs": [
+            (0.0, [(125, 628), (190, 580), (245, 490), (290, 440), (330, 422), (350, 427), (428, 540), (414, 600), (362, 552), (328, 470), (308, 490), (210, 608), (170, 630)],
+             [(415, 575), (335, 435), (240, 530), (138, 620)]),
+            (0.5, [(414, 602), (352, 545), (340, 533), (315, 545), (262, 620), (243, 710), (200, 875), (225, 872), (260, 830), (290, 727), (302, 650), (338, 592), (370, 640), (412, 664)],
+             [(412, 635), (340, 545), (280, 650), (212, 870)]),
+            (0.5, [(598, 545), (690, 430), (712, 433), (745, 480), (775, 520), (877, 620), (870, 637), (818, 637), (737, 542), (704, 468), (658, 548), (612, 602)],
+             [(607, 580), (700, 440), (765, 525), (870, 628)]),
+            (0.0, [(612, 604), (658, 548), (682, 538), (702, 550), (747, 625), (772, 720), (822, 885), (808, 890), (763, 837), (713, 690), (670, 592), (640, 650), (612, 664)],
+             [(612, 635), (680, 548), (735, 650), (815, 885)])],
+        "claws": [(1, [(420, 688), (440, 735), (405, 752), (430, 870), (422, 900), (482, 965), (470, 974), (380, 952), (294, 850), (298, 780), (345, 693), (385, 683)], (425, 712)),
+                  (-1, [(600, 688), (585, 738), (620, 752), (610, 870), (600, 905), (561, 955), (570, 967), (640, 952), (730, 850), (727, 780), (692, 698), (640, 683)], (600, 712))],
+        "tail": ([(465, 45), (570, 45), (570, 386), (470, 394)], [(520, 388), (520, 328), (520, 268), (518, 185), (513, 58)]),
+        "strike": {"back": 1.2, "hit": -1.2}},
+    "up": {
+        "pic": "leib_up", "tail_pic": "schwanz", "tail_at": ((512, 705), 0, 0.92), "scale": 0.6, "mid": (512, 838), "ahead": (0, -34), "claws_first": True,
+        "legs": [
+            (0.0, [(418, 520), (397, 468), (352, 406), (330, 413), (283, 480), (262, 515), (215, 605), (170, 637), (210, 642), (245, 627), (300, 502), (330, 457), (352, 528), (367, 537), (404, 602), (414, 570)],
+             [(412, 560), (343, 415), (280, 500), (178, 630)]),
+            (0.5, [(404, 605), (367, 540), (350, 523), (320, 543), (285, 600), (248, 700), (213, 830), (176, 882), (210, 877), (247, 845), (302, 725), (322, 612), (340, 607), (400, 692), (422, 692), (412, 620)],
+             [(412, 680), (350, 535), (285, 700), (182, 878)]),
+            (0.5, [(612, 530), (642, 480), (690, 418), (714, 430), (747, 490), (767, 535), (834, 640), (790, 644), (763, 632), (710, 502), (700, 467), (677, 535), (615, 606)],
+             [(615, 570), (695, 425), (740, 510), (830, 638)]),
+            (0.0, [(618, 602), (670, 538), (692, 543), (732, 615), (767, 705), (792, 830), (824, 888), (812, 893), (763, 848), (718, 720), (698, 640), (682, 602), (650, 662), (600, 697)],
+             [(605, 685), (680, 545), (735, 700), (818, 888)])],
+        "claws": [(-1, [(425, 522), (412, 430), (425, 412), (452, 365), (440, 345), (422, 300), (400, 298), (320, 333), (276, 400), (284, 467), (345, 405), (397, 470)], (420, 500)),
+                  (1, [(600, 517), (623, 430), (613, 407), (583, 360), (590, 350), (608, 306), (635, 303), (702, 345), (737, 410), (734, 460), (700, 423), (642, 480)], (607, 505))],
+        "strike": {"back": 0.55, "hit": 1.55}},
+    "left": {
+        "pic": "stand_left_702", "scale": 0.6, "mid": (560, 920), "ahead": (-42, 0),
+        "legs": [
+            (0.0, [(385, 662), (414, 675), (380, 752), (345, 770), (310, 777), (316, 745), (350, 720)], [(400, 665), (365, 735), (318, 768)]),
+            (0.5, [(485, 650), (522, 650), (522, 765), (502, 900), (510, 990), (495, 988), (463, 945), (460, 760)], [(505, 660), (492, 765), (483, 900), (502, 985)]),
+            (0.0, [(598, 692), (627, 690), (642, 712), (667, 745), (655, 755), (608, 730)], [(610, 692), (625, 720), (658, 745)]),
+            (0.5, [(710, 620), (737, 622), (774, 740), (782, 885), (800, 955), (790, 965), (743, 900), (723, 745), (710, 650)],
+             [(720, 630), (745, 745), (765, 885), (793, 955)])],
+        "claws": [(-1, [(55, 660), (130, 653), (190, 648), (235, 626), (260, 650), (280, 685), (250, 707), (165, 724), (95, 707)], (264, 668)),
+                  (1, [(28, 600), (58, 530), (140, 443), (228, 406), (252, 425), (250, 480), (232, 507), (180, 514), (132, 554), (105, 577), (50, 664)], (245, 450))],
+        "tail": ([(776, 438), (830, 400), (840, 360), (855, 200), (780, 200), (780, 20), (960, 20), (960, 480), (880, 522), (812, 588), (808, 500)],
+                 [(795, 507), (850, 455), (890, 395), (908, 345), (912, 265), (893, 170), (815, 110)]),
+        "strike": {"turn_back": 34, "turn": -104, "hit": 1.35}},
+    "down_left": {
+        "pic": "stand_down_left_0", "scale": 0.75, "mid": (560, 830), "ahead": (-24, 18),
+        "legs": [
+            (0.0, [(558, 625), (580, 640), (562, 700), (532, 790), (500, 860), (470, 887), (443, 902), (438, 890), (473, 850), (498, 770), (530, 700), (546, 640)],
+             [(568, 635), (545, 700), (505, 800), (447, 893)]),
+            (0.5, [(653, 582), (674, 580), (702, 630), (729, 705), (742, 790), (760, 820), (752, 840), (728, 810), (713, 715), (688, 660), (660, 610)],
+             [(665, 590), (700, 680), (720, 770), (753, 830)]),
+            (0.0, [(726, 530), (747, 530), (792, 615), (827, 700), (864, 718), (858, 730), (813, 724), (763, 640), (733, 565)],
+             [(738, 540), (775, 625), (815, 705), (858, 720)])],
+        "claws": [(-1, [(256, 780), (330, 743), (398, 660), (440, 642), (462, 642), (470, 625), (488, 638), (480, 680), (465, 692), (390, 767), (310, 794)], (476, 648)),
+                  (1, [(158, 700), (173, 640), (228, 575), (280, 540), (307, 550), (314, 580), (307, 607), (257, 662), (207, 700), (210, 760), (163, 720)], (312, 575))],
+        "tail": ([(650, 403), (690, 368), (700, 260), (660, 305), (600, 312), (600, 150), (792, 150), (792, 360), (747, 440), (708, 487), (697, 440)],
+                 [(684, 443), (712, 405), (738, 347), (750, 281), (735, 215), (684, 190), (648, 210), (614, 298)]),
+        "strike": {"turn_back": 40, "turn": -92, "hit": 1.4}},
+    "up_left": {
+        "pic": "leib_up_left", "tail_pic": "schwanz", "tail_at": ((505, 590), -10, 1.0), "scale": 0.645, "mid": (440, 765), "ahead": (-24, -18),
+        "legs": [
+            (0.0, [(395, 592), (320, 546), (268, 526), (243, 530), (213, 615), (222, 640), (222, 712), (201, 755), (210, 777), (247, 745), (252, 640), (264, 565), (305, 582), (320, 570), (345, 580)],
+             [(375, 580), (258, 535), (235, 640), (210, 765)]),
+            (0.5, [(398, 594), (340, 580), (318, 570), (302, 590), (316, 712), (370, 838), (386, 872), (415, 899), (414, 862), (394, 825), (364, 735), (360, 695), (340, 620), (390, 648), (440, 642), (432, 600)],
+             [(425, 620), (318, 580), (340, 710), (410, 890)]),
+            (0.5, [(540, 428), (563, 340), (580, 333), (630, 348), (702, 358), (694, 377), (665, 392), (590, 377), (587, 380), (584, 455)], [(560, 440), (575, 345), (690, 365)]),
+            (0.0, [(572, 520), (590, 425), (608, 416), (690, 453), (728, 478), (842, 535), (837, 550), (800, 564), (783, 557), (713, 520), (660, 500), (620, 462), (607, 510), (580, 550)],
+             [(580, 535), (605, 425), (720, 495), (835, 545)])],
+        "claws": [(-1, [(324, 490), (262, 460), (272, 440), (264, 383), (225, 370), (180, 383), (136, 480), (150, 517), (205, 540), (255, 512), (320, 532)], (325, 508)),
+                  (1, [(500, 416), (497, 358), (478, 347), (440, 347), (308, 347), (306, 325), (330, 278), (410, 234), (460, 234), (522, 285), (542, 310), (537, 350), (534, 427)], (515, 418))],
+        "strike": {"back": 0.55, "hit": 1.4, "turn_back": 14, "turn": -38}}}
+
+# How a creature moves, where it is not as above: "turn" is the tail in the eight pictures of the attack (the fourth is on
+# its way over), "go" the body, "open" how far the pincers open, "lift" of a claw in the walk; "tone": the views are drawn
+# to the colour of the chosen picture.
+MANNER = {"tempelskorpion": {"turn": TURN, "go": LUNGE, "open": 9, "lift": LIFT, "tone": True},
+          "glasskorpion": {"turn": (-0.6, -1.0, -1.0, 0.35, 1.0, 0.92, 0.55, 0.2), "go": (-0.4, -0.9, -1.1, 0.2, 1.3, 1.2, 0.7, 0.25),
+                           "open": 17, "lift": 46, "tone": False}}
 FINE = 0.5                                          # worked at half the size of the standing picture, twice as fine as the game
 PAD = 130                                           # room round the standing picture for what swings out of it
 SIDE = round(wesen.CANVAS * FINE) + 2 * PAD
@@ -194,8 +271,9 @@ def over(under, *layers):
 
 class View:
     def __init__(self, figure, folder, view):
+        self.how = MANNER[figure]
         self.v = v = at_size(LIMBS[figure][view])
-        chosen = self.skin(self.wide(folder / "stand_down_left_0.png"))
+        chosen = self.skin(self.wide(folder / "stand_down_left_0.png")) if self.how["tone"] else None
         pic = self.like(self.wide(folder / f"{v['pic']}.png"), chosen)
         taken = np.zeros(pic.shape[:2], bool)
         self.legs, self.claws, self.tail = [], [], None
@@ -248,6 +326,8 @@ class View:
     def like(a, colour):
         """The views were painted one by one, some redder and some lighter: drawn to the colour of the chosen picture,
         a little lighter than that because it is dark on the ground of the city."""
+        if colour is None:
+            return a
         gain = np.clip(colour * 1.1 / View.skin(a), 0.8, 1.25)
         out = a.astype(float)
         brown = (out[..., 1] < out[..., 0])[..., None]
@@ -259,8 +339,14 @@ class View:
         """The tail in stiff plates from joint to joint; each reaches a little under the next one."""
         ys, xs = np.mgrid[:tail.shape[0], :tail.shape[1]]
         plates, count = [], len(joints) - 1
+        far = []
+        for a, b in zip(joints, joints[1:]):        # a curled tail comes back beside itself: a pixel belongs to what is near
+            d, size = np.subtract(b, a), math.dist(a, b)
+            t = np.clip(((xs - a[0] - PAD) * d[0] + (ys - a[1] - PAD) * d[1]) / size ** 2, 0, 1)
+            far.append(np.hypot(xs - a[0] - PAD - t * d[0], ys - a[1] - PAD - t * d[1]))
+        nearest = np.argmin(far, 0)
         for i in range(count):
-            where = np.ones(tail.shape[:2], bool)
+            where = np.abs(nearest - i) <= 1
             for j, sign, reach in ((i, 1, 4), (i + 1, -1, 4)):
                 if j == 0 or j == count:
                     continue
@@ -298,14 +384,15 @@ class View:
                 else:
                     q = (p - STANCE) / (1 - STANCE)
                     s, up = -math.cos(math.pi * q), math.sin(math.pi * q)
-                fx, fy = ahead[0] * s, ahead[1] * s - LIFT * FINE * up
+                fx, fy = ahead[0] * s, ahead[1] * s - self.how["lift"] * FINE * up
             leg = np.roll(leg, (round(body[1]), round(body[0])), (0, 1))
             layers.append(swung(leg, np.roll(t, (round(body[1]), round(body[0])), (0, 1)), fx - round(body[0]), fy - round(body[1])))
         moved = np.roll(self.body, (round(body[1]), round(body[0])), (0, 1))
         pincers = [turned(claw, root, side * claws, body) for side, claw, root in self.claws]
         behind = self.v["ahead"][1] > 0 and longer > 0 and self.v["ahead"][0] == 0      # seen from the front the tail is behind
-        plates = self.tail_at(tail, longer, body)
-        whole = over(np.zeros_like(self.body), *(plates if behind else []), *layers, *([] if behind else plates[:1]), moved, *pincers,
+        plates, first = self.tail_at(tail, longer, body), self.v.get("claws_first")
+        whole = over(np.zeros_like(self.body), *(plates if behind else []), *(pincers if first else []), *layers,
+                     *([] if behind else plates[:1]), moved, *([] if first else pincers),
                      *([] if behind else plates if "tail_pic" in self.v else plates[1:]))
         return self.placed(whole)
 
@@ -337,13 +424,13 @@ def cut_all(figure, folder):
                 pics = [w.pose(n / STEPS, (0, 3 * wave[2 * n % STEPS]), 3 * wave[n], 7 * wave[(n + 3) % STEPS]) for n in range(STEPS)]
             elif action == "attack":
                 pics = []
-                for turn, go, wide in zip(TURN, LUNGE, OPEN):
+                for turn, go, wide in zip(w.how["turn"], w.how["go"], OPEN):
                     if turn < 0:
                         degrees, longer = hit.get("turn_back", 0) * -turn, 1 + (hit.get("back", 1) - 1) * -turn
                     else:                           # it does not shrink through nothing: long until it has whipped over
                         degrees, longer = hit.get("turn", 0) * turn, hit.get("hit", 1) if turn > 0.5 else 1.0
                         longer = 1 + (longer - 1) * turn if longer > 0 else longer
-                    pics.append(w.pose(None, tuple(ahead * go), 9 * wide, degrees, longer))
+                    pics.append(w.pose(None, tuple(ahead * go), w.how["open"] * wide, degrees, longer))
             elif action == "hurt":
                 pics = [w.pose(None, tuple(-ahead * 0.7 + (0, 4)), 12, 14, 0.94)]
             else:
