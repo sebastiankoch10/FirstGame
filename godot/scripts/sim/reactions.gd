@@ -1,11 +1,13 @@
 class_name Reactions
 extends RefCounted
 ## Reactions of two elements (scripts/reactions in GameMaker, K58). Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark.
-## - An ability reacts only with itself (user 25.12.2026: "nur die Attacke reagiert mit dem Element"): with orbs of two
-##   elements in its sockets every hit sets the reaction of the two off with the damage of the hit, on one enemy at most
-##   every 1.5 s and only while fewer than 40 reactions wait. What lies on the enemy never matters and is never used up:
-##   it burns on when ice of another ability or of her weapon strikes it. All 21 pairs react (names and card lines in
-##   abilities.json "reactions", from rx_pair). H.rx_el only colours the figure after the element that struck it last.
+## - Every ability leaves its element on the enemy it hits, for 4 s (rx_mark). A hit of an ability with another element on
+##   it sets the reaction of the two off with the damage of the hit and uses it up, with the burning, the slowing and the
+##   ice it brought (rx_spend): all abilities react with each other, all 21 pairs (user 25.12.2026, "Zwischen allen
+##   Elementen"; with the fusions gone, "nur die Attacke reagiert mit dem Element" of the same day left too little).
+##   An ability with orbs of two elements sets its own pair off by itself, before anything that lies on the enemy.
+##   One enemy reacts at most every 1.5 s and only while fewer than 40 reactions wait. Names and card lines in
+##   abilities.json "reactions", from rx_pair. H.rx_el also colours the figure.
 ## - Everyone a throw hits reacts, but reactions do not pile up (user 25.12.2026, "Ueberall, ohne Stapeln"): an enemy
 ##   takes the damage of one reaction at a time, its own before those of its neighbours (_takes). Before, ten in a heap
 ##   each took ten clouds. What a reaction does beside its damage works on everyone it reaches, as ever.
@@ -14,8 +16,8 @@ extends RefCounted
 ## - Abilities never fuse (user 25.12.2026): on rank 9 each stays what it is, on its own place.
 ## - Her weapon sets nothing off. Under the wings of light its hits leave a mark of light (weapon_hit, H.mark_until: 15 %
 ##   more damage, the mark of the Sonnenurteil).
-## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for the pair of an ability with orbs of two
-##   elements; the reactions of that pair then do a quarter more (rx_offers, x1.25).
+## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for a pair of elements her active
+##   abilities carry; the reactions of that pair then do a quarter more (rx_offers, x1.25).
 ## Bosses are never pushed, stunned, thrown, frightened or eaten (Form.boss); elites are not controlled either.
 ## Numbers are those of GameMaker, their damage times STRENGTH. Ground points: the fields lie at the feet; GameMaker's y0 is 10 above (gy - 10).
 
@@ -74,19 +76,43 @@ static func lead(seconds: float) -> float:
 
 # ---------------------------------------------------------------- hits
 
-## A hit of ability f reached enemy i with `amount` after its factors: its two orbs react.
+## A hit of ability f reached enemy i with `amount` after its factors: its two orbs react, or its element with the one
+## another ability left there; otherwise it leaves its own.
 func hit(sim, i: int, f: Form, amount: float) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or f.el < 0:
 		return
 	var H: Horde = sim.horde
-	if f.el >= 0:
-		H.rx_el[i] = f.el                # the picture only: it takes the colour of what struck it
-		H.rx_until[i] = sim.time + STATE_TIME
-		if reacts(f) and H.rx_spell_t[i] <= sim.time and pending.size() < int(time_of("spell_queue")):
-			H.rx_spell_t[i] = sim.time + time_of("spell_gap")
+	var now: float = sim.time
+	if H.rx_spell_t[i] <= now and pending.size() < int(time_of("spell_queue")):
+		var on := state_of(sim, i)
+		if reacts(f):
+			H.rx_spell_t[i] = now + time_of("spell_gap")
 			ignite(sim, f.el2, f.el, i, amount)
+		elif not pair(f.el, on).is_empty():
+			H.rx_spell_t[i] = now + time_of("spell_gap")
+			_spend(H, i)
+			ignite(sim, f.el, on, i, amount)
+			return
+	H.rx_el[i] = f.el
+	H.rx_until[i] = now + STATE_TIME
 
-## Does f carry orbs of two elements? Only then its hits react.
+## The reaction of two abilities eats the element on the body and what came with it: burning, slowing, shock, ice (rx_spend).
+func _spend(H: Horde, i: int) -> void:
+	if H.frozen[i] > 0.0 or H.rx_el[i] == 1:
+		H.hit_stun[i] = minf(H.hit_stun[i], 0.1)
+	H.rx_until[i] = 0.0
+	H.burn_time[i] = 0.0
+	H.slow_time[i] = 0.0
+	H.slow_factor[i] = 1.0
+	H.shock_time[i] = 0.0
+	H.frozen[i] = 0.0
+
+## Does f ever strike an enemy, so that its element comes to lie there? Heals and four that only guard never do:
+## Lebensschild, Frosthauch, Geisterschritt, Bollwerk.
+static func strikes(f: Form) -> bool:
+	return f.key != "heilung" and not [303, 304, 307, 310].has(f.id)
+
+## Does f carry orbs of two elements? Then its hits react without another ability.
 static func reacts(f: Form) -> bool:
 	return f != null and f.el >= 0 and f.el2 >= 0 and f.el2 != f.el and not pair(f.el, f.el2).is_empty()
 
@@ -106,17 +132,28 @@ func ignite(sim, a: int, b: int, i: int, base: float) -> void:
 
 # ---------------------------------------------------------------- the gift
 
-## The gifts ("Gabe") the level-up may offer (rx_offers): the pair of an ability with orbs of two elements; one a run.
+## The pairs of elements [a, b] her active abilities can set off: between all of them, every orb counts.
+static func pairs_of(ab: Abilities) -> Array:
+	var els: Array = []
+	for f: Form in ab.active:
+		for el in [f.el, f.el2]:
+			if el >= 0 and not els.has(el):
+				els.append(el)
+	els.sort()
+	var out: Array = []
+	for i in els.size():
+		for k in range(i + 1, els.size()):
+			if not pair(els[i], els[k]).is_empty():
+				out.append([els[i], els[k]])
+	return out
+
+## The gifts ("Gabe") the level-up may offer (rx_offers): a pair her abilities can set off; one a run.
 func offers(ab: Abilities) -> Array:
 	var out: Array = []
 	if not duo.is_empty():
 		return out
-	var seen_k := {}
-	for f: Form in ab.active:
-		if not reacts(f) or seen_k.has(key(f.el, f.el2)):
-			continue
-		seen_k[key(f.el, f.el2)] = true
-		out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": key(f.el, f.el2), "el": f.el, "el2": f.el2, "of": f.id})
+	for q in pairs_of(ab):
+		out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": key(q[0], q[1]), "el": q[0], "el2": q[1]})
 	return out
 
 ## Does this ability work round the hero (Packs: its Ladungshieb unfolds it beside her)?
@@ -129,7 +166,7 @@ func card(_sim, o: Dictionary) -> Dictionary:
 	return {"id": GIFT, "type": "duo", "key": o["key"], "title": "Gabe: " + String(Pg.get("name", "")), "kind": "Gabe", "gift": true,
 		"element": "%s + %s" % [AbilityData.element_name(int(o["el"])), AbilityData.element_name(int(o["el2"]))], "el": int(o["el"]), "el2": int(o["el2"]),
 		"form": "", "active": false, "rank": 1, "new": true, "rows": [], "rname": Pg.get("name", ""),
-		"text": "%s\n\nDiese Reaktion wird um 25 %% staerker. Sie gehoert zu den zwei Kugeln in %s." % [Pg.get("text", ""), AbilityData.title(int(o["of"])) if o.has("of") else "deiner Faehigkeit"]}
+		"text": "%s\n\nDiese Reaktion wird um 25 %% staerker. Deine Zauber tragen beide Elemente." % Pg.get("text", "")}
 
 ## A gift was taken (rx_take "duo"): the reactions of its pair do a quarter more for the rest of the run.
 func take_gift(sim, c: Dictionary) -> void:

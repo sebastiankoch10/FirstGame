@@ -150,12 +150,13 @@ func test_spells() -> void:
 	s.abilities.start_with(s, "all", 1)
 	rows = P.spell_rows()
 	var filled: bool = rows[0]["f"] != null and rows[0]["group"] == 0 and rows[3]["group"] == 1
-	var alone: bool = P.owned()["pairs"].is_empty()        # three abilities, each with one orb: none reacts with another
-	var f0: Form = s.abilities.active[0]
-	f0.el2 = (f0.el + 1) % ElementBank.COUNT
 	var O := P.owned()
-	T.check("pause: six places, three active and three passive; the circle joins the two orbs of an ability, not two abilities",
-		empty and none.is_empty() and filled and alone and O["pairs"] == [[mini(f0.el, f0.el2), maxi(f0.el, f0.el2)]], str(O["pairs"]))
+	var els := {}
+	for f: Form in s.abilities.active:
+		if f.el >= 0:
+			els[f.el] = true
+	T.check("pause: six places, three active and three passive; the circle joins every two elements of her active abilities",
+		empty and none.is_empty() and filled and els.size() >= 2 and O["pairs"].size() == els.size() * (els.size() - 1) / 2, str(O["pairs"]))
 	var E := P.element_geo()
 	var spread := true
 	for i in ElementBank.COUNT:
@@ -168,8 +169,8 @@ func test_spells() -> void:
 	P.icons.free()
 	P.free()
 
-## The panel "Elemente und Reaktionen" (user 25.12.2026): only her active abilities light up; a line joins the two orbs of
-## one ability, never two abilities; her weapon has its ring; nothing twice, nothing outside.
+## The panel "Elemente und Reaktionen" (user 25.12.2026): only her active abilities light up; a line joins every
+## two of their elements; her weapon has its ring; nothing twice, nothing outside.
 func test_reactions() -> void:
 	var P := PauseMenu.new()
 	var on := func(list: Array) -> Array: return range(ElementBank.COUNT).filter(func(i): return list[i])
@@ -179,23 +180,25 @@ func test_reactions() -> void:
 	P.sim = s
 	s.abilities.start_with(s, "101:1,651:1,703:1,303:1", 1)
 	var O := P.owned()
-	T.check("reactions: only the elements of the active abilities light up; fire and ice of two abilities do not react", s.abilities.passive.size() == 2 and on.call(O["spell"]) == [0, 1]
-		and O["pairs"] == [] and on.call(O["weapon"]) == [] and kinds.call(O) == ["hint"], str(O))
+	T.check("reactions: only the elements of the active abilities light up; fire and ice of two abilities react", s.abilities.passive.size() == 2 and on.call(O["spell"]) == [0, 1]
+		and O["pairs"] == [[0, 1]] and on.call(O["weapon"]) == [] and kinds.call(O) == ["pair"], str(O))
 	s.abilities.active[0].el2 = 2
 	O = P.owned()
-	T.check("reactions: a second orb of lightning in the Feuerball: this one pair", on.call(O["spell"]) == [0, 1, 2] and O["pairs"] == [[0, 2]] and kinds.call(O) == ["pair"], str(O))
+	T.check("reactions: a second orb of lightning in the Feuerball: three pairs", on.call(O["spell"]) == [0, 1, 2] and O["pairs"] == [[0, 1], [0, 2], [1, 2]] and kinds.call(O) == ["pair", "pair", "pair"], str(O))
 	# her first hits carry Dunkelheit: a ring, nothing more
 	var g: String = s.talents.group_id("core")
 	s.bank.owned[ElementBank.key(g, 6)] = true
 	s.bank.active[g] = 6
 	O = P.owned()
-	T.check("reactions: the element of her weapon has its ring, but neither light nor a line", not O["spell"][6] and O["weapon"][6] and O["pairs"] == [[0, 2]], str(O))
+	T.check("reactions: the element of her weapon has its ring, but neither light nor a line", not O["spell"][6] and O["weapon"][6] and O["pairs"].size() == 3, str(O))
 	var E := P.element_geo()
 	var mid: Vector2 = (P.element_pos(E, 6) + P.element_pos(E, 0)) * 0.5
 	T.check("reactions: the pointer finds no line at her weapon's element", P.line_at(E, O, mid) == [])
 	s.abilities.active[0].el2 = 0
-	T.check("reactions: two orbs of the same element: no reaction", P.owned()["pairs"] == [])
-	# more reactions than she can have (three abilities, each with a second orb): every row inside the panel
+	T.check("reactions: two orbs of fire and the ice of the other ability: one pair", P.owned()["pairs"] == [[0, 1]])
+	s.abilities.active.remove_at(1)
+	T.check("reactions: one ability with two orbs of the same element: no reaction", P.owned()["pairs"] == [] and kinds.call(P.owned()) == ["hint"])
+	# as many reactions as she can have (three abilities with two orbs each, six elements): every row inside the panel
 	var G := P.spell_geo()
 	var top: float = float(E["cy"]) + float(E["R"]) + 72.0 + Ui.sans().get_multiline_string_size(PauseMenu.RULE, HORIZONTAL_ALIGNMENT_LEFT, G["ew"] - 52.0, 17).y + 14.0
 	var bottom: float = PauseMenu.AREA.end.y - 20.0
@@ -204,7 +207,7 @@ func test_reactions() -> void:
 		for b in range(a + 1, ElementBank.COUNT):
 			all.append([a, b])
 	var bad: Array = []
-	for n in 7:
+	for n in 16:
 		for shift in all.size():
 			var F := {"pairs": range(n).map(func(i): return all[(i * 4 + shift) % all.size()])}
 			var rows := P.reaction_rows(F, G["ex"] + 26.0, G["ew"] - 52.0, top, bottom)
@@ -217,7 +220,7 @@ func test_reactions() -> void:
 					bad.append([n, shift, i])
 			if rows.size() != maxi(1, n):
 				bad.append([n, shift, "missing"])
-	T.check("reactions: up to six reactions stay inside the panel, each once", bad.is_empty(), str(bad.slice(0, 6)))
+	T.check("reactions: up to fifteen reactions stay inside the panel, each once", bad.is_empty(), str(bad.slice(0, 6)))
 	P.icons.free()
 	P.free()
 

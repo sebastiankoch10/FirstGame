@@ -367,6 +367,18 @@ func _dress(o: Dictionary) -> void:
 	if to > 0:
 		o["id"] = to
 
+## The abilities she holds whose element reacts with the one of f: [{with (title), name (of the reaction), el}], the
+## active ones first. A new card names them, so an element can be chosen for what it sets off.
+func mates(f: Form) -> Array:
+	var out: Array = []
+	if not Reactions.strikes(f):
+		return out
+	for g: Form in active + passive:
+		var p := Reactions.pair(f.el, g.el)
+		if not p.is_empty() and Reactions.strikes(g):
+			out.append({"with": g.title(), "name": p["name"], "el": g.el})
+	return out
+
 ## The card of an option: what the next rank is and what it changes.
 func card(sim, o: Dictionary) -> Dictionary:
 	if o.has("type"):
@@ -386,6 +398,10 @@ func card(sim, o: Dictionary) -> Dictionary:
 		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
 	if AbilityData.choice_rank(b) and not AbilityData.choice_rows(id).is_empty():
 		c["variants"] = true      # a choice rank: taking the card shows its two changes (spell_variant_options)
+	if held == 0:
+		var m := mates(f)
+		if not m.is_empty():
+			c["mates"] = m        # a new ability: which of hers it reacts with
 	return c
 
 ## The two cards of choice rank `r` of ability `id`: they replace the offer once the ability card was taken.

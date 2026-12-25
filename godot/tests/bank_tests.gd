@@ -279,7 +279,7 @@ func test_gift() -> void:
 	if gifts.is_empty():
 		return
 	var c: Dictionary = s.abilities.card(s, gifts[0])
-	T.check("elements: its card: Gabe, both elements, once a run", c["gift"] and String(c["title"]).begins_with("Gabe: ") and c["el"] == 1 and c["el2"] == 0 and c["kind"] == "Gabe")
+	T.check("elements: its card: Gabe, both elements, once a run", c["gift"] and String(c["title"]).begins_with("Gabe: ") and c["el"] == 0 and c["el2"] == 1 and c["kind"] == "Gabe")
 	s.progress.choice = [c]
 	s.progress.choice_source = "levelup"
 	s.take_events()
