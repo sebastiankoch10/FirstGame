@@ -100,7 +100,7 @@ FIGURES = {
     },
     # the Tempelskorpion of the golden city: carries a piece of wall, stings over the shield
     "tempelskorpion": {
-        "atlas": "temple_scorpion", "choice": "stadt_skorpion.png", "mirror": False, "view": "down_left", "height": 230, "zoom": 3,
+        "atlas": "temple_scorpion", "choice": "stadt_skorpion.png", "mirror": False, "view": "down_left", "height": 230, "zoom": 3, "limbs": True, "feet": 800,
         "kind": "scorpion", "cut": "plain",
         "look": "a giant dark brown scorpion with two big pincers and eight jointed legs, carved sandstone blocks of a "
                 "temple wall grown on its back like armour, a thick segmented tail raised high over its back that ends in "
@@ -1419,6 +1419,9 @@ def small(a, light=None):
 
 def cut_all(figure, folder):
     """Every picture of the atlas in its order: (key of the row, number, picture at the size of the game)."""
+    if FIGURES[figure].get("limbs"):                # its limbs are moved out of the standing pictures (glieder.py)
+        import glieder
+        return glieder.cut_all(figure, folder)
     f, refs, out = FIGURES[figure], folder / "vorlagen", []
     views, cut = views_of(f), plain if f.get("cut") == "plain" else free
     stand = {view: standing(f, folder, view) if f.get("cut") == "plain" else cut(refs / f"stand_{view}.png") for view in views}
@@ -1514,9 +1517,10 @@ def atlas(figure, folder):
 
 
 def main():
-    global ZOOM, GLOW, SHADE
+    global ZOOM, GLOW, SHADE, FEET
     todo, figure, folder = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     ZOOM = FIGURES[figure].get("zoom", ZOOM)        # a big figure is painted at fewer canvas pixels per image pixel
+    FEET = FIGURES[figure].get("feet", FEET)
     GLOW = FIGURES[figure].get("glow", False)
     SHADE = FIGURES[figure].get("shade", SHADE)
     folder.mkdir(parents=True, exist_ok=True)
@@ -1542,4 +1546,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.modules["wesen"] = sys.modules["__main__"]     # glieder.py uses this module as it is set up here
     main()

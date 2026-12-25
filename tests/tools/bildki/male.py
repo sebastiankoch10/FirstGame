@@ -4,6 +4,7 @@
 
 AUFTRAG: {"refs": [png, ...], "jobs": [{"name": ..., "prompt": ..., "seed": ...}], "size": 1024}
 A job with "match": true changes one thing in its reference picture; its colours are pulled back to that picture.
+A job with "start": png and "change": 0..1 paints on over that picture (a sketch); small numbers keep more of it.
 Before every picture it lets the graphics card cool down, and only one picture is painted at a time on this PC (Turn).
 Pictures that are already there are kept: after a stop the same command goes on; "--neu" paints them again.
 """
@@ -52,7 +53,7 @@ def cool_down():
         before = now
 
 
-def graph(prompt, seed, refs, size, prefix):
+def graph(prompt, seed, refs, size, prefix, start=None, change=1.0):
     g = {
         "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux-2-klein-4b-fp8.safetensors", "weight_dtype": "default"}},
         "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_4b_fp4_flux2.safetensors", "type": "flux2"}},
@@ -78,6 +79,12 @@ def graph(prompt, seed, refs, size, prefix):
         "dec": {"class_type": "VAEDecode", "inputs": {"samples": ["run", 0], "vae": ["vae", 0]}},
         "save": {"class_type": "SaveImage", "inputs": {"images": ["dec", 0], "filename_prefix": prefix}},
     })
+    if start:                                       # paint on over this picture instead of from noise
+        g.update({"first": {"class_type": "LoadImage", "inputs": {"image": start}},
+                  "firstenc": {"class_type": "VAEEncode", "inputs": {"pixels": ["first", 0], "vae": ["vae", 0]}},
+                  "part": {"class_type": "SplitSigmasDenoise", "inputs": {"sigmas": ["sigmas", 0], "denoise": change}}})
+        g["sigmas"]["inputs"]["steps"] = 10
+        g["run"]["inputs"].update({"sigmas": ["part", 1], "latent_image": ["firstenc", 0]})
     return g
 
 
@@ -147,7 +154,7 @@ def main():
     def load(paths):
         names = []
         for i, r in enumerate(paths):
-            name = f"ref{i}_{Path(r).name}"
+            name = f"ref{i}_{Path(r).parent.parent.name}_{Path(r).name}"
             shutil.copyfile(r, COMFY / "input" / name)
             names.append(name)
         return names
@@ -156,7 +163,8 @@ def main():
             continue
         with Turn():
             t = time.time()
-            pid = call("/prompt", {"prompt": graph(job["prompt"], job["seed"], load(job.get("refs") or order["refs"]), order.get("size", 1024), job["name"])})["prompt_id"]
+            pid = call("/prompt", {"prompt": graph(job["prompt"], job["seed"], load(job.get("refs") or order["refs"]), order.get("size", 1024), job["name"],
+                                                     load([job["start"]])[0] if job.get("start") else None, job.get("change", 1.0))})["prompt_id"]
             while True:
                 h = call("/history/" + pid)
                 if pid in h and (h[pid].get("status", {}).get("completed") or h[pid].get("status", {}).get("status_str") == "error"):
