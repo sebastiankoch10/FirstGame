@@ -940,7 +940,7 @@ func test_elites() -> void:
 	check("elite: it fires a pattern of shots after 2.5 s", s.shots.fired > 0, "%d" % s.shots.fired)
 
 func test_population() -> void:
-	check("population: 72 at the start, 124 at minute 2, 260 at the end", near(Population.profile(0.0), 72.0) and near(Population.profile(120.0), 124.0) and near(Population.profile(1800.0), 260.0))
+	check("population: 36 at the start, 75 at minute 2, 260 at the end", near(Population.profile(0.0), 36.0) and near(Population.profile(120.0), 75.0) and near(Population.profile(1800.0), 260.0))
 	var s := Sim.new(Campaign.DEFAULT, 3)
 	s.abilities.enabled = false
 	s.test_no_death = true

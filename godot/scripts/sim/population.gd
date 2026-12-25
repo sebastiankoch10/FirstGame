@@ -15,7 +15,7 @@ extends RefCounted
 
 const TICK := 0.2
 const TIMES := [0.0, 60.0, 180.0, 300.0, 600.0, 1200.0, 1800.0]
-const COUNTS := [72.0, 108.0, 140.0, 200.0, 240.0, 250.0, 260.0]
+const COUNTS := [36.0, 60.0, 90.0, 130.0, 180.0, 220.0, 260.0]   # user 25.12.2026: half as many at the start (before: 72, 108, 140, 200, 240, 250, 260)
 const CAP := 300
 const VISIBLE_SHARE := 0.6
 const NEAR_MARGIN := 150.0

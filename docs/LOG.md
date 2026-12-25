@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Horde: am Anfang halb so viele Gegner
+Nutzer: zu viele Monster, vor allem am Anfang; per Klick: Start 36 statt 72, bis Minute 30 auf 260. Nur die Grundmenge (`COUNTS`) geändert, Zahlen und Messung in [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
+Tests: Godot-Logik 2088 PASS, 0 FAIL (saubere Kopie des letzten Commits mit dieser Änderung, weil ein anderer Chat offene Änderungen am Wald im Ordner hatte); `vault_check.py` PASS; Lasttest und `visual-qa` NOT RUN (nur die Menge geändert).
+Dateien: `godot/scripts/sim/population.gd`, `godot/tests/run_tests.gd`, `docs/Design/Kampf & Begegnungen.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
+
 ### 25.12.2026 · Claude · Goldener Stadtwächter fertig und im Spiel
 Dritte Wüstenfigur, Bewegungen per Klick bestätigt, Gold auf Wunsch dunkler; Elite-Wache der goldenen Stadt statt der Schreinwächterin, Zahlen unverändert. Angriff aus dem Standbild gedreht ([[Bild-KI]]). Offenes: [[Bugs & Ideen]].
 Tests: `run.py import` PASS, Godot-Logik 2075 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe zur Heldin, Kontrast, Freistellen, Ausholen und Schlag PASS, Schulter schräg vorn und seitlich FAIL (Lücke), behoben und von Claude an den Bildern nachgeprüft; die Beinfarbe von hinten FAIL (leicht, offen); die behobene Schulter im Spiel und Laufen der übrigen Richtungen im Spiel NOT RUN; Lasttest NOT RUN.
