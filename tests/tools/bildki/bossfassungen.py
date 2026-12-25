@@ -25,7 +25,8 @@ PLAIN = (" One single complete figure, seen from the front and slightly from abo
          "background, no ground, no cast shadow, no text.")
 SEA = (" It is a sea animal with a whale body, side fins and a tail fin, without arms, without hands, without legs.")
 SEEDS = (11, 47)
-PICK = {}
+PICK = {"glutwalD": 21, "sphinxB": 47, "sphinxC": 21, "sphinxD": 21, "falkenkoenigB": 58, "falkenkoenigC": 58, "falkenkoenigD": 21,
+        "schmiedD": 21, "schakalfuerstB": 47, "schakalfuerstD": 47, "tuer1B": 47, "tuer2B": 47, "tuer3B": 47, "tuer1D": 47, "tuer2D": 47, "tuer3D": 47}
 
 # name: (title, chosen picture, [(line under the picture, text)])
 BOSSES = {
@@ -54,7 +55,7 @@ BOSSES = {
          "long fangs, a tall spiked dark golden crown and heavy dark golden armour on neck and shoulders, enormous raised wings made of "
          "sword blades, narrow burning turquoise eyes, about to pounce, not upright, no human body, no human arms.")]),
     "falkenkoenig": ("Der Falkenkönig", "stadt_falkenkoenig.png", [
-        ("schwarze Sonne, vier Sichelschwerter",
+        ("schwarze Sonne, gezackte Sichelschwerter",
          "a gigantic evil warrior king with four arms and the head of a black falcon with a sharp hooked beak and narrow burning eyes, a "
          "black eclipsed sun with a burning golden rim hangs behind his head, heavy jagged black and dark golden armour with spikes, a "
          "torn black cloak, all four arms are clearly visible and each hand holds a long jagged sickle sword, a threatening pose."),
@@ -62,7 +63,7 @@ BOSSES = {
          "a gigantic undead king with four arms, his head is a bare huge bird of prey skull with a hooked beak under a tall broken "
          "golden crown, golden fire burns in the eye sockets, his body is wrapped in old dark bandages under heavy broken dark bronze "
          "armour, torn feathers on the shoulders, the four thin strong arms hold a long spear, a cracked round shield and two sickles."),
-        ("geflügelter Henker mit vier Armen",
+        ("geflügelter Henker: Flügel statt zwei Armen",
          "a gigantic demon falcon warrior with four muscular arms and two enormous spread black wings with ragged feathers, a cruel "
          "falcon head with a blood red glow in the eyes, dark bronze plate armour with sharp edges, chains with skulls on the belt, giant "
          "talons as feet, the upper arms lift one enormous curved executioner blade, the lower arms spread their long claws.")]),
@@ -124,11 +125,36 @@ for _name, _words in FRAME.items():
     BOSSES[_name] = (f"Die drei Türen: Tür {_name[-1]}", f"{_name}_B.png", [(line, text.format(*_words)) for line, text in DOORS])
 
 
+# Looks that lost the boss when painted from the text alone (two arms, upright, no scissors): painted over the chosen picture.
+AGAIN = ("Repaint the boss monster of the reference image as a much darker, more dangerous, more epic and more evil version of the same "
+         "character. Keep its kind, its body plan and the number of its limbs. Grim dark fantasy, deep black shadows, hard cold rim "
+         "light, scars, jagged shapes, narrow burning eyes, nothing cute or friendly, dark outlines, hand painted shading, a new "
+         "threatening pose. ")
+OVER = {
+    "sphinx_C": "Now it is undead: a rotten four legged stone lion on all four paws with bare black ribs, turquoise fire burns inside the "
+                "ribcage and in the eye sockets, the stone face is broken and shows a lion skull with fangs, torn bandages, ragged wings.",
+    "sphinx_D": "Now it is a black demon lioness on all four paws, crouched to pounce, snarling with long fangs, a spiked dark golden "
+                "crown, dark golden armour on neck and shoulders, the raised wings are made of long sword blades.",
+    "falkenkoenig_B": "All four arms stay clearly visible, two raised and two lowered, each hand holds a long jagged sickle sword. A black "
+                      "eclipsed sun with a burning rim hangs behind the black falcon head, jagged black and dark golden armour with spikes.",
+    "falkenkoenig_C": "All four arms stay clearly visible. He is undead: the head is a bare bird of prey skull with a hooked beak and "
+                      "golden fire in the eye sockets under a broken golden crown, dark bandages under broken bronze armour, the four "
+                      "hands hold a spear, a cracked round shield and two sickles.",
+    "falkenkoenig_D": "All four arms stay clearly visible, two raised and two lowered with long claws. Two enormous spread black ragged "
+                      "wings grow from his back, a cruel falcon head with blood red eyes, dark bronze armour, chains with skulls, giant talons.",
+    "schmied_D": "He stays one giant pair of open scissors: the two long legs are huge sharp notched rusty blades that end in points, a big "
+                 "screw is his hip, the iron rings rise like horns behind a skull like iron mask, long thin arms with knife fingers.",
+}
+
+
 def order():
     OUT.mkdir(parents=True, exist_ok=True)
     # seed by seed, so that every boss has a full board early; a look without a text is already painted
     jobs = [{"name": f"{name}_{letter}_{seed}", "seed": seed, "refs": [str(STYLE)], "prompt": LOOK + text + PLAIN}
             for seed in SEEDS for name, (_, _, looks) in BOSSES.items() for letter, (_, text) in zip("BCD", looks) if text]
+    over = [{"name": f"{name}_{seed}", "seed": seed, "refs": [str(art_paths.FIGURE_CHOICES / BOSSES[name[:-2]][1])], "prompt": AGAIN + text + PLAIN}
+            for seed in (21, 58) for name, text in OVER.items()]
+    (OUT / "auftrag_wahl.json").write_text(json.dumps({"size": 1024, "jobs": over}, indent=1), encoding="utf-8")
     (OUT / "auftrag.json").write_text(json.dumps({"size": 1024, "jobs": jobs}, indent=1), encoding="utf-8")
     print(OUT / "auftrag.json", len(jobs))
 
@@ -149,6 +175,17 @@ def boards(target):
             d.text((x + 6, y + 726), letter, font=font(44), fill=(255, 214, 120))
             d.text((x + 56, y + 736), line, font=font(31, False), fill="white")
         im.save(target / f"fassungen_{name}.jpg", quality=90)
+    # the three doors belong together: one board, a row for each door
+    im = Image.new("RGB", (1960, 1640), (30, 34, 40))
+    d = ImageDraw.Draw(im)
+    d.text((24, 14), "Die drei Türen", font=font(48), fill="white")
+    for col, (letter, line) in enumerate(zip("ABCD", ["bisher gewählt"] + [look[0] for look in DOORS])):
+        d.text((24 + col * 484, 88), letter, font=font(40), fill=(255, 214, 120))
+        d.text((62 + col * 484, 98), line, font=font(23, False), fill="white")
+        for row, name in enumerate(FRAME):
+            path = art_paths.FIGURE_CHOICES / f"{name}_B.png" if letter == "A" else OUT / f"{name}_{letter}_{PICK.get(name + letter, SEEDS[0])}.png"
+            im.paste(Image.open(path).convert("RGB").resize((474, 474), Image.LANCZOS), (20 + col * 484, 146 + row * 490))
+    im.save(target / "fassungen_tueren.jpg", quality=90)
 
 
 if __name__ == "__main__":
