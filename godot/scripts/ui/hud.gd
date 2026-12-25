@@ -442,7 +442,7 @@ func _story() -> void:
 ## way, without charges.
 func _combo() -> void:
 	if sim.heavy.packs != null and not sim.arcane.enabled:
-		return                         # the prototype has its own strip (PacksStrip)
+		return                         # the prototype shows it on the bar (PacksStrip)
 	var hv = sim.arcane if sim.arcane.enabled else sim.heavy
 	var n: int = hv.unlocked()
 	@warning_ignore("integer_division")
