@@ -4,6 +4,9 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-25 · Claude · Lasttest der neuen Welten
+Tempel mit der Arkanistin FAIL (71,4 Bilder je Sekunde, 91,7 % in 1/60 s statt 95 %), alles andere BLOCKED, weil andere Spiele liefen. Dateien: `docs/HANDOFF.md`, `docs/Bugs & Ideen.md`.
+
 ### 25.12.2026 · Claude · Leiste neu, Partikelzahl aus dem HUD
 Nutzer: aktive Zauber unten, passive darüber, die Form an der Seite; die Partikel sehen aus wie eine Ressource. Gebaut für das ganze Spiel: zwei Reihen, seitlich Waffe oder Form, die sieben Behältnisse als Rosette statt der Partikel-Kugel, Kugel-Menü in derselben Anordnung ([[Progression & Builds]] „HUD“). Vom Nutzer abgenommen (Klick), das Elementarkonto bleibt nur im Talentfenster.
 Tests: Godot-Logik 2241 PASS, 0 FAIL (davon 5 neu), zusammengeführt 2243 PASS, 0 FAIL; `vault_check.py` PASS; `ui_kit.py --check` PASS; `qa` ohne belegten Fehler, Doku nachgezogen; `visual-qa`: Leiste PASS, Mängel an Kugel-Menü und leeren Kugeln behoben und selbst nachgesehen; Lasttest NOT RUN.
@@ -140,8 +143,3 @@ Dateien: `godot/scripts/view/vista.gd`, `godot/scripts/view/camera_rig.gd`, `god
 ### 24.12.2026 · Claude · Fertige Zauber im Stufenaufstieg (Godot)
 Nutzer: Die Auswahl war auf die 15 Formen gedeckelt, an die 120 Fähigkeiten kam man kaum heran. Aus drei Wegen gewählt: Neue Karten sind fertige Fähigkeiten mit einem Hauptelement des Levels oder ohne Element, Elementkugeln schmieden nur noch um; die Karte nennt, mit welcher eigenen Fähigkeit das Element reagiert. Zahlen unverändert, Auto-Hit unberührt (der Vorschlag „Zauber am Combo-Hit“ ist verworfen). Offen: Tauschkarte ([[Bugs & Ideen]]). Nachtrag: Der Nutzer hat das Bild des Stufenaufstiegs per Klick bestätigt („Passt so“; gilt für das Gezeigte).
 Dateien: `godot/scripts/sim/abilities.gd`, `godot/scripts/sim/sim.gd`, `godot/scripts/ui/screens.gd`, `godot/tests/ability_tests.gd`, `docs/Design/Progression & Builds.md`, `docs/Begriffe.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
-
-### 24.12.2026 · Claude · Erstes eigenes Lied: Wüste aus Glas
-Nutzer: Lied für die Wüste aus Glas, dunkel und elektronisch, ohne Gesang; von den ersten Fassungen gefiel A, „nimm A und arbeite Fassungen davon aus“. Gewählt per Klick: A6 (A als Grundlage neu gespielt mit Oberstimme, gestrafft, 1:51). Werkzeug: `--grundlage`, `schneiden`, Schnitt auf die Musik, Pegel in zwei Durchgängen. Im Spiel: Welt `glaswueste` spielt ihr Stück, Titel „Musik und Lizenzen“ nennt „Eigene Musik“.
-Nachtrag (Nutzer): nicht gewählte Fassungen gelöscht (11 Stücke und die Doppel im Ausgabeordner der Bild-KI); das Werkzeug räumt das Doppel jetzt selbst weg. Tests: Godot-Logik 1976 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS; `visual-qa` Lizenzseite PASS. Nicht gehört von Claude (nur gemessen); Lasttest und GameMaker-Suiten NOT RUN.
-Dateien: `tests/tools/musik/lied.py`, `godot/assets/music/glaswueste.ogg`, `Audio/Music/ki/glaswueste.json`, `godot/scripts/view/music.gd`, `godot/scripts/ui/title_menu.gd`, `godot/tests/music_tests.gd`, `docs/Systeme/Audio.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Begriffe.md`, `docs/Design/` (Fähigkeiten VFX & Audio, Roadmap), `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
