@@ -716,6 +716,8 @@ func _hero(dt: float) -> int:
 			var fi := int(fposmod((hero.travel - _run0) / ARC_RUN_LEN + ARC_RUN_P0, 1.0) * int(c[1])) % int(c[1])
 			frame = c[0] + fi
 			step_ox = float(ARC_RUN_OX[DRAWN5[d8]][fi]) * 0.5 * (-1.0 if c[2] else 1.0)
+		elif living != null:
+			frame = c[0] + living.run_pose(d8)       # her torso stays one picture, the legs run under it
 		else:
 			frame = c[0] + int(hero.travel / 14.0) % int(c[1])
 		flip = c[2]

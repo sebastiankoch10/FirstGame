@@ -45,7 +45,7 @@ func test_atlases() -> void:
 			"%s for %s" % [form.get_size(), want])
 	var L: Dictionary = _json("samurai_living")["legs"]
 	var legs: Texture2D = load(FIG + "samurai_legs.png")
-	T.check("living: forty pictures of legs", Vector2i(legs.get_size()) == Vector2i(int(L["cell"][0]) * int(L["cols"]), int(L["cell"][1]) * int(L["rows"])), str(legs.get_size()))
+	T.check("living: %d pictures of legs, a stride per direction" % (int(L["cols"]) * int(L["rows"])), Vector2i(legs.get_size()) == Vector2i(int(L["cell"][0]) * int(L["cols"]), int(L["cell"][1]) * int(L["rows"])), str(legs.get_size()))
 
 func test_legs() -> void:
 	T.check("living: she strikes ahead, the legs run ahead", LivingHero.legs_for(180.0, 180.0) == [4, false], str(LivingHero.legs_for(180.0, 180.0)))
@@ -53,8 +53,17 @@ func test_legs() -> void:
 	T.check("living: she strikes behind her, the legs run backwards under the blow", LivingHero.legs_for(0.0, 180.0) == [0, true], str(LivingHero.legs_for(0.0, 180.0)))
 	T.check("living: over the seam of the circle too", LivingHero.legs_for(350.0, 20.0) == [0, false], str(LivingHero.legs_for(350.0, 20.0)))
 	var hips: Dictionary = _json("samurai_living")["hips"]
-	var a := LivingHero.hip_of(hips, "run", 4, 2)
-	var b := LivingHero.hip_of(hips, "run", 0, 2)
+	var a := LivingHero.hip_of(hips, "hit1", 4, 2)
+	var b := LivingHero.hip_of(hips, "hit1", 0, 2)
+	# she glides (user 25.12.2026: she hopped): the hip rises and sinks by a few pixels at most, softly from picture to picture
+	var hop := 0.0
+	var jerk := 0.0
+	for d in WorldView.DRAWN5.slice(2, 7):
+		var row: Array = hips["legs_" + d]
+		for k in row.size():
+			hop = maxf(hop, absf(float(row[k][1]) - float(row[0][1])))
+			jerk = maxf(jerk, absf(float(row[k][1]) - float(row[(k + 1) % row.size()][1])))
+	T.check("living: she runs without hopping", hop <= 5.0 and jerk <= 1.2, "%s %s" % [hop, jerk])
 	T.check("living: a mirrored picture has its hip on the other side", is_equal_approx(a.x, -b.x) and is_equal_approx(a.y, b.y), "%s %s" % [a, b])
 
 ## The moments of a run: the legs of the run lie only under a blow in walking, and a pause stops all of it.
@@ -83,9 +92,16 @@ func test_step() -> void:
 	act.call("between two steps", "hit1", true, 0.0, 1.0 / 144.0, 2)
 	act.call("wall", "hit1", true, 0.0, 1.0 / 60.0, 10)
 	act.call("run", "run", true, 3.4, 1.0 / 60.0, 3)
-	T.check("living: the legs of the run lie under a blow only while she walks", seen == {"stand": false, "walk": true, "between two steps": true, "wall": false, "run": false}, str(seen))
+	T.check("living: the running legs lie under the run and under a blow in walking", seen == {"stand": false, "walk": true, "between two steps": true, "wall": false, "run": true}, str(seen))
 	T.check("living: she leans into a start", life.tilt < 0.0, str(life.tilt))
 	var before := [life._t, life._breath_p, life._sway, life.tilt]
 	act.call("pause", "run", true, 0.0, 0.0, 5)
 	T.check("living: a pause stops breath, sway and lean", before == [life._t, life._breath_p, life._sway, life.tilt], str(before))
+	# she stops: the picture changes at once, her head stays where it was and glides into its place
+	var head := life._head + life._settle
+	act.call("stop", "idle", false, 0.0, 1.0 / 60.0, 1)
+	var jump := head.distance_to(life._head + life._settle)
+	var way := head.distance_to(life._head)
+	act.call("rest", "idle", false, 0.0, 1.0 / 60.0, 12)
+	T.check("living: she comes to rest without a jump", jump < 0.5 and way > 3.0 and life._settle.length() < 1.0, "%s %s %s" % [jump, way, life._settle])
 	root.free()

@@ -8,9 +8,10 @@ Reads godot/assets/figures/samurai_1 (run) and samurai_2 (blows), written by imp
 Writes to godot/assets/figures/:
     samurai_1_form.png, samurai_2_form.png   half size, same cells: R, G slope of the surface (relief), B what belongs to
                                              the body above the hip, A how far hair and cape swing (never 0: see pack)
-    samurai_legs.png, samurai_legs_form.png  the legs of the forty running pictures, thighs closed where the cape or the
-                                             sword hand covered them
-    samurai_living.json                      hip of every running and striking picture, in image pixels from the foot
+    samurai_legs.png, samurai_legs_form.png  her running legs, one stride per direction (samurai_run.py)
+    samurai_living.json                      hip of every running and striking picture and of every picture of the legs, in
+                                             image pixels from the foot; which running picture gives the torso; the stride;
+                                             where her head is while she stands and while she runs
 """
 import json
 import sys
@@ -22,19 +23,32 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import samurai_run  # noqa: E402
 from import_assets import _vram_import  # noqa: E402
 
 FIG = Path(__file__).resolve().parents[3] / "godot" / "assets" / "figures"
 DIRS = ["down", "down_left", "left", "up_left", "up"]
 PAGES = ["samurai_1", "samurai_2"]
-LEG_CELL, LEG_ORIGIN, LEG_COLS = (150, 110), (75, 88), 8
+LEG_CELL, LEG_ORIGIN, LEG_COLS = samurai_run.CELL, samurai_run.ORIGIN, samurai_run.PHASES
+# The five running pictures whose torso she keeps: below this line begin her legs, (right of, above) the foot in image
+# pixels, read off the pictures. It follows the hem of the coat, the end of the strap and the lower edge of the cape.
+HEM = {
+    "down": [(-28, 0), (-27, 50), (-20, 48.5), (-12, 46.5), (2, 45), (14, 45.5), (23, 48), (28, 49), (29.5, 43), (31, 0)],
+    "down_left": [(-26, 0), (-25, 55), (-18, 51), (-9, 48.5), (1, 48), (10, 49), (17, 51), (23, 52.5), (28, 50), (31, 47),
+                  (60, 43), (66, 0)],
+    "left": [(-26, 0), (-24, 57), (-16, 52), (-6, 49), (4, 49.5), (11, 52.5), (16, 55.5), (20, 59), (26, 60), (29, 59),
+             (33, 56), (37, 53), (41, 48), (44, 0)],
+    "up_left": [(-27, 0), (-25, 57), (-18, 52), (-9, 49), (0, 48), (8, 49), (13, 51.5), (16, 53), (22, 54), (28, 56), (31, 40),
+                (33, 0)],
+    "up": [(-27, 0), (-24, 48), (-19, 52), (-15, 53), (-12, 50.5), (-8, 52), (0, 54), (5, 52), (9, 55), (15, 57), (23, 57.5),
+           (31, 59.5), (35, 63), (37, 73), (39, 88), (46, 88)]}
+# Where the face is (up: the back of the head) while she stands and while she runs, same measure: she settles from one
+# to the other instead of jumping.
+HEADS = {"idle": {"down": (16, 120), "down_left": (-24, 124), "left": (-24, 130), "up_left": (-12, 140), "up": (20, 138)},
+         "run": {"down": (-4, 123), "down_left": (-14, 133), "left": (-25, 134), "up_left": (-14, 140), "up": (24, 149)}}
 # Hips the search gets wrong, read off the check sheets: picture -> (right of, above) the foot in image pixels.
 HIPS = {"hit7_up_1": (-2, 43), "hit7_up_2": (-4, 43), "hit7_up_3": (30, 57), "hit7_up_5": (23, 58), "hit7_up_6": (-2, 44),
         "hit8_up_0": (25, 57), "hit8_up_1": (22, 59), "hit8_up_2": (35, 60), "hit8_up_6": (28, 58), "hit9_up_3": (35, 60)}
-# Running pictures whose lifted shin has the colour of the cape: from, to (right of, above the foot) and half width, kept
-# as leg; and the one where a corner of the cape looks like leg: right of, from, to above the foot, taken away.
-SHINS = {"run_left_4": ((8, 50), (33, 44), 15), "run_left_5": ((20, 38), (50, 35), 15)}
-CORNERS = {"run_up_left_1": (15, 30, 52)}
 
 
 def load(name):
@@ -150,66 +164,16 @@ def upper(f, hip, oy):
     return nd.binary_dilation(largest(keep, 160), iterations=2)      # no loose scraps; the soft edge stays
 
 
-def legs(name, f, hip, ox, oy):
-    """The legs alone, cut at the hip; what cape and sword hand hide of the thighs is filled with their cloth."""
-    body, cape, blade, disc, light, hand = parts(f, oy)
-    yy, xx = np.mgrid[0:f.shape[0], 0:f.shape[1]]
-    hx, hy = hip
-    sleeve = (light > 86) & (f[..., 0] > f[..., 2]) & (yy < hy + 26)
-    own = (f[..., 3] > 0) & (yy > hy - 4) & ~cape & ~blade & ~disc & ~nd.binary_dilation(sleeve, iterations=2)
-    own &= np.abs(xx - hx) < 19 + np.clip(yy - hy - 3, 0, 60)
-    strap = body & (f[..., 0] > f[..., 2] + 6) & (f[..., 0] < 1.9 * f[..., 1]) & (light > 34) & (yy > hy + 24)
-    strap = nd.binary_closing(largest(nd.binary_dilation(nd.binary_opening(strap), iterations=2), 60), iterations=3)      # bands round shin and ankle
-    wine = (f[..., 0] > 1.3 * f[..., 1]) & (f[..., 2] > f[..., 1] - 2) & (light < 70)     # rests of the cape in its shade; straps are brown
-    own &= ~(nd.binary_dilation(wine, iterations=1) & (yy < hy + 24) & (np.abs(xx - hx) > 13)) | strap
-    red = nd.binary_opening((f[..., 0] > 2.0 * f[..., 1]) & (f[..., 2] > 1.05 * f[..., 1]) & (f[..., 0] > 34), np.ones((2, 2)))
-    red = nd.binary_dilation(largest(red, 12), iterations=3) & (yy < hy + 46) & (np.abs(xx - hx) > 13)      # a corner of the cape
-    own &= ~(red & ~strap)
-    own &= yy > hy - 4 + np.clip((np.clip(np.abs(xx - hx) - 11, 0, None) ** 2) * 0.09, 0, 11)      # round shoulders, hidden by the coat
-    own = scraps_off(own, (yy < hy + 44) & ~nd.binary_dilation(strap, iterations=3), 3)
-    own = nd.binary_opening(own, np.ones((5, 5))) | (own & (strap | (yy > hy + 50)))      # no thread that ends in a crumb
-    if name in SHINS:
-        (x0, y0), (x1, y1), r = SHINS[name]
-        u = np.clip(((xx - ox - x0) * (x1 - x0) + (oy - yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
-        own |= (np.hypot(xx - ox - x0 - u * (x1 - x0), oy - yy - y0 - u * (y1 - y0)) < r) & (f[..., 3] > 0) & ~cape
-    if name in CORNERS:
-        x0, y0, y1 = CORNERS[name]
-        own &= ~((xx - ox > x0) & (oy - yy > y0) & (oy - yy < y1))
-    own = largest(own & (f[..., 3] > 30), 60) | (own & (f[..., 3] <= 30))
-    # the thighs from the hip down to where the legs show
-    solid = own & (f[..., 3] > 200)
-    low = solid & (yy > hy + 14)
-    half = 17.0 - np.clip(yy - hy, 0, 40) * 0.12
-    cx = hx
-    if low.any():
-        y0 = min(hy + 34, yy[low].max())
-        near = low & (np.abs(yy - y0) < 6)
-        if near.any():
-            cx = hx + (np.clip(xx[near].mean(), hx - 14, hx + 14) - hx) * np.clip((yy - hy) / max(1.0, y0 - hy), 0, 1)
-    plug = (yy > hy - 4) & (yy < hy + 30) & (np.abs(xx - cx) < half)
-    cloth = solid & (f[..., 1] >= f[..., 0] - 2) & (light > 26) & (light < 90)
-    out = f.copy()
-    out[..., 3] *= own
-    need = plug & (out[..., 3] < 250)
-    if cloth.sum() > 40:
-        at = nd.distance_transform_edt(~cloth, return_distances=False, return_indices=True)
-        fill = nd.gaussian_filter(f[..., :3][at[0], at[1]], (2.5, 2.5, 0))
-        mid = np.median(f[..., :3][cloth & (light > 36)], 0) if (cloth & (light > 36)).any() else fill.mean((0, 1))
-        fill = 0.35 * fill + 0.65 * mid * np.clip(1.08 - np.abs(xx - hx) / 60, 0.7, 1)[..., None]       # rounded like a thigh
-    else:
-        fill = np.broadcast_to(np.array([30.0, 42.0, 36.0], np.float32), f[..., :3].shape)
-    k = out[..., 3:] / 255.0
-    out[..., :3] = np.where(need[..., None], out[..., :3] * k + fill * (1 - k), out[..., :3])
-    out[..., 3] = np.where(need, 255.0, out[..., 3])
-    # along the cut a soft edge and the dark line the painter would have drawn
-    shape = out[..., 3] > 100
-    gone = (f[..., 3] > 100) & ~shape
-    cut = nd.binary_dilation(gone, iterations=4) & (yy > hy)
-    soft = np.clip(nd.gaussian_filter(shape.astype(np.float32), 1.0) * 2 - 0.5, 0, 1) * 255
-    out[..., 3] = np.where(cut, np.minimum(np.where(shape, 255, 0), soft), out[..., 3])
-    ink = np.clip(1.6 - nd.distance_transform_edt(shape) / 2.2, 0, 1) * cut
-    out[..., :3] *= (1 - 0.75 * ink)[..., None]
-    return out
+def torso(f, view, ox, oy):
+    """What moves with the torso in a running picture: all above HEM, and the sword. Along the cut the value climbs over
+    four pixels: the shader makes the dark line of the painter of it."""
+    h, w = f.shape[:2]
+    fine = 3
+    x = (np.arange(w * fine) + 0.5) / fine - ox
+    line = nd.gaussian_filter1d(np.interp(x, *zip(*HEM[view])) + 0.7 * np.sin(x * 0.6), 0.8 * fine)      # it hangs in folds
+    keep = (oy - (np.arange(h * fine) + 0.5) / fine)[:, None] > line[None]
+    far = (nd.distance_transform_edt(keep) - nd.distance_transform_edt(~keep)).reshape(h, fine, w, fine).mean((1, 3)) / fine
+    return np.maximum(np.clip(0.5 + far / 4, 0, 1), parts(f, oy)[2])
 
 
 def slope(f):
@@ -260,8 +224,19 @@ def pack(n, up, w):
     return np.stack([n[..., 0] * 127 + 128, n[..., 1] * 127 + 128, up * 255.0, 60 + w * 195], -1).clip(0, 255)
 
 
+def is_torso(name):
+    """The one running picture of its direction whose head, cape, arms and sword she keeps through the whole run."""
+    kind, rest = name.split("_", 1)
+    view, k = rest.rsplit("_", 1)
+    return kind == "run" and samurai_run.TORSO[view] == int(k)
+
+
 def work(job):
     name, i, f, ox, oy = job
+    if name.startswith("legs"):                      # f: the direction, i: the phase
+        L, hip = samurai_run.picture(f, i / LEG_COLS)
+        flat = np.zeros(L.shape[:2])
+        return {"name": name, "hip": hip, "legs": L, "legs_form": pack(slope(L), flat, flat)}
     kind = name.split("_")[0]
     out = {"name": name, "i": i}
     if kind == "run" or kind.startswith("hit"):
@@ -270,19 +245,12 @@ def work(job):
     else:
         hip = (ox, oy - 62.0)
     n = slope(f)
-    up = upper(f, hip, oy) if kind.startswith("hit") else np.ones(f.shape[:2], bool)
+    if is_torso(name):
+        up = torso(f, name.split("_", 1)[1].rsplit("_", 1)[0], ox, oy)
+    else:
+        up = upper(f, hip, oy) if kind.startswith("hit") else np.ones(f.shape[:2], bool)
     out["form"] = np.array(Image.fromarray(pack(n, up, swing(f, hip, oy)).astype(np.uint8)).resize(
         (f.shape[1] // 2, f.shape[0] // 2), Image.BOX))
-    if kind == "run":
-        L = legs(name, f, hip, ox, oy)
-        pad = np.zeros((LEG_CELL[1], LEG_CELL[0], 4), np.float32)
-        pn = np.dstack([np.zeros(pad.shape[:2]), np.zeros(pad.shape[:2]), np.ones(pad.shape[:2])])
-        x0, y0 = ox - LEG_ORIGIN[0], oy - LEG_ORIGIN[1]
-        ys, xs = slice(max(0, y0), min(f.shape[0], y0 + LEG_CELL[1])), slice(max(0, x0), min(f.shape[1], x0 + LEG_CELL[0]))
-        to = (slice(ys.start - y0, ys.stop - y0), slice(xs.start - x0, xs.stop - x0))
-        pad[to] = L[ys, xs]
-        pn[to] = slope(L)[ys, xs]
-        out["legs"], out["legs_form"] = pad, pack(pn, np.zeros(pad.shape[:2]), np.zeros(pad.shape[:2]))
     return out
 
 
@@ -294,7 +262,7 @@ def over(under, top):
 
 
 def check(folder, sheets, done, frames):
-    """One sheet per blow: every picture on running legs, a cross on the hip; and one of the legs alone."""
+    """One sheet per blow and one of the run: the pictures on running legs, a cross on the hip."""
     folder.mkdir(parents=True, exist_ok=True)
     w, h = 270, 250
     for kind in sheets:
@@ -302,22 +270,21 @@ def check(folder, sheets, done, frames):
         g = ImageDraw.Draw(im)
         for r, d in enumerate(DIRS):
             for k in range(8):
-                name = f"{kind}_{d}_{k}"
-                L = done[f"run_{d}_{k}"]
+                name = f"{kind}_{d}_{samurai_run.TORSO[d] if kind == 'run' else k}"
+                L = done[f"legs_{d}_{k * LEG_COLS // 8}"]
                 base = np.zeros((h, w, 4), np.float32)
                 x0, y0 = w // 2 - LEG_ORIGIN[0], 225 - LEG_ORIGIN[1]
                 ch = min(LEG_CELL[1], h - y0)
                 base[y0:y0 + ch, x0:x0 + LEG_CELL[0]] = L["legs"][:ch]
                 f, ox, oy = frames[name]
                 q, hip = done[name], L["hip"]
-                if kind != "run":
-                    m = np.array(Image.fromarray(q["form"][..., 2]).resize((f.shape[1], f.shape[0]), Image.BILINEAR)) / 255.0
-                    f = f.copy()
-                    f[..., 3] *= np.clip((m - 0.25) * 2, 0, 1)
-                    dx, dy = round(hip[0] - q["hip"][0]), round(q["hip"][1] - hip[1])
-                    top = Image.new("RGBA", (w, h))
-                    top.paste(Image.fromarray(f.astype(np.uint8)), (w // 2 - ox + dx, 225 - oy + dy))
-                    base = over(base, np.array(top).astype(np.float32))
+                m = np.array(Image.fromarray(q["form"][..., 2]).resize((f.shape[1], f.shape[0]), Image.BILINEAR)) / 255.0
+                f = f.copy()
+                f[..., 3] *= np.clip((m - 0.25) * 2, 0, 1)
+                dx, dy = round(hip[0] - q["hip"][0]), round(q["hip"][1] - hip[1])
+                top = Image.new("RGBA", (w, h))
+                top.paste(Image.fromarray(f.astype(np.uint8)), (w // 2 - ox + dx, 225 - oy + dy))
+                base = over(base, np.array(top).astype(np.float32))
                 t = Image.fromarray(base.clip(0, 255).astype(np.uint8))
                 im.paste(t, (k * w, r * h), t)
                 x, y = k * w + w // 2 + hip[0], r * h + 225 - hip[1]
@@ -336,6 +303,7 @@ def main():
         for name, i, f in cells(d, im):
             jobs.append((name, i, f, ox, oy))
             frames[name] = (f, ox, oy)
+    jobs += [(f"legs_{d}_{k}", k, d, 0, 0) for d in DIRS for k in range(LEG_COLS)]
     with ProcessPoolExecutor(4) as pool:
         done = {q["name"]: q for q in pool.map(work, jobs, chunksize=12)}
     for p in PAGES:
@@ -355,15 +323,16 @@ def main():
     for key, out in (("legs", "samurai_legs"), ("legs_form", "samurai_legs_form")):
         sheet = np.zeros((lh * 5, lw * LEG_COLS, 4), np.uint8)
         for r, d in enumerate(DIRS):
-            for k in range(8):
-                sheet[r * lh:r * lh + lh, k * lw:k * lw + lw] = done[f"run_{d}_{k}"][key].clip(0, 255)
+            for k in range(LEG_COLS):
+                sheet[r * lh:r * lh + lh, k * lw:k * lw + lw] = done[f"legs_{d}_{k}"][key].clip(0, 255)
         Image.fromarray(sheet).save(FIG / f"{out}.png")
     hips = {}
     for name, q in done.items():
         if "hip" in q:
             hips.setdefault(name.rsplit("_", 1)[0], []).append([round(q["hip"][0], 1), round(q["hip"][1], 1)])
     (FIG / "samurai_living.json").write_text(json.dumps({"legs": {"cell": LEG_CELL, "origin": LEG_ORIGIN, "cols": LEG_COLS,
-        "rows": 5, "dirs": DIRS}, "hips": hips}), encoding="utf-8")
+        "rows": 5, "dirs": DIRS, "stride": samurai_run.CYCLE / 2, "torso": samurai_run.TORSO},
+        "heads": {f"{kind}_{d}": at for kind, row in HEADS.items() for d, at in row.items()}, "hips": hips}), encoding="utf-8")
     if "--check" in sys.argv:
         kinds = ["run"] + sorted({n.split("_")[0] for n in done if n.startswith("hit")})
         check(Path(sys.argv[sys.argv.index("--check") + 1]), kinds, done, frames)
