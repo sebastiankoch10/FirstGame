@@ -1,0 +1,29 @@
+{
+  "name": "bachfels",
+  "masse_m": [
+    2.996,
+    1.9659,
+    1.0491
+  ],
+  "tiefster_punkt_m": -0.34,
+  "dreiecke": 132,
+  "texturen": [
+    "materialien/farn_blatt/farn_blatt_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "farn_blatt",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Steine im Bach auf dem Grund der Schlucht.",
+  "karte": true
+}

@@ -4,6 +4,7 @@ updated: 2026-12-24
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **25.12.2026 · Materialien des Waldes neu gemalt (Claude):** Laub, Farn, Rinde, Pilze und Steine waren noch Pixelbilder und widersprachen der Regel „kein Pixel-Art-Spiel mehr“ (Nutzer 24.12.). Sie sind unter gleichem Namen ersetzt; die alten stehen in Git.
 - **25.12.2026 · Wandel und Antwort nur fürs Bild (Claude):** Licht, Wetter, Spuren und Wellen lesen den Lauf, der Kampf liest nichts davon. Der Schwimmer unter dem Glas bleibt weg, solange ein Boss lebt, damit ihn niemand für einen Angriff hält.
 - **2026-12-25 · Horde: überall halbes Tempo bleibt, Späher wieder schnell (Nutzer):** Zum Film mit drei Fassungen: „überall halbes Tempo, aber nur von der Horde, also diese Skelettspäher können schneller sein, die schweren großen Skelette, mehr Leben als normaler und langsamer“. Damit ist Fassung A gewählt, Fassung B (von weitem zügig, nah halb so schnell) entfällt. Per Klick: Späher laufen wieder mit ihrem alten Tempo (etwa 150 je Sekunde; ersetzt die Halbierung der Späher vom 24.12.), die Skelettwache bleibt, wie sie ist (165 Leben gegen 78 des Kriegers, ein Viertel langsamer). [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“
 - **2026-12-25 · Krokodilbrecher ist der Wächter der goldenen Stadt (Claude):** groß, schwer und langsam mit Hammer, wie die Rolle; Zahlen unverändert, der Späher bleibt Skelett.

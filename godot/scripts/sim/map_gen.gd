@@ -34,7 +34,10 @@ const STYLE := {
 		"pathdecals": [["plattenreste_a", 3, .8, 1.1], ["plattenreste_b", 2, .8, 1.1], ["plattenreste_c", 2, .8, 1.1], ["trittsteine", .5, .9, 1.1]],
 		"lamp": "laternenpfeiler", "lamp_gap": 820, "fire": "feuerschale", "tiles": [],
 		"ring_hi": "wurzelrand_hoch", "ring_lo": "wurzelrand_niedrig", "ring_s": [.85, .65, .96], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "stehender_stein", "stone": "stehender_stein", "stone_s": 1.1, "portal": "wurzelbogen", "seal": "",
-		"path_ch": 2, "patches": [[0, 24, 180, 420, .9], [1, 20, 140, 360, .8]]},
+		"path_ch": 2, "patches": [[0, 24, 180, 420, .9], [1, 20, 140, 360, .8]],
+		# rolling hills and a ravine with a glowing brook across the map, trunks lie over it as bridges (heights in units)
+		"relief": {"kind": "hills", "amp": 66.0, "wave": 1250.0, "ravine_depth": 262.0, "ravine_half": 176.0}, "bridge": "stammbruecke",
+		"roles": {"hohler_stamm": "ueberhang", "kronendach_a": "ueberhang", "kronendach_b": "ueberhang", "kronendach_c": "ueberhang", "riesenpilz_a": "ueberhang", "waechter_gefallen": "ueberhang"}},
 	"tempel": {"wall": "aussenmauer", "wall_sy": 2.0, "wall_lo": "bruestung", "wall_lo_sy": 3.0, "frame": "hoftor", "frame_s": [1.21, .7, .7], "post": "saeule_ganz", "post_s": [.9, .9, 1.1],
 		"trees": [["ahorn_b", -123.8, 1]], "tree_n": 3, "groves": 0,
 		"solids": [["saeule_bruch", 3, .8, 1.1], ["statue_bruch", 1, .9, 1.1], ["torwaechter", .6, .9, 1], ["hofmauer_bruch", 1, .9, 1.1], ["glimmbecken", .4, .9, 1], ["saeule_vordergrund", .5, .9, 1]], "solid_n": 16,
@@ -99,10 +102,12 @@ const STYLE := {
 			"turm_geschmolzen": "ueberhang", "ruine_bogen": "ueberhang", "saeule_dunkel": "ueberhang", "blitzfaenger": "ueberhang", "blitztor": "ueberhang", "torstachel": "ueberhang", "grosser_blitzbaum_stamm": "ueberhang"},
 		"path_ch": 1, "rim_ch": 0, "patches": [[2, 2, 160, 340, .45], [1, 2, 240, 460, 1.0]]},
 }
+const DEEP := 10000.0              # a placement this far down does not follow the height of the ground: it lies that much less deep under 0
 const KEPT := ["chasm", "waves"]   # walls of the worlds with obstacles so close that every one is checked to leave the ways open
 const CH := 144.0                 # the golden city: half the width of a cleft (3 m; its bank is the ledge round the boss place)
 const VOID_IN := 136.0            # its ground ends this far inside the north, west and east edge of the map
 const VOID_OUT := 624.0           # and goes on this far outside it: the other bank of the crack in the desert
+const GORGE := 178.0                # the ravine of the forest: half the width that blocks feet
 const OPEN_WAY := 165.0           # golden city: from the middle of a way to an opening of the ground
 # its windows in the floor: one walks on glass over the depth (piece, weight, half its width and half its depth)
 const PANES := [["bodenfenster_rund", 3.0, 149.0, 149.0], ["bodenfenster_lang", 2.0, 101.0, 197.0], ["bodenfenster_lang", 2.0, 197.0, 101.0], ["bodenfenster_stern", 1.5, 101.0, 101.0]]
@@ -142,6 +147,9 @@ var panes: Array = []             # the same under the windows of its floor: one
 var pits: Array = []              # [x, y, r]: holes with molten glass in the desert of glass, no ground there either
 var themes: Array = []            # per zone the style of its clutter (MapGlass); empty: the style of the world
 var foot := PackedByteArray()     # its cells of the way of the horde (Nav.block): 1 where no foot stands; empty in other worlds
+var ravines: Array = []            # [x0, y0, x1, y1]: the lines of the ravine of the forest (MapRelief)
+var gorge := {}                    # the pieces of the zone lines it runs along: "v<line>_<row>", "h<line>_<column>"
+var stairs: Array = []             # [x, y, half width, length]: flights that lead up to the next terrace
 var laid: Array = []              # windows and mosaics of its floor as boxes, clutter keeps off them
 
 func _rand() -> float:
@@ -227,6 +235,8 @@ func _spot_ok(x: float, y: float, r: float, path: bool = true) -> bool:
 	for c in clear:
 		if U.pdist(x, y, c[0], c[1]) < c[2] + r:
 			return false
+	if in_ravine(x, y, GORGE + r):
+		return false
 	if not voids.is_empty():                        # the depth of the golden city
 		var vm := clampf(r, 60.0, 150.0) + 20.0     # a place of the run may stand near the edge
 		for v in voids:
@@ -239,6 +249,13 @@ func _spot_ok(x: float, y: float, r: float, path: bool = true) -> bool:
 	if path and pdist(x, y) < PATH * 0.5 + r + 24.0:
 		return false
 	return true
+
+## Does the ravine lie within d of the point?
+func in_ravine(x: float, y: float, d: float) -> bool:
+	for e in ravines:
+		if x > e[0] - d and x < e[2] + d and y > e[1] - d and y < e[3] + d:
+			return true
+	return false
 
 ## Near a wall line of the zones (they keep their own pieces)?
 static func near_wall(x: float, y: float, d: float) -> bool:
@@ -479,6 +496,8 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 			0: gw = q
 			1: ge = q
 			3: gs = q
+	if st.has("bridge"):
+		_plan_ravine()
 	# ---- openings between the zones and the walls
 	hubs.resize(9)
 	var opens: Array = []
@@ -572,6 +591,8 @@ func _build(base: WorldMap, seed_in: int, stage_in: int) -> Dictionary:
 		_desert_rim()
 	elif st["wall"] == "waves":
 		MapGlass.zones(self, bz, sz0)
+	elif st["wall"] == "trees":
+		MapForest.roofs(self, bz)
 	# ---- clutter, lights along the paths, floor tiles
 	_lamps()
 	for z in 9:
@@ -589,6 +610,9 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 		_chasm(x0, y0, x1, y1, gaps, rim)
 		return
 	var vert := x0 == x1
+	if not rim and gorge.has(_line_key(vert, x0, y0, x1, y1)):
+		_gorge_wall(vert, x0 if vert else y0, y0 if vert else x0, y1 if vert else x1, gaps)
+		return
 	var a0 := y0 if vert else x0
 	var a1 := y1 if vert else x1
 	var low := not vert and (not rim or y0 > SIZE * 0.5)
@@ -624,6 +648,71 @@ func _wall(x0: float, y0: float, x1: float, y1: float, gaps: Array, rim: bool) -
 				_add(st["frame_v"], cx, cy, 0.0, f[0], 0.0, f[1], f[2])
 			else:
 				_add(st["frame"], cx, cy, 90.0 if vert else 0.0, f[0], 0.0, f[1], f[2])
+
+# ---------------- the forest: a ravine with a brook ----------------
+
+static func _line_key(vert: bool, x0: float, y0: float, x1: float, y1: float) -> String:
+	return "v%d_%d" % [U.gm_round(x0 / Z), int((y0 + y1) * 0.5 / Z)] if vert else "h%d_%d" % [U.gm_round(y0 / Z), int((x0 + x1) * 0.5 / Z)]
+
+## Where the ravine runs: from rim to rim along a line between two columns of zones, with an arm that joins it from the
+## side; it never touches the zone of the boss.
+func _plan_ravine() -> void:
+	const OUT := 1000.0
+	var line := 2 if bc == 0 else (1 if bc == 2 else (1 if _rand() < 0.5 else 2))
+	var side := 0 if line == 1 else 2              # the column on its outer side
+	var x := line * Z
+	var from := 0 if bc != 1 else 1                # the boss in the middle: the ravine comes from the side below him
+	for r in range(from, 3):
+		gorge["v%d_%d" % [line, r]] = true
+	ravines.append([x, -OUT if from == 0 else Z, x, SIZE + OUT])
+	var arm := 2 if from == 0 else 1
+	gorge["h%d_%d" % [arm, side]] = true
+	ravines.append([-OUT, arm * Z, x, arm * Z] if side == 0 else [x, arm * Z, SIZE + OUT, arm * Z])
+
+## A line between two zones the ravine runs along: its sides block feet, roots hang over its edges, ferns and trees
+## stand back from it; where a way crosses, trunks lie over it.
+func _gorge_wall(vert: bool, line: float, a0: float, a1: float, gaps: Array) -> void:
+	var from := a0
+	var runs: Array = []
+	for g in gaps:
+		runs.append([from, g[0]])
+		from = g[1]
+	runs.append([from, a1])
+	for r in runs:
+		if r[1] - r[0] < 20.0:
+			continue
+		boxes.append([line - GORGE, r[0], line + GORGE, r[1], 60.0, 1] if vert else [r[0], line - GORGE, r[1], line + GORGE, 60.0, 1])
+		for side in [-1.0, 1.0]:
+			var p: float = r[0] + _range(40.0, 120.0)
+			while p < r[1] - 40.0:
+				var off: float = line + side * (GORGE - 8.0)
+				var turn := (90.0 if side > 0.0 else 270.0) if vert else (0.0 if side > 0.0 else 180.0)
+				var px := off if vert else p
+				var py := p if vert else off
+				if not _in_block(px, py, 60.0) and not _crossing(px, py):
+					var w := _rand()
+					if w < 0.55:
+						_add("wurzelkante", px, py, turn, _range(0.8, 1.15))
+					elif w < 0.72:
+						_add("riesenpilz_b", px, py, _range(0.0, 360.0), _range(0.5, 0.8))
+					elif w < 0.9:
+						_add("farn_gross", px, py, _range(0.0, 360.0), _range(0.7, 1.0))
+				p += _range(120.0, 230.0)
+	for k in int((a1 - a0) / 260.0):                # stones in the brook, deep under the edge
+		var p := _range(a0 + 40.0, a1 - 40.0)
+		var o := _range(-70.0, 70.0)
+		_add("bachfels", line + o if vert else p, p if vert else line + o, _range(0.0, 360.0), _range(0.7, 1.4), DEEP + 236.0)
+	for g in gaps:
+		var c: float = (g[0] + g[1]) * 0.5
+		_add(st["bridge"], line if vert else c, c if vert else line, 90.0 if vert else 0.0)
+
+## Where two arms of the ravine meet there is no edge.
+func _crossing(x: float, y: float) -> bool:
+	var n := 0
+	for e in ravines:
+		if x > e[0] - GORGE * 0.85 and x < e[2] + GORGE * 0.85 and y > e[1] - GORGE * 0.85 and y < e[3] + GORGE * 0.85:
+			n += 1
+	return n > 0
 
 # ---------------- the golden city: clefts instead of walls ----------------
 
@@ -1116,8 +1205,10 @@ func _wall_trees(vert: bool, line: float, a: float, b: float, rim: bool, low: bo
 	while p < b - 30.0:
 		var off := side * _range(22.0, 62.0) + ((-30.0 if line < SIZE * 0.5 else 30.0) if rim else 0.0)
 		var s := _range(0.78, 1.04)
-		_tree(line + off if vert else p, p if vert else line + off, s, false)
-		if _rand() < 0.5:
+		var wet := in_ravine(line + off if vert else p, p if vert else line + off, GORGE - 20.0)      # the ravine runs out through the rim
+		if not wet:
+			_tree(line + off if vert else p, p if vert else line + off, s, false)
+		if not wet and _rand() < 0.5:
 			var fo := -side * _range(60.0, 95.0)
 			var fx := line + fo if vert else p + _range(-30.0, 30.0)
 			var fy := p + _range(-30.0, 30.0) if vert else line + fo
@@ -1133,6 +1224,8 @@ func _wall_trees(vert: bool, line: float, a: float, b: float, rim: bool, low: bo
 		var k := (b - a) / (n * float(sz[0]))
 		for i in n:
 			var q := a + (i + 0.5) * (b - a) / n
+			if in_ravine(line if vert else q, q if vert else line, GORGE):
+				continue
 			if vert:
 				_add(nm, line, q, 90.0, k, 0.0, 0.65, 0.96)
 			else:
@@ -1238,6 +1331,8 @@ func _places(bz: int, sz: int) -> void:
 		_landmark()
 	elif st["wall"] == "waves":
 		MapGlass.landmark(self)
+	elif st["wall"] == "trees":
+		MapForest.landmarks(self, pool)
 	if pz >= 0:
 		var s := _site(pz, 140.0, 460.0, 220.0)
 		if not s.is_empty():
@@ -1592,12 +1687,23 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 			sh["pos"] = _shift_m(sh["pos"])
 			q["shut"] = sh
 		parts.append(q)
+	var rel := MapRelief.build(self)
+	var hh: PackedFloat32Array = rel.get("h", PackedFloat32Array())
 	var own: Dictionary = st.get("roles", {})       # what thins out round her on a generated map (houses of the golden city)
 	for e in place:
 		var nm: String = e[0]
 		var role: String = own.get(nm, roles.get(nm, "krone" if nm.contains("_krone") else ("flachdekor" if float(_size(nm)[2]) < 3.0 else "")))
 		var mp := to_m(e[1], e[2])
-		parts.append({"p": nm, "pos": [mp[0], mp[1], -float(e[3]) / U.UNITS_PER_M], "rot": e[4], "scale": [e[5], e[6], e[7]], "role": role})
+		var up := -float(e[3])
+		if up < -DEEP * 0.5:
+			up += DEEP
+		elif not hh.is_empty():
+			up += MapRelief.at(hh, e[1], e[2])
+		var q := {"p": nm, "pos": [mp[0], mp[1], up / U.UNITS_PER_M], "rot": e[4], "scale": [e[5], e[6], e[7]], "role": role}
+		if not hh.is_empty() and role in ["flachdekor", "boden"]:       # what lies flat leans with the ground
+			var sl := MapRelief.slope(hh, e[1], e[2])
+			q["lean"] = [sl.x, sl.y]
+		parts.append(q)
 	d["parts"] = parts
 	var ls: Array = []
 	for l in bd["lights"]:
@@ -1607,7 +1713,12 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 			ls.append(q)
 	for l in lights:
 		var mp := to_m(l[1], l[2])
-		ls.append({"kind": LIGHT_KINDS[clampi(l[0], 0, LIGHT_KINDS.size() - 1)], "pos": [mp[0], mp[1], float(l[3]) / U.UNITS_PER_M]})
+		var lh := float(l[3])
+		if lh < -DEEP * 0.5:
+			lh += DEEP
+		elif not hh.is_empty():
+			lh += MapRelief.at(hh, l[1], l[2])
+		ls.append({"kind": LIGHT_KINDS[clampi(l[0], 0, LIGHT_KINDS.size() - 1)], "pos": [mp[0], mp[1], lh / U.UNITS_PER_M]})
 	d["lights"] = ls
 	var cl: Array = []
 	for c in bd.get("closures", []):
@@ -1665,6 +1776,9 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		d["gen"]["rim_ch"] = int(st["rim_ch"])
 		d["gen"]["rim_all"] = false
 	d["gen"]["vistas"] = vistas
+	d["gen"]["ravines"] = ravines
+	if not rel.is_empty():
+		d["map"]["relief"] = rel
 	d["gen"]["wonders"] = wonders
 	if not voids.is_empty():
 		d["gen"]["voids"] = voids

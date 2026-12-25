@@ -29,6 +29,7 @@ var gate_w: Array[float] = []  # width of the opening (world units)
 var front := Rect2()           # the piece on the north side of the hall that reaches the rim (boss_schaustueck: the
                                # outer gate of the forest, the descent of the temple, the keep of the castle)
 var data := {}
+var relief := PackedFloat32Array() # height of the ground on a generated map (MapRelief), for the eye alone; empty: flat
 var _cols := 0
 var _rows := 0
 var _cells: Array = []         # per cell: PackedInt32Array of obstacle numbers (circles first, boxes from 10000)
@@ -108,6 +109,7 @@ func _from_plan(P: Dictionary) -> void:
 	gate_side.assign(P["gate_side"])
 	gate_w.assign(P["gate_w"])
 	plan_circles = circles.size()
+	relief = (P.get("relief", {}) as Dictionary).get("h", PackedFloat32Array())
 	_index()
 
 static func _rect(r: Array) -> Rect2:
@@ -216,7 +218,9 @@ func is_dry(x: float, y: float) -> bool:
 	return wet[cy * WET_COLS + cx] == 0
 
 func floor_h(x: float, y: float) -> float:
-	return hall_h if hall.has_point(Vector2(x, y)) else 0.0
+	if hall.has_point(Vector2(x, y)):
+		return hall_h
+	return 0.0 if relief.is_empty() else MapRelief.at(relief, x, y)
 
 ## Height of what a thing lies on (world units): the water's surface where water stands, else the floor.
 func surface_h(x: float, y: float) -> float:

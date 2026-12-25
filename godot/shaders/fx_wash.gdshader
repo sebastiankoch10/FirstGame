@@ -2,6 +2,8 @@
 // a big blast) and a thin veil behind it that fades. Never a clean circle: the own effects draw no ring lines.
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+
+#include "res://shaders/relief.gdshaderinc"
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 instance uniform vec4 tint = vec4(1.0);
 instance uniform vec4 wave = vec4(0.5, 0.3, 1.0, 0.2);        // front radius 0..1, width of the front, its strength, veil behind it
@@ -10,6 +12,9 @@ instance uniform vec4 wave = vec4(0.5, 0.3, 1.0, 0.2);        // front radius 0.
 varying vec3 v_world;
 
 void vertex() {
+	float drape = relief_drape(MODEL_MATRIX, VERTEX);
+	VERTEX.y += drape / max(length(MODEL_MATRIX[1].xyz), 0.001);
+	POSITION = relief_nearer(PROJECTION_MATRIX, MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 

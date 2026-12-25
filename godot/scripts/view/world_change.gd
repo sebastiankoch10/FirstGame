@@ -26,6 +26,17 @@ const KEYS := {
 		{"at": 1.0, "ambient": [Color(0.30, 0.40, 0.95), 0.72], "sky": Color(0.008, 0.012, 0.04), "fog": [Color(0.05, 0.08, 0.28), 0.0026],
 			"exposure": 1.0, "sun": [Color(0.46, 0.60, 1.0), 0.72, Vector3(-48.0, -58.0, 0.0)], "sat": 1.06, "glow": 1.0, "lamps": 1.7, "blow": 0.2},
 	],
+	# the forest: the moon sets and the hour of the ghosts comes, when moss, mushrooms and the brook glow most; towards
+	# the end a pale gold morning stands over the trees
+	"forest": [
+		{"at": 0.0, "glow": 0.0, "lamps": 1.0, "blow": 0.0},
+		{"at": 0.45, "ambient": [Color(0.30, 0.52, 0.72), 0.92], "sky": Color(0.006, 0.02, 0.035), "fog": [Color(0.03, 0.13, 0.17), 0.0036],
+			"sun": [Color(0.56, 0.78, 1.0), 0.95, Vector3(-34.0, -58.0, 0.0)], "glow": 0.6, "lamps": 1.25, "blow": 0.3},
+		{"at": 0.70, "ambient": [Color(0.30, 0.50, 0.66), 0.95], "sky": Color(0.006, 0.026, 0.035), "fog": [Color(0.03, 0.16, 0.17), 0.0042],
+			"sun": [Color(0.50, 0.86, 0.92), 0.8, Vector3(-24.0, -72.0, 0.0)], "glow": 1.0, "lamps": 1.5, "blow": 0.5},
+		{"at": 1.0, "ambient": [Color(0.58, 0.60, 0.66), 0.95], "sky": Color(0.07, 0.07, 0.075), "fog": [Color(0.24, 0.20, 0.17), 0.0045],
+			"exposure": 1.02, "sun": [Color(1.0, 0.80, 0.56), 1.45, Vector3(-27.0, 62.0, 0.0)], "sat": 1.0, "glow": 0.55, "lamps": 1.0, "blow": 0.2},
+	],
 	# the desert of glass: the thunderstorm comes nearer and breaks loose, the ember under the glass wakes
 	"storm": [
 		{"at": 0.0, "glow": 0.0, "lamps": 1.0, "blow": 0.0},
@@ -38,10 +49,12 @@ const KEYS := {
 const GLOW_GAIN := {
 	"goldstadt": {"_tief": 3.0, "fenster": 2.4, "zeichen": 1.6, "": 1.3},
 	"glaswueste": {"": 1.7},
+	"wald": {"pilzsaum": 2.0, "": 1.3},
 }
 ## Lights that rise out of the depth of a world once it glows: [from which glow on, how many at full glow, colour of
 ## the core, of the halo, size in metres]
-const RISERS := {"goldstadt": [0.35, 34, Color(3.0, 2.1, 1.0), Color(2.4, 1.05, 0.3), 1.1]}
+const RISERS := {"goldstadt": [0.35, 34, Color(3.0, 2.1, 1.0), Color(2.4, 1.05, 0.3), 1.1],
+	"wald": [0.1, 26, Color(1.2, 2.6, 1.7), Color(0.25, 1.5, 0.8), 0.7]}
 const RISE_FROM := -15.0          # metres: where a light starts, far under the ground
 const RISE_TO := 9.0              # and where it is gone, above the picture
 const RISE_SPEED := [0.9, 1.5]    # metres a second
@@ -199,7 +212,11 @@ func glow_gain(folder: String) -> float:
 
 ## Where a light may start: a point over an opening of the map near the picture (units), or (-1, -1).
 func rise_point() -> Vector2:
-	var voids: Array = (sim.map.data.get("gen", {}) as Dictionary).get("voids", [])
+	var G: Dictionary = sim.map.data.get("gen", {})
+	var voids: Array = G.get("voids", [])
+	if voids.is_empty():               # the ravine of the forest
+		for e in G.get("ravines", []):
+			voids = voids + [[float(e[0]) - 130.0, float(e[1]) - 130.0, float(e[2]) + 130.0, float(e[3]) + 130.0]]
 	if voids.is_empty():
 		return Vector2(-1, -1)
 	var view := U.view_rect(sim.hero.x, sim.hero.y).grow(260.0)

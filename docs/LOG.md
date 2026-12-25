@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Weltregel WR5: der Wald neu, mit Höhe und Schlucht
+Baustein Höhe fürs Auge (Höhenfeld unter Figuren, Teilen und Effekten; der Kampf rechnet flach). Wald: Hügel, Schlucht mit leuchtendem Bach, Stammbrücken, hohle Stämme, Kronendach, drei Wahrzeichen, Wandel bis zum Morgen. Alle Pflanzen, Rinde, Stein und Boden neu gemalt statt grober Pixel, helleres Mondlicht. Eigene Ideen: Lichtkarpfen, begehbare hohle Stämme, Lichter aus der Schlucht.
+Tests: Godot-Logik 2121 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
+Dateien: `map_relief.gd`, `map_forest.gd`, `map_gen.gd`, `world_map.gd` (`godot/scripts/sim/`), `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), Shader, `import_assets.py`, `build_kit.py`, `FirstGame_ArtPack/world3d/level1/`, `relief_tests.gd`
+
 ### 25.12.2026 · Claude · Krokodilbrecher fertig und im Spiel
 Zweite Wüstenfigur in allen Richtungen und Bewegungen gemalt, Film per Klick bestätigt; Wächter der goldenen Stadt, Zahlen unverändert. Werkzeug um Schnitt- und Beinschalter erweitert ([[Bild-KI]]). Schwächen: [[Bugs & Ideen]].
 Tests: `run.py import` PASS, Godot-Logik nach dem Zusammenführen mit WR6 2053 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe, Kontrast, Ausholen und Schlag, Lauf im Spiel PASS, Freistellen schräg von vorn FAIL (Loch zwischen Bein und Schwanz, Zeichen am Knie), behoben und von Claude am Bild nachgeprüft, schräg von vorn im Spiel NOT RUN; Lasttest NOT RUN.
@@ -148,6 +153,3 @@ Nutzer: Krieger B, Späher B, Wache A. Abgelegt in `FirstGame_ArtPack/skelette_2
 
 ### 23.12.2026 · Claude · Neuer Figurenstandard
 Der Nutzer nimmt die Tafel der Bild-KI als Standard. Abgelegt in `FirstGame_ArtPack/figuren_standard_2026-12/`, Werkzeuge in `tests/tools/bildki/`, neue Notiz `docs/Systeme/Bild-KI.md`; Regel in `Visuelles Leitbild & Animation` 4.7, `AGENTS.md`, Roadmap. Neue Skelette als Vorschläge gemalt (`C:\BildKI\bilder\skelette1`), Wahl offen; Freistellen repariert.
-
-### 23.12.2026 · Claude · Lokale Bild-KI eingerichtet
-Auf Wunsch des Nutzers ComfyUI mit FLUX.2 klein 4B in `C:\BildKI` (außerhalb des Repos); drei Testfiguren mit den Skeletten als Vorlage, Urteil offen. Nichts im Spiel geändert.

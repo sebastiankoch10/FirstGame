@@ -117,6 +117,17 @@ Seit 20.12.2026 (K81) entsteht das Spiel in Godot 4.8 im Ordner `godot/`. **Die 
 - **Aufnahmehilfen** (`main.gd`): `rx=…`, `rage=1` (Vernichtungsangriff sofort), `finds=1` (Fundstücke um die Heldin). `tests/bench.gd` `node=<id>` lernt einen einzelnen Talentknoten.
 - **Messung der Talentknoten** (Waffe allein, ein Saatwert): Streuung etwa ±12 %; die Schlüsselknoten verhalten sich wie beschrieben (`x_devotion` Waffe −47 %, `x_fury` +8 % bei 97 statt voller Leben); Werte unverändert.
 
+## Höhe und Tiefe der Welten (Weltregel WR1 bis WR3 und WR5, 25.12.2026, nicht abgenommen)
+
+Nur fürs Bild, der Kampf rechnet flach. Soll: [[Visuelles Leitbild & Animation]] 4.3a.
+
+- **Höhenfeld** (`godot/scripts/sim/map_relief.gd`, `MapRelief`): zwei Raster über der erzeugten Karte (257 × 257 Punkte, 36 Einheiten). `h` ist der Boden, auf dem alles steht (`WorldMap.floor_h`), `bed` der gezeichnete Boden, der in einer Schlucht abfällt, während die Brücke ihre Höhe behält. Welt bekommt Höhe durch den Eintrag `relief` in `MapGen.STYLE` (`hills` Hügel, `steps` Terrassen). Bossplatz und Durchgänge sind eben.
+- **Bild:** `StageBuilder.relief` schreibt beide Raster als Bilder; `ground.gdshader` hebt den Boden an und legt an steilen Stellen Fels (`cliff.png`); was flach liegt, folgt dem Boden (`relief.gdshaderinc` in Warnflächen, Lichtfronten, Spuren, Schatten; `flat_part.gdshader` für Bodenbilder). Teile und Lichter hebt `MapGen._stage` mit an; ein Teil mit `z` ab `DEEP` liegt fest in der Tiefe.
+- **Tiefe** (`godot/scripts/view/depth_view.gd`, `DepthView`): Wasser unter der ganzen Karte, sichtbar nur, wo der Boden offen ist (`deep_water.gdshader`), und Tiere darin (`deep_swimmer.gdshader`), Werte je Welt in `WORLDS`.
+- **Wald** (`godot/scripts/sim/map_forest.gd`, `MapGen._plan_ravine`): Hügel; eine Schlucht mit leuchtendem Bach quer durch die Karte, nie am Bossfeld; Stämme als Brücken; hohle Stämme über den Wegen; Äste des Kronendachs. Wahrzeichen mit Ausblick: Urbaum mit Laternen, gestürzter Wächter, Pilzring. Wandel: Mondnacht, Geisterstunde (Moos, Pilze und Bach glühen), goldener Morgen. Antwort: Pilzlichter wachsen, wenn sie näher kommt; Kronen wackeln. Eigene Ideen: Lichtkarpfen im Bach, begehbare hohle Stämme, Glühlichter aus der Schlucht.
+- **Quellen des Waldes:** `FirstGame_ArtPack/world3d/level1/quellen/build_tiefe_wald.py` (9 Teile; `"karte": true` in der `.json` nimmt ein Teil auch ohne Platz im Grundriss in den Import) und `materialien_wald_gemalt.py` (Laub, Farn, Blüten, Rinde, Stein, Boden ohne grobe Pixel, ersetzt die alten Bilder unter gleichem Namen).
+- **Tests:** Suite `relief`.
+
 ## Wandel und Antwort der Welten (Weltregel WR6, 25.12.2026, nicht abgenommen)
 
 Nur fürs Bild: keine Regel und keine Zahl des Kampfs liest davon etwas. Soll: [[Visuelles Leitbild & Animation]] 4.3a, Punkte 4 und 5.

@@ -30,19 +30,21 @@ func test_keys() -> void:
 		var last := WorldChange.at(list, 1.0)
 		var rising := true
 		var before := -1.0
+		var full := false              # once it is full only a morning may dim it (the forest)
 		for i in 21:
 			var g := float(WorldChange.at(list, i / 20.0)["glow"])
-			if g < before - 0.0001:
+			full = full or g > 0.995
+			if g < before - 0.0001 and not full:
 				rising = false
 			before = g
 		var ordered := true
 		for i in list.size() - 1:
 			if float(list[i + 1]["at"]) <= float(list[i]["at"]):
 				ordered = false
-		T.check("change %s: the first minute shows the light the world was built with, its glow only grows and is full at the end" % light,
-			same and rising and ordered and absf(float(last["glow"]) - 1.0) < 0.001 and float(list[0]["at"]) == 0.0 and float(list[list.size() - 1]["at"]) == 1.0,
+		T.check("change %s: the first minute shows the light the world was built with, its glow grows until it is full" % light,
+			same and rising and ordered and full and float(list[0]["at"]) == 0.0 and float(list[list.size() - 1]["at"]) == 1.0,
 			"%s %s %s %s" % [same, rising, ordered, last["glow"]])
-	var none := WorldChange.resolve("forest", base)
+	var none := WorldChange.resolve("no such light", base)
 	T.check("change: a world without keys keeps its light for the whole run", none.size() == 1 and str(WorldChange.at(none, 0.7)["sun"]) == str(base["sun"]))
 	var dusk := WorldChange.resolve("dusk", base)
 	var mid := WorldChange.at(dusk, 0.5)

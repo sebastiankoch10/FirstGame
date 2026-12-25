@@ -502,11 +502,11 @@ Maßstab und Regeln: [[Visuelles Leitbild & Animation]] 4.7, Werkzeug: [[Bild-KI
 
 | Nr. | Schritt | Stand |
 |---|---|---|
-| WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | offen |
-| WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | offen (den Ausschnitt gibt es in den Wüstenleveln) |
-| WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | offen |
+| WR1 | Höhe fürs Auge: Treppen, Terrassen, Dünen und Hügel im Bild, der Kampf rechnet weiter flach (Karte, Bühne, Figuren und Effekte folgen der Bodenhöhe) | Baustein gebaut 25.12. (`map_relief.gd`, `relief.gdshaderinc`), im Einsatz im Wald |
+| WR2 | Dächer, Höhlen, Bögen und Kronen über dem Weg mit freiem Ausschnitt um die Heldin, als Baustein für alle Welten | im Wald gebaut 25.12. (hohle Stämme über dem Weg, Kronendach; Rolle `ueberhang`), übrige Welten offen |
+| WR3 | Eigene Kartenformen je Welt statt immer 3 × 3 Felder ([[Karten & Etagen]]) | Wald gebaut 25.12. (eine Schlucht teilt die Karte), übrige Welten offen |
 | WR4 | Kamera fährt bei Ausblicken und Bossauftritten kurz zurück | gebaut 24.12. (`camera_rig.gd`, `vista.gd`; Ausblick bisher am Wahrzeichen der beiden Wüstenlevel), Film im Chat, Abnahme offen |
-| WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat, je ein eigener Auftrag | offen |
+| WR5 | Die vier älteren Welten nachziehen: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat | Wald gebaut 25.12., Abnahme offen; die anderen drei offen |
 | WR6 | Goldene Stadt und Wüste aus Glas gegen W1 bis W8: Wandel über die 30 Minuten, Antwort auf den Kampf, je drei Wahrzeichen | gebaut 25.12. (`world_change.gd`, `world_answer.gd`), Abnahme offen; W8 (Lasttest) NOT RUN |
 | WR7 | Eigene Musik für die beiden Wüstenlevel aus dem lokalen Musikmodell ([[Audio]]) | Wüste aus Glas eingebaut 24.12. (vom Nutzer per Klick gewählt); goldene Stadt offen |
 

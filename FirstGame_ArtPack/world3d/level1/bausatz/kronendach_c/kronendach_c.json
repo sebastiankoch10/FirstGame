@@ -1,0 +1,29 @@
+{
+  "name": "kronendach_c",
+  "masse_m": [
+    11.1405,
+    8.0341,
+    3.2614
+  ],
+  "tiefster_punkt_m": -1.9209,
+  "dreiecke": 296,
+  "texturen": [
+    "materialien/ahorn_blatt/ahorn_blatt_farbe.png",
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "ahorn_blatt",
+    "rinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Ast des Kronendachs, 10 m, hängt 8 bis 10 m über dem Boden; Rolle ueberhang.",
+  "karte": true
+}

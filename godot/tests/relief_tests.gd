@@ -1,0 +1,57 @@
+extends RefCounted
+## Tests of the height of the ground on generated maps (Weltregel WR1, MapRelief): the fight stays flat, what one sees
+## stands on the height; the boss place and the openings are level; a ravine falls away under its bridge.
+## Called from run_tests.gd.
+
+var T                              # the runner (run_tests.gd)
+
+func run_all(runner) -> void:
+	T = runner
+	test_forest()
+	test_flat_worlds()
+	U.size = 4096.0
+
+func _gen(world: String, seed_value: int = 3) -> Sim:
+	var s: Sim = T.quiet(seed_value, Campaign.first_in(world))
+	s.use_gen()
+	return s
+
+func test_forest() -> void:
+	for sd in [1, 2, 3, 4]:
+		var s := _gen("wald", sd)
+		var m := s.map
+		var bed: PackedFloat32Array = m.data["map"]["relief"]["bed"]
+		var lo := 1e9
+		var hi := -1e9
+		for i in 400:
+			var x := 300.0 + (i % 20) * 330.0
+			var y := 300.0 + (i / 20) * 330.0
+			var h := m.floor_h(x, y)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+		T.check("relief forest %d: hills of more than two metres, never higher than a tree trunk" % sd, hi - lo > 96.0 and hi - lo < 400.0, "%.0f" % (hi - lo))
+		var c := m.hall.get_center()
+		var level := true
+		for q in [Vector2(-200, 0), Vector2(200, 0), Vector2(0, 200)]:
+			level = level and is_equal_approx(m.floor_h(c.x + q.x, c.y + q.y), m.hall_h)
+		T.check("relief forest %d: the boss place is level" % sd, level)
+		var doors_flat := true
+		for d in m.data["gen"]["doors"]:
+			doors_flat = doors_flat and absf(m.floor_h(d[0], d[1])) < 1.0
+		T.check("relief forest %d: the openings are level" % sd, doors_flat)
+		var under := 0
+		var bridges := 0
+		for d in m.data["gen"]["doors"]:
+			for e in m.data["gen"]["ravines"]:
+				if d[0] >= e[0] - 1.0 and d[0] <= e[2] + 1.0 and d[1] >= e[1] - 1.0 and d[1] <= e[3] + 1.0:
+					bridges += 1
+					under += 1 if MapRelief.at(bed, d[0], d[1]) < -200.0 else 0
+		T.check("relief forest %d: the ravine falls away under each of its bridges, one walks level over them" % sd, bridges > 0 and under == bridges, "%d of %d" % [under, bridges])
+		var clean := true
+		for e in m.data["gen"]["ravines"]:
+			clean = clean and not m.hall.intersects(Rect2(e[0], e[1], maxf(1.0, e[2] - e[0]), maxf(1.0, e[3] - e[1])).grow(MapGen.GORGE))
+		T.check("relief forest %d: the ravine keeps clear of the boss place" % sd, clean)
+
+func test_flat_worlds() -> void:
+	var s := _gen("goldstadt")
+	T.check("relief: a world without heights stays flat outside its hall", s.map.relief.is_empty() and is_equal_approx(s.map.floor_h(s.map.start.x, s.map.start.y), 0.0))

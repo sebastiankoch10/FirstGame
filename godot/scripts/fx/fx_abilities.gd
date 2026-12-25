@@ -115,6 +115,8 @@ func setup(kit: Fx) -> void:
 	aura_mat.set_shader_parameter("noise_tex", fx.tex["noise"])
 	var aura_plane := PlaneMesh.new()
 	aura_plane.size = Vector2(2, 2)
+	aura_plane.subdivide_width = 12
+	aura_plane.subdivide_depth = 12
 	aura_plane.material = aura_mat
 	aura.mesh = aura_plane
 	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1480,6 +1482,8 @@ func _set_new(lk: String, S: Dictionary) -> Dictionary:
 			mat.set_shader_parameter("noise_tex", fx.tex["noise"])
 			var plane := PlaneMesh.new()
 			plane.size = Vector2(2, 2)
+			plane.subdivide_width = 12
+			plane.subdivide_depth = 12
 			plane.material = mat
 			var n := MeshInstance3D.new()
 			n.mesh = plane

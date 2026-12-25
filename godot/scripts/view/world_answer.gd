@@ -21,6 +21,7 @@ const PUSH_LIFE := 1.3            # seconds a push of strength 1 runs (world_ans
 const WORLDS := {
 	"goldstadt": {"prints": [Color(0.15, 0.09, 0.05, 0.68), Color(0.96, 0.82, 0.58), 18.0], "dust": Color(0.90, 0.74, 0.50),
 		"near": {"licht_pflanze": [5.0, 1.6]}},
+	"wald": {"dust": Color(0.52, 0.50, 0.30), "near": {"licht_pflanze": [6.0, 2.2]}},
 	"glaswueste": {"steps": 1.0, "shards": Color(0.55, 0.9, 1.0)},
 }
 ## events of the game that strike the ground -> strength of their push (1: a landing elite); with a radius it scales

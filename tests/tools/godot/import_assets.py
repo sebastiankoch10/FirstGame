@@ -614,6 +614,9 @@ def import_world(key="schrein", name="stage"):
         for d in sorted((src / "bausatz").iterdir()):
             if (d / f"{d.name}.obj").is_file():
                 take(d.name)
+    for d in sorted((src / "bausatz").iterdir()):      # pieces made for the generated maps alone
+        if (d / f"{d.name}.json").is_file() and json.loads((d / f"{d.name}.json").read_text(encoding="utf-8")).get("karte"):
+            take(d.name)
     kit = {}
     for part, desc in used.items():
         size = [round(v * 48.0, 1) for v in desc["masse_m"]]
@@ -660,10 +663,16 @@ def import_world(key="schrein", name="stage"):
     if ab and ab.get("wasser_rechteck_m"):
         data["deep"] = list(ab["wasser_rechteck_m"]) + [ab["wasser_z_m"]]   # water at the foot of the descent, below the floor
     ground = _ground(key, src, out)
+    cliff = BK.KITS.get(key, {}).get("cliff")          # rock where the ground of a generated map falls steeply
+    if cliff:
+        Image.open(src / cliff).convert("RGB").save(out / "ground" / "cliff.png", optimize=True)
+        deep = src / cliff.replace("_farbe", "_relief")
+        if deep.is_file():
+            shutil.copyfile(deep, out / "ground" / "cliff_relief.png")
     if ground:
         data["ground"] = ground
     (out / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
-    for png in list(tex_out.glob("*.png")) + list((out / "ground").glob("g?*.png")):
+    for png in list(tex_out.glob("*.png")) + list((out / "ground").glob("g?*.png")) + list((out / "ground").glob("cliff*.png")):
         _vram_import(png, CUT_TEX if alpha.get(png.name) == "cut" else WORLD_TEX)
     print(f"world: {key}: {len(parts)} placements of {len(used)} parts, {len(lights)} lights, {len(blocks)} blocks, "
           f"{len(closures)} closures, {len(sites)} site pieces, {len(kit)} kit pieces, ground {'yes' if ground else 'no'}, water {'map' if isinstance(data.get('wet'), dict) else data.get('wet', 'none')}")

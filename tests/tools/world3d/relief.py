@@ -1,6 +1,6 @@
 """Relief and gloss of the materials of all worlds (25.12.2026, user: "alles verbessern").
 
-  python tests/tools/world3d/relief.py [WORLD ...] [--only NAME ...]
+  python tests/tools/world3d/relief.py [WORLD ...] [--only NAME ...] [--all]
 
 Writes <material>_relief.png beside every <material>_farbe.png of the kits: red and green the direction of the surface
 (normal map, green upwards), blue how rough it is (0 mirror, 1 dull), alpha how high it lies (the grounds blend by it). import_assets.py takes them into the game,
@@ -9,7 +9,7 @@ StageBuilder and the ground shaders read them. Where the height comes from:
   2. the height the material scripts of the castle and the two deserts compute for their baked light: their functions
      run again here and hand it over (their pictures are not written; one that no longer matches is reported);
   3. else the painted picture itself: what is darker than its surroundings lies deeper (Versunkener Tempel, cloth, wood).
-Pictures that are data or light (DATA) get none.
+Pictures that are data or light (DATA) get none. A relief newer than its picture stays, unless --all.
 """
 from __future__ import annotations
 
@@ -118,8 +118,20 @@ def computed(world, wanted):
     return found
 
 
-def world_reliefs(world, only):
+def stale(folder):
+    """Is the relief of a material missing or older than its picture or its height?"""
+    out = folder / f"{folder.name}_relief.png"
+    src = [p for p in (folder / f"{folder.name}_farbe.png", folder / f"{folder.name}_hoehe.png") if p.is_file()]
+    return bool(src) and (not out.is_file() or out.stat().st_mtime < max(p.stat().st_mtime for p in src))
+
+
+def world_reliefs(world, only, every):
     home = AP.WORLD3D_DIRS[world] / "materialien"
+    if not every:
+        due = [p.name for p in home.iterdir() if p.is_dir() and p.name not in DATA and stale(p) and (not only or p.name in only)]
+        if not due:
+            return f"{world}: nothing new"
+        only = due
     heights = computed(world, only) if (home.parent / "quellen" / SCRIPTS.get(world, "-")).is_file() else {}
     counts = {"height": 0, "script": 0, "picture": 0}
     for folder in sorted(p for p in home.iterdir() if p.is_dir()):
@@ -144,11 +156,11 @@ def world_reliefs(world, only):
 
 
 def main():
-    args = sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--all"]
     only = args[args.index("--only") + 1:] if "--only" in args else []
     worlds = [a for a in (args[:args.index("--only")] if "--only" in args else args)] or list(AP.WORLD3D_DIRS)
     with ProcessPoolExecutor(max_workers=min(4, len(worlds))) as pool:
-        for line in pool.map(world_reliefs, worlds, [only] * len(worlds)):
+        for line in pool.map(world_reliefs, worlds, [only] * len(worlds), ["--all" in sys.argv] * len(worlds)):
             print(line)
     return 0
 
