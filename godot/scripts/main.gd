@@ -63,7 +63,7 @@ var opt := {}
 var sim: Sim
 var world := WorldView.new()
 var rig := CameraRig.new()
-var vista := Vista.new()          # when the camera stands back: vistas of the map, the entrance of a boss
+var vista := Vista.new()          # where the camera looks and when it stands back: vistas of the map
 var fx := Fx.new()
 var audio := Sfx.new()
 var hud := Hud.new()
@@ -630,13 +630,12 @@ func _physics_process(_dt: float) -> void:
 			hud.handle(e)
 			overlay.handle(e)
 			world.handle(e)
-			vista.handle(e)
 
 func _process(dt: float) -> void:
 	world.update(dt)
 	var hero := sim.hero
 	rig.pull_want = vista.step(sim, 0.0 if sim.paused() or screens.paused else dt)
-	rig.follow(world.boss_view.focus(U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y)), dt) + Vector3(vista.lean.x, 0.0, vista.lean.y) / U.UNITS_PER_M, dt)
+	rig.follow(vista.target(sim), dt)
 	U.view_k = rig.wide() + vista.lean.length() / U.VIEW_BOTTOM   # what the game keeps out of the picture stays out of the wider one
 	world.clear_round_hero(rig.cam)
 	world.atmos.frame(0.0 if sim.paused() or screens.paused else dt, rig)   # the air stands with the game

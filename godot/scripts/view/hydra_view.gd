@@ -30,9 +30,6 @@ const HEM := Vector2(186.0, 22.0) # half axes of its hem in the water
 const BREATH := 0.03
 ## The light in their eyes: the colour of the element, full enough to be told apart on the white of the painted eye.
 const EYES := {1: Color(0.08, 0.58, 1.0), 2: Color(1.0, 0.66, 0.04), 6: Color(0.68, 0.12, 1.0)}
-## The camera looks this far south of the boss point while it lives; when she is far south it follows her a little.
-const CAM_DY := 62.0
-const CAM_DY_FAR := 140.0
 const WATER_COL := Color(0.173, 0.345, 0.408)
 const FOAM := Color(0.73, 0.855, 0.886)
 const SPRAY := Color(0.667, 0.816, 0.847)
@@ -61,8 +58,6 @@ var pool_mat := ShaderMaterial.new()
 var flood_mat := ShaderMaterial.new()
 var wall_mat := ShaderMaterial.new()
 var look := {}
-var cam_k := 0.0
-var cam_at := Vector2.ZERO
 var _seen := false
 var _wall_seen := false
 var strokes: Array = []          # MeshInstance3D: breaths, aims and bolts, used anew every frame
@@ -215,15 +210,6 @@ func end() -> void:
 	for i in range(_stroke_n, strokes.size()):
 		strokes[i].visible = false
 
-## The camera eases to the point south of its pool while it lives, so body, necks and the half circle stay in one
-## picture; after its death it eases back to the heroine (hydra_focus).
-func focus(p: Vector3, dt: float) -> Vector3:
-	cam_k = clampf(cam_k + (dt if _seen else -dt) / 1.2, 0.0, 1.0)
-	if cam_k <= 0.0:
-		return p
-	var e := cam_k * cam_k * (3.0 - 2.0 * cam_k)
-	return p.lerp(U.to3(cam_at.x, cam_at.y, sim.map.hall_h), e)
-
 # ---------------------------------------------------------------- the figure
 
 func draw(b: Dictionary) -> void:
@@ -231,10 +217,6 @@ func draw(b: Dictionary) -> void:
 	var A: Dictionary = H["arena"]
 	var dying: bool = b["dying"]
 	_seen = true
-	if cam_k <= 0.0 and not sim.bosses.test.is_empty():
-		cam_k = 1.0                                # the test mode looks at the pool at once
-	if not dying:
-		cam_at = Vector2(H["bx"], float(H["by"]) + lerpf(CAM_DY, CAM_DY_FAR, smoothstep(230.0, 360.0, sim.hero.y - float(H["by"]))))
 	var fl := sim.map.hall_h
 	var hi := sim.horde.index_of(b["hid"])
 	var flash := sim.horde.flash[hi] * sim.horde.flash[hi] * 0.1 if hi >= 0 else 0.0     # as for every boss: struck all the time it would stay white

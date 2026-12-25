@@ -253,7 +253,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 - **Höhe fürs Auge:** Treppen, Terrassen, Dünen, Hügel. Der Kampf rechnet weiter flach ([[Leitbild]] G4, keine Trefferhöhen); nur das Bild bekommt Höhe. Ersetzt „begehbarer Boden überall eben“ (4.3). **Im Wald (Nutzer 25.12.2026: „nur so ein Höhenunterschied, wenn man ins nächste Quadrat von der Map geht, aber nicht die ganze Zeit. Das passt nicht gut mit der Grafik“):** keine Hügel; jedes Quadrat der Karte ist eben, höher oder tiefer geht es nur am Übergang ins nächste. Die Schlucht bleibt. Film per Klick abgenommen (Nutzer 25.12.2026, „Passt so“; gilt für das Gezeigte).
 - **Dächer und Höhlen:** Hallen, Höhlen, Bögen und Kronen über dem Weg; um die Heldin bleibt ein Ausschnitt frei (in Godot die Rolle `ueberhang` und `clear_round_her.gdshaderinc`). Ersetzt „kein Dach über begehbarer Fläche“ (4.3). **Keine Äste zwischen Kamera und Boden (Nutzer 25.12.2026 zum Wald: „Das muss weg, egal wie. Ich glaube, das würde immer nerven“):** Ein frei hängendes Blätterdach gibt es nicht, auch nicht mit Ausschnitt, und kein Baum ragt bis an die Kamera. Wurzelbögen über den Durchgängen und hohle Stämme über den Wegen bleiben (Nutzer, Klick 25.12.2026).
 - **Eigene Kartenformen:** Statt immer 3 × 3 Felder im Quadrat darf jede Welt ihre Form haben: Ring, Tal, Inselkette, Spirale ([[Karten & Etagen]]).
-- **Kamera mit Ausblick:** Die Kamera fährt bei großen Ausblicken und beim Auftritt eines Bosses kurz zurück; im Kampf bleibt sie wie bisher (Neigung 52°).
+- **Kamera mit Ausblick:** Die Kamera fährt bei großen Ausblicken kurz zurück; im Kampf bleibt sie wie bisher (Neigung 52°). Beim Auftritt eines Bosses und im Bosskampf bleibt sie auf der Heldin (Nutzer 25.12.2026; [[Kampf & Begegnungen]] 8).
 
 **Es bleibt:** Figuren, Gegner und Gefahren heben sich überall vom Boden ab, auch auf hellem oder gemustertem ([[Kampf & Begegnungen]] 8); die Welt verdeckt die Heldin nie ohne Ausschnitt; Zahlen und Regeln des Kampfs ändern sich nicht.
 
@@ -263,7 +263,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 **Techniken (Vorschlag von Claude, noch ungenutzt):** Wolkenschatten, die über den Boden ziehen; bewegte Schatten von Feuer und Laternen; Hitzeflimmern; ferne Kulissen, die sich beim Laufen gegeneinander verschieben; Übergänge zwischen Leveln als spielbare Szene (der Sturz in den Versunkenen Tempel).
 
-**Ist (24.12.2026):** Die Regel ist Soll. Im Spiel ist der Boden aller Welten eben, jede Karte hat 3 × 3 Felder; die Kamera fährt seit 24.12. an Ausblicken und beim Auftritt eines Bosses zurück (um bis zu ein Drittel, am Ausblick weniger und nur, solange kein Kampf ist); Überhänge mit Ausschnitt gibt es in den beiden Wüstenleveln. Geprüft wird eine Welt nach [[Qualitätsstandard]] 3 „Welt bzw. Level“.
+**Ist (24.12.2026):** Die Regel ist Soll. Im Spiel ist der Boden aller Welten eben, jede Karte hat 3 × 3 Felder; die Kamera fährt seit 24.12. an Ausblicken zurück (um rund ein Fünftel und nur, solange kein Kampf ist); Überhänge mit Ausschnitt gibt es in den beiden Wüstenleveln. Geprüft wird eine Welt nach [[Qualitätsstandard]] 3 „Welt bzw. Level“.
 
 ### 4.4 Neuer Standard im Probelevel „Tempel (Probe)“ (Nutzer 14.12.2026)
 

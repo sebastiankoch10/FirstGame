@@ -1,14 +1,12 @@
 class_name Vista
 extends RefCounted
 ## When the camera of the game stands back (world rule, user 24.12.2026: "Kamera mit Ausblick"): at a vista of the map
-## (a landmark, an edge over the depth; MapGen hands them as "vistas" [x, y, r]) while no fight is on round her, and for
-## a moment when a boss enters. In a fight the camera stays as it was. step() gives the pull the camera should have
-## (CameraRig.pull_want); lean is how far its target leans towards the vista (world units).
+## (a landmark, an edge over the depth; MapGen hands them as "vistas" [x, y, r]) while no fight is on round her. In a
+## fight and with a boss the camera stays on the heroine at its usual distance (user 25.12.2026: aimed at the boss it
+## hides what comes from the other side and where she could run). step() gives the pull the camera should have
+## (CameraRig.pull_want); lean is how far its target leans towards the vista (world units); target() is what it looks at.
 
 const VISTA_PULL := 0.62        # share of the full pull at a vista
-const BOSS_TIME := 2.8          # seconds the camera stands back when a main boss enters
-const MINI_TIME := 1.6          # a lesser boss: shorter and less
-const MINI_PULL := 0.55
 const CALM_R := 600.0           # enemies this near count as a fight
 const CALM_FEW := 3             # up to this many do not hold the camera
 const CALM_MANY := 10           # from this many it stays as in every fight
@@ -16,20 +14,13 @@ const LEAN := 70.0              # world units the target leans towards a vista a
 const COUNT_EVERY := 0.2
 
 var lean := Vector2.ZERO
-var _boss_t := 0.0
-var _boss_k := 0.0
 var _calm := 1.0
 var _count_t := 0.0
 
-func handle(e: Dictionary) -> void:
-	if e["t"] != "boss_spawn":
-		return
-	if e.get("main", false):
-		_boss_t = BOSS_TIME
-		_boss_k = 1.0
-	elif _boss_t <= 0.0:
-		_boss_t = MINI_TIME
-		_boss_k = MINI_PULL
+## What the camera looks at: always the heroine, never a boss; only a vista in a calm moment leans it a little.
+func target(sim: Sim) -> Vector3:
+	var h := sim.hero
+	return U.to3(h.x + lean.x, h.y + lean.y, sim.map.floor_h(h.x, h.y))
 
 ## The share of calm round her: 1 with a few enemies near, 0 in a fight or while a boss lives.
 static func calm(sim: Sim) -> float:
@@ -45,7 +36,6 @@ static func calm(sim: Sim) -> float:
 	return 1.0 - smoothstep(float(CALM_FEW), float(CALM_MANY), float(n))
 
 func step(sim: Sim, dt: float) -> float:
-	_boss_t = maxf(0.0, _boss_t - dt)
 	_count_t -= dt
 	if _count_t <= 0.0:
 		_count_t = COUNT_EVERY
@@ -61,4 +51,4 @@ func step(sim: Sim, dt: float) -> float:
 				best = w
 				to = (Vector2(v[0], v[1]) - h).limit_length(LEAN)
 	lean = lean.lerp(to * best * _calm, 1.0 - exp(-dt * 1.6))
-	return maxf(best * _calm * VISTA_PULL, _boss_k if _boss_t > 0.0 else 0.0)
+	return best * _calm * VISTA_PULL
