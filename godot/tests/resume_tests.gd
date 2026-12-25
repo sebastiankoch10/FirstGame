@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tests of the kept run (K81 package 6, Teil 4; run_resume of the GameMaker version, K74): a run written to its file
-## and read back goes on as it was (same map and gate, time, level, abilities with ranks and choices, fusion partners,
+## and read back goes on as it was (same map and gate, time, level, abilities with ranks and choices,
 ## elements, lives, the boss of the schedule that was fighting comes again, places with a found chest found again,
 ## goals, explored land, arenas, totals, the damage meter, the run on the account, the share of her life); an open
 ## level-up comes again at once; the file of a save game (read, another version, delete, gone with the slot); the line
@@ -19,6 +19,7 @@ func run_all(runner) -> void:
 	test_round_trip()
 	test_levelup()
 	test_element_choice()
+	test_old_fusion()
 	test_files()
 	test_title()
 	_clean()
@@ -165,6 +166,23 @@ func test_element_choice() -> void:
 	var b := _back(S)
 	var orbs := b.pickups.list.filter(func(p): return p["kind"] == "orb" and p.get("choice", false))
 	T.check("resume: an open element choice comes back as its orb", S.get("echoice", -1) == 0 and orbs.size() == 1, str(S.get("echoice", -1)))
+
+## A run kept while abilities still fused (until 25.12.2026): the second one goes back to a free place.
+func test_old_fusion() -> void:
+	var s := Sim.new(Campaign.DEFAULT, 3)
+	s.abilities.give(s, 101, 9)
+	s.abilities.give(s, 302, 2)
+	var S := RunSave.capture(s)
+	S["ab"]["active"] = [[101, 9, 40, 104, 3, 0.0, -1]]       # rows of that time: Feuerball carries Frostnova, fusion rank 3
+	S["rx"]["fused"] = [[104, 9, 5, 0, 0, 0.0, -1]]
+	var b := _back(S)
+	T.check("resume: the two of an old fusion lie on their own places again", b.abilities.active.map(func(f): return [f.id, f.rank]) == [[101, 9], [104, 9]]
+		and b.abilities.passive.map(func(f): return f.id) == [302], str(b.abilities.active.map(func(f): return [f.id, f.rank])))
+	S["ab"]["active"] = [[651, 9, 450, 118, 1, 0.0, 5], [625, 9, 902, 606, 1, 0.0, 4], [410, 3, 10, 0, 0, 0.0, -1]]
+	S["rx"]["fused"] = [[118, 9, 187, 0, 0, 0.0, 6], [606, 9, 204, 0, 0, 0.0, 0]]
+	b = _back(S)
+	T.check("resume: with every place taken an old fusion's ability takes that of the lowest rank, never one of its own rank", b.abilities.active.map(func(f): return [f.id, f.rank]) == [[651, 9], [625, 9], [118, 9]],
+		str(b.abilities.active.map(func(f): return [f.id, f.rank])))
 
 func test_files() -> void:
 	Saves.select(2)

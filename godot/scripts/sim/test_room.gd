@@ -292,25 +292,6 @@ func slot_of(sim, id: int) -> int:
 				return k
 	return -1
 
-## A place leaves the bar: the partner of its fusion stops casting (troom_unfuse).
-func _unfuse(sim, f: Form) -> void:
-	if f == null or f.fused <= 0:
-		return
-	var F: Array = sim.reactions.fused
-	for k in range(F.size() - 1, -1, -1):
-		if F[k].id == f.fused:
-			F.remove_at(k)
-
-## The pair key of the fusion a place carries, "" without one (troom_fusion_key).
-func fusion_key(sim, f: Form) -> String:
-	if f == null or f.fused <= 0:
-		return ""
-	var p: Form = sim.reactions.partner(f)
-	if p == null or f.el < 0 or p.el < 0 or f.el == p.el:
-		return ""
-	var k := Reactions.key(f.el, p.el)
-	return k if (Reactions._data()["fusion"] as Dictionary).has(k) else ""
-
 ## Puts an ability on place `place` (0-2) of its group at the rank of the list, as the game makes it (troom_list_put):
 ## the ability there goes; an empty place takes it on the first free one (the bar has no gaps); another place of the
 ## same form gives its ability up (one Fassung per form). Its choice ranks start at A, the place becomes the chosen one.
@@ -329,7 +310,6 @@ func put(sim, id: int, place: int) -> int:
 		if k == place or not (o == id or (form > 0 and AbilityData.form_of(o) == form)):
 			continue
 		msg = "%s von Platz %d genommen (je Form nur eine Fassung)" % [AbilityData.title(o), k + 1]
-		_unfuse(sim, list[k])
 		list.remove_at(k)
 		if k < place:
 			place -= 1
@@ -337,7 +317,6 @@ func put(sim, id: int, place: int) -> int:
 	f.rank = rank
 	f.picks = A.picks_of(id)
 	if place < list.size():
-		_unfuse(sim, list[place])
 		list[place] = f
 	else:
 		if place > list.size():
@@ -365,35 +344,22 @@ func set_rank(sim, r: int) -> void:
 	if f.active:
 		f.cooldown = minf(f.cooldown, float(f.values(sim)["cooldown"]))
 
-## The pick of choice rank r of the chosen place: of its fusion when it carries one, else of its ability.
+## The pick of choice rank r of the chosen place.
 func pick_of(sim, f: Form, r: int) -> String:
-	var fk := fusion_key(sim, f)
-	if fk != "":
-		return String((sim.abilities.picks.get("x" + fk, {}) as Dictionary).get(r, "a"))
 	return String(sim.abilities.picks_of(f.id).get(r, "a"))
 
-## Does the chosen place have choice ranks (its ability or its fusion)?
-func has_choices(sim, f: Form) -> bool:
-	return f != null and (fusion_key(sim, f) != "" or not AbilityData.choice_rows(f.id).is_empty())
+## Does the chosen place have choice ranks?
+func has_choices(f: Form) -> bool:
+	return f != null and not AbilityData.choice_rows(f.id).is_empty()
 
 ## Switches choice rank r (3, 6 or 9) of the chosen place between A and B; the note names the change now in force
-## (troom_list_variant). A fused place switches the choices of its fusion (K72).
+## (troom_list_variant).
 func variant(sim, r: int) -> void:
 	var f := entry(sim)
 	if f == null:
 		return
 	var A: Abilities = sim.abilities
 	var n := clampi(int(r / 3.0) - 1, 0, 2)
-	var fk := fusion_key(sim, f)
-	if fk != "":
-		if not A.picks.has("x" + fk):
-			A.picks["x" + fk] = {}
-		var P: Dictionary = A.picks["x" + fk]
-		var fb: bool = P.get(r, "a") != "b"
-		P[r] = "b" if fb else "a"
-		var frow: Array = Reactions._data()["fusion"][fk]["rows"][n]
-		say("Fusion Rang %d %s: %s" % [r, "B" if fb else "A", frow[4] if fb else frow[1]])
-		return
 	var rows := AbilityData.choice_rows(f.id)
 	if rows.is_empty():
 		return
@@ -411,42 +377,11 @@ func picks_text(sim, id: int) -> String:
 		s += "B" if sim.abilities.picks_of(id).get(r, "a") == "b" else "A"
 	return s
 
-## Button Fusion (troom_list_fuse, K72): the chosen active place fuses with the first other active one whose element
-## reacts with its own; both stand on rank 9, the fusion on rank 9 with its three choices on A.
-func fuse(sim) -> void:
-	var f := entry(sim)
-	if f == null or sel.x != 0:
-		say("Fuer eine Fusion einen aktiven Platz waehlen")
-		return
-	if f.fused > 0:
-		say("Dieser Platz traegt schon eine Fusion")
-		return
-	var A: Abilities = sim.abilities
-	for o in A.active:
-		if o == f or o.fused > 0:
-			continue
-		var P := Reactions.pair(f.el, o.el)
-		var k := Reactions.key(f.el, o.el)
-		if P.is_empty() or not (Reactions._data()["fusion"] as Dictionary).has(k):
-			continue
-		for g in [f, o]:
-			var old: int = g.rank
-			g.rank = AbilityData.MAX_RANK
-			g.ranked(sim, old)
-		sim.reactions.take(sim, {"fa": f.id, "fb": o.id})
-		f.frank = AbilityData.MAX_RANK
-		A.picks["x" + k] = {3: "a", 6: "a", 9: "a"}
-		sel.y = A.active.find(f)
-		say("Fusion: %s (Rang 9, Wahl A/A/A)" % Reactions.name_of(f))
-		return
-	say("Kein zweiter aktiver Platz mit einem Element, das mit diesem reagiert")
-
-## Empties all six places, with the partners of their fusions and the echoes waiting (troom_list_clear).
+## Empties all six places, with the echoes waiting (troom_list_clear).
 func clear_places(sim) -> void:
 	var A: Abilities = sim.abilities
 	A.active.clear()
 	A.passive.clear()
 	A.echoes.clear()
-	sim.reactions.fused.clear()
 	sel = Vector2i.ZERO
 	say("Alle Plaetze leer")

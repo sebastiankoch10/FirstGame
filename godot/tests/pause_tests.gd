@@ -169,7 +169,7 @@ func test_spells() -> void:
 	P.free()
 
 ## The panel "Elemente und Reaktionen" (user 25.12.2026): only her active abilities light up; a line joins the two orbs of
-## one ability and those of a fusion, never two abilities; her weapon has its ring; nothing twice, nothing outside.
+## one ability, never two abilities; her weapon has its ring; nothing twice, nothing outside.
 func test_reactions() -> void:
 	var P := PauseMenu.new()
 	var on := func(list: Array) -> Array: return range(ElementBank.COUNT).filter(func(i): return list[i])
@@ -195,15 +195,7 @@ func test_reactions() -> void:
 	T.check("reactions: the pointer finds no line at her weapon's element", P.line_at(E, O, mid) == [])
 	s.abilities.active[0].el2 = 0
 	T.check("reactions: two orbs of the same element: no reaction", P.owned()["pairs"] == [])
-	# a fusion carries both elements
-	s = Sim.new(Campaign.DEFAULT, 1)
-	P.sim = s
-	s.abilities.start_with(s, "101:9,651:9,103:1", 1)
-	var took: bool = s.reactions.take(s, {"fa": 101, "fb": 651})
-	O = P.owned()
-	T.check("reactions: a fusion lights both its elements and has their reaction, none with the others", took and s.abilities.active.size() == 2 and on.call(O["spell"]) == [0, 1, 2]
-		and O["pairs"] == [[0, 1]], str(O))
-	# every number of reactions she can have (three abilities, each a fusion with a second orb): every row inside the panel
+	# more reactions than she can have (three abilities, each with a second orb): every row inside the panel
 	var G := P.spell_geo()
 	var top: float = float(E["cy"]) + float(E["R"]) + 72.0 + Ui.sans().get_multiline_string_size(PauseMenu.RULE, HORIZONTAL_ALIGNMENT_LEFT, G["ew"] - 52.0, 17).y + 14.0
 	var bottom: float = PauseMenu.AREA.end.y - 20.0

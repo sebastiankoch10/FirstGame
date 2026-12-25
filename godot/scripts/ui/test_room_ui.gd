@@ -7,7 +7,7 @@ extends Control
 ## The list (user 16.12.2026): a click puts an ability on place 1 of its group, a drag to the right carries it onto
 ## place 1, 2 or 3 of the bar (the fitting ones light up, the others dim), a drag up or down and the wheel scroll.
 ## Below: the rank 1-9 of the chosen place (a click on a place of the bar chooses it), A/B for its choice ranks 3, 6, 9,
-## Plaetze leeren and Fusion. The menu keeps the two columns of GameMaker at 1.5 times their size.
+## and Plaetze leeren. The menu keeps the two columns of GameMaker at 1.5 times their size.
 
 const W := 1920.0
 const H := 1080.0
@@ -116,18 +116,16 @@ static func slot_at(p: Vector2) -> Dictionary:
 			return q
 	return {}
 
-## The buttons below the rank: A/B for the three choice ranks (only when the chosen place has them), Plaetze leeren,
-## Fusion (troom_list_buttons).
+## The buttons below the rank: A/B for the three choice ranks (only when the chosen place has them), Plaetze leeren
+## (troom_list_buttons).
 func list_buttons() -> Array:
 	var out: Array = []
 	var f := room.entry(sim)
 	var aw := (LW - 32.0 - 16.0) / 3.0
-	if room.has_choices(sim, f):
+	if room.has_choices(f):
 		for k in 3:
 			out.append({"id": "ab", "r": (k + 1) * 3, "rect": Rect2(LX + 16.0 + k * (aw + 8.0), FY + 70.0, aw, 30.0)})
-	var hw := (LW - 40.0) / 2.0
-	out.append({"id": "clear", "r": 0, "rect": Rect2(LX + 16.0, FY + 108.0, hw, 34.0)})
-	out.append({"id": "fuse", "r": 0, "rect": Rect2(LX + 24.0 + hw, FY + 108.0, hw, 34.0)})
+	out.append({"id": "clear", "r": 0, "rect": Rect2(LX + 16.0, FY + 108.0, LW - 32.0, 34.0)})
 	return out
 
 ## The buttons of the menu (troom_buttons) in GameMaker's units times S: {id, r, label, on}. Built anew every frame.
@@ -278,8 +276,6 @@ func _list_input(ev: InputEvent) -> void:
 					match String(b["id"]):
 						"clear":
 							room.clear_places(sim)
-						"fuse":
-							room.fuse(sim)
 						_:
 							room.variant(sim, int(b["r"]))
 					return
@@ -517,13 +513,12 @@ func _list() -> void:
 		draw_rect(c, Ui.GOLD_HI if cur else Color(1, 1, 1, 0.1), false, 1.0)
 		Ui.text(self, Ui.cond_b(), c.get_center().x, c.get_center().y, str(r + 1), 17, PauseMenu.INK if cur else (Ui.TEXT if on else Ui.MUTED), 1, 0.0)
 	var Bt := list_buttons()
-	if Bt.size() == 2 and f != null:
+	if Bt.size() == 1 and f != null:
 		Ui.text(self, Ui.cond(), LX + 16.0, FY + 85.0, "Keine Wahlraenge", 16, DIM, 0, 0.4)
-	var fk := room.fusion_key(sim, f)
 	for b in Bt:
 		var r: Rect2 = b["rect"]
 		var lit: bool = b["id"] == "ab" and room.pick_of(sim, f, int(b["r"])) == "b"
-		var label := "Plaetze leeren" if b["id"] == "clear" else ("Fusion" if b["id"] == "fuse" else "%s %d: %s" % ["Fusion" if fk != "" else "Rang", int(b["r"]), "B" if lit else "A"])
+		var label := "Plaetze leeren" if b["id"] == "clear" else "Rang %d: %s" % [int(b["r"]), "B" if lit else "A"]
 		_button(r, label, r.has_point(m), lit, b["id"] != "ab")
 	# the places of the bar: the chosen one framed; while carrying the fitting ones lit with their number, the others dim
 	var want := (0 if AbilityData.is_active(B[row]) else 1) if drag and row >= 0 else -1

@@ -542,18 +542,6 @@ func _reaction(e: Dictionary) -> void:
 				var p := _at(e["x"], e["y"], CHEST_H)
 				fx.glow(p, S["light"], 3.0, 0.3, 0.9, 0.16)
 				fx.burst(S["grain"], p, 0.3)
-		"rx_fusion":
-			# like learning an ability (sound only for a rank); a new fusion glows a little in both colours, the
-			# level-up just before it already flashed
-			fx.audio.play("spell_upgrade", 1.0)
-			if on and int(e.get("rank", 1)) <= 1:
-				var p := _at(e["x"], e["y"], CHEST_H)
-				fx.glow(p, S["light"], 4.0, 0.3, 0.9, 0.12)
-				fx.flash(p, look(e["el2"])["main"], 3.0, 3.5, 0.25)
-				fx.burst(S["spark"], p, 0.5)
-		"rx_link":
-			if on:
-				fx.bolt(_at(e["x"], e["y"], CHEST_H), _at(e["bx"], e["by"], CHEST_H), S["body"], 1.8, 0.1, 0.3, 0.16)
 
 ## The moment a reaction goes off, by what it does: a burst, a ring over the ground, strokes to its targets. Less when
 ## much happens at once (rule 5 of "Wucht ohne Fuelle", as `crowd` for the abilities): from the fourth reaction in a
@@ -1076,7 +1064,7 @@ func frame(dt: float) -> void:
 func _things() -> void:
 	var seen := {}
 	if fx.mine():
-		for f: Form in sim.abilities.active + sim.abilities.passive + sim.reactions.fused + sim.abilities.twins():
+		for f: Form in sim.abilities.active + sim.abilities.passive + sim.abilities.twins():
 			var S := look(f.el)
 			for t in f.pictures() + Fields.pictures(f):
 				_show(seen, ("t%d:%d" if f.mixed_in else "%d:%d") % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])

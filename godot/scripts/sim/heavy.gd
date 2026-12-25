@@ -3,7 +3,7 @@ extends RefCounted
 ## The Samurai's heavy hits: table, shapes, counter and sword circles as in GameMaker (scripts/samurai_heavy). One
 ## automatic attack is ONE heavy hit: a wind-up whose last pose is held, a very short blow and a follow-through. Which hit
 ## comes, what it throws and how long it takes say the packages (Packs, user 25.12.2026): hits 1-3 from the start, 4-6
-## from minute 10, 7-9 with the finale (a cut all around her, then three sword circles) from minute 20.
+## after the boss of minute 10, 7-9 with the finale (a cut all around her, then three sword circles) after that of minute 20.
 
 const WEAPON_DAMAGE := 40.0       # weapon_balance: Samurai 40 / 60
 const POWER_SCALE := 1.5

@@ -3,7 +3,7 @@ extends RefCounted
 ## A saved run (run_resume of the GameMaker version, K74): a run that is left (back to the title, Beenden, the window
 ## closed) is kept in its save game and goes on from the title with "Spiel fortsetzen"; it counts on the account once
 ## it ends. Saved, as there: class, level, time, seed and stage of the map, the hero level and experience, the
-## abilities with their ranks and choices, the reactions and fusions, the elements of the run with their orbs, the
+## abilities with their ranks and choices, the reactions, the elements of the run with their orbs, the
 ## lives, the bosses of the schedule, the places with their goals, the arenas and wave circles, kills, the run totals,
 ## the damage meter, the experience of the account in this run and the share of her life. Not saved: the horde, what
 ## lies on the ground, a fight under way (a boss or an arena starts again), the choice of a chest; an open level-up
@@ -46,9 +46,6 @@ static func capture(sim) -> Dictionary:
 	for f in A.passive:
 		pas.append(_form(f))
 	var R: Reactions = sim.reactions
-	var fz: Array = []
-	for f in R.fused:
-		fz.append(_form(f))
 	var E: Elements = sim.elements
 	var M: MapEvents = sim.mev
 	var ev: Array = []
@@ -70,7 +67,7 @@ static func capture(sim) -> Dictionary:
 		"seed": sim.run_seed, "clock": sim.course.clock, "pclock": PL.clock, "stage": sim.stage, "gen": sim.gen_on, "rng": sim.rng.state,
 		"level": lv, "xp": xp, "need": need, "next": nxt, "xp_earned": P.xp_earned, "reroll": P.reroll_left, "levelups": P.levelups,
 		"ab": {"rng": A.rng, "picks": A.picks.duplicate(true), "active": act, "passive": pas},
-		"rx": {"duo": R.duo.duplicate(), "seen": R.seen.duplicate(), "fired": R.fired, "fused": fz},
+		"rx": {"duo": R.duo.duplicate(), "seen": R.seen.duplicate(), "fired": R.fired},
 		"el": {"orbs": Array(E.orbs), "drain": Array(E.drain), "granted": E.granted, "spent": E.spent, "rng": E.rng, "next": E.next_orb, "weapon": E.weapon_el},
 		"bank": {"run": Array(sim.bank.run), "rng": sim.bank.rng}, "gear": {"seed": sim.gear.seed, "found": sim.gear.found},
 		"packs": sim.packs.snapshot(), "lives": sim.lives, "bosses": {"slot": slot, "final": B.final_down, "hall_mini": hall_mini},
@@ -89,7 +86,7 @@ static func capture(sim) -> Dictionary:
 	return out
 
 static func _form(f: Form) -> Array:
-	return [f.id, f.rank, f.casts, f.fused, f.frank, f.cooldown, f.el2]
+	return [f.id, f.rank, f.casts, 0, 0, f.cooldown, f.el2]     # the two zeros: the fusion of older runs
 
 ## A saved run can be read: the version of this file and a class, level and time.
 static func valid(S: Dictionary) -> bool:
@@ -146,11 +143,9 @@ static func restore(sim, S: Dictionary) -> void:
 	for k in seen:
 		R.seen[String(k)] = int(seen[k])
 	R.fired = int(rx.get("fired", 0))
-	R.fused.clear()
+	# an older run with fusions: nothing fuses any more, the second ability of each goes back to a free place
 	for row in rx.get("fused", []):
-		var f := _make(sim, row)
-		if f != null:
-			R.fused.append(f)
+		_unfuse(A, _make(sim, row))
 	# the elements of the run: charges, their drain, the orbs taken; the particles of the run on the account
 	var E: Elements = sim.elements
 	var el: Dictionary = S.get("el", {})
@@ -229,7 +224,22 @@ static func restore(sim, S: Dictionary) -> void:
 	h.hp_trail = h.hp
 	sim.emit({"t": "run_resumed", "text": "Lauf fortgesetzt: Minute %d" % int(sim.time / 60.0), "col": NOTE_COL})
 
-## An ability of the file: its id, rank, casts, fusion and cooldown; null for an id the book does not know.
+## The second ability of an old fusion: on a free place, else on that of the lowest rank below its own (the run may have
+## learned another one on the place the fusion left). With neither it is gone.
+static func _unfuse(A: Abilities, f: Form) -> void:
+	if f == null or not f.active:
+		return
+	if A.active.size() < AbilityData.slots(true):
+		A.active.append(f)
+		return
+	var low := 0
+	for k in A.active.size():
+		if A.active[k].rank < A.active[low].rank:
+			low = k
+	if A.active[low].rank < f.rank:
+		A.active[low] = f
+
+## An ability of the file: its id, rank, casts and cooldown; null for an id the book does not know.
 static func _make(sim, row) -> Form:
 	if not row is Array or (row as Array).size() < 2 or not AbilityData.has(int(row[0])):
 		return null
@@ -237,8 +247,6 @@ static func _make(sim, row) -> Form:
 	var f := Abilities.make(id)
 	f.rank = clampi(int(row[1]), 1, AbilityData.MAX_RANK)
 	f.casts = int(row[2]) if row.size() > 2 else 0
-	f.fused = int(row[3]) if row.size() > 3 else 0
-	f.frank = int(row[4]) if row.size() > 4 else 0
 	f.el2 = clampi(int(row[6]), -1, Elements.COUNT - 1) if row.size() > 6 else -1     # K85: the orb in its second socket
 	f.picks = sim.abilities.picks_of(id)
 	f.ranked(sim, 0)

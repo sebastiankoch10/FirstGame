@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Kein Verschmelzen, kein Level-Element, neue Hiebe vom Boss
+Nutzer: Zauber sollen auf Rang 9 „einfach so bleiben“, alle Elemente gleich wahrscheinlich, die neue Form automatisch nach einem Boss (zwei Klicks). Fusion samt Karte, Rängen und Anzeige entfernt; Hauptelemente je Level, eigene Elemente der Bosse und Edelsteine der Levelwahl entfernt; Auto-Hits 4–6 bzw. 7–9 und das Formfenster kommen mit dem Sieg über den Hauptboss von Minute 10 bzw. 20.
+Tests: Godot-Logik, alle 50 Reihen einzeln, 2294 PASS, 0 FAIL, danach `resume` 26 PASS; `vault_check.py` PASS; `qa` einmal (alter Lauf mit Fusion bei vollen Plätzen und zwei Dokuzeilen, behoben); `visual-qa` einmal; Lasttest, Bot-Messung, Gamepad im Fenster NOT RUN.
+Dateien: `reactions.gd`, `packs.gd`, `bosses.gd`, `progress.gd`, `abilities.gd`, `element_bank.gd`, `campaign.gd`, `run_save.gd`, `forms/` und weitere (`godot/scripts/sim/`), `screens.gd`, `hud.gd`, `pack_signs.gd`, `pause_menu.gd`, `title_menu.gd`, `talent_window.gd`, `talent_preview.gd`, `test_room_ui.gd` (`godot/scripts/ui/`), `fx_abilities.gd`, `main.gd`, `ability_base.json`, Tests, Doku.
+
 ### 25.12.2026 · Claude · Reaktionen überall, ohne Stapeln
 Nutzer (Klick): Jeder Getroffene reagiert weiter, aber jeder Gegner nimmt nur den Schaden einer Reaktion zugleich; ersetzt „Eine je Wurf“ vor dem Bau. Anteil am Schaden in acht kurzen Bot-Läufen 27 statt 50 %.
 Tests: Godot-Logik, alle 50 Suiten einzeln: 2320 PASS, 0 FAIL, nach dem Zusammenführen mit den Zwillingshexen 2335 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal, ohne schwere Befunde (Haltezeit für den Eisritter nachgezogen); Pausenmenü im Bild geprüft; `visual-qa`, Lasttest und ganze Läufe NOT RUN.
@@ -139,13 +144,3 @@ Dateien: `map_relief.gd`, `map_forest.gd`, `map_gen.gd`, `world_map.gd` (`godot/
 Zweite Wüstenfigur in allen Richtungen und Bewegungen gemalt, Film per Klick bestätigt; Wächter der goldenen Stadt, Zahlen unverändert. Werkzeug um Schnitt- und Beinschalter erweitert ([[Bild-KI]]). Schwächen: [[Bugs & Ideen]].
 Tests: `run.py import` PASS, Godot-Logik nach dem Zusammenführen mit WR6 2053 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe, Kontrast, Ausholen und Schlag, Lauf im Spiel PASS, Freistellen schräg von vorn FAIL (Loch zwischen Bein und Schwanz, Zeichen am Knie), behoben und von Claude am Bild nachgeprüft, schräg von vorn im Spiel NOT RUN; Lasttest NOT RUN.
 Dateien: `tests/tools/bildki/wesen.py`, `laufen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/crocodile_breaker.*`, `FirstGame_ArtPack/gegner_2026-12/crocodile_breaker.*`.
-
-### 25.12.2026 · Claude · Weltregel WR6: Wandel und Antwort in beiden Wüstenleveln
-Goldene Stadt: Abendsonne, Abendrot, Mondnacht, die Stadt unten leuchtet auf; Fußspuren, Staub, wackelnde Palmen. Wüste aus Glas: Gewitter und Glut wachsen, Glas glimmt unter Schritten und leuchtet bei Einschlägen. Je drei Wahrzeichen mit Ausblick. Eigene Ideen: Lichter aus der Tiefe, Sonnenuhr und gestürzter Koloss, der Schwimmer zieht unter der Heldin durch. Keine Zahl des Kampfs geändert.
-Tests: Godot-Logik 2098 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` goldene Stadt und Wahrzeichen PASS; Fußspuren, Schwimmer und Wandel im Glas FAIL, behoben und von Claude am Bild nachgeprüft; Lasttest NOT RUN. Abnahme offen.
-Dateien: `world_change.gd`, `world_answer.gd`, `storm_view.gd`, `stage_builder.gd`, `world_view.gd` (`godot/scripts/view/`), `map_gen.gd`, `map_glass.gd`, `main.gd`, Shader der beiden Welten, `godot/project.godot`, `godot/tests/change_tests.gd`
-
-### 25.12.2026 · Claude · Horde: Späher wieder schnell
-Nutzer zum Film: „überall halbes Tempo, aber nur von der Horde, also diese Skelettspäher können schneller sein, die schweren großen Skelette, mehr Leben als normaler und langsamer“; per Klick: Späher altes Tempo (etwa 150 je Sekunde), Wache bleibt (165 Leben, schon langsamer). `FOOT_PACE` je Rolle: Krieger 0,5, Späher 1,0, Wache 0,5; Fassung B entfällt. Messwerte: [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
-Tests: Godot-Logik 2035 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Tempo der Späher, Lauftakt der Krieger, Stapeln (gegen Standbilder des alten Stands), Zittern PASS, Lauftakt der Wache nicht messbar, Raster im Trupp teilweise FAIL; Lasttest NOT RUN.
-Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/run_tests.gd`, `docs/Design/Kampf & Begegnungen.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`.

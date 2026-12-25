@@ -1041,9 +1041,6 @@ func _levels() -> void:
 		_chip(r.end.x - 20, r.position.y + 18, st, Ui.UP if done else (Ui.ACCENT if open else Ui.MUTED))
 		Ui.text(self, Ui.sans(), r.position.x + 24, r.position.y + 70, d["world_name"], 19, Color(Ui.TEXT2, fa), 0, 0.0)
 		Ui.text(self, Ui.sans(), r.position.x + 24, r.position.y + 94, "Gegner x%s Leben, x%s Schaden" % [_num(d["hp"]), _num(d["dmg"])], 15, Color(Ui.MUTED, fa), 0, 0.0)
-		var main: Array = d["main"]
-		for e in main.size():
-			Ui.element_gem(self, r.end.x - 30 - e * 26, r.position.y + 92, 9.0, main[e], open)
 	# the chosen level
 	var d := Campaign.level(sel)
 	var r0 := _level_rect(0)

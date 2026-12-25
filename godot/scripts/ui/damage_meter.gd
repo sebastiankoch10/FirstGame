@@ -188,7 +188,7 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 			if f == null and t.id == sid:
 				f = t
 		if f != null:
-			icons.append_array(Ui.ability_icons(f, Rect2(x, ry - 1, 30, 30)))
+			icons.append([Ui.ability_icon(f.id), Rect2(x, ry - 1, 30, 30)])
 		elif sid == RunStats.WEAPON:                       # her weapon: the picture of her class's first one
 			icons.append([Ui.tex("eqi_weapon_%s_0" % sim.hero.klass), Rect2(x, ry - 1, 30, 30)])
 		else:

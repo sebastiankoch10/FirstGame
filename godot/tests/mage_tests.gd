@@ -108,13 +108,13 @@ func test_target() -> void:
 	T.check("mage: nothing beyond the reach of 480 of her staff", s2.arcane.target(s2, Arcane.RANGE) == -1)
 
 func test_sequence() -> void:
-	for row in [[0.0, [1, 2, 3, 6, 1, 2, 3, 6]], [600.0, [1, 2, 3, 6, 4, 5, 3, 6, 1]], [1200.0, [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1]]]:
+	for row in [[0.0, [1, 2, 3, 6, 1, 2, 3, 6]], [601.0, [1, 2, 3, 6, 4, 5, 3, 6, 1]], [1201.0, [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1]]]:
 		var s := _sim()
 		s.time = row[0]
 		T.dummy(s, 0.0, -300.0, 1.0e9)
 		var want: Array = row[1]
 		var ks := _gather(s, want.size() * 80 + 100, ["ar_cast"]).map(func(e): return e["k"]).slice(0, want.size())
-		T.check("mage: from minute %d on she casts %s" % [int(row[0] / 60.0), str(want)], ks == want, str(ks))
+		T.check("mage: after minute %d she casts %s" % [int(row[0] / 60.0), str(want)], ks == want, str(ks))
 	# damage sets the running package back, a full charge stays
 	var d := _sim()
 	d.test_invulnerable = false
@@ -129,7 +129,7 @@ func test_sequence() -> void:
 	for n in [1, 2, 3]:
 		c.packs.got = n
 		got.append([Arcane.has_charge(c), Arcane.has_flawless(c)])
-	T.check("mage: the Arkane Welle comes with minute 10, Makellos with minute 20", got == [[false, false], [true, false], [true, true]], str(got))
+	T.check("mage: the Arkane Welle comes with package 2, Makellos with package 3", got == [[false, false], [true, false], [true, true]], str(got))
 
 func test_timing() -> void:
 	var s := _sim()

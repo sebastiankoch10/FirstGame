@@ -173,8 +173,8 @@ func element_pos(E: Dictionary, i: int) -> Vector2:
 	var a := deg_to_rad(90.0 - i * 360.0 / ElementBank.COUNT)
 	return Vector2(E["cx"] + cos(a) * E["R"], E["cy"] - sin(a) * E["R"])
 
-## The elements of her active abilities (of a fusion both), those on her weapon's hits and the reactions of the panel
-## (user 25.12.2026): "pairs" are those an ability sets off with its own two orbs, and those of a fusion.
+## The elements of her active abilities, those on her weapon's hits and the reactions of the panel
+## (user 25.12.2026): "pairs" are those an ability sets off with its own two orbs.
 func owned() -> Dictionary:
 	var spell: Array = []
 	var weapon: Array = []
@@ -184,14 +184,12 @@ func owned() -> Dictionary:
 	weapon.fill(false)
 	var pairs: Array = []
 	for f: Form in sim.abilities.active:
-		var other := AbilityData.element_of(f.fused) if f.fused != 0 else -1
-		for el in [f.el, f.el2, other]:
+		for el in [f.el, f.el2]:
 			if el >= 0:
 				spell[el] = true
-		for b in [f.el2, other]:
-			var q := [mini(f.el, b), maxi(f.el, b)]
-			if not Reactions.pair(f.el, b).is_empty() and not pairs.has(q):
-				pairs.append(q)
+		var q := [mini(f.el, f.el2), maxi(f.el, f.el2)]
+		if not Reactions.pair(f.el, f.el2).is_empty() and not pairs.has(q):
+			pairs.append(q)
 	pairs.sort()
 	for p in sim.packs.got:
 		var we := sim.hit_element(p)
@@ -522,18 +520,14 @@ func _spells() -> void:
 		if f == null:
 			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
 			continue
-		_icons.append_array(Ui.ability_icons(f, Rect2(r.position.x + 4, r.position.y + 3, 36, 36)))
-		var nm := Reactions.name_of(f)
-		var nw := r.size.x - 50.0 - (28.0 if f.fused == 0 else 50.0)
+		_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
+		var nm := f.title()
+		var nw := r.size.x - 78.0
 		var ns := Ui.fit_size(Ui.sans_b(), nm, 18, nw, 13)
 		Ui.text(self, Ui.sans_b(), r.position.x + 50, r.position.y + 13, DamageMeter.fit(Ui.sans_b(), nm, nw, ns), ns, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.5)
-		var rk := f.frank if f.fused != 0 else f.rank
 		for p in 9:
-			draw_circle(Vector2(r.position.x + 54 + p * 11, r.position.y + 32), 3.0, (Ui.GOLD_HI if on else Ui.ACCENT) if p < rk else TRACK)
+			draw_circle(Vector2(r.position.x + 54 + p * 11, r.position.y + 32), 3.0, (Ui.GOLD_HI if on else Ui.ACCENT) if p < f.rank else TRACK)
 		var ex := r.end.x - 14.0
-		if f.fused != 0 and AbilityData.element_of(f.fused) >= 0:
-			Ui.element_gem(self, ex, r.get_center().y, 8.0, AbilityData.element_of(f.fused))
-			ex -= 22.0
 		if f.el2 >= 0:
 			Ui.element_gem(self, ex, r.get_center().y, 8.0, f.el2)       # K85: the orb in its second socket
 			ex -= 22.0
@@ -545,7 +539,7 @@ func _spells() -> void:
 	_element_window(Rect2(G["ex"], AREA.position.y, G["ew"], AREA.size.y))
 
 ## The detail of the chosen place (mv3_spells_draw): symbol, name, kind, rank and element, its text, the values of its
-## rank, the choices taken and what the next rank brings; a fusion says what it brings and, small, its reaction.
+## rank, the choices taken and what the next rank brings.
 func _detail(D: Rect2, row: Dictionary) -> void:
 	var f: Form = row["f"]
 	var x := D.position.x + 28.0
@@ -556,27 +550,19 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	var frame := Rect2(x, D.position.y + 24, 76, 76)
 	draw_rect(frame, CARD_LO)
 	draw_rect(frame, LINE, false, 1.5)
-	_icons.append_array(Ui.ability_icons(f, frame.grow(-6.0)))
-	var fusion := f.fused != 0
-	var rk := f.frank if fusion else f.rank
-	var nm := Reactions.name_of(f)
+	_icons.append([Ui.ability_icon(f.id), frame.grow(-6.0)])
+	var rk := f.rank
+	var nm := f.title()
 	Ui.text(self, Ui.serif_b(), x + 96, D.position.y + 46, nm, Ui.fit_size(Ui.serif_b(), nm, 28, tw - 96.0, 14), Ui.TEXT, 0, 0.6)
-	var el2 := AbilityData.element_of(f.fused) if fusion else -1
-	var kind := "Fusion" if fusion else ("Aktiv" if row["group"] == 0 else "Passiv")
-	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(f.el2) if f.el2 >= 0 else "") + (" + " + AbilityData.element_name(el2) if fusion else "")
+	var kind := "Aktiv" if row["group"] == 0 else "Passiv"
+	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(f.el2) if f.el2 >= 0 else "")
 	Ui.text(self, Ui.cond_b(), x + 98, D.position.y + 78, ("%s  |  Rang %d / 9  |  %s" % [kind, rk, els]).to_upper(), 16, Ui.TEXT2, 0, 0.4)
 	for p in 9:
 		Ui.diamond(self, x + 104 + p * 18.0, D.position.y + 102, 5.0, Ui.GOLD if p < rk else TRACK, Ui.GOLD_LO)
 	var y := D.position.y + 130.0
 	draw_line(Vector2(x, y), Vector2(D.end.x - 28, y), Color(Ui.MUTED, 0.4), 1.0)
 	y += 18.0
-	var text := AbilityData.text(f.id)
-	var fk := Reactions.key(f.el, el2) if fusion and not Reactions.pair(f.el, el2).is_empty() else ""
-	if fk != "":
-		text = sim.reactions.fusion_text(sim, fk, f.id, f.fused)
-		if rk < AbilityData.MAX_RANK and not sim.abilities.full():
-			text += "\nRaenge der Fusion kommen, sobald alle Plaetze belegt und alle anderen Zauber auf Rang 9 sind."
-	y = _para(x, y, text, tw, 18, Ui.TEXT2) + 16.0
+	y = _para(x, y, AbilityData.text(f.id), tw, 18, Ui.TEXT2) + 16.0
 	if f.el2 >= 0 and f.el2 == f.el:
 		# K85: the orb in its second socket
 		y = _para(x, y, "Zweite Kugel %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(f.el2), int(roundf((Abilities.SAME_MORE - 1.0) * 100.0))], tw, 16, Ui.MUTED) + 16.0
@@ -585,24 +571,18 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 		var zw2 := Ui.text(self, Ui.sans(), x, y + 2.0, "Zweite Kugel %s: Seine Treffer zuenden" % AbilityData.element_name(f.el2), 16, Ui.MUTED, 0, 0.4)
 		Ui.text(self, Ui.sans_b(), x + zw2 + 6.0, y + 2.0, P2["name"], 16, Ui.TEXT2, 0, 0.4)
 		y = _para(x, y + 14.0, P2["text"] + " Der Ladungshieb mischt %s dazu." % AbilityData.title(Abilities.fassung(f.id, f.el2)), tw, 16, Ui.MUTED) + 16.0
-	if fk != "":
-		var P := Reactions.pair(f.el, el2)
-		var zw := Ui.text(self, Ui.sans(), x, y + 2.0, "Zuendet:", 16, Ui.MUTED, 0, 0.4)
-		Ui.text(self, Ui.sans_b(), x + zw + 6.0, y + 2.0, P["name"], 16, Ui.TEXT2, 0, 0.4)
-		y = _para(x, y + 14.0, P["text"], tw, 16, Ui.MUTED) + 16.0
-	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b) if not fusion else (sim.reactions.fusion_rows(sim, fk, a, b) + [sim.reactions.cooldown_row(sim, f, sim.reactions.partner(f))] if fk != "" else [])
+	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b)
 	var lim := D.end.y - 150.0          # the strip of this run stands below it
-	if not fusion or fk != "":
-		_ribbon(x, y, minf(260.0, tw), "Werte")
-		y += 44.0
-		for v in values.call(rk, rk):
-			Ui.text(self, Ui.sans(), x, y, v[0], 18, Ui.MUTED, 0, 0.4)
-			Ui.text(self, Ui.sans_b(), D.end.x - 28, y, v[1], 18, Ui.TEXT, 2, 0.4)
-			y += 28.0
-		y += 10.0
-	var choices: Array = sim.reactions.fusion_picks(sim, fk, rk) if fk != "" else []
+	_ribbon(x, y, minf(260.0, tw), "Werte")
+	y += 44.0
+	for v in values.call(rk, rk):
+		Ui.text(self, Ui.sans(), x, y, v[0], 18, Ui.MUTED, 0, 0.4)
+		Ui.text(self, Ui.sans_b(), D.end.x - 28, y, v[1], 18, Ui.TEXT, 2, 0.4)
+		y += 28.0
+	y += 10.0
+	var choices: Array = []
 	for r in [3, 6, 9]:
-		var t := f.pick_title(r) if not fusion else ""
+		var t := f.pick_title(r)
 		if t != "":
 			choices.append("Rang %d: %s" % [r, t])
 	if not choices.is_empty() and y < lim - 110.0:
@@ -612,7 +592,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 			Ui.text(self, Ui.sans(), x, y, c, 18, Ui.TEXT, 0, 0.4)
 			y += 28.0
 		y += 10.0
-	if (not fusion or fk != "") and rk < AbilityData.MAX_RANK and y < lim - 80.0:
+	if rk < AbilityData.MAX_RANK and y < lim - 80.0:
 		_ribbon(x, y, minf(260.0, tw), "Naechste Stufe")
 		y += 44.0
 		for v in values.call(rk, rk + 1):
@@ -626,8 +606,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 				break
 	_run_strip(Rect2(x, D.end.y - 104.0, tw, 76.0), f)
 
-## This run (the strip of mv3_spells_draw, K70): damage, healing, casts and hits of the ability, a fusion with its
-## partner's.
+## This run (the strip of mv3_spells_draw, K70): damage, healing, casts and hits of the ability.
 func _run_strip(r: Rect2, f: Form) -> void:
 	var s := sim.stats.of_ability(sim, f)
 	_ribbon(r.position.x, r.position.y - 44.0, minf(260.0, r.size.x), "In diesem Lauf")
@@ -735,8 +714,6 @@ func _element_tip(R: Rect2, i: int, O: Dictionary, p: Vector2) -> void:
 	for f in sim.abilities.active:
 		if f.el == i:
 			who.append(f.title())
-		if f.fused != 0 and AbilityData.element_of(f.fused) == i:
-			who.append(AbilityData.title(f.fused))
 	var s: String = ROLE[i]
 	if not who.is_empty():
 		s += "\nDeine aktiven Zauber: " + ", ".join(who)

@@ -44,9 +44,9 @@ extends Node3D
 ## for the page Chronik with pause_at=N pause_tab=4, story_say=<id>:<step> says the one of data/story.json there,
 ## story_whisper=S a skeleton whispers from that second, story_end=N the question at the very end begins at step N,
 ## story_answer=TEXT it is answered with that, "-" for silence; story_board=N with the board of letters, cell N marked),
-## forms=echo,rundum (the forms of package 1 and 2 of her hits: faecher, echo, rundum), packs_at=N (she has N packages from the start; without it those of
-## her time), ask_forms (the windows of the packages open as in a real game), roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
-## start as a fusion of rank N, its choices on A), rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
+## forms=echo,rundum (the forms of package 1 and 2 of her hits: faecher, echo, rundum), packs_at=N (she has N packages from the start; without it those
+## of the bosses that fell or, without bosses, of her time), ask_forms (the windows of the packages open as in a real game), roll_every=N (without the bot she rolls every N steps, to and fro),
+## rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
 ## the reaction of the elements a and b goes off on the nearest enemy; several keys rx=0_1,2_3 take turns). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
@@ -178,10 +178,6 @@ func _ready() -> void:
 			var kv := part.split(":")
 			if kv.size() == 3:
 				sim.abilities.set_pick(int(kv[0]), int(kv[1]), kv[2])
-	if opt.has("fuse") and sim.abilities.active.size() >= 2:
-		var fu: Array = sim.abilities.active
-		if sim.reactions.take(sim, {"fa": fu[0].id, "fb": fu[1].id}):
-			fu[0].frank = clampi(int(opt["fuse"]), 1, AbilityData.MAX_RANK)
 	if opt.has("orbs"):
 		for e in String(opt["orbs"]).split(","):
 			sim.elements.grant(sim, int(e))
@@ -214,7 +210,7 @@ func _ready() -> void:
 		sim.room = TestRoom.new()
 		sim.room.setup(sim, int(opt["room"]))
 	_testing = opt.has("boss") or opt.has("test")
-	sim.packs.ask = _keep or opt.has("ask_forms")      # a real game asks for the form of every new package
+	sim.packs.ask = _keep or opt.has("ask_forms")      # a real game asks for the form after each boss
 	if opt.has("boss"):
 		sim.packs.got = Packs.count_at(sim.bosses.test_minute() * 60.0)
 	if opt.has("packs_at"):

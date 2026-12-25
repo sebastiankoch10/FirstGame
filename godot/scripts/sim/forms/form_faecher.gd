@@ -20,6 +20,8 @@ extends Form
 ## again, the swallows turn round, the rocks roll farther and are bigger, every star rises twice, the claws reach
 ## farther. Bosses are never pushed, stunned, frozen or staggered, and stop every shot but the swallow.
 
+const PLACE_BACK := 30.0         # thrown from another place (Form.place) its pieces come down so close to it
+
 const SHOT_H := 16.0              # height of the small shots in the picture (art pixels over the ground)
 
 func rows(power: float, a: int, b: int) -> Array:
@@ -110,8 +112,8 @@ func cast(sim, v: Dictionary) -> bool:
 			var rr: float = C["rock_roll_r"] * (C["rock_big"] if pierce else 1.0)
 			for i in rn:
 				var a: float = aim + (i - (rn - 1) * 0.5) * C["rock_spread"] / maxi(1, rn - 1)
-				# in a fusion they land where the first struck, not a throw beyond it
-				var dd: float = (reach * C["rock_land"] if place == Vector2.INF else Reactions.JOINT_BACK) * (1.12 if i == 1 else 1.0)
+				# thrown from another place they land there, not a throw beyond it
+				var dd: float = (reach * C["rock_land"] if place == Vector2.INF else PLACE_BACK) * (1.12 if i == 1 else 1.0)
 				var t := add_thing({"x": x0, "y": y0, "sx": x0, "sy": y0, "lx": x0 + U.ldx(dd, a), "ly": y0 + U.ldy(dd, a), "dir": a, "st": 0, "t": -i * 0.07,
 					"h": 0.0, "left": roll, "hit": [], "spin": 0.0, "r": rr, "k": 1.0, "dmg": D * n / C["rock_n"],
 					"dur": rn * 0.07 + C["rock_fly"] + roll / C["rock_roll_speed"] + 0.5, "look": ""})
@@ -122,7 +124,7 @@ func cast(sim, v: Dictionary) -> bool:
 			var dur: float = C["star_fall"] + n * 0.05 + C["star_s"] + 0.6
 			for i in n:
 				var a: float = aim + (i - (n - 1) * 0.5) * C["star_spread"] / (n - 1)
-				var dd: float = reach * C["star_dist"] * (0.85 + 0.3 * _h(i, sd)) if place == Vector2.INF else Reactions.JOINT_BACK * (0.6 + 1.4 * _h(i, sd))
+				var dd: float = reach * C["star_dist"] * (0.85 + 0.3 * _h(i, sd)) if place == Vector2.INF else PLACE_BACK * (0.6 + 1.4 * _h(i, sd))
 				var t := add_thing({"x": x0, "y": y0, "sx": x0, "sy": y0, "gx": x0 + U.ldx(dd, a), "gy": y0 + U.ldy(dd, a), "t": -i * 0.05, "st": 0,
 					"uses": 2 if pierce else 1, "dmg": D * C["star_part"], "dur": dur, "look": "", "h": 30.0, "s": 0.4, "lit": 0.4})
 				if i == 0:

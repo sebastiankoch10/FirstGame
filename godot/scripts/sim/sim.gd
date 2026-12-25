@@ -121,7 +121,6 @@ func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	gear.setup(seed_value)
 	gear.level_index = level_index
 	bosses.main_order.assign(level["bosses"])
-	bank.level_main = level["main"]
 
 func emit(e: Dictionary) -> void:
 	events.append(e)

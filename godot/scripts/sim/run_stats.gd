@@ -67,24 +67,13 @@ func row(mode: int, ids: Array, name: String, icon: int, el: int, now: float) ->
 			t0 = s if t0 < 0.0 else minf(t0, s)
 	return {"name": name, "sid": icon, "el": el, "amount": amt, "dps": amt / maxf(1.0, now - maxf(0.0, t0)), "share": 0.0}
 
-## The rows of page mode, largest first, with the total and the summed rate (dmeter_rows): a fusion is one row of both
-## its abilities, named after both; then the weapon, the discharges, the reactions and every other ability.
+## The rows of page mode, largest first, with the total and the summed rate (dmeter_rows): the weapon, the discharges,
+## the reactions and every ability.
 func rows(sim, mode: int) -> Dictionary:
 	var out: Array = []
-	var done := {}
 	var now: float = sim.time
 	var A: Abilities = sim.abilities
-	for f: Form in A.active + A.passive:
-		if f.fused == 0:
-			continue
-		var r := row(mode, [f.id, f.fused], Reactions.name_of(f), f.id, f.el, now)
-		done[f.id] = true
-		done[f.fused] = true
-		if r["amount"] > 0.0:
-			out.append(r)
 	for sid: int in by:
-		if done.has(sid):
-			continue
 		var nm := ""
 		var el := -1
 		match sid:
@@ -114,18 +103,11 @@ func rows(sim, mode: int) -> Dictionary:
 		r["share"] = r["amount"] / maxf(1.0, total)
 	return {"rows": out, "total": total, "dps": rate}
 
-## One ability in this run (the strip "In diesem Lauf" of the spells tab): its damage, healing, casts and hits, a
-## fusion with its partner's.
-func of_ability(sim, f: Form) -> Dictionary:
-	var ids: Array = [f.id] + ([f.fused] if f.fused != 0 else [])
+## One ability in this run (the strip "In diesem Lauf" of the spells tab): its damage, healing, casts and hits.
+func of_ability(_sim, f: Form) -> Dictionary:
 	var out := {"damage": 0.0, "healing": 0.0, "casts": f.casts, "hits": 0}
-	for id in ids:
-		if by.has(id):
-			out["damage"] += by[id]["damage"]
-			out["healing"] += by[id]["healing"]
-			out["hits"] += by[id]["hits"]
-	if f.fused != 0:
-		var p: Form = sim.abilities.find(f.fused)
-		if p != null and p != f:
-			out["casts"] += p.casts
+	if by.has(f.id):
+		out["damage"] += by[f.id]["damage"]
+		out["healing"] += by[f.id]["healing"]
+		out["hits"] += by[f.id]["hits"]
 	return out

@@ -11,11 +11,11 @@ extends RefCounted
 ##   4 Sternenorb     a star falls on the target      9 Kometenfall   a large star from high above
 ##   5 Sternenfaecher three bolts in a fan
 ## Which spell comes, what it throws and how long it takes say the packages (Packs, user 25.12.2026: the same rules as
-## for the Samurai): spells 1-3 from the start, 4-6 from minute 10, 7-9 from minute 20. The staff rises as long as the
-## ability it throws is heavy, and she turns after her target until it lets go. From minute 10 on every Ladungshieb gives
-## a charge, three discharge as the Arkane Welle; from minute 20 on it also gives a flawless charge while nothing hits
-## her, three discharge as the Sternenstrahl, a hit on her clears them (scripts/combo_charges; their elements come with
-## the element account). Her fox (Fox) only shows: it has no body and deals no damage.
+## for the Samurai): spells 1-3 from the start, 4-6 after the boss of minute 10, 7-9 after that of minute 20. The staff
+## rises as long as the ability it throws is heavy, and she turns after her target until it lets go. With package 2 every
+## Ladungshieb gives a charge, three discharge as the Arkane Welle; with package 3 it also gives a flawless charge
+## while nothing hits her, three discharge as the Sternenstrahl, a hit on her clears them (scripts/combo_charges; their
+## elements come with the element account). Her fox (Fox) only shows: it has no body and deals no damage.
 
 const WEAPON_DAMAGE := 56.0       # weapon_definition Mage "Sternenstab" with weapon_balance
 const POWER_SCALE := 1.0

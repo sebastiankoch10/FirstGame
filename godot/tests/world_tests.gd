@@ -41,8 +41,7 @@ func test_campaign() -> void:
 	T.check("campaign: the hydra lives only in the Versunkener Tempel", hydra_ok)
 	T.check("campaign: the factors of the template (level 1, 3, 9)", T.near(Campaign.level(0)["hp"], 1.0) and T.near(Campaign.level(2)["hp"], 1.8)
 		and T.near(Campaign.level(2)["dmg"], 1.3) and T.near(Campaign.level(8)["xp"], 4.7) and T.near(Campaign.level(8)["hp"], 9.5))
-	T.check("campaign: the main elements as numbers of the element account", Campaign.level(0)["main"] == [0, 2, 3]
-		and Campaign.level(2)["main"] == [1, 6] and Campaign.level(1)["main"] == [5, 2], str(Campaign.level(0)["main"]))
+	T.check("campaign: no level has elements of its own", range(Campaign.count()).all(func(i): return not Campaign.level(i).has("elements") and not Campaign.level(i).has("main")))
 	T.check("campaign: world= starts the first level of that world", Campaign.first_in("nebelgrat") == 3 and Campaign.first_in("wald") == 0
 		and Campaign.first_in("x") == Campaign.DEFAULT and Campaign.clamp_index(20) == 8)
 
@@ -55,8 +54,6 @@ func test_level_values() -> void:
 	T.check("level: life and damage grow by the minute from its factors", T.near(s.hp_mult, 1.0 * (1.0 + 10.0 * Sim.HP_PER_MINUTE))
 		and T.near(s.dmg_mult, 1.0 * (1.0 + 10.0 * Sim.DMG_PER_MINUTE)))
 	var s2 := Sim.new(1, 1)
-	T.check("level: a boss without an identity scatters the main elements of its level", ElementBank.boss_elements("silk", s2.bank.level_main) == [5, 2]
-		and ElementBank.boss_elements("dragon", s2.bank.level_main) == [0])
 	var sc := Bosses.scaling(600.0, s2.level_hp, s2.level_dmg)
 	T.check("level: the bosses of the temple have its factors", T.near(sc["hp"], 1.9 * 1.35) and T.near(sc["damage"], 1.6 * 1.15))
 	T.check("level: an elite has the life factor of its level", T.near(Horde.elite_life(120.0, 1.35), 20.0 * 650.0 * 1.35, 0.01))

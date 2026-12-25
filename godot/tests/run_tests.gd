@@ -449,11 +449,11 @@ func test_heavy() -> void:
 		"k %d front %f side %f" % [s.heavy.k, s.horde.hp[front], s.horde.hp[side]])
 
 func test_combos() -> void:
-	check("packs: hits 1-3 from the start, 4-6 from minute 10, 7-9 from minute 20",
-		[0.0, 599.0, 600.0, 1199.0, 1200.0, 1800.0].map(func(t): return Packs.count_at(t)) == [1, 1, 2, 2, 3, 3])
-	# from minute 20: three packages, the finale, then from the first again
+	check("packs: hits 1-3 from the start, 4-6 after minute 10, 7-9 after minute 20",
+		[0.0, 600.0, 601.0, 1200.0, 1201.0, 1800.0].map(func(t): return Packs.count_at(t)) == [1, 1, 2, 2, 3, 3])
+	# after minute 20: three packages, the finale, then from the first again
 	var s := quiet()
-	s.time = 1200.0
+	s.time = 1201.0
 	dummy(s, 70.0, 0.0)
 	var far := dummy(s, 0.0, 300.0)
 	var ks: Array = []
@@ -470,7 +470,7 @@ func test_combos() -> void:
 					circles += 1
 		if ks.size() >= 13:
 			break
-	check("packs: from minute 20 she strikes 1 2 3 and the Ladungshieb, 4 5 6 and the Ladungshieb, 7 8 9 and the finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1], str(ks))
+	check("packs: after minute 20 she strikes 1 2 3 and the Ladungshieb, 4 5 6 and the Ladungshieb, 7 8 9 and the finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1], str(ks))
 	check("packs: three hits that land charge, the last strike spends it", points == [0, 1, 2, 0, 0, 1, 2, 0, 0, 1, 2, 0, 0], str(points))
 	run(s, 200)
 	circles += events(s, "sword_circle").size()
@@ -479,7 +479,7 @@ func test_combos() -> void:
 	check("combo: each circle strikes a far enemy once", near(100000.0 - s.horde.hp[far], ring_dmg * 3.0, 0.5), "lost %f, one ring %f" % [100000.0 - s.horde.hp[far], ring_dmg])
 	# between minute 10 and 20: two packages, no finale
 	s = quiet()
-	s.time = 600.0
+	s.time = 601.0
 	dummy(s, 70.0, 0.0)
 	ks = []
 	for i in 900:
@@ -489,7 +489,7 @@ func test_combos() -> void:
 				ks.append(ev["k"])
 		if ks.size() >= 9:
 			break
-	check("packs: from minute 10 the second package, no finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 1], str(ks))
+	check("packs: after minute 10 the second package, no finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 1], str(ks))
 	# the cuts of the second package hit all around her
 	s = quiet()
 	s.packs.got = 2

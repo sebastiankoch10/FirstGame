@@ -449,7 +449,7 @@ func _bar() -> void:
 	for i in row.size():
 		_button(Rect2(MAP.position.x + i * (w + gap), BAR_Y, w, 40.0), row[i][0], row[i][1], row[i][2], row[i][3])
 
-## Her class tree: a row for everything of her hits that can carry an element, with the minute it comes (Packs), its
+## Her class tree: a row for everything of her hits that can carry an element, with the boss that brings it (Packs), its
 ## seven stones and, where one stands there, the stage of +50 % damage; below, her points.
 func _left() -> void:
 	var T := sim.talents
@@ -481,8 +481,8 @@ func _left() -> void:
 
 ## When row R of the class tree comes in a run.
 static func when(R: Dictionary) -> String:
-	var at: float = Packs.AT[int(R["pack"]) - 1]
-	return "von Anfang an" if at <= 0.0 else "ab Minute %d" % int(at / 60.0)
+	var p := int(R["pack"]) - 1
+	return "von Anfang an" if p <= 0 else "nach dem Boss von Minute %d" % Packs.minute_of(p)
 
 static func row_icon(group: String) -> String:
 	return "tal_" + group + ("" if group.ends_with("flow") else "_1")
