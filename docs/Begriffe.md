@@ -75,9 +75,9 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Element:** das Thema einer Fähigkeit: Feuer, Eis, Blitz, Wind, Erde, Licht oder Dunkelheit.
 - **Fassung:** eine Form mit einem Element. Jede ist eine eigene Fähigkeit mit eigenem Namen (Kette und Blitz ergeben den Kettenblitz). Auch die Elementversion der Auto-Hits heißt Fassung.
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
-- **Reaktion:** was geschieht, wenn eine Fähigkeit mit zwei Kugeln verschiedener Elemente trifft, etwa Dampf aus Feuer und Eis. Fähigkeiten reagieren nur mit sich selbst, nie miteinander oder mit der Waffe. → [[Formen & Elemente]] 5
+- **Reaktion:** was geschieht, wenn auf einem Gegner zwei verschiedene Elemente zusammenkommen, etwa Dampf aus Feuer und Eis: von zwei Zaubern oder von einem Zauber mit zwei Kugeln. Die Waffe löst keine aus. → [[Formen & Elemente]] 5
 - **Fusion:** gibt es seit 25.12.2026 nicht mehr. Früher verschmolzen zwei aktive Fähigkeiten auf Rang 9 zu einer neuen.
-- **Gabe:** eine seltene Karte, die die Reaktion einer Fähigkeit mit zwei Kugeln verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
+- **Gabe:** eine seltene Karte, die die Reaktion von zwei Elementen deiner Zauber verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentfenster Elementfassungen der Auto-Hits; der Stand steht nur dort, nicht im HUD (seit 25.12.).
 - **Elementarbehältnis:** je Element eines, nur im Lauf, im HUD rechts als **Rosette** aus sieben Kugeln. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.

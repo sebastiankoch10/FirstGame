@@ -9,6 +9,7 @@ func run_all(runner) -> void:
 	T = runner
 	test_data()
 	test_no_pile()
+	test_between()
 	test_two_orbs()
 	test_gap()
 	test_all_pairs()
@@ -56,20 +57,54 @@ func test_data() -> void:
 	T.check("reactions: the times of GameMaker (RX_SPELL_GAP 1.5, RX_SPELL_QUEUE 40, RX_HOLD_IO .32)",
 		T.near(Reactions.time_of("spell_gap"), 1.5) and int(Reactions.time_of("spell_queue")) == 40 and T.near(Reactions.time_of("hold_io"), 0.32))
 
-## Only an ability with two orbs of different elements reacts, and with itself alone (user 25.12.2026).
+## Abilities react with each other through the element they leave on an enemy (user 25.12.2026, "Zwischen allen Elementen").
+func test_between() -> void:
+	var s: Sim = T.quiet()
+	var e := _foe(s, 200.0, 0.0)
+	var n := _foe(s, 900.0, 0.0)
+	_form(0).hit(s, e, 10.0, 0.0)
+	T.check("reactions: a first hit of fire leaves fire and sets nothing off", s.reactions.pending.is_empty() and s.reactions.state_of(s, e) == 0)
+	_form(0).hit(s, e, 10.0, 0.0)
+	T.check("reactions: fire on fire does not react", s.reactions.pending.is_empty())
+	s.horde.burn_time[e] = 50.0
+	s.take_events()
+	_form(1).hit(s, e, 10.0, 0.0)
+	var ig: Array = T.events(s, "rx_ignite")
+	T.check("reactions: ice of another ability on a burning enemy: Dampf, and the fire is gone",
+		ig.size() == 1 and ig[0]["a"] == 1 and ig[0]["el"] == 0 and s.reactions.state_of(s, e) == -1 and s.horde.burn_time[e] == 0.0 and s.reactions.pending.size() == 1)
+	_form(2).hit(s, e, 10.0, 0.0)
+	_form(3).hit(s, e, 10.0, 0.0)
+	T.check("reactions: within 1.5 s nothing more goes off there, the last element stays on it", s.reactions.pending.size() == 1 and s.reactions.state_of(s, e) == 3)
+	_form(0).hit(s, n, 10.0, 0.0)
+	T.run(s, 4 * 60 + 5)
+	_form(1).hit(s, n, 10.0, 0.0)
+	T.check("reactions: after 4 s the element has gone", s.reactions.seen.get("0_1", 0) == 1 and s.reactions.pending.is_empty() and s.reactions.state_of(s, n) == 1)
+	var bad: Array = []
+	for a in Elements.COUNT:
+		for b in Elements.COUNT:
+			var q: Sim = T.quiet()
+			var i := _foe(q, 200.0, 0.0)
+			_form(a).hit(q, i, 10.0, 0.0)
+			_form(b).hit(q, i, 10.0, 0.0)
+			T.run(q, 90)
+			if q.reactions.seen.get(Reactions.key(a, b), 0) != (0 if a == b else 1):
+				bad.append([a, b])
+	T.check("reactions: between all seven elements, in both orders", bad.is_empty(), str(bad))
+	var w: Sim = T.quiet()
+	var m := _foe(w, 200.0, 0.0)
+	_form(0).hit(w, m, 10.0, 0.0)
+	w.reactions.weapon_hit(w, m)
+	T.check("reactions: her weapon sets nothing off and leaves the element", w.reactions.pending.is_empty() and w.reactions.state_of(w, m) == 0)
+	_two(1, 2).hit(w, m, 10.0, 0.0)
+	T.check("reactions: an ability with two orbs sets its own pair off, not the one with what lies there",
+		w.reactions.pending.size() == 1 and Reactions.key(w.reactions.pending[0]["a"], w.reactions.pending[0]["b"]) == "1_2")
+
+## An ability with orbs of two different elements reacts by itself.
 func test_two_orbs() -> void:
 	var s: Sim = T.quiet()
 	var e := _foe(s, 200.0, 0.0)
-	var ice := _form(1)
-	var fire := _form(0)
-	T.check("reactions: the Fassungen of the tests carry their element", ice.el == 1 and fire.el == 0)
 	s.horde.burn_time[e] = 50.0
 	s.take_events()
-	for k in 3:
-		for f in [ice, fire, _form(2), _form(6)]:
-			f.hit(s, e, 10.0, 0.0)
-	T.check("reactions: ice on a burning enemy, then fire, lightning, darkness: nothing reacts and it goes on burning",
-		s.reactions.pending.is_empty() and T.events(s, "rx_ignite").is_empty() and s.horde.burn_time[e] >= 50.0)
 	_two(0, 0).hit(s, e, 10.0, 0.0)
 	T.check("reactions: two orbs of the same element do not react", s.reactions.pending.is_empty() and not Reactions.reacts(_two(3, 3)))
 	_two(0, 1).hit(s, e, 10.0, 0.0)
@@ -298,7 +333,7 @@ func test_in_play() -> void:
 			_foe(s, 60.0 + 20.0 * (k % 4), -40.0 + 30.0 * int(k / 4.0))
 		T.run(s, 600)
 		seen.append(s.reactions.seen.duplicate())
-	T.check("reactions: Feuerball and Frostnova among enemies do not react; with ice in the Feuerball Dampf comes", seen[0].is_empty() and seen[1].keys() == ["0_1"], str(seen))
+	T.check("reactions: Feuerball and Frostnova among enemies: Dampf, with ice in the Feuerball more of it", seen[0].keys() == ["0_1"] and seen[1].keys() == ["0_1"] and seen[1]["0_1"] > seen[0]["0_1"], str(seen))
 
 ## A heap: everyone reacts, but each takes the damage of one reaction only (user 25.12.2026).
 func test_no_pile() -> void:
@@ -349,11 +384,11 @@ func test_never_fuse() -> void:
 	for n in 60:
 		for c in s.abilities.offers(20 + n):
 			types[c.get("type", "")] = true
-	T.check("reactions: three abilities on rank 9 whose elements react are never offered as one", s.reactions.offers(s.abilities).is_empty()
+	T.check("reactions: three abilities on rank 9 whose elements react are never offered as one", s.reactions.offers(s.abilities).all(func(o): return o["type"] == "duo")
 		and not types.keys().any(func(k): return String(k).begins_with("fus")), str(types.keys()))
 	T.check("reactions: they stay on their three places with their own names", s.abilities.active.map(func(f): return [f.id, f.rank]) == [[101, 9], [104, 9], [103, 9]])
 	s.abilities.enabled = true
 	_foe(s, 60.0, 0.0, 1.0e6)
 	T.run(s, 900)
-	T.check("reactions: each goes on being cast, and nothing reacts without a second orb", s.abilities.active.all(func(f): return f.casts > 0) and s.reactions.seen.is_empty(),
+	T.check("reactions: each goes on being cast, and they react with each other", s.abilities.active.all(func(f): return f.casts > 0) and not s.reactions.seen.is_empty(),
 		"%s %s" % [str(s.abilities.active.map(func(f): return f.casts)), str(s.reactions.seen)])

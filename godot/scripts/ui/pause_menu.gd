@@ -43,7 +43,7 @@ const ROLE := ["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Fe
 	"Bricht den Boden auf: schwere Treffer, haelt fest (Lawine).",
 	"Richtet von oben und schuetzt: Saeulen, Sterne und Heilung (Sternenfall, Sonnenurteil, Lichtfee).",
 	"Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Nachtraben)."]
-const RULE := "Eine Faehigkeit reagiert nur mit sich selbst: Mit Kugeln von zwei Elementen in ihren Sockeln zuenden ihre Treffer die Reaktion. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
+const RULE := "Ein Treffer eines Zaubers hinterlaesst dessen Element auf dem Gegner. Trifft ein Zauber mit einem anderen Element, zuendet die Reaktion und verbraucht es. Ein Zauber mit Kugeln von zwei Elementen zuendet sie allein. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
 
 var sim: Sim
 var audio: Sfx
@@ -182,44 +182,43 @@ func owned() -> Dictionary:
 	spell.fill(false)
 	weapon.resize(ElementBank.COUNT)
 	weapon.fill(false)
-	var pairs: Array = []
 	for f: Form in sim.abilities.active:
 		for el in [f.el, f.el2]:
 			if el >= 0:
 				spell[el] = true
-		var q := [mini(f.el, f.el2), maxi(f.el, f.el2)]
-		if not Reactions.pair(f.el, f.el2).is_empty() and not pairs.has(q):
-			pairs.append(q)
-	pairs.sort()
 	for p in sim.packs.got:
 		var we := sim.hit_element(p)
 		if we >= 0 and we < ElementBank.COUNT:
 			weapon[we] = true
-	return {"spell": spell, "weapon": weapon, "pairs": pairs}
+	return {"spell": spell, "weapon": weapon, "pairs": Reactions.pairs_of(sim.abilities)}
 
 ## The rows under the circle from y0 down to y1: [{kind, rect, pair, text}], kind "pair" (a reaction she can set off) or
-## "hint" (none). Few reactions stand with their line of text; the more there are, the closer they stand, so that none
-## ever leaves the panel.
+## "hint" (none). Few reactions stand with their line of text; the more there are, the closer they stand, at last in two
+## columns, so that none ever leaves the panel (at most 15).
 func reaction_rows(O: Dictionary, x: float, w: float, y0: float, y1: float) -> Array:
 	var out: Array = []
-	for text_on in [true, false]:
-		out = _reaction_rows(O, x, w, y0, text_on)
+	for step in 3:
+		out = _reaction_rows(O, x, w, y0, step)
 		if (out[-1]["rect"] as Rect2).end.y <= y1:
 			break
 	return out
 
-func _reaction_rows(O: Dictionary, x: float, w: float, y0: float, text_on: bool) -> Array:
+func _reaction_rows(O: Dictionary, x: float, w: float, y0: float, step: int) -> Array:
 	if O["pairs"].is_empty():
 		return [{"kind": "hint", "rect": Rect2(x, y0, w, 26.0)}]
 	var out: Array = []
 	var y := y0
-	for q in O["pairs"]:
+	var cols := 2 if step == 2 else 1
+	var n: int = O["pairs"].size()
+	for i in n:
+		var q: Array = O["pairs"][i]
 		var h := 30.0
-		var text := String(Reactions.pair(q[0], q[1]).get("text", "")) if text_on else ""
+		var text := String(Reactions.pair(q[0], q[1]).get("text", "")) if step == 0 else ""
 		if text != "":
 			h = 32.0 + Ui.sans().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w - 4.0, 16).y
-		out.append({"kind": "pair", "rect": Rect2(x, y, w, h), "pair": q, "text": text})
-		y += h + (10.0 if text != "" else 0.0)
+		out.append({"kind": "pair", "rect": Rect2(x + (i % cols) * w / cols, y, w / cols, h), "pair": q, "text": text})
+		if i % cols == cols - 1 or i == n - 1:
+			y += h + (10.0 if text != "" else 0.0)
 	return out
 
 ## The connection line under the pointer ([a, b] or []): within 10 points, never over a node.
@@ -629,7 +628,7 @@ func _para(x: float, y: float, s: String, w: float, size: int, col: Color) -> fl
 	return y + h
 
 ## The seven elements in a circle (mv3_element_window): lit only those of her active abilities, a line in both colours
-## between every two that one ability sets off; the elements on her weapon's hits have a gold ring and neither light nor line.
+## between every two of them that react; the elements on her weapon's hits have a gold ring and neither light nor line.
 ## Below the rule, her reactions; the pointer on an element, a line or a row
 ## without its text explains it.
 func _element_window(R: Rect2) -> void:
@@ -677,7 +676,7 @@ func _element_window(R: Rect2) -> void:
 		var q: Rect2 = r["rect"]
 		match r["kind"]:
 			"hint":
-				_para(q.position.x, q.position.y, "Noch keine: Lege eine Kugel eines anderen Elements in den zweiten Sockel.", q.size.x, 17, Ui.MUTED)
+				_para(q.position.x, q.position.y, "Noch keine: Deine aktiven Zauber tragen noch keine zwei Elemente.", q.size.x, 17, Ui.MUTED)
 			_:
 				_equation(q.position.x, q.position.y + 12, r["pair"][0], r["pair"][1], String(Reactions.pair(r["pair"][0], r["pair"][1]).get("name", "")), 19, Ui.TEXT)
 				if r["text"] != "":

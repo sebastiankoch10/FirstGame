@@ -284,10 +284,20 @@ func test_finished_offers() -> void:
 				other = e
 	var nf: Form = A.give_element(q2, f, other, 0) if f != null and other >= 0 else null
 	T.check("finished offers: an orb still reforges it into another Fassung in its place", nf != null and nf.el == other and nf.key == f.key and nf.rank == 1 and A.active[0] == nf)
-	# a new ability reacts with none of hers: its card says nothing of the kind (user 25.12.2026)
+	# the card of a new ability names the abilities of hers its element reacts with
 	var m: Sim = T.quiet()
 	m.abilities.learn(m, 101)
-	T.check("finished offers: no card names a reaction with another ability", not m.abilities.card(m, {"id": 103, "level": 0, "active": true}).has("mates"))
+	var c1: Dictionary = m.abilities.card(m, {"id": 103, "level": 0, "active": true})
+	var c2: Dictionary = m.abilities.card(m, {"id": Abilities.fassung(402, 0), "level": 0, "active": true})
+	var c3: Dictionary = m.abilities.card(m, {"id": 402, "level": 0, "active": true})
+	var c4: Dictionary = m.abilities.card(m, {"id": 101, "level": 1, "active": true})
+	var ms: Array = c1.get("mates", [])
+	T.check("finished offers: a new card names the ability of hers it reacts with", ms.size() == 1 and ms[0]["with"] == "Feuerball" and ms[0]["name"] == "Ueberladung", str(ms))
+	T.check("finished offers: no such line for the same element, the neutral form or an upgrade", not c2.has("mates") and not c3.has("mates") and not c4.has("mates"))
+	m.abilities.learn(m, 721)
+	var c5: Dictionary = m.abilities.card(m, {"id": 751, "level": 0, "active": false})
+	var c6: Dictionary = m.abilities.card(m, {"id": 103, "level": 0, "active": true})
+	T.check("finished offers: a passive that strikes counts, one that only heals does not", not c5.has("mates") and c6.get("mates", []).size() == 2, str(c6.get("mates", [])))
 	# every finished ability fits its card: the whole text, every value above the lines over the button
 	var bad: Array = []
 	for form_id in pool:

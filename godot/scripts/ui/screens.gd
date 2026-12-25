@@ -758,10 +758,13 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		line += "  -  GROSSER SPRUNG"
 	var gold: bool = c["new"] or vp or c.get("variants", false)
 	Ui.text(self, Ui.cond_b(), cx, y + 310, line, 16, Ui.GOLD_HI if gold else Ui.MUTED, 1, 0.6)
-	# above the button: the change a choice replaces
+	# above the button: the change a choice replaces, what a new ability reacts with
 	var foot: Array = []
 	if vp:
 		foot = [["Statt: " + c["other"], Ui.MUTED]]
+	elif c.has("mates"):
+		for m in (c["mates"] as Array).slice(0, 2):
+			foot.append(["Reagiert mit %s: %s" % [m["with"], m["name"]], Ui.GOLD])
 	elif c.get("variants", false):
 		foot = [["Danach waehlst du eine von zwei Aenderungen.", Ui.GOLD]]
 	var fit := card_fit(c, foot.size())
