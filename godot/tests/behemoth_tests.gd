@@ -15,6 +15,8 @@ func run_all(runner) -> void:
 	test_walk()
 	test_catch_up()
 	test_script()
+	test_strikes()
+	test_tread()
 	test_revive()
 
 func _sim() -> Sim:
@@ -325,7 +327,7 @@ func test_script() -> void:
 		for x in s.bosses.banner:
 			if not says.has(x["text"]):
 				says.append(x["text"])
-	T.check("behemoth: its fight begins as written", order.size() >= 4 and order.slice(0, 4) == ["spit", "roots", "mushrooms", "stomp"], str(order))
+	T.check("behemoth: its fight begins as written", order.size() >= 4 and order.slice(0, 6) == ["strike", "spit", "roots", "strike", "task", "mushrooms"], str(order))
 	T.check("behemoth: its names are said: the phase, Wurzelgriff, the Moorkessel", says.has("Phase 1 - Brodelnder Sumpf") and says.has("Wurzelgriff")
 		and says.has("Moorkessel"), str(says))
 	var s2 := _sim()
@@ -336,8 +338,63 @@ func test_script() -> void:
 		s2.step({})
 		if b2["state"] == "windup":
 			seen[b2["cast_key"]] = true
-	T.check("behemoth: in minute 10 it uses its first three abilities only", seen.keys().all(func(k): return k in ["spit", "acid", "roots"])
-		and seen.size() == 3, str(seen.keys()))
+	T.check("behemoth: in minute 10 it uses its first three abilities only", seen.keys().all(func(k): return k in ["spit", "acid", "roots", "strike", "task"])
+		and seen.size() == 5, str(seen.keys()))
+
+## Its plain strikes (Boss-Design E6c): no name bar, a short rest; the paw only when she is near.
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _behemoth(s)
+	var def: BossDef = b["def"]
+	T.check("behemoth: a plain strike has no name bar", def.step_extra(s, b, {"a": "strike", "k": "paw"}) and b["cast_key"] == "strike" and b["cast"] == ""
+		and _kinds(s, b) == {"swamp_paw": 1} and T.near(def.rest(b), 0.4))
+	T.check("behemoth: the paw reaches her where she stands", Hazards.contains(s.hazards.list[0], s.hero.x, s.hero.y - Hazards.FEET))
+	s.hazards.drop_owner(b["hid"])
+	b["y"] = s.hero.y - 460.0
+	def.step_extra(s, b, {"a": "strike", "k": "paw"})
+	T.check("behemoth: she keeps away: the roots come for her instead", _kinds(s, b) == {"swamp_vine": 1}
+		and Hazards.contains(s.hazards.list[0], s.hero.x, s.hero.y - Hazards.FEET), str(_kinds(s, b)))
+
+## Pilze austreten: two of them, three from the third phase on, never two at once.
+func test_tread() -> void:
+	var s := _sim()
+	var b := _behemoth(s)
+	var def: BossDef = b["def"]
+	def.step_extra(s, b, {"a": "task", "k": "tread"})
+	var two := _of(s, b, "swamp_tread")
+	T.check("behemoth: two mushrooms swell, each with its own time", two.size() == 2 and b["cast"] == "Pilze austreten"
+		and absf(float(two[0]["warning"]) - float(two[1]["warning"])) > 1.0)
+	T.check("behemoth: she stands on none of them", two.all(func(h): return not Hazards.contains(h, s.hero.x, s.hero.y - Hazards.FEET)))
+	# she treads them out, the tautest first
+	two.sort_custom(func(p, q): return p["warning"] < q["warning"])
+	s.hero.hp = s.hero.max_hp
+	var soaked := 0
+	for n in 60 * 6:
+		if n > 50 and soaked < 2:
+			s.hero.x = two[soaked]["x"]
+			s.hero.y = float(two[soaked]["y"]) + Hazards.FEET
+		s.step({})
+		soaked += s.take_events().filter(func(e): return e["t"] == "hz_tower").size()
+		if soaked >= 2:
+			break
+	T.check("behemoth: both trodden out, nothing reaches her", soaked == 2 and T.near(s.hero.hp, s.hero.max_hp), "%d hp %f" % [soaked, s.hero.hp])
+	s.step({})
+	T.check("behemoth: then the task is over at once", b["state"] != "windup", b["state"])
+	# one bursts: its poison reaches her wherever she is
+	var s2 := _sim()
+	var b2 := _behemoth(s2)
+	(b2["def"] as BossDef).step_extra(s2, b2, {"a": "task", "k": "tread"})
+	s2.hero.hp = s2.hero.max_hp
+	var by := ""
+	for n in 60 * 4:
+		s2.step({})
+		if by == "" and s2.hero.hp < s2.hero.max_hp:         # later on her poison works
+			by = s2.last_hurt
+	T.check("behemoth: one that bursts hurts her over the whole field", by == "Berstender Pilz", by)
+	s2.hazards.drop_owner(b2["hid"])
+	b2["phase"] = 3
+	(b2["def"] as BossDef).step_extra(s2, b2, {"a": "task", "k": "tread"})
+	T.check("behemoth: from the third phase on there are three", _of(s2, b2, "swamp_tread").size() == 3)
 
 func test_revive() -> void:
 	var s: Sim = T.quiet()

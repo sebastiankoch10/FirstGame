@@ -2,8 +2,9 @@ extends BossDef
 ## The Sumpfbehemoth Mireheart (bv2_attack_profile "behemoth", bv2_encounter_attack_begin, bv2_encounter_release,
 ## bv2_encounter_move, bv2_summon and dult_timeline_kind of the GameMaker version): nine attacks of poison, roots, mud
 ## and spores, its brood, and its written fight in four phases (70 / 40 / 10 % of its life). Every attack is made of the
-## shared blocks (Hazards, the lobbed shot of Shots, the brood of Horde); numbers and order come unchanged from
-## GameMaker. In the 3D world its breath and spit leave the ground below its mouth, as the dragon's (GameMaker: the
+## shared blocks (Hazards, the lobbed shot of Shots, the brood of Horde); their numbers come unchanged from GameMaker.
+## Since 25.12.2026 (Boss-Design E6c) plain strikes (PAW, VINE) come between its great attacks, a pause follows each
+## of them, and it sets a task: mushrooms that have to be trodden out before they burst (TREAD). In the 3D world its breath and spit leave the ground below its mouth, as the dragon's (GameMaker: the
 ## mouth point of the flat picture, 140 above its feet).
 
 const MOUTH_AHEAD := 70.0                 # bv2_behemoth_mouth: 70 ahead along its facing of eight, 30 deep
@@ -28,6 +29,10 @@ const BROOD_PACE := 0.9
 const BROOD_BODY := 12.0
 const BROOD_LIFE := 18.0
 const BROOD_CAP := 6
+const PAW := [320.0, 116.0, 0.80]         # a strike with its front legs: radius, span, warning
+const PAW_REACH := 330.0                  # she stands farther away than this: it sends a root instead
+const VINE := [680.0, 58.0, 0.85]         # a root through her place and on: length, width, warning
+const TREAD := {"r": 58.0, "first": 3.2, "step": 1.7, "hold": 0.12, "rise": 0.7, "away": 210.0}
 ## bv2_attack_profile "behemoth": warning, active, damage, reach, and whether its picture breathes or spits (spore)
 ## or swipes with its front legs (bv2_spore_animation).
 const PROFILE := {
@@ -44,6 +49,7 @@ func _init() -> void:
 	contact = 14.0
 	main = true
 	enrage_name = "Moorgrab"
+	mats = ["mire"]
 	death = 1.5
 	intro = 1.7                           # bv2_encounter_init
 	abilities = [["spit", "Giftgespucke"], ["acid", "Saeurepfuetzen"], ["roots", "Packende Wurzeln"], ["mushrooms", "Pilzexplosion"],
@@ -54,6 +60,8 @@ func phase_of(share: float) -> int:
 	return 4 if share <= 0.10 else (3 if share <= 0.40 else (2 if share <= 0.70 else 1))
 
 func rest(b: Dictionary) -> float:
+	if b["cast_key"] == "strike":
+		return 0.4
 	return super.rest(b) * (1.0 - FAR_CUT * float(b.get("pressure", 0.0)))
 
 ## The written fight (dult_timeline_kind "behemoth").
@@ -63,51 +71,136 @@ func timeline(_b: Dictionary, phase: int) -> Dictionary:
 			return {"loop": 1, "steps": [
 				{"a": "say", "text": "Phase 2 - Verfaulter Grund", "phase": true},
 				{"a": "attack", "k": "brood"},
+				{"a": "strike", "k": "vine"},
 				{"a": "attack", "k": "breath"},
+				{"a": "rest", "t": 1.3},
 				{"a": "arena", "r": 340.0, "dur": 16.0, "say": "Sporenkessel"},
-				{"a": "attack", "k": "mushrooms", "cut": 2.5},
+				{"a": "task", "k": "tread"},
 				{"a": "attack", "k": "acid", "cut": 2.0},
 				{"a": "attack", "k": "stomp"},
-				{"a": "rest", "t": 1.2},
+				{"a": "rest", "t": 1.4},
+				{"a": "strike", "k": "paw"},
+				{"a": "strike", "k": "vine"},
 				{"a": "attack", "k": "wave", "cut": 2.0, "say": "Schlammflut"},
+				{"a": "attack", "k": "mushrooms", "cut": 2.5},
+				{"a": "strike", "k": "paw"},
 				{"a": "attack", "k": "breath"},
-				{"a": "rest", "t": 1.2}]}
+				{"a": "rest", "t": 1.4}]}
 		3:
 			return {"loop": 1, "steps": [
 				{"a": "say", "text": "Phase 3 - Verfallsbluete", "phase": true},
 				{"a": "attack", "k": "bloom", "cut": 3.0},
+				{"a": "strike", "k": "paw"},
 				{"a": "attack", "k": "roots"},
+				{"a": "rest", "t": 1.3},
 				{"a": "arena", "r": 330.0, "dur": 18.0, "to": 260.0, "say": "Ertrinkender Kessel"},
 				{"a": "attack", "k": "acid", "cut": 2.0},
+				{"a": "strike", "k": "vine"},
 				{"a": "attack", "k": "wave", "cut": 2.0},
 				{"a": "attack", "k": "brood"},
-				{"a": "rest", "t": 1.0},
+				{"a": "rest", "t": 1.3},
+				{"a": "task", "k": "tread"},
+				{"a": "strike", "k": "paw"},
+				{"a": "strike", "k": "vine"},
 				{"a": "attack", "k": "bloom", "cut": 2.5, "say": "Doppelte Bluete"},
 				{"a": "attack", "k": "mushrooms"},
-				{"a": "rest", "t": 1.2}]}
+				{"a": "rest", "t": 1.4}]}
 		4:
 			return {"loop": 2, "steps": [
 				{"a": "say", "text": "Phase 4 - Moorgrab", "phase": true},
 				{"a": "arena", "r": 400.0, "dur": 150.0, "to": 230.0, "keep": true},
 				{"a": "attack", "k": "bloom", "cut": 2.0, "say": "Letzte Bluete"},
+				{"a": "strike", "k": "paw"},
 				{"a": "attack", "k": "wave", "cut": 1.5},
 				{"a": "attack", "k": "breath"},
-				{"a": "attack", "k": "mushrooms", "cut": 2.0},
+				{"a": "rest", "t": 1.2},
+				{"a": "task", "k": "tread"},
+				{"a": "strike", "k": "vine"},
 				{"a": "attack", "k": "stomp"},
 				{"a": "attack", "k": "acid", "cut": 1.5},
+				{"a": "strike", "k": "paw"},
 				{"a": "attack", "k": "spit"},
-				{"a": "rest", "t": 1.0}]}
+				{"a": "rest", "t": 1.2}]}
 	return {"loop": 1, "steps": [
 		{"a": "say", "text": "Phase 1 - Brodelnder Sumpf", "phase": true},
+		{"a": "strike", "k": "paw"},
 		{"a": "attack", "k": "spit"},
 		{"a": "attack", "k": "roots", "cut": 1.5, "say": "Wurzelgriff"},
+		{"a": "rest", "t": 1.3},
+		{"a": "strike", "k": "vine"},
+		{"a": "task", "k": "tread"},
 		{"a": "arena", "r": 360.0, "dur": 16.0, "say": "Moorkessel"},
 		{"a": "attack", "k": "mushrooms", "cut": 3.0},
+		{"a": "strike", "k": "paw"},
 		{"a": "attack", "k": "stomp"},
-		{"a": "rest", "t": 1.2},
+		{"a": "rest", "t": 1.4},
+		{"a": "strike", "k": "vine"},
+		{"a": "strike", "k": "paw"},
 		{"a": "attack", "k": "acid", "cut": 2.0, "say": "Saeureregen"},
 		{"a": "attack", "k": "wave"},
-		{"a": "rest", "t": 1.2}]}
+		{"a": "rest", "t": 1.4}]}
+
+## Its strikes and its task (Boss-Design E6c). A strike hurts like its spit, a mushroom like those of its attack.
+func step_extra(sim, b: Dictionary, s: Dictionary) -> bool:
+	if b["dying"] or not s["a"] in ["strike", "task"]:
+		return false
+	var hero: Hero = sim.hero
+	b["dir"] = facing_of(b, hero)
+	b["target"] = Vector2(hero.x, hero.y - Hazards.FEET)
+	if s["a"] == "task":
+		return _tread(sim, b)
+	b["spore"] = false
+	var o := Vector2(b["x"], float(b["y"]) - Hazards.FEET)
+	var t: Vector2 = b["target"]
+	var a := U.pdir(o.x, o.y, t.x, t.y)
+	var d := dmg(b, PROFILE["spit"][2])
+	if s["k"] == "paw" and o.distance_to(t) < PAW_REACH:
+		var w := warn(b, PAW[2], 0.55)
+		sim.hazards.cone(b["hid"], "swamp_paw", o.x, o.y, PAW[0], a, PAW[1], w, 0.25, d, "Prankenhieb", {"hit_once": true})
+		return strike_now(sim, b, "paw", w, 0.3)
+	var w := warn(b, VINE[2], 0.55)
+	var from := o + Vector2(U.ldx(90.0, a), U.ldy(90.0, a))
+	if from.distance_to(t) > VINE[0] * 0.6:                      # it always runs through her place and on
+		from = t - Vector2(U.ldx(VINE[0] * 0.6, a), U.ldy(VINE[0] * 0.6, a))
+	sim.hazards.line(b["hid"], "swamp_vine", from.x, from.y, from.x + U.ldx(VINE[0], a), from.y + U.ldy(VINE[0], a), VINE[1], w, 0.3, d, "Rankenhieb", {"hit_once": true})
+	return strike_now(sim, b, "vine", w, 0.3)
+
+static func _swells(sim, b: Dictionary) -> bool:
+	for h in sim.hazards.list:
+		if int(h["owner"]) == int(b["hid"]) and h["kind"] == "swamp_tread" and float(h["age"]) < float(h["warning"]):
+			return true
+	return false
+
+## Pilze austreten: swollen mushrooms grow round her, each with its own time; the tautest bursts first. One she has
+## trodden out is gone, one that bursts throws its poison over the whole field.
+func _tread(sim, b: Dictionary) -> bool:
+	var rng := chance(b)
+	var many := 3 if int(b["phase"]) >= 3 else 2
+	var t: Vector2 = b["target"]
+	var c := t
+	var far: float = TREAD["away"]
+	if b["cage"] != null:                                        # inside the cauldron, round its middle
+		c = Vector2(b["cage"]["x"], float(b["cage"]["y"]) - Hazards.FEET)
+		far = minf(far, Bosses.cage_radius(b) * 0.62)
+	var a0 := rng.randf() * 360.0
+	var order: Array = range(many)
+	for i in many:                                               # which place has the shortest time
+		var k := rng.randi_range(i, many - 1)
+		var x: int = order[i]
+		order[i] = order[k]
+		order[k] = x
+	var d := dmg(b, PROFILE["mushrooms"][2])
+	var last := 0.0
+	for i in many:
+		var a := a0 + i * 360.0 / many
+		var q := inside(sim, c.x + U.ldx(far, a), c.y + U.ldy(far, a), 90.0)
+		q = sim.map.resolve(q.x, q.y, 30.0)
+		var w: float = float(TREAD["first"]) + float(order[i]) * float(TREAD["step"])
+		last = maxf(last, w)
+		sim.hazards.tower(b["hid"], "swamp_tread", q.x, q.y, TREAD["r"], w, d, "Berstender Pilz",
+			{"tread": TREAD["hold"], "tread_from": TREAD["rise"], "poison": 2.0})
+	b["spore"] = true
+	return task_now(sim, b, last, 0.5, "Pilze austreten")
 
 # ---------------------------------------------------------------- its body
 
@@ -138,6 +231,8 @@ func reset(sim, b: Dictionary) -> void:
 func tick(sim, b: Dictionary) -> void:
 	var hero: Hero = sim.hero
 	b["dir"] = facing_of(b, hero)
+	if b["cast_key"] == "task" and b["state"] == "windup" and float(b["attack_age"]) > float(TREAD["rise"]) and not _swells(sim, b):
+		b["warning"] = minf(b["warning"], b["attack_age"])          # all trodden out: it goes on at once
 	b["turn"] = maxf(0.0, float(b["turn"]) - U.DT)
 	var dist := U.pdist(b["x"], b["y"], hero.x, hero.y)
 	var far: bool = b["far"]
