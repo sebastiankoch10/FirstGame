@@ -9,6 +9,11 @@ Nutzer: höhere Qualität der Zauber, immer zuerst das Gegenstück in Path of Ex
 Tests: Godot-Logik 2243 PASS, 0 FAIL (in vier Teilen gleichzeitig, der Skriptfehler-Punkt zählt je Teil); `vault_check.py` PASS; `qa`: ein Fehler (Felsbild fehlt in beiden Wüstenwelten), behoben; `visual-qa`: Feuerball PASS, Mängel an den anderen vier (schwarze Flecken, Lücken im Feuer, zu gleichmäßiges Eis, Blitz zu lange weiß), behoben und von Claude an Einzelbildern nachgeprüft; Leistung im Vergleich (150 Gegner, alle fünf auf Stufe 9, je zwei Läufe): alt 25,4, neu 25,8 ms je Bild, also gleich; das Ziel von 60 Bildern je Sekunde verfehlen beide (37 bis 42). Voller Lasttest NOT RUN.
 Dateien: neu `fx_spells.gd`, `fx_craft.gd`, `fx_shard`, `fx_streak`, `fx_fork`, `fx_slab`, `fx_hole`, `fx_jet` (`godot/shaders/`), `godot/assets/fx/matter/blaze.png`; geändert `fx.gd`, `fx_kit.gd`, `fx_matter.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `matter.gdshaderinc`, `matter_sprite.gdshader`, `matter_sim.py`, `matter_sheet.py`, Doku.
 
+### 25.12.2026 · Claude · Tempelskorpion holt kräftiger aus
+Wunsch des Nutzers nach dem Glasskorpion: Schwanz weiter zurück, Zwischenbild vor dem Stich, Scheren weiter offen, Beine höher; neue Filme per Klick bestätigt („Passt so“), Zahlen unverändert.
+Tests: `run.py import` PASS, Godot-Logik 2243 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` für diese Fassung und Lasttest NOT RUN.
+Dateien: `tests/tools/bildki/glieder.py`, `godot/assets/figures/temple_scorpion.*`, `FirstGame_ArtPack/gegner_2026-12/temple_scorpion.*`.
+
 ### 25.12.2026 · Claude · Glasskorpion fertig und im Spiel
 Krieger der Wüste aus Glas statt des Skelettkriegers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Er holt weiter aus als der Tempelskorpion; der bekommt das auf Wunsch des Nutzers auch.
 Tests: `run.py import` PASS, Godot-Logik 2243 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Größe und Stand, Ausholen und Stich seitlich und schräg vorn, lose Krümel PASS; Kontrast auf dem blauen Glas, Laufen, Fuge an der Schere von hinten UNKLAR; Einheit der fünf Richtungen (schräg von hinten wirkt anders) und Stich von vorn und hinten FAIL (offen, der Nutzer hat diese Fassung bestätigt); Lasttest NOT RUN.
