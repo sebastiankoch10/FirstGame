@@ -1,0 +1,29 @@
+{
+  "name": "saeulenreihe_versunken",
+  "masse_m": [
+    8.7396,
+    2.4434,
+    4.3
+  ],
+  "tiefster_punkt_m": -0.3,
+  "dreiecke": 1774,
+  "texturen": [
+    "materialien/inselstein/inselstein_farbe.png",
+    "materialien/seetang_blatt/seetang_blatt_farbe.png"
+  ],
+  "materialien": [
+    "inselstein",
+    "seetang_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

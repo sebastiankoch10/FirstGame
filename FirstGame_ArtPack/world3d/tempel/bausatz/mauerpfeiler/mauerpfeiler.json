@@ -1,0 +1,35 @@
+{
+  "name": "mauerpfeiler",
+  "masse_m": [
+    2.199,
+    2.199,
+    6.7242
+  ],
+  "tiefster_punkt_m": -2.4917,
+  "dreiecke": 472,
+  "texturen": [
+    "materialien/dachziegel/dachziegel_farbe.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png",
+    "materialien/tempelquader/tempelquader_farbe.png"
+  ],
+  "materialien": [
+    "dachziegel",
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "tempel_bronze",
+    "tempelquader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

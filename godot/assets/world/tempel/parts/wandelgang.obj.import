@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bqhjv3c7en62d"
+path="res://.godot/imported/wandelgang.obj-59c74f35bbbd5b26e032cd17e31f0f71.mesh"
+
+[deps]
+
+files=["res://.godot/imported/wandelgang.obj-59c74f35bbbd5b26e032cd17e31f0f71.mesh"]
+
+source_file="res://assets/world/tempel/parts/wandelgang.obj"
+dest_files=["res://.godot/imported/wandelgang.obj-59c74f35bbbd5b26e032cd17e31f0f71.mesh", "res://.godot/imported/wandelgang.obj-59c74f35bbbd5b26e032cd17e31f0f71.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

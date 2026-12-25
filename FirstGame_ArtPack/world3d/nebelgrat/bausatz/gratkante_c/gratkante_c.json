@@ -1,0 +1,29 @@
+{
+  "name": "gratkante_c",
+  "masse_m": [
+    2.8494,
+    0.9103,
+    0.7057
+  ],
+  "tiefster_punkt_m": -0.1802,
+  "dreiecke": 666,
+  "texturen": [
+    "materialien/gras_buschel/gras_buschel_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png"
+  ],
+  "materialien": [
+    "gras_buschel",
+    "schiefer_mauer"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

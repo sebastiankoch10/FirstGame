@@ -1,0 +1,62 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl dachziegel
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/dachziegel__dachziegel_farbe.png
+
+newmtl efeu_blatt
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../tex/efeu_blatt__efeu_blatt_farbe.png
+map_d ../tex/efeu_blatt__efeu_blatt_farbe.png
+
+newmtl fries
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/fries__fries_farbe.png
+
+newmtl grashalme
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../tex/grashalme__grashalme_farbe.png
+map_d ../tex/grashalme__grashalme_farbe.png
+
+newmtl kalkstein_dunkel
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/kalkstein_dunkel__kalkstein_dunkel_farbe.png
+
+newmtl tempelquader
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../tex/tempelquader__tempelquader_farbe.png

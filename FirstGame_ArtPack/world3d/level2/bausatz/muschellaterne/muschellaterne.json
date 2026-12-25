@@ -1,0 +1,45 @@
+{
+  "name": "muschellaterne",
+  "masse_m": [
+    1.1405,
+    1.1168,
+    2.5253
+  ],
+  "tiefster_punkt_m": -0.05,
+  "dreiecke": 420,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/inselstein/inselstein_farbe.png",
+    "materialien/korallenrinde/korallenrinde_farbe.png",
+    "materialien/laternenglas/laternenglas_farbe.png",
+    "materialien/laternenglas/laternenglas_leuchten.png",
+    "materialien/strandgras_blatt/strandgras_blatt_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "inselstein",
+    "korallenrinde",
+    "laternenglas",
+    "strandgras_blatt"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -0.1,
+        2.025
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

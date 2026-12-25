@@ -1,0 +1,29 @@
+{
+  "name": "korallenbaum_a",
+  "masse_m": [
+    5.3527,
+    5.0899,
+    4.4137
+  ],
+  "tiefster_punkt_m": -0.2377,
+  "dreiecke": 438,
+  "texturen": [
+    "materialien/korallenlaub/korallenlaub_farbe.png",
+    "materialien/korallenrinde/korallenrinde_farbe.png"
+  ],
+  "materialien": [
+    "korallenlaub",
+    "korallenrinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

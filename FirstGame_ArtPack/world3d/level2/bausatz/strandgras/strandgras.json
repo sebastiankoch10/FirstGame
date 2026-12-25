@@ -1,0 +1,27 @@
+{
+  "name": "strandgras",
+  "masse_m": [
+    0.9489,
+    1.0013,
+    0.7
+  ],
+  "tiefster_punkt_m": -0.03,
+  "dreiecke": 6,
+  "texturen": [
+    "materialien/strandgras_blatt/strandgras_blatt_farbe.png"
+  ],
+  "materialien": [
+    "strandgras_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

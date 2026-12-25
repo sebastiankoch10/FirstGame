@@ -22,6 +22,9 @@ const WORLDS := {
 	"goldstadt": {"prints": [Color(0.15, 0.09, 0.05, 0.68), Color(0.96, 0.82, 0.58), 18.0], "dust": Color(0.90, 0.74, 0.50),
 		"near": {"licht_pflanze": [5.0, 1.6]}},
 	"wald": {"dust": Color(0.52, 0.50, 0.30), "near": {"licht_pflanze": [6.0, 2.2]}},
+	"tempel": {"dust": Color(0.74, 0.70, 0.60), "near": {"licht_pflanze": [6.5, 1.9], "licht_laterne": [4.0, 1.4]}},
+	"nebelgrat": {"steps": 0.0, "dust": Color(0.62, 0.64, 0.68), "near": {"licht_laterne": [5.0, 1.7], "licht_kerze": [4.0, 1.7]}},
+	"schrein": {"steps": 1.0, "dust": Color(0.86, 0.78, 0.62), "near": {"licht_laterne": [5.0, 1.7], "licht_pflanze": [6.0, 1.8]}},
 	"glaswueste": {"steps": 1.0, "shards": Color(0.55, 0.9, 1.0)},
 }
 ## events of the game that strike the ground -> strength of their push (1: a landing elite); with a radius it scales

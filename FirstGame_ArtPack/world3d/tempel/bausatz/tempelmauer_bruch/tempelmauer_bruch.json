@@ -1,0 +1,35 @@
+{
+  "name": "tempelmauer_bruch",
+  "masse_m": [
+    4.0,
+    2.8312,
+    5.4417
+  ],
+  "tiefster_punkt_m": -2.4917,
+  "dreiecke": 2060,
+  "texturen": [
+    "materialien/dachziegel/dachziegel_farbe.png",
+    "materialien/efeu_blatt/efeu_blatt_farbe.png",
+    "materialien/grashalme/grashalme_farbe.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/tempelquader/tempelquader_farbe.png"
+  ],
+  "materialien": [
+    "dachziegel",
+    "efeu_blatt",
+    "grashalme",
+    "kalkstein_dunkel",
+    "tempelquader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

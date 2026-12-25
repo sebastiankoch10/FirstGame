@@ -1,0 +1,47 @@
+{
+  "name": "rundtempel",
+  "masse_m": [
+    9.0,
+    9.4553,
+    7.7
+  ],
+  "tiefster_punkt_m": -0.6,
+  "dreiecke": 4252,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/fensterglut/fensterglut_farbe.png",
+    "materialien/fensterglut/fensterglut_leuchten.png",
+    "materialien/inselpflaster/inselpflaster_farbe.png",
+    "materialien/inselstein/inselstein_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/kupferdach/kupferdach_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "fensterglut",
+    "inselpflaster",
+    "inselstein",
+    "kalkstein",
+    "kupferdach"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        0.0,
+        1.1
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

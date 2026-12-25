@@ -1,0 +1,27 @@
+{
+  "name": "schilfgruppe",
+  "masse_m": [
+    2.5137,
+    2.304,
+    1.9
+  ],
+  "tiefster_punkt_m": -0.1,
+  "dreiecke": 24,
+  "texturen": [
+    "materialien/schilfhalme/schilfhalme_farbe.png"
+  ],
+  "materialien": [
+    "schilfhalme"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

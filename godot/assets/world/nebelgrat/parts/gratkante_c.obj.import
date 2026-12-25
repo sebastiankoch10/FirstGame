@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cgesfew4s31jx"
+path="res://.godot/imported/gratkante_c.obj-862df255399b681844edcb3b99c8a275.mesh"
+
+[deps]
+
+files=["res://.godot/imported/gratkante_c.obj-862df255399b681844edcb3b99c8a275.mesh"]
+
+source_file="res://assets/world/nebelgrat/parts/gratkante_c.obj"
+dest_files=["res://.godot/imported/gratkante_c.obj-862df255399b681844edcb3b99c8a275.mesh", "res://.godot/imported/gratkante_c.obj-862df255399b681844edcb3b99c8a275.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

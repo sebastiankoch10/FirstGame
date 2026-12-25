@@ -1,0 +1,27 @@
+{
+  "name": "seerosen",
+  "masse_m": [
+    4.0697,
+    3.1813,
+    0.0196
+  ],
+  "tiefster_punkt_m": 0.0004,
+  "dreiecke": 10,
+  "texturen": [
+    "materialien/seerose_blatt/seerose_blatt_farbe.png"
+  ],
+  "materialien": [
+    "seerose_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

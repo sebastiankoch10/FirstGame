@@ -6,8 +6,18 @@ updated: 2026-12-25
 
 ### 25.12.2026 · Claude · Wald ohne Äste und Hügel, alle Zauber im Pool
 Nutzer: Äste oben im Wald „nerven brutal“, Höhen nur am Übergang ins nächste Quadrat, alle Zauber in den Pool. Kronendach samt drei Modellen entfernt, Riesenbaum auf normale Höhe gebracht; neun ebene Quadrate auf zwei Höhen mit Böschung und Rampe statt Hügeln; der Stufenaufstieg zieht aus allen 128 Fähigkeiten statt nur aus den Hauptelementen ([[DECISIONS]]).
-Tests: Godot-Logik 2113 PASS, 0 FAIL (neu: alle 128 im Pool, ebene Quadrate, nichts ragt bis an die Kamera); `run.py import` und `vault_check.py` PASS; `qa` einmal (eine Schwelle neben dem Bossfeld, behoben); `visual-qa` einmal: Äste, Durchgang, Karten PASS, Stufe nicht erkennbar (danach erhöht), Fleck auf der Heldin hinter ausgedünnten Stämmen FAIL (älter, offen in [[Bugs & Ideen]]); Lasttest und Bot-Messung NOT RUN.
+Tests: Godot-Logik 2113 PASS, 0 FAIL, mit den drei neuen Welten zusammengeführt 2184 PASS, 0 FAIL (neu: alle 128 im Pool, ebene Quadrate, nichts ragt bis an die Kamera); `run.py import` und `vault_check.py` PASS; `qa` einmal (eine Schwelle neben dem Bossfeld, behoben); `visual-qa` einmal: Äste, Durchgang, Karten PASS, Stufe nicht erkennbar (danach erhöht), Fleck auf der Heldin hinter ausgedünnten Stämmen FAIL (älter, offen in [[Bugs & Ideen]]); Lasttest und Bot-Messung NOT RUN.
 Dateien: `map_forest.gd`, `map_gen.gd`, `map_relief.gd`, `abilities.gd`, `sim.gd` (`godot/scripts/sim/`), `ability_tests.gd`, `relief_tests.gd`, `godot/assets/world/wald/`, `FirstGame_ArtPack/world3d/level1/` (`kronendach_a` bis `c`, `build_tiefe_wald.py`), Doku.
+
+### 25.12.2026 · Claude · Weltregel WR5: Versunkener Tempel und Burg Nebelgrat neu
+Versunkener Tempel: acht Inseln um eine Lagune, Dämme, klares Wasser über der ertrunkenen Stadt, Nachmittag bis Mondnacht. Burg: Höfe in drei Stufen über einem Wolkenmeer, überdachte Brücken, offener Rand, Morgen bis Nordlicht. Je drei Wahrzeichen und drei eigene Ideen ([[Godot-Fassung]] „Höhe und Tiefe der Welten“). Der Bild-Import packt nur noch geänderte Bilder und bricht nicht mehr nach 15 Minuten ab.
+Tests: Godot-Logik 2206 PASS, 0 FAIL (mit Samurai, Stadtwächter und Grafik 1 bis 3 zusammengeführt); `run.py import` PASS; `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
+Dateien: `map_isles.gd`, `map_ridge.gd`, `map_gen.gd`, `map_relief.gd`, `world_map.gd` (`godot/scripts/sim/`), `lantern_view.gd`, `cloud_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `sea_water.gdshader`, `lantern_drift.gdshader`, `cloud_sea.gdshader`, `import_assets.py`, `run.py`, `FirstGame_ArtPack/world3d/level2/`, `nebelgrat/`, `relief_tests.gd`
+
+### 25.12.2026 · Claude · Weltregel WR5: der Tempel neu, drei Terrassen über einer Zisterne
+Drei Terrassen mit Treppen hinauf zum Boss, Stützmauern mit Fries und Vogelspeiern, Mauern und Tore unter türkisen Ziegeln, Wandelgänge, Zisterne unter Bodengittern und Einbrüchen, drei Wahrzeichen. Warmer Morgen statt Nacht; ein Regenschauer zieht durch den Run. Materialien der alten Teile vom Grafik-Chat (Grafik 1).
+Tests: Godot-Logik zusammen mit den beiden nächsten Welten (Eintrag darüber); `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
+Dateien: `map_temple.gd`, `map_gen.gd`, `map_relief.gd` (`godot/scripts/sim/`), `rain_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `temple_water.gdshader`, `rain.gdshader`, `FirstGame_ArtPack/world3d/tempel/`, `relief_tests.gd`
 
 ### 25.12.2026 · Claude · Horde: am Anfang halb so viele Gegner
 Nutzer: zu viele Monster, vor allem am Anfang; per Klick: Start 36 statt 72, bis Minute 30 auf 260. Nur die Grundmenge (`COUNTS`) geändert, Zahlen und Messung in [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
@@ -139,7 +149,3 @@ Godot-Tests 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` ohn
 ### 24.12.2026 · Claude · Drache schaut beim Geteilten Atem nach vorn (Godot)
 Von mehreren Feuerkegeln zugleich folgt sein Kopf dem, zu dem er schaut, statt dem ersten in der Liste (Bildfehler vom 23.12., aufgefallen beim Film aller Attacken; Schaden und Zeiten unverändert). Geändert: `boss_dragon.gd` (`breath`), `dragon_tests.gd`.
 Film aller 17 Attacken, jede zweimal: `%LOCALAPPDATA%\FirstGame-Tests\godot\abnahme_drache_attacken.mp4` (Zusatzangriffe und Skelette dafür ausgeblendet). Godot-Logik 1943 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; GameMaker-Suiten und Lasttest NOT RUN.
-
-### 24.12.2026 · Claude · Auswahltafeln, erste Wahl des Nutzers, neue Richtung für die Levelorte
-Tafeln für alle offenen Figuren, neue Gegner und Level 5 bis 9 gemalt (Commit aab69252d); der Nutzer hat gewählt ([[Visuelles Leitbild & Animation]] 4.7), die Originale liegen in `auswahl_2026-12/gewaehlt/`. Danach hat er die Orte der Level 5 bis 9 verworfen: erst spektakuläre Orte, dann die Geschichte ([[Roadmap & Vertical Slice]] „Levelorte“). Sechs Ideen für ein Wüstenlevel gemalt (`ort_wueste_A` bis `F.jpg`), die Wahl fehlt. Geändert: `tests/tools/bildki/vorschlaege.py` (`orte`, `ortstafeln`, zweite Runde), Designdokumente.
-`docs`, `static`, `effects` PASS; Spiel unverändert, Godot-Tests dafür NOT RUN.

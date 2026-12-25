@@ -1,0 +1,45 @@
+{
+  "name": "steinlaterne",
+  "masse_m": [
+    1.219,
+    1.219,
+    2.5725
+  ],
+  "tiefster_punkt_m": -0.07,
+  "dreiecke": 452,
+  "texturen": [
+    "materialien/dachziegel/dachziegel_farbe.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/leuchtstein/leuchtstein_farbe.png",
+    "materialien/leuchtstein/leuchtstein_leuchten.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "dachziegel",
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "leuchtstein",
+    "tempel_bronze"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        0.0,
+        1.45
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

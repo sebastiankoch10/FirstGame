@@ -24,6 +24,16 @@ static func build(g: MapGen) -> Dictionary:
 	match String(R["kind"]):
 		"zones": _zones(g, R, h)
 		"steps": _steps(g, R, h)
+		"ridge":
+			var rock := PackedFloat32Array()
+			rock.resize(N * N)
+			var both := MapRidge.relief(g, h, rock)
+			return {"h": both[0], "bed": both[1]}
+		"isles":
+			var ground := PackedFloat32Array()
+			ground.resize(N * N)
+			var fields := MapIsles.relief(g, h, ground)
+			return {"h": fields[0], "bed": fields[1]}
 	var bed := h.duplicate()
 	for e in g.ravines:
 		_ravine(bed, e, float(R["ravine_depth"]), float(R["ravine_half"]))
@@ -128,7 +138,7 @@ static func _steps(g: MapGen, R: Dictionary, h: PackedFloat32Array) -> void:
 		var top := -step * (roundf(e[1] / MapGen.Z) - 1.0)
 		for j in range(int((e[1] - 60.0 - ORIGIN) / CELL), int((e[1] + e[3] - ORIGIN) / CELL) + 2):
 			var t := clampf((ORIGIN + j * CELL - e[1]) / float(e[3]), 0.0, 1.0)
-			for i in range(int((e[0] - e[2] - ORIGIN) / CELL), int((e[0] + e[2] - ORIGIN) / CELL) + 2):
+			for i in range(int(ceilf((e[0] - e[2] - 10.0 - ORIGIN) / CELL)), int((e[0] + e[2] + 10.0 - ORIGIN) / CELL) + 1):   # its cheeks hide the edge
 				h[j * N + i] = top - step * t
 
 ## A ravine [x0, y0, x1, y1] (axis-aligned): steep sides, a bed that winds a little.

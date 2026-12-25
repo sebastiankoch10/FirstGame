@@ -1,0 +1,39 @@
+{
+  "name": "boot",
+  "masse_m": [
+    1.3,
+    4.34,
+    1.6237
+  ],
+  "tiefster_punkt_m": -0.1,
+  "dreiecke": 508,
+  "texturen": [
+    "materialien/bootsholz/bootsholz_farbe.png",
+    "materialien/laternenglas/laternenglas_farbe.png",
+    "materialien/laternenglas/laternenglas_leuchten.png"
+  ],
+  "materialien": [
+    "bootsholz",
+    "laternenglas"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        2.0,
+        1.3
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

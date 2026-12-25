@@ -1,0 +1,75 @@
+{
+  "name": "gratbruecke",
+  "masse_m": [
+    9.552,
+    13.2,
+    22.6348
+  ],
+  "tiefster_punkt_m": -16.0,
+  "dreiecke": 15344,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/schiefer_dach/schiefer_dach_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "esche_holz",
+    "fenster",
+    "holz_dunkel",
+    "schiefer_dach",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        -3.4,
+        -4.3,
+        1.8042
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        -3.4,
+        4.3,
+        3.5958
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        3.4,
+        -4.3,
+        1.8042
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        3.4,
+        4.3,
+        3.5958
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}

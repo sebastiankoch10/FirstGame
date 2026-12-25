@@ -26,9 +26,13 @@ import convert_obj as CO  # noqa: E402
 # base material and the layers over it (map, channel, material; README of the delivery), sites = pieces of the places of
 # a run where the placement names none. A world joins this table with its integration; until then only --dry reads it.
 KITS = {
-    'schrein': {'stone': 'materialien/kalkstein/kalkstein_farbe.png', 'net': 'materialien/kaustik/kaustik_*.png',
+    'schrein': {'stone': 'materialien/kalkstein/kalkstein_farbe.png', 'net': 'materialien/kaustik/kaustik_*.png', 'cliff': 'materialien/riffstein/riffstein_farbe.png',
+                'ground': {'base': 'materialien/inselsand/inselsand_farbe.png',
+                           'layers': [('bodenkarte.png', 'R', 'materialien/inselpflaster/inselpflaster_farbe.png'),
+                                      ('bodenkarte.png', 'G', 'materialien/inselgras/inselgras_farbe.png'),
+                                      ('bodenkarte.png', 'B', 'materialien/muschelkies/muschelkies_farbe.png')]},
                 'sites': {'ruine': 'fundort_ruine', 'altar': 'fundort_altar', 'quelle': 'fundort_quelle', 'schrein': 'fundort_schrein', 'lager': 'fundort_lager'}},
-    'tempel': {'net': '../level2/materialien/kaustik/kaustik_*.png',
+    'tempel': {'net': '../level2/materialien/kaustik/kaustik_*.png', 'cliff': 'materialien/tempelquader/tempelquader_farbe.png',
                'ground': {'base': 'materialien/hofpflaster/hofpflaster_farbe.png',
                           'layers': [('bodenkarte.png', 'R', 'materialien/hallenfliesen/hallenfliesen_farbe.png'),
                                      ('bodenkarte.png', 'G', 'materialien/nassstein/nassstein_farbe.png'),
@@ -42,7 +46,7 @@ KITS = {
                                    ('bodenkarte_2.png', 'R', 'materialien/bosslichtung_boden/bosslichtung_boden_farbe.png')]}},
     # the castle Claude built (08.12.2026): slate slabs, cobbles on the ways, the great blocks of the upper court, tiles in
     # the rooms, turf at the feet of walls; no water, the sites come from the placement
-    'nebelgrat': {'ground': {'base': 'materialien/boden_schieferplatten/boden_schieferplatten_farbe.png',
+    'nebelgrat': {'cliff': 'materialien/schiefer_fels/schiefer_fels_farbe.png', 'ground': {'base': 'materialien/boden_schieferplatten/boden_schieferplatten_farbe.png',
                              'layers': [('bodenkarte.png', 'R', 'materialien/boden_kopfstein/boden_kopfstein_farbe.png'),
                                         ('bodenkarte.png', 'G', 'materialien/boden_quader/boden_quader_farbe.png'),
                                         ('bodenkarte.png', 'B', 'materialien/boden_fliesen/boden_fliesen_farbe.png'),

@@ -1,0 +1,55 @@
+{
+  "name": "grosstempel",
+  "masse_m": [
+    22.9307,
+    16.5627,
+    13.9106
+  ],
+  "tiefster_punkt_m": -1.5,
+  "dreiecke": 8070,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/fensterglut/fensterglut_farbe.png",
+    "materialien/fensterglut/fensterglut_leuchten.png",
+    "materialien/inselstein/inselstein_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/kupferdach/kupferdach_farbe.png",
+    "materialien/seetang_blatt/seetang_blatt_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "fensterglut",
+    "inselstein",
+    "kalkstein",
+    "kupferdach",
+    "seetang_blatt"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -3.0,
+        -4.2,
+        6.6
+      ]
+    },
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        3.0,
+        -4.2,
+        6.6
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "",
+  "karte": true
+}
