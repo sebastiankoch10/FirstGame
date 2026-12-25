@@ -19,6 +19,8 @@ func run_all(runner) -> void:
 	test_chain()
 	test_law()
 	test_script()
+	test_strikes()
+	test_task()
 	test_phase()
 	test_rage()
 
@@ -243,16 +245,57 @@ func test_script() -> void:
 		for x in s.bosses.banner:
 			if not says.has(x["text"]):
 				says.append(x["text"])
-	T.check("masks: its fight begins as written", order.size() >= 4 and order.slice(0, 4) == ["masks_tear", "masks_gold", "masks_cry", "masks_tear"], str(order))
+	T.check("masks: its fight begins as written", order.size() >= 4 and order.slice(0, 5) == ["strike", "masks_tear", "strike", "masks_gold", "task"], str(order))
 	T.check("masks: the phase is said with its title", says.has("Phase 1 - Drei Stimmen"), str(says))
 	var def: BossDef = b["def"]
 	var T3: Array = def.timeline(b, 3)["steps"]
 	T.check("masks: the third phase sings its chains once, then repeats from them", def.timeline(b, 3)["loop"] == 2
-		and T3[1]["k"] == "masks_chain" and T3[2]["k"] == "masks_chain" and T3[3]["k"] == "masks_law" and T3[5]["a"] == "rest"
-		and T3[6]["k"] == "masks_dirge", str(T3))
+		and T3[1]["k"] == "masks_chain" and T3[3]["k"] == "masks_chain" and T3[4]["k"] == "masks_law" and T3[5]["a"] == "rest"
+		and T3[6] == {"a": "task", "k": "runes"} and T3[-1]["k"] == "masks_dirge", str(T3))
 	var T4: Array = def.timeline(b, 4)["steps"]
 	T.check("masks: the last phase opens with the Dreiklang, then the dirge cuts in", T4[1]["k"] == "masks_three" and T4[2]["a"] == "rest"
-		and T4[3]["k"] == "masks_dirge" and T.near(T4[3]["cut"], 0.3) and T4[7]["k"] == "masks_law", str(T4))
+		and T4[4]["k"] == "masks_dirge" and T.near(T4[4]["cut"], 0.3) and T4[-2]["k"] == "masks_law", str(T4))
+
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _masks(s)
+	var def: BossDef = b["def"]
+	b["y"] = s.hero.y - 180.0
+	T.check("masks: a plain strike has no name bar and a short rest", def.step_extra(s, b, {"a": "strike", "k": "wail"}) and b["cast"] == ""
+		and _of(s, b, "masks_wail").size() == 1 and T.near(def.rest(b), 0.4) and Hazards.contains(_of(s, b, "masks_wail")[0], s.hero.x, s.hero.y - Hazards.FEET))
+	s.hazards.drop_owner(b["hid"])
+	b["y"] = s.hero.y - 420.0
+	def.step_extra(s, b, {"a": "strike", "k": "wail"})
+	var p := _of(s, b, "masks_prick")
+	T.check("masks: she keeps away: three runes break out in a row through her place instead", _of(s, b, "masks_wail").is_empty() and p.size() == 3
+		and Hazards.contains(p[1], s.hero.x, s.hero.y - Hazards.FEET))
+
+func test_task() -> void:
+	for phase in [1, 3]:
+		var s := _sim()
+		var b := _masks(s)
+		b["phase"] = phase
+		b["court"]["phase"] = phase
+		(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "runes"})
+		var fields := _of(s, b, "masks_field")
+		var waves := {}
+		for h in fields:
+			var key := snappedf(h["warning"], 0.01)
+			waves[key] = waves.get(key, []) + [h]
+		var ok := waves.size() == (1 if phase == 1 else 2)
+		var was: Array = []
+		for key in waves:
+			var free: Array = []                             # the parts of the circle this wave spares
+			for a in range(1, 360, 5):
+				var h0: Dictionary = waves[key][0]
+				var x: float = float(h0["x"]) + U.ldx(120.0, a)
+				var y: float = float(h0["y"]) + U.ldy(120.0, a)
+				if not waves[key].any(func(h): return Hazards.contains(h, x, y)):
+					free.append(a)
+			ok = ok and waves[key].size() == 4 and free.size() >= 20 and free.size() <= 26 and not free.any(func(a): return was.has(a))
+			was = free
+		T.check("masks: Merk dir die Runen, phase %d: each wave spares two fields of six, never the same twice" % phase, b["cast"] == "Merk dir die Runen" and ok, str(waves.keys()))
+		T.check("masks: the fields are shown before and hardly warn when they break out, phase %d" % phase, fields.all(func(h): return T.near(h["lead"], 0.32) and float(h["warning"]) > 2.5))
 
 func test_phase() -> void:
 	var s := _sim()
