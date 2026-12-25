@@ -74,9 +74,9 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Reaktion:** was geschieht, wenn zwei Elemente zusammentreffen. → [[Formen & Elemente]] 5
 - **Fusion:** Zwei aktive Fähigkeiten auf Rang 9, deren Elemente eine Reaktion haben, verschmelzen zu einer neuen.
 - **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
-- **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs und zählen zugleich auf das Elementarkonto ihres Elements.
-- **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten.
-- **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
+- **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
+- **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten; der Stand steht nur dort, nicht im HUD (seit 25.12.).
+- **Elementarbehältnis:** je Element eines, nur im Lauf, im HUD rechts als **Rosette** aus sieben Kugeln. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
 - **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion oder macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
 

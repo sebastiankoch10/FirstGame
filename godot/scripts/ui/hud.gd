@@ -10,23 +10,29 @@ const H := 1080.0
 const SIZE := 72.0
 const ICON := 64.0
 const PITCH := 84.0
-const PLATE_X := 660.0
-const PLATE_Y := 954.0
-const PLATE_W := 600.0
+## The bar (user 25.12.2026): the three active abilities below, the three passive ones smaller above them, beside both
+## her hits (the weapon; in the prototype of the test room the form of the package).
+const PLATE_X := 770.0
+const PLATE_Y := 877.0
+const PLATE_W := 380.0
+const PLATE := Rect2(PLATE_X, PLATE_Y + 17.0, PLATE_W, 178.0)
 const HINT_W := PLATE_X - 228.0   # widest line of the key hint, short of the ring of the life orb
-const ACTIVE_X := 694.0
-const PASSIVE_X := 986.0
-const SLOT_Y := 970.0
+const ACTIVE_X := 792.0
+const SLOT_Y := 982.0
+const SMALL := 56.0                # a passive place
+const PASSIVE_X := 818.0
+const PASSIVE_Y := 910.0
+const PASSIVE_PITCH := 72.0
+const HITS := Vector2(1097.0, 972.0)   # middle of the place of her hits
 const STORY_Y := 778.0             # the sentences of the story, above her lives and the arc of the containers
-const GLOBE_X := 574.0
+const GLOBE_X := 684.0
 const GLOBE_Y := 968.0
 const GLOBE_R := 78.0
 const RING_R := 98.0
-const EX := 1346.0                # the element globe (hud_layout ex, ey) and the arc of the containers around it
+const EX := 1236.0                # the seven containers: a rosette in a frame like that of the life orb
 const EY := 968.0
-const ARC_R := 128.0
-const ARC_A0 := 158.0
-const ARC_STEP := 31.0
+const ROSE_R := 47.0
+const ROSE_MID := 5                # the element in the middle (light), the others around it
 const ORB_R := 19.0
 ## The minimap top right in its stone frame (hud_corner, hud_minimap_geometry): the frame 236 wide, the map a square of
 ## 220 inside it, the land fitted to it with 2 pixels to spare.
@@ -46,6 +52,7 @@ var charge_pop := 0.0
 var hint := ""
 var _hint_src := ""
 var _hint_lines: Array[String] = []
+var _plate_box: StyleBoxTexture
 var test_line := ""                # the boss test: what it tests (top left, above its keys)
 var test_keys: Array = []          # the boss test: its keys, a line each
 var land: MapLand                  # the picture of the land, shared with the world map
@@ -459,7 +466,6 @@ func _combo() -> void:
 	var wide := n * sw + (n - 1) * gap + (groups - 1) * (bg - gap)
 	var bx := W * 0.5 - wide * 0.5
 	var broken: bool = hv.seq_broken_at > 0.0 and sim.time - hv.seq_broken_at < 0.8
-	Ui.gem(self, Vector2(bx - 16.0, yy + hh * 0.5), sim.elements.weapon_el, 6.5)      # K85: the socket of her weapon
 	for b in range(1, groups if hv.has_charge() else 1):
 		# the charge points in the gap after combo b: charges c0 + 1 .. c0 + cnt
 		var c0 := 0 if b == 1 else 2
@@ -507,41 +513,71 @@ func _combo() -> void:
 
 func _plate() -> void:
 	var P := sim.progress
-	Ui.piece(self, "plate", PLATE_X - 44.0, PLATE_Y - 15.0, true)
-	# the golden seam between active and passive places
-	var seam := PLATE_X + PLATE_W * 0.5
-	draw_line(Vector2(seam, PLATE_Y + 22), Vector2(seam, PLATE_Y + 82), Color(Ui.GOLD, 0.55), 1.0)
-	Ui.diamond(self, seam, PLATE_Y + 52, 4.0, Ui.GOLD)
-	# three active places on the left of the seam, three passive ones on the right, in the order they were learned
+	_stone(PLATE)
+	# the golden seam between the abilities and her hits
+	var seam := PLATE.end.x - 106.0
+	draw_line(Vector2(seam, PLATE.position.y + 24), Vector2(seam, PLATE.end.y - 24), Color(Ui.GOLD, 0.55), 1.0)
+	Ui.diamond(self, seam, PLATE.get_center().y, 4.0, Ui.GOLD)
+	# three active places below, three passive ones above them, in the order they were learned
 	for g in 2:
 		var list: Array = sim.abilities.active if g == 0 else sim.abilities.passive
 		for i in 3:
-			var x := (ACTIVE_X if g == 0 else PASSIVE_X) + i * PITCH
-			Ui.piece(self, "slot", x - 4.0, SLOT_Y - 4.0, true)
+			var r := place(g, i)
+			draw_texture_rect(Ui.tex("slot"), r.grow(4.0 * r.size.x / SIZE), false)
 			if i < list.size():
-				_ability(x, SLOT_Y, list[i])
+				_ability(r, list[i])
+	if sim.heavy.packs == null:        # the prototype shows the form of the package there (PacksStrip)
+		_hits()
 	# experience: a golden line on the upper edge, the level in the medallion on it
 	var x0 := PLATE_X + 18.0
 	var x1 := PLATE_X + PLATE_W - 18.0
 	var y := PLATE_Y - 3.0
-	draw_rect(Rect2(x0, y - 2, x1 - x0, 5), Color(0.03, 0.02, 0.03, 0.9))
+	draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(0.03, 0.02, 0.03, 0.9))
 	var part := clampf(P.xp / maxf(1.0, P.xp_needed), 0.0, 1.0)
 	if part > 0.0:
-		Ui.fade_v(self, Rect2(x0, y - 2, (x1 - x0) * part, 5), Ui.GOLD_HI, Color("D6A955"))
-		draw_rect(Rect2(x0 + (x1 - x0) * part - 2, y - 3, 3, 7), Color(1, 0.97, 0.85, 0.9))
-	draw_rect(Rect2(x0, y - 2, x1 - x0, 5), Color(Ui.GOLD_LO, 0.8), false, 1.0)
+		Ui.fade_v(self, Rect2(x0, y - 3, (x1 - x0) * part, 7), Ui.GOLD_HI, Color("D6A955"))
+		draw_rect(Rect2(x0 + (x1 - x0) * part - 2, y - 4, 3, 9), Color(1, 0.97, 0.85, 0.9))
+	draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(Ui.GOLD_LO, 0.8), false, 1.0)
 	var pop := 1.0 + 0.35 * level_pop / 0.6
 	var mt := Ui.tex("medal")
 	var ms := Vector2(70, 70) * pop
 	draw_texture_rect(mt, Rect2(Vector2(W * 0.5, y) - ms * 0.5, ms), false)
 	Ui.text(self, Ui.serif_b(), W * 0.5, y - 1, str(P.level), int(22 * pop), Ui.GOLD_HI.lerp(Color.WHITE, level_pop / 0.6), 1, 0.8)
 
+## Place i of the bar: g 0 the active ones, 1 the passive ones.
+static func place(g: int, i: int) -> Rect2:
+	return Rect2(ACTIVE_X + i * PITCH, SLOT_Y, SIZE, SIZE) if g == 0 else Rect2(PASSIVE_X + i * PASSIVE_PITCH, PASSIVE_Y, SMALL, SMALL)
+
+## The dark stone plate with its golden corners in any size: the drawn piece (600 x 104), its corners kept.
+func _stone(r: Rect2) -> void:
+	if _plate_box == null:
+		_plate_box = StyleBoxTexture.new()
+		_plate_box.texture = Ui.tex("plate")
+		_plate_box.texture_margin_left = 2.0 * (44.0 + 24.0)
+		_plate_box.texture_margin_right = 2.0 * (44.0 + 24.0)
+		_plate_box.texture_margin_top = 2.0 * (30.0 + 24.0)
+		_plate_box.texture_margin_bottom = 2.0 * (56.0 + 24.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))         # the pieces are drawn at twice their size
+	draw_style_box(_plate_box, Rect2((r.position - Vector2(44.0, 30.0)) * 2.0, (r.size + Vector2(88.0, 86.0)) * 2.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Her hits: the weapon and the orb in its socket (K85).
+func _hits() -> void:
+	var r := Rect2(HITS - Vector2(SIZE, SIZE) * 0.5, Vector2(SIZE, SIZE))
+	draw_texture_rect(Ui.tex("slot"), r.grow(4.0), false)
+	draw_texture_rect(Ui.tex("eqi_weapon_%s_0" % sim.hero.klass), r.grow(-6.0), false)
+	Ui.gem(self, r.position + Vector2(12.0, 3.0), sim.elements.weapon_el, 6.0)
+
 ## An ability in its place: its symbol (of a fusion both, with the rank of the fusion), the rank in a diamond at the corner. An active
 ## one shows its cooldown as a dark part that opens clockwise (with seconds from 1.5 s) and a bright frame when it is
 ## ready; a shield shows how much it still takes (the part it lost is dark, it lights up when it closes again).
-func _ability(x: float, y: float, f: Form) -> void:
-	draw_rect(Rect2(x + 4, y + 4, ICON, ICON), Color("07060a"))
-	for it in Ui.ability_icons(f, Rect2(x + 4, y + 4, ICON, ICON)):
+func _ability(r: Rect2, f: Form) -> void:
+	var x := r.position.x
+	var y := r.position.y
+	var s := r.size.x                                     # its place, and the symbol in it
+	var q := s - (SIZE - ICON)
+	draw_rect(Rect2(x + 4, y + 4, q, q), Color("07060a"))
+	for it in Ui.ability_icons(f, Rect2(x + 4, y + 4, q, q)):
 		draw_texture_rect(it[0], it[1], false)
 	if f.active:
 		var p: Form = sim.reactions.partner(f) if f.fused != 0 else null
@@ -549,21 +585,21 @@ func _ability(x: float, y: float, f: Form) -> void:
 		var left := f.cooldown
 		var lit: bool = sim.heavy.packs == null or sim.heavy.packs.shows(sim, f)     # prototype: only what the hit throws
 		if left > 0.0:
-			Ui.pie(self, x + SIZE * 0.5, y + SIZE * 0.5, ICON * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
+			Ui.pie(self, x + s * 0.5, y + s * 0.5, q * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
 			if full >= 90.0 and left > 6.0:
-				Ui.text(self, Ui.serif_b(), x + SIZE * 0.5, y + SIZE * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
+				Ui.text(self, Ui.serif_b(), x + s * 0.5, y + s * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
 		elif lit:
-			draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
-			draw_rect(Rect2(x + 1, y + 1, ICON + 6, ICON + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
+			draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
+			draw_rect(Rect2(x + 1, y + 1, q + 6, q + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
 	elif f.key == "schild":
 		var part := clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0)
 		if part < 1.0:
-			draw_rect(Rect2(x + 4, y + 4, ICON, ICON * (1.0 - part)), Color(0.02, 0.015, 0.03, 0.74))
-			draw_rect(Rect2(x + 4, y + 4 + ICON * (1.0 - part) - 1.0, ICON, 2.0), Color(Ui.element_col(f.el), 0.9))
+			draw_rect(Rect2(x + 4, y + 4, q, q * (1.0 - part)), Color(0.02, 0.015, 0.03, 0.74))
+			draw_rect(Rect2(x + 4, y + 4 + q * (1.0 - part) - 1.0, q, 2.0), Color(Ui.element_col(f.el), 0.9))
 		if f.flash > 0.0:
-			draw_rect(Rect2(x + 3, y + 3, ICON + 2, ICON + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
-	Ui.piece(self, "rank", x + SIZE - 4.0, y + SIZE - 4.0)
-	Ui.text(self, Ui.serif_b(), x + SIZE - 4.0, y + SIZE - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
+			draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
+	Ui.piece(self, "rank", x + s - 4.0, y + s - 4.0)
+	Ui.text(self, Ui.serif_b(), x + s - 4.0, y + s - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
 	# K85: its sockets on the upper edge, the orbs as stones (two for an active ability, one for a passive one)
 	for j in Abilities.sockets(f):
 		Ui.gem(self, Vector2(x + 12.0 + j * 16.0, y + 3.0), f.el if j == 0 else f.el2, 6.0)
@@ -597,10 +633,11 @@ func _globe() -> void:
 
 # ---------------------------------------------------------------- the element containers
 
-## Middle of the container of element el on the arc.
+## Middle of the container of element el: one in the middle, six around it.
 static func orb_pos(el: int) -> Vector2:
-	var a := deg_to_rad(ARC_A0 - el * ARC_STEP)
-	return Vector2(EX + cos(a) * ARC_R, EY - sin(a) * ARC_R)
+	if el == ROSE_MID:
+		return Vector2(EX, EY)
+	return Vector2(EX, EY) + Vector2(0.0, -ROSE_R).rotated((el if el < ROSE_MID else el - 1) * TAU / 6.0)
 
 ## The container under a point of the 1920 x 1080 surface, -1 for none.
 static func orb_at(p: Vector2) -> int:
@@ -609,37 +646,20 @@ static func orb_at(p: Vector2) -> int:
 			return el
 	return -1
 
-## The element globe and the seven containers (hud_orbs_draw). held: the element out in the drag menu (an empty socket).
-## The globe shows the element account: all particles of all elements (hud_account_text; each element in the talent
-## window).
+## The seven containers (hud_orbs_draw). held: the element out in the drag menu (an empty socket). The element account
+## stands in the talent window only, where it is spent (user 25.12.2026).
 static func draw_orbs(ci: CanvasItem, s: Sim, held: int, t: float) -> void:
 	Ui.piece(ci, "globe_0", EX - 130.0, EY - 130.0, true)
-	Ui.liquid(ci, EX, EY, GLOBE_R, 1.0, Color("2B2140"), Color("1D1630"), 0.0, 0.0)
-	var motes := Ui.tex("motes")
-	for k in 2:
-		var sc := 0.5 if k == 0 else 0.4
-		ci.draw_set_transform(Vector2(EX, EY + (6.0 if k == 0 else 2.0)), deg_to_rad(t * (3.85 if k == 0 else -5.9)), Vector2(sc, sc))
-		ci.draw_texture(motes, -Vector2(motes.get_width(), motes.get_height()) * 0.5, Color(1, 1, 1, 0.9 if k == 0 else 0.55))
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	Ui.piece(ci, "globe_1", EX - 130.0, EY - 130.0, true)
-	Ui.text(ci, Ui.serif_b(), EX, EY - 10, _count_text(int(s.bank.total())), 34, Color("FFF6E2"), 1, 0.9)
-	Ui.text(ci, Ui.serif_b(), EX, EY + 21, "PARTIKEL", 13, Color("CFC0E6"), 1, 0.8)
 	var E: Elements = s.elements
 	for el in Elements.COUNT:
-		var p := orb_pos(el)
-		var n := E.count(el)
-		_orb(ci, el, p, n > 0, E.fill(el), el == held, t, E.pulse[el])
-		if n > 1 and el != held:
-			Ui.text(ci, Ui.serif_b(), p.x + ORB_R + 4.0, p.y + ORB_R - 4.0, str(n), 15, Ui.GOLD_HI, 1, 0.9)
+		_orb(ci, el, orb_pos(el), E.count(el) > 0, E.fill(el), el == held, t, E.pulse[el])
+	for el in Elements.COUNT:
+		if E.count(el) > 1 and el != held:
+			var p := orb_pos(el) + Vector2(14.0, 13.0)
+			ci.draw_circle(p, 9.0, Color(0.05, 0.04, 0.06, 0.9))
+			Ui.text(ci, Ui.serif_b(), p.x, p.y - 1.0, str(E.count(el)), 14, Ui.GOLD_HI, 1, 0.9)
 
-## Thousands set apart, from ten thousand on in k (hud_account_text).
-static func _count_text(n: int) -> String:
-	if n >= 10000:
-		return ("%.1f k" % (n / 1000.0)).replace(".", ",")
-	@warning_ignore("integer_division")
-	return "%d %03d" % [n / 1000, n % 1000] if n >= 1000 else str(n)
-
-## One container (hud_orb_draw): glass, the liquid of its element, its sign; full it glows and four sparks twinkle.
+## One container (hud_orb_draw): glass, the liquid of its element, its sign (muted while it is empty); full it glows.
 static func _orb(ci: CanvasItem, el: int, c: Vector2, full: bool, f: float, held: bool, t: float, pulse: float) -> void:
 	var R: Array = AbilityData.ramp(el)
 	var col: Color = R[2]
@@ -662,13 +682,8 @@ static func _orb(ci: CanvasItem, el: int, c: Vector2, full: bool, f: float, held
 	var sign := Ui.tex("elem_%d" % el)
 	if lit:
 		ci.draw_texture_rect(sign, Rect2(c.x - 10.5, c.y - 9.5, 21, 21), false, Color(0, 0, 0, 0.7))
-	ci.draw_texture_rect(sign, Rect2(c.x - 10, c.y - 10, 20, 20), false, ((R[1] as Color) if full else col) if lit else Color(Color("8F8778"), 0.32))
+	ci.draw_texture_rect(sign, Rect2(c.x - 10, c.y - 10, 20, 20), false, ((R[1] as Color) if full else col) if lit else Color(col.lerp(Color("8F8778"), 0.45), 0.6))
 	Ui.piece(ci, "phial_1", c.x, c.y)
-	if full:
-		for k in 4:
-			var a := deg_to_rad(45.0 + k * 90.0)
-			var tw := 0.5 + 0.5 * sin(t * 7.1 + k * 1.57)
-			Ui.diamond(ci, c.x + cos(a) * (ORB_R + 9.0), c.y - sin(a) * (ORB_R + 9.0), 1.5 + 1.5 * tw, Color(R[0], 0.5 + 0.5 * tw), Color(R[0], 0.0))
 
 ## The pointer over a container: its name and what a click does (hud_orb_tip).
 func _orb_tip() -> void:
@@ -680,9 +695,8 @@ func _orb_tip() -> void:
 	var n: int = sim.elements.count(el)
 	var txt: String = AbilityData.element_name(el) + (": %d %s - Klick oder E zum Einsetzen" % [n, "Aufladung" if n == 1 else "Aufladungen"] if n > 0 else ": leer")
 	var w := Ui.text_w(Ui.hud(), txt, 18) + 28.0
-	var p := orb_pos(el)
-	var x1 := minf(W - 12.0, p.x + w * 0.5)
-	var y1 := p.y - ORB_R - 12.0
+	var x1 := minf(W - 12.0, EX + w * 0.5)
+	var y1 := EY - RING_R - 12.0
 	var r := Rect2(x1 - w, y1 - 34.0, w, 34.0)
 	draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0, 0, 0, 0.5))
 	draw_rect(r, Color(Color("0F0C11"), 0.94))

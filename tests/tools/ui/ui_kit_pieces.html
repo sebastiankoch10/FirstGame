@@ -23,7 +23,6 @@ const GLYPH = [
   'M12 1.8 20.8 6.9v10.2L12 22.2 3.2 17.1V6.9zM12 6l-5 3v6l5 3 5-3V9z',
   'M12 .8 14 10l9.2 2-9.2 2-2 9.2-2-9.2L.8 12 10 10z',
   'M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 0 0 0-17.6zm2.6 5.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2z'];
-const ELC = ['#ff7a2e', '#7fd4ff', '#b9ccff', '#6fe0a8', '#d2a468', '#ffe08a', '#a878ff'];
 const BRONZE = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d596"/><stop offset=".28" stop-color="#a47a3b"/><stop offset=".55" stop-color="#5d4320"/><stop offset=".8" stop-color="#b08a48"/><stop offset="1" stop-color="#3b2a13"/></linearGradient>`;
 const CO = '<i class="co tl"></i><i class="co tr"></i><i class="co bl"></i><i class="co br"></i>';
 const svg = (inner, cx, cy) => `<svg class="abs" style="left:0;top:0" width="${W}" height="${H}" viewBox="${-cx} ${-cy} ${W} ${H}">${inner}</svg>`;
@@ -48,12 +47,6 @@ const PIECES = {
       <circle r="84" fill="#070506"/><circle r="82" fill="none" stroke="#e3bd72" stroke-opacity=".55" stroke-width="1"/>
       <circle r="${r}" fill="#0d080b"/>`, W / 2, W / 2);
   },
-  // motes of all elements in the element globe
-  motes() {
-    let m = ''; const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
-    for (let i = 0; i < 46; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 70; m += `<circle cx="${Math.cos(a) * d}" cy="${Math.sin(a) * d}" r="${1.2 + rnd() * 2.6}" fill="${ELC[i % 7]}" opacity="${.35 + rnd() * .6}"/>`; }
-    return svg(m, W / 2, H / 2);
-  },
   // element container: 0 bronze ring with the dark glass, 1 the light on the glass
   phial(f) {
     if (f == 1) return svg(`<circle r="19" fill="none" stroke="rgba(227,189,114,.35)" stroke-width="1"/><ellipse cx="-6" cy="-9" rx="8" ry="4" fill="rgba(255,255,255,.2)" transform="rotate(-30 -6 -9)"/>`, W / 2, H / 2);
@@ -66,7 +59,7 @@ const PIECES = {
     const on = f == 0;
     return `<svg class="abs" style="left:0;top:0" width="26" height="24" viewBox="0 0 26 24"><path d="M13 22C4 15 1.5 11 1.5 7.2A5.6 5.6 0 0 1 13 5a5.6 5.6 0 0 1 11.5 2.2C24.5 11 22 15 13 22z" fill="${on ? '#d4262c' : '#1b1418'}" stroke="${on ? '#f1d596' : '#5d4a2c'}" stroke-width="1.4"/>${on ? '<path d="M7 5.5a3.4 3.4 0 0 0-2.8 3.2" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4" stroke-linecap="round"/>' : ''}</svg>`;
   },
-  // the plate under the abilities (600 x 104, its shadow and corners around it)
+  // the stone plate under the abilities (600 x 104, its shadow and corners around it; the HUD stretches it, Hud._stone)
   plate() { return `<div class="pn" style="left:44px;top:30px;width:600px;height:104px"><div class="noise"></div>${CO}</div>`; },
   // frame of the minimap (236 x 236): 0 the stone under the map, 1 the shade over it and the corners
   mapframe(f) {
