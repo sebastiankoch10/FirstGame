@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 25.12.2026 · Claude · Horde: halbes Tempo und Trupps
+Nutzer (24.12.): Fußvolk zu schnell („vielleicht echt wirklich nur halb so schnell“), und man findet keine Lücken. In Godot läuft das Fußvolk halb so schnell (Eliten, Wächter, Bosse wie bisher); der Zustrom kommt als Trupps von einer wandernden Front, Trupps halten Gassen, Ring, Wand und Schwarm bestehen aus Trupps. Menge je Sekunde, Leben, Schaden unverändert. Gemessen, Folgen und Fassung B: [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“; offen: [[Bugs & Ideen]].
+Tests: Godot-Logik 2055 PASS, 0 FAIL (zwölf neue Prüfungen `test_troops`; im Arbeitsordner lagen offene Änderungen anderer Chats); `qa.py --suites docs,static` PASS; `visual-qa` einmal: Trupps, offene Seite, Lauftakt PASS, Stapeln im Gedränge FAIL (danach nachgebessert, nur selbst nachgesehen); Lasttest NOT RUN.
+Dateien: `godot/scripts/sim/horde.gd`, `population.gd`, `godot/scripts/view/world_view.gd`, `godot/tests/run_tests.gd`, `docs/Design/Kampf & Begegnungen.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Begriffe.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`.
 
 ### 25.12.2026 · Claude · K85 Kugeln und Hits
 Nutzer (Plan per Klick freigegeben): Die Hits der Waffe lösen die bereiten aktiven Fähigkeiten aus; aktive Fähigkeiten haben zwei Sockel für Elementkugeln, passive einen, der Auto-Hit einen (zweite Kugel: Reaktion der beiden oder +25 % Schaden); Ziehmenü mit Waffe und Sockeln, Edelsteine im HUD, zweite Kugel im Pausenmenü. Nach der Bildprüfung nachgebessert: Formen warten bei Gegnern in Waffenreichweite immer auf den Hit, stärkeres Aufblitzen an der Waffe, schmaleres Ziehmenü.

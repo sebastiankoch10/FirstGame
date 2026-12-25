@@ -749,7 +749,8 @@ func _horde(dt: float, nb: int) -> int:
 			Horde.A_ATTACK when k >= Horde.K_FAIRY and H.cast_t[i] >= 0.0:
 				fr = 1 if H.cast_t[i] >= float(Horde.FOREST[k]["warn"]) else 0
 			Horde.A_WALK:
-				fr = int(H.clock[i] * WALK_RATE[k] * (0.45 if cnt == 2 else 1.0)) % cnt
+				# every figure starts its walk at its own step, so a troop does not march like copies
+				fr = int((H.clock[i] + (H.ids[i] % 16) * 0.13) * WALK_RATE[k] * H.stride(i) * (0.45 if cnt == 2 else 1.0)) % cnt
 			Horde.A_ATTACK:
 				fr = FigureBatch.strike_frame(H.attack_time[i]) if cnt >= 8 else (1 if H.attack_time[i] >= 0.2 else 0)
 			Horde.A_HEAVY:

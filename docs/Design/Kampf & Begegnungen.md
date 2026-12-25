@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-21
+updated: 2026-12-25
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -215,10 +215,19 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - **Menge seit 03.12. (Nutzer, Spieltest: „man killt den Screen und wartet“):** eine feste Grundmenge im Bild (wird es leer, kommen sofort neue vom Bildrand), doppelt so viele in den ersten 10 Minuten, mehr Nachschub bei schnellem Töten; die Obergrenze richtet sich nach der Leistung.
   - **Ersetzt am 03.12. (Nutzer):** Fußvolk braucht schon am Anfang 2–3 Auto-Hits (die 30 % Leben bis Minute 5 vom 01.12. entfallen); Flächenzauber räumen Gruppen weiter ab; Gegner etwa 10 % schneller. Bisher: ~~Fußvolk darf mit einem Treffer sterben (Genregefühl).~~ Die Gefahr kommt aus Dichte, Eliten und Flächen; keine Phase des Laufs ist trivial ([[Progression & Builds]], „Schwierigkeit steigt kontinuierlich“).
   - **Seit 04.12. abends (Nutzer, Spieltest: „Monster kommen zu langsam nach, sterben zu schnell und kommen nicht nah“; Werte vom Nutzer gewählt):**
-    - Gegner 35 % schneller (alle Arten); das schnellste Fußvolk bleibt langsamer als der langsamste Held.
+    - Gegner 35 % schneller (alle Arten); das schnellste Fußvolk bleibt langsamer als der langsamste Held. (In der Godot-Fassung läuft das Fußvolk seit 24.12.2026 halb so schnell, siehe „Halbes Tempo und Trupps“.)
     - Wird das Bild leer, kommt der Nachschub sofort und kräftiger; Gegner außerhalb des Bildes laufen 1,8-fach schnell heran, Nachzügler weit draußen werden vor den Helden versetzt (in Blickrichtung). Gegner halten etwas Abstand voneinander (30 statt 24 px), damit die Horde nicht verklumpt.
     - Seltene Gegner ~~und Eliten~~ haben das **Fünffache** ihres Lebens (Eliten seit 07.12.: feste Lebensdauer, Abschnitt „Elitegegner“). Seltene Gegner ~~, Eliten~~ und Minibosse gewinnen **6 % Leben je Stufe** des Helden („Dichte + Leben nach Stufe“); Fußvolk und Hauptbosse bleiben, wie sie sind.
   - Werte: erste Werte des Agenten nach Bot-Messung; Gegnerzahl, Eliten und Gegnerstärke stellt der Agent ein (Freigabe 02.12.).
+- **Halbes Tempo und Trupps (Nutzer 24.12.2026: „die sind zu schnell … vielleicht echt wirklich nur halb so schnell. Der Rest kann so bleiben, aber so diese Grundunits“; „was mich am meisten stört, ist, dass man nicht so richtig Lücken findet … anders spawnen, in Gruppen anders laufen“; nur Godot-Fassung, die Vorlage bleibt):**
+  - **Tempo:** Das Fußvolk (Krieger, Späher, Wache, egal welche Figur das Level ihnen gibt) läuft halb so schnell wie bisher, die Beine gehen entsprechend langsamer. Eliten, Wächter, Bosse und ihre Brut behalten ihr Tempo. Das ersetzt für das Fußvolk „etwa 10 % schneller“ (03.12.) und „35 % schneller“ (04.12.).
+  - **Trupps:** Der Zustrom wird gesammelt, bis ein Trupp voll ist (etwa 7 Gegner am Anfang, 16 ab Minute 25), und erscheint dann als Haufen an einer Stelle außerhalb des Bildes. Die Menge je Sekunde bleibt die alte.
+  - **Front:** Die meisten Trupps kommen aus einer Richtung, die alle 14 bis 22 s weiterwandert. Die Seite gegenüber bleibt so lange offen.
+  - **Gasse:** Ein Trupp bleibt zusammen und fließt nicht um die Heldin herum; zum Trupp neben sich hält er etwa 70 frei, breit genug zum Durchlaufen. Wie schnell jemand näher kommt, ändert das nicht.
+  - Späher laufen allein voraus (außer im Pulk des Ereignisses), ebenso Eliten. Ring, Wand und Schwarm der Ereignisse bestehen aus Trupps mit Gassen; der Ring lässt weiter eine Seite offen. Nachzügler kommen als Trupp vor der Heldin wieder. Im Trupp erscheinen die Gegner mit etwa 32 Abstand, jeder ein Stück verschoben (kein Raster), und jede Figur beginnt ihren Schritt für sich (kein Gleichschritt); der Mindestabstand der Horde (30) gilt weiter.
+  - **Gemessen (Bot, je 4 Minuten ab Start, drei Läufe, alle drei Fassungen am 25.12. auf demselben Stand des Projekts; vorher → jetzt):** freie Laufwege um die Heldin (300 lang, 36 Richtungen) 36–48 % → 55–63 %, breiteste freie Seite 90–113° → 178–197°, Treffer auf die Heldin 126–207 → 100–144. Folgen des halben Tempos: mehr Gegner gleichzeitig unterwegs (115–158 → 216–256), weniger besiegte Gegner (2744–2945 → 1903–2607) und damit weniger Erfahrung (Stufe nach 4 Minuten 15 → 11–13), mehr Zeit ohne Gegner in Reichweite; ganz ohne freien Laufweg stand der Bot 5–10 % → 5–14 % der Zeit. Steht die Heldin still und kämpft nicht, schließt sich die Horde weiterhin um sie (freie Laufwege 6 % → 19 %).
+  - **Fassung B, nur gemessen und gefilmt, nicht eingebaut (Entscheidung des Nutzers offen, [[Bugs & Ideen]]):** Das Fußvolk läuft von weitem wie früher und wird zwischen 380 und 200 Abstand zur Heldin halb so schnell. Gleiche Messung: freie Laufwege 55–65 %, breiteste freie Seite 187–206°, Treffer 76–165, Gegner gleichzeitig 121–224, besiegte Gegner 2322–3085, Stufe 13–15, ohne freien Laufweg 4–11 %.
+  - **Verworfen nach Messung (24.12.2026):** Trupps, die auch hinter dem Trupp vor sich warten (Reihen). Der Bot besiegte damit bis zu 40 % weniger Gegner, freier wurden die Wege nicht.
 
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
 - **Horde:** Skelettkrieger, Skelettspäher, Skelettwache. Sie bleiben die häufigen Gegner. Die Skelettwache hat seit 07.12.2026 den schweren Schlag (Abschnitt „Elitegegner“).

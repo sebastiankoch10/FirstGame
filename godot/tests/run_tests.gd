@@ -985,6 +985,104 @@ func test_population() -> void:
 	run(s, 30)
 	var fi := s.horde.index_of(far_id)
 	check("population: a straggler far outside comes back to the edge of the picture", fi < 0 or U.pdist(s.horde.x[fi], s.horde.y[fi], s.hero.x, s.hero.y) < 900.0)
+	test_troops()
+
+## The foot soldiers walk at half pace and the horde comes in troops with lanes between them (user 24.12.2026).
+func test_troops() -> void:
+	var s := quiet()
+	var H := s.horde
+	var w := H.spawn_kind(s, s.hero.x + 300.0, s.hero.y, Horde.K_WARRIOR)
+	var sc := H.spawn_kind(s, s.hero.x + 300.0, s.hero.y + 90.0, Horde.K_SCOUT)
+	var gd := H.spawn_kind(s, s.hero.x + 300.0, s.hero.y - 90.0, Horde.K_GUARD)
+	var el := H.spawn_kind(s, s.hero.x - 300.0, s.hero.y, Horde.K_WARRIOR)
+	H.troop[el] = 5
+	H.make_elite(s, el, 1, [])
+	check("horde: warrior, scout and guard walk at half the pace of their role", near(H.speed[w], 0.56) and near(H.speed[sc], 0.775) and near(H.speed[gd], 0.41),
+		"%f %f %f" % [H.speed[w], H.speed[sc], H.speed[gd]])
+	check("horde: an elite keeps the full pace of its role and walks alone", near(H.speed[el], 1.12) and H.troop[el] == 0, "%f" % H.speed[el])
+	check("horde: the legs of a foot soldier go half as fast, an elite's as ever", near(H.stride(w), 0.5) and near(H.stride(el), 1.0))
+	var x0 := H.x[w]
+	run(s, 120)
+	check("horde: a warrior comes about 54 units nearer in a second", x0 - H.x[w] > 96.0 and x0 - H.x[w] < 110.0, "%f in 2 s" % (x0 - H.x[w]))
+	# what flows in comes as troops, each at one place outside the picture
+	s = Sim.new(Campaign.DEFAULT, 3)
+	s.abilities.enabled = false
+	s.test_no_death = true
+	run(s, 240)
+	H = s.horde
+	var P := s.population
+	var sizes := {}
+	var together := true
+	for k in H.count:
+		var id := H.troop[k]
+		if id == 0:
+			continue
+		sizes[id] = int(sizes.get(id, 0)) + 1
+		var T: Array = P.troops[id]
+		if U.pdist(H.x[k], H.y[k], T[0], T[1]) > float(T[3]) + 60.0:
+			together = false
+	var largest := 0
+	for v in sizes.values():
+		largest = maxi(largest, v)
+	check("troops: the inflow comes as troops of several", sizes.size() >= 2 and largest >= 5, "%d troops, largest %d" % [sizes.size(), largest])
+	check("troops: the members of a troop stay together", together)
+	# two troops side by side (seen from her) are steered apart, two behind each other are left alone
+	s = quiet()
+	H = s.horde
+	P = s.population
+	var north := PackedInt32Array()
+	var south := PackedInt32Array()
+	for k in 6:
+		@warning_ignore("integer_division")
+		var row := k / 3
+		north.append(H.spawn_kind(s, s.hero.x + 500.0 + (k % 3) * 26.0, s.hero.y - 15.0 - row * 26.0, Horde.K_WARRIOR))
+		south.append(H.spawn_kind(s, s.hero.x + 500.0 + (k % 3) * 26.0, s.hero.y + 15.0 + row * 26.0, Horde.K_WARRIOR))
+		H.troop[north[k]] = 1
+		H.troop[south[k]] = 2
+	P._formation(s)
+	check("troops: two troops side by side are steered apart", H.lane_y[north[0]] < -0.1 and H.lane_y[south[0]] > 0.1 and absf(H.lane_x[north[0]]) < 0.2,
+		"%f %f" % [H.lane_y[north[0]], H.lane_y[south[0]]])
+	var gap0 := _troop_gap(H, north, south)
+	for n in 240:
+		if n % 12 == 0:
+			P._formation(s)
+		s.step({})
+	var gap1 := _troop_gap(H, north, south)
+	check("troops: a lane opens between them while they walk", gap0 < 40.0 and gap1 > 55.0, "%f -> %f" % [gap0, gap1])
+	check("troops: nobody walks faster than its pace for it", U.pdist(H.vx[north[0]], H.vy[north[0]], 0.0, 0.0) <= H.speed[north[0]] * Horde.MONSTER_SPEED * Horde.HORDE_SPEED * 1.31)
+	s = quiet()
+	H = s.horde
+	P = s.population
+	var front := H.spawn_kind(s, s.hero.x + 400.0, s.hero.y, Horde.K_WARRIOR)
+	var rear := H.spawn_kind(s, s.hero.x + 480.0, s.hero.y, Horde.K_WARRIOR)
+	H.troop[front] = 1
+	H.troop[rear] = 2
+	P._formation(s)
+	check("troops: two troops behind each other are left alone", absf(H.lane_y[front]) < 0.01 and absf(H.lane_y[rear]) < 0.01)
+	# a ring of a horde event is made of troops with lanes between them
+	s = Sim.new(Campaign.DEFAULT, 3)
+	s.abilities.enabled = false
+	s.test_no_death = true
+	H = s.horde
+	s.population._event(s, U.view_rect(s.hero.x, s.hero.y), "ring", 42)
+	var ring := {}
+	for k in H.count:
+		if H.troop[k] > 0:
+			ring[H.troop[k]] = true
+	var lane := 1.0e9
+	for a in H.count:
+		for b in H.count:
+			if H.troop[a] > 0 and H.troop[b] > H.troop[a]:
+				lane = minf(lane, U.pdist(H.x[a], H.y[a], H.x[b], H.y[b]))
+	check("troops: a ring is made of troops with lanes between them", ring.size() >= 3 and lane >= 60.0, "%d troops, nearest %f" % [ring.size(), lane])
+
+## The nearest two members of two troops.
+func _troop_gap(H: Horde, a: PackedInt32Array, b: PackedInt32Array) -> float:
+	var gap := 1.0e9
+	for i in a:
+		for j in b:
+			gap = minf(gap, U.pdist(H.x[i], H.y[i], H.x[j], H.y[j]))
+	return gap
 
 func test_pickups() -> void:
 	var s := quiet()

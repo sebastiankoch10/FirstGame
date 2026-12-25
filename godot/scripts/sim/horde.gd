@@ -35,6 +35,13 @@ const FOREST_PER_LEVEL := 0.06    # tough_config().per_level: life per level of 
 const FOREST_POSE := 0.35         # the pose of the burst is held this long
 const MONSTER_SPEED := 1.08       # combat_config().monster_speed
 const HORDE_SPEED := 1.485        # horde_config().speed
+# The foot soldiers of the horde (warrior, scout, guard, whatever figure they wear in a level) walk at half the pace
+# of the GameMaker version (user 24.12.2026: "zu schnell, nur halb so schnell"); elites, guardians, the creatures of
+# the forest, broods and bosses keep theirs.
+const FOOT_PACE := 0.5
+# Troops (Population): the share of its pace a member may be steered sideways to keep the lane to the next troop and
+# to stay with its own. It never walks faster than its pace for it.
+const TROOP_STEER := 0.6
 const RUSH := 1.8                 # outside the picture the horde rushes in
 const SPACING := 30.0
 const CONTACT_R := 11.0
@@ -136,6 +143,7 @@ var phase := PackedInt32Array()           # counts steps: spreads separation and
 var far := PackedInt32Array()             # a walker out of the picture rests one step and moves two the next
 var bp_shots := PackedInt32Array()
 var brood_of := PackedInt32Array()       # the boss whose brood it is (F_MINION)
+var troop := PackedInt32Array()          # the troop it walks in (Population), 0: it walks alone
 var x := PackedFloat32Array()
 var y := PackedFloat32Array()
 var hp := PackedFloat32Array()
@@ -185,6 +193,8 @@ var fh_cd := PackedFloat32Array()
 var lift := PackedFloat32Array()          # picture only: height of a leaping elite
 var knock_vx := PackedFloat32Array()      # a push of an ability (units per second), dies away (enemy_reaction_step)
 var knock_vy := PackedFloat32Array()
+var lane_x := PackedFloat32Array()        # sideways steering of its troop (share of its pace, Population._formation)
+var lane_y := PackedFloat32Array()
 var freeze_lock := PackedFloat32Array()   # second of the run before which no frost freezes it again (elem_freeze_lock)
 ## Her weapon with an element (WeaponElements): hits of the Frostkern counted toward the freeze and until when they
 ## count (elem_frost); a soul of darkness on it until then, with the damage it carries on (fm_soul_until).
@@ -258,11 +268,11 @@ var _cb := 0.0
 var _view := Rect2()
 
 func _init() -> void:
-	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n]
+	_ints = [ids, kind, flags, action, last_kind, phase, far, bp_shots, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n, troop]
 	_floats = [x, y, hp, max_hp, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, own_stun, hold_sum, hold_free, hurt_timer, hitstop, hitstop_x, hitstop_y,
 		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_fuse_t,
-		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y, cast_t, cast_cd]
+		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y, cast_t, cast_cd, lane_x, lane_y]
 
 func _add() -> int:
 	var i := count
@@ -351,7 +361,7 @@ func spawn_kind(sim, px: float, py: float, kd: int) -> int:
 	kind[i] = kd
 	max_hp[i] = b[0] * sim.hp_mult
 	dmg[i] = b[1] * sim.dmg_mult
-	speed[i] = b[2]
+	speed[i] = b[2] * (FOOT_PACE if kd <= K_GUARD else 1.0)
 	scale[i] = 1.0             # the three roles are drawn 1:1: their size is in the sheets
 	if FOREST.has(kd):
 		max_hp[i] *= FOREST_RARE_HP * (1.0 + FOREST_PER_LEVEL * maxf(0.0, sim.progress.level - 1.0))
@@ -390,6 +400,9 @@ static func elite_life(seconds: float, level_hp: float) -> float:
 ## picture says "Eine Elite naht" (not for the guardian of a guard place: its place says it).
 func make_elite(sim, i: int, n: int, traits = null, announce: bool = true) -> void:
 	flags[i] |= F_ELITE
+	if kind[i] <= K_GUARD:
+		speed[i] = BASE[kind[i]][2]        # an elite keeps the full pace of its role and walks alone
+	troop[i] = 0
 	dmg[i] *= ELITE_DAMAGE
 	scale[i] *= ELITE_SCALE
 	var tr: Array = []
@@ -916,6 +929,14 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 		pace *= RUSH
 	var dx := pace * cos(rad)
 	var dy := -pace * sin(rad)
+	# its troop steers it sideways (a lane to the next troop, together with its own); not on a way round a wall
+	if troop[i] != 0 and not lured and nav_dir[i] < 0.0 and (lane_x[i] != 0.0 or lane_y[i] != 0.0):
+		dx += lane_x[i] * pace
+		dy += lane_y[i] * pace
+		var dl := sqrt(dx * dx + dy * dy)
+		if dl > pace:
+			dx *= pace / dl
+			dy *= pace / dl
 	# separation every second step in the picture and every fourth outside it; the stored push acts every step
 	phase[i] += k
 	if phase[i] % (2 if in_cull else 4) < k:
@@ -953,6 +974,11 @@ func _pursue(sim, i: int, k: int, in_cull: bool) -> void:
 		var p: Vector2 = sim.map.resolve(tx, ty, BODY_R)
 		x[i] = p.x
 		y[i] = p.y
+
+## How fast its legs go against the walk of its role (the picture): a foot soldier at half pace steps half as often.
+func stride(i: int) -> float:
+	var kd := kind[i]
+	return clampf(speed[i] / float(BASE[kd][2]), 0.0, 1.0) if kd <= K_GUARD else 1.0
 
 ## The share of its pace the elements leave it: frost slows, a shock slows a little (bosses read it too).
 func pace_share(i: int) -> float:

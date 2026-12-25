@@ -37,6 +37,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Heldin:** die Figur, die man spielt. In der Godot-Fassung ist damit meist die Klasse Samurai gemeint. Der **Held** ist dagegen eine eigene Klasse.
 - **Klassen:** **Held** (im Code `Sword`), **Arkanistin** (`Mage`) mit ihrem **Fuchs**, **Waldläufer** (`Ranger`), **Samurai** (`Samurai`). → [[Klassen]] 3
 - **Horde:** die Menge der normalen Gegner. Das **Fußvolk** sind die normalen Gegner darin.
+- **Trupp:** eine Gruppe Fußvolk, die zusammen erscheint und zusammen läuft (nur Godot-Fassung). Zwischen zwei Trupps bleibt eine **Gasse** frei, durch die man laufen kann. Die **Front** ist die Richtung, aus der gerade die meisten Trupps kommen. → [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“
 - **Elite, Miniboss, Hauptboss:** die höheren Gegnerränge. Der Rang beschreibt die Rolle, nicht die Schwierigkeit. → [[Kampf & Begegnungen]] 7, Zeitplan in [[Boss-Design]] H
 - **Namen der Bosse:** **Der Chor** (`hydra`, früher Hydra), **Die Amme** (`silk`, früher Seidenkönigin), **Aschenflügel** (der Drache, `dragon`), **Die erste, zweite, dritte Tür** (`sentinel`, `warden`, `thornkeeper`; früher Wald-, Runen- und Dornenwächter). → [[Geschichte im Spiel]], [[Bosskatalog]]
 - **Der Gast:** eine Gestalt der Geschichte. → [[Geschichte & Welt]] (verrät alles)
