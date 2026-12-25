@@ -260,7 +260,7 @@ func test_damage() -> void:
 	T.check("gear: none for steel", T.near(s.horde.last_actual, 100.0))
 	_wear(s, "chest", {"rx_pct": 0.2})
 	s.reactions._hit(s, i, 100.0, 3, s.hero.x, s.hero.y)
-	T.check("gear: the blow of a reaction gains rx_pct", T.near(s.horde.last_actual, 120.0))
+	T.check("gear: the blow of a reaction gains rx_pct", T.near(s.horde.last_actual, 120.0 * Reactions.STRENGTH))
 
 func test_heal() -> void:
 	var s: Sim = T.quiet()

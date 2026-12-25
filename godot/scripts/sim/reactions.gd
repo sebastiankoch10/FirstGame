@@ -21,10 +21,11 @@ extends RefCounted
 ## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for the pair of an ability with orbs of two
 ##   elements; the reactions of that pair then do a quarter more (rx_offers, x1.25).
 ## Bosses are never pushed, stunned, thrown, frightened or eaten (Form.boss); elites are not controlled either.
-## Numbers are those of GameMaker. Ground points: the fields lie at the feet; GameMaker's y0 is 10 above (gy - 10).
+## Numbers are those of GameMaker, their damage times STRENGTH. Ground points: the fields lie at the feet; GameMaker's y0 is 10 above (gy - 10).
 
 const FUSION := -5                # card id of a new fusion (rx_offers)
 const GIFT := -6                  # card id of a gift (rx_offers "duo")
+const STRENGTH := 0.5             # all damage of the reactions, also of a fusion (user 25.12.2026: "halb so stark"); control and healing stay
 const GIFT_MORE := 1.25           # a gift: the reactions of its pair x1.25 (x1.5 until 03.12.2026, user: weaker)
 const STATE_TIME := 4.0           # seconds the colour of the last element, and the mark of the wings, stay on an enemy
 const PENDING_MAX := 48           # rx_ignite drops the oldest waiting reaction beyond this
@@ -547,7 +548,7 @@ func _run(sim, p: Dictionary) -> void:
 			var H: Horde = sim.horde
 			var e := Form.alive(H, p["eid"])
 			if e >= 0:
-				H.damage(sim, e, p["dmg"] * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct")), 3, 270.0, false, true, RunStats.REACTION)
+				H.damage(sim, e, p["dmg"] * _strength(sim), 3, 270.0, false, true, RunStats.REACTION)
 				sim.emit({"t": "rx_bolt_hit", "x": H.x[e], "y": H.y[e], "el": 2})
 
 ## The ignition frame (rx_react): the place follows the enemy; five reactions wait for the damage frame of their form.
@@ -585,12 +586,16 @@ func _verdict(sim, t: int) -> Array:
 			out.append(H.ids[i])
 	return out
 
+## What the numbers of the reactions are multiplied with: half, more with equipment and talents.
+static func _strength(sim) -> float:
+	return STRENGTH * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct"))
+
 ## A blow of a reaction (source -4: no element of its own, no choices of an ability); the equipment adds rx_pct
 ## (equipment_hit_bonus).
 func _hit(sim, e: int, amount: float, kd: int, x0: float, y0: float) -> void:
 	var H: Horde = sim.horde
 	if e >= 0 and H.hp[e] > 0.0:
-		H.damage(sim, e, amount * (1.0 + sim.gear.stat("rx_pct") + sim.talents.stat("rx_pct")), kd, U.pdir(x0, y0, H.x[e], H.y[e] - 10.0), false, true, RunStats.REACTION)
+		H.damage(sim, e, amount * _strength(sim), kd, U.pdir(x0, y0, H.x[e], H.y[e] - 10.0), false, true, RunStats.REACTION)
 
 ## Heals her; the equipment heals heal_pct more, within her life (run_stats_heal).
 func _heal(sim, amount: float) -> void:
@@ -707,7 +712,7 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 			var t := H.index_of(eid)
 			if t >= 0:
 				H.soul[t] |= 1
-				H.burn_max(t, 180.0, dmg * 0.15, RunStats.REACTION)
+				H.burn_max(t, 180.0, dmg * 0.15 * STRENGTH, RunStats.REACTION)
 		"1_6":    # Seelenfrost: the frozen fight for her when they fall
 			if alive:
 				_hit(sim, i, dmg, kd, x0, y0)
@@ -768,7 +773,7 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 			for e in v:
 				if H.hp[e] > 0.0 and not Form.boss(H, e) and not H.is_elite(e) and H.hp[e] < H.max_hp[e] * 0.3:
 					ev["points"].append(Vector2(H.x[e], H.y[e]))
-					_hit(sim, e, H.hp[e] + 1.0, kd, x0, y0)
+					_hit(sim, e, (H.hp[e] + 1.0) / STRENGTH, kd, x0, y0)     # swallowed whole, whatever the strength
 			_field("grave", x0, gy, gr, 0.0, 1.3, {"el": 4})
 			ev["r"] = gr
 		"5_6":    # Finsternis: they take more, she takes less

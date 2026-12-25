@@ -90,8 +90,8 @@ func test_two_orbs() -> void:
 	s.horde.burn_time[e] = 0.0
 	T.run(s, 24)
 	var dmg := maxf(4.0, float(U.gm_round((10.0 * 2.0 + s.hero.power * 2.0))))
-	T.check("reactions: the steam strikes after its phase in with a quarter of the reaction and slows",
-		T.near(hp0 - s.horde.hp[e], float(U.gm_round(dmg * 0.25))) and s.horde.slow_time[e] > 0.0, "%.1f" % (hp0 - s.horde.hp[e]))
+	T.check("reactions: the steam strikes after its phase in with a quarter of the reaction at half its strength and slows",
+		T.near(hp0 - s.horde.hp[e], float(U.gm_round(dmg * 0.25 * Reactions.STRENGTH))) and s.horde.slow_time[e] > 0.0, "%.1f" % (hp0 - s.horde.hp[e]))
 	var pairs := true
 	for a in Elements.COUNT:
 		for b in Elements.COUNT:
@@ -247,7 +247,7 @@ func test_sunfire() -> void:
 	T.check("reactions: Sonnenfeuer sends its heal to her as a spark (0.45 s)", s.hero.hp == h0 and s.reactions.sparks.size() == 1)
 	T.run(s, 20)
 	var dmg := maxf(4.0, float(U.gm_round(20.0 * 2.0 + s.hero.power * 2.0)))
-	T.check("reactions: the heal is 15 % of the reaction", T.near(s.hero.hp - h0, maxf(1.0, dmg * 0.15), 0.01), "%.2f" % (s.hero.hp - h0))
+	T.check("reactions: the heal stays at 15 % of the reaction before its strength", T.near(s.hero.hp - h0, maxf(1.0, dmg * 0.15), 0.01), "%.2f" % (s.hero.hp - h0))
 
 func test_souls() -> void:
 	var s: Sim = T.quiet()
