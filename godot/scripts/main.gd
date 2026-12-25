@@ -6,7 +6,7 @@ extends Node3D
 ## plays by herself), nofx (no own effects), seed=N,
 ## at=x,y (start, metres), goto=x,y,N (she is set there at step N, speed=1: pictures of what changed out of view), walk=x,y:x,y (films of a level: she walks through these points in turn, metres), time=S (the run starts at this second), level=N (hero level), build=101:6,103 (abilities she starts with, "all" for the six; rank=N is the rank of those without one, alone: the Feuerball),
 ## speed=K (steps of the game per picture step), nodeath (a lost life costs nothing: recordings), protect (nothing hurts
-## her, as F1 Schutz of the boss test),
+## her, as F1 Schutz of the boss test), nolife (the Samurai's figure without LivingHero, for films side by side),
 ## shot=<png> shot_at=<step>, frames=<folder> frames_every=K frames_from=N frames_at=A-B,C-D frames_width=W,
 ## frames_on=<event,event> (pictures only from such an event on, for frames_after=N steps; frames_min=N: only when N
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
@@ -289,6 +289,7 @@ func _ready() -> void:
 		if String(opt["guard"]) != "rest":
 			sim.horde.wake_t[g] = 0.0
 	add_child(world)
+	world.life = not opt.has("nolife")
 	world.setup(sim)
 	if world.storm != null:               # the desert of glass: a stroke of its storm is heard, far off
 		world.storm.struck.connect(func() -> void: audio.play("e_bolt_big", 0.32))

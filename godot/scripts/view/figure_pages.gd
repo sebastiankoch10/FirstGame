@@ -28,11 +28,14 @@ func setup(actors: Array, cap: int, shader: Shader = FigureBatch.SHADER, art_siz
 
 ## Sets a value of the shader on every page and on the soft edge of a painted one.
 func tune(key: String, value: Variant) -> void:
-	for b in pages:
-		var mat := ((b as FigureBatch).multimesh.mesh as QuadMesh).material as ShaderMaterial
-		while mat != null:
-			mat.set_shader_parameter(key, value)
-			mat = mat.next_pass as ShaderMaterial
+	for i in pages.size():
+		tune_page(i, key, value)
+
+func tune_page(i: int, key: String, value: Variant) -> void:
+	var mat := ((pages[i] as FigureBatch).multimesh.mesh as QuadMesh).material as ShaderMaterial
+	while mat != null:
+		mat.set_shader_parameter(key, value)
+		mat = mat.next_pass as ShaderMaterial
 
 ## Cell of an action seen from one of the eight facings: [first frame, frame count, mirrored]; an action no page holds
 ## falls back to standing on the first page (FigureBatch.cells).
@@ -55,10 +58,10 @@ func begin() -> void:
 		b.begin()
 
 func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float = 0.0, tint: Color = Color(1, 1, 1, 0), dissolve: float = 0.0,
-		wade: bool = false, size: float = 1.0, rim: bool = false) -> void:
+		wade: bool = false, size: float = 1.0, rim: bool = false, on_legs: bool = false) -> void:
 	@warning_ignore("integer_division")
 	var p := clampi(frame / PAGE, 0, pages.size() - 1)
-	(pages[p] as FigureBatch).add(pos, frame % PAGE, flip, flash, lift, tint, dissolve, wade, size, rim)
+	(pages[p] as FigureBatch).add(pos, frame % PAGE, flip, flash, lift, tint, dissolve, wade, size, rim, on_legs)
 
 func end() -> void:
 	for b in pages:

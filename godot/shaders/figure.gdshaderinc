@@ -2,7 +2,20 @@
 // which define PAINTED before they include this file) and figure_painted_edge.gdshader (PAINTED and EDGE: their soft rim).
 // figure_cut.gdshader (PAINTED and CUT: the heads of the Chor) cuts the picture at a water line: INSTANCE_CUSTOM.w is
 // then the line in art pixels below the foot instead of a lift; figure_glow.gdshader (CUT and GLOW) draws the white of
-// a picture in the colour COLOR.rgb, as strong as its cover and INSTANCE_CUSTOM.z.
+// a picture in the colour COLOR.rgb, as strong as its cover and INSTANCE_CUSTOM.z. figure_living.gdshader (PAINTED and
+// LIVING: the Samurai) bends and joins its picture in figure_living.gdshaderinc, lights it by the slope of its surface and
+// stands upright in the shadow map (figure_shadow.gdshader is what throws her shadow).
+#ifdef LIVING
+#include "res://shaders/figure_living.gdshaderinc"
+uniform float relief = 1.0;                      // 0: flat like every other figure, 1: light shows the form
+uniform vec3 to_sun = vec3(0.0, 1.0, 0.0);       // world direction to sun or moon
+uniform vec3 stand_right = vec3(1.0, 0.0, 0.0);  // her upright sheet runs along this line on the ground
+varying vec2 v_at;
+varying vec2 v_from;
+varying float v_turn;
+varying float v_running;
+varying vec3 v_stand;
+#endif
 #ifdef PAINTED
 uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
 #else
@@ -41,11 +54,17 @@ void vertex() {
 	float bits = floor(INSTANCE_CUSTOM.y + 0.5);
 	float flip = mod(bits, 2.0);
 	v_wade = mod(floor(bits / 2.0), 2.0);
-	v_rim = step(3.5, bits);
+	v_rim = mod(floor(bits / 4.0), 2.0);
 	float size = length(MODEL_MATRIX[0].xyz);
 	v_flash = INSTANCE_CUSTOM.z;
 	v_tint = COLOR.rgb;
 	vec2 q = UV;
+#ifdef LIVING
+	q = (q * (cell + 2.0 * LIVING_PAD) - LIVING_PAD) / cell;
+	v_at = q * cell;
+	v_running = step(7.5, bits);
+	v_turn = 1.0 - 2.0 * flip;
+#endif
 	float col = mod(fr, grid.x);
 	float row = floor(fr / grid.x + 0.0001);
 	v_uv = (vec2(col, row) + q) / grid;
@@ -54,6 +73,11 @@ void vertex() {
 	v_row = q.y * cell.y;
 	vec2 off = vec2(q.x * cell.x - origin.x, origin.y - q.y * cell.y);      // art pixels right / up from the foot
 	off.x *= 1.0 - 2.0 * flip;         // a mirrored figure turns around its foot, wherever the foot is in the cell
+#ifdef LIVING
+	off += torso_shift * v_running;
+	v_from = off;
+	v_row = origin.y - off.y;
+#endif
 	float tilt = COLOR.a;
 	off = vec2(off.x * cos(tilt) + off.y * sin(tilt), -off.x * sin(tilt) + off.y * cos(tilt));
 	off *= size;
@@ -63,18 +87,44 @@ void vertex() {
 	off.y += INSTANCE_CUSTOM.w;
 #endif
 	vec3 foot = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+#ifdef LIVING
+	// where this part of her stands in truth: upright over the foot (96 image pixels a metre), a hand toward the sun, so
+	// that her own shadow never falls on her
+	v_stand = foot + (VIEW_MATRIX * vec4((stand_right * off.x + vec3(0.0, max(off.y, 2.0), 0.0)) / 48.0 + to_sun * 0.24, 0.0)).xyz;
+#endif
 	foot *= 1.0 - pull / max(pull + 0.01, length(foot));
 	float px_world = -foot.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 	VERTEX = foot + vec3(off * px_scale * (VIEWPORT_SIZE.y / 1080.0) * px_world, 0.0);
 	NORMAL = vec3(0.0, 0.0, 1.0);
 }
 
+#ifdef LIVING
+// how bright a part of her is by the way it faces, against a flat figure under the same light: 1 on the whole (measured
+// in films with and without, EVEN makes up for the sides that turn away)
+const float EVEN = 1.08;
+
+float in_air(float face) {
+	return mix(0.58, 1.4, smoothstep(-0.35, 0.95, face));
+}
+
+float in_light(float face) {
+	return mix(0.72, 1.18, smoothstep(-0.35, 0.9, face));
+}
+#endif
+
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
 void fragment() {
+#ifdef LIVING
+	vec3 slope;
+	vec4 c = living(atlas, v_at, cell, origin, v_cell0, grid, v_from, v_turn, v_running, slope);
+	NORMAL = slope;
+	LIGHT_VERTEX = v_stand;
+#else
 	vec4 c = texture(atlas, v_uv);
+#endif
 	if (hash21(floor(v_px)) < v_dissolve) {
 		discard;
 	}
@@ -122,6 +172,14 @@ void fragment() {
 		ROUGHNESS = 1.0;
 	} else {
 	vec3 base = c.rgb * v_tint;
+#ifdef LIVING
+	// the air shows the form too, a little warmer toward the sun and cooler away from it: bright halls and dark cellars
+	// would wash it out if only the sun did
+	vec3 sun = normalize((VIEW_MATRIX * vec4(to_sun, 0.0)).xyz);
+	float sunny = clamp(EVEN * in_air(dot(slope, sun)) / in_air(sun.z), 0.76, 1.75);      // her dark clothes never sink into black
+	vec3 tone = mix(vec3(0.95, 1.0, 1.14), vec3(1.04, 1.0, 0.95), smoothstep(0.7, 1.3, sunny));
+	base *= mix(vec3(1.0), tone * sunny * (1.0 + 0.1 * slope.y), relief);
+#endif
 	// ankle-deep in the water of the court: what stands below the water line takes the colour of the water
 	base = mix(base, water_tint.rgb, v_wade * step(origin.y - wade_px * texels, v_row) * water_tint.a);
 	// a hit shows as a white figure of fixed brightness: lights around it must not blow it up. The dark pixels of the
@@ -138,6 +196,15 @@ void fragment() {
 #ifndef GLOW
 void light() {
 	vec3 lit = mix(vec3(dot(LIGHT_COLOR, vec3(0.3, 0.59, 0.11))), LIGHT_COLOR, light_hue);
+#ifdef LIVING
+	// light shows the form: more on what faces it, less on what turns away (as bright as a flat figure on the whole), a
+	// bright rim where it comes from behind
+	float face = dot(normalize(NORMAL), normalize(LIGHT));
+	float edge = 1.0 - clamp(NORMAL.z, 0.0, 1.0);
+	float k = mix(1.0, in_light(face) / in_light(normalize(LIGHT).z) + 0.6 * edge * edge * max(face, 0.0), relief);
+	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT + ATTENUATION * lit / PI * light_gain * k, vec3(light_cap * mix(1.0, 1.3, relief)));
+#else
 	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT + ATTENUATION * lit / PI * light_gain, vec3(light_cap));
+#endif
 }
 #endif

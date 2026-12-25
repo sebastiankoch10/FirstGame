@@ -172,6 +172,7 @@ func _init() -> void:
 		suite("talent")
 		suite("bank")
 		suite("world")
+		suite("living")
 		suite("course")
 		suite("places")
 		suite("map")

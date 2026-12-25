@@ -91,6 +91,7 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 
 ## Bild und Ton
 - **Figur:** alles, was lebt: Heldin, Gegner, Bosse. Figuren sind gemalte 2D-Bilder. → [[Visuelles Leitbild & Animation]] 4.7
+- **Relief einer Figur:** eine unsichtbare Zusatzkarte zu jedem Bild, die sagt, wohin die Oberfläche geneigt ist. Damit fällt Licht auf ein flaches Bild wie auf einen Körper. Nicht zu verwechseln mit dem Relief der Welt (Höhen des Bodens). → [[Visuelles Leitbild & Animation]] 4.7
 - **Standardtafel:** die Bildtafel, die den gemeinsamen Stil aller Figuren zeigt. An ihr wird jede neue Figur gemessen.
 - **Bildtafel:** mehrere Vorschläge nebeneinander auf einem Bild, aus denen der Nutzer wählt.
 - **Bild-KI:** das Malprogramm auf dem eigenen PC, das die Figuren malt. → [[Bild-KI]]

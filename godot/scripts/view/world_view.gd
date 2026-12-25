@@ -91,6 +91,8 @@ const FOX_RUN_OX := {"down": [-2, -2, 0, 3, 0, 2, 1, -1], "down_left": [-8, 0, -
 var sim: Sim
 var hero_batch := FigurePages.new()
 var hero_ghost := FigurePages.new()      # her figure and a pale line where enemies or walls cover her
+var living: LivingHero                   # the life in the Samurai's figure (null for the Arkanistin and with `nolife`)
+var life := true                         # false: the Samurai as she was before LivingHero (option nolife: films side by side)
 var fox_batch: FigurePages               # the Arkanistin's fox, made only for her
 var mage := false                        # she is the Arkanistin
 var batches: Array = []           # one per enemy kind
@@ -209,7 +211,7 @@ func setup(s: Sim) -> void:
 		fox_batch.setup(FOX, 1, FigureBatch.PAINTED, 0.5)
 		add_child(fox_batch)
 	else:
-		hero_batch.setup(SAMURAI, 10, FigureBatch.PAINTED, 0.5)
+		hero_batch.setup(SAMURAI, 10, LivingHero.FIGURE if life else FigureBatch.PAINTED, 0.5)
 	hero_batch.tune("light_hue", HERO_LIGHT_HUE)
 	var figures: Array = HORDE_FIGURES.get(sim.map.world, HORDE_FIGURES["schrein"])
 	horde_blade = []
@@ -236,8 +238,11 @@ func setup(s: Sim) -> void:
 			horde_blade.append(false)
 			add_child(fb)
 	add_child(hero_batch)
-	hero_ghost.setup(ARCANIST if mage else SAMURAI, 1, FigureBatch.GHOST, 0.5)
+	hero_ghost.setup(ARCANIST if mage else SAMURAI, 1, FigureBatch.GHOST if mage or not life else LivingHero.GHOST, 0.5)
 	add_child(hero_ghost)
+	if not mage and life:
+		living = LivingHero.new()
+		living.setup(SAMURAI, hero_batch, hero_ghost, self)
 	blobs.multimesh = _flat_multimesh(BLOB, 360, -2, false)
 	add_child(blobs)
 	var area_mat := ShaderMaterial.new()
@@ -629,6 +634,8 @@ func _hero(dt: float) -> int:
 	hero_batch.begin()
 	var d8 := U.dir8(hero.facing)
 	var c: Array
+	var show := "idle"               # what she shows, and facing where
+	var show_d := d8
 	var frame := 0
 	var flip := false
 	var step_ox := 0.0
@@ -640,43 +647,57 @@ func _hero(dt: float) -> int:
 	land_t = maxf(0.0, land_t - dt)
 	if sim.over and not sim.won:
 		dead_t += dt
-		c = hero_batch.cells("death", d8)
+		show = "death"
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + mini(int(c[1]) - 1, int(dead_t / 0.12))
 		flip = c[2]
 	elif hero.motion == Hero.RISING or hero.motion == Hero.FALLING:
 		var p := hero.jump_time / Hero.JUMP_DURATION
 		var rising := hero.motion == Hero.RISING
-		c = hero_batch.cells("jump" if rising else "fall", U.dir8(hero.jump_direction))
+		show = "jump" if rising else "fall"
+		show_d = U.dir8(hero.jump_direction)
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + clampi(int((p * 2.0 if rising else (p - 0.5) * 2.0) * c[1]), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.motion == Hero.DIVING:
-		c = hero_batch.cells("dive", U.dir8(hero.dive_direction))
+		show = "dive"
+		show_d = U.dir8(hero.dive_direction)
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + clampi(int(hero.dive_time * 12.0), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.dodge_timer > 0.0:
-		c = hero_batch.cells("dodge", U.dir8(hero.dodge_direction))
+		show = "dodge"
+		show_d = U.dir8(hero.dodge_direction)
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + clampi(int((1.0 - hero.dodge_timer / Hero.DODGE_DURATION) * c[1]), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.motion == Hero.SLIDING:
-		c = hero_batch.cells("slide", U.dir8(hero.slide_direction))
+		show = "slide"
+		show_d = U.dir8(hero.slide_direction)
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + clampi(int(hero.slide_timer / Hero.SLIDE_DURATION * c[1]), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.hurt_flash > 0.0:
-		c = hero_batch.cells("hurt", d8)
+		show = "hurt"
+		c = hero_batch.cells(show, show_d)
 		frame = c[0]
 		flip = c[2]
 	elif land_t > 0.0:
-		c = hero_batch.cells("landing", d8)
+		show = "landing"
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + clampi(int((1.0 - land_t / 0.12) * c[1]), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.attack_timer > 0 and (H.on or mage):
 		# all nine hits are pictures of her own figure; the held pose of the finale is its third picture; the
 		# Arkanistin raises her staff until the release (Arcane.pose_frame)
-		c = hero_batch.cells("hit%d" % hero.attack_sheet, U.dir8(hero.attack_direction))
+		show = "hit%d" % hero.attack_sheet
+		show_d = U.dir8(hero.attack_direction)
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + clampi(sim.arcane.pose_frame(hero) if mage else H.pose_frame(), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.moving:
-		c = hero_batch.cells("run", d8)
+		show = "run"
+		c = hero_batch.cells(show, show_d)
 		running = true
 		if mage:
 			if not _was_run:
@@ -688,7 +709,8 @@ func _hero(dt: float) -> int:
 			frame = c[0] + int(hero.travel / 14.0) % int(c[1])
 		flip = c[2]
 	else:
-		c = hero_batch.cells("idle", d8)
+		show = "idle"
+		c = hero_batch.cells(show, show_d)
 		frame = c[0] + int(time * 4.0) % int(c[1])
 		flip = c[2]
 	_was_run = running
@@ -714,19 +736,26 @@ func _hero(dt: float) -> int:
 		else:
 			var q: float = g["t"] / 0.2
 			var th := map.floor_h(g["x"], g["y"])
-			hero_batch.add(U.to3(g["x"], g["y"], th), g["frame"], g["flip"], 0.0, 0.0, Color(0.55, 0.75, 1.3, 0), 0.35 + q * 0.6, th <= 0.0)
+			hero_batch.add(U.to3(g["x"], g["y"], th), g["frame"], g["flip"], 0.0, 0.0, Color(0.55, 0.75, 1.3, 0), 0.35 + q * 0.6, th <= 0.0 and (living == null or not map.is_dry(g["x"], g["y"])))
 		ti -= 1
-	hero_batch.add(pos, frame, flip, 0.0, hero.jump_height, tint, 0.0, hh <= 0.0 and hero.jump_height <= 0.0)
+	var on_legs := false
+	if living != null:
+		living.step(0.0 if sim.paused() else dt, hero, show, show_d, frame - int(c[0]), moon.global_basis.z)
+		on_legs = living.on_legs
+		tint.a = living.tilt
+		living.cast(pos, frame, flip, hero.jump_height)
+	hero_batch.add(pos, frame, flip, 0.0, hero.jump_height, tint, 0.0, hh <= 0.0 and hero.jump_height <= 0.0 and (living == null or not map.is_dry(hero.x, hero.y)), 1.0, false, on_legs)
 	# her steps send small rings through the water
 	if hero.travel - _step_at > 42.0 and not air:
 		_step_at = hero.travel
 		ripple(hero.x, hero.y, 0.22)
 	hero_batch.end()
 	hero_ghost.begin()
-	hero_ghost.add(pos, frame, flip, 0.0, hero.jump_height)
+	hero_ghost.add(pos, frame, flip, 0.0, hero.jump_height, tint, 0.0, false, 1.0, false, on_legs)
 	hero_ghost.end()
 	var shrink := 1.0 - 0.45 * clampf(hero.jump_height / Hero.JUMP_HEIGHT, 0.0, 1.0)
-	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(0.62 * shrink, 1, 0.3 * shrink)), U.to3(hero.x, hero.y, hh + 1.2)))
+	var spot := Vector2(0.62, 0.3) * shrink if living == null else Vector2(0.42, 0.2) * shrink      # who throws a shadow needs only a hint under the feet
+	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(spot.x, 1, spot.y)), U.to3(hero.x, hero.y, hh + 1.2)))
 	mm.set_instance_color(0, Color(1, 1, 1, shrink))
 	if mage:
 		return _fox(1)

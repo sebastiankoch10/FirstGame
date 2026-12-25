@@ -55,6 +55,9 @@ def lantern(x, y, z, k=1.0):
     light('licht_laterne', (x, y, z - .6 * k))
 
 
+OPEN = {(s, k) for s in (-1, 1) for k in (2, 3, 4, 5)} | {(1, 1), (-1, 6)}
+
+
 def roof_ns(half, L, z0, rise, slope=None, gone=()):
     """A roof along y in fields of 1.2 m: rafters, slates, their undersides. slope(y) lifts it."""
     slope = slope or (lambda y: 0)
@@ -68,6 +71,8 @@ def roof_ns(half, L, z0, rise, slope=None, gone=()):
         y0, y1 = -L + k * 2 * L / n, -L + (k + 1) * 2 * L / n
         for s in (-1, 1):
             low = 1.0
+            if (s, k) in OPEN:                              # fallen in: whoever fights under it stays in sight
+                continue
             if (s, k) in gone:
                 low = .45
             q = lambda y, u: (s * half * u, y, z0 + rise * (1 - u) + slope(y))
@@ -127,7 +132,7 @@ def bruecke():
         lantern(s * (H - .55), 4.3, lift(4.3) + 3.3)
     for y in (-3.6, -1.2, 1.2, 3.6):
         rod('Zange', (-H - .2, y, lift(y) + 3.6), (H + .2, y, lift(y) + 3.6), .10, WOOD, 6)
-    roof_ns(4.75, 4.8, 3.65, 1.9, lift, {(-1, 6), (1, 2)})
+    roof_ns(4.75, 4.8, 3.65, 1.9, lift, {(-1, 1), (1, 6)})
     finish('gratbruecke', limit=22000)
 
 
@@ -219,7 +224,7 @@ def wehrgang():
         rod('Zange', (-3.1, y, 3.6), (3.1, y, 3.6), .10, WOOD, 6)
     lantern(0, -3.9, 3.55)
     lantern(0, 1.3, 3.55)
-    roof_ns(3.6, 4.8, 3.65, 1.7, None, {(-1, 1), (1, 5), (1, 6)})
+    roof_ns(3.6, 4.8, 3.65, 1.7, None, {(-1, 1), (1, 6)})
     finish('wehrgang')
 
 
