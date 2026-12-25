@@ -13,6 +13,7 @@ uniform float cut = 0.0;           // alpha test of leaves; 0: an opaque materia
 uniform vec4 glow_col : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform sampler2D glow_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 varying vec4 clip;
+varying float high;
 
 void vertex() {
 	// a crown shakes as the front of an impact passes (WorldAnswer): the higher over the ground, the further
@@ -20,6 +21,7 @@ void vertex() {
 	vec2 way = push_way(at.xz) * clamp(at.y * 0.16, 0.0, 0.5);
 	at.xz += way;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
+	high = at.y;
 	clip = clear_vp * vec4(at, 1.0);
 }
 
@@ -28,7 +30,7 @@ void fragment() {
 	if (cut > 0.0 && t.a < cut) {
 		discard;
 	}
-	if (thins_out(clip, FRAGCOORD.xy)) {
+	if (may_hide(clip, high) && thins_out(clip, FRAGCOORD.xy)) {
 		discard;
 	}
 	ALBEDO = t.rgb;

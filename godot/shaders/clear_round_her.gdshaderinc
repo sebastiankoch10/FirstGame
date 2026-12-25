@@ -5,6 +5,7 @@
 global uniform vec4 hero_clear;    // x, y: her middle in the picture (-1..1), z: radius in half heights, w: strength
 global uniform mat4 clear_vp;      // projection and view of the game's camera
 global uniform float clear_aspect; // width / height of the picture
+global uniform vec2 clear_foot;    // height of the ground under her (metres), her distance along the view
 
 float bayer2(vec2 a) {
 	a = floor(a);
@@ -13,6 +14,13 @@ float bayer2(vec2 a) {
 
 float bayer4(vec2 a) {
 	return bayer2(0.5 * a) * 0.25 + bayer2(a);
+}
+
+// Only what can hide her thins out: never the planks she walks on, and what is no higher than a rail only in front of
+// her. high: height of the fragment in the world.
+bool may_hide(vec4 clip, float high) {
+	float over = high - clear_foot.x;
+	return over > 1.6 || (over > 0.45 && clip.w < clear_foot.y);
 }
 
 // clip: the place of the fragment in the picture of the game (clear_vp * world position)
