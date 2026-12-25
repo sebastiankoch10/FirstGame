@@ -20,6 +20,8 @@ func run_all(runner) -> void:
 	test_kiss()
 	test_ribbon()
 	test_script()
+	test_strikes()
+	test_task()
 	test_phase()
 	test_rage()
 
@@ -263,19 +265,66 @@ func test_script() -> void:
 		for x in s.bosses.banner:
 			if not says.has(x["text"]):
 				says.append(x["text"])
-	T.check("ash: her fight begins as written", order.size() >= 4 and order.slice(0, 4) == ["ash_step", "ash_turn", "ash_bloom", "ash_step"], str(order))
+	T.check("ash: her fight begins as written", order.size() >= 4 and order.slice(0, 5) == ["strike", "ash_step", "strike", "ash_turn", "task"], str(order))
 	T.check("ash: the phase is said with its title", says.has("Phase 1 - Einladung"), str(says))
 	var def: BossDef = b["def"]
 	var T2: Array = def.timeline(b, 2)["steps"]
-	T.check("ash: the second phase waltzes, lays her trains, rests, throws roses and steps", T2[1]["k"] == "ash_waltz" and T2[2]["k"] == "ash_train"
-		and T2[3]["a"] == "rest" and T2[4]["k"] == "ash_bloom" and T2[5]["k"] == "ash_step", str(T2))
+	T.check("ash: the second phase waltzes, lays her trains, rests, throws roses, sets her task and steps", T2[2]["k"] == "ash_waltz"
+		and T2[3]["k"] == "ash_train" and T2[4]["a"] == "rest" and T2[6]["k"] == "ash_bloom" and T2[7] == {"a": "task", "k": "steps"}
+		and T2[9]["k"] == "ash_step", str(T2))
 	var T3: Array = def.timeline(b, 3)["steps"]
 	T.check("ash: the third phase brings the coals once, then repeats from the kiss", def.timeline(b, 3)["loop"] == 2
-		and T3[1]["k"] == "ash_coal" and T3[2]["k"] == "ash_kiss" and T3[4]["k"] == "ash_ribbon" and T3[5]["a"] == "rest"
-		and T3[6]["k"] == "ash_turn", str(T3))
+		and T3[1]["k"] == "ash_coal" and T3[3]["k"] == "ash_kiss" and T3[5]["a"] == "rest" and T3[6] == {"a": "task", "k": "steps"}
+		and T3[8]["k"] == "ash_ribbon" and T3[-1]["k"] == "ash_turn", str(T3))
 	var T4: Array = def.timeline(b, 4)["steps"]
 	T.check("ash: the last phase opens with her last vow, then roses cut in", T4[1]["k"] == "ash_vow" and T4[2]["a"] == "rest"
-		and T4[3]["k"] == "ash_train" and T4[4]["k"] == "ash_bloom" and T.near(T4[4]["cut"], 0.3) and T4[6]["k"] == "ash_kiss", str(T4))
+		and T4[4]["k"] == "ash_train" and T4[5]["k"] == "ash_bloom" and T.near(T4[5]["cut"], 0.3) and T4[-2]["k"] == "ash_kiss", str(T4))
+
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _ash(s)
+	var def: BossDef = b["def"]
+	b["y"] = s.hero.y - 180.0
+	T.check("ash: a plain strike has no name bar and a short rest", def.step_extra(s, b, {"a": "strike", "k": "hem"}) and b["cast"] == ""
+		and _of(s, b, "ash_hem").size() == 1 and T.near(def.rest(b), 0.4) and Hazards.contains(_of(s, b, "ash_hem")[0], s.hero.x, s.hero.y - Hazards.FEET))
+	s.hazards.drop_owner(b["hid"])
+	b["y"] = s.hero.y - 420.0
+	def.step_extra(s, b, {"a": "strike", "k": "hem"})
+	var sp := _of(s, b, "ash_spark")
+	T.check("ash: she keeps away: four sparks march through her place instead", _of(s, b, "ash_hem").is_empty() and sp.size() == 4
+		and sp.any(func(h): return Hazards.contains(h, s.hero.x, s.hero.y - Hazards.FEET)) and float(sp[3]["warning"]) > float(sp[0]["warning"]))
+
+func test_task() -> void:
+	for phase in [1, 3]:
+		var s := _sim()
+		var b := _ash(s)
+		b["phase"] = phase
+		b["court"]["phase"] = phase
+		(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "steps"})
+		var beats := _of(s, b, "ash_beat")
+		beats.sort_custom(func(x, y): return x["warning"] < y["warning"])
+		var ok := beats.size() == (4 if phase == 1 else 5)
+		for i in beats.size():
+			var h: Dictionary = beats[i]
+			ok = ok and not Hazards.contains(h, h["x"], h["y"]) and Hazards.contains(h, float(h["x"]) + 120.0, h["y"])
+			if i > 0:                                        # one step is within reach of the next
+				var far := U.pdist(h["x"], h["y"], beats[i - 1]["x"], beats[i - 1]["y"])
+				ok = ok and T.near(float(h["warning"]) - float(beats[i - 1]["warning"]), 1.1) and far / 204.0 < 1.0
+		T.check("ash: Folge ihren Schritten, phase %d: each beat spares one step only, the next is within reach" % phase, b["cast"] == "Folge ihren Schritten" and ok)
+	var s2 := _sim()
+	var b2 := _ash(s2)
+	(b2["def"] as BossDef).step_extra(s2, b2, {"a": "task", "k": "steps"})
+	var all := _of(s2, b2, "ash_beat")
+	all.sort_custom(func(x, y): return x["warning"] < y["warning"])
+	s2.hero.hp = s2.hero.max_hp
+	for n in int((float(all[-1]["warning"]) + 0.4) * 60.0):
+		for h in all:
+			if float(h["age"]) < float(h["warning"]) + 0.3:
+				s2.hero.x = h["x"]
+				s2.hero.y = float(h["y"]) + Hazards.FEET
+				break
+		s2.step({})
+	T.check("ash: who dances the steps after her is never burned", T.near(s2.hero.hp, s2.hero.max_hp), "%f %s" % [s2.hero.hp, s2.last_hurt])
 
 func test_phase() -> void:
 	var s := _sim()

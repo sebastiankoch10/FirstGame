@@ -9,6 +9,11 @@ extends "res://scripts/sim/bosses/boss_court.gd"
 
 const STEP_CHECK := 18.0          # court_dance: a step is tested for walls every 18 along its way
 
+const HEM := [255.0, 132.0]       # Schleppenhieb: radius, span; she stands farther away: Funkenschritt
+const HEM_REACH := 270.0
+const SPARKS := [4, 50.0, 88.0, 0.13]          # Funkenschritt: how many, radius, apart, seconds apart
+const STEPS := {"r": 84.0, "apart": 158.0, "show": 0.52, "wait": 0.75, "beat": 1.10, "lead": 0.42, "far": 1100.0}
+
 func _init() -> void:
 	id = "ash"
 	name = "DIE ASCHEBRAUT"
@@ -16,6 +21,11 @@ func _init() -> void:
 	height = 164.0
 	enrage_name = "Aschenhochzeit"
 	shot_family = Shots.FAM_ROSE
+	mats = ["ash"]
+	strikes = {
+		"hem": ["Schleppenhieb", 0.75, 0.3, "volley", ["w_sword_swing", "e_fire_cast"]],
+		"sparks": ["Funkenschritt", 0.75, 0.6, "volley", ["e_fire_hit"]]}
+	tasks = {"steps": ["Folge ihren Schritten", 1.3, 0.5, "slam", ["e_fire_big"]]}
 	moves = [
 		["ash_step", "Erster Schritt", 1.3, 1.3, "arc", ["f_schritt", "e_fire_cast"]],
 		["ash_turn", "Pirouette", 1.3, 1.7, "vortex", ["f_wirbel", "e_fire_cast"]],
@@ -27,8 +37,45 @@ func _init() -> void:
 		["ash_ribbon", "Flammenband", 1.5, 2.8, "vortex", ["f_wirbel", "e_fire_big"]],
 		["ash_vow", "Letzter Schwur", 1.7, 3.8, "slam", ["f_nova", "e_fire_big"]]]
 	titles = ["Einladung", "Drei Schritte", "Die schwarze Rose", "Letzter Tanz"]
-	orders = [[1, 2, 3], [5, 4, 0, 3, 1], [6, 10, 7, 5, 8, 0, 2], [9, 0, 4, -3, 8, 7]]
+	orders = [["s:hem", 1, 0, "s:sparks", 2, "t:steps", "s:hem", 3, 0], ["s:sparks", 5, 4, 0, "s:hem", 3, "t:steps", "s:sparks", 1, 0],
+		[6, 10, "s:hem", 7, 5, 0, "t:steps", "s:sparks", 8, 0, "s:hem", 2], [9, 0, "s:sparks", 4, -3, 0, "t:steps", "s:hem", 8, 7, 0]]
 	_build()
+
+func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
+	var t := Vector2(C["tx"], C["ty"])
+	var o := Vector2(C["ox"], C["oy"])
+	var a: float = C["dir"]
+	if key == "hem" and o.distance_to(t) < HEM_REACH:
+		sim.hazards.cone(b["hid"], "ash_hem", o.x, o.y, HEM[0], a, HEM[1], C["warn"], 0.25, C["dmg"], C["name"], _opts(b, C["warn"]))
+		return "hem"
+	C["name"] = "Funkenschritt"
+	for i in int(SPARKS[0]):                                 # they march through her place and on
+		var far := (i - 1.6) * float(SPARKS[2])
+		zone(sim, b, "ash_spark", t + Vector2(U.ldx(far, a), U.ldy(far, a)), SPARKS[1], float(C["warn"]) + i * float(SPARKS[3]), 0.3)
+	return "sparks"
+
+## Folge ihren Schritten: she dances four steps ahead (five from the third phase on): each glows for a moment. Then the
+## whole field burns, beat by beat, but for the place of the step whose turn it is.
+func task(sim, b: Dictionary, C: Dictionary, _key: String) -> float:
+	var rng := chance(b)
+	var many := 5 if int(b["phase"]) >= 3 else 4
+	var q := Vector2(C["tx"], C["ty"])
+	var way := rng.randf() * 360.0
+	var first: float = 0.3 + many * float(STEPS["show"]) + float(STEPS["wait"])
+	for i in many:
+		if i > 0:                                            # the next step: to where the field leaves room for it
+			for k in 8:
+				var a := way + (60.0 + rng.randf() * 70.0) * (1.0 if (k + i) % 2 == 0 else -1.0) + k * 45.0
+				var p := q + Vector2(U.ldx(STEPS["apart"], a), U.ldy(STEPS["apart"], a))
+				if inside(sim, p.x, p.y, 70.0).distance_to(p) < 1.0 and Form.open(sim, p.x, p.y, 16.0):
+					way = a
+					q = p
+					break
+		show(b, 0.3 + i * float(STEPS["show"]), float(STEPS["show"]) * 0.94, {"shape": "circle", "x": q.x, "y": q.y, "r": STEPS["r"], "mat": "glass"})
+		var h := ring(sim, b, "ash_beat", q.x, q.y, STEPS["far"], float(STEPS["far"]) - float(STEPS["r"]), first + i * float(STEPS["beat"]), 0.25, 0.0, 0.0)
+		h["lead"] = STEPS["lead"]
+		h["plan"] = true
+	return first + (many - 1) * float(STEPS["beat"])
 
 func cast(sim, b: Dictionary, C: Dictionary, n: int) -> void:
 	var t := Vector2(C["tx"], C["ty"])
@@ -90,6 +137,7 @@ func dance(sim, b: Dictionary, C: Dictionary, mode: int) -> void:
 				break
 		path.append(pos)
 		var h := line(sim, b, "ash_trail", prev, pos, 32.0, w + (i - 1) * 0.17, 1.05)
+		h["lead"] = h["warning"]                  # it is seen from the moment she dances it
 		h["trace_start"] = (i - 1) * w * 0.78 / n
 		h["trace_duration"] = w * 0.78 / n
 	C["path"] = path
