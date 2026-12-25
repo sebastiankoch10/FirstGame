@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Tempelskorpion holt kräftiger aus
+Wunsch des Nutzers nach dem Glasskorpion: Schwanz weiter zurück, Zwischenbild vor dem Stich, Scheren weiter offen, Beine höher; neue Filme per Klick bestätigt („Passt so“), Zahlen unverändert.
+Tests: `run.py import` PASS, Godot-Logik 2243 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` für diese Fassung und Lasttest NOT RUN.
+Dateien: `tests/tools/bildki/glieder.py`, `godot/assets/figures/temple_scorpion.*`, `FirstGame_ArtPack/gegner_2026-12/temple_scorpion.*`.
+
 ### 25.12.2026 · Claude · Glasskorpion fertig und im Spiel
 Krieger der Wüste aus Glas statt des Skelettkriegers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Er holt weiter aus als der Tempelskorpion; der bekommt das auf Wunsch des Nutzers auch.
 Tests: `run.py import` PASS, Godot-Logik 2243 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Größe und Stand, Ausholen und Stich seitlich und schräg vorn, lose Krümel PASS; Kontrast auf dem blauen Glas, Laufen, Fuge an der Schere von hinten UNKLAR; Einheit der fünf Richtungen (schräg von hinten wirkt anders) und Stich von vorn und hinten FAIL (offen, der Nutzer hat diese Fassung bestätigt); Lasttest NOT RUN.
@@ -139,12 +144,3 @@ Dateien: `godot/scripts/sim/abilities.gd`, `form.gd`, `reactions.gd`, `elements.
 Nutzer: alle Level im normalen Spiel betreten können, auch wenn sie weiter „gesperrt“ heißen. Die Levelwahl der Godot-Fassung startet jetzt auch ein gesperrtes Level; Marke und gedämpfte Karte bleiben, die Zeile im Kasten sagt, dass Betreten geht und der Fortschritt erst zählt, wenn es frei ist. Vorlage GameMaker unverändert. Nachtrag: Der Nutzer hat das Bild der Levelwahl bestätigt („Passt so“).
 Tests: Godot-Logik 2039 PASS, 0 FAIL (neu: eine Prüfung in `saves_tests`); `visual-qa` Levelwahl: Text passt, lesbar, keine Überlappung PASS; `qa.py --suites docs,static` PASS. GameMaker-Suiten NOT RUN (Vorlage unverändert).
 Dateien: `godot/scripts/ui/title_menu.gd`, `godot/tests/saves_tests.gd`, `docs/Design/Leitbild.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`
-
-### 24.12.2026 · Claude · Weltregel WR4: Kamera mit Ausblick
-Nutzer: alles bauen, was von der Weltregel noch nicht gebaut ist, ohne Rückfragen (Reihenfolge in [[Roadmap & Vertical Slice]] „Weltregel“). Schritt 1: Die Kamera tritt an einem Ausblick (bisher die Wahrzeichen der beiden Wüstenlevel) zurück und neigt sich zu ihm, nur solange wenige Gegner nah sind; beim Auftritt eines Bosses zieht sie kurz auf. Alles, was nach dem Bildrand rechnet (Horde am Rand, Tore, Beute), rechnet mit dem größeren Bild; die Schatten reichen so weit wie das Bild.
-Tests: Godot-Logik 1989 PASS, 0 FAIL (neu: `vista`, 6 Prüfungen); `run.py import` PASS; `qa.py --suites docs` PASS; Filme `wr4_ausblick.mp4`, `wr4_boss.mp4` im Chat, Abnahme offen. Lasttest NOT RUN.
-Dateien: `godot/scripts/view/vista.gd`, `godot/scripts/view/camera_rig.gd`, `godot/scripts/core/units.gd`, `godot/scripts/main.gd`, `godot/scripts/view/world_view.gd`, `godot/scripts/sim/map_gen.gd`, `godot/scripts/sim/map_glass.gd`, `godot/tests/vista_tests.gd`, `godot/tests/run_tests.gd`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Begriffe.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`
-
-### 24.12.2026 · Claude · Fertige Zauber im Stufenaufstieg (Godot)
-Nutzer: Die Auswahl war auf die 15 Formen gedeckelt, an die 120 Fähigkeiten kam man kaum heran. Aus drei Wegen gewählt: Neue Karten sind fertige Fähigkeiten mit einem Hauptelement des Levels oder ohne Element, Elementkugeln schmieden nur noch um; die Karte nennt, mit welcher eigenen Fähigkeit das Element reagiert. Zahlen unverändert, Auto-Hit unberührt (der Vorschlag „Zauber am Combo-Hit“ ist verworfen). Offen: Tauschkarte ([[Bugs & Ideen]]). Nachtrag: Der Nutzer hat das Bild des Stufenaufstiegs per Klick bestätigt („Passt so“; gilt für das Gezeigte).
-Dateien: `godot/scripts/sim/abilities.gd`, `godot/scripts/sim/sim.gd`, `godot/scripts/ui/screens.gd`, `godot/tests/ability_tests.gd`, `docs/Design/Progression & Builds.md`, `docs/Begriffe.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.

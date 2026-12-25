@@ -20,10 +20,10 @@ from scipy import ndimage
 
 import wesen
 
-STEPS, LIFT = 8, 30                                 # pictures of a walk; how high a claw is lifted, in picture pixels
+STEPS = 8                                           # pictures of a walk
 STANCE = 0.6                                        # share of the walk a claw stays on the ground
-TURN = (-0.5, -0.9, -1.0, -0.8, 1.0, 0.92, 0.55, 0.2)      # the tail in the eight pictures: back, then over the body
-LUNGE = (-0.3, -0.7, -0.9, -0.6, 1.0, 1.0, 0.6, 0.25)      # the body in the same pictures
+TURN = (-0.6, -1.0, -1.0, 0.35, 1.0, 0.92, 0.55, 0.2)      # the tail in the eight pictures: back, on its way, over the body
+LUNGE = (-0.4, -0.9, -1.1, 0.2, 1.3, 1.2, 0.7, 0.25)      # the body in the same pictures
 OPEN = (0.4, 0.8, 1.0, 1.0, -0.6, -0.5, -0.2, 0.0)         # the pincers: wide open, then shut
 
 LIMBS = {"tempelskorpion": {
@@ -40,7 +40,7 @@ LIMBS = {"tempelskorpion": {
         "claws": [(1, [(285, 700), (375, 670), (440, 700), (437, 748), (400, 752), (432, 900), (450, 968), (390, 965), (280, 880)], (420, 715)),
                   (-1, [(745, 705), (650, 670), (585, 700), (588, 748), (625, 752), (597, 890), (585, 965), (640, 968), (745, 880)], (605, 715))],
         "tail": ([(460, 45), (570, 45), (570, 388), (470, 398)], [(520, 392), (520, 330), (520, 275), (520, 217), (512, 58)]),
-        "strike": {"back": 1.12, "hit": -1.1}},
+        "strike": {"back": 1.2, "hit": -1.1}},
     "up": {
         "pic": "leib_up", "tail_pic": "schwanz", "tail_at": ((512, 700), 0, 0.92), "scale": 0.8, "mid": (512, 838), "ahead": (0, -34),
         "legs": [
@@ -54,7 +54,7 @@ LIMBS = {"tempelskorpion": {
              [(590, 680), (672, 598), (730, 700), (817, 918)])],
         "claws": [(-1, [(265, 460), (268, 380), (350, 300), (430, 295), (447, 350), (430, 422), (402, 430), (445, 490), (425, 532), (390, 480), (355, 460)], (435, 505)),
                   (1, [(580, 300), (640, 300), (748, 380), (750, 465), (680, 472), (640, 512), (608, 547), (598, 500), (622, 440), (590, 422), (576, 370)], (615, 520))],
-        "strike": {"back": 0.72, "hit": 1.5}},
+        "strike": {"back": 0.55, "hit": 1.5}},
     "left": {
         "pic": "stand_left_950", "scale": 0.8, "mid": (560, 930), "ahead": (-42, 0),
         "legs": [
@@ -69,7 +69,7 @@ LIMBS = {"tempelskorpion": {
                   (1, [(40, 642), (45, 560), (145, 458), (240, 416), (262, 418), (262, 490), (205, 522), (112, 594), (65, 642)], (255, 455))],
         "tail": ([(735, 440), (815, 440), (825, 45), (950, 45), (960, 510), (735, 618)],
                  [(745, 530), (800, 505), (855, 465), (893, 415), (900, 355), (895, 285), (885, 217), (858, 60)]),
-        "strike": {"turn_back": 12, "turn": -128, "hit": 1.3}},
+        "strike": {"turn_back": 34, "turn": -128, "hit": 1.3}},
     "down_left": {
         "pic": "stand_down_left_0", "scale": 1.0, "mid": (540, 840), "ahead": (-24, 18),
         "legs": [
@@ -83,7 +83,7 @@ LIMBS = {"tempelskorpion": {
                   (1, [(188, 640), (203, 585), (265, 536), (290, 538), (290, 592), (272, 612), (252, 677), (240, 717), (225, 714)], (285, 565))],
         "tail": ([(655, 410), (700, 385), (745, 250), (840, 200), (840, 290), (770, 405), (690, 510)],
                  [(675, 460), (705, 425), (738, 385), (760, 350), (775, 325), (830, 210)]),
-        "strike": {"turn_back": 14, "turn": -150, "hit": 1.3}},
+        "strike": {"turn_back": 38, "turn": -150, "hit": 1.3}},
     "up_left": {
         "pic": "leib_up_left", "tail_pic": "schwanz", "tail_at": ((497, 575), -10, 1.0), "scale": 0.86, "mid": (440, 765), "ahead": (-24, -18),
         "legs": [
@@ -97,7 +97,7 @@ LIMBS = {"tempelskorpion": {
              [(568, 540), (580, 420), (860, 560)])],
         "claws": [(-1, [(148, 540), (148, 440), (173, 368), (235, 362), (282, 430), (267, 460), (307, 470), (377, 540), (370, 567), (330, 550), (252, 507), (200, 542)], (365, 550)),
                   (1, [(348, 250), (400, 233), (530, 258), (537, 310), (502, 337), (491, 337), (499, 422), (455, 407), (443, 340), (410, 352), (355, 302)], (475, 405))],
-        "strike": {"back": 0.72, "hit": 1.3, "turn_back": 6, "turn": -38}}}}
+        "strike": {"back": 0.55, "hit": 1.3, "turn_back": 14, "turn": -38}}}}
 LIMBS["glasskorpion"] = {
     "down": {
         "pic": "stand_down_702", "scale": 0.6, "mid": (512, 807), "ahead": (0, 34),
@@ -169,12 +169,10 @@ LIMBS["glasskorpion"] = {
                   (1, [(500, 416), (497, 358), (478, 347), (440, 347), (308, 347), (306, 325), (330, 278), (410, 234), (460, 234), (522, 285), (542, 310), (537, 350), (534, 427)], (515, 418))],
         "strike": {"back": 0.55, "hit": 1.4, "turn_back": 14, "turn": -38}}}
 
-# How a creature moves, where it is not as above: "turn" is the tail in the eight pictures of the attack (the fourth is on
-# its way over), "go" the body, "open" how far the pincers open, "lift" of a claw in the walk; "tone": the views are drawn
-# to the colour of the chosen picture.
-MANNER = {"tempelskorpion": {"turn": TURN, "go": LUNGE, "open": 9, "lift": LIFT, "tone": True},
-          "glasskorpion": {"turn": (-0.6, -1.0, -1.0, 0.35, 1.0, 0.92, 0.55, 0.2), "go": (-0.4, -0.9, -1.1, 0.2, 1.3, 1.2, 0.7, 0.25),
-                           "open": 17, "lift": 46, "tone": False}}
+# How each creature moves: "open" is how far the pincers open, "lift" how high a claw is lifted in the walk (picture
+# pixels), "tone": the views are drawn to the colour of the chosen picture.
+MANNER = {"tempelskorpion": {"open": 13, "lift": 46, "tone": True},
+          "glasskorpion": {"open": 17, "lift": 46, "tone": False}}
 FINE = 0.5                                          # worked at half the size of the standing picture, twice as fine as the game
 PAD = 130                                           # room round the standing picture for what swings out of it
 SIDE = round(wesen.CANVAS * FINE) + 2 * PAD
@@ -424,7 +422,7 @@ def cut_all(figure, folder):
                 pics = [w.pose(n / STEPS, (0, 3 * wave[2 * n % STEPS]), 3 * wave[n], 7 * wave[(n + 3) % STEPS]) for n in range(STEPS)]
             elif action == "attack":
                 pics = []
-                for turn, go, wide in zip(w.how["turn"], w.how["go"], OPEN):
+                for turn, go, wide in zip(TURN, LUNGE, OPEN):
                     if turn < 0:
                         degrees, longer = hit.get("turn_back", 0) * -turn, 1 + (hit.get("back", 1) - 1) * -turn
                     else:                           # it does not shrink through nothing: long until it has whipped over
