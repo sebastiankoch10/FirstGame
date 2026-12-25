@@ -17,6 +17,7 @@ func run_all(runner) -> void:
 	test_second_orb()
 	test_weapon_socket()
 	test_kept()
+	test_bar()
 
 ## A quiet run with her weapon at work: one dummy that never dies, `dist` to her right, and these abilities.
 func _run(klass: String, dist: float, ids: Array, rank: int = 1) -> Sim:
@@ -330,3 +331,35 @@ func test_kept() -> void:
 	T.check("kept: a passive ability takes none there", o3 != null and o3.el2 == -1)
 	var pv: Dictionary = o.abilities.preview(o1, 2, 1)
 	T.check("kept: the preview writes its seconds with a comma", String(pv.get("text", "")).contains("1,5 s") and not String(pv.get("text", "")).contains("1.5"), String(pv.get("text", "")))
+
+## The bar (user 25.12.2026): the active abilities below, the passive ones above, her hits at the side, the containers as
+## a rosette; the menu of the orbs keeps the same order.
+func test_bar() -> void:
+	var R: Array = []
+	for g in 2:
+		for i in 3:
+			R.append(Hud.place(g, i))
+	R.append(Rect2(Hud.HITS - Vector2(Hud.SIZE, Hud.SIZE) * 0.5, Vector2(Hud.SIZE, Hud.SIZE)))
+	T.check("bar: six places and the one of her hits lie in the plate, none over another", _apart(R) and R.all(func(r): return Hud.PLATE.encloses(r)))
+	T.check("bar: the passive places stand above the active ones and are smaller", (R[3] as Rect2).end.y < (R[0] as Rect2).position.y and (R[3] as Rect2).size.x < (R[0] as Rect2).size.x)
+	var ok := true
+	for a in Elements.COUNT:
+		ok = ok and Hud.orb_at(Hud.orb_pos(a)) == a and Hud.orb_pos(a).distance_to(Vector2(Hud.EX, Hud.EY)) + Hud.ORB_R <= Hud.GLOBE_R
+		for b in a:
+			ok = ok and Hud.orb_pos(a).distance_to(Hud.orb_pos(b)) >= Hud.ORB_R * 2.0
+	T.check("bar: the seven containers fill their frame without touching, each is found under the pointer", ok)
+	var scr := Screens.new()
+	var M: Array = scr._slot_rects()
+	var pan: Rect2 = scr._slot_panel()
+	T.check("bar: the menu of the orbs has the same order (passive above active, the weapon at the side)", _apart(M) and M.size() == 7
+		and (M[3] as Rect2).end.y < (M[0] as Rect2).position.y and (M[3] as Rect2).position.x == (M[0] as Rect2).position.x
+		and (M[6] as Rect2).position.x > (M[2] as Rect2).end.x and M.all(func(r): return pan.encloses(r)))
+	T.check("bar: the menu ends above the plate", pan.end.y < Hud.PLATE.position.y)
+	scr.free()
+
+func _apart(R: Array) -> bool:
+	for a in R.size():
+		for b in a:
+			if (R[a] as Rect2).intersects(R[b]):
+				return false
+	return true

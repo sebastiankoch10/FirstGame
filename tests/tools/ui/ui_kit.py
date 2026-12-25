@@ -25,7 +25,6 @@ BROWSERS = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Progr
 # piece -> (width, height, frames, origin x, origin y, scale); sizes and origin in pixels of a 1080p screen
 PIECES = {
     'globe': (260, 264, 2, 130, 130, 2),
-    'motes': (160, 160, 1, 80, 80, 2),
     'phial': (60, 60, 2, 30, 30, 2),
     'elem': (24, 24, 7, 12, 12, 4),
     'heart': (26, 24, 2, 13, 12, 2),

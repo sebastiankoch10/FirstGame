@@ -1,5 +1,5 @@
 // The moving smoke, fire and dust of FxMatter, many pictures in one go. The scale of an instance is its size (x wide,
-// y high), COLOR its smoke, INSTANCE_CUSTOM: x where in its sequence, y its own number, z the packed colour of its
+// y high), COLOR its smoke, INSTANCE_CUSTOM: x where in its sequence (a fire that stands: how softly its foot ends), y its own number, z the packed colour of its
 // fire, w how strongly that burns.
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
@@ -50,7 +50,7 @@ void fragment() {
 	if (golden > 0.5 && stand == 1.0) {               // no flat foot: it frays where it stands on the ground
 		float low = 1.0 - uv.y;
 		float ragged = 0.07 + 0.05 * sin(uv.x * 19.0 + v_own.y * 40.0) + 0.04 * sin(uv.x * 43.0 + v_own.y * 90.0 + TIME * 3.0);
-		m *= smoothstep(ragged - 0.06, ragged + 0.07, low) * smoothstep(0.0, 0.10, uv.x) * smoothstep(1.0, 0.90, uv.x);
+		m *= smoothstep(ragged - 0.06, ragged + 0.07 + 0.38 * v_own.x, low) * smoothstep(0.0, 0.10, uv.x) * smoothstep(1.0, 0.90, uv.x);
 	}
 	float cover = m.a * v_col.a;
 	ALBEDO = matter_smoke(m, v_col.rgb) * cover * (1.0 - m.b) + matter_fire(m.b, v_fire) * m.b * v_own.w;

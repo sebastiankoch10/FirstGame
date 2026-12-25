@@ -53,7 +53,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Auto-Hit:** der Angriff der Klassenwaffe. Er läuft von selbst in einer festen Folge von Hits; große Talentknoten schalten weitere Hits frei. Jeder Hit löst die aktiven Fähigkeiten aus, die gerade bereit sind.
 - **Combo-Hit:** der letzte Treffer dieser Folge (früher „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
 - **Combo, Ladung, Entladung:** die Belohnung für sauberes Spielen. Sie wachsen, solange man nicht getroffen wird. → [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“
-- **Probe „ein Zauber je Hieb“:** ein Versuch nur im Testraum (Taste `H`): Jeder Hieb der Samurai wirft genau einen Zauber. Ihre Wörter: **Paket** (drei Hiebe und ein Ladungshieb), **Ladungshieb** (der vierte Hieb nach drei Treffern), **Muster** oder **Form des Pakets** (wie der Zauber dabei fliegt: Fächer, Echo, Rundum; nicht die Form des Zaubers selbst), **Finale** (der letzte Hieb von Paket 3, alle drei Zauber auf einmal), **Lufthieb** (ein Hieb ohne Gegner in Reichweite der Klinge). → [[Progression & Builds]] „Probe: ein Zauber je Hieb“
+- **Probe „ein Zauber je Hieb“:** ein Versuch nur im Testraum (Taste `H`): Jeder Hieb der Samurai wirft genau einen Zauber. Ihre Wörter: **Paket** (drei Hiebe und ein Ladungshieb), **Ladungshieb** (der vierte Hieb nach drei Treffern), **Muster** oder **Form des Pakets** (wie der Zauber dabei fliegt: Fächer, Echo, Rundum; nicht die Form des Zaubers selbst), **zweite Fassung** (derselbe Zauber im Element der zweiten Kugel; der Ladungshieb mischt sie dazu), **Finale** (der letzte Hieb von Paket 3, alle drei Zauber auf einmal), **Lufthieb** (ein Hieb ohne Gegner in Reichweite der Klinge). → [[Progression & Builds]] „Probe: ein Zauber je Hieb“
 - **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
 - **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
@@ -74,9 +74,9 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Reaktion:** was geschieht, wenn zwei Elemente zusammentreffen. → [[Formen & Elemente]] 5
 - **Fusion:** Zwei aktive Fähigkeiten auf Rang 9, deren Elemente eine Reaktion haben, verschmelzen zu einer neuen.
 - **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
-- **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs und zählen zugleich auf das Elementarkonto ihres Elements.
-- **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten.
-- **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
+- **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
+- **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten; der Stand steht nur dort, nicht im HUD (seit 25.12.).
+- **Elementarbehältnis:** je Element eines, nur im Lauf, im HUD rechts als **Rosette** aus sieben Kugeln. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
 - **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion oder macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
 

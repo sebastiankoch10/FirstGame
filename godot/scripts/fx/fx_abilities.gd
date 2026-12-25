@@ -47,6 +47,7 @@ var _steam_t: Array = []          # when the wisps of steam now alive were breat
 var worn := {}                   # state of what she carries round her (aura, thorns, loaded blades)
 var bodies := FxBodies.new()      # the shapes of the abilities (K83)
 var spells := FxSpells.new()      # the spells built after Path of Exile (25.12.2026)
+var _iced := {}                   # frozen enemies whose feet stand in ice: id -> until when
 
 func setup(kit: Fx) -> void:
 	fx = kit
@@ -1075,10 +1076,10 @@ func frame(dt: float) -> void:
 func _things() -> void:
 	var seen := {}
 	if fx.mine():
-		for f in sim.abilities.active + sim.abilities.passive + sim.reactions.fused:
+		for f: Form in sim.abilities.active + sim.abilities.passive + sim.reactions.fused + sim.abilities.twins():
 			var S := look(f.el)
 			for t in f.pictures() + Fields.pictures(f):
-				_show(seen, "%d:%d" % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
+				_show(seen, ("t%d:%d" if f.mixed_in else "%d:%d") % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
 		# the souls of the fallen that fly from the blade to their next enemy (dark element of her weapon)
 		var i := 0
 		for s in sim.wel.souls:
@@ -1722,7 +1723,7 @@ func _keep(key: String, on: bool, draw: Callable) -> void:
 		worn[key] = bodies.new_state()
 	draw.call(worn[key])
 
-## Frozen enemies stand in ice: splinters grow at their feet when the frost takes them and sink when it lets go.
+## Frozen enemies stand in ice: splinters grow at their feet when the frost takes them and break when it lets go.
 func _frozen() -> void:
 	var mm := crystals.multimesh
 	var walls: Array = []
@@ -1744,28 +1745,24 @@ func _frozen() -> void:
 	var S := look(1)
 	var c: Color = S["light"]
 	var col := Color(c.r * 1.25, c.g * 1.25, c.b * 1.25, 0.92)
+	var held := {}
 	var view := U.view_rect(sim.hero.x, sim.hero.y, -120.0)
 	var n := 0
 	for i in H.count:
 		var left := H.frozen[i]
-		if left <= 0.0 or n + 2 > CRYSTAL_CAP:
+		if left <= 0.0:
+			continue
+		var who := H.ids[i]
+		if _iced.get(who, -1.0) > fx.time:
+			held[who] = _iced[who]
 			continue
 		var ex := H.x[i]
 		var ey := H.y[i]
 		if not view.has_point(Vector2(ex, ey)):
 			continue
-		var grow := clampf(left / 0.1, 0.0, 1.0) * clampf(0.35 + (1.0 - left) * 6.0, 0.0, 1.0)
-		var seed_i := H.ids[i]
-		var fh := sim.map.floor_h(ex, ey)
-		for k in 2:
-			var side := -1.0 if k == 0 else 1.0
-			var off := (7.0 + float((seed_i * (3 + k)) % 5)) * side
-			var hgt := (0.34 + 0.05 * float((seed_i + k * 7) % 4)) * grow * H.scale[i]
-			var pos := U.to3(ex + off, ey + 2.0 + float((seed_i * (k + 2)) % 4), fh)
-			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(hgt * 0.42, hgt, 1.0)), pos))
-			mm.set_instance_color(n, col)
-			mm.set_instance_custom_data(n, Color(side * (0.12 + 0.05 * float(seed_i % 3)), 0, 0, 0))
-			n += 1
+		held[who] = fx.time + left
+		spells.ice_foot(ex, ey, H.scale[i], left, S)
+	_iced = held
 	# Kaeltebruecke: every wall of ice stands as a comb of crystals between two enemies; it grows in and melts away
 	for t in walls:
 		var k: float = float(t.get("fade", 1.0)) * clampf(float(t["age"]) / 0.25, 0.0, 1.0)

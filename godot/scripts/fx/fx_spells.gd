@@ -228,7 +228,7 @@ func fire_burst(x: float, y: float, r: float, S: Dictionary, big: bool) -> void:
 		var a := i * TAU / 6.0 + craft.between(-0.4, 0.4)
 		var far := r * craft.between(0.2, 0.42)
 		fx.abilities._after(craft.between(0.0, 0.06), func() -> void:
-			fx.matter.blast(c + _way(a) * far, clampf(r * craft.between(1.1, 1.8), 1.4, 4.0), craft.between(0.45, 0.8), S["main"], Fx.SOOT, 1.4, _way(a, 0.4) * craft.between(1.5, 3.5), craft.between(0.5, 0.8)))
+			fx.matter.blast(c + _way(a) * far, clampf(r * craft.between(0.8, 2.1), 1.1, 4.4), craft.between(0.35, 0.8), S["main"], Fx.SOOT, craft.between(0.8, 1.4), _way(a, 0.4) * craft.between(1.5, 3.8), craft.between(0.6, 0.9)))
 	var many := craft.some(int(12.0 + 4.0 * minf(r, 4.0)), k)
 	for i in many:
 		var a := (i + craft.between(-0.4, 0.4)) * TAU / many
@@ -275,7 +275,7 @@ func fire_wave(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 	var standing: bool = t.get("wall", true) and not t.get("bare", false) and R > 0.2 and k > 0.03
 	var col: Color = S["main"]
 	if standing:
-		var far_off := lerpf(1.0, 0.6, smoothstep(5.0, 11.0, R))      # it spends itself on its way
+		var far_off := lerpf(1.0, 0.55, smoothstep(5.0, 11.0, R))      # it spends itself on its way
 		var a := dir - span
 		var i := 0
 		while a < dir + span:
@@ -286,11 +286,12 @@ func fire_wave(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 			var ends := smoothstep(0.0, 0.14, u) * smoothstep(1.0, 0.86, u)
 			var surge := 0.80 + 0.20 * sin(fx.time * 2.6 + i * 1.3 + id) + 0.14 * sin(fx.time * 6.1 + i * 2.9)
 			var high := 3.0 * (0.4 + 0.6 * ends) * surge * minf(1.0, R * 0.9) * k * (0.72 + 0.56 * h) * alone * far_off
-			var wide := clampf(high * lerpf(0.62, 1.05, across), 0.7, 2.9)
+			high *= lerpf(1.28, 1.0, across)           # seen from its end it is narrow, high and close-set: one body too
+			var wide := clampf(high * lerpf(0.52, 1.05, across), 0.7, 2.9)
 			var p := _out(x, y, a + (_chance(i * 5.3 + id) - 0.5) * 0.3 / maxf(1.0, R), maxf(0.1, R + (0.30 if i % 2 == 0 else -0.30) * (0.4 + h)))
-			if _in_picture(p):
-				fx.matter.blaze(p - Vector3(0, 0.1, 0), wide, high, col, own, 0.95)
-			a += clampf(wide * 0.40, 0.34, 1.05) / maxf(0.6, R)
+			if _in_picture(p) and _free(p):
+				fx.matter.blaze(p - Vector3(0, 0.1, 0), wide, high, col, own, 0.95, 1.0 - across)
+			a += clampf(wide * lerpf(0.30, 0.40, across), 0.27, 1.05) / maxf(0.6, R)
 			i += 1
 		if _beat(st, "embers", 0.035 / alone):
 			for j in craft.some(2):
@@ -305,7 +306,7 @@ func fire_wave(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 			var b := dir + craft.between(-span, span) * 0.85
 			var p := _out(x, y, b, R)
 			if _dry(p):
-				fx.mark(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF, craft.between(2.0, 3.2), 0.0, 0.40, 0.4, 1.8, S["body"])
+				fx.mark(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF, craft.between(2.4, 3.6), 0.0, 0.62, 0.5, 2.0, S["body"])
 	_lamp(st, _out(x, y, dir, maxf(0.0, R - 0.3)) + Vector3(0, 1.1, 0), Color(1.0, 0.48, 0.16), 2.0 * k * alone * (0.92 + 0.08 * sin(fx.time * 23.0)) if standing and R < 13.0 else 0.0,
 		clampf(R * span * 1.5, 3.0, 9.0))
 	# the ground behind it: a few low fires that keep their places and go out from the inside
@@ -334,6 +335,10 @@ func fire_wave(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 static func _chance(own: float) -> float:
 	return fmod(absf(sin(own)) * 437.585, 1.0)
 
+## No wall, tree or rock stands here.
+func _free(p: Vector3) -> bool:
+	return not sim.map.blocked(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF, 6.0)
+
 ## Is this place in the picture? What the camera does not see costs a place in the stores of the fires.
 func _in_picture(p: Vector3) -> bool:
 	var her := _floor(sim.hero.x, sim.hero.y)
@@ -352,27 +357,32 @@ func frost_nova(x: float, y: float, r: float, S: Dictionary, big: bool) -> void:
 	var dur := 0.20
 	fx.flare(foot + Vector3(0, 0.3, 0), Color(0.80, 0.94, 1.0), minf(1.0 + r * 0.45, 3.2))
 	fx.flash(foot + Vector3(0, 0.9, 0), Color(0.55, 0.82, 1.0), 16.0, minf(3.0 + r * 2.0, 14.0), 0.42)
-	var many := craft.some(clampi(int(r * r * 15.0), 70, 400), k)
+	# no even wreath: gaps run through it like rays, few great splinters stand among many small ones
+	var gap_a := craft.between(0.0, TAU)
+	var gap_b := craft.between(0.0, TAU)
+	var many := craft.some(clampi(int(r * r * 12.0), 60, 330), k)
 	for i in many:
 		var u := sqrt((i + 0.8) / many)
 		if u < 0.16:
 			continue
-		var a := i * 2.39996 + craft.between(-0.06, 0.06)
-		var up := deg_to_rad(lerpf(50.0, 20.0, u) + craft.between(-8.0, 10.0))
-		var great := 1.55 if i % 9 == 0 else 1.0      # few large ones among many small: the eye finds a hold
-		var long := (0.42 + 0.72 * sin(PI * pow(u, 1.3) * 0.86)) * craft.between(0.55, 1.3) * great
+		var a := i * 2.39996 + craft.between(-0.2, 0.2)
+		if u > 0.3 and sin(a * 5.0 + gap_a) + sin(a * 8.0 + gap_b) < -0.95:
+			continue
+		var great := i % 8 == 0                       # the eye finds a hold
+		var up := deg_to_rad(lerpf(50.0, 20.0, u) + craft.between(-9.0, 12.0) + (9.0 if great else 0.0))
+		var long := (0.42 + 0.72 * sin(PI * pow(u, 1.3) * 0.86)) * (craft.between(1.5, 2.1) if great else craft.between(0.35, 1.05))
 		var tone := body.lerp(pale, craft.between(0.0, 0.45))
-		craft.shard(_out(x, y, a, r * u * 0.96) - Vector3(0, 0.05, 0), _way(a, up) * long, long * craft.between(0.11, 0.19), tone,
-			0.55 + 0.35 * u + craft.between(0.0, 0.2), u * dur + craft.between(0.0, 0.025))
+		craft.shard(_out(x, y, a, r * u * 0.96) - Vector3(0, 0.05, 0), _way(a, up) * long, long * craft.between(0.12, 0.23), tone,
+			0.32 + 0.30 * u + craft.between(0.0, 0.16) + (0.12 if great else 0.0), u * dur + craft.between(0.0, 0.025))
 	# its rim stands higher: groups of three that lean outwards
-	var groups := craft.some(int(r * 5.0), k)
+	var groups := craft.some(int(r * 3.6), k)
 	for i in groups:
 		var a := (i + craft.between(-0.25, 0.25)) * TAU / groups
 		for j in 3:
 			var b := a + (j - 1) * 0.35 / maxf(1.0, r)
 			var long := (1.05 if j == 1 else 0.68) * craft.between(0.75, 1.2)
 			craft.shard(_out(x, y, b, r * craft.between(0.92, 1.0)) - Vector3(0, 0.06, 0), _way(b + (j - 1) * 0.35, deg_to_rad(craft.between(38.0, 58.0))) * long,
-				long * craft.between(0.2, 0.28), body.lerp(pale, craft.between(0.0, 0.3)), 0.95 + craft.between(0.0, 0.25), dur + craft.between(0.0, 0.03))
+				long * craft.between(0.2, 0.28), body.lerp(pale, craft.between(0.0, 0.3)), 0.62 + craft.between(0.0, 0.22), dur + craft.between(0.0, 0.03))
 	# the spray of ice that flies ahead, and the breath of frost
 	for i in craft.some(26, k):
 		var a := craft.between(0.0, TAU)
@@ -389,6 +399,15 @@ func frost_nova(x: float, y: float, r: float, S: Dictionary, big: bool) -> void:
 		fx.world.ripple(x, y, 1.0)
 	if big and n < 2:
 		fx.bend(foot + Vector3(0, 0.4, 0), r * 0.9, 0.6, 0.24)
+
+## The ice that holds a frozen enemy: splinters round its feet that lean outwards and break when it lets go.
+func ice_foot(x: float, y: float, tall: float, left: float, S: Dictionary) -> void:
+	var turn := craft.between(0.0, TAU)
+	for i in 4:
+		var a := turn + i * TAU / 4.0 + craft.between(-0.4, 0.4)
+		var long := craft.between(0.34, 0.72) * tall
+		craft.shard(_out(x, y, a, 0.20 * tall) - Vector3(0, 0.05, 0), _way(a, deg_to_rad(craft.between(48.0, 74.0))) * long, long * craft.between(0.24, 0.36),
+			(S["body"] as Color).lerp(S["light"], craft.between(0.0, 0.4)), left + 0.1, craft.between(0.0, 0.05), 1.0, 0.25)
 
 # ---------------------------------------------------------------- lightning
 
@@ -410,10 +429,10 @@ func chain(e: Dictionary, S: Dictionary) -> void:
 		var to := foot + Vector3(0, FxAbilities.CHEST_H * U.K_UP / U.UNITS_PER_M, 0)
 		var at := i * gap
 		var near := i < 3
-		craft.stroke(from, to, 0.62 if i == 0 else 0.46, tone, 0.12, at, 3 if near else 1, 9 if i == 0 else (5 if near else 2), 1.0)
-		craft.stroke(from, to, 0.46 if near else 0.30, tone, 0.12, at + 0.085, 2 if near else 0, 6 if near else 1, 0.8)
+		craft.stroke(from, to, 0.62 if i == 0 else 0.46, tone, 0.13, at, 3 if near else 1, 9 if i == 0 else (5 if near else 2), 1.0 if i == 0 else 0.7)
+		craft.stroke(from, to, 0.46 if near else 0.30, tone, 0.12, at + 0.085, 2 if near else 0, 6 if near else 1, 0.12)
 		if near:
-			craft.stroke(from, to, 0.30, tone, 0.20, at + 0.17, 1, 3, 0.4)
+			craft.stroke(from, to, 0.30, tone, 0.18, at + 0.17, 1, 3, 0.0)
 		_struck(foot, to, S, i, at, e["big"])
 		from = to
 	for fk in e["forks"]:                       # it leaps on to those around its target
@@ -439,8 +458,10 @@ func _struck(foot: Vector3, to: Vector3, S: Dictionary, i: int, at: float, big: 
 	fx.abilities._after(at, func() -> void:
 		var crowd := fx.crowd("strike")
 		if i == 0:
-			fx.flare(to, Color(0.80, 0.88, 1.0), 1.9 if big else 1.4)
+			fx.flare(to, Color(0.80, 0.88, 1.0), 1.5 if big else 1.2)
 			fx.abilities.ground(S, hx, hy, 2.4, 0.9)
+		if near and _dry(foot):                   # where it went into the ground a burnt twig glows for a moment
+			fx.mark(hx, hy, 1.7 if i == 0 else 1.2, 1.1, 0.42, 0.3, 1.3, tone, "cracks", 0.8)
 		if i == 0 or (i % 4 == 0 and crowd < 6):
 			fx.flash(to + Vector3(0, 0.3, 0), tone, 13.0 if i == 0 else 7.0, 7.5 if i == 0 else 4.5, 0.26)
 		for j in craft.some(11 if near else 4, 1.0 if crowd < 6 else 0.5):
@@ -464,7 +485,7 @@ func quake(x: float, y: float, r0: float, r1: float, S: Dictionary, k: int) -> v
 	var stone := Color(g.v, g.v, g.v).lerp(g, 0.5).lerp(S["body"], 0.18).darkened(0.12)
 	var dust := fx.matter.earth(0.30)
 	var pale := (dust.r + dust.g + dust.b) / 3.0
-	dust = Color(lerpf(pale, dust.r, 0.45), lerpf(pale, dust.g, 0.40), lerpf(pale, dust.b, 0.45), 0.44)
+	dust = Color(lerpf(pale, dust.r, 0.45), lerpf(pale, dust.g, 0.40), lerpf(pale, dust.b, 0.45), 0.52)
 	for i in many:
 		var a := turn + (i + craft.between(-0.22, 0.22)) * TAU / many
 		var u := 0.55 + (0.17 if i % 2 == 0 else -0.17) + craft.between(-0.12, 0.12)
@@ -474,8 +495,10 @@ func quake(x: float, y: float, r0: float, r1: float, S: Dictionary, k: int) -> v
 			if i % 2 == 0:
 				fx.burst("spray", p, 0.6)
 			p.y = sim.map.floor_h(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF) / U.UNITS_PER_M
-		var great := craft.between(0.8, 1.3) * (1.25 if i % 5 == 0 else 1.0)
-		craft.slab(p + Vector3(0, 0.015, 0), a + craft.between(-0.35, 0.35), size * great, craft.between(0.30, 0.68) / great, craft.between(0.05, 0.18) + 0.05 * k, craft.between(0.62, 0.88) + 0.12 * k, late)
+		if i % 8 == 5:                        # a gap: no even wreath
+			continue
+		var great := craft.between(1.2, 1.5) if i % 3 == 0 else craft.between(0.7, 1.1)
+		craft.slab(p + Vector3(0, 0.015, 0), a + craft.between(-0.35, 0.35), size * great, craft.between(0.30, 0.68) / great, craft.between(0.05, 0.18) + 0.05 * k, craft.between(0.60, 0.85) + 0.08 * k, late)
 		var q := _out(x, y, a + craft.between(-0.5, 0.5) / maxf(1.0, mid), lerpf(inner, r1, craft.between(0.1, 1.0)))
 		if _dry(q):                           # rubble between them
 			craft.slab(q + Vector3(0, 0.012, 0), craft.between(0.0, TAU), craft.between(0.3, 0.55), craft.between(0.4, 1.1), craft.between(0.06, 0.22), craft.between(0.5, 0.95), late + 0.02)

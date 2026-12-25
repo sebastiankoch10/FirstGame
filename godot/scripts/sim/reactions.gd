@@ -101,7 +101,7 @@ func hit(sim, i: int, f: Form, amount: float) -> void:
 	var H: Horde = sim.horde
 	if f.el >= 0:
 		_mark(sim, H, i, f.el, amount)
-		if f.el2 >= 0 and f.el2 != f.el:
+		if f.el2 >= 0 and f.el2 != f.el and sim.abilities.mix == null:      # prototype: there it colours the Ladungshieb instead
 			_mark(sim, H, i, f.el2, amount)     # K85: the orb in its second socket: on the state the first just left it sets their reaction off
 	if not fused.is_empty():
 		_fused_hit(sim, H, i, f.id, amount)

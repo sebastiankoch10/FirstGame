@@ -111,7 +111,7 @@ static func slots() -> Array:
 	var out: Array = []
 	for g in 2:
 		for i in AbilityData.slots(g == 0):
-			out.append({"r": Rect2((Hud.ACTIVE_X if g == 0 else Hud.PASSIVE_X) + i * Hud.PITCH, Hud.SLOT_Y, Hud.SIZE, Hud.SIZE), "g": g, "i": i})
+			out.append({"r": Hud.place(g, i), "g": g, "i": i})
 	return out
 
 static func slot_at(p: Vector2) -> Dictionary:

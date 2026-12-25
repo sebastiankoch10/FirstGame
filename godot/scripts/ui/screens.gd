@@ -17,9 +17,10 @@ const CARD_W := 410.0
 const CARD_H := 640.0             # finished abilities need the room (user 24.12.2026: the offer shows them)
 const FOOT_STEP := 20.0           # step of the lines above the button of a card
 const EL_S := 84.0                # the places of the drag menu (edrag_layout)
-const EL_GAP := 8.0                # K85: narrow enough to leave the hearts beside the menu free
-const EL_SPLIT := 12.0
-const EL_Y := H - 262.0
+const EL_GAP := 8.0
+const EL_SPLIT := 26.0
+const EL_Y := H - 354.0            # the active ones; the passive ones stand above them, as in the bar of the HUD
+const EL_Y2 := EL_Y - 152.0
 const END_BAR_FROM := 0.5         # the bar of the account level on the end screen runs from here for END_BAR_LEN s
 const END_BAR_LEN := 1.3
 const ACCOUNT_HI := Color("9CC8FF")   # the account: blue beside the golden experience of the run
@@ -297,18 +298,24 @@ func _sock(k: int, el: int) -> int:
 		return el_sock
 	return sim.abilities.socket_for(f, el)
 
-## Places of the menu, large, at the bottom middle (edrag_layout): her weapon first, then the abilities in the order
-## of the bar. The rectangle of her weapon is the last of the list (its place number).
+## Places of the menu, large, above the bar and ordered like it (user 25.12.2026): the active abilities below, the
+## passive ones above them, her weapon at the side. Its rectangle is the last of the list (its place number).
 func _slot_rects() -> Array:
 	var na := AbilityData.slots(true)
 	var n := Elements.weapon_slot()
-	var tw := (n + 1) * EL_S + n * EL_GAP + 2.0 * EL_SPLIT
-	var x0 := roundf((W - tw) * 0.5)
+	var step := EL_S + EL_GAP
+	var x0 := roundf((W - na * step - EL_SPLIT - EL_S) * 0.5)
 	var out: Array = []
 	for k in n:
-		out.append(Rect2(x0 + EL_S + EL_GAP + EL_SPLIT + k * (EL_S + EL_GAP) + (EL_SPLIT if k >= na else 0.0), EL_Y, EL_S, EL_S))
-	out.append(Rect2(x0, EL_Y, EL_S, EL_S))
+		out.append(Rect2(x0 + (k if k < na else k - na) * step, EL_Y if k < na else EL_Y2, EL_S, EL_S))
+	out.append(Rect2(x0 + na * step + EL_SPLIT, EL_Y, EL_S, EL_S))
 	return out
+
+## The panel around the places.
+func _slot_panel() -> Rect2:
+	var R := _slot_rects()
+	var x := (R[0] as Rect2).position.x - 14.0
+	return Rect2(x, EL_Y2 - 34.0, (R[-1] as Rect2).end.x + 14.0 - x, EL_Y + EL_S + 34.0 - EL_Y2 + 34.0)
 
 func _slot_at(p: Vector2) -> int:
 	var R := _slot_rects()
@@ -956,19 +963,18 @@ func _element() -> void:
 	var bw := 420.0
 	Ui.panel(self, Rect2((W - bw) * 0.5, 24, bw, 34), Color(0.05, 0.06, 0.1, 0.94), Ui.GOLD_LO)
 	Ui.text(self, Ui.cond_b(), W * 0.5, 41, "PAUSE - ELEMENT EINSETZEN", 15, Ui.TEXT, 1, 0.6)
-	# the arc over the veil, the held container as an empty socket
+	# the containers over the veil, the held one as an empty socket
 	Hud.draw_orbs(self, sim, el, time)
 	# her weapon and the six places, large
 	var rects := _slot_rects()
 	var na := AbilityData.slots(true)
 	var wk := Elements.weapon_slot()
 	var first: Rect2 = rects[wk]
-	var last: Rect2 = rects[wk - 1]
-	var panel := Rect2(first.position.x - 10, EL_Y - 62, last.end.x - first.position.x + 20, EL_S + 62 + 34)
+	var panel := _slot_panel()
 	Ui.panel(self, panel, Color(0.05, 0.06, 0.1, 0.94), Ui.GOLD_LO)
-	Ui.text(self, Ui.cond_b(), first.position.x, panel.position.y + 14, "WAFFE", 14, Ui.ACCENT, 0, 0.5)
-	Ui.text(self, Ui.cond_b(), (rects[0] as Rect2).position.x, panel.position.y + 14, "AKTIV", 14, Ui.ACCENT, 0, 0.5)
-	Ui.text(self, Ui.cond_b(), (rects[na] as Rect2).position.x, panel.position.y + 14, "PASSIV", 14, Ui.ACCENT, 0, 0.5)
+	Ui.text(self, Ui.cond_b(), first.position.x, EL_Y - 18.0, "WAFFE", 14, Ui.ACCENT, 0, 0.5)
+	Ui.text(self, Ui.cond_b(), (rects[0] as Rect2).position.x, EL_Y - 18.0, "AKTIV", 14, Ui.ACCENT, 0, 0.5)
+	Ui.text(self, Ui.cond_b(), (rects[na] as Rect2).position.x, EL_Y2 - 18.0, "PASSIV", 14, Ui.ACCENT, 0, 0.5)
 	var mouse := Ui.mouse(self)
 	var q: Rect2 = rects[clampi(el_sel, 0, rects.size() - 1)]
 	# chosen with the keys the orb floats above the socket it would go into (K85)
@@ -1047,7 +1053,7 @@ func _badge(x: float, y: float, el: int) -> void:
 func _short(t: String) -> String:
 	return t if t.length() <= 12 else t.substr(0, 11) + "."
 
-## The card above the marked place: what the ability becomes with the element, or why it cannot take it.
+## The card beside the places, at the height of the marked one: what the ability becomes with the element, or why it cannot take it.
 func _preview(q: Rect2, k: int, el: int) -> void:
 	var cw := 380.0
 	var weapon := k == Elements.weapon_slot()
@@ -1081,8 +1087,9 @@ func _preview(q: Rect2, k: int, el: int) -> void:
 	var font := Ui.sans()
 	var th := font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, cw - 28.0, 16, -1).y
 	var ch := (78.0 if ok else 46.0) + th + (34.0 if ok else 14.0) + (20.0 if old >= 0 else 0.0)
-	var cx := clampf(q.get_center().x - cw * 0.5, 8.0, W - cw - 8.0)
-	var cy := EL_Y - 62.0 - ch - 10.0
+	var pan := _slot_panel()
+	var cx := pan.position.x - cw - 10.0
+	var cy := clampf(q.position.y, pan.position.y, maxf(pan.position.y, 830.0 - ch))     # the hearts below stay free
 	var r := Rect2(cx, cy, cw, ch)
 	Ui.panel(self, r, Ui.CARD, Ui.GOLD if ok else Ui.GOLD_LO)
 	if ok:
@@ -1090,11 +1097,14 @@ func _preview(q: Rect2, k: int, el: int) -> void:
 			# the ability (her weapon) stays what it is: its picture and the orb that joins it
 			pix.items.append([Ui.tex("eqi_weapon_%s_0" % ("mage" if sim.arcane.enabled else "samurai")) if weapon else Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
 			Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, "+", 22, Ui.GOLD_HI, 1, 0.6)
-			var R: Array = AbilityData.ramp(el)
-			draw_circle(Vector2(cx + 104, cy + 36), 19.0, Ui.VOID)
-			draw_circle(Vector2(cx + 104, cy + 36), 17.5, R[3])
-			draw_circle(Vector2(cx + 104, cy + 36), 15.5, (R[3] as Color).lerp(R[2], 0.5))
-			draw_texture_rect(Ui.tex("elem_%d" % el), Rect2(cx + 94, cy + 26, 20, 20), false, Color.WHITE)
+			if pv.get("mix", false):
+				pix.items.append([Ui.ability_icon(Abilities.fassung(f.id, el)), Rect2(cx + 82, cy + 14, 44, 44)])     # prototype (Packs): the version it mixes in
+			else:
+				var R: Array = AbilityData.ramp(el)
+				draw_circle(Vector2(cx + 104, cy + 36), 19.0, Ui.VOID)
+				draw_circle(Vector2(cx + 104, cy + 36), 17.5, R[3])
+				draw_circle(Vector2(cx + 104, cy + 36), 15.5, (R[3] as Color).lerp(R[2], 0.5))
+				draw_texture_rect(Ui.tex("elem_%d" % el), Rect2(cx + 94, cy + 26, 20, 20), false, Color.WHITE)
 		else:
 			pix.items.append([Ui.ability_icon(f.id), Rect2(cx + 14, cy + 14, 44, 44)])
 			Ui.text(self, Ui.serif_b(), cx + 70, cy + 36, ">", 20, Ui.GOLD_HI, 1, 0.6)

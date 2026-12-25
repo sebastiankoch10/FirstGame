@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7ohj7ewiimw"
-path="res://.godot/imported/motes.png-f9d7aec888b37e830b7938fb0da415d9.ctex"
+uid="uid://ixpls810m2yi"
+path="res://.godot/imported/temple_scorpion.png-ce4a6b8274c7decaee2a16f61195bbc6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/motes.png"
-dest_files=["res://.godot/imported/motes.png-f9d7aec888b37e830b7938fb0da415d9.ctex"]
+source_file="res://assets/figures/temple_scorpion.png"
+dest_files=["res://.godot/imported/temple_scorpion.png-ce4a6b8274c7decaee2a16f61195bbc6.ctex"]
 
 [params]
 

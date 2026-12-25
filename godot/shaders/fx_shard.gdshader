@@ -52,7 +52,8 @@ void fragment() {
 	c += lite * pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 2.2) * mix(0.10, 0.34, shine);        // its edge against the light
 	c += vec3(1.0) * pow(clamp(dot(reflect(-l, n), VIEW), 0.0, 1.0), 22.0) * 0.75 * shine;     // a cut face that flashes
 	c *= mix(air, vec3(1.0), 0.55 * shine);                                                    // rock takes the light of the world
-	c += lite * exp(-max(v_own.x, 0.0) * 16.0) * 1.1 * shine;                                  // born white
+	c *= mix(1.0, 0.58, smoothstep(0.08, 0.30, v_own.x) * shine);                              // it goes dim as soon as it stands
+	c += lite * exp(-max(v_own.x, 0.0) * 22.0) * 1.1 * shine;                                  // born white
 	c += lite * v_own.y * 0.4 * shine;
 	ALBEDO = c;
 }

@@ -52,6 +52,8 @@ class Pool:
 		node.visible = now < until
 		if node.visible:
 			mat.set_shader_parameter("now", now)
+			if mat.next_pass != null:
+				(mat.next_pass as ShaderMaterial).set_shader_parameter("now", now)
 
 var kit: FxKit
 var shards: Pool
@@ -68,7 +70,7 @@ func setup(k: FxKit, world: String) -> void:
 	kit = k
 	_rng.seed = 20261225
 	var noise: Texture2D = k.tex["noise"]
-	shards = Pool.new(self, "shards", 700, _splinter(), _material("fx_shard", {"noise_tex": noise}), false)
+	shards = Pool.new(self, "shards", 800, _splinter(), _material("fx_shard", {"noise_tex": noise}), false)
 	var strip := _strip(12)
 	fumes = Pool.new(self, "fumes", 120, strip, _material("fx_streak", {"noise_tex": noise, "smoke": true}), true)
 	streaks = Pool.new(self, "streaks", 420, strip, _material("fx_streak", {"noise_tex": noise}), true)
@@ -76,8 +78,13 @@ func setup(k: FxKit, world: String) -> void:
 	var home := "res://assets/world/%s/ground/" % (world if FxMatter.GROUND.has(world) else "schrein")
 	var g: Color = FxMatter.GROUND.get(world, Color(0.6, 0.55, 0.45))
 	g = g.srgb_to_linear()
-	slabs = Pool.new(self, "slabs", 110, _plate(), _material("fx_slab", {"noise_tex": noise, "top_tex": load(home + "g0.png"),
-		"rock_tex": load(home + "cliff.png"), "dust": Vector3(g.r, g.g, g.b)}), false, true)
+	var rock := home + "cliff.png"            # the two worlds of the desert have no cliff: their second ground is the stone below
+	if not ResourceLoader.exists(rock):
+		rock = home + "g1.png"
+	var glass := world == "glaswueste"        # its first ground is a map of numbers, its sand the second; black glass lies below
+	slabs = Pool.new(self, "slabs", 110, _plate(), _material("fx_slab", {"noise_tex": noise, "top_tex": load(home + ("g1.png" if glass else "g0.png")),
+		"rock_tex": load(rock), "below": Vector3(0.20, 0.17, 0.36) if glass else Vector3.ONE, "dust": Vector3(g.r, g.g, g.b)}), false, true)
+	slabs.mat.next_pass = _material("fx_hole", {"noise_tex": noise, "dust": Vector3(g.r, g.g, g.b)})
 	jets = MultiMesh.new()
 	jets.transform_format = MultiMesh.TRANSFORM_3D
 	jets.use_colors = true
@@ -97,7 +104,7 @@ func setup(k: FxKit, world: String) -> void:
 func _material(shader: String, params: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/%s.gdshader" % shader)
-	if shader != "fx_slab":
+	if shader != "fx_slab" and shader != "fx_hole":
 		m.set_shader_parameter("behind_hero", true)
 	for p in params:
 		m.set_shader_parameter(p, params[p])
@@ -176,6 +183,7 @@ func corner(a: Vector3, b: Vector3, jag: float, row: int, i: int) -> Vector3:
 ## A stroke with its branches: one bright strand, `more` pale ones beside it, `forks` that leave it and die in the air.
 func stroke(a: Vector3, b: Vector3, wide: float, col: Color, life: float, delay: float, more: int, forks: int, hot: float = 1.0) -> void:
 	var length := a.distance_to(b)
+	wide *= clampf(length / 2.6, 0.34, 1.0)      # a short leap is a thin one, else its corners run together to a tube
 	var jag := clampf(length * 0.16, 0.10, 0.85)
 	var row := strand(a, b, wide, jag, col, life, delay, hot)
 	for i in more:

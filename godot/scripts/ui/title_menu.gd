@@ -864,7 +864,7 @@ func _settings() -> void:
 func _credits_back_rect() -> Rect2:
 	return Rect2(W * 0.5 - 170, H - 150, 340, 52)
 
-## Musik und Lizenzen (title_credits_draw): the eight pieces of Kevin MacLeod with the line his licence asks for, under
+## Musik und Lizenzen (title_credits_draw): the pieces of Kevin MacLeod with the line his licence asks for, under
 ## them our own pieces (Music.OWN), and the fonts under the SIL Open Font License; Esc, Enter or the button go back.
 func _credits() -> void:
 	_head("MUSIK UND LIZENZEN")
@@ -875,11 +875,11 @@ func _credits() -> void:
 	Ui.panel(self, card, Color(0.059, 0.071, 0.098, 0.82), Ui.GOLD_LO)
 	Ui.text(self, Ui.cond_b(), x0 + 30, y0 + 32, "MUSIK - KEVIN MACLEOD (INCOMPETECH.COM)", 17, Ui.ACCENT, 0, 0.0)
 	for i in Music.CREDITS.size():
-		var y := y0 + 66 + i * 40
+		var y := y0 + 66 + i * 35
 		draw_rect(Rect2(x0 + 30, y, cw, 1), Color(1, 1, 1, 0.07))
-		Ui.text(self, Ui.sans(), x0 + 30, y + 21, Music.CREDITS[i][0], 19, Ui.MUTED, 0, 0.0)
-		Ui.text(self, Ui.sans_b(), x0 + 30 + cw * 0.42, y + 21, "\"%s\"" % Music.CREDITS[i][1], 19, Ui.TEXT, 0, 0.0)
-	var oy := _para(x0 + 30, y0 + 66 + Music.CREDITS.size() * 40 + 22, Music.CREDIT_LINE, cw) + 22.0
+		Ui.text(self, Ui.sans(), x0 + 30, y + 19, Music.CREDITS[i][0], 19, Ui.MUTED, 0, 0.0)
+		Ui.text(self, Ui.sans_b(), x0 + 30 + cw * 0.42, y + 19, "\"%s\"" % Music.CREDITS[i][1], 19, Ui.TEXT, 0, 0.0)
+	var oy := _para(x0 + 30, y0 + 66 + Music.CREDITS.size() * 35 + 22, Music.CREDIT_LINE, cw) + 22.0
 	Ui.text(self, Ui.cond_b(), x0 + 30, oy, "EIGENE MUSIK", 17, Ui.ACCENT, 0, 0.0)
 	for i in Music.OWN.size():
 		var y := oy + 20 + i * 40

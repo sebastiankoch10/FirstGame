@@ -11,6 +11,7 @@ uniform sampler2D paths : filter_nearest, repeat_disable;
 varying flat vec4 v_col;
 varying flat vec4 v_own;
 varying vec2 v_uv;
+varying flat float v_white;        // near white for a tenth of a second at most (user 25.12.2026), then it is blue
 
 vec3 at(int i, vec3 p0, vec3 d, vec3 n1, vec3 n2, float jag, int row) {
 	i = clamp(i, 0, 31);
@@ -39,6 +40,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 0.0, 1.0);
 	v_uv = UV;
 	v_col = COLOR;
+	v_white = exp(-max(age, 0.0) * 22.0) * clamp(t.y, 0.0, 1.0);
 	v_own = vec4(age / life, t.y, INSTANCE_CUSTOM.w > 0.0 ? age / INSTANCE_CUSTOM.w : 2.0, INSTANCE_CUSTOM.z);
 }
 
@@ -49,8 +51,8 @@ void fragment() {
 	}
 	float side = abs(v_uv.y - 0.5) * 2.0;
 	float k = pow(1.0 - v_own.x, 1.3) * (0.78 + 0.22 * sin(v_own.x * 26.0 + v_own.w * 50.0));
-	float heart = smoothstep(0.26, 0.06, side);
+	float heart = smoothstep(0.26, 0.06, side) * mix(0.55, 1.0, v_white);
 	float halo = pow(max(0.0, 1.0 - side), 3.0);
-	vec3 white = mix(v_col.rgb, vec3(1.0), 0.8) * (0.9 + 1.3 * v_own.y);
+	vec3 white = mix(v_col.rgb, vec3(1.0), 0.22 + 0.6 * v_white) * (0.85 + 1.3 * v_white);
 	ALBEDO = (white * heart + v_col.rgb * v_col.rgb * halo * 0.95) * v_col.a * k;
 }

@@ -16,6 +16,8 @@ func run_all(runner) -> void:
 	test_off()
 	test_switch()
 	test_title()
+	test_mixed()
+	test_mixed_menu()
 
 ## A quiet run of the Samurai with the prototype on, dummies that never die at these points round her, these abilities.
 func _run(at: Array, ids: Array, muster: Array = ["faecher", "rundum"], rank: int = 1) -> Sim:
@@ -162,14 +164,14 @@ func test_patterns() -> void:
 	T.check("packs: the point it aims at leaves nothing behind in the horde", [fan, echo, all].all(func(r): return r["count"] == 0 and r["forced"] == -1))
 
 ## Every ability of the book in every pattern: it casts, and nothing is left behind. One run for all of them.
-func test_every_ability() -> void:
+func test_every_ability(with_orb: bool = false) -> void:
 	var at := [Vector2(70, 0), Vector2(-90, 40), Vector2(120, -60)]
 	var s := _run(at, [])
 	var P: Packs = s.heavy.packs
 	var bad := []
 	var n := 0
 	for id in TestRoom.book():
-		if not AbilityData.is_active(id):
+		if not AbilityData.is_active(id) or (with_orb and AbilityData.element_of(id) < 0):
 			continue
 		for pattern: String in Packs.MUSTER:
 			s.horde.count = 0
@@ -178,6 +180,8 @@ func test_every_ability() -> void:
 			s.abilities.active.clear()
 			s.abilities.give(s, id, 1)
 			var f: Form = s.abilities.active[0]
+			if with_orb:
+				f.el2 = (f.el + 1) % Elements.COUNT
 			P.muster.assign([pattern, pattern])
 			P.pack = 0
 			P.points = Packs.NEED
@@ -191,9 +195,10 @@ func test_every_ability() -> void:
 			s.take_events()
 			n += 1
 			# several Schicksalsbaender on the same enemies feed each other until they fall, in the game as well (Bugs & Ideen)
-			if f.casts < (1 if id == 119 else 3) or (s.horde.count != 3 and id != 636) or s.horde.forced != -1:
+			var two: int = P.twin(f).casts if with_orb else 0
+			if f.casts + two < (1 if id == 119 else 3) or (with_orb and two < 1) or (s.horde.count != 3 and id != 636 and not (with_orb and P.twin(f).id == 636)) or s.horde.forced != -1:
 				bad.append([id, pattern, f.casts, s.horde.count])
-	T.check("packs: every ability casts in every pattern (%d)" % n, bad.is_empty() and n > 200, str(bad))
+	T.check("packs: every ability casts in every pattern%s (%d)" % [", mixed with its second orb" if with_orb else "", n], bad.is_empty() and n > (180 if with_orb else 200), str(bad))
 
 func test_damage() -> void:
 	var s := _run([Vector2(60, 0)], [101])
@@ -272,3 +277,85 @@ func test_title() -> void:
 	T.check("packs: the title starts the Testraum with them, only for the Samurai", not off.has("hiebe") and on.has("hiebe") and on.has("build") and not mage.has("hiebe"), "%s %s %s" % [off, on, mage])
 	TestMenu.cfg = cfg0
 	TestMenu.message = ""
+
+## The second orb colours the Ladungshieb (user 25.12.2026): [casts of the ability, casts of its second version] of one
+## last strike of package p.
+func _mixed(id: int, el2: int, pattern: String, p: int = 0) -> Array:
+	var s := _run([Vector2(60, 0)], [id], [pattern, pattern])
+	var f: Form = s.abilities.active[0]
+	f.el2 = el2
+	s.heavy.packs.pack = p
+	s.heavy.packs.points = Packs.NEED
+	for k in 260:
+		s.step({})
+		for ev in s.take_events():
+			if ev["t"] == "ab_pack_burst":
+				s.heavy.enabled = false
+	var t := s.heavy.packs.twin(f)
+	return [f.casts, 0 if t == null else t.casts, -1 if t == null else t.id]
+
+func test_mixed() -> void:
+	T.check("packs: Feuerball with ice, Faecher: Feuerball, Eisblume, Feuerball", _mixed(101, 1, "faecher") == [2, 1, 601], str(_mixed(101, 1, "faecher")))
+	T.check("packs: Echo: the second one is the Eisblume", _mixed(101, 1, "echo") == [2, 1, 601], str(_mixed(101, 1, "echo")))
+	T.check("packs: Rundum: by turns, no more throws than without the orb", _mixed(101, 1, "rundum") == [4, 4, 601] and _mixed(101, -1, "rundum") == [8, 0, -1], str(_mixed(101, 1, "rundum")))
+	T.check("packs: in the finale the second version flies", _mixed(101, 1, "faecher", 2) == [0, 1, 601], str(_mixed(101, 1, "faecher", 2)))
+	T.check("packs: a second orb of the same element mixes nothing in", _mixed(101, 0, "faecher") == [3, 0, -1], str(_mixed(101, 0, "faecher")))
+	# the hits before throw the ability alone, and the orb sets nothing off by itself; with the Ladungshieb the two react
+	var s := _run([Vector2(60, 0)], [101])
+	var f: Form = s.abilities.active[0]
+	f.el2 = 1
+	var early := 0
+	var late := 0
+	var before := -1
+	for k in 420:
+		s.horde.hp[0] = 1.0e6
+		s.step({})
+		for ev in s.take_events():
+			if ev["t"] == "ab_pack_burst" and before < 0:
+				before = s.heavy.packs.twin(f).casts
+			if ev["t"] == "rx_ignite":
+				early += 1 if before < 0 else 0
+				late += 1 if before >= 0 else 0
+	T.check("packs: hits 1 to 3 throw the ability alone, fire and ice react with the Ladungshieb only", early == 0 and late >= 1 and before == 1, "%d %d %d" % [early, late, before])
+	# another orb takes the place of the first; off again nothing of it stays, the orb does
+	f.el2 = 2
+	s.step({})
+	T.check("packs: the second version is no ability of the build", s.abilities.find(602) == null and s.abilities.rank_of(602) == 0)
+	T.check("packs: another orb, another version", s.heavy.packs.twin(f).id == 602 and s.heavy.packs.twins.size() == 1)
+	Packs.put(s, false)
+	T.check("packs: off again: no second version left, the orb stays in its socket", s.abilities.mix == null and s.abilities.twins().is_empty() and f.el2 == 2)
+	test_every_ability(true)
+	var h := []
+	for k in 2:
+		var r := _run([Vector2(60, 0), Vector2(200, 80)], [101, 672, 660])
+		for n in 3:
+			r.abilities.active[n].el2 = [1, 3, 5][n]
+		T.run(r, 900)
+		h.append(r.state_hash())
+	T.check("packs: two runs with second orbs and the same seed agree", h[0] == h[1])
+
+## The containers of the test room and what the menu says.
+func test_mixed_menu() -> void:
+	var s := _run([Vector2(60, 0)], [101])
+	Packs.put(s, false)
+	s.room = TestRoom.new()
+	s.elements.orbs[3] = 4
+	var had := Array(s.elements.orbs)
+	Packs.put(s, true)
+	s.step({"link": [0, 1]})
+	s.step({})
+	var f: Form = s.abilities.active[0]
+	T.check("packs: in the test room every container holds an orb, also after one is spent", Array(s.elements.orbs).all(func(n): return n >= 1) and f.id == 101 and f.el2 == 1, str(s.elements.orbs))
+	T.check("packs: the menu names the version that is mixed in", String(s.abilities.preview(f, 2)["text"]).contains("Donnerkeil"), String(s.abilities.preview(f, 2)["text"]))
+	Packs.put(s, false)
+	T.check("packs: off again the containers are as before", Array(s.elements.orbs) == had, str(s.elements.orbs))
+	# from the title the prototype is on before the room is there
+	var r := _run([Vector2(60, 0)], [101])
+	r.elements.orbs[2] = 3
+	had = Array(r.elements.orbs)
+	r.room = TestRoom.new()
+	r.step({})
+	var filled := Array(r.elements.orbs).all(func(n): return n >= 1)
+	Packs.put(r, false)
+	T.check("packs: switched on before the room, the containers are as before as well", filled and Array(r.elements.orbs) == had, str(r.elements.orbs))
+	T.check("packs: in the game the menu names the reaction as ever", String(s.abilities.preview(f, 2)["text"]).contains("Ueberladung"))

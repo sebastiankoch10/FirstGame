@@ -9,7 +9,7 @@ extends Node3D
 
 const SHADER := preload("res://shaders/matter_sprite.gdshader")
 const SHEETS := ["puff", "burst", "dust", "cloud", "flame", "blaze"]
-const CAP := {"puff": 90, "burst": 26, "dust": 18, "cloud": 260, "flame": 220, "blaze": 200}
+const CAP := {"puff": 90, "burst": 26, "dust": 18, "cloud": 260, "flame": 220, "blaze": 240}
 const FOOT := {"puff": 0.0, "burst": 0.0, "dust": 2.0, "cloud": 0.0, "flame": 1.0, "blaze": 1.0}   # how a picture stands: 0 on its middle, 1 on its foot, 2 lies over the ground
 const LOOPED := ["cloud", "flame", "blaze"]
 const COVER_MAX := 0.62            # nothing of hers hides what stands behind it (rule: legible fights)
@@ -143,15 +143,16 @@ func fire(p: Vector3, wide: float, high: float, col: Color, own: float, strength
 	now["flame"].append(_flame_row(p, wide, high, col, own, strength))
 
 ## A broad fire of many tongues that stands on its foot (this picture): laid side by side they close to one body.
-func blaze(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float = 1.0) -> void:
-	now["blaze"].append(_flame_row(p, wide, high, col, own, strength))
+## soft: 1 where one stands behind the other; its foot then melts into the fire before it.
+func blaze(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float = 1.0, soft: float = 0.0) -> void:
+	now["blaze"].append(_flame_row(p, wide, high, col, own, strength, soft))
 
 ## A broad fire that leaps up and dies.
 func blaze_up(p: Vector3, wide: float, high: float, life: float, col: Color) -> void:
 	_add("blaze", {"p": p, "v": Vector3.ZERO, "size": wide, "high": high, "dur": life, "col": col})
 
-func _flame_row(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float) -> Array:
-	return [p, wide, Color(col.r * 0.3, col.g * 0.24, col.b * 0.3, 0.8 * strength), fmod(own * 0.61803399, 1.0), pack(col), strength, high]
+func _flame_row(p: Vector3, wide: float, high: float, col: Color, own: float, strength: float, soft: float = 0.0) -> Array:
+	return [p, wide, Color(col.r * 0.3, col.g * 0.24, col.b * 0.3, 0.8 * strength), fmod(own * 0.61803399, 1.0), pack(col), strength, high, soft]
 
 func update(dt: float) -> void:
 	var i := once.size() - 1
@@ -187,7 +188,7 @@ func update(dt: float) -> void:
 			var r: Array = rows[over + k]
 			mm.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3(r[1], r[6], 1.0)), r[0]))
 			mm.set_instance_color(k, r[2])
-			mm.set_instance_custom_data(k, Color(r[7] if not LOOPED.has(sheet) else 0.0, r[3], r[4], r[5]))
+			mm.set_instance_custom_data(k, Color(r[7] if sheet == "blaze" or not LOOPED.has(sheet) else 0.0, r[3], r[4], r[5]))
 		mm.visible_instance_count = n
 		rows.clear()
 

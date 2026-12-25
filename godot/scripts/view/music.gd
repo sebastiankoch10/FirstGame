@@ -8,7 +8,7 @@ extends Node
 ## game (paused, warn); the volume of the setting is on the bus Musik (Settings).
 
 const DIR := "res://assets/music/"
-const WORLDS := ["wald", "tempel", "schrein", "nebelgrat", "glaswueste"]   # one piece per world (level_music_asset), else the forest
+const WORLDS := ["wald", "tempel", "schrein", "nebelgrat", "goldstadt", "glaswueste"]   # one piece per world (level_music_asset), else the forest
 const SLOW := 2.5           # a new piece in the same context (the end boss theme after a boss theme)
 const FAST := 0.65          # every other change
 const PAUSE_DUCK := 0.45    # in a run that is held by a window or the pause
@@ -16,6 +16,7 @@ const DANGER_DUCK := 0.72   # while a boss hazard warns, so the warning cues sta
 const DANGER_RATE := 6.0
 const CREDITS := [["Titel", "Crusade"], ["Wald", "Willow and the Light"], ["Tempel", "Temple of the Manes"],
 	["Versunkener Tempel", "Shadowlands 1 - Horizon"], ["Burg Nebelgrat", "Lord of the Land"],
+	["Goldene Stadt", "Finding the Balance"],
 	["Bosskampf", "Clash Defiant"], ["Bosskampf", "Volatile Reaction"], ["Endboss", "Five Armies"]]
 const CREDIT_LINE := "Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/"
 const OWN := [["Die Wueste aus Glas", "glaswueste"]]   # where it plays and its key: our own pieces (how each was made: Audio/Music/ki/<key>.json)

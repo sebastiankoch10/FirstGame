@@ -29,7 +29,7 @@ const GEAR_NAMES := ["Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_GEAR := ["Passend zur Minute", "Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_TALENTS := ["Automatisch verteilt", "Selbst verteilen", "Akt 1", "Akt 2", "Akt 3", "Alle Talente"]
 const HIT_NAMES := ["Wie im Spiel", "Probe: ein Zauber je Hieb"]
-const HIT_BUILD := "101:3,403:3,407:3"     # the prototype starts with two light abilities and a heavy one, those of its film
+const HIT_BUILD := "101:3+1,610:3+1,664:3"     # the prototype starts with Feuerball and Glutodem, both with a second orb of ice, and Treibsand, whose second socket is free
 const LEAD := 10                  # Direkt: Wandel: ten seconds before minute 25
 const SEED_MAX := 999999999
 
