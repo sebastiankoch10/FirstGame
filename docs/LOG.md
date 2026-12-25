@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Spielfenster der Agenten gar nicht mehr zu sehen
+Aufnahmen, Filme und Lasttest laufen auf einem unsichtbaren Windows-Desktop statt in einer Ecke des Laptops (Nutzer, für alle Chats; Regel in `AGENTS.md` „Starten und Testen“). Ursache des letzten Fensters: Laptop-Bildschirm aus, Godot holte es auf den einzigen Bildschirm. Der alte Verschiebe-Code, `--front`, `override.cfg` und `screens.py` sind weg.
+Tests: Godot-Logik, alle 50 Reihen einzeln, 2304 PASS, 0 FAIL; `vault_check.py` PASS; Bild, Bildfolge, Film und Titelbild unsichtbar aufgenommen, ein Wächter fand dabei keines ihrer Fenster auf dem Bildschirm, PASS; abgebrochener Lauf lässt nichts zurück, PASS; Lasttest auf dem unsichtbaren Desktop NOT RUN.
+Dateien: `tests/tools/godot/hidden.py` (neu), `run.py`, `screens.py` (gelöscht), `main.gd`, `title.gd`, `ui.gd`, `godot/Spiel starten.cmd`, `godot/.gitignore`.
+
 ### 25.12.2026 · Claude · Blitzechse fertig und im Spiel
 Späher der Wüste aus Glas statt des Skelettspähers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Neues Werkzeug für Tiere auf vier Beinen. Alle Gegner beider Wüstenlevel sind damit gemalt; von den gewählten Bossen will der Nutzer erst andere Fassungen sehen.
 Tests: `run.py import` PASS, Godot-Logik in 50 Teilen 2295 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Zeichenstil, Lesbarkeit auf Glas, Ausholen mit Blitzen, Ränder PASS; Stand, Laufen, Sterben UNKLAR; Einheit der Ansicht von der Seite und Biss FAIL (stehen gelassen, der Nutzer hat die Filme bestätigt); Lasttest NOT RUN.
@@ -144,8 +149,3 @@ Dateien: `living_hero.gd` (neu), `world_view.gd`, `figure_batch.gd`, `figure_pag
 ### 25.12.2026 · Claude · Spielfenster nur noch auf dem Laptop
 Aufnahmen, Filme und Lasttest öffnen ihr Fenster auf dem Laptop statt kurz auf dem Samsung (Nutzer, für alle Chats; Regel in `AGENTS.md` „Starten und Testen“). Mit echten Fenstern gemessen: 0 Pixel auf dem Samsung, auch mit dem echten Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein GDScript geändert). Dateien: `tests/tools/godot/screens.py` (neu), `run.py`.
-
-### 25.12.2026 · Claude · Weltregel WR5: der Wald neu, mit Höhe und Schlucht
-Baustein Höhe fürs Auge (Höhenfeld unter Figuren, Teilen und Effekten; der Kampf rechnet flach). Wald: Hügel, Schlucht mit leuchtendem Bach, Stammbrücken, hohle Stämme, Kronendach, drei Wahrzeichen, Wandel bis zum Morgen. Alle Pflanzen, Rinde, Stein und Boden neu gemalt statt grober Pixel, helleres Mondlicht. Eigene Ideen: Lichtkarpfen, begehbare hohle Stämme, Lichter aus der Schlucht.
-Tests: Godot-Logik 2121 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` und Lasttest NOT RUN (kommen am Ende des Auftrags). Abnahme offen.
-Dateien: `map_relief.gd`, `map_forest.gd`, `map_gen.gd`, `world_map.gd` (`godot/scripts/sim/`), `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), Shader, `import_assets.py`, `build_kit.py`, `FirstGame_ArtPack/world3d/level1/`, `relief_tests.gd`

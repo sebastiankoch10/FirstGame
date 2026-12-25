@@ -12,7 +12,7 @@ extends Node3D
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
-## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b, each after choose_wait=S seconds), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits; with load_parts what each part of the picture costs: LoadParts), perf (prints the
+## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b, each after choose_wait=S seconds), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the settings keep their defaults), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits; with load_parts what each part of the picture costs: LoadParts), perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; boss_from=A: it stands off her at this angle, 90 above, boss_dist=N units away; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
@@ -107,7 +107,6 @@ var _walk_read := false
 
 func _ready() -> void:
 	opt = Ui.options()
-	Ui.prepare_window(get_window(), opt)
 	Settings.begin(get_window(), opt)     # the settings of all save games; pictures keep the defaults
 	opt.merge(Saves.launch.get("opts", {}))   # the test mode of the title (TestMenu): its options, again on a restart
 	var lv := Campaign.DEFAULT

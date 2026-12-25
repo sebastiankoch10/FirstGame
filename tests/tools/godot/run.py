@@ -18,10 +18,8 @@ Options are those of godot/scripts/main.gd, e.g. demo nofx seed=3 time=900 level
 the picture shows the title instead (godot/scripts/title.gd: title_mode=slots|main|class|levels|talents, title_fill).
 Pictures and films go to %LOCALAPPDATA%/FirstGame-Tests/godot, never into the project.
 
-Pictures and films need a real window. By default it lies below all screens and takes no focus, so the PC stays
-usable while they run (user 20.12.2026); --front shows it in full screen instead. Either way it opens on the screen of
-the laptop, never on the external monitor (user 25.12.2026; screens.py): Godot shows a corner of it until the game has
-loaded and moves it away.
+Pictures, films and the load test need a real window. It opens on a desktop of its own that no screen shows, so nothing
+of it is ever to be seen (user 25.12.2026; hidden.py). There is no option for a visible window.
 """
 import os
 import shutil
@@ -30,30 +28,29 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import screens  # noqa: E402
+import hidden  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 PROJECT = ROOT / "godot"
 GODOT = Path(os.environ.get("GODOT_BIN", r"C:\Godot\Godot_v4.8-stable_win64_console.exe"))
 OUT = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "FirstGame-Tests" / "godot"
-# Only while a picture run starts: Godot reads this file beside project.godot, and the window then takes no focus.
-# The game removes a left-over file itself when it is started normally (Ui.prepare_window, godot/scripts/ui/ui.gd).
-OVERRIDE = PROJECT / "override.cfg"
-FRONT = False
 
 
 def godot(args, timeout=600, quiet=False):
-    """Runs Godot on the project and returns (exit code, output)."""
+    """Runs Godot on the project and returns (exit code, output). Without --headless its window is on the hidden desktop."""
     cmd = [str(GODOT), "--path", str(PROJECT)] + args
-    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
-    out = (p.stdout or "") + (p.stderr or "")
+    if "--headless" in args:
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        code, out = p.returncode, (p.stdout or "") + (p.stderr or "")
+    else:
+        code, out = hidden.run(cmd, timeout)
     if not quiet:
         seen = set()
         for line in out.splitlines():
             if ("ERROR" in line or "WARNING" in line) and "OBJ: Ambient light" not in line and line not in seen:
                 seen.add(line)
                 print(line[:300])
-    return p.returncode, out
+    return code, out
 
 
 def cmd_import():
@@ -91,22 +88,8 @@ def split(argv, defaults):
 
 
 def window_run(args, timeout=600):
-    """Runs the game in a window (pictures, films). In the background unless --front was given: the window lies
-    far below every screen and cannot take the focus."""
-    size = ["--windowed", "--resolution", "1920x1080"]
-    lap = screens.laptop()
-    if FRONT:
-        place = ["--position", f"{lap[0]},{lap[1]}"] if lap else []
-        return godot(["--fullscreen"] + place + args, timeout=timeout)
-    # The project starts as full screen; for pictures it is a plain window that takes no focus. Godot keeps the start
-    # position on a screen, on the main one if it lies on none: so the window starts in the lower right corner of the
-    # laptop (a third of it shows for a moment); the game then moves it away (option background).
-    place = f"{lap[0] + lap[2] - 640},{lap[1] + lap[3] - 360}" if lap else "0,20000"
-    OVERRIDE.write_text("[display]\n\nwindow/size/no_focus=true\nwindow/size/mode=0\n", encoding="utf-8")
-    try:
-        return godot(size + ["--position", place] + args + ["background"], timeout=timeout)
-    finally:
-        OVERRIDE.unlink(missing_ok=True)
+    """Runs the game in a window nobody sees (pictures, films, load test); the project itself starts as full screen."""
+    return godot(["--windowed", "--resolution", "1920x1080"] + args + ["background"], timeout=timeout)
 
 
 def cmd_shot(argv):
@@ -272,10 +255,6 @@ def cmd_previews(only):
 
 
 def main():
-    global FRONT
-    if "--front" in sys.argv:
-        FRONT = True
-        sys.argv.remove("--front")
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
