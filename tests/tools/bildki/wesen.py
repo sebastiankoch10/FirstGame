@@ -75,7 +75,7 @@ FIGURES = {
     # the Glasskorpion of the desert of glass (user 24.12.2026, first picture confirmed): the chosen picture is the
     # view to the lower left
     "glasskorpion": {
-        "atlas": "glass_scorpion", "choice": "glas_skorpion.png", "mirror": False, "view": "down_left", "height": 185, "kind": "scorpion",
+        "atlas": "glass_scorpion", "choice": "glas_skorpion.png", "mirror": False, "view": "down_left", "height": 185, "zoom": 3, "limbs": True, "feet": 800, "kind": "scorpion",
         "cut": "plain",
         "look": "a giant scorpion made of transparent dark turquoise glass with sharp edges: two big pincers, eight thin "
                 "jointed legs, a segmented tail curled high over its back, molten orange glass glows inside the body, along "

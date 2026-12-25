@@ -18,7 +18,7 @@ const HORDE_FIGURES := {
 	"schrein": ["baboon", "skeleton_scout", "skeleton_guard"],
 	"nebelgrat": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
 	"goldstadt": ["jackal_guard", "temple_scorpion", "crocodile_breaker"],   # Schakalwache fights, Tempelskorpion is the scout, Krokodilbrecher the guard
-	"glaswueste": ["skeleton_warrior", "skeleton_scout", "ember_stoker"],    # Glutschuerer is the guard; the other two are stand-ins until painted
+	"glaswueste": ["glass_scorpion", "skeleton_scout", "ember_stoker"],      # Glasskorpion fights, Glutschuerer is the guard; the scout is a stand-in until painted
 }
 ## The light of a world beside the night of the Versunkener Tempel (its coral lights and water carry that picture):
 ## ambient colour and energy, colour of the sky, fog colour and density, exposure, sun or moon (colour, energy, angles,
