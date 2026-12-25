@@ -159,19 +159,48 @@ static func element_gem(ci: CanvasItem, cx: float, cy: float, r: float, el: int,
 			ci.draw_texture_rect(sign, Rect2(cx - w * 0.5 + 1.0, cy - w * 0.5 + 1.0, w, w), false, Color(0, 0, 0, 0.6))
 			ci.draw_texture_rect(sign, Rect2(cx - w * 0.5, cy - w * 0.5, w, w), false, Color(1, 1, 1, 0.95 if lit else 0.4))
 
-## Text with its middle line at y. align: 0 left of x, 1 centred on x, 2 right of x. shadow: strength of the dark edge.
+## A line of text ready to be drawn: [TextLine, its width, from its middle line down to its foot, its ascent]. Kept,
+## because the engine takes about 20 microseconds to find a text again by itself (Font.draw_string), and each text is
+## drawn twice in every picture; the damage numbers of a full fight alone cost more than a millisecond that way.
+const LINES_KEPT := 3000
+static var _lines := {}            # font -> size -> text -> the line
+static var _line_n := 0
+
+static func line(f: Font, s: String, size: int) -> Array:
+	var sizes: Variant = _lines.get(f)
+	if sizes != null:
+		var texts: Variant = sizes.get(size)
+		if texts != null:
+			var known: Variant = texts.get(s)
+			if known != null:
+				return known
+	if _line_n >= LINES_KEPT:
+		_lines.clear()
+		_line_n = 0
+	var l := TextLine.new()
+	l.add_string(s, f, size)
+	var fresh := [l, l.get_size().x, (f.get_ascent(size) - f.get_descent(size)) * 0.5, l.get_line_ascent()]
+	_lines.get_or_add(f, {}).get_or_add(size, {})[s] = fresh
+	_line_n += 1
+	return fresh
+
 ## A dim plate behind a free line of hint text, so it reads over any ground.
 static func hint_plate(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int) -> void:
-	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var w := text_w(f, s, size)
 	ci.draw_rect(Rect2(x - w * 0.5 - 14.0, y - size * 0.75, w + 28.0, size * 1.5), Color(0.012, 0.014, 0.024, 0.82))
 
+## Text with its middle line at y. align: 0 left of x, 1 centred on x, 2 right of x. shadow: strength of the dark edge.
 static func text(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int, col: Color, align: int = 1, shadow: float = 0.7) -> float:
-	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var e := line(f, s, size)
+	var l: TextLine = e[0]
+	var w: float = e[1]
 	var px := x - (w * 0.5 if align == 1 else (w if align == 2 else 0.0))
-	var py := y + (f.get_ascent(size) - f.get_descent(size)) * 0.5
+	var py: float = y + e[2]
+	var up := Vector2(0.0, e[3])
+	var item := ci.get_canvas_item()
 	if shadow > 0.0:
-		ci.draw_string_outline(f, Vector2(px, py + 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(2, size / 6), Color(0, 0, 0, shadow * col.a))
-	ci.draw_string(f, Vector2(px, py), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+		l.draw_outline(item, Vector2(px, py + 1.0) - up, maxi(2, size / 6), Color(0, 0, 0, shadow * col.a))
+	l.draw(item, Vector2(px, py) - up, col)
 	return w
 
 ## The largest size from `size` down to `least` at which s is at most w wide (names of two abilities in one line).
@@ -181,7 +210,7 @@ static func fit_size(f: Font, s: String, size: int, w: float, least: int) -> int
 	return size
 
 static func text_w(f: Font, s: String, size: int) -> float:
-	return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return line(f, s, size)[1]
 
 ## A piece of the kit at half its stored size, its middle (or, with corner, its upper left corner) at x, y.
 static func piece(ci: CanvasItem, name: String, x: float, y: float, corner: bool = false, mod: Color = Color.WHITE) -> void:

@@ -65,6 +65,61 @@ func setup(s: Sim) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # the symbols of the abilities
+	if parts.is_empty():
+		_build()
+
+## The parts of the HUD, the lower ones first. Each keeps its drawing until what it shows changes (HudPart): a part's
+## list of states must name everything its drawing reads.
+func _build() -> void:
+	_part(_veil)
+	_part(_time, func(): return [int(sim.time) if sim.room == null else sim.room.minute * 60])
+	_part(_boss_bar, _boss_state)
+	_part(_minimap, _live.bind(func(): return land != null))
+	_part(func(ci): Buffs.hud_draw(ci, sim, MAP_FX - 18.0), _live.bind(func(): return not Buffs.cached(sim).is_empty()))   # what works on her, from the minimap to the left (buff_hud_draw, K78)
+	_part(_stage_line, _stage_state)
+	_part(_banner, _banner_state)
+	# a window is open: its lines stand where messages and combo are
+	_part(_messages, _messages_state)
+	_part(_combo, _combo_state)
+	_part(_story, func(): return HudPart.NONE if sim.paused() or sim.story.line.is_empty() else [sim.story.line["text"], sim.story.line["a"], sim.story.line["final"]])
+	_part(_plate)
+	for k in 6:                       # three active places below, three passive ones above them
+		@warning_ignore("integer_division")
+		var r := place(k / 3, k % 3)
+		_part(_slot.bind(r, k), _slot_state.bind(k))
+		_part(_clock.bind(r, k), _clock_state.bind(k))
+		_part(_badge.bind(r, k), _badge_state.bind(k))
+	_part(_hits, func(): return [sim.hero.klass, sim.elements.weapon_el] if sim.heavy.packs == null else HudPart.NONE)   # the prototype shows the form of the package there (PacksStrip)
+	_part(_level, func(): return [sim.progress.xp, sim.progress.xp_needed, sim.progress.level, level_pop])
+	_part(_globe_back, func(): return [_globe_red()])
+	_part(_globe_life, _live.bind(func(): return true))      # its surface always moves
+	_part(_globe_front, func(): return [ceilf(sim.hero.hp), ceilf(sim.hero.max_hp), sim.hero.hurt_flash, sim.hero.guard_time, sim.lives])
+	_part(_orb_frame)
+	for el in Elements.COUNT:
+		var glow := _part(func(ci): _orb_glow(ci, el, orb_pos(el), 1.0), func(): return [1] if sim.elements.count(el) > 0 else HudPart.NONE)
+		glows.append(glow)
+		_part(func(ci): _orb_body(ci, el, orb_pos(el), sim.elements.count(el) > 0, sim.elements.fill(el), false),
+			func(): return [1.0 if sim.elements.count(el) > 0 else sim.elements.fill(el), sim.elements.count(el) > 0])
+	for el in Elements.COUNT:
+		_part(func(ci): _orb_count(ci, orb_pos(el), sim.elements.count(el)), func(): return [sim.elements.count(el)] if sim.elements.count(el) > 1 else HudPart.NONE)
+	_part(_orb_tip, _live.bind(func(): return not sim.paused() and orb_at(Ui.mouse(self)) >= 0))
+	_part(_hint, func(): return HudPart.NONE if hint == "" else [hint, _hint_alpha()])
+	_part(_points, _live.bind(func(): return sim.talents.points_free(sim) > 0 and not sim.over))
+	_part(_lines, func(): return _line_list())
+	_part(func(ci): DamageMeter.hud_draw(ci, sim, _meter_y()), _meter_state)
+
+var parts: Array[HudPart] = []
+var glows: Array[HudPart] = []     # the glow round each full container: it breathes by its own strength, its drawing stays
+
+func _part(paint: Callable, state: Callable = Callable()) -> HudPart:
+	var p := HudPart.make(paint, state)
+	parts.append(p)
+	add_child(p)
+	return p
+
+## The state of a part that moves all the time: drawn in every picture while on() holds, else nothing.
+static func _live(on: Callable) -> Variant:
+	return null if on.call() else HudPart.NONE
 
 func toast(text: String, col: Color = Ui.TEXT) -> void:
 	toasts.append({"text": text, "t": 0.0, "col": col})
@@ -146,61 +201,73 @@ func _process(dt: float) -> void:
 		if toasts[i]["t"] > 3.2:
 			toasts.remove_at(i)
 		i -= 1
-	queue_redraw()
-
-func _draw() -> void:
 	if sim == null:
 		return
-	# dark veils at the upper and the lower edge, so the HUD reads over every ground
-	Ui.fade_v(self, Rect2(0, 0, W, 110), Color(0.016, 0.012, 0.024, 0.42), Color(0.016, 0.012, 0.024, 0.0))
-	Ui.fade_v(self, Rect2(0, H - 250, W, 250), Color(0.016, 0.012, 0.024, 0.0), Color(0.016, 0.012, 0.024, 0.72))
-	_time()
-	_boss_bar()
-	_minimap()
-	Buffs.hud_draw(self, sim, MAP_FX - 18.0)   # what works on her, from the minimap to the left (buff_hud_draw, K78)
-	_stage_line()
-	_banner()
-	messages_end = 0.0
-	if not sim.paused():          # a window is open: its lines stand where messages and combo are
-		_messages()
-		_combo()
-		_story()
-	_plate()
-	_globe()
-	draw_orbs(self, sim, -1, time)
-	_orb_tip()
-	if hint != "":                  # the key hint in as many lines as fit left of the ring of the life orb
-		if hint != _hint_src:
-			_hint_src = hint
-			_hint_lines = [""]
-			for part in hint.split("  "):
-				var l := _hint_lines[-1] + ("  " if _hint_lines[-1] != "" else "") + part
-				if _hint_lines[-1] != "" and Ui.text_w(Ui.hud(), l, 17) > HINT_W:
-					_hint_lines.append(part)
-				else:
-					_hint_lines[-1] = l
-		for i in _hint_lines.size():
-			Ui.text(self, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, lerpf(0.75, 0.3, clampf((sim.time - 60.0) / 10.0, 0.0, 1.0))), 0, 0.6)     # quieter after the first minute
-	var free := sim.talents.points_free(sim)
-	if free > 0 and not sim.over:          # free talent points wait in the window [T]
-		Ui.text(self, Ui.hud_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % free, 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)
-	var ty := 34.0
-	# the test helpers of the pause (Optionen) say what is on (hud_cheat_draw)
-	var cheats: Array = []
+	for p in parts:
+		p.look()
+	for el in glows.size():
+		glows[el].self_modulate.a = _orb_breath(time, sim.elements.pulse[el])
+
+## Dark veils at the upper and the lower edge, so the HUD reads over every ground.
+func _veil(ci: CanvasItem) -> void:
+	Ui.fade_v(ci, Rect2(0, 0, W, 110), Color(0.016, 0.012, 0.024, 0.42), Color(0.016, 0.012, 0.024, 0.0))
+	Ui.fade_v(ci, Rect2(0, H - 250, W, 250), Color(0.016, 0.012, 0.024, 0.0), Color(0.016, 0.012, 0.024, 0.72))
+
+## The key hint in as many lines as fit left of the ring of the life orb.
+func _hint(ci: CanvasItem) -> void:
+	if hint != _hint_src:
+		_hint_src = hint
+		_hint_lines = [""]
+		for part in hint.split("  "):
+			var l := _hint_lines[-1] + ("  " if _hint_lines[-1] != "" else "") + part
+			if _hint_lines[-1] != "" and Ui.text_w(Ui.hud(), l, 17) > HINT_W:
+				_hint_lines.append(part)
+			else:
+				_hint_lines[-1] = l
+	for i in _hint_lines.size():
+		Ui.text(ci, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, _hint_alpha()), 0, 0.6)
+
+## Quieter after the first minute.
+func _hint_alpha() -> float:
+	return lerpf(0.75, 0.3, clampf((sim.time - 60.0) / 10.0, 0.0, 1.0))
+
+## Free talent points wait in the window [T].
+func _points(ci: CanvasItem) -> void:
+	Ui.text(ci, Ui.hud_b(), W - 28, H - 26, "Talentpunkte frei: %d   [T]" % sim.talents.points_free(sim), 18, Color(TalentWindow.POINT_COL, 0.7 + 0.3 * sin(time * 3.0)), 2, 0.7)
+
+## The lines top left: what the test helpers of the pause (Optionen) say is on (hud_cheat_draw), what the boss test
+## tests and its keys; each [text, colour].
+func _line_list() -> Array:
+	var out: Array = []
 	if sim.cheat_god:
-		cheats.append("Testhilfe: Unverwundbar")
+		out.append(["Testhilfe: Unverwundbar", Color("FFAA78")])
 	if sim.cheat_oneshot:
-		cheats.append("Testhilfe: Jeder Treffer toetet")
-	var lines: Array = cheats + ([test_line] if test_line != "" else []) + test_keys
-	if not lines.is_empty():
-		draw_rect(Rect2(0, 12, 620, 24.0 * lines.size() + 12.0), Color(0.03, 0.02, 0.03, 0.78))
+		out.append(["Testhilfe: Jeder Treffer toetet", Color("FFAA78")])
+	if test_line != "":
+		out.append([test_line, Color("A7DEDC")])
+	for k in test_keys:
+		out.append([k, Color("A7DEDC") if k == test_line else Color(Ui.TEXT, 0.92)])
+	return out
+
+func _lines(ci: CanvasItem) -> void:
+	var lines := _line_list()
+	ci.draw_rect(Rect2(0, 12, 620, 24.0 * lines.size() + 12.0), Color(0.03, 0.02, 0.03, 0.78))
+	var ty := 34.0
 	for line in lines:
-		var col := Color("FFAA78") if cheats.has(line) else (Color("A7DEDC") if line == test_line else Color(Ui.TEXT, 0.92))
-		Ui.text(self, Ui.hud(), 28, ty, line, 18, col, 0, 0.6)
+		Ui.text(ci, Ui.hud(), 28, ty, line[0], 18, line[1], 0, 0.6)
 		ty += 24.0
-	# the small damage meter (dmeter_hud_draw, K70), below those lines while they stand
-	if sim.room == null or not sim.room.show_list:   # the list of the test room stands there
-		DamageMeter.hud_draw(self, sim, 28.0 if lines.is_empty() else 12.0 + 24.0 * lines.size() + 28.0)
+
+## The small damage meter (dmeter_hud_draw, K70), below those lines while they stand; none beside the list of the test
+## room. Its rows are summed four times a second (DamageMeter.hud_rows).
+func _meter_y() -> float:
+	var n := _line_list().size()
+	return 28.0 if n == 0 else 12.0 + 24.0 * n + 28.0
+
+func _meter_state() -> Array:
+	if not DamageMeter.on() or (sim.room != null and sim.room.show_list):
+		return HudPart.NONE
+	DamageMeter.hud_rows(sim)
+	return [_meter_y(), DamageMeter._hud_at]
 
 ## The world point under a point of the minimap, or Vector2.INF off its land (hud_minimap_hit).
 static func minimap_at(p: Vector2) -> Vector2:
@@ -210,14 +277,12 @@ static func minimap_at(p: Vector2) -> Vector2:
 
 ## The world map in small (hud_minimap): the land, the unexplored part dark, the found places, the goal, the dropped
 ## gear, the boss place, what the camera sees, her marks and her pin; a left click sets a mark, a right click removes one.
-func _minimap() -> void:
-	if land == null:
-		return
-	Ui.piece(self, "mapframe_0", MAP_FX - 44.0, MAP_FY - 30.0, true)
-	draw_rect(Rect2(MAP_FX + 8.0, MAP_FY + 8.0, MAP_SIZE, MAP_SIZE), Color(Color("0c0a0e"), 0.8))
+func _minimap(ci: CanvasItem) -> void:
+	Ui.piece(ci, "mapframe_0", MAP_FX - 44.0, MAP_FY - 30.0, true)
+	ci.draw_rect(Rect2(MAP_FX + 8.0, MAP_FY + 8.0, MAP_SIZE, MAP_SIZE), Color(Color("0c0a0e"), 0.8))
 	var L := MAP_LAND
 	var k := L.size.x / U.size
-	draw_texture_rect(land.tex(), L, false, Color(1, 1, 1, 0.85))
+	ci.draw_texture_rect(land.tex(), L, false, Color(1, 1, 1, 0.85))
 	var P := sim.places
 	if P.placed and P.cols > 0:
 		if fog_img == null or time >= fog_t:
@@ -230,42 +295,42 @@ func _minimap() -> void:
 			else:
 				fog_img.update(img)
 		var span := U.size / Places.CELL       # the cells reach past the land; only its part is drawn
-		draw_texture_rect_region(fog_tex, L, Rect2(0, 0, span, span), Color(1, 1, 1, 0.72))
+		ci.draw_texture_rect_region(fog_tex, L, Rect2(0, 0, span, span), Color(1, 1, 1, 0.72))
 		for pl in P.list:
 			if pl["found"]:
-				MapLand.icon(self, pl["kind"], L.position.x + pl["x"] * k, L.position.y + pl["y"] * k, 0.6, sim.map.world)
-	MapLand.event_icons(self, sim, L.position.x, L.position.y, k, 0.6)
+				MapLand.icon(ci, pl["kind"], L.position.x + pl["x"] * k, L.position.y + pl["y"] * k, 0.6, sim.map.world)
+	MapLand.event_icons(ci, sim, L.position.x, L.position.y, k, 0.6)
 	var g := MapLand.goal(sim)
 	if not g.is_empty():
-		MapLand.icon(self, "goal", L.position.x + float(g["x"]) * k, L.position.y + float(g["y"]) * k, 0.66)
+		MapLand.icon(ci, "goal", L.position.x + float(g["x"]) * k, L.position.y + float(g["y"]) * k, 0.66)
 	for d in sim.gear.drops:                     # equipment_minimap_draw
-		Ui.diamond(self, L.position.x + d["x"] * k, L.position.y + d["y"] * k, 4.0, Gear.RARITY_COL[int(d["item"]["rarity"])], Color(0, 0, 0, 0.8))
+		Ui.diamond(ci, L.position.x + d["x"] * k, L.position.y + d["y"] * k, 4.0, Gear.RARITY_COL[int(d["item"]["rarity"])], Color(0, 0, 0, 0.8))
 	if sim.course.enabled(sim):                  # the boss place, a small gate
 		var c := L.position + sim.map.hall.get_center() * k
 		var tc := Color(Color("ecc880"), 0.9)
-		draw_rect(Rect2(c.x - 5.0, c.y - 3.0, 10.0, 7.0), tc, false, 1.5)
-		draw_rect(Rect2(c.x - 1.5, c.y - 6.0, 3.0, 3.0), tc)
+		ci.draw_rect(Rect2(c.x - 5.0, c.y - 3.0, 10.0, 7.0), tc, false, 1.5)
+		ci.draw_rect(Rect2(c.x - 1.5, c.y - 6.0, 3.0, 3.0), tc)
 	var v := U.view_rect(sim.hero.x, sim.hero.y)
 	var v0 := Vector2(maxf(0.0, v.position.x), maxf(0.0, v.position.y))
 	var v1 := Vector2(minf(U.size, v.end.x), minf(U.size, v.end.y))
-	draw_rect(Rect2(L.position + v0 * k, (v1 - v0) * k), Color(Color("e9dcc0"), 0.45), false, 1.5)   # what the camera sees
+	ci.draw_rect(Rect2(L.position + v0 * k, (v1 - v0) * k), Color(Color("e9dcc0"), 0.45), false, 1.5)   # what the camera sees
 	var now := Time.get_ticks_msec()
 	for m in sim.markers.list:                   # inside the frame
-		MapLand.marker(self, m, clampf(L.position.x + m["x"] * k, MAP_FX + 20.0, MAP_FX + 8.0 + MAP_SIZE - 12.0),
+		MapLand.marker(ci, m, clampf(L.position.x + m["x"] * k, MAP_FX + 20.0, MAP_FX + 8.0 + MAP_SIZE - 12.0),
 			clampf(L.position.y + m["y"] * k, MAP_FY + 32.0, MAP_FY + 8.0 + MAP_SIZE - 2.0), now, true)
-	MapLand.icon(self, "player", L.position.x + clampf(sim.hero.x, 0.0, U.size) * k, L.position.y + clampf(sim.hero.y, 0.0, U.size) * k - 3.0, 0.6)
-	Ui.piece(self, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
+	MapLand.icon(ci, "player", L.position.x + clampf(sim.hero.x, 0.0, U.size) * k, L.position.y + clampf(sim.hero.y, 0.0, U.size) * k - 3.0, 0.6)
+	Ui.piece(ci, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
 
-func _time() -> void:
+func _time(ci: CanvasItem) -> void:
 	var t := int(sim.time) if sim.room == null else sim.room.minute * 60   # the test room: the minute of its strength
 	@warning_ignore("integer_division")
-	Ui.text(self, Ui.serif(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("E9DCC0"), 1, 0.8)
-	Ui.piece(self, "divider", W * 0.5, 44)
+	Ui.text(ci, Ui.serif(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("E9DCC0"), 1, 0.8)
+	Ui.piece(ci, "divider", W * 0.5, 44)
 
 ## The course of the level (dwp_hud_draw): in the mist a red veil pulses at the edges of the screen (150, 40, 90), and a
 ## band under the top block says where to go, how long the way stays open, or when the boss place wakes; the messages
 ## stand below it.
-func _course(y: float) -> bool:
+func _course(ci: CanvasItem, y: float) -> bool:
 	var line := sim.course.hud(sim)
 	if line.is_empty():
 		return false
@@ -273,140 +338,165 @@ func _course(y: float) -> bool:
 		var k := 0.25 + 0.15 * sin(time * 1000.0 / 140.0)
 		var red := Color8(150, 40, 90)
 		var e := 40.0
-		Ui.fade_v(self, Rect2(0, 0, W, e), Color(red, k), Color(red, 0.0))
-		Ui.fade_v(self, Rect2(0, H - e, W, e), Color(red, 0.0), Color(red, k))
-		_fade_x(Rect2(0, 0, e, H), Color(red, k), Color(red, 0.0))
-		_fade_x(Rect2(W - e, 0, e, H), Color(red, 0.0), Color(red, k))
+		Ui.fade_v(ci, Rect2(0, 0, W, e), Color(red, k), Color(red, 0.0))
+		Ui.fade_v(ci, Rect2(0, H - e, W, e), Color(red, 0.0), Color(red, k))
+		_fade_x(ci, Rect2(0, 0, e, H), Color(red, k), Color(red, 0.0))
+		_fade_x(ci, Rect2(W - e, 0, e, H), Color(red, 0.0), Color(red, k))
 	var w := maxf(420.0, Ui.text_w(Ui.hud_b(), line["text"], 24) + 200.0)
 	var col: Color = line["col"]
-	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 36), Color(0.03, 0.025, 0.04, 0.8))
-	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 19, w, 1), Color(col, 0.75))
-	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 18, w, 1), Color(col, 0.75))
-	Ui.text(self, Ui.hud_b(), W * 0.5, y, line["text"], 24, col, 1, 0.85)
+	Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - 18, w, 36), Color(0.03, 0.025, 0.04, 0.8))
+	Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - 19, w, 1), Color(col, 0.75))
+	Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y + 18, w, 1), Color(col, 0.75))
+	Ui.text(ci, Ui.hud_b(), W * 0.5, y, line["text"], 24, col, 1, 0.85)
 	return true
 
 ## A box whose colour runs from the left to the right.
-func _fade_x(r: Rect2, left: Color, right: Color) -> void:
-	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+func _fade_x(ci: CanvasItem, r: Rect2, left: Color, right: Color) -> void:
+	ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
 		PackedColorArray([left, right, right, left]))
 
 ## Where the messages end this picture (0: none): a cast bar of a boss high on the screen stays below them (overlay).
 var messages_end := 0.0
 
-func _messages() -> void:
+## Without a message there is nothing to draw and nothing a cast bar has to stay below.
+func _messages_state() -> Variant:
+	if sim.paused() or (toasts.is_empty() and sim.course.hud(sim).is_empty() and not (sim.mev.on and sim.mev.msg_t > 0.0)):
+		messages_end = 0.0
+		return HudPart.NONE
+	return null
+
+func _messages(ci: CanvasItem) -> void:
 	var y := 196.0 if not sim.bosses.lead().is_empty() else 78.0     # under the bar of a boss
 	var bottom := 0.0
-	if _course(y):
+	if _course(ci, y):
 		bottom = y + 18.0
 		y += 48.0
 	for m in toasts:
 		var t: float = m["t"]
 		var a := clampf(t / 0.18, 0.0, 1.0) * clampf((3.2 - t) / 0.5, 0.0, 1.0)
 		var w := maxf(360.0, Ui.text_w(Ui.hud_b(), m["text"], 24) + 180.0)
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 17, w, 34), Color(0.03, 0.025, 0.04, 0.72 * a))
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 1), Color(Ui.GOLD, 0.7 * a))
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(Ui.GOLD, 0.7 * a))
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - 17, w, 34), Color(0.03, 0.025, 0.04, 0.72 * a))
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - 18, w, 1), Color(Ui.GOLD, 0.7 * a))
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(Ui.GOLD, 0.7 * a))
 		var col: Color = m["col"]
-		Ui.text(self, Ui.hud_b(), W * 0.5, y, m["text"], 24, Color(col, a), 1, 0.8)
+		Ui.text(ci, Ui.hud_b(), W * 0.5, y, m["text"], 24, Color(col, a), 1, 0.8)
 		bottom = y + 17.0
 		y += 46.0
 	var M := sim.mev                             # the message of an event of the map, below the stack (mev_hud_draw)
 	if M.on and M.msg_t > 0.0:
 		var a := clampf(M.msg_t / 0.3, 0.0, 1.0)
 		var w := maxf(360.0, Ui.text_w(Ui.hud_b(), M.msg, 24) + 180.0)
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 17, w, 34), Color(0.03, 0.025, 0.04, 0.8 * a))
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - 18, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
-		Ui.text(self, Ui.hud_b(), W * 0.5, y, M.msg, 24, Color(MapEvents.MSG_COL, a), 1, 0.85)
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - 17, w, 34), Color(0.03, 0.025, 0.04, 0.8 * a))
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - 18, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y + 17, w, 1), Color(MapEvents.MSG_COL, 0.75 * a))
+		Ui.text(ci, Ui.hud_b(), W * 0.5, y, M.msg, 24, Color(MapEvents.MSG_COL, a), 1, 0.85)
 		bottom = y + 17.0
 	messages_end = bottom + 38.0 if bottom > 0.0 else 0.0
 
 ## The stage of a generated map and its tasks in a line under the minimap (mev_hud_draw): "Etage n", a diamond, the
 ## tasks done of the stage, or once the way down is open, that it is.
-func _stage_line() -> void:
+func _stage_state() -> Array:
 	var M := sim.mev
 	if not M.on or sim.over:
-		return
+		return HudPart.NONE
 	var n := sim.places.goals.size()
 	var d := 0
 	for g in sim.places.goals:
 		if g["done"]:
 			d += 1
-	var t1 := "Etage %d" % sim.stage
-	var t2 := "Der Weg nach unten ist offen" if M.portal_open else "Aufgaben %d/%d" % [d, n]
+	return ["Etage %d" % sim.stage, "Der Weg nach unten ist offen" if M.portal_open else "Aufgaben %d/%d" % [d, n], M.portal_open]
+
+func _stage_line(ci: CanvasItem) -> void:
+	var st := _stage_state()
+	var t1: String = st[0]
+	var t2: String = st[1]
 	var c1 := Color("e9dcc0")
-	var c2 := Color("d2b4ff") if M.portal_open else c1
+	var c2 := Color("d2b4ff") if st[2] else c1
 	var w1 := Ui.text_w(Ui.serif_b(), t1, 16)
 	var w2 := Ui.text_w(Ui.serif_b(), t2, 16)
 	var x0 := minf(MAP_FX + 118.0 - (w1 + 36.0 + w2) * 0.5, W - 16.0 - (w1 + 36.0 + w2))
 	var y := MAP_FY + 256.0
-	Ui.text(self, Ui.serif_b(), x0, y, t1, 16, c1, 0, 0.8)
-	Ui.diamond(self, x0 + w1 + 18.0, y, 5.0, Color("f6dc9a"), Color("120e12"))
-	Ui.text(self, Ui.serif_b(), x0 + w1 + 36.0, y, t2, 16, c2, 0, 0.8)
+	Ui.text(ci, Ui.serif_b(), x0, y, t1, 16, c1, 0, 0.8)
+	Ui.diamond(ci, x0 + w1 + 18.0, y, 5.0, Color("f6dc9a"), Color("120e12"))
+	Ui.text(ci, Ui.serif_b(), x0 + w1 + 36.0, y, t2, 16, c2, 0, 0.8)
 
 var _boss_trail := 1.0
+var _boss_ratio := 1.0
 var _boss_hid := -1
 
-## The boss under the time (hud_boss_draw): its name in gold, its life between two jewelled ends with a mark at every
-## change of phase and the part just lost behind it.
-func _boss_bar() -> void:
+## Every picture: its life, and the part just lost runs after it.
+func _boss_state() -> Array:
 	var b := sim.bosses.lead()
 	if b.is_empty():
 		_boss_hid = -1
-		return
+		return HudPart.NONE
 	var H := sim.horde
 	var i := H.index_of(b["hid"])
 	if i < 0:
-		return
+		return HudPart.NONE
 	var ratio := clampf(H.hp[i] / maxf(1.0, H.max_hp[i]), 0.0, 1.0)
 	if _boss_hid != int(b["hid"]):
 		_boss_hid = b["hid"]
 		_boss_trail = ratio
 	_boss_trail = maxf(ratio, lerpf(_boss_trail, ratio, 0.04)) if _boss_trail > ratio else ratio
+	_boss_ratio = ratio
+	return [b["name"], ratio, _boss_trail, b["state"] == "transition"]
+
+## The boss under the time (hud_boss_draw): its name in gold, its life between two jewelled ends with a mark at every
+## change of phase and the part just lost behind it.
+func _boss_bar(ci: CanvasItem) -> void:
+	var b := sim.bosses.lead()
+	var ratio := _boss_ratio
 	var cx := W * 0.5
 	var bw := 860.0
 	var bx := cx - bw * 0.5
 	var by := 107.0
 	var bh := 22.0
 	if b["name"] == "":
-		_nameless(cx, 76.0, 170.0, 17.0, 1.0)
+		_nameless(ci, cx, 76.0, 170.0, 17.0, 1.0)
 	else:
-		Ui.text(self, Ui.serif_b(), cx, 76, String(b["name"]).to_upper(), 31, Color("FBEAB8"), 1, 0.85)
-	draw_rect(Rect2(bx, by + 6, bw, bh), Color(0, 0, 0, 0.45))
-	draw_rect(Rect2(bx - 3, by - 3, bw + 6, bh + 6), Ui.VOID)
-	draw_rect(Rect2(bx - 2, by - 2, bw + 4, bh + 4), Ui.BRONZE)
-	draw_rect(Rect2(bx - 1, by - 1, bw + 2, bh + 2), Ui.VOID)
-	Ui.fade_v(self, Rect2(bx, by, bw, bh), Color("050406"), Color("17121a"))
+		Ui.text(ci, Ui.serif_b(), cx, 76, String(b["name"]).to_upper(), 31, Color("FBEAB8"), 1, 0.85)
+	ci.draw_rect(Rect2(bx, by + 6, bw, bh), Color(0, 0, 0, 0.45))
+	ci.draw_rect(Rect2(bx - 3, by - 3, bw + 6, bh + 6), Ui.VOID)
+	ci.draw_rect(Rect2(bx - 2, by - 2, bw + 4, bh + 4), Ui.BRONZE)
+	ci.draw_rect(Rect2(bx - 1, by - 1, bw + 2, bh + 2), Ui.VOID)
+	Ui.fade_v(ci, Rect2(bx, by, bw, bh), Color("050406"), Color("17121a"))
 	var fill := Ui.tex("fill_1")
 	if _boss_trail > ratio:
-		draw_texture_rect_region(fill, Rect2(bx, by, bw * _boss_trail, bh), Rect2(6, 1, 4, 42))
+		ci.draw_texture_rect_region(fill, Rect2(bx, by, bw * _boss_trail, bh), Rect2(6, 1, 4, 42))
 	if ratio > 0.0:
-		draw_texture_rect_region(Ui.tex("fill_0"), Rect2(bx, by, bw * ratio, bh), Rect2(6, 1, 4, 42))
+		ci.draw_texture_rect_region(Ui.tex("fill_0"), Rect2(bx, by, bw * ratio, bh), Rect2(6, 1, 4, 42))
 	for m in [0.75, 0.5, 0.25]:                       # its changes of phase (75 / 50 / 25 %)
 		var px: float = bx + bw * m
-		draw_rect(Rect2(px - 1, by - 4, 2, bh + 8), Ui.VOID)
-		Ui.diamond(self, px, by - 5, 5.5, Color("F0D28C"), Ui.VOID)
-	Ui.text(self, Ui.serif_b(), bx + bw - 10, by + bh * 0.5, "%d %%" % ceili(ratio * 100.0), 15, Color("FFF3D8"), 2, 0.8)
+		ci.draw_rect(Rect2(px - 1, by - 4, 2, bh + 8), Ui.VOID)
+		Ui.diamond(ci, px, by - 5, 5.5, Color("F0D28C"), Ui.VOID)
+	Ui.text(ci, Ui.serif_b(), bx + bw - 10, by + bh * 0.5, "%d %%" % ceili(ratio * 100.0), 15, Color("FFF3D8"), 2, 0.8)
 	var cap := Ui.tex("bosscap")
 	var cs := Vector2(cap.get_width(), cap.get_height()) * 0.5
-	draw_texture_rect(cap, Rect2(Vector2(bx - 54, 99), cs), false)
-	draw_set_transform(Vector2(bx + bw + 54, 99), 0.0, Vector2(-1, 1))
-	draw_texture_rect(cap, Rect2(Vector2.ZERO, cs), false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	ci.draw_texture_rect(cap, Rect2(Vector2(bx - 54, 99), cs), false)
+	ci.draw_set_transform(Vector2(bx + bw + 54, 99), 0.0, Vector2(-1, 1))
+	ci.draw_texture_rect(cap, Rect2(Vector2.ZERO, cs), false)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if b["state"] == "transition":
-		Ui.text(self, Ui.hud_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
+		Ui.text(ci, Ui.hud_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
 
 ## Where the name of the boss without one would stand: an empty plate between two diamonds (Story.boss_name).
-func _nameless(cx: float, y: float, half: float, tall: float, a: float) -> void:
-	Ui.fade_h(self, Rect2(cx - half, y - tall, half * 2.0, tall * 2.0), Color(0.02, 0.015, 0.03, 0.7 * a), 0.3)
+func _nameless(ci: CanvasItem, cx: float, y: float, half: float, tall: float, a: float) -> void:
+	Ui.fade_h(ci, Rect2(cx - half, y - tall, half * 2.0, tall * 2.0), Color(0.02, 0.015, 0.03, 0.7 * a), 0.3)
 	for s in [-1.0, 1.0]:
-		Ui.fade_h(self, Rect2(cx - half, y + tall * s, half * 2.0, 1), Color(Ui.GOLD, 0.45 * a), 0.4)
-		Ui.diamond(self, cx + half * s, y, 4.0 + tall * 0.1, Color(Color("F0D28C"), a), Color(Ui.VOID, a))
+		Ui.fade_h(ci, Rect2(cx - half, y + tall * s, half * 2.0, 1), Color(Ui.GOLD, 0.45 * a), 0.4)
+		Ui.diamond(ci, cx + half * s, y, 4.0 + tall * 0.1, Color(Color("F0D28C"), a), Color(Ui.VOID, a))
 
 var _banner_y := 300.0
 
+## Every picture: where they stand, below the stack of the course line and the messages when it reaches down this far.
+func _banner_state() -> Variant:
+	var stack := (196.0 if not sim.bosses.lead().is_empty() else 78.0) + 48.0 * (toasts.size() + (0 if sim.course.hud(sim).is_empty() else 1))
+	_banner_y = lerpf(_banner_y, maxf(300.0, stack + 40.0), 0.15)   # it glides when a message comes or goes
+	return HudPart.NONE if sim.bosses.banner.is_empty() else null
+
 ## The names of phases and mechanics, big in the middle (dult_banner_draw): a phase title in gold, a mechanic below.
-func _banner() -> void:
+func _banner(ci: CanvasItem) -> void:
 	var title := {}
 	var mech := {}
 	for e in sim.bosses.banner:
@@ -414,9 +504,6 @@ func _banner() -> void:
 			title = e
 		else:
 			mech = e
-	# below the stack of the course line and the messages when it reaches down this far
-	var stack := (196.0 if not sim.bosses.lead().is_empty() else 78.0) + 48.0 * (toasts.size() + (0 if sim.course.hud(sim).is_empty() else 1))
-	_banner_y = lerpf(_banner_y, maxf(300.0, stack + 40.0), 0.15)   # it glides when a message comes or goes
 	var y0 := _banner_y
 	for e in [title, mech]:
 		if e.is_empty():
@@ -427,31 +514,38 @@ func _banner() -> void:
 		var y := y0 if big else y0 + 62.0
 		var size := 46 if big else 30
 		if e["text"] == "":
-			_nameless(W * 0.5, y, 240.0, 34.0, a)
+			_nameless(ci, W * 0.5, y, 240.0, 34.0, a)
 			continue
 		var w := Ui.text_w(Ui.serif_b() if big else Ui.hud_b(), e["text"], size) + 220.0
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y - size * 0.75, w, size * 1.5), Color(0.03, 0.02, 0.03, 0.6 * a))
-		Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, y + size * 0.75, w, 1), Color(Ui.GOLD, 0.8 * a))
-		Ui.text(self, Ui.serif_b() if big else Ui.hud_b(), W * 0.5, y, e["text"], size, Color(Color("FBEAB8") if big else Color("FFB38A"), a), 1, 0.9)
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - size * 0.75, w, size * 1.5), Color(0.03, 0.02, 0.03, 0.6 * a))
+		Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y + size * 0.75, w, 1), Color(Ui.GOLD, 0.8 * a))
+		Ui.text(ci, Ui.serif_b() if big else Ui.hud_b(), W * 0.5, y, e["text"], size, Color(Color("FBEAB8") if big else Color("FFB38A"), a), 1, 0.9)
 
 ## The sentence of the story that stands (Story): small, in the lower part of the picture above the combo, no frame and
 ## no sound; the last words of a final boss a little larger.
-func _story() -> void:
+func _story(ci: CanvasItem) -> void:
 	var L := sim.story.line
 	if L.is_empty() or L["a"] <= 0.0:
 		return
 	var a: float = L["a"]
 	var size := 38 if L["final"] else 32
 	var w := Ui.text_w(Ui.book(), L["text"], size) + 260.0
-	Ui.fade_h(self, Rect2(W * 0.5 - w * 0.5, STORY_Y - size * 0.85, w, size * 1.7), Color(0.02, 0.015, 0.02, 0.5 * a), 0.3)
-	Ui.text(self, Ui.book(), W * 0.5, STORY_Y, L["text"], size, Color(Chronicle.INK, a), 1, 0.85)
+	Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, STORY_Y - size * 0.85, w, size * 1.7), Color(0.02, 0.015, 0.02, 0.5 * a), 0.3)
+	Ui.text(ci, Ui.book(), W * 0.5, STORY_Y, L["text"], size, Color(Chronicle.INK, a), 1, 0.85)
+
+func _combo_state() -> Variant:
+	if sim.paused() or (sim.heavy.packs != null and not sim.arcane.enabled):
+		return HudPart.NONE               # the prototype shows it on the bar (PacksStrip)
+	var hv = sim.arcane if sim.arcane.enabled else sim.heavy
+	if hv.counter_until > sim.time:
+		return null                       # its word blinks
+	return [hv.unlocked(), hv.seq, hv.seq_broken_at > 0.0 and sim.time - hv.seq_broken_at < 0.8, hv.has_charge(), hv.charge, charge_pop,
+		sim.arcane.enabled and sim.arcane.has_nine(), sim.arcane.flawless, sim.arcane.lost > 0.0]
 
 ## The hits of the combo as slanted bars: done ones gold, the running one bright and lifted, red for a moment when
 ## damage set the combo back. The charges sit in the gaps between the combos. The Arkanistin's spells show the same
 ## way, without charges.
-func _combo() -> void:
-	if sim.heavy.packs != null and not sim.arcane.enabled:
-		return                         # the prototype shows it on the bar (PacksStrip)
+func _combo(ci: CanvasItem) -> void:
 	var hv = sim.arcane if sim.arcane.enabled else sim.heavy
 	var n: int = hv.unlocked()
 	@warning_ignore("integer_division")
@@ -478,7 +572,7 @@ func _combo() -> void:
 			var pop := 1.0 + (0.5 * charge_pop / 0.35 if on and c0 + j == hv.charge - 1 else 0.0)
 			var t := Ui.tex(name)
 			var s := Vector2(12, 12) * pop
-			draw_texture_rect(t, Rect2(Vector2(gx + (j - (cnt - 1) * 0.5) * 15.0, yy + hh * 0.5) - s * 0.5, s), false,
+			ci.draw_texture_rect(t, Rect2(Vector2(gx + (j - (cnt - 1) * 0.5) * 15.0, yy + hh * 0.5) - s * 0.5, s), false,
 				Color(1.0, 0.9, 0.6) if on else Color(1, 1, 1, 0.8))
 	for i in range(1, n + 1):
 		@warning_ignore("integer_division")
@@ -495,11 +589,11 @@ func _combo() -> void:
 			lo = lo.lerp(Color("A01C1C"), 0.7)
 		if cur or done:
 			if cur:
-				draw_rect(Rect2(x0 - 4, yy - lift - 5, sw + 12, hh + 10), Color(hi, 0.14))
+				ci.draw_rect(Rect2(x0 - 4, yy - lift - 5, sw + 12, hh + 10), Color(hi, 0.14))
 			var a := 0.85 if done else 1.0
-			Ui.slant(self, x0, yy - lift, sw, hh, 0.445, Color(hi, a), Color(lo, a), Ui.VOID)
+			Ui.slant(ci, x0, yy - lift, sw, hh, 0.445, Color(hi, a), Color(lo, a), Ui.VOID)
 		else:
-			Ui.slant(self, x0, yy, sw, hh, 0.445, Color(0.07, 0.055, 0.07, 0.9), Color(0.07, 0.055, 0.07, 0.9), Color("7A2A2A") if broken else Color("6B5431"))
+			Ui.slant(ci, x0, yy, sw, hh, 0.445, Color(0.07, 0.055, 0.07, 0.9), Color(0.07, 0.055, 0.07, 0.9), Color("7A2A2A") if broken else Color("6B5431"))
 	if sim.arcane.enabled and sim.arcane.has_nine():
 		# her flawless charges: three golden stones right of the bars, red for a moment when a hit clears them
 		for j in 3:
@@ -507,49 +601,41 @@ func _combo() -> void:
 			var c := Arcane.FLAWLESS_COL if on else Color(0.07, 0.055, 0.07, 0.9)
 			if sim.arcane.lost > 0.0:
 				c = c.lerp(Color("E64646"), 0.7)
-			Ui.diamond(self, bx + wide + 22.0 + j * 18.0, yy + hh * 0.5, 6.0, c, Color("6B5431"))
+			Ui.diamond(ci, bx + wide + 22.0 + j * 18.0, yy + hh * 0.5, 6.0, c, Color("6B5431"))
 	if hv.counter_until > sim.time:
-		Ui.text(self, Ui.hud_b(), W * 0.5, yy - 22, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
+		Ui.text(ci, Ui.hud_b(), W * 0.5, yy - 22, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
 
-func _plate() -> void:
-	var P := sim.progress
-	_stone(PLATE)
+func _plate(ci: CanvasItem) -> void:
+	_stone(ci, PLATE)
 	# the golden seam between the abilities and her hits
 	var seam := PLATE.end.x - 106.0
-	draw_line(Vector2(seam, PLATE.position.y + 24), Vector2(seam, PLATE.end.y - 24), Color(Ui.GOLD, 0.55), 1.0)
-	Ui.diamond(self, seam, PLATE.get_center().y, 4.0, Ui.GOLD)
-	# three active places below, three passive ones above them, in the order they were learned
-	for g in 2:
-		var list: Array = sim.abilities.active if g == 0 else sim.abilities.passive
-		for i in 3:
-			var r := place(g, i)
-			draw_texture_rect(Ui.tex("slot"), r.grow(4.0 * r.size.x / SIZE), false)
-			if i < list.size():
-				_ability(r, list[i])
-	if sim.heavy.packs == null:        # the prototype shows the form of the package there (PacksStrip)
-		_hits()
-	# experience: a golden line on the upper edge, the level in the medallion on it
+	ci.draw_line(Vector2(seam, PLATE.position.y + 24), Vector2(seam, PLATE.end.y - 24), Color(Ui.GOLD, 0.55), 1.0)
+	Ui.diamond(ci, seam, PLATE.get_center().y, 4.0, Ui.GOLD)
+
+## Experience: a golden line on the upper edge of the plate, the level in the medallion on it.
+func _level(ci: CanvasItem) -> void:
+	var P := sim.progress
 	var x0 := PLATE_X + 18.0
 	var x1 := PLATE_X + PLATE_W - 18.0
 	var y := PLATE_Y - 3.0
-	draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(0.03, 0.02, 0.03, 0.9))
+	ci.draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(0.03, 0.02, 0.03, 0.9))
 	var part := clampf(P.xp / maxf(1.0, P.xp_needed), 0.0, 1.0)
 	if part > 0.0:
-		Ui.fade_v(self, Rect2(x0, y - 3, (x1 - x0) * part, 7), Ui.GOLD_HI, Color("D6A955"))
-		draw_rect(Rect2(x0 + (x1 - x0) * part - 2, y - 4, 3, 9), Color(1, 0.97, 0.85, 0.9))
-	draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(Ui.GOLD_LO, 0.8), false, 1.0)
+		Ui.fade_v(ci, Rect2(x0, y - 3, (x1 - x0) * part, 7), Ui.GOLD_HI, Color("D6A955"))
+		ci.draw_rect(Rect2(x0 + (x1 - x0) * part - 2, y - 4, 3, 9), Color(1, 0.97, 0.85, 0.9))
+	ci.draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(Ui.GOLD_LO, 0.8), false, 1.0)
 	var pop := 1.0 + 0.35 * level_pop / 0.6
 	var mt := Ui.tex("medal")
 	var ms := Vector2(70, 70) * pop
-	draw_texture_rect(mt, Rect2(Vector2(W * 0.5, y) - ms * 0.5, ms), false)
-	Ui.text(self, Ui.serif_b(), W * 0.5, y - 1, str(P.level), int(22 * pop), Ui.GOLD_HI.lerp(Color.WHITE, level_pop / 0.6), 1, 0.8)
+	ci.draw_texture_rect(mt, Rect2(Vector2(W * 0.5, y) - ms * 0.5, ms), false)
+	Ui.text(ci, Ui.serif_b(), W * 0.5, y - 1, str(P.level), int(22 * pop), Ui.GOLD_HI.lerp(Color.WHITE, level_pop / 0.6), 1, 0.8)
 
 ## Place i of the bar: g 0 the active ones, 1 the passive ones.
 static func place(g: int, i: int) -> Rect2:
 	return Rect2(ACTIVE_X + i * PITCH, SLOT_Y, SIZE, SIZE) if g == 0 else Rect2(PASSIVE_X + i * PASSIVE_PITCH, PASSIVE_Y, SMALL, SMALL)
 
 ## The dark stone plate with its golden corners in any size: the drawn piece (600 x 104), its corners kept.
-func _stone(r: Rect2) -> void:
+func _stone(ci: CanvasItem, r: Rect2) -> void:
 	if _plate_box == null:
 		_plate_box = StyleBoxTexture.new()
 		_plate_box.texture = Ui.tex("plate")
@@ -557,79 +643,136 @@ func _stone(r: Rect2) -> void:
 		_plate_box.texture_margin_right = 2.0 * (44.0 + 24.0)
 		_plate_box.texture_margin_top = 2.0 * (30.0 + 24.0)
 		_plate_box.texture_margin_bottom = 2.0 * (56.0 + 24.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))         # the pieces are drawn at twice their size
-	draw_style_box(_plate_box, Rect2((r.position - Vector2(44.0, 30.0)) * 2.0, (r.size + Vector2(88.0, 86.0)) * 2.0))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))         # the pieces are drawn at twice their size
+	ci.draw_style_box(_plate_box, Rect2((r.position - Vector2(44.0, 30.0)) * 2.0, (r.size + Vector2(88.0, 86.0)) * 2.0))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Her hits: the weapon and the orb in its socket (K85).
-func _hits() -> void:
+func _hits(ci: CanvasItem) -> void:
 	var r := Rect2(HITS - Vector2(SIZE, SIZE) * 0.5, Vector2(SIZE, SIZE))
-	draw_texture_rect(Ui.tex("slot"), r.grow(4.0), false)
-	draw_texture_rect(Ui.tex("eqi_weapon_%s_0" % sim.hero.klass), r.grow(-6.0), false)
-	Ui.gem(self, r.position + Vector2(12.0, 3.0), sim.elements.weapon_el, 6.0)
+	ci.draw_texture_rect(Ui.tex("slot"), r.grow(4.0), false)
+	ci.draw_texture_rect(Ui.tex("eqi_weapon_%s_0" % sim.hero.klass), r.grow(-6.0), false)
+	Ui.gem(ci, r.position + Vector2(12.0, 3.0), sim.elements.weapon_el, 6.0)
 
-## An ability in its place: its symbol (of a fusion both, with the rank of the fusion), the rank in a diamond at the corner. An active
-## one shows its cooldown as a dark part that opens clockwise (with seconds from 1.5 s) and a bright frame when it is
-## ready; a shield shows how much it still takes (the part it lost is dark, it lights up when it closes again).
-func _ability(r: Rect2, f: Form) -> void:
+## The ability in place k of the bar (0..2 active, 3..5 passive), in the order they were learned; null for none.
+func _placed(k: int) -> Form:
+	var list: Array = sim.abilities.active if k < 3 else sim.abilities.passive
+	return list[k % 3] if k % 3 < list.size() else null
+
+## A place of the plate with the symbol of its ability (of a fusion both).
+func _slot(ci: CanvasItem, r: Rect2, k: int) -> void:
+	ci.draw_texture_rect(Ui.tex("slot"), r.grow(4.0 * r.size.x / SIZE), false)
+	var f := _placed(k)
+	if f == null:
+		return
+	var at := _inner(r)
+	ci.draw_rect(at, Color("07060a"))
+	for it in Ui.ability_icons(f, at):
+		ci.draw_texture_rect(it[0], it[1], false)
+
+## The symbol in a place of the bar.
+static func _inner(r: Rect2) -> Rect2:
+	var q := r.size.x - (SIZE - ICON)
+	return Rect2(r.position + Vector2(4, 4), Vector2(q, q))
+
+func _slot_state(k: int) -> Array:
+	var f := _placed(k)
+	return [-1] if f == null else [f.id, f.fused]
+
+## What runs on it. An active one shows its cooldown as a dark part that opens clockwise (with seconds from 1.5 s) and
+## a bright frame when it is ready; a shield shows how much it still takes (the part it lost is dark, it lights up when
+## it closes again).
+func _clock(ci: CanvasItem, r: Rect2, k: int) -> void:
+	var f := _placed(k)
 	var x := r.position.x
 	var y := r.position.y
 	var s := r.size.x                                     # its place, and the symbol in it
 	var q := s - (SIZE - ICON)
-	draw_rect(Rect2(x + 4, y + 4, q, q), Color("07060a"))
-	for it in Ui.ability_icons(f, Rect2(x + 4, y + 4, q, q)):
-		draw_texture_rect(it[0], it[1], false)
 	if f.active:
-		var p: Form = sim.reactions.partner(f) if f.fused != 0 else null
-		var full: float = f.values(sim)["cooldown"] if p == null else sim.reactions.joint_cooldown(sim, f, p)
 		var left := f.cooldown
-		var lit: bool = sim.heavy.packs == null or sim.heavy.packs.shows(sim, f)     # prototype: only what the hit throws
 		if left > 0.0:
-			Ui.pie(self, x + s * 0.5, y + s * 0.5, q * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
+			var full := _full_cooldown(f)
+			Ui.pie(ci, x + s * 0.5, y + s * 0.5, q * 0.5, 1.0 - left / maxf(1.0, full), Color(0.02, 0.015, 0.03, 0.74))
 			if full >= 90.0 and left > 6.0:
-				Ui.text(self, Ui.serif_b(), x + s * 0.5, y + s * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
-		elif lit:
-			draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
-			draw_rect(Rect2(x + 1, y + 1, q + 6, q + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
-	elif f.key == "schild":
+				Ui.text(ci, Ui.serif_b(), x + s * 0.5, y + s * 0.5, "%.1f" % (left / 60.0), 20, Ui.TEXT, 1, 0.9)
+		elif _lit(f):
+			ci.draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.GOLD_HI, 0.9), false, 2.0)
+			ci.draw_rect(Rect2(x + 1, y + 1, q + 6, q + 6), Color(Ui.GOLD_HI, 0.25), false, 2.0)
+	else:
 		var part := clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0)
 		if part < 1.0:
-			draw_rect(Rect2(x + 4, y + 4, q, q * (1.0 - part)), Color(0.02, 0.015, 0.03, 0.74))
-			draw_rect(Rect2(x + 4, y + 4 + q * (1.0 - part) - 1.0, q, 2.0), Color(Ui.element_col(f.el), 0.9))
+			ci.draw_rect(Rect2(x + 4, y + 4, q, q * (1.0 - part)), Color(0.02, 0.015, 0.03, 0.74))
+			ci.draw_rect(Rect2(x + 4, y + 4 + q * (1.0 - part) - 1.0, q, 2.0), Color(Ui.element_col(f.el), 0.9))
 		if f.flash > 0.0:
-			draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
-	Ui.piece(self, "rank", x + s - 4.0, y + s - 4.0)
-	Ui.text(self, Ui.serif_b(), x + s - 4.0, y + s - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
-	# K85: its sockets on the upper edge, the orbs as stones (two for an active ability, one for a passive one)
-	for j in Abilities.sockets(f):
-		Ui.gem(self, Vector2(x + 12.0 + j * 16.0, y + 3.0), f.el if j == 0 else f.el2, 6.0)
+			ci.draw_rect(Rect2(x + 3, y + 3, q + 2, q + 2), Color(Ui.element_col(f.el), clampf(f.flash / 0.3, 0.0, 1.0)), false, 2.0)
 
-func _globe() -> void:
+## A ready one has its bright frame; in the prototype (Packs) only what the next hit throws.
+func _lit(f: Form) -> bool:
+	return sim.heavy.packs == null or sim.heavy.packs.shows(sim, f)
+
+func _full_cooldown(f: Form) -> float:
+	var p: Form = sim.reactions.partner(f) if f.fused != 0 else null
+	return f.values(sim)["cooldown"] if p == null else sim.reactions.joint_cooldown(sim, f, p)
+
+func _clock_state(k: int) -> Array:
+	var f := _placed(k)
+	if f == null or not (f.active or f.key == "schild"):
+		return HudPart.NONE
+	if f.active:
+		return [f.cooldown, _full_cooldown(f)] if f.cooldown > 0.0 else [0.0, _lit(f)]
+	return [f.cur, f.cap, f.flash, f.el]
+
+## Its rank in a diamond at the corner (of a fusion the rank of the fusion) and its sockets on the upper edge, the orbs
+## as stones (K85: two for an active ability, one for a passive one).
+func _badge(ci: CanvasItem, r: Rect2, k: int) -> void:
+	var f := _placed(k)
+	var x := r.position.x
+	var y := r.position.y
+	var s := r.size.x
+	Ui.piece(ci, "rank", x + s - 4.0, y + s - 4.0)
+	Ui.text(ci, Ui.serif_b(), x + s - 4.0, y + s - 5.0, str(f.rank if f.fused == 0 else f.frank), 15, Ui.GOLD_HI, 1, 0.8)
+	for j in Abilities.sockets(f):
+		Ui.gem(ci, Vector2(x + 12.0 + j * 16.0, y + 3.0), f.el if j == 0 else f.el2, 6.0)
+
+func _badge_state(k: int) -> Array:
+	var f := _placed(k)
+	return HudPart.NONE if f == null else [f.rank if f.fused == 0 else f.frank, Abilities.sockets(f), f.el, f.el2]
+
+## How strongly the red ring round the life globe glows: a hit, or a life below 30 % (it pulses).
+func _globe_red() -> float:
+	var hero := sim.hero
+	var low := clampf(hero.hp / maxf(1.0, hero.max_hp), 0.0, 1.0) <= 0.3
+	return maxf(clampf(hero.hurt_flash / 0.2, 0.0, 1.0) * 0.6, (0.5 + 0.5 * sin(time * 9.0)) * 0.45 if low else 0.0)
+
+func _globe_back(ci: CanvasItem) -> void:
+	var red := _globe_red()
+	if red > 0.0:
+		for i in 5:
+			ci.draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 3.0 + i * 3.0, 0.0, TAU, 48, Color(1.0, 0.23, 0.19, red * (0.5 - i * 0.09)), 3.0, true)
+	Ui.piece(ci, "globe_0", GLOBE_X - 130.0, GLOBE_Y - 130.0, true)
+
+func _globe_life(ci: CanvasItem) -> void:
 	var hero := sim.hero
 	var part := clampf(hero.hp / maxf(1.0, hero.max_hp), 0.0, 1.0)
 	var trail := clampf(hero.hp_trail / maxf(1.0, hero.max_hp), 0.0, 1.0)
-	var low := part <= 0.3
-	var flash := clampf(hero.hurt_flash / 0.2, 0.0, 1.0)
-	var pulse := 0.5 + 0.5 * sin(time * 9.0) if low else 0.0
-	var red := maxf(flash * 0.6, pulse * 0.45)
-	if red > 0.0:
-		for i in 5:
-			draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 3.0 + i * 3.0, 0.0, TAU, 48, Color(1.0, 0.23, 0.19, red * (0.5 - i * 0.09)), 3.0, true)
-	Ui.piece(self, "globe_0", GLOBE_X - 130.0, GLOBE_Y - 130.0, true)
 	if trail > part:
-		Ui.liquid(self, GLOBE_X, GLOBE_Y, GLOBE_R, trail, Ui.GOLD_HI, Ui.GOLD_LO, time * 2.0, 3.0)
+		Ui.liquid(ci, GLOBE_X, GLOBE_Y, GLOBE_R, trail, Ui.GOLD_HI, Ui.GOLD_LO, time * 2.0, 3.0)
 	if part > 0.0:
-		Ui.liquid(self, GLOBE_X, GLOBE_Y, GLOBE_R, part, Color("FF5A48"), Color("4A050A"), time * 2.6, 4.0)
+		Ui.liquid(ci, GLOBE_X, GLOBE_Y, GLOBE_R, part, Color("FF5A48"), Color("4A050A"), time * 2.6, 4.0)
+
+func _globe_front(ci: CanvasItem) -> void:
+	var hero := sim.hero
+	var flash := clampf(hero.hurt_flash / 0.2, 0.0, 1.0)
 	if flash > 0.0:
-		draw_circle(Vector2(GLOBE_X, GLOBE_Y), GLOBE_R, Color(1, 1, 1, 0.3 * flash))
-	Ui.piece(self, "globe_1", GLOBE_X - 130.0, GLOBE_Y - 130.0, true)
+		ci.draw_circle(Vector2(GLOBE_X, GLOBE_Y), GLOBE_R, Color(1, 1, 1, 0.3 * flash))
+	Ui.piece(ci, "globe_1", GLOBE_X - 130.0, GLOBE_Y - 130.0, true)
 	if hero.guard_time > 0.0:
-		draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 7.0, -PI * 0.5, -PI * 0.5 + TAU * hero.guard_time / Sim.REVIVE_GUARD, 48, Color(0.7, 0.85, 1.0, 0.9), 4.0, true)
-	Ui.text(self, Ui.serif_b(), GLOBE_X, GLOBE_Y - 10, str(int(ceilf(hero.hp))), 40, Color("FFF6E2").lerp(Color.WHITE, flash), 1, 0.9)
-	Ui.text(self, Ui.serif_b(), GLOBE_X, GLOBE_Y + 21, "VON %d" % int(ceilf(hero.max_hp)), 13, Color("F1C9B8"), 1, 0.8)
+		ci.draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 7.0, -PI * 0.5, -PI * 0.5 + TAU * hero.guard_time / Sim.REVIVE_GUARD, 48, Color(0.7, 0.85, 1.0, 0.9), 4.0, true)
+	Ui.text(ci, Ui.serif_b(), GLOBE_X, GLOBE_Y - 10, str(int(ceilf(hero.hp))), 40, Color("FFF6E2").lerp(Color.WHITE, flash), 1, 0.9)
+	Ui.text(ci, Ui.serif_b(), GLOBE_X, GLOBE_Y + 21, "VON %d" % int(ceilf(hero.max_hp)), 13, Color("F1C9B8"), 1, 0.8)
 	# the lives of the run as hearts above the globe
 	for i in Sim.LIVES:
-		Ui.piece(self, "heart_0" if i < sim.lives else "heart_1", GLOBE_X + (i - (Sim.LIVES - 1) * 0.5) * 32.0, GLOBE_Y - RING_R - 24.0)
+		Ui.piece(ci, "heart_0" if i < sim.lives else "heart_1", GLOBE_X + (i - (Sim.LIVES - 1) * 0.5) * 32.0, GLOBE_Y - RING_R - 24.0)
 
 # ---------------------------------------------------------------- the element containers
 
@@ -649,25 +792,32 @@ static func orb_at(p: Vector2) -> int:
 ## The seven containers (hud_orbs_draw). held: the element out in the drag menu (an empty socket). The element account
 ## stands in the talent window only, where it is spent (user 25.12.2026).
 static func draw_orbs(ci: CanvasItem, s: Sim, held: int, t: float) -> void:
-	Ui.piece(ci, "globe_0", EX - 130.0, EY - 130.0, true)
+	_orb_frame(ci)
 	var E: Elements = s.elements
 	for el in Elements.COUNT:
-		_orb(ci, el, orb_pos(el), E.count(el) > 0, E.fill(el), el == held, t, E.pulse[el])
+		if E.count(el) > 0 and el != held:
+			_orb_glow(ci, el, orb_pos(el), _orb_breath(t, E.pulse[el]))
+		_orb_body(ci, el, orb_pos(el), E.count(el) > 0, E.fill(el), el == held)
 	for el in Elements.COUNT:
-		if E.count(el) > 1 and el != held:
-			var p := orb_pos(el) + Vector2(14.0, 13.0)
-			ci.draw_circle(p, 9.0, Color(0.05, 0.04, 0.06, 0.9))
-			Ui.text(ci, Ui.serif_b(), p.x, p.y - 1.0, str(E.count(el)), 14, Ui.GOLD_HI, 1, 0.9)
+		if el != held:
+			_orb_count(ci, orb_pos(el), E.count(el))
 
-## One container (hud_orb_draw): glass, the liquid of its element, its sign (muted while it is empty); full it glows.
-static func _orb(ci: CanvasItem, el: int, c: Vector2, full: bool, f: float, held: bool, t: float, pulse: float) -> void:
+static func _orb_frame(ci: CanvasItem) -> void:
+	Ui.piece(ci, "globe_0", EX - 130.0, EY - 130.0, true)
+
+## One container (hud_orb_draw), full it glows (below it). The strength of the glow:
+static func _orb_breath(t: float, pulse: float) -> float:
+	return 0.3 + 0.12 * sin(t * 3.85) + 0.3 * pulse
+
+static func _orb_glow(ci: CanvasItem, el: int, c: Vector2, a: float) -> void:
+	for k in 4:
+		ci.draw_circle(c, 25.0 - k * 3.0, Color(AbilityData.ramp(el)[2] as Color, a * 0.22))
+
+## Glass, the liquid of its element, its sign (muted while it is empty); held: the element is out in the drag menu, an empty socket.
+static func _orb_body(ci: CanvasItem, el: int, c: Vector2, full: bool, f: float, held: bool) -> void:
 	var R: Array = AbilityData.ramp(el)
 	var col: Color = R[2]
 	var deep: Color = (R[3] as Color).lerp(Color.BLACK, 0.45)
-	if full and not held:
-		var a := 0.3 + 0.12 * sin(t * 3.85) + 0.3 * pulse
-		for k in 4:
-			ci.draw_circle(c, 25.0 - k * 3.0, Color(col, a * 0.22))
 	Ui.piece(ci, "phial_0", c.x, c.y)
 	if held:
 		for k in 8:
@@ -685,21 +835,24 @@ static func _orb(ci: CanvasItem, el: int, c: Vector2, full: bool, f: float, held
 	ci.draw_texture_rect(sign, Rect2(c.x - 10, c.y - 10, 20, 20), false, ((R[1] as Color) if full else col) if lit else Color(col.lerp(Color("8F8778"), 0.45), 0.6))
 	Ui.piece(ci, "phial_1", c.x, c.y)
 
+## How many charges it holds, from two on.
+static func _orb_count(ci: CanvasItem, c: Vector2, n: int) -> void:
+	if n > 1:
+		var p := c + Vector2(14.0, 13.0)
+		ci.draw_circle(p, 9.0, Color(0.05, 0.04, 0.06, 0.9))
+		Ui.text(ci, Ui.serif_b(), p.x, p.y - 1.0, str(n), 14, Ui.GOLD_HI, 1, 0.9)
+
 ## The pointer over a container: its name and what a click does (hud_orb_tip).
-func _orb_tip() -> void:
-	if sim.paused():
-		return
+func _orb_tip(ci: CanvasItem) -> void:
 	var el := orb_at(Ui.mouse(self))
-	if el < 0:
-		return
 	var n: int = sim.elements.count(el)
 	var txt: String = AbilityData.element_name(el) + (": %d %s - Klick oder E zum Einsetzen" % [n, "Aufladung" if n == 1 else "Aufladungen"] if n > 0 else ": leer")
 	var w := Ui.text_w(Ui.hud(), txt, 18) + 28.0
 	var x1 := minf(W - 12.0, EX + w * 0.5)
 	var y1 := EY - RING_R - 12.0
 	var r := Rect2(x1 - w, y1 - 34.0, w, 34.0)
-	draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0, 0, 0, 0.5))
-	draw_rect(r, Color(Color("0F0C11"), 0.94))
-	draw_rect(r, Color(AbilityData.ramp(el)[2], 0.9), false, 1.0)
-	Ui.text(self, Ui.hud(), r.get_center().x, r.get_center().y, txt, 18, Color("F3EAD8"), 1, 0.5)
+	ci.draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0, 0, 0, 0.5))
+	ci.draw_rect(r, Color(Color("0F0C11"), 0.94))
+	ci.draw_rect(r, Color(AbilityData.ramp(el)[2], 0.9), false, 1.0)
+	Ui.text(ci, Ui.hud(), r.get_center().x, r.get_center().y, txt, 18, Color("F3EAD8"), 1, 0.5)
 

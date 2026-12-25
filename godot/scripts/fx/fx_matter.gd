@@ -20,6 +20,7 @@ const GROUND := {"wald": Color(0.52, 0.50, 0.30), "tempel": Color(0.62, 0.56, 0.
 var cam: Camera3D
 var layers := {}                   # sheet -> MultiMesh
 var once: Array = []               # {sheet, p, v, size, grow, t, dur, col, fire, seed, from, to, glow}
+var running := {}                  # sheet -> how many of them are in once
 var now := {}                      # sheet -> rows of this picture
 var ground := Color(0.6, 0.55, 0.45)
 var _seed := 0.0
@@ -55,6 +56,7 @@ func setup(camera: Camera3D, world: String, behind: bool = true) -> void:
 		add_child(n)
 		layers[s] = mm
 		now[s] = []
+		running[s] = 0
 
 ## A colour in one number, for the shader (eight bits a part).
 static func pack(c: Color) -> float:
@@ -65,15 +67,13 @@ func _roll() -> float:
 	return _seed
 
 func _add(sheet: String, o: Dictionary) -> void:
-	var n := 0
-	var oldest := -1
-	for i in once.size():
-		if once[i]["sheet"] == sheet:
-			n += 1
-			if oldest < 0:
-				oldest = i
-	if n >= CAP[sheet]:
-		once.remove_at(oldest)
+	if running[sheet] >= CAP[sheet]:
+		for i in once.size():
+			if once[i]["sheet"] == sheet:                # the oldest of this sequence
+				once.remove_at(i)
+				break
+	else:
+		running[sheet] += 1
 	o["sheet"] = sheet
 	o["t"] = 0.0
 	o["seed"] = _roll()
@@ -161,6 +161,7 @@ func update(dt: float) -> void:
 		o["t"] += dt
 		var u: float = o["t"] / o["dur"]
 		if u >= 1.0:
+			running[o["sheet"]] -= 1
 			once.remove_at(i)
 		elif o["sheet"] == "flame" or o["sheet"] == "blaze":
 			var up := sin(pow(u, 0.6) * PI)
@@ -178,17 +179,23 @@ func update(dt: float) -> void:
 	for sheet in SHEETS:
 		var rows: Array = now[sheet]
 		var mm: MultiMesh = layers[sheet]
-		if rows.size() > 1:                       # what lies farther away is drawn first
-			for r in rows:
-				(r as Array).append(back.dot(r[0]))
-			rows.sort_custom(func(a: Array, b: Array) -> bool: return a[-1] < b[-1])
+		if rows.is_empty():
+			mm.visible_instance_count = 0
+			continue
+		# what lies farther away is drawn first: sorted by the engine as pairs of depth and place in the list
+		var order := PackedVector2Array()
+		order.resize(rows.size())
+		for k in rows.size():
+			order[k] = Vector2(back.dot(rows[k][0]), k)
+		order.sort()
+		var runs: bool = sheet == "blaze" or not LOOPED.has(sheet)
 		var n := mini(rows.size(), CAP[sheet])
 		var over := rows.size() - n                  # too many: the farthest are left out
 		for k in n:
-			var r: Array = rows[over + k]
+			var r: Array = rows[int(order[over + k].y)]
 			mm.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3(r[1], r[6], 1.0)), r[0]))
 			mm.set_instance_color(k, r[2])
-			mm.set_instance_custom_data(k, Color(r[7] if sheet == "blaze" or not LOOPED.has(sheet) else 0.0, r[3], r[4], r[5]))
+			mm.set_instance_custom_data(k, Color(r[7] if runs else 0.0, r[3], r[4], r[5]))
 		mm.visible_instance_count = n
 		rows.clear()
 
@@ -196,6 +203,8 @@ func update(dt: float) -> void:
 func lit_by(env: Environment, sun: DirectionalLight3D) -> void:
 	var a := env.ambient_light_color * env.ambient_light_energy + sun.light_color * sun.light_energy * 0.6
 	var air := Vector3(clampf(a.r * 0.72, 0.2, 0.86), clampf(a.g * 0.72, 0.2, 0.86), clampf(a.b * 0.72, 0.2, 0.86))
+	if air == air_light:
+		return
 	air_light = air
 	for s in SHEETS:
 		((layers[s] as MultiMesh).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("air", air)

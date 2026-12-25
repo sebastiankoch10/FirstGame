@@ -25,6 +25,7 @@ const HP_SLOPE := 0.5             # the exponent above the knee
 const ELITE_KNEE := 3.0           # elites once more on top, they stood twice as long there: 4.1 -> 3.5, 6.2 -> 4.3
 const DMG_KNEE := 1.8             # of damage: 1.95 -> 1.88, 2.2 -> 2.0, 2.5 -> 2.15, 2.85 -> 2.33
 const DMG_SLOPE := 0.5            # the part of the growth above the knee
+const EL_PCT: Array[String] = ["el0_pct", "el1_pct", "el2_pct", "el3_pct", "el4_pct", "el5_pct", "el6_pct"]   # her equipment: more damage of an element
 
 static func eased_life(value: float, knee: float) -> float:
 	return value if AbilityData.bare or value <= knee else knee * pow(value / knee, HP_SLOPE)
@@ -339,9 +340,10 @@ func ability_factor(el: int) -> float:
 	if el >= 0 and el <= 2:
 		f += T.stat("elem_pct")
 	if el >= 0:
-		f += gear.stat("el%d_pct" % el)
-	if T.stat("flow_pct") > 0.0 and hero.hp >= hero.max_hp * 0.8:
-		f += T.stat("flow_pct")
+		f += gear.stat(EL_PCT[el])
+	var flow := T.stat("flow_pct")
+	if flow > 0.0 and hero.hp >= hero.max_hp * 0.8:
+		f += flow
 	return f * (1.0 + T.stat("ability_more"))
 
 ## The element of auto hit k (weapon_element, rx_hit_element): the version of the stage that owns it (hits 1-3 the

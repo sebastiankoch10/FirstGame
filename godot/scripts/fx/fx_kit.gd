@@ -288,13 +288,11 @@ func take(kind_name: String) -> GPUParticles3D:
 
 ## How many effects of this kind ran in the last third of a second (this one included).
 func crowd(kind_name: String) -> int:
-	var keep: Array = []
-	for t in recent.get(kind_name, []):
-		if time - t < 0.33:
-			keep.append(t)
-	keep.append(time)
-	recent[kind_name] = keep
-	return keep.size()
+	var times: Array = recent.get_or_add(kind_name, [])
+	while not times.is_empty() and time - times[0] >= 0.33:     # the oldest stands first
+		times.pop_front()
+	times.append(time)
+	return times.size()
 
 func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, hold: float = 0.0) -> void:
 	energy *= _calmed(pos)

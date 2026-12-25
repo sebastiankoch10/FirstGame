@@ -12,7 +12,7 @@ extends Node3D
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
-## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits), perf (prints the
+## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits; with load_parts what each part of the picture costs: LoadParts), perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; boss_from=A: it stands off her at this angle, 90 above, boss_dist=N units away; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
@@ -73,6 +73,7 @@ var room_ui: TestRoomUi            # the test room: its list, its menu and the d
 var land := MapLand.new()          # the picture of the land for the world map and the minimap
 var bot: Bot
 var load_test: LoadTest = null  # load=N: the horde held at N enemies, 600 pictures measured (LoadTest)
+var load_parts: LoadParts = null   # load_parts: what each part of the picture costs in it (LoadParts)
 var steps := 0
 var speed := 1
 var _ctrl_was := false
@@ -350,6 +351,9 @@ func _ready() -> void:
 			var xy: PackedStringArray = pr.split(":")
 			var mp := U.m_to_u(float(xy[0]), float(xy[1]))
 			sim.markers.add(mp.x, mp.y, U.size, -100000)
+	if load_test != null and opt.has("load_parts"):
+		load_parts = LoadParts.new()
+		load_parts.setup(self, world, get_viewport(), String(opt["load_parts"]))
 	_hint()
 	audio.play("game_start", 0.7)
 	RenderingServer.frame_post_draw.connect(_after_draw)
@@ -625,6 +629,9 @@ func _physics_process(_dt: float) -> void:
 				_stage_changed()
 			if fx.tracing:
 				_trace(e)
+			elif e["t"] == "enemy_hit":
+				overlay.handle(e)   # only the damage numbers show it, and a full fight brings over a hundred in one step
+				continue
 			else:
 				fx.handle(e)
 			hud.handle(e)
@@ -641,7 +648,10 @@ func _process(dt: float) -> void:
 	world.atmos.frame(0.0 if sim.paused() or screens.paused else dt, rig)   # the air stands with the game
 	fx.frame(dt)
 	_music()
-	if load_test != null and load_test.frame(sim, dt):
+	if load_parts != null:
+		if load_parts.frame():
+			get_tree().quit()
+	elif load_test != null and load_test.frame(sim, dt):
 		get_tree().quit()
 	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling()   # the pages of the pause fill the screen
 	overlay.visible = not sim.story.telling()

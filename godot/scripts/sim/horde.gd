@@ -585,7 +585,11 @@ func in_radius(px: float, py: float, radius: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var lim := radius + max_r
 	for i in count:
-		if hp[i] > 0.0 and absf(x[i] - px) <= lim and absf(y[i] - 10.0 - py) <= lim and body_distance(i, px, py) <= radius:
+		if hp[i] <= 0.0:
+			continue
+		var dx := x[i] - px
+		var dy := y[i] - 10.0 - py
+		if absf(dx) <= lim and absf(dy) <= lim and maxf(0.0, sqrt(dx * dx + dy * dy) - body_r[i]) <= radius:   # body_distance
 			out.append(i)
 	return out
 

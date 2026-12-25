@@ -5,6 +5,7 @@ extends Control
 ## use (hud_cues) and the sign over a resting guardian.
 
 const NUMBER_LIFE := 0.7
+const NUMBERS_MAX := 70
 const NUMBER_JOIN := 0.35         # hits on one target within this time add up in its newest number
 # where a number goes when others just appeared beside it: neighbours must not read as one long number
 const NUMBER_APART := [Vector2(0, 0), Vector2(46, -22), Vector2(-46, -22), Vector2(0, -44), Vector2(70, 8), Vector2(-70, 8)]
@@ -21,7 +22,8 @@ const SIGN_H := 178.0             # the sign floats this many art pixels over th
 
 var sim: Sim
 var cam: Camera3D
-var numbers: Array = []           # {id, x, y, top, amount, t, age, kind}
+var numbers: Array = []           # {id, x, y, top, amount, t, age, kind}, the oldest first
+var _newest := {}                 # id of an enemy -> its newest number, while hits may still be added to it
 var time := 0.0
 var show_numbers := true
 
@@ -40,31 +42,43 @@ func handle(e: Dictionary) -> void:
 	if Settings.numbers() == 2:
 		return
 	# Zusammengefasst (the default): hits on one target add up for a moment; Alle: each hit its own number
-	for i in range(numbers.size() - 1 if Settings.numbers() == 1 else -1, -1, -1):
-		var m: Dictionary = numbers[i]
-		if m["id"] == id and m["age"] < NUMBER_JOIN:
-			m["amount"] += e["amount"]
-			m["t"] = minf(m["t"], 0.12)
-			m["x"] = e["x"]
-			m["y"] = e["y"]
-			m["kind"] = maxi(m["kind"], e["kind"])
-			return
-	if numbers.size() >= 70:
-		numbers.pop_front()
+	var x: float = e["x"]
+	var y: float = e["y"]
+	var known: Variant = _newest.get(id) if Settings.numbers() == 1 else null
+	if known != null and known["age"] < NUMBER_JOIN and not known["gone"]:
+		known["amount"] += e["amount"]
+		known["t"] = minf(known["t"], 0.12)
+		known["x"] = x
+		known["y"] = y
+		known["kind"] = maxi(known["kind"], e["kind"])
+		return
+	if numbers.size() >= NUMBERS_MAX:
+		numbers.pop_front()["gone"] = true
 	var beside := 0
-	for m in numbers:
-		if m["age"] < 0.45 and absf(m["x"] - e["x"]) < 40.0 and absf(m["y"] - e["y"]) < 40.0:
+	for k in range(numbers.size() - 1, -1, -1):          # the newest first: behind the first old one all are older
+		var m: Dictionary = numbers[k]
+		if m["age"] >= 0.45:
+			break
+		if absf(m["x"] - x) < 40.0 and absf(m["y"] - y) < 40.0:
 			beside += 1
-	numbers.append({"id": id, "x": e["x"], "y": e["y"], "top": e["top"], "amount": e["amount"], "t": 0.0, "age": 0.0, "kind": e["kind"],
-		"off": NUMBER_APART[beside % NUMBER_APART.size()]})
+	var fresh := {"id": id, "x": x, "y": y, "top": e["top"], "amount": e["amount"], "t": 0.0, "age": 0.0, "kind": e["kind"],
+		"off": NUMBER_APART[beside % NUMBER_APART.size()], "gone": false}
+	numbers.append(fresh)
+	if _newest.size() > 400:
+		_newest.clear()
+		for m in numbers:
+			_newest[m["id"]] = m
+	_newest[id] = fresh
 
 func _process(dt: float) -> void:
 	time += dt
 	var i := numbers.size() - 1
 	while i >= 0:
-		numbers[i]["t"] += dt
-		numbers[i]["age"] += dt
-		if numbers[i]["t"] >= NUMBER_LIFE:
+		var m: Dictionary = numbers[i]
+		m["t"] += dt
+		m["age"] += dt
+		if m["t"] >= NUMBER_LIFE:
+			m["gone"] = true
 			numbers.remove_at(i)
 		i -= 1
 	queue_redraw()

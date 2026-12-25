@@ -204,8 +204,10 @@ class Layer:
 		n += 1
 
 	func end() -> void:
-		node.multimesh.buffer = buf
-		node.multimesh.visible_instance_count = n
+		if n > 0:
+			node.multimesh.buffer = buf
+		if node.multimesh.visible_instance_count != n:
+			node.multimesh.visible_instance_count = n
 
 var sim: Sim
 var world: WorldView

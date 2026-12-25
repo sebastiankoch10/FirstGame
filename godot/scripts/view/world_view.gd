@@ -314,6 +314,7 @@ func rebuild_stage() -> void:
 	stage_root.queue_free()
 	ghosts.clear()
 	trail.clear()
+	_mote_h.clear()
 	_build_stage()
 
 func _flat_multimesh(shader: Shader, cap: int, priority: int, custom: bool, mat: ShaderMaterial = null) -> MultiMesh:
@@ -804,14 +805,39 @@ func _horde(dt: float, nb: int) -> int:
 	for b in batches:
 		b.begin()
 	var view := U.view_rect(sim.hero.x, sim.hero.y, -140.0)
+	# every list of the horde is fetched once, not for every figure anew
+	var xs := H.x
+	var ys := H.y
+	var h_flags := H.flags
+	var h_kind := H.kind
+	var action := H.action
+	var facing := H.facing
+	var h_ids := H.ids
+	var h_clock := H.clock
+	var cast_t := H.cast_t
+	var attack_time := H.attack_time
+	var hitstop := H.hitstop
+	var hitstop_x := H.hitstop_x
+	var hitstop_y := H.hitstop_y
+	var twitch := H.twitch
+	var last_dir := H.last_dir
+	var frozen := H.frozen
+	var rx_el := H.rx_el
+	var rx_until := H.rx_until
+	var burn_time := H.burn_time
+	var slow_time := H.slow_time
+	var shock_time := H.shock_time
+	var lifts := H.lift
+	var flashes := H.flash
+	var scales := H.scale
 	for i in H.count:
-		var ex := H.x[i]
-		var ey := H.y[i]
-		if not view.has_point(Vector2(ex, ey)) or H.flags[i] & (Horde.F_BOSS | Horde.F_MINION) != 0:
+		var ex := xs[i]
+		var ey := ys[i]
+		if not view.has_point(Vector2(ex, ey)) or h_flags[i] & (Horde.F_BOSS | Horde.F_MINION) != 0:
 			continue                               # a boss and its brood are drawn by BossView
-		var k := H.kind[i]
+		var k := h_kind[i]
 		var batch: FigureBatch = batches[k]
-		var act := H.action[i]
+		var act := action[i]
 		var row := 0
 		var fr := 0
 		match act:
@@ -821,7 +847,7 @@ func _horde(dt: float, nb: int) -> int:
 				row = 2
 			Horde.A_HURT:
 				row = 3
-		var cell: Array = tables[k][row][U.dir8(H.facing[i])]
+		var cell: Array = tables[k][row][U.dir8(facing[i])]
 		var cnt: int = cell[1]
 		if k == Horde.K_GUARDIAN:
 			var gp := _guardian_pose(H, i, act)
@@ -832,15 +858,15 @@ func _horde(dt: float, nb: int) -> int:
 		match act:
 			-1:
 				pass
-			Horde.A_ATTACK when k >= Horde.K_FAIRY and H.cast_t[i] >= 0.0:
-				fr = 1 if H.cast_t[i] >= float(Horde.FOREST[k]["warn"]) else 0
+			Horde.A_ATTACK when k >= Horde.K_FAIRY and cast_t[i] >= 0.0:
+				fr = 1 if cast_t[i] >= float(Horde.FOREST[k]["warn"]) else 0
 			Horde.A_WALK:
 				# every figure starts its walk at its own step, so a troop does not march like copies
-				fr = int((H.clock[i] + (H.ids[i] % 16) * 0.13) * WALK_RATE[k] * H.stride(i) * (0.45 if cnt == 2 else 1.0)) % cnt
+				fr = int((h_clock[i] + (h_ids[i] % 16) * 0.13) * WALK_RATE[k] * H.stride(i) * (0.45 if cnt == 2 else 1.0)) % cnt
 			Horde.A_ATTACK:
-				fr = FigureBatch.strike_frame(H.attack_time[i]) if cnt >= 8 else (1 if H.attack_time[i] >= 0.2 else 0)
+				fr = FigureBatch.strike_frame(attack_time[i]) if cnt >= 8 else (1 if attack_time[i] >= 0.2 else 0)
 			Horde.A_HEAVY:
-				var S = H.heavies.get(H.ids[i])
+				var S = H.heavies.get(h_ids[i])
 				if S == null:
 					fr = 0
 				elif cnt >= 8:         # the eight pictures of a painted blow: up, the cut, down again (foe_heavy_pose)
@@ -849,37 +875,37 @@ func _horde(dt: float, nb: int) -> int:
 				else:
 					fr = 0 if S["stage"] == 0 else 1
 			Horde.A_HURT:
-				fr = mini(cnt - 1, int(H.clock[i] * 20.0))
+				fr = mini(cnt - 1, int(h_clock[i] * 20.0))
 			_:
-				fr = int(H.clock[i] * (8.0 if cnt >= 8 else 3.0)) % cnt      # a painted idle loops its eight pictures
+				fr = int(h_clock[i] * (8.0 if cnt >= 8 else 3.0)) % cnt      # a painted idle loops its eight pictures
 		# the stop of a hit: the figure stands where it was struck and shakes; a twitch along the blow follows
-		if H.hitstop[i] > 0.0:
-			ex = H.hitstop_x[i] + (2.0 if int(time * 60.0 + H.ids[i]) % 2 == 0 else -2.0)
-			ey = H.hitstop_y[i]
-		elif H.twitch[i] > 0.0:
-			var tw := 3.0 * clampf(H.twitch[i] / 0.1, 0.0, 1.0)
-			ex += U.ldx(tw, H.last_dir[i])
-			ey += U.ldy(tw, H.last_dir[i])
+		if hitstop[i] > 0.0:
+			ex = hitstop_x[i] + (2.0 if int(time * 60.0 + h_ids[i]) % 2 == 0 else -2.0)
+			ey = hitstop_y[i]
+		elif twitch[i] > 0.0:
+			var tw := 3.0 * clampf(twitch[i] / 0.1, 0.0, 1.0)
+			ex += U.ldx(tw, last_dir[i])
+			ey += U.ldy(tw, last_dir[i])
 		var eh := map.floor_h(ex, ey)
-		var elite := H.flags[i] & Horde.F_ELITE != 0
+		var elite := h_flags[i] & Horde.F_ELITE != 0
 		# what an element left on it shows on the figure: ice, fire, frost that clings, the flicker of a shock
 		var tint := Color(1, 1, 1, 0)
-		if H.frozen[i] > 0.0:
+		if frozen[i] > 0.0:
 			tint = Color(0.62, 0.92, 1.4, 0)
-		elif H.rx_el[i] >= 0 and H.rx_until[i] > sim.time:
+		elif rx_el[i] >= 0 and rx_until[i] > sim.time:
 			# the state a hit of an ability left: the next element sets its reaction off (rx_status_el); it breathes softly
-			var c: Color = _rx_tint(H.rx_el[i])
-			tint = Color(1, 1, 1, 0).lerp(c, 0.75 + 0.25 * sin(time * 5.0 + H.ids[i]))
-		elif H.burn_time[i] > 0.0:
+			var c: Color = _rx_tint(rx_el[i])
+			tint = Color(1, 1, 1, 0).lerp(c, 0.75 + 0.25 * sin(time * 5.0 + h_ids[i]))
+		elif burn_time[i] > 0.0:
 			tint = Color(1.25, 0.9, 0.7, 0)
-		elif H.slow_time[i] > 0.0:
+		elif slow_time[i] > 0.0:
 			tint = Color(0.8, 0.96, 1.22, 0)
-		elif H.shock_time[i] > 0.0 and int(time * 30.0 + H.ids[i]) % 3 == 0:
+		elif shock_time[i] > 0.0 and int(time * 30.0 + h_ids[i]) % 3 == 0:
 			tint = Color(1.3, 1.22, 0.8, 0)
-		var lift := H.lift[i]
-		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], H.flash[i] * H.flash[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, H.scale[i], elite)
+		var lift := lifts[i]
+		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], flashes[i] * flashes[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, scales[i], elite)
 		if nb < cap:
-			var bs: float = BLOB_SIZE[k] * H.scale[i] * (1.0 - 0.4 * clampf(lift / 56.0, 0.0, 1.0))
+			var bs: float = BLOB_SIZE[k] * scales[i] * (1.0 - 0.4 * clampf(lift / 56.0, 0.0, 1.0))
 			mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(bs, 1, bs * 0.5)), U.to3(ex, ey, eh + 1.2)))
 			mm.set_instance_color(nb, Color(1, 1, 1, 1))
 			nb += 1
@@ -980,18 +1006,17 @@ func _shots() -> void:
 ## cloud white like experience; white, not the gold of XP_COL, which light and earth would be mistaken for); a large
 ## one fully in its element.
 const MOTE_WHITE := Color(1.45, 1.4, 1.3, 1.0)
-var _mote_cols: Array = []
-func _mote_col(el: int, big: bool, id: int) -> Color:
-	if _mote_cols.is_empty():
-		for e in ElementBank.COUNT:
-			# the saturated tone of its element, kept low enough that the glow does not wash it to white
-			var c: Color = AbilityData.ramp(e)[2]
-			var hs := Color.from_hsv(c.h, minf(1.0, c.s * 1.6), c.v)
-			_mote_cols.append(Color(hs.r * 0.8, hs.g * 0.8, hs.b * 0.8, 1.0))
-	if not big and id % 4 == 0:
-		return MOTE_WHITE
-	var c: Color = _mote_cols[clampi(el, 0, ElementBank.COUNT - 1)]
-	return Color(c.r * 1.25, c.g * 1.25, c.b * 1.25, c.a) if big else c
+var _mote_cols: Array[Color] = []
+var _mote_big: Array[Color] = []
+var _mote_h := {}                  # id of a particle -> where it lay and the height of the ground there
+func _mote_colours() -> void:
+	for e in ElementBank.COUNT:
+		# the saturated tone of its element, kept low enough that the glow does not wash it to white
+		var c: Color = AbilityData.ramp(e)[2]
+		var hs := Color.from_hsv(c.h, minf(1.0, c.s * 1.6), c.v)
+		var m := Color(hs.r * 0.8, hs.g * 0.8, hs.b * 0.8, 1.0)
+		_mote_cols.append(m)
+		_mote_big.append(Color(m.r * 1.25, m.g * 1.25, m.b * 1.25, m.a))
 
 func _motes() -> void:
 	var P := sim.progress
@@ -999,20 +1024,46 @@ func _motes() -> void:
 	var view := U.view_rect(sim.hero.x, sim.hero.y, -60.0)
 	var n := 0
 	var cap := mm.instance_count
+	if _mote_h.size() > P.n * 2 + 400:
+		_mote_h.clear()
+	# hundreds lie there in a full fight: the lists are fetched once and the short sums stand here instead of in calls
+	var px := P.px
+	var py := P.py
+	var pid := P.pid
+	var pb := P.pb
+	var pv := P.pv
+	var pe := P.pe
+	var bt := P.bt
+	var low := view.position
+	var high := view.end
+	var beat3 := time * 3.0
+	var last_el := ElementBank.COUNT - 1
+	if _mote_cols.is_empty():
+		_mote_colours()
 	for i in P.n:
 		if n >= cap:
 			break
-		var q := P.at(i)
-		var x := q.x
-		var y := q.y
-		if not view.has_point(q):
+		var x := px[i]
+		var y := py[i]
+		var flies := bt[i] < 0.0
+		if flies:
+			var q := P.at(i)
+			x = q.x
+			y = q.y
+		if x < low.x or y < low.y or x >= high.x or y >= high.y:
 			continue
-		var bob := sin(time * 3.0 + P.pid[i] * 1.7) * 2.0
-		var big := P.pb[i] == 1
-		var s := 0.34 if big else 0.2 + 0.03 * minf(4.0, P.pv[i] - 1.0)
-		var lift := 9.0 + bob + (18.0 * sin(clampf(1.0 + P.bt[i] / maxf(0.01, P.bd[i]), 0.0, 1.0) * PI) if P.bt[i] < 0.0 else 0.0)
-		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(s, s, s)), U.to3(x, y, 0.0) + Vector3(0, ground_m(x, y) + lift / U.UNITS_PER_M, 0)))
-		mm.set_instance_color(n, _mote_col(P.pe[i], big, P.pid[i]))
+		var id := pid[i]
+		# most lie still: the height of the ground is asked again only for one that has moved
+		var known: Vector3 = _mote_h.get(id, Vector3.INF)
+		if known.x != x or known.y != y:
+			known = Vector3(x, y, ground_m(x, y))
+			_mote_h[id] = known
+		var big := pb[i] == 1
+		var s := 0.34 if big else 0.2 + 0.03 * minf(4.0, pv[i] - 1.0)
+		var lift := 9.0 + sin(beat3 + id * 1.7) * 2.0 + (18.0 * sin(clampf(1.0 + bt[i] / maxf(0.01, P.bd[i]), 0.0, 1.0) * PI) if flies else 0.0)
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(s, s, s)),
+			Vector3((x - U.WORLD_HALF) / U.UNITS_PER_M, known.z + lift / U.UNITS_PER_M, (y - U.WORLD_HALF) / U.UNITS_PER_M)))
+		mm.set_instance_color(n, _mote_big[mini(pe[i], last_el)] if big else (MOTE_WHITE if id % 4 == 0 else _mote_cols[mini(pe[i], last_el)]))
 		n += 1
 	# what the fallen left: a red potion, an orange bomb, a pale blue magnet, a golden chest, an element orb in the light
 	# of its element (larger); each a light that breathes

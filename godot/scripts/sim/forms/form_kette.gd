@@ -652,35 +652,49 @@ func _lightning(sim, v: Dictionary) -> bool:
 						forks.append(Vector3(points.size() - 1, H.x[s], H.y[s]))
 		ax = bx
 		ay = by
-		# the next one: the nearest enemy in the picture that was not struck yet, within one jump
-		var next := -1
-		var best := hop * 2.0 + 0.001
-		var second := -1
-		var best2 := best
-		for i in H.count:
-			if H.hp[i] <= 0.0 or absf(H.x[i] - ax) > hop or absf(H.y[i] - HAND_H - ay) > hop:
-				continue
-			var dist := U.pdist(ax, ay, H.x[i], H.y[i] - HAND_H)
-			if dist > hop or visited.has(H.ids[i]) or not H.visible(i):
-				continue
-			if ladder and status_on(sim, i):
-				dist *= 0.5
-			if dist < best:
-				best2 = best
-				second = next
-				best = dist
-				next = i
-			elif dist < best2:
-				best2 = dist
-				second = i
+		var next := _next_two(sim, H, ax, ay, hop, ladder, visited)
+		var second := next.y
 		if fork and second >= 0 and H.hp[second] > 0.0:
 			dmg(sim, second, damage * k * 0.5, U.pdir(ax, ay, H.x[second], H.y[second] - HAND_H))
 			if forks.size() < FORKS:
 				forks.append(Vector3(points.size() - 1, H.x[second], H.y[second]))
-		target = next
+		target = next.x
 	sim.emit(tag("ab_chain", {"x": hero.x, "y": hero.y, "points": points, "forks": forks, "big": v["big"], "splash": splash}))
 	_after(sim, last.x, last.y, first, damage)
 	return true
+
+## The next of the chain: the nearest enemy in the picture that was not struck yet, within one jump, and the second
+## nearest (x, y; -1 without one). A long chain asks this dozens of times in one step: the lists are fetched once here.
+static func _next_two(sim, H: Horde, ax: float, ay: float, hop: float, ladder: bool, visited: Array) -> Vector2i:
+	var hp := H.hp
+	var xs := H.x
+	var ys := H.y
+	var ids := H.ids
+	var next := -1
+	var best := hop * 2.0 + 0.001
+	var second := -1
+	var best2 := best
+	for i in H.count:
+		if hp[i] <= 0.0:
+			continue
+		var dx := xs[i] - ax
+		var dy := ys[i] - HAND_H - ay
+		if absf(dx) > hop or absf(dy) > hop:
+			continue
+		var dist := sqrt(dx * dx + dy * dy)
+		if dist > hop or visited.has(ids[i]) or not H.visible(i):
+			continue
+		if ladder and status_on(sim, i):
+			dist *= 0.5
+		if dist < best:
+			best2 = best
+			second = next
+			best = dist
+			next = i
+		elif dist < best2:
+			best2 = dist
+			second = i
+	return Vector2i(next, second)
 
 # ---------------------------------------------------------------- choice ranks of the Kettenblitz (spell_variants)
 

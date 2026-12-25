@@ -37,6 +37,7 @@ var area_k := 1.0                 # what her equipment (later the talents) gives
 var cdr_k := 1.0                  # one more of the form
 var dur_k := 1.0
 var extra := 0
+var _more_key := "pj_"            # the value of her equipment that gives it
 ## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
 static var rules_test := false
 static var bench_scale := 1.0      # measuring only (godot/tests/bench.gd): all damage of abilities times this
@@ -49,6 +50,7 @@ const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are run
 func setup(ability_id: int) -> void:
 	id = ability_id
 	key = AbilityData.form_key(id)
+	_more_key = "pj_" + String(AbilityData.entry(id).get("form_key", ""))
 	el = AbilityData.element_of(id)
 	active = AbilityData.is_active(id)
 
@@ -69,7 +71,7 @@ func tune(sim) -> void:
 	area_k = sim.hero.spell_area
 	cdr_k = sim.hero.spell_cdr
 	dur_k = 1.0 + sim.gear.stat("dur_pct") + sim.talents.stat("dur_pct")
-	extra = sim.gear.form_extra(AbilityData.entry(id).get("form_key", ""))
+	extra = int(roundf(sim.gear.stat(_more_key)))          # Gear.form_extra
 
 ## The second change of rank 6 of an ability with rows of its own is picked: it replaces the big step.
 func own_b6() -> bool:

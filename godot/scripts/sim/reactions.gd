@@ -109,8 +109,8 @@ func hit(sim, i: int, f: Form, amount: float) -> void:
 func _mark(sim, H: Horde, i: int, el: int, amount: float) -> void:
 	var now: float = sim.time
 	var se := H.rx_el[i]
-	if se >= 0 and se != el and H.rx_until[i] >= now and not pair(el, se).is_empty() and pending.size() < int(time_of("spell_queue")) \
-			and H.rx_spell_t[i] <= now:
+	if se >= 0 and se != el and H.rx_until[i] >= now and H.rx_spell_t[i] <= now and not pair(el, se).is_empty() \
+			and pending.size() < int(time_of("spell_queue")):
 		H.rx_spell_t[i] = now + time_of("spell_gap")
 		spend(sim, i)
 		ignite(sim, el, se, i, amount)
@@ -180,12 +180,12 @@ func partner(f: Form) -> Form:
 func _fused_hit(sim, H: Horde, i: int, sid: int, amount: float) -> void:
 	for f in sim.abilities.active:
 		if f.fused > 0 and (f.id == sid or f.fused == sid):
+			if H.rx_fuse_t[i] > sim.time:             # most hits: its pause runs
+				return
 			var p := partner(f)
-			if p == null:
+			if p == null or pair(f.el, p.el).is_empty():
 				return
 			var k := key(f.el, p.el)
-			if pair(f.el, p.el).is_empty() or H.rx_fuse_t[i] > sim.time:
-				return
 			H.rx_fuse_t[i] = sim.time + fus_gap(sim, k)
 			ignite(sim, f.el, p.el, i, amount * 0.5, true)
 			return

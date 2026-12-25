@@ -183,6 +183,7 @@ func _init() -> void:
 		suite("settings")
 		suite("pause")
 		suite("meter")
+		suite("hud")
 		suite("buff")
 		suite("resume")
 		suite("testmode")

@@ -7,7 +7,9 @@
     python tests/tools/godot/run.py record NAME [--steps N] [options] a film (mp4), every step one picture
     python tests/tools/godot/run.py frames NAME [--steps N] [--every K] [options]  small pictures of every K-th step
     python tests/tools/godot/run.py perf [--enemies 150[,300]] [options]   the load test: PASS when 60 pictures per second hold
-                                                        (scenarios mage, samurai, mage without own effects; LoadTest)
+                                                        (scenarios mage, samurai, mage_nofx: without own effects; LoadTest;
+                                                        --only NAME,NAME: just these)
+    python tests/tools/godot/run.py perf --parts [--only PART,PART]        what each part of the picture costs in it (LoadParts)
     python tests/tools/godot/run.py previews [WORLD ...] the pictures of the worlds in the level choice of the title
                                                         (godot/assets/ui/lv_<world>.png, then run import)
 
@@ -198,12 +200,36 @@ PERF_BASE = ["test", "scene", "campaign=1", "time=900", "preset=15", "gear=2", "
 PERF_SCENARIOS = [("mage", ["class=mage"]), ("samurai", []), ("mage_nofx", ["class=mage", "nofx"])]
 
 
+def cmd_perf_parts(rest, n, only):
+    """What each part of the picture costs in the load test (LoadParts): the medians with the full picture and without
+    the part, taken in turns in the same run. Nothing is judged."""
+    import json
+    code, out = window_run(["--"] + PERF_BASE + ["class=mage"] + rest + [f"load={n}", f"load_parts={only or 1}"], timeout=600)
+    rows = [json.loads(l[len("PERF_PART "):]) for l in out.splitlines() if l.startswith("PERF_PART ")]
+    if not rows:
+        print(f"BLOCKED  perf parts: no result (exit {code})")
+        return 1
+    print(f"{'without':14} {'picture ms':>20} {'renderer CPU ms':>20} {'graphics card ms':>20} {'draw calls':>16}")
+    for r in rows:
+        f, o = r["full"], r["out"]
+        print(f"{r['part']:14}" + "".join(f" {f[k]:7.2f} -> {o[k]:5.2f} {f[k] - o[k]:+5.2f}" for k in range(3)) + f" {f[3]:7.0f} -> {o[3]:.0f}")
+    return 0
+
+
 def cmd_perf(argv):
     import json
-    vals, rest = split(argv, {"enemies": "150"})
+    parts = "--parts" in argv
+    vals, rest = split([a for a in argv if a != "--parts"], {"enemies": "150", "only": ""})
+    if parts:
+        return cmd_perf_parts(rest, int(vals["enemies"].split(",")[0]), vals["only"])
+    only = [x for x in vals["only"].split(",") if x]
+    unknown = [x for x in only if x not in [s[0] for s in PERF_SCENARIOS]]
+    if unknown:
+        print(f"BLOCKED  perf: unknown {', '.join(unknown)}; there are {', '.join(s[0] for s in PERF_SCENARIOS)}")
+        return 1
     failed = 0
     for n in [int(x) for x in vals["enemies"].split(",") if x.strip()]:
-        for name, extra in PERF_SCENARIOS:
+        for name, extra in [s for s in PERF_SCENARIOS if not only or s[0] in only]:
             code, out = window_run(["--"] + PERF_BASE + extra + rest + [f"load={n}"], timeout=600)
             line = next((l for l in out.splitlines() if l.startswith("PERF_RESULT ")), "")
             if not line:

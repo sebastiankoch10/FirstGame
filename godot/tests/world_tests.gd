@@ -12,6 +12,7 @@ func run_all(runner) -> void:
 	test_campaign()
 	test_level_values()
 	test_worlds()
+	test_surfaces()
 	test_water()
 	test_walk()
 	test_bot_ways()
@@ -86,6 +87,29 @@ func test_worlds() -> void:
 func _wet(s: Sim, mx: float, my: float) -> bool:
 	var p := U.m_to_u(mx, my)
 	return not s.map.is_dry(p.x, p.y)
+
+## Every surface of a piece is drawn by a call of its own in every pass, so a piece names each of its materials once
+## (_one_surface_each in tests/tools/godot/import_assets.py). The worlds imported since then; the golden city follows
+## with its next import, the glass desert keeps its pieces of glass apart.
+const SORTED_WORLDS := ["wald", "tempel", "schrein", "nebelgrat"]
+
+func test_surfaces() -> void:
+	for w in SORTED_WORLDS:
+		var dir := "res://assets/world/%s/parts/" % w
+		var many: Array = []
+		var pieces := 0
+		for f in DirAccess.get_files_at(dir):
+			if not f.ends_with(".obj"):
+				continue
+			pieces += 1
+			var seen := {}
+			for part in FileAccess.get_file_as_string(dir + f).split("\nusemtl ").slice(1):
+				var mat := part.get_slice("\n", 0).strip_edges()
+				if seen.has(mat):
+					many.append(f)
+					break
+				seen[mat] = true
+		T.check("world %s: every piece of its kit has one surface per material" % w, pieces > 0 and many.is_empty(), "%d of %d: %s" % [many.size(), pieces, many])
 
 func test_water() -> void:
 	var sh: Sim = T.quiet(1, 2)
