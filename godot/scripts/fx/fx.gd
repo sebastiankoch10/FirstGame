@@ -18,7 +18,6 @@ const STEEL := Color(1.0, 0.9, 0.72)
 const WATER_LIGHT := Color(0.55, 0.8, 0.95)
 const SWAMP_LIGHT := Color(0.58, 0.89, 0.24)   # make_color_rgb(149, 227, 60): the light of the behemoth
 const TWINS_LIGHT := Color(0.73, 0.53, 1.0)    # make_color_rgb(187, 135, 255): the light of the witches' release
-const ICE_LIGHT := Color(0.6, 0.85, 1.0)
 const COURT_LIGHT := {"silk": Color(1.0, 0.88, 0.95), "glass": Color(1.0, 0.9, 0.72), "grave": Color(0.78, 0.74, 1.0), "ash": Color(1.0, 0.62, 0.34),
 	"masks": Color(1.0, 0.8, 0.62)}   # the light of a court boss's blocks (court_impact: light_pulse)
 ## The light of a miniboss: the colour of its runes (hz_look_activate: the light of its lightning and of its throw).
@@ -54,6 +53,7 @@ static func own(t: String) -> bool:
 func mine() -> bool:
 	return enabled and not probe.contains("others")
 var abilities := FxAbilities.new() # the picture of the abilities: form x element
+var boss := BossCraft.new()        # the attacks of the bosses that are rebuilt after Path of Exile 2
 
 func setup(s: Sim, w: WorldView, r: CameraRig, a: Sfx) -> void:
 	world = w
@@ -62,6 +62,8 @@ func setup(s: Sim, w: WorldView, r: CameraRig, a: Sfx) -> void:
 	build(s, r.cam)
 	_build_emitters()
 	abilities.setup(self)
+	add_child(boss)
+	boss.setup(self)
 
 func _build_emitters() -> void:
 	var YV := GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
@@ -314,8 +316,14 @@ func handle(e: Dictionary) -> void:
 				glow(_fig(e["x"], e["y"], 10.0), SWAMP_LIGHT, 3.0, 0.2, 0.7, 0.18)
 		"boss_strike":
 			_hydra_strike(e)
+		"boss_ice_break":
+			boss.shatter(e)
 		"hz_on":
-			if String(e["kind"]).begins_with("ons_"):
+			if int(e.get("owner", 0)) != 0 and boss.strike(e):
+				return
+			if e["kind"] == "enrage":
+				boss.doom(String(sim.bosses.by_hid(int(e["owner"])).get("key", "")))
+			elif String(e["kind"]).begins_with("ons_"):
 				_onslaught(e)
 			elif int(e.get("owner", 0)) != 0:
 				_boss_strike(e)
@@ -721,7 +729,7 @@ func _boss(e: Dictionary) -> void:
 		"boss_enrage":
 			audio.play("dragon_roar" if dragon else ("swamp_roar" if swamp else "boss_phase"), 1.0)
 			rig.add_trauma(0.4)
-			if enabled:
+			if enabled and not twins:
 				_annihilation(hot)
 		"boss_shots":
 			var fam := int(e["fam"])
@@ -888,25 +896,6 @@ func _boss_strike(e: Dictionary) -> void:
 			flash(_fig(e["x"], e["y"] + Hazards.FEET, 10.0), SWAMP_LIGHT, 2.0, 4.0, 0.2)
 	elif k == "swamp_wave":
 		rig.add_trauma(0.2)
-	elif k in ["twins_meteor", "twins_ice_rain", "twins_blast"]:
-		# a meteor or a shard strikes: light of its element on the ground
-		if crowd("b_impact") <= 3:
-			rig.add_trauma(0.12 if k != "twins_blast" else 0.3)
-			if enabled:
-				var p := _fig(e["x"], e["y"] + Hazards.FEET, 10.0)
-				flash(p, ICE_LIGHT if k == "twins_ice_rain" else FIRE, 3.0, 5.0, 0.25)
-				burst("spark", p, 0.6)
-				if k == "twins_ice_rain":
-					matter.puff(p, 2.4, 0.9, Color(0.80, 0.90, 0.98, 0.42))
-				else:
-					_blow(e, 3.0 if k == "twins_meteor" else 5.0, FIRE, SOOT)
-	elif k in ["twins_fire_nova", "twins_ice_nova", "twins_dual_nova"]:
-		rig.add_trauma(0.35 if k == "twins_dual_nova" else 0.2)
-		if enabled:
-			flash(_fig(e["x"], e["y"] + Hazards.FEET, 30.0), ICE_LIGHT if k == "twins_ice_nova" else (TWINS_LIGHT if k == "twins_dual_nova" else FIRE), 4.0, 12.0, 0.35)
-	elif k in ["twins_strafe_fire", "twins_strafe_ice"]:
-		audio.play("e_fire_cast" if k == "twins_strafe_fire" else "e_ice_cast", 0.5)
-		rig.add_trauma(0.1)
 	elif k == "mini_lightning":
 		# the bolt strikes from the sky over exactly its circle (hz_look_activate: lightning and its light)
 		audio.play("e_bolt_big", 0.8)
@@ -1097,7 +1086,9 @@ func frame(dt: float) -> void:
 	abilities.frame(dt)
 	matter.lit_by(world.env, world.moon)
 	craft.lit_by(matter.air_light)
+	boss.lit_by(world.env, world.moon)
 	update(dt)
+	boss.frame(dt)
 	if probe != "":
 		_probe(self)
 

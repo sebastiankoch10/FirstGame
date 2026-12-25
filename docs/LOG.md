@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Bosse nach Path of Exile 2 und Final Fantasy XIV: Muster Zwillingshexen
+Nutzer: Bosse wie die Zauber mit ihrem Gegenstück vergleichen und umbauen; Plan per Klick freigegeben ([[Boss-Design]] E6, E6a). Neuer Ablauf mit normalen Hieben, Eiswänden, getragenem Feuer und Eiskäfig; jeder Angriff mit Ausholen, Einschlag und Spur; Zusatzangriffe aus Feuer und Eis; Raum im großen Angriff dunkler. Schaden und Leben gleich.
+Tests: Godot-Logik in 37 Reihen PASS, 0 FAIL (voller Lauf davor 2270 PASS); `vault_check.py` PASS; Lasttest im Bosskampf (neu: `run.py perf --boss twins`) PASS, 149,7 Bilder je Sekunde, 98,8 % rechtzeitig; Bot je sechs Kämpfe: Dauer 142 und 143 s, verlorene Leben 11,7 und 10,1. `qa`: zwei Fehler (Eiskristalle nach Kampfende, doppelte Kristalle in langen Kämpfen), behoben; `visual-qa`: Spur und Warnung zu ähnlich, Kristalle in Reihen, Heldin verdeckt, behoben.
+Dateien: neu `boss_craft.gd`, `boss_ground.gdshader`, `boss_ground.png` (`tests/tools/vfx/boss_ground.py`); geändert `boss_twins.gd`, `boss_def.gd`, `boss_onslaught.gd`, `fx.gd`, `boss_view.gd`, `load_test.gd`, `bench.gd`, `twins_tests.gd`, `run.py`.
+
 ### 25.12.2026 · Claude · Lasttest im Wald: Flächen je Material, HUD zeichnet nur Änderungen
 Gemessen statt vermutet (`run.py perf --parts`): Bausatzteile mit einer Oberfläche je Materialwechsel (1 825, jetzt 138) und das HUD, das jedes Bild ganz neu zeichnete (5,8 ms). Beides behoben, dazu fertige Textzeilen und weniger Rechenarbeit bei Treffern, Horde, Rauch und schwebenden Teilchen; Aussehen, Regeln und Zahlen unverändert.
 Tests: Lasttest PASS: Arkanistin in zwei Läufen 99,5 und 87,4 Bilder je Sekunde (98,3 und 95,8 % der Bilder in höchstens 1/60 s, nötig 95 %), Samurai 117,9 (99,0 %), Arkanistin ohne eigene Effekte 136,2 (99,3 %), vorher Arkanistin 46,2; Godot-Logik 2255 PASS, 0 FAIL (neu: `hud_tests.gd`, eine Oberfläche je Material); `vault_check.py` PASS; `qa` zweimal (HUD, dann Spiellogik); Bildvergleich ohne sichtbaren Unterschied; `visual-qa` NOT RUN.
@@ -136,11 +141,3 @@ Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/run_tests.gd`, `docs/Design/
 
 ### 25.12.2026 · Claude · GameMaker entfernen, Teil 2, 4 und 5a: alles gelöscht, Notizen auf Godot
 Projekt, `QA/`, `Assets/`, alte Tests und Werkzeuge (33.360 Dateien, Teil 2) und 9.460 Dateien alter Quellgrafik (1,37 GB, Teil 4) gelöscht; Doku-Prüfung `tests/tools/vault_check.py` neu für Godot. 25 Systemnotizen und 108 Backlog-Punkte entfernt, die nur GameMaker betrafen; Welt 3D, Karten & Etagen, Tests & QA, Audio, Assets & Pipeline, Technische Architektur, Qualitätsstandard, Index auf Godot umgeschrieben. Dazu die freigegebenen Reste außerhalb von Git gelöscht (alte Builds, Testbuilds, Spielstände), ohne `QA/.venv` (noch in Gebrauch). Prüfungen: `run.py import` PASS, Godot-Tests 2035 PASS, 0 FAIL, `vault_check.py` PASS.
-
-### 25.12.2026 · Claude · GameMaker entfernen, Teil 3 (Godot): Review-Center entfernt
-Titel, Pause und Startoptionen ohne Review-Center (Nutzer 24.12., per Klick). Godot-Tests 2035 PASS. Dateien: `godot/scripts/main.gd`, `title.gd`, `ui/pause_menu.gd`, `ui/screens.gd`, `ui/title_menu.gd`; gelöscht `core/review.gd`, `ui/review_center.gd`, `data/review_registry.json`, `tests/review_tests.gd`.
-
-### 25.12.2026 · Claude · Horde: halbes Tempo und Trupps
-Nutzer (24.12.): Fußvolk zu schnell („vielleicht echt wirklich nur halb so schnell“), und man findet keine Lücken. In Godot läuft das Fußvolk halb so schnell (Eliten, Wächter, Bosse wie bisher); der Zustrom kommt als Trupps von einer wandernden Front, Trupps halten Gassen, Ring, Wand und Schwarm bestehen aus Trupps. Menge je Sekunde, Leben, Schaden unverändert. Gemessen, Folgen und Fassung B: [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“; offen: [[Bugs & Ideen]].
-Tests: Godot-Logik 2055 PASS, 0 FAIL (zwölf neue Prüfungen `test_troops`; im Arbeitsordner lagen offene Änderungen anderer Chats); `qa.py --suites docs,static` PASS; `visual-qa` einmal: Trupps, offene Seite, Lauftakt PASS, Stapeln im Gedränge FAIL (danach nachgebessert, nur selbst nachgesehen); Lasttest NOT RUN.
-Dateien: `godot/scripts/sim/horde.gd`, `population.gd`, `godot/scripts/view/world_view.gd`, `godot/tests/run_tests.gd`, `docs/Design/Kampf & Begegnungen.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Begriffe.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`.

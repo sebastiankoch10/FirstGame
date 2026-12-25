@@ -10,7 +10,7 @@ Prüfungen des Spiels, der Werkzeuge und der Doku. Ergebnisse immer als PASS / F
 ## Spiel
 - `python tests/tools/godot/run.py test`: Spiellogik ohne Fenster (`godot/tests/run_tests.gd` und je System eine Datei `*_tests.gd`), eine Zeile PASS oder FAIL je Prüfung. `only=<name>` startet nur eine Datei (etwa `only=behemoth`), `long` den ganzen Lauf dazu.
 - `run.py import`: neue Dateien unter `godot/assets/` übernehmen. `run.py shot`, `record`, `frames`: Bilder und Filme nach `%LOCALAPPDATA%\FirstGame-Tests\godot`, nie in den Projektordner.
-- `run.py perf`: Lasttest mit 150 Gegnern (PASS ab 60 Bildern je Sekunde und 95 % der Bilder in höchstens 1/60 s); nur auf freiem Rechner aussagekräftig, die Bremse des Temperatur-Wächters verfälscht ihn auch. `--only mage` nimmt einen der drei Läufe (gut für kurze Messungen auf einem warmen Rechner), `--parts` nennt, was jeder Teil des Bilds kostet.
+- `run.py perf`: Lasttest mit 150 Gegnern (PASS ab 60 Bildern je Sekunde und 95 % der Bilder in höchstens 1/60 s); nur auf freiem Rechner aussagekräftig, die Bremse des Temperatur-Wächters verfälscht ihn auch. `--only mage` nimmt einen der drei Läufe (gut für kurze Messungen auf einem warmen Rechner), `--parts` nennt, was jeder Teil des Bilds kostet, `--boss twins` misst stattdessen einen Bosskampf (40 s, der Bot spielt).
 - `tests/tools/godot/rules.py`: misst die fünf Regeln der Effekte. `compare.py`: legt dieselben Schritte mehrerer Aufnahmen nebeneinander. `balance.py`: Bot-Messungen, nur auf Auftrag. `record_abilities.py`: Aufnahmen aller Fähigkeiten.
 
 ## Doku und erzeugte Daten

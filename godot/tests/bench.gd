@@ -16,6 +16,8 @@ extends SceneTree
 ## mode=run    The bot plays a whole run; a line every five minutes says how much of the horde still reaches her, what
 ##             her weapon and her abilities dealt, what healed her and how long the elites stood. Options: level=0
 ##             seed=2 min=30 talents=1 weapon (abilities off).
+## mode=boss   The bot fights one boss: jobs=key:stage:level:build,... ; hurt: the attacks land and are counted (hits, life
+##             taken, deaths, by source), so two versions of a fight can be compared.
 ## Every result is one line "BENCH {json}" or "RUN {json}".
 
 # rank -> [minute of the run, her level]: where the bot's runs of the Godot version have these ranks (rank 1 in the
@@ -298,7 +300,7 @@ func _snapshot(s: Sim) -> Dictionary:
 func boss_fight(key: String, stage: int, level: int, build: int, opt: Dictionary) -> void:
 	var s := Sim.new(level, maxi(1, build) * 7 + 1)
 	s.test_no_death = true
-	s.test_invulnerable = true
+	s.test_invulnerable = not opt.has("hurt")         # hurt: the attacks land and are counted (how hard the fight is)
 	s.elements.interim = false
 	s.bosses.difficulty = float(opt.get("hard", "1"))
 	var b := s.bosses.start_test(s, key, stage)
@@ -323,11 +325,18 @@ func boss_fight(key: String, stage: int, level: int, build: int, opt: Dictionary
 	var t0 := s.time
 	var seen := s.time
 	var left := 1.0
+	var hits := 0
+	var taken := 0.0                      # in lives of hers
+	var by_src := {}
 	var steps := 0
 	while s.time < t0 + 600.0 and steps < 60 * 900:
 		steps += 1
 		s.step(bot.input(s))
-		s.take_events()
+		for e in s.take_events():
+			if e["t"] == "hero_hit":
+				hits += 1
+				taken += float(e["share"])
+				by_src[s.last_hurt] = snappedf(float(by_src.get(s.last_hurt, 0.0)) + float(e["share"]), 0.001)
 		i = H.index_of(b["hid"])
 		if b["dying"] or i < 0:
 			left = 0.0
@@ -343,7 +352,8 @@ func boss_fight(key: String, stage: int, level: int, build: int, opt: Dictionary
 	for f in s.abilities.active + s.abilities.passive:
 		ab.append("%d:%d" % [f.id, f.rank])
 	print("BOSS " + JSON.stringify({"key": key, "stage": stage, "level": level, "build": build, "seconds": s.time - t0, "left": left,
-		"life": life, "weapon": float(by.get("0", 0)) / maxf(1.0, total), "dps": total / maxf(1.0, s.time - t0), "abilities": ab, "by": by}))
+		"life": life, "weapon": float(by.get("0", 0)) / maxf(1.0, total), "dps": total / maxf(1.0, s.time - t0), "abilities": ab, "by": by,
+		"hits": hits, "taken": taken, "deaths": s.test_deaths, "by_src": by_src}))
 
 # ---------------------------------------------------------------- a whole run of the bot
 

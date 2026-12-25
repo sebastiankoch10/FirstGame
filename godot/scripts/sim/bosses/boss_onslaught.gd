@@ -4,6 +4,7 @@ extends RefCounted
 ## bomb of the pickups, areas in changing patterns (never only a board) and creatures at the edge of the field that
 ## visibly gather their power and then shoot across it, each along the lane it stands on. All of it is made of the
 ## shared blocks (Hazards), on the clock of the boss, so it ends with it. Godot only: not with the template numbers.
+## Each boss brings it in its own elements (BossDef.mats, user 25.12.2026): the same tasks and numbers, another matter.
 
 const FIRST := 5.0                        # seconds into the fight
 const EVERY := [11.0, 9.5, 8.0, 7.0]      # by phase
@@ -29,6 +30,7 @@ static func step(sim, b: Dictionary) -> void:
 	b["ons_n"] = int(b["ons_n"]) + 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(b["hid"]) * 7919 + int(b["ons_n"]) * 131
+	var first: int = sim.hazards.list.size()
 	match what:
 		"salvo":
 			_salvo(sim, b, rng, 4 + phase)
@@ -38,6 +40,10 @@ static func step(sim, b: Dictionary) -> void:
 			var name: String = PATTERNS[int(b["ons_p"]) % PATTERNS.size()]
 			b["ons_p"] = int(b["ons_p"]) + 1
 			_pattern(sim, b, rng, name)
+	var mats: Array[String] = (b["def"] as BossDef).mats
+	if not mats.is_empty():
+		for i in range(first, sim.hazards.list.size()):
+			sim.hazards.list[i]["mat"] = mats[(i - first + int(b["ons_n"])) % mats.size()]
 	sim.emit({"t": "boss_onslaught", "hid": b["hid"], "what": what, "x": b["x"], "y": b["y"]})
 
 static func _blast(sim, b: Dictionary, p: Vector2, r: float, warn: float, kind: String = "ons_blast") -> void:
