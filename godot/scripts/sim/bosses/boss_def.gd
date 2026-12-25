@@ -16,6 +16,7 @@ var death := 1.5                  # how long it dies
 var main := true                  # a main boss (minute 10, 20, 30); else a miniboss
 var enrage_name := "Vernichtung"  # the name bar of its Vernichtungsangriff
 var abilities: Array = []         # [key, name] in the order of its abilities 1..9
+var mats: Array[String] = []      # what its onslaught is made of, in turn ("fire", "ice", ...; BossCraft); none: fire as before
 var intro := 1.2                  # how long it enters before its first step (the witches and the behemoth 1.7)
 var settle := 0.65                # pause after the entry and after a change of phase (boss_encounter_timing)
 var transition := 1.1             # length of a change of phase

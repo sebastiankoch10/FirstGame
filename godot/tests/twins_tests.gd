@@ -16,6 +16,11 @@ func run_all(runner) -> void:
 	test_flight()
 	test_script()
 	test_revive()
+	test_strikes()
+	test_walls()
+	test_carried()
+	test_cage()
+	test_mats()
 
 func _sim() -> Sim:
 	var s: Sim = T.quiet()
@@ -254,7 +259,7 @@ func test_script() -> void:
 	var was := ""
 	for n in 60 * 30:
 		s.step({})
-		if b["state"] == "windup" and was != "windup":
+		if b["state"] == "windup" and was != "windup" and b["cast_key"] != "strike":
 			order.append(b["cast_key"])
 		was = b["state"]
 		for x in s.bosses.banner:
@@ -268,7 +273,7 @@ func test_script() -> void:
 	var seen := {}
 	for n in 60 * 40:
 		s2.step({})
-		if b2["state"] == "windup":
+		if b2["state"] == "windup" and b2["cast_key"] != "strike":
 			seen[b2["cast_key"]] = true
 	T.check("twins: in minute 10 they use their first three abilities only", seen.keys().all(func(k): return k in ["salvo", "ring", "rain"])
 		and seen.size() == 3, str(seen.keys()))
@@ -283,3 +288,108 @@ func test_revive() -> void:
 	s.step({"confirm": true})
 	T.check("twins: a lost life keeps them and starts their fight over", s.horde.index_of(b["hid"]) >= 0 and s.bosses.list.size() == 1
 		and b["state"] == "intro" and T.near(float(b["timer"]), 1.7, 0.05) and b["formation"] == "eight", "%s %f" % [b["state"], b["timer"]])
+
+## Their plain strikes (Boss-Design E6): no name bar, the damage of the salvo, the frost lance leaves a wall.
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _twins(s)
+	var def: BossDef = b["def"]
+	var d := 14.0 * float(b["scaling"]["damage"])
+	T.check("twins: a plain strike starts as a step of the script", def.step_extra(s, b, {"a": "strike", "k": "lance"})
+		and b["state"] == "windup" and b["cast"] == "" and not def.step_extra(s, b, {"a": "other"}))
+	var lance := _of(s, b, "twins_lance")
+	T.check("twins: the frost lance goes through her place, with the damage of the salvo", lance.size() == 1 and T.near(lance[0]["dmg"], d, 0.01)
+		and Hazards.contains(lance[0], s.hero.x, s.hero.y - Hazards.FEET) and (b["walls"] as Array).size() == 1)
+	s.hazards.drop_owner(b["hid"])
+	b["walls"].clear()
+	def.step_extra(s, b, {"a": "strike", "k": "pincer"})
+	var fire := _of(s, b, "twins_lash")
+	T.check("twins: the pincer leaves her between two walls, then the fire comes", _of(s, b, "twins_lance").size() == 2 and (b["walls"] as Array).size() == 2
+		and fire.size() == 1 and float(fire[0]["warning"]) > float(_of(s, b, "twins_lance")[0]["warning"]) + 0.5
+		and not Hazards.contains(_of(s, b, "twins_lance")[0], s.hero.x, s.hero.y - Hazards.FEET)
+		and Hazards.contains(fire[0], s.hero.x, s.hero.y - Hazards.FEET) and T.near(fire[0]["dmg"], d, 0.01))
+
+## A wall of ice stops her, a leap passes it, fire breaks only what it touches.
+func test_walls() -> void:
+	var s := _sim()
+	var b := _twins(s)
+	var hero := s.hero
+	var at := Vector2(hero.x, hero.y - Hazards.FEET)
+	var now := float(b["clock"])
+	var w: Dictionary = TWINS.raise_ice(b, TWINS.along(at + Vector2(60.0, -200.0), at + Vector2(60.0, 200.0)), now, 0.0, now + 20.0)
+	for n in 60:
+		s.step({"mx": 1.0, "my": 0.0})
+	T.check("twins: a wall of ice stops her", hero.x < at.x + 60.0 - TWINS.ICE_R + 0.5 and hero.x > at.x + 20.0, "%f of %f" % [hero.x, at.x + 60.0])
+	T.check("twins: she cannot be thrown through it, a blink passes", TWINS._hold(b, at, at + Vector2(66.0 - 10.0, 0.0)).x < at.x + 41.0
+		and TWINS._hold(b, at, at + Vector2(140.0, 0.0)).x > at.x + 139.0)
+	s.hazards.circle(b["hid"], "twins_meteor", at.x + 60.0, at.y, 70.0, 0.0, 0.3, 0.0, "x")
+	s.hazards.circle(b["hid"], "twins_ice_rain", at.x + 60.0, at.y + 180.0, 40.0, 0.0, 0.3, 0.0, "x")
+	s.take_events()
+	for n in 6:
+		s.step({})
+	var broke: Array = T.events(s, "boss_ice_break")
+	var left := 0
+	for i in w["p"].size():
+		left += 1 if TWINS.stands(b, w, i) else 0
+	T.check("twins: fire breaks the ice it touches and nothing else", broke.size() == 1 and left > 4 and left < w["p"].size() - 4 and not TWINS.stands(b, w, 8), "%d of %d" % [left, w["p"].size()])
+	for n in 60:
+		s.step({"mx": 1.0, "my": 0.0})
+	T.check("twins: through the gap she walks on", hero.x > at.x + 100.0, "%f" % (hero.x - at.x))
+
+## The impact she carries: it follows her, stays at its place shortly before it falls and leaves the ground burning.
+func test_carried() -> void:
+	var s := _sim()
+	var b := _twins(s)
+	_begin(s, b, "rain", 1)
+	var m: Dictionary = _of(s, b, "twins_meteor")[0]
+	var start := s.hero.x
+	while float(m["age"]) < float(m["warning"]) - TWINS.CARRY_LOCK - 0.05:
+		s.step({"mx": 1.0, "my": 0.0})
+	T.check("twins: the falling fire follows her", s.hero.x > start + 60.0 and T.near(m["x"], s.hero.x, 4.0))
+	for n in 12:
+		s.step({"mx": 1.0, "my": 0.0})
+	var x: float = m["x"]
+	while float(m["age"]) < float(m["warning"]) + 0.5:
+		s.step({"mx": 1.0, "my": 0.0})
+	T.check("twins: before it strikes it stays where she left it", T.near(m["x"], x) and s.hero.x > x + 40.0)
+	var e := _of(s, b, "twins_embers")
+	T.check("twins: and the ground there burns on", e.size() == 2 and (T.near(e[-1]["x"], x) or T.near(e[0]["x"], x)), "%d" % e.size())
+	T.check("twins: the ice that falls beside her stays standing", (b["walls"] as Array).size() == 2)
+
+## Brennender Froststoss: a closed ring of ice; the fire on her opens it, and the blast takes everything inside.
+func test_cage() -> void:
+	for carry in [false, true]:
+		var s := _sim()
+		var b := _twins(s)
+		s.bosses.test["ability"] = "none"
+		var hero := s.hero
+		var c := Vector2(hero.x, hero.y - Hazards.FEET)
+		_begin(s, b, "frost", 3)
+		var blast: Dictionary = _of(s, b, "twins_blast")[0]
+		var brand: Dictionary = _of(s, b, "twins_brand")[0]
+		var inside := true
+		while float(blast["age"]) < float(blast["warning"]) - 0.05:
+			var go: bool = carry and (float(brand["age"]) < float(brand["warning"]) - 0.5 or float(brand["age"]) > float(brand["warning"]) + 0.02)
+			s.step({"mx": 1.0 if go else 0.0, "my": 0.0})
+			inside = inside and U.pdist(hero.x, hero.y - Hazards.FEET, c.x, c.y) < TWINS.CAGE[0]
+		if carry:
+			T.check("twins: the fire carried to the ring of ice opens it and she gets out of the blast", not inside
+				and not Hazards.contains(blast, hero.x, hero.y - Hazards.FEET), "%f" % (hero.x - c.x))
+		else:
+			T.check("twins: a fire in its middle leaves the ring of ice closed", inside and Hazards.contains(blast, hero.x, hero.y - Hazards.FEET))
+			T.check("twins: the name bar runs until the blast", T.near(b["cast_len"], blast["warning"]))
+
+## Their onslaught is made of fire and ice in turn.
+func test_mats() -> void:
+	var was_bare := AbilityData.bare
+	AbilityData.bare = false                       # none with the template numbers
+	var s := _sim()
+	var b := _twins(s)
+	var mats := {}
+	for n in 60 * 30:
+		s.step({})
+		for h in s.hazards.list:
+			if String(h["kind"]).begins_with("ons_"):
+				mats[h.get("mat", "")] = true
+	AbilityData.bare = was_bare
+	T.check("twins: their onslaught is fire and ice", mats.size() == 2 and mats.has("fire") and mats.has("ice"), str(mats.keys()))

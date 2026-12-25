@@ -77,10 +77,11 @@ const PRISM_FRINGE := [Color(1.3, 0.28, 0.4), Color(0.62, 0.4, 1.4)]
 const PAINTED_SHOTS := {Shots.FAM_GLASS: ["glass_parts", 3, 0.75, 1.2, 0.0], Shots.FAM_STAR: ["grave_parts", 2, 0.5, 1.2, 240.0],
 	Shots.FAM_ROSE: ["ash_parts", 2, 0.8, 1.1, 200.0]}
 const ASH_DANCE := 14.0           # her eight painted pictures are danced through at 14 a second while she steps (court_paint_frame)
+const BEHIND := preload("res://shaders/figure_behind.gdshader")   # never over the heroine
 ## How a figure is drawn: its shader and the drawn size of one image pixel (painted figures 0.5). The behemoth and the
 ## witches are models with their own eight directions and hard pixels (tests/tools/godot/figures3d). A third value caps
-## the light on the figure, so it keeps its colours between the lamps of the temple.
-const FIGURE := {"behemoth": [true, 0.5, 0.65], "astralfire": [true, 0.5, 0.75], "astralice": [true, 0.5, 0.75]}
+## the light on the figure, so it keeps its colours between the lamps of the temple. A fourth: it flies in front of the heroine and gives way to her (BEHIND).
+const FIGURE := {"behemoth": [true, 0.5, 0.65], "astralfire": [true, 0.5, 0.75, true], "astralice": [true, 0.5, 0.75, true]}
 ## Painted figures with four poses and no transitions between them.
 const PLAIN_POSES: Array[String] = ["grave", "masks"]
 ## The element of a cauldron's wall (fire if not named).
@@ -327,6 +328,10 @@ func _figure(id: String) -> FigureBatch:
 			var mat := f.multimesh.mesh.surface_get_material(0) as ShaderMaterial
 			mat.set_shader_parameter("light_cap", float(cfg[2]))
 			mat.set_shader_parameter("self_light", 0.15)
+		if cfg.size() > 3:                                  # they fly in front of the heroine: she stays visible
+			var own := f.multimesh.mesh.surface_get_material(0) as ShaderMaterial
+			own.shader = BEHIND
+			own.set_shader_parameter("behind_hero", true)
 		add_child(f)
 		figures[id] = f
 	return figures[id]
@@ -385,8 +390,6 @@ func _boss(b: Dictionary) -> void:
 		return
 	if def.id == "twins":
 		_twins(b)
-		if b["cage"] != null:
-			_cage(b)
 		return
 	if def is COURT:
 		_court(b)
@@ -877,6 +880,10 @@ func _heat(z: Dictionary) -> float:
 	return 0.45 * clampf(1.0 - (age - warn - act) / Hazards.LINGER, 0.0, 1.0)
 
 func _matter(z: Dictionary) -> void:
+	if BossCraft.owns(z):                              # its attacks are drawn there; only the creature at the edge stands here
+		if z.has("watch"):
+			_watch(z, BossCraft.MATS.get(z["mat"], 0), _heat(z))
+		return
 	var age: float = z["age"]
 	var warn: float = z["warning"]
 	# a strip laid as it is drawn (trace_start) shows from then on, even before its own lead

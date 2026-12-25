@@ -7,10 +7,12 @@ extends RefCounted
 ## engine is smoothed): frame time mean, median, 95th and 99th
 ## percentile and worst, pictures per second, the work of the processing and physics steps, draw calls, and the mean
 ## of enemies, shots and particles. The result is one line `PERF_RESULT {json}`, then the game quits.
+## With a boss (boss=KEY beside load=0) there is no horde: the pictures of BOSS_SECONDS of its fight are measured.
 ## Started with the option load=N (main.gd); python tests/tools/godot/run.py perf runs the scenarios and judges them.
 
 const WARM := 120
 const MEASURE := 600
+const BOSS_SECONDS := 40.0
 const BUDGET_MS := 1000.0 / 60.0   # the goal of the Godot version: 60 pictures per second with 150 enemies
 
 var target := 150
@@ -20,11 +22,13 @@ var acc := {"enemies": 0.0, "shots": 0.0, "particles": 0.0, "draws": 0.0, "proce
 var steps := 0
 var last_us := 0             # the clock at the last picture: frame times from it, not from the smoothed delta of the engine
 var done := false
+var boss := false            # a boss fight instead of the horde
 
 func setup(sim, n: int) -> void:
-	target = clampi(n, 1, 600)
+	boss = not sim.bosses.list.is_empty()
+	target = 0 if boss else clampi(n, 1, 600)
 	sim.population.on = false
-	sim.bosses.on = false
+	sim.bosses.on = boss
 	sim.places.on = false
 	sim.test_invulnerable = true
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -35,6 +39,8 @@ func setup(sim, n: int) -> void:
 func step(sim) -> void:
 	steps += 1
 	sim.progress.xp = 0.0
+	if boss:
+		return
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
 	var k := H.count
@@ -66,9 +72,9 @@ func frame(sim, dt: float) -> bool:
 	acc["draws"] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	acc["process_ms"] += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	acc["physics_ms"] += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
-	if sim.horde.count != target:
+	if not boss and sim.horde.count != target:
 		acc["off_target"] += 1
-	if dts.size() >= MEASURE:
+	if dts.size() >= MEASURE and (not boss or steps >= int(BOSS_SECONDS / U.DT)):
 		done = true
 		print("PERF_RESULT " + JSON.stringify(result()))
 	return done

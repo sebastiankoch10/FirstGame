@@ -9,6 +9,7 @@
     python tests/tools/godot/run.py perf [--enemies 150[,300]] [options]   the load test: PASS when 60 pictures per second hold
                                                         (scenarios mage, samurai, mage_nofx: without own effects; LoadTest;
                                                         --only NAME,NAME: just these)
+    python tests/tools/godot/run.py perf --boss twins[,dragon] [options]   40 seconds of a boss fight instead, played by the bot
     python tests/tools/godot/run.py perf --parts [--only PART,PART]        what each part of the picture costs in it (LoadParts)
     python tests/tools/godot/run.py previews [WORLD ...] the pictures of the worlds in the level choice of the title
                                                         (godot/assets/ui/lv_<world>.png, then run import)
@@ -200,6 +201,9 @@ PERF_BASE = ["test", "scene", "campaign=1", "time=900", "preset=15", "gear=2", "
 PERF_SCENARIOS = [("mage", ["class=mage"]), ("samurai", []), ("mage_nofx", ["class=mage", "nofx"])]
 
 
+PERF_BOSS = ["campaign=2", "stage=3", "boss_hp=0.6", "demo", "seed=3", "mute"]   # a later --option of the call wins
+
+
 def cmd_perf_parts(rest, n, only):
     """What each part of the picture costs in the load test (LoadParts): the medians with the full picture and without
     the part, taken in turns in the same run. Nothing is judged."""
@@ -219,7 +223,7 @@ def cmd_perf_parts(rest, n, only):
 def cmd_perf(argv):
     import json
     parts = "--parts" in argv
-    vals, rest = split([a for a in argv if a != "--parts"], {"enemies": "150", "only": ""})
+    vals, rest = split([a for a in argv if a != "--parts"], {"enemies": "150", "only": "", "boss": ""})
     if parts:
         return cmd_perf_parts(rest, int(vals["enemies"].split(",")[0]), vals["only"])
     only = [x for x in vals["only"].split(",") if x]
@@ -228,21 +232,24 @@ def cmd_perf(argv):
         print(f"BLOCKED  perf: unknown {', '.join(unknown)}; there are {', '.join(s[0] for s in PERF_SCENARIOS)}")
         return 1
     failed = 0
-    for n in [int(x) for x in vals["enemies"].split(",") if x.strip()]:
-        for name, extra in [s for s in PERF_SCENARIOS if not only or s[0] in only]:
-            code, out = window_run(["--"] + PERF_BASE + extra + rest + [f"load={n}"], timeout=600)
-            line = next((l for l in out.splitlines() if l.startswith("PERF_RESULT ")), "")
-            if not line:
-                print(f"BLOCKED  perf {name} {n}: no result (exit {code})")
-                failed += 1
-                continue
-            r = json.loads(line[len("PERF_RESULT "):])
-            ok = r["fps_mean"] >= 60.0 and r["within_budget"] >= 0.95
-            failed += 0 if ok else 1
-            print(f"{'PASS' if ok else 'FAIL':8} perf {name} {n}: {r['fps_mean']} pictures/s, frame ms mean {r['frame_ms_mean']} "
-                  f"p95 {r['frame_ms_p95']} p99 {r['frame_ms_p99']} max {r['frame_ms_max']}, within 1/60 s {r['within_budget'] * 100:.1f} %, "
-                  f"enemies {r['enemies']}, shots {r['shots']}, particles {r['particles']}, draw calls {r['draw_calls']}, "
-                  f"process {r['process_ms']} ms, physics {r['physics_ms']} ms")
+    runs = [(n, name, PERF_BASE + extra) for n in [int(x) for x in vals["enemies"].split(",") if x.strip()]
+            for name, extra in PERF_SCENARIOS if not only or name in only]
+    if vals["boss"]:
+        runs = [(0, b, PERF_BOSS + [f"boss={b}"]) for b in vals["boss"].split(",")]
+    for n, name, base in runs:
+        code, out = window_run(["--"] + base + rest + [f"load={n}"], timeout=600)
+        line = next((l for l in out.splitlines() if l.startswith("PERF_RESULT ")), "")
+        if not line:
+            print(f"BLOCKED  perf {name} {n}: no result (exit {code})")
+            failed += 1
+            continue
+        r = json.loads(line[len("PERF_RESULT "):])
+        ok = r["fps_mean"] >= 60.0 and r["within_budget"] >= 0.95
+        failed += 0 if ok else 1
+        print(f"{'PASS' if ok else 'FAIL':8} perf {name} {n}: {r['fps_mean']} pictures/s, frame ms mean {r['frame_ms_mean']} "
+              f"p95 {r['frame_ms_p95']} p99 {r['frame_ms_p99']} max {r['frame_ms_max']}, within 1/60 s {r['within_budget'] * 100:.1f} %, "
+              f"enemies {r['enemies']}, shots {r['shots']}, particles {r['particles']}, draw calls {r['draw_calls']}, "
+              f"process {r['process_ms']} ms, physics {r['physics_ms']} ms")
     return 1 if failed else 0
 
 

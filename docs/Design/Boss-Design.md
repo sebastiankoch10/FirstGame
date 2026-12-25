@@ -371,6 +371,50 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - **Gestaltung:** Claude gestaltet alles für den Auftrag, auch die Marker der neuen Mechaniken; zu allem zuerst Konzeptbilder (Nutzer 20.12.2026).
 - **Ersetzt:** die zufällige Auswahl von 3, 6 bzw. 9 Fähigkeiten je Lauf (30.11.; Nutzer: „kann raus“) und die Horde während der großen Bosse.
 
+## E6 – Bosse nach Path of Exile 2 und Final Fantasy XIV (Nutzer 25.12.2026)
+- **Auftrag:** „Genau das, was ich jetzt mit meinen Fähigkeiten mache, wo sich an Path of Exile orientiert wird. Genauso möchte ich das für Bosse machen. Und als Vorlagen … Path of Exile 2 und Final Fantasy 14. Vom Ablauf eine Mischung aus beiden. Aber vom Artstyle kann es auch wie bei Path of Exile 2 aussehen.“ Gemeint ist vor allem das Aussehen (Nutzer, Nachtrag). Gilt für alle Hauptbosse und Minibosse; Plan per Klick freigegeben am 25.12.2026. Muster sind die Zwillingshexen, nach dem Klick auf ihren Film folgen alle übrigen ohne weiteren Halt.
+- **Vorgehen je Angriff:** wie bei den Zaubern ([[Fähigkeiten, VFX & Audio]] „Vorbild Path of Exile“): das Gegenstück ansehen, aufschreiben, Aufbau, Ablauf und Technik übernehmen. Bilder, Farben und Figuren bleiben unsere.
+- **Drei Momente je Angriff:**
+  1. **Ausholen:** Der Boss zieht sein Element sichtbar an sich. Am Boden zeigt das Element selbst die Stelle (Nutzer, Klick „Am Element selbst“): glühende Risse, kriechender Reif, eine Glutnaht am Rand, erst dünn, zuletzt fast weiß. Keine aufgemalte Markierung (B2 bleibt).
+  2. **Einschlag:** höchstens eine Zehntelsekunde fast weiß, dann ein echter Körper: ein geschlossenes Feuer, stehende Kristalle, gebrochene Bodenplatten. Nie Reihen des gleichen Bildes.
+  3. **Spur:** Krater, Ruß mit auskühlenden Rissen, Reif und Splitter bleiben bis zum Ende des Kampfs liegen und werden nach einigen Sekunden schwächer, damit der Boden lesbar bleibt. Einen leuchtenden Rand hat nur, was gleich trifft oder noch schadet; eine Spur ist matt, ausgefranst und ohne Rand.
+- **Ablauf (Nutzer, Klick „Neuer Ablauf“):** einige normale Hiebe ohne Namensleiste wie in Path of Exile 2, dann ein großer Angriff mit Namensleiste und einer Aufgabe wie in Final Fantasy XIV, danach eine Pause zum Zuschlagen (1,3 bis 1,8 s). Jede Aufgabe kommt zuerst allein, später zusammen mit einer zweiten.
+- **Zahlen:** Schaden, Leben und Kampfdauer (2 bis 3 Minuten) bleiben. Eine Aufgabe nimmt den Schaden des Angriffs, in dem sie steckt, ein normaler Hieb den der Salve. Die Schwierigkeit darf sich verschieben; sie wird mit dem Bot gemessen und gemeldet, nicht nachgestellt.
+- **Zusatzangriffe (Nutzer, Klick „Je Boss eigene“; ergänzt K83):** dieselben Aufgaben und Zahlen, aber aus den Elementen des Bosses statt überall aus Feuer.
+- **Eigene Ideen (Claude):** Im großen Angriff wird der Raum dunkler und nimmt die Farbe des Bosses an, sodass der Angriff selbst das Licht ist. Spuren bleiben bis Kampfende liegen. Jeder Vernichtungsangriff bekommt ein eigenes Bild.
+
+| Boss | Vorbild (Path of Exile 2) | Neues Bild | Aufgabe (Final Fantasy XIV) | Stand |
+|---|---|---|---|---|
+| Zwillingshexen | Graf Geonor | Eiswände aus stehenden Kristallen, Feuer sprengt sie | den Einschlag selbst wegtragen | Muster, nicht abgenommen |
+| Drache | Azarian, Tor Gul | geschlossener Feueratem mit Rauch, Meteorkrater | innen oder außen als gemerkte Reihenfolge | geplant |
+| Sumpfbehemoth | König in den Nebeln | Ranken heben den Boden, zähe Giftlachen | Türme: Pilze austreten | geplant |
+| Seidenkönigin (Amme) | Kabala | Käfig aus Fäden mit einem Ausgang | Fessel an einem Kokon | geplant |
+| Glasheilige | Doryani, Graf Geonor | Lichtstrahlen brennen Spuren, Glas splittert | Blick: wegsehen | geplant |
+| Grabastronom | Graf Geonor, Zalmarath | Monde reißen Krater und bleiben liegen | Deckung hinter einem Mond | geplant |
+| Aschebraut | König in den Nebeln | brennende Schleppe, Glut in den Fußspuren | Tanzschritte: Einschläge der Reihe nach | geplant |
+| Maskenprozession | Viper | Runen brechen nacheinander aus, der Platz schrumpft | erst gezeigt, später ausgelöst | geplant |
+| Chor des Versunkenen Tempels | Mektul | Wasser steigt, Wellen mit Gischt | Rückstoß zum Rand | geplant |
+| Minibosse | Jamanra, Kabala | Blitzwände, Runen, Dornenkäfig | je eine einfache | geplant |
+
+### E6a – Die Zwillingshexen im Einzelnen
+Gesehen in Graf Geonors Kampf: Eine dünne helle Linie zeigt die Bahn, in 0,4 s schießen dort stehende Kristalle hoch, sperren den Weg und werden von einem Hieb in hunderte Splitter zerschlagen; die Reste liegen lange. Der Raum wird dunkel, nur der Angriff leuchtet.
+
+| Angriff | Was übernommen ist |
+|---|---|
+| Frostlanze (normaler Hieb, neu) | Reiflinie durch die Heldin, dann eine Wand aus Kristallen, die 2,8 s steht und sperrt |
+| Flammenhieb (normaler Hieb, neu) | geschlossener Feuerfächer der Feuerhexe; er sprengt Eis, das er berührt |
+| Zange (beide zusammen, neu) | zwei Eiswände links und rechts von ihr, dann läuft das Feuer dazwischen durch |
+| Doppelte Geschosssalve | kleine Kometen mit Glutschweif, Eissplitter mit der Spitze voran |
+| Rotierender Feuer-Eis-Ring | eine Hälfte Feuerwand, eine Hälfte Kristalle, die mit dem Ring als Welle umlaufen |
+| Meteoriten und Eissplitterregen | **Aufgabe allein:** Ein Feuer hängt über der Heldin und fällt dort, wo sie steht; der Boden brennt 5 s weiter. Dazwischen schlagen Eispfeiler ein und bleiben stehen. Ab Phase 3 der Flug durch Zeilen und Spalten wie bisher |
+| Verbindungsstrahl | Feuer aus der einen, Frost aus der anderen Hand, in der Mitte zischt es; darunter brennt und friert der Boden |
+| Dualer Spiralwirbel | ein Feuerwirbel und ein Wirbel aus Kristallen |
+| Kreuzschlag-Strahlen | Feuerstrom und Froststrahl aus den Händen, der Boden darunter reißt auf und vereist |
+| Brennender Froststoss | **Aufgabe mit Wand:** Ein Ring aus Eis schließt sich um die Heldin, über ihr hängt das Feuer. Sie trägt es zur Wand, das Feuer sprengt sie, durch die Lücke entkommt sie dem Stoß, der alles im Ring trifft |
+| Vereinigte Zonenflut, Duale Nova | geschlossene Feuerflächen und Kristallfelder, die von der Mitte nach außen laufen |
+| Kessel | eine Hälfte brennt, eine ist Eis, beide wandern langsam herum |
+| Ewige Sonnenwende (Vernichtungsangriff) | von einer Seite brennt, von der anderen vereist das Feld, Sonne und Mond ziehen über ihr zusammen und fallen |
+
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 
 - Es soll regelmäßig Positionsdruck geben (Strahl blockiert eine Seite, Bodenexplosion bedroht den Standort, ~~eine zweite Warnung markiert die nächste Gefahr~~ die Vorzeichen der nächsten Gefahr bauen sich schon auf).
@@ -613,5 +657,5 @@ Statische Code-Analyse, noch kein Laufzeittest:
 Ein Bosskampf dauert 2 bis 3 Minuten, auch im Testraum auf Normal. Gemessen wird mit dem Bot; das Leben je Boss und Stufe wird danach eingestellt, die Fähigkeiten wirken an Bossen wie an der Horde. Das Leben wächst mit dem Levelfaktor nur gedämpft. Die Uhr des Vernichtungsangriffs liegt darüber (300, 330, 360 s).
 
 ## Zusatzangriffe der Godot-Fassung (Nutzer 22.12.2026, K83)
-Jeder Hauptboss bringt neben seinem Ablauf im Wechsel: Einschlagsalven, die wie die Bombe aus den Fundstücken platzen; Flächenmuster, die sich abwechseln (Ringe, Bahnen, Spirale, Gitter, Fächer); Wesen am Rand des Kampfplatzes, die sichtbar aufladen und dann entlang ihrer Bahn quer über das Feld schießen. Phase 1 und 2: Salven und Randwesen, ab Phase 3 dazu Muster; je Phase dichter. Ein Treffer kostet den Mindestanteil eines Bossschlags; jede Gefahr wird mindestens 1,1 s vorher gezeigt. Werte: `BossOnslaught`.
+Jeder Hauptboss bringt neben seinem Ablauf im Wechsel: Einschlagsalven, die wie die Bombe aus den Fundstücken platzen; Flächenmuster, die sich abwechseln (Ringe, Bahnen, Spirale, Gitter, Fächer); Wesen am Rand des Kampfplatzes, die sichtbar aufladen und dann entlang ihrer Bahn quer über das Feld schießen. Phase 1 und 2: Salven und Randwesen, ab Phase 3 dazu Muster; je Phase dichter. Seit 25.12.2026 bestehen sie aus den Elementen des Bosses (E6). Ein Treffer kostet den Mindestanteil eines Bossschlags; jede Gefahr wird mindestens 1,1 s vorher gezeigt. Werte: `BossOnslaught`.
 
