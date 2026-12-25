@@ -1,7 +1,6 @@
 extends RefCounted
 ## Tests of package 4 part 5 of K81: the element account (particles of the seven elements, the versions of the class
-## tree), the element on her weapon (Glutkern, Frostkern, Sturmkern and the archetypes of the forms), the finishing
-## hits that set states off, the gift ("Gabe"), the discharges with an element and the sword circles. Called from
+## tree), the element on her weapon (Glutkern, Frostkern, Sturmkern and the archetypes of the forms), the gift ("Gabe"), the discharges with an element and the sword circles. Called from
 ## run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
@@ -15,7 +14,7 @@ func run_all(runner) -> void:
 	test_ice()
 	test_lightning()
 	test_archetypes()
-	test_finisher()
+	test_no_reaction()
 	test_gift()
 	test_mage_discharges()
 	test_circles()
@@ -26,8 +25,9 @@ func _sim(klass: String = "samurai") -> Sim:
 	s.horde.look(s.hero.x, s.hero.y)
 	return s
 
-## All stages of her class tree learned, every group complete (force_hits stops at the first stage with 9 hits).
+## All three packages, and the two stages of her class tree learned.
 func _all(s: Sim) -> void:
+	s.packs.got = Packs.COUNT
 	s.talents.tree = s.talents.stages().size()
 	s.talents.rebuild(s)
 
@@ -62,15 +62,12 @@ func test_bank() -> void:
 	B.gain(s, 2, 3.0)
 	T.check("elements: a particle counts on the account of its element and for the run", T.near(B.stock[2], 8.0) and T.near(B.run[2], 8.0) and T.near(B.total(), 8.0))
 	T.check("elements: the first of an element says so once", T.events(s, "element_seen").size() == 1 and B.seen[2] == 1)
-	T.check("elements: a version needs its stage complete", B.buy_reason(s.talents.reached("k_core"), "k_core", 0).begins_with("Erst alle"))
-	s.talents.force_hits(s, 3)
-	T.check("elements: the first group is complete with two stages", s.talents.reached("k_core") and not s.talents.reached("k_flow"))
-	T.check("elements: and 500 particles of its element", B.buy_reason(true, "k_core", 0).begins_with("Zu wenig Feuer"))
+	T.check("elements: a version needs 500 particles of its element and no talent point", s.talents.spent() == 0 and B.buy_reason("k_core", 0).begins_with("Zu wenig Feuer"))
 	B.stock[0] = 600.0
 	B.stock[1] = 500.0
-	T.check("elements: buying spends 500, the first one plays at once", B.buy(s, true, "k_core", 0) and T.near(B.stock[0], 100.0) and B.active_of("k_core") == 0)
-	T.check("elements: a second one is owned but does not take over", B.buy(s, true, "k_core", 1) and B.active_of("k_core") == 0 and B.is_owned("k_core", 1))
-	T.check("elements: an owned one is not bought twice", B.buy_reason(true, "k_core", 1) == "Bereits erworben")
+	T.check("elements: buying spends 500, the first one plays at once", B.buy(s, "k_core", 0) and T.near(B.stock[0], 100.0) and B.active_of("k_core") == 0)
+	T.check("elements: a second one is owned but does not take over", B.buy(s, "k_core", 1) and B.active_of("k_core") == 0 and B.is_owned("k_core", 1))
+	T.check("elements: an owned one is not bought twice", B.buy_reason("k_core", 1) == "Bereits erworben")
 	B.set_active("k_core", 1)
 	var on_ice := B.active_of("k_core")
 	B.set_active("k_core", -1)
@@ -129,16 +126,14 @@ func test_particles() -> void:
 
 func test_hit_element() -> void:
 	var s := _sim()
-	T.check("elements: without a version every hit is steel", s.hit_element(1) == -1 and s.hit_element(9) == -1)
-	s.talents.force_hits(s, 3)
+	T.check("elements: without a version every hit is steel", range(3).all(func(p): return s.hit_element(p) == -1))
 	_version(s, "k_core", 0)
-	T.check("elements: the first stage owns hits 1-3", s.hit_element(1) == 0 and s.hit_element(3) == 0 and s.hit_element(4) == -1)
-	_all(s)
+	T.check("elements: the first row colours package 1", s.hit_element(0) == 0 and s.hit_element(1) == -1 and s.hit_element(2) == -1)
 	_version(s, "k_flow", 1)
 	_version(s, "k_form3", 2)
-	T.check("elements: the second 4-6, the finale 7-9", s.hit_element(5) == 1 and s.hit_element(8) == 2 and s.weapon_elements() == [0, 1, 2])
-	s.talents.force_hits(s, 1)
-	T.check("elements: a stage given back plays no version", s.hit_element(1) == -1 and s.weapon_elements().is_empty())
+	T.check("elements: the second package 2, the finale package 3", s.hit_element(0) == 0 and s.hit_element(1) == 1 and s.hit_element(2) == 2)
+	s.bank.set_active("k_core", -1)
+	T.check("elements: a version switched off plays no more", s.hit_element(0) == -1)
 	var m := _sim("mage")
 	_all(m)
 	_version(m, "m_form2", 0)
@@ -147,13 +142,9 @@ func test_hit_element() -> void:
 
 func test_fire() -> void:
 	var a := _sim()
-	a.talents.force_hits(a, 3)
-	a.heavy.seq = 3                      # the next hit is hit 1 again
 	var d0: int = T.dummy(a, 100.0, 0.0, 1000.0)
 	var plain := _first_hit(a, d0)
 	var s := _sim()
-	s.talents.force_hits(s, 3)
-	s.heavy.seq = 3
 	_version(s, "k_core", 0)
 	var d: int = T.dummy(s, 100.0, 0.0, 1000.0)
 	var got := _first_hit(s, d)
@@ -225,26 +216,28 @@ func test_archetypes() -> void:
 	T.check("elements: darkness: its soul jumps to the next enemy (60 %)", n >= 0 and T.near(1000.0 - s.horde.hp[n], 60.0, 0.6) and T.events(s, "wel_soul_hit").size() == 1,
 		"%f" % (1000.0 - s.horde.hp[n]))
 
-func test_finisher() -> void:
-	var s := _sim()
-	var e: int = T.dummy(s, 200.0, 0.0, 1000.0)
-	s.time = 5.0
-	var H := s.horde
-	H.rx_el[e] = 1
-	H.rx_until[e] = s.time + 4.0
-	s.take_events()
-	s.weapon_landed(e, 50.0, 2, 0)
-	T.check("elements: a hit that does not finish leaves the state", H.rx_until[e] > s.time and T.events(s, "rx_ignite").is_empty())
-	s.weapon_landed(e, 50.0, 3, -1)
-	T.check("elements: a finishing hit without an element too", H.rx_until[e] > s.time and T.events(s, "rx_ignite").is_empty())
-	s.weapon_landed(e, 50.0, 3, 0)
-	var ig: Array = T.events(s, "rx_ignite")
-	T.check("elements: hit 3 of fire on ice sets the pair off and uses the state up", ig.size() == 1 and ig[0]["el"] == 1 and ig[0]["a"] == 0 and H.rx_until[e] <= 0.0)
-	H.rx_el[e] = 0
-	H.rx_until[e] = s.time + 4.0
-	s.take_events()
-	s.weapon_landed(e, 50.0, 6, 0)
-	T.check("elements: its own element sets nothing off", T.events(s, "rx_ignite").is_empty() and H.rx_until[e] > s.time)
+## Her weapon never sets a reaction off, whatever it carries and whatever stands on the enemy (user 25.12.2026).
+func test_no_reaction() -> void:
+	for klass in ["samurai", "mage"]:
+		var s := _sim(klass)
+		s.test_invulnerable = true
+		_all(s)
+		for g in s.talents.groups():
+			_version(s, g, 0)
+		var e: int = T.dummy(s, 90.0, 0.0, 1.0e9)
+		var ice := Abilities.make(Abilities.fassung(401, 1))
+		s.time = 5.0
+		s.take_events()
+		var lit := 0
+		var hits := 0
+		for i in 900:
+			if i % 30 == 0:
+				ice.hit(s, s.horde.index_of(s.horde.ids[e]), 10.0, 0.0)
+			s.step({})
+			for ev in s.take_events():
+				lit += 1 if ev["t"] == "rx_ignite" else 0
+				hits += 1 if ev["t"] in ["heavy_start", "ar_cast"] else 0
+		T.check("elements: a weapon of fire on an enemy hit by ice: no reaction (%s)" % klass, lit == 0 and hits >= 10 and s.reactions.seen.is_empty(), "%d %d" % [lit, hits])
 
 func test_gift() -> void:
 	var s := _sim()
@@ -252,14 +245,14 @@ func test_gift() -> void:
 	s.abilities.start_with(s, "101:3", 0)
 	var f: Form = s.abilities.active[0]
 	f.el = 1
-	s.talents.force_hits(s, 3)
 	_version(s, "k_core", 0)
-	s.reactions.weapon_els = s.weapon_elements()
+	T.check("elements: no gift for an ability of ice and a weapon of fire: they do not react", s.reactions.offers(s.abilities).filter(func(o): return o["type"] == "duo").is_empty())
+	f.el2 = 0
 	var gifts: Array = []
 	for o in s.reactions.offers(s.abilities):
 		if o["type"] == "duo":
 			gifts.append(o)
-	T.check("elements: an ability of ice and a weapon of fire offer a gift", gifts.size() == 1 and gifts[0]["key"] == "0_1", str(gifts))
+	T.check("elements: an ability of ice with a second orb of fire offers one", gifts.size() == 1 and gifts[0]["key"] == "0_1", str(gifts))
 	if gifts.is_empty():
 		return
 	var c: Dictionary = s.abilities.card(s, gifts[0])
@@ -278,8 +271,7 @@ func test_gift() -> void:
 	lv.abilities.enabled = true
 	lv.abilities.start_with(lv, "101:3", 0)
 	(lv.abilities.active[0] as Form).el = 1
-	lv.talents.force_hits(lv, 3)
-	_version(lv, "k_core", 0)
+	(lv.abilities.active[0] as Form).el2 = 0
 	var seen := 0
 	for k in 400:
 		for o in lv.offers(5, "levelup"):
@@ -297,7 +289,7 @@ func test_mage_discharges() -> void:
 	_version(s, "m_form2", 0)
 	s.take_events()
 	s.arcane.charge = 2
-	s.arcane._finish(s, 6)
+	s.arcane._finish(s)
 	var ev: Array = T.events(s, "discharge")
 	T.check("elements: the wave carries the element of Ladung", ev.size() == 1 and ev[0]["el"] == 0 and s.arcane.waves.size() == 1)
 	for i in 45:
@@ -309,7 +301,7 @@ func test_mage_discharges() -> void:
 	_version(s, "m_form2", 1)
 	s.horde.hit_stun[near] = 0.0
 	s.arcane.charge = 2
-	s.arcane._finish(s, 6)
+	s.arcane._finish(s)
 	for i in 20:
 		s.arcane._discharges(s)
 	T.check("elements: of ice it staggers 1.5 s", s.horde.hit_stun[near] >= 1.2, "%f" % s.horde.hit_stun[near])
@@ -317,17 +309,19 @@ func test_mage_discharges() -> void:
 	_version(s, "m_form2", 2)
 	s.take_events()
 	s.arcane.charge = 2
-	s.arcane._finish(s, 6)
+	s.arcane._finish(s)
 	for i in 120:
 		s.arcane._discharges(s)
 	T.check("elements: of lightning a ball lightning circles her", T.events(s, "ar_orbit").size() >= 3)
 	s.arcane.waves.clear()
 	s.arcane.fields.clear()
+	s.arcane.beams.clear()
+	s.arcane.charge = -9                 # from here on only the flawless ones count
 	# the flawless forms
 	_version(s, "m_form3", 1)
 	s.take_events()
 	s.arcane.flawless = 2
-	s.arcane._finish(s, 9)
+	s.arcane._finish(s)
 	var fl: Dictionary = {}
 	for d in T.events(s, "discharge"):
 		if d["flawless"]:
@@ -342,7 +336,7 @@ func test_mage_discharges() -> void:
 	_version(s, "m_form3", 2)
 	s.take_events()
 	s.arcane.flawless = 2
-	s.arcane._finish(s, 9)
+	s.arcane._finish(s)
 	s.arcane.waves.clear()
 	for i in 120:
 		s.arcane._discharges(s)
@@ -351,7 +345,7 @@ func test_mage_discharges() -> void:
 	_version(s, "m_form3", 0)
 	s.take_events()
 	s.arcane.flawless = 2
-	s.arcane._finish(s, 9)
+	s.arcane._finish(s)
 	s.arcane.waves.clear()
 	var b: Dictionary = s.arcane.beams[s.arcane.beams.size() - 1] if s.arcane.beams.size() > 0 else {}
 	T.check("elements: flawless of fire: the Drachenatem, wider, 10 s, it sweeps", T.near(b.get("w", 0.0), Arcane.BREATH_W) and T.near(b.get("dur", 0.0), Arcane.BREATH_DUR) and b.get("sweep", false))

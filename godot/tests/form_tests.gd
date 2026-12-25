@@ -889,7 +889,7 @@ func test_wirbel_own() -> void:
 	a = _put(s, 60.0, 30.0, 50000.0)
 	_run(s, 60)
 	T.check("Dynamo: the bar sweeps over it again and again", 50000.0 - _hp(s, a) >= 2.0 * roundf(v["damage"] * C["dyn_part"]) - 1.0, "lost %f" % (50000.0 - _hp(s, a)))
-	# Klingenwirbel: three blades turn round her without a target; a combo finish flings them out
+	# Klingenwirbel: three blades turn round her without a target; a Ladungshieb flings them out
 	s = _with(119)
 	H = s.horde
 	v = AbilityData.values(119, 1, s.hero.power)
@@ -899,9 +899,9 @@ func test_wirbel_own() -> void:
 	a = _put(s, 46.5, 90.0, 50000.0)
 	_run(s, 60)
 	T.check("Klingenwirbel: the blades strike who they pass", 50000.0 - _hp(s, a) >= 2.0 * v["damage"] - 1.0, "lost %f" % (50000.0 - _hp(s, a)))
-	s.heavy.finishes += 1
+	s.packs.finishes += 1
 	_run(s, 12)
-	T.check("Klingenwirbel: a combo finish flings them out", whirl.things[0]["rr"] > FormWirbel.WHIRL_R + 20.0)
+	T.check("Klingenwirbel: a Ladungshieb flings them out", whirl.things[0]["rr"] > FormWirbel.WHIRL_R + 20.0)
 	# Felsenmonde: hammer on the strongest, grind who stands near it
 	s = _with(674)
 	H = s.horde

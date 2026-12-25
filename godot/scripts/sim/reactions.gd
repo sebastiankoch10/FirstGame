@@ -2,10 +2,11 @@ class_name Reactions
 extends RefCounted
 ## Reactions of two elements and the fusions (scripts/reactions and the fusions of scripts/form_choices in GameMaker,
 ## K58 and K72). Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark.
-## - Every hit of an ability with an element leaves the state of its element on the enemy for 4 s (rx_mark). A hit of
-##   another element on that state sets the reaction of the pair off with the damage of the hit and uses the state up
-##   (rx_spend): one enemy reacts at most every 1.5 s and only while fewer than 40 reactions wait; otherwise the hit
-##   leaves its own state. All 21 pairs react (names and card lines in abilities.json "reactions", from rx_pair).
+## - An ability reacts only with itself (user 25.12.2026: "nur die Attacke reagiert mit dem Element"): with orbs of two
+##   elements in its sockets every hit sets the reaction of the two off with the damage of the hit, on one enemy at most
+##   every 1.5 s and only while fewer than 40 reactions wait. What lies on the enemy never matters and is never used up:
+##   it burns on when ice of another ability or of her weapon strikes it. All 21 pairs react (names and card lines in
+##   abilities.json "reactions", from rx_pair). H.rx_el only colours the figure after the element that struck it last.
 ## - The ignition flashes on the body at once (rx_trigger_fx); 0.18 s later the reaction begins (rx_react), five of them
 ##   wait for the damage frame of their form, then it goes off (rx_fire): damage, fields, control, healing.
 ## - A fusion: two actives on rank 9 whose elements react are offered as one card (one card of a level-up). Taking it
@@ -15,17 +16,17 @@ extends RefCounted
 ##   them start together. Every hit of either sets their pair off, on one enemy at most every 1.5 s, at half the
 ##   damage of the hit. Ranks 2-9 of a fusion come as cards once the build is full (Abilities.full; +8 % each); ranks
 ##   3, 6 and 9 are choices (fmc_fusion_defs: fields, bursts and strikes get different ones).
-## - The finishing hits of her weapon (3, 6, 9) with an element set a state of another element off (rx_weapon_hit,
-##   `finisher`); the wings of light let her blade mark enemies with light instead (weapon_hit).
-## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for an element of her abilities and an element
-##   of her weapon that react; the reactions of that pair then do a quarter more (rx_offers, x1.25).
+## - Her weapon sets nothing off. Under the wings of light its hits leave a mark of light (weapon_hit, H.mark_until: 15 %
+##   more damage, the mark of the Sonnenurteil).
+## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for the pair of an ability with orbs of two
+##   elements; the reactions of that pair then do a quarter more (rx_offers, x1.25).
 ## Bosses are never pushed, stunned, thrown, frightened or eaten (Form.boss); elites are not controlled either.
 ## Numbers are those of GameMaker. Ground points: the fields lie at the feet; GameMaker's y0 is 10 above (gy - 10).
 
 const FUSION := -5                # card id of a new fusion (rx_offers)
 const GIFT := -6                  # card id of a gift (rx_offers "duo")
 const GIFT_MORE := 1.25           # a gift: the reactions of its pair x1.25 (x1.5 until 03.12.2026, user: weaker)
-const STATE_TIME := 4.0           # seconds a state of an element holds (rx_mark)
+const STATE_TIME := 4.0           # seconds the colour of the last element, and the mark of the wings, stay on an enemy
 const PENDING_MAX := 48           # rx_ignite drops the oldest waiting reaction beyond this
 const FIELDS_MAX := 96            # spell_field_add
 const FX_MAX := 24                # echoes and jumps of the fusions that may wait (fmc_fus_after)
@@ -53,8 +54,6 @@ const JOINT_BACK := 30.0          # a form with a direction starts this far befo
 const JOINT_NEAR := 140.0         # so far round the first hit the second looks for the densest group
 static var apart := false         # measuring only: the two cast on their own clocks as in GameMaker
 var duo := {}                     # gifts ("Gabe"): pair key -> true (one a run)
-var weapon_els: Array = []        # the elements on her weapon (Sim.weapon_elements, set before the offers)
-var _winged := -1                 # the enemy the wings of light just marked: no finisher of the same blow on it
 var seen := {}                    # pair key -> how many went off (rx.seen)
 var fired := 0
 var wings_until := 0.0            # Lichtschwingen: she is faster, her blade marks
@@ -86,7 +85,7 @@ static func lead(seconds: float) -> float:
 
 # ---------------------------------------------------------------- hits
 
-## A hit of ability f reached enemy i with `amount` after its factors (apply_attack_damage: rx_mark, rx_fused_hit).
+## A hit of ability f reached enemy i with `amount` after its factors: its two orbs react, and so does its fusion.
 func hit(sim, i: int, f: Form, amount: float) -> void:
 	for j in joint:
 		if j["a"] == f and j["at"] == Vector2.INF:
@@ -100,64 +99,24 @@ func hit(sim, i: int, f: Form, amount: float) -> void:
 		return
 	var H: Horde = sim.horde
 	if f.el >= 0:
-		_mark(sim, H, i, f.el, amount)
-		if f.el2 >= 0 and f.el2 != f.el and sim.abilities.mix == null:      # prototype: there it colours the Ladungshieb instead
-			_mark(sim, H, i, f.el2, amount)     # K85: the orb in its second socket: on the state the first just left it sets their reaction off
+		H.rx_el[i] = f.el                # the picture only: it takes the colour of what struck it
+		H.rx_until[i] = sim.time + STATE_TIME
+		if reacts(f) and H.rx_spell_t[i] <= sim.time and pending.size() < int(time_of("spell_queue")):
+			H.rx_spell_t[i] = sim.time + time_of("spell_gap")
+			ignite(sim, f.el2, f.el, i, amount)
 	if not fused.is_empty():
 		_fused_hit(sim, H, i, f.id, amount)
 
-func _mark(sim, H: Horde, i: int, el: int, amount: float) -> void:
-	var now: float = sim.time
-	var se := H.rx_el[i]
-	if se >= 0 and se != el and H.rx_until[i] >= now and H.rx_spell_t[i] <= now and not pair(el, se).is_empty() \
-			and pending.size() < int(time_of("spell_queue")):
-		H.rx_spell_t[i] = now + time_of("spell_gap")
-		spend(sim, i)
-		ignite(sim, el, se, i, amount)
-		return
-	H.rx_el[i] = el
-	H.rx_until[i] = now + STATE_TIME
+## Does f carry orbs of two elements? Only then its hits react.
+static func reacts(f: Form) -> bool:
+	return f != null and f.el >= 0 and f.el2 >= 0 and f.el2 != f.el and not pair(f.el, f.el2).is_empty()
 
-## A blow of her blade (rx_weapon_hit): under the wings of light it leaves light on an enemy without a state. The
-## finishers that set states off come with the large talent nodes (package 4).
+## A blow of her weapon under the wings of light leaves a mark of light: 15 % more damage while it lasts.
 func weapon_hit(sim, i: int) -> void:
-	if wings_until <= sim.time:
-		return
-	var H: Horde = sim.horde
-	if H.rx_el[i] < 0 or H.rx_until[i] < sim.time:
-		H.rx_el[i] = 5
-		H.rx_until[i] = sim.time + STATE_TIME
-		_winged = H.ids[i]
+	if wings_until > sim.time:
+		sim.horde.mark_until[i] = maxf(sim.horde.mark_until[i], sim.time + STATE_TIME)
 
-## A finishing hit of her weapon (3, 6, 9) with element `el` on a state of another element: the reaction of the pair
-## goes off with the damage of the hit and uses the state up (rx_weapon_hit). Other hits, hits without an element and
-## pairs without a reaction leave the state on.
-func finisher(sim, i: int, dealt: float, k: int, el: int) -> void:
-	var H: Horde = sim.horde
-	if _winged == H.ids[i]:
-		_winged = -1
-		return
-	if k <= 0 or k % 3 != 0 or el < 0 or i < 0 or i >= H.count:
-		return
-	var se := H.rx_el[i]
-	if se < 0 or H.rx_until[i] < sim.time or se == el or pair(el, se).is_empty():
-		return
-	spend(sim, i)
-	ignite(sim, el, se, i, dealt)
-
-## The reaction eats the state and everything elemental on the body: burning, slowing, the shock, the ice (rx_spend).
-func spend(sim, i: int) -> void:
-	var H: Horde = sim.horde
-	if H.frozen[i] > 0.0 or H.rx_el[i] == 1:
-		H.hit_stun[i] = minf(H.hit_stun[i], 0.1)
-	H.rx_until[i] = 0.0
-	H.burn_time[i] = 0.0
-	H.slow_time[i] = 0.0
-	H.slow_factor[i] = 1.0
-	H.shock_time[i] = 0.0
-	H.frozen[i] = 0.0
-
-## Element a sets state b of enemy i off (rx_ignite): the ignition at once, the reaction after half of it.
+## Elements a and b react on enemy i (rx_ignite): the ignition at once, the reaction after half of it.
 func ignite(sim, a: int, b: int, i: int, base: float, fusion: bool = false) -> void:
 	var H: Horde = sim.horde
 	if pending.size() >= PENDING_MAX:
@@ -247,23 +206,15 @@ func offers(ab: Abilities) -> Array:
 			if a.rank < AbilityData.MAX_RANK or b.rank < AbilityData.MAX_RANK or a.fused > 0 or b.fused > 0 or pair(a.el, b.el).is_empty():
 				continue
 			out.append({"type": "fusion", "id": FUSION, "level": AbilityData.MAX_RANK, "active": true, "fa": a.id, "fb": b.id, "key": key(a.el, b.el)})
-	# a gift ("Gabe"): an element of one of her abilities and one of her weapon that react; one a run
+	# a gift ("Gabe"): the pair of an ability with orbs of two elements; one a run
 	if not duo.is_empty():
 		return out
-	for f in ab.active + ab.passive:
-		var es: int = (f as Form).el
-		if es < 0:
+	var seen_k := {}
+	for f: Form in ab.active:
+		if not reacts(f) or seen_k.has(key(f.el, f.el2)):
 			continue
-		for we in weapon_els:
-			if int(we) == es or pair(es, int(we)).is_empty() or duo.has(key(es, int(we))):
-				continue
-			var k := key(es, int(we))
-			var dup := false
-			for q in out:
-				if q["type"] == "duo" and q["key"] == k:
-					dup = true
-			if not dup:
-				out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": k, "el": es, "el2": int(we)})
+		seen_k[key(f.el, f.el2)] = true
+		out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": key(f.el, f.el2), "el": f.el, "el2": f.el2, "of": f.id})
 	return out
 
 ## The name of a fusion wherever it is shown (user 22.12.2026): its two abilities, not its reaction, which also goes off
@@ -282,6 +233,34 @@ static func order(a: int, b: int) -> Array:
 		return [a, b] if around(a) else [b, a]
 	return [a, b] if ORDER.find(AbilityData.form_key(a)) <= ORDER.find(AbilityData.form_key(b)) else [b, a]
 
+## A hit of her weapon throws a fusion (Packs): the first one now, the second where its first hit falls (_joint_run).
+## False when neither finds anyone.
+func joint_throw(sim, f: Form, vf: Dictionary, vp: Dictionary) -> bool:
+	var p := partner(f)
+	var first := f if order(f.id, p.id)[0] == f.id else p
+	var second := p if first == f else f
+	var va := vf if first == f else vp
+	var vb := vp if first == f else vf
+	if not first.cast(sim, va):
+		if not second.cast(sim, vb):
+			return false
+		f.casts += 1
+		return true
+	f.casts += 1
+	if first.chose("f_echo"):
+		sim.abilities.echo_add(first, va)
+	joint = joint.filter(func(j): return sim.abilities.active.has(j["keep"]))
+	var near := around(first.id)
+	joint.append({"keep": f, "a": first, "b": second, "va": va, "vb": vb, "at": Vector2.INF, "near": near, "both": near and around(second.id), "t": 0.0, "ta": JOINT_GAP, "tb": 0.0,
+		"more_a": 0, "more_b": 1})
+	return true
+
+## Every step (Abilities.step): the second halves of the fusions thrown so.
+func joint_go(sim) -> void:
+	for k in range(joint.size() - 1, -1, -1):
+		if not sim.abilities.active.has(joint[k]["keep"]) or _joint_run(sim, joint[k]):
+			joint.remove_at(k)
+
 ## The common cooldown of a fusion in steps: the middle of both.
 func joint_cooldown(sim, f: Form, p: Form) -> float:
 	return (float(f.values(sim)["cooldown"]) + float(p.values(sim)["cooldown"])) * 0.5
@@ -295,12 +274,12 @@ static func joint_times(f: Form, own: float, common: float) -> int:
 	return 1 + more
 
 ## A step of a fused ability after its cooldown fell (Abilities.step); returns its cooldown. The keeper of the place
-## runs the cast of both, its partner only waits. `go` (K85): a hit of her weapon released it, or her weapon finds no one.
-func joint_step(sim, f: Form, enabled: bool, go: bool = true) -> float:
+## runs the cast of both, its partner only waits. Without her weapon only (tests, measuring); in the game joint_throw.
+func joint_step(sim, f: Form, enabled: bool) -> float:
 	if f.fused == 0 or apart:
 		if not apart:
 			return 0.0
-		if enabled and go and f.cooldown <= 0.0:
+		if enabled and f.cooldown <= 0.0:
 			var w := f.values(sim)
 			if f.cast(sim, w):
 				f.casts += 1
@@ -310,7 +289,7 @@ func joint_step(sim, f: Form, enabled: bool, go: bool = true) -> float:
 	if p == null or not enabled:
 		return f.cooldown
 	var cd := f.cooldown
-	if cd <= 0.0 and go:
+	if cd <= 0.0:
 		var common := joint_cooldown(sim, f, p)
 		var first := f if order(f.id, p.id)[0] == f.id else p
 		var second := p if first == f else f
@@ -400,13 +379,13 @@ func fusion_text(sim, k: String, a: int, b: int) -> String:
 	var how := "erst %s, am ersten Treffer dann %s"
 	if around(o[0]):
 		how = "%s und %s gleichzeitig um dich" if around(o[1]) else "erst %s um dich, am ersten Treffer dann %s"
-	return "Beide loesen zusammen aus: %s. Der zweite Platz wird frei.\nIhre Treffer zuenden die Reaktion sofort, hoechstens alle %s s je Gegner." % [
+	return "Ein Auto-Hit wirft beide: %s. Der zweite Platz wird frei.\nIhre Treffer zuenden die Reaktion sofort, hoechstens alle %s s je Gegner." % [
 		how % [AbilityData.title(o[0]), AbilityData.title(o[1])], ("%.1f" % fus_gap(sim, k)).replace(".", ",")]
 
-## The common cooldown as a row of a card or the pause.
+## How long the hit takes that throws both, as a row of a card or the pause.
 func cooldown_row(sim, f: Form, p: Form) -> Array:
-	var s := Form.secs(roundf(joint_cooldown(sim, f, p) / 6.0) / 10.0)
-	return ["Gemeinsame Abklingzeit", s, s]
+	var s := Form.secs(Packs.joint_steps(sim, f, p) / 60.0)
+	return [Form.TIME_ROW, s, s]
 
 ## What the ranks of a fusion raise, as rows [label, at rank a, at rank b]: the damage of its reaction (fus_factor).
 func fusion_rows(sim, k: String, a: int, b: int) -> Array:
@@ -446,7 +425,7 @@ func card(sim, o: Dictionary) -> Dictionary:
 		return {"id": GIFT, "type": "duo", "key": o["key"], "title": "Gabe: " + String(Pg.get("name", "")), "kind": "Gabe", "gift": true,
 			"element": "%s + %s" % [AbilityData.element_name(int(o["el"])), AbilityData.element_name(int(o["el2"]))], "el": int(o["el"]), "el2": int(o["el2"]),
 			"form": "", "active": false, "rank": 1, "new": true, "rows": [], "rname": Pg.get("name", ""),
-			"text": "%s\n\nDiese Reaktion wird um 25 %% staerker. Sie verbindet ein Element deiner Faehigkeiten mit dem Element deiner Waffe." % Pg.get("text", "")}
+			"text": "%s\n\nDiese Reaktion wird um 25 %% staerker. Sie gehoert zu den zwei Kugeln in %s." % [Pg.get("text", ""), AbilityData.title(int(o["of"])) if o.has("of") else "deiner Faehigkeit"]}
 	var ab: Abilities = sim.abilities
 	var fa := ab.find(o["fa"])
 	var fb := ab.find(o["fb"])

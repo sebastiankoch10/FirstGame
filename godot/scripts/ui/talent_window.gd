@@ -17,7 +17,7 @@ const ZOOM_MIN := 0.28
 const ZOOM_MAX := 1.4
 const ZOOM_START := 0.62
 const STAGE_Y := 104.0
-const STAGE_H := 80.0
+const STAGE_H := 140.0            # a row of the class tree: name, when it comes, the seven stones, its stage
 const AREA_COL := {"fight": Color("E8836A"), "magic": Color("86A9F7"), "survive": Color("7FCF8E"), "move": Color("E9C76E"), "": Color("CDB98F")}
 const AREA_NAME := {"fight": "KAMPF", "magic": "MAGIE", "survive": "UEBERLEBEN", "move": "BEWEGUNG"}
 const AREA_AT := {"fight": 180.0, "magic": 0.0, "survive": 90.0, "move": 270.0}
@@ -28,7 +28,6 @@ const DOWN_COL := Color("F07272")
 const NEW_COL := Color("F2A65A")
 const POINT_COL := Color("9CC8FF")    # the talent points: the blue of the account
 const NOTE_BAD := Color("FF8A7A")
-const STAGE_KEYS := ["weapon_hit", "weapon_flow", "combo_charge", "weapon_nine"]
 const TIP_W := 390.0
 const PREVIEW_W := 620.0
 
@@ -39,7 +38,8 @@ var cam := Vector2.ZERO           # the net point in the middle of the map
 var zoom := ZOOM_START
 var hover := ""                   # node under the pointer
 var hover_stage := -1             # stage of the class tree under the pointer
-var hover_gem: Array = []         # [stage row, element] of a stone of the element versions under the pointer
+var hover_row := -1               # row of the class tree under the pointer
+var hover_gem: Array = []         # [row, element] of a stone of the element versions under the pointer
 var force_gem: Array = []         # pictures (talent_gem=row:el): this stone counts as under the pointer
 var hover_way: Array = []         # the nodes still to buy on the way to the hovered one
 var planning := false             # a click plans instead of learning
@@ -121,9 +121,9 @@ func _process(dt: float) -> void:
 	hover = force_hover if force_hover != "" else (_node_at(p) if drag.is_empty() or not drag["moved"] else "")
 	hover_gem = force_gem if not force_gem.is_empty() else _gem_at(p)
 	hover_stage = -1 if not hover_gem.is_empty() else _stage_at(p)
+	hover_row = _row_at(p)
 	if hover_gem.size() == 2 and hover == "":
-		var st: Dictionary = sim.talents.stages()[hover_gem[0]]
-		preview.present(sim.talents.klass, Talents.group_of(String(st["id"])), int(hover_gem[1]))
+		preview.present(sim.talents.klass, String(sim.talents.rows()[hover_gem[0]]["id"]), int(hover_gem[1]))
 	else:
 		preview.hide_picture()
 	hover_way = sim.talents.path_to(hover, sim.talents.plan if planning else []) if hover != "" else []
@@ -167,33 +167,27 @@ func _node_at(p: Vector2) -> String:
 			best = n["id"]
 	return best
 
-func stage_rect(i: int) -> Rect2:
+## Row i of the class tree.
+func row_rect(i: int) -> Rect2:
 	return Rect2(LEFT.position.x + 16.0, LEFT.position.y + STAGE_Y + i * STAGE_H, LEFT.size.x - 32.0, STAGE_H - 10.0)
 
-## The seven stones of the element versions sit at the last row of a group, right of its second line, once the group
-## is complete (talent_big_reached; the ring of the elements of the GameMaker version).
-const GEM_R := 8.5
-const GEM_GAP := 21.0
-func gem_at(row: int, el: int) -> Vector2:
-	var r := stage_rect(row)
-	return Vector2(r.end.x - 14.0 - (ElementBank.COUNT - 1 - el) * GEM_GAP, r.position.y + 50.0)
+## The button of stage i (+50 % damage), at the foot of its row.
+func stage_rect(i: int) -> Rect2:
+	var id: String = sim.talents.stages()[i]["id"]
+	var r := row_rect(sim.talents.groups().find(id))
+	return Rect2(r.position.x + 8.0, r.end.y - 36.0, r.size.x - 16.0, 28.0)
 
-## The rows that carry the stones: the last stage of each complete group.
-func gem_rows() -> Array:
-	var T := sim.talents
-	var st := T.stages()
-	var out: Array = []
-	for i in st.size():
-		var g := Talents.group_of(String(st[i]["id"]))
-		var last := i == st.size() - 1 or Talents.group_of(String(st[i + 1]["id"])) != g
-		if last and T.reached(g):
-			out.append(i)
-	return out
+## The seven stones of the element versions, in every row.
+const GEM_R := 11.0
+const GEM_GAP := 34.0
+func gem_at(row: int, el: int) -> Vector2:
+	var r := row_rect(row)
+	return Vector2(r.end.x - 24.0 - (ElementBank.COUNT - 1 - el) * GEM_GAP, r.position.y + 76.0)
 
 func _gem_at(p: Vector2) -> Array:
 	if not LEFT.has_point(p):
 		return []
-	for row in gem_rows():
+	for row in sim.talents.rows().size():
 		for el in ElementBank.COUNT:
 			if gem_at(row, el).distance_to(p) <= GEM_R + 2.0:
 				return [row, el]
@@ -203,24 +197,30 @@ func _gem_at(p: Vector2) -> Array:
 func _gem_click(row: int, el: int) -> void:
 	var T := sim.talents
 	var B := sim.bank
-	var g := Talents.group_of(String(T.stages()[row]["id"]))
+	var g := String(T.rows()[row]["id"])
 	if B.is_owned(g, el):
 		B.set_active(g, -1 if B.active_of(g) == el else el)
 		audio.play("ui_click", 0.8)
 	else:
-		var why := B.buy_reason(T.reached(g), g, el)
+		var why := B.buy_reason(g, el)
 		if why != "":
 			note = why
 			note_t = 3.0
 			audio.play("ui_back", 0.6)
 			return
-		B.buy(sim, T.reached(g), g, el)
+		B.buy(sim, g, el)
 		audio.play("spell_upgrade", 0.8)
 	sim.refresh_stats()
 
 func _stage_at(p: Vector2) -> int:
 	for i in sim.talents.stages().size():
 		if stage_rect(i).has_point(p):
+			return i
+	return -1
+
+func _row_at(p: Vector2) -> int:
+	for i in sim.talents.rows().size():
+		if row_rect(i).has_point(p):
 			return i
 	return -1
 
@@ -424,6 +424,8 @@ func _draw() -> void:
 		Ui.text(self, Ui.sans_b(), MAP.get_center().x, MAP.end.y - 40.0, note, 19, Color(NOTE_BAD, a), 1, 0.7)
 	if T.refunded:
 		Ui.text(self, Ui.sans_b(), MAP.get_center().x, MAP.position.y + 72.0, "Das Netz hat sich geaendert: alle Talentpunkte sind zurueck", 18, NEW_COL, 1, 0.7)
+	elif T.stages_back:
+		Ui.text(self, Ui.sans_b(), MAP.get_center().x, MAP.position.y + 72.0, "Auto-Hits kommen jetzt von selbst: die Punkte aus dem Klassenbaum sind zurueck", 18, NEW_COL, 1, 0.7)
 
 func _button(r: Rect2, label: String, id: String, on: bool = false, active: bool = true) -> void:
 	var over := r.has_point(Ui.mouse(self)) and active
@@ -447,66 +449,19 @@ func _bar() -> void:
 	for i in row.size():
 		_button(Rect2(MAP.position.x + i * (w + gap), BAR_Y, w, 40.0), row[i][0], row[i][1], row[i][2], row[i][3])
 
-## Her class tree: the auto-hit stages in their order, each with the net points it asks for; below, her points.
+## Her class tree: a row for everything of her hits that can carry an element, with the minute it comes (Packs), its
+## seven stones and, where one stands there, the stage of +50 % damage; below, her points.
 func _left() -> void:
 	var T := sim.talents
 	Ui.panel(self, LEFT, Ui.CARD, Ui.GOLD_LO)
 	var cx := LEFT.get_center().x
 	Ui.text(self, Ui.cond_b(), cx, LEFT.position.y + 30.0, "KLASSENBAUM", 16, Ui.ACCENT, 1, 0.5)
 	Ui.text(self, Ui.serif_b(), cx, LEFT.position.y + 66.0, "ARKANISTIN" if T.klass == "mage" else "SAMURAI", 28, Ui.GOLD_HI, 1, 0.8)
-	var st := T.stages()
-	for i in st.size():
-		var r := stage_rect(i)
-		var learned := i < T.tree
-		var next := i == T.tree
-		var why := T.stage_reason(sim, i) if next else ""
-		var ready := next and why == ""
-		if i > 0:
-			var a := stage_rect(i - 1)
-			draw_line(Vector2(a.position.x + 34.0, a.end.y - 4.0), Vector2(r.position.x + 34.0, r.position.y + 4.0), Ui.GOLD if learned else Color(Ui.GOLD_LO, 0.5), 3.0)
-		var fill := Color(0.17, 0.13, 0.06, 0.96) if learned else Color(0.05, 0.05, 0.07, 0.95)
-		draw_rect(r, fill)
-		var rim := Ui.GOLD_HI if learned else (Color(POINT_COL, 0.6 + 0.4 * sin(time * 5.0)) if ready else (Ui.GOLD_LO if next else Color(Ui.GOLD_LO, 0.45)))
-		draw_rect(r, rim, false, 2.0 if learned or ready else 1.0)
-		if hover_stage == i:
-			draw_rect(r.grow(2.0), Color(Ui.GOLD_HI, 0.5), false, 1.0)
-		var icon := Ui.tex("tal_" + String(st[i]["id"]))
-		var ir := Rect2(r.position.x + 10.0, r.position.y + 9.0, 52.0, 52.0)
-		if icon != null:
-			draw_texture_rect(icon, ir, false, Color.WHITE if learned else Color(0.55, 0.55, 0.6, 0.85))
-		Ui.text(self, Ui.sans_b(), r.position.x + 74.0, r.position.y + 24.0, String(st[i]["name"]), 18, Ui.GOLD_HI if learned else Ui.TEXT, 0, 0.6)
-		var line := "gelernt"
-		var col := Ui.GOLD
-		if not learned:
-			var need := int(st[i]["need"])
-			line = "lernbar: Klick" if ready else ("braucht %d Punkte im Netz" % need)
-			col = POINT_COL if ready else (NOTE_BAD if next and T.spent_net() < need else Ui.MUTED)
-			if next and not ready and T.spent_net() >= need:
-				line = why
-		Ui.text(self, Ui.sans(), r.position.x + 74.0, r.position.y + 50.0, line, 16, col, 0, 0.5)
-	# the stones of the element versions at the complete groups
-	var B := sim.bank
-	for row in gem_rows():
-		var g := Talents.group_of(String(st[row]["id"]))
-		var act := B.active_of(g)
-		for el in ElementBank.COUNT:
-			var c := gem_at(row, el)
-			var own := B.is_owned(g, el)
-			var can := not own and B.stock[el] >= ElementBank.COST
-			if own:
-				Ui.element_gem(self, c.x, c.y, GEM_R, el, act == el)
-			else:
-				draw_circle(c, GEM_R, Color(0.03, 0.03, 0.04, 0.95))
-				draw_arc(c, GEM_R, 0.0, TAU, 20, Color(Ui.element_col(el), 0.95 if can else 0.35), 1.5, true)
-			if act == el:
-				draw_arc(c, GEM_R + 3.0, 0.0, TAU, 24, Color(1, 1, 1, 0.85), 1.5, true)
-			if hover_gem.size() == 2 and hover_gem[0] == row and hover_gem[1] == el:
-				draw_arc(c, GEM_R + 5.0, 0.0, TAU, 24, Ui.GOLD_HI, 1.5, true)
-		if act >= 0:
-			var rr := stage_rect(row)
-			draw_rect(Rect2(rr.position.x, rr.position.y, 4.0, rr.size.y), Ui.element_col(act))
+	var rows := T.rows()
+	for i in rows.size():
+		_class_row(i, rows[i])
 	# her points
-	var y := LEFT.position.y + STAGE_Y + st.size() * STAGE_H + 26.0
+	var y := LEFT.position.y + STAGE_Y + rows.size() * STAGE_H + 26.0
 	draw_line(Vector2(LEFT.position.x + 24.0, y - 12.0), Vector2(LEFT.end.x - 24.0, y - 12.0), Color(Ui.GOLD_LO, 0.5), 1.0)
 	Ui.text(self, Ui.cond_b(), cx, y + 10.0, "TALENTPUNKTE", 16, Ui.ACCENT, 1, 0.5)
 	var free := T.points_free(sim)
@@ -524,6 +479,63 @@ func _left() -> void:
 	if A.bonus > 0:
 		Ui.text(self, Ui.sans(), cx, y + 204.0, "davon %d Testpunkte" % A.bonus, 15, NEW_COL, 1, 0.5)
 
+## When row R of the class tree comes in a run.
+static func when(R: Dictionary) -> String:
+	var at: float = Packs.AT[int(R["pack"]) - 1]
+	return "von Anfang an" if at <= 0.0 else "ab Minute %d" % int(at / 60.0)
+
+static func row_icon(group: String) -> String:
+	return "tal_" + group + ("" if group.ends_with("flow") else "_1")
+
+func _class_row(i: int, R: Dictionary) -> void:
+	var T := sim.talents
+	var B := sim.bank
+	var r := row_rect(i)
+	var g := String(R["id"])
+	var act := B.active_of(g)
+	draw_rect(r, Color(0.05, 0.05, 0.07, 0.95))
+	draw_rect(r, Color(Ui.GOLD_LO, 0.7), false, 1.0)
+	if hover_row == i:
+		draw_rect(r.grow(2.0), Color(Ui.GOLD_HI, 0.35), false, 1.0)
+	if act >= 0:
+		draw_rect(Rect2(r.position.x, r.position.y, 4.0, r.size.y), Ui.element_col(act))
+	var icon := Ui.tex(row_icon(g))
+	draw_texture_rect(icon, Rect2(r.position.x + 12.0, r.position.y + 8.0, 48.0, 48.0), false)
+	var nm := String(R["name"])
+	Ui.text(self, Ui.sans_b(), r.position.x + 72.0, r.position.y + 21.0, nm, Ui.fit_size(Ui.sans_b(), nm, 18, r.size.x - 82.0, 13), Ui.GOLD_HI, 0, 0.6)
+	Ui.text(self, Ui.sans(), r.position.x + 72.0, r.position.y + 45.0, when(R), 16, Ui.TEXT2, 0, 0.5)
+	Ui.text(self, Ui.sans(), r.position.x + 14.0, r.position.y + 76.0, "Element", 15, Ui.MUTED, 0, 0.5)
+	for el in ElementBank.COUNT:
+		var c := gem_at(i, el)
+		var own := B.is_owned(g, el)
+		if own:
+			Ui.element_gem(self, c.x, c.y, GEM_R, el, act == el)
+		else:
+			draw_circle(c, GEM_R, Color(0.03, 0.03, 0.04, 0.95))
+			draw_arc(c, GEM_R, 0.0, TAU, 20, Color(Ui.element_col(el), 0.95 if B.stock[el] >= ElementBank.COST else 0.35), 1.5, true)
+		if act == el:
+			draw_arc(c, GEM_R + 3.0, 0.0, TAU, 24, Color(1, 1, 1, 0.85), 1.5, true)
+		if hover_gem.size() == 2 and hover_gem[0] == i and hover_gem[1] == el:
+			draw_arc(c, GEM_R + 5.0, 0.0, TAU, 24, Ui.GOLD_HI, 1.5, true)
+	var st := T.stage_of(g)
+	if st < 0:
+		var tx := String(R["text"][0])
+		Ui.text(self, Ui.sans(), r.position.x + 14.0, r.end.y - 22.0, tx, Ui.fit_size(Ui.sans(), tx, 15, r.size.x - 28.0, 12), Ui.MUTED, 0, 0.5)
+		return
+	var q := stage_rect(st)
+	var learned := st < T.tree
+	var why := "" if learned else T.stage_reason(sim, st)
+	var ready := not learned and why == ""
+	draw_rect(q, Color(0.17, 0.13, 0.06, 0.96) if learned else Color(0.03, 0.03, 0.05, 0.95))
+	draw_rect(q, Ui.GOLD_HI if learned else (Color(POINT_COL, 0.6 + 0.4 * sin(time * 5.0)) if ready else Color(Ui.GOLD_LO, 0.6)), false, 2.0 if learned or ready else 1.0)
+	if hover_stage == st:
+		draw_rect(q.grow(2.0), Color(Ui.GOLD_HI, 0.5), false, 1.0)
+	Ui.text(self, Ui.sans_b(), q.position.x + 10.0, q.get_center().y, "+50 % Schaden", 16, Ui.GOLD_HI if learned else Ui.TEXT, 0, 0.6)
+	var line := "gelernt" if learned else ("lernbar: Klick" if ready else why)
+	if not learned and T.spent_net() < int(T.stages()[st]["need"]):
+		line = "ab %d Netzpunkten" % int(T.stages()[st]["need"])
+	Ui.text(self, Ui.sans(), q.end.x - 10.0, q.get_center().y, line, Ui.fit_size(Ui.sans(), line, 15, q.size.x - 140.0, 11), Ui.GOLD if learned else (POINT_COL if ready else Ui.MUTED), 2, 0.5)
+
 ## What the learned nodes and stages give, summed (talent_stat of every value).
 func _right() -> void:
 	var T := sim.talents
@@ -533,7 +545,7 @@ func _right() -> void:
 	Ui.text(self, Ui.sans(), cx, RIGHT.position.y + 56.0, "Summe aller gelernten Knoten", 15, Ui.MUTED, 1, 0.5)
 	var keys: Array = []
 	for k in T.cache:
-		if not STAGE_KEYS.has(k) and absf(float(T.cache[k])) > 0.00001:
+		if absf(float(T.cache[k])) > 0.00001:
 			keys.append(k)
 	keys.sort()
 	var y := RIGHT.position.y + 92.0
@@ -770,6 +782,8 @@ func _draw_top(ci: Control) -> void:
 		_tip_gem(ci, hover_gem[0], hover_gem[1])
 	elif hover_stage >= 0:
 		_tip_stage(ci, hover_stage)
+	elif hover_row >= 0:
+		_tip_row(ci, hover_row)
 
 ## A card near the pointer: [[font, size, text, colour], ...] lines, wrapped.
 func _card(ci: Control, rows: Array, anchor: Vector2) -> Rect2:
@@ -852,7 +866,7 @@ func version_text(group: String, el: int) -> Array:
 			out.append(WeaponElements.TEXT[el])
 		return out
 	var hits := "1 bis 3" if fam == "core" else ("4 bis 6" if fam == "flow" else "7 bis 9")
-	out.append(("Zauber %s: " if mage else "Hiebe %s: ") % hits + WeaponElements.TEXT[el])
+	out.append("Auto-Hits %s: " % hits + WeaponElements.TEXT[el])
 	if fam == "form3":
 		if mage:
 			out.append(["Makellos wird der Drachenatem: ein breiter Feuerstrahl, 10 s, er schwenkt durch die dichteste Gruppe und entzuendet.",
@@ -860,27 +874,26 @@ func version_text(group: String, el: int) -> Array:
 				"Makellos wird die Gewitterkrone: 8 s lang trifft ein Blitz nacheinander alles im Bild.",
 				"Makellos bleibt der Sternenstrahl."][mini(el, 3)])
 		else:
-			out.append("Ohne Version der Ladung tragen auch die Schwertkreise dieses Element.")
+			out.append("Ohne eigenes Element tragen auch die Schwertkreise dieses.")
 	return out
 
 func _tip_gem(ci: Control, row: int, el: int) -> void:
 	var T := sim.talents
 	var B := sim.bank
-	var st: Dictionary = T.stages()[row]
-	var g := Talents.group_of(String(st["id"]))
-	var gname := String(st["name"]).trim_suffix(" II").trim_suffix(" I")
-	var rows: Array = [[Ui.serif_b(), 22, "%s: %s" % [gname, ElementBank.NAMES[el]], Ui.element_col(el)], [Ui.cond_b(), 15, "ELEMENTVERSION DER STUFE", Ui.MUTED]]
+	var R: Dictionary = T.rows()[row]
+	var g := String(R["id"])
+	var rows: Array = [[Ui.serif_b(), 22, "%s: %s" % [R["name"], ElementBank.NAMES[el]], Ui.element_col(el)], [Ui.cond_b(), 15, "ELEMENTVERSION  -  " + when(R).to_upper(), Ui.MUTED]]
 	for l in version_text(g, el):
 		rows.append([Ui.sans(), 17, String(l), Ui.TEXT2])
 	if B.is_owned(g, el):
 		rows.append([Ui.sans_b(), 16, "Aktiv  -  Klick schaltet aus" if B.active_of(g) == el else "Erworben  -  Klick aktiviert", Ui.UP])
 	else:
-		var why := B.buy_reason(T.reached(g), g, el)
+		var why := B.buy_reason(g, el)
 		rows.append([Ui.sans_b(), 16, ("Klick: kaufen fuer %d %s-Partikel (vorhanden %d)" % [int(ElementBank.COST), ElementBank.NAMES[el], int(B.stock[el])]) if why == "" else why,
 			Ui.UP if why == "" else NOTE_BAD])
 		rows.append([Ui.sans(), 15, "Gekauft bleibt sie fuer immer; wechseln kostet nichts.", Ui.MUTED])
 	# right of the column beside its row, so that it hides no other stones of the class tree
-	var r := _card(ci, rows, Vector2(LEFT.end.x + 12.0 - 26.0, stage_rect(row).position.y - 22.0))
+	var r := _card(ci, rows, Vector2(LEFT.end.x + 12.0 - 26.0, row_rect(row).position.y - 22.0))
 	_picture(ci, r)
 
 ## The preview under the card of the stone (above it when the screen ends there).
@@ -893,6 +906,14 @@ func _picture(ci: Control, card: Rect2) -> void:
 		at = Vector2(card.end.x + 8.0, card.position.y)
 	ci.draw_rect(Rect2(at, size).grow(2.0), Ui.GOLD_LO)
 	ci.draw_texture_rect(preview.texture(), Rect2(at, size), false)
+
+func _tip_row(ci: Control, i: int) -> void:
+	var R: Dictionary = sim.talents.rows()[i]
+	var rows: Array = [[Ui.serif_b(), 22, String(R["name"]), Ui.GOLD_HI], [Ui.cond_b(), 15, when(R).to_upper(), Ui.MUTED]]
+	for l in R["text"]:
+		rows.append([Ui.sans(), 17, String(l), Ui.TEXT2])
+	rows.append([Ui.sans(), 16, "Kommt in jedem Lauf von selbst und kostet keinen Talentpunkt. Die sieben Steine geben ihr ein Element.", Ui.MUTED])
+	_card(ci, rows, Ui.mouse(self))
 
 func _tip_stage(ci: Control, i: int) -> void:
 	var T := sim.talents

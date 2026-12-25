@@ -8,12 +8,12 @@ extends Node
 
 const SIZE := Vector2i(960, 600)
 const FOV := 24.0                     # closer than the game's camera: she and the dummy fill the small picture
-const MINUTE := 5
+const MINUTE := 20                    # all three packages of her hits are there (Packs.clock)
 const NEAR := {"samurai": 46.0, "mage": 150.0}      # her distance to the dummy
 const ENEMIES := 5
 const ENDLESS := 1.0e9
-# the hits of her combo a stage owns: the preview strikes only those, the charges run the whole combo
-const HITS := {"core": [1, 3], "flow": [4, 6], "form3": [7, 9]}
+# the package whose hits a row of the class tree is about: the preview strikes only those
+const PACK := {"core": 0, "flow": 1, "form3": 2}
 
 var restore: Callable                 # WorldView.apply_floor of the run
 var vp: SubViewport
@@ -96,22 +96,18 @@ func _build(klass: String) -> void:
 	vp.add_child(fx)
 	fx.setup(sim, world, rig, audio)
 
-## Keeps her combo on the hits of the version (all charges full for the discharge of "Ladung").
-func _hold() -> void:
-	var mage := sim.hero.klass == "mage"
-	if HITS.has(_group):
-		var first: int = HITS[_group][0]
-		var last: int = HITS[_group][1]
-		var seq: int = sim.arcane.seq if mage else sim.heavy.seq
-		if seq < first - 1 or seq >= last:
-			if mage:
-				sim.arcane.seq = first - 1
-			else:
-				sim.heavy.seq = first - 1
-	elif mage:
+## Keeps her hits on the package of the version. The wave and the circles come from last strikes alone: of the
+## Arkanistin the discharge that is full, of the Samurai one finale after the other.
+static func hold(sim: Sim, group: String) -> void:
+	var P := sim.packs
+	P.got = Packs.COUNT
+	if PACK.has(group):
+		P.pack = PACK[group]
+	elif sim.hero.klass == "mage":
 		sim.arcane.charge = 3
 	else:
-		sim.heavy.charge = 3
+		P.pack = 2
+		P.points = Packs.NEED
 
 ## Between her and the dummy.
 func _middle() -> Vector3:
@@ -123,7 +119,7 @@ func _process(dt: float) -> void:
 	_rest = minf(_rest + dt, 0.1)
 	while _rest >= U.DT:
 		_rest -= U.DT
-		_hold()
+		hold(sim, _group)
 		sim.step({})
 		for e in sim.take_events():
 			fx.handle(e)

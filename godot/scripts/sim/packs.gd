@@ -1,25 +1,35 @@
 class_name Packs
 extends RefCounted
-## Prototype of the test room (user 25.12.2026, docs/Design/Progression & Builds.md "Probe: ein Zauber je Hieb"): the
-## hit is the clock of the abilities. Every hit of the Samurai throws exactly one of them, hit 1 the one on place 1,
-## hit 2 that on place 2, hit 3 that on place 3; none has a cooldown of its own any more. How long a hit takes follows
-## from the weight of its ability, and that time is the wind-up. Three hits that land make a strike of its own, the
-## Ladungshieb: it throws the ability of its package in the pattern (Muster) of the package, three side by side, again
-## and again, or all around her. The third package ends with the finale: all three abilities at once.
-## With nobody in reach of the blade she strikes into the air at whom the ability reaches; that gives no charge.
-## The second orb of an ability colours the Ladungshieb (user 25.12.2026, "Ladungshieb faerben"): the hits go on throwing
-## the ability itself, the Ladungshieb throws it and its version in the element of that orb by turns (Feuerball,
-## Eisblume, Feuerball), and in the finale that version flies. It throws no more than without the orb, and the orb sets
-## nothing off by itself here (Reactions.hit).
-## Nothing of this runs unless Heavy.packs is set (option hiebe, key H of the test room): the game itself is unchanged.
+## The packages of her hits (user 25.12.2026, docs/Design/Progression & Builds.md "Pakete: ein Zauber je Hieb"): the hit
+## is the clock of the active abilities. Every hit of her weapon throws exactly one of them, hit 1 the one on place 1,
+## hit 2 that on place 2, hit 3 that on place 3; none has a cooldown of its own and none goes off without a hit. How
+## long a hit takes follows from the weight of its ability, and that time is the wind-up. Three hits that land make a
+## strike of its own, the Ladungshieb: it throws the ability of its package in the form (Muster) of the package, three
+## side by side, again and again, or all around her. The third package ends with the finale: all three abilities at once.
+## With nobody in reach of the weapon she strikes into the air at whom the ability reaches; that gives no charge.
+## The packages come with the time of the run, not from the talents: hits 1-3 from the start, 4-6 from minute 10, 7-9
+## with the finale from minute 20. In a real game (`ask`) a window comes with each: the form of package 2, then the form
+## of package 1 anew; without it they come by themselves with DEFAULT.
+## The second orb of an ability colours the Ladungshieb: the hits go on throwing the ability itself, the Ladungshieb
+## throws it and its version in the element of that orb by turns (Feuerball, Eisblume, Feuerball), and in the finale that
+## version flies. It throws no more than without the orb. Every hit of either sets their reaction off (Reactions.hit).
+## Both classes: the Samurai's blows are Heavy, the Arkanistin's spells of the staff Arcane; each asks start() for its
+## next strike and calls release() when the blow or the spell goes off.
 
 const MUSTER: Array[String] = ["faecher", "echo", "rundum"]
 const MUSTER_NAMES := {"faecher": "Faecher", "echo": "Echo", "rundum": "Rundum"}
+const MUSTER_TEXT := {"faecher": "Der Ladungshieb wirft den Zauber dreimal nebeneinander.",
+	"echo": "Der Ladungshieb wirft den Zauber dreimal kurz nacheinander.", "rundum": "Der Ladungshieb wirft den Zauber in alle Richtungen um dich."}
 const NEED := 3                   # hits that landed until the Ladungshieb
-## The three hits of each package and its last strike as rows of Heavy.TABLE (pose sheet, arc, hit-stop).
+const COUNT := 3
+const AT: Array[float] = [0.0, 600.0, 1200.0]                 # second of the run from which a package is hers
+const DEFAULT: Array[String] = ["faecher", "rundum"]          # package 1 starts with the Faecher
+## The three hits of each package and its last strike: rows of Heavy.TABLE (pose sheet, arc, hit-stop) or spells of the
+## Arkanistin's staff.
 const HITS := [[1, 2, 3], [4, 5, 3], [7, 8, 3]]
 const LAST: Array[int] = [6, 6, 9]
-## First values, open until the user has played them: the steps a hit takes by the weight of its ability. The weight
+const GROUPS: Array[String] = ["core", "flow", "form3"]       # the rows of her class tree whose element a package plays
+## First values (user 25.12.2026: "Ja, ins Spiel" with these times): the steps a hit takes by the weight of its ability. The weight
 ## is the cooldown the ability has in the game (steps).
 const LIGHT := 48.0
 const MEDIUM := 72.0
@@ -41,29 +51,57 @@ const SUMMON_GAP := 60.0
 var pack := 0                     # the package that comes next or runs: 0-2
 var step := 0                     # its next hit: 0-2
 var points := 0                   # hits of it that landed
-var muster: Array[String] = ["faecher", "rundum"]   # of package 1 and 2; package 3 has the finale
-## The running strike: pack, hit (0-2, 3 the Ladungshieb or the finale), forms (what it throws), k (row of the table),
-## steps, reach (how far it looks for its target), landed.
+var got := 1                      # how many packages are hers
+var ask := false                  # a real game: a window comes with every new package (Sim.step, Progress.open_form_choice)
+var muster: Array[String] = DEFAULT.duplicate()     # the forms of package 1 and 2; package 3 has the finale
+var finishes := 0                 # last strikes so far (Combo-Schild, Klingenwirbel)
+## The running strike: pack, hit (0-2, 3 the Ladungshieb or the finale), forms (what it throws), k (row of the table or
+## spell of the staff), steps, reach (how far it looks for its target), landed.
 var now := {}
 var gather := 0.0
+var broken_at := -10.0            # when damage last took charges, and how many (HUD)
+var broken_n := 0
 var later: Array = []             # the Echo: [steps left, form, values]
 var twins := {}                   # ability with a second orb of another element -> its version in that element
-var orbs_were := PackedInt32Array()     # the containers before the test room filled them
 
-static func put(sim, on: bool) -> void:
-	var old: Packs = sim.heavy.packs
-	sim.heavy.packs = Packs.new() if on else null
-	sim.abilities.mix = sim.heavy.packs
-	if old != null and not old.orbs_were.is_empty():
-		sim.elements.orbs = old.orbs_were
-	if on:
-		sim.heavy.packs.refresh(sim)
+## The packages come with the time (Sim.step). In the test room they are those of its minute, up and down.
+func clock(sim) -> void:
+	if sim.room != null:
+		_have(count_at(sim.room.minute * 60.0))
+	elif not ask:
+		_have(maxi(got, count_at(sim.time)))
+	elif due(sim) > 0 and not sim.paused():
+		sim.progress.open_form_choice(sim, due(sim))
+
+## How many packages are hers at second t of the run.
+static func count_at(t: float) -> int:
+	var n := 0
+	for a in AT:
+		n += 1 if t >= a else 0
+	return n
+
+## The package whose time has come and that she does not have yet, 0 without one.
+func due(sim) -> int:
+	return got if got < COUNT and sim.time >= AT[got] else 0
+
+func _have(n: int) -> void:
+	got = n
+	if pack >= got:
+		pack = 0
+		step = 0
+		points = 0
+
+## The window was answered: the form goes to the package that is new, at the third one to package 1.
+func take(sim, p: int, form: String) -> void:
+	muster[1 if p == 1 else 0] = form
+	_have(p + 1)
+	sim.emit({"t": "pack_open", "pack": p, "muster": form, "x": sim.hero.x, "y": sim.hero.y})
 
 ## Keeps the second versions with their abilities (same rank, same choices). In the test room no container runs dry.
 func refresh(sim) -> void:
 	var A: Array = sim.abilities.active
 	for f: Form in twins.keys():
-		if not A.has(f) or (twins[f] as Form).el != f.el2:
+		if not A.has(f) or (twins[f] as Form).el != f.el2 or f.el2 == f.el:
 			twins.erase(f)
 	for f: Form in A:
 		if f.el2 < 0 or f.el2 == f.el:
@@ -71,12 +109,11 @@ func refresh(sim) -> void:
 		if not twins.has(f):
 			var t := Abilities.make(Abilities.fassung(f.id, f.el2))
 			t.mixed_in = true
+			t.el2 = f.el               # its hits react as those of the ability itself
 			t.picks = sim.abilities.picks_of(t.id)
 			twins[f] = t
 		(twins[f] as Form).rank = f.rank
 	if sim.room != null:
-		if orbs_were.is_empty():       # the title switches the prototype on before there is a room
-			orbs_were = sim.elements.orbs.duplicate()
 		for el in Elements.COUNT:
 			sim.elements.orbs[el] = maxi(1, sim.elements.orbs[el])
 
@@ -88,7 +125,17 @@ func twin(f: Form) -> Form:
 static func second(i: int, fan: bool) -> bool:
 	return i == 0 if fan else i % 2 == 1
 
-## The pattern of package p goes on to the next one (a click on it).
+## An orb in the first socket made another version `n` of ability f: what runs and what the Echo still owes goes on with it.
+func swap(sim, f: Form, n: Form) -> void:
+	refresh(sim)
+	if not now.is_empty():
+		now["forms"] = (now["forms"] as Array).map(func(o): return n if o == f else o)
+	for L in later:
+		if L[1] == f:
+			L[1] = n
+			L[2] = _values(sim, n)
+
+## The form of package p goes on to the next one (the test room: a click on it).
 func turn(p: int) -> void:
 	if p < muster.size():
 		muster[p] = MUSTER[(MUSTER.find(muster[p]) + 1) % MUSTER.size()]
@@ -124,22 +171,40 @@ static func reach(f: Form, v: Dictionary) -> float:
 		return FormWirbel.WHIRL_R + 40.0
 	return v["range"]
 
-func _reaches(sim, f: Form) -> bool:
-	return f != null and sim.horde.nearest(sim.hero.x, sim.hero.y, reach(f, f.values(sim))) >= 0
+## How far f reaches, or the farther one of a fusion.
+static func far(sim, f: Form) -> float:
+	var p: Form = sim.reactions.partner(f)
+	var r := reach(f, f.values(sim))
+	return r if p == null else maxf(r, reach(p, p.values(sim)))
 
-## Steps from the start of a hit with f to the start of the next one. What shortens cooldowns shortens the wind-up.
+func _reaches(sim, f: Form) -> bool:
+	return f != null and sim.horde.nearest(sim.hero.x, sim.hero.y, far(sim, f)) >= 0
+
+## Steps from the start of a hit with f to the start of the next one. What shortens cooldowns shortens the wind-up. The
+## hit of a fusion takes the middle of its two.
 static func steps_of(sim, f: Form) -> float:
 	if f == null:
 		return BARE
+	var p: Form = sim.reactions.partner(f)
+	return _steps(sim, f) if p == null else joint_steps(sim, f, p)
+
+static func joint_steps(sim, f: Form, p: Form) -> float:
+	return (_steps(sim, f) + _steps(sim, p)) * 0.5
+
+static func _steps(sim, f: Form) -> float:
+	return maxf(SHORTEST, wind(f, f.values(sim)["cooldown"]) / _tick(sim))
+
+## The wind-up of an ability whose cooldown stands at cd (its cards show it for a rank).
+static func wind(f: Form, cd: float) -> float:
 	var base := float(AbilityData.entry(f.id)["cooldown"])
-	var w := LIGHT if base <= LIGHT_UNTIL else (MEDIUM if base <= MEDIUM_UNTIL else HEAVY)
-	return maxf(SHORTEST, w * float(f.values(sim)["cooldown"]) / base / _tick(sim))
+	return (LIGHT if base <= LIGHT_UNTIL else (MEDIUM if base <= MEDIUM_UNTIL else HEAVY)) * cd / base
 
 static func _tick(sim) -> float:
 	return 1.0 + sim.hero.cd_speed + (1.0 if sim.hero.desperate() else 0.0)
 
-## The next strike begins when it finds someone (Heavy.step): first in the reach of the blade, else of the ability.
-func start(sim, hv, as_counter: bool) -> void:
+## The next strike when it finds someone (Heavy.step, Arcane.step): first in the reach of her weapon, else of the
+## ability. Returns the index of its target, -1 without one; `now` then says what it is.
+func start(sim) -> int:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
 	var last := charged()
@@ -156,24 +221,26 @@ func start(sim, hv, as_counter: bool) -> void:
 		var f := spell(sim, s)
 		forms = [] if f == null else [f]
 	var k: int = LAST[pack] if last else HITS[pack][s]
-	var far := float(Heavy.SHAPE[k - 1][0]) + 8.0
-	var t := H.nearest(hero.x, hero.y, far)
+	var staff: bool = hero.klass == "mage"
+	var own := Arcane.RANGE if staff else float(Heavy.SHAPE[k - 1][0]) + 8.0
+	var wide := own
+	var t: int = sim.arcane.target(sim, own) if staff else H.nearest(hero.x, hero.y, own)
 	if t < 0:
 		for f in forms:
-			far = maxf(far, reach(f, f.values(sim)))
-		t = H.nearest(hero.x, hero.y, far)
+			wide = maxf(wide, far(sim, f))
+		t = H.nearest(hero.x, hero.y, wide)
 		if t < 0:
-			return
+			return -1
 	var n := FINALE * hero.spell_cdr / _tick(sim) if last and pack == 2 else steps_of(sim, forms[0] if not forms.is_empty() else null)
-	now = {"pack": pack, "hit": NEED if last else s, "forms": forms, "k": k, "steps": n, "reach": far, "landed": false}
+	now = {"pack": pack, "hit": NEED if last else s, "forms": forms, "k": k, "steps": n, "reach": wide, "air": wide > own, "landed": false}
 	gather = 0.0
 	if last:
 		points = 0
 		step = 0
-		pack = (pack + 1) % 3
+		pack = (pack + 1) % got
 	else:
 		step = (s + 1) % 3
-	hv._start(sim, t, as_counter)
+	return t
 
 ## The lengths of the eight poses: blow and follow-through are short, all the rest is the held wind-up.
 func frames(T: Dictionary) -> Array:
@@ -190,14 +257,15 @@ func frames(T: Dictionary) -> Array:
 	out[hold] = maxi(4, roundi(now["steps"]) - used)
 	return out
 
-## The blade's share: the quick cuts of combo 2 are slow here and strike like the others, the finale as ever.
-func factor(k: int) -> float:
-	return Heavy.SHAPE[8][2] if k == 9 else 1.0
+## The element the running strike plays (Sim.hit_element): that of its package.
+func group() -> String:
+	return GROUPS[int(now.get("pack", pack))]
 
 # ---------------------------------------------------------------- the strike
 
-## Every step (Heavy.step): the casts of the Echo that are still to come; the running strike gathers its light.
-func tick(sim, hv) -> void:
+## Every step of her weapon: the casts of the Echo that are still to come; the running strike gathers its light. `q` is
+## how far the wind-up is (0..1, from 1 on the strike is out), `on` whether a strike runs, `dir` where she aims.
+func tick(sim, on: bool, q: float, dir: float) -> void:
 	refresh(sim)
 	for i in range(later.size() - 1, -1, -1):
 		var L: Array = later[i]
@@ -205,17 +273,21 @@ func tick(sim, hv) -> void:
 		if L[0] <= 0:
 			later.remove_at(i)
 			if sim.abilities.enabled and sim.hero.hp > 0.0 and sim.abilities.works(L[1]):
-				_ahead(sim, L[1], L[2], hv.dir)
-	if not hv.on:
+				_ahead(sim, L[1], L[2], dir)
+				sim.emit({"t": "ab_release", "x": sim.hero.x, "y": sim.hero.y, "dir": dir, "el": L[1].el, "els": [L[1].el], "gap": 0, "echo": true})     # every throw of the Echo flashes at the weapon
+	if not on:
 		now = {}
 		return
-	if now.is_empty() or (now["forms"] as Array).is_empty() or hv.clock >= hv.strokes[0]["t0"] - 6.0:
+	if now.is_empty():
 		return
-	if hv.clock >= gather:
-		var q: float = clampf(hv.clock / maxf(1.0, hv.strokes[0]["t0"]), 0.0, 1.0)
-		gather = hv.clock + (5.0 if now["hit"] == NEED else lerpf(12.0, 6.0, q))
+	now["q"] = q
+	if (now["forms"] as Array).is_empty() or q >= 0.92:
+		return
+	now["t"] = float(now.get("t", 0.0)) + 1.0
+	if now["t"] >= gather:
+		gather = now["t"] + (5.0 if now["hit"] == NEED else lerpf(12.0, 6.0, q))
 		var F := colours()
-		sim.emit({"t": "ab_pack_gather", "x": sim.hero.x, "y": sim.hero.y, "dir": hv.dir, "el": F[int(hv.clock / 6.0) % F.size()], "q": q, "last": now["hit"] == NEED})
+		sim.emit({"t": "ab_pack_gather", "x": sim.hero.x, "y": sim.hero.y, "dir": dir, "el": F[int(now["t"] / 6.0) % F.size()], "q": q, "last": now["hit"] == NEED})
 
 ## The elements of what the running strike throws.
 func colours() -> Array:
@@ -232,7 +304,7 @@ func colours() -> Array:
 func look(radius: float) -> float:
 	return maxf(radius + 24.0, float(now.get("reach", 0.0)))
 
-## The blade reached someone: the hit gives its charge, once.
+## Her weapon reached someone: the hit gives its charge, once.
 func landed(sim) -> void:
 	if now.is_empty() or now["landed"]:
 		return
@@ -241,22 +313,36 @@ func landed(sim) -> void:
 		points += 1
 		sim.emit({"t": "charge", "n": points})
 
-## Damage on her sets the running package back to its first hit, as in the game; a full charge stays.
-func broken() -> void:
+## Damage on her sets the running package back to its first hit; a full charge stays.
+func broken(at: float) -> void:
 	if points < NEED and (now.is_empty() or now["hit"] < NEED):
+		if points > 0:
+			broken_at = at
+			broken_n = points
 		points = 0
 		step = 0
 
+## A charge from elsewhere (Gegenschlag after a perfect dodge).
+func add_point(sim) -> void:
+	if points < NEED:
+		points += 1
+		sim.emit({"t": "charge", "n": points})
+
 ## The blow goes off (its first stroke starts): now the abilities leave.
 func release(sim, dir: float) -> void:
-	if now.is_empty() or not sim.abilities.enabled:
+	if now.is_empty():
+		return
+	var last: bool = now["hit"] == NEED
+	if last:
+		finishes += 1
+		sim.on_finish()
+	if not sim.abilities.enabled:
 		return
 	var els: Array = []
-	var last: bool = now["hit"] == NEED
 	var pattern: String = muster[now["pack"]] if last and now["pack"] < 2 else ""
 	for f: Form in now["forms"]:
 		if sim.abilities.find(f.id) != f:
-			continue                   # taken off its place while she wound up (list of the test room)
+			continue                   # taken off its place while she wound up (list of the test room; an orb: swap)
 		var t: Form = twin(f) if last else null
 		var both: Array = [f]
 		if t != null and pattern == "":
@@ -265,8 +351,12 @@ func release(sim, dir: float) -> void:
 		els.append((both[0] as Form).el)
 		if t != null:
 			els.append(t.el)
-		if f.fused != 0 and sim.reactions.partner(f) != null:
-			both.append(sim.reactions.partner(f))      # a fusion throws its two together
+		var p: Form = sim.reactions.partner(f)
+		if p != null and pattern == "" and both[0] == f and not _whirls(f) and not _whirls(p):
+			sim.reactions.joint_throw(sim, f, _values(sim, f), _values(sim, p))      # the second falls where the first strikes
+			continue
+		if p != null:
+			both.append(p)
 		for g: Form in both:
 			var v := _values(sim, g)
 			var m: Form = t if g == f else null
@@ -382,3 +472,31 @@ func _pattern(sim, f: Form, v: Dictionary, pattern: String, dir: float, m: Form 
 		else:
 			var d := maxf(me.distance_to(goal), r * 1.8)
 			_throw_at(sim, g, w, me + Vector2(U.ldx(d, a), U.ldy(d, a)))
+
+# ---------------------------------------------------------------- the window of a new package, the saved run
+
+## The three cards of the window of package p (Progress.open_form_choice): the forms, the one package 1 has first.
+func cards(sim, p: int) -> Array:
+	var out: Array = []
+	var target := 1 if p == 1 else 0
+	var f := spell(sim, target)
+	for m in MUSTER:
+		out.append({"type": "form", "form": m, "pack": p, "target": target, "title": MUSTER_NAMES[m], "text": MUSTER_TEXT[m], "ability": -1 if f == null else f.id,
+			"held": p == 2 and muster[0] == m, "id": -1, "rank": 0, "rows": []})
+	return out
+
+func snapshot() -> Dictionary:
+	return {"got": got, "muster": Array(muster), "pack": pack, "step": step, "points": points}
+
+func load_from(S: Dictionary) -> void:
+	got = clampi(int(S.get("got", 1)), 1, COUNT)
+	var m: Array = S.get("muster", [])
+	for i in mini(m.size(), muster.size()):
+		if MUSTER.has(String(m[i])):
+			muster[i] = String(m[i])
+	pack = clampi(int(S.get("pack", 0)), 0, got - 1)
+	step = clampi(int(S.get("step", 0)), 0, 2)
+	points = clampi(int(S.get("points", 0)), 0, NEED)
+
+func state() -> Array:
+	return [got, pack, step, points, finishes, muster, later.size()]

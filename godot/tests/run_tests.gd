@@ -124,9 +124,12 @@ func _init() -> void:
 		if a == "long":
 			long = true
 		elif a.begins_with("only="):
-			only = a.substr(5)         # one file of tests only, e.g. only=behemoth runs tests/behemoth_tests.gd
+			only = a.substr(5)         # one file of tests only, e.g. only=behemoth runs tests/behemoth_tests.gd; only=core those of this file
 	if long:
 		test_whole_run()
+	elif only == "core":
+		core_first()
+		core_last()
 	elif only != "":
 		Form.rules_test = only in ["ability", "form", "passive"]
 		AbilityData.bare = true
@@ -134,16 +137,7 @@ func _init() -> void:
 		Form.rules_test = false
 		AbilityData.bare = false
 	else:
-		test_units()
-		test_map()
-		test_walk_and_roll()
-		test_jump()
-		test_hero_damage()
-		test_lives()
-		test_heavy()
-		test_combos()
-		test_counter()
-		test_progress()
+		core_first()
 		Form.rules_test = true      # the rule checks of the forms measure without choice ranks (fmc_rules_test)
 		AbilityData.bare = true     # and with the numbers of the template
 		suite("ability")
@@ -197,22 +191,37 @@ func _init() -> void:
 		suite("story")
 		suite("rules")
 		AbilityData.bare = false
-		test_tune()
-		test_spawn()
-		test_enemy_blow()
-		test_foe_heavy()
-		test_zones()
-		test_shots()
-		test_elites()
-		test_population()
-		test_pickups()
-		test_run_end()
-		test_bot_run()
-		test_determinism()
+		core_last()
 	OS.remove_logger(errors)
 	check("tests: no script error during the run", errors.n == 0, "%d, see SCRIPT ERROR above" % errors.n)
 	print("GODOT TESTS: %d PASS, %d FAIL" % [passed, failed])
 	quit(1 if failed > 0 else 0)
+
+func core_first() -> void:
+	test_units()
+	test_map()
+	test_walk_and_roll()
+	test_jump()
+	test_hero_damage()
+	test_lives()
+	test_heavy()
+	test_combos()
+	test_counter()
+	test_progress()
+
+func core_last() -> void:
+	test_tune()
+	test_spawn()
+	test_enemy_blow()
+	test_foe_heavy()
+	test_zones()
+	test_shots()
+	test_elites()
+	test_population()
+	test_pickups()
+	test_run_end()
+	test_bot_run()
+	test_determinism()
 
 func test_units() -> void:
 	check("units: direction east", near(U.pdir(0, 0, 10, 0), 0.0))
@@ -358,17 +367,16 @@ func test_hero_damage() -> void:
 	hero = s.hero
 	hero.dodge_timer = 0.1
 	check("damage: no damage during the roll", not hero.receive(s, 50.0, Hero.HURT_NORMAL, hero.x, hero.y) and near(hero.hp, 104.0))
-	# damage sets the running combo back, not the finale
+	# damage sets the running package back to its first hit, a full charge stays
 	s = quiet()
-	s.heavy.seq = 2
+	s.packs.step = 2
+	s.packs.points = 2
 	s.hero.receive(s, 1.0, 0.0, 0, 0)
-	check("damage: sets the running combo back to its start", s.heavy.seq == 0)
-	s.heavy.seq = 5
+	check("damage: sets the running package back to its first hit", s.packs.step == 0 and s.packs.points == 0 and s.packs.broken_n == 2)
+	s = quiet()
+	s.packs.points = Packs.NEED
 	s.hero.receive(s, 1.0, 0.0, 0, 0)
-	check("damage: combo 2 falls back to its first cut", s.heavy.seq == 3)
-	s.heavy.seq = 8
-	s.hero.receive(s, 1.0, 0.0, 0, 0)
-	check("damage: the finale is protected", s.heavy.seq == 8)
+	check("damage: a full charge stays", s.packs.charged())
 	# level growth
 	hero = quiet().hero
 	hero.apply_level(5)
@@ -405,113 +413,92 @@ func test_lives() -> void:
 func test_heavy() -> void:
 	check("heavy: nine hits in the table", Heavy.TABLE.size() == 9 and Heavy.SHAPE.size() == 9)
 	check("heavy: shapes of combo 1", Heavy.SHAPE[0] == [136.0, 46.0, 1.0] and Heavy.SHAPE[1] == [172.0, 15.0, 1.0] and Heavy.SHAPE[2] == [142.0, 84.0, 1.0])
-	check("heavy: combo 2 cuts all around at 60 %", Heavy.SHAPE[3] == [120.0, 180.0, 0.6] and Heavy.SHAPE[5] == [120.0, 180.0, 0.6])
+	check("heavy: hits 4 to 6 cut all around", Heavy.SHAPE[3] == [120.0, 180.0, 1.0] and Heavy.SHAPE[5] == [120.0, 180.0, 1.0])
 	check("heavy: the finale's cut deals four times the damage", Heavy.SHAPE[8] == [170.0, 180.0, 4.0])
 	var s := quiet()
 	var e := dummy(s, 100.0, 0.0, 1000.0)
 	run(s, 2)
 	check("heavy: starts by itself at a target in reach", s.heavy.on and s.heavy.k == 1)
 	check("heavy: aims at the target", near(s.heavy.dir, 0.0, 0.5))
-	run(s, 24)
-	check("heavy: nothing lands during the wind-up", near(s.horde.hp[e], 1000.0))
-	run(s, 10)
+	run(s, int(s.heavy.strokes[0]["t0"]) - 4)
+	check("heavy: nothing lands during the wind-up", near(s.horde.hp[e], 1000.0) and s.heavy.strokes[0]["t0"] > 30.0)
+	run(s, 14)
 	check("heavy: hit 1 deals round(40 + 2 * 1.5) = 43", near(s.horde.hp[e], 957.0), "hp %f" % s.horde.hp[e])
 	check("heavy: the struck enemy staggers", s.horde.hit_stun[e] > 0.0)
 	check("heavy: hit-stop of 4 steps on the first contact", events(s, "heavy_hit").size() == 1)
-	check("heavy: without talents only hit 1 (weapon_hits_unlocked)", quiet().heavy.unlocked() == 1)
-	# one hit per second in combo 1, hits 1 2 3 1 (Schwertfolge I and II)
+	# at the start three hits and the Ladungshieb, one hit per second without an ability
 	s = quiet()
-	s.talents.force_hits(s, 3)
 	dummy(s, 100.0, 0.0)
 	var ks: Array = []
 	var at: Array = []
-	for i in 260:
+	for i in 400:
 		s.step({})
 		for ev in s.take_events():
 			if ev["t"] == "heavy_start":
 				ks.append(ev["k"])
 				at.append(s.tick)
-	check("heavy: with Schwertfolge I and II hits 1 2 3 repeat", ks == [1, 2, 3, 1, 2] or ks == [1, 2, 3, 1], str(ks))
-	check("heavy: one hit per second", at.size() >= 3 and at[1] - at[0] >= 60 and at[1] - at[0] <= 66, str(at))
+	check("heavy: from the start hits 1 2 3 and the Ladungshieb, without any talent", ks.slice(0, 5) == [1, 2, 3, 6, 1], str(ks))
+	check("heavy: one hit per second", at.size() >= 3 and at[1] - at[0] >= 60 and at[1] - at[0] <= 70, str(at))
 	# the thrust reaches further and is narrow
 	s = quiet()
-	s.talents.force_hits(s, 3)
-	s.heavy.seq = 1
+	s.packs.step = 1
 	var side := dummy(s, 0.0, -160.0, 1000.0)
 	var front := dummy(s, 150.0, 0.0, 1000.0)
-	run(s, 40)
+	run(s, 56)
 	check("heavy: the thrust is narrow and long", s.heavy.k == 2 and s.horde.hp[front] < 1000.0 and near(s.horde.hp[side], 1000.0),
 		"k %d front %f side %f" % [s.heavy.k, s.horde.hp[front], s.horde.hp[side]])
 
 func test_combos() -> void:
-	# every stage: combo 1 twice (two charges), combo 2 (third charge), the finale, then combo 1 again
+	check("packs: hits 1-3 from the start, 4-6 from minute 10, 7-9 from minute 20",
+		[0.0, 599.0, 600.0, 1199.0, 1200.0, 1800.0].map(func(t): return Packs.count_at(t)) == [1, 1, 2, 2, 3, 3])
+	# from minute 20: three packages, the finale, then from the first again
 	var s := quiet()
-	s.progress.level = 10
-	s.hero.apply_level(10)
-	s.talents.force_hits(s, 9)
+	s.time = 1200.0
 	dummy(s, 70.0, 0.0)
 	var far := dummy(s, 0.0, 300.0)
 	var ks: Array = []
-	var charges: Array = []
+	var points: Array = []
 	var circles := 0
-	for i in 900:
+	for i in 1400:
 		s.step({})
 		for ev in s.take_events():
 			match ev["t"]:
 				"heavy_start":
 					ks.append(ev["k"])
-					charges.append(s.heavy.charge)
+					points.append(s.packs.points)
 				"sword_circle":
 					circles += 1
 		if ks.size() >= 13:
 			break
-	check("combo: every stage plays 1 2 3, 1 2 3, 4 5 6, 7 8 9, 1", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1], str(ks))
-	check("combo: the finisher of combo 1 gives a charge, at most two", charges.size() >= 7 and charges[3] == 1 and charges[6] == 2, str(charges))
-	check("combo: combo 2 gives the third, the finale spends them", charges.size() >= 13 and charges[9] == 0 and charges[12] == 0 and s.heavy.charge == 0, str(charges))
+	check("packs: from minute 20 she strikes 1 2 3 and the Ladungshieb, 4 5 6 and the Ladungshieb, 7 8 9 and the finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1], str(ks))
+	check("packs: three hits that land charge, the last strike spends it", points == [0, 1, 2, 0, 0, 1, 2, 0, 0, 1, 2, 0, 0], str(points))
 	run(s, 200)
-	for ev in s.take_events():
-		if ev["t"] == "sword_circle":
-			circles += 1
+	circles += events(s, "sword_circle").size()
 	check("combo: the finale sends three sword circles", circles == 3, "%d" % circles)
-	var ring_dmg := float(U.gm_round(float(U.gm_round(40.0 + s.hero.power * 1.5)) * 1.5 * s.heavy.ring_more()))
+	var ring_dmg := float(U.gm_round(float(U.gm_round(40.0 + s.hero.power * 1.5)) * 1.5))
 	check("combo: each circle strikes a far enemy once", near(100000.0 - s.horde.hp[far], ring_dmg * 3.0, 0.5), "lost %f, one ring %f" % [100000.0 - s.horde.hp[far], ring_dmg])
-	# Klingentanz: no finale; combo 2 ends and the charges are gone
+	# between minute 10 and 20: two packages, no finale
 	s = quiet()
-	s.talents.force_hits(s, 6)
+	s.time = 600.0
 	dummy(s, 70.0, 0.0)
 	ks = []
-	for i in 700:
+	for i in 900:
 		s.step({})
 		for ev in s.take_events():
 			if ev["t"] == "heavy_start":
 				ks.append(ev["k"])
-		if ks.size() >= 10:
+		if ks.size() >= 9:
 			break
-	check("combo: Klingentanz opens combo 2, not the finale", ks == [1, 2, 3, 1, 2, 3, 4, 5, 6, 1], str(ks))
-	check("combo: leaving combo 2 spends the charges", s.heavy.charge == 0)
-	check("combo: hits by the stages of the class tree", _unlocked(0) == 1 and _unlocked(1) == 2 and _unlocked(2) == 3 and _unlocked(3) == 6
-		and _unlocked(5) == 6 and _unlocked(6) == 9, "%d %d %d %d %d %d" % [_unlocked(0), _unlocked(1), _unlocked(2), _unlocked(3), _unlocked(5), _unlocked(6)])
-	# the cuts of combo 2 hit all around her
+	check("packs: from minute 10 the second package, no finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 1], str(ks))
+	# the cuts of the second package hit all around her
 	s = quiet()
-	s.talents.force_hits(s, 6)
-	s.heavy.seq = 3
-	s.heavy.charge = 2
+	s.packs.got = 2
+	s.packs.pack = 1
 	var behind := dummy(s, -90.0, 0.0, 1000.0)
 	dummy(s, 90.0, 0.0, 1000.0)
-	run(s, 12)
+	run(s, 56)
 	var base := float(U.gm_round(40.0 + s.hero.power * 1.5))
-	check("combo: hit 4 cuts all around at 60 %", s.heavy.k >= 4 and near(1000.0 - s.horde.hp[behind], float(U.gm_round(base * 0.6)), 0.5) or s.horde.hp[behind] < 1000.0 - base * 0.6,
-		"k %d lost %f" % [s.heavy.k, 1000.0 - s.horde.hp[behind]])
-
-## Hits open after the first `stages` stages of the Samurai's class tree.
-func _unlocked(stages: int) -> int:
-	var t := Talents.new()
-	t.set_class("samurai")
-	t.tree = stages
-	t.rebuild(null)
-	var h := Heavy.new()
-	h.talents = t
-	return h.unlocked()
+	check("combo: hit 4 cuts all around", s.heavy.k == 4 and near(1000.0 - s.horde.hp[behind], base, 0.5), "k %d lost %f" % [s.heavy.k, 1000.0 - s.horde.hp[behind]])
 
 func test_counter() -> void:
 	var s := quiet()
@@ -519,9 +506,9 @@ func test_counter() -> void:
 	s.heavy.counter_until = 2.0
 	run(s, 2)
 	check("counter: the next hit is a counter", s.heavy.on and s.heavy.counter)
-	check("counter: half the wind-up", s.heavy.length < 60.0 - 10.0, "length %f" % s.heavy.length)
+	check("counter: half the wind-up", s.heavy.length < Packs.BARE - 10.0, "length %f" % s.heavy.length)
 	var e := 0
-	run(s, 30)
+	run(s, 36)
 	check("counter: one and a half times the damage", near(1000.0 - s.horde.hp[e], float(U.gm_round(43.0 * 1.5)), 0.5), "lost %f" % (1000.0 - s.horde.hp[e]))
 	check("counter: a longer stagger", s.horde.hit_stun[e] > 0.3)
 

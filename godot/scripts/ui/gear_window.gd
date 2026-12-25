@@ -246,7 +246,7 @@ func _hero_card() -> void:
 	Ui.text(self, Ui.serif_b(), HERO.get_center().x, y + 44, "ARKANISTIN" if hero.klass == "mage" else "SAMURAI", 30, Ui.GOLD_HI, 1, 0.8)
 	Ui.text(self, Ui.cond_b(), HERO.get_center().x, y + 78, "STUFE %d" % sim.progress.level, 17, Ui.MUTED, 1, 0.6)
 	var rows: Array = [["Leben", "%d / %d" % [int(ceilf(hero.hp)), int(hero.max_hp)]], ["Kraft", "%.1f" % hero.power],
-		["Wirkflaeche", "%d %%" % int(roundf(hero.spell_area * 100.0))], ["Abklingzeit", "%d %%" % int(roundf(hero.spell_cdr * 100.0))]]
+		["Wirkflaeche", "%d %%" % int(roundf(hero.spell_area * 100.0))], ["Ausholzeit", "%d %%" % int(roundf(hero.spell_cdr * 100.0))]]
 	var yy := y + 120.0
 	for row in rows:
 		Ui.text(self, Ui.sans(), x + 32, yy, row[0], 19, Ui.MUTED, 0, 0.5)

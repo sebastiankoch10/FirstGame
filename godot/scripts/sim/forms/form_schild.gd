@@ -155,7 +155,7 @@ func _choices(sim, v: Dictionary) -> void:
 					casts += 1
 					sim.emit(tag("ab_spark", {"x": hero.x, "y": hero.y, "points": points, "gap": 0.0}))
 	if el == 5:
-		var n: int = sim.heavy.finishes
+		var n: int = sim.packs.finishes
 		if fin < 0:
 			fin = n
 		if n > fin:

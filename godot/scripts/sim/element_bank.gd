@@ -4,7 +4,7 @@ extends RefCounted
 ## every particle carries one of the seven elements and counts on the account of its element when she picks it up; the
 ## account stays between runs. From it she buys the element versions of the stages of her class tree: 500 particles
 ## of the element each, kept for good; the first one bought works at once, switching is free and loses nothing
-## (talent_big_buy, talent_big_set_active). A stage plays its version only while all its ranks are learned.
+## (talent_big_buy, talent_big_set_active). A version needs no talent point (user 25.12.2026).
 ## Drops (element_roll, element_elite_drop, element_boss_burst): a normal enemy leaves one particle of a random element
 ## (all seven alike since K71, own generator), an elite three large ones of random elements worth 6, a miniboss 10 worth
 ## 6 and a main boss 24 worth 10 in the colours of its identity; the large ones give no experience.
@@ -93,20 +93,18 @@ func active_of(group: String) -> int:
 	return el if is_owned(group, el) else -1
 
 ## "" when the version can be bought now, else the reason (talent_big_block_reason).
-func buy_reason(reached: bool, group: String, el: int) -> String:
+func buy_reason(group: String, el: int) -> String:
 	if el < 0 or el >= COUNT:
 		return "Unbekanntes Element"
 	if is_owned(group, el):
 		return "Bereits erworben"
-	if not reached:
-		return "Erst alle Raenge der Stufe lernen"
 	if stock[el] < COST:
 		return "Zu wenig %s-Partikel (%d von %d)" % [NAMES[el], int(stock[el]), int(COST)]
 	return ""
 
 ## Buys a version (talent_big_buy): the first one of a stage starts working at once.
-func buy(sim, reached: bool, group: String, el: int) -> bool:
-	if buy_reason(reached, group, el) != "":
+func buy(sim, group: String, el: int) -> bool:
+	if buy_reason(group, el) != "":
 		return false
 	stock[el] -= COST
 	owned[key(group, el)] = true

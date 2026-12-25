@@ -8,12 +8,11 @@ extends RefCounted
 var id := 0
 var key := ""                     # the form: "geschoss", "kette", "nova", "aura", "schild", "begleiter"
 var el := AbilityData.STEEL
-var el2 := -1                     # K85: the orb in the second socket of an active ability (-1 empty): another element sets the reaction of the two off, the same one makes its hits stronger
-var mixed_in := false                 # prototype (Packs): the second version of an ability, thrown by the Ladungshieb only
+var el2 := -1                     # the orb in the second socket of an active ability (-1 empty): one of another element lets its hits react (Reactions.hit) and colours its Ladungshieb (Packs), the same one makes its hits stronger
+var mixed_in := false             # the second version of an ability, thrown by the Ladungshieb only (Packs.twins)
 var active := true
 var rank := 1
-var cooldown := 0.0               # active: steps until the next cast; below zero it is ready and waits for a hit of her weapon
-var due := -1.0                   # K85: a hit of her weapon released it: steps until its turn (0: it casts as soon as it finds a target), -1 none
+var cooldown := 0.0               # active, without her weapon (tests, measuring): steps until the next cast; in the game 0, the hits throw it
 var casts := 0
 ## What the picture shows of this ability while it lasts (fx_abilities.gd reads it every frame). Each is a dictionary
 ## with at least `id`, `x`, `y` (its ground point) and `look`: "shot" (a hot head with light and wake, `h` art pixels
@@ -513,6 +512,12 @@ func add_picture(t: Dictionary) -> Dictionary:
 
 static func fmt(v: float) -> String:
 	return "%d" % int(roundf(v))
+
+const TIME_ROW := "Dauer des Auto-Hits"
+
+## How long the hit takes that throws it, at two ranks: the row of an active ability on its cards (Packs.wind).
+func time_row(va: Dictionary, vb: Dictionary) -> Array:
+	return [TIME_ROW, secs(Packs.wind(self, va["cooldown"]) / 60.0), secs(Packs.wind(self, vb["cooldown"]) / 60.0)]
 
 static func secs(v: float) -> String:
 	return ("%.2f s" % v) if absf(v * 10.0 - roundf(v * 10.0)) > 0.001 else ("%.1f s" % v)

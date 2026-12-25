@@ -4,9 +4,10 @@ extends RefCounted
 ## Exile 2, every class starts at its own point (godot/data/talent_net.json, written by tests/tools/godot/talent_net.py).
 ## A talent point buys one node next to the start or to a learned node; a far node can be bought with the whole way to
 ## it at once, or planned first and learned later. A node is given back when everything else stays joined to the start
-## and the auto-hit stages keep the net points they ask for. The class tree beside the net holds the auto-hit stages
-## in their order (weapon_hits_unlocked, scripts/talents of the GameMaker version); each asks for talent points spent in
-## the net before, as many as GameMaker's small nodes in front of it, so the stages come at the same account levels.
+## and the stages of the class tree keep the net points they ask for.
+## The class tree beside the net: four rows, what of her hits can carry an element (ElementBank; no talent points), and
+## two stages with +50 % damage that cost a point each. The hits themselves come with the time of the run (Packs, user
+## 25.12.2026), not from here: a save of the older tree gives its stages back (tree_version), their points are free again.
 ## The points come from the account level (Account.points_total), each class spends them on its own (talent_account_sync).
 
 const DATA_PATH := "res://data/talent_net.json"
@@ -24,6 +25,7 @@ var cache := {}                    # value key -> sum of learned nodes and stage
 var changed := false               # something to write (main.gd)
 var note := ""                     # why the last change was refused (the window shows it)
 var refunded := false              # a written net of an older version gave its points back
+var stages_back := false           # only the stages of the older class tree did (they opened hits)
 
 static func data() -> Dictionary:
 	if _data.is_empty():
@@ -51,9 +53,25 @@ static func version() -> int:
 func start_id() -> String:
 	return String(data()["starts"].get(klass, ""))
 
-## The class tree of her class: [{id, name, stats, need, text, icon}] in its order.
+static func tree_version() -> int:
+	return int(data().get("tree_version", 0))
+
+## The two stages of her class tree: [{id, name, stats, need, text, icon}] in their order.
 func stages() -> Array:
 	return data()["trees"].get(klass, [])
+
+## The four rows of her class tree: [{id, name, pack (the package of her hits it comes with), text}]; the id is
+## the group an element version is kept under.
+func rows() -> Array:
+	return data()["rows"].get(klass, [])
+
+## The number of the stage of row `group`, -1 without one.
+func stage_of(group: String) -> int:
+	var st := stages()
+	for i in st.size():
+		if st[i]["id"] == group:
+			return i
+	return -1
 
 func spent_net() -> int:
 	return learned.size()
@@ -70,51 +88,13 @@ func stat(key: String) -> float:
 func is_learned(id: String) -> bool:
 	return id == start_id() or learned.has(id)
 
-## Auto hits of the weapon (weapon_hits_unlocked): hit 1 is free, the first stages add hits 2 and 3, then 4 to 6 and 7 to 9.
-func hits() -> int:
-	if stat("weapon_flow") > 0.0:
-		return 9 if stat("weapon_nine") > 0.0 else 6
-	return clampi(1 + roundi(stat("weapon_hit")), 1, 3)
-
-## The group of a stage (a large node of the template with its ranks): "k_core_2" -> "k_core".
-static func group_of(stage_id: String) -> String:
-	if stage_id.ends_with("_1") or stage_id.ends_with("_2"):
-		return stage_id.substr(0, stage_id.length() - 2)
-	return stage_id
-
 ## The group of a family of her class: "core", "flow", "form2", "form3" -> "k_core" ...
 func group_id(family: String) -> String:
 	return ("m_" if klass == "mage" else "k_") + family
 
 ## The groups of her class tree in their order.
 func groups() -> Array:
-	var out: Array = []
-	for s in stages():
-		var g := group_of(String(s["id"]))
-		if not out.has(g):
-			out.append(g)
-	return out
-
-## All ranks of a group learned (talent_big_reached): only then it plays its element version.
-func reached(group: String) -> bool:
-	var st := stages()
-	var any := false
-	for i in st.size():
-		if group_of(String(st[i]["id"])) == group:
-			any = true
-			if i >= tree:
-				return false
-	return any
-
-## The group that owns auto hit k (talent_big_for_hit): 1-3 the first, 4-6 the second, 7-9 the finale.
-func group_for_hit(k: int) -> String:
-	if k <= 0:
-		return ""
-	return group_id("core" if k <= 3 else ("flow" if k <= 6 else "form3"))
-
-## Rank of a stage family (talent_rank): "form2" (the charge) or "form3" (the finale / hits 7-9).
-func rank(family: String) -> int:
-	return roundi(stat({"form2": "combo_charge", "form3": "weapon_nine", "core": "weapon_hit", "flow": "weapon_flow"}[family]))
+	return rows().map(func(r): return String(r["id"]))
 
 func set_class(name: String) -> void:
 	klass = name
@@ -362,16 +342,6 @@ func _bot_node(sim) -> bool:
 	learned[best] = true
 	return true
 
-## Tests: the stages up to n hits without the net points they ask for and without points, so no value of the net
-## changes the numbers under test.
-func force_hits(sim, n: int) -> void:
-	tree = 0
-	rebuild(null)
-	while hits() < n and tree < stages().size():
-		tree += 1
-		rebuild(null)
-	rebuild(sim)
-
 ## A test preset (talent_test_preset): stage 1-3 the points of the end of act 1, 2 or 3, 4 every node; test points of
 ## the account carry them, a real account is not touched (the account of a test run lives in memory). Without `invest`
 ## the points stay free for her to spend (the run from minute X: "Selbst verteilen").
@@ -391,7 +361,7 @@ func snapshot() -> Dictionary:
 	changed = false
 	var ids := learned.keys()
 	ids.sort()
-	return {"version": version(), "klass": klass, "nodes": ids, "tree": tree, "plan": plan.duplicate()}
+	return {"version": version(), "klass": klass, "nodes": ids, "tree": tree, "tree_version": tree_version(), "plan": plan.duplicate()}
 
 ## Reads written talents; unknown nodes, nodes cut off from the start and more than the points allow fall away; a net
 ## of an older version gives every point back once (talent_load).
@@ -400,6 +370,7 @@ func load_from(data_in: Dictionary, sim) -> void:
 	tree = 0
 	plan = []
 	refunded = false
+	stages_back = false
 	if data_in.is_empty():
 		rebuild(sim)
 		return
@@ -419,7 +390,8 @@ func load_from(data_in: Dictionary, sim) -> void:
 			if want.has(m) and not learned.has(m):
 				learned[m] = true
 				todo.append(m)
-	tree = clampi(int(data_in.get("tree", 0)), 0, stages().size())
+	var old_tree: bool = int(data_in.get("tree_version", 1)) != tree_version() and int(data_in.get("tree", 0)) > 0
+	tree = 0 if old_tree else clampi(int(data_in.get("tree", 0)), 0, stages().size())
 	while tree > 0 and spent_net() < int(stages()[tree - 1]["need"]):
 		tree -= 1
 	for id in data_in.get("plan", []):
@@ -429,7 +401,8 @@ func load_from(data_in: Dictionary, sim) -> void:
 		learned = {}
 		tree = 0
 		refunded = true
-	changed = refunded
+	stages_back = old_tree and not refunded
+	changed = refunded or old_tree
 	rebuild(sim)
 
 ## The text of a value with amount v, as the node texts write it (talent_net.py fmt): the window sums them.

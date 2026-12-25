@@ -52,7 +52,7 @@ func rows(power: float, a: int, b: int) -> Array:
 		_:
 			out.append(["Zwei Wogen, jede", fmt(Da * C["two_part"]), fmt(Db * C["two_part"])])
 	out.append(["Reichweite", fmt(va["radius"]), fmt(vb["radius"])])
-	out.append(["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)])
+	out.append(time_row(va, vb))
 	return out
 
 static func _riders(C: Dictionary, lv: int) -> int:

@@ -77,25 +77,27 @@ func test_learn() -> void:
 func test_stages() -> void:
 	var s := _sim(20)
 	var Tl := s.talents
-	T.check("talents: without stages only hit 1", Tl.hits() == 1 and s.heavy.unlocked() == 1)
-	T.check("talents: the first stage asks for 2 points in the net", not Tl.learn_stage(s, 0) and Tl.note.begins_with("Braucht 2"))
-	Tl.learn(s, "k_edge_1")
-	Tl.learn(s, "k_rhythm_1")
+	T.check("talents: the hits of her weapon come from no stage, only two stages of +50 % are left", Tl.stages().size() == 2 and Tl.rows().size() == 4 and s.packs.got == 1
+		and Tl.stages().all(func(st): return Tl.stage_of(st["id"]) >= 0) and Tl.stage_of("k_core") == -1, str(Tl.groups()))
+	T.check("talents: Schwertkreise asks for 7 points in the net", not Tl.learn_stage(s, 0) and Tl.note.begins_with("Braucht 7"))
 	T.check("talents: the stages come only in their order", not Tl.learn_stage(s, 1) and Tl.note.begins_with("Zuerst"))
-	T.check("talents: Schwertfolge I opens hit 2, II hit 3", Tl.learn_stage(s, 0) and Tl.hits() == 2 and Tl.learn_stage(s, 1) and Tl.hits() == 3)
-	T.check("talents: a stage costs a point too", Tl.spent() == 4 and Tl.points_free(s) == 16)
-	T.check("talents: the net points a learned stage asks for stay", not Tl.unlearn(s, "k_rhythm_1") and Tl.note.begins_with("Die Stufen"))
-	T.check("talents: Klingentanz asks for 5 points in the net", not Tl.learn_stage(s, 2) and Tl.note.begins_with("Braucht 5"))
+	var way: Array = []
+	for id in ["k_edge_1", "k_rhythm_1"]:
+		Tl.learn(s, id)
+	while Tl.spent_net() < 7:
+		Tl._bot_node(s)
+	Tl.rebuild(s)
+	T.check("talents: with them it is learned and makes the circles half as strong again", Tl.learn_stage(s, 0) and T.near(Tl.stat("ring_more"), 0.5) and T.near(Tl.stat("cut_more"), 0.0))
+	T.check("talents: a stage costs a point too", Tl.spent() == 8 and Tl.points_free(s) == 12)
+	for id in Tl.learned.keys():
+		if Tl.unlearn(s, id):
+			way.append(id)
+	T.check("talents: the net points a learned stage asks for stay", way.is_empty() and Tl.spent_net() == 7, str(way))
 	Tl.bot_invest(s)
-	T.check("talents: the bots spend everything, the stages first", Tl.points_free(s) == 0 and Tl.tree == Tl.stages().size() and Tl.hits() == 9,
-		"free %d tree %d hits %d" % [Tl.points_free(s), Tl.tree, Tl.hits()])
+	T.check("talents: the bots spend everything, the stages first", Tl.points_free(s) == 0 and Tl.tree == Tl.stages().size(), "free %d tree %d" % [Tl.points_free(s), Tl.tree])
 	T.check("talents: only the last stage can be given back", not Tl.unlearn_stage(s, 0) and Tl.unlearn_stage(s, Tl.tree - 1) and Tl.tree == Tl.stages().size() - 1)
-	T.check("talents: the charges of the Samurai come with Klingentanz, of the Arkanistin with Ladung", s.heavy.has_charge() and not _sim(0, "mage").arcane.has_charge())
 	var m := _sim(0, "mage")
-	m.talents.force_hits(m, 6)
-	T.check("talents: Sternensturm opens spells 4-6 without charges", m.arcane.unlocked() == 6 and not m.arcane.has_charge())
-	m.talents.force_hits(m, 9)
-	T.check("talents: the last stage opens 7-9 and the flawless charges", m.arcane.unlocked() == 9 and m.arcane.has_charge() and m.arcane.has_nine())
+	T.check("talents: the Arkanistin has the wave and the beam", m.talents.stages().map(func(st): return st["id"]) == ["m_form2", "m_form3"] and m.talents.groups() == ["m_core", "m_flow", "m_form2", "m_form3"])
 
 func test_plan() -> void:
 	var s := _sim()
@@ -111,8 +113,7 @@ func test_plan() -> void:
 func test_preset_keep() -> void:
 	var s := _sim()
 	s.talents.preset(s, 1)
-	T.check("talents: the preset of act 1 spends 25 points, the stages first", s.talents.spent() == 25 and s.talents.tree == s.talents.stages().size()
-		and s.talents.hits() == 9, "spent %d" % s.talents.spent())
+	T.check("talents: the preset of act 1 spends 25 points, the stages first", s.talents.spent() == 25 and s.talents.tree == s.talents.stages().size(), "spent %d" % s.talents.spent())
 	var snap := s.talents.snapshot()
 	var s2 := _sim(25)
 	s2.talents.load_from(snap, s2)
@@ -125,9 +126,17 @@ func test_preset_keep() -> void:
 	var s4 := _sim(25)
 	s4.talents.load_from(old, s4)
 	T.check("talents: a net of another version gives every point back once", s4.talents.spent() == 0 and s4.talents.refunded)
+	# a save of the tree that still had the hits: its stages are free points again, the net stays (user 25.12.2026)
+	var hits := snap.duplicate()
+	hits.erase("tree_version")
+	hits["tree"] = 7
+	var s6 := _sim(25)
+	s6.talents.load_from(hits, s6)
+	T.check("talents: the stages of the older tree come back as free points, the net stays", s6.talents.tree == 0 and s6.talents.spent_net() == s.talents.spent_net()
+		and s6.talents.points_free(s6) == 25 - s.talents.spent_net() and s6.talents.stages_back and not s6.talents.refunded)
 	var cut := snap.duplicate()
 	cut["nodes"] = ["g_exec", "k_edge_1"]
-	cut["tree"] = 3
+	cut["tree"] = 2
 	var s5 := _sim(25)
 	s5.talents.load_from(cut, s5)
 	T.check("talents: nodes cut off from the start and stages without their net points fall away", s5.talents.spent_net() == 1
@@ -183,8 +192,9 @@ func test_values() -> void:
 	l.hero.receive(l, 50.0, 0.0, l.hero.x + 50.0, l.hero.y)
 	T.check("talents: Ueberlebenswille: a lethal hit leaves 1 life and 1.5 s of guard, once", T.near(l.hero.hp, 1.0) and T.near(l.hero.guard_time, 1.5)
 		and l.lives == 3 and l.hero.last_stand_used)
-	# Notwehr: the cooldowns run twice as fast under 35 % life
+	# Notwehr: the hits wind up twice as fast under 35 % life (without her weapon: the clocks run so)
 	var c := _sim()
+	c.heavy.enabled = false
 	c.abilities.give(c, 101, 1)
 	var f: Form = c.abilities.find(101)
 	f.cooldown = 100.0
@@ -192,8 +202,10 @@ func test_values() -> void:
 	c.hero.hp = c.hero.max_hp * 0.3
 	c.abilities.step(c)
 	T.check("talents: Notwehr: cooldowns run twice as fast under 35 % life", T.near(f.cooldown, 98.0), "%f" % f.cooldown)
-	c.hero.cd_speed = 0.3
+	var quick: float = Packs.steps_of(c, f)
 	c.hero.hp = c.hero.max_hp
+	T.check("talents: and her hits take half as long, not under half a second", T.near(quick, maxf(Packs.SHORTEST, Packs.steps_of(c, f) * 0.5)), "%f %f" % [quick, Packs.steps_of(c, f)])
+	c.hero.cd_speed = 0.3
 	c.abilities.step(c)
 	T.check("talents: Fliegende Formeln: 30 % faster", T.near(f.cooldown, 98.0 - 1.3), "%f" % f.cooldown)
 
@@ -230,7 +242,7 @@ func test_damage() -> void:
 	b.talents.cache = {"hit_pct": 0.2}
 	b.refresh_stats()
 	var d: int = T.dummy(b, 100.0, 0.0, 1000.0)
-	T.run(b, 36)
+	T.run(b, 56)
 	T.check("talents: hit 1 of the blade: round(43 * 1.2) = 52", T.near(b.horde.hp[d], 948.0), "%f" % b.horde.hp[d])
 
 func test_heals() -> void:
@@ -266,37 +278,40 @@ func test_heals() -> void:
 func test_mage_charges() -> void:
 	var s := _sim(0, "mage")
 	s.test_invulnerable = true
-	s.talents.force_hits(s, 9)
+	s.packs.got = 2
+	s.talents.cache["wave_more"] = 0.5
 	var near: int = T.dummy(s, 150.0, 0.0)
 	var far: int = T.dummy(s, 0.0, 400.0)
 	s.horde.look(s.hero.x, s.hero.y)
 	s.take_events()
-	s.arcane._finish(s, 6)
-	s.arcane._finish(s, 6)
-	T.check("talents: Ladung: every combo finish gives a charge", s.arcane.charge == 2 and s.arcane.waves.is_empty())
-	s.arcane._finish(s, 6)
+	s.arcane._finish(s)
+	s.arcane._finish(s)
+	T.check("talents: every Ladungshieb gives a charge", s.arcane.charge == 2 and s.arcane.waves.is_empty())
+	s.arcane._finish(s)
 	var ev: Array = T.events(s, "discharge")
 	T.check("talents: three discharge as the Arkane Welle", s.arcane.charge == 0 and ev.size() == 1 and not ev[0]["flawless"] and ev[0]["name"] == "Arkane Welle")
 	var pw: float = s.arcane.power(s, false)
+	s.arcane.flawless = 0
 	var w := float(U.gm_round(Arcane.WEAPON_DAMAGE + s.hero.power * Arcane.POWER_SCALE))
-	T.check("talents: its damage: the staff's hit x1.5 with Ladung II x0.6", T.near(pw, float(U.gm_round(w * 1.5 * 0.6))), "%f" % pw)
+	T.check("talents: its damage: the staff's hit x1.5 with its stage x0.6", T.near(pw, float(U.gm_round(w * 1.5 * 0.6))), "%f" % pw)
 	s.arcane.enabled = false             # her own spells must not add to what the test counts
 	for i in 45:
 		s.arcane._discharges(s)
 	T.check("talents: the wave hits every enemy within 240 once", T.near(100000.0 - s.horde.hp[near], float(U.gm_round(pw * 2.4)))
 		and T.near(s.horde.hp[far], 100000.0) and s.arcane.waves.is_empty(), "%f" % (100000.0 - s.horde.hp[near]))
-	# flawless charges: every spell 9 while untouched, three give the Sternenstrahl; a hit clears them
+	# flawless charges: every Ladungshieb while untouched, three give the Sternenstrahl; a hit clears them
 	s.take_events()
-	s.arcane._finish(s, 9)
-	s.arcane._finish(s, 9)
-	T.check("talents: every spell 9 gives a flawless charge", s.arcane.flawless == 2)
+	s.packs.got = 3
+	s.arcane._finish(s)
+	s.arcane._finish(s)
+	T.check("talents: every Ladungshieb while untouched gives a flawless charge", s.arcane.flawless == 2)
 	s.test_invulnerable = false
 	s.time = 10.0
 	s.hero.receive(s, 3.0, 0.0, s.hero.x + 40.0, s.hero.y)
 	T.check("talents: a hit clears the flawless charges", s.arcane.flawless == 0 and T.events(s, "flawless_lost").size() == 1)
 	s.test_invulnerable = true
 	for i in 3:
-		s.arcane._finish(s, 9)
+		s.arcane._finish(s)
 	ev = T.events(s, "discharge")
 	var beam := false
 	for d in ev:

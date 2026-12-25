@@ -54,7 +54,7 @@ func rows(power: float, a: int, b: int) -> Array:
 		_:
 			out.append(["Klingen", str(na), str(nb)])
 			out.append(["Je Klinge", fmt(Da * C["blade_part"]), fmt(Db * C["blade_part"])])
-	out.append(["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)])
+	out.append(time_row(va, vb))
 	return out
 
 func cast(sim, v: Dictionary) -> bool:

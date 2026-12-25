@@ -1518,8 +1518,8 @@
      "Phoenixschild",
      "Zerbricht er, lodert 3 s ein Feuerkreis um dich.",
      "combo",
-     "Combo-Schild",
-     "Jeder Combo-Hit laedt ihn sofort wieder."
+     "Ladungsschild",
+     "Jeder Ladungshieb laedt ihn sofort wieder."
     ]
    ],
    "304": [
@@ -1612,7 +1612,7 @@
     [
      "boomerang",
      "Bumerang",
-     "Der Combo-Hit wirft die Klingen durchs halbe Bild und zurueck.",
+     "Der Ladungshieb wirft die Klingen durchs halbe Bild und zurueck.",
      "catcher",
      "Geschossfaenger",
      "Die Klingen zerstoeren Geschosse normaler Gegner."
@@ -1620,7 +1620,7 @@
     [
      "twister",
      "Wirbelsturm",
-     "Jeder dritte Combo-Hit macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.",
+     "Jeder dritte Ladungshieb macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.",
      "veil",
      "Schleier",
      "Bei jeder Rolle ziehen die Klingen eine Schneise hinter dir her."
@@ -1672,7 +1672,7 @@
     [
      "strike",
      "Gegenschlag",
-     "Perfektes Ausweichen gibt eine Combo-Ladung.",
+     "Perfektes Ausweichen zaehlt wie ein Treffer fuer den Ladungshieb.",
      "phantom",
      "Phantom",
      "Perfektes Ausweichen macht dich 1,5 s unverwundbar."
@@ -1711,7 +1711,7 @@
      "Bis zu 12 Gegner zaehlen.",
      "wind",
      "Zweiter Wind",
-     "Jeder Combo-Hit gibt 2 s 15 % mehr Lauftempo."
+     "Jeder Ladungshieb gibt 2 s 15 % mehr Lauftempo."
     ],
     [
      "blood",
@@ -1719,15 +1719,15 @@
      "Unter 50 % Leben doppelte Heilung.",
      "calm",
      "Ruhiger Atem",
-     "Jeder Combo-Hit macht die Rolle 0,5 s frueher bereit."
+     "Jeder Ladungshieb macht die Rolle 0,5 s frueher bereit."
     ],
     [
      "cry",
      "Kampfschrei",
-     "Der Combo-Hit stoesst nahe Gegner zurueck.",
+     "Der Ladungshieb stoesst nahe Gegner zurueck.",
      "flawless",
      "Makelloser Atem",
-     "Solange du Makellos-Ladungen hast, heilt jeder Combo-Hit doppelt."
+     "Solange du Makellos-Ladungen hast, heilt jeder Ladungshieb doppelt."
     ]
    ],
    "310": [
@@ -1805,7 +1805,7 @@
      "Beim Eintreten eine Flammenexplosion, normale Gegner fliehen 2 s.",
      "honor",
      "Blut und Ehre",
-     "In Notwehr gibt jeder Combo-Hit zwei Ladungen."
+     "In Notwehr gibt jeder Ladungshieb zwei Ladungen."
     ]
    ]
   },
@@ -1911,7 +1911,7 @@
    },
    "3_5": {
     "name": "Lichtschwingen",
-    "text": "Du wirst schneller, Treffer markieren."
+    "text": "Du wirst schneller, und die Hiebe deiner Waffe markieren: 15 % mehr Schaden."
    },
    "3_6": {
     "name": "Spuk",

@@ -36,7 +36,7 @@ FirstGame ist ein eigenständiges **Action-RPG im Run-Format** (bis 24.12.2026 �
 - Wachsende Gegnerhorden bilden die Survivors-Schicht, die Klassenwaffen greifen automatisch an.
 - Bauen eines Builds aus drei aktiven Fähigkeiten (lösen automatisch aus) und drei Passiva (seit 04.12. abends, Nutzer: „nur 3 Zauber und 3 Passive“; 02.–04.12. je vier, davor je drei), Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
 - Als Höhepunkt jeder Runde: anspruchsvolle, lernbare Bosskämpfe.
-- **Sauberes Spielen wird belohnt (Nutzer 02.12.2026):** Die Auto-Hits sind das Können des Spielers. Kombo, Ladungen und Makellos-Entladungen wachsen, solange man nicht getroffen wird. Auch wenn ein Lauf leicht ist, spielt man vorsichtig, und es baut sich Spannung auf. Die Zauber sind der Build ([[Progression & Builds]], „Fähigkeiten, Wahlränge und Kombo-Ladungen“).
+- **Sauberes Spielen wird belohnt (Nutzer 02.12.2026):** Die Auto-Hits sind das Können des Spielers. Ladungspunkte für den Ladungshieb und makellose Ladungen wachsen, solange man nicht getroffen wird (seit 25.12.2026 in Paketen, [[Progression & Builds]] „Pakete: ein Zauber je Hieb“). Auch wenn ein Lauf leicht ist, spielt man vorsichtig, und es baut sich Spannung auf. Die Zauber sind der Build ([[Progression & Builds]], „Fähigkeiten, Wahlränge und Kombo-Ladungen“).
 
 Das langfristige Ziel (Auftrag 25.11.):
 - hochwertige, lebendige und kohärente Grafik: gemalte 2D-Figuren aus einem Guss, 3D-Welten nach der Weltregel (G21), weiche, leuchtende Effekte (~~Pixel-Art~~, ersetzt 24.12.2026);

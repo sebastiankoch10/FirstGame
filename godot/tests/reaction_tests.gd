@@ -9,7 +9,7 @@ var T                              # the runner (run_tests.gd)
 func run_all(runner) -> void:
 	T = runner
 	test_data()
-	test_state()
+	test_two_orbs()
 	test_gap()
 	test_all_pairs()
 	test_burst_pairs()
@@ -38,6 +38,12 @@ func _foe(s: Sim, dx: float, dy: float, life: float = 100000.0) -> int:
 	s.horde.dmg[i] = 0.0
 	return i
 
+## The same with a second orb of element el2.
+func _two(el: int, el2: int) -> Form:
+	var f := _form(el)
+	f.el2 = el2
+	return f
+
 func _fire(s: Sim, a: int, b: int, i: int, base: float = 20.0) -> void:
 	s.reactions.fire(s, a, b, s.horde.ids[i], base)
 
@@ -56,55 +62,58 @@ func test_data() -> void:
 	T.check("reactions: the times of GameMaker (RX_SPELL_GAP 1.5, RX_SPELL_QUEUE 40, RX_HOLD_IO .32)",
 		T.near(Reactions.time_of("spell_gap"), 1.5) and int(Reactions.time_of("spell_queue")) == 40 and T.near(Reactions.time_of("hold_io"), 0.32))
 
-func test_state() -> void:
+## Only an ability with two orbs of different elements reacts, and with itself alone (user 25.12.2026).
+func test_two_orbs() -> void:
 	var s: Sim = T.quiet()
 	var e := _foe(s, 200.0, 0.0)
 	var ice := _form(1)
 	var fire := _form(0)
 	T.check("reactions: the Fassungen of the tests carry their element", ice.el == 1 and fire.el == 0)
-	ice.hit(s, e, 10.0, 0.0)
-	T.check("reactions: a hit of an ability leaves the state of its element for 4 s (rx_mark)", s.horde.rx_el[e] == 1 and T.near(s.horde.rx_until[e], s.time + 4.0))
 	s.horde.burn_time[e] = 50.0
-	s.horde.slow_time[e] = 40.0
 	s.take_events()
-	fire.hit(s, e, 10.0, 0.0)
-	T.check("reactions: a hit of another element sets the reaction off and uses the state up (rx_spend)",
-		s.reactions.pending.size() == 1 and s.horde.rx_until[e] == 0.0 and s.horde.burn_time[e] == 0.0 and s.horde.slow_time[e] == 0.0)
-	T.check("reactions: the ignition flashes in the colour of the state", T.events(s, "rx_ignite").size() == 1 and T.events(s, "rx_ignite")[0]["el"] == 1)
+	for k in 3:
+		for f in [ice, fire, _form(2), _form(6)]:
+			f.hit(s, e, 10.0, 0.0)
+	T.check("reactions: ice on a burning enemy, then fire, lightning, darkness: nothing reacts and it goes on burning",
+		s.reactions.pending.is_empty() and T.events(s, "rx_ignite").is_empty() and s.horde.burn_time[e] >= 50.0)
+	_two(0, 0).hit(s, e, 10.0, 0.0)
+	T.check("reactions: two orbs of the same element do not react", s.reactions.pending.is_empty() and not Reactions.reacts(_two(3, 3)))
+	_two(0, 1).hit(s, e, 10.0, 0.0)
+	var ig: Array = T.events(s, "rx_ignite")
+	T.check("reactions: a Feuerball with an orb of ice in it sets Dampf off with its first hit", s.reactions.pending.size() == 1 and ig.size() == 1 and ig[0]["el"] == 0 and ig[0]["a"] == 1)
+	T.check("reactions: what burns goes on burning", s.horde.burn_time[e] >= 50.0)
 	T.run(s, 10)
 	T.check("reactions: the reaction follows half the ignition later (0.18 s)", s.reactions.seen.get("0_1", 0) == 0)
 	T.run(s, 2)
-	T.check("reactions: fire on ice makes Dampf, a cloud", s.reactions.seen.get("0_1", 0) == 1 and _has_field(s, "steam"))
+	T.check("reactions: fire and ice make Dampf, a cloud", s.reactions.seen.get("0_1", 0) == 1 and _has_field(s, "steam"))
 	var hp0: float = s.horde.hp[e]
+	s.horde.burn_time[e] = 0.0
 	T.run(s, 24)
 	var dmg := maxf(4.0, float(U.gm_round((10.0 * 2.0 + s.hero.power * 2.0))))
 	T.check("reactions: the steam strikes after its phase in with a quarter of the reaction and slows",
 		T.near(hp0 - s.horde.hp[e], float(U.gm_round(dmg * 0.25))) and s.horde.slow_time[e] > 0.0, "%.1f" % (hp0 - s.horde.hp[e]))
-	var same: Sim = T.quiet()
-	var f2 := _foe(same, 200.0, 0.0)
-	fire.hit(same, f2, 10.0, 0.0)
-	fire.hit(same, f2, 10.0, 0.0)
-	T.check("reactions: the same element only renews its state", same.reactions.pending.is_empty() and same.horde.rx_el[f2] == 0)
+	var pairs := true
+	for a in Elements.COUNT:
+		for b in Elements.COUNT:
+			pairs = pairs and Reactions.reacts(_two(a, b)) == (a != b) and not Reactions.reacts(_form(a))
+	T.check("reactions: with every pair of elements it is so, with one orb never", pairs)
 
 func test_gap() -> void:
 	var s: Sim = T.quiet()
 	var e := _foe(s, 200.0, 0.0)
-	_form(1).hit(s, e, 10.0, 0.0)
-	_form(0).hit(s, e, 10.0, 0.0)
-	_form(1).hit(s, e, 10.0, 0.0)
-	_form(2).hit(s, e, 10.0, 0.0)
-	T.check("reactions: one enemy reacts to abilities at most every 1.5 s; meanwhile a hit leaves its state",
-		s.reactions.pending.size() == 1 and s.horde.rx_el[e] == 2)
+	_two(0, 1).hit(s, e, 10.0, 0.0)
+	_two(0, 1).hit(s, e, 10.0, 0.0)
+	_two(2, 3).hit(s, e, 10.0, 0.0)
+	T.check("reactions: one enemy reacts to abilities at most every 1.5 s", s.reactions.pending.size() == 1)
 	T.run(s, 92)
-	_form(0).hit(s, e, 10.0, 0.0)
-	T.check("reactions: after 1.5 s the enemy reacts again", s.reactions.pending.size() == 1 and s.reactions.pending[0]["a"] == 0 and s.reactions.pending[0]["b"] == 2)
+	_two(2, 3).hit(s, e, 10.0, 0.0)
+	T.check("reactions: after 1.5 s it reacts again", s.reactions.pending.size() == 1 and s.reactions.pending[0]["a"] == 3 and s.reactions.pending[0]["b"] == 2)
 	var q: Sim = T.quiet()
 	var g := _foe(q, 200.0, 0.0)
 	for k in 40:
 		q.reactions.pending.append({"kind": 0, "a": 0, "b": 1, "eid": 0, "x": 0.0, "y": 0.0, "base": 1.0, "age": 0.0, "due": 99.0})
-	_form(1).hit(q, g, 10.0, 0.0)
-	_form(0).hit(q, g, 10.0, 0.0)
-	T.check("reactions: with 40 reactions waiting a hit only leaves its state (RX_SPELL_QUEUE)", q.reactions.pending.size() == 40 and q.horde.rx_el[g] == 0)
+	_two(0, 1).hit(q, g, 10.0, 0.0)
+	T.check("reactions: with 40 reactions waiting none is added (RX_SPELL_QUEUE)", q.reactions.pending.size() == 40)
 
 func test_all_pairs() -> void:
 	var bad: Array = []
@@ -226,7 +235,7 @@ func test_darkness_and_wings() -> void:
 	T.run(w, 30, {"mx": 1.0, "my": 0.0})
 	T.check("reactions: she walks faster under the wings", T.near(w.hero.x - x0, Hero.MOVE_SPEED * 1.25 * 30.0, 0.5), "%.2f" % (w.hero.x - x0))
 	w.horde.damage(w, other, 5.0, 0, 0.0, true)
-	T.check("reactions: under the wings her blade marks with light", w.horde.rx_el[other] == 5)
+	T.check("reactions: under the wings her blade marks: 15 % more damage", w.horde.mark_until[other] > w.time + 3.0 and w.reactions.pending.is_empty())
 
 func test_sunfire() -> void:
 	var s: Sim = T.quiet()
@@ -282,16 +291,20 @@ func test_cloud_and_twister() -> void:
 	T.check("reactions: the Sandhose hurls a normal enemy out into its neighbours", T.events(t, "rx_land").size() >= 1
 		and U.pdist(t.horde.x[throw], t.horde.y[throw], x0, y0) > 20.0)
 
-## The abilities of a run set reactions off by themselves: Feuerball and Frostnova among a crowd.
+## In a run: Feuerball and Frostnova among a crowd do not react with each other; with an orb of ice the Feuerball does.
 func test_in_play() -> void:
-	var s: Sim = T.quiet()
-	s.abilities.enabled = true
-	s.abilities.give(s, 101, 3)
-	s.abilities.give(s, 104, 3)
-	for k in 12:
-		_foe(s, 60.0 + 20.0 * (k % 4), -40.0 + 30.0 * int(k / 4.0))
-	T.run(s, 600)
-	T.check("reactions: Feuerball and Frostnova among enemies set Dampf off by themselves", s.reactions.seen.get("0_1", 0) > 0, str(s.reactions.seen))
+	var seen: Array = []
+	for el2 in [-1, 1]:
+		var s: Sim = T.quiet()
+		s.abilities.enabled = true
+		s.abilities.give(s, 101, 3)
+		s.abilities.give(s, 104, 3)
+		s.abilities.active[0].el2 = el2
+		for k in 12:
+			_foe(s, 60.0 + 20.0 * (k % 4), -40.0 + 30.0 * int(k / 4.0))
+		T.run(s, 600)
+		seen.append(s.reactions.seen.duplicate())
+	T.check("reactions: Feuerball and Frostnova among enemies do not react; with ice in the Feuerball Dampf comes", seen[0].is_empty() and seen[1].keys() == ["0_1"], str(seen))
 
 ## Every other place taken and on rank 9: only then the ranks of a fusion are offered.
 func _fill(s: Sim) -> void:
@@ -318,7 +331,7 @@ func test_fusion_offer() -> void:
 	T.check("fusion: a possible fusion always takes a card of the level-up", has)
 	var c := s.abilities.card(s, o[0])
 	T.check("fusion: its card is named after its two abilities and says what it brings (user 22.12.2026)", c["title"] == "Frostnova + Feuerball" and c["new"] and c.has("form2")
-		and String(c["text"]).contains("erst Frostnova um dich, am ersten Treffer dann Feuerball") and c["rows"][0][0] == "Gemeinsame Abklingzeit" and String(c["text"]).contains("Der zweite Platz wird frei") and String(c["text"]).contains("alle 1,5 s"), str(c["text"]))
+		and String(c["text"]).contains("erst Frostnova um dich, am ersten Treffer dann Feuerball") and c["rows"][0][0] == "Dauer des Auto-Hits" and String(c["text"]).contains("Der zweite Platz wird frei") and String(c["text"]).contains("alle 1,5 s"), str(c["text"]))
 	T.check("fusion: its reaction stands only in the small line", c["reaction"] == {"name": "Dampf", "text": "Wolke, bremst und schadet."} and not String(c["text"]).contains("Dampf"))
 
 func test_fusion_take() -> void:
@@ -343,6 +356,7 @@ func test_fusion_joint() -> void:
 	_nine(s, [650, 602])
 	var both: Array = [s.abilities.find(650), s.abilities.find(602)]
 	s.reactions.take(s, {"fa": 650, "fb": 602})
+	s.heavy.enabled = false     # on their own clocks; how a hit throws a fusion: packs_tests
 	var keep: Form = both[0]
 	var p: Form = both[1]
 	var ca := float(keep.values(s)["cooldown"])
@@ -387,7 +401,7 @@ func test_fusion_joint() -> void:
 	T.check("joint: the cloud goes on hanging over her", cloud.size() > 0 and T.near(cloud[0]["x"], s.hero.x), str(cloud.size()))
 	# two round her: both at once
 	s = T.quiet()
-	s.heavy.enabled = false     # her blade rests: nothing waits for a hit (K85)
+	s.heavy.enabled = false     # her blade rests: they cast on their own clocks
 	_nine(s, [104, 672])
 	s.reactions.take(s, {"fa": 104, "fb": 672})
 	_foe(s, 80.0, 0.0)
@@ -400,6 +414,7 @@ func test_fusion_joint() -> void:
 		and s.reactions.fusion_text(s, "1_2", 104, 672).contains("Frostnova und Dynamo gleichzeitig um dich"), str(both_now.size()))
 	# nobody round her: the other one comes from her after a moment
 	s = T.quiet()
+	s.heavy.enabled = false
 	_nine(s, [104, 101])
 	s.reactions.take(s, {"fa": 104, "fb": 101})
 	var dist := _foe(s, 480.0, 0.0)
@@ -421,7 +436,7 @@ func test_fusion_joint() -> void:
 	T.check("joint: every ability round her is the first of its fusion", stay.is_empty() and Reactions.around(405) and Reactions.around(646) and Reactions.around(119) and not Reactions.around(101) and not Reactions.around(691), str(stay))
 	# a hit that never comes: the second is cast from the hero
 	s = T.quiet()
-	s.heavy.enabled = false     # her blade rests: nothing waits for a hit (K85)
+	s.heavy.enabled = false     # her blade rests: they cast on their own clocks
 	_nine(s, [101, 104])
 	s.reactions.take(s, {"fa": 101, "fb": 104})
 	_foe(s, 60.0, 0.0)

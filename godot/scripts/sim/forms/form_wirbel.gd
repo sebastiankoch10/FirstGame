@@ -55,7 +55,7 @@ func rows(power: float, a: int, b: int) -> Array:
 		3:
 			out.append(["Schaden", fmt(_blade_dmg(va)), fmt(_blade_dmg(vb))])
 			out.append(["Klingen", "3", "3"])
-			return out + [["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)]]
+			return out + [time_row(va, vb)]
 		4:
 			out.append(["Hammer", fmt(Da * C["moon_part"]), fmt(Db * C["moon_part"])])
 			out.append(["Daneben", fmt(Da * C["moon_near_part"]), fmt(Db * C["moon_near_part"])])
@@ -68,7 +68,7 @@ func rows(power: float, a: int, b: int) -> Array:
 			out.append(["Je Viertelsekunde", fmt(Da * C["top_part"]), fmt(Db * C["top_part"])])
 	out.append(["Wirkdauer", secs(va["duration"]), secs(vb["duration"])])
 	out.append(["Radius", fmt(va["radius"]), fmt(vb["radius"])])
-	out.append(["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)])
+	out.append(time_row(va, vb))
 	return out
 
 ## The damage of a blade of the Klingenwirbel: rank 6 adds 70 % (ab3_dmg).
@@ -583,7 +583,7 @@ func _well_end(sim, f: Dictionary) -> void:
 func _whirl(sim) -> void:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
-	var fin: int = sim.heavy.finishes
+	var fin: int = sim.packs.finishes
 	if _finishes < 0:
 		_finishes = fin
 	# choice ranks (ab3_whirl_radius, ab3_on_combo): wide or tight circle, boomerang, a tornado every third finish

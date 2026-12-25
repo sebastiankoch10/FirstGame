@@ -132,6 +132,7 @@ func test_echo() -> void:
 	s.abilities.enabled = true
 	var f := s.abilities.give(s, 401, 9)
 	T.dummy(s, 160, 0)
+	s.heavy.enabled = false            # on its own clock: one cast
 	f.cooldown = 0.0
 	T.run(s, 1)
 	f.cooldown = 1000000.0
@@ -472,9 +473,9 @@ func test_klingenwirbel() -> void:
 	T.dummy(s, 200, 0, 1.0e9)
 	for k in 3:
 		T.run(s, 5)
-		s.heavy.finishes += 1
+		s.packs.finishes += 1
 	T.run(s, 2)
-	T.check("own choices: Wirbelsturm: every third combo finish makes a tornado", _kinds(f) == ["twister"], str(_kinds(f)))
+	T.check("own choices: Wirbelsturm: every third Ladungshieb makes a tornado", _kinds(f) == ["twister"], str(_kinds(f)))
 	s = _quiet()
 	f = s.abilities.give(s, 119, 9)
 	s.abilities.set_pick(119, 9, "b")
@@ -615,9 +616,9 @@ func test_lebensschild() -> void:
 	T.run(s, 2)
 	_hurt(s, 1.0)
 	var low: bool = f.cur < f.cap
-	s.heavy.finishes += 1
+	s.packs.finishes += 1
 	T.run(s, 1)
-	T.check("own choices: Combo-Schild: the finish of a combo fills the life shield", low and f.cur >= f.cap)
+	T.check("own choices: Ladungsschild: a Ladungshieb fills the life shield", low and f.cur >= f.cap)
 
 func test_bollwerk() -> void:
 	var s := _live(310, 3)
@@ -838,10 +839,9 @@ func test_geisterschritt() -> void:
 	T.check("own choices: Zweite Rolle: the roll is ready again at once, once in 3 s", s.hero.dodge_cooldown <= 0.0 and f.roll_charge == 0)
 	s = _live(307, 9)
 	f = s.abilities.find(307)
-	s.talents.force_hits(s, 9)
-	var c0: int = s.heavy.charge
+	var c0: int = s.packs.points
 	f.perfect(s)
-	T.check("own choices: Gegenschlag: a perfect dodge gives a combo charge", s.heavy.charge == c0 + 1)
+	T.check("own choices: Gegenschlag: a perfect dodge counts as a hit for the Ladungshieb", s.packs.points == c0 + 1)
 	s = _live(307, 9, {9: "b"})
 	f = s.abilities.find(307)
 	f.perfect(s)

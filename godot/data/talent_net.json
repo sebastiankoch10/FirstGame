@@ -1,5 +1,76 @@
 {
  "version": 1,
+ "tree_version": 2,
+ "rows": {
+  "samurai": [
+   {
+    "id": "k_core",
+    "name": "Auto-Hits 1 bis 3",
+    "pack": 1,
+    "text": [
+     "Drei Treffer laden den Ladungshieb."
+    ]
+   },
+   {
+    "id": "k_flow",
+    "name": "Auto-Hits 4 bis 6",
+    "pack": 2,
+    "text": [
+     "Mit einem eigenen Ladungshieb und eigener Form."
+    ]
+   },
+   {
+    "id": "k_form2",
+    "name": "Schwertkreise",
+    "pack": 3,
+    "text": [
+     "Drei Kreise laufen nach dem Finale aus."
+    ]
+   },
+   {
+    "id": "k_form3",
+    "name": "Auto-Hits 7 bis 9 und Finale",
+    "pack": 3,
+    "text": [
+     "Das Finale wirft alle Faehigkeiten zugleich."
+    ]
+   }
+  ],
+  "mage": [
+   {
+    "id": "m_core",
+    "name": "Auto-Hits 1 bis 3",
+    "pack": 1,
+    "text": [
+     "Drei Treffer laden den Ladungshieb."
+    ]
+   },
+   {
+    "id": "m_flow",
+    "name": "Auto-Hits 4 bis 6",
+    "pack": 2,
+    "text": [
+     "Mit einem eigenen Ladungshieb und eigener Form."
+    ]
+   },
+   {
+    "id": "m_form2",
+    "name": "Arkane Welle",
+    "pack": 2,
+    "text": [
+     "Nach drei Ladungshieben."
+    ]
+   },
+   {
+    "id": "m_form3",
+    "name": "Auto-Hits 7 bis 9 und Makellos",
+    "pack": 3,
+    "text": [
+     "Makellos: drei Ladungshiebe ohne Treffer an dir."
+    ]
+   }
+  ]
+ },
  "starts": {
   "samurai": "start_samurai",
   "mage": "start_mage"
@@ -290,7 +361,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Unter 35 % Leben laeufst du 20 % schneller, und die Abklingzeiten laufen doppelt so schnell"
+    "Unter 35 % Leben laeufst du 20 % schneller, und deine Auto-Hits holen doppelt so schnell aus"
    ]
   },
   {
@@ -380,7 +451,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -2 %"
+    "Auto-Hits mit Faehigkeiten holen 2 % kuerzer aus"
    ]
   },
   {
@@ -398,7 +469,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -2 %"
+    "Auto-Hits mit Faehigkeiten holen 2 % kuerzer aus"
    ]
   },
   {
@@ -416,7 +487,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -2 %"
+    "Auto-Hits mit Faehigkeiten holen 2 % kuerzer aus"
    ]
   },
   {
@@ -542,7 +613,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -2 %"
+    "Auto-Hits mit Faehigkeiten holen 2 % kuerzer aus"
    ]
   },
   {
@@ -560,7 +631,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -2 %"
+    "Auto-Hits mit Faehigkeiten holen 2 % kuerzer aus"
    ]
   },
   {
@@ -578,7 +649,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -2 %"
+    "Auto-Hits mit Faehigkeiten holen 2 % kuerzer aus"
    ]
   },
   {
@@ -2682,7 +2753,7 @@
    "klass": "mage",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -3 %"
+    "Auto-Hits mit Faehigkeiten holen 3 % kuerzer aus"
    ]
   },
   {
@@ -2700,7 +2771,7 @@
    "klass": "mage",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -3 %"
+    "Auto-Hits mit Faehigkeiten holen 3 % kuerzer aus"
    ]
   },
   {
@@ -2718,7 +2789,7 @@
    "klass": "mage",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -3 %"
+    "Auto-Hits mit Faehigkeiten holen 3 % kuerzer aus"
    ]
   },
   {
@@ -3100,7 +3171,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abschluesse der Waffe (Hiebe und Zauber 3, 6, 9) +25 % Schaden"
+    "Ladungshieb und Finale: Schaden der Waffe +25 %"
    ]
   },
   {
@@ -3421,7 +3492,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Abklingzeiten der Faehigkeiten -5 %",
+    "Auto-Hits mit Faehigkeiten holen 5 % kuerzer aus",
     "+4 % Bewegungstempo"
    ]
   },
@@ -3478,7 +3549,7 @@
    "downside": "",
    "text": [
     "+2 % Bewegungstempo",
-    "Abklingzeiten der Faehigkeiten -1 %"
+    "Auto-Hits mit Faehigkeiten holen 1 % kuerzer aus"
    ]
   },
   {
@@ -3498,7 +3569,7 @@
    "downside": "",
    "text": [
     "+2 % Bewegungstempo",
-    "Abklingzeiten der Faehigkeiten -1 %"
+    "Auto-Hits mit Faehigkeiten holen 1 % kuerzer aus"
    ]
   },
   {
@@ -3518,7 +3589,7 @@
    "downside": "",
    "text": [
     "+2 % Bewegungstempo",
-    "Abklingzeiten der Faehigkeiten -1 %"
+    "Auto-Hits mit Faehigkeiten holen 1 % kuerzer aus"
    ]
   },
   {
@@ -4185,7 +4256,7 @@
    "klass": "",
    "downside": "Heilung und Regeneration 50 % schwaecher",
    "text": [
-    "Abklingzeiten laufen 30 % schneller, auch ueber der Grenze",
+    "Auto-Hits mit Faehigkeiten holen 30 % schneller aus, auch ueber der Grenze",
     "Heilung und Regeneration 50 % schwaecher"
    ]
   },
@@ -5363,172 +5434,52 @@
  "trees": {
   "samurai": [
    {
-    "id": "k_core_1",
-    "name": "Schwertfolge I",
+    "id": "k_form2",
+    "name": "Schwertkreise",
     "stats": {
-     "weapon_hit": 1
-    },
-    "need": 2,
-    "text": [
-     "Hieb 2: der Stich."
-    ],
-    "icon": "k_core"
-   },
-   {
-    "id": "k_core_2",
-    "name": "Schwertfolge II",
-    "stats": {
-     "weapon_hit": 1
-    },
-    "need": 2,
-    "text": [
-     "Hieb 3: der Faecher. Combo 1 ist vollstaendig."
-    ],
-    "icon": "k_core"
-   },
-   {
-    "id": "k_flow",
-    "name": "Klingentanz",
-    "stats": {
-     "weapon_flow": 1
-    },
-    "need": 5,
-    "text": [
-     "Combo 2 (Hiebe 4 bis 6): drei schnelle Schnitte rundum. Jeder Abschluss der Combos 1 und 2 gibt eine Ladung; mit zwei Ladungen folgt Combo 2."
-    ],
-    "icon": "k_flow"
-   },
-   {
-    "id": "k_form2_1",
-    "name": "Ladung I",
-    "stats": {
-     "combo_charge": 1
+     "ring_more": 0.5
     },
     "need": 7,
     "text": [
-     "Die Schwertkreise des Finales tragen das Element dieses Knotens (mit dem Elementarkonto)."
+     "Die Schwertkreise des Finales +50 % Schaden."
     ],
     "icon": "k_flow"
    },
    {
-    "id": "k_form2_2",
-    "name": "Ladung II",
+    "id": "k_form3",
+    "name": "Finale",
     "stats": {
-     "combo_charge": 1
-    },
-    "need": 7,
-    "text": [
-     "Schwertkreise des Finales +50 % Schaden."
-    ],
-    "icon": "k_flow"
-   },
-   {
-    "id": "k_form3_1",
-    "name": "Finale I",
-    "stats": {
-     "weapon_nine": 1
+     "cut_more": 0.5
     },
     "need": 9,
     "text": [
-     "Finale (Hiebe 7 bis 9) mit drei Ladungen: zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum, danach drei Schwertkreise. Treffer unterbrechen es nicht."
-    ],
-    "icon": "k_core"
-   },
-   {
-    "id": "k_form3_2",
-    "name": "Finale II",
-    "stats": {
-     "weapon_nine": 1
-    },
-    "need": 9,
-    "text": [
-     "Rundumschnitt des Finales +50 % Schaden."
+     "Der Rundumschnitt des Finales +50 % Schaden."
     ],
     "icon": "k_core"
    }
   ],
   "mage": [
    {
-    "id": "m_core_1",
-    "name": "Sternenfolge I",
+    "id": "m_form2",
+    "name": "Arkane Welle",
     "stats": {
-     "weapon_hit": 1
-    },
-    "need": 2,
-    "text": [
-     "Zauber 2: die Sternensichel."
-    ],
-    "icon": "m_core"
-   },
-   {
-    "id": "m_core_2",
-    "name": "Sternenfolge II",
-    "stats": {
-     "weapon_hit": 1
-    },
-    "need": 2,
-    "text": [
-     "Zauber 3: der Glyphenkreis."
-    ],
-    "icon": "m_core"
-   },
-   {
-    "id": "m_flow",
-    "name": "Sternensturm",
-    "stats": {
-     "weapon_flow": 1
-    },
-    "need": 5,
-    "text": [
-     "Zauber 4 bis 6. Ohne Treffer wiederholen sich 4-5-6; ein Treffer setzt die Folge auf den Anfang."
-    ],
-    "icon": "m_flow"
-   },
-   {
-    "id": "m_form2_1",
-    "name": "Ladung I",
-    "stats": {
-     "combo_charge": 1
+     "wave_more": 0.5
     },
     "need": 7,
     "text": [
-     "Jeder Abschluss gibt eine Ladung; drei entladen sich von selbst als Arkane Welle. Ein Treffer setzt nur die Folge zurueck, die Ladungen bleiben."
+     "Die Arkane Welle +50 % Schaden."
     ],
     "icon": "m_flow"
    },
    {
-    "id": "m_form2_2",
-    "name": "Ladung II",
+    "id": "m_form3",
+    "name": "Makellos",
     "stats": {
-     "combo_charge": 1
-    },
-    "need": 7,
-    "text": [
-     "Entladung +50 % Schaden."
-    ],
-    "icon": "m_flow"
-   },
-   {
-    "id": "m_form3_1",
-    "name": "Combo 7-9 und Makellos I",
-    "stats": {
-     "weapon_nine": 1
+     "beam_more": 0.5
     },
     "need": 9,
     "text": [
-     "Zauber 7 bis 9, danach Schleife 7-8-9. Jeder Zauber 9 ohne Treffer gibt eine Makellos-Ladung; drei entladen sich als Sternenstrahl. Jeder Treffer loescht sie."
-    ],
-    "icon": "m_core"
-   },
-   {
-    "id": "m_form3_2",
-    "name": "Combo 7-9 und Makellos II",
-    "stats": {
-     "weapon_nine": 1
-    },
-    "need": 9,
-    "text": [
-     "Sternenstrahl +50 % Schaden."
+     "Der Sternenstrahl +50 % Schaden."
     ],
     "icon": "m_core"
    }
@@ -5551,12 +5502,16 @@
    "+{v} Ruestung (Abzug je Treffer)",
    "num"
   ],
+  "beam_more": [
+   "Sternenstrahl +{v} % Schaden",
+   "pct"
+  ],
   "cd_speed": [
-   "Abklingzeiten laufen {v} % schneller, auch ueber der Grenze",
+   "Auto-Hits mit Faehigkeiten holen {v} % schneller aus, auch ueber der Grenze",
    "pct"
   ],
   "cdr_pct": [
-   "Abklingzeiten der Faehigkeiten -{v} %",
+   "Auto-Hits mit Faehigkeiten holen {v} % kuerzer aus",
    "pct"
   ],
   "crit": [
@@ -5567,8 +5522,12 @@
    "Kritische Treffer +{v} % Schaden",
    "pct"
   ],
+  "cut_more": [
+   "Rundumschnitt des Finales +{v} % Schaden",
+   "pct"
+  ],
   "despair": [
-   "Unter 35 % Leben laeufst du 20 % schneller, und die Abklingzeiten laufen doppelt so schnell",
+   "Unter 35 % Leben laeufst du 20 % schneller, und deine Auto-Hits holen doppelt so schnell aus",
    "flag"
   ],
   "dmg_more": [
@@ -5600,7 +5559,7 @@
    "pct"
   ],
   "finish_pct": [
-   "Abschluesse der Waffe (Hiebe und Zauber 3, 6, 9) +{v} % Schaden",
+   "Ladungshieb und Finale: Schaden der Waffe +{v} %",
    "pct"
   ],
   "flow_pct": [
@@ -5675,6 +5634,10 @@
    "+{v} Leben pro Sekunde",
    "num"
   ],
+  "ring_more": [
+   "Schwertkreise des Finales +{v} % Schaden",
+   "pct"
+  ],
   "roll_fixed": [
    "Die Ausweichrolle ist nach {v} s wieder bereit",
    "secv"
@@ -5706,6 +5669,10 @@
   "war_breath": [
    "Jeder Abschluss der Waffe heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)",
    "flag"
+  ],
+  "wave_more": [
+   "Arkane Welle +{v} % Schaden",
+   "pct"
   ],
   "weapon_more": [
    "Waffe {v} % Schaden",

@@ -12,7 +12,7 @@ extends Node3D
 ## enemies are in the picture, frames_skip=K: not the first K such moments, frames_takes=N moments, then the run ends;
 ## frames_near=N: only events at most N units from her, frames_len=N: only chains over at least N enemies),
 ## orbs=0,2,2 (charges of these elements at the start), element_at=<step> (the drag menu opens there; element_slot=N
-## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits; with load_parts what each part of the picture costs: LoadParts), perf (prints the
+## marks a place), picks=101:6:b,101:9:a (choices of the ranks 3, 6, 9: ability, rank, a or b), choose=401,b (with wait: the open windows take these cards in turn, by ability or by change a/b, each after choose_wait=S seconds), quit_at=<step>, mute, nohud, nonumbers, background (set by the picture tool: the window takes no focus), wait (the bot leaves the windows open), pause_at=<step>, noweapon (her weapon strikes nothing), fx_probe=air,nolight,others and events_log (measuring the five rules: tests/tools/godot/rules.py), load=N (the load test, LoadTest: the horde held at N enemies on a ring around her, no inflow, no bosses, no level-ups, she cannot be hurt, no V-Sync; 600 pictures after 120 are measured, one line PERF_RESULT, then it quits; with load_parts what each part of the picture costs: LoadParts), perf (prints the
 ## pictures per second every two seconds), boss=dragon (boss test mode: one boss as in its encounter stage=1..3, its
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; boss_from=A: it stands off her at this angle, 90 above, boss_dist=N units away; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
@@ -28,8 +28,8 @@ extends Node3D
 ## `test` and the boss test start with 5000 of every element), talents=N (a talent preset: 1-3 the points of the end of act 1-3, 4 every node, 0 none; the boss test
 ## takes the act of its minute without it, demo spends the account's points as the bots do), talent_at=<step> (the
 ## talent window opens there; talent_hover=<node id> counts as under the pointer, talent_zoom=Z, talent_cam=x,y,
-## talent_plan: plan mode, talent_search=<text>), gift_at=<step> (a level-up there, its first card the gift of her
-## abilities and her weapon if one is on offer), difficulty=F (boss test: life and damage of the boss times F),
+## talent_plan: plan mode, talent_search=<text>), gift_at=<step> (a level-up there, its first card the gift of an
+## ability with orbs of two elements if one is on offer), difficulty=F (boss test: life and damage of the boss times F),
 ## random_build (the test build as random chest choices), preset=M (the heroine of minute M: level and ability ranks of
 ## the test, as the boss test gives them), extra=ID:RANK (one more ability at that rank, on the last active place when
 ## all are taken), gear=1..3 (a full set of that rarity: magic, rare, legendary), scene (no bosses, no places),
@@ -44,7 +44,8 @@ extends Node3D
 ## for the page Chronik with pause_at=N pause_tab=4, story_say=<id>:<step> says the one of data/story.json there,
 ## story_whisper=S a skeleton whispers from that second, story_end=N the question at the very end begins at step N,
 ## story_answer=TEXT it is answered with that, "-" for silence; story_board=N with the board of letters, cell N marked),
-## roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
+## forms=echo,rundum (the forms of package 1 and 2 of her hits: faecher, echo, rundum), packs_at=N (she has N packages from the start; without it those of
+## her time), ask_forms (the windows of the packages open as in a real game), roll_every=N (without the bot she rolls every N steps, to and fro), fuse=N (pictures: her first two active abilities
 ## start as a fusion of rank N, its choices on A), rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
 ## the reaction of the elements a and b goes off on the nearest enemy; several keys rx=0_1,2_3 take turns). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
@@ -213,6 +214,15 @@ func _ready() -> void:
 		sim.room = TestRoom.new()
 		sim.room.setup(sim, int(opt["room"]))
 	_testing = opt.has("boss") or opt.has("test")
+	sim.packs.ask = _keep or opt.has("ask_forms")      # a real game asks for the form of every new package
+	if opt.has("boss"):
+		sim.packs.got = Packs.count_at(sim.bosses.test_minute() * 60.0)
+	if opt.has("packs_at"):
+		sim.packs.got = clampi(int(opt["packs_at"]), 1, Packs.COUNT)
+	var forms: PackedStringArray = String(opt.get("forms", "")).split(",", false)
+	for fi in mini(forms.size(), sim.packs.muster.size()):
+		if Packs.MUSTER.has(forms[fi]):
+			sim.packs.muster[fi] = forms[fi]
 	sim.account.frozen = _testing      # the boss test changes no account (dev_session_active)
 	if _testing:
 		sim.bank.set_dev()             # and starts with 5000 of every element (dev_stock)
@@ -506,7 +516,7 @@ func _pack_refill() -> void:
 func _card_of(want: String) -> int:
 	var cards: Array = sim.progress.choice
 	for k in cards.size():
-		if str(cards[k]["id"]) == want or cards[k].get("variant", "") == want:
+		if str(cards[k]["id"]) == want or cards[k].get("variant", "") == want or (cards[k].get("type", "") == "form" and cards[k]["form"] == want):
 			return k
 	return 0
 
@@ -602,7 +612,7 @@ func _physics_process(_dt: float) -> void:
 		return
 	for n in speed:
 		var inp := _input_state()
-		if not _choose.is_empty() and not sim.progress.choice.is_empty() and sim.progress.choice_age >= 0.6:
+		if not _choose.is_empty() and not sim.progress.choice.is_empty() and sim.progress.choice_age >= float(opt.get("choose_wait", "0.6")):
 			inp["choose"] = _card_of(_choose.pop_front())
 		if load_test != null:
 			load_test.step(sim)
@@ -654,6 +664,7 @@ func _process(dt: float) -> void:
 	elif load_test != null and load_test.frame(sim, dt):
 		get_tree().quit()
 	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling()   # the pages of the pause fill the screen
+	hud.orb_menu = screens.held >= 0
 	overlay.visible = not sim.story.telling()
 	if _testing:
 		hud.test_line = TestMenu.game_line(sim, opt)

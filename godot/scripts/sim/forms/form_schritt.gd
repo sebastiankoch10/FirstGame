@@ -290,7 +290,7 @@ func _ghost_choices(sim) -> void:
 				slow(H, i, 60.0, 0.3)
 		sim.emit(tag("ab_nova", {"x": hero.x, "y": hero.y, "radius": 120.0, "big": false}))
 	if chose("strike"):
-		sim.heavy.add_charge(sim, 1)
+		sim.packs.add_point(sim)
 	if chose("phantom"):
 		hero.guard_time = maxf(hero.guard_time, 1.5)
 

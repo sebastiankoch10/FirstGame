@@ -29,7 +29,7 @@ var next_shot := 1
 func rows(power: float, a: int, b: int) -> Array:
 	var va := values_at(power, a)
 	var vb := values_at(power, b)
-	var out: Array = [["Schaden", fmt(va["damage"]), fmt(vb["damage"])], ["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)]]
+	var out: Array = [["Schaden", fmt(va["damage"]), fmt(vb["damage"])], time_row(va, vb)]
 	if el == 0:
 		out.append(["Radius", fmt(va["radius"]), fmt(vb["radius"])])
 	elif el == 2:

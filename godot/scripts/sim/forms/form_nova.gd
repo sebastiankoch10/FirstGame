@@ -51,7 +51,7 @@ func rows(power: float, a: int, b: int) -> Array:
 			out.append(["Leben je Seele", "%.1f" % C["soul_heal"], "%.1f" % C["soul_heal"]])
 		_:
 			out.append(["Schaden", fmt(Da), fmt(Db)])
-	out.append(["Abklingzeit", secs(va["cooldown"] / 60.0), secs(vb["cooldown"] / 60.0)])
+	out.append(time_row(va, vb))
 	out.append(["Radius", fmt(va["radius"]), fmt(vb["radius"])])
 	return out
 

@@ -50,10 +50,14 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Chronik:** die Seite im Titelmenü und in der Pause, auf der jeder gefundene Satz der Geschichte steht. → [[Geschichte im Spiel]]
 
 ## Kampf
-- **Auto-Hit:** der Angriff der Klassenwaffe. Er läuft von selbst in einer festen Folge von Hits; große Talentknoten schalten weitere Hits frei. Jeder Hit löst die aktiven Fähigkeiten aus, die gerade bereit sind.
-- **Combo-Hit:** der letzte Treffer dieser Folge (früher „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
-- **Combo, Ladung, Entladung:** die Belohnung für sauberes Spielen. Sie wachsen, solange man nicht getroffen wird. → [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“
-- **Probe „ein Zauber je Hieb“:** ein Versuch nur im Testraum (Taste `H`): Jeder Hieb der Samurai wirft genau einen Zauber. Ihre Wörter: **Paket** (drei Hiebe und ein Ladungshieb), **Ladungshieb** (der vierte Hieb nach drei Treffern), **Muster** oder **Form des Pakets** (wie der Zauber dabei fliegt: Fächer, Echo, Rundum; nicht die Form des Zaubers selbst), **zweite Fassung** (derselbe Zauber im Element der zweiten Kugel; der Ladungshieb mischt sie dazu), **Finale** (der letzte Hieb von Paket 3, alle drei Zauber auf einmal), **Lufthieb** (ein Hieb ohne Gegner in Reichweite der Klinge). → [[Progression & Builds]] „Probe: ein Zauber je Hieb“
+- **Auto-Hit** (auch Hieb): der Angriff der Klassenwaffe. Er läuft von selbst und wirft jedes Mal genau einen aktiven Zauber. Drei hat man von Anfang an, sechs ab Minute 10, neun ab Minute 20.
+- **Paket:** drei Auto-Hits und ihr Ladungshieb. Es gibt drei; sie laufen der Reihe nach und beginnen dann von vorn.
+- **Ladungshieb:** der starke vierte Hieb eines Pakets. Er kommt, wenn drei Hiebe getroffen haben, und wirft den Zauber des Pakets in dessen Form. Er ersetzt das ältere Wort **Combo-Hit** (auch „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
+- **Form des Pakets:** wie der Zauber beim Ladungshieb fliegt: **Fächer** (drei nebeneinander), **Echo** (dreimal kurz nacheinander) oder **Rundum** (in alle Richtungen). Nicht die Form des Zaubers selbst. Man wählt sie bei Minute 10 und 20 in einem Fenster.
+- **Finale:** der letzte Hieb von Paket 3, alle drei Zauber auf einmal.
+- **Lufthieb:** ein Hieb ohne Gegner in Reichweite der Waffe. Der Zauber fliegt trotzdem, einen Ladungspunkt gibt es nicht.
+- **Zweite Fassung:** derselbe Zauber im Element seiner zweiten Kugel; der Ladungshieb mischt sie dazu. → [[Progression & Builds]] „Pakete: ein Zauber je Hieb“
+- **Ladungspunkt, Ladung, Entladung:** die Belohnung für sauberes Spielen. Jeder Treffer gibt einen Ladungspunkt; wer getroffen wird, beginnt das laufende Paket neu. Bei der Arkanistin laden die Ladungshiebe dazu die Arkane Welle und, ohne Treffer an ihr, den Sternenstrahl.
 - **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
 - **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
@@ -63,22 +67,22 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Godot-Fassung|Spielgefühl]]
 
 ## Fähigkeiten und Elemente
-- **Fähigkeit:** was man im Lauf wählt und verbessert. Es gibt drei aktive Plätze (lösen von selbst aus) und drei passive. Der Nutzer sagt auch **Zauber** für die aktiven und **Passive** für die passiven.
+- **Fähigkeit:** was man im Lauf wählt und verbessert. Es gibt drei aktive Plätze (jeder Auto-Hit wirft eine) und drei passive (wirken von selbst). Der Nutzer sagt auch **Zauber** für die aktiven und **Passive** für die passiven.
 - **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem der sieben Elemente oder ohne Element (Stahl); in jedem Level sind alle 128 möglich. **Neu würfeln** zieht drei andere Karten.
 - **Rang:** die Stufe einer Fähigkeit, 1 bis 9.
 - **Wahlrang:** Rang 3, 6 und 9. Dort bietet die Karte zwei Veränderungen an, man nimmt eine. Rang 6 ist der **große Sprung**.
 - **Form:** die Idee einer Fähigkeit. Es gibt zehn aktive (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). → [[Formen & Elemente]]
 - **Element:** das Thema einer Fähigkeit: Feuer, Eis, Blitz, Wind, Erde, Licht oder Dunkelheit.
-- **Fassung:** eine Form mit einem Element. Jede ist eine eigene Fähigkeit mit eigenem Namen (Kette und Blitz ergeben den Kettenblitz). Auch die Elementversion eines großen Knotens heißt Fassung.
+- **Fassung:** eine Form mit einem Element. Jede ist eine eigene Fähigkeit mit eigenem Namen (Kette und Blitz ergeben den Kettenblitz). Auch die Elementversion der Auto-Hits heißt Fassung.
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
-- **Reaktion:** was geschieht, wenn zwei Elemente zusammentreffen. → [[Formen & Elemente]] 5
+- **Reaktion:** was geschieht, wenn eine Fähigkeit mit zwei Kugeln verschiedener Elemente trifft, etwa Dampf aus Feuer und Eis. Fähigkeiten reagieren nur mit sich selbst, nie miteinander oder mit der Waffe. → [[Formen & Elemente]] 5
 - **Fusion:** Zwei aktive Fähigkeiten auf Rang 9, deren Elemente eine Reaktion haben, verschmelzen zu einer neuen.
-- **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
+- **Gabe:** eine seltene Karte, die die Reaktion einer Fähigkeit mit zwei Kugeln verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
-- **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten; der Stand steht nur dort, nicht im HUD (seit 25.12.).
+- **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentfenster Elementfassungen der Auto-Hits; der Stand steht nur dort, nicht im HUD (seit 25.12.).
 - **Elementarbehältnis:** je Element eines, nur im Lauf, im HUD rechts als **Rosette** aus sieben Kugeln. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
-- **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion oder macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
+- **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion und färbt den Ladungshieb, oder sie macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
 
 Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].
 
@@ -86,7 +90,8 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 - **Talent:** eine dauerhafte Verbesserung einer Klasse, bezahlt mit Talentpunkten. Man kann sie jederzeit zurücksetzen.
 - **Knoten:** ein Talent im Talentnetz. Das Wort gilt nur für Talente.
 - **Talentnetz** (auch Talentbaum): alle Knoten einer Klasse. → [[Godot-Fassung|Talente]]
-- **Kleiner, mittlerer, großer Knoten:** Kleine geben Werte, mittlere eine besondere Mechanik, große eine neue Stufe des Auto-Hits. Große Knoten nehmen ein Element an.
+- **Kleiner, mittlerer Knoten:** Kleine geben Werte, mittlere eine besondere Mechanik. Große Knoten, die Auto-Hits freischalteten, gibt es seit 25.12. nicht mehr.
+- **Klassenbaum:** die Spalte links im Talentfenster: die Elementfassungen der Auto-Hits und zwei Stufen mit mehr Schaden.
 - **Ausrüstung:** Gegenstände. Sie bleiben je Spielstand und Klasse. → [[Godot-Fassung|Ausrüstung]]
 - **Stufe** kann fünf Dinge meinen: Spielerstufe im Lauf, Rang einer Fähigkeit, Rang eines Talents, Gegenstandsstufe oder Kontostufe.
 
@@ -127,7 +132,7 @@ Sie stehen noch in älteren Texten und im Code. In neuen Texten gilt die rechte 
 |---|---|
 | Kugel (für den Behälter eines Elements) | Elementarbehältnis |
 | Kugelschritt | entfallen |
-| Kombo-Abschluss, Abschluss, Hit 3, 6, 9 | Combo-Hit |
+| Kombo-Abschluss, Abschluss, Combo-Hit, Hit 3, 6, 9 | Ladungshieb (und Finale) |
 | Kombo | Combo |
 | Warnfläche, Marker | Warnung, Vorzeichen |
 | Trefferhöhe | Trefferart |
