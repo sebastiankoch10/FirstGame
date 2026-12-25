@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Die Samurai läuft ruhig
+Nutzer: „Ich hasse es, dass die Samurai so dumm springt … Das muss irgendwie ruhiger sein“, Vergleich mit Path of Exile. Ursache: Der Kopf sprang zwischen zwei der acht Laufbilder um bis zu 26 Bildpunkte (jetzt höchstens 1), und sie stand fast immer auf demselben Bein. Jetzt bleibt der Oberkörper je Richtung ein vorhandenes Bild und gleitet, die Beine sind ein gerechneter Schritt in 24 Stufen, Haar und Umhang wehen leise, das Neigen ist halb so stark, beim Anhalten gleiten Kopf und Brust an ihren Platz ([[Visuelles Leitbild & Animation]] 4.7, [[Godot-Fassung]] `living_hero.gd`). Tempo und Steuerung unverändert.
+Tests: Godot-Logik 2242 PASS, 0 FAIL (in fünf Teilen gleichzeitig, der Skriptfehler-Punkt zählt je Teil), `vault_check.py` PASS; `visual-qa` fand Mängel an Mantelsaum, Umhangkante und Anhalten, behoben und von Claude an Einzelbildern nachgeprüft; `qa` nicht nötig (unter 150 Zeilen GDScript, keine Kerndatei); Lasttest NOT RUN. Filme `lauf_vergleich.mp4`, `lauf_hieb.mp4`, Urteil des Nutzers offen.
+Dateien: neu `tests/tools/godot/samurai_run.py`; geändert `build_living.py`, `living_hero.gd`, `world_view.gd`, `figure_living.gdshaderinc`, `living_tests.gd`, Beinbilder der Samurai, Doku.
+
 ### 25.12.2026 · Claude · Probe: Die zweite Kugel färbt den Ladungshieb
 Nutzer (Klick): „Ladungshieb färben“. Die Hiebe werfen weiter den Zauber, der Ladungshieb wirft ihn abwechselnd mit seiner Fassung im Element der zweiten Kugel (Feuerball, Eisblume, Feuerball), im Finale fliegt die zweite Fassung. Nur im Testraum; dort sind die Elementarbehältnisse jetzt immer gefüllt ([[Progression & Builds]] „Probe: ein Zauber je Hieb“).
 Tests: Godot-Logik 2236 PASS, 0 FAIL (davon 16 neu); `vault_check.py` PASS; `qa`: zwei Fehler behoben; `visual-qa`: zwei Elemente in Rundum und Finale PASS, im Fächer UNKLAR; Gegner im Finale FAIL (Schwertkreise, wie im Spiel), offene Punkte in [[Bugs & Ideen]]; Lasttest NOT RUN.
@@ -143,11 +148,3 @@ Dateien: `AGENTS.md`, `.claude/agents/visual-qa.md`, `.codex/agents/visual-qa.to
 ### 24.12.2026 · Claude · Schakalwache fertig und im Spiel
 Erste Wüstenfigur in allen Richtungen und Bewegungen (75 Bilder): Standbilder aus dem gewählten Bild, Laufbeine gemalt und in der Farbe an den Stand angeglichen, Ausholen aus dem zerlegten Standbild (Waffe in 12 von 12 Bildern richtig, vorher 0 von 6 und 2 von 8), Hieb gemalt, Treffer und Sterben gerechnet. Nutzer nach dem ersten Film: nur „Angriff mit Ausholen“ besser, nach dem zweiten: „Passt so“. Im Spiel der Krieger der goldenen Stadt, Späher und Wächter bleiben dort Skelette. Dazu der Wunsch des Nutzers „für die Zukunft etwas mehr Studio Ghibli“ (nichts Bestehendes überarbeiten, der Wurzelwächter bleibt). Godot-Tests 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs,static,effects` PASS; `visual-qa` einmal (Laufbeine anders als im Stand, in [[Bugs & Ideen]]). Lasttest und GameMaker-Suiten NOT RUN.
 Dateien: `tests/tools/bildki/wesen.py`, `tests/tools/bildki/laufen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/jackal_guard.*`, `FirstGame_ArtPack/gegner_2026-12/jackal_guard.*`, `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/glas_*.png` und `stadt_*.png`, `docs/Systeme/Bild-KI.md`, `docs/Systeme/Godot-Fassung.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, `docs/_archive/LOG_2026.md`.
-
-### 24.12.2026 · Claude · Kein Entwicklungsbranch mehr: alles auf `main`
-Nutzer: „keine Entwicklungsbranch mehr“. `main` (stand seit 18.10.2025) auf den Stand von `entwicklung` vorgespult, 591 Commits, kein Merge-Commit nötig; `entwicklung` auf GitHub und im Hauptordner entfernt, dort heißt der Branch jetzt `main`; der Arbeitsbranch `wueste` ist danach ebenfalls gelöscht (Nutzer, angeklickt). Regeln in `AGENTS.md` umgestellt. Godot-Tests auf diesem Stand 1975 PASS, 0 FAIL; `run.py import` PASS; `qa.py --suites docs` PASS.
-Dateien: `AGENTS.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/_archive/LOG_2026.md`.
-
-### 24.12.2026 · Claude · Wüstenlevel: Aussehen bestätigt
-Der Nutzer hat beide Filme mit „Passt so“ bestätigt (goldene Stadt Level 6, Wüste aus Glas Level 5); die Abnahme im Spiel bleibt offen. `wueste` ist in `entwicklung` aufgegangen (Zusammenführung 7ee404e4a, Godot-Tests dort 1967 PASS, 0 FAIL). Nur Doku, `qa.py --suites docs` PASS.
-Dateien: `docs/HANDOFF.md`, `docs/Bugs & Ideen.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/Systeme/Godot-Fassung.md`.
