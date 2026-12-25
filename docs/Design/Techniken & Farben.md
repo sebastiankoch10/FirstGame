@@ -1,16 +1,16 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 # Techniken & Farben (Technikbuch, K46)
 
 *Seit 24.12.2026 (Nutzer): Codex zeichnet nichts mehr, Claude gestaltet und baut alles (`AGENTS.md` „Wer gestaltet“). Wo dieses Buch Codex nennt, ist das Geschichte der GameMaker-Vorlage.*
 
-*Seit 20.12.2026 (Plan K81): Die Grundtechniken und Bausteine gelten nur für die GameMaker-Fassung. Für Godot gelten daraus die Farben der Elemente weiter; die Regeln der Effekte stehen in [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“.*
+*Seit 20.12.2026 (Plan K81): Die Grundtechniken und Bausteine galten nur für die GameMaker-Fassung (entfernt am 25.12.2026, samt den Bögen, auf die dieses Buch verweist). Es gelten daraus die Farben der Elemente weiter; die Regeln der Effekte stehen in [[Fähigkeiten, VFX & Audio]] 3 „Wucht ohne Fülle“.*
 
 Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine und Farben auf einen Blick, dazu die Zuordnung „Attacke → Techniken“. Beschreibt der Nutzer eine Attacke mit diesen Namen, ist eindeutig, was gemeint ist. Die Regeln dahinter stehen in [[Visuelles Leitbild & Animation]] Abschnitt 8 (Ebenen, Tiefe, Licht, Zeitablauf, Rangmuster, Lesbarkeit); das Lieferformat für Codex steht in `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Die Namen gelten auch im Code und im Glossar im Spiel (K43).
 
-**Bilder:** Aufnahmen aus dem Spiel vom 04.12.2026 (`record_scene.py techbook` und `techboss`). Sie zeigen den **heutigen Stand, nicht das Ziel**. Zusätzlich seit 04.12.: Graustufen-Referenzbögen von Codex mit Rangblöcken 1/6/9, drei Ebenen und Animationen. Diese Grafikquellen sind technisch aufbereitet, noch nicht im Spiel und nicht künstlerisch abgenommen. Liefervertrag und Grenzen: [Grafikpaket](../../FirstGame_ArtPack/vfx/stil_2026-12/README.md).
+**Bilder:** Aufnahmen aus dem Spiel vom 04.12.2026 (`record_scene.py techbook` und `techboss`). Sie zeigen den **heutigen Stand, nicht das Ziel**. Zusätzlich seit 04.12.: Graustufen-Referenzbögen von Codex mit Rangblöcken 1/6/9, drei Ebenen und Animationen. Diese Grafikquellen sind technisch aufbereitet, noch nicht im Spiel und nicht künstlerisch abgenommen. Liefervertrag und Grenzen: Grafikpaket.
 
 **Bewertung „heute“** (Agent nach Kanon, keine Freigabe des Nutzers): **gut** = bleibt, **brauchbar** = lesbar, aber flach, **überarbeiten** = verstößt gegen Abschnitt 8, **fehlt** = im Spiel nicht zu sehen.
 
@@ -27,7 +27,7 @@ Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine
 - Partikel, Licht und Nachbearbeitung des Spiels unterstützen den Treffermoment. Die Regeln in [[Visuelles Leitbild & Animation]] 8 gelten auch beim Zusammentreffen mehrerer Fähigkeiten.
 
 ### Wahlränge und Fusionen (18.12.2026)
-Die Form zeigt auf Rang 3 einen hellen Kern oder laufende Querstreifen, auf Rang 6 zwei Adern oder wandernde Winkel, auf Rang 9 Doppelpulse oder kristalline Lichtpunkte. Die drei Entscheidungen bleiben zusammen sichtbar. Bei Fusionen wird die Spur des Partnerelements von Stufe 1 bis 9 breiter. Die Wahlränge bestimmen Richtung, weiche oder gestufte Bewegung und doppelte oder geteilte Spur. Das Muster bleibt innerhalb der vorhandenen Oberfläche. → [[Formen & Elemente]], [[Zauber & Passiva]]
+Die Form zeigt auf Rang 3 einen hellen Kern oder laufende Querstreifen, auf Rang 6 zwei Adern oder wandernde Winkel, auf Rang 9 Doppelpulse oder kristalline Lichtpunkte. Die drei Entscheidungen bleiben zusammen sichtbar. Bei Fusionen wird die Spur des Partnerelements von Stufe 1 bis 9 breiter. Die Wahlränge bestimmen Richtung, weiche oder gestufte Bewegung und doppelte oder geteilte Spur. Das Muster bleibt innerhalb der vorhandenen Oberfläche. → [[Formen & Elemente]], [[Godot-Fassung|Zauber & Passiva]]
 
 ## 2. Grundtechniken
 Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8.3), Tiefe (8.4) und drei Stufen: **Stufe 1** kompakt, **Stufe 6** groß mit einem zusätzlichen Bestandteil, ~~**Stufe 9** wie 6 plus Haki-Kranz (8.7).~~ *Seit 05.12.2026 (Nutzer: Haki komplett raus) zeigt Rang 9 die Stufe 6; die Stufe-9-Zeilen der Bögen und der Haki-Kranz bleiben ungenutzt im ArtPack (Haki-Blitze als Idee für Boss-Attacken).* Die Größe folgt immer der Trefferfläche. Die Angaben „9 dazu Haki-Kranz“ unten sind damit historisch.
@@ -39,11 +39,11 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 kompakt, kurzer Schweif · 6 größer, langer Schweif und Glutwind · 9 dazu Haki-Kranz.
 - **Bausteine:** Schweif, Glutwind, Rauch, Funkenkranz (Abwurf). **Spiel:** Höhenschatten, Bogenflug.
 - **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer). Seit 04.12. (K46 Rest) fliegt der Bogen von Codex: Frostlanze (Eis, Stufe nach Rang) **brauchbar** (lesbar, klein; die Seelenernte ist seit 13.12. gelöscht); ~~jedes feindliche Geschoss als Flug in seinem Element, Stufe 1 (Zwillinge Feuer und Eis, Spucke des Behemoth Gift, Wurfkugel des Waldwächters im Bogen, Void-Kugeln des Drachen) **brauchbar**; Schüsse der Minibosse ohne eigene Art fliegen arkan wie bisher.~~ **Seit 10.12.2026** fliegt jedes feindliche Geschoss als „Perle“ des Kugelhagels in der Farbe seiner Familie ([[Kampf & Begegnungen]] 7 „Ein Grundgeschoss für alle“); die Wurfkugel des Waldwächters fliegt weiter im Bogen (eine Gefahr am Boden, kein Geschoss).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md); seit 04.12. eingebaut (Spalten 2–4 als Schleife, gedreht in Flugrichtung), keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. eingebaut (Spalten 2–4 als Schleife, gedreht in Flugrichtung), keine persönliche Freigabe.
 
 ![Flug: Frostlanze Rang 6, heute|480](Bilder/Techniken/tech_flug_frostlanze.webp) ![Flug feindlich: Doppelte Salve der Zwillinge, heute|480](Bilder/Techniken/tech_flug_zwillinge.webp)
 
-![Codex-Referenz flug, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/flug_kontakt.png)
+!Codex-Referenz flug, Stufen 1/6/9|720
 
 ![Flug: Feuerball, heute|480](Bilder/Techniken/tech_flug_feuerball.webp) ![Flug feindlich: Void-Kugeln, heute|480](Bilder/Techniken/tech_flug_voidkugeln.webp)
 ![Flug feindlich: Void-Salven, heute|480](Bilder/Techniken/tech_flug_voidsalven.webp)
@@ -55,9 +55,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 klein (Kernblitz, Funkenkranz) · 6 groß, dazu Krater, Brockenwurf, Druckwelle · 9 dazu Haki-Kranz.
 - **Bausteine:** Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Druckwelle, Rauch, Nachglühen.
 - **Heute:** Feuerball seit 04.12. mit dem Einschlag von Codex (Stufe nach Rang 1/6/9, nie vergrößert: eine größere Trefferfläche bekommt mehrere Stücke in Originalgröße, eigene seit 04.12., feindliche seit 06.12.; beginnt im Bild des Schadens), **brauchbar**: kompakt und bewegt, Rang 9 aber kaum von Rang 6 zu unterscheiden (Haki-Kranz als eigener Baustein noch nicht eingebaut). Meteor und Magmaeruption des Drachen tragen denselben Einschlag feindlich. Bodeneinschlag des Drachen seit 06.12. als Gruppe von vier Stücken in Originalgröße statt doppelt vergrößert: feinere Pixel, aber kleiner und halb hinter dem Drachen; der Staubkranz liegt als ein Stück am Ursprung, während die Welle schon weiter ist, und die Stücke zeigen dasselbe Bild: **überarbeiten** ([[Bugs & Ideen]]). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]). Seit 04.12. (K46 Rest): Bodeneinschlag und Bebenschritt (seit 13.12. gelöscht) mit dem Staubkranz von Codex, Rang 9 mit Haki-Kranz; jeder kurze Kreisschlag aller Bosse zeigt den Einschlag in seinem Element (Hauptbosse Stufe 6, Minibosse und Eliten Stufe 1, höchstens sechs je Angriffsbild): Wurzeln und Stampfer des Behemoth (Erde), Pilzexplosion (Gift), Meteor- und Eisregen der Zwillinge (mit Fall), Dornen des Dornenhüters (Erde), Blitz des Runenwächters **brauchbar**. Seit 06.12. zeigen eigene Explosionen der höchsten Stufe statt des gemalten Burst-Sprites den Einschlag Stufe 1 als ein Stück (etwa 110 × 75 statt 155 × 175 Pixel): Pixelgröße einheitlich, Deckung der Trefferfläche nicht bewertet.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Godot-Fassung|Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
-![Codex-Referenz einschlag, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/einschlag_kontakt.png)
+!Codex-Referenz einschlag, Stufen 1/6/9|720
 
 ![Einschlag: Feuerball Rang 1, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r1.webp) ![Einschlag: Feuerball Rang 6, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r6.webp)
 ![Einschlag mit Staubkranz: Bodeneinschlag des Drachen, heute|480](Bilder/Techniken/tech_einschlag_staubkranz.webp) ![Einschlag Erde, Stufe 1: Dornen des Dornenhüters, heute|480](Bilder/Techniken/tech_einschlag_dornenhueter.webp)
@@ -70,9 +70,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Variante gefächert:** mehrere Strahlen im Kegel (Feuerbogen).
 - **Bausteine:** Spiralstrang, Bodenmal, Hitzeflimmern, Funkenkranz, Nachglühen.
 - **Heute:** Feuerstrahl des Drachen **gut** laut Nutzer (04.12., Farbtafel); nach Abschnitt 8 noch flach (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; der überstrahlte Kopf am Ende war der allgemeine Zündblitz jedes der drei Durchgänge, seit 04.12. ein weicher Lichtpuls vor dem Maul); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
-![Codex-Referenz strahl, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/strahl_kontakt.png)
+!Codex-Referenz strahl, Stufen 1/6/9|720
 
 ![Strahl: Feuerstrahl des Drachen, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl.webp) ![Strahl, spät: Zündung des dritten Durchgangs, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl_spaet.webp)
 ![Strahl gefächert: Feuerbogen, heute|480](Bilder/Techniken/tech_strahl_feuerbogen.webp)
@@ -84,9 +84,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 ein Körper, kleiner Einschlag · 6 Lichtsäule als Vorlauf, großer Einschlag mit Krater · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Schweif, Krater, Staubkranz, Brockenwurf. **Spiel:** Höhenschatten (wächst beim Fallen).
 - **Heute:** Sternenfall seit 04.12. mit dem Fall von Codex, der 0,15 s vor jedem Treffer beginnt, **brauchbar** (sichtbar, aber klein im Bild). Meteoritenregen des Drachen **brauchbar**: Einschlag von Codex im Moment des Schadens; der fallende Körper fehlt noch (nur Vorzeichen am Boden).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/fall/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Godot-Fassung|Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
-![Codex-Referenz fall, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/fall/fall_kontakt.png)
+!Codex-Referenz fall, Stufen 1/6/9|720
 
 ![Fall: Sternenfall, heute|480](Bilder/Techniken/tech_fall_sternenfall.webp) ![Fall: Meteoritenregen des Drachen, heute|480](Bilder/Techniken/tech_fall_meteoritenregen.webp)
 
@@ -97,11 +97,11 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 Feld mit wenigen Teilchen · 6 dazu Rand mit Teilchen und Hitzeflimmern · 9 dazu Haki-Kranz am Rand.
 - **Bausteine:** Bodenmal, Hitzeflimmern, Rauch, Nachglühen, Glutwind.
 - **Heute:** Magmaeruption des Drachen seit 04.12. **brauchbar**: Einschlag und Wirbel von Codex statt der Säulen aus Spirallinien; die Fläche selbst (Bodenmal, Hitzeflimmern) ist noch die alte. Seit 04.12. (K46 Rest) zeigen die bleibenden Flächen der übrigen Bosse den Bogen von Codex als Schleife (1–8 Stellen nach Flächeninhalt, dunkler Grund): Säurepfützen, Giftatem und Pilzexplosion des Behemoth (Gift), Sumpfstampfer (Erde), Zonenflut und Froststoß der Zwillinge (Feuer, Eis) **brauchbar** (lesbar, Gift liest sich als Kristalle statt als Pfütze; Bodenmal fehlt). Blitzflächen, Ringe und Linien behalten ihr Bild.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/README.md); seit 04.12. eingebaut (bleibende Flächen der Bosse), keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. eingebaut (bleibende Flächen der Bosse), keine persönliche Freigabe.
 
 ![Fläche Gift: Säurepfützen des Behemoth, heute|480](Bilder/Techniken/tech_flaeche_saeurepfuetzen.webp) ![Fläche Feuer und Eis: Zonenflut der Zwillinge, heute|480](Bilder/Techniken/tech_flaeche_zonenflut.webp)
 
-![Codex-Referenz flaeche, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/flaeche_kontakt.png)
+!Codex-Referenz flaeche, Stufen 1/6/9|720
 
 ![Fläche: Magmaeruption des Drachen, heute|480](Bilder/Techniken/tech_flaeche_magmaeruption.webp)
 
@@ -112,14 +112,14 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 ein Ring · 6 zweiter Ring, Splitter oder Staubkranz · 9 dazu Haki-Kranz.
 - **Bausteine:** Druckwelle, Staubkranz, Kristallsprung, Splitter, Funkenkranz.
 - **Heute (seit 04.12., zweite Lieferung im Spiel):** Frostnova als **Bodenwelle in Eis** von Codex: Kristallkämme brechen in zwei Ringen (0,55 und 0,9 des Trefferradius) aus dem Boden, der innere auf dem Treffer, der äußere 0,1 s später; Rang 6 die größere Stufe, Rang 9 mit einem Haki-Kranz; brauchbar, auf Rang 6/9 sehr dicht (Urteil des Nutzers steht aus). Gletscher als Kristallkämme im Kreis, Riss aus Erdkämmen (bis 13.12. der Bebenschritt, seither nur noch der Ausbruch des Bollwerks), brauchbar. Feuerringe des Drachen, Feuer-Eis-Ring der Zwillinge (links Feuer, rechts Eis) und Giftring der Sumpfbrut mit dem **Ringband** auf der Innenkante, fern vor nah, hinten dunkler; das Band ist eine Seitenansicht und blendet aus, wo der Ring zum Betrachter läuft, dort zeigen die Flammen am Boden den Ring: brauchbar an den Bögen oben und unten, an den Seiten Lücke (Grenze der Seitenansicht). Nova-Ring als ein Stück in Originalgröße bei der Eis-Nova der Zwillinge, Erdung und Letzter Funke (Notwehr), brauchbar. Die beiden Ring-Novas der Zwillinge tragen seit 06.12. statt des vergrößerten Nova-Rings das Ringband auf ihrem echten Ring (Doppel-Nova links Feuer, rechts Eis): **überarbeiten** (Kartenstufen zwischen den Scheiben, die vordere Hälfte ragt in die sichere Mitte; die Risse zwischen den Scheiben sind seit 06.12. behoben, auch an den Feuerringen). Sumpfwelle als **wandernde Front** (Seitenansicht dreimal quer zur Bahn, Schlamm eine Stufe dunkler), brauchbar.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
-![Codex-Referenz welle_ring, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/welle_ring_kontakt.png)
+!Codex-Referenz welle_ring, Stufen 1/6/9|720
 
 ![Ring: Frostnova, heute|480](Bilder/Techniken/tech_ring_frostnova.webp) ![Ring feindlich: Feuerringe des Drachen, heute|480](Bilder/Techniken/tech_ring_feuerringe.webp)
 ![Welle: Flügelsturm des Drachen, heute|480](Bilder/Techniken/tech_welle_fluegelsturm.webp)
 
-- **Zweite Grafiklieferung (Codex, 04.12.; seit 04.12. im Spiel, Claude):** [Ringband](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_band/README.md) (räumlich und zeitlich schleifbares Bandstück für wechselnde Radien), [Bodenwelle](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_boden/README.md) (Stein-/Kristallkämme), [Nova-Ring](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_nova/README.md) (ausbreitende Bodenellipse) und [Wandernde Front](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_front/README.md) (seitlich/oben/unten, nur seitlich gespiegelt). Sie ersetzen für diese Verwendungen den ersten Entwurf `welle_ring`. Die Front für den **Flügelsturm** ist nicht eingebaut: der Flügelsturm sind einzelne Windgeschosse, keine Front (Widerspruch, [[Bugs & Ideen]]).
+- **Zweite Grafiklieferung (Codex, 04.12.; seit 04.12. im Spiel, Claude):** Ringband (räumlich und zeitlich schleifbares Bandstück für wechselnde Radien), Bodenwelle (Stein-/Kristallkämme), Nova-Ring (ausbreitende Bodenellipse) und Wandernde Front (seitlich/oben/unten, nur seitlich gespiegelt). Sie ersetzen für diese Verwendungen den ersten Entwurf `welle_ring`. Die Front für den **Flügelsturm** ist nicht eingebaut: der Flügelsturm sind einzelne Windgeschosse, keine Front (Widerspruch, [[Bugs & Ideen]]).
 
 ![Bodenwelle: Riss von Bebenschritt, heute|480](Bilder/Techniken/tech_welle_bebenschritt_riss.webp) ![Ringband: Feuer-Eis-Ring der Zwillinge, heute|480](Bilder/Techniken/tech_ring_zwillinge.webp)
 
@@ -132,9 +132,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 kleiner Wirbel · 6 hoch, mit Teilchen, die hineingezogen oder herausgeschleudert werden · 9 dazu Haki-Kranz.
 - **Bausteine:** Spiralstrang, Staubkranz, Glutwind, Rauch.
 - **Heute:** Feuerwirbel des Drachen seit 04.12. **brauchbar**: der Wirbel von Codex (Ferne hinter, Kern und Nähe vor dem Drachen) statt der Drahtfeder; Gravitationsbrunnen (Sog) **gut** (Nutzer 04.12.).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Godot-Fassung|Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
-![Codex-Referenz wirbel, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/wirbel_kontakt.png)
+!Codex-Referenz wirbel, Stufen 1/6/9|720
 
 ![Wirbel: Feuerwirbel des Drachen, heute|480](Bilder/Techniken/tech_wirbel_feuerwirbel.webp) ![Sog: Gravitationsbrunnen, heute|480](Bilder/Techniken/tech_sog_gravitationsbrunnen.webp)
 
@@ -145,9 +145,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 dünne Verästelung · 6 dazu ein Einschlag an jedem Ziel · 9 dazu Haki-Kranz.
 - **Bausteine:** Verästelung, Kernblitz, Funkenkranz, Nachglühen.
 - **Heute:** Kettenblitz Rang 1 **okay** (Nutzer 04.12.); seit 04.12. kommt der Blitz vom Helden, kein Blitz mehr von oben (Blitze aus dem Himmel nur bei Wolke, Säule oder Himmelsschlag). Rang 6 seit 04.12. **gedämpft** (Bild 0,4-fach, Licht halb; Nutzer: „weniger leuchten“), die Form bleibt eine helle Wolke und wartet auf die Verästelung von Codex. Seit 04.12. (K46 Rest) knistert an jedem Ziel von Rang 6 und 9 der Bogen `kette` (Stufe nach Rang) **brauchbar**; Rang 9 legt den Haki-Kranz an jedes Ziel, bei sieben nahen Zielen ein dichtes schwarzes Geäst für 0,4 s (stark, aber laut).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/README.md); seit 04.12. an jedem Ziel eingebaut, keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. an jedem Ziel eingebaut, keine persönliche Freigabe.
 
-![Codex-Referenz kette, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/kette_kontakt.png)
+!Codex-Referenz kette, Stufen 1/6/9|720
 
 ![Kette: Kettenblitz Rang 1, heute|480](Bilder/Techniken/tech_kette_kettenblitz_r1.webp) ![Kette mit Einschlag: Kettenblitz Rang 6, heute|480](Bilder/Techniken/tech_kette_kettenblitz_r6.webp)
 
@@ -157,11 +157,11 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Aufbau → Halten (Schleife, ruhig) → Treffer auf die Hülle → Brechen.
 - **Ladung.** Helligkeit und einzelne Akzente zeigen Ladung und Treffer. Auch auf hohem Rang bleibt die Figur frei.
 - **Bausteine:** Splitter, Kristallsprung, Nachglühen, Kernblitz (Treffer).
-- [Frühere Schildbögen vom 04.12.](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/README.md) bleiben als Quelle für den Bruch erhalten.
+- Frühere Schildbögen vom 04.12. bleiben als Quelle für den Bruch erhalten.
 
-![Codex-Referenz aura_schild, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/aura_schild_kontakt.png)
+!Codex-Referenz aura_schild, Stufen 1/6/9|720
 
-- **Körperaura (Nutzer, zweite Lieferung 04.12.):** Eliten erhalten eine ruhige körpernahe Schleife, Ferne hinter und Nähe vor der Figur, keine Schutzhülle. [Grafikquelle aufrecht/niedrig](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_koerper/README.md) seit 04.12. **im Spiel** (`elite_aura_draw`): niedrig für die Schlange, sonst aufrecht, Farbe der ersten Eigenschaft (Frost Eis, Schild Stahl, Schnell Blitz, Rufer Arkan, Wächter Erde), Stufe 6 bei zwei Eigenschaften; eingebaut, neben dem goldenen Elite-Umriss schwer zu trennen (nicht bewertet). `aura_schild` bleibt dem Schild vorbehalten.
+- **Körperaura (Nutzer, zweite Lieferung 04.12.):** Eliten erhalten eine ruhige körpernahe Schleife, Ferne hinter und Nähe vor der Figur, keine Schutzhülle. Grafikquelle aufrecht/niedrig seit 04.12. **im Spiel** (`elite_aura_draw`): niedrig für die Schlange, sonst aufrecht, Farbe der ersten Eigenschaft (Frost Eis, Schild Stahl, Schnell Blitz, Rufer Arkan, Wächter Erde), Stufe 6 bei zwei Eigenschaften; eingebaut, neben dem goldenen Elite-Umriss schwer zu trennen (nicht bewertet). `aura_schild` bleibt dem Schild vorbehalten.
 
 ### 2.10 Schlagbogen
 - **Was:** der Nahkampfbogen mit Spur, Kern und Funken. Zurückhaltend: Waffe und Pose bleiben durch den Bogen hindurch lesbar (Nutzer 04.12.).
@@ -173,11 +173,11 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 
 ![Schlagbogen: Held mit Blitz, seit 04.12. zurückhaltend|480](Bilder/Techniken/tech_schlagbogen_held_a.webp)
 
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
-![Codex-Referenz schlagbogen, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/schlagbogen_kontakt.png)
+!Codex-Referenz schlagbogen, Stufen 1/6/9|720
 
-- **Zweite Grafiklieferung (Codex, 04.12.):** [Kleine Schlagbögen](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen_klein/README.md) seit 04.12. **im Spiel**: Skelettkrieger (Stufe 1) und -wache (Stufe 6, weiter mit Bodenschlag) in Stahl feindlich, Geweihbogen beim Treffer des Hirschgeists; brauchbar. [Klingenwirbel](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/klingenwirbel/README.md) **nicht eingebaut**: Codex zeichnet zwei bzw. vier Klingen als festen Kreis, die Fähigkeit trifft mit drei Klingen auf 42/62/90 px und schleudert sie bis 230 px (Widerspruch, [[Bugs & Ideen]]). Die eingebauten Hit-Bögen unter `vfx/attacken_2026-12/` bleiben unverändert.
+- **Zweite Grafiklieferung (Codex, 04.12.):** Kleine Schlagbögen seit 04.12. **im Spiel**: Skelettkrieger (Stufe 1) und -wache (Stufe 6, weiter mit Bodenschlag) in Stahl feindlich, Geweihbogen beim Treffer des Hirschgeists; brauchbar. Klingenwirbel **nicht eingebaut**: Codex zeichnet zwei bzw. vier Klingen als festen Kreis, die Fähigkeit trifft mit drei Klingen auf 42/62/90 px und schleudert sie bis 230 px (Widerspruch, [[Bugs & Ideen]]). Die eingebauten Hit-Bögen unter `vfx/attacken_2026-12/` bleiben unverändert.
 
 ![Schlagbogen klein: Skelette, Körperaura der Eliten, heute|480](Bilder/Techniken/tech_schlag_skelette.webp)
 
@@ -188,24 +188,24 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 kleine Lichtsäule · 6 dazu Funkenkranz und Rauch · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Bodenmal, Funkenkranz, Rauch, Nachglühen.
 - **Heute:** seit 04.12. die Figuren von Codex in acht Richtungen (Stehen, Laufen, Angriff): Hirschgeist, Lichtfee, Moosgolem und die Begleiter der Entladungen (Eisgolem, Frostwolf, Phönix, Sturmadler, Falke), **brauchbar**; die Lichtfee bleibt klein. Seit 04.12. (K46 Rest) erscheinen alle Begleiter mit dem Bogen `beschwoerung` und gehen mit `vergehen` (Hirschgeist, Lichtfee, Moosgolem nach Rang; Begleiter der Entladungen Stufe 1) **brauchbar**; Ritter und Klon haben noch keine Figur.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/README.md); seit 04.12. eingebaut (Erscheinen und Vergehen), keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. eingebaut (Erscheinen und Vergehen), keine persönliche Freigabe.
 
 ![Beschwörung: Erscheinen der Begleiter, heute|480](Bilder/Techniken/tech_beschwoerung_erscheinen.webp)
 
-![Codex-Referenz beschwoerung, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/beschwoerung_kontakt.png)
+!Codex-Referenz beschwoerung, Stufen 1/6/9|720
 
 ![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp) ![Beschwörung: Begleiter der Entladungen und Sturmtotem, Stand 04.12. (das Sturmtotem ist seit 13.12. gelöscht)|480](Bilder/Techniken/tech_beschwoerung_begleiter.webp)
 
-- **Eisgeist für Seelenfrost (zweite Lieferung, 04.12.):** [Neutrale Figur](../../FirstGame_ArtPack/vfx/stil_2026-12/formen/eisgeist/README.md) mit acht Richtungen und Stehen/Laufen/Angriff/Treffer/Tod; seit 04.12. **im Spiel** statt des Rechtecks, 1:1 (84 px wie die Samurai) über die Eis-Rampe mit dunklem Fuß; im Bild klein und blass, weil die Begleiter der Reaktionen mit der Rangdeckkraft gezeichnet werden (nicht bewertet).
+- **Eisgeist für Seelenfrost (zweite Lieferung, 04.12.):** Neutrale Figur mit acht Richtungen und Stehen/Laufen/Angriff/Treffer/Tod; seit 04.12. **im Spiel** statt des Rechtecks, 1:1 (84 px wie die Samurai) über die Eis-Rampe mit dunklem Fuß; im Bild klein und blass, weil die Begleiter der Reaktionen mit der Rangdeckkraft gezeichnet werden (nicht bewertet).
 
 ![Form: Eisgeist (Seelenfrost), heute|480](Bilder/Techniken/tech_form_eisgeist.webp)
 
 ## 3. Bausteine
 Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichnet sie einmal in Graustufen; das Spiel färbt sie je Element und Seite.
 
-**Codex-Lieferung 04.12.:** [18 Bausteine mit Einzelverträgen und Prompts](../../FirstGame_ArtPack/vfx/stil_2026-12/README.md), jeweils acht Zeitbilder. Einzelbausteine belegen ihre semantisch passende Ebene, die anderen Ebenen-Dateien sind transparent; Grundtechniken enthalten drei unterschiedliche Zeichnungen. [Neun farbige Formen](../../FirstGame_ArtPack/vfx/stil_2026-12/uebersicht_formen.png) mit acht Richtungen und fünf Zuständen liegen unter `formen/`; Sturmtotem mit separatem Graustufen-Leuchtkopf. Seit 04.12. im Spiel: die Grundtechniken Einschlag, Fall, Aura (mit Bruch), Wirbel, der Baustein Lichtsäule und alle neun Formen (`tests/tools/vfx/import_techniques.py`); die übrigen Bögen warten auf ihren Einbau.
+**Codex-Lieferung 04.12.:** 18 Bausteine mit Einzelverträgen und Prompts, jeweils acht Zeitbilder. Einzelbausteine belegen ihre semantisch passende Ebene, die anderen Ebenen-Dateien sind transparent; Grundtechniken enthalten drei unterschiedliche Zeichnungen. Neun farbige Formen mit acht Richtungen und fünf Zuständen liegen unter `formen/`; Sturmtotem mit separatem Graustufen-Leuchtkopf. Seit 04.12. im Spiel: die Grundtechniken Einschlag, Fall, Aura (mit Bruch), Wirbel, der Baustein Lichtsäule und alle neun Formen (`tests/tools/vfx/import_techniques.py`); die übrigen Bögen warten auf ihren Einbau.
 
-![Codex-Bausteine, Grafikquellen|720](../../FirstGame_ArtPack/vfx/stil_2026-12/uebersicht_bausteine.png)
+!Codex-Bausteine, Grafikquellen|720
 
 | Baustein | Was | Gebraucht in | Heute im Spiel |
 |---|---|---|---|
@@ -244,7 +244,7 @@ Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichne
 **Vorschlag (nicht entschieden):** Baustein **Nachbild** (Abbild der Figur, das zurückbleibt und verblasst) für Geisterschritt, Blitzschritt und den Phasenstoß der Samurai. Er fehlt in der Liste des Auftrags; ob er hinzukommt, entscheidet der Nutzer.
 
 ## 4. Farben
-Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & Effekte]]); kein Effekt setzt eigene Werte (8.2). Jede Farbe ist eine **Rampe aus vier Tönen: Kern · Licht · Körper · Schatten**. Codex zeichnet in Graustufen, die Helligkeit wählt den Ton der Rampe (Grenzen bei etwa 35 % und 70 %).
+Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Godot-Fassung|Licht, Wetter & Effekte]]); kein Effekt setzt eigene Werte (8.2). Jede Farbe ist eine **Rampe aus vier Tönen: Kern · Licht · Körper · Schatten**. Codex zeichnet in Graustufen, die Helligkeit wählt den Ton der Rampe (Grenzen bei etwa 35 % und 70 %).
 
 - **Eigen gegen feindlich:** Die Elementfarbe ist auf beiden Seiten gleich. Eigene Effekte ziehen den Lichtton zum eigenen Akzent (30 %), feindliche den Schatten zum feindlichen Akzent (55 %).
 - **Fassung B „Sternlicht“** (Nutzer 04.12.2026); A und C sind entfallen (8.2).
@@ -273,7 +273,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 - **Seltenheit** nur für Ausrüstung (`equipment_rarity_color`): Weiß `#E8ECF0` (gewöhnlich), Blau `#68A2FF` (magisch), Gelb `#F6D054` (selten), Orange `#FF8C2E` (legendär).
 
 ## 5. Attacke → Techniken
-**Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 zeigt seit 05.12. die Stufe 6 (Haki ist entfernt). **Maßstab (seit 05./06.12.):** Jeder Bogen wird 1 : 1 gezeichnet, größere Flächen bekommen mehrere Stücke, alles steht im Raum ([[Visuelles Leitbild & Animation]] 8.3, 8.4); was heute noch per Code gezeichnet ist, nennt [[Effekt-Bestand]].
+**Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 zeigt seit 05.12. die Stufe 6 (Haki ist entfernt). **Maßstab (seit 05./06.12.):** Jeder Bogen wird 1 : 1 gezeichnet, größere Flächen bekommen mehrere Stücke, alles steht im Raum ([[Visuelles Leitbild & Animation]] 8.3, 8.4); was heute noch per Code gezeichnet ist, nennt [[Godot-Fassung|Effekt-Bestand]].
 
 **Zweite Lieferung (04.12.):** im Spiel, außer Klingenwirbel und der Front für den Flügelsturm (Widerspruch zur Trefferform, Entscheidung beim Nutzer). Der vorgeschlagene Klon/Nachbild ist nicht geliefert (die Glutspur gibt es seit 12.12. nicht mehr).
 
@@ -308,7 +308,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 
 ### 5.3 Reaktionen (15) und Fusion
 
-**Grafikquellen von Codex, eingebaut 05.12. (technisch geprüft, keine Bewertung):** [Elementreaktionen, Kontaktübersicht und Einzelverträge](../../FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md). Alle zwölf beauftragten Gruppen, inklusive sieben Körper-Zündvarianten und Zusatzformen für Wolkenschlag, Eissplitter und Seelenflammensprung. Keine Rangblöcke und kein Haki; die folgende Ist-Tabelle wird durch Quellen allein nicht zum Laufzeitnachweis. Vorhandene Formen für Feuersturm, Gletscher, Erdung und Seelenfrost bleiben unverändert.
+**Grafikquellen von Codex, eingebaut 05.12. (technisch geprüft, keine Bewertung):** Elementreaktionen, Kontaktübersicht und Einzelverträge. Alle zwölf beauftragten Gruppen, inklusive sieben Körper-Zündvarianten und Zusatzformen für Wolkenschlag, Eissplitter und Seelenflammensprung. Keine Rangblöcke und kein Haki; die folgende Ist-Tabelle wird durch Quellen allein nicht zum Laufzeitnachweis. Vorhandene Formen für Feuersturm, Gletscher, Erdung und Seelenfrost bleiben unverändert.
 
 | Reaktion | Soll | Heute |
 |---|---|---|
@@ -329,7 +329,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Leerenblitz | Kette mit Sog am Ziel | Leerenriss von Codex am Boden (05.12.), Materialrampe „void“, Nähe mit Blitzkanten |
 - **Zündung seit 20.12.2026 (K78):** ein Ausbruch feiner Pixel im Element des Zustands statt des Zündbogens von Codex; Ablauf, Zeiten und Aufblitzen des Körpers unverändert. [[Fähigkeiten, VFX & Audio]] 3 „Feine Pixel statt Flächen“.
 - **Regeln des Einbaus (05.12.):** Zündbogen in der Farbe des Zustands am Körper (Ferne hinter dem Körper), Trefferbild der Zündung nach 0,18 s; dort startet die Reaktionsform, Schaden, Ton und Licht kommen auf ihrem Trefferbild. Farben je Ebene: Ferne und Kern tragen das Material, die Nähe die Funken des zweiten Elements. Dunkle Massen (Sturmwolke, Leere, Seelenfeuer, Kruste, Dampf) nehmen Materialrampen (`style_material` in `scripts/style_colors`): dunkle Graustufen bleiben dunkel, nur Risse, Adern und Kanten leuchten; Elementrampen sind für Energie gedacht und machten aus ihnen flache helle Farbflächen. Materie nimmt das Weltlicht (vor dem Licht gezeichnet), Glühendes nicht. Der Zündbogen „Dunkel“ nimmt die Leere. Wind hat keine eigene Rampe in diesen Formen (Grün passt weder zu Schnee noch Wolke). Bodenformen sind flache Ellipsen mit dem Ansatz am Vorderrand (0,3 Radius unter der Mitte gezeichnet). Alles in einer Pixelgröße.
-- **Nachtrag von Codex, eingebaut 05.12.** ([Übersicht](../../FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/NACHTRAG.md)): Bosse und Minibosse zünden mit der großen Zündung (Ferne hinter dem Bosskörper). Eine größere Trefferfläche bekommt eine eigene, größere Zeichnung, nie eine skalierte. Formen mit zwei Kontaktpunkten (Wolkenblitz) werden gewählt, gespiegelt und um ihren Bodenpunkt gedreht.
+- **Nachtrag von Codex, eingebaut 05.12.** (Übersicht): Bosse und Minibosse zünden mit der großen Zündung (Ferne hinter dem Bosskörper). Eine größere Trefferfläche bekommt eine eigene, größere Zeichnung, nie eine skalierte. Formen mit zwei Kontaktpunkten (Wolkenblitz) werden gewählt, gespiegelt und um ihren Bodenpunkt gedreht.
 - **Pixel-Effekte der 3D-Welt, eingebaut 05.12.** ([Übersicht](../../FirstGame_ArtPack/vfx/stil_2026-12/welt_level2/README.md), `scripts/w3_pixfx`, [[Welt 3D]]): Flammen in der Feuerrampe; Wasserringe mit der Materialrampe „water“ flach auf der Wasserfläche; Nebelbänke mit der Materialrampe „mist“ an der Zonenfront. Ringe und Nebel nehmen das Weltlicht.
 - **Fusion:** die Techniken beider Fähigkeiten in einer Attacke, Farbe der ersten mit Funken der zweiten; Treffer zünden die Reaktion.
 

@@ -254,7 +254,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - Eiskugel und Arkansalve behalten ihren kompakten Kern mit Glühen, Eissplittern bzw. Runenfunken. Der Feuerball hat eine große, runde Glutoberfläche und einen in Flugrichtung ausgerichteten Flammenschweif.
   - Frostnova, Heilpuls und Feuerball-Explosion zeigen ihre Wirkung mit weichen Flächen und Eissplittern, aufsteigenden Pluszeichen bzw. Glut.
   - Die Altaufrufe von `spell_fx_burst` übergeben jetzt das Band; vorher zeigten Nova, Heilung und Projektileinschläge auf jeder Stufe das Endgame-Sprite.
-- Irrlicht (lebendes Licht mit Schweif) und Prismensamen (rotierendes Prisma mit Farbfunken) ebenfalls seit 25.11.; Zauber-Verbindungsstrahlen als Pixellinie. **Damit haben alle 18 aktiven Zauber einen eigenen zusammengesetzten Effekt.** Grafikoption **Effektqualität** (Niedrig/Mittel/Hoch) in beiden Einstellungsmenüs, siehe [[Technische Architektur]] 4.4. Offen: Talent-Zusatzmerkmale.
+- Irrlicht (lebendes Licht mit Schweif) und Prismensamen (rotierendes Prisma mit Farbfunken) ebenfalls seit 25.11.; Zauber-Verbindungsstrahlen als Pixellinie. **Damit haben alle 18 aktiven Zauber einen eigenen zusammengesetzten Effekt.** Grafikoption **Effektqualität** (Niedrig/Mittel/Hoch) in beiden Einstellungsmenüs, siehe [[Technische Architektur]]. Offen: Talent-Zusatzmerkmale.
 
 **Zielbild je Band:**
 

@@ -22,10 +22,7 @@ HEROES_PAINTED = ART / 'helden_2026-12'   # Samurai, Arkanistin and fox in the f
 ENEMIES_PAINTED = ART / 'gegner_2026-12'   # enemies in the figure standard, looks chosen by the user (24.12.2026); bildki/helden.py, wesen.py
 FIGURE_CHOICES = ART / 'auswahl_2026-12' / 'gewaehlt'   # the picture of every look the user chose on 24.12.2026; bildki/wesen.py
 
-# references and legacy (read-only)
-# characters
 # enemies and bosses
-GUARDIANS = ART / 'enemies' / 'waechter_2026-12'   # guardians of the map places, forest and temples (Codex, 07.12.2026)
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
 DRAGON_PAINTED = ART / 'bosses' / 'drache_2026-12'                # Aschenfluegel in the figure standard, look chosen by the user (23.12.2026); bildki/drache.py
 CHOR_PAINTED = ART / 'bosses' / 'chor_2026-12'                    # Der Chor in the figure standard, faces chosen by the user (24.12.2026); bildki/chor.py
@@ -33,7 +30,6 @@ GODOT_FIGURES = ART / 'bosses' / 'figuren_godot_2026-12'   # finished poses of S
 BOSS_COURT = ART / 'bosses' / 'court_2026-12'
 BOSS_SELECTION = ART / 'bosses' / 'selection_concepts_2026-12-14'   # 15 boss concepts (14.12.2026); bildki/vorschlaege.py
 BOSS_DESIGNS_2026_11 = ART / 'bosses' / 'directional_2026-11'        # boss figures (Codex, 29.11.2026)
-# user interface
 # effects and environment
 GODOT_ABILITY_SHEETS = ART / 'vfx' / 'godot_faehigkeiten_2026-12-21'   # contact sheets of the abilities from Godot (K81 package 2); godot/record_abilities.py
 # 3D world (05.12.2026): Codex models in Blender, Claude lays out the floor plan; world3d/build_grundriss.py

@@ -1,6 +1,6 @@
 ---
 tags: [begriffe, glossar, nachschlagen]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 # Begriffe
 
@@ -20,13 +20,13 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Weltregel:** Jede Welt wird an der goldenen Stadt gemessen. → [[Leitbild]] G21
 - **Ausblick:** eine Stelle der Karte (ein Wahrzeichen, eine Kante über der Tiefe), an der die Kamera zurückfährt, solange kein Kampf ist. → [[Visuelles Leitbild & Animation]] 4.3a
 - **Weltverlauf:** Die Welt eines Levels verändert sich über die 30 Minuten. → [[Kampf & Begegnungen]] 10
-- **Spielstand:** einer von dreien; er speichert von selbst. → [[Spielstände & Titelmenü]]
+- **Spielstand:** einer von dreien; er speichert von selbst. → [[Godot-Fassung|Spielstände & Titelmenü]]
 - **Kontostufe:** die Stufe des Spielstands. Sie wächst mit der Erfahrung aller Läufe, und jede Stufe gibt einen Talentpunkt. Nicht zu verwechseln mit dem Elementarkonto.
 - **Leben:** drei je Lauf.
 
 ## Karte und Orte im Lauf
-- **Fundort:** ein besonderer Ort auf der Karte: Truhe, Ruine, Altar, Quelle, Schrein der Elemente, Vorratslager oder Wachort. → [[Weltkarte & Laufziele]]
-- **Laufziel:** eine freiwillige Aufgabe im Lauf. Sie gibt Erfahrung für den Spielstand. → [[Weltkarte & Laufziele]]
+- **Fundort:** ein besonderer Ort auf der Karte: Truhe, Ruine, Altar, Quelle, Schrein der Elemente, Vorratslager oder Wachort. → [[Godot-Fassung|Weltkarte & Laufziele]]
+- **Laufziel:** eine freiwillige Aufgabe im Lauf. Sie gibt Erfahrung für den Spielstand. → [[Godot-Fassung|Weltkarte & Laufziele]]
 - **Wächter:** die Elite, die an einem Wachort ruht, bis man hingeht (im Wald der Wurzelwächter). → [[Kampf & Begegnungen]] 7
 - **Truhe:** gibt eine freie Wahl wie ein Stufenaufstieg.
 - **Etage:** ein Stockwerk der Karte. Der Weg zur nächsten öffnet sich, wenn alle Aufgaben erledigt sind. → [[Karten & Etagen]]
@@ -39,7 +39,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Horde:** die Menge der normalen Gegner. Das **Fußvolk** sind die normalen Gegner darin.
 - **Trupp:** eine Gruppe Fußvolk, die zusammen erscheint und zusammen läuft (nur Godot-Fassung). Zwischen zwei Trupps bleibt eine **Gasse** frei, durch die man laufen kann. Die **Front** ist die Richtung, aus der gerade die meisten Trupps kommen. → [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“
 - **Elite, Miniboss, Hauptboss:** die höheren Gegnerränge. Der Rang beschreibt die Rolle, nicht die Schwierigkeit. → [[Kampf & Begegnungen]] 7, Zeitplan in [[Boss-Design]] H
-- **Namen der Bosse:** **Der Chor** (`hydra`, früher Hydra), **Die Amme** (`silk`, früher Seidenkönigin), **Aschenflügel** (der Drache, `dragon`), **Die erste, zweite, dritte Tür** (`sentinel`, `warden`, `thornkeeper`; früher Wald-, Runen- und Dornenwächter). → [[Geschichte im Spiel]], [[Bosskatalog]]
+- **Namen der Bosse:** **Der Chor** (`hydra`, früher Hydra), **Die Amme** (`silk`, früher Seidenkönigin), **Aschenflügel** (der Drache, `dragon`), **Die erste, zweite, dritte Tür** (`sentinel`, `warden`, `thornkeeper`; früher Wald-, Runen- und Dornenwächter). → [[Geschichte im Spiel]], [[Godot-Fassung|Bosskatalog]]
 - **Der Gast:** eine Gestalt der Geschichte. → [[Geschichte & Welt]] (verrät alles)
 - **Chronik:** die Seite im Titelmenü und in der Pause, auf der jeder gefundene Satz der Geschichte steht. → [[Geschichte im Spiel]]
 
@@ -50,10 +50,10 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
 - **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
-- **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Telegraphs & Gefahrenflächen]]
+- **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Godot-Fassung|Telegraphs & Gefahrenflächen]]
 - **Trefferart:** Eine Fläche am Boden prüft die Füße. Ein Geschoss prüft den **Trefferkern**, einen kleinen Punkt in der Körpermitte. → [[Kampf & Begegnungen]] 7
-- **Kugelhagel:** viele feindliche Geschosse in festen **Schussmustern**. → [[Kugelhagel]]
-- **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Spielgefühl]]
+- **Kugelhagel:** viele feindliche Geschosse in festen **Schussmustern**. → [[Godot-Fassung|Kugelhagel]]
+- **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Godot-Fassung|Spielgefühl]]
 
 ## Fähigkeiten und Elemente
 - **Fähigkeit:** was man im Lauf wählt und verbessert. Es gibt drei aktive Plätze (lösen von selbst aus) und drei passive. Der Nutzer sagt auch **Zauber** für die aktiven und **Passive** für die passiven.
@@ -66,21 +66,21 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
 - **Reaktion:** was geschieht, wenn zwei Elemente zusammentreffen. → [[Formen & Elemente]] 5
 - **Fusion:** Zwei aktive Fähigkeiten auf Rang 9, deren Elemente eine Reaktion haben, verschmelzen zu einer neuen.
-- **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Zauber & Passiva]]
+- **Gabe:** eine seltene Karte, die eine Reaktion verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentnetz Fassungen der großen Knoten.
 - **Elementarbehältnis:** je Element eines, nur im Lauf, sichtbar im HUD. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
 - **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion oder macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
 
-Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Elemente]].
+Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].
 
 ## Talente und Ausrüstung
 - **Talent:** eine dauerhafte Verbesserung einer Klasse, bezahlt mit Talentpunkten. Man kann sie jederzeit zurücksetzen.
 - **Knoten:** ein Talent im Talentnetz. Das Wort gilt nur für Talente.
-- **Talentnetz** (auch Talentbaum): alle Knoten einer Klasse. → [[Talente]]
+- **Talentnetz** (auch Talentbaum): alle Knoten einer Klasse. → [[Godot-Fassung|Talente]]
 - **Kleiner, mittlerer, großer Knoten:** Kleine geben Werte, mittlere eine besondere Mechanik, große eine neue Stufe des Auto-Hits. Große Knoten nehmen ein Element an.
-- **Ausrüstung:** Gegenstände. Sie bleiben je Spielstand und Klasse. → [[Ausrüstung]]
+- **Ausrüstung:** Gegenstände. Sie bleiben je Spielstand und Klasse. → [[Godot-Fassung|Ausrüstung]]
 - **Stufe** kann fünf Dinge meinen: Spielerstufe im Lauf, Rang einer Fähigkeit, Rang eines Talents, Gegenstandsstufe oder Kontostufe.
 
 ## Bild und Ton
@@ -91,7 +91,7 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 - **Musikmodell:** das Programm auf dem eigenen PC, das eigene Musikstücke erzeugt; es läuft in der Bild-KI. Eine **Grundlage** ist ein fertiges Stück, auf dem ein neues aufbaut (Ablauf und Akkorde bleiben). → [[Audio]]
 - **Kontaktbogen:** alle Bilder einer Figur oder eines Effekts auf einem Blatt, zum Prüfen.
 - **Effekt:** alles Sichtbare an einem Angriff. Er hat drei **Ebenen**: fern, Kern und nah. → [[Visuelles Leitbild & Animation]] 8
-- **Technik, Baustein:** die Namen aus dem Technikbuch, mit denen man eine Attacke beschreibt (etwa Flug, Einschlag, Strahl). Sie gelten nur für die GameMaker-Vorlage. → [[Techniken & Farben]]
+- **Technik, Baustein:** die Namen aus dem Technikbuch, mit denen man eine Attacke beschreibt (etwa Flug, Einschlag, Strahl). Sie stammen aus der entfernten GameMaker-Fassung; heute gelten daraus nur die Farben. → [[Techniken & Farben]]
 - **Welteinheit:** die Maßeinheit für Orte und Größen in der Welt. **Artpixel:** ein Pixel der Quellgrafik. → [[Visuelles Leitbild & Animation]]
 - **Symbol:** das kleine Bild einer Fähigkeit. Der Stil heißt **Leuchtlinien**: leuchtende Linien auf fast schwarzem Grund. → [[Visuelles Leitbild & Animation]] 2
 
@@ -100,13 +100,13 @@ Regel für Fusion, Partikel, Konto, Behältnis und Kugel: [[Progression & Builds
 - **Plan:** bei großen Aufträgen die Vorschau, die der Nutzer einmal abnickt.
 - **Paket:** ein Teil eines großen Auftrags.
 - **K-Nummer** (etwa K81): die laufende Nummer eines Vorhabens in der Roadmap. → [[Roadmap & Vertical Slice]]
-- **Godot-Fassung:** das Spiel in Godot, an dem gearbeitet wird. Die **Vorlage** ist das ältere GameMaker-Projekt, aus dem Regeln und Zahlen stammen. → [[Godot-Fassung]]
+- **Godot-Fassung:** das Spiel, gebaut in Godot. Die **Vorlage** war das ältere GameMaker-Projekt, aus dem Regeln und Zahlen stammen; sie ist seit 25.12.2026 entfernt. → [[Godot-Fassung]]
 - **Agent:** die KI, die am Projekt arbeitet (Claude oder Codex). Ein **Chat** ist eine Sitzung mit einem Agenten; mehrere arbeiten nebeneinander, etwa Figuren-Chat und Boss-Chat. → [[HANDOFF]]
 - **Prüfer:** ein zweiter, günstiger Agent, der vor dem Commit gegenliest (`qa` für Code, `visual-qa` für Bilder).
 - **Suite:** eine Gruppe von Tests. → [[Tests & QA]]
 - **PASS, FAIL, BLOCKED, NOT RUN:** bestanden, durchgefallen, konnte nicht laufen, nicht gelaufen.
 - **Soll, Ist, Offen, Vorschlag:** Soll ist die Anforderung, Ist der Stand im Code, Offen wartet auf den Nutzer, Vorschlag ist eine Empfehlung eines Agenten. → [[Leitbild]] 1
-- **Abnahme:** Der Nutzer sagt, dass etwas passt. In Godot geschieht das durch einen Klick auf „passt“ im Chat, in der Vorlage im **Review-Center** mit „Gut“ oder „Nicht gut“. Technisch geprüft ist keine Abnahme. → [[Qualitätsstandard]] 1, [[Review-Center]]
+- **Abnahme:** Der Nutzer klickt im Chat auf „passt“ zu einem Film, Bild oder Stück. Technisch geprüft ist keine Abnahme. → [[Qualitätsstandard]] 1
 - **Übergabe, Log, Entscheidungen:** [[HANDOFF]] sagt den Stand, [[LOG]] den Verlauf, [[DECISIONS]] das Warum, [[Bugs & Ideen]] das Offene.
 
 ## Alte Wörter

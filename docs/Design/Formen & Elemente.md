@@ -4,7 +4,7 @@ updated: 2026-12-19
 ---
 # Formen & Elemente
 
-**Designentwurf vom 11.12.2026 (K62, Agent), nicht abgenommen; gebaut sind bisher die Pakete Fläche (12.12.) und Nova (13.12.).** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor, und **der Nutzer hat am 12.12. gewählt** (Abschnitte 3 und 4: alle 120 Fähigkeiten stehen fest, Strahl + Blitz nach Empfehlung des Agenten). Der Bauplan (Abschnitt 7) ist seit 12.12. freigegeben, der Stand des Baus steht dort, die Figuren zeichnet der Agent. Die neue Bildserie vom 15.12. steht in Abschnitt 1. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
+**Designentwurf vom 11.12.2026 (K62, Agent), nicht abgenommen; gebaut sind bisher die Pakete Fläche (12.12.) und Nova (13.12.).** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor, und **der Nutzer hat am 12.12. gewählt** (Abschnitte 3 und 4: alle 120 Fähigkeiten stehen fest, Strahl + Blitz nach Empfehlung des Agenten). Der Bauplan (Abschnitt 7) ist seit 12.12. freigegeben, der Stand des Baus steht dort, die Figuren zeichnet der Agent. Die neue Bildserie vom 15.12. steht in Abschnitt 1. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Godot-Fassung|Zauber & Passiva]] „Formen und Fassungen“, [[Godot-Fassung|Elemente]].
 
 ## 1. Grundsätze
 - **Form = Idee, Element = Thema; jede Kombination ist eine eigenständige Fähigkeit (Nutzer 12.12.2026).** Die Form gibt nur die Idee vor (Kette: etwas verbindet mehrere Gegner; Regen: etwas kommt von oben). Das Element behält sein Thema (Abschnitt 2), macht aus der Idee aber in jeder Form etwas deutlich anderes als die übrigen Elemente. Maßstab des Nutzers: Kette + Blitz ist der klassische Kettenblitz; Kette + Feuer ist kein „Feuerblitz“, der dasselbe tut, sondern nutzt nur die Idee der Kette (etwa eine Zündschnur, die am Boden von Gegner zu Gegner kriecht). Keine Fähigkeit heißt oder wirkt wie „Form + Element“. Ersetzt „Form = Faden, Element = Handschrift, genau eine Eigenheit“ vom 11.12. ([[DECISIONS]]).
@@ -12,7 +12,7 @@ updated: 2026-12-19
 - **Namen:** Jede Fassung hat einen eigenen Namen. Er trägt die Wurzel des Elements (Glut/Flammen, Frost/Eis, Donner/Funken, Wind/Sturm/Böen, Stein/Fels/Erd, Sonne/Stern/Licht, Schatten/Nacht/Seele) und ein Bild der Form. Seit 12.12. hat auch die Form ohne Element einen eigenen Fantasienamen (Geschoss ohne Element: „Spürklinge“); wie das Wort der Form als Baustein im Stufenaufstieg sichtbar bleibt, ist offen: Den Vorschlag „Form und Element klein unter dem Namen“ hat der Nutzer am 12.12. abgelehnt (Abschnitt 7, Punkt 6). Im Spiel ohne Umlaute (Geröllwurf → Geroellwurf). Alle Namen sind gegen die Namen im Projekt geprüft (Bosse, Gegner, Talente, Klassen, Effekte, Reaktionen).
 - **Ohne Element** trägt jede Grundform eine eigene, weithin erkennbare Silhouette in Stahl. Größe und Bewegung unterscheiden auch die Grundformen deutlich voneinander (Nutzer 15.12.2026).
 - **Bildserie (Nutzer 15.12.2026).** Für die 120 spielbaren Fähigkeiten gibt es sechs Übersichten mit je 20 nummerierten Bildern aus dem Spiel. Die Nummern der ersten Ausgabe bleiben erhalten. Ab 21 folgen die übrigen Fähigkeiten in der Reihenfolge von Form und Element. Der Nutzer kann die Nummern für einen neuen Entwurf nennen. Eine fehlende Änderungsmarkierung ist keine persönliche Freigabe.
-- [Ausgabe 01 · 01 bis 20](../../FirstGame_ArtPack/vfx/faehigkeiten_2026-12/ausgabe_01/index.html) zeigt die ursprünglichen Konzeptbilder. Der Auftrag umfasst seit der Erweiterung vom 15.12.2026 alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenfreigabe. Die Darstellung folgt [[Techniken & Farben]] 1.
+- Ausgabe 01 · 01 bis 20 zeigt die ursprünglichen Konzeptbilder. Der Auftrag umfasst seit der Erweiterung vom 15.12.2026 alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenfreigabe. Die Darstellung folgt [[Techniken & Farben]] 1.
 - **Lesbarkeit:** Die Silhouette zeigt, was passiert und wen es trifft. Farbe, Material und Bewegung zeigen das Element ([[Fähigkeiten, VFX & Audio]] „Formen aus Techniken“, [[Techniken & Farben]]).
 - **Werte** (Schaden, Abklingzeit, Größe, Dauer) entstehen beim Bau und nur mit Auftrag; dieser Entwurf legt Verhalten fest, keine Zahlen. Ränge: Die Form bestimmt, wie sie wächst (mehr Geschosse, größere Fläche); die 21 bestehenden Fassungen behalten ihre Wahlränge aus [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“, soweit dieser Entwurf sie nicht ändert (Abschnitt 6).
 
@@ -28,7 +28,7 @@ Seit 12.12.2026 beschreibt die Spalte „Handschrift“ das **Thema** des Elemen
 | Licht | Markierung | Treffer markieren; Markierte bekommen kurz danach einen Nachschlag von oben; schützende Formen heilen | zweiteilig: Treffer, dann Nachschlag | von oben, Strahlen, Ringe, Glanz | richtet, heilt |
 | Dunkelheit | Fluch | Treffer verfluchen; Verfluchte geben dir etwas Leben; stirbt ein Verfluchter, springt der Fluch auf den nächsten | zieht nach innen, verweilt | Ranken und Rauch, nach innen gesogen | nimmt (Seelen, Tod, Sog) |
 
-**Abweichung vom Ist** (`fm_el_hit`, [[Zauber & Passiva]] „Archetypen“): Feuer, Eis und Blitz stimmen. Wind stößt weg, fliegt aber noch nicht durch Gegner und trifft nicht öfter. Erde trifft ×1,2 mit Taumeln, ohne Vorwarnung und Fläche. Licht heilt heute 4 % des Schadens; im Soll heilen nur schützende Formen (Aura, Schild, Begleiter, Schritt), alle anderen bekommen den Nachschlag. Dunkelheit markiert und lässt beim Tod eine Seele weiterspringen; im Soll kommt der Lebensentzug dazu.
+**Abweichung vom Ist** (`fm_el_hit`, [[Godot-Fassung|Zauber & Passiva]] „Archetypen“): Feuer, Eis und Blitz stimmen. Wind stößt weg, fliegt aber noch nicht durch Gegner und trifft nicht öfter. Erde trifft ×1,2 mit Taumeln, ohne Vorwarnung und Fläche. Licht heilt heute 4 % des Schadens; im Soll heilen nur schützende Formen (Aura, Schild, Begleiter, Schritt), alle anderen bekommen den Nachschlag. Dunkelheit markiert und lässt beim Tod eine Seele weiterspringen; im Soll kommt der Lebensentzug dazu.
 
 **Zusammenspiel ohne Reaktion:** Die Handschriften greifen ineinander, ohne eigene Regel: Wind schiebt Gegner in Feuer- und Eisflächen, Eis hält sie für Erde und Licht fest, Blitz und Dunkelheit tragen Treffer in die Breite. Das soll so bleiben; neue Sonderregeln zwischen Fassungen entstehen nicht.
 
@@ -48,7 +48,7 @@ Ein einzelnes Ding fliegt auf ein Ziel.
 | Licht | **Pilgerlicht** | Das Licht fliegt zum Gegner, trifft ihn und kehrt als heilender Funke zu dir zurück. | gebaut 13.12. (B) |
 | Dunkelheit | **Seelenfresser** | Ein Schattenmaul frisst sich durch eine Reihe von Gegnern. Mit jedem Gefressenen wird es größer, und du bekommst etwas Leben. | gebaut 13.12. (B) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** der Schaden der Form je Schuss; ab Rang 5 und ab Rang 9 je ein Schuss mehr. „Durchschlag“ ab Rang 6 gibt jeder Fähigkeit, was zu ihr passt: Die Spürklinge fliegt zu einem zweiten Gegner weiter, die Eisblume zerspringt weiter, der Donnerkeil trifft auch die Umstehenden, der geschleuderte Gegner fliegt weiter, der Walzstein ist größer, der Funke des Pilgerlichts trifft auf dem Rückweg, der Seelenfresser darf weiter wachsen.
 - **Donnerkeil:** bleibt immer ein einziger Blitz; mehr Schüsse machen ihn schwerer statt zahlreicher.
 - **Grenzen:** Bosse werden nie geschleudert, betäubt, eingefroren oder gefressen, nur getroffen. Der Rammwind packt den ersten normalen Gegner; an Wänden und Säulen endet der Flug früher. Der Seelenfresser beißt höchstens achtmal (ab Rang 6 zwölfmal).
@@ -67,7 +67,7 @@ Viele kleine Dinge breiten sich im Bogen vor dir aus.
 | Licht | **Sternensaat** | Lichtkörner fallen im Bogen zu Boden und bleiben als kleine Sterne liegen. Tritt ein Gegner auf einen, fährt eine Lichtsäule aus ihm hoch. | gebaut 13.12. (C) |
 | Dunkelheit | **Nachtkrallen** | Drei Schattenkrallen reißen dicht vor dir durch die Gegner. Jeder Riss nimmt ihnen Leben und gibt es dir. | gebaut 13.12. (A) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** der Schaden der Form je Schuss, vier Schüsse, ab Rang 5 und ab Rang 9 je einer mehr. **Abweichung vom Text der Tabelle:** Der Klingenfächer wirft auf Rang 1 vier Messer statt fünf, weil der Rahmen der Form vier Schüsse vorgibt und kein Wert der Form geändert wird.
 - **Mehr Schüsse** geben jeder Fähigkeit das Passende: mehr Messer, Kristalle, Schwalben und Sterne; ein breiterer Kegel des Glutodems; schwerere Schläge von Blitzschere, Geröllwurf und Nachtkrallen. **„Durchschlag“ ab Rang 6:** Messer und Kristalle fliegen durch normale Gegner, der Kegel reicht weiter, die Schere öffnet sich noch einmal, die Schwalben kehren um, die Felsen rollen weiter und sind größer, jeder Stern steigt zweimal auf, die Krallen reichen weiter.
 - **Grenzen:** Bosse werden nie gestoßen, betäubt, eingefroren oder zum Taumeln gebracht. Die Nachtkrallen heilen je Auslösen höchstens 1,5 Leben.
@@ -85,7 +85,7 @@ Eine gerade Linie trifft alles, was auf ihr steht.
 | Licht | **Spiegelstrahl** | Der Strahl wird am Bildrand gespiegelt und kommt in neuem Winkel zurück, zweimal. So zieht er im Zickzack durch die ganze Horde. | gebaut 13.12. (C) |
 | Dunkelheit | **Schnitter** | Eine Sense fährt über die Linie. Schwache normale Gegner sterben sofort, die anderen sind verflucht. Jede Seele heilt dich. | gebaut 13.12. (C) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** einmal der Schaden der Form an jeden auf der Linie; ab Rang 6 ist die Linie doppelt so breit und länger. Jede Fähigkeit verteilt ihn nach ihrem Ablauf (ein Stoß, ein Hieb mit brennendem Streifen, ein später schwerer Schlag, zehn kleine Schnitte, Sturz und Schluss der Spalte, drei gespiegelte Stücke, Schnitt mit Seelen).
 - **Grenzen:** Bosse werden nie geschoben, betäubt, festgehalten oder geerntet. Der Schnitter tötet nur schwache normale Gegner sofort (bis zum Doppelten des Schadens der Form an Leben), alle anderen verflucht er; je Auslösen heilen höchstens acht Seelen. In die Erdspalte fallen nur normale Gegner.
 - **Spiegelstrahl:** wird am Rand des Bildes gespiegelt (ein Rahmen von 300 mal 165 px um den Helden), zweimal, ab Rang 6 dreimal.
@@ -103,7 +103,7 @@ Etwas verbindet mehrere Gegner oder springt von einem zum nächsten.
 | Licht | **Sternzeichen** | Lichtlinien verbinden die Getroffenen zu einem Sternzeichen. Dann leuchtet die ganze Fläche zwischen ihnen auf und trifft alles darin. | gebaut 13.12. (A) |
 | Dunkelheit | **Schicksalsband** | Ein dunkles Band verbindet die Seelen von fünf Gegnern. Was einen von ihnen trifft, trifft die anderen mit. | gebaut 13.12. (A) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** der Schaden der Form an den ersten Gegner und an jeden weiteren der Kette; drei Sprünge, ab Rang 4 und 7 je einer mehr, ab Rang 6 viel mehr und weiter.
 - **Grenzen:** Bosse werden nie geworfen, gestoßen oder zum Taumeln gebracht. Die Kältebrücke verbindet höchstens neun Gegner (acht Wände). Das Schicksalsband bindet mindestens fünf Gegner für fünf Sekunden; von jedem Treffer auf einen von ihnen gehen 60 % auf die anderen über, gleichmäßig verteilt (nicht 60 % auf jeden).
 - **Innerhalb des Rahmens gehalten:** Böenwurf, Prellstein und Sternzeichen treffen je Gegner schwächer als die Sprungklinge, weil sie stoßen, wachsen oder zusätzlich das Feld zwischen den Getroffenen treffen.
@@ -121,7 +121,7 @@ Ein Ring breitet sich vom Helden nach allen Seiten aus.
 | Licht | **Strahlenkranz** | Ein Lichtring markiert alles, was er überläuft. Dann fallen die Lichtschläge reihum im Kreis, einer nach dem anderen. | gebaut 13.12. (A) |
 | Dunkelheit | **Seelensog** | Der Ring nimmt jedem Gegner ein Stück Leben. Als kleine Seelenlichter fliegt es zu dir zurück und heilt dich. | gebaut 13.12. (C) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** einmal der Schaden der Form an jeden im Kreis. Jede Fähigkeit verteilt ihn nach ihrem Ablauf (viele kleine Treffer, drei gestaffelte, ein Treffer mit Nachwirkung).
 - **Der Blitzkäfig fegt das Innere leer:** Der Ring läuft erst vom Helden bis auf seinen Abstand hinaus und nimmt normale Gegner mit. Stünde er sofort draußen, blieben die Gegner, die schon am Helden sind, unberührt bei ihm; dann wäre es kein Käfig. Der stehende Ring hält normale Gegner draußen: Jede Berührung wirft sie zurück, der Treffer mit Betäubung kommt in Abständen. Bosse gehen hindurch und nehmen nur den Treffer.
 - **Grenzen:** Bosse werden nie getragen, geschoben, betäubt oder ins Taumeln gebracht, der Schaden trifft sie. Das Karussell trägt höchstens 14 Gegner, der Strahlenkranz markiert höchstens 40, der Seelensog bringt höchstens 10 Seelenlichter zurück.
@@ -140,7 +140,7 @@ Dinge fallen vom Himmel auf ein Gebiet.
 | Licht | **Sternenfall** | Lichtsäulen zeigen, wo es einschlägt; dann fallen die Sterne auf die Gegner um das Ziel. | gebaut, bleibt |
 | Dunkelheit | **Neumond** | Ein schwarzer Mond senkt sich langsam über das Gebiet. Je tiefer er sinkt, desto stärker zieht er die Gegner unter sich; dann schlägt er auf. | gebaut 13.12. (C) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** N Einschläge (drei auf Rang 1, mit dem Rang mehr, ab Rang 6 viel mehr und weiter), jeder trifft mit dem Schaden der Form. Jede Fähigkeit gibt ihn anders aus: Feuerstern und Neumond legen alle Einschläge in einen einzigen Schlag, Hagelschlag und Sturmwolke teilen jeden in mehrere kleine.
 - **Grenzen:** Bosse werden nie angezogen, geschoben oder zum Taumeln gebracht. Die Sturmwolke trifft denselben Gegner frühestens nach einer Sekunde wieder. Der Feuerstern warnt 1,2 Sekunden mit seinem Schatten.
 
@@ -157,7 +157,7 @@ Ein Stück Boden wird zur Waffe und trifft alles, was darauf steht.
 | Licht | **Sonnenurteil** | Nach kurzer Ladung treffen mehrere feine Lichtstrahlen gemeinsam das Ziel. Die Wirkfläche bleibt darunter erkennbar. | gebaut, bleibt |
 | Dunkelheit | **Abgrund** | Ein Loch im Boden verschlingt schwache normale Gegner. Mit jedem, den es schluckt, wird es größer. | gebaut 12.12. (C) |
 
-**Beim Bau festgelegt (12.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (12.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - Alle sieben teilen den Rahmen der Form von heute (Schaden je halbe Sekunde, Größe, Dauer, Abklingzeit) und geben ihn verschieden aus: Wer festhält oder am Ende hart trifft, trifft unterwegs schwächer oder gar nicht.
 - **Flächenbrand:** Neue Feuer sind kleiner; der Brand springt höchstens zweimal weiter und legt je Wurf höchstens acht neue Feuer. Überlappende Feuer brennen wie eines (kein doppelter Schaden).
 - **Winterkreis:** Der Frost trifft und bremst nur dort, wo er schon liegt; der Schluss trifft schwer und friert normale Gegner ein.
@@ -181,7 +181,7 @@ Etwas dreht sich und trifft dabei viele Male.
 | Licht | **Sternenreigen** | Fünf Sterne kreisen hoch über der Gruppe. Einer nach dem anderen löst sich aus dem Reigen und stößt auf einen Gegner hinab. | gebaut 13.12. (B) |
 | Dunkelheit | **Gravitationsbrunnen** | Ein Sog zieht die Gegner am Ziel zusammen; am Ende eine Druckwelle. | gebaut, bleibt |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** für die Wirkdauer alle 0,25 Sekunden der Schaden D der Form an alle im Kreis (ab Rang 6 ist der Kreis doppelt so weit). Jede Fähigkeit gibt das anders aus: der Kreisel und der Feuerteufel wandern, die Splitterrose schießt über sich hinaus, der Dynamo dreht sich um den Helden, die Felsenmonde hängen am Stärksten, der Sternenreigen stürzt Stern für Stern herab.
 - **Grenzen:** Bosse werden nie zum Taumeln gebracht. Der Dynamo trifft denselben Gegner frühestens nach einer halben Sekunde wieder. Jeder Stern des Sternenreigens sucht einen Gegner, den noch keiner getroffen hat.
 
@@ -198,7 +198,7 @@ Eine Front läuft vom Helden weg und überrollt alles auf ihrem Weg.
 | Licht | **Gnadenwoge** | Die Welle läuft als Schaden hinaus und kommt als Heilung zurück. Je mehr Gegner sie getroffen hat, desto mehr bringt sie dir mit. | gebaut 13.12. (B) |
 | Dunkelheit | **Geisterritt** | Eine Reihe von Schattenkriegern stürmt als Front voran. Jeder rennt, bis er einen Gegner trifft, schlägt zu und vergeht. | gebaut 13.12. (B) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** einmal der Schaden D der Form an alle, die die Front erreicht (Bogen von 100°, so weit wie die Reichweite der Form). Jede Fähigkeit gibt das anders aus: zwei Wogen, eine langsame Feuerwand mit Glut dahinter, vier Sprünge mit Blitzreihen, eine Front aus Felsen, eine Reihe Schattenkrieger.
 - **Grenzen:** Bosse werden nie eingefroren, getragen, zum Taumeln gebracht oder geschoben. Wer in der Erstarrten Woge festsaß, ist danach sechs Sekunden eisfest. Die Gnadenwoge heilt je getroffenem Gegner 0,2 Leben, höchstens 2 je Woge.
 - **Bebenschritt gelöscht:** Die Lawine ersetzt ihn. Der Riss des Bollwerks und der Felswurf des Moosgolems, die seine Technik mitbenutzten, bleiben und zählen jetzt unter ihrer eigenen Fähigkeit.
@@ -216,7 +216,7 @@ Ein Wesen erscheint und kämpft einige Sekunden an deiner Seite, dann vergeht es
 | Licht | **Lichtkranich** | Ein Kranich aus Licht tanzt neben dir. Sein Tanz heilt dich in einem Kreis, und seine Federn fliegen zu den Gegnern und markieren sie. | gebaut 13.12. (B) |
 | Dunkelheit | **Nachtraben** | Ein Schwarm Raben jagt die Gegner, verflucht sie und nimmt ihnen Leben. Jeder verflucht Getötete wird selbst ein Rabe mehr im Schwarm. | gebaut 13.12. (A), ersetzt die Seelenernte (gelöscht) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** Ein Wesen bleibt acht Sekunden und gibt den Schaden der Form etwa alle 0,6 Sekunden aus, jedes auf seine Art. Ab Rang 6 erscheinen zwei.
 - **Figuren:** Der Agent zeichnet sie als Tonkarten (`tests/tools/art/wesen/figs.py`), das Spiel färbt sie mit den Farben des Elements; je Figur zwei Bilder (Falke drei), keine acht Richtungen. Nach der Bildprüfung sind der Sandwurm 1,6-fach, der Kranich 1,4-fach und die Raben 1,5-fach so groß wie im ersten Entwurf; die Raben sind dunkel mit hellem Rand, damit sie vor violett gefärbten Gegnern zu sehen sind, und picken auf Kopfhöhe.
 - **Grenzen:** Bosse werden nie gelockt, gehalten, eingefroren, gehoben, geworfen oder verschlungen. Der Eisenwächter lockt normale Gegner im Umkreis von 130 px, Elite nicht. Der Sandwurm verschlingt je Ausbruch höchstens einen schwachen normalen Gegner. Die Nachtraben wachsen auf höchstens acht Raben.
@@ -238,7 +238,7 @@ Etwas umgibt dich ständig und wirkt von selbst auf alle, die dir nahe kommen. D
 | Licht | **Himmelsauge** | Ein Auge aus Licht schwebt über dir und blickt auf den stärksten Gegner in der Nähe. Sein Blick brennt, solange der Gegner in deinem Kreis bleibt. | gebaut 13.12. (B) |
 | Dunkelheit | **Totenkranz** | Wer in deinem Kreis stirbt, lässt seine Seele bei dir. Die Seelen kreisen um dich, und jede macht den Kreis stärker. | gebaut 13.12. (B) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** der Kreis um den Helden (mit dem Rang größer) und der Schaden D, den der Stahlkreis jede Sekunde an alle darin austeilt; die anderen geben etwa gleich viel auf ihre Art aus.
 - **Grenzen:** Bosse werden nie getragen, aufgehalten oder zum Taumeln gebracht. Das Windspiel trägt denselben Gegner frühestens nach 2,5 Sekunden wieder, die Grenzsteine treffen ihn höchstens einmal je Sekunde. Der Totenkranz trägt höchstens acht Seelen, jede bleibt zwölf Sekunden.
 
@@ -255,7 +255,7 @@ Eine Hülle fängt Schaden für dich ab und lädt sich wieder auf. Was sie dabei
 | Licht | **Lebensschild** | Zerbricht der Schild, heilt er dich. | gebaut, bleibt |
 | Dunkelheit | **Schattenzwilling** | Zerbricht der Schild, tritt ein Schatten aus dir heraus. Die Gegner greifen ihn an, während du entkommst. | gebaut 13.12. (C) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** Die Hülle fängt Schaden ab (mit dem Rang mehr), lädt sich nach sieben Sekunden ohne Treffer wieder auf und trifft beim Zerbrechen alle im Radius 100 mit dem Schaden D der Form. Jede Fähigkeit nutzt dieselbe Hülle anders.
 - **Grenzen:** Bosse werden nie zurückgeworfen oder gelockt. Der Gegenwind schützt nur nach vorn (100° zu jeder Seite der Blickrichtung) und wirft nur Geschosse normaler Gegner zurück. Wer zuschlägt, wissen die Fähigkeiten bei Berührung, schwerem Hieb und Geschoss; Gefahren ohne Absender lösen keine Antwort aus.
 
@@ -272,7 +272,7 @@ Ein kleiner Gefährte ist immer bei dir und handelt von selbst. Er ist klein, bl
 | Licht | **Lichtfee** | Heilt dich in Abständen. Bist du gesund, schießt sie auf Gegner. | gebaut, bleibt |
 | Dunkelheit | **Schattenkatze** | Sie schleicht um dich und springt Gegner an. Jeder Sprung verflucht den Gegner und gibt dir etwas Leben. | gebaut 13.12. (A) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** Der Begleiter handelt alle paar Sekunden (mit dem Rang öfter) und trifft mit dem Schaden D der Form. Jede Fähigkeit ist ein eigenes Tier mit eigener Figur (Tonkarten des Agenten, `tests/tools/art/wesen`), das Spiel färbt sie in der Farbe des Elements.
 - **Grenzen:** Bosse werden nie festgehalten, gebremst, eingefroren oder betäubt. Der Eisenhund entfernt sich höchstens 260 px vom Helden. Das Blitzwiesel schlägt nur zu, wenn der Treffer einen Absender hat (Berührung, schwerer Hieb, Geschoss).
 
@@ -289,7 +289,7 @@ Deine Ausweichrolle bewirkt etwas. Sie bleibt die Rolle, aber jedes Element mach
 | Licht | **Dreigestirn** | Jede Rolle hinterlässt einen Stern am Boden. Drei Sterne verbinden sich zu einem Dreieck, und alles darin wird von oben getroffen. | gebaut 13.12. (B) |
 | Dunkelheit | **Geisterschritt** | Rollst du durch einen Treffer, ist die Rolle sofort wieder bereit und du heilst. | gebaut, bleibt |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** Jede Fähigkeit hängt an der Ausweichrolle des Helden und gibt den Schaden D der Form anders aus. Die Rolle selbst (Dauer, Abklingzeit, Schutz) bleibt, außer wo die Fähigkeit sie ausdrücklich ändert: Der Kurzschluss bringt den Helden sofort ans Ende der Rolle (der Schutz dauert so lange wie sonst), der Luftsprung macht aus ihr einen Sprung von 0,34 s statt 0,16 s, in dem der Held geschützt bleibt.
 - **Grenzen:** Bosse werden nie weggeworfen, gelockt oder eingefroren. Die Riposte verstärkt nur den nächsten Waffenhieb (alle Gegner, die dieser eine Hieb trifft), keine Fähigkeiten; ungenutzt verfällt sie nach vier Sekunden. Beim Dreigestirn verblasst ein Stern nach zehn Sekunden oder wenn er weiter als 420 px vom neuen Stern liegt.
 
@@ -306,7 +306,7 @@ Wer dich berührt oder trifft, bereut es. Die Form schützt nicht, sie zahlt hei
 | Licht | **Sühne** | Wer dich trifft, trägt ein Mal. Stirbt er, bekommst du das Leben zurück, das er dir genommen hat. | gebaut 13.12. (B) |
 | Dunkelheit | **Seelenpfand** | Wer dich berührt, verliert ein Stück seiner Seele an dich. Sie kreist um dich und fängt den nächsten Treffer ab. | gebaut 13.12. (C) |
 
-**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** Der Wall antwortet mit dem Schaden D der Form, wenn ein Gegner den Helden berührt oder trifft; derselbe Gegner löst ihn frühestens nach einer Sekunde wieder aus. „Berührt“ heißt Kontakt, „trifft“ heißt ein Treffer mit Absender (Berührung mit Schaden, schwerer Hieb, Geschoss).
 - **Grenzen:** Bosse werden nie hochgehoben oder gebremst. Die Stichflamme zündet höchstens alle 0,5 s, der Eisigel höchstens alle 0,8 s. Das Seelenpfand trägt höchstens zwei Seelen und gewinnt höchstens alle drei Sekunden eine; eine Seele fängt einen Treffer ganz ab, egal wie stark.
 
@@ -324,7 +324,7 @@ Regel und Zündung wie bisher ([[Progression & Builds]] „Elemente der Zauber, 
 
 Die 15 bestehenden Reaktionen bleiben, wie sie sind. Bosse und Minibosse: Reaktionen schaden ihnen, Kontrolle (Hochschleudern, Furcht, Ablenken, Hinrichtung) wirkt nicht; Lichtschwingen und Finsternis wirken auch im Bosskampf.
 
-**Gebaut 18.12.2026 (K72, Nutzer 17.12.: „Jedes Element reagiert mit jedem anderen“, „Mach du das einfach“; erste Werte, ungetestet; einfache Pixelformen des Agenten ohne Konzeptbilder, Überarbeitung durch Codex beauftragt):** Sandhose zieht 4 s vom Helden weg und schleudert alle 0,35 s einen normalen Gegner 70 px im Bogen in seine Nachbarn (höchstens fünf). Lichtschwingen: 4 s 25 % schneller, Waffentreffer setzen den Zustand Licht. Spuk: normale Gegner bis 150 px fliehen 3 s. Bergkristall: lockt normale Gegner bis 170 px höchstens 5 s an; nach etwa 6 s Schlägen oder am Ende zerspringt er und trifft alle bis 110 px. Erdgrab: trifft alle bis 100 px und verschlingt normale Gegner unter 30 % Leben. Finsternis: 4 s, 110 px; Gegner darin nehmen 20 % mehr Schaden, der Held 25 % weniger. Eliten zählen hier wie Bosse (keine Kontrolle). Ist: [[Zauber & Passiva]].
+**Gebaut 18.12.2026 (K72, Nutzer 17.12.: „Jedes Element reagiert mit jedem anderen“, „Mach du das einfach“; erste Werte, ungetestet; einfache Pixelformen des Agenten ohne Konzeptbilder, Überarbeitung durch Codex beauftragt):** Sandhose zieht 4 s vom Helden weg und schleudert alle 0,35 s einen normalen Gegner 70 px im Bogen in seine Nachbarn (höchstens fünf). Lichtschwingen: 4 s 25 % schneller, Waffentreffer setzen den Zustand Licht. Spuk: normale Gegner bis 150 px fliehen 3 s. Bergkristall: lockt normale Gegner bis 170 px höchstens 5 s an; nach etwa 6 s Schlägen oder am Ende zerspringt er und trifft alle bis 110 px. Erdgrab: trifft alle bis 100 px und verschlingt normale Gegner unter 30 % Leben. Finsternis: 4 s, 110 px; Gegner darin nehmen 20 % mehr Schaden, der Held 25 % weniger. Eliten zählen hier wie Bosse (keine Kontrolle). Ist: [[Godot-Fassung|Zauber & Passiva]].
 
 **Fusion:** unverändert (zwei aktive Fähigkeiten auf Rang 9, beide Techniken in einer Attacke, Treffer zünden die Reaktion). Mit 21 Reaktionen kann jedes Paar verschiedener Elemente fusionieren; zwei Fassungen desselben Elements nicht. Eigene Namen für Fusionen gibt es nicht (bei 45 Formpaaren mal 21 Reaktionen nicht pflegbar); die Karte zeigt die beiden Namen und die Gleichung der Reaktion. **Ränge der Fusion (seit 18.12.2026, K72, Nutzer 17.12.: „jede Fusion bekommt eigene Wahlränge“):** Eine Fusion beginnt auf Rang 1 und steigt über Level-up-Karten bis 9; jeder Rang macht ihre Reaktion 8 % stärker, Rang 3, 6 und 9 bieten je zwei Veränderungen ([[Progression & Builds]] „Wahlränge der Formen und Fusionen“).
 

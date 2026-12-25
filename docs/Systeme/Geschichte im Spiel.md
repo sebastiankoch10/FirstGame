@@ -1,11 +1,11 @@
 ---
 tags: [system, geschichte, godot]
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 # Geschichte im Spiel (Godot-Fassung)
 
 ## Zweck
-Erzählt die Geschichte aus [[Geschichte & Welt]] (dort steht das Soll samt allen Sätzen): ganz selten ein Satz, eine Seite „Chronik“, Bossnamen mit Bedeutung und eine Frage ganz am Ende. Nur in der Godot-Fassung; GameMaker ist unverändert.
+Erzählt die Geschichte aus [[Geschichte & Welt]] (dort steht das Soll samt allen Sätzen): ganz selten ein Satz, eine Seite „Chronik“, Bossnamen mit Bedeutung und eine Frage ganz am Ende.
 
 ## Texte
 - Einzige Quelle ist die Notiz [[Geschichte & Welt]]. `python tests/tools/godot/build_story.py` liest sie und schreibt `godot/data/story.json`; mit `check` vergleicht es nur. Geprüft werden dabei: höchstens 90 Zeichen, kein Ausrufezeichen, nie das Wort „Tod“, die neun Endboss-Sätze ergeben ISEBRANDE.

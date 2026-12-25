@@ -4,6 +4,9 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · GameMaker entfernen, Teil 2, 4 und 5a: alles gelöscht, Notizen auf Godot
+Projekt, `QA/`, `Assets/`, alte Tests und Werkzeuge (33.360 Dateien, Teil 2) und 9.460 Dateien alter Quellgrafik (1,37 GB, Teil 4) gelöscht; Doku-Prüfung `tests/tools/vault_check.py` neu für Godot. 25 Systemnotizen und 108 Backlog-Punkte entfernt, die nur GameMaker betrafen; Welt 3D, Karten & Etagen, Tests & QA, Audio, Assets & Pipeline, Technische Architektur, Qualitätsstandard, Index auf Godot umgeschrieben. Prüfungen: `vault_check.py` PASS.
+
 ### 25.12.2026 · Claude · GameMaker entfernen, Teil 3 (Godot): Review-Center entfernt
 Titel, Pause und Startoptionen ohne Review-Center (Nutzer 24.12., per Klick). Godot-Tests 2035 PASS. Dateien: `godot/scripts/main.gd`, `title.gd`, `ui/pause_menu.gd`, `ui/screens.gd`, `ui/title_menu.gd`; gelöscht `core/review.gd`, `ui/review_center.gd`, `data/review_registry.json`, `tests/review_tests.gd`.
 
