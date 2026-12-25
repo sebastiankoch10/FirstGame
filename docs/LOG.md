@@ -11,7 +11,7 @@ Dateien: `tests/tools/bildki/wesen.py`, `laufen.py`, `tests/tools/godot/import_a
 
 ### 25.12.2026 · Claude · Grafik ohne neue Figuren: Relief, Feuer und Rauch, Leuchtspuren, Luft und Spiegelung
 Auftrag „alles benutzen, alles verbessern, nur kostenlos“. Alle sechs Welten haben Relief und Glanz (Teil 1). Feuer, Rauch, Staub und Explosionen der Zauber, Bosse und Fackeln sind bewegte Bildfolgen aus Blender, dazu Leuchtspuren hinter Geschossen und Klingen (Teil 2). Dünner Bodennebel mit Licht darin, Spiegelungen in Glas und Wasser, feinere Bodenbilder auf Entfernung (Teil 3; Nebel und Spiegelung nur auf „Hoch“). Verworfen: Kontaktschatten und die Spiegelung der Engine ([[DECISIONS]]).
-Tests: Godot-Logik 2075 PASS, 0 FAIL; `run.py import` und `vault_check.py` PASS; `qa` ohne belegte Fehler; `visual-qa`: Heldin, Gefahren, Boden PASS, Spiegelbilder unter Feuerbällen FAIL, behoben und von Claude am Bild nachgeprüft, Bosse NOT RUN; Lasttest FAIL wie davor (Arkanistin im Wald 44 Bilder je Sekunde, alter Stand 43 bis 45; Wüste aus Glas 62 statt 65), nebenbei liefen andere Chats. Abnahme offen.
+Tests: Godot-Logik 2075 PASS, 0 FAIL; `run.py import` und `vault_check.py` PASS; `qa` ohne belegte Fehler; `visual-qa`: Heldin, Gefahren, Boden PASS, Spiegelbilder unter Feuerbällen FAIL, behoben und von Claude am Bild nachgeprüft, Bosse NOT RUN; Lasttest FAIL wie davor (Arkanistin im Wald 44 Bilder je Sekunde, alter Stand 43 bis 45; Wüste aus Glas 62 statt 65), nebenbei liefen andere Chats. Film per Klick abgenommen, Hochladen trotz Lasttest erlaubt (Nutzer 25.12.).
 Dateien: `fx_matter.gd`, `fx_trail.gd`, `fx_bodies.gd`, `fx_shapes.gd`, `fx_abilities.gd`, `fx_kit.gd`, `fx.gd` (`godot/scripts/fx/`), `air_view.gd`, `boss_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_answer.gd` (`godot/scripts/view/`), Shader, `project.godot`, `tests/tools/vfx/`, `tests/tools/world3d/relief.py`, `import_assets.py`, `build_fx_textures.py`
 
 ### 25.12.2026 · Claude · Lebendige Samurai (nur sie)
@@ -141,15 +141,3 @@ Godot-Tests 1942 PASS, 0 FAIL; `docs`, `static`, `effects` PASS; `visual-qa` mit
 ### 23.12.2026 · Claude · Skelette laufen mit acht Bildern je Richtung (Godot)
 Krieger, Späher und Wache haben acht statt zwei Laufbilder in allen acht Richtungen: ein ruhiger Oberkörper je Richtung, die Beine je Schritt gemalt, alle Füße auf einer Linie. Vorschläge für Samurai, Arkanistin und Fuchs gemalt; der Nutzer hat jeweils A gewählt. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (neu `laufen.py`; `male.py` wartet auf eine kühle Grafikkarte), `FirstGame_ArtPack/skelette_2026-12/`, `helden_2026-12/`.
 Godot-Tests 1933 PASS, 0 FAIL; `docs` PASS; `visual-qa` ohne FAIL; GameMaker-Suiten und Lasttest NOT RUN.
-
-### 23.12.2026 · Claude · Kein Bildschirmwackeln durch eigene Angriffe (Godot)
-Alle Wackelstöße der Waffe, Fähigkeiten, Reaktionen, Entladungen und erlegter Eliten entfernt. Geändert: `fx.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `camera_rig.gd`, `rules_tests.gd`.
-Godot-Tests 1933 PASS, 0 FAIL; Gewitterzelle vorher 134 Stöße in 30 s, jetzt 0. GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Heldin sichtbar, Boss-Optik, Notizen aufgeräumt (Godot)
-Die Heldin steht vor ihren eigenen Effekten und wird vom Licht weniger gefärbt; ihr Schattenriss hat keine Sprenkel mehr. Glassplitter mittig, Totenlied karminrot, Goldbahn hinter ihren Beinen, scharfer Rand der Feuerringe, Brett des Drachen orange, Brut mit Rand und Bernsteinaugen, Kesselwand als durchgehende Linie. [[Bugs & Ideen]] von Erledigtem befreit. Geändert: `godot/shaders/` (neu `hero_front.gdshaderinc`, `fx_puff.gdshader`), `scripts/fx/`, `scripts/view/boss_view.gd`, `world_view.gd`, `figure_pages.gd`, `project.godot`.
-Godot-Tests 1932 PASS, 0 FAIL; `visual-qa` ohne FAIL; Lasttest FAIL (vorher auch, Rechner belegt); GameMaker-Suiten NOT RUN.
-
-### 23.12.2026 · Claude · Die drei Skelette neu gemalt im Spiel (Godot)
-Krieger, Späher und Wache in acht Richtungen und allen Bewegungen nach dem neuen Figurenstandard mit der lokalen Bild-KI über die alten Haltungen gemalt und eingebaut. Geändert: `godot/assets/figures/skeleton_*`, `tests/tools/bildki/` (zweiter Durchgang für einzelne Fehler, Klingen beim Freistellen), `tests/tools/godot/import_assets.py` (`painted_frames`), `FirstGame_ArtPack/skelette_2026-12/` (Atlanten, alte Haltungen).
-Godot-Tests 1932 PASS, 0 FAIL; GameMaker-Suiten NOT RUN.
