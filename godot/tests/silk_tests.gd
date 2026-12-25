@@ -16,6 +16,8 @@ func run_all(runner) -> void:
 	test_pearls()
 	test_walk()
 	test_script()
+	test_strikes()
+	test_tasks()
 	test_phase()
 	test_rage()
 	test_revive()
@@ -270,16 +272,16 @@ func test_script() -> void:
 		for x in s.bosses.banner:
 			if not says.has(x["text"]):
 				says.append(x["text"])
-	T.check("silk: her fight begins as written", order.size() >= 4 and order.slice(0, 4) == ["silk_cut", "silk_fang", "silk_jump", "silk_cut"], str(order))
+	T.check("silk: her fight begins as written", order.size() >= 4 and order.slice(0, 6) == ["strike", "silk_cut", "strike", "silk_fang", "task", "strike"], str(order))
 	T.check("silk: the phase is said with its title", says.has("Phase 1 - Der erste Faden"), str(says))
 	var T3: Dictionary = (b["def"] as BossDef).timeline(b, 3)
 	var steps: Array = T3["steps"]
 	T.check("silk: the third phase hangs her on the middle thread once, then repeats from its second cast", T3["loop"] == 2
-		and steps[1]["k"] == "silk_swing" and steps[2]["k"] == "silk_swing" and steps[5]["a"] == "rest" and T.near(steps[5]["t"], 1.15)
-		and steps[6]["k"] == "silk_back", str(steps))
+		and steps[1]["k"] == "silk_swing" and steps[2]["a"] == "strike" and steps[3]["k"] == "silk_swing" and steps[5]["a"] == "rest" and T.near(steps[5]["t"], 1.4)
+		and steps[6]["a"] == "task" and steps.any(func(x): return x.get("k", "") == "silk_back"), str(steps))
 	var T4: Dictionary = (b["def"] as BossDef).timeline(b, 4)
 	T.check("silk: in the last phase the crown net comes once alone, then with a cut", T4["loop"] == 2 and not T4["steps"][1].has("cut")
-		and T.near(T4["steps"][2]["cut"], 0.3) and T4["steps"][2]["k"] == "silk_crown")
+		and T.near(T4["steps"][3]["cut"], 0.3) and T4["steps"][3]["k"] == "silk_crown")
 	var s2 := _sim()
 	var b2 := _silk(s2, 1)
 	b2["timer"] = 0.0
@@ -288,8 +290,43 @@ func test_script() -> void:
 		s2.step({})
 		if b2["state"] == "windup":
 			seen[b2["cast_key"]] = true
-	T.check("silk: in minute 10 she uses her first three moves only", seen.keys().all(func(k): return k in ["silk_cut", "silk_fang", "silk_jump"])
-		and seen.size() == 3, str(seen.keys()))
+	T.check("silk: in minute 10 she uses her first three moves only", seen.keys().all(func(k): return k in ["silk_cut", "silk_fang", "silk_jump", "strike", "task"])
+		and seen.size() == 5, str(seen.keys()))
+
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _silk(s)
+	var def: BossDef = b["def"]
+	b["y"] = s.hero.y - 180.0
+	T.check("silk: a plain strike has no name bar and a short rest", def.step_extra(s, b, {"a": "strike", "k": "claw"}) and b["cast"] == ""
+		and _of(s, b, "silk_claw").size() == 1 and T.near(def.rest(b), 0.4) and Hazards.contains(_of(s, b, "silk_claw")[0], s.hero.x, s.hero.y - Hazards.FEET))
+	s.hazards.drop_owner(b["hid"])
+	b["y"] = s.hero.y - 420.0
+	def.step_extra(s, b, {"a": "strike", "k": "claw"})
+	T.check("silk: she keeps away: a thread is shot at her instead", _of(s, b, "silk_claw").is_empty() and _of(s, b, "silk_shot").size() == 1
+		and Hazards.contains(_of(s, b, "silk_shot")[0], s.hero.x, s.hero.y - Hazards.FEET))
+
+func test_tasks() -> void:
+	var s := _sim()
+	var b := _silk(s)
+	var def: BossDef = b["def"]
+	def.step_extra(s, b, {"a": "task", "k": "cage"})
+	var ring: Dictionary = _of(s, b, "silk_cage")[0]
+	var out := Hazards.gap_angle(ring)
+	var x: float = ring["x"]
+	var y: float = ring["y"]
+	var wall := func(a: float) -> bool:                     # does the wall stand at this angle?
+		return Hazards.contains(ring, x + U.ldx(ring["r"] - 4.0, a), y + U.ldy(ring["r"] - 4.0, a)) and absf(U.adiff(a, out)) >= float(ring["gap_w"]) * 0.5
+	T.check("silk: the cage stands round her with one way out", b["cast"] == "Fadenkaefig" and not Hazards.contains(ring, x, y)
+		and float(ring["gap_w"]) >= 50.0 and not wall.call(out) and wall.call(out + 90.0) and wall.call(out + 180.0), "%f" % ring["gap_w"])
+	T.check("silk: it draws together and closes where she stood", ring["grow_to"] < 60.0 and _of(s, b, "silk_crush").size() == 1
+		and float(_of(s, b, "silk_crush")[0]["warning"]) > float(ring["warning"]) + 1.5)
+	s.hazards.drop_owner(b["hid"])
+	def.step_extra(s, b, {"a": "task", "k": "tie"})
+	var tie: Dictionary = _of(s, b, "silk_tie")[0]
+	var need: float = float(tie["r"]) - U.pdist(tie["x"], tie["y"], s.hero.x, s.hero.y - Hazards.FEET)
+	T.check("silk: tied to a cocoon beside her; she can get away in time", b["cast"] == "Fessel" and Hazards.contains(tie, s.hero.x, s.hero.y - Hazards.FEET)
+		and need / 204.0 < float(tie["warning"]) - 0.6, "%f" % need)
 
 func test_phase() -> void:
 	var s := _sim()

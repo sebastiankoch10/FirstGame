@@ -4,9 +4,16 @@ extends "res://scripts/sim/bosses/boss_court.gd"
 ## aimed and tears every thread it lands on; she stabs with her forelegs, throws fans of pearls, strings the loom of
 ## parallel threads with one way through, pins a thread and pulls herself back along it, lets two cocoons swing, sweeps
 ## her veil round herself and in the last phase pulls the crown net over the field. Every cast is made of the shared
-## blocks of the court frame (boss_court.gd); numbers and order come unchanged from GameMaker.
+## blocks of the court frame (boss_court.gd); their numbers come unchanged from GameMaker. Since 25.12.2026 (Boss-Design
+## E6d) she strikes with her legs and shoots a thread between them, and sets two tasks: a cage of threads that draws
+## together with one way out, and a cocoon she is tied to until the thread snaps.
 
 const THREAD := 18.0              # court_thread: the width of a thread
+const CLAW := [255.0, 124.0]      # Beinhieb: radius, span; she stands farther away: Fadenschuss
+const CLAW_REACH := 275.0
+const SHOT := [640.0, 40.0]       # Fadenschuss: length, width
+const CAGE := {"r": 235.0, "to": 50.0, "gap": 66.0, "time": 2.1, "band": 26.0, "end": 88.0}
+const TIE := {"r": 330.0, "beside": 64.0, "pull": -130.0}   # Fessel: how far she has to run
 const HOP_SWING := 82.0           # court_step: she hangs on her thread while the cocoons swing
 
 func _init() -> void:
@@ -16,6 +23,13 @@ func _init() -> void:
 	height = 174.0
 	anchored = true
 	enrage_name = "Seidengrab"
+	mats = ["silk"]
+	strikes = {
+		"claw": ["Beinhieb", 0.75, 0.3, "volley", ["w_sword_swing", "w_arrow_hit"]],
+		"shot": ["Fadenschuss", 0.8, 0.35, "volley", ["w_bow_shot"]]}
+	tasks = {
+		"cage": ["Fadenkaefig", 1.3, 0.5, "slam", ["w_bow_shot", "f_wirbel"]],
+		"tie": ["Fessel", 2.6, 0.5, "slam", ["w_heavy_swing", "w_bow_shot"]]}
 	moves = [
 		["silk_cut", "Fadenschnitt", 1.25, 1.3, "beam", ["w_bow_shot", "f_strahl"]],
 		["silk_fang", "Doppelstich", 1.05, 1.1, "arc", ["w_sword_swing", "w_arrow_hit"]],
@@ -27,11 +41,46 @@ func _init() -> void:
 		["silk_veil", "Schleiersaum", 1.4, 1.65, "vortex", ["f_wirbel", "e_wind_cast"]],
 		["silk_crown", "Kronennetz", 1.55, 3.8, "beam", ["f_geschoss", "e_light_big"]]]
 	titles = ["Der erste Faden", "Am Webstuhl", "Unter dem Schleier", "Die Krone reisst"]
-	orders = [[1, 2, 3, 0], [4, -5, 3, 0, 6], [7, 10, 7, 1, 8, 0, 6], [9, 10, -9, 3, 0, -4, 5]]
+	orders = [["s:claw", 1, 0, "s:shot", 2, "t:tie", "s:claw", 3, 0], ["s:shot", 4, -5, 0, "s:claw", 3, "t:cage", "s:shot", 6, 0],
+		[7, 10, "s:claw", 7, 1, 0, "t:cage", "s:shot", 8, 0, "s:claw", 6, "t:tie"], [9, 10, "s:claw", -9, 3, 0, "t:cage", "s:shot", -4, 5, 0, "t:tie"]]
 	_build()
 
 func thread(sim, b: Dictionary, from: Vector2, to: Vector2, delay: float, life: float, width: float = THREAD) -> Dictionary:
 	return line(sim, b, "silk_thread", from, to, width, delay, life)
+
+func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
+	var t := Vector2(C["tx"], C["ty"])
+	var o := Vector2(C["ox"], C["oy"])
+	var a: float = C["dir"]
+	if key == "claw" and o.distance_to(t) < CLAW_REACH:
+		sim.hazards.cone(b["hid"], "silk_claw", o.x, o.y, CLAW[0], a, CLAW[1], C["warn"], 0.25, C["dmg"], C["name"], _opts(b, C["warn"]))
+		return "claw"
+	C["name"] = "Fadenschuss"
+	var from := o + Vector2(U.ldx(60.0, a), U.ldy(60.0, a))
+	if from.distance_to(t) > float(SHOT[0]) * 0.7:
+		from = t - Vector2(U.ldx(float(SHOT[0]) * 0.7, a), U.ldy(float(SHOT[0]) * 0.7, a))
+	ray(sim, b, "silk_shot", from, a, SHOT[0], SHOT[1], C["warn"], 0.3)
+	return "shot"
+
+func task(sim, b: Dictionary, C: Dictionary, key: String) -> float:
+	var t := Vector2(C["tx"], C["ty"])
+	var w: float = C["warn"]
+	var rng := chance(b)
+	if key == "cage":
+		# threads stand up round her and draw together; one side stays open. Where they meet, they cut
+		var out := rng.randf() * 360.0
+		var h := ring(sim, b, "silk_cage", t.x, t.y, CAGE["r"], CAGE["band"], w, CAGE["time"], out, CAGE["gap"])
+		h["grow_from"] = CAGE["r"]
+		h["grow_to"] = CAGE["to"]
+		h["leave"] = true
+		zone(sim, b, "silk_crush", t, CAGE["end"], w + float(CAGE["time"]), 0.35)["lead"] = 0.5
+		return w + float(CAGE["time"])
+	# a cocoon drops beside her, a thread from it to her: she has to run until it snaps
+	var side: float = float(C["dir"]) + (90.0 if rng.randf() < 0.5 else -90.0)
+	var q := t + Vector2(U.ldx(TIE["beside"], side), U.ldy(TIE["beside"], side))
+	q = destination(sim, b, q.x, q.y) if not _free(sim, q.x, q.y) else q
+	zone(sim, b, "silk_tie", q, TIE["r"], w, 0.25).merge({"push": TIE["pull"], "leave": true}, true)
+	return w
 
 func cast(sim, b: Dictionary, C: Dictionary, n: int) -> void:
 	var A := anchors(sim, b)
