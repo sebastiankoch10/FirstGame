@@ -59,6 +59,13 @@ const PROFILE := {
 	"link": [1.3, 2.7, 22.0, "split"], "spirals": [1.5, 2.7, 24.0, "circle"], "cross": [1.4, 2.0, 28.0, "cross"],
 	"frost": [1.5, 2.5, 36.0, "dive"], "flood": [1.45, 3.0, 22.0, "split"], "nova": [1.6, 3.1, 40.0, "eight"]}
 
+## The new course (25.12.2026) let the bot lose a little less life than the old one; the user wants them as hard as
+## before (click, 25.12.2026). Measured with tests/bench.gd mode=boss hurt, 36 fights each: 15.8 lives before, 15.1 now.
+const FORCE := 1.2
+
+static func dmg(b: Dictionary, base: float) -> float:
+	return BossDef.dmg(b, base) * FORCE
+
 func _init() -> void:
 	id = "twins"
 	name = "DIE ZWILLINGSHEXEN"

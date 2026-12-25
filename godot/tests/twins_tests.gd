@@ -124,7 +124,7 @@ func test_attacks() -> void:
 	var frost := _of(s, b, "twins_burning_frost")
 	T.check("twins: the blast, then the burning frost that hurts again", blast.size() == 1 and T.near(blast[0]["r"], 155.0) and blast[0]["hit_once"]
 		and frost.size() == 1 and T.near(frost[0]["r"], 125.0) and not frost[0]["hit_once"] and T.near(frost[0]["interval"], 0.65)
-		and T.near(frost[0]["dmg"], 8.0 * float(b["scaling"]["damage"])) and b["formation"] == "dive")
+		and T.near(frost[0]["dmg"], 8.0 * TWINS.FORCE * float(b["scaling"]["damage"])) and b["formation"] == "dive")
 	_begin(s, b, "flood")
 	T.check("twins: six fields of fire and ice beside her middle", _of(s, b, "twins_fire_flood").size() == 3 and _of(s, b, "twins_ice_flood").size() == 3
 		and not _of(s, b, "twins_fire_flood")[0]["hit_once"] and T.near(_of(s, b, "twins_fire_flood")[0]["interval"], 0.8))
@@ -294,7 +294,7 @@ func test_strikes() -> void:
 	var s := _sim()
 	var b := _twins(s)
 	var def: BossDef = b["def"]
-	var d := 14.0 * float(b["scaling"]["damage"])
+	var d := 14.0 * TWINS.FORCE * float(b["scaling"]["damage"])
 	T.check("twins: a plain strike starts as a step of the script", def.step_extra(s, b, {"a": "strike", "k": "lance"})
 		and b["state"] == "windup" and b["cast"] == "" and not def.step_extra(s, b, {"a": "other"}))
 	var lance := _of(s, b, "twins_lance")
