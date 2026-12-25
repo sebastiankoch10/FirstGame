@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Probe: Leiste einfach, zweite Kugel gemessen
+Nutzer zum Film: „sieht schon mal ganz gut aus“, die Leiste aber „doppelt gemoppelt“, eine zweite Kugel tue „gefühlt gar nix“. Die drei Zauber stehen nur noch auf ihren Plätzen, ein Zeichen zeigt die Form des Pakets. Zweite Kugel: im Versuch 28 bis 38 % weniger Schaden bei drei Elementen; Vorschlag und Frage beim Nutzer ([[Progression & Builds]] „Probe: ein Zauber je Hieb“).
+Tests: Godot-Logik 2220 PASS, 0 FAIL (in vier Teilen gleichzeitig); `vault_check.py` PASS; Leiste im Film selbst angesehen; `qa`, `visual-qa` für diesen Nachtrag und Lasttest NOT RUN.
+Dateien: `packs_strip.gd`, `hud.gd` (`godot/scripts/ui/`), Doku.
+
 ### 25.12.2026 · Claude · Probe im Testraum: ein Zauber je Hieb
 Nutzer: „Probe bauen“. Jeder Hieb der Samurai wirft genau einen Zauber, der Hieb ist der Takt (keine eigenen Abklingzeiten), drei Treffer laden einen vierten Hieb mit Muster (Fächer, Echo, Rundum), das dritte Paket endet mit allen drei Zaubern auf einmal. Nur im Testraum (Zeile „Hiebe“ oder Taste H), das Spiel ist unverändert ([[Progression & Builds]] „Probe: ein Zauber je Hieb“, [[Godot-Fassung]]).
 Tests: Godot-Logik 2220 PASS, 0 FAIL (davon 37 neu für die Probe); `vault_check.py` PASS; `qa` einmal (zwei Fehler behoben: ausgetauschter Zauber flog noch, Nachhall fehlte bei Zaubern rund um sie); `visual-qa` einmal: Leiste und Geschosse PASS, Licht an der Klinge und Lage der Leiste FAIL, beide behoben und von Claude am neuen Film nachgesehen, Rundum und Finale unklar, im neuen Film mit Zaubern ohne Verzögerung klar; Lasttest NOT RUN.
@@ -144,7 +149,3 @@ Nachtrag: Beim Ausholen (Biss, Ringwelle, Kreuzatem, Nebel) bleiben die Gesichte
 ### 24.12.2026 · Claude · Die Wüste aus Glas als Welt in Godot (Level 5)
 Nach der gewählten Tafel: Gewitternacht über schwarzem Glas mit Glut darunter, Glaswellen, Stacheln, Blitzbäume, dunkle Ruinen, Blitze mit leisem Donner, Platz für den Glutwal unter dem Glas des Kraters. Neu: `FirstGame_ArtPack/world3d/glaswueste/` (18 Materialien, 58 Bauteile, Grundriss), `godot/scripts/sim/map_glass.gd`, `godot/scripts/view/storm_view.gd`, `godot/shaders/glass_*.gdshader`, `storm_sky.gdshaderinc`, `clear_round_her.gdshaderinc`; geändert `map_gen.gd`, `stage_builder.gd`, `world_view.gd`, `atmos.gd`, `campaign.gd`, `course.gd`, `main.gd`, `gen_tests.gd`, `run.py`, `art_paths.py`, `build_kit.py`, `build_grundriss.py`, `import_assets.py`. Gegner und Bosse sind Platzhalter.
 Godot-Tests 1967 PASS, 0 FAIL; `run.py import` PASS; Wege der Horde auf acht Karten geprüft; Lasttest und GameMaker-Suiten NOT RUN. Branch `wueste`.
-
-### 24.12.2026 · Claude · Goldene Stadt: „Mehr Tiefe“, jetzt Level 6
-Nutzer: mehr und größere Blicke nach unten, weniger leeres Pflaster. Rund 30 % der Karte offen (vorher etwa halb so viel), Stadt in der Tiefe aus sechs neuen Vierteln, begehbare Bodenfenster aus Glas, Mosaike, Wasserbecken, Palmen, Beete; Sand als gerechnete Körner statt Stoffbahnen, keine Glühwürmchen, hellerer Dunst und Hallenboden. Kartenbau hält Durchgänge für die Horde frei. Level 6 der Kampagne, Zahlen unverändert. Geändert: `map_gen.gd`, `stage_builder.gd`, `sand_flow.gdshader`, `world_view.gd`, `atmos.gd`, `campaign.gd`, `run.py` (`previews [Welt]`), Bausatz und Materialien der `goldstadt`, `gen_tests.gd`, `run_tests.gd`.
-Godot-Tests 1955 PASS, 0 FAIL; `run.py import` PASS; `docs` PASS; `visual-qa` einmal: zwei schwere Mängel (Sandvorhänge, Sandströme) und zwei kleinere behoben, danach nur selbst geprüft; Lasttest und GameMaker-Suiten NOT RUN. Branch `wueste`.
