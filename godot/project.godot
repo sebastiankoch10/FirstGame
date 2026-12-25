@@ -63,6 +63,14 @@ glass_at={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 0)
 }
+relief_map={
+"type": "sampler2D",
+"value": ""
+}
+relief_on={
+"type": "float",
+"value": 0.0
+}
 world_age={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

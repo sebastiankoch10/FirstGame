@@ -1,0 +1,62 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl farn_blatt
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../../materialien/farn_blatt/farn_blatt_farbe.png
+map_d ../../materialien/farn_blatt/farn_blatt_farbe.png
+
+newmtl pilzhaut
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/pilzhaut/pilzhaut_farbe.png
+
+newmtl pilzsaum
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/pilzsaum/pilzsaum_farbe.png
+map_Ke ../../materialien/pilzsaum/pilzsaum_leuchten.png
+
+newmtl pilzstiel
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/pilzstiel/pilzstiel_farbe.png
+
+newmtl rinde
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/rinde/rinde_farbe.png
+
+newmtl rinde_moos
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/rinde_moos/rinde_moos_farbe.png

@@ -400,7 +400,7 @@ def copy_part(src, part, parts_out, tex_out, alpha):
         if m:
             tex = (src / m.group(2).strip()).resolve()
             name = f"{tex.parent.name}__{tex.name}"
-            if not (tex_out / name).exists():
+            if not (tex_out / name).exists() or (tex_out / name).read_bytes() != tex.read_bytes():   # a picture painted anew
                 shutil.copyfile(tex, tex_out / name)
             if m.group(1) == "map_Kd" and BK.has_alpha(tex):
                 alpha[name] = "blend" if flat and alpha.get(name) != "cut" else "cut"
@@ -594,6 +594,9 @@ def import_world(key="schrein", name="stage"):
         for d in sorted((src / "bausatz").iterdir()):
             if (d / f"{d.name}.obj").is_file():
                 take(d.name)
+    for d in sorted((src / "bausatz").iterdir()):      # pieces made for the generated maps alone
+        if (d / f"{d.name}.json").is_file() and json.loads((d / f"{d.name}.json").read_text(encoding="utf-8")).get("karte"):
+            take(d.name)
     kit = {}
     for part, desc in used.items():
         size = [round(v * 48.0, 1) for v in desc["masse_m"]]
@@ -640,6 +643,9 @@ def import_world(key="schrein", name="stage"):
     if ab and ab.get("wasser_rechteck_m"):
         data["deep"] = list(ab["wasser_rechteck_m"]) + [ab["wasser_z_m"]]   # water at the foot of the descent, below the floor
     ground = _ground(key, src, out)
+    cliff = BK.KITS.get(key, {}).get("cliff")          # rock where the ground of a generated map falls steeply
+    if cliff:
+        Image.open(src / cliff).convert("RGB").save(out / "ground" / "cliff.png", optimize=True)
     if ground:
         data["ground"] = ground
     (out / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")

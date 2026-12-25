@@ -1,0 +1,47 @@
+{
+  "name": "hohler_stamm",
+  "masse_m": [
+    9.3377,
+    9.0,
+    8.1112
+  ],
+  "tiefster_punkt_m": -2.6625,
+  "dreiecke": 3777,
+  "texturen": [
+    "materialien/farn_blatt/farn_blatt_farbe.png",
+    "materialien/pilzhaut/pilzhaut_farbe.png",
+    "materialien/pilzsaum/pilzsaum_farbe.png",
+    "materialien/pilzsaum/pilzsaum_leuchten.png",
+    "materialien/pilzstiel/pilzstiel_farbe.png",
+    "materialien/rinde/rinde_farbe.png",
+    "materialien/rinde_moos/rinde_moos_farbe.png"
+  ],
+  "materialien": [
+    "farn_blatt",
+    "pilzhaut",
+    "pilzsaum",
+    "pilzstiel",
+    "rinde",
+    "rinde_moos"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        0.0,
+        2.6
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Hohler Stamm, durch den der Weg führt (entlang Y, innen 6 m breit); Rolle ueberhang.",
+  "karte": true
+}

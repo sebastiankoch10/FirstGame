@@ -33,7 +33,7 @@ KITS = {
                           'layers': [('bodenkarte.png', 'R', 'materialien/hallenfliesen/hallenfliesen_farbe.png'),
                                      ('bodenkarte.png', 'G', 'materialien/nassstein/nassstein_farbe.png'),
                                      ('bodenkarte.png', 'B', '../level1/materialien/waldboden_erde/waldboden_erde_farbe.png')]}},
-    'wald': {'net': '../level2/materialien/kaustik/kaustik_*.png',
+    'wald': {'net': '../level2/materialien/kaustik/kaustik_*.png', 'cliff': 'materialien/fels_schlucht/fels_schlucht_farbe.png',
              'sites': {'ruine': 'fundort_ruine', 'altar': 'fundort_altar', 'quelle': 'fundort_quelle', 'schrein': 'fundort_schrein', 'lager': 'fundort_lager'},
              'ground': {'base': 'materialien/waldboden_erde/waldboden_erde_farbe.png',
                         'layers': [('bodenkarte.png', 'R', 'materialien/waldboden_moos/waldboden_moos_farbe.png'),

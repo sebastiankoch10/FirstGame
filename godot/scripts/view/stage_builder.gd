@@ -12,6 +12,7 @@ const WATER := preload("res://shaders/water.gdshader")
 const SAND := preload("res://shaders/sand_flow.gdshader")
 const GLASS := preload("res://shaders/glass_part.gdshader")
 const MELT := preload("res://shaders/glass_melt.gdshader")
+const FLAT := preload("res://shaders/flat_part.gdshader")
 const NOISE := preload("res://assets/fx/noise.png")
 ## worlds whose ground is no mix of materials but a shader of its own (ground.shader of the stage file)
 const GROUNDS := {"glass": preload("res://shaders/glass_ground.gdshader")}
@@ -33,7 +34,7 @@ const LIGHTS := {
 const SAND_FLOW := {"sandfall": [0.55, 0.0, 2.5], "sandstrom": [-0.4, 0.3, 4.33]}
 # Worlds whose glow maps mark single spots of a material (a window in a wall, a sign in stone): only what the map
 # marks glows, with this strength per texture folder ("": every other). The older worlds add their map to a full glow.
-const GLOW_SPOTS := {"goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6},
+const GLOW_SPOTS := {"wald": {"pilzsaum": 1.1, "": 2.6}, "goldstadt": {"fenster": 2.8, "zeichen": 2.6, "decal_zeichen": 2.6, "haus_tief": 3.0, "dach_tief": 2.6, "gasse_tief": 2.6, "kanal_tief": 2.2, "wasser_becken": 1.4, "": 1.6},
 	"glaswueste": {"decal_glutriss": 0.6, "decal_einschlag": 0.28, "schmelz": 0.9, "": 1.4}}
 # pictures of a material that lie too bright or too dark on the ground of their world
 const FOLDER_TINT := {"glaswueste": {"decal_sand": Color(1.30, 1.24, 1.02), "boden_sand": Color(1.30, 1.24, 1.02), "decal_einschlag": Color(0.45, 0.45, 0.5),
@@ -87,6 +88,8 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			groups[key] = []
 		groups[key].append(p)
 	var c := Transform3D(conv())
+	var uneven := has_relief(data)
+	var draped := {}                    # flat pictures: their shader lays them on the ground
 	var meshes := {}
 	var root := Node3D.new()
 	root.name = "Stage"
@@ -100,6 +103,10 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 				push_warning("part missing: " + part)
 			else:
 				_prepare(loaded, world, alpha, fade.has(part))
+				if uneven and flat_part.get(part, false):
+					_drape(loaded)
+					if loaded.surface_get_material(0) is ShaderMaterial:
+						draped[part] = true
 			meshes[part] = loaded
 		var mesh: Mesh = meshes[part]
 		if mesh == null:
@@ -113,6 +120,8 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			var p: Dictionary = list[i]
 			var sc: Array = p["scale"]
 			var b := Basis(Vector3(0, 0, 1), deg_to_rad(p["rot"])) * Basis.from_scale(Vector3(sc[0], sc[1], sc[2]))
+			if p.has("lean") and not draped.has(part):
+				b = Basis(Vector3(1, 0, p["lean"][0]), Vector3(0, 1, -float(p["lean"][1])), Vector3(0, 0, 1)) * b
 			mm.set_instance_transform(i, c * Transform3D(b, Vector3(p["pos"][0], p["pos"][1], p["pos"][2])))
 		var inst := MultiMeshInstance3D.new()
 		inst.name = key.replace("|", "_")
@@ -181,6 +190,38 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 			dim.distance_fade_length = LIGHT_FADE_LEN
 			root.add_child(dim)
 	return {"lights": lights, "groups": drawn, "gates": gates}
+
+static func has_relief(data: Dictionary) -> bool:
+	return (data.get("map", {}) as Dictionary).has("relief")
+
+## A picture that lies on the ground follows its height (flat_part.gdshader); slabs and roots have a thickness of their own.
+static func _drape(mesh: Mesh) -> void:
+	for s in mesh.get_surface_count():
+		var m := mesh.surface_get_material(s) as StandardMaterial3D
+		if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA or m.emission_enabled:
+			continue
+		var f := ShaderMaterial.new()
+		f.shader = FLAT
+		f.render_priority = -1
+		f.set_shader_parameter("albedo_tex", m.albedo_texture)
+		f.set_shader_parameter("tint", m.albedo_color)
+		mesh.surface_set_material(s, f)
+
+## The height of the ground of a generated map as a picture (metres) for the ground and all that lies flat on it
+## (shaders/relief.gdshaderinc); a flat map switches it off.
+static func relief(data: Dictionary) -> ImageTexture:
+	var R: Dictionary = (data.get("map", {}) as Dictionary).get("relief", {})
+	RenderingServer.global_shader_parameter_set("relief_on", 0.0 if R.is_empty() else 1.0)
+	if R.is_empty():
+		return null
+	var out: Array[ImageTexture] = []
+	for key in ["h", "bed"]:
+		var a: PackedFloat32Array = (R[key] as PackedFloat32Array).duplicate()
+		for i in a.size():
+			a[i] /= U.UNITS_PER_M
+		out.append(ImageTexture.create_from_image(Image.create_from_data(MapRelief.N, MapRelief.N, false, Image.FORMAT_RF, a.to_byte_array())))
+	RenderingServer.global_shader_parameter_set("relief_map", out[0])
+	return out[1]
 
 ## The fire of the bowls and candles: upright tongues (the matter of boss_flame.gdshader) at their light's marker.
 ## Per kind: tongues, width, height (metres), spread of the feet, colour, lift of the feet over the marker.
@@ -368,6 +409,7 @@ static func _fade_material(m: StandardMaterial3D, world: String, alpha: Dictiona
 static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 	var g: Dictionary = data.get("ground", {})
 	if g.is_empty():
+		relief(data)
 		return null
 	var world: String = data["world"]
 	var half := U.WORLD_HALF / U.UNITS_PER_M
@@ -398,6 +440,15 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 		mat.set_shader_parameter("void_map", load("res://assets/world/%s/ground/void.png" % world))
 		mat.set_shader_parameter("void_on", 1.0)
 		mat.set_shader_parameter("void_rect", Vector4(-half, -half, half, half))
+	var bed := relief(data)
+	if bed != null:
+		plane.subdivide_width = int(plane.size.x * 2.0)
+		plane.subdivide_depth = int(plane.size.y * 2.0)
+		mat.set_shader_parameter("bed_map", bed)
+		mat.set_shader_parameter("bed_on", 1.0)
+		var cliff := "res://assets/world/%s/ground/cliff.png" % world
+		if ResourceLoader.exists(cliff):
+			mat.set_shader_parameter("cliff_tex", load(cliff))
 	mat.shader = GROUNDS.get(g.get("shader", ""), GROUND)
 	if g.has("shader"):
 		mat.set_shader_parameter("noise_tex", NOISE)
@@ -422,6 +473,8 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 	mi.name = "Ground"
 	mi.mesh = plane
 	mi.position = mid
+	if bed != null:
+		mi.custom_aabb = AABB(Vector3(-plane.size.x * 0.5, -30.0, -plane.size.y * 0.5), Vector3(plane.size.x, 60.0, plane.size.y))
 	parent.add_child(mi)
 	return mi
 

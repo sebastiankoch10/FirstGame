@@ -1,0 +1,38 @@
+{
+  "name": "wurzelkante",
+  "masse_m": [
+    4.5342,
+    1.8327,
+    3.4227
+  ],
+  "tiefster_punkt_m": -2.9339,
+  "dreiecke": 813,
+  "texturen": [
+    "materialien/farn_blatt/farn_blatt_farbe.png",
+    "materialien/pilzhaut/pilzhaut_farbe.png",
+    "materialien/pilzsaum/pilzsaum_farbe.png",
+    "materialien/pilzsaum/pilzsaum_leuchten.png",
+    "materialien/pilzstiel/pilzstiel_farbe.png",
+    "materialien/rinde/rinde_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "farn_blatt",
+    "pilzhaut",
+    "pilzsaum",
+    "pilzstiel",
+    "rinde",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rand der Schlucht: Wurzeln, die nach -Y hinabhängen, Steine, Farn; 5 m breit.",
+  "karte": true
+}

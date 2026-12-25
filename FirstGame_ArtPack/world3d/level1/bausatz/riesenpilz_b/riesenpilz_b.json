@@ -1,0 +1,41 @@
+{
+  "name": "riesenpilz_b",
+  "masse_m": [
+    2.1723,
+    1.7591,
+    2.13
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 605,
+  "texturen": [
+    "materialien/pilzhaut/pilzhaut_farbe.png",
+    "materialien/pilzsaum/pilzsaum_farbe.png",
+    "materialien/pilzsaum/pilzsaum_leuchten.png",
+    "materialien/pilzstiel/pilzstiel_farbe.png"
+  ],
+  "materialien": [
+    "pilzhaut",
+    "pilzsaum",
+    "pilzstiel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -0.2,
+        1.203
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Kleine Gruppe hoher Leuchtpilze, 2 m.",
+  "karte": true
+}

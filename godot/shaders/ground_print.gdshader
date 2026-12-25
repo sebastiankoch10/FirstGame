@@ -4,12 +4,17 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled, specular_disabled;
 
+#include "res://shaders/relief.gdshaderinc"
+
 uniform float now = 0.0;
 uniform vec4 dark : source_color = vec4(0.20, 0.13, 0.07, 0.45);     // the pressed ground and how much of it shows
 uniform vec3 rim : source_color = vec3(0.95, 0.80, 0.55);            // what was thrown up round it
 varying vec4 data;
 
 void vertex() {
+	float drape = relief_drape(MODEL_MATRIX, VERTEX);
+	VERTEX.y += drape / max(length(MODEL_MATRIX[1].xyz), 0.001);
+	POSITION = relief_nearer(PROJECTION_MATRIX, MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	data = INSTANCE_CUSTOM;
 }
 

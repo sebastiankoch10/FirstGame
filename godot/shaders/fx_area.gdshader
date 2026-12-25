@@ -6,10 +6,15 @@
 // half angle in radians (PI: all around), strength 0..1.
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+
+#include "res://shaders/relief.gdshaderinc"
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 varying vec4 v_col;
 varying vec4 v_par;
 void vertex() {
+	float drape = relief_drape(MODEL_MATRIX, VERTEX);
+	VERTEX.y += drape / max(length(MODEL_MATRIX[1].xyz), 0.001);
+	POSITION = relief_nearer(PROJECTION_MATRIX, MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	v_col = COLOR;
 	v_par = INSTANCE_CUSTOM;
 }

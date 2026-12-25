@@ -175,6 +175,8 @@ func _build_washes() -> void:
 	mat.set_shader_parameter("noise_tex", tex["noise"])
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(2, 2)
+	plane.subdivide_width = 14
+	plane.subdivide_depth = 14
 	plane.material = mat
 	for i in 8:
 		var n := MeshInstance3D.new()
@@ -194,7 +196,7 @@ func _build_floor_colliders() -> void:
 	var r: Array = sim.map.data["rect"]
 	var hall: Array = sim.map.data.get("hall", [])
 	var hh: float = sim.map.data.get("hall_height", 0.0)
-	for box in [[r, 0.0], [hall, hh]]:
+	for box in ([[hall, hh]] if StageBuilder.has_relief(sim.map.data) else [[r, 0.0], [hall, hh]]):
 		var rect: Array = box[0]
 		if rect.size() < 4:
 			continue

@@ -1,0 +1,43 @@
+{
+  "name": "riesenpilz_a",
+  "masse_m": [
+    4.6893,
+    3.9716,
+    4.2537
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 1122,
+  "texturen": [
+    "materialien/farn_blatt/farn_blatt_farbe.png",
+    "materialien/pilzhaut/pilzhaut_farbe.png",
+    "materialien/pilzsaum/pilzsaum_farbe.png",
+    "materialien/pilzsaum/pilzsaum_leuchten.png",
+    "materialien/pilzstiel/pilzstiel_farbe.png"
+  ],
+  "materialien": [
+    "farn_blatt",
+    "pilzhaut",
+    "pilzsaum",
+    "pilzstiel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        0.0,
+        -0.4,
+        2.3307
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Gruppe riesiger Leuchtpilze, 4 m hoch.",
+  "karte": true
+}

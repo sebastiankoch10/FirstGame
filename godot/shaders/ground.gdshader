@@ -26,10 +26,25 @@ uniform vec2 shift;                // metres the block was moved from the floor 
 uniform sampler2D void_map : hint_default_black, filter_linear, repeat_disable;
 uniform float void_on = 0.0;
 uniform vec4 void_rect;            // what the map of the depth covers in metres: west, south, east, north
+uniform sampler2D bed_map : hint_default_black, filter_linear, repeat_disable;    // height of the drawn ground (MapRelief, metres)
+uniform float bed_on = 0.0;
+uniform sampler2D cliff_tex : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;   // where it falls steeply
 varying vec3 wp;
+
+#include "res://shaders/relief.gdshaderinc"
+
+float bed(vec2 xz) {
+	return textureLod(bed_map, relief_uv(xz), 0.0).r;
+}
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (bed_on > 0.5) {
+		float h = bed(wp.xz);
+		VERTEX.y += h;
+		wp.y += h;
+		NORMAL = normalize(vec3(bed(wp.xz - vec2(0.7, 0.0)) - bed(wp.xz + vec2(0.7, 0.0)), 1.4, bed(wp.xz - vec2(0.0, 0.7)) - bed(wp.xz + vec2(0.0, 0.7))));
+	}
 }
 
 void fragment() {
@@ -69,6 +84,16 @@ void fragment() {
 	if (layers > 1) c = mix(c, texture(g2, tuv).rgb, a.g);
 	if (layers > 2) c = mix(c, texture(g3, tuv).rgb, a.b);
 	if (layers > 3) c = mix(c, texture(g4, tuv).rgb, b);
+	if (bed_on > 0.5) {
+		// steep ground is bare rock, its picture laid from the side it faces; the depth of a ravine is dim
+		vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		float steep = smoothstep(0.86, 0.66, n.y);
+		if (steep > 0.0) {
+			vec3 side = abs(n.x) > abs(n.z) ? texture(cliff_tex, vec2(wp.z, -wp.y) / 6.0).rgb : texture(cliff_tex, vec2(wp.x, -wp.y) / 6.0).rgb;
+			c = mix(c, side, steep);
+		}
+		c *= mix(1.0, 0.45, smoothstep(-1.5, -5.0, wp.y - textureLod(relief_map, relief_uv(wp.xz), 0.0).r));
+	}
 	ALBEDO = c;
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.3;
