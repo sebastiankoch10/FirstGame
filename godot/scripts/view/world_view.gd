@@ -17,7 +17,7 @@ const HORDE_FIGURES := {
 	"tempel": ["baboon", "baboon", "baboon"],
 	"schrein": ["baboon", "skeleton_scout", "skeleton_guard"],
 	"nebelgrat": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],
-	"goldstadt": ["jackal_guard", "skeleton_scout", "skeleton_guard"],       # the Schakalwache fights; scout and guard are stand-ins until painted
+	"goldstadt": ["jackal_guard", "skeleton_scout", "crocodile_breaker"],    # Schakalwache fights, Krokodilbrecher is the guard; the scout is a stand-in until painted
 	"glaswueste": ["skeleton_warrior", "skeleton_scout", "skeleton_guard"],  # stand-ins until its own figures are painted
 }
 ## The light of a world beside the night of the Versunkener Tempel (its coral lights and water carry that picture):

@@ -339,18 +339,53 @@ def sole(picture):
     return int(np.where((np.asarray(picture)[..., 3] > 60).sum(1) > 6)[0][-1])
 
 
-def shown_legs(painted, over, sketch):
+def without_gaps(picture):
+    """Ground the painter closed in between a leg and a tail is still ground, though he painted it lighter than the
+    ground round the figure and the flood from the border does not reach it (Krokodilbrecher 24.12.2026: light patches
+    between the rear leg and the tail). Only whole areas of the grey green of the ground, no specks; for figures whose
+    legs have no such grey (WALKS "gaps")."""
+    rgb = picture.convert("RGB")
+    a, soft = np.asarray(rgb, float), np.asarray(rgb.filter(ImageFilter.GaussianBlur(1)), float)
+    bg = np.median(a[-60:].reshape(-1, 3), 0)
+    share = soft.mean(2) / bg.mean()
+    gap = (np.sqrt(((soft - share[..., None] * bg) ** 2).sum(2)) < 11) & (share > 0.85) & (share < 1.35)
+    gap = Image.fromarray(gap.astype(np.uint8) * 255).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(9))
+    picture.putalpha(ImageChops.multiply(picture.getchannel("A"), ImageChops.invert(gap)))
+    return picture
+
+
+def parts(mask):
+    """The pieces of a mask that hang together, one after the other. The mask touches no border of the picture."""
+    rest = mask.copy()
+    while rest.any():
+        y, x = np.argwhere(rest)[0]                 # its topmost point: a thread from the upper border reaches only its piece
+        thread = rest.copy()
+        thread[:y + 1, x] = True
+        piece = flooded(thread) & rest
+        rest &= ~piece
+        yield piece
+
+
+def shown_legs(painted, over, sketch, wide=55, cut=None, start=None):
     """Painted legs as the painter set them, for figures whose legs he paints beside the sketch (a foot further out, a
     leg less bent): all of the painted figure that shows beside and below the body that goes over it and is thick, so
     the thin rims of a painted body that lies a little off do not show. Only round the sketch, and under the body only
-    next to the legs: the painted picture is moved to the common ground, its body would show beside ours."""
+    next to the legs: the painted picture is moved to the common ground, its body would show beside ours. wide: how
+    far round the sketch (big feet with claws reach further than their sketch and were cut off straight). Legs begin
+    at the hip: what shows higher up through a gap between arm and body is the top of a painted thigh and no leg.
+    cut: where our body has gaps cut by hand (wesen.py "erase"); a small piece of the painted body that shows mostly
+    there is no leg either (Krokodilbrecher 24.12.2026)."""
     a = np.asarray(painted.getchannel("A")) > 60
     body = np.asarray(over.getchannel("A")) > 60
-    zone = sketch.resize((256, 256)).filter(ImageFilter.MaxFilter(55)).resize((CANVAS, CANVAS))
-    beside = a & ~body & (np.asarray(zone) > 0)
+    zone = np.asarray(sketch.resize((256, 256)).filter(ImageFilter.MaxFilter(wide)).resize((CANVAS, CANVAS))) > 0
+    zone[:max(int(np.nonzero(np.asarray(sketch).any(1))[0][0]) - 10, 0) if start is None else start] = False
+    beside = a & ~body & zone
     grow = np.asarray(Image.fromarray(beside.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(11))) > 0
     for _ in range(30):                             # back to their whole shape: claws and toes are thin too
         grow = (np.asarray(Image.fromarray(grow.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0) & beside
+    for piece in parts(grow) if cut is not None else ():
+        if piece.sum() < 1500 and (piece & cut).sum() > piece.sum() / 2:
+            grow &= ~piece
     under = Image.fromarray(grow.astype(np.uint8) * 255).resize((256, 256)).filter(ImageFilter.MaxFilter(15))    # wide filters are slow
     under = np.asarray(under.resize((CANVAS, CANVAS))) > 0
     keep = Image.fromarray((grow | body & under).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
@@ -385,14 +420,15 @@ def tone_of(a, above):
     return float(np.median(h[use])), float(np.median(s[use])), float(np.median(v[use])), float(np.percentile(v[use], 85))
 
 
-def toned(painted, tone, above):
+def toned(painted, tone, above, most=None):
     """Painted legs take the colour of the standing legs (tone, above: tone_of the standing picture). The painter gives
     the same plates in one sheet as red brown bronze, in the next as brass and in the third as dark red, and flatter and
     darker than on the standing picture (Schakalwache 24.12.2026: hue from minus 3 to 34 degrees where the standing
     picture has 8 to 14, lit parts at 0.35 instead of 0.5): the legs would change colour from step to step and against
     the standing picture. All that is bronze is drawn to the hue of the standing picture, its middle value to the middle
-    value there and its lit parts to the lit parts there; outlines and all other colours stay. Returns the picture and
-    what the legs measured before."""
+    value there and its lit parts to the lit parts there; outlines and all other colours stay. most: how much lighter
+    the legs may get at most (dark shiny legs of bare skin turned pale pink at 1.6 and more, Krokodilbrecher
+    24.12.2026). Returns the picture and what the legs measured before."""
     a = np.asarray(painted.convert("RGBA")).copy()
     own = tone_of(a, above)
     if own is None:
@@ -402,11 +438,11 @@ def toned(painted, tone, above):
     weight = weight * (a[..., 3] > 0)
     turn = h + (tone[0] - h) * 0.9 * weight
     full = s * (1 + (np.clip(tone[1] / own[1], 0.8, 1.25) - 1) * weight)
-    low, high = np.clip(tone[2] / own[2], 0.8, 1.45), np.clip(tone[3] / own[3], 0.8, 1.6)
+    low, high = np.clip(tone[2] / own[2], 0.8, most or 1.45), np.clip(tone[3] / own[3], 0.8, most or 1.6)
     there = Image.fromarray(((weight > 0) * 255).astype(np.uint8))     # how light it is round a pixel: one gain for a
     around = np.asarray(Image.fromarray((v * (weight > 0) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), float)
     around = around / np.maximum(np.asarray(there.filter(ImageFilter.GaussianBlur(5)), float), 1)     # whole patch, or fur turns grainy
-    gain = low + (high - low) * np.clip((around - own[2]) / max(own[3] - own[2], 0.02), 0, 1.5)
+    gain = low + (high - low) * np.clip((around - own[2]) / max(own[3] - own[2], 0.02), 0, 1.0 if most else 1.5)
     lit = v * (1 + (gain - 1) * weight * np.clip((v - 0.12) / 0.1, 0, 1))      # outlines stay dark
     turned = np.stack([turn % 360 * 255 / 360, full * 255, lit * 255], -1).clip(0, 255).astype(np.uint8)
     new = np.asarray(Image.fromarray(turned, "HSV").convert("RGB"))
@@ -417,13 +453,15 @@ def toned(painted, tone, above):
 def painted_legs(w, out, view, n, top):
     """The painted legs of one step, only where the sketch has legs."""
     painted = cut_legs(out / f"{view}_{n}_beine.png")
+    painted = without_gaps(painted) if w.get("gaps") else painted
     painted = tuned(painted, top) if w["skin"] == "bone" else clothed(painted) if w["skin"] == "iron" else painted
     near = draw_legs(w, view, n).getchannel("A").point(lambda v: 255 if v > 40 else 0)
     if w["skin"] == "paint":
-        legs = shown_legs(painted, moved(swung(top, w, view, n), w, view, n), near)
+        legs = shown_legs(painted, moved(swung(top, w, view, n), w, view, n), near, w.get("zone", 55), w.get("cut", {}).get(view),
+                          w.get("from", {}).get(view))
         if w.get("tone", {}).get(view):             # only the legs that stay: the body comes from the standing picture
             tone, above = w["tone"][view]
-            legs, own = toned(legs, tone, above)
+            legs, own = toned(legs, tone, above, w.get("tone_most"))
             if own and (abs(own[0] - tone[0]) > 8 or own[3] < 0.75 * tone[3]):
                 print(f"{view} {n}: Beine gemalt mit Farbton {own[0]:.0f} Grad und Lichtern bei {own[3]:.2f}, "
                       f"Standbild {tone[0]:.0f} Grad und {tone[3]:.2f}: angeglichen")
@@ -434,6 +472,43 @@ def painted_legs(w, out, view, n, top):
                               feet.resize((256, 256)).filter(ImageFilter.MaxFilter(25)).resize((CANVAS, CANVAS)))
     painted.putalpha(ImageChops.multiply(painted.getchannel("A"), near.filter(ImageFilter.GaussianBlur(2))))
     return painted
+
+
+def mended(legs, w, view, n):
+    """What a look at the finished steps found (wesen.py "legs", all in canvas pixels). "stray": outlines where nothing of
+    a leg belongs (for a view, or for one step as "<view>_<step>"), crumbs of the painted weapon go. "smooth": boxes per step whose drawing goes, the skin around them
+    closes over it (a sign on the knee that only two of eight steps had). "behind": what a leg covered on the standing
+    picture and a step now shows, as an outline with its colours and lines (the root of a tail), drawn behind the legs."""
+    for points in (*w.get("stray", {}).get(view, ()), *w.get("stray", {}).get(f"{view}_{n}", ())):
+        hide = Image.new("L", (CANVAS, CANVAS), 255)
+        ImageDraw.Draw(hide).polygon(points, fill=0)
+        legs.putalpha(ImageChops.multiply(legs.getchannel("A"), hide))
+    for box in w.get("smooth", {}).get(view, {}).get(n, ()):
+        a = np.asarray(legs.crop(box)).astype(float)
+        rim = np.ones(a.shape[:2], bool)
+        rim[3:-3, 3:-3] = False
+        fill = a[..., :3].copy()
+        fill[~rim] = fill[rim].mean(0)
+        for _ in range(1500):                       # the colours of the rim run into the box until they meet
+            mean = (np.roll(fill, 1, 0) + np.roll(fill, -1, 0) + np.roll(fill, 1, 1) + np.roll(fill, -1, 1)) / 4
+            fill[~rim] = mean[~rim]
+        a[..., :3] = fill
+        legs.paste(Image.fromarray(a.astype(np.uint8), "RGBA"), box[:2])
+    if view in w.get("behind", {}):
+        outline, light, dark, lines = w["behind"][view]
+        big = [Image.new("L", (CANVAS * 2, CANVAS * 2), 0) for _ in range(2)]
+        ImageDraw.Draw(big[0]).polygon([(x * 2, y * 2) for x, y in outline], fill=255)
+        for line in lines:
+            ImageDraw.Draw(big[1]).line([(x * 2, y * 2) for x, y in line], fill=255, width=5, joint="curve")
+        shape, ink = (np.asarray(m.resize((CANVAS, CANVAS), Image.LANCZOS), float) / 255 for m in big)
+        rows = [y for _, y in outline]
+        down = np.clip((np.arange(CANVAS) - min(rows)) / (max(rows) - min(rows)), 0, 1)[:, None, None]
+        rgb = (np.array(light) * (1 - down) + np.array(dark) * down) * (1 - ink[..., None]) + np.array((18, 14, 12)) * ink[..., None]
+        root = np.dstack([np.broadcast_to(rgb, (CANVAS, CANVAS, 3)), np.maximum(shape, ink) * 255]).astype(np.uint8)
+        root = moved(Image.fromarray(root, "RGBA"), w, view, n)
+        root.alpha_composite(legs)
+        legs = root
+    return legs
 
 
 def together(figure, out, views):
@@ -453,6 +528,7 @@ def together(figure, out, views):
             off = max(-LEVEL, min(LEVEL, mean - soles[n]))
             img = Image.new("RGBA", (CANVAS, CANVAS))
             img.paste(painted, (0, off - tuck))
+            img = mended(img, w, view, n)
             img.alpha_composite(moved(swung(top, w, view, n), w, view, n))
             img.save(out / f"walk_{view}_{n}.png")
     sheet(out, views, lambda v, n: out / f"walk_{v}_{n}.png", "bogen.jpg")

@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
@@ -40,6 +40,8 @@ import laufen
 
 CANVAS, GROUND = 1024, (128, 138, 128)
 ZOOM, FEET = 4, 900                                 # canvas pixels per image pixel of the game; its lowest point on the canvas
+SHADE = 0.5                                         # FIGURES "shade": how dark the ground may be in a cast shadow (plain)
+GLOW = False                                        # FIGURES "glow": the figure carries a grey thing with glowing signs (plain)
 VIEWS = ("down", "down_left", "left", "up_left", "up")
 ACTIONS = ("idle", "walk", "attack", "hurt", "death")
 
@@ -254,7 +256,7 @@ FIGURES = {
     # the Krokodilbrecher of the golden city
     "krokodilbrecher": {
         "atlas": "crocodile_breaker", "choice": "stadt_krokodil.png", "mirror": False, "view": "down_left", "height": 235, "zoom": 3,
-        "kind": "crocodile warrior", "cut": "plain",
+        "kind": "crocodile warrior", "cut": "plain", "glow": True, "stand_from_choice": True, "shade": 0.88,
         "look": "a huge heavy warrior with the head of a green crocodile with a long toothy snout, a broad muscular sand "
                 "coloured body, cracked sandstone plates as armour on the shoulders, the forearms and the knees, a brown "
                 "belt with a torn green loincloth, a thick scaly crocodile tail, big clawed feet, he holds a gigantic grey "
@@ -267,17 +269,55 @@ FIGURES = {
         "legs": {"keep": "the crocodile head, the body, both arms, the sandstone plates, the belt, the loincloth, the thick "
                          "scaly tail and the stone hammer",
                  "hem": "loincloth", "thick": (0.16, 0.14, 0.15), "foot": 0.38, "wide": 0.19, "stride": 0.36, "raise": 0.16,
-                 # written with the enlarged standing picture open (24.12.2026; the first text had sand coloured legs
-                 # with leather straps, the picture has neither). Shin and foot colours sampled, the knee by eye.
-                 "text": "two thick short muscular legs of brown scaly skin: bare brown scaly thighs, a rounded brown stone "
-                         "cap on each knee, thick brown scaly shins, huge three-toed crocodile feet with long pale claws",
-                 "paint": {"thigh": ((125, 97, 74), (78, 58, 48)), "knee": ((140, 110, 84), (88, 68, 54)),
+                 "tone": 1.15, "gaps": True, "zone": 85,
+                 # canvas boxes and outlines, read from laufen/<view>_rumpf.png of the chosen pictures (stand_down_33,
+                 # stand_down_left_0, stand_left_33, stand_up_202): threads of a leg, and the knee cap and the stump of a
+                 # thigh the painted body kept, which stood still above a second, painted knee
+                 "erase": {"down": [(376, 716, 394, 770), (436, 625, 497, 662),
+                                    [(600, 674), (672, 646), (684, 662), (686, 705), (672, 728), (640, 720), (622, 700)]],
+                           "down_left": [(446, 628, 488, 662),
+                                         [(585, 668), (672, 637), (684, 640), (700, 668), (710, 700), (711, 752), (640, 716),
+                                          (596, 700)]],
+                           "left": [[(532, 654), (600, 636), (604, 690), (590, 700), (540, 697), (532, 680)]],
+                           "up": [(325, 827, 362, 882)]},
+                 # found by the picture check (25.12.2026): a hole between thigh and tail, crumbs of the painted hammer
+                 # beside ours, a carved sign on the knee in two of eight steps
+                 "stray": {"down_left": [[(200, 440), (400, 440), (385, 600), (383, 695), (200, 695)],
+                                         [(640, 440), (1000, 440), (1000, 750), (722, 750), (690, 640)]],      # painted tail beside ours
+                           "down_left_1": [[(640, 620), (740, 620), (740, 752), (648, 752)]],
+                           "down_left_2": [[(618, 620), (740, 620), (740, 752), (650, 752), (632, 700)]],
+                           "down_left_3": [[(668, 620), (740, 620), (740, 752), (684, 752)]],
+                           "down_left_5": [[(694, 620), (740, 620), (740, 748), (708, 748)]],
+                           "down_left_6": [[(618, 620), (740, 620), (740, 752), (650, 752), (632, 700)]],
+                           "down_left_7": [[(668, 620), (740, 620), (740, 752), (684, 752)]]},
+                 "smooth": {"down_left": {0: [(574, 652, 640, 700)], 4: [(582, 658, 646, 712)], 3: [(576, 640, 626, 670)],
+                                          7: [(576, 640, 626, 670)]}},
+                 "behind": {"down_left": ([(590, 650), (690, 610), (735, 700), (712, 748), (690, 742), (660, 728), (630, 704)],
+                                          (84, 70, 44), (52, 38, 32),
+                                          [[(712, 748), (690, 742), (660, 728), (630, 704), (600, 670)],
+                                           [(700, 672), (690, 700), (690, 744)], [(672, 650), (662, 684), (661, 728)]])},
+                 # second text (24.12.2026): "brown scaly skin ... crocodile feet with long pale claws" gave a net of scales
+                 # and white claws, the standing picture has smooth skin with a few wrinkles and dark brass claws. Shin and
+                 # foot colours sampled, the knee cap is the light stone of the standing picture.
+                 # ("a warm olive brown" came out olive green from the front and from behind: the colour is named as brown)
+                 "text": "two thick short muscular legs of smooth bare leathery skin in the same warm brown as his arms, with "
+                         "only a few thin dark wrinkle lines: smooth brown thighs, a light sand coloured stone cap with a small "
+                         "carved sign on each knee, thick smooth brown shins, huge brown feet with three thick toes that end "
+                         "in long dark brass coloured claws",
+                 # from behind the painter does not paint these legs: sixteen sheets of four seeds kept the smooth brown
+                 # blocks of the sketch (they already were "smooth brown thighs and shins"), and with a text of calves and
+                 # heels or a sketch in unpainted grey it painted one leg of two or set the legs elsewhere (24.12.2026)
+                 "own": ("up",),
+                 "paint": {"thigh": ((125, 97, 74), (78, 58, 48)), "knee": ((186, 156, 112), (100, 78, 56)),
                            "shin": ((125, 97, 74), (78, 58, 48)), "foot": ((138, 114, 84), (84, 64, 50))}},
         "poses": {
             "aim": "He lifts the stone hammer high above his head with both hands for a crushing blow: both arms are raised, "
                    "the grey hammer head with the glowing turquoise signs is above and behind his head, the knees are bent.",
-            "strike": "He has smashed the stone hammer down: both arms are stretched out {ahead} and down, the grey hammer "
-                      "head has struck the ground {ahead} of his feet, his upper body is bent far forward over it.",
+            # "has struck the ground" made a second stone block on the ground in 2 of 4 pictures, and rubble (24.12.2026)
+            "strike": "He has swung the stone hammer down with both hands: both arms are stretched out {ahead} and down, both "
+                      "hands hold the wooden handle, the grey hammer head with the glowing turquoise signs is low {ahead} of "
+                      "his feet and touches the floor, his upper body is bent forward over it, the knees are bent. He holds "
+                      "the one hammer he has, the floor around it stays empty and clean.",
         },
         "moves": {"idle": ("stand", 1, 0.0), "walk": "legs", "attack": ["aim", "strike"], "hurt": ["lean:9"],
                   "death": ["lean:28", "lean:58", "lean:84"]},
@@ -290,10 +330,23 @@ FIGURES = {
                 "helmet with a crest and a narrow eye slit, heavy golden plate armour with dark cracks all over, a short "
                 "dark red loincloth, a long golden halberd with a spear tip in one hand",
         "one": "Exactly one guard with one halberd.",
-        "stand": {"down": FRONT + "He holds the long golden halberd upright in his right hand at the left of the picture, its butt on the ground.",
+        # the halberd is lowered in every view like in the chosen picture (upright it also made the figure smaller: the
+        # standing pictures are placed by their whole height)
+        "stand": {"down": FRONT + "He holds the long golden halberd in his right hand at the left of the picture, lowered beside "
+                                  "him: its shaft slants down, its spear tip points to the lower left corner of the picture.",
                   "left": SIDE + "He holds the long golden halberd in his hand, its tip points forward to the left and down.",
-                  "up_left": BEHIND,
-                  "up": ("down", BEHIND)},
+                  # from behind without these words: the halberd over the shoulder, gone, or a visor at the back of the helmet
+                  "up_left": BEHIND + "He holds the long golden halberd lowered in his hand at the left of the picture: its shaft "
+                                      "slants down, its spear tip points to the lower left corner of the picture. The back of "
+                                      "his helmet is a smooth closed golden dome.",
+                  "up": ("down", BEHIND + "He holds the long golden halberd lowered in his hand at the left of the picture: its "
+                                          "shaft slants down, its spear tip points to the lower left corner of the picture. "
+                                          "The back of his helmet is a smooth closed golden dome.")},
+        # seen from the front the model paints the eyes of a man into the slit: the guard is a statue
+        # ("a narrow slit, the helmet is closed all round" gave another helmet in 2 of 2: only the opening is named)
+        "fix": {view: "The eye opening of the golden helmet is filled with flat black shadow, the inside of the helmet is "
+                      "black. The helmet keeps exactly its shape and its gold."
+                for view in ("down", "left")},
         "legs": {"keep": "the helmet, the body with the golden plate armour, both arms, the belt, the dark red loincloth and "
                          "the long halberd",
                  "hem": "dark red loincloth", "thick": (0.12, 0.105, 0.115), "stride": 0.38,
@@ -417,7 +470,13 @@ def standing(f, folder, view):
     """The standing picture of a view free on the canvas, cut once from the painted picture. Never cut the placed
     picture again: a second cut takes what is coloured like the ground and has lost its outline (an olive cloth that
     hangs free, the tip of a steel blade; 24.12.2026)."""
-    return np.asarray(placed(cut_of(f, taken(folder, f"stand_{view}")), f.get("width"), f.get("height"), ground=False))
+    path = taken(folder, f"stand_{view}")
+    if f.get("stand_from_choice") and path.stem == f"stand_{view}_0":
+        # the chosen picture itself: its copy among the standing pictures is already cut and placed, a second cut ate
+        # the light side of the stone hammer of the Krokodilbrecher (its outline was gone)
+        fig = cut_of(f, art_paths.FIGURE_CHOICES / f["choice"])
+        return np.asarray(placed(ImageOps.mirror(fig) if f["mirror"] else fig, f.get("width"), f.get("height"), ground=False))
+    return np.asarray(placed(cut_of(f, path), f.get("width"), f.get("height"), ground=False))
 
 
 def order(folder, name, jobs):
@@ -672,8 +731,10 @@ def head_size(a, stand):
     return best[1], best[0]
 
 
-def fitted(a, stand, size=None):
-    """A painted pose at the size of its standing picture, on the same ground, its feet where those stand."""
+def fitted(a, stand, size=None, shift=0):
+    """A painted pose at the size of its standing picture, on the same ground, its feet where those stand. What lies
+    on the ground beside the feet counts as a foot (a hammer after the blow: the figure then stands beside its place);
+    shift moves it back, in canvas pixels to the right ("shift_<pose>_<view>" in gewaehlt.json)."""
     k = size or head_size(a, stand)[0]
     pic = Image.fromarray(a, "RGBA").convert("RGBa")
     pic = pic.resize((round(pic.width / k), round(pic.height / k)), Image.LANCZOS)
@@ -685,7 +746,7 @@ def fitted(a, stand, size=None):
         return (int(cols[0]) + int(cols[-1])) // 2, int(rows[-1])
     (x, y), (sx, sy) = feet(there), feet(ground)
     out = Image.new("RGBa", (a.shape[1], a.shape[0]))
-    out.paste(pic, (sx - x, sy - y))
+    out.paste(pic, (sx - x + shift, sy - y))
     return np.asarray(out.convert("RGBA"))
 
 
@@ -732,11 +793,26 @@ def plain(path, crop=False):
     share = soft.mean(2) / bg.mean()                # how light the ground is here
     green, green_bg = soft[..., 1] - (soft[..., 0] + soft[..., 2]) / 2, bg[1] - (bg[0] + bg[2]) / 2
     tinted = green > 0.45 * share * green_bg if green_bg > 3 else np.ones(green.shape, bool)
-    ground = (np.sqrt(((soft - share[..., None] * bg) ** 2).sum(2)) < 11) & (share > 0.5) & (share < 1.3) & tinted
+    ground = (np.sqrt(((soft - share[..., None] * bg) ** 2).sum(2)) < 11) & (share > SHADE) & (share < 1.3) & tinted
+    box = None
+    if GLOW:                                        # a grey stone thing with glowing signs: where the signs are
+        glow = (a[..., 1] > 150) & (a[..., 2] > 140) & (a[..., 0] < 0.6 * a[..., 1])
+        glow = np.asarray(Image.fromarray(glow.astype(np.uint8) * 255).filter(ImageFilter.MedianFilter(3))) > 0
+        if glow.sum() > 40:
+            ys, xs = np.nonzero(glow)
+            box = (int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1)
+            # its light sides are the ground in a ray of light for this cut (the raised hammer of the Krokodilbrecher lost
+            # its upper sides): round the signs only what is as light as the ground itself is ground
+            zone = np.zeros(ground.shape, bool)
+            zone[max(box[0] - 70, 0):box[1] + 70, max(box[2] - 70, 0):box[3] + 70] = True
+            ground &= ~zone | (np.abs(share - 1) < 0.07)
     gone = freistellen.flooded(ground)
     hole = (np.abs(a - bg).max(2) < 11) & tinted    # closed in between arm and body: only whole areas, no specks
     hole = Image.fromarray(hole.astype(np.uint8) * 255).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(9))
-    gone |= (np.asarray(hole) > 0) & ground
+    hole = np.asarray(hole) > 0
+    if box:                                         # grey stone is coloured like the ground in places: no holes where its signs glow
+        hole[max(box[0] - 12, 0):box[1] + 12, max(box[2] - 12, 0):box[3] + 12] = False
+    gone |= hole & ground
     gone |= freistellen.flooded(~gone)              # a ray of light in a corner is no figure: the figure touches no border
     middle = np.zeros(gone.shape, bool)             # nor is what does not hang together with the thick middle of the picture
     middle[gone.shape[0] // 4:gone.shape[0] * 17 // 20, gone.shape[1] // 4:gone.shape[1] * 3 // 4] = True
@@ -779,6 +855,18 @@ def rumpf(figure, folder, seeds):
                   ". Plain flat grey green background, no ground, no cast shadow, no text."} for seed in seeds])
 
 
+def erased(f, view):
+    """The shapes cut out of the body of a view by hand (FIGURES "legs" "erase": boxes left, top, right, bottom, or
+    outlines, in canvas pixels) as one mask, None without any."""
+    shapes = f["legs"].get("erase", {}).get(view, ())
+    mask = Image.new("L", (CANVAS, CANVAS), 0)
+    for points in shapes:
+        if len(points) == 4 and not isinstance(points[0], (tuple, list)):
+            points = [(points[0], points[1]), (points[2], points[1]), (points[2], points[3]), (points[0], points[3])]
+        ImageDraw.Draw(mask).polygon([tuple(q) for q in points], fill=255)
+    return mask if shapes else None
+
+
 def legs_of(f, folder, view):
     """Where the legs of a standing picture are: what the painted body without legs lacks and what reaches down to the
     soles. Returns the body without legs (the standing picture itself, so nothing of it is painted twice), the middle
@@ -812,6 +900,10 @@ def legs_of(f, folder, view):
     there = stand[..., 3] > 60                      # crumbs of the legs that are left hang together with nothing
     whole = Image.fromarray((grown(there, there)).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))
     stand[..., 3] = np.where(np.asarray(whole) > 0, stand[..., 3], 0)
+    mask = erased(f, view)                          # what the painted body kept of a leg: a thread, a knee cap
+    if mask:
+        soft = np.asarray(mask.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(3)), float) / 255
+        stand[..., 3] = (stand[..., 3] * (1 - soft)).astype(np.uint8)       # a soft rim: a sharp box shows as a block in the walk
     return stand, ((int(xs.min()) + int(xs.max())) / 2, top), low
 
 
@@ -887,11 +979,12 @@ def walk_of(figure, folder):
         return crawl_of(figure, folder)
     own, out = LEGS | {k: v for k, v in f["legs"].items() if k in LEGS}, folder / "laufen"
     out.mkdir(exist_ok=True)
-    hips, lengths = {}, []
+    hips, lengths, starts = {}, [], {}
     for view in views_of(f):
         body, (x, top), low = legs_of(f, folder, view)
         Image.fromarray(body, "RGBA").save(out / f"{view}_rumpf.png")
         length = (low - top) * (1 + own["hip"])
+        starts[view] = top - 40                     # legs show from where they come out of the cloth, never beside the belt
         hips[view] = f["legs"].get("hips", {}).get(view, (round(x), round(low - length)))
         lengths.append(low - hips[view][1])
     leg = float(np.mean(lengths))
@@ -901,7 +994,14 @@ def walk_of(figure, folder):
          # on the Schakalwache), together() moves the legs up under the hem by what the walk came out too long
          "ground": {view: laufen.sole(Image.fromarray(standing(f, folder, view), "RGBA")) for view in views_of(f)},
          # the colour of the standing legs: painted legs that came out redder, yellower or darker are drawn to it (toned)
+         # "tone": False for none, a number for how much lighter the legs may get at most (laufen.toned)
          "tone": {view: plate_tone(standing(f, folder, view)) for view in views_of(f)} if f["legs"].get("tone", True) else {},
+         "tone_most": None if isinstance(f["legs"].get("tone", True), bool) else f["legs"]["tone"],
+         "gaps": f["legs"].get("gaps", False),      # ground closed in between leg and tail goes too (laufen.without_gaps)
+         "from": starts if f["legs"].get("gaps") else {},
+         "stray": f["legs"].get("stray", {}), "smooth": f["legs"].get("smooth", {}), "behind": f["legs"].get("behind", {}),   # laufen.mended
+         "zone": f["legs"].get("zone", 55),         # how far round the sketch painted legs show (laufen.shown_legs)
+         "cut": {view: np.asarray(erased(f, view).filter(ImageFilter.MaxFilter(31))) > 0 for view in views_of(f) if erased(f, view)},
          "ankle": own["ankle"] * leg, "foot": own["foot"] * leg, "wide": own["wide"] * leg, "stride": own["stride"] * leg,
          "stance": own["stance"], "raise_": own["raise"] * leg, "bob": own["bob"] * leg, "sway": own["sway"] * leg,
          "swing": own["swing"] * leg, "flutter": own["flutter"] * leg, "thick": tuple(t * leg for t in own["thick"])}
@@ -950,7 +1050,7 @@ def beine(figure, folder, views, seed):
     w, out = walk_of(figure, folder)
     (out / "skizzen").mkdir(exist_ok=True)
     jobs, half = [], CANVAS // 2
-    for view in views or views_of(f):
+    for view in views or [v for v in views_of(f) if v not in f["legs"].get("own", ())]:
         top = laufen.body(out, view)
         steps = []
         for n in range(laufen.STEPS):
@@ -977,11 +1077,61 @@ def beine(figure, folder, views, seed):
     order(folder, "beine.json" if not views else f"beine_{seed}.json", jobs)
 
 
+def own_steps(f, w, out, folder, view):
+    """The walk of a view from the legs of its standing picture (FIGURES "legs" "own": views whose legs the painter does
+    not paint). Each leg is one piece of the standing picture. The foot that stands lowest stays where the standing
+    picture has it; the other one is ahead or in the air and its leg slides up under the body by that much, which is how
+    a lifted leg looks from behind. The body goes over the legs and moves as in every other view."""
+    stand = standing(f, folder, view)
+    top = laufen.body(out, view)
+    legs = stand.copy()
+    legs[..., 3] = np.where(np.asarray(top.getchannel("A")) > 60, 0, stand[..., 3])
+    inside = Image.fromarray(((stand[..., 3] > 60) * 255).astype(np.uint8))
+    parts, rest = [], legs[..., 3] > 60
+    while rest.any():                               # what hangs together, largest first: the two legs, then crumbs
+        parts.append(grown(rest, rest))
+        rest &= ~parts[-1]
+    parts.sort(key=lambda m: -int(m.sum()))
+    middle = [float(np.nonzero(m)[1].mean()) for m in parts[:2]]
+    if len(parts) < 2 or parts[1].sum() < 400:
+        sys.exit(f"{view}: die Beine des Standbilds haengen zusammen, kein eigener Gang moeglich")
+    pieces = []
+    for side in (-1, 1):                             # as laufen.draw_legs: seen from behind the right leg is at the right
+        part = legs.copy()
+        part[..., 3] = np.where(parts[middle.index(min(middle) if side < 0 else max(middle))], part[..., 3], 0)
+        piece = Image.fromarray(part, "RGBA")
+        under = Image.new("RGBA", piece.size)        # the leg goes on upward under the body, shown only inside the figure:
+        for up in (24, 16, 8):                       # nothing opens between leg and cloth when the body rises
+            under.alpha_composite(ImageChops.offset(piece, 0, -up))
+        under.putalpha(ImageChops.darker(under.getchannel("A"), inside))
+        under.alpha_composite(piece)
+        pieces.append((side, under))
+    still = legs.copy()                             # crumbs at the edge of the body belong to neither leg and stay
+    still[..., 3] = np.where(parts[0] | parts[1], 0, still[..., 3])
+    still = Image.fromarray(still, "RGBA")
+    span = w["ground"][view] - w["hips"][view][1]   # from the hip to the sole
+    for n in range(laufen.STEPS):
+        rise = {}
+        for side, _ in pieces:
+            p = (n / laufen.STEPS + (0.5 if side > 0 else 0.0)) % 1.0
+            _, _, ankle, _ = laufen.leg(w, p, span)
+            rise[side] = (ankle[1] - w["ankle"]) * 0.8 + ankle[0] / w["stride"] * 0.07 * span
+        low = min(rise.values())
+        img = still.copy()
+        for side, piece in sorted(pieces, key=lambda q: -rise[q[0]]):      # the leg ahead is behind the other one
+            img.alpha_composite(ImageChops.offset(piece, 0, -round(rise[side] - low)))
+        img.alpha_composite(laufen.moved(laufen.swung(top, w, view, n), w, view, n))
+        img.save(out / f"walk_{view}_{n}.png")
+
+
 def laufbilder(figure, folder, views):
     """The painted sheets cut into their steps, then body and legs put together (laufen.py): laufen/walk_<view>_<n>.png."""
     f = FIGURES[figure]
     w, out = walk_of(figure, folder)
     views, half = views or views_of(f), CANVAS // 2
+    for view in [v for v in views if v in f["legs"].get("own", ())]:
+        own_steps(f, w, out, folder, view)
+    views = [v for v in views if v not in f["legs"].get("own", ())]
     for view in views:
         x, y, side = window(out, view)
         picks = json.loads((folder / "gewaehlt.json").read_text()) if (folder / "gewaehlt.json").exists() else {}
@@ -992,7 +1142,8 @@ def laufbilder(figure, folder, views):
                 page = Image.open(folder / (name + ".png") if name else taken(folder, f"beine_{view}_{sheet}")).convert("RGB")
                 whole = filled(page.crop((at % 2 * half, at // 2 * half, at % 2 * half + half, at // 2 * half + half)), (x, y, x + side, y + side))
                 whole.save(out / f"{view}_{sheet * per(view) + i}_beine.png")
-    laufen.together(figure, out, views)
+    if views:
+        laufen.together(figure, out, views)
 
 
 def free(path):
@@ -1095,7 +1246,9 @@ def cut_all(figure, folder):
         if pose == "windup":
             return wound(f, folder, view)
         a = cut(taken(folder, f"{pose}_{view}"))
-        return fitted(a, stand[view], sizes.get(f"size_{pose}_{view}")) if f.get("cut") == "plain" else a
+        if f.get("cut") != "plain":
+            return a
+        return fitted(a, stand[view], sizes.get(f"size_{pose}_{view}"), sizes.get(f"shift_{pose}_{view}", 0))
 
     for action in ACTIONS:
         move = f["moves"][action]
@@ -1156,9 +1309,11 @@ def atlas(figure, folder):
 
 
 def main():
-    global ZOOM
+    global ZOOM, GLOW, SHADE
     todo, figure, folder = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     ZOOM = FIGURES[figure].get("zoom", ZOOM)        # a big figure is painted at fewer canvas pixels per image pixel
+    GLOW = FIGURES[figure].get("glow", False)
+    SHADE = FIGURES[figure].get("shade", SHADE)
     folder.mkdir(parents=True, exist_ok=True)
     rest = sys.argv[4:]
     if todo == "stand":

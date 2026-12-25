@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Krokodilbrecher fertig und im Spiel
+Zweite Wüstenfigur in allen Richtungen und Bewegungen gemalt, Film per Klick bestätigt; Wächter der goldenen Stadt, Zahlen unverändert. Werkzeug um Schnitt- und Beinschalter erweitert ([[Bild-KI]]). Schwächen: [[Bugs & Ideen]].
+Tests: `run.py import` PASS, Godot-Logik 2035 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe, Kontrast, Ausholen und Schlag, Lauf im Spiel PASS, Freistellen schräg von vorn FAIL (Loch zwischen Bein und Schwanz, Zeichen am Knie), behoben und von Claude am Bild nachgeprüft, schräg von vorn im Spiel NOT RUN; Lasttest NOT RUN.
+Dateien: `tests/tools/bildki/wesen.py`, `laufen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/crocodile_breaker.*`, `FirstGame_ArtPack/gegner_2026-12/crocodile_breaker.*`.
+
 ### 25.12.2026 · Claude · Horde: Späher wieder schnell
 Nutzer zum Film: „überall halbes Tempo, aber nur von der Horde, also diese Skelettspäher können schneller sein, die schweren großen Skelette, mehr Leben als normaler und langsamer“; per Klick: Späher altes Tempo (etwa 150 je Sekunde), Wache bleibt (165 Leben, schon langsamer). `FOOT_PACE` je Rolle: Krieger 0,5, Späher 1,0, Wache 0,5; Fassung B entfällt. Messwerte: [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
 Tests: Godot-Logik 2035 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Tempo der Späher, Lauftakt der Krieger, Stapeln (gegen Standbilder des alten Stands), Zittern PASS, Lauftakt der Wache nicht messbar, Raster im Trupp teilweise FAIL; Lasttest NOT RUN.
@@ -141,13 +146,3 @@ Der Nutzer nimmt die Tafel der Bild-KI als Standard. Abgelegt in `FirstGame_ArtP
 
 ### 23.12.2026 · Claude · Lokale Bild-KI eingerichtet
 Auf Wunsch des Nutzers ComfyUI mit FLUX.2 klein 4B in `C:\BildKI` (außerhalb des Repos); drei Testfiguren mit den Skeletten als Vorlage, Urteil offen. Nichts im Spiel geändert.
-
-### 23.12.2026 · Claude · Samurai-Stilprobe beendet, Arcade gelöscht
-Einstellung „Samurai-Stil“ ausgebaut (`settings.gd`, `ui.gd`, `world_view.gd`, `settings_tests.gd`, `import_assets.py`, `art_paths.py`), Arcade samt Quellen gelöscht, Diorama nur noch im ArtPack.
-
-### 23.12.2026 · Claude · Figurenregel: 2D für immer, Grundregel als Entwurf
-Nach dem Gespräch mit dem Nutzer: Regel und offene Fragen in `docs/Design/Visuelles Leitbild & Animation.md` 4.7, dazu DECISIONS, Bugs & Ideen, HANDOFF. Die Proben (Konzeptfiguren, 3D-Skelett) sind verworfen, nicht committet, nichts im Spiel geändert.
-Nachtrag: Punkte 2–8 vom Nutzer bestätigt, Punkt 1 in Merkmale gefasst und bestätigt; `AGENTS.md` nachgezogen.
-
-### 23.12.2026 · Claude · R13 bis R20: die gemeldeten offenen Punkte
-Restbefunde der Bosse, Zahlenvergleich (618 gleich, 1 gewollt anders), Bot mit Abstand, lebende Talentvorschau, Waldfee/Waldschlange/Irrwisch ab Level 5, Gamepad mit nachgestellten Eingaben; R16 gestrichen, R18 nicht gebaut, R19 „Heute“ bleibt. `godot/scripts`, `godot/tests`, `tests/tools/godot`, Doku.

@@ -55,6 +55,7 @@ ACTORS = {
     # the Schakalwache, the fighter of the golden city (user 24.12.2026): a figure without old pictures, every view and
     # movement from the chosen picture (tests/tools/bildki/wesen.py)
     "jackal_guard": {"painted": True, "dirs": DIRS5},
+    "crocodile_breaker": {"painted": True, "dirs": DIRS5},
     # the dragon Aschenfluegel in the figure standard (user 23.12.2026, choice B): one picture per key pose and view with
     # named points, moved by godot/scripts/view/dragon_figure.gd; painted and packed by tests/tools/bildki/drache.py
     "dragon": {"morph": "DRAGON_PAINTED", "vram": True},
