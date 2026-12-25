@@ -17,6 +17,8 @@ func run_all(runner) -> void:
 	test_mirror()
 	test_windows()
 	test_script()
+	test_strikes()
+	test_task()
 	test_phase()
 	test_rage()
 
@@ -231,25 +233,70 @@ func test_script() -> void:
 		for x in s.bosses.banner:
 			if not says.has(x["text"]):
 				says.append(x["text"])
-	T.check("glass: her fight begins as written", order.size() >= 4 and order.slice(0, 4) == ["glass_prism", "glass_wing", "glass_rose", "glass_prism"], str(order))
+	T.check("glass: her fight begins as written", order.size() >= 4 and order.slice(0, 5) == ["strike", "glass_prism", "strike", "glass_wing", "task"], str(order))
 	T.check("glass: the phase is said with its title", says.has("Phase 1 - Erstes Licht"), str(says))
 	var def: BossDef = b["def"]
 	var T3: Array = def.timeline(b, 3)["steps"]
 	T.check("glass: the third phase sets her mirrors once, then repeats from the sun wreath", def.timeline(b, 3)["loop"] == 2
-		and T3[1]["k"] == "glass_mirror" and T3[2]["k"] == "glass_halo" and T3[5]["a"] == "rest" and T3[6]["k"] == "glass_split", str(T3))
+		and T3[1]["k"] == "glass_mirror" and T3[2]["a"] == "strike" and T3[3]["k"] == "glass_halo" and T3[5]["a"] == "rest"
+		and T3[6] == {"a": "task", "k": "gaze"} and T3.any(func(x): return x.get("k", "") == "glass_split"), str(T3))
 	var T4: Array = def.timeline(b, 4)["steps"]
 	T.check("glass: the last phase opens with the dawn, then the wings cut in", T4[1]["k"] == "glass_dawn" and T4[2]["a"] == "rest"
-		and T4[3]["k"] == "glass_wing" and T.near(T4[3]["cut"], 0.3) and T4[6]["k"] == "glass_rain")
+		and T4[4]["k"] == "glass_wing" and T.near(T4[4]["cut"], 0.3) and T4[-2]["k"] == "glass_rain", str(T4))
 	var s2 := _sim()
 	var b2 := _glass(s2, 1)
 	b2["timer"] = 0.0
 	var seen := {}
-	for n in 60 * 24:
+	for n in 60 * 34:
 		s2.step({})
 		if b2["state"] == "windup":
 			seen[b2["cast_key"]] = true
-	T.check("glass: with three moves she uses her first three only", seen.keys().all(func(k): return k in ["glass_prism", "glass_wing", "glass_rose"])
-		and seen.size() == 3, str(seen.keys()))
+	T.check("glass: with three moves she uses her first three only", seen.keys().all(func(k): return k in ["glass_prism", "glass_wing", "glass_rose", "strike", "task"])
+		and seen.size() == 5, str(seen.keys()))
+
+func test_strikes() -> void:
+	var s := _sim()
+	var b := _glass(s)
+	var def: BossDef = b["def"]
+	b["y"] = s.hero.y - 180.0
+	T.check("glass: a plain strike has no name bar and a short rest", def.step_extra(s, b, {"a": "strike", "k": "wing"}) and b["cast"] == ""
+		and _of(s, b, "glass_wing").size() == 1 and T.near(def.rest(b), 0.4) and Hazards.contains(_of(s, b, "glass_wing")[0], s.hero.x, s.hero.y - Hazards.FEET))
+	s.hazards.drop_owner(b["hid"])
+	b["y"] = s.hero.y - 420.0
+	def.step_extra(s, b, {"a": "strike", "k": "wing"})
+	T.check("glass: she keeps away: a lance of light instead", _of(s, b, "glass_wing").is_empty() and _of(s, b, "glass_ray").size() == 1
+		and Hazards.contains(_of(s, b, "glass_ray")[0], s.hero.x, s.hero.y - Hazards.FEET))
+
+func test_task() -> void:
+	var s := _sim()
+	var b := _glass(s)
+	(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "gaze"})
+	var g := _of(s, b, "glass_gaze")
+	T.check("glass: Sieh nicht hin opens one light over her and lets three panes fall", b["cast"] == "Sieh nicht hin" and g.size() == 1
+		and _of(s, b, "glass_shard").size() == 3 and T.near(g[0]["warning"], 2.6))
+	s.hazards.drop_owner(b["hid"])
+	b["phase"] = 3
+	b["court"]["phase"] = 3
+	(b["def"] as BossDef).step_extra(s, b, {"a": "task", "k": "gaze"})
+	g = _of(s, b, "glass_gaze")
+	T.check("glass: from the third phase on a second light opens opposite, later than the first", g.size() == 2 and g[1].get("second", false)
+		and T.near(float(g[1]["warning"]) - float(g[0]["warning"]), 1.3) and signf(float(g[1]["y"]) - s.hero.y) != signf(float(g[0]["y"]) - s.hero.y))
+	# whoever looks at it is burned, whoever looks away is not
+	for looks in [true, false]:
+		var s2 := _sim()
+		var b2 := _glass(s2)
+		(b2["def"] as BossDef).step_extra(s2, b2, {"a": "task", "k": "gaze"})
+		for h in _of(s2, b2, "glass_shard"):
+			h["dmg"] = 0.0
+		var by := ""
+		var light: Dictionary = _of(s2, b2, "glass_gaze")[0]
+		for n in 60 * 3:
+			s2.hero.facing = U.pdir(s2.hero.x, s2.hero.y, light["x"], light["y"]) + (0.0 if looks else 180.0)
+			s2.step({})
+			for e in s2.take_events():                      # it may take her whole life: she stands up again at once
+				if by == "" and e["t"] == "hero_hit":
+					by = s2.last_hurt
+		T.check("glass: %s" % ("her light burns who looks at it" if looks else "who looks away is spared"), (by == "Sieh nicht hin") == looks, by)
 
 func test_phase() -> void:
 	var s := _sim()

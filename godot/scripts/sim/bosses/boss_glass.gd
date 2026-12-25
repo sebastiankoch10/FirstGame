@@ -6,6 +6,10 @@ extends "res://scripts/sim/bosses/boss_court.gd"
 ## of light, in the last phase a dawn of three such windows. Every cast is made of the shared blocks of the court frame
 ## (boss_court.gd); numbers and order come unchanged from GameMaker.
 
+const LANCE := [900.0, 40.0]      # Lichtlanze: length, width
+const FEATHERS := [265.0, 128.0]  # Fluegelhieb: radius, span; she stands farther away: Lichtlanze
+const FEATHERS_REACH := 280.0
+
 func _init() -> void:
 	id = "glass"
 	name = "DIE GLASHEILIGE"
@@ -13,6 +17,11 @@ func _init() -> void:
 	height = 190.0
 	enrage_name = "Glasgericht"
 	shot_family = Shots.FAM_GLASS
+	mats = ["glass"]
+	strikes = {
+		"lance": ["Lichtlanze", 0.8, 0.3, "volley", ["e_light_cast"]],
+		"wing": ["Fluegelhieb", 0.75, 0.3, "volley", ["w_sword_swing", "e_ice_hit"]]}
+	tasks = {"gaze": ["Sieh nicht hin", 2.6, 0.6, "slam", ["e_light_big"]]}
 	moves = [
 		["glass_prism", "Prisma", 1.3, 0.55, "beam", ["e_light_cast", "e_ice_hit"]],
 		["glass_wing", "Fluegelschlag", 1.1, 1.3, "volley", ["f_faecher", "e_ice_cast"]],
@@ -24,8 +33,41 @@ func _init() -> void:
 		["glass_gate", "Bleifenster", 1.4, 1.9, "arc", ["f_schild", "e_ice_cast"]],
 		["glass_dawn", "Morgenlicht", 1.6, 3.0, "beam", ["e_light_big", "f_faecher"]]]
 	titles = ["Erstes Licht", "Gebrochene Fluegel", "Das leere Fenster", "Morgenlicht"]
-	orders = [[1, 2, 3], [4, 2, 5, 0, 3], [6, 10, 7, 1, 8, 0, 4], [9, 0, -2, 6, 7, 5]]
+	orders = [["s:wing", 1, 0, "s:lance", 2, "t:gaze", "s:wing", 3, 0], ["s:lance", 4, 2, 0, "s:wing", 5, "t:gaze", "s:lance", 3, 0],
+		[6, 10, "s:wing", 7, 1, 0, "t:gaze", "s:lance", 8, 0, "s:wing", 4], [9, 0, "s:wing", -2, 6, 0, "t:gaze", "s:lance", 7, 5, 0]]
 	_build()
+
+func strike(sim, b: Dictionary, C: Dictionary, key: String) -> String:
+	var t := Vector2(C["tx"], C["ty"])
+	var o := Vector2(C["ox"], C["oy"])
+	if key == "wing" and o.distance_to(t) < FEATHERS_REACH:
+		sim.hazards.cone(b["hid"], "glass_wing", o.x, o.y, FEATHERS[0], C["dir"], FEATHERS[1], C["warn"], 0.25, C["dmg"], C["name"], _opts(b, C["warn"]))
+		return "wing"
+	C["name"] = "Lichtlanze"
+	ray(sim, b, "glass_ray", o, C["dir"], LANCE[0], LANCE[1], C["warn"], 0.28)
+	return "lance"
+
+## Sieh nicht hin: the window behind her head opens; when its light breaks out, it burns whoever looks at her. Glass
+## falls round the heroine meanwhile, so she cannot simply stand with her back to it. From the third phase on a second
+## light opens on the far side a moment later.
+func task(sim, b: Dictionary, C: Dictionary, _key: String) -> float:
+	var t := Vector2(C["tx"], C["ty"])
+	var o := Vector2(C["ox"], C["oy"])
+	var w: float = C["warn"]
+	var rng := chance(b)
+	var small: float = dmg(b, BASIS["volley"])
+	for i in 3:
+		var a := rng.randf() * 360.0
+		var r := 0.0 if i == 0 else 105.0
+		var h := zone(sim, b, "glass_shard", t + Vector2(U.ldx(r, a), U.ldy(r, a)), 54.0, 0.95 + i * 0.4, 0.3)
+		h["dmg"] = small
+		h["lead"] = 0.95
+	sim.hazards.gaze(b["hid"], "glass_gaze", o.x, o.y, w, C["dmg"], C["name"], {"cue": C["cue"]})
+	if int(b["phase"]) < 3:
+		return w
+	var far := inside(sim, t.x * 2.0 - o.x, t.y * 2.0 - o.y, 60.0)
+	sim.hazards.gaze(b["hid"], "glass_gaze", far.x, far.y, w + 1.3, C["dmg"], C["name"], {"cue": C["cue"], "second": true})
+	return w + 1.3
 
 func cast(sim, b: Dictionary, C: Dictionary, n: int) -> void:
 	var t := Vector2(C["tx"], C["ty"])
