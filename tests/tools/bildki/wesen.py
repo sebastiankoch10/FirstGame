@@ -26,6 +26,7 @@ at the place that deals with it; in short: it keeps what stays in place and pain
 text says is not there, and of four figures on a sheet it keeps the look only for small changes.
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -325,6 +326,7 @@ FIGURES = {
     # the Goldene Stadtwächter, the elite of the golden city: a statue that wakes
     "stadtwaechter": {
         "atlas": "golden_guard", "choice": "stadt_goldmann.png", "mirror": False, "view": "down_left", "height": 280, "zoom": 2,
+        "grade": (1.45, 1.18),                      # his gold sank into the pale sand of the city (user 25.12.2026: darker)
         "kind": "golden guard", "cut": "plain",
         "look": "a heavy armoured city guard completely made of cracked dull gold like a living statue: a closed golden "
                 "helmet with a crest and a narrow eye slit, heavy golden plate armour with dark cracks all over, a short "
@@ -349,18 +351,93 @@ FIGURES = {
                 for view in ("down", "left")},
         "legs": {"keep": "the helmet, the body with the golden plate armour, both arms, the belt, the dark red loincloth and "
                          "the long halberd",
-                 "hem": "dark red loincloth", "thick": (0.12, 0.105, 0.115), "stride": 0.38,
-                 "text": "two heavy armoured legs of cracked dull gold: golden thigh plates, round golden knee caps, golden "
-                         "greaves with dark cracks, heavy golden plate boots",
+                 # the painted body without legs kept both thighs down to the knee: they stood still in the walk like a
+                 # stiff skirt (25.12.2026). They are cut out up to the belt, round cloth, hands and shaft, and the legs
+                 # begin at the hip: canvas pixels of the chosen pictures (stand_*_903, stand_up_left_205, stand_up_205)
+                 "hips": {"down": (580, 612), "down_left": (596, 612), "left": (598, 612), "up_left": (612, 606), "up": (578, 612)},
+                 "erase": {"down": [[(516, 600), (536, 607), (544, 645), (549, 678), (562, 693), (566, 790), (488, 790), (494, 680),
+                                     (500, 640), (508, 612)],
+                                    [(609, 606), (634, 599), (648, 612), (662, 660), (664, 700), (680, 790), (590, 790), (580, 694),
+                                     (598, 684), (604, 645)]],
+                           "down_left": [[(518, 602), (534, 600), (539, 640), (547, 670), (560, 684), (586, 684), (584, 780), (500, 780),
+                                          (510, 690), (513, 640)],
+                                         [(602, 604), (640, 591), (652, 596), (668, 640), (674, 690), (690, 780), (610, 780), (588, 690),
+                                          (590, 664), (596, 635)]],
+                           "left": [[(543, 672), (560, 680), (584, 694), (604, 726), (604, 790), (520, 790), (534, 700)],
+                                    [(583, 608), (602, 600), (616, 604), (630, 616), (637, 630), (638, 650), (648, 668), (660, 672),
+                                     (664, 720), (690, 790), (606, 790), (594, 700), (584, 662)]],
+                           "up_left": [[(545, 594), (561, 594), (556, 640), (557, 688), (596, 688), (580, 790), (500, 790), (518, 700),
+                                        (522, 640), (536, 618)],
+                                       [(507, 634), (540, 596), (540, 640), (508, 668)],        # the end of the shaft, free in the air without its thigh
+                                       [(649, 594), (662, 592), (676, 624), (684, 664), (688, 700), (700, 790), (620, 790), (610, 689),
+                                        (653, 689), (653, 640)]],
+                           "up": [[(520, 599), (533, 599), (532, 640), (532, 684), (548, 692), (580, 692), (560, 790), (480, 790),
+                                   (497, 690), (502, 640), (512, 616)],
+                                  [(618, 599), (632, 598), (644, 624), (654, 660), (656, 700), (670, 790), (590, 790), (578, 693),
+                                   (621, 689), (621, 650)]]},
+                 "trim": {"down": [[(634, 540), (634, 590), (640, 605), (648, 630), (653, 660), (655, 700), (720, 700), (720, 540)],
+                                   [(512, 540), (512, 598), (506, 615), (499, 640), (495, 690), (420, 690), (420, 540)]],
+                          "down_left": [[(644, 540), (646, 585), (656, 605), (662, 630), (666, 660), (760, 660), (760, 540)]],
+                          "up_left": [[(660, 540), (661, 590), (668, 608), (675, 630), (680, 660), (760, 660), (760, 540)]],
+                          "up": [[(632, 540), (632, 594), (641, 612), (648, 638), (654, 680), (656, 700), (760, 700), (760, 540)],
+                                 [(519, 540), (518, 598), (511, 615), (503, 640), (497, 690), (420, 690), (420, 540)]]},
+                 # the painted hand and shaft that lie a little beside ours
+                 "stray": {"left": [[(400, 540), (546, 540), (540, 640), (528, 650), (498, 664), (480, 690), (400, 700)],
+                                    [(638, 540), (760, 540), (760, 700), (664, 700), (660, 672), (642, 650), (638, 620)]],
+                           "up_left": [[(400, 540), (532, 540), (524, 590), (512, 640), (498, 675), (400, 690)]],
+                           "up_left_6": [[(400, 655), (498, 655), (500, 692), (400, 705)]],
+                           "up": [[(400, 660), (482, 660), (482, 720), (400, 720)]]},
+                 # "seen from behind ... the back of the thighs, the calf, the heel" gave a sheet of single legs beside the
+                 # figure, and its colours washed out all of it (up, seed 12)
+                 "behind_text": "two heavy armoured legs of old cracked gold, made exactly like the back armour: broad golden thigh "
+                                "plates with thin dark crack lines, dark purple grey cloth bands round the hollow of each knee and no "
+                                "knee caps, golden greaves with dark crack lines, golden plate boots",
+                 "step": {"up": "All four walk away from the viewer with the legs close together under the body: one leg stands, the "
+                                "foot of the other leg is lifted a little. "},
+                 "hem": "belt and the dark red loincloth", "thick": (0.125, 0.09, 0.09), "stride": 0.3, "foot": 0.24, "ankle": 0.09,
+                 "wide": 0.15, "raise": 0.15,
+                 "text": "two heavy armoured legs of old cracked gold, made exactly like the chest armour: broad golden thigh plates "
+                         "with thin dark crack lines, pointed golden knee caps with a raised rim, golden greaves that follow the "
+                         "calf with dark crack lines, pointed golden plate boots of overlapping plates",
                  # the text fits the standing picture (checked 24.12.2026); shin and foot colours sampled from it
                  "paint": {"thigh": ((176, 150, 70), (112, 92, 38)), "knee": ((200, 176, 90), (128, 108, 48)),
-                           "shin": ((172, 150, 91), (106, 86, 48)), "foot": ((174, 150, 90), (104, 84, 46))}},
-        "poses": {
-            "aim": "He draws the halberd back for a thrust: he holds the long golden halberd level with both hands at the "
-                   "height of his chest, its spear tip points {ahead}, both arms are pulled far back, the knees are bent.",
-            "strike": "He thrusts: both arms are stretched out {ahead}, the long golden halberd is pushed far {ahead}, its "
-                      "spear tip points {ahead}, his upper body leans {ahead} over a long step.",
-        },
+                           "shin": ((172, 150, 91), (106, 86, 48)), "foot": ((174, 150, 90), (104, 84, 46)),
+                           "hollow": ((92, 72, 80), (54, 42, 50))}},
+        # both pictures of the attack are put together from the standing picture (swung_arm): the painted ones had another
+        # halberd in nine of ten, with the blade at the wrong end or at both (25.12.2026)
+        "swing": {
+            "butt": 95,
+            "views": {
+                "down": {"shoulder": (497, 478), "wrist": (456, 624), "shaft": [(405, 706), (434, 676)],
+                         "arm": [(462, 494), (488, 497), (505, 480), (509, 500), (508, 530), (502, 560), (494, 580), (478, 624), (434, 624),
+                                 (440, 540), (455, 524)],
+                         "weapon": [(434, 618), (478, 618), (480, 640), (482, 650), (480, 676), (470, 700),
+                                    (440, 790), (400, 800), (320, 870), (295, 870), (295, 820), (400, 690), (430, 650)],
+                         "rest": [(476, 612), (514, 572), (515, 592), (506, 612), (498, 650), (478, 650)]},
+                # the pauldron hides half of the upper arm here and the chest all of it from the side: the arm of the front view
+                "down_left": {"arm_from": "down", "shoulder_to": (532, 482),
+                              "clear": [(500, 498), (520, 498), (526, 528), (540, 533), (540, 606), (528, 606), (520, 640), (508, 665),
+                                        (480, 690), (460, 780), (420, 800), (300, 870), (270, 860), (270, 800), (420, 670), (460, 600),
+                                        (490, 545)]},
+                "left": {"arm_from": "down", "shoulder_to": (566, 488),
+                         "clear": [(548, 545), (543, 575), (546, 600), (543, 640), (543, 668), (505, 700), (460, 780), (300, 870),
+                                   (290, 840), (290, 800), (420, 680), (490, 620), (520, 545)]},
+                "up_left": {"shoulder": (520, 478), "wrist": (484, 636), "shaft": [(405, 740), (436, 713)],
+                            "arm": [(485, 496), (522, 498), (545, 482), (548, 505), (538, 535), (532, 560), (526, 585), (504, 640),
+                                    (464, 636), (468, 560), (482, 524)],
+                            "weapon": [(462, 630), (503, 634), (506, 648), (506, 664), (500, 690), (480, 720), (470, 800),
+                                       (420, 820), (300, 890), (275, 880), (275, 830), (420, 690), (452, 662)],
+                            "rest": [(498, 632), (536, 598), (532, 616), (526, 640), (522, 664), (500, 670)]},
+                "up": {"shoulder": (498, 482), "wrist": (463, 641), "shaft": [(400, 736), (430, 704)],
+                       "arm": [(464, 502), (500, 506), (515, 488), (516, 512), (512, 535), (503, 560), (497, 588), (480, 644), (444, 643),
+                               (446, 555), (460, 533)],
+                       "weapon": [(442, 638), (478, 638), (481, 650), (484, 664), (482, 682), (470, 706), (460, 800),
+                                  (420, 820), (330, 880), (305, 880), (305, 830), (400, 710), (438, 680)],
+                       "rest": [(474, 634), (516, 588), (517, 606), (508, 630), (502, 664), (478, 670)]}},
+            "poses": {"aim": {"down": (62, 112, -3), "down_left": (70, 108, -4), "left": (82, 112, -5), "up_left": (72, 118, -3),
+                              "up": (66, 116, -2)},
+                      "strike": {"down": (22, -72, 2), "down_left": (48, -24, 5), "left": (66, -12, 7), "up_left": (70, 40, 4),
+                                 "up": (84, 48, 2)}}},
         "moves": {"idle": ("stand", 1, 0.0), "walk": "legs", "attack": ["aim", "strike"], "hurt": ["lean:8"],
                   "death": ["lean:28", "lean:58", "lean:84"]},
     },
@@ -377,6 +454,13 @@ FIGURES = {
                   "left": SIDE + "The round iron diving helmet is closed all round and hides his whole head down to the shoulders, no face and no chin show. He holds the long iron pipe in front of him, the glowing ball points to the left and down; the iron furnace tank is on his back at the right.",
                   "up_left": BEHIND + "The big iron furnace tank with its glowing orange openings covers his back.",
                   "up": ("down", BEHIND + "The big iron furnace tank with its glowing orange openings covers his back.")},
+        # from the side the model paints a face into the open helmet in 4 of 4, from behind the tank beside the back
+        "fix": {"left": "His head is completely enclosed in the round iron diving helmet: where his face was, the helmet now has a "
+                        "big round window of glowing orange glass in a riveted iron ring at its front, seen from the side at the "
+                        "left edge of the helmet. No face, no nose, no mouth, no chin and no neck can be seen.",
+                "up_left": "The iron furnace tank with the glowing orange openings now hangs in the middle of his back, strapped on "
+                           "like a backpack between both shoulders, it covers his back from the neck down to the belt. Beside him "
+                           "there is nothing."},
         # the apron hangs down to the knees: only shins and feet show, the hip lies as far above the hem again
         "legs": {"which": "both legs below the apron", "parts": "the knees, the shins with their cloth wraps and the bare feet",
                  "keep": "the round iron helmet, the body, both arms with the gloves, the leather apron down to its torn "
@@ -647,6 +731,76 @@ def wound(f, folder, view):
     a[..., :3] = (a[..., :3] * (1 - over) + p[..., :3] * over).round().astype(np.uint8)
     a[..., 3] = np.maximum(a[..., 3], (p[..., 3] * far).astype(np.uint8))
     return a
+
+
+def swung_arm(f, folder, view, pose):
+    """A pose of a figure whose weapon arm hangs free, put together from its standing picture without any painting
+    (FIGURES "swing"): the arm turned at the shoulder, hand and weapon turned at the wrist, both under the body, so the
+    shoulder plate covers the joint. The weapon stays the same to the pixel (Goldener Stadtwaechter 25.12.2026: painted
+    poses changed the halberd in 9 of 10). Angles in degrees: the arm away from hanging, the weapon as the direction of
+    its tip (0 left, 90 up, minus 90 down), the whole figure tipped over its feet (plus is to the left)."""
+    s = f["swing"]["views"][view]
+    raised, tip, lean = f["swing"]["poses"][pose][view]
+    own, part = standing(f, folder, view), s | (f["swing"]["views"][s["arm_from"]] if "arm_from" in s else {})
+    source = standing(f, folder, s["arm_from"]) if "arm_from" in s else own
+
+    def inside(points):
+        m = Image.new("L", (CANVAS, CANVAS), 0)
+        ImageDraw.Draw(m).polygon([tuple(q) for q in points], fill=255)
+        return np.asarray(m) > 0
+
+    def piece(points):
+        a = source.copy()
+        a[~inside(points)] = 0
+        rgb = a[..., :3].astype(int)            # scraps of the grey green ground between hand, cuff and shaft
+        scrap, edge = (rgb[..., 1] >= rgb[..., 0]) & (rgb.max(2) > 70) & (a[..., 3] > 0), a[..., 3] == 0
+        for _ in range(24):                     # only from the outside in: the shine of the cuff has the same colour
+            edge |= scrap & (np.asarray(Image.fromarray(edge.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0)
+        a[scrap & edge] = 0
+        from scipy import ndimage
+        parts, _ = ndimage.label(a[..., 3] > 0, np.ones((3, 3)))
+        a[np.bincount(parts.ravel())[parts] < 60] = 0       # loose bits of outline
+        return a
+    gone = inside(s["clear"]) if "clear" in s else inside(s["arm"]) | inside(s["weapon"])
+    gone |= inside(s["rest"]) if "rest" in s else False                     # the end of the shaft that shows beside the hip
+    body = own.copy()
+    body[gone] = 0
+    whole = body[..., 3] > 60
+    whole = Image.fromarray(grown(whole, whole).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))
+    body[np.asarray(whole) == 0] = 0
+    near = np.asarray(Image.fromarray(gone.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+    body[..., :3] = np.where((near & (body[..., 3] > 0))[..., None], (body[..., :3] * 0.25).astype(np.uint8), body[..., :3])   # the cut gets an outline
+    weapon = Image.fromarray(piece(part["weapon"]), "RGBA")
+    (px, py), (qx, qy) = part["shaft"]              # a free stretch of the shaft, from the tip toward the hand: it goes on behind the hand
+    length = math.hypot(qx - px, qy - py)
+    ux, uy = (qx - px) / length, (qy - py) / length
+    yy, xx = np.mgrid[:CANVAS, :CANVAS]
+    along, off = (xx - px) * ux + (yy - py) * uy, np.abs((yy - py) * ux - (xx - px) * uy)
+    bit = np.asarray(weapon).copy()
+    bit[(along < 0) | (along > length) | (off > 13)] = 0
+    bit = Image.fromarray(bit, "RGBA").convert("RGBa")
+    wx, wy = part["wrist"]
+    start, butt = (wx - px) * ux + (wy - py) * uy, Image.new("RGBA", (CANVAS, CANVAS))
+    for n in range(1, 12):
+        if n * length > start + f["swing"]["butt"]:
+            break
+        if n * length > start - length:
+            butt.alpha_composite(bit.transform(bit.size, Image.AFFINE, (1, 0, -n * length * ux, 0, 1, -n * length * uy), Image.BICUBIC).convert("RGBA"))
+    butt.alpha_composite(weapon)
+    held = math.degrees(math.atan2(uy, ux))         # where the tip points on the standing picture, over the left horizon
+    sx, sy = part["shoulder"]
+    to_x, to_y = s.get("shoulder_to", (sx, sy))
+    c, d = math.cos(math.radians(raised)), math.sin(math.radians(raised))   # clockwise on the screen: hanging, left, up
+    hand = (to_x + (wx - sx) * c - (wy - sy) * d, to_y + (wx - sx) * d + (wy - sy) * c)
+
+    def turned(im, by, centre, to):
+        return im.convert("RGBa").rotate(-by, resample=Image.BICUBIC, center=centre, translate=(to[0] - centre[0], to[1] - centre[1])).convert("RGBA")
+    out = Image.new("RGBA", (CANVAS, CANVAS))
+    out.alpha_composite(turned(butt, tip - held, (wx, wy), hand))
+    out.alpha_composite(turned(Image.fromarray(piece(part["arm"]), "RGBA"), raised, (sx, sy), (to_x, to_y)))
+    out.alpha_composite(Image.fromarray(body, "RGBA"))
+    rows, cols = np.nonzero((own[..., 3] > 60).any(1))[0], np.nonzero(own[int(np.nonzero((own[..., 3] > 60).any(1))[0][-1]) - 20, :, 3] > 60)[0]
+    return np.asarray(turned(out, -lean, (feet := ((int(cols[0]) + int(cols[-1])) / 2, int(rows[-1]))), feet)).copy()
 
 
 def filled(cell, box):
@@ -999,7 +1153,7 @@ def walk_of(figure, folder):
          "tone_most": None if isinstance(f["legs"].get("tone", True), bool) else f["legs"]["tone"],
          "gaps": f["legs"].get("gaps", False),      # ground closed in between leg and tail goes too (laufen.without_gaps)
          "from": starts if f["legs"].get("gaps") else {},
-         "stray": f["legs"].get("stray", {}), "smooth": f["legs"].get("smooth", {}), "behind": f["legs"].get("behind", {}),   # laufen.mended
+         "stray": f["legs"].get("stray", {}), "trim": f["legs"].get("trim", {}), "smooth": f["legs"].get("smooth", {}), "behind": f["legs"].get("behind", {}),   # laufen.mended
          "zone": f["legs"].get("zone", 55),         # how far round the sketch painted legs show (laufen.shown_legs)
          "cut": {view: np.asarray(erased(f, view).filter(ImageFilter.MaxFilter(31))) > 0 for view in views_of(f) if erased(f, view)},
          "ankle": own["ankle"] * leg, "foot": own["foot"] * leg, "wide": own["wide"] * leg, "stride": own["stride"] * leg,
@@ -1067,8 +1221,8 @@ def beine(figure, folder, views, seed):
             page.save(out / "skizzen" / f"bogen_{view}_{sheet}.png")
             jobs.append({"name": f"beine_{view}_{sheet}_{seed}", "seed": seed, "match": True, "refs": [str(out / "skizzen" / f"bogen_{view}_{sheet}.png")],
                          "prompt": f"This sheet shows the same {f['kind']} four times, in four steps of its walk. The legs of all "
-                                   f"four are only rough sketches. Paint them finished: {w['legs']}. All four have these same legs. "
-                                   f"{STEPPING.get(view, '')}The legs get the same hand "
+                                   f"four are only rough sketches. Paint them finished: {f['legs'].get('behind_text', w['legs']) if view.startswith('up') else w['legs']}. All four have these same legs. "
+                                   f"{f['legs'].get('step', STEPPING).get(view, STEPPING.get(view, ''))}The legs get the same hand "
                                    "painted shading, the same thin dark outlines and the same light from the upper left as the "
                                    "rest of the figure. Keep the position, the bend, the length and the direction of each leg and "
                                    f"each foot exactly as in its sketch. Every figure has exactly {f['legs'].get('count', 'two')} legs. Change nothing else: the "
@@ -1245,6 +1399,8 @@ def cut_all(figure, folder):
             return leaned(stand[view], view, float(pose[5:]))
         if pose == "windup":
             return wound(f, folder, view)
+        if pose in f.get("swing", {}).get("poses", {}):
+            return swung_arm(f, folder, view, pose)
         a = cut(taken(folder, f"{pose}_{view}"))
         if f.get("cut") != "plain":
             return a
@@ -1286,8 +1442,20 @@ def blatt(figure, folder):
     print(folder / "blatt.png", sheet.size)
 
 
+def graded(pic, power, rich):
+    """A finished picture deeper in colour (FIGURES "grade"): its value to a power (over 1 is darker, outlines and lights
+    stay where they are), its saturation times rich."""
+    a = np.asarray(pic.convert("RGBA")).astype(float)
+    value = a[..., :3].max(2, keepdims=True)
+    deep = 255 * (value / 255) ** power
+    a[..., :3] = np.clip(deep - (value - a[..., :3]) * deep / np.maximum(value, 1) * rich, 0, 255)
+    return Image.fromarray(a.round().astype(np.uint8), "RGBA")
+
+
 def atlas(figure, folder):
     f, pics = FIGURES[figure], cut_all(figure, folder)
+    if "grade" in f:
+        pics = [(key, n, graded(p, *f["grade"])) for key, n, p in pics]
     anims = {}
     for i, (key, n, _) in enumerate(pics):
         anims.setdefault(key, [i, 0])[1] += 1

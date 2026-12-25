@@ -4,6 +4,11 @@ updated: 2026-12-25
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 25.12.2026 · Claude · Goldener Stadtwächter fertig und im Spiel
+Dritte Wüstenfigur, Bewegungen per Klick bestätigt, Gold auf Wunsch dunkler; Elite-Wache der goldenen Stadt statt der Schreinwächterin, Zahlen unverändert. Angriff aus dem Standbild gedreht ([[Bild-KI]]). Offenes: [[Bugs & Ideen]].
+Tests: `run.py import` PASS, Godot-Logik 2075 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe zur Heldin, Kontrast, Freistellen, Ausholen und Schlag PASS, Schulter schräg vorn und seitlich FAIL (Lücke), behoben und von Claude an den Bildern nachgeprüft; die Beinfarbe von hinten FAIL (leicht, offen); die behobene Schulter im Spiel und Laufen der übrigen Richtungen im Spiel NOT RUN; Lasttest NOT RUN.
+Dateien: `tests/tools/bildki/wesen.py`, `laufen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/golden_guard.*`, `FirstGame_ArtPack/gegner_2026-12/golden_guard.*`.
+
 ### 25.12.2026 · Claude · Grafik ohne neue Figuren: Relief, Feuer und Rauch, Leuchtspuren, Luft und Spiegelung
 Auftrag „alles benutzen, alles verbessern, nur kostenlos“. Alle sechs Welten haben Relief und Glanz (Teil 1). Feuer, Rauch, Staub und Explosionen der Zauber, Bosse und Fackeln sind bewegte Bildfolgen aus Blender, dazu Leuchtspuren hinter Geschossen und Klingen (Teil 2). Dünner Bodennebel mit Licht darin, Spiegelungen in Glas und Wasser, feinere Bodenbilder auf Entfernung (Teil 3; Nebel und Spiegelung nur auf „Hoch“). Verworfen: Kontaktschatten und die Spiegelung der Engine ([[DECISIONS]]).
 Tests: Godot-Logik 2075 PASS, 0 FAIL; `run.py import` und `vault_check.py` PASS; `qa` ohne belegte Fehler; `visual-qa`: Heldin, Gefahren, Boden PASS, Spiegelbilder unter Feuerbällen FAIL, behoben und von Claude am Bild nachgeprüft, Bosse NOT RUN; Lasttest FAIL wie davor (Arkanistin im Wald 44 Bilder je Sekunde, alter Stand 43 bis 45; Wüste aus Glas 62 statt 65), nebenbei liefen andere Chats. Abnahme offen.

@@ -220,7 +220,12 @@ def draw_legs(w, view, n):
             sk.shape(sole, *c["foot"])
             sk.limb(hip, knee, thigh * 1.1, thigh * 0.92, *c["thigh"])
             sk.limb(knee, ankle, shin, shin * 0.86, *c["shin"])
-            sk.limb(knee, (knee[0] + 1, knee[1] + 1), knee_r, knee_r, *c["knee"])
+            if "hollow" in c and view.startswith("up"):     # from behind no knee cap shows, but the wrapped hollow of the knee
+                size = max(1.0, math.hypot(ankle[0] - knee[0], ankle[1] - knee[1]))
+                end = tuple(k + (a - k) * 26 / size for k, a in zip(knee, ankle))
+                sk.limb(knee, end, thigh * 0.86, shin * 0.94, *c["hollow"])
+            else:
+                sk.limb(knee, (knee[0] + 1, knee[1] + 1), knee_r, knee_r, *c["knee"])
         else:
             sk.shape(sole, IRON, IRON_DARK)
             sk.limb(hip, knee, thigh * 1.1, thigh * 0.95, IRON, IRON_DARK)
@@ -477,12 +482,22 @@ def painted_legs(w, out, view, n, top):
 def mended(legs, w, view, n):
     """What a look at the finished steps found (wesen.py "legs", all in canvas pixels). "stray": outlines where nothing of
     a leg belongs (for a view, or for one step as "<view>_<step>"), crumbs of the painted weapon go. "smooth": boxes per step whose drawing goes, the skin around them
-    closes over it (a sign on the knee that only two of eight steps had). "behind": what a leg covered on the standing
+    closes over it (a sign on the knee that only two of eight steps had). "trim": outlines beside the hips (they
+    move with the body), painted thighs that stand out over the belt end there with an outline. "behind": what a leg covered on the standing
     picture and a step now shows, as an outline with its colours and lines (the root of a tail), drawn behind the legs."""
     for points in (*w.get("stray", {}).get(view, ()), *w.get("stray", {}).get(f"{view}_{n}", ())):
         hide = Image.new("L", (CANVAS, CANVAS), 255)
         ImageDraw.Draw(hide).polygon(points, fill=0)
         legs.putalpha(ImageChops.multiply(legs.getchannel("A"), hide))
+    if w.get("trim", {}).get(view):                 # what stands out beside the hips goes, and the new edge gets its outline
+        hide = Image.new("L", (CANVAS, CANVAS), 0)
+        for points in w["trim"][view]:
+            ImageDraw.Draw(hide).polygon(points, fill=255)
+        hide = moved(Image.merge("RGBA", (hide, hide, hide, hide)), w, view, n).getchannel("A")
+        a, rim = np.asarray(legs).copy(), np.asarray(hide.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(0.7)), float) / 255
+        a[..., :3] = (a[..., :3] * (1 - rim[..., None]) + np.array((22, 16, 12)) * rim[..., None]).astype(np.uint8)
+        a[..., 3] = (a[..., 3] * (1 - np.asarray(hide, float) / 255)).astype(np.uint8)
+        legs = Image.fromarray(a, "RGBA")
     for box in w.get("smooth", {}).get(view, {}).get(n, ()):
         a = np.asarray(legs.crop(box)).astype(float)
         rim = np.ones(a.shape[:2], bool)
