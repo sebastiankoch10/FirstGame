@@ -987,6 +987,11 @@ func _settings() -> void:
 	labels.append("Zurueck zum Titel")
 	values.append("")
 	_list(labels, values, keys)
+	var box := Rect2(1190, 336 - 22, 560, 494)
+	draw_rect(box.grow(14), Color(0, 0, 0, 0.4))
+	Ui.slate(self, box)
+	PauseMenu.key_list(self, box.position.x + 34, box.end.x - 34, box.position.y + 44, 1)
+	Ui.metal(self, box, "m")
 	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Aendern"]])
 	_back_hint()
 

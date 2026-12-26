@@ -141,7 +141,7 @@ func actions() -> Array:
 	return out
 
 func action_rect(i: int) -> Rect2:
-	return Rect2(1010, 540 + i * 66.0, 380, 52)
+	return Rect2(1010, 440 + i * 66.0, 380, 52)
 
 func spell_rows() -> Array:
 	var out: Array = []
@@ -777,6 +777,20 @@ func _options() -> void:
 		if sure:
 			Ui.text(self, Ui.sans(), r.end.x + 24.0, r.get_center().y, "Dieser Lauf ist dann vorbei.", 18, Ui.TEXT2, 0, 0.5)
 	Ui.text(self, Ui.sans(), c0.position.x, action_rect(A.size()).position.y + 14.0, "Verlaesst du das Spiel, geht dieser Lauf beim naechsten Mal weiter.", 18, Ui.MUTED, 0, 0.5)
+	key_list(self, c0.position.x, c0.end.x, action_rect(3).position.y + 106.0, 2)
+
+## The keys of a run (user 26.12.2026: no longer in the picture of the fight, only here and in the settings of the title).
+const RUN_KEYS := [[["W", "A", "S", "D"], "Laufen"], [["Strg"], "Rolle"], [["Leertaste"], "Sprung"], [["Tab"], "Karte"],
+	[["C"], "Held"], [["T"], "Talente"], [["F"], "Eigene Effekte an und aus"], [["Esc"], "Pause"]]
+const KEY_ROW := 50.0
+
+static func key_list(ci: CanvasItem, x0: float, x1: float, y: float, cols: int) -> void:
+	Ui.section(ci, x0, x1, y, "Tasten", "Laufen geht auch mit der Maus")
+	var rows := ceili(float(RUN_KEYS.size()) / cols)
+	for i in RUN_KEYS.size():
+		@warning_ignore("integer_division")
+		var col := i / rows
+		Ui.keys(ci, x0 + col * (x1 - x0) / cols, y + 50.0 + (i % rows) * KEY_ROW, [RUN_KEYS[i]])
 
 ## A row of the settings: its name, its value, volumes as a bar; a click turns it on (also the title).
 static func option_row(ci: CanvasItem, r: Rect2, label: String, value: String, over: bool, key: String = "", lit: bool = false) -> void:

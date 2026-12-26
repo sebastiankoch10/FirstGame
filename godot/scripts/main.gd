@@ -410,7 +410,7 @@ func _ready() -> void:
 	if load_test != null and opt.has("load_parts"):
 		load_parts = LoadParts.new()
 		load_parts.setup(self, world, get_viewport(), String(opt["load_parts"]))
-	_hint()
+	_test_hint()
 	audio.play("game_start", 0.7)
 	RenderingServer.frame_post_draw.connect(_after_draw)
 
@@ -1027,8 +1027,8 @@ func _suspend() -> bool:
 	Saves.note = "Lauf gespeichert: im Titel mit \"Spiel fortsetzen\" weiterspielen"
 	return true
 
-func _hint() -> void:
-	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Held  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
+## The lines of a test above the keys.
+func _test_hint() -> void:
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
 		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 vor den Sprung   F12 Minute 30"] if _testing else []
 	hud.test_line = TestMenu.game_line(sim, opt) if _testing else ""
@@ -1038,7 +1038,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		return
 	if ev.physical_keycode == KEY_F:
 		fx.enabled = not fx.enabled
-		_hint()
+		hud.toast("Eigene Effekte an" if fx.enabled else "Eigene Effekte aus")
 	elif _testing:
 		_test_key(ev.physical_keycode)
 
@@ -1085,4 +1085,4 @@ func _test_key(code: int) -> void:
 				said = "Minute %d" % int(sim.clock() / 60.0)
 	if said != "":
 		hud.toast(said, Color("A7DEDC"))
-	_hint()
+	_test_hint()

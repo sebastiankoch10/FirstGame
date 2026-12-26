@@ -41,7 +41,6 @@ func test_parts() -> void:
 	s.take_events()
 	var h := Hud.new()
 	h.setup(s)
-	h.hint = "WASD laufen"
 	_anew(h)
 	T.check("hud: nothing happened, no part draws anew", _anew(h) == 0)
 	var live := h.parts.filter(func(p): return p.seen == null).size()
@@ -73,7 +72,6 @@ func test_parts() -> void:
 		"charge": func(): s.arcane.charge += 1,
 		"next hit": func(): s.blows.step = 1,
 		"flawless charge": func(): s.arcane.flawless += 1,
-		"hint": func(): h.hint = "Tab Karte",
 		"test helper": func(): s.cheat_god = true,
 		"line of a test": func(): h.test_line = "TESTSZENE",
 	}

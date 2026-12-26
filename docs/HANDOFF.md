@@ -15,7 +15,7 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - **Zauber:** alle nach dem Vorbild Path of Exile neu gebaut und abgenommen (26.12.). Regeln: [[Fähigkeiten, VFX & Audio]].
 - **Welten:** alle sechs Welten nach der Weltregel gebaut und abgenommen (25.12.). Offen ist nur der Lasttest. Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“.
 - **Ablauf eines Laufs:** In Minute 10, 20 und 30 zerspringt das Bild, sie steht in der verschlossenen Bosshalle ohne Horde, die Uhr steht. Lebt noch ein Miniboss, stehen Uhr und Horde, bis er fällt. Nach dem Boss Magnet, Tränke und ein Portal zur nächsten Etage. Film abgenommen (Klick, 26.12.). Regeln: [[Kampf & Begegnungen]] 10, Technik: [[Karten & Etagen]] „Verlauf“, Messung und Offenes: [[Bugs & Ideen]] „Bosshallen“.
-- **Oberfläche:** seit 26.12. ganz neu (Schiefer und Metall, gemaltes Bild je Zauber, kurze Sätze mit Schlüsselwörtern, echte Umlaute): Kartenwahl, Pause (Held, Zauber, Talente, Karte, Chronik, Einstellungen), Kampfbild, Titel mit runder Weltkarte. Film noch ohne Klick. Regeln: [[Visuelles Leitbild & Animation]] 2, Aufbau: [[Oberfläche]], Offenes: [[Bugs & Ideen]] „Neue Oberfläche“.
+- **Oberfläche:** seit 26.12. ganz neu (Schiefer und Metall, gemaltes Bild je Zauber, kurze Sätze mit Schlüsselwörtern, echte Umlaute): Kartenwahl, Pause (Held, Zauber, Talente, Karte, Chronik, Einstellungen), Kampfbild, Titel mit runder Weltkarte. Film abgenommen (Klick, 26.12.). Regeln: [[Visuelles Leitbild & Animation]] 2, Aufbau: [[Oberfläche]], Offenes: [[Bugs & Ideen]] „Neue Oberfläche“.
 - **Zwischenlevel:** Probe hinter Level 1 gebaut (`inter=1`), auf der Weltkarte zu betreten. Weg und Lauf je Held. [[Boss-Design]] E7, [[Bugs & Ideen]].
 - **Karte:** Tab legt den Umriss der Karte mit Nebel und dem Schadensmesser über das laufende Spiel; steht das Portal offen, führen Pfeile dorthin. Abgenommen (Klick, 26.12.), auch das rote Abbild beim perfekten Ausweichen. Beschreibung: [[Oberfläche]].
 - **Doku:** Welche Systemnotiz wofür da ist: [[Godot-Fassung]]; nur die passende lesen. Über 30 KB meldet `vault_check.py` eine Notiz als HINWEIS.
@@ -41,6 +41,6 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 `.cache`, `.claude/worktrees/`, unversionierte Ordner unter `FirstGame_ArtPack/` und `tests/tools/art/`.
 
 ## Offen: Entscheidungen nur des Nutzers
-- **Noch ohne Klick:** Film der Packs, neue Oberfläche, neue Symbole, Waldwesen, Skelette, Arkanistin mit Fuchs, Laubpavian, Schlange, die Samurai außer Lauf und lebendiger Bewegung, die Pakete K81 bis K83, soweit sie nie als Film oder Bild kamen, und die Geschichte (anhören).
+- **Noch ohne Klick:** Film der Packs, neue Symbole, Waldwesen, Skelette, Arkanistin mit Fuchs, Laubpavian, Schlange, die Samurai außer Lauf und lebendiger Bewegung, die Pakete K81 bis K83, soweit sie nie als Film oder Bild kamen, und die Geschichte (anhören).
 - Die übrigen Boss- und Wächterfiguren aus 3D-Rendern widersprechen der 2D-Regel: neu malen?
 - Verworfene Probeskripte `tests/tools/godot/figures2d/` und `figures3d/skeleton.py` (unversioniert): löschen?

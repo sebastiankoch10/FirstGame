@@ -13,7 +13,6 @@ const ACTIVE_X := W * 0.5 - PITCH - SIZE * 0.5   # three places in the middle of
 const SLOT_Y := 924.0
 const BAR := Rect2(W * 0.5 - 322.0, 912.0, 644.0, 142.0)
 const LINE_Y := 1066.0             # the experience
-const HINT_W := 410.0              # widest line of the key hint, short of the ring of the life
 const HITS_Y := 852.0              # the three points of her row of hits, over the level
 const SIGNS := Rect2(W * 0.5 - 60.0, 806.0, 330.0, 62.0)     # they and the charges: the plates of the map keep off (Overlay)
 const RED := Color("E64646")
@@ -41,9 +40,6 @@ var toasts: Array = []            # {text, t, col}
 var time := 0.0
 var level_pop := 0.0
 var charge_pop := 0.0             # a third hit went off: the points of her row swell
-var hint := ""
-var _hint_src := ""
-var _hint_lines: Array[String] = []
 var test_line := ""                # the boss test: what it tests (top left, above its keys)
 var test_keys: Array = []          # the boss test: its keys, a line each
 var land: MapLand                  # the picture of the land, shared with the world map
@@ -85,7 +81,6 @@ func _build() -> void:
 	_part(_globe_life, _live.bind(func(): return true))      # its surface always moves
 	_part(_globe_front, func(): return [ceilf(sim.hero.hp), ceilf(sim.hero.max_hp), sim.hero.hurt_flash, sim.hero.guard_time, sim.lives])
 	RuneHud.build_guard(self)
-	_part(_hint, func(): return HudPart.NONE if hint == "" or _hint_alpha() <= 0.0 else [hint, _hint_alpha()])
 	_part(_points, _live.bind(func(): return sim.talents.points_free(sim) > 0 and not sim.over))
 	_part(_lines, func(): return _line_list())
 
@@ -176,26 +171,6 @@ func _process(dt: float) -> void:
 func _veil(ci: CanvasItem) -> void:
 	Ui.fade_v(ci, Rect2(0, 0, W, 110), Color(0.016, 0.012, 0.024, 0.42), Color(0.016, 0.012, 0.024, 0.0))
 	Ui.fade_v(ci, Rect2(0, H - 250, W, 250), Color(0.016, 0.012, 0.024, 0.0), Color(0.016, 0.012, 0.024, 0.72))
-
-## The key hint in as many lines as fit left of the ring of the life orb.
-func _hint(ci: CanvasItem) -> void:
-	if hint != _hint_src:
-		_hint_src = hint
-		_hint_lines = [""]
-		for part in hint.split("  "):
-			var l := _hint_lines[-1] + ("  " if _hint_lines[-1] != "" else "") + part
-			if _hint_lines[-1] != "" and Ui.text_w(Ui.hud(), l, 17) > HINT_W:
-				_hint_lines.append(part)
-			else:
-				_hint_lines[-1] = l
-	var h := _hint_lines.size() * 22.0 + 18.0
-	Ui.fade_x(ci, Rect2(0, H - 15 - h, HINT_W + 60.0, h), Color(0, 0, 0, 0.6 * _hint_alpha()), Color(0, 0, 0, 0.0))
-	for i in _hint_lines.size():
-		Ui.text(ci, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.TEXT, _hint_alpha()), 0, 0.9)
-
-## Gone after the first minute: then she knows them, and the pause has them.
-func _hint_alpha() -> float:
-	return 0.9 * (1.0 - clampf((sim.time - 60.0) / 10.0, 0.0, 1.0))
 
 ## Free talent points wait in the window [T].
 func _points(ci: CanvasItem) -> void:

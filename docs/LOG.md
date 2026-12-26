@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Oberfläche abgenommen, Tasten aus dem Kampfbild
+Klicks des Nutzers zum Film: „Passt so“, Tasten im Kampf „Ganz weg“ (stehen jetzt in den Einstellungen, Pause und Titel), Zahlen auf Rang 6 „Balance-Chat richtet es“ (weitergegeben). 92 von 130 gemalten Zauberbildern sind im Spiel, der Rest wird noch gemalt.
+Tests: `test only=` hud, pause, settings, testmode, pad: 140 PASS, 0 FAIL; `vault_check.py` PASS; `qa` und `visual-qa` NOT RUN (kleine Änderung, Bilder selbst angesehen).
+Dateien: `godot/scripts/ui/hud.gd`, `pause_menu.gd`, `title_menu.gd`, `main.gd`, `assets/ui/spell/`, `hud_tests.gd`, Doku.
+
 ### 26.12.2026 · Claude · Uhr und Horde stehen, bis der Miniboss fällt
 Lebt zur Zehnerminute noch ein Miniboss, hält der Lauf an: Uhr steht, niemand kommt nach, die Horde erstarrt blass violett und ist nicht zu treffen (Klick „Horde anhalten“). Pfeil „MINIBOSS“ am Bildrand, Startoption `late_mini`. `qa`: drei Befunde (Geschosse, sterbender Miniboss, 09:59), alle behoben.
 Tests: `test only=` course 51, course_worlds 16, mini 50, foe 35, foe_pack 46, places 48, gen 64, resume 23, saves 26, core 185, hud 19, world 44, picture 13, load 3, living 16, story 50, change 24, interlude 42, alle PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa`: Erstarrte im Gedränge wurden eine milchige Platte, behoben. Gesamtlauf und Lasttest NOT RUN.
