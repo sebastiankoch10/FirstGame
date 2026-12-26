@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Der Scherenschmied in allen Richtungen und Bewegungen
+Fünf Ansichten, neues Werkzeug für steife Glieder: stakst auf den Klingen wie ein Zirkel, reißt beim Schlag die Schere auf und lässt sie zuschnappen. Film per Klick bestätigt („Passt so“). Noch nicht im Spiel, sein Kampf fehlt.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
+Dateien: `tests/tools/bildki/schmied.py` (neu), `FirstGame_ArtPack/gegner_2026-12/scissor_smith.*`, Doku.
+
 ### 26.12.2026 · Claude · Die dritte Tür in allen Richtungen und Bewegungen
 Nach dem Muster der anderen: wanken, atmen, die Holztür reißt auf, das orange Auge glüht, dünne Arme greifen heraus, zwei Steinarme mit roten Dornen schlagen vorn zusammen. Film per Klick bestätigt („Passt so“). Damit sind alle drei Türen gemalt, noch nicht im Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
@@ -139,8 +144,3 @@ Dateien: `tests/tools/godot/hidden.py` (neu), `run.py`, `screens.py` (gelöscht)
 Späher der Wüste aus Glas statt des Skelettspähers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Neues Werkzeug für Tiere auf vier Beinen. Alle Gegner beider Wüstenlevel sind damit gemalt; von den gewählten Bossen will der Nutzer erst andere Fassungen sehen.
 Tests: `run.py import` PASS, Godot-Logik in 50 Teilen 2295 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Zeichenstil, Lesbarkeit auf Glas, Ausholen mit Blitzen, Ränder PASS; Stand, Laufen, Sterben UNKLAR; Einheit der Ansicht von der Seite und Biss FAIL (stehen gelassen, der Nutzer hat die Filme bestätigt); Lasttest NOT RUN.
 Dateien: `tests/tools/bildki/` (`vierbeiner.py`, `bossfassungen.py`, `kriecher.py`, `wesen.py`), `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/storm_lizard.*`, `FirstGame_ArtPack/gegner_2026-12/storm_lizard.*`.
-
-### 25.12.2026 · Claude · Zauber reagieren wieder miteinander
-Nutzer (am Telefon): Verschiedene Zauber sollen miteinander reagieren, zwischen allen Elementen; ersetzt „Reaktionen nur in der eigenen Fähigkeit“. Halbe Stärke und „ohne Stapeln“ bleiben. Karten nennen wieder „Reagiert mit …“, der Kreis der Pause verbindet alle Elemente ihrer Zauber.
-Tests: Godot-Logik, alle 50 Reihen einzeln, 2304 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal, Befunde behoben; `visual-qa` einmal: Pause und Karten PASS, die Heldin verschwindet im Gedränge unter weißen Waffenzahlen (nicht neu, [[Bugs & Ideen]]); Lasttest und ganze Läufe NOT RUN.
-Dateien: `reactions.gd` (`hit`, `_spend`, `pairs_of`), `abilities.gd` (`mates`), `pause_menu.gd`, `screens.gd`, vier Testdateien, Doku.
