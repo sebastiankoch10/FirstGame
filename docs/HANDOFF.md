@@ -4,7 +4,7 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Karte, perfektes Ausweichen als Bild).
+**Zuletzt dran: Claude, 26.12.2026** (Bosshallen, Portale, drei Etagen).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
 
 ## Stand je Chat
@@ -14,7 +14,8 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.
 - **Zauber:** alle nach dem Vorbild Path of Exile neu gebaut und abgenommen (26.12.). Regeln: [[Fähigkeiten, VFX & Audio]].
 - **Welten:** alle sechs Welten nach der Weltregel gebaut und abgenommen (25.12.). Offen ist nur der Lasttest. Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“.
-- **Karte:** Das Weltkartenfenster ist seit 26.12. weg. Tab legt den Umriss der Karte mit Nebel über das laufende Spiel, die Minikarte ist gleich gezeichnet, Pfeile an den Toren führen zum Ausgang, sein Torbogen erscheint erst nach dem Entdecken. Der Schadensmesser steht nur noch dort (Tab oder `M`), nicht mehr im Spiel. Kommt ein neuer Ausgang dazu (Portale nach Bossen), gehört er in `MapLand.aim`. Beschreibung: [[Oberfläche]]. Karte, Zeichen und Schadensmesser abgenommen (Klick, 26.12.). Perfektes Ausweichen zeigt ein rotes Abbild der Heldin statt Schrift, die Meldung zu neuen Elementen ist weg (abgenommen, [[Heldin & Klassen]]).
+- **Ablauf eines Laufs:** In Minute 10, 20 und 30 zerspringt das Bild, sie steht in der verschlossenen Bosshalle ohne Horde, die Uhr steht. Nach dem Boss Magnet, Tränke und ein Portal zur nächsten Etage. Den Weg nach unten gibt es nicht mehr. Film abgenommen (Klick, 26.12.). Regeln: [[Kampf & Begegnungen]] 10, Technik: [[Karten & Etagen]] „Verlauf“, Messung und Offenes: [[Bugs & Ideen]] „Bosshallen“.
+- **Karte:** Tab legt den Umriss der Karte mit Nebel über das laufende Spiel, die Minikarte ist gleich gezeichnet; steht das Portal offen, führen Pfeile an den Toren zu ihm. Der Schadensmesser steht nur noch dort (Tab oder `M`). Beschreibung: [[Oberfläche]]. Karte, Zeichen und Schadensmesser abgenommen (Klick, 26.12.). Perfektes Ausweichen zeigt ein rotes Abbild der Heldin statt Schrift, die Meldung zu neuen Elementen ist weg (abgenommen, [[Heldin & Klassen]]).
 - **Doku:** Die eine große Systemnotiz ist seit 26.12. in 13 neue und drei ergänzte Notizen aufgeteilt (Zuschnitt per Klick freigegeben). Welche wofür da ist: [[Godot-Fassung]]; nur die passende lesen. Über 30 KB meldet `vault_check.py` eine Notiz als HINWEIS.
 
 ## Für alle Chats
@@ -26,6 +27,7 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 
 ## Ausprobieren
 - `& "godot\Spiel starten.cmd"` im Projektordner; Optionen dahinter nach `--`, alle in [[Starten & Testmodus]] „Starten“.
+- Bosshalle: `time=595 level=20` (Sprung nach 5 s), dazu `beat_boss=3` (Boss fällt nach 3 s).
 - Welten: `world=glaswueste`, `world=goldstadt`. Bosse: `boss=dragon stage=3`, `boss=hydra stage=3`. Packs: `campaign=6 pack_show=1 nodeath noweapon`.
 - Figuren: Schakalwache `world=goldstadt seed=3 time=150 level=14 nodeath`, Laubpavian `campaign=2 seed=3 time=240 level=12 nodeath`, Schlange `campaign=5 seed=3 time=330 level=30 nodeath`.
 - Ende der Geschichte: `campaign=9 seed=3 time=1500 level=60 nodeath protect story_end=60`.

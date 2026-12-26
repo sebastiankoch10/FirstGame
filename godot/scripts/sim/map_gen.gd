@@ -33,7 +33,7 @@ const STYLE := {
 		"decals": [["laubhaufen_a", 3, .7, 1.1], ["laubhaufen_b", 3, .7, 1.1], ["laubhaufen_c", 2, .7, 1.1], ["moosfeld_a", 3, .8, 1.3], ["moosfeld_b", 2, .8, 1.2], ["erdfleck", 3, .8, 1.3], ["wurzeldecal_a", 2, .8, 1.1], ["wurzeldecal_b", .5, .8, 1], ["pfuetze", 1.5, .8, 1.2]], "decal_n": 80,
 		"pathdecals": [["plattenreste_a", 3, .8, 1.1], ["plattenreste_b", 2, .8, 1.1], ["plattenreste_c", 2, .8, 1.1], ["trittsteine", .5, .9, 1.1]],
 		"lamp": "laternenpfeiler", "lamp_gap": 820, "fire": "feuerschale", "tiles": [],
-		"ring_hi": "wurzelrand_hoch", "ring_lo": "wurzelrand_niedrig", "ring_s": [.85, .65, .96], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "stehender_stein", "stone": "stehender_stein", "stone_s": 1.1, "portal": "wurzelbogen", "seal": "",
+		"ring_hi": "wurzelrand_hoch", "ring_lo": "wurzelrand_niedrig", "ring_s": [.85, .65, .96], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "stehender_stein", "stone": "stehender_stein", "stone_s": 1.1, "seal": "",
 		"path_ch": 2, "patches": [[0, 24, 180, 420, .9], [1, 20, 140, 360, .8]],
 		# level zones on two heights and a ravine with a glowing brook across the map, trunks lie over it as bridges (units)
 		"relief": {"kind": "zones", "step": 120.0, "bank": 72.0, "ramp": 230.0, "ravine_depth": 262.0, "ravine_half": 176.0}, "bridge": "stammbruecke",
@@ -47,7 +47,7 @@ const STYLE := {
 		"decals": [["decal_laub", 3, .6, 1], ["decal_moos", 3, .6, 1], ["decal_riss", 3, .6, 1], ["decal_wurzeln", 2, .6, 1], ["truemmer", 3, .5, .9], ["laubhaufen_a", 1, .7, 1], ["laubhaufen_b", 2, .7, 1]], "decal_n": 60,
 		"pathdecals": [["decal_riss", 1, .6, .9], ["laubhaufen_a", 1, .6, .9]],
 		"lamp": "steinlaterne", "lamp_s": [1, 1, 1], "lamp_gap": 620, "fire": "feuerschale_gross", "tiles": [],
-		"ring_hi": "hofmauer", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "saeule_ganz", "stone": "saeule_bruch", "stone_s": 1, "portal": "hoftor", "seal": "bodensiegel",
+		"ring_hi": "hofmauer", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "verschluss_a", "closure_s": "verschluss_sued", "door_post": "saeule_ganz", "stone": "saeule_bruch", "stone_s": 1, "seal": "bodensiegel",
 		"path_ch": 0, "patches": [[1, 20, 160, 380, .9], [2, 16, 120, 300, .8]],
 		"roles": {"tempeltor": "ueberhang", "wandelgang": "ueberhang", "mauerpfeiler": "ueberhang", "glockenhaus": "ueberhang", "vogelbrunnen": "", "zisternengitter": "", "grasbueschel_a": "", "grasbueschel_b": ""}},
 	# a ring of islands round a lagoon, stone causeways between them, the drowned city under clear water (MapIsles)
@@ -60,7 +60,7 @@ const STYLE := {
 		"decals": [["decal_algen", 2, .8, 1.2], ["decal_moos", 3, .8, 1.2], ["decal_muscheln", 2, .8, 1.1], ["decal_riss", 1, .8, 1.1], ["geroell", 2, .8, 1.1], ["kiesel", 2, .8, 1.1], ["muscheln", 2, .8, 1.1]], "decal_n": 40,
 		"pathdecals": [],
 		"lamp": "muschellaterne", "lamp_s": [1, 1, 1], "lamp_gap": 760, "fire": "feuerschale", "tiles": [],
-		"ring_hi": "mauer_4", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "tor_fluegel", "closure_s": "tor_fluegel", "door_post": "saeule", "stone": "saeule_bruch_hoch", "stone_s": 1, "portal": "bogen", "seal": "bodenornament",
+		"ring_hi": "mauer_4", "ring_lo": "bruestung", "ring_s": [1, 1, 1], "closure": "tor_fluegel", "closure_s": "tor_fluegel", "door_post": "saeule", "stone": "saeule_bruch_hoch", "stone_s": 1, "seal": "bodenornament",
 		"path_ch": 0, "patches": [[1, 17, 260, 560, 1.7], [2, 12, 140, 320, 1.1]],
 		"roles": {"korallenbaum_a": "ueberhang", "korallenbaum_b": "ueberhang", "rundtempel": "ueberhang", "lampenturm": "ueberhang", "grosstempel": "", "steinhand": "", "steg": "", "seerosen": "", "uferplatten": ""}},
 	# courts on a ridge over a sea of clouds, three rows one above the other, roofed bridges between them (MapRidge)
@@ -73,7 +73,7 @@ const STYLE := {
 		"decals": [["decal_laub", 2, .7, 1], ["decal_moos", 3, .7, 1], ["decal_risse", 3, .7, 1], ["decal_russ", 1, .7, 1], ["decal_splitt", 2, .7, 1], ["decal_stroh", 1.5, .7, 1]], "decal_n": 45,
 		"pathdecals": [["decal_splitt", 1, .6, .9]],
 		"lamp": "laternenpfahl", "lamp_s": [1, 1, 1], "lamp_gap": 800, "fire": "feuerschale_hof", "tiles": [],
-		"ring_hi": "mauer_4m", "ring_lo": "wehrmauer", "ring_s": [1, 1, 1], "closure": "fallgitter", "closure_s": "fallgitter_sued", "door_post": "pfeiler", "stone": "pfeiler", "stone_s": .7, "portal": "d5_tuerbogen", "seal": "",
+		"ring_hi": "mauer_4m", "ring_lo": "wehrmauer", "ring_s": [1, 1, 1], "closure": "fallgitter", "closure_s": "fallgitter_sued", "door_post": "pfeiler", "stone": "pfeiler", "stone_s": .7, "seal": "",
 		"path_ch": 0, "patches": [[1, 16, 160, 380, .8], [2, 10, 140, 320, .7]]},
 	# the golden city in the crack of the desert: no walls between the zones but clefts with bridges (_chasm), courts open
 	# to the depth, the tip of the pyramid over the middle; houses face the camera and thin out round her
@@ -88,7 +88,7 @@ const STYLE := {
 		"pathdecals": [["bodenriss", 1, .7, 1.1], ["sandwehe", 1, .7, 1.2]],
 		"lamp": "stadtlaterne", "lamp_s": [1, 1, 1], "lamp_gap": 800, "fire": "feuerbecken", "tiles": [],
 		"ring_hi": "mauer_4m", "ring_lo": "bruestung_4m", "ring_s": [1, 1, 1], "closure": "torplatte", "closure_s": "torschwelle", "door_post": "pfeiler", "stone": "saeule_bruch", "stone_s": .8,
-		"portal": "sonnentor", "portal_s": .62, "seal": "bodensonne",
+		"seal": "bodensonne",
 		"front": ["haus_klein", "haus_breit", "haus_hoch", "haus_kuppel", "marktstand"],
 		"roles": {"pyramidenspitze": "ueberhang", "haus_klein": "ueberhang", "haus_breit": "ueberhang", "haus_hoch": "ueberhang", "haus_kuppel": "ueberhang", "obelisk": "ueberhang", "saeule": "ueberhang", "schakalstatue": "ueberhang", "palme_1": "ueberhang", "palme_2": "ueberhang",
 			"sonnentor": "ueberhang", "mauer_4m": "ueberhang", "pfeiler": "ueberhang", "statuenkopf": "ueberhang", "schwebesteine": "ueberhang"},
@@ -104,7 +104,7 @@ const STYLE := {
 		"decals": [["einschlag", 1, .8, 1.2]], "decal_n": 3, "pathdecals": [],
 		"lamp": "blitzlaterne", "lamp_s": [1, 1, 1], "lamp_gap": 820, "fire": "glutschale", "tiles": [],
 		"ring_hi": "kranz_hoch", "ring_lo": "kranz_flach", "ring_s": [1, 1, .8], "ring_turn": 180.0, "closure": "glaswand", "closure_s": "glasschwelle", "door_post": "torstachel", "stone": "kristalle_1", "stone_s": 1.1,
-		"portal": "blitztor", "portal_hw": 126.0, "seal": "",
+		"seal": "",
 		"front": ["turm_geschmolzen", "ruine_bogen", "ruine_mauer_1", "ruine_mauer_2"],
 		"roles": {"welle_1": "ueberhang", "welle_2": "ueberhang", "welle_3": "ueberhang", "stachelreihe_hoch": "ueberhang", "stachel_1": "ueberhang", "stachel_2": "ueberhang", "wellentor": "ueberhang", "wellentor_seite": "ueberhang", "kranz_hoch": "ueberhang",
 			"turm_geschmolzen": "ueberhang", "ruine_bogen": "ueberhang", "saeule_dunkel": "ueberhang", "blitzfaenger": "ueberhang", "blitztor": "ueberhang", "torstachel": "ueberhang", "grosser_blitzbaum_stamm": "ueberhang"},
@@ -135,7 +135,6 @@ var paths: Array = []             # [x0, y0, x1, y1, width, in the boss zone]
 var clear: Array = []             # clearings: [x, y, r]
 var sites: Array = []             # the spots of the places of the run: [x, y]
 var events: Array = []            # {kind arena|wave, x, y, r, door, dx, dy, half}
-var portal: Array = []            # [x, y] of the way down, empty if none fits
 var circles: Array = []           # [x, y, r, height]: islands that block feet
 var boxes: Array = []             # [x0, y0, x1, y1, height, low]
 var solids: Array = []            # [x, y, r]: what clutter keeps off
@@ -1082,8 +1081,6 @@ func _work_ok(x: float, y: float, hx: float, hy: float, gap: float) -> bool:
 	for e in sites:
 		if _box_dist(x, y, hx, hy, e[0], e[1]) < 190.0:
 			return false
-	if not portal.is_empty() and _box_dist(x, y, hx, hy, portal[0], portal[1]) < 200.0:
-		return false
 	return _box_dist(x, y, hx, hy, hubs[4][0], hubs[4][1]) > 300.0 if hubs[4] != null else true
 
 ## Room for something that blocks feet: like a work, but a way clears it and the horde passes between it and an edge.
@@ -1338,9 +1335,8 @@ func _piece(e: Array, x: float, y: float, solid: bool) -> bool:
 			solids.append([x, y, maxf(r, 20.0) + 26.0])
 	return true
 
-## Events, the way down and the places of a run on clearings off the paths. The boss zone keeps none; the start zone
-## only places of the run. Two arenas and two wave circles in four other zones (as many as fit), the way down in the
-## zone farthest from the start.
+## Events and the places of a run on clearings off the paths. The boss zone keeps none; the start zone
+## only places of the run. Two arenas and two wave circles in four other zones (as many as fit).
 func _places(bz: int, sz: int) -> void:
 	var pool: Array = []
 	for z in 9:
@@ -1351,36 +1347,6 @@ func _places(bz: int, sz: int) -> void:
 		var tk: int = pool[k]
 		pool[k] = pool[j]
 		pool[j] = tk
-	# the way down: the zone with most links between it and the start (breadth first over the maze)
-	var dist: Array[int] = []
-	dist.resize(9)
-	dist.fill(-1)
-	var q: Array[int] = [sz]
-	dist[sz] = 0
-	var i := 0
-	while i < q.size():
-		var z := q[i]
-		i += 1
-		var c := z % 3
-		var nb: Array[int] = []
-		if c > 0:
-			nb.append(z - 1)
-		if c < 2:
-			nb.append(z + 1)
-		if z >= 3:
-			nb.append(z - 3)
-		if z < 6:
-			nb.append(z + 3)
-		for n in nb:
-			if dist[n] < 0 and _linked(z, n):
-				dist[n] = dist[z] + 1
-				q.append(n)
-	var pz := -1
-	var pd := -1
-	for z in pool:
-		if dist[z] > pd:
-			pd = dist[z]
-			pz = z
 	if st["wall"] == "chasm":
 		_landmark()
 	elif st["wall"] == "waves":
@@ -1393,12 +1359,6 @@ func _places(bz: int, sz: int) -> void:
 		MapIsles.landmarks(self, pool)
 	elif st.has("ridge"):
 		MapRidge.landmarks(self, pool)
-	if pz >= 0:
-		var s := _site(pz, 140.0, 460.0, 220.0)
-		if not s.is_empty():
-			portal = [s[0], s[1]]
-			clear.append([s[0], s[1], 230.0])
-			_portal_build(s[0], s[1])
 	# two arenas first (they need the most room), then two wave circles; one event a zone. An arena that finds no room
 	# in a zone tries a smaller ring there (ARENA_R down to 350).
 	var plan := ["arena", "arena", "wave", "wave"]
@@ -1528,14 +1488,6 @@ func _wave_build(x: float, y: float) -> void:
 		_circle(px, py, 24.0, 90.0)
 	clear.append([x, y, R + 60.0])
 	events.append({"kind": "wave", "x": x, "y": y, "r": R})
-
-## The way down to the next stage: an arch of the kit facing south; it wakes when the tasks of the stage are done.
-func _portal_build(x: float, y: float) -> void:
-	var ps := float(st.get("portal_s", 1.0))
-	var hw := float(st.get("portal_hw", maxf(90.0, float(_size(st["portal"])[0]) * ps * 0.5 - 26.0)))
-	_add(st["portal"], x, y, 0.0, ps)
-	_circle(x - hw, y, 26.0, 150.0)
-	_circle(x + hw, y, 26.0, 150.0)
 
 ## Lamps along the paths, at alternating sides; flat pieces along them.
 func _lamps() -> void:
@@ -1833,7 +1785,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		if e[1] + e[3] > block[0] and e[1] - e[3] < block[2] and e[2] + e[3] > block[1] and e[2] - e[3] < block[3]:
 			continue
 		patches.append(e)
-	d["gen"] = {"key": key, "seed": seed_value, "stage": stage, "paths": paths, "events": events, "portal": portal, "sites": sites,
+	d["gen"] = {"key": key, "seed": seed_value, "stage": stage, "paths": paths, "events": events, "sites": sites,
 		"patches": patches, "path_ch": int(st["path_ch"]), "block": block, "src": src, "dx": dx, "dy": dy, "doors": doors,
 		"bc": bc, "sc": sc, "closure": st["closure"], "closure_s": st["closure_s"], "fire": st["fire"]}
 	if st["wall"] == "waves":

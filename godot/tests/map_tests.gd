@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests of the map over the game and of the minimap (user 26.12.2026): her marks (five colours, the oldest gives way,
 ## removed by a click on the pin), the run statistics, the main goal, the mist over what she has not seen, the openings
-## from square to square and the way to the exit, the signs that change when a place is done, a point under both maps.
+## from square to square and the way to the portal, the signs that change when a place is done, a point under both maps.
 ## Called from run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
@@ -50,12 +50,11 @@ func test_totals() -> void:
 
 func test_goal() -> void:
 	var s: Sim = T.quiet(1)
-	T.check("map goal: none while the level is open and no boss lives", MapLand.goal(s).is_empty())
-	s.course.phase = "closing"
+	T.check("map goal: none while the map is free and no boss lives", MapLand.goal(s).is_empty())
+	s.course.phase = "won"
+	s.course.portal = Vector2(700, 800)
 	var g := MapLand.goal(s)
-	var c := s.map.hall.get_center()
-	T.check("map goal: the boss place once the level closes, with its name", not g.is_empty() and T.near(g["x"], c.x) and T.near(g["y"], c.y) and g["label"] == s.course.text("place"),
-		str(g))
+	T.check("map goal: the portal after a boss, with its name", not g.is_empty() and T.near(g["x"], 700.0) and T.near(g["y"], 800.0) and g["label"] == "Portal", str(g))
 
 func _land(s: Sim) -> MapLand:
 	var L := MapLand.new()
@@ -117,6 +116,17 @@ func _gen(seed_value: int, level: int) -> Sim:
 	s.step({})
 	return s
 
+## The portal stands open in the square farthest from her, as after a boss.
+func _portal(s: Sim) -> void:
+	var c := Vector2.ZERO
+	for z in 9:
+		@warning_ignore("integer_division")
+		var m := Vector2((z % 3) * MapGen.Z + MapGen.Z * 0.5, (z / 3) * MapGen.Z + MapGen.Z * 0.5)
+		if m.distance_to(Vector2(s.hero.x, s.hero.y)) > c.distance_to(Vector2(s.hero.x, s.hero.y)):
+			c = m
+	s.course.phase = "won"
+	s.course.portal = c
+
 func test_gates() -> void:
 	var known := true
 	var led := true
@@ -135,7 +145,11 @@ func test_gates() -> void:
 			if G.size() != open or open == 0:
 				known = false
 				why = "level %d seed %d: %d of %d" % [level, sd, G.size(), open]
-			# from square to square along the marked opening: the exit is reached
+			if G.any(func(g): return g["way"]):
+				known = false
+				why = "level %d seed %d: a way without a portal" % [level, sd]
+			# from square to square along the marked opening: the portal is reached
+			_portal(s)
 			var to := MapLand.aim(s)
 			var steps := 0
 			while MapLand.square(s.hero.x, s.hero.y) != MapLand.square(to.x, to.y) and steps < 9:
@@ -149,19 +163,16 @@ func test_gates() -> void:
 			if MapLand.square(s.hero.x, s.hero.y) != MapLand.square(to.x, to.y):
 				led = false
 				why = "level %d seed %d: not reached in %d" % [level, sd, steps]
-	T.check("map openings: in the first square every opening is shown", known, why)
-	T.check("map openings: the marked one leads from square to square to the exit, in every world", led, why)
+	T.check("map openings: in the first square every opening is shown, none as the way while no portal is open", known, why)
+	T.check("map openings: the marked one leads from square to square to the portal, in every world", led, why)
 	var s := _gen(1, 0)
 	s.places.explored.fill(1)
-	T.check("map openings: once all is known only the way to the exit stays", MapLand.gates_of(s).size() == MapLand.gates_of(s).filter(func(g): return g["way"]).size())
+	T.check("map openings: once all is known none is marked without a portal", MapLand.gates_of(s).is_empty())
+	_portal(s)
+	T.check("map openings: with one only the way to it stays", MapLand.gates_of(s).size() == MapLand.gates_of(s).filter(func(g): return g["way"]).size())
 	var one := MapLand.gates_of(s).filter(func(g): return g["way"])
-	T.check("map openings: then every square but that of the exit marks its one, hers among them",
+	T.check("map openings: then every square but that of the portal marks its one, hers among them",
 		one.size() == 8 and one.filter(func(g): return g["here"]).size() == 1, str(one.size()))
-	var hidden := not MapLand.way_known(s)
-	s.hero.x = s.mev.portal["x"]
-	s.hero.y = s.mev.portal["y"] + 60.0
-	s.step({})
-	T.check("map openings: the arch itself stands on the map only once she has found it", hidden and MapLand.way_known(s))
 	T.check("map openings: none on a floor plan without squares", MapLand.gates_of(T.quiet(1)).is_empty())
 
 func test_signs() -> void:
@@ -180,8 +191,8 @@ func test_signs() -> void:
 			ok = false
 			why = kind
 	T.check("map signs: every kind has a picture that waits and another one when it is done", ok, why)
-	T.check("map signs: from minute 24 an arena that still waits is locked, a done one is not",
-		MapLand.sign_of({"kind": "arena", "state": "idle"}, MapEvents.UNTIL) == "arena_shut" and MapLand.sign_of({"kind": "arena", "state": "done"}, MapEvents.UNTIL) == "arena_done")
+	T.check("map signs: an arena that still waits when the stage closes is locked, a done one is not",
+		MapLand.sign_of({"kind": "arena", "state": "idle"}, true) == "arena_shut" and MapLand.sign_of({"kind": "arena", "state": "done"}, true) == "arena_done")
 	var s: Sim = T.quiet(1)
 	s.places.list = [{"kind": "ruin", "x": 0.0, "y": 0.0, "found": true, "done": true}, {"kind": "ruin", "x": 0.0, "y": 0.0, "found": true, "done": false},
 		{"kind": "ruin", "x": 0.0, "y": 0.0, "found": false, "done": false}]

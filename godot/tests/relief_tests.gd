@@ -161,7 +161,7 @@ func test_isles() -> void:
 			for t in [0.0, 0.25, 0.5, 0.75, 1.0]:
 				ways = ways and not m.blocked(lerpf(e[0], e[2], t), lerpf(e[1], e[3], t), 20.0)
 		T.check("relief isles %d: no bay cuts a way" % sd, ways and (G["paths"] as Array).size() > 20)
-		T.check("relief isles %d: the way down and the places of the run find room" % sd, (G["portal"] as Array).size() == 2 and (G["sites"] as Array).size() >= 10 and (G["events"] as Array).size() >= 3, "%d sites, %d events" % [(G["sites"] as Array).size(), (G["events"] as Array).size()])
+		T.check("relief isles %d: the places of the run find room" % sd, (G["sites"] as Array).size() >= 10 and (G["events"] as Array).size() >= 3, "%d sites, %d events" % [(G["sites"] as Array).size(), (G["events"] as Array).size()])
 
 func test_ridge() -> void:
 	for sd in [1, 2, 3, 4]:
@@ -203,7 +203,7 @@ func test_ridge() -> void:
 			for t in [0.0, 0.25, 0.5, 0.75, 1.0]:
 				ways = ways and not m.blocked(lerpf(e[0], e[2], t), lerpf(e[1], e[3], t), 20.0)
 		T.check("relief ridge %d: no broken rock cuts a way" % sd, ways)
-		T.check("relief ridge %d: the way down and the places of the run find room" % sd, (G["portal"] as Array).size() == 2 and (G["sites"] as Array).size() >= 10 and (G["events"] as Array).size() >= 3)
+		T.check("relief ridge %d: the places of the run find room" % sd, (G["sites"] as Array).size() >= 10 and (G["events"] as Array).size() >= 3)
 
 func _on_deck(doors: Array, x: float, y: float) -> bool:
 	for d in doors:

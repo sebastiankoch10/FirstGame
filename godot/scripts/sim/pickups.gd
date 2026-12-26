@@ -78,6 +78,18 @@ func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Di
 	sim.emit({"t": "pickup_drop", "kind": kind, "x": p["x"], "y": p["y"], "rune": p.get("rune", "")})
 	return true
 
+## What a main boss always leaves beside its chest (user 26.12.2026): a magnet for all the experience that still lies on
+## the map, and three potions. They count for no gap and no total.
+func gifts(sim, at: Vector2) -> void:
+	var spots: Array = [["magnet", Vector2(-95, 30)], ["heal", Vector2(80, 46)], ["heal", Vector2(118, 8)], ["heal", Vector2(96, -34)]]
+	for g in spots:
+		var p: Vector2 = at + g[1]
+		for k in 12:
+			if Form.open(sim, p.x, p.y, 14.0):
+				break
+			p = at + Vector2(U.ldx(70.0 + k * 6.0, k * 67.0), U.ldy(70.0 + k * 6.0, k * 67.0))
+		place(sim, g[0], p.x, p.y, true, {}, false)
+
 func step(sim) -> void:
 	var hero: Hero = sim.hero
 	var i := list.size() - 1

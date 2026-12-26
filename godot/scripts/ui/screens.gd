@@ -101,7 +101,7 @@ func switch_map() -> void:
 ## Opens the pause (Esc) at tab t, -1 the one of the last pause (pause_tab_get); not over another window or after the
 ## run.
 func open_pause(t: int = -1) -> bool:
-	if sim.over or sim.life_lost or sim.story.telling() or not sim.progress.choice.is_empty():
+	if sim.over or sim.life_lost or sim.story.telling() or not sim.progress.choice.is_empty() or sim.course.passing():
 		return false
 	paused = true
 	show_tab(pause.tab if t < 0 else t)
@@ -577,7 +577,7 @@ func _life() -> void:
 		Ui.text(self, Ui.book(), W * 0.5, r.end.y + 58, sim.story.life_text, 32, Color(Chronicle.INK, clampf((age - 0.6) / 1.2, 0.0, 1.0)), 1, 0.8)
 
 func _end() -> void:
-	var t := int(sim.time)
+	var t := int(sim.clock())
 	@warning_ignore("integer_division")
 	var rows: Array = [["Zeit", "%02d:%02d" % [t / 60, t % 60]], ["Stufe", str(sim.progress.level)], ["Zauber", _build_line(sim.abilities.active)], ["Schutz", _build_line(sim.abilities.passive)],
 		["Besiegte Gegner", str(sim.kills)], ["Besiegte Eliten", str(sim.elite_kills)], ["Schaden", str(int(sim.damage_dealt))],

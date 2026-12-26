@@ -129,7 +129,7 @@ def run_godot(args, timeout=3600):
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     rows, bad = [], []
     for line in ((p.stdout or "") + "\n" + (p.stderr or "")).splitlines():
-        if line.startswith(("BENCH ", "RUN ", "BOSS ", "HEAL ")):
+        if line.startswith(("BENCH ", "RUN ", "BOSS ", "HEAL ", "HALL ")):
             rows.append(json.loads(line.split(" ", 1)[1]))
         elif "ERROR" in line or "SCRIPT ERROR" in line:
             bad.append(line[:240])
@@ -407,6 +407,12 @@ def runs(a):
             for line in sorted(set(b))[:5]:
                 print("  " + line)
     OUT.mkdir(parents=True, exist_ok=True)
+    halls = [r for r in out if "kills" not in r]         # the fights in the boss places (HALL)
+    out = [r for r in out if "kills" in r]
+    (OUT / ("halls_" + a.name + ".json")).write_text(json.dumps(halls), encoding="utf-8")
+    for h in sorted(halls, key=lambda h: (h["level_i"], h["seed"], h["minute"])):
+        print("Bosshalle: Level %d Lauf %d Minute %d %s: %.0f s, %d Tode, Schaden an ihr %.0f, Stufe %d" % (
+            h["level_i"] + 1, h["seed"], h["minute"], h["boss"], h["seconds"], h["deaths"], h["taken"], h["hero_level"]))
     (OUT / ("runs_" + a.name + ".json")).write_text(json.dumps(out), encoding="utf-8")
     print("runs %s: %d lines of %d runs -> %s" % (a.name, len(out), len(specs), OUT / ("runs_" + a.name + ".json")))
     return runs_report(argparse.Namespace(names=[a.name]))

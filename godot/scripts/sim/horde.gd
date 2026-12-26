@@ -306,7 +306,7 @@ func is_elite(i: int) -> bool:
 
 ## An enemy of the usual mix (population_spawn_enemy_base). role "scout" forces a scout (pack of a horde event).
 func spawn_base(sim, px: float, py: float, role: String = "") -> int:
-	var elapsed: float = sim.time
+	var elapsed: float = sim.clock()
 	var roll: int = sim.rng.randi_range(0, 99)
 	var runner := role == "scout" or (role == "" and elapsed >= 20.0 and roll < minf(30.0, 12.0 + elapsed / 15.0))
 	var tank := role == "" and elapsed >= 90.0 and roll >= 88
@@ -382,7 +382,7 @@ func make_elite(sim, i: int, n: int, traits: Array = [], announce: bool = true) 
 		speed[i] = BASE[kind[i]][2]        # an elite keeps the full pace of its role
 	dmg[i] *= ELITE_DAMAGE
 	scale[i] *= ELITE_SCALE
-	max_hp[i] = elite_life(sim.time, Sim.eased_life(sim.level_hp, Sim.ELITE_KNEE)) / (1.0 + SHIELD_SHARE if traits.has("shield") else 1.0)
+	max_hp[i] = elite_life(sim.clock(), Sim.eased_life(sim.level_hp, Sim.ELITE_KNEE)) / (1.0 + SHIELD_SHARE if traits.has("shield") else 1.0)
 	hp[i] = max_hp[i]
 	hp_trail[i] = hp[i]
 	if traits.has("fast"):

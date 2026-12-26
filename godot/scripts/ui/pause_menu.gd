@@ -495,7 +495,7 @@ func _hero_card(r: Rect2) -> void:
 	draw_line(Vector2(cx - 80, y + 60), Vector2(cx + 80, y + 60), Color(Ui.MUTED, 0.5), 1.0)
 	Ui.diamond(self, cx, y + 60, 4.0, Ui.GOLD)
 	Ui.text(self, Ui.sans_b(), cx, y + 86, "%d / %d Leben" % [int(ceilf(hero.hp)), int(hero.max_hp)], 20, Ui.TEXT, 1, 0.5)
-	Ui.text(self, Ui.sans(), cx, y + 114, "Zeit  " + clock(sim.time), 18, Ui.MUTED, 1, 0.5)
+	Ui.text(self, Ui.sans(), cx, y + 114, "Zeit  " + clock(sim.clock()), 18, Ui.MUTED, 1, 0.5)
 	if r.size.x < 360.0:
 		return
 	var rows: Array = [["Kraft", "%.1f" % hero.power], ["Kritisch", "%d %%" % roundi(hero.crit * 100.0)],

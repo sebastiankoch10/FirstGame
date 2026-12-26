@@ -407,5 +407,20 @@
   "chor_whisper_1.wav",
   "chor_whisper_2.wav",
   "chor_whisper_3.wav"
+ ],
+ "jump_break": [
+  "jump_break_1.wav"
+ ],
+ "jump_mend": [
+  "jump_mend_1.wav"
+ ],
+ "portal_open": [
+  "portal_open_1.wav"
+ ],
+ "portal_take": [
+  "portal_take_1.wav"
+ ],
+ "gate_slam": [
+  "gate_slam_1.wav"
  ]
 }

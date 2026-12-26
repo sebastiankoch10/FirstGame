@@ -63,6 +63,18 @@ func on_spell(k: int, tgx: float, tgy: float) -> void:
 	to_y = tgy + U.ldy(12.0, a)
 	face = U.pdir(x, y, tgx, tgy)
 
+## It stands here at once (the passages of the course: it flies out of the portal beside her).
+func put(px: float, py: float, height: float, dir: float) -> void:
+	placed = true
+	role = ""
+	x = px
+	y = py
+	z = height
+	face = dir
+	state = "run" if height > 0.0 else "idle"
+	_spot_hx = px
+	_spot_hy = py
+
 func step(sim, _arcane) -> void:
 	var hero: Hero = sim.hero
 	var dt := U.DT

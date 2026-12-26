@@ -164,10 +164,10 @@ static func build(parent: Node3D, data: Dictionary) -> Dictionary:
 		if not gates.has(id):
 			gates[id] = {"wings": [], "closures": []}
 		if p.has("shut"):
-			gates[id]["wings"].append([node, _placed(p["shut"].merged({"scale": p["scale"]}), c)])
+			gates[id]["wings"].append([node, _placed(p["shut"].merged({"scale": p["scale"]}), c), node.transform])
 		else:
 			node.visible = false
-			gates[id]["closures"].append(node)
+			gates[id]["closures"].append([node, node.position])
 	var lights: Array = []
 	for l in data["lights"]:
 		var o := light(l, world)
@@ -461,7 +461,9 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 		var r: Array = data["rect"]
 		plane.size = Vector2(r[2] - r[0], r[3] - r[1]) + Vector2.ONE * GEN_EDGE * 2.0   # the camera follows her to the rim: the floor goes on past it
 		mid = Vector3((r[0] + r[2]) * 0.5, 0.0, -(r[1] + r[3]) * 0.5)
-		mat.set_shader_parameter("gen_map", gen_ground(G))
+		var made := ahead if not ahead.is_empty() and is_same(ahead["gen"], G) else draw(G)
+		ahead = {}
+		mat.set_shader_parameter("gen_map", ImageTexture.create_from_image(made["ground"]))
 		mat.set_shader_parameter("gen_on", 1.0)
 		mat.set_shader_parameter("gen_rect", Vector4(r[0], r[1], r[2], r[3]))
 		var X: Array = G["src"]
@@ -471,8 +473,8 @@ static func ground(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 		var e := MapGen.to_m(float(X[2]) + dx, float(X[1]) + dy)
 		mat.set_shader_parameter("block_rect", Vector4(w[0], w[1], e[0], e[1]))
 		mat.set_shader_parameter("shift", Vector2(dx / U.UNITS_PER_M, -dy / U.UNITS_PER_M))
-		if not (G.get("voids", []) as Array).is_empty() or not (G.get("panes", []) as Array).is_empty() or not (G.get("pits", []) as Array).is_empty():   # the depth of the golden city lies open, the glass has holes
-			mat.set_shader_parameter("void_map", gen_void(G))
+		if made["void"] != null:       # the depth of the golden city lies open, the glass has holes
+			mat.set_shader_parameter("void_map", ImageTexture.create_from_image(made["void"]))
 			mat.set_shader_parameter("void_on", 1.0)
 			mat.set_shader_parameter("void_rect", Vector4(r[0] - GEN_EDGE, r[1] - GEN_EDGE, r[2] + GEN_EDGE, r[3] + GEN_EDGE))
 	elif g.get("void", false):                                     # and on its floor plan
@@ -525,10 +527,17 @@ const GEN_RES := 512              # texels over a generated map (13.5 units each
 const GEN_EDGE := 20.0            # metres the ground and the water of a generated map reach past its edge
 const VOID_RES := 2048            # texels of the map of the depth over the whole ground (4.3 units each)
 
+static var ahead := {}             # the pictures of the ground of the next map, made beforehand (main.gd, _draw_ahead)
+
+## The pictures of the ground of a generated map from its plan alone: also beside the game, on another thread.
+static func draw(G: Dictionary) -> Dictionary:
+	var deep := not ((G.get("voids", []) as Array).is_empty() and (G.get("panes", []) as Array).is_empty() and (G.get("pits", []) as Array).is_empty())
+	return {"gen": G, "ground": gen_ground(G), "void": gen_void(G) if deep else null}
+
 ## Where a generated map has no ground (the clefts, openings and the crack round the golden city and what lies under the
 ## windows of its floor, MapGen voids and panes): white
 ## over the boxes of the plan, over the whole plane of the ground.
-static func gen_void(G: Dictionary) -> ImageTexture:
+static func gen_void(G: Dictionary) -> Image:
 	var edge := GEN_EDGE * U.UNITS_PER_M
 	var k := float(VOID_RES) / (float(MapGen.SIZE) + 2.0 * edge)
 	var im := Image.create(VOID_RES, VOID_RES, false, Image.FORMAT_L8)
@@ -548,12 +557,12 @@ static func gen_void(G: Dictionary) -> ImageTexture:
 			if half > 0.0:
 				var x0 := int(round(c.x - sqrt(half)))
 				im.fill_rect(Rect2i(x0, ty, int(round(c.x + sqrt(half))) - x0, 1), Color.WHITE)
-	return ImageTexture.create_from_image(im)
+	return im
 
 ## The cover of a generated map (w3g_ground): the patches of the plan by channel (the strongest wins, soft to their
 ## edge), bare ground under the clearings of the events, then the paths in their channel, soft to the sides. The boss
 ## block is left to the maps of the floor plan (ground.gdshader).
-static func gen_ground(G: Dictionary) -> ImageTexture:
+static func gen_ground(G: Dictionary) -> Image:
 	var n := GEN_RES
 	var k := float(n) / float(MapGen.SIZE)
 	var ch: Array = []                         # packed arrays are values: each is taken out, changed and put back
@@ -630,7 +639,7 @@ static func gen_ground(G: Dictionary) -> ImageTexture:
 		bytes[i * 3] = int(clampf(c0[i], 0.0, 1.0) * 255.0)
 		bytes[i * 3 + 1] = int(clampf(c1[i], 0.0, 1.0) * 255.0)
 		bytes[i * 3 + 2] = int(clampf(c2[i], 0.0, 1.0) * 255.0)
-	return ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RGB8, bytes))
+	return Image.create_from_data(n, n, false, Image.FORMAT_RGB8, bytes)
 
 ## The water of a world: over everything outside the hall (the Versunkener Tempel), over the box of its water map with
 ## that map as its mask (the brook of the forest, the basin of the temple), none (the castle); a world with a descent

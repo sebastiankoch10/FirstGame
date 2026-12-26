@@ -19,7 +19,8 @@ const MUSIC_BUS := "Musik"
 const EFFECTS_BUS := "Effekte"
 # GM defaults, except the display: the Godot version starts in full screen (window/size/mode of project.godot)
 const DEFAULTS := {"display": 2, "master": 1.0, "music": 0.65, "effects": 0.8, "background": false, "quality": 2,
-	"flashes": false, "shake": 2, "numbers": 1, "pointer": 1}
+	"flashes": false, "shake": 2, "numbers": 1, "pointer": 1,
+	"passage": false}   # passage: she has seen the way into a boss place once (Course.may_skip)
 
 static var v := DEFAULTS.duplicate()
 static var stamp := 0             # grows with every change: views that cache a setting compare it (world_view)
@@ -48,6 +49,7 @@ static func load_file() -> void:
 				v[k] = clampf(float(d[k]), 0.0, 1.0)
 			_:
 				v[k] = clampi(int(d[k]), 0, 2)
+	v["passage"] = bool(d.get("passage", false))
 
 static func save_file() -> void:
 	DirAccess.make_dir_recursive_absolute(Saves.root)
@@ -115,6 +117,13 @@ static func change(key: String, win: Window = null) -> void:
 		apply_display(win)
 	elif key == "pointer":
 		Pointer.apply(win)
+
+## The first passage is over: from now on a roll hurries it.
+static func passage_seen() -> void:
+	if v["passage"] or pictures:
+		return
+	v["passage"] = true
+	save_file()
 
 static func change_row(i: int, win: Window = null) -> void:
 	if i >= 0 and i < KEYS.size():

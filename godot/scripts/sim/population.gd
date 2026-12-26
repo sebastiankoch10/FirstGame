@@ -80,7 +80,7 @@ static func profile(t: float) -> float:
 	return COUNTS[n - 1]
 
 func step(sim) -> void:
-	if not on or hold:
+	if not on or hold or sim.course.holding():
 		return
 	tick_t += U.DT
 	if tick_t < TICK:
@@ -88,7 +88,7 @@ func step(sim) -> void:
 	tick_t -= TICK
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
-	var t: float = sim.time
+	var t: float = sim.clock()
 	sim.set_multipliers()
 	minimum = U.gm_round(profile(t))
 	var view := U.view_rect(hero.x, hero.y)
@@ -148,11 +148,8 @@ func step(sim) -> void:
 		front_t = sim.rng.randf_range(FRONT_HOLD[0], FRONT_HOLD[1])
 		front = fposmod(front + sim.rng.randf_range(FRONT_TURN[0], FRONT_TURN[1]) * (1.0 if sim.rng.randi_range(0, 1) == 0 else -1.0), 360.0)
 	_formation(sim)
-	var enc: Dictionary = sim.mev.population(sim)    # an arena of a generated map first (population_encounter)
-	if enc.is_empty():
-		enc = sim.course.population(sim)
-	if not enc.is_empty():
-		_waves(sim, view, enc)
+	if sim.mev.arena_up():
+		_send_off(view, H)
 	else:
 		_inflow(sim, view)
 	# horde events
@@ -197,7 +194,7 @@ func _inflow(sim, view: Rect2) -> void:
 
 ## Members of the next troop of the inflow: larger as the run goes on.
 func _troop_size(sim) -> int:
-	return maxi(3, U.gm_round(lerpf(TROOP_SIZE[0], TROOP_SIZE[1], clampf(sim.time / 1500.0, 0.0, 1.0)) * sim.rng.randf_range(0.75, 1.25)))
+	return maxi(3, U.gm_round(lerpf(TROOP_SIZE[0], TROOP_SIZE[1], clampf(sim.clock() / 1500.0, 0.0, 1.0)) * sim.rng.randf_range(0.75, 1.25)))
 
 ## The ground a troop of n covers: the radius of the round heap its members appear in.
 static func troop_radius(n: int) -> float:
@@ -350,77 +347,16 @@ func _formation(sim) -> void:
 		H.lane_x[i] = T[5] * steer
 		H.lane_y[i] = T[6] * steer
 
-## Waves of a closing level (population_wave_step): no steady refill; at most cap enemies live (the share of the
-## level's stock), a new wave only when the field has thinned out to a third of it and the pause since the last is
-## over. Enemies that wait outside the view while the field is over the cap go without drops, so the horde of the open
-## level does not pile up in the boss place; no spawn point lies near the line between her and the boss.
-func _waves(sim, view: Rect2, enc: Dictionary) -> void:
-	var C: Course = sim.course
-	var H: Horde = sim.horde
-	var hero: Hero = sim.hero
-	C.wave_pause = maxf(0.0, C.wave_pause - TICK)
-	var cap := mini(CAP, U.gm_round(minimum * float(enc["share"])))
-	C.wave_cap = cap
+## While the guardian of an arena fights nobody comes, and who waits outside the picture goes without drops, ten a tick.
+func _send_off(view: Rect2, H: Horde) -> void:
 	var v := view.grow(90.0)
-	var live := alive
 	var gone := 0
 	var i := H.count - 1
-	while i >= 0 and live - gone > cap and gone < 10:
+	while i >= 0 and gone < 10:
 		if H.hp[i] > 0.0 and H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION | Horde.F_REST) == 0 and not v.has_point(Vector2(H.x[i], H.y[i])):
 			H.drop(i)
 			gone += 1
 		i -= 1
-	live -= gone
-	if cap <= 0 or C.wave_pause > 0.0 or live > cap * 0.34:
-		return
-	var guard: Dictionary = enc["guard"]
-	var side: int = sim.rng.randi_range(0, 3)
-	var anchor: float = sim.rng.randf_range(0.12, 0.88)
-	var made := 0
-	var id := 0                                  # those that come at one place are a troop
-	var sort: int = sim.foe_packs.due(sim)       # the first of them are a blue or a yellow pack, if one is due
-	var who: Array = []
-	var size: int = sim.foe_packs.size_of(sim, sort) if sort != 0 else 0
-	var kd: int = sim.foe_packs.kind_of(sim) if sort != 0 else 0
-	for n in cap - live:
-		var p := Vector2(-1, -1)
-		for tries in 16:
-			p = spawn_point(sim, view, side, clampf(anchor + sim.rng.randf_range(-0.12, 0.12), 0.03, 0.97))
-			if p.x >= 0.0 and enc["court"] and not C.in_court(p.x, p.y):
-				p = Vector2(-1, -1)
-			if p.x >= 0.0 and not guard.is_empty() and seg_dist(p, Vector2(hero.x, hero.y), Vector2(guard["x"], guard["y"])) < float(enc["clear"]):
-				p = Vector2(-1, -1)
-			if p.x >= 0.0:
-				break
-			side = (side + 1) % 4
-			anchor = sim.rng.randf_range(0.1, 0.9)
-		if p.x >= 0.0:
-			if id == 0:
-				id = _new_troop(p, 1)
-			var k := H.spawn_kind(sim, p.x, p.y, kd) if who.size() < size else H.spawn(sim, p.x, p.y)
-			_join(H, k, id)
-			made += 1
-			if who.size() < size:
-				who.append(k)
-				if who.size() < size:
-					continue                     # a pack comes at one place
-		if sim.rng.randi_range(0, 3) == 0:
-			side = (side + 1 + sim.rng.randi_range(0, 1)) % 4
-			anchor = sim.rng.randf_range(0.1, 0.9)
-			id = 0
-	if who.size() >= 3:
-		sim.foe_packs.make(sim, who, sort)
-	if made > 0:
-		C.wave_pause = float(enc["pause"])
-		C.waves += 1
-
-## Distance of p from the segment a-b (boss_point_segment_distance).
-static func seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
-	var ab := b - a
-	var l2 := ab.length_squared()
-	if l2 < 0.0001:
-		return p.distance_to(a)
-	return p.distance_to(a + ab * clampf((p - a).dot(ab) / l2, 0.0, 1.0))
 
 ## A place on one side of the picture, just outside it (population_spawn_point). side: 0 top, 1 right, 2 bottom, 3 left.
 ## Returns (-1, -1) when the place is outside the level, too near to the hero or blocked.

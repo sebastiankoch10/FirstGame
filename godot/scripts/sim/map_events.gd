@@ -1,36 +1,29 @@
 class_name MapEvents
 extends RefCounted
-## Events and stages of the generated maps (map_events of the GameMaker version, K73, user 17.12.2026: "Ereignisse wie
+## Events of the generated maps (map_events of the GameMaker version, K73, user 17.12.2026: "Ereignisse wie
 ## in Path of Exile ... Hoehlen oder Arenen, wo nur der Boss kommt"; "wenn die Aufgaben erledigt sind, oeffnet sich ein
-## Eingang zu einer neuen, schwereren Karte"). MapGen builds them into the map (gen: events, portal); this runs them.
+## Eingang zu einer neuen, schwereren Karte"). MapGen builds them into the map (gen: events); this runs them.
 ## - Arena: a ring with one door. Standing inside wakes its guardian (the three minibosses in turn, shorter life): the
 ##   door closes, no horde comes (population), the bosses of the schedule wait. Its fall opens the door and leaves
-##   one of three runes and now and then an item. None wakes from minute 24 on, none while another boss lives.
+##   one of three runes and now and then an item. None wakes in the last minute before the jump into the boss place,
+##   none while another boss lives.
 ## - Wave circle: standing inside calls three waves round it, the last with an elite; the last kill leaves one of
 ##   three runes.
-## - The way down: an arch that wakes when the two goals of the stage are done (Places); standing in it leads to the
-##   next stage (Sim.next_stage): a new map, enemies stronger. Not while a boss lives or once the level closes.
+## The way to the next stage is the portal of a fallen main boss (Course, user 26.12.2026).
 ## All numbers are the template's first values (mev_config), not measured.
 
 const ARENA_HP := 0.6
-const UNTIL := 1440.0
+const REST := 60.0                # none begins in the last minute before the jump into the boss place
 const WAVE_COUNTS: Array[int] = [10, 14, 18]
 const WAVE_GAP := 20.0
 const WAVE_RING := 560.0
-const PORTAL_RADIUS := 80.0
-const PORTAL_SECONDS := 1.2
 const FIND := 900.0
 const MINIS: Array[String] = ["sentinel", "warden", "thornkeeper"]
 const FOUND_COL := Color8(238, 207, 133)
-const PORTAL_COL := Color8(210, 180, 255)
 const MSG_COL := Color8(238, 207, 133)
 
 var on := false
 var list: Array = []              # {kind, x, y, r, door, dx, dy, half, state, hid, shut, blocks, wave, live, t, found}
-var portal := {}                  # {x, y, found}; empty without a way down
-var portal_open := false
-var portal_t := 0.0               # seconds she has stood in the open arch
-var pulse := 0.0
 var msg := ""                     # the band of the events under the messages
 var msg_t := 0.0
 var arenas := 0                   # done on this stage (goals "arena", "wave")
@@ -42,10 +35,6 @@ func setup(sim) -> void:
 	var G: Dictionary = sim.map.data.get("gen", {})
 	on = not G.is_empty()
 	list.clear()
-	portal = {}
-	portal_open = false
-	portal_t = 0.0
-	pulse = 0.0
 	msg = ""
 	msg_t = 0.0
 	arenas = 0
@@ -53,9 +42,6 @@ func setup(sim) -> void:
 	for e in G.get("events", []):
 		list.append({"kind": e["kind"], "x": e["x"], "y": e["y"], "r": e["r"], "door": e.get("door", 0.0), "dx": e.get("dx", e["x"]), "dy": e.get("dy", e["y"]),
 			"half": e.get("half", 0.0), "state": "idle", "hid": 0, "shut": false, "blocks": [], "wave": 0, "live": [], "t": 0.0, "found": false})
-	var P: Array = G.get("portal", [])
-	if P.size() == 2:
-		portal = {"x": P[0], "y": P[1], "found": false}
 
 ## A saved run goes on (run_resume_apply, RunSave): the guardians in turn, the tasks done on this stage, the arenas and
 ## circles found or done; one that was under way waits again.
@@ -65,8 +51,6 @@ func resume(D: Dictionary) -> void:
 		return
 	arenas = int(D.get("arenas", 0))
 	waves = int(D.get("waves", 0))
-	if not portal.is_empty():
-		portal["found"] = bool(D.get("portal", false))
 	var L: Array = D.get("list", [])
 	for i in mini(list.size(), L.size()):
 		list[i]["found"] = bool(L[i][0])
@@ -93,16 +77,18 @@ func step(sim) -> void:
 			_arena_step(sim, e, d)
 		else:
 			_wave_step(sim, e, d)
-	_portal_step(sim)
 
 func _boss_up(sim) -> bool:
 	return not sim.bosses.list.is_empty() or sim.course.phase != "open"
+
+static func closed(sim) -> bool:
+	return sim.course.closed(sim, REST)
 
 # ---------------------------------------------------------------- arenas
 
 func _arena_step(sim, e: Dictionary, d: float) -> void:
 	if e["state"] == "idle":
-		if sim.time >= UNTIL:                          # from minute 24 the arenas stay shut
+		if closed(sim):                                # in the last minute of a stage the arenas stay shut
 			if d > e["r"] + 60.0:
 				e["state"] = "sealed"
 				_door_close(sim, e)
@@ -190,7 +176,7 @@ static func _door_area(e: Dictionary) -> Rect2:
 
 func _wave_step(sim, e: Dictionary, d: float) -> void:
 	if e["state"] == "idle":
-		if d > e["r"] - 40.0 or sim.time >= UNTIL:
+		if d > e["r"] - 40.0 or closed(sim):
 			return
 		e["state"] = "run"
 		e["wave"] = 0
@@ -244,57 +230,19 @@ func _wave_spawn(sim, e: Dictionary) -> void:
 	e["wave"] += 1
 	e["t"] = 0.0
 
-# ---------------------------------------------------------------- the way down
+# ---------------------------------------------------------------- the jump into the boss place
 
-## Both goals of the stage done (the tasks)?
-func tasks_done(sim) -> bool:
-	var G: Array = sim.places.goals
-	if G.is_empty():
-		return false
-	for g in G:
-		if not g["done"]:
-			return false
-	return true
-
-func _portal_step(sim) -> void:
-	if portal.is_empty():
-		return
-	var hero: Hero = sim.hero
-	var d := U.pdist(hero.x, hero.y, portal["x"], portal["y"])
-	if not portal["found"] and d < FIND:
-		portal["found"] = true
-	if not portal_open and tasks_done(sim):
-		portal_open = true
-		portal["found"] = true
-		sim.emit({"t": "mev_portal", "x": portal["x"], "y": portal["y"], "col": PORTAL_COL,
-			"text": "Der Weg zur naechsten Etage ist offen: folge dem violetten Pfeil"})
-	if not portal_open:
-		return
-	pulse -= U.DT
-	if pulse <= 0.0:                                   # a steady violet glow in the arch that reads from afar
-		pulse = 0.35
-		sim.emit({"t": "mev_pulse", "x": portal["x"], "y": portal["y"]})
-	if d > PORTAL_RADIUS:
-		portal_t = maxf(0.0, portal_t - U.DT * 2.0)
-		return
-	if _boss_up(sim):
-		if msg_t <= 0.0:
-			_msg("Der Weg nach unten ist versperrt, solange ein Boss lebt.", 3.0)
-		portal_t = 0.0
-		return
-	portal_t += U.DT
-	if portal_t >= PORTAL_SECONDS:
-		sim.next_stage()
-
-## The horde while the guardian of an arena fights (population_encounter): none comes.
-func population(sim) -> Dictionary:
+## The course takes her away (Course): the guardian of an arena goes without a gift and its door opens, a circle of
+## waves is over, and nothing of the kind begins on this stage any more.
+func hush(sim) -> void:
 	for e in list:
 		if e["state"] == "fight":
-			var b: Dictionary = sim.bosses.by_hid(e["hid"])
-			return {"share": 0.0, "guard": {"x": b.get("x", e["x"]), "y": b.get("y", e["y"])}, "court": false, "pause": 6.0, "clear": 220.0}
-	return {}
+			sim.bosses.dismiss(sim, e["hid"])
+			_door_open(sim, e)
+		if e["state"] in ["fight", "run"]:
+			e["state"] = "over"
 
-## A guardian of an arena fights (the bosses of the schedule wait).
+## A guardian of an arena fights (no horde comes, Population; the bosses of the schedule wait).
 func arena_up() -> bool:
 	for e in list:
 		if e["state"] == "fight":

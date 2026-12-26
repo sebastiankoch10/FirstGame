@@ -142,14 +142,13 @@ var _trail_t := 0.0
 var _was_air := false
 var _run0 := 0.0                  # how far she had walked when her run began
 var _was_run := false
-var gates := {}                   # gate id -> {wings: [[node, shut transform]], closures: [nodes]} (StageBuilder)
+var gates := {}                   # gate id -> {wings: [[node, shut transform]], closures: [[node, its place]]} (StageBuilder)
 var mist: Array = []              # the sheets of the mist of the closing level (mist.gdshader)
 var mist_zone := Vector4(0, 0, 1000, 0)   # centre x, z, radius (m), presence: the edge follows the zone softly (w3 zone)
-var seal: OmniLight3D             # the light of the seal of the boss place (dwp_lights)
+var gate_t := {}                  # gate -> [seconds since it began to turn, shut]
 var sites_built := false          # the pieces of the places of the run stand (once they are placed)
 var stage_root: Node3D            # what belongs to the map: built anew on the way down of a generated map
 var doors := {}                   # arena (index of its event) -> the closures in its door (mev_door)
-var portal_light: OmniLight3D     # the arch of the way down glows once it is open
 
 ## The floor as a small picture for the flat lights on it (shaders/floor_fade.gdshaderinc).
 const FLOOR_TEXEL := 12.0          # world units per texel
@@ -290,7 +289,8 @@ func _build_stage() -> void:
 	gates = built["gates"]
 	mist = []
 	mist_zone = Vector4(0, 0, 1000, 0)
-	_course_setup()
+	gate_t = {}
+	_mist_setup()
 	ground = StageBuilder.ground(stage_root, sim.map.data)
 	if storm != null:
 		storm.stage(ground)
@@ -304,7 +304,6 @@ func _build_stage() -> void:
 		ripples.append(Vector4(0, 0, -100, 0))
 	sites_built = false
 	doors = {}
-	portal_light = null
 	change.stage()
 	answer.stage()
 	depth.setup(sim)
@@ -312,7 +311,7 @@ func _build_stage() -> void:
 	drift.setup(sim)
 	clouds.setup(sim)
 
-## The way down of a generated map leads to a new one (stage_next): what stood on the old map goes, the new one stands.
+## The portal leads to a new map (stage_next): what stood on the old map goes, the new one stands.
 func rebuild_stage() -> void:
 	stage_root.queue_free()
 	ghosts.clear()
@@ -497,13 +496,12 @@ func update(dt: float) -> void:
 	gear_view.update(dt, ground_m)
 	if dummy_view != null:
 		dummy_view.update(dt)
-	_course(dt)
+	_mist(dt)
+	_gates(gdt)
 	if not sites_built and sim.places.placed:
 		_sites()
-	if portal_light == null and sim.mev.portal_open:
-		_portal_glow()
 
-# ---------------------------------------------------------------- the course of the level
+# ---------------------------------------------------------------- the mist of the last scene, the gates of the boss place
 
 const MIST_COL := {"night": Color(0.2, 0.14, 0.3), "day": Color(0.44, 0.4, 0.52)}   # w3 mist_col; Nebelgrat: day
 const MIST_SHEETS := [[0.3, 1.0], [0.8, 0.85], [1.4, 0.55], [2.2, 0.3]]   # height (m), share: the upper ones thinner, so figures stay readable
@@ -511,10 +509,9 @@ const REST_FALL := 1.1            # lie_down: seconds until one lies, how long i
 const REST_STAY := 8.0
 const REST_FADE := 3.0
 const MIST_SHARE := 0.5           # with the shares of the sheets and the noise about the strength .62 of the template on the ground
-const SEAL_COL := Color8(170, 215, 170)
 
-## The sheets of the mist over the whole level and the light of the seal, both out until the level closes.
-func _course_setup() -> void:
+## The sheets of the mist over the whole level, out until the end of the story (Finale).
+func _mist_setup() -> void:
 	var noise: Texture2D = load("res://assets/fx/noise.png")
 	var col: Color = MIST_COL["day" if String(sim.map.data.get("light", "night")) in ["day", "ridge"] else "night"]
 	var mid := U.to3(U.size * 0.5, U.size * 0.5)
@@ -537,18 +534,11 @@ func _course_setup() -> void:
 		m.visible = false
 		stage_root.add_child(m)
 		mist.append(m)
-	seal = OmniLight3D.new()
-	seal.light_color = SEAL_COL
-	seal.omni_attenuation = 1.3
-	seal.shadow_enabled = false
-	seal.visible = false
-	stage_root.add_child(seal)
 
-## The mist comes and goes in 1.5 s and its edge follows the zone softly (w3 zone: lerp with 1 - 0.03^dt); the seal
-## glows faintly while it sleeps and strongly while it breaks.
-func _course(dt: float) -> void:
+## The mist comes and goes in 1.5 s and its edge follows the zone softly (w3 zone: lerp with 1 - 0.03^dt).
+func _mist(dt: float) -> void:
 	var C := sim.course
-	var on := C.active() or sim.story.telling()
+	var on := sim.story.telling()
 	if on:
 		var cm := U.to3(C.c.x, C.c.y)
 		var r := C.zone_r / U.UNITS_PER_M
@@ -558,12 +548,28 @@ func _course(dt: float) -> void:
 		m.visible = mist_zone.w > 0.01
 		if m.visible:
 			((m as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("zone", mist_zone)
-	var k := C.seal_light(sim)
-	seal.visible = k > 0.0
-	if seal.visible:
-		seal.position = U.to3(C.c.x, C.c.y, sim.map.floor_h(C.c.x, C.c.y)) + Vector3(0, 1.6, 0)
-		seal.omni_range = (260.0 if sim.bosses.hall["boss_t"] >= 0.0 else 150.0) / U.UNITS_PER_M
-		seal.light_energy = k * 4.0
+
+const GATE_SHUT := 0.62           # seconds a gate takes to shut, and to open
+const GATE_OPEN := 1.1
+const GATE_RISE := 3.4            # metres a closure (bars, rubble, a portcullis) comes down from
+
+## The gates of the boss place turn: wings swing and slam, closures fall into the opening; opened they go the same way.
+func _gates(dt: float) -> void:
+	for id: String in gate_t.keys():
+		var st: Array = gate_t[id]
+		var span := GATE_SHUT if st[1] else GATE_OPEN
+		st[0] += dt
+		var p := clampf(float(st[0]) / span, 0.0, 1.0)
+		var k := p * p * p if st[1] else 1.0 - (1.0 - p) * (1.0 - p) * (1.0 - p)      # it slams, and swings open gently
+		var shut := k if st[1] else 1.0 - k
+		var G: Dictionary = gates.get(id, {})
+		for w in G.get("wings", []):
+			(w[0] as Node3D).transform = (w[2] as Transform3D).interpolate_with(w[1], shut)
+		for n in G.get("closures", []):
+			(n[0] as Node3D).visible = shut > 0.02
+			(n[0] as Node3D).position = n[1] + Vector3(0, GATE_RISE * (1.0 - shut), 0)
+		if p >= 1.0:
+			gate_t.erase(id)
 
 ## The pieces of the kit at the places of the run that have one (run_progress_w3_sites): each where its place lies,
 ## turned as built, with one light at the middle of its markers.
@@ -584,14 +590,6 @@ func _sites() -> void:
 			var o3 := StageBuilder.light({"kind": l["kind"], "pos": [mx + float(lp[0]), my + float(lp[1]), mz + float(lp[2])]})
 			stage_root.add_child(o3)
 			stage_lights.append(o3)
-
-## The way down is open: the violet light of the kit stands in its arch (mev_portal_step: light 4, 80 high).
-func _portal_glow() -> void:
-	var P: Dictionary = sim.mev.portal
-	var m := MapGen.to_m(P["x"], float(P["y"]) - 8.0)
-	portal_light = StageBuilder.light({"kind": "licht_bluete", "pos": [m[0], m[1], (sim.map.floor_h(P["x"], P["y"]) + 80.0) / U.UNITS_PER_M]})
-	stage_root.add_child(portal_light)
-	stage_lights.append(portal_light)
 
 ## The door of an arena shuts or opens (mev_door_close, mev_door_open): while its guardian fights the closure of the
 ## kit stands in it, 1.12 wide, turned across the door; wings of a gate stand as two, 80 to either side.
@@ -621,24 +619,18 @@ func _door(e: Dictionary) -> void:
 			list.append(n)
 	doors[i] = list
 
-## A gate of the boss place shuts (Course._gates_step; it is out of view then): its wings turn shut, its closures stand.
+## A gate of the boss place shuts or opens (Course._gates): _gates turns it.
 func handle(e: Dictionary) -> void:
 	answer.handle(e)
 	dodge.handle(e)
 	if e["t"] == "mev_door":
 		_door(e)
 		return
-	if e["t"] != "gate_shut":
-		return
-	var info: Array = sim.map.data.get("gate_info", [])
-	var i: int = e["gate"]
-	if i < 0 or i >= info.size():
-		return
-	var G: Dictionary = gates.get(String(info[i]["id"]), {})
-	for w in G.get("wings", []):
-		(w[0] as Node3D).transform = w[1]
-	for n in G.get("closures", []):
-		(n as Node3D).visible = true
+	if e["t"] == "gate_shut" or e["t"] == "gate_open":
+		var info: Array = sim.map.data.get("gate_info", [])
+		var i: int = e["gate"]
+		if i >= 0 and i < info.size():
+			gate_t[String(info[i]["id"])] = [0.0, e["t"] == "gate_shut"]
 
 # ---------------------------------------------------------------- the hero
 
@@ -648,6 +640,8 @@ func _hero(dt: float) -> int:
 	var H := sim.heavy
 	var mm := blobs.multimesh
 	hero_batch.begin()
+	if sim.course.hidden():
+		return _nobody()
 	var d8 := U.dir8(hero.facing)
 	var c: Array
 	var show := "idle"               # what she shows, and facing where
@@ -780,6 +774,20 @@ func _hero(dt: float) -> int:
 	if mage:
 		return _fox(1)
 	return 1
+
+## She is in a portal (Course.hidden): neither she nor her fox nor their shadows are to be seen.
+func _nobody() -> int:
+	hero_batch.end()
+	hero_ghost.begin()
+	hero_ghost.end()
+	if living != null:
+		living.shadow.begin()
+		living.shadow.end()
+	if mage:
+		fox_batch.begin()
+		fox_batch.end()
+	trail.clear()
+	return 0
 
 ## The Arkanistin's fox (Fox): its pose, its run in step with the ground, its leap and its shadow (blob nb).
 func _fox(nb: int) -> int:

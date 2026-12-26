@@ -109,7 +109,10 @@ func test_final() -> void:
 	var c := _sim(2)
 	c.bosses.on = true
 	c.course.prepare(c)
-	c.course.phase = "boss"
+	c.course.slot = 5
+	c.course.hid = -1
+	c.course.phase = "fight"
+	c.bosses.next_slot = 6
 	c.bosses.final_down = true
 	c.step({})
 	var quiet_hud: bool = c.course.hud(c).is_empty()
@@ -249,12 +252,17 @@ func _won(level: int = 8) -> Array:
 	for k in 6:
 		s.horde.spawn_kind(s, s.hero.x + 40.0 * k - 100.0, s.hero.y + 60.0, Horde.K_WARRIOR)
 	s.course.prepare(s)
-	s.course.phase = "cleared"
-	s.course.clear_timer = 0.0
+	s.bosses.on = true
+	s.course.slot = 5
+	s.course.phase = "won"
+	s.course.portal = Vector2(s.hero.x, s.hero.y)      # she stands in the open portal of the last boss
+	s.course.portal_t = 5.0
+	s.bosses.next_slot = 6
 	s.bosses.final_down = true
 	s.time = 1810.0
 	s.take_events()
-	s.step({})
+	for k in 16:
+		s.step({})
 	return [s, []]
 
 func _run_end(s: Sim, seconds: float, inp: Dictionary = {}) -> Array:
@@ -299,11 +307,12 @@ func test_end() -> void:
 	w.story.name = "Isebrande"
 	T.check("story: whoever has the name is not asked again", not w.story.ask(w))
 	var r := _sim(8)
+	r.bosses.on = true
 	r.bosses.final_down = true
 	r.bosses.next_slot = Bosses.SLOTS.size()
 	r.time = 1810.0
 	_steps(r, 4)
-	T.check("course: a run left after the fall of its final boss goes on to its end", r.course.phase == "cleared", r.course.phase)
+	T.check("course: a run left after the fall of its final boss goes on beside its portal", r.course.phase == "won" and r.course.slot == 5, r.course.phase)
 
 func _typed(c: String) -> InputEventKey:
 	var ev := InputEventKey.new()

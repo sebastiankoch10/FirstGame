@@ -245,6 +245,12 @@ func goal_value(sim, id: String) -> int:
 			m += 1
 	return m
 
+## The course takes her into the boss place: a guard that still rests is gone, and with it its chest.
+func hush() -> void:
+	for i in range(list.size() - 1, -1, -1):
+		if list[i]["kind"] == "guard" and not list[i]["done"]:
+			list.remove_at(i)
+
 func step(sim) -> void:
 	if not on or sim.over:
 		return

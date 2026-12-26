@@ -155,6 +155,19 @@ func set_class(name: String) -> void:
 	hp = max_hp
 	hp_trail = hp
 
+## She stands: no jump, roll, slide or blow under way (the passages of the course).
+func rest() -> void:
+	motion = GROUNDED
+	jump_height = 0.0
+	jump_time = 0.0
+	dodge_timer = 0.0
+	slide_timer = 0.0
+	dodge_buffer = 0.0
+	jump_buffer = 0.0
+	attack_timer = 0
+	hurt_flash = 0.0
+	moving = false
+
 func airborne() -> bool:
 	return motion == RISING or motion == FALLING or motion == DIVING
 

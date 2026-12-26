@@ -8,7 +8,7 @@ extends RefCounted
 ##   sentences, and from then on the save game carries that name.
 ## It is asked after every victory in the last level until the name was given. While it runs the fight stands (Sim.step
 ## runs nothing else): nobody strikes, nothing hurts, her input does not act, no music plays.
-## The picture: the mist is that of the closing level (Course.c and zone_r, WorldView._course); the rest is TaleEnd.
+## The picture: the mist closes round Course.c at zone_r (WorldView._mist); the rest is TaleEnd.
 
 const FOG := 6.0                  # seconds the mist takes to her
 const FREE := 215.0               # what stays clear of it round her
@@ -51,31 +51,9 @@ func begin(sim) -> void:
 	_from = C.c
 	var far := C.c.distance_to(Vector2(h.x, h.y))      # the clear ground holds her from the start
 	_from_r = clampf(C.zone_r, far + 420.0, far + 1400.0)
-	_stand_still(sim)
+	sim.stand_still()
 	_queue(sim)
 	sim.emit({"t": "tale_fog", "x": h.x, "y": h.y})
-
-## Everything of the fight goes: shots, areas, the blow or the spell under way.
-func _stand_still(sim) -> void:
-	sim.shots.clear()
-	sim.hazards.clear()
-	sim.foes.clear()
-	sim.foe_packs.clear(sim)
-	sim.wel.clear()
-	for f in sim.abilities.active + sim.abilities.passive:
-		if f.active:
-			f.things.clear()
-	var A: Arcane = sim.arcane
-	for list: Array in [A.waves, A.beams, A.fields, A.bolts, A.areas, sim.heavy.waves]:
-		list.clear()
-	A.pending = 0
-	A.on = false
-	sim.heavy.on = false
-	sim.heavy.rings = null
-	var h: Hero = sim.hero
-	h.attack_timer = 0
-	h.poison_time = 0.0
-	h.root_time = 0.0
 
 ## The places of the queues, the nearest first; who is there already takes the nearest free one, the others step out of
 ## the mist behind it.

@@ -6,7 +6,7 @@ extends RefCounted
 ## abilities with their ranks and runes, the row of her hits, the reactions, the
 ## lives, the bosses of the schedule, the places with their goals, the arenas and wave circles, kills, the run totals,
 ## the damage meter, the experience of the account in this run and the share of her life. Not saved: the horde, what
-## lies on the ground, a fight under way (a boss or an arena starts again), the choice of a chest; an open level-up
+## lies on the ground (also what a main boss left; its portal stands again), a fight under way (a boss or an arena starts again), the choice of a chest; an open level-up
 ## comes again at once. The generators of the run go on where they were, so finds do not repeat. Equipment, talents and
 ## the element account belong to the save game anyway (Saves). One file per save game (Saves.RUN), written every
 ## 20 s while the run goes on (main.gd) and when it is left; a death, a victory, a restart and a new game remove it.
@@ -31,13 +31,10 @@ static func capture(sim) -> Dictionary:
 	# the boss of the schedule that is fighting now comes again (its slot opens); an arena guardian too (its arena idle)
 	var B: Bosses = sim.bosses
 	var slot: int = B.next_slot
-	var hall_mini: bool = B.hall["mini"]
 	for b in B.list:
 		var s: int = b["slot"]
 		if s >= 0 and not b.get("arena", false):
 			slot = mini(slot, s)
-			if s == 4 and b.get("hall", false):
-				hall_mini = false
 	var A: Abilities = sim.abilities
 	var act: Array = []
 	for f in A.active:
@@ -62,19 +59,19 @@ static func capture(sim) -> Dictionary:
 	var h: Hero = sim.hero
 	# a lost life whose window is open is paid already: she goes on with her next life
 	var share: float = 1.0 if sim.life_lost else clampf(h.hp / maxf(1.0, h.max_hp), 0.0, 1.0)
-	return {"v": V, "stamp": Saves.stamp(), "cls": h.klass, "lvl": sim.level_index, "seconds": sim.time,
+	return {"v": V, "stamp": Saves.stamp(), "cls": h.klass, "lvl": sim.level_index, "seconds": sim.time, "held": sim.held, "won": sim.course.slot if sim.course.phase in ["won", "away"] else -1,
 		"seed": sim.run_seed, "clock": sim.course.clock, "pclock": PL.clock, "stage": sim.stage, "gen": sim.gen_on, "rng": sim.rng.state,
 		"level": lv, "xp": xp, "need": need, "next": nxt, "xp_earned": P.xp_earned, "reroll": P.reroll_left, "levelups": P.levelups,
 		"ab": {"rng": A.rng, "active": act, "passive": pas},
 		"rx": {"seen": R.seen.duplicate(), "fired": R.fired},
 		"bank": {"run": Array(sim.bank.run), "rng": sim.bank.rng}, "gear": {"seed": sim.gear.seed, "found": sim.gear.found},
-		"blows": sim.blows.snapshot(), "runes": sim.runes.snapshot(sim), "lives": sim.lives, "bosses": {"slot": slot, "final": B.final_down, "hall_mini": hall_mini},
+		"blows": sim.blows.snapshot(), "runes": sim.runes.snapshot(sim), "lives": sim.lives, "bosses": {"slot": slot, "final": B.final_down},
 		"totals": {"kills": sim.kills, "elite_kills": sim.elite_kills, "dealt": sim.damage_dealt, "weapon_dealt": sim.weapon_dealt,
 			"weapon_hits": sim.weapon_hits, "healed": sim.healed, "hits_taken": sim.hits_taken, "dodges": sim.perfect_dodges, "cut": sim.shots_cut},
 		"stats": st,
 		"places": {"placed": PL.placed, "seeded": PL.seeded, "rng": PL.rng, "pois": pois, "goals": PL.goals.duplicate(true),
 			"cols": PL.cols, "rows": PL.rows, "explored": Array(PL.explored), "bless": PL.bless_until},
-		"ev": {"mini_i": M.mini_i, "arenas": M.arenas, "waves": M.waves, "portal": not M.portal.is_empty() and M.portal["found"], "list": ev},
+		"ev": {"mini_i": M.mini_i, "arenas": M.arenas, "waves": M.waves, "list": ev},
 		"pop": {"event_t": po.event_t, "event_n": po.event_n, "swarm_t": po.swarm_t, "events": po.events_fired, "swarms": po.swarms_fired},
 		"pick": {"last": pk.last.duplicate(), "dropped": pk.dropped.duplicate(), "taken": pk.taken.duplicate(), "rng": pk.rng_state, "bombs": pk.bomb_hits},
 		"acct": {"xp": sim.account.run_xp, "level": sim.account.run_level},
@@ -95,6 +92,7 @@ static func early(sim, S: Dictionary) -> void:
 ## After the save game is loaded (run_resume_apply): everything else of the saved run.
 static func restore(sim, S: Dictionary) -> void:
 	sim.time = float(S["seconds"])
+	sim.held = float(S.get("held", 0.0))
 	sim.set_multipliers()
 	if S.has("rng"):
 		sim.rng.state = int(S["rng"])
@@ -140,7 +138,9 @@ static func restore(sim, S: Dictionary) -> void:
 	var bs: Dictionary = S.get("bosses", {})
 	sim.bosses.next_slot = clampi(int(bs.get("slot", 0)), 0, Bosses.SLOTS.size())
 	sim.bosses.final_down = bool(bs.get("final", false))
-	sim.bosses.hall["mini"] = bool(bs.get("hall_mini", false))
+	if not sim.bosses.final_down:
+		# saves from before 26.12.2026 counted the bosses of minutes 25 and 30 before they had appeared (hall_mini)
+		sim.bosses.next_slot = mini(sim.bosses.next_slot, 5 if bool(bs.get("hall_mini", true)) else 4)
 	var T: Dictionary = S.get("totals", {})
 	sim.kills = int(T.get("kills", 0))
 	sim.elite_kills = int(T.get("elite_kills", 0))
@@ -191,7 +191,9 @@ static func restore(sim, S: Dictionary) -> void:
 	sim.refresh_stats()
 	h.hp = clampf(roundf(float(S.get("hp", 1.0)) * h.max_hp), 1.0, h.max_hp)
 	h.hp_trail = h.hp
-	sim.emit({"t": "run_resumed", "text": "Lauf fortgesetzt: Minute %d" % int(sim.time / 60.0), "col": NOTE_COL})
+	if int(S.get("won", -1)) > 0:         # she had beaten the boss and not gone on yet: beside its portal
+		sim.course.back_after(sim, int(S["won"]))
+	sim.emit({"t": "run_resumed", "text": "Lauf fortgesetzt: Minute %d" % int(sim.clock() / 60.0), "col": NOTE_COL})
 
 ## An ability of the file: its id, rank, casts, cooldown and runes; null for an id the book does not know.
 static func _make(sim, row) -> Form:
@@ -222,7 +224,7 @@ static func info(S: Dictionary) -> String:
 	if not valid(S):
 		return ""
 	var cls := String(S["cls"])
-	var t := "%s - %s - Minute %d" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.level(Campaign.clamp_index(int(S["lvl"])))["label"], int(float(S["seconds"]) / 60.0)]
+	var t := "%s - %s - Minute %d" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.level(Campaign.clamp_index(int(S["lvl"])))["label"], int((float(S["seconds"]) - float(S.get("held", 0.0))) / 60.0)]
 	if int(S.get("stage", 1)) > 1:
 		t += " - Etage %d" % int(S["stage"])
 	return t

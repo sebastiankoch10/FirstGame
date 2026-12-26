@@ -105,7 +105,7 @@ func roll_rarity(luck: int = 0) -> int:
 	return 0
 
 func item_level(sim) -> int:
-	return 1 + level_index * ILVL_PER_LEVEL + int(floorf(sim.time / 60.0 / ILVL_MINUTES))
+	return 1 + level_index * ILVL_PER_LEVEL + int(floorf(sim.clock() / 60.0 / ILVL_MINUTES))
 
 func random_slot() -> String:
 	return SLOTS[mini(SLOTS.size() - 1, int(floorf(rng() * SLOTS.size())))]

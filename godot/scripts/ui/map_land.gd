@@ -242,13 +242,9 @@ static func entered(s: Sim) -> Array[bool]:
 					out[z] = true
 	return out
 
-## Where the way leads now: the boss place once the level closes, else the arch to the next stage; INF without one.
+## Where the way leads now: the portal once it is open (before that the run fetches her itself, Course); INF without one.
 static func aim(s: Sim) -> Vector2:
-	if s.course.active() and s.map.hall.has_area():
-		return s.map.hall.get_center()
-	if s.mev.on and not s.mev.portal.is_empty():
-		return Vector2(s.mev.portal["x"], s.mev.portal["y"])
-	return Vector2.INF
+	return s.course.goal()
 
 ## The openings to show, {x, y, turn, way, here}: every one that leads from a square she knows into one she does not, and
 ## in each square she knows the one on the way to the exit (way true), so she never has to search for it; here: it is
@@ -293,24 +289,24 @@ static func _next_squares(D: Array, to: int) -> Dictionary:
 
 # ---------------------------------------------------------------- the signs
 
-## The main goal of the level (world_map_goal): the boss place once the level closes, else the boss that lives.
+## The main goal of the level (world_map_goal): the portal once it is open, else the boss that lives.
 static func goal(s: Sim) -> Dictionary:
-	if s.course.active() and s.map.hall.has_area():
-		var c := s.map.hall.get_center()
-		return {"x": c.x, "y": c.y, "label": s.course.text("place")}
+	var p := s.course.goal()
+	if p != Vector2.INF:
+		return {"x": p.x, "y": p.y, "label": "Portal"}
 	var b := s.bosses.lead()
 	if not b.is_empty():
 		return {"x": b["x"], "y": b["y"], "label": "Boss"}
 	return {}
 
 ## The picture of a place of the run or an event: whole and lit while it waits, another shape with a tick when it is
-## done, a lock when it closed for good (from minute 24 no arena and no circle wakes).
-static func sign_of(o: Dictionary, now: float = 0.0) -> String:
+## done, a lock when it closed for this stage (shut: a minute before the jump no arena and no circle wakes, Course.closed).
+static func sign_of(o: Dictionary, shut: bool = false) -> String:
 	var kind: String = o["kind"]
 	if o.has("state"):
 		if o["state"] == "done":
 			return kind + "_done"
-		return kind + "_shut" if o["state"] == "sealed" or (o["state"] == "idle" and now >= MapEvents.UNTIL) else kind
+		return kind + "_shut" if o["state"] == "sealed" or (o["state"] == "idle" and shut) else kind
 	return kind + "_done" if o["done"] else kind
 
 ## One sign with its middle at p, px picture points wide.
@@ -335,7 +331,7 @@ func draw_signs(ci: CanvasItem, L: Look, px: float, box: Rect2, rim: Rect2, t: f
 		var p := _to_rim(L.pos(g["x"], g["y"]), near, L.mid) if g["here"] else L.pos(g["x"], g["y"])
 		if not _clear(p, far):
 			continue
-		var c := (BOSS_COL if sim.course.active() else WAY_COL) if g["way"] else GATE_COL
+		var c := WAY_COL if g["way"] else GATE_COL
 		draw_glow(ci, p, px * (1.0 + 0.25 * pulse), Color(c, 0.55 if g["way"] else 0.3))
 		draw_sign(ci, "gate", p, px * (1.0 if g["here"] else 0.78), Color(c, 0.75 + 0.25 * pulse), g["turn"])
 	var P := sim.places
@@ -345,12 +341,10 @@ func draw_signs(ci: CanvasItem, L: Look, px: float, box: Rect2, rim: Rect2, t: f
 				if o["found"] and bool(o["done"]) == done:
 					_put(ci, sign_of(o), L.pos(o["x"], o["y"]), px * (0.86 if done else 1.0), far)
 	if sim.mev.on:
+		var shut := sim.course.closed(sim, MapEvents.REST)
 		for e in sim.mev.list:
 			if e["found"]:
-				_put(ci, sign_of(e, sim.time), L.pos(e["x"], e["y"]), px * 1.12, far)
-		var W: Dictionary = sim.mev.portal
-		if way_known(sim) and not sim.course.active():
-			_way(ci, _to_rim(L.pos(W["x"], W["y"]), near, L.mid), W, px, pulse)
+				_put(ci, sign_of(e, shut), L.pos(e["x"], e["y"]), px * 1.12, far)
 	if P.placed and sim.course.enabled(sim) and sim.map.hall.has_area() and goal(sim).is_empty():      # the boss place, once she has seen it
 		var h := sim.map.hall.get_center()
 		if _seen(h):
@@ -360,8 +354,11 @@ func draw_signs(ci: CanvasItem, L: Look, px: float, box: Rect2, rim: Rect2, t: f
 	var g := goal(sim)
 	if not g.is_empty():
 		var p := _to_rim(L.pos(g["x"], g["y"]), near, L.mid)
-		draw_glow(ci, p, px * (1.5 + 0.4 * pulse), Color(BOSS_COL, 0.55))
-		draw_sign(ci, "boss", p, px * 1.2)
+		if g["label"] == "Portal":
+			_way(ci, p, px, pulse)
+		else:
+			draw_glow(ci, p, px * (1.5 + 0.4 * pulse), Color(BOSS_COL, 0.55))
+			draw_sign(ci, "boss", p, px * 1.2)
 	for m in sim.markers.list:
 		var p := _to_rim(L.pos(m["x"], m["y"]), near, L.mid)
 		marker(ci, m, p.x, p.y, Time.get_ticks_msec(), px * 0.9)
@@ -369,16 +366,10 @@ func draw_signs(ci: CanvasItem, L: Look, px: float, box: Rect2, rim: Rect2, t: f
 	var f := deg_to_rad(sim.hero.facing)
 	draw_sign(ci, "hero", hp, px * 0.86, Color.WHITE, Vector2(cos(f), -sin(f) * SQUASH).angle() + PI * 0.5)
 
-## The arch to the next stage stands on the map only once she has found it (user 26.12.2026: "weniger verraten"); until
-## then the openings lead to its square.
-static func way_known(s: Sim) -> bool:
-	return s.mev.on and not s.mev.portal.is_empty() and bool(s.mev.portal["found"])
-
-## Its light and its sign; it burns when it is open.
-func _way(ci: CanvasItem, p: Vector2, W: Dictionary, px: float, pulse: float) -> void:
-	var opened := sim.mev.portal_open
-	draw_glow(ci, p, px * (3.0 if opened else 2.3) * (1.0 + 0.12 * pulse), Color(WAY_COL, 0.75 if opened else 0.5))
-	draw_sign(ci, "way_open" if opened else "way", p, px * (1.3 if opened else 1.2), Color.WHITE)
+## The portal to the next stage.
+func _way(ci: CanvasItem, p: Vector2, px: float, pulse: float) -> void:
+	draw_glow(ci, p, px * 3.0 * (1.0 + 0.12 * pulse), Color(WAY_COL, 0.75))
+	draw_sign(ci, "way_open", p, px * 1.3)
 
 func _put(ci: CanvasItem, name: String, p: Vector2, px: float, far: Rect2, col: Color = Color.WHITE) -> void:
 	if _clear(p, far):

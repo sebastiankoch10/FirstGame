@@ -119,7 +119,7 @@ func test_coming() -> void:
 		"%s, %d elites" % [s.foe_packs.made, s.horde.elite_index])
 	var next: float = s.foe_packs.yellow_next
 	s.foe_packs.make(s, [s.horde.spawn_base(s, s.hero.x + 300.0, s.hero.y)], FoePacks.YELLOW)
-	T.check("pack: one out of turn leaves the clock of the others alone", s.foe_packs.yellow_next == next and next > s.time)
+	T.check("pack: one out of turn leaves the clock of the others alone", s.foe_packs.yellow_next == next and next > s.clock())
 	T.check("pack: a pack is a group of one kind", one and born.size() >= 3, str(born))
 
 ## Storm, ice and beam strike who stands still and announce themselves; who walks away is not hit by the first.

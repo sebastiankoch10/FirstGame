@@ -211,7 +211,7 @@ func step(sim) -> void:
 		_line_step(fight and not line["final"])
 	if not whisper.is_empty():
 		_whisper_step(sim)
-	elif whisper_at >= 0.0 and sim.time >= whisper_at and not fight and line.is_empty():
+	elif whisper_at >= 0.0 and sim.clock() >= whisper_at and not fight and line.is_empty():
 		_whisper(sim)
 
 func _line_step(hidden: bool) -> void:
@@ -235,7 +235,7 @@ func _line_step(hidden: bool) -> void:
 ## One skeleton in the picture, neither an elite nor one that rests, says a word. The Laubpaviane do not speak.
 func _whisper(sim) -> void:
 	var beasts: Array = BEASTS.get(String(sim.map.world), [])
-	if beasts.size() == 3 or sim.time > WHISPER_TO + 60.0:
+	if beasts.size() == 3 or sim.clock() > WHISPER_TO + 60.0:
 		whisper_at = -1.0
 		return
 	var H: Horde = sim.horde

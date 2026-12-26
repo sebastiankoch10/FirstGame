@@ -67,7 +67,7 @@ func setup(s: Sim) -> void:
 ## list of states must name everything its drawing reads.
 func _build() -> void:
 	_part(_veil)
-	_part(_time, func(): return [int(sim.time) if sim.room == null else sim.room.minute * 60])
+	_part(_time, func(): return [int(sim.clock()) if sim.room == null else sim.room.minute * 60])
 	_part(_boss_bar, _boss_state)
 	_part(func(ci): Ui.piece(ci, "mapframe_0", MAP_FX - 44.0, MAP_FY - 30.0, true), func(): return [1] if _map_shown() else HudPart.NONE)
 	map_back.position = MAP_LAND.position
@@ -129,7 +129,7 @@ func handle(e: Dictionary) -> void:
 			toast(e["text"], e["col"])
 		"hall_text":
 			toast(e["text"], Ui.GOLD_HI)
-		"mev_found", "mev_portal", "stage_next", "run_resumed", "test_start":   # a generated map, the way down, a resumed run, a test
+		"mev_found", "portal_open", "stage_next", "run_resumed", "test_start":   # an event of the map, the portal, the next stage, a resumed run, a test
 			toast(e["text"], e["col"])
 		"revive":
 			toast("Weiter! Noch %d Leben" % int(e["lives"]), Ui.UP)
@@ -151,7 +151,8 @@ func handle(e: Dictionary) -> void:
 		"pickup":
 			match e["kind"]:
 				"heal":
-					toast("Heiltrank  +%d Leben" % int(roundf(e["amount"])), Ui.UP)
+					if float(e["amount"]) >= 0.5:             # at full life there is nothing to tell
+						toast("Heiltrank  +%d Leben" % int(roundf(e["amount"])), Ui.UP)
 				"bomb":
 					toast("Bombe  %d Gegner" % int(e["amount"]), Ui.FIRE)
 				"magnet":
@@ -246,26 +247,18 @@ func _minimap(ci: CanvasItem) -> void:
 	Ui.piece(ci, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
 
 func _time(ci: CanvasItem) -> void:
-	var t := int(sim.time) if sim.room == null else sim.room.minute * 60   # the test room: the minute of its strength
+	var t := int(sim.clock()) if sim.room == null else sim.room.minute * 60   # the test room: the minute of its strength
 	@warning_ignore("integer_division")
-	Ui.text(ci, Ui.serif(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("E9DCC0"), 1, 0.8)
+	var stands := sim.course.holding() or sim.course.passing()     # it stands in the boss place: paler, in the violet of the portal
+	Ui.text(ci, Ui.serif(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("B9A6DC") if stands else Color("E9DCC0"), 1, 0.8)
 	Ui.piece(ci, "divider", W * 0.5, 44)
 
-## The course of the level (dwp_hud_draw): in the mist a red veil pulses at the edges of the screen (150, 40, 90), and a
-## band under the top block says where to go, how long the way stays open, or when the boss place wakes; the messages
-## stand below it.
+## The course of the level: a band under the top block counts the last seconds before the jump into the boss place, or
+## says what holds it up; the messages stand below it.
 func _course(ci: CanvasItem, y: float) -> bool:
 	var line := sim.course.hud(sim)
 	if line.is_empty():
 		return false
-	if line["veil"] > 0.0:
-		var k := 0.25 + 0.15 * sin(time * 1000.0 / 140.0)
-		var red := Color8(150, 40, 90)
-		var e := 40.0
-		Ui.fade_v(ci, Rect2(0, 0, W, e), Color(red, k), Color(red, 0.0))
-		Ui.fade_v(ci, Rect2(0, H - e, W, e), Color(red, 0.0), Color(red, k))
-		_fade_x(ci, Rect2(0, 0, e, H), Color(red, k), Color(red, 0.0))
-		_fade_x(ci, Rect2(W - e, 0, e, H), Color(red, 0.0), Color(red, k))
 	var w := maxf(420.0, Ui.text_w(Ui.hud_b(), line["text"], 24) + 200.0)
 	var col: Color = line["col"]
 	Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y - 18, w, 36), Color(0.03, 0.025, 0.04, 0.8))
@@ -273,11 +266,6 @@ func _course(ci: CanvasItem, y: float) -> bool:
 	Ui.fade_h(ci, Rect2(W * 0.5 - w * 0.5, y + 18, w, 1), Color(col, 0.75))
 	Ui.text(ci, Ui.hud_b(), W * 0.5, y, line["text"], 24, col, 1, 0.85)
 	return true
-
-## A box whose colour runs from the left to the right.
-func _fade_x(ci: CanvasItem, r: Rect2, left: Color, right: Color) -> void:
-	ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
-		PackedColorArray([left, right, right, left]))
 
 ## Where the messages end this picture (0: none): a cast bar of a boss high on the screen stays below them (overlay).
 var messages_end := 0.0
@@ -318,7 +306,7 @@ func _messages(ci: CanvasItem) -> void:
 	messages_end = bottom + 38.0 if bottom > 0.0 else 0.0
 
 ## The stage of a generated map and its tasks in a line under the minimap (mev_hud_draw): "Etage n", a diamond, the
-## tasks done of the stage, or once the way down is open, that it is.
+## tasks done of the stage, or that the portal is open.
 func _stage_state() -> Array:
 	var M := sim.mev
 	if not M.on or sim.over or map_on:
@@ -328,7 +316,8 @@ func _stage_state() -> Array:
 	for g in sim.places.goals:
 		if g["done"]:
 			d += 1
-	return ["Etage %d" % sim.stage, "Der Weg nach unten ist offen" if M.portal_open else "Aufgaben %d/%d" % [d, n], M.portal_open]
+	var open: bool = sim.course.goal() != Vector2.INF
+	return ["Etage %d" % sim.stage, "Das Portal ist offen" if open else "Aufgaben %d/%d" % [d, n], open]
 
 func _stage_line(ci: CanvasItem) -> void:
 	var st := _stage_state()

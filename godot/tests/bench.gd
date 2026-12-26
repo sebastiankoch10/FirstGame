@@ -466,9 +466,16 @@ func whole_run(opt: Dictionary) -> void:
 	var samples := 0
 	var prev_hp := s.hero.hp
 	var next_report := 300.0
-	while not s.over and s.time < minutes * 60.0 and s.tick < 60 * 60 * 45:
+	var fight := {}                    # the running fight in a boss place: a line HALL when it is won
+	while not s.over and (s.time < minutes * 60.0 or minutes >= 30.0) and s.tick < 60 * 60 * 60:
 		s.step(bot.input(s))
 		s.events.clear()
+		if s.course.phase == "fight" and fight.is_empty():
+			fight = {"tick": s.tick, "deaths": s.test_deaths, "taken": taken}
+		elif s.course.phase in ["won", "done"] and not fight.is_empty():
+			print("HALL " + JSON.stringify({"level_i": s.level_index, "seed": s.run_seed, "minute": int(roundf(s.time / 60.0)), "boss": s.course.boss_key,
+				"seconds": (s.tick - int(fight["tick"])) / 60.0, "deaths": s.test_deaths - int(fight["deaths"]), "taken": taken - float(fight["taken"]), "hero_level": s.progress.level}))
+			fight = {}
 		if s.hero.hp < prev_hp:
 			taken += prev_hp - s.hero.hp
 		prev_hp = s.hero.hp

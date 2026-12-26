@@ -47,12 +47,13 @@ var hazards := Hazards.new()
 var foes := FoeAttacks.new()       # what guardians and the creatures of the forest throw and break open
 var foe_packs := FoePacks.new()    # the blue and yellow packs of the horde
 var bosses := Bosses.new()
-var course := Course.new()        # the course of the level: mist, one gate open, the boss place, the end of the level
+var course := Course.new()        # the course of the level: three stages, the jump into the boss place, the portal
 var places := Places.new()        # the places of the run (chests, ruins, guards, altars, springs, shrines, camps) and its goals
 var mev := MapEvents.new()        # arenas, wave circles and the way down of a generated map
 var gen_on := false               # the level is a generated map (MapGen): in a game and its pictures (main.gd), not in tests
 var stage := 1                    # its stage; the way down counts it up
 var base_map: WorldMap            # the floor plan of the world the maps are generated from
+var ahead := {}                   # the map of the next stage, made beforehand (draw_map)
 var population := Population.new()
 var progress := Progress.new()
 var pickups := Pickups.new()
@@ -75,6 +76,7 @@ var life_lost := false            # the window "Leben verloren" is open
 var over := false
 var won := false
 var done_title := ""              # the title of a level done (Course: "WALD BEZWUNGEN"); empty after a run of the clock
+var held := 0.0                   # seconds the clock of the run has stood (Course: the boss place and the time after it)
 var hp_mult := 1.0
 var dmg_mult := 1.0
 # run statistics
@@ -147,56 +149,87 @@ func take_events() -> Array:
 func freeze(seconds: float) -> void:
 	freeze_t = maxf(freeze_t, seconds)
 
+## The clock of the run: the minute the enemies, the bosses and the HUD go by. It stands in the boss place until she has
+## gone through the portal; `time` goes on, cooldowns and everything that lasts "until" are told by it.
+func clock() -> float:
+	return time - held
+
 func set_multipliers() -> void:
-	var minute := time / 60.0
+	var minute := clock() / 60.0
 	hp_mult = level_hp * (1.0 + minute * HP_PER_MINUTE) * stage_factor()
 	dmg_mult = level_dmg * (1.0 + minute * DMG_PER_MINUTE) * stage_factor()
 
-## Life and damage of enemies on deeper stages of a generated map (w3g_stage_factor: +20 % per stage, first value of
-## K73, not measured).
+## Life and damage of enemies on deeper stages of a generated map: +20 % per stage (kept by the user 26.12.2026, now that
+## every run goes through all three stages).
 func stage_factor() -> float:
 	return 1.0 + 0.2 * (stage - 1) if gen_on else 1.0
 
+## The map of a stage and the ways on it, from the numbers alone, so it can be made beside the game while the portal
+## stands open (main.gd puts it into ahead); what comes out is the same.
+static func draw_map(base: WorldMap, seed_value: int, stage_n: int) -> Dictionary:
+	var m := WorldMap.from_data(MapGen.build(base, seed_value, stage_n))
+	return {"seed": seed_value, "stage": stage_n, "map": m, "nav": Nav.new(m)}
+
 ## The level becomes a generated map of the stage (w3g_world): the floor plan of the world gives its boss block; she
-## stands at its start. Before the first step (main.gd) and on the way down (next_stage).
+## stands at its start. Before the first step (main.gd) and through the portal (next_stage).
 func use_gen(stage_n: int = 1) -> void:
 	if base_map == null:
 		base_map = map
 	gen_on = true
 	stage = stage_n
-	map = WorldMap.from_data(MapGen.build(base_map, places.seed_of(self), stage))
-	nav = Nav.new(map)
+	var sd := places.seed_of(self)
+	var made := ahead if ahead.get("seed") == sd and ahead.get("stage") == stage else draw_map(base_map, sd, stage)
+	ahead = {}
+	map = made["map"]
+	nav = made["nav"]
 	hero.x = map.start.x
 	hero.y = map.start.y
 	mev.setup(self)
 
-## To the next stage (mev_stage_next): a new map of the same world. The enemies and shots of the old one go without
-## drops, so do the particles; chests, potions, bombs, magnets, runes and items that lie there come along to the
-## new start. The places, the explored land, the marks, the goals and the events begin anew.
+## Through the portal to the next stage (Course): a new map of the same world. What still lies on the old one is lost,
+## the enemies go without drops; the places, the explored land, the marks, the tasks and the events begin anew.
 func next_stage() -> void:
-	for i in range(horde.count - 1, -1, -1):
-		horde.drop(i)
+	sweep()
+	progress.clear_particles()
+	pickups.list.clear()
+	gear.drops.clear()
+	if gen_on:
+		use_gen(stage + 1)
+	else:                              # the floor plan (nogen): the same place once more
+		stage += 1
+		hero.x = map.start.x
+		hero.y = map.start.y
+	places.placed = false
+	markers.list.clear()
+	set_multipliers()
+	emit({"t": "stage_next", "stage": stage, "text": "Etage %d: die Gegner werden staerker" % stage, "col": Course.ARROW_COL})
+	course.arrive_on(self)
+
+## Everything of the fight goes: shots, areas, the blow or the spell under way (the end of the story, the passages).
+func stand_still() -> void:
 	shots.clear()
 	hazards.clear()
 	foes.clear()
 	foe_packs.clear(self)
-	progress.clear_particles()
-	use_gen(stage + 1)
-	var sx := map.start.x
-	var sy := map.start.y
-	for i in pickups.list.size():
-		pickups.list[i]["x"] = sx - 120.0 + (i % 4) * 80.0
-		pickups.list[i]["y"] = sy - 150.0 - (i / 4) * 60.0
-	for i in gear.drops.size():
-		gear.drops[i]["x"] = sx + 140.0 + (i % 3) * 50.0
-		gear.drops[i]["y"] = sy - 120.0 - (i / 3) * 50.0
-	var c := Course.new()                          # dwp_reset: the level closes on this stage
-	c.clock = course.clock
-	course = c
-	places.placed = false
-	markers.list.clear()
-	set_multipliers()
-	emit({"t": "stage_next", "stage": stage, "text": "Etage %d: die Gegner werden staerker" % stage, "col": MapEvents.PORTAL_COL})
+	wel.clear()
+	for f in abilities.active + abilities.passive:
+		if f.active:
+			f.things.clear()
+	for list: Array in [arcane.waves, arcane.beams, arcane.fields, arcane.bolts, arcane.areas, heavy.waves]:
+		list.clear()
+	arcane.pending = 0
+	arcane.on = false
+	heavy.on = false
+	heavy.rings = null
+	hero.attack_timer = 0
+	hero.poison_time = 0.0
+	hero.root_time = 0.0
+
+## Nobody is left on the map, and nobody leaves anything (the jump into the boss place, the next stage).
+func sweep() -> void:
+	for i in range(horde.count - 1, -1, -1):
+		horde.drop(i)
+	stand_still()
 
 func paused() -> bool:
 	return over or life_lost or not progress.choice.is_empty()
@@ -221,6 +254,9 @@ func step(inp: Dictionary) -> void:
 		return
 	if story.telling():               # the question at the very end: nothing else runs (Finale)
 		story.finale.step(self, inp.get("answer"))
+		return
+	if course.passing():
+		course.pass_step(self, inp)
 		return
 	if freeze_t > 0.0:
 		freeze_t -= U.DT
@@ -255,13 +291,13 @@ func step(inp: Dictionary) -> void:
 	story.step(self)
 	if room != null:
 		room.step(self)
-	if not over and room == null and time >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
+	if not over and room == null and clock() >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
 		over = true
 		won = true
 		account.end_run(time)
 		emit({"t": "run_won"})
 
-## The final boss of the boss place fell and its loot is taken: the level is done (dwp_level_complete).
+## The final boss fell and she went through its portal: the level is done.
 func level_done(title: String) -> void:
 	if over:
 		return

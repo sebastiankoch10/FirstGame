@@ -1,5 +1,6 @@
 # Recorded sounds only the Godot version has (K83: the burning fuse of the Lunte; the end of the story, 23.12.2026: the
-# knock at the door and the one great bell; the voices of the Chor, 24.12.2026). Same source and licence as
+# knock at the door and the one great bell; the voices of the Chor, 24.12.2026; the breaking picture, the portals
+# and the gates of the boss places, 26.12.2026). Same source and licence as
 # build_recorded_sfx.py (Sonniss GDC bundles, see sonniss.py); writes godot/assets/sfx/<cue>_<n>.wav and slots.json.
 #
 #   py -3.10 Audio/Sources/build_godot_sfx.py [CUE ...]      all, or only cues whose name begins so
@@ -199,8 +200,74 @@ def chor_whisper():
     return out, L_MID
 
 
+# ---- the way into the boss place and to the next stage (Course, user 26.12.2026): the picture breaks like glass, is
+# drawn in and wound up; on the next stage the same backwards
+def glass(at=0.0):
+    """The blow that breaks the picture: three panes at once, a boom below; its hardest moment lies at `at`."""
+    parts = [(0.0, 1.0, voice(("Glass Smash Full", "Glass_Break_Pane_702T_Fienup_005"))),
+             (0.0, 0.8, voice(("Broken Glass", "glass_impact_break_falling_debris_004"))),
+             (0.04, 0.7, voice(("Broken Glass", "glass_impact_break_002"))),
+             (0.0, 0.7, slower(voice(("Elements Glass", "Plate Glass,Thick,Break"), 0.55), 1.7)),
+             (0.0, 0.9, voice(("Conspiracy Theory", "Low Boom 3")))]
+    return [(at + t, k, x) for t, k, x in parts]
+
+
+def swell(y, power=1.6):
+    """It grows to its end."""
+    return y * np.linspace(0, 1, len(y)) ** power
+
+
+def jump_break():
+    """2.4 s: the blow, the splinters hang and tinkle, then everything is sucked away, highest at 2.0 s, and is gone."""
+    ting = voice(("Double Trouble Audio - Shards", "24 - Trickle"), 6.6, 8.3)
+    suck = voice(("Transitions 003", "Reverse Flutter Riser 01"), 4.35, 5.95)
+    vortex = voice(("Essential Scifi", "DSGN VORTEX IN"), 0.0, 1.9)
+    back = voice(("Glass Smash Full", "Glass_Break_Pane_702T_Fienup_005"))[::-1][-int(1.3 * B.SR):]
+    y = lay(glass() + [(0.35, 0.4, dry(ting)), (0.55, 0.6, dry(swell(suck, 0.8), 0.2, 0.05)), (0.35, 0.75, dry(swell(vortex, 0.7), 0.3, 0.1)),
+                       (0.75, 0.4, dry(swell(back), 0.2, 0.03))], 2.9)
+    return y + room(y, 1.4, 0.25), L_BIG
+
+
+def jump_mend():
+    """1.9 s: the splinters fly back together; the last one sits at 0.8 s with a clear, short ring."""
+    back = voice(("Glass Smash Full", "Glass_Break_Pane_702T_Fienup_005"))[::-1]
+    deb = voice(("Broken Glass", "glass_impact_break_falling_debris_004"))[::-1]
+    n = int(0.8 * B.SR)
+    y = lay([(0.0, 0.9, dry(swell(back[-n:], 0.6), 0.02, 0.01)), (0.0, 0.7, dry(swell(deb[-n:], 0.6), 0.02, 0.01)),
+             (0.79, 0.35, voice(("Broken Glass", "glass_impact_break_002"))[:int(0.25 * B.SR)]),
+             (0.79, 0.7, voice(("Conspiracy Theory", "Low Boom 3")))], 2.0)
+    return y + room(y, 1.2, 0.3), L_BIG
+
+
+def portal_open():
+    """It winds itself out of the ground: a wind that comes up, and the deep grinding of a door of stone."""
+    wind = voice(("Magic and Spell Sounds", "dark_portal_wind_effect_04"), 0.2, 4.0)
+    door = voice(("SoundMorph - Portals", "Door - Stone Long 02"), 0.3, 2.3)
+    y = lay([(0.0, 1.0, dry(wind, 0.25, 1.6)), (0.0, 0.55, dry(slower(door, 1.25), 0.1, 0.8))], 3.6)
+    return y + room(y, 1.6, 0.3), L_MID
+
+
+def portal_take():
+    """It takes her: the wind rushes in and is cut off."""
+    wind = voice(("Magic and Spell Sounds", "dark_portal_wind_effect_04"), 1.6, 3.2)
+    vortex = voice(("Essential Scifi", "DSGN VORTEX IN"), 0.2, 1.8)
+    suck = voice(("Transitions 003", "Reverse Flutter Riser 01"), 4.35, 5.95)
+    y = lay([(0.0, 0.8, dry(swell(wind, 0.7), 0.05, 0.06)), (0.0, 0.7, dry(vortex, 0.1, 0.06)), (0.0, 0.7, dry(swell(suck, 0.8), 0.1, 0.04))], 2.1)
+    return y + room(y, 1.2, 0.25), L_BIG
+
+
+def gate_slam():
+    """The gate of the boss place falls: stone runs down, iron and stone strike the ground at 0.57 s."""
+    run = voice(("SoundMorph - Portals", "Door - Stone Long 02"), 1.0, 1.6)
+    iron = voice(("Metal Movements", "Big Metal Gate Open Close 03"), 6.3, 7.4)
+    boom = voice(("Conspiracy Theory", "Low Boom 3"))
+    y = lay([(0.0, 0.7, dry(swell(run, 0.5), 0.03, 0.04)), (0.57, 0.9, dry(iron, 0.002, 0.5)), (0.57, 1.0, boom)], 2.6)
+    return y + room(y, 1.8, 0.35), L_BIG
+
+
 MADE = {"st_knock": knock, "st_bell": bell, "chor_scream": chor_scream, "chor_cry": chor_cry, "chor_drown": chor_drown,
-        "chor_sing": chor_sing, "chor_groan": chor_groan, "chor_whisper": chor_whisper}
+        "chor_sing": chor_sing, "chor_groan": chor_groan, "chor_whisper": chor_whisper,
+        "jump_break": jump_break, "jump_mend": jump_mend, "portal_open": portal_open, "portal_take": portal_take, "gate_slam": gate_slam}
 
 
 def write(name, y):

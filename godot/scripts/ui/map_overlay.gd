@@ -139,10 +139,11 @@ func _column() -> void:
 				Ui.text(ci, Ui.hud(), x + 28.0, y, part, 18, Ui.MUTED if done else Ui.TEXT, 0, 0.85)
 				y += 22.0
 			y += 8.0
-		if sim.mev.on and not sim.mev.portal.is_empty():
-			var opened := sim.mev.portal_open
+		var next := sim.course.next_main(sim) if sim.course.enabled(sim) else -1
+		var opened := sim.course.goal() != Vector2.INF
+		if opened or (next >= 0 and sim.course.phase == "open"):       # what ends this stage
 			MapLand.draw_sign(ci, "way_open" if opened else "way", Vector2(x + 8.0, y + 2.0), 32.0)
-			for part in _wrap("Der Weg nach unten ist offen" if opened else "Dann oeffnet sich der Weg nach unten", Ui.hud(), 18, COL_W - 28.0):
+			for part in _wrap("Das Portal ist offen" if opened else "Minute %d: Sprung in die Bosshalle" % int(Bosses.SLOTS[next] / 60.0), Ui.hud(), 18, COL_W - 28.0):
 				Ui.text(ci, Ui.hud(), x + 28.0, y, part, 18, MapLand.WAY_COL if opened else Ui.MUTED, 0, 0.85)
 				y += 22.0
 		y += 18.0
@@ -166,7 +167,7 @@ static func tally(s: Sim) -> Array:
 		for o in (s.mev.list if kind == "arena" or kind == "wave" else s.places.list):
 			if o["kind"] == kind and o["found"]:
 				n += 1
-				d += 1 if MapLand.sign_of(o, s.time).ends_with("_done") else 0
+				d += 1 if MapLand.sign_of(o).ends_with("_done") else 0
 		if n > 0:
 			out.append([kind, d, n])
 	return out

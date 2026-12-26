@@ -57,12 +57,19 @@ func _ways(sim: Sim) -> void:
 	ENTRY = [[gp.x + out.x * ENTRY_OUT, gp.y + out.y * ENTRY_OUT], [gp.x - out.x * ENTRY_IN, gp.y - out.y * ENTRY_IN]]
 
 func _goal(sim: Sim) -> Vector2:
-	var C: Course = sim.course
-	if C.active() and not C.in_court(sim.hero.x, sim.hero.y):
-		var g := C.goal(sim)
-		if g != Vector2.INF:
-			trip = []
-			return g
+	if sim.course.phase == "won":          # the fight is won: she takes what the boss left, then the portal
+		trip = []
+		var best := Vector2.INF
+		var bd := 700.0
+		for L: Array in [sim.pickups.list, sim.gear.drops]:
+			for p in L:
+				var d := U.pdist(p["x"], p["y"], sim.hero.x, sim.hero.y)
+				if d < bd and (p.get("kind", "") != "rune" or sim.runes.can_take(sim)):
+					bd = d
+					best = Vector2(p["x"], p["y"] + 6.0)
+		if best != Vector2.INF and sim.course.t < 25.0:
+			return best
+		return sim.course.portal if sim.course.portal != Vector2.INF else sim.course.spot
 	if not trip.is_empty():
 		return trip[0]
 	var e := ENTRY.size()
@@ -198,7 +205,7 @@ func input(sim: Sim) -> Dictionary:
 		out["my"] = task.y - hero.y
 		return out
 	for p in sim.pickups.list:
-		if p["kind"] in ["chest", "rune"] and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0:
+		if p["kind"] in ["chest", "rune"] and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0 and (p["kind"] == "chest" or sim.runes.can_take(sim)):
 			out["mx"] = float(p["x"]) - hero.x
 			out["my"] = float(p["y"]) - hero.y
 			return out
@@ -215,6 +222,15 @@ func input(sim: Sim) -> Dictionary:
 			out["mx"] = dir.x
 			out["my"] = dir.y
 			return out
+	if sim.course.phase == "won":          # from find to find and through the portal, without a stay
+		hold = 0
+		var want := _goal(sim)
+		var next := _toward(sim, want) if sim.gen_on else want
+		if sim.gen_on and _field[_cell(sim.nav, hero.x, hero.y)] in range(0, 4):
+			next = want                    # near the goal the field leads her round her own cell: straight on
+		out["mx"] = next.x - hero.x
+		out["my"] = next.y - hero.y
+		return out
 	if hold > 0:
 		hold -= 1
 		return out
@@ -230,7 +246,7 @@ func input(sim: Sim) -> Dictionary:
 		_next()
 		# a trip out of the hall and back through the nearest gate
 		if trip.is_empty() and leg >= ENTRY.size() and places % TRIP_EVERY == 0 and places != tripped_at and not sim.map.gates.is_empty() \
-				and not sim.course.active():
+				and sim.course.phase == "open":
 			tripped_at = places
 			var bg: Array = sim.map.gates[0]
 			for g in sim.map.gates:

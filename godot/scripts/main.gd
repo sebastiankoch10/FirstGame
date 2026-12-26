@@ -16,9 +16,10 @@ extends Node3D
 ## script or only ability=<key>; boss_hp=0.45: it starts with this share of its life; boss_from=A: it stands off her at this angle, 90 above, boss_dist=N units away; without build= and level= she
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
 ## noplaces (a run without the places and goals of the run), nogen (the floor plan of the world instead of a generated
-## map: at=, goto= and the pictures of the earlier parts are in its metres), tasks_done=<step> (pictures: the tasks of
-## the stage count as done there, so the way down opens), map_at=<step> (the map over the game goes on there; reveal: all of it
-## explored, every second place done; tour=U: she walks to the places at most U units off in turn, then to the exit), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
+## map: at=, goto= and the pictures of the earlier parts are in its metres), beat_boss=S (pictures: the boss of a
+## boss place falls after S seconds of the fight, so the portal opens),
+## skip (a roll hurries the jump from the start), portal_show=entry+dragon+... (pictures: these portals stand round her), map_at=<step> (the map over the game goes on there; reveal: all of it
+## explored, every second place done; tour=U: she walks to the places at most U units off in turn, then to the portal), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
 ## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
 ## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
@@ -70,6 +71,9 @@ var world := WorldView.new()
 var rig := CameraRig.new()
 var vista := Vista.new()          # where the camera looks and when it stands back: vistas of the map
 var fx := Fx.new()
+var portal := PortalView.new()
+var more_portals: Array[PortalView] = []
+var passage := Passage.new()        # the picture breaks and is drawn into a portal (Course)
 var audio := Sfx.new()
 var hud := Hud.new()
 var overlay := Overlay.new()
@@ -136,6 +140,7 @@ func _ready() -> void:
 		lv = Campaign.clamp_index(int(Saves.launch.get("level", lv)))
 		klass = String(Saves.launch.get("class", "samurai"))
 	sim = Sim.new(lv, Sim.seed_for(resume, opt))
+	sim.course.may_skip = Settings.v["passage"] or opt.has("skip")
 	sim.set_class("mage" if klass in ["mage", "arkanistin", "arcanist"] else "samurai")
 	var story_pics: bool = opt.keys().any(func(k): return String(k).begins_with("story"))
 	sim.story.on = story_pics             # a picture with one of its options has the names of the story from the start
@@ -148,10 +153,10 @@ func _ready() -> void:
 		sim.places.clock = sim.course.clock      # and the places of the run lie elsewhere every time
 	# the places and goals of a run (run_progress_enabled): in the game and its pictures, not in the boss test
 	sim.places.on = not opt.has("boss") and not opt.has("noplaces") and not opt.has("scene")
-	# a generated map of the world with arenas, wave circles and the way down (w3g_world, K73): in the game and its
+	# a generated map of the world with arenas and wave circles (w3g_world, K73): in the game and its
 	# pictures; the boss test and nogen keep the floor plan
 	if not opt.has("boss") and not opt.has("nogen"):
-		sim.use_gen(maxi(1, int(resume.get("stage", 1))))
+		sim.use_gen(maxi(Course.stage_at(float(opt.get("time", "0"))), int(resume.get("stage", 1))))
 	_keep = true
 	for k in opt:
 		if not REAL_OPTS.has(k):
@@ -311,6 +316,20 @@ func _ready() -> void:
 	if fx.probe.contains("air"):
 		rig.cam.cull_mask &= ~Fx.PROBE_LAYER        # the effects above the ground are left out of the picture
 	fx.tracing = opt.has("events_log")
+	passage.setup()
+	passage.portal = portal
+	passage.ready_for(Vector2(get_window().size))
+	add_child(passage)
+	add_child(portal)
+	if opt.has("portal_show"):                                          # pictures: these portals stand round her all the time
+		var keys := String(opt["portal_show"]).split("+")
+		for i in keys.size():
+			var p := portal if i == 0 else PortalView.new()
+			p.shown = keys[i]
+			p.shown_at = Vector2((i % 5 - 2) * 150.0, -110.0 + 200.0 * floorf(i / 5.0))
+			if i > 0:
+				add_child(p)
+				more_portals.append(p)
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -397,6 +416,7 @@ func _next_level() -> void:
 ## The window is closed (Alt+F4, the cross): like Beenden, a run that goes on is kept (savegame_flush).
 ## Without focus the sound goes quiet unless Ton im Hintergrund is on (Settings.focus).
 func _exit_tree() -> void:
+	_take_ahead(true)
 	U.view_k = 1.0
 
 func _notification(what: int) -> void:
@@ -437,6 +457,8 @@ func _input_state() -> Dictionary:
 		if _solver == null:
 			_solver = Bot.new()
 		var goal := MapLand.aim(sim)
+		if goal == Vector2.INF:
+			goal = Vector2(sim.hero.x, sim.hero.y)
 		var best := INF
 		for o in sim.places.list:
 			var d := U.pdist(sim.hero.x, sim.hero.y, o["x"], o["y"])
@@ -645,9 +667,10 @@ func _physics_process(_dt: float) -> void:
 			for t in ca[1].split(","):
 				sim.progress.choice.append(sim.abilities.card(sim, {"id": int(t), "level": sim.abilities.rank_of(int(t)), "active": AbilityData.is_active(int(t))}))
 			return
-	if opt.has("tasks_done") and steps == int(opt["tasks_done"]):
-		for g in sim.places.goals:
-			g["done"] = true
+	if opt.has("beat_boss") and sim.course.phase == "fight" and sim.course.t >= float(opt["beat_boss"]):
+		var bi := sim.horde.index_of(sim.course.hid)      # pictures of the way after the fight: the boss falls by itself
+		if bi >= 0:
+			sim.horde.hp[bi] = 0.0
 	if opt.has("map_at") and steps == int(opt["map_at"]):
 		if opt.has("reveal"):            # pictures: the whole map explored
 			sim.places.explored.fill(1)
@@ -679,6 +702,7 @@ func _physics_process(_dt: float) -> void:
 			_pack_show()
 		if opt.has("rx"):
 			_demo_reaction()
+		_take_ahead()
 		sim.step(inp)
 		if load_test != null:
 			load_test.step(sim)          # the kills of the step are replaced before the picture
@@ -696,6 +720,14 @@ func _physics_process(_dt: float) -> void:
 					_stop_at = steps + int(opt.get("stop_after", "60"))
 			if e["t"] == "stage_next":
 				_stage_changed()
+			elif e["t"] == "jump_arrive":
+				var gate := sim.course.look()
+				rig.snap(U.to3(gate.x, gate.y, sim.map.floor_h(gate.x, gate.y)))
+			elif e["t"] == "portal_open":
+				_draw_ahead()
+			elif e["t"] == "portal_landed":
+				Settings.passage_seen()
+				sim.course.may_skip = Settings.v["passage"] or opt.has("skip")
 			if fx.tracing:
 				_trace(e)
 			elif e["t"] == "enemy_hit":
@@ -725,9 +757,17 @@ func _process(dt: float) -> void:
 	world.update(dt)
 	var hero := sim.hero
 	rig.pull_want = vista.step(sim, 0.0 if sim.paused() or screens.paused else dt)
-	rig.follow(vista.target(sim), dt)
+	var look := sim.course.look()                 # the passages of the course: the gate that shuts, then her
+	if look == Vector2.INF:
+		rig.follow(vista.target(sim), dt)
+	else:
+		rig.follow(U.to3(look.x, look.y, sim.map.floor_h(look.x, look.y)), dt)
 	U.view_k = rig.wide() + vista.lean.length() / U.VIEW_BOTTOM   # what the game keeps out of the picture stays out of the wider one
 	world.clear_round_hero(rig.cam)
+	portal.update(sim, dt)
+	for p in more_portals:
+		p.update(sim, dt)
+	passage.update(sim, rig, dt)
 	world.atmos.frame(0.0 if sim.paused() or screens.paused else dt, rig)   # the air stands with the game
 	fx.frame(dt)
 	_music()
@@ -736,9 +776,10 @@ func _process(dt: float) -> void:
 			get_tree().quit()
 	elif load_test != null and load_test.frame(sim, dt):
 		get_tree().quit()
-	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling()   # the pages of the pause fill the screen
-	overlay.visible = not sim.story.telling()
-	map.free = not screens.open() and not screens.paused
+	var away := passage.on or sim.course.phase in ["arrive", "away"]      # the picture changes places; what the portal takes is the world without the HUD
+	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling() and not away   # the pages of the pause fill the screen
+	overlay.visible = not sim.story.telling() and not away
+	map.free = not screens.open() and not screens.paused and not away
 	map.said = hud.messages_end
 	map.meter.top = hud.meter_y()
 	map.meter.stands = sim.room == null or not sim.room.show_list
@@ -760,7 +801,7 @@ func _process(dt: float) -> void:
 	if _resumable and sim.over and not _run_gone:
 		_run_gone = true                  # died or won: the saved copy goes at once (savegame_run_end)
 		Saves.run_delete()
-	elif _resumable and not sim.over and not sim.paused() and not screens.paused and sim.time >= 1.0:
+	elif _resumable and not sim.over and not sim.paused() and not screens.paused and not sim.course.passing() and sim.time >= 1.0:
 		_run_t += dt                      # run_resume_step: every 20 s of play, not while a choice or the pause is open
 		if _run_t >= RunSave.INTERVAL:
 			_write_run()
@@ -784,7 +825,33 @@ func _process(dt: float) -> void:
 	if not _on_events.is_empty() and _takes_left <= 0 and steps > _frames_until + 2:
 		get_tree().quit()
 
-## On the way down the level is a new map: its stage, ground, water and lights, the sparks' floors, the camera at her.
+var _ahead := {}                  # the next map as the other thread made it (_draw_ahead)
+var _ahead_ground := {}           # and the pictures of its ground
+var _ahead_task := -1
+
+## While the portal stands open the next map is made beside the game: drawn at the jump it would hold the picture up.
+func _draw_ahead() -> void:
+	if not sim.gen_on or sim.course.slot == 5 or _ahead_task >= 0:
+		return
+	var base := sim.base_map
+	var sd := sim.places.seed_of(sim)
+	var n := sim.stage + 1
+	_ahead_task = WorkerThreadPool.add_task(func() -> void:
+		_ahead = Sim.draw_map(base, sd, n)
+		_ahead_ground = StageBuilder.draw((_ahead["map"] as WorldMap).data["gen"]))
+
+## Hands the finished map over; at the end of the game it waits for the thread.
+func _take_ahead(wait: bool = false) -> void:
+	if _ahead_task < 0 or not (wait or WorkerThreadPool.is_task_completed(_ahead_task)):
+		return
+	WorkerThreadPool.wait_for_task_completion(_ahead_task)
+	_ahead_task = -1
+	sim.ahead = _ahead
+	StageBuilder.ahead = _ahead_ground
+	_ahead = {}
+	_ahead_ground = {}
+
+## Through the portal the level is a new map: its stage, ground, water and lights, the sparks' floors, the camera at her.
 func _stage_changed() -> void:
 	world.rebuild_stage()
 	fx.stage_changed()
@@ -908,7 +975,7 @@ func _suspend() -> bool:
 func _hint() -> void:
 	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
-		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 Minute 25   F12 Minute 30"] if _testing else []
+		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 vor den Sprung   F12 Minute 30"] if _testing else []
 	hud.test_line = TestMenu.game_line(sim, opt) if _testing else ""
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -954,9 +1021,13 @@ func _test_key(code: int) -> void:
 				sim.room.set_minute(sim, 25 if code == KEY_F11 else 30)
 				said = "Minute %d" % sim.room.minute
 			else:
-				sim.time = maxf(sim.time, 1500.0 if code == KEY_F11 else 1800.0)
-				sim.set_multipliers()
-				said = "Minute %d" % int(sim.time / 60.0)
+				# shortly before the next jump into the boss place, or before the last one; the bosses until then count as beaten
+				var s := sim.course.next_main(sim) if code == KEY_F11 else 5
+				if s > 0 and sim.course.phase == "open":
+					sim.time = maxf(sim.time, Bosses.SLOTS[s] - 5.0 + sim.held)
+					sim.bosses.start_at(sim.clock())
+					sim.set_multipliers()
+				said = "Minute %d" % int(sim.clock() / 60.0)
 	if said != "":
 		hud.toast(said, Color("A7DEDC"))
 	_hint()

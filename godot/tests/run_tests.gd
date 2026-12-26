@@ -167,6 +167,7 @@ func _init() -> void:
 		suite("world")
 		suite("living")
 		suite("course")
+		suite("course_worlds")
 		suite("places")
 		suite("map")
 		suite("gen")

@@ -159,6 +159,15 @@ func add_box(r: Rect2) -> void:
 	_list(10000 + n, r.position.x, r.position.y, r.end.x, r.end.y)
 	_mark_open()
 
+## A wall that was added goes again (the gates of the boss place open): the index is built anew.
+func remove_box(r: Rect2) -> void:
+	for n in range(boxes.size() - 1, -1, -1):
+		var b: Array = boxes[n]
+		if is_equal_approx(b[0], r.get_center().x) and is_equal_approx(b[1], r.get_center().y) and is_equal_approx(b[2], r.size.x * 0.5) and is_equal_approx(b[3], r.size.y * 0.5):
+			boxes.remove_at(n)
+			break
+	_index()
+
 ## Round islands that block feet, added while the level runs (the pieces of the places of a run, w3_block_add).
 func add_circles(list: Array) -> void:
 	for c in list:

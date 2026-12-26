@@ -59,7 +59,7 @@ func life(sim, sc: Dictionary) -> float:
 
 ## Its damage at the minute of the run (global.monster_damage_multiplier, at least the minute of its encounter).
 func hurt(sim, b: Dictionary, base: float) -> float:
-	var minute := maxf(sim.time / 60.0, float(b["scaling"]["minute"]))
+	var minute := maxf(sim.clock() / 60.0, float(b["scaling"]["minute"]))
 	return base * float(sim.level_dmg) * (1.0 + minute * Sim.DMG_PER_MINUTE)
 
 func phase_of(share: float) -> int:

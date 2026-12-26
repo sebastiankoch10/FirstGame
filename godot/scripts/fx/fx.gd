@@ -108,7 +108,6 @@ const GOLDEN := Color(1.0, 0.8, 0.4)
 const PALE := Color(0.75, 0.88, 1.0)
 const PLACE_PULSE := Color8(210, 230, 255)
 const MEV_WAVE_PULSE := Color8(210, 230, 255)
-const MEV_PORTAL_PULSE := Color8(190, 140, 255)
 const PLACE_SOUND := {"ruin": "level_up", "altar": "spell_upgrade", "spring": "heal_cast", "shrine": "level_up", "camp": "ui_click"}
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
 const FAM_COL := [Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
@@ -129,6 +128,39 @@ func _forest_burst(e: Dictionary) -> void:
 	var p := _fig(e["x"], y, 14.0)
 	glow(p, col, float(e["r"]) / 18.0, 0.3, 1.2, 0.18)
 	burst("spark", p, 0.7)
+
+## A gate of the boss place falls shut (WorldView._gates turns it): it slams GATE_SHUT later (its sound holds the strike at that
+## moment), the one in view is heard.
+var _slams: Array = []
+
+## A portal flares: it tears open, or it throws her out.
+func _portal_burst(e: Dictionary, key: String) -> void:
+	if not enabled:
+		return
+	var look: Dictionary = PortalView.LOOKS.get(key, PortalView.LOOKS["entry"])
+	var mat := BossMatter.of(look["deep"])
+	var y := float(e["y"])
+	flash(_fig(e["x"], y, 34.0), BossMatter.LAMP[mat], 5.0, 300.0 / U.UNITS_PER_M, 0.4)
+	ring(e["x"], y, 10.0, 120.0, 0.5, BossMatter.LAMP[mat], 1.6, 0.05)
+	burst("spark", _fig(e["x"], y, 34.0), 1.0)
+
+func _gate(e: Dictionary) -> void:
+	_slams.append([WorldView.GATE_SHUT * 0.94, e["x"], e["y"], int(e["gate"]) == sim.course.show_gate])
+	if int(e["gate"]) == sim.course.show_gate:
+		audio.play("gate_slam", 1.0)
+
+func _slam_step(dt: float) -> void:
+	for i in range(_slams.size() - 1, -1, -1):
+		var s: Array = _slams[i]
+		s[0] -= dt
+		if s[0] > 0.0:
+			continue
+		_slams.remove_at(i)
+		if s[3]:
+			rig.add_trauma(0.45)
+		if enabled:
+			for k in [-60.0, 0.0, 60.0]:
+				matter.thud(_fig(s[1] + k, float(s[2]) + 14.0, 1.0), 3.4, 1.0)
 
 ## Water splashes, dry ground gives dust: spray and dust 0..1.
 func _wet(x: float, y: float, strength: float, spray: float = 0.0, dust: float = 0.0) -> void:
@@ -340,20 +372,33 @@ func handle(e: Dictionary) -> void:
 			audio.play("level_up", 0.9)
 		"guardian_wake":
 			audio.play("boss_phase", 0.9)        # the guard place wakes: the guardian rises (guardian_wake)
-		# the events of a generated map (map_events): an arena or a wave circle wakes, a wave circle is held (a pale
-		# pulse), the way down opens; while it is open overlapping violet pulses in its arch read from afar
+		# the events of a generated map (map_events): an arena or a wave circle wakes, a wave circle is held (a pale pulse)
 		"mev_start":
 			audio.play("boss_phase", 0.9)
 		"mev_done":
 			if e["kind"] == "wave":
 				audio.play("level_up", 0.9)
 				flash(_fig(e["x"], e["y"], 20.0), MEV_WAVE_PULSE, 4.0, 260.0 / U.UNITS_PER_M, 0.5)
-		"mev_portal":
-			audio.play("spell_upgrade", 0.9)
-		"mev_pulse":
-			flash(_fig(e["x"], e["y"], 30.0), MEV_PORTAL_PULSE, 4.5, 250.0 / U.UNITS_PER_M, 0.8)
+		"gate_shut":
+			_gate(e)
+		# the ways between the boss places and the stages (Course; the picture itself: Passage, PortalView)
+		"jump_leave":
+			audio.play("jump_break", 1.0)
+			rig.add_trauma(0.5)
+		"portal_out":
+			audio.play("e_wind_big", 0.9)
+			_portal_burst(e, "entry")
+		"portal_landed":
+			audio.play("e_earth_hit", 0.7)
+			_wet(e["x"], float(e["y"]) + Hazards.FEET, 1.6, 0.6, 0.5)
+		"portal_open":
+			audio.play("portal_open", 1.0)
+			_portal_burst(e, String(e["key"]))
+			rig.add_trauma(0.2)
+		"jump_away":
+			audio.play("portal_take", 1.0)
 		"stage_next":
-			audio.play("boss_spawn", 0.9)
+			audio.play("jump_mend", 1.0)
 		"run_won":
 			if sim.story.finale.phase == "" or not sim.story.finale.right:      # the true end stays quiet
 				audio.play("level_up", 1.0)
@@ -881,6 +926,7 @@ func _bite(e: Dictionary) -> void:
 # ---------------------------------------------------------------- every frame
 
 func frame(dt: float) -> void:
+	_slam_step(0.0 if sim.paused() else dt)
 	busy = sim.abilities.active.any(func(f: Form): return f.runes.size() > 1)
 	calm = [[_fig(sim.hero.x, sim.hero.y, 30.0), 0.6, 2.6]]
 	for b in sim.bosses.list:

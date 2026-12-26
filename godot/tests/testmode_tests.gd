@@ -142,7 +142,7 @@ func test_launch_scene_run() -> void:
 	T.check("testmode: Lauf starten: the minute, the heroine of it, talents of its act (or left free, or a preset), equipment of the minute (run_test_start)",
 		r["run"] == "24" and r["time"] == "1440" and r["preset"] == "24" and r["talents"] == "3" and r["gear"] == "3"
 		and r2["talents_free"] == "3" and r2["gear"] == "1" and r3["talents"] == "4" and not r.has("scene"), "%s | %s | %s" % [r, r2, r3])
-	T.check("testmode: Direkt: Wandel starts ten seconds before minute 25", w["run"] == "25" and float(w["time"]) == 1490.0, str(w))
+	T.check("testmode: Direkt: Sprung starts ten seconds before minute 10", w["run"] == "10" and float(w["time"]) == 590.0, str(w))
 
 func test_title() -> void:
 	TestMenu.cfg = _cfg0.duplicate()

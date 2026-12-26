@@ -75,9 +75,9 @@ func put_out() -> void:
 func due(sim) -> int:
 	if not on:
 		return 0
-	if sim.time >= yellow_next:
+	if sim.clock() >= yellow_next:
 		return YELLOW
-	if sim.time >= blue_next and living(BLUE) < BLUE_MAX:
+	if sim.clock() >= blue_next and living(BLUE) < BLUE_MAX:
 		return BLUE
 	return 0
 
@@ -125,11 +125,11 @@ func bring(sim, view: Rect2, sort: int, mid: float, spread: float, room: int) ->
 func make(sim, who: Array, sort: int, abils: Array = [], announce: bool = true) -> Dictionary:
 	var H: Horde = sim.horde
 	var A := abils if not abils.is_empty() else draw(sim, sort)
-	var share := clampf(sim.time / 1800.0, 0.0, 1.0)
-	if sort == YELLOW and sim.time >= yellow_next:         # one that comes out of turn (a circle of waves) leaves the clock alone
-		yellow_next = sim.time + lerpf(YELLOW_GAP[0], YELLOW_GAP[1], share)
-	elif sort == BLUE and sim.time >= blue_next:
-		blue_next = sim.time + lerpf(BLUE_GAP[0], BLUE_GAP[1], share)
+	var share := clampf(sim.clock() / 1800.0, 0.0, 1.0)
+	if sort == YELLOW and sim.clock() >= yellow_next:         # one that comes out of turn (a circle of waves) leaves the clock alone
+		yellow_next = sim.clock() + lerpf(YELLOW_GAP[0], YELLOW_GAP[1], share)
+	elif sort == BLUE and sim.clock() >= blue_next:
+		blue_next = sim.clock() + lerpf(BLUE_GAP[0], BLUE_GAP[1], share)
 	var P := {"id": _next, "sort": sort, "abils": A, "lead": 0, "sign": 0, "n": who.size(), "x": 0.0, "y": 0.0, "near": INF, "clock": {}, "called": 0, "members": []}
 	_next += 1
 	made[sort] += 1
@@ -162,7 +162,7 @@ func make(sim, who: Array, sort: int, abils: Array = [], announce: bool = true) 
 func draw(sim, sort: int) -> Array:
 	var out: Array = [_from_bag(sim, "blue", out_of(true), [])]
 	if sort == YELLOW:
-		for k in 2 if sim.time >= THREE_FROM else 1:
+		for k in 2 if sim.clock() >= THREE_FROM else 1:
 			out.append(_from_bag(sim, "yellow", out_of(false), out))
 	return out
 

@@ -16,7 +16,6 @@ const PLACE_COL := Color8(0xb8, 0xe0, 0xa0)
 const ARENA_COL := Color("f08a5f")
 const WAVE_COL := Color("f0d080")
 const RING_COL := Color8(198, 226, 240)
-const PORTAL_HINT_COL := Color("b48cff")
 const GUARD_TOP := 170.0           # the life bar of a guardian: 164 art pixels tall (figur.json standhoehe_px), and a gap
 const SIGN_H := 178.0             # the sign floats this many art pixels over the feet of a resting guardian (sign_y)
 
@@ -134,13 +133,21 @@ func _bodies() -> void:
 			_ring(p[0], p[1], p[2], Color("FF6F95", 0.7))
 	_ring(sim.hero.x, sim.hero.y, Hero.BODY_R, Color("7AE3DE"))
 
-## While the level closes, an arrow at the edge of the screen shows the way to the open gate of the boss place, or the
-## next corner of the way round it (dwp_goal_arrow_draw, hc_goal_arrow): it sits where the line from her to the goal
-## leaves the safe part of the screen, the word BOSS a little behind its tip; nothing while the goal is on screen.
+## The portal after the boss of ten minutes: out of view an arrow at the edge of the screen shows the way back to it, in
+## view its name stands on a plate beside it.
 func _goal_arrow() -> void:
-	var g := sim.course.goal(sim)
-	if g != Vector2.INF:
-		_edge_arrow(g, Course.ARROW_COL, "BOSS")
+	var g := sim.course.goal()
+	if g == Vector2.INF or not _edge_arrow(g, Course.ARROW_COL, "PORTAL"):
+		return
+	var mid := U.to3(g.x, g.y, sim.map.floor_h(g.x, g.y)) + Vector3(0, PortalView.OVAL.y, -PortalView.BEHIND)
+	if cam.is_position_behind(mid):
+		return
+	var act := "hindurchgehen: " + ("naechste Etage" if sim.course.slot < 5 else "Level beenden")
+	var q := cam.unproject_position(mid)
+	var off := cam.unproject_position(mid + Vector3(PortalView.OVAL.x + 0.5, 0, 0)).x - q.x + _plate_w("PORTAL", act) * 0.5
+	var side := -1.0 if q.x - off * 2.0 > 20.0 else 1.0          # beside it: before it lies what the boss left
+	var foot := cam.unproject_position(mid - Vector3(0, PortalView.OVAL.y, 0)).y
+	_plate(Vector2(q.x + side * off, maxf(foot - 95.0, 90.0)), "PORTAL", act, Course.ARROW_COL, false)      # low, under the messages
 
 ## An arrow at the edge of the screen toward the goal g with its word a little behind the tip (hc_goal_arrow); true
 ## while the goal is on screen (no arrow then).
@@ -168,28 +175,6 @@ func _edge_arrow(g: Vector2, col: Color, word: String) -> bool:
 	Ui.fade_h(self, Rect2(w.x - ww * 0.5 - 22.0, w.y - 14.0, ww + 44.0, 28.0), Color(0.02, 0.015, 0.03, 0.6 * a), 0.3)
 	Ui.text(self, Ui.serif_b(), w.x, w.y, word, 20, Color(col, a), 1, 0.9)
 	return false
-
-## The way down while it is open (mev_portal_hint_draw): out of view an arrow in its violet at the edge of the screen
-## with ABSTIEG behind it; in view its glow and its name on a plate before the arch, and while she stands in it a ring
-## at her feet that fills over the time to the next stage.
-func _portal_hint() -> void:
-	var M := sim.mev
-	if not M.on or not M.portal_open or M.portal.is_empty():
-		return
-	var P := Vector2(M.portal["x"], M.portal["y"])
-	if not _edge_arrow(P, PORTAL_HINT_COL, "ABSTIEG"):
-		return
-	var g3 := U.to3(P.x, P.y, sim.map.floor_h(P.x, P.y))
-	if cam.is_position_behind(g3):
-		return
-	var q := cam.unproject_position(g3)
-	_glow(q, PORTAL_HINT_COL)
-	_plate(q, "WEG NACH UNTEN", "hineintreten", PORTAL_HINT_COL, U.pdist(sim.hero.x, sim.hero.y, P.x, P.y) < NEAR)
-	var f := clampf(M.portal_t / MapEvents.PORTAL_SECONDS, 0.0, 1.0)
-	if f > 0.0:
-		var c := _screen(sim.hero.x, sim.hero.y, 0.0)
-		draw_arc(c, 24.0 * GUI, 0.0, TAU, 40, Color(0, 0, 0, 0.45), 3.0 * GUI, true)
-		draw_arc(c, 24.0 * GUI, -PI * 0.5, -PI * 0.5 + TAU * f, 40, PORTAL_HINT_COL, 3.0 * GUI, true)
 
 ## The map over the game shows the ways itself, at its own rim: no second arrow beside it.
 func _map_lies() -> bool:
@@ -293,7 +278,7 @@ func _marks() -> void:
 			if o["t"] > 0.0:
 				_ring(o["x"], o["y"], Places.RUIN_RADIUS * float(o["t"]) / Places.RUIN_SECONDS, Color(RING_COL, 0.8), 3.0, Color(0, 0, 0, 0.35))
 	for e in sim.mev.list:                  # an arena or a wave circle that still waits
-		if e["state"] != "idle" or sim.time >= MapEvents.UNTIL:
+		if e["state"] != "idle" or MapEvents.closed(sim):
 			continue
 		if e["kind"] == "arena":
 			L.append([e["dx"], e["dy"], ARENA_COL, "ARENA", "hineintreten: der Waechter erwacht", -1.0])
@@ -338,7 +323,7 @@ func _glow(q: Vector2, col: Color) -> void:
 ## Its name and what to do on a dark plate under q, and under her feet when she is near it (hc_plate).
 func _plate(q: Vector2, nm: String, act: String, col: Color, near: bool) -> void:
 	var hero := sim.hero
-	var w := maxf(Ui.text_w(Ui.serif_b(), nm, 20), Ui.text_w(Ui.hud(), act, 16)) + 42.0
+	var w := _plate_w(nm, act)
 	var top := q.y + 18.0
 	var hf := U.to3(hero.x, hero.y, sim.map.floor_h(hero.x, hero.y))
 	if near and not cam.is_position_behind(hf):
@@ -350,6 +335,9 @@ func _plate(q: Vector2, nm: String, act: String, col: Color, near: bool) -> void
 	draw_rect(r, Color(col, 0.55), false, 1.5)
 	Ui.text(self, Ui.serif_b(), q.x, r.position.y + 20.0, nm, 20, col, 1, 0.8)
 	Ui.text(self, Ui.hud(), q.x, r.position.y + 45.0, act, 16, Color8(0xe9, 0xdc, 0xc0), 1, 0.8)
+
+func _plate_w(nm: String, act: String) -> float:
+	return maxf(Ui.text_w(Ui.serif_b(), nm, 20), Ui.text_w(Ui.hud(), act, 16)) + 42.0
 
 ## The sign over a resting guardian (guardian_sign_draw): six pictures in a slow beat, it floats while it rests and
 ## fades while it rises.
@@ -452,7 +440,6 @@ func _draw() -> void:
 		_signs()
 		_markers()
 		_goal_arrow()
-		_portal_hint()
 	if show_numbers:
 		_numbers()
 	for n: Array in plates:                              # over the numbers: they rise from the same heads

@@ -18,7 +18,7 @@ updated: 2026-12-26
 | Jeder Boss für sich: Angriffe, Drehbuch, Offenes | [[Bosskatalog]] |
 | Figuren und Angriffe der Bosse im Bild | [[Bosse im Bild]] |
 | Kampagne, sechs Welten, Licht, Wetter, Höhe und Tiefe, Wandel | [[Welten]] |
-| Erzeugte Karten, Etagen, Arenen, Fundorte, Laufziele, Weltverlauf ab Minute 25 | [[Karten & Etagen]] |
+| Erzeugte Karten, Etagen, Arenen, Fundorte, Laufziele, Verlauf mit Bosshallen und Portalen | [[Karten & Etagen]] |
 | HUD, Fenster, Pause, Schadensmesser, Buffs, Karte, Gamepad | [[Oberfläche]] |
 | Titelmenü, Spielstände, Lauf fortsetzen, Einstellungen | [[Titel & Spielstände]] |
 | Effekte, Feuer, Leuchtspuren, Zauber im Bild, Kamera | [[Effekte]] |

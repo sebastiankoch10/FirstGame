@@ -1,455 +1,417 @@
 class_name Course
 extends RefCounted
-## The course of a level (dwp_* of scripts/world_progression of the GameMaker version; Kampf & Begegnungen 9 and 10),
-## all numbers unchanged. The boss place of the floor plan (WorldMap.hall) stands from the start with all its gates
-## open. At minute 25 the level closes: one gate stays open, drawn from the seed of the run (first the side, then a gate
-## of it), the others shut while they are out of view; a mist comes from the far edge toward the boss place, one layer
-## of 128 units at a time, and stands before it after 55 s; outside the zone it drains life in small steady ticks. The
-## horde comes in capped waves instead of the steady inflow. The miniboss of minute 25 waits in the boss place and the
-## final boss wakes there from minute 30 (Bosses, the boss place); after the final boss the level is done.
-## Phases: open -> closing -> arena (she is in the boss place) -> boss -> cleared -> done.
+## The course of a level (user 26.12.2026; Kampf & Begegnungen 10): three stages of ten minutes, each a map of its own
+## with the boss place of the world. At minute 10, 20 and 30 she is pulled into the boss place wherever she stands:
+##   open    the map is free. A miniboss that still lives has to fall first; the guardian of a small arena goes.
+##   leave   the game stands, the picture breaks and is drawn into a portal (the picture: Passage)
+##   arrive  the boss place: its gates shut, the portal throws her out, the boss appears
+##   fight   locked in, no horde, the clock of the run stands (Sim.held)
+##   won     the gates open, a portal stands where the boss fell; no enemies, the clock stands: she may fetch what lies
+##           on the map and walks into the portal when she likes
+##   away    the portal takes her; after minute 10 and 20 the next stage is built behind the picture
+##   land    the next stage: the picture comes together again, the clock goes on
+##   done    after the boss of minute 30 the level is done
+## Replaces the closing level of before (mist from minute 25, one gate open, the miniboss in the boss place) and the way
+## down that opened with the two tasks of a stage.
 
-const CELL := 128.0               # DWP_CELL: one layer of the mist
-const T_TRANSITION := 1500.0      # minute 25
-const T_BOSS := 1800.0            # minute 30
-const POP_CLOSING := 0.5          # shares of the normal population while the level closes,
-const POP_COURT := 0.4            # in the boss place without a boss,
-const POP_FIGHT := 0.25           # in the boss place while a boss lives
-const WAVE_PAUSE := 6.0           # seconds between two waves at least
-const WAVE_CLEAR := 220.0         # no enemy appears this close to the line between her and the boss
-const CLOSE_SECONDS := 55.0       # the mist reaches the boss place after this time
-const VIEW_MARGIN := 128.0
-const ROUTE_MARGIN := 150.0       # the way round the boss place runs this far outside its walls
-const MIST_GRACE := 1.2           # in the mist: grace before it hurts,
-const MIST_TICK := 0.5            # tick length,
-const MIST_DAMAGE_PCT := 0.03     # share of the maximum life per tick
-const CLEAR_SECONDS := 10.0       # from the fall of the final boss to the end of the level (clear_timer)
-const SIDE_NAMES: Array[String] = ["West", "Ost", "Nord", "Sued"]
-const HINT_COL := Color8(214, 236, 190)
-const MIST_COL := Color8(255, 150, 170)
-const ARROW_COL := Color8(0xba, 0xf0, 0xb0)   # uk_hex($b0f0ba): BGR of GameMaker
-## Words of the course per world (dwp_text): the mist drives into the boss place (forest: the clearing before the outer
-## gate of the temple; temple: the hall of the descent; sunken temple: the dry hall; Nebelgrat: the upper court).
+const CALL := 10.0                # the HUD counts down these last seconds
+const GRACE := 6.0                # after a miniboss that held the jump up: time to take what it left
+const LEAVE := 2.1
+const ARRIVE := 3.7
+const AWAY := 1.7
+const LAND := 1.7
+const FAST := 7.0                 # a passage she knows runs this much faster once she rolls
+const GATES_AT := 0.3             # of arrive: the gates begin to shut,
+const PAN := [1.25, 2.3]          # the camera goes from the gate to her,
+const OUT := [2.5, 3.15]          # the portal throws her out
+const LAND_OUT := [0.75, 1.35]    # and on the next stage
+const PORTAL_WAIT := 0.8          # after the body of the boss is gone
+const PORTAL_OPEN := 1.0          # it opens this long and takes nobody yet
+const ENTER_R := 46.0
+const ENTER_T := 0.22
+const ARROW_COL := Color8(210, 180, 255)
+const HINT_COL := Color8(238, 224, 255)
+## Words of the course per world.
 const TEXTS := {
-	"schrein": {"begin": "Nebel zieht ueber das Wasser! In den Saal durch das ", "mist": "Im Nebel! Zurueck auf den Weg in den Saal.",
-		"closing": "Der Nebel schliesst den Tempel in ", "goal": "in den Saal", "closed": "Der Tempel liegt im Nebel", "wake": "Der Saal erwacht in ",
-		"stir": "Etwas regt sich im Saal ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Der Saal bebt ...",
-		"boss": "Der Waechter des versunkenen Tempels erwacht.", "done": "Der versunkene Tempel ist bezwungen.",
-		"title": "VERSUNKENER TEMPEL BEZWUNGEN", "place": "Saal", "gate": "tor"},
-	"tempel": {"begin": "Nebel zieht durch die Hoefe! Zur Halle des Abstiegs durch das ", "mist": "Im Nebel! Zurueck auf den Weg zur Halle.",
-		"closing": "Der Nebel schliesst den Tempel in ", "goal": "zur Halle", "closed": "Der Tempel liegt im Nebel", "wake": "Die Halle erwacht in ",
-		"stir": "Etwas regt sich in der Halle ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Die Halle bebt ...",
-		"boss": "Der Waechter des Abstiegs erwacht.", "done": "Der Tempel ist bezwungen.", "title": "TEMPEL BEZWUNGEN",
-		"place": "Halle des Abstiegs", "gate": "tor"},
-	"wald": {"begin": "Nebel zieht durch den Wald! Zur Lichtung am Tempeltor ueber den ", "mist": "Im Nebel! Zurueck auf den Weg zur Lichtung.",
-		"closing": "Der Nebel schliesst den Wald in ", "goal": "zur Lichtung", "closed": "Der Wald liegt im Nebel", "wake": "Die Lichtung erwacht in ",
-		"stir": "Etwas regt sich auf der Lichtung ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Das Tempeltor bebt ...",
-		"boss": "Der Waechter des Tempeltors erwacht.", "done": "Der Wald ist bezwungen.", "title": "WALD BEZWUNGEN",
-		"place": "Lichtung am Tempeltor", "gate": "pfad"},
-	"nebelgrat": {"begin": "Nebel steigt aus dem Tal! In den Oberen Hof durch das ", "mist": "Im Nebel! Zurueck auf den Weg zum Oberen Hof.",
-		"closing": "Der Nebel schliesst die Burg in ", "goal": "zum Oberen Hof", "closed": "Die Burg liegt im Nebel", "wake": "Der Obere Hof erwacht in ",
-		"stir": "Etwas regt sich vor dem Bergfried ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Das Tor des Bergfrieds bebt ...",
-		"boss": "Der Waechter von Nebelgrat erwacht.", "done": "Burg Nebelgrat ist bezwungen.", "title": "NEBELGRAT BEZWUNGEN",
-		"place": "Oberer Hof", "gate": "tor"},
-	"glaswueste": {"begin": "Das Gewitter zieht sich zusammen! In den Glutkrater durch die ", "mist": "Im Glasstaub! Zurueck auf den Weg zum Krater.",
-		"closing": "Glasstaub schliesst die Wueste in ", "goal": "zum Glutkrater", "closed": "Die Wueste liegt im Glasstaub", "wake": "Der Krater erwacht in ",
-		"stir": "Etwas zieht seine Kreise unter dem Glas ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Das Glas bekommt Risse ...",
-		"boss": "Der Waechter des Glutkraters erwacht.", "done": "Die Wueste aus Glas ist bezwungen.", "title": "WUESTE AUS GLAS BEZWUNGEN",
-		"place": "Glutkrater", "gate": "bresche"},
-	"goldstadt": {"begin": "Ein Sandsturm zieht auf! In die Pyramide ueber die ", "mist": "Im Sandsturm! Zurueck auf den Weg zur Pyramide.",
-		"closing": "Der Sandsturm schliesst die Stadt in ", "goal": "zur Pyramide", "closed": "Die Stadt liegt im Sandsturm", "wake": "Die Pyramide erwacht in ",
-		"stir": "Etwas regt sich in der Pyramide ...", "guard": "Ein Waechter stellt sich dir in den Weg.", "seal": "Das Sonnentor bebt ...",
-		"boss": "Der Waechter der goldenen Stadt erwacht.", "done": "Die goldene Stadt ist bezwungen.", "title": "GOLDENE STADT BEZWUNGEN",
-		"place": "Pyramide", "gate": "bruecke"},
+	"schrein": {"goal": "in den Saal", "boss": "Der Waechter des versunkenen Tempels erwacht.", "done": "Der versunkene Tempel ist bezwungen.",
+		"title": "VERSUNKENER TEMPEL BEZWUNGEN", "place": "Saal"},
+	"tempel": {"goal": "in die Halle des Abstiegs", "boss": "Der Waechter des Abstiegs erwacht.", "done": "Der Tempel ist bezwungen.",
+		"title": "TEMPEL BEZWUNGEN", "place": "Halle des Abstiegs"},
+	"wald": {"goal": "zur Lichtung am Tempeltor", "boss": "Der Waechter des Tempeltors erwacht.", "done": "Der Wald ist bezwungen.",
+		"title": "WALD BEZWUNGEN", "place": "Lichtung am Tempeltor"},
+	"nebelgrat": {"goal": "in den Oberen Hof", "boss": "Der Waechter von Nebelgrat erwacht.", "done": "Burg Nebelgrat ist bezwungen.",
+		"title": "NEBELGRAT BEZWUNGEN", "place": "Oberer Hof"},
+	"glaswueste": {"goal": "in den Glutkrater", "boss": "Der Waechter des Glutkraters erwacht.", "done": "Die Wueste aus Glas ist bezwungen.",
+		"title": "WUESTE AUS GLAS BEZWUNGEN", "place": "Glutkrater"},
+	"goldstadt": {"goal": "in die Pyramide", "boss": "Der Waechter der goldenen Stadt erwacht.", "done": "Die goldene Stadt ist bezwungen.",
+		"title": "GOLDENE STADT BEZWUNGEN", "place": "Pyramide"},
 }
 
 var world := "schrein"
 var phase := "open"
-var t := 0.0                      # seconds since the level began to close
-var gate_seed := 1                # of the gate draw: the seed of the run (plus the clock in a real game)
-var clock := 0                    # a real game adds this to the seed, so the way in changes from run to run
-var rng := 1
-var tick := 0.0
+var t := 0.0                      # seconds in this phase
+var clock := 0                    # a real game adds this to the seed of the places, so they lie elsewhere every time
+var slot := -1                    # of the boss this jump leads to: 1, 3, 5 (Bosses.SLOTS)
+var hid := 0                      # the boss that fights
+var boss_key := ""                # who it was: its portal is made of what it was
+var may_skip := false             # she has seen a passage before (main.gd): a roll hurries the next
+var hurry := false
 var built := false
-var gates: Array = []             # {side 0 W 1 O 2 N 3 S, x, y, ox, oy (where the way arrives outside), w, shut}
-var gate_open := -1
-var gate := {}                    # the gate the way leads to (dwp_gate_set)
-var inner := Rect2()              # the boss place inside its walls (ix0..ix1)
-var outer := Rect2()              # with its walls (ax0..ax1)
-var c := Vector2()                # its middle
-var zone_r := 1.0e9               # the mist stands beyond this distance from the middle
-var zone_max := 1.0e9
-var zone_min := 0.0
-var zone_layers := 1
-var exposure := 0.0
-var mist_timer := 0.0
-var mist_hits := 0
-var clear_timer := -1.0
-var msg := ""
-var msg_time := 0.0
-var p0 := Vector2()
-var path_len := 1.0
-var placed := 0                   # gates shut
-var wave_pause := 0.0             # the capped waves of the closing level (population_wave_step)
-var waves := 0
-var wave_cap := 0
+var gates: Array = []             # {side 0 W 1 O 2 N 3 S, x, y, w, shut}
+var show_gate := -1               # the one the camera sees shut
+var inner := Rect2()              # the boss place inside its walls
+var c := Vector2()                # its middle; at the end of the story the middle of the mist (Finale)
+var zone_r := 1.0e9               # the mist of the end of the story stands beyond this distance
+var gate_in := Vector2()          # the portal she comes out of,
+var spot := Vector2()             # where she lands,
+var boss_at := Vector2()          # and where the boss appears
+var portal := Vector2.INF         # the portal after the victory, INF: none
+var portal_t := 0.0               # seconds since it opened
+var held_up := false              # a miniboss held the jump up,
+var grace := 0.0                  # and this long she has to take what it left
+var _in_t := 0.0
+var _gone_t := 0.0
+var _from := Vector2()
 
-## The level has a course: a boss place, the timed schedule and no boss test (dwp_level_enabled).
+## The level has a course: a boss place, the bosses of the schedule and no boss test.
 func enabled(sim) -> bool:
 	return sim.map.hall.has_area() and sim.bosses.on and sim.bosses.test.is_empty()
-
-func active() -> bool:
-	return phase != "open" and phase != "done"
 
 func text(key: String) -> String:
 	return String(TEXTS.get(world, TEXTS["schrein"]).get(key, ""))
 
-func _rand(limit: int) -> int:
-	rng = (rng * 16807) % 2147483647
-	return int(floorf(float(rng) / 2147483647.0 * limit))
-
-func _message(s: String, seconds: float = 5.0) -> void:
-	msg = s
-	msg_time = seconds
-
 func in_court(x: float, y: float) -> bool:
-	return x > inner.position.x and x < inner.end.x and y > inner.position.y and y < inner.end.y
+	return inner.has_point(Vector2(x, y))
 
-## Taken by the mist: further from the boss place than the edge of the zone, never inside the place (dwp_overgrown).
-func overgrown(x: float, y: float) -> bool:
-	if not active():
-		return false
-	if x > outer.position.x and x < outer.end.x and y > outer.position.y and y < outer.end.y:
-		return false
-	return Vector2(x, y).distance_to(c) > zone_r
+## The game stands while the picture changes places (Sim.step).
+func passing() -> bool:
+	return phase in ["leave", "arrive", "away", "land"]
 
-# ---------------------------------------------------------------- gates
+## The clock of the run stands and nobody comes: from the fight in the boss place until she has gone through the portal.
+func holding() -> bool:
+	return phase == "fight" or phase == "won" or phase == "tale"
 
-## The boss place of the floor plan with its gates; until minute 25 every gate is open (dwp_prepare_fixed).
+## She is not to be seen: before the portal throws her out, and once it has taken her.
+func hidden() -> bool:
+	match phase:
+		"arrive":
+			return t < OUT[0]
+		"land":
+			return t < LAND_OUT[0]
+		"away":
+			return t > 0.45
+	return false
+
+## The stage a run that starts at this second would be on.
+static func stage_at(seconds: float) -> int:
+	var n := 1
+	for k in [1, 3]:
+		n += int(Bosses.SLOTS[k] < seconds)
+	return n
+
+## The next main boss of the schedule, -1 after the last.
+func next_main(sim) -> int:
+	var s: int = sim.bosses.next_slot
+	s += int(s % 2 == 0)
+	return s if s < Bosses.SLOTS.size() else -1
+
+## Small arenas and circles of waves begin no more from a minute before the jump until the next stage.
+func closed(sim, before: float) -> bool:
+	if phase != "open":
+		return true
+	var s := next_main(sim) if enabled(sim) else 5
+	return s < 0 or sim.clock() >= Bosses.SLOTS[s] - before
+
+# ---------------------------------------------------------------- the boss place
+
 func prepare(sim) -> void:
 	var M: WorldMap = sim.map
 	world = M.world
 	inner = M.hall
-	outer = M.hall.grow(32.0)
 	c = M.hall.get_center()
 	gates = []
 	for i in M.gates.size():
-		var g: Array = M.gates[i]
-		var side: int = M.gate_side[i]
-		var dx: float = [-1.0, 1.0, 0.0, 0.0][side]
-		var dy: float = [0.0, 0.0, -1.0, 1.0][side]
-		gates.append({"side": side, "x": g[0], "y": g[1], "ox": g[0] + dx * 200.0, "oy": g[1] + dy * 200.0, "w": M.gate_w[i], "shut": false})
-	if gates.is_empty():
-		return
-	_use_nearest(sim.hero.x, sim.hero.y)
+		gates.append({"side": M.gate_side[i], "x": M.gates[i][0], "y": M.gates[i][1], "w": M.gate_w[i], "shut": false})
 	built = true
 
-func _use_nearest(px: float, py: float) -> void:
-	var best := 0
-	var bd := 1.0e12
-	for q in gates.size():
-		var d := U.pdist(px, py, gates[q]["ox"], gates[q]["oy"])
-		if d < bd:
-			bd = d
-			best = q
-	gate = gates[best]
-
-## First the side from the seed of the run, then a gate of that side (two gates in the north must not make the north
-## twice as likely; dwp_gate_draw).
-func _draw_gate() -> int:
-	var sides: Array = []
-	for g in gates:
-		if not sides.has(g["side"]):
-			sides.append(g["side"])
-	_rand(2)
-	_rand(2)          # the first numbers of a small seed are small: two steps mix them
-	var side: int = sides[_rand(sides.size())]
-	var pick: Array = []
-	for i in gates.size():
-		if gates[i]["side"] == side:
-			pick.append(i)
-	return pick[_rand(pick.size())]
-
-## Name of a gate for the hint: its side, and where a side has two gates, which of them (dwp_gate_name).
-func gate_name(q: int) -> String:
+## The opening of gate q, as thick as its wall.
+func gate_rect(q: int) -> Rect2:
 	var g: Dictionary = gates[q]
-	var word: String = SIDE_NAMES[g["side"]]
-	var twin := false
+	var half := Vector2(g["w"] * 0.5, 20.0) if g["side"] >= 2 else Vector2(20.0, g["w"] * 0.5)
+	return Rect2(Vector2(g["x"], g["y"]) - half, half * 2.0)
+
+func _gates(sim, shut: bool) -> void:
 	for i in gates.size():
-		if i != q and gates[i]["side"] == g["side"]:
-			twin = true
-	if twin:
-		if g["side"] >= 2:
-			word += "west" if g["x"] < c.x else "ost"
-		else:
-			word = ("Nord" if g["y"] < c.y else "Sued") + word.to_lower()
-	return word + text("gate")
-
-## The opening of gate q, as thick as its wall (w3_gate_rect).
-func gate_rect(q: int, pad: float = 0.0) -> Rect2:
-	var g: Dictionary = gates[q]
-	var hw: float = g["w"] * 0.5 + pad
-	var th := 20.0 + pad
-	if g["side"] >= 2:
-		return Rect2(g["x"] - hw, g["y"] - th, 2.0 * hw, 2.0 * th)
-	return Rect2(g["x"] - th, g["y"] - hw, 2.0 * th, 2.0 * hw)
-
-## A gate counts as visible while its opening, with what closes it (up to 2.5 m tall), touches the view.
-func gate_visible(sim, q: int) -> bool:
-	var v := U.view_rect(sim.hero.x, sim.hero.y)
-	var r := gate_rect(q)
-	var m := VIEW_MARGIN
-	return r.end.x > v.position.x - m and r.position.x < v.end.x + m and r.end.y > v.position.y - m and r.position.y < v.end.y + m + 120.0
-
-## Every 0.1 s from minute 25 on: gates that are not this run's way in shut as soon as they are out of view; an enemy
-## in the opening is set in front of it first (dwp_gates_step).
-func _gates_step(sim) -> void:
-	for i in gates.size():
-		var g: Dictionary = gates[i]
-		if i == gate_open or g["shut"] or gate_visible(sim, i):
+		if gates[i]["shut"] == shut:
 			continue
-		var r := gate_rect(i, 30.0)
-		var H: Horde = sim.horde
-		var k := 0
-		for j in H.count:
-			if H.hp[j] > 0.0 and r.has_point(Vector2(H.x[j], H.y[j])):
-				H.x[j] = g["ox"] + ((k % 5) - 2) * 18.0
-				@warning_ignore("integer_division")
-				H.y[j] = g["oy"] + (((k / 5) % 3) - 1) * 18.0
-				k += 1
-		g["shut"] = true
-		placed += 1
-		var shut := gate_rect(i)
-		sim.map.add_box(shut)
-		sim.nav.refresh(shut)
-		sim.emit({"t": "gate_shut", "gate": i})
-
-## Does the segment touch the rectangle? (Liang-Barsky, dwp_seg_rect)
-static func seg_rect(x0: float, y0: float, x1: float, y1: float, r: Rect2) -> bool:
-	var dx := x1 - x0
-	var dy := y1 - y0
-	var t0 := 0.0
-	var t1 := 1.0
-	var p := [-dx, dx, -dy, dy]
-	var q := [x0 - r.position.x, r.end.x - x0, y0 - r.position.y, r.end.y - y0]
-	for i in 4:
-		if p[i] == 0.0:
-			if q[i] < 0.0:
-				return false
+		gates[i]["shut"] = shut
+		var r := gate_rect(i)
+		if shut:
+			sim.map.add_box(r)
 		else:
-			var k: float = q[i] / p[i]
-			if p[i] < 0.0:
-				if k > t1:
-					return false
-				t0 = maxf(t0, k)
-			else:
-				if k < t0:
-					return false
-				t1 = minf(t1, k)
-	return true
+			sim.map.remove_box(r)
+		sim.nav.refresh(r)
+		sim.emit({"t": "gate_shut" if shut else "gate_open", "gate": i, "x": gates[i]["x"], "y": gates[i]["y"]})
 
-## The way to the open gate leads round the boss place when the gate lies behind it: way points are the four corners of
-## the place (with room to walk) and the point in front of the gate; walls are the place and the piece on its north side
-## that reaches the rim (dwp_route). Returns the next point to walk to and the length of the whole way to the gate.
-func route(sim, px: float, py: float) -> Dictionary:
-	var m := ROUTE_MARGIN
-	var tail := U.pdist(gate["ox"], gate["oy"], gate["x"], gate["y"])
-	var wall := outer.grow(40.0)      # ax0 - 40 .. ax1 + 40: in the place or one of its openings (walls are solid)
-	if wall.has_point(Vector2(px, py)):
-		return {"x": c.x, "y": c.y, "len": U.pdist(px, py, c.x, c.y)}
-	if U.pdist(px, py, gate["x"], gate["y"]) < tail:
-		return {"x": gate["x"], "y": gate["y"], "len": U.pdist(px, py, gate["x"], gate["y"])}
-	var F: Rect2 = sim.map.front
-	var hf := F.has_area()
-	var front := F.grow(30.0)
-	var P := [Vector2(px, py), outer.position - Vector2(m, m), Vector2(outer.end.x + m, outer.position.y - m), outer.end + Vector2(m, m),
-		Vector2(outer.position.x - m, outer.end.y + m), Vector2(gate["ox"], gate["oy"])]
-	var n := 6
-	var far := 1.0e12
-	var dist: Array = []
-	var prev: Array = []
-	var used: Array = []
-	for i in n:
-		dist.append(far)
-		prev.append(-1)
-		used.append(false)
-	dist[0] = 0.0
-	for rep in n:
-		var k := -1
-		for i in n:
-			if not used[i] and dist[i] < far and (k < 0 or dist[i] < dist[k]):
-				k = i
-		if k < 0 or k == n - 1:
-			break
-		used[k] = true
-		for j in range(1, n):
-			if used[j]:
-				continue
-			var a: Vector2 = P[k]
-			var b: Vector2 = P[j]
-			if seg_rect(a.x, a.y, b.x, b.y, wall) or (hf and seg_rect(a.x, a.y, b.x, b.y, front)):
-				continue
-			var d: float = dist[k] + a.distance_to(b)
-			if d < dist[j]:
-				dist[j] = d
-				prev[j] = k
-	if prev[n - 1] < 0:
-		return {"x": gate["ox"], "y": gate["oy"], "len": U.pdist(px, py, gate["ox"], gate["oy"]) + tail}
-	var w := n - 1
-	while prev[w] > 0:
-		w = prev[w]
-	if w == n - 1 and U.pdist(px, py, gate["ox"], gate["oy"]) < 90.0:
-		return {"x": gate["x"], "y": gate["y"], "len": U.pdist(px, py, gate["x"], gate["y"])}
-	return {"x": P[w].x, "y": P[w].y, "len": dist[n - 1] + tail}
+## The nearest free ground to p inside the place, at least `away` from `off`.
+func _free(sim, p: Vector2, r: float, off: Vector2 = Vector2.INF, away: float = 0.0) -> Vector2:
+	var room := inner.grow(-r - 20.0)
+	for ring in 9:
+		for k in (1 if ring == 0 else 12):
+			var q := p + Vector2(U.ldx(ring * 45.0, k * 30.0), U.ldy(ring * 45.0, k * 30.0))
+			if room.has_point(q) and Form.open(sim, q.x, q.y, r) and (off == Vector2.INF or q.distance_to(off) >= away):
+				return q
+	return p.clamp(room.position, room.end)
 
-# ---------------------------------------------------------------- phases
+## Where the boss stands, where she lands and where the portal opens beside them: one picture for all three. A boss with
+## a place of its own (the pool of the choir) stays there.
+func _lay_out(sim, def: BossDef) -> void:
+	var home := def.home(sim)
+	boss_at = home if home != Vector2.INF else _free(sim, c + Vector2(0, -90), 90.0)
+	spot = _free(sim, boss_at + Vector2(0, 275), 30.0, boss_at, 200.0)
+	var side := 1.0 if (sim.run_seed + sim.stage) % 2 == 0 else -1.0
+	gate_in = _free(sim, spot + Vector2(230 * side, -70), 30.0, spot, 150.0)
+	var north: Array = []
+	for i in gates.size():
+		if gates[i]["side"] == 2:
+			north.append(i)
+	show_gate = (north[(sim.run_seed + sim.stage) % north.size()] if not north.is_empty() else 0) if not gates.is_empty() else -1
 
-## Minute 25: the gate of this run, the zone of the mist, the hint (dwp_begin).
-func _begin(sim) -> void:
+# ---------------------------------------------------------------- the steps
+
+func _to(p: String) -> void:
+	phase = p
+	t = 0.0
+
+## One step of the game: the free map, the fight, the time after it (Sim.step, after the bosses).
+func step(sim) -> void:
+	if not enabled(sim):
+		return
 	if not built:
 		prepare(sim)
+	t += U.DT
+	match phase:
+		"open":
+			_open_step(sim)
+		"fight":
+			if sim.bosses.by_hid(hid).is_empty():
+				_win(sim)
+		"won":
+			_won_step(sim)
+	if holding():
+		sim.held += U.DT
+
+func _open_step(sim) -> void:
+	var s := next_main(sim)
+	if s < 0:
+		if sim.bosses.final_down:          # a run that was left after its last victory
+			back_after(sim, 5)
+		return
+	if sim.clock() < Bosses.SLOTS[s]:
+		return
+	sim.mev.hush(sim)                      # the guardian of a small arena goes, a miniboss does not
+	if sim.bosses.next_slot < s or not sim.bosses.list.is_empty():
+		held_up = true
+		grace = GRACE
+		return
+	if held_up and grace > 0.0:
+		grace -= U.DT
+		return
+	slot = s
+	_from = Vector2(sim.hero.x, sim.hero.y)
+	hurry = false
+	_to("leave")
+	sim.emit({"t": "jump_leave", "x": sim.hero.x, "y": sim.hero.y})
+
+## The passages (Sim.step runs nothing else): deterministic like every step of the run.
+func pass_step(sim, inp: Dictionary) -> void:
+	if may_skip and t > 0.3 and (inp.get("dodge", false) or inp.get("jump", false)):     # not the roll she was just in
+		hurry = true
+	var was := t
+	t += U.DT * (FAST if hurry else 1.0)
+	match phase:
+		"leave":
+			if t >= LEAVE:
+				_into_hall(sim)
+		"arrive":
+			if was < GATES_AT and t >= GATES_AT:
+				_gates(sim, true)
+			if was < PAN[0] and t >= PAN[0]:
+				sim.emit({"t": "hall_stir", "x": boss_at.x, "y": boss_at.y})
+			_throw_out(sim, was, OUT[0], OUT[1], boss_at)
+			if t >= ARRIVE:
+				_fight(sim)
+		"away":
+			var k := smoothstep(0.0, 0.45, t)
+			var to := portal - Vector2(0, 4)
+			sim.hero.x = lerpf(_from.x, to.x, k)
+			sim.hero.y = lerpf(_from.y, to.y, k)
+			sim.hero.jump_height = 26.0 * k
+			if t >= AWAY:
+				_through(sim)
+		"land":
+			_throw_out(sim, was, LAND_OUT[0], LAND_OUT[1], spot + Vector2(0, -100))
+			if t >= LAND:
+				hurry = false
+				_to("open")
+
+## The portal throws her from gate_in to spot; then she faces `face`.
+func _throw_out(sim, was: float, a: float, b: float, face: Vector2) -> void:
+	var h: Hero = sim.hero
+	if t < a:
+		h.x = gate_in.x
+		h.y = gate_in.y
+		return
+	if was >= b:
+		return
+	if was < a:
+		sim.emit({"t": "portal_out", "x": gate_in.x, "y": gate_in.y})
+	var p := clampf((t - a) / (b - a), 0.0, 1.0)
+	h.x = lerpf(gate_in.x, spot.x, p)
+	h.y = lerpf(gate_in.y, spot.y, p)
+	h.jump_height = 30.0 * (1.0 - p) + 74.0 * 4.0 * p * (1.0 - p)
+	h.jump_time = p * Hero.JUMP_DURATION
+	h.jump_direction = U.pdir(gate_in.x, gate_in.y, spot.x, spot.y)
+	h.motion = Hero.RISING if p < 0.5 else Hero.FALLING
+	sim.arcane.fox.put(h.x + Fox.SIDE, h.y + 4.0, h.jump_height * 0.8 if p < 1.0 else 0.0, h.jump_direction)
+	if p >= 1.0:
+		h.motion = Hero.GROUNDED
+		h.jump_height = 0.0
+		h.facing = U.pdir(h.x, h.y, face.x, face.y)
+		sim.emit({"t": "portal_landed", "x": h.x, "y": h.y})
+
+## Behind the broken picture: what was on the map goes without a trace, she is in the boss place.
+func _into_hall(sim) -> void:
+	sim.sweep()
+	sim.places.hush()
+	sim.hero.rest()
+	_lay_out(sim, load(Bosses.DEFS[sim.bosses.main_order[slot / 2]]).new())
+	sim.hero.x = gate_in.x
+	sim.hero.y = gate_in.y
+	_to("arrive")
+	sim.emit({"t": "jump_arrive", "x": spot.x, "y": spot.y})
+
+func _fight(sim) -> void:
+	hurry = false
+	sim.bosses.next_slot = slot + 1
+	var b: Dictionary = sim.bosses.hall_boss(sim, slot, boss_at)
+	hid = b["hid"]
+	boss_key = b["key"]
+	_to("fight")
+	if slot == 5:
+		sim.emit({"t": "hall_text", "key": "boss", "text": text("boss")})
+
+# ---------------------------------------------------------------- after the fight
+
+func _win(sim) -> void:
+	_gates(sim, false)
+	_to("won")
+	portal = Vector2.INF
+	portal_t = 0.0
+	_in_t = 0.0
+	_gone_t = 0.0
+	if slot == 5:
+		if not sim.story.final_words(sim):    # its last words instead, the first time
+			sim.emit({"t": "course_cleared", "text": text("done"), "col": HINT_COL})
+
+## A run that was left after a victory goes on beside the portal of that boss.
+func back_after(sim, s: int) -> void:
 	if not built:
+		prepare(sim)
+	slot = s
+	var def: BossDef = load(Bosses.DEFS[sim.bosses.main_order[s / 2]]).new()
+	_lay_out(sim, def)
+	boss_key = def.id
+	sim.hero.x = spot.x
+	sim.hero.y = spot.y
+	_to("won")
+
+func _won_step(sim) -> void:
+	var h: Hero = sim.hero
+	var her := Vector2(h.x, h.y)
+	if portal == Vector2.INF:
+		_gone_t += U.DT
+		if _gone_t < PORTAL_WAIT:
+			return
+		portal = _free(sim, boss_at + Vector2(0, -40) if sim.bosses.fell == Vector2.INF else sim.bosses.fell + Vector2(0, -120), 60.0, her, 170.0)
+		portal_t = 0.0
+		sim.emit({"t": "portal_open", "x": portal.x, "y": portal.y, "key": boss_key, "col": ARROW_COL,
+			"text": "Ein Portal oeffnet sich. Hol dir, was noch liegt, dann geh hindurch."})
+		return
+	portal_t += U.DT
+	if portal_t < PORTAL_OPEN or her.distance_to(portal) > ENTER_R:
+		_in_t = 0.0
+		return
+	_in_t += U.DT
+	if _in_t < ENTER_T:
+		return
+	if slot == 5 and sim.story.ask(sim):       # the very end: the mist comes before the portal takes her (Finale)
+		_to("tale")
+		return
+	_from = her
+	hurry = false
+	h.rest()
+	_to("away")
+	sim.emit({"t": "jump_away", "x": portal.x, "y": portal.y, "last": slot == 5})
+
+func _through(sim) -> void:
+	portal = Vector2.INF
+	sim.hero.rest()
+	if slot == 5:
 		phase = "done"
+		sim.level_done(text("title"))
 		return
-	gate_seed = (sim.run_seed + clock) % 2147483646
-	rng = maxi(1, gate_seed % 2147483646)
-	gate_open = _draw_gate()
-	gate = gates[gate_open]
-	p0 = Vector2(sim.hero.x, sim.hero.y)
-	path_len = maxf(1.0, p0.distance_to(Vector2(gate["ox"], gate["oy"])))
-	# from beyond the farthest corner of the level down to the boss place with a margin of one layer; the gate of this
-	# run may lie behind the place, so the way round its corners stays clear of the mist too
-	zone_min = maxf(inner.position.distance_to(inner.end) * 0.5 + CELL, c.distance_to(outer.position - Vector2(ROUTE_MARGIN, ROUTE_MARGIN)) + 96.0)
-	var S := U.size
-	var corner := maxf(maxf(c.length(), c.distance_to(Vector2(S, 0.0))), maxf(c.distance_to(Vector2(0.0, S)), c.distance_to(Vector2(S, S))))
-	zone_max = maxf(zone_min + CELL, corner + CELL)
-	zone_r = zone_max
-	zone_layers = maxi(1, int(ceilf((zone_max - zone_min) / CELL)))
-	phase = "closing"
-	t = 0.0
-	_message(text("begin") + gate_name(gate_open) + ".", 7.0)
-	sim.emit({"t": "course_begin", "gate": gate_open, "text": msg})
+	sim.next_stage()
 
-## The rule of the horde while the level closes (dwp_population): {} for the normal population.
-func population(sim) -> Dictionary:
-	if not active():
-		return {}
-	var b: Dictionary = sim.bosses.lead()
-	var share := 0.0 if phase == "cleared" else (POP_CLOSING if phase == "closing" else (POP_FIGHT if not b.is_empty() else POP_COURT))
-	return {"share": share, "guard": b, "court": phase != "closing", "pause": WAVE_PAUSE, "clear": WAVE_CLEAR}
+## The next stage stands (Sim.next_stage): she comes out of the portal at its start.
+func arrive_on(sim) -> void:
+	prepare(sim)
+	held_up = false
+	grace = 0.0
+	portal = Vector2.INF
+	portal_t = 0.0
+	spot = Vector2(sim.hero.x, sim.hero.y)
+	gate_in = spot
+	for d in [Vector2(0, -170), Vector2(170, -60), Vector2(-170, -60), Vector2(0, 150)]:
+		if Form.open(sim, spot.x + d.x, spot.y + d.y, 26.0):
+			gate_in = spot + d
+			break
+	sim.hero.x = gate_in.x
+	sim.hero.y = gate_in.y
+	_to("land")
 
-## Outside the zone: after a short grace it drains life in steady small ticks for as long as she stays in it
-## (dwp_mist_step). Nothing to dodge and nothing to read: just move on.
-func _mist_step(sim, dt: float) -> void:
-	var hero: Hero = sim.hero
-	var exposed := overgrown(hero.x, hero.y - 6.0)
-	exposure = exposure + dt if exposed else maxf(0.0, exposure - dt * 3.0)
-	if not exposed:
-		mist_timer = 0.0
-		return
-	if exposure < MIST_GRACE:
-		return
-	mist_timer -= dt
-	if mist_timer > 0.0:
-		return
-	mist_timer = MIST_TICK
-	if hero.receive(sim, maxf(1.0, hero.max_hp * MIST_DAMAGE_PCT), 0.0, hero.x, hero.y, "Nebel", true):
-		mist_hits += 1
+# ---------------------------------------------------------------- what the picture shows
 
-## Main step, after the bosses (dwp_step).
-func step(sim) -> void:
-	if phase == "done" or not enabled(sim):
-		return
-	var dt := U.DT
-	msg_time = maxf(0.0, msg_time - dt)
-	if phase == "open":
-		if not built:
-			prepare(sim)           # the boss place stands from the start
-		# minute 25: the level closes at once (a boss fight that is still running is finished first)
-		if sim.time >= T_TRANSITION and sim.bosses.list.is_empty():
-			_begin(sim)
-		return
-	t += dt
-	# one layer of mist per step, from the edge toward the boss place, the last one at CLOSE_SECONDS
-	if phase == "closing" or phase == "arena":
-		zone_r = maxf(zone_min, zone_max - mini(zone_layers, int(floorf(t / (CLOSE_SECONDS / zone_layers)))) * CELL)
-	var hero: Hero = sim.hero
-	tick -= dt
-	if tick <= 0.0:
-		tick = 0.1
-		if gate_open >= 0 and phase != "cleared":
-			_gates_step(sim)
-		if phase == "closing" or phase == "arena":
-			if not in_court(hero.x, hero.y):
-				_mist_step(sim, 0.1)
-			else:
-				exposure = 0.0
-				mist_timer = 0.0
-	if phase == "closing" and in_court(hero.x, hero.y):
-		phase = "arena"
-		sim.emit({"t": "course_arena"})
-	if phase == "arena" and sim.bosses.final_up():
-		phase = "boss"
-	# final_down before the boss phase: a run that was left after the final boss had fallen and goes on now
-	if phase in ["closing", "arena", "boss"] and sim.bosses.final_down:
-		phase = "cleared"
-		clear_timer = CLEAR_SECONDS
-		_message(text("done"), 0.0 if sim.story.final_words(sim) else 8.0)   # its last words instead, the first time
-		sim.emit({"t": "course_cleared", "text": msg})
-	if phase == "cleared":
-		clear_timer -= dt
-		if clear_timer <= 0.0 and sim.progress.choice.is_empty() and not sim.story.ask(sim):
-			phase = "done"
-			sim.level_done(text("title"))
+## What the camera looks at in the boss place before the fight, INF: her. First the gate that shuts, then over the place
+## of the boss to the portal and her.
+func look() -> Vector2:
+	if phase != "arrive":
+		return spot if phase == "land" else Vector2.INF
+	var mid := spot.lerp(boss_at, 0.4)
+	if show_gate < 0:
+		return mid
+	var g := Vector2(gates[show_gate]["x"], gates[show_gate]["y"]) + Vector2(0, 95)
+	return g.lerp(mid, smoothstep(PAN[0], PAN[1], t))
 
-## Line of the HUD (dwp_hud_draw): where to go and how long it stays open, a warning while the mist drains her, the
-## countdown of the boss place. {} when nothing stands there; "veil" > 0 for the red edge in the mist.
+## Line of the HUD: the last seconds before the jump, or what holds it up. {} when nothing stands there.
 func hud(sim) -> Dictionary:
-	if phase == "done" or sim.over or (phase == "open" and msg_time <= 0.0):
+	if sim.over or phase != "open" or not enabled(sim):
 		return {}
-	var hero: Hero = sim.hero
-	var line := msg if msg_time > 0.0 else ""
-	var col := HINT_COL
-	var outside := (phase == "closing" or phase == "arena") and not in_court(hero.x, hero.y)
-	var veil := 0.0
-	if outside and exposure > 0.2:
-		veil = 1.0
-		line = text("mist")
-		col = MIST_COL
-	elif line == "" and outside:
-		var left := maxi(0, int(ceilf(CLOSE_SECONDS - t)))
-		var way := gate_open >= 0
-		var dist := roundi((route(sim, hero.x, hero.y)["len"] if way else U.pdist(hero.x, hero.y, gate["x"], gate["y"])) / U.UNITS_PER_M)
-		var goal := ("zum " + gate_name(gate_open)) if way else text("goal")
-		var shut := (text("closed") + "  -  " + goal) if way else text("closed")
-		line = (text("closing") + "0:%02d  -  %s (%d m)" % [left, goal, dist]) if left > 0 else "%s (%d m)" % [shut, dist]
-	if line == "" and phase == "arena" and sim.time < T_BOSS:
-		var left2 := int(ceilf(T_BOSS - sim.time))
-		@warning_ignore("integer_division")
-		line = text("wake") + "%d:%02d" % [left2 / 60, left2 % 60]
-	if line == "":
+	var s := next_main(sim)
+	if s < 0:
 		return {}
-	return {"text": line, "col": col, "veil": veil}
+	var left: float = Bosses.SLOTS[s] - sim.clock()
+	if left > CALL:
+		return {}
+	if left > 0.0:
+		return {"text": "Es zieht dich %s: %d" % [text("goal"), int(ceilf(left))], "col": HINT_COL}
+	if not sim.bosses.list.is_empty():
+		return {"text": "Erst muss der Miniboss fallen, dann zieht es dich %s" % text("goal"), "col": HINT_COL}
+	return {"text": "Es zieht dich %s: %d" % [text("goal"), int(ceilf(maxf(0.0, grace)))], "col": HINT_COL}
 
-## The point the edge arrow of the HUD shows (dwp_goal_arrow_draw): the open gate or the next corner of the way round
-## the boss place; Vector2.INF when there is none.
-func goal(sim) -> Vector2:
-	var hero: Hero = sim.hero
-	if phase != "closing" and not (phase == "arena" and not in_court(hero.x, hero.y)):
-		return Vector2.INF
-	if gate_open >= 0:
-		var r := route(sim, hero.x, hero.y)
-		return Vector2(r["x"], r["y"])
-	return Vector2(gate["x"], gate["y"])
-
-## Light of the seal of the boss place (dwp_lights): faint while it sleeps, stronger from minute 30, strong while it
-## breaks. 0 when it is out.
-func seal_light(sim) -> float:
-	if phase != "arena" and phase != "closing":
-		return 0.0
-	if sim.bosses.hall["boss_t"] >= 0.0:
-		return 0.8
-	return 0.34 + 0.1 * sin(sim.time * 6.25) if sim.time >= T_BOSS else 0.1
+## The point the arrow at the edge of the screen shows: the portal; INF: none.
+func goal() -> Vector2:
+	return portal if phase == "won" else Vector2.INF
 
 func state_of() -> Array:
-	return [phase, snappedf(t, 0.001), gate_open, placed, snappedf(zone_r, 0.01), mist_hits, waves]
+	return [phase, snappedf(t, 0.001), slot, hid, portal, snappedf(portal_t, 0.001)]

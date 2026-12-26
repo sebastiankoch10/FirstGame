@@ -49,7 +49,7 @@ Nur die eine passende Notiz lesen.
 - [[Bosskatalog]]: jeder Boss für sich
 - [[Bosse im Bild]]: Figuren, Angriffe und Klang der Bosse
 - [[Welten]]: Kampagne, sechs Welten, Licht, Wetter, Höhe und Tiefe, Wandel
-- [[Karten & Etagen]]: erzeugte Karten je Lauf, Arenen, Wellenkreise, Weg zur nächsten Etage, Fundorte, Laufziele, Weltverlauf ab Minute 25
+- [[Karten & Etagen]]: erzeugte Karten je Lauf, Arenen, Wellenkreise, Fundorte, Laufziele, Verlauf (Sprung in die Bosshalle, Portal zur nächsten Etage)
 - [[Oberfläche]]: HUD, Fenster, Pause, Schadensmesser, Buffs, Karte und Minikarte, Gamepad
 - [[Titel & Spielstände]]: Titelmenü, Spielstände, Lauf fortsetzen, Einstellungen
 - [[Effekte]]: Licht, Feuer, Leuchtspuren, Zauber im Bild, Kamera

@@ -27,7 +27,7 @@ const SPELL_RANKS: Array[int] = [1, 3, 5, 7, 9]
 const GEAR_NAMES := ["Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_GEAR := ["Passend zur Minute", "Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_TALENTS := ["Automatisch verteilt", "Selbst verteilen", "Akt 1", "Akt 2", "Akt 3", "Alle Talente"]
-const LEAD := 10                  # Direkt: Wandel: ten seconds before minute 25
+const LEAD := 10                  # Direkt: Sprung: ten seconds before minute 10
 const SEED_MAX := 999999999
 
 static var cfg := {"mode": "boss", "boss": "dragon", "stage": 3, "klass": 0, "random_build": false, "difficulty": 1,
@@ -136,7 +136,7 @@ static func rows() -> Array:
 			out.append_array([["Level", Campaign.level(int(s["level"]))["name"], "pick"], ["Startminute", str(s["run_minute"]), "minute"],
 				["Klasse", cls, "pick"], ["Build", "Zufaellig (gueltig)" if s["random_build"] else "Ausgewogen", "pick"],
 				["Talente", RUN_TALENTS[rt] if rt < 2 else talent_label(rt - 1), "pick"], ["Ausruestung", RUN_GEAR[int(s["run_gear"])], "pick"],
-				["Lauf starten", "", "go"], ["Direkt: Wandel ab Minute 25", "Start 24:50", "go"]])
+				["Lauf starten", "", "go"], ["Direkt: Sprung in die Bosshalle", "Start 9:50", "go"]])
 		_:
 			var e := boss_entry(String(s["boss"]))
 			var st := int(s["stage"])
@@ -323,7 +323,7 @@ static func launch(direct: bool = false) -> Dictionary:
 				o["noenemies"] = ""
 		"run":
 			level = int(s["level"])
-			var m := 25 if direct else int(s["run_minute"])
+			var m := 10 if direct else int(s["run_minute"])
 			o.merge({"test": "", "run": str(m), "time": str(m * 60 - (LEAD if direct else 0)), "preset": str(m)})
 			if s["random_build"]:
 				o["random_build"] = ""
@@ -388,12 +388,12 @@ static func setup_game(sim, opt: Dictionary) -> void:
 	sim.take_events()
 
 ## Lauf ab Minute X (run_test_apply), after her talents: level-ups go on from now; the bosses before the minute count as
-## won (the miniboss of the boss place still waits there, Bosses.start_at); a line says how far the run is.
+## won (Bosses.start_at); a line says how far the run is.
 static func run_from(sim, minute: int) -> void:
 	sim.progress.next_level_time = sim.time
 	var won := 0
 	for i in Bosses.SLOTS.size():
-		if Bosses.SLOTS[i] < minute * 60.0 and not sim.bosses.hall_owns(sim, i):
+		if Bosses.SLOTS[i] < minute * 60.0:
 			won += 1
 	sim.hero.hp = sim.hero.max_hp
 	sim.hero.hp_trail = sim.hero.hp

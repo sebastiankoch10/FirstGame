@@ -18,7 +18,6 @@ func run_all(runner) -> void:
 	test_places()
 	test_arena()
 	test_wave()
-	test_portal()
 	test_bot()
 	test_ground()
 	U.size = 4096.0                 # the floor plans of the other tests
@@ -80,8 +79,8 @@ func test_map(world: String) -> void:
 	for e in G["events"]:
 		arenas += 1 if e["kind"] == "arena" else 0
 		waves += 1 if e["kind"] == "wave" else 0
-	T.check("gen %s: arenas, wave circles, the way down and clearings for the places (%d, %d, %d places)" % [world, arenas, waves, G["sites"].size()],
-		arenas >= 1 and waves >= 1 and (G["portal"] as Array).size() == 2 and G["sites"].size() >= 16)
+	T.check("gen %s: arenas, wave circles and clearings for the places (%d, %d, %d places)" % [world, arenas, waves, G["sites"].size()],
+		arenas >= 1 and waves >= 1 and G["sites"].size() >= 14)
 	T.check("gen %s: walls, frames and clutter of the kit stand" % world, s.map.data["parts"].size() > 600 and s.map.boxes.size() > 12 and s.map.circles.size() > 20)
 	var seen := _reach(s)
 	var lost: Array = []
@@ -91,14 +90,13 @@ func test_map(world: String) -> void:
 	for p in G["sites"]:
 		if not _reached(seen, p[0], p[1]):
 			lost.append("place")
-	if not _reached(seen, G["portal"][0], G["portal"][1]):
-		lost.append("portal")
 	var c := Course.new()
 	c.prepare(s)
 	for g in c.gates:
-		if not _reached(seen, g["ox"], g["oy"]):
+		var out: Vector2 = [Vector2(-90, 0), Vector2(90, 0), Vector2(0, -90), Vector2(0, 90)][g["side"]]
+		if not _reached(seen, g["x"] + out.x, g["y"] + out.y):
 			lost.append("gate")
-	T.check("gen %s: every event, place, gate and the way down can be reached from the start %s" % [world, lost], lost.is_empty() and not c.gates.is_empty())
+	T.check("gen %s: every event, place and gate can be reached from the start %s" % [world, lost], lost.is_empty() and not c.gates.is_empty())
 
 ## The cells of the way of the horde that join the start.
 static func _joined(s: Sim) -> PackedByteArray:
@@ -243,6 +241,21 @@ func test_same_seed() -> void:
 	T.check("gen: another seed another map", c.map.start != a.map.start or c.map.data["parts"].size() != A.size())
 	a.use_gen(2)
 	T.check("gen: another stage another map", a.map.data["parts"].size() != A.size() or a.map.start != b.map.start)
+	# the next map is made beside the game while the portal stands open: on another thread it is the same one
+	var made := {}
+	var base := a.base_map
+	var sd := a.places.seed_of(a)
+	var task := WorkerThreadPool.add_task(func() -> void: made["next"] = Sim.draw_map(base, sd, 3))
+	WorkerThreadPool.wait_for_task_completion(task)
+	a.use_gen(3)
+	var plain := hash(var_to_str(a.map.data))
+	var ways := hash(a.nav.block)
+	a.ahead = made["next"]
+	a.use_gen(3)
+	T.check("gen: made beforehand on another thread it is the same map, and it is taken", hash(var_to_str(a.map.data)) == plain and hash(a.nav.block) == ways and a.map == made["next"]["map"] and a.ahead.is_empty())
+	a.ahead = made["next"]
+	a.use_gen(2)
+	T.check("gen: one made for another stage is not taken", a.map != made["next"]["map"] and a.stage == 2)
 
 func test_places() -> void:
 	var s := _gen("tempel")
@@ -282,7 +295,11 @@ func test_arena() -> void:
 	T.check("gen arena: standing in it wakes its guardian, the first miniboss", e["state"] == "fight" and s.bosses.list.size() == 1
 		and s.bosses.list[0]["key"] == "sentinel" and s.bosses.list[0].get("arena", false))
 	T.check("gen arena: the horde inside the ring leaves, the door shuts with islands", H.index_of(foe_id) < 0 and e["shut"] and s.map.circles.size() > n0)
-	T.check("gen arena: no horde comes while it fights", s.mev.population(s).get("share", 1.0) == 0.0 and s.mev.arena_up())
+	s.population.on = true
+	for k in 120:
+		s.step({"choose": 0})
+	s.population.on = false
+	T.check("gen arena: no horde comes while it fights", s.mev.arena_up() and s.horde.count == 1, "%d" % s.horde.count)
 	var i := H.index_of(s.bosses.list[0]["hid"])
 	var full: float = Bosses.HP_FACTOR * (s.bosses.list[0]["def"] as BossDef).life(s, s.bosses.list[0]["scaling"])
 	T.check("gen arena: its guardian has 60 % of its life", absf(H.max_hp[i] - full * MapEvents.ARENA_HP) < 1.0)
@@ -306,11 +323,11 @@ func test_arena() -> void:
 		if x["kind"] == "arena" and x["state"] == "idle":
 			e2 = x
 	if e2["state"] == "idle":
-		s.time = MapEvents.UNTIL + 1.0
+		s.time = Sim.RUN_SECONDS - MapEvents.REST + 1.0
 		s.hero.x = e2["x"]
 		s.hero.y = e2["y"] + e2["r"] + 400.0
 		s.step({})
-		T.check("gen arena: from minute 24 an untouched arena stays shut", e2["state"] == "sealed" and e2["shut"])
+		T.check("gen arena: in the last minute before the jump an untouched arena stays shut", e2["state"] == "sealed" and e2["shut"])
 
 func test_wave() -> void:
 	var s := _gen("nebelgrat", 2)
@@ -356,33 +373,6 @@ func test_wave() -> void:
 	s.step({"choose": 0})
 	T.check("gen wave: the rune taken sits in her ability", s.abilities.find(101).runes == [C[1]["rune"]] and s.progress.choice.is_empty(), str(s.abilities.find(101).runes))
 
-func test_portal() -> void:
-	var s := _gen("wald", 5)
-	s.places.on = true
-	s.step({})
-	var P: Dictionary = s.mev.portal
-	s.hero.x = P["x"]
-	s.hero.y = P["y"] + 20.0
-	s.step({})
-	T.check("gen way down: shut until both goals are done", not s.mev.portal_open and s.stage == 1)
-	for g in s.places.goals:
-		g["done"] = true
-	s.pickups.place(s, "heal", s.hero.x + 300.0, s.hero.y, true)
-	var hp0 := s.hp_mult
-	var start0 := s.map.start
-	for k in 120:
-		s.step({})
-		if s.stage == 2:
-			break
-	T.check("gen way down: open when they are done; standing in it 1.2 s leads to the next stage", s.mev.portal_open or s.stage == 2)
-	T.check("gen way down: a new map of the same world, she at its start, enemies 20 % stronger",
-		s.stage == 2 and s.map.start != start0 and U.pdist(s.hero.x, s.hero.y, s.map.start.x, s.map.start.y) < 1.0 and absf(s.hp_mult / hp0 - 1.2) < 0.01)
-	var near := true
-	for p in s.pickups.list:
-		near = near and U.pdist(p["x"], p["y"], s.map.start.x, s.map.start.y) < 400.0
-	T.check("gen way down: what lay on the ground comes along to the start; places and goals begin anew",
-		near and s.pickups.list.size() >= 1 and not s.places.placed and s.mev.portal.get("found", true) == false)
-
 ## The bot walks the maze: from the start through the zones into the boss place (recordings with demo).
 func test_bot() -> void:
 	var s := _gen("wald", 1)
@@ -403,7 +393,7 @@ func test_bot() -> void:
 func test_ground() -> void:
 	var s := _gen("wald", 1)
 	var G: Dictionary = s.map.data["gen"]
-	var img := StageBuilder.gen_ground(G).get_image()
+	var img := StageBuilder.gen_ground(G)
 	var k := float(img.get_width()) / MapGen.SIZE
 	var e: Dictionary = G["events"][0]
 	var p: Array = G["paths"][0]

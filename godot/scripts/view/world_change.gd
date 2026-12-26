@@ -202,7 +202,7 @@ func setup(s: Sim, e: Environment, d: DirectionalLight3D, st: StormView) -> void
 
 ## The share of the run this world shows (0..1).
 func age() -> float:
-	return clampf(sim.time / Sim.RUN_SECONDS, 0.0, 1.0)
+	return clampf(sim.clock() / Sim.RUN_SECONDS, 0.0, 1.0)
 
 ## The map stands anew: its glowing spots take the glow of this moment.
 func stage() -> void:
