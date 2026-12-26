@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, qualitaet, abnahme, qa]
-updated: 2026-12-25
+updated: 2026-12-26
 status: verbindlich (Abnahme aller neuen und überarbeiteten Inhalte)
 ---
 # Qualitätsstandard und Abnahme
@@ -99,10 +99,10 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 
 ## 4. Abnahme
 
-1. **Entwickler-Agent:** liest [[Leitbild]], das passende Designdokument und diesen Standard; setzt um; macht die nötigen Aufnahmen und sieht sie selbst an; lässt `run.py test` laufen; berichtet je Inhalt den **Status** (Abschnitt 1) und die offenen Kriterien.
+1. **Entwickler-Agent:** liest [[Leitbild]], das passende Designdokument und diesen Standard; setzt um; macht die nötigen Aufnahmen und sieht sie selbst an; lässt die betroffenen Tests laufen (`AGENTS.md` „Starten und Testen“); berichtet je Inhalt den **Status** (Abschnitt 1) und die offenen Kriterien.
 2. **Prüfer** (nur lesend, wann sie laufen, steht in `AGENTS.md`): prüfen die Kriterien gegen die Nachweise und melden Befunde mit Datei, Zeile bzw. Bild. Sie setzen höchstens „visuell geprüft“.
 3. **Ohne Klick des Nutzers** entscheidet der Entwickler-Agent nach dem Kanon und berichtet „nach Kanon entschieden“ mit den Nachweisen.
-4. **Nutzer:** Film, Bild oder Stück kommt in den Chat, dazu eine Frage zum Anklicken; „passt“ ist die Abnahme des Gezeigten. Korrekturen fließen als Entscheidung in das Designdokument ein.
+4. **Nutzer:** Film, Bild oder Stück kommt in den Chat, dazu eine Frage zum Anklicken; „passt“ ist die Abnahme des Gezeigten, eine zweite Abnahme im Spiel gibt es nicht (Nutzer 26.12.2026). Korrekturen fließen als Entscheidung in das Designdokument ein.
 5. **Abweichungen vom Standard** sind erlaubt, wenn sie begründet und im Designdokument als Ausnahme vermerkt sind.
 
 ## 5. Werkzeuge für messbare Prüfungen

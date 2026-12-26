@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # FirstGame – Startseite
 
@@ -29,7 +29,7 @@ Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außer
 Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] in `_export/` (nicht verbindlich, erzeugt mit `python tests/tools/export_design.py`).
 
 ## Übergabe zwischen Claude Code und Codex
-- [[HANDOFF]]: aktueller Stand, wird nach jeder Aufgabe überschrieben. **Hier anfangen.**
+- [[HANDOFF]]: aktueller Stand, höchstens 6000 Zeichen, je Chat ein kurzer Absatz. **Hier anfangen.**
 - [[LOG]]: Änderungslog, neueste Einträge oben.
 - [[DECISIONS]]: Architektur- und Designentscheidungen.
 - [[Bugs & Ideen]]: gesammelte Auffälligkeiten, nichts davon behoben.

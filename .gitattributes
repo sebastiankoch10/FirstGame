@@ -1,2 +1,4 @@
 # force LF for data files for merge simplicity
 *.json text eol=lf
+# Godot rewrites these with LF; without this line Git lists unchanged files as modified on Windows
+*.import text eol=lf

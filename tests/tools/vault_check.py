@@ -8,6 +8,8 @@ Checks:
   3. The generated and hand-kept sources agree: source art paths (art_paths.py), floor plans of the 3D worlds
      (build_grundriss.py), talent net (talent_net.py), texts of the story (build_story.py), pieces of the interface
      (ui_kit.py), recorded sounds (build_recorded_sfx.py) and music (build_music.py).
+  4. docs/HANDOFF.md is short enough: the SessionStart hook passes at most 10000 characters on, a longer note
+     reaches a new session only as a preview of its first lines.
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / 'docs'
+HANDOFF_MAX = 6000  # characters; leaves room for paragraphs that parallel sessions add before a merge
 LINK = re.compile(r'\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]')
 
 CHECKS = [['tests/tools/assets/art_paths.py', '--check'], ['tests/tools/world3d/build_grundriss.py', '--check'],
@@ -53,6 +56,9 @@ def main() -> int:
     for name in sorted(ns):
         if name != '00_Index' and name not in index_links and '_export' not in ns[name].parts:  # only the newest snapshot is linked
             fails.append(f'Nicht im Index verlinkt: {ns[name].relative_to(ROOT)}')
+    size = len(text.get('HANDOFF', ''))
+    if size > HANDOFF_MAX:
+        fails.append(f'HANDOFF zu lang: {size} Zeichen, erlaubt {HANDOFF_MAX}. Einzelheiten in Systemnotiz und LOG verschieben')
     for args in CHECKS:
         code, out = run(args)
         if code:

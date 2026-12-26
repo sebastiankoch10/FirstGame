@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-25
+updated: 2026-12-26
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -36,7 +36,7 @@ Rang 2 unter [[Leitbild]]. *Bestand, Namen und Anforderungen der GameMaker-Fassu
 ## 5. Arbeitsablauf für neue Grafik und Klänge
 1. **Quelle ablegen** in `FirstGame_ArtPack/` (bzw. `Audio/`), mit Herkunft: Werkzeug, Prompt oder Vorlage, Datum, Lizenz bzw. eigene Erstellung; Pfad in `art_paths.py` eintragen.
 2. **Erzeugen nur per Skript** (reproduzierbar), Ausgabe nach `godot/assets/`, danach `python tests/tools/godot/run.py import`.
-3. **Prüfen:** `run.py test`, bei Sichtbarem eine Aufnahme (`shot`, `record`, `frames`); Abnahme nach [[Qualitätsstandard]].
+3. **Prüfen:** die betroffenen Tests (`run.py test only=<Name>`), bei Sichtbarem eine Aufnahme (`shot`, `record`, `frames`); Abnahme nach [[Qualitätsstandard]].
 4. **Dokumentieren:** Systemnotiz bzw. Designdokument.
 
 **Figuren** malt die lokale Bild-KI nach der Standardtafel ([[Visuelles Leitbild & Animation]] 4.7), Welten entstehen in Blender ([[Welt 3D]]).

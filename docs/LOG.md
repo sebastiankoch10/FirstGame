@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Regeln, Übergabe und Gedächtnis aufgeräumt
+Nutzer: „Machen meine Agents, MD-Files, meine Arbeitsweise … Sinn?“, dann „Alles aufräumen“ und vier Klicks. Übergabe von 25 624 auf rund 4 000 Zeichen (ab 10 000 kam sie in neuen Chats nur gekürzt an), Obergrenze 6000 in der Doku-Prüfung; Testregel vom 17.12. wieder da; nur der Klick zählt als Abnahme; Regel für mehrere Chats; Gedächtnis von 38 auf 30 Einträge; 118 nur scheinbar geänderte `.import`-Dateien behoben.
+Tests: `vault_check.py` PASS (die neue Prüfung schlägt bei zu langer Übergabe an); Godot-Logik NOT RUN (kein Spielcode).
+Dateien: `AGENTS.md`, `CLAUDE.md`, `.gitattributes`, `vault_check.py`, `qa.md`, `qa.toml`, [[HANDOFF]], [[Qualitätsstandard]], [[Tests & QA]], überholte Vermerke „im Spiel offen“ in vier Notizen.
+
 ### 26.12.2026 · Claude · Schakalfürst in allen Richtungen und Bewegungen
 Vier Richtungen gemalt, dazu drei Bilder ohne den vorderen Arm; das Boss-Werkzeug kann jetzt Klingen an Ketten. Laufen, Atmen, Ausholen und Hieb mit beiden Sicheln, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
