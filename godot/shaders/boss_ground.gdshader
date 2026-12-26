@@ -144,6 +144,7 @@ void fragment() {
 	light += deep[m] * calm * beside * (0.35 + 0.65 * rim) * inside * here * (0.25 + 0.9 * glow) * (1.0 - past);      // the ground glows along them
 	light += deep[m] * field * mix(1.0, 0.7, vast) * inside * here * (0.05 + 0.30 * max(0.0, glow - 0.45)) * (0.6 + 0.8 * n) * (1.0 - 0.7 * past);
 	light *= smoothstep(0.0, 0.06, glow + 0.02);
+	light *= mix(1.0, 0.12 + 0.88 * smoothstep(0.05, 0.45, glow), past * calm);      // the great cracks go out: a trace is no warning
 	// what stays
 	float worn = smoothstep(0.0, mix(0.55, 0.95 * fray, past), ragged + 0.05 + (n - 0.5) * 0.5) * v_col.b;
 	float cover = left[m].a * worn * mix(mix(0.72 + 0.35 * g.r, 0.42 + 0.75 * g.a, fern), 0.80 + 0.25 * skin, pool);

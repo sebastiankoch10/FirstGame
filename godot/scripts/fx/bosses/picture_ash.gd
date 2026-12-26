@@ -11,7 +11,7 @@ const LOOKS := {
 	"ash_rose": [ASH, "fall", {}],
 	"ash_hem": [ASH, "burst", {"run": 0.16, "tall": 0.95}],
 	"ash_spark": [ASH, "erupt", {}],
-	"ash_beat": [ASH, "burst", {"run": 0.10, "many": 120.0, "fills": true, "tall": 0.85, "sign": 0.75}],
+	"ash_beat": [ASH, "own", {"run": 0.10, "many": 120.0, "fills": true, "spares": true, "tall": 0.85, "sign": 0.75}],
 	"ash_rage": [ASH, "turn", {"whirl": true}],
 }
 
@@ -50,8 +50,11 @@ func frame(b: Dictionary) -> void:
 		var a := c.between(0.0, TAU)
 		c.craft.streak(foot + c.way(a) * c.between(1.2, 2.2) + Vector3(0, 0.2, 0), c.way(a + PI * 0.6, 0.5) * c.between(2.0, 4.0), foot.y, 0.06, 0.12, 0.6, c.tone(ASH, 1.0), 0.8, 1.0, 1.0)
 
-func signs(z: Dictionary, mat: int, _o: Dictionary, q: float, left: float) -> bool:
+func signs(z: Dictionary, mat: int, o: Dictionary, q: float, left: float) -> bool:
 	match String(z["kind"]):
+		"ash_beat":
+			c.signs(z, [ASH, "burst", o], q)
+			_step(z, smoothstep(0.0, 0.5, q))
 		"ash_trail":
 			_danced(z, left)
 		"ash_train":
@@ -62,6 +65,8 @@ func signs(z: Dictionary, mat: int, _o: Dictionary, q: float, left: float) -> bo
 
 func body(z: Dictionary, mat: int, _o: Dictionary, since: float, act: float) -> void:
 	match String(z["kind"]):
+		"ash_beat":
+			_step(z, 1.0)
 		"ash_trail":
 			c.stand(z, mat, {"tall": 0.95}, since, act)
 		"ash_train":
@@ -70,8 +75,15 @@ func body(z: Dictionary, mat: int, _o: Dictionary, since: float, act: float) -> 
 			else:
 				c.stand(z, mat, {"tall": 0.85, "low": true}, since, act)
 
-func blow(z: Dictionary, mat: int, _o: Dictionary) -> void:
+## The step whose turn it is lies there again as she danced it: the same pale light, the fire keeps out of it.
+func _step(z: Dictionary, k: float) -> void:
+	var r := float(z["inner"]) / M
+	c.lay(_at(z["x"], z["y"]), Vector2(r, r) * 0.94, 0.0, Color(8.0 * BossMatter.GLASS, 0, 0, 0), 0.26 * k, 1.0, 0.75 * k, fmod(float(z["id"]) * 0.618, 1.0))
+
+func blow(z: Dictionary, mat: int, o: Dictionary) -> void:
 	match String(z["kind"]):
+		"ash_beat":
+			c.blow(z, mat, o)
 		"ash_trail":
 			c.blow(z, mat, {"run": 0.10, "tall": 0.9})
 		"ash_train":

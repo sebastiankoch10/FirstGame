@@ -91,6 +91,12 @@ void fragment() {
 	if (kind != 7 && kind != 9 && v_own.z > 0.0 && n2 * 0.7 + n1 * 0.3 < v_own.z) {
 		discard;
 	}
+	if (kind == 6 && UV.y < 0.36) {                    // behind, a wave has no hem: it runs out in strands of foam
+		float strand = texture(noise_tex, vec2(UV.x * 3.4 + v_own.x, UV.y * 0.7 - TIME * 0.4)).r * 0.6 + texture(noise_tex, vec2(UV.x * 11.0, UV.y * 1.6 - TIME * 0.7)).r * 0.4;
+		if (strand < 0.28 + 0.46 * smoothstep(0.36, 0.06, UV.y)) {
+			discard;
+		}
+	}
 	vec3 body = v_col.rgb;
 	vec3 glow = vec3(0.0);
 	float shine = 0.0;
@@ -183,6 +189,6 @@ void fragment() {
 	}
 	vec3 rim = body * pow(1.0 - abs(dot(normalize(NORMAL), VIEW)), 3.0) * 0.5;
 	ALBEDO = clamp(body, 0.0, 1.0);
-	EMISSION = glow + rim + inner * shine * 0.6 + vec3(1.0, 0.95, 0.85) * v_own.y * (kind == 7 || kind == 9 ? 0.3 : 1.8) + (kind == 7 || kind == 9 ? 0.0 : 1.0) * inner * step(0.001, v_own.z) * smoothstep(0.10, 0.0, n2 * 0.7 + n1 * 0.3 - v_own.z) * 2.0;
+	EMISSION = glow + rim + inner * shine * 0.6 + vec3(1.0, 0.95, 0.85) * v_own.y * (kind == 7 || kind == 9 ? 0.3 : 1.8) + (kind == 7 || kind == 9 ? 0.0 : 1.0) * inner * step(0.001, v_own.z) * smoothstep(0.10, 0.0, n2 * 0.7 + n1 * 0.3 - v_own.z) * (kind == 0 ? 0.4 : 2.0);
 	NORMAL = normalize(NORMAL + (vec3(n1, n2, n1 * n2) - 0.45) * (kind == 0 ? 1.1 : 0.45));
 }

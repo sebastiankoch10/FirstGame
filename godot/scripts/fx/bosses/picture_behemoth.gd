@@ -243,7 +243,7 @@ func final(_b: Dictionary, q: float, ebb: float) -> void:
 	var hx := sim.hero.x
 	var hy := sim.hero.y
 	var edge := lerpf(12.0, 1.0, q)
-	c.closing(MIRE, q, ebb, edge, 1.1, 0.34)
+	c.closing(MIRE, q, ebb, edge, 1.1, 0.15)
 	c.lay(c.ground_at(hx, hy), Vector2(15.0, 15.0), 0.0, Color(8.0 * MIRE + 1.0, clampf(edge * 1.25 / 15.0, 0.0, 0.98), 0, 0), 0.10 * ebb, 1.0, 0.85 * ebb, 0.6)
 	for i in 26:
 		var h := c.chance(i * 7.3 + 1.0)

@@ -50,6 +50,7 @@ const PAD := 0.5                  # the rim of a place in the shader (metres)
 const DIM := 0.50                 # how dark the room becomes through a great attack
 const LAMPS := 5
 const PAST := 2.0                 # the spread of a place that is over (boss_ground.gdshader): a dull trace without an edge
+const VAST := 4.6                 # a place with more than this to its edge (metres) is half the room
 const SCORCH := 0.36              # how dark the ground is burnt already before a fire comes
 
 ## Solid things of the attacks (shaders/boss_body.gdshader): their kind there, the light of their element.
@@ -88,6 +89,7 @@ var _glow_n := 0
 var _lamps: Array = []
 var _lamp_n := 0
 var _dim := 0.0
+var _slabs := true                # its vast blows break the ground into slabs (all but the twins)
 var _tint := Color.WHITE
 var _light := {}                  # the light of the world as the world last set it: field -> [set by us, theirs]
 var _fighting := false
@@ -318,6 +320,17 @@ func plant(kind: String, foot: Vector3, yaw: float, size: Vector3, col: Color, l
 	_planted.append({"kind": kind, "foot": foot, "yaw": yaw, "size": size, "col": col, "own": craft._rng.randf() * 90.0, "t0": t0, "end": t0 + life,
 		"grow": o.get("grow", 0.16), "curl": o.get("curl", 1.0), "glow": o.get("glow", 0.0), "lean": o.get("lean", 0.0)})
 
+## What lies where a new body of its kind comes down breaks: two never stand in each other. r: half the new one's width.
+func crush(kind: String, foot: Vector3, r: float, mat: int) -> void:
+	for p in _planted:
+		if p["kind"] != kind or float(p["end"]) - time < 0.35:
+			continue
+		var at: Vector3 = p["foot"]
+		if Vector2(at.x - foot.x, at.z - foot.z).length() < (r + (p["size"] as Vector3).x * 0.5) * 0.92:
+			p["end"] = time + 0.35
+			spray(at, foot.y, 16, 4.0, mat)
+			matter.puff(at, 2.0, 0.9, matter.earth(0.4))
+
 func _plants() -> void:
 	for i in range(_planted.size() - 1, -1, -1):
 		var p: Dictionary = _planted[i]
@@ -339,7 +352,7 @@ func _plants() -> void:
 			vine(foot, p["yaw"], size.y, p["curl"], g * smoothstep(0.0, 0.45, left), p["col"], p["own"], p["glow"])
 		else:
 			var b := Basis(Vector3.UP, p["yaw"]) * Basis(Vector3(0, 0, 1), p["lean"]) * Basis.from_scale(size * Vector3(lerpf(0.6, 1.0, g), g, lerpf(0.6, 1.0, g)))
-			thing(p["kind"], Transform3D(b, foot), p["col"], p["own"], p["glow"], clampf(1.0 - age / 0.15, 0.0, 1.0) * (0.15 if p["kind"] in ["moon", "gush"] else 0.6), 1.0 - smoothstep(0.0, 0.5, left))
+			thing(p["kind"], Transform3D(b, foot), p["col"], p["own"], p["glow"], clampf(1.0 - age / 0.15, 0.0, 1.0) * float({"moon": 0.08, "gush": 0.15, "pane": 0.22}.get(p["kind"], 0.6)), 1.0 - smoothstep(0.0, 0.5, left))
 
 ## The kinds of all pictures in one table: kind -> [matter, body, options].
 static func looks() -> Dictionary:
@@ -612,7 +625,9 @@ func trace(z: Dictionary, mat: int, cool: float = 2.6, worn: float = 1.0) -> voi
 		return
 	if burns(mat) and not dry(z["x"], float(z["y"]) + Hazards.FEET):       # on shallow water: a film of ash; ice lies there as a sheet
 		worn *= 0.6
-	keep(p[0], p[1], p[2], p[3], cool, worn, float(z["id"]))
+	var vast := _slabs and minf(p[1].x, p[1].y) > VAST            # half the room was struck: it goes out at once and pales, or it reads as the next warning
+	keep(p[0], p[1], p[2], p[3], cool * (0.42 if vast else 1.0), worn, float(z["id"]))
+	(traces[-1] as Dictionary)["vast"] = vast
 
 func keep(at: Vector3, half: Vector2, a: float, own: Color, cool: float, worn: float, seed: float) -> void:
 	if traces.size() >= TRACES:                       # the oldest makes room, but not at once
@@ -640,6 +655,8 @@ func _remember() -> void:
 		var age := time - float(t["t0"])
 		var glow := 1.0 - clampf(age / (float(t["cool"]) * 0.55), 0.0, 1.0)        # it cools fast: only what still hurts may shine
 		var settled := lerpf(0.86, 0.42, clampf((age - 1.0) / 5.0, 0.0, 1.0))     # an old one does not hide the ground of the world
+		if t.get("vast", false):
+			settled = lerpf(0.80, 0.20, clampf((age - 0.4) / 2.4, 0.0, 1.0))
 		lay(at, t["half"], t["a"], t["own"], glow * glow * 0.8, PAST, float(t["worn"]) * settled * left * clampf(age / 0.1, 0.0, 1.0), t["seed"])
 
 ## A splinter that stays where it fell.
@@ -686,7 +703,8 @@ func _room(dt: float) -> void:
 		want = maxf(want, 1.0 if great else (0.45 if b["cage"] != null or b["state"] == "transition" else 0.0))
 		var p := picture((b["def"] as BossDef).id)
 		_tint = p.tint() if p != null else Color(0.86, 0.74, 1.0)
-		ground_mat.set_shader_parameter("slabs", 0.0 if (b["def"] as BossDef).id == "twins" else 1.0)
+		_slabs = (b["def"] as BossDef).id != "twins"
+		ground_mat.set_shader_parameter("slabs", 1.0 if _slabs else 0.0)
 	_dim = lerpf(_dim, want, 1.0 - exp(-dt * (2.6 if want > _dim else 1.3)))
 	var k := 1.0 - DIM * _dim
 	_dimmed("sun", fx.world.moon, "light_energy", k)
@@ -779,7 +797,7 @@ func signs(z: Dictionary, L: Array, q: float) -> void:
 			lay(p[0], p[1], p[2], rim, glow, spread, SCORCH * q, seed)
 			lay(p[0], p[1], p[2], Color(rim.r + 8.0, rim.g, rim.b, rim.a), glow * 0.8, spread, 0.0, seed)
 		return
-	if not ground_of(z, mat, glow, spread, SCORCH * q if burns(mat) else 0.0, seed):
+	if not ground_of(z, mat, glow, spread, SCORCH * q if burns(mat) else (0.40 * smoothstep(0.0, 0.4, q) if mat == BossMatter.GLASS else 0.0), seed):
 		return
 	if left < 0.5 and beat("sign%d" % int(id), 0.045):
 		var S := spots_of(z)
@@ -1166,10 +1184,14 @@ func blow(z: Dictionary, mat: int, o: Dictionary) -> void:
 		_tears(z, run)
 	var few := minf(1.0, float(o.get("many", 105.0)) / S.size())              # so many tongues at once, spread over all of it
 	var fills := clampf(sqrt(0.38 / few), 1.0, 2.0) if o.get("fills", false) else 1.0       # over a vast place the tongues are greater, not rarer
+	var spares: bool = o.get("spares", false)
 	for i in S.size():
 		var s: Vector3 = S[i]
 		var d := Vector2(s.x, s.y) - from
 		var u := clampf((d.length() - inner) / maxf(1.0, reach - inner), 0.0, 1.0)
+		var low := 1.0
+		if spares:                                       # low round the place it leaves free, lowest before it, where they would stand over it
+			low = lerpf(0.22, 1.0, smoothstep(0.0, 1.1 if d.y < 0.0 else 3.4, (d.length() - inner) / M))
 		if z["shape"] == "line":
 			u = clampf(d.dot(Vector2(U.ldx(1.0, a0), U.ldy(1.0, a0))) / reach, 0.0, 1.0)
 		elif z["shape"] in ["board", "cross", "area"]:
@@ -1184,7 +1206,7 @@ func blow(z: Dictionary, mat: int, o: Dictionary) -> void:
 			continue
 		var lean := d.normalized() * lerpf(0.25, 0.85, u) if z["shape"] != "line" else Vector2.ZERO
 		var stay := (float(z["active"]) if lasts else float(o.get("stay", 0.35))) + between(0.25, 0.8)
-		tuft(m, foot, s.z, lean, u, delay, stay, float(o.get("tall", 1.0)) * (lerpf(1.35, 1.0, few) if burns(m) else 1.0) * fills, share)
+		tuft(m, foot, s.z, lean, u, delay, stay, float(o.get("tall", 1.0)) * (lerpf(1.35, 1.0, few) if burns(m) else 1.0) * fills * low, share, 0.55 if spares else 1.0)
 	# the front of the blow throws embers or ice before it
 	for i in craft.some(26 if big else 14, share):
 		var s: Vector3 = S[craft._rng.randi() % S.size()]
@@ -1223,10 +1245,10 @@ static func middle(z: Dictionary) -> Vector2:
 	return p
 
 ## One piece of a blow at its place, as its matter does it. h: its own chance, lean: away from the middle, u: how far out.
-func tuft(mat: int, foot: Vector3, h: float, lean: Vector2, u: float, delay: float, life: float, tall: float, share: float) -> void:
+func tuft(mat: int, foot: Vector3, h: float, lean: Vector2, u: float, delay: float, life: float, tall: float, share: float, brief: float = 1.0) -> void:
 	match style(mat):
 		"flame":
-			_flame_leaps(foot, h, u, delay, tall, share, mat)
+			_flame_leaps(foot, h, u, delay, tall, share, mat, brief)
 		"shard":
 			_crystals(foot, h, lean, life, delay, share, mat)
 		"ooze":
@@ -1244,12 +1266,12 @@ func tuft(mat: int, foot: Vector3, h: float, lean: Vector2, u: float, delay: flo
 				later(delay, func() -> void: spray(foot + Vector3(0, 0.2, 0), foot.y, 4, 3.0, mat))
 
 ## One tongue of a closed fire: they stand close and at different heights, so they are one body.
-func _flame_leaps(foot: Vector3, h: float, u: float, delay: float, tall: float, share: float, mat: int = BossMatter.FIRE) -> void:
+func _flame_leaps(foot: Vector3, h: float, u: float, delay: float, tall: float, share: float, mat: int = BossMatter.FIRE, brief: float = 1.0) -> void:
 	var high := (1.0 + 1.5 * h) * tall * lerpf(0.75, 1.15, sin(PI * clampf(u, 0.05, 0.95)))
 	var wide := high * between(0.85, 1.15)
-	var life := between(0.36, 1.05) + 0.15 * h              # neighbours do not die together
+	var life := (between(0.36, 1.05) + 0.15 * h) * brief    # neighbours do not die together
 	later(delay, func() -> void: matter.blaze_up(foot - Vector3(0, 0.08, 0), wide, high, life, flame(mat), true))
-	if h > 0.80:
+	if h > 0.80 and tall > 0.5:
 		later(delay + 0.04, func() -> void: matter.blast(foot + Vector3(0, 0.5, 0), between(1.4, 2.4) * tall, between(0.6, 0.95), flame(mat), BossMatter.HAZE[mat], 1.1 * share, Vector3(0, 1.4, 0), 0.9))
 
 ## A tuft of crystals: now and then a great one among small ones.

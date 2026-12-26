@@ -377,7 +377,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - **Drei Momente je Angriff:**
   1. **Ausholen:** Der Boss zieht sein Element sichtbar an sich. Am Boden zeigt das Element selbst die Stelle (Nutzer, Klick „Am Element selbst“): glühende Risse, kriechender Reif, eine Glutnaht am Rand, erst dünn, zuletzt fast weiß. Keine aufgemalte Markierung (B2 bleibt).
   2. **Einschlag:** höchstens eine Zehntelsekunde fast weiß, dann ein echter Körper: ein geschlossenes Feuer, stehende Kristalle, gebrochene Bodenplatten. Nie Reihen des gleichen Bildes.
-  3. **Spur:** Krater, Ruß mit auskühlenden Rissen, Reif und Splitter bleiben bis zum Ende des Kampfs liegen und werden nach einigen Sekunden schwächer, damit der Boden lesbar bleibt. Einen leuchtenden Rand hat nur, was gleich trifft oder noch schadet; eine Spur ist matt, ausgefranst und ohne Rand.
+  3. **Spur:** Krater, Ruß mit auskühlenden Rissen, Reif und Splitter bleiben bis zum Ende des Kampfs liegen und werden nach einigen Sekunden schwächer, damit der Boden lesbar bleibt. Einen leuchtenden Rand hat nur, was gleich trifft oder noch schadet; eine Spur ist matt, ausgefranst und ohne Rand. Was den halben Raum getroffen hat, verlöscht nach gut einer halben Sekunde und verblasst in etwa drei Sekunden, sonst liest es sich wie die nächste Warnung.
 - **Ablauf (Nutzer, Klick „Neuer Ablauf“):** einige normale Hiebe ohne Namensleiste wie in Path of Exile 2, dann ein großer Angriff mit Namensleiste und einer Aufgabe wie in Final Fantasy XIV, danach eine Pause zum Zuschlagen (1,3 bis 1,8 s). Jede Aufgabe kommt zuerst allein, später zusammen mit einer zweiten. Jeder Stoß eines Bosses lässt sie gleiten statt springen, damit sie sieht, wohin es sie trägt.
 - **Zahlen:** Schaden, Leben und Kampfdauer (2 bis 3 Minuten) bleiben. Eine Aufgabe nimmt den Schaden des Angriffs, in dem sie steckt, ein normaler Hieb den der Salve. Die Schwierigkeit darf sich verschieben; sie wird mit dem Bot gemessen und gemeldet, nicht nachgestellt. Ausnahme Zwillingshexen (Nutzer 25.12.2026, Klick „Wieder so schwer“): Der Schaden ihrer eigenen Angriffe ist um ein Fünftel höher (nicht der ihrer Zusatzangriffe), damit der Kampf so schwer ist wie vorher.
 - **Zusatzangriffe (Nutzer, Klick „Je Boss eigene“; ergänzt K83):** dieselben Aufgaben und Zahlen, aber aus den Elementen des Bosses statt überall aus Feuer.
@@ -469,7 +469,7 @@ Vorbilder: Graf Geonor und Zalmarath. Normale Hiebe: **Kettenhieb** (nah) und **
 
 | Angriff | Was übernommen ist |
 |---|---|
-| Monde | Kugeln aus grauem Stein mit Kratern und glimmenden Rissen, sie rollen wirklich, werfen Schatten, reißen Krater und bleiben liegen |
+| Monde | Kugeln aus grauem Stein mit Kratern und glimmenden Rissen, sie rollen wirklich, werfen Schatten, reißen Krater und bleiben liegen; kommt ein neuer Mond auf einem alten auf, zerbricht der alte |
 | Polachse, Finsternis | Sternlicht als Strahl, dunkle Flammen im Ring |
 | Hinter den Mond (neu) | **Aufgabe Deckung:** Drei Monde fallen und bleiben liegen, seine Sterne laufen zusammen; nur der Schatten hinter einem Mond schützt vor dem Licht |
 | Ewige Nacht (Vernichtungsangriff) | die Nacht schließt sich um sie, dann kommt der große Mond herunter |
@@ -481,7 +481,7 @@ Vorbild: der König in den Nebeln. Normale Hiebe: **Schleppenhieb** (nah) und **
 |---|---|
 | Schritte, Walzer, großer Tanz | die Schleppe zieht eine Glutlinie hinter ihr her und entzündet sich dort, wo sie wirklich getanzt hat; Glut bleibt in den Fußspuren |
 | Schleppen, Feuerring, Rosen, Kohlen | die Schleppe rollt wie Stoff über den Boden, der Ring wirbelt, Rosen fallen brennend |
-| Folge ihren Schritten (neu) | **Aufgabe Tanzschritte:** Kreise aus Licht zeigen ihre Schritte; danach brennt im Takt alles außer dem jeweiligen Schritt |
+| Folge ihren Schritten (neu) | **Aufgabe Tanzschritte:** Kreise aus Licht zeigen ihre Schritte; danach brennt im Takt alles außer dem jeweiligen Schritt. Der Schritt leuchtet dabei wieder in dem Licht, in dem sie ihn gezeigt hat; davor bleiben die Flammen niedrig, damit er frei zu sehen ist |
 | Aschenhochzeit (Vernichtungsangriff) | acht Flammenpaare tanzen im Ring um sie, der immer enger wird, Asche fällt wie Blütenblätter |
 
 ### E6h – Die Maskenprozession im Einzelnen

@@ -71,7 +71,7 @@ func signs(z: Dictionary, mat: int, _o: Dictionary, q: float, left: float) -> bo
 			c.ground_of(z, STORM, 0.14 + 0.36 * q * q + 0.5 * last, minf(1.0, 0.3 + q), 0.25 * q, seed)
 			_crackles(z, q)
 		"mini_thorns", "mini_wreath", "mini_heart":
-			c.ground_of(z, THORN, 0.12 + 0.30 * q * q + 0.4 * last, 0.25 + 0.75 * q, 0.55 * q, seed)
+			c.ground_of(z, THORN, 0.20 + 0.30 * q * q + 0.4 * last, 0.25 + 0.75 * q, 0.95 * smoothstep(0.0, 0.5, q), seed)      # torn up earth: dark on pale sand, too
 			_sprouts(z, q)
 		"mini_charge":
 			c.ground_of(z, NIGHT, 0.12 + 0.34 * q * q + 0.4 * last, 0.2 + 0.8 * q, 0.35 * q, seed)

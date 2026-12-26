@@ -51,7 +51,7 @@ func signs(z: Dictionary, _mat: int, _o: Dictionary, q: float, left: float) -> b
 			_mirror(z, q, 0.0)
 			_dawns(z, q, left)
 		"glass_shard", "ons_blast":
-			c.ground_of(z, GLASS, 0.12 + 0.45 * q * q, minf(1.0, 0.25 + q), 0.0, fmod(float(z["id"]) * 0.618, 1.0))
+			c.ground_of(z, GLASS, 0.16 + 0.45 * q * q, minf(1.0, 0.25 + q), 0.50 * smoothstep(0.0, 0.4, q), fmod(float(z["id"]) * 0.618, 1.0))
 			_falls(z, left)
 		"glass_gaze":
 			_opens(z, q, left)
@@ -311,7 +311,7 @@ func final(b: Dictionary, q: float, ebb: float) -> void:
 			if g <= 0.02 or not c.seen(x, y, 1.0):
 				continue
 			var p := c.ground_at(x, y) + Vector3(0, 1.1 + 1.35 * row + 0.2 * sin(c.time * 1.7 + i), 0)
-			_pane(p, a + PI * 0.5, 0.35 * q * (row + 1), (1.3 + 0.8 * h) * g, i + row * 2, 0.35 + 1.1 * q * q, 0.4 * clampf((q - 0.94) / 0.06, 0.0, 1.0))
+			_pane(p, a + PI * 0.5, 0.35 * q * (row + 1), (1.3 + 0.8 * h) * g, i + row * 2, 0.30 + 0.38 * q * q, 0.10 * clampf((q - 0.94) / 0.06, 0.0, 1.0))
 	var p := _head(b)
 	_rose(p, 1.0 + 1.3 * q, (0.6 + 1.5 * q) * ebb, 0.0, c.time * 0.5)
 	c.lamp(p, BossMatter.LAMP[GLASS], (2.0 + 5.0 * q) * ebb, 15.0)

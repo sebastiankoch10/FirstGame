@@ -90,7 +90,7 @@ func _rises(z: Dictionary, q: float, left: float) -> void:
 	c.ground_of(z, MOON, 0.15 + 0.4 * q * q, minf(1.0, 0.4 + q), 0.4 * q, 0.6)
 	var r := float(z["r"]) / M * 1.25
 	var foot := _at(z["x"], z["y"])
-	_moon(foot + Vector3(0, r * lerpf(-1.0, 0.85, smoothstep(0.1, 0.9, q)), 0), r, float(z["id"]), 0.3 + 0.8 * q, q * 0.8, 0.0, 0.5 * clampf(1.0 - left / 0.12, 0.0, 1.0))
+	_moon(foot + Vector3(0, r * lerpf(-1.0, 0.85, smoothstep(0.1, 0.9, q)), 0), r, float(z["id"]), 0.3 + 0.8 * q, q * 0.8, 0.0, 0.12 * clampf(1.0 - left / 0.12, 0.0, 1.0))
 	if c.beat("rise%d" % int(z["id"]), 0.05):
 		c.craft.streak(foot + c.way(c.between(0.0, TAU)) * r * 0.8, c.way(c.between(0.0, TAU), 1.0) * c.between(1.0, 2.6), foot.y, c.between(0.06, 0.13), 0.05, 0.7, c.tone(MOON, 0.2), 0.0, -10.0, 0.8, 0.0, 0.3)
 		c.matter.puff(foot, c.between(0.8, 1.4), 0.9, c.matter.earth(0.34), Vector3(0, 0.5, 0))
@@ -128,6 +128,7 @@ func _rolls(z: Dictionary, since: float, act: float) -> void:
 		z["laid"] = true
 		if z.has("path") and z["path"]["orbit"] and sim.hazards.list.any(func(h): return h["owner"] == z["owner"] and h.get("release", false)):
 			return                                       # it leaves its orbit and flies on
+		c.crush("moon", foot, r, MOON)
 		c.plant("moon", foot + Vector3(0, r * 0.62, 0), c.between(0.0, TAU), Vector3.ONE * r * 2.0, STONE, 3.5, {"grow": 0.01, "glow": 0.25})
 
 # ---------------------------------------------------------------- a moon that falls
@@ -163,9 +164,10 @@ func _strikes(z: Dictionary, stays: float) -> void:
 	c.crater(z["x"], float(z["y"]) + Hazards.FEET, r, MOON, 1.0)
 	c.matter.thud(foot, r * 2.6, 1.0)
 	c.fx.flare(foot + Vector3(0, 0.5, 0), Color(0.90, 0.88, 1.0), minf(1.2 + r, 3.4))
-	c.fx.flash(foot + Vector3(0, 1.0, 0), BossMatter.LAMP[MOON], 16.0, 5.0 + 2.0 * r, 0.35)
+	c.fx.flash(foot + Vector3(0, 1.0 + 2.2 * r, 1.0 + r), BossMatter.LAMP[MOON], 7.0, 5.0 + 3.0 * r, 0.35)      # beside the moon, not in it: it stays stone
 	c.fx.bend(foot + Vector3(0, 0.3, 0), r * 1.6, 0.4, 0.2)
 	c.spray(foot + Vector3(0, 0.3, 0), foot.y, 22, 3.0 + r * 1.5, MOON)
+	c.crush("moon", foot, r * 0.95, MOON)
 	# it lies half in its crater and crumbles only late
 	c.plant("moon", foot + Vector3(0, r * 0.38, 0), c.between(0.0, TAU), Vector3.ONE * r * 1.9, STONE, stays, {"grow": 0.02, "glow": 0.35})
 
