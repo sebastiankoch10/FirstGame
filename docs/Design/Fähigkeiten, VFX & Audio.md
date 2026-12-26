@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-25
+updated: 2026-12-26
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -224,7 +224,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Messverfahren:** Dieselbe Szene mit 150 Gegnern läuft zweimal mit gleichem Zufall, einmal mit und einmal ohne eigene Effekte; der Unterschied der Aufnahmen ist genau das, was die Effekte vom Bild nehmen.
 - **Lesart der Messung (22.12.2026, K81 Paket 7 Teil 3; Werkzeug und Ergebnis: [[Godot-Fassung]] „Messung der fünf Regeln“):** Dazu laufen dieselben Szenen ohne das Licht der Effekte, ohne ihre Teile über dem Boden und nur mit den Effekten der anderen. Die Fläche eines Effekts ist sein Bild ohne sein Licht (Licht auf dem Boden ist gewollt, Regel 4); Kern heißt Helligkeit ab 0,85, sichtbar bleibt die Welt, wo sie sich um weniger als die Hälfte ändert. Regel 2 zählt, was von diesem Bild ohne die Teile über 0,3 m bleibt. Regel 3 gilt dem hellsten Ereignis einer Fähigkeit (ihrem Höhepunkt), gemittelt über seine Auslösungen und bis zur nächsten; Dauerwirkungen und Ereignisse in Folgen unter 0,5 s werden nicht beurteilt. Regel 4: das Licht zählt weich (ab 8 von 255, Bild und Licht gleich gezählt), die Reichweite ist die Wurzel des Flächenverhältnisses; Ton und Antwort der Welt gelten den Einschlägen (Explosion, Kette, Nova, Schildbruch, Einschlag von oben, Landung, Schnappen, Aufflammen, Beben), nicht kleinen Treffern und dem Auslösen. Regel 5 gilt den Effekten der Heldin (Gegnerangriffe bleiben nach G6 am deutlichsten); „decken“ heißt sichtbar verändert, das wirklich Verdeckte wird daneben genannt. Im Zweifel wird streng geurteilt.
 - **Weiter gültig aus K78:** keine Ringlinien, keine Teppiche gleicher Zeichen, Gleiches am selben Ort zeigt sich einmal; nur das Bild ändert sich, Spielwerte bleiben; Gegnerangriffe bleiben am deutlichsten (G6).
-- **Feuer und Rauch bewegen sich (Nutzer 25.12.2026: „dass alles verbessert wird“; Umsetzung Claude; Film mit Feuerball, Frostnova und Drache per Klick abgenommen, Nutzer 25.12.2026; Feuerball und Frostnova sind danach neu gebaut, für sie gilt die Abnahme nicht mehr, siehe „Vorbild Path of Exile“):** Feuer, Rauch, Staub und Explosionen sind bewegte Bildfolgen aus gerechneter Strömung, nie stehende Flecken, die nur wachsen und verblassen. Sie werden vom Licht der Welt und vom Feuer in ihnen beschienen. Was fliegt oder kreist, darf ein zerrissenes Band aus Licht hinter sich herziehen, nie eine glatte Linie. Die fünf Regeln und „Gestalt vor Licht“ gelten unverändert. Nur kostenlose, selbst erzeugte Bilder (Blender); EmberGen und Effekseer sind abgelehnt.
+- **Feuer und Rauch bewegen sich (Nutzer 25.12.2026: „dass alles verbessert wird“; Umsetzung Claude; Film mit Feuerball, Frostnova und Drache per Klick abgenommen, Nutzer 25.12.2026; Feuerball und Frostnova sind danach neu gebaut und am selben Tag erneut abgenommen, siehe „Vorbild Path of Exile“):** Feuer, Rauch, Staub und Explosionen sind bewegte Bildfolgen aus gerechneter Strömung, nie stehende Flecken, die nur wachsen und verblassen. Sie werden vom Licht der Welt und vom Feuer in ihnen beschienen. Was fliegt oder kreist, darf ein zerrissenes Band aus Licht hinter sich herziehen, nie eine glatte Linie. Die fünf Regeln und „Gestalt vor Licht“ gelten unverändert. Nur kostenlose, selbst erzeugte Bilder (Blender); EmberGen und Effekseer sind abgelehnt.
 - **Die Heldin bleibt sichtbar (Nutzer 23.12.2026):** Auch im hellsten eigenen Einschlag ist sie zu erkennen. In Godot liegen ihre eigenen Effekte dafür hinter ihr; was ihr schadet, bleibt davor ([[DECISIONS]]).
 - **Geltung älterer Regeln (Plan K81):** Die Regeln zum Pixelraster der Effekte in [[Visuelles Leitbild & Animation]] (8.3) und die Bausteine aus [[Techniken & Farben]] gelten nur noch für die GameMaker-Fassung. In Godot gelten daraus weiter: die Farben der Elemente, die drei Ebenen fern, Kern und nah als Gedanke (in Godot: Bodenlicht und Bodenspur, Kern, Funken) und alles zur Lesbarkeit der Gegnerangriffe.
 
@@ -238,17 +238,84 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Was die Vorbilder gemeinsam haben (17 Videos, 25.12.2026):** Ein Zauber ist eine Masse aus vielen verschiedenen Stücken, nie dasselbe Bild dutzendfach. Ein Feuer ist ein geschlossener Körper. Der Boden selbst antwortet (Platten, Risse, Glut, Reif) und behält die Spur länger als der Zauber dauert. Was fliegt, zieht eine Fahne.
 - **Heller Einschlag (Nutzer 25.12.2026, per Klick):** Im Augenblick des Einschlags darf es fast weiß aufblitzen, höchstens 0,1 Sekunden. Heldin und Gegnerangriffe bleiben sichtbar. Sonst gilt weiter: keine überstrahlten Kerne.
 - **Unverändert:** Schaden, Reichweite und Tempo; die Richtwerte aus „Wucht ohne Fülle“, auch die Grenze, wie viel eigene Zauber vom Bild decken.
-- **Vorgehen (Nutzer 25.12.2026, per Klick):** Zuerst fünf Muster und ein Film im Chat, nach dem Klick alle übrigen Zauber ohne weiteren Halt.
+- **Vorgehen (Nutzer 25.12.2026, per Klick):** Zuerst fünf Muster und ein Film im Chat, nach dem Klick alle übrigen Zauber ohne weiteren Halt. **Die fünf Muster sind abgenommen (Nutzer 25.12.2026, „Passt, alle anderen auch“).** Sie sind damit der Maßstab für alle übrigen.
 
 - **Auch für die Angriffe der Horde (Nutzer 25.12.2026):** Tabelle und Regeln in [[Kampf & Begegnungen]] 7 „Angriffe der Horde“.
 
 | Zauber | Vorbild (Path of Exile 2) | Was übernommen ist | Stand |
 |---|---|---|---|
-| Feuerball | Fireball | Flug als Komet mit Glut und Ruß; beim Einschlag fliegen brennende Stücke mit Rauchfahne nach allen Seiten, schlittern und kühlen am Boden aus, die Mitte brennt nach | Muster, nicht abgenommen |
-| Frostnova | Ice Nova | Eissplitter schießen strahlenförmig von der Mitte zum Rand aus dem Boden, wenige große zwischen vielen kleinen, mit Lücken, davor ein Hauch aus Frost; das Eis wird gleich matt und zerbricht von innen nach außen; Eingefrorene stecken mit den Füßen in echten Splittern | Muster, nicht abgenommen |
-| Kettenblitz | Arc | verästelter Blitz, der in einem Augenblick dreimal auf neuem Weg einschlägt, nur im ersten Moment weiß, dann blau; er liegt über den Getroffenen, Funken kriechen über sie und laufen über den Boden ab, wo kurz eine Brandspur glüht | Muster, nicht abgenommen |
-| Flammenwoge | Flame Wall | eine geschlossene, hohe Feuerwand statt Bändern, Glut und Rauch darüber, dahinter brennt der Boden niedrig weiter | Muster, nicht abgenommen |
-| Dreibeben | Earthquake, Earthshatter | der Boden bricht in Platten auf, die sich nach außen stellen, darunter dunkle Erde, dazwischen Felszähne, Staub und Geröll; danach sinkt alles zurück. Die Platten sind aus dem Boden der Welt, in der Wüste aus Glas liegt schwarzes Glas unter dem Sand | Muster, nicht abgenommen |
+| Feuerball | Fireball | Flug als Komet mit Glut und Ruß; beim Einschlag fliegen brennende Stücke mit Rauchfahne nach allen Seiten, schlittern und kühlen am Boden aus, die Mitte brennt nach | abgenommen (Nutzer, Klick 25.12.2026, Film) |
+| Frostnova | Ice Nova | Eissplitter schießen strahlenförmig von der Mitte zum Rand aus dem Boden, wenige große zwischen vielen kleinen, mit Lücken, davor ein Hauch aus Frost; das Eis wird gleich matt und zerbricht von innen nach außen; Eingefrorene stecken mit den Füßen in echten Splittern | abgenommen (Nutzer, Klick 25.12.2026, Film) |
+| Kettenblitz | Arc | verästelter Blitz, der in einem Augenblick dreimal auf neuem Weg einschlägt, nur im ersten Moment weiß, dann blau; er liegt über den Getroffenen, Funken kriechen über sie und laufen über den Boden ab, wo kurz eine Brandspur glüht | abgenommen (Nutzer, Klick 25.12.2026, Film) |
+| Flammenwoge | Flame Wall | eine geschlossene, hohe Feuerwand statt Bändern, Glut und Rauch darüber, dahinter brennt der Boden niedrig weiter | abgenommen (Nutzer, Klick 25.12.2026, Film) |
+| Dreibeben | Earthquake, Earthshatter | der Boden bricht in Platten auf, die sich nach außen stellen, darunter dunkle Erde, dazwischen Felszähne, Staub und Geröll; danach sinkt alles zurück. Die Platten sind aus dem Boden der Welt, in der Wüste aus Glas liegt schwarzes Glas unter dem Sand | abgenommen (Nutzer, Klick 25.12.2026, Film) |
+| Eisblume | Glacial Bolt, Eye of Winter | Knospe aus Splittern, die beim Fliegen dreht und Splitter verliert; der Aufschlag öffnet sich als Eisblüte, die stehen bleibt | gebaut |
+| Donnerkeil | Lightning Spear, Falling Thunder | verästelter Schlag vom Himmel, der in Blitzbüschel zerspringt, Stern aus Strahlen am Boden | gebaut |
+| Rammwind | Wind Blast | Staub und Druck statt Licht: eine Luftwalze schiebt Staub und Laub vor sich her | gebaut |
+| Walzstein | Rolling Magma | ein rollender Brocken mit Staubfahne, der Steine wirft und eine Spur zieht | gebaut |
+| Pilgerlicht | Solar Orb, Lunar Blessing | Strahlenkern mit goldenen Fäden, der Aufschlag stellt Lichtschäfte auf | gebaut |
+| Seelenfresser | Essence Drain | violettes Geschoss mit nachgezogenen Fäden und dunklem Rauch | gebaut |
+| Glutodem | Incinerate | durchgehender Feuerstrahl statt einzelner Flammen | gebaut |
+| Kristallfächer | Ice Shards, Glacial Lance | dichte Splitter mit Frostfahne, der Einschlag lässt Splitter stehen | gebaut |
+| Blitzschere | Lightning Arrow | zwei verästelte Bahnen, die zuschnappen | gebaut |
+| Schwalbenflug | Whirling Slash | gebogene Luftklingen mit gerissenen Streifen | gebaut |
+| Geröllwurf | Boneshatter, Rolling Magma | einzelne Brocken verschiedener Größe, Staub und Splitter beim Aufprall | gebaut |
+| Sternensaat | Lunar Blessing | Sterne aus Strahlen mit Goldstaub | gebaut |
+| Nachtkrallen | Shred, Lunar Assault | breite dunkle Sicheln mit hellem Rand, drei auf einmal | gebaut |
+| Flammenpeitsche | Incinerate, Flame Wall | ein Feuerband, das ausschwingt; der Boden darunter brennt nach | gebaut |
+| Frostlanze | Glacial Lance | ein Speer aus einem langen Splitter mit zwei kleineren an der Seite, dahinter eine Fahne aus Frost und Eiskörnern | gebaut |
+| Blitzschneise | Lightning Warp | Bahn aus Blitzen, Funken kriechen am Boden nach | gebaut |
+| Schnittwind | Whirling Slash | breite Luftklinge mit Streifen und Staub | gebaut |
+| Erdspalte | Volcanic Fissure | der Boden reißt der Länge nach auf, Platten stellen sich, Risse bleiben | gebaut |
+| Spiegelstrahl | Solar Orb | gerader Strahl mit hellem Kern und Goldstaub (Ausnahme der Regel „keine Linien“) | gebaut |
+| Schnitter | Shred | große dunkle Sichel mit Seelenfäden | gebaut |
+| Lunte | Volcanic Fissure | Glut läuft am Boden entlang, dahinter züngeln Flammen | gebaut |
+| Kältebrücke | Frost Wall | ein Kamm aus Eis wächst von Gegner zu Gegner | gebaut |
+| Böenwurf | Tornado | kleiner Wirbel, der von einem zum nächsten springt | gebaut |
+| Prellstein | Rolling Magma | ein Brocken springt weiter, jeder Aufprall wirft Staub | gebaut |
+| Sternzeichen | Lunar Blessing | goldene Fäden verbinden die Getroffenen, dann laufen Strahlen über den Boden | gebaut |
+| Schicksalsband | Soul Offering, Pain Offering | violette Fäden zwischen den Verbundenen | gebaut |
+| Feuerrad | Flameblast | vier Arme aus einem Stück Feuer, nach hinten gerissen, Funken fliegen ab | gebaut |
+| Blitzkäfig | Lightning Rod, Bone Cage | Stäbe aus Blitz schlagen im Kreis hoch, mal hier, mal dort | gebaut |
+| Karussell | Whirling Slash, Tornado | Böen jagen sich im Kreis, Staub und Laub werden mitgerissen, dazwischen bleibt der Boden frei | gebaut |
+| Strahlenkranz | Falling Thunder | Stern aus Lichtstrahlen, die nach außen laufen und sich am Ende aufstellen | gebaut |
+| Seelensog | Siphoning Strike, Temporal Chains | Fäden und Seelenfeuer laufen vom Rand zu ihr | gebaut |
+| Feuerstern | Comet, Firestorm | brennender Fels mit langem Schweif, weißer Blitz, aufgebrochener Boden, Staubring | gebaut |
+| Hagelschlag | Comet, Ice Nova | lange Eissplitter fallen schräg und zerspringen | gebaut |
+| Sturmwolke | Thunderstorm | schwere Wolke, die von innen flackert, Regen und Schläge darunter | gebaut |
+| Schrägregen | Wind Blast | Luftsicheln kommen schräg herunter und werfen Staub auf | gebaut |
+| Geröllhalde | Hammer of the Gods | Brocken fallen, jeder mit Splitterkranz und Staub | gebaut |
+| Sternenfall | Firestorm, Falling Thunder | Lichtschaft vom Himmel, Strahlen laufen über den Boden | gebaut |
+| Neumond | Dark Effigy | schwarze Scheibe, in die sich Licht und Fäden biegen | gebaut |
+| Flächenbrand | Flame Wall, Flameblast | wenige breite Feuer verschiedener Höhe, Glut steigt auf, dunkler Boden | gebaut |
+| Winterkreis | Ice Nova, Frost Bomb | Eis wächst von der Mitte, Splitter stehen darauf, Nebel liegt darüber | gebaut |
+| Spannungsfeld | Lightning Rod | Blitze kriechen über den Boden und springen am Rand hoch | gebaut |
+| Windkäfig | Tornado | wie das Karussell, kleiner und am Ort | gebaut |
+| Treibsand | keins gefunden | der Boden dreht sich zur Mitte, Steine gehen darin unter | gebaut |
+| Sonnenurteil | Solar Orb, Lunar Blessing | Strahlen sammeln sich im Kreis, dann fällt eine Säule aus vielen Schäften | gebaut |
+| Abgrund | Contagion, Dark Effigy | ein Loch ohne Boden, der Rand läuft hinein, dunkle Fäden greifen heraus | gebaut |
+| Feuerteufel | Tornado | gedrehte Feuersäule mit schmalem Fuß, Glut fliegt vom Kopf | gebaut |
+| Splitterrose | Bonestorm, Eye of Winter | Ringe aus Splittern öffnen sich wie Blütenblätter und werden abgeschossen | gebaut |
+| Dynamo | Lightning Rod | zwei Blitzarme, an deren Enden Strom in den Boden schlägt | gebaut |
+| Klingenwirbel | Whirling Slash | kreisende Luftsicheln und Staub | gebaut |
+| Felsenmonde | Rolling Magma | rollende Brocken im Kreis mit Staubfahne | gebaut |
+| Sternenreigen | Lunar Blessing | Sterne aus Strahlen mit Goldstaub | gebaut |
+| Gravitationsbrunnen | Dark Effigy, Profane Ritual | schwarzer Kern, Luft, Staub und Licht laufen hinein | gebaut |
+| Erstarrte Woge | Glacial Cascade | ein Kamm aus wenigen hohen Eisblöcken wandert nach außen | gebaut |
+| Donnerschritt | Lightning Warp | Blitze laufen mit der Woge über den Boden und schlagen hoch | gebaut |
+| Mitreißer | Wind Blast | Luftwand mit Staub | gebaut |
+| Lawine | Hammer of the Gods, Rolling Magma | rollende Brocken mit Staub | gebaut |
+| Gnadenwoge | Lunar Blessing | Lichtschäfte steigen reihenweise auf | gebaut |
+| Geisterritt | Bonestorm | der Reiter bleibt, dahinter Seelenfeuer und Fäden | gebaut |
+| Funkenflug, Frosthauch, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz | Eye of Winter, Lightning Rod, Tornado, Profane Ritual | das Element läuft niedrig am Rand der Aura um sie herum, Springendes trifft wie der Kettenblitz | gebaut |
+| Flammenschild, Splitterschild, Blitzableiter, Gegenwind, Bollwerk, Lebensschild, Schattenzwilling | Shield Wall, Resonating Shield | Stücke des Elements kreisen um sie, je voller der Schild, desto mehr; ein Treffer reißt eine helle Sichel auf, beim Bruch zerspringt er | gebaut |
+| Glutmotte, Schneehermelin, Blitzwiesel, Hirschgeist, Moosgolem, Lichtfee, Schattenkatze | keins (gemalte Tiere) | die Tiere bleiben, ihre Treffer und Fäden sind neu | gebaut |
+| Glutrolle, Frostbild, Kurzschluss, Luftsprung, Felskugel, Dreigestirn, Geisterschritt | Lightning Warp, Frost Wall, Rolling Magma | was sie zurücklässt, ist ein Körper: brennende Spur, Eisgestalt, Schattengestalt, Sterne mit goldenen Fäden; der Kurzschluss entlädt ihren ganzen Weg als dicken Blitz, der Fels rollt hinter ihr mit | gebaut |
+| Stichflamme, Eisigel, Racheblitz, Hebewind, Dornenwall, Sühne, Seelenpfand | Entangle, Soul Offering | eine Feuerzunge schlägt nach dem, der sie traf; Nadeln aus Eis, Blitz vom Himmel, eine Luftsäule hebt den Gegner, Dornen aus Fels schießen in Reihen neben ihm hoch, über dem Gezeichneten der Sühne hängt ein Mal aus Lichtstrahlen, die Seele des Seelenpfands wirft sich vor sie und zerreißt in Fäden | gebaut |
+| Phönixfeder, Eisherz, Herzschlag, Aufwind, Heilquelle, Lichtsamen, Seelenmahl | Lunar Blessing | jede Heilung hat ihr eigenes Bild: Schwingen aus Feuer, Reif, der sich um sie schließt, zwei Herzschläge aus Blitz, Aufwind, grüne Tropfen, ein Lichtschaft, Seelenfäden, die in sie hineinlaufen | gebaut |
+| Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben | keins (gemalte Tiere) | die Tiere bleiben, Einschläge, Pfützen, Treibsand und Kreise sind neu | gebaut |
+| Spürklinge, Klingenfächer, Stahllanze, Sprungklinge, Klingenkranz, Klingenregen, Dornenfeld, Klingenkreisel, Doppelwoge, Eisenwächter und die Passiven ohne Element | Whirling Slash, Bonestorm, Bone Cage | Stahl bleibt Stahl: Schnitte in der Luft, Funken, Staub, Dornen aus Eisen; kein buntes Licht | gebaut |
+| Reaktionen (zwei Elemente treffen sich) | wie die beiden Elemente | der Einschlag zeigt beide Elemente zugleich, was liegen bleibt, ist aus demselben Stoff wie die Zauber | gebaut |
 
 ## 4. Visuelle Progression und Power Scaling
 

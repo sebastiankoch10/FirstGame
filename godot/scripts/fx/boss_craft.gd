@@ -62,6 +62,7 @@ const THINGS := {"moon": [0, Color(1.6, 0.95, 0.42)], "mushroom": [1, Color(0.95
 const MANY := {"vine": 260, "wave": 8, "surf": 40, "gush": 90, "drop": 200, "rope": 760, "rune": 900, "glyph": 420}       # how many of a kind at once (else 48)
 
 static var _looks := {}
+static var _scripts := {}          # the scripts of the pictures, kept: loading them takes half a second
 var _things := {}                 # kind -> its MultiMesh
 var _thing_n := {}
 var _planted: Array = []          # things that stand for a while: {kind, foot, yaw, size, col, own, t0, end, grow, curl, glow}
@@ -98,6 +99,7 @@ var _doomed := INF                # when the Vernichtungsangriff fell
 func setup(kit: Fx) -> void:
 	fx = kit
 	sim = kit.sim
+	looks()      # with the level, not at the first blow of the first boss: the picture would stand still there
 	var home := String(sim.map.data.get("world", ""))
 	matter = FxMatter.new()
 	add_child(matter)
@@ -358,14 +360,16 @@ func _plants() -> void:
 static func looks() -> Dictionary:
 	if _looks.is_empty():
 		for who: String in PICTURES:
-			_looks.merge((load(HOME % PICTURES[who]) as GDScript).get_script_constant_map()["LOOKS"])
+			_scripts[who] = load(HOME % PICTURES[who])
+			_looks.merge((_scripts[who] as GDScript).get_script_constant_map()["LOOKS"])
 	return _looks
 
 func picture(who: String) -> BossPicture:
 	if not PICTURES.has(who):
 		return null
 	if not _pictures.has(who):
-		var p: BossPicture = (load(HOME % PICTURES[who]) as GDScript).new()
+		looks()
+		var p: BossPicture = (_scripts[who] as GDScript).new()
 		p.setup(self)
 		_pictures[who] = p
 	return _pictures[who]

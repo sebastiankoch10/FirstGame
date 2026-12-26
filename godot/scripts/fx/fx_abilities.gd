@@ -2,7 +2,7 @@ class_name FxAbilities
 extends RefCounted
 ## What the abilities look like (K81 package 2). An ability is a form in an element, and so is its picture:
 ##  - the form decides the movement: a shot with head and wake (Geschoss), strokes that jump (Kette), light that runs
-##    out over the ground (Nova), sparks from the hero (Aura), a shell (Schild), a small creature (Begleiter);
+##    out over the ground (Nova), sparks from the hero (Aura), pieces of the element round her (Schild), a small creature (Begleiter);
 ##  - the element decides the matter: its colours, its sparks and grains, its light, and the trace it leaves on dry
 ##    ground and in water (look()).
 ## Language "Glutkern" and the five rules of "Wucht ohne Fuelle" (docs/Design/Faehigkeiten, VFX & Audio.md): a small
@@ -38,7 +38,6 @@ var creatures := FigureBatch.new()   # the summoned creatures and companions
 var moth_light := OmniLight3D.new()
 var moth_glow: MeshInstance3D
 var moth_wake: GPUParticles3D
-var shell := MeshInstance3D.new()
 var aura := MeshInstance3D.new()
 var aura_pulse := 0.0
 var crackle: GPUParticles3D
@@ -71,17 +70,6 @@ func setup(kit: Fx) -> void:
 		"scale_min": 0.5, "scale_max": 1.0, "scale_curve": FxKit.curve([[0.0, 1.0], [1.0, 0.0]]),
 		"color_ramp": FxKit.ramp([[0.0, Color(fire[1], 1.0)], [0.4, Color(fire[2], 0.9)], [1.0, Color(fire[3], 0.0)]])}, -1.0)
 	moth_wake = fx.take("moth_wake")
-	# the shell of a shield around her
-	var shell_mat := ShaderMaterial.new()
-	shell_mat.shader = load("res://shaders/fx_shell.gdshader")
-	shell_mat.set_shader_parameter("noise_tex", fx.tex["noise"])
-	var shell_quad := QuadMesh.new()
-	shell_quad.material = shell_mat
-	shell.mesh = shell_quad
-	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shell.extra_cull_margin = 4.0
-	shell.visible = false
-	fx.add_child(shell)
 	# the ground inside an aura: a faint restless light without an edge
 	var aura_mat := ShaderMaterial.new()
 	aura_mat.shader = load("res://shaders/fx_wash.gdshader")
@@ -497,7 +485,7 @@ func handle(e: Dictionary) -> bool:
 func _reaction(e: Dictionary) -> void:
 	var t: String = e["t"]
 	var S := look(e["el"]) if e.has("el") else look(e["b"])
-	var on := fx.enabled
+	var on := fx.enabled and not (t != "rx_fire" and fx.enabled and spells.react.event(e, S))       # below: the sound
 	match t:
 		"rx_ignite":
 			if fx.crowd("rx_ignite") < 3:
@@ -558,6 +546,8 @@ func _rx_fire(e: Dictionary) -> void:
 	var loud := n <= 3
 	var on := fx.enabled
 	var pts: PackedVector2Array = e["points"]
+	if on and spells.react.event(e, B):
+		on = false
 	if on and n > 3:
 		fx.burst(B["spark"], _at(x, y, CHEST_H), 0.3)
 		on = false
@@ -1053,7 +1043,6 @@ func frame(dt: float) -> void:
 	_things()
 	_moth(dt)
 	creatures.end()
-	_shell()
 	_aura()
 	_worn()
 	_frozen()
@@ -1654,21 +1643,6 @@ func _moth(dt: float) -> void:
 	if on and sitting and el == 0:            # the torch: the enemy the moth sits on burns
 		for i in 3:
 			fx.matter.fire(_at(f.x, f.y, 14.0) + Vector3((i - 1) * 0.22, 0.0, 0.05 * i), 0.5, 1.05 - 0.2 * absf(i - 1), Fx.FIRE, 700.0 + i)
-
-## Schild: the shell around her while it holds; it lights up when it takes a hit or closes again.
-func _shell() -> void:
-	var f = sim.abilities.of_form("schild")
-	if f == null or not fx.mine() or (f.cur <= 0.0 and f.flash <= 0.0):
-		shell.visible = false
-		return
-	var hero := sim.hero
-	var S := look(f.el)
-	shell.visible = true
-	shell.position = _at(hero.x, hero.y, 30.0 + hero.jump_height)
-	shell.scale = Vector3(1.7, 2.3, 1.0)
-	var c: Color = S["light"]
-	shell.set_instance_shader_parameter("tint", Color(c.r, c.g, c.b, 1.0))
-	shell.set_instance_shader_parameter("state", Vector4(clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0), clampf(f.flash / 0.3, 0.0, 1.0), 0.0, 0.0))
 
 ## Aura: the ground in her circle carries a faint restless light of the element; a spark makes it flare.
 func _aura() -> void:
