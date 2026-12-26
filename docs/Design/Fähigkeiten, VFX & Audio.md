@@ -238,7 +238,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Was die Vorbilder gemeinsam haben (17 Videos, 25.12.2026):** Ein Zauber ist eine Masse aus vielen verschiedenen Stücken, nie dasselbe Bild dutzendfach. Ein Feuer ist ein geschlossener Körper. Der Boden selbst antwortet (Platten, Risse, Glut, Reif) und behält die Spur länger als der Zauber dauert. Was fliegt, zieht eine Fahne.
 - **Heller Einschlag (Nutzer 25.12.2026, per Klick):** Im Augenblick des Einschlags darf es fast weiß aufblitzen, höchstens 0,1 Sekunden. Heldin und Gegnerangriffe bleiben sichtbar. Sonst gilt weiter: keine überstrahlten Kerne.
 - **Unverändert:** Schaden, Reichweite und Tempo; die Richtwerte aus „Wucht ohne Fülle“, auch die Grenze, wie viel eigene Zauber vom Bild decken.
-- **Vorgehen (Nutzer 25.12.2026, per Klick):** Zuerst fünf Muster und ein Film im Chat, nach dem Klick alle übrigen Zauber ohne weiteren Halt. **Die fünf Muster sind abgenommen (Nutzer 25.12.2026, „Passt, alle anderen auch“).** Sie sind damit der Maßstab für alle übrigen.
+- **Vorgehen (Nutzer 25.12.2026, per Klick):** Zuerst fünf Muster und ein Film im Chat, nach dem Klick alle übrigen Zauber ohne weiteren Halt. **Die fünf Muster sind abgenommen (Nutzer 25.12.2026, „Passt, alle anderen auch“).** Sie sind damit der Maßstab für alle übrigen. **Alle übrigen Zauber und die Reaktionen sind abgenommen (Nutzer 26.12.2026, vier Filme, alle Gruppen angeklickt).**
 
 - **Auch für die Angriffe der Horde (Nutzer 25.12.2026):** Tabelle und Regeln in [[Kampf & Begegnungen]] 7 „Angriffe der Horde“.
 
@@ -249,73 +249,73 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 | Kettenblitz | Arc | verästelter Blitz, der in einem Augenblick dreimal auf neuem Weg einschlägt, nur im ersten Moment weiß, dann blau; er liegt über den Getroffenen, Funken kriechen über sie und laufen über den Boden ab, wo kurz eine Brandspur glüht | abgenommen (Nutzer, Klick 25.12.2026, Film) |
 | Flammenwoge | Flame Wall | eine geschlossene, hohe Feuerwand statt Bändern, Glut und Rauch darüber, dahinter brennt der Boden niedrig weiter | abgenommen (Nutzer, Klick 25.12.2026, Film) |
 | Dreibeben | Earthquake, Earthshatter | der Boden bricht in Platten auf, die sich nach außen stellen, darunter dunkle Erde, dazwischen Felszähne, Staub und Geröll; danach sinkt alles zurück. Die Platten sind aus dem Boden der Welt, in der Wüste aus Glas liegt schwarzes Glas unter dem Sand | abgenommen (Nutzer, Klick 25.12.2026, Film) |
-| Eisblume | Glacial Bolt, Eye of Winter | Knospe aus Splittern, die beim Fliegen dreht und Splitter verliert; der Aufschlag öffnet sich als Eisblüte, die stehen bleibt | gebaut |
-| Donnerkeil | Lightning Spear, Falling Thunder | verästelter Schlag vom Himmel, der in Blitzbüschel zerspringt, Stern aus Strahlen am Boden | gebaut |
-| Rammwind | Wind Blast | Staub und Druck statt Licht: eine Luftwalze schiebt Staub und Laub vor sich her | gebaut |
-| Walzstein | Rolling Magma | ein rollender Brocken mit Staubfahne, der Steine wirft und eine Spur zieht | gebaut |
-| Pilgerlicht | Solar Orb, Lunar Blessing | Strahlenkern mit goldenen Fäden, der Aufschlag stellt Lichtschäfte auf | gebaut |
-| Seelenfresser | Essence Drain | violettes Geschoss mit nachgezogenen Fäden und dunklem Rauch | gebaut |
-| Glutodem | Incinerate | durchgehender Feuerstrahl statt einzelner Flammen | gebaut |
-| Kristallfächer | Ice Shards, Glacial Lance | dichte Splitter mit Frostfahne, der Einschlag lässt Splitter stehen | gebaut |
-| Blitzschere | Lightning Arrow | zwei verästelte Bahnen, die zuschnappen | gebaut |
-| Schwalbenflug | Whirling Slash | gebogene Luftklingen mit gerissenen Streifen | gebaut |
-| Geröllwurf | Boneshatter, Rolling Magma | einzelne Brocken verschiedener Größe, Staub und Splitter beim Aufprall | gebaut |
-| Sternensaat | Lunar Blessing | Sterne aus Strahlen mit Goldstaub | gebaut |
-| Nachtkrallen | Shred, Lunar Assault | breite dunkle Sicheln mit hellem Rand, drei auf einmal | gebaut |
-| Flammenpeitsche | Incinerate, Flame Wall | ein Feuerband, das ausschwingt; der Boden darunter brennt nach | gebaut |
-| Frostlanze | Glacial Lance | ein Speer aus einem langen Splitter mit zwei kleineren an der Seite, dahinter eine Fahne aus Frost und Eiskörnern | gebaut |
-| Blitzschneise | Lightning Warp | Bahn aus Blitzen, Funken kriechen am Boden nach | gebaut |
-| Schnittwind | Whirling Slash | breite Luftklinge mit Streifen und Staub | gebaut |
-| Erdspalte | Volcanic Fissure | der Boden reißt der Länge nach auf, Platten stellen sich, Risse bleiben | gebaut |
-| Spiegelstrahl | Solar Orb | gerader Strahl mit hellem Kern und Goldstaub (Ausnahme der Regel „keine Linien“) | gebaut |
-| Schnitter | Shred | große dunkle Sichel mit Seelenfäden | gebaut |
-| Lunte | Volcanic Fissure | Glut läuft am Boden entlang, dahinter züngeln Flammen | gebaut |
-| Kältebrücke | Frost Wall | ein Kamm aus Eis wächst von Gegner zu Gegner | gebaut |
-| Böenwurf | Tornado | kleiner Wirbel, der von einem zum nächsten springt | gebaut |
-| Prellstein | Rolling Magma | ein Brocken springt weiter, jeder Aufprall wirft Staub | gebaut |
-| Sternzeichen | Lunar Blessing | goldene Fäden verbinden die Getroffenen, dann laufen Strahlen über den Boden | gebaut |
-| Schicksalsband | Soul Offering, Pain Offering | violette Fäden zwischen den Verbundenen | gebaut |
-| Feuerrad | Flameblast | vier Arme aus einem Stück Feuer, nach hinten gerissen, Funken fliegen ab | gebaut |
-| Blitzkäfig | Lightning Rod, Bone Cage | Stäbe aus Blitz schlagen im Kreis hoch, mal hier, mal dort | gebaut |
-| Karussell | Whirling Slash, Tornado | Böen jagen sich im Kreis, Staub und Laub werden mitgerissen, dazwischen bleibt der Boden frei | gebaut |
-| Strahlenkranz | Falling Thunder | Stern aus Lichtstrahlen, die nach außen laufen und sich am Ende aufstellen | gebaut |
-| Seelensog | Siphoning Strike, Temporal Chains | Fäden und Seelenfeuer laufen vom Rand zu ihr | gebaut |
-| Feuerstern | Comet, Firestorm | brennender Fels mit langem Schweif, weißer Blitz, aufgebrochener Boden, Staubring | gebaut |
-| Hagelschlag | Comet, Ice Nova | lange Eissplitter fallen schräg und zerspringen | gebaut |
-| Sturmwolke | Thunderstorm | schwere Wolke, die von innen flackert, Regen und Schläge darunter | gebaut |
-| Schrägregen | Wind Blast | Luftsicheln kommen schräg herunter und werfen Staub auf | gebaut |
-| Geröllhalde | Hammer of the Gods | Brocken fallen, jeder mit Splitterkranz und Staub | gebaut |
-| Sternenfall | Firestorm, Falling Thunder | Lichtschaft vom Himmel, Strahlen laufen über den Boden | gebaut |
-| Neumond | Dark Effigy | schwarze Scheibe, in die sich Licht und Fäden biegen | gebaut |
-| Flächenbrand | Flame Wall, Flameblast | wenige breite Feuer verschiedener Höhe, Glut steigt auf, dunkler Boden | gebaut |
-| Winterkreis | Ice Nova, Frost Bomb | Eis wächst von der Mitte, Splitter stehen darauf, Nebel liegt darüber | gebaut |
-| Spannungsfeld | Lightning Rod | Blitze kriechen über den Boden und springen am Rand hoch | gebaut |
-| Windkäfig | Tornado | wie das Karussell, kleiner und am Ort | gebaut |
-| Treibsand | keins gefunden | der Boden dreht sich zur Mitte, Steine gehen darin unter | gebaut |
-| Sonnenurteil | Solar Orb, Lunar Blessing | Strahlen sammeln sich im Kreis, dann fällt eine Säule aus vielen Schäften | gebaut |
-| Abgrund | Contagion, Dark Effigy | ein Loch ohne Boden, der Rand läuft hinein, dunkle Fäden greifen heraus | gebaut |
-| Feuerteufel | Tornado | gedrehte Feuersäule mit schmalem Fuß, Glut fliegt vom Kopf | gebaut |
-| Splitterrose | Bonestorm, Eye of Winter | Ringe aus Splittern öffnen sich wie Blütenblätter und werden abgeschossen | gebaut |
-| Dynamo | Lightning Rod | zwei Blitzarme, an deren Enden Strom in den Boden schlägt | gebaut |
-| Klingenwirbel | Whirling Slash | kreisende Luftsicheln und Staub | gebaut |
-| Felsenmonde | Rolling Magma | rollende Brocken im Kreis mit Staubfahne | gebaut |
-| Sternenreigen | Lunar Blessing | Sterne aus Strahlen mit Goldstaub | gebaut |
-| Gravitationsbrunnen | Dark Effigy, Profane Ritual | schwarzer Kern, Luft, Staub und Licht laufen hinein | gebaut |
-| Erstarrte Woge | Glacial Cascade | ein Kamm aus wenigen hohen Eisblöcken wandert nach außen | gebaut |
-| Donnerschritt | Lightning Warp | Blitze laufen mit der Woge über den Boden und schlagen hoch | gebaut |
-| Mitreißer | Wind Blast | Luftwand mit Staub | gebaut |
-| Lawine | Hammer of the Gods, Rolling Magma | rollende Brocken mit Staub | gebaut |
-| Gnadenwoge | Lunar Blessing | Lichtschäfte steigen reihenweise auf | gebaut |
-| Geisterritt | Bonestorm | der Reiter bleibt, dahinter Seelenfeuer und Fäden | gebaut |
-| Funkenflug, Frosthauch, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz | Eye of Winter, Lightning Rod, Tornado, Profane Ritual | das Element läuft niedrig am Rand der Aura um sie herum, Springendes trifft wie der Kettenblitz | gebaut |
-| Flammenschild, Splitterschild, Blitzableiter, Gegenwind, Bollwerk, Lebensschild, Schattenzwilling | Shield Wall, Resonating Shield | Stücke des Elements kreisen um sie, je voller der Schild, desto mehr; ein Treffer reißt eine helle Sichel auf, beim Bruch zerspringt er | gebaut |
-| Glutmotte, Schneehermelin, Blitzwiesel, Hirschgeist, Moosgolem, Lichtfee, Schattenkatze | keins (gemalte Tiere) | die Tiere bleiben, ihre Treffer und Fäden sind neu | gebaut |
-| Glutrolle, Frostbild, Kurzschluss, Luftsprung, Felskugel, Dreigestirn, Geisterschritt | Lightning Warp, Frost Wall, Rolling Magma | was sie zurücklässt, ist ein Körper: brennende Spur, Eisgestalt, Schattengestalt, Sterne mit goldenen Fäden; der Kurzschluss entlädt ihren ganzen Weg als dicken Blitz, der Fels rollt hinter ihr mit | gebaut |
-| Stichflamme, Eisigel, Racheblitz, Hebewind, Dornenwall, Sühne, Seelenpfand | Entangle, Soul Offering | eine Feuerzunge schlägt nach dem, der sie traf; Nadeln aus Eis, Blitz vom Himmel, eine Luftsäule hebt den Gegner, Dornen aus Fels schießen in Reihen neben ihm hoch, über dem Gezeichneten der Sühne hängt ein Mal aus Lichtstrahlen, die Seele des Seelenpfands wirft sich vor sie und zerreißt in Fäden | gebaut |
-| Phönixfeder, Eisherz, Herzschlag, Aufwind, Heilquelle, Lichtsamen, Seelenmahl | Lunar Blessing | jede Heilung hat ihr eigenes Bild: Schwingen aus Feuer, Reif, der sich um sie schließt, zwei Herzschläge aus Blitz, Aufwind, grüne Tropfen, ein Lichtschaft, Seelenfäden, die in sie hineinlaufen | gebaut |
-| Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben | keins (gemalte Tiere) | die Tiere bleiben, Einschläge, Pfützen, Treibsand und Kreise sind neu | gebaut |
-| Spürklinge, Klingenfächer, Stahllanze, Sprungklinge, Klingenkranz, Klingenregen, Dornenfeld, Klingenkreisel, Doppelwoge, Eisenwächter und die Passiven ohne Element | Whirling Slash, Bonestorm, Bone Cage | Stahl bleibt Stahl: Schnitte in der Luft, Funken, Staub, Dornen aus Eisen; kein buntes Licht | gebaut |
-| Reaktionen (zwei Elemente treffen sich) | wie die beiden Elemente | der Einschlag zeigt beide Elemente zugleich, was liegen bleibt, ist aus demselben Stoff wie die Zauber | gebaut |
+| Eisblume | Glacial Bolt, Eye of Winter | Knospe aus Splittern, die beim Fliegen dreht und Splitter verliert; der Aufschlag öffnet sich als Eisblüte, die stehen bleibt | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Donnerkeil | Lightning Spear, Falling Thunder | verästelter Schlag vom Himmel, der in Blitzbüschel zerspringt, Stern aus Strahlen am Boden | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Rammwind | Wind Blast | Staub und Druck statt Licht: eine Luftwalze schiebt Staub und Laub vor sich her | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Walzstein | Rolling Magma | ein rollender Brocken mit Staubfahne, der Steine wirft und eine Spur zieht | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Pilgerlicht | Solar Orb, Lunar Blessing | Strahlenkern mit goldenen Fäden, der Aufschlag stellt Lichtschäfte auf | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Seelenfresser | Essence Drain | violettes Geschoss mit nachgezogenen Fäden und dunklem Rauch | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Glutodem | Incinerate | durchgehender Feuerstrahl statt einzelner Flammen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Kristallfächer | Ice Shards, Glacial Lance | dichte Splitter mit Frostfahne, der Einschlag lässt Splitter stehen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Blitzschere | Lightning Arrow | zwei verästelte Bahnen, die zuschnappen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Schwalbenflug | Whirling Slash | gebogene Luftklingen mit gerissenen Streifen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Geröllwurf | Boneshatter, Rolling Magma | einzelne Brocken verschiedener Größe, Staub und Splitter beim Aufprall | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Sternensaat | Lunar Blessing | Sterne aus Strahlen mit Goldstaub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Nachtkrallen | Shred, Lunar Assault | breite dunkle Sicheln mit hellem Rand, drei auf einmal | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Flammenpeitsche | Incinerate, Flame Wall | ein Feuerband, das ausschwingt; der Boden darunter brennt nach | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Frostlanze | Glacial Lance | ein Speer aus einem langen Splitter mit zwei kleineren an der Seite, dahinter eine Fahne aus Frost und Eiskörnern | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Blitzschneise | Lightning Warp | Bahn aus Blitzen, Funken kriechen am Boden nach | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Schnittwind | Whirling Slash | breite Luftklinge mit Streifen und Staub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Erdspalte | Volcanic Fissure | der Boden reißt der Länge nach auf, Platten stellen sich, Risse bleiben | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Spiegelstrahl | Solar Orb | gerader Strahl mit hellem Kern und Goldstaub (Ausnahme der Regel „keine Linien“) | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Schnitter | Shred | große dunkle Sichel mit Seelenfäden | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Lunte | Volcanic Fissure | Glut läuft am Boden entlang, dahinter züngeln Flammen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Kältebrücke | Frost Wall | ein Kamm aus Eis wächst von Gegner zu Gegner | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Böenwurf | Tornado | kleiner Wirbel, der von einem zum nächsten springt | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Prellstein | Rolling Magma | ein Brocken springt weiter, jeder Aufprall wirft Staub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Sternzeichen | Lunar Blessing | goldene Fäden verbinden die Getroffenen, dann laufen Strahlen über den Boden | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Schicksalsband | Soul Offering, Pain Offering | violette Fäden zwischen den Verbundenen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Feuerrad | Flameblast | vier Arme aus einem Stück Feuer, nach hinten gerissen, Funken fliegen ab | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Blitzkäfig | Lightning Rod, Bone Cage | Stäbe aus Blitz schlagen im Kreis hoch, mal hier, mal dort | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Karussell | Whirling Slash, Tornado | Böen jagen sich im Kreis, Staub und Laub werden mitgerissen, dazwischen bleibt der Boden frei | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Strahlenkranz | Falling Thunder | Stern aus Lichtstrahlen, die nach außen laufen und sich am Ende aufstellen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Seelensog | Siphoning Strike, Temporal Chains | Fäden und Seelenfeuer laufen vom Rand zu ihr | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Feuerstern | Comet, Firestorm | brennender Fels mit langem Schweif, weißer Blitz, aufgebrochener Boden, Staubring | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Hagelschlag | Comet, Ice Nova | lange Eissplitter fallen schräg und zerspringen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Sturmwolke | Thunderstorm | schwere Wolke, die von innen flackert, Regen und Schläge darunter | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Schrägregen | Wind Blast | Luftsicheln kommen schräg herunter und werfen Staub auf | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Geröllhalde | Hammer of the Gods | Brocken fallen, jeder mit Splitterkranz und Staub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Sternenfall | Firestorm, Falling Thunder | Lichtschaft vom Himmel, Strahlen laufen über den Boden | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Neumond | Dark Effigy | schwarze Scheibe, in die sich Licht und Fäden biegen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Flächenbrand | Flame Wall, Flameblast | wenige breite Feuer verschiedener Höhe, Glut steigt auf, dunkler Boden | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Winterkreis | Ice Nova, Frost Bomb | Eis wächst von der Mitte, Splitter stehen darauf, Nebel liegt darüber | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Spannungsfeld | Lightning Rod | Blitze kriechen über den Boden und springen am Rand hoch | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Windkäfig | Tornado | wie das Karussell, kleiner und am Ort | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Treibsand | keins gefunden | der Boden dreht sich zur Mitte, Steine gehen darin unter | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Sonnenurteil | Solar Orb, Lunar Blessing | Strahlen sammeln sich im Kreis, dann fällt eine Säule aus vielen Schäften | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Abgrund | Contagion, Dark Effigy | ein Loch ohne Boden, der Rand läuft hinein, dunkle Fäden greifen heraus | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Feuerteufel | Tornado | gedrehte Feuersäule mit schmalem Fuß, Glut fliegt vom Kopf | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Splitterrose | Bonestorm, Eye of Winter | Ringe aus Splittern öffnen sich wie Blütenblätter und werden abgeschossen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Dynamo | Lightning Rod | zwei Blitzarme, an deren Enden Strom in den Boden schlägt | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Klingenwirbel | Whirling Slash | kreisende Luftsicheln und Staub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Felsenmonde | Rolling Magma | rollende Brocken im Kreis mit Staubfahne | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Sternenreigen | Lunar Blessing | Sterne aus Strahlen mit Goldstaub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Gravitationsbrunnen | Dark Effigy, Profane Ritual | schwarzer Kern, Luft, Staub und Licht laufen hinein | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Erstarrte Woge | Glacial Cascade | ein Kamm aus wenigen hohen Eisblöcken wandert nach außen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Donnerschritt | Lightning Warp | Blitze laufen mit der Woge über den Boden und schlagen hoch | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Mitreißer | Wind Blast | Luftwand mit Staub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Lawine | Hammer of the Gods, Rolling Magma | rollende Brocken mit Staub | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Gnadenwoge | Lunar Blessing | Lichtschäfte steigen reihenweise auf | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Geisterritt | Bonestorm | der Reiter bleibt, dahinter Seelenfeuer und Fäden | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Funkenflug, Frosthauch, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz | Eye of Winter, Lightning Rod, Tornado, Profane Ritual | das Element läuft niedrig am Rand der Aura um sie herum, Springendes trifft wie der Kettenblitz | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Flammenschild, Splitterschild, Blitzableiter, Gegenwind, Bollwerk, Lebensschild, Schattenzwilling | Shield Wall, Resonating Shield | Stücke des Elements kreisen um sie, je voller der Schild, desto mehr; ein Treffer reißt eine helle Sichel auf, beim Bruch zerspringt er | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Glutmotte, Schneehermelin, Blitzwiesel, Hirschgeist, Moosgolem, Lichtfee, Schattenkatze | keins (gemalte Tiere) | die Tiere bleiben, ihre Treffer und Fäden sind neu | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Glutrolle, Frostbild, Kurzschluss, Luftsprung, Felskugel, Dreigestirn, Geisterschritt | Lightning Warp, Frost Wall, Rolling Magma | was sie zurücklässt, ist ein Körper: brennende Spur, Eisgestalt, Schattengestalt, Sterne mit goldenen Fäden; der Kurzschluss entlädt ihren ganzen Weg als dicken Blitz, der Fels rollt hinter ihr mit | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Stichflamme, Eisigel, Racheblitz, Hebewind, Dornenwall, Sühne, Seelenpfand | Entangle, Soul Offering | eine Feuerzunge schlägt nach dem, der sie traf; Nadeln aus Eis, Blitz vom Himmel, eine Luftsäule hebt den Gegner, Dornen aus Fels schießen in Reihen neben ihm hoch, über dem Gezeichneten der Sühne hängt ein Mal aus Lichtstrahlen, die Seele des Seelenpfands wirft sich vor sie und zerreißt in Fäden | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Phönixfeder, Eisherz, Herzschlag, Aufwind, Heilquelle, Lichtsamen, Seelenmahl | Lunar Blessing | jede Heilung hat ihr eigenes Bild: Schwingen aus Feuer, Reif, der sich um sie schließt, zwei Herzschläge aus Blitz, Aufwind, grüne Tropfen, ein Lichtschaft, Seelenfäden, die in sie hineinlaufen | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben | keins (gemalte Tiere) | die Tiere bleiben, Einschläge, Pfützen, Treibsand und Kreise sind neu | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Spürklinge, Klingenfächer, Stahllanze, Sprungklinge, Klingenkranz, Klingenregen, Dornenfeld, Klingenkreisel, Doppelwoge, Eisenwächter und die Passiven ohne Element | Whirling Slash, Bonestorm, Bone Cage | Stahl bleibt Stahl: Schnitte in der Luft, Funken, Staub, Dornen aus Eisen; kein buntes Licht | abgenommen (Nutzer, Klick 26.12.2026, Film) |
+| Reaktionen (zwei Elemente treffen sich) | wie die beiden Elemente | der Einschlag zeigt beide Elemente zugleich, was liegen bleibt, ist aus demselben Stoff wie die Zauber | abgenommen (Nutzer, Klick 26.12.2026, Film) |
 
 ## 4. Visuelle Progression und Power Scaling
 
