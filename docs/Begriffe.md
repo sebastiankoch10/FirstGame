@@ -70,7 +70,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Großer Angriff:** ein Angriff eines Bosses mit Namensleiste.
 - **Aufgabe** (eines Bosses): ein großer Angriff, bei dem man etwas Bestimmtes tun muss, zum Beispiel wegsehen, hinter den Mond laufen oder Pilze austreten. → [[Boss-Design]] E6
 - **Vernichtungsangriff:** der letzte Angriff eines Bosses, wenn seine Kampfzeit abgelaufen ist.
-- **Erzrivale:** der Gegner aller Zwischenlevel. Er sieht jedes Mal etwas anders aus, kann jedes Mal einen Angriff mehr und geht, statt zu sterben. Im Code heißt ein Boss dort „entfesselt“ (`Unleashed`). → [[Boss-Design]] E7
+- **Erzrivale:** der Gegner aller Zwischenlevel, der Ritter ohne Gesicht. Er sieht jedes Mal etwas anders aus, kann jedes Mal einen Angriff mehr und geht, statt zu sterben. Im Code heißt ein Boss dort „entfesselt“ (`Unleashed`). → [[Boss-Design]] E7
 - **Herzschlag, Sternensturz, Weltenrad:** die Angriffe des Erzrivalen, bei jedem Boss gleich und in den Farben des Levels. Ein **Siegelstein** ist der Stein, auf den man einen fallenden Stern lockt; bricht er, liegt der Rivale wehrlos da. → [[Boss-Design]] E7
 - **Spur** (eines Bossangriffs): was nach dem Treffer am Boden bleibt, etwa Ruß, Reif oder Krater. Sie schadet nicht und hat keinen leuchtenden Rand.
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Effekte]]

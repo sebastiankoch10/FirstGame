@@ -4,6 +4,10 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Zwischenlevel abgenommen, Erzrivale gewählt
+Klicks des Nutzers: Film „Passt so“, „Einer“ statt drei im Wechsel, „A Ritter ohne Gesicht“. Seine Figur in allen Richtungen und sein Kampf sind nicht begonnen.
+Tests: nur Doku, `vault_check.py` PASS. Dateien: Doku.
+
 ### 26.12.2026 · Claude · Zwischenlevel hinter Level 1, Rivale geht statt zu sterben, Fortschritt je Held
 Plan per Klick freigegeben („Nur der Boss“), danach vom Nutzer erweitert: allgemeine Angriffe, Erzrivale, jeder Held geht den Weg für sich. Gebaut: Lichtung im Moor als einziger Platz, schlafender Boss (Platzhalter Sumpfbehemoth), Herzschlag, Sternensturz mit Siegelsteinen und Weltenrad in den Farben des Levels, schrumpfender Platz, Aufstehen, Gehen mit sicherer legendärer Beute; Weg, Standort und gespeicherter Lauf je Klasse, alte Spielstände gelten für beide. Drei Vorschläge für den Rivalen gemalt.
 Tests: `test only=` interlude 42, resume 23, saves 26, account 26, change 24, boss 56, behemoth 53, silk 48, course 41, course_worlds 16, story 50, map 32, gen 64, hud 19, testmode 24, music 12, vista 6, alle PASS, 0 FAIL; `vault_check.py` PASS. `qa`: zwei Fehler gefunden, behoben. `visual-qa`: Warnung des Herzschlags unklar, behoben, danach nur selbst angesehen. In behemoth und silk erwartete je eine Prüfung den Boss noch ohne den Sprung in die Bosshalle; angepasst. Gesamtlauf, Lasttest und Messung der Schwierigkeit NOT RUN.
