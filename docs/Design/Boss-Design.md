@@ -506,7 +506,7 @@ Vorbild: Mektul (steigendes Wasser, schwere Wellen). Aussehen und Stimmen (Abnah
 | Ertrinkender Saal (Vernichtungsangriff) | das Wasser steigt von allen Seiten, Säulen brechen aus, der Saal läuft voll |
 
 ### E6j – Die Minibosse im Einzelnen
-Vorbilder: Jamanra (Blitze, die am Boden entlangschlagen) und Kabala (Dornenkäfig). Alle drei haben zwei normale Hiebe: die **Faust** (nah) und den **Riss** (fern), jeweils aus ihrem Element.
+Vorbilder: Jamanra (Blitze, die am Boden entlangschlagen) und Kabala (Dornenkäfig). Alle drei haben zwei normale Hiebe: die **Faust** (nah) und den **Riss** (fern), jeweils aus ihrem Element. Auch ihre Geschosse sind aus ihrem Element: Blitzkugeln, Kugeln aus Nacht, fliegende Dornen.
 
 | Miniboss | Element | Aufgabe (neu) |
 |---|---|---|

@@ -35,6 +35,8 @@ const SHOTS := {Shots.FAM_FIRE: [BossMatter.FIRE, "comet", 1.0, 0.5], Shots.FAM_
 	Shots.FAM_POISON: [BossMatter.MIRE, "comet", 0.9, 0.5], Shots.FAM_PEARL: [BossMatter.SILK, "splinter", 0.62, 0.5],
 	Shots.FAM_GLASS: [BossMatter.GLASS, "tail", 0.8, 0.0], Shots.FAM_STAR: [BossMatter.RUNE, "tail", 0.8, 0.0],
 	Shots.FAM_ROSE: [BossMatter.ASH, "tail", 1.0, 0.0], Shots.FAM_DIRGE: [BossMatter.GRIEF, "comet", 0.85, 0.5]}
+## The shots of a miniboss are of its own element: a ball of lightning, a flying thorn (its blows: BossMini `matter`).
+const MINI_SHOTS := {BossMatter.STORM: [BossMatter.STORM, "spark", 1.0, 0.6], BossMatter.THORN: [BossMatter.THORN, "thorn", 1.15, 0.0]}
 ## The onslaught (BossOnslaught): its matter stands on the block.
 const ONSLAUGHT := {"ons_blast": ["fall", {}], "ons_zone": ["burst", {"run": 0.08}], "ons_lane": ["burst", {"run": 0.10, "tall": 0.9}]}
 
@@ -1757,6 +1759,11 @@ func _shots() -> void:
 		if not seen(gx, gy):
 			continue
 		var how: Array = SHOTS[S.fam[i]]
+		if S.fam[i] == Shots.FAM_DARK:
+			var from := sim.bosses.by_hid(S.own[i])
+			var made = from["def"].get("matter") if not from.is_empty() else null
+			if made != null:
+				how = MINI_SHOTS.get(BossMatter.of(made), how)
 		var mat: int = how[0]
 		var big: float = how[2]
 		var low := U.fig3(gx, gy, 0.0).y + sim.map.floor_h(gx, gy) / M      # its ground: what it sheds falls no deeper
@@ -1764,6 +1771,8 @@ func _shots() -> void:
 		var v := Vector3(S.vx[i], 0.0, S.vy[i]).normalized()
 		if i < balls.visible_instance_count:                # the round light of every shot (WorldView) is only its core here
 			balls.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * float(how[3])), p))
+			if MINI_SHOTS.has(mat):
+				balls.set_instance_color(i, Color(BossMatter.LAMP[mat] * 1.1, 1.0))
 		match String(how[1]):
 			"comet":
 				for k in 2:
@@ -1771,6 +1780,21 @@ func _shots() -> void:
 				shine(p, 0.62 * big, BossMatter.core(mat) * 0.9)
 				if beat("sf%d" % i, 0.06):
 					craft.streak(p, -v * between(0.5, 2.0) + Vector3(0, between(0.0, 1.2), 0), low, 0.05, 0.08, 0.6, tone(mat, 1.0), 0.6, -4.0, 1.2)
+			"spark":                                        # a ball of lightning: small arcs leap round it and to the ground
+				shine(p, 0.75 * big, BossMatter.halo(mat))
+				if beat("sb%d" % i, 0.045):
+					var a := between(0.0, TAU)
+					for k in 2:
+						var o := Vector3(cos(a + k * 2.6), between(-0.7, 0.9), sin(a + k * 2.6)) * 0.42 * big
+						craft.strand(p - o, p + o, 0.13, 0.22, BossMatter.LAMP[mat], 0.09, 0.0, 0.9)
+					craft.strand(p, Vector3(p.x + between(-0.5, 0.5), low, p.z + between(-0.4, 0.4)) - v * 0.5, 0.08, 0.2, BossMatter.LAMP[mat], 0.09, 0.0, 0.8)
+					craft.streak(p, -v * between(0.3, 1.6) + Vector3(0, between(0.0, 1.0), 0), low, 0.035, 0.08, 0.4, tone(mat, 1.0), 0.9, -4.0, 1.2)
+			"thorn":                                        # a thorn as long as an arm, embers of its sap behind it
+				fly(p - v * 0.7, v * 1.5 * big, 0.24 * big, Color(0.42, 0.13, 0.07), 0.4, 0.55)
+				fly(p - v * 0.75 + Vector3(0, 0.10, 0.06), v * 0.8 * big, 0.15 * big, Color(0.80, 0.42, 0.14), 0.7, 0.9)
+				shine(p, 0.5 * big, BossMatter.LAMP[mat] * 0.5)
+				if beat("sh%d" % i, 0.05):
+					craft.streak(p, -v * between(0.2, 1.2), low, 0.04, 0.10, 0.45, BossMatter.LAMP[mat], 0.9, -4.0, 1.2)
 			"tail":                                         # its painted piece flies in BossView; only its light follows here
 				craft.jet(p - v * 0.1, -v * 1.3 * big, 0.6 * big, flame(mat), i * 3.0, 0.8, 1.6)
 				if beat("sf%d" % i, 0.07):
