@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Kämpfe in der Bosshalle mit dem Bot gemessen
+24 Kämpfe einzeln und vier ganze Läufe, keine Zahl geändert; Ergebnis in [[Bugs & Ideen]] „Bosshallen“. Der Bot geht jetzt zum Miniboss, der den Sprung aufhält; die Zeile je Bosskampf in `bench.gd` zählt den Schaden nur aus diesem Kampf.
+Tests: `test only=` course 41, course_worlds 16, core 185, gen 64, rune 87, world 44, picture 13, alle PASS, 0 FAIL; `vault_check.py` PASS; `qa` NOT RUN (unter 150 Zeilen), Gesamtlauf und Lasttest NOT RUN.
+Dateien: `godot/scripts/sim/bot.gd`, `godot/tests/bench.gd`, Doku.
+
 ### 26.12.2026 · Claude · Sprung in die Bosshalle, Portal, drei Etagen
 Auftrag mit Plan und vier Klicks: In Minute 10, 20 und 30 zerspringt das Bild in feine Splitter (Nutzer: „b“ aus drei Filmen) und wird zum Portal verdreht, dann Kampf in der verschlossenen Halle ohne Horde bei stehender Uhr; danach Magnet, drei Tränke und ein Portal aus dem Stoff des Bosses zur nächsten Etage, nach Minute 30 zur Abschlusskarte. Weg nach unten und schließender Level ab Minute 25 sind weg. Die nächste Karte entsteht nebenher, solange das Portal steht. Fünf neue Klänge. Bot: geht nach dem Sieg ohne Pause durch das Portal.
 Tests: `test only=` course 41, course_worlds 16, gen 64, map 32, foe_pack 46, mini 50, boss 56, core 185, resume 23, saves 26, story 50, testmode 24, places 48, pause 31, pad 37, hud 19, bank 58, hydra 56, living 16, foe 35, settings 25, meter 17, reaction 63, relief 112, room 35, change 23, world 44, vista 6, account 26, music 12, load 3, picture 13, alle PASS, 0 FAIL; `vault_check.py` PASS; `qa` fand drei Fehler (Schaden der Minibosse und Takt der Packs liefen mit der stehenden Uhr weiter, alte Spielstände ab Minute 25), `visual-qa` drei am Portal, alle behoben. Gesamtlauf und Lasttest NOT RUN.
@@ -142,8 +147,3 @@ Dateien: `sim.gd`, `main.gd`, `test_menu.gd` (`godot/scripts/`), `ability_tests.
 Fund aus dem Umbau der Zauber: Normale Gegner holten bei 48 aus, ihr Hieb reicht bis 43, Krieger trafen eine stehende Heldin erst nach 18 s. Drei Lösungen gemessen, Nutzer wählte per Klick „Näher herantreten“: Ausholen ab 40. Zahlen in [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
 Tests: Godot-Logik, alle 52 Reihen einzeln, 2484 PASS, 0 FAIL (fünf neue Prüfungen in `only=foe`); `vault_check.py` PASS; `qa` PASS; `visual-qa` ohne FAIL: Heldin bei Krieger und Späher und Warnfläche der Wache PASS, Heldin hinter der Wache und Ausholen von Späher und Wache unklar ([[Bugs & Ideen]]), Gleiten beim Übergang vom Gehen zum Hieb NOT RUN; Lasttest NOT RUN.
 Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/foe_tests.gd`, Doku.
-
-### 26.12.2026 · Claude · Bosse in düsteren Fassungen gewählt
-Der Nutzer fand die ersten neuen Fassungen zu lieb; je Boss drei düstere gemalt, sieben Klicks: Glutwal C, Sphinx C, Falkenkönig D, Schakalfürst C, Glockenträger C, Türen C, Scherenschmied bleibt. Fertige Figuren bleiben. Noch nichts davon im Spiel.
-Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Code).
-Dateien: `tests/tools/bildki/bossfassungen.py`, `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/boss_*.png`, Doku.

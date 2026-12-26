@@ -22,6 +22,8 @@ const KITE_PULL := 0.6            # share of the way to her next place in that s
 
 var leg := 0
 var hold := 0
+var _hunt := Vector2(-1.0e6, 0)    # where the miniboss stood that holds the jump up,
+var _hunt_n := -1000               # and the step she looked
 var places := 0
 var trip: Array = []
 var stuck := 0
@@ -230,6 +232,20 @@ func input(sim: Sim) -> Dictionary:
 			next = want                    # near the goal the field leads her round her own cell: straight on
 		out["mx"] = next.x - hero.x
 		out["my"] = next.y - hero.y
+		return out
+	if sim.course.held_up and not sim.bosses.list.is_empty():      # a miniboss holds the jump up: she stays at it
+		hold = 0
+		var b: Dictionary = sim.bosses.list[0]
+		var at := Vector2(b["x"], b["y"])
+		var off := U.pdist(hero.x, hero.y, at.x, at.y)
+		if off > 90.0:
+			if sim.gen_on and off > 300.0:             # the field is dear: a new one once a second at most
+				if steps - _hunt_n >= 60 and U.pdist(_hunt.x, _hunt.y, at.x, at.y) > 120.0:
+					_hunt = at
+					_hunt_n = steps
+				at = _toward(sim, _hunt)
+			out["mx"] = at.x - hero.x
+			out["my"] = at.y - hero.y
 		return out
 	if hold > 0:
 		hold -= 1

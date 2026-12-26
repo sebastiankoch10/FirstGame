@@ -471,13 +471,15 @@ func whole_run(opt: Dictionary) -> void:
 		s.step(bot.input(s))
 		s.events.clear()
 		if s.course.phase == "fight" and fight.is_empty():
-			fight = {"tick": s.tick, "deaths": s.test_deaths, "taken": taken}
+			fight = {"tick": s.tick, "deaths": s.test_deaths, "hurt": 0.0}
 		elif s.course.phase in ["won", "done"] and not fight.is_empty():
-			print("HALL " + JSON.stringify({"level_i": s.level_index, "seed": s.run_seed, "minute": int(roundf(s.time / 60.0)), "boss": s.course.boss_key,
-				"seconds": (s.tick - int(fight["tick"])) / 60.0, "deaths": s.test_deaths - int(fight["deaths"]), "taken": taken - float(fight["taken"]), "hero_level": s.progress.level}))
+			print("HALL " + JSON.stringify({"level_i": s.level_index, "seed": s.run_seed, "minute": int(roundf(s.clock() / 60.0)), "boss": s.course.boss_key,
+				"seconds": (s.tick - int(fight["tick"])) / 60.0, "deaths": s.test_deaths - int(fight["deaths"]), "taken": float(fight["hurt"]), "hero_level": s.progress.level}))
 			fight = {}
 		if s.hero.hp < prev_hp:
 			taken += prev_hp - s.hero.hp
+			if not fight.is_empty():
+				fight["hurt"] += prev_hp - s.hero.hp
 		prev_hp = s.hero.hp
 		if s.tick % 6 == 0:
 			var hx: float = s.hero.x
