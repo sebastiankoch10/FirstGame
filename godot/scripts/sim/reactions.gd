@@ -18,13 +18,19 @@ extends RefCounted
 ## Bosses are never pushed, stunned, thrown, frightened or eaten (Form.boss); elites are not controlled either.
 ## Numbers are those of GameMaker, their damage times STRENGTH. Ground points: the fields lie at the feet; GameMaker's y0 is 10 above (gy - 10).
 
-const STRENGTH := 0.5             # all damage of the reactions (user 25.12.2026: "halb so stark"); control and healing stay
+const STRENGTH := 0.5             # all damage of the reactions (user 25.12.2026: "halb so stark"); control stays, the heal has its own numbers (SUN_*)
 const HOLD := 0.65                # a reaction keeps an enemy so long after each of its blows (the slowest, the knight of ice, strikes every 0.6 s)
 const STATE_TIME := 4.0           # seconds the colour of the last element, and the mark of the wings, stay on an enemy
 const PENDING_MAX := 48           # rx_ignite drops the oldest waiting reaction beyond this
 const FIELDS_MAX := 96            # spell_field_add
 const JUMPS_MAX := 24
 const SPARKS_MAX := 16
+## Sonnenfeuer heals about what a pure heal spell does (user 26.12.2026: "Schwaecher machen"; it was 8 to 74 life a second in
+## the horde). An ordinary enemy: SUN_HEAL of the reaction, at most one heal in SUN_AGAIN seconds; a boss lights it rarely
+## and was at that height already, so it keeps SUN_BOSS.
+const SUN_HEAL := 0.12
+const SUN_BOSS := 0.15
+const SUN_AGAIN := 1.0
 const PILLARS_MAX := 18
 const ID0 := 300000               # picture ids lie above those of the abilities
 
@@ -33,6 +39,7 @@ var fields: Array = []            # what a reaction leaves: steam, shards, twist
 var pillars: Array = []           # ice pillars of the Gletscher: walls for 5 s (spell_pillars_add)
 var jumps: Array = []             # soul flames that fly to the neighbours of a fallen soul burner
 var sparks: Array = []            # the heal of the Sonnenfeuer on its way to her
+var sun_next := 0.0               # when an ordinary enemy can give the next one
 ## Abilities that fly round the hero or work round her, beside every Nova: Klingenwirbel, Dynamo, Sturmwolke, and the
 ## creatures that stay with her: Lavakroete, Sturmfalke, Lichtkranich.
 const AROUND: Array[int] = [119, 672, 652, 690, 693, 695]
@@ -329,8 +336,10 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 		"0_5":    # Sonnenfeuer: the burn heals her
 			if alive:
 				_hit(sim, i, dmg, kd, x0, y0)
-			if sparks.size() < SPARKS_MAX:
-				sparks.append({"x": x0, "y": gy, "age": 0.0, "dur": 0.45, "heal": maxf(1.0, dmg * 0.15), "done": false, "id": ID0 + next_id})
+			if sparks.size() < SPARKS_MAX and (boss or now >= sun_next):
+				if not boss:
+					sun_next = now + SUN_AGAIN
+				sparks.append({"x": x0, "y": gy, "age": 0.0, "dur": 0.45, "heal": maxf(1.0, dmg * (SUN_BOSS if boss else SUN_HEAL)), "done": false, "id": ID0 + next_id})
 				next_id += 1
 		"1_5":    # Prisma: the light breaks into three beams
 			if alive:

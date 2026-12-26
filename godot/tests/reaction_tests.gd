@@ -258,7 +258,21 @@ func test_sunfire() -> void:
 	T.check("reactions: Sonnenfeuer sends its heal to her as a spark (0.45 s)", s.hero.hp == h0 and s.reactions.sparks.size() == 1)
 	T.run(s, 20)
 	var dmg := maxf(4.0, float(U.gm_round(20.0 * 2.0 + s.hero.power * 2.0)))
-	T.check("reactions: the heal stays at 15 % of the reaction before its strength", T.near(s.hero.hp - h0, maxf(1.0, dmg * 0.15), 0.01), "%.2f" % (s.hero.hp - h0))
+	T.check("reactions: an ordinary enemy gives 12 % of the reaction before its strength", T.near(s.hero.hp - h0, maxf(1.0, dmg * 0.12), 0.01), "%.2f" % (s.hero.hp - h0))
+	# user 26.12.2026 "Schwaecher machen": in the horde at most one heal a second, a boss always gives his
+	var m: Sim = T.quiet()
+	m.hero.hp = m.hero.max_hp * 0.5
+	for i in 5:
+		_fire(m, 0, 5, _foe(m, 100.0 + 20.0 * i, 0.0))
+	T.check("reactions: five Sonnenfeuer at once in the horde send one heal", m.reactions.sparks.size() == 1, str(m.reactions.sparks.size()))
+	T.run(m, 61)
+	_fire(m, 0, 5, _foe(m, 100.0, 60.0))
+	T.check("reactions: a second later the next one heals", m.reactions.sparks.size() == 1, str(m.reactions.sparks.size()))
+	var big := _foe(m, 120.0, -60.0)
+	m.horde.flags[big] |= Horde.F_BOSS
+	_fire(m, 0, 5, big)
+	var last: float = m.reactions.sparks.back()["heal"]
+	T.check("reactions: a boss does not wait for the horde and gives 15 %", m.reactions.sparks.size() == 2 and T.near(last, maxf(1.0, maxf(4.0, float(U.gm_round(20.0 * 2.0 + m.hero.power * 2.0))) * 0.15), 0.01), "%.2f" % last)
 
 func test_souls() -> void:
 	var s: Sim = T.quiet()

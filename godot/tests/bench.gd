@@ -330,7 +330,9 @@ func heal_worth(id: int, rank: int, opt: Dictionary) -> void:
 	var span := float(opt.get("span", "50"))
 	var from := s.time + warm
 	var base := 0.0
+	var base_rx := 0.0
 	var deeds := 0
+	var lit := 0
 	var taken := 0.0
 	var on := false
 	while s.time < from + span:
@@ -339,7 +341,10 @@ func heal_worth(id: int, rank: int, opt: Dictionary) -> void:
 		if not on and s.time >= from:
 			on = true
 			base = float((s.stats.by.get(id, {}) as Dictionary).get("healing", 0.0))
+			base_rx = float((s.stats.by.get(RunStats.REACTION, {}) as Dictionary).get("healing", 0.0))
 		for e in s.take_events():
+			if on and e["t"] == "rx_fire" and e["key"] == "0_5":
+				lit += 1
 			if on and e["t"] == "ab_heal" and int(e.get("id", 0)) == id:
 				deeds += 1
 		if on and hero.hp < hp:
@@ -358,6 +363,7 @@ func heal_worth(id: int, rank: int, opt: Dictionary) -> void:
 		all += float((s.stats.by[k] as Dictionary).get("damage", 0.0))
 	print("HEAL " + JSON.stringify({"dealt": float((s.stats.by.get(id, {}) as Dictionary).get("damage", 0.0)) / maxf(1.0, all), "id": id, "rank": rank, "boss": fight, "seed": s.run_seed, "title": AbilityData.title(id),
 		"heal": (float((s.stats.by.get(id, {}) as Dictionary).get("healing", 0.0)) - base) / span, "deeds": deeds / span,
+		"reaction": (float((s.stats.by.get(RunStats.REACTION, {}) as Dictionary).get("healing", 0.0)) - base_rx) / span, "lit": lit / span,
 		"taken": taken / span, "max_hp": hero.max_hp, "unit": float(AbilityData.passive(id, rank, hero.power).get("mend", 1.0))}))
 
 # ---------------------------------------------------------------- one boss fight
