@@ -230,7 +230,18 @@ func stand_still() -> void:
 func sweep() -> void:
 	for i in range(horde.count - 1, -1, -1):
 		horde.drop(i)
+	horde.still.clear()
 	stand_still()
+
+## The clock of the run stands on the free map (Course.held_up): the horde stands with it, only the miniboss and its
+## brood go on. What the horde had thrown or laid is gone, and so are the guards that rest: nobody is left to be felled.
+func halt() -> void:
+	hazards.drop_owner(0)
+	foes.clear()
+	places.hush()
+	horde.halt()
+	shots.keep(horde.ids.slice(0, horde.count))
+	foe_packs.clear(self)
 
 func paused() -> bool:
 	return over or life_lost or not progress.choice.is_empty()

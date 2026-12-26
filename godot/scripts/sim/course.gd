@@ -2,7 +2,8 @@ class_name Course
 extends RefCounted
 ## The course of a level (user 26.12.2026; Kampf & Begegnungen 10): three stages of ten minutes, each a map of its own
 ## with the boss place of the world. At minute 10, 20 and 30 she is pulled into the boss place wherever she stands:
-##   open    the map is free. A miniboss that still lives has to fall first; the guardian of a small arena goes.
+##   open    the map is free. A miniboss that still lives at the minute of the jump has to fall first: until then the
+##           clock and the horde stand (held_up, Sim.halt); the guardian of a small arena goes.
 ##   leave   the game stands, the picture breaks and is drawn into a portal (the picture: Passage)
 ##   arrive  the boss place: its gates shut, the portal throws her out, the boss appears
 ##   fight   locked in, no horde, the clock of the run stands (Sim.held)
@@ -67,8 +68,8 @@ var spot := Vector2()             # where she lands,
 var boss_at := Vector2()          # and where the boss appears
 var portal := Vector2.INF         # the portal after the victory, INF: none
 var portal_t := 0.0               # seconds since it opened
-var held_up := false              # a miniboss held the jump up,
-var grace := 0.0                  # and this long she has to take what it left
+var held_up := false              # a miniboss holds the jump up: clock and horde stand until it leads on,
+var grace := 0.0                  # and once it has fallen she has this long to take what it left
 var _in_t := 0.0
 var _gone_t := 0.0
 var _from := Vector2()
@@ -87,9 +88,10 @@ func in_court(x: float, y: float) -> bool:
 func passing() -> bool:
 	return phase in ["leave", "arrive", "away", "land"]
 
-## The clock of the run stands and nobody comes: from the fight in the boss place until she has gone through the portal.
+## The clock of the run stands and nobody comes: from the fight in the boss place until she has gone through the portal,
+## and before the jump while a miniboss holds it up (user 26.12.2026: nobody gathers experience meanwhile).
 func holding() -> bool:
-	return phase == "fight" or phase == "won" or phase == "tale"
+	return phase == "fight" or phase == "won" or phase == "tale" or (phase == "open" and held_up)
 
 ## She is not to be seen: before the portal throws her out, and once it has taken her.
 func hidden() -> bool:
@@ -190,6 +192,7 @@ func step(sim) -> void:
 	if not built:
 		prepare(sim)
 	t += U.DT
+	var stood := holding()
 	match phase:
 		"open":
 			_open_step(sim)
@@ -198,7 +201,7 @@ func step(sim) -> void:
 				_win(sim)
 		"won":
 			_won_step(sim)
-	if holding():
+	if stood:                              # not the step that brought the minute: the clock stands on it, not before it
 		sim.held += U.DT
 
 func _open_step(sim) -> void:
@@ -207,11 +210,14 @@ func _open_step(sim) -> void:
 		if sim.bosses.final_down:          # a run that was left after its last victory
 			back_after(sim, 5)
 		return
-	if sim.clock() < Bosses.SLOTS[s]:
+	if not held_up and sim.clock() < Bosses.SLOTS[s]:
 		return
 	sim.mev.hush(sim)                      # the guardian of a small arena goes, a miniboss does not
 	if sim.bosses.next_slot < s or not sim.bosses.list.is_empty():
-		held_up = true
+		if not held_up:
+			held_up = true
+			sim.halt()
+			sim.emit({"t": "time_halt", "x": sim.hero.x, "y": sim.hero.y})
 		grace = GRACE
 		return
 	if held_up and grace > 0.0:
@@ -405,15 +411,23 @@ func hud(sim) -> Dictionary:
 	var left: float = Bosses.SLOTS[s] - sim.clock()
 	if left > CALL:
 		return {}
-	if left > 0.0:
+	if left > 0.0 and not held_up:
 		return {"text": "Es zieht dich %s: %d" % [text("goal"), int(ceilf(left))], "col": HINT_COL}
-	if not sim.bosses.list.is_empty():
-		return {"text": "Erst muss der Miniboss fallen, dann zieht es dich %s" % text("goal"), "col": HINT_COL}
+	if holder(sim) != Vector2.INF:
+		return {"text": "Die Zeit steht still, bis der Miniboss faellt", "col": HINT_COL}
 	return {"text": "Es zieht dich %s: %d" % [text("goal"), int(ceilf(maxf(0.0, grace)))], "col": HINT_COL}
 
 ## The point the arrow at the edge of the screen shows: the portal; INF: none.
 func goal() -> Vector2:
 	return portal if phase == "won" else Vector2.INF
+
+## The miniboss that holds the jump up: nothing else moves on the map, so an arrow leads to it too. INF: none.
+func holder(sim) -> Vector2:
+	if phase == "open" and held_up:
+		for b in sim.bosses.list:
+			if not b["dying"]:
+				return Vector2(b["x"], b["y"])
+	return Vector2.INF
 
 func state_of() -> Array:
 	return [phase, snappedf(t, 0.001), slot, hid, portal, snappedf(portal_t, 0.001)]

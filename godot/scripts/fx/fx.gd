@@ -386,6 +386,12 @@ func handle(e: Dictionary) -> void:
 		"gate_shut":
 			_gate(e)
 		# the ways between the boss places and the stages (Course; the picture itself: Passage, PortalView)
+		"time_halt":
+			# clock and horde stand until the miniboss falls: a ring runs out from her, who it reaches turns pale
+			audio.play("boss_phase", 0.8)
+			if enabled:
+				ring(e["x"], e["y"], 20.0, WorldView.HALT_PACE * 0.7, 0.7, WorldView.HALT_RING, 2.0, 0.05)
+			rig.add_trauma(0.15)
 		"jump_leave":
 			audio.play("jump_break", 1.0)
 			rig.add_trauma(0.5)

@@ -113,6 +113,7 @@ const A_HEAVY := 4
 const A_FOE := 5                   # the crack of a guardian (FoeAttacks)
 
 var count := 0
+var still: Array = []              # who stood on the map when the clock was held (halt): pictures without life {who, x, y, act, facing, ...}
 var next_id := 1
 var resting := -1                 # Unleashed: the id of a boss that sleeps out of reach, no one's target
 var forced := -1                  # Throws, only while an ability casts: this entry is everyone's nearest target
@@ -799,6 +800,16 @@ func unghost() -> void:
 
 func drop(i: int) -> void:
 	_remove(i)
+
+## The clock of the run stands (Sim.halt): everyone but a boss and its brood stays behind as a mere picture where it
+## stood. Nothing hits it, it harms nobody and leaves nothing; it goes with the map at the jump (Sim.sweep).
+func halt() -> void:
+	for i in range(count - 1, -1, -1):
+		if flags[i] & (F_BOSS | F_MINION) != 0 or hp[i] <= 0.0:      # who has just fallen still falls (_deaths)
+			continue
+		still.append({"who": kind[i], "x": x[i], "y": y[i], "act": action[i], "facing": facing[i], "lift": lift[i], "scale": scale[i],
+			"step": (clock[i] + (ids[i] % 16) * 0.13) * stride(i), "blow": attack_time[i], "rest": flags[i] & F_REST != 0})
+		_remove(i)
 
 # ---------------------------------------------------------------- the brood of a boss
 

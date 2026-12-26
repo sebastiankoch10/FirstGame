@@ -136,6 +136,9 @@ func _bodies() -> void:
 ## The portal after the boss of ten minutes: out of view an arrow at the edge of the screen shows the way back to it, in
 ## view its name stands on a plate beside it.
 func _goal_arrow() -> void:
+	var mini := sim.course.holder(sim)            # it holds the jump up: out of view an arrow leads to it
+	if mini != Vector2.INF:
+		_edge_arrow(mini, Course.ARROW_COL, "MINIBOSS")
 	var g := sim.course.goal()
 	if g == Vector2.INF or not _edge_arrow(g, Course.ARROW_COL, "PORTAL"):
 		return

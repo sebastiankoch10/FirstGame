@@ -10,6 +10,7 @@ const PAINTED := preload("res://shaders/figure_painted.gdshader")  # a painted f
 const PAINTED_EDGE := preload("res://shaders/figure_painted_edge.gdshader")   # its soft rim, a second pass
 const CUT := preload("res://shaders/figure_cut.gdshader")          # a painted figure cut at a water line, and its rim
 const CUT_EDGE := preload("res://shaders/figure_cut_edge.gdshader")
+const STILL := preload("res://shaders/figure_still.gdshader")      # who stands with the clock of the run
 ## The soft rim of each painted figure, a second pass over the solid one.
 const EDGES := {PAINTED: PAINTED_EDGE, CUT: CUT_EDGE, LivingHero.FIGURE: LivingHero.EDGE}
 
@@ -30,6 +31,8 @@ func setup(actor: String, cap: int, shader: Shader = SHADER, art_size: float = 1
 	var mat := _material(actor, shader)
 	if shader == GHOST or shader == LivingHero.GHOST:
 		mat.render_priority = -1       # before effects and hostile shots: those stay readable on top of her
+	elif shader == STILL:
+		mat.render_priority = -2       # like a soft rim: before her line and before every effect
 	elif EDGES.has(shader):
 		var edge := _material(actor, EDGES[shader])
 		edge.render_priority = -2      # before her line and before every effect

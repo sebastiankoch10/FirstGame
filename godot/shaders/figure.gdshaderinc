@@ -146,7 +146,16 @@ void fragment() {
 		discard;
 	}
 #ifdef ECHO
-#ifdef HALO
+#if defined(STILL)
+	// who stands with the clock: from its own colours (INSTANCE_CUSTOM.z 0) to a pale violet shape one sees through (1)
+	if (c.a < 0.2) {
+		discard;
+	}
+	float grey = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+	vec3 pale = v_tint * mix(0.10, 0.92, smoothstep(0.01, 0.5, grey));
+	ALBEDO = mix(c.rgb * 0.8, pale, v_flash);
+	ALPHA = clamp(c.a * 1.6, 0.0, 1.0) * mix(1.0, 0.52, v_flash);
+#elif defined(HALO)
 	float near_a = 0.0, far_a = 0.0;
 	for (int i = 0; i < 12; i++) {
 		vec2 way = vec2(cos(float(i) * 0.5236), sin(float(i) * 0.5236));

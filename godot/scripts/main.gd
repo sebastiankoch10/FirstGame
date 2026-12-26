@@ -17,7 +17,8 @@ extends Node3D
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
 ## noplaces (a run without the places and goals of the run), nogen (the floor plan of the world instead of a generated
 ## map: at=, goto= and the pictures of the earlier parts are in its metres), beat_boss=S (pictures: the boss of a
-## boss place falls after S seconds of the fight, so the portal opens),
+## boss place falls after S seconds of the fight, so the portal opens), late_mini (with time=595: the miniboss of five
+## minutes before still lives, so clock and horde are held; late_mini=S: it falls after S seconds of that),
 ## skip (a roll hurries the jump from the start), portal_show=entry+dragon+... (pictures: these portals stand round her), map_at=<step> (the map over the game goes on there; reveal: all of it
 ## explored, every second place done; tour=U: she walks to the places at most U units off in turn, then to the portal), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
@@ -193,6 +194,8 @@ func _ready() -> void:
 		sim.time = float(opt["time"])
 		sim.set_multipliers()
 		sim.bosses.start_at(sim.time)
+		if opt.has("late_mini") and sim.bosses.next_slot % 2 == 1:
+			sim.bosses.next_slot -= 1
 	if opt.has("level"):
 		sim.progress.level = maxi(1, int(opt["level"]))
 		sim.progress.xp_needed = float(Progress.cost(sim.progress.level))
@@ -713,6 +716,8 @@ func _physics_process(_dt: float) -> void:
 		var bi := sim.horde.index_of(sim.course.hid)      # pictures of the way after the fight: the boss falls by itself
 		if bi >= 0:
 			sim.horde.hp[bi] = 0.0
+	if float(opt.get("late_mini", "0")) > 0.0 and sim.held >= float(opt["late_mini"]) and sim.course.holder(sim) != Vector2.INF:
+		sim.horde.hp[sim.horde.index_of(sim.bosses.list[0]["hid"])] = 0.0
 	if opt.has("map_at") and steps == int(opt["map_at"]):
 		if opt.has("reveal"):            # pictures: the whole map explored
 			sim.places.explored.fill(1)

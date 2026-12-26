@@ -116,6 +116,12 @@ func drop_own(src: int) -> void:
 		if own[i] == src:
 			_remove(i)
 
+## Only the shots of these shooters fly on (Sim.halt: the horde is gone, the miniboss fights on).
+func keep(ids: PackedInt32Array) -> void:
+	for i in range(n - 1, -1, -1):
+		if not own[i] in ids:
+			_remove(i)
+
 func _remove(i: int) -> void:
 	bursts.erase(sid[i])                   # a cut lobbed shot is gone without its area
 	var l := n - 1

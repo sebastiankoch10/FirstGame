@@ -254,6 +254,12 @@ func setup(s: Sim) -> void:
 			horde_blade.append(false)
 			add_child(fb)
 		wisp_lights = _wisp_multimesh(2 * (int(KIND_CAP[Horde.K_WISP]) + int(KIND_CAP[Horde.K_WISP_GREAT])))
+	for k in batches.size():                   # the same figures once more, for the time the clock of the run stands
+		var who: String = guardian if k == Horde.K_GUARDIAN else (figures[k] if k < figures.size() else FOREST_FIGURES[k - Horde.K_FAIRY])
+		var sb := FigureBatch.new()
+		sb.setup(who, KIND_CAP[k], FigureBatch.STILL, 0.5)
+		stills.append(sb)
+		add_child(sb)
 	add_child(hero_batch)
 	hero_ghost.setup(ARCANIST if mage else SAMURAI, 1, FigureBatch.GHOST if mage or not life else LivingHero.GHOST, 0.5)
 	add_child(hero_ghost)
@@ -991,6 +997,7 @@ func _horde(dt: float, nb: int) -> int:
 			nb += 1
 	if wisp_lights != null:
 		wisp_lights.visible_instance_count = lit * 2
+	nb = _halted(dt, nb, view)
 	# the fallen are pushed a step in the direction of the blow and dissolve
 	var gi := ghosts.size() - 1
 	while gi >= 0:
@@ -1020,6 +1027,75 @@ func _horde(dt: float, nb: int) -> int:
 	for b in batches:
 		b.end()
 	return nb
+
+const HALT_COL := Color(0.70, 0.60, 0.95, 0.0)      # who stands with the clock: the violet of the standing clock (Hud._time)
+const HALT_RING := Color("B9A6DC")
+const HALT_PACE := 900.0                            # units a second the pallor runs out from her
+var _halt: Array = []                               # of each picture of Horde.still: [place, frame, mirrored, wades, seconds until it is reached]
+var _halt_row: Array = []                           # their order, from the front to the back
+var _halt_t := 0.0
+var stills: Array = []                              # one FigureBatch.STILL per kind
+
+## The horde while the clock of the run stands (Horde.halt): each figure stays in the picture it was in and turns
+## pale and see-through when the ring reaches it; the light of a wisp is out.
+func _halted(dt: float, nb: int, view: Rect2) -> int:
+	var L: Array = sim.horde.still
+	if _halt.size() != L.size():
+		_halt.clear()
+		_halt_t = 0.0
+		_halt_row = range(L.size())
+		_halt_row.sort_custom(func(a, b): return L[a]["y"] > L[b]["y"])      # the foremost first (figure_still.gdshader)
+		for S in L:
+			_halt.append(_halt_picture(S))
+	for b in stills:
+		b.begin()
+		b.end()
+	if L.is_empty():
+		return nb
+	_halt_t += dt
+	var mm := blobs.multimesh
+	for i in _halt_row:
+		var S: Dictionary = L[i]
+		if not view.has_point(Vector2(S["x"], S["y"])):
+			continue
+		var P: Array = _halt[i]
+		var k: int = S["who"]
+		var gone := smoothstep(0.0, 0.3, _halt_t - float(P[4]))
+		if gone <= 0.0:
+			batches[k].add(P[0], P[1], P[2], 0.0, S["lift"], Color(1, 1, 1, 0), 0.0, P[3], S["scale"])
+		else:
+			stills[k].add(P[0], P[1], P[2], gone, S["lift"], HALT_COL, 0.0, false, S["scale"])
+		if nb < mm.instance_count:
+			var bs: float = BLOB_SIZE[k] * float(S["scale"]) * (1.0 - 0.4 * clampf(float(S["lift"]) / 56.0, 0.0, 1.0))
+			mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(bs, 1, bs * 0.5)), Vector3(P[0]) + Vector3(0, 1.2 / U.UNITS_PER_M, 0)))
+			mm.set_instance_color(nb, Color(1, 1, 1, 1.0 - 0.6 * gone))
+			nb += 1
+	for b in stills:
+		b.end()
+	return nb
+
+func _halt_picture(S: Dictionary) -> Array:
+	var k: int = S["who"]
+	var row := 0
+	match int(S["act"]):
+		Horde.A_WALK:
+			row = 1
+		Horde.A_ATTACK, Horde.A_HEAVY, Horde.A_FOE:
+			row = 2
+		Horde.A_HURT:
+			row = 3
+	if k == Horde.K_GUARDIAN and row == 0 and not S["rest"]:
+		row = 1                                    # it stands in its first walk picture (_guardian_pose)
+	var cell: Array = tables[k][row][6 if k == Horde.K_GUARDIAN and S["rest"] else U.dir8(S["facing"])]
+	var cnt: int = cell[1]
+	var fr := 0
+	if int(S["act"]) == Horde.A_WALK:
+		fr = int(float(S["step"]) * WALK_RATE[k] * (0.45 if cnt == 2 else 1.0)) % cnt
+	elif row == 2 and cnt >= 8:
+		fr = FigureBatch.strike_frame(S["blow"]) if int(S["act"]) == Horde.A_ATTACK and k < Horde.K_FAIRY else 3      # a heavy blow or a cast stays raised
+	var h := sim.map.floor_h(S["x"], S["y"])
+	return [U.to3(S["x"], S["y"], h), int(cell[0]) + mini(fr, cnt - 1), cell[2], h <= 0.0 and float(S["lift"]) <= 0.0,
+		U.pdist(S["x"], S["y"], sim.hero.x, sim.hero.y) / HALT_PACE]
 
 ## The picture of the crack of a guardian (FoeAttacks.acts): up while it winds up, the stroke, down again.
 func _foe_frame(id: int, cnt: int) -> int:

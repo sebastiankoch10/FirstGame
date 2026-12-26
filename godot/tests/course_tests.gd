@@ -11,6 +11,8 @@ func run_all(runner) -> void:
 	T = runner
 	test_free()
 	test_waits_for_miniboss()
+	test_halt()
+	test_halt_saved()
 	test_jump()
 	test_fight()
 	test_won()
@@ -83,8 +85,8 @@ func test_waits_for_miniboss() -> void:
 	s.time = 600.0
 	for n in 120:
 		s.step({})
-	T.check("course: while a miniboss lives there is no jump, and the HUD names it", s.course.phase == "open" and s.clock() > 601.0
-		and String(s.course.hud(s).get("text", "")).begins_with("Erst muss der Miniboss fallen"), str(s.course.hud(s)))
+	T.check("course: while a miniboss lives there is no jump, and the HUD names it", s.course.phase == "open" and absf(s.clock() - 600.0) < 0.05
+		and String(s.course.hud(s).get("text", "")).contains("bis der Miniboss faellt"), "%f %s" % [s.clock(), s.course.hud(s)])
 	s.horde.hp[s.horde.index_of(b["hid"])] = 0.0
 	var fell := -1
 	var n := 0
@@ -95,6 +97,67 @@ func test_waits_for_miniboss() -> void:
 			fell = n
 	T.check("course: it falls, six seconds later the jump comes", s.course.phase == "leave" and fell > 0 and absi(n - fell - int(Course.GRACE * 60.0)) <= 3,
 		"%s fell %d jump %d" % [s.course.phase, fell, n])
+
+## Until that miniboss falls the clock and the horde stand: nobody comes, nobody is to be felled, nothing is to be
+## gathered (user 26.12.2026). The miniboss and its brood go on.
+func test_halt() -> void:
+	var s := _run(Campaign.DEFAULT, 1, 0.0)
+	s.bosses.next_slot = 0
+	s.time = 590.0
+	s.step({})
+	var b := s.bosses.lead()
+	var H := s.horde
+	for k in 24:
+		H.spawn_base(s, s.hero.x + U.ldx(120.0, k * 15.0), s.hero.y + U.ldy(120.0, k * 15.0))
+	var g := H.make_guardian(s, s.hero.x + 260.0, s.hero.y)
+	H.escort(H.spawn_base(s, s.hero.x + 300.0, s.hero.y), H.ids[g])
+	H.summon(b["hid"], s.hero.x - 200.0, s.hero.y, 1.0e6, 0.0, 0.0, 10.0, 999.0, 3)
+	s.step({})
+	s.hazards.circle(0, "foe_venom", s.hero.x, s.hero.y, 60.0, 0.5, 5.0, 10.0, "Gift")
+	s.shots.single(H.ids[H.count - 3], s.hero.x + 300.0, s.hero.y, 180.0, 60.0, 5.0, 0)
+	s.shots.single(b["hid"], s.hero.x + 900.0, s.hero.y, 0.0, 10.0, 5.0, 0)
+	s.population.on = true
+	s.foe_packs.on = true
+	s.foe_packs.blue_next = 0.0
+	s.time = 600.0
+	var all := H.count
+	s.step({})
+	T.check("course: at minute 10 the horde stands as a picture, the miniboss and its brood go on", H.still.size() == all - 2 and H.count == 2
+		and H.index_of(b["hid"]) >= 0 and H.brood_count(b["hid"]) == 1 and T.events(s, "time_halt").size() == 1, "%d of %d, %d go on" % [H.still.size(), all, H.count])
+	T.check("course: what the horde had laid on the ground or thrown is gone, a shot of the miniboss flies on", s.hazards.count_of(0) == 0 and s.shots.n >= 1
+		and range(s.shots.n).all(func(i): return s.shots.own[i] == b["hid"]), str(s.shots.n))
+	T.check("course: the clock stands on the minute, not before it", s.clock() >= 600.0)
+	var c0 := s.clock()
+	var kills := s.kills
+	var xp := [s.progress.level, s.progress.xp, s.progress.n]
+	for n in 1200:
+		s.step({"mx": 1.0 if n % 240 < 120 else -1.0, "my": 0.0, "attack": n % 30 == 0})
+	T.check("course: twenty seconds later the clock has not moved and nobody has come", absf(s.clock() - c0) < 0.001 and H.count <= 5 and H.still.size() == all - 2,
+		"%f %f, %d" % [c0, s.clock(), H.count])
+	T.check("course: nobody fell and no experience came of it", s.kills == kills and [s.progress.level, s.progress.xp, s.progress.n] == xp, "%d %d %s" % [kills, s.kills, xp])
+	T.check("course: an arrow leads to the miniboss", s.course.holder(s).distance_to(Vector2(b["x"], b["y"])) < 1.0)
+	H.hp[H.index_of(b["hid"])] = 0.0
+	for n in 3:
+		s.step({})
+	T.check("course: while it dies the HUD no longer asks for its fall", s.bosses.list.size() == 1 and s.course.holder(s) == Vector2.INF
+		and String(s.course.hud(s).get("text", "")).begins_with("Es zieht dich"), str(s.course.hud(s)))
+	T.check("course: it falls, the jump comes and takes the standing horde along", _until(s, "arrive") and H.still.is_empty() and H.count == 0
+		and s.course.holder(s) == Vector2.INF, "%s %d" % [s.course.phase, H.still.size()])
+
+## A run left while the clock stands goes on with it standing.
+func test_halt_saved() -> void:
+	var s := _run(Campaign.DEFAULT, 1, 0.0, true)
+	s.bosses.next_slot = 0
+	s.time = 599.9
+	for n in 300:
+		s.step({})
+	T.check("course: a generated map holds the clock too", s.course.held_up and absf(s.clock() - 600.0) < 0.05, "%f" % s.clock())
+	var a := _again(RunSave.capture(s))
+	a.population.on = true
+	for n in 120:
+		a.step({})
+	T.check("course: saved and resumed, the miniboss is there and the clock stands on", a.course.held_up and a.course.phase == "open" and absf(a.clock() - s.clock()) < 0.05
+		and a.bosses.list.size() == 1 and a.horde.count <= 4, "%s %f %d %d" % [a.course.phase, a.clock(), a.bosses.list.size(), a.horde.count])
 
 func test_jump() -> void:
 	var s := _run(Campaign.DEFAULT, 1, 0.02)

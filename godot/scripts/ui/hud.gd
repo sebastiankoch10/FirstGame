@@ -245,7 +245,7 @@ func _minimap(ci: CanvasItem) -> void:
 	Ui.piece(ci, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
 
 func _time(ci: CanvasItem) -> void:
-	var t := int(sim.clock()) if sim.room == null else sim.room.minute * 60   # the test room: the minute of its strength
+	var t := int(sim.clock() + 0.001) if sim.room == null else sim.room.minute * 60   # the test room: the minute of its strength
 	@warning_ignore("integer_division")
 	var stands := sim.course.holding() or sim.course.passing()     # it stands in the boss place: paler, in the violet of the portal
 	Ui.text(ci, Ui.serif_b(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("B9A6DC") if stands else Color("F3E8CE"), 1, 0.95)
