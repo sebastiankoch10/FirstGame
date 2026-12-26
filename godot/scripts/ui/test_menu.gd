@@ -402,11 +402,11 @@ static func run_from(sim, minute: int) -> void:
 ## level and the seed.
 static func game_line(sim, opt: Dictionary) -> String:
 	if sim.room != null:
-		return "TESTRAUM | %s | Minute %d | Seed %s" % [Campaign.level(sim.level_index)["name"], sim.room.minute, opt.get("seed", "1")]
+		return "TESTRAUM | %s | Minute %d | Seed %s" % [Campaign.level(sim.level_index)["name"], sim.room.minute, str(sim.run_seed)]
 	var line: String = sim.bosses.test_line()
 	if line != "" or not (opt.has("scene") or opt.has("run")):
 		return line
 	var name: String = Campaign.level(sim.level_index)["name"]
 	if opt.has("run"):
-		return "LAUF AB MINUTE %d | %s | Seed %s" % [int(opt["run"]), name, opt.get("seed", "1")]
-	return "TESTSZENE | %s | ab Minute %d | Seed %s" % [name, int(float(opt.get("time", "0")) / 60.0), opt.get("seed", "1")]
+		return "LAUF AB MINUTE %d | %s | Seed %s" % [int(opt["run"]), name, str(sim.run_seed)]
+	return "TESTSZENE | %s | ab Minute %d | Seed %s" % [name, int(float(opt.get("time", "0")) / 60.0), str(sim.run_seed)]

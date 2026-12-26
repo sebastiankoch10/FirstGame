@@ -14,6 +14,7 @@ func run_all(runner) -> void:
 	test_build()
 	test_offers()
 	test_finished_offers()
+	test_new_run()
 	test_status()
 	test_geschoss()
 	test_kette()
@@ -226,6 +227,22 @@ func test_offers() -> void:
 	T.check("offers: the card taken is learned", s.progress.choice.is_empty() and s.abilities.rank_of(taken) == 1 and s.abilities.active.size() + s.abilities.passive.size() == 1)
 	var fb_card: Dictionary = s.abilities.card(s, {"id": 101, "level": 5, "active": true})
 	T.check("offers: an upgrade card compares the rank held with the next", fb_card["rank"] == 6 and not fb_card["new"] and fb_card["rows"][2] == ["Radius", "88", "239"], str(fb_card["rows"]))
+
+## Every run deals its own cards (user 26.12.2026: "immer nur dieselben 3 Zauber"): a game without the option seed= drew
+## them all from seed 1, so each run opened with the same three. A saved run and seed= keep theirs.
+func test_new_run() -> void:
+	var seeds := {}
+	var firsts := {}
+	var s: Sim = T.quiet()
+	for k in 200:
+		var n := Sim.seed_for({}, {"campaign": "1"})
+		seeds[n] = true
+		s.abilities.setup(n)
+		firsts[str(s.abilities.offers(2, "levelup").map(func(o): return o["id"]))] = true
+	T.check("a new run: a seed of its own every time", seeds.size() >= 199 and seeds.keys().all(func(n: int) -> bool: return n > 0), str(seeds.size()))
+	T.check("a new run: the first level-up offers other cards than the run before", firsts.size() >= 190, "%d of 200" % firsts.size())
+	T.check("a new run: a saved run keeps its seed, seed= asks for one", Sim.seed_for({"seed": 9.0}, {"seed": "7"}) == 9 and Sim.seed_for({}, {"seed": "7"}) == 7)
+	T.check("a new run: main.gd asks for it", FileAccess.get_file_as_string("res://scripts/main.gd").contains("Sim.new(lv, Sim.seed_for(resume, opt))"))
 
 ## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with any of the seven
 ## elements or the neutral form, all 128 in every level (user 25.12.2026). A new card names what it reacts with.

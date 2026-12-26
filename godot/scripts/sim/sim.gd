@@ -2,7 +2,7 @@ class_name Sim
 extends RefCounted
 ## The game logic of a run: no nodes, no pictures, no clock of its own. One call of step() is one of the 60 steps of
 ## a second. With the same seed and the same input it runs the same way every time (tests, recordings, measurement).
-## A run lasts 30 minutes in one level of the campaign (Campaign: its world, factors, main elements and bosses); it
+## A run lasts 30 minutes in one level of the campaign (Campaign: its world, factors and bosses); it
 ## ends with the hero's third death, in a level with a boss place when its final boss has fallen (Course), else with the
 ## clock.
 
@@ -122,6 +122,18 @@ func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	gear.setup(seed_value)
 	gear.level_index = level_index
 	bosses.main_order.assign(level["bosses"])
+
+## The seed of a run: that of the saved run it goes on with, the one an option asks for (seed=N: tests, films, the test
+## mode), else a new one for every run, so that the cards of the level-ups, the finds, the orbs and the horde differ from
+## run to run (user 26.12.2026). It is saved with the run.
+static func seed_for(resume: Dictionary, opt: Dictionary) -> int:
+	if resume.has("seed"):
+		return int(resume["seed"])
+	if opt.has("seed"):
+		return int(opt["seed"])
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return r.randi_range(1, 2147483645)
 
 func emit(e: Dictionary) -> void:
 	events.append(e)

@@ -239,6 +239,7 @@ func test_title_mode() -> void:
 		hi == 30 and o.get("room", "") == "25" and o.get("time", "") == "1500" and o.has("nogen") and o.has("noenemies") and o.has("test") and o.get("talents", "") == "0"
 			and L.get("class", "") == "mage" and int(L.get("level", -1)) == 1, "%d %s" % [hi, L])
 	var s := _room(25)
+	s.run_seed = 7                     # as Sim.seed_for gives it with seed=7
 	T.check("room: the line of the test in the game", TestMenu.game_line(s, {"seed": "7"}) == "TESTRAUM | %s | Minute 25 | Seed 7" % Campaign.level(s.level_index)["name"],
 		TestMenu.game_line(s, {"seed": "7"}))
 	TestMenu.cfg = cfg0

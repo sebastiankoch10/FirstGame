@@ -124,7 +124,7 @@ func _ready() -> void:
 	if not Saves.launch.is_empty():        # the run the title chose
 		lv = Campaign.clamp_index(int(Saves.launch.get("level", lv)))
 		klass = String(Saves.launch.get("class", "samurai"))
-	sim = Sim.new(lv, int(resume.get("seed", opt.get("seed", "1"))))
+	sim = Sim.new(lv, Sim.seed_for(resume, opt))
 	sim.set_class("mage" if klass in ["mage", "arkanistin", "arcanist"] else "samurai")
 	var story_pics: bool = opt.keys().any(func(k): return String(k).begins_with("story"))
 	sim.story.on = story_pics             # a picture with one of its options has the names of the story from the start
