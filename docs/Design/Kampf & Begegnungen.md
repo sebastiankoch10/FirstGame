@@ -426,6 +426,6 @@ Der Nutzer hat den Verlauf am 26.12.2026 neu bestimmt: „egal wo man sich befin
 - **Fairness** (ergänzt 6): Während der Übergänge trifft sie nichts. Es gibt keine Schadenszone und keinen erzwungenen Sprint mehr.
 - **Der Nebel** kommt nur noch am wahren Ende der Geschichte vor ([[Geschichte im Spiel]]).
 
-**Abgenommen (Nutzer 26.12.2026, Klick „Passt“):** der Film des ganzen Ablaufs (Sprung, Bosshalle, Beute, Portal, nächste Etage) und das Bild aller neun Portale.
+**Abgenommen (Nutzer 26.12.2026, Klick „Passt“):** der Film des ganzen Ablaufs (Sprung, Bosshalle, Beute, Portal, nächste Etage) und das Bild aller neun Portale; am selben Tag mit eigenem Klick „Passt“ der Film vom Halt (Uhr und Horde stehen, bis der Miniboss fällt).
 
 **Umsetzung und Zahlen:** [[Karten & Etagen]] „Verlauf“; das Bild des Übergangs und die Portale: [[Effekte]]. **Balancing:** Zahlen sind unverändert; die Messung steht in [[Bugs & Ideen]] „Bosshallen“.
