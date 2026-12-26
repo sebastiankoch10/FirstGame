@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Der schwere Hieb zählt als Berührung
+Nutzer (Klick „Ja, soll zählen“): Eisigel, Hebewind, Dornenwall, Seelenpfand und Vergeltung antworten auch auf den schweren Hieb von Skelettwache, Elite und Wächter, in derselben Reihenfolge wie beim normalen. Der Stoß des Dornenwalls schiebt den Gegner auch dabei zurück. Keine Zahl geändert.
+Tests: Godot-Logik, alle 52 Reihen einzeln, 2495 PASS, 1 FAIL in `room` aus der noch offenen Änderung eines anderen Chats; nach dessen Commit die sieben betroffenen Reihen erneut, 786 PASS, 0 FAIL (acht neue Prüfungen in `only=foe`); `vault_check.py` PASS; `qa` PASS; `visual-qa` und Lasttest NOT RUN.
+Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/foe_tests.gd`, Doku.
+
 ### 26.12.2026 · Claude · Jeder Lauf zieht eigene Zauber
 Nutzer: „es kommen immer nur dieselben 3 Zauber“. Ursache: `main.gd` startete jedes echte Spiel mit der Zufallszahl 1, die erste Auswahl war immer Heilquelle, Hagelschlag, Bollwerk. Jetzt eigene Zahl je Lauf (`Sim.seed_for`); 400 Läufe: vorher 1, jetzt 400 verschiedene erste Auswahlen. Reste von Level-Elementen gibt es keine.
 Tests: Godot-Logik, alle 52 Reihen einzeln, 2496 PASS, 0 FAIL (davon 4 neu in `only=ability`, 8 aus einer offenen fremden Änderung an der Horde); `vault_check.py` PASS; `qa` ohne Fehler im Code, fehlende Doku-Zeilen ergänzt; `visual-qa` und Lasttest NOT RUN (Aussehen und Leistung nicht betroffen).
@@ -142,8 +147,3 @@ Dateien: `vista.gd`, `camera_rig.gd`, `boss_view.gd`, `hydra_view.gd` (`godot/sc
 Erste Figur der Wüste aus Glas, Filme per Klick bestätigt („Passt so“); Wächter der Horde statt des Skelettwächters, Zahlen unverändert. Neue Aufnahme-Option `pack_kind=0|1|2` (Gruppe aus einer Gegnerart). Offenes: [[Bugs & Ideen]].
 Tests: `run.py import` PASS, Godot-Logik 2184 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe, Kontrast, Freistellen, Ausholen und Wurf PASS, Farbsprung an den Beinen zwischen Stehen und Laufen FAIL; die graue Haut ist danach an das Standbild angeglichen und von Claude an den Bildern nachgeprüft, der Unterschied Beinlinge gegen Wickel bleibt offen; Lasttest NOT RUN.
 Dateien: `tests/tools/bildki/wesen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/scripts/main.gd`, `godot/assets/figures/ember_stoker.*`, `FirstGame_ArtPack/gegner_2026-12/ember_stoker.*`.
-
-### 25.12.2026 · Claude · Wald ohne Äste und Hügel, alle Zauber im Pool
-Nutzer: Äste oben im Wald „nerven brutal“, Höhen nur am Übergang ins nächste Quadrat, alle Zauber in den Pool. Kronendach samt drei Modellen entfernt, Riesenbaum auf normale Höhe gebracht; neun ebene Quadrate auf zwei Höhen mit Böschung und Rampe statt Hügeln; der Stufenaufstieg zieht aus allen 128 Fähigkeiten statt nur aus den Hauptelementen ([[DECISIONS]]). Film vom Wald per Klick abgenommen (Nutzer 25.12., „Passt so“): Wurzelbögen und hohle Stämme bleiben.
-Tests: Godot-Logik 2113 PASS, 0 FAIL, mit den drei neuen Welten zusammengeführt 2184 PASS, 0 FAIL (neu: alle 128 im Pool, ebene Quadrate, nichts ragt bis an die Kamera); `run.py import` und `vault_check.py` PASS; `qa` einmal (eine Schwelle neben dem Bossfeld, behoben); `visual-qa` einmal: Äste, Durchgang, Karten PASS, Stufe nicht erkennbar (danach erhöht), Fleck auf der Heldin hinter ausgedünnten Stämmen FAIL (älter, offen in [[Bugs & Ideen]]); Lasttest und Bot-Messung NOT RUN.
-Dateien: `map_forest.gd`, `map_gen.gd`, `map_relief.gd`, `abilities.gd`, `sim.gd` (`godot/scripts/sim/`), `ability_tests.gd`, `relief_tests.gd`, `godot/assets/world/wald/`, `FirstGame_ArtPack/world3d/level1/` (`kronendach_a` bis `c`, `build_tiefe_wald.py`), Doku.

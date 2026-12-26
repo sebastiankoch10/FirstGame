@@ -2,7 +2,7 @@ extends RefCounted
 ## Tests of the attacks of the horde (FoeAttacks, user 25.12.2026: attacks after Path of Exile 2 instead of rows of
 ## balls): every kind hits who stands still and misses who steps aside; what is drawn is what strikes; a wall stops it;
 ## an elite does more of it; who is felled in its leap strikes nothing; the figure and its attack belong together.
-## And the plain blow (Horde._skeleton): the first one lands on who stands still.
+## And the plain blow (Horde._skeleton): the first one lands on who stands still; the heavy one is a touch as well.
 ## Called from run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
@@ -20,6 +20,7 @@ func run_all(runner) -> void:
 	test_budget()
 	test_guard()
 	test_blow()
+	test_heavy_touch()
 
 ## An enemy with the attack k at an offset from her, begun at once; it neither walks nor strikes a blow.
 func _with(k: String, dx: float, dy: float = 0.0, big: bool = false) -> Sim:
@@ -338,4 +339,59 @@ func _blow_run(kd: int, n: int) -> Sim:
 		s.horde.hp[i] = 1.0e9
 		s.horde.max_hp[i] = 1.0e9
 		s.horde.flags[i] = 0               # a guard without its heavy strike
+	return s
+
+## The heavy strike is a touch (user 26.12.2026, by click): what answers a touch (the form Wall) answers it once, before
+## the damage, as with the plain blow.
+func test_heavy_touch() -> void:
+	var s := _heavy_run(505)
+	T.check("heavy touch: a heavy strike loads one blade of the Vergeltung and still hurts", (s.abilities.find(505) as FormWall).blades == 1 and s.hero.hp < s.hero.max_hp,
+		"%d blades, life %.1f" % [(s.abilities.find(505) as FormWall).blades, s.hero.hp])
+	s = _heavy_run(505, 1.0e6, true)
+	T.check("heavy touch: that of an elite as well", (s.abilities.find(505) as FormWall).blades == 1 and s.hero.hp < s.hero.max_hp)
+	s = _heavy_run(505, 1.0e6, false, true)
+	T.check("heavy touch: a roll through it stays a perfect dodge and is a touch, as with the plain blow", (s.abilities.find(505) as FormWall).blades == 1
+		and s.perfect_dodges == 1 and s.hero.hp == s.hero.max_hp, "%d dodges" % s.perfect_dodges)
+	s = _heavy_run(741)
+	T.check("heavy touch: Eisigel shoots its needles once", s.abilities.find(741).casts == 1, str(s.abilities.find(741).casts))
+	s = _heavy_run(743)
+	T.check("heavy touch: Hebewind lifts who strikes", (s.abilities.find(743) as FormWall).lifted.size() == 1 and s.horde.lift[0] > 0.0)
+	s = _heavy_run(746)
+	T.check("heavy touch: Seelenpfand takes a soul, and it catches this blow", s.abilities.find(746).casts == 1 and s.hero.hp == s.hero.max_hp, "life %.1f" % s.hero.hp)
+	s = _heavy_run(308)
+	T.check("heavy touch: Dornenwall hurts who strikes and pushes it back", s.horde.hp[0] < 1.0e6 and s.horde.x[0] - s.hero.x > 65.0,
+		"life %.1f, %.1f away" % [s.horde.hp[0], s.horde.x[0] - s.hero.x])
+	s = _heavy_run(308, 0.5)
+	T.check("heavy touch: whom the thorns fell strikes no more", s.horde.count == 0 and s.hero.hp == s.hero.max_hp, "%d left, life %.1f" % [s.horde.count, s.hero.hp])
+
+## One heavy strike of a guard (or an elite) 60 beside her, out of reach of its plain blow, up to shortly after the cut;
+## she wears this ability alone. roll: she rolls through it.
+func _heavy_run(id: int, life: float = 1.0e6, elite: bool = false, roll: bool = false) -> Sim:
+	var s: Sim = T.quiet()
+	s.heavy.enabled = false
+	s.elements.interim = false
+	s.time = 120.0
+	s.abilities.give(s, id, 1)
+	s.abilities.enabled = true
+	var H := s.horde
+	var i := H.spawn_kind(s, s.hero.x + 60.0, s.hero.y, Horde.K_GUARD)
+	if elite:
+		H.make_elite(s, i, 1, [], false)
+	H.speed[i] = 0.0
+	H.max_hp[i] = life
+	H.hp[i] = life
+	H.dmg[i] = 20.0
+	H.fh_cd[i] = 0.0
+	var cut := -1
+	for n in 120:
+		var inp := {}
+		var S = null if H.count == 0 else H.heavies.get(H.ids[0])
+		if roll and S != null and int(S["stage"]) == 0 and float(S["t"]) >= float(S["wind"]) - 0.05 and s.hero.dodge_cooldown <= 0.0:
+			inp = {"mx": 0.0, "my": 1.0, "dodge": true}
+		s.step(inp)
+		for e in s.take_events():
+			if e["t"] == "foe_cut" and cut < 0:
+				cut = n
+		if cut >= 0 and n >= cut + 12:
+			break
 	return s

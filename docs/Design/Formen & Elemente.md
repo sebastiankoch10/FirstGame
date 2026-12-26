@@ -1,6 +1,6 @@
 ---
 tags: [design, formen, elemente, faehigkeiten, reaktionen]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Formen & Elemente
 
@@ -308,6 +308,7 @@ Wer dich berührt oder trifft, bereut es. Die Form schützt nicht, sie zahlt hei
 
 **Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Godot-Fassung|Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
 - **Rahmen der Form:** Der Wall antwortet mit dem Schaden D der Form, wenn ein Gegner den Helden berührt oder trifft; derselbe Gegner löst ihn frühestens nach einer Sekunde wieder aus. „Berührt“ heißt Kontakt, „trifft“ heißt ein Treffer mit Absender (Berührung mit Schaden, schwerer Hieb, Geschoss).
+- **Was eine Berührung ist (Nutzer 26.12.2026, per Klick):** der normale Hieb eines Gegners und der schwere Hieb von Skelettwache, Elite und Wächter, je Hieb einmal; eine Rolle durch den Hieb zählt mit. Zuerst antwortet die Fähigkeit, dann kommt der Schaden: Wen sie dabei tötet, der trifft nicht mehr, und eine frische Seele des Seelenpfands fängt schon diesen Hieb ab. Sprung der Eliten und die eigenen Angriffe der Horde (Wurf, Bodenriss, Hammerschlag) sind keine Berührung.
 - **Grenzen:** Bosse werden nie hochgehoben oder gebremst. Die Stichflamme zündet höchstens alle 0,5 s, der Eisigel höchstens alle 0,8 s. Das Seelenpfand trägt höchstens zwei Seelen und gewinnt höchstens alle drei Sekunden eine; eine Seele fängt einen Treffer ganz ab, egal wie stark.
 
 ## 5. Reaktionen: alle 21 Paare

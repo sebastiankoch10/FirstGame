@@ -1251,11 +1251,15 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 		# foe_heavy_config: the guardian of a guard place, an elite, a guard of the horde
 		S = {"t": 0.0, "r": r, "span": 70.0 if guardian else (65.0 if elite else 60.0), "wind": 1.0 if guardian else (0.9 if elite else 0.8),
 			"cd": 5.0 if guardian else (6.0 if elite else 7.0), "mult": 1.8 if guardian else 1.6, "stagger": 0.6 if guardian else FH_STAGGER,
-			"stage": 0, "dir": U.pdir(x[i], y[i], hero.x, hero.y), "x": x[i], "y": y[i], "done": false, "glint": false,
+			"stage": 0, "dir": U.pdir(x[i], y[i], hero.x, hero.y), "x": x[i], "y": y[i], "done": false, "glint": false, "pushed": false,
 			"sense": 1.0 if fh_strikes % 2 == 0 else -1.0, "elite": elite, "id": id}
 		heavies[id] = S
 		sim.emit({"t": "foe_wind", "x": x[i], "y": y[i], "id": id})
 	S["t"] += dt
+	if S["pushed"]:            # the thorns she wears push it back while its strike ends
+		var q: Vector2 = sim.map.resolve(S["x"] + knock_vx[i] * dt, S["y"] + knock_vy[i] * dt, BODY_R)
+		S["x"] = q.x
+		S["y"] = q.y
 	x[i] = S["x"]              # it stands (the pursuit moved it this step)
 	y[i] = S["y"]
 	var t: float = S["t"]
@@ -1289,11 +1293,16 @@ func _foe_heavy(sim, i: int, dt: float) -> bool:
 			var rel: float = U.adiff(U.pdir(x[i], y[i] - 10.0, hero.x, hero.y - 10.0), S["dir"]) / span
 			if d <= r2 + Hero.BODY_R and rel >= lo - 0.02 and rel <= hi + 0.02:
 				S["done"] = true
+				# a touch like the plain blow (user 26.12.2026, by click; _contact): the form Wall answers first, and
+				# whom it fells strikes no more
+				var was := Vector2(knock_vx[i], knock_vy[i])
+				sim.abilities.touch(sim, i)
+				S["pushed"] = was != Vector2(knock_vx[i], knock_vy[i])
 				sim.hit_by = id
 				if hero.protected():       # the roll's protection meets the blow
 					sim.abilities.perfect(sim)
 					_perfect(sim, i, S["stagger"])
-				else:
+				elif hp[i] > 0.0:
 					hero.receive(sim, maxf(1.0, float(U.gm_round(dmg[i] * S["mult"]))), Hero.HURT_HEAVY if S["elite"] else 0.0, x[i], y[i],
 						"Schwerer Hieb einer Elite" if S["elite"] else "Schwerer Hieb")
 				sim.hit_by = 0
