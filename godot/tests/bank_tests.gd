@@ -297,7 +297,6 @@ func test_gift() -> void:
 	lv.abilities.give(lv, Abilities.fassung(402, 0), 3)
 	lv.abilities.give(lv, 302, 1)
 	lv.time = 200.0
-	lv.runes.opened = 2
 	var seen := 0
 	for k in 400:
 		for o in lv.offers(5, "levelup"):

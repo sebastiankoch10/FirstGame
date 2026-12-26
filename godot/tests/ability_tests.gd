@@ -116,7 +116,7 @@ func test_build() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 3)
 	var A: Abilities = s.abilities
 	T.check("build: a run starts without abilities", A.active.is_empty() and A.passive.is_empty())
-	T.check("build: four places for attacks and one for what protects her", Runes.SPELLS == 4 and Runes.GUARDS == 1)
+	T.check("build: three places for active abilities and one for what protects her", Runes.SPELLS == 3 and Runes.GUARDS == 1)
 	T.check("build: learning puts an ability on rank 1, ready at once", A.learn(s, 101) and A.rank_of(101) == 1 and A.active.size() == 1 and T.near(A.find(101).cooldown, 0.0))
 	var ev: Array = T.events(s, "ab_learn")
 	T.check("build: learning is reported", ev.size() == 1 and ev[0]["new"] and ev[0]["title"] == "Feuerball" and ev[0]["el"] == 0)
@@ -127,56 +127,73 @@ func test_build() -> void:
 	for id in Abilities.SAMPLES:
 		A.give(s, id, 1)
 	T.check("build: given they fill the places, one protects her", A.active.size() == 3 and A.passive.size() == 1, "%d %d" % [A.active.size(), A.passive.size()])
-	# a further attack of the catalog finds no place before its time
-	var other := 0
-	for key in AbilityData.data()["catalog"]:
-		var id := int(key)
-		if id < 400 and AbilityData.is_active(id) and not Abilities.SAMPLES.has(id):
-			other = id
-			break
-	T.check("build: a further attack finds no place at the start", other > 0 and not A.learn(s, other) and A.active.size() == 3, "id %d" % other)
 	var forms: Array = []
 	for f in A.active + A.passive:
 		forms.append(f.key)
 	T.check("build: every ability runs the flow of its form", forms.slice(0, 3) == ["geschoss", "kette", "nova"] and forms.size() == 4 and forms[3] in ["begleiter", "aura", "schild"], str(forms))
+	T.check("build: no other one finds a place, from none of the 128", Abilities.pool().all(func(id): return A.find(id) != null or not A.learn(s, id)) and A.active.size() == 3 and A.passive.size() == 1)
+	var two := Sim.new(Campaign.DEFAULT, 3)
+	T.check("build: all three places are open from the start, also for one form in two elements",
+		two.abilities.learn(two, 101) and two.abilities.learn(two, Abilities.fassung(401, 1)) and two.abilities.learn(two, 103) and not two.abilities.learn(two, 104) and two.abilities.active.size() == 3)
 
 func test_offers() -> void:
 	var pool := Abilities.pool()
-	T.check("offers: the pool is the ten active and six passive neutral forms", pool == [301, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 501, 502, 503, 504, 505], str(pool))
+	var attacks := pool.filter(func(id): return AbilityData.is_active(id)).size()
+	T.check("offers: the pool is all 128 abilities, 80 of them attacks", pool.size() == 128 and attacks == 80, "%d %d" % [pool.size(), attacks])
 	var s: Sim = T.quiet()
-	var o := s.offers(2, "levelup")
-	var forms := {}
-	for c in o:
-		forms[AbilityData.form_of(int(c["id"]))] = true
-	T.check("offers: three attacks of different forms at the first level-up", o.size() == 3 and forms.size() == 3 and o.all(func(c): return c["active"] and c["level"] == 0 and pool.has(AbilityData.form_of(int(c["id"])))), str(o))
+	var firsts := true
 	var seen := {}
-	for seed_value in 200:
-		var B: Sim = T.quiet(seed_value + 1)
-		for c in B.offers(2, "levelup"):
-			seen[AbilityData.form_of(int(c["id"]))] = true
-	T.check("offers: every one of the ten attacks comes up", seen.size() == 10, str(seen.keys()))
+	for seed_value in 600:
+		s.abilities.setup(Sim.seed_for({}, {}))
+		var L := s.offers(2, "levelup")
+		var ids := {}
+		for c in L:
+			seen[int(c["id"])] = true
+			ids[int(c["id"])] = true
+			firsts = firsts and c["level"] == 0 and pool.has(int(c["id"]))
+		firsts = firsts and L.size() == 3 and ids.size() == 3 and L.any(func(c): return c["active"])
+	T.check("offers: the first level-up shows three different ones of all, at least one attack", firsts)
+	T.check("offers: over 600 runs every one of the 128 opens a run", seen.size() == 128, "%d" % seen.size())
 	var B1: Sim = T.quiet(77)
 	var B2: Sim = T.quiet(77)
 	T.check("offers: the same seed offers the same cards", str(B1.offers(2, "levelup")) == str(B2.offers(2, "levelup")) and str(B1.offers(3, "levelup")) == str(B2.offers(3, "levelup")))
-	# with every place taken: ranks of what she has, a held Fassung as what it is now
+	# a place is free: her own ones more often than new ones, both all the time
 	var C: Abilities = s.abilities
-	C.give(s, 101, 1)
-	C.give(s, 502, 1)
-	var ups := true
-	for k in 60:
-		var L := s.offers(12, "levelup")
-		ups = ups and L.size() == 2 and L.all(func(c): return c["level"] == 1 and c["id"] in [101, 502])
-	T.check("offers: with every place taken only their next ranks, each once", ups)
-	s.time = 200.0
-	var fresh := 0
+	C.setup(12345)
+	for id in [101, 103]:
+		C.give(s, id, 3)
+	var own := 0
+	var fresh := {}
+	var with_new := 0
+	var with_own := 0
 	var twice := false
-	for k in 60:
-		for c in s.offers(12, "levelup"):
-			if c["level"] == 0:
-				fresh += 1
-				twice = twice or AbilityData.form_key(int(c["id"])) == "geschoss" or not c["active"]
-	T.check("offers: while a place is free one card of three is a new attack, never a form she has", fresh == 60 and not twice, "%d" % fresh)
-	s.time = 0.0
+	for k in 3000:
+		var L := s.offers(4, "levelup").filter(func(c): return not c.has("type"))
+		var ids := L.map(func(c): return c["id"])
+		for c in L:
+			twice = twice or ids.count(c["id"]) > 1
+			if int(c["level"]) > 0:
+				own += 1
+			else:
+				fresh[int(c["id"])] = true
+		with_new += 1 if L.any(func(c): return int(c["level"]) == 0) else 0
+		with_own += 1 if L.any(func(c): return int(c["level"]) > 0) else 0
+	T.check("offers: while a place is free every one of the 126 others can come, never a card twice", fresh.size() == 126 and not twice, "%d" % fresh.size())
+	T.check("offers: she can raise one of hers nearly every time, more often than any new one comes", with_own > 2700 and with_new == 3000 and own > 3600, "%d with one of hers, %d cards of hers" % [with_own, own])
+	# every active place taken, the one for what protects her free: of the new ones only those
+	C.give(s, 104, 3)
+	var guards := true
+	for k in 200:
+		for c in s.offers(4, "levelup"):
+			guards = guards and (int(c["level"]) > 0 or not c["active"])
+	T.check("offers: with three active ones no fourth is offered", guards)
+	# all four taken: only their ranks
+	C.give(s, 502, 3)
+	var ups := true
+	for k in 200:
+		var L := s.offers(4, "levelup")
+		ups = ups and L.size() == 3 and L.all(func(c): return int(c["level"]) == 3 and c["id"] in [101, 103, 104, 502])
+	T.check("offers: with every place taken only the next ranks of hers", ups)
 	C.give(s, 101, 9)
 	var none := true
 	for k in 40:
@@ -220,62 +237,39 @@ func test_new_run() -> void:
 	T.check("a new run: a saved run keeps its seed, seed= asks for one", Sim.seed_for({"seed": 9.0}, {"seed": "7"}) == 9 and Sim.seed_for({}, {"seed": "7"}) == 7)
 	T.check("a new run: main.gd asks for it", FileAccess.get_file_as_string("res://scripts/main.gd").contains("Sim.new(lv, Sim.seed_for(resume, opt))"))
 
-## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with any of the seven
-## elements or the neutral form, all 128 in every level (user 25.12.2026). A new card names what it reacts with.
+## Everything in the pool (user 25.12.2026, again 26.12.2026): every level-up draws from all 128 abilities, the forms
+## without an element and in each of the seven. A new card names what it reacts with.
 func test_finished_offers() -> void:
 	var pool := Abilities.pool()
-	var allowed := {}                  # id of an offer -> its element (-1 the neutral form)
-	for form_id in pool:
-		allowed[form_id] = -1
-		for e in ElementBank.COUNT:
-			allowed[Abilities.fassung(form_id, e)] = e
-	var only := true
-	var three := true
 	var seen_el := {}
-	for seed_value in 200:
-		var q: Sim = T.quiet(seed_value + 1)
-		var forms := {}
-		for o in q.offers(2, "levelup"):
-			only = only and allowed.has(o["id"]) and o["level"] == 0
-			seen_el[allowed.get(o["id"], -9)] = int(seen_el.get(allowed.get(o["id"], -9), 0)) + 1
-			forms[AbilityData.form_key(int(o["id"]))] = true
-		three = three and forms.size() == 3
-	T.check("finished offers: a new ability is a form of the catalog, neutral or in one of the seven elements", only and not seen_el.has(-9), str(seen_el))
+	for seed_value in 400:
+		for o in T.quiet(seed_value + 1).offers(2, "levelup"):
+			var e := AbilityData.element_of(int(o["id"]))
+			seen_el[e] = int(seen_el.get(e, 0)) + 1
 	T.check("finished offers: the seven elements and the neutral form come up about alike", seen_el.size() == ElementBank.COUNT + 1
-		and seen_el.values().all(func(n: int) -> bool: return n > 40 and n < 115), str(seen_el))
+		and seen_el.values().all(func(n: int) -> bool: return n > 100 and n < 200), str(seen_el))
 	for index in [0, 3, 8]:            # everything is in the pool of every level, whatever its main elements are
 		var L: Sim = T.quiet(3, index)
 		var seen := {}
-		for k in 1000:
+		for k in 700:
 			for o in L.offers(2, "levelup"):
 				seen[o["id"]] = true
-		L.abilities.give(L, 101, 1)
-		for k in 1000:
-			for o in L.offers(3, "levelup"):
-				seen[o["id"]] = true
-		T.check("finished offers: all 128 abilities are in the pool of level %d" % (index + 1), allowed.size() == 128 and seen.size() == 128, "%d of %d" % [seen.size(), allowed.size()])
-	T.check("finished offers: the three cards are three different forms", three)
-	# taking such a card learns the finished ability; its form is not offered anew
-	var q2: Sim = T.quiet(5)
-	var A: Abilities = q2.abilities
-	var pick := {}
-	for k in 50:
-		for o in q2.offers(2, "levelup"):
-			if pick.is_empty() and o["active"] and int(allowed.get(o["id"], -1)) >= 0:
-				pick = o
-	var f: Form = null
-	if not pick.is_empty() and A.learn(q2, int(pick["id"])):
-		f = A.find(int(pick["id"]))
-	var again := false
-	q2.time = 200.0
-	A.give(q2, 302, 1)
-	if f != null:
-		for k in 60:
-			for o in q2.offers(12, "levelup"):
-				if o["level"] == 0 and AbilityData.form_key(int(o["id"])) == f.key:
-					again = true
-	T.check("finished offers: the card taken is the finished ability with its element, its form is not offered anew",
-		f != null and f.el == int(allowed[f.id]) and f.rank == 1 and A.active[0] == f and not again, str(pick))
+		T.check("finished offers: all 128 abilities are in the pool of level %d" % (index + 1), seen.size() == 128, "%d" % seen.size())
+	# whole runs: what they open with, over many of them
+	var builds := {}
+	var held := {}
+	for seed_value in 150:
+		var q: Sim = T.quiet(seed_value + 1)
+		for level in range(2, 10):
+			q.progress.choice = q.progress._cards(q, q.offers(level, "levelup"))
+			q.progress.choice_source = "levelup"
+			q.progress.choose(q, q.runes.bot_card(q))
+		var ids := q.abilities.active.map(func(f: Form): return f.id)
+		ids.sort()
+		builds[str(ids)] = true
+		for id in ids:
+			held[id] = true
+	T.check("finished offers: 150 runs have 150 different builds, nearly every attack in one of them", builds.size() == 150 and held.size() >= 75, "%d builds, %d of 80 attacks" % [builds.size(), held.size()])
 	# the card of a new ability names the abilities of hers its element reacts with
 	var m: Sim = T.quiet()
 	m.abilities.learn(m, 101)
@@ -292,18 +286,14 @@ func test_finished_offers() -> void:
 	T.check("finished offers: a passive that strikes counts, one that only heals does not", not c5.has("mates") and c6.get("mates", []).size() == 2, str(c6.get("mates", [])))
 	# every finished ability fits its card: the whole text, every value above the lines over the button
 	var bad: Array = []
-	for form_id in pool:
-		var ids: Array = [form_id]
-		for e in ElementBank.COUNT:
-			ids.append(Abilities.fassung(form_id, e))
-		for id in ids:
-			var c: Dictionary = m.abilities.card(m, {"id": id, "level": 0, "active": AbilityData.is_active(id)})
-			var n: int = (c["rows"] as Array).size()
-			for foot in 3:
-				var fit: Dictionary = Screens.card_fit(c, foot)
-				var last: float = float(fit["ry"]) + (n - 1) * float(fit["rs"]) + float(fit["rs"]) * 0.5
-				if int(fit["lines"]) != -1 or int(fit["size"]) < 14 or (n > 0 and last > Screens.card_limit(int(fit["foot"])) + 0.01) or (foot > 0 and int(fit["foot"]) < 1):
-					bad.append("%d/%d" % [id, foot])
+	for id in pool:
+		var c: Dictionary = m.abilities.card(m, {"id": id, "level": 0, "active": AbilityData.is_active(id)})
+		var n: int = (c["rows"] as Array).size()
+		for foot in 3:
+			var fit: Dictionary = Screens.card_fit(c, foot)
+			var last: float = float(fit["ry"]) + (n - 1) * float(fit["rs"]) + float(fit["rs"]) * 0.5
+			if int(fit["lines"]) != -1 or int(fit["size"]) < 14 or (n > 0 and last > Screens.card_limit(int(fit["foot"])) + 0.01) or (foot > 0 and int(fit["foot"]) < 1):
+				bad.append("%d/%d" % [id, foot])
 	T.check("finished offers: the text and the values of every one of the 128 fit the card", bad.is_empty(), str(bad))
 
 ## What the elements leave on an enemy (enemy_pursue): frost slows to 35 %, a shock to 80 %, ice holds in place.

@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Drei aktive Zauber, jeder Stufenaufstieg zieht aus allen 128
+Der Nutzer hat die Runen gespielt und bekam kaum neue Zauber: Neue kamen nur, wenn ein Platz aufging. Jetzt drei aktive Plätze und ein Schutzplatz von Anfang an, jede Karte zufällig aus allen 128 (eigene 60 zu 40 öfter), bei vollen Plätzen nur Ränge. Dazwischen falsch gebaut (unbegrenzt viele Zauber) und verworfen. [[Zauber & Runen]] „Auswahl und Plätze“
+Tests: rune, ability, room, hud, pause, testmode, boss, bank, blows, core, resume, saves, pad, buff, meter PASS; ganzer 30-Minuten-Lauf und Bot-Messung NOT RUN (abgebrochen, der Nutzer wollte spielen); `qa` und `visual-qa` je einmal, Befunde behoben; `vault_check.py` PASS; Lasttest NOT RUN.
+Dateien: `sim/runes.gd`, `abilities.gd`, `test_room.gd`, `ui/hud.gd`, `rune_hud.gd`, `rune_signs.gd`, `rune_window.gd`, `pause_menu.gd`, `fx/fx_abilities.gd`, Tests, Doku.
+
 ### 26.12.2026 · Claude · Die zweite Tür in allen Richtungen und Bewegungen
 Nach dem Muster der ersten: wanken, atmen, Türflügel springen auf, violette Augen und Krallen im Schwarz, die Fäuste mit den Ketten krachen vorn zusammen. Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
@@ -144,7 +149,3 @@ Dateien: `reactions.gd`, `horde.gd`, `pause_menu.gd` (ein Satz), `reaction_tests
 Nutzer: Bosse wie die Zauber mit ihrem Gegenstück vergleichen und umbauen; Plan per Klick freigegeben ([[Boss-Design]] E6, E6a). Neuer Ablauf mit normalen Hieben, Eiswänden, getragenem Feuer und Eiskäfig; jeder Angriff mit Ausholen, Einschlag und Spur; Zusatzangriffe aus Feuer und Eis; Raum im großen Angriff dunkler. Schaden und Leben gleich.
 Tests nach dem Zusammenführen mit „Ein Zauber je Hieb“: Godot-Logik 2328 PASS, 0 FAIL (alle 49 Reihen und `only=core`, einzeln gelaufen); `vault_check.py` PASS; Lasttest im Bosskampf (neu: `run.py perf --boss twins`) PASS, 97,1 bis 149,7 Bilder je Sekunde, 98,8 und 99,1 % rechtzeitig; Bot je sechs Kämpfe: Dauer 142 und 143 s, verlorene Leben 11,7 und 10,1. Der Bot maß vor dem Zusammenführen. `qa`: zwei Fehler (Eiskristalle nach Kampfende, doppelte Kristalle in langen Kämpfen), behoben; `visual-qa`: Spur und Warnung zu ähnlich, Kristalle in Reihen, Heldin verdeckt, behoben.
 Dateien: neu `boss_craft.gd`, `boss_ground.gdshader`, `figure_behind.gdshader`, `boss_ground.png` (`tests/tools/vfx/boss_ground.py`); geändert `boss_twins.gd`, `boss_def.gd`, `boss_onslaught.gd`, `fx.gd`, `boss_view.gd`, `load_test.gd`, `bench.gd`, `twins_tests.gd`, `run.py`.
-
-### 25.12.2026 · Claude · Reaktionen halb so stark
-Nutzer (Klick nach der Messung): Reaktionen machen halb so viel Schaden, der schwerere Anfang bleibt, Formen und Zeichen abgenommen. Nachgemessen: im Haufen weiter rund die Hälfte des Schadens, weil jeder Getroffene seine eigene Reaktion zündet ([[Bugs & Ideen]]).
-Tests: Godot-Logik, alle 50 Suiten einzeln: 2313 PASS, 0 FAIL; `vault_check.py` PASS; `qa`, `visual-qa` und Lasttest NOT RUN (eine Zahl, nichts Sichtbares). Dateien: `reactions.gd`, `reaction_tests.gd`, `gear_tests.gd`, Doku.

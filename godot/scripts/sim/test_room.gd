@@ -289,7 +289,7 @@ func entry(sim) -> Form:
 	var list: Array = sim.abilities.active if sel.x == 0 else sim.abilities.passive
 	return list[sel.y] if sel.y < list.size() else null
 
-## The place (0-3) that holds an ability, -1 none (troom_slot_of).
+## The place (0-2) that holds an ability, -1 none (troom_slot_of).
 func slot_of(sim, id: int) -> int:
 	for list in [sim.abilities.active, sim.abilities.passive]:
 		for k in list.size():
@@ -297,9 +297,9 @@ func slot_of(sim, id: int) -> int:
 				return k
 	return -1
 
-## Puts an ability on place `place` (0-3) of its group at the rank of the list, as the game makes it (troom_list_put):
-## the ability there goes; an empty place takes it on the first free one (the bar has no gaps); another place of the
-## same form gives its ability up (one Fassung per form). It keeps the runes that fit of the one it replaces, the place becomes the chosen one.
+## Puts an ability on place `place` (0-2) of its group at the rank of the list, as the game makes it (troom_list_put):
+## the ability there goes; an empty place takes it on the first free one (the bar has no gaps); another place
+## that holds the same one gives it up. It keeps the runes that fit of the one it replaces, the place becomes the chosen one.
 ## Returns the place it went to, -1 for an unknown ability.
 func put(sim, id: int, place: int) -> int:
 	if not AbilityData.has(id):
@@ -307,14 +307,13 @@ func put(sim, id: int, place: int) -> int:
 	var A: Abilities = sim.abilities
 	var act := AbilityData.is_active(id)
 	var list: Array = A.active if act else A.passive
-	var form := AbilityData.form_of(id)
 	var msg := ""
 	place = clampi(place, 0, (Runes.SPELLS if act else Runes.GUARDS) - 1)
 	for k in range(list.size() - 1, -1, -1):
 		var o: int = list[k].id
-		if k == place or not (o == id or (form > 0 and AbilityData.form_of(o) == form)):
+		if k == place or o != id:
 			continue
-		msg = "%s von Platz %d genommen (je Form nur eine Fassung)" % [AbilityData.title(o), k + 1]
+		msg = "%s von Platz %d genommen" % [AbilityData.title(o), k + 1]
 		list.remove_at(k)
 		if k < place:
 			place -= 1

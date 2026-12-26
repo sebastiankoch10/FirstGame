@@ -129,14 +129,14 @@ func test_layout() -> void:
 	T.check("pause: tabs and actions lie in the bar without overlapping, the windows below it; ZUM TITEL only from the title, BEENDEN always", ok and three and four)
 	var rows_ok := true
 	var area := PauseMenu.AREA
-	for k in 5:
+	for k in 4:
 		var r := P.spell_row_rect(k)
 		rows_ok = rows_ok and area.encloses(r)
-		for j in range(k + 1, 5):
+		for j in range(k + 1, 4):
 			rows_ok = rows_ok and not r.intersects(P.spell_row_rect(j))
 	for i in Settings.count():
 		rows_ok = rows_ok and area.encloses(P.option_rect(i)) and not P.option_rect(i).intersects(P.cheat_rect(0))
-	T.check("pause: the five places of the spells tab and the rows of the options lie in the page without overlapping", rows_ok)
+	T.check("pause: the four places of the spells tab and the rows of the options lie in the page without overlapping", rows_ok)
 	P.icons.free()
 	P.free()
 
@@ -145,17 +145,17 @@ func test_spells() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	P.sim = s
 	var rows := P.spell_rows()
-	var empty := rows.size() == 5 and rows.all(func(r): return r["f"] == null)
+	var empty := rows.size() == 4 and rows.all(func(r): return r["f"] == null)
 	var none: Array = P.owned()["pairs"]
 	s.abilities.start_with(s, "all", 1)
 	rows = P.spell_rows()
-	var filled: bool = rows[0]["f"] != null and rows[0]["group"] == 0 and rows[4]["group"] == 1
+	var filled: bool = rows[0]["f"] != null and rows[0]["group"] == 0 and rows[3]["group"] == 1
 	var O := P.owned()
 	var els := {}
 	for f: Form in s.abilities.active:
 		if f.el >= 0:
 			els[f.el] = true
-	T.check("pause: five places, four for attacks and one for what protects her; the circle joins every two elements of her active abilities",
+	T.check("pause: four places, three for attacks and one for what protects her; the circle joins every two elements of her active abilities",
 		empty and none.is_empty() and filled and els.size() >= 2 and O["pairs"].size() == els.size() * (els.size() - 1) / 2, str(O["pairs"]))
 	var E := P.element_geo()
 	var spread := true

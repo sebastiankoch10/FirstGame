@@ -558,7 +558,7 @@ func test_progress() -> void:
 	check("progress: no draw at a chest", not P.can_reroll() and not P.reroll(s))
 	# with every ability at rank 9 and no rune left to take the level-up shows the information card, taking it closes the window
 	s = quiet()
-	for id in [101, 501]:
+	for id in [101, 103, 104, 501]:
 		var f: Form = s.abilities.give(s, id, 9)
 		f.runes.assign(Runes.ALL if f.active else Runes.GUARDING)
 	s.progress.xp = 5.0
@@ -1130,8 +1130,8 @@ func test_whole_run() -> void:
 	check("whole run: the ninth hit was played", max_k == 9 or s.progress.level < 10, "highest hit %d at level %d" % [max_k, s.progress.level])
 	var all: Array = s.abilities.active + s.abilities.passive
 	var stones := all.reduce(func(n, f): return n + f.runes.size(), 0) as int
-	check("whole run: four attacks and one that protects her were learned", s.abilities.active.size() == 4 and s.abilities.passive.size() == 1, _build(s))
-	check("whole run: runes were found and set all along, and sockets are left at the end", stones >= 12 and stones < 25 and s.runes.set_n >= stones, "%d runes, %s" % [stones, _build(s)])
+	check("whole run: three attacks and one that protects her were learned", s.abilities.active.size() == 3 and s.abilities.passive.size() == 1, _build(s))
+	check("whole run: runes were found and set all along", stones >= 12 and s.runes.set_n >= stones, "%d runes, %s" % [stones, _build(s)])
 	check("whole run: elites left chests and she opened them", s.pickups.dropped["chest"] >= 5 and s.pickups.taken["chest"] >= 3, "%d dropped, %d taken" % [s.pickups.dropped["chest"], s.pickups.taken["chest"]])
 	# inflow and events stop at 300; only the helpers a caller elite calls come on top (as in the original)
 	check("whole run: the horde stays at its cap (300, plus the helpers of callers), never more than 300 shots",

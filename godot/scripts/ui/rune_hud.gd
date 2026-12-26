@@ -1,8 +1,7 @@
 class_name RuneHud
 extends RefCounted
-## The abilities in the bar (user 26.12.2026, "Runen in den Zaubern"): four places for the active ones with the honeycomb
-## of their runes over them, a place she does not have yet says when it comes; the one that protects her large in the
-## round frame on the right, its runes as stones on the upper half of that frame. Hud hangs these parts in.
+## The abilities in the bar (user 26.12.2026, "Runen in den Zaubern"): three places for the active ones with the honeycomb
+## of their runes over them; the one that protects her large in the round frame on the right, its runes as stones on the upper half of that frame. Hud hangs these parts in.
 
 const STONE := 14.0
 const COMB_Y := 956.0             # the lower row of the stones
@@ -23,24 +22,16 @@ static func _form(h: Hud, k: int) -> Form:
 
 static func _slot_state(h: Hud, k: int) -> Array:
 	var f := _form(h, k)
-	return [-1 if f == null else f.id, h.sim.runes.waits(h.sim, k)]
+	return [-1 if f == null else f.id]
 
 static func _slot(ci: CanvasItem, h: Hud, k: int) -> void:
 	var r := Hud.place(0, k)
 	var f := _form(h, k)
-	var wait := h.sim.runes.waits(h.sim, k)
-	var closed := f == null and wait != ""
-	ci.draw_texture_rect(Ui.tex("slot"), r.grow(4.0), false, Color(0.55, 0.52, 0.55) if closed else Color.WHITE)
+	ci.draw_texture_rect(Ui.tex("slot"), r.grow(4.0), false, Color(0.55, 0.52, 0.55) if f == null else Color.WHITE)
 	if f != null:
 		var at := Hud._inner(r)
 		ci.draw_rect(at, Color("07060a"))
 		ci.draw_texture_rect(Ui.ability_icon(f.id), at, false)
-	elif closed:
-		var c := r.get_center()
-		var part := wait.split(" ")
-		if part.size() > 1:
-			Ui.text(ci, Ui.cond_b(), c.x, c.y - 11.0, part[0], 15, Ui.MUTED, 1, 0.8)
-		Ui.text(ci, Ui.cond_b(), c.x, c.y + (9.0 if part.size() > 1 else 0.0), part[part.size() - 1], 20, Ui.TEXT2, 1, 0.8)
 
 static func _clock_state(h: Hud, k: int) -> Array:
 	var f := _form(h, k)
@@ -90,8 +81,7 @@ static func _guard(ci: CanvasItem, h: Hud) -> void:
 	var P: Array = h.sim.abilities.passive
 	ci.draw_circle(c, Hud.GUARD_R + 4.0, Color("07060a"))
 	if P.is_empty():
-		Ui.text(ci, Ui.cond_b(), c.x, c.y - 9.0, "SCHUTZ", 19, Ui.MUTED, 1, 0.8)
-		Ui.text(ci, Ui.cond_b(), c.x, c.y + 12.0, "STUFE 3", 16, Ui.MUTED, 1, 0.8)
+		Ui.text(ci, Ui.cond_b(), c.x, c.y, "SCHUTZ", 19, Ui.MUTED, 1, 0.8)
 		Ui.piece(ci, "globe_1", Hud.EX - 130.0, Hud.EY - 130.0, true)
 		return
 	var f: Form = P[0]

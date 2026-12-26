@@ -86,17 +86,25 @@ func rank_of(id: int) -> int:
 	var f := find(id)
 	return 0 if f == null else f.rank
 
-## The neutral forms of the offer in the order of the catalog (spell_in_pool).
-static func pool() -> Array[int]:
-	var out: Array[int] = []
-	for k in AbilityData.data()["catalog"]:
-		if AbilityData.entry(int(k)).get("pool", false):
-			out.append(int(k))
-	out.sort()
-	return out
+## Everything a level-up can offer (user 25.12.2026: "alles im Pool"): each form without an element and in the Fassung of
+## each of the seven elements.
+static var _pool: Array[int] = []
 
-## The learned ability of a form ("geschoss", "schild", ...), null without one
-## (fm_entry_of_form).
+static func pool() -> Array[int]:
+	if _pool.is_empty():
+		for k in AbilityData.data()["catalog"]:
+			if AbilityData.entry(int(k)).get("pool", false):
+				_pool.append(int(k))
+		_pool.sort()
+		for form: int in _pool.duplicate():
+			for el in AbilityData.ELEMENTS:
+				var to := fassung(form, el)
+				if to > 0 and not _pool.has(to):
+					_pool.append(to)
+	return _pool
+
+## The first learned ability of a form ("geschoss", "schild", ...), null without one (fm_entry_of_form). Of the attacks
+## she can have two of one form in different elements.
 func of_form(key: String) -> Form:
 	for f in active:
 		if f.key == key:
@@ -114,6 +122,10 @@ static func fassung(id: int, el: int) -> int:
 		return -1
 	return int(list[el])
 
+## Is one of her three places for active abilities (the one for what protects her) free?
+func has_place(is_active: bool) -> bool:
+	return active.size() < Runes.SPELLS if is_active else passive.size() < Runes.GUARDS
+
 ## Learns an ability or raises it by one rank; false when it is at rank 9 or no place is free.
 func learn(sim, id: int) -> bool:
 	if not AbilityData.has(id):
@@ -128,7 +140,7 @@ func learn(sim, id: int) -> bool:
 	else:
 		var is_active := AbilityData.is_active(id)
 		var list := active if is_active else passive
-		if list.size() >= runes.places(sim, is_active):
+		if not has_place(is_active):
 			return false
 		f = make(id)
 		list.append(f)
@@ -138,12 +150,6 @@ func learn(sim, id: int) -> bool:
 
 ## Puts an ability on a rank at once (tests, recordings), on a free place even if she does not have it yet.
 func give(sim, id: int, to_rank: int = 1) -> Form:
-	if AbilityData.has(id) and find(id) == null:
-		var list := active if AbilityData.is_active(id) else passive
-		if list.size() < (Runes.SPELLS if list == active else Runes.GUARDS):
-			list.append(make(id))
-			list[-1].ranked(sim, 0)
-			sim.emit(list[-1].tag("ab_learn", {"title": list[-1].title(), "new": true}))
 	while rank_of(id) < clampi(to_rank, 1, AbilityData.MAX_RANK):
 		if not learn(sim, id):
 			break
@@ -176,18 +182,6 @@ func draw(pool: Array) -> Dictionary:
 	var o: Dictionary = pool[n]
 	pool.remove_at(n)
 	return o
-
-## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with one of the seven elements
-## or the neutral form, each alike and in every level (user 25.12.2026: everything in the pool).
-func dress(o: Dictionary) -> void:
-	if o.has("type") or int(o.get("level", 1)) != 0:
-		return
-	var n := random(AbilityData.ELEMENTS + 1)
-	if n >= AbilityData.ELEMENTS:
-		return
-	var to := fassung(int(o["id"]), n)
-	if to > 0:
-		o["id"] = to
 
 ## The abilities she holds whose element reacts with the one of f: [{with (title), name (of the reaction), el}], the
 ## active ones first. A new card names them, so an element can be chosen for what it sets off.

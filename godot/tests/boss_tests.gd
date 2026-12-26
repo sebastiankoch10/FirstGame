@@ -310,9 +310,9 @@ func test_bosstest() -> void:
 	var b: Dictionary = s.bosses.start_test(s, "dragon", 1)
 	s.bosses.test_equip(s)
 	var A := s.abilities
-	T.check("bosstest: the dragon of stage 1 is fought as in minute 10: level 17, two attacks and what protects her",
-		T.near(s.bosses.test_minute(), 10.0) and s.progress.level == 17 and A.active.map(func(f): return f.id) == [101, 103] and A.passive.size() == 1
-		and A.rank_of(101) + A.rank_of(103) + A.rank_of(302) == Runes.test_sums(10.0)["ranks"] and T.near(s.hero.hp, s.hero.max_hp),
+	T.check("bosstest: the dragon of stage 1 is fought as in minute 10: level 17, three attacks and what protects her",
+		T.near(s.bosses.test_minute(), 10.0) and s.progress.level == 17 and A.active.map(func(f): return f.id) == [101, 103, 118] and A.passive.size() == 1
+		and A.rank_of(101) + A.rank_of(103) + A.rank_of(118) + A.rank_of(302) == Runes.test_sums(10.0)["ranks"] and T.near(s.hero.hp, s.hero.max_hp),
 		"%d %d %d %d" % [s.progress.level, A.rank_of(101), A.rank_of(103), A.rank_of(302)])
 	var def: BossDef = b["def"]
 	var H := s.horde

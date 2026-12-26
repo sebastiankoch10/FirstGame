@@ -86,14 +86,14 @@ func test_parts() -> void:
 	T.check("hud: a third hit lets its point swell", h.charge_pop > 0.0)
 	h.free()
 
-## The bar (user 26.12.2026): four places for attacks in a row, the one that protects her in the round frame at the right.
+## The bar (user 26.12.2026): three places for attacks in a row, the one that protects her in the round frame at the right.
 func test_bar() -> void:
 	var R: Array = range(Runes.SPELLS).map(func(i): return Hud.place(0, i)) + [Hud.place(1, 0)]
 	var ok := R.all(func(r): return (r as Rect2).has_area())
 	for a in R.size():
 		for b in a:
 			ok = ok and not (R[a] as Rect2).intersects(R[b])
-	T.check("bar: five places, none over another, from left to right", ok and range(4).all(func(i): return (R[i] as Rect2).end.x < (R[i + 1] as Rect2).position.x), str(R))
+	T.check("bar: four places, none over another, from left to right", ok and range(Runes.SPELLS).all(func(i): return (R[i] as Rect2).end.x < (R[i + 1] as Rect2).position.x), str(R))
 
 func test_lines() -> void:
 	var off: Array = []

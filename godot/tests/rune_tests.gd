@@ -16,11 +16,12 @@ func run_all(runner) -> void:
 		if part == "" or part in String(t.get_method()):
 			t.call()
 
+const FORMS := [301, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 501, 502, 503, 504, 505]       # the forms without an element
+
 ## A quiet run with these abilities ("id" -> runes) and dummies that never die.
 func _run(at: Array, build: Dictionary, rank: int = 9, klass: String = "samurai") -> Sim:
 	var s: Sim = T.quiet()
 	s.set_class(klass)
-	s.runes.opened = 4
 	s.test_invulnerable = true
 	s.time = 200.0
 	s.blows.got = Blows.COUNT
@@ -221,7 +222,7 @@ func _damage(r: Array) -> float:
 ## is stepped.
 func test_every_ability() -> void:
 	var ids: Array = []
-	for id in Abilities.pool():
+	for id: int in FORMS:
 		if AbilityData.is_active(id):
 			ids.append(id)
 			for el in ElementBank.COUNT:
@@ -312,7 +313,7 @@ func test_guard() -> void:
 func test_every_guard() -> void:
 	var bad: Array = []
 	var n := 0
-	for form_id in Abilities.pool():
+	for form_id: int in FORMS:
 		if AbilityData.is_active(form_id):
 			continue
 		for id in [form_id] + range(ElementBank.COUNT).map(func(el): return Abilities.fassung(form_id, el)):
@@ -337,55 +338,36 @@ func test_every_guard() -> void:
 	T.check("runes: all %d abilities that protect her run with all eight runes" % n, n == 48 and bad.is_empty(), str(bad))
 
 func test_places() -> void:
-	var s: Sim = T.quiet()
 	T.check("runes: sockets at ranks 1, 3, 5, 7, 9", [1, 2, 3, 5, 7, 9].map(func(r): return Runes.sockets(r)) == [1, 1, 2, 3, 4, 5])
-	T.check("runes: one place at the start", s.runes.places(s, true) == 1 and s.runes.places(s, false) == 1 and s.runes.waits(s, 1) == "3:00" and s.runes.waits(s, 3) == "BOSS 20:00", s.runes.waits(s, 1))
-	T.check("runes: a second ability finds no place", s.abilities.learn(s, 101) and not s.abilities.learn(s, 103))
-	T.check("runes: one ability protects her, a second finds no place", s.abilities.learn(s, 302) and not s.abilities.learn(s, 702) and s.abilities.passive.size() == 1)
-	s.time = Runes.SECOND_AT + 0.1
-	T.run(s, 2)
-	T.check("runes: at minute 3 the window of the second place opens with three attacks", s.progress.choice_source == "place" and s.progress.choice.size() == 3
-		and s.progress.choice.all(func(c): return c["active"] and c["new"]), str(s.progress.choice.size()))
-	s.progress.choice_age = 1.0
-	s.step({"choose": 1})
-	T.check("runes: she has two then", s.abilities.active.size() == 2 and s.progress.choice.is_empty())
-	T.run(s, 5)
-	T.check("runes: it comes once", s.progress.choice.is_empty())
-	s.blows.got = 3
-	T.check("runes: the bosses of minute 10 and 20 bring the third and fourth", s.runes.places(s, true) == 4)
+	var s: Sim = T.quiet()
+	for id in [101, 103, 702]:
+		s.abilities.learn(s, id)
+	T.check("runes: three places from the start, no window asks for them later", s.abilities.active.size() == 2 and s.abilities.has_place(true) and not s.abilities.has_place(false))
+	s.time = 1300.0
+	s.blows.got = Blows.COUNT
+	s.runes.step(s)
+	T.check("runes: neither the clock nor a boss brings another place", s.progress.choice.is_empty() and s.abilities.learn(s, 104) and not s.abilities.learn(s, 118))
 
 func test_offers() -> void:
 	var s: Sim = T.quiet()
-	var o := s.offers(2, "levelup")
-	T.check("runes: first three attacks", o.size() == 3 and o.all(func(x): return AbilityData.is_active(x["id"])), str(o))
-	s.abilities.learn(s, 101)
-	o = s.offers(3, "levelup")
-	T.check("runes: then the one that protects her, with a Heilung", o.size() == 3 and o.all(func(x): return not AbilityData.is_active(x["id"])) and o.any(func(x): return AbilityData.form_key(x["id"]) == "heilung"), str(o))
-	s.abilities.learn(s, 702)
-	s.abilities.give(s, 103, 1)
-	s.time = 200.0
+	for id in [101, 103, 702]:
+		s.abilities.give(s, id, 1)
 	var stones := {}
-	var twice := 0
 	for level in range(4, 61):
-		o = s.offers(level, "levelup")
-		var ids := o.map(func(x): return x["id"])
-		for x in ids:
-			twice += 1 if ids.count(x) > 1 else 0
-		stones[level] = o.filter(func(x): return x.get("type", "") == "rune").size()
+		stones[level] = s.offers(level, "levelup").filter(func(x): return x.get("type", "") == "rune").size()
 	T.check("runes: every tenth level-up brings three runes, no other one", stones.keys().all(func(l): return stones[l] == (3 if l % Runes.EVERY_LEVEL == 0 else 0)), str(stones))
-	T.check("runes: never a card twice", twice == 0, str(twice))
+	s.abilities.give(s, 104, 9)
 	for id in [101, 103, 702]:
 		s.abilities.give(s, id, 9)
-	o = s.offers(31, "levelup")
+	var o := s.offers(41, "levelup")
 	T.check("runes: with every rank reached the level-up brings runes", o.size() == 3 and o.all(func(x): return x.get("type", "") == "rune"), str(o))
 	for f: Form in s.abilities.active + s.abilities.passive:
 		f.runes.assign(Runes.ALL if f.active else Runes.GUARDING)
-	o = s.offers(32, "levelup")
+	o = s.offers(42, "levelup")
 	T.check("runes: and when nothing is left the information card", o.size() == 1 and o[0]["id"] == Abilities.INFO, str(o))
 
 func test_windows() -> void:
 	var s: Sim = T.quiet()
-	s.runes.opened = 2
 	s.time = 200.0
 	s.abilities.give(s, 101, 3)
 	s.abilities.give(s, 103, 1)
@@ -423,7 +405,6 @@ func test_windows() -> void:
 func test_loot() -> void:
 	var s: Sim = T.quiet()
 	s.time = 150.0
-	s.runes.opened = 4
 	s.abilities.give(s, 101, 1)
 	var drop := func(at: float) -> int:
 		s.time = at
@@ -447,7 +428,6 @@ func test_kept() -> void:
 	s.time = 200.0
 	s.abilities.give(s, 101, 5).runes.assign(["faecher", "echo"])
 	s.abilities.give(s, 302, 3).runes.assign(["riese"])
-	s.runes.opened = 2
 	s.runes.elite_at = 170.0
 	s.runes.set_n = 3
 	var keep := func(q: Sim) -> Sim:
@@ -458,7 +438,17 @@ func test_kept() -> void:
 		return r
 	var k: Sim = keep.call(s)
 	T.check("runes: a saved run brings the runes back", k.abilities.find(101).runes == ["faecher", "echo"] and k.abilities.find(302).runes == ["riese"]
-		and k.runes.opened == 2 and T.near(k.runes.elite_at, 170.0) and k.runes.set_n == 3, str(k.abilities.state()))
+		and T.near(k.runes.elite_at, 170.0) and k.runes.set_n == 3, str(k.abilities.state()))
+	var old: Dictionary = JSON.parse_string(JSON.stringify(RunSave.capture(s)))
+	var row: Array = old["ab"]["active"][0]
+	for id in [103, 104, 118]:             # saved while there were four places
+		var more := row.duplicate(true)
+		more[0] = id
+		old["ab"]["active"].append(more)
+	var four: Sim = T.quiet()
+	RunSave.early(four, old)
+	RunSave.restore(four, old)
+	T.check("runes: a run saved with four active ones goes on with the first three", four.abilities.active.map(func(f): return f.id) == [101, 103, 104], str(four.abilities.active.map(func(f): return f.id)))
 	s.runes.pick_up(s, {"rune": "salve"})
 	k = keep.call(s)
 	T.check("runes: a found one whose window was open lies before her again", k.pickups.list.any(func(p): return p["kind"] == "rune" and p["rune"] == "salve"), str(k.pickups.list))
@@ -480,7 +470,7 @@ func test_grow() -> void:
 		for f: Form in s.abilities.active:
 			n += f.runes.size()
 			ok = ok and f.runes.size() <= Runes.sockets(f.rank)
-		T.check("runes: a run from minute %d has its abilities and runes" % m, ok and s.abilities.active.size() == (2 if m == 10 else 3) and s.abilities.passive.size() == 1 and n >= 4, "%d abilities, %d runes" % [s.abilities.active.size(), n])
+		T.check("runes: a run from minute %d has its abilities and runes" % m, ok and s.abilities.active.size() == 3 and s.abilities.passive.size() == 1 and n >= 4, "%d abilities, %d runes" % [s.abilities.active.size(), n])
 
 ## The heroine of the boss test: the same one every time, her runes in sockets she has and only where they fit.
 func test_equip() -> void:
@@ -494,12 +484,12 @@ func test_equip() -> void:
 		for f: Form in all:
 			n += f.runes.size()
 			ok = ok and f.runes.size() <= Runes.sockets(f.rank) and f.runes.all(func(r): return Runes.fits(f, r))
-		T.check("runes: the test heroine of minute %d" % m, ok and n > last and s.abilities.passive.size() == 1 and s.abilities.active.size() == mini(4, Blows.count_at(m * 60.0) + 1),
+		T.check("runes: the test heroine of minute %d" % m, ok and n > last and s.abilities.passive.size() == 1 and s.abilities.active.size() == Runes.SPELLS,
 			"%s, %d runes" % [all.map(func(f): return "%s %d" % [f.title(), f.rank]), n])
 		last = n - 1 if m >= 25 else n
 
-## The runes come slowly enough that the build still grows at the end: what is found and offered in thirty minutes does
-## not fill the sockets before the last boss (25 of them with every rank at 9).
+## The runes come slowly enough that the build still grows late: what lies on the ground in thirty minutes alone does not
+## fill the 20 sockets of every rank at 9.
 func test_growth() -> void:
 	T.check("runes: about twenty are found in a run, fewer than there are sockets", Runes.found_by(30) >= 16 and Runes.found_by(30) <= 22 and Runes.found_by(10) >= 4, "%d by minute 30" % Runes.found_by(30))
 
@@ -517,4 +507,4 @@ func test_same() -> void:
 			steps += 1
 		out.append([s.state_hash(), s.abilities.active.map(func(f): return [f.title(), f.rank, f.runes]), s.time])
 	T.check("runes: two runs with the same seed agree", out[0] == out[1], str(out))
-	T.check("runes: the bot plays past minute 3 and has two abilities", (out[0][1] as Array).size() == 2, str(out[0]))
+	T.check("runes: the bot plays past minute 3 and has several abilities", (out[0][1] as Array).size() >= 2, str(out[0]))

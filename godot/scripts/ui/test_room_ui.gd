@@ -310,7 +310,7 @@ func drop(p: Vector2) -> void:
 	var act := AbilityData.is_active(id)
 	if int(q["g"]) != (0 if act else 1):
 		audio.play("ui_back", 0.7)
-		room.say("Angreifende Zauber nur auf die vier Plaetze der Leiste" if act else "Schutzzauber nur in den runden Rahmen rechts")
+		room.say("Angreifende Zauber nur auf die drei Plaetze der Leiste" if act else "Schutzzauber nur in den runden Rahmen rechts")
 		return
 	room.put(sim, id, int(q["i"]))
 	audio.play("spell_select", 0.6)

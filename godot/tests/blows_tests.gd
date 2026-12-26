@@ -33,7 +33,6 @@ func _run(at: Array, ids: Array, rank: int = 1, klass: String = "samurai") -> Si
 		s.abilities.give(s, id, rank)
 	s.abilities.enabled = true
 	s.blows.got = Blows.COUNT
-	s.runes.opened = Runes.SPELLS      # no window of a new place in between
 	s.take_events()
 	return s
 
@@ -102,14 +101,14 @@ func _all(L: Array, what: Callable) -> bool:
 
 func test_order() -> void:
 	for klass in CLASSES:
-		var L := _log(_run([Vector2(60, 0)], [101, 610, 660, 103], 1, klass), 1500)
+		var L := _log(_run([Vector2(60, 0)], [101, 610, 103], 1, klass), 1500)
 		var seq := L.slice(0, 10).map(func(e): return [e["row"], e["hit"], e["k"]])
 		T.check("blows: %s: nine hits in three rows, then from the first again" % klass,
 			seq == [[0, 0, 1], [0, 1, 2], [0, 2, 3], [1, 0, 4], [1, 1, 5], [1, 2, 6], [2, 0, 7], [2, 1, 8], [2, 2, 9], [0, 0, 1]], str(seq))
 		T.check("blows: %s: every third hit is the strong one" % klass, L.slice(0, 9).map(func(e): return e["third"]) == [false, false, true, false, false, true, false, false, true])
 		var got := L.slice(0, 8).map(func(e): return e["casts"])
-		T.check("blows: %s: every hit throws exactly one of the four abilities, one after the other" % klass,
-			got == [{101: 1}, {610: 1}, {660: 1}, {103: 1}, {101: 1}, {610: 1}, {660: 1}, {103: 1}], str(got))
+		T.check("blows: %s: every hit throws exactly one of the three abilities, one after the other" % klass,
+			got == [{101: 1}, {610: 1}, {103: 1}, {101: 1}, {610: 1}, {103: 1}, {101: 1}, {610: 1}], str(got))
 	var one := _log(_run([Vector2(60, 0)], [101]), 260)
 	T.check("blows: with one ability every hit throws it", _all(one.slice(0, 3), func(e): return e["casts"] == {101: 1}), str(one))
 	var two := _log(_run([Vector2(60, 0)], [101, 610]), 260)

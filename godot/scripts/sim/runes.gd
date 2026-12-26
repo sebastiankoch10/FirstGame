@@ -1,10 +1,10 @@
 class_name Runes
 extends RefCounted
-## The runes in her abilities (user 26.12.2026, docs/Design/Progression & Builds.md "Runen in den Zaubern"): places,
-## sockets, what a level-up offers, the windows and where runes come from. What they do is RuneWork.
-## A run has one place for an active ability at its start, the second from minute 3, the third and fourth after the main
-## bosses of minute 10 and 20; one ability protects her (the Schutzplatz). An ability has a socket for a rune at ranks 1,
-## 3, 5, 7 and 9. A rune goes into any ability it fits, once each; it stays where it is and can only be written over.
+## The runes in her abilities (user 26.12.2026, docs/Design/Progression & Builds.md "Runen in den Zaubern"): sockets,
+## what a level-up offers, the windows and where runes come from. What they do is RuneWork.
+## She has three places for active abilities and one for what protects her, all open from the start. Every card of a
+## level-up is drawn from all 128 abilities, her own more often than a new one; with every place taken only her own ones
+## come (user 26.12.2026). An ability has a socket for a rune at ranks 1, 3, 5, 7 and 9. A rune goes into any ability it fits, once each; it stays where it is and can only be written over.
 ## Runes are found: every boss, every arena and every circle of waves leaves one of three to choose, an elite one that
 ## lies on the ground, at most every three minutes. A level-up brings abilities and ranks, every tenth one of three runes.
 
@@ -33,37 +33,20 @@ const GUARD_TEXT := {"echo": "Was der Schutzzauber tut, kommt halb so stark noch
 	"ausweichen": "Weichst du perfekt aus, wirkt der Schutzzauber sofort.", "vergeltung": "Wirst du getroffen, wirkt der Schutzzauber sofort.",
 	"blut": "Trifft oder schuetzt er, heilt er dich ein wenig.", "schutz": "Trifft, heilt oder schuetzt er, bekommst du kurz einen kleinen Schild."}
 const SOCKET_RANKS: Array[int] = [1, 3, 5, 7, 9]
-const SPELLS := 4                 # active abilities at the end of a run
+const SPELLS := 3                 # active abilities
 const GUARDS := 1                 # abilities that protect her
-const SECOND_AT := 180.0          # second of the run the second place opens
+const OWN := 60                   # so many of 100 cards raise an ability she has, the others bring a new one
 const ELITE_GAP := 180.0          # an elite leaves a rune at most this often (seconds; user 26.12.2026: runes rarer)
 const EVERY_LEVEL := 10           # every tenth level-up brings a rune
 const DROP_NEAR := 70.0           # the rune of a boss falls this far from her
 
 var work := RuneWork.new()        # what they do
-var opened := 1                   # so many places have shown their window
 var elite_at := -1000.0           # when an elite last left a rune
 var set_n := 0                    # runes set so far
 var found := ""                   # the rune from the ground whose window is open ("?" one of three): a saved run lays it down again
 var back_to: Array = []           # the cards the window of the sockets came from, empty for a rune found on the ground
 
-# ---------------------------------------------------------------- places and sockets
-
-## The second of the run; in the test room that of its minute.
-static func _now(sim) -> float:
-	return sim.room.minute * 60.0 if sim.room != null else sim.time
-
-## Places for active (passive) abilities now.
-func places(sim, active: bool) -> int:
-	if not active:
-		return GUARDS
-	return mini(SPELLS, sim.blows.got + (1 if _now(sim) >= SECOND_AT else 0))
-
-## What brings place k (0..3) of the active abilities, for the HUD: "" when it is hers.
-func waits(sim, k: int) -> String:
-	if k < places(sim, true):
-		return ""
-	return "3:00" if k == 1 and _now(sim) < SECOND_AT else "BOSS %d:00" % Blows.minute_of(clampi(k - 1, 1, 2))
+# ---------------------------------------------------------------- sockets
 
 static func sockets(rank: int) -> int:
 	return SOCKET_RANKS.filter(func(r): return rank >= r).size()
@@ -113,20 +96,9 @@ func put(sim, f: Form, r: String, out: String = "") -> bool:
 	return true
 
 func step(sim) -> void:
-	_place_window(sim)
 	work.step(sim)
 
 # ---------------------------------------------------------------- where runes and abilities come from
-
-## A new place opens its window by itself: three attacks to choose from. Not in the test room, where a list gives them.
-func _place_window(sim) -> void:
-	var n := places(sim, true)
-	opened = maxi(opened, sim.abilities.active.size())       # pictures and tests give her abilities at once
-	if n <= opened or sim.room != null or sim.paused() or sim.abilities.active.is_empty():
-		return
-	opened += 1
-	if sim.abilities.active.size() < opened:
-		sim.progress.open_choice(sim, "place")
 
 ## An elite falls: now and then a rune lies where it stood (Pickups.drop); true when it does.
 func elite(sim, x: float, y: float) -> bool:
@@ -168,35 +140,38 @@ func pick_up(sim, p: Dictionary) -> void:
 		sim.emit({"t": "choice_open", "source": "found"})
 
 ## The options of a window (Sim.offers): {id, level (the rank held, 0 for a new one), active}; a rune is {type "rune",
-## rune}. A level-up offers ranks of what she has and, while a place is empty, a new ability; every tenth three runes.
+## rune}. Three cards by chance, each one an ability she has (OWN) or, while a place is free, a new one from all the
+## others; every tenth level-up brings three runes, and so does every one that finds nothing else.
 func offers(sim, level: int, source: String) -> Array:
 	var A: Abilities = sim.abilities
 	var stones := offerable(sim)
-	if source == "place" or A.active.is_empty():
-		return _new(sim, true)
-	if A.passive.is_empty() and source != "rune":
-		return _new(sim, false)               # the second level-up: the one that protects her
 	var ups: Array = []
 	for f: Form in _all(sim):
 		if f.rank < AbilityData.MAX_RANK:
 			ups.append({"id": f.id, "level": f.rank, "active": f.active})
-	if not stones.is_empty() and (source == "rune" or ups.is_empty() or (source == "levelup" and level % EVERY_LEVEL == 0)):
+	var fresh := fresh_for(A)
+	if not stones.is_empty() and (source == "rune" or (ups.is_empty() and fresh.is_empty()) or (source == "levelup" and level % EVERY_LEVEL == 0)):
 		return _stones(sim, stones, 3)
 	var out: Array = []
-	if A.active.size() < places(sim, true):
-		out.append(_new(sim, true)[0])
-	while out.size() < 3 and not ups.is_empty():
-		out.append(A.draw(ups))
+	while out.size() < 3 and not (ups.is_empty() and fresh.is_empty()):
+		var own := not ups.is_empty() and (fresh.is_empty() or A.random(100) < OWN)
+		out.append(A.draw(ups if own else fresh))
+	if A.active.is_empty() and not out.any(func(o): return o["active"]):      # the first one: something her hits can throw
+		out[A.random(out.size())] = A.draw(fresh.filter(func(o): return o["active"]))
 	var gifts: Array = [] if A.rx == null or level < 5 else A.rx.offers(A)
 	if not gifts.is_empty() and not out.is_empty() and A.random(8) == 0:       # a gift ("Gabe") is rare
-		out[out.size() - 1] = gifts[A.random(gifts.size())]
+		out[A.random(out.size())] = gifts[A.random(gifts.size())]
 	if out.is_empty():
 		return [{"id": Abilities.INFO, "level": AbilityData.MAX_RANK, "active": false}]
-	for i in range(out.size() - 1, 0, -1):
-		var j := A.random(i + 1)
-		var o = out[i]
-		out[i] = out[j]
-		out[j] = o
+	return out
+
+## All new abilities she has a free place for.
+static func fresh_for(A: Abilities) -> Array:
+	var out: Array = []
+	for id in Abilities.pool():
+		var active := AbilityData.is_active(id)
+		if A.has_place(active) and A.find(id) == null:
+			out.append({"id": id, "level": 0, "active": active})
 	return out
 
 ## n runes of the list, which loses them.
@@ -206,26 +181,6 @@ func _stones(sim, stones: Array, n: int) -> Array:
 		var k: int = sim.abilities.random(stones.size())
 		out.append({"type": "rune", "rune": stones[k], "id": -100 - ALL.find(stones[k]), "level": 0, "active": true})
 		stones.remove_at(k)
-	return out
-
-## Three new abilities of one kind in any element; among those that protect the Heilung always.
-func _new(sim, active: bool) -> Array:
-	var A: Abilities = sim.abilities
-	var pool: Array = []
-	for id in Abilities.pool():
-		if AbilityData.is_active(id) == active and A.of_form(AbilityData.form_key(id)) == null:
-			pool.append({"id": id, "level": 0, "active": active})
-	var out: Array = []
-	if not active:
-		for o in pool:
-			if AbilityData.form_key(int(o["id"])) == "heilung":
-				out.append(o)
-				pool.erase(o)
-				break
-	while out.size() < 3 and not pool.is_empty():
-		out.append(A.draw(pool))
-	for o in out:
-		A.dress(o)
 	return out
 
 # ---------------------------------------------------------------- the windows
@@ -325,23 +280,19 @@ func _done(sim) -> void:
 
 # ---------------------------------------------------------------- a run that starts later, pictures
 
-## The heroine of minute m as a run might have made her (the test mode): the level of that minute, its places filled, its
-## level-ups and runes taken at random.
+## The heroine of minute m as a run might have made her (the test mode): the level of that minute, its level-ups and
+## runes taken at random.
 func grow(sim, m: int) -> void:
 	var P: Progress = sim.progress
 	var A: Abilities = sim.abilities
 	var clock: float = sim.time
-	sim.time = maxf(clock, m * 60.0)       # the places of that minute, also when the clock is not there yet
+	sim.time = maxf(clock, m * 60.0)       # the clock of that minute, also when it is not there yet
 	P.level = maxi(1, int(Bosses.test_preset(m)["level"]))
 	P.xp = 0.0
 	P.xp_needed = float(Progress.cost(P.level))
 	sim.hero.apply_level(P.level)
 	sim.blows._have(Blows.count_at(m * 60.0))
-	opened = places(sim, true)
-	for k in opened - A.active.size():
-		A.learn(sim, int(_new(sim, true)[0]["id"]))
-	A.learn(sim, int(_new(sim, false)[0]["id"]))
-	for k in range(3, P.level + 1):
+	for k in range(2, P.level + 1):
 		var L := offers(sim, k, "levelup").filter(func(o): return o.get("type", "") != "duo")
 		if L.is_empty():
 			break
@@ -359,19 +310,19 @@ func grow(sim, m: int) -> void:
 	sim.hero.hp = sim.hero.max_hp
 
 ## The balanced heroine of minute m (the boss test): always the same abilities, their ranks alike, the runes in turn.
-const TEST_BUILD: Array[int] = [101, 103, 118, 104]     # Feuerball, Kettenblitz, Sonnenurteil, Frostnova
+const TEST_BUILD: Array[int] = [101, 103, 118]          # Feuerball, Kettenblitz, Sonnenurteil
 const TEST_GUARD := 302                                  # Splitterschild
 const TEST_RUNES := [["faecher", "echo", "splitter", "salve", "spur"], ["sprung", "salve", "riese", "echo", "zuender"], ["echo", "riese", "sog", "rundum", "blut"],
-	["riese", "echo", "zuender", "spur", "salve"], ["schutz", "blut", "echo", "ausweichen", "vergeltung"]]
+	["schutz", "blut", "echo", "ausweichen", "vergeltung"]]
 
 ## What the balanced heroine of minute m has: her level, attacks, ranks and runes.
 static func test_sums(m: float) -> Dictionary:
 	var level: int = Bosses.test_preset(m)["level"]
-	var n := mini(SPELLS, Blows.count_at(m * 60.0) + (1 if m * 60.0 >= SECOND_AT else 0))
+	var n := TEST_BUILD.size()
 	@warning_ignore("integer_division")
 	var gifts := level / EVERY_LEVEL
-	var ranks := mini(level - gifts, (n + GUARDS) * AbilityData.MAX_RANK)
-	return {"level": level, "spells": n, "ranks": ranks, "runes": mini(gifts + found_by(int(m)), (n + GUARDS) * sockets(int(ceilf(float(ranks) / (n + GUARDS)))))}
+	var ranks := mini(level - gifts, (n + 1) * AbilityData.MAX_RANK)
+	return {"level": level, "spells": n, "ranks": ranks, "runes": mini(gifts + found_by(int(m)), (n + 1) * sockets(int(ceilf(float(ranks) / (n + 1)))))}
 
 func equip(sim, m: int) -> void:
 	var A: Abilities = sim.abilities
@@ -414,12 +365,9 @@ func set_text(sim, text: String) -> void:
 
 func snapshot(sim) -> Dictionary:
 	var P: Progress = sim.progress
-	var open: bool = not P.choice.is_empty()
-	return {"opened": opened - (1 if open and P.choice_source == "place" else 0), "elite_at": elite_at, "set_n": set_n,
-		"found": found if open and P.choice_source in ["rune", "found"] else ""}
+	return {"elite_at": elite_at, "set_n": set_n, "found": found if not P.choice.is_empty() and P.choice_source in ["rune", "found"] else ""}
 
 func load_from(sim, S: Dictionary) -> void:
-	opened = clampi(int(S.get("opened", 1)), 1, SPELLS)
 	elite_at = float(S.get("elite_at", -1000.0))
 	set_n = int(S.get("set_n", 0))
 	var r := String(S.get("found", ""))
@@ -428,9 +376,10 @@ func load_from(sim, S: Dictionary) -> void:
 
 ## Numbers that change with every difference (two runs with the same seed must agree).
 func state() -> Array:
-	return [opened, set_n, work.state()]
+	return [set_n, work.state()]
 
-## The card the bot takes from the open window: a rune only where a socket is free for it.
+## The card the bot takes from the open window: a rune only where a socket is free for it; new abilities
+## until every place is taken, then the highest rank it can raise.
 func bot_card(sim) -> int:
 	var C: Array = sim.progress.choice
 	if C.is_empty():
@@ -446,4 +395,19 @@ func bot_card(sim) -> int:
 				if not C[k]["has"] and int(C[k]["free"]) > 0:
 					return k
 			return C.size()
-	return 0
+	var A: Abilities = sim.abilities
+	var best := 0
+	var most := -1.0
+	for k in C.size():
+		var c: Dictionary = C[k]
+		var worth := 0.5
+		if c.has("type"):
+			worth = 0.0
+		elif c.get("new", false):
+			worth = 20.0 if A.active.is_empty() and c["active"] else 10.0
+		else:
+			worth = float(c.get("rank", 0))
+		if worth > most:
+			most = worth
+			best = k
+	return best

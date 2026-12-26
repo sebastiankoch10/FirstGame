@@ -131,10 +131,12 @@ static func comb(c: Vector2, i: int, r: float) -> Vector2:
 	var step := r * 1.82
 	return c + (Vector2((i - 1) * step, 0) if i < 3 else Vector2((i - 3.5) * step, -r * 1.58))
 
-## The honeycomb of an ability: its runes, its empty sockets; blink (0..1): the light of the first empty one.
+## The honeycomb of an ability, its lower row in the middle of c however many there are: its runes, its empty sockets; blink (0..1): the light of the first empty one.
 static func honeycomb(ci: CanvasItem, c: Vector2, r: float, runes: Array, sockets: int, next: String = "", blink: float = 0.0) -> void:
-	for i in maxi(sockets, runes.size()):
-		var p := comb(c, i, r)
+	var n := maxi(sockets, runes.size())
+	var mid := c + Vector2(maxi(0, 3 - n) * r * 0.91, 0.0)
+	for i in n:
+		var p := comb(mid, i, r)
 		if i < runes.size():
 			stone(ci, p, r, runes[i])
 		elif i == runes.size() and next != "":

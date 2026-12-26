@@ -34,7 +34,7 @@ Dieses Dokument ist die oberste verbindliche Designquelle für FirstGame. Es gil
 FirstGame ist ein eigenständiges **Action-RPG im Run-Format** (bis 24.12.2026 „Pixel-Art-Action-RPG“; seit der Godot-Fassung gemalte 2D-Figuren in 3D-Welten, Nutzer 24.12.2026):
 - Top-down, Runs von 30 Minuten.
 - Wachsende Gegnerhorden bilden die Survivors-Schicht, die Klassenwaffen greifen automatisch an.
-- Bauen eines Builds aus drei aktiven Fähigkeiten (lösen automatisch aus) und drei Passiva (seit 04.12. abends, Nutzer: „nur 3 Zauber und 3 Passive“; 02.–04.12. je vier, davor je drei), Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
+- Bauen eines Builds aus drei aktiven Fähigkeiten (lösen automatisch aus) und einem Schutzzauber (seit 26.12., Nutzer; davor drei Passiva), alle mit Runen, Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
 - Als Höhepunkt jeder Runde: anspruchsvolle, lernbare Bosskämpfe.
 - **Sauberes Spielen wird belohnt (Nutzer 02.12.2026):** Die Auto-Hits sind das Können des Spielers. Makellose Ladungen wachsen, solange man nicht getroffen wird, und perfektes Ausweichen löst Zauber mit der Rune Ausweichen aus (seit 26.12.2026, [[Progression & Builds]] „Runen in den Zaubern“). Auch wenn ein Lauf leicht ist, spielt man vorsichtig, und es baut sich Spannung auf. Die Zauber sind der Build ([[Progression & Builds]], „Fähigkeiten, Wahlränge und Kombo-Ladungen“).
 
@@ -67,7 +67,7 @@ Das langfristige Ziel (Auftrag 25.11.):
   - **Spielstart:** Beim Start zeigt ein kurzer Vorspann bzw. Ladebildschirm („FirstGame“), während das Spiel lädt; so wirkt der Start nicht langsam und der erste Lauf ruckelt nicht (Nutzer 30.11.).
   - **Klassen:** Alle Klassen kommen etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen.
   - Maßstab ist das Spielgefühl des Walds vom 30.11. (Nutzer: „fühlt sich gut an“). Es wird auf die übrigen Level übertragen; die Zahlen dafür entstehen aus Simulationen ganzer Spielstände, nicht aus Schätzungen ([[Tests & QA]]).
-- **Vier aktive Zauberplätze (seit 02.12.; vorher drei):** Jeder aktive Zauber ist auf hohen Stufen mächtig. Der Schwerpunkt der höchsten Stufen ist Flächenabdeckung gegen viele schwache Gegner, nicht Bossschaden ([[Progression & Builds]]).
+- **Drei aktive Zauberplätze (Nutzer 04.12., am 26.12. bekräftigt: „3 aktive Zauber“):** Jeder aktive Zauber ist auf hohen Stufen mächtig. Der Schwerpunkt der höchsten Stufen ist Flächenabdeckung gegen viele schwache Gegner, nicht Bossschaden ([[Progression & Builds]]).
 
 ## 3. Die drei Inspirationsquellen und wie sie zusammenwirken
 

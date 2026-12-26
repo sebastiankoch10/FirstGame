@@ -20,8 +20,6 @@ static func head(sim: Sim) -> Array:
 		"swap":
 			return ["RUNE ERSETZEN", "%s: Welche Rune weicht der %s?" % [sim.abilities.find(c["id"]).title(), Runes.stone(c["rune"])]]
 	match P.choice_source:
-		"place":
-			return ["NEUER ZAUBERPLATZ", "Welcher Zauber kommt dazu? Jeder Hieb wirft den naechsten Zauber."]
 		"rune":
 			return ["RUNE", "Waehle eine Rune. Danach entscheidest du, in welchen Zauber sie kommt."]
 	return []

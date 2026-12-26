@@ -111,7 +111,7 @@ func action_rect(i: int) -> Rect2:
 	var n := actions().size()
 	return Rect2(W - 30.0 - n * ACT_W - (n - 1) * 8.0 + i * (ACT_W + 8.0), TAB_Y, ACT_W, TAB_H)
 
-## The spells tab (mv3_spell_geometry): her card, the list of the six places, the detail and the element window.
+## The spells tab (mv3_spell_geometry): her card, the list of the four places, the detail and the element window.
 func spell_geo() -> Dictionary:
 	var hw := 300.0
 	var lw := 340.0
@@ -497,7 +497,7 @@ func _buffs() -> void:
 
 # ---------------------------------------------------------------- Zauber
 
-## Zauber (mv3_spells_draw): the four active places and the one that protects her, the detail of the chosen one and the window of
+## Zauber (mv3_spells_draw): the three active places and the one that protects her, the detail of the chosen one and the window of
 ## the elements and reactions.
 func _spells() -> void:
 	var G := spell_geo()
@@ -520,9 +520,7 @@ func _spells() -> void:
 		elif r.has_point(mouse):
 			draw_rect(r, CARD_HI)
 		if f == null:
-			var wait := sim.runes.waits(sim, k) if k < na else ""
-			var free := "- frei -" if wait == "" else ("nach dem Boss von " + wait.trim_prefix("BOSS ") if wait.begins_with("BOSS") else "ab " + wait)
-			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, free, 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
+			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
 			continue
 		_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
 		var nm := f.title()
@@ -548,7 +546,7 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	var x := D.position.x + 28.0
 	var tw := D.size.x - 56.0
 	if f == null:
-		draw_multiline_string(Ui.sans(), Vector2(x, D.position.y + 52), "Dieser Platz ist noch frei. Neue Zauber kommen mit Minute 3 und nach den Bossen von Minute 10 und 20.", HORIZONTAL_ALIGNMENT_LEFT, tw, 20, -1, Ui.MUTED)
+		draw_multiline_string(Ui.sans(), Vector2(x, D.position.y + 52), "Dieser Platz ist noch frei. Neue Zauber kommen beim Stufenaufstieg.", HORIZONTAL_ALIGNMENT_LEFT, tw, 20, -1, Ui.MUTED)
 		return
 	var frame := Rect2(x, D.position.y + 24, 76, 76)
 	draw_rect(frame, CARD_LO)

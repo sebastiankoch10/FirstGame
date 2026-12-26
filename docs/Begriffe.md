@@ -69,7 +69,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Effekte]]
 
 ## Fähigkeiten und Elemente
-- **Fähigkeit** (der Nutzer sagt auch **Zauber**): was man im Lauf wählt und verbessert. Bis zu vier **angreifende Zauber** (jeder Auto-Hit wirft den nächsten) und ein **Schutzzauber** (wirkt von selbst; früher „Passive“).
+- **Fähigkeit** (der Nutzer sagt auch **Zauber**): was man im Lauf wählt und verbessert. Drei **aktive** (angreifende) **Zauber** (jeder Auto-Hit wirft den nächsten) und ein **Schutzzauber** (wirkt von selbst; früher „Passive“).
 - **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung; jeder zehnte bringt eine Rune aus dreien. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem der sieben Elemente oder ohne Element (Stahl); in jedem Level sind alle 128 möglich. **Neu würfeln** zieht drei andere Karten.
 - **Rang:** die Stufe einer Fähigkeit, 1 bis 9. Mit Rang 1, 3, 5, 7 und 9 öffnet sich je ein Runenplatz; Rang 6 ist der **große Sprung**.
 - **Form:** die Idee einer Fähigkeit. Es gibt zehn aktive (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). → [[Formen & Elemente]]

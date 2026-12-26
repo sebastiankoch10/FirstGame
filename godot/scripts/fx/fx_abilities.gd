@@ -1826,16 +1826,15 @@ func _frozen() -> void:
 	var mm := crystals.multimesh
 	var walls: Array = []
 	var rings: Array = []
-	var winter = sim.abilities.of_form("flaeche")
-	if winter != null and winter.el == 1:
-		for t in winter.things:
-			if t.has("front") and not t["done"]:
-				rings.append(t)
-	var bridge = sim.abilities.of_form("kette")
-	if bridge != null and bridge.el == 1:
-		for t in bridge.things:
-			if t.has("walls"):
-				walls.append(t)
+	for f: Form in sim.abilities.active:
+		if f.el == 1 and f.key == "flaeche":
+			for t in f.things:
+				if t.has("front") and not t["done"]:
+					rings.append(t)
+		elif f.el == 1 and f.key == "kette":
+			for t in f.things:
+				if t.has("walls"):
+					walls.append(t)
 	if not fx.mine():
 		mm.visible_instance_count = 0
 		return

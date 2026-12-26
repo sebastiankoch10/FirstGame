@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests of the test room (K81 package 6, Teil 5b; test_room.gml): the book of all 120 abilities, the room itself (no
 ## bosses, places, horde; the strength of one minute while the clock goes on; no end at 30:00), the training dummy
-## (pinned, never dying, refilled below half, its meter), the places of the bar (put, one Fassung per form, no gaps,
+## (pinned, never dying, refilled below half, its meter), the places of the bar (put, no ability twice, no gaps,
 ## rank, A/B, empty), the menu (count, enemies of a kind, an elite of the minute, bosses with all nine abilities
 ## and the strength of the minute, the hydra only in its temple, bosses and enemies removed, level, points, equipment)
 ## and its mode in the test menu of the title.
@@ -115,8 +115,8 @@ func test_places() -> void:
 	if other == 101 or other <= 0:
 		other = Abilities.fassung(101, 1)
 	var p1 := R.put(s, other, 1)
-	T.check("room: one Fassung per form: another of the form of place 1 goes, and so does the ability on the place it is put on (troom_list_put)",
-		A.active.size() == 1 and A.find(101) == null and A.find(103) == null and A.find(other) != null and R.note.ends_with("(je Form nur eine Fassung)") and p1 == 0,
+	T.check("room: the ability on the place it is put on goes, another of the same form stays (user 26.12.2026: everything in the pool)",
+		A.active.size() == 2 and A.find(101) != null and A.find(103) == null and A.find(other) != null and p1 == 1,
 		"%d %s %d" % [p1, R.note, A.active.size()])
 	R.put(s, 301, 0)
 	R.set_rank(s, 9)
@@ -138,18 +138,13 @@ func test_places() -> void:
 	R.rune(s, "riese")
 	T.check("room: the one that protects her takes only the eight that fit", no and A.find(302).runes == ["riese"], str(A.find(302).runes))
 	R.clear_places(s)
-	T.check("room: Plaetze leeren empties all five places", A.active.is_empty() and A.passive.is_empty() and R.sel == Vector2i.ZERO and R.note == "Alle Plaetze leer", R.note)
+	T.check("room: Plaetze leeren empties all four places", A.active.is_empty() and A.passive.is_empty() and R.sel == Vector2i.ZERO and R.note == "Alle Plaetze leer", R.note)
 	s.abilities.enabled = true
 	R.rank = 9
 	R.put(s, 101, 0)
 	R.put(s, 103, 1)
 	T.run(s, 240)
 	T.check("room: the abilities on the places cast at the dummy and it counts", R.total > 0.0 and R.dummy_index(s) >= 0, str(R.total))
-	# all four places are open there at once, and no window asks for them
-	var r := _room(21)
-	r.abilities.give(r, 101, 1)
-	T.run(r, 30)
-	T.check("room: a new place opens no window there", r.runes.places(r, true) == 4 and r.progress.choice.is_empty())
 
 func test_menu() -> void:
 	T.check("room: the count in steps of ten (troom_count_step)",
