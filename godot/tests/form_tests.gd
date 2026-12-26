@@ -318,16 +318,14 @@ func test_strahl_own() -> void:
 	v = AbilityData.values(123, 1, s.hero.power)
 	T.check("Frostlanze: flies at the strongest and leaves the small one beside", _hp(s, big) < 50000.0 and T.near(_hp(s, small), 1000.0))
 	T.check("Frostlanze: a slowed enemy takes twice", T.near(50000.0 - _hp(s, big), 2.0 * v["damage"], 1.0))
-	# Blitzschneise: first only the line, a second later the strike, the struck one is stunned
+	# Blitzschneise: strikes at once, without a warning line; the struck one is stunned
 	s = _with(622)
 	H = s.horde
 	foe = _at(s, 150.0, 0.0, 50000.0)
-	_run(s, 30)
-	var before := _hp(s, foe)
-	evs = _run(s, 40)
+	evs = _run(s, 12)
 	v = AbilityData.values(622, 1, s.hero.power)
-	T.check("Blitzschneise: first only the thin line", T.near(before, 50000.0))
-	T.check("Blitzschneise: a second later the strike, it stuns", T.near(50000.0 - _hp(s, foe), v["damage"] * C["gash_part"], 1.0) and H.hit_stun[H.index_of(foe)] > 0.0)
+	T.check("Blitzschneise: no warning line, only the strike", evs.filter(func(e): return e["t"] == "ab_line").all(func(e): return e["style"] == "gash") and _count(evs, "ab_line") == 1, str(_count(evs, "ab_line")))
+	T.check("Blitzschneise: it strikes at once and stuns", T.near(50000.0 - _hp(s, foe), v["damage"] * C["gash_part"], 1.0) and H.hit_stun[H.index_of(foe)] > 0.0)
 	# Schnittwind: ten cuts, each strikes once and pushes along
 	s = _with(623)
 	H = s.horde

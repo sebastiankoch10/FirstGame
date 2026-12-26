@@ -85,6 +85,9 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
 - **Reaktion:** was geschieht, wenn auf einem Gegner zwei verschiedene Elemente zusammenkommen, etwa Dampf aus Feuer und Eis, von zwei Zaubern. Die Waffe löst keine aus. → [[Formen & Elemente]] 5
 - **Fusion:** gibt es seit 25.12.2026 nicht mehr. Früher verschmolzen zwei aktive Fähigkeiten auf Rang 9 zu einer neuen.
+- **Reiter Held:** die Seite der Pause mit Werten, Ausrüstung und Rucksack (früher „Status“ und „Ausrüstung“). → [[Oberfläche]]
+- **Zauberbild:** das gemalte Bild eines Zaubers auf der Karte und in der Pause. Im Kampf steht dafür das kleine Leuchtlinien-Symbol. → [[Visuelles Leitbild & Animation]] 2
+- **Schlüsselwort:** ein unterstrichenes Wort in einem Satz; liegt der Zeiger darauf, erklärt ein kleines Fenster die Regel.
 - **Elementkreis:** die sieben Elemente im Kreis, mit Linien zwischen denen, die deine Zauber haben. Er steht im Reiter „Zauber“ der Pause und neben den Karten des Stufenaufstiegs. Im Code heißt er `ElementCircle`.
 - **Gabe:** gibt es seit 26.12.2026 nicht mehr. Früher eine seltene Karte, die eine Reaktion verstärkte.
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.

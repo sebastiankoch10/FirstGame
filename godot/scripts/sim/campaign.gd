@@ -31,17 +31,21 @@ const INTERS := {
 		"attacks": ["star", "beat", "wheel"], "waits": "Er schlaeft. Schlag zu, wenn du bereit bist.",
 		"done": "Er geht. Ihr seht euch wieder.", "title": "LICHTUNG BEZWUNGEN"},
 }
+## What the last three levels are called on the map until they have worlds of their own (user 26.12.2026: a level is called
+## by its place, nowhere by act and number).
+const PLACES := {6: "Der schwarze Forst", 7: "Der Steinkreis", 8: "Das letzte Tor"}
+const PLACE_DESC := "Spielt noch im Verzauberten Wald, mit staerkeren Gegnern."
 ## Worlds that are being built and belong to no level yet: the start option world=<key> plays this level (index) in that
 ## world, with the numbers of the level unchanged.
 const TRY_WORLDS := {}
 static var try_world := ""
-## The line of a world in the level choice (desc of level_definitions, unchanged).
-const WORLD_DESCS := {"wald": "Daemmriger Waldruinen-Grund mit Feuerschalen, Moos und alten Mauern. Skelettkrieger, -spaeher und -wachen.",
-	"tempel": "Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Die Horde sind Laubpaviane.",
-	"schrein": "Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.",
-	"nebelgrat": "Schieferburg auf dem Bergruecken: Hoefe, Wachstube, Schlafsaal und Lager, Wehrgang ueber dem Nebeltal. Gegner des Waldes.",
-	"glaswueste": "Eine Wueste, von Blitzen zu schwarzem Glas gebrannt: erstarrte Wellen, Glasbaeume, dunkle Ruinen, unter dem Boden gluehendes Glas. Gegner des Waldes.",
-	"goldstadt": "Die goldene Stadt im Riss der Wueste: Plaetze ueber der Tiefe, Bruecken, darueber die umgedrehte Pyramide. Gegner des Waldes."}
+## The line of a world beside the world map (user 26.12.2026: short).
+const WORLD_DESCS := {"wald": "Alte Ruinen, Feuerschalen, Skelette zwischen den Baeumen.",
+	"tempel": "Hoefe und Saeulengaenge im Wald. Laubpaviane hausen hier.",
+	"schrein": "Knoecheltiefes Wasser, darunter die versunkene Stadt.",
+	"nebelgrat": "Eine Schieferburg ueber dem Nebeltal.",
+	"glaswueste": "Blitze haben den Sand zu schwarzem Glas gebrannt.",
+	"goldstadt": "Im Riss der Wueste, unter der umgedrehten Pyramide."}
 
 static func count() -> int:
 	return LEVELS.size()
@@ -49,8 +53,7 @@ static func count() -> int:
 static func clamp_index(i: int) -> int:
 	return clampi(i, 0, LEVELS.size() - 1)
 
-## A level with what follows from its place: act, stage, label ("Akt 1 - Level 3"), the name of its world, its
-## name in the level choice, the file of its world, its line and picture in the level choice (a picture of the world from
+## A level with what follows from its place: act, stage, its name (label and name: its place), the name of its world, the file of its world, its line and picture in the level choice (a picture of the world from
 ## the Godot version: run.py previews).
 static func level(i: int) -> Dictionary:
 	i = clamp_index(i)
@@ -60,11 +63,11 @@ static func level(i: int) -> Dictionary:
 	d["index"] = i
 	d["act"] = i / 3 + 1
 	d["stage"] = i % 3 + 1
-	d["label"] = "Akt %d - Level %d" % [d["act"], d["stage"]]
 	d["world_name"] = WORLD_NAMES[d["world"]]
-	d["name"] = "%s: %s" % [d["label"], d["world_name"]]
+	d["name"] = PLACES.get(i, d["world_name"])
+	d["label"] = d["name"]
 	d["stage_path"] = stage_path(d["world"])
-	d["desc"] = WORLD_DESCS[d["world"]]
+	d["desc"] = PLACE_DESC if PLACES.has(i) else WORLD_DESCS[d["world"]]
 	d["preview"] = "lv_%s" % d["world"]
 	return d
 

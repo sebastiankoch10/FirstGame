@@ -140,14 +140,15 @@ func test_level_choice() -> void:
 	T.check("title: every level has its line and a picture of its world in the level choice (run.py previews)", ok, why)
 	var m := TitleMenu.new()
 	var inside := true
-	for i in Campaign.count():
-		var r: Rect2 = m._level_rect(i)
-		inside = inside and Rect2(0, 0, 1920, 1080).encloses(r)
-		for j in range(i + 1, Campaign.count()):
-			inside = inside and not r.intersects(m._level_rect(j))
+	var win := Rect2(TitleMenu.MAP_W, 0, 1920 - TitleMenu.MAP_W, 1080)
+	var R: Array = [m._class_rect(0), m._class_rect(1), m._enter_rect()]
+	for i in R.size():
+		inside = inside and win.encloses(R[i])
+		for j in range(i + 1, R.size()):
+			inside = inside and not (R[i] as Rect2).intersects(R[j])
 	for i in Saves.SLOTS:
 		inside = inside and m._slot_rect(i).encloses(m._delete_rect(i)) and not m._load_rect(i, true).intersects(m._delete_rect(i))
-	T.check("title: the cards of the levels and the slots lie in the picture without overlapping, the buttons inside their card", inside)
+	T.check("title: classes and the way in lie beside the map without overlapping, the buttons of a slot inside its card", inside)
 	# every level can be entered from the level choice, a locked one too (user 24.12.2026); its mark stays
 	Saves.select(3)
 	m.audio = Sfx.new()
@@ -157,7 +158,7 @@ func test_level_choice() -> void:
 	m.start_run.connect(func(_k, i): got.append(i))
 	var last := Campaign.count() - 1
 	var locked: bool = not m.account.unlocked(last)
-	m._activate(last)
+	m._activate(TitleMenu._node(last))
 	T.check("title: the level choice starts a locked level too, and it stays marked as locked", locked and got == [last] and not m.account.unlocked(last), "%s %s" % [locked, got])
 	m.tabs.free()
 	m.free()

@@ -7,7 +7,7 @@ extends Node3D
 ## Options after "--": none for the game. Any option of the game (campaign=, class=, demo, shot= of a picture of the
 ## game ...) starts the game straight away, as before the title. With "title" the title stays, for its pictures:
 ## title_mode=splash|slots|main|class|levels|talents|new_confirm|test|credits|chronicle, title_sel=N (the marked entry), title_class=1 (the
-## Arkanistin), title_confirm (the marked slot asks "WIRKLICH?"), title_fill (three save games for pictures in a folder
+## Arkanistin), title_walk=<step>:<place>,<step>:q (films of the world map: she sets out, "q" takes the other heroine), title_confirm (the marked slot asks "WIRKLICH?"), title_fill (three save games for pictures in a folder
 ## of their own, never the real ones; slot 1 keeps a run, so the main list begins with Spiel fortsetzen), title_go=<step> (the marked entry is pressed: title_mode=levels title_go=30 starts that
 ## level, and shot= then pictures the game), test_set=mode:run,run_minute:12 (values of the test mode, TestMenu.cfg),
 ## shot=<png> shot_at=<step>, quit_at=<step>, mute, background.
@@ -34,6 +34,7 @@ func _ready() -> void:
 		Saves.from_title = false
 		get_tree().change_scene_to_file.call_deferred("res://scenes/main.tscn")
 		return
+	menu.klass = maxi(0, menu.CLASSES.find(String(Saves.launch.get("class", ""))))   # the heroine she played last
 	Saves.launch = {}
 	if opt.has("title"):
 		# pictures of the title never touch the real save games
@@ -90,6 +91,7 @@ func _process(dt: float) -> void:
 		if steps >= 2:
 			_build()
 	else:
+		world.visible = menu.mode != "levels"      # the round world of the map covers it
 		world.update(dt)
 		rig.follow(_focus(), dt)
 		world.clear_round_hero(rig.cam)
@@ -100,6 +102,9 @@ func _process(dt: float) -> void:
 		m.want("menu", "title")
 		m.paused = false
 		m.warn = false
+	for w: String in String(opt.get("title_walk", "")).split(",", false):
+		if steps == int(w.get_slice(":", 0)):
+			menu.film_step(w.get_slice(":", 1))
 	if opt.has("title_go") and steps == int(opt["title_go"]):
 		menu.press()
 	if opt.has("quit_at") and steps >= int(opt["quit_at"]):

@@ -106,49 +106,57 @@ static func equation(ci: CanvasItem, x: float, y: float, a: int, b: int, name: S
 static func says(ab: Abilities, c: Dictionary) -> Array:
 	var L := links(ab, int(c["id"]))
 	var n := L.filter(func(o): return o["fresh"]).size()
-	var held := ab.find(int(c["id"]))
 	if n > 0:
-		return ["%d NEUE VERBINDUNG%s" % [n, "EN" if n > 1 else ""], Ui.GOLD_HI, ""]
-	if held != null:
-		return ["KEINE NEUE VERBINDUNG", Ui.MUTED, "Den Zauber hast du schon, sein Rang steigt."]
+		return ["%s NEUE VERBINDUNG%s" % [n, "EN"] if n > 1 else "NEUE VERBINDUNG", Ui.GOLD_HI, ""]
+	if ab.find(int(c["id"])) != null:
+		return ["KEINE NEUE VERBINDUNG", Ui.MUTED, ""]
 	if not Reactions.strikes(Abilities.make(int(c["id"]))):
-		return ["KEINE VERBINDUNG", Ui.MUTED, "Dieser Schutzzauber trifft niemanden, er loest keine Reaktion aus."]
+		return ["KEINE VERBINDUNG", Ui.MUTED, "Schuetzt nur, trifft niemanden."]
 	if not L.is_empty():
-		return ["KEINE NEUE VERBINDUNG", Ui.MUTED, "Diese Elemente hast du schon verbunden."]
+		return ["SCHON VERBUNDEN", Ui.MUTED, ""]
 	if ab.active.is_empty():
-		return ["NOCH KEINE VERBINDUNG", Ui.MUTED, "Das ist dein erstes Element. Zwei verschiedene ergeben eine Reaktion."]
-	return ["KEINE VERBINDUNG", Ui.MUTED, "Dieses Element hast du schon, es reagiert nicht mit sich selbst."]
+		return ["DEIN ERSTES ELEMENT", Ui.MUTED, "Zwei verschiedene reagieren miteinander."]
+	return ["KEINE VERBINDUNG", Ui.MUTED, "Dieses Element hast du schon."]
 
-## The panel of the choice in r: the circle, and below it what card c would join; t runs.
-static func panel(ci: Control, r: Rect2, ab: Abilities, c: Dictionary, t: float) -> void:
-	Ui.panel(ci, r, Ui.CARD, Ui.GOLD_LO)
+## The panel of the choice in r: the circle, and below it what card c would join; t runs. Returns its hits: the lines of
+## the circle and the reactions below, each with its pair of elements (ChoiceWindow.tips).
+static func panel(ci: Control, r: Rect2, ab: Abilities, c: Dictionary, t: float, m: Vector2 = Vector2.INF) -> Array:
+	ci.draw_rect(r.grow(10.0), Color(0, 0, 0, 0.45))
+	Ui.slate(ci, r)
+	Ui.metal(ci, r, "m")
 	var cx := r.get_center().x
-	Ui.text(ci, Ui.serif_b(), cx, r.position.y + 34.0, "Deine Elemente", 26, Ui.GOLD_HI, 1, 0.8)
-	var E := {"cx": cx, "cy": r.position.y + 232.0, "R": 124.0}
+	Ui.text(ci, Ui.serif_b(), cx, r.position.y + 42.0, "Deine Elemente", 27, Ui.GOLD_HI, 1, 0.8)
+	var E := {"cx": cx, "cy": r.position.y + 238.0, "R": 122.0}
 	var O := owned(ab)
 	var el: int = c["el"]
 	var L := links(ab, int(c["id"]))
+	var hits: Array = []
 	for q in O["pairs"]:
 		var hot := L.any(func(o): return o["pair"] == q)
 		line(ci, E, q, hot, 1.0 if hot else 0.6)
+		hits.append([PackedVector2Array([pos(E, q[0]), pos(E, q[1])]), q])
 	for o in L:
 		if o["fresh"]:
 			fresh_line(ci, E, o["pair"], el, t)
+			hits.append([PackedVector2Array([pos(E, o["pair"][0]), pos(E, o["pair"][1])]), o["pair"]])
 	for i in ElementBank.COUNT:
 		# the other end of a line shown is lit, too: the element of the ability that protects her
-		node(ci, E, i, O["spell"][i] or (i != el and L.any(func(o): return i in o["pair"])), false, Ui.CARD, i == el and not O["spell"][i], t)
-	var x := r.position.x + 28.0
-	var w := r.size.x - 56.0
+		node(ci, E, i, O["spell"][i] or (i != el and L.any(func(o): return i in o["pair"])), false, Color("12161f"), i == el and not O["spell"][i], t)
+	var x := r.position.x + 30.0
 	var S := says(ab, c)
-	var y := r.position.y + 424.0
-	ci.draw_line(Vector2(x, y - 18.0), Vector2(r.end.x - 28.0, y - 18.0), Color(Ui.MUTED, 0.4), 1.0)
-	Ui.text(ci, Ui.cond_b(), cx, y + 6.0, S[0], 19, S[1], 1, 0.6)
-	y += 28.0
+	var y := r.position.y + 438.0
+	Ui.text(ci, Ui.cond_b(), cx, y, S[0], 20, S[1], 1, 0.7)
+	y += 32.0
 	if S[2] != "":
-		ci.draw_multiline_string(Ui.sans(), Vector2(x, y + 14.0), S[2], HORIZONTAL_ALIGNMENT_CENTER, w, 17, 3, Ui.TEXT2)
-		y += 18.0 + Ui.sans().get_multiline_string_size(S[2], HORIZONTAL_ALIGNMENT_CENTER, w, 17).y
+		y = Words.para(ci, Ui.sans(), S[2], cx, y, 19, r.size.x - 60.0, Ui.TEXT2, 1) + 8.0
 	for o in L.slice(0, 3):
-		equation(ci, x, y + 12.0, o["pair"][0], o["pair"][1], o["name"], 20, Ui.GOLD_HI if o["fresh"] else Ui.TEXT)
+		var b := Rect2(x - 6.0, y - 14.0, r.size.x - 48.0, 46.0)
+		var on := b.has_point(m)
+		if on:
+			ci.draw_rect(b, Color(Ui.GOLD, 0.12))
+		hits.append([b, o["pair"]])
+		equation(ci, x, y, o["pair"][0], o["pair"][1], o["name"], 20, Ui.GOLD_HI if o["fresh"] or on else Ui.TEXT)
 		var with := "mit " + ", ".join(o["with"])
-		Ui.text(ci, Ui.sans(), x + 2.0, y + 35.0, with, Ui.fit_size(Ui.sans(), with, 16, w - 4.0, 12), Ui.MUTED, 0, 0.4)
-		y += 52.0
+		Ui.text(ci, Ui.sans(), x + 2.0, y + 21.0, with, Ui.fit_size(Ui.sans(), with, 16, r.size.x - 64.0, 12), Ui.MUTED, 0, 0.4)
+		y += 50.0
+	return hits

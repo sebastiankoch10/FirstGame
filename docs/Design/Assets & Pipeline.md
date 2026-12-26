@@ -27,7 +27,8 @@ Rang 2 unter [[Leitbild]]. *Bestand, Namen und Anforderungen der GameMaker-Fassu
 
 ## 3. Oberfläche und Schriften
 - **Schriften** in `godot/assets/fonts/`: Barlow, Barlow Condensed, Cinzel, Alegreya Sans und Alegreya Italic (Sätze der Geschichte), je mit `OFL-<Familie>.txt` (SIL Open Font License 1.1; die Lizenz liegt dem Spiel bei).
-- **Gezeichnete Teile** der Oberfläche: Quelle ist `tests/tools/ui/ui_kit_pieces.html` (HTML und SVG), Werkzeug `tests/tools/ui/ui_kit.py`. Kein Teil wird von Hand nachbearbeitet.
+- **Rahmen, Schiefer, Runensteine, Heldinnen** (seit 26.12.2026): `tests/tools/ui/metal.py`, `runes.py`, `portraits.py`; die Vorlagen malt die lokale Bild-KI. **Bilder der Zauber:** `tests/tools/bildki/zauberbilder.py` (`paint`, `sheet`, `pack`) nach `godot/assets/ui/spell/`, je Zauber eines; der Satz zum Malen steht im Skript.
+- **Gezeichnete Teile** der Oberfläche (Pfeil, Zeichen): Quelle ist `tests/tools/ui/ui_kit_pieces.html` (HTML und SVG), Werkzeug `tests/tools/ui/ui_kit.py`. Kein Teil wird von Hand nachbearbeitet.
 
 ## 4. Lizenzen und fremdes Material
 - `reference/octopath/` und `reference/dragonquest/` liegen nur lokal (gitignored): fremde Bildschirmfotos als Qualitätsrichtung. Nie committen, nie pushen, nie ins Spiel einbinden, nichts daraus nachbauen.

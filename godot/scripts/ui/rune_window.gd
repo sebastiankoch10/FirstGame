@@ -7,23 +7,15 @@ extends RefCounted
 const WIDE := 440.0
 const TALL := 620.0
 const PIC := Vector2(280, 210)     # the moving picture of an ability as RuneSigns draws it; before and after are smaller
-const GAP := 28.0
+const GAP := 56.0
 
-## Title and line below it of the open window: [title, line], empty for a window that is none of the runes.
+## Title and line below it of the two windows that ask about sockets.
 static func head(sim: Sim) -> Array:
 	var P := sim.progress
 	var c: Dictionary = P.choice[0]
-	match String(c.get("type", "")):
-		"socket":
-			var full: bool = P.choice.all(func(x): return x["has"] or x["free"] == 0)
-			return [Runes.stone(c["rune"]).to_upper(), ("Gefunden: " if P.choice_source == "found" else "") + (
-				"Alle Runenplaetze sind belegt. In welchem Zauber ersetzt sie eine andere?" if full else "In welchen Zauber? In der Pause kannst du sie spaeter umsetzen.")]
-		"swap":
-			return ["RUNE ERSETZEN", "%s: Welche Rune weicht der %s?" % [sim.abilities.find(c["id"]).title(), Runes.stone(c["rune"])]]
-	match P.choice_source:
-		"rune":
-			return ["RUNE", "Waehle eine Rune. Danach entscheidest du, in welchen Zauber sie kommt."]
-	return []
+	if c["type"] == "swap":
+		return ["Rune ersetzen", "%s: Welche geht?" % sim.abilities.find(c["id"]).title()]
+	return [Runes.stone(c["rune"]), "Welcher Zauber tauscht eine Rune dafuer?" if P.choice.all(func(x): return x["has"] or x["free"] == 0) else "In welchen Zauber?"]
 
 ## Is the window one of the two that ask about sockets?
 static func asks(sim: Sim) -> bool:
@@ -68,74 +60,56 @@ static func compare(ci: Control, sim: Sim, r: Rect2, f: Form, before: Array, aft
 		y += 25.0
 	return y
 
-## A card "in this ability" or "over this rune"; returns the label of its button.
-static func ask_card(ci: Control, sim: Sim, r: Rect2, c: Dictionary, on: bool, t: float) -> String:
+## A card "in this ability" or "over this rune"; returns the label of its button ("" for none). Keywords go to hits.
+static func ask_card(ci: Control, sim: Sim, r: Rect2, c: Dictionary, on: bool, t: float, hits: Array = [], m: Vector2 = Vector2.INF) -> String:
 	var f: Form = sim.abilities.find(c["id"])
 	var swap: bool = c["type"] == "swap"
 	var had: bool = c.get("has", false)
-	Ui.panel(ci, r, Ui.CARD, Ui.GOLD if on and not had else Ui.GOLD_LO, 1.0 if on and not had else 0.0)
+	var lit := on and not had
+	var col := RuneSigns.col(c["rune"])
+	ci.draw_rect(r.grow(14.0), Color(0, 0, 0, 0.45))
+	Ui.slate(ci, r)
+	Ui.fade_v(ci, Rect2(r.position, Vector2(r.size.x, 150.0)), Color(Ui.element_col(f.el), 0.16 if lit else 0.07), Color(Ui.element_col(f.el), 0.0))
+	Ui.metal(ci, r, "l", 1.0 if lit else 0.0, col)
 	var cx := r.get_center().x
 	var y := r.position.y
+	var w := r.size.x - 56.0
 	var runes: Array = (c["runes"] as Array).duplicate()
 	var blink := 0.5 + 0.5 * sin(t * 6.0)
 	if swap:
 		runes[runes.find(c["out"])] = c["rune"]
 	elif not had and c["free"] > 0:
 		runes.append(c["rune"])
-	var name := String(c["title"]) if not swap else "%s weicht" % c["title"]
-	Ui.text(ci, Ui.serif_b(), cx, y + 34.0, name, Ui.fit_size(Ui.serif_b(), name, 28, r.size.x - 40.0, 18), Ui.GOLD_HI if on and not had else Ui.TEXT, 1, 0.8)
-	var low := r.end.y - 76.0
 	if swap:
-		RuneSigns.stone(ci, Vector2(cx - 58.0, y + 92.0), 28.0, c["out"])
-		_arrow(ci, Vector2(cx, y + 92.0))
-		RuneSigns.stone(ci, Vector2(cx + 58.0, y + 92.0), 28.0, c["rune"], 0.5 + 0.5 * blink)
-		var end := compare(ci, sim, Rect2(r.position.x + 22, y + 142.0, r.size.x - 44.0, 0.0), f, c["runes"], runes, t)
-		ci.draw_multiline_string(Ui.sans(), Vector2(r.position.x + 28, end + 16.0), "%s ist danach weg." % Runes.stone(c["out"]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 56.0, 16, 2, Ui.MUTED)
-		return "ERSETZEN"
-	Ui.text(ci, Ui.cond_b(), cx, y + 64.0, ("RANG %d  -  %s" % [c["rank"], AbilityData.element_name(c["el"]) if c["active"] else "SCHUTZZAUBER"]).to_upper(), 16, Ui.MUTED, 1, 0.6)
-	RuneSigns.honeycomb(ci, Vector2(cx, y + 142.0), 24.0, c["runes"], c["sockets"], "" if had or c["free"] == 0 else c["rune"], blink)
-	var body := Rect2(r.position.x + 22, y + 184.0, r.size.x - 44.0, 0.0)
+		Ui.text(ci, Ui.serif_b(), cx, y + 44.0, "%s geht" % c["title"], Ui.fit_size(Ui.serif_b(), "%s geht" % c["title"], 28, w, 18), Color.WHITE if on else Ui.TEXT, 1, 0.9)
+		RuneSigns.stone(ci, Vector2(cx - 74.0, y + 112.0), 36.0, c["out"])
+		_arrow(ci, Vector2(cx, y + 112.0))
+		RuneSigns.stone(ci, Vector2(cx + 74.0, y + 112.0), 36.0, c["rune"], 0.5 + 0.5 * blink)
+		compare(ci, sim, Rect2(r.position.x + 24, y + 172.0, r.size.x - 48.0, 0.0), f, c["runes"], runes, t)
+		return "Ersetzen"
+	var icon := Rect2(r.position + Vector2(26, 26), Vector2(72, 72))
+	ci.draw_rect(icon.grow(2.0), Color(0, 0, 0, 0.9))
+	ci.draw_texture_rect(Ui.ability_icon(f.id), icon, false)
+	ci.draw_rect(icon, Ui.GOLD_LO, false, 1.5)
+	var tw := r.end.x - icon.end.x - 40.0
+	Ui.text(ci, Ui.serif_b(), icon.end.x + 18.0, icon.position.y + 24.0, c["title"], Ui.fit_size(Ui.serif_b(), c["title"], 28, tw, 17), Color.WHITE if lit else Ui.TEXT, 0, 0.9)
+	Ui.text(ci, Ui.sans(), icon.end.x + 18.0, icon.position.y + 54.0, ("Rang %d" if c["active"] else "Rang %d, Schutz") % c["rank"], 18, Ui.MUTED, 0, 0.6)
+	RuneSigns.row(ci, Vector2(cx, y + 146.0), 26.0, c["runes"], c["sockets"], "" if had or c["free"] == 0 else c["rune"], blink)
 	if had or c["free"] == 0:              # nothing to compare: it has the rune, or she picks the one to go first
-		var k := (r.size.x - 44.0) / PIC.x * 0.8
-		ci.draw_set_transform(Vector2(cx - PIC.x * k * 0.5, body.position.y + 8.0), 0.0, Vector2(k, k))
+		var k := (r.size.x - 48.0) / PIC.x * 0.86
+		ci.draw_set_transform(Vector2(cx - PIC.x * k * 0.5, y + 196.0), 0.0, Vector2(k, k))
 		RuneSigns.scene(ci, Rect2(Vector2.ZERO, PIC), c["runes"], t, f.el, not f.active)
 		ci.draw_set_transform(Vector2.ZERO)
-		ci.draw_multiline_string(Ui.sans(), Vector2(r.position.x + 28, body.position.y + PIC.y * k + 36.0), c["text"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 56.0, 17, 3, Ui.MUTED if had else Ui.TEXT2)
-		return "" if had else "RUNE WAEHLEN"
-	var bottom := compare(ci, sim, body, f, c["runes"], runes, t)
-	var after: int = c["free"] - 1              # the stone above already sits in its place
-	var line := "Damit sind alle Plaetze voll." if after <= 0 else "Danach %s frei." % ("ist noch 1 Platz" if after == 1 else "sind noch %d Plaetze" % after)
-	var what := Runes.text_in(f, c["rune"])
-	var h := Ui.sans().get_multiline_string_size(what, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 56.0, 16).y
-	if bottom + 14.0 + h < low - 20.0:
-		ci.draw_multiline_string(Ui.sans(), Vector2(r.position.x + 28, bottom + 16.0), what, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 56.0, 16, 3, Ui.TEXT2)
-	Ui.text(ci, Ui.sans(), cx, low, line, 16, Ui.MUTED, 1, 0.5)
-	return "EINSETZEN"
+		Ui.text(ci, Ui.sans_b(), cx, y + 196.0 + PIC.y * k + 34.0, c["text"], 19, Ui.MUTED if had else Ui.ACCENT, 1, 0.7)
+		if had:                              # not to be picked: the whole card lies in the dark, but for the reason
+			ci.draw_rect(r.grow(20.0), Color(0.01, 0.012, 0.02, 0.55))
+			Ui.text(ci, Ui.sans_b(), cx, y + 196.0 + PIC.y * k + 34.0, c["text"], 19, Ui.TEXT2, 1, 0.7)
+		return "" if had else "Rune waehlen"
+	var bottom := compare(ci, sim, Rect2(r.position.x + 24, y + 196.0, r.size.x - 48.0, 0.0), f, c["runes"], runes, t)
+	if bottom < r.end.y - 104.0:
+		Words.draw(ci, Ui.sans(), Runes.text_in(f, c["rune"]), cx, maxf(bottom + 14.0, r.end.y - 112.0), 19, w, Ui.TEXT2, 1, hits, m)
+	return "Einsetzen"
 
 static func _arrow(ci: CanvasItem, c: Vector2) -> void:
 	ci.draw_line(c - Vector2(13, 0), c + Vector2(9, 0), Ui.GOLD, 3.0, true)
 	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(15, 0), c + Vector2(5, -7), c + Vector2(5, 7)]), Ui.GOLD)
-
-## A rune among the cards of a level-up, a chest or a boss: what it does with her first ability that can take it.
-static func stone_card(ci: Control, sim: Sim, r: Rect2, c: Dictionary, on: bool, t: float) -> void:
-	Ui.panel(ci, r, Ui.CARD, Ui.GOLD if on else Ui.GOLD_LO, 1.0 if on else 0.0)
-	var cx := r.get_center().x
-	var y := r.position.y
-	var A: Array = (sim.abilities.active + sim.abilities.passive).filter(func(f: Form): return Runes.may(f, c["rune"]))
-	var f: Form = A[0] if not A.is_empty() else null
-	RuneSigns.scene(ci, Rect2(r.position + Vector2(20, 20), Vector2(r.size.x - 40.0, 202.0)), [c["rune"]], t, -1 if f == null else f.el, f != null and not f.active)
-	RuneSigns.stone(ci, Vector2(cx, y + 268.0), 33.0, c["rune"], 1.0 if on else 0.4)
-	Ui.text(ci, Ui.serif_b(), cx, y + 334.0, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
-	Ui.text(ci, Ui.cond_b(), cx, y + 366.0, "RUNE  -  PASST IN JEDEN ZAUBER" if c["guard"] else "RUNE  -  NUR FUER ANGREIFENDE ZAUBER", 15, RuneSigns.col(c["rune"]), 1, 0.6)
-	ci.draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 412.0), c["text"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 64.0, 19, 4, Ui.TEXT)
-	var ry := r.end.y - 128.0
-	var free := A.filter(func(g: Form): return Runes.empty_in(g) > 0)
-	if free.is_empty():
-		Ui.text(ci, Ui.sans(), cx, ry + 26.0, "Kein Runenplatz frei: Sie ersetzt eine andere.", 15, Ui.ACCENT, 1, 0.5)
-		return
-	Ui.text(ci, Ui.sans(), cx, ry, "Platz frei in:", 15, Ui.MUTED, 1, 0.5)
-	var step := 46.0
-	for i in free.size():
-		var at := Rect2(cx + (i - (free.size() - 1) * 0.5) * step - 18.0, ry + 14.0, 36.0, 36.0)
-		ci.draw_texture_rect(Ui.ability_icon((free[i] as Form).id), at, false)
-		ci.draw_rect(at, Ui.GOLD_LO, false, 1.0)

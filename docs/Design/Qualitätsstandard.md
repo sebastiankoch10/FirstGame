@@ -95,7 +95,7 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 **Icon bzw. UI**
 - Lesbar bei Zielgröße.
 - Gleicher Rahmen- und Lichtstil wie das vorhandene Set.
-- UI-Texte auf Deutsch ohne Umlaute (ae/oe/ue).
+- UI-Texte auf Deutsch, im Code mit ae/oe/ue; die Anzeige setzt die Umlaute (`Words.de`).
 
 ## 4. Abnahme
 

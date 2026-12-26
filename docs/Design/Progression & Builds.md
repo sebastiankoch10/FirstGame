@@ -533,7 +533,7 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
     - **Konsistenz:** Nach jeder Aktion `equipment_rebuild_cache` und `apply_passives`. Werte, Darstellung am Charakter und Tooltips kommen aus demselben Zustand.
 - **Darstellung:**
   - Drops mit Lichtsäule in Rarity-Farbe, eigener Lichtquelle und Punkt auf der Minimap
-  - Ausrüstung im Reiter „Ausrüstung“ des Pausemenüs. Die HUD-Leiste mit den sechs Plätzen ist seit 28.11. entfernt (Nutzerauftrag).
+  - Ausrüstung im Reiter „Held“ der Pause (seit 26.12.2026, vorher „Ausrüstung“). Die HUD-Leiste mit den sechs Plätzen ist seit 28.11. entfernt (Nutzerauftrag).
 - **Sichtbarkeit am Charakter (seit 24.11.2026):**
   - Ausrüstung ändert das Aussehen der Figur nicht, seit 29.11. auch die Waffe nicht (sie gehört zur Zeichnung der neuen Figuren); alle Teile wirken über ihre Werte ([[Visuelles Leitbild & Animation]] 5.5a).
   - Der Talisman ist nicht sichtbar.

@@ -1,16 +1,16 @@
 class_name TitleMenu
 extends Control
-## The screens of the title (title_menu of the GameMaker version, K81 package 6) in the kit of the Godot version:
-## once per program start the name of the game while the world behind builds (splash), then the three save games
-## (slots: load, new, delete after a second press), the main list (Spiel fortsetzen while a run is kept, new game,
-## talents, the chronicle of the story (Chronicle), settings, Musik und Lizenzen (the music and the fonts with their licences), change the save game, quit; the account of the save game at the bottom right; a new game while a
-## run is kept asks first, new_confirm, K74), the class, the level of the campaign (three acts of three,
-## open after the end boss of the level before), the settings (Settings, for all save games), the talent net of
-## either class over the title and the
-## test mode (TestMenu, the last entry of the main list). Keys: arrows or
-## WASD choose, Enter or Space confirm, Esc back, Del deletes a save game; the mouse marks and clicks.
-## Everything is drawn in picture points of 1920 x 1080; the rectangles come from the same functions for drawing and
-## for the pointer.
+## The screens of the title: once per program start the name of the game while the world behind builds (splash), then
+## the three save games (slots: load, new, delete after a second press), the main list (main: Spiel fortsetzen while a run
+## is kept, new game, talents, the chronicle of the story; smaller below settings, Musik und Lizenzen, the save games,
+## quit), the world map (levels: the heroine walks from level to level on a round world that turns under her, WorldGlobe;
+## beside it the place she stands at and both heroines, each on her own way, user 26.12.2026), the settings, the talent net of either class
+## and the test mode (TestMenu). Every heroine goes the campaign
+## for herself and has a kept run of her own (Account.use, Saves.run_read): on the map it goes on where she left it, and a
+## level that would cost it asks first (new_confirm).
+## Keys: arrows or WASD, Enter or Space confirm, Esc back, Del deletes a save game, Q and E the class; the mouse marks
+## and clicks. The look is the kit of Ui (metal, slate, gold for what is chosen). Everything is drawn in picture points
+## of 1920 x 1080; the rectangles come from the same functions for drawing and for the pointer.
 
 signal start_run(klass: String, level: int)
 signal resume_run(data: Dictionary)
@@ -23,7 +23,7 @@ const SPLASH_MIN := 1.2           # TITLE_SPLASH_MIN: the name stands at least t
 const SPLASH_ON := 1.4            # then it goes on by itself
 const CLASSES := ["samurai", "mage"]
 const CLASS_NAMES := ["Samurai", "Arkanistin"]
-const CLASS_TEXT := ["Nodachi: Schnitt, Stich und Faecher mit weiter Reichweite", "Sternenstab, maechtige Viererkombo"]
+const CLASS_TEXT := ["Nodachi. Schnitt, Stich und Faecher.", "Sternenstab. Eine Folge aus vier Angriffen."]
 const MAIN := ["Neues Spiel", "Talente", CHRONICLE, "Einstellungen", "Musik und Lizenzen", "Spielstand wechseln", "Beenden"]
 const CHRONICLE := "Chronik"        # the sentences of the story the save game has found
 const CREDITS := "Musik und Lizenzen"   # the music and the fonts with their licences (title_credits_draw, K74)
@@ -35,7 +35,11 @@ const TEST_X := 150.0             # the rows of the test mode and the card besid
 const TEST_W := 1040.0
 const TEST_Y := 290.0
 const SLOT_W := 440.0
-const LEVEL_W := 380.0
+const FIRST := [RESUME, "Neues Spiel", "Talente", CHRONICLE]   # the large entries of the main list; the others stand small below
+const MAP_W := 1440.0             # the world map; the window of the level beside it
+## The places between the levels (user 26.12.2026): on the map she can stop at each. Behind level i lies STOPS[i]; those
+## that are built stand in Campaign.INTERS, with their own name.
+const STOPS := ["Die Lichtung im Moor", "Der Hof ueber der Zisterne", "Die Koralleninsel", "Der Turm ueber den Wolken", "Der Krater", "Die Sonnenscheibe"]
 
 static var booted := false        # the splash was shown in this program run
 static var chosen := false        # a save game was chosen in this program run
@@ -53,7 +57,9 @@ var note := ""
 var note_t := 0.0
 var peeks: Array = []             # what the slots hold (Saves.peek), read when their screen opens
 var main_list: Array = MAIN.duplicate()   # the entries of the main list: Spiel fortsetzen first while a run is kept
-var saved := {}                   # the kept run of the save game in play (Saves.run_read)
+var saved := {}                   # the kept run the page speaks of: the last one played, on the map the heroine's
+var runs := {}                    # class -> her kept run
+var pending := 0                  # the place whose level would cost her kept run (new_confirm)
 var account := Account.new()      # the account of the save game in play (its card on the main list)
 var bank := ElementBank.new()
 var story := Story.new()          # what the save game in play has found of the story, and its name
@@ -61,6 +67,7 @@ var chronicle := Chronicle.new()
 var tsim: Sim                     # the talents of a class over the title: its own Sim (talents, account, element account)
 var talent_win: TalentWindow
 var tabs := Layer.new()           # the class tabs above the talent window
+var globe: WorldGlobe             # the round world of the level choice, built while the menus stand
 var _hover := -1
 var _mouse := Vector2(-1, -1)     # the pointer marks an entry only when it moves (ui_pointer_moved)
 
@@ -94,7 +101,7 @@ func show_mode(m: String, s: int, k: int, ask: bool) -> void:
 	if m == "talents":
 		_open_talents(klass)
 		return
-	_go(m, s)
+	_go("levels" if m == "class" else m, s)
 	if ask:
 		confirm = s
 
@@ -105,19 +112,62 @@ func _go(m: String, s: int = 0) -> void:
 	confirm = -1
 	_hover = -1
 	if m == "slots":
+		_left.clear()
 		peeks.clear()
 		for n in range(1, Saves.SLOTS + 1):
 			peeks.append(Saves.peek(n))
 	if m == "main" or m == "levels":
 		account.load_from(Saves.read(Saves.ACCOUNT))
+		account.use(CLASSES[klass])
 		bank.load_from(Saves.read(Saves.ELEMENTS))
+		for k in CLASSES:
+			runs[k] = Saves.run_read(Saves.slot, k)
 	if m == "main" or m == "chronicle":
 		story.load_from(Saves.read(Saves.STORY))
-	if m == "main" or m == "new_confirm":
+	if m == "new_confirm":
+		saved = Saves.run_read(Saves.slot, CLASSES[klass])
+	if m == "main":
 		saved = Saves.run_read()
 		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN + ([TEST] if TestMenu.ENABLED else [])
 	if m == "test":
 		TestMenu.seed_fresh = true
+	if globe != null:
+		globe.render_target_update_mode = SubViewport.UPDATE_ALWAYS if m == "levels" else SubViewport.UPDATE_DISABLED
+		if m == "levels":
+			_enter_map()
+
+## The map opens on the marked level: she stands there.
+func _enter_map() -> void:
+	globe.klass = CLASSES[klass]
+	globe.open(account.cleared)
+	for k in CLASSES:
+		globe.others[k] = _place_of(k)
+	globe.stand(sel)
+
+## Where a heroine stands on the map: where she was left, else at the place of her last run (Account.place_of). Every
+## heroine goes the way for herself (user 26.12.2026).
+static var _left := {}
+func _place_of(k: String) -> int:
+	if _left.has(k):
+		return _left[k]
+	var P := account.place_of(k)
+	return _node(P["level"], P["beyond"])
+
+## The places in their order: every level, and behind the first ones a stop.
+static func places() -> Array:
+	var out: Array = []
+	for i in Campaign.count():
+		out.append({"level": i, "stop": false})
+		if i < STOPS.size():
+			out.append({"level": i, "stop": true})
+	return out
+
+static func _node(level: int, beyond: bool = false) -> int:
+	var P := places()
+	for i in P.size():
+		if P[i]["level"] == level and P[i]["stop"] == beyond:
+			return i
+	return 0
 
 ## The main list with entry `label` marked.
 func _go_main(label: String) -> void:
@@ -144,6 +194,7 @@ func _process(dt: float) -> void:
 		splash += dt
 		if built and splash >= SPLASH_MIN + SPLASH_ON:
 			_leave_splash()
+	_globe_step(dt)
 	var mp := Ui.mouse(self)
 	if mode == "test" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_test_slide(mp)                    # the start minute follows the pointer while it drags on the slider
@@ -152,7 +203,7 @@ func _process(dt: float) -> void:
 		var h := _at(mp)
 		if h != _hover:
 			_hover = h
-			if h >= 0 and h != sel:
+			if h >= 0 and h != sel and mode != "levels":      # on the map a click sends her, not the pointer
 				sel = h
 				TestMenu.seed_fresh = true
 				if mode == "slots":
@@ -160,6 +211,21 @@ func _process(dt: float) -> void:
 				audio.play("ui_hover", 0.4)
 	queue_redraw()
 	tabs.queue_redraw()
+
+## The round world: made once the world behind stands, built on in every menu, walked on the map.
+func _globe_step(dt: float) -> void:
+	if not built or not is_inside_tree():
+		return
+	if globe == null:
+		globe = WorldGlobe.new()
+		add_child(globe)
+		if mode == "levels":
+			_go("levels", sel)
+		return
+	globe.build(5.0 if mode != "levels" else 14.0)
+	if mode == "levels":
+		globe.klass = CLASSES[klass]
+		globe.step(minf(dt, 0.05))
 
 func _leave_splash() -> void:
 	booted = true
@@ -204,18 +270,24 @@ func _key(k: int) -> void:
 		return
 	match k:
 		KEY_UP, KEY_W:
-			_move(-1 if mode != "levels" else -100)
+			_move(1 if mode == "levels" else -1)
 		KEY_DOWN, KEY_S:
-			_move(1 if mode != "levels" else 100)
+			_move(-1 if mode == "levels" else 1)
 		KEY_LEFT, KEY_A:
-			_move(-1 if mode == "slots" else (-3 if mode == "levels" else 0))
+			_move(-1 if mode in ["slots", "levels"] else 0)
 		KEY_RIGHT, KEY_D:
 			if mode == "settings" and sel < Settings.count():
 				_activate(sel)               # a setting goes on to its next value
 			else:
-				_move(1 if mode == "slots" else (3 if mode == "levels" else 0))
+				_move(1 if mode in ["slots", "levels"] else 0)
+		KEY_Q, KEY_E, KEY_TAB:
+			if mode == "levels":
+				_choose_class(1 - klass)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			_activate(sel)
+		KEY_N:
+			if mode == "levels" and _waits_anew(sel):
+				_anew()
 		KEY_DELETE:
 			if mode == "slots":
 				_delete(sel)
@@ -223,32 +295,74 @@ func _key(k: int) -> void:
 			_back()
 	sel = clampi(sel, 0, maxi(0, _count() - 1))   # the count of the screen it is on now (Enter may have changed it)
 
-## Up and down; in the level choice up and down run within an act (±100 marks that), left and right go from act to act.
 func _move(d: int) -> void:
 	if d == 0:
 		return
 	var n := _count()
 	var was := sel
-	if mode == "levels":
-		@warning_ignore("integer_division")
-		var act := sel / 3
-		var st := sel % 3
-		if absi(d) == 100:
-			st = (st + (2 if d < 0 else 1)) % 3
-		else:
-			act = (act + (2 if d < 0 else 1)) % 3
-		sel = clampi(act * 3 + st, 0, n - 1)
-	else:
-		sel = (sel + d + n) % n
+	sel = clampi(sel + d, 0, n - 1) if mode == "levels" else (sel + d + n) % n
 	if mode == "slots":
 		confirm = -1
 	if sel != was:
 		TestMenu.seed_fresh = true
 		audio.play("ui_hover", 0.4)
+		_send_her()
+
+## On the map: she walks to the marked level.
+func _send_her() -> void:
+	_left[CLASSES[klass]] = sel
+	if mode == "levels" and globe != null:
+		globe.walk(sel)
+
+## Films of the world map (title_walk=): a place to walk to, or "q" for the other heroine.
+func film_step(what: String) -> void:
+	if what == "q":
+		_choose_class(1 - klass)
+	else:
+		sel = int(what)
+		_send_her()
+
+## The other heroine takes over, where she stands.
+func _choose_class(k: int) -> void:
+	if k == klass:
+		return
+	_left[CLASSES[klass]] = sel
+	klass = k
+	account.use(CLASSES[k])
+	sel = _place_of(CLASSES[k])
+	audio.play("ui_click", 0.8)
+	if globe != null:
+		globe.open(account.cleared)
+		for c in CLASSES:
+			globe.others[c] = _place_of(c)
+		globe.take(CLASSES[k], sel)
+
+## A click on the map: a class, the button, a level (she walks there; a second click on it enters it).
+func _click_map(p: Vector2) -> void:
+	for i in CLASSES.size():
+		if _class_rect(i).has_point(p):
+			_choose_class(i)
+			return
+	if _waits_anew(sel) and _anew_rect().has_point(p):
+		_anew()
+		return
+	if _enter_rect().has_point(p):
+		_activate(sel)
+		return
+	var i := _at(p)
+	if i == sel and globe != null and not globe.moving():
+		_activate(sel)
+	elif i >= 0:
+		sel = i
+		audio.play("ui_click", 0.8)
+		_send_her()
 
 func _click(p: Vector2) -> void:
 	if mode not in ["main", "slots", "credits"] and _back_rect().has_point(p):
 		_back()
+		return
+	if mode == "levels":
+		_click_map(p)
 		return
 	var i := _at(p)
 	if i < 0:
@@ -270,15 +384,12 @@ func _back() -> void:
 			elif chosen and Saves.exists(Saves.slot):
 				audio.play("ui_back", 0.8)
 				_go_main("Spielstand wechseln")
-		"class":
-			audio.play("ui_back", 0.8)
-			_go_main("Neues Spiel")
 		"new_confirm":
 			audio.play("ui_back", 0.8)
-			_go_main("Neues Spiel")
+			_go("levels", pending)
 		"levels":
 			audio.play("ui_back", 0.8)
-			_go("class", klass)
+			_go_main("Neues Spiel")
 		"settings":
 			audio.play("ui_back", 0.8)
 			_go_main("Einstellungen")
@@ -312,10 +423,7 @@ func _activate(i: int) -> void:
 				RESUME:
 					_resume()
 				"Neues Spiel":
-					if saved.is_empty():
-						_go("class", klass)
-					else:
-						_go("new_confirm", 1)    # ask first: the kept run would be lost
+					_go("levels", _place_of(CLASSES[klass]))
 				"Talente":
 					_open_talents(klass)
 				"Einstellungen":
@@ -333,19 +441,21 @@ func _activate(i: int) -> void:
 		"new_confirm":
 			audio.play("ui_click", 0.8)
 			if i == 0:
-				Saves.run_delete()
-				_note("Gespeicherter Lauf verworfen")
-				_go("class", klass)
+				Saves.run_delete(Saves.slot, CLASSES[klass])
+				_start(pending)
 			else:
-				_go_main("Neues Spiel")
-		"class":
-			audio.play("ui_click", 0.8)
-			klass = i
-			_go("levels", mini(account.cleared, Campaign.count() - 1))
+				_go("levels", pending)
 		"levels":
-			# every level can be entered (user 24.12.2026); a locked one keeps its mark and moves nothing in the
-			# campaign (Account.clear_level)
-			start_run.emit(CLASSES[klass], i)
+			if _waits(i):                  # her kept run goes on
+				_left.clear()
+				resume_run.emit(runs[CLASSES[klass]])
+			elif places()[i]["stop"]:
+				audio.play("ui_back", 0.8)
+				_note(_stop_text(i))
+			elif (runs[CLASSES[klass]] as Dictionary).is_empty():
+				_start(i)
+			else:
+				_anew()
 		"settings":
 			if i < Settings.count():
 				audio.play("ui_click", 0.8)
@@ -357,6 +467,43 @@ func _activate(i: int) -> void:
 		"credits", "chronicle":
 			_back()                        # the one button: Zurueck
 
+## Every level can be entered (user 24.12.2026); a locked one keeps its mark and moves nothing in the campaign
+## (Account.clear_level).
+func _start(i: int) -> void:
+	_left.clear()                          # after the run she stands where it was
+	start_run.emit(CLASSES[klass], places()[i]["level"])
+
+## Her kept run waits at place i: at its level, or in the Zwischenlevel behind it.
+func _waits(i: int) -> bool:
+	var S: Dictionary = runs.get(CLASSES[klass], {})
+	var P: Dictionary = places()[i]
+	return not S.is_empty() and int(S["lvl"]) == P["level"] and bool(S.get("inter", false)) == P["stop"]
+
+## There the level can also begin anew; a Zwischenlevel belongs to the build that won the level.
+func _waits_anew(i: int) -> bool:
+	return _waits(i) and not places()[i]["stop"]
+
+## The marked level from its beginning, which costs her kept run: ask first.
+func _anew() -> void:
+	audio.play("ui_click", 0.8)
+	pending = sel
+	_go("new_confirm", 1)
+
+## How it stands with the Zwischenlevel at place i for her (Campaign.journey): "" it is not built yet.
+func _stop_state(i: int) -> String:
+	for J in Campaign.journey(account, CLASSES[klass], runs.get(CLASSES[klass], {})):
+		if J["kind"] == "inter" and J["level"] == places()[i]["level"]:
+			return J["state"]
+	return ""
+
+func _stop_text(i: int) -> String:
+	match _stop_state(i):
+		"":
+			return "Kommt noch. Bis dahin geht es hier nur vorbei."
+		"ready":
+			return "Dein Build aus dem letzten Sieg wartet hier."
+	return "Nach einem Sieg im Level davor kommst du mit deinem Build hierher."
+
 ## Spiel fortsetzen (run_resume_start): the kept run goes on in its level and class.
 func _resume() -> void:
 	var S := Saves.run_read()
@@ -364,6 +511,7 @@ func _resume() -> void:
 		_note("Kein gespeicherter Lauf")
 		_go("main", 0)
 		return
+	_left.clear()
 	resume_run.emit(S)
 
 ## Delete: the first press asks, the second one on the same slot deletes (savegame_delete).
@@ -389,10 +537,8 @@ func _count() -> int:
 			return main_list.size()
 		"new_confirm":
 			return CONFIRM.size()
-		"class":
-			return CLASSES.size()
 		"levels":
-			return Campaign.count()
+			return places().size()
 		"settings":
 			return Settings.count() + 1   # and the way back
 		"test":
@@ -410,10 +556,6 @@ func _at(p: Vector2) -> int:
 				r = _slot_rect(i)
 			"main":
 				r = _main_rows()[i]
-			"class":
-				r = _class_rect(i)
-			"levels":
-				r = _level_rect(i)
 			"settings", "new_confirm":
 				r = _list_rows(_count())[i]
 			"test":
@@ -422,6 +564,10 @@ func _at(p: Vector2) -> int:
 				r = _credits_back_rect()
 		if r.has_point(p):
 			return i
+	if mode == "levels" and globe != null and p.x < MAP_W:      # the places in the world itself
+		for i in _count():
+			if _place_seen(i).distance_to(p) < 46.0:
+				return i
 	return -1
 
 # ---------------------------------------------------------------- the test mode (boss_test_menu_step)
@@ -499,7 +645,7 @@ func _test_rows(n: int) -> Array:
 ## The test mode (boss_test_menu_draw): the rows with their values on the right, the slider of the start minute, the
 ## card of what the test is beside them, the help or the reason a test did not start below.
 func _test() -> void:
-	_head("TESTMODUS", "Nur fuer die Entwicklung: Tests aendern keinen Spielstand.")
+	_head("Testmodus", "Kein Spielstand aendert sich.")
 	var list := TestMenu.rows()
 	var rows := _test_rows(list.size())
 	var mouse := Ui.mouse(self)
@@ -508,28 +654,24 @@ func _test() -> void:
 		var on := i == sel
 		var over := r.has_point(mouse)
 		var kind: String = list[i][2]
+		draw_rect(r, Color(INK, 0.5))
+		Ui.field(self, r, 0.6 if on else (0.3 if over else 0.0))
 		if on:
-			draw_rect(r, Color(Color("1A1E27"), 0.94))
-			draw_rect(r, Color(1, 1, 1, 0.08))
-			draw_rect(r, Color(1, 1, 1, 0.16), false, 1.0)
-			draw_rect(Rect2(r.position.x, r.position.y + 10, 6, r.size.y - 20), Ui.ACCENT)
-		else:
-			draw_rect(r, Color(Color("0F1219"), 0.9 if over else 0.8))
-			draw_rect(r, Color(1, 1, 1, 0.16 if over else 0.07), false, 1.0)
+			draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Ui.GOLD)
 		var cy := r.get_center().y
-		var lc := Ui.ACCENT if kind == "go" else (Color("8FD8CF") if i == 0 else Color(Ui.TEXT, 1.0 if on else 0.82))
-		Ui.text(self, Ui.cond_b(), r.position.x + 30, cy, String(list[i][0]).to_upper(), 22, lc, 0, 0.6)
+		var lc := Ui.GOLD_HI if kind == "go" else (Color.WHITE if on else Ui.TEXT)
+		Ui.text(self, Ui.sans_b(), r.position.x + 24, cy, String(list[i][0]), 21, lc, 0, 0.5)
 		var v := String(list[i][1])
 		if kind == "minute":
 			_test_slider(r, int(TestMenu.cfg["run_minute"]), on)
 		elif kind == "seed" and on:
 			var caret := "_" if fmod(time, 1.0) < 0.55 else " "
 			var sv := (v if TestMenu.seed_fresh else TestMenu.seed_text) + caret
-			Ui.text(self, Ui.cond_b(), r.end.x - 30, cy, sv, 21, Ui.ACCENT, 2, 0.6)
+			Ui.text(self, Ui.sans_b(), r.end.x - 30, cy, sv, 20, Ui.ACCENT, 2, 0.6)
 			Ui.text(self, Ui.sans(), r.end.x - 190, cy, "Ziffern tippen, R neu", 17, Ui.MUTED, 2, 0.0)
 		elif v != "":
 			var vx := r.end.x - (52.0 if on and kind == "pick" else 30.0)
-			var vw := Ui.text(self, Ui.cond_b(), vx, cy, v.to_upper(), 21, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
+			var vw := Ui.text(self, Ui.sans_b(), vx, cy, v, 20, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
 			if on and kind == "pick":
 				var lx := vx - vw - 22.0
 				draw_colored_polygon(PackedVector2Array([Vector2(lx + 6, cy - 8), Vector2(lx - 5, cy), Vector2(lx + 6, cy + 8)]), Color(Ui.ACCENT, 0.8))
@@ -557,7 +699,7 @@ func _test_slider(r: Rect2, m: int, on: bool) -> void:
 		Ui.text(self, Ui.sans_b(), tx, cy + 17, str(m5), 15, Color("A9B4C2"), 1, 0.0)
 	draw_rect(Rect2(kx - 5, cy - 11, 10, 22), Color.WHITE if on else Color(Ui.TEXT, 0.8))
 	draw_rect(Rect2(kx - 5, cy - 11, 10, 22), Ui.ACCENT, false, 1.5)
-	Ui.text(self, Ui.cond_b(), r.end.x - 30, r.get_center().y, "MINUTE %d" % m, 21, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
+	Ui.text(self, Ui.sans_b(), r.end.x - 30, r.get_center().y, "Minute %d" % m, 20, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
 
 ## The card beside the rows (TestMenu.info): headings in amber, the lines under them, an empty line a gap.
 func _test_card(r: Rect2) -> void:
@@ -565,7 +707,9 @@ func _test_card(r: Rect2) -> void:
 	var h := 40.0
 	for line in lines:
 		h += 14.0 if String(line) == "" else 34.0
-	Ui.panel(self, Rect2(r.position, Vector2(r.size.x, h)), Color(0.059, 0.071, 0.098, 0.92), Ui.GOLD_LO, 0.0)
+	var box := Rect2(r.position, Vector2(r.size.x, h))
+	Ui.slate(self, box)
+	Ui.metal(self, box, "s")
 	var y := r.position.y + 38
 	for line in lines:
 		var t := String(line)
@@ -573,7 +717,7 @@ func _test_card(r: Rect2) -> void:
 			y += 14
 			continue
 		if t == t.to_upper() and not t[0].is_valid_int():
-			Ui.text(self, Ui.cond_b(), r.position.x + 26, y, t, 17, Ui.ACCENT, 0, 0.0)
+			Ui.text(self, Ui.cond_b(), r.position.x + 26, y, t, 18, Ui.GOLD, 0, 0.0)
 		else:
 			Ui.text(self, Ui.sans(), r.position.x + 26, y, t, 19, Ui.TEXT2, 0, 0.0)
 		y += 34
@@ -594,7 +738,6 @@ func _open_talents(k: int) -> void:
 	tsim.talents.load_from(Saves.read(Saves.talents_file(CLASSES[k])), tsim)
 	talent_win = TalentWindow.new()
 	talent_win.setup(tsim, audio)
-	talent_win.hint = "Esc: zurueck zum Titel  -  Klick: lernen  -  Rechtsklick: zuruecknehmen  -  Shift+Klick: planen"
 	add_child(talent_win)
 	move_child(tabs, -1)
 	tabs.visible = true
@@ -631,74 +774,90 @@ func _draw_tabs(ci: Control) -> void:
 		var r := _tab_rect(i)
 		var on := i == klass
 		var over := r.has_point(Ui.mouse(ci))
-		ci.draw_rect(r, Color(0.16, 0.12, 0.07, 0.95) if on or over else Color(0.06, 0.05, 0.06, 0.95))
 		if on:
-			Ui.fade_v(ci, r, Color(Ui.GOLD_HI, 0.22), Color(Ui.GOLD_LO, 0.04))
-		ci.draw_rect(r, Ui.GOLD if on else (Ui.GOLD_HI if over else Ui.GOLD_LO), false, 2.0)
-		Ui.text(ci, Ui.cond_b(), r.get_center().x, r.get_center().y, CLASS_NAMES[i].to_upper(), 19, Ui.GOLD_HI if on or over else Ui.TEXT2, 1, 0.7)
-	Ui.text(ci, Ui.cond_b(), W - 30, 48, "%s   KONTOSTUFE %d" % [Saves.title(story.name).to_upper(), tsim.account.level()], 17, Ui.TEXT2, 2, 0.6)
+			Ui.fade_v(ci, r, Color("E9C678"), Color("B0823C"))
+		else:
+			Ui.field(ci, r, 0.55 if over else 0.0)
+		Ui.text(ci, Ui.cond_b(), r.get_center().x, r.get_center().y, CLASS_NAMES[i].to_upper(), 19, Color("17100A") if on else (Color.WHITE if over else Ui.TEXT2), 1, 0.0 if on else 0.5)
+	Ui.text(ci, Ui.sans(), W - 40, 48, "%s  ·  Kontostufe %d" % [Saves.title(story.name), tsim.account.level()], 19, Ui.TEXT2, 2, 0.6)
 
 # ---------------------------------------------------------------- geometry
 
 func _slot_rect(i: int) -> Rect2:
-	var x0 := W * 0.5 - (3.0 * SLOT_W + 2.0 * 36.0) * 0.5
-	return Rect2(x0 + i * (SLOT_W + 36.0), 330, SLOT_W, 450)
+	var x0 := W * 0.5 - (3.0 * SLOT_W + 2.0 * 60.0) * 0.5
+	return Rect2(x0 + i * (SLOT_W + 60.0), 330, SLOT_W, 470)
 
 func _delete_rect(i: int) -> Rect2:
 	var r := _slot_rect(i)
-	return Rect2(r.end.x - 30 - 150, r.end.y - 30 - 46, 150, 46)
+	return Rect2(r.end.x - 34 - 128, r.end.y - 34 - 50, 128, 50)
 
 func _load_rect(i: int, used: bool) -> Rect2:
 	var r := _slot_rect(i)
-	return Rect2(r.position.x + 30, r.end.y - 30 - 46, r.size.x - 60 - (162.0 if used else 0.0), 46)
+	return Rect2(r.position.x + 34, r.end.y - 34 - 50, r.size.x - 68 - (142.0 if used else 0.0), 50)
 
 func _main_sub(label: String) -> String:
 	match label:
 		RESUME:
 			return RunSave.info(saved)
 		"Einstellungen":
-			return "Bild, Ton und Effekte"
+			return "Bild und Ton"
 		CHRONICLE:
-			return "Was man sich erzaehlt"
+			return ""
 		CREDITS:
-			return "Musik, Schriften und ihre Lizenzen"
+			return "Musik und Schriften"
 		"Neues Spiel":
-			return "Klasse und Level waehlen"
+			return "Ort und Klasse waehlen"
 		"Talente":
-			return "Das Talentnetz jeder Klasse - %d Punkte im Konto" % account.points_total()
+			return "%d Punkte im Konto" % account.points_total()
 		"Spielstand wechseln":
 			return "%s ist geladen" % Saves.title(story.name)
 		TEST:
-			return "Bosskampf, freie Szene oder Lauf ab Minute X - nur fuer die Entwicklung"
+			return "Nur fuer die Entwicklung"
 	return ""
 
-## Rows of the main list: the chosen entry tall with its line, the others smaller (title_main_rows).
+## Rows of the main list: the large entries, the chosen one taller with its line; the others small below a gap.
 func _main_rows() -> Array:
-	var n := main_list.size()
-	var s := clampi(sel, 0, n - 1)
-	var hs := 116.0 if _main_sub(main_list[s]) != "" else 80.0
-	var st := minf(60.0, (972.0 - 372.0 - hs) / maxf(1.0, n - 1.0))
+	var s := clampi(sel, 0, main_list.size() - 1)
 	var rows: Array = []
 	var y := 372.0
-	for i in n:
-		var h := hs if i == s else st
-		rows.append(Rect2(120, y, 780, h))
+	var small := false
+	for i in main_list.size():
+		var big: bool = FIRST.has(main_list[i])
+		if not big and not small:
+			small = true
+			y += 34.0
+		var h := (106.0 if i == s else 70.0) if big else 42.0
+		rows.append(Rect2(120, y, 640 if big else 460, h))
 		y += h
 	return rows
 
+## Both classes in the window beside the map.
 func _class_rect(i: int) -> Rect2:
-	return Rect2(120, 330 + i * 112, 820, 100)
+	return Rect2(1500 + i * 188, 640, 172, 236)
 
-func _level_rect(i: int) -> Rect2:
-	@warning_ignore("integer_division")
-	var act := i / 3
-	var x0 := W * 0.5 - (3.0 * LEVEL_W + 72.0) * 0.5
-	return Rect2(x0 + act * (LEVEL_W + 36.0), 330 + (i % 3) * 126, LEVEL_W, 112)
+func _enter_rect() -> Rect2:
+	return Rect2(1500, 944, 232 if _waits_anew(sel) else 360, 62)
+
+## Beside it, where a kept run waits: the level from its beginning.
+func _anew_rect() -> Rect2:
+	return Rect2(1744, 944, 116, 62)
+
+## Where place i lies in the picture of the map (far outside when it is behind the curve).
+func _place_seen(i: int, up: float = 0.0) -> Vector2:
+	var L: Array = globe.nodes[i]["at"]
+	return globe.seen(L[0], L[1], float(L[2]) + up)
+
+## What place i is called.
+static func _place_name(i: int) -> String:
+	var P: Dictionary = places()[i]
+	if not P["stop"]:
+		return String(Campaign.level(P["level"])["name"])
+	return Campaign.inter(P["level"]).get("name", STOPS[P["level"]])
 
 ## Rows of a list of the title (title_list_rows): x 150, 900 wide, 64 high with a gap of 8, closer when they would
 ## run into the hints.
-func _list_rows(n: int, y: float = 320.0, h: float = 64.0, gap: float = 8.0) -> Array:
-	var st := minf(h + gap, (H - 110.0 - y + gap) / maxf(1.0, n))
+func _list_rows(n: int, y: float = 336.0, h: float = 64.0, gap: float = 8.0) -> Array:
+	var st := minf(h + gap, (H - 152.0 - y + gap) / maxf(1.0, n))
 	var rows: Array = []
 	for i in n:
 		rows.append(Rect2(150, y + i * st, 900, st - gap))
@@ -710,21 +869,22 @@ func _back_rect() -> Rect2:
 # ---------------------------------------------------------------- drawing
 
 func _draw() -> void:
-	if mode == "talents":
+	if mode == "talents":                 # the window lies over it; its head stands on the same dark bar as in the pause
+		Ui.fade_v(self, Rect2(0, 0, W, H), Color(0.02, 0.022, 0.032, 0.95), Color(0.02, 0.022, 0.032, 0.8))
 		return
 	if mode == "splash":
 		_splash()
 		return
-	_scene_veil(0.55 if mode in ["slots", "class", "levels"] else (0.35 if mode in ["new_confirm", "test"] else (0.5 if mode in ["credits", "chronicle"] else 0.0)))
+	if mode == "levels":
+		_map()
+		_note_draw()
+		return
+	_scene_veil(0.55 if mode == "slots" else (0.35 if mode in ["new_confirm", "test"] else (0.5 if mode in ["credits", "chronicle"] else 0.0)))
 	match mode:
 		"slots":
 			_slots()
 		"main":
 			_main()
-		"class":
-			_classes()
-		"levels":
-			_levels()
 		"settings":
 			_settings()
 		"new_confirm":
@@ -751,113 +911,82 @@ func _scene_veil(veil: float) -> void:
 func _fade_x(x0: float, x1: float, a: Color, b: Color) -> void:
 	draw_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, H), Vector2(x0, H)]), PackedColorArray([a, b, b, a]))
 
-## Heading of a title screen: the amber bar, the name, a line under it (title_head).
+## Heading of a title screen: the name, a line that runs out under it.
 func _head(title: String, sub: String = "") -> void:
-	draw_rect(Rect2(150, 128, 72, 7), Ui.ACCENT)
-	Ui.text(self, Ui.serif_b(), 146, 192, title, 64, Ui.TEXT, 0, 0.8)
+	var w := Ui.text(self, Ui.serif_b(), 146, 176, title, 58, Ui.GOLD_HI, 0, 0.9)
+	var y := 222.0
+	Ui.diamond(self, 154, y, 5.0, Ui.GOLD)
+	draw_polygon(PackedVector2Array([Vector2(168, y - 0.5), Vector2(maxf(520.0, 200.0 + w), y - 0.5), Vector2(maxf(520.0, 200.0 + w), y + 1), Vector2(168, y + 1)]),
+		PackedColorArray([Color(Ui.GOLD, 0.8), Color(Ui.GOLD, 0.0), Color(Ui.GOLD, 0.0), Color(Ui.GOLD, 0.8)]))
 	if sub != "":
-		Ui.text(self, Ui.sans(), 150, 252, sub, 22, Ui.TEXT2, 0, 0.7)
+		Ui.text(self, Ui.sans(), 150, 254, sub, 21, Ui.TEXT2, 0, 0.7)
 
-## Key hints at the bottom: [[keys], what they do] (uk_hints).
-func _hints(x: float, list: Array) -> float:
-	var y := H - 76.0
-	for h in list:
-		for k in h[0]:
-			var kw := maxf(34.0, Ui.text_w(Ui.cond_b(), k, 17) + 18.0)
-			var r := Rect2(x, y - 17, kw, 34)
-			draw_rect(r, Color(0.08, 0.09, 0.12, 0.9))
-			draw_rect(r, Color(Ui.TEXT, 0.35), false, 1.5)
-			Ui.text(self, Ui.cond_b(), r.get_center().x, y, k, 17, Ui.TEXT, 1, 0.0)
-			x += kw + 6.0
-		x += 6.0
-		x += Ui.text(self, Ui.sans(), x, y, h[1], 19, Ui.TEXT2, 0, 0.6) + 34.0
-	return x
+func _hints(x: float, list: Array) -> void:
+	Ui.keys(self, x, H - 76.0, list)
 
 ## "Esc Zurueck" at the bottom right; a click on it goes back as well.
 func _back_hint() -> void:
 	var r := _back_rect()
 	var over := r.has_point(Ui.mouse(self))
-	if over:
-		draw_rect(r.grow(4), Color(Ui.GOLD_HI, 0.08))
-	var kr := Rect2(r.position.x, r.get_center().y - 17, 46, 34)
-	draw_rect(kr, Color(0.08, 0.09, 0.12, 0.9))
-	draw_rect(kr, Color(Ui.TEXT, 0.35), false, 1.5)
-	Ui.text(self, Ui.cond_b(), kr.get_center().x, r.get_center().y, "Esc", 17, Ui.TEXT, 1, 0.0)
-	Ui.text(self, Ui.sans(), kr.end.x + 12, r.get_center().y, "Zurueck", 19, Ui.GOLD_HI if over else Ui.TEXT2, 0, 0.6)
+	var w := Ui.key(self, r.position.x, r.get_center().y, "Esc")
+	Ui.text(self, Ui.sans(), r.position.x + w + 12, r.get_center().y, "Zurueck", 19, Ui.GOLD_HI if over else Ui.TEXT2, 0, 0.6)
 
-func _button(r: Rect2, label: String, state: int) -> void:
-	# state 0 quiet, 1 under the pointer, 2 the marked one
-	var hi := state > 0
-	draw_rect(r, Color(0.16, 0.12, 0.07, 0.95) if hi else Color(0.06, 0.05, 0.06, 0.95))
-	if hi:
-		Ui.fade_v(self, r, Color(Ui.GOLD_HI, 0.3 if state == 1 else 0.18), Color(Ui.GOLD_LO, 0.05))
-	draw_rect(r, Ui.GOLD_HI if state == 1 else (Ui.GOLD if state == 2 else Ui.GOLD_LO), false, 2.0)
-	Ui.text(self, Ui.serif_b(), r.get_center().x, r.get_center().y, label, 20, Ui.GOLD_HI if hi else Ui.TEXT2, 1, 0.8)
-
-func _chip(right: float, y: float, s: String, col: Color) -> void:
-	var w := Ui.text_w(Ui.cond_b(), s, 15) + 20.0
-	var r := Rect2(right - w, y, w, 26)
-	draw_rect(r, Color(col, 0.16))
-	draw_rect(r, Color(col, 0.8), false, 1.5)
-	Ui.text(self, Ui.cond_b(), r.get_center().x, r.get_center().y, s, 15, col, 1, 0.0)
-
-## A card: the panel of the kit, the marked one lit and framed in amber.
+## A card: slate in the metal frame, the marked one lit.
 func _card(r: Rect2, on: bool, over: bool) -> void:
+	draw_rect(r.grow(14), Color(0, 0, 0, 0.4))
+	Ui.slate(self, r)
 	if on:
-		draw_rect(r.grow(7), Color(Ui.ACCENT, 0.12))
-	Ui.panel(self, r, Color(0.086, 0.1, 0.137, 0.97) if on else Color(0.059, 0.071, 0.098, 0.9), Ui.GOLD if on else (Ui.GOLD_LO.lightened(0.2) if over else Ui.GOLD_LO), 1.0 if on else 0.0)
+		Ui.fade_v(self, r, Color(Ui.GOLD, 0.16), Color(Ui.GOLD, 0.0))
+	Ui.metal(self, r, "m", 0.8 if on else (0.25 if over else 0.0))
 
 func _splash() -> void:
 	var a := clampf(splash / 0.5, 0.0, 1.0)
 	draw_rect(Rect2(0, 0, W, H), INK)
-	draw_rect(Rect2(924, 374, 72, 7), Color(Ui.ACCENT, a))
-	Ui.text(self, Ui.serif_b(), W * 0.5, 470, "FIRSTGAME", 132, Color(Ui.TEXT, a), 1, 0.0)
+	Ui.text(self, Ui.serif_b(), W * 0.5, 480, "FIRSTGAME", 132, Color(Ui.GOLD_HI, a), 1, 0.0)
 	var k := 1.0 if built else clampf(splash / SPLASH_MIN, 0.0, 0.9)
-	draw_rect(Rect2(750, 640, 420, 6), Color(1, 1, 1, 0.12 * a))
-	draw_rect(Rect2(750, 640, maxf(6.0, 420.0 * k), 6), Color(Ui.ACCENT, a))
-	Ui.text(self, Ui.sans(), W * 0.5, 692, "Weiter mit einer Taste" if built and splash >= SPLASH_MIN else "Lade ...", 20, Color(Ui.TEXT2, a), 1, 0.0)
+	draw_rect(Rect2(750, 616, 420, 3), Color(1, 1, 1, 0.12 * a))
+	draw_rect(Rect2(960 - 210 * k, 616, 420.0 * k, 3), Color(Ui.GOLD, a))
+	Ui.text(self, Ui.sans(), W * 0.5, 668, "Weiter mit einer Taste" if built and splash >= SPLASH_MIN else "Lade ...", 20, Color(Ui.TEXT2, a), 1, 0.0)
 
-## A list of the title with a value on the right (title_list_draw): the marked row lit with its amber bar.
-func _list(labels: Array, values: Array) -> void:
+## A list of the title with a value on the right (title_list_draw), drawn like the settings of the pause; keys: the
+## settings behind the first rows.
+func _list(labels: Array, values: Array, keys: Array = []) -> void:
 	var rows := _list_rows(labels.size())
 	var mouse := Ui.mouse(self)
+	var box := Rect2(rows[0].position, Vector2(rows[0].size.x, rows[-1].end.y - rows[0].position.y)).grow_individual(20, 22, 20, 22)
+	draw_rect(box.grow(14), Color(0, 0, 0, 0.4))
+	Ui.slate(self, box)
 	for i in labels.size():
 		var r: Rect2 = rows[i]
 		var on := i == sel
 		var over := r.has_point(mouse)
-		# plain rows with a thin line (uk_panel), no corner marks: the rows stand close together
-		if on:
-			draw_rect(r, Color(Color("1A1E27"), 0.92))
-			draw_rect(r, Color(1, 1, 1, 0.08))
-			draw_rect(r, Color(1, 1, 1, 0.16), false, 1.0)
-			draw_rect(Rect2(r.position.x, r.position.y + 12, 6, r.size.y - 24), Ui.ACCENT)
-		else:
-			draw_rect(r, Color(Color("0F1219"), 0.9 if over else 0.78))
-			draw_rect(r, Color(1, 1, 1, 0.16 if over else 0.07), false, 1.0)
-		if String(labels[i]) == CONFIRM[0]:          # throwing a run away is marked as such
-			draw_rect(r, Color(0.82, 0.22, 0.18, 0.16))
-			draw_rect(r, Color(0.82, 0.22, 0.18, 0.8), false, 1.0)
 		var cy := r.get_center().y
-		Ui.text(self, Ui.cond_b(), r.position.x + 32, cy, String(labels[i]).to_upper(), 24, Color(Ui.TEXT, 1.0 if on else 0.8), 0, 0.6)
-		var v := String(values[i]).to_upper()
-		if v != "":
-			var vw := Ui.text(self, Ui.cond_b(), r.end.x - 30, cy, v, 22, Ui.ACCENT if on else Ui.TEXT2, 2, 0.6)
-			if on:
-				var ax := r.end.x - 30 - vw - 22
-				draw_colored_polygon(PackedVector2Array([Vector2(ax - 6, cy - 9), Vector2(ax + 5, cy), Vector2(ax - 6, cy + 9)]), Color(Ui.ACCENT, 0.8))
+		if i < keys.size():
+			PauseMenu.option_row(self, r, labels[i], values[i], on or over, keys[i])
+		elif String(labels[i]) == CONFIRM[0]:          # throwing a run away is marked as such
+			Ui.field(self, r, 0.0, Ui.HP if on or over else Ui.GOLD_LO)
+			Ui.text(self, Ui.sans_b(), r.position.x + 20, cy, labels[i], 21, Color("FFB0A6"), 0, 0.5)
+		else:
+			Ui.field(self, r, 0.55 if on or over else 0.0)
+			Ui.text(self, Ui.sans_b(), r.position.x + 20, cy, labels[i], 21, Color.WHITE if on or over else Ui.TEXT, 0, 0.5)
+		if on:
+			draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Ui.HP if String(labels[i]) == CONFIRM[0] else Ui.GOLD)
+	Ui.metal(self, box, "m")
 
 ## The settings (title_settings_draw): the one list of Settings and the way back; Enter, a click or the right arrow
 ## turns a row on to its next value.
 func _settings() -> void:
-	_head("EINSTELLUNGEN", "Gilt fuer alle Spielstaende.")
+	_head("Einstellungen", "Gilt fuer alle Spielstaende.")
 	var labels: Array = []
 	var values: Array = []
+	var keys: Array = []
 	for r in Settings.rows():
 		labels.append(r[0])
 		values.append(r[1])
+		keys.append(r[2])
 	labels.append("Zurueck zum Titel")
 	values.append("")
-	_list(labels, values)
+	_list(labels, values, keys)
 	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Aendern"]])
 	_back_hint()
 
@@ -867,20 +996,21 @@ func _credits_back_rect() -> Rect2:
 ## Musik und Lizenzen (title_credits_draw): the pieces of Kevin MacLeod with the line his licence asks for, under
 ## them our own pieces (Music.OWN), and the fonts under the SIL Open Font License; Esc, Enter or the button go back.
 func _credits() -> void:
-	_head("MUSIK UND LIZENZEN")
+	_head("Musik und Lizenzen")
 	var x0 := 150.0
 	var y0 := 300.0
 	var cw := (1620.0 - 90.0) * 0.5
 	var card := Rect2(x0, y0, 1620, H - 150 - 36 - y0)
-	Ui.panel(self, card, Color(0.059, 0.071, 0.098, 0.82), Ui.GOLD_LO)
-	Ui.text(self, Ui.cond_b(), x0 + 30, y0 + 32, "MUSIK - KEVIN MACLEOD (INCOMPETECH.COM)", 17, Ui.ACCENT, 0, 0.0)
+	Ui.slate(self, card)
+	Ui.metal(self, card, "m")
+	Ui.text(self, Ui.cond_b(), x0 + 30, y0 + 32, "MUSIK  ·  KEVIN MACLEOD (INCOMPETECH.COM)", 18, Ui.GOLD, 0, 0.0)
 	for i in Music.CREDITS.size():
 		var y := y0 + 66 + i * 35
 		draw_rect(Rect2(x0 + 30, y, cw, 1), Color(1, 1, 1, 0.07))
 		Ui.text(self, Ui.sans(), x0 + 30, y + 19, Music.CREDITS[i][0], 19, Ui.MUTED, 0, 0.0)
 		Ui.text(self, Ui.sans_b(), x0 + 30 + cw * 0.42, y + 19, "\"%s\"" % Music.CREDITS[i][1], 19, Ui.TEXT, 0, 0.0)
 	var oy := _para(x0 + 30, y0 + 66 + Music.CREDITS.size() * 35 + 22, Music.CREDIT_LINE, cw) + 22.0
-	Ui.text(self, Ui.cond_b(), x0 + 30, oy, "EIGENE MUSIK", 17, Ui.ACCENT, 0, 0.0)
+	Ui.text(self, Ui.cond_b(), x0 + 30, oy, "EIGENE MUSIK", 18, Ui.GOLD, 0, 0.0)
 	for i in Music.OWN.size():
 		var y := oy + 20 + i * 40
 		draw_rect(Rect2(x0 + 30, y, cw, 1), Color(1, 1, 1, 0.07))
@@ -888,7 +1018,7 @@ func _credits() -> void:
 		Ui.text(self, Ui.sans_b(), x0 + 30 + cw * 0.42, y + 21, "Eigenes Stueck", 19, Ui.TEXT, 0, 0.0)
 	_para(x0 + 30, oy + 20 + Music.OWN.size() * 40 + 22, Music.OWN_LINE, cw)
 	var fx := x0 + 60 + cw
-	Ui.text(self, Ui.cond_b(), fx, y0 + 32, "SCHRIFTEN - SIL OPEN FONT LICENSE 1.1", 17, Ui.ACCENT, 0, 0.0)
+	Ui.text(self, Ui.cond_b(), fx, y0 + 32, "SCHRIFTEN  ·  SIL OPEN FONT LICENSE 1.1", 18, Ui.GOLD, 0, 0.0)
 	for i in FONTS.size():
 		var y := y0 + 66 + i * 40
 		draw_rect(Rect2(fx, y, cw, 1), Color(1, 1, 1, 0.07))
@@ -896,13 +1026,14 @@ func _credits() -> void:
 		Ui.text(self, Ui.sans(), fx + cw, y + 21, FONTS[i][1], 19, Ui.MUTED, 2, 0.0)
 	_para(fx, y0 + 66 + FONTS.size() * 40 + 22, "Die Schriften liegen mit ihren Lizenztexten unter assets/fonts und duerfen frei genutzt und weitergegeben werden.", cw)
 	var b := _credits_back_rect()
-	_button(b, "ZURUECK", 1 if b.has_point(Ui.mouse(self)) else 2)
+	Ui.button(self, b, "Zurueck", 0, b.has_point(Ui.mouse(self)))
 
 ## The chronicle (Chronicle): what this save game has found of the story.
 func _chronicle() -> void:
-	_head("CHRONIK")
+	_head("Chronik")
 	var r := Rect2(132, 262, 1656, 704)
-	Ui.panel(self, r, Color(0.059, 0.071, 0.098, 0.94), Ui.GOLD_LO)
+	Ui.slate(self, r)
+	Ui.metal(self, r, "m")
 	chronicle.draw(self, r, story)
 	_hints(132, [[["^", "v"], "Blaettern"]])
 	_back_hint()
@@ -916,152 +1047,200 @@ func _para(x: float, y: float, s: String, w: float) -> float:
 
 ## "Neues Spiel" while a run is kept (title_new_confirm_draw): what would be lost, then drop it or go back.
 func _new_confirm() -> void:
-	_head("NEUES SPIEL", "Ein neues Spiel ersetzt den gespeicherten Lauf:")
-	Ui.text(self, Ui.sans_b(), 150, 290, RunSave.info(saved), 22, Ui.ACCENT, 0, 0.7)
+	_head("Neues Spiel", "Damit geht dieser Lauf verloren: %s" % RunSave.info(saved))
 	_list(CONFIRM, ["", ""])
 	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Bestaetigen"]])
 	_back_hint()
 
 func _slots() -> void:
-	_head("SPIELSTAND WAEHLEN", "Gespeichert wird automatisch.")
+	_head("Spielstand")
 	var mouse := Ui.mouse(self)
 	for i in Saves.SLOTS:
 		var r := _slot_rect(i)
 		var info: Dictionary = peeks[i]
 		var on := i == sel
 		_card(r, on, r.has_point(mouse))
-		Ui.text(self, Ui.cond_b(), r.position.x + 30, r.position.y + 38, Saves.title(info["name"], i + 1).to_upper(), 17, Ui.ACCENT if on else Ui.MUTED, 0, 0.0)
+		var x0 := r.position.x + 34
+		var x1 := r.end.x - 34
 		if info["exists"]:
-			Ui.text(self, Ui.serif_b(), r.position.x + 30, r.position.y + 92, "KONTOSTUFE %d" % int(info["level"]), 38, Ui.TEXT, 0, 0.7)
-			var rows := [["Laeufe", str(info["runs"])], ["Spielzeit", Account.time_text(info["seconds"])],
-				["Level geschafft", "%d / %d" % [int(info["cleared"]), Campaign.count()]], ["Zuletzt", "-" if info["last"] == "" else String(info["last"])]]
+			Ui.text(self, Ui.serif_b(), x0, r.position.y + 58, Saves.title(info["name"], i + 1), 36, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.8)
+			Ui.text(self, Ui.sans(), x0, r.position.y + 100, "Kontostufe %d" % int(info["level"]), 21, Ui.TEXT2, 0, 0.6)
+			var rows := [["Level geschafft", "%d von %d" % [int(info["cleared"]), Campaign.count()]], ["Laeufe", str(info["runs"])],
+				["Spielzeit", Account.time_text(info["seconds"])], ["Zuletzt", "-" if info["last"] == "" else String(info["last"])]]
 			for k in rows.size():
-				var ry: float = r.position.y + 140 + k * 46
-				draw_rect(Rect2(r.position.x + 30, ry, r.size.x - 60, 1), Color(1, 1, 1, 0.07))
-				Ui.text(self, Ui.sans(), r.position.x + 30, ry + 24, rows[k][0], 18, Ui.MUTED, 0, 0.0)
-				Ui.text(self, Ui.sans_b(), r.end.x - 30, ry + 24, rows[k][1], 18, Ui.TEXT, 2, 0.0)
+				var ry: float = r.position.y + 150 + k * 44
+				draw_rect(Rect2(x0, ry - 22, x1 - x0, 1), Color(1, 1, 1, 0.07))
+				Ui.row(self, x0, x1, ry, rows[k][0], rows[k][1])
 			var d := _delete_rect(i)
 			if confirm == i:
-				draw_rect(d, Ui.HP)
-				Ui.text(self, Ui.serif_b(), d.get_center().x, d.get_center().y, "WIRKLICH?", 18, Color.WHITE, 1, 0.0)
-				Ui.text(self, Ui.sans(), r.position.x + 30, r.end.y - 104, "Nochmal druecken loescht ihn.", 17, Ui.HP, 0, 0.0)
-			else:
-				_button(d, "LOESCHEN", 1 if d.has_point(mouse) else 0)
+				Ui.text(self, Ui.sans(), x0, d.position.y - 26, "Nochmal druecken loescht ihn.", 18, Color("FF8D86"), 0, 0.6)
+			Ui.button(self, d, "Wirklich?" if confirm == i else "Loeschen", 1, d.has_point(mouse), confirm == i)
 		else:
-			Ui.text(self, Ui.serif_b(), r.get_center().x, r.position.y + 210, "LEER", 46, Color(Ui.TEXT, 0.45), 1, 0.0)
-			Ui.text(self, Ui.sans(), r.get_center().x, r.position.y + 262, "Neues Spiel beginnen", 20, Ui.TEXT2, 1, 0.0)
+			Ui.text(self, Ui.serif_b(), r.get_center().x, r.get_center().y - 40, "Leer", 40, Color(Ui.TEXT, 0.4), 1, 0.6)
 		var b := _load_rect(i, info["exists"])
-		_button(b, "LADEN" if info["exists"] else "NEU", 2 if on else (1 if b.has_point(mouse) else 0))
-	_hints(132, [[["<", ">"], "Waehlen"], [["Enter"], "Laden"], [["Entf"], "Loeschen"]])
+		Ui.button(self, b, "Laden" if info["exists"] else "Neu beginnen", 0 if on else 1, b.has_point(mouse))
+	_hints(150, [[["<", ">"], "Waehlen"], [["Enter"], "Laden"], [["Entf"], "Loeschen"]])
 	if chosen and Saves.exists(Saves.slot):
 		_back_hint()
 
 func _main() -> void:
 	var rows := _main_rows()
 	var mouse := Ui.mouse(self)
-	draw_rect(Rect2(150, 128, 72, 7), Ui.ACCENT)
-	Ui.text(self, Ui.serif_b(), 142, 232, "FIRSTGAME", 120, Ui.TEXT, 0, 0.6)
+	Ui.text(self, Ui.serif_b(), 142, 212, "FIRSTGAME", 112, Ui.GOLD_HI, 0, 0.9)
+	draw_polygon(PackedVector2Array([Vector2(150, 296), Vector2(860, 296), Vector2(860, 298), Vector2(150, 298)]),
+		PackedColorArray([Color(Ui.GOLD, 0.9), Color(Ui.GOLD, 0.0), Color(Ui.GOLD, 0.0), Color(Ui.GOLD, 0.9)]))
 	for i in main_list.size():
 		var r: Rect2 = rows[i]
 		var label: String = main_list[i]
-		if i == sel:
-			var sub := _main_sub(label)
-			draw_rect(Rect2(120, r.position.y + 4, 6, 82.0 if sub != "" else 50.0), Ui.ACCENT)
-			Ui.text(self, Ui.serif_b(), 150, r.position.y + 36, label.to_upper(), 50, Ui.TEXT, 0, 0.8)
-			if sub != "":
-				Ui.text(self, Ui.sans(), 152, r.position.y + 84, sub, 21, Color("D7DCE5"), 0, 0.7)
+		var on := i == sel
+		var over := r.has_point(mouse)
+		if on:
+			draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+				PackedColorArray([Color(Ui.GOLD, 0.24), Color(Ui.GOLD, 0.0), Color(Ui.GOLD, 0.0), Color(Ui.GOLD, 0.24)]))
+			draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Ui.GOLD)
+		if FIRST.has(label):
+			var col := Ui.GOLD_HI if on else Color(Ui.TEXT, 0.95 if over else 0.8)
+			Ui.text(self, Ui.serif_b(), 150, r.position.y + (40 if on else 35), label, 44 if on else 36, col, 0, 0.85)
+			if on:
+				Ui.text(self, Ui.sans(), 152, r.position.y + 82, _main_sub(label), 20, Ui.TEXT2, 0, 0.7)
 		else:
-			Ui.text(self, Ui.serif_b(), 150, r.position.y + 30, label.to_upper(), 32, Color(Ui.TEXT, 0.85 if r.has_point(mouse) else 0.6), 0, 0.7)
+			var w := Ui.text(self, Ui.sans(), 150, r.get_center().y, label, 21, Ui.GOLD_HI if on else Color(Ui.TEXT2, 1.0 if over else 0.75), 0, 0.7)
+			if on and _main_sub(label) != "":
+				Ui.text(self, Ui.sans(), 150 + w + 22, r.get_center().y, _main_sub(label), 18, Ui.MUTED, 0, 0.7)
 	_account_card()
-	_hints(132, [[["^", "v"], "Waehlen"], [["Enter"], "Bestaetigen"]])
 
-## The account at the bottom right: save game, runs and time, account level with its bar, the element stock.
+## The account at the bottom right: save game, account level with its bar, the element stock.
 func _account_card() -> void:
-	var r := Rect2(W - 48 - 450, H - 48 - 212, 450, 212)
-	Ui.panel(self, r, Color(0.059, 0.071, 0.098, 0.86), Ui.GOLD_LO)
-	var x0 := r.position.x
+	var r := Rect2(W - 70 - 430, H - 70 - 190, 430, 190)
+	draw_rect(r.grow(10), Color(0, 0, 0, 0.35))
+	Ui.slate(self, r)
+	var x0 := r.position.x + 26
+	var x1 := r.end.x - 26
 	var y0 := r.position.y
 	var p := Account.progress_of(account.xp)
-	Ui.text(self, Ui.cond_b(), x0 + 26, y0 + 32, Saves.title(story.name).to_upper(), 16, Ui.ACCENT, 0, 0.0)
-	Ui.text(self, Ui.cond_b(), r.end.x - 26, y0 + 32, ("%d LAEUFE - %s" % [account.runs, Account.time_text(account.seconds)]).to_upper(), 16, Ui.MUTED, 2, 0.0)
-	Ui.text(self, Ui.serif_b(), x0 + 26, y0 + 74, "KONTOSTUFE %d" % int(p[0]), 32, Ui.TEXT, 0, 0.6)
-	Ui.text(self, Ui.sans(), r.end.x - 26, y0 + 76, "%d / %d EP" % [int(p[1]), int(p[2])], 17, Ui.MUTED, 2, 0.0)
-	var bar := Rect2(x0 + 26, y0 + 104, r.size.x - 52, 6)
-	draw_rect(bar, Color(1, 1, 1, 0.1))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(p[1]) / maxf(1.0, float(p[2])), 0.0, 1.0), bar.size.y)), Ui.ACCENT)
+	Ui.text(self, Ui.serif_b(), x0, y0 + 38, Saves.title(story.name), 26, Ui.GOLD_HI, 0, 0.7)
+	Ui.text(self, Ui.sans(), x1, y0 + 40, "%d Laeufe, %s" % [account.runs, Account.time_text(account.seconds)], 17, Ui.MUTED, 2, 0.5)
+	Ui.text(self, Ui.sans_b(), x0, y0 + 78, "Kontostufe %d" % int(p[0]), 20, Ui.TEXT, 0, 0.6)
+	Ui.text(self, Ui.sans(), x1, y0 + 78, "%d / %d Erfahrung" % [int(p[1]), int(p[2])], 17, Ui.MUTED, 2, 0.5)
+	var bar := Rect2(x0, y0 + 98, x1 - x0, 6)
+	draw_rect(bar, Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(p[1]) / maxf(1.0, float(p[2])), 0.0, 1.0), bar.size.y)), Ui.GOLD)
 	for e in ElementBank.COUNT:
-		var cx := x0 + 54 + e * (r.size.x - 108) / (ElementBank.COUNT - 1)
+		var cx := x0 + 20 + e * (r.size.x - 92) / (ElementBank.COUNT - 1)
 		var v := bank.stock[e]
-		Ui.element_gem(self, cx, y0 + 144, 13.0, e, v > 0.0)
-		Ui.text(self, Ui.cond_b(), cx, y0 + 180, str(int(v)) if v > 0.0 else "-", 17, Color(Ui.TEXT, 1.0 if v > 0.0 else 0.55), 1, 0.0)
+		Ui.element_gem(self, cx, y0 + 134, 12.0, e, v > 0.0)
+		Ui.text(self, Ui.cond_b(), cx, y0 + 166, str(int(v)) if v > 0.0 else "-", 17, Color(Ui.TEXT, 1.0 if v > 0.0 else 0.5), 1, 0.4)
+	Ui.metal(self, r, "s")
 
-func _classes() -> void:
-	_head("KLASSE WAEHLEN", "Neues Spiel - zuerst die Klasse, danach das Level.")
+# ---------------------------------------------------------------- the world map
+
+func _map() -> void:
+	draw_rect(Rect2(0, 0, W, H), INK)
+	if globe != null:
+		draw_texture_rect(globe.get_texture(), Rect2(0, 0, MAP_W, H), false)
+		_map_names()
+		if globe.ready_share < 1.0:
+			draw_rect(Rect2(0, 0, MAP_W, H), Color(INK, 0.55))
+			draw_rect(Rect2(MAP_W * 0.5 - 160, 540, 320, 3), Color(1, 1, 1, 0.14))
+			draw_rect(Rect2(MAP_W * 0.5 - 160, 540, 320 * globe.ready_share, 3), Ui.GOLD)
+	Ui.fade_v(self, Rect2(0, 0, MAP_W, 150), Color(INK, 0.6), Color(INK, 0.0))
+	Ui.fade_v(self, Rect2(0, 900, MAP_W, 180), Color(INK, 0.0), Color(INK, 0.85))
+	Ui.keys(self, 60, H - 34.0, [[["<", ">"], "Laufen"], [["Q", "E"], "Klasse"]]
+		+ ([[["Enter"], "Fortsetzen"], [["N"], "Neu beginnen"]] if _waits_anew(sel) else [[["Enter"], "Betreten"]]))
+	var b := _back_rect()
+	var kw := Ui.key(self, b.position.x, b.get_center().y, "Esc")
+	Ui.text(self, Ui.sans(), b.position.x + kw + 12, b.get_center().y, "Zurueck", 19, Ui.GOLD_HI if b.has_point(Ui.mouse(self)) else Ui.TEXT2, 0, 0.6)
+	_level_window()
+
+## The names of the places over the world, once they come up behind its curve; the stops smaller.
+func _map_names() -> void:
 	var mouse := Ui.mouse(self)
+	for i in _count():
+		var N: Dictionary = globe.nodes[i]
+		var way := absf(float(N["at"][0]) - globe.at)
+		if way < 1.6 or way > 34.0:
+			continue
+		var p := _place_seen(i, 1.6 if N["stop"] else 3.0)
+		if p.x < 40 or p.x > MAP_W - 40 or p.y < 60 or p.y > 980:
+			continue
+		var a := smoothstep(34.0, 29.0, way) * (smoothstep(1.6, 4.0, way) if float(N["at"][0]) > globe.at else smoothstep(5.0, 8.0, way))   # behind her it does not lie on her
+		var open := account.unlocked(int(N["level"])) if not N["stop"] else account.cleared > int(N["level"])
+		var over := _place_seen(i).distance_to(mouse) < 46.0
+		var name := _place_name(i)
+		var size := 19 if N["stop"] else 25
+		var w := Ui.text_w(Ui.serif_b(), name, size) + (26.0 if not open else 0.0)
+		Ui.fade_h(self, Rect2(p.x - w * 0.5 - 46, p.y - size * 0.9, w + 92, size * 1.8), Color(INK, 0.6 * a), 0.3)
+		if not open:
+			_lock(p.x - w * 0.5 + 6, p.y, size / 31.0, Color(Ui.MUTED, a))
+		Ui.text(self, Ui.serif_b(), p.x + (13.0 if not open else 0.0), p.y, name, size,
+			Color(Color.WHITE if over else (Ui.GOLD_HI if open else Ui.TEXT2), a), 1, 0.9)
+		if over:
+			draw_arc(_place_seen(i), 30.0, 0.0, TAU, 40, Color(Ui.GOLD_HI, 0.8 * a), 2.0, true)
+
+## A small padlock.
+func _lock(x: float, y: float, k: float, col: Color) -> void:
+	draw_arc(Vector2(x, y - 3 * k), 5.5 * k, PI, TAU, 12, col, 2.4 * k, true)
+	draw_rect(Rect2(x - 8 * k, y - 2 * k, 16 * k, 12 * k), col)
+
+## The window beside the map: the level she stands at, both classes, the way in.
+func _level_window() -> void:
+	var P: Dictionary = places()[sel]
+	var stop: bool = P["stop"]
+	var d := Campaign.level(P["level"])
+	var open := account.cleared > int(P["level"]) if stop else account.unlocked(P["level"])
+	var done: bool = not stop and int(P["level"]) < account.cleared
+	var mouse := Ui.mouse(self)
+	draw_rect(Rect2(MAP_W, 0, W - MAP_W, H), INK)
+	Ui.slate(self, Rect2(MAP_W, 0, W - MAP_W, H))
+	draw_polygon(PackedVector2Array([Vector2(MAP_W - 40, 0), Vector2(MAP_W, 0), Vector2(MAP_W, H), Vector2(MAP_W - 40, H)]),
+		PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.7), Color(0, 0, 0, 0.7), Color(0, 0, 0, 0)]))
+	var r := Rect2(MAP_W + 32, 36, W - MAP_W - 64, H - 72)
+	var x0 := 1500.0
+	var x1 := 1860.0
+	var pic := Ui.tex(d["preview"])
+	var pr := Rect2(r.position, Vector2(r.size.x, 236))
+	draw_texture_rect(pic, pr, false, Color.WHITE if open else Color(0.62, 0.64, 0.72))
+	Ui.fade_v(self, Rect2(pr.position + Vector2(0, 110), Vector2(pr.size.x, 126)), Color(0.05, 0.055, 0.075, 0.0), Color(0.05, 0.055, 0.075, 1.0))
+	var state := _stop_state(sel) if stop else ""
+	done = done or state == "won"
+	var st := ("Zwischenlevel" + (", geschafft" if done else "")) if stop else ("Geschafft" if done else ("Offen" if open else "Gesperrt"))
+	Ui.text(self, Ui.sans_b(), x0, 288, st, 18, Ui.UP if done else (Ui.GOLD if open else Ui.MUTED), 0, 0.7)
+	var name := _place_name(sel)
+	Ui.text(self, Ui.serif_b(), x0, 328, name, Ui.fit_size(Ui.serif_b(), name, 34, x1 - x0, 22), Ui.GOLD_HI, 0, 0.8)
+	var y := Words.para(self, Ui.sans(), "Ein einzelner Kampf gegen einen entfesselten Boss." if stop else String(d["desc"]), x0, 372, 20, x1 - x0, Ui.TEXT2)
+	if stop:
+		Words.para(self, Ui.sans(), _stop_text(sel), x0, y + 4, 18, x1 - x0, Ui.GOLD if state == "ready" else Ui.MUTED)
+	else:
+		if not open:
+			Words.para(self, Ui.sans(), "Zaehlt erst, wenn der Weg bis hier frei ist.", x0, y + 2, 18, x1 - x0, Ui.MUTED)
+		var rows := [["Gegner, Leben", "x " + _num(d["hp"])], ["Gegner, Schaden", "x " + _num(d["dmg"])], ["Erfahrung", "x " + _num(d["xp"])], ["Dauer", "30 Minuten"]]
+		for k in rows.size():
+			Ui.row(self, x0, x1, 492 + k * 32, rows[k][0], rows[k][1], 19)
 	for i in CLASSES.size():
-		var r := _class_rect(i)
-		var on := i == sel
+		var c := _class_rect(i)
+		var on := i == klass
+		var over := c.has_point(mouse)
+		Ui.field(self, c, 1.0 if on else (0.3 if over else 0.0))
+		_portrait(CLASSES[i], Rect2(c.position + Vector2(3, 3), Vector2(c.size.x - 6, 166)), 1.0 if on else (0.75 if over else 0.5))
+		Ui.text(self, Ui.serif_b(), c.get_center().x, c.end.y - 45, CLASS_NAMES[i], 21, Ui.GOLD_HI if on else Ui.TEXT2, 1, 0.7)
+		var place := _place_name(sel if on else _place_of(CLASSES[i]))
+		Ui.text(self, Ui.sans(), c.get_center().x, c.end.y - 19, place, Ui.fit_size(Ui.sans(), place, 15, c.size.x - 14, 12), Ui.MUTED, 1, 0.5)
 		if on:
-			draw_rect(r, Color(1, 1, 1, 0.07))
-			draw_rect(r, Color(1, 1, 1, 0.12), false, 1.0)
-			draw_rect(Rect2(r.position.x, r.position.y + 14, 6, r.size.y - 28), Ui.ACCENT)
-		elif r.has_point(mouse):
-			draw_rect(r, Color(1, 1, 1, 0.04))
-		Ui.text(self, Ui.serif_b(), r.position.x + 36, r.position.y + 38, CLASS_NAMES[i].to_upper(), 38, Color(Ui.TEXT, 1.0 if on else 0.7), 0, 0.7)
-		Ui.text(self, Ui.sans(), r.position.x + 38, r.position.y + 76, CLASS_TEXT[i], 19, Color("D7DCE5") if on else Ui.MUTED, 0, 0.6)
-	# the card of the chosen class with her figure at rest
-	var c := Rect2(1080, 300, 620, 590)
-	Ui.panel(self, c, Color(0.059, 0.071, 0.098, 0.9), Ui.GOLD_LO)
-	Ui.fade_v(self, Rect2(c.position + Vector2(1, 1), Vector2(c.size.x - 2, 300)), Color(Ui.ACCENT, 0.1), Color(Ui.ACCENT, 0.0))
-	Ui.text(self, Ui.cond_b(), c.position.x + 30, c.position.y + 38, CLASS_NAMES[sel].to_upper(), 17, Ui.ACCENT, 0, 0.0)
-	_figure(CLASSES[sel], c.get_center().x, c.position.y + 500)
-	Ui.text(self, Ui.book(), c.get_center().x, c.end.y - 38, Story.class_text(CLASSES[sel]), 25, Chronicle.INK, 1, 0.6)
-	_hints(132, [[["^", "v"], "Klasse"], [["Enter"], "Weiter"]])
-	_back_hint()
+			Ui.metal(self, c, "s", 0.7)
+	Ui.text(self, Ui.sans(), (x0 + x1) * 0.5, 908, CLASS_TEXT[klass], 18, Ui.TEXT2, 1, 0.6)
+	var b := _enter_rect()
+	var shut := stop and state != "ready"
+	Ui.button(self, b, "Noch verschlossen" if shut else ("Fortsetzen" if _waits_anew(sel) else "Betreten"), 1 if shut else 0, b.has_point(mouse) and not shut)
+	if _waits_anew(sel):
+		Ui.button(self, _anew_rect(), "Neu", 1, _anew_rect().has_point(mouse))
+	Ui.metal(self, r, "l")
 
-## A class figure at rest, looking at the player (the first pictures of idle_down of its atlas).
-func _figure(k: String, x: float, foot: float) -> void:
-	Ui.figure(self, k, x, foot, time)
-
-func _levels() -> void:
-	_head("LEVEL WAEHLEN", "Drei Akte mit je drei Leveln. Der Endboss eines Levels oeffnet das naechste.")
-	var mouse := Ui.mouse(self)
-	for a in 3:
-		var r0 := _level_rect(a * 3)
-		Ui.text(self, Ui.cond_b(), r0.position.x + 2, r0.position.y - 20, "AKT %d" % (a + 1), 17, Ui.MUTED, 0, 0.0)
-	for i in Campaign.count():
-		var r := _level_rect(i)
-		var d := Campaign.level(i)
-		var open := account.unlocked(i)
-		var done := i < account.cleared
-		var fa := 1.0 if open else 0.45
-		_card(r, i == sel, r.has_point(mouse))
-		Ui.text(self, Ui.serif_b(), r.position.x + 24, r.position.y + 36, "LEVEL %d" % int(d["stage"]), 28, Color(Ui.TEXT, fa), 0, 0.6)
-		var st := "GESCHAFFT" if done else ("FREI" if open else "GESPERRT")
-		_chip(r.end.x - 20, r.position.y + 18, st, Ui.UP if done else (Ui.ACCENT if open else Ui.MUTED))
-		Ui.text(self, Ui.sans(), r.position.x + 24, r.position.y + 70, d["world_name"], 19, Color(Ui.TEXT2, fa), 0, 0.0)
-		Ui.text(self, Ui.sans(), r.position.x + 24, r.position.y + 94, "Gegner x%s Leben, x%s Schaden" % [_num(d["hp"]), _num(d["dmg"])], 15, Color(Ui.MUTED, fa), 0, 0.0)
-	# the chosen level
-	var d := Campaign.level(sel)
-	var r0 := _level_rect(0)
-	var p := Rect2(r0.position.x, r0.position.y + 3 * 126 + 20, 3 * LEVEL_W + 72, H - 96 - (r0.position.y + 3 * 126 + 20))
-	Ui.panel(self, p, Color(0.059, 0.071, 0.098, 0.9), Ui.GOLD_LO)
-	var tx := p.position.x + 30
-	if d["preview"] != "":
-		var tex := Ui.tex(d["preview"])
-		var ih := p.size.y - 36
-		var iw := tex.get_width() * ih / tex.get_height()
-		var ir := Rect2(p.position.x + 18, p.position.y + 18, iw, ih)
-		draw_texture_rect(tex, ir, false)
-		draw_rect(ir, Color(Ui.GOLD_LO, 0.8), false, 1.5)
-		tx = ir.end.x + 28
-	Ui.text(self, Ui.cond_b(), tx, p.position.y + 34, String(d["label"]).to_upper(), 17, Ui.ACCENT, 0, 0.0)
-	Ui.text(self, Ui.serif_b(), tx, p.position.y + 74, String(d["world_name"]).to_upper(), 34, Ui.TEXT, 0, 0.6)
-	var line: String = d["desc"] + " 30 Minuten, drei Hauptbosse; der Endboss oeffnet das naechste Level." if account.unlocked(sel) \
-		else d["desc"] + " Gesperrt, bis der Endboss von %s besiegt ist. Betreten geht trotzdem; der Fortschritt zaehlt erst, wenn es frei ist." % Campaign.level(sel - 1)["label"]
-	draw_multiline_string(Ui.sans(), Vector2(tx, p.position.y + 122), line, HORIZONTAL_ALIGNMENT_LEFT, p.end.x - tx - 30, 19, 4, Ui.TEXT2)
-	_hints(132, [[["^", "v", "<", ">"], "Waehlen"], [["Enter"], "Starten"]])
-	_back_hint()
+## Head and shoulders of a class in a box, cut from her large painting (tests/tools/ui/portraits.py).
+func _portrait(k: String, r: Rect2, light: float) -> void:
+	var t := Ui.tex("hero_" + k)
+	var cut_ := {"samurai": Rect2(150, 0, 330, 326), "mage": Rect2(0, 0, 304, 300)}[k] as Rect2
+	draw_texture_rect_region(t, r, cut_, Color(light, light, light))
+	Ui.fade_v(self, Rect2(r.position + Vector2(0, r.size.y * 0.6), Vector2(r.size.x, r.size.y * 0.4)), Color(0.02, 0.024, 0.04, 0.0), Color(0.02, 0.024, 0.04, 0.95))
 
 ## A factor as the level choice writes it: two places, a comma.
 static func _num(v: float) -> String:

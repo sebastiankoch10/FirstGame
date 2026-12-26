@@ -9,7 +9,7 @@ Erzählt die Geschichte aus [[Geschichte & Welt]] (dort steht das Soll samt alle
 
 ## Texte
 - Einzige Quelle ist die Notiz [[Geschichte & Welt]]. `python tests/tools/godot/build_story.py` liest sie und schreibt `godot/data/story.json`; mit `check` vergleicht es nur. Geprüft werden dabei: höchstens 90 Zeichen, kein Ausrufezeichen, nie das Wort „Tod“, die neun Endboss-Sätze ergeben ISEBRANDE.
-- Sätze und Bossnamen haben echte Umlaute, die übrige Oberfläche schreibt weiter ae/oe/ue. Schrift der Sätze: Alegreya Italic (`Ui.book()`).
+- Sätze und Bossnamen haben echte Umlaute in den Daten; die übrigen Texte stehen mit ae/oe/ue im Code, die Anzeige setzt ihre Umlaute (`Words.de`). Schrift der Sätze: Alegreya Italic (`Ui.book()`).
 
 ## Was wann kommt (`godot/scripts/sim/story.gd`, `Story`)
 | Was | Regel |

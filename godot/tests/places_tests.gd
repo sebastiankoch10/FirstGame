@@ -291,7 +291,7 @@ func test_goals() -> void:
 	for g in P.goals:
 		ids[g["id"]] = true
 	T.check("places: two different goals of the run", P.goals.size() == Places.GOALS and ids.size() == 2)
-	P.goals = [{"id": "ruin", "text": "Erkunde eine Ruine.", "target": 1, "progress": 0, "done": false, "base": 0},
+	P.goals = [{"id": "ruin", "text": "Ruine erkunden", "target": 1, "progress": 0, "done": false, "base": 0},
 		{"id": "kills", "text": "Besiege 400 Monster.", "target": 400, "progress": 0, "done": false, "base": s.kills}]
 	var x0: float = s.account.xp
 	var o := _first(s, "ruin")
@@ -301,7 +301,7 @@ func test_goals() -> void:
 	var e: Array = T.events(s, "goal_done")
 	T.check("places: a goal done gives 600 experience of the account (times the factor of the level)", P.goals[0]["done"] and not P.goals[1]["done"]
 		and T.near(s.account.xp - x0, Places.GOAL_XP * s.level_xp) and e.size() == 1
-		and e[0]["text"] == "Ziel erfuellt: Erkunde eine Ruine. (+600 Erfahrung)", str(e))
+		and e[0]["text"] == "Aufgabe geschafft: Ruine erkunden", str(e))
 	s.kills += 399
 	s.step({})
 	T.check("places: a count goal shows its progress", P.goals[1]["progress"] == 399 and not P.goals[1]["done"])

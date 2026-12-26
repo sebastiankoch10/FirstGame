@@ -204,7 +204,7 @@ func test_offers() -> void:
 		C.give(s, f.id, 9)
 		f.runes.assign(Runes.ALL if f.active else Runes.GUARDING)
 	var info := s.offers(31, "levelup")
-	T.check("offers: a complete build gets the information card", info.size() == 1 and info[0]["id"] == Abilities.INFO and C.card(s, info[0])["title"] == "Build vollstaendig", str(info))
+	T.check("offers: a complete build gets the information card", info.size() == 1 and info[0]["id"] == Abilities.INFO and C.card(s, info[0])["title"] == "Alles erreicht", str(info))
 	# the cards of the level-up and the choice
 	s = T.quiet()
 	s.progress.xp = 5.0
@@ -283,17 +283,20 @@ func test_finished_offers() -> void:
 	var c5: Dictionary = m.abilities.card(m, {"id": 751, "level": 0, "active": false})
 	var c6: Dictionary = m.abilities.card(m, {"id": 103, "level": 0, "active": true})
 	T.check("finished offers: a passive that strikes counts, one that only heals does not", not c5.has("mates") and c6.get("mates", []).size() == 2, str(c6.get("mates", [])))
-	# every finished ability fits its card: the whole text, every value above the lines over the button
+	# every ability fits its card at every rank: the whole sentence, what the rank brings, every value
 	var bad: Array = []
 	for id in pool:
-		var c: Dictionary = m.abilities.card(m, {"id": id, "level": 0, "active": AbilityData.is_active(id)})
-		var n: int = (c["rows"] as Array).size()
-		for foot in 3:
-			var fit: Dictionary = Screens.card_fit(c, foot)
-			var last: float = float(fit["ry"]) + (n - 1) * float(fit["rs"]) + float(fit["rs"]) * 0.5
-			if int(fit["lines"]) != -1 or int(fit["size"]) < 14 or (n > 0 and last > Screens.card_limit(int(fit["foot"])) + 0.01) or (foot > 0 and int(fit["foot"]) < 1):
-				bad.append("%d/%d" % [id, foot])
-	T.check("finished offers: the text and the values of every one of the 112 fit the card", bad.is_empty(), str(bad))
+		for rank in AbilityData.MAX_RANK:
+			var c: Dictionary = m.abilities.card(m, {"id": id, "level": rank, "active": AbilityData.is_active(id)})
+			if not ChoiceWindow.layout(c)["fits"]:
+				bad.append("%d/%d" % [id, rank + 1])
+	T.check("finished offers: sentence and values of every one of the 112 fit the card at every rank", bad.is_empty(), str(bad))
+	var words: Array = []
+	for id in pool:
+		for part in AbilityData.text(id).split("[").slice(1):
+			if Words.key_of(part.get_slice("]", 0)) == "":
+				words.append("%d %s" % [id, part])
+	T.check("texts: every marked word has its explanation", words.is_empty(), str(words))
 
 ## What the elements leave on an enemy (enemy_pursue): frost slows to 35 %, a shock to 80 %, ice holds in place.
 func test_status() -> void:

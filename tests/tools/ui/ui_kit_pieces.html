@@ -28,30 +28,6 @@ const CO = '<i class="co tl"></i><i class="co tr"></i><i class="co bl"></i><i cl
 const svg = (inner, cx, cy) => `<svg class="abs" style="left:0;top:0" width="${W}" height="${H}" viewBox="${-cx} ${-cy} ${W} ${H}">${inner}</svg>`;
 
 const PIECES = {
-  // life globe and element globe: 0 the ring on its foot with the dark glass, 1 the glass over the liquid
-  globe(f) {
-    const r = 78;
-    if (f == 1) return svg(`<defs>
-        <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.78)"/></radialGradient>
-        <radialGradient id="hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,255,255,.34)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient></defs>
-      <circle r="${r}" fill="url(#sh)"/>
-      <ellipse cx="-30" cy="-42" rx="34" ry="18" fill="url(#hl)" transform="rotate(-32 -30 -42)"/>
-      <path d="M-58 44A72 72 0 0 0 30 66" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3" stroke-linecap="round"/>`, W / 2, W / 2);
-    let ticks = '';
-    for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24, l = i % 4 ? 3 : 6; ticks += `<line x1="${Math.cos(a) * 90}" y1="${Math.sin(a) * 90}" x2="${Math.cos(a) * (90 - l)}" y2="${Math.sin(a) * (90 - l)}" stroke="rgba(20,12,6,.75)" stroke-width="1.4"/>`; }
-    return svg(`<defs>${BRONZE('br')}<filter id="ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".7"/></filter></defs>
-      <path d="M-66 72Q0 104 66 72L84 121H-84Z" fill="url(#br)" stroke="#070506" stroke-width="1.5"/>
-      <path d="M-52 96Q0 112 52 96" fill="none" stroke="rgba(20,12,6,.7)" stroke-width="1.5"/>
-      <g filter="url(#ds)"><circle r="98" fill="url(#br)" stroke="#070506" stroke-width="1.5"/></g>
-      ${ticks}
-      <circle r="84" fill="#070506"/><circle r="82" fill="none" stroke="#e3bd72" stroke-opacity=".55" stroke-width="1"/>
-      <circle r="${r}" fill="#0d080b"/>`, W / 2, W / 2);
-  },
-  // element container: 0 bronze ring with the dark glass, 1 the light on the glass
-  phial(f) {
-    if (f == 1) return svg(`<circle r="19" fill="none" stroke="rgba(227,189,114,.35)" stroke-width="1"/><ellipse cx="-6" cy="-9" rx="8" ry="4" fill="rgba(255,255,255,.2)" transform="rotate(-30 -6 -9)"/>`, W / 2, H / 2);
-    return svg(`<defs>${BRONZE('br')}</defs><circle r="22" fill="url(#br)" stroke="#070506" stroke-width="1.2"/><circle r="19" fill="#0b080d"/>`, W / 2, H / 2);
-  },
   // the seven element signs, white (tinted in the game)
   elem(f) { return `<svg class="abs" style="left:0;top:0" width="${W}" height="${H}" viewBox="0 0 24 24"><path fill-rule="evenodd" fill="#fff" d="${GLYPH[f]}"/></svg>`; },
   // a life: 0 left, 1 lost
@@ -59,23 +35,11 @@ const PIECES = {
     const on = f == 0;
     return `<svg class="abs" style="left:0;top:0" width="26" height="24" viewBox="0 0 26 24"><path d="M13 22C4 15 1.5 11 1.5 7.2A5.6 5.6 0 0 1 13 5a5.6 5.6 0 0 1 11.5 2.2C24.5 11 22 15 13 22z" fill="${on ? '#d4262c' : '#1b1418'}" stroke="${on ? '#f1d596' : '#5d4a2c'}" stroke-width="1.4"/>${on ? '<path d="M7 5.5a3.4 3.4 0 0 0-2.8 3.2" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4" stroke-linecap="round"/>' : ''}</svg>`;
   },
-  // the stone plate under the abilities (600 x 104, its shadow and corners around it; the HUD stretches it, Hud._stone)
-  plate() { return `<div class="pn" style="left:44px;top:30px;width:600px;height:104px"><div class="noise"></div>${CO}</div>`; },
   // frame of the minimap (236 x 236): 0 the stone under the map, 1 the shade over it and the corners
   mapframe(f) {
     if (f == 1) return `<div class="abs" style="left:44px;top:30px;width:236px;height:236px"><div class="abs" style="inset:8px;box-shadow:inset 0 0 26px rgba(0,0,0,.85)"></div>${CO}</div>`;
     return `<div class="pn" style="left:44px;top:30px;width:236px;height:236px"><div class="noise"></div></div>`;
   },
-  // place of an ability (72 x 72, the symbol of 64 inside)
-  slot() { return `<div class="abs" style="left:4px;top:4px;width:72px;height:72px;background:#060508;box-shadow:0 0 0 1px #070506,0 0 0 2px #9a773e,0 0 0 3px #070506,0 0 0 4px rgba(214,169,85,.25)"></div>`; },
-  // diamond behind the rank of an ability
-  rank() { return `<div class="abs" style="left:${W / 2 - 11}px;top:${H / 2 - 11}px;width:22px;height:22px;transform:rotate(45deg);background:#130f14;box-shadow:0 0 0 1px #c9a45c"></div>`; },
-  // medallion of the level on the upper edge of the plate
-  medal() { return `<div class="abs" style="left:${W / 2 - 19}px;top:${H / 2 - 19}px;width:38px;height:38px;transform:rotate(45deg);background:linear-gradient(135deg,#2a2028,#0e0b10);box-shadow:0 0 0 1px #070506,0 0 0 2px #e3bd72,0 0 0 4px #070506,0 0 14px rgba(0,0,0,.8)"></div>`; },
-  // left end of the boss bar (the right one is mirrored)
-  bosscap() { return `<svg class="abs" style="left:0;top:0" width="64" height="38" viewBox="0 0 64 38"><path d="M2 19h22" stroke="#c9a45c" stroke-width="1.5"/><path d="M14 13l6 6-6 6-6-6z" fill="#120e12" stroke="#c9a45c" stroke-width="1.3"/><path d="M46 1l18 18-18 18-18-18z" fill="#17121a" stroke="#e3bd72" stroke-width="1.6"/><path d="M46 8l11 11-11 11-11-11z" fill="#3a0a0e" stroke="#8a6a3a" stroke-width="1"/><path d="M46 13l6 6-6 6-6-6z" fill="#e0362c"/><path d="M46 13l6 6h-12z" fill="#ff7a66"/></svg>`; },
-  // line with a diamond in its middle (under the time)
-  divider() { return `<div class="abs" style="left:0;top:4px;width:${W}px;height:11px;background:linear-gradient(90deg,transparent,rgba(214,169,85,.75) 30%,rgba(214,169,85,.75) 70%,transparent) center/100% 1px no-repeat"><div style="width:9px;height:9px;margin:0 auto;transform:translateY(1px) rotate(45deg);background:#f0d28c;box-shadow:0 0 0 2px #120e12,0 0 0 3px #b98e47"></div></div>`; },
   // the mouse pointer (Pointer): a gold blade, bright in the middle, with a dark rim that holds on any ground
   pointer() {
     const d = 'M2 2 L2 31.5 L9.4 25.2 L14.2 36.8 L20.4 34.2 L15.6 22.8 L25.4 22 Z';
@@ -83,11 +47,6 @@ const PIECES = {
       <path d="${d}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="5" stroke-linejoin="round" transform="translate(1.2 1.6)"/>
       <path d="${d}" fill="url(#pg)" stroke="#0a070b" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e3bd72" stroke-width=".9" stroke-linejoin="round"/>
       <path d="M4.2 7.4 L4.2 26.6 L9.8 21.8 Z" fill="rgba(255,255,255,.55)"/></svg>`;
-  },
-  // fills of the bars, stretched in the game: 0 life of a boss, 1 the lost part behind it, 2 experience
-  fill(f) {
-    const g = ['linear-gradient(180deg,#ff6a55 0,#d4262c 22%,#9c1119 60%,#5c060c 100%)', 'linear-gradient(180deg,#f4d58c,#b98a3c)', 'linear-gradient(180deg,#fff1c4,#d6a955 45%,#8f6a2c)'][f];
-    return `<div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:${g};${f == 0 ? 'box-shadow:inset 0 2px 0 rgba(255,255,255,.28)' : ''}"></div>`;
   },
 };
 const st = document.getElementById('st');

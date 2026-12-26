@@ -54,7 +54,7 @@ static func list(sim) -> Array:
 		if pts >= 1.0:
 			out.append(make("p%d" % f.id, 0, nm, "Faengt die naechsten %d Schaden ab." % ceili(pts), "Faehigkeit", Ui.ability_icon(f.id), -1.0, 0.0, ceili(pts)))
 		else:
-			out.append(make("p%d" % f.id, 1, nm, AbilityData.text(f.id), "Faehigkeit", Ui.ability_icon(f.id)))
+			out.append(make("p%d" % f.id, 1, nm, Words.plain(AbilityData.text(f.id)), "Zauber", Ui.ability_icon(f.id)))
 	if sim.reactions.wings_until > now:
 		out.append(make("wings", 0, "Lichtschwingen", "Du laeufst 25 % schneller.", "Reaktion aus Wind und Licht", Ui.tex("elem_5"), sim.reactions.wings_until - now))
 	if hero.guard_time > 0.0:
@@ -138,12 +138,15 @@ static func draw_sign(ci: CanvasItem, o: Dictionary, x: float, y: float, size: f
 	var bad: bool = o["kind"] == 2
 	var col := RED if bad else (GREY if o["kind"] == 1 else GOLD)
 	var k := size / SIZE
-	var rim := (3.0 if bad else 2.0) * k
+	x = roundf(x)
+	y = roundf(y)
+	var rim := maxf(1.0, roundf((3.0 if bad else 2.0) * k))      # whole pixels, or a small sign loses two of its edges
+	var gap := maxf(1.0, roundf(k))
 	if bad:
 		ci.draw_rect(Rect2(x - rim - 5.0 * k, y - rim - 5.0 * k, size + (rim + 5.0 * k) * 2.0, size + (rim + 5.0 * k) * 2.0), Color(RED, 0.18))
-	ci.draw_rect(Rect2(x - rim - k, y - rim - k, size + (rim + k) * 2.0, size + (rim + k) * 2.0), VOID)
+	ci.draw_rect(Rect2(x - rim - gap, y - rim - gap, size + (rim + gap) * 2.0, size + (rim + gap) * 2.0), VOID)
 	ci.draw_rect(Rect2(x - rim, y - rim, size + rim * 2.0, size + rim * 2.0), col)
-	ci.draw_rect(Rect2(x - k, y - k, size + k * 2.0, size + k * 2.0), VOID)
+	ci.draw_rect(Rect2(x, y, size, size), VOID)
 	var tex: Texture2D = o["icon"]
 	if tex != null:
 		ci.draw_texture_rect(tex, Rect2(x, y, size, size), false)
@@ -214,53 +217,25 @@ static func hud_draw(ci: CanvasItem, sim, x1: float) -> void:
 		var r: Rect2 = e[1]
 		draw_sign(ci, e[0], r.position.x, r.position.y, SIZE, lt)
 
-## The signs under her card on the status tab (buff_menu_draw): rows of 30 under the ribbon "Wirkt auf dich".
-## Returns [entry, rect] for each.
-static func menu_layout(L: Array, x: float, y: float, w: float) -> Array:
-	var out: Array = []
-	var size := 30.0
-	var gap := 9.0
-	var per := maxi(1, floori((w + gap) / (size + gap)))
-	var xx := x
-	var yy := y + 44.0
-	var col := 0
-	var prev := -1
-	for i in L.size():
-		var o: Dictionary = L[i]
-		if (o["kind"] == 2 and prev != 2 and i > 0) or col >= per:
-			yy += size + gap + 2.0
-			xx = x
-			col = 0
-		out.append([o, Rect2(xx, yy, size, size)])
-		xx += size + gap
-		col += 1
-		prev = o["kind"]
-	return out
-
 ## The hint of one sign (buff_tip_draw): name, what it does, where it comes from and how long it still lasts.
 static func tip_lines(o: Dictionary) -> Array:
 	var src: String = o["src"]
 	if o["kind"] == 1:
-		src += " | dauerhaft"
+		src += "  ·  dauerhaft"
 	elif o["t"] > 0.0:
-		src += " | noch %s s" % time_text(o["t"])
+		src += "  ·  noch %s s" % time_text(o["t"])
 	if o["n"] > 0 and o["kind"] != 0:
-		src += " | %d Stapel" % int(o["n"])
+		src += "  ·  %d Stapel" % int(o["n"])
 	return [String(o["name"]), String(o["text"]), src]
 
 static func tip_draw(ci: CanvasItem, o: Dictionary, at: Vector2, screen: Vector2) -> void:
 	var L := tip_lines(o)
-	var w := 320.0
-	var pad := 14.0
-	var f := Ui.hud()
-	var th := f.get_multiline_string_size(L[1], HORIZONTAL_ALIGNMENT_LEFT, w - pad * 2.0, 16).y
-	var h := pad + 24.0 + th + 10.0 + 18.0 + pad
-	var xx := clampf(at.x, 8.0, screen.x - w - 8.0)
-	var yy := minf(at.y, screen.y - h - 8.0)
-	var r := Rect2(xx, yy, w, h)
-	ci.draw_rect(r.grow(1.0), Color(0, 0, 0, 0.6))
-	ci.draw_rect(r, Color("11141B"))
-	ci.draw_rect(r, Color(Ui.GOLD_LO, 0.8), false, 1.0)
-	Ui.text(ci, Ui.hud_b(), xx + pad, yy + pad + 9.0, L[0], 18, NAME_BAD if o["kind"] == 2 else Ui.GOLD_HI, 0, 0.5)
-	ci.draw_multiline_string(f, Vector2(xx + pad, yy + pad + 24.0 + f.get_ascent(16)), L[1], HORIZONTAL_ALIGNMENT_LEFT, w - pad * 2.0, 16, -1, Ui.TEXT2)
-	Ui.text(ci, Ui.hud(), xx + pad, yy + pad + 24.0 + th + 18.0, L[2], 14, Ui.MUTED, 0, 0.3)
+	var w := 340.0
+	var pad := 18.0
+	var body := Words.lines(Ui.sans(), L[1], 18, w - pad * 2.0)
+	var h := 48.0 + body.size() * 25.0 + 34.0
+	var r := Rect2(clampf(at.x, 8.0, screen.x - w - 8.0), minf(at.y, screen.y - h - 8.0), w, h)
+	Ui.tip_box(ci, r, RED if o["kind"] == 2 else Ui.GOLD)
+	Ui.text(ci, Ui.sans_b(), r.position.x + pad, r.position.y + 24.0, L[0], Ui.fit_size(Ui.sans_b(), L[0], 21, w - pad * 2.0, 15), NAME_BAD if o["kind"] == 2 else Ui.GOLD_HI, 0, 0.5)
+	var y := Words.draw(ci, Ui.sans(), L[1], r.position.x + pad, r.position.y + 53.0, 18, w - pad * 2.0, Ui.TEXT)
+	Ui.text(ci, Ui.sans(), r.position.x + pad, y + 2.0, L[2], 16, Ui.MUTED, 0, 0.4)

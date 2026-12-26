@@ -21,7 +21,7 @@ extends Node3D
 ## skip (a roll hurries the jump from the start), portal_show=entry+dragon+... (pictures: these portals stand round her), map_at=<step> (the map over the game goes on there; reveal: all of it
 ## explored, every second place done; tour=U: she walks to the places at most U units off in turn, then to the portal), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
-## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
+## 0-6 a place, 100 + i the backpack, counts as under the pointer),
 ## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
 ## end screen), versions=0 or 0,1,2,0 (the stages of her class tree play these elements: one for all or one per group;
 ## `test` and the boss test start with 5000 of every element), talents=N (a talent preset: 1-3 the points of the end of act 1-3, 4 every node, 0 none; the boss test
@@ -369,6 +369,7 @@ func _ready() -> void:
 	hud.visible = not opt.has("nohud")
 	layer.add_child(hud)
 	screens.setup(sim, audio)
+	screens.pause.land = land
 	screens.restart.connect(_restart)
 	screens.leave.connect(_leave)
 	screens.next_level.connect(_next_level)
@@ -727,7 +728,6 @@ func _physics_process(_dt: float) -> void:
 		steps += 1
 		screens.open_gear()
 		screens.gear_win.force_hover = int(opt.get("gear_hover", "-1"))
-		screens.gear_win.force_shift = opt.has("gear_shift")
 		return
 	for n in speed:
 		var inp := _input_state()
@@ -818,7 +818,7 @@ func _process(dt: float) -> void:
 	elif load_test != null and load_test.frame(sim, dt):
 		get_tree().quit()
 	var away := passage.on or sim.course.phase in ["arrive", "away"]      # the picture changes places; what the portal takes is the world without the HUD
-	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling() and not away   # the pages of the pause fill the screen
+	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling() and screens.mode != "choice" and not away   # the pages of the pause fill the screen
 	overlay.visible = not sim.story.telling() and not away
 	map.free = not screens.open() and not screens.paused and not away
 	map.said = hud.messages_end
@@ -1023,7 +1023,7 @@ func _suspend() -> bool:
 	return true
 
 func _hint() -> void:
-	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Ausruestung  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
+	hud.hint = "%sWASD/Maus laufen  Strg Rolle  Leertaste Sprung  T Talente  C Held  Tab Karte  F Effekte  Esc Pause" % ("" if fx.enabled else "(eigene Effekte aus)  ")
 	hud.test_keys = ["F1 Schutz %s   F2 Heilen   F3 Phase   F4 HP 25 %%   F5 Attacke" % ("EIN" if sim.test_invulnerable else "AUS"),
 		"F6 Attacke wechseln   F7 Aufholen   F9 Testgegenstand   F10 Koerperboxen   F11 vor den Sprung   F12 Minute 30"] if _testing else []
 	hud.test_line = TestMenu.game_line(sim, opt) if _testing else ""

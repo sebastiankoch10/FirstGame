@@ -171,7 +171,11 @@ def cmd_sheet(argv):
 
 PREVIEW_WORLDS = ["wald", "tempel", "schrein", "nebelgrat", "glaswueste", "goldstadt"]
 # worlds whose generated maps show more than their floor plan: seed and place (metres) of the picture
-PREVIEW_AT = {"goldstadt": ["seed=3", "at=-29,-87", "noenemies"]}
+PREVIEW_AT = {"goldstadt": ["seed=3", "at=-29,-87", "noenemies"],
+              "wald": ["seed=3", "noenemies"],
+              "tempel": ["seed=3", "demo", "nodeath", "noenemies", "nolevelup", "shot_at=360"],
+              "schrein": ["seed=3", "demo", "nodeath", "noenemies", "nolevelup", "shot_at=1170"],
+              "nebelgrat": ["seed=3", "demo", "nodeath", "noenemies", "nolevelup", "shot_at=1710"]}   # the walk of the demo, at a fine spot
 PREVIEW_SIZE = (768, 432)   # twice the 384 x 216 of the level choice (the kit stores its pieces at twice their size)
 
 
@@ -244,7 +248,7 @@ def cmd_previews(only):
     for w in only or PREVIEW_WORLDS:
         png = OUT / f"preview_{w}.png"
         code, _ = window_run(["--fixed-fps", "60", "--", f"world={w}", "nohud", "noplaces", "nonumbers", *PREVIEW_AT.get(w, ["nogen", "seed=1"]),
-                              "mute", f"shot={png}", "shot_at=8"])
+                              "mute", f"shot={png}", *([] if any(o.startswith("shot_at=") for o in PREVIEW_AT.get(w, [])) else ["shot_at=8"])])
         if code != 0 or not png.exists():
             print(f"preview {w}: FAIL")
             return 1

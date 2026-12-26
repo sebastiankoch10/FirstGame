@@ -144,8 +144,8 @@ func test_panel() -> void:
 	s.stats.heal(RunStats.REACTION, 5.0, 0.0)
 	s.stats.heal(RunStats.WEAPON, 5.0, 0.0)
 	m.step(MeterPanel.TAKT)
-	T.check("meter panel: full, below the lines of the boss test, it ends above the key hint and left of the plate",
-		112.0 + m.rect().size.y < 1016.0 and m.rect().end.x < Hud.PLATE_X - 100.0, str(m.rect()))
+	T.check("meter panel: full, below the lines of the boss test, it ends above the key hint and left of the ring of her life",
+		112.0 + m.rect().size.y < 1016.0 and m.rect().end.x < Hud.GLOBE_X - Hud.RING_R - 40.0, str(m.rect()))
 	T.check("meter panel: a small share never reads as none", MeterPanel.percent(0.003) == "< 1 %" and MeterPanel.percent(0.0) == "0 %" and MeterPanel.percent(0.416) == "42 %")
 	m.stands = false
 	T.check("meter panel: none beside the list of the test room", not m.rect().has_area())
@@ -157,18 +157,18 @@ func test_menus() -> void:
 	scr.setup(s, Sfx.new())
 	var P := scr.pause
 	DamageMeter.mode = 0
-	scr.open_pause(PauseMenu.STATUS)
-	var M := P.status_meter()
-	var inside := P.status_card().encloses(M) and M.position.y > PauseMenu.AREA.position.y + 50.0
+	scr.open_pause(PauseMenu.SPELLS)
+	var M := P.meter_rect()
+	var inside := PauseMenu.AREA.encloses(M)
 	P.input(_click(DamageMeter.tab_rect(M.position.x, M.position.y, M.size.x, 1).get_center()))
 	var page := DamageMeter.mode == 1
 	P.input(_click(DamageMeter.tab_rect(M.position.x, M.position.y, M.size.x, 2).get_center()))
 	page = page and DamageMeter.mode == 2
 	scr.close_pause()
-	var E := scr.end_meter_rect()
-	var free := E.position.y >= Hud.MAP_FY + 236.0 + 40.0 and E.position.x > Screens.W * 0.5 + 400.0 + 30.0 and E.end.x <= Screens.W and E.end.y <= Screens.H
-	T.check("meter: the status tab holds the meter below its ribbon and its pages switch by click; at the end of the run it stands right of the card, below the minimap (run_end_meter_rect)",
-		inside and page and free and scr.end_meter().size.y > 400.0, "%s %s %s %s" % [inside, page, free, E])
+	var E := scr.end_meter()
+	var free := Screens.END.encloses(E) and E.position.x > Screens.END.position.x + 600.0
+	T.check("meter: the tab Zauber holds the meter and its pages switch by click; at the end of the run it stands in the right half of the window",
+		inside and page and free and E.size.y > 340.0, "%s %s %s %s" % [inside, page, free, E])
 	DamageMeter.mode = 0
 	var a := scr.audio
 	scr.free()

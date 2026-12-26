@@ -1,146 +1,54 @@
 class_name RuneSigns
 extends RefCounted
-## How the runes look (Runes, user 26.12.2026): six-sided stones, each with a colour and a cut sign of its own;
-## the honeycomb of stones an ability carries; the small moving picture of an ability with its runes (cards and window).
+## How the runes look (Runes, user 26.12.2026): polished stones in a metal setting, each with its colour and a glowing sign
+## cut in (pictures of tests/tools/ui/runes.py, large and small); the row of stones an ability carries; the small moving
+## picture of an ability with its runes (cards and window).
 
-const COL := {"faecher": Color("F2C14E"), "echo": Color("7CC8FF"), "salve": Color("FF7A3C"), "rundum": Color("B98CFF"), "splitter": Color("E9E2D0"),
-	"spur": Color("7ED67A"), "sprung": Color("4FE3D1"), "sog": Color("7C86FF"), "zuender": Color("FF5140"), "riese": Color("D9A877"),
-	"ausweichen": Color("CDEB5C"), "vergeltung": Color("FF6FB0"), "blut": Color("E23A56"), "schutz": Color("9FC2E8")}
+const COL := {"faecher": Color("F2B63A"), "echo": Color("4FB4FF"), "salve": Color("FF7030"), "rundum": Color("B07BFF"), "splitter": Color("D8D2C2"),
+	"spur": Color("5CCB5A"), "sprung": Color("2FD8C4"), "sog": Color("6A78FF"), "zuender": Color("FF4030"), "riese": Color("D08A48"),
+	"ausweichen": Color("BFE040"), "vergeltung": Color("FF5AA4"), "blut": Color("D8203F"), "schutz": Color("86B4E6")}
+const SMALL := 21.0                # up to this radius the small pictures: a bolder sign in a simple setting
 const NO_COL := Color("E3BD72")    # a rune still to be chosen
-const DARK := Color("0B090E")
-const EMPTY := Color(0.10, 0.085, 0.11, 0.95)
-
 static func col(r: String) -> Color:
 	return COL.get(r, NO_COL)
 
-## A six-sided outline with a corner on top.
-static func hexagon(c: Vector2, r: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for i in 6:
-		out.append(c + Vector2(0, -r).rotated(i * TAU / 6.0))
-	return out
+static func _pic(ci: CanvasItem, c: Vector2, r: float, name: String, mod: Color = Color.WHITE) -> void:
+	ci.draw_texture_rect(Ui.tex("rune_" + name + ("_s" if r <= SMALL else "")), Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false, mod)
 
-static func _rim(ci: CanvasItem, c: Vector2, r: float, color: Color, w: float) -> void:
-	var p := hexagon(c, r)
-	p.append(p[0])
-	ci.draw_polyline(p, color, w, true)
-
-## The stone of rune r at c. glow 0..1: its light.
+## The stone of rune r at c, r with its setting. glow 0..1: its light. An unknown rune ("?") is an empty setting.
 static func stone(ci: CanvasItem, c: Vector2, r: float, rune: String, glow: float = 0.0) -> void:
-	var k := col(rune)
 	if glow > 0.0:
-		for i in 3:
-			ci.draw_circle(c, r * (1.7 - i * 0.22), Color(k, glow * 0.14))
-	ci.draw_colored_polygon(hexagon(c, r + maxf(1.0, r * 0.08)), DARK)
-	var p := hexagon(c, r)
-	var deep := k.lerp(Color.BLACK, 0.72)
-	var hi := k.lerp(Color.BLACK, 0.42)
-	ci.draw_polygon(p, PackedColorArray([hi, hi, deep, deep, deep, hi]))
-	_rim(ci, c, r * 0.96, Color(k, 0.95), maxf(1.2, r * 0.1))
-	glyph(ci, c, r / 20.0, rune, k.lerp(Color.WHITE, 0.55))
+		var k := col(rune)
+		for i in 4:
+			ci.draw_circle(c, r * (1.75 - i * 0.19), Color(k, glow * 0.10))
+	_pic(ci, c, r, rune if COL.has(rune) else "empty")
+	if not COL.has(rune):
+		Ui.text(ci, Ui.serif_b(), c.x, c.y, "?", int(r * 1.1), NO_COL, 1, 0.8)
 
 ## An empty socket.
-static func socket(ci: CanvasItem, c: Vector2, r: float) -> void:
-	ci.draw_colored_polygon(hexagon(c, r), DARK)
-	ci.draw_colored_polygon(hexagon(c, r * 0.86), EMPTY)
-	_rim(ci, c, r * 0.94, Color(Ui.GOLD, 0.8), maxf(1.3, r * 0.09))
+static func socket(ci: CanvasItem, c: Vector2, r: float, mod: Color = Color.WHITE) -> void:
+	_pic(ci, c, r, "empty", mod)
 
-## The sign of rune r at c, k times its size in a stone of 20.
-static func glyph(ci: CanvasItem, c: Vector2, k: float, rune: String, color: Color) -> void:
-	var w := maxf(1.2, 2.4 * k)
-	match rune:
-		"faecher":
-			for i in 3:
-				var d := Vector2(0, -1).rotated((i - 1) * 0.62)
-				ci.draw_line(c + Vector2(0, 9) * k, c + (Vector2(0, 9) + d * 19.0) * k, color, w, true)
-		"echo":                          # out and back again
-			ci.draw_arc(c, 8.5 * k, -PI * 0.75, PI * 0.72, 20, color, w, true)
-			var tip := c + Vector2(8.5 * k, 0).rotated(PI * 0.78)
-			ci.draw_colored_polygon(PackedVector2Array([tip + Vector2(-5.5, -1.0) * k, tip + Vector2(3.5, -4.5) * k, tip + Vector2(2.0, 5.0) * k]), color)
-		"salve":
-			for i in 3:
-				var y := (8.0 - i * 7.5) * k
-				ci.draw_polyline(PackedVector2Array([c + Vector2(-7.0 * k, y), c + Vector2(0, y - 6.5 * k), c + Vector2(7.0 * k, y)]), color, w, true)
-		"rundum":
-			for i in 6:
-				var d := Vector2(0, -1).rotated(i * TAU / 6.0 + TAU / 12.0)
-				ci.draw_line(c + d * 4.0 * k, c + d * 12.0 * k, color, w, true)
-			ci.draw_circle(c, 2.2 * k, color)
-		"splitter":
-			for i in 3:
-				var a := i * TAU / 3.0
-				var o := Vector2(0, -7.0 * k).rotated(a)
-				ci.draw_colored_polygon(PackedVector2Array([c + o + Vector2(0, -6.0 * k).rotated(a), c + o + Vector2(4.0 * k, 3.0 * k).rotated(a), c + o + Vector2(-4.0 * k, 3.0 * k).rotated(a)]), color)
-		"spur":
-			for i in 4:
-				var q := c + Vector2(-8.0 + i * 5.4, 8.0 - i * 5.4) * k
-				ci.draw_circle(q, (1.7 + i * 0.75) * k, Color(color, 0.55 + i * 0.15))
-		"sprung":                        # from one to the next
-			var way := PackedVector2Array([Vector2(-10, 6), Vector2(-4, -7), Vector2(3, 6), Vector2(9, -7)])
-			for i in 4:
-				way[i] = c + way[i] * k
-			ci.draw_polyline(way, color, w, true)
-			ci.draw_circle(way[3], 3.4 * k, color)
-			ci.draw_circle(way[0], 2.4 * k, color)
-		"sog":                           # all toward the middle
-			for i in 4:
-				var a := i * TAU / 4.0 + TAU / 8.0
-				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4.5 * k).rotated(a), c + Vector2(-4.2 * k, -11.5 * k).rotated(a), c + Vector2(4.2 * k, -11.5 * k).rotated(a)]), color)
-			ci.draw_circle(c, 2.4 * k, color)
-		"zuender":                       # a burst
-			var star := PackedVector2Array()
-			for i in 16:
-				star.append(c + Vector2(0, -(12.5 if i % 4 == 0 else (9.0 if i % 2 == 0 else 4.6)) * k).rotated(i * TAU / 16.0))
-			ci.draw_colored_polygon(star, color)
-			ci.draw_circle(c, 2.6 * k, DARK)
-		"riese":                         # small and large
-			ci.draw_circle(c + Vector2(0, 2) * k, 4.2 * k, color)
-			ci.draw_arc(c, 10.0 * k, 0.0, TAU, 28, color, w * 1.25, true)
-			for s in [-1.0, 1.0]:
-				ci.draw_line(c + Vector2(s * 3.0, -4.5) * k, c + Vector2(0, -7.5) * k, color, w * 0.8, true)
-		"ausweichen":                    # a dash aside
-			for i in 3:
-				var y := (i - 1) * 5.5 * k
-				ci.draw_line(c + Vector2((-11.5 if i == 1 else -8.5) * k, y), c + Vector2(-1.0 * k, y), Color(color, 0.8), w * 0.9, true)
-			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(1.5, -8.0) * k, c + Vector2(11.0, 0) * k, c + Vector2(1.5, 8.0) * k, c + Vector2(4.0, 0) * k]), color)
-		"vergeltung":                    # two crossed blades
-			for s in [-1.0, 1.0]:
-				ci.draw_line(c + Vector2(s * 8.0, 8.5) * k, c + Vector2(-s * 7.5, -9.0) * k, color, w * 1.15, true)
-				ci.draw_line(c + Vector2(s * 8.6, 2.6) * k, c + Vector2(s * 2.6, 8.0) * k, color, w * 0.9, true)
-		"blut":                          # a drop
-			var drop := PackedVector2Array([c + Vector2(0, -12.0) * k])
-			for i in 13:
-				drop.append(c + Vector2(0, 3.5) * k + Vector2(7.2 * k, 0).rotated(-0.42 + i * (PI + 0.84) / 12.0))
-			ci.draw_colored_polygon(drop, color)
-			ci.draw_arc(c + Vector2(0, 3.5) * k, 4.2 * k, PI * 0.55, PI * 1.05, 8, Color(1, 1, 1, 0.8), w * 0.6, true)
-		"schutz":                        # a shield
-			var s0 := PackedVector2Array([Vector2(0, -11.5), Vector2(9.0, -8.0), Vector2(8.4, 1.5), Vector2(0, 11.5), Vector2(-8.4, 1.5), Vector2(-9.0, -8.0)])
-			for i in 6:
-				s0[i] = c + s0[i] * k
-			ci.draw_colored_polygon(s0, Color(color, 0.35))
-			s0.append(s0[0])
-			ci.draw_polyline(s0, color, w, true)
-			ci.draw_line(c + Vector2(0, -7.0) * k, c + Vector2(0, 6.5) * k, color, w * 0.8, true)
-		_:
-			ci.draw_arc(c + Vector2(0, -3) * k, 4.5 * k, -PI, PI * 0.5, 14, color, w, true)
-			ci.draw_line(c + Vector2(0, 1.5) * k, c + Vector2(0, 5.0) * k, color, w, true)
-			ci.draw_circle(c + Vector2(0, 9.5) * k, 1.8 * k, color)
+## Where stone i of n lies in a row round c.
+static func place(c: Vector2, i: int, n: int, r: float) -> Vector2:
+	return c + Vector2((i - (n - 1) * 0.5) * r * 2.08, 0.0)
 
-## Where stone i of a honeycomb lies: three below, two above them; c: the middle of the lower row.
-static func comb(c: Vector2, i: int, r: float) -> Vector2:
-	var step := r * 1.82
-	return c + (Vector2((i - 1) * step, 0) if i < 3 else Vector2((i - 3.5) * step, -r * 1.58))
-
-## The honeycomb of an ability, its lower row in the middle of c however many there are: its runes, its empty sockets; blink (0..1): the light of the first empty one.
-static func honeycomb(ci: CanvasItem, c: Vector2, r: float, runes: Array, sockets: int, next: String = "", blink: float = 0.0) -> void:
+## The stones of an ability in a row round c, on a band of metal: its runes, then its empty sockets; next: the rune that
+## would come into the first empty one, blink (0..1): its light.
+static func row(ci: CanvasItem, c: Vector2, r: float, runes: Array, sockets: int, next: String = "", blink: float = 0.0) -> void:
 	var n := maxi(sockets, runes.size())
-	var mid := c + Vector2(maxi(0, 3 - n) * r * 0.91, 0.0)
+	if n > 1:
+		var a := place(c, 0, n, r)
+		var b := place(c, n - 1, n, r)
+		ci.draw_line(a, b, Color(0.01, 0.01, 0.015, 0.95), r * 0.62)
+		ci.draw_line(a, b, Color("4A443C"), r * 0.38)
+		ci.draw_line(a + Vector2(0, -r * 0.13), b + Vector2(0, -r * 0.13), Color("8D7F69"), maxf(1.0, r * 0.08))
 	for i in n:
-		var p := comb(mid, i, r)
+		var p := place(c, i, n, r)
 		if i < runes.size():
 			stone(ci, p, r, runes[i])
 		elif i == runes.size() and next != "":
-			stone(ci, p, r, next, 0.5 + 0.5 * blink)
+			stone(ci, p, r, next, 0.4 + 0.6 * blink)
 		else:
 			socket(ci, p, r)
 

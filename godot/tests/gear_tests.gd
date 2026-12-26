@@ -26,6 +26,7 @@ func run_all(runner) -> void:
 	test_tooltip()
 	test_keep()
 	test_window()
+	test_sort()
 
 ## A piece with exactly these values, worn in its place.
 func _wear(s: Sim, slot: String, stats: Dictionary, rarity: int = 0) -> Dictionary:
@@ -130,7 +131,7 @@ func test_receive() -> void:
 	var worse := _piece("head", {"cdr_pct": 0.045})
 	G.receive(s, worse)
 	ev = T.events(s, "gear_get")
-	T.check("gear: a piece not clearly better goes to the backpack", G.worn["head"] == first and G.bag == [worse] and (ev[0]["text"] as String).contains("Rucksack, [T]"))
+	T.check("gear: a piece not clearly better goes to the backpack", G.worn["head"] == first and G.bag == [worse] and (ev[0]["text"] as String).contains("Rucksack, [C]"))
 	s.take_events()
 	var better := _piece("head", {"cdr_pct": 0.07})
 	G.receive(s, better)
@@ -332,6 +333,8 @@ func test_transactions() -> void:
 				G.tx_slot_to_bag(s, slot, i)
 			3:
 				G.tx_bag_move(i, int(G.rng() * (G.bag.size() + 2)))
+				if k % 8 == 3:
+					G.tx_bag_sort()
 		keeps = keeps and G.count() == n0
 	T.check("gear: no change of the window loses or doubles a piece", keeps)
 	var it := G.generate("head", 0, 9)
@@ -358,15 +361,10 @@ func test_transactions() -> void:
 		and e.is_upgrade(_piece("head", {"cdr_pct": 0.01})))
 
 func test_tooltip() -> void:
-	var a := _piece("ring", {"cdr_pct": 0.06, "el0_pct": 0.1})
-	var b := _piece("ring", {"cdr_pct": 0.05, "heal_pct": 0.08})
-	var L := Gear.tooltip(a, b, "IM RUCKSACK")
-	var txt := ""
-	for l in L:
-		txt += String(l[0]) + "\n"
-	T.check("gear: the tooltip compares every value (Shift)", txt.contains("-6.0% Ausholzeit der Auto-Hits   (+1.0%)") and txt.contains("+10.0% Schaden mit Feuer   (neu)")
-		and txt.contains("entfaellt: +8.0% Heilung der Faehigkeiten"), txt)
-	T.check("gear: name, rarity, place and item level", txt.contains("Stueck") and txt.contains("Gewoehnlich  |  Ring  |  Stufe 9"))
+	T.check("gear: values as they are read: a comma, a space before the per cent, a minus for the time between blows",
+		Gear.stat_text("cdr_pct", 0.06) == "-6,0 % Ausholzeit" and Gear.stat_text("el0_pct", 0.1) == "+10,0 % Schaden mit Feuer" and Gear.stat_text("pj_kette", 1.0) == "+1 Sprung bei Kettenzaubern",
+		Gear.stat_text("cdr_pct", 0.06))
+	T.check("gear: the difference beside a value, better is always plus", Gear.stat_delta("cdr_pct", 0.01) == "+1,0" and Gear.stat_delta("heal_pct", -0.08) == "-8,0")
 
 func test_keep() -> void:
 	var s: Sim = T.quiet()
@@ -393,15 +391,59 @@ func test_window() -> void:
 	var s: Sim = T.quiet()
 	var w := GearWindow.new()
 	w.sim = s
-	var ring := w.slot_rect(6)
-	T.check("gear window: three by three, the ring alone in the middle of the third row", T.near(ring.position.x, w.slot_rect(4).position.x)
-		and ring.position.y > w.slot_rect(4).position.y and T.near(w.slot_rect(0).position.y, w.slot_rect(2).position.y))
-	T.check("gear window: the backpack shows eight rows of ten, the rest by scrolling", w._bag_rows() == 8 and w._max_scroll() == 2 and not w.bag_rect(98)[1])
-	w.scroll = 2
-	T.check("gear window: every cell can be reached", w.bag_rect(98)[1] and not w.bag_rect(0)[1])
+	w.audio = Sfx.new()
+	var apart := true
+	for i in 7:
+		apart = apart and PauseMenu.AREA.encloses(w.slot_rect(i))
+		for j in i:
+			apart = apart and not w.slot_rect(i).grow(18.0).intersects(w.slot_rect(j))
+	T.check("hero page: her seven places stand apart, the weapon largest", apart and w.slot_rect(0).size.x > w.slot_rect(1).size.x)
+	var G := s.gear
+	T.check("hero page: the backpack shows five rows of eight, the rest by scrolling", w._bag_total() == 13 and w._max_scroll() == 8 and not w.bag_rect(98)[1])
+	w.scroll = 8
+	T.check("hero page: every cell can be reached", w.bag_rect(98)[1] and not w.bag_rect(0)[1])
 	w.scroll = 0
-	T.check("gear window: the pointer finds places and cells", w._hit(w.slot_rect(3).get_center()) == 3 and w._hit((w.bag_rect(11)[0] as Rect2).get_center()) == 111
+	T.check("hero page: the pointer finds places and cells", w._hit(w.slot_rect(3).get_center()) == 3 and w._hit((w.bag_rect(11)[0] as Rect2).get_center()) == 111
 		and w._hit(Vector2(5, 5)) == -1)
 	w.drag = {"src": "bag", "index": 0, "slot": "", "item": _piece("head", {"cdr_pct": 0.1}), "x0": 0.0, "y0": 0.0, "moved": true}
-	T.check("gear window: a piece may only be dropped on its own place", w._drop_ok(1) and not w._drop_ok(0) and w._drop_ok(105))
+	T.check("hero page: a piece may only be dropped on its own place", w._drop_ok(1) and not w._drop_ok(0) and w._drop_ok(105))
+	w.drag = {}
+	# the filters show the kinds they name, by their numbers in the backpack
+	G.bag = [_piece("ring", {"cdr_pct": 0.05}), _piece("head", {"cdr_pct": 0.05}), _piece("ring", {"cdr_pct": 0.07})]
+	w.filter = 3
+	T.check("hero page: the filter Schmuck shows rings and talismans, a click on its first two cells means pieces 1 and 3", w.view() == [0, 2] and w._hit((w.bag_rect(1)[0] as Rect2).get_center()) == 102)
+	w.filter = 0
+	# click marks, a second one puts on; what she wore lies in its cell and stays marked
+	w._press((w.bag_rect(0)[0] as Rect2).get_center(), 100, false)
+	var marked: bool = w.sel == 100 and G.worn["ring"] == null
+	w.drag = {}
+	w._press((w.bag_rect(0)[0] as Rect2).get_center(), 100, true)
+	var on: bool = G.worn["ring"] != null and G.bag.size() == 2 and w.sel == Gear.SLOTS.find("ring")
+	w.sel = 101
+	w.act("wear")
+	T.check("hero page: a click only marks a piece, a double click puts it on; the one it replaces stays marked to change back", marked and on and T.near(G.worn["ring"]["stats"]["cdr_pct"], 0.07)
+		and w.sel == 101 and T.near(G.bag[1]["stats"]["cdr_pct"], 0.05), str([marked, on, w.sel]))
+	w.act("throw")
+	T.check("hero page: Wegwerfen throws the marked piece of the backpack away, never a worn one", G.bag.size() == 1 and G.worn["ring"] != null)
+	w.sel = Gear.SLOTS.find("ring")
+	w.act("throw")
+	var kept: bool = G.worn["ring"] != null
+	w.act("off")
+	T.check("hero page: Ablegen takes the marked piece off", kept and G.worn["ring"] == null and G.bag.size() == 2 and w.sel == 101)
+	T.check("hero page: every value of her card says a number", w.values().all(func(part): return part.all(func(r): return String(r[0]) != "" and String(r[1]) != "")) and T.near(w.element_bonus(0), 0.0))
+	w.audio.free()
+	for l in [w.icons, w.top, w.held]:
+		l.free()
 	w.free()
+
+## Beste zuerst: better than the worn one, then rarity, then item level; nothing is lost.
+func test_sort() -> void:
+	var G := _gear(1)
+	G.worn["ring"] = _piece("ring", {"cdr_pct": 0.06})
+	var a := _piece("ring", {"cdr_pct": 0.02})
+	var b := _piece("ring", {"cdr_pct": 0.01})
+	b["rarity"] = 2
+	var c := _piece("ring", {"cdr_pct": 0.09})
+	G.bag = [a, b, c]
+	G.tx_bag_sort()
+	T.check("gear: Beste zuerst puts better pieces first, then the rarer ones", G.bag == [c, b, a], str(G.bag))

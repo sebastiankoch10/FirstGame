@@ -279,7 +279,7 @@ func test_saved() -> void:
 	s.level_done("WALD BEZWUNGEN")
 	T.check("interlude: the level that is won opens it for her alone", s.account.inter_of(0, "mage") == "open" and s.account.inter_of(0, "samurai") == "" and s.account.cleared_of("samurai") == 0)
 	var S: Dictionary = JSON.parse_string(JSON.stringify(RunSave.before_inter(s)))
-	T.check("interlude: the title names the place", RunSave.info(S).ends_with("Zwischenlevel"), RunSave.info(S))
+	T.check("interlude: the title names the place", RunSave.info(S).ends_with(Campaign.INTERS[0]["name"]), RunSave.info(S))
 	var r := Sim.new(int(S["lvl"]), int(S["seed"]))
 	r.set_class("mage")
 	Interlude.enter(r, 0)

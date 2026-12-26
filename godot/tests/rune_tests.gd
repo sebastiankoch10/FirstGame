@@ -379,7 +379,7 @@ func test_windows() -> void:
 	P.choice_source = "levelup"
 	T.check("runes: no button to take nothing while a socket is free", s.runes.back_label(s) == "")
 	pick.call(0)
-	T.check("runes: a rune asks into which ability", P.choice.size() == 2 and P.choice[0]["type"] == "socket" and s.runes.back_label(s) == "ZURUECK" and not P.can_reroll())
+	T.check("runes: a rune asks into which ability", P.choice.size() == 2 and P.choice[0]["type"] == "socket" and s.runes.back_label(s) == "Zurueck" and not P.can_reroll())
 	pick.call(2)
 	T.check("runes: back shows the cards again", P.choice.size() == 2 and P.choice[0]["type"] == "rune")
 	pick.call(0)
@@ -398,7 +398,7 @@ func test_windows() -> void:
 	pick.call(1)
 	T.check("runes: the new one writes over it", f.runes == ["echo", "salve"] and P.choice.is_empty(), str(f.runes))
 	s.runes.pick_up(s, {"rune": "rundum"})
-	T.check("runes: a found one may be left", s.runes.back_label(s) == "NICHT EINSETZEN")
+	T.check("runes: a found one may be left", s.runes.back_label(s) == "Nicht einsetzen")
 	pick.call(2)
 	T.check("runes: and the run goes on", P.choice.is_empty() and f.runes == ["echo", "salve"])
 
@@ -483,7 +483,7 @@ func test_move() -> void:
 	var g: Form = A.give(s, 302, 3)            # two, it protects her
 	a.runes.assign(["faecher", "echo"])
 	T.check("runes: a rune moves into a free socket of another ability", s.runes.move(a, b, "echo") and a.runes == ["faecher"] and b.runes == ["echo"])
-	T.check("runes: with no socket free it does not, and nothing changes", not s.runes.move(a, b, "faecher") and Runes.bar(a, b, "faecher").begins_with("Dort ist kein Platz frei") and a.runes == ["faecher"] and b.runes == ["echo"])
+	T.check("runes: with no socket free it does not, and nothing changes", not s.runes.move(a, b, "faecher") and Runes.bar(a, b, "faecher").begins_with("Kein Platz frei") and a.runes == ["faecher"] and b.runes == ["echo"])
 	T.check("runes: on another rune both change places", s.runes.move(a, b, "faecher", "echo") and a.runes == ["echo"] and b.runes == ["faecher"])
 	T.check("runes: a rune of direction does not go into what protects her, also not by a trade", not s.runes.move(b, g, "faecher") and Runes.bar(b, g, "faecher").contains("nur in angreifende"))
 	T.check("runes: one that fits both does", s.runes.move(a, g, "echo") and g.runes == ["echo"] and a.runes.is_empty())

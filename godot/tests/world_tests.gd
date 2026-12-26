@@ -18,13 +18,16 @@ func run_all(runner) -> void:
 	test_bot_ways()
 
 func test_campaign() -> void:
-	T.check("campaign: nine levels in three acts", Campaign.count() == 9 and Campaign.level(8)["label"] == "Akt 3 - Level 3"
-		and Campaign.level(3)["label"] == "Akt 2 - Level 1")
+	var names := {}
+	for i in Campaign.count():
+		names[Campaign.level(i)["name"]] = true
+	T.check("campaign: nine levels, each called by its place and nowhere by a number", Campaign.count() == 9 and names.size() == 9
+		and Campaign.level(3)["label"] == "Burg Nebelgrat" and names.keys().all(func(n: String): return not n.contains("Akt") and not n.contains("Level")), str(names.keys()))
 	var worlds: Array = []
 	for i in 4:
 		worlds.append(Campaign.level(i)["world"])
-	T.check("campaign: act 1 is Wald, Tempel, Versunkener Tempel, act 2 opens with the Burg Nebelgrat", worlds == WORLDS
-		and Campaign.level(4)["world"] == "glaswueste" and Campaign.level(5)["world"] == "goldstadt" and Campaign.level(2)["name"] == "Akt 1 - Level 3: Versunkener Tempel", str(worlds))
+	T.check("campaign: Wald, Tempel, Versunkener Tempel, Burg Nebelgrat, Wueste, Goldene Stadt", worlds == WORLDS
+		and Campaign.level(4)["world"] == "glaswueste" and Campaign.level(5)["world"] == "goldstadt" and Campaign.level(2)["name"] == "Versunkener Tempel", str(worlds))
 	var ends := {}
 	var twice := false
 	var known := true

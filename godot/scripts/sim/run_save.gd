@@ -242,7 +242,7 @@ static func info(S: Dictionary) -> String:
 	var cls := String(S["cls"])
 	var where := Campaign.clamp_index(int(S["lvl"]))
 	if bool(S.get("inter", false)):
-		return "%s - %s - Zwischenlevel" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.level(where)["label"]]
+		return "%s - %s" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.inter(where).get("name", "Zwischenlevel")]
 	var t := "%s - %s - Minute %d" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.level(where)["label"], int((float(S["seconds"]) - float(S.get("held", 0.0))) / 60.0)]
 	if int(S.get("stage", 1)) > 1:
 		t += " - Etage %d" % int(S["stage"])

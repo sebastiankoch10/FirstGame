@@ -3,13 +3,12 @@ extends RefCounted
 ## The damage meter (scripts/damage_meter of the GameMaker version, K70, user 17.12.2026: "wie in World of Warcraft
 ## dieser DPS-Meter ... wo man die Faehigkeiten sieht, wie viel Schaden die gemacht haben, bei Passiven wie viel die
 ## geheilt haben"): one row per source of the run with its total, its rate per second since its first hit and its
-## share, on three pages (damage, healing, shielding), in the status tab of the pause and beside the end of the run; on
+## share, on three pages (damage, healing, shielding), in the tab Zauber of the pause and at the end of the run; on
 ## the map of a run it stands as MeterPanel. The numbers come from RunStats.
 
 const ROW_H := 34.0
 const TAB_H := 34.0
 const COL_GAP := 14.0
-const BAR_MIX := 0.36             # the share of a row's colour in its bar over the dark track
 const STEEL := Color8(150, 160, 182)      # the weapon
 const VIOLET := Color8(166, 136, 232)     # the discharges
 const AMBER := Color8(226, 172, 56)       # the reactions
@@ -17,7 +16,7 @@ const HEAL := Color8(96, 190, 108)        # healing without an element
 const SHIELD := Color8(106, 158, 226)     # shielding without an element
 const PLAIN := Color8(186, 164, 124)
 
-static var mode := 0              # the page of the large meter: the status tab and the end of the run share it
+static var mode := 0              # the page of the large meter: the pause and the end of the run share it
 
 ## The colour of a row: its element, steel for the weapon, violet for discharges, amber for reactions, green or blue
 ## for healing or shielding without an element (dmeter_color).
@@ -77,22 +76,19 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		for k in 3:
 			var t := tab_rect(x, r.position.y, w, k)
 			var lit := k == m
-			var over := not lit and t.has_point(mouse)
 			if lit:
-				ci.draw_rect(t, PauseMenu.SEL)
-				ci.draw_rect(t, Color(Ui.ACCENT, 0.6), false, 1.5)
+				Ui.fade_v(ci, t, Color("E9C678"), Color("B0823C"))
 			else:
-				ci.draw_rect(t, Color(PauseMenu.CARD_HI if over else Color("161A23"), 0.95 if over else 0.7))
-				ci.draw_rect(t, Color(1, 1, 1, 0.16 if over else 0.06), false, 1.0)
-			Ui.text(ci, Ui.hud_b(), t.get_center().x, t.get_center().y, String(RunStats.MODES[k]).to_upper(), 16, Ui.ACCENT if lit else (Ui.TEXT if over else Ui.TEXT2), 1, 0.5)
+				ci.draw_rect(t, Color(1, 1, 1, 0.09 if t.has_point(mouse) else 0.045))
+			Ui.text(ci, Ui.cond_b(), t.get_center().x, t.get_center().y, String(RunStats.MODES[k]).to_upper(), 18, Color("17100A") if lit else Ui.TEXT2, 1, 0.0)
+		# the sums beside the pages
+		var dps := Ui.text(ci, Ui.sans(), x + w, r.position.y + TAB_H * 0.5, " pro Sekunde", 18, Ui.MUTED, 2, 0.5)
+		Ui.text(ci, Ui.sans_b(), x + w - dps, r.position.y + TAB_H * 0.5, PauseMenu.number(D["dps"]), 21, Ui.GOLD_HI, 2, 0.5)
 		yy += TAB_H + 14.0
-	var head := "%s gesamt %s   |   %s pro Sekunde" % [RunStats.MODES[m], PauseMenu.number(D["total"]), PauseMenu.number(D["dps"])]
-	Ui.text(ci, Ui.hud(), x, yy + 10, head, 17, Ui.MUTED, 0, 0.3)
-	yy += 34.0
 	var R: Array = D["rows"]
 	var n := R.size()
 	if n == 0:
-		Ui.text(ci, Ui.hud(), x, yy + 12, RunStats.EMPTY[m], 18, Ui.MUTED, 0, 0.3)
+		Ui.text(ci, Ui.sans(), x, yy + 16, RunStats.EMPTY[m], 19, Ui.MUTED, 0, 0.5)
 		return yy + 36.0
 	var room := maxi(0, floori((r.end.y - yy) / ROW_H))
 	var top := maxf(1.0, R[0]["amount"])
@@ -115,8 +111,8 @@ static func menu_draw(ci: CanvasItem, sim, r: Rect2, m: int, mouse: Vector2, ico
 		var fw: float = bw * row["amount"] / top
 		# a muted bar over the dark track, its colour in full only as a line along its foot: white type reads on every
 		# element, also on the light ones of lightning and ice (darker than dmeter_menu_draw's 0.32)
-		ci.draw_rect(Rect2(bx, ry, bw, bh), PauseMenu.TRACK)
-		ci.draw_rect(Rect2(bx, ry, fw, bh), PauseMenu.TRACK.lerp(col, BAR_MIX))
+		ci.draw_rect(Rect2(bx, ry, bw, bh), Color(1, 1, 1, 0.045))
+		Ui.fade_x(ci, Rect2(bx, ry, fw, bh), Color(col.darkened(0.6), 0.85), Color(col.darkened(0.25), 0.55))
 		ci.draw_rect(Rect2(bx, ry + bh - 3.0, fw, 3.0), col)
 		var sid: int = row["sid"]
 		var f: Form = sim.abilities.find(sid) if sid > 0 else null

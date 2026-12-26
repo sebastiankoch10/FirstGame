@@ -30,8 +30,6 @@ func event(e: Dictionary, S: Dictionary) -> bool:
 			match e["style"]:
 				"lash":
 					lash(S, e)
-				"mark":
-					spark_lane(S, e)
 				"gash":
 					bolt_lane(S, e)
 				"mirror":
@@ -126,18 +124,6 @@ func burning_strip(S: Dictionary, e: Dictionary) -> void:
 	var q := _px(_up(lerpf(e["x"], e["bx"], craft.between(0.2, 0.9)), lerpf(e["y"], e["by"], 0.5), 0.0))
 	if sim.map.is_dry(q.x, q.y):
 		fx.mark(q.x, q.y, 1.2, 1.6, 0.4, 0.1, 1.6, S["main"])
-
-## Blitzschneise, the warning: small bolts crawl along the lane.
-func spark_lane(_S: Dictionary, e: Dictionary) -> void:
-	var far := U.pdist(e["x"], e["y"], e["bx"], e["by"]) / U.UNITS_PER_M
-	var wait: float = maxf(0.2, e.get("sweep", 1.0))
-	var many := craft.some(clampi(int(far * 3.0), 6, 20))
-	for i in many:
-		var u := (i + craft.between(0.1, 0.9)) / many
-		craft.crawl(_floor(lerpf(e["x"], e["bx"], u), lerpf(e["y"], e["by"], u)), 0.42, 0.35, BOLT_TONE, craft.between(0.0, 0.85) * wait, 0.75)
-	var dir := deg_to_rad(U.pdir(e["x"], e["y"], e["bx"], e["by"]))
-	for k in 3:                 # the lane itself flickers over the ground, faster and faster
-		_torn(_floor(e["x"], e["y"]) + Vector3(0, 0.08, 0), _floor(e["x"], e["y"]) + _way(dir) * far + Vector3(0, 0.08, 0), 1.5, 0.12 + 0.05 * k, 0.12, wait * [0.05, 0.55, 0.85][k], 0, 0, 0.3)
 
 ## A long bolt from a to b, broken into pieces (metres): in one piece it would lie there like a ruled line.
 func _torn(a: Vector3, b: Vector3, piece: float, wide: float, life: float, delay: float, more: int, forks: int, hot: float = 1.0) -> void:

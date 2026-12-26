@@ -28,7 +28,7 @@ const WEIGHTS := [[100, 0, 0, 0], [86, 14, 0, 0], [72, 26, 2, 0], [58, 36, 6, 0]
 	[28, 46, 22, 4], [22, 44, 28, 6], [16, 42, 34, 8]]
 ## equipment_stat_info: key -> [label, base, per item level, decimals, percent, shown with a minus, fixed]
 const STATS := {
-	"cdr_pct": ["Ausholzeit der Auto-Hits", 0.04, 0.001, 1, true, true, false],
+	"cdr_pct": ["Ausholzeit", 0.04, 0.001, 1, true, true, false],
 	"el0_pct": ["Schaden mit Feuer", 0.08, 0.002, 1, true, false, false],
 	"el1_pct": ["Schaden mit Eis", 0.08, 0.002, 1, true, false, false],
 	"el2_pct": ["Schaden mit Blitz", 0.08, 0.002, 1, true, false, false],
@@ -36,17 +36,19 @@ const STATS := {
 	"el4_pct": ["Schaden mit Erde", 0.08, 0.002, 1, true, false, false],
 	"el5_pct": ["Schaden mit Licht", 0.08, 0.002, 1, true, false, false],
 	"el6_pct": ["Schaden mit Dunkelheit", 0.08, 0.002, 1, true, false, false],
-	"rx_pct": ["Reaktionsschaden", 0.10, 0.002, 1, true, false, false],
+	"rx_pct": ["Reaktionen", 0.10, 0.002, 1, true, false, false],
 	"area_pct": ["Wirkflaeche", 0.06, 0.002, 1, true, false, false],
-	"dur_pct": ["Dauer der Runen", 0.08, 0.002, 1, true, false, false],
-	"fin_pct": ["Schaden jedes dritten Hiebs", 0.10, 0.002, 1, true, false, false],
-	"heal_pct": ["Heilung der Faehigkeiten", 0.08, 0.002, 1, true, false, false],
-	"pj_geschoss": ["Geschoss der Form Geschoss", 1.0, 0.0, 0, false, false, true],
-	"pj_faecher": ["Geschoss der Form Faecher", 1.0, 0.0, 0, false, false, true],
-	"pj_regen": ["Einschlag der Form Regen", 1.0, 0.0, 0, false, false, true],
-	"pj_beschwoerung": ["Wesen der Form Beschwoerung", 1.0, 0.0, 0, false, false, true],
-	"pj_kette": ["Sprung der Form Kette", 1.0, 0.0, 0, false, false, true],
+	"dur_pct": ["Wirkdauer der Zauber", 0.08, 0.002, 1, true, false, false],
+	"fin_pct": ["Jeder dritte Hieb", 0.10, 0.002, 1, true, false, false],
+	"heal_pct": ["Heilung der Zauber", 0.08, 0.002, 1, true, false, false],
+	"pj_geschoss": ["Geschoss bei Geschosszaubern", 1.0, 0.0, 0, false, false, true],
+	"pj_faecher": ["Geschoss bei Faecherzaubern", 1.0, 0.0, 0, false, false, true],
+	"pj_regen": ["Einschlag bei Regenzaubern", 1.0, 0.0, 0, false, false, true],
+	"pj_beschwoerung": ["beschworenes Wesen", 1.0, 0.0, 0, false, false, true],
+	"pj_kette": ["Sprung bei Kettenzaubern", 1.0, 0.0, 0, false, false, true],
 }
+## In a sentence some read differently than beside a number.
+const SAY := {"fin_pct": "Schaden jedes dritten Hiebs", "rx_pct": "Schaden der Reaktionen", "heal_pct": "Heilung deiner Zauber", "dur_pct": "Wirkdauer deiner Zauber"}
 ## The values a place can roll (equipment_slot_pool): the first is sure; "el" is one element, "pj" one form.
 const POOLS := {"weapon": ["fin_pct", "el", "pj", "rx_pct", "cdr_pct"], "head": ["cdr_pct", "el", "area_pct", "dur_pct"],
 	"chest": ["heal_pct", "el", "dur_pct", "rx_pct"], "hands": ["fin_pct", "rx_pct", "el", "area_pct", "pj"],
@@ -223,7 +225,7 @@ func receive(sim, item: Dictionary) -> bool:
 	elif bag.size() < BAG:
 		bag.append(item)
 		changed = true
-		text = "Gefunden: %s (Rucksack, [T])" % item["name"]
+		text = "Gefunden: %s (Rucksack, [C])" % item["name"]
 	else:
 		return false
 	found += 1
@@ -279,7 +281,7 @@ func step(sim) -> void:
 				drops.remove_at(i)
 				continue
 			d["blocked"] = true
-			sim.emit({"t": "gear_full", "text": "Rucksack voll - im Charaktermenue [T] Platz schaffen"})
+			sim.emit({"t": "gear_full", "text": "Rucksack voll. Platz schaffen: [C]"})
 		if not near:
 			d["blocked"] = false
 
@@ -341,7 +343,21 @@ func tx_bag_move(i: int, j: int) -> bool:
 	changed = true
 	return true
 
-## Throw away an item of the backpack (right click).
+## The best first: what beats the worn piece, then by rarity and item level; equal ones keep their order.
+func tx_bag_sort() -> void:
+	var rank := func(it: Dictionary) -> Array: return [0 if is_upgrade(it) else 1, -int(it["rarity"]), -int(it["ilvl"]), SLOTS.find(it["slot"])]
+	var keyed: Array = []
+	for i in bag.size():
+		keyed.append(rank.call(bag[i]) + [i, bag[i]])
+	keyed.sort_custom(func(a: Array, b: Array) -> bool:
+		for k in 5:
+			if a[k] != b[k]:
+				return a[k] < b[k]
+		return false)
+	bag = keyed.map(func(q): return q[5])
+	changed = true
+
+## Throw away an item of the backpack.
 func tx_discard(i: int) -> bool:
 	if i < 0 or i >= bag.size():
 		return false
@@ -351,59 +367,21 @@ func tx_discard(i: int) -> bool:
 
 # ---------------------------------------------------------------- text
 
-static func stat_text(key: String, value: float) -> String:
+## "+21,0 %", "-6,0 %", "+1".
+static func stat_value(key: String, value: float) -> String:
 	var s: Array = STATS[key]
-	var v: float = value * 100.0 if s[4] else value
-	return "%s%s%s %s" % ["-" if s[5] else "+", _num(v, s[3]), "%" if s[4] else "", s[0]]
+	return "%s%s%s" % ["-" if s[5] else "+", _num(value * 100.0 if s[4] else value, s[3]), " %" if s[4] else ""]
 
+static func stat_text(key: String, value: float) -> String:
+	return "%s %s" % [stat_value(key, value), SAY.get(key, STATS[key][0])]
+
+## How much better or worse: always plus for better, also where the value itself falls (the time between blows).
 static func stat_delta(key: String, delta: float) -> String:
 	var s: Array = STATS[key]
-	var v: float = absf(delta * 100.0 if s[4] else delta)
-	return "%s%s%s" % ["+" if delta > 0.0 else "-", _num(v, s[3]), "%" if s[4] else ""]
+	return "%s%s" % ["+" if delta > 0.0 else "-", _num(absf(delta * 100.0 if s[4] else delta), s[3])]
 
 static func _num(v: float, dec: int) -> String:
-	return str(int(roundf(v))) if dec == 0 else ("%." + str(dec) + "f") % v
-
-## The lines of a tooltip (equipment_tooltip_lines): [text, colour, size], a line of the story with "book" behind. With `cmp` every value shows its
-## difference; values only `cmp` has are lost ("entfaellt"), new ones say "(neu)".
-static func tooltip(item: Dictionary, cmp = null, title: String = "") -> Array:
-	var grey := Color8(170, 182, 196)
-	var good := Color8(126, 224, 140)
-	var L: Array = []
-	if title != "":
-		L.append([title, Color8(238, 207, 133), 14])
-	L.append([item["name"], RARITY_COL[int(item["rarity"])], 22])
-	L.append(["%s  |  %s  |  Stufe %d" % [RARITY[int(item["rarity"])], SLOT_LABEL[item["slot"]], int(item["ilvl"])], grey, 15])
-	L.append(["", grey, 8])
-	var keys: Array = (item["order"] as Array).duplicate()
-	if cmp != null:
-		for k in cmp["order"]:
-			if not keys.has(k):
-				keys.append(k)
-	for k in keys:
-		if not item["stats"].has(k):
-			if cmp != null:
-				L.append(["entfaellt: " + stat_text(k, float(cmp["stats"][k])), NOTE_BAD, 16])
-			continue
-		var a := float(item["stats"][k])
-		var line := stat_text(k, a)
-		var col := Color.WHITE
-		if cmp != null:
-			if not cmp["stats"].has(k):
-				line += "   (neu)"
-				col = good
-			elif absf(a - float(cmp["stats"][k])) > 0.0001:
-				var b := float(cmp["stats"][k])
-				line += "   (%s)" % stat_delta(k, a - b)
-				col = good if a > b else NOTE_BAD
-		L.append([line, col, 16])
-	if keys.is_empty():
-		L.append(["Keine Werte", grey, 16])
-	var tale := Story.item_entry(item["name"])        # eleven items carry a line of the story
-	if not tale.is_empty():
-		L.append(["", grey, 6])
-		L.append([tale["text"], TALE_COL, 19, "book"])
-	return L
+	return str(int(roundf(v))) if dec == 0 else (("%." + str(dec) + "f") % v).replace(".", ",")
 
 # ---------------------------------------------------------------- keeping it
 

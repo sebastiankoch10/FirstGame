@@ -158,9 +158,6 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 		"schritt:6:field", "schild:6:field":
 			ghost(S, st, t)
 			return true
-		"beschwoerung:4:field":
-			quicksand(S, st, t)
-			return true
 		"beschwoerung:5:ring":
 			crane_ring(st, t)
 			return true

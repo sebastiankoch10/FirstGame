@@ -1,42 +1,44 @@
 class_name GearWindow
 extends Control
-## The character window [C] in the look of K75 (menu_v3 character page, scripts/equipment_ui of GameMaker): left her
-## values and the sum of what she wears, in the middle the seven places (three by three, the ring alone in the middle
-## of the third row) under the piece in focus, right the backpack of 99 with a scroll bar. Click: backpack -> place,
-## place -> backpack; drag and drop; right click: off into the backpack, or thrown away from the backpack; Shift
-## compares with the worn piece; a green arrow marks a piece of the backpack that is better than the worn one.
+## The page Held of the pause ([C], user 26.12.2026: status and equipment on one page): left what she is worth, with the
+## bonus of every element; in the middle herself between her seven places, her weapon large below; right the backpack of
+## 99 with its filters, under it the marked piece beside the worn one, value for value. Click marks a piece, a double or
+## right click puts it on or takes it off, dragging does too; thrown away is only with the button (or Entf). A green
+## arrow marks a piece that is better than the worn one.
 ## Every change runs through Gear.tx_* (whole or nothing); while dragging nothing changes. The run rests meanwhile.
 
 const W := 1920.0
-const CARD_Y := 190.0
-const CARD_H := 770.0
-const HERO := Rect2(120, CARD_Y, 420, CARD_H)
-const EQ := Rect2(560, CARD_Y, 440, CARD_H)
-const BAGR := Rect2(1020, CARD_Y, 780, CARD_H)
-const CELL := 104.0               # a place: the picture at twice its 48 pixels
-const CELL_GAP := 20.0
-const ROW_GAP := 46.0             # room for the name of the place under it
-const BAG_CELL := 64.0            # a backpack cell: the picture at its 48 pixels
-const BAG_GAP := 8.0
-const BAG_COLS := 10
-const BAG_TOP := 74.0
+const L0 := 72.0                  # the values: from, to
+const L1 := 412.0
+const MID := 800.0
+const R0 := 1188.0                # the backpack: from, to
+const R1 := 1848.0
+const CELL := 118.0               # a place beside her
+const PLACES := [Vector2(501, 853), Vector2(498, 290), Vector2(498, 462), Vector2(498, 634), Vector2(984, 634), Vector2(984, 290), Vector2(984, 462)]   # Gear.SLOTS
+const WEAPON := 146.0
+const BAG_CELL := 78.0
+const BAG_GAP := 5.0
+const BAG_COLS := 8
+const BAG_ROWS := 5
+const BAG_TOP := 236.0
+const CARD := Rect2(R0, 662, 660, 252)      # the marked piece and the worn one
 const GOOD := Color8(126, 224, 170)
-const HINT := Color8(140, 156, 170)
+const FILTERS := [["Alle", []], ["Waffen", ["weapon"]], ["Ruestung", ["head", "chest", "hands", "feet"]], ["Schmuck", ["trinket", "ring"]]]
 
 var sim: Sim
 var audio: Sfx
-var hover := -1                   # 0..6 a place, 100 + i a backpack cell, -1 nothing
+var hover := -1                   # 0..6 a place, 100 + i a piece i of the backpack, -1 nothing
+var sel := 0                      # the marked one, as hover
+var filter := 0
 var drag := {}                    # {src "bag"/"slot", index, slot, item, x0, y0, moved}
 var scroll := 0                   # rows of the backpack scrolled away
 var note := ""                    # the last refusal, shown for a while
 var note_t := 0.0
 var closing := false              # main reads it once: the window was closed
-var framed := false               # a tab of the pause: its bar names it, the heading gives way
-var hint := "C oder Esc: schliessen  -  der Lauf ruht"
 var force_hover := -1             # pictures (gear_hover=): this cell counts as under the pointer
-var force_shift := false          # pictures (gear_shift): Shift counts as held
+var time := 0.0
 var icons := Layer.new()          # pictures above the cards
-var top := Layer.new()            # tooltips and the targets of a drag
+var top := Layer.new()            # the targets of a drag, the hint of a sign
 var held := Layer.new()           # the piece at the pointer
 
 class Layer:
@@ -51,7 +53,7 @@ func setup(s: Sim, a: Sfx) -> void:
 	audio = a
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	visible = false
 	for l in [icons, top, held]:
 		l.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -68,6 +70,8 @@ func open_window() -> void:
 	visible = true
 	drag = {}
 	hover = -1
+	if item_at(sel) == null:
+		sel = 0
 	audio.play("ui_click", 0.8)
 
 func close_window(sound: bool = true) -> void:
@@ -79,6 +83,7 @@ func close_window(sound: bool = true) -> void:
 func _process(dt: float) -> void:
 	if not visible:
 		return
+	time += dt
 	if sim.gear.note != "":
 		note = sim.gear.note
 		sim.gear.note = ""
@@ -90,43 +95,48 @@ func _process(dt: float) -> void:
 	for l in [icons, top, held]:
 		l.queue_redraw()
 
-# ---------------------------------------------------------------- geometry (equipment_panel_geometry)
+# ---------------------------------------------------------------- geometry
 
 func slot_rect(i: int) -> Rect2:
-	var x0 := EQ.position.x + (EQ.size.x - (3.0 * CELL + 2.0 * CELL_GAP)) * 0.5
-	var col := 1 if i == 6 else i % 3
-	@warning_ignore("integer_division")
-	var row := i / 3
-	return Rect2(x0 + col * (CELL + CELL_GAP), EQ.position.y + 132.0 + row * (CELL + ROW_GAP), CELL, CELL)
+	return Rect2(PLACES[i], Vector2.ONE * (WEAPON if i == 0 else CELL))
 
-func _bag_x0() -> float:
-	return BAGR.position.x + (BAGR.size.x - (BAG_COLS * (BAG_CELL + BAG_GAP) - BAG_GAP)) * 0.5 - 8.0
+func filter_rect(i: int) -> Rect2:
+	var x := R0
+	for k in i:
+		x += Ui.text_w(Ui.cond_b(), String(FILTERS[k][0]).to_upper(), 18) + 34.0
+	return Rect2(x, 183, Ui.text_w(Ui.cond_b(), String(FILTERS[i][0]).to_upper(), 18) + 28.0, 38)
 
-func _bag_rows() -> int:
-	return int(floorf((BAGR.size.y - BAG_TOP - 64.0 + BAG_GAP) / (BAG_CELL + BAG_GAP)))
+func sort_rect() -> Rect2:
+	return Rect2(R1 - 160.0, 183, 160, 38)
+
+## The pieces of the backpack the filter lets through, as their numbers there.
+func view() -> Array:
+	var kinds: Array = FILTERS[filter][1]
+	return range(sim.gear.bag.size()).filter(func(i): return kinds.is_empty() or kinds.has(sim.gear.bag[i]["slot"]))
 
 func _bag_total() -> int:
-	return int(ceilf(float(Gear.BAG) / BAG_COLS))
+	return int(ceilf(float(Gear.BAG if filter == 0 else maxi(view().size(), BAG_COLS * BAG_ROWS)) / BAG_COLS))
 
 func _max_scroll() -> int:
-	return maxi(0, _bag_total() - _bag_rows())
+	return maxi(0, _bag_total() - BAG_ROWS)
 
-## Cell i of the backpack and whether its row is in view.
+## Cell i of the backpack (of the view, with a filter) and whether its row is in view.
 func bag_rect(i: int) -> Array:
 	@warning_ignore("integer_division")
 	var row := i / BAG_COLS - scroll
 	var col := i % BAG_COLS
-	var r := Rect2(_bag_x0() + col * (BAG_CELL + BAG_GAP), BAGR.position.y + BAG_TOP + row * (BAG_CELL + BAG_GAP), BAG_CELL, BAG_CELL)
-	return [r, row >= 0 and row < _bag_rows()]
+	var r := Rect2(R0 + col * (BAG_CELL + BAG_GAP), BAG_TOP + row * (BAG_CELL + BAG_GAP), BAG_CELL, BAG_CELL)
+	return [r, row >= 0 and row < BAG_ROWS]
 
 func _hit(p: Vector2) -> int:
 	for i in Gear.SLOTS.size():
 		if slot_rect(i).has_point(p):
 			return i
-	for i in Gear.BAG:
+	var V := view()
+	for i in mini(Gear.BAG, _bag_total() * BAG_COLS):
 		var b := bag_rect(i)
 		if b[1] and (b[0] as Rect2).has_point(p):
-			return 100 + i
+			return 100 + (V[i] if i < V.size() else sim.gear.bag.size() + i - V.size())
 	return -1
 
 func item_at(h: int):
@@ -135,6 +145,19 @@ func item_at(h: int):
 	if h >= 100:
 		return sim.gear.bag[h - 100] if h - 100 < sim.gear.bag.size() else null
 	return sim.gear.worn[Gear.SLOTS[h]]
+
+## The piece the card shows: the one under the pointer, else the marked one.
+func focus() -> int:
+	return hover if hover >= 0 and item_at(hover) != null and drag.is_empty() else sel
+
+## The buttons under the card: [{rect, id, label, kind}] of the marked piece.
+func buttons() -> Array:
+	if item_at(sel) == null:
+		return []
+	var out: Array = [{"rect": Rect2(R0, 928, 150, 46), "id": "wear" if sel >= 100 else "off", "label": "Anlegen" if sel >= 100 else "Ablegen", "kind": 0 if sel >= 100 else 1}]
+	if sel >= 100:
+		out.append({"rect": Rect2(R0 + 164.0, 928, 170, 46), "id": "throw", "label": "Wegwerfen", "kind": 1})
+	return out
 
 ## Is cell h a place the dragged piece may go (equipment_drop_valid)?
 func _drop_ok(h: int) -> bool:
@@ -156,58 +179,106 @@ func input(ev: InputEvent) -> void:
 			audio.play("ui_back", 0.7)
 		elif key == KEY_ESCAPE or key == KEY_C:
 			closing = true
+		elif not drag.is_empty():
+			pass                      # a piece in the hand is neither thrown away nor put on by a key
+		elif key == KEY_DELETE and sel >= 100:
+			act("throw")
+		elif (key == KEY_ENTER or key == KEY_KP_ENTER) and item_at(sel) != null:
+			act("wear" if sel >= 100 else "off")
 	elif ev is InputEventMouseMotion:
 		if not drag.is_empty() and p.distance_to(Vector2(drag["x0"], drag["y0"])) > 5.0:
 			drag["moved"] = true
 			# a piece held at the upper or lower edge of the backpack scrolls it
-			if BAGR.has_point(p):
-				var top_y := BAGR.position.y + BAG_TOP
-				if p.y < top_y + 10.0:
+			var bag := _bag_area()
+			if bag.has_point(p):
+				if p.y < bag.position.y + 10.0:
 					scroll = maxi(0, scroll - 1)
-				elif p.y > top_y + _bag_rows() * (BAG_CELL + BAG_GAP) - 10.0:
+				elif p.y > bag.end.y - 10.0:
 					scroll = mini(_max_scroll(), scroll + 1)
 	elif ev is InputEventMouseButton and ev.pressed:
 		match ev.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
-				if BAGR.has_point(p):
+				if _bag_area().has_point(p):
 					scroll = maxi(0, scroll - 1)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				if BAGR.has_point(p):
+				if _bag_area().has_point(p):
 					scroll = mini(_max_scroll(), scroll + 1)
 			MOUSE_BUTTON_LEFT:
-				if _close_rect().has_point(p):
-					closing = true
-				elif item_at(h) != null:
-					drag = {"src": "bag" if h >= 100 else "slot", "index": h - 100 if h >= 100 else h, "slot": "" if h >= 100 else Gear.SLOTS[h],
-						"item": item_at(h), "x0": p.x, "y0": p.y, "moved": false}
+				_press(p, h, ev.double_click)
 			MOUSE_BUTTON_RIGHT:
 				if not drag.is_empty():
 					drag = {}
 					audio.play("ui_back", 0.7)
-				elif h >= 0 and h < 100:
-					_done(sim.gear.tx_unequip(sim, Gear.SLOTS[h]), "ui_back")
-				elif h >= 100 and sim.gear.tx_discard(h - 100):
-					audio.play("ui_back", 0.8)
+				elif item_at(h) != null:
+					sel = h
+					act("wear" if h >= 100 else "off")
 	elif ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and not drag.is_empty():
 		var d := drag
 		drag = {}
-		if not d["moved"]:
-			# a plain click: backpack -> its place, place -> backpack
-			if d["src"] == "bag":
-				_done(sim.gear.tx_equip_from_bag(sim, d["index"], d["item"]["slot"]), "spell_select")
-			else:
-				_done(sim.gear.tx_unequip(sim, d["slot"]), "ui_back")
-		elif h >= 0:
-			if d["src"] == "bag" and h < 100:
-				_done(sim.gear.tx_equip_from_bag(sim, d["index"], Gear.SLOTS[h]), "spell_select")
-			elif d["src"] == "bag":
-				_done(sim.gear.tx_bag_move(d["index"], h - 100), "ui_click")
-			elif h >= 100:
-				_done(sim.gear.tx_slot_to_bag(sim, d["slot"], h - 100), "ui_back")
-			elif Gear.SLOTS[h] != d["slot"]:
-				sim.gear.note = "Passt nicht in diesen Platz (%s)" % Gear.SLOT_LABEL[d["item"]["slot"]]   # equipment_tx_slot_to_slot
-				_done(false, "")
-		# dropped outside every cell: nothing changes
+		if d["moved"] and h >= 0:
+			_drop(d, h)
+		# a plain click only marks; dropped outside every cell nothing changes
+
+func _press(p: Vector2, h: int, twice: bool) -> void:
+	for b in buttons():
+		if (b["rect"] as Rect2).has_point(p):
+			act(b["id"])
+			return
+	for i in FILTERS.size():
+		if filter_rect(i).has_point(p):
+			filter = i
+			scroll = 0
+			audio.play("ui_click", 0.7)
+			return
+	if sort_rect().has_point(p):
+		sim.gear.tx_bag_sort()
+		sel = 100 if sel >= 100 else sel
+		scroll = 0
+		audio.play("ui_click", 0.8)
+		return
+	if item_at(h) == null:
+		return
+	if h != sel:
+		audio.play("ui_click", 0.6)
+	sel = h
+	if twice:
+		act("wear" if h >= 100 else "off")
+		return
+	drag = {"src": "bag" if h >= 100 else "slot", "index": h - 100 if h >= 100 else h, "slot": "" if h >= 100 else Gear.SLOTS[h],
+		"item": item_at(h), "x0": p.x, "y0": p.y, "moved": false}
+
+## Puts the marked piece on, takes it off or throws it away. What she took off for it lies in its cell and stays marked,
+## to change back at once.
+func act(id: String) -> void:
+	var it = item_at(sel)
+	if it == null:
+		return
+	match id:
+		"wear":
+			var slot: String = it["slot"]
+			_done(sim.gear.tx_equip_from_bag(sim, sel - 100, slot), "spell_select")
+			if item_at(sel) == null or item_at(sel)["slot"] != slot:
+				sel = Gear.SLOTS.find(slot)
+		"off":
+			_done(sim.gear.tx_unequip(sim, Gear.SLOTS[sel]), "ui_back")
+			if sim.gear.worn[it["slot"]] == null:
+				sel = 100 + sim.gear.bag.size() - 1
+		"throw":
+			if sel >= 100 and sim.gear.tx_discard(sel - 100):
+				audio.play("ui_back", 0.8)
+				if item_at(sel) == null:
+					sel = 100 + sim.gear.bag.size() - 1 if not sim.gear.bag.is_empty() else 0
+
+func _drop(d: Dictionary, h: int) -> void:
+	if d["src"] == "bag" and h < 100:
+		_done(sim.gear.tx_equip_from_bag(sim, d["index"], Gear.SLOTS[h]), "spell_select")
+	elif d["src"] == "bag":
+		_done(sim.gear.tx_bag_move(d["index"], h - 100), "ui_click")
+	elif h >= 100:
+		_done(sim.gear.tx_slot_to_bag(sim, d["slot"], h - 100), "ui_back")
+	elif Gear.SLOTS[h] != d["slot"]:
+		sim.gear.note = "Passt nicht in diesen Platz (%s)" % Gear.SLOT_LABEL[d["item"]["slot"]]   # equipment_tx_slot_to_slot
+		_done(false, "")
 
 func _done(ok: bool, sound: String) -> void:
 	if ok:
@@ -216,114 +287,247 @@ func _done(ok: bool, sound: String) -> void:
 	else:
 		audio.play("ui_back", 0.6)
 
-func _close_rect() -> Rect2:
-	return Rect2(W * 0.5 - 130, CARD_Y + CARD_H + 22.0, 260, 46)
+func _bag_area() -> Rect2:
+	return Rect2(R0, BAG_TOP, R1 - R0 + 14.0, BAG_ROWS * (BAG_CELL + BAG_GAP) - BAG_GAP)
 
 # ---------------------------------------------------------------- drawing
 
 func _draw() -> void:
-	if not framed:
-		Ui.text(self, Ui.serif_b(), W * 0.5, 100.0, "CHARAKTER", 46, Ui.GOLD_HI, 1, 0.9)
-		Ui.piece(self, "divider", W * 0.5, 140.0)
-	Ui.hint_plate(self, Ui.sans(), W * 0.5, 160.0 if framed else 166.0, hint, 19)
-	Ui.text(self, Ui.sans(), W * 0.5, 160.0 if framed else 166.0, hint, 19, Ui.MUTED, 1, 0.6)
-	_hero_card()
-	_eq_card()
-	_bag_card()
-	var r := _close_rect()
-	var over := r.has_point(Ui.mouse(self))
-	draw_rect(r, Color(0.16, 0.12, 0.07, 0.95) if over else Color(0.06, 0.05, 0.06, 0.95))
-	draw_rect(r, Ui.GOLD_HI if over else Ui.GOLD_LO, false, 2.0)
-	Ui.text(self, Ui.serif_b(), r.get_center().x, r.get_center().y, "SCHLIESSEN", 20, Ui.GOLD_HI if over else Ui.TEXT2, 1, 0.8)
+	Ui.window(self, PauseMenu.AREA)
+	draw_rect(Rect2(434, 126, 730, 912), Color(0, 0, 0, 0.28))
+	for x in [434.0, 1164.0]:
+		Ui.fade_v(self, Rect2(x, 150, 1, 430), Color(Ui.GOLD_LO, 0.0), Color(Ui.GOLD_LO, 0.6))
+		Ui.fade_v(self, Rect2(x, 580, 1, 430), Color(Ui.GOLD_LO, 0.6), Color(Ui.GOLD_LO, 0.0))
+	_values()
+	_hero()
+	_bag()
+	_card()
 	if note_t > 0.0:
-		Ui.text(self, Ui.sans_b(), W * 0.5, CARD_Y - 12.0, note, 19, Color(Gear.NOTE_BAD, clampf(note_t, 0.0, 1.0)), 1, 0.7)
-
-func _hero_card() -> void:
-	Ui.panel(self, HERO, Ui.CARD, Ui.GOLD_LO)
-	var hero := sim.hero
-	var x := HERO.position.x
-	var y := HERO.position.y
-	Ui.text(self, Ui.serif_b(), HERO.get_center().x, y + 44, "ARKANISTIN" if hero.klass == "mage" else "SAMURAI", 30, Ui.GOLD_HI, 1, 0.8)
-	Ui.text(self, Ui.cond_b(), HERO.get_center().x, y + 78, "STUFE %d" % sim.progress.level, 17, Ui.MUTED, 1, 0.6)
-	var rows: Array = [["Leben", "%d / %d" % [int(ceilf(hero.hp)), int(hero.max_hp)]], ["Kraft", "%.1f" % hero.power],
-		["Wirkflaeche", "%d %%" % int(roundf(hero.spell_area * 100.0))], ["Ausholzeit", "%d %%" % int(roundf(hero.spell_cdr * 100.0))]]
-	var yy := y + 120.0
-	for row in rows:
-		Ui.text(self, Ui.sans(), x + 32, yy, row[0], 19, Ui.MUTED, 0, 0.5)
-		Ui.text(self, Ui.sans_b(), HERO.end.x - 32, yy, row[1], 19, Ui.TEXT, 2, 0.5)
-		draw_line(Vector2(x + 32, yy + 15), Vector2(HERO.end.x - 32, yy + 15), Color(Ui.GOLD_LO, 0.25), 1.0)
-		yy += 34.0
-	yy += 20.0
-	Ui.text(self, Ui.cond_b(), x + 32, yy, "AUS DER AUSRUESTUNG", 16, Ui.ACCENT, 0, 0.5)
-	yy += 34.0
-	var any := false
-	for k in Gear.STATS:
-		var v := sim.gear.stat(k)
-		if v <= 0.0:
-			continue
-		any = true
-		Ui.text(self, Ui.sans(), x + 32, yy, Gear.stat_text(k, v), 17, Ui.TEXT2, 0, 0.5)
-		yy += 27.0
-	if not any:
-		Ui.text(self, Ui.sans(), x + 32, yy, "Noch nichts angelegt", 17, Ui.MUTED, 0, 0.5)
-	Ui.text(self, Ui.sans(), HERO.get_center().x, HERO.end.y - 32, "Funde in diesem Lauf: %d" % sim.gear.found, 16, Ui.MUTED, 1, 0.5)
-
-func _eq_card() -> void:
-	Ui.panel(self, EQ, Ui.CARD, Ui.GOLD_LO)
-	# the piece in focus (hovered, else the weapon)
-	var item = item_at(hover)
-	if item == null:
-		item = sim.gear.worn["weapon"]
-	var b := Rect2(EQ.position.x + 18, EQ.position.y + 18, EQ.size.x - 36, 76)
-	draw_rect(b, Color(0.03, 0.035, 0.06, 1.0))
-	draw_rect(b, Color(Ui.GOLD_LO, 0.8), false, 1.0)
-	if item != null:
-		Ui.text(self, Ui.serif_b(), b.position.x + 76, b.position.y + 24, item["name"], 20, Gear.RARITY_COL[int(item["rarity"])], 0, 0.7)
-		var keys: Array = item["order"]
-		if not keys.is_empty():
-			Ui.text(self, Ui.sans(), b.position.x + 76, b.position.y + 52, Gear.stat_text(keys[0], float(item["stats"][keys[0]])), 16, Ui.TEXT2, 0, 0.5)
+		Ui.text(self, Ui.sans_b(), R0, 1000.0, note, 18, Color(Gear.NOTE_BAD, clampf(note_t, 0.0, 1.0)), 0, 0.7)
 	else:
-		Ui.text(self, Ui.sans(), b.position.x + 16, b.get_center().y, "Kein Gegenstand gewaehlt", 17, Ui.MUTED, 0, 0.5)
+		Ui.text(self, Ui.sans(), R0, 1000.0, "Doppelklick oder Ziehen: anlegen und ablegen", 17, Ui.MUTED, 0, 0.5)
+
+static func pct(v: float) -> String:
+	return "%d %%" % roundi(v * 100.0)
+
+static func plus(v: float) -> String:
+	return "%s%d %%" % ["+" if v >= 0.0 else "-", roundi(absf(v) * 100.0)]
+
+## What she is worth: her blows, her elements, what keeps her alive. Numbers of her run, never a rule.
+func values() -> Array:
+	var h := sim.hero
+	var T := sim.talents
+	var G := sim.gear
+	var blows: Array = [["Kraft", ("%.1f" % h.power).replace(".", ",")], ["Kritische Treffer", pct(h.crit)], ["Ausholzeit", pct(h.spell_cdr)], ["Wirkflaeche", pct(h.spell_area)],
+		["Jeder dritte Hieb", plus(sim.finish_factor(true) - 1.0)], ["Zauberschaden", plus(T.stat("spell_pct"))], ["Reaktionen", plus(G.stat("rx_pct") + T.stat("rx_pct"))]]
+	var life: Array = [["Leben", "%d / %d" % [int(ceilf(h.hp)), int(h.max_hp)]], ["Ruestung", str(roundi(h.armor))], ["Weniger Schaden", pct(h.dr)],
+		["Heilung der Zauber", plus(G.stat("heal_pct"))], ["Tempo", plus(h.move_mult * (1.0 + h.bless_move) - 1.0)]]
+	return [blows, life]
+
+## The bonus of element el on her abilities, from equipment and talents (Sim.ability_factor).
+func element_bonus(el: int) -> float:
+	return sim.gear.stat(Sim.EL_PCT[el]) + (sim.talents.stat("elem_pct") if el <= 2 else 0.0)
+
+func _values() -> void:
+	var V := values()
+	Ui.section(self, L0, L1, 162, "Angriff")
+	var y := 198.0
+	for r in V[0]:
+		Ui.row(self, L0, L1, y, r[0], r[1])
+		y += 33.0
+	y += 14.0
+	Ui.section(self, L0, L1, y, "Schaden je Element")
+	y += 33.0
+	var most := 0.4
+	for el in ElementBank.COUNT:
+		most = maxf(most, element_bonus(el))
+	for el in ElementBank.COUNT:
+		var b := element_bonus(el)
+		var col := Ui.gem_col(el)
+		Ui.element_gem(self, L0 + 11.0, y, 9.0, el, b > 0.0)
+		Ui.text(self, Ui.sans(), L0 + 32.0, y, AbilityData.element_name(el), 18, Ui.TEXT2 if b > 0.0 else Ui.MUTED, 0, 0.5)
+		draw_rect(Rect2(L0 + 138.0, y - 3.0, 130.0, 6.0), Color(1, 1, 1, 0.08))
+		if b > 0.0:
+			Ui.fade_x(self, Rect2(L0 + 138.0, y - 3.0, 130.0 * b / most, 6.0), col.darkened(0.55), col.lightened(0.1))
+		Ui.text(self, Ui.sans_b(), L1, y, plus(b) if b > 0.0 else "–", 18, Ui.TEXT if b > 0.0 else Ui.MUTED, 2, 0.5)
+		y += 28.0
+	y += 16.0
+	Ui.section(self, L0, L1, y, "Ueberleben")
+	y += 34.0
+	for r in V[1]:
+		Ui.row(self, L0, L1, y, r[0], r[1])
+		y += 31.0
+	var more: Array = Gear.PJ.filter(func(k): return sim.gear.stat(k) > 0.0)
+	if sim.gear.stat("dur_pct") > 0.0:
+		more.append("dur_pct")
+	if more.is_empty():
+		return
+	y += 14.0
+	Ui.section(self, L0, L1, y, "Besonderes")
+	y += 31.0
+	for k in more:
+		var s := Gear.stat_text(k, sim.gear.stat(k))
+		Ui.text(self, Ui.sans(), L0, y, s, Ui.fit_size(Ui.sans(), s, 18, L1 - L0, 15), Ui.TEXT2, 0, 0.5)
+		y += 25.0
+
+## The signs of "Wirkt auf dich" between her name and her head ([entry, rect]).
+func buff_signs() -> Array:
+	var L := Buffs.list(sim)
+	var per := 9
+	var out: Array = []
+	for i in L.size():
+		@warning_ignore("integer_division")
+		var row := i / per
+		var n := mini(per, L.size() - row * per)
+		out.append([L[i], Rect2(MID - (n * 39.0 - 9.0) * 0.5 + (i % per) * 39.0, 244.0 + row * 39.0, 30, 30)])
+	return out
+
+## The name of a piece under its place: one line, or two when it is too long for it.
+static func name_lines(name: String, w: float) -> PackedStringArray:
+	var cut := name.rfind(" der ")
+	cut = maxi(cut, maxi(name.rfind(" des "), name.rfind(" gegen ")))
+	if cut < 0 or Ui.text_w(Ui.sans(), name, 17) <= w:
+		return [name]
+	return [name.left(cut), name.substr(cut + 1)]
+
+func _hero() -> void:
+	var k := sim.hero.klass
+	Ui.text(self, Ui.serif_b(), MID, 174, "Arkanistin" if k == "mage" else "Samurai", 44, Ui.GOLD_HI, 1, 0.9)
+	Ui.text(self, Ui.cond_b(), MID, 216, "STUFE %d" % sim.progress.level, 19, Ui.TEXT2, 1, 0.6)
+	for i in 10:
+		draw_circle(Vector2(MID, 560), 330.0 - i * 28.0, Color(1.0, 0.72, 0.36, 0.011))
+	var t := Ui.tex("hero_" + k)
+	var s := minf(470.0 / t.get_height(), 366.0 / t.get_width())
+	draw_set_transform(Vector2(MID, 818), 0.0, Vector2(1.0, 0.16))
+	for i in 6:
+		draw_circle(Vector2.ZERO, 190.0 - i * 24.0, Color(0, 0, 0, 0.13))
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(t, Rect2(MID - t.get_width() * s * 0.5, 822.0 - t.get_height() * s, t.get_width() * s, t.get_height() * s), false)
+	for e in buff_signs():
+		var r: Rect2 = e[1]
+		Buffs.draw_sign(self, e[0], r.position.x, r.position.y, r.size.x, 0.0, false)
 	for i in Gear.SLOTS.size():
 		var r := slot_rect(i)
-		_cell(self, r, sim.gear.worn[Gear.SLOTS[i]], hover == i, false)
-		Ui.text(self, Ui.cond_b(), r.get_center().x, r.end.y + 16, (Gear.SLOT_LABEL[Gear.SLOTS[i]] as String).to_upper(), 15, Ui.TEXT2, 1, 0.6)
+		var it = sim.gear.worn[Gear.SLOTS[i]]
+		_cell(self, r, it, hover == i, sel == i and it != null, false)
+		if i == 0:
+			continue
+		var name: String = it["name"] if it != null else Gear.SLOT_LABEL[Gear.SLOTS[i]]
+		var parts := name_lines(name, 168.0)
+		for j in parts.size():
+			Ui.text(self, Ui.sans(), r.get_center().x, r.end.y + 17 + j * 20, parts[j], Ui.fit_size(Ui.sans(), parts[j], 17, 168.0, 15), Gear.RARITY_COL[int(it["rarity"])] if it != null else Ui.MUTED, 1, 0.7)
+	var w = sim.gear.worn["weapon"]
+	var x := slot_rect(0).end.x + 26.0
+	Ui.text(self, Ui.cond_b(), x, 866, "WAFFE", 17, Ui.MUTED, 0, 0.6)
+	if w == null:
+		Ui.text(self, Ui.sans(), x, 896, "Noch keine gefunden", 19, Ui.MUTED, 0, 0.5)
+		return
+	Ui.text(self, Ui.serif_b(), x, 895, w["name"], Ui.fit_size(Ui.serif_b(), w["name"], 26, 1148.0 - x, 17), Gear.RARITY_COL[int(w["rarity"])], 0, 0.8)
+	var y := 927.0
+	for key in w["order"]:
+		Ui.text(self, Ui.sans(), x, y, Gear.stat_text(key, float(w["stats"][key])), 18, Ui.TEXT2, 0, 0.5)
+		y += 24.0
 
-func _bag_card() -> void:
-	Ui.panel(self, BAGR, Ui.CARD, Ui.GOLD_LO)
-	var x := BAGR.position.x
-	Ui.text(self, Ui.cond_b(), x + 34, BAGR.position.y + 38, "INVENTAR", 20, Ui.GOLD_HI, 0, 0.6)
-	Ui.text(self, Ui.sans_b(), BAGR.end.x - 34, BAGR.position.y + 38, "%d / %d" % [sim.gear.bag.size(), Gear.BAG], 18, Ui.TEXT2 if not sim.gear.bag_full() else Gear.NOTE_BAD, 2, 0.6)
-	for i in Gear.BAG:
+func _bag() -> void:
+	var m := Ui.mouse(self)
+	Ui.section(self, R0, R1, 162, "Rucksack", "%d / %d" % [sim.gear.bag.size(), Gear.BAG])
+	for i in FILTERS.size():
+		var r := filter_rect(i)
+		var on := i == filter
+		if on:
+			Ui.fade_v(self, r, Color("E9C678"), Color("B0823C"))
+		else:
+			draw_rect(r, Color(1, 1, 1, 0.09 if r.has_point(m) else 0.045))
+		Ui.text(self, Ui.cond_b(), r.get_center().x, r.get_center().y, String(FILTERS[i][0]).to_upper(), 18, Color("17100A") if on else Ui.TEXT2, 1, 0.0)
+	var q := sort_rect()
+	Ui.text(self, Ui.cond_b(), q.end.x, q.get_center().y, "BESTE ZUERST", 18, Ui.GOLD_HI if q.has_point(m) else Ui.TEXT2, 2, 0.5)
+	var V := view()
+	for i in mini(Gear.BAG, _bag_total() * BAG_COLS):
 		var br := bag_rect(i)
 		if not br[1]:
 			continue
-		var it = sim.gear.bag[i] if i < sim.gear.bag.size() else null
-		_cell(self, br[0], it, hover == 100 + i, sim.gear.is_upgrade(it))
-	# the scroll bar (equipment_bag_bar_draw)
+		var n: int = V[i] if i < V.size() else -1
+		var it = sim.gear.bag[n] if n >= 0 else null
+		_cell(self, br[0], it, n >= 0 and hover == 100 + n, n >= 0 and sel == 100 + n, sim.gear.is_upgrade(it))
 	var ms := _max_scroll()
 	if ms > 0:
-		var bx := _bag_x0() + BAG_COLS * (BAG_CELL + BAG_GAP) + 4.0
-		var by := BAGR.position.y + BAG_TOP
-		var bh := _bag_rows() * (BAG_CELL + BAG_GAP) - BAG_GAP
-		var th := maxf(18.0, bh * _bag_rows() / _bag_total())
-		draw_rect(Rect2(bx, by, 5, bh), Color(Ui.TEXT2, 0.18))
-		draw_rect(Rect2(bx, by + (bh - th) * scroll / ms, 5, th), Color(Ui.GOLD, 0.9))
-	Ui.text(self, Ui.sans(), x + 34, BAGR.end.y - 30, "Ziehen oder Klick: anlegen / ablegen     Rechtsklick: ablegen / wegwerfen     Shift: vergleichen", 15, HINT, 0, 0.5)
+		var a := _bag_area()
+		var bar := Rect2(a.end.x - 6.0, a.position.y, 4.0, a.size.y)
+		var th := maxf(18.0, bar.size.y * BAG_ROWS / _bag_total())
+		draw_rect(bar, Color(1, 1, 1, 0.07))
+		draw_rect(Rect2(bar.position.x, bar.position.y + (bar.size.y - th) * scroll / ms, 4.0, th), Color(Ui.GOLD, 0.8))
 
-## A place or a backpack cell (mv3_slot_cell): dark, a tint of the rarity, the frame lit under the pointer, the green
+## The marked piece and what she wears in its place, value for value.
+func _card() -> void:
+	var h := focus()
+	var it = item_at(h)
+	Ui.field(self, CARD)
+	var x0 := CARD.position.x + 20.0
+	if it == null:
+		Ui.text(self, Ui.sans(), x0, CARD.position.y + 32.0, "Nichts ausgewaehlt", 19, Ui.MUTED, 0, 0.5)
+		return
+	var half := CARD.size.x * 0.5
+	var worn = sim.gear.worn[it["slot"]] if h >= 100 else null
+	if h >= 100:
+		draw_rect(Rect2(CARD.position.x + half, CARD.position.y + 14.0, 1, CARD.size.y - 28.0), Ui.LINE)
+		_piece(x0, x0 + half - 40.0, it, worn, "Ausgewaehlt" if h == sel else "Im Rucksack", true)
+		if worn != null:
+			_piece(x0 + half, x0 + CARD.size.x - 40.0, worn, it, "Getragen", false)
+		else:
+			Ui.text(self, Ui.sans(), x0 + half, CARD.position.y + 24.0, "Getragen", 16, Ui.MUTED, 0, 0.5)
+			Ui.text(self, Ui.sans(), x0 + half, CARD.position.y + 54.0, "Nichts an diesem Platz", 19, Ui.MUTED, 0, 0.5)
+	else:
+		_piece(x0, x0 + half - 40.0, it, null, "Getragen", false)
+	if h != sel:                      # the buttons belong to the marked piece, not to the one under the pointer
+		return
+	for b in buttons():
+		var r: Rect2 = b["rect"]
+		Ui.button(self, r, b["label"], b["kind"], r.has_point(Ui.mouse(self)))
+
+## A piece with its values; other: the one to compare with. better: its values say what they add, else what is lost.
+func _piece(x0: float, x1: float, it: Dictionary, other, title: String, better: bool) -> void:
+	var y := CARD.position.y + 24.0
+	Ui.text(self, Ui.sans(), x0, y, title, 16, Ui.MUTED, 0, 0.5)
+	Ui.text(self, Ui.sans(), x1, y, "%s  ·  Stufe %d" % [Gear.SLOT_LABEL[it["slot"]], int(it["ilvl"])], 16, Ui.MUTED, 2, 0.5)
+	Ui.text(self, Ui.serif_b(), x0, y + 29.0, it["name"], Ui.fit_size(Ui.serif_b(), it["name"], 23, x1 - x0, 15), Gear.RARITY_COL[int(it["rarity"])], 0, 0.8)
+	y += 62.0
+	for key in it["order"]:
+		var v := float(it["stats"][key])
+		var side := 0.0
+		if other != null:
+			var had: bool = (other["stats"] as Dictionary).has(key)
+			var by := v - (float(other["stats"][key]) if had else 0.0)
+			var s := ""
+			if better and absf(by) > 0.0001:
+				s = Gear.stat_delta(key, by)
+			elif not better and not had:
+				s = "entfaellt"
+			if s != "":
+				side = Ui.text(self, Ui.sans_b(), x1, y, s, 17, Ui.UP if better and by > 0.0 else Gear.NOTE_BAD, 2, 0.5) + 8.0
+		var vw := Ui.text(self, Ui.sans_b(), x1 - side, y, Gear.stat_value(key, v), 18, Ui.TEXT, 2, 0.5)
+		var label: String = Gear.STATS[key][0]
+		Ui.text(self, Ui.sans(), x0, y, label, Ui.fit_size(Ui.sans(), label, 18, x1 - x0 - side - vw - 10.0, 15), Ui.MUTED, 0, 0.5)
+		y += 27.0
+	var tale := Story.item_entry(it["name"])        # eleven pieces carry a line of the story
+	if not tale.is_empty():
+		Words.para(self, Ui.book(), tale["text"], x0, y + 8.0, 20, x1 - x0, Gear.TALE_COL)
+
+## A place or a cell of the backpack: dark, a glow of the rarity from below, its frame; the marked one is lit; the green
 ## arrow of a better piece.
-func _cell(ci: CanvasItem, r: Rect2, item, on: bool, up: bool) -> void:
-	ci.draw_rect(r, Color(0.035, 0.04, 0.06, 1.0))
+func _cell(ci: CanvasItem, r: Rect2, item, over: bool, on: bool, up: bool) -> void:
+	var col: Color = Gear.RARITY_COL[int(item["rarity"])] if item != null else Color(1, 1, 1)
+	if on:
+		for i in 4:
+			ci.draw_rect(r.grow(2.0 + i * 3.0), Color(Ui.GOLD, 0.11 * (1.0 - i / 4.0)), false, 4.0)
+	ci.draw_rect(r, Color(0.02, 0.022, 0.034, 0.92))
 	if item != null:
-		var col: Color = Gear.RARITY_COL[int(item["rarity"])]
-		ci.draw_rect(r.grow(-3.0), Color(col, 0.16))
-		ci.draw_rect(r, Color(col, 0.75), false, 1.0)
-	ci.draw_rect(r, Ui.GOLD_HI if on else Color(Ui.GOLD_LO, 0.7), false, 2.0 if on else 1.0)
+		Ui.fade_v(ci, r, Color(col, 0.05), Color(col, 0.26))
+	ci.draw_rect(r, Ui.GOLD_HI if on else (Color(col, 0.75) if item != null else Color(1, 1, 1, 0.09)), false, 2.0 if on or over else 1.0)
+	if over and not on:
+		ci.draw_rect(r, Color(1, 1, 1, 0.07))
 	if up:
-		var p := Vector2(r.end.x - 12, r.end.y - 7)
-		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -12), p + Vector2(7, -3), p + Vector2(2.5, -3), p + Vector2(2.5, 3),
-			p + Vector2(-2.5, 3), p + Vector2(-2.5, -3), p + Vector2(-7, -3)]), GOOD)
+		var p := Vector2(r.end.x - 14, r.position.y + 15)
+		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -8), p + Vector2(8, 6), p + Vector2(-8, 6)]), GOOD)
 
 func icon_of(item: Dictionary) -> Texture2D:
 	return picture(item["slot"], int(item["rarity"]), sim.gear.klass)
@@ -333,10 +537,6 @@ func icon_of(item: Dictionary) -> Texture2D:
 static func picture(slot: String, rarity: int, klass: String) -> Texture2D:
 	return Ui.tex("eqi_%s_%d" % ["weapon_" + klass if slot == "weapon" else slot, clampi(rarity, 0, 3)])
 
-## The symbol of an empty place: that of a common piece, faint.
-func _empty_icon(i: int) -> Texture2D:
-	return picture(Gear.SLOTS[i], 0, sim.gear.klass)
-
 func _draw_icons(ci: CanvasItem) -> void:
 	var lift: bool = drag.get("moved", false)
 	for i in Gear.SLOTS.size():
@@ -344,94 +544,42 @@ func _draw_icons(ci: CanvasItem) -> void:
 		var it = sim.gear.worn[Gear.SLOTS[i]]
 		var src: bool = lift and drag["src"] == "slot" and drag["index"] == i
 		if it != null:
-			ci.draw_texture_rect(icon_of(it), Rect2(r.get_center() - Vector2(48, 48), Vector2(96, 96)), false, Color(1, 1, 1, 0.3 if src else 1.0))
-		else:
-			ci.draw_texture_rect(_empty_icon(i), Rect2(r.get_center() - Vector2(24, 24), Vector2(48, 48)), false, Color(1, 1, 1, 0.4))
-	for i in mini(Gear.BAG, sim.gear.bag.size()):
+			ci.draw_texture_rect(icon_of(it), r.grow(-r.size.x * 0.1), false, Color(1, 1, 1, 0.3 if src else 1.0))
+		else:                                     # an empty place: the symbol of a common piece, faint
+			ci.draw_texture_rect(picture(Gear.SLOTS[i], 0, sim.gear.klass), r.grow(-r.size.x * 0.25), false, Color(1, 1, 1, 0.22))
+	var V := view()
+	for i in V.size():
 		var br := bag_rect(i)
 		if not br[1]:
 			continue
-		var src: bool = lift and drag["src"] == "bag" and drag["index"] == i
-		ci.draw_texture_rect(icon_of(sim.gear.bag[i]), Rect2((br[0] as Rect2).get_center() - Vector2(24, 24), Vector2(48, 48)), false, Color(1, 1, 1, 0.3 if src else 1.0))
-	var item = item_at(hover)
-	if item == null:
-		item = sim.gear.worn["weapon"]
-	if item != null:
-		ci.draw_texture_rect(icon_of(item), Rect2(EQ.position.x + 32, EQ.position.y + 32, 48, 48), false)
+		var src: bool = lift and drag["src"] == "bag" and drag["index"] == V[i]
+		ci.draw_texture_rect(icon_of(sim.gear.bag[V[i]]), (br[0] as Rect2).grow(-9.0), false, Color(1, 1, 1, 0.3 if src else 1.0))
 
-## While dragging: the places it may go light up; otherwise the tooltip of the piece under the pointer.
+## While dragging the places it may go light up; otherwise the hint of the sign under the pointer.
 func _draw_top(ci: CanvasItem) -> void:
 	if drag.get("moved", false):
-		var t := Time.get_ticks_msec() / 1000.0
 		for i in Gear.SLOTS.size():
 			if _drop_ok(i):
 				var r := slot_rect(i)
-				ci.draw_rect(r.grow(-1.0), Color(GOOD, 0.14 + 0.06 * sin(t * 6.0)))
-				ci.draw_rect(r, Color(GOOD, 0.8), false, 2.0)
+				ci.draw_rect(r, Color(GOOD, 0.14 + 0.06 * sin(time * 6.0)))
+				ci.draw_rect(r, Color(GOOD, 0.9), false, 2.0)
 		if drag["src"] == "slot" and not sim.gear.bag_full():
-			var c := bag_rect(sim.gear.bag.size())
+			var c := bag_rect(view().size())
 			if c[1]:
 				ci.draw_rect(c[0], Color(GOOD, 0.6), false, 2.0)
 		return
-	var item = item_at(hover)
-	if item == null:
-		return
-	var shift := force_shift or Input.is_key_pressed(KEY_SHIFT)
-	var cur = sim.gear.worn[item["slot"]] if hover >= 100 and shift else null
-	var L := Gear.tooltip(item, cur, "IM RUCKSACK" if hover >= 100 else "ANGELEGT")
-	if hover >= 100:
-		L.append(["" if shift else "Shift: mit angelegtem Gegenstand vergleichen", HINT, 14])
-		if shift and cur == null:
-			L[L.size() - 1] = ["Kein Gegenstand in diesem Platz angelegt", HINT, 14]
-	L.append(["Ziehen oder Klick: anlegen  |  Rechtsklick: wegwerfen" if hover >= 100 else "Ziehen oder Klick: in den Rucksack  |  Rechtsklick: ablegen", HINT, 14])
-	var m := Ui.mouse(self)
-	if force_hover >= 0:
-		m = (slot_rect(hover) if hover < 100 else bag_rect(hover - 100)[0] as Rect2).get_center()
-	var w := _tip_w(L)
-	var h := _tip_h(L)
-	var x := clampf(m.x + 22.0, 8.0, W - w - 8.0)
-	var y := clampf(m.y - 20.0, 8.0, 1080.0 - h - 8.0)
-	if cur != null:
-		var C := Gear.tooltip(cur, null, "ANGELEGT (zum Vergleich)")
-		var wc := _tip_w(C)
-		var x2 := x + w + 10.0
-		if x2 + wc > W - 8.0:
-			x2 = maxf(8.0, x - wc - 10.0)
-		_tip(ci, C, x2, clampf(y, 8.0, 1080.0 - _tip_h(C) - 8.0), wc, Gear.RARITY_COL[int(cur["rarity"])])
-	_tip(ci, L, x, y, w, Gear.RARITY_COL[int(item["rarity"])])
-
-static func _tip_font(l: Array) -> Font:
-	return Ui.book() if l.size() > 3 else (Ui.sans_b() if int(l[2]) >= 20 else Ui.sans())
-
-func _tip_w(L: Array) -> float:
-	var w := 300.0
-	for l in L:
-		w = maxf(w, Ui.text_w(_tip_font(l), l[0], l[2]) + 32.0)
-	return w
-
-func _tip_h(L: Array) -> float:
-	var h := 18.0
-	for l in L:
-		h += float(l[2]) + 9.0
-	return h
-
-func _tip(ci: CanvasItem, L: Array, x: float, y: float, w: float, col: Color) -> void:
-	var r := Rect2(x, y, w, _tip_h(L))
-	ci.draw_rect(Rect2(r.position + Vector2(0, 5), r.size), Color(0, 0, 0, 0.4))
-	ci.draw_rect(r, Color(0.03, 0.035, 0.06, 0.97))
-	ci.draw_rect(r, Color(Ui.GOLD_LO, 0.8), false, 1.0)
-	ci.draw_rect(r.grow(-3.0), Color(col, 0.85), false, 1.0)
-	var yy := y + 10.0
-	for l in L:
-		var s := int(l[2])
-		Ui.text(ci, _tip_font(l), x + 16, yy + s * 0.5 + 2.0, l[0], s, l[1], 0, 0.5)
-		yy += s + 9.0
+	for e in buff_signs():
+		var r: Rect2 = e[1]
+		if r.grow(3.0).has_point(Ui.mouse(self)):
+			Buffs.tip_draw(ci, e[0], Vector2(r.position.x, r.end.y + 10.0), Vector2(W, 1080.0))
+			return
 
 func _draw_held(ci: CanvasItem) -> void:
 	if not drag.get("moved", false):
 		return
-	var m := Ui.mouse(self)
+	var r := Rect2(Ui.mouse(self) - Vector2(39, 39), Vector2(78, 78))
 	var col: Color = Gear.RARITY_COL[int(drag["item"]["rarity"])]
-	ci.draw_rect(Rect2(m - Vector2(28, 28), Vector2(56, 56)), Color(0.03, 0.035, 0.06, 0.8))
-	ci.draw_rect(Rect2(m - Vector2(28, 28), Vector2(56, 56)), col, false, 2.0)
-	ci.draw_texture_rect(icon_of(drag["item"]), Rect2(m - Vector2(24, 24), Vector2(48, 48)), false, Color(1, 1, 1, 0.92))
+	ci.draw_rect(r.grow(5.0), Color(0, 0, 0, 0.35))
+	ci.draw_rect(r, Color(0.03, 0.035, 0.06, 0.9))
+	ci.draw_rect(r, col, false, 2.0)
+	ci.draw_texture_rect(icon_of(drag["item"]), r.grow(-9.0), false)

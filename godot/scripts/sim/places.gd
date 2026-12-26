@@ -205,16 +205,16 @@ func _sites(sim) -> void:
 ## circles of a generated map join the pool there (part 5).
 func _pick_goals(sim) -> void:
 	var pool: Array = [
-		{"id": "guard", "text": "Besiege die Elite-Wache.", "target": 1},
-		{"id": "chest", "text": "Oeffne eine verborgene Truhe.", "target": 1},
-		{"id": "ruin", "text": "Erkunde eine Ruine.", "target": 1},
-		{"id": "explore", "text": "Erkunde vier Orte (Ruine, Altar, Quelle, Schrein, Lager).", "target": 4},
-		{"id": "kills", "text": "Besiege %d Monster." % KILL_GOAL, "target": KILL_GOAL},
-		{"id": "particles", "text": "Sammle %d Elementarpartikel." % PARTICLE_GOAL, "target": PARTICLE_GOAL}]
+		{"id": "guard", "text": "Elite-Wache besiegen", "target": 1},
+		{"id": "chest", "text": "Verborgene Truhe oeffnen", "target": 1},
+		{"id": "ruin", "text": "Ruine erkunden", "target": 1},
+		{"id": "explore", "text": "Besondere Orte finden", "target": 4},
+		{"id": "kills", "text": "Monster besiegen", "target": KILL_GOAL},
+		{"id": "particles", "text": "Elementarpartikel sammeln", "target": PARTICLE_GOAL}]
 	if sim.mev.has("arena"):                       # on a generated map they are the tasks of the stage
-		pool.append({"id": "arena", "text": "Bezwinge eine Arena.", "target": 1})
+		pool.append({"id": "arena", "text": "Arena bezwingen", "target": 1})
 	if sim.mev.has("wave"):
-		pool.append({"id": "wave", "text": "Halte einen Wellenkreis.", "target": 1})
+		pool.append({"id": "wave", "text": "Wellenkreis halten", "target": 1})
 	goals.clear()
 	while goals.size() < GOALS and pool.size() > 0:
 		var i := mini(pool.size() - 1, int(_rand() * pool.size()))
@@ -311,7 +311,7 @@ func step(sim) -> void:
 		if g["progress"] >= g["target"]:
 			g["done"] = true
 			sim.account.add(sim, GOAL_XP, sim.level_xp)
-			sim.emit({"t": "goal_done", "text": "Ziel erfuellt: %s (+%d Erfahrung)" % [g["text"], int(GOAL_XP)], "col": GOAL_COL})
+			sim.emit({"t": "goal_done", "text": "Aufgabe geschafft: %s" % g["text"], "col": GOAL_COL})
 
 func _say(sim, o: Dictionary, what: Array, phase: String) -> void:
 	sim.emit({"t": "place", "phase": phase, "kind": o["kind"], "x": o["x"], "y": o["y"], "text": what[0], "col": what[1]})

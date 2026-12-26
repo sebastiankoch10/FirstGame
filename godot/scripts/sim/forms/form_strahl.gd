@@ -89,10 +89,7 @@ func cast(sim, v: Dictionary) -> bool:
 			sim.emit(tag("ab_line", line))
 			add_thing(f)
 		2:
-			f["dur"] = C["gash_wait"] + 0.45
-			line["style"] = "mark"
-			line["sweep"] = C["gash_wait"]
-			sim.emit(tag("ab_line", line))
+			f["dur"] = 0.45               # strikes at once: her own abilities give no warning (user 26.12.2026)
 			add_thing(f)
 		3:
 			for k in int(C["cut_n"]):
@@ -225,7 +222,7 @@ func _whip(sim, f: Dictionary, C: Dictionary) -> void:
 ## Blitzschneise: the thin line stands for a second, then the strike falls along it: everyone on the wide line is hit
 ## hard, normal enemies are stunned (fm_st_gash).
 func _gash(sim, f: Dictionary, C: Dictionary) -> void:
-	if f["st"] != 0 or f["age"] < C["gash_wait"]:
+	if f["st"] != 0:
 		return
 	var H: Horde = sim.horde
 	f["st"] = 1

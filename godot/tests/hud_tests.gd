@@ -7,6 +7,7 @@ var T
 func run_all(runner) -> void:
 	T = runner
 	Ui.pad_pointer = Vector2(5, 5)      # there is no window whose mouse could be asked
+	test_words()
 	test_parts()
 	test_bar()
 	test_trail()
@@ -21,6 +22,16 @@ func _anew(h: Hud) -> int:
 		if p.look() and p.seen != null:
 			n += 1
 	return n
+
+## How the texts of the code are read (Words.de).
+func test_words() -> void:
+	var bad: Array = []
+	for w in [["Ueberladung", "Überladung"], ["Groesse", "Größe"], ["zerstoert", "zerstört"], ["Statue", "Statue"], ["neue", "neue"], ["Feuer", "Feuer"], ["Schuss", "Schuss"],
+			["0.71 s", "0,71 s"], ["+12.5 %", "+12,5 %"], ["21.12.2026 22:14", "21.12.2026 22:14"], ["By Attribution 4.0 License", "By Attribution 4.0 License"],
+			["http://creativecommons.org/licenses/by/4.0/", "http://creativecommons.org/licenses/by/4.0/"], ["ACE-Step 1.5", "ACE-Step 1.5"], ["Ende. 3 Gegner", "Ende. 3 Gegner"]]:
+		if Words.de(w[0]) != w[1]:
+			bad.append(Words.de(w[0]))
+	T.check("words: umlauts and the comma where German has them; dates, versions and addresses keep their points", bad.is_empty(), str(bad))
 
 func test_parts() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
@@ -122,7 +133,7 @@ func test_lines() -> void:
 	for f in [Ui.hud(), Ui.hud_b(), Ui.serif_b(), Ui.cond_b(), Ui.book()]:
 		for size in [13, 18, 24, 41]:
 			for t in ["1 234", "Waechter des Waldes", ""]:
-				if Ui.text_w(f, t, size) != f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x:
+				if Ui.text_w(f, t, size) != f.get_string_size(Words.de(t), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x:
 					off.append([t, size])
 	T.check("text: a kept line is as wide as the engine draws it", off.is_empty(), str(off))
 	T.check("text: the same text is the same line", is_same(Ui.line(Ui.hud(), "Probe", 18), Ui.line(Ui.hud(), "Probe", 18)))

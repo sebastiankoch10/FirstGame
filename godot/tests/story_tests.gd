@@ -375,8 +375,7 @@ func test_items() -> void:
 	var none := s.story.found.is_empty()
 	s.gear.receive(s, ring)
 	T.check("story: an item with a line brings it into the chronicle, without a word in the picture", none and s.story.found == ["i_silberring"] and s.story.line.is_empty())
-	var L := Gear.tooltip(ring)
-	T.check("story: its hint ends with the line, a silent item has none", L[-1][0] == Story.entry("i_silberring")["text"] and L[-1].size() == 4 and Gear.tooltip(plain)[-1][0] == "Keine Werte")
+	T.check("story: a piece with a line shows it under its values, a silent one none", Story.item_entry(ring["name"])["text"] == Story.entry("i_silberring")["text"] and Story.item_entry(plain["name"]).is_empty())
 	var t := Sim.new(0, 1)
 	t.gear.bag = [ring]
 	t.story.begin(t, 1)

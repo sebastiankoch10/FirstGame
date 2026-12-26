@@ -14,25 +14,26 @@ const ALL: Array[String] = ["faecher", "echo", "salve", "rundum", "splitter", "s
 const GUARDING: Array[String] = ["echo", "sog", "zuender", "riese", "ausweichen", "vergeltung", "blut", "schutz"]
 const NAMES := {"faecher": "Faecher", "echo": "Echo", "salve": "Salve", "rundum": "Rundum", "splitter": "Splitter", "spur": "Spur", "sprung": "Sprung", "sog": "Sog",
 	"zuender": "Zuender", "riese": "Riese", "ausweichen": "Ausweichen", "vergeltung": "Vergeltung", "blut": "Blutrune", "schutz": "Schutzrune"}
-const TEXT := {"faecher": "Der Zauber geht in drei Richtungen zugleich.",
-	"echo": "Der Zauber kehrt zu dir zurueck. Was nicht fliegt, schlaegt noch einmal ein.",
-	"salve": "Der Zauber kommt dreimal kurz nacheinander.",
-	"rundum": "Der Zauber geht in alle Richtungen um dich.",
-	"splitter": "Wen der Zauber trifft, der zerspringt: drei kleine Splitter fliegen weiter.",
-	"spur": "Der Zauber laesst eine Spur seines Elements am Boden, die weiter verletzt.",
-	"sprung": "Vom Getroffenen springt der Zauber auf weitere Gegner.",
-	"sog": "Wo der Zauber trifft, zieht er die Gegner zusammen.",
-	"zuender": "Wer an dem Zauber stirbt, explodiert.",
-	"riese": "Der Zauber wird groesser und schwerer.",
-	"ausweichen": "Weichst du perfekt aus, wirkt der Zauber zusaetzlich.",
-	"vergeltung": "Wirst du getroffen, wirkt der Zauber zusaetzlich.",
-	"blut": "Treffer des Zaubers heilen dich ein wenig.",
-	"schutz": "Treffer des Zaubers geben dir kurz einen kleinen Schild."}
+## What a rune does, a short sentence each; [a word] is lit and explains itself (Words).
+const TEXT := {"faecher": "Drei Richtungen statt einer.",
+	"echo": "Kommt zu dir zurueck. Was nicht fliegt, schlaegt noch einmal ein.",
+	"salve": "Dreimal kurz hintereinander.",
+	"rundum": "In alle Richtungen um dich.",
+	"splitter": "Aus jedem Getroffenen fliegen drei Splitter weiter.",
+	"spur": "Hinterlaesst am Boden eine Spur, die weiter verletzt.",
+	"sprung": "Springt vom Getroffenen auf weitere Gegner.",
+	"sog": "Zieht die Gegner am Einschlag zusammen.",
+	"zuender": "Wer daran stirbt, explodiert.",
+	"riese": "Groesser und schwerer.",
+	"ausweichen": "Wirkt zusaetzlich, wenn du [perfekt ausweichst].",
+	"vergeltung": "Wirkt zusaetzlich, wenn du getroffen wirst.",
+	"blut": "Treffer heilen dich.",
+	"schutz": "Treffer geben dir kurz einen kleinen Schild."}
 ## What they do on the ability that protects her, where it differs.
-const GUARD_TEXT := {"echo": "Was der Schutzzauber tut, kommt halb so stark noch einmal.", "sog": "Wo der Schutzzauber wirkt, zieht er die Gegner zusammen.",
-	"zuender": "Wer nahe bei dir faellt, explodiert.", "riese": "Der Schutzzauber wird groesser und staerker.",
-	"ausweichen": "Weichst du perfekt aus, wirkt der Schutzzauber sofort.", "vergeltung": "Wirst du getroffen, wirkt der Schutzzauber sofort.",
-	"blut": "Trifft oder schuetzt er, heilt er dich ein wenig.", "schutz": "Trifft, heilt oder schuetzt er, bekommst du kurz einen kleinen Schild."}
+const GUARD_TEXT := {"echo": "Wirkt halb so stark noch einmal.", "sog": "Zieht die Gegner zusammen, wo er wirkt.",
+	"zuender": "Wer nahe bei dir faellt, explodiert.", "riese": "Groesser und staerker.",
+	"ausweichen": "Wirkt sofort, wenn du [perfekt ausweichst].", "vergeltung": "Wirkt sofort, wenn du getroffen wirst.",
+	"blut": "Heilt dich, wenn er trifft oder schuetzt.", "schutz": "Gibt dir kurz einen kleinen Schild, wenn er wirkt."}
 const SOCKET_RANKS: Array[int] = [1, 3, 5, 7, 9]
 const SPELLS := 3                 # active abilities
 const GUARDS := 1                 # abilities that protect her
@@ -106,7 +107,7 @@ static func bar(from: Form, to: Form, r: String, other: String = "") -> String:
 	if to.runes.has(r):
 		return "%s traegt diese Rune schon." % to.title()
 	if other == "":
-		return "" if empty_in(to) > 0 else "Dort ist kein Platz frei. Zieh sie auf eine Rune, dann tauschen beide."
+		return "" if empty_in(to) > 0 else "Kein Platz frei. Zieh sie auf eine Rune, dann tauschen beide."
 	if not to.runes.has(other):
 		return "Dort liegt diese Rune nicht."
 	if not fits(from, other):
@@ -228,7 +229,7 @@ func _ask_where(sim, r: String) -> void:
 			continue
 		var had := f.runes.has(r)
 		out.append({"type": "socket", "rune": r, "id": f.id, "el": f.el, "title": f.title(), "runes": f.runes.duplicate(), "free": empty_in(f), "sockets": sockets(f.rank), "active": f.active,
-			"has": had, "text": "Traegt diese Rune schon." if had else ("" if empty_in(f) > 0 else "Kein Platz frei: Du ueberschreibst eine Rune."), "rank": f.rank, "rows": []})
+			"has": had, "text": "Traegt diese Rune schon." if had else ("" if empty_in(f) > 0 else "Voll. Eine Rune wird ersetzt."), "rank": f.rank, "rows": []})
 	sim.progress.choice = out
 	sim.progress.choice_age = 0.0
 
@@ -247,11 +248,11 @@ func back_label(sim) -> String:
 		return ""
 	match String(C[0].get("type", "")):
 		"socket":
-			return "ZURUECK" if not back_to.is_empty() else "NICHT EINSETZEN"
+			return "Zurueck" if not back_to.is_empty() else "Nicht einsetzen"
 		"swap":
-			return "ZURUECK"
+			return "Zurueck"
 	var idle := C.all(func(c): return c.get("type", "") == "rune" and takers(sim, c["rune"]).is_empty())
-	return "NICHTS NEHMEN" if idle else ""
+	return "Nichts nehmen" if idle else ""
 
 ## Card k of the open window (Progress.choose); one past the last is the button below. True when it was one of the
 ## windows of the runes.

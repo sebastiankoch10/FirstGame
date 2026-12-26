@@ -78,7 +78,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 
 ## Code-Konventionen
 - **GDScript:** Typen angeben, kurze Funktionen, Daten als `const`-Tabellen oder JSON unter `godot/data/`. Die Spiellogik (`godot/scripts/sim/`) bleibt ohne Knoten und ohne Bild; Zufall nur aus den eigenen Strömen des Laufs, damit jeder Lauf wiederholbar ist.
-- **Kommentare** im Code auf Englisch, UI-Texte auf Deutsch ohne Umlaute (ae/oe/ue; Ausnahme: Sätze der Geschichte).
+- **Kommentare** im Code auf Englisch, UI-Texte auf Deutsch mit ae/oe/ue (Ausnahme: Sätze der Geschichte); `Ui.text` zeigt sie über `Words.de` mit echten Umlauten und Komma (Nutzer 26.12.2026). Was sie falsch liest, steht in den Listen von `words.gd`.
 - **Erzeugte Dateien** (`godot/data/abilities.json`, `talent_net.json`, `story.json`, `godot/assets/`) nie von Hand ändern, sondern über ihr Werkzeug.
 - **Quellgrafik-Pfade** unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`.
 - **Shell:** Bash-Heredocs mit Python-Code, der `'''` enthält, brechen im Tool-Wrapper ab; solche Skripte als Datei schreiben.

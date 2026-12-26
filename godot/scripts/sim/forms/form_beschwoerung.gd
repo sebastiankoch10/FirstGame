@@ -156,7 +156,6 @@ func _pictures_new(f: Dictionary, C: Dictionary) -> void:
 		1:
 			f["pack"] = add_picture({"look": "dots", "show": [], "ds": 0.26, "dur": f["dur"]})
 		4:
-			f["warn"] = add_picture({"look": "field", "x": f["x"], "y": f["y"], "r": C["worm_r"], "k": 0.0, "core": false, "dur": f["dur"]})
 			f["body"] = add_picture({"look": "", "x": f["x"], "y": f["y"], "h": 20.0, "s": 1.3, "lit": 0.8, "dur": f["dur"]})
 		5:
 			f["circle"] = add_picture({"look": "ring", "x": f["x"], "y": f["y"], "rr": C["crane_r"], "arcs": 6, "arc": 30.0, "rot": 0.0, "sq": 0.6,
@@ -199,7 +198,7 @@ func _move(sim, f: Dictionary) -> void:
 		_:
 			_guard(sim, f, C, on)
 	# what it left behind may outlast it: its pictures go with it
-	for key in ["spit", "pack", "warn", "body", "circle", "plumes", "flock"]:
+	for key in ["spit", "pack", "body", "circle", "plumes", "flock"]:
 		if f.has(key):
 			f[key]["dur"] = f["dur"]
 
@@ -498,12 +497,10 @@ func _falcon(sim, f: Dictionary, C: Dictionary, on: bool) -> void:
 	if f["st"] != 0 or not (f["drop"] as Dictionary).is_empty():
 		f["dur"] = maxf(f["dur"], f["age"] + 0.2)
 
-## Sandwurm: waits under the ground (st 0), digs to the densest group in reach of the hero while the ground warns
-## (st 1), bursts out and stands for a moment (st 2), dives again.
+## Sandwurm: waits under the ground (st 0), digs to the densest group in reach of the hero (st 1), bursts out and stands for a moment (st 2), dives again.
 func _worm(sim, f: Dictionary, C: Dictionary, on: bool) -> void:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
-	var warn: Dictionary = f["warn"]
 	var body: Dictionary = f["body"]
 	match int(f["st"]):
 		0:
@@ -533,10 +530,7 @@ func _worm(sim, f: Dictionary, C: Dictionary, on: bool) -> void:
 			if f["t"] >= C["worm_up"]:
 				f["st"] = 0
 				f["next"] = maxf(0.1, C["worm_every"] - C["worm_warn"] - C["worm_up"])
-	# the ground warns where it will come up; its body stands for a moment
-	warn["x"] = f["x"]
-	warn["y"] = f["y"]
-	warn["k"] = clampf(f["t"] / C["worm_warn"], 0.0, 1.0) * 0.8 if f["st"] == 1 else 0.0
+	# its body stands for a moment
 	body["x"] = f["x"]
 	body["y"] = f["y"]
 	body["look"] = "shot" if f["st"] == 2 else ""

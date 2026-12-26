@@ -126,7 +126,7 @@ func _rest(ci: CanvasItem, r: Rect2, R: Array, fresh: Array) -> void:
 			continue
 		match e["kind"]:
 			"head":
-				Ui.text(ci, Ui.cond_b(), r.position.x, cy, String(e["text"]).to_upper(), 15, Color(Ui.MUTED, 0.75 * a), 0, 0.0)
+				Ui.text(ci, Ui.cond_b(), r.position.x, cy, String(e["text"]).to_upper(), 17, Color(Ui.GOLD, 0.9 * a), 0, 0.0)
 				ci.draw_rect(Rect2(r.position.x, cy + 13.0, r.size.x, 1), Color(1, 1, 1, 0.07 * a))
 			"rule":
 				ci.draw_rect(Rect2(r.position.x, cy, r.size.x, 1), Color(1, 1, 1, 0.09 * a))

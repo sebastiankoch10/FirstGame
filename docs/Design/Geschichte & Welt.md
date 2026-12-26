@@ -298,7 +298,7 @@ In den meisten Läufen sieht man also höchstens ein bis zwei Sätze in 30 Minut
 5. **Große Teile, offen, jeder ein eigener Auftrag:** (die Köpfe des Chors sind seit 24.12. fertig) zweite Gestalt des Königs, die Welten 5 bis 9, Scherenschmied, Glockenträger.
 
 **Zu beachten:**
-- **Umlaute:** Die Oberfläche schreibt heute „ae“ und „ue“ ([[Bugs & Ideen]], K75). „Es sollte nur die Nacht ueberstehen“ zerstört die Stimmung. Die Sätze brauchen echte Umlaute.
+- **Umlaute:** Die Oberfläche schrieb bis 26.12.2026 „ae“ und „ue“. „Es sollte nur die Nacht ueberstehen“ zerstört die Stimmung. Die Sätze brauchen echte Umlaute.
 - **Glocke:** Kurze Glöckchen klingen schon beim Stufenaufstieg und bei Lichtzaubern, das stört nicht. Eine große Turmglocke darf es bis zum Ende nirgends geben, auch nicht in der Musik.
 - **Übersetzung:** In einer anderen Sprache müssen die neun Anfangsbuchstaben wieder den Namen ergeben.
 - **Aussehen der Figuren:** Jede Änderung an einer Figur wird erst als Bild vorgeschlagen ([[Visuelles Leitbild & Animation]] 4.7).

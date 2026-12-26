@@ -2,7 +2,8 @@
 
     python male.py AUFTRAG.json AUSGABEORDNER
 
-AUFTRAG: {"refs": [png, ...], "jobs": [{"name": ..., "prompt": ..., "seed": ...}], "size": 1024}
+AUFTRAG: {"refs": [png, ...], "jobs": [{"name": ..., "prompt": ..., "seed": ...}], "size": 1024, "height": 1024}
+("height" only for pictures that are not square)
 A job with "match": true changes one thing in its reference picture; its colours are pulled back to that picture.
 A job with "start": png and "change": 0..1 paints on over that picture (a sketch); small numbers keep more of it.
 Before every picture it lets the graphics card cool down, and only one picture is painted at a time on this PC (Turn).
@@ -53,7 +54,8 @@ def cool_down():
         before = now
 
 
-def graph(prompt, seed, refs, size, prefix, start=None, change=1.0):
+def graph(prompt, seed, refs, size, prefix, start=None, change=1.0, height=None):
+    height = height or size
     g = {
         "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux-2-klein-4b-fp8.safetensors", "weight_dtype": "default"}},
         "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_4b_fp4_flux2.safetensors", "type": "flux2"}},
@@ -72,8 +74,8 @@ def graph(prompt, seed, refs, size, prefix, start=None, change=1.0):
         "noise": {"class_type": "RandomNoise", "inputs": {"noise_seed": seed}},
         "guider": {"class_type": "CFGGuider", "inputs": {"model": ["unet", 0], "positive": pos, "negative": neg, "cfg": 1.0}},
         "sampler": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
-        "sigmas": {"class_type": "Flux2Scheduler", "inputs": {"steps": 4, "width": size, "height": size}},
-        "empty": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": size, "height": size, "batch_size": 1}},
+        "sigmas": {"class_type": "Flux2Scheduler", "inputs": {"steps": 4, "width": size, "height": height}},
+        "empty": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": size, "height": height, "batch_size": 1}},
         "run": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["noise", 0], "guider": ["guider", 0],
                 "sampler": ["sampler", 0], "sigmas": ["sigmas", 0], "latent_image": ["empty", 0]}},
         "dec": {"class_type": "VAEDecode", "inputs": {"samples": ["run", 0], "vae": ["vae", 0]}},
@@ -164,7 +166,7 @@ def main():
         with Turn():
             t = time.time()
             pid = call("/prompt", {"prompt": graph(job["prompt"], job["seed"], load(job.get("refs") or order["refs"]), order.get("size", 1024), job["name"],
-                                                     load([job["start"]])[0] if job.get("start") else None, job.get("change", 1.0))})["prompt_id"]
+                                                     load([job["start"]])[0] if job.get("start") else None, job.get("change", 1.0), order.get("height"))})["prompt_id"]
             while True:
                 h = call("/history/" + pid)
                 if pid in h and (h[pid].get("status", {}).get("completed") or h[pid].get("status", {}).get("status_str") == "error"):

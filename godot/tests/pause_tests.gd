@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tests of the pause with tabs (K81 package 6, Teil 3; pause_tabs and menu_v3 of the GameMaker version): one menu for
-## Esc, C and T with six tabs, the last tab stays, Ausruestung and Talente are the two windows, Q/E and T/C switch,
+## Esc, C and T with six tabs, the last tab stays, Held and Talente are the two windows, Q/E and T/C switch,
 ## the actions, the five places of the spells tab and the reactions she can set off, the settings and test helpers.
 
 const ROOT := "user://_tests_pause/"
@@ -54,9 +54,9 @@ func _click(p: Vector2) -> InputEventMouseButton:
 func test_tabs() -> void:
 	var scr := _screens()
 	var opened := scr.open_pause()
-	var status := scr.paused and scr.pause.tab == PauseMenu.STATUS and not scr.gear_open and not scr.talent_open
-	scr.show_tab(PauseMenu.GEAR)
-	var gear := scr.gear_open and scr.gear_win.visible and not scr.talent_open
+	var hero := scr.paused and scr.pause.tab == PauseMenu.HERO and scr.gear_open and scr.gear_win.visible and not scr.talent_open
+	scr.show_tab(PauseMenu.MAP)
+	var own := not scr.gear_open and not scr.gear_win.visible and not scr.talent_open
 	scr.show_tab(PauseMenu.TALENTS)
 	var tal := scr.talent_open and scr.talent_win.visible and not scr.gear_open and not scr.gear_win.visible
 	scr.close_pause()
@@ -64,15 +64,15 @@ func test_tabs() -> void:
 	scr.open_pause()
 	var kept := scr.pause.tab == PauseMenu.TALENTS and scr.talent_open
 	scr.close_pause()
-	T.check("pause: Esc opens one menu with six tabs; Ausruestung and Talente open their window, the others close it; the last tab stays (pause_tab_set)",
-		opened and status and gear and tal and closed and kept, "%s %s %s %s %s %s" % [opened, status, gear, tal, closed, kept])
+	T.check("pause: Esc opens one menu with six tabs, Held first; Held and Talente open their window, the others close it; the last tab stays (pause_tab_set)",
+		opened and hero and own and tal and closed and kept, "%s %s %s %s %s %s" % [opened, hero, own, tal, closed, kept])
 	scr.open_gear()
-	var c := scr.paused and scr.pause.tab == PauseMenu.GEAR and scr.gear_open
+	var c := scr.paused and scr.pause.tab == PauseMenu.HERO and scr.gear_open
 	scr.close_gear()
 	scr.open_talents()
 	var t := scr.paused and scr.pause.tab == PauseMenu.TALENTS and scr.talent_open
 	scr.close_talents()
-	T.check("pause: C opens the tab Ausruestung, T the tab Talente; closing a window ends the pause", c and t and not scr.paused)
+	T.check("pause: C opens the tab Held, T the tab Talente; closing a window ends the pause", c and t and not scr.paused)
 	scr.sim.over = true
 	T.check("pause: no pause after the end of the run", not scr.open_pause())
 	_free(scr)
@@ -80,9 +80,9 @@ func test_tabs() -> void:
 func test_keys() -> void:
 	var scr := _screens()
 	var P := scr.pause
-	scr.open_pause(PauseMenu.STATUS)
+	scr.open_pause(PauseMenu.HERO)
 	P.input(_key(KEY_E))
-	var e := P.tab == PauseMenu.GEAR
+	var e := P.tab == PauseMenu.SPELLS
 	P.input(_key(KEY_Q))
 	P.input(_key(KEY_Q))
 	var q := P.tab == PauseMenu.OPTIONS
@@ -98,39 +98,47 @@ func test_keys() -> void:
 	scr.open_pause(PauseMenu.SPELLS)
 	P.input(_key(KEY_ESCAPE))
 	var esc := not scr.paused
-	scr.open_pause(PauseMenu.GEAR)
+	scr.open_pause(PauseMenu.HERO)
 	var to_window := not P.input(_key(KEY_ESCAPE))
 	P.input(_click(P.tab_rect(PauseMenu.OPTIONS).get_center()))
 	var clicked := P.tab == PauseMenu.OPTIONS and not scr.gear_open
-	P.input(_click(P.action_rect(0).get_center()))
-	T.check("pause: Esc on an own tab goes on, on Ausruestung the window takes it (a drag first); a click on a tab opens it, FORTSETZEN goes on",
+	P.input(_click(P.resume_rect().get_center()))
+	T.check("pause: Esc on an own tab goes on, on Held the window takes it (a drag first); a click on a tab opens it, Weiterspielen goes on",
 		esc and to_window and clicked and not scr.paused, "%s %s %s %s" % [esc, to_window, clicked, scr.paused])
+	# a new run ends this one: it asks once more; leaving keeps the run and goes at once
+	var said: Array = []
+	P.act.connect(func(id): said.append(id))
+	P.tab = PauseMenu.OPTIONS
+	P.input(_click(P.action_rect(0).get_center()))
+	var asks: bool = said.is_empty() and P.asked == "restart"
+	P.input(_click(Vector2(960, 1000)))
+	var forgets := P.asked == ""
+	P.input(_click(P.action_rect(0).get_center()))
+	P.input(_click(P.action_rect(0).get_center()))
+	T.check("pause: Neuer Lauf asks once more, a click elsewhere forgets it", asks and forgets and said == ["restart"], str([asks, forgets, said]))
 	_free(scr)
 
 func test_layout() -> void:
 	var P := PauseMenu.new()
 	P.sim = Sim.new(Campaign.DEFAULT, 1)
 	var ok := true
-	for to_title in [false, true]:
-		P.to_title = to_title
-		var rects: Array = []
-		for i in PauseMenu.TABS.size():
-			rects.append(P.tab_rect(i))
-		for i in P.actions().size():
-			rects.append(P.action_rect(i))
-		for i in rects.size():
-			ok = ok and Rect2(0, 0, 1920, PauseMenu.BAR_H).encloses(rects[i])
-			for j in range(i + 1, rects.size()):
-				ok = ok and not (rects[i] as Rect2).intersects(rects[j])
+	var bar := Rect2(0, 0, 1920, PauseMenu.BAR_H)
+	var rects: Array = [P.resume_rect(), Rect2(40, 20, 300, 50)]        # the way back; the clock and the place
+	for i in PauseMenu.TABS.size():
+		rects.append(P.tab_rect(i))
+	for i in rects.size():
+		ok = ok and bar.encloses(rects[i])
+		for j in range(i + 1, rects.size()):
+			ok = ok and not (rects[i] as Rect2).intersects(rects[j])
+	T.check("pause: clock, tabs and the way back lie in the bar without overlapping", ok, str(rects))
 	P.to_title = false
-	var three := P.actions().size() == 3
+	var two: bool = P.actions().map(func(a): return a[1]) == ["restart", "quit"]
 	P.to_title = true
-	var four: bool = P.actions().size() == 4 and P.actions()[2][1] == "leave" and P.actions()[3][1] == "quit"
-	# the talent window's heading gives way to the bar; its map and side cards start below it
-	ok = ok and TalentWindow.MAP.position.y >= PauseMenu.BAR_H and TalentWindow.LEFT.position.y >= PauseMenu.BAR_H and GearWindow.CARD_Y >= PauseMenu.BAR_H
-	T.check("pause: tabs and actions lie in the bar without overlapping, the windows below it; ZUM TITEL only from the title, BEENDEN always", ok and three and four)
-	var rows_ok := true
+	var three: bool = P.actions().map(func(a): return a[1]) == ["restart", "leave", "quit"]
 	var area := PauseMenu.AREA
+	var below := area.position.y >= PauseMenu.BAR_H and area.encloses(TalentWindow.MAP) and area.encloses(TalentWindow.LEFT) and area.encloses(TalentWindow.RIGHT) and area.encloses(GearWindow.CARD)
+	T.check("pause: every page lies in one window below the bar; Zum Titel only from the title, Spiel beenden always", two and three and below)
+	var rows_ok := true
 	for k in 4:
 		var r := P.spell_row_rect(k)
 		rows_ok = rows_ok and area.encloses(r)
@@ -138,8 +146,11 @@ func test_layout() -> void:
 			rows_ok = rows_ok and not r.intersects(P.spell_row_rect(j))
 	for i in Settings.count():
 		rows_ok = rows_ok and area.encloses(P.option_rect(i)) and not P.option_rect(i).intersects(P.cheat_rect(0))
-	T.check("pause: the four places of the spells tab and the rows of the options lie in the page without overlapping", rows_ok)
-	P.icons.free()
+	for i in 3:
+		rows_ok = rows_ok and area.encloses(P.action_rect(i)) and not P.action_rect(i).intersects(P.cheat_rect(1))
+	T.check("pause: the four places of the spells tab, the rows and buttons of the settings lie in the page without overlapping", rows_ok and area.encloses(P.meter_rect()))
+	for n in [P.icons, P.ground, P.signs]:
+		n.free()
 	P.free()
 
 func test_spells() -> void:
@@ -168,7 +179,8 @@ func test_spells() -> void:
 	var mid: Vector2 = (P.element_pos(E, q0[0]) + P.element_pos(E, q0[1])) * 0.5
 	var line := P.line_at(E, O, mid)
 	T.check("pause: the seven elements stand apart on their circle, the pointer on a line finds its pair", spread and line == q0, str(line))
-	P.icons.free()
+	for n in [P.icons, P.ground, P.signs]:
+		n.free()
 	P.free()
 
 ## The runes of the spells tab go from ability to ability with the mouse (user 26.12.2026).
@@ -213,33 +225,33 @@ func test_drag() -> void:
 func test_circle() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	var A := s.abilities
-	T.check("circle: with nothing yet a card has no line to show", ElementCircle.links(A, 101).is_empty() and String(ElementCircle.says(A, {"id": 101})[0]) == "NOCH KEINE VERBINDUNG")
+	T.check("circle: with nothing yet a card has no line to show", ElementCircle.links(A, 101).is_empty() and String(ElementCircle.says(A, {"id": 101})[0]) == "DEIN ERSTES ELEMENT")
 	s.abilities.start_with(s, "101:4,113:2", 1)     # fire and light
 	var L := ElementCircle.links(A, 104)
 	T.check("circle: a card of ice joins fire and light, both new", L.size() == 2 and L.all(func(o): return o["fresh"]) and L.map(func(o): return o["pair"]) == [[0, 1], [1, 5]] and L[0]["with"] == ["Feuerball"], str(L))
 	var same := ElementCircle.links(A, 610)          # fire again: light is joined already
-	T.check("circle: an element she has brings no new line", same.size() == 1 and not same[0]["fresh"] and String(ElementCircle.says(A, {"id": 610})[0]) == "KEINE NEUE VERBINDUNG", str(same))
+	T.check("circle: an element she has brings no new line", same.size() == 1 and not same[0]["fresh"] and String(ElementCircle.says(A, {"id": 610})[0]) == "SCHON VERBUNDEN", str(same))
 	T.check("circle: a rank more brings none either", ElementCircle.links(A, 101).all(func(o): return not o["fresh"]))
 	T.check("circle: a protecting ability that strikes nobody joins nothing", ElementCircle.links(A, 751).is_empty() and String(ElementCircle.says(A, {"id": 751})[2]).contains("trifft niemanden"))
 	T.check("circle: it stands beside abilities, not beside runes", Screens.shows_circle([{"id": 101}, {"id": 104}]) and not Screens.shows_circle([{"id": -100, "type": "rune"}]) and not Screens.shows_circle([{"id": 0, "info": true}]))
-	T.check("circle: the cards and the circle fit side by side", 3 * Screens.CARD_W + 3 * 36.0 + Screens.CIRCLE_W <= Screens.W - 80.0)
+	T.check("circle: the cards and the circle fit side by side", 3 * ChoiceWindow.CARD_W + 3 * ChoiceWindow.GAP + ChoiceWindow.CIRCLE_W <= Screens.W - 80.0)
 
 ## The panel "Elemente und Reaktionen" (user 25.12.2026): only her active abilities light up; a line joins every
 ## two of their elements; her weapon has its ring; nothing twice, nothing outside.
 func test_reactions() -> void:
 	var P := PauseMenu.new()
 	var on := func(list: Array) -> Array: return range(ElementBank.COUNT).filter(func(i): return list[i])
-	var kinds := func(O: Dictionary) -> Array: return P.reaction_rows(O, 0.0, 520.0, 0.0, 400.0).map(func(r): return r["kind"])
+	var count := func(O: Dictionary) -> int: return P.reaction_rows(O).size()
 	# Feuerball and Hagelschlag active; Windspiel protects her
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	P.sim = s
 	s.abilities.start_with(s, "101:1,651:1,703:1", 1)
 	var O := P.owned()
 	T.check("reactions: only the elements of the active abilities light up; fire and ice of two abilities react", s.abilities.passive.size() == 1 and on.call(O["spell"]) == [0, 1]
-		and O["pairs"] == [[0, 1]] and on.call(O["weapon"]) == [] and kinds.call(O) == ["pair"], str(O))
+		and O["pairs"] == [[0, 1]] and on.call(O["weapon"]) == [] and count.call(O) == 1, str(O))
 	s.abilities.give(s, 103, 1)
 	O = P.owned()
-	T.check("reactions: a third ability of lightning: three pairs", on.call(O["spell"]) == [0, 1, 2] and O["pairs"] == [[0, 1], [0, 2], [1, 2]] and kinds.call(O) == ["pair", "pair", "pair"], str(O))
+	T.check("reactions: a third ability of lightning: three pairs", on.call(O["spell"]) == [0, 1, 2] and O["pairs"] == [[0, 1], [0, 2], [1, 2]] and count.call(O) == 3, str(O))
 	# her first hits carry Dunkelheit: a ring, nothing more
 	var g: String = s.talents.group_id("core")
 	s.bank.owned[ElementBank.key(g, 6)] = true
@@ -250,31 +262,24 @@ func test_reactions() -> void:
 	var mid: Vector2 = (P.element_pos(E, 6) + P.element_pos(E, 0)) * 0.5
 	T.check("reactions: the pointer finds no line at her weapon's element", P.line_at(E, O, mid) == [])
 	s.abilities.active.assign([s.abilities.active[0]])
-	T.check("reactions: one ability alone: no reaction", P.owned()["pairs"] == [] and kinds.call(P.owned()) == ["hint"])
-	# as many reactions as she can have (three abilities with two orbs each, six elements): every row inside the panel
-	var G := P.spell_geo()
-	var top: float = float(E["cy"]) + float(E["R"]) + 60.0 + Ui.sans().get_multiline_string_size(PauseMenu.RULE, HORIZONTAL_ALIGNMENT_LEFT, G["ew"] - 52.0, 17).y + 14.0
-	var bottom: float = PauseMenu.AREA.end.y - 20.0
+	T.check("reactions: one ability alone: no reaction", P.owned()["pairs"] == [] and count.call(P.owned()) == 0)
+	# as many reactions as there could ever be: every row in its place
 	var all: Array = []
 	for a in ElementBank.COUNT:
 		for b in range(a + 1, ElementBank.COUNT):
 			all.append([a, b])
 	var bad: Array = []
 	for n in 16:
-		for shift in all.size():
-			var F := {"pairs": range(n).map(func(i): return all[(i * 4 + shift) % all.size()])}
-			var rows := P.reaction_rows(F, G["ex"] + 26.0, G["ew"] - 52.0, top, bottom)
-			for i in rows.size():
-				var r: Rect2 = rows[i]["rect"]
-				var fits: bool = r.end.y <= bottom and r.end.x <= G["ex"] + G["ew"] - 20.0
-				for j in i:
-					fits = fits and not r.intersects(rows[j]["rect"])
-				if not fits:
-					bad.append([n, shift, i])
-			if rows.size() != maxi(1, n):
-				bad.append([n, shift, "missing"])
+		var rows := P.reaction_rows({"pairs": all.slice(0, n)})
+		if rows.size() != n:
+			bad.append([n, "missing"])
+		for i in rows.size():
+			if not P.reaction_area().encloses(rows[i]["rect"]) or (i > 0 and (rows[i]["rect"] as Rect2).intersects(rows[i - 1]["rect"])):
+				bad.append([n, i])
+	T.check("reactions: the names keep clear of the circle", P.reaction_area().position.x > float(E["cx"]) + float(E["R"]) + 28.0)
 	T.check("reactions: up to fifteen reactions stay inside the panel, each once", bad.is_empty(), str(bad.slice(0, 6)))
-	P.icons.free()
+	for n in [P.icons, P.ground, P.signs]:
+		n.free()
 	P.free()
 
 func test_options() -> void:
@@ -289,7 +294,7 @@ func test_options() -> void:
 	P.input(_click(P.cheat_rect(1).get_center()))
 	P.input(_click(P.cheat_rect(0).get_center()))
 	var one := not scr.sim.cheat_god and scr.sim.cheat_oneshot
-	T.check("pause: Optionen holds the one list of the settings (a click turns a row on) and the test helpers of the run", shake and god and one)
+	T.check("pause: Einstellungen holds the one list of the settings (a click turns a row on) and the test helpers of the run", shake and god and one)
 	_free(scr)
 	Settings.reset()
 

@@ -40,8 +40,13 @@ static func is_active(id: int) -> bool:
 static func title(id: int) -> String:
 	return entry(id)["title"]
 
+## Its sentence; [a word] in it is a keyword (Words).
 static func text(id: int) -> String:
 	return entry(id)["desc"]
+
+## What the step to this rank changes about it, "" for more of the same.
+static func rank_text(id: int, rank: int) -> String:
+	return entry(id).get("ranks", {}).get(str(rank), "")
 
 ## The form an ability belongs to (a form itself answers with its own number).
 static func form_of(id: int) -> int:

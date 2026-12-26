@@ -22,6 +22,10 @@ HEROES_PAINTED = ART / 'helden_2026-12'   # Samurai, Arkanistin and fox in the f
 ENEMIES_PAINTED = ART / 'gegner_2026-12'   # enemies in the figure standard, looks chosen by the user (24.12.2026); bildki/helden.py, wesen.py
 FIGURE_CHOICES = ART / 'auswahl_2026-12' / 'gewaehlt'   # the picture of every look the user chose on 24.12.2026; bildki/wesen.py
 
+# interface
+UI_METAL = ART / 'ui' / 'rahmen_2026-12'   # the painted metal frame and ring of windows, cards and globes (user 26.12.2026, "1 Gemalt"); ui/metal.py
+
+
 # enemies and bosses
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
 DRAGON_PAINTED = ART / 'bosses' / 'drache_2026-12'                # Aschenfluegel in the figure standard, look chosen by the user (23.12.2026); bildki/drache.py

@@ -375,7 +375,7 @@ func handle(e: Dictionary) -> bool:
 			var st: String = e["style"]
 			if st == "gash":
 				fx.audio.play(S["big"], 1.0)
-			elif st != "mark":
+			else:
 				fx.audio.play(S["hit"], 0.55 if st == "mirror" else 0.75)
 			if on:
 				_line(e, S)
@@ -970,8 +970,7 @@ func _on_line(e: Dictionary, u: float, h: float) -> Vector3:
 	return _at(lerpf(e["x"], e["bx"], u), lerpf(e["y"], e["by"], u), h)
 
 ## Strahl: a line of the element. "lance" thrusts straight and white-hot through the whole line at once; "lash" runs
-## out as a whip in pieces and leaves a glowing strip; "mark" is the thin warning line of the Blitzschneise that stands
-## until "gash", the mighty strike along it; "mirror" is one piece of the Spiegelstrahl; "scythe" runs along the line
+## out as a whip in pieces and leaves a glowing strip; "gash" is the mighty strike of the Blitzschneise along it; "mirror" is one piece of the Spiegelstrahl; "scythe" runs along the line
 ## as a dark sweep.
 func _line(e: Dictionary, S: Dictionary) -> void:
 	var st: String = e["style"]
@@ -981,10 +980,6 @@ func _line(e: Dictionary, S: Dictionary) -> void:
 	var length := a.distance_to(b)
 	var sweep: float = e.get("sweep", 0.0)
 	match st:
-		"mark":
-			# stands thin and quiet until the strike falls (three strokes one after the other, each fades)
-			for k in 3:
-				fx.bolt(a, b, S["light"], 1.4, 0.025, 0.06, sweep * 0.4, k * sweep * 0.32, 9.0)
 		"gash":
 			fx.bolt(a, b, S["body"], 4.0, clampf(w * 0.7, 0.18, 0.6), 0.28, 0.32)
 			fx.bolt(a, b, S["body"], 1.6, 0.1, 0.6, 0.24, 0.0, 30.0)

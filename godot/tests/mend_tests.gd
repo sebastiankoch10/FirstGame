@@ -54,8 +54,8 @@ func test_table() -> void:
 		rows[M["row"]] = true
 	T.check("heals: each has its own line on the card, and its heal grows with the rank", bad.is_empty() and rows.size() >= 27, "%s, %d lines" % [bad, rows.size()])
 	bad = G.filter(func(id):
-		var t := String(AbilityData.entry(id)["desc"])
-		return not (t.contains("heil") or t.contains("Leben")))
+		var t := AbilityData.text(id).to_lower()
+		return not (t.contains("heil") or t.contains("leben")))
 	T.check("heals: the text of every ability that protects her names its heal", bad.is_empty(), str(bad))
 
 ## A player who does a bit of everything for `seconds`: stands, rolls in triangles, takes a blow a second, strikes with

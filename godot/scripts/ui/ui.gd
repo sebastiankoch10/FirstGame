@@ -22,7 +22,6 @@ const FIRE := Color("FF8A3C")
 
 static var _fonts := {}
 static var _tex := {}
-static var _pix := {}
 static var _el_col := {}
 static var _gem_col := {}
 
@@ -39,9 +38,6 @@ static func font(name: String) -> Font:
 		_fonts[name] = load("res://assets/fonts/%s.ttf" % name)
 	return _fonts[name]
 
-static func serif() -> Font:
-	return font("Cinzel-Regular")
-
 static func serif_b() -> Font:
 	return font("Cinzel-Bold")
 
@@ -51,12 +47,12 @@ static func sans() -> Font:
 static func sans_b() -> Font:
 	return font("Barlow-SemiBold")
 
-## The HUD (B) writes messages, hints and values in Alegreya Sans (K75); names and titles stay in Cinzel.
+## The writing of the fight (user 26.12.2026: one family everywhere).
 static func hud() -> Font:
-	return font("AlegreyaSans-Medium")
+	return sans()
 
 static func hud_b() -> Font:
-	return font("AlegreyaSans-Bold")
+	return sans_b()
 
 ## The sentences of the story: the italic of a printed book, with real umlauts.
 static func book() -> Font:
@@ -81,31 +77,12 @@ static func tex(name: String) -> Texture2D:
 		_tex[name] = load("res://assets/ui/%s.png" % name)
 	return _tex[name]
 
-## A pixel picture of assets/ui drawn without blending, whatever the filter of the canvas (signs and marks of the maps).
-static func pix(name: String) -> Texture2D:
-	if not _pix.has(name):
-		var c := CanvasTexture.new()
-		c.diffuse_texture = tex(name)
-		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_pix[name] = c
-	return _pix[name]
-
 ## The symbol of an ability: every one has its own picture (icon_ab_<id>, tests/tools/godot/icons/build_icons.py), 128
 ## px with mipmaps: a layer that shows it smaller draws with TEXTURE_FILTER_LINEAR_WITH_MIPMAPS.
 static func ability_icon(id: int) -> Texture2D:
 	return tex("icon_ab_%d" % id)
 
 ## The colour an element is written in (its light colour, lifted a little so it reads on dark stone).
-## A socket and its orb (K85), small: the orb as the stone of its element (element_gem), an empty socket as a dark
-## hollow with a rim.
-static func gem(ci: CanvasItem, p: Vector2, el: int, r: float = 6.0) -> void:
-	if el >= 0:
-		element_gem(ci, p.x, p.y, r, el)
-		return
-	ci.draw_circle(p, r + 1.5, Color(0, 0, 0, 0.8))
-	ci.draw_circle(p, r, Color(0.13, 0.12, 0.16))
-	ci.draw_arc(p, r, 0.0, TAU, 20, Color(GOLD_LO, 0.95), 1.2, true)
-
 static func element_col(el: int) -> Color:
 	if el == 0:
 		return FIRE
@@ -157,16 +134,11 @@ static func line(f: Font, s: String, size: int) -> Array:
 		_lines.clear()
 		_line_n = 0
 	var l := TextLine.new()
-	l.add_string(s, f, size)
+	l.add_string(Words.de(s), f, size)
 	var fresh := [l, l.get_size().x, (f.get_ascent(size) - f.get_descent(size)) * 0.5, l.get_line_ascent()]
 	_lines.get_or_add(f, {}).get_or_add(size, {})[s] = fresh
 	_line_n += 1
 	return fresh
-
-## A dim plate behind a free line of hint text, so it reads over any ground.
-static func hint_plate(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int) -> void:
-	var w := text_w(f, s, size)
-	ci.draw_rect(Rect2(x - w * 0.5 - 14.0, y - size * 0.75, w + 28.0, size * 1.5), Color(0.012, 0.014, 0.024, 0.82))
 
 ## Text with its middle line at y. align: 0 left of x, 1 centred on x, 2 right of x. shadow: strength of the dark edge.
 static func text(ci: CanvasItem, f: Font, x: float, y: float, s: String, size: int, col: Color, align: int = 1, shadow: float = 0.7) -> float:
@@ -204,6 +176,11 @@ static func fade_v(ci: CanvasItem, r: Rect2, top: Color, bottom: Color) -> void:
 	ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
 		PackedColorArray([top, top, bottom, bottom]))
 
+## A box whose colour runs from the left to the right.
+static func fade_x(ci: CanvasItem, r: Rect2, left: Color, right: Color) -> void:
+	ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		PackedColorArray([left, right, right, left]))
+
 ## A box that runs out to the left and the right.
 static func fade_h(ci: CanvasItem, r: Rect2, col: Color, edge: float = 0.18) -> void:
 	if r.size.x < 2.0 or r.size.y < 0.5:
@@ -219,48 +196,7 @@ static func fade_h(ci: CanvasItem, r: Rect2, col: Color, edge: float = 0.18) -> 
 	ci.draw_rect(Rect2(x1, y0, x2 - x1, y1 - y0), col)
 	ci.draw_polygon(PackedVector2Array([Vector2(x2, y0), Vector2(x3, y0), Vector2(x3, y1), Vector2(x2, y1)]), PackedColorArray([col, a, a, col]))
 
-## A slanted bar (the hits of the combo): colour from top to bottom, a dark or coloured rim.
-static func slant(ci: CanvasItem, x: float, y: float, w: float, h: float, k: float, hi: Color, lo: Color, rim: Color) -> void:
-	if w < 0.5 or h < 0.5:
-		return
-	var d := h * k
-	var pts := PackedVector2Array([Vector2(x + d, y), Vector2(x + w + d, y), Vector2(x + w, y + h), Vector2(x, y + h)])
-	ci.draw_polygon(pts, PackedColorArray([hi, hi, lo, lo]))
-	pts.append(pts[0])
-	ci.draw_polyline(pts, rim, 1.0, true)
-
 ## A dark panel in a double golden line (windows, cards).
-## A class at rest for the menus (title, pause): the atlas of her figure and its scale.
-const FIGURES := {"samurai": ["samurai_1", 2.0], "mage": ["arcanist_a", 2.0]}
-static var _figures := {}
-
-## Her figure standing (idle_down) with its shadow; foot: where she stands, k: on top of the scale of FIGURES.
-static func figure(ci: CanvasItem, klass: String, x: float, foot: float, t: float, k: float = 1.0) -> void:
-	if not FIGURES.has(klass):
-		return
-	if not _figures.has(klass):
-		var f: Array = FIGURES[klass]
-		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/figures/%s.json" % f[0]))
-		var tex := CanvasTexture.new()
-		tex.diffuse_texture = load("res://assets/figures/%s.png" % f[0])
-		tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_figures[klass] = {"tex": tex, "data": data, "scale": f[1]}
-	var g: Dictionary = _figures[klass]
-	var d: Dictionary = g["data"]
-	var cell := Vector2(d["cell"][0], d["cell"][1])
-	var origin := Vector2(d["origin"][0], d["origin"][1])
-	var anim: Array = d["anims"]["idle_down"]
-	var frame := int(anim[0]) + int(t * 6.0) % int(anim[1])
-	var cols := int(d["cols"])
-	@warning_ignore("integer_division")
-	var src := Rect2(Vector2(frame % cols, frame / cols) * cell, cell)
-	var s: float = g["scale"] * k
-	var shadow := Rect2(x - 70 * k, foot - 9 * k, 140 * k, 18 * k)
-	ci.draw_set_transform(shadow.get_center(), 0.0, Vector2(1.0, 0.13))
-	ci.draw_circle(Vector2.ZERO, 70.0 * k, Color(0, 0, 0, 0.45))
-	ci.draw_set_transform(Vector2.ZERO)
-	ci.draw_texture_rect_region(g["tex"], Rect2(Vector2(x, foot) - origin * s, cell * s), src)
-
 static func panel(ci: CanvasItem, r: Rect2, fill: Color = CARD, line: Color = GOLD_LO, glow: float = 0.0) -> void:
 	ci.draw_rect(Rect2(r.position + Vector2(0, 6), r.size), Color(0, 0, 0, 0.35))
 	ci.draw_rect(r, fill)
@@ -277,27 +213,118 @@ static func diamond(ci: CanvasItem, x: float, y: float, r: float, col: Color, ri
 		pts.append(pts[0])
 		ci.draw_polyline(pts, rim, 1.0, true)
 
-## The part of a square that a clock hand has still to pass: from share `from` (0..1 of the turn, clockwise from the
-## top) to the full turn. For cooldowns: the dark part opens clockwise.
-static func pie(ci: CanvasItem, cx: float, cy: float, half: float, from: float, col: Color) -> void:
-	from = clampf(from, 0.0, 1.0)
-	if from >= 0.995:
+# ---------------------------------------------------------------- the metal look (user 26.12.2026, "1 Gemalt")
+# Windows, cards and small boxes in the painted metal frame of the local image AI (tests/tools/ui/metal.py), dark slate
+# behind, the calm inside without lines round everything: only what is chosen is lit.
+
+const METAL := {"l": [92, 30.0, 0.46], "m": [72, 23.0, 0.36], "s": [40, 13.0, 0.2]}   # corner, how far it stands out, scale
+const LINE := Color(1, 1, 1, 0.09)
+static var _metal := {}
+
+## The metal frame round a box. lit 0..1: chosen; glow: the light it throws then.
+static func metal(ci: CanvasItem, r: Rect2, size: String = "m", lit: float = 0.0, glow: Color = GOLD, gem_on: bool = true) -> void:
+	var m: Array = METAL[size]
+	if not _metal.has(size):
+		var sb := StyleBoxTexture.new()
+		sb.texture = tex("metal_frame_%s" % size)
+		sb.set_texture_margin_all(m[0])
+		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+		sb.draw_center = false
+		_metal[size] = sb
+	var o := r.grow(m[1])
+	if lit > 0.0:
+		for i in 6:
+			ci.draw_rect(r.grow(m[1] * 0.55 + i * 5.0), Color(glow, 0.075 * lit * (1.0 - i / 6.0)), false, 6.0)
+	var style: StyleBoxTexture = _metal[size]
+	style.modulate_color = Color(1, 1, 1).lerp(Color(1.55, 1.42, 1.2), lit)
+	ci.draw_style_box(style, o)
+	if gem_on and size != "s":
+		var g := tex("metal_gem_%s" % size)
+		ci.draw_texture(g, Vector2(roundf(o.get_center().x - g.get_width() * 0.5), o.position.y - 22.0 * m[2]), style.modulate_color)
+
+## The dark stone of the windows, darker to its edges.
+static func slate(ci: CanvasItem, r: Rect2, dark: float = 0.3) -> void:
+	ci.draw_texture_rect(tex("slate"), r, true)
+	if dark > 0.0:
+		fade_v(ci, Rect2(r.position, Vector2(r.size.x, r.size.y * 0.35)), Color(0, 0, 0, dark), Color(0, 0, 0, 0))
+		fade_v(ci, Rect2(r.position + Vector2(0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), Color(0, 0, 0, 0), Color(0, 0, 0, dark * 1.4))
+
+## A window: slate in the large metal frame.
+static func window(ci: CanvasItem, r: Rect2) -> void:
+	ci.draw_rect(r.grow(16.0), Color(0, 0, 0, 0.45))
+	slate(ci, r)
+	metal(ci, r, "l")
+
+## A quiet field inside a window: a little darker than the stone, a thin line; lit when it is chosen.
+static func field(ci: CanvasItem, r: Rect2, lit: float = 0.0, col: Color = GOLD) -> void:
+	ci.draw_rect(r, Color(0.015, 0.018, 0.03, 0.55))
+	if lit > 0.0:
+		fade_v(ci, r, Color(col, 0.2 * lit), Color(col, 0.05 * lit))
+	ci.draw_rect(r, Color(col, 0.35 + 0.6 * lit) if lit > 0.0 else LINE, false, 2.0 if lit > 0.5 else 1.0)
+
+## The box of a small window over everything.
+static func tip_box(ci: CanvasItem, r: Rect2, col: Color = GOLD) -> void:
+	ci.draw_rect(Rect2(r.position + Vector2(-6, 2), r.size + Vector2(12, 14)), Color(0, 0, 0, 0.35))
+	ci.draw_rect(r, Color(0.035, 0.042, 0.062, 0.985))
+	fade_v(ci, Rect2(r.position, Vector2(r.size.x, minf(70.0, r.size.y))), Color(col, 0.12), Color(col, 0.0))
+	ci.draw_rect(r.grow(2.0), Color(0, 0, 0, 0.9), false, 2.0)
+	ci.draw_rect(r, Color(col, 0.85), false, 1.5)
+
+## A heading of a group: its name and a line that runs out.
+static func section(ci: CanvasItem, x0: float, x1: float, y: float, title: String, right: String = "") -> void:
+	var w := text(ci, cond_b(), x0, y, title.to_upper(), 19, GOLD, 0, 0.6)
+	var end := x1 - (text(ci, sans(), x1, y, right, 18, MUTED, 2, 0.5) + 14.0 if right != "" else 0.0)
+	if end - x0 - w > 40.0:
+		ci.draw_polygon(PackedVector2Array([Vector2(x0 + w + 16, y), Vector2(end, y), Vector2(end, y + 1), Vector2(x0 + w + 16, y + 1)]),
+			PackedColorArray([Color(GOLD, 0.5), Color(GOLD, 0.0), Color(GOLD, 0.0), Color(GOLD, 0.5)]))
+
+## A value: its name left, the number right.
+static func row(ci: CanvasItem, x0: float, x1: float, y: float, title: String, value: String, size: int = 19, col: Color = TEXT) -> void:
+	text(ci, sans(), x0, y, title, size, MUTED, 0, 0.5)
+	text(ci, sans_b(), x1, y, value, size, col, 2, 0.5)
+
+## A button. kind 0: the one thing to do here (gold); 1: beside it (a thin frame). over: the pointer is on it.
+static func button(ci: CanvasItem, r: Rect2, label: String, kind: int = 1, over: bool = false, warn: bool = false) -> void:
+	ci.draw_rect(r.grow(2.0), Color(0, 0, 0, 0.8))
+	if kind == 0:
+		fade_v(ci, r, Color("F6D98F") if over else Color("E9C678"), Color("C4954A") if over else Color("A97B38"))
+		ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), Color(1, 1, 1, 0.45))
+		text(ci, cond_b(), r.get_center().x, r.get_center().y, label.to_upper(), 21, Color("17100A"), 1, 0.0)
 		return
-	if from <= 0.005:
-		ci.draw_rect(Rect2(cx - half, cy - half, half * 2.0, half * 2.0), col)
-		return
-	var pts := PackedVector2Array([Vector2(cx, cy)])
-	var a := from * TAU
-	var marks := [a]
-	for corner in [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]:
-		if corner > a:
-			marks.append(corner)
-	marks.append(TAU)
-	for m in marks:
-		var d := Vector2(sin(m), -cos(m))
-		pts.append(Vector2(cx, cy) + d * (half / maxf(absf(d.x), absf(d.y))))
-	if pts.size() >= 3:
-		ci.draw_colored_polygon(pts, col)
+	var c := HP if warn else GOLD
+	ci.draw_rect(r, Color(0.05, 0.055, 0.075, 0.95))
+	if over or warn:
+		fade_v(ci, r, Color(c, 0.24), Color(c, 0.06))
+	ci.draw_rect(r, Color(c, 0.9) if over or warn else Color(1, 1, 1, 0.2), false, 1.5)
+	text(ci, cond_b(), r.get_center().x, r.get_center().y, label.to_upper(), 20, GOLD_HI if over else TEXT2, 1, 0.6)
+
+## A key as it lies on the keyboard; returns its width.
+static func key(ci: CanvasItem, x: float, y: float, label: String, align: int = 0) -> float:
+	var w := maxf(32.0, text_w(cond_b(), label, 17) + 18.0)
+	var r := Rect2(x - (w if align == 2 else (w * 0.5 if align == 1 else 0.0)), y - 16.0, w, 32.0)
+	ci.draw_rect(Rect2(r.position + Vector2(-1, 0), r.size + Vector2(2, 3)), Color(0, 0, 0, 0.85))
+	fade_v(ci, r, Color("3A414E"), Color("1B1F27"))
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1, 1, 1, 0.28))
+	text(ci, cond_b(), r.get_center().x, y, label, 17, TEXT, 1, 0.0)
+	return w
+
+## Keys and what they do, in a row from x: [[keys], word] each.
+static func keys(ci: CanvasItem, x: float, y: float, list: Array) -> float:
+	for h in list:
+		for k in h[0]:
+			x += key(ci, x, y, k) + 7.0
+		x += 4.0
+		x += text(ci, sans(), x, y, h[1], 19, TEXT2, 0, 0.7) + 32.0
+	return x
+
+## The painting of a spell in a box (upper part of the picture first), null without one.
+static var _paint := {}
+static func painting(id: int) -> Texture2D:
+	if not _paint.has(id):
+		var p := "res://assets/ui/spell/%d.webp" % id
+		_paint[id] = load(p) if ResourceLoader.exists(p) else null
+	return _paint[id]
 
 ## The part of a disc below a level (the liquid of the life globe). share 0..1 from the bottom.
 static func liquid(ci: CanvasItem, cx: float, cy: float, r: float, share: float, top: Color, bottom: Color, wave_t: float, wave: float) -> void:

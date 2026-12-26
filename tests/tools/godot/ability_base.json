@@ -709,7 +709,6 @@
    "whip_w": 6,
    "whip_burn_s": 2,
    "whip_burn_part": 0.08,
-   "gash_wait": 1,
    "gash_part": 1.8,
    "gash_w": 2,
    "gash_len": 1.5,

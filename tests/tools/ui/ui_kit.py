@@ -24,18 +24,9 @@ PAGE = Path(__file__).with_name('ui_kit_pieces.html')
 BROWSERS = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe']
 # piece -> (width, height, frames, origin x, origin y, scale); sizes and origin in pixels of a 1080p screen
 PIECES = {
-    'globe': (260, 264, 2, 130, 130, 2),
-    'phial': (60, 60, 2, 30, 30, 2),
     'elem': (24, 24, 7, 12, 12, 4),
     'heart': (26, 24, 2, 13, 12, 2),
-    'plate': (688, 190, 1, 44, 30, 2),
     'mapframe': (324, 322, 2, 44, 30, 2),
-    'slot': (80, 80, 1, 4, 4, 2),
-    'rank': (34, 34, 1, 17, 17, 2),
-    'medal': (70, 70, 1, 35, 35, 2),
-    'bosscap': (64, 38, 1, 0, 0, 2),
-    'divider': (300, 20, 1, 150, 0, 2),
-    'fill': (8, 22, 3, 0, 0, 2),
     'pointer': (32, 40, 1, 2, 2, 4),
 }
 

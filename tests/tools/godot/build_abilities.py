@@ -3,6 +3,7 @@
     python tests/tools/godot/build_abilities.py
 
 Reads  tests/tools/godot/ability_catalog.json   every ability with its numbers and texts
+       tests/tools/godot/ability_texts.py       the sentence of every ability and reaction, what a rank changes
        tests/tools/godot/ability_base.json      value formulas of the passives, numbers of the forms, reactions,
                                                 colours of the elements (taken over once from the GameMaker
                                                 version, 24.12.2026; edit here from now on)
@@ -22,6 +23,8 @@ import os
 import re
 import time
 from pathlib import Path
+
+import ability_texts
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -45,11 +48,6 @@ def evaluate(expr, lv, pw, k):
     e = re.sub(r"(?<![\w.])\.(\d)", r"0.\1", expr)
     return eval(e, {"__builtins__": {}}, {"lv": float(lv), "pw": pw, "k": k, "round": round, "floor": math.floor,
                                             "min": min, "max": max, "clamp": lambda v, a, b: max(a, min(b, v))})
-
-
-# Texts of the Godot version. Karussell (user 22.12.2026): no grabbing and throwing, damage and a push in pulses.
-GODOT_TEXT = {643: "Ein Ring aus Wind kreist um den Helden. Er verletzt, wer darin steht, und stoesst ihn in Abstaenden weg. "
-                   "Ab Rang 6 erfasst er etwa das halbe Bild."}
 
 
 # The sixth passive form (user 22.12.2026, new in Godot): Heilung. Its neutral version is the Erneuerung (301) of the
@@ -148,8 +146,11 @@ def main():
         e = {k: v for k, v in d.items() if k not in DROP}
         if d["id"] in balance:
             e["balance"] = balance[d["id"]]
-        if d["id"] in GODOT_TEXT:
-            e["desc"] = GODOT_TEXT[d["id"]]
+        if d["id"] in ability_texts.TEXTS:
+            sentence, ranks, _ = ability_texts.TEXTS[d["id"]]
+            e["desc"] = sentence
+            if ranks:
+                e["ranks"] = {str(r): note for r, note in ranks.items()}
         entries[str(d["id"])] = e
     data = {
         "generated": "tests/tools/godot/build_abilities.py (from ability_catalog.json, ability_base.json and ability_tune.json); do not edit by hand",
@@ -162,7 +163,7 @@ def main():
         # within how many seconds that fills again, the line on the card
         "mend": {k: {**v, "heal": to_godot(v["heal"])} for k, v in base["mend"].items()},
         # reactions of two elements
-        "reactions": base["reactions"],
+        "reactions": {**base["reactions"], "pairs": {k: {**v, "text": ability_texts.REACTIONS[k]} for k, v in base["reactions"]["pairs"].items()}},
         "catalog": entries,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

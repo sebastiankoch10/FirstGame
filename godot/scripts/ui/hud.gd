@@ -1,34 +1,31 @@
 class_name Hud
 extends Control
-## The HUD of a run after concept B of K75 (docs/Systeme/UI, HUD & Menues.md): the stone plate with the four active
-## abilities and the honeycombs of their runes, the line of experience with the level, over it the row of her hits, the
-## life globe with the lives, the time and the messages; right of the plate the ability that protects her in a round
-## frame like that of the life globe (RuneHud draws the abilities). Reads the game logic, never changes it.
+## The HUD of a run (user 26.12.2026, replaces concept B of K75): a slim bar of dark stone in a metal frame with the three
+## active abilities and their runes as set stones below each, the experience in a line under it and the level on its upper
+## edge, over it the row of her hits; left of it the life in its ring with the lives, right the ability that protects her
+## (RuneHud draws the abilities); the time, the boss, the messages. Reads the game logic, never changes it.
 
 const W := 1920.0
 const H := 1080.0
-const SIZE := 72.0
-const ICON := 64.0
-const PITCH := 104.0
-const PLATE_X := 770.0
-const PLATE_Y := 877.0
-const PLATE_W := 380.0
-const PLATE := Rect2(PLATE_X, PLATE_Y + 17.0, PLATE_W, 178.0)
-const HINT_W := PLATE_X - 228.0   # widest line of the key hint, short of the ring of the life orb
-const ACTIVE_X := 820.0            # three places in the middle of the plate
-const SLOT_Y := 982.0
-const HITS_Y := 822.0              # the three points of her row of hits, over the level
-const SIGNS := Rect2(W * 0.5 - 60.0, 776.0, 330.0, 62.0)     # they and the charges: the plates of the map keep off (Overlay)
+const SIZE := 88.0
+const PITCH := 172.0
+const ACTIVE_X := W * 0.5 - PITCH - SIZE * 0.5   # three places in the middle of the bar
+const SLOT_Y := 924.0
+const BAR := Rect2(W * 0.5 - 322.0, 912.0, 644.0, 142.0)
+const LINE_Y := 1066.0             # the experience
+const HINT_W := 410.0              # widest line of the key hint, short of the ring of the life
+const HITS_Y := 852.0              # the three points of her row of hits, over the level
+const SIGNS := Rect2(W * 0.5 - 60.0, 806.0, 330.0, 62.0)     # they and the charges: the plates of the map keep off (Overlay)
 const RED := Color("E64646")
 const HOLLOW := Color(0.17, 0.145, 0.15, 0.95)
-const STORY_Y := 718.0             # the sentences of the story, above the row of her hits
-const GLOBE_X := 684.0
-const GLOBE_Y := 968.0
-const GLOBE_R := 78.0
-const RING_R := 98.0
-const EX := 1236.0                # the ability that protects her: a round frame like that of the life orb
-const EY := 968.0
-const GUARD_R := 74.0
+const STORY_Y := 756.0             # the sentences of the story, above the row of her hits
+const GLOBE_X := 582.0
+const GLOBE_Y := 956.0
+const GLOBE_R := 82.0
+const RING_R := 98.0               # the middle of the metal ring
+const EX := W - GLOBE_X            # the ability that protects her, in the same ring
+const EY := GLOBE_Y
+const GUARD_R := 82.0
 ## The minimap top right in its stone frame, 236 wide: the outline of the land round her (MapLand), mist over the rest.
 const MAP_FX := W - 28.0 - 236.0
 const MAP_FY := 28.0
@@ -47,7 +44,6 @@ var charge_pop := 0.0             # a third hit went off: the points of her row 
 var hint := ""
 var _hint_src := ""
 var _hint_lines: Array[String] = []
-var _plate_box: StyleBoxTexture
 var test_line := ""                # the boss test: what it tests (top left, above its keys)
 var test_keys: Array = []          # the boss test: its keys, a line each
 var land: MapLand                  # the picture of the land, shared with the world map
@@ -89,7 +85,7 @@ func _build() -> void:
 	_part(_globe_life, _live.bind(func(): return true))      # its surface always moves
 	_part(_globe_front, func(): return [ceilf(sim.hero.hp), ceilf(sim.hero.max_hp), sim.hero.hurt_flash, sim.hero.guard_time, sim.lives])
 	RuneHud.build_guard(self)
-	_part(_hint, func(): return HudPart.NONE if hint == "" else [hint, _hint_alpha()])
+	_part(_hint, func(): return HudPart.NONE if hint == "" or _hint_alpha() <= 0.0 else [hint, _hint_alpha()])
 	_part(_points, _live.bind(func(): return sim.talents.points_free(sim) > 0 and not sim.over))
 	_part(_lines, func(): return _line_list())
 
@@ -192,12 +188,14 @@ func _hint(ci: CanvasItem) -> void:
 				_hint_lines.append(part)
 			else:
 				_hint_lines[-1] = l
+	var h := _hint_lines.size() * 22.0 + 18.0
+	Ui.fade_x(ci, Rect2(0, H - 15 - h, HINT_W + 60.0, h), Color(0, 0, 0, 0.6 * _hint_alpha()), Color(0, 0, 0, 0.0))
 	for i in _hint_lines.size():
-		Ui.text(ci, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.MUTED, _hint_alpha()), 0, 0.6)
+		Ui.text(ci, Ui.hud(), 28, H - 26 - (_hint_lines.size() - 1 - i) * 22, _hint_lines[i], 17, Color(Ui.TEXT, _hint_alpha()), 0, 0.9)
 
-## Quieter after the first minute.
+## Gone after the first minute: then she knows them, and the pause has them.
 func _hint_alpha() -> float:
-	return lerpf(0.75, 0.3, clampf((sim.time - 60.0) / 10.0, 0.0, 1.0))
+	return 0.9 * (1.0 - clampf((sim.time - 60.0) / 10.0, 0.0, 1.0))
 
 ## Free talent points wait in the window [T].
 func _points(ci: CanvasItem) -> void:
@@ -250,8 +248,7 @@ func _time(ci: CanvasItem) -> void:
 	var t := int(sim.clock()) if sim.room == null else sim.room.minute * 60   # the test room: the minute of its strength
 	@warning_ignore("integer_division")
 	var stands := sim.course.holding() or sim.course.passing()     # it stands in the boss place: paler, in the violet of the portal
-	Ui.text(ci, Ui.serif(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("B9A6DC") if stands else Color("E9DCC0"), 1, 0.8)
-	Ui.piece(ci, "divider", W * 0.5, 44)
+	Ui.text(ci, Ui.serif_b(), W * 0.5, 25, "%02d:%02d" % [t / 60, t % 60], 21, Color("B9A6DC") if stands else Color("F3E8CE"), 1, 0.95)
 
 ## The course of the level: a band under the top block counts the last seconds before the jump into the boss place, or
 ## says what holds it up; the messages stand below it.
@@ -305,33 +302,35 @@ func _messages(ci: CanvasItem) -> void:
 		bottom = y + 17.0
 	messages_end = bottom + 38.0 if bottom > 0.0 else 0.0
 
-## The stage of a generated map and its tasks in a line under the minimap (mev_hud_draw): "Etage n", a diamond, the
-## tasks done of the stage, or that the portal is open.
+## Under the minimap (user 26.12.2026, readable): the floor, below it each of its tasks with how far it is; once the
+## portal is open, only that.
 func _stage_state() -> Array:
 	var M := sim.mev
 	if not M.on or sim.over or map_on:
 		return HudPart.NONE
-	var n := sim.places.goals.size()
-	var d := 0
-	for g in sim.places.goals:
-		if g["done"]:
-			d += 1
 	var open: bool = sim.course.goal() != Vector2.INF
-	return ["Etage %d" % sim.stage, "Das Portal ist offen" if open else "Aufgaben %d/%d" % [d, n], open]
+	var out: Array = ["Etage %d" % sim.stage, open]
+	if not open:
+		for g in sim.places.goals:
+			out.append([g["text"], mini(int(g["progress"]), int(g["target"])), int(g["target"]), g["done"]])
+	return out
 
 func _stage_line(ci: CanvasItem) -> void:
 	var st := _stage_state()
-	var t1: String = st[0]
-	var t2: String = st[1]
-	var c1 := Color("e9dcc0")
-	var c2 := Color("d2b4ff") if st[2] else c1
-	var w1 := Ui.text_w(Ui.serif_b(), t1, 16)
-	var w2 := Ui.text_w(Ui.serif_b(), t2, 16)
-	var x0 := minf(MAP_FX + 118.0 - (w1 + 36.0 + w2) * 0.5, W - 16.0 - (w1 + 36.0 + w2))
-	var y := MAP_FY + 256.0
-	Ui.text(ci, Ui.serif_b(), x0, y, t1, 16, c1, 0, 0.8)
-	Ui.diamond(ci, x0 + w1 + 18.0, y, 5.0, Color("f6dc9a"), Color("120e12"))
-	Ui.text(ci, Ui.serif_b(), x0 + w1 + 36.0, y, t2, 16, c2, 0, 0.8)
+	var x1 := W - 26.0
+	var y := MAP_FY + 262.0
+	Ui.fade_x(ci, Rect2(W - 400.0, y - 18.0, 400.0, 36.0 + 27.0 * maxi(1, st.size() - 2)), Color(0.01, 0.01, 0.016, 0.0), Color(0.01, 0.01, 0.016, 0.62))
+	Ui.text(ci, Ui.serif_b(), x1, y, st[0], 19, Ui.GOLD, 2, 0.9)
+	y += 29.0
+	if st[1]:
+		Ui.text(ci, Ui.sans_b(), x1, y, "Das Portal ist offen", 19, Color("d9bfff"), 2, 0.9)
+		return
+	for g in st.slice(2):
+		var done: bool = g[3]
+		var note := "geschafft" if done else "%d / %d" % [g[1], g[2]]
+		var w := Ui.text(ci, Ui.sans_b(), x1, y, note, 18, Ui.UP if done else Ui.GOLD_HI, 2, 0.9)
+		Ui.text(ci, Ui.sans_b(), x1 - w - 14.0, y, g[0], 18, Color(Ui.TEXT, 0.6 if done else 0.95), 2, 0.9)
+		y += 27.0
 
 var _boss_trail := 1.0
 var _boss_ratio := 1.0
@@ -357,43 +356,36 @@ func _boss_state() -> Array:
 	_boss_ratio = ratio
 	return [b["name"], ratio, _boss_trail, b["state"] == "transition"]
 
-## The boss under the time (hud_boss_draw): its name in gold, its life between two jewelled ends with a mark at every
-## change of phase and the part just lost behind it.
+## The boss under the time: its name, below it its life in a slim bar with a mark at every change of phase and the part
+## just lost behind it.
 func _boss_bar(ci: CanvasItem) -> void:
 	var b := sim.bosses.lead()
 	var ratio := _boss_ratio
 	var cx := W * 0.5
-	var bw := 860.0
+	var bw := 804.0
 	var bx := cx - bw * 0.5
-	var by := 107.0
-	var bh := 22.0
+	var by := 94.0
+	var bh := 18.0
 	if b["name"] == "":
-		_nameless(ci, cx, 76.0, 170.0, 17.0, 1.0)
+		_nameless(ci, cx, 66.0, 170.0, 17.0, 1.0)
 	else:
-		Ui.text(ci, Ui.serif_b(), cx, 76, String(b["name"]).to_upper(), 31, Color("FBEAB8"), 1, 0.85)
-	ci.draw_rect(Rect2(bx, by + 6, bw, bh), Color(0, 0, 0, 0.45))
-	ci.draw_rect(Rect2(bx - 3, by - 3, bw + 6, bh + 6), Ui.VOID)
-	ci.draw_rect(Rect2(bx - 2, by - 2, bw + 4, bh + 4), Ui.BRONZE)
-	ci.draw_rect(Rect2(bx - 1, by - 1, bw + 2, bh + 2), Ui.VOID)
-	Ui.fade_v(ci, Rect2(bx, by, bw, bh), Color("050406"), Color("17121a"))
-	var fill := Ui.tex("fill_1")
+		Ui.fade_h(ci, Rect2(cx - 330, 44, 660, 44), Color(0.02, 0.015, 0.03, 0.5), 0.35)
+		Ui.text(ci, Ui.serif_b(), cx, 67, String(b["name"]), 34, Color("FBEAB8"), 1, 0.95)
+	ci.draw_rect(Rect2(bx - 5, by - 5, bw + 10, bh + 10), Color(0, 0, 0, 0.55))
+	ci.draw_rect(Rect2(bx - 2, by - 2, bw + 4, bh + 4), Color("7D6E52"))
+	ci.draw_rect(Rect2(bx - 1, by - 1, bw + 2, bh + 2), Color("0A080C"))
 	if _boss_trail > ratio:
-		ci.draw_texture_rect_region(fill, Rect2(bx, by, bw * _boss_trail, bh), Rect2(6, 1, 4, 42))
+		Ui.fade_v(ci, Rect2(bx, by, bw * _boss_trail, bh), Color("F6D98F"), Color("A97B38"))
 	if ratio > 0.0:
-		ci.draw_texture_rect_region(Ui.tex("fill_0"), Rect2(bx, by, bw * ratio, bh), Rect2(6, 1, 4, 42))
+		Ui.fade_v(ci, Rect2(bx, by, bw * ratio, bh), Color("E0383C"), Color("7C1218"))
+		ci.draw_rect(Rect2(bx, by + 2, bw * ratio, 2), Color(1, 0.75, 0.7, 0.35))
 	for m in [0.75, 0.5, 0.25]:                       # its changes of phase (75 / 50 / 25 %)
 		var px: float = bx + bw * m
-		ci.draw_rect(Rect2(px - 1, by - 4, 2, bh + 8), Ui.VOID)
-		Ui.diamond(ci, px, by - 5, 5.5, Color("F0D28C"), Ui.VOID)
-	Ui.text(ci, Ui.serif_b(), bx + bw - 10, by + bh * 0.5, "%d %%" % ceili(ratio * 100.0), 15, Color("FFF3D8"), 2, 0.8)
-	var cap := Ui.tex("bosscap")
-	var cs := Vector2(cap.get_width(), cap.get_height()) * 0.5
-	ci.draw_texture_rect(cap, Rect2(Vector2(bx - 54, 99), cs), false)
-	ci.draw_set_transform(Vector2(bx + bw + 54, 99), 0.0, Vector2(-1, 1))
-	ci.draw_texture_rect(cap, Rect2(Vector2.ZERO, cs), false)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		ci.draw_rect(Rect2(px - 2, by - 3, 4, bh + 6), Color(0, 0, 0, 0.8))
+		ci.draw_rect(Rect2(px - 1, by - 3, 2, bh + 6), Color("F0D28C"))
+	Ui.text(ci, Ui.sans_b(), bx + bw + 16, by + bh * 0.5, "%d %%" % ceili(ratio * 100.0), 18, Color("FFF3D8"), 0, 0.9)
 	if b["state"] == "transition":
-		Ui.text(ci, Ui.hud_b(), cx, 152, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
+		Ui.text(ci, Ui.hud_b(), cx, 136, "Phasenwechsel", 22, Color("FFB38A"), 1, 0.8)
 
 ## Where the name of the boss without one would stand: an empty plate between two diamonds (Story.boss_name).
 func _nameless(ci: CanvasItem, cx: float, y: float, half: float, tall: float, a: float) -> void:
@@ -503,47 +495,41 @@ func _charges(ci: CanvasItem) -> void:
 		Ui.text(ci, Ui.cond_b(), x + 54.0, y, "WELLE" if row == 0 else "MAKELLOS", 16, Color(bright, 0.95), 0, 0.9)
 
 func _plate(ci: CanvasItem) -> void:
-	_stone(ci, PLATE)
+	ci.draw_rect(BAR.grow(10.0), Color(0, 0, 0, 0.4))
+	Ui.slate(ci, BAR, 0.35)
+	Ui.metal(ci, BAR, "s")
 
-## Experience: a golden line on the upper edge of the plate, the level in the medallion on it.
+## Experience: a golden line under the bar; the level in a small ring on its upper edge.
 func _level(ci: CanvasItem) -> void:
 	var P := sim.progress
-	var x0 := PLATE_X + 18.0
-	var x1 := PLATE_X + PLATE_W - 18.0
-	var y := PLATE_Y - 3.0
-	ci.draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(0.03, 0.02, 0.03, 0.9))
+	var x0 := GLOBE_X + 58.0         # its ends lie under the two rings
+	var x1 := EX - 58.0
+	ci.draw_rect(Rect2(x0, LINE_Y - 4, x1 - x0, 8), Color(0.02, 0.018, 0.03, 0.92))
+	ci.draw_rect(Rect2(x0, LINE_Y + 3, x1 - x0, 1), Color(Ui.GOLD_LO, 0.7))
 	var part := clampf(P.xp / maxf(1.0, P.xp_needed), 0.0, 1.0)
 	if part > 0.0:
-		Ui.fade_v(ci, Rect2(x0, y - 3, (x1 - x0) * part, 7), Ui.GOLD_HI, Color("D6A955"))
-		ci.draw_rect(Rect2(x0 + (x1 - x0) * part - 2, y - 4, 3, 9), Color(1, 0.97, 0.85, 0.9))
-	ci.draw_rect(Rect2(x0, y - 3, x1 - x0, 7), Color(Ui.GOLD_LO, 0.8), false, 1.0)
-	var pop := 1.0 + 0.35 * level_pop / 0.6
-	var mt := Ui.tex("medal")
-	var ms := Vector2(70, 70) * pop
-	ci.draw_texture_rect(mt, Rect2(Vector2(W * 0.5, y) - ms * 0.5, ms), false)
-	Ui.text(ci, Ui.serif_b(), W * 0.5, y - 1, str(P.level), int(22 * pop), Ui.GOLD_HI.lerp(Color.WHITE, level_pop / 0.6), 1, 0.8)
+		Ui.fade_v(ci, Rect2(x0, LINE_Y - 2.5, (x1 - x0) * part, 5), Ui.GOLD_HI, Color("C08F3E"))
+		ci.draw_rect(Rect2(x0 + (x1 - x0) * part - 2, LINE_Y - 4, 3, 8), Color(1, 0.97, 0.85, 0.9))
+	var pop := 1.0 + 0.3 * level_pop / 0.6
+	var c := Vector2(W * 0.5, BAR.position.y - 15.0)
+	if level_pop > 0.0:
+		for i in 4:
+			ci.draw_circle(c, (30.0 + i * 9.0) * pop, Color(Ui.GOLD_HI, 0.16 * level_pop / 0.6))
+	ci.draw_circle(c, 20.0 * pop, Color("0B0C11"))
+	var ms := Vector2(56, 54.6) * pop
+	ci.draw_texture_rect(Ui.tex("metal_ring_s"), Rect2(c - ms * 0.5, ms), false)
+	Ui.text(ci, Ui.serif_b(), c.x, c.y, str(P.level), int(21 * pop), Ui.GOLD_HI.lerp(Color.WHITE, level_pop / 0.6), 1, 0.8)
 
 ## Place i of the bar: g 0 the active ones, 1 the one that protects her (the square round its frame).
 static func place(g: int, i: int) -> Rect2:
 	return Rect2(ACTIVE_X + i * PITCH, SLOT_Y, SIZE, SIZE) if g == 0 else Rect2(EX - GUARD_R, EY - GUARD_R, GUARD_R * 2.0, GUARD_R * 2.0)
 
-## The dark stone plate with its golden corners in any size: the drawn piece (600 x 104), its corners kept.
-func _stone(ci: CanvasItem, r: Rect2) -> void:
-	if _plate_box == null:
-		_plate_box = StyleBoxTexture.new()
-		_plate_box.texture = Ui.tex("plate")
-		_plate_box.texture_margin_left = 2.0 * (44.0 + 24.0)
-		_plate_box.texture_margin_right = 2.0 * (44.0 + 24.0)
-		_plate_box.texture_margin_top = 2.0 * (30.0 + 24.0)
-		_plate_box.texture_margin_bottom = 2.0 * (56.0 + 24.0)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))         # the pieces are drawn at twice their size
-	ci.draw_style_box(_plate_box, Rect2((r.position - Vector2(44.0, 30.0)) * 2.0, (r.size + Vector2(88.0, 86.0)) * 2.0))
+## The metal ring with its dragon round c, `turned` for the right side.
+static func ring(ci: CanvasItem, c: Vector2, turned: bool = false) -> void:
+	ci.draw_arc(c, GLOBE_R - 3.0, 0.0, TAU, 64, Color(0, 0, 0, 0.5), 7.0, true)       # it throws its shadow on what lies in it
+	ci.draw_set_transform(c, 0.0, Vector2(-1.0 if turned else 1.0, 1.0))
+	ci.draw_texture(Ui.tex("metal_ring"), Vector2(-121.8, -119.2))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-## The symbol in a place of the bar.
-static func _inner(r: Rect2) -> Rect2:
-	var q := r.size.x - (SIZE - ICON)
-	return Rect2(r.position + Vector2(4, 4), Vector2(q, q))
 
 ## How far the hit that throws f is wound up, in steps of a picture row: 1 when none runs or it is out.
 func _wind(f: Form) -> float:
@@ -562,8 +548,8 @@ func _globe_back(ci: CanvasItem) -> void:
 	var red := _globe_red()
 	if red > 0.0:
 		for i in 5:
-			ci.draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 3.0 + i * 3.0, 0.0, TAU, 48, Color(1.0, 0.23, 0.19, red * (0.5 - i * 0.09)), 3.0, true)
-	Ui.piece(ci, "globe_0", GLOBE_X - 130.0, GLOBE_Y - 130.0, true)
+			ci.draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 12.0 + i * 3.0, 0.0, TAU, 48, Color(1.0, 0.23, 0.19, red * (0.5 - i * 0.09)), 3.0, true)
+	ci.draw_circle(Vector2(GLOBE_X, GLOBE_Y), GLOBE_R + 2.0, Color("0A0608"))
 
 func _globe_life(ci: CanvasItem) -> void:
 	var hero := sim.hero
@@ -579,11 +565,13 @@ func _globe_front(ci: CanvasItem) -> void:
 	var flash := clampf(hero.hurt_flash / 0.2, 0.0, 1.0)
 	if flash > 0.0:
 		ci.draw_circle(Vector2(GLOBE_X, GLOBE_Y), GLOBE_R, Color(1, 1, 1, 0.3 * flash))
-	Ui.piece(ci, "globe_1", GLOBE_X - 130.0, GLOBE_Y - 130.0, true)
+	for i in 3:                       # the glass: light at its top
+		ci.draw_circle(Vector2(GLOBE_X - 20.0, GLOBE_Y - 46.0), 26.0 - i * 7.0, Color(1, 1, 1, 0.035))
+	ring(ci, Vector2(GLOBE_X, GLOBE_Y))
 	if hero.guard_time > 0.0:
-		ci.draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 7.0, -PI * 0.5, -PI * 0.5 + TAU * hero.guard_time / Sim.REVIVE_GUARD, 48, Color(0.7, 0.85, 1.0, 0.9), 4.0, true)
-	Ui.text(ci, Ui.serif_b(), GLOBE_X, GLOBE_Y - 10, str(int(ceilf(hero.hp))), 40, Color("FFF6E2").lerp(Color.WHITE, flash), 1, 0.9)
-	Ui.text(ci, Ui.serif_b(), GLOBE_X, GLOBE_Y + 21, "VON %d" % int(ceilf(hero.max_hp)), 13, Color("F1C9B8"), 1, 0.8)
+		ci.draw_arc(Vector2(GLOBE_X, GLOBE_Y), RING_R + 14.0, -PI * 0.5, -PI * 0.5 + TAU * hero.guard_time / Sim.REVIVE_GUARD, 48, Color(0.7, 0.85, 1.0, 0.9), 4.0, true)
+	Ui.text(ci, Ui.serif_b(), GLOBE_X, GLOBE_Y - 6, str(int(ceilf(hero.hp))), 42, Color("FFF6E2").lerp(Color.WHITE, flash), 1, 0.9)
+	Ui.text(ci, Ui.sans(), GLOBE_X, GLOBE_Y + 26, "von %d" % int(ceilf(hero.max_hp)), 16, Color("F1C9B8"), 1, 0.8)
 	# the lives of the run as hearts above the globe
 	for i in Sim.LIVES:
-		Ui.piece(ci, "heart_0" if i < sim.lives else "heart_1", GLOBE_X + (i - (Sim.LIVES - 1) * 0.5) * 32.0, GLOBE_Y - RING_R - 24.0)
+		Ui.piece(ci, "heart_0" if i < sim.lives else "heart_1", GLOBE_X + (i - (Sim.LIVES - 1) * 0.5) * 30.0, GLOBE_Y - RING_R - 30.0)

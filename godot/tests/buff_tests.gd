@@ -100,14 +100,18 @@ func test_layout() -> void:
 		first.end.x == x1 and row2_y > first.end.y + 30.0 and ninth.end.x == x1 and last.position.y > row2_y and last.end.x == x1 and right and gap_ok,
 		"%s %s %s" % [first, ninth, last])
 	var s := Sim.new(Campaign.DEFAULT, 1)
-	var M := PauseMenu.new()
+	s.hero.poison_time = 3.0
+	s.hero.root_time = 2.0
+	var M := GearWindow.new()
 	M.sim = s
-	var B := M.buff_area()
-	var Q := Buffs.menu_layout(L, B.position.x, B.position.y, B.size.x)
-	var inside := Q.all(func(e): return (e[1] as Rect2).position.x >= B.position.x and (e[1] as Rect2).end.x <= B.end.x and (e[1] as Rect2).end.y <= B.end.y)
-	var below := B.position.y > PauseMenu.AREA.position.y + 620.0 and B.end.x <= PauseMenu.AREA.position.x + 420.0
-	T.check("buffs: on the status tab the signs stand in rows under her values, inside her card (buff_menu_draw)", inside and below, str(B))
-	M.icons.free()
+	var Q := M.buff_signs()
+	var free := Q.size() >= 2
+	for e in Q:
+		for k in 7:
+			free = free and not (e[1] as Rect2).grow(4.0).intersects(M.slot_rect(k))
+	T.check("buffs: on the page Held the signs stand between her name and her head, clear of her places", free, str(Q.size()))
+	for l in [M.icons, M.top, M.held]:
+		l.free()
 	M.free()
 
 func test_tip() -> void:
@@ -115,5 +119,5 @@ func test_tip() -> void:
 	var b := Buffs.tip_lines(Buffs.make("y", 2, "Gift", "Text", "Gegner", null, 4.4))
 	var c := Buffs.tip_lines(Buffs.make("z", 0, "Schild", "Text", "Faehigkeit", null, -1.0, 0.0, 16))
 	T.check("buffs: the hint names it, says what it does, where it comes from and how long it lasts (buff_tip_draw)",
-		a[2] == "Talente | dauerhaft" and b[2] == "Gegner | noch 4 s" and c[2] == "Faehigkeit" and Buffs.time_text(2.27) == "2,3" and Buffs.time_text(7.6) == "8",
+		a[2] == "Talente  ·  dauerhaft" and b[2] == "Gegner  ·  noch 4 s" and c[2] == "Faehigkeit" and Buffs.time_text(2.27) == "2,3" and Buffs.time_text(7.6) == "8",
 		"%s %s %s %s" % [a[2], b[2], c[2], Buffs.time_text(2.27)])

@@ -11,7 +11,7 @@ extends RefCounted
 
 const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
 const RNG_MOD := 2147483647
-const INFO := -1                  # the card of a complete build ("Build vollstaendig")
+const INFO := -1                  # the card of a complete build ("Alles erreicht")
 const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall", "heilung"]
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
@@ -203,8 +203,8 @@ func card(sim, o: Dictionary) -> Dictionary:
 		return runes.card(o)
 	var id: int = o["id"]
 	if id == INFO:
-		return {"id": INFO, "title": "Build vollstaendig", "rank": AbilityData.MAX_RANK, "new": false, "info": true,
-			"text": "Alle Plaetze sind belegt und jede Faehigkeit steht auf Rang 9.", "kind": "Maximum", "element": "", "el": AbilityData.STEEL,
+		return {"id": INFO, "title": "Alles erreicht", "rank": AbilityData.MAX_RANK, "new": false, "info": true,
+			"text": "Jeder Zauber steht auf Rang 9.", "kind": "Maximum", "element": "", "el": AbilityData.STEEL,
 			"form": "", "active": false, "rows": []}
 	var f := find(id)
 	if f == null:
@@ -214,6 +214,8 @@ func card(sim, o: Dictionary) -> Dictionary:
 	var a := maxi(1, held)
 	var c := {"id": id, "title": f.title(), "rank": b, "new": held == 0, "text": AbilityData.text(id), "kind": f.key.capitalize(),
 		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.all_rows(sim.hero.power, a, b)}
+	if held > 0 and AbilityData.rank_text(id, b) != "":
+		c["change"] = AbilityData.rank_text(id, b)      # what this rank changes about it
 	if held > 0 and Runes.sockets(b) > Runes.sockets(held):
 		c["socket"] = true        # this rank opens a socket for a rune
 	if held == 0:

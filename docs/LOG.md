@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Ganze Oberfläche neu
+Auftrag „Upgrade von der UI, absolut alles … Qualität wie Path of Exile“, Plan samt Entwürfen freigegeben (Klick „gemalt 1“). Neu: Rahmen aus Metall und Schiefer, Kartenwahl mit gemaltem Bild je Zauber (die Karte zeigt ihren Platz, Namen der Reaktionen erst am Zeiger), Pause mit Held, Zauber, Talente, Karte, Chronik, Einstellungen, schmalere Kampfleiste mit Runensteinen, Aufgaben unter der Minikarte, Titel mit runder Weltkarte (Level und Klasse auf einem Bildschirm, jede Heldin mit eigenem Weg und eigenem gespeichertem Lauf, die Lichtung im Moor ist von dort zu betreten). Alle Texte der Zauber, Runen, Reaktionen und Hinweise neu: ein Satz mit Schlüsselwörtern, echte Umlaute (`Words`). Eigene Zauber ohne Warnung am Boden. Balancing-Zahlen unverändert (per Vergleich geprüft).
+Tests: `test only=` nach dem Zusammenführen mit dem Zwischenlevel: resume 26, interlude 42, saves 26, music 12, story 50, settings 25, testmode 24, hud 20, change 24, course 41, pause 34, pad 37, map 32, gen 64; davor: gear 75, buff 8, meter 17, talent 63, ability 109, rune 87, room 35, mend 28, world 44, places 48, run 1, form 169, reaction 63, core 185, alle PASS, 0 FAIL; `vault_check.py` PASS; `qa` fand einen Fehler (Entf beim Ziehen) und `visual-qa` Lesbarkeit und Abstände, behoben; beide liefen vor dem Zusammenführen mit dem Zwischenlevel. Gemeldet: Zahlen, die auf Rang 6 fallen ([[Bugs & Ideen]]). NOT RUN: Gesamtlauf, Lasttest.
+Dateien: `godot/scripts/ui/*` (neu `words.gd`, `choice_window.gd`), neu `view/world_globe.gd`, `sim/gear.gd`, `runes.gd`, `places.gd`, `campaign.gd`, `form_strahl.gd`, `form_beschwoerung.gd`, `assets/ui/spell/`, `assets/world/karte/`, `ability_texts.py`, neu `tests/tools/ui/metal.py`, `runes.py`, `portraits.py`, `bildki/zauberbilder.py`, `world3d/weltkugel.py`, Tests, Doku.
+
 ### 26.12.2026 · Claude · Zwischenlevel abgenommen, Erzrivale gewählt
 Klicks des Nutzers: Film „Passt so“, „Einer“ statt drei im Wechsel, „A Ritter ohne Gesicht“. Seine Figur in allen Richtungen und sein Kampf sind nicht begonnen.
 Tests: nur Doku, `vault_check.py` PASS. Dateien: Doku.
@@ -146,8 +151,3 @@ Dateien: neu `foe_packs.gd`, `pack_craft.gd`, `pack_glow.gdshader`, `foe_pack_te
 Fünf Richtungen gemalt, Schwimmen, Atmen, Biss mit aufflammender Glut und Treffer aus den Standbildern gerechnet, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel, der Kampf fehlt.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
 Dateien: `tests/tools/bildki/wal.py`, `FirstGame_ArtPack/gegner_2026-12/ember_whale.*`, Doku.
-
-### 26.12.2026 · Claude · Der schwere Hieb zählt als Berührung
-Nutzer (Klick „Ja, soll zählen“): Eisigel, Hebewind, Dornenwall, Seelenpfand und Vergeltung antworten auch auf den schweren Hieb von Skelettwache, Elite und Wächter, in derselben Reihenfolge wie beim normalen. Der Stoß des Dornenwalls schiebt den Gegner auch dabei zurück. Keine Zahl geändert.
-Tests: Godot-Logik, alle 52 Reihen einzeln, 2495 PASS, 1 FAIL in `room` aus der noch offenen Änderung eines anderen Chats; nach dessen Commit die sieben betroffenen Reihen erneut, 786 PASS, 0 FAIL (acht neue Prüfungen in `only=foe`); `vault_check.py` PASS; `qa` PASS; `visual-qa` und Lasttest NOT RUN.
-Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/foe_tests.gd`, Doku.

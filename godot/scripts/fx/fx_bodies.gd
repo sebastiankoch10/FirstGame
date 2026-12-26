@@ -993,6 +993,8 @@ func _wesen(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) -
 		3:            # Sturmfalke
 			beast.call("falcon", x, y, float(t.get("fz", 60.0)), right, 14.0 if int(t.get("st", 0)) == 1 else 8.0, a)
 		4:            # Sandwurm: out of the ground only while it is up
+			if int(t.get("st", 0)) == 1 and _beat(st, "dig", 0.05):       # it digs along: earth flies where it is
+				_dust(_at(x, y, 3.0), Color(0.55, 0.43, 0.24, 0.6), 0.9, 0.5)
 			if int(t.get("st", 0)) == 2:
 				var u := clampf(float(t.get("t", 0.0)) / 0.55, 0.0, 1.0)
 				beast.call("worm", x, y, 0.0, right, 6.0, a * clampf(sin(u * PI) * 2.0, 0.0, 1.0))
@@ -1464,14 +1466,7 @@ func _line(S: Dictionary, e: Dictionary) -> bool:
 	var dir := U.pdir(x, y, bx, by)
 	var length := U.pdist(x, y, bx, by)
 	var sweep: float = e.get("sweep", 0.0)
-	if st == "mark":             # Blitzschneise: sparks hop along the lane that will be struck
-		var many := clampi(int(length / 24.0), 5, 14)
-		for i in many:
-			var u := (i + 0.5) / many
-			sh.bit("zig", FxShapes.tones(S), _at(lerpf(x, bx, u), lerpf(y, by, u), 6.0), Basis(Vector3.UP, randf() * TAU), _size(0.34), sweep,
-				{"delay": u * sweep * 0.5, "v": Vector3(0, 1.4, 0), "g": -5.0, "spin": 9.0, "grow": 0.05})
-		return true
-	if st == "gash":             # ... and then bolt after bolt comes down on it and throws the ground up
+	if st == "gash":             # Blitzschneise: bolt after bolt comes down along it and throws the ground up
 		var many := clampi(int(length / 34.0), 4, 9)
 		for i in many:
 			var u := (i + 0.5) / many

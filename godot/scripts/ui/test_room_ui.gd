@@ -414,10 +414,10 @@ func _damage_box() -> void:
 func _note(x: float, y: float, w: float) -> void:
 	if room.note_t <= 0.0:
 		return
-	var f := Ui.sans_b()
-	var sz := f.get_multiline_string_size(room.note, HORIZONTAL_ALIGNMENT_CENTER, w - 24.0, 18)
-	draw_rect(Rect2(x, y - 6.0, w, sz.y + 12.0), Color(Color8(12, 10, 18), 0.85))
-	draw_multiline_string(f, Vector2(x + 12.0, y + f.get_ascent(18)), room.note, HORIZONTAL_ALIGNMENT_CENTER, w - 24.0, 18, -1, NOTE_COL)
+	var L := Words.lines(Ui.sans_b(), room.note, 18, w - 24.0)
+	draw_rect(Rect2(x, y - 6.0, w, L.size() * 24.0 + 12.0), Color(Color8(12, 10, 18), 0.85))
+	for i in L.size():
+		Ui.text(self, Ui.sans_b(), x + w * 0.5, y + 12.0 + i * 24.0, L[i], 18, NOTE_COL, 1, 0.0)
 
 ## A button of the kit: hover framed in amber, a switch that is on filled amber (mv3_button).
 func _button(r: Rect2, label: String, hover: bool, on: bool, bold: bool) -> void:
@@ -517,7 +517,7 @@ func _list() -> void:
 			draw_circle(c, 15.0, Color(1, 1, 1, 0.16))
 		RuneSigns.stone(self, c, 12.5, b["r"], 0.7 if has else 0.0)
 		if not has:
-			draw_colored_polygon(RuneSigns.hexagon(c, 13.0), Color(0.03, 0.03, 0.05, 0.62 if f != null and Runes.fits(f, b["r"]) else 0.82))
+			draw_circle(c, 13.0, Color(0.03, 0.03, 0.05, 0.62 if f != null and Runes.fits(f, b["r"]) else 0.82))
 	if tip != "":
 		Ui.text(self, Ui.cond_b(), LX + LW - 14.0, FY + 12.0, tip, 16, Ui.GOLD_HI, 2, 0.4)
 	# the places of the bar: the chosen one framed; while carrying the fitting ones lit with their number, the others dim

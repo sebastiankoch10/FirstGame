@@ -4,20 +4,21 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Zwischenlevel).
-Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
+**Zuletzt dran: Claude, 26.12.2026** (neue Oberfläche).
+Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen.
 
 ## Stand je Chat
 - **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger, Scherenschmied (`scissor_smith`). Ebenfalls fertig gemalt: alle drei Türen (`door_first`, `door_second`, `door_third`), ihre Kämpfe sind im Spiel (`sentinel`, `warden`, `thornkeeper`), nur die Bilder noch nicht. Irrlicht klein und groß sind gemalt und im Spiel (später Wald). Als Nächstes Elite-Wächter Tempel, danach neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
-- **Runen und Zauber im Lauf:** Das ganze Spiel läuft seit 26.12. mit Runen: Jeder Hieb wirft den nächsten Zauber, vierzehn Runen, bis fünf je Zauber, drei aktive Plätze und ein Schutzplatz. Jeder Stufenaufstieg zieht drei Karten aus allen 112 Zaubern (ohne Element gibt es keine mehr, die Gabe ist weg), daneben steht der Elementkreis. Runen lassen sich in der Pause mit der Maus umsetzen. Jeder Schutzzauber heilt, jeder auf eigene Art, auch gegen Bosse. Regeln: [[Progression & Builds]] „Runen in den Zaubern“, Zahlen und Messungen: [[Zauber & Runen]], Offenes: [[Bugs & Ideen]] „Runen, offen“. Film abgenommen (Klick, 26.12.). Sonnenfeuer heilt seitdem nur noch wie ein Heilzauber. Die Arkanistin ist noch schwächer als vorher.
+- **Runen und Zauber im Lauf:** Das ganze Spiel läuft seit 26.12. mit Runen: Jeder Hieb wirft den nächsten Zauber, vierzehn Runen, bis fünf je Zauber, drei aktive Plätze und ein Schutzplatz. Jeder Stufenaufstieg zieht drei Karten aus allen 112 Zaubern (ohne Element gibt es keine mehr, die Gabe ist weg), daneben steht der Elementkreis. Jeder Schutzzauber heilt, jeder auf eigene Art, auch gegen Bosse. Regeln: [[Progression & Builds]] „Runen in den Zaubern“, Zahlen und Messungen: [[Zauber & Runen]], Offenes: [[Bugs & Ideen]] „Runen, offen“. Film abgenommen (Klick, 26.12.). Die Arkanistin ist noch schwächer als vorher.
 - **Horde:** Blaue und gelbe Packs statt eigener Angriffe je Monster (26.12.), Film noch ohne Klick. Regeln: [[Kampf & Begegnungen]] 7, Umsetzung: [[Horde & Packs]].
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.
 - **Zauber:** alle nach dem Vorbild Path of Exile neu gebaut und abgenommen (26.12.). Regeln: [[Fähigkeiten, VFX & Audio]].
 - **Welten:** alle sechs Welten nach der Weltregel gebaut und abgenommen (25.12.). Offen ist nur der Lasttest. Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“.
-- **Ablauf eines Laufs:** In Minute 10, 20 und 30 zerspringt das Bild, sie steht in der verschlossenen Bosshalle ohne Horde, die Uhr steht. Nach dem Boss Magnet, Tränke und ein Portal zur nächsten Etage. Den Weg nach unten gibt es nicht mehr. Film abgenommen (Klick, 26.12.). Regeln: [[Kampf & Begegnungen]] 10, Technik: [[Karten & Etagen]] „Verlauf“, Messung, eine offene Frage: [[Bugs & Ideen]] „Bosshallen“.
-- **Karte:** Tab legt den Umriss der Karte mit Nebel über das laufende Spiel, die Minikarte ist gleich gezeichnet; steht das Portal offen, führen Pfeile an den Toren zu ihm. Der Schadensmesser steht nur noch dort (Tab oder `M`). Beschreibung: [[Oberfläche]]. Karte, Zeichen und Schadensmesser abgenommen (Klick, 26.12.). Perfektes Ausweichen zeigt ein rotes Abbild der Heldin statt Schrift, die Meldung zu neuen Elementen ist weg (abgenommen, [[Heldin & Klassen]]).
-- **Zwischenlevel:** Probe hinter Level 1 gebaut (`inter=1`). Weg und Lauf je Held. [[Boss-Design]] E7, [[Bugs & Ideen]].
-- **Doku:** Die eine große Systemnotiz ist seit 26.12. in 13 neue und drei ergänzte Notizen aufgeteilt (Zuschnitt per Klick freigegeben). Welche wofür da ist: [[Godot-Fassung]]; nur die passende lesen. Über 30 KB meldet `vault_check.py` eine Notiz als HINWEIS.
+- **Ablauf eines Laufs:** In Minute 10, 20 und 30 zerspringt das Bild, sie steht in der verschlossenen Bosshalle ohne Horde, die Uhr steht. Nach dem Boss Magnet, Tränke und ein Portal zur nächsten Etage. Den Weg nach unten gibt es nicht mehr. Film abgenommen (Klick, 26.12.). Regeln: [[Kampf & Begegnungen]] 10, Technik: [[Karten & Etagen]] „Verlauf“, Messung und Offenes: [[Bugs & Ideen]] „Bosshallen“.
+- **Oberfläche:** seit 26.12. ganz neu (Schiefer und Metall, gemaltes Bild je Zauber, kurze Sätze mit Schlüsselwörtern, echte Umlaute): Kartenwahl, Pause (Held, Zauber, Talente, Karte, Chronik, Einstellungen), Kampfbild, Titel mit runder Weltkarte. Film noch ohne Klick. Regeln: [[Visuelles Leitbild & Animation]] 2, Aufbau: [[Oberfläche]], Offenes: [[Bugs & Ideen]] „Neue Oberfläche“.
+- **Zwischenlevel:** Probe hinter Level 1 gebaut (`inter=1`), auf der Weltkarte zu betreten. Weg und Lauf je Held. [[Boss-Design]] E7, [[Bugs & Ideen]].
+- **Karte:** Tab legt den Umriss der Karte mit Nebel und dem Schadensmesser über das laufende Spiel; steht das Portal offen, führen Pfeile dorthin. Abgenommen (Klick, 26.12.), auch das rote Abbild beim perfekten Ausweichen. Beschreibung: [[Oberfläche]].
+- **Doku:** Welche Systemnotiz wofür da ist: [[Godot-Fassung]]; nur die passende lesen. Über 30 KB meldet `vault_check.py` eine Notiz als HINWEIS.
 
 ## Für alle Chats
 - **Merge-Konflikt in `Godot-Fassung.md`:** die kurze Übersicht behalten und die eigene Änderung in die neue Notiz des Systems einsetzen.
@@ -40,6 +41,6 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 `.cache`, `.claude/worktrees/`, unversionierte Ordner unter `FirstGame_ArtPack/` und `tests/tools/art/`.
 
 ## Offen: Entscheidungen nur des Nutzers
-- **Noch ohne Klick:** Film der Packs, neue Symbole, Waldwesen, Skelette, Arkanistin mit Fuchs, Laubpavian, Schlange, die Samurai außer Lauf und lebendiger Bewegung, die Pakete K81 bis K83, soweit sie nie als Film oder Bild kamen, und die Geschichte (anhören).
+- **Noch ohne Klick:** Film der Packs, neue Oberfläche, neue Symbole, Waldwesen, Skelette, Arkanistin mit Fuchs, Laubpavian, Schlange, die Samurai außer Lauf und lebendiger Bewegung, die Pakete K81 bis K83, soweit sie nie als Film oder Bild kamen, und die Geschichte (anhören).
 - Die übrigen Boss- und Wächterfiguren aus 3D-Rendern widersprechen der 2D-Regel: neu malen?
 - Verworfene Probeskripte `tests/tools/godot/figures2d/` und `figures3d/skeleton.py` (unversioniert): löschen?

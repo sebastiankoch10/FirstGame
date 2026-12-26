@@ -233,7 +233,7 @@ func test_scene_run_game() -> void:
 		s.progress.level == Bosses.test_preset(10)["level"] and s.abilities.rank_of(spell) == 7 and actives == 3 and s.abilities.active[-1].id == spell and full
 		and not s.bosses.on and not s.population.on and s.hero.hp == s.hero.max_hp, "%d %d %d %s" % [s.progress.level, s.abilities.rank_of(spell), actives, full])
 	var line := TestMenu.game_line(s, o)
-	T.check("testmode: the line of a scene above the keys", line.begins_with("TESTSZENE | Akt 1 - Level 1") and line.contains("ab Minute 10"), line)
+	T.check("testmode: the line of a scene above the keys", line.begins_with("TESTSZENE | Verzauberter Wald") and line.contains("ab Minute 10"), line)
 	var r := Sim.new(0, 3)
 	r.time = 1440.0
 	r.set_multipliers()

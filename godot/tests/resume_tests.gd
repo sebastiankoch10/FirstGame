@@ -180,6 +180,72 @@ func test_files() -> void:
 func _plain() -> Array:
 	return TitleMenu.MAIN + ([TitleMenu.TEST] if TestMenu.ENABLED else [])
 
+## The world map (user 26.12.2026): every level and every stop is a place she walks to; only a level can be entered, and
+## each heroine keeps the place where she stands.
+func test_map(m: TitleMenu) -> void:
+	var P := TitleMenu.places()
+	var stops := P.filter(func(p): return p["stop"]).size()
+	m._go("levels", 0)
+	m._move(1)
+	var at_stop: bool = m.sel == 1 and P[1]["stop"] and m._count() == P.size()
+	var got: Array = []
+	m.start_run.connect(func(k: String, l: int): got.append([k, l]))
+	m._activate(m.sel)
+	var shut := got.is_empty()
+	m._choose_class(1)
+	m.sel = TitleMenu._node(0)
+	m._send_her()
+	m._choose_class(0)
+	var own: bool = m.sel == 1
+	m._move(1)
+	m._activate(m.sel)
+	T.check("map: levels and stops are places in a row, a stop cannot be entered, a level can, and each heroine keeps her place",
+		P.size() == Campaign.count() + stops and at_stop and shut and own and got == [["samurai", 1]], "%d %s %s %s %s" % [P.size(), at_stop, shut, own, got])
+
+## Every heroine has a kept run of her own (user 26.12.2026): on the map it goes on at its place, another level asks before
+## it costs her that run, and the run of the other one stays.
+func test_runs_on_map(m: TitleMenu, s) -> void:
+	var o := Sim.new(0, 3)
+	o.set_class("mage")
+	o.time = 1860.0
+	var waits := RunSave.before_inter(o)
+	Saves.run_write(RunSave.capture(s))
+	Saves.run_write(JSON.parse_string(JSON.stringify(waits)))
+	var on: Array = []
+	var new: Array = []
+	var f := func(d): on.append([d["cls"], int(d["lvl"]), bool(d.get("inter", false))])
+	var g := func(k: String, l: int): new.append([k, l])
+	m.resume_run.connect(f)
+	m.start_run.connect(g)
+	m._go_main("Neues Spiel")
+	m._activate(m.sel)
+	m.sel = TitleMenu._node(Campaign.DEFAULT)
+	m._activate(m.sel)
+	var goes_on: bool = m.mode == "levels" and on == [["samurai", Campaign.DEFAULT, false]] and new.is_empty()
+	T.check("resume: at its place on the map the kept run goes on", goes_on, "%s %s %s" % [m.mode, on, new])
+	m.sel = TitleMenu._node(0)
+	m._activate(m.sel)
+	var asks: bool = m.mode == "new_confirm" and m.sel == 1 and m._count() == 2
+	m._activate(1)
+	var back: bool = m.mode == "levels" and m.sel == TitleMenu._node(0) and Saves.run_exists(1, "samurai")
+	m._activate(m.sel)
+	m._activate(0)
+	T.check("resume: another level asks first; Zurueck keeps the run, Verwerfen drops it and starts, the other heroine keeps hers (new_confirm)",
+		asks and back and new == [["samurai", 0]] and not Saves.run_exists(1, "samurai") and Saves.run_exists(1, "mage"), "%s %s %s" % [asks, back, new])
+	m._go("levels", 0)
+	m._choose_class(1)
+	m.sel = TitleMenu._node(0, true)
+	m._activate(m.sel)
+	var there: bool = on.size() == 2 and on[1] == ["mage", 0, true]
+	m._choose_class(0)
+	m.sel = TitleMenu._node(0, true)
+	m._activate(m.sel)
+	T.check("map: a Zwischenlevel opens only for the heroine whose build won the level before it", there and on.size() == 2 and new.size() == 1, "%s %s" % [on, new])
+	m.resume_run.disconnect(f)
+	m.start_run.disconnect(g)
+	Saves.run_delete(1, "samurai")
+	Saves.run_delete(1, "mage")
+
 func test_title() -> void:
 	Saves.select(1)
 	var m := TitleMenu.new()
@@ -197,19 +263,10 @@ func test_title() -> void:
 	m.resume_run.connect(func(d): got.merge(d))
 	m._activate(0)
 	T.check("resume: Spiel fortsetzen hands the kept run to the game (run_resume_start)", absf(float(got.get("seconds", 0.0)) - 400.0) < 0.01)
-	m._go_main("Neues Spiel")
-	m._activate(m.sel)
-	var asks: bool = m.mode == "new_confirm" and m.sel == 1 and m._count() == 2
-	m._activate(1)
-	var back: bool = m.mode == "main" and m.main_list[m.sel] == "Neues Spiel" and Saves.run_exists()
-	m._go_main("Neues Spiel")
-	m._activate(m.sel)
-	m._activate(0)
-	var dropped: bool = m.mode == "class" and not Saves.run_exists()
-	T.check("resume: Neues Spiel asks first while a run is kept; Zurueck keeps it, Verwerfen drops it and goes on to the class (new_confirm)",
-		asks and back and dropped, "%s %s %s" % [asks, back, dropped])
+	test_runs_on_map(m, s)
 	m._go("main", 0)
 	T.check("resume: without a kept run the main list is as before", m.main_list == _plain())
+	test_map(m)
 	m.tabs.free()
 	m.free()
 	Saves.delete(1)
