@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Bosse in düsteren Fassungen gewählt
+Der Nutzer fand die ersten neuen Fassungen zu lieb; je Boss drei düstere gemalt, sieben Klicks: Glutwal C, Sphinx C, Falkenkönig D, Schakalfürst C, Glockenträger C, Türen C, Scherenschmied bleibt. Fertige Figuren bleiben. Noch nichts davon im Spiel.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Code).
+Dateien: `tests/tools/bildki/bossfassungen.py`, `FirstGame_ArtPack/auswahl_2026-12/gewaehlt/boss_*.png`, Doku.
+
 ### 26.12.2026 · Claude · Alle Bosse nach Path of Exile 2 und Final Fantasy XIV
 Nutzer nach dem Film der Zwillingshexen: „Passt so“ und „Wieder so schwer“ (ihr Schaden ein Fünftel höher). Danach ohne weiteren Halt Drache, Sumpfbehemoth, Amme, Glasheilige, Grabastronom, Aschebraut, Maskenprozession, Chor und die drei Minibosse: neues Drehbuch aus normalen Hieben und Aufgaben, jeder Angriff ein Körper aus dem Element des Bosses, Spuren am Boden, eigener Vernichtungsangriff. Das alte gemeinsame Bild der Bossangriffe ist weg. Schwierigkeit mit Bots gemessen (je Boss 18 Kämpfe, Stand vor dem Zusammenführen mit den Angriffen der Horde; verlorene Leben je Kampf, vorher zu jetzt): Drache 18,5 zu 13,4, Sumpfbehemoth 35,7 zu 30,4, Grabastronom 17,3 zu 11,3, Maskenprozession 25,9 zu 17,9, Glasheilige 21,5 zu 18,4 (leichter); Amme 5,2 zu 5,2, Chor 43,0 zu 46,2, Aschebraut 10,7 zu 12,3, Dornenhüter 5,0 zu 4,6 (etwa gleich); Waldwächter 3,0 zu 4,3, Runenwächter 4,9 zu 6,5 (schwerer). Zahlen nur bei den Zwillingshexen geändert.
 Tests: Godot-Logik, alle 52 Reihen einzeln auf dem Endstand, 2479 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal, Befunde behoben (Wände und Muster blieben nach Tod oder Neustart stehen, Zufall ohne den Lauf); `visual-qa` einmal: Waldwächter PASS, neun Filme mit Befunden; die belegten behoben (Spuren großer Treffer leuchteten nach, sicherer Schritt der Aschebraut im Feuer nicht zu sehen, Glas zu weiß, Monde ineinander, zackiger Wellensaum, Dornenkranz auf Sand zu blass, Moor zu hell) und von Claude an neuen Aufnahmen nachgeprüft; Lasttest der neun Hauptbosse auf freiem Rechner PASS (122 bis 175 Bilder je Sekunde, 99,8 bis 100 % der Bilder in höchstens 1/60 s; ein früherer Lauf neben Aufnahmen anderer Chats und mit Temperaturbremse war durchgefallen). Dabei gefunden und behoben: ein Aussetzer von einer halben Sekunde beim ersten Ausholen jedes Bosses.
@@ -142,8 +147,3 @@ Dateien: `map_isles.gd`, `map_ridge.gd`, `map_gen.gd`, `map_relief.gd`, `world_m
 Drei Terrassen mit Treppen hinauf zum Boss, Stützmauern mit Fries und Vogelspeiern, Mauern und Tore unter türkisen Ziegeln, Wandelgänge, Zisterne unter Bodengittern und Einbrüchen, drei Wahrzeichen. Warmer Morgen statt Nacht; ein Regenschauer zieht durch den Run. Materialien der alten Teile vom Grafik-Chat (Grafik 1).
 Tests: Godot-Logik zusammen mit den beiden nächsten Welten (Eintrag darüber); `vault_check.py` PASS; `visual-qa` und Lasttest siehe [[HANDOFF]]. Filme per Klick abgenommen (Nutzer 25.12.).
 Dateien: `map_temple.gd`, `map_gen.gd`, `map_relief.gd` (`godot/scripts/sim/`), `rain_view.gd`, `depth_view.gd`, `stage_builder.gd`, `world_view.gd`, `world_change.gd`, `world_answer.gd` (`godot/scripts/view/`), `temple_water.gdshader`, `rain.gdshader`, `FirstGame_ArtPack/world3d/tempel/`, `relief_tests.gd`
-
-### 25.12.2026 · Claude · Horde: am Anfang halb so viele Gegner
-Nutzer: zu viele Monster, vor allem am Anfang; per Klick: Start 36 statt 72, bis Minute 30 auf 260. Nur die Grundmenge (`COUNTS`) geändert, Zahlen und Messung in [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
-Tests: Godot-Logik 2088 PASS, 0 FAIL (saubere Kopie des letzten Commits mit dieser Änderung, weil ein anderer Chat offene Änderungen am Wald im Ordner hatte); `vault_check.py` PASS; Lasttest und `visual-qa` NOT RUN (nur die Menge geändert).
-Dateien: `godot/scripts/sim/population.gd`, `godot/tests/run_tests.gd`, `docs/Design/Kampf & Begegnungen.md`, `docs/Systeme/Godot-Fassung.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`.
