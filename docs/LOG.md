@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Doku-Prüfung meldet zu lange Systemnotizen
+Nutzer (Klick „Ja, einbauen“): Wächst eine Notiz unter `docs/Systeme/` über 30 KB, gibt `vault_check.py` einen HINWEIS mit Größe aus; kein FAIL, sperrt keinen Push. Heute liegt keine darüber (größte: [[Welten]], 25 KB).
+Tests: `vault_check.py` PASS, 0 Hinweise; mit probeweise gesenkter Grenze werden genau die längeren Notizen gemeldet; Godot-Logik NOT RUN (kein Spielcode).
+Dateien: `tests/tools/vault_check.py`, [[Tests & QA]], [[DECISIONS]], [[HANDOFF]].
+
 ### 26.12.2026 · Claude · Drei aktive Zauber, jeder Stufenaufstieg zieht aus allen 128
 Der Nutzer hat die Runen gespielt und bekam kaum neue Zauber: Neue kamen nur, wenn ein Platz aufging. Jetzt drei aktive Plätze und ein Schutzplatz von Anfang an, jede Karte zufällig aus allen 128 (eigene 60 zu 40 öfter), bei vollen Plätzen nur Ränge. Dazwischen falsch gebaut (unbegrenzt viele Zauber) und verworfen. [[Zauber & Runen]] „Auswahl und Plätze“
 Tests: rune, ability, room, hud, pause, testmode, boss, bank, blows, core, resume, saves, pad, buff, meter PASS; ganzer 30-Minuten-Lauf und Bot-Messung NOT RUN (abgebrochen, der Nutzer wollte spielen); `qa` und `visual-qa` je einmal, Befunde behoben; `vault_check.py` PASS; Lasttest NOT RUN.
@@ -144,8 +149,3 @@ Dateien: `reactions.gd`, `packs.gd`, `bosses.gd`, `progress.gd`, `abilities.gd`,
 Nutzer (Klick): Jeder Getroffene reagiert weiter, aber jeder Gegner nimmt nur den Schaden einer Reaktion zugleich; ersetzt „Eine je Wurf“ vor dem Bau. Anteil am Schaden in acht kurzen Bot-Läufen 27 statt 50 %.
 Tests: Godot-Logik, alle 50 Suiten einzeln: 2320 PASS, 0 FAIL, nach dem Zusammenführen mit den Zwillingshexen 2335 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal, ohne schwere Befunde (Haltezeit für den Eisritter nachgezogen); Pausenmenü im Bild geprüft; `visual-qa`, Lasttest und ganze Läufe NOT RUN.
 Dateien: `reactions.gd`, `horde.gd`, `pause_menu.gd` (ein Satz), `reaction_tests.gd`, Doku.
-
-### 25.12.2026 · Claude · Bosse nach Path of Exile 2 und Final Fantasy XIV: Muster Zwillingshexen
-Nutzer: Bosse wie die Zauber mit ihrem Gegenstück vergleichen und umbauen; Plan per Klick freigegeben ([[Boss-Design]] E6, E6a). Neuer Ablauf mit normalen Hieben, Eiswänden, getragenem Feuer und Eiskäfig; jeder Angriff mit Ausholen, Einschlag und Spur; Zusatzangriffe aus Feuer und Eis; Raum im großen Angriff dunkler. Schaden und Leben gleich.
-Tests nach dem Zusammenführen mit „Ein Zauber je Hieb“: Godot-Logik 2328 PASS, 0 FAIL (alle 49 Reihen und `only=core`, einzeln gelaufen); `vault_check.py` PASS; Lasttest im Bosskampf (neu: `run.py perf --boss twins`) PASS, 97,1 bis 149,7 Bilder je Sekunde, 98,8 und 99,1 % rechtzeitig; Bot je sechs Kämpfe: Dauer 142 und 143 s, verlorene Leben 11,7 und 10,1. Der Bot maß vor dem Zusammenführen. `qa`: zwei Fehler (Eiskristalle nach Kampfende, doppelte Kristalle in langen Kämpfen), behoben; `visual-qa`: Spur und Warnung zu ähnlich, Kristalle in Reihen, Heldin verdeckt, behoben.
-Dateien: neu `boss_craft.gd`, `boss_ground.gdshader`, `figure_behind.gdshader`, `boss_ground.png` (`tests/tools/vfx/boss_ground.py`); geändert `boss_twins.gd`, `boss_def.gd`, `boss_onslaught.gd`, `fx.gd`, `boss_view.gd`, `load_test.gd`, `bench.gd`, `twins_tests.gd`, `run.py`.

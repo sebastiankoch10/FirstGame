@@ -10,6 +10,8 @@ Checks:
      (ui_kit.py), recorded sounds (build_recorded_sfx.py) and music (build_music.py).
   4. docs/HANDOFF.md is short enough: the SessionStart hook passes at most 10000 characters on, a longer note
      reaches a new session only as a preview of its first lines.
+  5. No note under docs/Systeme/ is longer than 30 KB, so that a session can read the one note it needs. A longer
+     one is only reported (HINWEIS); it is no failure and does not hold up a push.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / 'docs'
 HANDOFF_MAX = 6000  # characters; leaves room for paragraphs that parallel sessions add before a merge
+NOTE_MAX = 30_000  # bytes of a note under docs/Systeme/
 LINK = re.compile(r'\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]')
 
 CHECKS = [['tests/tools/assets/art_paths.py', '--check'], ['tests/tools/world3d/build_grundriss.py', '--check'],
@@ -39,7 +42,8 @@ def run(args: list[str]) -> tuple[int, str]:
 
 
 def main() -> int:
-    fails = []
+    fails: list[str] = []
+    hints: list[str] = []
     ns = notes(); text = {k: p.read_text(encoding='utf-8-sig') for k, p in ns.items()}
     index_links: set[str] = set()
     for name, t in text.items():
@@ -59,13 +63,20 @@ def main() -> int:
     size = len(text.get('HANDOFF', ''))
     if size > HANDOFF_MAX:
         fails.append(f'HANDOFF zu lang: {size} Zeichen, erlaubt {HANDOFF_MAX}. Einzelheiten in Systemnotiz und LOG verschieben')
+    for name in sorted(ns):
+        size = len(text[name].encode('utf-8'))  # line ends count once, whatever git checked out
+        if DOCS / 'Systeme' in ns[name].parents and size > NOTE_MAX:
+            hints.append(f'Systemnotiz zu lang: {ns[name].relative_to(ROOT)} hat {size / 1000:.1f} KB, Richtwert {NOTE_MAX // 1000}. '
+                         'Im Bericht nennen und vorschlagen, wie sie sich nach Themen teilen laesst')
     for args in CHECKS:
         code, out = run(args)
         if code:
             fails.append(' '.join(args) + ': ' + out[-300:])
     for f in fails:
         print('FAIL ' + f)
-    print(f'DOCS {"FAIL" if fails else "PASS"}: {len(ns)} Notizen, {len(fails)} Fehler')
+    for h in hints:
+        print('HINWEIS ' + h)
+    print(f'DOCS {"FAIL" if fails else "PASS"}: {len(ns)} Notizen, {len(fails)} Fehler, {len(hints)} Hinweis(e)')
     return 1 if fails else 0
 
 
