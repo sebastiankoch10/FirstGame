@@ -1,4 +1,4 @@
-"""Movement of the painted bosses out of their five standing pictures (Sphinx, falcon king, jackal lord, 26.12.2026). Nothing is painted anew, so it
+"""Movement of the painted bosses out of their five standing pictures (Sphinx, falcon king, jackal lord, bell bearer, 26.12.2026). Nothing is painted anew, so it
 is the same creature in every picture. The whale has its own tool, wal.py; the maths on the graphics card comes from there.
 
 Started with the Python of the image AI, which has torch (C:/BildKI/ComfyUI_windows_portable/python_embeded/python.exe -s):
@@ -10,7 +10,8 @@ Started with the Python of the image AI, which has torch (C:/BildKI/ComfyUI_wind
 BOSSES[figure]["views"][view], all in pixels of the standing picture: "mid" where it stands, "ahead" one lunge forward,
 "parts" from the farthest to the nearest: kind, outline, root, tip and where it is drawn ("back" or "front" of the body).
 A wing turns round its root, a leg keeps its root on the body and its paw where the step wants it, a tail swings. "phase" of
-a leg in the walk, "strike": the paw that strikes. An arm turns stiffly round its shoulder.
+a leg in the walk, "strike": the paw that strikes. An arm turns stiffly round its shoulder,
+round_arm far, with a ball in the joint.
 "hangs": a tail that goes along with a leg. "twin": a leg or wing hidden behind its neighbour is that part
 again, moved and darker. "bare": the same picture painted without its wings or its tail, for what lies under them, "only":
 where it is used. "patch": the only place where
@@ -65,6 +66,13 @@ def tail(outline, root, tip, where):
 def arm(outline, root, tip, where, up, down):
     """up / down: degrees clockwise when it draws back and when it has struck."""
     return {"kind": "arm", "outline": outline, "root": root, "tip": tip, "where": where, "turn": (up, down)}
+
+
+def round_arm(root, r, outline, tip, where, up, down):
+    """An arm that turns far: it begins with a ball in the joint and turns stiffly from there. outline: from the right of
+    the joint round the hand to the left of it."""
+    ball = [(round(root[0] - r * math.cos(math.pi * k / 8)), round(root[1] - r * math.sin(math.pi * k / 8))) for k in range(9)]
+    return arm(ball + outline, root, tip, where, up, down) | {"stiff": True}
 
 
 def still(outline):
@@ -222,6 +230,33 @@ BOSSES["schakalfuerst"] = {"atlas": "jackal_lord", "height": 540, "tall": 915, "
     "up": {"pic": "stand_up_701", "mid": 514, "ground": 965, "ahead": (0, -34), "head": ((515, 210), (515, 120), 0, (0, -8)), "parts": [
         JACKAL_ARM, mirrored(JACKAL_ARM, 1030), JACKAL_LEG, mirrored(JACKAL_LEG, 1028) | {"phase": 0.5}]}}}
 
+BOSSES["glocke"] = {"atlas": "bell_bearer", "height": 560, "tall": 950, "fire": (0.25, 1.0, 0.55), "views": {
+    "down": {"pic": "fest_down", "gap": [(495, 15), (530, 15), (530, 117), (495, 117)], "mid": 515, "ground": 935, "ahead": (0, 38), "head": ((515, 410), (515, 290), 0, (0, 26)), "chin": (516, 372, 26, 14), "bare": {"side": "stumpf_down_902"}, "parts": [
+        leg(0.0, [(402, 650), (430, 600), (465, 585), (475, 600), (482, 690), (455, 705), (462, 760), (455, 830), (450, 920), (390, 962), (330, 950), (335, 920), (395, 880), (402, 850), (400, 760), (392, 715), (398, 690)], (440, 610), (420, 860), "back"),
+        leg(0.5, [(565, 590), (600, 585), (640, 640), (645, 700), (655, 740), (652, 800), (655, 860), (668, 885), (710, 935), (705, 968), (640, 970), (605, 920), (612, 870), (605, 810), (588, 760), (585, 720), (565, 690), (550, 650)], (600, 610), (640, 880), "back"),
+        arm([(622, 405), (650, 395), (668, 400), (690, 440), (735, 490), (780, 555), (780, 600), (805, 620), (800, 660), (770, 698), (750, 660), (740, 650), (720, 650), (718, 600), (740, 570), (720, 545), (680, 510), (650, 470), (632, 440)], (645, 415), (765, 620), "front", -32, 18),
+        round_arm((408, 420), 24, [(430, 440), (415, 500), (395, 535), (383, 548), (384, 580), (350, 625), (295, 680), (270, 722), (235, 725), (185, 775), (187, 825), (150, 900), (60, 880), (50, 800), (110, 760), (150, 760), (200, 705), (202, 655), (260, 600), (275, 575), (305, 560), (335, 485), (376, 455)], (250, 680), "front", 105, -24) | {"bare": "side"}]},
+    "down_left": {"pic": "fest_down_left", "gap": [(405, 15), (445, 15), (460, 80), (415, 90)], "mid": 520, "ground": 925, "ahead": (-34, 24), "head": ((510, 400), (490, 280), 4, (-16, 20)), "chin": (522, 356, 24, 14), "bare": {"side": "stumpf_down_left_901"}, "parts": [
+        leg(0.0, [(395, 680), (440, 600), (470, 565), (478, 600), (478, 660), (462, 700), (478, 760), (475, 840), (492, 860), (490, 895), (420, 920), (370, 925), (350, 905), (375, 885), (430, 850), (435, 800), (415, 750), (385, 720)], (450, 600), (455, 850), "back"),
+        leg(0.5, [(565, 590), (600, 575), (640, 640), (638, 690), (665, 740), (655, 800), (660, 860), (690, 900), (710, 950), (690, 972), (625, 972), (625, 930), (622, 870), (625, 830), (600, 760), (585, 730), (565, 690), (560, 640)], (595, 600), (650, 870), "back"),
+        arm([(640, 365), (690, 345), (715, 365), (760, 420), (775, 480), (790, 540), (795, 570), (808, 610), (800, 655), (755, 685), (750, 640), (722, 640), (722, 600), (745, 560), (720, 500), (690, 445), (650, 400)], (675, 370), (780, 600), "front", -28, 16),
+        round_arm((413, 415), 25, [(437, 440), (418, 495), (415, 530), (385, 545), (390, 575), (350, 615), (310, 660), (300, 700), (275, 728), (250, 728), (205, 780), (210, 830), (165, 902), (75, 880), (62, 815), (110, 770), (170, 765), (205, 710), (202, 655), (262, 605), (275, 575), (300, 570), (335, 490), (378, 452)], (245, 680), "front", 105, -24) | {"bare": "side"}]},
+    "left": {"pic": "fest_left", "gap": [(415, 25), (450, 25), (460, 90), (420, 95)], "mid": 585, "ground": 930, "ahead": (-46, 0), "head": ((560, 400), (470, 270), -5, (-24, 8)), "chin": (436, 374, 26, 14), "bare": {"side": "stumpf_left_901"}, "parts": [
+        arm([(450, 460), (462, 395), (495, 400), (515, 440), (497, 495), (470, 520), (370, 535), (330, 550), (335, 575), (290, 595), (270, 580), (190, 630), (190, 690), (130, 720), (60, 690), (60, 620), (130, 588), (170, 600), (260, 550), (262, 515), (290, 505), (335, 490), (410, 460)], (494, 405), (300, 530), "back", 78, -34) | {"stiff": True} | {"bare": "side"},
+        leg(0.0, [(385, 690), (400, 655), (520, 570), (535, 575), (520, 650), (450, 705), (462, 712), (487, 760), (480, 860), (500, 880), (500, 922), (345, 925), (342, 895), (435, 865), (445, 830), (435, 780), (415, 730), (395, 715)], (500, 610), (460, 870), "back"),
+        leg(0.5, [(622, 640), (650, 620), (690, 650), (695, 700), (685, 745), (740, 770), (790, 830), (835, 870), (835, 900), (800, 975), (705, 965), (705, 945), (760, 910), (770, 880), (740, 840), (680, 790), (645, 770), (630, 720)], (655, 650), (785, 870), "back"),
+        arm([(632, 368), (690, 345), (730, 375), (780, 405), (795, 470), (797, 550), (812, 600), (812, 650), (765, 692), (750, 650), (725, 650), (728, 600), (750, 565), (745, 500), (725, 435), (690, 425), (650, 395)], (670, 370), (780, 600), "front", -24, 10)]},
+    "up_left": {"pic": "fest_up_left", "gap": [(502, 10), (536, 10), (536, 118), (502, 118)], "mid": 521, "ground": 940, "ahead": (-32, -24), "head": ((526, 400), (496, 290), 3, (-10, -4)), "bare": {"side": "stumpf_up_left_901"}, "parts": [
+        arm([(616, 385), (641, 370), (666, 410), (716, 455), (746, 510), (771, 560), (771, 600), (793, 640), (776, 680), (756, 680), (731, 665), (726, 640), (694, 640), (696, 590), (721, 565), (701, 530), (656, 480), (621, 440)], (631, 400), (751, 610), "back", -28, 16),
+        leg(0.0, [(406, 740), (446, 710), (476, 780), (474, 810), (456, 850), (456, 920), (464, 975), (346, 970), (316, 945), (321, 930), (406, 910), (421, 895), (411, 820), (408, 770)], (440, 725), (436, 900), "back"),
+        leg(0.5, [(601, 745), (636, 735), (661, 770), (659, 840), (656, 890), (711, 910), (711, 930), (656, 950), (621, 945), (626, 880), (606, 830), (594, 790)], (625, 738), (641, 890), "back"),
+        round_arm((448, 400), 26, [(472, 425), (455, 470), (416, 515), (371, 548), (396, 555), (396, 585), (326, 640), (301, 690), (256, 705), (238, 690), (174, 735), (174, 790), (106, 838), (36, 800), (31, 735), (81, 698), (126, 700), (146, 722), (216, 675), (211, 655), (246, 632), (306, 580), (338, 515), (385, 460), (412, 430)], (285, 650), "front", 105, -20) | {"bare": "side"}]},
+    "up": {"pic": "fest_up", "gap": [(494, 10), (529, 10), (529, 118), (494, 118)], "mid": 510, "ground": 965, "ahead": (0, -30), "head": ((510, 400), (510, 300), 0, (0, -8)), "bare": {"side": "stumpf_up_901"}, "parts": [
+        leg(0.0, [(400, 750), (445, 745), (442, 830), (418, 880), (425, 945), (420, 995), (390, 997), (322, 970), (325, 950), (385, 935), (385, 880), (375, 820), (385, 770)], (422, 745), (400, 920), "back"),
+        leg(0.5, [(570, 750), (615, 745), (628, 800), (620, 860), (610, 935), (670, 950), (670, 970), (610, 997), (572, 990), (575, 940), (585, 890), (560, 830), (565, 780)], (590, 745), (605, 920), "back"),
+        arm([(378, 400), (390, 375), (415, 375), (415, 420), (385, 480), (355, 550), (310, 590), (330, 650), (312, 702), (290, 690), (262, 650), (275, 595), (290, 500), (330, 460), (370, 425)], (395, 392), (300, 620), "front", 28, -16),
+        round_arm((626, 392), 23, [(664, 430), (710, 480), (750, 555), (775, 590), (800, 630), (840, 668), (885, 650), (955, 680), (955, 740), (890, 780), (830, 745), (825, 705), (780, 665), (745, 660), (725, 625), (645, 580), (645, 550), (670, 542), (715, 562), (660, 510), (625, 460), (603, 415)], (765, 620), "front", -105, 22) | {"bare": "side"}]}}}
+
 class Puppet:
     def __init__(self, figure, folder, view):
         self.boss, self.view = BOSSES[figure], view
@@ -274,7 +309,7 @@ class Puppet:
             elif p.get("bare", p["kind"]) in bare:  # what lies under it was painted: from here on that is the picture
                 cover = np.maximum(cover, m)
                 taken = np.maximum(taken, m)
-                if k + 1 < len(order) and order[k + 1]["kind"] == p["kind"]:
+                if k + 1 < len(order) and order[k + 1]["kind"] == p["kind"] and order[k + 1].get("bare") == p.get("bare"):
                     self.parts.append((p, lay(whole), lay(t)))
                     continue                        # both wings first, then what is under them
                 there = ndimage.gaussian_filter(ndimage.maximum_filter(cover, 9), 1.0)[..., None]
@@ -334,9 +369,9 @@ class Puppet:
         x, y = self.xs - by[0] - root[0] - PAD, self.ys - by[1] - root[1] - PAD
         return sampled(pic, root[1] + PAD - s * x + c * y, root[0] + PAD + c * x + s * y)
 
-    def swung(self, pic, t, root, degrees, by):
+    def swung(self, pic, t, root, degrees, by, stiff=False):
         """An arm: stiff, only its first piece gives way."""
-        return self.turned(pic, (t * 5).clip(0, 1), root, degrees, by)
+        return self.turned(pic, (t * (1000 if stiff else 5)).clip(0, 1), root, degrees, by)
 
     def stepped(self, pic, p, by, foot):
         """The root goes with the body, the paw where it is wanted."""
@@ -408,7 +443,7 @@ class Puppet:
                 if number in self.blades:           # half of it stays hanging down, and it lags behind the hand
                     lag = -0.45 * turn + math.copysign(38, p["turn"][0]) * whip
                     pic = over(pic, self.turned(self.blades[number], torch.ones_like(t), p["wrist"], lag, (0, 0)))
-                shown = self.swung(pic, t, p["root"], turn, by)
+                shown = self.swung(pic, t, p["root"], turn, by, "stiff" in p)
             elif p["kind"] == "still":
                 shown = self.bent(by, head, 0, pic)       # just as the body under it
             elif p["kind"] == "wing":

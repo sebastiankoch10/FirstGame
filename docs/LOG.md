@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Glockenträger in allen Richtungen und Bewegungen
+Vier Richtungen gemalt, dazu fünf Bilder ohne den Hammerarm; das Boss-Werkzeug kann jetzt Arme, die weit ausholen. Laufen, Atmen, Hammer über die Glocke und Schlag, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
+Dateien: `tests/tools/bildki/bossfiguren.py`, `FirstGame_ArtPack/gegner_2026-12/bell_bearer.*`, Doku.
+
 ### 26.12.2026 · Claude · Regeln, Übergabe und Gedächtnis aufgeräumt
 Nutzer: „Machen meine Agents, MD-Files, meine Arbeitsweise … Sinn?“, dann „Alles aufräumen“ und vier Klicks. Übergabe von 25 624 auf rund 4 000 Zeichen (ab 10 000 kam sie in neuen Chats nur gekürzt an), Obergrenze 6000 in der Doku-Prüfung; Testregel vom 17.12. wieder da; nur der Klick zählt als Abnahme; Regel für mehrere Chats; Gedächtnis von 38 auf 30 Einträge; 118 nur scheinbar geänderte `.import`-Dateien behoben.
 Tests: `vault_check.py` PASS (die neue Prüfung schlägt bei zu langer Übergabe an); Godot-Logik NOT RUN (kein Spielcode).
@@ -143,11 +148,3 @@ Dateien: neu `fx_spells.gd`, `fx_craft.gd`, `fx_shard`, `fx_streak`, `fx_fork`, 
 Wunsch des Nutzers nach dem Glasskorpion: Schwanz weiter zurück, Zwischenbild vor dem Stich, Scheren weiter offen, Beine höher; neue Filme per Klick bestätigt („Passt so“), Zahlen unverändert.
 Tests: `run.py import` PASS, Godot-Logik 2243 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` für diese Fassung und Lasttest NOT RUN.
 Dateien: `tests/tools/bildki/glieder.py`, `godot/assets/figures/temple_scorpion.*`, `FirstGame_ArtPack/gegner_2026-12/temple_scorpion.*`.
-
-### 25.12.2026 · Claude · Glasskorpion fertig und im Spiel
-Krieger der Wüste aus Glas statt des Skelettkriegers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Er holt weiter aus als der Tempelskorpion; der bekommt das auf Wunsch des Nutzers auch.
-Tests: `run.py import` PASS, Godot-Logik 2243 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Größe und Stand, Ausholen und Stich seitlich und schräg vorn, lose Krümel PASS; Kontrast auf dem blauen Glas, Laufen, Fuge an der Schere von hinten UNKLAR; Einheit der fünf Richtungen (schräg von hinten wirkt anders) und Stich von vorn und hinten FAIL (offen, der Nutzer hat diese Fassung bestätigt); Lasttest NOT RUN.
-Dateien: `tests/tools/bildki/` (`glieder.py`, `wesen.py`), `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/glass_scorpion.*`, `FirstGame_ArtPack/gegner_2026-12/glass_scorpion.*`.
-
-### 2026-12-25 · Claude · Lasttest der neuen Welten
-Tempel mit der Arkanistin FAIL (71,4 Bilder je Sekunde, 91,7 % in 1/60 s statt 95 %), alles andere BLOCKED, weil andere Spiele liefen. Dateien: `docs/HANDOFF.md`, `docs/Bugs & Ideen.md`.

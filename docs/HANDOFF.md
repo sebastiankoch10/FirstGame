@@ -4,11 +4,11 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Regeln, Übergabe und Gedächtnis aufgeräumt).
+**Zuletzt dran: Claude, 26.12.2026** (Glockenträger gemalt).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
 
 ## Stand je Chat
-- **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst. Als Nächstes der Glockenträger. Danach Irrlicht klein und groß, Elite-Wächter Tempel, neue Gegner Level 3 und 4, drei Türen, Scherenschmied. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
+- **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger. Als Nächstes die drei Türen, dann der Scherenschmied, danach Irrlicht klein und groß, Elite-Wächter Tempel, neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
 - **Runen:** In `main` gibt es die Runen-Probe als eigenen Modus im Titel (Film abgenommen, 26.12.). Der Umbau des ganzen Spiels auf Runen (Plan per Klick freigegeben) entsteht in der Arbeitskopie `FirstGame-Work\runen` und ist noch nicht in `main`. Er ersetzt Pakete, Ladungshieb und Elementkugeln; daran nichts mehr bauen. Regeln: [[Progression & Builds]] „Runen in den Zaubern“.
 - **Horde:** Blaue und gelbe Packs statt eigener Angriffe je Monster (26.12.), Film noch ohne Klick. Regeln: [[Kampf & Begegnungen]] 7, Umsetzung: [[Godot-Fassung]].
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.
@@ -32,7 +32,7 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - Gamepad nur mit nachgestellten Eingaben geprüft. Alles Weitere: [[Bugs & Ideen]].
 
 ## Fremde Änderungen: nicht anfassen, nicht committen
-`.cache`, `.claude/worktrees/`, `tests/tools/bildki/bossfiguren.py` (Figuren-Chat), unversionierte Ordner unter `FirstGame_ArtPack/` und `tests/tools/art/`.
+`.cache`, `.claude/worktrees/`, unversionierte Ordner unter `FirstGame_ArtPack/` und `tests/tools/art/`.
 
 ## Offen: Entscheidungen nur des Nutzers
 - **Noch ohne Klick:** Film der Packs, Runen im ganzen Spiel, neue Symbole, Waldwesen, Skelette, Arkanistin mit Fuchs, Laubpavian, Schlange, die Samurai außer Lauf und lebendiger Bewegung, die Pakete K81 bis K83, soweit sie nie als Film oder Bild kamen, und die Geschichte (anhören).
