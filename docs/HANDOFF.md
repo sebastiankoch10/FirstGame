@@ -4,7 +4,7 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Halt beim Miniboss).
+**Zuletzt dran: Claude, 26.12.2026** (Erzrivale).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen.
 
 ## Stand je Chat
@@ -16,7 +16,7 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - **Welten:** alle sechs Welten nach der Weltregel gebaut und abgenommen (25.12.). Offen ist nur der Lasttest. Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“.
 - **Ablauf eines Laufs:** In Minute 10, 20 und 30 zerspringt das Bild, sie steht in der verschlossenen Bosshalle ohne Horde, die Uhr steht. Lebt noch ein Miniboss, stehen Uhr und Horde, bis er fällt. Nach dem Boss Magnet, Tränke und ein Portal zur nächsten Etage. Film abgenommen (Klick, 26.12.). Regeln: [[Kampf & Begegnungen]] 10, Technik: [[Karten & Etagen]] „Verlauf“, Messung und Offenes: [[Bugs & Ideen]] „Bosshallen“.
 - **Oberfläche:** seit 26.12. ganz neu (Schiefer und Metall, gemaltes Bild je Zauber, kurze Sätze mit Schlüsselwörtern, echte Umlaute): Kartenwahl, Pause (Held, Zauber, Talente, Karte, Chronik, Einstellungen), Kampfbild, Titel mit runder Weltkarte. Film abgenommen (Klick, 26.12.). Regeln: [[Visuelles Leitbild & Animation]] 2, Aufbau: [[Oberfläche]], Offenes: [[Bugs & Ideen]] „Neue Oberfläche“.
-- **Zwischenlevel:** Probe hinter Level 1 gebaut (`inter=1`), auf der Weltkarte zu betreten. Weg und Lauf je Held. [[Boss-Design]] E7, [[Bugs & Ideen]].
+- **Zwischenlevel:** Probe hinter Level 1 (`inter=1`), auf der Weltkarte zu betreten. Der Erzrivale ist als Figur fertig (`rival_show=1`), sein Kampf fehlt. [[Boss-Design]] E7, [[Bugs & Ideen]].
 - **Karte:** Tab legt den Umriss der Karte mit Nebel und dem Schadensmesser über das laufende Spiel; steht das Portal offen, führen Pfeile dorthin. Abgenommen (Klick, 26.12.), auch das rote Abbild beim perfekten Ausweichen. Beschreibung: [[Oberfläche]].
 - **Doku:** Welche Systemnotiz wofür da ist: [[Godot-Fassung]]; nur die passende lesen. Über 30 KB meldet `vault_check.py` eine Notiz als HINWEIS.
 

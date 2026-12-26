@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Der Erzrivale in allen Richtungen und Bewegungen
+Auftrag „Ja, weitermalen“. Der Ritter ohne Gesicht ist gemalt (fünf Ansichten, dazu Umhang, Rücken und Schwert allein) und als Gliederpuppe gebaut: acht Richtungen, elf Bewegungen, Schein im Helm. Eigene Einfälle: Das Licht geht aus, wenn er schläft, und flammt vor jedem Hieb auf; er schläft auf sein Schwert gestützt und trägt es beim Gehen auf der Schulter. Sein Kampf und die späteren Gestalten fehlen.
+Tests: `only=rival` 11 PASS, `only=interlude` 42 PASS, `only=testmode` 24 PASS, `vault_check` PASS, `qa` PASS. `visual-qa` fand Schwächen in den Haltungen, danach Rundhieb mit beiden Händen, tieferer Stoß, echtes Knien, Schwert auf der Schulter und dunklerer Helm neu gebaut. NOT RUN: Gesamtlauf, Lasttest, Bot-Messung.
+Dateien: `view/rival_figure.gd`, `rival_show.gd`, `shaders/figure_pieces*`, `tests/rival_tests.gd`, `main.gd`, `assets/figures/rival.*`, `tests/tools/bildki/ritter.py`, `import_assets.py`, `art_paths.py`, `FirstGame_ArtPack/bosses/rivale_2026-12/`, Doku.
+
 ### 26.12.2026 · Claude · Oberfläche abgenommen, Tasten aus dem Kampfbild
 Klicks des Nutzers zum Film: „Passt so“, Tasten im Kampf „Ganz weg“ (stehen jetzt in den Einstellungen, Pause und Titel), Zahlen auf Rang 6 „Balance-Chat richtet es“ (weitergegeben). 92 von 130 gemalten Zauberbildern sind im Spiel, der Rest wird noch gemalt.
 Tests: `test only=` hud, pause, settings, testmode, pad: 140 PASS, 0 FAIL; `vault_check.py` PASS; `qa` und `visual-qa` NOT RUN (kleine Änderung, Bilder selbst angesehen).
@@ -141,13 +146,3 @@ Dateien: `tests/tools/bildki/bossfiguren.py`, `FirstGame_ArtPack/gegner_2026-12/
 ### 26.12.2026 · Claude · Runen-Probe abgenommen, Plan für den Umbau
 Nutzer zum Film, zwei Klicks: „Passt, ganz einbauen“ und „Runen seltener“ (nicht die Große Rune). Plan des Umbaus geschrieben, er wartet auf die Freigabe; am Spiel ist nichts geändert.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (nur Doku). Dateien: [[Progression & Builds]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 26.12.2026 · Claude · Runen-Probe: Runen in den Zaubern als eigener Modus
-Nutzer nach dem Spielen: drei aktive und drei passive Zauber spielen sich nicht gut, der Build steht nach 20 Sekunden; Idee Runen wie in Path of Exile. Vier Klicks: jeder Hieb wirft den nächsten Zauber mit allen Runen, ein Schutzplatz, bis vier Zauberplätze über den Lauf, zuerst eine Probe. Gebaut: sechs Runen für alle angreifenden Zauber, Fenster, Leiste, Pause, Eintrag „Runen-Probe“ im Titel; das normale Spiel rechnet wie vorher. Regeln: [[Progression & Builds]] „Runen in den Zaubern“.
-Tests: Godot-Logik mit den neuen Packs und Bossen zusammengeführt, alle 54 Reihen einzeln, 2519 PASS, 0 FAIL (45 neu in `only=rune`, eine neu in `only=testmode`), nach der letzten Bildänderung die vier betroffenen Reihen erneut ohne FAIL; `vault_check.py` PASS; `qa` einmal: ein Fehler behoben (nach einem Sieg in der Probe startete „Nächstes Level“ ein echtes, speicherndes Spiel), sonst PASS; `visual-qa` einmal: PASS für Fenster, Leiste, Fächer, Rundum und Helligkeit; FAIL für Rückflug, Salve und Fülle mit vielen Runen, danach nachgebessert (helle Spur zurück, kleinere Folgeeinschläge und Flammen) und nur noch selbst angesehen; Lasttest und Bot-Messung NOT RUN (nur auf Auftrag).
-Dateien: neu `runes.gd`, `forms/form_rune.gd` (`godot/scripts/sim/`), `rune_signs.gd`, `rune_hud.gd`, `rune_window.gd` (`godot/scripts/ui/`), `godot/tests/rune_tests.gd`; geändert `abilities.gd`, `packs.gd`, `progress.gd`, `elements.gd`, `pickups.gd`, `bot.gd`, `sim.gd`, `forms/form.gd`, `forms/form_flaeche.gd`, `main.gd`, `hud.gd`, `screens.gd`, `pause_menu.gd`, `test_menu.gd`, `title_menu.gd`, `overlay.gd`, `fx.gd`, `fx_abilities.gd`, `fx_kit.gd`, `fx_spells.gd`, `fx_voice.gd`, `forms/form_geschoss.gd`, `world_view.gd`, `resume_tests.gd`, `testmode_tests.gd`, Doku.
-
-### 26.12.2026 · Claude · Elf Bossfilme abgenommen, fünf Bosse wieder so schwer
-Nutzer zu den Filmen: „Alle passen“, zur Schwierigkeit „Wieder so schwer“. Schaden von Grabastronom, Maskenprozession, Drache, Sumpfbehemoth und Glasheiliger angehoben, bis der Bot je Kampf wieder etwa so viele Leben verliert (92 bis 95 % des alten Werts, 36 Kämpfe zur Kontrolle, die nicht zum Einstellen dienten). Folge gemeldet: Einzelne Angriffe nehmen jetzt ein ganzes Leben ([[Bugs & Ideen]]).
-Tests: Godot-Logik mit den neuen Packs der Horde zusammengeführt, alle 53 Reihen einzeln, 2473 PASS, 0 FAIL; `run.py import` und `vault_check.py` PASS. Zwei Prüfungen (Pilz, Feuerring) geben der Heldin mehr Leben, weil der Treffer die ungerüstete sonst tötet; neue Prüfung für die Faktoren. Aufnahmen und Lasttest NOT RUN (nur Zahlen geändert).
-Dateien: `boss_def.gd` (`force`), `bosses.gd`, `boss_grave.gd`, `boss_masks.gd`, `boss_dragon.gd`, `boss_behemoth.gd`, `boss_glass.gd`, `boss_tests.gd`, `behemoth_tests.gd`, `dragon_tests.gd`, Doku.

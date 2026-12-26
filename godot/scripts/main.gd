@@ -57,6 +57,8 @@ extends Node3D
 ## share of its life, inter_row=star,beat,wheel the attacks of the place in this order, inter_wait=S seconds until the first,
 ## inter_fall=A,B: at these steps its life is gone, first it gets up again, then it goes: films;
 ## win_at=A: the level is won at that step, next_at=B: there she takes the way into the Zwischenlevel behind it).
+## rival_show=1 or cleave:left+kneel:down (films of the Erzrivale before he has a fight, RivalShow: his motions one after the
+## other, each looking there; with inter=1 on his place without the boss that stands in for him, else best with scene noenemies).
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
 ## account and the element account are kept in the save game in play (Saves, user://slot<N>/), but only in a real
@@ -323,6 +325,9 @@ func _ready() -> void:
 		if opt.has("boss_hp"):
 			var bi := sim.horde.index_of(sim.inter.boss["hid"])
 			sim.horde.hp[bi] = sim.horde.max_hp[bi] * clampf(float(opt["boss_hp"]), 0.01, 1.0)
+		if opt.has("rival_show"):           # his place, without the boss that stands in for him until his fight is there
+			sim.bosses.remove_all(sim)
+			sim.inter.boss = {}
 	add_child(world)
 	world.life = not opt.has("nolife")
 	world.setup(sim)
@@ -355,6 +360,10 @@ func _ready() -> void:
 			if i > 0:
 				add_child(p)
 				more_portals.append(p)
+	if opt.has("rival_show"):
+		var show := RivalShow.new()
+		show.setup(world, Vector2(sim.hero.x, sim.hero.y) + Vector2(float(opt.get("rival_dx", "0")), float(opt.get("rival_dy", "-150"))), String(opt["rival_show"]))
+		add_child(show)
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -670,7 +679,7 @@ func _physics_process(_dt: float) -> void:
 		steps += 1
 		_next_level()
 		return
-	if opt.has("inter_fall") and sim.inter != null and String(opt["inter_fall"]).split(",").has(str(steps)):
+	if opt.has("inter_fall") and sim.inter != null and not sim.inter.boss.is_empty() and String(opt["inter_fall"]).split(",").has(str(steps)):
 		var fi := sim.horde.index_of(sim.inter.boss["hid"])
 		if fi >= 0:
 			sim.horde.hp[fi] = 0.0
@@ -803,6 +812,8 @@ func _process(dt: float) -> void:
 	world.update(dt)
 	var hero := sim.hero
 	rig.pull_want = vista.step(sim, 0.0 if sim.paused() or screens.paused else dt)
+	if opt.has("rival_show"):
+		rig.pull_want = 1.0             # his raised sword stays in the picture
 	var look := sim.course.look()                 # the passages of the course: the gate that shuts, then her
 	if look == Vector2.INF:
 		rig.follow(vista.target(sim), dt)

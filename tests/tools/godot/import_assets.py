@@ -64,6 +64,8 @@ ACTORS = {
     # the dragon Aschenfluegel in the figure standard (user 23.12.2026, choice B): one picture per key pose and view with
     # named points, moved by godot/scripts/view/dragon_figure.gd; painted and packed by tests/tools/bildki/drache.py
     "dragon": {"morph": "DRAGON_PAINTED", "vram": True},
+    # the Erzrivale (user 26.12.2026, choice A): cut into pieces that godot/scripts/view/rival_figure.gd moves; packed by bildki/ritter.py
+    "rival": {"morph": "RIVAL_PAINTED", "vram": True},
     # the Sumpfbehemoth Mireheart (K81 package 3): a jointed model after the pixel sprites of the template at the
     # resolution of the screen (figures3d/behemoth.py, 23.12.2026), their actions and picture counts.
     "behemoth": {"model": "behemoth", "script": "behemoth.py", "cell": (800, 780), "origin": (400, 540), "vram": True,

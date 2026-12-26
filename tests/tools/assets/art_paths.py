@@ -29,6 +29,7 @@ UI_METAL = ART / 'ui' / 'rahmen_2026-12'   # the painted metal frame and ring of
 # enemies and bosses
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
 DRAGON_PAINTED = ART / 'bosses' / 'drache_2026-12'                # Aschenfluegel in the figure standard, look chosen by the user (23.12.2026); bildki/drache.py
+RIVAL_PAINTED = ART / 'bosses' / 'rivale_2026-12'                 # the Erzrivale, look chosen by the user (26.12.2026); bildki/ritter.py
 CHOR_PAINTED = ART / 'bosses' / 'chor_2026-12'                    # Der Chor in the figure standard, faces chosen by the user (24.12.2026); bildki/chor.py
 GODOT_FIGURES = ART / 'bosses' / 'figuren_godot_2026-12'   # finished poses of Seidenkoenigin, Glasheilige, Aschebraut and the golem of the minibosses; godot/import_assets.py
 BOSS_COURT = ART / 'bosses' / 'court_2026-12'
