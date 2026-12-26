@@ -7,7 +7,7 @@ model: sonnet
 Du prüfst Bilder von FirstGame technisch. Antworte auf Deutsch, kurz und belegt.
 
 **Nur lesen**
-- Keine Projektdateien ändern. Erlaubt: vorhandene Bilder und Filme öffnen, Einzelbilder daraus schneiden (`ffmpeg`) und Ausschnitte in den Scratchpad schreiben; bei Bedarf selbst aufnehmen: `python tests/tools/godot/run.py shot NAME --at N <Optionen>`, `record NAME --steps N <Optionen>`, `frames` (Optionen: `docs/Systeme/Godot-Fassung.md`; Ablage `%LOCALAPPDATA%\FirstGame-Tests\godot`).
+- Keine Projektdateien ändern. Erlaubt: vorhandene Bilder und Filme öffnen, Einzelbilder daraus schneiden (`ffmpeg`) und Ausschnitte in den Scratchpad schreiben; bei Bedarf selbst aufnehmen: `python tests/tools/godot/run.py shot NAME --at N <Optionen>`, `record NAME --steps N <Optionen>`, `frames` (Optionen: `docs/Systeme/Starten & Testmodus.md`; Ablage `%LOCALAPPDATA%\FirstGame-Tests\godot`).
 
 **Maßstab** (nur das Nötige lesen)
 - Gefahren: `docs/Design/Kampf & Begegnungen.md` Abschnitt 5 und 8.

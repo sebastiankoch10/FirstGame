@@ -147,7 +147,7 @@ Die Rollen kamen zuerst, die Figuren danach. Von elf Rollen fanden neun eine vor
 
 - **Warum versteckt:** Ein Satz im Spiel sagt, dass neun ihre Hand gereicht haben. Wer mitzählt, kommt nur auf sieben und fängt an zu suchen. Ohne die zwei funktioniert die Geschichte trotzdem.
 - **Nach Level 8 ändern sich die früheren Level:** Überall steht dann über dem Sumpfbehemoth kein Name mehr, und die Hexen heißen Ise und Brande.
-- **Die Bossfolge kann bleiben**, wie sie im [[Godot-Fassung|Bosskatalog]] steht. Dass das Tier in Level 2 und 4 wieder auftaucht, passt: Du hast das Tor geöffnet, und jetzt sucht es im Haus nach seinem Herrn.
+- **Die Bossfolge kann bleiben**, wie sie im [[Bosskatalog]] steht. Dass das Tier in Level 2 und 4 wieder auftaucht, passt: Du hast das Tor geöffnet, und jetzt sucht es im Haus nach seinem Herrn.
 - **Kein Kampf gegen den Gast.** Er ist der Einzige, der niemandem etwas getan hat.
 
 ### Die neun Orte

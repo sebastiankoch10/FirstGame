@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Audio
 
@@ -8,7 +8,7 @@ updated: 2026-12-25
 Musik (seit K74, 18.12.: Titel, ein Stück je Welt, zwei Bossthemen im Wechsel, ein Endbossthema) und Soundeffekte mit zentralem Mixer.
 
 ## Wichtige Dateien
-- `godot/scripts/view/music.gd` (`Music`): Musik mit Überblendung und Absenkung. `godot/assets/sfx/slots.json`: Varianten je Klang; welche Klänge zu einem Ereignis gehören, sagt `godot/scripts/fx/fx.gd` ([[Godot-Fassung]]).
+- `godot/scripts/view/music.gd` (`Music`): Musik mit Überblendung und Absenkung. `godot/assets/sfx/slots.json`: Varianten je Klang; welche Klänge zu einem Ereignis gehören, sagt `godot/scripts/fx/fx.gd` ([[Effekte]], Bosse: [[Bosse im Bild]]).
 - Dateien: `godot/assets/music/`, `godot/assets/sfx/` (erzeugt), `Audio/` (Quellen und Werkzeuge, Ablauf in `Audio/README.md`). Die Umgebungsklänge von Sumpf und Ruinen in `Audio/Ambience/` spielt nichts.
 
 - **Musik (seit K74, 18.12.2026, Nutzer 17.12.: „Musik, mach alles neu“, nur freie Lizenzen, von Menschen gemacht; seit 24.12.2026 auch eigene Stücke aus dem lokalen Musikmodell, nächster Punkt):** neun Stücke von Kevin MacLeod (incompetech.com), Lizenz Creative Commons BY 4.0. Die Namensnennung steht im Titelmenü unter „Musik und Lizenzen“ (`Music.CREDITS`).
@@ -35,9 +35,15 @@ Musik (seit K74, 18.12.: Titel, ein Stück je Welt, zwei Bossthemen im Wechsel, 
 - **Treffergefühl (K76):** `k_crit`, `k_kill`, `k_elite`, `roll_ready`, `heartbeat`; schnelles Aufsammeln steigt in der Tonhöhe.
 - **Bausteine (96, zusammen 195 Klänge, 1–3 Varianten):** Waffen `w_*`, Elemente `e_<steel|fire|ice|bolt|wind|earth|light|dark>_<cast|hit|big>`, Formen `f_*`, Tiere `b_*`, Lauf und Oberfläche, Drache, Hydra, Sumpf; seit 19.12.2026 (K76) `roll_ready` (Rolle wieder bereit), `k_crit`, `k_kill`, `k_elite` (Krit, Kill, Elite-Kill) und `heartbeat` (wenig Leben). Gebaut mit dem Python, in dem `soundfile` und `scipy` liegen (auf diesem Rechner `C:\Program Files\Python310\python.exe`).
 
+## Musik und Klänge in Godot (Paket 7 Teil 1, 22.12.2026)
+- **Paket 7 (Abschluss) begonnen 22.12.:** Teil 1, **Musik und Lizenzen** nach `fg_music_set`, `fg_audio_tick` und `title_credits_draw` der Vorlage (K74): die acht Stücke von Kevin MacLeod; der Titel spielt „Crusade“, jede Welt ihr Stück, Bosskämpfe abwechselnd zwei Themen (je Lauf gezählt), der Boss der Minute 30 das Endbossthema. Dasselbe Stück spielt über einen Wechsel hinweg weiter, ein neues blendet über (2,5 s im selben Zusammenhang, sonst 0,65 s), nach Tod oder Sieg wird es still. Hält ein Fenster oder die Pause den Lauf, spielt sie mit 45 %, während eine Bossgefahr warnt, weich mit 72 %; Lautstärke und Stille ohne Fokus aus den Einstellungen. Im Titel nach Einstellungen der Eintrag „Musik und Lizenzen“ („Musik, Schriften und ihre Lizenzen“): links die acht Stücke und die Namensnennung der Lizenz CC BY 4.0, rechts die drei Schriften unter der SIL Open Font License 1.1; Esc, Eingabe oder ZURUECK führen zurück.
+- `music.gd` (`Music`, Paket 7 Teil 1): **die Musik**, ein Knoten unter der Wurzel des Baums (`Music.at`), der Szenenwechsel überdauert; `want` (Zusammenhang und Stück, Überblendung über zwei Spieler), `step` (Überblendung, Absenkung bei Pause und Warnung), `track_for`, `run_context`, `run_track`, `warning`; `CREDITS` und `CREDIT_LINE` wie `music_credits` der Vorlage. Titel (`title.gd`) und Spiel (`main.gd` `_music`) sagen ihm jedes Bild, was spielt; `Bosses.fights` zählt die Kämpfe des Laufs.
+- `sfx.gd`: spielt die übernommenen Aufnahmen (K63), 70 ms Sperre je Klang; `calls` zählt jeden verlangten Klang, den es gibt (auch stumm).
+
 ## Abhängigkeiten
-[[Godot-Fassung]] (Musik, Klänge der Ereignisse, Lautstärken in den Einstellungen) · [[Bild-KI]] (Server des Musikmodells)
+[[Effekte]] (Klänge der Ereignisse) · [[Titel & Spielstände]] (Lautstärken in den Einstellungen) · [[Bild-KI]] (Server des Musikmodells)
 
 ## Bekannte Probleme
 - Die Klänge aus echten Aufnahmen hat der Agent nicht gehört; die Hörabnahme durch den Nutzer steht aus ([[Bugs & Ideen]]).
 - Godot: Wird das Programm beendet, während ein Stück spielt, meldet Godot in der Konsole „resources still in use at exit“ (die Wiedergabe des Stücks ist noch nicht abgebaut); ohne Folgen.
+- **Musik und Lizenzen (Paket 7 Teil 1, 22.12.):** technisch geprüft, nicht abgenommen und vom Agenten nicht gehört; im Titel „Musik und Lizenzen“, Bilder mit `-- title title_fill title_mode=credits`. `visual-qa` (Seite und Hauptliste): PASS. Läufe ohne `mute` (Titel, Wechsel in den Wald, Boss-Test) starten die Stücke; beim Beenden während eines Stücks meldet Godot „resources still in use at exit“ ([[Audio]]).

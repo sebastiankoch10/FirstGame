@@ -4,25 +4,27 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Tür 1 gemalt).
+**Zuletzt dran: Claude, 26.12.2026** (Systemnotizen aufgeteilt).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
 
 ## Stand je Chat
 - **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger. Ebenfalls fertig gemalt: Tür 1 (`door_first`), ihr Kampf ist im Spiel (`sentinel`), nur das Bild noch nicht. Als Nächstes Tür 2 und 3, dann der Scherenschmied, danach Irrlicht klein und groß, Elite-Wächter Tempel, neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
-- **Runen:** Das ganze Spiel läuft seit 26.12. mit Runen (Plan per Klick freigegeben): Jeder Hieb wirft den nächsten von bis zu vier Zaubern, vierzehn Runen, bis fünf je Zauber, dazu ein Schutzzauber mit Runen. Pakete, Ladungshieb, Elementkugeln und der Modus „Runen-Probe“ sind weg; ein vorher gespeicherter Lauf lässt sich nicht fortsetzen. Regeln: [[Progression & Builds]] „Runen in den Zaubern“, Zahlen und Messungen: [[Godot-Fassung]] „Runen“, Offenes: [[Bugs & Ideen]] „Runen, offen“. Film abgenommen (Klick, 26.12.). Die Arkanistin ist noch schwächer als vorher.
-- **Horde:** Blaue und gelbe Packs statt eigener Angriffe je Monster (26.12.), Film noch ohne Klick. Regeln: [[Kampf & Begegnungen]] 7, Umsetzung: [[Godot-Fassung]].
+- **Runen:** Das ganze Spiel läuft seit 26.12. mit Runen (Plan per Klick freigegeben): Jeder Hieb wirft den nächsten von bis zu vier Zaubern, vierzehn Runen, bis fünf je Zauber, dazu ein Schutzzauber mit Runen. Pakete, Ladungshieb, Elementkugeln und der Modus „Runen-Probe“ sind weg; ein vorher gespeicherter Lauf lässt sich nicht fortsetzen. Regeln: [[Progression & Builds]] „Runen in den Zaubern“, Zahlen und Messungen: [[Zauber & Runen]] „Runen“, Offenes: [[Bugs & Ideen]] „Runen, offen“. Film abgenommen (Klick, 26.12.). Die Arkanistin ist noch schwächer als vorher.
+- **Horde:** Blaue und gelbe Packs statt eigener Angriffe je Monster (26.12.), Film noch ohne Klick. Regeln: [[Kampf & Begegnungen]] 7, Umsetzung: [[Horde & Packs]].
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.
 - **Zauber:** alle nach dem Vorbild Path of Exile neu gebaut und abgenommen (26.12.). Regeln: [[Fähigkeiten, VFX & Audio]].
 - **Welten:** alle sechs Welten nach der Weltregel gebaut und abgenommen (25.12.). Offen ist nur der Lasttest. Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“.
+- **Doku:** Die eine große Systemnotiz ist seit 26.12. in 13 neue und drei ergänzte Notizen aufgeteilt (Zuschnitt per Klick freigegeben). Welche wofür da ist: [[Godot-Fassung]]; nur die passende lesen.
 
 ## Für alle Chats
+- **Merge-Konflikt in `Godot-Fassung.md`:** die kurze Übersicht behalten und die eigene Änderung in die neue Notiz des Systems einsetzen.
 - Nach dem Holen von `main` in einem Ordner einmal `python tests/tools/godot/run.py import`, sonst startet das Spiel dort nicht (neue Klassen).
 - Filme zum Vergleichen immer mit `seed=`: Jeder Lauf zieht sonst eigene Zauber.
 - `QA/.venv` bleibt stehen, der Figuren-Chat malt mit diesem Python (Nutzer, 25.12.).
 - GameMaker ist seit 25.12. entfernt; alte Regeln und Zahlen: `git show 281da458b:<pfad>`.
 
 ## Ausprobieren
-- `& "godot\Spiel starten.cmd"` im Projektordner; Optionen dahinter nach `--`, alle in [[Godot-Fassung]] „Starten“.
+- `& "godot\Spiel starten.cmd"` im Projektordner; Optionen dahinter nach `--`, alle in [[Starten & Testmodus]] „Starten“.
 - Welten: `world=glaswueste`, `world=goldstadt`. Bosse: `boss=dragon stage=3`, `boss=hydra stage=3`. Packs: `campaign=6 pack_show=1 nodeath noweapon`.
 - Figuren: Schakalwache `world=goldstadt seed=3 time=150 level=14 nodeath`, Laubpavian `campaign=2 seed=3 time=240 level=12 nodeath`, Schlange `campaign=5 seed=3 time=330 level=30 nodeath`.
 - Ende der Geschichte: `campaign=9 seed=3 time=1500 level=60 nodeath protect story_end=60`.

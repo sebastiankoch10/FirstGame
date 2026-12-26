@@ -4,7 +4,7 @@ updated: 2026-12-26
 ---
 # FirstGame – Startseite
 
-Action-RPG im Run-Format in Godot 4.8: 30-Minuten-Runs, Klassen, Level, Talente, Ausrüstung, Bosse. Was es im Spiel gibt und wie es gebaut ist, steht in [[Godot-Fassung]]. Die Fassung in GameMaker ist seit 25.12.2026 entfernt.
+Action-RPG im Run-Format in Godot 4.8: 30-Minuten-Runs, Klassen, Level, Talente, Ausrüstung, Bosse. Was es im Spiel gibt und wie es gebaut ist, steht je System in einer eigenen Notiz (unten „Spielsysteme“; Übersicht: [[Godot-Fassung]]). Die Fassung in GameMaker ist seit 25.12.2026 entfernt.
 Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außerhalb dieses Vaults. Dort steht auch, wie der Vault gepflegt wird (Abschnitte „Schreiben“ und „Grundsätze der Doku“).
 
 ## Design-Kanon (verbindlich, Soll)
@@ -38,13 +38,27 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - `ai-activity.log` wird automatisch vom Stop-Hook geschrieben (Textdatei, keine Notiz).
 
 ## Spielsysteme (Ist-Zustand, beschreibend)
-- [[Godot-Fassung]]: **alle Systeme des Spiels** (Spiellogik, Klassen, Fähigkeiten, Bosse, Level, Bild, Effekte, Oberfläche, Spielstände, Bedienung, Stand)
-- [[Karten & Etagen]]: erzeugte Karten je Lauf, Arenen, Wellenkreise, Weg zur nächsten Etage
+Nur die eine passende Notiz lesen.
+- [[Godot-Fassung]]: Übersicht, welche Notiz wofür da ist, Herkunft und Kern (`Sim.step`)
+- [[Starten & Testmodus]]: Spiel starten, alle Optionen hinter `--`, Aufnahmen, Testmodus, Testraum
+- [[Heldin & Klassen]]: Samurai, Arkanistin mit Fuchs, Hiebe, Element der Waffe, die Heldin im Bild
+- [[Zauber & Runen]]: Zauber, Runen, Schutzzauber, Reaktionen, Balancing der Zauber
+- [[Fortschritt & Ausrüstung]]: Erfahrung, Kontostufe, Talente, Elementarkonto, Ausrüstung
+- [[Horde & Packs]]: normale Gegner, Trupps, Eliten, blaue und gelbe Packs
+- [[Bosse]]: gemeinsamer Ablauf, Gefahrenflächen, Geschosse, Boss-Testmodus
+- [[Bosskatalog]]: jeder Boss für sich
+- [[Bosse im Bild]]: Figuren, Angriffe und Klang der Bosse
+- [[Welten]]: Kampagne, sechs Welten, Licht, Wetter, Höhe und Tiefe, Wandel
+- [[Karten & Etagen]]: erzeugte Karten je Lauf, Arenen, Wellenkreise, Weg zur nächsten Etage, Fundorte, Laufziele, Weltverlauf ab Minute 25
+- [[Oberfläche]]: HUD, Fenster, Pause, Schadensmesser, Buffs, Karte und Minikarte, Gamepad
+- [[Titel & Spielstände]]: Titelmenü, Spielstände, Lauf fortsetzen, Einstellungen
+- [[Effekte]]: Licht, Feuer, Leuchtspuren, Zauber im Bild, Kamera
 - [[Geschichte im Spiel]]: seltene Sätze, Chronik, Bossnamen, zwei Enden
 - [[Audio]]: Musik, Klänge, Quellen und Lizenzen
 - [[Welt 3D]]: Quellen und Werkzeuge der 3D-Welten (Grundriss, Blender, Bausatz)
 - [[Bild-KI]]: Figuren malen, lokal
-- [[Tests & QA]]: Tests, Prüfungen, Prüfer
+- [[Werkzeuge]]: Grafik übernehmen, Symbole und Zahlen der Fähigkeiten erzeugen
+- [[Tests & QA]]: Testreihen, Prüfungen, Lasttest, Messungen, Prüfer
 
 ## Archiv und Export im Vault (nicht verbindlich)
 - **Alte Berichte aus der Codex-Zeit** (bis 30.11. im Projektordner und in `QA/`, seitdem in `_archive/berichte/`; Werte und Regeln können überholt sein, es gelten `docs/Design/` und der Code):

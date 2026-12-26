@@ -52,7 +52,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 klein (Kernblitz, Funkenkranz) · 6 groß, dazu Krater, Brockenwurf, Druckwelle · 9 dazu Haki-Kranz.
 - **Bausteine:** Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Druckwelle, Rauch, Nachglühen.
 - **Heute:** Feuerball seit 04.12. mit dem Einschlag von Codex (Stufe nach Rang 1/6/9, nie vergrößert: eine größere Trefferfläche bekommt mehrere Stücke in Originalgröße, eigene seit 04.12., feindliche seit 06.12.; beginnt im Bild des Schadens), **brauchbar**: kompakt und bewegt, Rang 9 aber kaum von Rang 6 zu unterscheiden (Haki-Kranz als eigener Baustein noch nicht eingebaut). Meteor und Magmaeruption des Drachen tragen denselben Einschlag feindlich. Bodeneinschlag des Drachen seit 06.12. als Gruppe von vier Stücken in Originalgröße statt doppelt vergrößert: feinere Pixel, aber kleiner und halb hinter dem Drachen; der Staubkranz liegt als ein Stück am Ursprung, während die Welle schon weiter ist, und die Stücke zeigen dasselbe Bild: **überarbeiten** ([[Bugs & Ideen]]). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]). Seit 04.12. (K46 Rest): Bodeneinschlag und Bebenschritt (seit 13.12. gelöscht) mit dem Staubkranz von Codex, Rang 9 mit Haki-Kranz; jeder kurze Kreisschlag aller Bosse zeigt den Einschlag in seinem Element (Hauptbosse Stufe 6, Minibosse und Eliten Stufe 1, höchstens sechs je Angriffsbild): Wurzeln und Stampfer des Behemoth (Erde), Pilzexplosion (Gift), Meteor- und Eisregen der Zwillinge (mit Fall), Dornen des Dornenhüters (Erde), Blitz des Runenwächters **brauchbar**. Seit 06.12. zeigen eigene Explosionen der höchsten Stufe statt des gemalten Burst-Sprites den Einschlag Stufe 1 als ein Stück (etwa 110 × 75 statt 155 × 175 Pixel): Pixelgröße einheitlich, Deckung der Trefferfläche nicht bewertet.
-- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Godot-Fassung|Licht, Wetter & Effekte]]); keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Effekte]]); keine persönliche Freigabe.
 
 !Codex-Referenz einschlag, Stufen 1/6/9|720
 
@@ -81,7 +81,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 ein Körper, kleiner Einschlag · 6 Lichtsäule als Vorlauf, großer Einschlag mit Krater · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Schweif, Krater, Staubkranz, Brockenwurf. **Spiel:** Höhenschatten (wächst beim Fallen).
 - **Heute:** Sternenfall seit 04.12. mit dem Fall von Codex, der 0,15 s vor jedem Treffer beginnt, **brauchbar** (sichtbar, aber klein im Bild). Meteoritenregen des Drachen **brauchbar**: Einschlag von Codex im Moment des Schadens; der fallende Körper fehlt noch (nur Vorzeichen am Boden).
-- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Godot-Fassung|Licht, Wetter & Effekte]]); keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Effekte]]); keine persönliche Freigabe.
 
 !Codex-Referenz fall, Stufen 1/6/9|720
 
@@ -129,7 +129,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 kleiner Wirbel · 6 hoch, mit Teilchen, die hineingezogen oder herausgeschleudert werden · 9 dazu Haki-Kranz.
 - **Bausteine:** Spiralstrang, Staubkranz, Glutwind, Rauch.
 - **Heute:** Feuerwirbel des Drachen seit 04.12. **brauchbar**: der Wirbel von Codex (Ferne hinter, Kern und Nähe vor dem Drachen) statt der Drahtfeder; Gravitationsbrunnen (Sog) **gut** (Nutzer 04.12.).
-- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Godot-Fassung|Licht, Wetter & Effekte]]); keine persönliche Freigabe.
+- **Referenz von Codex (04.12.):** Bögen, Zeilen und Ansatz; seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Effekte]]); keine persönliche Freigabe.
 
 !Codex-Referenz wirbel, Stufen 1/6/9|720
 
@@ -241,7 +241,7 @@ Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichne
 **Vorschlag (nicht entschieden):** Baustein **Nachbild** (Abbild der Figur, das zurückbleibt und verblasst) für Geisterschritt, Blitzschritt und den Phasenstoß der Samurai. Er fehlt in der Liste des Auftrags; ob er hinzukommt, entscheidet der Nutzer.
 
 ## 4. Farben
-Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Godot-Fassung|Licht, Wetter & Effekte]]); kein Effekt setzt eigene Werte (8.2). Jede Farbe ist eine **Rampe aus vier Tönen: Kern · Licht · Körper · Schatten**. Codex zeichnet in Graustufen, die Helligkeit wählt den Ton der Rampe (Grenzen bei etwa 35 % und 70 %).
+Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Effekte]]); kein Effekt setzt eigene Werte (8.2). Jede Farbe ist eine **Rampe aus vier Tönen: Kern · Licht · Körper · Schatten**. Codex zeichnet in Graustufen, die Helligkeit wählt den Ton der Rampe (Grenzen bei etwa 35 % und 70 %).
 
 - **Eigen gegen feindlich:** Die Elementfarbe ist auf beiden Seiten gleich. Eigene Effekte ziehen den Lichtton zum eigenen Akzent (30 %), feindliche den Schatten zum feindlichen Akzent (55 %).
 - **Fassung B „Sternlicht“** (Nutzer 04.12.2026); A und C sind entfallen (8.2).
@@ -270,7 +270,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Godot-Fassung|Li
 - **Seltenheit** nur für Ausrüstung (`equipment_rarity_color`): Weiß `#E8ECF0` (gewöhnlich), Blau `#68A2FF` (magisch), Gelb `#F6D054` (selten), Orange `#FF8C2E` (legendär).
 
 ## 5. Attacke → Techniken
-**Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 zeigt seit 05.12. die Stufe 6 (Haki ist entfernt). **Maßstab (seit 05./06.12.):** Jeder Bogen wird 1 : 1 gezeichnet, größere Flächen bekommen mehrere Stücke, alles steht im Raum ([[Visuelles Leitbild & Animation]] 8.3, 8.4); was heute noch per Code gezeichnet ist, nennt [[Godot-Fassung|Effekt-Bestand]].
+**Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 zeigt seit 05.12. die Stufe 6 (Haki ist entfernt). **Maßstab (seit 05./06.12.):** Jeder Bogen wird 1 : 1 gezeichnet, größere Flächen bekommen mehrere Stücke, alles steht im Raum ([[Visuelles Leitbild & Animation]] 8.3, 8.4); was heute noch per Code gezeichnet ist, nennt [[Effekte]].
 
 **Zweite Lieferung (04.12.):** im Spiel, außer Klingenwirbel und der Front für den Flügelsturm (Widerspruch zur Trefferform, Entscheidung beim Nutzer). Der vorgeschlagene Klon/Nachbild ist nicht geliefert (die Glutspur gibt es seit 12.12. nicht mehr).
 

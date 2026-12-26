@@ -5,7 +5,7 @@ status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
 
-Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Godot-Fassung|Klassen & Startwaffen]], [[Godot-Fassung|Charaktergrafik]].
+Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Heldin & Klassen]].
 
 ## 1. Warum die Anforderungen bisher getrennt waren
 
@@ -80,14 +80,14 @@ Abnahme nach [[Qualitätsstandard]]:
 | Samurai | Morgenrot | Rabenbanner | Eisenregen |
 
 - **Konzeptauswahl des Nutzers (10.12.2026):** Held **C – Aschenpilger**, Arkanistin mit Fuchs **A – Sternengärtnerin**, Waldläufer **C – Grenzgänger**, Samurai **C – Eisenregen**. Die Arkanistin einschließlich Fuchs bleibt in moderner Pixel-Art (ersetzt am 19.12.2026, K77: im Spiel fein aus ihren Quellbildern, [[Visuelles Leitbild & Animation]] 2a); die drei anderen zusätzlichen Optiken werden malerisch-körperhaft ohne erzwungenes Pixelraster ausgearbeitet. Die Wahl gilt je Zusatzoptik, nicht als globale Umstellung sämtlicher Grafik.
-- **Produktion beauftragt und Plan bestätigt (Nutzer 13.12.2026):** Alle notwendigen gerichteten Körperanimationen einschließlich Fuchs und separater Morgensternteile als Lieferung für Claude Code; keine Änderung von Klassenlogik, Trefferformen oder Balancing. Umfang und Übergabe: [[Godot-Fassung|Charaktergrafik]].
+- **Produktion beauftragt und Plan bestätigt (Nutzer 13.12.2026):** Alle notwendigen gerichteten Körperanimationen einschließlich Fuchs und separater Morgensternteile als Lieferung für Claude Code; keine Änderung von Klassenlogik, Trefferformen oder Balancing. Umfang und Übergabe: [[Heldin & Klassen]].
 - **Status:** Quellen und technische Einzelbildexporte in `characters/alternativen_animation_2026-12-13`; Einzelbefunde und Kalibrierungssperren im dortigen Liefermanifest. Einbau, kosmetische Auswahl vor dem Run, Laufzeitprüfung und persönliche Abnahme stehen aus.
 
 ## 3. Klassenprofile (nur Besonderheiten)
 
 ### Held (`Sword`, Figur `hero`; bis 03.12. Schwertmeister mit Figur `swordsman`, davor „Schwertkämpfer“)
 - **Name seit 03.12.2026 (Nutzer):** „Den Schwertmeister gibt es nicht mehr, das ist jetzt der Held.“ Im Spiel heißt die Klasse „Held“; der Klassenschlüssel `Sword` bleibt. Was unten noch vom Schwertmeister spricht (Startwaffe, Aussehen, Soll vom 25.11.), ist Geschichte; es gelten der Held mit Morgenstern und seine Hits weiter unten.
-- **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Am 03.12. wählte der Nutzer Entwurf 1; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** (Bewegung und Hits 1–9 aus den Bögen von Codex, [[Godot-Fassung|Charaktergrafik]]); künstlerisch nicht abgenommen. Die alte Figur ist nicht mehr im Spiel.
+- **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Am 03.12. wählte der Nutzer Entwurf 1; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** (Bewegung und Hits 1–9 aus den Bögen von Codex, [[Heldin & Klassen]]); künstlerisch nicht abgenommen. Die alte Figur ist nicht mehr im Spiel.
 - **Held mit Morgenstern, neu (Nutzer 08.12.2026, Spieltest 34; Entwurf des Agenten, der Nutzer will ihn nicht durchsprechen):** Soll; gebaut wird nach der Lieferung von Codex (`FirstGame_ArtPack/characters/AUFTRAG_CODEX_MORGENSTERN_KETTE_2026-12.md`). Bis dahin gilt im Spiel der Stand vom 03.12.
   - **Idee:** langsam und sehr mächtig, mit Flächenschaden. Die Kugel ist ein eigenes Ding in der Welt, an einer Kette mit Gewicht und Schwung. Der Held hält nur den Griff. Vorbild nur für Bewegung und Technik: Richter in Castlevania: Symphony of the Night.
   - **Die Kugel liegt:** Nach einem Hieb bleibt sie, wo sie einschlug. Läuft er weiter, strafft sich die Kette, und er schleift sie hinter sich her: Sie rollt, holpert und zieht eine Spur. Steht er, liegt sie still.
@@ -113,7 +113,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - Erste Klasse des Vertical Slice.
 
 ### Arkanistin (`Mage`, Figur `mage`; früher „Zaubermeisterin“)
-- **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden. Am 03.12. wählte der Nutzer Entwurf 3; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** mit dem Fuchs als Begleiter (nur Darstellung, spielt in jedem Hit mit, [[Godot-Fassung|Charaktergrafik]]); künstlerisch nicht abgenommen.
+- **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden. Am 03.12. wählte der Nutzer Entwurf 3; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** mit dem Fuchs als Begleiter (nur Darstellung, spielt in jedem Hit mit, [[Heldin & Klassen]]); künstlerisch nicht abgenommen.
 - **Rolle:** langsame, wuchtige Kombos. Zerbrechlich (Ist: 85 HP seit 03.12., vorher 70; Tempo 2,8, Power 4).
 - **Startwaffe:** Vierer-Kombo, danach wieder von vorn:
   1. Kristallprojektil
@@ -175,7 +175,7 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 - **Element:** Hat der große Knoten des Hits ein Element (Feuer, Eis, Blitz), trägt der Effekt dessen Farbe und dessen Zusatz (Glut, Frost, Funkenbögen), die Form bleibt.
 - **Seit 09.12.2026 (Nutzer):** Die Auto-Hits aller Klassen werden so schlicht wie die schweren Hiebe der Samurai und ohne Element farblos ([[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“). Die Tabellen unten bleiben als Beschreibung, was jeder Hit tut; ihre Spalte „Aussehen“ gilt nur noch als Richtung für die Form, nicht für Fülle und Farbe.
 
-**Stand des Einbaus (03.12.2026):** Die Bögen von Codex sind im Spiel: Posen der Hits 1–9 für Held und Arkanistin, 7–9 für Waldläufer und Samurai ([[Godot-Fassung|Charaktergrafik]]); Effekte aller Hits, der Entladungen und der Makellos-Formen als Bögen mit Element-Zeilen, die das Spiel in jede Angriffsrichtung dreht ([[Godot-Fassung|Klassen & Startwaffen]]). Nicht eingebaut, weil der Bogen keinen transparenten Hintergrund hat oder andere Figuren zeigt: Effekte Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos; Posen Arkanistin Hit 5 und 9 (Entwurf 2), die Übersichten „Entladung/Makellos“ und die Sammelübersichten Hits 1–6 von Waldläufer und Samurai. Der Fuchs hat keine eigenen Posen je Hit (Sprung und Schweifgeste vertreten sie). Die Effekte sind gemalt (keine Pixelkunst) und stehen als Kunstpixel von 2 × 2 Weltpixeln im Bild ([[Visuelles Leitbild & Animation]] 7.3).
+**Stand des Einbaus (03.12.2026):** Die Bögen von Codex sind im Spiel: Posen der Hits 1–9 für Held und Arkanistin, 7–9 für Waldläufer und Samurai ([[Heldin & Klassen]]); Effekte aller Hits, der Entladungen und der Makellos-Formen als Bögen mit Element-Zeilen, die das Spiel in jede Angriffsrichtung dreht ([[Heldin & Klassen]]). Nicht eingebaut, weil der Bogen keinen transparenten Hintergrund hat oder andere Figuren zeigt: Effekte Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos; Posen Arkanistin Hit 5 und 9 (Entwurf 2), die Übersichten „Entladung/Makellos“ und die Sammelübersichten Hits 1–6 von Waldläufer und Samurai. Der Fuchs hat keine eigenen Posen je Hit (Sprung und Schweifgeste vertreten sie). Die Effekte sind gemalt (keine Pixelkunst) und stehen als Kunstpixel von 2 × 2 Weltpixeln im Bild ([[Visuelles Leitbild & Animation]] 7.3).
 
 **Held mit Morgenstern (`Sword`, ersetzt den Schwertmeister)** – schwer, Reichweite über die Kette, Einschläge im Boden. *Ersetzt am 08.12.2026 durch „Held mit Morgenstern, neu“ (Abschnitt 3, Held); Tabelle, Entladung und Makellos unten gelten im Spiel nur noch bis zu dessen Bau.*
 
@@ -247,7 +247,7 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 
 ### Neue Charaktermodelle (Nutzeraufträge 28. und 29.11.)
 - **Urteil des Nutzers (28.11.):** Die alten Figuren sahen schlecht aus und lagen unter dem Niveau der Gegner; sie werden komplett neu gestaltet.
-- **Stand 29.11. (Nutzerauftrag):** Die Lieferung von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`, alle Zustände in acht Richtungen) ist eingebaut, die alten Figuren und die Standbild-Vorschau vom 28.11. sind entfernt ([[Godot-Fassung|Charaktergrafik]]).
+- **Stand 29.11. (Nutzerauftrag):** Die Lieferung von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`, alle Zustände in acht Richtungen) ist eingebaut, die alten Figuren und die Standbild-Vorschau vom 28.11. sind entfernt ([[Heldin & Klassen]]).
   - **Acht Richtungen**, davon fünf gezeichnet (unten, unten links, links, oben links, oben), die rechten gespiegelt. Damit ist die Frage „vier oder acht“ entschieden.
   - **Die Figur der Bewegungsbögen** (größerer Kopf, Chibi-Proportion) ist die Spielfigur; der schlankere Drehbogen vom 28.11. ist nicht mehr im Spiel, weil es zu ihm keine Animationen gibt.
   - **Standhöhe 80 px**, ein Maßstab für alle Bilder einer Klasse; der Import gleicht den von Bild zu Bild wechselnden Maßstab der Lieferung aus.

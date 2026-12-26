@@ -56,7 +56,7 @@ Dieses Dokument ist in Schichten gewachsen. Gültig sind:
   - Kleine Sprites werden **nicht** einfach hochskaliert (Auftrag 22.11.).
 - ~~**Bestehendes bewahren:** Das Drachenmodell und die ArtPack-Originale werden nicht verändert. Erweitert wird nur.~~ Ersetzt am 03.12.2026 (Nutzer, K46, [[Leitbild]] G14): Drache und Originale sind nicht mehr geschützt; was nicht mehr gebraucht wird, darf weg.
 - **Oberfläche neu (Nutzer 18.12.2026, K75, [[Roadmap & Vertical Slice]]):** Die ganze Oberfläche wird neu gestaltet, Maßstab ein gutes modernes Spiel wie Path of Exile 2 (Qualität, Lesbarkeit, Aufbau; kein Aussehen kopieren). Sie darf ohne Pixelraster sein; Claude gestaltet sie (Ausnahme von der Arbeitsteilung, AGENTS.md). Zuerst drei Versionen zur Wahl: A dunkles Pixel-Metall, B Dark Fantasy fein gezeichnet, C modern und schlicht.
-  - **Wahl des Nutzers (18.12.2026):** Das **HUD des Laufs folgt B** (dunkler Stein, Bronze und Gold: Lebenskugel links, rechts der Schutzzauber im gleichen Rahmen (seit 26.12.2026, vorher die sieben Behälter als Rosette), dazwischen die Steinplatte mit den angreifenden Zaubern und ihren Runen ([[Godot-Fassung]] „Runen“), verzierte Bossleiste unter der Zeit, Karte im Steinrahmen). **Hauptmenü, Stufenaufstieg und alle übrigen Menüs folgen C** (flach und modern: dunkle, leicht durchscheinende Flächen mit Radius 12 und feiner heller Kante, Bernstein `#f2b84b` als einzige Akzentfarbe, Text `#f1f3f6`, Nebentext `#9aa4b4`). Vorlagen: `tests/tools/ui/k75_concepts/b.html` und `c.html`, Bilder in `FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/`.
+  - **Wahl des Nutzers (18.12.2026):** Das **HUD des Laufs folgt B** (dunkler Stein, Bronze und Gold: Lebenskugel links, rechts der Schutzzauber im gleichen Rahmen (seit 26.12.2026, vorher die sieben Behälter als Rosette), dazwischen die Steinplatte mit den angreifenden Zaubern und ihren Runen ([[Zauber & Runen]] „Runen“), verzierte Bossleiste unter der Zeit, Karte im Steinrahmen). **Hauptmenü, Stufenaufstieg und alle übrigen Menüs folgen C** (flach und modern: dunkle, leicht durchscheinende Flächen mit Radius 12 und feiner heller Kante, Bernstein `#f2b84b` als einzige Akzentfarbe, Text `#f1f3f6`, Nebentext `#9aa4b4`). Vorlagen: `tests/tools/ui/k75_concepts/b.html` und `c.html`, Bilder in `FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/`.
   - **Zeichenfläche:** Die Oberfläche wird in Bildpunkten einer Fläche von 1920×1080 gestaltet, die auf das Spielbild gelegt wird (bei 1080p ein Punkt = ein Bildpunkt). Formen und Schrift bleiben bei jeder Fenstergröße scharf (Formen aus Abstandsfeldern, Schrift als SDF); gezeichnete Teile liegen in doppelter Größe vor. Kein Pixelraster in der Oberfläche; Schadenszahlen in der Welt sind nicht Teil von K75.
 - ~~**Menüs (seit 29.11., Stil von Codex)**~~ ersetzt durch K75 (Wahl 18.12.2026, Umbau in Paketen; bis ein Menü umgebaut ist, zeigt es noch den alten Stil): helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten (`FirstGame_ArtPack/ui/menu_style_tests_2026-11/`, `scripts/menu_v3`).
 - **Symbole der Fähigkeiten: „Leuchtlinien“ (Nutzer 22.12.2026, gewählt aus drei Stilproben A Leuchtlinien, B Gemalt, C Gegenlicht):** leuchtende Linien mit hellem Kern und weichem Schein in der Farbe des Elements auf fast schwarzem Grund. Gilt für alle aktiven und passiven Fähigkeiten der Godot-Fassung.
@@ -82,7 +82,7 @@ Dieses Dokument ist in Schichten gewachsen. Gültig sind:
 ## 2a. Moderne Grafikreferenzen und Stilversuche (Nutzer 10.12.2026)
 - **Referenzgrundsatz:** Neue grafische Ausarbeitung orientiert sich ausschließlich an modernen Spielen, auch bei Details, Materialflächen, Silhouetten und Schattierung. Alte Konsolenästhetik und das bisherige Masterbild sind keine verbindlichen Gestaltungsvorlagen mehr. Die historischen Analysen weiter unten dokumentieren technische Beobachtungen, keine aktuelle Grafikrichtung.
 - **Bestätigter Versuch für vier Spielfiguren:** Je drei alternative Erscheinungen: A moderne Pixel-Art, B grafisch gezeichnet, C malerisch und körperhaft. B und C sind für diese Konzepte ausdrücklich ohne Pixelraster erlaubt. **Auswahl 10.12.2026:** Die zusätzlichen Optiken von Held, Waldläufer und Samurai werden nach C malerisch-körperhaft ohne erzwungenes Pixelraster ausgearbeitet; Arkanistin mit Fuchs nach A in moderner Pixel-Art. **Seit 19.12.2026 (Nutzer: im Spiel zu verpixelt, K77):** Arkanistin A und Fuchs werden aus ihren gezeichneten Quellbildern in voller Auflösung gewonnen und wie die Optiken C mit 2 Bildpixeln je Spieleinheit gefiltert gezeichnet; dieselben Posen und Farben der Entwürfe, im Spiel kein Pixelraster mehr. Diese Ausnahme gilt auch für die späteren gerichteten Animationsbögen dieser Zusatzoptiken; keine globale Umstellung der übrigen Produktionsgrafik. Klassenumfang und konkrete Entwürfe: [[Klassen]] 2 „Zweites wählbares Aussehen“.
-- **3D-Studie (Nutzer 19.12.2026).** Für die Sternengärtnerin mit Fuchs aus K65, Optik A, eine eigenständige 3D-Fassung erproben. Beim Gehen und Laufen soll der belastete Fuß am Aufsetzpunkt bleiben. Diese Studie hat kein Pixelraster. Die Vorgaben für die Spielfiguren im Spiel bleiben bestehen. → [[Godot-Fassung|Charaktergrafik]]
+- **3D-Studie (Nutzer 19.12.2026).** Für die Sternengärtnerin mit Fuchs aus K65, Optik A, eine eigenständige 3D-Fassung erproben. Beim Gehen und Laufen soll der belastete Fuß am Aufsetzpunkt bleiben. Diese Studie hat kein Pixelraster. Die Vorgaben für die Spielfiguren im Spiel bleiben bestehen. → [[Heldin & Klassen]]
 - **Zeitgenössische technische Qualitätsreferenzen:** [Sea of Stars](https://sabotagestudio.com/presskits/sea-of-stars/) (2023: Pixelcluster und dynamisches Licht), [Hades II](https://www.supergiantgames.com/games/hades-ii/) (grafische Silhouetten und Schattenmassen), [No Rest for the Wicked](https://norestforthewicked.com/news/introducing-no-rest-for-the-wicked) (malerische Materialien und Volumen). Keine fremden Figuren oder Assets übernehmen; die FirstGame-Entwürfe sind eigenständig.
 - **Vergleichbarkeit:** Jede Tafel zeigt dieselbe alternative Figur im Stand und Angriff, vergrößert und in einer schematischen Größenstudie. Kleidung, Proportionen und Waffe müssen innerhalb einer Fassung zusammenpassen. Erst nach Nutzerwahl folgen produktionsfähige gerichtete Animationen, Import und Prüfung im Spiel.
 
@@ -259,7 +259,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 **Eigene Einfälle (Nutzer 24.12.2026, angeklickt):** Bei Welt- und Bossaufträgen baut Claude zwei bis drei eigene Ideen mit ein, zeigt sie im Film und nennt sie im Bericht; was nicht gefällt, fliegt per Klick wieder raus. Ausnahme von [[Leitbild]] Säule 8.
 
-**Stoff und Luft (Nutzer 25.12.2026: „dass alles benutzt wird und alles verbessert wird“; Einzelheiten Claude; Film der sechs Welten per Klick abgenommen, Nutzer 25.12.2026):** Jedes Material einer Welt hat Relief und eigenen Glanz; ein neues Material ist ohne sein Relief nicht fertig. Über dem Boden zieht dünner Nebel, in dem Licht zu sehen ist; er bleibt unter Kniehöhe und so dünn, dass jede Warnung hindurch lesbar ist. Glas und Wasser spiegeln, was fest auf ihnen steht; Stein, schwebende Zauber und dünne Klingen spiegeln sich nicht (sah wie ein Fehler aus). Gold, Bronze und Eisen behalten ihre gemalte Farbe und glänzen nur leicht. Die Figuren bleiben davon unberührt. Technik: [[Godot-Fassung]] „Effekte“, [[Welt 3D]].
+**Stoff und Luft (Nutzer 25.12.2026: „dass alles benutzt wird und alles verbessert wird“; Einzelheiten Claude; Film der sechs Welten per Klick abgenommen, Nutzer 25.12.2026):** Jedes Material einer Welt hat Relief und eigenen Glanz; ein neues Material ist ohne sein Relief nicht fertig. Über dem Boden zieht dünner Nebel, in dem Licht zu sehen ist; er bleibt unter Kniehöhe und so dünn, dass jede Warnung hindurch lesbar ist. Glas und Wasser spiegeln, was fest auf ihnen steht; Stein, schwebende Zauber und dünne Klingen spiegeln sich nicht (sah wie ein Fehler aus). Gold, Bronze und Eisen behalten ihre gemalte Farbe und glänzen nur leicht. Die Figuren bleiben davon unberührt. Technik: [[Effekte]] „Effekte“, [[Welt 3D]].
 
 **Techniken (Vorschlag von Claude, noch ungenutzt):** Wolkenschatten, die über den Boden ziehen; bewegte Schatten von Feuer und Laternen; Hitzeflimmern; ferne Kulissen, die sich beim Laufen gegeneinander verschieben; Übergänge zwischen Leveln als spielbare Szene (der Sturz in den Versunkenen Tempel).
 
@@ -276,7 +276,7 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 - Der Morgenstern des Helden C ist nur Aussehen: Kette und Kugel werden im Spiel simuliert, Treffer, Reichweite und Takt bleiben die bisherigen.
 - **Kein Pixelraster.** Figuren, Gegner, Bosse, Effekte und Kleinteile sind gemalt, malerisch-körperhaft wie die Zusatzoptiken C vom 13.12. RGBA mit weichen Kanten, keine Palettenreduktion, keine harte Transparenz.
 - **Ein Maßstab für alles: 2 Bildpixel je Spieleinheit** (`native_to_world` 0,5). Auf Full HD erscheint jedes Bild 1:1. Auf 1440p und 4K wird es weich hochgerechnet (1,33- bzw. 2-fach). Die Figuren vom 13.12. liegen mit 2,09 bis 2,19 Bildpixeln je Einheit nah daran und werden beim Einbau leicht verkleinert.
-- **Darstellung:** Eine eigene Zeichenebene in Bildschirmauflösung mit weicher Filterung und Mipmaps ersetzt im Probelevel die 960×540-Fläche. Für die Spielfiguren gibt es sie seit dem 14.12. schon in jedem Level ([[Godot-Fassung|Rendering & Pixelraster]]). Die 3D-Welt bleibt unverändert. Billboards behalten den Abstandsausgleich (4.3), jetzt in Bildpixeln statt Artpixeln.
+- **Darstellung:** Eine eigene Zeichenebene in Bildschirmauflösung mit weicher Filterung und Mipmaps ersetzt im Probelevel die 960×540-Fläche. Für die Spielfiguren gibt es sie seit dem 14.12. schon in jedem Level ([[Heldin & Klassen]]). Die 3D-Welt bleibt unverändert. Billboards behalten den Abstandsausgleich (4.3), jetzt in Bildpixeln statt Artpixeln.
 - **Keine Mischung:** Im Probelevel erscheint keine Pixel-Art. Was dort nicht im neuen Standard vorliegt, ist dort nicht erhältlich.
 - **Inhalt der Probe:**
   - Welt: der Tempel (Level 2).
@@ -304,7 +304,7 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
   - ~~**Pixel-Sprites bleiben knackig:** ungefiltert, in ganzzahliger Vergrößerung, die Pixel sind sichtbar.~~ Für Figuren ersetzt am 21.12.2026 (4.6): keine grobe Pixelgrafik mehr. Gemalte Bilder (Optiken C, Inhalte der Probe) werden weich gefiltert.
   - **Zauberpartikel bleiben im Regelfall Pixelquadrate** in Weltgröße. Für die Spielerfähigkeiten sind ab K68 auch dreidimensionale Partikel erlaubt, wenn sie die Hauptform unterstützen (Abschnitt 8).
   - Schadenszahlen nutzen die glatte Schrift der Probe (bisher blockig im Weltraster).
-- **Stand und Umsetzung.** [[Godot-Fassung|Rendering & Pixelraster]], [[Roadmap & Vertical Slice]] K67.
+- **Stand und Umsetzung.** [[Heldin & Klassen]], [[Roadmap & Vertical Slice]] K67.
 
 ### 4.6 Alle Figuren in Bildschirmauflösung im Pixel-Look (Nutzer 21.12.2026)
 
@@ -336,7 +336,7 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 
 Punkt 4 und 5 heben für das Aussehen von Figuren das „angehalten wird nicht mehr“ vom 21.12. auf.
 
-**Drache Aschenflügel (Nutzer 23.12.2026: „B, leg los“):** grün mit Aschenflügeln (`FirstGame_ArtPack/bosses/drache_2026-12/vorschlaege/B_gruen_asche.png`), acht Richtungen, Bewegung aus gemalten Schlüsselhaltungen, die im Spiel weich verformt und überblendet werden ([[Godot-Fassung]] `dragon_figure.gd`). Der Weg eignet sich für große Figuren, bei denen Einzelbilder flimmern oder ruckeln würden.
+**Drache Aschenflügel (Nutzer 23.12.2026: „B, leg los“):** grün mit Aschenflügeln (`FirstGame_ArtPack/bosses/drache_2026-12/vorschlaege/B_gruen_asche.png`), acht Richtungen, Bewegung aus gemalten Schlüsselhaltungen, die im Spiel weich verformt und überblendet werden ([[Bosse im Bild]] `dragon_figure.gd`). Der Weg eignet sich für große Figuren, bei denen Einzelbilder flimmern oder ruckeln würden.
 
 **Herstellung, ein Weg für alle:** die lokale [[Bild-KI]] mit den Standardbildern als Stilvorlage, freigestellt auf Spielgröße (1 Bildpunkt = 1 Bildschirmpunkt bei 1080p, nie vergrößert; eine größere Figur hat mehr Bildpunkte). Die Figuren haben 8 Richtungen und Stehen, Laufen, Angriff, Treffer, Tod. **Laufen: 8 Bilder je Richtung (Nutzer 23.12.),** Kopf, Kleidung und Waffe dürfen dabei nicht flimmern.
 
@@ -424,7 +424,7 @@ Grenzen: Oberkörper, Kopf und Hiebe entstehen aus den fertigen Bildern; die Bei
 - **Beschworene Kreaturen** folgen denselben Gegnerregeln. Ihr Erscheinen und Verschwinden ist inszeniert.
 
 ### 5.5a Charakterdarstellung und Ausrüstung (Nutzerentscheidung 26.11. abends, Figuren seit 29.11.; gilt für alle Klassen)
-- **Die Figuren von Codex sind die Figuren** (Nutzerauftrag 29.11.; [[Klassen]], „Neue Charaktermodelle“, Technik: [[Godot-Fassung|Charaktergrafik]]).
+- **Die Figuren von Codex sind die Figuren** (Nutzerauftrag 29.11.; [[Klassen]], „Neue Charaktermodelle“, Technik: [[Heldin & Klassen]]).
   - Umhang, Schal, Robe, Mantel, Köcher und die Waffe gehören zur Zeichnung.
   - Die alten Figuren (`*v3`) und ihre Ausrüstungsebenen sind entfernt; Quellgrafik bleibt im ArtPack.
 - **Ausrüstung ist an der Figur unsichtbar:** Kopf, Brust, Hände, Füße und Waffe wirken nur über Werte. Grund für die Rüstung (26.11.): aufgesetzte Ebenen wirkten auf der Pixel-Grafik nicht gut. Grund für die Waffe (29.11.): Die neuen Figuren tragen ihre Waffe in der Zeichnung; Waffenebenen gab es nur für die alten Figuren.
@@ -439,7 +439,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
 ## 6. Ist-Stand der Animation (Audit 25.11.)
 
 - **Spielerfiguren:**
-  - **Seit 29.11. die Figuren von Codex** ([[Godot-Fassung|Charaktergrafik]]): 15 Zustände (Arkanistin 16) in acht Richtungen, gezeichnete Lauf-, Sprung-, Fall-, Lande-, Ausweich-, Slide-, Treffer- und Todesanimationen. Die Angaben unten zu 8 Ausgangsposen, Rig-Knochen und Ausrüstungsebenen betreffen die alten Figuren (bis 28.11.).
+  - **Seit 29.11. die Figuren von Codex** ([[Heldin & Klassen]]): 15 Zustände (Arkanistin 16) in acht Richtungen, gezeichnete Lauf-, Sprung-, Fall-, Lande-, Ausweich-, Slide-, Treffer- und Todesanimationen. Die Angaben unten zu 8 Ausgangsposen, Rig-Knochen und Ausrüstungsebenen betreffen die alten Figuren (bis 28.11.).
   - **Seit 25.11. prozedurale Lebendigkeit** (`player_motion_life` in `scripts/player_artpack`): Streckung beim Absprung, Abfedern bei der Landung, kurzes Stauchen beim Richtungswechsel, gefedertes Lehnen in Tempo und Beschleunigung (höchstens 2,8°). Rein visuell, keine Eingabeverzögerung.
   - 8 Richtungen × 8 Ausgangsposen je Klasse;
   - Laufen mit 8 Frames, Rennen als schneller abgespielter Lauf;
@@ -460,13 +460,13 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
   - Bei Angriffen: Flügelschlag beim Flügelsturm, Aufrichten in der Vorbereitung, Rückstoß bei Treffern.
   - Keine Nähte, Original-PNGs unverändert.
   - In Feuerposen bleiben Kopf und Hals unbewegt, damit Maul-Anker und Strahl übereinstimmen.
-- **Hexen, Behemoth (seit 29.11.):** Figuren von Codex in acht gezeichneten Richtungen, 1–4 Bilder je Aktion, dem Spieler zugewandt, ohne Spiegeln und ohne Rig ([[Godot-Fassung|Bosse]]). Der Behemoth ist in ganzen Pixeln verdoppelt (Artpixel 2 × 2 Weltpixel), weil die Lieferung ihn kleiner zeigt als seine Spielgröße. *Bis 28.11.:* Einzelsprites mit Spiegeln und gemeinsamem Rig.
-- **Effekte der Attacken (seit 03.12.):** gemalte Bögen von Codex (keine Pixelkunst), ~~als Kunstpixel von 2 × 2 Weltpixeln gezeichnet~~ seit 06.12.2026 in der Pixelgröße der Figuren (1 : 1, die Größe steht im Import; 8.3); in jede Angriffsrichtung in der Bodenebene gedreht ([[Godot-Fassung|Klassen & Startwaffen]]). Ob gemalte Effekte zum Pixelbild passen, entscheidet der Nutzer ([[DECISIONS]] 03.12.).
+- **Hexen, Behemoth (seit 29.11.):** Figuren von Codex in acht gezeichneten Richtungen, 1–4 Bilder je Aktion, dem Spieler zugewandt, ohne Spiegeln und ohne Rig ([[Bosse im Bild]]). Der Behemoth ist in ganzen Pixeln verdoppelt (Artpixel 2 × 2 Weltpixel), weil die Lieferung ihn kleiner zeigt als seine Spielgröße. *Bis 28.11.:* Einzelsprites mit Spiegeln und gemeinsamem Rig.
+- **Effekte der Attacken (seit 03.12.):** gemalte Bögen von Codex (keine Pixelkunst), ~~als Kunstpixel von 2 × 2 Weltpixeln gezeichnet~~ seit 06.12.2026 in der Pixelgröße der Figuren (1 : 1, die Größe steht im Import; 8.3); in jede Angriffsrichtung in der Bodenebene gedreht ([[Heldin & Klassen]]). Ob gemalte Effekte zum Pixelbild passen, entscheidet der Nutzer ([[DECISIONS]] 03.12.).
 - **Zaubereffekte:** 4-Frame-Sprite auf Wirkradius gestreckt, dazu Vektorlinien und -kreise; Partikel als Vektorformen.
 
 ## 7. Licht, Atmosphäre und Effekte: Maßstab HD-2D (Grafik-Overhaul, Auftrag 26.11.)
 
-**Dunkle Welt, leuchtende Effekte (Nutzerauftrag 29.11.2026):** Die Welt ist insgesamt dunkler und hat einen deutlich härteren Kontrast; Boss- und Fähigkeitseffekte leuchten stärker als die Umgebung. Umgebungsdetails, Spielfigur, sichere Wege und Ausweichräume bleiben lesbar (Licht um die Figur). Umsetzung als Farbkorrektur und Umgebungslicht des Walds, Werte in [[Godot-Fassung|Licht, Wetter & Effekte]].
+**Dunkle Welt, leuchtende Effekte (Nutzerauftrag 29.11.2026):** Die Welt ist insgesamt dunkler und hat einen deutlich härteren Kontrast; Boss- und Fähigkeitseffekte leuchten stärker als die Umgebung. Umgebungsdetails, Spielfigur, sichere Wege und Ausweichräume bleiben lesbar (Licht um die Figur). Umsetzung als Farbkorrektur und Umgebungslicht des Walds, Werte in [[Welten]].
 
 **Qualitätsrichtung:** Octopath Traveler (HD-2D) für Licht, Effekte, Tiefe und Atmosphäre, **keine 1:1-Vorlage** (Nutzer 04.12.2026: „nur eine Richtung … dass ich es einfach sehr schön haben möchte“). Verbindlich für Form, Farbe und Technik ist Abschnitt 8 (Stilregelwerk). Referenzen: 24 Bildschirmfotos des Nutzers in `FirstGame_ArtPack/reference/octopath/` (nur lokal, nicht versioniert, nie im Spiel; [[Assets & Pipeline]]). Keine Assets, Figuren, Szenen oder Farbschemata kopieren; eigener Stil auf diesem Niveau (G10). Gameplay, Bewegung und Angriffsabläufe bleiben unverändert. ~~Figuren bleiben unverändert.~~ *Ergänzung 26.11. abends: Die Figuren gehören zum Overhaul (7.5); ihre Sprites bleiben die Grundlage, die Rüstung bleibt unsichtbar.* Frühere zurückhaltende Licht- und VFX-Vorgaben gelten nur noch, soweit sie hier nicht ersetzt sind ([[DECISIONS]] 26.11. abends).
 
@@ -511,7 +511,7 @@ Wo echte neue Pixel-Grafik nötig wäre (z. B. eigene Lichtseiten-Schattierung, 
 ### 7.4 Ist-Stand (26.11. abends, Abschluss 27.11.)
 - **27.11. (Nutzer):** Das Schaustück gefällt, die Richtung ist bestätigt. Das ist keine künstlerische Abnahme einzelner Inhalte; die Review-Einträge des Schaustücks sind zurückgezogen. Das Ausrollen ist beendet und läuft nicht automatisch weiter. Zauber und Passiva sowie Gegner-, Miniboss- und Bossangriffe samt Gefahrenflächen sind herausgelöst und kommen als eigene Aufträge. Offenes: [[Roadmap & Vertical Slice]] 14–16.
 - **Grundlage umgesetzt:**
-  - `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur` und `sh_fx_composite` (die Nachbearbeitung des 2D-Levels ist seit 17.12. entfernt, [[Godot-Fassung|Rendering & Pixelraster]]);
+  - `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur` und `sh_fx_composite` (die Nachbearbeitung des 2D-Levels ist seit 17.12. entfernt, [[Effekte]]);
   - `scripts/fx_particles` (gemeinsames Partikelsystem), `scripts/atmos_fx` (Atmosphäre), `scripts/fx_attacks` (Angriffsdekor);
   - verstärkbares Licht in `atmosphere_draw`.
 - **Schaustück** (Richtung bestätigt 27.11.): Drachen-Feueratem im Wald mit neu gestalteter Gefahrenfläche (`vfx_beam_fire_hd`), Feuerball (Schwertmeister), Kettenblitz (Arkanistin), Eisball (Waldläufer), Schwertmeister mit den Figuren-Effekten (`scripts/fx_character`, Shader `sh_fx_char`), Licht und Atmosphäre der drei Level.
@@ -552,7 +552,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 | M20 | Glutwind fehlt bei den meisten Attacken (02.12.) | wehende Teilchen wo sinnvoll | 8.9 „Glutwind“ |
 
 ### 8.2 Farbsystem
-- **Eine Quelle:** Alle Farben kommen aus einer zentralen Tabelle (`style_*`, [[Godot-Fassung|Licht, Wetter & Effekte]]); kein Effekt setzt eigene RGB-Werte. Jede Farbe ist eine **Rampe aus vier Tönen**: Kern (fast weiß), Licht, Körper, Schatten.
+- **Eine Quelle:** Alle Farben kommen aus einer zentralen Tabelle (`style_*`, [[Effekte]]); kein Effekt setzt eigene RGB-Werte. Jede Farbe ist eine **Rampe aus vier Tönen**: Kern (fast weiß), Licht, Körper, Schatten.
 - **Elementfarben (fest):** Feuer orange (gelbweißer Kern, dunkelroter Schatten); Eis cyan (weißer Kern, tiefblauer Schatten); Blitz blauweiß; Natur/Gift grün; Arkan violett; Stahl ohne Element weiß bis grau; Erde ocker; Licht (heilig) warmes Weißgold.
 - **Eigen gegen feindlich:** Die Elementfarbe ist für beide Seiten gleich, unterscheidbar macht sie der **Akzent**:
   - Eigene Effekte: heller Kern, Funken und Bodenlicht im eigenen Akzent; nie der feindliche Akzent, nie die Formsprache gegnerischer Vorzeichen (M13).

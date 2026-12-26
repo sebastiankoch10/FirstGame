@@ -43,7 +43,7 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 - **Figuren** nach der Grundregel ([[Visuelles Leitbild & Animation]] 4.7): gemacht wie die Standardtafel, keine groben Pixel, nichts gestreckt oder verwaschen, Fußpunkt ruhig, nichts flimmert zwischen den Bildern, dieselbe Figur in allen Richtungen.
 - **Effekte** nach den fünf Regeln aus [[Fähigkeiten, VFX & Audio]] „Wucht ohne Fülle“ und nach „Gestalt vor Licht“.
 - **Welten** nach den Kriterien W1 bis W8 in Abschnitt 3.
-- Q5 bis Q11 gelten unverändert; gemessen wird in Godot mit `python tests/tools/godot/run.py test`, `shot`, `record`, `perf` ([[Godot-Fassung]]).
+- Q5 bis Q11 gelten unverändert; gemessen wird in Godot mit `python tests/tools/godot/run.py test`, `shot`, `record`, `perf` ([[Tests & QA]]).
 
 ## 3. Zusätzliche Kriterien je Inhaltstyp
 

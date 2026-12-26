@@ -16,23 +16,23 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Level:** ein Ort der Reise, gespielt als eigener Lauf. Das nächste wird frei, wenn der Endboss besiegt ist.
 - **Akt, Kampagne:** Drei Level sind ein Akt, drei Akte die Kampagne. → [[Leitbild]] 2
 - **Reise:** die Folge der Orte: 1 Wald, 2 Tempel, 3 Versunkener Tempel, 4 Burg Nebelgrat, 5 Wüste aus Glas, 6 goldene Stadt. Level 7 bis 9 sind offen. → [[Roadmap & Vertical Slice]] „Levelorte“
-- **Welt:** die 3D-Umgebung eines Levels. Im Code hat jede einen Schlüssel, etwa `glaswueste` oder `goldstadt`. → [[Godot-Fassung]]
+- **Welt:** die 3D-Umgebung eines Levels. Im Code hat jede einen Schlüssel, etwa `glaswueste` oder `goldstadt`. → [[Welten]]
 - **Weltregel:** Jede Welt wird an der goldenen Stadt gemessen. → [[Leitbild]] G21
 - **Ausblick:** eine Stelle der Karte (ein Wahrzeichen, eine Kante über der Tiefe), an der die Kamera zurückfährt, solange kein Kampf ist. → [[Visuelles Leitbild & Animation]] 4.3a
-- **Schlucht:** der tiefe Einschnitt quer durch die Waldkarte, unten ein leuchtender Bach; Stämme liegen als Brücken darüber. → [[Godot-Fassung]] „Höhe und Tiefe der Welten“
-- **Lagune:** das Wasser in der Mitte der Karte des Versunkenen Tempels; rundherum liegen acht Inseln, **Dämme** aus Stein verbinden sie. → [[Godot-Fassung]] „Höhe und Tiefe der Welten“
-- **Wolkenmeer:** die Wolken unter der Burg Nebelgrat, zu sehen über den Rand und in den Schluchten zwischen den Höfen. → [[Godot-Fassung]] „Höhe und Tiefe der Welten“
-- **Zisterne:** das Wasser unter dem Boden des Tempels, zu sehen durch Bodengitter und Einbrüche. → [[Godot-Fassung]] „Höhe und Tiefe der Welten“
+- **Schlucht:** der tiefe Einschnitt quer durch die Waldkarte, unten ein leuchtender Bach; Stämme liegen als Brücken darüber. → [[Welten]] „Höhe und Tiefe der Welten“
+- **Lagune:** das Wasser in der Mitte der Karte des Versunkenen Tempels; rundherum liegen acht Inseln, **Dämme** aus Stein verbinden sie. → [[Welten]] „Höhe und Tiefe der Welten“
+- **Wolkenmeer:** die Wolken unter der Burg Nebelgrat, zu sehen über den Rand und in den Schluchten zwischen den Höfen. → [[Welten]] „Höhe und Tiefe der Welten“
+- **Zisterne:** das Wasser unter dem Boden des Tempels, zu sehen durch Bodengitter und Einbrüche. → [[Welten]] „Höhe und Tiefe der Welten“
 - **Wandel:** was sich in einer Welt über die 30 Minuten ändert (Licht, Wetter, Leuchten). → [[Visuelles Leitbild & Animation]] 4.3a
 - **Antwort der Welt:** was die Welt zeigt, wenn jemand läuft oder etwas einschlägt (Fußspuren, Wellen, wackelnde Palmen); nur fürs Auge. → [[Visuelles Leitbild & Animation]] 4.3a
 - **Weltverlauf:** Die Welt eines Levels verändert sich über die 30 Minuten. → [[Kampf & Begegnungen]] 10
-- **Spielstand:** einer von dreien; er speichert von selbst. → [[Godot-Fassung|Spielstände & Titelmenü]]
+- **Spielstand:** einer von dreien; er speichert von selbst. → [[Titel & Spielstände]]
 - **Kontostufe:** die Stufe des Spielstands. Sie wächst mit der Erfahrung aller Läufe, und jede Stufe gibt einen Talentpunkt. Nicht zu verwechseln mit dem Elementarkonto.
 - **Leben:** drei je Lauf.
 
 ## Karte und Orte im Lauf
-- **Fundort:** ein besonderer Ort auf der Karte: Truhe, Ruine, Altar, Quelle, Schrein der Elemente, Vorratslager oder Wachort. → [[Godot-Fassung|Weltkarte & Laufziele]]
-- **Laufziel:** eine freiwillige Aufgabe im Lauf. Sie gibt Erfahrung für den Spielstand. → [[Godot-Fassung|Weltkarte & Laufziele]]
+- **Fundort:** ein besonderer Ort auf der Karte: Truhe, Ruine, Altar, Quelle, Schrein der Elemente, Vorratslager oder Wachort. → [[Karten & Etagen]]
+- **Laufziel:** eine freiwillige Aufgabe im Lauf. Sie gibt Erfahrung für den Spielstand. → [[Karten & Etagen]]
 - **Wächter:** die Elite, die an einem Wachort ruht, bis man hingeht (im Wald der Wurzelwächter). → [[Kampf & Begegnungen]] 7
 - **Truhe:** gibt eine freie Wahl wie ein Stufenaufstieg.
 - **Etage:** ein Stockwerk der Karte. Der Weg zur nächsten öffnet sich, wenn alle Aufgaben erledigt sind. → [[Karten & Etagen]]
@@ -45,7 +45,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Horde:** die Menge der normalen Gegner. Das **Fußvolk** sind die normalen Gegner darin.
 - **Trupp:** eine Gruppe Fußvolk, die zusammen erscheint und zusammen läuft (nur Godot-Fassung). Zwischen zwei Trupps bleibt eine **Gasse** frei, durch die man laufen kann. Die **Front** ist die Richtung, aus der gerade die meisten Trupps kommen. → [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“
 - **Elite, Miniboss, Hauptboss:** die höheren Gegnerränge. Der Rang beschreibt die Rolle, nicht die Schwierigkeit. → [[Kampf & Begegnungen]] 7, Zeitplan in [[Boss-Design]] H
-- **Namen der Bosse:** **Der Chor** (`hydra`, früher Hydra), **Die Amme** (`silk`, früher Seidenkönigin), **Aschenflügel** (der Drache, `dragon`), **Die erste, zweite, dritte Tür** (`sentinel`, `warden`, `thornkeeper`; früher Wald-, Runen- und Dornenwächter). → [[Geschichte im Spiel]], [[Godot-Fassung|Bosskatalog]]
+- **Namen der Bosse:** **Der Chor** (`hydra`, früher Hydra), **Die Amme** (`silk`, früher Seidenkönigin), **Aschenflügel** (der Drache, `dragon`), **Die erste, zweite, dritte Tür** (`sentinel`, `warden`, `thornkeeper`; früher Wald-, Runen- und Dornenwächter). → [[Geschichte im Spiel]], [[Bosskatalog]]
 - **Der Gast:** eine Gestalt der Geschichte. → [[Geschichte & Welt]] (verrät alles)
 - **Chronik:** die Seite im Titelmenü und in der Pause, auf der jeder gefundene Satz der Geschichte steht. → [[Geschichte im Spiel]]
 
@@ -57,7 +57,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
 - **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
-- **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Godot-Fassung|Telegraphs & Gefahrenflächen]]
+- **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Bosse]]
 - **Trefferkreis:** der Kreis unter den Füßen der Heldin, so breit wie ihr Körper. Nur er kann getroffen werden, von Flächen und von Geschossen; ihr Schatten ist genau so groß. Früher: Trefferkern in der Körpermitte. → [[Kampf & Begegnungen]] 2
 - **Blaues Pack:** eine Gruppe Monster, die blau leuchtet; alle haben dieselbe Fähigkeit (Feuerspur, Explosiv, Gewitter …). → [[Kampf & Begegnungen]] 7
 - **Gelbes Pack:** ein starker Anführer (die Elite) mit mehreren Fähigkeiten und seine Gruppe, die eine davon teilt. Im Code heißen beide `FoePacks`.
@@ -66,7 +66,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Aufgabe** (eines Bosses): ein großer Angriff, bei dem man etwas Bestimmtes tun muss, zum Beispiel wegsehen, hinter den Mond laufen oder Pilze austreten. → [[Boss-Design]] E6
 - **Vernichtungsangriff:** der letzte Angriff eines Bosses, wenn seine Kampfzeit abgelaufen ist.
 - **Spur** (eines Bossangriffs): was nach dem Treffer am Boden bleibt, etwa Ruß, Reif oder Krater. Sie schadet nicht und hat keinen leuchtenden Rand.
-- **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Godot-Fassung|Spielgefühl]]
+- **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Effekte]]
 
 ## Fähigkeiten und Elemente
 - **Fähigkeit** (der Nutzer sagt auch **Zauber**): was man im Lauf wählt und verbessert. Bis zu vier **angreifende Zauber** (jeder Auto-Hit wirft den nächsten) und ein **Schutzzauber** (wirkt von selbst; früher „Passive“).
@@ -78,21 +78,21 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
 - **Reaktion:** was geschieht, wenn auf einem Gegner zwei verschiedene Elemente zusammenkommen, etwa Dampf aus Feuer und Eis, von zwei Zaubern. Die Waffe löst keine aus. → [[Formen & Elemente]] 5
 - **Fusion:** gibt es seit 25.12.2026 nicht mehr. Früher verschmolzen zwei aktive Fähigkeiten auf Rang 9 zu einer neuen.
-- **Gabe:** eine seltene Karte, die die Reaktion von zwei Elementen deiner Zauber verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
+- **Gabe:** eine seltene Karte, die die Reaktion von zwei Elementen deiner Zauber verstärkt; höchstens eine je Lauf. → [[Zauber & Runen]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentfenster Elementfassungen der Auto-Hits; der Stand steht nur dort, nicht im HUD (seit 25.12.).
 - **Rune:** ein Stein, der in einen Zauber gesetzt wird und ihn verändert. Man findet Runen bei Bossen, Eliten, Arenen und Wellenkreisen. Vierzehn gibt es: **Fächer**, **Echo**, **Salve** (dreimal kurz nacheinander), **Rundum**, **Splitter** (Getroffene zerspringen in kleine Geschosse), **Spur** (der Boden wirkt weiter), **Sprung** (springt auf weitere Gegner), **Sog** (zieht zusammen), **Zünder** (wer stirbt, explodiert), **Riese**, **Ausweichen**, **Vergeltung**, **Blutrune**, **Schutzrune**. → [[Progression & Builds]] „Runen in den Zaubern“
 - **Runenplatz:** der Platz für eine Rune in einem Zauber, bis zu fünf. **Schutzplatz:** der eine Platz für den Schutzzauber.
 
-Regel für Partikel, Konto und Reaktionen: [[Progression & Builds]] „Elementarkonto und Reaktionen“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].
+Regel für Partikel, Konto und Reaktionen: [[Progression & Builds]] „Elementarkonto und Reaktionen“. Was davon in Godot gebaut ist, steht in [[Fortschritt & Ausrüstung]] und [[Zauber & Runen]].
 
 ## Talente und Ausrüstung
 - **Talent:** eine dauerhafte Verbesserung einer Klasse, bezahlt mit Talentpunkten. Man kann sie jederzeit zurücksetzen.
 - **Knoten:** ein Talent im Talentnetz. Das Wort gilt nur für Talente.
-- **Talentnetz** (auch Talentbaum): alle Knoten einer Klasse. → [[Godot-Fassung|Talente]]
+- **Talentnetz** (auch Talentbaum): alle Knoten einer Klasse. → [[Fortschritt & Ausrüstung]]
 - **Kleiner, mittlerer Knoten:** Kleine geben Werte, mittlere eine besondere Mechanik. Große Knoten, die Auto-Hits freischalteten, gibt es seit 25.12. nicht mehr.
 - **Klassenbaum:** die Spalte links im Talentfenster: die Elementfassungen der Auto-Hits und zwei Stufen mit mehr Schaden.
-- **Ausrüstung:** Gegenstände. Sie bleiben je Spielstand und Klasse. → [[Godot-Fassung|Ausrüstung]]
+- **Ausrüstung:** Gegenstände. Sie bleiben je Spielstand und Klasse. → [[Fortschritt & Ausrüstung]]
 - **Stufe** kann fünf Dinge meinen: Spielerstufe im Lauf, Rang einer Fähigkeit, Rang eines Talents, Gegenstandsstufe oder Kontostufe.
 
 ## Bild und Ton
@@ -104,7 +104,7 @@ Regel für Partikel, Konto und Reaktionen: [[Progression & Builds]] „Elementar
 - **Musikmodell:** das Programm auf dem eigenen PC, das eigene Musikstücke erzeugt; es läuft in der Bild-KI. Eine **Grundlage** ist ein fertiges Stück, auf dem ein neues aufbaut (Ablauf und Akkorde bleiben). → [[Audio]]
 - **Kontaktbogen:** alle Bilder einer Figur oder eines Effekts auf einem Blatt, zum Prüfen.
 - **Relief:** ein zweites Bild je Material, das sagt, was vorsteht, was tief liegt und was glänzt. Damit streift Licht über Fugen und Risse. → [[Welt 3D]]
-- **Bildfolge:** ein bewegtes Bild aus vielen Einzelbildern, etwa eine Rauchwolke, die sich beim Aufsteigen dreht. → [[Godot-Fassung]]
+- **Bildfolge:** ein bewegtes Bild aus vielen Einzelbildern, etwa eine Rauchwolke, die sich beim Aufsteigen dreht. → [[Effekte]]
 - **Leuchtspur:** das zerrissene Band aus Licht hinter einem Geschoss oder einer kreisenden Klinge.
 - **Effekt:** alles Sichtbare an einem Angriff. Er hat drei **Ebenen**: fern, Kern und nah. → [[Visuelles Leitbild & Animation]] 8
 - **Technik, Baustein:** die Namen aus dem Technikbuch, mit denen man eine Attacke beschreibt (etwa Flug, Einschlag, Strahl). Sie stammen aus der entfernten GameMaker-Fassung; heute gelten daraus nur die Farben. → [[Techniken & Farben]]
