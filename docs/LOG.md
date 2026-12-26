@@ -6,7 +6,7 @@ updated: 2026-12-26
 
 ### 26.12.2026 · Claude · Der Erzrivale in allen Richtungen und Bewegungen
 Auftrag „Ja, weitermalen“. Der Ritter ohne Gesicht ist gemalt (fünf Ansichten, dazu Umhang, Rücken und Schwert allein) und als Gliederpuppe gebaut: acht Richtungen, elf Bewegungen, Schein im Helm. Eigene Einfälle: Das Licht geht aus, wenn er schläft, und flammt vor jedem Hieb auf; er schläft auf sein Schwert gestützt und trägt es beim Gehen auf der Schulter. Sein Kampf und die späteren Gestalten fehlen.
-Tests: `only=rival` 11 PASS, `only=interlude` 42 PASS, `only=testmode` 24 PASS, `vault_check` PASS, `qa` PASS. `visual-qa` fand Schwächen in den Haltungen, danach Rundhieb mit beiden Händen, tieferer Stoß, echtes Knien, Schwert auf der Schulter und dunklerer Helm neu gebaut. NOT RUN: Gesamtlauf, Lasttest, Bot-Messung.
+Film abgenommen (Nutzer, Klick „Passt so“). Tests: `only=rival` 11 PASS, `only=interlude` 42 PASS, `only=testmode` 24 PASS, `vault_check` PASS, `qa` PASS. `visual-qa` fand Schwächen in den Haltungen, danach Rundhieb mit beiden Händen, tieferer Stoß, echtes Knien, Schwert auf der Schulter und dunklerer Helm neu gebaut. NOT RUN: Gesamtlauf, Lasttest, Bot-Messung.
 Dateien: `view/rival_figure.gd`, `rival_show.gd`, `shaders/figure_pieces*`, `tests/rival_tests.gd`, `main.gd`, `assets/figures/rival.*`, `tests/tools/bildki/ritter.py`, `import_assets.py`, `art_paths.py`, `FirstGame_ArtPack/bosses/rivale_2026-12/`, Doku.
 
 ### 26.12.2026 · Claude · Oberfläche abgenommen, Tasten aus dem Kampfbild
