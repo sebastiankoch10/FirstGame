@@ -1,11 +1,11 @@
 class_name MapMarkers
 extends RefCounted
-## Her marks on the map (map_markers of the GameMaker version, play tests 22 and 23): a left click on the world map or on
-## the minimap sets one, a right click on one removes it; up to five, each in its own colour, and with five the oldest
+## Her marks on the map (map_markers of the GameMaker version, play tests 22 and 23): a right click on the map over the game
+## or a left click on the minimap sets one, a right click on one removes it; up to five, each in its own colour, and with five the oldest
 ## gives way. They belong to the run and its level (a new run starts a new Sim).
 
 const MAX := 5
-const SET_MS := 70                  # one picture of the setting (MAP_MARKER_SET_MS); four of them, then the still one
+const SET_MS := 280                 # how long a mark takes to drop in and settle
 ## red, amber, green, teal, violet (map_marker_colors): none is the gold of the goal or the blue of her pin
 const COLS: Array[Color] = [Color8(232, 76, 72), Color8(248, 148, 56), Color8(96, 208, 112), Color8(64, 200, 208), Color8(176, 112, 248)]
 

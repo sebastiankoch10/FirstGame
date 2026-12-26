@@ -29,15 +29,15 @@ const RING_R := 98.0
 const EX := 1236.0                # the ability that protects her: a round frame like that of the life orb
 const EY := 968.0
 const GUARD_R := 74.0
-## The minimap top right in its stone frame (hud_corner, hud_minimap_geometry): the frame 236 wide, the map a square of
-## 220 inside it, the land fitted to it with 2 pixels to spare.
+## The minimap top right in its stone frame, 236 wide: the outline of the land round her (MapLand), mist over the rest.
 const MAP_FX := W - 28.0 - 236.0
 const MAP_FY := 28.0
 const MAP_SIZE := 220.0
-const MAP_LAND := Rect2(MAP_FX + 10.0, MAP_FY + 10.0, 216.0, 216.0)
+const MAP_LAND := Rect2(MAP_FX + 8.0, MAP_FY + 8.0, MAP_SIZE, MAP_SIZE)
+const MAP_K := 0.074               # picture points a unit: her square and the openings to the next ones
+const MAP_SIGN := 25.0
 ## No mark of the run and no arrow lies in the corner of the minimap (map_marker_screen hole).
 const MAP_HOLE := Rect2(MAP_FX - 44.0, 0.0, W - MAP_FX + 44.0, MAP_FY + 236.0 + 30.0)
-const MAP_FOG := Color8(8, 12, 16)
 
 var sim: Sim
 var toasts: Array = []            # {text, t, col}
@@ -51,9 +51,9 @@ var _plate_box: StyleBoxTexture
 var test_line := ""                # the boss test: what it tests (top left, above its keys)
 var test_keys: Array = []          # the boss test: its keys, a line each
 var land: MapLand                  # the picture of the land, shared with the world map
-var fog_img: ImageTexture          # the unexplored cells, drawn again twice a second (hud_minimap_fog)
-var fog_tex := CanvasTexture.new()
-var fog_t := 0.0
+var map_back := MapLand.ground(1.0)
+var map_on := false                # the map lies over the game (MapOverlay): its column stands where the minimap is
+var map_hole := MAP_HOLE           # the corner of the minimap, or the column: no mark and no arrow lies there (Overlay)
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -69,7 +69,11 @@ func _build() -> void:
 	_part(_veil)
 	_part(_time, func(): return [int(sim.time) if sim.room == null else sim.room.minute * 60])
 	_part(_boss_bar, _boss_state)
-	_part(_minimap, _live.bind(func(): return land != null))
+	_part(func(ci): Ui.piece(ci, "mapframe_0", MAP_FX - 44.0, MAP_FY - 30.0, true), func(): return [1] if _map_shown() else HudPart.NONE)
+	map_back.position = MAP_LAND.position
+	map_back.size = MAP_LAND.size
+	add_child(map_back)
+	_part(_minimap, _live.bind(_map_shown))
 	_part(func(ci): Buffs.hud_draw(ci, sim, MAP_FX - 18.0), _live.bind(func(): return not Buffs.cached(sim).is_empty()))   # what works on her, from the minimap to the left (buff_hud_draw, K78)
 	_part(_stage_line, _stage_state)
 	_part(_banner, _banner_state)
@@ -172,6 +176,9 @@ func _process(dt: float) -> void:
 		i -= 1
 	if sim == null:
 		return
+	map_back.visible = _map_shown()
+	if map_back.visible:
+		land.lay(map_back, map_look(), time)
 	for p in parts:
 		p.look()
 
@@ -236,56 +243,20 @@ func _meter_state() -> Array:
 	DamageMeter.hud_rows(sim)
 	return [_meter_y(), DamageMeter._hud_at]
 
-## The world point under a point of the minimap, or Vector2.INF off its land (hud_minimap_hit).
-static func minimap_at(p: Vector2) -> Vector2:
-	if not MAP_LAND.has_point(p):
-		return Vector2.INF
-	return (p - MAP_LAND.position) / MAP_LAND.size.x * U.size
+func _map_shown() -> bool:
+	return land != null and land.seen_tex != null and not map_on
 
-## The world map in small (hud_minimap): the land, the unexplored part dark, the found places, the goal, the dropped
-## gear, the boss place, what the camera sees, her marks and her pin; a left click sets a mark, a right click removes one.
+## How the minimap looks at the land: she in its middle.
+func map_look() -> MapLand.Look:
+	return MapLand.Look.new(MAP_LAND.get_center(), Vector2(sim.hero.x, sim.hero.y), MAP_K)
+
+## The point of the land under a point of the minimap, or Vector2.INF beside it.
+func minimap_at(p: Vector2) -> Vector2:
+	return map_look().land(p) if MAP_LAND.has_point(p) and not map_on else Vector2.INF
+
+## The signs of the minimap over its ground: what matters most (the way on, a boss, her marks) stays at its rim.
 func _minimap(ci: CanvasItem) -> void:
-	Ui.piece(ci, "mapframe_0", MAP_FX - 44.0, MAP_FY - 30.0, true)
-	ci.draw_rect(Rect2(MAP_FX + 8.0, MAP_FY + 8.0, MAP_SIZE, MAP_SIZE), Color(Color("0c0a0e"), 0.8))
-	var L := MAP_LAND
-	var k := L.size.x / U.size
-	ci.draw_texture_rect(land.tex(), L, false, Color(1, 1, 1, 0.85))
-	var P := sim.places
-	if P.placed and P.cols > 0:
-		if fog_img == null or time >= fog_t:
-			fog_t = time + 0.5
-			var img := MapLand.fog_image(P, MAP_FOG)
-			if fog_img == null:
-				fog_img = ImageTexture.create_from_image(img)
-				fog_tex.diffuse_texture = fog_img
-				fog_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			else:
-				fog_img.update(img)
-		var span := U.size / Places.CELL       # the cells reach past the land; only its part is drawn
-		ci.draw_texture_rect_region(fog_tex, L, Rect2(0, 0, span, span), Color(1, 1, 1, 0.72))
-		for pl in P.list:
-			if pl["found"]:
-				MapLand.icon(ci, pl["kind"], L.position.x + pl["x"] * k, L.position.y + pl["y"] * k, 0.6, sim.map.world)
-	MapLand.event_icons(ci, sim, L.position.x, L.position.y, k, 0.6)
-	var g := MapLand.goal(sim)
-	if not g.is_empty():
-		MapLand.icon(ci, "goal", L.position.x + float(g["x"]) * k, L.position.y + float(g["y"]) * k, 0.66)
-	for d in sim.gear.drops:                     # equipment_minimap_draw
-		Ui.diamond(ci, L.position.x + d["x"] * k, L.position.y + d["y"] * k, 4.0, Gear.RARITY_COL[int(d["item"]["rarity"])], Color(0, 0, 0, 0.8))
-	if sim.course.enabled(sim):                  # the boss place, a small gate
-		var c := L.position + sim.map.hall.get_center() * k
-		var tc := Color(Color("ecc880"), 0.9)
-		ci.draw_rect(Rect2(c.x - 5.0, c.y - 3.0, 10.0, 7.0), tc, false, 1.5)
-		ci.draw_rect(Rect2(c.x - 1.5, c.y - 6.0, 3.0, 3.0), tc)
-	var v := U.view_rect(sim.hero.x, sim.hero.y)
-	var v0 := Vector2(maxf(0.0, v.position.x), maxf(0.0, v.position.y))
-	var v1 := Vector2(minf(U.size, v.end.x), minf(U.size, v.end.y))
-	ci.draw_rect(Rect2(L.position + v0 * k, (v1 - v0) * k), Color(Color("e9dcc0"), 0.45), false, 1.5)   # what the camera sees
-	var now := Time.get_ticks_msec()
-	for m in sim.markers.list:                   # inside the frame
-		MapLand.marker(ci, m, clampf(L.position.x + m["x"] * k, MAP_FX + 20.0, MAP_FX + 8.0 + MAP_SIZE - 12.0),
-			clampf(L.position.y + m["y"] * k, MAP_FY + 32.0, MAP_FY + 8.0 + MAP_SIZE - 2.0), now, true)
-	MapLand.icon(ci, "player", L.position.x + clampf(sim.hero.x, 0.0, U.size) * k, L.position.y + clampf(sim.hero.y, 0.0, U.size) * k - 3.0, 0.6)
+	land.draw_signs(ci, map_look(), MAP_SIGN, MAP_LAND, MAP_LAND, time)
 	Ui.piece(ci, "mapframe_1", MAP_FX - 44.0, MAP_FY - 30.0, true)   # the shade over the edge and the corners of the frame
 
 func _time(ci: CanvasItem) -> void:
@@ -364,7 +335,7 @@ func _messages(ci: CanvasItem) -> void:
 ## tasks done of the stage, or once the way down is open, that it is.
 func _stage_state() -> Array:
 	var M := sim.mev
-	if not M.on or sim.over:
+	if not M.on or sim.over or map_on:
 		return HudPart.NONE
 	var n := sim.places.goals.size()
 	var d := 0

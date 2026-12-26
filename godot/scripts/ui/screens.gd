@@ -39,8 +39,8 @@ var gear_open := false            # the character window [C] is open: the run re
 var gear_win := GearWindow.new()
 var talent_open := false          # the talent window [T] is open: the run rests
 var talent_win := TalentWindow.new()
-var map_open := false             # the world map [Tab] is open: the run rests
-var map_win := MapWindow.new()
+var map: MapOverlay               # the map over the running game [Tab]; main sets it
+var hud: Hud                      # its minimap takes clicks
 var tale := TaleEnd.new()         # the end of the story: the question and its answers
 var pause := PauseMenu.new()      # the pause: tabs, actions and the pages Status, Zauber, Optionen
 var to_title := false             # the game came from the title: leaving goes back there (else the game ends)
@@ -67,8 +67,6 @@ func setup(s: Sim, a: Sfx) -> void:
 	add_child(gear_win)
 	talent_win.setup(s, a)
 	add_child(talent_win)
-	map_win.setup(s, a)
-	add_child(map_win)
 	tale.setup(s, a)
 	add_child(tale)
 	pause.setup(s, a)
@@ -90,27 +88,19 @@ func take_reroll() -> bool:
 	reroll = false
 	return r
 
-## The character window, the talent window and the world map hold the game.
+## The character window and the talent window hold the game; the map does not.
 func holding() -> bool:
-	return gear_open or talent_open or map_open
+	return gear_open or talent_open
 
-## Opens the world map ([Tab], world_map_open): only in the running game, not over a window or in the pause.
-func open_map() -> bool:
-	if sim.over or sim.life_lost or sim.story.telling() or not sim.progress.choice.is_empty() or gear_open or talent_open or paused or map_open:
-		return false
-	map_open = true
-	map_win.open_window()
-	return true
-
-func close_map() -> void:
-	map_open = false
-	map_win.close_window()
-	mouse_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+## The map over the running game on or off ([Tab]): it stays on until Tab is pressed again and hides under windows.
+func switch_map() -> void:
+	map.on = not map.on
+	audio.play("ui_click" if map.on else "ui_back", 0.8)
 
 ## Opens the pause (Esc) at tab t, -1 the one of the last pause (pause_tab_get); not over another window or after the
 ## run.
 func open_pause(t: int = -1) -> bool:
-	if sim.over or sim.life_lost or sim.story.telling() or not sim.progress.choice.is_empty() or map_open:
+	if sim.over or sim.life_lost or sim.story.telling() or not sim.progress.choice.is_empty():
 		return false
 	paused = true
 	show_tab(pause.tab if t < 0 else t)
@@ -179,8 +169,6 @@ func _process(dt: float) -> void:
 		m = "gear"
 	elif talent_open:
 		m = "talents"
-	elif map_open:
-		m = "map"
 	elif paused:
 		m = "pause"
 	if m != mode:
@@ -256,30 +244,9 @@ func _input(ev: InputEvent) -> void:
 					close_pause()
 		get_viewport().set_input_as_handled()
 		return
-	if mode == "map":
-		map_win.input(ev)
-		if map_win.closing:
-			map_win.closing = false
-			close_map()
+	if mode == "" and not paused and map != null and _map_input(ev):
 		get_viewport().set_input_as_handled()
 		return
-	if mode == "" and not paused and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_TAB:
-		if open_map():
-			get_viewport().set_input_as_handled()
-			return
-	if mode == "" and not paused and ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-		# a click on the minimap is for the map (hud_minimap_step): left sets a mark, right removes the one under it
-		var w := Hud.minimap_at(Ui.mouse(self))
-		if w != Vector2.INF:
-			var k := Hud.MAP_LAND.size.x / U.size
-			if ev.button_index == MOUSE_BUTTON_LEFT:
-				sim.markers.add(w.x, w.y, U.size, Time.get_ticks_msec())
-				audio.play("ui_click", 0.7)
-				mouse_guard = true     # she does not walk to the corner
-			elif sim.markers.remove_near(w.x, w.y, 12.0 / k, 10.0 / k):
-				audio.play("ui_back", 0.7)
-			get_viewport().set_input_as_handled()
-			return
 	if mode == "" and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_T, KEY_C]:
 		if (open_talents() if ev.physical_keycode == KEY_T else open_gear()):
 			get_viewport().set_input_as_handled()
@@ -336,6 +303,35 @@ func _input(ev: InputEvent) -> void:
 			if DamageMeter.click(p, M.position.x, M.position.y, M.size.x):   # its pages (dmeter_menu_step)
 				audio.play("ui_click", 0.8)
 		get_viewport().set_input_as_handled()
+
+## Tab switches the map; over the game its wheel and the right click are for the map, on the minimap a left click sets a
+## mark and a right click takes one away. True when the event was for a map.
+func _map_input(ev: InputEvent) -> bool:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_TAB:
+		switch_map()
+		return true
+	if not (ev is InputEventMouseButton and ev.pressed):
+		return false
+	var p := Ui.mouse(self)
+	if map.on:
+		match ev.button_index:
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				map.turn(1 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+				return true
+			MOUSE_BUTTON_RIGHT:
+				audio.play("ui_click" if map.click(p) else "ui_back", 0.7)
+				return true
+		return false
+	var w := hud.minimap_at(p) if hud != null else Vector2.INF
+	if w == Vector2.INF or not (ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
+		return false
+	if ev.button_index == MOUSE_BUTTON_LEFT:
+		sim.markers.add(w.x, w.y, U.size, Time.get_ticks_msec())
+		audio.play("ui_click", 0.7)
+		mouse_guard = true         # she does not walk to the corner
+	elif sim.markers.remove_near(w.x, w.y, 14.0 / Hud.MAP_K, 9.0 / Hud.MAP_K):
+		audio.play("ui_back", 0.7)
+	return true
 
 ## The card of the damage meter beside the end of the run (run_end_meter_rect): right of the card in the middle.
 func end_meter_rect() -> Rect2:

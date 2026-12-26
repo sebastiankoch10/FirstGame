@@ -7,6 +7,8 @@ extends CanvasLayer
 ##   Menus: d-pad and left stick act as the arrow keys, A confirms, B goes back, LB / RB switch tabs, RT / LT zoom the
 ##          talent net. The right stick moves the pad's own pointer (the mouse pointer of the system stays where it is);
 ##          while that pointer is in use A clicks, X is the right click and LT held is Shift (compare equipment).
+##   Map:   it lies over the running game, so the run's buttons stay. RT / LT make it larger and smaller, the right stick
+##          moves the pointer, pressing that stick sets a mark there or takes it away.
 
 const DEAD := 0.24
 const REPEAT_DELAY := 0.38
@@ -14,6 +16,7 @@ const REPEAT_RATE := 0.11
 const POINTER_SPEED := 1150.0
 
 var in_menu: Callable              # () -> bool: a menu or window is open (the run: screens; the title: always)
+var on_map: Callable              # () -> bool: the map lies over the game
 var pointing := false              # the pad's pointer is the one in use
 var pointer := Vector2.ZERO
 var _stick := {}                   # axis -> value
@@ -38,6 +41,9 @@ func _init() -> void:
 
 func menu() -> bool:
 	return in_menu.is_valid() and bool(in_menu.call())
+
+func over_map() -> bool:
+	return on_map.is_valid() and bool(on_map.call())
 
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventJoypadButton:
@@ -73,11 +79,18 @@ func button(b: int, pressed: bool) -> void:
 			_key(KEY_ESCAPE, pressed)
 		JOY_BUTTON_BACK:
 			_key(KEY_TAB, pressed)
+		JOY_BUTTON_RIGHT_STICK:
+			if not m and pointing:
+				_click(MOUSE_BUTTON_RIGHT, pressed)
 
 func axis(a: int, v: float) -> void:
 	var before: float = _stick.get(a, 0.0)
 	_stick[a] = v
 	if not menu():
+		if over_map() and a in [JOY_AXIS_TRIGGER_RIGHT, JOY_AXIS_TRIGGER_LEFT] and before < 0.5 and v >= 0.5:
+			var wheel := MOUSE_BUTTON_WHEEL_UP if a == JOY_AXIS_TRIGGER_RIGHT else MOUSE_BUTTON_WHEEL_DOWN
+			_click(wheel, true)
+			_click(wheel, false)
 		return
 	if a == JOY_AXIS_TRIGGER_RIGHT and before < 0.5 and v >= 0.5:
 		_tap(KEY_EQUAL)
@@ -95,7 +108,10 @@ func _process(dt: float) -> void:
 func step(dt: float) -> void:
 	if not menu():
 		_nav = -1
-		_leave_pointer()
+		if over_map():
+			_point(dt)
+		else:
+			_leave_pointer()
 		return
 	var d := -1
 	var l := Vector2(_stick.get(JOY_AXIS_LEFT_X, 0.0), _stick.get(JOY_AXIS_LEFT_Y, 0.0))
@@ -119,6 +135,10 @@ func step(dt: float) -> void:
 	if fire:
 		_leave_pointer()
 		_tap([KEY_RIGHT, KEY_UP, KEY_LEFT, KEY_DOWN][d])
+	_point(dt)
+
+## The right stick moves the pad's pointer.
+func _point(dt: float) -> void:
 	var r := Vector2(_stick.get(JOY_AXIS_RIGHT_X, 0.0), _stick.get(JOY_AXIS_RIGHT_Y, 0.0))
 	var n := r.length()
 	if n > DEAD:

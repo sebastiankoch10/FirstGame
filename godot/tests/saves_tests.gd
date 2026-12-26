@@ -125,7 +125,7 @@ func test_next_level() -> void:
 	last.won = true
 	last.done_title = "X"
 	T.check("end screen: after the last level there is no next one", not scr.next_open())
-	for c in [scr.pix, scr.gear_win, scr.talent_win, scr.map_win]:
+	for c in [scr.pix, scr.gear_win, scr.talent_win]:
 		c.free()
 	scr.free()
 

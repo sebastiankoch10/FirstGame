@@ -10,6 +10,7 @@ func run_all(runner) -> void:
 	test_keys()
 	test_run()
 	test_menus()
+	test_map()
 
 func _held(code: Key) -> bool:
 	Input.flush_buffered_events()
@@ -94,6 +95,35 @@ func test_menus() -> void:
 	T.check("pad: held, it repeats", pad.sent.size() >= 3, str(pad.sent.size()))
 	pad.free()
 
+## The map over the running game: the triggers are the wheel, the right stick points, pressed it is the right click.
+func test_map() -> void:
+	var pad := Keys.new()
+	var on := [false]
+	pad.in_menu = func() -> bool: return false
+	pad.on_map = func() -> bool: return on[0]
+	pad.axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	pad.axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	pad.axis(JOY_AXIS_RIGHT_X, 1.0)
+	pad.step(0.016)
+	T.check("pad: without the map the triggers and the right stick do nothing", pad.clicks.is_empty() and not pad.pointing)
+	on[0] = true
+	for a in [JOY_AXIS_TRIGGER_RIGHT, JOY_AXIS_TRIGGER_LEFT]:
+		pad.axis(a, 1.0)
+		pad.axis(a, 0.0)
+	T.check("pad: on the map the triggers are its wheel", pad.clicks == [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN], str(pad.clicks))
+	pad.clicks.clear()
+	pad.step(0.016)
+	pad.button(JOY_BUTTON_RIGHT_STICK, true)
+	pad.button(JOY_BUTTON_RIGHT_STICK, false)
+	T.check("pad: the right stick points and sets a mark", pad.pointing and pad.pointer.x > 960.0 and pad.clicks == [MOUSE_BUTTON_RIGHT], str(pad.clicks))
+	pad.button(JOY_BUTTON_A, true)
+	T.check("pad: A still jumps there", pad.sent == [KEY_SPACE], str(pad.sent))
+	pad.button(JOY_BUTTON_A, false)
+	on[0] = false
+	pad.step(0.016)
+	T.check("pad: with the map the pointer goes", not pad.pointing)
+	pad.free()
+
 func _stick(axis: int, value: float) -> void:
 	var ev := InputEventJoypadMotion.new()
 	ev.axis = axis
@@ -106,6 +136,10 @@ class Keys:
 	extends "res://scripts/ui/pad_input.gd"
 	var sent: Array = []
 	var held := {}
+	var clicks: Array = []
+	func _click(index: MouseButton, pressed: bool) -> void:
+		if pressed:
+			clicks.append(index)
 	func _key(code: Key, pressed: bool) -> void:
 		held[code] = pressed
 		if pressed:

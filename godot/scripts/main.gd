@@ -17,8 +17,8 @@ extends Node3D
 ## gets the test build of its minute, bare: none), test (the keys of the boss test also in a run: F1, F2, F9 to F12),
 ## noplaces (a run without the places and goals of the run), nogen (the floor plan of the world instead of a generated
 ## map: at=, goto= and the pictures of the earlier parts are in its metres), tasks_done=<step> (pictures: the tasks of
-## the stage count as done there, so the way down opens), map_at=<step> (the world map opens there; reveal: all of it
-## explored), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
+## the stage count as done there, so the way down opens), map_at=<step> (the map over the game goes on there; reveal: all of it
+## explored, every second place done; tour=U: she walks to the places at most U units off in turn, then to the exit), marks=x:y,x:y (marks of the map at the start, metres), bodies (the circles of F10 from the start), loot=N (N finds of equipment at the start: she picks them up as from the
 ## ground), drops=N (N finds lie round her), gear_at=<step> (the character window opens there; gear_hover=N: that cell,
 ## 0-6 a place, 100 + i the backpack, counts as under the pointer, gear_shift: Shift counts as held),
 ## account_xp=N (the account starts with this much experience), end_at=<step> (she falls there with her last life: the
@@ -72,7 +72,8 @@ var hud := Hud.new()
 var overlay := Overlay.new()
 var screens := Screens.new()
 var room_ui: TestRoomUi            # the test room: its list, its menu and the damage box (made only with room=)
-var land := MapLand.new()          # the picture of the land for the world map and the minimap
+var land := MapLand.new()          # what the map of the run knows: outline, mist, openings, signs
+var map := MapOverlay.new()        # the map over the running game (Tab)
 var bot: Bot
 var load_test: LoadTest = null  # load=N: the horde held at N enemies, 600 pictures measured (LoadTest)
 var load_parts: LoadParts = null   # load_parts: what each part of the picture costs in it (LoadParts)
@@ -309,10 +310,15 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
+	land.setup(sim)
+	add_child(land)
+	map.setup(sim, land)
+	layer.add_child(map)               # under the numbers and the HUD
 	overlay.setup(sim, rig.cam)
 	overlay.show_numbers = not opt.has("nonumbers")
 	overlay.show_bodies = opt.has("bodies")
 	layer.add_child(overlay)
+	layer.add_child(map.column)
 	hud.setup(sim)
 	overlay.hud = hud
 	hud.visible = not opt.has("nohud")
@@ -327,6 +333,7 @@ func _ready() -> void:
 	layer.add_child(screens)
 	var pad := PAD.new()      # gamepad: keys and pointer for the run and its windows
 	pad.in_menu = func() -> bool: return screens.open() or screens.paused
+	pad.on_map = func() -> bool: return map.on and map.free
 	add_child(pad)
 	if sim.room != null:               # after the screens: its list and its menu get the input first
 		room_ui = TestRoomUi.new()
@@ -341,10 +348,9 @@ func _ready() -> void:
 		if opt.has("room_drag"):
 			room_ui.mode = "drag"
 			room_ui.row = int(opt["room_drag"])
-	land.setup(sim)
-	add_child(land)
 	hud.land = land
-	screens.map_win.land = land
+	screens.map = map
+	screens.hud = hud
 	screens.talent_win.preview.restore = world.apply_floor
 	if opt.has("marks"):               # pictures: marks of the map, metres x:y,x:y
 		for pr in String(opt["marks"]).split(","):
@@ -422,6 +428,18 @@ func _input_state() -> Dictionary:
 		return {"answer": screens.tale.take_answer()}
 	if bot != null:
 		return bot.input(sim)
+	if opt.has("tour"):                    # films of the map: to the nearest places in turn, then to the exit
+		if _solver == null:
+			_solver = Bot.new()
+		var goal := MapLand.aim(sim)
+		var best := INF
+		for o in sim.places.list:
+			var d := U.pdist(sim.hero.x, sim.hero.y, o["x"], o["y"])
+			if not o["done"] and sim.places.explore_kind(o["kind"]) and d < minf(best, float(opt["tour"])):
+				best = d
+				goal = Vector2(o["x"], o["y"] + 40.0)
+		var by := _solver._toward(sim, goal) if U.pdist(sim.hero.x, sim.hero.y, goal.x, goal.y) > 50.0 else Vector2(sim.hero.x, sim.hero.y)
+		return {"mx": by.x - sim.hero.x, "my": by.y - sim.hero.y, "dodge": false, "jump": false, "choose": -1, "reroll": false, "confirm": false}
 	if opt.has("walk"):                    # films of a level: she walks through its points in turn
 		if not _walk_read:
 			_walk_read = true
@@ -556,7 +574,7 @@ func _card_of(want: String) -> int:
 func _physics_process(_dt: float) -> void:
 	var room_hold := sim.room != null and sim.room.panel    # the menu of the test room holds the game
 	if screens.paused or screens.holding() or room_hold:
-		if (screens.gear_open and opt.has("gear_at")) or (screens.talent_open and opt.has("talent_at")) or (screens.paused and opt.has("pause_at")) or (screens.map_open and opt.has("map_at")) or (room_hold and opt.has("room_panel_at")):
+		if (screens.gear_open and opt.has("gear_at")) or (screens.talent_open and opt.has("talent_at")) or (screens.paused and opt.has("pause_at")) or (room_hold and opt.has("room_panel_at")):
 			steps += 1                 # pictures of the window: shot_at counts on while it holds the run
 		return
 	if opt.has("hurt") and sim.tick == 2:           # after build= and level= filled her up
@@ -626,11 +644,16 @@ func _physics_process(_dt: float) -> void:
 		for g in sim.places.goals:
 			g["done"] = true
 	if opt.has("map_at") and steps == int(opt["map_at"]):
-		steps += 1
 		if opt.has("reveal"):            # pictures: the whole map explored
 			sim.places.explored.fill(1)
-		screens.open_map()
-		return
+			for i in sim.places.list.size():
+				sim.places.list[i]["found"] = true
+				sim.places.list[i]["done"] = i % 2 == 0
+			for i in sim.mev.list.size():
+				sim.mev.list[i]["found"] = true
+				sim.mev.list[i]["state"] = "done" if i % 2 == 0 else "idle"
+		if opt["map_at"] != "0":
+			screens.switch_map()
 	if opt.has("gear_at") and steps == int(opt["gear_at"]):
 		steps += 1
 		screens.open_gear()
@@ -696,6 +719,11 @@ func _process(dt: float) -> void:
 		get_tree().quit()
 	hud.visible = not opt.has("nohud") and not screens.paused and not sim.story.telling()   # the pages of the pause fill the screen
 	overlay.visible = not sim.story.telling()
+	map.free = not screens.open() and not screens.paused
+	map.said = hud.messages_end
+	map.feet = overlay.feet()
+	hud.map_on = map.on and map.free
+	hud.map_hole = map.hole() if hud.map_on else Hud.MAP_HOLE
 	if _testing:
 		hud.test_line = TestMenu.game_line(sim, opt)
 	if _keep and sim.gear.changed:

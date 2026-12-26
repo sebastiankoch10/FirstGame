@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Umrisskarte mit Nebel statt Weltkarte
+Nutzer: kein großes Kartenfenster mehr, Umriss wie in Path of Exile oder Diablo auf Tab, Nebel, bessere Zeichen mit klarem „erledigt“, Ausgang in jedem Feld zu sehen. Gebaut: Umriss über dem laufenden Spiel, Nebel weicht beim Laufen, 27 neue Zeichen, Pfeile an den Toren zum Weg nach unten, Minikarte gleich gezeichnet; Gamepad auf der Karte (Größe, Marker). Altes Fenster und 34 alte Kartenbilder gelöscht.
+Tests: `test only=` map 31, pad 37, story 50, saves 26, hud 12, buff 8, meter 11, pause 19, places 48, resume 23, course 33, gen 66, testmode 24, alle PASS, 0 FAIL; `vault_check.py` PASS; `qa` und `visual-qa` je einmal, Befunde behoben; Gesamtlauf und Lasttest NOT RUN.
+Dateien: `godot/scripts/ui/map_land.gd`, `map_overlay.gd` (neu), `map_window.gd` (gelöscht), `hud.gd`, `screens.gd`, `overlay.gd`, `pad_input.gd`, `godot/scripts/main.gd`, `sim/map_markers.gd`, `godot/shaders/map_field.gdshader`, `map_outline.gdshader`, `godot/assets/ui/map_*.png`, `tests/tools/ui/map_icons.py`, `godot/tests/map_tests.gd`, `pad_tests.gd`, `saves_tests.gd`, `story_tests.gd`, Doku.
+
 ### 26.12.2026 · Claude · Der Scherenschmied in allen Richtungen und Bewegungen
 Fünf Ansichten, neues Werkzeug für steife Glieder: stakst auf den Klingen wie ein Zirkel, reißt beim Schlag die Schere auf und lässt sie zuschnappen. Film per Klick bestätigt („Passt so“). Noch nicht im Spiel, sein Kampf fehlt.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
@@ -139,8 +144,3 @@ Dateien: neu `foe_attacks.gd`, `foe_craft.gd`, `foe_ground.gdshader`, `foe_sand.
 Aufnahmen, Filme und Lasttest laufen auf einem unsichtbaren Windows-Desktop statt in einer Ecke des Laptops (Nutzer, für alle Chats; Regel in `AGENTS.md` „Starten und Testen“). Ursache des letzten Fensters: Laptop-Bildschirm aus, Godot holte es auf den einzigen Bildschirm. Der alte Verschiebe-Code, `--front`, `override.cfg` und `screens.py` sind weg.
 Tests: Godot-Logik, alle 50 Reihen einzeln, 2304 PASS, 0 FAIL; `vault_check.py` PASS; Bild, Bildfolge, Film und Titelbild unsichtbar aufgenommen, ein Wächter fand dabei keines ihrer Fenster auf dem Bildschirm, PASS; abgebrochener Lauf lässt nichts zurück, PASS; Lasttest auf dem unsichtbaren Desktop NOT RUN.
 Dateien: `tests/tools/godot/hidden.py` (neu), `run.py`, `screens.py` (gelöscht), `main.gd`, `title.gd`, `ui.gd`, `godot/Spiel starten.cmd`, `godot/.gitignore`.
-
-### 25.12.2026 · Claude · Blitzechse fertig und im Spiel
-Späher der Wüste aus Glas statt des Skelettspähers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Neues Werkzeug für Tiere auf vier Beinen. Alle Gegner beider Wüstenlevel sind damit gemalt; von den gewählten Bossen will der Nutzer erst andere Fassungen sehen.
-Tests: `run.py import` PASS, Godot-Logik in 50 Teilen 2295 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Zeichenstil, Lesbarkeit auf Glas, Ausholen mit Blitzen, Ränder PASS; Stand, Laufen, Sterben UNKLAR; Einheit der Ansicht von der Seite und Biss FAIL (stehen gelassen, der Nutzer hat die Filme bestätigt); Lasttest NOT RUN.
-Dateien: `tests/tools/bildki/` (`vierbeiner.py`, `bossfassungen.py`, `kriecher.py`, `wesen.py`), `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/storm_lizard.*`, `FirstGame_ArtPack/gegner_2026-12/storm_lizard.*`.

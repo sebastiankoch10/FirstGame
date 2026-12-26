@@ -86,6 +86,11 @@ func _process(dt: float) -> void:
 func _screen(x: float, y: float, h_px: float) -> Vector2:
 	return cam.unproject_position(U.fig3(x, y, h_px) + Vector3(0, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0))
 
+## Where she stands on the screen, never far from its middle (the map over the game lies round that point).
+func feet() -> Vector2:
+	var S := get_viewport_rect().size
+	return _screen(sim.hero.x, sim.hero.y, 0.0).clamp(S * 0.3, S * 0.7)
+
 ## A point art pixels over the feet as the figure shader draws it: two screen pixels per art pixel at 1080 lines,
 ## whatever the depth (U.fig3 leans toward the camera and lands too high on a tall figure).
 func _art(x: float, y: float, art_px: float) -> Vector2:
@@ -146,14 +151,16 @@ func _edge_arrow(g: Vector2, col: Color, word: String) -> bool:
 	var g3 := U.fig3(g.x, g.y, 0.0) + Vector3(0, sim.map.floor_h(g.x, g.y) / U.UNITS_PER_M, 0)
 	var behind := cam.is_position_behind(g3)
 	var q := cam.unproject_position(g3)
-	if not behind and S.has_point(q) and not Hud.MAP_HOLE.has_point(q):
+	if not behind and S.has_point(q) and not _hole().has_point(q):
 		return true
+	if _map_lies():
+		return false
 	var h := _screen(sim.hero.x, sim.hero.y, 0.0)
 	var p := Vector2(clampf(h.x, S.position.x + 1.0, S.end.x - 1.0), clampf(h.y, S.position.y + 1.0, S.end.y - 1.0))
 	var d := (q - p).normalized() if not behind else Vector2(g.x - sim.hero.x, g.y - sim.hero.y).normalized()
 	if d == Vector2.ZERO:
 		return false
-	var tip := p + d * _edge(p, d, S, Hud.MAP_HOLE)
+	var tip := p + d * _edge(p, d, S, _hole())
 	var a := 0.85 + 0.15 * sin(time * 1000.0 / 220.0)
 	_arrow(tip, d, col, a)
 	var w := tip - d * 64.0
@@ -183,6 +190,14 @@ func _portal_hint() -> void:
 		var c := _screen(sim.hero.x, sim.hero.y, 0.0)
 		draw_arc(c, 24.0 * GUI, 0.0, TAU, 40, Color(0, 0, 0, 0.45), 3.0 * GUI, true)
 		draw_arc(c, 24.0 * GUI, -PI * 0.5, -PI * 0.5 + TAU * f, 40, PORTAL_HINT_COL, 3.0 * GUI, true)
+
+## The map over the game shows the ways itself, at its own rim: no second arrow beside it.
+func _map_lies() -> bool:
+	return hud != null and hud.map_on
+
+## The corner of the minimap, or the column of the map while it lies over the game.
+func _hole() -> Rect2:
+	return hud.map_hole if hud != null else Hud.MAP_HOLE
 
 ## The arrow at the edge of the screen with its tip at tip, pointing along d (spr_uk_way of the K75 kit).
 func _arrow(tip: Vector2, d: Vector2, col: Color, a: float) -> void:
@@ -231,7 +246,7 @@ func _markers() -> void:
 	if M.is_empty():
 		return
 	var S := _safe()
-	var hole := Hud.MAP_HOLE
+	var hole := _hole()
 	var h := _screen(sim.hero.x, sim.hero.y, 0.0)
 	var p := Vector2(clampf(h.x, S.position.x + 1.0, S.end.x - 1.0), clampf(h.y, S.position.y + 1.0, S.end.y - 1.0))
 	var now := Time.get_ticks_msec()
@@ -243,7 +258,9 @@ func _markers() -> void:
 		var behind := cam.is_position_behind(g3)
 		var q := cam.unproject_position(g3)
 		if not behind and S.has_point(q) and not hole.has_point(q):
-			MapLand.marker(self, m, q.x, q.y, now)
+			MapLand.marker(self, m, q.x, q.y, now, 46.0)
+			continue
+		if _map_lies():
 			continue
 		var d := (q - p).normalized() if not behind else Vector2(mx - sim.hero.x, my - sim.hero.y).normalized()
 		if d == Vector2.ZERO:
@@ -251,7 +268,7 @@ func _markers() -> void:
 		var t := _edge(p, d, S, hole)
 		_arrow(p + d * t, d, MapMarkers.COLS[int(m["col"])], a)
 		var b := p + d * (t - 69.0)                 # which mark: its small pin behind the arrow
-		MapLand.marker(self, m, b.x, b.y + 10.0, now, true)
+		MapLand.marker(self, m, b.x, b.y + 13.0, now, 30.0)
 
 ## The safe part of the screen for marks and arrows: under the time or the bar of a boss, above the globes and the
 ## plate (map_marker_screen).

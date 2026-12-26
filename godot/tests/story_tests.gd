@@ -316,7 +316,7 @@ func test_question() -> void:
 	var scr := Screens.new()
 	scr.setup(s, Sfx.new())
 	scr._process(0.016)
-	var shut := not scr.open_pause() and not scr.open_map() and scr.mode == "tale"
+	var shut := not scr.open_pause() and scr.open() and scr.mode == "tale"
 	var Q := scr.tale
 	Q.input(_typed("x"))
 	var early := Q.typed == ""
