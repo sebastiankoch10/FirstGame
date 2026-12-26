@@ -117,6 +117,19 @@ float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+#ifdef ECHO
+float soft_noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float cover(vec2 off) {              // of the picture, `off` image pixels aside, never out of its cell
+	vec2 one = 1.0 / (grid * cell);
+	return texture(atlas, clamp(v_uv + off * one, v_cell0 + 0.5 * one, v_cell0 + 1.0 / grid - 0.5 * one)).a;
+}
+#endif
+
 void fragment() {
 #ifdef BEHIND
 	DEPTH = depth_round_hero(FRAGCOORD.z, VERTEX.z, SCREEN_UV, PROJECTION_MATRIX);
@@ -132,6 +145,43 @@ void fragment() {
 	if (hash21(floor(v_px)) < v_dissolve) {
 		discard;
 	}
+#ifdef ECHO
+#ifdef HALO
+	float near_a = 0.0, far_a = 0.0;
+	for (int i = 0; i < 12; i++) {
+		vec2 way = vec2(cos(float(i) * 0.5236), sin(float(i) * 0.5236));
+		vec2 between = vec2(cos(float(i) * 0.5236 + 0.2618), sin(float(i) * 0.5236 + 0.2618));
+		near_a += (cover(way * 3.0) + cover(between * 6.0)) / 24.0;
+		far_a += (cover(way * 9.5) + cover(between * 13.0)) / 24.0;
+	}
+	ALBEDO = v_tint * (1.0 + 1.6 * near_a);
+	ALPHA = clamp((near_a * 0.62 + far_a * 0.42) * v_flash, 0.0, 1.0);
+#else
+	float gone = abs(v_flash);
+	vec2 at = (v_uv - v_cell0) * grid * cell;                                    // image pixels in its cell
+	float cut = (at.y - origin.y + 84.0) + (at.x - origin.x) * 0.55;             // from the slope of the cut, above it negative
+	if (cut * sign(v_flash) > 0.0 || c.a < 0.03) {
+		discard;
+	}
+	float n = soft_noise(at * 0.085) * 0.65 + soft_noise(at * 0.24 + 7.0) * 0.35;
+	float left = n * 0.62 + clamp(abs(cut) / 120.0, 0.0, 1.0) * 0.52 - smoothstep(0.26, 1.0, gone) * 1.2;
+	if (left < 0.0) {
+		discard;
+	}
+	float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+	vec3 silk = mix(vec3(0.16, 0.004, 0.012), vec3(0.80, 0.13, 0.09), smoothstep(0.01, 0.9, lum));     // red silk: it stands out of a dark crowd
+	silk = mix(silk, c.rgb * 0.8, 0.18 * (1.0 - gone));
+	float rim = 0.0;                   // the outer edge only: past a small gap in the drawing there is more of her
+	for (int i = 0; i < 4; i++) {
+		vec2 way = vec2(cos(float(i) * 1.5708), sin(float(i) * 1.5708));
+		rim = max(rim, 1.0 - max(cover(way * 3.0), max(cover(way * 9.0), cover(way * 16.0))));
+	}
+	float burn = exp(-left * 13.0) * smoothstep(0.18, 0.34, gone);
+	float slit = exp(-abs(cut) * 0.32) * (1.0 - smoothstep(0.0, 0.55, gone));
+	ALBEDO = silk + v_tint * (rim * 1.5 + burn * 2.6) + mix(v_tint, vec3(1.0, 0.92, 0.8), 0.7) * slit * 3.0;
+	ALPHA = clamp(c.a * 1.6, 0.0, 1.0) * smoothstep(0.0, 0.05, left) * (1.0 - smoothstep(0.75, 1.0, gone)) * 0.94;
+#endif
+#else
 #ifdef CUT
 	if (v_row > v_cut) {
 		discard;
@@ -200,8 +250,10 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	}
 #endif
+#endif
 }
 
+#ifndef ECHO
 #ifndef GLOW
 void light() {
 	vec3 lit = mix(vec3(dot(LIGHT_COLOR, vec3(0.3, 0.59, 0.11))), LIGHT_COLOR, light_hue);
@@ -216,4 +268,5 @@ void light() {
 	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT + ATTENUATION * lit / PI * light_gain, vec3(light_cap));
 #endif
 }
+#endif
 #endif

@@ -217,11 +217,8 @@ func handle(e: Dictionary) -> void:
 					flash(p, Color(1.0, 0.3, 0.2), 6.0, 5.0, 0.2, 0.0, 0.0)      # no gleam: glass and water would show it as a red ball under her
 		"perfect_dodge":
 			audio.play("heavy_counter", 1.0)
-			if enabled:
-				var p := _fig(e["x"], e["y"], 28.0)
-				glow(p, PALE, 6.0, 0.2, 1.3, 0.2)
-				flash(p, PALE, 6.0, 5.0, 0.25)
-				ring(e["x"], e["y"], 8.0, 90.0, 0.25, PALE, 2.5, 0.05)
+			if enabled:                    # the picture of it is DodgeView
+				flash(_fig(e["x"], e["y"], 28.0), PALE, 3.0, 4.0, 0.2)
 		"dodge":
 			if enabled:
 				_wet(e["x"], e["y"], 0.5, 0.4, 0.4)
@@ -446,8 +443,6 @@ func handle(e: Dictionary) -> void:
 				_beam(e)
 		"wel_blast", "wel_shatter", "wel_freeze", "wel_arc", "wel_soul_hit", "ar_burn", "ar_orbit", "ar_shatter", "ar_crown":
 			_element(e)
-		"element_seen":
-			audio.play("ui_click", 0.7)
 
 ## Three charges of the Arkanistin discharge (combo_discharge): the Arkane Welle runs out from her as light over the
 ## ground with the air bending at its front; the Sternenstrahl starts with a golden flash, its blows draw it (_beam).

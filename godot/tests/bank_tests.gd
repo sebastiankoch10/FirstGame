@@ -62,7 +62,7 @@ func test_bank() -> void:
 	B.gain(s, 2, 5.0)
 	B.gain(s, 2, 3.0)
 	T.check("elements: a particle counts on the account of its element and for the run", T.near(B.stock[2], 8.0) and T.near(B.run[2], 8.0) and T.near(B.total(), 8.0))
-	T.check("elements: the first of an element says so once", T.events(s, "element_seen").size() == 1 and B.seen[2] == 1)
+	T.check("elements: the first of an element lights its stone and says nothing", s.take_events().is_empty() and B.seen[2] == 1 and B.seen[3] == 0)
 	T.check("elements: a version needs 500 particles of its element and no talent point", s.talents.spent() == 0 and B.buy_reason("k_core", 0).begins_with("Zu wenig Feuer"))
 	B.stock[0] = 600.0
 	B.stock[1] = 500.0

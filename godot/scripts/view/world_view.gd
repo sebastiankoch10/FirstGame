@@ -91,6 +91,7 @@ const FOX_RUN_OX := {"down": [-2, -2, 0, 3, 0, 2, 1, -1], "down_left": [-8, 0, -
 
 var sim: Sim
 var hero_batch := FigurePages.new()
+var dodge := DodgeView.new()            # what a perfect dodge looks like
 var hero_ghost := FigurePages.new()      # her figure and a pale line where enemies or walls cover her
 var living: LivingHero                   # the life in the Samurai's figure (null for the Arkanistin and with `nolife`)
 var life := true                         # false: the Samurai as she was before LivingHero (option nolife: films side by side)
@@ -245,6 +246,8 @@ func setup(s: Sim) -> void:
 	add_child(hero_batch)
 	hero_ghost.setup(ARCANIST if mage else SAMURAI, 1, FigureBatch.GHOST if mage or not life else LivingHero.GHOST, 0.5)
 	add_child(hero_ghost)
+	dodge.setup(sim, ARCANIST if mage else SAMURAI)
+	add_child(dodge)
 	if not mage and life:
 		living = LivingHero.new()
 		living.setup(SAMURAI, hero_batch, hero_ghost, self)
@@ -621,6 +624,7 @@ func _door(e: Dictionary) -> void:
 ## A gate of the boss place shuts (Course._gates_step; it is out of view then): its wings turn shut, its closures stand.
 func handle(e: Dictionary) -> void:
 	answer.handle(e)
+	dodge.handle(e)
 	if e["t"] == "mev_door":
 		_door(e)
 		return
@@ -767,6 +771,7 @@ func _hero(dt: float) -> int:
 	hero_ghost.begin()
 	hero_ghost.add(pos, frame, flip, 0.0, hero.jump_height, tint, 0.0, false, 1.0, false, on_legs)
 	hero_ghost.end()
+	dodge.update(0.0 if sim.paused() else dt, pos, frame, flip, hero.jump_height)
 	var shrink := 1.0 - 0.45 * clampf(hero.jump_height / Hero.JUMP_HEIGHT, 0.0, 1.0)
 	# as large as the circle that can be hit (hero.gd BODY_R and the edge of a shot), and round on the ground as it is
 	var spot := Vector2.ONE * 2.0 * (Hero.BODY_R + Shots.HIT_R) / U.UNITS_PER_M * 1.12 * shrink

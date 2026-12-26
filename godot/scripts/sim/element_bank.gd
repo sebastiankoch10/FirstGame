@@ -24,7 +24,7 @@ const BOSS_VALUE := {"mini": 6.0, "main": 10.0}
 const RNG_MOD := 2147483647
 
 var stock := PackedFloat32Array()   # the account per element (total)
-var seen := PackedByteArray()       # found once (the first one says so)
+var seen := PackedByteArray()       # found once (its stone is lit in the talent window)
 var run := PackedFloat32Array()     # gathered in this run (end screen)
 var owned := {}                     # "k_core.fire" -> true
 var active := {}                    # "k_core" -> element index
@@ -76,9 +76,7 @@ func gain(sim, el: int, v: float) -> void:
 	stock[el] += v
 	run[el] += v
 	changed = changed or not dev
-	if seen[el] == 0:
-		seen[el] = 1
-		sim.emit({"t": "element_seen", "el": el, "name": NAMES[el]})
+	seen[el] = 1
 
 static func key(group: String, el: int) -> String:
 	return group + "." + IDS[clampi(el, 0, COUNT - 1)]

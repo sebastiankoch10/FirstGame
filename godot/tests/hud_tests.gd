@@ -12,6 +12,7 @@ func run_all(runner) -> void:
 	test_trail()
 	Ui.pad_pointer = Vector2.INF
 	test_lines()
+	test_dodge()
 
 ## Looks at every part once more; how many of those with something to compare draw anew.
 func _anew(h: Hud) -> int:
@@ -128,3 +129,30 @@ func test_lines() -> void:
 	for k in Ui.LINES_KEPT + 5:
 		Ui.line(Ui.hud(), str(k), 18)
 	T.check("text: only so many lines are kept", Ui._line_n <= Ui.LINES_KEPT, str(Ui._line_n))
+
+## A perfect dodge and a new element say nothing (user 26.12.2026); the dodge is a picture (DodgeView).
+func test_dodge() -> void:
+	var s := Sim.new(Campaign.DEFAULT, 1)
+	var h := Hud.new()
+	h.setup(s)
+	s.take_events()
+	s.bank.gain(s, 2, 3.0)
+	s.horde._perfect(s, s.horde.spawn_base(s, s.hero.x + 60.0, s.hero.y))
+	var E := s.take_events()
+	var hits := E.filter(func(e): return e["t"] == "perfect_dodge")
+	for e in E:
+		h.handle(e)
+	T.check("dodge: a perfect one opens the counter and puts no words on the screen", hits.size() == 1 and s.heavy.counter_until > s.time and h.toasts.is_empty(), str(h.toasts))
+	var v := DodgeView.new()
+	v.setup(s, WorldView.SAMURAI)
+	v.handle(hits[0])
+	v.update(0.1, Vector3.ZERO, 0, false, 0.0)
+	v.handle(hits[0])
+	T.check("dodge: the blow of many at once is one picture", T.near(v._t, 0.1))
+	T.check("dodge: her outline glows while the counter waits", v._ready > 0.5)
+	s.heavy.counter_until = -10.0
+	for i in 60:
+		v.update(0.02, Vector3.ZERO, 0, false, 0.0)
+	T.check("dodge: a second later nothing of it is left", v._ready < 0.02 and v._t > DodgeView.TIME)
+	v.free()
+	h.free()

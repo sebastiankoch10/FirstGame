@@ -131,8 +131,6 @@ func handle(e: Dictionary) -> void:
 			toast(e["text"], Ui.GOLD_HI)
 		"mev_found", "mev_portal", "stage_next", "run_resumed", "test_start":   # a generated map, the way down, a resumed run, a test
 			toast(e["text"], e["col"])
-		"perfect_dodge":
-			toast("Perfekt ausgewichen - Konter bereit", Ui.GOLD_HI)
 		"revive":
 			toast("Weiter! Noch %d Leben" % int(e["lives"]), Ui.UP)
 		"ab_learn":
@@ -147,8 +145,6 @@ func handle(e: Dictionary) -> void:
 			toast(e["name"], Arcane.FLAWLESS_COL if e["flawless"] else Arcane.CHARGE_COL)
 		"talent_stage":
 			toast("Klassenbaum: %s" % e["name"], TalentWindow.POINT_COL)
-		"element_seen":
-			toast("Neues Element entdeckt: %s" % e["name"], Ui.element_col(e["el"]))
 		"account_level":
 			var np := int(e["points"])
 			toast("Kontostufe %d: +%d Talentpunkt%s" % [int(e["level"]), np, "e" if np > 1 else ""], Account.TOAST_COL)
@@ -497,16 +493,12 @@ static func point(ci: CanvasItem, c: Vector2, r: float, col: Color, rim: Color, 
 func _charges_state() -> Variant:
 	if sim.paused():
 		return HudPart.NONE
-	if sim.heavy.counter_until > sim.time:
-		return null                       # its word blinks
 	var A := sim.arcane
 	return [A.charge, A.flawless, A.lost_n if A.lost > 0.0 else 0, Arcane.has_flawless(sim)] if A.enabled and Arcane.has_charge(sim) else HudPart.NONE
 
 ## Right of the row: the charges of the Arkanistin's discharges (blue for the Arkane Welle, golden for the Sternenstrahl,
-## red for a moment when a hit clears them). The Samurai's counter as a word over the row.
+## red for a moment when a hit clears them).
 func _charges(ci: CanvasItem) -> void:
-	if sim.heavy.counter_until > sim.time:
-		Ui.text(ci, Ui.hud_b(), W * 0.5, HITS_Y - 28.0, "KONTER", 18, Color(Ui.GOLD_HI, 0.75 + 0.25 * sin(time * 14.0)), 1, 0.8)
 	var A := sim.arcane
 	if not A.enabled or not Arcane.has_charge(sim):
 		return
