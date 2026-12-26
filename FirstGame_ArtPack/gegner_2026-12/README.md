@@ -5,5 +5,6 @@ Gegner, die der Nutzer am 24.12.2026 auf den Tafeln gewählt hat (`../auswahl_20
 Fertige Atlanten (`.png` mit `.json`), ins Spiel mit `tests/tools/godot/import_assets.py figures=NAME`:
 - `baboon`: Laubpavian C, über die alten Haltungen gemalt (`tests/tools/bildki/helden.py`, Figur `pavian`).
 - `forest_snake`: Waldschlange C, aus dem gewählten Bild entwickelt (`tests/tools/bildki/wesen.py`, Figur `schlange`).
+- `forest_wisp`, `forest_wisp_great`: Irrlicht klein und groß A, aus den gewählten Bildern bewegt (`tests/tools/bildki/lichter.py`, Figuren `klein` und `gross`).
 
-`haltung/`: die alten Atlanten, aus denen `helden.py` Haltung und Größe nimmt (Laubpavian, Irrlichter, Elite-Wächter; die letzten vier sind noch nicht neu gemalt).
+`haltung/`: die alten Atlanten, aus denen `helden.py` Haltung und Größe nimmt (Laubpavian, Elite-Wächter; die Elite-Wächter sind noch nicht neu gemalt).

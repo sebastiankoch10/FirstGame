@@ -30,7 +30,6 @@ BOARDS = {
     "snake": dict(file="forest_snake_8dir_6actions.png", order=ORDER_DOWN, dark=True, height=62, lift=0),
     "wisp": dict(file="forest_wisp_8dir_6actions_and_elite.png", order=ORDER_DOWN, dark=True, height=74, lift=12, grid_w=1287),
 }
-ELITE = dict(box=(1290, 150, 1536, 720), height=132, lift=14)
 
 
 

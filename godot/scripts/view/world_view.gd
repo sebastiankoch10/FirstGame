@@ -59,6 +59,13 @@ const GUARDIAN_PAINTED := ["golden_guard"]
 static var horde_blade: Array = [false, true, true, true]
 ## The other creatures of the forest (Horde.K_FAIRY ..), painted figures like the skeletons; only the forest has them.
 const FOREST_FIGURES := ["forest_fairy", "forest_snake", "forest_wisp", "forest_wisp_great"]
+## The soft light of a wisp's flame (figures are cut hard, a glow in their pictures would be a disc): kind -> height of the
+## flame above its foot, width of the shine behind the body and of the flame's own before it, in pixels; how strong they are
+## in each picture of its cast.
+const WISP_LIGHT := {Horde.K_WISP: [72.0, 150.0, 62.0], Horde.K_WISP_GREAT: [128.0, 260.0, 112.0]}
+const WISP_CAST := [0.3, 0.16, 0.06, 0.06, 1.3, 1.15, 0.75, 0.45]
+const WISP_COL := Color(0.28, 0.86, 0.90)
+const WISP_GLOW := preload("res://shaders/wisp_light.gdshader")
 const KIND_CAP := [320, 320, 160, 4, 64, 96, 64, 8]
 const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5, 6.0, 10.0, 10.0, 8.0, 8.0]
@@ -102,6 +109,7 @@ var tables: Array = []            # per kind: pose cells by action and facing
 var blobs := MultiMeshInstance3D.new()
 var shots := MultiMeshInstance3D.new()
 var motes := MultiMeshInstance3D.new()
+var wisp_lights: MultiMesh = null  # the light of the wisps, only in the forest
 var areas := MultiMeshInstance3D.new()
 var boss_view := BossView.new()   # the bosses: figures, the matter of their attacks, cauldrons
 const PICKUP_SHAPE := {"heal": "flask", "bomb": "bombshell", "magnet": "horseshoe", "chest": "chest"}
@@ -242,6 +250,7 @@ func setup(s: Sim) -> void:
 			tables.append(fb.table(ACTIONS))
 			horde_blade.append(false)
 			add_child(fb)
+		wisp_lights = _wisp_multimesh(2 * (int(KIND_CAP[Horde.K_WISP]) + int(KIND_CAP[Horde.K_WISP_GREAT])))
 	add_child(hero_batch)
 	hero_ghost.setup(ARCANIST if mage else SAMURAI, 1, FigureBatch.GHOST if mage or not life else LivingHero.GHOST, 0.5)
 	add_child(hero_ghost)
@@ -338,6 +347,43 @@ func _flat_multimesh(shader: Shader, cap: int, priority: int, custom: bool, mat:
 	mm.instance_count = cap
 	mm.visible_instance_count = 0
 	return mm
+
+func _wisp_multimesh(cap: int) -> MultiMesh:
+	var mat := ShaderMaterial.new()
+	mat.shader = WISP_GLOW
+	mat.set_shader_parameter("noise_tex", load("res://assets/fx/noise.png"))
+	var quad := QuadMesh.new()
+	quad.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = cap
+	mm.visible_instance_count = 0
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 80, 400))
+	add_child(node)
+	return mm
+
+## The two lights of the n-th wisp, of kind k: foot and lift as in FigureBatch.add, act and fr what its body shows, own its
+## own number, covers 1 when the heroine stands behind it: then it must not outshine her.
+func _wisp_light(n: int, k: int, foot: Vector3, lift: float, size: float, act: int, fr: int, own: int, covers: float) -> void:
+	var strong := 0.3 + 0.06 * sin(time * 9.0 + own)
+	if act == Horde.A_ATTACK:
+		strong = WISP_CAST[mini(fr, 7)]
+	elif act == Horde.A_HURT:
+		strong = 0.05
+	var L: Array = WISP_LIGHT[k]
+	strong *= 1.0 - 0.8 * covers
+	var c := WISP_COL.srgb_to_linear()
+	for near in 2:
+		var wide: float = L[1 + near] * size
+		wisp_lights.set_instance_transform(n * 2 + near, Transform3D(Basis.from_scale(Vector3(wide, wide * (1.0 + 0.25 * near), wide)), foot))
+		wisp_lights.set_instance_color(n * 2 + near, Color(c.r, c.g, c.b, strong * (1.0 + 0.8 * near)))
+		wisp_lights.set_instance_custom_data(n * 2 + near, Color(fmod(own * 0.618, 1.0), L[0] * size + lift * 2.0, near, 0))
 
 func _orb_multimesh(cap: int, rim: float) -> MultiMesh:
 	var mat := ShaderMaterial.new()
@@ -846,6 +892,7 @@ func _horde(dt: float, nb: int) -> int:
 	var white := 0.45                              # with runes they are hit so often that they would stay white
 	var scales := H.scale
 	var packs := H.pack
+	var lit := 0
 	for i in H.count:
 		var ex := xs[i]
 		var ey := ys[i]
@@ -875,7 +922,7 @@ func _horde(dt: float, nb: int) -> int:
 			-1:
 				pass
 			Horde.A_ATTACK when k >= Horde.K_FAIRY and cast_t[i] >= 0.0:
-				fr = 1 if cast_t[i] >= float(Horde.FOREST[k]["warn"]) else 0
+				fr = _cast_frame(cast_t[i], float(Horde.FOREST[k]["warn"]), cnt)
 			Horde.A_WALK:
 				# every figure starts its walk at its own step, so a troop does not march like copies
 				fr = int((h_clock[i] + (h_ids[i] % 16) * 0.13) * WALK_RATE[k] * H.stride(i) * (0.45 if cnt == 2 else 1.0)) % cnt
@@ -926,11 +973,19 @@ func _horde(dt: float, nb: int) -> int:
 			tint.a = _foe_lean(h_ids[i])
 		var lift := lifts[i]
 		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], flashes[i] * flashes[i] * white, lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, scales[i], rim)
+		if k >= Horde.K_WISP and wisp_lights != null and lit * 2 < wisp_lights.instance_count:
+			var half: float = WISP_LIGHT[k][1] * scales[i] / 4.0        # two pixels are one unit of the world
+			var before := ey - sim.hero.y
+			var covers := (1.0 - smoothstep(half * 0.8, half * 1.4, absf(ex - sim.hero.x))) * smoothstep(-12.0, 0.0, before) * (1.0 - smoothstep(half * 2.0, half * 2.8, before))
+			_wisp_light(lit, k, U.to3(ex, ey, eh), lift, scales[i], action[i], fr, h_ids[i], covers)
+			lit += 1
 		if nb < cap:
 			var bs: float = BLOB_SIZE[k] * scales[i] * (1.0 - 0.4 * clampf(lift / 56.0, 0.0, 1.0))
 			mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(bs, 1, bs * 0.5)), U.to3(ex, ey, eh + 1.2)))
 			mm.set_instance_color(nb, Color(1, 1, 1, 1))
 			nb += 1
+	if wisp_lights != null:
+		wisp_lights.visible_instance_count = lit * 2
 	# the fallen are pushed a step in the direction of the blow and dissolve
 	var gi := ghosts.size() - 1
 	while gi >= 0:
@@ -990,6 +1045,13 @@ func _foe_lean(id: int) -> float:
 		FoeAttacks.STRIKE:
 			return 0.17 * side * smoothstep(0.0, 0.07, t)
 	return 0.17 * side * (1.0 - smoothstep(0.0, 1.0, t / float(A["D"]["recover"])))
+
+## The picture of a forest creature's cast at t: drawing in through the warning, then the burst (Horde.FOREST_POSE). Older
+## figures have one picture for each.
+func _cast_frame(t: float, warn: float, cnt: int) -> int:
+	if cnt < 8:
+		return 1 if t >= warn else 0
+	return mini(3, int(t / warn * 4.0)) if t < warn else mini(7, 4 + int((t - warn) / Horde.FOREST_POSE * 4.0))
 
 ## The picture of the guardian (guardian_dormant_step, guardian_step): resting and rising facing down, walking in its
 ## eight directions, standing in the first walk picture, its blow over the time of the blow, its heavy strike like a

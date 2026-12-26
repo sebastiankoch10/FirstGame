@@ -12,7 +12,7 @@ Four frames of one animation share one picture: they come out with the same face
 time. Seed 202 keeps every pose; 11 paints its own. A frame painted more than once comes from the sheet that keeps to
 its pose best; a sheet field in verworfen.json ("sheet/frame", sorted out by eye) is never taken, the sheet named for a
 frame in gewaehlt.json always.
-FIGUR: samurai, arkanistin, fuchs, pavian, irrlicht, irrlicht_gross, waechter_wald, waechter_tempel. The looks are the ones the user chose on 23.12.2026 (art_paths.HEROES_PAINTED). The
+FIGUR: samurai, arkanistin, fuchs, pavian, waechter_wald, waechter_tempel. The looks are the ones the user chose on 23.12.2026 (art_paths.HEROES_PAINTED). The
 old atlases are kept in its folder "haltung". The Samurai was drawn in coarse pixels: her new atlas has twice the
 resolution. Her blade is drawn into every pose as one long slim nodachi before painting, so it is always the same sword.
 """
@@ -84,17 +84,6 @@ FIGURES = {
         "fallen": ("death", 4, "it lies collapsed flat on the ground, low and wide: a heap of dry brown leaves over head and "
                                "back, short silver grey fur on arms and legs, bare grey hands on the ground.",
                    " A cracked bronze temple mask covers the upper half of the face, grey muzzle below it.")},
-    # the two wisps of the forest, look A (as before, painted anew); the great one is a single picture
-    "irrlicht": {
-        "atlases": ["forest_wisp"], "home": art_paths.ENEMIES_PAINTED, "scale": 2.3, "out": 1, "fur": "cool", "wide": True,
-        "kind": "floating will-o'-the-wisp",
-        "look": "a bright teal flame inside a small cage of dark brown roots, a little roof of bark and green leaves above "
-                "it, strands of dull teal smoke above and below."},
-    "irrlicht_gross": {
-        "atlases": ["forest_wisp_great"], "home": art_paths.ENEMIES_PAINTED, "scale": 1.5, "out": 1, "fur": "cool", "wide": True,
-        "kind": "large floating will-o'-the-wisp",
-        "look": "a bright teal flame inside a big round cage of dark brown roots with green and yellow leaves, a long "
-                "spiral of teal smoke above it and long strands of teal smoke below."},
     # the two elite guardians, look A (as before, painted anew over the pictures of their 3D models)
     "waechter_wald": {
         "atlases": ["guardian_wald"], "home": art_paths.ENEMIES_PAINTED, "scale": 1.0, "out": 1, "fur": "gold", "wide": True,

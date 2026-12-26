@@ -43,12 +43,12 @@ ACTORS = {
     "skeleton_warrior": {"painted": True, "dirs": DIRS8},
     "skeleton_scout": {"painted": True, "dirs": DIRS8},
     "skeleton_guard": {"painted": True, "dirs": DIRS8},
-    # the other creatures of the forest in the late levels, cut from Codex' painted boards of 29.11.2026 at the
-    # resolution of the screen; one pose per action and facing, the great wisp is one pose for every facing
+    # the other creatures of the forest in the late levels; the fairy is still cut from Codex' painted board of 29.11.2026
+    # at the resolution of the screen, one pose per action and facing
     "forest_fairy": {"board": "fairy", "dirs": DIRS8},
     "forest_snake": {"painted": True, "dirs": DIRS5},        # look C of 24.12.2026 (tests/tools/bildki/wesen.py)
-    "forest_wisp": {"board": "wisp", "dirs": DIRS8},
-    "forest_wisp_great": {"board": "elite", "dirs": DIRS8},
+    "forest_wisp": {"painted": True, "dirs": DIRS5},         # looks A of 24.12.2026 (tests/tools/bildki/lichter.py)
+    "forest_wisp_great": {"painted": True, "dirs": DIRS5},
     # the Laubpavian, the horde of the sunken temple, look C of 24.12.2026: painted anew by the local image AI over
     # the old poses (tests/tools/bildki/helden.py), eight pictures per pose, one image pixel is one screen pixel
     "baboon": {"painted": True, "dirs": DIRS5},
@@ -199,15 +199,8 @@ def board_frames(board):
     is twice the enemy's height in art pixels, so one image pixel is one screen pixel."""
     sys.path.insert(0, str(ROOT / "tests" / "tools" / "enemies"))
     import import_forest_enemies as B  # noqa: E402
-    if board == "elite":                                             # one pose, cut out of the wisp's board
-        cfg = dict(B.ELITE, order=B.ORDER_DOWN)
-        im = np.asarray(Image.open(B.source_dir() / B.BOARDS["wisp"]["file"]).convert("RGBA")).copy()
-        x0, y0, x1, y1 = B.ELITE["box"]
-        pose = B.tight(B.keyed(im[y0:y1, x0:x1]))
-        cells = [[pose] * 8 for _ in range(6)]
-    else:
-        cfg = B.BOARDS[board]
-        cells = B.cut_board(board)
+    cfg = B.BOARDS[board]
+    cells = B.cut_board(board)
     factor = 2.0 * cfg["height"] / float(np.median([cells[0][c].shape[0] for c in range(8)]))
     poses = [[_resized(cells[r][c], factor) for c in range(8)] for r in range(6)]
     lift = 2 * cfg.get("lift", 0)                                    # a hovering creature floats above its ground

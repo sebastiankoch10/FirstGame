@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Irrlicht klein und groß gemalt und im Spiel
+Fünf Ansichten, neues Werkzeug für schwebende Lichter: Rauch weht, Flamme flackert, beim Angriff zieht sich das Licht zusammen und lodert auf, beim Tod erlischt es und fällt. Film per Klick bestätigt („Passt so“). Im späten Wald anstelle der alten Bilder; keine Zahl geändert. Alte Haltungsbilder der Irrlichter entfernt.
+Tests: `core` 185 PASS, `foe` 35 PASS, `vault_check.py` PASS, `visual-qa` PASS nach einer Nachbesserung (Licht des großen Irrlichts überstrahlte die Heldin dahinter, es geht jetzt zurück). Lasttest NOT RUN.
+Dateien: `tests/tools/bildki/lichter.py` (neu), `bossfiguren.py`, `helden.py`, `import_assets.py`, `import_forest_enemies.py`, `godot/scripts/view/world_view.gd`, `godot/shaders/wisp_light.gdshader` (neu), `godot/assets/figures/forest_wisp*`, `FirstGame_ArtPack/gegner_2026-12/`, Doku.
+
 ### 26.12.2026 · Claude · Kämpfe in der Bosshalle mit dem Bot gemessen
 24 Kämpfe einzeln und vier ganze Läufe, keine Zahl geändert; Ergebnis in [[Bugs & Ideen]] „Bosshallen“. Der Bot geht jetzt zum Miniboss, der den Sprung aufhält; die Zeile je Bosskampf in `bench.gd` zählt den Schaden nur aus diesem Kampf.
 Tests: `test only=` course 41, course_worlds 16, core 185, gen 64, rune 87, world 44, picture 13, alle PASS, 0 FAIL; `vault_check.py` PASS; `qa` NOT RUN (unter 150 Zeilen), Gesamtlauf und Lasttest NOT RUN.
@@ -142,8 +147,3 @@ Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/foe_tests.gd`, Doku.
 Nutzer: „es kommen immer nur dieselben 3 Zauber“. Ursache: `main.gd` startete jedes echte Spiel mit der Zufallszahl 1, die erste Auswahl war immer Heilquelle, Hagelschlag, Bollwerk. Jetzt eigene Zahl je Lauf (`Sim.seed_for`); 400 Läufe: vorher 1, jetzt 400 verschiedene erste Auswahlen. Reste von Level-Elementen gibt es keine.
 Tests: Godot-Logik, alle 52 Reihen einzeln, 2496 PASS, 0 FAIL (davon 4 neu in `only=ability`, 8 aus einer offenen fremden Änderung an der Horde); `vault_check.py` PASS; `qa` ohne Fehler im Code, fehlende Doku-Zeilen ergänzt; `visual-qa` und Lasttest NOT RUN (Aussehen und Leistung nicht betroffen).
 Dateien: `sim.gd`, `main.gd`, `test_menu.gd` (`godot/scripts/`), `ability_tests.gd`, `room_tests.gd` (`godot/tests/`), Doku.
-
-### 26.12.2026 · Claude · Horde tritt näher heran, bevor sie zuschlägt
-Fund aus dem Umbau der Zauber: Normale Gegner holten bei 48 aus, ihr Hieb reicht bis 43, Krieger trafen eine stehende Heldin erst nach 18 s. Drei Lösungen gemessen, Nutzer wählte per Klick „Näher herantreten“: Ausholen ab 40. Zahlen in [[Kampf & Begegnungen]] „Halbes Tempo und Trupps“.
-Tests: Godot-Logik, alle 52 Reihen einzeln, 2484 PASS, 0 FAIL (fünf neue Prüfungen in `only=foe`); `vault_check.py` PASS; `qa` PASS; `visual-qa` ohne FAIL: Heldin bei Krieger und Späher und Warnfläche der Wache PASS, Heldin hinter der Wache und Ausholen von Späher und Wache unklar ([[Bugs & Ideen]]), Gleiten beim Übergang vom Gehen zum Hieb NOT RUN; Lasttest NOT RUN.
-Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/foe_tests.gd`, Doku.

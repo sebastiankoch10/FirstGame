@@ -1,184 +1,121 @@
 {
  "cell": [
-  153,
-  194
+  152,
+  237
  ],
  "origin": [
-  74,
-  193
+  79,
+  210
  ],
  "cols": 26,
- "rows": 3,
+ "rows": 6,
  "dirs": [
   "down",
   "down_left",
   "left",
   "up_left",
-  "up",
-  "up_right",
-  "right",
-  "down_right"
+  "up"
  ],
  "anims": {
   "idle_down": [
    0,
-   1
+   8
   ],
   "idle_down_left": [
-   1,
-   1
+   8,
+   8
   ],
   "idle_left": [
-   2,
-   1
+   16,
+   8
   ],
   "idle_up_left": [
-   3,
-   1
+   24,
+   8
   ],
   "idle_up": [
-   4,
-   1
-  ],
-  "idle_up_right": [
-   5,
-   1
-  ],
-  "idle_right": [
-   6,
-   1
-  ],
-  "idle_down_right": [
-   7,
-   1
+   32,
+   8
   ],
   "walk_down": [
-   8,
-   2
+   40,
+   8
   ],
   "walk_down_left": [
-   10,
-   2
+   48,
+   8
   ],
   "walk_left": [
-   12,
-   2
+   56,
+   8
   ],
   "walk_up_left": [
-   14,
-   2
+   64,
+   8
   ],
   "walk_up": [
-   16,
-   2
-  ],
-  "walk_up_right": [
-   18,
-   2
-  ],
-  "walk_right": [
-   20,
-   2
-  ],
-  "walk_down_right": [
-   22,
-   2
+   72,
+   8
   ],
   "attack_down": [
-   24,
-   2
+   80,
+   8
   ],
   "attack_down_left": [
-   26,
-   2
+   88,
+   8
   ],
   "attack_left": [
-   28,
-   2
+   96,
+   8
   ],
   "attack_up_left": [
-   30,
-   2
+   104,
+   8
   ],
   "attack_up": [
-   32,
-   2
-  ],
-  "attack_up_right": [
-   34,
-   2
-  ],
-  "attack_right": [
-   36,
-   2
-  ],
-  "attack_down_right": [
-   38,
-   2
+   112,
+   8
   ],
   "hurt_down": [
-   40,
+   120,
    1
   ],
   "hurt_down_left": [
-   41,
+   121,
    1
   ],
   "hurt_left": [
-   42,
+   122,
    1
   ],
   "hurt_up_left": [
-   43,
+   123,
    1
   ],
   "hurt_up": [
-   44,
-   1
-  ],
-  "hurt_up_right": [
-   45,
-   1
-  ],
-  "hurt_right": [
-   46,
-   1
-  ],
-  "hurt_down_right": [
-   47,
+   124,
    1
   ],
   "death_down": [
-   48,
-   2
+   125,
+   3
   ],
   "death_down_left": [
-   50,
-   2
+   128,
+   3
   ],
   "death_left": [
-   52,
-   2
+   131,
+   3
   ],
   "death_up_left": [
-   54,
-   2
+   134,
+   3
   ],
   "death_up": [
-   56,
-   2
-  ],
-  "death_up_right": [
-   58,
-   2
-  ],
-  "death_right": [
-   60,
-   2
-  ],
-  "death_down_right": [
-   62,
-   2
+   137,
+   3
   ]
  }
 }

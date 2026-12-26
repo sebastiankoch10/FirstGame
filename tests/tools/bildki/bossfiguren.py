@@ -531,7 +531,7 @@ def main(bosses=BOSSES, frames=frames, outlines=outlines):
         return sheet.save(folder / "blatt.png")
     k = boss["height"] / boss["tall"]
     pics, anims, boxes = [], {}, []
-    for action in ("idle", "walk", "attack", "hurt"):
+    for action in ("idle", "walk", "attack", "hurt", "death"):
         for view in only:
             v = boss["views"][view]
             pics += [(key, round((v["mid"] + PAD) * k), round((v["ground"] + PAD) * k), im) for key, _, im in per[view] if key == f"{action}_{view}"]

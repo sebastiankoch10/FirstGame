@@ -4,11 +4,11 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Bosshallen, Portale, drei Etagen).
+**Zuletzt dran: Claude, 26.12.2026** (Irrlichter gemalt und im Spiel).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
 
 ## Stand je Chat
-- **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger, Scherenschmied (`scissor_smith`). Ebenfalls fertig gemalt: alle drei Türen (`door_first`, `door_second`, `door_third`), ihre Kämpfe sind im Spiel (`sentinel`, `warden`, `thornkeeper`), nur die Bilder noch nicht. Als Nächstes Irrlicht klein und groß, danach Elite-Wächter Tempel, neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
+- **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger, Scherenschmied (`scissor_smith`). Ebenfalls fertig gemalt: alle drei Türen (`door_first`, `door_second`, `door_third`), ihre Kämpfe sind im Spiel (`sentinel`, `warden`, `thornkeeper`), nur die Bilder noch nicht. Irrlicht klein und groß sind gemalt und im Spiel (später Wald). Als Nächstes Elite-Wächter Tempel, danach neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
 - **Runen und Zauber im Lauf:** Das ganze Spiel läuft seit 26.12. mit Runen: Jeder Hieb wirft den nächsten Zauber, vierzehn Runen, bis fünf je Zauber, drei aktive Plätze und ein Schutzplatz. Jeder Stufenaufstieg zieht drei Karten aus allen 112 Zaubern (ohne Element gibt es keine mehr, die Gabe ist weg), daneben steht der Elementkreis. Runen lassen sich in der Pause mit der Maus umsetzen. Jeder Schutzzauber heilt, jeder auf eigene Art, auch gegen Bosse. Regeln: [[Progression & Builds]] „Runen in den Zaubern“, Zahlen und Messungen: [[Zauber & Runen]], Offenes: [[Bugs & Ideen]] „Runen, offen“. Film abgenommen (Klick, 26.12.). Sonnenfeuer heilt seitdem nur noch wie ein Heilzauber. Die Arkanistin ist noch schwächer als vorher.
 - **Horde:** Blaue und gelbe Packs statt eigener Angriffe je Monster (26.12.), Film noch ohne Klick. Regeln: [[Kampf & Begegnungen]] 7, Umsetzung: [[Horde & Packs]].
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.
@@ -29,7 +29,7 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - `& "godot\Spiel starten.cmd"` im Projektordner; Optionen dahinter nach `--`, alle in [[Starten & Testmodus]] „Starten“.
 - Bosshalle: `time=595 level=20` (Sprung nach 5 s), dazu `beat_boss=3` (Boss fällt nach 3 s).
 - Welten: `world=glaswueste`, `world=goldstadt`. Bosse: `boss=dragon stage=3`, `boss=hydra stage=3`. Packs: `campaign=6 pack_show=1 nodeath noweapon`.
-- Figuren: Schakalwache `world=goldstadt seed=3 time=150 level=14 nodeath`, Laubpavian `campaign=2 seed=3 time=240 level=12 nodeath`, Schlange `campaign=5 seed=3 time=330 level=30 nodeath`.
+- Figuren: Schakalwache `world=goldstadt seed=3 time=150 level=14 nodeath`, Laubpavian `campaign=2 seed=3 time=240 level=12 nodeath`, Schlange und Irrlichter `campaign=7 seed=3 time=500 level=30 nodeath`.
 - Ende der Geschichte: `campaign=9 seed=3 time=1500 level=60 nodeath protect story_end=60`.
 
 ## Halb fertig und Bugs
