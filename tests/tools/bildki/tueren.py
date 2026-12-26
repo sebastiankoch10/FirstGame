@@ -57,6 +57,10 @@ LEFT, RIGHT = boss.LEFT_HALF, boss.RIGHT_HALF
 GROUND = [[(411, 880), (611, 880), (611, 926), (662, 926), (676, 962), (676, 1010), (354, 1010), (354, 962), (371, 926), (411, 926)],
           [(150, 925), (207, 925), (203, 962), (203, 1010), (150, 1010)], [(814, 925), (870, 925), (870, 1010), (818, 1010), (818, 962)], [(150, 962), (870, 962), (870, 1010), (150, 1010)]]
 
+LEAF = [(266, 100), (733, 100), (733, 417), (752, 425), (759, 436), (756, 449), (733, 454), (733, 835), (266, 835), (266, 453), (256, 451), (250, 440), (254, 430), (266, 421)]
+SIDEWAYS = [(0, 0), (598, 0), (598, 1024), (388, 1024), (388, 556), (372, 556), (330, 610), (330, 1024), (0, 1024)]
+THORNY = [(741, 100), (741, 300), (760, 350), (760, 480), (725, 500), (650, 600), (540, 700), (540, 860), (940, 860), (940, 100)]
+
 DOORS = {"tuer1": {"atlas": "door_first", "height": 360, "tall": 900, "fire": (0.25, 1.0, 0.86), "views": {
     "down": {"body": "tuer1_koerper_down_901", "open": ("tuer1_offen_down_901", [(285, 0), (735, 0), (735, 850), (285, 850)]),
              "mid": 506, "ground": 940, "feet": (205, 810), "rock": 4.5, "lean": (0, 0), "ahead": (0, 44), "arms": [
@@ -102,7 +106,27 @@ DOORS = {"tuer1": {"atlas": "door_first", "height": 360, "tall": 900, "fire": (0
         stone_arm("tuer2_arme_up_left_911", RIGHT, (778, 275), (825, 620), "back", -118, 8, 1.0, on=(736, 275), rest=-6, size=1.05)]},
     "up": {"tone": (0.92, 0.89, 0.87), "body": "tuer2_koerper_up_901", "mid": 508, "ground": 935, "feet": (215, 803), "rock": 4.5, "lean": (0, 0), "ahead": (0, -34), "arms": [
         stone_arm("tuer2_arme_up_911", LEFT, (268, 288), (190, 680), "back", 128, -10, 1.0, on=(300, 275), rest=3),
-        stone_arm("tuer2_arme_up_911", RIGHT, (757, 295), (828, 690), "back", -128, 10, 1.0, on=(722, 275), rest=-4)]}}}}
+        stone_arm("tuer2_arme_up_911", RIGHT, (757, 295), (828, 690), "back", -128, 10, 1.0, on=(722, 275), rest=-4)]}}},
+    "tuer3": {"atlas": "door_third", "height": 450, "tall": 900, "fire": (1.0, 0.55, 0.15), "glow": "orange", "views": {
+    "down": {"tone": (1.16, 1.16, 1.16), "body": "tuer3_koerper_down_901", "patches": [("tuer3_down", LEAF)], "open": ("tuer3_offen_down_901", LEAF),
+             "mid": 507, "ground": 945, "feet": (208, 805), "rock": 4.5, "lean": (0, 0), "ahead": (0, 44), "arms": [
+        stone_arm("tuer3_arme_down_911", THORNY, (820, 235), (650, 780), "back", 131, -24, 1.34, on=(312, 290), rest=28, size=0.74, struck=(290, 300), shoulder=67, flip=True),
+        stone_arm("tuer3_arme_down_911", THORNY, (820, 235), (650, 780), "back", -131, 24, 1.34, on=(700, 290), rest=-28, size=0.74, struck=(712, 300), shoulder=67)]},
+    "down_left": {"tone": (1.16, 1.16, 1.16), "body": "tuer3_koerper_down_left_901", "patches": [("tuer3_down_left_701", [(264, 140), (658, 140), (658, 840), (264, 840), (264, 458), (238, 448), (233, 436), (240, 425), (264, 408)])],
+                  "open": ("tuer3_offen_down_left_901", [(150, 140), (658, 140), (658, 840), (150, 840)]),
+                  "mid": 480, "ground": 935, "feet": (190, 770), "rock": 4, "lean": (4, -5), "ahead": (-36, 26), "arms": [
+        stone_arm("tuer3_arme_down_left_911", LEFT, (318, 268), (220, 610), "back", 122, 10, 1.25, struck="back"),
+        stone_arm("tuer3_arme_down_911", THORNY, (820, 235), (650, 780), "front", -111, 43, 1.36, on=(722, 300), rest=-28, size=0.73, shoulder=67)]},
+    "left": {"tone": (1.16, 1.16, 1.16), "pockets": [(0, 250), (384, 250), (384, 760), (0, 760)], "body": "tuer3_koerper_left_911", "patches": [("tuer3_left_701", SIDEWAYS)],
+             "open": ("tuer3_offen_left_901", SIDEWAYS),
+             "mid": 625, "ground": 935, "feet": (400, 852), "rock": 2.5, "lean": (7, -8), "ahead": (-46, 0), "arms": [
+        stone_arm("tuer3_arme_left_911", [(340, 90), (720, 90), (720, 950), (340, 950)], (525, 305), (480, 800), "front", 125, 40, 1.3, on=(712, 300), size=0.74, shoulder=93)]},
+    "up_left": {"tone": (1.16, 1.16, 1.16), "body": "tuer3_koerper_up_left_901", "mid": 547, "ground": 935, "feet": (257, 835), "rock": 4, "lean": (4, -5), "ahead": (-30, -22), "arms": [
+        stone_arm("tuer3_arme_down_911", THORNY, (820, 235), (650, 780), "front", 114, -8, 1.0, on=(305, 303), rest=28, size=0.74, shoulder=67, flip=True),
+        stone_arm("tuer3_arme_down_911", THORNY, (820, 235), (650, 780), "back", -131, 8, 1.0, on=(712, 300), rest=-28, size=0.66)]},
+    "up": {"tone": (1.16, 1.16, 1.16), "body": "tuer3_koerper_up_901", "mid": 507, "ground": 945, "feet": (208, 806), "rock": 4.5, "lean": (0, 0), "ahead": (0, -34), "arms": [
+        stone_arm("tuer3_arme_down_911", THORNY, (820, 235), (650, 780), "back", 124, -10, 1.0, on=(314, 290), rest=35, size=0.74, flip=True),
+        stone_arm("tuer3_arme_down_911", THORNY, (820, 235), (650, 780), "back", -124, 10, 1.0, on=(698, 290), rest=-35, size=0.74)]}}}}
 
 
 def ground_areas(a):
@@ -172,7 +196,7 @@ class Door(boss.Puppet):
         return pic
 
     def toned(self, pic):
-        return pic * np.array((*self.v.get("tone", (1, 1, 1)), 1), np.float32)
+        return np.minimum(pic * np.array((*self.v.get("tone", (1, 1, 1)), 1), np.float32), pic[..., 3:])
 
     def backed(self, pic):
         if "dark" in self.v:
