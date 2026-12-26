@@ -36,7 +36,7 @@ func test_calls() -> void:
 
 func test_own() -> void:
 	var hers := ["ab_burst", "ab_cast", "rx_ignite", "heavy_hit", "heavy_swing", "ar_bolt_hit", "wel_blast", "sword_circle", "enemy_swept", "circle_hit"]
-	var theirs := ["enemy_death", "enemy_swing", "foe_slam", "elite_land", "boss_strike", "shot_hit", "hero_hit", "xp", "pickup", "level_up"]
+	var theirs := ["enemy_death", "enemy_swing", "foe_slam", "elite_call", "boss_strike", "shot_hit", "hero_hit", "xp", "pickup", "level_up"]
 	var ok := true
 	for t in hers:
 		ok = ok and Fx.own(t)

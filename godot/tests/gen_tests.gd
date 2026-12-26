@@ -336,8 +336,8 @@ func test_wave() -> void:
 	for p in s.pickups.list:
 		if p["kind"] == "orb":
 			orb = p
-	T.check("gen wave: three waves, the last with an elite; the last kill leaves an orb with a choice in the middle",
-		e["state"] == "done" and e["wave"] == 3 and elite and s.mev.done("wave") == 1 and orb.get("choice", false) and absf(float(orb["y"]) - (e["y"] - 10.0)) < 1.0)
+	T.check("gen wave: three waves, the last with a yellow pack; the last kill leaves an orb with a choice in the middle",
+		e["state"] == "done" and e["wave"] == 3 and elite and s.foe_packs.made[FoePacks.YELLOW] == 1 and s.mev.done("wave") == 1 and orb.get("choice", false) and absf(float(orb["y"]) - (e["y"] - 10.0)) < 1.0)
 	s.hero.x = orb["x"]
 	s.hero.y = orb["y"]
 	for k in 30:                                  # past the short stop of the last kills

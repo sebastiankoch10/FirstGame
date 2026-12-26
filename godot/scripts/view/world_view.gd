@@ -64,12 +64,12 @@ const ACTIONS := ["idle", "walk", "attack", "hurt", "death"]
 const WALK_RATE := [10.0, 13.0, 7.5, 6.0, 10.0, 10.0, 8.0, 8.0]
 const BLOB_SIZE := [0.55, 0.5, 0.72, 1.25, 0.45, 0.5, 0.5, 0.9]
 const HERO_LIGHT_HUE := 0.4         # coloured light tints the heroine less than the world: hit by fire she keeps her own colours
-const SHOT_COL := [Color(1, 1, 1), Color(1, 1, 1), Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
+const SHOT_COL := [Color(1.6, 0.85, 2.8), Color(1.1, 2.0, 1.85), Color(1.3, 2.4, 0.45),
 	Color(2.7, 1.15, 0.28), Color(0.75, 1.75, 2.7), Color(2.6, 2.2, 2.05), Color(1.6, 0.5, 1.15), Color(1.1, 0.8, 0.32), Color(1.15, 0.34, 0.12),
-	Color(1.3, 0.05, 0.17), Color(1, 1, 1)]   # the shots of the bosses; those of the horde are bodies (FoeCraft): Shots.FAM_KNIFE, FAM_SPLINTER, FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE, FAM_LEAF
+	Color(1.3, 0.05, 0.17), Color(1, 1, 1)]   # the shots of the bosses; a leaf is a body (FoeCraft): Shots.FAM_DARK, FAM_WIND, FAM_POISON, FAM_FIRE, FAM_ICE, FAM_PEARL, FAM_GLASS, FAM_STAR, FAM_ROSE, FAM_DIRGE, FAM_LEAF
 const SHOT_LIGHT := 0.45   # K83: hostile orbs keep their colour and do not burn out
-const SHOT_SIZE := [0.0, 0.0, 1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8, 0.0]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
-const AREA_COL := {"forest_fairy": Color(0.62, 0.95, 0.3), "forest_wisp": Color(0.45, 0.85, 1.0), "frost": Color(0.5, 0.85, 1.0), "toxic": Color(0.5, 1.0, 0.2), "leap": Color(1.0, 0.36, 0.14)}
+const SHOT_SIZE := [1.05, 0.95, 1.15, 0.97, 0.75, 0.85, 0.6, 0.35, 0.3, 0.8, 0.0]   # the orbs and gusts of a boss are larger (radius 13 in GameMaker, the spit 16, the witches' 12 and 9, the pearls 10); a shard of glass, a star and a rose are painted, their glow smaller
+const AREA_COL := {"forest_fairy": Color(0.62, 0.95, 0.3), "forest_wisp": Color(0.45, 0.85, 1.0)}
 const HEAVY_COL := Color(1.0, 0.3, 0.12)
 const XP_COL := Color(1.9, 1.35, 0.5, 1.0)
 const PICKUP_COL := {"heal": Color(1.0, 0.22, 0.3), "bomb": Color(1.0, 0.55, 0.12), "magnet": Color(0.38, 0.94, 0.9), "chest": Color(1.0, 0.8, 0.38)}
@@ -831,6 +831,7 @@ func _horde(dt: float, nb: int) -> int:
 	var lifts := H.lift
 	var flashes := H.flash
 	var scales := H.scale
+	var packs := H.pack
 	for i in H.count:
 		var ex := xs[i]
 		var ey := ys[i]
@@ -890,7 +891,9 @@ func _horde(dt: float, nb: int) -> int:
 			ex += U.ldx(tw, last_dir[i])
 			ey += U.ldy(tw, last_dir[i])
 		var eh := map.floor_h(ex, ey)
-		var elite := h_flags[i] & Horde.F_ELITE != 0
+		var rim := 1 if h_flags[i] & Horde.F_ELITE != 0 else 0
+		if rim == 0 and packs[i] != 0:
+			rim = 2 if sim.foe_packs.sort_of(packs[i]) == FoePacks.BLUE else 3
 		# what an element left on it shows on the figure: ice, fire, frost that clings, the flicker of a shock
 		var tint := Color(1, 1, 1, 0)
 		if frozen[i] > 0.0:
@@ -908,7 +911,7 @@ func _horde(dt: float, nb: int) -> int:
 		if action[i] == Horde.A_FOE:
 			tint.a = _foe_lean(h_ids[i])
 		var lift := lifts[i]
-		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], flashes[i] * flashes[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, scales[i], elite)
+		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], flashes[i] * flashes[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, scales[i], rim)
 		if nb < cap:
 			var bs: float = BLOB_SIZE[k] * scales[i] * (1.0 - 0.4 * clampf(lift / 56.0, 0.0, 1.0))
 			mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(bs, 1, bs * 0.5)), U.to3(ex, ey, eh + 1.2)))
@@ -925,7 +928,7 @@ func _horde(dt: float, nb: int) -> int:
 			var rc: Array = tables[g["who"]][4][U.dir8(g["facing"])]
 			var rh := map.floor_h(g["x"], g["y"])
 			batches[g["who"]].add(U.to3(g["x"], g["y"], rh), rc[0] + clampi(int(p * rc[1]), 0, int(rc[1]) - 1), rc[2], 0.0, 0.0,
-				Color(1, 1, 1, 0), clampf((g["t"] - REST_STAY) / REST_FADE, 0.0, 1.0), rh <= 0.0, g["scale"], false)
+				Color(1, 1, 1, 0), clampf((g["t"] - REST_STAY) / REST_FADE, 0.0, 1.0), rh <= 0.0, g["scale"], 0)
 			gi -= 1
 			continue
 		if p >= 1.0:
@@ -938,13 +941,13 @@ func _horde(dt: float, nb: int) -> int:
 			var gy: float = g["y"] + U.ldy(push, g["dir"])
 			var gh := map.floor_h(gx, gy)
 			batches[k2].add(U.to3(gx, gy, gh), gc[0] + mini(int(p * gc[1]), int(gc[1]) - 1), gc[2], maxf(0.0, 0.5 - p * 2.0), 0.0,
-				Color(1, 1, 1, 0), clampf((p - 0.15) / 0.85, 0.0, 1.0), gh <= 0.0, g["scale"], g["elite"])
+				Color(1, 1, 1, 0), clampf((p - 0.15) / 0.85, 0.0, 1.0), gh <= 0.0, g["scale"], int(g["elite"]))
 		gi -= 1
 	for b in batches:
 		b.end()
 	return nb
 
-## The picture of its attack beside the blow (FoeAttacks.acts): up while it winds up, the stroke, down again.
+## The picture of the crack of a guardian (FoeAttacks.acts): up while it winds up, the stroke, down again.
 func _foe_frame(id: int, cnt: int) -> int:
 	var A = sim.foes.acts.get(id)
 	if A == null:
@@ -954,7 +957,7 @@ func _foe_frame(id: int, cnt: int) -> int:
 		return 0 if A["stage"] == FoeAttacks.READY else mini(1, cnt - 1)
 	match int(A["stage"]):
 		FoeAttacks.READY:
-			return mini(3, int(t / float(A["wind"]) * 4.0))
+			return mini(3, int(t / float(A["D"]["wind"]) * 4.0))
 		FoeAttacks.STRIKE:
 			return 4
 	return mini(7, 5 + int(t / float(A["D"]["recover"]) * 3.0))
@@ -968,7 +971,7 @@ func _foe_lean(id: int) -> float:
 	var t: float = A["t"]
 	match int(A["stage"]):
 		FoeAttacks.READY:
-			var q := clampf(t / float(A["wind"]), 0.0, 1.0)
+			var q := clampf(t / float(A["D"]["wind"]), 0.0, 1.0)
 			return -0.15 * side * smoothstep(0.0, 0.7, q) + 0.012 * sin(time * 46.0) * q * q
 		FoeAttacks.STRIKE:
 			return 0.17 * side * smoothstep(0.0, 0.07, t)
@@ -1154,7 +1157,7 @@ func _areas() -> void:
 		var warn: float = z["warning"]
 		var act: float = z["active"]
 		if z.has("foe"):
-			continue                               # an attack of the horde is matter (FoeCraft)
+			continue                               # what packs, guardians and the forest do is matter (PackCraft, FoeCraft)
 		if age < warn and (z["quiet"] or (z["lead"] >= 0.0 and warn - age > z["lead"])):
 			continue                               # no warning of its own, or not yet (show_lead)
 		if int(z["owner"]) != 0:

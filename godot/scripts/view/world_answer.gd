@@ -27,9 +27,12 @@ const WORLDS := {
 	"schrein": {"steps": 1.0, "dust": Color(0.86, 0.78, 0.62), "near": {"licht_laterne": [5.0, 1.7], "licht_pflanze": [6.0, 1.8]}},
 	"glaswueste": {"steps": 1.0, "shards": Color(0.55, 0.9, 1.0)},
 }
-## events of the game that strike the ground -> strength of their push (1: a landing elite); with a radius it scales
-const IMPACTS := {"wel_blast": 0.8, "rx_land": 0.7, "ar_land": 0.7, "ar_shatter": 0.8, "rx_shatter": 0.7, "elite_land": 1.0,
+## events of the game that strike the ground -> strength of their push; with a radius it scales
+const IMPACTS := {"wel_blast": 0.8, "rx_land": 0.7, "ar_land": 0.7, "ar_shatter": 0.8, "rx_shatter": 0.7,
 	"boss_land": 1.3, "foe_slam": 0.6, "land": 0.4, "elite_death": 0.6, "boss_death": 1.5, "boss_strike": 0.7}
+
+## ... and what the packs strike with (FoePacks, hz_on)
+const PACKS := {"pk_blast": 0.8, "pk_storm": 0.6, "pk_ice": 0.6}
 
 var sim: Sim
 var fx: Fx
@@ -111,9 +114,10 @@ static func strength(e: Dictionary) -> float:
 	var t: String = e["t"]
 	if t == "heavy_hit":
 		return 0.6 if e.get("finisher", false) else 0.0
-	if not IMPACTS.has(t) or not e.has("x"):
+	var pack: bool = t == "hz_on" and PACKS.has(e.get("kind", ""))
+	if not (pack or IMPACTS.has(t)) or not e.has("x"):
 		return 0.0
-	var k: float = IMPACTS[t]
+	var k: float = PACKS[e["kind"]] if pack else IMPACTS[t]
 	if e.has("r"):
 		k *= clampf(float(e["r"]) / 70.0, 0.6, 1.4)
 	return k
@@ -123,7 +127,7 @@ func handle(e: Dictionary) -> void:
 	if k <= 0.0:
 		return
 	push(e["x"], e["y"], k)
-	if e["t"] in ["elite_land", "boss_land"]:
+	if e["t"] == "boss_land":
 		_print(e["x"], e["y"], 0.0, 1.0, 2.4 * k, 1.0)
 
 ## A push from a point of the game (units). A weaker one right after a stronger is left out.

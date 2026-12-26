@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Blaue und gelbe Packs statt eigener Angriffe
+Nutzer: „wie in Diablo, in Path of Exile, Blue und Yellow Packs“, „der Sprunghieb ist schrecklich“. Die 13 Angriffe je Monster entfernt, Abnahme und „So lassen“ zurückgenommen. Neu: ganze Gruppen mit einer Fähigkeit aus einem gemeinsamen Vorrat von zehn, gelbe mit starkem Anführer. Bot-Messung: gleich schwer.
+Tests: Godot-Logik, alle 53 Reihen einzeln, 2472 PASS, 0 FAIL, nach der Nachbesserung der Bilder die elf betroffenen Reihen erneut ohne FAIL (die Zeitprüfung der Logik fiel auf dem überlasteten Rechner durch, allein wiederholt PASS); `vault_check.py` PASS; `qa` einmal, Befunde behoben (Packs verloren nach einem verlorenen Leben ihre Fähigkeit, ein Pack konnte die Obergrenze der Horde überschreiten, gemischte Arten in Wellen); `visual-qa` einmal, FAIL bei Eis (aufgemalte Kreise), Ankündigung von Blitz und Explosion, Anführer im Haufen und Namen; nachgebessert und von Claude an neuen Aufnahmen nachgeprüft, offen in [[Bugs & Ideen]]; Bot-Messung gleich schwer; Lasttest NOT RUN.
+Dateien: neu `foe_packs.gd`, `pack_craft.gd`, `pack_glow.gdshader`, `foe_pack_tests.gd`; geändert `foe_attacks.gd`, `horde.gd`, `population.gd`, `hazards.gd`, `shots.gd`, `map_events.gd`, `test_room.gd`, `foe_craft.gd`, `overlay.gd`, `world_view.gd`, `figure_batch.gd`, `main.gd`, Tests, Doku; entfernt `foe_sand.gdshader`.
+
 ### 26.12.2026 · Claude · Glutwal in allen Richtungen und Bewegungen
 Fünf Richtungen gemalt, Schwimmen, Atmen, Biss mit aufflammender Glut und Treffer aus den Standbildern gerechnet, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel, der Kampf fehlt.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
@@ -142,8 +147,3 @@ Dateien: `packs_strip.gd`, `hud.gd` (`godot/scripts/ui/`), Doku.
 Nutzer: „Probe bauen“. Jeder Hieb der Samurai wirft genau einen Zauber, der Hieb ist der Takt (keine eigenen Abklingzeiten), drei Treffer laden einen vierten Hieb mit Muster (Fächer, Echo, Rundum), das dritte Paket endet mit allen drei Zaubern auf einmal. Nur im Testraum (Zeile „Hiebe“ oder Taste H), das Spiel ist unverändert ([[Progression & Builds]] „Probe: ein Zauber je Hieb“, [[Godot-Fassung]]).
 Tests: Godot-Logik 2220 PASS, 0 FAIL (davon 37 neu für die Probe); `vault_check.py` PASS; `qa` einmal (zwei Fehler behoben: ausgetauschter Zauber flog noch, Nachhall fehlte bei Zaubern rund um sie); `visual-qa` einmal: Leiste und Geschosse PASS, Licht an der Klinge und Lage der Leiste FAIL, beide behoben und von Claude am neuen Film nachgesehen, Rundum und Finale unklar, im neuen Film mit Zaubern ohne Verzögerung klar; Lasttest NOT RUN.
 Dateien: neu `packs.gd`, `packs_strip.gd`, `packs_tests.gd`; geändert `heavy.gd`, `abilities.gd`, `horde.gd`, `forms/form*.gd`, `test_room.gd` (`godot/scripts/sim/`), `test_menu.gd`, `test_room_ui.gd`, `hud.gd` (`godot/scripts/ui/`), `fx_abilities.gd`, Tests, Doku.
-
-### 25.12.2026 · Claude · Kamera nie auf den Boss
-Nutzer: Die Kamera beim Boss ist „komplett schrecklich“, man sieht nicht, was von der anderen Seite kommt, „das muss wieder weg“. Entfernt: Zurückfahren beim Bossauftritt, Nachrücken zum Boss (bis 135 Einheiten), feste Kamera beim Chor. Sie bleibt auf der Heldin (`Vista.target`); Köpfe großer Bosse ragen dadurch oben aus dem Bild. Ausblicke an Wahrzeichen ohne Kampf bleiben. Nachtrag: beides vom Nutzer per Klick bestätigt („Passt so“).
-Tests: Godot-Logik 2183 PASS, 1 FAIL (Tempo des Bot-Laufs, 114 s bei stark belastetem Rechner; allein wiederholt 7 PASS, 0 FAIL in unter 11 s); `vault_check.py` PASS; `visual-qa`: Heldin mittig, Abstand gleich, Warnungen ringsum PASS; ob unten am HUD etwas neu verdeckt ist, UNKLAR (keine Vorher-Aufnahme); Lasttest NOT RUN. Filme `kamera_chor.mp4`, `kamera_drache.mp4`, abgenommen.
-Dateien: `vista.gd`, `camera_rig.gd`, `boss_view.gd`, `hydra_view.gd` (`godot/scripts/view/`), `godot/scripts/main.gd`, `godot/scripts/core/units.gd`, `godot/tests/vista_tests.gd`, Doku.

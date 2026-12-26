@@ -22,7 +22,7 @@ Jeder Lauf setzt seine Karte aus den Bausatzteilen seiner Welt zusammen (K73, Nu
 
 ## Ereignisse
 - **Arena:** Ring aus Mauerstücken mit einer Tür. Wer darin steht, weckt einen Miniboss mit 60 % Leben; bis er fällt, ist die Tür zu und es kommt keine Horde. Lohn: Elementkugel, selten ein Gegenstand. Ab Minute 24 zu.
-- **Wellenkreis:** acht Steine; drei Wellen (10, 14, 18 Gegner, die letzte mit einer Elite), danach eine Elementkugel. Ab Minute 24 zu.
+- **Wellenkreis:** acht Steine; drei Wellen (10, 14, 18 Gegner, die letzte mit einem gelben Pack), danach eine Elementkugel. Ab Minute 24 zu.
 - **Weg nach unten:** offen, wenn beide Aufgaben der Etage erledigt sind. Wer 1,2 s darin steht, kommt auf eine neue Karte derselben Welt; Leben und Schaden der Gegner × (1 + 0,2 je weitere Etage). Nicht, solange ein Boss lebt oder ab Minute 25.
 
 ## Probleme / offen

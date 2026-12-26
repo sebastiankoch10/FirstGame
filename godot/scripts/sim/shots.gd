@@ -1,7 +1,7 @@
 class_name Shots
 extends RefCounted
-## What hostile hands and mouths send through the air: the shots of the bosses, and the knives, splinters and leaves of
-## the horde (FoeAttacks). Every shot flies straight or bends. Readable hits (user 25.12.2026, after Path of Exile 2):
+## What hostile hands and mouths send through the air: the shots of the bosses and the leaves of the Waldfee
+## (FoeAttacks). Every shot flies straight or bends. Readable hits (user 25.12.2026, after Path of Exile 2):
 ## a shot hits only when it crosses the circle under her feet, which is as wide as her body; it flies low, throws its
 ## shadow on that very ground and passes behind her where it passes behind (WorldView). A hit takes at least
 ## Hero.HURT_BULLET of her life, and for half a second after it further shots fly through. The Samurai's blade cuts
@@ -18,22 +18,20 @@ const CAP := 300
 const GUARD := 0.5
 const LIFE := 5.0
 # what flies, or whose it is (the colour of the shot)
-const FAM_KNIFE := 0      # the horde: a thrown knife
-const FAM_SPLINTER := 1   # the horde: a splinter of glass
-const FAM_DARK := 2       # a boss: void orbs and salvos (the Perle family 4 of GameMaker)
-const FAM_WIND := 3       # a boss: gusts of wind (family 6)
-const FAM_POISON := 4     # a boss: spit of poison
-const FAM_FIRE := 5       # a boss: flames (the fire witch's salvo)
-const FAM_ICE := 6        # a boss: shards of ice (the ice witch's salvo)
-const FAM_PEARL := 7      # a boss: pearls of silk (the fans of the court bosses)
-const FAM_GLASS := 8      # a boss: shards of coloured glass (the Glasheilige's wing fans)
-const FAM_STAR := 9       # a boss: stars of gold (the Grabastronom's star dust)
-const FAM_ROSE := 10      # a boss: burning roses (the Aschebraut's Rosenwurf)
-const FAM_DIRGE := 11     # a boss: crimson notes of mourning (the Maskenprozession's Totenlied)
-const FAM_LEAF := 12      # the horde: a leaf of the Waldfee
-const FAMILIES := 13
-## The things of the horde: bodies of their own (FoeCraft), they stop at walls. Name: what hurt her.
-const THINGS := {FAM_KNIFE: "Wurfmesser", FAM_SPLINTER: "Glassplitter", FAM_LEAF: "Blattklinge"}
+const FAM_DARK := 0    # a boss: void orbs and salvos (the Perle family 4 of GameMaker)
+const FAM_WIND := 1    # a boss: gusts of wind (family 6)
+const FAM_POISON := 2  # a boss: spit of poison
+const FAM_FIRE := 3    # a boss: flames (the fire witch's salvo)
+const FAM_ICE := 4     # a boss: shards of ice (the ice witch's salvo)
+const FAM_PEARL := 5   # a boss: pearls of silk (the fans of the court bosses)
+const FAM_GLASS := 6   # a boss: shards of coloured glass (the Glasheilige's wing fans)
+const FAM_STAR := 7    # a boss: stars of gold (the Grabastronom's star dust)
+const FAM_ROSE := 8    # a boss: burning roses (the Aschebraut's Rosenwurf)
+const FAM_DIRGE := 9   # a boss: crimson notes of mourning (the Maskenprozession's Totenlied)
+const FAM_LEAF := 10    # a leaf of the Waldfee
+const FAMILIES := 11
+## What flies as a body of its own (FoeCraft) and stops at walls. Name: what hurt her.
+const THINGS := {FAM_LEAF: "Blattklinge"}
 
 var n := 0
 var x := PackedFloat32Array()

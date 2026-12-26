@@ -13,8 +13,8 @@ extends RefCounted
 ## middle that travels while it is active (round an ellipse or along a line, there and back like a pendulum) and a cue
 ## that sounds when it fires. Lines of a kind can be torn where something lands (tear).
 ## Areas test the feet (10 above them, as in the GameMaker version); a jump does not save from them.
-## The attacks of the horde that run over the ground or come down on it are such blocks too (FoeAttacks): "foe" names the
-## attack for the picture (FoeCraft), "by" is the enemy that struck; like a shot such a blow leaves her alone for
+## What the blue and yellow packs, the guardians and the creatures of the forest do to the ground are such blocks too
+## (FoePacks, FoeAttacks): "foe" names it for the picture (FoeCraft, PackCraft), "by" is the enemy that struck; like a shot such a blow leaves her alone for
 ## Shots.GUARD seconds after a hit.
 
 const CAP := 128
@@ -29,10 +29,12 @@ const POISON_SHARE := 0.15        # poison takes this share of the hit per secon
 var list: Array = []
 var next_id := 1
 var flung := {}                   # the throw that carries her now: {dx, dy, t}
+var _ticks := {}                  # name of a kind of ground ("tick") -> second until which all of it leaves her alone
 var _clock := {}                  # owner -> seconds of its clock; owner 0 is the run and runs with every step
 
 func clear() -> void:
 	list.clear()
+	_ticks.clear()
 	flung = {}
 
 ## The block with this number is gone at once (what would have come down falls with who threw it).
@@ -431,6 +433,8 @@ func _touch(sim, h: Dictionary) -> void:
 		return
 	if h["dmg"] <= 0.0:
 		return
+	if h.has("tick") and sim.time < float(_ticks.get(h["tick"], 0.0)):
+		return                                         # many burning places she stands in at once hurt like one
 	var by: int = h.get("by", 0)
 	if by != 0:
 		if sim.time < hero.bullet_guard_until:
@@ -446,6 +450,8 @@ func _touch(sim, h: Dictionary) -> void:
 			hero.bullet_guard_until = sim.time + Shots.GUARD
 		h["hit"] = true
 		h["next_hit"] = float(h["age"]) + float(h["interval"])
+		if h.has("tick"):
+			_ticks[h["tick"]] = sim.time + float(h["interval"])
 		status(sim, h)
 
 ## What a hit leaves on her (bv2_player_status): roots, poison, a push away from its middle.

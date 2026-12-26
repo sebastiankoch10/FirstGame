@@ -29,7 +29,7 @@ func quiet(seed_value: int = 1, level_number: int = Campaign.DEFAULT) -> Sim:
 	var s := Sim.new(level_number, seed_value)
 	s.abilities.enabled = false
 	s.population.on = false
-	s.foes.on = false
+	s.foe_packs.on = false
 	s.bosses.on = false
 	return s
 
@@ -150,6 +150,7 @@ func _init() -> void:
 		suite("hit")
 		suite("packs")
 		suite("foe")
+		suite("foe_pack")
 		suite("hazard")
 		suite("boss")
 		suite("dragon")
@@ -828,77 +829,26 @@ func test_elites() -> void:
 	var H := s.horde
 	s.time = 130.0
 	s.set_multipliers()
-	var i := H.spawn(s, s.hero.x + 500.0, s.hero.y)
-	check("elite: the first spawn after two minutes becomes an elite", H.is_elite(i) and H.elite_next > 130.0 + 39.0)
-	check("elite: 25 % more damage, drawn 20 % bigger, with the heavy strike", near(H.scale[i], 1.2) and H.flags[i] & Horde.F_HEAVY != 0)
-	var j := H.spawn(s, s.hero.x + 500.0, s.hero.y + 50.0)
-	check("elite: the next spawn is ordinary again", not H.is_elite(j))
-	# traits and abilities in turn
-	s = quiet()
-	H = s.horde
-	s.time = 130.0
-	var e := H.spawn_base(s, s.hero.x + 500.0, s.hero.y)
+	var e := H.spawn(s, s.hero.x + 500.0, s.hero.y)
+	check("elite: who comes alone is an ordinary one", not H.is_elite(e) and H.pack[e] == 0)
 	H.make_elite(s, e, 1)
-	var E: Dictionary = H.elites[H.ids[e]]
-	check("elite: number 1 has the shield and leaves poison", E["traits"] == ["shield"] and E["ability"] == "toxic")
-	check("elite: the shield is 34 % of its life and its life is lower by that", near(E["shield"], H.max_hp[e] * 0.34, 0.01) and near(H.max_hp[e], Horde.elite_life(130.0, level_hp) / 1.34, 0.01))
-	var before := H.hp[e]
-	H.damage(s, e, 100.0, 0, 0.0)
-	check("elite: the shield takes damage first", near(H.hp[e], before) and near(E["shield"], H.max_hp[e] * 0.34 - 100.0, 0.01))
+	check("elite: 25 % more damage, drawn 20 % bigger, with the heavy strike", H.is_elite(e) and near(H.scale[e], 1.2) and H.flags[e] & Horde.F_HEAVY != 0)
+	check("elite: it has the life of the minute and no shield of its own", near(H.max_hp[e], Horde.elite_life(130.0, level_hp), 0.01) and near(H.shield[e], 0.0))
 	H.damage(s, e, 1.0e9, 0, 0.0, true)
 	check("elite: an elite never staggers", H.hit_stun[e] <= 0.0)
 	run(s, 2)
-	check("elite: its death leaves a poison field", s.hazards.list.size() == 1 and s.hazards.list[0]["kind"] == "toxic" and near(s.hazards.list[0]["r"], 85.0) and s.elite_kills == 1)
+	check("elite: it falls and leaves nothing on the ground", s.hazards.list.is_empty() and s.elite_kills == 1)
 	# the guard halves the damage on its neighbours
 	s = quiet()
 	H = s.horde
 	var g := H.spawn_base(s, s.hero.x + 400.0, s.hero.y)
-	H.make_elite(s, g, 4)
+	H.make_elite(s, g, 1, ["guard"])
 	H.refresh_guards()
 	var n1 := dummy(s, 400.0, 100.0, 1000.0)
 	var n2 := dummy(s, 400.0, 300.0, 1000.0)
 	H.damage(s, n1, 100.0, 0, 0.0)
 	H.damage(s, n2, 100.0, 0, 0.0)
 	check("elite: a guarding elite halves the damage on enemies within 170", near(H.hp[n1], 950.0) and near(H.hp[n2], 900.0), "%f %f" % [H.hp[n1], H.hp[n2]])
-	# the leap: a warning at the hero's place, then the elite lands there
-	s = quiet()
-	H = s.horde
-	s.hero.guard_time = 1.0e9
-	var l := H.spawn_base(s, s.hero.x + 250.0, s.hero.y)
-	H.make_elite(s, l, 2)
-	H.elites[H.ids[l]]["timer"] = 0.0
-	H.elites[H.ids[l]]["bp_t"] = 100.0
-	H.fh_cd[l] = 100.0
-	var tx := s.hero.x
-	var ty := s.hero.y
-	run(s, 3)
-	check("elite: the leap warns at the hero's place", s.hazards.list.size() == 1 and s.hazards.list[0]["kind"] == "leap" and near(s.hazards.list[0]["r"], 70.0) and near(s.hazards.list[0]["warning"], 1.4))
-	run(s, 60, {"mx": 0.0, "my": 1.0})
-	check("elite: it flies after standing half a second", H.lift[l] > 10.0, "lift %f" % H.lift[l])
-	run(s, 22, {"mx": 0.0, "my": 1.0})
-	check("elite: it lands where the hero stood", near(H.x[l], tx, 6.0) and near(H.y[l], ty, 6.0) and H.lift[l] == 0.0, "at %f %f" % [H.x[l] - tx, H.y[l] - ty])
-	# the caller summons, the frost elite leaves a trail
-	s = quiet()
-	H = s.horde
-	s.hero.guard_time = 1.0e9
-	var c := H.spawn_base(s, s.hero.x + 300.0, s.hero.y)
-	H.make_elite(s, c, 2, ["caller", "frost"])
-	H.elites[H.ids[c]]["bp_t"] = 1000.0
-	H.elites[H.ids[c]]["timer"] = 1000.0
-	H.fh_cd[c] = 1000.0
-	run(s, 200)
-	check("elite: the caller summons three every six seconds", H.count == 4, "count %d" % H.count)
-	check("elite: the frost elite leaves a trail of areas", s.hazards.list.size() >= 4)
-	# an elite strikes with the attack of its kind
-	s = quiet()
-	H = s.horde
-	s.hero.guard_time = 1.0e9
-	var p := H.spawn_base(s, s.hero.x + 300.0, s.hero.y)
-	H.make_elite(s, p, 1, [])
-	H.speed[p] = 0.0
-	H.fh_cd[p] = 1000.0
-	run(s, 200)
-	check("elite: it strikes with its attack after 2.5 s", events(s, "foe_strike").size() > 0 and events(s, "foe_strike")[0]["big"], str(events(s, "foe_strike")))
 
 func test_population() -> void:
 	check("population: 36 at the start, 75 at minute 2, 260 at the end", near(Population.profile(0.0), 36.0) and near(Population.profile(120.0), 75.0) and near(Population.profile(1800.0), 260.0))
@@ -962,7 +912,7 @@ func test_troops() -> void:
 	H.make_elite(s, el, 1, [])
 	check("horde: warrior and guard walk at half the pace of their role, the scout at its own", near(H.speed[w], 0.56) and near(H.speed[sc], 1.55) and near(H.speed[gd], 0.41),
 		"%f %f %f" % [H.speed[w], H.speed[sc], H.speed[gd]])
-	check("horde: an elite keeps the full pace of its role and walks alone", near(H.speed[el], 1.12) and H.troop[el] == 0, "%f" % H.speed[el])
+	check("horde: an elite keeps the full pace of its role and walks with its troop", near(H.speed[el], 1.12) and H.troop[el] == 5, "%f" % H.speed[el])
 	check("horde: the legs of warrior and guard go half as fast, a scout's and an elite's as ever",
 		near(H.stride(w), 0.5) and near(H.stride(gd), 0.5) and near(H.stride(sc), 1.0) and near(H.stride(el), 1.0))
 	var x0 := H.x[w]
@@ -971,7 +921,7 @@ func test_troops() -> void:
 	# what flows in comes as troops, each at one place outside the picture
 	s = Sim.new(Campaign.DEFAULT, 3)
 	s.abilities.enabled = false
-	s.foes.on = false                 # who stands to strike or leaps leaves its troop
+	s.foe_packs.on = false
 	s.test_no_death = true
 	run(s, 240)
 	H = s.horde
@@ -1189,6 +1139,8 @@ func test_whole_run() -> void:
 	check("whole run: 30 minutes run to the end", s.over and s.won and not bad, "time %f over %s" % [s.time, s.over])
 	check("whole run: every kind of enemy appeared", kinds.min() > 0, str(kinds))
 	check("whole run: elites came and fell", s.horde.elite_index >= 30 and s.elite_kills >= 1, "made %d killed %d" % [s.horde.elite_index, s.elite_kills])
+	check("whole run: blue and yellow packs came, every ability struck", s.foe_packs.made[FoePacks.BLUE] >= 30 and s.foe_packs.made[FoePacks.YELLOW] >= 25
+		and ["blast", "storm", "ice", "venom", "beam", "caller"].all(func(a): return s.foe_packs.struck.has(a)), "%s %s" % [s.foe_packs.made, s.foe_packs.struck])
 	check("whole run: horde events and swarms came", s.population.events_fired >= 15 and s.population.swarms_fired >= 10, "%d / %d" % [s.population.events_fired, s.population.swarms_fired])
 	check("whole run: the finale was played", max_k == 9 or s.progress.level < 10, "highest hit %d at level %d" % [max_k, s.progress.level])
 	check("whole run: six abilities of the fifteen forms were learned and reached rank 9", s.abilities.active.size() == 3 and s.abilities.passive.size() == 3

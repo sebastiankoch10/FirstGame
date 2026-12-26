@@ -9,7 +9,7 @@ const NUMBERS_MAX := 70
 const NUMBER_JOIN := 0.35         # hits on one target within this time add up in its newest number
 # where a number goes when others just appeared beside it: neighbours must not read as one long number
 const NUMBER_APART := [Vector2(0, 0), Vector2(46, -22), Vector2(-46, -22), Vector2(0, -44), Vector2(70, 8), Vector2(-70, 8)]
-const TRAIT_NAMES := {"fast": "SCHNELL", "shield": "SCHILD", "caller": "RUFER", "frost": "FROST", "guard": "WACHE"}
+const PACK_BLUE := Color(0.50, 0.72, 1.0)
 const NEAR := 170.0               # HC_NEAR: closer than this the name and the action stand under a usable thing
 const GUI := 1.5                  # sizes of the marks were set on the 1280 x 720 interface of the template
 const PLACE_COL := Color8(0xb8, 0xe0, 0xa0)
@@ -363,6 +363,30 @@ func _whisper(bar_rise: float) -> void:
 	Ui.fade_h(self, Rect2(p.x - w * 0.5 - 34.0, p.y - 19.0, w + 68.0, 38.0), Color(0.02, 0.015, 0.03, 0.72 * a), 0.35)
 	Ui.text(self, Ui.book(), p.x, p.y, Q["text"], 30, Color(Chronicle.INK, a), 1, 0.85)
 
+## The abilities of a pack in its colour, small and without a frame.
+func _pack_name(abils: Array, x: float, y: float, size: int, col: Color) -> void:
+	var line := " + ".join(abils.map(func(a): return String(FoePacks.POOL[a]["name"]).to_upper()))
+	if line == "":
+		return
+	var tw := Ui.text_w(Ui.hud_b(), line, size)
+	x = clampf(x, tw * 0.5 + 14.0, maxf(tw * 0.5 + 14.0, get_rect().size.x - tw * 0.5 - 14.0))       # never cut off at the edge
+	y = maxf(y, 20.0)
+	Ui.fade_h(self, Rect2(x - tw * 0.5 - 20.0, y - 13.0, tw + 40.0, 26.0), Color(0.02, 0.015, 0.03, 0.72), 0.3)
+	Ui.text(self, Ui.hud_b(), x, y, line, size, col, 1, 0.9)
+
+## One of a blue pack carries the name of what they all can do.
+func _blue_names(view: Rect2, bar_rise: float) -> void:
+	var H := sim.horde
+	for P in sim.foe_packs.packs.values():
+		if P["sort"] != FoePacks.BLUE:
+			continue
+		var i := H.index_of(P["sign"])
+		if i < 0 or H.hp[i] <= 0.0 or not view.has_point(Vector2(H.x[i], H.y[i])):
+			continue
+		var top := maxf(45.0, 40.0 * H.scale[i] * Horde.BASE_TOP[H.kind[i]] + 6.0) + H.lift[i]
+		var p := _screen(H.x[i], H.y[i], 0.0) - Vector2(0.0, top * bar_rise)
+		_pack_name(P["abils"], p.x, p.y - 24.0, 20, PACK_BLUE)
+
 func _draw() -> void:
 	if sim == null:
 		return
@@ -371,9 +395,10 @@ func _draw() -> void:
 	var H := sim.horde
 	var hero := sim.hero
 	var view := U.view_rect(hero.x, hero.y, -40.0)
-	# life bars: struck enemies, and every elite with its shield and traits. Straight over the feet, as high as a point
+	# life bars: struck enemies, and every elite with the names of its abilities. Straight over the feet, as high as a point
 	# at that height shows in the middle of the picture: U.fig3 leans tall ones up and, at the sides, outward
 	var bar_rise := (_screen(hero.x, hero.y, 0.0).y - _screen(hero.x, hero.y, 100.0).y) / 100.0
+	var plates: Array = []
 	for i in H.count:
 		var elite := H.flags[i] & Horde.F_ELITE != 0
 		if H.hp[i] <= 0.0 or (not elite and H.hp_trail[i] >= H.max_hp[i]) or not view.has_point(Vector2(H.x[i], H.y[i])) or H.flags[i] & Horde.F_BOSS != 0:
@@ -394,16 +419,9 @@ func _draw() -> void:
 		if elite:
 			var E: Dictionary = H.elites[H.ids[i]]
 			draw_rect(r.grow(1.0), Ui.GOLD_LO, false, 1.0)
-			if E["shield_max"] > 0.0 and E["shield"] > 0.0:
-				draw_rect(Rect2(r.position + Vector2(0, -5), Vector2(w * float(E["shield"]) / float(E["shield_max"]), 3)), Color(0.62, 0.86, 1.0))
-			var names: Array = []
-			for tname in E["traits"]:
-				names.append(TRAIT_NAMES.get(tname, ""))
-			var line := " + ".join(names)
-			if line != "":
-				var tw := Ui.text_w(Ui.hud_b(), line, 22)
-				Ui.fade_h(self, Rect2(p.x - tw * 0.5 - 20.0, r.position.y - 33.0, tw + 40.0, 26.0), Color(0.02, 0.015, 0.03, 0.72), 0.3)
-				Ui.text(self, Ui.hud_b(), p.x, r.position.y - 20, line, 22, Ui.GOLD_HI, 1, 0.9)
+			plates.append([E["traits"], p.x, r.position.y - 20.0])
+		if H.shield[i] > 0.0:
+			draw_rect(Rect2(r.position + Vector2(0, -5 if elite else -3), Vector2(w * H.shield[i] / H.shield_max[i], 3 if elite else 2)), Color(0.62, 0.86, 1.0))
 	_whisper(bar_rise)
 	_cast_bars()
 	# the roll: an arc at her feet fills while it is not ready
@@ -418,8 +436,13 @@ func _draw() -> void:
 		_markers()
 		_goal_arrow()
 		_portal_hint()
-	if not show_numbers:
-		return
+	if show_numbers:
+		_numbers()
+	for n: Array in plates:                              # over the numbers: they rise from the same heads
+		_pack_name(n[0], n[1], n[2], 22, Ui.GOLD_HI)
+	_blue_names(view, bar_rise)
+
+func _numbers() -> void:
 	for m in numbers:
 		var t: float = m["t"]
 		var rise := 26.0 * (1.0 - (1.0 - t / NUMBER_LIFE) * (1.0 - t / NUMBER_LIFE))

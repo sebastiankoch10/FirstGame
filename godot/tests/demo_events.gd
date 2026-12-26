@@ -4,7 +4,7 @@ extends SceneTree
 ##   Godot --headless --path godot -s res://tests/demo_events.gd -- seed=1 time=300 level=10 build=all rank=6 steps=1200
 ##   only=ab_burst,heavy_swing names the events to list (default: the big moments)
 
-const BIG := ["ab_burst", "ab_chain", "ab_nova", "ab_spark", "ab_perch", "ab_shield_break", "heavy_swing", "elite_land", "foe_slam", "hz_on", "shots_wave", "level_up", "life_lost", "pickup"]
+const BIG := ["ab_burst", "ab_chain", "ab_nova", "ab_spark", "ab_perch", "ab_shield_break", "heavy_swing", "foe_slam", "hz_on", "shots_wave", "level_up", "life_lost", "pickup"]
 
 func _init() -> void:
 	var opt := {}

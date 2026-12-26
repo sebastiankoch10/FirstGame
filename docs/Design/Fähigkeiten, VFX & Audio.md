@@ -240,7 +240,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Unverändert:** Schaden, Reichweite und Tempo; die Richtwerte aus „Wucht ohne Fülle“, auch die Grenze, wie viel eigene Zauber vom Bild decken.
 - **Vorgehen (Nutzer 25.12.2026, per Klick):** Zuerst fünf Muster und ein Film im Chat, nach dem Klick alle übrigen Zauber ohne weiteren Halt. **Die fünf Muster sind abgenommen (Nutzer 25.12.2026, „Passt, alle anderen auch“).** Sie sind damit der Maßstab für alle übrigen. **Alle übrigen Zauber und die Reaktionen sind abgenommen (Nutzer 26.12.2026, vier Filme, alle Gruppen angeklickt).**
 
-- **Auch für die Angriffe der Horde (Nutzer 25.12.2026):** Tabelle und Regeln in [[Kampf & Begegnungen]] 7 „Angriffe der Horde“.
+- **Auch für die Fähigkeiten der blauen und gelben Packs (Nutzer 26.12.2026):** Tabelle und Regeln in [[Kampf & Begegnungen]] 7 „Blaue und gelbe Packs“.
 
 | Zauber | Vorbild (Path of Exile 2) | Was übernommen ist | Stand |
 |---|---|---|---|

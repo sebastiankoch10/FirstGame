@@ -104,12 +104,12 @@ func test_worlds() -> void:
 	(g[3] as DirectionalLight3D).free()
 
 func test_strength() -> void:
-	var land := WorldAnswer.strength({"t": "elite_land", "x": 1.0, "y": 1.0, "r": 70.0})
+	var land := WorldAnswer.strength({"t": "hz_on", "kind": "pk_blast", "x": 1.0, "y": 1.0, "r": 52.0})
 	var boss := WorldAnswer.strength({"t": "boss_land", "x": 1.0, "y": 1.0})
 	var small := WorldAnswer.strength({"t": "ar_land", "x": 1.0, "y": 1.0, "r": 20.0})
 	var big := WorldAnswer.strength({"t": "ar_land", "x": 1.0, "y": 1.0, "r": 140.0})
-	T.check("answer: a landing boss strikes the ground harder than a landing elite, a wide impact harder than a small one, a hit on one enemy not at all",
-		boss > land and land == 1.0 and big > small and small > 0.0 and WorldAnswer.strength({"t": "enemy_hit", "x": 1.0, "y": 1.0}) == 0.0
+	T.check("answer: a landing boss strikes the ground harder than a bursting pack, a wide impact harder than a small one, a hit on one enemy not at all",
+		boss > land and land > 0.3 and WorldAnswer.strength({"t": "hz_on", "kind": "pk_fire", "x": 1.0, "y": 1.0, "r": 30.0}) == 0.0 and big > small and small > 0.0 and WorldAnswer.strength({"t": "enemy_hit", "x": 1.0, "y": 1.0}) == 0.0
 		and WorldAnswer.strength({"t": "heavy_hit", "x": 1.0, "y": 1.0, "finisher": false}) == 0.0
 		and WorldAnswer.strength({"t": "heavy_hit", "x": 1.0, "y": 1.0, "finisher": true}) > 0.0,
 		"%s %s %s %s" % [boss, land, small, big])
@@ -120,7 +120,7 @@ func test_answer() -> void:
 	var an := WorldAnswer.new()
 	an.setup(s)
 	an.panes = []                                 # the windows of the floor come further down
-	an.handle({"t": "elite_land", "x": s.hero.x + 100.0, "y": s.hero.y, "r": 70.0})
+	an.handle({"t": "boss_land", "x": s.hero.x + 100.0, "y": s.hero.y})
 	var first: Array = (an.pushes as Array).filter(func(p: Array) -> bool: return float(p[3]) > 0.0)
 	var first_k: float = float(first[0][3]) if first.size() == 1 else -1.0
 	an.handle({"t": "foe_slam", "x": s.hero.x, "y": s.hero.y})                # weaker, right after: left out
@@ -132,7 +132,7 @@ func test_answer() -> void:
 		an.update(0.1)
 	var gone: int = (an.pushes as Array).filter(func(p: Array) -> bool: return float(p[3]) > 0.0).size()
 	T.check("answer: an impact sends one push over the ground, a weaker one right after it is left out, a later one runs beside it, all are gone after some seconds",
-		first.size() == 1 and absf(first_k - 1.0) < 0.001 and still == 1 and two == 2 and gone == 0, "%d %d %d %d" % [first.size(), still, two, gone])
+		first.size() == 1 and absf(first_k - 1.3) < 0.001 and still == 1 and two == 2 and gone == 0, "%d %d %d %d" % [first.size(), still, two, gone])
 	var dish := an.print_count                    # the landing left a dish
 	for i in 12:                                  # she walks: a print every 31 units
 		s.hero.x += 10.0

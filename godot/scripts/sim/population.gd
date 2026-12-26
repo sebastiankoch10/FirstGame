@@ -10,8 +10,8 @@ extends RefCounted
 ## comes as a whole troop at one place outside the picture, most troops from the front, a direction that wanders round
 ## her, so the other side stays open for a while. A troop stays together and keeps a lane to the troop beside it
 ## (_formation), so the ground between troops stays free and she can slip through. Warriors and guards walk in
-## troops; scouts run alone (but for the pack of a horde event), as do elites and the creatures of the forest. The
-## amount that flows in per second is the old one.
+## troops; scouts run alone (but for the pack of a horde event), as do the creatures of the forest. The amount that
+## flows in per second is the old one. Now and then a troop is a blue or a yellow pack (FoePacks).
 
 const TICK := 0.2
 const TIMES := [0.0, 60.0, 180.0, 300.0, 600.0, 1200.0, 1800.0]
@@ -95,11 +95,15 @@ func step(sim) -> void:
 	var near_r := view.grow(NEAR_MARGIN)
 	var far_r := view.grow(FAR_MARGIN)
 	# stragglers far behind the picture come back ahead of the hero, together as one troop (at most eight per tick)
+	# a blue pack comes back by itself, a yellow one stays with its leader and walks after her as it does
 	var back := PackedInt32Array()
+	var of := -1
 	var i := H.count - 1
-	while i >= 0 and back.size() < 8:
+	while i >= 0 and back.size() < (8 if of <= 0 else FoePacks.BLUE_SIZE[1]):
 		if H.hp[i] > 0.0 and H.flags[i] & (Horde.F_ELITE | Horde.F_BOSS | Horde.F_MINION | Horde.F_REST) == 0 and not far_r.has_point(Vector2(H.x[i], H.y[i])):
-			back.append(i)
+			if (of < 0 or H.pack[i] == of) and sim.foe_packs.sort_of(H.pack[i]) != FoePacks.YELLOW:
+				of = H.pack[i]
+				back.append(i)
 		i -= 1
 	if not back.is_empty():
 		var c := _place(sim, view, back.size(), hero.facing, 50.0)
@@ -183,7 +187,8 @@ func _inflow(sim, view: Rect2) -> void:
 		var size := mini(troop_size, room)
 		if acc < troop_size or size < mini(troop_size, 4):
 			break
-		var made := _troop(sim, view, size, front, FRONT_SPREAD)
+		var sort: int = sim.foe_packs.due(sim)       # now and then this troop is a blue or a yellow pack
+		var made: int = sim.foe_packs.bring(sim, view, sort, front, FRONT_SPREAD, room) if sort != 0 else _troop(sim, view, size, front, FRONT_SPREAD)
 		if made <= 0:
 			break
 		acc -= made
@@ -373,6 +378,10 @@ func _waves(sim, view: Rect2, enc: Dictionary) -> void:
 	var anchor: float = sim.rng.randf_range(0.12, 0.88)
 	var made := 0
 	var id := 0                                  # those that come at one place are a troop
+	var sort: int = sim.foe_packs.due(sim)       # the first of them are a blue or a yellow pack, if one is due
+	var who: Array = []
+	var size: int = sim.foe_packs.size_of(sim, sort) if sort != 0 else 0
+	var kd: int = sim.foe_packs.kind_of(sim) if sort != 0 else 0
 	for n in cap - live:
 		var p := Vector2(-1, -1)
 		for tries in 16:
@@ -388,12 +397,19 @@ func _waves(sim, view: Rect2, enc: Dictionary) -> void:
 		if p.x >= 0.0:
 			if id == 0:
 				id = _new_troop(p, 1)
-			_join(H, H.spawn(sim, p.x, p.y), id)
+			var k := H.spawn_kind(sim, p.x, p.y, kd) if who.size() < size else H.spawn(sim, p.x, p.y)
+			_join(H, k, id)
 			made += 1
+			if who.size() < size:
+				who.append(k)
+				if who.size() < size:
+					continue                     # a pack comes at one place
 		if sim.rng.randi_range(0, 3) == 0:
 			side = (side + 1 + sim.rng.randi_range(0, 1)) % 4
 			anchor = sim.rng.randf_range(0.1, 0.9)
 			id = 0
+	if who.size() >= 3:
+		sim.foe_packs.make(sim, who, sort)
 	if made > 0:
 		C.wave_pause = float(enc["pause"])
 		C.waves += 1

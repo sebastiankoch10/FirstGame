@@ -159,15 +159,16 @@ func test_menu() -> void:
 		life_ok = life_ok and T.near(H.max_hp[i], Horde.BASE[H.kind[i]][0] * s.hp_mult, 0.01)
 	T.check("room: enemies of one role with the strength of the minute (troom_spawn)", kinds == [3, 2, 1] and life_ok, "%s %s" % [kinds, life_ok])
 	var e0 := H.elite_index
-	R.spawn(s, "elite", 2)
+	R.spawn(s, "yellow", 2)
+	R.spawn(s, "blue", 1)
 	var elites := 0
 	var two := true
 	for i in H.count:
 		if H.flags[i] & Horde.F_ELITE != 0:
 			elites += 1
-			two = two and (H.elites[H.ids[i]]["traits"] as Array).size() == 2
-	T.check("room: an elite is a warrior made an elite of the minute (two traits from minute 15); the clock is unchanged",
-		elites == 2 and H.elite_index == e0 + 2 and two and s.time == t0, "%d %s" % [elites, two])
+			two = two and (H.elites[H.ids[i]]["traits"] as Array).size() == 3
+	T.check("room: two yellow packs with the leaders of the minute and a blue one; the clock is unchanged",
+		elites == 2 and H.elite_index == e0 + 2 and s.foe_packs.living(FoePacks.YELLOW) == 2 and s.foe_packs.living(FoePacks.BLUE) == 1 and two and s.time == t0, "%d %s" % [elites, two])
 	R.clear_enemies(s)
 	T.check("room: Monster entfernen takes every enemy, not the dummy", H.count == 1 and R.dummy_index(s) >= 0, str(H.count))
 	R.level(s, 10)

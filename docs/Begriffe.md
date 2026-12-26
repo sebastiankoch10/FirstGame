@@ -63,7 +63,8 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
 - **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Godot-Fassung|Telegraphs & Gefahrenflächen]]
 - **Trefferkreis:** der Kreis unter den Füßen der Heldin, so breit wie ihr Körper. Nur er kann getroffen werden, von Flächen und von Geschossen; ihr Schatten ist genau so groß. Früher: Trefferkern in der Körpermitte. → [[Kampf & Begegnungen]] 2
-- **Angriff der Horde:** der eigene Angriff jeder Gegnerart (Sprunghieb, Wurfmesser, Bodenriss, Sandklinge …), ersetzt den Kugelhagel. → [[Kampf & Begegnungen]] 7
+- **Blaues Pack:** eine Gruppe Monster, die blau leuchtet; alle haben dieselbe Fähigkeit (Feuerspur, Explosiv, Gewitter …). → [[Kampf & Begegnungen]] 7
+- **Gelbes Pack:** ein starker Anführer (die Elite) mit mehreren Fähigkeiten und seine Gruppe, die eine davon teilt. Im Code heißen beide `FoePacks`; `Packs` sind dort die Pakete der Heldin.
 - **Normaler Hieb** (eines Bosses): ein schneller Angriff ohne Namensleiste zwischen den großen Angriffen. → [[Boss-Design]] E6
 - **Großer Angriff:** ein Angriff eines Bosses mit Namensleiste.
 - **Aufgabe** (eines Bosses): ein großer Angriff, bei dem man etwas Bestimmtes tun muss, zum Beispiel wegsehen, hinter den Mond laufen oder Pilze austreten. → [[Boss-Design]] E6
