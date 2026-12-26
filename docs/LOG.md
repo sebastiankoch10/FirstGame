@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Glutwal in allen Richtungen und Bewegungen
+Fünf Richtungen gemalt, Schwimmen, Atmen, Biss mit aufflammender Glut und Treffer aus den Standbildern gerechnet, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel, der Kampf fehlt.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
+Dateien: `tests/tools/bildki/wal.py`, `FirstGame_ArtPack/gegner_2026-12/ember_whale.*`, Doku.
+
 ### 26.12.2026 · Claude · Der schwere Hieb zählt als Berührung
 Nutzer (Klick „Ja, soll zählen“): Eisigel, Hebewind, Dornenwall, Seelenpfand und Vergeltung antworten auch auf den schweren Hieb von Skelettwache, Elite und Wächter, in derselben Reihenfolge wie beim normalen. Der Stoß des Dornenwalls schiebt den Gegner auch dabei zurück. Keine Zahl geändert.
 Tests: Godot-Logik, alle 52 Reihen einzeln, 2495 PASS, 1 FAIL in `room` aus der noch offenen Änderung eines anderen Chats; nach dessen Commit die sieben betroffenen Reihen erneut, 786 PASS, 0 FAIL (acht neue Prüfungen in `only=foe`); `vault_check.py` PASS; `qa` PASS; `visual-qa` und Lasttest NOT RUN.
@@ -142,8 +147,3 @@ Dateien: neu `packs.gd`, `packs_strip.gd`, `packs_tests.gd`; geändert `heavy.gd
 Nutzer: Die Kamera beim Boss ist „komplett schrecklich“, man sieht nicht, was von der anderen Seite kommt, „das muss wieder weg“. Entfernt: Zurückfahren beim Bossauftritt, Nachrücken zum Boss (bis 135 Einheiten), feste Kamera beim Chor. Sie bleibt auf der Heldin (`Vista.target`); Köpfe großer Bosse ragen dadurch oben aus dem Bild. Ausblicke an Wahrzeichen ohne Kampf bleiben. Nachtrag: beides vom Nutzer per Klick bestätigt („Passt so“).
 Tests: Godot-Logik 2183 PASS, 1 FAIL (Tempo des Bot-Laufs, 114 s bei stark belastetem Rechner; allein wiederholt 7 PASS, 0 FAIL in unter 11 s); `vault_check.py` PASS; `visual-qa`: Heldin mittig, Abstand gleich, Warnungen ringsum PASS; ob unten am HUD etwas neu verdeckt ist, UNKLAR (keine Vorher-Aufnahme); Lasttest NOT RUN. Filme `kamera_chor.mp4`, `kamera_drache.mp4`, abgenommen.
 Dateien: `vista.gd`, `camera_rig.gd`, `boss_view.gd`, `hydra_view.gd` (`godot/scripts/view/`), `godot/scripts/main.gd`, `godot/scripts/core/units.gd`, `godot/tests/vista_tests.gd`, Doku.
-
-### 25.12.2026 · Claude · Glutschürer fertig und im Spiel
-Erste Figur der Wüste aus Glas, Filme per Klick bestätigt („Passt so“); Wächter der Horde statt des Skelettwächters, Zahlen unverändert. Neue Aufnahme-Option `pack_kind=0|1|2` (Gruppe aus einer Gegnerart). Offenes: [[Bugs & Ideen]].
-Tests: `run.py import` PASS, Godot-Logik 2184 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Boden, Größe, Kontrast, Freistellen, Ausholen und Wurf PASS, Farbsprung an den Beinen zwischen Stehen und Laufen FAIL; die graue Haut ist danach an das Standbild angeglichen und von Claude an den Bildern nachgeprüft, der Unterschied Beinlinge gegen Wickel bleibt offen; Lasttest NOT RUN.
-Dateien: `tests/tools/bildki/wesen.py`, `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/scripts/main.gd`, `godot/assets/figures/ember_stoker.*`, `FirstGame_ArtPack/gegner_2026-12/ember_stoker.*`.
