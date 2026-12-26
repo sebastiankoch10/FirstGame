@@ -9,10 +9,11 @@ Started with the Python of the image AI like bossfiguren.py, with the same words
 DOORS[door]["views"][view], all in pixels of the standing picture ("pic", only for the outlines): "body": the same
 picture painted without the stone arms, "patches": [(picture, outline)] what is better in another one, "open":
 (picture, outline) the door burst open and the place where that is taken, "solid": in here it is all stone, "away":
-painted ground that goes, "dark": where the ground shows through a gap, black is behind it, "mid" and "ground": where
-it stands, "feet": the outer edges of its feet, round which it rocks, "rock": how far, "lean": degrees clockwise when
-it draws back and when it strikes, "ahead": how far it lunges, "arms": stone_arm(...), the left one in the picture
-first.
+painted ground that goes, "dark": where the ground shows through a gap, black is behind it, "pockets": in here the
+ground between claws goes too, "tone": the colours times this, for the model paints the backs lighter, "mid" and
+"ground": where it stands, "feet": the outer edges of its feet, round which it rocks, "rock": how far, "lean": degrees
+clockwise when it draws back and when it strikes, "ahead": how far it lunges, "arms": stone_arm(...), the left one in
+the picture first.
 """
 import math
 import sys
@@ -39,13 +40,16 @@ FADE = 45
 WIDE = (1, 2, 3, 4, 5, 6)                           # the pictures in which the door stands open
 
 
-def stone_arm(pic, whole, root, tip, where, up, down, long=1.18, on=None, rest=0, size=1.0, struck=None, shoulder=0):
+def stone_arm(pic, whole, root, tip, where, up, down, long=1.18, on=None, rest=0, size=1.0, struck=None, shoulder=0, flip=False):
     """pic: where it is painted alone, whole: the outline round it there, on: where its root sits on the door, if that is another place, rest: degrees clockwise it is turned while it hangs, size: made bigger or smaller, struck: where the root sits when the
     arm strikes toward us in front of the door ("back": it stays behind it), shoulder: half as wide as the arm there, it gets a round
-    shoulder instead of growing out of the stone, up / down: degrees clockwise when it is raised and
+    shoulder instead of growing out of the stone, flip: the mirrored arm, on, struck and all that turns counts after
+    that, up / down: degrees clockwise when it is raised and
     when it has struck, long: how much bigger the fist comes at us then. An arm in front of the door
     grows out of its stone: it fades above the root."""
-    return {"pic": pic, "outline": whole, "root": root, "tip": tip, "where": where, "turn": (up, down), "long": long, "on": on or root, "rest": rest, "size": size, "struck": struck or on or root, "shoulder": shoulder}
+    if flip:
+        root, tip = (1023 - root[0], root[1]), (1023 - tip[0], tip[1])
+    return {"pic": pic, "flip": flip, "outline": whole, "root": root, "tip": tip, "where": where, "turn": (up, down), "long": long, "on": on or root, "rest": rest, "size": size, "struck": struck or on or root, "shoulder": shoulder}
 
 
 LEFT, RIGHT = boss.LEFT_HALF, boss.RIGHT_HALF
@@ -74,14 +78,35 @@ DOORS = {"tuer1": {"atlas": "door_first", "height": 360, "tall": 900, "fire": (0
     "up": {"body": "tuer1_koerper_up_901", "away": GROUND, "mid": 508, "ground": 940, "feet": (205, 812), "rock": 4.5, "lean": (0, 0), "ahead": (0, -34), "arms": [
         stone_arm("tuer1_arme_up_911", LEFT, (305, 215), (200, 620), "back", 128, -10, 1.0, on=(305, 275)),
         stone_arm("tuer1_arme_up_911", [(690, 110), (940, 110), (940, 860), (775, 860), (780, 690), (762, 640), (740, 560), (740, 400), (725, 300), (690, 270)],
-                  (820, 215), (810, 640), "back", -122, 10, 1.0, on=(728, 278), rest=-17)]}}}}
+                  (820, 215), (810, 640), "back", -122, 10, 1.0, on=(728, 278), rest=-17)]}}},
+    "tuer2": {"atlas": "door_second", "height": 400, "tall": 900, "fire": (0.8, 0.25, 1.0), "glow": "violet", "views": {
+    "down": {"body": "tuer2_koerper_down_901", "patches": [("tuer2_down", [(272, 0), (736, 0), (736, 1024), (272, 1024)])],
+             "open": ("tuer2_offen_down_901", [(272, 0), (736, 0), (736, 1024), (272, 1024)]),
+             "mid": 508, "ground": 942, "feet": (215, 800), "rock": 4.5, "lean": (0, 0), "ahead": (0, 44), "arms": [
+        stone_arm("tuer2_arme_down_911", LEFT, (288, 276), (215, 600), "back", 128, -30, 1.34, struck=(290, 296), shoulder=57),
+        stone_arm("tuer2_arme_down_911", LEFT, (288, 276), (215, 600), "back", -128, 30, 1.34, on=(722, 276), struck=(720, 296), shoulder=57, flip=True)]},
+    "down_left": {"tone": (0.94, 0.90, 0.86), "pockets": [(0, 540), (264, 540), (264, 900), (0, 900)], "body": "tuer2_koerper_down_left_901", "patches": [("tuer2_down_left_701", [(262, 0), (686, 0), (686, 590), (728, 590), (728, 728), (686, 728), (686, 1024), (262, 1024)])],
+                  "open": ("tuer2_offen_down_left_902", [(262, 0), (668, 0), (668, 590), (722, 590), (722, 728), (668, 728), (668, 1024), (0, 1024), (0, 700), (150, 700), (160, 678), (200, 668), (235, 655), (262, 606)]),
+                  "away": [[(775, 820), (1024, 820), (1024, 1000), (780, 1000), (772, 935), (772, 880)]],
+                  "mid": 485, "ground": 930, "feet": (200, 768), "rock": 4, "lean": (4, -5), "ahead": (-36, 26), "arms": [
+        stone_arm("tuer2_arme_down_left_911", LEFT, (318, 262), (215, 600), "back", 122, 10, 1.25, struck="back"),
+        stone_arm("tuer2_arme_down_left_911", RIGHT, (819, 240), (735, 730), "front", -112, 42, 1.36, on=(716, 262), rest=-19, size=0.78, shoulder=73)]},
+    "left": {"tone": (0.855, 0.81, 0.78), "pockets": [(0, 250), (265, 250), (265, 760), (0, 760)], "body": "tuer2_koerper_left_901", "patches": [("tuer2_left_701", [(0, 0), (606, 0), (606, 1024), (0, 1024)])],
+             "open": ("tuer2_offen_left_901", [(0, 0), (606, 0), (606, 1024), (0, 1024)]),
+             "mid": 630, "ground": 935, "feet": (440, 830), "rock": 2.5, "lean": (7, -8), "ahead": (-46, 0), "arms": [
+        stone_arm("tuer2_arme_left_911", [(350, 215), (700, 215), (700, 900), (350, 900)], (512, 305), (515, 800), "front", 130, 44, 1.3, on=(688, 282), size=0.76, shoulder=109)]},
+    "up_left": {"tone": (0.87, 0.835, 0.82), "body": "tuer2_koerper_up_left_901", "away": [[(0, 790), (262, 790), (262, 868), (250, 882), (250, 1024), (0, 1024)],
+                                                             [(449, 842), (540, 832), (540, 890), (640, 907), (735, 922), (850, 910), (850, 1024), (522, 1024), (518, 945), (505, 893), (449, 878)]],
+                "mid": 540, "ground": 930, "feet": (255, 830), "rock": 4, "lean": (4, -5), "ahead": (-30, -22), "arms": [
+        stone_arm("tuer2_arme_up_left_911", LEFT, (292, 274), (260, 640), "front", 108, -8, 1.0, on=(312, 268), rest=11, size=1.05, shoulder=53),
+        stone_arm("tuer2_arme_up_left_911", RIGHT, (778, 275), (825, 620), "back", -118, 8, 1.0, on=(736, 275), rest=-6, size=1.05)]},
+    "up": {"tone": (0.92, 0.89, 0.87), "body": "tuer2_koerper_up_901", "mid": 508, "ground": 935, "feet": (215, 803), "rock": 4.5, "lean": (0, 0), "ahead": (0, -34), "arms": [
+        stone_arm("tuer2_arme_up_911", LEFT, (268, 288), (190, 680), "back", 128, -10, 1.0, on=(300, 275), rest=3),
+        stone_arm("tuer2_arme_up_911", RIGHT, (757, 295), (828, 690), "back", -128, 10, 1.0, on=(722, 275), rest=-4)]}}}}
 
 
-def inked(path, only):
-    """An arm cut free along its black outline: the areas between the dark lines are ground or arm as a whole. (Cut by colour
-    like the figures it kept crumbs, for the ground of these pictures is stained.)"""
-    a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
-    inside = mask(only)[PAD:PAD + 1024, PAD:PAD + 1024] >= 0.5
+def ground_areas(a):
+    """The areas between the dark lines of a picture are ground or figure as a whole: the ones that are ground."""
     ground = np.median(np.concatenate([a[:40].reshape(-1, 3), a[-40:].reshape(-1, 3)]), 0)
     dark = a.mean(2) < 0.5 * ground.mean()
     areas, count = ndimage.label(~dark)
@@ -89,7 +114,15 @@ def inked(path, only):
     tone = np.stack([ndimage.median(a[..., c], areas, np.arange(count + 1)) for c in range(3)], -1)
     free = np.abs(tone - ground).max(1) < 24
     free[border], free[0] = True, False
-    pieces, _ = ndimage.label(~free[areas] & inside, np.ones((3, 3)))
+    return free[areas]
+
+
+def inked(path, only):
+    """An arm cut free along its black outline. (Cut by colour like the figures it kept crumbs, for the ground of these
+    pictures is stained.)"""
+    a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
+    inside = mask(only)[PAD:PAD + 1024, PAD:PAD + 1024] >= 0.5
+    pieces, _ = ndimage.label(~ground_areas(a) & inside, np.ones((3, 3)))
     figure = pieces == np.bincount(pieces[pieces > 0]).argmax()
     alpha = ndimage.gaussian_filter(figure.astype(np.float32), 0.6)[..., None]
     return np.concatenate([a / 255 * alpha, alpha], -1)
@@ -99,7 +132,7 @@ class Door(boss.Puppet):
     def __init__(self, door, folder, view):
         self.boss, self.v = door, door["views"][view]
         v = self.v
-        body = self.standing(folder / f"{v['body']}.png")
+        body = self.whole(folder / f"{v['body']}.png")
         if "solid" in v:                            # light stones are as grey as the ground, the cut makes holes in them
             raw = np.ones((SIDE, SIDE, 4), np.float32)
             raw[PAD:PAD + 1024, PAD:PAD + 1024, :3] = np.asarray(Image.open(folder / f"{v['body']}.png").convert("RGB")).astype(np.float32) / 255
@@ -108,13 +141,15 @@ class Door(boss.Puppet):
             body = self.patched(body, folder / f"{name}.png", where)
         for where in v.get("away", []):
             body = body * (1 - mask(where, 0.6))[..., None]
-        self.body = self.wide = lay(self.backed(body))
+        self.body = self.wide = lay(self.toned(self.backed(body)))
         if "open" in v:
-            self.wide = lay(self.backed(self.patched(body, folder / f"{v['open'][0]}.png", v["open"][1])))
+            self.wide = lay(self.toned(self.backed(self.patched(body, folder / f"{v['open'][0]}.png", v["open"][1]))))
         ys, xs = np.mgrid[:SIDE, :SIDE].astype(np.float32)
         self.arms = []
         for a in v["arms"]:
-            pic = self.standing(folder / f"{a['pic']}.png", a["outline"])
+            pic = self.toned(self.standing(folder / f"{a['pic']}.png", a["outline"]))
+            if a["flip"]:
+                pic = pic[:, ::-1]
             down = np.subtract(a["tip"], a["root"]) / math.dist(a["tip"], a["root"])
             along = (xs - PAD - a["root"][0]) * down[0] + (ys - PAD - a["root"][1]) * down[1]
             grown, front = smooth(along / FADE + 1), pic
@@ -136,15 +171,26 @@ class Door(boss.Puppet):
         pic[PAD:PAD + 1024, PAD:PAD + 1024] = np.load(kept)
         return pic
 
+    def toned(self, pic):
+        return pic * np.array((*self.v.get("tone", (1, 1, 1)), 1), np.float32)
+
     def backed(self, pic):
         if "dark" in self.v:
             pic = pic.copy()
             pic[..., 3] += (1 - pic[..., 3]) * mask(self.v["dark"], 1.0)
         return pic
 
+    def whole(self, path):
+        pic = self.standing(path)
+        if "pockets" in self.v:
+            ground = ground_areas(np.asarray(Image.open(path).convert("RGB")).astype(np.float32))
+            ground = ndimage.gaussian_filter(ground.astype(np.float32), 0.6) * mask(self.v["pockets"])[PAD:PAD + 1024, PAD:PAD + 1024]
+            pic[PAD:PAD + 1024, PAD:PAD + 1024] *= 1 - ground[..., None]
+        return pic
+
     def patched(self, pic, path, where):
         m = mask(where, 1.0)[..., None]
-        return pic * (1 - m) + self.standing(path) * m
+        return pic * (1 - m) + self.whole(path) * m
 
     def placed(self, pic, at, degrees, wide=1.0, tall=1.0, by=(0.0, 0.0)):
         """Made wider and taller, turned clockwise and moved, all round the point at."""

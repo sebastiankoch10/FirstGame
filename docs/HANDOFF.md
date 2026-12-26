@@ -4,11 +4,11 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Systemnotizen aufgeteilt).
+**Zuletzt dran: Claude, 26.12.2026** (Tür 2 gemalt).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
 
 ## Stand je Chat
-- **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger. Ebenfalls fertig gemalt: Tür 1 (`door_first`), ihr Kampf ist im Spiel (`sentinel`), nur das Bild noch nicht. Als Nächstes Tür 2 und 3, dann der Scherenschmied, danach Irrlicht klein und groß, Elite-Wächter Tempel, neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
+- **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger. Ebenfalls fertig gemalt: Tür 1 und 2 (`door_first`, `door_second`), ihre Kämpfe sind im Spiel (`sentinel`, `warden`), nur die Bilder noch nicht. Als Nächstes Tür 3, dann der Scherenschmied, danach Irrlicht klein und groß, Elite-Wächter Tempel, neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
 - **Runen:** Das ganze Spiel läuft seit 26.12. mit Runen (Plan per Klick freigegeben): Jeder Hieb wirft den nächsten von bis zu vier Zaubern, vierzehn Runen, bis fünf je Zauber, dazu ein Schutzzauber mit Runen. Pakete, Ladungshieb, Elementkugeln und der Modus „Runen-Probe“ sind weg; ein vorher gespeicherter Lauf lässt sich nicht fortsetzen. Regeln: [[Progression & Builds]] „Runen in den Zaubern“, Zahlen und Messungen: [[Zauber & Runen]] „Runen“, Offenes: [[Bugs & Ideen]] „Runen, offen“. Film abgenommen (Klick, 26.12.). Die Arkanistin ist noch schwächer als vorher.
 - **Horde:** Blaue und gelbe Packs statt eigener Angriffe je Monster (26.12.), Film noch ohne Klick. Regeln: [[Kampf & Begegnungen]] 7, Umsetzung: [[Horde & Packs]].
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.

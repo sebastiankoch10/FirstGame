@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Die zweite Tür in allen Richtungen und Bewegungen
+Nach dem Muster der ersten: wanken, atmen, Türflügel springen auf, violette Augen und Krallen im Schwarz, die Fäuste mit den Ketten krachen vorn zusammen. Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
+Dateien: `tests/tools/bildki/tueren.py`, `FirstGame_ArtPack/gegner_2026-12/door_second.*`, Doku.
+
 ### 26.12.2026 · Claude · Systemnotiz „Godot-Fassung“ aufgeteilt
 Eine Notiz mit 215 KB für fast das ganze Spiel ist jetzt 13 neue Notizen und drei ergänzte ([[Karten & Etagen]], [[Audio]], [[Tests & QA]]), die größte 25 KB; Zuschnitt per Klick freigegeben („Ja, so aufteilen“). Texte nur verschoben. [[Godot-Fassung]] ist eine kurze Übersicht; 164 Verweise umgestellt. Weggelassen, weil es das im Code nicht mehr gibt: Review-Center (Optionen, Testreihe), Fenster für Pakete und Elementkugeln, alte Angriffskörper in `boss_view.gd`, `_boss_strike` und `_court_impact`, `fx_shell.gdshader`, `Fields`, Import von Klängen, Oberfläche und Hydra über `import_assets.py`. Der alte Text: `git show 79d9e236a:docs/Systeme/Godot-Fassung.md`.
 Tests: Wortvergleich alt gegen neu PASS (33 494 Wörter, 1 004 nicht mehr da, jede Stelle erklärt); `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode).
@@ -143,8 +148,3 @@ Dateien: neu `boss_craft.gd`, `boss_ground.gdshader`, `figure_behind.gdshader`, 
 ### 25.12.2026 · Claude · Reaktionen halb so stark
 Nutzer (Klick nach der Messung): Reaktionen machen halb so viel Schaden, der schwerere Anfang bleibt, Formen und Zeichen abgenommen. Nachgemessen: im Haufen weiter rund die Hälfte des Schadens, weil jeder Getroffene seine eigene Reaktion zündet ([[Bugs & Ideen]]).
 Tests: Godot-Logik, alle 50 Suiten einzeln: 2313 PASS, 0 FAIL; `vault_check.py` PASS; `qa`, `visual-qa` und Lasttest NOT RUN (eine Zahl, nichts Sichtbares). Dateien: `reactions.gd`, `reaction_tests.gd`, `gear_tests.gd`, Doku.
-
-### 25.12.2026 · Claude · Ein Zauber je Hieb im Spiel, Reaktionen nur in der eigenen Fähigkeit
-Nutzer nach dem Spieltest, Plan per Klick: Reaktionen nur aus einer Fähigkeit mit zwei verschiedenen Kugeln; Auto-Hits 3, ab Minute 10 6, ab Minute 20 9 statt aus Talenten; Zauber fliegen nur mit einem Hieb; Formen als Fenster und Zeichen in der Leiste; beide Klassen gleich. Gemessen: Reaktionen 26 bis 37 % statt 44 bis 46 % des Schadens, am Anfang aber gut ein Viertel weniger Schaden ([[Bugs & Ideen]] „Pakete und Reaktionen“).
-Tests: Godot-Logik 2264 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal: zwei belegte Fehler (Talentvorschau zeigte die falschen Hiebe, Kugelwechsel beim Ausholen ließ den Hieb leer) behoben und mit Prüfungen gesichert; `visual-qa` einmal: Zeichen, Karten und Herzzeile nachgebessert, Rest in [[Bugs & Ideen]]; Lasttest und Gamepad im Formfenster NOT RUN.
-Dateien: neu `pack_signs.gd`, entfernt `packs_strip.gd`; geändert `packs.gd`, `heavy.gd`, `arcane.gd`, `reactions.gd`, `abilities.gd`, `sim.gd`, `hero.gd`, `gear.gd`, `progress.gd`, `run_save.gd`, `element_bank.gd`, `talents.gd`, `test_room.gd`, `forms/` (`godot/scripts/sim/`), `hud.gd`, `screens.gd`, `overlay.gd`, `talent_window.gd`, `talent_preview.gd`, `pause_menu.gd`, `test_menu.gd`, `test_room_ui.gd`, `gear_window.gd`, `damage_meter.gd` (`godot/scripts/ui/`), `fx.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `main.gd`, `talent_net.py`, `ability_base.json`, `ability_catalog.json`, Tests, Doku.
