@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Die erste Tür in allen Richtungen und Bewegungen
+Fünf Ansichten, dazu Bilder ohne Arme, nur mit den Armen und mit aufgerissener Tür; neues Werkzeug für Figuren aus einem Block. Wanken, Atmen, Tür springt auf und beide Fäuste schlagen zu, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
+Dateien: `tests/tools/bildki/tueren.py` (neu), `bossfiguren.py` (Glut in vier Farben, schneller), `FirstGame_ArtPack/gegner_2026-12/door_first.*`, Doku.
+
 ### 26.12.2026 · Claude · Runen im ganzen Spiel
 Nutzer, Klick auf den Plan: „Ja, so bauen“. Vierzehn statt sechs Runen, ein Schutzzauber mit bis zu fünf Runen, Funde seltener; Pakete, Ladungshieb, Finale, Formfenster, Elementkugeln, zweite Sockel, Wahl auf Rang 3/6/9, zwei passive Plätze und der Modus „Runen-Probe“ entfernt. Was am Ladungshieb hing, gilt für jeden dritten Hieb. Der Schutzzauber heilt und schützt doppelt und nimmt einen Teil jedes Treffers, damit der Bot so lange lebt wie vorher (Samurai: 70 gegen 69 Tode bis Minute 20). Runen zeichneten anfangs keine eigenen Effekte (Filter in `fx_abilities.gd`), behoben. Viele Runen auf einmal kosten nur noch etwa halb so viel Rechenzeit.
 Tests: **Gesamtlauf** (alle Reihen einzeln, vor dem letzten Umbau): 2282 PASS, 5 FAIL, behoben (vier Testerwartungen, eine Tempoprüfung unter Last). Zuletzt 20 betroffene Reihen samt `core` 1321 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal, zwei Befunde behoben; `visual-qa` einmal, Befunde zu fehlenden Zeichen und Zähler behoben, Rest in [[Bugs & Ideen]]. Lasttest mit vollem Endbuild FAIL (46 bis 68 Bilder je Sekunde), ohne Runen 73 bis 88. Bot über 30 Minuten: Samurai 75 gegen 85 Tode vorher, Arkanistin 15,5 gegen 3,5 (offen). Film abgenommen (Klick „Passt“).
@@ -143,13 +148,3 @@ Dateien: neu `pack_signs.gd`, entfernt `packs_strip.gd`; geändert `packs.gd`, `
 Gemessen statt vermutet (`run.py perf --parts`): Bausatzteile mit einer Oberfläche je Materialwechsel (1 825, jetzt 138) und das HUD, das jedes Bild ganz neu zeichnete (5,8 ms). Beides behoben, dazu fertige Textzeilen und weniger Rechenarbeit bei Treffern, Horde, Rauch und schwebenden Teilchen; Aussehen, Regeln und Zahlen unverändert.
 Tests: Lasttest PASS: Arkanistin in zwei Läufen 99,5 und 87,4 Bilder je Sekunde (98,3 und 95,8 % der Bilder in höchstens 1/60 s, nötig 95 %), Samurai 117,9 (99,0 %), Arkanistin ohne eigene Effekte 136,2 (99,3 %), vorher Arkanistin 46,2; Godot-Logik 2255 PASS, 0 FAIL (neu: `hud_tests.gd`, eine Oberfläche je Material); `vault_check.py` PASS; `qa` zweimal (HUD, dann Spiellogik); Bildvergleich ohne sichtbaren Unterschied; `visual-qa` NOT RUN.
 Dateien: `hud.gd`, `hud_part.gd`, `ui.gd`, `overlay.gd` (`godot/scripts/ui/`), `sim.gd`, `horde.gd`, `reactions.gd`, `form.gd`, `form_kette.gd` (`godot/scripts/sim/`), `load_parts.gd`, `main.gd`, `fx_kit.gd`, `fx_matter.gd`, `world_view.gd`, `boss_view.gd`, `godot/assets/world/wald/parts/`, `run.py`, `hud_tests.gd`, `world_tests.gd`, Doku.
-
-### 25.12.2026 · Claude · Zauber nach dem Vorbild Path of Exile: fünf Muster
-Nutzer: höhere Qualität der Zauber, immer zuerst das Gegenstück in Path of Exile ansehen; per Klick: erst fünf Muster, beim Einschlag kurz fast weiß. Neu gebaut: Feuerball, Frostnova, Kettenblitz, Flammenwoge, Dreibeben ([[Fähigkeiten, VFX & Audio]] „Vorbild Path of Exile“). Alter Fehler behoben: Das Feld des Kettenblitzes zeigte Feuer. Urteil des Nutzers offen.
-Tests: Godot-Logik 2243 PASS, 0 FAIL (in vier Teilen gleichzeitig, der Skriptfehler-Punkt zählt je Teil); `vault_check.py` PASS; `qa`: ein Fehler (Felsbild fehlt in beiden Wüstenwelten), behoben; `visual-qa`: Feuerball PASS, Mängel an den anderen vier (schwarze Flecken, Lücken im Feuer, zu gleichmäßiges Eis, Blitz zu lange weiß), behoben und von Claude an Einzelbildern nachgeprüft; Leistung im Vergleich (150 Gegner, alle fünf auf Stufe 9, je zwei Läufe): alt 25,4, neu 25,8 ms je Bild, also gleich; das Ziel von 60 Bildern je Sekunde verfehlen beide (37 bis 42). Voller Lasttest NOT RUN.
-Dateien: neu `fx_spells.gd`, `fx_craft.gd`, `fx_shard`, `fx_streak`, `fx_fork`, `fx_slab`, `fx_hole`, `fx_jet` (`godot/shaders/`), `godot/assets/fx/matter/blaze.png`; geändert `fx.gd`, `fx_kit.gd`, `fx_matter.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `matter.gdshaderinc`, `matter_sprite.gdshader`, `matter_sim.py`, `matter_sheet.py`, Doku.
-
-### 25.12.2026 · Claude · Tempelskorpion holt kräftiger aus
-Wunsch des Nutzers nach dem Glasskorpion: Schwanz weiter zurück, Zwischenbild vor dem Stich, Scheren weiter offen, Beine höher; neue Filme per Klick bestätigt („Passt so“), Zahlen unverändert.
-Tests: `run.py import` PASS, Godot-Logik 2243 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` für diese Fassung und Lasttest NOT RUN.
-Dateien: `tests/tools/bildki/glieder.py`, `godot/assets/figures/temple_scorpion.*`, `FirstGame_ArtPack/gegner_2026-12/temple_scorpion.*`.

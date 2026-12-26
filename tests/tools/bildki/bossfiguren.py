@@ -18,6 +18,7 @@ where it is used. "patch": the only place where
 a painted cover is used. "from": the picture a part is cut out
 of, "whole": all of it that lies in here. "blade": what hangs on a
 chain from the hand, "wrist": where. "gap": where background is shut in between two limbs.
+"glow": the colour of the eyes, if it is neither red nor teal.
 "head": (where the bend begins, where it is whole, degrees, shift); "chin": what goes down when it roars.
 """
 import io
@@ -404,11 +405,16 @@ class Puppet:
             return pic
         rgb, a = pic[..., :3], pic[..., 3:]
         own = lay(np.array(self.boss["fire"]))
-        red = ((rgb[..., 0] - torch.maximum(rgb[..., 1], rgb[..., 2])) * 3 - 1.4).clip(0, 1)
-        hot = red if self.boss["fire"][0] > 0.9 else ((torch.minimum(rgb[..., 1], rgb[..., 2]) - rgb[..., 0]) * 2.4 - 0.45).clip(0, 1)
+        red, green, blue = rgb.unbind(-1)
+        hot = {"red": (red - torch.maximum(green, blue)) * 3 - 1.4,
+               "teal": (torch.minimum(green, blue) - red) * 2.4 - 0.45,
+               "violet": (torch.minimum(red, blue) - green) * 2.4 - 0.45,
+               "orange": (torch.minimum(red, green * 1.6) - blue) * 2.4 - 0.45,
+               }[self.boss.get("glow", "red" if self.boss["fire"][0] > 0.9 else "teal")].clip(0, 1)
         soft = hot[None, None]
         for _ in range(3):
-            soft = torch.nn.functional.avg_pool2d(soft, 41, 1, 20)
+            soft = torch.nn.functional.avg_pool2d(soft, (41, 1), 1, (20, 0))    # rows, then columns: the same, ten times faster
+            soft = torch.nn.functional.avg_pool2d(soft, (1, 41), 1, (0, 20))
         rgb = rgb + (a - rgb) * (hot * fire * 0.45)[..., None] + own * a * (soft[0, 0] * fire * 0.75)[..., None]
         return torch.cat([torch.minimum(rgb, a), a], -1).clip(0, 1)
 
@@ -490,8 +496,8 @@ def frames(figure, folder, view, keys=False):
     return done
 
 
-def outlines(figure, folder):
-    views = BOSSES[figure]["views"]
+def outlines(boss, folder):
+    views = boss["views"]
     sheet = Image.new("RGB", (1024 * len(views), 1024))
     for c, v in enumerate(views.values()):
         im = Image.open(folder / f"{v['pic']}.png").convert("RGB").point(lambda q: min(255, int(q * 1.5 + 12)))
@@ -505,11 +511,12 @@ def outlines(figure, folder):
     sheet.save(folder / "umriss.png")
 
 
-def main():
+def main(bosses=BOSSES, frames=frames, outlines=outlines):
+    """tueren.py builds the doors with it."""
     figure, folder = sys.argv[1], Path(sys.argv[2])
-    boss = BOSSES[figure]
+    boss = bosses[figure]
     if sys.argv[3:4] == ["umriss"]:
-        return outlines(figure, folder)
+        return outlines(boss, folder)
     only = sys.argv[4].split(",") if len(sys.argv) > 4 else list(boss["views"])
     keys = len(sys.argv) > 3
     with ThreadPoolExecutor(3) as pool:
