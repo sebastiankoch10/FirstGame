@@ -4,6 +4,10 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Runen-Probe abgenommen, Plan für den Umbau
+Nutzer zum Film, zwei Klicks: „Passt, ganz einbauen“ und „Runen seltener“ (nicht die Große Rune). Plan des Umbaus geschrieben, er wartet auf die Freigabe; am Spiel ist nichts geändert.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (nur Doku). Dateien: [[Progression & Builds]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 26.12.2026 · Claude · Runen-Probe: Runen in den Zaubern als eigener Modus
 Nutzer nach dem Spielen: drei aktive und drei passive Zauber spielen sich nicht gut, der Build steht nach 20 Sekunden; Idee Runen wie in Path of Exile. Vier Klicks: jeder Hieb wirft den nächsten Zauber mit allen Runen, ein Schutzplatz, bis vier Zauberplätze über den Lauf, zuerst eine Probe. Gebaut: sechs Runen für alle angreifenden Zauber, Fenster, Leiste, Pause, Eintrag „Runen-Probe“ im Titel; das normale Spiel rechnet wie vorher. Regeln: [[Progression & Builds]] „Runen in den Zaubern“.
 Tests: Godot-Logik mit den neuen Packs und Bossen zusammengeführt, alle 54 Reihen einzeln, 2519 PASS, 0 FAIL (45 neu in `only=rune`, eine neu in `only=testmode`), nach der letzten Bildänderung die vier betroffenen Reihen erneut ohne FAIL; `vault_check.py` PASS; `qa` einmal: ein Fehler behoben (nach einem Sieg in der Probe startete „Nächstes Level“ ein echtes, speicherndes Spiel), sonst PASS; `visual-qa` einmal: PASS für Fenster, Leiste, Fächer, Rundum und Helligkeit; FAIL für Rückflug, Salve und Fülle mit vielen Runen, danach nachgebessert (helle Spur zurück, kleinere Folgeeinschläge und Flammen) und nur noch selbst angesehen; Lasttest und Bot-Messung NOT RUN (nur auf Auftrag).
@@ -142,8 +146,3 @@ Dateien: neu `tests/tools/godot/samurai_run.py`; geändert `build_living.py`, `l
 Nutzer (Klick): „Ladungshieb färben“. Die Hiebe werfen weiter den Zauber, der Ladungshieb wirft ihn abwechselnd mit seiner Fassung im Element der zweiten Kugel (Feuerball, Eisblume, Feuerball), im Finale fliegt die zweite Fassung. Nur im Testraum; dort sind die Elementarbehältnisse jetzt immer gefüllt ([[Progression & Builds]] „Probe: ein Zauber je Hieb“).
 Tests: Godot-Logik 2236 PASS, 0 FAIL (davon 16 neu); `vault_check.py` PASS; `qa`: zwei Fehler behoben; `visual-qa`: zwei Elemente in Rundum und Finale PASS, im Fächer UNKLAR; Gegner im Finale FAIL (Schwertkreise, wie im Spiel), offene Punkte in [[Bugs & Ideen]]; Lasttest NOT RUN.
 Dateien: `packs.gd`, `abilities.gd`, `reactions.gd`, `forms/form.gd` (`godot/scripts/sim/`), `packs_strip.gd`, `hud.gd`, `screens.gd`, `pause_menu.gd`, `test_menu.gd` (`godot/scripts/ui/`), `damage_meter.gd`, `fx_abilities.gd`, `fx_bodies.gd`, `packs_tests.gd`, Doku.
-
-### 25.12.2026 · Claude · Weltregel fertig: Welten abgenommen, Lied der goldenen Stadt
-Filme aller Welten vom Nutzer per Klick abgenommen. Lied „Finding the Balance“ (Kevin MacLeod, CC BY 4.0) gewählt; neue Musik nur noch frei und von Menschen. Unter Dächern bleibt der Boden jetzt fest, Boote liegen im Wasser, keine alten Platten mehr im Sand.
-Tests: Godot-Logik 2268 PASS, 0 FAIL; `run.py import`, `vault_check.py`, `build_music.py check` PASS; Lasttest der neuen Welten BLOCKED (andere Spiele liefen).
-Dateien: `music.gd`, `title_menu.gd`, `music_tests.gd`, `build_music.py`, `goldstadt.ogg`, `clear_round_her.gdshaderinc`, `fade_part.gdshader`, `world_view.gd`, `map_isles.gd`, `map_gen.gd`

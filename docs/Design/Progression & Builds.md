@@ -108,16 +108,23 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 3. **Zauberplätze über den Lauf, bis vier:** einer am Start, der zweite ab Minute 3, der dritte nach dem Boss von Minute 10, der vierte nach dem von Minute 20.
 4. **Zuerst eine spielbare Probe:** sechs Runen auf den angreifenden Zaubern als eigener Modus. Das heutige Spiel bleibt solange, wie es ist. Erste Zahlen für die Runen sind damit freigegeben, alle anderen Zahlen nicht.
 
-**Regeln der Probe (gebaut 26.12.2026, nicht abgenommen):**
+**Regeln der Probe (gebaut 26.12.2026, Film per Klick abgenommen, im Spiel noch nicht):**
 - **Runenplätze:** Jeder angreifende Zauber hat bis zu fünf; sie öffnen bei Rang 1, 3, 5, 7 und 9. Dieselbe Rune geht nur einmal in einen Zauber. Eine Rune sitzt fest: Sie kann nur überschrieben, nicht herausgenommen werden.
 - **Die sechs Runen:** Fächer (drei Richtungen), Echo (kehrt zurück; was nicht fliegt, schlägt noch einmal ein), Salve (dreimal kurz nacheinander), Rundum (in alle Richtungen), Splitter (wer getroffen wird, zerspringt in drei kleine Geschosse), Spur (der Boden brennt im Element des Zaubers weiter). Alle sechs passen zu jedem angreifenden Zauber und zueinander.
 - **Woher:** aus dem Stufenaufstieg, von Eliten (höchstens alle zwei Minuten eine) und von jedem Boss (eine aus drei).
 - **Eine Rune nimmt nie etwas weg:** Der Wurf auf das Ziel behält bei Fächer und Rundum seinen vollen Schaden, die zusätzlichen machen 40 bzw. 28 %. Salve drei Würfe zu je 50 %, Echo 50 %, Splitter 45 %, Spur 30 % je halbe Sekunde. Erste Werte, gemessen an Dummies: mit Runen in Minute 5 und 15 etwa so stark wie heute (Gruppe 1,03- und 1,07-fach, einzelnes Ziel in Minute 5 0,87-fach); Minute 25 nicht gemessen.
 - **Ruht in der Probe:** Elementkugeln mit Rosette und zweitem Sockel, Wahl auf Rang 3, 6 und 9, Pakete mit Ladungshieb, dazu Talente und Ausrüstung, die nur den Ladungshieb stärken. Reaktionen zwischen den Zaubern bleiben.
 
-**Danach (nur, wenn dem Nutzer die Probe gefällt):** etwa 14 Runen, dazu Sprung, Sog, Zünder, Riese, zwei Auslöser (Ausweichen, getroffen werden), Blutrune und Schutzrune; Runen auf dem Schutzplatz; die ruhenden Teile kommen aus dem Spiel; Messung mit dem Bot und Lasttest.
+**Urteil (Nutzer, zwei Klicks 26.12.2026):** Der Film der Probe ist abgenommen („Passt, ganz einbauen“; gilt für das Gezeigte): Die Runen werden das richtige System. Und: „Runen seltener“, damit der Build bis zum Ende wächst; die Große Rune ist damit nicht gewählt.
 
-**Offen (Nutzer):** Die Heldin bekommt mehr Stufenaufstiege, als es Plätze gibt. Rechnerisch ist der Build etwa von Minute 9 bis 10, 16 bis 20 und 26 bis 30 voll, dann kommen nur noch Runen zum Überschreiben. Vorschlag des Agenten: Dieselbe Rune noch einmal macht sie zur **Großen Rune** (Fächer fünf statt drei Richtungen usw.).
+**Umbau (Plan des Agenten vom 26.12.2026, wartet auf die Freigabe des Nutzers; bis er gebaut ist, gelten im normalen Spiel die Pakete weiter):**
+- **Runen findet man:** jeder Boss eine aus drei, Eliten höchstens alle drei Minuten eine, Ereignisse und Arenen eine aus drei statt der Elementkugel. Der Stufenaufstieg bringt Zauber und Ränge, eine Rune nur noch etwa jede zehnte Stufe. Überschlagen: rund 50 Stufen für 45 Ränge und fünf Runen, dazu etwa 20 gefundene für 25 Runenplätze; mit dem Bot zu prüfen.
+- **Acht neue Runen (14 zusammen):** Sprung (springt vom Getroffenen auf weitere Gegner), Sog (zieht Gegner zusammen), Zünder (wer daran stirbt, explodiert), Riese (größer und schwerer), Ausweichen (wirkt zusätzlich beim perfekten Ausweichen), Vergeltung (wirkt zusätzlich, wenn sie getroffen wird), Blutrune (Treffer heilen ein wenig), Schutzrune (Treffer geben kurz einen kleinen Schild).
+- **Schutzplatz:** ein Schutzzauber mit bis zu fünf Runen. Dort passen Echo, Sog, Zünder, Riese, Ausweichen, Vergeltung, Blutrune und Schutzrune; die übrigen sechs brauchen einen Wurf und gehen nur in angreifende Zauber.
+- **Fällt weg:** Pakete mit Ladungshieb und Finale, Fenster der Formen, Elementkugeln mit Rosette und Ziehmenü, zweiter Sockel der Zauber und Sockel der Waffe, Wahl auf Rang 3, 6 und 9, zweiter und dritter passiver Zauber, der Eintrag „Runen-Probe“ im Titel. Die neun Hiebe bleiben als Bewegungen und kommen weiter mit den Bossen von Minute 10 und 20; Reaktionen, Elementarkonto und die Elementversionen im Talentbaum bleiben.
+- **Was am Ladungshieb hing:** Talente, Ausrüstung, Schwertkreise und die Ladungen der Arkanistin gelten für jeden dritten Hieb, mit denselben Zahlen.
+- **Gespeicherter Lauf:** Ein angefangener Lauf aus der Zeit davor lässt sich nicht fortsetzen; Konto, Talente, Ausrüstung und Kampagne bleiben.
+- **Stärke:** Der Bot vergleicht vorher und nachher. Angeglichen werden nur Runen und der eine Schutzzauber, damit sie so lange lebt wie heute mit dreien; Gegner und Bosse bleiben unberührt. Danach Lasttest mit vielen Runen.
 
 ## Elementarbehältnisse und Elementarkonto (Nutzer 10.12.2026 abends, Soll; bis 25.12.2026 mit „und Fusion“; ersetzt Teile von „Formen und Elementkugeln“)
 Nach dem Spieltest am 10.12. abends (Plan abgenickt am selben Abend, Umsetzung [[Roadmap & Vertical Slice]] K56–K62). Begriffe, streng getrennt:
