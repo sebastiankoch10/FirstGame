@@ -32,6 +32,7 @@ var picks := {}                   # choice ranks (global.spell_variant): variant
 var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
 var packs: Packs                  # the packages of her hits (Sim sets it): the second versions they mix in act too
 var rx: Reactions                 # the reactions of the run (Sim sets it): their gift is a card of the level-up
+var runes: Runes                  # the trial of the runes (Sim sets it): their small shots and tracks act like the second versions
 var on_hits := true               # off, the abilities cast on their own clocks (measuring, tests of the forms)
 
 func setup(seed_value: int) -> void:
@@ -89,7 +90,7 @@ func find(id: int) -> Form:
 ## The second versions the Ladungshieb mixes in (Packs.twins). They are no abilities of the build: nothing
 ## finds, learns or offers them.
 func twins() -> Array:
-	return [] if packs == null else packs.twins.values()
+	return ([] if packs == null else packs.twins.values()) + ([] if runes == null else runes.parts.values())
 
 ## Is f still at work: on its place, or the second version of one that is?
 func works(f: Form) -> bool:
@@ -223,9 +224,10 @@ func learn(sim, id: int) -> bool:
 	else:
 		var is_active := AbilityData.is_active(id)
 		var list := active if is_active else passive
-		if list.size() >= AbilityData.slots(is_active):
+		if list.size() >= (runes.places(sim, is_active) if runes != null and runes.on else AbilityData.slots(is_active)):
 			return false
 		f = make(id)
+		f.bare = runes != null and runes.on
 		f.picks = picks_of(id)
 		list.append(f)
 	f.ranked(sim, old)
@@ -381,6 +383,8 @@ func mates(f: Form) -> Array:
 
 ## The card of an option: what the next rank is and what it changes.
 func card(sim, o: Dictionary) -> Dictionary:
+	if o.get("type", "") == "rune":
+		return runes.card(o)
 	if o.has("type"):
 		return rx.card(sim, o)
 	var id: int = o["id"]
@@ -396,8 +400,10 @@ func card(sim, o: Dictionary) -> Dictionary:
 	var a := maxi(1, held)
 	var c := {"id": id, "title": f.title(), "rank": b, "new": held == 0, "text": AbilityData.text(id), "kind": f.key.capitalize(),
 		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
-	if AbilityData.choice_rank(b) and not AbilityData.choice_rows(id).is_empty():
+	if AbilityData.choice_rank(b) and not f.bare and not (runes != null and runes.on) and not AbilityData.choice_rows(id).is_empty():
 		c["variants"] = true      # a choice rank: taking the card shows its two changes (spell_variant_options)
+	if runes != null and runes.on and f.active and held > 0 and Runes.sockets(b) > Runes.sockets(held):
+		c["socket"] = true        # this rank opens a socket for a rune
 	if held == 0:
 		var m := mates(f)
 		if not m.is_empty():

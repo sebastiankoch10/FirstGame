@@ -149,6 +149,7 @@ func _init() -> void:
 		suite("reaction")
 		suite("hit")
 		suite("packs")
+		suite("rune")
 		suite("foe")
 		suite("foe_pack")
 		suite("hazard")

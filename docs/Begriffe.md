@@ -88,6 +88,9 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentfenster Elementfassungen der Auto-Hits; der Stand steht nur dort, nicht im HUD (seit 25.12.).
 - **Elementarbehältnis:** je Element eines, nur im Lauf, im HUD rechts als **Rosette** aus sieben Kugeln. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
 - **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
+- **Rune** (bisher nur in der Runen-Probe): ein Stein, der in einen Zauber gesetzt wird und ihn verändert. Sechs gibt es: **Fächer**, **Echo**, **Salve** (dreimal kurz nacheinander), **Rundum**, **Splitter** (Getroffene zerspringen in kleine Geschosse), **Spur** (der Boden wirkt weiter). → [[Progression & Builds]] „Runen in den Zaubern“
+- **Runenplatz:** der Platz für eine Rune in einem Zauber, bis zu fünf. **Schutzplatz:** der eine Platz für einen passiven Zauber.
+- **Runen-Probe:** der eigene Modus im Titel, in dem die Runen ausprobiert werden; das normale Spiel bleibt, wie es ist.
 - **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion und färbt den Ladungshieb, oder sie macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
 
 Regel für Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse und Elementarkonto“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].

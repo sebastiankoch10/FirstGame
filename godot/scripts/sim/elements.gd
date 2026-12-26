@@ -132,6 +132,9 @@ func drop(sim, el: int, choice: bool = false) -> void:
 
 ## An orb at a given place (the middle of a wave circle).
 func drop_at(sim, x: float, y: float, el: int, choice: bool = false) -> void:
+	if sim.runes.on:                   # the trial of the runes: a rune lies there instead
+		sim.runes.drop_at(sim, x, y)
+		return
 	sim.pickups.place(sim, "orb", x, y, true, {"el": el, "choice": true} if choice else {"el": el})
 
 ## The three elements of a choice (element_choice_open): the orb's own first, two others of the seven drawn with the

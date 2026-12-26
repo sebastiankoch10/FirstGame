@@ -20,7 +20,7 @@ var list: Array = []              # {kind, x, y, id}
 var rng_state := 1
 var last := {"heal": -1000.0, "bomb": -1000.0, "magnet": -1000.0, "chest": -1000.0}
 var dropped := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0}
-var taken := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0, "orb": 0}
+var taken := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0, "orb": 0, "rune": 0}
 var bomb_hits := 0
 var next_id := 1
 
@@ -37,6 +37,8 @@ func drop(sim, x: float, y: float, elite: bool) -> void:
 		return
 	var t: float = sim.time
 	if elite:
+		if sim.runes.on and sim.runes.elite(sim, x, y):
+			return
 		if t - float(last["chest"]) >= float(GAP["chest"]):
 			place(sim, "chest", x, y, true)
 			return
@@ -73,7 +75,7 @@ func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Di
 	if kind != "orb" and count:
 		last[kind] = sim.time
 		dropped[kind] += 1
-	sim.emit({"t": "pickup_drop", "kind": kind, "x": p["x"], "y": p["y"], "el": int(p.get("el", -1))})
+	sim.emit({"t": "pickup_drop", "kind": kind, "x": p["x"], "y": p["y"], "el": int(p.get("el", -1)), "rune": p.get("rune", "")})
 	return true
 
 func step(sim) -> void:
@@ -82,7 +84,10 @@ func step(sim) -> void:
 	while i >= 0:
 		var p: Dictionary = list[i]
 		if U.pdist(p["x"], p["y"], hero.x, hero.y - 6.0) <= RADIUS:
-			if (p["kind"] == "chest" or p.get("choice", false)) and not sim.progress.choice.is_empty():   # one window at a time
+			if p["kind"] == "rune" and not sim.runes.can_take(sim):
+				i -= 1
+				continue
+			if (p["kind"] in ["chest", "rune"] or p.get("choice", false)) and not sim.progress.choice.is_empty():   # one window at a time
 				i -= 1
 				continue
 			list.remove_at(i)
@@ -122,4 +127,6 @@ func _take(sim, p: Dictionary) -> void:
 				sim.elements.grant(sim, int(p["el"]))
 		"chest":
 			sim.progress.open_choice(sim, "chest")
-	sim.emit({"t": "pickup", "kind": kind, "x": hero.x, "y": hero.y, "amount": amount, "el": int(p.get("el", -1))})
+		"rune":
+			sim.runes.pick_up(sim, p)
+	sim.emit({"t": "pickup", "kind": kind, "x": hero.x, "y": hero.y, "amount": amount, "el": int(p.get("el", -1)), "rune": p.get("rune", "")})

@@ -84,32 +84,34 @@ func _build() -> void:
 	# a window is open: its lines stand where messages and combo are
 	_part(_messages, _messages_state)
 	for p in Packs.COUNT:
-		_part(_pack.bind(p), _pack_state.bind(p))
+		_plain(_pack.bind(p), _pack_state.bind(p))
 	_part(_charges, _charges_state)
 	_part(_story, func(): return HudPart.NONE if sim.paused() or sim.story.line.is_empty() else [sim.story.line["text"], sim.story.line["a"], sim.story.line["final"]])
-	_part(_plate)
+	_part(_plate, func(): return [sim.runes.on])
 	for k in 6:                       # three active places below, three passive ones above them
 		@warning_ignore("integer_division")
 		var r := place(k / 3, k % 3)
-		_part(_slot.bind(r, k), _slot_state.bind(k))
-		_part(_clock.bind(r, k), _clock_state.bind(k))
-		_part(_badge.bind(r, k), _badge_state.bind(k))
+		_plain(_slot.bind(r, k), _slot_state.bind(k))
+		_plain(_clock.bind(r, k), _clock_state.bind(k))
+		_plain(_badge.bind(r, k), _badge_state.bind(k))
 		if k < 3:
-			_part(_reaction.bind(r, k), _reaction_state.bind(k))
-	_part(_hits, func(): return [sim.hero.klass, sim.elements.weapon_el])
+			_plain(_reaction.bind(r, k), _reaction_state.bind(k))
+	_plain(_hits, func(): return [sim.hero.klass, sim.elements.weapon_el])
+	RuneHud.build(self)
 	_part(_level, func(): return [sim.progress.xp, sim.progress.xp_needed, sim.progress.level, level_pop])
 	_part(_globe_back, func(): return [_globe_red()])
 	_part(_globe_life, _live.bind(func(): return true))      # its surface always moves
 	_part(_globe_front, func(): return [ceilf(sim.hero.hp), ceilf(sim.hero.max_hp), sim.hero.hurt_flash, sim.hero.guard_time, sim.lives])
 	_part(_orb_frame)
 	for el in Elements.COUNT:
-		var glow := _part(func(ci): _orb_glow(ci, el, orb_pos(el), 1.0), func(): return [1] if sim.elements.count(el) > 0 else HudPart.NONE)
+		var glow := _plain(func(ci): _orb_glow(ci, el, orb_pos(el), 1.0), func(): return [1] if sim.elements.count(el) > 0 else HudPart.NONE)
 		glows.append(glow)
-		_part(func(ci): _orb_body(ci, el, orb_pos(el), sim.elements.count(el) > 0, sim.elements.fill(el), false),
+		_plain(func(ci): _orb_body(ci, el, orb_pos(el), sim.elements.count(el) > 0, sim.elements.fill(el), false),
 			func(): return [1.0 if sim.elements.count(el) > 0 else sim.elements.fill(el), sim.elements.count(el) > 0])
 	for el in Elements.COUNT:
-		_part(func(ci): _orb_count(ci, orb_pos(el), sim.elements.count(el)), func(): return [sim.elements.count(el)] if sim.elements.count(el) > 1 else HudPart.NONE)
-	_part(_orb_tip, _live.bind(func(): return not sim.paused() and orb_at(Ui.mouse(self)) >= 0))
+		_plain(func(ci): _orb_count(ci, orb_pos(el), sim.elements.count(el)), func(): return [sim.elements.count(el)] if sim.elements.count(el) > 1 else HudPart.NONE)
+	RuneHud.build_guard(self)
+	_part(_orb_tip, _live.bind(func(): return not sim.runes.on and not sim.paused() and orb_at(Ui.mouse(self)) >= 0))
 	_part(_hint, func(): return HudPart.NONE if hint == "" else [hint, _hint_alpha()])
 	_part(_points, _live.bind(func(): return sim.talents.points_free(sim) > 0 and not sim.over))
 	_part(_lines, func(): return _line_list())
@@ -123,6 +125,10 @@ func _part(paint: Callable, state: Callable = Callable()) -> HudPart:
 	parts.append(p)
 	add_child(p)
 	return p
+
+## A part of the game without runes: in the trial of the runes (Runes) others stand in its place (RuneHud).
+func _plain(paint: Callable, state: Callable) -> HudPart:
+	return _part(paint, func(): return HudPart.NONE if sim.runes.on else state.call())
 
 ## The state of a part that moves all the time: drawn in every picture while on() holds, else nothing.
 static func _live(on: Callable) -> Variant:
@@ -167,6 +173,8 @@ func handle(e: Dictionary) -> void:
 			toast("Weiter! Noch %d Leben" % int(e["lives"]), Ui.UP)
 		"ab_learn":
 			toast(("Neu: %s" % e["title"]) if e["new"] else ("%s Rang %d" % [e["title"], int(e["rank"])]), Ui.element_col(e["el"]))
+		"rune_set":
+			toast("%s: %s-Rune eingesetzt" % [e["title"], Runes.NAMES[e["rune"]]], RuneSigns.col(e["rune"]))
 		"orb_grant":
 			toast("Elementkugel: %s" % e["name"], Ui.element_col(e["el"]))
 		"gear_get":
@@ -597,6 +605,8 @@ func _charges(ci: CanvasItem) -> void:
 
 func _plate(ci: CanvasItem) -> void:
 	_stone(ci, PLATE)
+	if sim.runes.on:
+		return
 	# the golden seam between the abilities and her hits
 	var seam := PLATE.end.x - 106.0
 	ci.draw_line(Vector2(seam, PLATE.position.y + 24), Vector2(seam, PLATE.end.y - 24), Color(Ui.GOLD, 0.55), 1.0)

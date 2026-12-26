@@ -404,9 +404,9 @@ func handle(e: Dictionary) -> void:
 					if enabled:
 						glow(p, Color(0.38, 0.94, 0.9), 5.0, 0.3, 1.6, 0.25)
 						ring(e["x"], e["y"], 400.0, 30.0, 0.35, Color(0.38, 0.94, 0.9), 2.0, 0.03)
-				"orb":
-					# an element orb: its container gets a charge (element_orb_grant plays spell_upgrade)
-					var oc: Color = AbilityData.ramp(int(e["el"]))[1]
+				"orb", "rune":
+					# an element orb: its container gets a charge (element_orb_grant plays spell_upgrade); a rune of the trial
+					var oc: Color = AbilityData.ramp(int(e["el"]))[1] if e["kind"] == "orb" else RuneSigns.col(e["rune"])
 					audio.play("spell_upgrade", 0.9)
 					if enabled:
 						glow(p, oc, 6.0, 0.4, 1.8, 0.25)
@@ -418,9 +418,9 @@ func handle(e: Dictionary) -> void:
 						glow(p, GOLDEN, 6.0, 0.4, 1.8, 0.25)
 						ring(e["x"], e["y"], 8.0, 80.0, 0.4, GOLDEN, 2.4, 0.05)
 		"pickup_drop":
-			if e["kind"] == "orb":
-				# the orb a boss would leave falls with a ring of its element
-				var dc: Color = AbilityData.ramp(int(e["el"]))[1]
+			if e["kind"] in ["orb", "rune"]:
+				# the orb a boss would leave falls with a ring of its element, a rune with one of its colour
+				var dc: Color = AbilityData.ramp(int(e["el"]))[1] if e["kind"] == "orb" else RuneSigns.col(e["rune"])
 				audio.play("spell_select", 0.7)
 				if enabled:
 					var q := _fig(e["x"], e["y"], 16.0)
@@ -900,6 +900,7 @@ func _bite(e: Dictionary) -> void:
 # ---------------------------------------------------------------- every frame
 
 func frame(dt: float) -> void:
+	busy = sim.runes.on and sim.abilities.active.any(func(f: Form): return f.runes.size() > 1)
 	calm = [[_fig(sim.hero.x, sim.hero.y, 30.0), 0.6, 2.6]]
 	for b in sim.bosses.list:
 		calm.append([_fig(b["x"], b["y"], 40.0), 0.65, 9.0])

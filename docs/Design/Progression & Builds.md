@@ -99,6 +99,26 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 3. Entschieden: Auto-Hits laufen im Sprung nicht mehr weiter ([[Kampf & Begegnungen]] 2, [[Klassen]] 2).
 4. Entschieden: Die Seltenheiten heißen wie oben; ~~heute fallen Gegenstände ab Minute 0 häufig (normale Gegner 0,3 %), das wird seltener.~~ Umgesetzt 30.11.: normale Gegner 0,06 %, Seltenheit nach Level (Abschnitt „Ausrüstung“). Seit 17.12. (K71) lassen normale Gegner nichts mehr fallen.
 
+## Runen in den Zaubern (Nutzer 26.12.2026, Soll; zuerst als spielbare Probe)
+**Anlass (Nutzer nach dem Spielen):** Drei aktive und drei passive Zauber spielen sich nicht gut: Die passiven sind egal, man will nur nicht sterben; der Build steht nach 20 Sekunden, danach gibt es 30 Minuten keine Progression. Vorbild sind die Runen von Path of Exile: Man findet eine Rune und entscheidet, in welchen Zauber sie kommt. Ein Feuerball mit Fächer geht in drei Richtungen, mit Fächer und Echo in drei Richtungen und wieder zurück.
+
+**Entschieden (Nutzer, vier Klicks 26.12.2026):**
+1. **Jeder Hieb wirft den nächsten Zauber mit allen seinen Runen.** Pakete, Ladungshieb und das Fenster mit den Formen fallen dann weg.
+2. **Ein Schutzplatz** statt drei passiver Zauber, auch er mit Runen (in der Probe noch ohne).
+3. **Zauberplätze über den Lauf, bis vier:** einer am Start, der zweite ab Minute 3, der dritte nach dem Boss von Minute 10, der vierte nach dem von Minute 20.
+4. **Zuerst eine spielbare Probe:** sechs Runen auf den angreifenden Zaubern als eigener Modus. Das heutige Spiel bleibt solange, wie es ist. Erste Zahlen für die Runen sind damit freigegeben, alle anderen Zahlen nicht.
+
+**Regeln der Probe (gebaut 26.12.2026, nicht abgenommen):**
+- **Runenplätze:** Jeder angreifende Zauber hat bis zu fünf; sie öffnen bei Rang 1, 3, 5, 7 und 9. Dieselbe Rune geht nur einmal in einen Zauber. Eine Rune sitzt fest: Sie kann nur überschrieben, nicht herausgenommen werden.
+- **Die sechs Runen:** Fächer (drei Richtungen), Echo (kehrt zurück; was nicht fliegt, schlägt noch einmal ein), Salve (dreimal kurz nacheinander), Rundum (in alle Richtungen), Splitter (wer getroffen wird, zerspringt in drei kleine Geschosse), Spur (der Boden brennt im Element des Zaubers weiter). Alle sechs passen zu jedem angreifenden Zauber und zueinander.
+- **Woher:** aus dem Stufenaufstieg, von Eliten (höchstens alle zwei Minuten eine) und von jedem Boss (eine aus drei).
+- **Eine Rune nimmt nie etwas weg:** Der Wurf auf das Ziel behält bei Fächer und Rundum seinen vollen Schaden, die zusätzlichen machen 40 bzw. 28 %. Salve drei Würfe zu je 50 %, Echo 50 %, Splitter 45 %, Spur 30 % je halbe Sekunde. Erste Werte, gemessen an Dummies: mit Runen in Minute 5 und 15 etwa so stark wie heute (Gruppe 1,03- und 1,07-fach, einzelnes Ziel in Minute 5 0,87-fach); Minute 25 nicht gemessen.
+- **Ruht in der Probe:** Elementkugeln mit Rosette und zweitem Sockel, Wahl auf Rang 3, 6 und 9, Pakete mit Ladungshieb, dazu Talente und Ausrüstung, die nur den Ladungshieb stärken. Reaktionen zwischen den Zaubern bleiben.
+
+**Danach (nur, wenn dem Nutzer die Probe gefällt):** etwa 14 Runen, dazu Sprung, Sog, Zünder, Riese, zwei Auslöser (Ausweichen, getroffen werden), Blutrune und Schutzrune; Runen auf dem Schutzplatz; die ruhenden Teile kommen aus dem Spiel; Messung mit dem Bot und Lasttest.
+
+**Offen (Nutzer):** Die Heldin bekommt mehr Stufenaufstiege, als es Plätze gibt. Rechnerisch ist der Build etwa von Minute 9 bis 10, 16 bis 20 und 26 bis 30 voll, dann kommen nur noch Runen zum Überschreiben. Vorschlag des Agenten: Dieselbe Rune noch einmal macht sie zur **Großen Rune** (Fächer fünf statt drei Richtungen usw.).
+
 ## Elementarbehältnisse und Elementarkonto (Nutzer 10.12.2026 abends, Soll; bis 25.12.2026 mit „und Fusion“; ersetzt Teile von „Formen und Elementkugeln“)
 Nach dem Spieltest am 10.12. abends (Plan abgenickt am selben Abend, Umsetzung [[Roadmap & Vertical Slice]] K56–K62). Begriffe, streng getrennt:
 - **Partikel** (Elementarpartikel): liegen in der Welt und werden gesammelt; sie sind weiter die Erfahrung des Laufs. Jedes Partikel zählt doppelt: für das Elementarbehältnis seines Elements und für das Elementarkonto seines Elements.

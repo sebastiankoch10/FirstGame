@@ -210,7 +210,7 @@ func test_files() -> void:
 
 ## The main list without a kept run: MAIN, then the test mode while it is enabled.
 func _plain() -> Array:
-	return TitleMenu.MAIN + ([TitleMenu.TEST] if TestMenu.ENABLED else [])
+	return TitleMenu.MAIN + ([TitleMenu.RUNES, TitleMenu.TEST] if TestMenu.ENABLED else [])
 
 func test_title() -> void:
 	Saves.select(1)

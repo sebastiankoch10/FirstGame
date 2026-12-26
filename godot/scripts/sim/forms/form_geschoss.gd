@@ -77,7 +77,7 @@ func pictures() -> Array:
 		return things
 	var out: Array = []
 	for s in shots:
-		out.append({"id": s["id"], "x": s["x"], "y": s["y"] + 10.0, "look": "shot", "h": SHOT_H, "s": 1.0})
+		out.append({"id": s["id"], "x": s["x"], "y": s["y"] + 10.0, "look": "shot", "h": SHOT_H, "s": 0.75 if s.has("home") else 1.0, "home": s.has("home")})
 	return out
 
 ## The enemy whose surroundings hold the most enemies, among the twelve nearest in reach and in the picture; -1
@@ -201,7 +201,7 @@ func _explode(sim, s: Dictionary, px: float, py: float) -> void:
 		H.ignite(i, s["burn_time"], s["burn_dps"], id)
 		n += 1
 	# py is a point 10 above the feet in the logic; the ground point under it lies 10 further south
-	sim.emit(tag("ab_burst", {"x": px, "y": py + 10.0, "radius": rad, "dir": s["dir"], "shot": s["id"], "hit": n, "big": s["big"],
+	sim.emit(tag("ab_burst", {"x": px, "y": py + 10.0, "radius": rad, "dir": s["dir"], "shot": s["id"], "hit": n, "big": s["big"], "home": s.has("home"),
 		"dry": sim.map.is_dry(px, py + 10.0)}))
 	_fire_variants(sim, px, py + 10.0, rad, s["damage"])
 

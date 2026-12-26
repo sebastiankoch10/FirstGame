@@ -154,7 +154,7 @@ func input(sim: Sim) -> Dictionary:
 	var hero := sim.hero
 	if not sim.progress.choice.is_empty():
 		if answers:
-			out["choose"] = 0
+			out["choose"] = sim.runes.bot_card(sim) if sim.runes.on else 0
 		return out
 	if sim.story.telling():
 		return {"answer": ""} if answers else out        # it has no name
@@ -202,7 +202,7 @@ func input(sim: Sim) -> Dictionary:
 		out["my"] = task.y - hero.y
 		return out
 	for p in sim.pickups.list:
-		if (p["kind"] == "orb" or p["kind"] == "chest") and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0:
+		if p["kind"] in ["orb", "chest", "rune"] and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0:
 			out["mx"] = float(p["x"]) - hero.x
 			out["my"] = float(p["y"]) - hero.y
 			return out

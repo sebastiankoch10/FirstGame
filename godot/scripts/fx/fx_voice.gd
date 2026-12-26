@@ -416,11 +416,13 @@ func burning_ground(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 	var id := float(t.get("id", 0))
 	if not _in_picture(_floor(x, y)):
 		return
-	var n := clampi(int(r * r * 0.8), 3, 11)
+	var low: bool = t.get("low", false)            # a spot of the rune Spur: embers with a low flame, many of them lie in a row
+	var many := fx.busy and r < 2.6               # with several runes in one ability every impact leaves such a place
+	var n := 2 if low else clampi(int(r * r * 0.8), 3, 4 if many else 11)
 	for i in n:
 		var h := _chance(id * 1.7 + i * 23.1)
 		var p := _out(x, y, i * 2.39996 + id, r * sqrt((i + 0.4) / n) * 0.92)
-		var high := float([1.9, 1.3, 0.95, 0.7, 0.6, 1.5, 0.8, 1.1, 0.65, 1.3, 0.75][i]) * (0.85 + 0.3 * h) * (0.85 + 0.15 * sin(fx.time * 5.0 + i * 1.9)) * clampf(r * 0.55, 1.0, 1.75) * k
+		var high := float(0.6 if low else [1.9, 1.3, 0.95, 0.7, 0.6, 1.5, 0.8, 1.1, 0.65, 1.3, 0.75][i]) * (0.85 + 0.3 * h) * (0.85 + 0.15 * sin(fx.time * 5.0 + i * 1.9)) * clampf(r * 0.55, 1.0, 1.75) * k * (0.6 + 0.5 * h if low or many else 1.0)
 		fx.matter.blaze(p, high * lerpf(1.3, 0.9, h), high, S["main"], id * 3.0 + i * 5.0, 0.95)
 	if _beat(st, "embers", 0.12 if r < 2.0 else 0.05) and k > 0.4:
 		var p := _out(x, y, craft.between(0.0, TAU), r * sqrt(craft.between(0.0, 0.9)))

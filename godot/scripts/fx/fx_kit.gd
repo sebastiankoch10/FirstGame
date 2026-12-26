@@ -286,13 +286,19 @@ func take(kind_name: String) -> GPUParticles3D:
 	E["next"] = (E["next"] + 1) % E["list"].size()
 	return p
 
+## Her abilities throw many times at once (Runes): then what comes after the first of a kind shows less much sooner, so
+## she, the enemies and their attacks stay legible ("Wucht ohne Fuelle"). Never the effects of enemies and bosses.
+var busy := false
+const OWN_CROWD: Array[String] = ["impact", "nova", "blow", "strike", "gas", "skirt", "pierce", "pillar", "pillar_fx", "drop", "drop_fx", "zap", "zap_fx", "spark_hit", "breath_mark"]
+
 ## How many effects of this kind ran in the last third of a second (this one included).
 func crowd(kind_name: String) -> int:
+	var many := busy and OWN_CROWD.has(kind_name)
 	var times: Array = recent.get_or_add(kind_name, [])
-	while not times.is_empty() and time - times[0] >= 0.33:     # the oldest stands first
+	while not times.is_empty() and time - times[0] >= (0.6 if many else 0.33):     # the oldest stands first
 		times.pop_front()
 	times.append(time)
-	return times.size()
+	return times.size() * 2 - 1 if many else times.size()
 
 func flash(pos: Vector3, col: Color, energy: float, reach: float, dur: float, hold: float = 0.0, gleam: float = 0.5) -> void:
 	energy *= _calmed(pos)

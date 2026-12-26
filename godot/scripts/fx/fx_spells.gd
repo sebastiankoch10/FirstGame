@@ -28,7 +28,10 @@ func setup(kit: Fx) -> void:
 func event(e: Dictionary, S: Dictionary) -> bool:
 	match "%s:%s:%d" % [e["t"], e.get("form", ""), int(e.get("el", -1))]:
 		"ab_burst:geschoss:0":
-			fire_burst(e["x"], e["y"], float(e["radius"]) / U.UNITS_PER_M, S, e["big"])
+			if e.get("home", false):          # the rune Echo: back at her it only bursts small
+				fire_burst(e["x"], e["y"], 0.8, S, false, 0.35)
+			else:
+				fire_burst(e["x"], e["y"], float(e["radius"]) / U.UNITS_PER_M, S, e["big"])
 			return true
 		"ab_nova:nova:1":
 			frost_nova(e["x"], e["y"], float(e["radius"]) / U.UNITS_PER_M, S, e["big"])
@@ -53,7 +56,7 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 			else:
 				fireball(S, st, t)
 			return true
-		"geschoss:0:field", "flaeche:0:field":
+		"geschoss:0:field", "flaeche:0:field", "rune:0:field":
 			burning_ground(S, st, t)
 			return true
 		"welle:0:front":
@@ -123,13 +126,13 @@ func small_sun(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 
 ## Explosion of fire: a white blow, balls of fire that roll apart, burning pieces with smoke behind them that skid and
 ## cool on the ground, and a charred place that goes on burning for a moment. r: metres.
-func fire_burst(x: float, y: float, r: float, S: Dictionary, big: bool) -> void:
+func fire_burst(x: float, y: float, r: float, S: Dictionary, big: bool, share: float = 1.0) -> void:
 	var n := fx.crowd("impact")
-	var k := 1.0 if n < 3 else (0.55 if n < 6 else 0.3)
+	var k := share * (1.0 if n < 3 else (0.55 if n < 6 else 0.3))
 	var foot := _floor(x, y)
 	var c := foot + Vector3(0, 0.55, 0)
 	fx.flare(c, HOT_WHITE, minf(0.9 + r * 0.55, 3.0) * (0.6 + 0.4 * k))
-	if n < 4:
+	if n < 4 and share == 1.0:
 		fx.flash(c + Vector3(0, 0.8, 0), Color(1.0, 0.52, 0.20), 24.0, minf(4.0 + r * 3.4, 15.0), 0.42)
 	fx.matter.blast(c + Vector3(0, 0.45, 0), clampf(r * 2.6, 2.6, 6.0), 0.85, S["main"], Fx.SOOT, 1.6, Vector3(0, 0.9, 0), 0.72)
 	for i in craft.some(6, k):
@@ -149,7 +152,7 @@ func fire_burst(x: float, y: float, r: float, S: Dictionary, big: bool) -> void:
 	for i in craft.some(38, k):
 		var v := _way(craft.between(0.0, TAU), craft.between(0.1, 1.3)) * craft.between(1.5, 3.5 + r * 2.0)
 		craft.streak(c, v, foot.y, craft.between(0.04, 0.11), craft.between(0.03, 0.09), craft.between(0.8, 2.0), FIRE_THROWN, 0.7, -11.0, 1.4)
-	if n < 4:
+	if n < 4 and share == 1.0:
 		fx.matter.ring(foot + Vector3(0, 0.05, 0), minf(r * 2.7, 8.0), 0.95, SOOT_RING)
 	fx.abilities.ground(S, x, y, minf(r * 2.0, 7.0))
 	if _dry(foot):                           # its middle burns on, a broad fire and not a bed of candles

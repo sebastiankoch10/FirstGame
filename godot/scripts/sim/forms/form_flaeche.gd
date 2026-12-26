@@ -17,6 +17,7 @@ extends Form
 
 const VERDICT_AT := 0.72          # the column of the Sonnenurteil reaches the ground (spell_v2_step "verdict")
 var _fire_t := {}                 # enemy id -> when a fire of the Flaechenbrand last struck it (fm_fire_t)
+var _fire_d := {}                 # and with how much
 var _sand := {}                   # enemy id -> [step, x, y] where the Treibsand held it last (fm_sand_n, fm_sand_x/y)
 var _pit_until := {}              # enemy id -> until when it slides into a pit (fm_pit_until)
 
@@ -156,10 +157,14 @@ func _fire(sim, f: Dictionary, C: Dictionary) -> void:
 	sim.emit(tag("ab_pulse", {"x": f["x"], "y": f["y"], "r": f["r"], "kind": "flames"}))
 	for e in around(H, f["x"], f["y"], f["r"]):
 		var eid := H.ids[e]
+		var was := 0.0
 		if _fire_t.has(eid) and absf(sim.time - _fire_t[eid]) < C["fire_gap"]:
-			continue
+			if runes.is_empty() or _fire_d.get(eid, 0.0) >= f["dmg"]:
+				continue
+			was = _fire_d.get(eid, 0.0)      # with runes (Runes) fires differ: the strongest counts
 		_fire_t[eid] = sim.time
-		if hit(sim, e, f["dmg"], 90.0) and H.hp[e] > 0.0:
+		_fire_d[eid] = f["dmg"]
+		if hit(sim, e, f["dmg"] - was, 90.0) and H.hp[e] > 0.0:
 			burn(H, e, float(U.gm_round(C["fire_burn_s"] * 60.0)), f["dmg"] * C["fire_burn_part"])
 
 ## An enemy died in a fire of the Flaechenbrand: it leaves a new, smaller fire. A blaze has at most fire_gens

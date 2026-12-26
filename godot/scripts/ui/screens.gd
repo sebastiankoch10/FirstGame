@@ -215,9 +215,16 @@ func _process(dt: float) -> void:
 func _press(id: String) -> void:
 	match id:
 		"card":
-			if age >= 0.35:
+			if age >= 0.35 and not (sim.progress.choice[sel] as Dictionary).get("has", false):
 				choose = sel
 				audio.play("spell_select", 0.9)
+				if sim.runes.on:
+					age = 0.0                 # a rune asks on in the same window
+		"back":
+			if age >= 0.35 and sim.runes.back_label(sim) != "":
+				choose = sim.progress.choice.size()
+				age = 0.0
+				audio.play("ui_back", 0.8)
 		"reroll":
 			if age >= 0.35 and sim.progress.can_reroll():
 				reroll = true
@@ -463,11 +470,11 @@ func _input(ev: InputEvent) -> void:
 	if mode == "" and not paused:
 		# a click on a container with a charge, or E, opens the drag menu
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			var o := Hud.orb_at(Ui.mouse(self))
+			var o := -1 if sim.runes.on else Hud.orb_at(Ui.mouse(self))
 			if o >= 0 and sim.elements.count(o) > 0 and open_element(o, true):
 				get_viewport().set_input_as_handled()
 				return
-		elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E:
+		elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E and not sim.runes.on:
 			if open_element():
 				get_viewport().set_input_as_handled()
 				return
@@ -479,6 +486,8 @@ func _input(ev: InputEvent) -> void:
 					audio.play("ui_click", 0.7)
 			elif mode == "end":
 				_press("leave")
+			elif mode == "choice":
+				_press("back")
 			get_viewport().set_input_as_handled()
 			return
 		if mode == "":
@@ -488,9 +497,9 @@ func _input(ev: InputEvent) -> void:
 			"choice":
 				var n := sim.progress.choice.size()
 				if key == KEY_LEFT or key == KEY_A:
-					sel = (sel + n - 1) % n
+					sel = _next_card(sel, n - 1)
 				elif key == KEY_RIGHT or key == KEY_D:
-					sel = (sel + 1) % n
+					sel = _next_card(sel, 1)
 				elif enter:
 					_press("card")
 				elif key == KEY_R:
@@ -576,6 +585,11 @@ func _title(y: float, text: String, col: Color, sub: String = "") -> void:
 func _choice(a: float) -> void:
 	var P := sim.progress
 	var cards: Array = P.choice
+	if sel >= cards.size() or cards[sel].get("has", false):
+		sel = maxi(0, cards.find_custom(func(c): return not c.get("has", false)))
+	if sim.runes.on and RuneWindow.asks(sim):
+		_rune_choice(a)
+		return
 	var draw_on: bool = P.choice_source == "levelup" and not cards[0].get("info", false)
 	var head := "TRUHE" if P.choice_source == "chest" else "STUFE %d" % P.level
 	var sub := ("Eine freie Wahl - " if P.choice_source == "chest" else "") + "Waehle mit Klick, Enter oder Leertaste" + (", R wuerfelt neu" if draw_on and P.reroll_left > 0 else "")
@@ -583,6 +597,10 @@ func _choice(a: float) -> void:
 		draw_on = false
 		head = "WAHLRANG %d" % cards[0]["rank"]
 		sub = "%s: eine der beiden Aenderungen gilt ab jetzt" % cards[0]["owner"]
+	var named: Array = RuneWindow.head(sim) if sim.runes.on else []
+	if not named.is_empty():
+		head = named[0]
+		sub = named[1]
 	_title(122.0, head, Ui.GOLD_HI, sub)    # the taller cards end where they did: the title moved up, the HUD stays free
 	var n := cards.size()
 	var gap := 36.0
@@ -594,8 +612,39 @@ func _choice(a: float) -> void:
 		if r.has_point(mouse) and sel != i:
 			sel = i
 		_card(r, cards[i], i == sel, i)
+	var back := sim.runes.back_label(sim)
 	if draw_on:
-		_button(Rect2(W * 0.5 - 150, y0 + CARD_H + 16.0, 300, 42), "NEU WUERFELN  %d" % P.reroll_left, "reroll", false)
+		_button(Rect2(W * 0.5 - (150 if back == "" else 315), y0 + CARD_H + 16.0, 300, 42), "NEU WUERFELN  %d" % P.reroll_left, "reroll", false)
+	if back != "":
+		_button(Rect2(W * 0.5 + (15 if draw_on else -150), y0 + CARD_H + 16.0, 300, 42), back, "back", false)
+
+## The next card in this direction she can take.
+func _next_card(k: int, by: int) -> int:
+	var cards: Array = sim.progress.choice
+	for i in cards.size():
+		k = (k + by) % cards.size()
+		if not cards[k].get("has", false):
+			break
+	return k
+
+## The windows of a rune (Runes): in which ability, over which other one.
+func _rune_choice(a: float) -> void:
+	var cards: Array = sim.progress.choice
+	var named := RuneWindow.head(sim)
+	_title(122.0, named[0], RuneSigns.col(cards[0]["rune"]), named[1])
+	var R := RuneWindow.rects(sim, 218.0 + (1.0 - a) * 30.0)
+	var mouse := Ui.mouse(self)
+	for i in cards.size():
+		var r: Rect2 = R[i]
+		var had: bool = cards[i].get("has", false)
+		if r.has_point(mouse) and sel != i and not had:
+			sel = i
+			audio.play("ui_hover", 0.4)
+		var label := RuneWindow.ask_card(self, sim, r, cards[i], i == sel, age)
+		if label != "":
+			_button(Rect2(r.position.x + 32, r.end.y - 62, r.size.x - 64, 42), label, "card%d" % i, i == sel)
+			buttons.append({"rect": r, "id": "card%d" % i})
+	_button(Rect2(W * 0.5 - 150, (R[0] as Rect2).end.y + 18.0, 300, 42), sim.runes.back_label(sim), "back", false)
 
 ## The window of a new package of her hits (Packs, after the bosses of minute 10 and 20): what is new in one line, then
 ## three large cards, one per form, each with a moving picture of its Ladungshieb thrown with her own ability and its orbs. The form package 1
@@ -710,6 +759,10 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 270), c["text"], HORIZONTAL_ALIGNMENT_CENTER, CARD_W - 64, 17, 5, Ui.TEXT2)
 		_button(Rect2(r.position.x + 32, r.end.y - 62, CARD_W - 64, 42), "WEITER", "card%d" % index, on)
 		return
+	if c.get("type", "") == "rune":
+		RuneWindow.stone_card(self, sim, r, c, on, age)
+		_button(Rect2(r.position.x + 32, r.end.y - 62, CARD_W - 64, 42), "WAEHLEN", "card%d" % index, on)
+		return
 	var vp: bool = c.has("variant")
 	# symbol in its frame
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Color(0.02, 0.015, 0.02, 1.0))
@@ -767,6 +820,8 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 			foot.append(["Reagiert mit %s: %s" % [m["with"], m["name"]], Ui.GOLD])
 	elif c.get("variants", false):
 		foot = [["Danach waehlst du eine von zwei Aenderungen.", Ui.GOLD]]
+	elif c.get("socket", false):
+		foot = [["+1 Runenplatz", Ui.GOLD_HI]]
 	var fit := card_fit(c, foot.size())
 	var size: int = fit["size"]
 	draw_multiline_string(Ui.sans(), Vector2(r.position.x + 32, y + 350), c["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 64, size, fit["lines"], Ui.TEXT2 if not vp else Ui.TEXT)
@@ -890,7 +945,10 @@ func _end() -> void:
 		_button(Rect2(W * 0.5 + 20, r.end.y - 76, 250, 48), leave_label, "leave", false)
 
 ## The level was done after its final boss and the next one of the campaign is open (campaign_next_available).
+## Not after the trial of the runes: the next level would be a real game that writes the save game.
 func next_open() -> bool:
+	if sim.runes.on:
+		return false
 	return sim.won and sim.done_title != "" and sim.level_index + 1 < Campaign.count() and sim.account.unlocked(sim.level_index + 1, dev)
 
 ## What the run brought the account (run_end_draw): the bar of the account level runs up, then the talent points won or

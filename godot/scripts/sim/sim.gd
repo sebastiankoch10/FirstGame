@@ -40,6 +40,7 @@ var horde := Horde.new()
 var heavy := Heavy.new()
 var arcane := Arcane.new()        # the Arkanistin's spells (her class)
 var packs := Packs.new()          # the packages of her hits: what each hit throws, and the forms
+var runes := Runes.new()          # the trial of the runes (off in the game): its own rules for hits, places and level-ups
 var abilities := Abilities.new()
 var shots := Shots.new()
 var hazards := Hazards.new()
@@ -118,6 +119,7 @@ func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	abilities.setup(seed_value)
 	abilities.rx = reactions
 	abilities.packs = packs
+	abilities.runes = runes
 	elements.setup(seed_value)
 	bank.setup(seed_value)
 	gear.setup(seed_value)
@@ -244,6 +246,7 @@ func step(inp: Dictionary) -> void:
 		arcane.step(self)
 		wel.step(self)
 		abilities.step(self)
+		runes.step(self)
 		reactions.step(self)
 		horde.step(self)
 		foes.step(self)
@@ -280,7 +283,7 @@ func level_done(title: String) -> void:
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self); course.step(self)],
-		["heavy", func(): packs.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self); foes.step(self); foe_packs.step(self)],
+		["heavy", func(): packs.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); runes.step(self); reactions.step(self)], ["horde", func(): horde.step(self); foes.step(self); foe_packs.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self); places.step(self); mev.step(self); elements.step(self); gear.step(self)]]
 	for p in parts:
@@ -374,7 +377,7 @@ func charge_element(flawless: bool) -> int:
 
 ## The cards of a level-up or a chest (spell_offers).
 func offers(level: int, source: String) -> Array:
-	return abilities.offers(level, source)
+	return runes.offers(self, level, source) if runes.on else abilities.offers(level, source)
 
 ## Her weapon strikes at all. Without it (tests, measuring) the abilities cast on their own clocks.
 func weapon_enabled() -> bool:
@@ -438,7 +441,7 @@ func _revive() -> void:
 ## A number that changes with every difference in the state: two runs with the same seed must agree.
 func state_hash() -> int:
 	var h := hash([tick, kills, snappedf(hero.x, 0.001), snappedf(hero.y, 0.001), snappedf(hero.hp, 0.001), horde.count, shots.n,
-		progress.level, snappedf(progress.xp, 0.001), lives, hazards.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state(), reactions.state(), packs.state(), bosses.state_of(), course.state_of(), places.state_of()])
+		progress.level, snappedf(progress.xp, 0.001), lives, hazards.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state(), reactions.state(), packs.state(), runes.state(), bosses.state_of(), course.state_of(), places.state_of()])
 	for i in horde.count:
 		h = hash([h, snappedf(horde.x[i], 0.001), snappedf(horde.y[i], 0.001), snappedf(horde.hp[i], 0.001)])
 	return h

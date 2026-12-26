@@ -830,6 +830,7 @@ func _horde(dt: float, nb: int) -> int:
 	var shock_time := H.shock_time
 	var lifts := H.lift
 	var flashes := H.flash
+	var white := 0.45 if sim.runes.on else 1.0       # with runes they are hit so often that they would stay white
 	var scales := H.scale
 	var packs := H.pack
 	for i in H.count:
@@ -911,7 +912,7 @@ func _horde(dt: float, nb: int) -> int:
 		if action[i] == Horde.A_FOE:
 			tint.a = _foe_lean(h_ids[i])
 		var lift := lifts[i]
-		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], flashes[i] * flashes[i], lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, scales[i], rim)
+		batch.add(U.to3(ex, ey, eh), cell[0] + mini(fr, cnt - 1), cell[2], flashes[i] * flashes[i] * white, lift, tint, 0.0, eh <= 0.0 and lift <= 0.0, scales[i], rim)
 		if nb < cap:
 			var bs: float = BLOB_SIZE[k] * scales[i] * (1.0 - 0.4 * clampf(lift / 56.0, 0.0, 1.0))
 			mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(bs, 1, bs * 0.5)), U.to3(ex, ey, eh + 1.2)))
@@ -1117,11 +1118,11 @@ func _motes() -> void:
 		if not view.has_point(Vector2(qx, qy)):
 			continue
 		var kind: String = p["kind"]
-		var col: Color = AbilityData.ramp(int(p["el"]))[1] if kind == "orb" else PICKUP_COL[kind]
-		var big := 1.7 if kind == "orb" else (1.5 if kind == "chest" else 1.0)
+		var col: Color = AbilityData.ramp(int(p["el"]))[1] if kind == "orb" else (RuneSigns.col(p["rune"]) if kind == "rune" else PICKUP_COL[kind])
+		var big := 1.7 if kind in ["orb", "rune"] else (1.5 if kind == "chest" else 1.0)
 		var beat := 0.5 + 0.5 * sin(time * 4.0 + int(p["id"]) * 2.1)
 		var at := U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + (14.0 * big + beat * 3.0) / U.UNITS_PER_M, 0)
-		if kind != "orb":                   # a thing with its own body; the light under it only marks the place
+		if not kind in ["orb", "rune"]:     # a thing with its own body; the light under it only marks the place
 			var id := int(p["id"])
 			there[id] = true
 			if not _pickup_nodes.has(id):

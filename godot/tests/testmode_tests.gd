@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tests of the test mode of the title (K81 package 6, Teil 5a; boss_test_mode of the GameMaker version): the rows of
-## the four modes and how they change, the seed typed in, what each test hands the game (Saves.launch: class, level,
+## the five modes and how they change, the seed typed in, what each test hands the game (Saves.launch: class, level,
 ## options) with a random boss and class drawn from the seed, the entry in the main list and its way back; on the
 ## side of the game the heroine of a minute (balanced and random valid build), the difficulty of the boss, the talent
 ## points left free, the scene (one more spell, a set of equipment, no bosses, no horde) and the run from minute X.
@@ -42,6 +42,16 @@ func test_rows() -> void:
 	var run := TestMenu.rows()
 	TestMenu.change(0, 1)
 	var room := TestMenu.rows()
+	TestMenu.change(0, 1)
+	var runes := TestMenu.rows()
+	TestMenu.cfg["rune_start"] = 0
+	TestMenu.change(_row("Start"), 1)
+	var L := TestMenu.launch()
+	TestMenu.change(_row("Ausruestung und Talente"), 1)
+	var bare := TestMenu.launch()
+	T.check("testmode: the Runen-Probe starts a run of the runes from its minute, another one every time (no seed), without the keys of the tests; her equipment only when it is chosen",
+		runes.size() == 7 and runes[-1][2] == "back" and L["opts"].get("runes") == "9" and L["opts"].has("own") and not L["opts"].has("seed") and not L["opts"].has("test")
+			and not bare["opts"].has("own"), "%d %s %s" % [runes.size(), L, bare])
 	TestMenu.change(0, 1)
 	var again: bool = TestMenu.cfg["mode"] == "boss"
 	var ends := true

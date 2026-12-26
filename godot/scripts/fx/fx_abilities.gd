@@ -13,6 +13,7 @@ const LUNTE := 630
 const EL_NAMES := ["fire", "ice", "bolt", "wind", "earth", "light", "dark"]
 const SHOT_H := 18.0              # height of a shot over its ground point (art pixels)
 const CHEST_H := 22.0
+const ECHO_LIGHT := Color(0.62, 0.86, 1.0)      # what flies home with the rune Echo (Runes)
 const HAND_H := 30.0
 const CRYSTAL_CAP := 120
 ## Dampf of the reactions: wisps alive at once at most (one emitter each, so none is cut off while it lasts) and their
@@ -457,6 +458,32 @@ func handle(e: Dictionary) -> bool:
 				fx.glow(p2, S2["light"], 6.0, 0.3, 1.2, 0.2)
 				fx.burst(S2["spark"], p2, 0.6)
 				fx.ring(e["x"], e["y"], 10.0, 90.0, 0.35, S2["main"], 2.2, 0.05)
+		"rune_set":
+			# a rune sits in an ability: its light runs over her in the colour of the rune
+			fx.audio.play("spell_upgrade", 1.0)
+			if on:
+				var p := _at(e["x"], e["y"], CHEST_H)
+				var rc := RuneSigns.col(e["rune"])
+				fx.glow(p, rc, 7.0, 0.4, 1.6, 0.2)
+				fx.flash(p, rc, 6.0, 7.0, 0.35)
+				fx.burst(S["spark"], p, 0.8)
+				fx.ring(e["x"], e["y"], 10.0, 120.0, 0.4, rc, 2.4, 0.05)
+		"rune_back":
+			# the end of a flight with the rune Echo: it turns round
+			if on and fx.crowd("rune_back") < 7:
+				var p := _at(e["x"], e["y"], SHOT_H)
+				fx.glow(p, ECHO_LIGHT, 5.0, 0.3, 1.1, 0.16)
+				if e.has("tx"):                  # a beam or a wave: its light runs home along the way it went
+					var way := _at(e["tx"], e["ty"], SHOT_H) - p
+					for i in 7:
+						var off := Vector3(sin(i * 2.4), 0.3 * cos(i * 1.7), cos(i * 2.4)) * 0.22
+						spells.craft.streak(p + off, way / 0.3, p.y - 3.0, 0.13 - i * 0.008, 0.16, 0.3, ECHO_LIGHT, 0.7, 0.0, 0.0, i * 0.022)
+		"rune_split":
+			# who was hit bursts with the rune Splitter
+			if on and fx.crowd("rune_split") < 6:
+				var p := _at(e["x"], e["y"], SHOT_H)
+				fx.burst(S["spark"], p, 0.45)
+				fx.glow(p, S["hot"], 5.0, 0.16, 0.6, 0.06)
 		"ab_element":
 			# an element linked (edrag_link): the ability takes the light and the sparks of its element
 			fx.audio.play("spell_upgrade", 1.0)
@@ -1094,6 +1121,8 @@ func _off(b: Dictionary) -> void:
 
 func _show(seen: Dictionary, id: String, S: Dictionary, t: Dictionary, kind: String = "") -> void:
 	var lk: String = t.get("look", "shot")
+	if t.get("home", false) and lk in ["shot", "rock"]:       # with the rune Echo it is on its way back to her
+		fx.trails.follow("home" + id, _at(t["x"], t["y"], t.get("h", SHOT_H)), 1.0, 0.55, RuneSigns.col("echo"), ECHO_LIGHT, 0.95, 0.95)
 	var extra := {}              # bodies that stand beside the shared picture (flames on a field, say)
 	if kind != "":
 		var st: Dictionary = bodies.new_state()
@@ -1212,7 +1241,7 @@ func _field(b: Dictionary, S: Dictionary, t: Dictionary) -> void:
 	pl.set_instance_shader_parameter("tint", Color(c.r * 1.2, c.g * 1.2, c.b * 1.2, 1.0))
 	pl.set_instance_shader_parameter("wave", Vector4(1.4, 0.2, 0.0, (0.06 + 0.16 * sin(fx.time * 3.0 + float(t["id"])) * 0.5 + 0.08) * k))
 	var l: OmniLight3D = b["light"]
-	l.visible = true
+	l.visible = float(t.get("lit", 1.0)) > 0.0
 	l.position = _at(x, y, 10.0)
 	l.light_energy = 0.8 * k
 	l.omni_range = maxf(1.5, m * 1.4)

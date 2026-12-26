@@ -270,6 +270,8 @@ func _marks() -> void:
 			L.append([p["x"], p["y"], Ui.GOLD_HI, "TRUHE", "beruehren zum Oeffnen", -1.0])
 		elif p["kind"] == "orb":
 			L.append([p["x"], p["y"], Ui.element_col(int(p["el"])), "ELEMENTKUGEL", "aufnehmen", -1.0])
+		elif p["kind"] == "rune":
+			L.append([p["x"], p["y"], RuneSigns.col(p["rune"]), "RUNE" if p["rune"] == "" else "%s-RUNE" % String(Runes.NAMES[p["rune"]]).to_upper(), "aufnehmen", -1.0])
 	for o in sim.places.list:
 		if o["found"] and not o["done"] and sim.places.explore_kind(o["kind"]):
 			L.append([o["x"], o["y"], PLACE_COL, Places.NAMES[o["kind"]], "stehen bleiben: erkunden", float(o["t"]) / Places.RUIN_SECONDS])

@@ -67,7 +67,9 @@ var twins := {}                   # ability with a second orb of another element
 
 ## The packages come with the bosses (Sim.step). In the test room they are those of its minute, up and down.
 func clock(sim) -> void:
-	if sim.room != null:
+	if sim.runes.on:                   # the trial of the runes: the bosses bring new blows, no window of a form
+		_have(maxi(got, earned(sim)))
+	elif sim.room != null:
 		_have(count_at(sim.room.minute * 60.0))
 	elif not ask:
 		_have(maxi(got, earned(sim)))
@@ -166,6 +168,8 @@ func charged() -> bool:
 
 ## Does the strike that runs, or else the next one, throw f?
 func shows(sim, f: Form) -> bool:
+	if sim.runes.on:
+		return sim.runes.shows(sim, f)
 	if not now.is_empty():
 		return now["forms"].has(f)
 	return last_forms(sim, pack).has(f) if charged() else spell(sim, step) == f
@@ -202,8 +206,9 @@ static func _tick(sim) -> float:
 ## The next strike when it finds someone (Heavy.step, Arcane.step): first in the reach of her weapon, else of the
 ## ability. Returns the index of its target, -1 without one; `now` then says what it is.
 func start(sim) -> int:
+	if sim.runes.on:
+		return sim.runes.start(sim)
 	var hero: Hero = sim.hero
-	var H: Horde = sim.horde
 	var last := charged()
 	var forms: Array = []
 	if last:
@@ -218,18 +223,12 @@ func start(sim) -> int:
 		var f := spell(sim, s)
 		forms = [] if f == null else [f]
 	var k: int = LAST[pack] if last else HITS[pack][s]
-	var staff: bool = hero.klass == "mage"
-	var own := Arcane.RANGE if staff else float(Heavy.SHAPE[k - 1][0]) + 8.0
-	var wide := own
-	var t: int = sim.arcane.target(sim, own) if staff else H.nearest(hero.x, hero.y, own)
+	var F := find_target(sim, forms, k)
+	var t: int = F[0]
 	if t < 0:
-		for f in forms:
-			wide = maxf(wide, far(sim, f))
-		t = H.nearest(hero.x, hero.y, wide)
-		if t < 0:
-			return -1
+		return -1
 	var n := FINALE * hero.spell_cdr / _tick(sim) if last and pack == 2 else steps_of(sim, forms[0] if not forms.is_empty() else null)
-	now = {"pack": pack, "hit": NEED if last else s, "forms": forms, "k": k, "steps": n, "reach": wide, "air": wide > own, "landed": false}
+	now = {"pack": pack, "hit": NEED if last else s, "forms": forms, "k": k, "steps": n, "reach": F[1], "air": F[2], "landed": false}
 	gather = 0.0
 	if last:
 		points = 0
@@ -238,6 +237,20 @@ func start(sim) -> int:
 	else:
 		step = (s + 1) % 3
 	return t
+
+## Whom blow k (row of the table) that throws `forms` aims at: [index, -1 without one; how far it looks; into the air].
+func find_target(sim, forms: Array, k: int) -> Array:
+	var hero: Hero = sim.hero
+	var H: Horde = sim.horde
+	var staff: bool = hero.klass == "mage"
+	var own := Arcane.RANGE if staff else float(Heavy.SHAPE[k - 1][0]) + 8.0
+	var wide := own
+	var t: int = sim.arcane.target(sim, own) if staff else H.nearest(hero.x, hero.y, own)
+	if t < 0:
+		for f in forms:
+			wide = maxf(wide, far(sim, f))
+		t = H.nearest(hero.x, hero.y, wide)
+	return [t, wide, wide > own]
 
 ## The lengths of the eight poses: blow and follow-through are short, all the rest is the held wind-up.
 func frames(T: Dictionary) -> Array:
@@ -306,7 +319,7 @@ func landed(sim) -> void:
 	if now.is_empty() or now["landed"]:
 		return
 	now["landed"] = true
-	if now["hit"] < NEED and points < NEED:
+	if now["hit"] < NEED and points < NEED and not sim.runes.on:
 		points += 1
 		sim.emit({"t": "charge", "n": points})
 
@@ -321,13 +334,16 @@ func broken(at: float) -> void:
 
 ## A charge from elsewhere (Gegenschlag after a perfect dodge).
 func add_point(sim) -> void:
-	if points < NEED:
+	if points < NEED and not sim.runes.on:
 		points += 1
 		sim.emit({"t": "charge", "n": points})
 
 ## The blow goes off (its first stroke starts): now the abilities leave.
 func release(sim, dir: float) -> void:
 	if now.is_empty():
+		return
+	if sim.runes.on:
+		sim.runes.release(sim, dir)
 		return
 	var last: bool = now["hit"] == NEED
 	if last:

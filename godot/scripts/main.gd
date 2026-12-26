@@ -111,6 +111,36 @@ var _walk: Array = []              # walk=: the points still ahead of her (units
 var _walk_read := false
 var _solver: Bot = null
 
+## The trial of the runes (runes=<minute of the start>, Runes): a mode of its own that changes no save game. own: her
+## equipment and talents of the save game, read only.
+func _start_runes() -> void:
+	sim.runes.on = true
+	if opt.has("own"):
+		sim.gear.load_from(Saves.read(Saves.gear_file(sim.hero.klass)), sim)
+		sim.account.load_from(Saves.read(Saves.ACCOUNT))
+		sim.bank.load_from(Saves.read(Saves.ELEMENTS))
+		sim.talents.load_from(Saves.read(Saves.talents_file(sim.hero.klass)), sim)
+	if opt.has("packs_at"):            # pictures: so many main bosses are beaten, her places open
+		sim.packs.got = clampi(int(opt["packs_at"]), 1, Packs.COUNT)
+		sim.time = float(opt.get("time", str(Runes.SECOND_AT)))
+		sim.runes.opened = sim.runes.places(sim, true)
+	var m := int(opt["runes"])
+	if m > 0:
+		sim.time = m * 60.0
+		sim.set_multipliers()
+		sim.bosses.start_at(sim.time)
+		sim.runes.grow(sim, m)
+		sim.progress.next_level_time = sim.time
+	sim.take_events()
+	sim.emit({"t": "test_start", "text": "Runen-Probe: Jeder Hieb wirft den naechsten Zauber mit all seinen Runen", "col": RunSave.NOTE_COL})
+
+## Pictures and films: the runes she finds, rune=60:faecher,500:echo (step:rune); without a name one of three.
+func _give_rune() -> void:
+	for pr in String(opt["rune"]).split(","):
+		var kv: PackedStringArray = pr.split(":")
+		if kv.size() == 2 and int(kv[0]) == steps:
+			sim.runes.pick_up(sim, {"rune": kv[1]})
+
 func _ready() -> void:
 	opt = Ui.options()
 	Settings.begin(get_window(), opt)     # the settings of all save games; pictures keep the defaults
@@ -177,7 +207,10 @@ func _ready() -> void:
 		sim.progress.xp_needed = float(Progress.cost(sim.progress.level))
 		sim.hero.apply_level(sim.progress.level)
 		sim.hero.hp = sim.hero.max_hp
+	if opt.has("runes"):
+		_start_runes()
 	sim.abilities.start_with(sim, opt.get("build", ""), int(opt.get("rank", "0")))
+	sim.runes.set_text(sim, opt.get("stones", ""))
 	if opt.has("picks"):
 		for part in String(opt["picks"]).split(","):
 			var kv := part.split(":")
@@ -225,7 +258,7 @@ func _ready() -> void:
 	for fi in mini(forms.size(), sim.packs.muster.size()):
 		if Packs.MUSTER.has(forms[fi]):
 			sim.packs.muster[fi] = forms[fi]
-	sim.account.frozen = _testing      # the boss test changes no account (dev_session_active)
+	sim.account.frozen = _testing or sim.runes.on      # the boss test changes no account (dev_session_active)
 	if _testing:
 		sim.bank.set_dev()             # and starts with 5000 of every element (dev_stock)
 	if opt.has("versions"):
@@ -663,6 +696,8 @@ func _physics_process(_dt: float) -> void:
 			load_test.step(sim)
 		if opt.has("pack_refill"):
 			_pack_refill()
+		if opt.has("rune"):
+			_give_rune()
 		if opt.has("pack_show"):
 			_pack_show()
 		if opt.has("rx"):

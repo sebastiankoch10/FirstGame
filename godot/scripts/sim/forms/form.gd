@@ -39,7 +39,10 @@ static var bench_scale := 1.0      # measuring only (godot/tests/bench.gd): all 
 ## Thrown as if she stood elsewhere (Abilities.cast_at, the patterns of Packs): that ground point while it casts, INF else.
 ## What it leaves keeps the point ("at") and does not walk with the hero.
 var place := Vector2.INF
+var runes: Array[String] = []     # the runes in its sockets (Runes; only in the trial of the runes)
+var bare := false                 # no choice ranks: the trial of the runes has none
 const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are running
+const THINGS_RUNES := 120         # with runes (Runes) an ability throws more at once
 
 func setup(ability_id: int) -> void:
 	id = ability_id
@@ -75,7 +78,7 @@ func own_b6() -> bool:
 
 ## Is change k in force (spell_var, fmc_on)? Its choice rank is reached, and it was picked or is the first without a pick.
 func chose(k: String) -> bool:
-	if rules_test:
+	if rules_test or bare:
 		_flags = {}
 		_flags_rank = -1
 		return false
@@ -250,7 +253,7 @@ func pictures() -> Array:
 
 ## A new thing of this ability; the oldest goes when too many run (fm_fx_add).
 func add_thing(t: Dictionary) -> Dictionary:
-	if things.size() >= THINGS_MAX:
+	if things.size() >= (THINGS_MAX if runes.is_empty() else THINGS_RUNES):
 		things.remove_at(0)
 	t["id"] = next_thing
 	next_thing += 1
@@ -328,12 +331,15 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
 	chose("")
+	var raw := amount
 	amount *= sim.ability_factor(el) * bench_scale   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
 	if el2 >= 0 and el2 == el:
 		amount *= Abilities.SAME_MORE                 # K85: two orbs of one element
 	if _flags.is_empty():
 		H.damage(sim, i, amount, kind(), dir, false, true, id)
 		sim.reactions.hit(sim, i, self, H.last_actual)
+		if not runes.is_empty():
+			sim.runes.hit(sim, self, i, raw, dir)
 		return
 	var C := AbilityData.choice_cfg()
 	var f := 1.0
