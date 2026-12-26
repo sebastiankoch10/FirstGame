@@ -3,12 +3,9 @@ extends RefCounted
 ## The damage meter (scripts/damage_meter of the GameMaker version, K70, user 17.12.2026: "wie in World of Warcraft
 ## dieser DPS-Meter ... wo man die Faehigkeiten sieht, wie viel Schaden die gemacht haben, bei Passiven wie viel die
 ## geheilt haben"): one row per source of the run with its total, its rate per second since its first hit and its
-## share, on three pages (damage, healing, shielding). Small in the HUD top left (key M, stored with the settings),
-## large in the status tab of the pause and beside the end of the run. The numbers come from RunStats.
+## share, on three pages (damage, healing, shielding), in the status tab of the pause and beside the end of the run; on
+## the map of a run it stands as MeterPanel. The numbers come from RunStats.
 
-const HUD_ROWS := 5
-const HUD_X := 28.0
-const HUD_W := 300.0
 const ROW_H := 34.0
 const TAB_H := 34.0
 const COL_GAP := 14.0
@@ -19,16 +16,8 @@ const AMBER := Color8(226, 172, 56)       # the reactions
 const HEAL := Color8(96, 190, 108)        # healing without an element
 const SHIELD := Color8(106, 158, 226)     # shielding without an element
 const PLAIN := Color8(186, 164, 124)
-const INK := Color8(15, 12, 17)
-const EDGE := Color8(116, 89, 47)
 
 static var mode := 0              # the page of the large meter: the status tab and the end of the run share it
-static var _hud: Dictionary = {}
-static var _hud_at := -100000
-static var _hud_of := 0
-
-static func on() -> bool:
-	return bool(Settings.v.get("meter", true))
 
 ## The colour of a row: its element, steel for the weapon, violet for discharges, amber for reactions, green or blue
 ## for healing or shielding without an element (dmeter_color).
@@ -45,7 +34,7 @@ static func color(r: Dictionary, m: int = 0) -> Color:
 			return AMBER
 	return HEAL if m == 1 else (SHIELD if m == 2 else PLAIN)
 
-## Short numbers for the HUD: 950, 12.3k, 1.20M (dmeter_short).
+## Short numbers for the map: 950, 12.3k, 1.20M (dmeter_short).
 static func short(v: float) -> String:
 	var n := roundi(v)
 	if n < 1000:
@@ -61,59 +50,6 @@ static func fit(f: Font, t: String, w: float, size: int) -> String:
 	while t.length() > 1 and Ui.text_w(f, t + "..", size) > w:
 		t = t.substr(0, t.length() - 1)
 	return t + ".."
-
-# ---------------------------------------------------------------- small, in the HUD
-
-## The rows of the HUD, summed and sorted four times a second, not in every frame (K78, dmeter_hud_draw).
-static func hud_rows(sim) -> Dictionary:
-	var now := Time.get_ticks_msec()
-	if _hud.is_empty() or _hud_of != sim.get_instance_id() or now - _hud_at > 250 or now < _hud_at:
-		_hud = sim.stats.rows(sim, 0)
-		_hud_at = now
-		_hud_of = sim.get_instance_id()
-	return _hud
-
-## Its panel with n rows from y0 (for the HUD and the tests).
-static func hud_rect(y0: float, n: int) -> Rect2:
-	return Rect2(HUD_X, y0, HUD_W, 50.0 + n * 30.0)
-
-## The small meter (K75 concept B): a dark panel with the damage per second of the five strongest sources, each a line
-## in its colour under its name and number; the key M that hides it on the right of its head. Nothing without damage.
-static func hud_draw(ci: CanvasItem, sim, y0: float = 28.0) -> void:
-	if not on():
-		return
-	var D := hud_rows(sim)
-	var R: Array = D["rows"]
-	var n := mini(HUD_ROWS, R.size())
-	if n == 0:
-		return
-	var r := hud_rect(y0, n)
-	var x0 := r.position.x
-	var w := r.size.x
-	var top := maxf(1.0, R[0]["amount"])
-	ci.draw_rect(Rect2(x0 - 2, y0 + 6, w + 4, r.size.y + 6), Color(0, 0, 0, 0.22))
-	Ui.fade_v(ci, r, Color(INK, 0.86), Color(INK, 0.55))
-	ci.draw_rect(r, Color(EDGE, 0.7), false, 1.0)
-	Ui.text(ci, Ui.serif_b(), x0 + 16, y0 + 22, "SCHADEN / S", 14, Color("E3BD72"), 0, 0.12)
-	var kr := Rect2(x0 + w - 16 - 26, y0 + 9, 26, 26)
-	ci.draw_rect(kr, Color(0.08, 0.09, 0.12, 0.9))
-	ci.draw_rect(kr, Color(Ui.TEXT, 0.35), false, 1.0)
-	Ui.text(ci, Ui.serif_b(), kr.get_center().x, kr.get_center().y + 1, "M", 15, Ui.TEXT, 1, 0.0)
-	Ui.text(ci, Ui.serif_b(), kr.position.x - 10, y0 + 22, short(D["dps"]), 17, Color("F3EAD8"), 2, 0.04)
-	for i in n:
-		var row: Dictionary = R[i]
-		var yy := y0 + 44.0 + i * 30.0
-		var col := color(row)
-		var v := short(row["dps"])
-		var vw := Ui.text_w(Ui.hud_b(), v, 18)
-		var fs := Ui.fit_size(Ui.hud(), String(row["name"]), 18, w - 32 - vw - 14, 15)
-		Ui.text(ci, Ui.hud(), x0 + 16, yy + 9, fit(Ui.hud(), String(row["name"]), w - 32 - vw - 14, fs), fs, Color("D6CDB9"), 0, 0.5)
-		Ui.text(ci, Ui.hud_b(), x0 + w - 16, yy + 9, v, 18, Color("F3EAD8"), 2, 0.5)
-		ci.draw_rect(Rect2(x0 + 16, yy + 21, w - 32, 3), Color(Color("D6A955"), 0.13))
-		var bw := maxf(3.0, (w - 32) * row["amount"] / top)
-		var g := Rect2(x0 + 16, yy + 21, bw, 3)   # dark to light along the line (uk_grad)
-		var dk := col.darkened(0.45)
-		ci.draw_polygon(PackedVector2Array([g.position, Vector2(g.end.x, g.position.y), g.end, Vector2(g.position.x, g.end.y)]), PackedColorArray([dk, col, col, dk]))
 
 # ---------------------------------------------------------------- large, in menus
 

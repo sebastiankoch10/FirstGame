@@ -157,6 +157,11 @@ func test_gates() -> void:
 	var one := MapLand.gates_of(s).filter(func(g): return g["way"])
 	T.check("map openings: then every square but that of the exit marks its one, hers among them",
 		one.size() == 8 and one.filter(func(g): return g["here"]).size() == 1, str(one.size()))
+	var hidden := not MapLand.way_known(s)
+	s.hero.x = s.mev.portal["x"]
+	s.hero.y = s.mev.portal["y"] + 60.0
+	s.step({})
+	T.check("map openings: the arch itself stands on the map only once she has found it", hidden and MapLand.way_known(s))
 	T.check("map openings: none on a floor plan without squares", MapLand.gates_of(T.quiet(1)).is_empty())
 
 func test_signs() -> void:

@@ -14,7 +14,7 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.
 - **Zauber:** alle nach dem Vorbild Path of Exile neu gebaut und abgenommen (26.12.). Regeln: [[Fähigkeiten, VFX & Audio]].
 - **Welten:** alle sechs Welten nach der Weltregel gebaut und abgenommen (25.12.). Offen ist nur der Lasttest. Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“.
-- **Karte:** Das Weltkartenfenster ist seit 26.12. weg. Tab legt den Umriss der Karte mit Nebel über das laufende Spiel, die Minikarte ist gleich gezeichnet, Pfeile an den Toren führen zum Ausgang. Kommt ein neuer Ausgang dazu (Portale nach Bossen), gehört er in `MapLand.aim`. Beschreibung: [[Oberfläche]]. Film noch ohne Klick.
+- **Karte:** Das Weltkartenfenster ist seit 26.12. weg. Tab legt den Umriss der Karte mit Nebel über das laufende Spiel, die Minikarte ist gleich gezeichnet, Pfeile an den Toren führen zum Ausgang, sein Torbogen erscheint erst nach dem Entdecken. Der Schadensmesser steht nur noch dort (Tab oder `M`), nicht mehr im Spiel. Kommt ein neuer Ausgang dazu (Portale nach Bossen), gehört er in `MapLand.aim`. Beschreibung: [[Oberfläche]]. Karte und Zeichen abgenommen (Klick, 26.12.), Schadensmesser noch ohne Klick.
 - **Doku:** Die eine große Systemnotiz ist seit 26.12. in 13 neue und drei ergänzte Notizen aufgeteilt (Zuschnitt per Klick freigegeben). Welche wofür da ist: [[Godot-Fassung]]; nur die passende lesen. Über 30 KB meldet `vault_check.py` eine Notiz als HINWEIS.
 
 ## Für alle Chats

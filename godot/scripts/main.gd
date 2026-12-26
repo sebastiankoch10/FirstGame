@@ -739,6 +739,8 @@ func _process(dt: float) -> void:
 	overlay.visible = not sim.story.telling()
 	map.free = not screens.open() and not screens.paused
 	map.said = hud.messages_end
+	map.meter.top = hud.meter_y()
+	map.meter.stands = sim.room == null or not sim.room.show_list
 	map.feet = overlay.feet()
 	hud.map_on = map.on and map.free
 	hud.map_hole = map.hole() if hud.map_on else Hud.MAP_HOLE
@@ -914,9 +916,6 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	if ev.physical_keycode == KEY_F:
 		fx.enabled = not fx.enabled
 		_hint()
-	elif ev.physical_keycode == KEY_M and not sim.paused() and not sim.over and not screens.paused:
-		Settings.toggle_meter()
-		audio.play("ui_click", 0.8)
 	elif _testing:
 		_test_key(ev.physical_keycode)
 

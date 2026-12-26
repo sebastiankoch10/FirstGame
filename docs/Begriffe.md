@@ -37,7 +37,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Truhe:** gibt eine freie Wahl wie ein Stufenaufstieg.
 - **Etage:** ein Stockwerk der Karte. Der Weg zur nächsten öffnet sich, wenn alle Aufgaben erledigt sind. → [[Karten & Etagen]]
 - **Feld** (vom Nutzer auch „Square“): eines der neun Vierecke, aus denen eine erzeugte Karte besteht; Tore verbinden es mit den Nachbarn. → [[Karten & Etagen]]
-- **Umrisskarte:** die Karte auf Tab. Sie liegt als Umriss über dem laufenden Spiel und zeigt nur das Erkundete, der Rest ist Nebel. → [[Oberfläche]]
+- **Umrisskarte:** die Karte auf Tab. Sie liegt als Umriss über dem laufenden Spiel und zeigt nur das Erkundete, der Rest ist Nebel; links steht der Schadensmesser. → [[Oberfläche]]
 - **Weg nach unten** (auch Abstieg): der Ausgang eines Felds zur nächsten Etage. → [[Karten & Etagen]]
 - **Ereignis:** ein freiwilliger Kampf auf der Karte, etwa eine **Arena** (Kampf gegen ihren Wächter) oder ein **Wellenkreis** (einen Kreis über drei Wellen halten). Die Belohnung ist eine Rune aus dreien. → [[Karten & Etagen]]
 - **Bosshalle:** der Raum einer Welt, in dem der Boss wartet.

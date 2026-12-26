@@ -305,10 +305,10 @@ func _input(ev: InputEvent) -> void:
 				audio.play("ui_click", 0.8)
 		get_viewport().set_input_as_handled()
 
-## Tab switches the map; over the game its wheel and the right click are for the map, on the minimap a left click sets a
+## Tab or M switches the map; over the game its wheel and the right click are for the map, on the minimap a left click sets a
 ## mark and a right click takes one away. True when the event was for a map.
 func _map_input(ev: InputEvent) -> bool:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_TAB:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_TAB, KEY_M]:
 		switch_map()
 		return true
 	if not (ev is InputEventMouseButton and ev.pressed):

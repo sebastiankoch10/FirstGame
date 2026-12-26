@@ -349,7 +349,7 @@ func draw_signs(ci: CanvasItem, L: Look, px: float, box: Rect2, rim: Rect2, t: f
 			if e["found"]:
 				_put(ci, sign_of(e, sim.time), L.pos(e["x"], e["y"]), px * 1.12, far)
 		var W: Dictionary = sim.mev.portal
-		if not W.is_empty() and not sim.course.active():
+		if way_known(sim) and not sim.course.active():
 			_way(ci, _to_rim(L.pos(W["x"], W["y"]), near, L.mid), W, px, pulse)
 	if P.placed and sim.course.enabled(sim) and sim.map.hall.has_area() and goal(sim).is_empty():      # the boss place, once she has seen it
 		var h := sim.map.hall.get_center()
@@ -369,12 +369,16 @@ func draw_signs(ci: CanvasItem, L: Look, px: float, box: Rect2, rim: Rect2, t: f
 	var f := deg_to_rad(sim.hero.facing)
 	draw_sign(ci, "hero", hp, px * 0.86, Color.WHITE, Vector2(cos(f), -sin(f) * SQUASH).angle() + PI * 0.5)
 
-## The way to the next stage: its light shows through the mist from the start, so its square is known; the arch itself
-## stands clear once she has found it, and burns when it is open.
+## The arch to the next stage stands on the map only once she has found it (user 26.12.2026: "weniger verraten"); until
+## then the openings lead to its square.
+static func way_known(s: Sim) -> bool:
+	return s.mev.on and not s.mev.portal.is_empty() and bool(s.mev.portal["found"])
+
+## Its light and its sign; it burns when it is open.
 func _way(ci: CanvasItem, p: Vector2, W: Dictionary, px: float, pulse: float) -> void:
 	var opened := sim.mev.portal_open
 	draw_glow(ci, p, px * (3.0 if opened else 2.3) * (1.0 + 0.12 * pulse), Color(WAY_COL, 0.75 if opened else 0.5))
-	draw_sign(ci, "way_open" if opened else "way", p, px * (1.3 if opened else 1.2), Color(1, 1, 1, 1.0 if opened or W["found"] else 0.88))
+	draw_sign(ci, "way_open" if opened else "way", p, px * (1.3 if opened else 1.2), Color.WHITE)
 
 func _put(ci: CanvasItem, name: String, p: Vector2, px: float, far: Rect2, col: Color = Color.WHITE) -> void:
 	if _clear(p, far):
@@ -444,7 +448,7 @@ static func ground(veil: float) -> ColorRect:
 	m.shader = OUTLINE
 	m.set_shader_parameter("noise_tex", load("res://assets/fx/noise.png"))
 	m.set_shader_parameter("veil", veil)
-	m.set_shader_parameter("keep_off", PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]))
+	m.set_shader_parameter("keep_off", PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]))
 	r.material = m
 	return r
 

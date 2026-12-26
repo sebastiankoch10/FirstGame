@@ -92,7 +92,6 @@ func _build() -> void:
 	_part(_hint, func(): return HudPart.NONE if hint == "" else [hint, _hint_alpha()])
 	_part(_points, _live.bind(func(): return sim.talents.points_free(sim) > 0 and not sim.over))
 	_part(_lines, func(): return _line_list())
-	_part(func(ci): DamageMeter.hud_draw(ci, sim, _meter_y()), _meter_state)
 
 var parts: Array[HudPart] = []
 
@@ -229,17 +228,10 @@ func _lines(ci: CanvasItem) -> void:
 		Ui.text(ci, Ui.hud(), 28, ty, line[0], 18, line[1], 0, 0.6)
 		ty += 24.0
 
-## The small damage meter (dmeter_hud_draw, K70), below those lines while they stand; none beside the list of the test
-## room. Its rows are summed four times a second (DamageMeter.hud_rows).
-func _meter_y() -> float:
+## Where the damage meter of the map begins (MeterPanel): below those lines while they stand.
+func meter_y() -> float:
 	var n := _line_list().size()
 	return 28.0 if n == 0 else 12.0 + 24.0 * n + 28.0
-
-func _meter_state() -> Array:
-	if not DamageMeter.on() or (sim.room != null and sim.room.show_list):
-		return HudPart.NONE
-	DamageMeter.hud_rows(sim)
-	return [_meter_y(), DamageMeter._hud_at]
 
 func _map_shown() -> bool:
 	return land != null and land.seen_tex != null and not map_on

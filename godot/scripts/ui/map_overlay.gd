@@ -3,7 +3,7 @@ extends Control
 ## The map of a run on Tab (user 26.12.2026, replaces the window "Weltkarte"): the outline of what she has seen lies
 ## over the running game, she always in its middle, as in Path of Exile and Diablo. The run goes on. The wheel makes it
 ## larger or smaller, a right click sets one of her marks or takes it away. At the right, where the minimap was, stand
-## the level, its tasks and what she has found of each kind.
+## the level, its tasks and what she has found of each kind; at the left the damage meter of the run.
 
 const W := 1920.0
 const H := 1080.0
@@ -22,6 +22,7 @@ var land: MapLand
 var back := MapLand.ground(0.0)
 var signs := Control.new()
 var column := Control.new()       # main lays it over the numbers and life bars, the rest of the map under them
+var meter := MeterPanel.new()     # the damage meter, on the column
 var on := false                   # she wants to see it
 var free := true                  # nothing lies over the game (main: no window, no pause)
 var shown := 0.0
@@ -50,6 +51,8 @@ func setup(s: Sim, l: MapLand) -> void:
 	column.texture_filter = signs.texture_filter
 	column.visible = false
 	column.draw.connect(_column)
+	meter.setup(s)
+	column.add_child(meter)
 
 func look() -> MapLand.Look:
 	return MapLand.Look.new(feet, Vector2(sim.hero.x, sim.hero.y), zoom)
@@ -64,12 +67,13 @@ func _process(dt: float) -> void:
 	zoom = lerpf(zoom, want, 1.0 - exp(-dt * 14.0))
 	_said = lerpf(_said, said, 1.0 - exp(-dt * 12.0))
 	land.lay(back, look(), clock, shown * 0.92)
-	var off := PackedVector4Array([PLATE, Vector4(COL_X - 20.0, 0.0, W, _end + 10.0), _top()])
+	var off := PackedVector4Array([PLATE, Vector4(COL_X - 20.0, 0.0, W, _end + 10.0), _top(), _box(meter.rect())])
 	(back.material as ShaderMaterial).set_shader_parameter("keep_off", off)
 	signs.modulate.a = shown
 	signs.queue_redraw()
 	column.modulate.a = shown
 	column.queue_redraw()
+	meter.step(dt)
 
 ## The wheel: larger or smaller by one step.
 func turn(by: int) -> void:
@@ -90,13 +94,21 @@ func _top() -> Vector4:
 		return Vector4(BOSS.x, 0.0, BOSS.z, maxf(BOSS.w, _said - 20.0))
 	return Vector4(SAYS.x, 0.0, SAYS.y, _said - 20.0) if _said > 40.0 else Vector4.ZERO
 
+static func _box(r: Rect2) -> Vector4:
+	return Vector4(r.position.x, r.position.y, r.end.x, r.end.y)
+
 func _signs() -> void:
 	var px := SIGN * clampf(sqrt(zoom / ZOOM), 0.8, 1.25)
 	var off: Array[Rect2] = [hole(), Rect2(PLATE.x, PLATE.y, PLATE.z - PLATE.x, PLATE.w - PLATE.y).grow(px * 0.4)]
 	var top := _top()
 	if top.w > 0.0:
 		off.append(Rect2(top.x, top.y, top.z - top.x, top.w).grow(px * 0.4))
-	land.draw_signs(signs, look(), px, Rect2(Vector2.ZERO, size), Rect2(40.0, 60.0, COL_X - 100.0, PLATE.y - 70.0), clock, off)
+	var M := meter.rect()
+	var left := 40.0
+	if M.has_area():
+		off.append(M.grow(px * 0.4))
+		left = M.end.x + 24.0
+	land.draw_signs(signs, look(), px, Rect2(Vector2.ZERO, size), Rect2(left, 60.0, COL_X - 60.0 - left, PLATE.y - 70.0), clock, off)
 
 var _end := 300.0
 

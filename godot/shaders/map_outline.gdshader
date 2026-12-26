@@ -23,7 +23,7 @@ uniform vec4 floor_col : source_color = vec4(0.42, 0.55, 0.78, 1.0);
 uniform vec4 path_col : source_color = vec4(0.86, 0.80, 0.62, 1.0);
 uniform vec4 boss_col : source_color = vec4(0.95, 0.52, 0.30, 1.0);
 uniform vec4 mist_col : source_color = vec4(0.50, 0.57, 0.72, 1.0);
-uniform vec4 keep_off[3];             // boxes of the HUD the map fades at (x0, y0, x1, y1), picture points
+uniform vec4 keep_off[4];             // boxes of the HUD the map fades at (x0, y0, x1, y1), picture points
 
 vec2 cells(vec2 uv) {                 // soft between the cells (bicubic B-spline in four reads)
 	vec2 p = uv * seen_cells - 0.5;
@@ -81,13 +81,14 @@ void fragment() {
 	float band = smoothstep(0.0, 0.9, S.g + (n - 0.5) * 0.3);
 	float m = (1.0 - open) * mix(band * (0.34 + 0.52 * body), 0.42 + 0.30 * body, veil);
 	vec3 mc = mix(mist_col.rgb * 0.34, mist_col.rgb * mix(1.0, 0.62, veil), body * mix(1.0, 0.7, veil));
-	m *= mix(inside, 1.0, veil);
+	vec2 border = min(land, 1.0 - land) / per_px;       // picture points from the end of the land: the mist runs out past it
+	m *= mix(smoothstep(-110.0, 0.0, min(border.x, border.y)), 1.0, veil);
 	c = mix(c, mc, m / max(m + a * (1.0 - m), 0.001));
 	a = m + a * (1.0 - m);
 	if (veil < 0.5) {                                   // over the game: it thins out at the rim and round the HUD
 		vec2 e = min(q, size_px - q);
 		a *= smoothstep(0.0, 90.0, min(e.x, e.y));
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 4; i++) {
 			vec4 k = keep_off[i];
 			if (k.z > k.x) {
 				vec2 o = max(max(k.xy - q, q - k.zw), vec2(0.0));

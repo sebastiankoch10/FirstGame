@@ -447,7 +447,7 @@ Alle Zahlenwerte sind **neue, bewusst moderate Designwerte**. Sie sind nicht dur
 - **HUD:**
   - „Talentpunkte: N [T]“ neben der Stufe
   - Einblendung „+1 Talentpunkt (Stufe 8) – [T]“
-- **Schadensmesser (Nutzer 17.12.2026, K70, Vorbild: die Schadensmesser-Add-ons in World of Warcraft):** je Quelle eine Zeile mit Gesamtschaden, Schaden pro Sekunde (seit ihrem ersten Treffer) und Anteil: Waffe, jede Fähigkeit, Entladungen, Reaktionen. Seiten Schaden, Heilung und Schutz (abgewehrter Schaden). Klein im HUD oben links (die fünf stärksten, Taste M schaltet ihn ein und aus, die Wahl bleibt gespeichert), groß im Reiter Status der Pause und neben dem Abschlussbild.
+- **Schadensmesser (Nutzer 17.12.2026, K70, Vorbild: die Schadensmesser-Add-ons in World of Warcraft):** je Quelle eine Zeile mit Gesamtschaden, Schaden pro Sekunde (seit ihrem ersten Treffer) und Anteil: Waffe, jede Fähigkeit, Entladungen, Reaktionen. Seiten Schaden, Heilung und Schutz (abgewehrter Schaden). ~~Klein im HUD oben links (die fünf stärksten, Taste M).~~ Seit 26.12.2026 (Nutzer) nicht mehr im Spiel, sondern nur links auf der Umrisskarte, dort schöner und ausführlicher, ohne Text beim Darüberfahren; außerdem groß im Reiter Status der Pause und neben dem Abschlussbild.
 
 **Werte, Details, Testhilfen (Nutzerauftrag 01.12.2026, umgesetzt am selben Abend):**
 - Links neben dem Baum stehen die Werte wie im Reiter Ausrüstung (im Lauf die Figur, darunter alles, was die Talente zusammen geben). Die Spalte lässt sich einklappen; dann füllt der Baum die ganze Fläche (Abgleich mit dem Konzept unten; vom Nutzer am 02.12. bestätigt, Standard offen).

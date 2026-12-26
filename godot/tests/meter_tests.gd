@@ -1,8 +1,8 @@
 extends RefCounted
 ## Tests of the damage meter (K81 package 6, Teil 3b; damage_meter and run_spell_stats of the GameMaker version, K70):
 ## every source books what reached a life (weapon, abilities, discharges, reactions, burns by their source), healing
-## and shielding, the rows are sorted with share and rate, the small meter of the HUD (key M,
-## stored with the settings), the large one on the status tab, the strip of the spells tab and the end of the run.
+## and shielding, the rows are sorted with share and rate, the panel beside the map of
+## a run, the large one on the status tab, the strip of the spells tab and the end of the run.
 
 const ROOT := "user://_tests_meter/"
 
@@ -17,7 +17,7 @@ func run_all(runner) -> void:
 	test_burns()
 	test_heal_block()
 	test_rows()
-	test_hud()
+	test_panel()
 	test_menus()
 	DirAccess.remove_absolute(ROOT + Settings.FILE)
 	DirAccess.remove_absolute(ROOT)
@@ -109,25 +109,47 @@ func test_rows() -> void:
 	T.check("meter: a row in its element, steel for the weapon, amber for the reactions; short numbers (dmeter_color, dmeter_short)",
 		col_ok and DamageMeter.short(950.0) == "950" and DamageMeter.short(12345.0) == "12.3k" and DamageMeter.short(1204000.0) == "1.20M", "%s %s %s" % [DamageMeter.color(R[0]), DamageMeter.short(12345.0), DamageMeter.short(1204000.0)])
 
-func test_hud() -> void:
-	Settings.reset()
-	var on := DamageMeter.on()
-	Settings.toggle_meter()
-	var off := not DamageMeter.on()
-	var stored := not bool(Saves.read_path(Settings.path()).get("meter", true))
-	Settings.load_file()
-	var kept := not DamageMeter.on()
-	Settings.toggle_meter()
-	T.check("meter: the small meter is on at first, key M turns it off and the settings keep that ([Anzeige] schadensmesser)", on and off and stored and kept and DamageMeter.on())
+func test_panel() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
-	var first: int = DamageMeter.hud_rows(s)["rows"].size()
+	var m := MeterPanel.new()
+	m.setup(s)
+	T.check("meter panel: nothing before its first sum", not m.rect().has_area())
+	m.step(0.016)
+	var empty := m.rect().size.y
+	var f := _form(s, "geschoss")
 	s.stats.damage(RunStats.WEAPON, 100.0, 0.0)
-	var cached: int = DamageMeter.hud_rows(s)["rows"].size()
-	var s2 := Sim.new(Campaign.DEFAULT, 1)
-	var other: int = DamageMeter.hud_rows(s2)["rows"].size()
-	var r := DamageMeter.hud_rect(28.0, DamageMeter.HUD_ROWS)
-	T.check("meter: the HUD sums its rows four times a second, a new run starts anew; five rows fit left of the time (dmeter_hud_draw)",
-		first == 0 and cached == 0 and other == 0 and r.end.x < 900.0 and r.end.y < 300.0, "%d %d %d %s" % [first, cached, other, r])
+	m.step(0.016)
+	var waits: bool = (m.pages[0]["rows"] as Array).is_empty()
+	m.step(MeterPanel.TAKT)
+	T.check("meter panel: it sums four times a second", waits and m.pages[0]["rows"].size() == 1)
+	s.stats.damage(f.id, 300.0, 0.0)
+	m.step(MeterPanel.TAKT)
+	var before: float = m._row[RunStats.WEAPON]["y"]
+	for i in 120:
+		m.step(0.016)
+	T.check("meter panel: a row that is overtaken glides down one place", before < 0.99 and absf(m._row[RunStats.WEAPON]["y"] - 1.0) < 0.01 and absf(m._row[f.id]["y"]) < 0.01, str(m._row))
+	s.stats.damage(RunStats.WEAPON, 203.0, 0.0)
+	m.step(MeterPanel.TAKT)
+	var near: bool = m.pages[0]["rows"][0]["sid"] == f.id
+	s.stats.damage(RunStats.WEAPON, 30.0, 0.0)
+	m.step(MeterPanel.TAKT)
+	T.check("meter panel: a source passes another only with a clear lead", near and m.pages[0]["rows"][0]["sid"] == RunStats.WEAPON)
+	var two := m.rect().size.y
+	s.stats.heal(f.id, 20.0, 2.0)
+	s.stats.block(f.id, 20.0)
+	m.step(MeterPanel.TAKT)
+	T.check("meter panel: healing and shielding stand below once there is some", two > empty and m.rect().size.y > two + 100.0, "%f %f %f" % [empty, two, m.rect().size.y])
+	for k in 14:
+		s.stats.damage(Abilities.pool()[k], 10.0, 0.0)
+	s.stats.heal(RunStats.REACTION, 5.0, 0.0)
+	s.stats.heal(RunStats.WEAPON, 5.0, 0.0)
+	m.step(MeterPanel.TAKT)
+	T.check("meter panel: full, below the lines of the boss test, it ends above the key hint and left of the plate",
+		112.0 + m.rect().size.y < 1016.0 and m.rect().end.x < Hud.PLATE_X - 100.0, str(m.rect()))
+	T.check("meter panel: a small share never reads as none", MeterPanel.percent(0.003) == "< 1 %" and MeterPanel.percent(0.0) == "0 %" and MeterPanel.percent(0.416) == "42 %")
+	m.stands = false
+	T.check("meter panel: none beside the list of the test room", not m.rect().has_area())
+	m.free()
 
 func test_menus() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
