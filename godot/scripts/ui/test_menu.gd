@@ -9,7 +9,7 @@ extends RefCounted
 ## Lauf ab Minute X: a normal run that starts at that minute: the bosses before it count as won, the enemies have its
 ## strength, the heroine is as strong as after that time (level, ability ranks, talents, equipment).
 ## Testraum: a level without bosses, places and horde, the strength of the enemies of a minute; the training dummy, the
-## list of all 120 abilities and the test menu [P] (TestRoom, TestRoomUi). The hits of her weapon are those of its minute.
+## list of all 112 abilities and the test menu [P] (TestRoom, TestRoomUi). The hits of her weapon are those of its minute.
 ## The settings live as long as the program (boss_test_settings); a restart of the test plays the same test again, a
 ## random boss or class is drawn here once. Tests never touch the save game (main.gd: no real game, frozen account).
 ## The game side (setup_game, run_from, game_line) is called by main.gd with its options.
@@ -162,7 +162,7 @@ static func info() -> Array:
 	match String(s["mode"]):
 		"room":
 			return ["TESTRAUM", "Ohne Bosse, Fundorte und Horde", "Trainingspuppe mit Schadensmesser", "Monster mit der Staerke von Minute %d" % int(s["room_minute"]),
-				"", "IM SPIEL", "L: alle 120 Faehigkeiten", "P: Testmenue (Monster, Bosse, Figur)", "Runen: die Steine unter der Liste"]
+				"", "IM SPIEL", "L: alle 112 Faehigkeiten", "P: Testmenue (Monster, Bosse, Figur)", "Runen: die Steine unter der Liste"]
 		"run":
 			var m := int(s["run_minute"])
 			var f := fought(m)

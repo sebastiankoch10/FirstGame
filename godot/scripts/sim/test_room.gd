@@ -2,7 +2,7 @@ class_name TestRoom
 extends RefCounted
 ## The test room (test_room.gml, user 02.12. and 16.12.2026; K81 package 6 part 5b): a free scene of one level without
 ## bosses, places and horde; the strength of the enemies stands at a minute of the run. A training dummy that never dies
-## counts the damage it takes; the list of all 120 abilities (TestRoomUi, key L) puts any of them on a place of the bar
+## counts the damage it takes; the list of all 112 abilities (TestRoomUi, key L) puts any of them on a place of the bar
 ## at any rank with any runes; the test menu (key P) calls enemies and bosses, changes her level, talents, equipment,
 ## the protection and the minute. GameMaker froze the clock of the run at that minute; here the clock goes on (the
 ## timers of the run count on it) and only the strength of the enemies stays that of the minute.
@@ -42,6 +42,7 @@ var sel := Vector2i.ZERO          # the chosen place: group (0 active, 1 the one
 var rank := 1                     # the rank the list gives and the slider shows
 
 static var _book: Array[int] = []
+static var _nos: Array[int] = []
 
 # ---------------------------------------------------------------- the room
 
@@ -258,28 +259,29 @@ func boss(sim, key: String) -> bool:
 func clear_boss(sim) -> void:
 	sim.bosses.remove_all(sim)
 
-# ---------------------------------------------------------------- the list of all 120 abilities
+# ---------------------------------------------------------------- the list of all abilities
 
-## All 120 abilities in the order of the image numbers 001-120 (troom_book).
+## All 112 abilities in the order of their numbers.
 static func book() -> Array[int]:
 	if _book.is_empty():
-		var walk: Array[int] = []
-		for ff in 15:
-			var form := 401 + ff if ff < 10 else 491 + ff
-			walk.append(form)
-			for el in 7:
-				var fs := Abilities.fassung(form, el)
-				if fs > 0:
-					walk.append(fs)
-		_book = BOOK_FIRST.duplicate()
-		for id in walk:
-			if not _book.has(id):
-				_book.append(id)
+		_book.assign(_numbers().filter(func(id: int) -> bool: return AbilityData.element_of(id) >= 0))
 	return _book
 
-## Image number (1-120) of an ability, 0 when it is not in the book; as text with three digits.
+## The numbers of the skill book (troom_book): the place here is the number. The forms without an element keep theirs,
+## though they are no abilities any more (user 26.12.2026), so every other number stays what it was; the seven of the
+## Heilung stand behind the old 120.
+static func _numbers() -> Array[int]:
+	if _nos.is_empty():
+		_nos = BOOK_FIRST.duplicate()
+		for form in range(401, 411) + range(501, 506) + [301]:
+			for id: int in [form] + range(AbilityData.ELEMENTS).map(func(el: int) -> int: return Abilities.fassung(form, el)):
+				if id > 0 and not _nos.has(id):
+					_nos.append(id)
+	return _nos
+
+## The number of an ability, 0 when it has none; as text with three digits.
 static func book_no(id: int) -> int:
-	return book().find(id) + 1
+	return _numbers().find(id) + 1 if AbilityData.has(id) and AbilityData.element_of(id) >= 0 else 0
 
 static func no_text(n: int) -> String:
 	return "%03d" % n

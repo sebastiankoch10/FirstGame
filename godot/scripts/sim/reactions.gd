@@ -15,15 +15,11 @@ extends RefCounted
 ## - Abilities never fuse (user 25.12.2026): on rank 9 each stays what it is, on its own place.
 ## - Her weapon sets nothing off. Under the wings of light its hits leave a mark of light (weapon_hit, H.mark_until: 15 %
 ##   more damage, the mark of the Sonnenurteil).
-## - A gift ("Gabe", `duo`, at most one a run): a card of the level-up for a pair of elements her active
-##   abilities carry; the reactions of that pair then do a quarter more (rx_offers, x1.25).
 ## Bosses are never pushed, stunned, thrown, frightened or eaten (Form.boss); elites are not controlled either.
 ## Numbers are those of GameMaker, their damage times STRENGTH. Ground points: the fields lie at the feet; GameMaker's y0 is 10 above (gy - 10).
 
-const GIFT := -6                  # card id of a gift (rx_offers "duo")
 const STRENGTH := 0.5             # all damage of the reactions (user 25.12.2026: "halb so stark"); control and healing stay
 const HOLD := 0.65                # a reaction keeps an enemy so long after each of its blows (the slowest, the knight of ice, strikes every 0.6 s)
-const GIFT_MORE := 1.25           # a gift: the reactions of its pair x1.25 (x1.5 until 03.12.2026, user: weaker)
 const STATE_TIME := 4.0           # seconds the colour of the last element, and the mark of the wings, stay on an enemy
 const PENDING_MAX := 48           # rx_ignite drops the oldest waiting reaction beyond this
 const FIELDS_MAX := 96            # spell_field_add
@@ -40,7 +36,6 @@ var sparks: Array = []            # the heal of the Sonnenfeuer on its way to he
 ## Abilities that fly round the hero or work round her, beside every Nova: Klingenwirbel, Dynamo, Sturmwolke, and the
 ## creatures that stay with her: Lavakroete, Sturmfalke, Lichtkranich.
 const AROUND: Array[int] = [119, 672, 652, 690, 693, 695]
-var duo := {}                     # gifts ("Gabe"): pair key -> true (one a run)
 var seen := {}                    # pair key -> how many went off (rx.seen)
 var fired := 0
 var wings_until := 0.0            # Lichtschwingen: she is faster, her blade marks
@@ -122,7 +117,7 @@ func ignite(sim, a: int, b: int, i: int, base: float) -> void:
 		"due": time_of("ignite_dur") * 0.5})
 	sim.emit({"t": "rx_ignite", "x": H.x[i], "y": H.y[i], "el": b, "a": a, "big": Form.boss(H, i)})
 
-# ---------------------------------------------------------------- the gift
+# ---------------------------------------------------------------- the pairs of her build
 
 ## The pairs of elements [a, b] her active abilities can set off: between all of them.
 static func pairs_of(ab: Abilities) -> Array:
@@ -138,31 +133,9 @@ static func pairs_of(ab: Abilities) -> Array:
 				out.append([els[i], els[k]])
 	return out
 
-## The gifts ("Gabe") the level-up may offer (rx_offers): a pair her abilities can set off; one a run.
-func offers(ab: Abilities) -> Array:
-	var out: Array = []
-	if not duo.is_empty():
-		return out
-	for q in pairs_of(ab):
-		out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": key(q[0], q[1]), "el": q[0], "el2": q[1]})
-	return out
-
 ## Does this ability work round the hero (RuneWork.kind_of)?
 static func around(id: int) -> bool:
 	return AbilityData.form_key(id) == "nova" or AROUND.has(id)
-
-## The card of a gift (spell_choice_card "duo").
-func card(_sim, o: Dictionary) -> Dictionary:
-	var Pg := pair(int(o["el"]), int(o["el2"]))
-	return {"id": GIFT, "type": "duo", "key": o["key"], "title": "Gabe: " + String(Pg.get("name", "")), "kind": "Gabe", "gift": true,
-		"element": "%s + %s" % [AbilityData.element_name(int(o["el"])), AbilityData.element_name(int(o["el2"]))], "el": int(o["el"]), "el2": int(o["el2"]),
-		"form": "", "active": false, "rank": 1, "new": true, "rows": [], "rname": Pg.get("name", ""),
-		"text": "%s\n\nDiese Reaktion wird um 25 %% staerker. Deine Zauber tragen beide Elemente." % Pg.get("text", "")}
-
-## A gift was taken (rx_take "duo"): the reactions of its pair do a quarter more for the rest of the run.
-func take_gift(sim, c: Dictionary) -> void:
-	duo[c["key"]] = true
-	sim.emit({"t": "rx_gift", "title": c.get("rname", ""), "el": c.get("el", -1), "el2": c.get("el2", -1)})
 
 # ---------------------------------------------------------------- every step
 
@@ -305,8 +278,7 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 		return
 	_new_rid(eid)
 	var k := key(a, b)
-	var g := GIFT_MORE if duo.has(k) else 1.0          # a gift: x1.25
-	var dmg := maxf(4.0, float(U.gm_round((base * 2.0 + hero.power * 2.0) * g)))
+	var dmg := maxf(4.0, float(U.gm_round(base * 2.0 + hero.power * 2.0)))
 	var x0: float = p["x"] if hasp else H.x[i]
 	var gy: float = p["y"] if hasp else H.y[i]
 	var y0 := gy - 10.0
@@ -320,12 +292,12 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 		"r": 0.0, "points": PackedVector2Array()}
 	match k:
 		"0_1":    # Dampf: a cloud that slows and hurts
-			_field("steam", x0, gy, 70.0 * g, maxf(1.0, float(U.gm_round(dmg * 0.25))), 3.0 + io, {"el": 1, "next": io})
-			ev["r"] = 70.0 * g
+			_field("steam", x0, gy, 70.0, maxf(1.0, float(U.gm_round(dmg * 0.25))), 3.0 + io, {"el": 1, "next": io})
+			ev["r"] = 70.0
 		"0_2":    # Ueberladung: bursts and strikes the neighbours
-			for e in Form.around(H, x0, gy, 80.0 * g):
+			for e in Form.around(H, x0, gy, 80.0):
 				_hit(sim, e, dmg, kd, x0, y0)
-			ev["r"] = 80.0 * g
+			ev["r"] = 80.0
 		"1_2":    # Splitter: shatters, six shards fly
 			for e in Form.around(H, x0, gy, 30.0):
 				_hit(sim, e, dmg, kd, x0, y0)
@@ -333,27 +305,27 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 				_field("shard", x0, gy, 10.0, maxf(1.0, float(U.gm_round(dmg * 0.5))), 0.5, {"el": 1, "angle": s * 60.0})
 			ev["r"] = 30.0
 		"0_3":    # Feuersturm: a fire twister moves on through them
-			_field("twist", x0, gy, 46.0 * g, maxf(1.0, float(U.gm_round(dmg * 0.3))), 3.0, {"el": 0, "angle": U.pdir(hero.x, hero.y, x0, y0)})
+			_field("twist", x0, gy, 46.0, maxf(1.0, float(U.gm_round(dmg * 0.3))), 3.0, {"el": 0, "angle": U.pdir(hero.x, hero.y, x0, y0)})
 		"1_3":    # Blizzard: a snow storm that wanders and slows
-			_field("twist", x0, gy, 60.0 * g, maxf(1.0, float(U.gm_round(dmg * 0.2))), 4.0 + io, {"el": 1, "angle": U.pdir(hero.x, hero.y, x0, y0), "next": io})
+			_field("twist", x0, gy, 60.0, maxf(1.0, float(U.gm_round(dmg * 0.2))), 4.0 + io, {"el": 1, "angle": U.pdir(hero.x, hero.y, x0, y0), "next": io})
 		"2_3":    # Gewitterwolke: a cloud over her throws bolts
-			_field("cloud", hero.x, hero.y, 180.0, maxf(1.0, float(U.gm_round(dmg * 0.5))), 4.0 * g + io, {"el": 2, "next": io})
+			_field("cloud", hero.x, hero.y, 180.0, maxf(1.0, float(U.gm_round(dmg * 0.5))), 4.0 + io, {"el": 2, "next": io})
 		"0_4":    # Magma: the ground turns to lava
-			_field("magma", x0, gy, 70.0 * g, maxf(1.0, float(U.gm_round(dmg * 0.2))), 4.0 + io, {"el": 0, "next": io})
-			ev["r"] = 70.0 * g
+			_field("magma", x0, gy, 70.0, maxf(1.0, float(U.gm_round(dmg * 0.2))), 4.0 + io, {"el": 0, "next": io})
+			ev["r"] = 70.0
 		"1_4":    # Gletscher: ice spikes hold them fast, pillars stand as walls
-			for e in Form.around(H, x0, gy, 90.0 * g):
+			for e in Form.around(H, x0, gy, 90.0):
 				_hit(sim, e, dmg * 0.6, kd, x0, y0)
 				if not Form.boss(H, e):
 					H.hit_stun[e] = maxf(H.hit_stun[e], 1.5)
-			_pillars_add(x0, gy, 60.0 * g)
-			ev["r"] = 90.0 * g
+			_pillars_add(x0, gy, 60.0)
+			ev["r"] = 90.0
 		"2_4":    # Erdung: a ring stuns for a moment
-			for e in Form.around(H, x0, gy, 120.0 * g):
+			for e in Form.around(H, x0, gy, 120.0):
 				_hit(sim, e, dmg * 0.5, kd, x0, y0)
 				if not Form.boss(H, e):
 					H.hit_stun[e] = maxf(H.hit_stun[e], 1.0)
-			ev["r"] = 120.0 * g
+			ev["r"] = 120.0
 		"0_5":    # Sonnenfeuer: the burn heals her
 			if alive:
 				_hit(sim, i, dmg, kd, x0, y0)
@@ -365,7 +337,7 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 				_hit(sim, i, dmg, kd, x0, y0)
 			var n := 0
 			for e in Form.around(H, x0, gy, 260.0):
-				if n >= 3.0 * g:
+				if n >= 3.0:
 					break
 				if e != i:
 					_hit(sim, e, dmg * 0.7, kd, x0, y0)
@@ -403,18 +375,18 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 						H.push(e, U.pdir(H.x[e], H.y[e], x0, gy), 260.0)
 				ev["r"] = r
 		"3_4":    # Sandhose: hurls normal enemies into their neighbours
-			_field("sandhose", x0, gy, 52.0 * g, maxf(1.0, float(U.gm_round(dmg * 0.2))), 4.0, {"el": 4, "angle": U.pdir(hero.x, hero.y, x0, y0),
+			_field("sandhose", x0, gy, 52.0, maxf(1.0, float(U.gm_round(dmg * 0.2))), 4.0, {"el": 4, "angle": U.pdir(hero.x, hero.y, x0, y0),
 				"grab": 0.15, "slam": maxf(1.0, float(U.gm_round(dmg * 0.6))), "hurls": [], "thrown": 0})
 		"3_5":    # Lichtschwingen: she is faster, her hits mark
 			if alive:
 				_hit(sim, i, dmg * 0.6, kd, x0, y0)
-			var wd := 4.0 * g
+			var wd := 4.0
 			wings_until = maxf(wings_until, now + wd)
 			_field("wings", hero.x, hero.y, 20.0, 0.0, wd, {"el": 5})
 		"3_6":    # Spuk: normal enemies near flee
 			if alive:
 				_hit(sim, i, dmg * 0.6, kd, x0, y0)
-			var fr := 150.0 * g
+			var fr := 150.0
 			var fu := now + 3.0
 			for e in Form.around(H, x0, gy, fr):
 				if e != i:
@@ -435,10 +407,10 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 				var ad := U.pdir(hero.x, hero.y, x0, y0)
 				cx += U.ldx(26.0, ad)
 				cy += U.ldy(26.0, ad)
-			_field("crystal", cx, cy, 110.0 * g, maxf(1.0, float(U.gm_round(dmg * 1.2))), 5.0, {"el": 5, "wear": 0.0, "lure": 170.0 * g})
+			_field("crystal", cx, cy, 110.0, maxf(1.0, float(U.gm_round(dmg * 1.2))), 5.0, {"el": 5, "wear": 0.0, "lure": 170.0})
 			goal_until = maxf(goal_until, now + 5.0)
 		"4_6":    # Erdgrab: swallows the badly hurt
-			var gr := 100.0 * g
+			var gr := 100.0
 			var v := Form.around(H, x0, gy, gr)
 			for e in v:
 				_hit(sim, e, dmg * 0.6, kd, x0, y0)
@@ -451,8 +423,8 @@ func fire(sim, a: int, b: int, eid: int, base: float, p = null) -> void:
 		"5_6":    # Finsternis: they take more, she takes less
 			if alive:
 				_hit(sim, i, dmg * 0.6, kd, x0, y0)
-			_field("eclipse", x0, gy, 110.0 * g, 0.0, 4.0, {"el": 6})
-			ev["r"] = 110.0 * g
+			_field("eclipse", x0, gy, 110.0, 0.0, 4.0, {"el": 6})
+			ev["r"] = 110.0
 	sim.emit(ev)
 
 ## Who fell with soul burn or soul frost (rx_on_death): the flames jump to up to three neighbours, a knight of ice rises.

@@ -50,7 +50,6 @@ func _run() -> Sim:
 	s.abilities.find(101).runes.assign(["faecher", "echo"])
 	s.abilities.give(s, 103, 3)
 	s.abilities.give(s, 302, 2)
-	s.reactions.duo["0-2"] = true
 	s.reactions.seen["0-2"] = 4
 	s.bank.run[1] = 120.0
 	s.lives = 2
@@ -105,8 +104,8 @@ func test_round_trip() -> void:
 	var pas: Array = r.abilities.passive.map(func(f): return [f.id, f.rank])
 	T.check("resume: the abilities in their places with ranks and runes (active_spells)",
 		ids == [[101, 6], [103, 3]] and pas == [[302, 2]] and r.abilities.find(101).runes == ["faecher", "echo"], "%s %s" % [ids, pas])
-	T.check("resume: gifts and reactions seen, the particles of the run",
-		r.reactions.duo.has("0-2") and int(r.reactions.seen.get("0-2", 0)) == 4 and absf(r.bank.run[1] - 120.0) < 0.01)
+	T.check("resume: the reactions seen, the particles of the run",
+		int(r.reactions.seen.get("0-2", 0)) == 4 and absf(r.bank.run[1] - 120.0) < 0.01)
 	T.check("resume: lives, kills and the damage meter (run_lives, run_kills, run_spell_stats)",
 		r.lives == 2 and r.kills == 418 and r.elite_kills == 3 and absf(r.stats.amount(101, 0) - 500.0) < 0.01 and absf(r.stats.amount(302, 1) - 40.0) < 0.01,
 		str(r.stats.by))

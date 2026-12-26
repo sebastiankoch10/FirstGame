@@ -24,19 +24,16 @@ var _nav := -1                     # held direction: 0 right, 1 up, 2 left, 3 do
 var _nav_t := 0.0
 var _down := {}                    # keys this node holds down: physical keycode -> true
 var _mouse_down := {}              # button index -> true
-var _arrow := Polygon2D.new()
+var _arrow := Sprite2D.new()        # the picture of the mouse pointer (Pointer)
 
 func _init() -> void:
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_arrow.polygon = PackedVector2Array([Vector2(0, 0), Vector2(0, 26), Vector2(7, 20), Vector2(19, 19)])
-	_arrow.color = Color("FAECBE")
+	_arrow.texture = Ui.tex("pointer")
+	_arrow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_arrow.centered = false
+	_arrow.offset = -Vector2(_arrow.texture.get_size()) * Pointer.TIP
 	_arrow.visible = false
-	var rim := Line2D.new()
-	rim.points = PackedVector2Array([Vector2(0, 0), Vector2(0, 26), Vector2(7, 20), Vector2(19, 19), Vector2(0, 0)])
-	rim.width = 2.0
-	rim.default_color = Color("0A0C1A")
-	_arrow.add_child(rim)
 	add_child(_arrow)
 
 func menu() -> bool:
@@ -148,13 +145,20 @@ func _point(dt: float) -> void:
 			pointer = size * 0.5
 		var k := minf(1.0, (n - DEAD) / (1.0 - DEAD))
 		pointer = (pointer + r / n * POINTER_SPEED * (0.25 + 0.75 * k * k) * dt).clamp(Vector2.ZERO, size - Vector2.ONE)
-		_arrow.visible = true
-		_arrow.position = pointer
-		Ui.pad_pointer = pointer
+		show_at(pointer)
 		var ev := InputEventMouseMotion.new()
 		ev.position = pointer
 		ev.global_position = pointer
 		_send(ev)
+
+## The pad's pointer stands at p (pointer=x,y puts it there in pictures, as if the mouse were there).
+func show_at(p: Vector2) -> void:
+	pointing = true
+	pointer = p
+	_arrow.scale = Vector2.ONE * Pointer.height(1080.0) / _arrow.texture.get_height()
+	_arrow.position = p
+	_arrow.visible = true
+	Ui.pad_pointer = p
 
 func _leave_pointer() -> void:
 	pointing = false

@@ -12,7 +12,7 @@ func run_all(runner) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = a.trim_prefix("part=")
-	for t: Callable in [test_each, test_new, test_dodge, test_together, test_every_ability, test_guard, test_every_guard, test_places, test_offers, test_windows, test_loot, test_kept, test_grow, test_equip, test_growth, test_same]:
+	for t: Callable in [test_each, test_new, test_dodge, test_together, test_every_ability, test_guard, test_every_guard, test_places, test_offers, test_windows, test_loot, test_kept, test_grow, test_move, test_says, test_equip, test_growth, test_same]:
 		if part == "" or part in String(t.get_method()):
 			t.call()
 
@@ -462,15 +462,56 @@ func test_kept() -> void:
 
 func test_grow() -> void:
 	for m in [10, 20]:
-		var s: Sim = T.quiet()
-		s.time = m * 60.0
-		s.runes.grow(s, m)
 		var n := 0
 		var ok := true
-		for f: Form in s.abilities.active:
-			n += f.runes.size()
-			ok = ok and f.runes.size() <= Runes.sockets(f.rank)
-		T.check("runes: a run from minute %d has its abilities and runes" % m, ok and s.abilities.active.size() == 3 and s.abilities.passive.size() == 1 and n >= 4, "%d abilities, %d runes" % [s.abilities.active.size(), n])
+		for k in 6:                    # by chance: six of them together
+			var s: Sim = T.quiet(k + 1)
+			s.time = m * 60.0
+			s.runes.grow(s, m)
+			ok = ok and s.abilities.active.size() == 3 and s.abilities.passive.size() == 1
+			for f: Form in s.abilities.active + s.abilities.passive:
+				n += f.runes.size()
+				ok = ok and f.runes.size() <= Runes.sockets(f.rank)
+		T.check("runes: a run from minute %d has its abilities and runes" % m, ok and n >= 6 * 4, "%d runes in six" % n)
+
+## Runes move from one ability to another (user 26.12.2026): into a free socket, or two change places.
+func test_move() -> void:
+	var s: Sim = T.quiet()
+	var A: Abilities = s.abilities
+	var a: Form = A.give(s, 101, 5)            # three sockets
+	var b: Form = A.give(s, 103, 1)            # one
+	var g: Form = A.give(s, 302, 3)            # two, it protects her
+	a.runes.assign(["faecher", "echo"])
+	T.check("runes: a rune moves into a free socket of another ability", s.runes.move(a, b, "echo") and a.runes == ["faecher"] and b.runes == ["echo"])
+	T.check("runes: with no socket free it does not, and nothing changes", not s.runes.move(a, b, "faecher") and Runes.bar(a, b, "faecher").begins_with("Dort ist kein Platz frei") and a.runes == ["faecher"] and b.runes == ["echo"])
+	T.check("runes: on another rune both change places", s.runes.move(a, b, "faecher", "echo") and a.runes == ["echo"] and b.runes == ["faecher"])
+	T.check("runes: a rune of direction does not go into what protects her, also not by a trade", not s.runes.move(b, g, "faecher") and Runes.bar(b, g, "faecher").contains("nur in angreifende"))
+	T.check("runes: one that fits both does", s.runes.move(a, g, "echo") and g.runes == ["echo"] and a.runes.is_empty())
+	a.runes.assign(["echo", "blut"])
+	T.check("runes: never the same one twice in an ability", not s.runes.move(a, g, "echo") and s.runes.move(a, g, "blut") and g.runes == ["echo", "blut"] and a.runes == ["echo"])
+	b.runes.assign(["schutz"])
+	g.runes.assign(["schutz", "blut"])
+	T.check("runes: a trade that would double one is refused", Runes.bar(b, g, "schutz", "blut") != "" and b.runes == ["schutz"] and g.runes == ["schutz", "blut"])
+	T.check("runes: not onto its own ability", not s.runes.move(b, b, "schutz"))
+
+## Before and after (user 26.12.2026): every rune changes at least one value the window shows, on every ability it fits.
+func test_says() -> void:
+	var s: Sim = T.quiet()
+	var bad: Array = []
+	for id in Abilities.pool():
+		var f := Abilities.make(id)
+		f.rank = 9
+		for r in Runes.ALL:
+			if Runes.fits(f, r) and RuneWindow.changes(s, f, [], [r]).is_empty():
+				bad.append([f.title(), r])
+	T.check("runes: the window names what each rune changes, on all 112 abilities", bad.is_empty(), str(bad.slice(0, 5)))
+	var f := Abilities.make(101)
+	f.rank = 5
+	var dmg: float = AbilityData.values(101, 5, s.hero.power)["damage"]
+	var c := RuneWindow.changes(s, f, ["faecher"], ["faecher", "salve"])
+	T.check("runes: a Salve says three times half the damage", c.size() == 1 and c[0][0] == "Schaden" and c[0][2] == "3 x %d" % roundi(dmg * 0.5), str(c))
+	var o := RuneWindow.changes(s, f, ["echo"], ["riese"])
+	T.check("runes: what a rune written over took away is marked as lost", o.any(func(row): return row[0] == "Kommt zurueck" and row[3]) and o.any(func(row): return row[0] == "Groesse" and not row[3]), str(o))
 
 ## The heroine of the boss test: the same one every time, her runes in sockets she has and only where they fit.
 func test_equip() -> void:

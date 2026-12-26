@@ -66,7 +66,7 @@ static func capture(sim) -> Dictionary:
 		"seed": sim.run_seed, "clock": sim.course.clock, "pclock": PL.clock, "stage": sim.stage, "gen": sim.gen_on, "rng": sim.rng.state,
 		"level": lv, "xp": xp, "need": need, "next": nxt, "xp_earned": P.xp_earned, "reroll": P.reroll_left, "levelups": P.levelups,
 		"ab": {"rng": A.rng, "active": act, "passive": pas},
-		"rx": {"duo": R.duo.duplicate(), "seen": R.seen.duplicate(), "fired": R.fired},
+		"rx": {"seen": R.seen.duplicate(), "fired": R.fired},
 		"bank": {"run": Array(sim.bank.run), "rng": sim.bank.rng}, "gear": {"seed": sim.gear.seed, "found": sim.gear.found},
 		"blows": sim.blows.snapshot(), "runes": sim.runes.snapshot(sim), "lives": sim.lives, "bosses": {"slot": slot, "final": B.final_down, "hall_mini": hall_mini},
 		"totals": {"kills": sim.kills, "elite_kills": sim.elite_kills, "dealt": sim.damage_dealt, "weapon_dealt": sim.weapon_dealt,
@@ -122,9 +122,6 @@ static func restore(sim, S: Dictionary) -> void:
 			A.passive.append(f)
 	var R: Reactions = sim.reactions
 	var rx: Dictionary = S.get("rx", {})
-	R.duo = {}
-	for k in rx.get("duo", {}):
-		R.duo[String(k)] = true
 	R.seen = {}
 	var seen: Dictionary = rx.get("seen", {})
 	for k in seen:

@@ -150,8 +150,6 @@ func handle(e: Dictionary) -> void:
 			toast("Klassenbaum: %s" % e["name"], TalentWindow.POINT_COL)
 		"element_seen":
 			toast("Neues Element entdeckt: %s" % e["name"], Ui.element_col(e["el"]))
-		"rx_gift":
-			toast("Gabe: %s" % e["title"], Arcane.FLAWLESS_COL)
 		"account_level":
 			var np := int(e["points"])
 			toast("Kontostufe %d: +%d Talentpunkt%s" % [int(e["level"]), np, "e" if np > 1 else ""], Account.TOAST_COL)
@@ -378,7 +376,7 @@ func _boss_state() -> Array:
 	if _boss_hid != int(b["hid"]):
 		_boss_hid = b["hid"]
 		_boss_trail = ratio
-	_boss_trail = maxf(ratio, lerpf(_boss_trail, ratio, 0.04)) if _boss_trail > ratio else ratio
+	_boss_trail = U.trail(_boss_trail, ratio, 1.0, get_process_delta_time())
 	_boss_ratio = ratio
 	return [b["name"], ratio, _boss_trail, b["state"] == "transition"]
 

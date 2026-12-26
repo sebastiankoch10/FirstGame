@@ -141,6 +141,7 @@ func _shatter(sim) -> void:
 	image = {}
 	things.erase(I)
 	for e in around(H, I["x"], I["y"], C["frost_r"]):
+		mend(sim, counts(H, e), Vector2(I["x"], I["y"]))         # everyone the shards strike heals her
 		if not hit(sim, e, I["dmg"] * C["frost_part"], U.pdir(I["x"], I["y"], H.x[e], H.y[e])) or H.hp[e] <= 0.0 or boss(H, e):
 			continue
 		if H.freeze_lock[e] <= now:
@@ -204,6 +205,9 @@ func _stars_step(sim) -> void:
 			var rim := rim0 + H.body_r[e]
 			if Geometry2D.point_is_inside_triangle(p, A, B, Cc) or _seg_d(p, A, B) <= rim or _seg_d(p, B, Cc) <= rim or _seg_d(p, Cc, A) <= rim:
 				hit(sim, e, tri["dmg"] * C["stern_part"], U.pdir(m.x, m.y, p.x, p.y))
+		var me := Vector2(sim.hero.x, sim.hero.y)
+		if Geometry2D.point_is_inside_triangle(me, A, B, Cc) or minf(_seg_d(me, A, B), minf(_seg_d(me, B, Cc), _seg_d(me, Cc, A))) <= rim0:
+			mend(sim, 1.0)                                       # the light heals her when she stands in it
 		casts += 1
 		sim.emit(tag("ab_strike", {"x": m.x, "y": m.y, "radius": rr, "big": true}))
 	if tri["t"] >= wait + 0.5:
@@ -218,8 +222,10 @@ func _trail_step(sim) -> void:
 	var H: Horde = sim.horde
 	var C := _cfg()
 	var i := trail.size() - 1
+	var stands := false
 	while i >= 0:
 		var p: Dictionary = trail[i]
+		stands = stands or U.pdist(p["x"], p["y"], sim.hero.x, sim.hero.y) <= float(C["glut_stand"])
 		p["left"] -= U.DT
 		p["tick"] -= U.DT
 		p["k"] = 1.2 * clampf(p["left"] / 0.4, 0.0, 1.0)
@@ -231,6 +237,8 @@ func _trail_step(sim) -> void:
 			for e in around(H, p["x"], p["y"], C["glut_trail_r"]):
 				_burn(sim, e, p["dmg"] * C["glut_trail_part"], p["dmg"])
 		i -= 1
+	if stands:
+		mend(sim, U.DT)                    # her own flames warm her
 
 func _burn(sim, e: int, amount: float, D: float) -> void:
 	var H: Horde = sim.horde
@@ -341,6 +349,7 @@ func step(sim) -> void:
 				if struck.has(eid):
 					continue
 				struck[eid] = true
+				mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))         # whom the boulder meets gives her life
 				if not hit(sim, e, D * C["fels_part"], dir) or H.hp[e] <= 0.0 or boss(H, e):
 					continue
 				var side := 90.0 if U.adiff(U.pdir(x, y, H.x[e], H.y[e]), dir) >= 0.0 else -90.0
@@ -357,6 +366,7 @@ func step(sim) -> void:
 		2:      # Kurzschluss: the way of the jump discharges into everyone who stands on it
 			var T := seg(H, x, y, hero.x, hero.y, C["kurz_w"])
 			for e in T:
+				mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))         # everyone on the way
 				if hit(sim, e, D * C["kurz_part"], dir) and H.hp[e] > 0.0:
 					shock(H, e, frames(C["kurz_shock"]))
 			sim.emit(tag("ab_chain", {"x": x, "y": y, "points": PackedVector2Array([Vector2(hero.x, hero.y)]), "forks": [], "big": false}))
@@ -367,6 +377,7 @@ func step(sim) -> void:
 			land = 0.4
 			var T := around(H, hero.x, hero.y, C["luft_r"])
 			for e in T:
+				mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))         # everyone the gust sweeps
 				if not hit(sim, e, D * C["luft_part"], U.pdir(hero.x, hero.y, H.x[e], H.y[e])) or H.hp[e] <= 0.0 or boss(H, e):
 					continue
 				var a := U.pdir(hero.x, hero.y, H.x[e], H.y[e])

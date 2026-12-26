@@ -360,7 +360,7 @@ func test_never_fuse() -> void:
 	var s: Sim = T.quiet()
 	for id in [101, 104, 103]:                # fire, ice, lightning: every two of them react
 		s.abilities.give(s, id, 9)
-	T.check("reactions: three abilities on rank 9 whose elements react are never offered as one", s.reactions.offers(s.abilities).all(func(o): return o["type"] == "duo"))
+	T.check("reactions: three abilities on rank 9 whose elements react are never offered as one", s.offers(12, "levelup").all(func(o): return o.get("type", "") == "rune" or (not o["active"] and int(o["level"]) == 0)))
 	T.check("reactions: they stay on their three places with their own names", s.abilities.active.map(func(f): return [f.id, f.rank]) == [[101, 9], [104, 9], [103, 9]])
 	s.abilities.enabled = true
 	_foe(s, 60.0, 0.0, 1.0e6)

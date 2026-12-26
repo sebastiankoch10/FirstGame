@@ -309,13 +309,13 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Effekte]]); kein
 
 | Reaktion | Soll | Heute |
 |---|---|---|
-| Dampf | Fläche als Wolke (Rauch) | Dampf von Codex (05.12.), Materialrampe „steam“, alle Ebenen nehmen das Weltlicht; mit Gabe die größere Fassung |
+| Dampf | Fläche als Wolke (Rauch) | Dampf von Codex (05.12.), Materialrampe „steam“, alle Ebenen nehmen das Weltlicht |
 | Überladung | Einschlag mittel (Kernblitz, Funkenkranz) am Gegner, Kette zu Nachbarn | Explosion von Codex (05.12.), Ferne und Kern Feuer, Nähe Blitz |
 | Splitter | Einschlag mit Splittern, die als Flug weiterfliegen | Zerspringen am Körper und Eissplitter im Flug von Codex (05.12.), Eis, Nähe Blitz |
 | Feuersturm | Wirbel wandernd (Glutwind) | nicht geprüft |
-| Blizzard | Wirbel wandernd (Splitter, Rauch weiß) | Wirbel unverändert, Schneeband von Codex darum (05.12.), Eis; mit Gabe die größere Fassung |
+| Blizzard | Wirbel wandernd (Splitter, Rauch weiß) | Wirbel unverändert, Schneeband von Codex darum (05.12.), Eis |
 | Gewitterwolke | Fläche oben (Rauch) mit Kette nach unten | Seit 20.12.2026 (K78) aus feinen Pixeln: lose Pixel in den Farben der Materialrampe „storm“ auf einem schwachen Hauch, 165 über dem Boden, ohne Schatten; der Schlag ist eine dünne Zackenlinie von der Wolke zum Ziel, nur er ist hell. Vorher Wolke und Blitze von Codex (05.12.) |
-| Magma | Fläche (Bodenmal, Hitzeflimmern, Nachglühen) | Kruste von Codex (05.12.), Materialrampe „crust“ (dunkler Fels, glühende Adern), Ferne nimmt das Weltlicht; mit Gabe die größere Fassung |
+| Magma | Fläche (Bodenmal, Hitzeflimmern, Nachglühen) | Kruste von Codex (05.12.), Materialrampe „crust“ (dunkler Fels, glühende Adern), Ferne nimmt das Weltlicht |
 | Gletscher | Welle/Ring aus Kristallsprung | Kristallkämme der Bodenwelle im Kreis (04.12.), brauchbar |
 | Erdung | Welle/Ring (Druckwelle, Verästelung am Boden) | Nova-Ring in Blitz (04.12.), brauchbar |
 | Sonnenfeuer | Aura (Licht) mit Heilteilchen | Seit 20.12.2026 (K78) aus feinen Pixeln: kurze Lichtstrahlen beim Ausbruch, danach steigende Glut am Körper; Heilfunken fliegen zum Helden. Vorher Sonnenflamme am Körper von Codex (05.12.) |

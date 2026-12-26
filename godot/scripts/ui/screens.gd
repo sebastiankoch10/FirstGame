@@ -15,6 +15,7 @@ const W := 1920.0
 const H := 1080.0
 const CARD_W := 410.0
 const CARD_H := 640.0             # finished abilities need the room (user 24.12.2026: the offer shows them)
+const CIRCLE_W := 400.0            # the panel with her elements beside the abilities on offer
 const FOOT_STEP := 20.0           # step of the lines above the button of a card
 const END_BAR_FROM := 0.5         # the bar of the account level on the end screen runs from here for END_BAR_LEN s
 const END_BAR_LEN := 1.3
@@ -395,7 +396,8 @@ func _choice(a: float) -> void:
 	_title(122.0, head, Ui.GOLD_HI, sub)    # the taller cards end where they did: the title moved up, the HUD stays free
 	var n := cards.size()
 	var gap := 36.0
-	var x0 := W * 0.5 - (n * CARD_W + (n - 1) * gap) * 0.5
+	var circle := shows_circle(cards)
+	var x0 := W * 0.5 - (n * CARD_W + (n - 1) * gap + ((gap + CIRCLE_W) if circle else 0.0)) * 0.5
 	var y0 := 218.0 + (1.0 - a) * 30.0
 	var mouse := Ui.mouse(self)
 	for i in n:
@@ -403,11 +405,17 @@ func _choice(a: float) -> void:
 		if r.has_point(mouse) and sel != i:
 			sel = i
 		_card(r, cards[i], i == sel, i)
+	if circle:                         # her elements, and what the chosen card would join (user 26.12.2026)
+		ElementCircle.panel(self, Rect2(x0 + n * (CARD_W + gap), y0, CIRCLE_W, CARD_H), sim.abilities, cards[sel], time)
 	var back := sim.runes.back_label(sim)
 	if draw_on:
 		_button(Rect2(W * 0.5 - (150 if back == "" else 315), y0 + CARD_H + 16.0, 300, 42), "NEU WUERFELN  %d" % P.reroll_left, "reroll", false)
 	if back != "":
 		_button(Rect2(W * 0.5 + (15 if draw_on else -150), y0 + CARD_H + 16.0, 300, 42), back, "back", false)
+
+## Do these cards offer abilities? Then her elements stand beside them.
+static func shows_circle(cards: Array) -> bool:
+	return cards.all(func(c): return not c.has("type") and not c.get("info", false))
 
 ## The next card in this direction she can take.
 func _next_card(k: int, by: int) -> int:
@@ -456,16 +464,10 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 	# symbol in its frame
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Color(0.02, 0.015, 0.02, 1.0))
 	draw_rect(Rect2(cx - 70, y + 30, 140, 140), Ui.GOLD if on else Ui.GOLD_LO, false, 2.0)
-	var gift: bool = c.get("gift", false)
-	if gift:
-		# a gift: the stones of its two elements, one of her abilities and one of her weapon
-		Ui.element_gem(self, cx - 26, y + 100, 34.0, c["el"])
-		Ui.element_gem(self, cx + 26, y + 100, 34.0, c["el2"])
-	else:
-		pix.items.append([Ui.ability_icon(c["id"]), Rect2(cx - 64, y + 36, 128, 128)])
+	pix.items.append([Ui.ability_icon(c["id"]), Rect2(cx - 64, y + 36, 128, 128)])
 	Ui.text(self, Ui.serif_b(), cx, y + 204.0, c["title"], 30, Ui.GOLD_HI if on else Ui.TEXT, 1, 0.8)
 	# chips: kind and element
-	var chips: Array = [c["kind"], c["element"]] if gift else [c["kind"], c["element"], "Aktiv" if c["active"] else "Schutz"]
+	var chips: Array = [c["kind"], c["element"], "Aktiv" if c["active"] else "Schutz"]
 	var cs := 16                       # the chips stay in the card: with a long name they get smaller
 	var cw := chips_w(chips, cs)
 	while cs > 11 and cw > CARD_W - 32.0:
@@ -481,7 +483,7 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		chx += w + 8.0
 	# nine ranks: the ones held gold, the one this card gives bright
 	var rank: int = c["rank"]
-	for k in (0 if gift else 9):
+	for k in 9:
 		var px := cx + (k - 4) * 26.0
 		if k + 1 < rank:
 			Ui.diamond(self, px, y + 284, 7.0, Ui.GOLD, Ui.GOLD_LO)
@@ -490,8 +492,6 @@ func _card(r: Rect2, c: Dictionary, on: bool, index: int) -> void:
 		else:
 			Ui.diamond(self, px, y + 284, 6.0, Color(0.1, 0.08, 0.09), Ui.GOLD_LO)
 	var line := ("NEU  -  RANG %d VON 9" if c["new"] else "RANG %d VON 9") % rank
-	if gift:
-		line = "EINMAL JE LAUF  -  OHNE PLATZ"
 	if rank == 6 and c["active"]:
 		line += "  -  GROSSER SPRUNG"
 	var gold: bool = c["new"] or c.get("socket", false)

@@ -1,5 +1,5 @@
 extends RefCounted
-## Tests of the test room (K81 package 6, Teil 5b; test_room.gml): the book of all 120 abilities, the room itself (no
+## Tests of the test room (K81 package 6, Teil 5b; test_room.gml): the book of all 112 abilities, the room itself (no
 ## bosses, places, horde; the strength of one minute while the clock goes on; no end at 30:00), the training dummy
 ## (pinned, never dying, refilled below half, its meter), the places of the bar (put, no ability twice, no gaps,
 ## rank, A/B, empty), the menu (count, enemies of a kind, an elite of the minute, bosses with all nine abilities
@@ -33,11 +33,11 @@ func test_book() -> void:
 		known = known and AbilityData.has(id)
 	var head := true
 	for k in TestRoom.BOOK_FIRST.size():
-		head = head and B[k] == TestRoom.BOOK_FIRST[k]
-	T.check("room: the book holds 120 different abilities of the catalog, the first twenty of the skill book first (troom_book)",
-		B.size() == 120 and seen.size() == 120 and known and head, "%d %d %s %s" % [B.size(), seen.size(), known, head])
+		head = head and (AbilityData.element_of(TestRoom.BOOK_FIRST[k]) < 0 or TestRoom.book_no(TestRoom.BOOK_FIRST[k]) == k + 1)
+	T.check("room: the book holds the 112 abilities of the pool, none without an element, the numbers of the skill book unchanged",
+		B.size() == 112 and seen.size() == 112 and known and head and B.all(func(id): return Abilities.pool().has(id)), "%d %d %s %s" % [B.size(), seen.size(), known, head])
 	T.check("room: image numbers and their text (troom_book_no, troom_no_text)",
-		TestRoom.book_no(630) == 1 and TestRoom.book_no(118) == 6 and TestRoom.book_no(9999) == 0 and TestRoom.no_text(7) == "007" and TestRoom.book()[20] == 401,
+		TestRoom.book_no(630) == 1 and TestRoom.book_no(118) == 6 and TestRoom.book_no(9999) == 0 and TestRoom.no_text(7) == "007" and TestRoom.book_no(401) == 0 and TestRoom.book_no(750) == 122,
 		"%d %d %s" % [TestRoom.book_no(630), TestRoom.book_no(118), TestRoom.book()[20]])
 
 func test_room() -> void:

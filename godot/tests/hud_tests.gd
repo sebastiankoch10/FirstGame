@@ -9,6 +9,7 @@ func run_all(runner) -> void:
 	Ui.pad_pointer = Vector2(5, 5)      # there is no window whose mouse could be asked
 	test_parts()
 	test_bar()
+	test_trail()
 	Ui.pad_pointer = Vector2.INF
 	test_lines()
 
@@ -94,6 +95,26 @@ func test_bar() -> void:
 		for b in a:
 			ok = ok and not (R[a] as Rect2).intersects(R[b])
 	T.check("bar: four places, none over another, from left to right", ok and range(Runes.SPELLS).all(func(i): return (R[i] as Rect2).end.x < (R[i + 1] as Rect2).position.x), str(R))
+
+## The gold part of a life bar runs down under steady damage too (user 26.12.2026).
+func test_trail() -> void:
+	var hp := 100.0
+	var shown := 100.0
+	var most := 0.0
+	for k in 540:                       # nine seconds, a small hit every sixth step down to a tenth of the life
+		if k % 6 == 0:
+			hp -= 1.0
+		shown = U.trail(shown, hp, 100.0, U.DT)
+		if k > 60:
+			most = maxf(most, shown - hp)
+	T.check("life bar: under steady damage the gold part stays a narrow strip", T.near(hp, 10.0) and most < 4.0, "%.1f, life %.0f" % [most, hp])
+	shown = 100.0                       # one great blow: seen for a moment, gone within a second
+	shown = U.trail(shown, 40.0, 100.0, U.DT)
+	var first := shown
+	for k in 60:
+		shown = U.trail(shown, 40.0, 100.0, U.DT)
+	T.check("life bar: a great blow shows and is gone after a second", first > 90.0 and T.near(shown, 40.0), "%.1f, %.1f" % [first, shown])
+	T.check("life bar: it never shows less than the life", U.trail(40.0, 70.0, 100.0, U.DT) == 70.0)
 
 func test_lines() -> void:
 	var off: Array = []

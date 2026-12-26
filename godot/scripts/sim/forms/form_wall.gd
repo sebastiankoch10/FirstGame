@@ -62,9 +62,12 @@ func touch(sim, i: int) -> void:
 	var now: float = sim.time
 	var eid := H.ids[i]
 	if el == 4:        # Dornenwall: thorns and a push, each enemy once a second
-		if boss(H, i) or next_hit.get(eid, -1.0) > now:
+		if next_hit.get(eid, -1.0) > now:
 			return
 		next_hit[eid] = now + v["every"]
+		mend(sim, counts(H, i), Vector2(H.x[i], H.y[i]))          # every thorn that strikes heals her
+		if boss(H, i):        # the thorns do not hurt a boss
+			return
 		var a := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
 		dmg(sim, i, D, a)
 		H.knock_vx[i] = U.ldx(v["push"], a)
@@ -88,9 +91,11 @@ func touch(sim, i: int) -> void:
 			next_hit[eid] = now + C["hebe_lock"]
 			casts += 1
 			sim.emit(tag("ab_cast", {"x": H.x[i], "y": H.y[i]}))
+			if boss(H, i):         # it does not hang: its touch heals her
+				mend(sim, BOSS_COUNTS, Vector2(H.x[i], H.y[i]))
 			if hit(sim, i, D * C["hebe_part"], U.pdir(hero.x, hero.y, H.x[i], H.y[i])) and H.hp[i] > 0.0 and not boss(H, i):
 				H.hit_stun[i] = maxf(H.hit_stun[i], C["hebe_s"])
-				lifted.append({"e": eid, "t": 0.0})
+				lifted.append({"e": eid, "t": 0.0, "hp": H.hp[i], "at": Vector2(H.x[i], H.y[i])})
 		6:     # Seelenpfand: a piece of its soul stays with her
 			casts += 1
 			if hit(sim, i, D * C["pfand_part"], U.pdir(hero.x, hero.y, H.x[i], H.y[i])) and souls < int(C["pfand_max"]) and now >= soul_t:
@@ -141,10 +146,12 @@ func absorb(sim, left: float) -> float:
 	var v := values(sim)
 	var D: float = v["damage"]
 	var now: float = sim.time
-	var by := hitter(sim)
+	var by := striker(sim)
+	if by >= 0 and boss(H, by):
+		_boss_blow(sim, by, D, C)
 	match el:
 		0:     # Stichflamme: a jet of fire back at who struck; it goes through him and strikes all behind him
-			if by < 0 or now < lock or U.pdist(H.x[by], H.y[by], hero.x, hero.y) > C["stich_reach"]:
+			if by < 0 or now < lock or gap(sim, by) > C["stich_reach"]:
 				return left
 			lock = now + C["stich_every"]
 			var d := U.pdir(hero.x, hero.y, H.x[by], H.y[by])
@@ -153,7 +160,8 @@ func absorb(sim, left: float) -> float:
 			var by2 := hero.y + U.ldy(length, d)
 			var steps_b := frames(C["stich_burn_s"])
 			for e in seg(H, hero.x, hero.y, bx, by2, C["stich_w"]):
-				if hit(sim, e, D * C["stich_part"], d) and H.hp[e] > 0.0:
+				mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))          # everyone in the flame gives her life
+				if not spared(sim, e) and hit(sim, e, D * C["stich_part"], d) and H.hp[e] > 0.0:
 					burn(H, e, steps_b, D * C["stich_burn_part"])
 			casts += 1
 			sim.emit(tag("ab_line", {"x": hero.x, "y": hero.y, "bx": bx, "by": by2, "w": C["stich_w"], "style": "lash", "sweep": 0.12}))
@@ -163,12 +171,14 @@ func absorb(sim, left: float) -> float:
 			next_hit[H.ids[by]] = now + v["every"]
 			casts += 1
 			sim.emit(tag("ab_strike", {"x": H.x[by], "y": H.y[by], "radius": 30.0, "big": false}))
-			if hit(sim, by, D * C["rache_part"], 90.0) and H.hp[by] > 0.0:
+			mend(sim, lerpf(1.0, C["rache_far"], clampf(gap(sim, by) / float(C["rache_dist"]), 0.0, 1.0)),
+				Vector2(H.x[by], H.y[by]))                                # the further away who struck her, the more
+			if not spared(sim, by) and hit(sim, by, D * C["rache_part"], 90.0) and H.hp[by] > 0.0:
 				shock(H, by, frames(C["rache_shock"]))
 				if not boss(H, by):
 					H.hit_stun[by] = maxf(H.hit_stun[by], C["rache_stun"])
 		5:     # Suehne: who struck carries a mark that remembers the life he took
-			if by < 0:
+			if by < 0 or spared(sim, by):
 				return left
 			var eid := H.ids[by]
 			var m: Array = marks.get(eid, [0.0, 0.0])
@@ -187,9 +197,24 @@ func absorb(sim, left: float) -> float:
 				return left
 			souls -= 1
 			flash = 0.3
+			mend(sim, 1.0)                                           # it heals her too
 			sim.emit(tag("ab_shield_hit", {"x": hero.x, "y": hero.y, "amount": left, "left": souls}))
 			return 0.0
 	return left
+
+## A boss never touches her, its blow is its touch: the thorns, the needles, the wind and the pledge answer it with life
+## for her; no soul stays and nothing hangs. Suehne stays as it was: only who dies gives back what he took.
+func _boss_blow(sim, by: int, D: float, C: Dictionary) -> void:
+	var H: Horde = sim.horde
+	var now: float = sim.time
+	var eid := H.ids[by]
+	if not el in [1, 3, 4, 6] or next_hit.get(eid, -1.0) > now:
+		return
+	next_hit[eid] = now + 1.0
+	casts += 1
+	mend(sim, 1.0 if el == 6 else BOSS_COUNTS, Vector2(H.x[by], H.y[by]))
+	if el == 1:
+		_needles(sim.hero, 0.0, C)
 
 ## Every step: needles fly, the lifted hang, the marked who died give life back, the pictures follow her.
 func step(sim) -> void:
@@ -228,7 +253,8 @@ func step(sim) -> void:
 			var e := T[0]
 			things.erase(n)
 			needles.remove_at(i)
-			if hit(sim, e, n["dmg"], n["dir"]) and H.hp[e] > 0.0 and not boss(H, e):
+			mend(sim, 1.0, Vector2(n["x"], n["y"]))                   # every needle that strikes
+			if n["dmg"] > 0.0 and hit(sim, e, n["dmg"], n["dir"]) and H.hp[e] > 0.0 and not boss(H, e):
 				slow(H, e, frames(C["igel_slow_s"]), C["igel_slow"])
 		elif n["way"] >= C["igel_range"] - 0.01:
 			things.erase(n)
@@ -240,6 +266,11 @@ func step(sim) -> void:
 		var e := alive(H, L["e"])
 		L["t"] += U.DT
 		var hs: float = C["hebe_s"]
+		if e < 0 or H.hp[e] < float(L["hp"]) - 0.01:       # struck while it hangs, or dead: life for her
+			mend(sim, 1.0, L["at"])
+			if e >= 0:
+				L["hp"] = H.hp[e]
+				L["at"] = Vector2(H.x[e], H.y[e])
 		if e < 0 or L["t"] >= hs:
 			if e >= 0:
 				H.lift[e] = 0.0

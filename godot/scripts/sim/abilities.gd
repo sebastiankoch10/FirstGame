@@ -2,8 +2,9 @@ class_name Abilities
 extends RefCounted
 ## The build of a run: up to four active abilities and one that protects her, with their ranks and runes (Runes has the
 ## places, the sockets and what a level-up offers), and the step that lets them act. A run starts without abilities.
-## A new ability comes as a finished one (user 24.12.2026): the Fassung of its form with any of the seven elements, or
-## the neutral form (dress; all 128 in every level, user 25.12.2026).
+## A new ability comes as a finished one (user 24.12.2026): the Fassung of its form with any of the seven elements, all 112
+## in every level (user 25.12.2026). The forms without an element are none any more (user 26.12.2026): their entries in the
+## catalog carry the numbers and the list of their Fassungen, and only tests still run them.
 ## The hits of her weapon throw the active abilities, one per hit (Blows); none has a clock of its own. Only without her
 ## weapon (tests, measuring) they cast by themselves as soon as they are ready and find a target.
 ## SAMPLES are the six sample abilities of Teil 1 (build=all of recordings and tests).
@@ -17,7 +18,7 @@ var active: Array = []            # Form, in the order they were learned (the pl
 var passive: Array = []
 var enabled := true               # off: nothing casts and no passive acts (shots in flight still fly)
 var rng := 1                      # the offers have a random sequence of their own (spell_choice_random)
-var rx: Reactions                 # the reactions of the run (Sim sets it): their gift is a card of the level-up
+var rx: Reactions                 # the reactions of the run (Sim sets it)
 var runes: Runes                  # places, sockets and runes (Sim sets it)
 var on_hits := true               # off, the abilities cast on their own clocks (measuring, tests of the forms)
 
@@ -86,17 +87,18 @@ func rank_of(id: int) -> int:
 	var f := find(id)
 	return 0 if f == null else f.rank
 
-## Everything a level-up can offer (user 25.12.2026: "alles im Pool"): each form without an element and in the Fassung of
-## each of the seven elements.
+## Everything a level-up can offer (user 25.12.2026: "alles im Pool"): each form in the Fassung of each of the seven
+## elements, none without one (user 26.12.2026).
 static var _pool: Array[int] = []
 
 static func pool() -> Array[int]:
 	if _pool.is_empty():
+		var forms: Array[int] = []
 		for k in AbilityData.data()["catalog"]:
 			if AbilityData.entry(int(k)).get("pool", false):
-				_pool.append(int(k))
-		_pool.sort()
-		for form: int in _pool.duplicate():
+				forms.append(int(k))
+		forms.sort()
+		for form in forms:
 			for el in AbilityData.ELEMENTS:
 				var to := fassung(form, el)
 				if to > 0 and not _pool.has(to):
@@ -199,8 +201,6 @@ func mates(f: Form) -> Array:
 func card(sim, o: Dictionary) -> Dictionary:
 	if o.get("type", "") == "rune":
 		return runes.card(o)
-	if o.has("type"):
-		return rx.card(sim, o)
 	var id: int = o["id"]
 	if id == INFO:
 		return {"id": INFO, "title": "Build vollstaendig", "rank": AbilityData.MAX_RANK, "new": false, "info": true,

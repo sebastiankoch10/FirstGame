@@ -5,6 +5,7 @@
     python tests/tools/godot/balance.py tune NAME [--damp .8] [--write]      new factors into ability_tune.json
     python tests/tools/godot/balance.py runs NAME [--levels 0,2] [--seeds 2,3] [--talents 1] [--min 30] [--weapon] [--gear]   (talents -1: by act)
     python tests/tools/godot/balance.py runs-report NAME [NAME2 ...]
+    python tests/tools/godot/balance.py heal NAME [--ranks 1,5,9] [--fit]    what the protecting abilities heal, the bot plays
     python tests/tools/godot/balance.py level NAME [--builds 16] [--tuned]   whole builds at five points of a run
 
 measure  Every ability alone on a rank in the scene of godot/tests/bench.gd, twice: against the real horde of its
@@ -26,6 +27,7 @@ Targets (first values of 22.12.2026, DECISIONS):
   Control and healing cost damage as on 16.12.2026: light control 15 %, strong control 25 %, healing 20 %, at most 35 %.
 """
 import argparse
+import atexit
 import concurrent.futures as cf
 import json
 import math
@@ -39,6 +41,7 @@ PROJECT = ROOT / "godot"
 GODOT = Path(os.environ.get("GODOT_BIN", r"C:\Godot\Godot_v4.8-stable_win64_console.exe"))
 OUT = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "FirstGame-Tests" / "godot" / "balance"
 DATA = PROJECT / "data" / "abilities.json"
+BASE = Path(__file__).with_name("ability_base.json")
 TUNE = Path(__file__).with_name("ability_tune.json")
 
 RANKS = (1, 5, 6, 9)               # the measured ranks; build_abilities.py lays the others between them
@@ -100,13 +103,14 @@ def ids_of(kind, only):
 RUN_FROM = PROJECT                 # with --snap: a frozen copy of scripts and data, so the project can change meanwhile
 
 
-def snapshot():
+def snapshot(name):
     """Copies what the game logic reads (scripts, data, tests, the plans of the worlds) beside the results and lets
-    the measurements run from there."""
+    the measurements run from there. Every measurement has its own copy, so two chats never take each other's away."""
     global RUN_FROM
     import shutil
-    snap = OUT / "snap"
+    snap = OUT / ("snap_" + name)
     shutil.rmtree(snap, ignore_errors=True)
+    atexit.register(shutil.rmtree, snap, ignore_errors=True)
     for name in ("scripts", "data", "tests"):
         shutil.copytree(PROJECT / name, snap / name)
     shutil.copy2(PROJECT / "project.godot", snap / "project.godot")
@@ -125,7 +129,7 @@ def run_godot(args, timeout=3600):
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     rows, bad = [], []
     for line in ((p.stdout or "") + "\n" + (p.stderr or "")).splitlines():
-        if line.startswith(("BENCH ", "RUN ", "BOSS ")):
+        if line.startswith(("BENCH ", "RUN ", "BOSS ", "HEAL ")):
             rows.append(json.loads(line.split(" ", 1)[1]))
         elif "ERROR" in line or "SCRIPT ERROR" in line:
             bad.append(line[:240])
@@ -431,6 +435,81 @@ def runs_report(a):
     return 0
 
 
+# The pure heals: what the others are measured against (user 26.12.2026: half as much).
+PURE = (750, 751, 752, 753, 754, 755, 756)
+HEAL_PART = 0.5
+GROW_LEAST = 0.05                  # every rank adds at least this part of the start to a heal
+# What the bot does not do and a player does: the share of the time (Dreigestirn: triangles a second) counted for the fit.
+BY_HAND = {310: .30, 311: .35, 730: .30, 735: 1 / 8}
+
+
+def heal(a):
+    """What every protecting ability heals a second when the bot plays: against the horde of the minute of its rank and
+    against a boss that does not die. A row knows the worth of one deed it was measured with ("unit"), so measurements
+    with different formulas count together (--also). --fit writes the formulas of ability_base.json "mend" so that each heals half of
+    what the pure heals give against the horde (its rate there; build_abilities.py afterwards)."""
+    base = json.loads(BASE.read_text(encoding="utf-8"))
+    for name in filter(None, a.also.split(",")):
+        a.old += json.loads((OUT / ("heal_" + name + ".json")).read_text(encoding="utf-8"))
+    only = {int(x) for x in a.only.split(",")} if a.only else None
+    ids = [i for i in ids_of("passive", only) if catalog()[str(i)].get("form_el") is not None]
+    ranks = [int(x) for x in a.ranks.split(",")]
+    scenes = [("", int(sd)) for sd in a.seeds.split(",") if sd] + [(k, 3) for k in a.bosses.split(",") if k]
+    jobs = [(i, r, sc) for sc in scenes for r in ranks for i in ids]
+
+    def work(job):
+        i, r, (boss, seed) = job
+        return run_godot(["mode=heal", "jobs=%d:%d" % (i, r), "seed=%d" % seed] + (["boss=" + boss] if boss else []), timeout=600)
+
+    rows, bad = [], []
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        for r, b in ex.map(work, jobs):
+            rows += r
+            bad += b
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / ("heal_" + a.name + ".json")).write_text(json.dumps(rows), encoding="utf-8")
+    for line in sorted(set(bad))[:8]:
+        print("  " + line)
+    rows += a.old
+    ranks = sorted({x["rank"] for x in rows})
+
+    def mean(i, r, fight, per_unit=False):
+        g = [x["heal"] / (x.get("unit", 1.0) if per_unit else 1.0) for x in rows if x["id"] == i and x["rank"] == r and bool(x["boss"]) == fight]
+        return sum(g) / len(g) if g else 0.0
+
+    pure = {(r, f): sum(mean(i, r, f) for i in PURE) / len(PURE) for r in ranks for f in (False, True)}
+    print("| Zauber | " + " | ".join("Horde R%d" % r for r in ranks) + " | " + " | ".join("Boss R%d" % r for r in ranks) + " |")
+    print("|---" * (1 + 2 * len(ranks)) + "|")
+    print("| **reine Heilzauber** | " + " | ".join("%.2f" % pure[r, f] for f in (False, True) for r in ranks) + " |")
+    for i in ids:
+        print("| %d %s | " % (i, catalog()[str(i)]["title"]) + " | ".join("%.2f" % mean(i, r, f) for f in (False, True) for r in ranks) + " |")
+    if a.fit:
+        for i in ids:
+            m = base["mend"].get(str(i))
+            if m is None:
+                continue
+            want = []
+            for r in ranks:
+                got = BY_HAND[i] if i in BY_HAND else mean(i, r, False, True)
+                if got > 0:
+                    want.append((r, HEAL_PART * pure[r, False] / got))
+            if len(want) < 2:
+                print("no fit for %d: %s" % (i, want))
+                continue
+            # a line through the ranks, in shares of the value so the low ranks count as much as the high ones
+            w = [1 / y ** 2 for _, y in want]
+            sw, sx, sy = sum(w), sum(k * x for k, (x, _) in zip(w, want)), sum(k * y for k, (_, y) in zip(w, want))
+            sxx, sxy = sum(k * x * x for k, (x, _) in zip(w, want)), sum(k * x * y for k, (x, y) in zip(w, want))
+            slope = max(0.0, (sw * sxy - sx * sy) / (sw * sxx - sx * sx))
+            start = max(0.0, (sy - slope * sx) / sw)
+            if slope < GROW_LEAST * start:              # every rank is worth something: at least this much of the start
+                slope = GROW_LEAST * sy / (sw + GROW_LEAST * sx)
+                start = slope / GROW_LEAST
+            m["heal"] = "%.4g+%.4g*lv" % (start, slope)
+        BASE.write_text(json.dumps(base, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--snap", action="store_true", help="measure from a frozen copy of scripts and data")
@@ -458,6 +537,16 @@ def main():
     t.add_argument("--pot", default="")
     sub.add_parser("start")
     t.add_argument("--write", action="store_true")
+    h = sub.add_parser("heal")
+    h.add_argument("name")
+    h.add_argument("--ranks", default="1,5,9")
+    h.add_argument("--seeds", default="3,4")
+    h.add_argument("--bosses", default="behemoth,silk")
+    h.add_argument("--only", default="")
+    h.add_argument("--jobs", type=int, default=12)
+    h.add_argument("--also", default="", help="earlier measurements that count too when fitting")
+    h.set_defaults(old=[])
+    h.add_argument("--fit", action="store_true", help="write the formulas so each heals its part against the horde")
     w = sub.add_parser("runs")
     w.add_argument("name")
     w.add_argument("--levels", default="0,2")
@@ -480,8 +569,8 @@ def main():
     lv.add_argument("--talents", type=int, default=1)
     a = p.parse_args()
     if a.snap:
-        snapshot()
-    return {"measure": measure, "report": report, "tune": tune, "runs": runs, "runs-report": runs_report, "level": level, "start": start}[a.cmd](a)
+        snapshot(str(getattr(a, "name", None) or a.cmd))
+    return {"measure": measure, "report": report, "tune": tune, "runs": runs, "runs-report": runs_report, "level": level, "start": start, "heal": heal}[a.cmd](a)
 
 
 if __name__ == "__main__":

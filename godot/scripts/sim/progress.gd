@@ -284,10 +284,7 @@ func choose(sim, k: int) -> bool:
 	if k >= choice.size():
 		return false
 	var c: Dictionary = choice[k]
-	if c.get("type", "") == "duo":
-		sim.reactions.take_gift(sim, c)             # a gift (rx_take "duo")
-	else:
-		sim.abilities.learn(sim, c["id"])
+	sim.abilities.learn(sim, c["id"])
 	close(sim)
 	return true
 

@@ -73,7 +73,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 
 ## Fähigkeiten und Elemente
 - **Fähigkeit** (der Nutzer sagt auch **Zauber**): was man im Lauf wählt und verbessert. Drei **aktive** (angreifende) **Zauber** (jeder Auto-Hit wirft den nächsten) und ein **Schutzzauber** (wirkt von selbst; früher „Passive“).
-- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung; jeder zehnte bringt eine Rune aus dreien. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem der sieben Elemente oder ohne Element (Stahl); in jedem Level sind alle 128 möglich. **Neu würfeln** zieht drei andere Karten.
+- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung; jeder zehnte bringt eine Rune aus dreien. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem der sieben Elemente (ohne Element gibt es seit 26.12.2026 keinen mehr); in jedem Level sind alle 112 möglich. **Neu würfeln** zieht drei andere Karten.
 - **Rang:** die Stufe einer Fähigkeit, 1 bis 9. Mit Rang 1, 3, 5, 7 und 9 öffnet sich je ein Runenplatz; Rang 6 ist der **große Sprung**.
 - **Form:** die Idee einer Fähigkeit. Es gibt zehn aktive (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). → [[Formen & Elemente]]
 - **Element:** das Thema einer Fähigkeit: Feuer, Eis, Blitz, Wind, Erde, Licht oder Dunkelheit.
@@ -81,10 +81,12 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
 - **Reaktion:** was geschieht, wenn auf einem Gegner zwei verschiedene Elemente zusammenkommen, etwa Dampf aus Feuer und Eis, von zwei Zaubern. Die Waffe löst keine aus. → [[Formen & Elemente]] 5
 - **Fusion:** gibt es seit 25.12.2026 nicht mehr. Früher verschmolzen zwei aktive Fähigkeiten auf Rang 9 zu einer neuen.
-- **Gabe:** eine seltene Karte, die die Reaktion von zwei Elementen deiner Zauber verstärkt; höchstens eine je Lauf. → [[Zauber & Runen]]
+- **Elementkreis:** die sieben Elemente im Kreis, mit Linien zwischen denen, die deine Zauber haben. Er steht im Reiter „Zauber“ der Pause und neben den Karten des Stufenaufstiegs. Im Code heißt er `ElementCircle`.
+- **Gabe:** gibt es seit 26.12.2026 nicht mehr. Früher eine seltene Karte, die eine Reaktion verstärkte.
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentfenster Elementfassungen der Auto-Hits; der Stand steht nur dort, nicht im HUD (seit 25.12.).
 - **Rune:** ein Stein, der in einen Zauber gesetzt wird und ihn verändert. Man findet Runen bei Bossen, Eliten, Arenen und Wellenkreisen. Vierzehn gibt es: **Fächer**, **Echo**, **Salve** (dreimal kurz nacheinander), **Rundum**, **Splitter** (Getroffene zerspringen in kleine Geschosse), **Spur** (der Boden wirkt weiter), **Sprung** (springt auf weitere Gegner), **Sog** (zieht zusammen), **Zünder** (wer stirbt, explodiert), **Riese**, **Ausweichen**, **Vergeltung**, **Blutrune**, **Schutzrune**. → [[Progression & Builds]] „Runen in den Zaubern“
+- **Umsetzen** (einer Rune): sie in der Pause mit der Maus in einen anderen Zauber ziehen; auf einer Rune losgelassen, tauschen beide.
 - **Runenplatz:** der Platz für eine Rune in einem Zauber, bis zu fünf. **Schutzplatz:** der eine Platz für den Schutzzauber.
 
 Regel für Partikel, Konto und Reaktionen: [[Progression & Builds]] „Elementarkonto und Reaktionen“. Was davon in Godot gebaut ist, steht in [[Fortschritt & Ausrüstung]] und [[Zauber & Runen]].
@@ -141,7 +143,7 @@ Sie stehen noch in älteren Texten und im Code. In neuen Texten gilt die rechte 
 | Warnfläche, Marker | Warnung, Vorzeichen |
 | Trefferhöhe, Trefferart, Trefferkern | Trefferkreis |
 | Kugelhagel (der Horde) | Angriff der Horde |
-| Duo-Karte | Gabe |
+| Duo-Karte, Gabe | entfallen |
 | Haki-Stufe | entfallen |
 | Schwertkämpfer, Schwertmeister | Held |
 | Zaubermeisterin | Arkanistin |

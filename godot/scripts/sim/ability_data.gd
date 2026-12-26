@@ -162,8 +162,22 @@ static func passive(id: int, rank: int, power: float) -> Dictionary:
 		v[field] = _formula(F[field], lv, power, k)
 		if not bare and GUARD_KEEPS.has(field):
 			v[field] = minf(v[field] * GUARD_K, PART_MOST if field == "share" or field == "part" else INF)
+	if not bare and not mend(id).is_empty():
+		v["mend"] = _formula(mend(id)["heal"], lv, power, k)
+		if mends_part(id):
+			v["mend"] = minf(v["mend"], PART_MOST)
 	_cache[key] = v
 	return v
+
+## How a protecting ability that is no pure heal heals (user 26.12.2026: every one of them, each in its own way): value
+## of one deed as a formula, `most` deeds count at once, full again after `again` seconds, `row` the line on its card.
+## Empty for the pure heals and for those that healed before.
+static func mend(id: int) -> Dictionary:
+	return data()["mend"].get(str(id), {})
+
+## Whether its heal is a part of the damage of a blow (never more than PART_MOST) and not points of life.
+static func mends_part(id: int) -> bool:
+	return float(mend(id).get("most", 0.0)) > 1000.0
 
 static func _formula(text_: String, lv: float, pw: float, k: float) -> float:
 	var e: Expression = _formulas.get(text_)

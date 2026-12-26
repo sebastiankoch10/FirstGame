@@ -76,6 +76,14 @@ const PIECES = {
   bosscap() { return `<svg class="abs" style="left:0;top:0" width="64" height="38" viewBox="0 0 64 38"><path d="M2 19h22" stroke="#c9a45c" stroke-width="1.5"/><path d="M14 13l6 6-6 6-6-6z" fill="#120e12" stroke="#c9a45c" stroke-width="1.3"/><path d="M46 1l18 18-18 18-18-18z" fill="#17121a" stroke="#e3bd72" stroke-width="1.6"/><path d="M46 8l11 11-11 11-11-11z" fill="#3a0a0e" stroke="#8a6a3a" stroke-width="1"/><path d="M46 13l6 6-6 6-6-6z" fill="#e0362c"/><path d="M46 13l6 6h-12z" fill="#ff7a66"/></svg>`; },
   // line with a diamond in its middle (under the time)
   divider() { return `<div class="abs" style="left:0;top:4px;width:${W}px;height:11px;background:linear-gradient(90deg,transparent,rgba(214,169,85,.75) 30%,rgba(214,169,85,.75) 70%,transparent) center/100% 1px no-repeat"><div style="width:9px;height:9px;margin:0 auto;transform:translateY(1px) rotate(45deg);background:#f0d28c;box-shadow:0 0 0 2px #120e12,0 0 0 3px #b98e47"></div></div>`; },
+  // the mouse pointer (Pointer): a gold blade, bright in the middle, with a dark rim that holds on any ground
+  pointer() {
+    const d = 'M2 2 L2 31.5 L9.4 25.2 L14.2 36.8 L20.4 34.2 L15.6 22.8 L25.4 22 Z';
+    return `<svg class="abs" style="left:0;top:0" width="${W}" height="${H}" viewBox="0 0 32 40"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbee"/><stop offset=".45" stop-color="#fbe6b2"/><stop offset="1" stop-color="#c9963f"/></linearGradient></defs>
+      <path d="${d}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="5" stroke-linejoin="round" transform="translate(1.2 1.6)"/>
+      <path d="${d}" fill="url(#pg)" stroke="#0a070b" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e3bd72" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M4.2 7.4 L4.2 26.6 L9.8 21.8 Z" fill="rgba(255,255,255,.55)"/></svg>`;
+  },
   // fills of the bars, stretched in the game: 0 life of a boss, 1 the lost part behind it, 2 experience
   fill(f) {
     const g = ['linear-gradient(180deg,#ff6a55 0,#d4262c 22%,#9c1119 60%,#5c060c 100%)', 'linear-gradient(180deg,#f4d58c,#b98a3c)', 'linear-gradient(180deg,#fff1c4,#d6a955 45%,#8f6a2c)'][f];

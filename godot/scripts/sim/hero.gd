@@ -130,7 +130,6 @@ var burst_left := 0.0
 var blows: Array[Array] = []       # the blows of bosses within the last BOSS_WINDOW: [moment, life taken]
 var bullet_guard_until := -10.0   # after a shot hit further shots fly through for half a second
 var hp_trail := MAX_HP            # the gold trail of the life globe
-var trail_hold := 0.0
 # set by the heavy hits
 var attack_timer := 0
 var attack_direction := 270.0
@@ -206,13 +205,7 @@ func step(sim, inp: Dictionary) -> void:
 	dodge_cooldown = maxf(0.0, dodge_cooldown - dt)
 	_status(sim, dt)
 	_regen(sim, dt)
-	if hp_trail < hp:
-		hp_trail = hp
-	elif hp_trail > hp:
-		if trail_hold > 0.0:
-			trail_hold -= dt
-		else:
-			hp_trail = maxf(hp, hp_trail - max_hp * 0.6 * dt)
+	hp_trail = U.trail(hp_trail, hp, max_hp, dt)
 	var ready := dodge_cooldown <= 0.0
 	if ready and not dodge_was_ready:
 		sim.emit({"t": "roll_ready", "x": x, "y": y})
@@ -421,7 +414,6 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 	if most < INF:
 		blows.append([sim.time, taken])
 	hp_trail = maxf(hp_trail, hp)
-	trail_hold = 0.25
 	hp = maxf(0.0, hp - taken)
 	last_taken = taken                                        # what this hit took (Phoenixfeder)
 	sim.abilities.after_hit(sim)                              # the heal of a broken life shield (pv3_after_damage)

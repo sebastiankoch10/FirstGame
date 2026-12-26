@@ -10,6 +10,11 @@ extends Form
 
 const PICK := 34.0            # a light is picked up within this
 const LIGHTS_MAX := 10
+const BOSS_LIGHT_S := 3.0     # Lichtsamen: a boss that fights her loses a light this often,
+const BOSS_LIGHT_R := 60.0    # so far from its body
+const BOSS_NEAR := 170.0      # Seelenmahl: so near to a boss she drinks
+const BOSS_SIPS := 2.0        # souls a second it is worth
+const BOSS_REACH := 700.0
 
 var calm := 99.0
 var tick := 1.0               # Erneuerung: seconds to the next heal
@@ -24,6 +29,8 @@ var hit_gap := 0.0
 var fallen_n := 0             # Lichtsamen: fallen enemies since the last light
 var souls_left := 99.0        # Seelenmahl: how many more may give life now (never more than cap)
 var was_motion := 0
+var boss_t := 0.0             # Lichtsamen: seconds to the next light of a boss
+var lights_n := 0
 
 func rows(power: float, a: int, b: int) -> Array:
 	var va := values_at(power, a)
@@ -78,6 +85,8 @@ func step(sim) -> void:
 			_lights(sim)
 		6:
 			souls_left = minf(float(values(sim)["cap"]), souls_left + float(values(sim)["cap"]) * U.DT)
+			if near_boss(sim, BOSS_NEAR) >= 0 and sim.hero.hp < sim.hero.max_hp:
+				_gathered(sim, float(values(sim)["heal"]) * BOSS_SIPS * U.DT)
 		_:
 			_renew(sim)
 	run_things(sim, _move)
@@ -180,8 +189,31 @@ func _move(sim, t: Dictionary) -> void:
 			heal(sim, t["heal"])
 			t["dur"] = 0.0
 
-func _lights(_sim) -> void:
-	pass                                   # the lights live as things (_move); fallen() sets them down
+## The lights live as things (_move); fallen() sets them down, and in the fight a boss loses one now and then.
+func _lights(sim) -> void:
+	var b := near_boss(sim, BOSS_REACH)
+	if b < 0:
+		boss_t = BOSS_LIGHT_S
+		return
+	boss_t -= U.DT
+	if boss_t > 0.0:
+		return
+	boss_t = BOSS_LIGHT_S
+	lights_n += 1
+	var H: Horde = sim.horde
+	for k in 8:                            # on open ground round the boss
+		var a := hh(lights_n, 31 + k) * 360.0
+		var p := Vector2(H.x[b] + U.ldx(BOSS_LIGHT_R + H.body_r[b], a), H.y[b] + U.ldy(BOSS_LIGHT_R + H.body_r[b], a))
+		if open(sim, p.x, p.y - 6.0, 8.0):
+			_light(sim, p.x, p.y)
+			return
+
+func _light(sim, x: float, y: float) -> void:
+	var v := values(sim)
+	var lights := things.filter(func(t: Dictionary) -> bool: return t.get("light", false))
+	if lights.size() >= LIGHTS_MAX:
+		things.erase(lights[0])
+	add_thing({"look": "field", "x": x, "y": y, "r": 9.0, "k": 0.0, "dur": v["dur"], "heal": v["heal"], "light": true})
 
 ## An enemy has fallen at (x, y).
 func fallen(sim, x: float, y: float) -> void:
@@ -190,10 +222,7 @@ func fallen(sim, x: float, y: float) -> void:
 		fallen_n += 1
 		if fallen_n >= int(v["every"]):
 			fallen_n = 0
-			var lights := things.filter(func(t: Dictionary) -> bool: return t.get("light", false))
-			if lights.size() >= LIGHTS_MAX:
-				things.erase(lights[0])
-			add_thing({"look": "field", "x": x, "y": y, "r": 9.0, "k": 0.0, "dur": v["dur"], "heal": v["heal"], "light": true})
+			_light(sim, x, y)
 	elif el == 6:
 		var v := values(sim)
 		souls_left = minf(souls_left, float(v["cap"]))

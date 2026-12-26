@@ -43,6 +43,8 @@ var spot_t := 0.0                 # a spot of its own beside her (companion_spot
 var spot_i := 0
 var spot_hx := 0.0
 var spot_hy := 0.0
+var bites_n := 0                  # Schneehermelin: bites so far
+var stole := false                 # Blitzwiesel: it struck back in this blow
 var _body: Dictionary = {}        # Moosgolem: the picture of its body
 
 func _cfg() -> Dictionary:
@@ -105,6 +107,8 @@ func step(sim) -> void:
 	cd = maxf(0.0, cd - dt)
 	var ti := H.index_of(target) if target > 0 else -1
 	if st != HOME and (ti < 0 or H.hp[ti] <= 0.0):       # its enemy is gone
+		if el == 0 and st == SITTING:
+			mend(sim, 1.0, Vector2(x, y))                # Glutmotte: the torch died
 		st = HOME
 		target = 0
 		cd = maxf(cd, 0.3)
@@ -224,6 +228,10 @@ func _moth(sim, v: Dictionary, C: Dictionary, gx: float, gy: float, ti: int) -> 
 				if H.hp[ti] > 0.0:
 					burn(H, ti, burn_steps, dps)
 				sim.emit(tag("ab_tick", {"x": x, "y": y, "spread": lit}))
+				if H.hp[ti] <= 0.0:
+					mend(sim, 1.0, Vector2(x, y))        # the burning enemy dies: life for her
+				elif boss(H, ti):
+					mend(sim, C["motte_boss"], Vector2(x, y))    # a boss does not die: every bite gives a little
 			if hold <= 0.0 or H.hp[ti] <= 0.0:
 				st = HOME
 				target = 0
@@ -255,10 +263,16 @@ func _stoat(sim, v: Dictionary, C: Dictionary, gx: float, gy: float, ti: int) ->
 	show = 0.2
 	casts += 1
 	sim.emit(tag("ab_pierce", {"x": H.x[ti], "y": H.y[ti]}))
-	if not hit(sim, ti, v["damage"] * C["herm_part"], U.pdir(x, y, H.x[ti], H.y[ti])) or H.hp[ti] <= 0.0 or boss(H, ti):
+	var big := boss(H, ti)
+	bites_n += 1
+	if bites_n % int(C["herm_bites"]) == 0:              # every third bite heals her, on whomever
+		mend(sim, 1.0, Vector2(H.x[ti], H.y[ti]))
+	var eid := H.ids[ti]
+	if not hit(sim, ti, v["damage"] * C["herm_part"], U.pdir(x, y, H.x[ti], H.y[ti])):
+		return
+	if H.hp[ti] <= 0.0 or big:
 		return
 	slow(H, ti, frames(C["herm_slow_s"]), C["herm_slow"])
-	var eid := H.ids[ti]
 	var b: Array = bites.get(eid, [0, 0.0])
 	if b[1] < now:          # its bites are forgotten after some seconds
 		b[0] = 0
@@ -282,10 +296,17 @@ func absorb(sim, amount: float) -> float:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
 	var C := _cfg()
-	var by := hitter(sim)
-	if by >= 0 and U.pdist(H.x[by], H.y[by], hero.x, hero.y) <= C["wiesel_reach"]:
+	var by := striker(sim)
+	if by >= 0 and gap(sim, by) <= C["wiesel_reach"]:
 		_weasel(sim, by)
+		stole = true
 	return amount
+
+## Blitzwiesel: it brings back a part of what the blow took.
+func after_hit(sim) -> void:
+	if stole:
+		mend(sim, sim.hero.last_taken, Vector2(zx, zy))
+	stole = false
 
 func _weasel(sim, by: int) -> void:
 	var H: Horde = sim.horde
@@ -300,7 +321,7 @@ func _weasel(sim, by: int) -> void:
 	cd = v["every"]
 	casts += 1
 	sim.emit(tag("ab_strike", {"x": H.x[by], "y": H.y[by], "radius": 24.0, "big": false}))
-	if hit(sim, by, v["damage"] * C["wiesel_part"], U.pdir(zx, zy, H.x[by], H.y[by])) and H.hp[by] > 0.0:
+	if not spared(sim, by) and hit(sim, by, v["damage"] * C["wiesel_part"], U.pdir(zx, zy, H.x[by], H.y[by])) and H.hp[by] > 0.0:
 		shock(H, by, frames(C["wiesel_stun"]))
 		if not boss(H, by):
 			H.hit_stun[by] = maxf(H.hit_stun[by], C["wiesel_stun"])
@@ -390,6 +411,7 @@ func _stag(sim, v: Dictionary) -> void:
 		if struck.has(eid):
 			continue
 		struck[eid] = true
+		mend(sim, counts(H, i), Vector2(H.x[i], H.y[i]))         # whom it runs over gives her life
 		slow(H, i, frames(v["slow_seconds"]), v["slow"])
 		hit(sim, i, v["damage"], dir)
 	if left <= 0.0:
@@ -432,6 +454,8 @@ func _golem(sim, v: Dictionary) -> void:
 		if H.hp[i] > 0.0 and not boss(H, i) and absf(H.x[i] - x) < 28.0 and absf(H.y[i] - y) < 28.0 and U.pdist(H.x[i], H.y[i], x, y) < 28.0:
 			hurt += H.dmg[i] * dt
 	golem_hp -= hurt
+	if U.pdist(x, y, hero.x, hero.y) <= float(_cfg()["golem_near"]):
+		mend(sim, dt, Vector2(x, y))                             # beside it she heals
 	slam -= dt
 	if slam <= 0.0:
 		slam = 2.0

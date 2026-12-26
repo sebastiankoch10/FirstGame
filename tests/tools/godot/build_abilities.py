@@ -55,16 +55,16 @@ GODOT_TEXT = {643: "Ein Ring aus Wind kreist um den Helden. Er verletzt, wer dar
 # The sixth passive form (user 22.12.2026, new in Godot): Heilung. Its neutral version is the Erneuerung (301) of the
 # GameMaker version, which gets the form; the seven element versions are new. Formulas as those of the template (lv = rank).
 HEAL_FASSUNGEN = [
-    (750, "Phoenixfeder", "Von jedem Treffer kommt ein Teil in den naechsten Sekunden zurueck.", {"share": "0.20+0.04*lv", "over": "4.0"}),
+    (750, "Phoenixfeder", "Jeder Treffer heilt dich nachtraeglich: Ein Teil des verlorenen Lebens kommt in den naechsten Sekunden zurueck.", {"share": "0.20+0.04*lv", "over": "4.0"}),
     (751, "Eisherz", "Faellst du unter 40 % Leben, heilt dich das Eisherz sofort kraeftig. Danach braucht es 20 s.",
      {"part": "0.18+0.03*lv", "below": "0.4", "every": "20.0"}),
     (752, "Herzschlag", "Jeder fuenfte Angriff deiner Waffe, der trifft, heilt dich.", {"heal": "1.5+0.8*lv", "every": "5.0"}),
     (753, "Aufwind", "Jede Rolle und jeder Sprung heilt dich.", {"heal": "2.0+1.1*lv", "every": "1.5"}),
     (754, "Heilquelle", "Unter dir entspringt regelmaessig eine Quelle. Wer darin steht, heilt.",
      {"heal": "2.0+1.2*lv", "every": "16.0", "dur": "5.0", "radius": "60.0"}),
-    (755, "Lichtsamen", "Gefallene Gegner lassen Lichter zurueck. Wer eines aufsammelt, heilt.",
+    (755, "Lichtsamen", "Gefallene Gegner lassen Lichter zurueck, und auch ein Boss verliert im Kampf immer wieder eines. Wer eines aufsammelt, heilt.",
      {"heal": "1.0+0.6*lv", "every": "10.0", "dur": "8.0"}),
-    (756, "Seelenmahl", "Jeder Gegner, der in deiner Naehe faellt, gibt dir ein wenig Leben.",
+    (756, "Seelenmahl", "Jeder Gegner, der in deiner Naehe faellt, gibt dir ein wenig Leben. Dicht an einem Boss saugst du ihm staendig Leben ab.",
      {"heal": "0.25+0.12*lv", "radius": "130.0", "cap": "4.0"}),
 ]
 
@@ -158,6 +158,9 @@ def main():
         "steel": base["steel"],
         "passive_values": {str(k): {f: to_godot(x) for f, x in v.items()} for k, v in sorted(passive.items())},
         "cfg": base["cfg"],
+        # what every ability that protects her heals with (user 26.12.2026): value per deed, how many count at once and
+        # within how many seconds that fills again, the line on the card
+        "mend": {k: {**v, "heal": to_godot(v["heal"])} for k, v in base["mend"].items()},
         # reactions of two elements
         "reactions": base["reactions"],
         "catalog": entries,

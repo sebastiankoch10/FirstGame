@@ -27,7 +27,9 @@ const TAB_H := 42.0
 const TAB_GAP := 8.0
 const ACT_W := 176.0
 const AREA := Rect2(48, 106, 1824, 944)
-const ROW_H := 48.0
+const ROW_H := 114.0               # a place of the spells tab: name and rank, below them the runes, large enough to drag
+const STONE := 14.0                # a rune in the list
+const GROUP_GAP := 66.0
 const GOOD := Color8(126, 224, 170)
 const CARD_LO := Color("11141B")
 const CARD_HI := Color("1E2330")
@@ -56,6 +58,10 @@ var time := 0.0
 var searching := false            # the talent window takes letters (Screens sets it): Q, E, T and C stay its own
 var icons := Layer.new()          # the pixel symbols of the abilities, sharp
 var chronicle := Chronicle.new()  # the page Chronik
+var drag := {}                     # the rune she drags in the spells tab: {f (its ability), rune}
+var answer: Array = []            # what became of the last one: [line, colour, when]
+var moved := {}                   # the stone that lights up after it: {rune, f, t}
+var _stones: Array = []           # the runes of the detail as drawn last: [{f, rune, c}]
 var _reading := false             # it is open: what is new in it is known once it closes
 var _icons: Array = []            # [texture, rect]
 
@@ -85,6 +91,8 @@ func _process(dt: float) -> void:
 	if _reading and not reading:
 		sim.story.seen()
 	_reading = reading
+	if not visible or tab != SPELLS:
+		drag = {}
 	if visible:
 		queue_redraw()
 		icons.queue_redraw()
@@ -137,7 +145,59 @@ func spell_row_rect(k: int) -> Rect2:
 	var na := _slots(true)
 	var g := 1 if k >= na else 0
 	var i := k - na if g == 1 else k
-	return Rect2(G["lx"] + 14.0, AREA.position.y + 62.0 + g * (na * ROW_H + 74.0) + i * ROW_H, G["lw"] - 28.0, ROW_H - 6.0)
+	return Rect2(G["lx"] + 14.0, AREA.position.y + 62.0 + g * (na * ROW_H + GROUP_GAP) + i * ROW_H, G["lw"] - 28.0, ROW_H - 8.0)
+
+## Where rune j of place k lies in the list.
+func stone_at(k: int, j: int) -> Vector2:
+	return spell_row_rect(k).position + Vector2(24.0 + j * 36.0, 80.0)
+
+## The rune of the list or of the detail at p: {f, rune, c}, empty without one.
+func rune_at(p: Vector2) -> Dictionary:
+	var rows := spell_rows()
+	for k in rows.size():
+		var f: Form = rows[k]["f"]
+		if f != null:
+			for j in f.runes.size():
+				if p.distance_to(stone_at(k, j)) <= STONE + 4.0:
+					return {"f": f, "rune": f.runes[j], "c": stone_at(k, j)}
+	for s in _stones:
+		if p.distance_to(s["c"]) <= STONE + 4.0 and (s["f"] as Form).runes.has(s["rune"]):
+			return s
+	return {}
+
+## What letting go of the rune she drags at p would do: {to (the ability, null), other (the rune it changes places
+## with), why (it cannot: the reason)}.
+func drop_at(p: Vector2) -> Dictionary:
+	var rows := spell_rows()
+	for k in rows.size():
+		var f: Form = rows[k]["f"]
+		if f == null or not spell_row_rect(k).has_point(p) or f == drag["f"]:
+			continue
+		var on := rune_at(p)
+		var other: String = on["rune"] if not on.is_empty() else ""
+		if other != "" and Runes.bar(drag["f"], f, drag["rune"], other) != "" and Runes.bar(drag["f"], f, drag["rune"]) == "":
+			other = ""                       # it cannot change places, but there is room beside it
+		return {"to": f, "other": other, "why": Runes.bar(drag["f"], f, drag["rune"], other)}
+	return {"to": null, "other": "", "why": ""}
+
+## She lets the rune go at p.
+func _drop(p: Vector2) -> void:
+	var D := drop_at(p)
+	var to: Form = D["to"]
+	var from: Form = drag["f"]
+	var r: String = drag["rune"]
+	drag = {}
+	if to == null:
+		return
+	if D["why"] != "":
+		answer = [D["why"], Ui.ACCENT, time]
+		audio.play("ui_back", 0.7)
+		return
+	sim.runes.move(from, to, r, D["other"])
+	answer = ["%s sitzt jetzt in %s." % [Runes.stone(r), to.title()] if D["other"] == "" else "%s und %s haben getauscht." % [Runes.stone(r), Runes.stone(D["other"])], Ui.UP, time]
+	moved = {"rune": r, "f": to, "t": time}
+	spell_sel = spell_rows().find_custom(func(row): return row["f"] == to)
+	audio.play("spell_select", 0.9)
 
 ## The card right of her card on the status tab, and the damage meter on it (mv3_status_meter): below the ribbon,
 ## about 60 % of the height (the goals below).
@@ -171,29 +231,24 @@ func cheat_rows() -> Array:
 func element_geo() -> Dictionary:
 	var G := spell_geo()
 	var R := clampf(minf(G["ew"] * 0.5 - 70.0, AREA.size.y * 0.19), 70.0, 150.0)
-	return {"cx": G["ex"] + G["ew"] * 0.5, "cy": AREA.position.y + 92.0 + R, "R": R}
+	return {"cx": G["ex"] + G["ew"] * 0.5, "cy": AREA.position.y + 108.0 + R, "R": R}
 
 func element_pos(E: Dictionary, i: int) -> Vector2:
-	var a := deg_to_rad(90.0 - i * 360.0 / ElementBank.COUNT)
-	return Vector2(E["cx"] + cos(a) * E["R"], E["cy"] - sin(a) * E["R"])
+	return ElementCircle.pos(E, i)
 
 ## The elements of her active abilities, those on her weapon's hits and the reactions of the panel
 ##.
 func owned() -> Dictionary:
-	var spell: Array = []
+	var O := ElementCircle.owned(sim.abilities)
 	var weapon: Array = []
-	spell.resize(ElementBank.COUNT)
-	spell.fill(false)
 	weapon.resize(ElementBank.COUNT)
 	weapon.fill(false)
-	for f: Form in sim.abilities.active:
-		if f.el >= 0:
-			spell[f.el] = true
 	for p in sim.blows.got:
 		var we := sim.hit_element(p)
 		if we >= 0 and we < ElementBank.COUNT:
 			weapon[we] = true
-	return {"spell": spell, "weapon": weapon, "pairs": Reactions.pairs_of(sim.abilities)}
+	O["weapon"] = weapon
+	return O
 
 ## The rows under the circle from y0 down to y1: [{kind, rect, pair, text}], kind "pair" (a reaction she can set off) or
 ## "hint" (none). Few reactions stand with their line of text; the more there are, the closer they stand, at last in two
@@ -273,6 +328,9 @@ func input(ev: InputEvent) -> bool:
 				act.emit("resume")
 			return true
 		return false
+	if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and not drag.is_empty():
+		_drop(ev.position)
+		return true
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		var p: Vector2 = ev.position
 		for i in tabs().size():
@@ -294,6 +352,11 @@ func input(ev: InputEvent) -> bool:
 				if DamageMeter.click(p, M.position.x, M.position.y, M.size.x):   # its pages (mv3_status_step)
 					audio.play("ui_click", 0.8)
 			SPELLS:
+				var stone := rune_at(p)
+				if not stone.is_empty():           # a press on a rune takes it along (user 26.12.2026)
+					drag = {"f": stone["f"], "rune": stone["rune"]}
+					answer = []
+					audio.play("ui_click", 0.8)
 				for k in spell_rows().size():
 					if spell_row_rect(k).has_point(p) and k != spell_sel:
 						spell_sel = k
@@ -326,6 +389,7 @@ func _switch(t: int) -> void:
 func _draw() -> void:
 	buttons.clear()
 	_icons.clear()
+	_stones.clear()
 	match tab:
 		STATUS:
 			_status()
@@ -339,6 +403,8 @@ func _draw() -> void:
 	_bar()
 	if tab == STATUS:
 		_buffs()
+	if not drag.is_empty():
+		RuneSigns.stone(self, Ui.mouse(self), STONE * 1.35, drag["rune"], 1.0)
 
 func _draw_icons(ci: Control) -> void:
 	for it in _icons:
@@ -508,36 +574,93 @@ func _spells() -> void:
 	Ui.panel(self, L, Ui.CARD, Ui.GOLD_LO)
 	var na := _slots(true)
 	for g in 2:
-		_ribbon(L.position.x + 14, AREA.position.y + 18.0 + g * (na * ROW_H + 74.0), L.size.x - 28, "Angreifende Zauber" if g == 0 else "Schutzzauber")
+		_ribbon(L.position.x + 14, AREA.position.y + 18.0 + g * (na * ROW_H + GROUP_GAP), L.size.x - 28, "Angreifende Zauber" if g == 0 else "Schutzzauber")
 	var mouse := Ui.mouse(self)
+	var over := {} if drag.is_empty() else drop_at(mouse)
 	for k in rows.size():
-		var r := spell_row_rect(k)
-		var f: Form = rows[k]["f"]
-		var on := k == spell_sel
-		if on:
-			draw_rect(r, SEL)
-			draw_rect(r, Ui.ACCENT, false, 1.5)
-		elif r.has_point(mouse):
-			draw_rect(r, CARD_HI)
-		if f == null:
-			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
-			continue
-		_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 4, r.position.y + 3, 36, 36)])
-		var nm := f.title()
-		var nw := r.size.x - 78.0
-		var ns := Ui.fit_size(Ui.sans_b(), nm, 18, nw, 13)
-		Ui.text(self, Ui.sans_b(), r.position.x + 50, r.position.y + 13, DamageMeter.fit(Ui.sans_b(), nm, nw, ns), ns, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.5)
-		for p in 9:
-			draw_circle(Vector2(r.position.x + 54 + p * 11, r.position.y + 32), 3.0, (Ui.GOLD_HI if on else Ui.ACCENT) if p < f.rank else TRACK)
-		var ex := r.end.x - 14.0
-		for j in f.runes.size():                          # its runes as small stones beside the points of its rank
-			RuneSigns.stone(self, Vector2(r.position.x + 166.0 + j * 17.0, r.position.y + 32.0), 7.5, f.runes[j])
-		if f.el >= 0:
-			Ui.element_gem(self, ex, r.get_center().y, 8.0, f.el)
+		_spell_row(k, rows[k]["f"], mouse, over)
+	_rune_help(L, over)
 	var D := Rect2(G["dx"], AREA.position.y, G["dw"], AREA.size.y)
 	Ui.panel(self, D, Ui.CARD, Ui.GOLD_LO)
-	_detail(D, rows[spell_sel])
+	if not over.is_empty() and over["to"] != null and over["why"] == "":
+		_move_detail(D, over)
+	else:
+		_detail(D, rows[spell_sel])
 	_element_window(Rect2(G["ex"], AREA.position.y, G["ew"], AREA.size.y))
+
+## A place of the list: symbol, name, rank and element, below them its runes and empty sockets. While she drags a rune
+## the abilities that take it light up and the others fade.
+func _spell_row(k: int, f: Form, mouse: Vector2, over: Dictionary) -> void:
+	var r := spell_row_rect(k)
+	var on := k == spell_sel
+	draw_rect(r, SEL if on else (CARD_HI if r.has_point(mouse) and drag.is_empty() else CARD_LO))
+	draw_rect(r, Ui.ACCENT if on else LINE, false, 1.5)
+	if f == null:
+		Ui.text(self, Ui.sans(), r.position.x + 68, r.position.y + 32, "- frei -", 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
+		return
+	_icons.append([Ui.ability_icon(f.id), Rect2(r.position.x + 8, r.position.y + 7, 48, 48)])
+	var nm := f.title()
+	var nw := r.size.x - 104.0
+	var ns := Ui.fit_size(Ui.sans_b(), nm, 18, nw, 13)
+	Ui.text(self, Ui.sans_b(), r.position.x + 68, r.position.y + 20, DamageMeter.fit(Ui.sans_b(), nm, nw, ns), ns, Ui.GOLD_HI if on else Ui.TEXT, 0, 0.5)
+	for p in 9:
+		draw_circle(Vector2(r.position.x + 72 + p * 13, r.position.y + 44), 3.6, (Ui.GOLD_HI if on else Ui.ACCENT) if p < f.rank else TRACK)
+	if f.el >= 0:
+		Ui.element_gem(self, r.end.x - 18.0, r.position.y + 30.0, 9.0, f.el)
+	for j in maxi(f.runes.size(), Runes.sockets(f.rank)):
+		var c := stone_at(k, j)
+		if j >= f.runes.size():
+			RuneSigns.socket(self, c, STONE)
+			continue
+		var q := f.runes[j]
+		if not drag.is_empty() and drag["f"] == f and drag["rune"] == q:
+			RuneSigns.socket(self, c, STONE)      # it is in her hand
+			continue
+		var fresh: bool = not moved.is_empty() and moved["f"] == f and moved["rune"] == q
+		var glow := clampf(1.0 - (time - float(moved["t"])) / 1.2, 0.0, 1.0) if fresh else 0.0
+		if (drag.is_empty() and c.distance_to(mouse) <= STONE + 4.0) or (not over.is_empty() and over["to"] == f and over["other"] == q and over["why"] == ""):
+			glow = 1.0
+		RuneSigns.stone(self, c, STONE, q, glow)
+	if drag.is_empty() or drag["f"] == f:
+		return
+	var free := Runes.bar(drag["f"], f, drag["rune"]) == ""
+	var trade := f.runes.any(func(q): return Runes.bar(drag["f"], f, drag["rune"], q) == "")
+	if not free and not trade:
+		draw_rect(r, Color(0.02, 0.02, 0.03, 0.62))
+	elif over["to"] == f and over["why"] == "":
+		draw_rect(r.grow(1.0), RuneSigns.col(drag["rune"]), false, 3.0)
+	else:
+		draw_rect(r, Color(RuneSigns.col(drag["rune"]), 0.35 + 0.3 * (0.5 + 0.5 * sin(time * 6.0))), false, 2.0)
+
+## Below the list: how runes are moved, or what became of the last one.
+func _rune_help(L: Rect2, over: Dictionary) -> void:
+	var y := spell_row_rect(spell_rows().size() - 1).end.y + 26.0
+	var x := L.position.x + 18.0
+	var w := L.size.x - 36.0
+	y = _para(x, y, "Runen umsetzen: Zieh eine Rune mit der Maus auf einen anderen Zauber. Laesst du sie auf einer Rune los, tauschen beide.", w, 16, Ui.MUTED) + 12.0
+	if not over.is_empty() and over["why"] != "":
+		_para(x, y, over["why"], w, 17, Ui.ACCENT)
+	elif not answer.is_empty() and time - float(answer[2]) < 6.0:
+		_para(x, y, answer[0], w, 17, answer[1])
+
+## While a rune hovers over an ability that takes it: that one and the one it leaves, before and after.
+func _move_detail(D: Rect2, over: Dictionary) -> void:
+	var to: Form = over["to"]
+	var from: Form = drag["f"]
+	var r: String = drag["rune"]
+	var a := to.runes.duplicate()
+	var b := from.runes.duplicate()
+	if over["other"] == "":
+		a.append(r)
+		b.erase(r)
+	else:
+		a[a.find(over["other"])] = r
+		b[b.find(r)] = over["other"]
+	var y := D.position.y + 22.0
+	for q in [[to, a], [from, b]]:
+		var f: Form = q[0]
+		Ui.text(self, Ui.serif_b(), D.position.x + 40.0, y + 12.0, f.title(), 24, Ui.TEXT, 0, 0.6)
+		y = RuneWindow.compare(self, sim, Rect2(D.position.x + 40.0, y + 36.0, D.size.x - 80.0, 0.0), f, f.runes, q[1], time) + 26.0
 
 ## The detail of the chosen place (mv3_spells_draw): symbol, name, kind, rank and element, its text, the values of its
 ## rank, its runes and what the next rank brings.
@@ -593,7 +716,9 @@ func _runes(f: Form, x: float, y: float, w: float) -> float:
 	_ribbon(x, y, minf(260.0, w), "Runen")
 	y += 40.0
 	for r in f.runes:
-		RuneSigns.stone(self, Vector2(x + 15.0, y + 15.0), 14.0, r)
+		var c := Vector2(x + 15.0, y + 15.0)
+		_stones.append({"f": f, "rune": r, "c": c})
+		RuneSigns.stone(self, c, STONE, r, 1.0 if drag.is_empty() and c.distance_to(Ui.mouse(self)) <= STONE + 4.0 else 0.0)
 		Ui.text(self, Ui.sans_b(), x + 40.0, y + 6.0, Runes.NAMES[r], 17, RuneSigns.col(r), 0, 0.4)
 		var t := Runes.text_in(f, r)
 		Ui.text(self, Ui.sans(), x + 40.0, y + 25.0, t, Ui.fit_size(Ui.sans(), t, 15, w - 44.0, 12), Ui.TEXT2, 0, 0.4)
@@ -639,7 +764,7 @@ func _element_window(R: Rect2) -> void:
 	var hot := line_at(E, O, mouse) if R.has_point(mouse) else []
 	var x := R.position.x + 26.0
 	var tw := R.size.x - 52.0
-	var y := _para(x, float(E["cy"]) + float(E["R"]) + 72.0, RULE, tw, 17, Ui.MUTED) + 14.0
+	var y := _para(x, float(E["cy"]) + float(E["R"]) + 60.0, RULE, tw, 17, Ui.MUTED) + 14.0
 	var rows := reaction_rows(O, x, tw, y, R.end.y - 20.0)
 	var tip := {}                      # the row under the pointer that stands without its text
 	for r in rows:
@@ -649,35 +774,16 @@ func _element_window(R: Rect2) -> void:
 			if r["text"] == "":
 				tip = r
 	for q in O["pairs"]:
-		var pa := element_pos(E, q[0])
-		var pb := element_pos(E, q[1])
-		var w := 6.0 if hot == q else 4.0
-		var m := (pa + pb) * 0.5
-		draw_line(pa, pb, Color(0.02, 0.02, 0.03), w + 4.0)
-		draw_line(pa, m, Ui.element_col(q[0]), w)
-		draw_line(m, pb, Ui.element_col(q[1]), w)
+		ElementCircle.line(self, E, q, hot == q)
 	for i in ElementBank.COUNT:
-		var p := element_pos(E, i)
-		var lit: bool = O["spell"][i]
-		var col := Ui.element_col(i)
-		if lit:
-			draw_circle(p, 32.0, Color(col, 0.22))
-		draw_circle(p, 24.0, CARD_LO)
-		draw_arc(p, 24.0, 0.0, TAU, 40, col if lit else TRACK, 2.0)
-		if O["weapon"][i]:
-			draw_arc(p, 28.5, 0.0, TAU, 44, Ui.ACCENT, 2.5)
-		Ui.element_gem(self, p.x, p.y, 13.0, i, lit)
-		var nm := AbilityData.element_name(i)
-		var nw := Ui.text_w(Ui.cond_b(), nm, 16)
-		draw_rect(Rect2(p.x - nw * 0.5 - 4, p.y + 32, nw + 8, 22), Ui.CARD)
-		Ui.text(self, Ui.cond_b(), p.x, p.y + 43, nm, 16, Ui.TEXT if lit else Ui.MUTED, 1, 0.3)
+		ElementCircle.node(self, E, i, O["spell"][i], O["weapon"][i], Ui.CARD)
 	for r in rows:
 		var q: Rect2 = r["rect"]
 		match r["kind"]:
 			"hint":
 				_para(q.position.x, q.position.y, "Noch keine: Deine aktiven Zauber tragen noch keine zwei Elemente.", q.size.x, 17, Ui.MUTED)
 			_:
-				_equation(q.position.x, q.position.y + 12, r["pair"][0], r["pair"][1], String(Reactions.pair(r["pair"][0], r["pair"][1]).get("name", "")), 19, Ui.TEXT)
+				ElementCircle.equation(self, q.position.x, q.position.y + 12, r["pair"][0], r["pair"][1], String(Reactions.pair(r["pair"][0], r["pair"][1]).get("name", "")), 19, Ui.TEXT)
 				if r["text"] != "":
 					_para(q.position.x + 4, q.position.y + 30.0, r["text"], q.size.x - 4, 16, Ui.MUTED)
 	# the explanations under the pointer lie on top
@@ -689,17 +795,6 @@ func _element_window(R: Rect2) -> void:
 		_pair_tip(R, tip["pair"][0], tip["pair"][1], (tip["rect"] as Rect2).end.y + 4.0)
 	elif line_at(E, O, mouse) == hot and not hot.is_empty():
 		_pair_tip(R, hot[0], hot[1], float(E["cy"]) + float(E["R"]) + 64.0)
-
-## "Feuer [gem] + Eis [gem] = Dampf" (mv3_rx_equation); y the middle of the line.
-func _equation(x: float, y: float, a: int, b: int, name: String, size: int, col: Color = Ui.TEXT) -> void:
-	var xx := x + 9.0
-	Ui.element_gem(self, xx, y, 8.0, a)
-	xx += 16.0
-	xx += Ui.text(self, Ui.sans_b(), xx, y, "+", size, Ui.TEXT, 0, 0.3) + 12.0
-	Ui.element_gem(self, xx, y, 8.0, b)
-	xx += 16.0
-	xx += Ui.text(self, Ui.sans_b(), xx, y, "=", size, Ui.TEXT, 0, 0.3) + 8.0
-	Ui.text(self, Ui.sans_b(), xx, y, name, size, col, 0, 0.3)
 
 func _tip_box(r: Rect2) -> void:
 	draw_rect(Rect2(r.position + Vector2(4, 4), r.size), Color(0, 0, 0, 0.4))
@@ -735,7 +830,7 @@ func _pair_tip(R: Rect2, a: int, b: int, y: float) -> void:
 	_tip_box(r)
 	draw_rect(Rect2(r.position.x + 1, r.position.y + 1, w * 0.5 - 1, 4), Ui.element_col(a))
 	draw_rect(Rect2(r.position.x + w * 0.5, r.position.y + 1, w * 0.5 - 1, 4), Ui.element_col(b))
-	_equation(r.position.x + 14, r.position.y + 28, a, b, String(P.get("name", "")), 20)
+	ElementCircle.equation(self, r.position.x + 14, r.position.y + 28, a, b, String(P.get("name", "")), 20)
 	_para(r.position.x + 14, r.position.y + 48, s, w - 28, 17, Ui.MUTED)
 
 # ---------------------------------------------------------------- Optionen

@@ -95,6 +95,8 @@ func _bulwark(sim) -> void:
 	my = hero.y
 	cap = 1.0
 	cur = 1.0 if _stands(sim) else 0.0
+	if cur > 0.0:
+		mend(sim, U.DT)                    # standing still heals her
 
 func _stands(sim) -> bool:
 	return firm > 0.0 or still >= float(values(sim)["still"])
@@ -142,8 +144,11 @@ func absorb(sim, amount: float) -> float:
 	blocked += take
 	flash = 0.25
 	sim.emit(tag("ab_shield_hit", {"x": hero.x, "y": hero.y, "amount": take, "left": cur}))
-	if el == 0 and by >= 0 and U.pdist(H.x[by], H.y[by], hero.x, hero.y) <= C["fire_reach"]:
-		_burn(sim, by, D * C["fire_part"], D)          # who strikes the shell catches fire
+	if el == 3:
+		mend(sim, take)                                # part of what the wall of wind takes comes back as life
+	var at := striker(sim)
+	if el == 0 and at >= 0 and gap(sim, at) <= C["fire_reach"]:
+		_burn(sim, at, D * C["fire_part"], D, spared(sim, at))      # who strikes the shell catches fire
 	if el == 2:
 		_rod(sim, by, D)                               # every hit it takes jumps back as a bolt
 	if cur <= 0.0:
@@ -156,10 +161,11 @@ func after_hit(sim) -> void:
 		heal(sim, pending)
 	pending = 0.0
 
-func _burn(sim, e: int, amount: float, D: float) -> void:
+func _burn(sim, e: int, amount: float, D: float, spares := false) -> void:
 	var H: Horde = sim.horde
 	var C := _cfg()
-	if hit(sim, e, amount, U.pdir(sim.hero.x, sim.hero.y, H.x[e], H.y[e])) and H.hp[e] > 0.0:
+	mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))   # who catches fire on the shell gives her life
+	if not spares and hit(sim, e, amount, U.pdir(sim.hero.x, sim.hero.y, H.x[e], H.y[e])) and H.hp[e] > 0.0:
 		burn(H, e, frames(C["fire_burn_s"]), D * C["fire_burn_part"])
 
 ## Blitzableiter: a bolt from her to the attacker (without one: to the nearest enemy) and on to the next ones.
@@ -180,6 +186,7 @@ func _rod(sim, by: int, D: float) -> void:
 		var ex := H.x[e]
 		var ey := H.y[e]
 		points.append(Vector2(ex, ey))
+		mend(sim, counts(H, e), Vector2(ex, ey))       # every jump of the bolt heals
 		if hit(sim, e, D * C["rod_part"], U.pdir(px, py, ex, ey)) and H.hp[e] > 0.0:
 			shock(H, e, frames(C["rod_shock"]))
 		px = ex
@@ -218,6 +225,8 @@ func _break(sim, v: Dictionary) -> void:
 		if el == 0:
 			_burn(sim, e, D, D)
 			continue
+		if el == 1:
+			mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))   # Splitterschild: everyone the shards strike heals her
 		if not hit(sim, e, D * part, dir) or H.hp[e] <= 0.0:
 			continue
 		if el == 2:
@@ -242,6 +251,7 @@ func _twin_step(sim) -> void:
 		things.erase(twin)
 		twin = {}
 		return
+	mend(sim, U.DT, Vector2(twin["x"], twin["y"]))      # as long as her shadow stands
 	twin["k"] = 1.4 * clampf(twin["left"] / 0.5, 0.0, 1.0)
 	sim.horde.lures.append(Vector3(twin["x"], twin["y"], _cfg()["twin_lure"]))
 

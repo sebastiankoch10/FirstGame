@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Jeder Schutzzauber heilt, Runen umsetzen, Elementkreis in der Auswahl
+Auftrag mit Plan und drei Klicks: 30 Schutzzauber heilen neu, jeder auf eigene Art, halb so viel wie die reinen Heilzauber; Runen in der Pause mit der Maus umsetzen, beim Einsetzen Vorher und Nachher; Elementkreis neben den Karten; Zauber ohne Element und Gabe raus (112 Zauber); größerer Mauszeiger mit Einstellung; der helle Rest der Lebensbalken läuft auch unter Dauerschaden ab.
+Tests: ability 108, bank 58, blows 61, boss 56, buff 8, core 185, foe 35, foe_pack 46, form 169, gear 69, hazard 46, hud 15, mage 56, mend 28, meter 11, map 31, mini 61, pad 37, passive 48, pause 31, reaction 60, resume 23, room 35, rules 5, rune 87, saves 26, settings 25, story 50, talent 63, testmode 24 PASS, 0 FAIL; `vault_check.py` PASS. Heilung mit dem Bot gemessen ([[Zauber & Runen]]). `qa`: Sühne wich vom Plan ab (zurückgenommen); `visual-qa`: Lichtfaden der Heilung schlecht zu sehen, Element im Auswahlkreis dunkel (beides behoben, selbst an neuem Film geprüft). NOT RUN: Gesamtlauf, Lasttest, ganze Bot-Läufe.
+Dateien: `sim/forms/*.gd`, `ability_data.gd`, `abilities.gd`, `runes.gd`, `rune_work.gd`, `reactions.gd`, `core/units.gd`, `ui/element_circle.gd`, `pointer.gd`, `rune_window.gd`, `pause_menu.gd`, `screens.gd`, `main.gd`, `ability_base.json`, `ability_catalog.json`, `balance.py`, `bench.gd`, Tests, Doku.
+
 ### 26.12.2026 · Claude · Umrisskarte mit Nebel statt Weltkarte
 Nutzer: kein großes Kartenfenster mehr, Umriss wie in Path of Exile oder Diablo auf Tab, Nebel, bessere Zeichen mit klarem „erledigt“, Ausgang in jedem Feld zu sehen. Gebaut: Umriss über dem laufenden Spiel, Nebel weicht beim Laufen, 27 neue Zeichen, Pfeile an den Toren zum Weg nach unten, Minikarte gleich gezeichnet; Gamepad auf der Karte (Größe, Marker). Altes Fenster und 34 alte Kartenbilder gelöscht.
 Tests: `test only=` map 31, pad 37, story 50, saves 26, hud 12, buff 8, meter 11, pause 19, places 48, resume 23, course 33, gen 66, testmode 24, alle PASS, 0 FAIL; `vault_check.py` PASS; `qa` und `visual-qa` je einmal, Befunde behoben; Gesamtlauf und Lasttest NOT RUN.

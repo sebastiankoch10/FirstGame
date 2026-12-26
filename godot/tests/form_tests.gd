@@ -546,17 +546,9 @@ func test_heilung() -> void:
 	var cap: float = AbilityData.passive(756, 1, s.hero.power)["cap"]
 	var one: float = AbilityData.passive(756, 1, s.hero.power)["heal"]
 	T.check("Seelenmahl: souls of the near fallen give a little life, no more than some a second", s.hero.hp > 20.5 and s.hero.hp - 20.0 <= one * cap * 2.0 + 0.1, "%f" % (s.hero.hp - 20.0))
-	# the offer: a heal among the first that protect her (the second level-up)
-	var seen := 0
-	for sd in 12:
-		var q: Sim = T.quiet(sd + 1)
-		q.abilities.enabled = true
-		q.abilities.give(q, 101, 1)
-		for o in q.offers(3, "levelup"):
-			if o.has("id") and AbilityData.form_key(int(o["id"])) == "heilung":
-				seen += 1
-				break
-	T.check("Heilung: offered with the first that protect her in every run", seen == 12, "%d of 12" % seen)
+	# every protecting ability can be offered, the pure heals among them (what the other 35 heal: mend_tests.gd)
+	var pure := Abilities.pool().filter(func(id): return AbilityData.form_key(id) == "heilung")
+	T.check("Heilung: all seven can be offered", pure.size() == 7, str(pure))
 
 func test_nova_own() -> void:
 	var C := AbilityData.cfg("nova")

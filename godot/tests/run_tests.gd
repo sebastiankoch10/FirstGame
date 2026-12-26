@@ -140,6 +140,7 @@ func _init() -> void:
 		suite("ability")
 		suite("form")
 		suite("passive")
+		suite("mend")
 		suite("reaction")
 		suite("blows")
 		suite("rune")

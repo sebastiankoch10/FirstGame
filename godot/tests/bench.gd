@@ -13,6 +13,11 @@ extends SceneTree
 ##             how hard the horde presses ("reach": share of the fallen enemies that came up to her, "falls").
 ##             pot: nobody of the horde dies (a thousand times the life) and her weapon rests, so the size of a hit
 ##             is read whole ("hit": the share of a warrior's life that the hits take which deal half the damage).
+## mode=heal   What an ability that protects her heals (user 26.12.2026: each of them, half as much as the pure heals): the
+##             bot plays with three attacking abilities of the same rank, the attacks land, her life is kept between a
+##             quarter and nine tenths so a heal always finds room. jobs=id:rank,... ; boss=behemoth fights that boss
+##             (it does not die) instead of the horde of the rank's minute. Line HEAL {json}: life a second, how many
+##             deeds, what the blows took from her a second.
 ## mode=run    The bot plays a whole run; a line every five minutes says how much of the horde still reaches her, what
 ##             her weapon and her abilities dealt, what healed her and how long the elites stood. Options: level=0
 ##             seed=2 min=30 talents=1 weapon (abilities off).
@@ -33,6 +38,10 @@ func _init() -> void:
 		opt[kv[0]] = kv[1] if kv.size() > 1 else ""
 	if String(opt.get("mode", "bench")) == "run":
 		whole_run(opt)
+	elif String(opt.get("mode", "bench")) == "heal":
+		for job in String(opt.get("jobs", "752:5")).split(","):
+			var p: PackedStringArray = String(job).split(":")
+			heal_worth(int(p[0]), int(p[1]), opt)
 	elif String(opt.get("mode", "bench")) == "boss":
 		for job in String(opt.get("jobs", "behemoth:1:0:3")).split(","):
 			var p: PackedStringArray = String(job).split(":")
@@ -288,6 +297,68 @@ func _snapshot(s: Sim) -> Dictionary:
 	for k in s.stats.by:
 		out[k] = (s.stats.by[k] as Dictionary).duplicate()
 	return out
+
+# ---------------------------------------------------------------- what protects her heals
+
+func heal_worth(id: int, rank: int, opt: Dictionary) -> void:
+	var s := Sim.new(int(opt.get("level", "0")), int(opt.get("seed", "3")))
+	s.test_no_death = true
+	var fight := String(opt.get("boss", ""))
+	var pt := point(rank)
+	s.time = float(pt[0]) * 60.0
+	s.set_multipliers()
+	s.progress.level = int(pt[1])
+	s.hero.apply_level(s.progress.level)
+	s.talents.preset(s, 1)
+	s.progress.next_level_time = 1.0e12
+	s.progress.xp_needed = 1.0e12
+	var bid := 0
+	if fight != "":
+		s.population.on = false
+		s.foe_packs.on = false
+		bid = int(s.bosses.start_test(s, fight, clampi(roundi(float(pt[0]) / 10.0) + 1, 1, 3))["hid"])
+	s.bosses.on = fight != ""
+	for a in [101, 103, 113]:
+		s.abilities.give(s, a, rank)
+	s.abilities.give(s, id, rank)
+	s.take_events()
+	var bot := Bot.new()
+	var H := s.horde
+	var hero := s.hero
+	hero.hp = hero.max_hp * 0.6
+	var warm := float(opt.get("warm", "8"))
+	var span := float(opt.get("span", "50"))
+	var from := s.time + warm
+	var base := 0.0
+	var deeds := 0
+	var taken := 0.0
+	var on := false
+	while s.time < from + span:
+		var hp := hero.hp
+		s.step(bot.input(s))
+		if not on and s.time >= from:
+			on = true
+			base = float((s.stats.by.get(id, {}) as Dictionary).get("healing", 0.0))
+		for e in s.take_events():
+			if on and e["t"] == "ab_heal" and int(e.get("id", 0)) == id:
+				deeds += 1
+		if on and hero.hp < hp:
+			taken += hp - hero.hp
+		if bid > 0:
+			var b := H.index_of(bid)
+			if b >= 0:
+				H.max_hp[b] = DUMMY_HP
+				H.hp[b] = DUMMY_HP
+		if hero.hp > hero.max_hp * 0.9:
+			hero.hp = hero.max_hp * 0.6
+		elif hero.hp < hero.max_hp * 0.25:
+			hero.hp = hero.max_hp * 0.6
+	var all := 0.0
+	for k in s.stats.by:
+		all += float((s.stats.by[k] as Dictionary).get("damage", 0.0))
+	print("HEAL " + JSON.stringify({"dealt": float((s.stats.by.get(id, {}) as Dictionary).get("damage", 0.0)) / maxf(1.0, all), "id": id, "rank": rank, "boss": fight, "seed": s.run_seed, "title": AbilityData.title(id),
+		"heal": (float((s.stats.by.get(id, {}) as Dictionary).get("healing", 0.0)) - base) / span, "deeds": deeds / span,
+		"taken": taken / span, "max_hp": hero.max_hp, "unit": float(AbilityData.passive(id, rank, hero.power).get("mend", 1.0))}))
 
 # ---------------------------------------------------------------- one boss fight
 

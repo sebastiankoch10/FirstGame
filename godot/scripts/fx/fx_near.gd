@@ -41,6 +41,11 @@ func event(e: Dictionary, S: Dictionary) -> bool:
 			if fx.crowd("heal") < 3:
 				mended(S, x, y, el, clampf(float(e.get("amount", 1.0)) / maxf(1.0, sim.hero.max_hp * 0.06), 0.45, 1.0))
 			return true
+		"ab_mend":                           # what a protecting ability took for her: life drawn from where it happened
+			if fx.crowd("mend") < 3:
+				var from: Vector2 = e["from"]
+				drawn(_up(from.x, from.y, 16.0), _up(x, y, 18.0), _floor(x, y).y)
+			return true
 		"ab_pierce":
 			if form != "wall" or el != 4:
 				return _common(e, S, form, el)
@@ -175,6 +180,16 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 		"field":
 			return ground_of(S, st, t)
 	return false
+
+## Life on its way to her: a green thread and three beads that run along it, the same green for every element so it reads
+## as a heal between sparks and bolts; where they arrive, a few motes rise from her.
+func drawn(a: Vector3, b: Vector3, floor_y: float) -> void:
+	craft.wisp(a, b, 0.55, 0.10, LIFE, 0.55)
+	var secs := clampf((b - a).length() / 14.0, 0.22, 0.45)
+	for i in 3:
+		craft.streak(a, (b - a) / secs, floor_y, 0.17 - 0.03 * i, 0.10, secs, LIFE, 0.55, 0.0, 0.0, 0.07 * i)
+	for i in craft.some(6):
+		craft.streak(b + _way(i * TAU / 6.0) * 0.45 - Vector3(0, 0.3, 0), Vector3(0, craft.between(1.4, 2.4), 0), floor_y, 0.07, 0.10, craft.between(0.35, 0.55), LIFE, 0.4, 0.0, 0.8, secs + 0.02 * i)
 
 ## Life comes back to her, each element in its own way; k: how much (0.45..1).
 func mended(S: Dictionary, x: float, y: float, el: int, k: float) -> void:

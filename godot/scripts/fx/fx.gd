@@ -446,10 +446,6 @@ func handle(e: Dictionary) -> void:
 				_beam(e)
 		"wel_blast", "wel_shatter", "wel_freeze", "wel_arc", "wel_soul_hit", "ar_burn", "ar_orbit", "ar_shatter", "ar_crown":
 			_element(e)
-		"rx_gift":
-			audio.play("spell_upgrade", 0.9)
-			if enabled:
-				glow(_fig(sim.hero.x, sim.hero.y, 30.0), Arcane.FLAWLESS_COL, 3.0, 0.2, 1.0, 0.2)
 		"element_seen":
 			audio.play("ui_click", 0.7)
 

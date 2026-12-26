@@ -171,7 +171,6 @@ var brood_t := PackedFloat32Array()       # seconds a creature of the brood has 
 var body_r := PackedFloat32Array()       # radius of its body (CONTACT_R; a boss is larger)
 var max_r := CONTACT_R              # the largest body radius in the horde (the prefilters of the queries)
 var hp_trail := PackedFloat32Array()      # gold trail of its life bar
-var trail_hold := PackedFloat32Array()
 var bp_next := PackedFloat32Array()
 var fh_cd := PackedFloat32Array()
 var lift := PackedFloat32Array()          # picture only: height of a leaping elite
@@ -254,7 +253,7 @@ var _view := Rect2()
 func _init() -> void:
 	_ints = [ids, kind, flags, action, last_kind, phase, far, acting, curse_by, rx_el, soul, brood_of, frost_n, guard_of, burn_src, cast_n, troop, rx_by, pack]
 	_floats = [x, y, hp, max_hp, shield, shield_max, dmg, speed, scale, vx, vy, sep_x, sep_y, hit_stun, stun_lockout, own_stun, hold_sum, hold_free, hurt_timer, hitstop, hitstop_x, hitstop_y,
-		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, trail_hold, bp_next,
+		twitch, attack_time, facing, clock, flash, burn_time, burn_dps, slow_time, slow_factor, shock_time, frozen, last_dir, contact_next, nav_t, nav_dir, hp_trail, bp_next,
 		fh_cd, lift, knock_vx, knock_vy, freeze_lock, curse_until, hex_until, mark_until, weak_until, rx_until, rx_spell_t, rx_by_t,
 		fear_until, fear_x, fear_y, hurl_until, body_r, brood_t, frost_until, wsoul_until, wsoul_dmg, wake_t, rest_hp, post_x, post_y, cast_t, cast_cd, lane_x, lane_y]
 
@@ -637,7 +636,6 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 		hit_stun[i] = maxf(hit_stun[i], STUN)
 		own_stun[i] = maxf(own_stun[i], STUN)
 		stun_lockout[i] = STUN_LOCKOUT
-	trail_hold[i] = 0.3
 	var big := not weapon and dealt >= max_hp[i] * 0.25
 	if (weapon or big) and hitstop[i] <= -0.1:
 		hitstop[i] = HITSTOP_HEAVY if big else HITSTOP
@@ -986,13 +984,7 @@ func _react(sim, i: int, k: int) -> void:
 		twitch[i] -= rdt
 	if knock_vx[i] != 0.0 or knock_vy[i] != 0.0:
 		_knock(sim, i, rdt)
-	if hp_trail[i] < hp[i]:
-		hp_trail[i] = hp[i]
-	elif hp_trail[i] > hp[i]:
-		if trail_hold[i] > 0.0:
-			trail_hold[i] -= rdt
-		else:
-			hp_trail[i] = maxf(hp[i], hp_trail[i] - max_hp[i] * 1.5 * rdt)
+	hp_trail[i] = U.trail(hp_trail[i], hp[i], max_hp[i], rdt)
 
 ## Nobody is held for good (HOLD_COUNT): counts the seconds abilities hold it and frees it for a while after them.
 func _hold_rule(i: int, rdt: float) -> void:

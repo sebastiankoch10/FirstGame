@@ -251,7 +251,8 @@
    "soul_base": 0.6,
    "soul_part": 0.15,
    "soul_max": 8,
-   "soul_s": 12
+   "soul_s": 12,
+   "soul_boss": 4
   },
   "begleiter": {
    "side": 24,
@@ -292,7 +293,9 @@
    "katze_part": 1,
    "katze_curse_s": 4,
    "katze_heal": 0.01,
-   "katze_every": 1.3
+   "katze_every": 1.3,
+   "motte_boss": 0.25,
+   "golem_near": 75
   },
   "wesen": {
    "rise": 0.35,
@@ -721,7 +724,8 @@
    "stern_far": 420,
    "stern_wait": 0.5,
    "stern_part": 2.5,
-   "stern_rim": 12
+   "stern_rim": 12,
+   "glut_stand": 26
   },
   "strahl": {
    "lance_out": 0.1,
@@ -796,7 +800,9 @@
    "suehne_s": 12,
    "pfand_part": 0.8,
    "pfand_max": 2,
-   "pfand_every": 3
+   "pfand_every": 3,
+   "rache_far": 4,
+   "rache_dist": 400
   },
   "welle": {
    "span": 50,
@@ -915,6 +921,188 @@
    "soul_s": 3,
    "soul_part": 0.6,
    "soul_range": 220
+  }
+ },
+ "mend": {
+  "700": {
+   "heal": "0.1678+0.07315*lv",
+   "most": 5,
+   "again": 1,
+   "row": "Heilung je Gegner im Feuer"
+  },
+  "304": {
+   "heal": "2.931+0.1466*lv",
+   "most": 10,
+   "again": 4,
+   "row": "Heilung je Gegner im Puls"
+  },
+  "702": {
+   "heal": "0.3339+0.08306*lv",
+   "most": 6,
+   "again": 1,
+   "row": "Heilung je Sprung des Funkens"
+  },
+  "703": {
+   "heal": "0.3761+0.1218*lv",
+   "most": 5,
+   "again": 1,
+   "row": "Heilung je Gegner im Wirbel"
+  },
+  "704": {
+   "heal": "0.3283+0.09596*lv",
+   "most": 5,
+   "again": 1,
+   "row": "Heilung je Gegner am Stein"
+  },
+  "705": {
+   "heal": "0.364+0.07876*lv",
+   "most": 4,
+   "again": 1,
+   "row": "Heilung je Blick"
+  },
+  "706": {
+   "heal": "0.2632+0.04191*lv",
+   "most": 8,
+   "again": 1,
+   "row": "Heilung je Seele und Schlag"
+  },
+  "710": {
+   "heal": "0.09228+1.131*lv",
+   "most": 8,
+   "again": 8,
+   "row": "Heilung je Gegner, der Feuer faengt"
+  },
+  "302": {
+   "heal": "0.1192+1.044*lv",
+   "most": 10,
+   "again": 8,
+   "row": "Heilung je Gegner beim Zerbrechen"
+  },
+  "712": {
+   "heal": "1.898+0.1996*lv",
+   "most": 6,
+   "again": 2,
+   "row": "Heilung je Sprung des Blitzes"
+  },
+  "713": {
+   "heal": "0.5353+0.02677*lv",
+   "most": 9999,
+   "again": 1,
+   "row": "Heilung vom abgefangenen Schaden"
+  },
+  "310": {
+   "heal": "1.867+0.4454*lv",
+   "most": 2,
+   "again": 1,
+   "row": "Heilung je Sekunde im Stand"
+  },
+  "716": {
+   "heal": "1.648+2.181*lv",
+   "most": 1,
+   "again": 1,
+   "row": "Heilung je Sekunde mit Schatten"
+  },
+  "720": {
+   "heal": "0.631+1.339*lv",
+   "most": 2,
+   "again": 2,
+   "row": "Heilung je toter Fackel"
+  },
+  "721": {
+   "heal": "4.716+0.5766*lv",
+   "most": 2,
+   "again": 2,
+   "row": "Heilung beim dritten Biss"
+  },
+  "722": {
+   "heal": "0.3083+0.07594*lv",
+   "most": 9999,
+   "again": 1,
+   "row": "Zurueck vom Treffer"
+  },
+  "305": {
+   "heal": "0.8661+0.2099*lv",
+   "most": 10,
+   "again": 3,
+   "row": "Heilung je Gegner im Sturmlauf"
+  },
+  "311": {
+   "heal": "1.6+0.3818*lv",
+   "most": 2,
+   "again": 1,
+   "row": "Heilung je Sekunde beim Golem"
+  },
+  "730": {
+   "heal": "1.867+0.4454*lv",
+   "most": 2,
+   "again": 1,
+   "row": "Heilung je Sekunde in der Spur"
+  },
+  "731": {
+   "heal": "0.2949+0.2759*lv",
+   "most": 10,
+   "again": 3,
+   "row": "Heilung je Gegner beim Zerspringen"
+  },
+  "732": {
+   "heal": "0.5706+0.2055*lv",
+   "most": 8,
+   "again": 2,
+   "row": "Heilung je Gegner auf dem Weg"
+  },
+  "733": {
+   "heal": "1.325+0.1002*lv",
+   "most": 8,
+   "again": 2,
+   "row": "Heilung je Gegner bei der Landung"
+  },
+  "734": {
+   "heal": "0.6991+0.2072*lv",
+   "most": 8,
+   "again": 2,
+   "row": "Heilung je Gegner"
+  },
+  "735": {
+   "heal": "4.481+1.069*lv",
+   "most": 1,
+   "again": 1,
+   "row": "Heilung im Dreieck"
+  },
+  "740": {
+   "heal": "0.3864+0.2342*lv",
+   "most": 8,
+   "again": 2,
+   "row": "Heilung je Gegner in der Flamme"
+  },
+  "741": {
+   "heal": "0.4357+0.1405*lv",
+   "most": 10,
+   "again": 2,
+   "row": "Heilung je Nadel, die trifft"
+  },
+  "742": {
+   "heal": "0.3623+0.3693*lv",
+   "most": 8,
+   "again": 2,
+   "row": "Heilung, von nah bis fern"
+  },
+  "743": {
+   "heal": "0.3601+0.1478*lv",
+   "most": 6,
+   "again": 1,
+   "row": "Heilung je Treffer in der Luft"
+  },
+  "308": {
+   "heal": "0.5267+0.3628*lv",
+   "most": 5,
+   "again": 2,
+   "row": "Heilung je Stich"
+  },
+  "746": {
+   "heal": "2.846+1.807*lv",
+   "most": 2,
+   "again": 2,
+   "row": "Heilung je Seele, die faengt"
   }
  },
  "reactions": {
@@ -1515,7 +1703,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Ein Schild faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht er, explodiert er gegen alle Gegner in der Naehe.",
+   "desc": "Ein Schild faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht er, explodiert er, und jeder getroffene Gegner heilt dich. Am besten zerbricht er mitten in der Menge.",
    "mechanic": "shield_burst",
    "element": 0,
    "form": 502,
@@ -1554,7 +1742,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Gegner in der Naehe werden verlangsamt. In Abstaenden stoesst ein Frostpuls normale Gegner zurueck.",
+   "desc": "Gegner in der Naehe werden verlangsamt. In Abstaenden stoesst ein Frostpuls normale Gegner zurueck. Je mehr Gegner der Puls erfasst, desto mehr heilt er dich.",
    "mechanic": "frost_aura",
    "element": 0,
    "form": 501,
@@ -1568,7 +1756,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Begleiter des Waldes: stuermt in Abstaenden durch die Gegner, verletzt und verlangsamt sie.",
+   "desc": "Begleiter des Waldes: stuermt in Abstaenden durch die Gegner, verletzt und verlangsamt sie. Jeder, den er umrennt, gibt dir Leben.",
    "mechanic": "companion_stag",
    "element": 0,
    "form": 503,
@@ -1634,7 +1822,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Wer dich beruehrt, nimmt Schaden und wird zurueckgestossen (jeder Gegner hoechstens einmal je Sekunde).",
+   "desc": "Wer dich beruehrt, nimmt Schaden und wird zurueckgestossen (jeder Gegner hoechstens einmal je Sekunde). Jeder Stich heilt dich. Einen Boss verletzen die Dornen nicht, sein Treffer heilt dich aber.",
    "mechanic": "thorn_wall",
    "element": 0,
    "form": 505,
@@ -1672,7 +1860,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Stehst du kurz still, nimmst du weniger Schaden, bis du dich bewegst.",
+   "desc": "Stehst du kurz still, nimmst du weniger Schaden und heilst, bis du dich bewegst.",
    "mechanic": "bulwark",
    "element": 0,
    "form": 502,
@@ -1686,7 +1874,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Ein Golem aus Moos und Stein zieht nahe normale Gegner auf sich. Faellt er, steht er nach zwoelf Sekunden wieder auf.",
+   "desc": "Ein Golem aus Moos und Stein zieht nahe normale Gegner auf sich. Bist du dicht bei ihm, heilst du. Faellt er, steht er nach zwoelf Sekunden wieder auf.",
    "mechanic": "companion_golem",
    "element": 0,
    "form": 503,
@@ -2500,7 +2688,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Wer dich trifft, bekommt eine Stichflamme zurueck. Sie faehrt durch ihn hindurch und trifft auch alle, die hinter ihm stehen; alle Getroffenen brennen. Mit dem Rang trifft sie haerter.",
+   "desc": "Wer dich trifft, bekommt eine Stichflamme zurueck. Sie faehrt durch ihn hindurch und trifft auch alle, die hinter ihm stehen. Alle Getroffenen brennen, und jeder gibt dir Leben.",
    "mechanic": "form_wall",
    "form_key": "wall",
    "element": 0,
@@ -2529,7 +2717,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Bei jeder Beruehrung schiessen Eisnadeln von dir nach allen Seiten. Jede trifft den ersten Gegner auf ihrem Weg und macht ihn langsamer. Mit dem Rang treffen sie haerter.",
+   "desc": "Bei jeder Beruehrung schiessen Eisnadeln von dir nach allen Seiten, auch wenn ein Boss dich trifft. Jede trifft den ersten Gegner auf ihrem Weg, macht ihn langsamer und heilt dich.",
    "mechanic": "form_wall",
    "form_key": "wall",
    "element": 0,
@@ -2558,7 +2746,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Wer dich trifft, wird sofort von einem Blitz aus dem Himmel getroffen, egal wie weit weg er steht. Das trifft auch Schuetzen. Er zuckt und taumelt kurz. Mit dem Rang trifft der Blitz haerter.",
+   "desc": "Wer dich trifft, wird sofort von einem Blitz aus dem Himmel getroffen, zuckt und taumelt kurz. Der Blitz heilt dich, und zwar umso mehr, je weiter weg der Gegner steht.",
    "mechanic": "form_wall",
    "form_key": "wall",
    "element": 0,
@@ -2587,7 +2775,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Wer dich beruehrt, wird getroffen, hochgehoben und haengt zwei Sekunden hilflos in der Luft. Bosse werden nur getroffen. Mit dem Rang trifft der Wind haerter.",
+   "desc": "Wer dich beruehrt, wird getroffen, hochgehoben und haengt zwei Sekunden hilflos in der Luft. Jeder Treffer auf ihn heilt dich, solange er haengt. Bosse haengen nicht, ihr Treffer auf dich heilt dich aber.",
    "mechanic": "form_wall",
    "form_key": "wall",
    "element": 0,
@@ -2645,7 +2833,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Wer dich beruehrt, wird getroffen und verliert ein Stueck seiner Seele an dich. Bis zu zwei Seelen kreisen um dich, und jede faengt den naechsten Treffer ganz ab. Mit dem Rang trifft die Beruehrung haerter.",
+   "desc": "Wer dich beruehrt, wird getroffen und verliert ein Stueck seiner Seele an dich. Bis zu zwei Seelen kreisen um dich. Jede faengt den naechsten Treffer ganz ab und heilt dich. Der Treffer eines Bosses heilt dich ebenso.",
    "mechanic": "form_wall",
    "form_key": "wall",
    "element": 0,
@@ -2674,7 +2862,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Du rollst als Feuerball. Jeder, durch den du rollst, wird getroffen und faengt Feuer, und hinter dir bleibt kurz eine Flammenspur. Mit dem Rang trifft und brennt sie haerter.",
+   "desc": "Du rollst als Feuerball. Jeder, durch den du rollst, wird getroffen und faengt Feuer, und hinter dir bleibt kurz eine Flammenspur. Stehst du in deiner Spur, heilst du.",
    "mechanic": "form_schritt",
    "form_key": "schritt",
    "element": 0,
@@ -2703,7 +2891,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Wo die Rolle beginnt, bleibt ein Abbild von dir aus Eis stehen. Normale Gegner schlagen darauf ein; zerbricht es oder ist seine Zeit um, trifft es alle ringsum und friert sie ein. Mit dem Rang trifft es haerter.",
+   "desc": "Wo die Rolle beginnt, bleibt ein Abbild von dir aus Eis stehen, und normale Gegner schlagen darauf ein. Zerspringt es, trifft es alle ringsum und friert sie ein. Jeder Getroffene gibt dir Leben.",
    "mechanic": "form_schritt",
    "form_key": "schritt",
    "element": 0,
@@ -2732,7 +2920,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Die Rolle wird ein Blitzsprung: Du bist sofort am Ziel, und die Strecke entlaedt sich in alle, die an ihr stehen. Sie zucken kurz. Mit dem Rang trifft die Entladung haerter.",
+   "desc": "Die Rolle wird ein Blitzsprung: Du bist sofort am Ziel, und die Strecke entlaedt sich in alle, die an ihr stehen. Sie zucken kurz, und jeder gibt dir Leben.",
    "mechanic": "form_schritt",
    "form_key": "schritt",
    "element": 0,
@@ -2760,7 +2948,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Die Rolle wird ein hoher, weiter Sprung ueber die Gegner hinweg. Wo du landest, trifft ein Windstoss alle ringsum und fegt normale Gegner weg. Mit dem Rang trifft er haerter.",
+   "desc": "Die Rolle wird ein hoher, weiter Sprung ueber die Gegner hinweg. Wo du landest, trifft ein Windstoss alle ringsum und fegt normale Gegner weg. Jeder Getroffene gibt dir Leben.",
    "mechanic": "form_schritt",
    "form_key": "schritt",
    "element": 0,
@@ -2789,7 +2977,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Du rollst als schwere Felskugel. Wen du triffst, der wird getroffen, zur Seite geworfen und taumelt eine Sekunde. Bosse werden nur getroffen. Mit dem Rang trifft sie haerter.",
+   "desc": "Du rollst als schwere Felskugel. Wen du triffst, der wird zur Seite geworfen, taumelt eine Sekunde und gibt dir Leben. Bosse bleiben stehen, geben dir aber auch Leben.",
    "mechanic": "form_schritt",
    "form_key": "schritt",
    "element": 0,
@@ -2818,7 +3006,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Jede Rolle hinterlaesst einen Stern am Boden. Drei Sterne verbinden sich zu einem Dreieck, und alles darin wird von oben getroffen. Ein Stern bleibt zehn Sekunden. Mit dem Rang trifft das Licht haerter.",
+   "desc": "Jede Rolle hinterlaesst einen Stern am Boden, er bleibt zehn Sekunden. Drei Sterne verbinden sich zu einem Dreieck, und alles darin wird von oben getroffen. Stehst du dann selbst darin, heilt dich das Licht kraeftig.",
    "mechanic": "form_schritt",
    "form_key": "schritt",
    "element": 0,
@@ -2847,7 +3035,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Eine Motte aus Glut setzt sich auf einen Gegner und macht ihn zur Fackel: Er brennt, und jeder, der ihn beruehrt, faengt auch Feuer. Nach vier Sekunden sucht sie sich den naechsten. Mit dem Rang brennt die Fackel haerter.",
+   "desc": "Eine Motte aus Glut setzt sich auf einen Gegner und macht ihn zur Fackel: Er brennt, und jeder, der ihn beruehrt, faengt auch Feuer. Stirbt die Fackel, heilt dich das. Auf einem Boss heilt jeder Biss ein wenig.",
    "mechanic": "form_begleiter",
    "form_key": "begleiter",
    "element": 0,
@@ -2876,7 +3064,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Es huscht zu den Gegnern und beisst. Jeder Biss macht langsamer, der dritte friert den Gegner ein. Bosse werden nur gebissen. Mit dem Rang beisst es haerter und oefter.",
+   "desc": "Es huscht zu den Gegnern und beisst. Jeder Biss macht langsamer, der dritte friert denselben Gegner ein, nur Bosse nicht. Jeder dritte Biss heilt dich. Bleib nah an den Gegnern, damit es beissen kann.",
    "mechanic": "form_begleiter",
    "form_key": "begleiter",
    "element": 0,
@@ -2905,7 +3093,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Man sieht es nicht, bis es zuschlaegt: Es erscheint bei dem Gegner, der dich gerade getroffen hat, auch bei Schuetzen in der Ferne, schlaegt zu und betaeubt ihn. Mit dem Rang schlaegt es haerter und oefter zu.",
+   "desc": "Man sieht es nicht, bis es zuschlaegt: Es erscheint bei dem Gegner, der dich gerade getroffen hat, auch bei Schuetzen in der Ferne, betaeubt ihn und bringt dir einen Teil des verlorenen Lebens zurueck.",
    "mechanic": "form_begleiter",
    "form_key": "begleiter",
    "element": 0,
@@ -2952,7 +3140,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Wer deinen Schild trifft, faengt Feuer und brennt drei Sekunden. Zerbricht der Schild, explodiert er: Alle Gegner um dich werden getroffen und brennen. Mit dem Rang haelt er mehr aus und brennt haerter.",
+   "desc": "Wer deinen Schild trifft, faengt Feuer und brennt drei Sekunden. Zerbricht der Schild, explodiert er und setzt alle um dich in Brand. Jeder, der so Feuer faengt, gibt dir Leben.",
    "mechanic": "form_schild",
    "form_key": "schild",
    "element": 0,
@@ -2980,7 +3168,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Jeder Treffer, den der Schild abfaengt, springt als Blitz auf den Angreifer zurueck und von dort auf zwei weitere Gegner. Zerbricht der Schild, zucken alle Gegner um dich. Mit dem Rang haelt er mehr aus und die Blitze treffen haerter.",
+   "desc": "Jeder Treffer, den der Schild abfaengt, springt als Blitz auf den Angreifer zurueck und von dort auf zwei weitere Gegner. Jeder Sprung des Blitzes heilt dich. Zerbricht der Schild, zucken alle Gegner um dich.",
    "mechanic": "form_schild",
    "form_key": "schild",
    "element": 0,
@@ -3008,7 +3196,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Eine Wand aus Wind steht vor dir, nicht hinter dir. Sie faengt Schaden von vorn ab, und Geschosse normaler Gegner fliegen von ihr zurueck zum Schuetzen. Zerbricht sie, wirft ein Windstoss alle Gegner um dich zurueck. Mit dem Rang haelt sie mehr aus.",
+   "desc": "Eine Wand aus Wind steht vor dir, nicht hinter dir. Sie faengt Schaden von vorn ab und gibt dir einen Teil davon als Leben. Geschosse normaler Gegner wirft sie zurueck. Zerbricht sie, stoesst ein Windstoss alle um dich weg.",
    "mechanic": "form_schild",
    "form_key": "schild",
    "element": 0,
@@ -3036,7 +3224,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Zerbricht dein Schild, tritt dein Schatten aus dir heraus und bleibt vier Sekunden an der Stelle stehen. Normale Gegner in der Naehe greifen ihn an statt dich. Mit dem Rang haelt der Schild mehr aus und trifft beim Zerbrechen haerter.",
+   "desc": "Zerbricht dein Schild, tritt dein Schatten aus dir heraus und bleibt vier Sekunden stehen. Normale Gegner in der Naehe greifen ihn an statt dich, und solange er steht, heilst du.",
    "mechanic": "form_schild",
    "form_key": "schild",
    "element": 0,
@@ -3064,7 +3252,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Von dir springen staendig Funken ab. Wo sie landen, brennt der Boden kurz: Wer dort steht, wird getroffen und faengt Feuer. Du ziehst kleine Brandherde hinter dir her. Mit dem Rang fliegen sie weiter und brennen haerter.",
+   "desc": "Von dir springen staendig Funken ab. Wo sie landen, brennt der Boden kurz: Wer dort steht, wird getroffen und faengt Feuer. Jeder Gegner, der in deinen Flammen steht, gibt dir Leben.",
    "mechanic": "form_aura",
    "form_key": "aura",
    "element": 0,
@@ -3092,7 +3280,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Um dich knistert es. Jede Sekunde springt ein Funke auf einen Gegner in deinem Kreis und von dort zu den naechsten. Mit dem Rang trifft er haerter, ab Rang 4 einen Gegner mehr, ab Rang 8 noch einen.",
+   "desc": "Um dich knistert es. Jede Sekunde springt ein Funke auf einen Gegner in deinem Kreis und von dort zu den naechsten. Jeder Sprung des Funkens heilt dich.",
    "mechanic": "form_aura",
    "form_key": "aura",
    "element": 0,
@@ -3121,7 +3309,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Drei kleine Wirbel kreisen um dich. Wer in einen geraet, wird getroffen, ein Stueck im Kreis mitgetragen und woanders fallen gelassen. Bosse werden nur getroffen. Mit dem Rang kreisen sie weiter aussen und treffen haerter.",
+   "desc": "Drei kleine Wirbel kreisen um dich. Wer in einen geraet, wird getroffen, ein Stueck im Kreis mitgetragen und woanders fallen gelassen, und du heilst. Bosse werden nur getroffen und heilen dich auch.",
    "mechanic": "form_aura",
    "form_key": "aura",
    "element": 0,
@@ -3150,7 +3338,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Vier Steine stehen im Kreis um dich und wandern mit dir. Normale Gegner kommen nicht durch sie hindurch, und wer gegen einen gedrueckt wird, wird getroffen und taumelt. Mit dem Rang stehen sie weiter aussen und treffen haerter.",
+   "desc": "Vier Steine stehen im Kreis um dich und wandern mit dir. Normale Gegner kommen nicht durch sie hindurch. Wer gegen einen Stein laeuft, wird getroffen, taumelt und gibt dir Leben.",
    "mechanic": "form_aura",
    "form_key": "aura",
    "element": 0,
@@ -3179,7 +3367,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Ein Auge aus Licht schwebt ueber dir und blickt auf den staerksten Gegner in deinem Kreis. Sein Blick brennt, solange der Gegner im Kreis bleibt. Mit dem Rang sieht es weiter und brennt haerter.",
+   "desc": "Ein Auge aus Licht schwebt ueber dir und blickt auf den staerksten Gegner in deinem Kreis. Sein Blick brennt, solange der Gegner im Kreis bleibt, und so lange heilt es dich.",
    "mechanic": "form_aura",
    "form_key": "aura",
    "element": 0,
@@ -3208,7 +3396,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Dein Kreis trifft jede Sekunde alle Gegner darin, anfangs schwach. Wer in deinem Kreis stirbt, laesst seine Seele bei dir: Bis zu acht Seelen kreisen um dich, und jede macht den Kreis staerker. Eine Seele bleibt zwoelf Sekunden.",
+   "desc": "Dein Kreis trifft jede Sekunde alle Gegner darin. Wer darin stirbt, laesst seine Seele zwoelf Sekunden bei dir, bis zu acht. Jede Seele macht den Kreis staerker und heilt dich bei jedem Schlag. Ein Boss im Kreis heilt wie vier Seelen.",
    "mechanic": "form_aura",
    "form_key": "aura",
    "element": 0,
@@ -6759,7 +6947,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Von jedem Treffer kommt ein Teil in den naechsten Sekunden zurueck.",
+   "desc": "Jeder Treffer heilt dich nachtraeglich: Ein Teil des verlorenen Lebens kommt in den naechsten Sekunden zurueck.",
    "mechanic": "form_heilung",
    "element": 0,
    "form": 301,
@@ -6829,7 +7017,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Gefallene Gegner lassen Lichter zurueck. Wer eines aufsammelt, heilt.",
+   "desc": "Gefallene Gegner lassen Lichter zurueck, und auch ein Boss verliert im Kampf immer wieder eines. Wer eines aufsammelt, heilt.",
    "mechanic": "form_heilung",
    "element": 0,
    "form": 301,
@@ -6843,7 +7031,7 @@
    "max_level": 9,
    "pool": false,
    "bonus_per_level": 1,
-   "desc": "Jeder Gegner, der in deiner Naehe faellt, gibt dir ein wenig Leben.",
+   "desc": "Jeder Gegner, der in deiner Naehe faellt, gibt dir ein wenig Leben. Dicht an einem Boss saugst du ihm staendig Leben ab.",
    "mechanic": "form_heilung",
    "element": 0,
    "form": 301,

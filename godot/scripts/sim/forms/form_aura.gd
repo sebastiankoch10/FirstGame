@@ -153,6 +153,7 @@ func _sparks(sim, v: Dictionary, C: Dictionary) -> void:
 		if f["age"] >= f["next"]:
 			f["next"] += C["fire_tick"]
 			for e in around(H, f["x"], f["y"], C["fire_r"]):
+				mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))      # who stands in her fires gives her life
 				if hit(sim, e, D * C["fire_part"], U.pdir(f["x"], f["y"], H.x[e], H.y[e])) and H.hp[e] > 0.0:
 					burn(H, e, steps, D * C["fire_burn_part"])
 		f["age"] += U.DT
@@ -174,9 +175,12 @@ func _frost(sim, v: Dictionary) -> void:
 		return
 	aura_tick = 0.25
 	var near := 0
+	var caught := 0.0
 	var push: bool = pulse_t >= v["pulse_every"]
 	var rr: float = v["radius"]
 	for i in H.count:
+		if push and H.hp[i] > 0.0 and boss(H, i) and gap(sim, i) <= rr:      # its body counts, not its middle
+			caught += BOSS_COUNTS
 		if H.hp[i] <= 0.0 or absf(H.x[i] - hero.x) > rr or absf(H.y[i] - hero.y) > rr:
 			continue
 		var dd := U.pdist(H.x[i], H.y[i], hero.x, hero.y)
@@ -184,13 +188,16 @@ func _frost(sim, v: Dictionary) -> void:
 			continue
 		slow(H, i, 30.0, v["slow"])
 		near += 1
+		if not boss(H, i):
+			caught += 1.0
 		if push and dd > 0.0 and not boss(H, i):
 			var pa := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
 			H.knock_vx[i] = clampf(H.knock_vx[i] + U.ldx(v["push"], pa), -190.0, 190.0)
 			H.knock_vy[i] = clampf(H.knock_vy[i] + U.ldy(v["push"], pa), -190.0, 190.0)
-	if push and near > 0:
+	if push and (near > 0 or caught > 0.0):
 		pulse_t = 0.0
 		pulse = 0.35
+		mend(sim, caught)                  # the more the pulse catches, the more it heals
 		casts += 1
 		sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": rr, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 
@@ -234,6 +241,7 @@ func _elm(sim, v: Dictionary, C: Dictionary) -> void:
 		var ex2 := H.x[e]
 		var ey2 := H.y[e]
 		points.append(Vector2(ex2, ey2))
+		mend(sim, counts(H, e), Vector2(ex2, ey2))                # every jump of the spark heals
 		dmg(sim, e, hit_amount, U.pdir(px, py, ex2, ey2))
 		if H.hp[e] > 0.0:
 			shock(H, e, shock_steps)
@@ -284,6 +292,7 @@ func _whirls(sim, v: Dictionary, C: Dictionary) -> void:
 			if next_hit.get(eid, -1.0) > now:
 				continue
 			next_hit[eid] = now + C["wind_lock"]
+			mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))      # whom a whirl gets heals her
 			if not hit(sim, e, v["damage"] * C["wind_part"], U.pdir(hero.x, hero.y, H.x[e], H.y[e])):
 				continue
 			casts += 1
@@ -323,6 +332,7 @@ func _stones(sim, v: Dictionary, C: Dictionary) -> void:
 			if next_hit.get(eid, -1.0) > now:
 				continue
 			next_hit[eid] = now + C["stone_every"]
+			mend(sim, counts(H, e), Vector2(H.x[e], H.y[e]))      # who runs into a stone gives her life
 			if not hit(sim, e, v["damage"] * C["stone_part"], U.pdir(sx, sy, H.x[e], H.y[e])):
 				continue
 			casts += 1
@@ -351,6 +361,7 @@ func _eye(sim, v: Dictionary, C: Dictionary) -> void:
 	ey = H.y[e]
 	if t >= C["eye_tick"]:
 		t = 0.0
+		mend(sim, 1.0)                     # as long as the gaze rests on someone
 		if hit(sim, e, v["damage"] * C["eye_part"], U.pdir(hero.x, hero.y, ex, ey)):
 			n += 1
 			if n % 4 == 1:
@@ -391,5 +402,8 @@ func _wreath(sim, v: Dictionary, C: Dictionary) -> void:
 		return
 	t = 0.0
 	pulse = 0.25
+	var T := around(H, hero.x, hero.y, radius)
+	if not T.is_empty():                   # every soul heals with the strike; a boss dies only once, so it counts as some
+		mend(sim, souls.size() + (float(C["soul_boss"]) if Array(T).any(func(e: int) -> bool: return boss(H, e)) else 0.0))
 	if area(sim, hero.x, hero.y, radius, maxf(1.0, v["damage"] * (C["soul_base"] + C["soul_part"] * souls.size()))) > 0:
 		casts += 1

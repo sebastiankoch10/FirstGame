@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tests of package 4 part 5 of K81: the element account (particles of the seven elements, the versions of the class
-## tree), the element on her weapon (Glutkern, Frostkern, Sturmkern and the archetypes of the forms), the gift ("Gabe"), the discharges with an element and the sword circles. Called from
+## tree), the element on her weapon (Glutkern, Frostkern, Sturmkern and the archetypes of the forms), the discharges with an element and the sword circles. Called from
 ## run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
@@ -16,7 +16,7 @@ func run_all(runner) -> void:
 	test_lightning()
 	test_archetypes()
 	test_no_reaction()
-	test_gift()
+	test_no_gift()
 	test_mage_discharges()
 	test_circles()
 
@@ -262,48 +262,16 @@ func test_no_reaction() -> void:
 				hits += 1 if ev["t"] in ["heavy_start", "ar_cast"] else 0
 		T.check("elements: a weapon of fire on an enemy hit by ice: no reaction (%s)" % klass, lit == 0 and hits >= 10 and s.reactions.seen.is_empty(), "%d %d" % [lit, hits])
 
-func test_gift() -> void:
+## The gift ("Gabe") is gone (user 26.12.2026): no level-up brings one, whatever elements her abilities carry.
+func test_no_gift() -> void:
 	var s := _sim()
 	s.abilities.enabled = true
-	s.abilities.start_with(s, "101:3", 0)
-	var f: Form = s.abilities.active[0]
-	f.el = 1
-	_version(s, "k_core", 0)
-	T.check("elements: no gift for an ability of ice and a weapon of fire: they do not react", s.reactions.offers(s.abilities).filter(func(o): return o["type"] == "duo").is_empty())
-	s.abilities.give(s, Abilities.fassung(402, 0), 3)
-	var gifts: Array = []
-	for o in s.reactions.offers(s.abilities):
-		if o["type"] == "duo":
-			gifts.append(o)
-	T.check("elements: an ability of ice and one of fire offer one", gifts.size() == 1 and gifts[0]["key"] == "0_1", str(gifts))
-	if gifts.is_empty():
-		return
-	var c: Dictionary = s.abilities.card(s, gifts[0])
-	T.check("elements: its card: Gabe, both elements, once a run", c["gift"] and String(c["title"]).begins_with("Gabe: ") and c["el"] == 0 and c["el2"] == 1 and c["kind"] == "Gabe")
-	s.progress.choice = [c]
-	s.progress.choice_source = "levelup"
-	s.take_events()
-	s.progress.choose(s, 0)
-	T.check("elements: taken it strengthens the pair", s.reactions.duo.has("0_1") and T.events(s, "rx_gift").size() == 1)
-	var again := 0
-	for o in s.reactions.offers(s.abilities):
-		if o["type"] == "duo":
-			again += 1
-	T.check("elements: one gift a run", again == 0)
-	var lv := _sim()
-	lv.abilities.enabled = true
-	lv.abilities.start_with(lv, "101:3", 0)
-	(lv.abilities.active[0] as Form).el = 1
-	lv.abilities.give(lv, Abilities.fassung(402, 0), 3)
-	lv.abilities.give(lv, 302, 1)
-	lv.time = 200.0
-	var seen := 0
+	s.abilities.start_with(s, "101:3,104:3,302:1", 0)
+	s.time = 200.0
+	var odd := 0
 	for k in 400:
-		for o in lv.offers(5, "levelup"):
-			if o.get("type", "") == "duo":
-				seen += 1
-	T.check("elements: the level-up offers it on a card, in about one of eight", seen > 20 and seen < 90, "%d of 400" % seen)
-	T.check("elements: a gift does a quarter more", T.near(Reactions.GIFT_MORE, 1.25))
+		odd += s.offers(5, "levelup").filter(func(o): return o.has("type")).size()
+	T.check("elements: a level-up brings abilities only, no gift", odd == 0 and not Reactions.pairs_of(s.abilities).is_empty(), "%d" % odd)
 
 func test_mage_discharges() -> void:
 	var s := _sim("mage")

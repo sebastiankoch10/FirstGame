@@ -15,6 +15,8 @@ func run_all(runner) -> void:
 	test_keys()
 	test_layout()
 	test_spells()
+	test_drag()
+	test_circle()
 	test_reactions()
 	test_options()
 	test_cheats()
@@ -169,6 +171,59 @@ func test_spells() -> void:
 	P.icons.free()
 	P.free()
 
+## The runes of the spells tab go from ability to ability with the mouse (user 26.12.2026).
+func test_drag() -> void:
+	var scr := _screens()
+	var P := scr.pause
+	var A: Abilities = scr.sim.abilities
+	for f in A.active + A.passive:
+		f.runes.clear()
+	A.active.clear()
+	A.passive.clear()
+	var a: Form = A.give(scr.sim, 101, 5)
+	var b: Form = A.give(scr.sim, 103, 1)
+	var g: Form = A.give(scr.sim, 302, 3)
+	a.runes.assign(["faecher", "echo"])
+	scr.open_pause(PauseMenu.SPELLS)
+	var up := func(p: Vector2) -> InputEventMouseButton:
+		var ev := _click(p)
+		ev.pressed = false
+		return ev
+	P.input(_click(P.stone_at(0, 1)))
+	var held: bool = P.drag.get("rune", "") == "echo"
+	P.input(up.call(P.spell_row_rect(1).get_center()))
+	T.check("pause: a rune dragged onto another ability moves there", held and P.drag.is_empty() and a.runes == ["faecher"] and b.runes == ["echo"] and P.spell_sel == 1, str([held, a.runes, b.runes]))
+	P.input(_click(P.stone_at(0, 0)))
+	P.input(up.call(P.stone_at(1, 0)))
+	T.check("pause: let go on a rune both change places", a.runes == ["echo"] and b.runes == ["faecher"], str([a.runes, b.runes]))
+	P.input(_click(P.stone_at(1, 0)))
+	P.input(up.call(P.spell_row_rect(3).get_center()))
+	T.check("pause: one that does not fit stays where it was and the menu says why", b.runes == ["faecher"] and g.runes.is_empty() and String(P.answer[0]).contains("nur in angreifende"), str(P.answer))
+	P.input(_click(P.stone_at(1, 0)))
+	P.input(up.call(Vector2(1500, 900)))
+	T.check("pause: let go beside the list nothing happens", b.runes == ["faecher"] and P.drag.is_empty())
+	var inside := true
+	for k in 4:
+		for j in 5:
+			inside = inside and P.spell_row_rect(k).encloses(Rect2(P.stone_at(k, j) - Vector2.ONE * 14.0, Vector2.ONE * 28.0))
+	T.check("pause: five runes lie inside each place of the list", inside)
+	_free(scr)
+
+## The circle beside the cards of a level-up (user 26.12.2026): what the card under the pointer would join.
+func test_circle() -> void:
+	var s := Sim.new(Campaign.DEFAULT, 1)
+	var A := s.abilities
+	T.check("circle: with nothing yet a card has no line to show", ElementCircle.links(A, 101).is_empty() and String(ElementCircle.says(A, {"id": 101})[0]) == "NOCH KEINE VERBINDUNG")
+	s.abilities.start_with(s, "101:4,113:2", 1)     # fire and light
+	var L := ElementCircle.links(A, 104)
+	T.check("circle: a card of ice joins fire and light, both new", L.size() == 2 and L.all(func(o): return o["fresh"]) and L.map(func(o): return o["pair"]) == [[0, 1], [1, 5]] and L[0]["with"] == ["Feuerball"], str(L))
+	var same := ElementCircle.links(A, 610)          # fire again: light is joined already
+	T.check("circle: an element she has brings no new line", same.size() == 1 and not same[0]["fresh"] and String(ElementCircle.says(A, {"id": 610})[0]) == "KEINE NEUE VERBINDUNG", str(same))
+	T.check("circle: a rank more brings none either", ElementCircle.links(A, 101).all(func(o): return not o["fresh"]))
+	T.check("circle: a protecting ability that strikes nobody joins nothing", ElementCircle.links(A, 751).is_empty() and String(ElementCircle.says(A, {"id": 751})[2]).contains("trifft niemanden"))
+	T.check("circle: it stands beside abilities, not beside runes", Screens.shows_circle([{"id": 101}, {"id": 104}]) and not Screens.shows_circle([{"id": -100, "type": "rune"}]) and not Screens.shows_circle([{"id": 0, "info": true}]))
+	T.check("circle: the cards and the circle fit side by side", 3 * Screens.CARD_W + 3 * 36.0 + Screens.CIRCLE_W <= Screens.W - 80.0)
+
 ## The panel "Elemente und Reaktionen" (user 25.12.2026): only her active abilities light up; a line joins every
 ## two of their elements; her weapon has its ring; nothing twice, nothing outside.
 func test_reactions() -> void:
@@ -198,7 +253,7 @@ func test_reactions() -> void:
 	T.check("reactions: one ability alone: no reaction", P.owned()["pairs"] == [] and kinds.call(P.owned()) == ["hint"])
 	# as many reactions as she can have (three abilities with two orbs each, six elements): every row inside the panel
 	var G := P.spell_geo()
-	var top: float = float(E["cy"]) + float(E["R"]) + 72.0 + Ui.sans().get_multiline_string_size(PauseMenu.RULE, HORIZONTAL_ALIGNMENT_LEFT, G["ew"] - 52.0, 17).y + 14.0
+	var top: float = float(E["cy"]) + float(E["R"]) + 60.0 + Ui.sans().get_multiline_string_size(PauseMenu.RULE, HORIZONTAL_ALIGNMENT_LEFT, G["ew"] - 52.0, 17).y + 14.0
 	var bottom: float = PauseMenu.AREA.end.y - 20.0
 	var all: Array = []
 	for a in ElementBank.COUNT:

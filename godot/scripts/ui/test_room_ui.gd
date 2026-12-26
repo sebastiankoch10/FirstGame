@@ -1,7 +1,7 @@
 class_name TestRoomUi
 extends Control
 ## The picture and the input of the test room (troom_draw_gui, troom_list_draw, troom_list_step, troom_menu_step):
-## the damage box under the minimap, DPS above the dummy, the answer to the last click, the list of all 120 abilities
+## the damage box under the minimap, DPS above the dummy, the answer to the last click, the list of all abilities
 ## at the left edge [L] and the test menu [P] over the darkened room (it holds the game). It comes after the screens in
 ## the layer, so it gets the input first; a press on the list or on a place of the bar does not make her walk.
 ## The list (user 16.12.2026): a click puts an ability on place 1 of its group, a drag to the right carries it onto
@@ -432,7 +432,7 @@ func _button(r: Rect2, label: String, hover: bool, on: bool, bold: bool) -> void
 		sz -= 1
 	Ui.text(self, f, r.get_center().x, r.get_center().y, t, sz, PauseMenu.INK if on else Ui.TEXT, 1, 0.0)
 
-## The list of all 120 abilities (troom_list_draw): head with the chosen place, rows, scroll bar, rank, runes, buttons;
+## The list of all abilities (troom_list_draw): head with the chosen place, rows, scroll bar, rank, runes, buttons;
 ## the places of the bar lit while carrying, the icon at the pointer.
 func _list() -> void:
 	var m := _mouse()
@@ -479,7 +479,7 @@ func _list() -> void:
 			draw_rect(rr, Color(PauseMenu.CARD_HI, 0.95))
 		elif (not drag and rr.has_point(m)) or (drag and i == row):
 			draw_rect(rr, Color(PauseMenu.CARD_HI, 0.7))
-		Ui.text(self, Ui.cond_b(), LX + 12.0, ry + RH * 0.5, TestRoom.no_text(i + 1), 17, Ui.GOLD_HI if act else TEAL, 0, 0.4)
+		Ui.text(self, Ui.cond_b(), LX + 12.0, ry + RH * 0.5, TestRoom.no_text(TestRoom.book_no(id)), 17, Ui.GOLD_HI if act else TEAL, 0, 0.4)
 		draw_texture_rect(Ui.ability_icon(id), Rect2(LX + 52.0, ry + 3.0, 36.0, 36.0), false)
 		Ui.text(self, Ui.sans(), LX + 98.0, ry + RH * 0.5, AbilityData.title(id), 17, Ui.TEXT, 0, 0.4)
 		if not act:

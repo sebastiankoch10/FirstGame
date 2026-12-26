@@ -76,7 +76,7 @@ static func giant(v: Dictionary) -> Dictionary:
 	for k in ["radius", "width", "length", "splash"]:
 		if w.has(k):
 			w[k] *= GIANT_R
-	for k in ["damage", "capacity", "heal", "hp", "slam", "regen", "share", "part"]:
+	for k in ["damage", "capacity", "heal", "hp", "slam", "regen", "share", "part", "mend"]:
 		if w.has(k):
 			w[k] *= GIANT
 	if w.has("reduce"):
@@ -105,6 +105,49 @@ static func share(f: Form) -> float:
 	if f.runes.has("salve") and not (f.key == "flaeche" and f.el == 0):     # fires on one spot burn as one
 		k *= EACH
 	return k
+
+## What ability f is with these runes, in words and numbers: label -> value (the windows put before and after side by side).
+## damage: that of one throw of it without a rune.
+static func says(f: Form, runes: Array, damage: float) -> Dictionary:
+	var big := GIANT if runes.has("riese") else 1.0
+	var out := {}
+	if f.active:
+		var whirl := Throws.whirls(f)
+		var turns := runes.filter(func(r): return r in ["faecher", "echo", "salve", "rundum"]).size() if whirl else 0
+		var fires := f.key == "flaeche" and f.el == 0
+		var each := (1.0 + WHIRL_MORE * turns) * (EACH if runes.has("salve") and not whirl and not fires else 1.0) * big
+		out["Schaden"] = ("%d x " % (SALVE_MORE + 1) if runes.has("salve") and not whirl else "") + "%d" % roundi(damage * each)
+		if not whirl:
+			var all := runes.has("rundum")
+			var fan := runes.has("faecher")
+			var n := 1
+			if all:
+				n = int(ROUND.get(f.key, ROUND_ELSE))
+				if runes.has("salve") and kind_of(f) != CHAIN:
+					n = maxi(3, ceili(n * FEWER))
+			if fan:
+				n += 2 if not all or kind_of(f) != CHAIN else 3
+			var parts_of: Array = []
+			if all:
+				parts_of.append(roundi(ADDS["rundum"] * 100.0))
+			if fan:
+				parts_of.append(roundi(ADDS["faecher"] * 100.0))
+			out["Ketten" if kind_of(f) == CHAIN else "Richtungen"] = "1" if n == 1 else "%d, weitere je %s %%" % [n, " bis ".join(parts_of)]
+			out["Kommt zurueck"] = "mit %d %% Schaden" % roundi(BACK * 100.0) if runes.has("echo") else "nein"
+		out["Splitter je Treffer"] = "3, je %d %%" % roundi(SPLIT * 100.0) if runes.has("splitter") else "0"
+		out["Spruenge je Treffer"] = "%d, je %d %%" % [HOPS, roundi(HOP * 100.0)] if runes.has("sprung") else "0"
+		out["Brennende Spur"] = "%.1f s" % TRACK_S if runes.has("spur") else "keine"
+	else:
+		out["Wirkung"] = "%d %%" % roundi(big * 100.0)
+		out["Wirkt noch einmal"] = "halb so stark" if runes.has("echo") else "nein"
+	out["Groesse"] = "%d %%" % roundi((GIANT_R if runes.has("riese") else 1.0) * 100.0)
+	out["Zieht zusammen"] = "ja" if runes.has("sog") else "nein"
+	out["Explosion beim Tod"] = "%d %% Schaden" % roundi(BLAST * 100.0) if runes.has("zuender") else "keine"
+	out["Perfekt ausgewichen"] = "wirkt extra" if runes.has("ausweichen") else "nichts"
+	out["Getroffen werden"] = "wirkt extra" if runes.has("vergeltung") else "nichts"
+	out["Heilung je Treffer"] = "%.1f %% Leben" % (LEECH * 100.0) if runes.has("blut") else "0"
+	out["Schild je Treffer"] = "%.1f %% Leben" % (SHELL * 100.0) if runes.has("schutz") else "0"
+	return out
 
 static func _less(v: Dictionary, k: float) -> Dictionary:
 	var w := v.duplicate()

@@ -26,8 +26,9 @@ extends Node3D
 ## `test` and the boss test start with 5000 of every element), talents=N (a talent preset: 1-3 the points of the end of act 1-3, 4 every node, 0 none; the boss test
 ## takes the act of its minute without it, demo spends the account's points as the bots do), talent_at=<step> (the
 ## talent window opens there; talent_hover=<node id> counts as under the pointer, talent_zoom=Z, talent_cam=x,y,
-## talent_plan: plan mode, talent_search=<text>), gift_at=<step> (a level-up there, its first card the gift of
-## her abilities if one is on offer), difficulty=F (boss test: life and damage of the boss times F),
+## talent_plan: plan mode, talent_search=<text>), cards_at=<step>:103,721,113 (a level-up there
+## with these cards; pointer=x,y or x,y>x,y: the pointer in every open window,
+## drag=<place>:<rune> with it in the pause: _show_pointer), difficulty=F (boss test: life and damage of the boss times F),
 ## random_build (the test build as random chest choices), preset=M (the heroine of minute M: level and ability ranks of
 ## the test, as the boss test gives them), extra=ID:RANK (one more ability at that rank, on the last active place when
 ## all are taken), gear=1..3 (a full set of that rarity: magic, rare, legendary), scene (no bosses, no places),
@@ -61,6 +62,8 @@ extends Node3D
 const REAL_OPTS := ["campaign", "world", "class", "mute", "nofx", "nonumbers", "perf"]   # options a real game may have: equipment and account are kept
 
 const PAD := preload("res://scripts/ui/pad_input.gd")
+var _pad: CanvasLayer
+var _pointer_t := 0.0
 var opt := {}
 var sim: Sim
 var world := WorldView.new()
@@ -335,6 +338,7 @@ func _ready() -> void:
 	pad.in_menu = func() -> bool: return screens.open() or screens.paused
 	pad.on_map = func() -> bool: return map.on and map.free
 	add_child(pad)
+	_pad = pad
 	if sim.room != null:               # after the screens: its list and its menu get the input first
 		room_ui = TestRoomUi.new()
 		room_ui.setup(sim, screens, rig.cam, audio)
@@ -631,15 +635,15 @@ func _physics_process(_dt: float) -> void:
 		sim.hero.y = sim.course.c.y
 		sim.course.zone_r = 700.0
 		sim.story.finale.begin(sim)
-	if opt.has("gift_at") and steps == int(opt["gift_at"]) and sim.progress.choice.is_empty():
-		# pictures: a level-up whose first card is the gift of her abilities and her weapon, if one is on offer
-		steps += 1
-		sim.progress.open_choice(sim, "levelup")
-		for o in sim.reactions.offers(sim.abilities):
-			if o["type"] == "duo":
-				sim.progress.choice[0] = sim.abilities.card(sim, o)
-				break
-		return
+	if opt.has("cards_at") and sim.progress.choice.is_empty():      # pictures: a level-up with these cards (cards_at=60:103,721,113)
+		var ca: PackedStringArray = String(opt["cards_at"]).split(":")
+		if steps == int(ca[0]):
+			steps += 1
+			sim.progress.open_choice(sim, "levelup")
+			sim.progress.choice.clear()
+			for t in ca[1].split(","):
+				sim.progress.choice.append(sim.abilities.card(sim, {"id": int(t), "level": sim.abilities.rank_of(int(t)), "active": AbilityData.is_active(int(t))}))
+			return
 	if opt.has("tasks_done") and steps == int(opt["tasks_done"]):
 		for g in sim.places.goals:
 			g["done"] = true
@@ -702,7 +706,21 @@ func _physics_process(_dt: float) -> void:
 			overlay.handle(e)
 			world.handle(e)
 
+## Pictures and films of the windows: the pointer stands at x,y in every open window (pointer=x,y) or moves on from point
+## to point, one second each (pointer=x,y>x,y>...); drag=<place>:<rune> holds that rune of the spells tab at it.
+func _show_pointer(dt: float) -> void:
+	if screens.mode == "" and not screens.paused:
+		return
+	_pointer_t += dt
+	var way: Array = Array(String(opt["pointer"]).split(">")).map(func(q: String): return Vector2(float(q.get_slice(",", 0)), float(q.get_slice(",", 1))))
+	var k := mini(int(_pointer_t), way.size() - 1)
+	_pad.show_at((way[k] as Vector2).lerp(way[mini(k + 1, way.size() - 1)], smoothstep(0.35, 0.95, _pointer_t - k)))
+	if opt.has("drag") and screens.pause.drag.is_empty() and screens.paused:
+		screens.pause.drag = {"f": screens.pause.spell_rows()[int(String(opt["drag"]).get_slice(":", 0))]["f"], "rune": String(opt["drag"]).get_slice(":", 1)}
+
 func _process(dt: float) -> void:
+	if opt.has("pointer"):
+		_show_pointer(dt)
 	world.update(dt)
 	var hero := sim.hero
 	rig.pull_want = vista.step(sim, 0.0 if sim.paused() or screens.paused else dt)

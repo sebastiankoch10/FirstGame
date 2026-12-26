@@ -29,6 +29,9 @@ const VIEW_BOTTOM := 286.8
 ## CameraRig.pull): what the game keeps out of the picture stays out of the wider one too. 1 everywhere else.
 static var view_k := 1.0
 
+const TRAIL_RATE := 5.0             # the gold part of a life bar loses this share of itself a second, and at least
+const TRAIL_LEAST := 0.15           # this share of the whole life
+
 static func view_rect(x: float, y: float, inset: float = 0.0) -> Rect2:
 	return Rect2(x - VIEW_X * view_k + inset, y - VIEW_TOP * view_k + inset, 2.0 * (VIEW_X * view_k - inset), (VIEW_TOP + VIEW_BOTTOM) * view_k - 2.0 * inset)
 
@@ -67,6 +70,11 @@ static func gm_round(v: float) -> int:
 	if d < 0.5:
 		return int(f)
 	return int(f) if int(f) % 2 == 0 else int(f) + 1
+
+## The gold part of a life bar, what was just lost: it runs after the life all the time, the faster the further it is
+## behind, so under steady damage it shows only the last moment and never fills the bar (user 26.12.2026).
+static func trail(shown: float, hp: float, max_hp: float, dt: float) -> float:
+	return maxf(hp, shown - maxf((shown - hp) * TRAIL_RATE, max_hp * TRAIL_LEAST) * dt)
 
 ## Index 0..7 of the eight facings for an angle: right, up_right, up, up_left, left, down_left, down, down_right.
 static func dir8(angle: float) -> int:

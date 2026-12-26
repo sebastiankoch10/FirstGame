@@ -11,14 +11,15 @@ const DISPLAY := ["Fenster", "Vollbild", "Vollbild im Fenstermodus"]
 const QUALITY := ["Niedrig", "Mittel", "Hoch"]
 const SHAKE := ["Aus", "Schwach", "Normal"]
 const NUMBERS := ["Alle", "Zusammengefasst", "Aus"]
-const KEYS := ["display", "master", "music", "effects", "background", "quality", "flashes", "shake", "numbers"]
+const POINTER := ["Klein", "Gross", "Sehr gross"]
+const KEYS := ["display", "master", "music", "effects", "background", "quality", "flashes", "shake", "numbers", "pointer"]
 const FLASH_REDUCED := 0.35       # fx_flash_k: reduced flashes keep this share of their strength
 const KEEP := [0.35, 0.65, 1.0]   # spell_particle: Niedrig keeps 7 of 20 particles, Mittel 13 of 20
 const MUSIC_BUS := "Musik"
 const EFFECTS_BUS := "Effekte"
 # GM defaults, except the display: the Godot version starts in full screen (window/size/mode of project.godot)
 const DEFAULTS := {"display": 2, "master": 1.0, "music": 0.65, "effects": 0.8, "background": false, "quality": 2,
-	"flashes": false, "shake": 2, "numbers": 1, "meter": true}   # meter: the small damage meter of the HUD (key M, [Anzeige] schadensmesser)
+	"flashes": false, "shake": 2, "numbers": 1, "pointer": 1, "meter": true}   # meter: the small damage meter of the HUD (key M, [Anzeige] schadensmesser)
 
 static var v := DEFAULTS.duplicate()
 static var stamp := 0             # grows with every change: views that cache a setting compare it (world_view)
@@ -85,13 +86,15 @@ static func rows() -> Array:
 		["Lichtblitze", "Reduziert" if v["flashes"] else "Normal", "flashes"],
 		["Bildschirmwackeln", SHAKE[v["shake"]], "shake"],
 		["Schadenszahlen", NUMBERS[v["numbers"]], "numbers"],
+		["Mauszeiger", POINTER[v["pointer"]], "pointer"],
 	]
 
 static func count() -> int:
 	return KEYS.size()
 
 ## One row on (settings_change): display window, full screen, full screen window; volumes +25 % and from 100 % back
-## to 0; quality Hoch, Mittel, Niedrig; shake Normal, Schwach, Aus; numbers Alle, Zusammengefasst, Aus.
+## to 0; quality Hoch, Mittel, Niedrig; shake Normal, Schwach, Aus; numbers Alle, Zusammengefasst, Aus; pointer Klein, Gross,
+## Sehr gross.
 static func change(key: String, win: Window = null) -> void:
 	match key:
 		"display":
@@ -103,8 +106,8 @@ static func change(key: String, win: Window = null) -> void:
 			v[key] = not v[key]
 		"quality", "shake":
 			v[key] = (int(v[key]) + 2) % 3
-		"numbers":
-			v["numbers"] = (int(v["numbers"]) + 1) % 3
+		"numbers", "pointer":
+			v[key] = (int(v[key]) + 1) % 3
 		_:
 			return
 	stamp += 1
@@ -112,6 +115,8 @@ static func change(key: String, win: Window = null) -> void:
 	apply_audio()
 	if key == "display" and win != null:
 		apply_display(win)
+	elif key == "pointer":
+		Pointer.apply(win)
 
 ## Key M in a run (dmeter_toggle): the small damage meter of the HUD on or off, stored with the settings.
 static func toggle_meter() -> void:
@@ -209,4 +214,6 @@ static func begin(win: Window, opt: Dictionary) -> void:
 		set_from(String(opt["set"]))
 	focused = true
 	apply_audio()
+	Pointer.follow(win)
+	Pointer.apply.call_deferred(win)
 	apply_display.call_deferred(win)   # after the first picture: before it the window still takes its mode from the project

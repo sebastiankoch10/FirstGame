@@ -3,8 +3,9 @@ extends RefCounted
 ## The runes in her abilities (user 26.12.2026, docs/Design/Progression & Builds.md "Runen in den Zaubern"): sockets,
 ## what a level-up offers, the windows and where runes come from. What they do is RuneWork.
 ## She has three places for active abilities and one for what protects her, all open from the start. Every card of a
-## level-up is drawn from all 128 abilities, her own more often than a new one; with every place taken only her own ones
-## come (user 26.12.2026). An ability has a socket for a rune at ranks 1, 3, 5, 7 and 9. A rune goes into any ability it fits, once each; it stays where it is and can only be written over.
+## level-up is drawn from all 112 abilities, her own more often than a new one; with every place taken only her own ones
+## come (user 26.12.2026). An ability has a socket for a rune at ranks 1, 3, 5, 7 and 9. A rune goes into any ability it fits, once each; one that finds no socket
+## writes over another, and in the pause she moves them from one ability to another as she likes (user 26.12.2026).
 ## Runes are found: every boss, every arena and every circle of waves leaves one of three to choose, an elite one that
 ## lies on the ground, at most every three minutes. A level-up brings abilities and ranks, every tenth one of three runes.
 
@@ -95,6 +96,35 @@ func put(sim, f: Form, r: String, out: String = "") -> bool:
 	sim.emit(f.tag("rune_set", {"rune": r, "out": out, "title": f.title(), "x": sim.hero.x, "y": sim.hero.y}))
 	return true
 
+## Why rune r of ability `from` cannot go into `to` ("" it can); other: the rune there it changes places with, "" into a
+## free socket.
+static func bar(from: Form, to: Form, r: String, other: String = "") -> String:
+	if from == to or not from.runes.has(r):
+		return "Zieh die Rune auf einen anderen Zauber."
+	if not fits(to, r):
+		return "%s passt nur in angreifende Zauber." % stone(r)
+	if to.runes.has(r):
+		return "%s traegt diese Rune schon." % to.title()
+	if other == "":
+		return "" if empty_in(to) > 0 else "Dort ist kein Platz frei. Zieh sie auf eine Rune, dann tauschen beide."
+	if not to.runes.has(other):
+		return "Dort liegt diese Rune nicht."
+	if not fits(from, other):
+		return "%s passt nur in angreifende Zauber, ein Tausch geht hier nicht." % stone(other)
+	return "%s traegt %s schon." % [from.title(), stone(other)] if from.runes.has(other) else ""
+
+## Moves rune r from one ability into another, or lets it change places with the rune `other` there.
+func move(from: Form, to: Form, r: String, other: String = "") -> bool:
+	if bar(from, to, r, other) != "":
+		return false
+	if other == "":
+		from.runes.erase(r)
+		to.runes.append(r)
+	else:
+		from.runes[from.runes.find(r)] = other
+		to.runes[to.runes.find(other)] = r
+	return true
+
 func step(sim) -> void:
 	work.step(sim)
 
@@ -158,9 +188,6 @@ func offers(sim, level: int, source: String) -> Array:
 		out.append(A.draw(ups if own else fresh))
 	if A.active.is_empty() and not out.any(func(o): return o["active"]):      # the first one: something her hits can throw
 		out[A.random(out.size())] = A.draw(fresh.filter(func(o): return o["active"]))
-	var gifts: Array = [] if A.rx == null or level < 5 else A.rx.offers(A)
-	if not gifts.is_empty() and not out.is_empty() and A.random(8) == 0:       # a gift ("Gabe") is rare
-		out[A.random(out.size())] = gifts[A.random(gifts.size())]
 	if out.is_empty():
 		return [{"id": Abilities.INFO, "level": AbilityData.MAX_RANK, "active": false}]
 	return out
@@ -293,7 +320,7 @@ func grow(sim, m: int) -> void:
 	sim.hero.apply_level(P.level)
 	sim.blows._have(Blows.count_at(m * 60.0))
 	for k in range(2, P.level + 1):
-		var L := offers(sim, k, "levelup").filter(func(o): return o.get("type", "") != "duo")
+		var L := offers(sim, k, "levelup")
 		if L.is_empty():
 			break
 		var o: Dictionary = L[A.random(L.size())]
@@ -401,9 +428,7 @@ func bot_card(sim) -> int:
 	for k in C.size():
 		var c: Dictionary = C[k]
 		var worth := 0.5
-		if c.has("type"):
-			worth = 0.0
-		elif c.get("new", false):
+		if c.get("new", false):
 			worth = 20.0 if A.active.is_empty() and c["active"] else 10.0
 		else:
 			worth = float(c.get("rank", 0))

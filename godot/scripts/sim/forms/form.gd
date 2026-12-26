@@ -69,6 +69,8 @@ func run(sim) -> void:
 	wide = size()
 	step(sim)
 	wide = 1.0
+	if not active:
+		_mend_step(sim)
 
 func fire(sim, v: Dictionary) -> bool:
 	wide = size()
@@ -125,6 +127,9 @@ func rows(_power: float, _a: int, _b: int) -> Array:
 func all_rows(power: float, a: int, b: int) -> Array:
 	var r := rows(power, a, b)
 	if not active:
+		var M := AbilityData.mend(id)
+		if not M.is_empty() and not AbilityData.bare:
+			r.append([M["row"], _mend_says(values_at(power, a)["mend"], id), _mend_says(values_at(power, b)["mend"], id)])
 		r.append(["Weniger Schaden", "%d %%" % roundi(AbilityData.ward(a) * 100.0), "%d %%" % roundi(AbilityData.ward(b) * 100.0)])
 	return r
 
@@ -272,6 +277,37 @@ func area(sim, px: float, py: float, r: float, amount: float) -> int:
 static func hitter(sim) -> int:
 	return alive(sim.horde, sim.hit_by)
 
+## Who the answer goes to: the hitter, and for a blow of a boss (it carries no sender, Hazards) the nearest boss, so what
+## protects her answers and heals in the fight against a boss too (user 26.12.2026).
+static func striker(sim) -> int:
+	if sim.hit_by != 0 or sim.bosses.list.is_empty():
+		return hitter(sim)
+	return near_boss(sim, INF)
+
+## Whether an answer leaves enemy i unhurt: a boss that struck without a sender. Before, the answers never reached a boss;
+## they give her life now, but its fight stays as long as it was.
+static func spared(sim, i: int) -> bool:
+	return sim.hit_by == 0 and boss(sim.horde, i)
+
+## The living boss next to her whose body lies within r; -1 without one.
+static func near_boss(sim, r: float) -> int:
+	if sim.bosses.list.is_empty():
+		return -1
+	var H: Horde = sim.horde
+	var best := -1
+	for i in H.count:
+		if boss(H, i) and H.hp[i] > 0.0:
+			var d := gap(sim, i)
+			if d <= r:
+				best = i
+				r = d
+	return best
+
+## From her to the body of a boss, to the middle of every other enemy.
+static func gap(sim, i: int) -> float:
+	var H: Horde = sim.horde
+	return maxf(0.0, U.pdist(H.x[i], H.y[i], sim.hero.x, sim.hero.y) - (H.body_r[i] if boss(H, i) else 0.0))
+
 ## Status times count steps: seconds of GameMaker rounded to its 60 steps.
 static func frames(sec: float) -> float:
 	return float(U.gm_round(sec * U.FPS))
@@ -356,6 +392,51 @@ func heal(sim, amount: float) -> float:
 	if not runes.is_empty():
 		sim.runes.work.healed(sim, self, h)
 	return h
+
+# ---------------------------------------------------------------- every ability that protects her heals
+
+## Each heals by its own deed (user 26.12.2026, AbilityData.mend); the form calls mend() where the deed happens. What
+## comes together within MEND_GAP is one heal, so a crowd is one light on her and not thirty, and a deed inside a blow
+## heals after it. Against a boss alone there is no crowd: it counts as BOSS_COUNTS enemies.
+const BOSS_COUNTS := 4.0
+const MEND_GAP := 1.0
+
+var _mend_sum := 0.0
+var _mend_wait := 0.0
+var _mend_used := 0.0            # deeds that counted already, comes down to nothing within `again` seconds
+var _mend_at := Vector2.INF      # where the last deed happened (the light comes from there)
+
+## `times` deeds at `at` (INF: at her): enemies, seconds or life, whatever its formula is made for.
+func mend(sim, times: float, at: Vector2 = Vector2.INF) -> void:
+	var M := AbilityData.mend(id)
+	if M.is_empty() or AbilityData.bare or times <= 0.0:
+		return
+	var n := minf(times, float(M["most"]) - _mend_used)
+	if n <= 0.0:
+		return
+	_mend_used += n
+	_mend_sum += n * float(values(sim)["mend"])
+	_mend_at = at
+
+## How much an enemy counts for a heal.
+static func counts(H: Horde, i: int) -> float:
+	return BOSS_COUNTS if boss(H, i) else 1.0
+
+func _mend_step(sim) -> void:
+	if _mend_used > 0.0:
+		var M := AbilityData.mend(id)
+		_mend_used = maxf(0.0, _mend_used - float(M["most"]) / float(M["again"]) * U.DT)
+	_mend_wait = maxf(0.0, _mend_wait - U.DT)
+	if _mend_sum <= 0.0 or _mend_wait > 0.0:
+		return
+	if sim.hero.hp > 0.0 and heal(sim, _mend_sum) > 0.0:
+		_mend_wait = MEND_GAP
+		if _mend_at != Vector2.INF:
+			sim.emit(tag("ab_mend", {"x": sim.hero.x, "y": sim.hero.y, "from": _mend_at}))
+	_mend_sum = 0.0
+
+static func _mend_says(v: float, id_: int) -> String:
+	return "%d %%" % roundi(v * 100.0) if AbilityData.mends_part(id_) else "%.1f" % v
 
 ## The heal itself, shown by event `t`.
 func gain(sim, amount: float, t: String) -> float:
