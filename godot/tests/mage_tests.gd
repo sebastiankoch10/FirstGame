@@ -54,25 +54,16 @@ func _gather(s: Sim, n: int, kinds: Array) -> Array:
 
 ## She casts at enemy t now; no other spell follows by itself while the test watches this one.
 func _go(s: Sim, t: int) -> void:
-	s.packs.start(s)
+	s.blows.start(s)
 	s.arcane._start(s, t)
 	s.hero.attack_timer = 9999         # her pose does not end
 	s.arcane.dur = 9999
 
-## The next spell she casts is spell k: the packages stand just before it.
+## The next spell she casts is spell k: her hits stand just before it.
 func _next(s: Sim, k: int) -> void:
-	var P := s.packs
-	P.got = Packs.COUNT
-	P.points = 0
-	for p in Packs.COUNT:
-		if Packs.LAST[p] == k:
-			P.pack = p
-			P.points = Packs.NEED
-			return
-		if Packs.HITS[p].has(k):
-			P.pack = p
-			P.step = Packs.HITS[p].find(k)
-			return
+	s.blows.got = Blows.COUNT
+	s.blows.row = floori((k - 1) / 3.0)
+	s.blows.step = (k - 1) % 3
 
 ## Steps of the wind-up of the spell under way.
 func _rel(s: Sim) -> int:
@@ -108,28 +99,20 @@ func test_target() -> void:
 	T.check("mage: nothing beyond the reach of 480 of her staff", s2.arcane.target(s2, Arcane.RANGE) == -1)
 
 func test_sequence() -> void:
-	for row in [[0.0, [1, 2, 3, 6, 1, 2, 3, 6]], [601.0, [1, 2, 3, 6, 4, 5, 3, 6, 1]], [1201.0, [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1]]]:
+	for row in [[0.0, [1, 2, 3, 1, 2, 3]], [601.0, [1, 2, 3, 4, 5, 6, 1]], [1201.0, [1, 2, 3, 4, 5, 6, 7, 8, 9, 1]]]:
 		var s := _sim()
 		s.time = row[0]
 		T.dummy(s, 0.0, -300.0, 1.0e9)
 		var want: Array = row[1]
 		var ks := _gather(s, want.size() * 80 + 100, ["ar_cast"]).map(func(e): return e["k"]).slice(0, want.size())
 		T.check("mage: after minute %d she casts %s" % [int(row[0] / 60.0), str(want)], ks == want, str(ks))
-	# damage sets the running package back, a full charge stays
-	var d := _sim()
-	d.test_invulnerable = false
-	d.time = 10.0
-	d.packs.step = 2
-	d.packs.points = 2
-	d.hero.receive(d, 5.0, 0.0, d.hero.x, d.hero.y)
-	T.check("mage: damage sets the running package back", d.packs.step == 0 and d.packs.points == 0)
-	# the charges of the Arkane Welle come with the second package, the flawless ones with the third
+	# the charges of the Arkane Welle come with the second row of hits, the flawless ones with the third
 	var c := _sim()
 	var got: Array = []
 	for n in [1, 2, 3]:
-		c.packs.got = n
+		c.blows.got = n
 		got.append([Arcane.has_charge(c), Arcane.has_flawless(c)])
-	T.check("mage: the Arkane Welle comes with package 2, Makellos with package 3", got == [[false, false], [true, false], [true, true]], str(got))
+	T.check("mage: the Arkane Welle comes with hits 4-6, Makellos with 7-9", got == [[false, false], [true, false], [true, true]], str(got))
 
 func test_timing() -> void:
 	var s := _sim()
@@ -140,7 +123,7 @@ func test_timing() -> void:
 	for e in ev:
 		(casts if e["t"] == "ar_cast" else rels).append(e["tick"])
 	T.check("mage: she begins at once at a target in reach", casts.size() >= 2 and casts[0] <= 2, str(casts))
-	T.check("mage: one spell a second without an ability, most of it wind-up", casts.size() >= 2 and rels.size() >= 1 and casts[1] - casts[0] == int(Packs.BARE)
+	T.check("mage: one spell a second without an ability, most of it wind-up", casts.size() >= 2 and rels.size() >= 1 and casts[1] - casts[0] == int(Blows.BARE)
 		and rels[0] - casts[0] >= 35, "%s %s" % [casts, rels])
 	T.check("mage: she faces the target while she casts", T.near(s.hero.attack_direction, 90.0, 0.5))
 	T.check("mage: spell 4 and its kin raise the staff 22 of 44 steps", Arcane.TIMELINE[3] == [44, 22] and Arcane.TIMELINE[5] == [44, 22]
@@ -303,7 +286,7 @@ func test_stagger() -> void:
 	_next(s, 6)
 	_go(s, t)
 	T.run(s, _rel(s) + 62)
-	T.check("mage: the Ladungshieb staggers (hit_is_heavy)", s.horde.hit_stun[t] > 0.0)
+	T.check("mage: the third hit staggers (hit_is_heavy)", s.horde.hit_stun[t] > 0.0)
 
 func test_jump() -> void:
 	var s := _sim()

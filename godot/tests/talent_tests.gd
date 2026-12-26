@@ -77,7 +77,7 @@ func test_learn() -> void:
 func test_stages() -> void:
 	var s := _sim(20)
 	var Tl := s.talents
-	T.check("talents: the hits of her weapon come from no stage, only two stages of +50 % are left", Tl.stages().size() == 2 and Tl.rows().size() == 4 and s.packs.got == 1
+	T.check("talents: the hits of her weapon come from no stage, only two stages of +50 % are left", Tl.stages().size() == 2 and Tl.rows().size() == 4 and s.blows.got == 1
 		and Tl.stages().all(func(st): return Tl.stage_of(st["id"]) >= 0) and Tl.stage_of("k_core") == -1, str(Tl.groups()))
 	T.check("talents: Schwertkreise asks for 7 points in the net", not Tl.learn_stage(s, 0) and Tl.note.begins_with("Braucht 7"))
 	T.check("talents: the stages come only in their order", not Tl.learn_stage(s, 1) and Tl.note.begins_with("Zuerst"))
@@ -202,9 +202,9 @@ func test_values() -> void:
 	c.hero.hp = c.hero.max_hp * 0.3
 	c.abilities.step(c)
 	T.check("talents: Notwehr: cooldowns run twice as fast under 35 % life", T.near(f.cooldown, 98.0), "%f" % f.cooldown)
-	var quick: float = Packs.steps_of(c, f)
+	var quick: float = Blows.steps_of(c, f)
 	c.hero.hp = c.hero.max_hp
-	T.check("talents: and her hits take half as long, not under half a second", T.near(quick, maxf(Packs.SHORTEST, Packs.steps_of(c, f) * 0.5)), "%f %f" % [quick, Packs.steps_of(c, f)])
+	T.check("talents: and her hits take half as long, not under half a second", T.near(quick, maxf(Blows.SHORTEST, Blows.steps_of(c, f) * 0.5)), "%f %f" % [quick, Blows.steps_of(c, f)])
 	c.hero.cd_speed = 0.3
 	c.abilities.step(c)
 	T.check("talents: Fliegende Formeln: 30 % faster", T.near(f.cooldown, 98.0 - 1.3), "%f" % f.cooldown)
@@ -278,7 +278,7 @@ func test_heals() -> void:
 func test_mage_charges() -> void:
 	var s := _sim(0, "mage")
 	s.test_invulnerable = true
-	s.packs.got = 2
+	s.blows.got = 2
 	s.talents.cache["wave_more"] = 0.5
 	var near: int = T.dummy(s, 150.0, 0.0)
 	var far: int = T.dummy(s, 0.0, 400.0)
@@ -286,7 +286,7 @@ func test_mage_charges() -> void:
 	s.take_events()
 	s.arcane._finish(s)
 	s.arcane._finish(s)
-	T.check("talents: every Ladungshieb gives a charge", s.arcane.charge == 2 and s.arcane.waves.is_empty())
+	T.check("talents: every third hit gives a charge", s.arcane.charge == 2 and s.arcane.waves.is_empty())
 	s.arcane._finish(s)
 	var ev: Array = T.events(s, "discharge")
 	T.check("talents: three discharge as the Arkane Welle", s.arcane.charge == 0 and ev.size() == 1 and not ev[0]["flawless"] and ev[0]["name"] == "Arkane Welle")
@@ -299,12 +299,12 @@ func test_mage_charges() -> void:
 		s.arcane._discharges(s)
 	T.check("talents: the wave hits every enemy within 240 once", T.near(100000.0 - s.horde.hp[near], float(U.gm_round(pw * 2.4)))
 		and T.near(s.horde.hp[far], 100000.0) and s.arcane.waves.is_empty(), "%f" % (100000.0 - s.horde.hp[near]))
-	# flawless charges: every Ladungshieb while untouched, three give the Sternenstrahl; a hit clears them
+	# flawless charges: every third hit while untouched, three give the Sternenstrahl; a hit clears them
 	s.take_events()
-	s.packs.got = 3
+	s.blows.got = 3
 	s.arcane._finish(s)
 	s.arcane._finish(s)
-	T.check("talents: every Ladungshieb while untouched gives a flawless charge", s.arcane.flawless == 2)
+	T.check("talents: every third hit while untouched gives a flawless charge", s.arcane.flawless == 2)
 	s.test_invulnerable = false
 	s.time = 10.0
 	s.hero.receive(s, 3.0, 0.0, s.hero.x + 40.0, s.hero.y)

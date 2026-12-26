@@ -263,8 +263,8 @@ func test_death() -> void:
 	var orb := 0
 	for e in T.events(s, "pickup_drop"):
 		chest += 1 if e["kind"] == "chest" else 0
-		orb += 1 if e["kind"] == "orb" else 0
-	T.check("boss: its death leaves a chest and one orb", chest == 1 and orb == 1, "chest %d orb %d" % [chest, orb])
+		orb += 1 if e["kind"] == "rune" else 0
+	T.check("boss: its death leaves a chest and one of three runes", chest == 1 and orb == 1, "chest %d rune %d" % [chest, orb])
 	T.check("boss: its blocks end with it", s.hazards.count_of(b["hid"]) == 0)
 	T.run(s, int(1.5 * 60.0) + 2)
 	T.check("boss: after its death it leaves the field and the horde comes back", s.bosses.list.is_empty() and H.index_of(b["hid"]) < 0 and not s.population.hold
@@ -303,17 +303,17 @@ func test_bosstest() -> void:
 	var p10 := Bosses.test_preset(10.0)
 	var p30 := Bosses.test_preset(30.0)
 	var p7 := Bosses.test_preset(7.5)
-	T.check("bosstest: the test heroine of minute 10, 30 and 7.5 (level and steps of abilities)", p10["level"] == 17 and p10["steps"] == 20
-		and p30["level"] == 52 and p30["steps"] == 56 and p7["level"] == 13 and p7["steps"] == 15, "%s %s %s" % [p10, p30, p7])
+	T.check("bosstest: the test heroine of minute 10, 30 and 7.5 (level)", p10["level"] == 17
+		and p30["level"] == 52 and p7["level"] == 13, "%s %s %s" % [p10, p30, p7])
 	var s: Sim = T.quiet()
 	s.abilities.enabled = true
 	var b: Dictionary = s.bosses.start_test(s, "dragon", 1)
 	s.bosses.test_equip(s)
 	var A := s.abilities
-	T.check("bosstest: the dragon of stage 1 is fought as in minute 10: level 17, the 20 steps in turn over the six",
-		T.near(s.bosses.test_minute(), 10.0) and s.progress.level == 17 and A.rank_of(101) == 4 and A.rank_of(103) == 4 and A.rank_of(118) == 3
-		and A.rank_of(301) == 3 and A.rank_of(302) == 3 and A.rank_of(305) == 3 and T.near(s.hero.hp, s.hero.max_hp),
-		"%d %d %d %d" % [s.progress.level, A.rank_of(101), A.rank_of(118), A.rank_of(305)])
+	T.check("bosstest: the dragon of stage 1 is fought as in minute 10: level 17, two attacks and what protects her",
+		T.near(s.bosses.test_minute(), 10.0) and s.progress.level == 17 and A.active.map(func(f): return f.id) == [101, 103] and A.passive.size() == 1
+		and A.rank_of(101) + A.rank_of(103) + A.rank_of(302) == Runes.test_sums(10.0)["ranks"] and T.near(s.hero.hp, s.hero.max_hp),
+		"%d %d %d %d" % [s.progress.level, A.rank_of(101), A.rank_of(103), A.rank_of(302)])
 	var def: BossDef = b["def"]
 	var H := s.horde
 	var i := H.index_of(b["hid"])

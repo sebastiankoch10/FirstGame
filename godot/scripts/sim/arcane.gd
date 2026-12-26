@@ -10,10 +10,9 @@ extends RefCounted
 ##   3 Glyphenkreis   a circle under the target       8 Doppelnova    a nova on the target and one on a second group
 ##   4 Sternenorb     a star falls on the target      9 Kometenfall   a large star from high above
 ##   5 Sternenfaecher three bolts in a fan
-## Which spell comes, what it throws and how long it takes say the packages (Packs, user 25.12.2026: the same rules as
-## for the Samurai): spells 1-3 from the start, 4-6 after the boss of minute 10, 7-9 after that of minute 20. The staff
-## rises as long as the ability it throws is heavy, and she turns after her target until it lets go. With package 2 every
-## Ladungshieb gives a charge, three discharge as the Arkane Welle; with package 3 it also gives a flawless charge
+## Which spell comes, what it throws and how long it takes say the hits (Blows: the same rules as for the Samurai): spells 1-3 from the start, 4-6 after the boss of minute 10, 7-9 after that of minute 20. The staff
+## rises as long as the ability it throws is heavy, and she turns after her target until it lets go. With the second row every
+## third hit gives a charge, three discharge as the Arkane Welle; with the third row it also gives a flawless charge
 ## while nothing hits her, three discharge as the Sternenstrahl, a hit on her clears them (scripts/combo_charges; their
 ## elements come with the element account). Her fox (Fox) only shows: it has no body and deals no damage.
 
@@ -61,7 +60,7 @@ const NUMBERS := [[1.0, 1, 0.0], [1.4, 1, 155.0], [1.8, 1, 130.0], [3.5, 1, 170.
 const NAMES := ["Sternenbolzen", "Sternensichel", "Glyphenkreis", "Sternenorb", "Sternenfaecher", "Supernova", "Sternenlanze",
 	"Doppelnova", "Kometenfall"]
 ## steps of the pose and step of the release of each spell (attack_timeline mage_1..mage_4 as class_move_timeline picks
-## them): only the part after the release counts, the wind-up is as long as the ability needs (Packs.steps_of)
+## them): only the part after the release counts, the wind-up is as long as the ability needs (Blows.steps_of)
 const TIMELINE := [[30, 12], [30, 12], [30, 12], [44, 22], [30, 12], [44, 22], [30, 12], [44, 22], [44, 22]]
 const CONTACT := 3                # the picture of the release in each pose of eight (alt_contact)
 const ARC_HALF := 60.0            # the sickle cuts a sector of 120 degrees (telegraph "sector")
@@ -86,7 +85,7 @@ var enabled := false              # her class is the Arkanistin (Sim.set_class);
 var on := false                   # a pose of a spell runs
 var k := 0                        # the spell under way
 var el := -1                      # its element, -1 plain light
-var last := false                 # it is the Ladungshieb or the finale
+var last := false                 # it is a third hit
 var charge := 0                   # charges of the Arkane Welle (combo_charges)
 var flawless := 0                 # flawless charges of the Sternenstrahl
 var lost := 0.0                   # a hit just cleared the flawless charges (HUD), and how many
@@ -105,12 +104,12 @@ var areas: Array = []             # {kind, id, k, x, y, sx, sy, sh, dmg, r, dur,
 var next_id := 1
 var fox := Fox.new()
 
-## The charges of the Arkane Welle come with package 2, the flawless ones with package 3.
+## The charges of the Arkane Welle come with the second row of hits, the flawless ones with the third.
 static func has_charge(sim) -> bool:
-	return sim.packs.got >= 2
+	return sim.blows.got >= 2
 
 static func has_flawless(sim) -> bool:
-	return sim.packs.got >= 3
+	return sim.blows.got >= 3
 
 func step(sim) -> void:
 	if not enabled:
@@ -126,7 +125,7 @@ func step(sim) -> void:
 	if hero.attack_timer > 0:
 		hero.attack_timer -= 1
 	on = hero.attack_timer > 0 or pending > 0
-	sim.packs.tick(sim, on, 1.0 - pending / maxf(1.0, release), hero.attack_direction)
+	sim.blows.tick(sim, on, 1.0 - pending / maxf(1.0, release), hero.attack_direction)
 	if pending > 0:
 		pending -= 1
 		_aim(sim)
@@ -136,7 +135,7 @@ func step(sim) -> void:
 	# no spell starts in a jump (weapon_auto_step); one under way is released
 	if on or hero.motion == Hero.RISING or hero.motion == Hero.FALLING:
 		return
-	var t: int = sim.packs.start(sim)
+	var t: int = sim.blows.start(sim)
 	if t >= 0:
 		_start(sim, t)
 
@@ -146,7 +145,7 @@ func _aim(sim) -> void:
 	var hero: Hero = sim.hero
 	var t := H.index_of(target_id)
 	if t < 0 or H.hp[t] <= 0.0:
-		t = H.nearest(hero.x, hero.y, float(sim.packs.now.get("reach", RANGE)))
+		t = H.nearest(hero.x, hero.y, float(sim.blows.now.get("reach", RANGE)))
 		if t < 0:
 			return
 		target_id = H.ids[t]
@@ -175,7 +174,7 @@ func target(sim, reach: float) -> int:
 			t = i
 	return boss if boss >= 0 else t
 
-## The Ladungshieb or the finale left the staff (combo_on_finish): a charge, and a flawless one while nothing hits her.
+## A third hit left the staff (combo_on_finish): a charge, and a flawless one while nothing hits her.
 func _finish(sim) -> void:
 	if has_charge(sim):
 		charge += 1
@@ -387,10 +386,10 @@ func _start(sim, t: int) -> void:
 	tx = H.x[t]
 	ty = H.y[t] - 10.0
 	hero.attack_direction = U.pdir(hero.x, hero.y - 10.0, tx, ty)
-	k = int(sim.packs.now["k"])
-	el = sim.hit_element(int(sim.packs.now["pack"]))
+	k = int(sim.blows.now["k"])
+	el = sim.hit_element(int(sim.blows.now["row"]))
 	var tl: Array = TIMELINE[k - 1]
-	dur = maxi(16, roundi(sim.packs.now["steps"] / (1.0 + hero.haste + WeaponElements.haste(el))))   # Glutkern slower, Sturmkern faster
+	dur = maxi(16, roundi(sim.blows.now["steps"] / (1.0 + hero.haste + WeaponElements.haste(el))))   # Glutkern slower, Sturmkern faster
 	release = dur - mini(int(tl[0]) - int(tl[1]), int(dur * 0.45))
 	pending = release
 	on = true
@@ -416,10 +415,8 @@ func _release(sim) -> void:
 	var r: float = nm[2] * hero.spell_area
 	var dmg: float = amount * nm[0]
 	var dir := hero.attack_direction
-	last = int(sim.packs.now.get("hit", 0)) == Packs.NEED
-	sim.packs.release(sim, dir)            # now her abilities leave
-	if not sim.packs.now.get("air", false):
-		sim.packs.landed(sim)              # aimed at someone in reach of the staff: the hit counts
+	last = sim.blows.now.get("third", false)
+	sim.blows.release(sim, dir)            # now her abilities leave
 	var ev := {"t": "ar_release", "k": k, "x": hero.x, "y": hero.y, "dir": dir, "tx": tx, "ty": ty + 10.0, "r": r, "el": el}
 	match k:
 		1:
@@ -484,7 +481,7 @@ func _second(sim, first: int, radius: float, reach: float) -> int:
 			best = i
 	return best
 
-## `src` is the bolt or the area: the element it left the staff with, and whether it was the Ladungshieb.
+## `src` is the bolt or the area: the element it left the staff with, and whether it was a third hit.
 func _hit(sim, i: int, dmg: float, dir: float, src: Dictionary) -> void:
 	var dealt: float = sim.horde.damage(sim, i, dmg * sim.finish_factor(src["last"]), 0, dir, true, src["last"])
 	sim.weapon_landed(i, dealt, src["el"])

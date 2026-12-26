@@ -2,8 +2,8 @@ class_name Heavy
 extends RefCounted
 ## The Samurai's heavy hits: table, shapes, counter and sword circles as in GameMaker (scripts/samurai_heavy). One
 ## automatic attack is ONE heavy hit: a wind-up whose last pose is held, a very short blow and a follow-through. Which hit
-## comes, what it throws and how long it takes say the packages (Packs, user 25.12.2026): hits 1-3 from the start, 4-6
-## after the boss of minute 10, 7-9 with the finale (a cut all around her, then three sword circles) after that of minute 20.
+## comes, what it throws and how long it takes says Blows: hits 1-3 from the start, 4-6 after the boss of minute 10, 7-9
+## (the last a cut all around her, then three sword circles) after that of minute 20.
 
 const WEAPON_DAMAGE := 40.0       # weapon_balance: Samurai 40 / 60
 const POWER_SCALE := 1.5
@@ -17,7 +17,7 @@ const RING_COUNT := 3
 const RING_DUR := 36
 
 ## The eight poses: 1-3 wind-up, the third held; 4-5 blow; 6-8 follow-through; the two-cut hit 8: 1-2 wind-up, 3-4 and
-## 5-6 the cuts (their lengths: Packs.frames). sheet: the pose sheet it shows. strokes: arc or thrust, sweep from/to in
+## 5-6 the cuts (their lengths: Blows.frames). sheet: the pose sheet it shows. strokes: arc or thrust, sweep from/to in
 ## half angles (span 180 from 1 to -1 is once all around), pose of the start, radius share of an inner cut.
 ## stop: hit-stop steps, stagger: seconds.
 const TABLE := [
@@ -50,10 +50,10 @@ var strokes: Array = []
 var base := 0.0
 var glint_t := 0.0
 var enabled := true               # tests: she starts no hit
-var rings = null                  # the finale's sword circles still to come: {t, left, r, dmg}
+var rings = null                  # the sword circles of the ninth hit still to come: {t, left, r, dmg}
 var waves: Array = []             # circles running out: {x, y, age, dur, r0, r1, dmg, hits, id}
 var wave_id := 0
-var hit_el := -1                  # the element of the running hit (weapon_element): the version of its package, -1 steel
+var hit_el := -1                  # the element of the running hit (weapon_element): the version of its row, -1 steel
 var el_haste := 0.0               # the pace of that element (Glutkern slower, Sturmkern faster)
 
 static func ease_out(p: float) -> float:
@@ -79,21 +79,21 @@ func step(sim) -> void:
 	_circles(sim)
 	if on:
 		_blow(sim)
-	sim.packs.tick(sim, on, clampf(clock / maxf(1.0, strokes[0]["t0"]), 0.0, 1.0) if on else 0.0, dir)
+	sim.blows.tick(sim, on, clampf(clock / maxf(1.0, strokes[0]["t0"]), 0.0, 1.0) if on else 0.0, dir)
 	var ready: bool = counter_until > sim.time
 	if on and not (ready and clock >= blow_end()):
 		return
 	if not enabled or hero.motion != Hero.GROUNDED or hero.dodge_timer > 0.0:
 		return
-	var t: int = sim.packs.start(sim)
+	var t: int = sim.blows.start(sim)
 	if t >= 0:
 		_start(sim, t, ready)
 
 func _start(sim, target: int, as_counter: bool) -> void:
 	var hero: Hero = sim.hero
 	var H: Horde = sim.horde
-	k = int(sim.packs.now["k"])
-	hit_el = sim.hit_element(int(sim.packs.now["pack"]))
+	k = int(sim.blows.now["k"])
+	hit_el = sim.hit_element(int(sim.blows.now["row"]))
 	el_haste = WeaponElements.haste(hit_el)
 	var T: Dictionary = TABLE[k - 1]
 	var sh: Array = SHAPE[k - 1]
@@ -107,7 +107,7 @@ func _start(sim, target: int, as_counter: bool) -> void:
 	radius = sh[0] * hero.spell_area * reach   # her area and the reach of the talents widen the blow (heavy_shape)
 	# pose starts; a counter halves the wind-up (all poses up to the held one)
 	frames = []
-	var poses: Array = sim.packs.frames(T)
+	var poses: Array = sim.blows.frames(T)
 	var acc := 0
 	for i in 8:
 		var f: int = poses[i]
@@ -122,7 +122,7 @@ func _start(sim, target: int, as_counter: bool) -> void:
 	var mult: float = sh[2] * (1.0 + sim.talents.stat("cut_more") if k == 9 else 1.0)
 	var dmg := maxf(1.0, float(U.gm_round(base * mult * (COUNTER_MULT if as_counter else 1.0))))
 	var cuts: int = T["strokes"].size()
-	var last: bool = sim.packs.now["hit"] == Packs.NEED
+	var last: bool = sim.blows.now["third"]
 	strokes = []
 	var n := 0
 	for S in T["strokes"]:
@@ -151,7 +151,7 @@ func _blow(sim) -> void:
 	var first: Dictionary = strokes[0]
 	# wind-up: she turns slowly toward the nearest target (the blow itself is committed)
 	if clock < first["t0"]:
-		var t := H.nearest(hero.x, hero.y, sim.packs.look(radius))
+		var t := H.nearest(hero.x, hero.y, sim.blows.look(radius))
 		if t >= 0:
 			var want := U.pdir(hero.x, hero.y, H.x[t], H.y[t])
 			dir += clampf(U.adiff(want, dir), -4.0 * dt, 4.0 * dt)
@@ -161,7 +161,7 @@ func _blow(sim) -> void:
 	var gl: float = starts[hold + 1] - 8.0
 	if c0 < gl and clock >= gl:
 		sim.emit({"t": "heavy_glint", "x": hero.x, "y": hero.y, "dir": dir, "k": k})
-	# the finale's charging: the blade flashes faster and faster and its light grows
+	# the ninth hit gathers: the blade flashes faster and faster and its light grows
 	if T.has("charge") and clock >= starts[hold] and clock < gl:
 		var q := clampf((clock - starts[hold]) / maxf(1.0, frames[hold]), 0.0, 1.0)
 		if clock >= glint_t:
@@ -174,9 +174,9 @@ func _blow(sim) -> void:
 			s["y"] = hero.y
 			s["dir"] = dir
 			if is_same(s, first):
-				sim.packs.release(sim, dir)     # now her abilities leave
+				sim.blows.release(sim, dir)     # now her abilities leave
 			if T.has("charge"):      # the sword circles start with the cut all around her
-				# they carry an element of their own, else the finale's (heavy_rings_begin)
+				# they carry an element of their own, else the ninth hit's (heavy_rings_begin)
 				var rel: int = sim.charge_element(false)
 				rings = {"t": 15, "left": RING_COUNT, "r": RING_R * hero.spell_area * (1.0 + sim.talents.stat("sword_reach_pct")),
 					"dmg": maxf(1.0, float(U.gm_round(base * RING_MULT * (1.0 + sim.talents.stat("ring_more"))))), "el": rel if rel >= 0 else hit_el}
@@ -238,7 +238,7 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 	var hit_stop: int = int(T["stop"]) + (2 if counter else 0)
 	# cut direction at the enemy: the thrust's direction, the tangent of an arc in its sense of sweep
 	var cd: float = s["dir"] if s["stab"] else U.pdir(s["x"], s["y"] - 10.0, H.x[e], H.y[e] - 10.0) + (90.0 if s["to"] > s["from"] else -90.0)
-	var dealt := H.damage(sim, e, s["dmg"] * sim.finish_factor(sim.packs.now.get("hit", 0) == Packs.NEED), 0, cd, true)   # the Ladungshieb and the finale: equipment and Klingenecho
+	var dealt := H.damage(sim, e, s["dmg"] * sim.finish_factor(sim.blows.now.get("third", false)), 0, cd, true)   # every third hit: equipment and Klingenecho
 	# stagger in place: the enemy stops and shakes; elites never stagger
 	if not H.is_elite(e):
 		H.hit_stun[e] = maxf(H.hit_stun[e], 0.8 if counter else float(T["stagger"]))
@@ -249,9 +249,8 @@ func _strike(sim, s: Dictionary, e: int) -> void:
 	sim.weapon_landed(e, dealt, hit_el)   # its element (weapon_element_hit)
 	if first:
 		stop = hit_stop
-		sim.packs.landed(sim)
 
-## Sword circles of the finale: from a quarter second after the cut all around her, every half second a circle runs
+## Sword circles of the ninth hit: from a quarter second after the cut all around her, every half second a circle runs
 ## out from where she stands and strikes every enemy once when its front passes.
 func _circles(sim) -> void:
 	var hero: Hero = sim.hero
@@ -285,7 +284,7 @@ func _circles(sim) -> void:
 				if maxf(0.0, U.pdist(wx, wy, H.x[i], H.y[i] - 10.0) - H.body_r[i]) > rr:
 					continue
 				hits[H.ids[i]] = true
-				var dealt := H.damage(sim, i, w["dmg"] * sim.gear.finish_factor(true), 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)   # the circles of the finale
+				var dealt := H.damage(sim, i, w["dmg"] * sim.gear.finish_factor(true), 0, U.pdir(wx, wy, H.x[i], H.y[i] - 10.0), true)   # the circles count as part of the third hit
 				if not H.is_elite(i):
 					H.hit_stun[i] = maxf(H.hit_stun[i], 0.25)
 				sim.emit({"t": "circle_hit", "x": H.x[i], "y": H.y[i], "el": w["el"]})

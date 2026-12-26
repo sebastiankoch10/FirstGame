@@ -176,26 +176,14 @@ func _frost(sim, v: Dictionary) -> void:
 	var near := 0
 	var push: bool = pulse_t >= v["pulse_every"]
 	var rr: float = v["radius"]
-	var reach := rr * (1.6 if chose("chain") else 1.0)       # Kaeltekette: the slow reaches further
-	var fz := chose("freeze")                                   # Einfrieren: the pulse holds them for a second
-	aura_n += 1
-	var sdmg := maxf(1.0, float(U.gm_round(4.0 + 2.0 * rank + hero.power * 0.5))) if chose("storm") and aura_n % 4 == 0 else 0.0
 	for i in H.count:
-		if H.hp[i] <= 0.0 or absf(H.x[i] - hero.x) > reach or absf(H.y[i] - hero.y) > reach:
+		if H.hp[i] <= 0.0 or absf(H.x[i] - hero.x) > rr or absf(H.y[i] - hero.y) > rr:
 			continue
 		var dd := U.pdist(H.x[i], H.y[i], hero.x, hero.y)
-		if dd > reach:
-			continue
-		slow(H, i, 30.0, v["slow"])
 		if dd > rr:
 			continue
+		slow(H, i, 30.0, v["slow"])
 		near += 1
-		if sdmg > 0.0:                                          # Schneesturm: every second the cold hurts
-			dmg(sim, i, sdmg, U.pdir(hero.x, hero.y, H.x[i], H.y[i]))
-			if H.hp[i] <= 0.0:
-				continue
-		if push and fz and not boss(H, i):
-			H.hit_stun[i] = maxf(H.hit_stun[i], 1.0)
 		if push and dd > 0.0 and not boss(H, i):
 			var pa := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
 			H.knock_vx[i] = clampf(H.knock_vx[i] + U.ldx(v["push"], pa), -190.0, 190.0)
@@ -206,23 +194,18 @@ func _frost(sim, v: Dictionary) -> void:
 		casts += 1
 		sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": rr, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 
-## Frosthauch, Frostfaehrte: her roll leaves frozen ground behind (spell_event_roll).
-func roll(sim) -> void:
-	if el == 1 and chose("trail"):
-		Fields.add(self, "frost", sim.hero.x, sim.hero.y, 52.0, 0.0, 3.0)
-
-## Frosthauch, Eispanzer: every slowed enemy in the circle takes 2 % off the damage she takes, at most a fifth.
-func taken_factor(sim) -> float:
-	if el != 1 or not chose("armor"):
-		return 1.0
-	var H: Horde = sim.horde
+## Once more right now (Ausweichen, Vergeltung): the cold pushes, every other circle strikes all who stand in it.
+func act(sim) -> void:
 	var hero: Hero = sim.hero
-	var rr: float = values(sim)["radius"]
-	var n := 0
-	for i in H.count:
-		if H.hp[i] > 0.0 and H.slow_time[i] > 0.0 and absf(H.x[i] - hero.x) <= rr and U.pdist(H.x[i], H.y[i], hero.x, hero.y) <= rr:
-			n += 1
-	return 1.0 - minf(0.2, n * 0.02)
+	if el == 1:
+		pulse_t = 1.0e6
+		aura_tick = 0.0
+		return
+	pulse = 0.25
+	casts += 1
+	var r: float = values(sim)["radius"]
+	area(sim, hero.x, hero.y, r, maxf(1.0, values(sim)["damage"]))
+	sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": r, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 
 ## Elmsfeuer: once a second a spark jumps from her to an enemy in the circle and on from enemy to enemy; everyone
 ## struck is shocked. With nobody in the circle it waits (fm_au_elm).

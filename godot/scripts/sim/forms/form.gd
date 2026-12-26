@@ -8,8 +8,7 @@ extends RefCounted
 var id := 0
 var key := ""                     # the form: "geschoss", "kette", "nova", "aura", "schild", "begleiter"
 var el := AbilityData.STEEL
-var el2 := -1                     # the orb in the second socket of an active ability (-1 empty): one of another element lets its hits react (Reactions.hit) and colours its Ladungshieb (Packs), the same one makes its hits stronger
-var mixed_in := false             # the second version of an ability, thrown by the Ladungshieb only (Packs.twins)
+var part_of := false              # what the runes of an ability leave (FormRune): no ability of the build
 var active := true
 var rank := 1
 var cooldown := 0.0               # active, without her weapon (tests, measuring): steps until the next cast; in the game 0, the hits throw it
@@ -20,29 +19,23 @@ var casts := 0
 ## "rock" (a ball of the element, radius `r`, turned by `spin`) or "" (nothing to see right now).
 var things: Array = []
 var next_thing := 1
-## Choice ranks 3, 6 and 9 (spell_variant_set): rank -> "a" or "b"; without a pick the first change counts. The pick
-## belongs to the form and stays when an orb changes the element.
-var picks := {}
-var heal_t := -9.0                # f_heal: when the last hit healed
-var fields: Array = []            # the small fields of the choice ranks (Fields, spell_fields)
-var shards := {}                  # Splitter, Zersplittern: enemy id -> [second until which it bursts at its death, damage]
-var _flags := {}
-var _flags_rank := -1
 var area_k := 1.0                 # what her equipment (later the talents) gives on top (tune): area, cooldown, fields,
 var cdr_k := 1.0                  # one more of the form
 var dur_k := 1.0
 var extra := 0
 var _more_key := "pj_"            # the value of her equipment that gives it
-## The rule checks of the forms measure without choice ranks (fmc_rules_test of the feature harness).
-static var rules_test := false
 static var bench_scale := 1.0      # measuring only (godot/tests/bench.gd): all damage of abilities times this
-## Thrown as if she stood elsewhere (Abilities.cast_at, the patterns of Packs): that ground point while it casts, INF else.
+## Thrown as if she stood elsewhere (Throws.there, the patterns of the runes): that ground point while it casts, INF else.
 ## What it leaves keeps the point ("at") and does not walk with the hero.
 var place := Vector2.INF
-var runes: Array[String] = []     # the runes in its sockets (Runes; only in the trial of the runes)
-var bare := false                 # no choice ranks: the trial of the runes has none
+var runes: Array[String] = []     # the runes in its sockets (Runes)
+## How much wider the lines of the ability that acts right now are (seg): the rune Riese. Set round its cast and step.
+static var wide := 1.0
+var _plain := {}                  # the values without the rune Riese, and with it
+var _giant := {}
 const THINGS_MAX := 72            # FM_FX_MAX: the oldest goes when more are running
 const THINGS_RUNES := 120         # with runes (Runes) an ability throws more at once
+const CALM_AT := 12               # so many things of an ability work in every step (turn)
 
 func setup(ability_id: int) -> void:
 	id = ability_id
@@ -59,7 +52,29 @@ func values(sim, lv: int = -1) -> Dictionary:
 	return values_at(sim.hero.power, rank if lv < 0 else lv)
 
 func values_at(power: float, lv: int) -> Dictionary:
-	return _chosen(AbilityData.values(id, lv, power, own_b6(), area_k, cdr_k, extra) if active else AbilityData.passive(id, lv, power))
+	var v := AbilityData.values(id, lv, power, area_k, cdr_k, extra) if active else AbilityData.passive(id, lv, power)
+	if not runes.has("riese"):
+		return v
+	if not is_same(v, _plain):
+		_plain = v
+		_giant = RuneWork.giant(v)
+	return _giant
+
+## How much larger it is: the rune Riese.
+func size() -> float:
+	return RuneWork.GIANT_R if runes.has("riese") else 1.0
+
+## One step of the ability, one cast: its lines are as wide as its runes make them.
+func run(sim) -> void:
+	wide = size()
+	step(sim)
+	wide = 1.0
+
+func fire(sim, v: Dictionary) -> bool:
+	wide = size()
+	var ok := cast(sim, v)
+	wide = 1.0
+	return ok
 
 ## Takes over what her equipment gives this ability (Abilities.step, each step): the area and cooldown of the hero
 ## (spell_area, spell_cdr), the duration of fields (dur_pct) and one more of its form (pj_<form>; only abilities that
@@ -69,108 +84,6 @@ func tune(sim) -> void:
 	cdr_k = sim.hero.spell_cdr
 	dur_k = 1.0 + sim.gear.stat("dur_pct") + sim.talents.stat("dur_pct")
 	extra = int(roundf(sim.gear.stat(_more_key)))          # Gear.form_extra
-
-## The second change of rank 6 of an ability with rows of its own is picked: it replaces the big step.
-func own_b6() -> bool:
-	return not rules_test and picks.get(6, "") == "b" and AbilityData.variant_key(id) == str(id) and not AbilityData.choice_rows(id).is_empty()
-
-# ---------------------------------------------------------------- choice ranks (spell_variants, form_choices)
-
-## Is change k in force (spell_var, fmc_on)? Its choice rank is reached, and it was picked or is the first without a pick.
-func chose(k: String) -> bool:
-	if rules_test or bare:
-		_flags = {}
-		_flags_rank = -1
-		return false
-	if _flags_rank != rank:
-		_flags = {}
-		var rows := AbilityData.choice_rows(id)
-		for r in rows.size():
-			if rank < (r + 1) * 3:
-				break
-			var row: Array = rows[r]
-			_flags[row[3] if picks.get((r + 1) * 3, "a") == "b" else row[0]] = true
-		_flags_rank = rank
-	return _flags.has(k)
-
-## The pick of choice rank r: "a" or "b".
-func pick(r: int, ab: String) -> void:
-	picks[r] = ab
-	_flags_rank = -1
-
-## The name of the change in force at choice rank r ("" below it).
-func pick_title(r: int) -> String:
-	var rows := AbilityData.choice_rows(id)
-	var n := int(r / 3.0)
-	if rank < r or rows.size() < n or n < 1:
-		return ""
-	var row: Array = rows[n - 1]
-	return row[4] if picks.get(r, "a") == "b" else row[1]
-
-## Values after the choice ranks of the form (fmc_values, fmc_pv): faster, larger, further, longer, one more.
-func _chosen(v: Dictionary) -> Dictionary:
-	chose("")
-	if _flags.is_empty():
-		return v
-	if not (_flags.keys()[0] as String).begins_with("f_"):
-		return v if active else _own_pv(v.duplicate())
-	var C := AbilityData.choice_cfg()
-	v = v.duplicate()
-	if active:
-		if _flags.has("f_cd"):
-			v["cooldown"] = maxf(18.0, float(U.gm_round(v["cooldown"] * C["cd"])))
-		if _flags.has("f_area"):
-			v["radius"] *= C["area"]
-		if _flags.has("f_range"):
-			v["range"] *= C["range"]
-			v["chain_range"] *= C["range"]
-		if _flags.has("f_dur"):
-			v["duration"] *= C["dur"]
-		if _flags.has("f_n1"):
-			if key == "kette":
-				v["chain_extra"] = 2
-			else:
-				v["stages"] += 1
-	else:
-		if _flags.has("f_pfast"):
-			for k in ["every", "recharge"]:
-				if v.has(k):
-					v[k] *= C["p_fast"]
-		if _flags.has("f_parea"):
-			for k in ["radius", "range", "width"]:
-				if v.has(k):
-					v[k] *= C["p_area"]
-		if _flags.has("f_pcap") and v.has("capacity"):
-			v["capacity"] = float(U.gm_round(v["capacity"] * C["p_cap"]))
-		if _flags.has("f_ppush") and v.has("push"):
-			v["push"] *= C["p_push"]
-	return v
-
-## The own choice ranks of the passives of before that change their values (spell_variant_pv3, ab3_golem_step).
-func _own_pv(v: Dictionary) -> Dictionary:
-	match id:
-		302:
-			if _flags.has("quick"):
-				v["recharge"] = 4.0
-			if _flags.has("burst"):
-				v["radius"] *= 2.0
-		303:
-			if _flags.has("quick"):
-				v["recharge"] = 6.0
-			if _flags.has("roots"):
-				v["capacity"] = maxf(1.0, float(U.gm_round(v["capacity"] * 0.5)))
-				v["heal"] *= 2.0
-		304:
-			if _flags.has("wide"):
-				v["radius"] = float(U.gm_round(v["radius"] * 1.3))
-		305:
-			if _flags.has("great"):
-				v["length"] *= 3.0
-				v["width"] *= 1.5
-		311:
-			if _flags.has("bark"):
-				v["hp"] *= 2.0
-	return v
 
 ## Kind of damage for the picture of a hit: 0 blade and steel, else element + 1 (1 fire, 2 ice, 3 lightning, ...).
 func kind() -> int:
@@ -192,12 +105,8 @@ func cast(_sim, _v: Dictionary) -> bool:
 func step(_sim) -> void:
 	pass
 
-## A field of this ability strikes at (x, y): a falling stone landed, the storm cell chose its enemy (Fields).
-func field_hit(_sim, _t: Dictionary, _x: float, _y: float) -> void:
-	pass
-
-## A field of this ability ends.
-func field_end(_sim, _t: Dictionary) -> void:
+## Passive: it works once more right now (the runes Ausweichen and Vergeltung).
+func act(_sim) -> void:
 	pass
 
 ## Learned or raised: the old rank is 0 when it is new.
@@ -211,6 +120,13 @@ func absorb(_sim, amount: float) -> float:
 ## Rows of the level-up card: [label, value at rank a, value at rank b].
 func rows(_power: float, _a: int, _b: int) -> Array:
 	return []
+
+## The same with what every ability that protects her does besides: less damage from every hit (AbilityData.ward).
+func all_rows(power: float, a: int, b: int) -> Array:
+	var r := rows(power, a, b)
+	if not active:
+		r.append(["Weniger Schaden", "%d %%" % roundi(AbilityData.ward(a) * 100.0), "%d %%" % roundi(AbilityData.ward(b) * 100.0)])
+	return r
 
 ## Passive: an enemy touches the hero, every moment of contact (spell_event_touch).
 func touch(_sim, _i: int) -> void:
@@ -261,6 +177,8 @@ func add_thing(t: Dictionary) -> Dictionary:
 		t["age"] = 0.0
 	if place != Vector2.INF:
 		t["at"] = place
+	if t.has("s") and runes.has("riese"):
+		t["s"] *= RuneWork.GIANT_R
 	things.append(t)
 	return t
 
@@ -274,6 +192,12 @@ func run_things(sim, fn: Callable) -> void:
 		if t["age"] >= t["dur"]:
 			things.remove_at(i)
 		i -= 1
+
+## Runes put dozens of things of one ability into the level, and what works on everyone near it asks the whole horde each
+## step. Beyond CALM_AT of them they take turns: 0 = not in this step, else for how many steps this one counts.
+func turn(sim, t: Dictionary) -> int:
+	var n := clampi(ceili(things.size() / float(CALM_AT)), 1, 5)
+	return n if (sim.tick + int(t["id"])) % n == 0 else 0
 
 ## The enemy a form with a direction aims at: the nearest one in reach.
 func goal(sim, reach: float) -> int:
@@ -325,40 +249,15 @@ func hit(sim, i: int, amount: float, dir: float) -> bool:
 	dmg(sim, i, maxf(1.0, amount), dir)
 	return true
 
-## Every blow of this ability on an enemy goes here: the changes of the choice ranks of its form (fmc_factor before,
-## fmc_hit after: more damage, against elites, low life, double hits, slowing, healing), then the horde; the blow
-## leaves its element or sets a reaction off (Reactions.hit).
+## Every blow of this ability on an enemy goes here, then to the horde; the blow leaves its element or sets a reaction off
+## (Reactions.hit), and its runes make something of it (RuneWork.hit).
 func dmg(sim, i: int, amount: float, dir: float) -> void:
 	var H: Horde = sim.horde
-	chose("")
-	var raw := amount
-	amount *= sim.ability_factor(el) * bench_scale   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
-	if el2 >= 0 and el2 == el:
-		amount *= Abilities.SAME_MORE                 # K85: two orbs of one element
-	if _flags.is_empty():
-		H.damage(sim, i, amount, kind(), dir, false, true, id)
-		sim.reactions.hit(sim, i, self, H.last_actual)
-		if not runes.is_empty():
-			sim.runes.hit(sim, self, i, raw, dir)
-		return
-	var C := AbilityData.choice_cfg()
-	var f := 1.0
-	if _flags.has("f_dmg"):
-		f *= C["dmg"]
-	if _flags.has("f_boss") and (boss(H, i) or H.is_elite(i)):
-		f *= C["boss"]
-	if _flags.has("f_exec") and not boss(H, i) and H.hp[i] < H.max_hp[i] * C["exec_below"]:
-		f *= C["exec"]
-	if _flags.has("f_crit") and sim.rng.randf() < C["crit_chance"]:
-		f *= 2.0
-	H.damage(sim, i, amount * f, kind(), dir, false, true, id)
-	var actual := H.last_actual
-	if _flags.has("f_slow") and not boss(H, i):
-		slow(H, i, C["slow_frames"], C["slow_factor"])
-	if _flags.has("f_heal") and sim.time - heal_t >= C["heal_gap"] and sim.hero.hp > 0.0 and sim.hero.hp < sim.hero.max_hp:
-		heal_t = sim.time
-		heal(sim, maxf(1.0, sim.hero.max_hp * C["heal_part"]))
-	sim.reactions.hit(sim, i, self, actual)   # after the slowing of the choice, as fmc_hit before rx_mark
+	var all: float = amount * sim.ability_factor(el) * bench_scale   # element, spell damage, Machtfluss of talents and equipment (apply_attack_damage)
+	H.damage(sim, i, all, kind(), dir, false, true, id)
+	sim.reactions.hit(sim, i, self, H.last_actual)
+	if not runes.is_empty():
+		sim.runes.work.hit(sim, self, i, amount, dir)
 
 ## Strikes everyone round a ground point (spell_v2_area); how many it struck.
 func area(sim, px: float, py: float, r: float, amount: float) -> int:
@@ -420,6 +319,7 @@ static func seg(H: Horde, ax: float, ay: float, bx: float, by: float, w: float) 
 	var out := PackedInt32Array()
 	var a := Vector2(ax, ay)
 	var b := Vector2(bx, by)
+	w *= wide
 	for i in around(H, (ax + bx) * 0.5, (ay + by) * 0.5, a.distance_to(b) * 0.5 + w):
 		var p := Vector2(H.x[i], H.y[i])
 		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) <= w + H.body_r[i]:
@@ -452,6 +352,13 @@ static func near_list(H: Horde, px: float, py: float, r: float, n: int, first: i
 ## Heals the hero; returns what it healed (the picture shows it). The equipment heals heal_pct of it more, within
 ## her life (run_stats_heal, equipment_heal_bonus).
 func heal(sim, amount: float) -> float:
+	var h := gain(sim, amount, "ab_heal")
+	if not runes.is_empty():
+		sim.runes.work.healed(sim, self, h)
+	return h
+
+## The heal itself, shown by event `t`.
+func gain(sim, amount: float, t: String) -> float:
 	var hero: Hero = sim.hero
 	var h := clampf(amount, 0.0, hero.max_hp - hero.hp)
 	if h > 0.0:
@@ -460,7 +367,7 @@ func heal(sim, amount: float) -> float:
 		hero.hp += h
 		sim.healed += h
 		sim.stats.heal(id, h, sim.time)
-		sim.emit(tag("ab_heal", {"x": hero.x, "y": hero.y, "amount": h}))
+		sim.emit(tag(t, {"x": hero.x, "y": hero.y, "amount": h}))
 	return h
 
 ## Is the ground point inside the play area and free of walls (a rolling stone, a thrown enemy stop there)?
@@ -515,9 +422,9 @@ static func fmt(v: float) -> String:
 
 const TIME_ROW := "Dauer des Auto-Hits"
 
-## How long the hit takes that throws it, at two ranks: the row of an active ability on its cards (Packs.wind).
+## How long the hit takes that throws it, at two ranks: the row of an active ability on its cards (Blows.wind).
 func time_row(va: Dictionary, vb: Dictionary) -> Array:
-	return [TIME_ROW, secs(Packs.wind(self, va["cooldown"]) / 60.0), secs(Packs.wind(self, vb["cooldown"]) / 60.0)]
+	return [TIME_ROW, secs(Blows.wind(self, va["cooldown"]) / 60.0), secs(Blows.wind(self, vb["cooldown"]) / 60.0)]
 
 static func secs(v: float) -> String:
 	return ("%.2f s" % v) if absf(v * 10.0 - roundf(v * 10.0)) > 0.001 else ("%.1f s" % v)

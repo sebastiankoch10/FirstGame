@@ -31,7 +31,6 @@ const FONTS := [["Barlow, Barlow Condensed", "Jeremy Tribby"], ["Cinzel", "Natan
 const RESUME := "Spiel fortsetzen"   # first while the save game keeps a run (RunSave)
 const CONFIRM := ["Gespeicherten Lauf verwerfen", "Zurueck"]
 const TEST := "Testmodus"         # the last entry while TestMenu.ENABLED (boss_test_enabled)
-const RUNES := "Runen-Probe"       # the trial of the runes (Runes): the test mode opened at its row
 const TEST_X := 150.0             # the rows of the test mode and the card beside them
 const TEST_W := 1040.0
 const TEST_Y := 290.0
@@ -116,7 +115,7 @@ func _go(m: String, s: int = 0) -> void:
 		story.load_from(Saves.read(Saves.STORY))
 	if m == "main" or m == "new_confirm":
 		saved = Saves.run_read()
-		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN + ([RUNES, TEST] if TestMenu.ENABLED else [])
+		main_list = ([RESUME] if not saved.is_empty() else []) + MAIN + ([TEST] if TestMenu.ENABLED else [])
 	if m == "test":
 		TestMenu.seed_fresh = true
 
@@ -329,9 +328,6 @@ func _activate(i: int) -> void:
 					_go("slots", Saves.slot - 1)
 				"Beenden":
 					get_tree().quit()
-				RUNES:
-					TestMenu.cfg["mode"] = "runes"
-					_go("test", TestMenu.rows().size() - 2)       # on "Probe starten"
 				TEST:
 					_go("test", 0)
 		"new_confirm":
@@ -672,8 +668,6 @@ func _main_sub(label: String) -> String:
 			return "Das Talentnetz jeder Klasse - %d Punkte im Konto" % account.points_total()
 		"Spielstand wechseln":
 			return "%s ist geladen" % Saves.title(story.name)
-		RUNES:
-			return "Zum Ausprobieren: Runen in den Zaubern statt Paketen und Kugeln"
 		TEST:
 			return "Bosskampf, freie Szene oder Lauf ab Minute X - nur fuer die Entwicklung"
 	return ""

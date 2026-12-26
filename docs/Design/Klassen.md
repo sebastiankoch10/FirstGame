@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-25
+updated: 2026-12-26
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -157,22 +157,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - **Ton in drei Schichten:** Zug der Klinge beim Schlag, schwerer Aufprall beim ersten Kontakt, Nachklang bei den Abschlüssen.
   - ~~**Schleife aus Zauber und Combo-Hit:** Zauber markieren Gegner; die Combo-Hits (Hit 3, 6, 9) zünden die Marken.~~ (ersetzt am 25.12.2026: Die Waffe zündet keine Reaktion mehr, [[Progression & Builds]] „Zauber reagieren miteinander“.) ~~Sie geben eine Ladung, Hit 9 dazu eine makellose Ladung.~~ Seit 08.12. laden sie die Ladungen der drei Combos; makellose Ladungen hat die Samurai nicht mehr.
   - **Konter:** Weicht sie dem schweren Schlag eines Gegners im letzten Moment aus ([[Kampf & Begegnungen]] 7), kommt ihr nächster Hieb sofort mit verkürztem Ausholen, 1,5-fachem Schaden und als Combo-Hit. Die Hit-Folge bleibt dabei erhalten.
-- **Drei Combos (Nutzer 08.12.2026, Spieltest [[Bugs & Ideen]] 33; Werte freigegeben, Ausführung des Agenten). Ersetzt am 25.12.2026 (Nutzer) durch „Pakete: ein Zauber je Hieb“ ([[Progression & Builds]]):** Neun Auto-Hits in drei Paketen, die mit der Zeit des Laufs kommen, jeder wirft einen Zauber; Posen, Reichweiten und Formen der neun Hiebe, der Ablauf des Finales mit seinen Schwertkreisen und der Konter bleiben. Bis dahin galt:
-  - **Combo 1 (Hits 1–3):** Schnitt, Stich, Fächer, je Hieb etwa 1 s, Schaden 40. Sie wiederholt sich. Ab dem zweiten großen Knoten gibt jeder Combo-Hit, der trifft, eine Ladung, **seit 09.12.2026 (Nutzer) höchstens bis zur zweiten:** Die dritte Ladung gibt nur der Combo-Hit 6, man arbeitet sich hoch.
-  - **Combo 2 (Hits 4–6), ab zwei Ladungen** (zweiter großer Knoten „Klingentanz“): drei schnelle Schnitte rundum in 0,5 s, im Stehen und im Laufen, je ×0,6, Kreis 120 px um sie. Ihr Combo-Hit gibt eine Ladung. Ohne das Finale verbraucht das Ende von Combo 2 die Ladungen.
-  - **Finale (Hits 7–9), mit drei Ladungen** (vierter großer Knoten „Finale“); es verbraucht sie. Ablauf:
-    - zwei schnelle Hiebe, je ×1 (Wert des Agenten, nicht freigegeben);
-    - 2 s Aufladen mit leuchtender Klinge;
-    - Rundumschnitt ×4, Radius 170;
-    - danach ~~5 s lang~~ drei Schwertkreise (seit 17.12.2026, Nutzer: „zu stark, weil er sich etwa 10 Sekunden lang immer wieder auslöst … Der Kreis selbst soll bleiben“), alle 0,5 s einer von ihr aus bis 400 px, je ×1,5.
-
-    Fehlen nach Combo 2 die drei Ladungen, folgt wieder Combo 2. Nach dem Finale beginnt Combo 1.
-  - **Treffer:** Ein eingesteckter Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurück. Stufe und Ladungen bleiben. Das Finale ist geschützt; der Schaden trifft sie normal.
-  - **Anzeige:** Die Ladepunkte stehen in der Auto-Hit-Leiste zwischen den Combos, ein Punkt je Ladung, von links gefüllt: zwei vor Combo 2 (Ladung 1 und 2), einer vor dem Finale (Ladung 3) ([[Godot-Fassung|UI, HUD & Menüs]]). ~~drei vor dem Finale~~ ersetzt am 10.12.2026 abends (Spieltest: „einer je Ladung“; sie hat höchstens drei Ladungen).
-  - **Talente:** Die Ladungen gehören zu den Combos.
-    - Der dritte große Knoten „Ladung“ gibt den Schwertkreisen sein Element; Rang 2: Schwertkreise +50 %.
-    - Der vierte „Finale“ bringt die Hits 7–9; Rang 2: Rundumschnitt +50 %.
-    - Die Samurai hat keine Entladung und keine makellosen Ladungen mehr.
+- **Neun Hiebe (Nutzer 25. und 26.12.2026; ersetzt „Drei Combos“ vom 08.12. und die Pakete vom 25.12.; [[Progression & Builds]] „Runen in den Zaubern“):** Hieb 1–3 (Schnitt, Stich, Fächer) von Anfang an, 4–6 (schnelle Schnitte rundum, Kreis 120 px) nach dem Boss von Minute 10, 7–9 nach dem von Minute 20; jeder wirft den nächsten Zauber. Jeder dritte Hieb ist der starke. Mit Hieb 9 laufen drei Schwertkreise von ihr aus, alle 0,5 s einer bis 400 px, je ×1,5 (seit 17.12.2026, Nutzer: „zu stark, weil er sich etwa 10 Sekunden lang immer wieder auslöst … Der Kreis selbst soll bleiben“). Die Samurai hat keine Entladung und keine makellosen Ladungen; ein Treffer an ihr setzt die Folge nicht zurück.
   - **Bilder:** Bis zur Lieferung von Codex (Auftrag `FirstGame_ArtPack/characters/AUFTRAG_CODEX_SAMURAI_COMBOS_2026-12.md`) leiht das Spiel die Posen der schweren Hiebe:
     - Hit 4: Doppelschnitt; Hit 5 und 8: Kreuzschnitt; Hit 6: Fächersturm; Hit 7: Iai; Hit 9: Mondsichel.
     - Die Schwertkreise sind die Druckwelle von Hit 9.

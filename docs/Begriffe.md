@@ -36,7 +36,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Wächter:** die Elite, die an einem Wachort ruht, bis man hingeht (im Wald der Wurzelwächter). → [[Kampf & Begegnungen]] 7
 - **Truhe:** gibt eine freie Wahl wie ein Stufenaufstieg.
 - **Etage:** ein Stockwerk der Karte. Der Weg zur nächsten öffnet sich, wenn alle Aufgaben erledigt sind. → [[Karten & Etagen]]
-- **Ereignis:** ein freiwilliger Kampf auf der Karte, etwa eine **Arena** (Kampf gegen ihren Wächter) oder ein **Wellenkreis** (einen Kreis über drei Wellen halten). Die Belohnung ist eine Elementkugel. → [[Karten & Etagen]]
+- **Ereignis:** ein freiwilliger Kampf auf der Karte, etwa eine **Arena** (Kampf gegen ihren Wächter) oder ein **Wellenkreis** (einen Kreis über drei Wellen halten). Die Belohnung ist eine Rune aus dreien. → [[Karten & Etagen]]
 - **Bosshalle:** der Raum einer Welt, in dem der Boss wartet.
 
 ## Figuren und Gegner
@@ -51,20 +51,16 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 
 ## Kampf
 - **Auto-Hit** (auch Hieb): der Angriff der Klassenwaffe. Er läuft von selbst und wirft jedes Mal genau einen aktiven Zauber. Drei hat man von Anfang an, sechs nach dem Boss von Minute 10, neun nach dem von Minute 20.
-- **Paket:** drei Auto-Hits und ihr Ladungshieb. Es gibt drei; sie laufen der Reihe nach und beginnen dann von vorn.
-- **Ladungshieb:** der starke vierte Hieb eines Pakets. Er kommt, wenn drei Hiebe getroffen haben, und wirft den Zauber des Pakets in dessen Form. Er ersetzt das ältere Wort **Combo-Hit** (auch „Kombo-Abschluss“ oder „Hit 3, 6, 9“).
-- **Form des Pakets:** wie der Zauber beim Ladungshieb fliegt: **Fächer** (drei nebeneinander), **Echo** (dreimal kurz nacheinander) oder **Rundum** (in alle Richtungen). Nicht die Form des Zaubers selbst. Man wählt sie nach den Bossen von Minute 10 und 20 in einem Fenster, das von selbst aufgeht.
-- **Finale:** der letzte Hieb von Paket 3, alle drei Zauber auf einmal.
-- **Lufthieb:** ein Hieb ohne Gegner in Reichweite der Waffe. Der Zauber fliegt trotzdem, einen Ladungspunkt gibt es nicht.
-- **Zweite Fassung:** derselbe Zauber im Element seiner zweiten Kugel; der Ladungshieb mischt sie dazu. → [[Progression & Builds]] „Pakete: ein Zauber je Hieb“
-- **Ladungspunkt, Ladung, Entladung:** die Belohnung für sauberes Spielen. Jeder Treffer gibt einen Ladungspunkt; wer getroffen wird, beginnt das laufende Paket neu. Bei der Arkanistin laden die Ladungshiebe dazu die Arkane Welle und, ohne Treffer an ihr, den Sternenstrahl.
+- **Jeder dritte Hieb:** der starke Hieb einer Reihe (3, 6 und 9). Was Talente und Ausrüstung für ihn geben, gilt nur dort. Er ersetzt seit 26.12.2026 den **Ladungshieb** (und davor „Combo-Hit“, „Kombo-Abschluss“).
+- **Lufthieb:** ein Hieb ohne Gegner in Reichweite der Waffe. Der Zauber fliegt trotzdem.
+- **Ladung, Entladung** (nur Arkanistin): Jeder dritte Hieb lädt ihre Arkane Welle und, ohne Treffer an ihr, den Sternenstrahl; drei Ladungen entladen sich von selbst.
 - **Rolle:** das Ausweichen. Sie schützt für einen kurzen Moment.
 - **Warnung** (auch Vorzeichen, Telegraph): alles, was eine Attacke vor dem Treffer ankündigt. Die Attacke zeigt es selbst, es gibt keine eigene Markierung. → [[Kampf & Begegnungen]] 5
 - **Aktive Phase:** die Zeit, in der eine Attacke Schaden machen kann.
 - **Gefahrenfläche:** eine Fläche am Boden, die Schaden macht. → [[Godot-Fassung|Telegraphs & Gefahrenflächen]]
 - **Trefferkreis:** der Kreis unter den Füßen der Heldin, so breit wie ihr Körper. Nur er kann getroffen werden, von Flächen und von Geschossen; ihr Schatten ist genau so groß. Früher: Trefferkern in der Körpermitte. → [[Kampf & Begegnungen]] 2
 - **Blaues Pack:** eine Gruppe Monster, die blau leuchtet; alle haben dieselbe Fähigkeit (Feuerspur, Explosiv, Gewitter …). → [[Kampf & Begegnungen]] 7
-- **Gelbes Pack:** ein starker Anführer (die Elite) mit mehreren Fähigkeiten und seine Gruppe, die eine davon teilt. Im Code heißen beide `FoePacks`; `Packs` sind dort die Pakete der Heldin.
+- **Gelbes Pack:** ein starker Anführer (die Elite) mit mehreren Fähigkeiten und seine Gruppe, die eine davon teilt. Im Code heißen beide `FoePacks`.
 - **Normaler Hieb** (eines Bosses): ein schneller Angriff ohne Namensleiste zwischen den großen Angriffen. → [[Boss-Design]] E6
 - **Großer Angriff:** ein Angriff eines Bosses mit Namensleiste.
 - **Aufgabe** (eines Bosses): ein großer Angriff, bei dem man etwas Bestimmtes tun muss, zum Beispiel wegsehen, hinter den Mond laufen oder Pilze austreten. → [[Boss-Design]] E6
@@ -73,27 +69,22 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Godot-Fassung|Spielgefühl]]
 
 ## Fähigkeiten und Elemente
-- **Fähigkeit:** was man im Lauf wählt und verbessert. Es gibt drei aktive Plätze (jeder Auto-Hit wirft eine) und drei passive (wirken von selbst). Der Nutzer sagt auch **Zauber** für die aktiven und **Passive** für die passiven.
-- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem der sieben Elemente oder ohne Element (Stahl); in jedem Level sind alle 128 möglich. **Neu würfeln** zieht drei andere Karten.
-- **Rang:** die Stufe einer Fähigkeit, 1 bis 9.
-- **Wahlrang:** Rang 3, 6 und 9. Dort bietet die Karte zwei Veränderungen an, man nimmt eine. Rang 6 ist der **große Sprung**.
+- **Fähigkeit** (der Nutzer sagt auch **Zauber**): was man im Lauf wählt und verbessert. Bis zu vier **angreifende Zauber** (jeder Auto-Hit wirft den nächsten) und ein **Schutzzauber** (wirkt von selbst; früher „Passive“).
+- **Stufenaufstieg** (auch Level-up): drei Karten zur Wahl, eine neue Fähigkeit oder eine Verbesserung; jeder zehnte bringt eine Rune aus dreien. Eine neue Fähigkeit kommt in der Godot-Fassung als **fertiger Zauber**: schon mit einem der sieben Elemente oder ohne Element (Stahl); in jedem Level sind alle 128 möglich. **Neu würfeln** zieht drei andere Karten.
+- **Rang:** die Stufe einer Fähigkeit, 1 bis 9. Mit Rang 1, 3, 5, 7 und 9 öffnet sich je ein Runenplatz; Rang 6 ist der **große Sprung**.
 - **Form:** die Idee einer Fähigkeit. Es gibt zehn aktive (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). → [[Formen & Elemente]]
 - **Element:** das Thema einer Fähigkeit: Feuer, Eis, Blitz, Wind, Erde, Licht oder Dunkelheit.
 - **Fassung:** eine Form mit einem Element. Jede ist eine eigene Fähigkeit mit eigenem Namen (Kette und Blitz ergeben den Kettenblitz). Auch die Elementversion der Auto-Hits heißt Fassung.
 - **Handschrift:** woran man ein Element erkennt, im Bild und in der Wirkung. → [[Formen & Elemente]] 2
-- **Reaktion:** was geschieht, wenn auf einem Gegner zwei verschiedene Elemente zusammenkommen, etwa Dampf aus Feuer und Eis: von zwei Zaubern oder von einem Zauber mit zwei Kugeln. Die Waffe löst keine aus. → [[Formen & Elemente]] 5
+- **Reaktion:** was geschieht, wenn auf einem Gegner zwei verschiedene Elemente zusammenkommen, etwa Dampf aus Feuer und Eis, von zwei Zaubern. Die Waffe löst keine aus. → [[Formen & Elemente]] 5
 - **Fusion:** gibt es seit 25.12.2026 nicht mehr. Früher verschmolzen zwei aktive Fähigkeiten auf Rang 9 zu einer neuen.
 - **Gabe:** eine seltene Karte, die die Reaktion von zwei Elementen deiner Zauber verstärkt; höchstens eine je Lauf. → [[Godot-Fassung|Zauber & Passiva]]
 - **Partikel:** liegen in der Welt und werden eingesammelt. Sie sind die Erfahrung des Laufs (goldene Linie über der Leiste) und zählen zugleich auf das Elementarkonto ihres Elements.
 - **Elementarkonto:** je Element eines, dauerhaft im Spielstand. Damit kauft man im Talentfenster Elementfassungen der Auto-Hits; der Stand steht nur dort, nicht im HUD (seit 25.12.).
-- **Elementarbehältnis:** je Element eines, nur im Lauf, im HUD rechts als **Rosette** aus sieben Kugeln. Hat es eine Aufladung, zieht man sein Element im **Ziehmenü** in einen Sockel. Im ersten Sockel **schmiedet** es die Fähigkeit **um**: Sie wird zur Fassung mit diesem Element.
-- **Elementkugel:** fällt von Bossen und aus Ereignissen. Aufgehoben gibt sie dem Behältnis ihres Elements eine Aufladung.
-- **Rune** (bisher nur in der Runen-Probe): ein Stein, der in einen Zauber gesetzt wird und ihn verändert. Sechs gibt es: **Fächer**, **Echo**, **Salve** (dreimal kurz nacheinander), **Rundum**, **Splitter** (Getroffene zerspringen in kleine Geschosse), **Spur** (der Boden wirkt weiter). → [[Progression & Builds]] „Runen in den Zaubern“
-- **Runenplatz:** der Platz für eine Rune in einem Zauber, bis zu fünf. **Schutzplatz:** der eine Platz für einen passiven Zauber.
-- **Runen-Probe:** der eigene Modus im Titel, in dem die Runen ausprobiert werden; das normale Spiel bleibt, wie es ist.
-- **Sockel:** der Platz für eine Elementkugel. Eine aktive Fähigkeit hat zwei, eine passive einen, der Auto-Hit einen. Die Kugel im zweiten Sockel zündet mit der ersten ihre Reaktion und färbt den Ladungshieb, oder sie macht die Fähigkeit stärker (gleiches Element). Im HUD ist jede Kugel ein **Edelstein** an ihrem Platz.
+- **Rune:** ein Stein, der in einen Zauber gesetzt wird und ihn verändert. Man findet Runen bei Bossen, Eliten, Arenen und Wellenkreisen. Vierzehn gibt es: **Fächer**, **Echo**, **Salve** (dreimal kurz nacheinander), **Rundum**, **Splitter** (Getroffene zerspringen in kleine Geschosse), **Spur** (der Boden wirkt weiter), **Sprung** (springt auf weitere Gegner), **Sog** (zieht zusammen), **Zünder** (wer stirbt, explodiert), **Riese**, **Ausweichen**, **Vergeltung**, **Blutrune**, **Schutzrune**. → [[Progression & Builds]] „Runen in den Zaubern“
+- **Runenplatz:** der Platz für eine Rune in einem Zauber, bis zu fünf. **Schutzplatz:** der eine Platz für den Schutzzauber.
 
-Regel für Partikel, Konto, Behältnis und Kugel: [[Progression & Builds]] „Elementarbehältnisse und Elementarkonto“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].
+Regel für Partikel, Konto und Reaktionen: [[Progression & Builds]] „Elementarkonto und Reaktionen“. Was davon in Godot gebaut ist, steht in [[Godot-Fassung]] und [[Godot-Fassung|Elemente]].
 
 ## Talente und Ausrüstung
 - **Talent:** eine dauerhafte Verbesserung einer Klasse, bezahlt mit Talentpunkten. Man kann sie jederzeit zurücksetzen.
@@ -139,9 +130,10 @@ Sie stehen noch in älteren Texten und im Code. In neuen Texten gilt die rechte 
 
 | Alt | Heute |
 |---|---|
-| Kugel (für den Behälter eines Elements) | Elementarbehältnis |
+| Kugel, Elementkugel, Elementarbehältnis, Rosette, Ziehmenü, Sockel | entfallen (Runen) |
 | Kugelschritt | entfallen |
-| Kombo-Abschluss, Abschluss, Combo-Hit, Hit 3, 6, 9 | Ladungshieb (und Finale) |
+| Kombo-Abschluss, Abschluss, Combo-Hit, Ladungshieb, Finale | jeder dritte Hieb |
+| Paket (drei Hiebe der Heldin), Form des Pakets, Wahlrang | entfallen (Runen) |
 | Kombo | Combo |
 | Warnfläche, Marker | Warnung, Vorzeichen |
 | Trefferhöhe, Trefferart, Trefferkern | Trefferkreis |

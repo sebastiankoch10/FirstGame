@@ -256,7 +256,6 @@ func test_heavy_touch() -> void:
 func _heavy_run(id: int, life: float = 1.0e6, elite: bool = false, roll: bool = false) -> Sim:
 	var s: Sim = T.quiet()
 	s.heavy.enabled = false
-	s.elements.interim = false
 	s.time = 120.0
 	s.abilities.give(s, id, 1)
 	s.abilities.enabled = true

@@ -427,7 +427,6 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 	sim.abilities.after_hit(sim)                              # the heal of a broken life shield (pv3_after_damage)
 	if taken > 0.0:                                           # a hit the shield took whole is no hit taken
 		last_hurt_t = sim.time
-		sim.packs.broken(sim.time)
 		sim.hits_taken += 1
 		sim.last_hurt = src
 	hurt_blink = HURT_BLINK

@@ -65,7 +65,6 @@ func _stand_still(sim) -> void:
 	for f in sim.abilities.active + sim.abilities.passive:
 		if f.active:
 			f.things.clear()
-		f.fields.clear()
 	var A: Arcane = sim.arcane
 	for list: Array in [A.waves, A.beams, A.fields, A.bolts, A.areas, sim.heavy.waves]:
 		list.clear()

@@ -5,7 +5,6 @@ extends RefCounted
 ##   it sets the reaction of the two off with the damage of the hit and uses it up, with the burning, the slowing and the
 ##   ice it brought (rx_spend): all abilities react with each other, all 21 pairs (user 25.12.2026, "Zwischen allen
 ##   Elementen"; with the fusions gone, "nur die Attacke reagiert mit dem Element" of the same day left too little).
-##   An ability with orbs of two elements sets its own pair off by itself, before anything that lies on the enemy.
 ##   One enemy reacts at most every 1.5 s and only while fewer than 40 reactions wait. Names and card lines in
 ##   abilities.json "reactions", from rx_pair. H.rx_el also colours the figure.
 ## - Everyone a throw hits reacts, but reactions do not pile up (user 25.12.2026, "Ueberall, ohne Stapeln"): an enemy
@@ -76,8 +75,8 @@ static func lead(seconds: float) -> float:
 
 # ---------------------------------------------------------------- hits
 
-## A hit of ability f reached enemy i with `amount` after its factors: its two orbs react, or its element with the one
-## another ability left there; otherwise it leaves its own.
+## A hit of ability f reached enemy i with `amount` after its factors: its element reacts with the one another ability
+## left there; otherwise it leaves its own.
 func hit(sim, i: int, f: Form, amount: float) -> void:
 	if amount <= 0.0 or f.el < 0:
 		return
@@ -85,10 +84,7 @@ func hit(sim, i: int, f: Form, amount: float) -> void:
 	var now: float = sim.time
 	if H.rx_spell_t[i] <= now and pending.size() < int(time_of("spell_queue")):
 		var on := state_of(sim, i)
-		if reacts(f):
-			H.rx_spell_t[i] = now + time_of("spell_gap")
-			ignite(sim, f.el2, f.el, i, amount)
-		elif not pair(f.el, on).is_empty():
+		if not pair(f.el, on).is_empty():
 			H.rx_spell_t[i] = now + time_of("spell_gap")
 			_spend(H, i)
 			ignite(sim, f.el, on, i, amount)
@@ -112,10 +108,6 @@ func _spend(H: Horde, i: int) -> void:
 static func strikes(f: Form) -> bool:
 	return f.key != "heilung" and not [303, 304, 307, 310].has(f.id)
 
-## Does f carry orbs of two elements? Then its hits react without another ability.
-static func reacts(f: Form) -> bool:
-	return f != null and f.el >= 0 and f.el2 >= 0 and f.el2 != f.el and not pair(f.el, f.el2).is_empty()
-
 ## A blow of her weapon under the wings of light leaves a mark of light: 15 % more damage while it lasts.
 func weapon_hit(sim, i: int) -> void:
 	if wings_until > sim.time:
@@ -132,13 +124,12 @@ func ignite(sim, a: int, b: int, i: int, base: float) -> void:
 
 # ---------------------------------------------------------------- the gift
 
-## The pairs of elements [a, b] her active abilities can set off: between all of them, every orb counts.
+## The pairs of elements [a, b] her active abilities can set off: between all of them.
 static func pairs_of(ab: Abilities) -> Array:
 	var els: Array = []
 	for f: Form in ab.active:
-		for el in [f.el, f.el2]:
-			if el >= 0 and not els.has(el):
-				els.append(el)
+		if f.el >= 0 and not els.has(f.el):
+			els.append(f.el)
 	els.sort()
 	var out: Array = []
 	for i in els.size():
@@ -156,7 +147,7 @@ func offers(ab: Abilities) -> Array:
 		out.append({"type": "duo", "id": GIFT, "level": 0, "active": false, "key": key(q[0], q[1]), "el": q[0], "el2": q[1]})
 	return out
 
-## Does this ability work round the hero (Packs: its Ladungshieb unfolds it beside her)?
+## Does this ability work round the hero (RuneWork.kind_of)?
 static func around(id: int) -> bool:
 	return AbilityData.form_key(id) == "nova" or AROUND.has(id)
 
@@ -525,8 +516,22 @@ func _pillars(sim) -> void:
 		if p["t"] <= 0.0:
 			pillars.remove_at(i)
 		else:
-			Fields._pillar(sim, p)
+			_wall(sim, p)
 		i -= 1
+
+## An ice pillar is a wall: an enemy inside one is pushed out (spell_pillars_push).
+static func _wall(sim, p: Dictionary) -> void:
+	var H: Horde = sim.horde
+	var r := 20.0 + Horde.CONTACT_R
+	for e in H.in_radius(p["x"], p["y"] - 10.0, r):
+		var d := U.pdist(p["x"], p["y"], H.x[e], H.y[e])
+		if d < r:
+			var a := U.pdir(p["x"], p["y"], H.x[e], H.y[e]) if d > 0.01 else 90.0
+			var nx: float = p["x"] + U.ldx(r, a)
+			var ny: float = p["y"] + U.ldy(r, a)
+			if not sim.map.blocked(nx, ny, Horde.CONTACT_R):
+				H.x[e] = nx
+				H.y[e] = ny
 
 ## The fields of the reactions (rx_field_step, rx_field_step_k72, combo_field_step for magma and the knight).
 func _fields(sim) -> void:

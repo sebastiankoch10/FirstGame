@@ -9,6 +9,7 @@ const PATH := "res://data/abilities.json"
 const MAX_RANK := 9
 const BIG_FROM := 6               # the big step of the old abilities (spell_final_share)
 const STEEL := -1
+const ELEMENTS := 7               # fire, ice, lightning, wind, earth, light, darkness
 
 ## GameMaker's round for the value formulas of the passives.
 class Calc:
@@ -77,47 +78,18 @@ static func cfg(table: String) -> Dictionary:
 static func rule(key: String) -> float:
 	return data()["rules"][key]
 
-## Rows of the choice ranks 3, 6 and 9 of an ability: [key A, name A, text A, key B, name B, text B] per rank. The 20
-## abilities of before have rows of their own (spell_variant_defs), every other ability those of its form (fmc_form_defs).
-static func choice_rows(id: int) -> Array:
-	var C: Dictionary = data()["choices"]
-	if (C["own"] as Dictionary).has(str(id)):
-		return C["own"][str(id)]
-	return C["forms"].get(str(form_of(id)), [])
-
-## Under which key the picks of an ability are kept (fmc_variant_key): its own id when it has rows of its own, else
-## its form ("f401"), so the picks stay when an orb turns Spuerklinge into Walzstein.
-static func variant_key(id: int) -> String:
-	if (data()["choices"]["own"] as Dictionary).has(str(id)):
-		return str(id)
-	if (data()["choices"]["forms"] as Dictionary).has(str(form_of(id))):
-		return "f%d" % form_of(id)
-	return str(id)
-
-## Is `rank` a choice rank (spell_variant_rank)?
-static func choice_rank(rank: int) -> bool:
-	return rank == 3 or rank == 6 or rank == 9
-
-## The numbers of the choice ranks of the forms (fmc_config).
-static func choice_cfg() -> Dictionary:
-	return data()["choices"]["cfg"]
-
-static func slots(active: bool) -> int:
-	return int(data()["slots"]["active" if active else "passive"])
-
-## Values of an active ability at a rank (spell_v2_values, without the choice ranks). `no_big`: the second change of
-## rank 6 of an ability with rows of its own replaces the big step (spell_final_share). area and cdr: the hero's
+## Values of an active ability at a rank (spell_v2_values). area and cdr: the hero's
 ## spell_area and spell_cdr (equipment, later talents); extra: one more projectile, impact, creature or jump of its form
 ## from the equipment (equipment_form_extra).
-static func values(id: int, rank: int, power: float, no_big: bool = false, area: float = 1.0, cdr: float = 1.0, extra: int = 0) -> Dictionary:
-	var key := [id, rank, power, no_big, area, cdr, extra, bare]
+static func values(id: int, rank: int, power: float, area: float = 1.0, cdr: float = 1.0, extra: int = 0) -> Dictionary:
+	var key := [id, rank, power, area, cdr, extra, bare]
 	if _cache.has(key):
 		return _cache[key]
 	var d := entry(id)
 	var lv := clampi(rank, 1, MAX_RANK)
 	var sc: Dictionary = d["scaling"]
 	var damage := float(U.gm_round((d["base_damage"] * (1.0 + (lv - 1) * sc["level"]) + power * sc["power"]) * d.get("balance", 1.0)))
-	var hi := 1.0 if lv >= BIG_FROM and d.has("final") and not no_big else 0.0
+	var hi := 1.0 if lv >= BIG_FROM and d.has("final") else 0.0
 	var fin: Dictionary = d.get("final", {})
 	var fa: float = 1.0 + (fin.get("area", 1.0) - 1.0) * hi
 	var fr: float = 1.0 + (fin.get("range", 1.0) - 1.0) * hi
@@ -162,6 +134,18 @@ static func tune(id: int, rank: int) -> float:
 static func _tuned(damage: float, f: float) -> float:
 	return damage if f == 1.0 or damage <= 0.0 else maxf(1.0, float(U.gm_round(damage * f)))
 
+## The one ability that protects her stands where three stood (user 26.12.2026: one place, she shall live as long as
+## before): what it heals and what it takes counts GUARD_K times, and while she has it she takes less of every hit, more
+## with its rank. tests/tools/godot/balance.py measures it (docs/Systeme/Godot-Fassung.md "Runen").
+const GUARD_K := 2.0
+const GUARD_KEEPS := ["regen", "heal", "capacity", "per_enemy", "cap", "hp", "share", "part"]
+const PART_MOST := 0.7            # Phoenixfeder and Eisherz give back a part, never all
+const WARD := 0.25
+const WARD_RANK := 0.015
+
+static func ward(rank: int) -> float:
+	return 0.0 if bare else WARD + WARD_RANK * clampi(rank, 1, MAX_RANK)
+
 ## Values of a passive ability at a rank (pv3_values, fm_pv_values): an ability of its own carries the formulas of its
 ## form with its own factor.
 static func passive(id: int, rank: int, power: float) -> Dictionary:
@@ -176,6 +160,8 @@ static func passive(id: int, rank: int, power: float) -> Dictionary:
 	var v := {"level": int(lv)}
 	for field in F:
 		v[field] = _formula(F[field], lv, power, k)
+		if not bare and GUARD_KEEPS.has(field):
+			v[field] = minf(v[field] * GUARD_K, PART_MOST if field == "share" or field == "part" else INF)
 	_cache[key] = v
 	return v
 

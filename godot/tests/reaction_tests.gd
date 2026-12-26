@@ -10,7 +10,7 @@ func run_all(runner) -> void:
 	test_data()
 	test_no_pile()
 	test_between()
-	test_two_orbs()
+	test_steam()
 	test_gap()
 	test_all_pairs()
 	test_burst_pairs()
@@ -34,12 +34,6 @@ func _foe(s: Sim, dx: float, dy: float, life: float = 100000.0) -> int:
 	var i: int = T.dummy(s, dx, dy, life)
 	s.horde.dmg[i] = 0.0
 	return i
-
-## The same with a second orb of element el2.
-func _two(el: int, el2: int) -> Form:
-	var f := _form(el)
-	f.el2 = el2
-	return f
 
 func _fire(s: Sim, a: int, b: int, i: int, base: float = 20.0) -> void:
 	s.reactions.fire(s, a, b, s.horde.ids[i], base)
@@ -80,8 +74,8 @@ func test_between() -> void:
 	_form(1).hit(s, n, 10.0, 0.0)
 	T.check("reactions: after 4 s the element has gone", s.reactions.seen.get("0_1", 0) == 1 and s.reactions.pending.is_empty() and s.reactions.state_of(s, n) == 1)
 	var bad: Array = []
-	for a in Elements.COUNT:
-		for b in Elements.COUNT:
+	for a in ElementBank.COUNT:
+		for b in ElementBank.COUNT:
 			var q: Sim = T.quiet()
 			var i := _foe(q, 200.0, 0.0)
 			_form(a).hit(q, i, 10.0, 0.0)
@@ -95,22 +89,15 @@ func test_between() -> void:
 	_form(0).hit(w, m, 10.0, 0.0)
 	w.reactions.weapon_hit(w, m)
 	T.check("reactions: her weapon sets nothing off and leaves the element", w.reactions.pending.is_empty() and w.reactions.state_of(w, m) == 0)
-	_two(1, 2).hit(w, m, 10.0, 0.0)
-	T.check("reactions: an ability with two orbs sets its own pair off, not the one with what lies there",
-		w.reactions.pending.size() == 1 and Reactions.key(w.reactions.pending[0]["a"], w.reactions.pending[0]["b"]) == "1_2")
 
-## An ability with orbs of two different elements reacts by itself.
-func test_two_orbs() -> void:
+## Fire on ice: the reaction follows its ignition, its cloud strikes and slows.
+func test_steam() -> void:
 	var s: Sim = T.quiet()
 	var e := _foe(s, 200.0, 0.0)
-	s.horde.burn_time[e] = 50.0
+	_form(1).hit(s, e, 10.0, 0.0)
 	s.take_events()
-	_two(0, 0).hit(s, e, 10.0, 0.0)
-	T.check("reactions: two orbs of the same element do not react", s.reactions.pending.is_empty() and not Reactions.reacts(_two(3, 3)))
-	_two(0, 1).hit(s, e, 10.0, 0.0)
-	var ig: Array = T.events(s, "rx_ignite")
-	T.check("reactions: a Feuerball with an orb of ice in it sets Dampf off with its first hit", s.reactions.pending.size() == 1 and ig.size() == 1 and ig[0]["el"] == 0 and ig[0]["a"] == 1)
-	T.check("reactions: what burns goes on burning", s.horde.burn_time[e] >= 50.0)
+	_form(0).hit(s, e, 10.0, 0.0)
+	T.check("reactions: a Feuerball on ice sets Dampf off", s.reactions.pending.size() == 1 and T.events(s, "rx_ignite").size() == 1)
 	T.run(s, 10)
 	T.check("reactions: the reaction follows half the ignition later (0.18 s)", s.reactions.seen.get("0_1", 0) == 0)
 	T.run(s, 2)
@@ -121,33 +108,28 @@ func test_two_orbs() -> void:
 	var dmg := maxf(4.0, float(U.gm_round((10.0 * 2.0 + s.hero.power * 2.0))))
 	T.check("reactions: the steam strikes after its phase in with a quarter of the reaction at half its strength and slows",
 		T.near(hp0 - s.horde.hp[e], float(U.gm_round(dmg * 0.25 * Reactions.STRENGTH))) and s.horde.slow_time[e] > 0.0, "%.1f" % (hp0 - s.horde.hp[e]))
-	var pairs := true
-	for a in Elements.COUNT:
-		for b in Elements.COUNT:
-			pairs = pairs and Reactions.reacts(_two(a, b)) == (a != b) and not Reactions.reacts(_form(a))
-	T.check("reactions: with every pair of elements it is so, with one orb never", pairs)
 
 func test_gap() -> void:
 	var s: Sim = T.quiet()
 	var e := _foe(s, 200.0, 0.0)
-	_two(0, 1).hit(s, e, 10.0, 0.0)
-	_two(0, 1).hit(s, e, 10.0, 0.0)
-	_two(2, 3).hit(s, e, 10.0, 0.0)
+	for el in [1, 0, 2, 3]:
+		_form(el).hit(s, e, 10.0, 0.0)
 	T.check("reactions: one enemy reacts to abilities at most every 1.5 s", s.reactions.pending.size() == 1)
 	T.run(s, 92)
-	_two(2, 3).hit(s, e, 10.0, 0.0)
-	T.check("reactions: after 1.5 s it reacts again", s.reactions.pending.size() == 1 and s.reactions.pending[0]["a"] == 3 and s.reactions.pending[0]["b"] == 2)
+	_form(2).hit(s, e, 10.0, 0.0)
+	T.check("reactions: after 1.5 s it reacts again", s.reactions.pending.size() == 1 and s.reactions.pending[0]["a"] == 2 and s.reactions.pending[0]["b"] == 3, str(s.reactions.pending))
 	var q: Sim = T.quiet()
 	var g := _foe(q, 200.0, 0.0)
 	for k in 40:
 		q.reactions.pending.append({"kind": 0, "a": 0, "b": 1, "eid": 0, "x": 0.0, "y": 0.0, "base": 1.0, "age": 0.0, "due": 99.0})
-	_two(0, 1).hit(q, g, 10.0, 0.0)
+	_form(1).hit(q, g, 10.0, 0.0)
+	_form(0).hit(q, g, 10.0, 0.0)
 	T.check("reactions: with 40 reactions waiting none is added (RX_SPELL_QUEUE)", q.reactions.pending.size() == 40)
 
 func test_all_pairs() -> void:
 	var bad: Array = []
-	for a in Elements.COUNT:
-		for b in range(a + 1, Elements.COUNT):
+	for a in ElementBank.COUNT:
+		for b in range(a + 1, ElementBank.COUNT):
 			var s: Sim = T.quiet()
 			var e := _foe(s, 120.0, 0.0)
 			_fire(s, a, b, e)
@@ -320,20 +302,16 @@ func test_cloud_and_twister() -> void:
 	T.check("reactions: the Sandhose hurls a normal enemy out into its neighbours", T.events(t, "rx_land").size() >= 1
 		and U.pdist(t.horde.x[throw], t.horde.y[throw], x0, y0) > 20.0)
 
-## In a run: Feuerball and Frostnova among a crowd do not react with each other; with an orb of ice the Feuerball does.
+## In a run: Feuerball and Frostnova among a crowd react with each other.
 func test_in_play() -> void:
-	var seen: Array = []
-	for el2 in [-1, 1]:
-		var s: Sim = T.quiet()
-		s.abilities.enabled = true
-		s.abilities.give(s, 101, 3)
-		s.abilities.give(s, 104, 3)
-		s.abilities.active[0].el2 = el2
-		for k in 12:
-			_foe(s, 60.0 + 20.0 * (k % 4), -40.0 + 30.0 * int(k / 4.0))
-		T.run(s, 600)
-		seen.append(s.reactions.seen.duplicate())
-	T.check("reactions: Feuerball and Frostnova among enemies: Dampf, with ice in the Feuerball more of it", seen[0].keys() == ["0_1"] and seen[1].keys() == ["0_1"] and seen[1]["0_1"] > seen[0]["0_1"], str(seen))
+	var s: Sim = T.quiet()
+	s.abilities.enabled = true
+	s.abilities.give(s, 101, 3)
+	s.abilities.give(s, 104, 3)
+	for k in 12:
+		_foe(s, 60.0 + 20.0 * (k % 4), -40.0 + 30.0 * int(k / 4.0))
+	T.run(s, 600)
+	T.check("reactions: Feuerball and Frostnova among enemies: Dampf", s.reactions.seen.keys() == ["0_1"], str(s.reactions.seen))
 
 ## A heap: everyone reacts, but each takes the damage of one reaction only (user 25.12.2026).
 func test_no_pile() -> void:
@@ -341,13 +319,15 @@ func test_no_pile() -> void:
 		var lost := {}
 		var worst := 0.0
 		var went := 0
-		var both := _two(pair[0], pair[1])
+		var there := _form(pair[1])
+		var both := _form(pair[0])
 		for n in [1, 8]:
 			var s: Sim = T.quiet()
 			var foes: Array = []
 			for i in n:
 				foes.append(_foe(s, 200.0 + 6.0 * i, 0.0))
 			for i in foes:
+				s.reactions.hit(s, i, there, 20.0)
 				s.reactions.hit(s, i, both, 20.0)
 			for step in pair[2]:
 				s.step({})
@@ -380,12 +360,7 @@ func test_never_fuse() -> void:
 	var s: Sim = T.quiet()
 	for id in [101, 104, 103]:                # fire, ice, lightning: every two of them react
 		s.abilities.give(s, id, 9)
-	var types := {}
-	for n in 60:
-		for c in s.abilities.offers(20 + n):
-			types[c.get("type", "")] = true
-	T.check("reactions: three abilities on rank 9 whose elements react are never offered as one", s.reactions.offers(s.abilities).all(func(o): return o["type"] == "duo")
-		and not types.keys().any(func(k): return String(k).begins_with("fus")), str(types.keys()))
+	T.check("reactions: three abilities on rank 9 whose elements react are never offered as one", s.reactions.offers(s.abilities).all(func(o): return o["type"] == "duo"))
 	T.check("reactions: they stay on their three places with their own names", s.abilities.active.map(func(f): return [f.id, f.rank]) == [[101, 9], [104, 9], [103, 9]])
 	s.abilities.enabled = true
 	_foe(s, 60.0, 0.0, 1.0e6)

@@ -449,7 +449,7 @@ func _bar() -> void:
 	for i in row.size():
 		_button(Rect2(MAP.position.x + i * (w + gap), BAR_Y, w, 40.0), row[i][0], row[i][1], row[i][2], row[i][3])
 
-## Her class tree: a row for everything of her hits that can carry an element, with the boss that brings it (Packs), its
+## Her class tree: a row for everything of her hits that can carry an element, with the boss that brings it (Blows), its
 ## seven stones and, where one stands there, the stage of +50 % damage; below, her points.
 func _left() -> void:
 	var T := sim.talents
@@ -481,8 +481,8 @@ func _left() -> void:
 
 ## When row R of the class tree comes in a run.
 static func when(R: Dictionary) -> String:
-	var p := int(R["pack"]) - 1
-	return "von Anfang an" if p <= 0 else "nach dem Boss von Minute %d" % Packs.minute_of(p)
+	var p := int(R["row"]) - 1
+	return "von Anfang an" if p <= 0 else "nach dem Boss von Minute %d" % Blows.minute_of(p)
 
 static func row_icon(group: String) -> String:
 	return "tal_" + group + ("" if group.ends_with("flow") else "_1")
@@ -862,7 +862,7 @@ func version_text(group: String, el: int) -> Array:
 			out.append(["Die Arkane Welle hinterlaesst 3 s brennenden Boden.", "Die Arkane Welle laesst normale Getroffene 1,5 s taumeln.",
 				"Nach der Arkanen Welle kreist 3 s ein Kugelblitz um dich.", "Die Arkane Welle bleibt, wie sie ist: dieses Element hat keine eigene Form."][mini(el, 3)])
 		else:
-			out.append("Die Schwertkreise deines Finales tragen dieses Element; ihre Treffer wirken wie die Waffe:")
+			out.append("Die Schwertkreise deines neunten Hiebs tragen dieses Element; ihre Treffer wirken wie die Waffe:")
 			out.append(WeaponElements.TEXT[el])
 		return out
 	var hits := "1 bis 3" if fam == "core" else ("4 bis 6" if fam == "flow" else "7 bis 9")

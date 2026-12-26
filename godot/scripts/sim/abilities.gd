@@ -1,38 +1,24 @@
 class_name Abilities
 extends RefCounted
-## The build of a run: up to three active and three passive abilities with their ranks (learn_spell, spell_slot_limit),
-## the offer of a level-up (spell_choices_v2) and the step that lets the active ones cast by themselves as soon as
-## they are ready and find a target (auto_spells_step). A run starts without abilities, as in GameMaker.
-## The offer draws from the sixteen forms of the catalog (field pool, K54). Unlike GameMaker (user 24.12.2026) a new
-## ability comes as a finished one: the Fassung of its form with any of the seven elements, or the neutral form (_dress;
-## all 128 in every level, user 25.12.2026); an element orb only reforges a held ability into another Fassung (give_element).
+## The build of a run: up to four active abilities and one that protects her, with their ranks and runes (Runes has the
+## places, the sockets and what a level-up offers), and the step that lets them act. A run starts without abilities.
+## A new ability comes as a finished one (user 24.12.2026): the Fassung of its form with any of the seven elements, or
+## the neutral form (dress; all 128 in every level, user 25.12.2026).
+## The hits of her weapon throw the active abilities, one per hit (Blows); none has a clock of its own. Only without her
+## weapon (tests, measuring) they cast by themselves as soon as they are ready and find a target.
 ## SAMPLES are the six sample abilities of Teil 1 (build=all of recordings and tests).
 
 const SAMPLES: Array[int] = [101, 103, 104, 720, 702, 302]   # Feuerball, Kettenblitz, Frostnova, Glutmotte, Elmsfeuer, Splitterschild
 const RNG_MOD := 2147483647
 const INFO := -1                  # the card of a complete build ("Build vollstaendig")
-const HEAL_FORM := 301                                                      # the neutral Heilung: Erneuerung
-const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall", "heilung"]     # the fairy's shield of light first (spell_variant_absorb)
-const ECHO_MAX := 12              # fmc_echo_add: at most so many echoes wait
-## The hits of her weapon throw the active abilities, one per hit (Packs, user 25.12.2026; before, K85, a hit let all
-## that were ready go). None goes off without a hit. Only without her weapon (tests, measuring) they cast on their own
-## clocks, as soon as they are ready and find a target.
-## The sockets (K85): an active ability has two, a passive one has one. The orb in the first makes it the Fassung of
-## its form (a card with an element brings that orb along). The second of an active one: an orb of another element lets
-## its hits set the reaction of the two off (Reactions.hit) and colours its Ladungshieb (Packs), an orb of the same
-## element makes its hits stronger. An orb stays where it is; a new one may take its place, the old one is gone.
-const SAME_MORE := 1.25           # two orbs of one element in an ability: its hits x1.25 (user 24.12.2026, as the gift)
+const ABSORB_ORDER: Array[String] = ["begleiter", "schild", "wall", "heilung"]
 
 var active: Array = []            # Form, in the order they were learned (the places of the HUD)
 var passive: Array = []
 var enabled := true               # off: nothing casts and no passive acts (shots in flight still fly)
 var rng := 1                      # the offers have a random sequence of their own (spell_choice_random)
-var echoes: Array = []            # f_echo: [seconds waited, form, values at half damage]
-var picks := {}                   # choice ranks (global.spell_variant): variant key -> {3/6/9: "a" or "b"}
-var counter_until := 0.0          # Geisterschritt, Konter: until when everything she deals is 30 % stronger
-var packs: Packs                  # the packages of her hits (Sim sets it): the second versions they mix in act too
 var rx: Reactions                 # the reactions of the run (Sim sets it): their gift is a card of the level-up
-var runes: Runes                  # the trial of the runes (Sim sets it): their small shots and tracks act like the second versions
+var runes: Runes                  # places, sockets and runes (Sim sets it)
 var on_hits := true               # off, the abilities cast on their own clocks (measuring, tests of the forms)
 
 func setup(seed_value: int) -> void:
@@ -87,14 +73,14 @@ func find(id: int) -> Form:
 			return f
 	return null
 
-## The second versions the Ladungshieb mixes in (Packs.twins). They are no abilities of the build: nothing
-## finds, learns or offers them.
-func twins() -> Array:
-	return ([] if packs == null else packs.twins.values()) + ([] if runes == null else runes.parts.values())
+## What the runes of the abilities left in the world (FormRune). They are no abilities of the build: nothing finds, learns
+## or offers them.
+func leavings() -> Array:
+	return [] if runes == null else runes.work.parts.values()
 
-## Is f still at work: on its place, or the second version of one that is?
+## Is f still at work: on its place, or what the runes of one that is left?
 func works(f: Form) -> bool:
-	return active.has(f) or twins().has(f)
+	return active.has(f) or passive.has(f) or leavings().has(f)
 
 func rank_of(id: int) -> int:
 	var f := find(id)
@@ -120,16 +106,6 @@ func of_form(key: String) -> Form:
 			return f
 	return null
 
-## The ability in place `slot` of the bar: 0-2 the active ones, 3-5 the passive ones; null for an empty place.
-func at_slot(slot: int) -> Form:
-	var na := AbilityData.slots(true)
-	if slot >= 0 and slot < na:
-		return active[slot] if slot < active.size() else null
-	var k := slot - na
-	if k >= 0 and k < passive.size():
-		return passive[k]
-	return null
-
 ## The Fassung of the form of ability `id` with element `el` (fm_fassung): the ability it becomes.
 static func fassung(id: int, el: int) -> int:
 	var form := AbilityData.form_of(id)
@@ -137,78 +113,6 @@ static func fassung(id: int, el: int) -> int:
 	if list == null or el < 0 or el >= (list as Array).size():
 		return -1
 	return int(list[el])
-
-## Can ability f take element el? Every ability of a form, unless it carries exactly this element (fm_can_take, one
-## element per ability).
-func can_take(f: Form, el: int, socket: int = -1) -> bool:
-	if socket < 0:
-		return socket_for(f, el) >= 0
-	if f == null or el < 0 or el >= Elements.COUNT:
-		return false
-	if socket == 0:
-		return fassung(f.id, el) > 0 and f.el != el
-	return socket == 1 and f.active and f.el >= 0 and f.el2 != el
-
-## How many sockets ability f has (K85).
-static func sockets(f: Form) -> int:
-	return 2 if f != null and f.active else 1
-
-## The socket an orb of element el goes into by itself (K85), -1 when f cannot take it: the first while f carries no
-## element; then the second of an active ability, also when it is filled (the first when the second holds el already).
-## A passive ability has the first only.
-func socket_for(f: Form, el: int) -> int:
-	if f == null or el < 0 or el >= Elements.COUNT:
-		return -1
-	if f.el >= 0 and f.active and f.el2 != el:
-		return 1
-	return 0 if f.el != el and fassung(f.id, el) > 0 else -1
-
-## What f becomes with element el (fm_preview): the new ability and the element it loses (-1 none). In the second
-## socket (K85) the ability stays what it is: "react" names the reaction it sets off, "same" the stronger hits.
-func preview(f: Form, el: int, socket: int = -1) -> Dictionary:
-	if socket < 0:
-		socket = socket_for(f, el)
-	var form := AbilityData.title(AbilityData.form_of(f.id))
-	if socket == 1:
-		var p := Reactions.pair(f.el, el)
-		var same := el == f.el
-		var txt := "Zwei Kugeln %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(el), int(roundf((SAME_MORE - 1.0) * 100.0))]
-		if not same:
-			txt = "Seine Treffer zuenden %s, bei jedem Gegner hoechstens alle %s s: %s\nSein Ladungshieb mischt %s dazu." % [p.get("name", ""), String.num(Reactions.time_of("spell_gap"), 1).replace(".", ","), p.get("text", ""), AbilityData.title(fassung(f.id, el))]
-		return {"id": f.id, "title": f.title(), "text": txt, "old": f.el2, "form": form, "socket": 1, "same": same, "react": "" if same else String(p.get("name", ""))}
-	var to := fassung(f.id, el)
-	return {"id": to, "title": AbilityData.title(to), "text": AbilityData.text(to), "old": f.el, "form": form, "socket": 0, "same": false, "react": ""}
-
-## Element el goes to ability f (fm_give): it turns into the Fassung of its form with that element, in the same
-## place; the rank stays and the running cooldown never grows.
-func give_element(sim, f: Form, el: int, socket: int = -1) -> Form:
-	if socket < 0:
-		socket = socket_for(f, el)
-	if socket < 0 or not can_take(f, el, socket):
-		return null
-	if socket == 1:
-		# K85: the second socket: the ability stays what it is
-		var was := f.el2
-		f.el2 = el
-		var p := Reactions.pair(f.el, el)
-		sim.emit(f.tag("ab_socket", {"title": f.title(), "mix": "" if el == f.el else AbilityData.title(fassung(f.id, el)), "el2": el, "old": was, "same": el == f.el, "react": String(p.get("name", "")), "x": sim.hero.x, "y": sim.hero.y}))
-		return f
-	var to := fassung(f.id, el)
-	var list := active if f.active else passive
-	var k := list.find(f)
-	var nf := make(to)
-	nf.rank = f.rank
-	nf.casts = f.casts
-	nf.picks = picks_of(to)
-	list[k] = nf
-	nf.ranked(sim, 0)
-	if nf.active:
-		nf.cooldown = minf(f.cooldown, float(nf.values(sim)["cooldown"]))
-	nf.el2 = f.el2                     # the orb in its second socket stays (K85)
-	if packs != null and nf.active:
-		packs.swap(sim, f, nf)
-	sim.emit(nf.tag("ab_element", {"title": nf.title(), "from": f.id, "old": f.el, "x": sim.hero.x, "y": sim.hero.y}))
-	return nf
 
 ## Learns an ability or raises it by one rank; false when it is at rank 9 or no place is free.
 func learn(sim, id: int) -> bool:
@@ -224,40 +128,28 @@ func learn(sim, id: int) -> bool:
 	else:
 		var is_active := AbilityData.is_active(id)
 		var list := active if is_active else passive
-		if list.size() >= (runes.places(sim, is_active) if runes != null and runes.on else AbilityData.slots(is_active)):
+		if list.size() >= runes.places(sim, is_active):
 			return false
 		f = make(id)
-		f.bare = runes != null and runes.on
-		f.picks = picks_of(id)
 		list.append(f)
 	f.ranked(sim, old)
 	sim.emit(f.tag("ab_learn", {"title": f.title(), "new": old == 0}))
 	return true
 
-## The picks of the choice ranks under the key of ability `id`; the form shares the dictionary.
-func picks_of(id: int) -> Dictionary:
-	var k := AbilityData.variant_key(id)
-	if not picks.has(k):
-		picks[k] = {}
-	return picks[k]
-
-## The pick of choice rank `r` of ability `id` (spell_variant_set).
-func set_pick(id: int, r: int, ab: String) -> void:
-	picks_of(id)[r] = ab
-	var f := find(id)
-	if f != null:
-		f.pick(r, ab)
-
-## Puts an ability on a rank at once (tests, recordings).
+## Puts an ability on a rank at once (tests, recordings), on a free place even if she does not have it yet.
 func give(sim, id: int, to_rank: int = 1) -> Form:
+	if AbilityData.has(id) and find(id) == null:
+		var list := active if AbilityData.is_active(id) else passive
+		if list.size() < (Runes.SPELLS if list == active else Runes.GUARDS):
+			list.append(make(id))
+			list[-1].ranked(sim, 0)
+			sim.emit(list[-1].tag("ab_learn", {"title": list[-1].title(), "new": true}))
 	while rank_of(id) < clampi(to_rank, 1, AbilityData.MAX_RANK):
 		if not learn(sim, id):
 			break
 	return find(id)
 
-## The build a recording or a test run starts with: "101:6,103" names abilities and ranks ("101:6+1" with an orb of
-## element 1 in the second socket), "all" every one of the
-## book; `default_rank` is the rank of those without one. With a rank alone she starts with the Feuerball at it.
+## The build a recording or a test run starts with: "101:6,103" names abilities and ranks, "all" the six samples; `default_rank` is the rank of those without one. With a rank alone she starts with the Feuerball at it.
 func start_with(sim, text: String, default_rank: int = 0) -> void:
 	if text == "" and default_rank > 0:
 		text = "101"
@@ -270,100 +162,28 @@ func start_with(sim, text: String, default_rank: int = 0) -> void:
 	else:
 		parts = Array(text.split(","))
 	for part in parts:
-		var orb: PackedStringArray = String(part).split("+")      # K85: "101:5+1" puts an orb of ice into its second socket
-		var kv: PackedStringArray = String(orb[0]).split(":")
-		var f := give(sim, int(kv[0]), int(kv[1]) if kv.size() > 1 else maxi(1, default_rank))
-		if f != null and orb.size() > 1 and can_take(f, int(orb[1]), 1):
-			f.el2 = int(orb[1])
+		var kv: PackedStringArray = String(part).split(":")
+		give(sim, int(kv[0]), int(kv[1]) if kv.size() > 1 else maxi(1, default_rank))
 	sim.take_events()
 
-func _random(limit: int) -> int:
+## The random sequence of the offers (spell_choice_random).
+func random(limit: int) -> int:
 	rng = (rng * 16807) % RNG_MOD
 	return int(floorf(float(rng) / RNG_MOD * maxi(1, limit)))
 
-func _draw(pool: Array) -> Dictionary:
-	var n := _random(pool.size())
+func draw(pool: Array) -> Dictionary:
+	var n := random(pool.size())
 	var o: Dictionary = pool[n]
 	pool.remove_at(n)
 	return o
 
-## Up to three options for the level-up to `level` or a chest (`source` "levelup" or "chest"): {id, level (the rank
-## held, 0 for a new one), active}. Every form of the pool is offered as what its entry is now (Geschoss as Feuerball
-## once fire took it, fm_entry_of_form). While the first levels run, two of the cards are new abilities, so the places
-## fill early; later one upgrade, one new one and a third that favours the upgrade. An empty active build always gets
-## an attack to choose from; a complete build gets the information card.
-func offers(level: int, source: String = "levelup") -> Array:
-	var upgrades: Array = []
-	var fresh: Array = []
-	for form_id in pool():
-		var is_active := AbilityData.is_active(form_id)
-		var held := of_form(AbilityData.form_key(form_id))
-		var lv := 0 if held == null else held.rank
-		if lv >= AbilityData.MAX_RANK or (lv == 0 and (active if is_active else passive).size() >= AbilityData.slots(is_active)):
-			continue
-		var o := {"id": form_id if held == null else held.id, "level": lv, "active": is_active}
-		if lv > 0:
-			upgrades.append(o)
-		else:
-			fresh.append(o)
-	var options: Array = []
-	if source == "levelup" and level <= int(AbilityData.rule("early_offers")) + 1:
-		for k in 2:
-			if fresh.size() > 0:
-				options.append(_draw(fresh))
-	if upgrades.size() > 0:
-		options.append(_draw(upgrades))
-	if fresh.size() > 0 and options.size() < 3:
-		options.append(_draw(fresh))
-	while options.size() < 3 and upgrades.size() + fresh.size() > 0:
-		var use_upgrade := upgrades.size() > 0 and (fresh.size() == 0 or _random(100) < 65)
-		options.append(_draw(upgrades if use_upgrade else fresh))
-	# a gift ("Gabe") is rare: one in eight level-ups, at most one a run
-	# (rx_offers, spell_choices_v2)
-	var gifts: Array = [] if rx == null else rx.offers(self)
-	if gifts.size() > 0 and _random(8) == 0:
-		var pick: Dictionary = gifts[_random(gifts.size())]
-		if options.size() >= 3:
-			options[2] = pick
-		else:
-			options.append(pick)
-	# a heal is offered at the first level-up at the latest (user 22.12.2026: a reliable heal from the start)
-	if source == "levelup" and level == 2 and of_form("heilung") == null and passive.size() < AbilityData.slots(false) and options.size() > 0 \
-			and not options.any(func(o: Dictionary) -> bool: return o.has("id") and AbilityData.form_key(int(o["id"])) == "heilung"):
-		var at := options.size() - 1
-		for i in options.size():
-			if not options[i].get("active", false):
-				at = i
-				break
-		options[at] = {"id": HEAL_FORM, "level": 0, "active": false}
-	if active.is_empty() and options.size() > 0:
-		var has_active := false
-		for o in options:
-			if o["active"]:
-				has_active = true
-		if not has_active:
-			for id in pool():
-				if AbilityData.is_active(id):
-					options[options.size() - 1] = {"id": id, "level": 0, "active": true}
-					break
-	for o in options:
-		_dress(o)
-	for i in range(options.size() - 1, 0, -1):
-		var j := _random(i + 1)
-		var tmp = options[i]
-		options[i] = options[j]
-		options[j] = tmp
-	if options.is_empty():
-		options.append({"id": INFO, "level": AbilityData.MAX_RANK, "active": false})
-	return options
-
 ## A new ability is offered as a finished one (user 24.12.2026): the Fassung of its form with one of the seven elements
 ## or the neutral form, each alike and in every level (user 25.12.2026: everything in the pool).
-func _dress(o: Dictionary) -> void:
+func dress(o: Dictionary) -> void:
 	if o.has("type") or int(o.get("level", 1)) != 0:
 		return
-	var n := _random(Elements.COUNT + 1)
-	if n >= Elements.COUNT:
+	var n := random(AbilityData.ELEMENTS + 1)
+	if n >= AbilityData.ELEMENTS:
 		return
 	var to := fassung(int(o["id"]), n)
 	if to > 0:
@@ -399,10 +219,8 @@ func card(sim, o: Dictionary) -> Dictionary:
 	var b := mini(AbilityData.MAX_RANK, held + 1)
 	var a := maxi(1, held)
 	var c := {"id": id, "title": f.title(), "rank": b, "new": held == 0, "text": AbilityData.text(id), "kind": f.key.capitalize(),
-		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.rows(sim.hero.power, a, b)}
-	if AbilityData.choice_rank(b) and not f.bare and not (runes != null and runes.on) and not AbilityData.choice_rows(id).is_empty():
-		c["variants"] = true      # a choice rank: taking the card shows its two changes (spell_variant_options)
-	if runes != null and runes.on and f.active and held > 0 and Runes.sockets(b) > Runes.sockets(held):
+		"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": f.all_rows(sim.hero.power, a, b)}
+	if held > 0 and Runes.sockets(b) > Runes.sockets(held):
 		c["socket"] = true        # this rank opens a socket for a rune
 	if held == 0:
 		var m := mates(f)
@@ -410,105 +228,46 @@ func card(sim, o: Dictionary) -> Dictionary:
 			c["mates"] = m        # a new ability: which of hers it reacts with
 	return c
 
-## The two cards of choice rank `r` of ability `id`: they replace the offer once the ability card was taken.
-func variant_cards(id: int, r: int) -> Array:
-	var rows := AbilityData.choice_rows(id)
-	var row: Array = rows[clampi(int(r / 3.0) - 1, 0, rows.size() - 1)]
-	var f := find(id)
-	if f == null:
-		f = make(id)
-	var out: Array = []
-	for k in 2:
-		out.append({"id": id, "title": row[k * 3 + 1], "rank": r, "new": false, "text": row[k * 3 + 2], "kind": f.key.capitalize(),
-			"element": AbilityData.element_name(f.el), "el": f.el, "form": f.key, "active": f.active, "rows": [],
-			"variant": "a" if k == 0 else "b", "vkey": row[k * 3], "owner": f.title(), "other": row[(1 - k) * 3 + 1]})
-	return out
-
 func step(sim) -> void:
-	var casters: Array = active + twins()
+	var casters: Array = active + leavings()
 	for f in casters + passive:
 		f.tune(sim)
 	var hero: Hero = sim.hero
-	var tick := 1.0 + hero.cd_speed + (1.0 if hero.desperate() else 0.0)   # Notwehr (ab3_cooldown_haste), Fliegende Formeln
 	if on_hits and sim.weapon_enabled():
-		for f in casters:                    # the hits throw them (Packs): nothing cools down
+		for f in casters:                    # the hits throw them (Blows): nothing cools down
 			f.cooldown = 0.0
-			f.step(sim)
+			f.run(sim)
 	else:
-		_own_clocks(sim, casters, tick)
+		_own_clocks(sim, casters, 1.0 + hero.cd_speed + (1.0 if hero.desperate() else 0.0))   # Notwehr (ab3_cooldown_haste), Fliegende Formeln
 	if enabled:
 		for f in passive:
-			f.step(sim)
-	for f in casters + passive:
-		if not f.fields.is_empty():
-			Fields.step(sim, f)
-		if not f.shards.is_empty():
-			Fields.shatter(sim, f)
-	_echo_step(sim)
+			f.run(sim)
 
 ## Without her weapon (tests, measuring): each casts as soon as it is ready and finds a target (auto_spells_step).
 func _own_clocks(sim, casters: Array, tick: float) -> void:
 	for f in casters:
-		if f.mixed_in:
-			f.step(sim)
-			continue
-		f.cooldown = maxf(0.0, f.cooldown - tick)
-		if enabled and f.cooldown <= 0.0:
-			var v: Dictionary = f.values(sim)
-			if f.cast(sim, v):
-				f.cooldown = v["cooldown"]
-				f.casts += 1
-				if f.chose("f_echo"):
-					echo_add(f, v)
-		f.step(sim)
+		if not f.part_of:
+			f.cooldown = maxf(0.0, f.cooldown - tick)
+			if enabled and f.cooldown <= 0.0:
+				var v: Dictionary = f.values(sim)
+				if f.fire(sim, v):
+					f.cooldown = v["cooldown"]
+					f.casts += 1
+		f.run(sim)
 
-## The choice "Nachhall" (fmc_echo_add): the cast comes again echo_delay later at half damage; at most 12 wait.
-func echo_add(f: Form, v: Dictionary, at: Vector2 = Vector2.INF) -> void:
-	if echoes.size() >= ECHO_MAX:
-		return
-	var e := v.duplicate()
-	e["damage"] = maxf(1.0, float(U.gm_round(float(v["damage"]) * float(AbilityData.choice_cfg()["echo_damage"]))))
-	echoes.append([0.0, f, e, at])
-
-## Ability f casts as if the hero stood at the ground point `at` (INF: from the hero).
-static func cast_at(sim, f: Form, v: Dictionary, at: Vector2) -> bool:
-	if at == Vector2.INF:
-		return f.cast(sim, v)
-	var hero: Hero = sim.hero
-	var own := Vector2(hero.x, hero.y)
-	hero.x = at.x
-	hero.y = at.y
-	f.place = at
-	var ok := f.cast(sim, v)
-	f.place = Vector2.INF
-	hero.x = own.x
-	hero.y = own.y
-	return ok
-
-## Queued echoes (fmc_step): an echo is no cast of its own, it leaves cooldown and count alone and does not echo.
-func _echo_step(sim) -> void:
-	if echoes.is_empty():
-		return
-	var delay: float = AbilityData.choice_cfg()["echo_delay"]
-	for k in range(echoes.size() - 1, -1, -1):
-		var e: Array = echoes[k]
-		e[0] += U.DT
-		if e[0] < delay:
-			continue
-		echoes.remove_at(k)
-		var f: Form = e[1]
-		if enabled and sim.hero.hp > 0.0 and works(f):
-			cast_at(sim, f, e[2], e[3])
-
-## A hit on the hero after armour: the shell of the form Schild takes first, the Blitzwiesel answers, then the form
-## Wall with what is left (pv3_absorb, fm_absorb). Returns what is left for her life.
+## A hit on the hero after armour: the small shell of the rune Schutz takes first, then the shell of the form Schild; the
+## Blitzwiesel answers, then the form Wall with what is left (pv3_absorb, fm_absorb). Returns what is left for her life.
 func absorb(sim, amount: float) -> float:
+	if amount > 0.0 and enabled:
+		runes.work.extra(sim, "vergeltung")
+	amount = runes.work.absorb(sim, amount)
 	for k in ABSORB_ORDER:
 		for f in passive:
 			if f.key == k:
 				var before := amount
 				amount = f.absorb(sim, amount)
 				sim.stats.block(f.id, before - amount)   # the page Schutz of the damage meter (.blocked)
+				runes.work.guarded(sim, f, before - amount)
 	return amount
 
 ## After the hit reached her life.
@@ -527,6 +286,7 @@ func fallen(sim, x: float, y: float) -> void:
 	if enabled:
 		for f in passive:
 			f.fallen(sim, x, y)
+		runes.work.fallen(sim, x, y)
 
 ## She begins a roll (spell_event_roll).
 func roll(sim) -> void:
@@ -539,6 +299,7 @@ func perfect(sim) -> void:
 	if enabled:
 		for f in passive:
 			f.perfect(sim)
+		runes.work.extra(sim, "ausweichen")
 
 ## Factor on a blow of her weapon.
 func weapon_factor(sim) -> float:
@@ -553,7 +314,7 @@ func taken_factor(sim) -> float:
 	var k := 1.0
 	if enabled:
 		for f in passive:
-			k *= f.taken_factor(sim)
+			k *= f.taken_factor(sim) * (1.0 - AbilityData.ward(f.rank))
 	if rx != null:
 		k *= rx.taken(sim)               # Finsternis (rx_damage_taken)
 	return k
@@ -573,11 +334,9 @@ func bullet(sim, src: int, vx: float, vy: float, amount: float) -> bool:
 func state() -> Array:
 	var out: Array = [rng]
 	for f in active:
-		out.append([f.id, f.rank, f.cooldown, f.casts, f.el2])
+		out.append([f.id, f.rank, f.cooldown, f.casts, f.runes.duplicate()])
 	for f in passive:
-		out.append([f.id, f.rank, f.casts])
-	for f in twins():
+		out.append([f.id, f.rank, f.casts, f.runes.duplicate()])
+	for f in leavings():
 		out.append([f.id, f.rank, f.cooldown, f.casts])
-	out.append(picks.duplicate(true))
-	out.append(echoes.size())
 	return out

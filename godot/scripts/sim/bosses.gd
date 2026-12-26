@@ -183,13 +183,13 @@ func _hall_keep(sim, b: Dictionary, def: BossDef) -> void:
 	b["x"] = clampf(b["x"], R.position.x + m, R.end.x - m)
 	b["y"] = clampf(b["y"], R.position.y + (60.0 if not def.main else m), R.end.y - 10.0)
 
-## A boss of the schedule exists for this slot (until all are built the interim orbs stand in for the rest).
+## A boss of the schedule exists for this slot (without one the minute alone counts, beaten).
 func covers_slot(slot: int) -> bool:
 	if not on or not test.is_empty() or slot < 0 or slot > 5:
 		return false
 	return DEFS.has(main_order[slot / 2] if slot % 2 == 1 else MINI_ORDER[slot / 2])
 
-## The boss of this slot has fallen and its body is gone (the packages of her hits wait for it, Packs). A run that starts
+## The boss of this slot has fallen and its body is gone (her hits and places wait for it, Blows and Runes). A run that starts
 ## later counts those before its start as beaten (start_at). Without a schedule (tests, films, the boss test): its minute
 ## is over.
 func beaten(sim, slot: int) -> bool:
@@ -271,12 +271,11 @@ func start_test(sim, key: String, stage: int, ability: String = "") -> Dictionar
 # ---------------------------------------------------------------- the boss test (boss_test_tick, boss_test_preset)
 
 ## The template's test heroine (rule tests).
-const TEST_PRESET_TEMPLATE := [[0, 1, 0], [5, 9, 10], [10, 17, 20], [15, 27, 28], [20, 37, 40], [25, 45, 50], [30, 52, 56]]
-## The test heroine of a minute: [minute, level, steps of abilities]; between the anchors it is interpolated. Since
+const TEST_PRESET_TEMPLATE := [[0, 1], [5, 9], [10, 17], [15, 27], [20, 37], [25, 45], [30, 52]]
+## The test heroine of a minute: [minute, level]; between the anchors it is interpolated. Since
 ## 22.12.2026 as the bot's runs of the Godot version have them (the template's were far weaker, so a boss of the test
-## room lived much longer than one in a run).
-const TEST_PRESET := [[0, 1, 0], [5, 18, 22], [10, 36, 40], [15, 46, 48], [20, 56, 52], [25, 65, 54], [30, 72, 54]]
-const TEST_BUILD: Array[int] = [101, 103, 118, 301, 302, 305]   # Feuerball, Kettenblitz, Sonnenurteil; Erneuerung, Splitterschild, Hirschgeist
+## room lived much longer than one in a run). What she has of abilities and runes at that level: Runes.equip.
+const TEST_PRESET := [[0, 1], [5, 18], [10, 36], [15, 46], [20, 56], [25, 65], [30, 72]]
 
 static func test_preset(minute: float) -> Dictionary:
 	var m := clampf(minute, 0.0, 30.0)
@@ -286,9 +285,9 @@ static func test_preset(minute: float) -> Dictionary:
 		if m <= float(hi[0]):
 			var lo: Array = P[k - 1]
 			var f := (m - float(lo[0])) / (float(hi[0]) - float(lo[0]))
-			return {"level": int(roundf(lerpf(lo[1], hi[1], f))), "steps": int(roundf(lerpf(lo[2], hi[2], f)))}
+			return {"level": int(roundf(lerpf(lo[1], hi[1], f)))}
 	var last: Array = P[-1]
-	return {"level": last[1], "steps": last[2]}
+	return {"level": last[1]}
 
 ## The measured factor on the life of a boss (LIFE_K), by stage index.
 static func life_factor(id: String, k: int) -> float:
@@ -299,32 +298,20 @@ func test_minute() -> float:
 	var b := lead()
 	return SLOTS[clampi(int(b["slot"]), 0, 5)] / 60.0 if not b.is_empty() else 0.0
 
-## boss_test_apply_build: her level of that minute (without one: of the test fight) and its steps over the balanced
-## build, one rank at a time in turn; `random`: the steps as chest choices of the run, one card drawn each time (a
-## random valid build, from the seed of the run).
+## boss_test_apply_build: her level of that minute (without one: of the test fight) with the balanced build and its runes
+## (Runes.equip); `random`: abilities, ranks and runes as a run might have dealt them (Runes.grow, from its seed).
 func test_equip(sim, minute: float = -1.0, random: bool = false) -> void:
-	var pre := test_preset(test_minute() if minute < 0.0 else minute)
+	var at := test_minute() if minute < 0.0 else minute
+	var pre := test_preset(at)
 	var P: Progress = sim.progress
 	P.level = maxi(1, int(pre["level"]))
 	P.xp = 0.0
 	P.xp_needed = float(Progress.cost(P.level))
 	sim.hero.apply_level(P.level)
-	var n: int = pre["steps"]
-	var A: Abilities = sim.abilities
 	if random:
-		for k in n:
-			var cards: Array = []
-			for o in A.offers(P.level, "chest"):
-				if not o.has("type") and int(o["id"]) != Abilities.INFO:
-					cards.append(o)
-			if cards.is_empty() or not A.learn(sim, int(cards[A._random(cards.size())]["id"])):
-				break
+		sim.runes.grow(sim, roundi(at))
 	else:
-		for k in TEST_BUILD.size():
-			@warning_ignore("integer_division")
-			var rank := n / TEST_BUILD.size() + (1 if k < n % TEST_BUILD.size() else 0)
-			if rank > 0:
-				A.give(sim, TEST_BUILD[k], rank)
+		sim.runes.equip(sim, roundi(at))
 	sim.hero.hp = sim.hero.max_hp
 	sim.take_events()
 
@@ -843,7 +830,7 @@ func let_go(sim, b: Dictionary) -> void:
 	(b["walls"] as Array).clear()
 	(b["shown"] as Array).clear()
 
-## Its death (boss_v2_die): its blocks end, chest and one orb of an element fall, the body plays its death.
+## Its death (boss_v2_die): its blocks end, chest and a rune fall, the body plays its death.
 func _die(sim, b: Dictionary, i: int) -> void:
 	b["dying"] = true
 	b["death_t"] = 0.0
@@ -856,7 +843,7 @@ func _die(sim, b: Dictionary, i: int) -> void:
 	var at := (b["def"] as BossDef).reward_at(sim, b)
 	sim.pickups.place(sim, "chest", at.x, at.y, true)
 	sim.gear.boss_drop(sim, b["main"] and int(b["slot"]) == 5, b["main"], Vector2(b["x"], b["y"]))   # equipment_boss_drop
-	sim.elements.drop(sim, sim.elements.roll(), b.get("arena", false))   # the guardian of an arena: a choice of three
+	sim.runes.drop(sim)            # one of three
 	sim.progress.boss_burst(sim, b["x"], b["y"], b["main"])   # element_boss_burst
 	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
 

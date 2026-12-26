@@ -412,7 +412,7 @@ func mark(x: float, y: float, size: float, heat: float, dark: float, hold: float
 	M["hold"] = hold
 	M["cool"] = cool
 
-## Light that runs outward over the ground (the sword circles of the finale, the bomb, a landing): a soft, ragged
+## Light that runs outward over the ground (the sword circles of the ninth hit, the bomb, a landing): a soft, ragged
 ## front, never a drawn line (user 22.12.2026). width: the share of the radius the front covers, at least 0.16.
 func ring(x: float, y: float, r0: float, r1: float, dur: float, col: Color, hdr: float, width: float = 0.06) -> void:
 	if tracing:

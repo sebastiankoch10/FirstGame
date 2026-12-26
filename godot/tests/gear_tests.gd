@@ -21,7 +21,6 @@ func run_all(runner) -> void:
 	test_extra()
 	test_damage()
 	test_heal()
-	test_fields()
 	test_weapons()
 	test_transactions()
 	test_tooltip()
@@ -215,9 +214,9 @@ func test_area_cdr() -> void:
 	var s: Sim = T.quiet()
 	var p := s.hero.power
 	var v0 := AbilityData.values(405, 1, p)
-	var v1 := AbilityData.values(405, 1, p, false, 1.2, 0.9)
+	var v1 := AbilityData.values(405, 1, p, 1.2, 0.9)
 	T.check("gear: the area widens the radius of an ability (spell_area)", T.near(v1["radius"], v0["radius"] * 1.2))
-	T.check("gear: the cooldown is max(18, round(cooldown x factor))", T.near(v1["cooldown"], float(U.gm_round(120.0 * 0.9))) and T.near(AbilityData.values(405, 1, p, false, 1.0, 0.1)["cooldown"], 18.0))
+	T.check("gear: the cooldown is max(18, round(cooldown x factor))", T.near(v1["cooldown"], float(U.gm_round(120.0 * 0.9))) and T.near(AbilityData.values(405, 1, p, 1.0, 0.1)["cooldown"], 18.0))
 	_wear(s, "head", {"area_pct": 0.2, "cdr_pct": 0.1})
 	T.check("gear: worn: area 1 + area_pct, cooldown 1 - cdr_pct", T.near(s.hero.spell_area, 1.2) and T.near(s.hero.spell_cdr, 0.9))
 	_wear(s, "head", {"cdr_pct": 0.7})
@@ -277,24 +276,14 @@ func test_heal() -> void:
 	s.reactions._heal(s, 10.0)
 	T.check("gear: so does the heal of a reaction (run_stats_heal)", T.near(s.hero.hp, s.hero.max_hp - 39.0))
 
-func test_fields() -> void:
-	var s: Sim = T.quiet()
-	var f := Abilities.make(401)
-	f.tune(s)
-	var a := Fields.add(f, "test", 0.0, 0.0, 10.0, 1.0, 2.0)
-	_wear(s, "feet", {"dur_pct": 0.5})
-	f.tune(s)
-	var b := Fields.add(f, "test", 0.0, 0.0, 10.0, 1.0, 2.0)
-	T.check("gear: fields last dur_pct longer (spell_field_add)", T.near(a["dur"], 2.0) and T.near(b["dur"], 3.0))
-
 func test_weapons() -> void:
 	var s: Sim = T.quiet()
 	_wear(s, "hands", {"fin_pct": 0.25, "area_pct": 0.2})
-	T.check("gear: the Ladungshieb and the finale strike fin_pct harder", T.near(s.gear.finish_factor(true), 1.25)
+	T.check("gear: every third hit strikes fin_pct harder", T.near(s.gear.finish_factor(true), 1.25)
 		and T.near(s.gear.finish_factor(false), 1.0))
 	var t: int = T.dummy(s, 60.0, 0.0)
 	s.horde.look(s.hero.x, s.hero.y)
-	s.packs.start(s)
+	s.blows.start(s)
 	s.heavy._start(s, t, false)
 	T.check("gear: the area widens the blow of the Samurai (heavy_shape)", T.near(s.heavy.radius, Heavy.SHAPE[s.heavy.k - 1][0] * 1.2))
 	var m: Sim = T.quiet()
@@ -303,8 +292,8 @@ func test_weapons() -> void:
 	_wear(m, "hands", {"fin_pct": 0.25, "area_pct": 0.25})
 	var e: int = T.dummy(m, 200.0, 0.0)
 	m.horde.look(m.hero.x, m.hero.y)
-	m.packs.step = 2                       # the Glyphenkreis
-	m.packs.start(m)
+	m.blows.step = 2                       # the Glyphenkreis
+	m.blows.start(m)
 	m.arcane._start(m, e)
 	var r := -1.0
 	for k in 50:
@@ -317,7 +306,7 @@ func test_weapons() -> void:
 	m.arcane._hit(m, j, 100.0, 0.0, {"k": 6, "el": -1, "last": true})
 	var fin := m.horde.last_actual
 	m.arcane._hit(m, j, 100.0, 0.0, {"k": 3, "el": -1, "last": false})
-	T.check("gear: her Ladungshieb strikes harder, no other spell", T.near(fin, 125.0) and T.near(m.horde.last_actual, 100.0), "%f %f" % [fin, m.horde.last_actual])
+	T.check("gear: her third hit strikes harder, no other spell", T.near(fin, 125.0) and T.near(m.horde.last_actual, 100.0), "%f %f" % [fin, m.horde.last_actual])
 
 ## Random changes of the window: none loses or doubles a piece (the invariant of the feature harness).
 func test_transactions() -> void:

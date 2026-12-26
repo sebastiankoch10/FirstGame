@@ -165,15 +165,15 @@ def measure(a):
     return 0 if len(rows) == want and not bad else 1
 
 
-# The points of a run for whole builds: name -> (minute, her level, rank of every ability). "early" is the start the
+# The points of a run for whole builds: name -> (minute, her level, rank of every ability, attacking abilities). "early" is the start the
 # user called good (22.12.2026): plain forms on rank 2 at minute 4; the others are measured against it.
-LEVEL_POINTS = {"early": (4, 14, 2), "mid": (9, 30, 5), "late15": (15, 45, 9), "late22": (22, 60, 9), "late28": (28, 70, 9)}
+LEVEL_POINTS = {"early": (4, 14, 2, 2), "mid": (9, 30, 5, 2), "late15": (15, 45, 9, 3), "late22": (22, 60, 9, 4), "late28": (28, 70, 9, 4)}
 LEVEL_SCALES = {"early": [1.0], "mid": [1.0, .6, .4, .28, .2, .14], "late15": [1.0, .5, .3, .2, .14, .1, .07],
                 "late22": [1.0, .5, .3, .2, .14, .1, .07], "late28": [1.0, .5, .3, .2, .14, .1, .07]}
 
 
 def level(a):
-    """Whole builds (three active, three passive) at points of a run, all damage of abilities times a scale: which
+    """Whole builds (the attacking abilities of that minute and one that protects her, without runes) at points of a run, all damage of abilities times a scale: which
     scale leaves as many enemies at her as the start of the run does?"""
     import random
     rnd = random.Random(a.seed)
@@ -183,13 +183,13 @@ def level(a):
     plain_a = [i for i in act if cat[str(i)].get("pool")]
     plain_p = [i for i in pas if cat[str(i)].get("pool")]
     jobs = []
-    for name, (minute, hlevel, rank) in LEVEL_POINTS.items():
+    for name, (minute, hlevel, rank, places) in LEVEL_POINTS.items():
         if a.points and name not in a.points.split(","):
             continue
         r2 = random.Random(a.seed)           # the same builds at every late point
         for b in range(a.builds):
             src_a, src_p = (plain_a, plain_p) if name == "early" else (act, pas)
-            build = r2.sample(src_a, 3) + r2.sample(src_p, 3)
+            build = r2.sample(src_a, places) + r2.sample(src_p, 1)
             for sc in ([1.0] if a.tuned else LEVEL_SCALES[name]):
                 jobs.append((name, b, sc, ["mode=bench", "jobs=%s:%d" % ("+".join(map(str, build)), rank), "minute=%d" % minute, "hlevel=%d" % hlevel,
                                            "scale=%g" % sc, "warm=15", "span=75", "bot", "seed=%d" % (3 + b), "talents=%d" % a.talents]))
@@ -414,18 +414,19 @@ def runs_report(a):
         print("## Ganze Laeufe: %s" % name)
         for lv in sorted({r["level_i"] for r in rows}):
             print("Level %d" % (lv + 1))
-            print("| Minute | erreichen sie | an ihr | Anteil Faehigkeiten | Tode | Schaden an ihr | Heilung | Elite steht (s) | Stufe |")
-            print("|---|---|---|---|---|---|---|---|---|")
+            print("| Minute | erreichen sie | an ihr | Anteil Faehigkeiten | Tode | Schaden an ihr | Heilung | Elite steht (s) | Stufe | Schaden (Mio) | Gegner | Raenge | Runen | Plaetze |")
+            print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
             for m in sorted({r["minute"] for r in rows if r["level_i"] == lv}):
                 g = [r for r in rows if r["level_i"] == lv and r["minute"] == m]
                 n = len(g)
                 dmg = sum(r["weapon"] + r["ability"] + r["reaction"] + r["discharge"] for r in g)
                 ab = sum(r["ability"] + r["reaction"] for r in g)
                 el = [r["elite_life"] for r in g if r["elites"] > 0]
-                print("| %d | %.0f %% | %.1f | %.0f %% | %.1f | %.0f | %.0f | %s | %.0f |" % (
+                print("| %d | %.0f %% | %.1f | %.0f %% | %.1f | %.0f | %.0f | %s | %.0f | %.2f | %.0f | %.0f | %.0f | %.0f |" % (
                     m, 100 * sum(r["reach"] for r in g) / n, sum(r["near"] for r in g) / n, 100 * ab / max(1.0, dmg), sum(r["deaths"] for r in g) / n,
                     sum(r["taken"] for r in g) / n, sum(r["healed"] for r in g) / n, ("%.0f" % (sum(el) / len(el))) if el else "-",
-                    sum(r["hero_level"] for r in g) / n))
+                    sum(r["hero_level"] for r in g) / n, dmg / n / 1e6, sum(r["kills"] for r in g) / n,
+                    sum(r.get("ranks", 0) for r in g) / n, sum(r.get("runes", 0) for r in g) / n, sum(r.get("sockets", 0) for r in g) / n))
         print()
     return 0
 

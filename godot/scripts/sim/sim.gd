@@ -39,8 +39,8 @@ var hero := Hero.new()
 var horde := Horde.new()
 var heavy := Heavy.new()
 var arcane := Arcane.new()        # the Arkanistin's spells (her class)
-var packs := Packs.new()          # the packages of her hits: what each hit throws, and the forms
-var runes := Runes.new()          # the trial of the runes (off in the game): its own rules for hits, places and level-ups
+var blows := Blows.new()          # the hits of her weapon: what each hit throws
+var runes := Runes.new()          # the runes in her abilities: places, sockets, level-ups
 var abilities := Abilities.new()
 var shots := Shots.new()
 var hazards := Hazards.new()
@@ -56,7 +56,6 @@ var base_map: WorldMap            # the floor plan of the world the maps are gen
 var population := Population.new()
 var progress := Progress.new()
 var pickups := Pickups.new()
-var elements := Elements.new()
 var reactions := Reactions.new()
 var gear := Gear.new()            # her equipment (finds of bosses, worn values)
 var account := Account.new()      # the account level: experience of all runs, a talent point per level
@@ -118,9 +117,7 @@ func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	pickups.setup(seed_value)
 	abilities.setup(seed_value)
 	abilities.rx = reactions
-	abilities.packs = packs
 	abilities.runes = runes
-	elements.setup(seed_value)
 	bank.setup(seed_value)
 	gear.setup(seed_value)
 	gear.level_index = level_index
@@ -174,7 +171,7 @@ func use_gen(stage_n: int = 1) -> void:
 	mev.setup(self)
 
 ## To the next stage (mev_stage_next): a new map of the same world. The enemies and shots of the old one go without
-## drops, so do the particles; chests, potions, bombs, magnets, element orbs and items that lie there come along to the
+## drops, so do the particles; chests, potions, bombs, magnets, runes and items that lie there come along to the
 ## new start. The places, the explored land, the marks, the goals and the events begin anew.
 func next_stage() -> void:
 	for i in range(horde.count - 1, -1, -1):
@@ -205,15 +202,11 @@ func paused() -> bool:
 	return over or life_lost or not progress.choice.is_empty()
 
 ## inp: mx, my (direction), amount (0..1), dodge, jump (pressed this step), confirm (the life window), choose (card
-## number of an open choice, -1 for none), reroll (new cards for the open level-up), link ([place, element]: the drag
-## menu linked an element to an ability).
+## number of an open choice, -1 for none), reroll (new cards for the open level-up).
 func step(inp: Dictionary) -> void:
 	tick += 1
 	if over:
 		return
-	var lk = inp.get("link")
-	if lk is Array and (lk as Array).size() >= 2 and progress.choice.is_empty() and not life_lost:
-		elements.link(self, int(lk[0]), int(lk[1]), int(lk[2]) if (lk as Array).size() > 2 else -1)
 	if not progress.choice.is_empty():
 		progress.choice_age += U.DT
 		var k: int = inp.get("choose", -1)
@@ -241,7 +234,7 @@ func step(inp: Dictionary) -> void:
 		nav.step(hero.x, hero.y)
 		bosses.step(self)
 		course.step(self)
-		packs.clock(self)
+		blows.clock(self)
 		heavy.step(self)
 		arcane.step(self)
 		wel.step(self)
@@ -258,7 +251,6 @@ func step(inp: Dictionary) -> void:
 		pickups.step(self)
 		places.step(self)
 		mev.step(self)
-		elements.step(self)
 		gear.step(self)
 	story.step(self)
 	if room != null:
@@ -283,9 +275,9 @@ func level_done(title: String) -> void:
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self); course.step(self)],
-		["heavy", func(): packs.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); runes.step(self); reactions.step(self)], ["horde", func(): horde.step(self); foes.step(self); foe_packs.step(self)],
+		["heavy", func(): blows.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); runes.step(self); reactions.step(self)], ["horde", func(): horde.step(self); foes.step(self); foe_packs.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
-		["progress", func(): progress.step(self); pickups.step(self); places.step(self); mev.step(self); elements.step(self); gear.step(self)]]
+		["progress", func(): progress.step(self); pickups.step(self); places.step(self); mev.step(self); gear.step(self)]]
 	for p in parts:
 		var t0 := Time.get_ticks_usec()
 		(p[1] as Callable).call()
@@ -347,9 +339,9 @@ func weapon_factor(spend_roll: bool = false) -> float:
 		f *= 1.0 + hero.roll_strike
 	return f
 
-## The bonus of the Ladungshieb and the finale: equipment and talents (equipment_hit_bonus, Klingenecho).
-func finish_factor(last: bool) -> float:
-	return gear.finish_factor(true) + talents.stat("finish_pct") if last else 1.0
+## The bonus of every third hit: equipment and talents (equipment_hit_bonus, Klingenecho).
+func finish_factor(third: bool) -> float:
+	return gear.finish_factor(true) + talents.stat("finish_pct") if third else 1.0
 
 ## The factor on a hit of an ability (apply_attack_damage): its element (Feuer, Eis, Blitz of the talents, every
 ## element of the equipment), spell damage, Machtfluss from 80 % life, all added; then the keystones.
@@ -365,11 +357,9 @@ func ability_factor(el: int) -> float:
 		f += flow
 	return f * (1.0 + T.stat("ability_more"))
 
-## The element of the hits of package p (weapon_element): the version the class tree plays there, else the orb in the
-## socket of her weapon (K85); -1 plain steel.
-func hit_element(p: int) -> int:
-	var e := bank.active_of(talents.group_id(Packs.GROUPS[clampi(p, 0, Packs.COUNT - 1)]))
-	return e if e >= 0 else elements.weapon_el
+## The element of the hits of row r (weapon_element): the version the class tree plays there; -1 plain steel.
+func hit_element(r: int) -> int:
+	return bank.active_of(talents.group_id(Blows.GROUPS[clampi(r, 0, Blows.COUNT - 1)]))
 
 ## The element of the sword circles and of the discharges (combo_element); -1 without a version.
 func charge_element(flawless: bool) -> int:
@@ -377,7 +367,7 @@ func charge_element(flawless: bool) -> int:
 
 ## The cards of a level-up or a chest (spell_offers).
 func offers(level: int, source: String) -> Array:
-	return runes.offers(self, level, source) if runes.on else abilities.offers(level, source)
+	return runes.offers(self, level, source)
 
 ## Her weapon strikes at all. Without it (tests, measuring) the abilities cast on their own clocks.
 func weapon_enabled() -> bool:
@@ -388,7 +378,7 @@ func weapon_landed(i: int, dealt: float, el: int) -> void:
 	if dealt > 0.0:
 		wel.on_hit(self, i, dealt, el)
 
-## A Ladungshieb or a finale went off (spell_event_combo): Kriegeratem heals 0.75 for every enemy near her, at most 6.
+## A third hit went off (spell_event_combo): Kriegeratem heals 0.75 for every enemy near her, at most 6.
 func on_finish() -> void:
 	if talents.stat("war_breath") <= 0.0:
 		return
@@ -441,7 +431,7 @@ func _revive() -> void:
 ## A number that changes with every difference in the state: two runs with the same seed must agree.
 func state_hash() -> int:
 	var h := hash([tick, kills, snappedf(hero.x, 0.001), snappedf(hero.y, 0.001), snappedf(hero.hp, 0.001), horde.count, shots.n,
-		progress.level, snappedf(progress.xp, 0.001), lives, hazards.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), elements.state(), reactions.state(), packs.state(), runes.state(), bosses.state_of(), course.state_of(), places.state_of()])
+		progress.level, snappedf(progress.xp, 0.001), lives, hazards.list.size(), pickups.list.size(), pickups.rng_state, abilities.state(), reactions.state(), blows.state(), runes.state(), bosses.state_of(), course.state_of(), places.state_of()])
 	for i in horde.count:
 		h = hash([h, snappedf(horde.x[i], 0.001), snappedf(horde.y[i], 0.001), snappedf(horde.hp[i], 0.001)])
 	return h

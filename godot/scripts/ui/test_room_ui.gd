@@ -5,9 +5,9 @@ extends Control
 ## at the left edge [L] and the test menu [P] over the darkened room (it holds the game). It comes after the screens in
 ## the layer, so it gets the input first; a press on the list or on a place of the bar does not make her walk.
 ## The list (user 16.12.2026): a click puts an ability on place 1 of its group, a drag to the right carries it onto
-## place 1, 2 or 3 of the bar (the fitting ones light up, the others dim), a drag up or down and the wheel scroll.
-## Below: the rank 1-9 of the chosen place (a click on a place of the bar chooses it), A/B for its choice ranks 3, 6, 9,
-## and Plaetze leeren. The menu keeps the two columns of GameMaker at 1.5 times their size.
+## a place of the bar (the fitting ones light up, the others dim), a drag up or down and the wheel scroll. Below: the
+## rank 1-9 of the chosen place (a click on a place of the bar chooses it), the stones of all runes (a click puts one in
+## or takes it out) and Plaetze leeren. The menu keeps the two columns of GameMaker at 1.5 times their size.
 
 const W := 1920.0
 const H := 1080.0
@@ -102,11 +102,11 @@ func row_at(p: Vector2) -> int:
 	var i := first() + int(floorf((p.y - TOP) / RH))
 	return i if i < TestRoom.book().size() else -1
 
-## The places of the bar (troom_slots_gui): {r, g (0 active, 1 passive), i (place 0-2)}.
+## The places of the bar (troom_slots_gui): {r, g (0 active, 1 the one that protects her), i}.
 static func slots() -> Array:
 	var out: Array = []
 	for g in 2:
-		for i in AbilityData.slots(g == 0):
+		for i in Runes.SPELLS if g == 0 else Runes.GUARDS:
 			out.append({"r": Hud.place(g, i), "g": g, "i": i})
 	return out
 
@@ -116,16 +116,13 @@ static func slot_at(p: Vector2) -> Dictionary:
 			return q
 	return {}
 
-## The buttons below the rank: A/B for the three choice ranks (only when the chosen place has them), Plaetze leeren
-## (troom_list_buttons).
+## The stones of all runes in a row below the rank, and Plaetze leeren (troom_list_buttons).
 func list_buttons() -> Array:
 	var out: Array = []
-	var f := room.entry(sim)
-	var aw := (LW - 32.0 - 16.0) / 3.0
-	if room.has_choices(f):
-		for k in 3:
-			out.append({"id": "ab", "r": (k + 1) * 3, "rect": Rect2(LX + 16.0 + k * (aw + 8.0), FY + 70.0, aw, 30.0)})
-	out.append({"id": "clear", "r": 0, "rect": Rect2(LX + 16.0, FY + 108.0, LW - 32.0, 34.0)})
+	var step := (LW - 32.0) / Runes.ALL.size()
+	for k in Runes.ALL.size():
+		out.append({"id": "rune", "r": Runes.ALL[k], "rect": Rect2(LX + 16.0 + k * step, FY + 70.0, step, 30.0)})
+	out.append({"id": "clear", "r": "", "rect": Rect2(LX + 16.0, FY + 108.0, LW - 32.0, 34.0)})
 	return out
 
 ## The buttons of the menu (troom_buttons) in GameMaker's units times S: {id, r, label, on}. Built anew every frame.
@@ -218,11 +215,6 @@ func _input(ev: InputEvent) -> void:
 			audio.play("ui_click" if room.show_list else "ui_back", 0.7)
 			get_viewport().set_input_as_handled()
 			return
-	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed and PackSigns.at(_mouse()) >= 0:
-		sim.packs.turn(PackSigns.at(_mouse()))      # a click on the sign of a package: its next form
-		audio.play("ui_click", 0.7)
-		_take()
-		return
 	if room.show_list:
 		_list_input(ev)
 
@@ -277,7 +269,7 @@ func _list_input(ev: InputEvent) -> void:
 						"clear":
 							room.clear_places(sim)
 						_:
-							room.variant(sim, int(b["r"]))
+							room.rune(sim, b["r"])
 					return
 			return
 		match mode:                   # the button is up
@@ -318,7 +310,7 @@ func drop(p: Vector2) -> void:
 	var act := AbilityData.is_active(id)
 	if int(q["g"]) != (0 if act else 1):
 		audio.play("ui_back", 0.7)
-		room.say("Aktive nur auf die drei linken Plaetze" if act else "Passive nur auf die drei rechten Plaetze")
+		room.say("Angreifende Zauber nur auf die vier Plaetze der Leiste" if act else "Schutzzauber nur in den runden Rahmen rechts")
 		return
 	room.put(sim, id, int(q["i"]))
 	audio.play("spell_select", 0.6)
@@ -383,7 +375,7 @@ func _draw() -> void:
 	if not room.panel:
 		if room.show_list and _free():
 			_list()
-		_note(W * 0.5 - 420.0, PackSigns.Y - 84.0, 840.0)
+		_note(W * 0.5 - 420.0, Hud.HITS_Y - 114.0, 840.0)
 		return
 	_menu()
 
@@ -417,7 +409,6 @@ func _damage_box() -> void:
 	Ui.text(self, Ui.sans(), BX + 16.0, BY + 100.0, "Groesster Treffer: %d" % roundi(room.maxhit), 16, Ui.TEXT2, 0, 0.5)
 	if not room.panel:
 		Ui.text(self, Ui.cond_b(), BX + 4.0, BY + BH + 20.0, "P: Testmenue", 18, Ui.TEXT2, 0, 0.8)
-		Ui.text(self, Ui.cond_b(), BX + 4.0, BY + BH + 44.0, "Klick auf ein Paket: andere Form", 18, Ui.TEXT2, 0, 0.8)
 
 ## The answer to the last click on a dark backing (troom_note_draw).
 func _note(x: float, y: float, w: float) -> void:
@@ -441,7 +432,7 @@ func _button(r: Rect2, label: String, hover: bool, on: bool, bold: bool) -> void
 		sz -= 1
 	Ui.text(self, f, r.get_center().x, r.get_center().y, t, sz, PauseMenu.INK if on else Ui.TEXT, 1, 0.0)
 
-## The list of all 120 abilities (troom_list_draw): head with the chosen place, rows, scroll bar, rank, A/B, buttons;
+## The list of all 120 abilities (troom_list_draw): head with the chosen place, rows, scroll bar, rank, runes, buttons;
 ## the places of the bar lit while carrying, the icon at the pointer.
 func _list() -> void:
 	var m := _mouse()
@@ -456,20 +447,20 @@ func _list() -> void:
 	draw_rect(R, Color(1, 1, 1, 0.1), false, 1.0)
 	Ui.text(self, Ui.cond_b(), LX + 14.0, LY + 18.0, "FAEHIGKEITEN", 16, Ui.GOLD, 0, 0.4)
 	Ui.text(self, Ui.cond(), LX + LW - 14.0, LY + 18.0, "L: ausblenden", 15, DIM, 2, 0.4)
-	var where := "Platz %d %s" % [room.sel.y + 1, "aktiv" if room.sel.x == 0 else "passiv"]
+	var where := ("Platz %d" % (room.sel.y + 1)) if room.sel.x == 0 else "Schutzplatz"
 	if f == null:
 		Ui.text(self, Ui.serif_b(), LX + 14.0, LY + 52.0, where + " leer", 28, Ui.GOLD_HI, 0, 0.6)
 	else:
 		var xx := LX + 14.0
-		var parts := [TestRoom.no_text(TestRoom.book_no(sel)), "Rang %d" % f.rank, room.picks_text(sim, sel)]
-		for k in 3:
+		var parts := [TestRoom.no_text(TestRoom.book_no(sel)), "Rang %d" % f.rank]
+		for k in 2:
 			if parts[k] == "":
 				continue
 			if k > 0:
 				Ui.diamond(self, xx + 12.0, LY + 53.0, 3.5, Ui.GOLD)
 				xx += 24.0
 			xx += Ui.text(self, Ui.serif_b(), xx, LY + 52.0, parts[k], 28, Ui.GOLD_HI, 0, 0.6)
-	Ui.text(self, Ui.sans(), LX + 14.0, LY + 84.0, (AbilityData.title(sel) + " - " + where) if f != null else "Klick: Platz 1, Ziehen: Platz 1-3", 16, Ui.TEXT, 0, 0.5)
+	Ui.text(self, Ui.sans(), LX + 14.0, LY + 84.0, (AbilityData.title(sel) + " - " + where) if f != null else "Klick: Platz 1, Ziehen: jeder Platz", 16, Ui.TEXT, 0, 0.5)
 	draw_line(Vector2(LX + 8.0, TOP - 6.0), Vector2(LX + LW - 8.0, TOP - 6.0), Ui.GOLD, 1.0)
 	var top := first()
 	for k in VIS:
@@ -492,7 +483,7 @@ func _list() -> void:
 		draw_texture_rect(Ui.ability_icon(id), Rect2(LX + 52.0, ry + 3.0, 36.0, 36.0), false)
 		Ui.text(self, Ui.sans(), LX + 98.0, ry + RH * 0.5, AbilityData.title(id), 17, Ui.TEXT, 0, 0.4)
 		if not act:
-			Ui.text(self, Ui.cond(), LX + LW - (48.0 if slot >= 0 else 20.0), ry + RH * 0.5, "passiv", 15, TEAL, 2, 0.4)
+			Ui.text(self, Ui.cond(), LX + LW - (48.0 if slot >= 0 else 20.0), ry + RH * 0.5, "Schutz", 15, TEAL, 2, 0.4)
 		if slot >= 0:
 			var bx := LX + LW - 40.0
 			draw_rect(Rect2(bx, ry + 10.0, 22.0, 22.0), Ui.GOLD)
@@ -513,13 +504,22 @@ func _list() -> void:
 		draw_rect(c, Ui.GOLD_HI if cur else Color(1, 1, 1, 0.1), false, 1.0)
 		Ui.text(self, Ui.cond_b(), c.get_center().x, c.get_center().y, str(r + 1), 17, PauseMenu.INK if cur else (Ui.TEXT if on else Ui.MUTED), 1, 0.0)
 	var Bt := list_buttons()
-	if Bt.size() == 1 and f != null:
-		Ui.text(self, Ui.cond(), LX + 16.0, FY + 85.0, "Keine Wahlraenge", 16, DIM, 0, 0.4)
+	var tip := ""
 	for b in Bt:
 		var r: Rect2 = b["rect"]
-		var lit: bool = b["id"] == "ab" and room.pick_of(sim, f, int(b["r"])) == "b"
-		var label := "Plaetze leeren" if b["id"] == "clear" else "Rang %d: %s" % [int(b["r"]), "B" if lit else "A"]
-		_button(r, label, r.has_point(m), lit, b["id"] != "ab")
+		if b["id"] == "clear":
+			_button(r, "Plaetze leeren", r.has_point(m), false, true)
+			continue
+		var has: bool = f != null and f.runes.has(b["r"])
+		var c := r.get_center()
+		if r.has_point(m):
+			tip = Runes.stone(b["r"]) + ("" if Runes.fits(f, b["r"]) or f == null else " (nur angreifende Zauber)")
+			draw_circle(c, 15.0, Color(1, 1, 1, 0.16))
+		RuneSigns.stone(self, c, 12.5, b["r"], 0.7 if has else 0.0)
+		if not has:
+			draw_colored_polygon(RuneSigns.hexagon(c, 13.0), Color(0.03, 0.03, 0.05, 0.62 if f != null and Runes.fits(f, b["r"]) else 0.82))
+	if tip != "":
+		Ui.text(self, Ui.cond_b(), LX + LW - 14.0, FY + 12.0, tip, 16, Ui.GOLD_HI, 2, 0.4)
 	# the places of the bar: the chosen one framed; while carrying the fitting ones lit with their number, the others dim
 	var want := (0 if AbilityData.is_active(B[row]) else 1) if drag and row >= 0 else -1
 	var pulse := 0.6 + 0.4 * sin(time * 8.0)

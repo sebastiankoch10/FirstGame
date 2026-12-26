@@ -131,24 +131,17 @@ func _init() -> void:
 		core_first()
 		core_last()
 	elif only != "":
-		Form.rules_test = only in ["ability", "form", "passive"]
 		AbilityData.bare = true
 		suite(only)
-		Form.rules_test = false
 		AbilityData.bare = false
 	else:
 		core_first()
-		Form.rules_test = true      # the rule checks of the forms measure without choice ranks (fmc_rules_test)
 		AbilityData.bare = true     # and with the numbers of the template
 		suite("ability")
 		suite("form")
 		suite("passive")
-		Form.rules_test = false
-		suite("element")
-		suite("choice")
 		suite("reaction")
-		suite("hit")
-		suite("packs")
+		suite("blows")
 		suite("rune")
 		suite("foe")
 		suite("foe_pack")
@@ -371,16 +364,11 @@ func test_hero_damage() -> void:
 	hero = s.hero
 	hero.dodge_timer = 0.1
 	check("damage: no damage during the roll", not hero.receive(s, 50.0, Hero.HURT_NORMAL, hero.x, hero.y) and near(hero.hp, 104.0))
-	# damage sets the running package back to its first hit, a full charge stays
+	# a blow on her leaves the row of her hits alone (there is no charge left to lose)
 	s = quiet()
-	s.packs.step = 2
-	s.packs.points = 2
+	s.blows.step = 2
 	s.hero.receive(s, 1.0, 0.0, 0, 0)
-	check("damage: sets the running package back to its first hit", s.packs.step == 0 and s.packs.points == 0 and s.packs.broken_n == 2)
-	s = quiet()
-	s.packs.points = Packs.NEED
-	s.hero.receive(s, 1.0, 0.0, 0, 0)
-	check("damage: a full charge stays", s.packs.charged())
+	check("damage: her row of hits goes on", s.blows.step == 2)
 	# level growth
 	hero = quiet().hero
 	hero.apply_level(5)
@@ -430,7 +418,7 @@ func test_heavy() -> void:
 	check("heavy: hit 1 deals round(40 + 2 * 1.5) = 43", near(s.horde.hp[e], 957.0), "hp %f" % s.horde.hp[e])
 	check("heavy: the struck enemy staggers", s.horde.hit_stun[e] > 0.0)
 	check("heavy: hit-stop of 4 steps on the first contact", events(s, "heavy_hit").size() == 1)
-	# at the start three hits and the Ladungshieb, one hit per second without an ability
+	# at the start three hits in turn, one per second without an ability
 	s = quiet()
 	dummy(s, 100.0, 0.0)
 	var ks: Array = []
@@ -441,11 +429,11 @@ func test_heavy() -> void:
 			if ev["t"] == "heavy_start":
 				ks.append(ev["k"])
 				at.append(s.tick)
-	check("heavy: from the start hits 1 2 3 and the Ladungshieb, without any talent", ks.slice(0, 5) == [1, 2, 3, 6, 1], str(ks))
+	check("heavy: from the start hits 1 2 3, without any talent", ks.slice(0, 5) == [1, 2, 3, 1, 2], str(ks))
 	check("heavy: one hit per second", at.size() >= 3 and at[1] - at[0] >= 60 and at[1] - at[0] <= 70, str(at))
 	# the thrust reaches further and is narrow
 	s = quiet()
-	s.packs.step = 1
+	s.blows.step = 1
 	var side := dummy(s, 0.0, -160.0, 1000.0)
 	var front := dummy(s, 150.0, 0.0, 1000.0)
 	run(s, 56)
@@ -453,15 +441,12 @@ func test_heavy() -> void:
 		"k %d front %f side %f" % [s.heavy.k, s.horde.hp[front], s.horde.hp[side]])
 
 func test_combos() -> void:
-	check("packs: hits 1-3 from the start, 4-6 after minute 10, 7-9 after minute 20",
-		[0.0, 600.0, 601.0, 1200.0, 1201.0, 1800.0].map(func(t): return Packs.count_at(t)) == [1, 1, 2, 2, 3, 3])
-	# after minute 20: three packages, the finale, then from the first again
+	# after minute 20: nine hits, then from the first again
 	var s := quiet()
 	s.time = 1201.0
 	dummy(s, 70.0, 0.0)
 	var far := dummy(s, 0.0, 300.0)
 	var ks: Array = []
-	var points: Array = []
 	var circles := 0
 	for i in 1400:
 		s.step({})
@@ -469,19 +454,17 @@ func test_combos() -> void:
 			match ev["t"]:
 				"heavy_start":
 					ks.append(ev["k"])
-					points.append(s.packs.points)
 				"sword_circle":
 					circles += 1
-		if ks.size() >= 13:
+		if ks.size() >= 10:
 			break
-	check("packs: after minute 20 she strikes 1 2 3 and the Ladungshieb, 4 5 6 and the Ladungshieb, 7 8 9 and the finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 7, 8, 3, 9, 1], str(ks))
-	check("packs: three hits that land charge, the last strike spends it", points == [0, 1, 2, 0, 0, 1, 2, 0, 0, 1, 2, 0, 0], str(points))
+	check("blows: after minute 20 she strikes 1 to 9, then 1 again", ks == [1, 2, 3, 4, 5, 6, 7, 8, 9, 1], str(ks))
 	run(s, 200)
 	circles += events(s, "sword_circle").size()
-	check("combo: the finale sends three sword circles", circles == 3, "%d" % circles)
+	check("combo: the ninth hit sends three sword circles", circles == 3, "%d" % circles)
 	var ring_dmg := float(U.gm_round(float(U.gm_round(40.0 + s.hero.power * 1.5)) * 1.5))
 	check("combo: each circle strikes a far enemy once", near(100000.0 - s.horde.hp[far], ring_dmg * 3.0, 0.5), "lost %f, one ring %f" % [100000.0 - s.horde.hp[far], ring_dmg])
-	# between minute 10 and 20: two packages, no finale
+	# between minute 10 and 20: six hits, no circles
 	s = quiet()
 	s.time = 601.0
 	dummy(s, 70.0, 0.0)
@@ -491,13 +474,13 @@ func test_combos() -> void:
 		for ev in s.take_events():
 			if ev["t"] == "heavy_start":
 				ks.append(ev["k"])
-		if ks.size() >= 9:
+		if ks.size() >= 7:
 			break
-	check("packs: after minute 10 the second package, no finale", ks == [1, 2, 3, 6, 4, 5, 3, 6, 1], str(ks))
-	# the cuts of the second package hit all around her
+	check("blows: after minute 10 hits 1 to 6", ks == [1, 2, 3, 4, 5, 6, 1], str(ks))
+	# the cuts of the second row hit all around her
 	s = quiet()
-	s.packs.got = 2
-	s.packs.pack = 1
+	s.blows.got = 2
+	s.blows.row = 1
 	var behind := dummy(s, -90.0, 0.0, 1000.0)
 	dummy(s, 90.0, 0.0, 1000.0)
 	run(s, 56)
@@ -510,7 +493,7 @@ func test_counter() -> void:
 	s.heavy.counter_until = 2.0
 	run(s, 2)
 	check("counter: the next hit is a counter", s.heavy.on and s.heavy.counter)
-	check("counter: half the wind-up", s.heavy.length < Packs.BARE - 10.0, "length %f" % s.heavy.length)
+	check("counter: half the wind-up", s.heavy.length < Blows.BARE - 10.0, "length %f" % s.heavy.length)
 	var e := 0
 	run(s, 36)
 	check("counter: one and a half times the damage", near(1000.0 - s.horde.hp[e], float(U.gm_round(43.0 * 1.5)), 0.5), "lost %f" % (1000.0 - s.horde.hp[e]))
@@ -573,10 +556,11 @@ func test_progress() -> void:
 	s.step({"choose": 0})
 	P.open_choice(s, "chest")
 	check("progress: no draw at a chest", not P.can_reroll() and not P.reroll(s))
-	# with every ability at rank 9 the level-up shows the information card, taking it closes the window
+	# with every ability at rank 9 and no rune left to take the level-up shows the information card, taking it closes the window
 	s = quiet()
-	for id in [101, 402, 403, 501, 502, 503]:
-		s.abilities.give(s, id, 9)
+	for id in [101, 501]:
+		var f: Form = s.abilities.give(s, id, 9)
+		f.runes.assign(Runes.ALL if f.active else Runes.GUARDING)
 	s.progress.xp = 5.0
 	run(s, 2)
 	var only: Array = s.progress.choice
@@ -1075,7 +1059,7 @@ func test_bot_run() -> void:
 	check("bot: two minutes run without a fault", not bad and s.tick == 7200)
 	check("bot: she reaches the hall", bot.leg >= 2, "leg %d" % bot.leg)
 	check("bot: she kills and levels", s.kills > 60 and s.progress.level >= 5, "kills %d level %d" % [s.kills, s.progress.level])
-	check("bot: the talents of act 1 open the combos", max_k >= 4, "highest hit %d" % max_k)
+	check("bot: before the boss of minute 10 she strikes hits 1 to 3", max_k == 3, "highest hit %d" % max_k)
 	var ranks := 0
 	for f in s.abilities.active + s.abilities.passive:
 		ranks += f.rank
@@ -1101,7 +1085,7 @@ func _bot_hash(seed_value: int, n: int) -> int:
 func _build(s: Sim) -> String:
 	var parts: Array = []
 	for f in s.abilities.active + s.abilities.passive:
-		parts.append("%s %d" % [f.title(), f.rank])
+		parts.append("%s %d (%s)" % [f.title(), f.rank, "+".join(f.runes)])
 	return ", ".join(parts)
 
 ## The bot plays the whole 30 minutes (option "long"): every kind of enemy, the elites, the events, the end of the run.
@@ -1143,11 +1127,11 @@ func test_whole_run() -> void:
 	check("whole run: blue and yellow packs came, every ability struck", s.foe_packs.made[FoePacks.BLUE] >= 30 and s.foe_packs.made[FoePacks.YELLOW] >= 25
 		and ["blast", "storm", "ice", "venom", "beam", "caller"].all(func(a): return s.foe_packs.struck.has(a)), "%s %s" % [s.foe_packs.made, s.foe_packs.struck])
 	check("whole run: horde events and swarms came", s.population.events_fired >= 15 and s.population.swarms_fired >= 10, "%d / %d" % [s.population.events_fired, s.population.swarms_fired])
-	check("whole run: the finale was played", max_k == 9 or s.progress.level < 10, "highest hit %d at level %d" % [max_k, s.progress.level])
-	check("whole run: six abilities of the fifteen forms were learned and reached rank 9", s.abilities.active.size() == 3 and s.abilities.passive.size() == 3
-		and (s.abilities.active + s.abilities.passive).all(func(f): return f.rank == 9), _build(s))
-	check("whole run: the five orbs fell, were picked up and gave abilities their element", s.elements.granted == 5 and s.elements.spent == 5
-		and (s.abilities.active + s.abilities.passive).filter(func(f): return f.el >= 0).size() == 5, "granted %d spent %d, %s" % [s.elements.granted, s.elements.spent, _build(s)])
+	check("whole run: the ninth hit was played", max_k == 9 or s.progress.level < 10, "highest hit %d at level %d" % [max_k, s.progress.level])
+	var all: Array = s.abilities.active + s.abilities.passive
+	var stones := all.reduce(func(n, f): return n + f.runes.size(), 0) as int
+	check("whole run: four attacks and one that protects her were learned", s.abilities.active.size() == 4 and s.abilities.passive.size() == 1, _build(s))
+	check("whole run: runes were found and set all along, and sockets are left at the end", stones >= 12 and stones < 25 and s.runes.set_n >= stones, "%d runes, %s" % [stones, _build(s)])
 	check("whole run: elites left chests and she opened them", s.pickups.dropped["chest"] >= 5 and s.pickups.taken["chest"] >= 3, "%d dropped, %d taken" % [s.pickups.dropped["chest"], s.pickups.taken["chest"]])
 	# inflow and events stop at 300; only the helpers a caller elite calls come on top (as in the original)
 	check("whole run: the horde stays at its cap (300, plus the helpers of callers), never more than 300 shots",

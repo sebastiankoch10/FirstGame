@@ -18,8 +18,6 @@ func run_all(runner) -> void:
 	_clean()
 	test_round_trip()
 	test_levelup()
-	test_element_choice()
-	test_old_fusion()
 	test_files()
 	test_title()
 	_clean()
@@ -49,13 +47,11 @@ func _run() -> Sim:
 	s.progress.reroll_left = 1
 	s.hero.apply_level(11)
 	s.abilities.give(s, 101, 6)
-	s.abilities.set_pick(101, 3, "b")
+	s.abilities.find(101).runes.assign(["faecher", "echo"])
 	s.abilities.give(s, 103, 3)
 	s.abilities.give(s, 302, 2)
 	s.reactions.duo["0-2"] = true
 	s.reactions.seen["0-2"] = 4
-	s.elements.orbs[2] = 1
-	s.elements.granted = 3
 	s.bank.run[1] = 120.0
 	s.lives = 2
 	s.kills = 418
@@ -107,11 +103,10 @@ func test_round_trip() -> void:
 		absf(r.time - 734.0) < 0.01 and r.progress.level == 11 and absf(r.progress.xp - 6.0) < 0.01 and r.progress.reroll_left == 1 and r.hero.level_n == s.hero.level_n)
 	var ids: Array = r.abilities.active.map(func(f): return [f.id, f.rank])
 	var pas: Array = r.abilities.passive.map(func(f): return [f.id, f.rank])
-	var pick: bool = r.abilities.find(101).picks.get(3, "") == "b" and r.abilities.find(101).chose(AbilityData.choice_rows(101)[0][3]) if not AbilityData.choice_rows(101).is_empty() else true
-	T.check("resume: the abilities in their places with ranks and choice ranks (active_spells, spell_variant)",
-		ids == [[101, 6], [103, 3]] and pas == [[302, 2]] and pick, "%s %s" % [ids, pas])
-	T.check("resume: gifts and reactions seen, the orbs and particles of the run",
-		r.reactions.duo.has("0-2") and int(r.reactions.seen.get("0-2", 0)) == 4 and r.elements.orbs[2] == 1 and r.elements.granted == 3 and absf(r.bank.run[1] - 120.0) < 0.01)
+	T.check("resume: the abilities in their places with ranks and runes (active_spells)",
+		ids == [[101, 6], [103, 3]] and pas == [[302, 2]] and r.abilities.find(101).runes == ["faecher", "echo"], "%s %s" % [ids, pas])
+	T.check("resume: gifts and reactions seen, the particles of the run",
+		r.reactions.duo.has("0-2") and int(r.reactions.seen.get("0-2", 0)) == 4 and absf(r.bank.run[1] - 120.0) < 0.01)
 	T.check("resume: lives, kills and the damage meter (run_lives, run_kills, run_spell_stats)",
 		r.lives == 2 and r.kills == 418 and r.elite_kills == 3 and absf(r.stats.amount(101, 0) - 500.0) < 0.01 and absf(r.stats.amount(302, 1) - 40.0) < 0.01,
 		str(r.stats.by))
@@ -158,32 +153,6 @@ func test_levelup() -> void:
 	s.progress.choice_source = "chest"
 	T.check("resume: the choice of a chest is not kept", int(RunSave.capture(s)["level"]) == 5)
 
-## A choice of an element from an event stays: the orb lies before her again.
-func test_element_choice() -> void:
-	var s := _run()
-	s.progress.open_element_choice(s, 0)
-	var S := RunSave.capture(s)
-	var b := _back(S)
-	var orbs := b.pickups.list.filter(func(p): return p["kind"] == "orb" and p.get("choice", false))
-	T.check("resume: an open element choice comes back as its orb", S.get("echoice", -1) == 0 and orbs.size() == 1, str(S.get("echoice", -1)))
-
-## A run kept while abilities still fused (until 25.12.2026): the second one goes back to a free place.
-func test_old_fusion() -> void:
-	var s := Sim.new(Campaign.DEFAULT, 3)
-	s.abilities.give(s, 101, 9)
-	s.abilities.give(s, 302, 2)
-	var S := RunSave.capture(s)
-	S["ab"]["active"] = [[101, 9, 40, 104, 3, 0.0, -1]]       # rows of that time: Feuerball carries Frostnova, fusion rank 3
-	S["rx"]["fused"] = [[104, 9, 5, 0, 0, 0.0, -1]]
-	var b := _back(S)
-	T.check("resume: the two of an old fusion lie on their own places again", b.abilities.active.map(func(f): return [f.id, f.rank]) == [[101, 9], [104, 9]]
-		and b.abilities.passive.map(func(f): return f.id) == [302], str(b.abilities.active.map(func(f): return [f.id, f.rank])))
-	S["ab"]["active"] = [[651, 9, 450, 118, 1, 0.0, 5], [625, 9, 902, 606, 1, 0.0, 4], [410, 3, 10, 0, 0, 0.0, -1]]
-	S["rx"]["fused"] = [[118, 9, 187, 0, 0, 0.0, 6], [606, 9, 204, 0, 0, 0.0, 0]]
-	b = _back(S)
-	T.check("resume: with every place taken an old fusion's ability takes that of the lowest rank, never one of its own rank", b.abilities.active.map(func(f): return [f.id, f.rank]) == [[651, 9], [625, 9], [118, 9]],
-		str(b.abilities.active.map(func(f): return [f.id, f.rank])))
-
 func test_files() -> void:
 	Saves.select(2)
 	var none := Saves.run_read().is_empty() and not Saves.run_exists()
@@ -210,7 +179,7 @@ func test_files() -> void:
 
 ## The main list without a kept run: MAIN, then the test mode while it is enabled.
 func _plain() -> Array:
-	return TitleMenu.MAIN + ([TitleMenu.RUNES, TitleMenu.TEST] if TestMenu.ENABLED else [])
+	return TitleMenu.MAIN + ([TitleMenu.TEST] if TestMenu.ENABLED else [])
 
 func test_title() -> void:
 	Saves.select(1)

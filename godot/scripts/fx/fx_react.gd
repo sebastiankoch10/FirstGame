@@ -1,6 +1,6 @@
 class_name FxReact
 extends FxNear
-## Two elements in one ability meet: what goes off, and what stays there (Reactions). Built from the same materials as
+## Two elements meet on an enemy: what goes off, and what stays there (Reactions). Built from the same materials as
 ## the abilities, so a reaction looks like both of its elements and not like a third thing.
 
 const SEA := Color(0.74, 0.86, 1.0)

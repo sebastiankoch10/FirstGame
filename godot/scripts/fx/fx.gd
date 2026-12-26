@@ -6,7 +6,7 @@ extends FxKit
 ##
 ## The language of all own effects is "Glutkern" (user 20.12.2026): a small white-hot core, low sparks and embers,
 ## and the answer of the world (cracks glow in the stone and cool, the water steams and throws soft rings).
-## Bent air (bend) only shows on big hits: the finisher that closes a combo, the finale and its sword circles, the
+## Bent air (bend) only shows on big hits: every third hit, the ninth and its sword circles, the
 ## big step of an ability from rank 6 (fx_abilities.gd), the landing of a leaping elite and a heavy strike that hits the hero.
 
 const FIRE := Color(1.0, 0.45, 0.12)
@@ -148,20 +148,11 @@ func handle(e: Dictionary) -> void:
 			audio.play("w_heavy_swing", 0.85)
 			if enabled:
 				_swing(e)
-		"weapon_orb":
-			# K85: an orb goes into the socket of her weapon: its light runs over her
-			audio.play("spell_upgrade", 0.9)
-			if enabled:
-				var So: Dictionary = abilities.look(int(e["el"]))
-				var po := _fig(e["x"], e["y"], 30.0)
-				glow(po, So["light"], 6.0, 0.3, 1.3, 0.22)
-				burst(So["spark"], po, 0.7)
-				ring(e["x"], e["y"], 10.0, 100.0, 0.38, So["main"], 2.3, 0.05)
 		"heavy_glint":
 			if enabled:
 				glow(_fig(e["x"] + U.ldx(20.0, e["dir"]), e["y"] + U.ldy(20.0, e["dir"]), 30.0), STEEL, 5.0, 0.12, 0.5, 0.11)
 		"heavy_charge":
-			# the finale gathers: the blade flashes faster and faster, its light grows
+			# the ninth hit gathers: the blade flashes faster and faster, its light grows
 			var q: float = e["q"]
 			audio.play("w_heavy_ring", 0.3 + 0.4 * q)
 			if enabled:
@@ -404,9 +395,8 @@ func handle(e: Dictionary) -> void:
 					if enabled:
 						glow(p, Color(0.38, 0.94, 0.9), 5.0, 0.3, 1.6, 0.25)
 						ring(e["x"], e["y"], 400.0, 30.0, 0.35, Color(0.38, 0.94, 0.9), 2.0, 0.03)
-				"orb", "rune":
-					# an element orb: its container gets a charge (element_orb_grant plays spell_upgrade); a rune of the trial
-					var oc: Color = AbilityData.ramp(int(e["el"]))[1] if e["kind"] == "orb" else RuneSigns.col(e["rune"])
+				"rune":
+					var oc := RuneSigns.col(e["rune"])
 					audio.play("spell_upgrade", 0.9)
 					if enabled:
 						glow(p, oc, 6.0, 0.4, 1.8, 0.25)
@@ -418,9 +408,9 @@ func handle(e: Dictionary) -> void:
 						glow(p, GOLDEN, 6.0, 0.4, 1.8, 0.25)
 						ring(e["x"], e["y"], 8.0, 80.0, 0.4, GOLDEN, 2.4, 0.05)
 		"pickup_drop":
-			if e["kind"] in ["orb", "rune"]:
-				# the orb a boss would leave falls with a ring of its element, a rune with one of its colour
-				var dc: Color = AbilityData.ramp(int(e["el"]))[1] if e["kind"] == "orb" else RuneSigns.col(e["rune"])
+			if e["kind"] == "rune":
+				# a rune falls with a ring of its colour
+				var dc := RuneSigns.col(e["rune"])
 				audio.play("spell_select", 0.7)
 				if enabled:
 					var q := _fig(e["x"], e["y"], 16.0)
@@ -582,7 +572,7 @@ func _element(e: Dictionary) -> void:
 				bolt(_fig(e["x"] - 20.0, e["y"], 260.0), _fig(e["x"], e["y"], 12.0), light, 3.2, 0.14, 0.4, 0.16)
 				flash(_fig(e["x"], e["y"], 30.0), light, 2.4, 3.0, 0.14)
 
-## The blade leaves a path of light. The cut that ends the finale is wider and throws its light over the ground.
+## The blade leaves a path of light. The cut of the ninth hit is wider and throws its light over the ground.
 ## A boss: its cry, the light of its breath, the shake of its blows (dragon_encounter_release, boss_v2_die).
 func _boss(e: Dictionary) -> void:
 	var who := String(sim.bosses.by_hid(int(e.get("hid", -1))).get("key", e.get("key", "")))
@@ -805,7 +795,7 @@ func _wspark(el: int) -> String:
 ## mage_*: bolt, sickle (bolt and light), glyph (nova), star (light), the blast of a star (nova and dark hit).
 func _arcane(e: Dictionary) -> void:
 	var k: int = e.get("k", 1)
-	var S: Dictionary = abilities.look(int(e.get("el", -1)))   # the element of the package of that spell
+	var S: Dictionary = abilities.look(int(e.get("el", -1)))   # the element of the row of that spell
 	var core: Color = S["core"]
 	var light: Color = S["light"]
 	match e["t"]:
@@ -879,7 +869,7 @@ func _arcane(e: Dictionary) -> void:
 				glow(hp, core, 3.0, 0.1, 0.4, 0.1)
 				flash(hp, light, 2.0, 3.0, 0.12)
 
-## A blade bites an enemy. The finisher that closes a combo is a big hit: the air bends once.
+## A blade bites an enemy. A third hit is a big one: the air bends once.
 func _bite(e: Dictionary) -> void:
 	var n := crowd("bite")
 	var p := _fig(e["x"], e["y"], 20.0)
@@ -900,7 +890,7 @@ func _bite(e: Dictionary) -> void:
 # ---------------------------------------------------------------- every frame
 
 func frame(dt: float) -> void:
-	busy = sim.runes.on and sim.abilities.active.any(func(f: Form): return f.runes.size() > 1)
+	busy = sim.abilities.active.any(func(f: Form): return f.runes.size() > 1)
 	calm = [[_fig(sim.hero.x, sim.hero.y, 30.0), 0.6, 2.6]]
 	for b in sim.bosses.list:
 		calm.append([_fig(b["x"], b["y"], 40.0), 0.65, 9.0])

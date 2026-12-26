@@ -38,8 +38,8 @@ const STATS := {
 	"el6_pct": ["Schaden mit Dunkelheit", 0.08, 0.002, 1, true, false, false],
 	"rx_pct": ["Reaktionsschaden", 0.10, 0.002, 1, true, false, false],
 	"area_pct": ["Wirkflaeche", 0.06, 0.002, 1, true, false, false],
-	"dur_pct": ["Dauer von Feldern", 0.08, 0.002, 1, true, false, false],
-	"fin_pct": ["Schaden von Ladungshieb und Finale", 0.10, 0.002, 1, true, false, false],
+	"dur_pct": ["Dauer der Runen", 0.08, 0.002, 1, true, false, false],
+	"fin_pct": ["Schaden jedes dritten Hiebs", 0.10, 0.002, 1, true, false, false],
 	"heal_pct": ["Heilung der Faehigkeiten", 0.08, 0.002, 1, true, false, false],
 	"pj_geschoss": ["Geschoss der Form Geschoss", 1.0, 0.0, 0, false, false, true],
 	"pj_faecher": ["Geschoss der Form Faecher", 1.0, 0.0, 0, false, false, true],
@@ -62,7 +62,7 @@ const NAMES := {"weapon_mage": ["Eichenstab", "Kristallstab", "Sternenzepter", "
 	"feet": ["Lederstiefel", "Wanderstiefel", "Runenstiefel", "Schattentreter"], "ring": ["Kupferring", "Silberring", "Mondring", "Drachenring"],
 	"trinket": ["Knochenamulett", "Silberamulett", "Mondtalisman", "Phoenixamulett"]}
 const SUFFIX := {"cdr_pct": " der Weisheit", "rx_pct": " der Reaktion", "area_pct": " der Weite", "dur_pct": " der Dauer",
-	"fin_pct": " der Ladung", "heal_pct": " der Heilung", "el0_pct": " der Glut", "el1_pct": " des Frosts", "el2_pct": " des Sturms",
+	"fin_pct": " der Wucht", "heal_pct": " der Heilung", "el0_pct": " der Glut", "el1_pct": " des Frosts", "el2_pct": " des Sturms",
 	"el3_pct": " des Windes", "el4_pct": " der Erde", "el5_pct": " des Lichts", "el6_pct": " der Schatten"}
 const TALE_COL := Color8(214, 200, 168)
 const NOTE_BAD := Color8(232, 128, 112)
@@ -167,7 +167,7 @@ func stat(key: String) -> float:
 func form_extra(form_key: String) -> int:
 	return int(roundf(stat("pj_" + form_key)))
 
-## The Ladungshieb and the finale strike harder (equipment_hit_bonus with rx_is_finisher).
+## Every third hit strikes harder (equipment_hit_bonus with rx_is_finisher).
 func finish_factor(last: bool) -> float:
 	return 1.0 + stat("fin_pct") if last else 1.0
 

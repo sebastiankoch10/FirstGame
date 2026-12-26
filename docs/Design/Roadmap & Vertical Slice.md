@@ -522,8 +522,11 @@ Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen,
 - Vorher lesen: `FirstGame_ArtPack/characters/samurai_stilvergleich_2026-12/README.md` (Einbau, Hieb 5, Ladeschleife von Hieb 9, Schattenriss, unterschiedliche Auflösungen). Lieferung: Commits 8400a259d und ff3826b31; mit den vorhandenen Dateien arbeiten.
 - **Beendet 23.12. (Nutzer):** wieder ausgebaut. Arcade gelöscht, Diorama bleibt im ArtPack und wird nicht eingesetzt.
 
-### K85 Kugeln und Hits (Nutzer 24.12.2026, Plan per Klick freigegeben; gebaut am 24.12.; Film und Menübild am 25.12. per Klick abgenommen; Teil 1 seit 25.12. abends durch die Pakete ersetzt)
+### K85 Kugeln und Hits (Nutzer 24.12.2026, Plan per Klick freigegeben; gebaut am 24.12.; Film und Menübild am 25.12. per Klick abgenommen; seit 26.12. ganz durch die Runen ersetzt, K86)
 **Soll:** [[Progression & Builds]] „Kugeln und Hits“. **Teile:** (1) Die Hits der Waffe lösen die bereiten Formen aus, beide Klassen: gebaut. (2) Sockel, zweite Kugel, Karten bringen ihre Kugel mit: gebaut. (3) Sockel am Auto-Hit: gebaut. (4) Menü am Charakter und Edelsteine im HUD: gebaut. (5) Film, Bildprüfung, Doku: erledigt. **Nicht enthalten (Plan):** eigene Bilder je Kombination aus zwei Elementen; ein Hieb in die Luft, um Zauber auf Abstand zu werfen; ein zweiter Sockel für passive Fähigkeiten; eine Messung mit Bots. Offenes: [[Bugs & Ideen]] „Kugeln und Hits“. **Nachfolger (Nutzer 25.12.2026, Plan per Klick freigegeben, gebaut am selben Tag, Abnahme im Spiel offen):** ein Zauber je Hieb in Paketen nach der Zeit, Formen als Fenster bei Minute 10 und 20, Reaktionen zwischen allen Zaubern ([[Progression & Builds]] „Pakete: ein Zauber je Hieb“, „Zauber reagieren miteinander“); offen: [[Bugs & Ideen]] „Pakete und Reaktionen“.
+
+### K86 Runen in den Zaubern (Nutzer 26.12.2026, Probe per Klick abgenommen, Plan des Umbaus per Klick freigegeben)
+**Soll:** [[Progression & Builds]] „Runen in den Zaubern“. **Teile:** (1) Runen im normalen Spiel, seltener. (2) Pakete, Formen, Elementkugeln, zweite Sockel, Wahl auf Rang 3/6/9, zweiter und dritter passiver Zauber entfernt. (3) Acht neue Runen, zusammen vierzehn. (4) Ein Schutzzauber mit bis zu fünf Runen. (5) Talente, Ausrüstung und Arkanistin auf jeden dritten Hieb umgestellt. (6) Testraum, Spielstand, Titel. (7) Stärke mit Bots verglichen. Alle gebaut am 26.12., Film und Abnahme: [[Bugs & Ideen]] „Runen“.
 
 ### Offene Fragen
 

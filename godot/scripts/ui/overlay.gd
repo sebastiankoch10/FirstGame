@@ -268,10 +268,8 @@ func _marks() -> void:
 	for p in sim.pickups.list:
 		if p["kind"] == "chest":
 			L.append([p["x"], p["y"], Ui.GOLD_HI, "TRUHE", "beruehren zum Oeffnen", -1.0])
-		elif p["kind"] == "orb":
-			L.append([p["x"], p["y"], Ui.element_col(int(p["el"])), "ELEMENTKUGEL", "aufnehmen", -1.0])
 		elif p["kind"] == "rune":
-			L.append([p["x"], p["y"], RuneSigns.col(p["rune"]), "RUNE" if p["rune"] == "" else "%s-RUNE" % String(Runes.NAMES[p["rune"]]).to_upper(), "aufnehmen", -1.0])
+			L.append([p["x"], p["y"], RuneSigns.col(p["rune"]), "RUNE" if p["rune"] == "" else Runes.stone(p["rune"]).to_upper(), "aufnehmen", -1.0])
 	for o in sim.places.list:
 		if o["found"] and not o["done"] and sim.places.explore_kind(o["kind"]):
 			L.append([o["x"], o["y"], PLACE_COL, Places.NAMES[o["kind"]], "stehen bleiben: erkunden", float(o["t"]) / Places.RUIN_SECONDS])
@@ -329,8 +327,8 @@ func _plate(q: Vector2, nm: String, act: String, col: Color, near: bool) -> void
 	if near and not cam.is_position_behind(hf):
 		top = maxf(top, cam.unproject_position(hf).y + 30.0)
 	var r := Rect2(roundf(q.x - w * 0.5), roundf(top), w, 63.0)
-	if r.intersects(PackSigns.ROW):          # never on the signs of the packages: then over them
-		r.position.y = PackSigns.ROW.position.y - r.size.y - 4.0
+	if r.intersects(Hud.SIGNS):              # never on the row of her hits: then over it
+		r.position.y = Hud.SIGNS.position.y - r.size.y - 4.0
 	draw_rect(r, Color(Color8(0x10, 0x0c, 0x16), 0.82))
 	draw_rect(r, Color(col, 0.55), false, 1.5)
 	Ui.text(self, Ui.serif_b(), q.x, r.position.y + 20.0, nm, 20, col, 1, 0.8)

@@ -8,12 +8,12 @@ extends Node
 
 const SIZE := Vector2i(960, 600)
 const FOV := 24.0                     # closer than the game's camera: she and the dummy fill the small picture
-const MINUTE := 21                    # all three packages of her hits are there: the boss of minute 20 is beaten (Packs.count_at)
+const MINUTE := 21                    # all three rows of her hits are there: the boss of minute 20 is beaten (Blows.count_at)
 const NEAR := {"samurai": 46.0, "mage": 150.0}      # her distance to the dummy
 const ENEMIES := 5
 const ENDLESS := 1.0e9
-# the package whose hits a row of the class tree is about: the preview strikes only those
-const PACK := {"core": 0, "flow": 1, "form3": 2}
+# the row of hits a row of the class tree is about: the preview strikes only those
+const HITS := {"core": 0, "flow": 1, "form3": 2}
 
 var restore: Callable                 # WorldView.apply_floor of the run
 var vp: SubViewport
@@ -96,18 +96,18 @@ func _build(klass: String) -> void:
 	vp.add_child(fx)
 	fx.setup(sim, world, rig, audio)
 
-## Keeps her hits on the package of the version. The wave and the circles come from last strikes alone: of the
-## Arkanistin the discharge that is full, of the Samurai one finale after the other.
+## Keeps her on the hits of the version. The wave and the circles come from third hits alone: of the Arkanistin the
+## discharge that is full, of the Samurai one ninth hit after the other.
 static func hold(sim: Sim, group: String) -> void:
-	var P := sim.packs
-	P.got = Packs.COUNT
-	if PACK.has(group):
-		P.pack = PACK[group]
+	var B := sim.blows
+	B.got = Blows.COUNT
+	if HITS.has(group):
+		B.row = HITS[group]
 	elif sim.hero.klass == "mage":
 		sim.arcane.charge = 3
 	else:
-		P.pack = 2
-		P.points = Packs.NEED
+		B.row = 2
+		B.step = 2
 
 ## Between her and the dummy.
 func _middle() -> Vector3:

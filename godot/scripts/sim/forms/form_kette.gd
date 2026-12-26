@@ -20,7 +20,6 @@ extends Form
 
 const HAND_H := 12.0              # the Kettenblitz measures its jumps this far above the feet
 
-var sky_casts := 0                # Himmelsschlag: every third cast ends in a column (global.sky_strikes)
 const FORKS := 10                 # so many splashes of a cast are shown as small forks
 const LINKS_MAX := 10             # the picture shows at most so many links of one chain
 
@@ -320,7 +319,7 @@ func _ice(sim, f: Dictionary, C: Dictionary) -> void:
 		show.append(Vector2(f["x"], f["y"]))
 	f["show"] = show.slice(maxi(0, show.size() - LINKS_MAX))
 	f["fade"] = clampf((C["ice_wall_s"] + 0.4 - f["t"]) / 0.4, 0.0, 1.0) if f["st"] == 1 else 1.0
-	if f["st"] == 1 and f["t"] > C["ice_wall_s"]:
+	if f["st"] == 1 and f["t"] > C["ice_wall_s"] or turn(sim, f) == 0:
 		return
 	for s in f["walls"]:
 		var dx: float = s[2] - s[0]
@@ -617,17 +616,6 @@ func _lightning(sim, v: Dictionary) -> bool:
 	var part := AbilityData.rule("chain_splash_part")
 	var hop: float = v["chain_range"]
 	var damage: float = v["damage"]
-	if chose("cell"):
-		# Gewitterzelle: a cloud over the target throws bolts for 4 s instead of the chain
-		Fields.add(self, "cell", H.x[target], H.y[target], 150.0, maxf(1.0, float(U.gm_round(damage * 0.6))), 4.0)
-		sim.emit(tag("ab_cast", {"x": hero.x, "y": hero.y - 10.0, "dir": U.pdir(hero.x, hero.y, H.x[target], H.y[target]), "shot": 0}))
-		return true
-	# Gabelung: every jump splits once (75 % each); Leiter: enemies under a state first, struck twice as hard
-	var fork := chose("fork")
-	var ladder := chose("ladder")
-	var k := 0.75 if fork else 1.0
-	var last := Vector2(H.x[target], H.y[target])
-	var first := target
 	var visited: Array = []
 	var points := PackedVector2Array()
 	var forks := PackedVector3Array()              # picture: the first enemies a strike splashed on (index of the strike, x, y)
@@ -641,8 +629,7 @@ func _lightning(sim, v: Dictionary) -> bool:
 		var dir := U.pdir(ax, ay, bx, by)
 		visited.append(H.ids[target])
 		points.append(Vector2(bx, H.y[target]))
-		last = Vector2(bx, H.y[target])
-		dmg(sim, target, damage * k * (2.0 if ladder and status_on(sim, target) else 1.0), dir)
+		dmg(sim, target, damage, dir)
 		shock(H, target, shock_steps)
 		if splash > 0.0:
 			for s in H.in_radius(bx, by, splash):
@@ -652,28 +639,19 @@ func _lightning(sim, v: Dictionary) -> bool:
 						forks.append(Vector3(points.size() - 1, H.x[s], H.y[s]))
 		ax = bx
 		ay = by
-		var next := _next_two(sim, H, ax, ay, hop, ladder, visited)
-		var second := next.y
-		if fork and second >= 0 and H.hp[second] > 0.0:
-			dmg(sim, second, damage * k * 0.5, U.pdir(ax, ay, H.x[second], H.y[second] - HAND_H))
-			if forks.size() < FORKS:
-				forks.append(Vector3(points.size() - 1, H.x[second], H.y[second]))
-		target = next.x
+		target = _next(H, ax, ay, hop, visited)
 	sim.emit(tag("ab_chain", {"x": hero.x, "y": hero.y, "points": points, "forks": forks, "big": v["big"], "splash": splash}))
-	_after(sim, last.x, last.y, first, damage)
 	return true
 
-## The next of the chain: the nearest enemy in the picture that was not struck yet, within one jump, and the second
-## nearest (x, y; -1 without one). A long chain asks this dozens of times in one step: the lists are fetched once here.
-static func _next_two(sim, H: Horde, ax: float, ay: float, hop: float, ladder: bool, visited: Array) -> Vector2i:
+## The next of the chain: the nearest enemy in the picture that was not struck yet, within one jump; -1 without one. A
+## long chain asks this dozens of times in one step: the lists are fetched once here.
+static func _next(H: Horde, ax: float, ay: float, hop: float, visited: Array) -> int:
 	var hp := H.hp
 	var xs := H.x
 	var ys := H.y
 	var ids := H.ids
 	var next := -1
-	var best := hop * 2.0 + 0.001
-	var second := -1
-	var best2 := best
+	var best := hop + 0.001
 	for i in H.count:
 		if hp[i] <= 0.0:
 			continue
@@ -682,56 +660,8 @@ static func _next_two(sim, H: Horde, ax: float, ay: float, hop: float, ladder: b
 		if absf(dx) > hop or absf(dy) > hop:
 			continue
 		var dist := sqrt(dx * dx + dy * dy)
-		if dist > hop or visited.has(ids[i]) or not H.visible(i):
+		if dist >= best or visited.has(ids[i]) or not H.visible(i):
 			continue
-		if ladder and status_on(sim, i):
-			dist *= 0.5
-		if dist < best:
-			best2 = best
-			second = next
-			best = dist
-			next = i
-		elif dist < best2:
-			best2 = dist
-			second = i
-	return Vector2i(next, second)
-
-# ---------------------------------------------------------------- choice ranks of the Kettenblitz (spell_variants)
-
-## After a cast (chain or storm cell): a ball lightning at the end, every third cast a column from the sky
-## (spell_lightning_after).
-func _after(sim, x: float, gy: float, target: int, damage: float) -> void:
-	if chose("ball"):
-		Fields.add(self, "orb", x, gy, 60.0, maxf(1.0, float(U.gm_round(damage * 0.5))), 3.0)
-	if chose("sky"):
-		sky_casts += 1
-		if sky_casts % 3 == 0:
-			var H: Horde = sim.horde
-			var tx := H.x[target] if target >= 0 and H.hp[target] > 0.0 else x
-			var ty := H.y[target] if target >= 0 and H.hp[target] > 0.0 else gy
-			var n := area(sim, tx, ty, 120.0, float(U.gm_round(damage * 2.5)))
-			sim.emit(tag("ab_strike", {"x": tx, "y": ty, "radius": 120.0, "big": true, "hit": n}))
-
-## One bolt of the storm cell on an enemy: the ladder doubles it on one under a state, the fork splits it once
-## (spell_lightning_strike).
-func field_hit(sim, t: Dictionary, _x: float, _y: float) -> void:
-	if t["kind"] != "cell":
-		return
-	var H: Horde = sim.horde
-	var e: int = t["e"]
-	if e < 0 or H.hp[e] <= 0.0:
-		return
-	var amount: float = t["dmg"] * (2.0 if chose("ladder") and status_on(sim, e) else 1.0)
-	hit(sim, e, amount, 270.0)
-	shock(H, e, float(U.gm_round(AbilityData.entry(id)["shock_time"])))
-	sim.emit(tag("ab_strike", {"x": H.x[e], "y": H.y[e], "radius": 30.0, "big": false, "hit": 1}))
-	if chose("fork"):
-		for n in H.in_radius(H.x[e], H.y[e] - 12.0, 90.0):
-			if n != e:
-				hit(sim, n, amount * 0.5, U.pdir(H.x[e], H.y[e], H.x[n], H.y[n]))
-				break
-
-## The storm cell ends: what follows a cast follows it.
-func field_end(sim, t: Dictionary) -> void:
-	if t["kind"] == "cell":
-		_after(sim, t["x"], t["y"], -1, t["dmg"] / 0.6)
+		best = dist
+		next = i
+	return next

@@ -26,9 +26,9 @@ func _sim(klass: String = "samurai") -> Sim:
 	s.horde.look(s.hero.x, s.hero.y)
 	return s
 
-## All three packages, and the two stages of her class tree learned.
+## All nine hits, and the two stages of her class tree learned.
 func _all(s: Sim) -> void:
-	s.packs.got = Packs.COUNT
+	s.blows.got = Blows.COUNT
 	s.talents.tree = s.talents.stages().size()
 	s.talents.rebuild(s)
 
@@ -270,12 +270,12 @@ func test_gift() -> void:
 	f.el = 1
 	_version(s, "k_core", 0)
 	T.check("elements: no gift for an ability of ice and a weapon of fire: they do not react", s.reactions.offers(s.abilities).filter(func(o): return o["type"] == "duo").is_empty())
-	f.el2 = 0
+	s.abilities.give(s, Abilities.fassung(402, 0), 3)
 	var gifts: Array = []
 	for o in s.reactions.offers(s.abilities):
 		if o["type"] == "duo":
 			gifts.append(o)
-	T.check("elements: an ability of ice with a second orb of fire offers one", gifts.size() == 1 and gifts[0]["key"] == "0_1", str(gifts))
+	T.check("elements: an ability of ice and one of fire offer one", gifts.size() == 1 and gifts[0]["key"] == "0_1", str(gifts))
 	if gifts.is_empty():
 		return
 	var c: Dictionary = s.abilities.card(s, gifts[0])
@@ -294,7 +294,10 @@ func test_gift() -> void:
 	lv.abilities.enabled = true
 	lv.abilities.start_with(lv, "101:3", 0)
 	(lv.abilities.active[0] as Form).el = 1
-	(lv.abilities.active[0] as Form).el2 = 0
+	lv.abilities.give(lv, Abilities.fassung(402, 0), 3)
+	lv.abilities.give(lv, 302, 1)
+	lv.time = 200.0
+	lv.runes.opened = 2
 	var seen := 0
 	for k in 400:
 		for o in lv.offers(5, "levelup"):

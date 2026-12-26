@@ -395,11 +395,9 @@ func _lance_cast(sim, v: Dictionary) -> bool:
 	if t < 0:
 		return false
 	var aim := U.pdir(hero.x, hero.y, H.x[t], H.y[t])
-	var n := 3 if chose("trident") else 1        # Dreizack: three spears in a fan
-	for k in n:
-		var a := add_thing({"x": hero.x, "y": hero.y, "sx": hero.x, "sy": hero.y, "dir": aim + (k - (n - 1) * 0.5) * 15.0, "dist": 0.0, "hit": [],
-			"dmg": _lance_dmg(v["damage"], rank), "dur": LANCE_LIFE, "look": "shot", "h": 16.0, "s": 0.9, "back": false, "drop": 0.0})
-		sim.emit(tag("ab_cast", {"x": hero.x, "y": hero.y - 10.0, "dir": a["dir"], "shot": a["id"]}))
+	var a := add_thing({"x": hero.x, "y": hero.y, "sx": hero.x, "sy": hero.y, "dir": aim, "dist": 0.0, "hit": [], "dmg": _lance_dmg(v["damage"], rank),
+		"dur": LANCE_LIFE, "look": "shot", "h": 16.0, "s": 0.9})
+	sim.emit(tag("ab_cast", {"x": hero.x, "y": hero.y - 10.0, "dir": aim, "shot": a["id"]}))
 	return true
 
 ## Flies fast along its line and hits each enemy once; slowed and stunned ones take twice (ab3_field_step "flance").
@@ -408,32 +406,11 @@ func _lance(sim, f: Dictionary) -> void:
 	var ox: float = f["x"]
 	var oy: float = f["y"]
 	var sp := LANCE_SPEED * U.DT
-	var hero: Hero = sim.hero
-	if not f.get("back", false):
-		f["dist"] += sp
-		f["x"] = f["sx"] + U.ldx(f["dist"], f["dir"])
-		f["y"] = f["sy"] + U.ldy(f["dist"], f["dir"])
-		# choice ranks (ab3_field_step "flance"): a trail of ice, the way back, a wall at the end
-		if chose("glacier") and f["dist"] - f["drop"] >= 70.0:
-			f["drop"] = f["dist"]
-			Fields.add(self, "frost", f["x"], f["y"], 30.0, 0.0, 3.0)
-		if f["dist"] >= LANCE_LEN:
-			if chose("return"):
-				f["back"] = true
-				f["hit"] = []
-			else:
-				if chose("wall"):
-					for k in 4:
-						var o := (k - 1.5) * 26.0
-						Fields.add(self, "pillar", f["x"] + U.ldx(o, f["dir"] + 90.0), f["y"] + U.ldy(o, f["dir"] + 90.0), 20.0, 0.0, 4.0)
-				f["age"] = f["dur"]
-	else:
-		var a := U.pdir(f["x"], f["y"], hero.x, hero.y)
-		var dd := U.pdist(f["x"], f["y"], hero.x, hero.y)
-		f["x"] += U.ldx(minf(dd, sp), a)
-		f["y"] += U.ldy(minf(dd, sp), a)
-		if dd <= sp:
-			f["age"] = f["dur"]
+	f["dist"] += sp
+	f["x"] = f["sx"] + U.ldx(f["dist"], f["dir"])
+	f["y"] = f["sy"] + U.ldy(f["dist"], f["dir"])
+	if f["dist"] >= LANCE_LEN:
+		f["age"] = f["dur"]
 	var dir := U.pdir(ox, oy, f["x"], f["y"])
 	for e in seg(H, ox, oy, f["x"], f["y"], LANCE_R):
 		if (f["hit"] as Array).has(H.ids[e]):
@@ -441,8 +418,4 @@ func _lance(sim, f: Dictionary) -> void:
 		(f["hit"] as Array).append(H.ids[e])
 		var cold := H.slow_time[e] > 0.0 or H.hit_stun[e] > 0.0
 		if hit(sim, e, f["dmg"] * (2.0 if cold else 1.0), dir):
-			if chose("tip") and not boss(H, e):
-				slow(H, e, 120.0, 0.5)
-			if chose("shatter"):
-				shards[H.ids[e]] = [sim.time + 0.5, maxf(1.0, float(U.gm_round(f["dmg"] * 0.6)))]
 			sim.emit(tag("ab_pierce", {"x": H.x[e], "y": H.y[e], "dir": dir}))

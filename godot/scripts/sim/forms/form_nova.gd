@@ -19,7 +19,6 @@ extends Form
 ## Bosses are never carried, stunned or staggered.
 
 const MARK_H := 40.0              # the mark of the Strahlenkranz hovers this high over the feet (art pixels)
-const PILLARS_MAX := 18           # spell_pillars_add: at most so many ice pillars stand
 
 
 func rows(power: float, a: int, b: int) -> Array:
@@ -136,52 +135,11 @@ func _frost(sim, v: Dictionary) -> bool:
 		dmg(sim, i, v["damage"], U.pdir(hero.x, cy, H.x[i], H.y[i] - 10.0))
 		slow(H, i, slow_steps, slow_factor)
 		n += 1
-	if rank >= 3:
-		_variants(sim, rad, v["damage"], hold)
-	elif hold > 0.0:
+	if hold > 0.0:
 		for i in H.in_radius(hero.x, cy, rad):
 			freeze(H, i, hold)
 	sim.emit(tag("ab_nova", {"x": hero.x, "y": hero.y, "radius": rad, "big": v["big"], "hit": n, "dry": sim.map.is_dry(hero.x, hero.y)}))
 	return true
-
-# ---------------------------------------------------------------- choice ranks of the Frostnova (spell_variants)
-
-## Freeze or push, shards on death, frozen ground, ice pillars (spell_nova_variants).
-func _variants(sim, rad: float, damage: float, hold: float) -> void:
-	var H: Horde = sim.horde
-	var hero: Hero = sim.hero
-	var push := chose("shock")
-	var prison := chose("prison")
-	var burst := chose("shards")
-	for e in H.in_radius(hero.x, hero.y - 10.0, rad):
-		if boss(H, e):
-			continue
-		if push:
-			var a := U.pdir(hero.x, hero.y, H.x[e], H.y[e])
-			H.knock_vx[e] = U.ldx(320.0, a)
-			H.knock_vy[e] = U.ldy(320.0, a)
-			H.hit_stun[e] = maxf(H.hit_stun[e], 0.25)
-		else:
-			freeze(H, e, ((1.5 if H.is_elite(e) else 3.0) if prison else hold))
-		if burst:
-			shards[H.ids[e]] = [sim.time + maxf(H.hit_stun[e], 0.8) + 0.3, maxf(1.0, float(U.gm_round(damage * 0.5)))]
-	if chose("perma"):
-		Fields.add(self, "frost", hero.x, hero.y, rad * 0.8, maxf(1.0, float(U.gm_round(damage * 0.1))), 4.0)
-	if chose("pillars"):
-		var r := maxf(70.0, rad * 0.7)
-		for k in 6:
-			var a := k * 60.0 + 15.0
-			Fields.add(self, "pillar", hero.x + U.ldx(r, a), hero.y + U.ldy(r * 0.8, a), 20.0, 0.0, 5.0)
-		var n := 0
-		for t in fields:
-			if t["kind"] == "pillar":
-				n += 1
-		while n > PILLARS_MAX:
-			for t in fields:
-				if t["kind"] == "pillar":
-					fields.erase(t)
-					break
-			n -= 1
 
 func step(sim) -> void:
 	run_things(sim, _move)

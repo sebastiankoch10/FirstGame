@@ -43,8 +43,7 @@ const ROLE := ["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Fe
 	"Bricht den Boden auf: schwere Treffer, haelt fest (Lawine).",
 	"Richtet von oben und schuetzt: Saeulen, Sterne und Heilung (Sternenfall, Sonnenurteil, Lichtfee).",
 	"Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Nachtraben)."]
-const RULE := "Ein Treffer eines Zaubers hinterlaesst dessen Element auf dem Gegner. Trifft ein Zauber mit einem anderen Element, zuendet die Reaktion und verbraucht es. Ein Zauber mit Kugeln von zwei Elementen zuendet sie allein. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
-const RULE_RUNES := "Ein Treffer eines Zaubers hinterlaesst dessen Element auf dem Gegner. Trifft ein Zauber mit einem anderen Element, zuendet die Reaktion und verbraucht es. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
+const RULE := "Ein Treffer eines Zaubers hinterlaesst dessen Element auf dem Gegner. Trifft ein Zauber mit einem anderen Element, zuendet die Reaktion und verbraucht es. Reaktionen stapeln sich nicht: Jeder Gegner nimmt nur den Schaden von einer."
 
 var sim: Sim
 var audio: Sfx
@@ -130,11 +129,8 @@ func spell_rows() -> Array:
 			out.append({"group": g, "slot": i, "f": held[i] if i < held.size() else null})
 	return out
 
-## The places of the active (passive) abilities; the trial of the runes (Runes) has others.
-func _slots(active: bool) -> int:
-	if sim.runes.on:
-		return Runes.SPELLS if active else Runes.GUARDS
-	return AbilityData.slots(active)
+static func _slots(active: bool) -> int:
+	return Runes.SPELLS if active else Runes.GUARDS
 
 func spell_row_rect(k: int) -> Rect2:
 	var G := spell_geo()
@@ -182,7 +178,7 @@ func element_pos(E: Dictionary, i: int) -> Vector2:
 	return Vector2(E["cx"] + cos(a) * E["R"], E["cy"] - sin(a) * E["R"])
 
 ## The elements of her active abilities, those on her weapon's hits and the reactions of the panel
-## (user 25.12.2026): "pairs" are those an ability sets off with its own two orbs.
+##.
 func owned() -> Dictionary:
 	var spell: Array = []
 	var weapon: Array = []
@@ -191,10 +187,9 @@ func owned() -> Dictionary:
 	weapon.resize(ElementBank.COUNT)
 	weapon.fill(false)
 	for f: Form in sim.abilities.active:
-		for el in [f.el, f.el2]:
-			if el >= 0:
-				spell[el] = true
-	for p in sim.packs.got:
+		if f.el >= 0:
+			spell[f.el] = true
+	for p in sim.blows.got:
 		var we := sim.hit_element(p)
 		if we >= 0 and we < ElementBank.COUNT:
 			weapon[we] = true
@@ -502,7 +497,7 @@ func _buffs() -> void:
 
 # ---------------------------------------------------------------- Zauber
 
-## Zauber (mv3_spells_draw): the three active and three passive places, the detail of the chosen one and the window of
+## Zauber (mv3_spells_draw): the four active places and the one that protects her, the detail of the chosen one and the window of
 ## the elements and reactions.
 func _spells() -> void:
 	var G := spell_geo()
@@ -513,7 +508,7 @@ func _spells() -> void:
 	Ui.panel(self, L, Ui.CARD, Ui.GOLD_LO)
 	var na := _slots(true)
 	for g in 2:
-		_ribbon(L.position.x + 14, AREA.position.y + 18.0 + g * (na * ROW_H + 74.0), L.size.x - 28, "Aktive Zauber" if g == 0 else "Passive Zauber")
+		_ribbon(L.position.x + 14, AREA.position.y + 18.0 + g * (na * ROW_H + 74.0), L.size.x - 28, "Angreifende Zauber" if g == 0 else "Schutzzauber")
 	var mouse := Ui.mouse(self)
 	for k in rows.size():
 		var r := spell_row_rect(k)
@@ -525,7 +520,7 @@ func _spells() -> void:
 		elif r.has_point(mouse):
 			draw_rect(r, CARD_HI)
 		if f == null:
-			var wait := sim.runes.waits(sim, k) if sim.runes.on and k < na else ""
+			var wait := sim.runes.waits(sim, k) if k < na else ""
 			var free := "- frei -" if wait == "" else ("nach dem Boss von " + wait.trim_prefix("BOSS ") if wait.begins_with("BOSS") else "ab " + wait)
 			Ui.text(self, Ui.sans(), r.position.x + 50, r.get_center().y, free, 18, Ui.TEXT2 if on else Ui.MUTED, 0, 0.4)
 			continue
@@ -537,12 +532,8 @@ func _spells() -> void:
 		for p in 9:
 			draw_circle(Vector2(r.position.x + 54 + p * 11, r.position.y + 32), 3.0, (Ui.GOLD_HI if on else Ui.ACCENT) if p < f.rank else TRACK)
 		var ex := r.end.x - 14.0
-		if sim.runes.on:
-			for j in f.runes.size():                      # its runes as small stones beside the points of its rank
-				RuneSigns.stone(self, Vector2(r.position.x + 166.0 + j * 17.0, r.position.y + 32.0), 7.5, f.runes[j])
-		if f.el2 >= 0:
-			Ui.element_gem(self, ex, r.get_center().y, 8.0, f.el2)       # K85: the orb in its second socket
-			ex -= 22.0
+		for j in f.runes.size():                          # its runes as small stones beside the points of its rank
+			RuneSigns.stone(self, Vector2(r.position.x + 166.0 + j * 17.0, r.position.y + 32.0), 7.5, f.runes[j])
 		if f.el >= 0:
 			Ui.element_gem(self, ex, r.get_center().y, 8.0, f.el)
 	var D := Rect2(G["dx"], AREA.position.y, G["dw"], AREA.size.y)
@@ -551,13 +542,13 @@ func _spells() -> void:
 	_element_window(Rect2(G["ex"], AREA.position.y, G["ew"], AREA.size.y))
 
 ## The detail of the chosen place (mv3_spells_draw): symbol, name, kind, rank and element, its text, the values of its
-## rank, the choices taken and what the next rank brings.
+## rank, its runes and what the next rank brings.
 func _detail(D: Rect2, row: Dictionary) -> void:
 	var f: Form = row["f"]
 	var x := D.position.x + 28.0
 	var tw := D.size.x - 56.0
 	if f == null:
-		draw_multiline_string(Ui.sans(), Vector2(x, D.position.y + 52), "Dieser Platz ist noch frei. Faehigkeiten kommen ueber Stufenaufstiege und Truhen.", HORIZONTAL_ALIGNMENT_LEFT, tw, 20, -1, Ui.MUTED)
+		draw_multiline_string(Ui.sans(), Vector2(x, D.position.y + 52), "Dieser Platz ist noch frei. Neue Zauber kommen mit Minute 3 und nach den Bossen von Minute 10 und 20.", HORIZONTAL_ALIGNMENT_LEFT, tw, 20, -1, Ui.MUTED)
 		return
 	var frame := Rect2(x, D.position.y + 24, 76, 76)
 	draw_rect(frame, CARD_LO)
@@ -566,8 +557,8 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	var rk := f.rank
 	var nm := f.title()
 	Ui.text(self, Ui.serif_b(), x + 96, D.position.y + 46, nm, Ui.fit_size(Ui.serif_b(), nm, 28, tw - 96.0, 14), Ui.TEXT, 0, 0.6)
-	var kind := "Aktiv" if row["group"] == 0 else "Passiv"
-	var els := AbilityData.element_name(f.el) + (" + " + AbilityData.element_name(f.el2) if f.el2 >= 0 else "")
+	var kind := "Angriff" if row["group"] == 0 else "Schutz"
+	var els := AbilityData.element_name(f.el)
 	Ui.text(self, Ui.cond_b(), x + 98, D.position.y + 78, ("%s  |  Rang %d / 9  |  %s" % [kind, rk, els]).to_upper(), 16, Ui.TEXT2, 0, 0.4)
 	for p in 9:
 		Ui.diamond(self, x + 104 + p * 18.0, D.position.y + 102, 5.0, Ui.GOLD if p < rk else TRACK, Ui.GOLD_LO)
@@ -575,17 +566,8 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 	draw_line(Vector2(x, y), Vector2(D.end.x - 28, y), Color(Ui.MUTED, 0.4), 1.0)
 	y += 18.0
 	y = _para(x, y, AbilityData.text(f.id), tw, 18, Ui.TEXT2) + 16.0
-	if f.el2 >= 0 and f.el2 == f.el:
-		# K85: the orb in its second socket
-		y = _para(x, y, "Zweite Kugel %s: Seine Treffer richten %d %% mehr Schaden an." % [AbilityData.element_name(f.el2), int(roundf((Abilities.SAME_MORE - 1.0) * 100.0))], tw, 16, Ui.MUTED) + 16.0
-	elif f.el2 >= 0:
-		var P2 := Reactions.pair(f.el, f.el2)
-		var zw2 := Ui.text(self, Ui.sans(), x, y + 2.0, "Zweite Kugel %s: Seine Treffer zuenden" % AbilityData.element_name(f.el2), 16, Ui.MUTED, 0, 0.4)
-		Ui.text(self, Ui.sans_b(), x + zw2 + 6.0, y + 2.0, P2["name"], 16, Ui.TEXT2, 0, 0.4)
-		y = _para(x, y + 14.0, P2["text"] + " Der Ladungshieb mischt %s dazu." % AbilityData.title(Abilities.fassung(f.id, f.el2)), tw, 16, Ui.MUTED) + 16.0
-	if sim.runes.on and f.active:
-		y = _runes(f, x, y, tw) + 14.0
-	var values := func(a: int, b: int) -> Array: return f.rows(sim.hero.power, a, b)
+	y = _runes(f, x, y, tw) + 14.0
+	var values := func(a: int, b: int) -> Array: return f.all_rows(sim.hero.power, a, b)
 	var lim := D.end.y - 150.0          # the strip of this run stands below it
 	_ribbon(x, y, minf(260.0, tw), "Werte")
 	y += 44.0
@@ -594,18 +576,6 @@ func _detail(D: Rect2, row: Dictionary) -> void:
 		Ui.text(self, Ui.sans_b(), D.end.x - 28, y, v[1], 18, Ui.TEXT, 2, 0.4)
 		y += 28.0
 	y += 10.0
-	var choices: Array = []
-	for r in ([] if sim.runes.on else [3, 6, 9]):
-		var t := f.pick_title(r)
-		if t != "":
-			choices.append("Rang %d: %s" % [r, t])
-	if not choices.is_empty() and y < lim - 110.0:
-		_ribbon(x, y, minf(260.0, tw), "Wahlraenge")
-		y += 44.0
-		for c in choices:
-			Ui.text(self, Ui.sans(), x, y, c, 18, Ui.TEXT, 0, 0.4)
-			y += 28.0
-		y += 10.0
 	if rk < AbilityData.MAX_RANK and y < lim - 80.0:
 		_ribbon(x, y, minf(260.0, tw), "Naechste Stufe")
 		y += 44.0
@@ -627,7 +597,7 @@ func _runes(f: Form, x: float, y: float, w: float) -> float:
 	for r in f.runes:
 		RuneSigns.stone(self, Vector2(x + 15.0, y + 15.0), 14.0, r)
 		Ui.text(self, Ui.sans_b(), x + 40.0, y + 6.0, Runes.NAMES[r], 17, RuneSigns.col(r), 0, 0.4)
-		var t: String = Runes.TEXT[r]
+		var t := Runes.text_in(f, r)
 		Ui.text(self, Ui.sans(), x + 40.0, y + 25.0, t, Ui.fit_size(Ui.sans(), t, 15, w - 44.0, 12), Ui.TEXT2, 0, 0.4)
 		y += 42.0
 	for j in Runes.empty_in(f):
@@ -671,7 +641,7 @@ func _element_window(R: Rect2) -> void:
 	var hot := line_at(E, O, mouse) if R.has_point(mouse) else []
 	var x := R.position.x + 26.0
 	var tw := R.size.x - 52.0
-	var y := _para(x, float(E["cy"]) + float(E["R"]) + 72.0, RULE_RUNES if sim.runes.on else RULE, tw, 17, Ui.MUTED) + 14.0
+	var y := _para(x, float(E["cy"]) + float(E["R"]) + 72.0, RULE, tw, 17, Ui.MUTED) + 14.0
 	var rows := reaction_rows(O, x, tw, y, R.end.y - 20.0)
 	var tip := {}                      # the row under the pointer that stands without its text
 	for r in rows:

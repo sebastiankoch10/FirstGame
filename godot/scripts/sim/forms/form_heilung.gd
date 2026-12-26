@@ -1,21 +1,15 @@
 class_name FormHeilung
 extends Form
 ## Form Heilung (passive; user 22.12.2026: the sixth passive form, no template): heals her from the first levels on.
-## Without an element the Erneuerung (301): heals every second, three times as much after some seconds without a hit;
-## its own choice ranks are those of the template (Ruhe, Kampfheilung, Ueberfluss, Partikelheilung, Zaehigkeit,
-## Lebensquelle). Fire Phoenixfeder (750): part of a hit comes back over some seconds. Ice Eisherz (751): below 40 %
+## Without an element the Erneuerung (301): heals every second, three times as much after some seconds without a hit.
+## Fire Phoenixfeder (750): part of a hit comes back over some seconds. Ice Eisherz (751): below 40 %
 ## life a large heal, once in twenty seconds. Lightning Herzschlag (752): every fifth attack of her weapon that lands
 ## heals. Wind Aufwind (753): every roll or jump heals. Earth Heilquelle (754): a spring rises under her now and then,
 ## standing in it heals. Light Lichtsamen (755): fallen enemies leave lights, picking one up heals. Darkness
 ## Seelenmahl (756): every enemy that dies near her gives a little life.
-## The choice ranks of the versions: Kraeftige Heilung or Ueberfluss; Atempause or In der Not; Nachwirkung or Schutz.
 
-const CALM := 4.0             # seconds without a hit (Atempause)
-const NEED := 0.35            # below this share of her life (In der Not)
 const PICK := 34.0            # a light is picked up within this
 const LIGHTS_MAX := 10
-const MOTE_HEAL := 0.12       # Partikelheilung: life per point of experience collected, at most MOTE_CAP a second
-const MOTE_CAP := 3.0
 
 var calm := 99.0
 var tick := 1.0               # Erneuerung: seconds to the next heal
@@ -30,14 +24,6 @@ var hit_gap := 0.0
 var fallen_n := 0             # Lichtsamen: fallen enemies since the last light
 var souls_left := 99.0        # Seelenmahl: how many more may give life now (never more than cap)
 var was_motion := 0
-var after_left := 0.0         # Nachwirkung
-var after_rate := 0.0
-var guard_t := 0.0            # Schutz
-var cover := 0.0              # Ueberfluss: life held over full, takes hits first
-var spring_t := 20.0          # Lebensquelle of the Erneuerung
-var spring: Dictionary = {}
-var seen_xp := 0.0
-var mote_left := MOTE_CAP
 
 func rows(power: float, a: int, b: int) -> Array:
 	var va := values_at(power, a)
@@ -64,47 +50,19 @@ static func _one(v: float) -> String:
 
 # ---------------------------------------------------------------- the heal itself
 
-## Every heal of this form goes here: the changes of the choice ranks, then her life. `echo`: the heal of
-## Nachwirkung, which does not come again.
-func mend(sim, amount: float, echo: bool = false) -> float:
-	var hero: Hero = sim.hero
-	var a := amount
-	if chose("f_pheal"):
-		a *= 1.3
-	if chose("f_pcalm") and calm >= CALM:
-		a *= 1.5
-	if chose("f_pneed") and hero.hp < hero.max_hp * NEED:
-		a *= 1.5
-	var room := hero.max_hp - hero.hp
-	var done := heal(sim, a)
-	if (chose("f_pover") or chose("over")) and a > room:
-		cover = minf(cover + a - room, hero.max_hp * (0.2 if chose("over") else 0.1))
-	if not echo and chose("f_pafter") and done > 0.0:
-		after_left += done / 3.0
-		after_rate = after_left / 3.0
-	if chose("f_pguard") and done >= 1.0:
-		guard_t = 3.0
-	return done
-
 ## Small heals become one a second (the picture and the sound of a heal come once, not every step).
 func _gathered(_sim, amount: float) -> void:
 	gather += amount
 
 func step(sim) -> void:
-	var hero: Hero = sim.hero
 	calm += U.DT
 	wait = maxf(0.0, wait - U.DT)
-	guard_t = maxf(0.0, guard_t - U.DT)
 	gather_t += U.DT
 	if gather_t >= 1.0:
 		gather_t -= 1.0
 		if gather > 0.0:
-			mend(sim, gather)
+			heal(sim, gather)
 			gather = 0.0
-	if after_left > 0.0:
-		var part := minf(after_left, after_rate * U.DT)
-		after_left -= part
-		gather += part
 	match el:
 		0:
 			_phoenix(sim)
@@ -126,33 +84,32 @@ func step(sim) -> void:
 
 ## Erneuerung: every second; three times as much when no hit came for a while.
 func _renew(sim) -> void:
-	var hero: Hero = sim.hero
 	var v := values(sim)
 	tick -= U.DT
-	var after: float = 2.5 if chose("calm") else float(v["calm_seconds"])
-	var amount: float = v["regen"]
-	if chose("battle"):
-		amount *= 1.5
-	elif calm >= after:
-		amount *= v["calm_factor"]
-	if chose("tough") and hero.hp < hero.max_hp * 0.3:
-		amount *= 2.0
 	if tick <= 0.0:
 		tick += 1.0
-		mend(sim, amount)
-	if chose("motes"):                    # Partikelheilung: what she collects heals a little
-		mote_left = minf(MOTE_CAP, mote_left + MOTE_CAP * U.DT)
-		var xp: float = sim.progress.xp_earned
-		var got := clampf((xp - seen_xp) * MOTE_HEAL, 0.0, mote_left)
-		if got > 0.0:
-			mote_left -= got
-			_gathered(sim, got)
-		seen_xp = xp
-	if chose("spring"):                   # Lebensquelle: every 20 s a spring for 4 s
-		spring_t -= U.DT
-		if spring_t <= 0.0:
-			spring_t = 20.0
-			_rise(sim, hero.x, hero.y, 56.0, 4.0, maxf(3.0, float(v["regen"]) * 4.0))
+		heal(sim, v["regen"] * (v["calm_factor"] if calm >= float(v["calm_seconds"]) else 1.0))
+
+## Once more right now (Ausweichen, Vergeltung): a heal of its kind at once.
+func act(sim) -> void:
+	var v := values(sim)
+	var a := 0.0
+	match el:
+		0:
+			a = maxf(coming, sim.hero.max_hp * float(v["share"]) * 0.08)
+			coming = 0.0
+		1:
+			a = sim.hero.max_hp * float(v["part"]) * 0.12
+		2, 3, 5:
+			a = v["heal"]
+		4:
+			a = v["heal"] * 2.0
+		6:
+			a = v["heal"] * 3.0
+		_:
+			a = v["regen"] * v["calm_factor"]
+	casts += 1
+	heal(sim, a)
 
 func _phoenix(sim) -> void:
 	if coming > 0.0:
@@ -165,7 +122,7 @@ func _ice(sim) -> void:
 	var v := values(sim)
 	if wait <= 0.0 and hero.hp > 0.0 and hero.hp < hero.max_hp * float(v["below"]):
 		wait = v["every"]
-		mend(sim, hero.max_hp * float(v["part"]))
+		heal(sim, hero.max_hp * float(v["part"]))
 		sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": 46.0, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 
 ## Herzschlag: every fifth attack of her weapon that lands (all who are struck in one swing count once).
@@ -178,7 +135,7 @@ func _heartbeat(sim) -> void:
 		strikes += 1
 		if strikes >= int(v["every"]):
 			strikes = 0
-			mend(sim, v["heal"])
+			heal(sim, v["heal"])
 	seen_hits = hits
 
 ## Aufwind: a jump heals (the roll comes through roll()).
@@ -197,7 +154,7 @@ func _gust(sim) -> void:
 		return
 	var v := values(sim)
 	wait = v["every"]
-	mend(sim, v["heal"])
+	heal(sim, v["heal"])
 
 func _spring_step(sim) -> void:
 	var v := values(sim)
@@ -208,7 +165,7 @@ func _spring_step(sim) -> void:
 
 ## A spring at (x, y): standing in it heals `rate` a second.
 func _rise(sim, x: float, y: float, r: float, dur: float, rate: float) -> void:
-	spring = add_thing({"look": "field", "x": x, "y": y, "r": r, "k": 0.0, "dur": dur, "rate": rate, "spring": true})
+	add_thing({"look": "field", "x": x, "y": y, "r": r, "k": 0.0, "dur": dur, "rate": rate, "spring": true})
 	sim.emit(tag("ab_land", {"x": x, "y": y, "radius": r}))
 
 func _move(sim, t: Dictionary) -> void:
@@ -220,7 +177,7 @@ func _move(sim, t: Dictionary) -> void:
 			_gathered(sim, float(t["rate"]) * U.DT)
 	elif t.get("light", false):
 		if U.pdist(hero.x, hero.y, t["x"], t["y"]) <= PICK and hero.hp < hero.max_hp:
-			mend(sim, t["heal"])
+			heal(sim, t["heal"])
 			t["dur"] = 0.0
 
 func _lights(_sim) -> void:
@@ -249,15 +206,6 @@ func fallen(sim, x: float, y: float) -> void:
 
 # ---------------------------------------------------------------- hits on her
 
-## Ueberfluss: what is held over full takes a hit first.
-func absorb(sim, amount: float) -> float:
-	if cover <= 0.0 or amount <= 0.0:
-		return amount
-	var take := minf(cover, amount)
-	cover -= take
-	sim.emit(tag("ab_shield_hit", {"x": sim.hero.x, "y": sim.hero.y, "amount": take, "left": cover}))
-	return amount - take
-
 func after_hit(sim) -> void:
 	var lost: float = sim.hero.last_taken
 	if lost <= 0.0:
@@ -267,6 +215,3 @@ func after_hit(sim) -> void:
 		var v := values(sim)
 		coming += lost * float(v["share"])
 		coming_rate = coming / float(v["over"])
-
-func taken_factor(_sim) -> float:
-	return 0.88 if guard_t > 0.0 else 1.0

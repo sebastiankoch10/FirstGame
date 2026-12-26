@@ -700,7 +700,7 @@ func _hero(dt: float) -> int:
 		frame = c[0] + clampi(int((1.0 - land_t / 0.12) * c[1]), 0, int(c[1]) - 1)
 		flip = c[2]
 	elif hero.attack_timer > 0 and (H.on or mage):
-		# all nine hits are pictures of her own figure; the held pose of the finale is its third picture; the
+		# all nine hits are pictures of her own figure; the held pose of the ninth is its third picture; the
 		# Arkanistin raises her staff until the release (Arcane.pose_frame)
 		show = "hit%d" % hero.attack_sheet
 		show_d = U.dir8(hero.attack_direction)
@@ -830,7 +830,7 @@ func _horde(dt: float, nb: int) -> int:
 	var shock_time := H.shock_time
 	var lifts := H.lift
 	var flashes := H.flash
-	var white := 0.45 if sim.runes.on else 1.0       # with runes they are hit so often that they would stay white
+	var white := 0.45                              # with runes they are hit so often that they would stay white
 	var scales := H.scale
 	var packs := H.pack
 	for i in H.count:
@@ -1023,10 +1023,10 @@ var _rx_tints: Array = []
 ## Tint of the body for the state of element el: its light colour, lifted so the figure keeps its drawing.
 func _rx_tint(el: int) -> Color:
 	if _rx_tints.is_empty():
-		for e in Elements.COUNT:
+		for e in ElementBank.COUNT:
 			var c: Color = AbilityData.ramp(e)[1]
 			_rx_tints.append(Color(0.7 + 0.65 * c.r, 0.7 + 0.65 * c.g, 0.7 + 0.65 * c.b, 0.0))
-	return _rx_tints[clampi(el, 0, Elements.COUNT - 1)]
+	return _rx_tints[clampi(el, 0, ElementBank.COUNT - 1)]
 
 # ---------------------------------------------------------------- shots, experience, danger areas
 
@@ -1107,8 +1107,8 @@ func _motes() -> void:
 			Vector3((x - U.WORLD_HALF) / U.UNITS_PER_M, known.z + lift / U.UNITS_PER_M, (y - U.WORLD_HALF) / U.UNITS_PER_M)))
 		mm.set_instance_color(n, _mote_big[mini(pe[i], last_el)] if big else (MOTE_WHITE if id % 4 == 0 else _mote_cols[mini(pe[i], last_el)]))
 		n += 1
-	# what the fallen left: a red potion, an orange bomb, a pale blue magnet, a golden chest, an element orb in the light
-	# of its element (larger); each a light that breathes
+	# what the fallen left: a red potion, an orange bomb, a pale blue magnet, a golden chest, a rune in the light of its
+	# colour (larger); each a light that breathes
 	var there := {}
 	for p in sim.pickups.list:
 		if n + 1 >= cap:
@@ -1118,11 +1118,11 @@ func _motes() -> void:
 		if not view.has_point(Vector2(qx, qy)):
 			continue
 		var kind: String = p["kind"]
-		var col: Color = AbilityData.ramp(int(p["el"]))[1] if kind == "orb" else (RuneSigns.col(p["rune"]) if kind == "rune" else PICKUP_COL[kind])
-		var big := 1.7 if kind in ["orb", "rune"] else (1.5 if kind == "chest" else 1.0)
+		var col: Color = RuneSigns.col(p["rune"]) if kind == "rune" else PICKUP_COL[kind]
+		var big := 1.7 if kind == "rune" else (1.5 if kind == "chest" else 1.0)
 		var beat := 0.5 + 0.5 * sin(time * 4.0 + int(p["id"]) * 2.1)
 		var at := U.to3(qx, qy, 0.0) + Vector3(0, ground_m(qx, qy) + (14.0 * big + beat * 3.0) / U.UNITS_PER_M, 0)
-		if not kind in ["orb", "rune"]:     # a thing with its own body; the light under it only marks the place
+		if kind != "rune":     # a thing with its own body; the light under it only marks the place
 			var id := int(p["id"])
 			there[id] = true
 			if not _pickup_nodes.has(id):

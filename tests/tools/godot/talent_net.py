@@ -44,13 +44,13 @@ STATS = {
     "execute_pct": ("+{v} % Schaden gegen normale Gegner unter 30 % Leben", "pct"),
     "rush_pct": ("Nach einer Ausweichrolle 2 s lang +{v} % Bewegungstempo", "pct"),
     "last_stand": ("Einmal je Lauf laesst dich ein toedlicher Treffer mit 1 Leben zurueck, danach 1,5 s unverwundbar", "flag"),
-    "war_breath": ("Jeder Abschluss der Waffe heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)", "flag"),
+    "war_breath": ("Jeder dritte Hieb heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)", "flag"),
     "despair": ("Unter 35 % Leben laeufst du 20 % schneller, und deine Auto-Hits holen doppelt so schnell aus", "flag"),
     # new keys (notable nodes and keystones of the net, values of the agent)
-    "finish_pct": ("Ladungshieb und Finale: Schaden der Waffe +{v} %", "pct"),
-    "ring_more": ("Schwertkreise des Finales +{v} % Schaden", "pct"), "cut_more": ("Rundumschnitt des Finales +{v} % Schaden", "pct"),
+    "finish_pct": ("Jeder dritte Hieb: Schaden der Waffe +{v} %", "pct"),
+    "ring_more": ("Schwertkreise +{v} % Schaden", "pct"), "cut_more": ("Rundumschnitt des neunten Hiebs +{v} % Schaden", "pct"),
     "wave_more": ("Arkane Welle +{v} % Schaden", "pct"), "beam_more": ("Sternenstrahl +{v} % Schaden", "pct"),
-    "dur_pct": ("Felder der Faehigkeiten halten {v} % laenger", "pct"), "rx_pct": ("Reaktionen +{v} % Schaden", "pct"),
+    "dur_pct": ("Spur und Schutzhuelle der Runen halten {v} % laenger", "pct"), "rx_pct": ("Reaktionen +{v} % Schaden", "pct"),
     "roll_strike": ("Nach einer Ausweichrolle trifft der naechste Waffenhieb mit +{v} % Schaden (2 s)", "pct"),
     "after_hit_dr": ("Nach einem Treffer 2 s lang {v} % weniger Schaden", "pct"),
     "kill_heal": ("Jeder 25. besiegte Gegner heilt {v} % deines Lebens", "pct"),
@@ -315,26 +315,26 @@ for t in terminals:
         link(t, best["id"])
 
 # ---------------------------------------------------------------- the class trees
-# The hits come with the time of the run (Packs, user 25.12.2026), no longer from here. Two stages are left; need: talent
+# The hits come with the time of the run (Blows, user 25.12.2026), no longer from here. Two stages are left; need: talent
 # points the class must have spent in the net before. TREE_VERSION: a save of the older tree with the hits in it gives
 # its stages back, their points are free again.
 TREE_VERSION = 2
 TREES = {
-    "samurai": [("k_form2", "Schwertkreise", {"ring_more": .5}, 7, "Die Schwertkreise des Finales +50 % Schaden.", "k_flow"),
-                ("k_form3", "Finale", {"cut_more": .5}, 9, "Der Rundumschnitt des Finales +50 % Schaden.", "k_core")],
+    "samurai": [("k_form2", "Schwertkreise", {"ring_more": .5}, 7, "Die Schwertkreise +50 % Schaden.", "k_flow"),
+                ("k_form3", "Rundumschnitt", {"cut_more": .5}, 9, "Der Rundumschnitt des neunten Hiebs +50 % Schaden.", "k_core")],
     "mage": [("m_form2", "Arkane Welle", {"wave_more": .5}, 7, "Die Arkane Welle +50 % Schaden.", "m_flow"),
              ("m_form3", "Makellos", {"beam_more": .5}, 9, "Der Sternenstrahl +50 % Schaden.", "m_core")]}
 # The rows of the tree: what can carry an element of the element account. They cost no talent points. A row with the id
-# of a stage shows that stage too. (id, name, the package it comes with, text)
+# of a stage shows that stage too. (id, name, the row of hits it comes with, text)
 ROWS = {
-    "samurai": [("k_core", "Auto-Hits 1 bis 3", 1, "Drei Treffer laden den Ladungshieb."),
-                ("k_flow", "Auto-Hits 4 bis 6", 2, "Mit einem eigenen Ladungshieb und eigener Form."),
-                ("k_form2", "Schwertkreise", 3, "Drei Kreise laufen nach dem Finale aus."),
-                ("k_form3", "Auto-Hits 7 bis 9 und Finale", 3, "Das Finale wirft alle Faehigkeiten zugleich.")],
-    "mage": [("m_core", "Auto-Hits 1 bis 3", 1, "Drei Treffer laden den Ladungshieb."),
-             ("m_flow", "Auto-Hits 4 bis 6", 2, "Mit einem eigenen Ladungshieb und eigener Form."),
-             ("m_form2", "Arkane Welle", 2, "Nach drei Ladungshieben."),
-             ("m_form3", "Auto-Hits 7 bis 9 und Makellos", 3, "Makellos: drei Ladungshiebe ohne Treffer an dir.")]}
+    "samurai": [("k_core", "Auto-Hits 1 bis 3", 1, "Jeder Hieb wirft einen Zauber mit allen Runen."),
+                ("k_flow", "Auto-Hits 4 bis 6", 2, "Drei weitere Hiebe; der dritte ist der starke."),
+                ("k_form2", "Schwertkreise", 3, "Drei Kreise laufen nach dem neunten Hieb aus."),
+                ("k_form3", "Auto-Hits 7 bis 9", 3, "Der neunte Hieb schneidet rundum.")],
+    "mage": [("m_core", "Auto-Hits 1 bis 3", 1, "Jeder Hieb wirft einen Zauber mit allen Runen."),
+             ("m_flow", "Auto-Hits 4 bis 6", 2, "Jeder dritte Hieb gibt eine Ladung."),
+             ("m_form2", "Arkane Welle", 2, "Entlaedt sich nach drei Ladungen."),
+             ("m_form3", "Auto-Hits 7 bis 9 und Makellos", 3, "Makellos: drei dritte Hiebe ohne Treffer an dir.")]}
 
 
 def build():
@@ -346,7 +346,7 @@ def build():
     trees = {}
     for k, rows in TREES.items():
         trees[k] = [{"id": r[0], "name": r[1], "stats": r[2], "need": r[3], "text": [r[4]], "icon": r[5]} for r in rows]
-    rows = {k: [{"id": r[0], "name": r[1], "pack": r[2], "text": [r[3]]} for r in v] for k, v in ROWS.items()}
+    rows = {k: [{"id": r[0], "name": r[1], "row": r[2], "text": [r[3]]} for r in v] for k, v in ROWS.items()}
     return {"version": VERSION, "tree_version": TREE_VERSION, "rows": rows, "starts": starts, "nodes": sorted(nodes.values(), key=lambda n: n["id"]),
             "links": sorted([list(l) for l in links]), "trees": trees,
             "values": {k: list(v) for k, v in sorted(STATS.items())}}   # text and kind of every value (the totals of the window)

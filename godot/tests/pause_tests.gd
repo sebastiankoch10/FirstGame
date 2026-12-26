@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests of the pause with tabs (K81 package 6, Teil 3; pause_tabs and menu_v3 of the GameMaker version): one menu for
 ## Esc, C and T with six tabs, the last tab stays, Ausruestung and Talente are the two windows, Q/E and T/C switch,
-## the actions, the six places of the spells tab and the reactions she can set off, the settings and test helpers.
+## the actions, the five places of the spells tab and the reactions she can set off, the settings and test helpers.
 
 const ROOT := "user://_tests_pause/"
 
@@ -129,14 +129,14 @@ func test_layout() -> void:
 	T.check("pause: tabs and actions lie in the bar without overlapping, the windows below it; ZUM TITEL only from the title, BEENDEN always", ok and three and four)
 	var rows_ok := true
 	var area := PauseMenu.AREA
-	for k in 6:
+	for k in 5:
 		var r := P.spell_row_rect(k)
 		rows_ok = rows_ok and area.encloses(r)
-		for j in range(k + 1, 6):
+		for j in range(k + 1, 5):
 			rows_ok = rows_ok and not r.intersects(P.spell_row_rect(j))
 	for i in Settings.count():
 		rows_ok = rows_ok and area.encloses(P.option_rect(i)) and not P.option_rect(i).intersects(P.cheat_rect(0))
-	T.check("pause: the six places of the spells tab and the rows of the options lie in the page without overlapping", rows_ok)
+	T.check("pause: the five places of the spells tab and the rows of the options lie in the page without overlapping", rows_ok)
 	P.icons.free()
 	P.free()
 
@@ -145,17 +145,17 @@ func test_spells() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	P.sim = s
 	var rows := P.spell_rows()
-	var empty := rows.size() == 6 and rows.all(func(r): return r["f"] == null)
+	var empty := rows.size() == 5 and rows.all(func(r): return r["f"] == null)
 	var none: Array = P.owned()["pairs"]
 	s.abilities.start_with(s, "all", 1)
 	rows = P.spell_rows()
-	var filled: bool = rows[0]["f"] != null and rows[0]["group"] == 0 and rows[3]["group"] == 1
+	var filled: bool = rows[0]["f"] != null and rows[0]["group"] == 0 and rows[4]["group"] == 1
 	var O := P.owned()
 	var els := {}
 	for f: Form in s.abilities.active:
 		if f.el >= 0:
 			els[f.el] = true
-	T.check("pause: six places, three active and three passive; the circle joins every two elements of her active abilities",
+	T.check("pause: five places, four for attacks and one for what protects her; the circle joins every two elements of her active abilities",
 		empty and none.is_empty() and filled and els.size() >= 2 and O["pairs"].size() == els.size() * (els.size() - 1) / 2, str(O["pairs"]))
 	var E := P.element_geo()
 	var spread := true
@@ -175,16 +175,16 @@ func test_reactions() -> void:
 	var P := PauseMenu.new()
 	var on := func(list: Array) -> Array: return range(ElementBank.COUNT).filter(func(i): return list[i])
 	var kinds := func(O: Dictionary) -> Array: return P.reaction_rows(O, 0.0, 520.0, 0.0, 400.0).map(func(r): return r["kind"])
-	# Feuerball and Hagelschlag active; Windspiel and Lebensschild passive
+	# Feuerball and Hagelschlag active; Windspiel protects her
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	P.sim = s
-	s.abilities.start_with(s, "101:1,651:1,703:1,303:1", 1)
+	s.abilities.start_with(s, "101:1,651:1,703:1", 1)
 	var O := P.owned()
-	T.check("reactions: only the elements of the active abilities light up; fire and ice of two abilities react", s.abilities.passive.size() == 2 and on.call(O["spell"]) == [0, 1]
+	T.check("reactions: only the elements of the active abilities light up; fire and ice of two abilities react", s.abilities.passive.size() == 1 and on.call(O["spell"]) == [0, 1]
 		and O["pairs"] == [[0, 1]] and on.call(O["weapon"]) == [] and kinds.call(O) == ["pair"], str(O))
-	s.abilities.active[0].el2 = 2
+	s.abilities.give(s, 103, 1)
 	O = P.owned()
-	T.check("reactions: a second orb of lightning in the Feuerball: three pairs", on.call(O["spell"]) == [0, 1, 2] and O["pairs"] == [[0, 1], [0, 2], [1, 2]] and kinds.call(O) == ["pair", "pair", "pair"], str(O))
+	T.check("reactions: a third ability of lightning: three pairs", on.call(O["spell"]) == [0, 1, 2] and O["pairs"] == [[0, 1], [0, 2], [1, 2]] and kinds.call(O) == ["pair", "pair", "pair"], str(O))
 	# her first hits carry Dunkelheit: a ring, nothing more
 	var g: String = s.talents.group_id("core")
 	s.bank.owned[ElementBank.key(g, 6)] = true
@@ -194,10 +194,8 @@ func test_reactions() -> void:
 	var E := P.element_geo()
 	var mid: Vector2 = (P.element_pos(E, 6) + P.element_pos(E, 0)) * 0.5
 	T.check("reactions: the pointer finds no line at her weapon's element", P.line_at(E, O, mid) == [])
-	s.abilities.active[0].el2 = 0
-	T.check("reactions: two orbs of fire and the ice of the other ability: one pair", P.owned()["pairs"] == [[0, 1]])
-	s.abilities.active.remove_at(1)
-	T.check("reactions: one ability with two orbs of the same element: no reaction", P.owned()["pairs"] == [] and kinds.call(P.owned()) == ["hint"])
+	s.abilities.active.assign([s.abilities.active[0]])
+	T.check("reactions: one ability alone: no reaction", P.owned()["pairs"] == [] and kinds.call(P.owned()) == ["hint"])
 	# as many reactions as she can have (three abilities with two orbs each, six elements): every row inside the panel
 	var G := P.spell_geo()
 	var top: float = float(E["cy"]) + float(E["R"]) + 72.0 + Ui.sans().get_multiline_string_size(PauseMenu.RULE, HORIZONTAL_ALIGNMENT_LEFT, G["ew"] - 52.0, 17).y + 14.0

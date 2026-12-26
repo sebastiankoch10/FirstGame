@@ -4,7 +4,7 @@ extends RefCounted
 ## version): every fallen enemy leaves a particle of experience and of an element (ElementBank), it flies to the hero
 ## inside her pickup radius, and a
 ## full bar raises the level and opens the choice: up to three cards, each a new ability or the next rank of one she
-## has (Abilities.offers); a complete build gets the information card. "Neu wuerfeln" deals new cards for the same
+## has (Runes.offers); a complete build gets the information card. "Neu wuerfeln" deals new cards for the same
 ## level-up, three times a run, never at a chest (spell_reroll, K76).
 
 const PARTICLE_SPEED := 420.0     # world units per second toward the hero
@@ -36,7 +36,7 @@ var xp_earned := 0.0
 var next_level_time := 0.0
 var choice: Array = []            # the open choice: cards {id, title, rank, text, rows}
 var choice_age := 0.0
-var choice_source := ""           # "levelup", "chest", "element" or "form"
+var choice_source := ""           # "levelup", "chest", "place" (a new place), "rune" or "found" (a rune from the ground)
 var reroll_left := REROLL_PER_RUN
 var levelups := 0
 var n := 0
@@ -250,7 +250,7 @@ func _cards(sim, offers: Array) -> Array:
 ## A draw is possible in the level-up with draws left, not at a chest and not on the information card.
 func can_reroll() -> bool:
 	return choice_source == "levelup" and reroll_left > 0 and not choice.is_empty() and not choice[0].get("info", false) \
-		and not choice[0].has("variant") and not choice[0].get("type", "") in ["socket", "swap"]
+		and not choice[0].get("type", "") in ["socket", "swap"]
 
 ## The cards of an offer as one key, whatever their order (spell_offer_key).
 static func offer_key(cards: Array) -> String:
@@ -275,48 +275,19 @@ func reroll(sim) -> bool:
 	sim.emit({"t": "choice_reroll"})
 	return true
 
-## The choice of an element orb from an event (scripts/element_choice, K71): three different elements as cards, the
-## first the element of the orb; the one taken is a charge of its container. The run waits like at a level-up.
-func open_element_choice(sim, first: int) -> void:
-	choice = []
-	for el in sim.elements.choice_of(first):
-		choice.append({"type": "element", "el": el, "title": AbilityData.element_name(el), "id": -1, "rank": 0, "text": "", "rows": []})
-	choice_source = "element"
-	choice_age = 0.0
-	sim.emit({"t": "choice_open", "source": "element"})
-
-## The window of a new package after a main boss (Packs, user 25.12.2026): its form as three large cards, at the third
-## package the form of package 1 anew. The run waits like at a level-up.
-func open_form_choice(sim, pack: int) -> void:
-	choice = sim.packs.cards(sim, pack)
-	choice_source = "form"
-	choice_age = 0.0
-	sim.emit({"t": "choice_open", "source": "form"})
-
-## The player takes card k of the open choice. A card of a choice rank first shows its two changes in the same window
-## (order 02.12.2026); one of them is then learned with the rank.
+## The player takes card k of the open choice; the windows of the runes have a button below their cards (Runes.choose).
 func choose(sim, k: int) -> bool:
-	if sim.runes.on and not choice.is_empty() and k >= 0 and k <= choice.size() and sim.runes.choose(sim, k):
+	if choice.is_empty() or k < 0:
+		return false
+	if k <= choice.size() and sim.runes.choose(sim, k):
 		return true
-	if choice.is_empty() or k < 0 or k >= choice.size():
+	if k >= choice.size():
 		return false
 	var c: Dictionary = choice[k]
-	var ty: String = c.get("type", "")
-	if c.get("variants", false):
-		choice = sim.abilities.variant_cards(c["id"], c["rank"])
-		choice_age = 0.0
-		sim.emit({"t": "choice_variant", "title": c["title"], "rank": c["rank"]})
-		return true
-	if ty == "element":
-		sim.elements.grant(sim, int(c["el"]))       # echoice_take
-	elif ty == "form":
-		sim.packs.take(sim, int(c["pack"]), String(c["form"]))
-	elif ty == "duo":
+	if c.get("type", "") == "duo":
 		sim.reactions.take_gift(sim, c)             # a gift (rx_take "duo")
 	else:
 		sim.abilities.learn(sim, c["id"])
-		if c.has("variant"):
-			sim.abilities.set_pick(c["id"], c["rank"], c["variant"])
 	close(sim)
 	return true
 

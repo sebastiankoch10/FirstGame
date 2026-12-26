@@ -4,8 +4,8 @@ extends RefCounted
 ## a magnet; an elite always leaves something. The potion heals a quarter of her life, the bomb fells every ordinary
 ## enemy in the picture and takes a quarter of an elite's life, the magnet pulls every particle of experience to her.
 ## Own random numbers, so the stream of the run stays as it is. An elite leaves a chest at most once a minute: touched,
-## it opens a free choice like a level-up (ObjectChest, handle_chest_selection). An element orb (Elements) lies here
-## too: touched, it gives its container a charge.
+## it opens a free choice like a level-up (ObjectChest, handle_chest_selection). A rune (Runes) lies here too:
+## touched, it opens the window of its sockets.
 
 const HEAL_CHANCE := 0.0025
 const BOMB_CHANCE := 0.0012
@@ -20,7 +20,7 @@ var list: Array = []              # {kind, x, y, id}
 var rng_state := 1
 var last := {"heal": -1000.0, "bomb": -1000.0, "magnet": -1000.0, "chest": -1000.0}
 var dropped := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0}
-var taken := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0, "orb": 0, "rune": 0}
+var taken := {"heal": 0, "bomb": 0, "magnet": 0, "chest": 0, "rune": 0}
 var bomb_hits := 0
 var next_id := 1
 
@@ -37,7 +37,7 @@ func drop(sim, x: float, y: float, elite: bool) -> void:
 		return
 	var t: float = sim.time
 	if elite:
-		if sim.runes.on and sim.runes.elite(sim, x, y):
+		if sim.runes.elite(sim, x, y):
 			return
 		if t - float(last["chest"]) >= float(GAP["chest"]):
 			place(sim, "chest", x, y, true)
@@ -56,7 +56,7 @@ func drop(sim, x: float, y: float, elite: bool) -> void:
 	if kind != "" and t - float(last[kind]) >= float(GAP[kind]):
 		place(sim, kind, x, y)
 
-## Places a pickup; at most three potions or bombs lie at once unless forced. `more` adds fields (the element of an orb).
+## Places a pickup; at most three potions or bombs lie at once unless forced. `more` adds fields (which rune).
 ## count: it counts as a drop of its kind (its gap and the totals); not the chest and the magnet of a place of the run,
 ## which the template creates directly (run_progress: ObjectChest, magnet_drop).
 func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Dictionary = {}, count: bool = true) -> bool:
@@ -72,10 +72,10 @@ func place(sim, kind: String, x: float, y: float, forced: bool = false, more: Di
 	p.merge(more)
 	list.append(p)
 	next_id += 1
-	if kind != "orb" and count:
+	if count:
 		last[kind] = sim.time
 		dropped[kind] += 1
-	sim.emit({"t": "pickup_drop", "kind": kind, "x": p["x"], "y": p["y"], "el": int(p.get("el", -1)), "rune": p.get("rune", "")})
+	sim.emit({"t": "pickup_drop", "kind": kind, "x": p["x"], "y": p["y"], "rune": p.get("rune", "")})
 	return true
 
 func step(sim) -> void:
@@ -87,7 +87,7 @@ func step(sim) -> void:
 			if p["kind"] == "rune" and not sim.runes.can_take(sim):
 				i -= 1
 				continue
-			if (p["kind"] in ["chest", "rune"] or p.get("choice", false)) and not sim.progress.choice.is_empty():   # one window at a time
+			if p["kind"] in ["chest", "rune"] and not sim.progress.choice.is_empty():   # one window at a time
 				i -= 1
 				continue
 			list.remove_at(i)
@@ -120,13 +120,8 @@ func _take(sim, p: Dictionary) -> void:
 			bomb_hits += int(amount)
 		"magnet":
 			sim.progress.magnet()
-		"orb":
-			if p.get("choice", false):
-				sim.progress.open_element_choice(sim, int(p["el"]))
-			else:
-				sim.elements.grant(sim, int(p["el"]))
 		"chest":
 			sim.progress.open_choice(sim, "chest")
 		"rune":
 			sim.runes.pick_up(sim, p)
-	sim.emit({"t": "pickup", "kind": kind, "x": hero.x, "y": hero.y, "amount": amount, "el": int(p.get("el", -1)), "rune": p.get("rune", "")})
+	sim.emit({"t": "pickup", "kind": kind, "x": hero.x, "y": hero.y, "amount": amount, "rune": p.get("rune", "")})

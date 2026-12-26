@@ -546,16 +546,17 @@ func test_heilung() -> void:
 	var cap: float = AbilityData.passive(756, 1, s.hero.power)["cap"]
 	var one: float = AbilityData.passive(756, 1, s.hero.power)["heal"]
 	T.check("Seelenmahl: souls of the near fallen give a little life, no more than some a second", s.hero.hp > 20.5 and s.hero.hp - 20.0 <= one * cap * 2.0 + 0.1, "%f" % (s.hero.hp - 20.0))
-	# the offer: a heal at the first level-up
+	# the offer: a heal among the first that protect her (the second level-up)
 	var seen := 0
 	for sd in 12:
 		var q: Sim = T.quiet(sd + 1)
 		q.abilities.enabled = true
-		for o in q.abilities.offers(2, "levelup"):
+		q.abilities.give(q, 101, 1)
+		for o in q.offers(3, "levelup"):
 			if o.has("id") and AbilityData.form_key(int(o["id"])) == "heilung":
 				seen += 1
 				break
-	T.check("Heilung: offered at the first level-up of every run", seen == 12, "%d of 12" % seen)
+	T.check("Heilung: offered with the first that protect her in every run", seen == 12, "%d of 12" % seen)
 
 func test_nova_own() -> void:
 	var C := AbilityData.cfg("nova")
@@ -889,7 +890,7 @@ func test_wirbel_own() -> void:
 	a = _put(s, 60.0, 30.0, 50000.0)
 	_run(s, 60)
 	T.check("Dynamo: the bar sweeps over it again and again", 50000.0 - _hp(s, a) >= 2.0 * roundf(v["damage"] * C["dyn_part"]) - 1.0, "lost %f" % (50000.0 - _hp(s, a)))
-	# Klingenwirbel: three blades turn round her without a target; a Ladungshieb flings them out
+	# Klingenwirbel: three blades turn round her without a target; every third hit flings them out
 	s = _with(119)
 	H = s.horde
 	v = AbilityData.values(119, 1, s.hero.power)
@@ -899,9 +900,9 @@ func test_wirbel_own() -> void:
 	a = _put(s, 46.5, 90.0, 50000.0)
 	_run(s, 60)
 	T.check("Klingenwirbel: the blades strike who they pass", 50000.0 - _hp(s, a) >= 2.0 * v["damage"] - 1.0, "lost %f" % (50000.0 - _hp(s, a)))
-	s.packs.finishes += 1
+	s.blows.thirds += 1
 	_run(s, 12)
-	T.check("Klingenwirbel: a Ladungshieb flings them out", whirl.things[0]["rr"] > FormWirbel.WHIRL_R + 20.0)
+	T.check("Klingenwirbel: every third hit flings them out", whirl.things[0]["rr"] > FormWirbel.WHIRL_R + 20.0)
 	# Felsenmonde: hammer on the strongest, grind who stands near it
 	s = _with(674)
 	H = s.horde

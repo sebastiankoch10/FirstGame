@@ -4,11 +4,10 @@ extends RefCounted
 ## in Path of Exile ... Hoehlen oder Arenen, wo nur der Boss kommt"; "wenn die Aufgaben erledigt sind, oeffnet sich ein
 ## Eingang zu einer neuen, schwereren Karte"). MapGen builds them into the map (gen: events, portal); this runs them.
 ## - Arena: a ring with one door. Standing inside wakes its guardian (the three minibosses in turn, shorter life): the
-##   door closes, no horde comes (population), the bosses of the schedule wait. Its fall opens the door and leaves an
-##   orb with a choice of three elements and now and then an item. None wakes from minute 24 on, none while another
-##   boss lives.
-## - Wave circle: standing inside calls three waves round it, the last with an elite; the last kill leaves an orb with a
-##   choice of three elements.
+##   door closes, no horde comes (population), the bosses of the schedule wait. Its fall opens the door and leaves
+##   one of three runes and now and then an item. None wakes from minute 24 on, none while another boss lives.
+## - Wave circle: standing inside calls three waves round it, the last with an elite; the last kill leaves one of
+##   three runes.
 ## - The way down: an arch that wakes when the two goals of the stage are done (Places); standing in it leads to the
 ##   next stage (Sim.next_stage): a new map, enemies stronger. Not while a boss lives or once the level closes.
 ## All numbers are the template's first values (mev_config), not measured.
@@ -213,7 +212,7 @@ func _wave_step(sim, e: Dictionary, d: float) -> void:
 		elif live.is_empty():
 			e["state"] = "done"
 			waves += 1
-			sim.elements.drop_at(sim, e["x"], e["y"] - 10.0, sim.elements.roll(), true)   # a choice of three elements
+			sim.runes.drop_at(sim, e["x"], e["y"] - 10.0)   # one of three runes
 			_msg("Wellenkreis gehalten!", 4.0)
 			sim.emit({"t": "mev_done", "kind": "wave", "x": e["x"], "y": e["y"]})
 

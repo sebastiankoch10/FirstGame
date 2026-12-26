@@ -3,8 +3,8 @@ extends RefCounted
 ## She plays by herself, the same way every run: for recordings, measurements and the tests of a whole run.
 ## She walks from the start through the gate of the boss place nearest to it into the place and rounds it, stops to
 ## fight, rolls out of heavy strikes and danger areas, jumps and dives now and then, takes every level-up card and stands
-## up after a lost life. She walks to an element orb or a chest near her and gives every charge to the first ability
-## without an element. Her ways are those of the hall of the Versunkener Tempel, fitted to the boss place of the world.
+## up after a lost life. She walks to a rune or a chest near her and puts every rune into the first ability
+## with a free socket. Her ways are those of the hall of the Versunkener Tempel, fitted to the boss place of the world.
 ## Once the level closes (Course) she follows the way to its open gate whenever she is outside the boss place.
 ## On a generated map (MapGen) the zones form a maze: she finds her way to each goal over the cells of the way field.
 
@@ -154,7 +154,7 @@ func input(sim: Sim) -> Dictionary:
 	var hero := sim.hero
 	if not sim.progress.choice.is_empty():
 		if answers:
-			out["choose"] = sim.runes.bot_card(sim) if sim.runes.on else 0
+			out["choose"] = sim.runes.bot_card(sim)
 		return out
 	if sim.story.telling():
 		return {"answer": ""} if answers else out        # it has no name
@@ -162,10 +162,6 @@ func input(sim: Sim) -> Dictionary:
 		if answers:
 			out["confirm"] = true
 		return out
-	if answers:
-		var lk := _link(sim)
-		if not lk.is_empty():
-			return {"link": lk}
 	# roll out of a heavy strike that is about to fall, or out of an area that is about to hit
 	if hero.dodge_cooldown <= 0.0 and hero.motion == Hero.GROUNDED:
 		var away := -1.0
@@ -202,7 +198,7 @@ func input(sim: Sim) -> Dictionary:
 		out["my"] = task.y - hero.y
 		return out
 	for p in sim.pickups.list:
-		if p["kind"] in ["orb", "chest", "rune"] and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0:
+		if p["kind"] in ["chest", "rune"] and U.pdist(p["x"], p["y"], hero.x, hero.y) < 360.0:
 			out["mx"] = float(p["x"]) - hero.x
 			out["my"] = float(p["y"]) - hero.y
 			return out
@@ -315,21 +311,3 @@ func _away(sim: Sim) -> Vector2:
 		var v := Vector2(sim.hero.x - H.x[i], sim.hero.y - H.y[i])
 		sum += v / maxf(100.0, v.length_squared())
 	return sum.normalized()
-
-## A charge waits: [place, element] for the first ability that has no element yet; then (K85) for the first active
-## one with an empty second socket, then for her weapon while its socket is empty; else nothing (she keeps it).
-func _link(sim: Sim) -> Array:
-	var n := AbilityData.slots(true) + AbilityData.slots(false)
-	for el in sim.elements.full():
-		for slot in n:
-			var f: Form = sim.abilities.at_slot(slot)
-			if f != null and f.el < 0 and sim.abilities.can_take(f, el, 0):
-				return [slot, el, 0]
-	for el in sim.elements.full():
-		for slot in n:
-			var f: Form = sim.abilities.at_slot(slot)
-			if f != null and f.active and f.el >= 0 and f.el2 < 0:
-				return [slot, el, 1]
-		if sim.elements.weapon_el < 0:
-			return [Elements.weapon_slot(), el]
-	return []

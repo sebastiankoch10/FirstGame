@@ -68,7 +68,6 @@ func bench(id: int, rank: int, opt: Dictionary, build: Array = []) -> void:
 	var s := Sim.new(int(opt.get("level", "0")), int(opt.get("seed", "3")))
 	s.test_no_death = true
 	s.bosses.on = false
-	s.elements.interim = false
 	s.foe_packs.on = false
 	for k in s.pickups.last:
 		s.pickups.last[k] = 1.0e12
@@ -87,7 +86,6 @@ func bench(id: int, rank: int, opt: Dictionary, build: Array = []) -> void:
 		s.talents.rebuild(s)
 	s.progress.next_level_time = 1.0e12
 	s.hero.hp = s.hero.max_hp * 0.7
-	Form.rules_test = true               # the ability as it is, without the changes of its choice ranks
 	Form.bench_scale = float(opt.get("scale", "1"))
 	var ids: Array = build if not build.is_empty() else ([id] if id > 0 else [])
 	for b in ids:
@@ -283,7 +281,6 @@ func bench(id: int, rank: int, opt: Dictionary, build: Array = []) -> void:
 		"reach": float(reached.size()) / maxf(1.0, s.kills - base_kills), "max_hp": s.hero.max_hp,
 	}
 	print("BENCH " + JSON.stringify(out))
-	Form.rules_test = false
 	Form.bench_scale = 1.0
 
 func _snapshot(s: Sim) -> Dictionary:
@@ -295,22 +292,15 @@ func _snapshot(s: Sim) -> Dictionary:
 # ---------------------------------------------------------------- one boss fight
 
 ## A boss of the test room fought by the bot (user 22.12.2026: a fight lasts 2 to 3 minutes): jobs=key:stage:level:build,
-## build 0 the fixed test build, else random builds of chest cards with that seed, their actives given elements.
+## build 0 the fixed test build, else random builds of cards and runes with that seed.
 ## life=x times the life of the boss (finding the factor), hard=x the difficulty. Line BOSS {json}.
 func boss_fight(key: String, stage: int, level: int, build: int, opt: Dictionary) -> void:
 	var s := Sim.new(level, maxi(1, build) * 7 + 1)
 	s.test_no_death = true
 	s.test_invulnerable = not opt.has("hurt")         # hurt: the attacks land and are counted (how hard the fight is)
-	s.elements.interim = false
 	s.bosses.difficulty = float(opt.get("hard", "1"))
 	var b := s.bosses.start_test(s, key, stage)
 	s.bosses.test_equip(s, -1.0, build > 0)
-	if build > 0:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = build
-		for f in s.abilities.active.duplicate() + s.abilities.passive.duplicate():
-			if f.el < 0:
-				s.abilities.give_element(s, f, rng.randi_range(0, 6))
 	s.talents.preset(s, int(opt.get("talents", str(stage))))
 	s.hero.hp = s.hero.max_hp
 	s.progress.next_level_time = 1.0e12
@@ -449,8 +439,14 @@ func whole_run(opt: Dictionary) -> void:
 			var rc: int = reached.size() - int(w["reached"])
 			var n := maxf(1.0, samples)
 			var parts: Array = []
-			for f in s.abilities.active + s.abilities.passive:
-				parts.append("%s %d" % [f.title(), f.rank])
+			var ranks := 0
+			var stones := 0
+			var holes := 0
+			for f: Form in s.abilities.active + s.abilities.passive:
+				parts.append("%s %d%s" % [f.title(), f.rank, "" if f.runes.is_empty() else " (" + "+".join(f.runes) + ")"])
+				ranks += f.rank
+				stones += f.runes.size()
+				holes += Runes.sockets(f.rank)
 			var life_mean := 0.0
 			for v in lives:
 				life_mean += float(v)
@@ -460,7 +456,7 @@ func whole_run(opt: Dictionary) -> void:
 				"healed": s.healed - float(w["healed"]), "ab_heal": src["heal"] - src0["heal"], "near": near_sum / n, "screen": screen_sum / n,
 				"weapon": src["weapon"] - src0["weapon"], "ability": src["ability"] - src0["ability"], "reaction": src["reaction"] - src0["reaction"],
 				"discharge": src["discharge"] - src0["discharge"], "elites": lives.size(), "elite_life": 0.0 if lives.is_empty() else life_mean / lives.size(),
-				"max_hp": s.hero.max_hp, "build": ", ".join(parts),
+				"max_hp": s.hero.max_hp, "build": ", ".join(parts), "ranks": ranks, "runes": stones, "sockets": holes,
 			}
 			print("RUN " + JSON.stringify(out))
 			w = {"kills": s.kills, "hits": s.hits_taken, "deaths": s.test_deaths, "reached": reached.size(), "healed": s.healed}

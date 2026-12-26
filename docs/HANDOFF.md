@@ -4,12 +4,12 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Glockenträger gemalt).
+**Zuletzt dran: Claude, 26.12.2026** (Runen im ganzen Spiel).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
 
 ## Stand je Chat
 - **Figuren:** malt alle Figuren (zuerst ein Bild mit Frage, dann Richtungen und Bewegungen). Fertig gemalt, aber noch nicht im Spiel, weil ihre Kämpfe fehlen: Glutwal, Sphinx, Falkenkönig, Schakalfürst, Glockenträger. Als Nächstes die drei Türen, dann der Scherenschmied, danach Irrlicht klein und groß, Elite-Wächter Tempel, neue Gegner Level 3 und 4. Arbeitskopie `FirstGame-Work\figuren`. Auswahl und Höhen: [[Visuelles Leitbild & Animation]] 4.7, Werkzeuge: [[Bild-KI]].
-- **Runen:** In `main` gibt es die Runen-Probe als eigenen Modus im Titel (Film abgenommen, 26.12.). Der Umbau des ganzen Spiels auf Runen (Plan per Klick freigegeben) entsteht in der Arbeitskopie `FirstGame-Work\runen` und ist noch nicht in `main`. Er ersetzt Pakete, Ladungshieb und Elementkugeln; daran nichts mehr bauen. Regeln: [[Progression & Builds]] „Runen in den Zaubern“.
+- **Runen:** Das ganze Spiel läuft seit 26.12. mit Runen (Plan per Klick freigegeben): Jeder Hieb wirft den nächsten von bis zu vier Zaubern, vierzehn Runen, bis fünf je Zauber, dazu ein Schutzzauber mit Runen. Pakete, Ladungshieb, Elementkugeln und der Modus „Runen-Probe“ sind weg; ein vorher gespeicherter Lauf lässt sich nicht fortsetzen. Regeln: [[Progression & Builds]] „Runen in den Zaubern“, Zahlen und Messungen: [[Godot-Fassung]] „Runen“, Offenes: [[Bugs & Ideen]] „Runen, offen“. Film abgenommen (Klick, 26.12.). Die Arkanistin ist noch schwächer als vorher.
 - **Horde:** Blaue und gelbe Packs statt eigener Angriffe je Monster (26.12.), Film noch ohne Klick. Regeln: [[Kampf & Begegnungen]] 7, Umsetzung: [[Godot-Fassung]].
 - **Bosse:** alle Hauptbosse und drei Minibosse nach Path of Exile 2 und Final Fantasy XIV umgebaut, alle Filme abgenommen (26.12.). Nur der Vernichtungsangriff tötet auf einmal. Der nächste Boss kommt auf Auftrag. Regeln: [[Boss-Design]] E6.
 - **Zauber:** alle nach dem Vorbild Path of Exile neu gebaut und abgenommen (26.12.). Regeln: [[Fähigkeiten, VFX & Audio]].
@@ -28,13 +28,13 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - Ende der Geschichte: `campaign=9 seed=3 time=1500 level=60 nodeath protect story_end=60`.
 
 ## Halb fertig und Bugs
-- **Lasttest:** Wald und Hauptbosse PASS. Tempel mit der Arkanistin FAIL, die übrigen vier Welten nicht gemessen; nur auf Auftrag ([[Bugs & Ideen]] „K81 Godot, Lasttest“).
+- **Lasttest:** Wald und Hauptbosse PASS, seit den Runen im Wald mit vollem Endbuild FAIL (46 bis 68 Bilder je Sekunde). Tempel mit der Arkanistin FAIL, die übrigen vier Welten nicht gemessen; nur auf Auftrag ([[Bugs & Ideen]] „K81 Godot, Lasttest“).
 - Gamepad nur mit nachgestellten Eingaben geprüft. Alles Weitere: [[Bugs & Ideen]].
 
 ## Fremde Änderungen: nicht anfassen, nicht committen
 `.cache`, `.claude/worktrees/`, unversionierte Ordner unter `FirstGame_ArtPack/` und `tests/tools/art/`.
 
 ## Offen: Entscheidungen nur des Nutzers
-- **Noch ohne Klick:** Film der Packs, Runen im ganzen Spiel, neue Symbole, Waldwesen, Skelette, Arkanistin mit Fuchs, Laubpavian, Schlange, die Samurai außer Lauf und lebendiger Bewegung, die Pakete K81 bis K83, soweit sie nie als Film oder Bild kamen, und die Geschichte (anhören).
+- **Noch ohne Klick:** Film der Packs, neue Symbole, Waldwesen, Skelette, Arkanistin mit Fuchs, Laubpavian, Schlange, die Samurai außer Lauf und lebendiger Bewegung, die Pakete K81 bis K83, soweit sie nie als Film oder Bild kamen, und die Geschichte (anhören).
 - Die übrigen Boss- und Wächterfiguren aus 3D-Rendern widersprechen der 2D-Regel: neu malen?
 - Verworfene Probeskripte `tests/tools/godot/figures2d/` und `figures3d/skeleton.py` (unversioniert): löschen?

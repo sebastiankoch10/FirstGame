@@ -9,17 +9,15 @@ extends RefCounted
 ## Lauf ab Minute X: a normal run that starts at that minute: the bosses before it count as won, the enemies have its
 ## strength, the heroine is as strong as after that time (level, ability ranks, talents, equipment).
 ## Testraum: a level without bosses, places and horde, the strength of the enemies of a minute; the training dummy, the
-## list of all 120 abilities and the test menu [P] (TestRoom, TestRoomUi). The packages of her hits are those of its minute.
-## Runen-Probe: the trial of the runes (Runes, user 26.12.2026): a whole run with runes in the abilities, from the start or
-## shortly before a main boss, with the equipment and talents of the save game or without; every start draws anew.
+## list of all 120 abilities and the test menu [P] (TestRoom, TestRoomUi). The hits of her weapon are those of its minute.
 ## The settings live as long as the program (boss_test_settings); a restart of the test plays the same test again, a
 ## random boss or class is drawn here once. Tests never touch the save game (main.gd: no real game, frozen account).
 ## The game side (setup_game, run_from, game_line) is called by main.gd with its options.
 ## A boss fight plays in the Versunkener Tempel as `-- boss=` does; scene and run in the chosen level.
 
 const ENABLED := true             # BOSS_TEST_MENU_ENABLED: false hides the entry for a release without the test menu
-const MODES := ["boss", "scene", "run", "room", "runes"]
-const MODE_NAMES := {"boss": "Bosskampf", "scene": "Freie Szene", "run": "Lauf ab Minute X", "room": "Testraum", "runes": "Runen-Probe"}
+const MODES := ["boss", "scene", "run", "room"]
+const MODE_NAMES := {"boss": "Bosskampf", "scene": "Freie Szene", "run": "Lauf ab Minute X", "room": "Testraum"}
 const CLASS_KEYS := ["samurai", "mage", "random"]
 const CLASS_NAMES := ["Samurai", "Arkanistin", "Zufaellig"]
 const DIFFICULTY: Array[float] = [0.8, 1.0, 1.25]
@@ -29,13 +27,12 @@ const SPELL_RANKS: Array[int] = [1, 3, 5, 7, 9]
 const GEAR_NAMES := ["Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_GEAR := ["Passend zur Minute", "Keine", "Magisch", "Selten", "Legendaer"]
 const RUN_TALENTS := ["Automatisch verteilt", "Selbst verteilen", "Akt 1", "Akt 2", "Akt 3", "Alle Talente"]
-const RUNE_STARTS: Array[int] = [0, 9, 19]      # the minutes a Runen-Probe may start at
 const LEAD := 10                  # Direkt: Wandel: ten seconds before minute 25
 const SEED_MAX := 999999999
 
 static var cfg := {"mode": "boss", "boss": "dragon", "stage": 3, "klass": 0, "random_build": false, "difficulty": 1,
 	"attack": 0, "seed": 1337, "talents": 4, "level": 0, "scene_minute": 5, "build": 1, "spell": 0, "spell_rank": 9,
-	"gear": 0, "enemies": 0, "run_minute": 24, "run_talents": 0, "run_gear": 0, "room_minute": 10, "rune_start": 0, "rune_own": true}
+	"gear": 0, "enemies": 0, "run_minute": 24, "run_talents": 0, "run_gear": 0, "room_minute": 10}
 static var message := ""          # why a test did not start; the help of the mode when empty
 static var seed_text := ""        # the digits typed on the seed row
 static var seed_fresh := true     # the seed row was just marked: the next digit starts a new seed
@@ -123,11 +120,6 @@ static func rows() -> Array:
 	var cls: String = CLASS_NAMES[clampi(int(s["klass"]), 0, 2)]
 	var out: Array = [["Modus", MODE_NAMES[s["mode"]], "pick"]]
 	match String(s["mode"]):
-		"runes":
-			var rs := int(s["rune_start"])
-			out.append_array([["Level", Campaign.level(int(s["level"]))["name"], "pick"], ["Klasse", cls, "pick"],
-				["Start", "Von Anfang an" if rs == 0 else "Minute %d (eine Minute vor dem Boss)" % rs, "pick"],
-				["Ausruestung und Talente", "Aus dem Spielstand" if s["rune_own"] else "Keine", "pick"], ["Probe starten", "", "go"]])
 		"room":
 			out.append_array([["Level", Campaign.level(int(s["level"]))["name"], "pick"], ["Spielminute", "%d (Staerke der Monster)" % int(s["room_minute"]), "pick"],
 				["Klasse", cls, "pick"], ["Testraum starten", "", "go"]])
@@ -159,25 +151,25 @@ static func rows() -> Array:
 	out.append(["Zurueck", "", "back"])
 	return out
 
+## What the heroine of minute m has: level, ranks and runes.
+static func _sums(m: float) -> String:
+	var S := Runes.test_sums(m)
+	return "Stufe %d, %d Raenge, %d Runen" % [S["level"], S["ranks"], S["runes"]]
+
 ## Lines of the card beside the rows: what the test is and what it starts with.
 static func info() -> Array:
 	var s := cfg
 	match String(s["mode"]):
-		"runes":
-			return ["RUNEN-PROBE", "Jeder Hieb wirft den naechsten", "Zauber mit all seinen Runen", "", "ZAUBER", "1 am Start, der 2. ab Minute 3", "der 3. und 4. nach den Bossen",
-				"von Minute 10 und 20", "", "RUNEN", "Faecher, Echo, Salve,", "Rundum, Splitter, Spur", "Plaetze bei Rang 1, 3, 5, 7, 9"]
 		"room":
 			return ["TESTRAUM", "Ohne Bosse, Fundorte und Horde", "Trainingspuppe mit Schadensmesser", "Monster mit der Staerke von Minute %d" % int(s["room_minute"]),
-				"", "IM SPIEL", "L: alle 120 Faehigkeiten", "P: Testmenue (Monster, Bosse, Figur)", "Klick auf ein Paket ueber der Leiste: andere Form"]
+				"", "IM SPIEL", "L: alle 120 Faehigkeiten", "P: Testmenue (Monster, Bosse, Figur)", "Runen: die Steine unter der Liste"]
 		"run":
 			var m := int(s["run_minute"])
-			var pre := Bosses.test_preset(m)
 			var f := fought(m)
-			return ["STAND BEI MINUTE %d" % m, "Stufe %d, %d Faehigkeitsstufen" % [pre["level"], pre["steps"]],
+			return ["STAND BEI MINUTE %d" % m, _sums(m),
 				"%d Minibosse und %d Hauptbosse besiegt" % [f["mini"], f["main"]], "", "ALS NAECHSTES", next_event(int(s["level"]), m)]
 		"scene":
-			var pre := Bosses.test_preset(maxf(5.0, float(s["scene_minute"])))
-			return ["FREIE SZENE", "Ohne Bosse und ohne Fundorte", "Build der Minute %d: Stufe %d, %d Faehigkeitsstufen" % [maxi(5, int(s["scene_minute"])), pre["level"], pre["steps"]] if int(s["build"]) > 0 else "Ohne Faehigkeiten"]
+			return ["FREIE SZENE", "Ohne Bosse und ohne Fundorte", "Build der Minute %d: %s" % [maxi(5, int(s["scene_minute"])), _sums(maxi(5, int(s["scene_minute"])))] if int(s["build"]) > 0 else "Ohne Faehigkeiten"]
 		_:
 			var e := boss_entry(String(s["boss"]))
 			var st := int(s["stage"])
@@ -187,8 +179,7 @@ static func info() -> Array:
 			var n := ability_count(e, st)
 			for k in n:
 				lines.append("%d  %s" % [k + 1, e[4][k][1]])
-			var pre := Bosses.test_preset(encounter_minute(e, st))
-			lines.append_array(["", "Heldin der Minute %d: Stufe %d, %d Faehigkeitsstufen" % [encounter_minute(e, st), pre["level"], pre["steps"]]])
+			lines.append_array(["", "Heldin der Minute %d: %s" % [encounter_minute(e, st), _sums(encounter_minute(e, st))]])
 			return lines
 
 ## The line under the rows: why a test did not start, else the help of the mode.
@@ -196,8 +187,6 @@ static func help() -> String:
 	if message != "":
 		return message
 	match String(cfg["mode"]):
-		"runes":
-			return "Runen-Probe: ein ganzer Lauf zum Ausprobieren. Dein Spielstand bleibt unveraendert, das normale Spiel auch."
 		"scene":
 			return "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F9 Gegenstand, F10 Koerperboxen."
 		"run":
@@ -279,10 +268,6 @@ static func change(row: int, d: int) -> Dictionary:
 				s["gear"] = _cycle(int(s["gear"]), 4, d)
 		"Gegner":
 			s["enemies"] = _cycle(int(s["enemies"]), 2, d)
-		"Start":
-			s["rune_start"] = _step_in(Array(RUNE_STARTS), int(s["rune_start"]), d)
-		"Ausruestung und Talente":
-			s["rune_own"] = not s["rune_own"]
 		"Startminute":
 			s["run_minute"] = _cycle(int(s["run_minute"]), 30, d)
 	return {}
@@ -318,12 +303,6 @@ static func launch(direct: bool = false) -> Dictionary:
 	var o := {"seed": str(s["seed"])}
 	var level := 0
 	match String(s["mode"]):
-		"runes":
-			level = int(s["level"])
-			klass = CLASS_KEYS[ci] if ci < 2 else CLASS_KEYS[randi_range(0, 1)]
-			o = {"runes": str(s["rune_start"])}       # no seed: every start is another run
-			if s["rune_own"]:
-				o["own"] = ""
 		"room":
 			level = int(s["level"])
 			var rm := int(s["room_minute"])
@@ -345,7 +324,7 @@ static func launch(direct: bool = false) -> Dictionary:
 		"run":
 			level = int(s["level"])
 			var m := 25 if direct else int(s["run_minute"])
-			o.merge({"test": "", "run": str(m), "time": str(m * 60 - (LEAD if direct else 0)), "preset": str(m), "ask_forms": ""})
+			o.merge({"test": "", "run": str(m), "time": str(m * 60 - (LEAD if direct else 0)), "preset": str(m)})
 			if s["random_build"]:
 				o["random_build"] = ""
 			var rt := int(s["run_talents"])
@@ -391,7 +370,7 @@ static func setup_game(sim, opt: Dictionary) -> void:
 		var kv: PackedStringArray = String(opt["extra"]).split(":")
 		var id := int(kv[0])
 		var A: Abilities = sim.abilities
-		if AbilityData.has(id) and A.find(id) == null and AbilityData.is_active(id) and A.active.size() >= AbilityData.slots(true):
+		if AbilityData.has(id) and A.find(id) == null and AbilityData.is_active(id) and A.active.size() >= Runes.SPELLS:
 			A.active.remove_at(A.active.size() - 1)
 		A.give(sim, id, int(kv[1]) if kv.size() > 1 else 1)
 	if opt.has("gear"):

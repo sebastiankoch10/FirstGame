@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Runen im ganzen Spiel
+Nutzer, Klick auf den Plan: „Ja, so bauen“. Vierzehn statt sechs Runen, ein Schutzzauber mit bis zu fünf Runen, Funde seltener; Pakete, Ladungshieb, Finale, Formfenster, Elementkugeln, zweite Sockel, Wahl auf Rang 3/6/9, zwei passive Plätze und der Modus „Runen-Probe“ entfernt. Was am Ladungshieb hing, gilt für jeden dritten Hieb. Der Schutzzauber heilt und schützt doppelt und nimmt einen Teil jedes Treffers, damit der Bot so lange lebt wie vorher (Samurai: 70 gegen 69 Tode bis Minute 20). Runen zeichneten anfangs keine eigenen Effekte (Filter in `fx_abilities.gd`), behoben. Viele Runen auf einmal kosten nur noch etwa halb so viel Rechenzeit.
+Tests: **Gesamtlauf** (alle Reihen einzeln, vor dem letzten Umbau): 2282 PASS, 5 FAIL, behoben (vier Testerwartungen, eine Tempoprüfung unter Last). Zuletzt 20 betroffene Reihen samt `core` 1321 PASS, 0 FAIL; `vault_check.py` PASS; `qa` einmal, zwei Befunde behoben; `visual-qa` einmal, Befunde zu fehlenden Zeichen und Zähler behoben, Rest in [[Bugs & Ideen]]. Lasttest mit vollem Endbuild FAIL (46 bis 68 Bilder je Sekunde), ohne Runen 73 bis 88. Bot über 30 Minuten: Samurai 75 gegen 85 Tode vorher, Arkanistin 15,5 gegen 3,5 (offen). Film abgenommen (Klick „Passt“).
+Dateien: neu `rune_work.gd`, `throws.gd`; `packs.gd` heißt jetzt `blows.gd`; entfernt `elements.gd`, `forms/fields.gd`, `pack_signs.gd` und drei Testreihen; geändert fast alle Dateien unter `godot/scripts/sim/` und `ui/`, `fx_abilities.gd`, `fx_kit.gd`, `main.gd`, `build_abilities.py`, `talent_net.py`, `balance.py`, Tests, Doku.
+
 ### 26.12.2026 · Claude · Glockenträger in allen Richtungen und Bewegungen
 Vier Richtungen gemalt, dazu fünf Bilder ohne den Hammerarm; das Boss-Werkzeug kann jetzt Arme, die weit ausholen. Laufen, Atmen, Hammer über die Glocke und Schlag, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).

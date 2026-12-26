@@ -11,6 +11,8 @@ var sh: FxShapes
 var _look: Callable                 # element -> its set (FxAbilities.look)
 var beast: Callable                 # draws a creature as its figure (FxAbilities.beast)
 var _linger := 0.0                  # the lightning weasel stays a moment after it has bitten
+var _steams := PackedVector2Array()  # the clouds of steam of this picture, and which picture that is
+var _steam_at := -1.0
 var _linger_at := Vector2.ZERO
 var _weasel: Node3D
 
@@ -1058,14 +1060,28 @@ func _billow(key: float, at: Vector3, n: int, rad: float, size: float, col: Colo
 		var out := rad * sqrt((i + 0.5) / n)
 		fx.matter.cloud(at + Vector3(cos(a) * out, 0.12 * sin(fx.time * 1.7 + i * 2.0), sin(a) * out * 0.8), size * (1.55 + 0.4 * sin(i * 2.7 + fx.time * 0.6)), col, key + i)
 
-## A Ladungshieb with fire and ice sets several enemies steaming on one spot. Its clouds are a thin
+## A throw of fire and ice with many runes sets several enemies steaming on one spot. Its clouds are a thin
 ## mist and share it, so what she throws and who stands in it stay visible.
-func _thin(x: float, y: float) -> float:
+## Returns how many clouds share the spot (at least 1).
+func _dense(x: float, y: float) -> int:
+	if _steam_at != fx.time:            # the places of all clouds, once per picture
+		_steam_at = fx.time
+		_steams.clear()
+		for f in sim.reactions.fields:
+			if f["kind"] == "steam":
+				_steams.append(Vector2(f["x"], f["y"]))
+	var me := Vector2(x, y)
 	var n := 0
-	for f in sim.reactions.fields:
-		if f["kind"] == "steam" and Vector2(f["x"] - x, f["y"] - y).length() < 110.0:
+	for p in _steams:
+		if p.distance_squared_to(me) < 12100.0:
 			n += 1
-	return 0.13 / maxi(1, n)
+	return maxi(1, n)
+
+## The mist of one cloud: the more clouds share the spot, the fewer puffs each of them has, together as dense as one.
+func _mist(own: float, x: float, y: float, r: float, k: float, turn: float) -> void:
+	var share := _dense(x, y)
+	var n := clampi(ceili(12.0 / (share + 0.5)), 2, 8)
+	_billow(own, _at(x, y, 22.0), n, r * 0.85, 1.35 * k, Color(0.86, 0.90, 0.95, 0.13 * 8.0 / (n * share)), turn)
 
 ## Each reaction leaves a thing that is seen for what it is. True: the shared picture of light is not shown.
 func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
@@ -1078,7 +1094,7 @@ func _reaction_thing(el: int, S: Dictionary, st: Dictionary, t: Dictionary) -> b
 	var id := float(t["id"])
 	match what:
 		"steam":      # a heap of white vapour that rolls
-			_billow(id, _at(x, y, 22.0), 8, r * 0.85, 1.35 * k, Color(0.86, 0.90, 0.95, _thin(x, y)), now * 0.35 + id)
+			_mist(id, x, y, r, k, now * 0.35 + id)
 			return true
 		"magma":      # plates of black crust afloat on the glow, flames between them
 			for i in 9:

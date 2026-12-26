@@ -114,7 +114,7 @@ const A_FOE := 5                   # the crack of a guardian (FoeAttacks)
 
 var count := 0
 var next_id := 1
-var forced := -1                  # Packs, only while it casts: this entry is everyone's nearest target
+var forced := -1                  # Throws, only while an ability casts: this entry is everyone's nearest target
 var ids := PackedInt32Array()
 var kind := PackedInt32Array()
 var flags := PackedInt32Array()
@@ -550,12 +550,19 @@ func visible(i: int) -> bool:
 func in_radius(px: float, py: float, radius: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var lim := radius + max_r
+	var xs := x                    # fetched once: the runes ask this dozens of times in one step
+	var ys := y
+	var lo := px - lim
+	var hi := px + lim
 	for i in count:
-		if hp[i] <= 0.0:
+		var ex := xs[i]
+		if ex < lo or ex > hi:
 			continue
-		var dx := x[i] - px
-		var dy := y[i] - 10.0 - py
-		if absf(dx) <= lim and absf(dy) <= lim and maxf(0.0, sqrt(dx * dx + dy * dy) - body_r[i]) <= radius:   # body_distance
+		var dy := ys[i] - 10.0 - py
+		if absf(dy) > lim or hp[i] <= 0.0:
+			continue
+		var dx := ex - px
+		if maxf(0.0, sqrt(dx * dx + dy * dy) - body_r[i]) <= radius:   # body_distance
 			out.append(i)
 	return out
 
@@ -593,8 +600,6 @@ func damage(sim, i: int, amount: float, kd: int, dir: float, weapon: bool = fals
 		factor *= 1.2
 	if mark_until[i] > sim.time:               # so does a mark of Sonnenurteil
 		factor *= 1.15
-	if sim.abilities.counter_until > sim.time:  # Geisterschritt: the counter after a perfect dodge (spell_player_damage_factor)
-		factor *= 1.3
 	if weapon:                                 # the Riposte's blow (fm_schritt_factor)
 		factor *= sim.abilities.weapon_factor(sim)
 	var hero: Hero = sim.hero
@@ -783,7 +788,7 @@ func _deaths(sim) -> void:
 		i -= 1
 
 ## Removes an enemy without drops (a straggler that finds no place, the field cleared after a lost life).
-## A point of the ground as a target (Packs): an entry without life, there only while an ability is cast at it.
+## A point of the ground as a target (Throws): an entry without life, there only while an ability is cast at it.
 func ghost(px: float, py: float) -> int:
 	var i := _add()
 	x[i] = px

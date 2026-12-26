@@ -107,8 +107,8 @@ func test_places() -> void:
 	R.rank = 5
 	var p0 := R.put(s, 101, 0)
 	var f: Form = A.active[0]
-	T.check("room: a click puts an ability on place 1 of its group at the rank of the list, its choices on A",
-		p0 == 0 and f.id == 101 and f.rank == 5 and R.sel == Vector2i(0, 0) and R.picks_text(s, 101) == "AAA", "%d %d %s" % [p0, f.rank, R.picks_text(s, 101)])
+	T.check("room: a click puts an ability on place 1 of its group at the rank of the list",
+		p0 == 0 and f.id == 101 and f.rank == 5 and R.sel == Vector2i(0, 0), "%d %d" % [p0, f.rank])
 	var p2 := R.put(s, 103, 2)
 	T.check("room: the bar has no gaps: place 3 of a bar with one ability is place 2", p2 == 1 and A.active.size() == 2 and R.note.begins_with("Die Leiste hat keine Luecken"), R.note)
 	var other := Abilities.fassung(101, 2)
@@ -127,17 +127,29 @@ func test_places() -> void:
 	R.put(s, 101, 0)
 	R.put(s, 103, 1)
 	R.sel = Vector2i(0, 0)
-	R.variant(s, 3)
-	T.check("room: A/B switches a choice rank and the note names it (troom_list_variant)",
-		A.picks_of(101).get(3, "") == "b" and R.picks_text(s, 101) == "BAA" and R.note.begins_with("Rang 3 B: ") and R.pick_of(s, R.entry(s), 3) == "b", R.note)
+	R.rune(s, "echo")
+	var on: bool = A.find(101).runes == ["echo"] and A.find(103).runes.is_empty()
+	var said := R.note
+	R.rune(s, "echo")
+	T.check("room: a click on a stone puts the rune into the chosen ability, another takes it out", on and A.find(101).runes.is_empty(), said)
+	R.put(s, 302, 0)
+	R.rune(s, "faecher")
+	var no: bool = A.find(302).runes.is_empty()
+	R.rune(s, "riese")
+	T.check("room: the one that protects her takes only the eight that fit", no and A.find(302).runes == ["riese"], str(A.find(302).runes))
 	R.clear_places(s)
-	T.check("room: Plaetze leeren empties all six places", A.active.is_empty() and A.passive.is_empty() and R.sel == Vector2i.ZERO and R.note == "Alle Plaetze leer", R.note)
+	T.check("room: Plaetze leeren empties all five places", A.active.is_empty() and A.passive.is_empty() and R.sel == Vector2i.ZERO and R.note == "Alle Plaetze leer", R.note)
 	s.abilities.enabled = true
 	R.rank = 9
 	R.put(s, 101, 0)
 	R.put(s, 103, 1)
 	T.run(s, 240)
 	T.check("room: the abilities on the places cast at the dummy and it counts", R.total > 0.0 and R.dummy_index(s) >= 0, str(R.total))
+	# all four places are open there at once, and no window asks for them
+	var r := _room(21)
+	r.abilities.give(r, 101, 1)
+	T.run(r, 30)
+	T.check("room: a new place opens no window there", r.runes.places(r, true) == 4 and r.progress.choice.is_empty())
 
 func test_menu() -> void:
 	T.check("room: the count in steps of ten (troom_count_step)",

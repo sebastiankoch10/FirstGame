@@ -6,7 +6,7 @@ extends RefCounted
 ## it at once, or planned first and learned later. A node is given back when everything else stays joined to the start
 ## and the stages of the class tree keep the net points they ask for.
 ## The class tree beside the net: four rows, what of her hits can carry an element (ElementBank; no talent points), and
-## two stages with +50 % damage that cost a point each. The hits themselves come with the time of the run (Packs, user
+## two stages with +50 % damage that cost a point each. The hits themselves come with the time of the run (Blows, user
 ## 25.12.2026), not from here: a save of the older tree gives its stages back (tree_version), their points are free again.
 ## The points come from the account level (Account.points_total), each class spends them on its own (talent_account_sync).
 
@@ -60,7 +60,7 @@ static func tree_version() -> int:
 func stages() -> Array:
 	return data()["trees"].get(klass, [])
 
-## The four rows of her class tree: [{id, name, pack (the package of her hits it comes with), text}]; the id is
+## The four rows of her class tree: [{id, name, row (the row of her hits it comes with), text}]; the id is
 ## the group an element version is kept under.
 func rows() -> Array:
 	return data()["rows"].get(klass, [])

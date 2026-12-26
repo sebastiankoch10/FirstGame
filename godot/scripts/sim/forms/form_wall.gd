@@ -66,16 +66,9 @@ func touch(sim, i: int) -> void:
 			return
 		next_hit[eid] = now + v["every"]
 		var a := U.pdir(hero.x, hero.y, H.x[i], H.y[i])
-		dmg(sim, i, D * (2.0 if chose("sharp") else 1.0), a)           # Spitze Dornen: twice the thorns
-		var far := chose("far")                                          # Weiter Stoss: twice the push, and it staggers
-		H.knock_vx[i] = U.ldx(v["push"] * (2.0 if far else 1.0), a)
-		H.knock_vy[i] = U.ldy(v["push"] * (2.0 if far else 1.0), a)
-		if far:
-			H.hit_stun[i] = maxf(H.hit_stun[i], 0.5)
-		if chose("vines"):                                               # Ranken: held for 1.5 s
-			H.hit_stun[i] = maxf(H.hit_stun[i], 1.5)
-		if chose("poison"):                                              # Gift: it burns for four seconds
-			burn(H, i, 240.0, D * 0.25)
+		dmg(sim, i, D, a)
+		H.knock_vx[i] = U.ldx(v["push"], a)
+		H.knock_vy[i] = U.ldy(v["push"], a)
 		casts += 1
 		sim.emit(tag("ab_pierce", {"x": H.x[i], "y": H.y[i]}))
 		return
@@ -84,10 +77,7 @@ func touch(sim, i: int) -> void:
 			return
 		lock = now + C["igel_every"]
 		casts += 1
-		var cnt: int = C["igel_n"]
-		for k in cnt:
-			needles.append(add_picture({"look": "shot", "x": hero.x, "y": hero.y, "h": 12.0, "s": 0.35, "lit": 0.4, "dir": k * 360.0 / cnt,
-				"way": 0.0, "dmg": D * C["igel_part"], "dur": 1.0e9}))
+		_needles(hero, D, C)
 		sim.emit(tag("ab_cast", {"x": hero.x, "y": hero.y}))
 		return
 	if next_hit.get(eid, -1.0) > now:
@@ -110,11 +100,38 @@ func touch(sim, i: int) -> void:
 		_:     # Vergeltung: every touch loads a blade; the fifth lets them all whirl once
 			blades += 1
 			if blades >= int(C["ven_n"]):
-				blades = 0
-				whirl = C["ven_s"]
-				area(sim, hero.x, hero.y, C["ven_r"], maxf(1.0, D * C["ven_part"]))
-				casts += 1
-				sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": C["ven_r"], "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
+				_blades_out(sim, D, C)
+
+func _needles(hero: Hero, D: float, C: Dictionary) -> void:
+	var cnt: int = C["igel_n"]
+	for k in cnt:
+		needles.append(add_picture({"look": "shot", "x": hero.x, "y": hero.y, "h": 12.0, "s": 0.35, "lit": 0.4, "dir": k * 360.0 / cnt,
+			"way": 0.0, "dmg": D * C["igel_part"], "dur": 1.0e9}))
+
+func _blades_out(sim, D: float, C: Dictionary) -> void:
+	var hero: Hero = sim.hero
+	var r: float = C["ven_r"] * size()
+	blades = 0
+	whirl = C["ven_s"]
+	area(sim, hero.x, hero.y, r, maxf(1.0, D * C["ven_part"]))
+	casts += 1
+	sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": r, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
+
+## Once more right now (Ausweichen, Vergeltung): the blades whirl, the needles fly, the others strike round her.
+func act(sim) -> void:
+	var hero: Hero = sim.hero
+	var D: float = values(sim)["damage"]
+	if el == 1:
+		_needles(hero, D, _cfg())
+		casts += 1
+		return
+	if el == -1:
+		_blades_out(sim, D, _cfg())
+		return
+	var r := 84.0 * size()
+	area(sim, hero.x, hero.y, r, maxf(1.0, D))
+	casts += 1
+	sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": r, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 
 ## She is struck (after the shell): `left` is what the blow still takes. Returns what is left of it.
 func absorb(sim, left: float) -> float:
@@ -174,19 +191,6 @@ func absorb(sim, left: float) -> float:
 			return 0.0
 	return left
 
-## Dornenwall, Spiegeldornen: a shot that strikes her strikes the nearest normal enemy three times as hard; the shot
-## still hits her.
-func bullet(sim, _src: int, _vx: float, _vy: float, amount: float) -> bool:
-	if el != 4 or not chose("mirror"):
-		return false
-	var H: Horde = sim.horde
-	var hero: Hero = sim.hero
-	var t := next_free(H, hero.x, hero.y, 260.0, [])
-	if t >= 0 and not boss(H, t):
-		hit(sim, t, amount * 3.0, U.pdir(hero.x, hero.y, H.x[t], H.y[t]))
-		sim.emit(tag("ab_line", {"x": hero.x, "y": hero.y, "bx": H.x[t], "by": H.y[t], "w": 6.0, "style": "mirror"}))
-	return false
-
 ## Every step: needles fly, the lifted hang, the marked who died give life back, the pictures follow her.
 func step(sim) -> void:
 	var H: Horde = sim.horde
@@ -195,13 +199,6 @@ func step(sim) -> void:
 	var now: float = sim.time
 	whirl = maxf(0.0, whirl - U.DT)
 	flash = maxf(0.0, flash - U.DT)
-	if el == 4 and chose("wave"):      # Dornenwelle: every eight seconds a wave of thorns round her
-		wave_t -= U.DT
-		if wave_t <= 0.0:
-			wave_t = 8.0
-			area(sim, hero.x, hero.y, 120.0, values(sim)["damage"] * 2.0)
-			casts += 1
-			sim.emit(tag("ab_burst", {"x": hero.x, "y": hero.y, "radius": 120.0, "big": false, "dry": sim.map.is_dry(hero.x, hero.y)}))
 	if el == 5:        # Suehne: the life of a dead marked enemy (fm_wall_death)
 		for eid in H.died_ids:
 			if marks.has(eid):

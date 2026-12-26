@@ -14,7 +14,7 @@ var flight := FxFlight.new()      # shots and fans
 var line := FxLine.new()          # lines and chains
 var place := FxPlace.new()        # novas, rains, fields, whirls, waves
 var near := FxNear.new()          # auras, shields, companions, steps, healing
-var react := FxReact.new()        # two elements that meet in one ability
+var react := FxReact.new()        # two elements that meet on an enemy
 
 func setup(kit: Fx) -> void:
 	super(kit)

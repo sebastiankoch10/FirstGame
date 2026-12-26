@@ -43,6 +43,9 @@ var aura := MeshInstance3D.new()
 var aura_pulse := 0.0
 var crackle: GPUParticles3D
 var crystals := MultiMeshInstance3D.new()
+const STEAMS_SEEN := 16           # clouds of steam drawn at once
+const LIGHTS_BUSY := 8            # things with a light of their own while the runes throw many
+var _steam_from := {}             # cloud -> when it was first drawn
 var _steam_t: Array = []          # when the wisps of steam now alive were breathed out
 var worn := {}                   # state of what she carries round her (aura, thorns, loaded blades)
 var bodies := FxBodies.new()      # the shapes of the abilities (K83)
@@ -244,6 +247,10 @@ func _after(seconds: float, what: Callable) -> void:
 
 # ---------------------------------------------------------------- what happened in the game
 
+## Events shown here: those of the abilities, of their runes, and the light of every third hit.
+static func mine(t: String) -> bool:
+	return t.begins_with("ab_") or t.begins_with("rune_") or t == "third_hit"
+
 ## Shows an event of an ability; false when the event is none of them.
 func handle(e: Dictionary) -> bool:
 	var t: String = e["t"]
@@ -253,9 +260,9 @@ func handle(e: Dictionary) -> bool:
 	if t.begins_with("rx_"):
 		_reaction(e)
 		return true
-	if not t.begins_with("ab_"):
+	if not mine(t):
 		return false
-	var S := look(e["el"])
+	var S := look(int(e.get("el", -1)))           # the shell of the rune Schutz has no element
 	var on := fx.enabled
 	if on and (spells.event(e, S) or bodies.event(e, S)):
 		on = false                  # its bodies show it; only sound and camera follow below
@@ -426,38 +433,19 @@ func handle(e: Dictionary) -> bool:
 						_release_glint(Sn, rdir)
 					else:
 						_after(n * float(e["gap"]) / 60.0, func(): _release_glint(Sn, rdir))
-		"ab_pack_gather":
-			# Packs: while she winds up the light of the ability she is about to throw gathers at the blade: it
-			# shines on her, the ground and whoever stands there, and grows; before a Ladungshieb rings close in on her
+		"ab_gather":
+			# while she winds up the light of the ability she is about to throw gathers at the blade: it shines on her, the
+			# ground and whoever stands there, and grows
 			if on:
 				var gq: float = e["q"]
 				var gat := _at(e["x"] + U.ldx(24.0, e["dir"]), e["y"] + U.ldy(24.0, e["dir"]), 30.0)
-				var gk := 1.6 if e["last"] else 1.0
-				fx.flash(gat, S["main"], (1.5 + 3.5 * gq) * gk, (2.4 + 1.4 * gq) * gk, 0.24)
-				fx.burst(S["spark"], gat, (0.12 + 0.2 * gq) * gk, e["dir"])
-				if e["last"]:
-					var gr := lerpf(150.0, 34.0, gq)
-					fx.ring(e["x"], e["y"], gr * 1.12, gr * 1.2, 0.16, S["main"], 1.4, 0.05)
-		"ab_pack_burst":
-			# the Ladungshieb and the finale: a ring in the colour of every ability they throw
-			fx.audio.play("w_heavy_ring", 0.9)
+				fx.flash(gat, S["main"], 1.5 + 3.5 * gq, 2.4 + 1.4 * gq, 0.24)
+				fx.burst(S["spark"], gat, 0.12 + 0.2 * gq, e["dir"])
+		"third_hit":
+			# every third hit is the strong one: a ring in the colour of what it throws
 			if on:
-				var bels: Array = e["els"]
-				for n in bels.size():
-					var Sb := look(int(bels[n]))
-					fx.ring(e["x"], e["y"], 14.0, 130.0 + 34.0 * n, 0.4 + 0.06 * n, Sb["main"], 2.6, 0.045)
-					fx.burst(Sb["spark"], _at(e["x"], e["y"], CHEST_H), 0.8)
-				fx.bend(_at(e["x"], e["y"], 14.0), 130.0 / U.UNITS_PER_M, 0.35, 0.35)
-				fx.flash(_at(e["x"], e["y"], 30.0), S["main"], 5.0, 7.0, 0.25)
-		"ab_socket":
-			# K85: an orb goes into the second socket: the light of that element, smaller than a new Fassung
-			fx.audio.play("spell_upgrade", 0.9)
-			if on:
-				var S2 := look(int(e["el2"]))
-				var p2 := _at(e["x"], e["y"], CHEST_H)
-				fx.glow(p2, S2["light"], 6.0, 0.3, 1.2, 0.2)
-				fx.burst(S2["spark"], p2, 0.6)
-				fx.ring(e["x"], e["y"], 10.0, 90.0, 0.35, S2["main"], 2.2, 0.05)
+				fx.ring(e["x"], e["y"], 14.0, 84.0, 0.3, S["main"], 1.8, 0.04)
+				fx.flash(_at(e["x"], e["y"], 30.0), S["main"], 3.5, 5.0, 0.2)
 		"rune_set":
 			# a rune sits in an ability: its light runs over her in the colour of the rune
 			fx.audio.play("spell_upgrade", 1.0)
@@ -484,15 +472,8 @@ func handle(e: Dictionary) -> bool:
 				var p := _at(e["x"], e["y"], SHOT_H)
 				fx.burst(S["spark"], p, 0.45)
 				fx.glow(p, S["hot"], 5.0, 0.16, 0.6, 0.06)
-		"ab_element":
-			# an element linked (edrag_link): the ability takes the light and the sparks of its element
-			fx.audio.play("spell_upgrade", 1.0)
-			if on:
-				var p := _at(e["x"], e["y"], CHEST_H)
-				fx.glow(p, S["light"], 7.0, 0.4, 1.6, 0.2)
-				fx.flash(p, S["main"], 6.0, 7.0, 0.35)
-				fx.burst(S["spark"], p, 0.8)
-				fx.ring(e["x"], e["y"], 10.0, 120.0, 0.4, S["main"], 2.4, 0.05)
+		"rune_pull", "rune_leap", "rune_extra", "rune_shell", "rune_shell_hit", "rune_blood", "rune_blast":
+			_rune(e, S, on)
 		"ab_ready":
 			fx.audio.play("spell_upgrade", 0.6)
 			if on:
@@ -505,6 +486,104 @@ func handle(e: Dictionary) -> bool:
 				fx.burst(S["grain"], p, 0.2)
 				fx.glow(p, S["hot"], 4.0, 0.2, 0.55, 0.07)
 	return true
+
+## What the new runes look like, each in the colour of its stone (RuneSigns): Sog draws streaks into its middle,
+## Ausweichen and Vergeltung run up her as a ring, the shell of Schutz closes round her and cracks, Blut comes home as red
+## drops, and with a Zuender who died bursts in the matter of the ability's element.
+func _rune(e: Dictionary, S: Dictionary, on: bool) -> void:
+	var x: float = e["x"]
+	var y: float = e["y"]
+	match String(e["t"]):
+		"rune_pull":
+			var n := fx.crowd("rune_pull")
+			if not on or n > 5:
+				return
+			var c := RuneSigns.col("sog")
+			var r: float = e["r"]
+			var mid := _at(x, y, 10.0)
+			fx.wash(x, y, r, r * 0.15, 0.36, c, 0.8 if n < 3 else 0.4, 0.12, 0.0, 0.25)
+			for i in (12 if n < 3 else 6):
+				var a := i * TAU / 12.0 + randf() * 0.4
+				var out := Vector3(cos(a), 0.12 + 0.2 * randf(), sin(a)) * r * randf_range(0.7, 1.0) / U.UNITS_PER_M
+				spells.craft.streak(mid + out, -out / 0.34, mid.y - 3.0, 0.1, 0.13, 0.32, c.lerp(S["main"], 0.4), 0.5, 0.0, 0.0, randf() * 0.08)
+			if n < 2:
+				fx.bend(mid, r * 0.6 / U.UNITS_PER_M, 0.4, 0.3)
+		"rune_leap":
+			# a bow of light from the one who was hit to the next: one can count the leaps
+			var n := fx.crowd("rune_leap")
+			if not on or n > 8:
+				return
+			var c := RuneSigns.col("sprung").lerp(S["main"], 0.3)
+			var p := _at(x, y, SHOT_H)
+			var way := _at(e["tx"], e["ty"], SHOT_H) - p
+			var secs := 0.3
+			var v := way / secs + Vector3(0.0, 11.0 * secs, 0.0)          # up and down again under a weight of 22
+			for i in (7 if n < 4 else 4):
+				spells.craft.streak(p, v, p.y - 3.0, 0.3 - i * 0.03, 0.28, secs + 0.05, c, 0.6 - i * 0.08, -22.0, 0.0, i * 0.02)
+			fx.glow(p, c, 5.0, 0.16, 0.8, 0.12)
+		"rune_extra":
+			fx.audio.play("w_heavy_ring", 0.6)
+			if on:
+				var c := RuneSigns.col(e["rune"])
+				var p := _at(x, y, CHEST_H)
+				fx.ring(x, y, 12.0, 105.0, 0.34, c, 2.4, 0.04)
+				fx.flash(p, c, 4.0, 5.0, 0.24)
+				for i in 8:
+					var a := i * TAU / 8.0
+					spells.craft.streak(_at(x + cos(a) * 16.0, y + sin(a) * 16.0, 4.0), Vector3(0, 5.0, 0), -50.0, 0.09, 0.14, 0.3, c, 0.6, 0.0, 2.0, i * 0.012)
+		"rune_shell":
+			fx.audio.play("spell_select", 0.4)
+			if on:
+				var c := RuneSigns.col("schutz")
+				fx.glow(_at(x, y, CHEST_H), c, 4.5, 0.3, 0.8, 0.14)
+				fx.ring(x, y, 60.0, 22.0, 0.3, c, 1.8, 0.04)
+		"rune_shell_hit":
+			fx.audio.play("f_schild", 0.45)
+			if on and fx.crowd("rune_shell_hit") < 4:
+				var c := RuneSigns.col("schutz")
+				var p := _at(x, y, CHEST_H)
+				fx.flash(p, c, 3.5, 4.0, 0.14)
+				for i in (12 if float(e["left"]) <= 0.0 else 5):
+					var a := i * 2.4
+					spells.craft.streak(p + Vector3(cos(a), 0.0, sin(a)) * 0.5, Vector3(cos(a) * 3.2, 1.6 + sin(i * 1.7), sin(a) * 3.2), sim.map.floor_h(x, y) / U.UNITS_PER_M, 0.09, 0.08, 0.34, c, 0.6)
+		"rune_blood":
+			if on:
+				var c := RuneSigns.col("blut")
+				var p := _at(x, y, CHEST_H)
+				fx.glow(p, c, 5.0, 0.3, 0.9, 0.14)
+				for i in 9:
+					var a := i * TAU / 9.0 + randf() * 0.5
+					var out := Vector3(cos(a), 0.35, sin(a)) * randf_range(1.5, 2.5)
+					spells.craft.streak(p + out, -out / 0.42, p.y - 3.0, 0.2, 0.16, 0.4, c, 0.12, 0.0, 0.0, randf() * 0.16)
+		"rune_blast":
+			var n := fx.crowd("rune_blast")
+			if n < 4:
+				fx.audio.play(S["big"], 0.6)
+			if on and n < 8:
+				var r: float = e["radius"]
+				_burst({"x": x, "y": y, "radius": r * (0.8 if n < 4 else 0.6), "dry": e["dry"], "big": false}, S)
+				# whoever dies goes off: a glaring heart, the edge it reaches in the red of the stone, pieces thrown far out
+				var c := RuneSigns.col("zuender")
+				var p := _at(x, y, 22.0)
+				fx.glow(p, S["hot"].lerp(c, 0.35), 8.0 if n < 4 else 5.0, 0.2, 1.5, 0.05)
+				if n < 4:
+					fx.ring(x, y, 8.0, r, 0.26, c, 3.0, 0.03)
+					fx.flash(p, c, 5.0, 5.0, 0.2)
+					for i in 10:
+						var a := i * TAU / 10.0 + randf() * 0.4
+						var v := Vector3(cos(a), randf_range(0.35, 0.9), sin(a)) * randf_range(5.0, 8.0)
+						spells.craft.streak(p, v, sim.map.floor_h(x, y) / U.UNITS_PER_M, 0.12, 0.12, 0.36, c.lerp(S["hot"], randf() * 0.6), 0.35, -9.0, 2.0)
+
+## The small shell of the rune Schutz while it holds: up to four lights turn round her, fewer the less is left.
+func _shell() -> void:
+	var W := sim.runes.work
+	if W.shell <= 0.0 or not fx.mine():
+		return
+	var c := RuneSigns.col("schutz")
+	var n := clampi(ceili(4.0 * W.shell / maxf(1.0, RuneWork.SHELL_MAX * sim.hero.max_hp)), 1, 4)
+	for i in n:
+		var a := fx.time * 3.4 + i * TAU / n
+		fx.trails.follow("shell%d" % i, _at(sim.hero.x, sim.hero.y, 26.0 + sim.hero.jump_height) + Vector3(cos(a) * 0.8, 0.18 * sin(a * 1.5), sin(a) * 0.8), 0.45, 0.3, c, Color.WHITE.lerp(c, 0.4), 0.7, 0.8)
 
 ## Reactions (scripts/reactions): the ignition bursts out of the body in the colour of its state, the reaction itself
 ## is shown with the pieces of the abilities in the colours of its elements (sounds as rx_contact). First pictures of
@@ -680,6 +759,11 @@ func _chain(e: Dictionary, S: Dictionary) -> void:
 		return
 	var big: bool = e["big"]
 	var gap := minf(0.03, 0.3 / n)
+	# chain after chain (Rundum, Salve): only the first two are drawn to their end, of the others the start
+	var crowd := fx.crowd("chain")
+	if crowd > 2:
+		n = mini(n, 6 if crowd < 8 else 3)
+		big = false
 	var from := _at(e["x"], e["y"], HAND_H)
 	var body: Color = S["body"]
 	for k in n:
@@ -697,7 +781,7 @@ func _chain(e: Dictionary, S: Dictionary) -> void:
 		_after(delay, _strike.bind(S, p, k, big and first))
 		from = to
 	# the big step: a strike also leaps to the enemies around its target, as short thin forks
-	for fk in e["forks"]:
+	for fk in (e["forks"] if crowd <= 2 else PackedVector3Array()):
 		var k := int(fk.x)
 		if k < n:
 			var a := _at(pts[k].x, pts[k].y, CHEST_H)
@@ -1069,6 +1153,7 @@ func frame(dt: float) -> void:
 	bodies.companion(sim.abilities.of_form("begleiter"), dt)
 	_things()
 	_moth(dt)
+	_shell()
 	creatures.end()
 	_aura()
 	_worn()
@@ -1080,23 +1165,32 @@ func frame(dt: float) -> void:
 func _things() -> void:
 	var seen := {}
 	if fx.mine():
-		for f: Form in sim.abilities.active + sim.abilities.passive + sim.abilities.twins():
+		for f: Form in sim.abilities.active + sim.abilities.passive + sim.abilities.leavings():
 			var S := look(f.el)
-			for t in f.pictures() + Fields.pictures(f):
-				_show(seen, ("t%d:%d" if f.mixed_in else "%d:%d") % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
+			for t in f.pictures():
+				_show(seen, ("r%d:%d" if f.part_of else "%d:%d") % [f.id, t["id"]], S, t, "%s:%d" % [f.key, f.el])
 		# the souls of the fallen that fly from the blade to their next enemy (dark element of her weapon)
 		var i := 0
 		for s in sim.wel.souls:
 			_show(seen, "soul:%d" % i, look(6), {"id": i, "x": s["x"], "y": s["y"] + 10.0, "h": 22.0, "look": "shot", "rx": "jump", "el": 6}, "rx:6")
 			i += 1
 		# what the reactions leave: each picture carries the element of its matter
+		var steams := 0
 		for t in sim.reactions.pictures(sim):
+			if t["look"] == "steam" and not _steam_seen(t, steams):
+				continue
+			steams += 1 if t["look"] == "steam" else 0
 			_show(seen, "rx:%d" % t["id"], look(t["el"]), t, "rx:%d" % t["el"])
 		# the bolts and falling stars of the Arkanistin's staff, in steel (her spells have no element yet)
 		for t in sim.arcane.pictures():
 			_show(seen, "ar:%d" % t["id"], arcane_look(), t, "ar:-1")
+	var lit := 0                       # with many things at once only the oldest carry a light of their own
 	for id in shots.keys():
-		if not seen.has(id):
+		if seen.has(id):
+			if fx.busy and shots[id].has("light") and shots[id]["light"].visible:
+				lit += 1
+				shots[id]["light"].visible = lit <= LIGHTS_BUSY
+		else:
 			var b: Dictionary = shots[id]
 			if b.has("body"):
 				bodies.release(b["body"])
@@ -1104,6 +1198,19 @@ func _things() -> void:
 				continue
 			_off(b)
 			shots.erase(id)
+
+## Fire and ice with many runes leave dozens of clouds: so many are drawn, the oldest first; one that takes a free place
+## later comes up softly. All of them bite and slow as ever.
+func _steam_seen(t: Dictionary, drawn: int) -> bool:
+	if drawn >= STEAMS_SEEN:
+		return false
+	var id := "rx:%d" % t["id"]
+	if not shots.has(id):
+		_steam_from[t["id"]] = fx.time
+		if _steam_from.size() > 200:
+			_steam_from.clear()
+	t["k"] *= clampf((fx.time - float(_steam_from.get(t["id"], 0.0))) / 0.4, 0.05, 1.0)
+	return true
 
 ## Puts the shared nodes of a thing out and back into their pool.
 func _off(b: Dictionary) -> void:

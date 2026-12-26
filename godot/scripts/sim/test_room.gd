@@ -3,7 +3,7 @@ extends RefCounted
 ## The test room (test_room.gml, user 02.12. and 16.12.2026; K81 package 6 part 5b): a free scene of one level without
 ## bosses, places and horde; the strength of the enemies stands at a minute of the run. A training dummy that never dies
 ## counts the damage it takes; the list of all 120 abilities (TestRoomUi, key L) puts any of them on a place of the bar
-## at any rank with its choices; the test menu (key P) calls enemies and bosses, changes her level, talents, equipment,
+## at any rank with any runes; the test menu (key P) calls enemies and bosses, changes her level, talents, equipment,
 ## the protection and the minute. GameMaker froze the clock of the run at that minute; here the clock goes on (the
 ## timers of the run count on it) and only the strength of the enemies stays that of the minute.
 ## The dummy is an entry of the horde with Horde.F_BOSS | F_DUMMY: it never walks, strikes or dies, and like a boss it
@@ -38,7 +38,7 @@ var note := ""                    # the answer to the last click (troom_note)
 var note_t := 0.0
 var panel := false                # the test menu [P] is open: the game stands
 var show_list := true             # the list of the abilities at the left edge [L]
-var sel := Vector2i.ZERO          # the chosen place: group (0 active, 1 passive), place 0-2
+var sel := Vector2i.ZERO          # the chosen place: group (0 active, 1 the one that protects her), place 0-3
 var rank := 1                     # the rank the list gives and the slider shows
 
 static var _book: Array[int] = []
@@ -289,7 +289,7 @@ func entry(sim) -> Form:
 	var list: Array = sim.abilities.active if sel.x == 0 else sim.abilities.passive
 	return list[sel.y] if sel.y < list.size() else null
 
-## The place (0-2) that holds an ability, -1 none (troom_slot_of).
+## The place (0-3) that holds an ability, -1 none (troom_slot_of).
 func slot_of(sim, id: int) -> int:
 	for list in [sim.abilities.active, sim.abilities.passive]:
 		for k in list.size():
@@ -297,9 +297,9 @@ func slot_of(sim, id: int) -> int:
 				return k
 	return -1
 
-## Puts an ability on place `place` (0-2) of its group at the rank of the list, as the game makes it (troom_list_put):
+## Puts an ability on place `place` (0-3) of its group at the rank of the list, as the game makes it (troom_list_put):
 ## the ability there goes; an empty place takes it on the first free one (the bar has no gaps); another place of the
-## same form gives its ability up (one Fassung per form). Its choice ranks start at A, the place becomes the chosen one.
+## same form gives its ability up (one Fassung per form). It keeps the runes that fit of the one it replaces, the place becomes the chosen one.
 ## Returns the place it went to, -1 for an unknown ability.
 func put(sim, id: int, place: int) -> int:
 	if not AbilityData.has(id):
@@ -309,7 +309,7 @@ func put(sim, id: int, place: int) -> int:
 	var list: Array = A.active if act else A.passive
 	var form := AbilityData.form_of(id)
 	var msg := ""
-	place = clampi(place, 0, AbilityData.slots(act) - 1)
+	place = clampi(place, 0, (Runes.SPELLS if act else Runes.GUARDS) - 1)
 	for k in range(list.size() - 1, -1, -1):
 		var o: int = list[k].id
 		if k == place or not (o == id or (form > 0 and AbilityData.form_of(o) == form)):
@@ -320,17 +320,16 @@ func put(sim, id: int, place: int) -> int:
 			place -= 1
 	var f := Abilities.make(id)
 	f.rank = rank
-	f.picks = A.picks_of(id)
 	if place < list.size():
+		for r in list[place].runes:
+			if Runes.may(f, r):
+				f.runes.append(r)
 		list[place] = f
 	else:
 		if place > list.size():
 			msg = "Die Leiste hat keine Luecken: %s liegt auf Platz %d" % [AbilityData.title(id), list.size() + 1]
 		place = list.size()
 		list.append(f)
-	if not AbilityData.choice_rows(id).is_empty():
-		for r in [3, 6, 9]:
-			A.set_pick(id, r, "a")
 	f.ranked(sim, 0)
 	sel = Vector2i(0 if act else 1, place)
 	if msg != "":
@@ -349,44 +348,26 @@ func set_rank(sim, r: int) -> void:
 	if f.active:
 		f.cooldown = minf(f.cooldown, float(f.values(sim)["cooldown"]))
 
-## The pick of choice rank r of the chosen place.
-func pick_of(sim, f: Form, r: int) -> String:
-	return String(sim.abilities.picks_of(f.id).get(r, "a"))
-
-## Does the chosen place have choice ranks?
-func has_choices(f: Form) -> bool:
-	return f != null and not AbilityData.choice_rows(f.id).is_empty()
-
-## Switches choice rank r (3, 6 or 9) of the chosen place between A and B; the note names the change now in force
-## (troom_list_variant).
-func variant(sim, r: int) -> void:
+## Rune r into the chosen place or out of it (at most five whatever the rank; the picture shows her sockets by it).
+func rune(sim, r: String) -> void:
 	var f := entry(sim)
 	if f == null:
 		return
-	var A: Abilities = sim.abilities
-	var n := clampi(int(r / 3.0) - 1, 0, 2)
-	var rows := AbilityData.choice_rows(f.id)
-	if rows.is_empty():
-		return
-	var b: bool = A.picks_of(f.id).get(r, "a") != "b"
-	A.set_pick(f.id, r, "b" if b else "a")
-	var row: Array = rows[n]
-	say("Rang %d %s: %s" % [r, "B" if b else "A", row[4] if b else row[1]])
+	if f.runes.has(r):
+		f.runes.erase(r)
+	elif not Runes.fits(f, r):
+		say("%s passt nicht in den Schutzzauber" % Runes.stone(r))
+	elif f.runes.size() >= Runes.SOCKET_RANKS.size():
+		say("Mehr als fuenf Runen traegt kein Zauber")
+	else:
+		f.runes.append(r)
+		say("%s: %s" % [Runes.stone(r), Runes.text_in(f, r)])
 
-## Letters of the choice ranks 3, 6, 9 of an ability ("ABA"), empty without choice ranks (troom_list_picks).
-func picks_text(sim, id: int) -> String:
-	if AbilityData.choice_rows(id).is_empty():
-		return ""
-	var s := ""
-	for r in [3, 6, 9]:
-		s += "B" if sim.abilities.picks_of(id).get(r, "a") == "b" else "A"
-	return s
-
-## Empties all six places, with the echoes waiting (troom_list_clear).
+## Empties all places, with what their runes left (troom_list_clear).
 func clear_places(sim) -> void:
 	var A: Abilities = sim.abilities
 	A.active.clear()
 	A.passive.clear()
-	A.echoes.clear()
+	sim.runes.work = RuneWork.new()
 	sel = Vector2i.ZERO
 	say("Alle Plaetze leer")

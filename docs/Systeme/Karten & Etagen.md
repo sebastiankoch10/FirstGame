@@ -1,6 +1,6 @@
 ---
 tags: [system, welt3d, karten, ereignisse]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Karten & Etagen
 
@@ -21,8 +21,8 @@ Jeder Lauf setzt seine Karte aus den Bausatzteilen seiner Welt zusammen (K73, Nu
 - **Plätze gemessen (25.12.2026, je 12 Startwerte):** Wald, Tempel und Burg 22 bis 24 Plätze für die 16 Fundorte, Versunkener Tempel 19 bis 21; vier Ereignisse je Karte, beim Versunkenen Tempel auf 2 von 12 Karten nur drei.
 
 ## Ereignisse
-- **Arena:** Ring aus Mauerstücken mit einer Tür. Wer darin steht, weckt einen Miniboss mit 60 % Leben; bis er fällt, ist die Tür zu und es kommt keine Horde. Lohn: Elementkugel, selten ein Gegenstand. Ab Minute 24 zu.
-- **Wellenkreis:** acht Steine; drei Wellen (10, 14, 18 Gegner, die letzte mit einem gelben Pack), danach eine Elementkugel. Ab Minute 24 zu.
+- **Arena:** Ring aus Mauerstücken mit einer Tür. Wer darin steht, weckt einen Miniboss mit 60 % Leben; bis er fällt, ist die Tür zu und es kommt keine Horde. Lohn: eine Rune aus dreien, selten ein Gegenstand. Ab Minute 24 zu.
+- **Wellenkreis:** acht Steine; drei Wellen (10, 14, 18 Gegner, die letzte mit einem gelben Pack), danach eine Rune aus dreien. Ab Minute 24 zu.
 - **Weg nach unten:** offen, wenn beide Aufgaben der Etage erledigt sind. Wer 1,2 s darin steht, kommt auf eine neue Karte derselben Welt; Leben und Schaden der Gegner × (1 + 0,2 je weitere Etage). Nicht, solange ein Boss lebt oder ab Minute 25.
 
 ## Probleme / offen

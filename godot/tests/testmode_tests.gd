@@ -43,16 +43,6 @@ func test_rows() -> void:
 	TestMenu.change(0, 1)
 	var room := TestMenu.rows()
 	TestMenu.change(0, 1)
-	var runes := TestMenu.rows()
-	TestMenu.cfg["rune_start"] = 0
-	TestMenu.change(_row("Start"), 1)
-	var L := TestMenu.launch()
-	TestMenu.change(_row("Ausruestung und Talente"), 1)
-	var bare := TestMenu.launch()
-	T.check("testmode: the Runen-Probe starts a run of the runes from its minute, another one every time (no seed), without the keys of the tests; her equipment only when it is chosen",
-		runes.size() == 7 and runes[-1][2] == "back" and L["opts"].get("runes") == "9" and L["opts"].has("own") and not L["opts"].has("seed") and not L["opts"].has("test")
-			and not bare["opts"].has("own"), "%d %s %s" % [runes.size(), L, bare])
-	TestMenu.change(0, 1)
 	var again: bool = TestMenu.cfg["mode"] == "boss"
 	var ends := true
 	for list in [boss, scene, run, room]:
@@ -91,7 +81,7 @@ func test_rows() -> void:
 	var info := TestMenu.info()
 	var f := TestMenu.fought(24)
 	T.check("testmode: Lauf ab Minute 24 says how far the run is and what comes next (run_test_fought, run_test_next)",
-		f["mini"] == 2 and f["main"] == 2 and String(info[1]) == "Stufe 43, 48 Faehigkeitsstufen" and String(info[5]).begins_with("Minute 25 - Die dritte Tür"), str(info))
+		f["mini"] == 2 and f["main"] == 2 and String(info[1]) == TestMenu._sums(24) and String(info[5]).begins_with("Minute 25 - Die dritte Tür"), str(info))
 	TestMenu.change(_row("Startminute"), 1)
 	TestMenu.change(_row("Startminute"), 6)
 	T.check("testmode: the start minute runs from 0 to 29 and round", int(TestMenu.cfg["run_minute"]) == 1, str(TestMenu.cfg["run_minute"]))
@@ -183,7 +173,7 @@ func test_title() -> void:
 
 ## The heroine of a minute (boss_test_apply_build): level and steps of the preset, balanced or as random chest choices.
 func test_heroine() -> void:
-	var pre := Bosses.test_preset(15)
+	var pre := Runes.test_sums(15)
 	var a := Sim.new(Campaign.DEFAULT, 5)
 	a.bosses.test_equip(a, 15.0, false)
 	var b := Sim.new(Campaign.DEFAULT, 5)
@@ -195,16 +185,19 @@ func test_heroine() -> void:
 		for f in s.abilities.active + s.abilities.passive:
 			out.append([f.id, f.rank])
 		return out
-	var sum := func(s: Sim) -> int:
+	var sum := func(s: Sim) -> Array:
 		var n := 0
-		for f in s.abilities.active + s.abilities.passive:
+		var stones := 0
+		for f: Form in s.abilities.active + s.abilities.passive:
 			n += f.rank
-		return n
-	T.check("testmode: the heroine of minute 15: its level, its steps over the balanced build", a.progress.level == pre["level"] and sum.call(a) == pre["steps"]
-		and a.abilities.rank_of(101) == 5 and a.abilities.rank_of(305) == 4, str(ranks.call(a)))
-	var legal := b.abilities.active.size() <= AbilityData.slots(true) and b.abilities.passive.size() <= AbilityData.slots(false)
-	T.check("testmode: a random valid build takes the same steps as chest choices, the same from the same seed, not the balanced one",
-		sum.call(b) == pre["steps"] and legal and ranks.call(b) == ranks.call(c) and ranks.call(b) != ranks.call(a), str(ranks.call(b)))
+			stones += f.runes.size()
+		return [s.abilities.active.size(), n, stones]
+	T.check("testmode: the heroine of minute 15: its level, attacks, ranks and runes (Runes.test_sums)",
+		a.progress.level == pre["level"] and sum.call(a) == [pre["spells"], pre["ranks"], pre["runes"]] and a.abilities.rank_of(101) >= a.abilities.rank_of(302) and a.abilities.rank_of(101) > 0, "%s %s" % [ranks.call(a), sum.call(a)])
+	var B: Array = sum.call(b)
+	var legal: bool = B[0] == pre["spells"] and b.abilities.passive.size() == Runes.GUARDS and B[1] >= pre["ranks"] - 6 and B[1] <= pre["ranks"] + 2 and absi(B[2] - pre["runes"]) <= 4
+	T.check("testmode: a random valid build has as much, the same from the same seed, not the balanced one",
+		legal and ranks.call(b) == ranks.call(c) and ranks.call(b) != ranks.call(a), "%s %s" % [ranks.call(b), B])
 	var t := Sim.new(Campaign.DEFAULT, 5)
 	t.talents.preset(t, 2, false)
 	var u := Sim.new(Campaign.DEFAULT, 5)
@@ -228,7 +221,7 @@ func test_difficulty() -> void:
 func test_scene_run_game() -> void:
 	var s := Sim.new(0, 3)
 	s.set_class("samurai")
-	var spell: int = TestMenu.scene_spells()[2]     # not in the balanced build: it takes the last of three active places
+	var spell: int = TestMenu.scene_spells()[2]     # not in the balanced build: it takes the last active place
 	var o := {"test": "", "scene": "", "time": "600", "preset": "10", "extra": "%d:7" % spell, "gear": "2", "noenemies": "", "seed": "3"}
 	s.time = 600.0
 	TestMenu.setup_game(s, o)
@@ -237,7 +230,7 @@ func test_scene_run_game() -> void:
 		full = full and s.gear.worn[slot] != null and int(s.gear.worn[slot]["rarity"]) == 2
 	var actives := s.abilities.active.size()
 	T.check("testmode: the scene: the build of minute 10, the spell at rank 7 on the last active place, a rare set, no bosses, no horde (scene_test_pending_start)",
-		s.progress.level == Bosses.test_preset(10)["level"] and s.abilities.rank_of(spell) == 7 and actives == AbilityData.slots(true) and s.abilities.active[-1].id == spell and s.abilities.find(118) == null and full
+		s.progress.level == Bosses.test_preset(10)["level"] and s.abilities.rank_of(spell) == 7 and actives == 3 and s.abilities.active[-1].id == spell and full
 		and not s.bosses.on and not s.population.on and s.hero.hp == s.hero.max_hp, "%d %d %d %s" % [s.progress.level, s.abilities.rank_of(spell), actives, full])
 	var line := TestMenu.game_line(s, o)
 	T.check("testmode: the line of a scene above the keys", line.begins_with("TESTSZENE | Akt 1 - Level 1") and line.contains("ab Minute 10"), line)

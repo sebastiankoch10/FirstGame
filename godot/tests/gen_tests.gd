@@ -2,7 +2,7 @@ extends RefCounted
 ## Tests of the generated maps and their events (K81 package 5, Teil 5; w3_gen and map_events of the GameMaker
 ## version): the map of each world (3 x 3 zones, the boss block in the top row, the start in the bottom row, every
 ## event, place, gate and the way down reachable from the start), the same map from the same seed, the places on its
-## clearings, the arena (its guardian, the shut door, no horde, the orb with a choice), the wave circle, the choice of
+## clearings, the arena (its guardian, the shut door, no horde, one of three runes), the wave circle, the choice of
 ## three elements, the way down to the next stage, the bot's way through the maze, the cover of the ground. Called from
 ## run_tests.gd.
 
@@ -287,10 +287,10 @@ func test_arena() -> void:
 	var full: float = Bosses.HP_FACTOR * (s.bosses.list[0]["def"] as BossDef).life(s, s.bosses.list[0]["scaling"])
 	T.check("gen arena: its guardian has 60 % of its life", absf(H.max_hp[i] - full * MapEvents.ARENA_HP) < 1.0)
 	H.hp[i] = 0.0
-	var orbs0 := 0
+	var stones := 0
 	for k in 900:
-		if not s.progress.choice.is_empty():       # the orb beside her may be taken at once: its choice
-			orbs0 += 1 if s.progress.choice_source == "element" else 0
+		if not s.progress.choice.is_empty():       # the rune beside her may be taken at once: its choice
+			stones += 1 if s.progress.choice_source == "rune" and s.progress.choice[0].get("type", "") == "rune" else 0
 			s.progress.choice_age = 1.0
 			s.step({"choose": 0})
 			continue
@@ -298,9 +298,9 @@ func test_arena() -> void:
 		if s.bosses.list.is_empty() and e["state"] == "done":
 			break
 	for p in s.pickups.list:
-		orbs0 += 1 if p["kind"] == "orb" and p.get("choice", false) else 0
-	T.check("gen arena: its fall opens the door and counts for the goal, an orb with a choice falls",
-		e["state"] == "done" and not e["shut"] and s.map.circles.size() == n0 and s.mev.done("arena") == 1 and orbs0 == 1)
+		stones += 1 if p["kind"] == "rune" and p.get("choice", false) else 0
+	T.check("gen arena: its fall opens the door and counts for the goal, one of three runes falls",
+		e["state"] == "done" and not e["shut"] and s.map.circles.size() == n0 and s.mev.done("arena") == 1 and stones == 1, "%d" % stones)
 	var e2 := _event(s, "arena")
 	for x in s.mev.list:
 		if x["kind"] == "arena" and x["state"] == "idle":
@@ -321,7 +321,7 @@ func test_wave() -> void:
 	s.hero.y = e["y"]
 	s.step({})
 	T.check("gen wave: standing in it calls the first wave of ten round it", e["state"] == "run" and H.count == 10)
-	s.hero.x = e["x"] + 250.0                    # once called the waves go on; the orb in the middle stays lying
+	s.hero.x = e["x"] + 250.0                    # once called the waves go on; the rune in the middle stays lying
 	var elite := false
 	for k in 5000:
 		for j in H.count:
@@ -332,25 +332,29 @@ func test_wave() -> void:
 		s.progress.choice = []
 		if e["state"] == "done":
 			break
-	var orb := {}
+	var stone := {}
 	for p in s.pickups.list:
-		if p["kind"] == "orb":
-			orb = p
-	T.check("gen wave: three waves, the last with a yellow pack; the last kill leaves an orb with a choice in the middle",
-		e["state"] == "done" and e["wave"] == 3 and elite and s.foe_packs.made[FoePacks.YELLOW] == 1 and s.mev.done("wave") == 1 and orb.get("choice", false) and absf(float(orb["y"]) - (e["y"] - 10.0)) < 1.0)
-	s.hero.x = orb["x"]
-	s.hero.y = orb["y"]
+		if p["kind"] == "rune":
+			stone = p
+	T.check("gen wave: three waves, the last with a yellow pack; the last kill leaves one of three runes in the middle",
+		e["state"] == "done" and e["wave"] == 3 and elite and s.foe_packs.made[FoePacks.YELLOW] == 1 and s.mev.done("wave") == 1 and stone.get("choice", false) and absf(float(stone["y"]) - (e["y"] - 10.0)) < 1.0, str(stone))
+	if stone.is_empty():
+		return
+	s.abilities.give(s, 101, 3)
+	s.hero.x = stone["x"]
+	s.hero.y = stone["y"]
 	for k in 30:                                  # past the short stop of the last kills
 		s.step({})
 		if not s.progress.choice.is_empty():
 			break
 	var C: Array = s.progress.choice
-	T.check("gen wave: the orb opens the choice of three elements, its own first",
-		s.progress.choice_source == "element" and C.size() == 3 and int(C[0]["el"]) == int(orb["el"]) and C[0]["el"] != C[1]["el"] and C[1]["el"] != C[2]["el"] and C[0]["el"] != C[2]["el"])
-	var el: int = C[1]["el"]
+	T.check("gen wave: it opens the choice of three different runes", s.progress.choice_source == "rune" and C.size() == 3 and C.all(func(c): return c["type"] == "rune")
+		and C[0]["rune"] != C[1]["rune"] and C[1]["rune"] != C[2]["rune"] and C[0]["rune"] != C[2]["rune"])
 	s.progress.choice_age = 1.0
 	s.step({"choose": 1})
-	T.check("gen wave: the element taken is a charge of its container", s.elements.count(el) == 1 and s.progress.choice.is_empty())
+	s.progress.choice_age = 1.0
+	s.step({"choose": 0})
+	T.check("gen wave: the rune taken sits in her ability", s.abilities.find(101).runes == [C[1]["rune"]] and s.progress.choice.is_empty(), str(s.abilities.find(101).runes))
 
 func test_portal() -> void:
 	var s := _gen("wald", 5)

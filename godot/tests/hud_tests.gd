@@ -8,6 +8,7 @@ func run_all(runner) -> void:
 	T = runner
 	Ui.pad_pointer = Vector2(5, 5)      # there is no window whose mouse could be asked
 	test_parts()
+	test_bar()
 	Ui.pad_pointer = Vector2.INF
 	test_lines()
 
@@ -23,7 +24,7 @@ func test_parts() -> void:
 	var s := Sim.new(Campaign.DEFAULT, 1)
 	s.set_class("mage")
 	s.bosses.test_equip(s, 15.0)
-	s.packs.got = 3
+	s.blows.got = 3
 	s.take_events()
 	var h := Hud.new()
 	h.setup(s)
@@ -45,25 +46,20 @@ func test_parts() -> void:
 		"experience": func(): s.progress.xp += 1.0,
 		"level": func(): s.progress.level += 1,
 		"level pop": func(): h.level_pop = 0.4,
-		"wind-up": func(): s.packs.now = {"pack": 0, "hit": 0, "forms": [f], "q": 0.2},
-		"wind-up runs": func(): s.packs.now["q"] = 0.6,
-		"wind-up over": func(): s.packs.now = {},
+		"wind-up": func(): s.blows.now = {"row": 0, "hit": 0, "third": false, "forms": [f], "q": 0.2},
+		"wind-up runs": func(): s.blows.now["q"] = 0.6,
+		"wind-up over": func(): s.blows.now = {},
 		"rank": func(): f.rank += 1,
 		"element": func(): f.el = 3 if f.el != 3 else 4,
-		"second orb": func(): f.el2 = 5 if f.el2 != 5 else 6,
+		"a rune": func(): f.runes.append("echo"),
+		"another rune": func(): f.runes[0] = "salve",
+		"a rune of the one that protects her": func(): g.runes.append("riese"),
+		"small shell": func(): s.runes.work.shell = 5.0,
 		"rank of a passive one": func(): g.rank += 1,
 		"ability gone": func(): s.abilities.active.pop_back(),
 		"charge": func(): s.arcane.charge += 1,
-		"next hit": func(): s.packs.step = 1,
-		"hit that landed": func(): s.packs.points += 1,
-		"form": func(): s.packs.turn(0),
-		"next package": func(): s.packs.pack = 1,
-		"package gone": func(): s.packs.got = 2,
-		"reaction": func(): f.el2 = (f.el + 1) % 7,
+		"next hit": func(): s.blows.step = 1,
 		"flawless charge": func(): s.arcane.flawless += 1,
-		"orb in the weapon": func(): s.elements.weapon_el = 2 if s.elements.weapon_el != 2 else 1,
-		"container filled": func(): s.elements.orbs[4] += 1,
-		"second charge": func(): s.elements.orbs[4] += 1,
 		"hint": func(): h.hint = "Tab Karte",
 		"test helper": func(): s.cheat_god = true,
 		"line of a test": func(): h.test_line = "TESTSZENE",
@@ -76,24 +72,28 @@ func test_parts() -> void:
 	T.check("hud: every change of what it shows is drawn", lost.is_empty(), str(lost))
 	T.check("hud: and then it rests again", _anew(h) == 0)
 	h.free()
-	# the packages at a fresh start: one open, the others with their minute; the Samurai has no charges
+	# a fresh start: one place is hers, the others say when they come; the Samurai has no charges
 	var r := Sim.new(Campaign.DEFAULT, 1)
 	r.set_class("samurai")
 	r.take_events()
 	h = Hud.new()
 	h.setup(r)
 	_anew(h)
-	T.check("hud: at the start package 1 is open, 2 and 3 are locked", PackSigns.state(r, 0)[0] and not PackSigns.state(r, 1)[0] and not PackSigns.state(r, 2)[0]
-		and h._charges_state() == HudPart.NONE)
-	h.handle({"t": "pack_open", "pack": 1, "muster": "echo", "x": 0.0, "y": 0.0})
-	r.packs.muster[1] = "echo"
-	r.packs.got = 2
-	T.check("hud: a new package is announced and its sign swells", h.pack_pop[1] > 0.0 and String(h.toasts[-1]["text"]).contains("4 bis 6") and h._pack_state(1) == null and PackSigns.state(r, 1)[1] == "echo")
-	var apart := true
-	for p in 3:
-		apart = apart and PackSigns.at(PackSigns.spot(p)) == p and PackSigns.spot(p).y + PackSigns.R_NOW < Hud.PLATE_Y - 40.0
-	T.check("hud: the pointer finds each sign, all above the bar", apart and PackSigns.at(Vector2(100, 100)) == -1)
+	T.check("hud: the Samurai has no charges", h._charges_state() == HudPart.NONE)
+	h.handle({"t": "blows_open", "row": 1})
+	T.check("hud: new hits are announced", String(h.toasts[-1]["text"]).contains("4 bis 6"))
+	h.handle({"t": "third_hit", "x": 0.0, "y": 0.0, "el": 0})
+	T.check("hud: a third hit lets its point swell", h.charge_pop > 0.0)
 	h.free()
+
+## The bar (user 26.12.2026): four places for attacks in a row, the one that protects her in the round frame at the right.
+func test_bar() -> void:
+	var R: Array = range(Runes.SPELLS).map(func(i): return Hud.place(0, i)) + [Hud.place(1, 0)]
+	var ok := R.all(func(r): return (r as Rect2).has_area())
+	for a in R.size():
+		for b in a:
+			ok = ok and not (R[a] as Rect2).intersects(R[b])
+	T.check("bar: five places, none over another, from left to right", ok and range(4).all(func(i): return (R[i] as Rect2).end.x < (R[i + 1] as Rect2).position.x), str(R))
 
 func test_lines() -> void:
 	var off: Array = []

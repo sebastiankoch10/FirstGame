@@ -6,33 +6,33 @@
    {
     "id": "k_core",
     "name": "Auto-Hits 1 bis 3",
-    "pack": 1,
+    "row": 1,
     "text": [
-     "Drei Treffer laden den Ladungshieb."
+     "Jeder Hieb wirft einen Zauber mit allen Runen."
     ]
    },
    {
     "id": "k_flow",
     "name": "Auto-Hits 4 bis 6",
-    "pack": 2,
+    "row": 2,
     "text": [
-     "Mit einem eigenen Ladungshieb und eigener Form."
+     "Drei weitere Hiebe; der dritte ist der starke."
     ]
    },
    {
     "id": "k_form2",
     "name": "Schwertkreise",
-    "pack": 3,
+    "row": 3,
     "text": [
-     "Drei Kreise laufen nach dem Finale aus."
+     "Drei Kreise laufen nach dem neunten Hieb aus."
     ]
    },
    {
     "id": "k_form3",
-    "name": "Auto-Hits 7 bis 9 und Finale",
-    "pack": 3,
+    "name": "Auto-Hits 7 bis 9",
+    "row": 3,
     "text": [
-     "Das Finale wirft alle Faehigkeiten zugleich."
+     "Der neunte Hieb schneidet rundum."
     ]
    }
   ],
@@ -40,33 +40,33 @@
    {
     "id": "m_core",
     "name": "Auto-Hits 1 bis 3",
-    "pack": 1,
+    "row": 1,
     "text": [
-     "Drei Treffer laden den Ladungshieb."
+     "Jeder Hieb wirft einen Zauber mit allen Runen."
     ]
    },
    {
     "id": "m_flow",
     "name": "Auto-Hits 4 bis 6",
-    "pack": 2,
+    "row": 2,
     "text": [
-     "Mit einem eigenen Ladungshieb und eigener Form."
+     "Jeder dritte Hieb gibt eine Ladung."
     ]
    },
    {
     "id": "m_form2",
     "name": "Arkane Welle",
-    "pack": 2,
+    "row": 2,
     "text": [
-     "Nach drei Ladungshieben."
+     "Entlaedt sich nach drei Ladungen."
     ]
    },
    {
     "id": "m_form3",
     "name": "Auto-Hits 7 bis 9 und Makellos",
-    "pack": 3,
+    "row": 3,
     "text": [
-     "Makellos: drei Ladungshiebe ohne Treffer an dir."
+     "Makellos: drei dritte Hiebe ohne Treffer an dir."
     ]
    }
   ]
@@ -1629,7 +1629,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Jeder Abschluss der Waffe heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)"
+    "Jeder dritte Hieb heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)"
    ]
   },
   {
@@ -3171,7 +3171,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Ladungshieb und Finale: Schaden der Waffe +25 %"
+    "Jeder dritte Hieb: Schaden der Waffe +25 %"
    ]
   },
   {
@@ -3190,7 +3190,7 @@
    "klass": "",
    "downside": "",
    "text": [
-    "Felder der Faehigkeiten halten 20 % laenger",
+    "Spur und Schutzhuelle der Runen halten 20 % laenger",
     "+6 % Wirkflaeche"
    ]
   },
@@ -5441,19 +5441,19 @@
     },
     "need": 7,
     "text": [
-     "Die Schwertkreise des Finales +50 % Schaden."
+     "Die Schwertkreise +50 % Schaden."
     ],
     "icon": "k_flow"
    },
    {
     "id": "k_form3",
-    "name": "Finale",
+    "name": "Rundumschnitt",
     "stats": {
      "cut_more": 0.5
     },
     "need": 9,
     "text": [
-     "Der Rundumschnitt des Finales +50 % Schaden."
+     "Der Rundumschnitt des neunten Hiebs +50 % Schaden."
     ],
     "icon": "k_core"
    }
@@ -5523,7 +5523,7 @@
    "pct"
   ],
   "cut_more": [
-   "Rundumschnitt des Finales +{v} % Schaden",
+   "Rundumschnitt des neunten Hiebs +{v} % Schaden",
    "pct"
   ],
   "despair": [
@@ -5547,7 +5547,7 @@
    "pct"
   ],
   "dur_pct": [
-   "Felder der Faehigkeiten halten {v} % laenger",
+   "Spur und Schutzhuelle der Runen halten {v} % laenger",
    "pct"
   ],
   "elem_pct": [
@@ -5559,7 +5559,7 @@
    "pct"
   ],
   "finish_pct": [
-   "Ladungshieb und Finale: Schaden der Waffe +{v} %",
+   "Jeder dritte Hieb: Schaden der Waffe +{v} %",
    "pct"
   ],
   "flow_pct": [
@@ -5635,7 +5635,7 @@
    "num"
   ],
   "ring_more": [
-   "Schwertkreise des Finales +{v} % Schaden",
+   "Schwertkreise +{v} % Schaden",
    "pct"
   ],
   "roll_fixed": [
@@ -5667,7 +5667,7 @@
    "pct"
   ],
   "war_breath": [
-   "Jeder Abschluss der Waffe heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)",
+   "Jeder dritte Hieb heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)",
    "flag"
   ],
   "wave_more": [

@@ -168,34 +168,12 @@ func _stars(sim, f: Dictionary, v: Dictionary, target: int) -> void:
 		for k in mini(seen.size(), n):
 			f["pts"].append(seen[int(floor(fposmod(k * 0.6180339887, 1.0) * seen.size()))])
 		f["gap"] = 0.16
-	# choice ranks (spell_variant_cast): Schauer twice as many at half strength, Komet one big impact
-	if chose("shower"):
-		n *= 2
-		f["dmg"] = maxf(1.0, float(U.gm_round(f["dmg"] * 0.5)))
-		f["gap"] *= 0.6
-	if chose("comet"):
-		f["r"] *= 2.2
-		f["dmg"] = float(U.gm_round(f["dmg"] * n * 0.8))
-		n = 1
 	f["n"] = n
 	if (f["pts"] as Array).is_empty():
 		var aim := U.pdir(sim.hero.x, sim.hero.y - 10.0, H.x[target], H.y[target] - 10.0)
 		for k in n:
 			f["pts"].append(Vector2(H.x[target] + U.ldx(k * 32.0, aim + k * 137.0), H.y[target] + U.ldy(k * 32.0, aim + k * 137.0)))
-	if chose("ring"):
-		# Sternenkreis: the stars fall as a ring round her
-		var ring: Array = []
-		for k in n:
-			var a := k * 360.0 / n
-			ring.append(Vector2(sim.hero.x + U.ldx(150.0, a), sim.hero.y + U.ldy(110.0, a)))
-		f["pts"] = ring
-		f["gap"] = 0.08
 	f["dur"] = 0.4 + n * f["gap"]
-	if chose("rain"):
-		f["rain"] = true
-		f["dur"] = 5.0
-	if chose("polar"):
-		Fields.add(self, "star", sim.hero.x, sim.hero.y, 300.0, maxf(1.0, float(U.gm_round(v["damage"] * 0.6))), 6.0, {"every": maxf(0.25, 0.65 - rank * 0.025)})
 
 func step(sim) -> void:
 	run_things(sim, _move)
@@ -543,7 +521,10 @@ func _moon(sim, f: Dictionary, C: Dictionary) -> void:
 		for e in around(H, f["x"], f["y"], f["R"]):
 			hit(sim, e, f["dmg"] * f["n"] * C["moon_part"], U.pdir(f["x"], f["y"], H.x[e], H.y[e]))
 		return
-	var pull: float = lerpf(C["moon_pull0"], C["moon_pull1"], u * u) * U.DT
+	var n := turn(sim, f)
+	if n == 0:
+		return
+	var pull: float = lerpf(C["moon_pull0"], C["moon_pull1"], u * u) * U.DT * n
 	for e in around(H, f["x"], f["y"], f["pull"]):
 		if boss(H, e):
 			continue

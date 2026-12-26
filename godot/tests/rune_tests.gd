@@ -1,7 +1,7 @@
 extends RefCounted
-## Tests of the trial of the runes (Runes, user 26.12.2026): off, the game is as before; every hit throws the next of up
-## to four abilities with all of its runes; what each of the six runes does and that they work together; every active
-## ability with every rune; the places over the run, the sockets by rank; the windows; runes from elites and bosses; two
+## Tests of the runes (Runes, RuneWork; user 26.12.2026): what each of the fourteen does and that they work together;
+## every active ability with every rune; the ability that protects her with the eight that fit it; the places over the
+## run, the sockets by rank; the windows; how rarely runes come from elites, bosses and level-ups; the saved run; two
 ## runs with the same seed agree. Called from run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
@@ -12,19 +12,18 @@ func run_all(runner) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = a.trim_prefix("part=")
-	for t: Callable in [test_off, test_hits, test_each, test_together, test_every_ability, test_places, test_offers, test_windows, test_loot, test_grow, test_same, test_end]:
+	for t: Callable in [test_each, test_new, test_dodge, test_together, test_every_ability, test_guard, test_every_guard, test_places, test_offers, test_windows, test_loot, test_kept, test_grow, test_equip, test_growth, test_same]:
 		if part == "" or part in String(t.get_method()):
 			t.call()
 
-## A quiet run of the trial with these abilities ("id" -> runes) and dummies that never die.
+## A quiet run with these abilities ("id" -> runes) and dummies that never die.
 func _run(at: Array, build: Dictionary, rank: int = 9, klass: String = "samurai") -> Sim:
 	var s: Sim = T.quiet()
 	s.set_class(klass)
-	s.runes.on = true
 	s.runes.opened = 4
 	s.test_invulnerable = true
 	s.time = 200.0
-	s.packs.got = Packs.COUNT
+	s.blows.got = Blows.COUNT
 	s.horde.look(s.hero.x, s.hero.y)
 	for p: Vector2 in at:
 		var i: int = T.dummy(s, p.x, p.y, 1.0e7)
@@ -60,7 +59,7 @@ func _go(s: Sim, n: int, kinds: Array, each: Callable = Callable()) -> Array:
 func _one(s: Sim, n: int, kinds: Array) -> Array:
 	var f: Form = s.abilities.active[0]
 	s.horde.look(s.hero.x, s.hero.y)
-	s.runes.throw(s, f, 0.0)
+	s.runes.work.throw(s, f, 0.0)
 	var first := s.take_events().filter(func(e): return e["t"] in kinds)
 	for e in first:
 		e["at"] = -1
@@ -74,35 +73,6 @@ func _one(s: Sim, n: int, kinds: Array) -> Array:
 				first.append(e)
 	return first
 
-func test_off() -> void:
-	var s: Sim = T.quiet()
-	s.abilities.enabled = true
-	T.dummy(s, 60, 0, 1.0e7)
-	s.abilities.give(s, 101, 9)
-	T.run(s, 600)
-	T.check("runes: off, nothing of them acts and the Ladungshieb comes", s.runes.state().is_empty() and s.packs.finishes > 0 and s.runes.parts.is_empty(),
-		"%s %d" % [s.runes.state(), s.packs.finishes])
-
-func test_hits() -> void:
-	for klass in ["samurai", "mage"]:
-		var s := _run([Vector2(70, 0), Vector2(90, 40)], {101: [], 103: [], 610: [], 660: []}, 3, klass)
-		var order: Array = []
-		var wrong: Array = []
-		var before := {}
-		var watch := func(sim: Sim):
-			for f: Form in sim.abilities.active:
-				if f.casts > int(before.get(f.id, 0)):
-					order.append(f.id)
-				before[f.id] = f.casts
-			if int(sim.packs.now.get("hit", 0)) > 2 or sim.packs.points > 0:
-				wrong.append(sim.packs.now)
-		_go(s, 900, [], watch)
-		var want := [101, 103, 610, 660]
-		var ok := order.size() >= 8
-		for i in order.size():
-			ok = ok and order[i] == want[(want.find(order[0]) + i) % 4]
-		T.check("runes: every hit throws the next of four abilities, no Ladungshieb (%s)" % klass, ok and wrong.is_empty(), "%s %s" % [order, wrong])
-
 func test_each() -> void:
 	var at := [Vector2(150, 0), Vector2(150, 70), Vector2(150, -70)]
 	var casts := func(r: Array, n: int) -> Array:
@@ -114,7 +84,7 @@ func test_each() -> void:
 	dirs.sort()
 	T.check("runes: Faecher sends three side by side", fan.size() == 3 and T.near(dirs[0], -22.0, 1.5) and T.near(dirs[2], 22.0, 1.5), str(dirs))
 	var salvo: Array = casts.call(["salve"], 90)
-	T.check("runes: Salve sends three after another", salvo.size() == 3 and salvo[1]["at"] - salvo[0]["at"] == Runes.SALVE_GAP and salvo[2]["at"] - salvo[1]["at"] == Runes.SALVE_GAP,
+	T.check("runes: Salve sends three after another", salvo.size() == 3 and salvo[1]["at"] - salvo[0]["at"] == RuneWork.SALVE_GAP and salvo[2]["at"] - salvo[1]["at"] == RuneWork.SALVE_GAP,
 		str(salvo.map(func(e): return e["at"])))
 	var all: Array = casts.call(["rundum"], 90)
 	T.check("runes: Rundum sends eight all around her", all.size() == 8 and all.any(func(e): return absf(U.adiff(e["dir"], 180.0)) < 2.0), str(all.size()))
@@ -128,17 +98,96 @@ func test_each() -> void:
 	for k in 40:
 		s.abilities.step(s)
 		s.runes.step(s)
-		if s.runes.parts.size() == 1:
-			shards = maxi(shards, s.runes.parts.values()[0].shards_n)
+		if s.runes.work.parts.size() == 1:
+			shards = maxi(shards, s.runes.work.parts.values()[0].shards_n)
 	split += s.take_events().filter(func(e): return e["t"] == "rune_split")
 	T.check("runes: Splitter bursts who is hit into three small shots, each once a throw", shards >= 3 and split.size() >= 1 and split.size() <= 3, "%d %d" % [shards, split.size()])
 	s = _run([Vector2(300, 0)], {101: ["spur"]})
 	_one(s, 60, [])
-	var P: FormRune = s.runes.parts.values()[0] if s.runes.parts.size() == 1 else null
+	var P: FormRune = s.runes.work.parts.values()[0] if s.runes.work.parts.size() == 1 else null
 	T.check("runes: Spur leaves spots of its element on the way", P != null and P.tracks_n >= 4 and P.el == 0, "%s" % [P])
 	var i := T.dummy(s, 100, 0, 1.0e7) as int
 	_one(s, 60, [])
 	T.check("runes: who stands in the track is hurt", s.horde.hp[i] < 1.0e7)
+
+## The runes of 26.12.2026, second round, on an attack: Sprung, Sog, Zuender, Riese, Blutrune, Schutzrune.
+func test_new() -> void:
+	# Sprung: from the one it hits it goes on to those behind, whom the ball itself does not reach
+	var s := _run([Vector2(110, 0), Vector2(200, 60), Vector2(290, 0), Vector2(380, 60)], {101: ["sprung"]}, 1)
+	_one(s, 120, [])
+	T.check("runes: Sprung leaps on from enemy to enemy, three times", range(4).all(func(i): return s.horde.hp[i] < 1.0e7), str(range(4).map(func(i): return s.horde.hp[i])))
+	# Sog
+	s = _run([Vector2(150, 0), Vector2(240, 40), Vector2(230, -70)], {101: ["sog"]}, 1)
+	var far := func(q: Sim) -> float: return U.pdist(q.horde.x[1], q.horde.y[1], q.horde.x[0], q.horde.y[0]) + U.pdist(q.horde.x[2], q.horde.y[2], q.horde.x[0], q.horde.y[0])
+	var before: float = far.call(s)
+	var pulled := _one(s, 60, ["rune_pull"])
+	T.check("runes: Sog draws those round a hit together", pulled.size() >= 1 and pulled.size() <= RuneWork.PULL_MAX and far.call(s) < before - 60.0, "%d %.0f -> %.0f" % [pulled.size(), before, far.call(s)])
+	# Zuender: who dies of it bursts and takes its neighbour along, once a throw
+	s = _run([Vector2(120, 0), Vector2(120, 62)], {403: ["zuender"]}, 1)
+	s.horde.hp[0] = 1.0
+	var left: float = s.horde.hp[1]
+	var id: int = s.horde.ids[1]
+	# every event of the runes has its picture (26.12.2026: the filter of the effects swallowed all of them)
+	T.check("runes: the effects let the events of the runes through", ["rune_set", "rune_back", "rune_split", "rune_pull", "rune_leap", "rune_extra",
+		"rune_shell", "rune_shell_hit", "rune_blood", "rune_blast", "third_hit", "ab_cast"].all(func(t): return FxAbilities.mine(t)) and not FxAbilities.mine("hit"))
+	var boom := _one(s, 60, ["rune_blast"])
+	var plain := _run([Vector2(120, 0), Vector2(120, 62)], {403: []}, 1)
+	plain.horde.hp[0] = 1.0
+	var pid: int = plain.horde.ids[1]
+	_one(plain, 60, [])
+	T.check("runes: Zuender: who dies of the ability bursts and strikes who stands beside it", boom.size() == 1
+		and left - s.horde.hp[s.horde.index_of(id)] > left - plain.horde.hp[plain.horde.index_of(pid)] + 5.0, str(boom))
+	# Riese
+	var v := RuneWork.giant(AbilityData.values(101, 5, 4.0))
+	var u := AbilityData.values(101, 5, 4.0)
+	T.check("runes: Riese makes it larger and heavier", T.near(v["radius"], u["radius"] * RuneWork.GIANT_R) and T.near(v["damage"], u["damage"] * RuneWork.GIANT) and T.near(v["cooldown"], u["cooldown"]))
+	# Blutrune: a little, never more than its share of her life a second
+	s = _run([Vector2(70, 0), Vector2(80, 30), Vector2(80, -30)], {101: ["blut"]})
+	s.hero.hp = 40.0
+	var was: float = s.hero.hp
+	_go(s, 600, [])
+	var got: float = s.hero.hp - was
+	T.check("runes: the Blutrune heals her a little with its hits, never above its cap", got > 1.0 and got <= RuneWork.LEECH_S * s.hero.max_hp * 11.0, "%.1f of %.0f in ten seconds" % [got, s.hero.max_hp])
+	# Schutzrune: a small shell that takes blows and goes when she no longer hits
+	s = _run([Vector2(70, 0), Vector2(80, 30), Vector2(80, -30)], {101: ["schutz"]})
+	_go(s, 400, [])
+	var W := s.runes.work
+	var most: float = RuneWork.SHELL_MAX * s.hero.max_hp
+	var shell := W.shell
+	T.check("runes: the Schutzrune gives a small shell, never above its cap", shell > 0.0 and shell <= most + 0.01, "%.1f of %.1f" % [shell, most])
+	T.check("runes: it takes a blow first", T.near(W.absorb(s, shell * 0.5), 0.0) and T.near(W.shell, shell * 0.5) and T.near(W.absorb(s, shell), shell * 0.5) and T.near(W.shell, 0.0))
+	W._harden(s, 0.05)
+	s.horde.count = 0
+	T.run(s, int(RuneWork.SHELL_S * 60.0) + 5)
+	T.check("runes: without hits it is gone after three seconds", W.shell == 0.0)
+	s.gear.worn["feet"] = {"slot": "feet", "rarity": 0, "ilvl": 9, "stats": {"dur_pct": 0.5}, "name": "Test", "order": ["dur_pct"]}
+	s.gear.rebuild(s)
+	W._harden(s, 0.05)
+	T.check("runes: dur_pct of the equipment lets it last longer", T.near(W.shell_t, RuneWork.SHELL_S * 1.5))
+
+## Ausweichen and Vergeltung throw the ability once more, not more often than their pause.
+func test_dodge() -> void:
+	for row in [["ausweichen", "a perfect dodge"], ["vergeltung", "a blow on her"]]:
+		var s := _run([Vector2(400, 0)], {404: [row[0]], 101: []}, 1)
+		s.blows.now = {}
+		var f: Form = s.abilities.find(404)
+		s.abilities.enabled = true
+		var c := f.casts
+		s.runes.work.extra(s, row[0])
+		s.runes.work.step(s)
+		T.check("runes: %s: %s throws the ability at once, the others stay" % [row[0], row[1]], f.casts == c + 1 and s.abilities.find(101).casts == 0, str(f.casts - c))
+		s.runes.work.extra(s, row[0])
+		s.runes.work.step(s)
+		T.check("runes: %s: not again within its pause" % row[0], f.casts == c + 1)
+		s.time += float(RuneWork.EXTRA[row[0]]) + 0.1
+		s.runes.work.extra(s, row[0])
+		s.runes.work.step(s)
+		T.check("runes: %s: then it does" % row[0], f.casts == c + 2, str(f.casts - c))
+	# in the game: a real blow and a real dodge ask for it
+	var g := _run([Vector2(300, 0)], {404: ["vergeltung"]}, 1)
+	g.test_invulnerable = false
+	g.hero.receive(g, 5.0, 0.0, 0.0, 0.0)
+	T.check("runes: a blow that strikes her asks for the Vergeltung", g.runes.work._asked == ["vergeltung"], str(g.runes.work._asked))
 
 func test_together() -> void:
 	var s := _run([Vector2(150, 0), Vector2(140, 70), Vector2(140, -70)], {101: ["faecher", "echo"]})
@@ -151,8 +200,11 @@ func test_together() -> void:
 	var a := _damage([])
 	var more := {}
 	for r in Runes.ALL:
-		more[r] = _damage([r]) / a
-	T.check("runes: every rune makes the ability stronger against a group, none more than three times", more.values().all(func(k): return k > 1.05 and k < 3.0), str(more))
+		if not r in QUIET:
+			more[r] = snappedf(_damage([r]) / a, 0.01)
+	T.check("runes: every rune of damage makes the ability stronger against a group, none more than three times", more.values().all(func(k): return k > 1.03 and k < 3.0), str(more))
+
+const QUIET := ["ausweichen", "vergeltung", "blut", "schutz", "sog", "zuender"]      # their use is not the damage on dummies that never die
 
 ## What the Feuerball deals to a group in ten seconds with these runes.
 func _damage(r: Array) -> float:
@@ -165,14 +217,14 @@ func _damage(r: Array) -> float:
 	_go(s, 600, [])
 	return s.stats.amount(101, 0)
 
-## Every active ability plain, with one rune and with all six: it hurts, and nothing piles up. Only what the abilities do
+## Every active ability plain, with one rune and with all of them: it hurts, and nothing piles up. Only what the abilities do
 ## is stepped.
 func test_every_ability() -> void:
 	var ids: Array = []
 	for id in Abilities.pool():
 		if AbilityData.is_active(id):
 			ids.append(id)
-			for el in Elements.COUNT:
+			for el in ElementBank.COUNT:
 				ids.append(Abilities.fassung(id, el))
 	var weak: Array = []
 	var many := 0
@@ -182,7 +234,7 @@ func test_every_ability() -> void:
 	for id in ids:
 		var none := 0.0
 		k += 1
-		for r in [[], [Runes.ALL[k % 6]], Runes.ALL]:
+		for r in [[], [Runes.ALL[k % Runes.ALL.size()]], Runes.ALL]:
 			s.abilities.active.clear()
 			s.stats.reset()
 			var f: Form = s.abilities.give(s, id, 9)
@@ -194,31 +246,102 @@ func test_every_ability() -> void:
 					s.horde.x[i] = home[i].x          # some abilities throw them about
 					s.horde.y[i] = home[i].y
 				s.horde.look(s.hero.x, s.hero.y)
-				s.runes.throw(s, f, 0.0)
+				s.runes.work.throw(s, f, 0.0)
 				for j in 100:
 					s.time += U.DT
 					s.abilities.step(s)
 					s.runes.step(s)
-					most = maxi(most, f.things.size() + s.runes._air.size() + s.runes._late.size() + (f.shots.size() if f is FormGeschoss else 0))
+					most = maxi(most, f.things.size() + s.runes.work._air.size() + s.runes.work._late.size() + (f.shots.size() if f is FormGeschoss else 0))
 			s.take_events()
 			many = maxi(many, most)
 			var d: float = s.stats.amount(id, 0)
 			if r.is_empty():
 				none = d
-			elif none > 0.0 and d <= none * 0.8:       # at the cap of what flies the oldest goes
+			elif none > 0.0 and d <= none * 0.8 and not (r.size() == 1 and r[0] in QUIET):       # at the cap of what flies the oldest goes
 				weak.append([id, r, roundf(none), roundf(d)])
-			for p: FormRune in s.runes.parts.values():
-				if p.shards_n > FormRune.SHARDS_MAX or p.tracks_n > FormRune.TRACKS_MAX or p.shards_n + p.tracks_n != p.things.size():
+			for p: FormRune in s.runes.work.parts.values():
+				if p.shards_n > FormRune.SHARDS_MAX or p.tracks_n > FormRune.TRACKS_MAX or p.shards_n + p.tracks_n + p.leaps_n != p.things.size():
 					weak.append([id, "count", p.shards_n, p.tracks_n, p.things.size()])
 	T.check("runes: all %d active abilities take every rune and hurt no less with it" % ids.size(), weak.is_empty(), "%d: %s" % [weak.size(), weak])
-	T.check("runes: with all six nothing piles up", many < 260, str(many))
+	T.check("runes: with all of them nothing piles up", many < 300, str(many))
+
+## What the eight runes do on the ability that protects her.
+func test_guard() -> void:
+	var s := _run([Vector2(400, 0)], {101: []}, 1)
+	var g: Form = s.abilities.give(s, 302, 5)
+	T.check("runes: eight of the fourteen fit the ability that protects her", Runes.ALL.filter(func(r): return Runes.fits(g, r)) == Array(Runes.GUARDING) and Runes.GUARDING.size() == 8)
+	T.check("runes: the others cannot be put there", not s.runes.put(s, g, "faecher") and s.runes.put(s, g, "riese") and g.runes == ["riese"])
+	T.check("runes: Riese makes its shell larger", T.near(g.values(s)["capacity"], AbilityData.passive(302, 5, s.hero.power)["capacity"] * RuneWork.GIANT, 0.6), str(g.values(s)["capacity"]))
+	g.runes.assign(["zuender"])
+	var i: int = T.dummy(s, 60.0, 0.0, 1.0)
+	T.dummy(s, 100.0, 0.0, 1.0e6)
+	s.take_events()
+	s.horde.damage(s, i, 5.0, 0, 0.0)
+	var booms := 0
+	for k in 30:
+		s.step({})
+		booms += s.take_events().filter(func(e): return e["t"] == "rune_blast").size()
+	T.check("runes: Zuender there: who falls near her bursts", booms == 1, str(booms))
+	# one stands where three stood: with the numbers of the game it heals twice as much and takes a part of every hit
+	var plain301: float = AbilityData.passive(301, 5, 2.0)["regen"]
+	AbilityData.bare = false
+	var one := _run([Vector2(2000, 0)], {}, 1)
+	var none: float = one.abilities.taken_factor(one)
+	one.abilities.give(one, 301, 5)
+	var ward := AbilityData.ward(5)
+	T.check("runes: the one ability that protects her heals twice as much and takes a part of every hit", none == 1.0 and ward > AbilityData.ward(1) and ward < 0.5
+		and T.near(one.abilities.taken_factor(one), 1.0 - ward) and T.near(AbilityData.passive(301, 5, 2.0)["regen"], plain301 * AbilityData.GUARD_K), "%.2f" % ward)
+	T.check("runes: what gives back a part of a hit never gives back all of it", AbilityData.passive(750, 9, 2.0)["share"] <= AbilityData.PART_MOST)
+	var card: Array = one.abilities.passive[0].all_rows(2.0, 1, 2)
+	T.check("runes: its card names the part it takes", String(card[-1][0]) == "Weniger Schaden" and card.size() <= 5, str(card))
+	AbilityData.bare = true
+	# the Lebenswaechter (504: heals) does it again at half strength with the Echo
+	var h := _run([Vector2(2000, 0)], {}, 1)
+	var w: Form = h.abilities.give(h, 301, 5)
+	w.runes.assign(["echo"])
+	h.hero.hp = 20.0
+	w.heal(h, 10.0)
+	var first: float = h.hero.hp - 20.0
+	h.runes.work.healed(h, w, 0.0)
+	for k in RuneWork.ECHO_WAIT + 2:
+		h.runes.work.step(h)
+	T.check("runes: Echo there: a heal comes again, half as strong, once", T.near(h.hero.hp - 20.0, first * 1.5, 0.3) , "%.2f after %.2f" % [h.hero.hp - 20.0, first])
+
+## Every ability that protects her with all eight runes among enemies that strike: it runs, nothing piles up, and
+## Ausweichen and Vergeltung let it work at once.
+func test_every_guard() -> void:
+	var bad: Array = []
+	var n := 0
+	for form_id in Abilities.pool():
+		if AbilityData.is_active(form_id):
+			continue
+		for id in [form_id] + range(ElementBank.COUNT).map(func(el): return Abilities.fassung(form_id, el)):
+			var s := _run([Vector2(60, 0), Vector2(-70, 30), Vector2(30, -80)], {}, 9)
+			s.test_invulnerable = false
+			s.test_no_death = true
+			var f: Form = s.abilities.give(s, id, 9)
+			f.runes.assign(Runes.GUARDING)
+			s.hero.hp = s.hero.max_hp * 0.4
+			var most := 0
+			for k in 240:
+				if k % 60 == 30:
+					s.hero.receive(s, 8.0, 0.0, 0.0, 0.0)
+				if k % 60 == 50:
+					s.runes.work.extra(s, "ausweichen")
+				s.step({})
+				s.take_events()
+				most = maxi(most, s.runes.work._late.size() + f.things.size() + s.runes.work.pulls.size())
+			n += 1
+			if most > 160 or is_nan(s.hero.hp) or s.runes.work.shell > RuneWork.SHELL_MAX * s.hero.max_hp + 0.1:
+				bad.append([id, most, s.hero.hp])
+	T.check("runes: all %d abilities that protect her run with all eight runes" % n, n == 48 and bad.is_empty(), str(bad))
 
 func test_places() -> void:
 	var s: Sim = T.quiet()
-	s.runes.on = true
 	T.check("runes: sockets at ranks 1, 3, 5, 7, 9", [1, 2, 3, 5, 7, 9].map(func(r): return Runes.sockets(r)) == [1, 1, 2, 3, 4, 5])
 	T.check("runes: one place at the start", s.runes.places(s, true) == 1 and s.runes.places(s, false) == 1 and s.runes.waits(s, 1) == "3:00" and s.runes.waits(s, 3) == "BOSS 20:00", s.runes.waits(s, 1))
 	T.check("runes: a second ability finds no place", s.abilities.learn(s, 101) and not s.abilities.learn(s, 103))
+	T.check("runes: one ability protects her, a second finds no place", s.abilities.learn(s, 302) and not s.abilities.learn(s, 702) and s.abilities.passive.size() == 1)
 	s.time = Runes.SECOND_AT + 0.1
 	T.run(s, 2)
 	T.check("runes: at minute 3 the window of the second place opens with three attacks", s.progress.choice_source == "place" and s.progress.choice.size() == 3
@@ -228,33 +351,40 @@ func test_places() -> void:
 	T.check("runes: she has two then", s.abilities.active.size() == 2 and s.progress.choice.is_empty())
 	T.run(s, 5)
 	T.check("runes: it comes once", s.progress.choice.is_empty())
-	s.packs.got = 3
+	s.blows.got = 3
 	T.check("runes: the bosses of minute 10 and 20 bring the third and fourth", s.runes.places(s, true) == 4)
 
 func test_offers() -> void:
 	var s: Sim = T.quiet()
-	s.runes.on = true
 	var o := s.offers(2, "levelup")
 	T.check("runes: first three attacks", o.size() == 3 and o.all(func(x): return AbilityData.is_active(x["id"])), str(o))
 	s.abilities.learn(s, 101)
 	o = s.offers(3, "levelup")
 	T.check("runes: then the one that protects her, with a Heilung", o.size() == 3 and o.all(func(x): return not AbilityData.is_active(x["id"])) and o.any(func(x): return AbilityData.form_key(x["id"]) == "heilung"), str(o))
 	s.abilities.learn(s, 702)
-	var stones := 0
-	var ranks := 0
-	for k in 60:
-		o = s.offers(4, "levelup")
+	s.abilities.give(s, 103, 1)
+	s.time = 200.0
+	var stones := {}
+	var twice := 0
+	for level in range(4, 61):
+		o = s.offers(level, "levelup")
 		var ids := o.map(func(x): return x["id"])
-		if o.size() < 3 or ids.size() != ids.reduce(func(a, b): return a if a.has(b) else a + [b], []).size():
-			stones = -1000
-		for x in o:
-			stones += 1 if x.get("type", "") == "rune" else 0
-			ranks += 0 if x.has("type") else 1
-	T.check("runes: then ranks and runes, never a card twice", stones >= 60 and ranks >= 60, "%d %d" % [stones, ranks])
+		for x in ids:
+			twice += 1 if ids.count(x) > 1 else 0
+		stones[level] = o.filter(func(x): return x.get("type", "") == "rune").size()
+	T.check("runes: every tenth level-up brings three runes, no other one", stones.keys().all(func(l): return stones[l] == (3 if l % Runes.EVERY_LEVEL == 0 else 0)), str(stones))
+	T.check("runes: never a card twice", twice == 0, str(twice))
+	for id in [101, 103, 702]:
+		s.abilities.give(s, id, 9)
+	o = s.offers(31, "levelup")
+	T.check("runes: with every rank reached the level-up brings runes", o.size() == 3 and o.all(func(x): return x.get("type", "") == "rune"), str(o))
+	for f: Form in s.abilities.active + s.abilities.passive:
+		f.runes.assign(Runes.ALL if f.active else Runes.GUARDING)
+	o = s.offers(32, "levelup")
+	T.check("runes: and when nothing is left the information card", o.size() == 1 and o[0]["id"] == Abilities.INFO, str(o))
 
 func test_windows() -> void:
 	var s: Sim = T.quiet()
-	s.runes.on = true
 	s.runes.opened = 2
 	s.time = 200.0
 	s.abilities.give(s, 101, 3)
@@ -292,25 +422,57 @@ func test_windows() -> void:
 
 func test_loot() -> void:
 	var s: Sim = T.quiet()
-	s.runes.on = true
 	s.time = 150.0
+	s.runes.opened = 4
 	s.abilities.give(s, 101, 1)
-	s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, true)
-	s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, true)
-	var L := s.pickups.list.filter(func(p): return p["kind"] == "rune")
-	T.check("runes: an elite leaves one, not every elite", L.size() == 1 and s.pickups.list.size() == 2 and Runes.NAMES.has(L[0]["rune"]), str(s.pickups.list))
+	var drop := func(at: float) -> int:
+		s.time = at
+		s.pickups.list.clear()
+		s.pickups.drop(s, s.hero.x + 300.0, s.hero.y, true)
+		return s.pickups.list.filter(func(p): return p["kind"] == "rune").size()
+	T.check("runes: an elite leaves one that lies there with its name, the next not within three minutes",
+		[150.0, 160.0, 320.0, 331.0, 500.0, 512.0].map(drop) == [1, 0, 0, 1, 0, 1])
+	T.check("runes: an elite never leaves what none of her abilities can take", Runes.NAMES.has(s.pickups.list[0]["rune"]) if s.pickups.list[0]["kind"] == "rune" else false)
 	s.pickups.list.clear()
-	s.elements.drop(s, 2)
-	T.check("runes: a boss leaves one of three instead of an element orb", s.pickups.list.size() == 1 and s.pickups.list[0]["kind"] == "rune" and s.pickups.list[0]["choice"])
+	s.runes.drop(s)
+	T.check("runes: a boss leaves one of three", s.pickups.list.size() == 1 and s.pickups.list[0]["kind"] == "rune" and s.pickups.list[0]["choice"])
 	s.hero.x = s.pickups.list[0]["x"]
 	s.hero.y = s.pickups.list[0]["y"]
 	T.run(s, 1)
 	T.check("runes: picked up it opens the choice", s.progress.choice.size() == 3 and s.progress.choice.all(func(c): return c["type"] == "rune") and s.progress.choice_source == "rune", str(s.progress.choice.size()))
 
+## The saved run keeps the runes, the rows and a rune whose window is open.
+func test_kept() -> void:
+	var s: Sim = T.quiet()
+	s.time = 200.0
+	s.abilities.give(s, 101, 5).runes.assign(["faecher", "echo"])
+	s.abilities.give(s, 302, 3).runes.assign(["riese"])
+	s.runes.opened = 2
+	s.runes.elite_at = 170.0
+	s.runes.set_n = 3
+	var keep := func(q: Sim) -> Sim:
+		var D: Dictionary = JSON.parse_string(JSON.stringify(RunSave.capture(q)))
+		var r: Sim = T.quiet()
+		RunSave.early(r, D)
+		RunSave.restore(r, D)
+		return r
+	var k: Sim = keep.call(s)
+	T.check("runes: a saved run brings the runes back", k.abilities.find(101).runes == ["faecher", "echo"] and k.abilities.find(302).runes == ["riese"]
+		and k.runes.opened == 2 and T.near(k.runes.elite_at, 170.0) and k.runes.set_n == 3, str(k.abilities.state()))
+	s.runes.pick_up(s, {"rune": "salve"})
+	k = keep.call(s)
+	T.check("runes: a found one whose window was open lies before her again", k.pickups.list.any(func(p): return p["kind"] == "rune" and p["rune"] == "salve"), str(k.pickups.list))
+	s.progress.close(s)
+	s.runes.pick_up(s, {"rune": "", "choice": true})
+	k = keep.call(s)
+	T.check("runes: that of a boss too", k.pickups.list.any(func(p): return p["kind"] == "rune" and p.get("choice", false)), str(k.pickups.list))
+	var D: Dictionary = RunSave.capture(s)
+	D["v"] = 1
+	T.check("runes: a run saved before there were runes cannot be continued", not RunSave.valid(D))
+
 func test_grow() -> void:
 	for m in [10, 20]:
 		var s: Sim = T.quiet()
-		s.runes.on = true
 		s.time = m * 60.0
 		s.runes.grow(s, m)
 		var n := 0
@@ -320,34 +482,39 @@ func test_grow() -> void:
 			ok = ok and f.runes.size() <= Runes.sockets(f.rank)
 		T.check("runes: a run from minute %d has its abilities and runes" % m, ok and s.abilities.active.size() == (2 if m == 10 else 3) and s.abilities.passive.size() == 1 and n >= 4, "%d abilities, %d runes" % [s.abilities.active.size(), n])
 
-func test_end() -> void:
-	var s := Sim.new(0, 1)
-	var scr := Screens.new()
-	scr.sim = s
-	scr.dev = true                     # as in every game that keeps nothing
-	s.won = true
-	s.done_title = "WALD BEZWUNGEN"
-	var before := scr.next_open()
-	s.runes.on = true
-	T.check("runes: a won trial offers no next level, which would be a real game that writes the save game", before and not scr.next_open())
-	for c in [scr.pix, scr.gear_win, scr.talent_win, scr.map_win]:
-		if c != null and is_instance_valid(c):
-			c.free()
-	scr.free()
+## The heroine of the boss test: the same one every time, her runes in sockets she has and only where they fit.
+func test_equip() -> void:
+	var last := -1
+	for m in [5, 10, 15, 20, 25, 30]:
+		var s: Sim = T.quiet()
+		s.runes.equip(s, m)
+		var all: Array = s.abilities.active + s.abilities.passive
+		var n := 0
+		var ok := true
+		for f: Form in all:
+			n += f.runes.size()
+			ok = ok and f.runes.size() <= Runes.sockets(f.rank) and f.runes.all(func(r): return Runes.fits(f, r))
+		T.check("runes: the test heroine of minute %d" % m, ok and n > last and s.abilities.passive.size() == 1 and s.abilities.active.size() == mini(4, Blows.count_at(m * 60.0) + 1),
+			"%s, %d runes" % [all.map(func(f): return "%s %d" % [f.title(), f.rank]), n])
+		last = n - 1 if m >= 25 else n
+
+## The runes come slowly enough that the build still grows at the end: what is found and offered in thirty minutes does
+## not fill the sockets before the last boss (25 of them with every rank at 9).
+func test_growth() -> void:
+	T.check("runes: about twenty are found in a run, fewer than there are sockets", Runes.found_by(30) >= 16 and Runes.found_by(30) <= 22 and Runes.found_by(10) >= 4, "%d by minute 30" % Runes.found_by(30))
 
 func test_same() -> void:
 	var out: Array = []
 	for k in 2:
 		var s := Sim.new(Campaign.DEFAULT, 7)
-		s.runes.on = true
 		s.test_no_death = true
 		s.time = 150.0
 		var bot := Bot.new()
-		var guard := 0
-		while s.time < 215.0 and guard < 60 * 120:
+		var steps := 0
+		while s.time < 215.0 and steps < 60 * 120:
 			s.step(bot.input(s))
 			s.take_events()
-			guard += 1
+			steps += 1
 		out.append([s.state_hash(), s.abilities.active.map(func(f): return [f.title(), f.rank, f.runes]), s.time])
 	T.check("runes: two runs with the same seed agree", out[0] == out[1], str(out))
 	T.check("runes: the bot plays past minute 3 and has two abilities", (out[0][1] as Array).size() == 2, str(out[0]))

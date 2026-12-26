@@ -3,8 +3,8 @@
     python tests/tools/godot/build_abilities.py
 
 Reads  tests/tools/godot/ability_catalog.json   every ability with its numbers and texts
-       tests/tools/godot/ability_base.json      slots, value formulas of the passives, numbers of the forms, choice ranks,
-                                                reactions, colours of the elements (taken over once from the GameMaker
+       tests/tools/godot/ability_base.json      value formulas of the passives, numbers of the forms, reactions,
+                                                colours of the elements (taken over once from the GameMaker
                                                 version, 24.12.2026; edit here from now on)
        tests/tools/godot/ability_tune.json      the balancing of the Godot version (user 22.12.2026): a factor on the
                                                 damage of every ability at the ranks 1, 5, 6 and 9, measured by
@@ -67,11 +67,6 @@ HEAL_FASSUNGEN = [
     (756, "Seelenmahl", "Jeder Gegner, der in deiner Naehe faellt, gibt dir ein wenig Leben.",
      {"heal": "0.25+0.12*lv", "radius": "130.0", "cap": "4.0"}),
 ]
-HEAL_CHOICES = [["f_pheal", "Kraeftige Heilung", "Heilt 30 % mehr.", "f_pover", "Ueberfluss", "Heilung ueber volles Leben wird Schild (bis 10 % des Lebens)."],
-                ["f_pcalm", "Atempause", "Ohne Treffer seit 4 s heilt sie 50 % mehr.", "f_pneed", "In der Not", "Unter 35 % Leben heilt sie 50 % mehr."],
-                ["f_pafter", "Nachwirkung", "Jede Heilung kommt zu einem Drittel noch einmal ueber 3 s.", "f_pguard", "Schutz",
-                 "Nach einer Heilung 3 s lang 12 % weniger Schaden."]]
-
 
 def add_heal_form(catalog, passive):
     neutral = next(d for d in catalog if d["id"] == 301)
@@ -114,7 +109,7 @@ def tuned(damage, f):
 
 
 def active_values(d, lv, pw, balance):
-    """The values of an active ability without talents, equipment and choice ranks; the damage times the factor of
+    """The values of an active ability without talents, equipment and runes; the damage times the factor of
     the Godot balancing."""
     sid = d["id"]
     damage = round((d["base_damage"] * (1 + (lv - 1) * d["scaling"]["level"]) + pw * d["scaling"]["power"]) * balance.get(sid, 1))
@@ -158,19 +153,15 @@ def main():
         entries[str(d["id"])] = e
     data = {
         "generated": "tests/tools/godot/build_abilities.py (from ability_catalog.json, ability_base.json and ability_tune.json); do not edit by hand",
-        "slots": base["slots"],
         "rules": base["rules"],
         "elements": base["elements"],
         "steel": base["steel"],
         "passive_values": {str(k): {f: to_godot(x) for f, x in v.items()} for k, v in sorted(passive.items())},
         "cfg": base["cfg"],
-        # choice ranks 3, 6 and 9: rows of the forms (K72) and of the abilities with rows of their own
-        "choices": base["choices"],
         # reactions of two elements
         "reactions": base["reactions"],
         "catalog": entries,
     }
-    data["choices"]["forms"]["301"] = HEAL_CHOICES
     OUT.parent.mkdir(parents=True, exist_ok=True)
     write(OUT, json.dumps(data, ensure_ascii=False, indent=1))
 
