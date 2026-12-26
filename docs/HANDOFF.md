@@ -4,7 +4,7 @@ updated: 2026-12-26
 agent: Claude
 ---
 # Übergabe
-**Zuletzt dran: Claude, 26.12.2026** (Irrlichter gemalt und im Spiel).
+**Zuletzt dran: Claude, 26.12.2026** (Zwischenlevel).
 Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absatz, Einzelheiten in die Systemnotiz, Testläufe ins [[LOG]]. **Merge-Konflikt hier:** diese kurze Fassung behalten und nur den eigenen Absatz einsetzen. Die lange Fassung davor: `git show a066664cd:docs/HANDOFF.md`.
 
 ## Stand je Chat
@@ -16,6 +16,7 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - **Welten:** alle sechs Welten nach der Weltregel gebaut und abgenommen (25.12.). Offen ist nur der Lasttest. Stand je Schritt: [[Roadmap & Vertical Slice]] „Weltregel“.
 - **Ablauf eines Laufs:** In Minute 10, 20 und 30 zerspringt das Bild, sie steht in der verschlossenen Bosshalle ohne Horde, die Uhr steht. Nach dem Boss Magnet, Tränke und ein Portal zur nächsten Etage. Den Weg nach unten gibt es nicht mehr. Film abgenommen (Klick, 26.12.). Regeln: [[Kampf & Begegnungen]] 10, Technik: [[Karten & Etagen]] „Verlauf“, Messung, eine offene Frage: [[Bugs & Ideen]] „Bosshallen“.
 - **Karte:** Tab legt den Umriss der Karte mit Nebel über das laufende Spiel, die Minikarte ist gleich gezeichnet; steht das Portal offen, führen Pfeile an den Toren zu ihm. Der Schadensmesser steht nur noch dort (Tab oder `M`). Beschreibung: [[Oberfläche]]. Karte, Zeichen und Schadensmesser abgenommen (Klick, 26.12.). Perfektes Ausweichen zeigt ein rotes Abbild der Heldin statt Schrift, die Meldung zu neuen Elementen ist weg (abgenommen, [[Heldin & Klassen]]).
+- **Zwischenlevel:** Probe hinter Level 1 gebaut (`inter=1`). Weg und Lauf je Held. [[Boss-Design]] E7, [[Bugs & Ideen]].
 - **Doku:** Die eine große Systemnotiz ist seit 26.12. in 13 neue und drei ergänzte Notizen aufgeteilt (Zuschnitt per Klick freigegeben). Welche wofür da ist: [[Godot-Fassung]]; nur die passende lesen. Über 30 KB meldet `vault_check.py` eine Notiz als HINWEIS.
 
 ## Für alle Chats
@@ -23,7 +24,6 @@ Höchstens 6000 Zeichen, geprüft von `vault_check.py`: je Chat ein kurzer Absat
 - Nach dem Holen von `main` in einem Ordner einmal `python tests/tools/godot/run.py import`, sonst startet das Spiel dort nicht (neue Klassen).
 - Filme zum Vergleichen immer mit `seed=`: Jeder Lauf zieht sonst eigene Zauber.
 - `QA/.venv` bleibt stehen, der Figuren-Chat malt mit diesem Python (Nutzer, 25.12.).
-- GameMaker ist seit 25.12. entfernt; alte Regeln und Zahlen: `git show 281da458b:<pfad>`.
 
 ## Ausprobieren
 - `& "godot\Spiel starten.cmd"` im Projektordner; Optionen dahinter nach `--`, alle in [[Starten & Testmodus]] „Starten“.

@@ -20,6 +20,9 @@ Jeder Lauf setzt seine Karte aus den Bausatzteilen seiner Welt zusammen (K73, Nu
 - **Eigene Kartenformen seit 25.12.2026** (Einzelheiten in [[Welten]] „Höhe und Tiefe der Welten“): **Wald** mit Höhe und Schlucht, **Tempel** mit drei Terrassen über einer Zisterne (`map_temple.gd`), **Versunkener Tempel** als Inselring um eine Lagune (`map_isles.gd`), **Burg Nebelgrat** als Grate über dem Wolkenmeer (`map_ridge.gd`). Die Höhe gilt nur fürs Bild (`map_relief.gd`), die Logik rechnet flach.
 - **Plätze gemessen (25.12.2026, je 12 Startwerte):** Wald, Tempel und Burg 22 bis 24 Plätze für die 16 Fundorte, Versunkener Tempel 19 bis 21; vier Ereignisse je Karte, beim Versunkenen Tempel auf 2 von 12 Karten nur drei.
 
+## Zwischenlevel (seit 26.12.2026)
+Soll: [[Leitbild]] 2 und [[Boss-Design]] E7, Ablauf: [[Bosse]] „Zwischenlevel“. `map_clearing.gd` (`MapClearing.build`) baut den Platz aus den Bausatzteilen der Welt: bisher **Die Lichtung im Moor** (Wald, hinter Level 1). Eine runde Insel im Waldsee, ein Baumstamm als Zugang, das Siegel in der Mitte, ringsum Wald, Laternen und Leuchtpilze; nur diese eine Fläche. `level(r)` hebt das Wasser, wenn der Platz schrumpft (`Unleashed`), `WorldMap.water_h` trägt den Stand ins Bild. `MapGen` stellt dafür einige Bausteine zur Verfügung, seine Karten sind unverändert.
+
 ## Ereignisse
 - **Arena:** Ring aus Mauerstücken mit einer Tür. Wer darin steht, weckt einen Miniboss mit 60 % Leben; bis er fällt, ist die Tür zu und es kommt keine Horde. Lohn: eine Rune aus dreien, selten ein Gegenstand. Zu ab einer Minute vor dem nächsten Sprung.
 - **Wellenkreis:** acht Steine; drei Wellen (10, 14, 18 Gegner, die letzte mit einem gelben Pack), danach eine Rune aus dreien. Zu ab einer Minute vor dem nächsten Sprung.

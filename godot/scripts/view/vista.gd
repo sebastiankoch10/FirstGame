@@ -24,7 +24,7 @@ func target(sim: Sim) -> Vector3:
 
 ## The share of calm round her: 1 with a few enemies near, 0 in a fight or while a boss lives.
 static func calm(sim: Sim) -> float:
-	if not sim.bosses.list.is_empty():
+	if sim.bosses.fighting():
 		return 0.0
 	var H := sim.horde
 	var n := 0

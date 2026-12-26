@@ -75,7 +75,10 @@ func test_spawn() -> void:
 	var s2 := _sim()
 	s2.time = 1200.0
 	s2.bosses.next_slot = 3
-	s2.step({})
+	for k in 60 * 8:                  # the jump into the boss place comes first (Course)
+		s2.step({})
+		if not s2.bosses.list.is_empty():
+			break
 	T.check("silk: minute 20 brings her into the temple, with six moves", s2.bosses.list.size() == 1 and s2.bosses.list[0]["key"] == "silk"
 		and s2.bosses.list[0]["unlocked"] == 6 and T.main_order[1] == "silk")
 

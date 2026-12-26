@@ -296,6 +296,10 @@ func handle(e: Dictionary) -> void:
 			_boss_catch(e)
 		"boss_spawn", "boss_cast", "boss_release", "boss_phase", "boss_death", "boss_cage", "boss_lift", "boss_land", "boss_enrage", "boss_shots", "boss_blink_warn", "boss_blink":
 			_boss(e)
+			if e["t"] == "boss_spawn" and sim.inter != null and e.has("x"):
+				boss.realm(e)                             # the unleashed boss wakes: the seal under it bursts
+		"realm_act", "realm_break", "realm_sinks", "realm_rise", "realm_leaves":
+			boss.realm(e)
 		"boss_sfx":
 			_boss_sfx(e)
 		"hall_stir":

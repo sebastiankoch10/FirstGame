@@ -8,8 +8,10 @@ extends RefCounted
 ## the damage meter, the experience of the account in this run and the share of her life. Not saved: the horde, what
 ## lies on the ground (also what a main boss left; its portal stands again), a fight under way (a boss or an arena starts again), the choice of a chest; an open level-up
 ## comes again at once. The generators of the run go on where they were, so finds do not repeat. Equipment, talents and
-## the element account belong to the save game anyway (Saves). One file per save game (Saves.RUN), written every
+## the element account belong to the save game anyway (Saves). One file per heroine of a save game (Saves.run_file), written every
 ## 20 s while the run goes on (main.gd) and when it is left; a death, a victory, a restart and a new game remove it.
+## A won level with a Zwischenlevel behind it leaves its run there ("inter", before_inter): it goes on in that place, at
+## the beginning of its fight, however often she leaves it; only the lives go on counting.
 
 const V := 2                      # 2: runs with runes; those of before cannot go on (user 26.12.2026)
 const INTERVAL := 20.0            # savegame_config().save_interval
@@ -17,6 +19,8 @@ const NOTE_COL := Color8(238, 207, 133)
 
 ## The run as plain data for the file (run_resume_write).
 static func capture(sim) -> Dictionary:
+	if sim.inter != null and not sim.inter.saved.is_empty():
+		return sim.inter.snapshot(sim)
 	var P: Progress = sim.progress
 	# a level-up choice that is open: the level is taken back, so the choice comes again at once after the resume
 	var lv: int = P.level
@@ -76,6 +80,16 @@ static func capture(sim) -> Dictionary:
 		"pick": {"last": pk.last.duplicate(), "dropped": pk.dropped.duplicate(), "taken": pk.taken.duplicate(), "rng": pk.rng_state, "bombs": pk.bomb_hits},
 		"acct": {"xp": sim.account.run_xp, "level": sim.account.run_level},
 		"hp": share, "last_stand": h.last_stand_used, "story": sim.story.run_state()}
+
+## The run as it goes into the Zwischenlevel: all of it, full of life; what it brought the account has counted.
+static func before_inter(sim) -> Dictionary:
+	var S := capture(sim)
+	S["inter"] = true
+	S["seconds"] = maxf(Sim.RUN_SECONDS, sim.time)
+	S["won"] = -1
+	S["hp"] = 1.0
+	S["acct"] = {"xp": 0.0, "level": sim.account.level()}
+	return S
 
 static func _form(f: Form) -> Array:
 	return [f.id, f.rank, f.casts, f.cooldown, f.runes.duplicate()]
@@ -161,8 +175,9 @@ static func restore(sim, S: Dictionary) -> void:
 		o["blocked"] = float(src.get("blocked", 0.0))
 		o["hits"] = int(src.get("hits", 0))
 		o["t0"] = float(src.get("t0", 0.0))
-	sim.mev.resume(S.get("ev", {}))
-	sim.places.resume(sim, S.get("places", {}))
+	if sim.inter == null:                # a Zwischenlevel has nothing of the map of the level
+		sim.mev.resume(S.get("ev", {}))
+		sim.places.resume(sim, S.get("places", {}))
 	var po: Dictionary = S.get("pop", {})
 	var pop: Population = sim.population
 	pop.event_t = float(po.get("event_t", pop.event_t))
@@ -191,9 +206,10 @@ static func restore(sim, S: Dictionary) -> void:
 	sim.refresh_stats()
 	h.hp = clampf(roundf(float(S.get("hp", 1.0)) * h.max_hp), 1.0, h.max_hp)
 	h.hp_trail = h.hp
-	if int(S.get("won", -1)) > 0:         # she had beaten the boss and not gone on yet: beside its portal
-		sim.course.back_after(sim, int(S["won"]))
-	sim.emit({"t": "run_resumed", "text": "Lauf fortgesetzt: Minute %d" % int(sim.clock() / 60.0), "col": NOTE_COL})
+	if sim.inter == null:
+		if int(S.get("won", -1)) > 0:     # she had beaten the boss and not gone on yet: beside its portal
+			sim.course.back_after(sim, int(S["won"]))
+		sim.emit({"t": "run_resumed", "text": "Lauf fortgesetzt: Minute %d" % int(sim.clock() / 60.0), "col": NOTE_COL})
 
 ## An ability of the file: its id, rank, casts, cooldown and runes; null for an id the book does not know.
 static func _make(sim, row) -> Form:
@@ -224,7 +240,10 @@ static func info(S: Dictionary) -> String:
 	if not valid(S):
 		return ""
 	var cls := String(S["cls"])
-	var t := "%s - %s - Minute %d" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.level(Campaign.clamp_index(int(S["lvl"])))["label"], int((float(S["seconds"]) - float(S.get("held", 0.0))) / 60.0)]
+	var where := Campaign.clamp_index(int(S["lvl"]))
+	if bool(S.get("inter", false)):
+		return "%s - %s - Zwischenlevel" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.level(where)["label"]]
+	var t := "%s - %s - Minute %d" % ["Arkanistin" if cls == "mage" else "Samurai", Campaign.level(where)["label"], int((float(S["seconds"]) - float(S.get("held", 0.0))) / 60.0)]
 	if int(S.get("stage", 1)) > 1:
 		t += " - Etage %d" % int(S["stage"])
 	return t

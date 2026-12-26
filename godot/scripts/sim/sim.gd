@@ -64,6 +64,7 @@ var talents := Talents.new()      # the talent net and the class tree (points fr
 var bank := ElementBank.new()     # the element account: particles per element, versions of the stages
 var wel := WeaponElements.new()   # what the element of her weapon does on its hits
 var story := Story.new()          # the sentences of the story (off unless a real game or a picture switches it on)
+var inter: Interlude = null       # the Zwischenlevel she is in, the last part of a run (null in a level)
 var room: TestRoom = null         # the test room of the test mode (TestRoom): the dummy, the strength of one minute
 var rng := RandomNumberGenerator.new()
 var run_seed := 1
@@ -155,7 +156,7 @@ func clock() -> float:
 	return time - held
 
 func set_multipliers() -> void:
-	var minute := clock() / 60.0
+	var minute := clock() / 60.0 if inter == null else RUN_SECONDS / 60.0     # a Zwischenlevel stays as strong as minute 30
 	hp_mult = level_hp * (1.0 + minute * HP_PER_MINUTE) * stage_factor()
 	dmg_mult = level_dmg * (1.0 + minute * DMG_PER_MINUTE) * stage_factor()
 
@@ -288,10 +289,12 @@ func step(inp: Dictionary) -> void:
 		places.step(self)
 		mev.step(self)
 		gear.step(self)
+	if inter != null and not over:
+		inter.step(self)
 	story.step(self)
 	if room != null:
 		room.step(self)
-	if not over and room == null and clock() >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
+	if not over and room == null and inter == null and clock() >= RUN_SECONDS and not bosses.final_pending() and not course.enabled(self):
 		over = true
 		won = true
 		account.end_run(time)
@@ -305,6 +308,8 @@ func level_done(title: String) -> void:
 	won = true
 	done_title = title
 	account.clear_level(level_index)    # the next level of the campaign opens
+	if Campaign.has_inter(level_index):
+		account.set_inter(level_index, "open")    # and the Zwischenlevel, for the build that won
 	account.end_run(time)
 	emit({"t": "run_won", "title": title})
 
@@ -322,6 +327,7 @@ func _step_measured(inp: Dictionary) -> void:
 ## Her class for the run: "samurai" (heavy hits) or "mage" (the Arkanistin's spells and her fox).
 func set_class(name: String) -> void:
 	hero.set_class(name)
+	account.use(name)
 	heavy.enabled = name == "samurai"
 	arcane.enabled = name == "mage"
 	gear.klass = name
@@ -424,6 +430,9 @@ func on_finish() -> void:
 
 ## Her life ran out (run_lives): with a life left the run stops at the window, with none it is over.
 func hero_fell() -> void:
+	if inter != null and inter.beaten:
+		inter.settle(self)
+		return
 	if test_no_death:
 		test_deaths += 1
 		hero.hp = hero.max_hp
@@ -439,7 +448,10 @@ func hero_fell() -> void:
 		lives = 0
 		over = true
 		won = false
-		account.end_run(time)
+		if inter != null:
+			inter.fell(self)
+		else:
+			account.end_run(time)
 		emit({"t": "game_over", "x": hero.x, "y": hero.y})
 
 ## On with the next life: full life, a moment without damage, the ground around her cleared.

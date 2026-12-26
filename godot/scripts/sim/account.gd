@@ -6,6 +6,9 @@ extends RefCounted
 ## A new level in a run shows at once (savegame_xp_add). The boss test changes no account (dev_session_active).
 ## Kept in its save game (Saves, package 6) with the levels done: the end boss of a level opens the next one
 ## (campaign_unlocked, campaign_level_cleared).
+## Every heroine goes through the story for herself (user 26.12.2026): the levels done, her Zwischenlevel (Interlude) and
+## the place where she stands belong to her class (`by`); experience, talent points and play time stay common.
+## `cleared` is always that of the class in play (use), without a class the farthest of all.
 
 const LEVEL_BASE := 1500.0        # experience of the first account level
 const LEVEL_STEP := 400.0         # every further level costs this much more
@@ -17,6 +20,8 @@ var bonus := 0                    # test points (savegame_bonus)
 var runs := 0
 var seconds := 0.0                # play time of all counted runs
 var cleared := 0                  # levels done in a row: level i is open while i <= cleared
+var klass := ""                   # the class in play (use); "": none chosen yet
+var by := {}                      # class -> {"cleared", "inter": {level index as text: "open" | "won" | "lost"}, "at": the level she stands at, "beyond": in the Zwischenlevel behind it}
 var created := ""
 var last := ""                    # the time of the last write
 var frozen := false               # the boss test: nothing goes to the account
@@ -72,12 +77,13 @@ func add(sim, amount: float, factor: float) -> void:
 		sim.emit({"t": "account_level", "level": n1, "points": n1 - n0})
 
 ## The run is over, however it ended (savegame_run_end): it counts once, a run without time and experience not at all.
+## count 0: its last part, the Zwischenlevel; the run itself has counted at the end of its level.
 ## Returns {xp, xp0, xp1, level0, level1, points} for the end screen.
-func end_run(run_seconds: float) -> Dictionary:
+func end_run(run_seconds: float, count: int = 1) -> Dictionary:
 	if run_open:
 		run_open = false
 		if not frozen and (run_seconds >= 1.0 or run_xp > 0.0):
-			runs += 1
+			runs += count
 			seconds += run_seconds
 			changed = true
 	return summary()
@@ -97,7 +103,8 @@ func due(dt: float) -> bool:
 func snapshot() -> Dictionary:
 	changed = false
 	save_timer = 0.0
-	return {"xp": xp, "bonus": bonus, "runs": runs, "seconds": seconds, "cleared": cleared, "created": created, "last": last}
+	_keep()
+	return {"xp": xp, "bonus": bonus, "runs": runs, "seconds": seconds, "cleared": _farthest(), "by": by.duplicate(true), "created": created, "last": last}
 
 ## Reads a written account; a broken or missing file gives an empty one.
 func load_from(data: Dictionary) -> void:
@@ -105,7 +112,18 @@ func load_from(data: Dictionary) -> void:
 	bonus = maxi(0, int(data.get("bonus", 0)))
 	runs = maxi(0, int(data.get("runs", 0)))
 	seconds = maxf(0.0, float(data.get("seconds", 0.0)))
-	cleared = clampi(int(data.get("cleared", 0)), 0, Campaign.count())
+	by = {}
+	var each: Dictionary = data.get("by", {}) if data.get("by") is Dictionary else {}
+	for k: String in Saves.CLASSES:                # an account from before counts its levels for every heroine
+		var one: Dictionary = each.get(k, {}) if each.get(k) is Dictionary else {}
+		var inter := {}
+		var from: Dictionary = one.get("inter", {}) if one.get("inter") is Dictionary else {}
+		for i in from:
+			if String(from[i]) in ["open", "won", "lost"]:
+				inter[String(i)] = String(from[i])
+		by[k] = {"cleared": clampi(int(one.get("cleared", data.get("cleared", 0))), 0, Campaign.count()), "inter": inter,
+			"at": clampi(int(one.get("at", -1)), -1, Campaign.count() - 1), "beyond": bool(one.get("beyond", false))}
+	cleared = _own()["cleared"] if klass != "" else _farthest()
 	created = String(data.get("created", ""))
 	last = String(data.get("last", ""))
 	changed = false
@@ -124,6 +142,65 @@ func clear_level(i: int) -> bool:
 	cleared = i + 1
 	changed = true
 	return i + 1 < Campaign.count()
+
+# ---------------------------------------------------------------- the way of one heroine
+
+## The heroine whose way counts from here on (Sim.set_class, the title): `cleared` is hers.
+func use(name: String) -> void:
+	_keep()
+	klass = name
+	if name != "":
+		cleared = _own()["cleared"]
+
+func _own(name: String = klass) -> Dictionary:
+	if not by.has(name):
+		by[name] = {"cleared": 0, "inter": {}, "at": -1, "beyond": false}
+	return by[name]
+
+## What was done goes to her entry; done without a class (tests) it is every heroine's.
+func _keep() -> void:
+	if klass != "":
+		_own()["cleared"] = cleared
+	elif cleared > _farthest():
+		for k: String in Saves.CLASSES:
+			_own(k)["cleared"] = cleared
+
+func _farthest() -> int:
+	var n := 0
+	for k in by:
+		n = maxi(n, int(by[k]["cleared"]))
+	return n
+
+## The levels a heroine has done.
+func cleared_of(name: String) -> int:
+	return cleared if name == klass else int(_own(name)["cleared"])
+
+## Her Zwischenlevel behind level i: "" its level was never won, "open" it waits for the build that won the level,
+## "won", "lost".
+func inter_of(i: int, name: String = klass) -> String:
+	return String((_own(name)["inter"] as Dictionary).get(str(i), ""))
+
+## A victory stays, whatever comes after it.
+func set_inter(i: int, state: String) -> void:
+	var I: Dictionary = _own()["inter"]
+	if frozen or klass == "" or I.get(str(i), "") in ["won", state]:
+		return
+	I[str(i)] = state
+	changed = true
+
+## She enters level i (beyond: the Zwischenlevel behind it): there she stands on the map until she goes on.
+func went(i: int, beyond: bool = false) -> void:
+	if frozen or klass == "":
+		return
+	var o := _own()
+	o["at"] = i
+	o["beyond"] = beyond
+	changed = true
+
+## Where a heroine stands on the map: {"level", "beyond"}; one who never set out stands at her farthest open level.
+func place_of(name: String) -> Dictionary:
+	var o := _own(name)
+	return {"level": int(o["at"]) if int(o["at"]) >= 0 else mini(cleared_of(name), Campaign.count() - 1), "beyond": bool(o["beyond"])}
 
 ## Play time as "3 h 12 min" (savegame_time_text).
 static func time_text(s: float) -> String:

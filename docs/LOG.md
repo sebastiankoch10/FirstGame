@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Zwischenlevel hinter Level 1, Rivale geht statt zu sterben, Fortschritt je Held
+Plan per Klick freigegeben („Nur der Boss“), danach vom Nutzer erweitert: allgemeine Angriffe, Erzrivale, jeder Held geht den Weg für sich. Gebaut: Lichtung im Moor als einziger Platz, schlafender Boss (Platzhalter Sumpfbehemoth), Herzschlag, Sternensturz mit Siegelsteinen und Weltenrad in den Farben des Levels, schrumpfender Platz, Aufstehen, Gehen mit sicherer legendärer Beute; Weg, Standort und gespeicherter Lauf je Klasse, alte Spielstände gelten für beide. Drei Vorschläge für den Rivalen gemalt.
+Tests: `test only=` interlude 42, resume 23, saves 26, account 26, change 24, boss 56, behemoth 53, silk 48, course 41, course_worlds 16, story 50, map 32, gen 64, hud 19, testmode 24, music 12, vista 6, alle PASS, 0 FAIL; `vault_check.py` PASS. `qa`: zwei Fehler gefunden, behoben. `visual-qa`: Warnung des Herzschlags unklar, behoben, danach nur selbst angesehen. In behemoth und silk erwartete je eine Prüfung den Boss noch ohne den Sprung in die Bosshalle; angepasst. Gesamtlauf, Lasttest und Messung der Schwierigkeit NOT RUN.
+Dateien: `godot/scripts/sim/interlude.gd`, `unleashed.gd`, `map_clearing.gd` (neu), `bosses.gd`, `account.gd`, `campaign.gd`, `run_save.gd`, `sim.gd`, `horde.gd`, `hero.gd`, `bot.gd`, `map_gen.gd`, `core/saves.gd`, `main.gd`, `fx/bosses/picture_realm.gd` (neu), `boss_matter.gd`, `fx/boss_craft.gd`, `fx/fx.gd`, `view/boss_view.gd`, `world_change.gd`, `world_view.gd`, `stage_builder.gd`, `vista.gd`, `music.gd`, `course.gd`, `boss_onslaught.gd`, `boss_behemoth.gd`, `tests/interlude_tests.gd` (neu), `change_tests.gd`, `behemoth_tests.gd`, `silk_tests.gd`, `tests/tools/bildki/rivale.py` (neu), Doku.
+
 ### 26.12.2026 · Claude · Irrlicht klein und groß gemalt und im Spiel
 Fünf Ansichten, neues Werkzeug für schwebende Lichter: Rauch weht, Flamme flackert, beim Angriff zieht sich das Licht zusammen und lodert auf, beim Tod erlischt es und fällt. Film per Klick bestätigt („Passt so“). Im späten Wald anstelle der alten Bilder; keine Zahl geändert. Alte Haltungsbilder der Irrlichter entfernt.
 Tests: `core` 185 PASS, `foe` 35 PASS, `vault_check.py` PASS, `visual-qa` PASS nach einer Nachbesserung (Licht des großen Irrlichts überstrahlte die Heldin dahinter, es geht jetzt zurück). Lasttest NOT RUN.
@@ -142,8 +147,3 @@ Dateien: `tests/tools/bildki/wal.py`, `FirstGame_ArtPack/gegner_2026-12/ember_wh
 Nutzer (Klick „Ja, soll zählen“): Eisigel, Hebewind, Dornenwall, Seelenpfand und Vergeltung antworten auch auf den schweren Hieb von Skelettwache, Elite und Wächter, in derselben Reihenfolge wie beim normalen. Der Stoß des Dornenwalls schiebt den Gegner auch dabei zurück. Keine Zahl geändert.
 Tests: Godot-Logik, alle 52 Reihen einzeln, 2495 PASS, 1 FAIL in `room` aus der noch offenen Änderung eines anderen Chats; nach dessen Commit die sieben betroffenen Reihen erneut, 786 PASS, 0 FAIL (acht neue Prüfungen in `only=foe`); `vault_check.py` PASS; `qa` PASS; `visual-qa` und Lasttest NOT RUN.
 Dateien: `godot/scripts/sim/horde.gd`, `godot/tests/foe_tests.gd`, Doku.
-
-### 26.12.2026 · Claude · Jeder Lauf zieht eigene Zauber
-Nutzer: „es kommen immer nur dieselben 3 Zauber“. Ursache: `main.gd` startete jedes echte Spiel mit der Zufallszahl 1, die erste Auswahl war immer Heilquelle, Hagelschlag, Bollwerk. Jetzt eigene Zahl je Lauf (`Sim.seed_for`); 400 Läufe: vorher 1, jetzt 400 verschiedene erste Auswahlen. Reste von Level-Elementen gibt es keine.
-Tests: Godot-Logik, alle 52 Reihen einzeln, 2496 PASS, 0 FAIL (davon 4 neu in `only=ability`, 8 aus einer offenen fremden Änderung an der Horde); `vault_check.py` PASS; `qa` ohne Fehler im Code, fehlende Doku-Zeilen ergänzt; `visual-qa` und Lasttest NOT RUN (Aussehen und Leistung nicht betroffen).
-Dateien: `sim.gd`, `main.gd`, `test_menu.gd` (`godot/scripts/`), `ability_tests.gd`, `room_tests.gd` (`godot/tests/`), Doku.

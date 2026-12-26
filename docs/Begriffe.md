@@ -14,6 +14,7 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 ## Spiel und Ablauf
 - **Lauf** (auch Run): ein Durchgang durch ein Level, 30 Minuten. Sieg, Tod und Abbruch zählen gleich: Was gesammelt wurde, wird gutgeschrieben. → [[Leitbild]] 2
 - **Level:** ein Ort der Reise, gespielt als eigener Lauf. Das nächste wird frei, wenn der Endboss besiegt ist.
+- **Zwischenlevel:** ein kleiner Platz zwischen zwei Leveln, darin nur der Erzrivale. Man kommt mit dem Build hinein, mit dem man das Level davor geschafft hat. → [[Leitbild]] 2
 - **Akt, Kampagne:** Drei Level sind ein Akt, drei Akte die Kampagne. → [[Leitbild]] 2
 - **Reise:** die Folge der Orte: 1 Wald, 2 Tempel, 3 Versunkener Tempel, 4 Burg Nebelgrat, 5 Wüste aus Glas, 6 goldene Stadt. Level 7 bis 9 sind offen. → [[Roadmap & Vertical Slice]] „Levelorte“
 - **Welt:** die 3D-Umgebung eines Levels. Im Code hat jede einen Schlüssel, etwa `glaswueste` oder `goldstadt`. → [[Welten]]
@@ -69,6 +70,8 @@ Die Wörter des Projekts in einfachen Sätzen, so wie der Nutzer sie benutzt. An
 - **Großer Angriff:** ein Angriff eines Bosses mit Namensleiste.
 - **Aufgabe** (eines Bosses): ein großer Angriff, bei dem man etwas Bestimmtes tun muss, zum Beispiel wegsehen, hinter den Mond laufen oder Pilze austreten. → [[Boss-Design]] E6
 - **Vernichtungsangriff:** der letzte Angriff eines Bosses, wenn seine Kampfzeit abgelaufen ist.
+- **Erzrivale:** der Gegner aller Zwischenlevel. Er sieht jedes Mal etwas anders aus, kann jedes Mal einen Angriff mehr und geht, statt zu sterben. Im Code heißt ein Boss dort „entfesselt“ (`Unleashed`). → [[Boss-Design]] E7
+- **Herzschlag, Sternensturz, Weltenrad:** die Angriffe des Erzrivalen, bei jedem Boss gleich und in den Farben des Levels. Ein **Siegelstein** ist der Stein, auf den man einen fallenden Stern lockt; bricht er, liegt der Rivale wehrlos da. → [[Boss-Design]] E7
 - **Spur** (eines Bossangriffs): was nach dem Treffer am Boden bleibt, etwa Ruß, Reif oder Krater. Sie schadet nicht und hat keinen leuchtenden Rand.
 - **Kurzstopp:** Das Bild hält für einen Wimpernschlag an, wenn eine Elite oder ein Boss fällt oder man selbst schwer getroffen wird. Er gehört wie das Bildschirmwackeln zum **Spielgefühl**. → [[Effekte]]
 

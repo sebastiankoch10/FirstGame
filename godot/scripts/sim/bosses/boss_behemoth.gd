@@ -340,7 +340,7 @@ func begin(sim, b: Dictionary, key: String, _form: int) -> void:
 				o2["gap_a"] = toward + (120.0 if int(b["cycle"]) % 2 == 0 else -120.0)
 				Z.ring(owner, "swamp_stomp", bx, by, 80.0, 44.0, w + 0.95, 1.5, d, nm, o2)
 		"brood":
-			if ph >= 3:
+			if ph >= 3 or b.has("free"):                       # alone in the Zwischenlevel only the poison is left of it
 				# while the brood hunts, poison closes in round the behemoth (the safe ground shrinks from 640 to 320)
 				Z.ring(owner, "swamp_closing", bx, by, 640.0 + 900.0, 640.0, w, 4.2, dmg(b, PROFILE["acid"][2]), "Giftring",
 					{"grow_from": 640.0 + 900.0, "grow_to": 320.0 + 900.0, "hit_once": false, "interval": 0.6})
@@ -387,7 +387,7 @@ func release(sim, b: Dictionary) -> void:
 		for i in count:
 			sim.shots.single(b["hid"], g.x, g.y - Hero.CORE_H, angle + (i - (count - 1) * 0.5) * SPIT_SPREAD,
 				SPIT_SPEED * float(sc["projectile_speed"]), dmg(b, PROFILE["spit"][2]), Shots.FAM_POISON, SPIT_LIFE, burst)
-	elif key == "brood":
+	elif key == "brood" and not b.has("free"):
 		var P: Rect2 = sim.map.play
 		for i in 3 + (1 if int(b["phase"]) >= 3 else 0):
 			var q := Vector2(clampf(float(b["x"]) + (i - 1) * 80.0, P.position.x + 40.0, P.end.x - 40.0),

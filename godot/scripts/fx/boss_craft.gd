@@ -25,7 +25,7 @@ const TWINS := preload("res://scripts/sim/bosses/boss_twins.gd")
 const HOME := "res://scripts/fx/bosses/picture_%s.gd"
 const PICTURES := {"twins": "twins", "dragon": "dragon", "behemoth": "behemoth", "silk": "silk", "glass": "glass", "grave": "grave",
 	"ash": "ash", "masks": "masks", "hydra": "hydra",
-	"sentinel": "mini", "warden": "mini", "thornkeeper": "mini"}
+	"sentinel": "mini", "warden": "mini", "thornkeeper": "mini", "realm": "realm"}      # the last one is no boss: the attacks of a Zwischenlevel
 const M := U.UNITS_PER_M
 const SMOKE := Color(0.07, 0.052, 0.045, 0.40)
 ## The shots of a family: [matter, how (comet, splinter, gust, tail: BossView paints it, only its light is here), size,
@@ -57,9 +57,9 @@ const SCORCH := 0.36              # how dark the ground is burnt already before 
 const THINGS := {"moon": [0, Color(1.6, 0.95, 0.42)], "mushroom": [1, Color(0.95, 1.25, 0.25)], "cocoon": [2, Color(1.0, 0.55, 0.62)],
 	"pane": [3, Color(1.0, 0.86, 0.62)], "bubble": [4, Color(0.75, 1.2, 0.3)], "vine": [5, Color(0.75, 1.0, 0.22)], "wave": [6, Color(0.6, 0.85, 0.4)],
 	"rope": [7, Color(1.5, 1.35, 1.5)],
-	"rune": [9, Color(2.6, 1.7, 0.62)], "glyph": [9, Color(1.7, 1.0, 3.0)],
+	"rune": [9, Color(2.6, 1.7, 0.62)], "glyph": [9, Color(1.7, 1.0, 3.0)], "seal": [9, Color.WHITE],
 	"surf": [6, Color(0.30, 0.85, 1.0)], "gush": [8, Color(0.30, 0.85, 1.0)], "drop": [4, Color(0.35, 0.95, 1.1)]}
-const MANY := {"vine": 260, "wave": 8, "surf": 40, "gush": 90, "drop": 200, "rope": 760, "rune": 900, "glyph": 420}       # how many of a kind at once (else 48)
+const MANY := {"vine": 260, "wave": 8, "surf": 40, "gush": 90, "drop": 200, "rope": 760, "rune": 900, "glyph": 420, "seal": 900}       # how many of a kind at once (else 48)
 
 static var _looks := {}
 static var _scripts := {}          # the scripts of the pictures, kept: loading them takes half a second
@@ -101,6 +101,7 @@ func setup(kit: Fx) -> void:
 	sim = kit.sim
 	looks()      # with the level, not at the first blow of the first boss: the picture would stand still there
 	var home := String(sim.map.data.get("world", ""))
+	BossMatter.dress(home)
 	matter = FxMatter.new()
 	add_child(matter)
 	matter.setup(kit.cam, home)
@@ -143,7 +144,7 @@ func setup(kit: Fx) -> void:
 		mat.set_shader_parameter("behind_hero", true)
 		mat.set_shader_parameter("noise_tex", kit.tex["noise"])
 		mat.set_shader_parameter("kind", THINGS[kind][0])
-		var ic: Color = THINGS[kind][1]
+		var ic: Color = THINGS[kind][1] if kind != "seal" else BossMatter.HOT[BossMatter.REALM]
 		mat.set_shader_parameter("inner", Vector3(ic.r, ic.g, ic.b))
 		_things[kind] = _layer("boss_" + kind, _body_mesh(kind), mat, MANY.get(kind, 48), true)
 	for i in LAMPS:
@@ -375,6 +376,8 @@ func picture(who: String) -> BossPicture:
 	return _pictures[who]
 
 func _picture_of(z: Dictionary) -> BossPicture:
+	if String(z["kind"]).begins_with("realm_"):      # the place strikes: the same picture whatever boss stands there
+		return picture("realm")
 	var b := boss_of(z)
 	return null if b.is_empty() else picture((b["def"] as BossDef).id)
 
@@ -705,7 +708,10 @@ func _room(dt: float) -> void:
 			continue
 		var great: bool = String(b["cast"]) != "" and b["state"] in ["windup", "active", "enrage"]
 		want = maxf(want, 1.0 if great else (0.45 if b["cage"] != null or b["state"] == "transition" else 0.0))
-		var p := picture((b["def"] as BossDef).id)
+		var struck: bool = b.has("free") and Unleashed.busy(b)       # the place has the word
+		if struck and not great:
+			want = 0.7
+		var p := picture("realm" if struck else (b["def"] as BossDef).id)
 		_tint = p.tint() if p != null else Color(0.86, 0.74, 1.0)
 		_slabs = (b["def"] as BossDef).id != "twins"
 		ground_mat.set_shader_parameter("slabs", 1.0 if _slabs else 0.0)
@@ -1732,6 +1738,8 @@ func _breath(z: Dictionary, mat: int, o: Dictionary, since: float, act: float) -
 # ---------------------------------------------------------------- the boss itself
 
 func _boss(b: Dictionary) -> void:
+	if b.has("free"):
+		picture("realm").frame(b)
 	var pic := picture((b["def"] as BossDef).id)
 	if pic == null:
 		return
@@ -2108,6 +2116,10 @@ func closing(mat: int, q: float, ebb: float, edge: float, tall: float = 1.0, dim
 			var py := hy + U.ldy(d, a)
 			if seen(px, py):
 				tuft(mat, ground_at(px, py), between(0.2, 1.0), Vector2.ZERO, 0.5, 0.0, 1.3, tall, 0.8)
+
+## What the place of an unleashed boss does (Unleashed), and the moment the boss wakes.
+func realm(e: Dictionary) -> void:
+	(picture("realm") as Object).call("event", e)
 
 ## The Vernichtungsangriff falls.
 func doom(who: String) -> void:

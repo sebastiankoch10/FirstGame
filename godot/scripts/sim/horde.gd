@@ -114,6 +114,7 @@ const A_FOE := 5                   # the crack of a guardian (FoeAttacks)
 
 var count := 0
 var next_id := 1
+var resting := -1                 # Unleashed: the id of a boss that sleeps out of reach, no one's target
 var forced := -1                  # Throws, only while an ability casts: this entry is everyone's nearest target
 var ids := PackedInt32Array()
 var kind := PackedInt32Array()
@@ -535,7 +536,7 @@ func nearest(px: float, py: float, reach: float) -> int:
 	for i in count:
 		if hp[i] <= 0.0 or absf(x[i] - px) > lim or absf(y[i] - py) > lim:
 			continue
-		if not _view.has_point(Vector2(x[i], y[i] - 10.0)):
+		if not _view.has_point(Vector2(x[i], y[i] - 10.0)) or ids[i] == resting:
 			continue
 		var d := body_distance(i, px, py)
 		if d < best:

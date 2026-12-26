@@ -10,7 +10,8 @@ const SLOTS := 3
 const ACCOUNT := "account.json"
 const ELEMENTS := "elements.json"
 const STORY := "story.json"       # the sentences of the story it has found (Story)
-const RUN := "run.json"           # the run that was left, for "Spiel fortsetzen" (RunSave, K74)
+const RUN := "run.json"           # the run that was left, for "Spiel fortsetzen" (RunSave, K74); since 26.12.2026 every
+                                  # heroine has one of her own (run_file), a file of before is still read
 const CLASSES := ["samurai", "mage"]
 ## The files of a slot that came before the slots: the same names in user:// itself.
 const OLD := ["account.json", "elements.json", "talents_samurai.json", "talents_mage.json", "gear_samurai.json", "gear_mage.json"]
@@ -110,17 +111,46 @@ static func delete(n: int) -> void:
 		d.remove(f)
 	DirAccess.remove_absolute(dir(n))
 
-## The saved run of slot n (run_resume_read): its data, or empty without one or with a file of another version.
-static func run_read(n: int = slot) -> Dictionary:
-	var S := read(RUN, n)
-	return S if RunSave.valid(S) else {}
+static func run_file(klass: String) -> String:
+	return "run_%s.json" % klass
 
-static func run_exists(n: int = slot) -> bool:
-	return not run_read(n).is_empty()
+## The files of slot n that may hold a saved run of this class ("": of any).
+static func _run_files(n: int, klass: String) -> Array:
+	var out: Array = []
+	for f: String in [RUN] + CLASSES.map(run_file):
+		if FileAccess.file_exists(path(f, n)) and (klass == "" or String(read(f, n).get("cls", "")) == klass):
+			out.append(f)
+	return out
 
-static func run_delete(n: int = slot) -> void:
-	if FileAccess.file_exists(path(RUN, n)):
-		DirAccess.remove_absolute(path(RUN, n))
+## The saved run of slot n (run_resume_read): its data, or empty without one or with a file of another version. Every
+## heroine has one; without a class the one written last.
+static func run_read(n: int = slot, klass: String = "") -> Dictionary:
+	var best := {}
+	var at := -1
+	for f: String in _run_files(n, klass):
+		var S := read(f, n)
+		var t := FileAccess.get_modified_time(path(f, n))
+		if RunSave.valid(S) and t >= at:
+			best = S
+			at = t
+	return best
+
+static func run_exists(n: int = slot, klass: String = "") -> bool:
+	return not run_read(n, klass).is_empty()
+
+## Keeps a run for its heroine; one of hers from before goes.
+static func run_write(S: Dictionary, n: int = slot) -> void:
+	for f: String in _run_files(n, String(S["cls"])):
+		if f != run_file(String(S["cls"])):
+			DirAccess.remove_absolute(path(f, n))
+	write(run_file(String(S["cls"])), S, n)
+
+## The run of a class goes; without a class the one run_read finds.
+static func run_delete(n: int = slot, klass: String = "") -> void:
+	if klass == "":
+		klass = String(run_read(n).get("cls", ""))
+	for f: String in _run_files(n, klass):
+		DirAccess.remove_absolute(path(f, n))
 
 ## The time of a write, as the title shows it ("22.12.2026 06:40").
 static func stamp() -> String:

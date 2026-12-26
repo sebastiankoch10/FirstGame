@@ -135,6 +135,7 @@ var attack_timer := 0
 var attack_direction := 270.0
 var attack_sheet := 1
 # what the areas of the bosses leave on her (bv2_player_status, bv2_status_step)
+var drag := 1.0                  # her pace where the ground of a Zwischenlevel is gone (Unleashed)
 var root_time := 0.0
 var poison_time := 0.0
 var poison_dps := 0.0
@@ -269,6 +270,7 @@ func step(sim, inp: Dictionary) -> void:
 			var amount := move_speed * mk * clampf(inp.get("amount", 1.0), 0.0, 1.0)
 			if root_time > 0.0:
 				amount *= Hazards.ROOT_PACE
+			amount *= drag
 			x += U.ldx(amount, dir)
 			y += U.ldy(amount, dir)
 			_horde_block(sim, sx, sy)

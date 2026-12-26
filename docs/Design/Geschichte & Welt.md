@@ -1,6 +1,6 @@
 ---
 tags: [design, geschichte]
-updated: 2026-12-24
+updated: 2026-12-26
 status: Richtung vom Nutzer bestätigt (23.12.2026); Schritte 1 bis 3 aus Abschnitt 6 gebaut, nicht abgenommen
 ---
 # Geschichte & Welt
@@ -309,3 +309,5 @@ Entschieden (Nutzer 23.12.2026, ja zu den Empfehlungen): die Richtung; die Seide
 Entschieden (Nutzer 23.12.2026, abends): Neue Level und ihre Gegner richten sich nach den neun Orten (Abschnitt 4). Zu den Bossfiguren, den versteckten Bossen und den Orten 5 bis 9 bekommt er Vorschläge und wählt aus ([[Roadmap & Vertical Slice]] „Figuren neu nach dem Standard“).
 
 Offen: seine Wahl und wann die Schritte 4 und 5 gebaut werden.
+
+Offen (Nutzer 26.12.2026, „für später … mit der Story abgleichen“): wer der Erzrivale der Zwischenlevel ist ([[Boss-Design]] E7). Es passt bereits, dass er nie stirbt: Niemand im Land kann mehr sterben (Abschnitt 1, Satz 7).

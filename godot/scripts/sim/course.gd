@@ -395,6 +395,8 @@ func look() -> Vector2:
 
 ## Line of the HUD: the last seconds before the jump, or what holds it up. {} when nothing stands there.
 func hud(sim) -> Dictionary:
+	if sim.inter != null and not sim.over:
+		return sim.inter.line()
 	if sim.over or phase != "open" or not enabled(sim):
 		return {}
 	var s := next_main(sim)

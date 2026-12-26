@@ -363,8 +363,12 @@ func _before(p: Vector3, up: float) -> Vector3:
 
 ## How far a dying boss (or one that fades for a move) is dissolved.
 func _dissolve(b: Dictionary) -> float:
-	var end: float = (b["def"] as BossDef).death
+	var end := Bosses.end_of(b)
 	return maxf(float(b.get("fade", 0.0)), clampf((float(b["death_t"]) - end * 0.55) / (end * 0.45), 0.0, 1.0) if b["dying"] else 0.0)
+
+## It falls. The boss of a Zwischenlevel does not: beaten it walks away (Unleashed.leaves).
+static func _falls(b: Dictionary) -> bool:
+	return b["dying"] and not b.has("free")
 
 ## A miniboss (boss_large_draw): its golem in its pose, standing, stepping or with both fists raised while it warns;
 ## it steps while it walks. The shots of a fan or a ring gather at its breast in the colour of its runes while it
@@ -473,7 +477,7 @@ func _pose8(b: Dictionary, fig: FigureBatch, flash: float, dir: float = -1.0, tw
 	var action := "fly" if twin else "idle"
 	var frame := int(float(b["clock"]) * 5.0)
 	var once := false
-	if b["dying"]:
+	if _falls(b):
 		action = "death"
 		frame = mini(3, int(float(b["death_t"]) * 4.0))
 		once = true
@@ -571,7 +575,7 @@ func _court(b: Dictionary) -> void:
 	var st: String = b["state"]
 	var p := COURT.windup_share(b)
 	var pose := 0
-	if b["dying"]:
+	if _falls(b):
 		pose = 3
 	elif st == "transition":
 		pose = 2
@@ -580,7 +584,7 @@ func _court(b: Dictionary) -> void:
 	elif st == "active":
 		pose = 3
 	var face: float = C["face"]
-	var fall := clampf(float(b["death_t"]) / def.death, 0.0, 1.0) if b["dying"] else 0.0
+	var fall := clampf(float(b["death_t"]) / def.death, 0.0, 1.0) if _falls(b) else 0.0
 	var roll := sin(clock * 2.0) * 2.0 + face * (p * 6.0 - fall * 32.0)
 	var hop: float = C["hop"]
 	var lift := hop + p * 4.0 - fall * 28.0

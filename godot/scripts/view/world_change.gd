@@ -7,6 +7,8 @@ extends Node3D
 ## - What begins to glow (glow): the shader value world_age.y, the glowing spots of the parts (StageBuilder.glowing)
 ##   and the lamps of the stage (lamps, WorldView sets their energy).
 ## - Its weather (blow): world_age.z and the thunderstorm (StormView.rage).
+## - A Zwischenlevel (light "moor") does not follow the clock but what happens there (Interlude.mood); every beat of the
+##   ground (Unleashed, Herzschlag) runs through its lamps, mushrooms and water (pulse).
 ## - Its own things (EXTRAS): the lights that rise out of the city under the golden city once it is dusk.
 
 const EVERY := 0.0004             # share of the run between two settings of light and glow (0.7 s of the game)
@@ -86,6 +88,22 @@ const KEYS := {
 			"exposure": 1.18, "sun": [Color(0.72, 0.62, 1.0), 0.85, Vector3(-52.0, -38.0, 0.0)], "glow": 1.0, "lamps": 1.25, "blow": 1.0},
 	],
 }
+## The places of the Zwischenlevels: "at" is not the clock but Interlude.mood, and the place glows from the beginning.
+const PLACES := {
+	# the clearing in the moor (Zwischenlevel): green moonlight; the light goes as the place shrinks, only moss, mushrooms
+	# and water still glow; when the boss has fallen, a pale gold morning comes over the trees
+	"moor": [
+		{"at": 0.0, "glow": 0.35, "lamps": 1.1, "blow": 0.1},
+		{"at": 0.3, "ambient": [Color(0.30, 0.52, 0.60), 0.90], "fog": [Color(0.02, 0.11, 0.10), 0.0034],
+			"sun": [Color(0.60, 0.92, 0.84), 1.05, Vector3(-42.0, -48.0, 0.0)], "glow": 0.55, "lamps": 1.2, "blow": 0.3},
+		{"at": 0.55, "ambient": [Color(0.25, 0.49, 0.56), 0.98], "sky": Color(0.004, 0.018, 0.02), "fog": [Color(0.014, 0.10, 0.085), 0.0042],
+			"sun": [Color(0.42, 0.90, 0.78), 0.86, Vector3(-30.0, -66.0, 0.0)], "glow": 0.9, "lamps": 0.55, "blow": 0.6},
+		{"at": 0.8, "ambient": [Color(0.21, 0.46, 0.51), 0.96], "sky": Color(0.002, 0.012, 0.014), "fog": [Color(0.01, 0.09, 0.07), 0.0048],
+			"sun": [Color(0.36, 0.86, 0.72), 0.76, Vector3(-24.0, -74.0, 0.0)], "sat": 1.02, "glow": 1.0, "lamps": 0.15, "blow": 0.8},
+		{"at": 1.0, "ambient": [Color(0.58, 0.60, 0.66), 0.95], "sky": Color(0.07, 0.07, 0.075), "fog": [Color(0.24, 0.20, 0.17), 0.0045],
+			"exposure": 1.02, "sun": [Color(1.0, 0.80, 0.56), 1.45, Vector3(-27.0, 62.0, 0.0)], "sat": 1.0, "glow": 0.4, "lamps": 1.0, "blow": 0.1},
+	],
+}
 ## How much brighter the glowing spots of a world's parts are at full glow, by the end of the texture folder ("": any).
 const GLOW_GAIN := {
 	"goldstadt": {"_tief": 3.0, "fenster": 2.4, "zeichen": 1.6, "": 1.3},
@@ -112,6 +130,7 @@ var keys: Array = []              # the keys of this world, each with every fiel
 var now := {}                     # the values of this moment
 var lamps := 1.0
 var glow := 0.0
+var pulse := 0.0                  # a beat of the ground runs through the lights (1 at the beat, gone in half a second)
 var _age_set := -1.0
 var _glow_set := -1.0
 var gain: Dictionary = {}
@@ -126,7 +145,7 @@ var time := 0.0
 static func resolve(light_name: String, base: Dictionary) -> Array:
 	var out: Array = []
 	var last := base.duplicate(true)
-	for k in KEYS.get(light_name, [{"at": 0.0}]):
+	for k in KEYS.get(light_name, PLACES.get(light_name, [{"at": 0.0}])):
 		var full := last.duplicate(true)
 		for f in k:
 			full[f] = k[f]
@@ -202,6 +221,8 @@ func setup(s: Sim, e: Environment, d: DirectionalLight3D, st: StormView) -> void
 
 ## The share of the run this world shows (0..1).
 func age() -> float:
+	if sim.inter != null:
+		return sim.inter.mood
 	return clampf(sim.clock() / Sim.RUN_SECONDS, 0.0, 1.0)
 
 ## The map stands anew: its glowing spots take the glow of this moment.
@@ -212,15 +233,29 @@ func stage() -> void:
 ## dt 0 while the game stands.
 func update(dt: float) -> void:
 	time += dt
-	if absf(age() - _age_set) >= EVERY:
+	var was := pulse
+	pulse = _beat_now()
+	if absf(age() - _age_set) >= EVERY or pulse != was:
 		_apply(false)
 	if riser_batch != null:
 		_rise(dt)
 
+## How strongly the last beat of the ground still runs through the place.
+func _beat_now() -> float:
+	var k := 0.0
+	if sim.inter == null or sim.inter.boss.is_empty():
+		return k
+	var t := float(sim.inter.boss["clock"])
+	for at_t in sim.inter.boss["free"]["beats"]:
+		var since := t - float(at_t)
+		if since >= 0.0 and since < 1.0:
+			k = maxf(k, exp(-since * 5.0))
+	return k if k > 0.02 else 0.0
+
 func _apply(all: bool) -> void:
 	_age_set = age()
 	now = at(keys, _age_set)
-	glow = float(now["glow"])
+	glow = float(now["glow"]) + pulse * 0.8
 	lamps = float(now["lamps"])
 	var blow := float(now["blow"])
 	env.ambient_light_color = now["ambient"][0]
@@ -238,7 +273,7 @@ func _apply(all: bool) -> void:
 	else:
 		env.ambient_light_energy = now["ambient"][1]
 		sun.light_energy = now["sun"][1]
-	RenderingServer.global_shader_parameter_set("world_age", Vector4(age(), glow, blow, time))
+	RenderingServer.global_shader_parameter_set("world_age", Vector4(0.8 if sim.inter != null else age(), glow, blow, time))     # a Zwischenlevel mirrors the night
 	if all or absf(glow - _glow_set) > 0.004:
 		_glow_set = glow
 		for m in StageBuilder.glowing:

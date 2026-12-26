@@ -83,6 +83,9 @@ func _goal(sim: Sim) -> Vector2:
 ## The place a boss makes her stand on next (Hazards.tower), the shadow from a glare, away from a gaze; INF: none.
 func task_goal(sim: Sim) -> Vector2:
 	var next := {}
+	var free := Unleashed.bot_goal(sim)
+	if free != Vector2.INF:
+		return free
 	for z in sim.hazards.list:
 		var left := float(z["warning"]) - float(z["age"])
 		if z["shape"] == "gaze" and left < 0.35 and left > -0.2:

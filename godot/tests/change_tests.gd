@@ -44,6 +44,19 @@ func test_keys() -> void:
 		T.check("change %s: the first minute shows the light the world was built with, its glow grows until it is full" % light,
 			same and rising and ordered and full and float(list[0]["at"]) == 0.0 and float(list[list.size() - 1]["at"]) == 1.0,
 			"%s %s %s %s" % [same, rising, ordered, last["glow"]])
+	for light in WorldChange.PLACES:                   # they follow Interlude.mood: 0 it sleeps ... 0.8 it stood up again, 1 morning
+		var list := WorldChange.resolve(light, base)
+		var ordered: bool = float(list[0]["at"]) == 0.0 and float(list[list.size() - 1]["at"]) == 1.0
+		for i in list.size() - 1:
+			ordered = ordered and float(list[i + 1]["at"]) > float(list[i]["at"])
+		var rising := true
+		for i in 16:
+			rising = rising and float(WorldChange.at(list, (i + 1) / 20.0)["glow"]) >= float(WorldChange.at(list, i / 20.0)["glow"]) - 0.0001
+		var dark := WorldChange.at(list, 0.8)
+		var dawn := WorldChange.at(list, 1.0)
+		T.check("change %s: the light of the place goes and its own glow grows until the boss stood up again, then it is morning" % light,
+			ordered and rising and float(dark["glow"]) > 0.995 and float(dark["lamps"]) < 0.5 and float(dawn["sun"][1]) > float(dark["sun"][1]) and float(dawn["glow"]) < 0.6,
+			"%s %s %s %s" % [ordered, rising, dark["lamps"], dawn["sun"][1]])
 	var none := WorldChange.resolve("no such light", base)
 	T.check("change: a world without keys keeps its light for the whole run", none.size() == 1 and str(WorldChange.at(none, 0.7)["sun"]) == str(base["sun"]))
 	var dusk := WorldChange.resolve("dusk", base)

@@ -1659,6 +1659,39 @@ func _shift_rect_m(r: Array) -> Array:
 	out[3] = float(r[3]) - mdy
 	return out
 
+## The generated pieces as parts of a stage file, on the heights hh; roles: those the floor plan gives its pieces.
+func _placed(hh: PackedFloat32Array, roles: Dictionary) -> Array:
+	var parts: Array = []
+	var own: Dictionary = st.get("roles", {})       # what thins out round her on a generated map (houses of the golden city)
+	for e in place:
+		var nm: String = e[0]
+		var role: String = own.get(nm, roles.get(nm, "krone" if nm.contains("_krone") else ("flachdekor" if float(_size(nm)[2]) < 3.0 else "")))
+		var mp := to_m(e[1], e[2])
+		var up := -float(e[3])
+		if up < -DEEP * 0.5:
+			up += DEEP
+		elif not hh.is_empty():
+			up += MapRelief.at(hh, e[1], e[2])
+		var q := {"p": nm, "pos": [mp[0], mp[1], up / U.UNITS_PER_M], "rot": e[4], "scale": [e[5], e[6], e[7]], "role": role}
+		if not hh.is_empty() and role in ["flachdekor", "boden"]:       # what lies flat leans with the ground
+			var sl := MapRelief.slope(hh, e[1], e[2])
+			q["lean"] = [sl.x, sl.y]
+		parts.append(q)
+	return parts
+
+## Their lights likewise.
+func _lit(hh: PackedFloat32Array) -> Array:
+	var ls: Array = []
+	for l in lights:
+		var mp := to_m(l[1], l[2])
+		var lh := float(l[3])
+		if lh < -DEEP * 0.5:
+			lh += DEEP
+		elif not hh.is_empty():
+			lh += MapRelief.at(hh, l[4], l[5]) if l.size() > 5 else MapRelief.at(hh, l[1], l[2])
+		ls.append({"kind": LIGHT_KINDS[clampi(l[0], 0, LIGHT_KINDS.size() - 1)], "pos": [mp[0], mp[1], lh / U.UNITS_PER_M]})
+	return ls
+
 func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 	var bd: Dictionary = base.data
 	var d := {}
@@ -1706,21 +1739,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 		parts.append(q)
 	var rel := MapRelief.build(self)
 	var hh: PackedFloat32Array = rel.get("h", PackedFloat32Array())
-	var own: Dictionary = st.get("roles", {})       # what thins out round her on a generated map (houses of the golden city)
-	for e in place:
-		var nm: String = e[0]
-		var role: String = own.get(nm, roles.get(nm, "krone" if nm.contains("_krone") else ("flachdekor" if float(_size(nm)[2]) < 3.0 else "")))
-		var mp := to_m(e[1], e[2])
-		var up := -float(e[3])
-		if up < -DEEP * 0.5:
-			up += DEEP
-		elif not hh.is_empty():
-			up += MapRelief.at(hh, e[1], e[2])
-		var q := {"p": nm, "pos": [mp[0], mp[1], up / U.UNITS_PER_M], "rot": e[4], "scale": [e[5], e[6], e[7]], "role": role}
-		if not hh.is_empty() and role in ["flachdekor", "boden"]:       # what lies flat leans with the ground
-			var sl := MapRelief.slope(hh, e[1], e[2])
-			q["lean"] = [sl.x, sl.y]
-		parts.append(q)
+	parts.append_array(_placed(hh, roles))
 	d["parts"] = parts
 	var ls: Array = []
 	for l in bd["lights"]:
@@ -1728,14 +1747,7 @@ func _stage(base: WorldMap, start: Vector2) -> Dictionary:
 			var q: Dictionary = l.duplicate()
 			q["pos"] = _shift_m(l["pos"])
 			ls.append(q)
-	for l in lights:
-		var mp := to_m(l[1], l[2])
-		var lh := float(l[3])
-		if lh < -DEEP * 0.5:
-			lh += DEEP
-		elif not hh.is_empty():
-			lh += MapRelief.at(hh, l[4], l[5]) if l.size() > 5 else MapRelief.at(hh, l[1], l[2])
-		ls.append({"kind": LIGHT_KINDS[clampi(l[0], 0, LIGHT_KINDS.size() - 1)], "pos": [mp[0], mp[1], lh / U.UNITS_PER_M]})
+	ls.append_array(_lit(hh))
 	d["lights"] = ls
 	var cl: Array = []
 	for c in bd.get("closures", []):

@@ -564,7 +564,7 @@ static func gen_void(G: Dictionary) -> Image:
 ## block is left to the maps of the floor plan (ground.gdshader).
 static func gen_ground(G: Dictionary) -> Image:
 	var n := GEN_RES
-	var k := float(n) / float(MapGen.SIZE)
+	var k := float(n) / float(G.get("size", MapGen.SIZE))
 	var ch: Array = []                         # packed arrays are values: each is taken out, changed and put back
 	for c in 3:
 		var a := PackedFloat32Array()
@@ -656,6 +656,8 @@ static func water(parent: Node3D, data: Dictionary) -> Array:
 	elif data.has("gen"):
 		r = [r[0] - GEN_EDGE, r[1] - GEN_EDGE, r[2] + GEN_EDGE, r[3] + GEN_EDGE]
 	out.append(_water_plane(parent, r, float(data["water"]), data["world"] if masked else "", w is String and data.has("gen")))
+	for k in data.get("sea", {}):                  # the lake of a Zwischenlevel has colours of its own
+		((out[0] as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(k, data["sea"][k])
 	var deep: Array = data.get("deep", [])
 	if deep.size() == 5:
 		out.append(_water_plane(parent, deep.slice(0, 4), float(deep[4]), ""))

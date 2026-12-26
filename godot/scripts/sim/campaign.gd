@@ -22,6 +22,15 @@ const LEVELS := [
 ]
 const WORLD_NAMES := {"wald": "Verzauberter Wald", "tempel": "Tempel", "schrein": "Versunkener Tempel", "nebelgrat": "Burg Nebelgrat",
 	"glaswueste": "Die Wueste aus Glas", "goldstadt": "Die goldene Stadt"}
+## The Zwischenlevel behind a level (user 26.12.2026, Leitbild 2; Interlude): one place in the world of the level, an
+## enemy who is to be the same in all of them, the Erzrivale (Boss-Design E7): beaten he leaves, and at the next meeting he
+## has one attack more ("attacks": those of the row before and a new one; Unleashed). So far the forest as a trial, with a
+## boss out of Bosses.DEFS in his place until the user has chosen his looks: that is this one word, "boss".
+const INTERS := {
+	0: {"name": "Die Lichtung im Moor", "world": "wald", "boss": "behemoth", "boss_name": "ENTFESSELTER SUMPFBEHEMOTH",
+		"attacks": ["star", "beat", "wheel"], "waits": "Er schlaeft. Schlag zu, wenn du bereit bist.",
+		"done": "Er geht. Ihr seht euch wieder.", "title": "LICHTUNG BEZWUNGEN"},
+}
 ## Worlds that are being built and belong to no level yet: the start option world=<key> plays this level (index) in that
 ## world, with the numbers of the level unchanged.
 const TRY_WORLDS := {}
@@ -58,6 +67,46 @@ static func level(i: int) -> Dictionary:
 	d["desc"] = WORLD_DESCS[d["world"]]
 	d["preview"] = "lv_%s" % d["world"]
 	return d
+
+static func has_inter(i: int) -> bool:
+	return INTERS.has(i)
+
+## The Zwischenlevel behind level i with its index and the name of its world; {} without one.
+static func inter(i: int) -> Dictionary:
+	if not INTERS.has(i):
+		return {}
+	var d: Dictionary = (INTERS[i] as Dictionary).duplicate()
+	d["index"] = i
+	d["world_name"] = WORLD_NAMES[d["world"]]
+	return d
+
+## The way of one heroine through the campaign, for the world map (user 26.12.2026: every heroine goes it for herself, and
+## one sees where the other stands): a row per level and per Zwischenlevel, in their order. kind "level": state "done",
+## "open" or "locked". kind "inter": "locked" its level is not done yet, "ready" the build that won waits before it
+## (run: her saved run, Saves.run_read), "open" it can be reached again by winning the level, "won", "lost".
+## here: the classes that stand there.
+static func journey(account: Account, klass: String, run: Dictionary = {}) -> Array:
+	var out: Array = []
+	var stands := {}
+	for k: String in Saves.CLASSES:
+		stands[k] = account.place_of(k)
+	var n := account.cleared_of(klass)
+	for i in LEVELS.size():
+		var L := level(i)
+		out.append({"kind": "level", "level": i, "name": L["name"], "world": L["world"], "world_name": L["world_name"],
+			"state": "done" if i < n else ("open" if i == n else "locked"), "here": _here(stands, i, false)})
+		if has_inter(i):
+			var I := inter(i)
+			var s := account.inter_of(i, klass)
+			if bool(run.get("inter", false)) and int(run.get("lvl", -1)) == i and String(run.get("cls", "")) == klass:
+				s = "ready"
+			elif s == "":
+				s = "open" if i < n else "locked"
+			out.append({"kind": "inter", "level": i, "name": I["name"], "world": I["world"], "world_name": I["world_name"], "state": s, "here": _here(stands, i, true)})
+	return out
+
+static func _here(stands: Dictionary, i: int, beyond: bool) -> Array:
+	return stands.keys().filter(func(k): return int(stands[k]["level"]) == i and bool(stands[k]["beyond"]) == beyond)
 
 static func stage_path(world: String) -> String:
 	return "res://assets/world/%s/stage.json" % world

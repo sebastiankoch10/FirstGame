@@ -52,6 +52,10 @@ extends Node3D
 ## rx=a_b (pictures of one reaction: every rx_every steps, 90 by default,
 ## the reaction of the elements a and b goes off on the nearest enemy; several keys rx=0_1,2_3 take turns). The test mode of the title (TestMenu)
 ## starts the game with such options (Saves.launch["opts"]); a restart plays the same test again.
+## inter=N (the Zwischenlevel behind level N, Interlude, with the test build of minute 30; boss_hp=F it is awake with this
+## share of its life, inter_row=star,beat,wheel the attacks of the place in this order, inter_wait=S seconds until the first,
+## inter_fall=A,B: at these steps its life is gone, first it gets up again, then it goes: films;
+## win_at=A: the level is won at that step, next_at=B: there she takes the way into the Zwischenlevel behind it).
 ## Without options the game begins in the title (scenes/title.tscn: save games, class and level); the title starts
 ## the run it chose (Saves.launch) and the end of the run leads back to it. Her equipment and talents per class, the
 ## account and the element account are kept in the save game in play (Saves, user://slot<N>/), but only in a real
@@ -132,8 +136,8 @@ func _ready() -> void:
 	var klass := String(opt.get("class", "")).to_lower()
 	if opt.has("world"):
 		lv = Campaign.first_in(String(opt["world"]).to_lower())
-	if opt.has("campaign"):
-		lv = Campaign.clamp_index(int(opt["campaign"]) - 1)
+	if opt.has("campaign") or opt.has("inter"):
+		lv = Campaign.clamp_index(int(opt.get("inter", opt.get("campaign", "1"))) - 1)
 	var resume: Dictionary = Saves.launch.get("resume", {})   # "Spiel fortsetzen": the saved run (RunSave)
 	Saves.launch.erase("resume")          # a restart of this run begins anew
 	if not Saves.launch.is_empty():        # the run the title chose
@@ -155,7 +159,9 @@ func _ready() -> void:
 	sim.places.on = not opt.has("boss") and not opt.has("noplaces") and not opt.has("scene")
 	# a generated map of the world with arenas and wave circles (w3g_world, K73): in the game and its
 	# pictures; the boss test and nogen keep the floor plan
-	if not opt.has("boss") and not opt.has("nogen"):
+	if (bool(resume.get("inter", false)) or opt.has("inter")) and Campaign.has_inter(lv):
+		Interlude.enter(sim, lv)          # the place behind the level she won
+	elif not opt.has("boss") and not opt.has("nogen"):
 		sim.use_gen(maxi(Course.stage_at(float(opt.get("time", "0"))), int(resume.get("stage", 1))))
 	_keep = true
 	for k in opt:
@@ -167,6 +173,7 @@ func _ready() -> void:
 		sim.account.load_from(Saves.read(Saves.ACCOUNT))
 		sim.bank.load_from(Saves.read(Saves.ELEMENTS))
 		sim.talents.load_from(Saves.read(Saves.talents_file(sim.hero.klass)), sim)
+		sim.account.went(lv, sim.inter != null)      # there she stands on the map
 	_resumable = _keep and Saves.from_title
 	if not resume.is_empty():
 		RunSave.restore(sim, resume)      # after the save game: talents and equipment are on her
@@ -215,6 +222,12 @@ func _ready() -> void:
 			var m: float = sim.bosses.test_minute()
 			sim.talents.preset(sim, 1 if m <= 10.0 else (2 if m <= 20.0 else 3))   # the talents of the act of its minute
 			sim.hero.hp = sim.hero.max_hp
+	if sim.inter != null and resume.is_empty():        # a film or a test: the heroine of minute 30
+		if not opt.has("build") and not opt.has("level") and not opt.has("bare"):
+			sim.bosses.test_equip(sim, 30.0, opt.has("random_build"))
+		if not opt.has("talents") and not opt.has("bare"):
+			sim.talents.preset(sim, 3)
+		sim.blows._have(Blows.count_at(Sim.RUN_SECONDS))
 	TestMenu.setup_game(sim, opt)      # the scene and the run of the test mode
 	if opt.has("room"):                # the test room (TestRoom): the dummy, the strength of one minute
 		sim.room = TestRoom.new()
@@ -298,6 +311,15 @@ func _ready() -> void:
 		var g: int = sim.horde.make_guardian(sim, gp.x, gp.y)
 		if String(opt["guard"]) != "rest":
 			sim.horde.wake_t[g] = 0.0
+	if sim.inter != null:
+		sim.inter.begin(sim)
+		var F: Dictionary = sim.inter.boss["free"]
+		if opt.has("inter_row"):
+			F["row"] = Array(String(opt["inter_row"]).split(","))
+		F["wait"] = float(opt.get("inter_wait", F["wait"]))
+		if opt.has("boss_hp"):
+			var bi := sim.horde.index_of(sim.inter.boss["hid"])
+			sim.horde.hp[bi] = sim.horde.max_hp[bi] * clampf(float(opt["boss_hp"]), 0.01, 1.0)
 	add_child(world)
 	world.life = not opt.has("nolife")
 	world.setup(sim)
@@ -389,7 +411,7 @@ func _ready() -> void:
 	RenderingServer.frame_post_draw.connect(_after_draw)
 
 func _restart() -> void:
-	_close_run()
+	_close_run(false)
 	get_tree().reload_current_scene()
 
 ## Back to the title when the game came from there, else the game ends. A run that goes on is kept (round_end_to_title).
@@ -407,10 +429,18 @@ func _quit() -> void:
 		_close_run()
 	get_tree().quit()
 
-## After a level done the end screen offers the next one (campaign_next_available): the same class, the next level.
+## A level is won and a Zwischenlevel lies behind it: her run goes on there (RunSave.before_inter).
+func _goes_on() -> bool:
+	return sim.over and sim.won and sim.done_title != "" and sim.inter == null and Campaign.has_inter(sim.level_index)
+
+## After a level done the end screen offers the next one (campaign_next_available): the same class, the next level; the
+## Zwischenlevel between the two with the build she has.
 func _next_level() -> void:
+	var next := {"class": sim.hero.klass, "level": sim.level_index + 1}
+	if _goes_on():
+		next = {"class": sim.hero.klass, "level": sim.level_index, "resume": RunSave.before_inter(sim)}
 	_close_run()
-	Saves.launch = {"class": sim.hero.klass, "level": sim.level_index + 1}
+	Saves.launch = next
 	get_tree().reload_current_scene()
 
 ## The window is closed (Alt+F4, the cross): like Beenden, a run that goes on is kept (savegame_flush).
@@ -426,11 +456,12 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		Settings.focus(what == NOTIFICATION_APPLICATION_FOCUS_IN)
 
-## However the run ends, it counts once on the account, and a real game writes what it has; nothing is left to resume.
-func _close_run() -> void:
-	sim.account.end_run(sim.time)
+## However the run ends, it counts once on the account, and a real game writes what it has; nothing is left to resume but
+## the way into the Zwischenlevel (onward false: a restart gives it up).
+func _close_run(onward: bool = true) -> void:
+	sim.account.end_run(sim.time if sim.inter == null else sim.inter.seconds, 1 if sim.inter == null else 0)
 	if _resumable:
-		Saves.run_delete()
+		_end_saved(onward)
 	if _keep:
 		_write_account()
 		if sim.gear.changed:
@@ -629,6 +660,16 @@ func _physics_process(_dt: float) -> void:
 		sim.lives = 1
 		sim.hero_fell()
 		return
+	if opt.has("win_at") and steps == int(opt["win_at"]) and sim.inter == null:
+		sim.level_done("LEVEL GESCHAFFT")
+	if opt.has("next_at") and steps == int(opt["next_at"]) and _goes_on():
+		steps += 1
+		_next_level()
+		return
+	if opt.has("inter_fall") and sim.inter != null and String(opt["inter_fall"]).split(",").has(str(steps)):
+		var fi := sim.horde.index_of(sim.inter.boss["hid"])
+		if fi >= 0:
+			sim.horde.hp[fi] = 0.0
 	if opt.has("talent_at") and steps == int(opt["talent_at"]):
 		steps += 1
 		screens.open_talents()
@@ -800,7 +841,7 @@ func _process(dt: float) -> void:
 		_write_story()
 	if _resumable and sim.over and not _run_gone:
 		_run_gone = true                  # died or won: the saved copy goes at once (savegame_run_end)
-		Saves.run_delete()
+		_end_saved(true)
 	elif _resumable and not sim.over and not sim.paused() and not screens.paused and not sim.course.passing() and sim.time >= 1.0:
 		_run_t += dt                      # run_resume_step: every 20 s of play, not while a choice or the pause is open
 		if _run_t >= RunSave.INTERVAL:
@@ -956,11 +997,20 @@ func _write_story() -> void:
 
 func _write_run() -> void:
 	_run_t = 0.0
-	Saves.write(Saves.RUN, RunSave.capture(sim))
+	Saves.run_write(RunSave.capture(sim))
+
+## The run is over: its saved copy goes, or the one that leads into the Zwischenlevel takes its place.
+func _end_saved(onward: bool) -> void:
+	if onward and _goes_on():
+		Saves.run_write(RunSave.before_inter(sim))
+	else:
+		Saves.run_delete(Saves.slot, sim.hero.klass)
 
 ## Leave the run and keep it (run_resume_suspend): written with the account, equipment, talents and element account;
 ## the run does not count yet. False when it cannot be kept (not a real game from the title, over, never begun).
 func _suspend() -> bool:
+	if sim.inter != null:
+		sim.inter.settle(sim)
 	if not _resumable or sim.over or sim.time < 1.0:
 		return false
 	_write_run()

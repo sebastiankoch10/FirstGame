@@ -71,7 +71,10 @@ func test_spawn() -> void:
 	T.check("behemoth: it is the boss of minute 10 in the temple", s2.bosses.covers_slot(1) and T.main_order[0] == "behemoth")
 	s2.bosses.next_slot = 1   # minute 5 (the Waldwaechter) lies behind: the jump to minute 10 brings only its slot
 	s2.time = 600.0
-	s2.step({})
+	for k in 60 * 8:                  # the jump into the boss place comes first (Course)
+		s2.step({})
+		if not s2.bosses.list.is_empty():
+			break
 	T.check("behemoth: minute 10 brings it, with three abilities", s2.bosses.list.size() == 1 and s2.bosses.list[0]["key"] == "behemoth"
 		and s2.bosses.list[0]["unlocked"] == 3)
 

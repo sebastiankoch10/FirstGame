@@ -27,6 +27,8 @@ static func step(sim, b: Dictionary) -> void:
 	b["ons_at"] = float(b["fight_t"]) + float(EVERY[phase - 1])
 	var plan: Array = PLAN[phase - 1]
 	var what: String = plan[int(b["ons_n"]) % plan.size()]
+	if what == "watchers" and b.has("free"):    # in the Zwischenlevel it stands alone (user 26.12.2026)
+		what = "pattern"
 	b["ons_n"] = int(b["ons_n"]) + 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(b["hid"]) * 7919 + int(b["ons_n"]) * 131

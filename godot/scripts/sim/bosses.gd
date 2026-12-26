@@ -95,6 +95,10 @@ func start_at(seconds: float) -> void:
 	while next_slot < SLOTS.size() and SLOTS[next_slot] < seconds:
 		next_slot += 1
 
+## A boss fights: one that still sleeps (Unleashed) does not.
+func fighting() -> bool:
+	return list.any(func(b: Dictionary) -> bool: return Unleashed.is_awake(b))
+
 ## The boss of minute 30 fights.
 func final_up() -> bool:
 	for b in list:
@@ -365,13 +369,19 @@ func _flow(sim, b: Dictionary) -> void:
 		b["death_t"] += dt
 		sim.hazards.advance(b["hid"], dt)
 		def.dying(sim, b)
-		if b["death_t"] >= def.death:
+		if b.has("free"):
+			Unleashed.goes(sim, b, i)
+		if b["death_t"] >= end_of(b):
 			H.drop(i)
 			_gone(sim, b)
 		return
 	if b["air"]:
 		H.hp[i] = maxf(H.hp[i], b["hp_lock"])             # out of reach high above the field
-	if H.hp[i] <= 0.0:
+	var free: bool = b.has("free")                        # the boss of a Zwischenlevel (Unleashed)
+	if free and Unleashed.asleep(sim, b, i):
+		_place(sim, b, i, def)
+		return
+	if H.hp[i] <= 0.0 and not (free and Unleashed.rises(sim, b, i)):
 		_die(sim, b, i)
 		return
 	sim.hazards.advance(b["hid"], dt)
@@ -381,17 +391,22 @@ func _flow(sim, b: Dictionary) -> void:
 	_cut_and_air(sim, b, dt)
 	_enrage_step(sim, b)
 	def.tick(sim, b)
+	if free:
+		Unleashed.step(sim, b)
 	BossWalls.step(sim, b)
 	if not b["shown"].is_empty() and float(b["clock"]) > float(b["shown"][-1]["at"]) + float(b["shown"][-1]["time"]) + 1.0:
 		b["shown"].clear()
-	if _catch_up(sim, b, def):
+	var busy := free and Unleashed.busy(b)
+	if not busy and _catch_up(sim, b, def):
 		_place(sim, b, i, def)
 		_contact(sim, b, def)
 		return
-	if def.main and not AbilityData.bare and not b["air"] and not (String(b["state"]) in ["intro", "transition", "enrage"]):
+	if def.main and not busy and not AbilityData.bare and not b["air"] and not (String(b["state"]) in ["intro", "transition", "enrage"]):
 		BossOnslaught.step(sim, b)
 	b["timer"] = maxf(0.0, b["timer"] - dt)
 	var st: String = b["state"]
+	if st == "recovery" and free and Unleashed.holds(b):
+		b["timer"] = maxf(b["timer"], 0.1)            # the place has the word
 	if st == "windup" or st == "active":
 		b["attack_age"] += dt
 	if st == "enrage":
@@ -410,6 +425,8 @@ func _flow(sim, b: Dictionary) -> void:
 			state(b, "recovery", def.settle)
 		else:
 			var ph := def.phase_of(H.hp[i] / maxf(1.0, H.max_hp[i]))
+			if free:
+				ph = Unleashed.phase(b, ph)
 			if ph != b["phase"] and not b["air"]:
 				b["phase"] = ph
 				b["idx"] = 0
@@ -419,9 +436,12 @@ func _flow(sim, b: Dictionary) -> void:
 				sim.emit({"t": "boss_phase", "hid": b["hid"], "phase": ph, "x": b["x"], "y": b["y"]})
 			else:
 				_next(sim, b)
-	def.move(sim, b)
+	if not (free and Unleashed.still(b)):
+		def.move(sim, b)
 	if b.get("hall", false):
 		_hall_keep(sim, b, def)
+	if free and not b["air"]:
+		Unleashed.keep(b)
 	_arena_step(sim, b)
 	_place(sim, b, i, def)
 	_contact(sim, b, def)
@@ -567,18 +587,18 @@ func _place(sim, b: Dictionary, i: int, def: BossDef) -> void:
 ## A hit on the boss with this entry of the horde counts for nothing now (BossDef.shield).
 func shielded(sim, hid: int) -> bool:
 	var b := by_hid(hid)
-	return not b.is_empty() and not b["dying"] and (b["def"] as BossDef).shield(sim, b)
+	return not b.is_empty() and not b["dying"] and (Unleashed.shielded(b) or (b["def"] as BossDef).shield(sim, b))
 
 ## A touch of its body (player_contact for ObjectBossMonster): not capped like the horde, no least share.
 func _contact(sim, b: Dictionary, def: BossDef) -> void:
-	if def.contact <= 0.0 or b["air"]:
+	if def.contact <= 0.0 or b["air"] or (b.has("free") and float(b["free"]["stun"]) > 0.0):
 		return
 	var hero: Hero = sim.hero
 	if U.pdist(b["x"], b["y"], hero.x, hero.y) > (Hero.BODY_R + def.radius) * 0.9 + 4.0:
 		return
 	if hero.protected() or sim.time < float(b.get("contact_next", 0.0)):
 		return
-	if hero.receive(sim, def.contact * sim.dmg_mult, 0.0, b["x"], b["y"], "Boss im Nahkampf", false, Hero.BOSS_MOST):
+	if hero.receive(sim, def.contact * sim.dmg_mult * (Unleashed.DAMAGE if b.has("free") else 1.0), 0.0, b["x"], b["y"], "Boss im Nahkampf", false, Hero.BOSS_MOST):
 		b["contact_next"] = sim.time + Hero.CONTACT_INTERVAL
 
 ## The next step of the written script (dult_next).
@@ -609,9 +629,10 @@ func _next(sim, b: Dictionary) -> void:
 		b["idx"] += 1
 		match String(s["a"]):
 			"say":
-				_say(b, s["text"], s.get("phase", false))
+				if not (b.has("free") and s.get("phase", false)):      # an unleashed boss counts no phases
+					_say(b, s["text"], s.get("phase", false))
 			"arena":
-				if b["unlocked"] >= 6:                         # cauldrons from six abilities on
+				if b["unlocked"] >= 6 and not b.has("free"):   # cauldrons from six abilities on; there the place itself shrinks
 					_arena_start(sim, b, s)
 			"rest":
 				state(b, "recovery", s["t"])
@@ -669,6 +690,8 @@ func _enrage_step(sim, b: Dictionary) -> void:
 	if not b["enraged"] and def.enrage_clock(sim, b):
 		b["rage_t"] += U.DT
 	var limit: float = def.enrage_at if def.enrage_at > 0.0 else ENRAGE[b["stage"] - 1]
+	if b.has("free"):
+		limit = Unleashed.RAGE
 	if not b["enraged"] and b["rage_t"] >= limit and def.enrage(sim, b):
 		b["enraged"] = true                           # its own Vernichtungsangriff takes over
 		return
@@ -773,8 +796,11 @@ func _die(sim, b: Dictionary, i: int) -> void:
 	let_go(sim, b)
 	var H: Horde = sim.horde
 	H.hp[i] = 0.0
-	sim.kills += 1
 	var at := (b["def"] as BossDef).reward_at(sim, b)
+	if b.has("free"):
+		Unleashed.leaves(sim, b, at)   # beaten, but alive
+		return
+	sim.kills += 1
 	sim.pickups.place(sim, "chest", at.x, at.y, true)
 	sim.gear.boss_drop(sim, b["main"] and int(b["slot"]) == 5, b["main"], Vector2(b["x"], b["y"]))   # equipment_boss_drop
 	sim.runes.drop(sim)            # one of three
@@ -783,6 +809,10 @@ func _die(sim, b: Dictionary, i: int) -> void:
 		sim.pickups.gifts(sim, at)   # always a magnet and three potions (user 26.12.2026)
 	sim.progress.boss_burst(sim, b["x"], b["y"], b["main"])   # element_boss_burst
 	sim.emit({"t": "boss_death", "key": b["key"], "hid": b["hid"], "x": b["x"], "y": b["y"], "main": b["main"]})
+
+## Seconds from its last blow until it is gone.
+static func end_of(b: Dictionary) -> float:
+	return Unleashed.LEAVES if b.has("free") else (b["def"] as BossDef).death
 
 func _gone(sim, b: Dictionary) -> void:
 	list.erase(b)
@@ -841,6 +871,8 @@ func restart(sim) -> void:
 		b["cut"] = -1.0
 		b["cast"] = ""
 		(b["def"] as BossDef).reset(sim, b)
+		if b.has("free"):
+			Unleashed.again(sim, b)
 		state(b, "intro", (b["def"] as BossDef).intro)
 
 func state_of() -> Array:

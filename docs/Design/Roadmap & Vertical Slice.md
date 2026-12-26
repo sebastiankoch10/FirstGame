@@ -528,6 +528,9 @@ Auftrag: die beiden Varianten von Codex testweise in die Godot-Fassung einbauen,
 ### K86 Runen in den Zaubern (Nutzer 26.12.2026, Probe per Klick abgenommen, Plan des Umbaus per Klick freigegeben)
 **Soll:** [[Progression & Builds]] „Runen in den Zaubern“. **Teile:** (1) Runen im normalen Spiel, seltener. (2) Pakete, Formen, Elementkugeln, zweite Sockel, Wahl auf Rang 3/6/9, zweiter und dritter passiver Zauber entfernt. (3) Acht neue Runen, zusammen vierzehn. (4) Ein Schutzzauber mit bis zu fünf Runen. (5) Talente, Ausrüstung und Arkanistin auf jeden dritten Hieb umgestellt. (6) Testraum, Spielstand, Titel. (7) Stärke mit Bots verglichen. Alle gebaut am 26.12., Film und Abnahme: [[Bugs & Ideen]] „Runen“.
 
+### Zwischenlevel und Erzrivale (Nutzer 26.12.2026, Plan per Klick freigegeben)
+**Soll:** [[Leitbild]] 2, [[Boss-Design]] E7. **Teile:** (1) Fortschritt je Held, Eingang, Sieg und Niederlage: gebaut. (2) Probe im Wald, die Lichtung im Moor, mit dem Sumpfbehemoth als Platzhalter: gebaut 26.12. (3) Der Rivale selbst: wartet auf die Wahl des Nutzers (einer oder drei, Aussehen), danach Figur in allen Richtungen und sein eigener Kampf. (4) Die übrigen fünf Plätze, je ein Film: Tempel, der Hof über der Zisterne; Versunkener Tempel, eine Insel in der Lagune; Burg Nebelgrat, ein Turm über dem Wolkenmeer; Wüste aus Glas, ein Krater; goldene Stadt, eine Sonnenscheibe über der Tiefe. Je Platz ein Angriff mehr. (5) Abgleich mit der Geschichte. Weltkarte mit kleinen Helden: Chat der Oberfläche.
+
 ### Offene Fragen
 
 **Stand 30.11. abends.** Der Nutzer hat die Fragenliste beantwortet; die Antworten stehen im Kanon ([[Progression & Builds]] „Gesamtplan“, [[Leitbild]], [[Kampf & Begegnungen]], [[Klassen]], [[Boss-Design]]) und in [[DECISIONS]]. Offen bleibt:

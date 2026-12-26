@@ -515,6 +515,23 @@ Vorbilder: Jamanra (Blitze, die am Boden entlangschlagen) und Kabala (Dornenkäf
 | Runenwächter | Nacht und violette Runen | **Zwei Hälften:** Eine beschriebene Hälfte bricht aus, gleich danach die andere |
 | Dornenhüter | Dornen, die aus dem Boden wachsen | **Dornenkranz:** erst dicht an ihn heran, dann weg von ihm |
 
+## E7 – Der Erzrivale der Zwischenlevel (Nutzer 26.12.2026)
+- **Auftrag:** Zwischen zwei Leveln liegt ein **Zwischenlevel** ([[Leitbild]] 2): ein einziger Platz in der Welt des Levels davor, darin nur ein Boss, „super ultra krass“. Keine Welle, kein Miniboss, keine Uhr, keine Wahl: „es soll einfach nur so eine Boss-Arena sein“, der Kampf beginnt, wenn sie ihn angreift (Nutzer, Klick „Nur der Boss“).
+- **Der Erzrivale:** „Man kämpft immer gegen denselben Boss, also vom Design, und der verändert sich dann über die Zeit immer ein bisschen mit jedem Level und die Fähigkeiten sollen quasi aufeinander aufbauen.“ Er ist immer sehr hart. Besiegt stirbt er nicht: Er steht auf, wendet sich ab, geht und lässt die Beute da. Wer verliert, dessen Zwischenlevel ist vorbei. Eine Geschichte dazu wird später mit [[Geschichte & Welt]] abgeglichen.
+- **Offen, entscheidet der Nutzer:** einer oder drei, die sich abwechseln; sein Aussehen (drei Vorschläge der lokalen Bild-KI, `tests/tools/bildki/rivale.py`: der Ritter ohne Gesicht, der ungebetene Gast, dein Schatten). Bis dahin steht ein vorhandener Boss an seiner Stelle, im Wald der Sumpfbehemoth mit seinem eigenen Kampf.
+- **Seine Angriffe gehören dem Zwischenlevel, nicht dem Boss (Nutzer: „eher generelle Sachen … bei jedem Boss gleich aussehen, aber vielleicht irgendwie ein bisschen epischer“):** ein Bild für alle, in den Farben des Levels; es gibt sie nur dort. Jede Begegnung bringt einen Angriff mehr, die alten bleiben. Dazwischen macht der Boss seinen eigenen Kampf, ab halbem Leben beides zugleich.
+
+| Angriff | Was geschieht | Was man tut |
+|---|---|---|
+| **Herzschlag** | Wellen aus Licht laufen im Takt durch den Boden, abwechselnd trifft es innen und außen | im Takt hinein und hinaus |
+| **Sternensturz** | drei Sterne fallen nacheinander auf sie, drei **Siegelsteine** halten den Boss | einen Stern auf einen Siegelstein locken: Der Stein bricht, der Boss liegt 5 s wehrlos |
+| **Weltenrad** | Strahlen drehen sich um die Mitte wie Zeiger einer Uhr und wieder zurück | in der Lücke mitlaufen |
+
+- **Ablauf:** Er steht allein da: Helfer und die Wächter am Rand, die ein Boss im Level ruft, kommen hier nicht, stattdessen Muster im Boden. Er schläft auf einem Siegel und reagiert erst, wenn sie nah ist und ihn trifft. Bei halbem Leben wird der Platz kleiner; außerhalb wird sie langsam und verliert Leben, die Mitte bleibt immer frei. Er fällt, steht einmal wieder auf und der Platz schrumpft noch einmal. Nach 7 Minuten kommt sein Vernichtungsangriff; nur der tötet auf einmal, wie bei allen (E6).
+- **Zahlen (Plan per Klick freigegeben, 26.12.2026):** Leben × 1,5 des Bosses von Minute 30 (Sumpfbehemoth 49.400 statt 32.900), Schaden × 1,25, wieder auf mit 20 % (9.900), Vernichtungsangriff nach 420 s. Diese Kämpfe dürfen länger dauern als 2 bis 3 Minuten. Von Claude gesetzt und nicht einzeln freigegeben: Grundschaden Herzschlag 17, Sternensturz 28, Weltenrad 17; der Rand des Platzes nimmt 3 % des Lebens je halbe Sekunde.
+- **Eigene Ideen (Claude):** Lampen, Pilze und Wasser schlagen im Takt des Herzschlags mit. Der Platz schrumpft, weil das Wasser wirklich steigt. Die Lichter gehen dabei aus, und wenn er geht, wird es Morgen.
+- **Stand:** Zwischenlevel hinter Level 1 als Probe gebaut (26.12.2026). Umsetzung: [[Bosse]] „Zwischenlevel“, Bild: [[Bosse im Bild]]. Weitere fünf Plätze: [[Roadmap & Vertical Slice]] „Zwischenlevel“.
+
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 
 - Es soll regelmäßig Positionsdruck geben (Strahl blockiert eine Seite, Bodenexplosion bedroht den Standort, ~~eine zweite Warnung markiert die nächste Gefahr~~ die Vorzeichen der nächsten Gefahr bauen sich schon auf).
