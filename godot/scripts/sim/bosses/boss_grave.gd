@@ -14,6 +14,7 @@ const SHADE := {"moons": 3, "far": 190.0, "r": 66.0, "wide": 104.0, "long": 190.
 
 func _init() -> void:
 	id = "grave"
+	force = 1.5
 	name = "DER GRABASTRONOM"
 	radius = 50.0
 	height = 182.0

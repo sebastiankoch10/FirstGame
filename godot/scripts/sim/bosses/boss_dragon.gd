@@ -42,6 +42,7 @@ const RECALL := {"near": 215.0, "far": 760.0, "show": 0.62, "wait": 0.55, "step"
 
 func _init() -> void:
 	id = "dragon"
+	force = 1.55
 	name = "Aschenflügel"
 	base_hp = 9200.0
 	radius = 108.0

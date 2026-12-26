@@ -12,6 +12,7 @@ const FEATHERS_REACH := 280.0
 
 func _init() -> void:
 	id = "glass"
+	force = 1.15
 	name = "DIE GLASHEILIGE"
 	radius = 45.0
 	height = 190.0

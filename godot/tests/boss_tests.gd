@@ -38,6 +38,7 @@ class TestBoss extends BossDef:
 func run_all(runner) -> void:
 	T = runner
 	test_scaling()
+	test_force()
 	test_spawn()
 	test_body()
 	test_flow_and_bar()
@@ -59,6 +60,18 @@ func _sim() -> Sim:
 
 func _boss(s: Sim, def: BossDef = null, slot: int = 1) -> Dictionary:
 	return s.bosses.spawn(s, def if def != null else TestBoss.new(), slot, Vector2(s.hero.x, s.hero.y - 250.0))
+
+## Five bosses strike harder than the scaling says, the others not (user, click 26.12.2026: as hard as before).
+func test_force() -> void:
+	var want := {"grave": 1.5, "masks": 1.6, "dragon": 1.55, "behemoth": 1.25, "glass": 1.15}
+	var wrong := []
+	for key: String in Bosses.DEFS:
+		var s := Sim.new()
+		var def: BossDef = load(Bosses.DEFS[key]).new()
+		var b := s.bosses.spawn(s, def, -1, Vector2.INF, 600.0)
+		if not T.near(b["scaling"]["damage"], Bosses.scaling(600.0, s.level_hp, s.level_dmg)["damage"] * float(want.get(key, 1.0))):
+			wrong.append(key)
+	T.check("boss: five bosses strike harder, the others as the scaling says", wrong.is_empty(), str(wrong))
 
 func test_scaling() -> void:
 	var c := Bosses.scaling(600.0, T.level_hp, T.level_dmg)

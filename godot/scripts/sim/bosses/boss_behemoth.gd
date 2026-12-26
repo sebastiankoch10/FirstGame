@@ -42,6 +42,7 @@ const PROFILE := {
 
 func _init() -> void:
 	id = "behemoth"
+	force = 1.25
 	name = "SUMPFBEHEMOTH"
 	base_hp = 9200.0
 	radius = 96.0

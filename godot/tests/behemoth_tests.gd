@@ -384,6 +384,7 @@ func test_tread() -> void:
 	var s2 := _sim()
 	var b2 := _behemoth(s2)
 	(b2["def"] as BossDef).step_extra(s2, b2, {"a": "task", "k": "tread"})
+	s2.hero.max_hp *= 3.0                                  # enough to live through it: a death would fill her life again
 	s2.hero.hp = s2.hero.max_hp
 	var by := ""
 	for n in 60 * 4:

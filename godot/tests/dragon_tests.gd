@@ -125,6 +125,8 @@ func test_board_and_rings() -> void:
 			ring = h
 	ring["gap_a"] = U.pdir(b["x"], float(b["y"]) - 10.0, s.hero.x, s.hero.y - 10.0) + 180.0
 	var names: Array = []
+	s.hero.max_hp *= 3.0                                   # enough to live through it: a death would fill her life again
+	s.hero.hp = s.hero.max_hp
 	for n in 60 * 6:
 		var before := s.hero.hp
 		s.step({})

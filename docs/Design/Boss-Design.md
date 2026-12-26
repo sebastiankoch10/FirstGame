@@ -379,7 +379,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   2. **Einschlag:** höchstens eine Zehntelsekunde fast weiß, dann ein echter Körper: ein geschlossenes Feuer, stehende Kristalle, gebrochene Bodenplatten. Nie Reihen des gleichen Bildes.
   3. **Spur:** Krater, Ruß mit auskühlenden Rissen, Reif und Splitter bleiben bis zum Ende des Kampfs liegen und werden nach einigen Sekunden schwächer, damit der Boden lesbar bleibt. Einen leuchtenden Rand hat nur, was gleich trifft oder noch schadet; eine Spur ist matt, ausgefranst und ohne Rand. Was den halben Raum getroffen hat, verlöscht nach gut einer halben Sekunde und verblasst in etwa drei Sekunden, sonst liest es sich wie die nächste Warnung.
 - **Ablauf (Nutzer, Klick „Neuer Ablauf“):** einige normale Hiebe ohne Namensleiste wie in Path of Exile 2, dann ein großer Angriff mit Namensleiste und einer Aufgabe wie in Final Fantasy XIV, danach eine Pause zum Zuschlagen (1,3 bis 1,8 s). Jede Aufgabe kommt zuerst allein, später zusammen mit einer zweiten. Jeder Stoß eines Bosses lässt sie gleiten statt springen, damit sie sieht, wohin es sie trägt.
-- **Zahlen:** Schaden, Leben und Kampfdauer (2 bis 3 Minuten) bleiben. Eine Aufgabe nimmt den Schaden des Angriffs, in dem sie steckt, ein normaler Hieb den der Salve. Die Schwierigkeit darf sich verschieben; sie wird mit dem Bot gemessen und gemeldet, nicht nachgestellt. Ausnahme Zwillingshexen (Nutzer 25.12.2026, Klick „Wieder so schwer“): Der Schaden ihrer eigenen Angriffe ist um ein Fünftel höher (nicht der ihrer Zusatzangriffe), damit der Kampf so schwer ist wie vorher.
+- **Zahlen:** Schaden, Leben und Kampfdauer (2 bis 3 Minuten) bleiben. Eine Aufgabe nimmt den Schaden des Angriffs, in dem sie steckt, ein normaler Hieb den der Salve. Die Schwierigkeit darf sich verschieben; sie wird mit dem Bot gemessen und gemeldet, nicht nachgestellt. Ausnahme Zwillingshexen (Nutzer 25.12.2026, Klick „Wieder so schwer“): Der Schaden ihrer eigenen Angriffe ist um ein Fünftel höher (nicht der ihrer Zusatzangriffe), damit der Kampf so schwer ist wie vorher. Ebenso (Nutzer 26.12.2026, Klick „Wieder so schwer“) die fünf Bosse, die leichter geworden waren: Der ganze Schaden des Grabastronomen ist 1,5-mal so hoch, der Maskenprozession 1,6-mal, des Drachen 1,55-mal, des Sumpfbehemoths 1,25-mal, der Glasheiligen 1,15-mal (Zusatzangriffe mit, Berührung nicht). Folge: Einzelne Angriffe außer dem Vernichtungsangriff nehmen jetzt mehr als ein ganzes Leben; ob das so bleibt, ist offen ([[Bugs & Ideen]]).
 - **Zusatzangriffe (Nutzer, Klick „Je Boss eigene“; ergänzt K83):** dieselben Aufgaben und Zahlen, aber aus den Elementen des Bosses statt überall aus Feuer.
 - **Eigene Ideen (Claude):** Im großen Angriff wird der Raum dunkler und nimmt die Farbe des Bosses an, sodass der Angriff selbst das Licht ist. Spuren bleiben bis Kampfende liegen. Jeder Vernichtungsangriff bekommt ein eigenes Bild.
 - **Sehr große Flächen** brechen in wenige große Platten mit geraden Kanten, nie in ein Netz aus kleinen Kringeln; Flammen und Kristalle stehen nie in Reihen.
@@ -387,15 +387,15 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 | Boss | Vorbild (Path of Exile 2) | Neues Bild | Aufgabe (Final Fantasy XIV) | Stand |
 |---|---|---|---|---|
 | Zwillingshexen | Graf Geonor | Eiswände aus stehenden Kristallen, Feuer sprengt sie | den Einschlag selbst wegtragen | Film abgenommen (Nutzer 25.12.2026, „Passt so“) |
-| Drache | Azarian, Tor Gul | geschlossener Feueratem mit Rauch, Meteorkrater | innen oder außen als gemerkte Reihenfolge | gebaut 26.12.2026, nicht abgenommen |
-| Sumpfbehemoth | König in den Nebeln | Ranken heben den Boden, zähe Giftlachen | Türme: Pilze austreten | gebaut 26.12.2026, nicht abgenommen |
-| Seidenkönigin (Amme) | Kabala | Käfig aus Fäden mit einem Ausgang | Fessel an einem Kokon | gebaut 26.12.2026, nicht abgenommen |
-| Glasheilige | Doryani, Graf Geonor | Lichtstrahlen brennen Spuren, Glas splittert | Blick: wegsehen | gebaut 26.12.2026, nicht abgenommen |
-| Grabastronom | Graf Geonor, Zalmarath | Monde reißen Krater und bleiben liegen | Deckung hinter einem Mond | gebaut 26.12.2026, nicht abgenommen |
-| Aschebraut | König in den Nebeln | brennende Schleppe, Glut in den Fußspuren | Tanzschritte: Einschläge der Reihe nach | gebaut 26.12.2026, nicht abgenommen |
-| Maskenprozession | Viper | Runen brechen nacheinander aus, der Platz schrumpft | erst gezeigt, später ausgelöst | gebaut 26.12.2026, nicht abgenommen |
-| Chor des Versunkenen Tempels | Mektul | Wasser steigt, Wellen mit Gischt | Rückstoß zum Rand | gebaut 26.12.2026, nicht abgenommen |
-| Minibosse | Jamanra, Kabala | Blitzwände, Runen, Dornenkäfig | je eine einfache | gebaut 26.12.2026, nicht abgenommen |
+| Drache | Azarian, Tor Gul | geschlossener Feueratem mit Rauch, Meteorkrater | innen oder außen als gemerkte Reihenfolge | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Sumpfbehemoth | König in den Nebeln | Ranken heben den Boden, zähe Giftlachen | Türme: Pilze austreten | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Seidenkönigin (Amme) | Kabala | Käfig aus Fäden mit einem Ausgang | Fessel an einem Kokon | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Glasheilige | Doryani, Graf Geonor | Lichtstrahlen brennen Spuren, Glas splittert | Blick: wegsehen | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Grabastronom | Graf Geonor, Zalmarath | Monde reißen Krater und bleiben liegen | Deckung hinter einem Mond | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Aschebraut | König in den Nebeln | brennende Schleppe, Glut in den Fußspuren | Tanzschritte: Einschläge der Reihe nach | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Maskenprozession | Viper | Runen brechen nacheinander aus, der Platz schrumpft | erst gezeigt, später ausgelöst | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Chor des Versunkenen Tempels | Mektul | Wasser steigt, Wellen mit Gischt | Rückstoß zum Rand | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
+| Minibosse | Jamanra, Kabala | Blitzwände, Runen, Dornenkäfig | je eine einfache | Film abgenommen (Nutzer 26.12.2026, „Alle passen“) |
 
 ### E6a – Die Zwillingshexen im Einzelnen
 Gesehen in Graf Geonors Kampf: Eine dünne helle Linie zeigt die Bahn, in 0,4 s schießen dort stehende Kristalle hoch, sperren den Weg und werden von einem Hieb in hunderte Splitter zerschlagen; die Reste liegen lange. Der Raum wird dunkel, nur der Angriff leuchtet.

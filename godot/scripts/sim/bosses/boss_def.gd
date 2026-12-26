@@ -12,6 +12,7 @@ var radius := 60.0                # body radius for hits on it
 var height := 135.0               # visual height of its figure (world pixels)
 var bar_h := 0.0                  # where the name bar of its attack stands instead of over its head (world pixels), 0: over it
 var contact := 0.0                # damage of a touch of its body (boss_definitions: contact), times the level's damage
+var force := 1.0                  # its damage times this (user, click 26.12.2026: as hard as before the new course)
 var death := 1.5                  # how long it dies
 var main := true                  # a main boss (minute 10, 20, 30); else a miniboss
 var enrage_name := "Vernichtung"  # the name bar of its Vernichtungsangriff

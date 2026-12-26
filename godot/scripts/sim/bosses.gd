@@ -226,7 +226,7 @@ func spawn(sim, def: BossDef, slot: int, at: Vector2 = Vector2.INF, seconds: flo
 				break
 	var sc := scaling(seconds if seconds >= 0.0 else (sim.time if slot < 0 else SLOTS[clampi(slot, 0, 5)]), sim.level_hp, sim.level_dmg)
 	sc["hp"] *= difficulty            # boss_v2_scaling: the difficulty of the boss test
-	sc["damage"] *= difficulty
+	sc["damage"] *= difficulty * def.force
 	var i := H._add()
 	H.flags[i] = Horde.F_BOSS
 	H.x[i] = p.x

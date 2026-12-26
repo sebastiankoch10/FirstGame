@@ -13,6 +13,7 @@ const RUNES := {"parts": 6, "safe": 2, "r": 1000.0, "show": 1.0, "wait": 1.35, "
 
 func _init() -> void:
 	id = "masks"
+	force = 1.6
 	name = "DIE MASKENPROZESSION"
 	radius = 57.0
 	height = 184.0
