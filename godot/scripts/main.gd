@@ -311,11 +311,13 @@ func _ready() -> void:
 		_stop_on = Array(String(opt["stop_on"]).split(","))
 	if opt.has("pack"):
 		_pack()
-	if opt.has("guard"):                # films of the guardian: one rises right of her (guard=rest: it keeps resting)
+	if opt.has("guard"):                # films of the guardian: one rises right of her (guard=rest: it keeps resting, weak: one hit fells it)
 		var gp: Vector2 = sim.map.resolve(sim.hero.x + 260.0, sim.hero.y - 20.0, Horde.GD_BODY)
 		var g: int = sim.horde.make_guardian(sim, gp.x, gp.y)
 		if String(opt["guard"]) != "rest":
 			sim.horde.wake_t[g] = 0.0
+		if String(opt["guard"]) == "weak":
+			sim.horde.hp[g] = 1.0
 	if sim.inter != null:
 		sim.inter.begin(sim)
 		var F: Dictionary = sim.inter.boss["free"]

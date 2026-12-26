@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Elite-Wächter Tempel gemalt und im Spiel
+Fünf Ansichten, neues Werkzeug für Figuren aus Steinen mit Gelenken: ruht als Statue, erwacht, stampft, schlägt mit dem Pfeilerarm, zerfällt. Film per Klick bestätigt („Passt so“). Ersetzt die gerenderte Figur in Tempel, Schrein, Nebelgrat und Glaswüste, die mit Modell und Haltungsbildern entfernt ist; keine Zahl geändert. Für das Spiellicht abgedunkelt, Zerfallen 0,85 s.
+Tests: `run.py test only=core` 185 PASS, 0 FAIL (ein früherer Lauf mit 1 FAIL beim Rechentempo, der Computer war voll ausgelastet; Wiederholung bestanden), `only=foe` 35 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` PASS. Lasttest und `qa` NOT RUN.
+Dateien: `tests/tools/bildki/waechter.py` (neu), `bossfiguren.py`, `helden.py`, `vorschlaege.py`, `import_assets.py`, `figures3d/guardian.py`, `godot/scripts/view/world_view.gd`, `main.gd`, `godot/assets/figures/guardian_*`, `FirstGame_ArtPack/gegner_2026-12/`, Doku.
+
 ### 26.12.2026 · Claude · Der Erzrivale in allen Richtungen und Bewegungen
 Auftrag „Ja, weitermalen“. Der Ritter ohne Gesicht ist gemalt (fünf Ansichten, dazu Umhang, Rücken und Schwert allein) und als Gliederpuppe gebaut: acht Richtungen, elf Bewegungen, Schein im Helm. Eigene Einfälle: Das Licht geht aus, wenn er schläft, und flammt vor jedem Hieb auf; er schläft auf sein Schwert gestützt und trägt es beim Gehen auf der Schulter. Sein Kampf und die späteren Gestalten fehlen.
 Film abgenommen (Nutzer, Klick „Passt so“). Tests: `only=rival` 11 PASS, `only=interlude` 42 PASS, `only=testmode` 24 PASS, `vault_check` PASS, `qa` PASS. `visual-qa` fand Schwächen in den Haltungen, danach Rundhieb mit beiden Händen, tieferer Stoß, echtes Knien, Schwert auf der Schulter und dunklerer Helm neu gebaut. NOT RUN: Gesamtlauf, Lasttest, Bot-Messung.

@@ -53,11 +53,12 @@ const LIGHT_PROFILES := {
 		"exposure": 1.15, "sun": [Color(0.66, 0.66, 1.0), 0.95, Vector3(-52.0, -38.0, 0.0), 0.35]},
 }
 ## The guardian of the guard places of a run (Horde.K_GUARDIAN, guardian_level_kind): the Wurzelwaechter in the forest,
-## the Torwaechter in the temples and the castle (pixel figures of the template, one image pixel a world pixel), the
-## Goldener Stadtwaechter in the golden city, painted (GUARDIAN_PAINTED), a statue until it rises.
-const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_schrein", "schrein": "guardian_schrein", "nebelgrat": "guardian_schrein",
-	"goldstadt": "golden_guard", "glaswueste": "guardian_schrein"}
-const GUARDIAN_PAINTED := ["golden_guard"]
+## the stone guard of the temple in the temples, the castle and the desert of glass, the Goldener Stadtwaechter in the
+## golden city; those two are painted (GUARDIAN_PAINTED), statues until they rise.
+const GUARDIAN_FIGURE := {"wald": "guardian_wald", "tempel": "guardian_temple", "schrein": "guardian_temple", "nebelgrat": "guardian_temple",
+	"goldstadt": "golden_guard", "glaswueste": "guardian_temple"}
+const GUARDIAN_PAINTED := ["golden_guard", "guardian_temple"]
+const CRUMBLE := 0.85             # seconds the stone guard needs to fall into his stones, he dissolves at the end of it
 ## whose swing glints: the blade of a skeleton (the Laubpavian strikes in eight pictures), the guardian; of the running world
 static var horde_blade: Array = [false, true, true, true]
 ## The other creatures of the forest (Horde.K_FAIRY ..), painted figures like the skeletons; only the forest has them.
@@ -141,6 +142,7 @@ var stage_groups := 0
 var moon := DirectionalLight3D.new()
 var env := Environment.new()
 var _quality_seen := -1           # Settings.stamp the picture of the world was set for
+var crumbles := false             # the guardian of this world falls apart (CRUMBLE)
 var ghosts: Array = []            # the fallen while they dissolve: {x, y, dir, t, facing, who, scale, elite}
 var trail: Array = []             # afterimages of her phase step: {x, y, frame, flip, t}
 var time := 0.0
@@ -239,7 +241,8 @@ func setup(s: Sim) -> void:
 		tables.append(b.table(ACTIONS))
 		add_child(b)
 	var gb := FigureBatch.new()                # the guardian: rests and rises facing down (rows 0 and 5)
-	var guardian: String = GUARDIAN_FIGURE.get(sim.map.world, "guardian_schrein")
+	var guardian: String = GUARDIAN_FIGURE.get(sim.map.world, "guardian_temple")
+	crumbles = guardian == "guardian_temple"
 	gb.setup(guardian, KIND_CAP[Horde.K_GUARDIAN], FigureBatch.PAINTED if guardian in GUARDIAN_PAINTED else FigureBatch.SHADER, 0.5)
 	batches.append(gb)
 	tables.append(gb.table(ACTIONS + ["awaken"]))
@@ -992,6 +995,8 @@ func _horde(dt: float, nb: int) -> int:
 			lit += 1
 		if nb < cap:
 			var bs: float = BLOB_SIZE[k] * scales[i] * (1.0 - 0.4 * clampf(lift / 56.0, 0.0, 1.0))
+			if crumbles and k == Horde.K_GUARDIAN:
+				bs *= 1.45                             # his feet stand far apart
 			mm.set_instance_transform(nb, Transform3D(Basis.from_scale(Vector3(bs, 1, bs * 0.5)), U.to3(ex, ey, eh + 1.2)))
 			mm.set_instance_color(nb, Color(1, 1, 1, 1))
 			nb += 1
@@ -1004,7 +1009,8 @@ func _horde(dt: float, nb: int) -> int:
 		var g: Dictionary = ghosts[gi]
 		g["t"] += dt
 		var rest: bool = g.get("rest", false)
-		var p: float = g["t"] / (REST_FALL if rest else 0.32)
+		var stone: bool = crumbles and g["who"] == Horde.K_GUARDIAN
+		var p: float = g["t"] / (REST_FALL if rest else (CRUMBLE if stone else 0.32))
 		if rest and g["t"] < REST_STAY + REST_FADE:
 			var rc: Array = tables[g["who"]][4][U.dir8(g["facing"])]
 			var rh := map.floor_h(g["x"], g["y"])
@@ -1018,11 +1024,12 @@ func _horde(dt: float, nb: int) -> int:
 			var k2: int = g["who"]
 			var gc: Array = tables[k2][4][U.dir8(g["facing"])]
 			var push := 14.0 * (1.0 - (1.0 - p) * (1.0 - p))
+			var whole := 0.6 if stone else 0.15          # so long nothing of it dissolves
 			var gx: float = g["x"] + U.ldx(push, g["dir"])
 			var gy: float = g["y"] + U.ldy(push, g["dir"])
 			var gh := map.floor_h(gx, gy)
 			batches[k2].add(U.to3(gx, gy, gh), gc[0] + mini(int(p * gc[1]), int(gc[1]) - 1), gc[2], maxf(0.0, 0.5 - p * 2.0), 0.0,
-				Color(1, 1, 1, 0), clampf((p - 0.15) / 0.85, 0.0, 1.0), gh <= 0.0, g["scale"], int(g["elite"]))
+				Color(1, 1, 1, 0), clampf((p - whole) / (1.0 - whole), 0.0, 1.0), gh <= 0.0, g["scale"], int(g["elite"]))
 		gi -= 1
 	for b in batches:
 		b.end()
@@ -1136,8 +1143,8 @@ func _cast_frame(t: float, warn: float, cnt: int) -> int:
 
 ## The picture of the guardian (guardian_dormant_step, guardian_step): resting and rising facing down, walking in its
 ## eight directions, standing in the first walk picture, its blow over the time of the blow, its heavy strike like a
-## painted blow of eight pictures. A painted guardian has two pictures of its blow, up and down: the statue rises by
-## lifting its weapon. Returns [cell, picture].
+## painted blow of eight pictures. The Goldener Stadtwaechter has two pictures of its blow, up and down: the statue rises
+## by lifting its weapon. Returns [cell, picture].
 func _guardian_pose(H: Horde, i: int, act: int) -> Array:
 	var T: Array = tables[Horde.K_GUARDIAN]
 	var down := 6

@@ -78,7 +78,7 @@ F = {
         ("wie heute, neu gemalt", "A hulking monster of thick twisted roots around dark stones, one glowing amber eye, green leaves and orange blossoms on the back, big root claws."),
         ("Baum in alter Rüstung", "a huge walking tree warrior, a hollow trunk grown into the rusty breastplate and one shoulder plate of a giant soldier, thick root legs, one big wooden fist, amber light inside the hollow, moss."),
         ("Hirsch aus Holz und Stein", "a huge heavy stag beast on four thick legs of roots and stone, a wooden skull like face with amber eyes, wide broken branch antlers with a few orange leaves, moss on the back.")]),
-    "waechter_tempel": ("Elite-Wächter Tempel", "Versunkener Tempel. Eine Steinfigur, die weiter Wache hält.", ("guardian_schrein", "walk_down_left", 0), ENEMY, [
+    "waechter_tempel": ("Elite-Wächter Tempel", "Versunkener Tempel. Eine Steinfigur, die weiter Wache hält.", ("guardian_temple", "walk_down_left", 0), ENEMY, [
         ("wie heute, neu gemalt", "A hulking temple golem of pale sandstone blocks with bronze edges, dark teal cloth, small coral branches on the shoulders, two small glowing eyes in a dark helmet."),
         ("steinerner Wächter mit Schild", "a huge walking temple statue of weathered pale stone, a calm carved face with one half broken away, cracks filled with dark green algae, a stone round shield, barnacles and coral on the shoulders."),
         ("ertrunkener Ritter", "a huge drowned temple knight in heavy green corroded bronze armour, water plants hanging from the closed helmet, a ship anchor on a chain as weapon.")]),

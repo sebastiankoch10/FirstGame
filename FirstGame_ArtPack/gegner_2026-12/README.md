@@ -6,5 +6,6 @@ Fertige Atlanten (`.png` mit `.json`), ins Spiel mit `tests/tools/godot/import_a
 - `baboon`: Laubpavian C, über die alten Haltungen gemalt (`tests/tools/bildki/helden.py`, Figur `pavian`).
 - `forest_snake`: Waldschlange C, aus dem gewählten Bild entwickelt (`tests/tools/bildki/wesen.py`, Figur `schlange`).
 - `forest_wisp`, `forest_wisp_great`: Irrlicht klein und groß A, aus den gewählten Bildern bewegt (`tests/tools/bildki/lichter.py`, Figuren `klein` und `gross`).
+- `guardian_temple`: Elite-Wächter Tempel A, aus dem gewählten Bild bewegt (`tests/tools/bildki/waechter.py`, Figur `tempel`).
 
-`haltung/`: die alten Atlanten, aus denen `helden.py` Haltung und Größe nimmt (Laubpavian, Elite-Wächter; die Elite-Wächter sind noch nicht neu gemalt).
+`haltung/`: die alten Atlanten, aus denen `helden.py` Haltung und Größe nimmt (Laubpavian).

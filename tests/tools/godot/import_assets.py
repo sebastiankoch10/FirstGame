@@ -118,7 +118,8 @@ ACTORS = {
     # of the screen (tests/tools/godot/figures3d/guardian.py, rendered by Blender; 23.12.2026), with the actions and
     # picture counts of the pixel sprites of the GameMaker version. Rest and rising only facing down.
     "guardian_wald": {"model": "wald", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8, "vram": True},
-    "guardian_schrein": {"model": "schrein", "actions": ["idle", "awaken", "walk", "attack", "hurt", "death"], "dirs": DIRS8, "vram": True},
+    # the one of the temples is painted (tests/tools/bildki/waechter.py, 26.12.2026)
+    "guardian_temple": {"painted": True, "dirs": DIRS5, "vram": True},
 }
 
 # import settings of an atlas stored compressed in video memory (ACTORS "vram"): BPTC keeps painted pictures whole at

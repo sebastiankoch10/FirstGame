@@ -1,7 +1,7 @@
-"""The two guardians of the guard places at the resolution of the screen (figure rule of 21.12.2026): jointed models
+"""The guardian of the guard places of the forest at the resolution of the screen (figure rule of 21.12.2026): jointed models
 after Codex' boards (FirstGame_ArtPack/enemies/waechter_2026-12), rendered in hard colour steps with a dark contour.
 
-    blender -b -P tests/tools/godot/figures3d/guardian.py -- OUT_DIR [--kind schrein] [--only walk] [--dirs down]
+    blender -b -P tests/tools/godot/figures3d/guardian.py -- OUT_DIR [--only walk] [--dirs down]
 
 Writes OUT_DIR/<kind>/<action>_<dir>_<k>.png, cells of 576 x 576 with the feet on (288, 464): twice the cells of the
 template (their foot line 18 px higher for the toes toward the camera), drawn at half the size in the game. tests/tools/godot/import_assets.py packs the atlas from them.
@@ -236,82 +236,6 @@ def skeleton(J):
         J["foot_" + s] = joint("foot", J["knee_" + s], (x * 0.02, 0, -0.45))
 
 
-# ---------------------------------------------------------------- the gate guardian of the sunken temple
-def build_schrein(J, E):
-    skeleton(J)
-    S, S2 = material("stone", 0.26, 3.6), material("stone2", 0.24, 3.6)
-    Br, Te = material("bronze", 0.08, 5.0), material("teal", 0.1, 4.0)
-    Co, Vo = material("coral", 0.1, 6.0), material("void")
-    hips, torso, head = J["hips"], J["torso"], J["head"]
-    # belt and loincloth
-    rock(hips, (0, 0, 0.02), (0.92, 0.66, 0.34), S2, bevel=0.22, top=1.05)
-    cone(hips, (0, 0, 0.16), 0.55, 0.55, 0.12, Br, seg=12)
-    ball(hips, (0, -0.37, 0.16), (0.2, 0.1, 0.2), Br)
-    for k, (x, ln) in enumerate(((-0.14, 0.78), (0.02, 0.9), (0.17, 0.66))):
-        rock(hips, (x, -0.36, 0.1 - ln / 2), (0.19, 0.06, ln), Te, bevel=0.1, top=1.15, seed=k)
-    # chest: a waist of dark stone, over it the great breastplate with the gate
-    rock(torso, (0, 0, 0.28), (0.82, 0.6, 0.5), S2, bevel=0.25, top=1.2)
-    rock(torso, (0, -0.02, 0.86), (1.3, 0.86, 0.86), S, bevel=0.3, top=1.08)
-    for x in (-0.3, 0.3):                                   # the frame of the gate
-        rock(torso, (x, -0.46, 0.74), (0.11, 0.1, 0.5), S, bevel=0.2)
-    for i in range(7):                                      # its arch
-        a = math.pi * i / 6.0
-        rock(torso, (-0.3 * math.cos(a), -0.46, 0.96 + 0.27 * math.sin(a)), (0.13, 0.1, 0.13), S, rot=(0, math.degrees(a) - 90, 0), bevel=0.2, outline=0.016)
-    rock(torso, (0, -0.44, 0.76), (0.48, 0.03, 0.54), Te, bevel=0.0, outline=0)
-    for x in (-0.12, 0.0, 0.12):                            # the bars in the gate
-        rock(torso, (x, -0.47, 0.76), (0.04, 0.03, 0.54), Vo, bevel=0.0, outline=0)
-    rock(torso, (0, -0.47, 0.5), (0.74, 0.1, 0.11), Br, bevel=0.2)
-    for pts in (((-0.62, -0.42, 1.2), (-0.44, -0.47, 1.05), (-0.5, -0.45, 0.9)), ((0.34, -0.46, 1.24), (0.44, -0.46, 1.08), (0.4, -0.47, 0.98), (0.48, -0.44, 0.82))):
-        tube(torso, pts, 0.014, Vo, taper=0.3, outline=0)
-    for x in (-0.54, 0.54):                                 # bronze bands and rivets
-        rock(torso, (x, -0.4, 0.86), (0.1, 0.16, 0.8), Br, rot=(0, -x * 14, 0), bevel=0.2)
-        for z in (0.6, 0.9, 1.14):
-            ball(torso, (x * 0.98, -0.49, z), (0.07, 0.05, 0.07), Br, sub=2, outline=0.01)
-    cone(torso, (0, 0, 1.3), 0.48, 0.36, 0.16, Br, seg=12)
-    # the cloak on his back
-    for k, (x, ln, tilt) in enumerate(((-0.38, 1.3, 4), (-0.12, 1.62, 1), (0.14, 1.48, -1), (0.4, 1.18, -4))):
-        rock(torso, (x, 0.5 + 0.02 * k, 1.22 - ln / 2), (0.34, 0.07, ln), Te, rot=(7, tilt, 0), bevel=0.06, top=0.8, rough=0.015, seed=k + 5)
-    ball(torso, (0, 0.34, 1.2), (0.95, 0.42, 0.34), Te, rough=0.02, seed=4)
-    # head: a tall pointed helm, a dark visor, two eyes that light when he wakes
-    ball(head, (0, 0, 0.14), (0.62, 0.62, 0.56), S, sub=3)
-    cone(head, (0, 0, 0.42), 0.33, 0.17, 0.44, S, seg=10)
-    ball(head, (0, 0, 0.62), (0.36, 0.36, 0.34), S, sub=2)
-    cone(head, (0, 0, 0.24), 0.37, 0.34, 0.1, Br, seg=8)
-    rock(head, (0, -0.27, 0.5), (0.09, 0.14, 0.5), Te, rot=(24, 0, 0), bevel=0.2)
-    rock(head, (0, -0.29, 0.06), (0.4, 0.14, 0.24), Vo, bevel=0.4)
-    for x in (-0.09, 0.09):
-        E.append(ball(head, (x, -0.37, 0.09), (0.085, 0.05, 0.06), material("glow"), sub=2, outline=0))
-    for s, x in (("l", -1.0), ("r", 1.0)):
-        sh, el, hand = J["sh_" + s], J["el_" + s], J["hand_" + s]
-        ball(sh, (x * 0.04, 0, 0.1), (0.72, 0.72, 0.6), S, seed=3)          # pauldron
-        cone(sh, (x * 0.05, 0, -0.1), 0.37, 0.34, 0.09, Br, seg=12)
-        rock(sh, (x * 0.09, 0, -0.34), (0.32, 0.34, 0.54), S2, rot=(0, -x * 15, 0), bevel=0.3)
-        for k, pts in enumerate((((x * 0.02, 0.0, 0.34), (x * 0.1, -0.02, 0.56), (x * 0.06, -0.03, 0.74)),
-                                 ((x * 0.09, -0.02, 0.53), (x * 0.24, -0.04, 0.6), (x * 0.3, -0.05, 0.72)),
-                                 ((x * 0.2, 0.08, 0.3), (x * 0.38, 0.08, 0.42), (x * 0.4, 0.1, 0.56)))):
-            tube(sh, pts, 0.045, Co, taper=0.55)
-        rock(el, (0, 0, -0.26), (0.46, 0.5, 0.58), S, bevel=0.3, top=0.82)    # forearm, heavier at the wrist
-        cone(el, (0, 0, -0.5), 0.29, 0.29, 0.11, Br, seg=10)
-        ball(el, (0, 0, 0.02), (0.3, 0.3, 0.3), S2)
-        rock(hand, (0, -0.02, -0.1), (0.4, 0.42, 0.3), S, bevel=0.35)
-        for k in range(3):
-            rock(hand, ((k - 1) * 0.13, -0.12, -0.27), (0.11, 0.18, 0.2), S2, rot=(18, 0, 0), bevel=0.3, outline=0.016)
-        # legs
-        rock(J["hip_" + s], (x * 0.04, 0, -0.24), (0.38, 0.42, 0.5), S2, rot=(0, -x * 8, 0), bevel=0.3)
-        ball(J["knee_" + s], (0, -0.14, 0.02), (0.3, 0.26, 0.3), Br)
-        rock(J["knee_" + s], (x * 0.01, 0, -0.24), (0.42, 0.46, 0.48), S, bevel=0.3, top=0.85)
-        cone(J["knee_" + s], (x * 0.01, 0, -0.34), 0.27, 0.27, 0.08, Te, seg=10)
-        rock(J["foot_" + s], (x * 0.01, -0.1, -0.02), (0.46, 0.62, 0.22), S, bevel=0.35)
-        for k in range(3):
-            ball(J["foot_" + s], ((k - 1) * 0.14, -0.42, -0.04), (0.15, 0.2, 0.15), S2, sub=2, outline=0.016)
-    # the stone bolt in his left hand (the screen's right): a long block with two bronze clamps
-    bolt = joint("bolt", J["hand_r"], (0.14, -0.06, -0.14))
-    rock(bolt, (0, 0, 0), (0.44, 0.4, 0.98), S, bevel=0.12, seed=9)
-    rock(bolt, (0, -0.205, 0), (0.2, 0.03, 0.74), Te, bevel=0.0, outline=0)
-    for z in (-0.3, 0.3):
-        rock(bolt, (0, 0, z), (0.52, 0.48, 0.13), Br, bevel=0.2)
-
-
 # ---------------------------------------------------------------- the root guardian of the forest
 def build_wald(J, E):
     skeleton(J)
@@ -526,9 +450,9 @@ def main():
     def dark(action, k, n):                # his eyes are dark while he rests
         return action == "idle" or (action == "awaken" and k < n - 3) or (action == "death" and k > n - 3)
 
-    for kind in opt.get("kind", "schrein,wald").split(","):
+    for kind in ("wald",):
         BASE.clear()
-        render(out, opt, kind, {"schrein": build_schrein, "wald": build_wald}[kind], pose_of, FRAMES, (CELL, CELL), FOOT,
+        render(out, opt, kind, build_wald, pose_of, FRAMES, (CELL, CELL), FOOT,
                ONLY_DOWN, dark)
 
 

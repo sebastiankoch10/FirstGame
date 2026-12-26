@@ -12,7 +12,7 @@ Four frames of one animation share one picture: they come out with the same face
 time. Seed 202 keeps every pose; 11 paints its own. A frame painted more than once comes from the sheet that keeps to
 its pose best; a sheet field in verworfen.json ("sheet/frame", sorted out by eye) is never taken, the sheet named for a
 frame in gewaehlt.json always.
-FIGUR: samurai, arkanistin, fuchs, pavian, waechter_wald, waechter_tempel. The looks are the ones the user chose on 23.12.2026 (art_paths.HEROES_PAINTED). The
+FIGUR: samurai, arkanistin, fuchs, pavian. The looks are the ones the user chose on 23.12.2026 (art_paths.HEROES_PAINTED). The
 old atlases are kept in its folder "haltung". The Samurai was drawn in coarse pixels: her new atlas has twice the
 resolution. Her blade is drawn into every pose as one long slim nodachi before painting, so it is always the same sword.
 """
@@ -84,17 +84,6 @@ FIGURES = {
         "fallen": ("death", 4, "it lies collapsed flat on the ground, low and wide: a heap of dry brown leaves over head and "
                                "back, short silver grey fur on arms and legs, bare grey hands on the ground.",
                    " A cracked bronze temple mask covers the upper half of the face, grey muzzle below it.")},
-    # the two elite guardians, look A (as before, painted anew over the pictures of their 3D models)
-    "waechter_wald": {
-        "atlases": ["guardian_wald"], "home": art_paths.ENEMIES_PAINTED, "scale": 1.0, "out": 1, "fur": "gold", "wide": True,
-        "kind": "hulking monster of roots",
-        "look": "thick twisted brown roots wound around dark grey stones, one glowing amber eye in the chest, green leaves "
-                "and small orange blossoms on back and shoulders, bare branches as horns, big claws of roots."},
-    "waechter_tempel": {
-        "atlases": ["guardian_schrein"], "home": art_paths.ENEMIES_PAINTED, "scale": 1.0, "out": 1, "fur": "grey", "wide": True,
-        "kind": "hulking temple golem",
-        "look": "pale sandstone blocks with bronze edges, dark teal cloth, small red coral branches on the shoulders, two "
-                "small glowing eyes in a dark helmet."},
 }
 
 # old blades find_blade cannot see (yellowish, hidden, or strands of hair taken for one): hand end and tip in the cell

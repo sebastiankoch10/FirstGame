@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbm3x6dc1j77x"
-path.bptc="res://.godot/imported/guardian_schrein.png-68369890a4dd61166ae1729035edd2ae.bptc.ctex"
+uid="uid://kpd5x3pe3gp7"
+path.bptc="res://.godot/imported/guardian_temple.png-5241f4853f0e7a1827dbb3f4a51b3d98.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/figures/guardian_schrein.png"
-dest_files=["res://.godot/imported/guardian_schrein.png-68369890a4dd61166ae1729035edd2ae.bptc.ctex"]
+source_file="res://assets/figures/guardian_temple.png"
+dest_files=["res://.godot/imported/guardian_temple.png-5241f4853f0e7a1827dbb3f4a51b3d98.bptc.ctex"]
 
 [params]
 
