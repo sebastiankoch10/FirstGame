@@ -2,6 +2,7 @@ extends RefCounted
 ## Tests of the attacks of the horde (FoeAttacks, user 25.12.2026: attacks after Path of Exile 2 instead of rows of
 ## balls): every kind hits who stands still and misses who steps aside; what is drawn is what strikes; a wall stops it;
 ## an elite does more of it; who is felled in its leap strikes nothing; the figure and its attack belong together.
+## And the plain blow (Horde._skeleton): the first one lands on who stands still.
 ## Called from run_tests.gd.
 
 var T                              # the runner (run_tests.gd)
@@ -18,6 +19,7 @@ func run_all(runner) -> void:
 	test_stays()
 	test_budget()
 	test_guard()
+	test_blow()
 
 ## An enemy with the attack k at an offset from her, begun at once; it neither walks nor strikes a blow.
 func _with(k: String, dx: float, dy: float = 0.0, big: bool = false) -> Sim:
@@ -281,3 +283,59 @@ func test_guard() -> void:
 		_begin(s, i, "crack", false)
 	T.run(s, 85)
 	T.check("foe: three at once take only one hit", T.near(s.hero.hp, 104.0 - 10.4, 0.01), "hp %f" % s.hero.hp)
+
+## The plain blow (user 26.12.2026: step closer before it): every role walks up to a heroine who stands still and lands
+## its first blow, and every one after it; who steps back while it winds up is not hit.
+func test_blow() -> void:
+	T.check("blow: it winds up within its reach", Horde.ATTACK_FROM < Horde.ATTACK_REACH)
+	for kd in [Horde.K_WARRIOR, Horde.K_SCOUT, Horde.K_GUARD]:
+		var s := _blow_run(kd, 4)
+		var first_swing := -1.0
+		var first_hit := -1.0
+		var swings := 0
+		var hits := 0
+		for n in 480:
+			s.step({})
+			for e in s.take_events():
+				if e["t"] == "enemy_swing":
+					swings += 1
+					if first_swing < 0.0:
+						first_swing = s.time
+				elif e["t"] == "hero_hit":
+					hits += 1
+					if first_hit < 0.0:
+						first_hit = s.time
+			s.hero.hp = s.hero.max_hp
+		T.check("blow: the first blow of role %d lands on her standing still, and all after it" % kd,
+			swings >= 8 and first_hit >= first_swing and first_hit - first_swing < 0.05 and hits == swings,
+			"swing %.2f hit %.2f, %d of %d" % [first_swing, first_hit, hits, swings])
+	var q := _blow_run(Horde.K_WARRIOR, 1)
+	var began := false
+	var struck := false
+	for n in 480:
+		var winds: bool = q.horde.attack_time[0] >= 0.0
+		if began and not winds:
+			break
+		began = began or winds
+		if winds:                          # away from it, at her walking pace
+			var d := U.pdir(q.horde.x[0], q.horde.y[0], q.hero.x, q.hero.y)
+			q.hero.x += U.ldx(Hero.MOVE_SPEED, d)
+			q.hero.y += U.ldy(Hero.MOVE_SPEED, d)
+		q.step({})
+		struck = struck or not T.events(q, "hero_hit").is_empty()
+		q.take_events()
+	T.check("blow: who steps back while it winds up is not hit", began and not struck)
+
+## n enemies of one role round her, plain blows only; her blade rests and their lives never end.
+func _blow_run(kd: int, n: int) -> Sim:
+	var s: Sim = T.quiet()
+	s.heavy.enabled = false
+	s.hero.max_hp = 1.0e6
+	s.hero.hp = s.hero.max_hp
+	for j in n:
+		var a := j * TAU / n + 0.3
+		var i: int = s.horde.spawn_kind(s, s.hero.x + 120.0 * cos(a), s.hero.y + 120.0 * sin(a), kd)
+		s.horde.hp[i] = 1.0e9
+		s.horde.max_hp[i] = 1.0e9
+		s.horde.flags[i] = 0               # a guard without its heavy strike
+	return s

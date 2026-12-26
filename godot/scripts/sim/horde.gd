@@ -47,7 +47,10 @@ const RUSH := 1.8                 # outside the picture the horde rushes in
 const SPACING := 30.0
 const CONTACT_R := 11.0
 const BODY_R := 9.0
-const ATTACK_FROM := 48.0
+# The plain blow of the horde and of elites: it steps up to ATTACK_FROM before it winds up, so the blow lands on who
+# stands still. Has to stay below ATTACK_REACH: from 48 (until 26.12.2026) a warrior struck the air for 18 seconds,
+# because it stands while it strikes (user 26.12.2026, by click: step closer; reach, damage and pace unchanged).
+const ATTACK_FROM := 40.0
 const ATTACK_REACH := 43.0
 const STUN := 0.12                # combat_config: a heavy hit staggers
 const STUN_LOCKOUT := 0.42
@@ -1122,7 +1125,7 @@ func _skeleton(sim, i: int, sdt: float) -> void:
 		attacking = true
 		attack_time[i] = 0.0
 	var strike := false
-	var act := A_WALK if dist > 55.0 else A_IDLE
+	var act := A_WALK if dist > ATTACK_FROM + 7.0 else A_IDLE
 	if attacking:
 		var before := attack_time[i] >= 0.20
 		attack_time[i] += sdt
