@@ -184,6 +184,8 @@ func test_beam_hits() -> void:
 	var b := _dragon(s, 1)
 	s.hero.x = b["x"] + 300.0
 	s.hero.y = b["y"] + 200.0
+	s.hero.max_hp *= 3.0                                       # one beam is more than nine tenths of a life without armour
+	s.hero.hp = s.hero.max_hp
 	_begin(s, b, "beam")
 	for h in s.hazards.list:                                   # every pass stands on her
 		h["sweep_from"] = U.pdir(h["x"], h["y"], s.hero.x, s.hero.y - Hazards.FEET)
@@ -193,7 +195,8 @@ func test_beam_hits() -> void:
 		s.step({})
 		for e in T.events(s, "hero_hit"):
 			hits.append(e["amount"])
-	T.check("dragon: the beam burns her with its damage", hits.size() >= 1 and T.near(hits[0], b["cfg"]["damage"], 0.5), str(hits))
+	T.check("dragon: the beam burns her with its damage", hits.size() >= 1 and T.near(hits[0], b["cfg"]["damage"], 0.5),
+		"%s of %s" % [hits.slice(0, 3), b["cfg"]["damage"]])
 
 func test_script() -> void:
 	var s := _sim()

@@ -97,6 +97,17 @@ func test_most() -> void:
 	s.hazards.step(s)
 	T.check("boss: the next blow after it does kill her", s.lives == lives - 1, "lives %d" % s.lives)
 	s = _sim()
+	hero = s.hero
+	lives = s.lives
+	var start := s.time
+	var after: Array[float] = []
+	for w: Array in [[0.0, 0.05], [0.28, 5.0], [0.31, 5.0]]:  # a small one first must not open the way for two great ones
+		s.time = start + float(w[0])
+		hero.receive(s, hero.max_hp * float(w[1]), 0.0, 0.0, 0.0, "Hieb", false, Hero.BOSS_MOST)
+		after.append(hero.hp)
+	T.check("boss: two great blows close together take nine tenths of a life at most, whatever came before",
+		s.lives == lives and T.near(after[0] - after[2], full * Hero.BOSS_MOST, 0.5), "%s, lives %d of %d" % [after, s.lives, lives])
+	s = _sim()
 	b = _boss(s)
 	T.check("boss: a shot of a boss is bound too, one of the horde is not", T.near(s.bosses.most(b["hid"]), Hero.BOSS_MOST) and s.bosses.most(0) == INF
 		and s.bosses.most(987654) == INF)

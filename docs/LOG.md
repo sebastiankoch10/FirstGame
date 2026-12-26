@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Nur der Vernichtungsangriff tötet auf einmal
+Nutzer, Klick „Treffer deckeln“: Jeder andere Treffer eines Bosses oder Minibosses nimmt höchstens 90 % des Lebens, zusammen innerhalb von 0,3 s (Ergänzung Claude). Verlorene Leben des Bots ohne zu mit Deckel: Grabastronom 15,6 zu 14,3, Maskenprozession 22,6 zu 19,5, Drache 18,2 zu 18,1, Sumpfbehemoth 34,7 zu 34,0, Glasheilige 21,0 zu 20,8.
+Tests: Godot-Logik alle 54 Reihen einzeln, 2525 PASS, 0 FAIL (6 neu, eine Prüfung des Drachen angepasst: Heldin mit mehr Leben); `vault_check.py` PASS; Bot-Messung je 18 gleiche Kämpfe; Lasttest, `qa`, `visual-qa` NOT RUN (kleiner Nachtrag, nichts Sichtbares).
+Dateien: `hero.gd`, `bosses.gd`, `hazards.gd`, `shots.gd`, `boss_hydra.gd` (`godot/scripts/sim/`), `boss_tests.gd`, [[Boss-Design]] E6, Doku.
+
 ### 26.12.2026 · Claude · Sphinx in allen Richtungen und Bewegungen
 Vier Richtungen gemalt, dazu Bilder ohne Flügel und Schwanz; neues Werkzeug für Bosse mit Gliedern. Laufen, Atmen, Aufbäumen und Prankenhieb, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
@@ -141,8 +146,3 @@ Dateien: `hud.gd`, `packs_strip.gd`, `screens.gd`, `test_room_ui.gd` (`godot/scr
 Späher der goldenen Stadt statt des Skelettspähers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Neuer Weg für Tiere mit vielen Beinen: Skizze je Richtung, Bild-KI malt darauf weiter, Glieder per Skript bewegt ([[Bild-KI]]).
 Tests: `run.py import` PASS, Godot-Logik 2236 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Kontrast, lose Krümel PASS; Stand und Größe, Laufen UNKLAR; Ausholen und Reichweite des Stichs, spitze Lappen am Schwanzansatz FAIL (offen, weil der Nutzer genau diese Fassung bestätigt hat); Lasttest NOT RUN.
 Dateien: `tests/tools/bildki/` (`kriecher.py`, `glieder.py`, `male.py`, `wesen.py`), `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/temple_scorpion.*`, `FirstGame_ArtPack/gegner_2026-12/temple_scorpion.*`.
-
-### 25.12.2026 · Claude · Die Samurai läuft ruhig
-Nutzer: „Ich hasse es, dass die Samurai so dumm springt … Das muss irgendwie ruhiger sein“, Vergleich mit Path of Exile. Ursache: Der Kopf sprang zwischen zwei der acht Laufbilder um bis zu 26 Bildpunkte (jetzt höchstens 1), und sie stand fast immer auf demselben Bein. Jetzt bleibt der Oberkörper je Richtung ein vorhandenes Bild und gleitet, die Beine sind ein gerechneter Schritt in 24 Stufen, Haar und Umhang wehen leise, das Neigen ist halb so stark, beim Anhalten gleiten Kopf und Brust an ihren Platz ([[Visuelles Leitbild & Animation]] 4.7, [[Godot-Fassung]] `living_hero.gd`). Tempo und Steuerung unverändert.
-Tests: Godot-Logik 2242 PASS, 0 FAIL (in fünf Teilen gleichzeitig, der Skriptfehler-Punkt zählt je Teil), `vault_check.py` PASS; `visual-qa` fand Mängel an Mantelsaum, Umhangkante und Anhalten, behoben und von Claude an Einzelbildern nachgeprüft; `qa` nicht nötig (unter 150 Zeilen GDScript, keine Kerndatei); Lasttest NOT RUN. Filme `lauf_vergleich.mp4`, `lauf_hieb.mp4`, vom Nutzer per Klick bestätigt („Passt so“).
-Dateien: neu `tests/tools/godot/samurai_run.py`; geändert `build_living.py`, `living_hero.gd`, `world_view.gd`, `figure_living.gdshaderinc`, `living_tests.gd`, Beinbilder der Samurai, Doku.

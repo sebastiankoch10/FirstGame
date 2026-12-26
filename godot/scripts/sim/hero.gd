@@ -127,8 +127,7 @@ var roll_x := 0.0
 var roll_y := 0.0
 var burst_until := -10.0
 var burst_left := 0.0
-var blow_until := -INF            # the moment of a blow of a boss and what is left of BOSS_MOST in it
-var blow_left := 0.0
+var blows: Array[Array] = []       # the blows of bosses within the last BOSS_WINDOW: [moment, life taken]
 var bullet_guard_until := -10.0   # after a shot hit further shots fly through for half a second
 var hp_trail := MAX_HP            # the gold trail of the life globe
 var trail_hold := 0.0
@@ -387,6 +386,14 @@ func burst(sim) -> float:
 		burst_left = max_hp * BURST_SHARE
 	return burst_left
 
+## How much of limit the blows of bosses within the last BOSS_WINDOW have left.
+func _blow_room(now: float, limit: float) -> float:
+	while not blows.is_empty() and (float(blows[0][0]) <= now - BOSS_WINDOW or float(blows[0][0]) > now):
+		blows.pop_front()
+	for w in blows:
+		limit -= float(w[1])
+	return maxf(0.0, limit)
+
 ## Damage on her (player_receive_damage). floor: the least share of her life the hit takes. Returns whether it landed.
 ## Ordinary hits give no invulnerability: every attacker keeps its own pause; she only blinks.
 ## sure: nothing turns it aside (the Vernichtungsangriff of a boss). most: the greatest share of her life it takes
@@ -409,13 +416,10 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 	if floor_share > 0.0:
 		dealt = maxf(dealt, max_hp * floor_share)
 	if most < INF:
-		if sim.time >= blow_until or sim.time < blow_until - BOSS_WINDOW:
-			blow_until = sim.time + BOSS_WINDOW
-			blow_left = max_hp * most
-		dealt = minf(dealt, blow_left)
+		dealt = minf(dealt, _blow_room(sim.time, max_hp * most))
 	var taken: float = sim.abilities.absorb(sim, dealt)       # a shield takes first what would reach her life (pv3_absorb)
 	if most < INF:
-		blow_left = maxf(0.0, blow_left - taken)
+		blows.append([sim.time, taken])
 	hp_trail = maxf(hp_trail, hp)
 	trail_hold = 0.25
 	hp = maxf(0.0, hp - taken)
