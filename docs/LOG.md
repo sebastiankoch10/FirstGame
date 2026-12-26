@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Schakalfürst in allen Richtungen und Bewegungen
+Vier Richtungen gemalt, dazu drei Bilder ohne den vorderen Arm; das Boss-Werkzeug kann jetzt Klingen an Ketten. Laufen, Atmen, Ausholen und Hieb mit beiden Sicheln, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
+Dateien: `tests/tools/bildki/bossfiguren.py`, `FirstGame_ArtPack/gegner_2026-12/jackal_lord.*`, Doku.
+
 ### 26.12.2026 · Claude · Falkenkönig in allen Richtungen und Bewegungen
 Vier Richtungen gemalt, dazu die Flügel allein; das Boss-Werkzeug kann jetzt Arme. Laufen, Atmen, Aufreißen der Flügel und Krallenhieb, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
 Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
@@ -141,8 +146,3 @@ Dateien: `tests/tools/bildki/` (`glieder.py`, `wesen.py`), `tests/tools/godot/im
 
 ### 2026-12-25 · Claude · Lasttest der neuen Welten
 Tempel mit der Arkanistin FAIL (71,4 Bilder je Sekunde, 91,7 % in 1/60 s statt 95 %), alles andere BLOCKED, weil andere Spiele liefen. Dateien: `docs/HANDOFF.md`, `docs/Bugs & Ideen.md`.
-
-### 25.12.2026 · Claude · Leiste neu, Partikelzahl aus dem HUD
-Nutzer: aktive Zauber unten, passive darüber, die Form an der Seite; die Partikel sehen aus wie eine Ressource. Gebaut für das ganze Spiel: zwei Reihen, seitlich Waffe oder Form, die sieben Behältnisse als Rosette statt der Partikel-Kugel, Kugel-Menü in derselben Anordnung ([[Progression & Builds]] „HUD“). Vom Nutzer abgenommen (Klick), das Elementarkonto bleibt nur im Talentfenster.
-Tests: Godot-Logik 2241 PASS, 0 FAIL (davon 5 neu), zusammengeführt 2243 PASS, 0 FAIL; `vault_check.py` PASS; `ui_kit.py --check` PASS; `qa` ohne belegten Fehler, Doku nachgezogen; `visual-qa`: Leiste PASS, Mängel an Kugel-Menü und leeren Kugeln behoben und selbst nachgesehen; Lasttest NOT RUN.
-Dateien: `hud.gd`, `packs_strip.gd`, `screens.gd`, `test_room_ui.gd` (`godot/scripts/ui/`), `hit_tests.gd`, `ui_kit.py`, `ui_kit_pieces.html`, `motes.png` entfernt, Doku.
