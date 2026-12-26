@@ -2,7 +2,7 @@ class_name Sim
 extends RefCounted
 ## The game logic of a run: no nodes, no pictures, no clock of its own. One call of step() is one of the 60 steps of
 ## a second. With the same seed and the same input it runs the same way every time (tests, recordings, measurement).
-## A run lasts 30 minutes in one level of the campaign (Campaign: its world, factors, main elements and bosses); it
+## A run lasts 30 minutes in one level of the campaign (Campaign: its world, factors and bosses); it
 ## ends with the hero's third death, in a level with a boss place when its final boss has fallen (Course), else with the
 ## clock.
 
@@ -43,7 +43,8 @@ var packs := Packs.new()          # the packages of her hits: what each hit thro
 var abilities := Abilities.new()
 var shots := Shots.new()
 var hazards := Hazards.new()
-var foes := FoeAttacks.new()       # what the horde does beside its blow
+var foes := FoeAttacks.new()       # what guardians and the creatures of the forest throw and break open
+var foe_packs := FoePacks.new()    # the blue and yellow packs of the horde
 var bosses := Bosses.new()
 var course := Course.new()        # the course of the level: mist, one gate open, the boss place, the end of the level
 var places := Places.new()        # the places of the run (chests, ruins, guards, altars, springs, shrines, camps) and its goals
@@ -123,6 +124,18 @@ func _init(level_number: int = Campaign.DEFAULT, seed_value: int = 1) -> void:
 	gear.level_index = level_index
 	bosses.main_order.assign(level["bosses"])
 
+## The seed of a run: that of the saved run it goes on with, the one an option asks for (seed=N: tests, films, the test
+## mode), else a new one for every run, so that the cards of the level-ups, the finds, the orbs and the horde differ from
+## run to run (user 26.12.2026). It is saved with the run.
+static func seed_for(resume: Dictionary, opt: Dictionary) -> int:
+	if resume.has("seed"):
+		return int(resume["seed"])
+	if opt.has("seed"):
+		return int(opt["seed"])
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return r.randi_range(1, 2147483645)
+
 func emit(e: Dictionary) -> void:
 	events.append(e)
 
@@ -167,6 +180,7 @@ func next_stage() -> void:
 	shots.clear()
 	hazards.clear()
 	foes.clear()
+	foe_packs.clear(self)
 	progress.clear_particles()
 	use_gen(stage + 1)
 	var sx := map.start.x
@@ -233,6 +247,7 @@ func step(inp: Dictionary) -> void:
 		reactions.step(self)
 		horde.step(self)
 		foes.step(self)
+		foe_packs.step(self)
 		shots.step(self)
 		hazards.step(self)
 		population.step(self)
@@ -265,7 +280,7 @@ func level_done(title: String) -> void:
 ## The same step with a clock on every part (measurements only).
 func _step_measured(inp: Dictionary) -> void:
 	var parts := [["hero", func(): horde.look(hero.x, hero.y); hero.step(self, inp)], ["nav", func(): nav.step(hero.x, hero.y)], ["bosses", func(): bosses.step(self); course.step(self)],
-		["heavy", func(): packs.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self); foes.step(self)],
+		["heavy", func(): packs.clock(self); heavy.step(self); arcane.step(self); wel.step(self)], ["abilities", func(): abilities.step(self); reactions.step(self)], ["horde", func(): horde.step(self); foes.step(self); foe_packs.step(self)],
 		["shots", func(): shots.step(self)], ["hazards", func(): hazards.step(self)], ["population", func(): population.step(self)],
 		["progress", func(): progress.step(self); pickups.step(self); places.step(self); mev.step(self); elements.step(self); gear.step(self)]]
 	for p in parts:
@@ -414,6 +429,7 @@ func _revive() -> void:
 	shots.clear()
 	hazards.clear()
 	foes.clear()
+	foe_packs.put_out()
 	bosses.restart(self)
 	hero.root_time = 0.0
 	hero.poison_time = 0.0

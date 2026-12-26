@@ -99,17 +99,20 @@ func table(actions: Array) -> Array:
 		out.append(row)
 	return out
 
+## The outline of a figure: none, an elite, a blue pack, a follower in a yellow pack (figure.gdshaderinc).
+const RIM := [0.0, 4.0, 16.0, 20.0]
+
 func begin() -> void:
 	n = 0
 
 func add(pos: Vector3, frame: int, flip: bool, flash: float = 0.0, lift: float = 0.0, tint: Color = Color(1, 1, 1, 0), dissolve: float = 0.0, wade: bool = false,
-		size: float = 1.0, rim: bool = false, on_legs: bool = false) -> void:
+		size: float = 1.0, rim: int = 0, on_legs: bool = false) -> void:
 	if n >= capacity:
 		return
 	var sz := size * art
 	multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(sz, sz, sz)), pos))
 	multimesh.set_instance_custom_data(n, Color(float(frame) + clampf(dissolve, 0.0, 1.0) * 0.9,
-		(1.0 if flip else 0.0) + (2.0 if wade else 0.0) + (4.0 if rim else 0.0) + (8.0 if on_legs else 0.0), flash, lift))
+		(1.0 if flip else 0.0) + (2.0 if wade else 0.0) + RIM[rim] + (8.0 if on_legs else 0.0), flash, lift))
 	multimesh.set_instance_color(n, tint)
 	n += 1
 

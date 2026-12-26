@@ -69,7 +69,7 @@ func bench(id: int, rank: int, opt: Dictionary, build: Array = []) -> void:
 	s.test_no_death = true
 	s.bosses.on = false
 	s.elements.interim = false
-	s.horde.elite_next = 1.0e12
+	s.foe_packs.on = false
 	for k in s.pickups.last:
 		s.pickups.last[k] = 1.0e12
 	if opt.has("klass"):

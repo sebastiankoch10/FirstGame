@@ -111,7 +111,7 @@ const MEV_WAVE_PULSE := Color8(210, 230, 255)
 const MEV_PORTAL_PULSE := Color8(190, 140, 255)
 const PLACE_SOUND := {"ruin": "level_up", "altar": "spell_upgrade", "spring": "heal_cast", "shrine": "level_up", "camp": "ui_click"}
 const BLADE_COL := Color(0.9, 0.86, 0.75)                                 # the blade of a skeleton
-const FAM_COL := [Color(0.85, 0.88, 0.95), Color(0.72, 0.60, 1.0), Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
+const FAM_COL := [Color(0.71, 0.41, 0.98), Color(0.51, 0.88, 0.83), Color(0.58, 0.89, 0.24),
 	Color(1.0, 0.5, 0.16), Color(0.4, 0.75, 1.0), Color(1.0, 0.9, 0.78), Color(1.0, 0.36, 0.72), Color(1.0, 0.8, 0.42), Color(1.0, 0.42, 0.2),
 	Color(0.95, 0.24, 0.4), Color(0.66, 0.86, 0.34)]   # Shots.FAM_*: what flashes where a shot hits
 
@@ -263,31 +263,10 @@ func handle(e: Dictionary) -> void:
 			if enabled:
 				glow(_fig(e["x"], e["y"], 8.0), HOSTILE, 3.0, 0.3, 1.0, 0.12)
 				_wet(e["x"], e["y"], 0.7, 0.5, 0.7)
-		"elite_leap":
-			audio.play("heavy_warn", 0.9)
-			if enabled:
-				glow(_fig(e["x"], e["y"], float(e["top"])), HOSTILE, 5.0, 0.2, 0.9, 0.2)
-		"elite_jump":
-			if enabled:
-				_wet(e["x"], e["y"], 0.8, 0.8, 0.7)
-		"elite_land":
-			audio.play("heavy_slam", 1.0)
-			audio.play("e_earth_big", 0.8)
-			rig.add_trauma(0.4)
-			if enabled:
-				var p := _fig(e["x"], e["y"], 10.0)
-				ring(e["x"], e["y"], 10.0, float(e["r"]) * 1.5, 0.3, HOSTILE, 3.0, 0.06)
-				bend(p, float(e["r"]) * 2.0 / U.UNITS_PER_M, 0.7, 0.22)
-				glow(p, Color(1.0, 0.7, 0.5), 7.0, 0.4, 1.6, 0.14)
-				flash(p + Vector3(0, 0.4, 0), HOSTILE, 10.0, 7.0, 0.3)
-				burst("spark", p, 0.6)
-				_wet(e["x"], e["y"], 1.0, 0.9, 1.0)
-				if sim.map.is_dry(e["x"], e["y"]):
-					mark(e["x"], e["y"], float(e["r"]) * 2.0 / U.UNITS_PER_M, 4.0, 0.5, 0.12, 2.5, HOSTILE)
 		"elite_call":
 			audio.play("e_dark_cast", 0.8)
 			if enabled:
-				ring(e["x"], e["y"], 6.0, 60.0, 0.3, Color(0.75, 0.45, 1.0), 2.4, 0.07)
+				foes.packs.called(e)
 		"shield_break":
 			audio.play("e_ice_hit", 0.8)
 			if enabled:
@@ -322,11 +301,6 @@ func handle(e: Dictionary) -> void:
 				boss.doom(String(sim.bosses.by_hid(int(e["owner"])).get("key", "")))
 			elif int(e.get("owner", 0)) != 0:
 				boss.strike(e)
-			elif e["kind"] == "frost":
-				if crowd("frost") < 3:
-					audio.play("e_ice_cast", 0.35)
-			elif e["kind"] == "toxic":
-				audio.play("e_dark_cast", 0.6)
 			elif String(e["kind"]).begins_with("forest_"):
 				_forest_burst(e)
 		"shot_hit":

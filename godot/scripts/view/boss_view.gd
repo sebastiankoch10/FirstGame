@@ -393,7 +393,7 @@ func _mini(b: Dictionary) -> void:
 	# an outline in the colour of its runes: a blue guardian would sink into a blue floor without it
 	var rc: Color = MINI_RUNE.get(def.id, Color(1, 1, 1))
 	(fig.multimesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("rim_color", rc)
-	fig.add(U.to3(b["x"], b["y"], gh), int(fig.anims["pose"][0]) + frame, float(b["facing"]) < 0.0, flash, 0.0, Color(1, 1, 1, 0), dissolve, false, 1.0, true)
+	fig.add(U.to3(b["x"], b["y"], gh), int(fig.anims["pose"][0]) + frame, float(b["facing"]) < 0.0, flash, 0.0, Color(1, 1, 1, 0), dissolve, false, 1.0, 1)
 	var shade := 1.0 - dissolve
 	if dissolve < 0.5:
 		_regalia(b, def, rc, gh)

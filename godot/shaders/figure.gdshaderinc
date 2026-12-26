@@ -33,7 +33,8 @@ uniform float light_cap = 1.25;   // lamps and effect lights add up to no more t
 uniform float light_hue = 1.0;     // how much of the hue of a light falls on the figure: the heroine takes less, so a red hit leaves her her colours
 uniform float wade_px = 6.0;
 uniform vec4 water_tint : source_color = vec4(0.05, 0.13, 0.2, 0.6);
-uniform vec4 rim_color : source_color = vec4(1.0, 0.66, 0.2, 1.0);   // outline of an elite
+uniform vec4 rim_color : source_color = vec4(1.0, 0.66, 0.2, 1.0);   // outline of an elite, the leader of a yellow pack
+uniform vec4 rim_blue : source_color = vec4(0.16, 0.42, 1.0, 1.0);    // ... of a blue pack
 
 varying vec2 v_uv;
 varying vec2 v_px;
@@ -47,14 +48,14 @@ varying vec2 v_cell0;
 varying float v_cut;
 
 void vertex() {
-	// INSTANCE_CUSTOM: frame + dissolve * 0.9, mirrored (+2: wading, +4: outline of an elite), white flash, lift in art
-	// pixels. COLOR: tint, a = tilt (radians). The scale of the instance transform is the drawn size of the figure.
+	// INSTANCE_CUSTOM: frame + dissolve * 0.9, mirrored (+2: wading, +4: outline of an elite, +16: of a blue pack,
+	// +20: of the followers of a yellow one), white flash, lift in art pixels. COLOR: tint, a = tilt (radians). The scale of the instance transform is the drawn size of the figure.
 	float fr = floor(INSTANCE_CUSTOM.x + 0.0001);
 	v_dissolve = (INSTANCE_CUSTOM.x - fr) / 0.9;
 	float bits = floor(INSTANCE_CUSTOM.y + 0.5);
 	float flip = mod(bits, 2.0);
 	v_wade = mod(floor(bits / 2.0), 2.0);
-	v_rim = mod(floor(bits / 4.0), 2.0);
+	v_rim = mod(floor(bits / 4.0), 2.0) + 2.0 * mod(floor(bits / 16.0), 2.0);
 	float size = length(MODEL_MATRIX[0].xyz);
 	v_flash = INSTANCE_CUSTOM.z;
 	v_tint = COLOR.rgb;
@@ -167,11 +168,16 @@ void fragment() {
 		near += texture(atlas, clamp(v_uv + px * 0.7, lo, hi)).a + texture(atlas, clamp(v_uv - px * 0.7, lo, hi)).a
 			+ texture(atlas, clamp(v_uv + vec2(px.x, -px.y) * 0.7, lo, hi)).a + texture(atlas, clamp(v_uv + vec2(-px.x, px.y) * 0.7, lo, hi)).a;
 #endif
+		if (near < 0.5 && v_rim > 1.5) {       // a pack must be told from the horde at a glance: its line is twice as wide
+			vec2 p2 = px * 2.0;
+			near = texture(atlas, clamp(v_uv + vec2(p2.x, 0.0), lo, hi)).a + texture(atlas, clamp(v_uv - vec2(p2.x, 0.0), lo, hi)).a
+				+ texture(atlas, clamp(v_uv + vec2(0.0, p2.y), lo, hi)).a + texture(atlas, clamp(v_uv - vec2(0.0, p2.y), lo, hi)).a;
+		}
 		if (near < 0.5) {
 			discard;
 		}
 		ALBEDO = vec3(0.0);
-		EMISSION = rim_color.rgb * 1.6;
+		EMISSION = v_rim < 1.5 ? rim_color.rgb * 1.6 : (v_rim < 2.5 ? rim_blue.rgb * 2.2 : rim_color.rgb * vec3(0.62, 0.50, 0.40));
 		ROUGHNESS = 1.0;
 	} else {
 	vec3 base = c.rgb * v_tint;

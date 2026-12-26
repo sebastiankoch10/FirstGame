@@ -217,12 +217,14 @@ func _wave_step(sim, e: Dictionary, d: float) -> void:
 			_msg("Wellenkreis gehalten!", 4.0)
 			sim.emit({"t": "mev_done", "kind": "wave", "x": e["x"], "y": e["y"]})
 
-## One wave round the circle (the last with an elite), from the level's own enemies.
+## One wave round the circle (the last with a yellow pack), from the level's own enemies.
 func _wave_spawn(sim, e: Dictionary) -> void:
 	var H: Horde = sim.horde
 	var n: int = WAVE_COUNTS[e["wave"]]
 	var last: bool = e["wave"] == WAVE_COUNTS.size() - 1
 	var made := 0
+	var pack: Array = []
+	var kd: int = sim.foe_packs.kind_of(sim) if last else 0
 	for i in n * 2:
 		if made >= n:
 			break
@@ -232,14 +234,14 @@ func _wave_spawn(sim, e: Dictionary) -> void:
 		var py: float = e["y"] + U.ldy(r * 0.8, a)
 		if sim.map.blocked(px, py, 22.0):
 			continue
-		var k := H.spawn(sim, px, py)
-		if k < 0:
-			continue
-		if last and made == 0 and H.flags[k] & Horde.F_ELITE == 0:
-			H.elite_index += 1
-			H.make_elite(sim, k, H.elite_index, [])
+		var packed := last and pack.size() < 7            # the last wave brings a yellow pack
+		var k := H.spawn_kind(sim, px, py, kd) if packed else H.spawn(sim, px, py)
+		if packed:
+			pack.append(k)
 		e["live"].append(H.ids[k])
 		made += 1
+	if not pack.is_empty():
+		sim.foe_packs.make(sim, pack, FoePacks.YELLOW)
 	e["wave"] += 1
 	e["t"] = 0.0
 

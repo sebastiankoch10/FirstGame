@@ -39,9 +39,10 @@ extends Node3D
 ## pictures: room_panel_at=<step> opens the menu, room_nolist, room_scroll=N rows, room_drag=<row of the book> carries
 ## it, room_mouse=x,y puts the pointer there), pack=N (films of one ability: a group of N skeletons stands pack_dx=U units right of
 ## her, with the strength of the run's minute; pack_refill: a new group when it is gone),
-## foe_show=crack,leap (films of the attacks of the horde, FoeAttacks: one enemy after the other strikes with the next
-## of them from foe_dist=U units, foe_from=<degrees>; 1: all of this world; foe_big: as an elite), nolevelup (no level-up
-## window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
+## pack_show=fire,yellow:storm+beam (films of the packs, FoePacks: one blue pack after the other with the next ability,
+## "yellow:" a yellow one; 1: the whole pool; pack_n=N bodies, pack_kind=<role>, pack_secs=S each,
+## pack_life=F share of its life, foe_dist=U,
+## foe_from=<degrees>), nolevelup (no level-up window), stop_on=<event,event> (the run ends stop_after=N steps after the stop_n-th such event, default 3),
 ## story (the sentences of the story as in a real game, a save game without any found; story_all: all of them found,
 ## for the page Chronik with pause_at=N pause_tab=4, story_say=<id>:<step> says the one of data/story.json there,
 ## story_whisper=S a skeleton whispers from that second, story_end=N the question at the very end begins at step N,
@@ -100,7 +101,8 @@ var _run_gone := false            # the run ended: its saved copy is removed
 var _stop_on: Array = []          # stop_on: the events counted towards the end of a film
 var _stop_n := 0                  # how many came
 var _stop_at := -1                # the step the film ends, -1 not yet
-var _foe_n := 0                   # foe_show: how many have struck
+var _foe_n := 0                   # pack_show: how many packs have come
+var _shown_t := 0                 # ... and the steps the one there still has
 var _pack_wait := 0               # pack_refill: steps until the next group
 var _rx_wait := 30               # rx=: steps until the next reaction
 var _rx_count := 0
@@ -124,7 +126,7 @@ func _ready() -> void:
 	if not Saves.launch.is_empty():        # the run the title chose
 		lv = Campaign.clamp_index(int(Saves.launch.get("level", lv)))
 		klass = String(Saves.launch.get("class", "samurai"))
-	sim = Sim.new(lv, int(resume.get("seed", opt.get("seed", "1"))))
+	sim = Sim.new(lv, Sim.seed_for(resume, opt))
 	sim.set_class("mage" if klass in ["mage", "arkanistin", "arcanist"] else "samurai")
 	var story_pics: bool = opt.keys().any(func(k): return String(k).begins_with("story"))
 	sim.story.on = story_pics             # a picture with one of its options has the names of the story from the start
@@ -508,45 +510,41 @@ func _pack() -> void:
 			kd = int(opt["pack_kind"])
 		sim.horde.spawn_kind(sim, p.x, p.y, kd)
 
-## Films of the attacks of the horde (foe_show): when nobody strikes, the next one stands there and begins.
-func _foe_show() -> void:
-	var F := sim.foes
+## Films of the packs (pack_show=<ability>[+<ability>],...: blue packs one after the other; "yellow:" before it: a yellow
+## one; 1: all of the pool): when nobody is left, the next pack comes from the right.
+func _pack_show() -> void:
 	var H := sim.horde
-	F.on = false
-	for z in sim.hazards.list:
-		if z.has("foe") and z["foe"] != "puddle" and z["foe"] != "burn":
+	for i in H.count:
+		if H.hp[i] > 0.0 and H.flags[i] & Horde.F_BOSS == 0 and _shown_t > 0:
+			_shown_t -= 1
 			return
-	if not F.acts.is_empty() or sim.shots.n > 0:
-		return
-	for i in range(H.count - 1, -1, -1):           # it falls as ever, but leaves nothing behind
-		sim.emit({"t": "enemy_death", "x": H.x[i], "y": H.y[i], "dir": H.facing[i] + 180.0, "kind": 0, "facing": H.facing[i], "burning": false,
-			"who": H.kind[i], "elite": false, "scale": H.scale[i], "eaten": false})
-		H.drop(i)
+	if _shown_t <= 0:
+		for i in range(H.count - 1, -1, -1):
+			if H.pack[i] != 0:
+				H.drop(i)
 	_pack_wait -= 1
 	if _pack_wait > 0:
 		return
-	_pack_wait = 34
-	var here: Array = FoeAttacks.BY_WORLD.get(String(sim.map.world), FoeAttacks.BY_WORLD["schrein"])
-	var want: Array = Array(String(opt["foe_show"]).split(",")) if opt["foe_show"] != "1" else here + (["leaves", "venom", "flames"] if String(sim.map.world) == "wald" else [])
-	var k: String = want[_foe_n % want.size()]
+	_pack_wait = 50
+	_shown_t = int(opt.get("pack_secs", "9")) * 60
+	var want := PackedStringArray(FoePacks.POOL.keys()) if opt["pack_show"] == "1" else String(opt["pack_show"]).split(",")
+	var w := want[_foe_n % want.size()]
 	_foe_n += 1
-	var kd: int = here.find(k)
-	if kd < 0:
-		kd = FoeAttacks.OF_OTHERS.find_key(k) if String(sim.map.world) == "wald" and FoeAttacks.OF_OTHERS.values().has(k) else Horde.K_WARRIOR
+	var yellow := w.begins_with("yellow:")
+	var abils: Array = Array(w.trim_prefix("yellow:").split("+"))
+	if not FoePacks.POOL[abils[0]]["blue"]:
+		yellow = true
+	var n := int(opt.get("pack_n", "7"))
 	var a := float(opt.get("foe_from", "0"))
-	var d := minf(float(opt.get("foe_dist", "210")), float(F.numbers(k, opt.has("foe_big"))["to"]) - 5.0)
-	var i := H.spawn_kind(sim, sim.hero.x + U.ldx(d, a), sim.hero.y + U.ldy(d, a), kd)
-	if opt.has("foe_big") and kd <= Horde.K_GUARD:
-		H.make_elite(sim, i, 1, [])
-		H.elites[H.ids[i]]["bp_t"] = 1.0e9
-	H.speed[i] = 0.0
-	H.fh_cd[i] = 1.0e9
-	F.begin(sim, i, opt.has("foe_big"))
-	var A: Dictionary = F.acts[H.ids[i]]
-	A["k"] = k
-	A["D"] = F.numbers(k, opt.has("foe_big"))
-	A["wind"] = A["D"]["wind"]
-	A["left"] = int(A["D"].get("waves", 1))
+	var d := float(opt.get("foe_dist", "330"))
+	var who: Array = []
+	for k in n:
+		var q := Population._spot(Vector2(sim.hero.x + U.ldx(d, a), sim.hero.y + U.ldy(d, a)), k, 40.0)
+		var p: Vector2 = sim.map.resolve(q.x, q.y, Horde.BODY_R)
+		who.append(H.spawn_kind(sim, p.x, p.y, int(opt.get("pack_kind", "0"))))
+	sim.foe_packs.make(sim, who, FoePacks.YELLOW if yellow else FoePacks.BLUE, abils, false)
+	for i in who:
+		H.hp[i] *= float(opt.get("pack_life", "1"))
 
 ## pack_refill: when no ordinary enemy is left, a new group a second later.
 func _pack_refill() -> void:
@@ -665,8 +663,8 @@ func _physics_process(_dt: float) -> void:
 			load_test.step(sim)
 		if opt.has("pack_refill"):
 			_pack_refill()
-		if opt.has("foe_show"):
-			_foe_show()
+		if opt.has("pack_show"):
+			_pack_show()
 		if opt.has("rx"):
 			_demo_reaction()
 		sim.step(inp)

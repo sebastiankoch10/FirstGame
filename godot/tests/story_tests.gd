@@ -45,7 +45,7 @@ func _sim(level: int = 0, found: Array = [], calm: bool = true) -> Sim:
 	if calm:                          # nobody comes and nothing is cast
 		s.abilities.enabled = false
 		s.population.on = false
-		s.foes.on = false
+		s.foe_packs.on = false
 	s.story.found = found.duplicate()
 	s.story.begin(s, 7)
 	return s

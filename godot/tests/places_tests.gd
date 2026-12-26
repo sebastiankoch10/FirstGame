@@ -219,9 +219,9 @@ func test_guard() -> void:
 		if H.flags[i] & Horde.F_REST != 0 and H.guard_of[i] == o["ref"] and i != g:
 			escorts.append(i)
 	var E: Dictionary = H.elites.get(o["ref"], {})
-	T.check("places: a guard place is its guardian, an elite without traits, leap or poison", g >= 0 and H.kind[g] == Horde.K_GUARDIAN
+	T.check("places: a guard place is its guardian, an elite without abilities and without a pack", g >= 0 and H.kind[g] == Horde.K_GUARDIAN
 		and H.flags[g] & (Horde.F_ELITE | Horde.F_GUARDIAN | Horde.F_REST) == (Horde.F_ELITE | Horde.F_GUARDIAN | Horde.F_REST)
-		and (E["traits"] as Array).is_empty() and E["ability"] == "" and T.near(H.speed[g], Horde.GD_SPEED) and T.near(H.body_r[g], Horde.GD_BODY)
+		and (E["traits"] as Array).is_empty() and H.pack[g] == 0 and T.near(H.speed[g], Horde.GD_SPEED) and T.near(H.body_r[g], Horde.GD_BODY)
 		and T.near(H.max_hp[g], Horde.elite_life(s.time, s.level_hp)))
 	T.check("places: with three escorts that rest with it", escorts.size() == Places.GUARD_ESCORTS)
 	T.check("places: the guard place says so itself, not as an elite of the horde", T.events(s, "elite_spawn").is_empty()

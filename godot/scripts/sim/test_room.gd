@@ -20,7 +20,7 @@ const NOTE_COL := Color8(238, 207, 133)
 const BOOK_FIRST: Array[int] = [630, 601, 612, 624, 686, 118, 693, 640, 671, 652, 631, 606, 610, 625, 406, 704, 716, 722, 730, 741]
 ## What the menu calls (troom_enemy_kinds without the fairy, the snake and the wisp: the horde has the three roles of
 ## the skeletons only, user 21.12.2026).
-const KINDS := [["warrior", "Skelettkrieger"], ["scout", "Skelettspaeher"], ["guard", "Skelettwache"], ["elite", "Elite-Krieger"],
+const KINDS := [["warrior", "Skelettkrieger"], ["scout", "Skelettspaeher"], ["guard", "Skelettwache"], ["blue", "Blaues Pack"], ["yellow", "Gelbes Pack"],
 	["fairy", "Waldfee"], ["snake", "Waldschlange"], ["wisp", "Irrwisch"], ["wisp_great", "Grosser Irrwisch"]]
 
 var minute := 10                  # the strength of the enemies (troom_minute): 0-30
@@ -195,8 +195,8 @@ static func count_step(n: int, d: int) -> int:
 		return 1 if n <= 10 else n - 10
 	return 10 if n < 10 else ((100 if d > 1 else 1) if n >= 100 else n + 10)
 
-## troom_spawn: n enemies of a kind round her, 240-360 away, with the strength of the minute; an elite is a warrior made
-## an elite of the minute (elite_force). Returns how many came.
+## troom_spawn: n enemies of a kind round her, 240-360 away, with the strength of the minute; blue and
+## yellow: n packs of the minute (at most five; FoePacks). Returns how many came.
 func spawn(sim, kind: String, n: int) -> int:
 	var H: Horde = sim.horde
 	var hero: Hero = sim.hero
@@ -204,17 +204,22 @@ func spawn(sim, kind: String, n: int) -> int:
 	var kd: int = {"scout": Horde.K_SCOUT, "guard": Horde.K_GUARD, "fairy": Horde.K_FAIRY, "snake": Horde.K_SNAKE, "wisp": Horde.K_WISP,
 		"wisp_great": Horde.K_WISP_GREAT}.get(kind, Horde.K_WARRIOR)
 	var t: float = sim.time
-	sim.time = minute * 60.0       # the life and the traits of an elite are those of the minute
+	sim.time = minute * 60.0       # the life and the abilities of a pack are those of the minute
+	var pack := kind == "blue" or kind == "yellow"
+	if pack:
+		n = mini(n, 5)
 	for k in n:
 		var a: float = k * 137.5 + sim.rng.randf() * 30.0
 		var d: float = 240.0 + sim.rng.randf() * 120.0
 		var px := clampf(hero.x + U.ldx(d, a), play.position.x + 40.0, play.end.x - 40.0)
 		var py := clampf(hero.y + U.ldy(d, a), play.position.y + 40.0, play.end.y - 40.0)
 		var p: Vector2 = sim.map.resolve(px, py, Horde.BODY_R)
-		var i := H.spawn_kind(sim, p.x, p.y, kd)
-		if kind == "elite":
-			H.elite_index += 1
-			H.make_elite(sim, i, H.elite_index, null, k == 0)
+		var who: Array = [H.spawn_kind(sim, p.x, p.y, kd)]
+		if pack:
+			for m in 6:
+				var q: Vector2 = sim.map.resolve(p.x + U.ldx(30.0, m * 60.0), p.y + U.ldy(30.0, m * 60.0), Horde.BODY_R)
+				who.append(H.spawn_kind(sim, q.x, q.y, kd))
+			sim.foe_packs.make(sim, who, FoePacks.BLUE if kind == "blue" else FoePacks.YELLOW, [], k == 0)
 	sim.time = t
 	return n
 
