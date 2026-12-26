@@ -4,6 +4,11 @@ updated: 2026-12-26
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 26.12.2026 · Claude · Falkenkönig in allen Richtungen und Bewegungen
+Vier Richtungen gemalt, dazu die Flügel allein; das Boss-Werkzeug kann jetzt Arme. Laufen, Atmen, Aufreißen der Flügel und Krallenhieb, Film per Klick bestätigt („Passt so“). Noch nicht im Spiel.
+Tests: `vault_check.py` PASS; Godot-Logik NOT RUN (kein Spielcode); `visual-qa` NOT RUN (kommt mit dem Einbau).
+Dateien: `tests/tools/bildki/bossfiguren.py`, `FirstGame_ArtPack/gegner_2026-12/falcon_king.*`, Doku.
+
 ### 26.12.2026 · Claude · Nur der Vernichtungsangriff tötet auf einmal
 Nutzer, Klick „Treffer deckeln“: Jeder andere Treffer eines Bosses oder Minibosses nimmt höchstens 90 % des Lebens, zusammen innerhalb von 0,3 s (Ergänzung Claude). Verlorene Leben des Bots ohne zu mit Deckel: Grabastronom 15,6 zu 14,3, Maskenprozession 22,6 zu 19,5, Drache 18,2 zu 18,1, Sumpfbehemoth 34,7 zu 34,0, Glasheilige 21,0 zu 20,8.
 Tests: Godot-Logik alle 54 Reihen einzeln, 2525 PASS, 0 FAIL (6 neu, eine Prüfung des Drachen angepasst: Heldin mit mehr Leben); `vault_check.py` PASS; Bot-Messung je 18 gleiche Kämpfe; Lasttest, `qa`, `visual-qa` NOT RUN (kleiner Nachtrag, nichts Sichtbares).
@@ -141,8 +146,3 @@ Tempel mit der Arkanistin FAIL (71,4 Bilder je Sekunde, 91,7 % in 1/60 s statt 9
 Nutzer: aktive Zauber unten, passive darüber, die Form an der Seite; die Partikel sehen aus wie eine Ressource. Gebaut für das ganze Spiel: zwei Reihen, seitlich Waffe oder Form, die sieben Behältnisse als Rosette statt der Partikel-Kugel, Kugel-Menü in derselben Anordnung ([[Progression & Builds]] „HUD“). Vom Nutzer abgenommen (Klick), das Elementarkonto bleibt nur im Talentfenster.
 Tests: Godot-Logik 2241 PASS, 0 FAIL (davon 5 neu), zusammengeführt 2243 PASS, 0 FAIL; `vault_check.py` PASS; `ui_kit.py --check` PASS; `qa` ohne belegten Fehler, Doku nachgezogen; `visual-qa`: Leiste PASS, Mängel an Kugel-Menü und leeren Kugeln behoben und selbst nachgesehen; Lasttest NOT RUN.
 Dateien: `hud.gd`, `packs_strip.gd`, `screens.gd`, `test_room_ui.gd` (`godot/scripts/ui/`), `hit_tests.gd`, `ui_kit.py`, `ui_kit_pieces.html`, `motes.png` entfernt, Doku.
-
-### 25.12.2026 · Claude · Tempelskorpion fertig und im Spiel
-Späher der goldenen Stadt statt des Skelettspähers, Filme per Klick bestätigt („Passt so“), Zahlen unverändert. Neuer Weg für Tiere mit vielen Beinen: Skizze je Richtung, Bild-KI malt darauf weiter, Glieder per Skript bewegt ([[Bild-KI]]).
-Tests: `run.py import` PASS, Godot-Logik 2236 PASS, 0 FAIL; `vault_check.py` PASS; `visual-qa` einmal: Kontrast, lose Krümel PASS; Stand und Größe, Laufen UNKLAR; Ausholen und Reichweite des Stichs, spitze Lappen am Schwanzansatz FAIL (offen, weil der Nutzer genau diese Fassung bestätigt hat); Lasttest NOT RUN.
-Dateien: `tests/tools/bildki/` (`kriecher.py`, `glieder.py`, `male.py`, `wesen.py`), `tests/tools/godot/import_assets.py`, `godot/scripts/view/world_view.gd`, `godot/assets/figures/temple_scorpion.*`, `FirstGame_ArtPack/gegner_2026-12/temple_scorpion.*`.

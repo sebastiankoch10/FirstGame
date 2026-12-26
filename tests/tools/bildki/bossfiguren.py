@@ -1,4 +1,4 @@
-"""Movement of the painted bosses out of their five standing pictures (Sphinx, 26.12.2026). Nothing is painted anew, so it
+"""Movement of the painted bosses out of their five standing pictures (Sphinx and falcon king, 26.12.2026). Nothing is painted anew, so it
 is the same creature in every picture. The whale has its own tool, wal.py; the maths on the graphics card comes from there.
 
 Started with the Python of the image AI, which has torch (C:/BildKI/ComfyUI_windows_portable/python_embeded/python.exe -s):
@@ -10,12 +10,15 @@ Started with the Python of the image AI, which has torch (C:/BildKI/ComfyUI_wind
 BOSSES[figure]["views"][view], all in pixels of the standing picture: "mid" where it stands, "ahead" one lunge forward,
 "parts" from the farthest to the nearest: kind, outline, root, tip and where it is drawn ("back" or "front" of the body).
 A wing turns round its root, a leg keeps its root on the body and its paw where the step wants it, a tail swings. "phase" of
-a leg in the walk, "strike": the paw that strikes.
+a leg in the walk, "strike": the paw that strikes. An arm turns stiffly round its shoulder.
 "hangs": a tail that goes along with a leg. "twin": a leg or wing hidden behind its neighbour is that part
 again, moved and darker. "bare": the same picture painted without its wings or its tail, for what lies under them, "only":
-where it is used. "gap": where background is shut in between two limbs.
+where it is used. "patch": the only place where
+a painted cover is used. "from": the picture a part is cut out
+of, "whole": all of it that lies in here. "gap": where background is shut in between two limbs.
 "head": (where the bend begins, where it is whole, degrees, shift); "chin": what goes down when it roars.
 """
+import io
 import json
 import math
 import sys
@@ -39,6 +42,7 @@ RAISE = (0.35, 0.8, 1.0, 1.0, 0.1, 0.0, 0.0, 0.0)           # the striking paw
 REACH = (-0.2, -0.3, -0.2, -0.1, 1.0, 1.0, 0.8, 0.3)
 WINGS = (0.4, 0.9, 1.2, 1.25, -0.9, -1.1, -0.6, -0.1)
 ROAR = (0.2, 0.5, 0.9, 1.0, 1.0, 0.7, 0.4, 0.1)
+ARMS = (0.35, 0.8, 1.0, 1.0, -0.7, -1.0, -0.7, -0.2)
 FIRE = (0.2, 0.5, 0.85, 1.0, 1.0, 0.6, 0.3, 0.1)
 
 
@@ -52,6 +56,16 @@ def leg(phase, outline, root, tip, where, strike=False):
 
 def tail(outline, root, tip, where):
     return {"kind": "tail", "outline": outline, "root": root, "tip": tip, "where": where}
+
+
+def arm(outline, root, tip, where, up, down):
+    """up / down: degrees clockwise when it draws back and when it has struck."""
+    return {"kind": "arm", "outline": outline, "root": root, "tip": tip, "where": where, "turn": (up, down)}
+
+
+def still(outline):
+    """What lies over an arm and goes with the body: a shoulder plate."""
+    return {"kind": "still", "outline": outline, "root": outline[0], "tip": outline[1], "where": "front"}
 
 
 BOSSES = {"sphinx": {"atlas": "ruin_sphinx", "height": 540, "tall": 890, "fire": (0.18, 1.0, 0.86), "views": {
@@ -97,6 +111,57 @@ BOSSES = {"sphinx": {"atlas": "ruin_sphinx", "height": 540, "tall": 890, "fire":
         wing([(1015, 50), (720, 70), (690, 160), (640, 230), (612, 255), (612, 400), (640, 428), (700, 445), (780, 600), (1015, 600)], (615, 310), (960, 300), "front")],
         "head": ((525, 330), (520, 180), 0, (0, -14))}}}}
 
+# the falcon king stands alike from the front and at an angle
+KING = {
+    "wings": [
+        wing([(50, 30), (380, 50), (335, 110), (345, 180), (400, 240), (392, 275), (340, 298), (314, 326), (330, 370), (400, 450), (398, 530), (270, 620), (60, 690), (10, 420)], (395, 285), (60, 300), "back"),
+        wing([(975, 30), (650, 45), (700, 110), (695, 180), (635, 250), (650, 285), (690, 300), (716, 326), (700, 370), (636, 450), (640, 530), (760, 620), (965, 700), (1020, 420)], (635, 285), (960, 300), "back")],
+    "legs": [
+        leg(0.0, [(440, 605), (446, 690), (402, 720), (417, 760), (397, 840), (410, 912), (270, 952), (222, 947), (232, 888), (298, 870), (298, 850), (328, 820), (323, 770), (298, 720), (303, 690), (325, 662), (350, 645), (400, 622)], (410, 620), (365, 860), "back"),
+        leg(0.5, [(552, 625), (590, 657), (660, 662), (700, 715), (738, 750), (738, 800), (777, 890), (817, 960), (807, 997), (693, 1002), (683, 935), (678, 880), (622, 800), (608, 740), (570, 705), (550, 680)], (605, 655), (730, 890), "back")],
+    "arms": [
+        arm([(325, 380), (400, 372), (403, 440), (385, 462), (342, 457), (325, 512), (242, 562), (232, 590), (224, 640), (205, 692), (182, 700), (160, 665), (135, 660), (130, 768), (92, 700), (92, 650), (128, 598), (163, 545), (198, 500), (243, 425), (262, 398), (290, 425), (310, 410)], (368, 368), (130, 690), "front", 52, -38),
+        arm([(638, 365), (700, 348), (737, 398), (752, 430), (790, 410), (802, 450), (822, 470), (832, 550), (853, 570), (857, 620), (893, 720), (872, 800), (833, 815), (858, 732), (832, 692), (792, 748), (778, 737), (798, 702), (750, 702), (736, 650), (773, 610), (768, 570), (738, 520), (703, 500), (713, 465), (660, 452), (643, 430)], (668, 365), (850, 720), "front", -52, 38)]}
+LEFT_HALF, RIGHT_HALF = [(-100, -100), (500, -100), (500, 1100), (-100, 1100)], [(500, -100), (1120, -100), (1120, 1100), (500, 1100)]
+
+
+def alone(parts, name):
+    """These two wings out of a picture on which nothing but the wings was painted."""
+    return [p | {"from": name, "whole": half} for p, half in zip(parts, (LEFT_HALF, RIGHT_HALF))]
+
+
+BOSSES["falkenkoenig"] = {"atlas": "falcon_king", "height": 560, "tall": 940, "fire": (1.0, 0.12, 0.08), "views": {
+    "down": {"pic": "stand_down_0", "mid": 510, "ground": 940, "ahead": (0, 44), "head": ((510, 350), (510, 250), 0, (0, 24)), "parts": [
+        *alone(KING["wings"], "ohne_wings_down_912"), *KING["legs"], *KING["arms"],
+        still([(400, 235), (415, 270), (409, 387), (375, 387), (335, 372), (322, 395), (318, 340), (330, 300), (380, 280)]),
+        still([(620, 240), (598, 290), (583, 370), (610, 392), (665, 362), (717, 326), (690, 293), (650, 268)])]},
+    "down_left": {"pic": "stand_down_left_701", "mid": 510, "ground": 940, "ahead": (-36, 28), "head": ((500, 370), (460, 250), 4, (-18, 22)), "parts": [
+        *alone(KING["wings"], "ohne_wings_down_912"), *KING["legs"], *KING["arms"],
+        still([(388, 245), (392, 372), (375, 385), (340, 370), (318, 330), (328, 290), (375, 270)]),
+        still([(595, 235), (573, 290), (560, 370), (595, 392), (660, 362), (707, 326), (670, 288), (620, 258)])]},
+    "left": {"pic": "stand_left_701", "gap": [(590, 610), (735, 610), (735, 810), (590, 810)], "mid": 520, "ground": 940, "ahead": (-48, 0), "head": ((440, 310), (300, 220), -5, (-28, 10)), "chin": (170, 285, 62, 24),
+             "bare": {"hand": "ohne_left_arm2_911"}, "patch": [(500, 505), (730, 505), (730, 815), (500, 815)], "parts": [
+        wing([(0, 0), (1, 0), (0, 1)], (505, 240), (890, 260), "back") | {"twin": (1, (-55, -45), 0.6)},
+        wing([(580, 35), (985, 30), (1020, 420), (945, 700), (700, 590), (600, 520), (596, 350), (575, 300), (540, 262), (600, 240), (640, 160), (630, 100)], (560, 285), (945, 305), "back") | {"from": "ohne_wing_left_912", "whole": [(400, -100), (1120, -100), (1120, 1100), (400, 1100)]},
+        arm([(290, 405), (320, 430), (350, 400), (377, 440), (380, 500), (340, 517), (264, 562), (247, 610), (200, 652), (185, 645), (177, 692), (130, 702), (83, 640), (98, 562), (160, 533), (208, 500), (270, 450)], (352, 440), (130, 640), "back", 48, -30),
+        leg(0.0, [(443, 605), (447, 690), (402, 715), (417, 760), (394, 845), (410, 912), (265, 947), (218, 937), (232, 883), (303, 870), (303, 845), (328, 810), (308, 745), (286, 695), (308, 650), (350, 640), (400, 612)], (410, 620), (350, 870), "back"),
+        leg(0.5, [(535, 610), (600, 640), (692, 640), (727, 740), (757, 800), (797, 880), (810, 950), (797, 1003), (688, 1005), (688, 945), (713, 890), (638, 822), (598, 770), (558, 700)], (595, 650), (760, 890), "back"),
+        arm([(500, 325), (580, 300), (602, 343), (628, 385), (692, 406), (702, 500), (692, 600), (702, 640), (720, 700), (718, 752), (682, 735), (674, 813), (650, 765), (620, 748), (597, 798), (593, 720), (583, 640), (623, 600), (618, 500), (596, 470), (598, 445), (545, 425), (520, 390)], (540, 335), (655, 740), "front", -62, 55) | {"bare": "hand"},
+        still([(465, 193), (403, 330), (455, 398), (505, 332), (582, 302), (530, 248)])]},
+    "up_left": {"pic": "stand_up_left_701", "mid": 520, "ground": 905, "ahead": (-38, -26), "head": ((540, 280), (530, 200), 3, (-8, -4)),
+                "bare": {"right": "ohne_up_left_wing_901"}, "parts": [
+        wing([(50, 30), (380, 50), (335, 110), (345, 180), (430, 250), (440, 283), (395, 292), (338, 332), (345, 372), (425, 440), (420, 530), (270, 620), (60, 690), (10, 420)], (430, 288), (60, 300), "back") | {"from": "ohne_wings_up_912", "whole": LEFT_HALF},
+        arm([(343, 375), (380, 350), (425, 360), (427, 440), (372, 500), (325, 522), (270, 582), (247, 607), (264, 640), (257, 687), (227, 668), (227, 690), (237, 720), (208, 768), (148, 690), (148, 640), (183, 560), (208, 520), (263, 440), (288, 398), (312, 415)], (398, 372), (195, 690), "back", 48, -28),
+        leg(0.0, [(368, 655), (430, 625), (490, 600), (492, 700), (442, 725), (427, 800), (392, 870), (394, 922), (340, 937), (233, 917), (238, 888), (318, 870), (328, 800), (323, 760), (343, 720), (338, 690)], (430, 640), (360, 870), "back"),
+        leg(0.5, [(580, 700), (600, 620), (690, 662), (692, 720), (717, 740), (717, 850), (727, 868), (792, 888), (787, 917), (700, 932), (653, 902), (658, 860), (618, 800), (618, 740)], (650, 660), (690, 870), "back"),
+        wing([(650, 45), (970, 30), (1020, 420), (960, 700), (700, 570), (660, 440), (630, 470), (627, 560), (600, 597), (573, 550), (558, 400), (553, 320), (600, 272), (690, 215), (712, 120)], (605, 310), (960, 300), "front") | {"bare": "right"},
+        arm([(640, 372), (722, 366), (762, 408), (772, 403), (802, 440), (837, 520), (853, 560), (853, 600), (893, 660), (883, 720), (835, 762), (797, 745), (755, 692), (778, 600), (768, 560), (718, 510), (693, 470), (640, 435)], (682, 368), (850, 690), "front", -48, 28) | {"from": "ohne_up_left_wing_901"}]},
+    "up": {"pic": "stand_up_701", "mid": 512, "ground": 910, "ahead": (0, -36), "head": ((512, 270), (512, 190), 0, (0, -8)), "parts": [
+        *alone(KING["wings"], "ohne_wings_up_912"),
+        arm([(318, 368), (390, 380), (402, 420), (397, 452), (342, 472), (322, 512), (252, 562), (247, 600), (264, 680), (240, 692), (212, 672), (207, 700), (197, 752), (143, 700), (148, 640), (178, 550), (218, 490), (238, 403), (285, 425), (300, 388)], (372, 372), (185, 690), "back", 48, -28),
+        arm([(712, 368), (640, 380), (628, 420), (633, 452), (688, 472), (708, 512), (778, 562), (778, 600), (753, 680), (768, 697), (813, 672), (820, 702), (840, 752), (887, 700), (882, 640), (852, 550), (812, 490), (777, 403), (745, 425), (730, 388)], (658, 372), (845, 690), "back", -48, 28),
+        leg(0.0, [(363, 655), (450, 640), (457, 700), (417, 745), (417, 800), (372, 870), (372, 930), (340, 944), (248, 917), (253, 898), (303, 880), (318, 810), (310, 790), (328, 730), (348, 700)], (410, 660), (345, 880), "back"),
+        leg(0.5, [(662, 655), (575, 640), (570, 690), (608, 740), (608, 800), (653, 870), (648, 930), (690, 944), (777, 917), (772, 898), (722, 880), (707, 810), (717, 790), (697, 730), (682, 700)], (620, 660), (685, 880), "back")]}}}
 
 class Puppet:
     def __init__(self, figure, folder, view):
@@ -115,7 +180,7 @@ class Puppet:
         order = [p for p in v["parts"] if p["where"] == "front"][::-1] + [p for p in v["parts"] if p["where"] == "back"][::-1]
         cover = np.zeros((SIDE, SIDE), np.float32)
         for k, p in enumerate(order):
-            m = np.minimum(mask(p.get("whole", p["outline"]), 0.6), 1 - taken)
+            m = np.minimum(mask(p["outline"], 0.6), 1 - taken)
             rest = (pic[..., 3] > 0.15) & (m < 0.5) & (taken < 0.5)         # a strip of its rim left beside the cut is its own
             firm = ndimage.binary_opening(rest, np.ones((3, 3)), iterations=4)
             strip = rest & ~ndimage.binary_dilation(firm, iterations=3) & (ndimage.maximum_filter(m, 25) > 0.5)
@@ -126,14 +191,28 @@ class Puppet:
             else:
                 t = np.hypot(xs - PAD - root[0], ys - PAD - root[1]) / (0.75 * np.hypot(*d))
             t = np.clip(t, 0, 1).astype(np.float32)
-            whole = pic * m[..., None]
+            if p["kind"] == "arm":
+                t = np.clip(np.hypot(xs - PAD - root[0], ys - PAD - root[1]) / np.hypot(*d), 0, 1).astype(np.float32)
+            source = self.standing(folder / f"{p['from']}.png", p.get("whole")) if "from" in p else pic
+            whole = source * (mask(p["whole"]) if "whole" in p else m)[..., None]
             covered = taken > 0.5
-            if p["where"] == "back" or covered.any():
+            if "whole" not in p and (p["where"] == "back" or covered.any()):
                 sure = (m > 0.9) & (pic[..., 3] > 0.9)
                 far, (iy, ix) = ndimage.distance_transform_edt(~ndimage.binary_erosion(sure, iterations=8), return_indices=True)
-                more = (far < (20 if p["kind"] == "tail" else 36)) & (m < 0.5) & (pic[..., 3] > 0.9) & (covered | (p["where"] == "back"))
+                more = (far < 20 if p["kind"] == "tail" else 36) & (m < 0.5) & (pic[..., 3] > 0.9) & (covered | (p["where"] == "back"))
+                if p["kind"] == "arm":              # an arm goes on only under its shoulder plate
+                    more &= t < 0.2
                 whole = np.where(more[..., None], pic[iy, ix], whole)
-            if p.get("bare", p["kind"]) in bare:    # what lies under it was painted: from here on that is the picture
+            bits, many = ndimage.label(whole[..., 3] > 0.15)
+            if many > 1:                            # crumbs of its neighbours go
+                size = np.bincount(bits.ravel())
+                size[0] = 0
+                whole = whole * ndimage.binary_dilation((size > 0.02 * size.max())[bits], iterations=2)[..., None]
+            if "bare" in p and "patch" in v:        # painted only where it is needed, the rest is cut as ever
+                there = (ndimage.gaussian_filter(ndimage.maximum_filter(m, 9), 1.0) * mask(v["patch"], 1.0))[..., None]
+                pic = pic * (1 - there) + bare[p["bare"]] * there
+                m = m * (mask(v["patch"]) < 0.5)
+            elif p.get("bare", p["kind"]) in bare:  # what lies under it was painted: from here on that is the picture
                 cover = np.maximum(cover, m)
                 taken = np.maximum(taken, m)
                 if k + 1 < len(order) and order[k + 1]["kind"] == p["kind"]:
@@ -146,7 +225,7 @@ class Puppet:
                 self.parts.append((p, lay(whole), lay(t)))
                 continue
             taken = np.maximum(taken, m)
-            gone = np.maximum(gone, m * smooth((t - (0.12 if p["kind"] == "leg" else 0.05)) / 0.12))
+            gone = np.maximum(gone, m * smooth((t - {"leg": 0.12, "arm": 0.1, "still": 9}.get(p["kind"], 0.05)) / 0.12))
             self.parts.append((p, lay(whole), lay(t)))
         self.parts.reverse()
         for k, (p, _, t) in enumerate(self.parts):  # a leg hidden behind its neighbour is the neighbour again, darker
@@ -162,7 +241,13 @@ class Puppet:
         self.body, self.ys, self.xs = lay(body), lay(ys), lay(xs)
 
     @staticmethod
-    def standing(path):
+    def standing(path, only=None):
+        """A painted picture cut free; only: the outline round one of several pieces, the cut keeps but one."""
+        if only:
+            a = np.asarray(Image.open(path).convert("RGB")).copy()
+            a[mask(only)[PAD:PAD + 1024, PAD:PAD + 1024] < 0.5] = np.median(a[:40].reshape(-1, 3), 0)
+            path = io.BytesIO()
+            Image.fromarray(a).save(path, "PNG")
         a = wesen.plain(path).astype(np.float32) / 255
         a[..., :3] *= a[..., 3:]
         pic = np.zeros((SIDE, SIDE, 4), np.float32)
@@ -183,6 +268,10 @@ class Puppet:
         c, s = r.cos(), r.sin()
         x, y = self.xs - by[0] - root[0] - PAD, self.ys - by[1] - root[1] - PAD
         return sampled(pic, root[1] + PAD - s * x + c * y, root[0] + PAD + c * x + s * y)
+
+    def swung(self, pic, t, root, degrees, by):
+        """An arm: stiff, only its first piece gives way."""
+        return self.turned(pic, (t * 5).clip(0, 1), root, degrees, by)
 
     def stepped(self, pic, p, by, foot):
         """The root goes with the body, the paw where it is wanted."""
@@ -215,7 +304,8 @@ class Puppet:
             return pic
         rgb, a = pic[..., :3], pic[..., 3:]
         own = lay(np.array(self.boss["fire"]))
-        hot = ((torch.minimum(rgb[..., 1], rgb[..., 2]) - rgb[..., 0]) * 2.4 - 0.45).clip(0, 1)
+        red = ((rgb[..., 0] - torch.maximum(rgb[..., 1], rgb[..., 2])) * 3 - 1.4).clip(0, 1)
+        hot = red if self.boss["fire"][0] > 0.9 else ((torch.minimum(rgb[..., 1], rgb[..., 2]) - rgb[..., 0]) * 2.4 - 0.45).clip(0, 1)
         soft = hot[None, None]
         for _ in range(3):
             soft = torch.nn.functional.avg_pool2d(soft, 41, 1, 20)
@@ -234,11 +324,12 @@ class Puppet:
                 s, up = -math.cos(math.pi * q), math.sin(math.pi * q)
             foot = ahead * s * 0.95 + (0, -46 * up)
         if p["strike"]:
-            foot = foot + (0, -self.v["raise"] * strike[0]) + ahead * 1.9 * strike[1]
+            foot = foot + (0, -self.v.get("raise", 0) * strike[0]) + ahead * 1.9 * strike[1]
         return foot
 
-    def pose(self, step=None, by=(0, 0), wings=0.0, tail=0.0, head=0.0, roar=0.0, fire=0.0, strike=(0, 0)):
-        """wings in shares of 13 degrees upward; strike: (how high, how far) the paw goes."""
+    def pose(self, step=None, by=(0, 0), wings=0.0, tail=0.0, head=0.0, roar=0.0, fire=0.0, strike=(0, 0), arms=(0.0, 0.0)):
+        """wings in shares of 13 degrees upward; strike: (how high, how far) the paw goes; arms, the left one in the picture
+        first: 1 is drawn back, -1 has struck."""
         out, done = torch.zeros((SIDE, SIDE, 4), device=ON), False
         for p, pic, t in self.parts:
             if p["where"] == "front" and not done:
@@ -246,6 +337,11 @@ class Puppet:
             if p["kind"] == "leg":
                 foot = self.foot(p, step, strike)
                 shown = self.stepped(pic, p, by, foot)
+            elif p["kind"] == "arm":
+                k = arms[0 if p["root"][0] < self.v["mid"] else 1]
+                shown = self.swung(pic, t, p["root"], p["turn"][0] * k if k > 0 else -p["turn"][1] * k, by)
+            elif p["kind"] == "still":
+                shown = self.turned(pic, t, p["root"], 0, by)
             elif p["kind"] == "wing":
                 side = 1 if p["tip"][0] < p["root"][0] else -1
                 shown = self.turned(pic, t, p["root"], side * 13 * wings, by)
@@ -276,13 +372,13 @@ def frames(figure, folder, view, keys=False):
     late = [math.sin(2 * math.pi * (n - 1.5) / STEPS) for n in range(STEPS)]
     out = []
     for n in range(STEPS):
-        out.append(("idle", n, dict(by=(0, 5 * wave[n]), wings=0.22 * late[n], tail=0.6 * late[n], head=0.18 * late[n], fire=0.12 + 0.12 * wave[n])))
+        out.append(("idle", n, dict(by=(0, 5 * wave[n]), wings=0.22 * late[n], tail=0.6 * late[n], head=0.18 * late[n], fire=0.12 + 0.12 * wave[n], arms=(0.08 * late[n], 0.08 * late[n]))))
     for n in range(STEPS):
-        out.append(("walk", n, dict(step=n / STEPS, by=(0, 7 * wave[2 * n % STEPS]), wings=0.4 * late[n], tail=late[n], head=0.35 * wave[(2 * n + 2) % STEPS], fire=0.1)))
+        out.append(("walk", n, dict(step=n / STEPS, by=(0, 7 * wave[2 * n % STEPS]), wings=0.4 * late[n], tail=late[n], head=0.35 * wave[(2 * n + 2) % STEPS], fire=0.1, arms=(0.16 * wave[n], -0.16 * wave[n]))))
     for n in range(STEPS):                          # it rears back with its paw and wings high, then everything comes down
         by = tuple(ahead * LUNGE[n] + (0, (-16, 14)[n > 3] * abs(LUNGE[n])))
-        out.append(("attack", n, dict(by=by, wings=WINGS[n], tail=-LUNGE[n], head=LUNGE[n], roar=ROAR[n], fire=FIRE[n], strike=(RAISE[n], REACH[n]))))
-    out.append(("hurt", 0, dict(by=tuple(-ahead * 0.7 + (0, 8)), wings=-0.7, tail=1.0, head=-0.9, fire=0.0)))
+        out.append(("attack", n, dict(by=by, wings=WINGS[n], tail=-LUNGE[n], head=LUNGE[n], roar=ROAR[n], fire=FIRE[n], strike=(RAISE[n], REACH[n]), arms=(ARMS[n], ARMS[n]))))
+    out.append(("hurt", 0, dict(by=tuple(-ahead * 0.7 + (0, 8)), wings=-0.7, tail=1.0, head=-0.9, fire=0.0, arms=(0.45, 0.45))))
     if keys:
         out = [out[i] for i in (0, 9, 12, 19, 20, 22, 24)]
     done = [(f"{action}_{view}", n, w.pose(**how)) for action, n, how in out]
@@ -297,7 +393,7 @@ def outlines(figure, folder):
         im = Image.open(folder / f"{v['pic']}.png").convert("RGB").point(lambda q: min(255, int(q * 1.5 + 12)))
         d = ImageDraw.Draw(im)
         for k, p in enumerate(v["parts"]):
-            col = ((255, 80, 80), (80, 255, 80), (255, 255, 60), (255, 120, 255), (90, 170, 255), (255, 160, 40), (255, 255, 255), (140, 255, 220))[k]
+            col = ((255, 80, 80), (80, 255, 80), (255, 255, 60), (255, 120, 255), (90, 170, 255), (255, 160, 40), (255, 255, 255), (140, 255, 220))[k % 8]
             d.line(p["outline"] + p["outline"][:1], fill=col, width=4)
             d.line([p["root"], p["tip"]], fill=col, width=2)
             d.ellipse((p["root"][0] - 8, p["root"][1] - 8, p["root"][0] + 8, p["root"][1] + 8), fill=col)
