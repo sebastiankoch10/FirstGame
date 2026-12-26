@@ -209,6 +209,8 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 
 ## The pieces of the element that walk the rim of her aura; a strike lifts them.
 func aura_rim(el: int, S: Dictionary, st: Dictionary, x: float, y: float, r: float, pulse: float) -> void:
+	if fx.abilities.spells.near.aura_rim(el, S, x, y, r, pulse):
+		return
 	var name: String = {-1: "sword", 0: "tongue", 1: "crystal", 2: "zig", 3: "crescent", 4: "rock", 5: "star", 6: "claw"}.get(el, "shard")
 	var rm := r / U.UNITS_PER_M
 	var n := clampi(int(rm * 4.0), 7, 18)
@@ -223,6 +225,8 @@ func aura_rim(el: int, S: Dictionary, st: Dictionary, x: float, y: float, r: flo
 
 ## Thorns round her feet (Dornenwall), or what the touches have loaded: blades and souls that circle her.
 func wall_worn(el: int, S: Dictionary, st: Dictionary, x: float, y: float, n: int) -> void:
+	if fx.abilities.spells.near.wall_worn(el, S, x, y, n):
+		return
 	for i in n:
 		var thorn := el == 4
 		var a: float = (0.0 if thorn else fx.time * 2.2) + i * TAU / n
@@ -733,8 +737,7 @@ func _wirbel(el: int, S: Dictionary, st: Dictionary, t: Dictionary, lk: String) 
 				for i in arms:
 					var a := rot + i * 360.0 / arms
 					var p := _at(x + U.ldx(reach * U.UNITS_PER_M * 0.66, a), y + U.ldy(reach * U.UNITS_PER_M * 0.66, a), h)
-					_put(_one(st, "w%d" % i, "sword", S), p, yaw(a + 68.0), _size(clampf(reach * 0.75, 0.3, 1.3) * k))
-					_ribbon("w%s_%d" % [t.get("id", 0), i], S, _at(x + U.ldx(reach * U.UNITS_PER_M * 0.9, a), y + U.ldy(reach * U.UNITS_PER_M * 0.9, a), h), clampf(reach * 0.8, 0.4, 1.4), 0.2, 0.45 * k)
+					_put(_one(st, "w%d" % i, "sword", S), p, yaw(a + 68.0), _size(clampf(reach * 0.95, 0.4, 1.6) * k))
 				_hide(st, "w", arms)
 			1:        # Splitterrose: a great rose that turns itself open
 				var at := _at(x, y, h)
@@ -1217,6 +1220,8 @@ func shield(f) -> void:
 		release(_guard_state)
 		_guard_state["el"] = f.el
 	var S: Dictionary = _look.call(f.el)
+	if fx.abilities.spells.near.shield(f, S):
+		return
 	var name: String = {0: "tongue", 1: "crystal", 2: "zig", 3: "crescent", 4: "rock", 5: "star", 6: "claw"}.get(f.el, "blade")
 	var full := clampf(f.cur / maxf(1.0, f.cap), 0.0, 1.0)
 	var n := 1 + int(full * 4.0)
@@ -1337,7 +1342,7 @@ func event(e: Dictionary, S: Dictionary) -> bool:
 				return true
 		"ab_pierce":
 			if form == "wall" and el == 4:
-				_spikes(S, e["x"], e["y"], 26.0, 5, "spike", 0.7)
+				fx.abilities.spells.near.thorns(e["x"], e["y"], 0.6)
 		"ab_cast":
 			if form == "wall" and el == 1:         # Eisigel: the hedgehog of ice curls round her for a moment
 				sh.bit("hedgehog", FxShapes.tones(S), _at(e["x"], e["y"], 0.0), Basis(), _size(2.1), 0.8, {"grow": 0.12, "out": 0.3})

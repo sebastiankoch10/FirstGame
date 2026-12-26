@@ -1,32 +1,28 @@
 class_name FxSpells
-extends RefCounted
+extends FxVoice
 ## The spells that are built after their counterpart in Path of Exile 2 (user 25.12.2026; which one: docs/Design/
 ## Faehigkeiten, VFX & Audio.md "Vorbild Path of Exile"). Each has the same three moments: it gathers or travels, it
 ## strikes (white for a tenth of a second at most), and it leaves something behind on the ground. Built from the pieces
 ## of FxCraft and the moving matter of FxMatter. fx_abilities asks here first; what is not answered here keeps its
 ## picture of fx_bodies.gd and fx_abilities.gd.
 
-var fx: Fx
-var sim: Sim
-var craft: FxCraft
 var _wave_time := -1.0             # how many waves of fire were on their way in the picture before
 var _waves := 0
 var _waves_before := 0
-var _lamp_time := -1.0
-var _lamps := 0
 
-const LAMPS := 6                  # lights that things of hers carry at the same time
-const HOT_WHITE := Color(1.0, 0.94, 0.82)
-const FIRE_THROWN := Color(1.0, 0.52, 0.12)
-const SOOT_TRAIL := Color(0.05, 0.035, 0.03, 0.42)
-const SOOT_RING := Color(0.10, 0.075, 0.06, 0.42)
-const BOLT_TONE := Color(0.36, 0.52, 1.0)
-const FROST_MIST := Color(0.58, 0.78, 0.92, 0.20)
+var flight := FxFlight.new()      # shots and fans
+var line := FxLine.new()          # lines and chains
+var place := FxPlace.new()        # novas, rains, fields, whirls, waves
+var near := FxNear.new()          # auras, shields, companions, steps, healing
+var react := FxReact.new()        # two elements that meet in one ability
 
 func setup(kit: Fx) -> void:
-	fx = kit
-	sim = kit.sim
-	craft = kit.craft
+	super(kit)
+	flight.setup(kit)
+	line.setup(kit)
+	place.setup(kit)
+	near.setup(kit)
+	react.setup(kit)
 
 ## An event of a spell; true when its picture is complete (sound and camera follow in fx_abilities).
 func event(e: Dictionary, S: Dictionary) -> bool:
@@ -40,10 +36,13 @@ func event(e: Dictionary, S: Dictionary) -> bool:
 		"ab_chain:kette:2":
 			chain(e, S)
 			return true
-		"ab_quake:nova:4":
+		"ab_quake:nova:4", "ab_quake:flaeche:4", "ab_quake:beschwoerung:4":
 			quake(e["x"], e["y"], float(e["r0"]) / U.UNITS_PER_M, float(e["r1"]) / U.UNITS_PER_M, S, int(e["k"]))
 			return true
-	return false
+		"ab_burst:geschoss:1":
+			frost_nova(e["x"], e["y"], float(e["radius"]) / U.UNITS_PER_M, S, e["big"])
+			return true
+	return flight.event(e, S) or line.event(e, S) or place.event(e, S) or near.event(e, S)
 
 ## A thing a spell holds in the world; true when its picture is complete.
 func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
@@ -54,52 +53,13 @@ func show(kind: String, S: Dictionary, st: Dictionary, t: Dictionary) -> bool:
 			else:
 				fireball(S, st, t)
 			return true
-		"geschoss:0:field":
+		"geschoss:0:field", "flaeche:0:field":
 			burning_ground(S, st, t)
 			return true
 		"welle:0:front":
 			fire_wave(S, st, t)
 			return true
-	return false
-
-# ---------------------------------------------------------------- places
-
-func _floor(x: float, y: float) -> Vector3:
-	return U.to3(x, y, sim.map.surface_h(x, y))
-
-## The place `far` metres from (x, y) in direction a (radians), on its own ground.
-func _out(x: float, y: float, a: float, far: float) -> Vector3:
-	return _floor(x + cos(a) * far * U.UNITS_PER_M, y - sin(a) * far * U.UNITS_PER_M)
-
-static func _way(a: float, up: float = 0.0) -> Vector3:
-	return Vector3(cos(a) * cos(up), sin(up), -sin(a) * cos(up))
-
-func _dry(p: Vector3) -> bool:
-	return sim.map.is_dry(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF)
-
-func _beat(st: Dictionary, key: String, every: float) -> bool:
-	if fx.time < float(st.get(key, 0.0)):
-		return false
-	st[key] = fx.time + every
-	return true
-
-## What a field of an element lets leap up at a place of it: fire flames, ice splinters, lightning runs over the ground.
-func leap(S: Dictionary, x: float, y: float) -> void:
-	var p := _floor(x, y)
-	match int(S["el"]):
-		0:
-			var high := craft.between(0.6, 1.1)
-			fx.matter.blaze_up(p, high * 1.15, high, craft.between(0.4, 0.7), S["main"])
-		1:
-			for i in 2:
-				var long := craft.between(0.35, 0.8)
-				craft.shard(p - Vector3(0, 0.05, 0), Vector3(craft.between(-0.6, 0.6), 1.0, craft.between(-0.6, 0.6)).normalized() * long, long * craft.between(0.2, 0.3),
-					(S["body"] as Color).lerp(S["light"], craft.between(0.0, 0.4)), craft.between(0.5, 0.9))
-		2:
-			craft.earth_bolt(p + Vector3(0, 0.06, 0), craft.between(0.0, TAU), craft.between(0.5, 1.3), BOLT_TONE, craft.between(0.0, 0.1), 0.14)
-			craft.crawl(p, 0.4, 0.5, BOLT_TONE, craft.between(0.0, 0.12), 0.8)
-		_:
-			fx.burst(S["grain"], p + Vector3(0, 0.1, 0), 0.3)
+	return flight.show(kind, S, st, t) or line.show(kind, S, st, t) or place.show(kind, S, st, t) or near.show(kind, S, st, t) or react.show(kind, S, st, t)
 
 # ---------------------------------------------------------------- fire
 
@@ -137,30 +97,6 @@ func fireball(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 	if _beat(st, "soot", 0.05):
 		fx.matter.blast(p - f * 0.9 * s, 1.25 * s, 0.55, S["main"], Fx.SOOT, 0.8, -f * 0.6 + Vector3(0, 0.6, 0), 0.75)
 
-## The ground a fireball leaves burning: a few broad fires of very different height that keep their places, embers that go
-## up from them, a dark stain below and one warm light over it.
-func burning_ground(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
-	var x: float = t["x"]
-	var y: float = t["y"]
-	var r := float(t["r"]) / U.UNITS_PER_M
-	var k: float = clampf(t.get("k", 1.0), 0.0, 1.0)
-	var id := float(t.get("id", 0))
-	if not _in_picture(_floor(x, y)):
-		return
-	var n := clampi(int(r * r * 0.8), 3, 5)
-	for i in n:
-		var h := _chance(id * 1.7 + i * 23.1)
-		var p := _out(x, y, i * 2.39996 + id, r * sqrt((i + 0.4) / n) * 0.92)
-		var high := float([1.9, 1.3, 0.95, 0.7, 0.6][i]) * (0.85 + 0.3 * h) * (0.85 + 0.15 * sin(fx.time * 5.0 + i * 1.9)) * k
-		fx.matter.blaze(p, high * lerpf(1.3, 0.9, h), high, S["main"], id * 3.0 + i * 5.0, 0.95)
-	if _beat(st, "embers", 0.12) and k > 0.4:
-		var p := _out(x, y, craft.between(0.0, TAU), r * sqrt(craft.between(0.0, 0.9)))
-		craft.streak(p + Vector3(0, 0.3, 0), Vector3(craft.between(-0.5, 0.5), craft.between(1.2, 2.6), craft.between(-0.4, 0.4)), p.y, craft.between(0.035, 0.07), 0.06, craft.between(0.6, 1.2),
-			FIRE_THROWN, 0.6, -1.0, 1.0)
-	if _dry(_floor(x, y)) and _beat(st, "stain", 1.2):
-		fx.mark(x, y, r * 2.1, 0.0, 0.34, 0.8, 1.0, S["body"])
-	_lamp(st, _floor(x, y) + Vector3(0, 0.8, 0), Color(1.0, 0.46, 0.15), 1.2 * k * (0.9 + 0.1 * sin(fx.time * 19.0 + id)), clampf(r * 2.4, 3.0, 7.0))
-
 ## A little sun that hangs over the ground: a white heart, tongues that stream off it on all sides and turn, embers it
 ## draws in from round it.
 func small_sun(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
@@ -184,34 +120,6 @@ func small_sun(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 	if _beat(st, "ember", 0.07):
 		var from := _way(craft.between(0.0, TAU), craft.between(0.0, 0.8)) * craft.between(1.2, 2.2)
 		craft.streak(p + from, -from * 2.4, p.y - 2.0, craft.between(0.04, 0.08), 0.10, 0.5, FIRE_THROWN, 0.7, 0.0, 0.8)
-
-## The light a thing carries with it.
-func _lamp(st: Dictionary, at: Vector3, col: Color, energy: float, reach: float) -> void:
-	var own: Dictionary = st["own"]
-	if not own.has("lamp"):
-		var l := OmniLight3D.new()
-		l.light_color = col
-		l.omni_attenuation = 1.3
-		l.shadow_enabled = false
-		fx.add_child(l)
-		own["lamp"] = l
-	var lamp: OmniLight3D = own["lamp"]
-	if fx.time != _lamp_time:
-		_lamp_time = fx.time
-		_lamps = 0
-	_lamps += 1
-	lamp.visible = energy > 0.02 and _lamps <= LAMPS
-	lamp.position = at
-	lamp.light_energy = energy
-	lamp.omni_range = reach
-
-func _node(st: Dictionary, key: String) -> MeshInstance3D:
-	var own: Dictionary = st["own"]
-	if not own.has(key):
-		own[key] = fx.new_glow()
-	var n: MeshInstance3D = own[key]
-	n.visible = true
-	return n
 
 ## Explosion of fire: a white blow, balls of fire that roll apart, burning pieces with smoke behind them that skid and
 ## cool on the ground, and a charred place that goes on burning for a moment. r: metres.
@@ -330,19 +238,6 @@ func fire_wave(S: Dictionary, st: Dictionary, t: Dictionary) -> void:
 				fx.matter.blaze(p, high * (0.75 + 1.6 * h), high, col, id * 5.0 + ring * 17.0 + c, 0.9)
 				n += 1
 		ring += 1.25
-
-## A number 0..1 that belongs to a place and stays with it.
-static func _chance(own: float) -> float:
-	return fmod(absf(sin(own)) * 437.585, 1.0)
-
-## No wall, tree or rock stands here.
-func _free(p: Vector3) -> bool:
-	return not sim.map.blocked(p.x * U.UNITS_PER_M + U.WORLD_HALF, p.z * U.UNITS_PER_M + U.WORLD_HALF, 6.0)
-
-## Is this place in the picture? What the camera does not see costs a place in the stores of the fires.
-func _in_picture(p: Vector3) -> bool:
-	var her := _floor(sim.hero.x, sim.hero.y)
-	return absf(p.x - her.x) < 12.5 and absf(p.z - her.z) < 9.5
 
 # ---------------------------------------------------------------- ice
 

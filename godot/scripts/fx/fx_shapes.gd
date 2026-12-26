@@ -127,6 +127,10 @@ func debris(S: Dictionary, pos: Vector3, count: int, speed: float, size: float) 
 			{"v": v, "g": -11.0, "axis": Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized(), "spin": randf_range(6.0, 16.0),
 			"floor": pos.y - 0.35})
 
+## How many pieces fly just now: who throws many of them asks first.
+func flying() -> int:
+	return _bits.size()
+
 func update(dt: float) -> void:
 	var i := _bits.size() - 1
 	while i >= 0:
