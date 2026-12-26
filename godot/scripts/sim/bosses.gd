@@ -395,6 +395,10 @@ func _clear_horde(sim) -> void:
 			sim.emit({"t": "enemy_swept", "x": H.x[i], "y": H.y[i]})
 			H.drop(i)
 
+## The greatest share of her life a blow of this one takes (Hero.receive): a boss never all of it at once.
+func most(hid: int) -> float:
+	return Hero.BOSS_MOST if hid != 0 and not by_hid(hid).is_empty() else INF
+
 func by_hid(hid: int) -> Dictionary:
 	for b in list:
 		if b["hid"] == hid:
@@ -653,7 +657,7 @@ func _contact(sim, b: Dictionary, def: BossDef) -> void:
 		return
 	if hero.protected() or sim.time < float(b.get("contact_next", 0.0)):
 		return
-	if hero.receive(sim, def.contact * sim.dmg_mult, 0.0, b["x"], b["y"], "Boss im Nahkampf"):
+	if hero.receive(sim, def.contact * sim.dmg_mult, 0.0, b["x"], b["y"], "Boss im Nahkampf", false, Hero.BOSS_MOST):
 		b["contact_next"] = sim.time + Hero.CONTACT_INTERVAL
 
 ## The next step of the written script (dult_next).
@@ -824,7 +828,7 @@ func _arena_step(sim, b: Dictionary) -> void:
 		hero.y = A["y"] + (hero.y - A["y"]) * f
 		if A["tick"] <= 0.0:
 			A["tick"] = WALL_TICK
-			hero.receive(sim, maxf(4.0, hero.max_hp * (WALL_LETHAL if A["lethal"] else WALL_SHARE)), 0.0, A["x"], A["y"], "Kesselwand")
+			hero.receive(sim, maxf(4.0, hero.max_hp * (WALL_LETHAL if A["lethal"] else WALL_SHARE)), 0.0, A["x"], A["y"], "Kesselwand", false, Hero.BOSS_MOST)
 	var db := U.pdist(A["x"], A["y"], b["x"], b["y"])
 	var bl := maxf(0.0, r - 90.0)
 	if db > bl and db > 0.0:                          # the boss stays inside too

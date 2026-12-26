@@ -417,7 +417,7 @@ func _arena_step(sim, b: Dictionary, dt: float) -> void:
 		A["next_hit"] = t + CONTACT_TICK
 		# the Vernichtungsangriff drowns the arena: a touch then costs a third of her life
 		var dmg_now := maxf(4.0, hero.max_hp * 0.34) if A["drown"] else BossDef.dmg(b, TABLE["flood"][3])
-		if hero.receive(sim, dmg_now, 0.0, A["cx"], A["cy"], "Flut des Chors"):
+		if hero.receive(sim, dmg_now, 0.0, A["cx"], A["cy"], "Flut des Chors", false, Hero.BOSS_MOST):
 			_splash(H, hero.x, hero.y, 8, 120.0, 5.0)
 
 ## The script holds until the hall is closed and the flood stands (hydra_ready).
@@ -1110,7 +1110,7 @@ func _event(sim, b: Dictionary, e: Dictionary) -> void:
 				if hero.protected():
 					sim.abilities.perfect(sim)
 					_perfect(sim, b, e["n"])
-				elif hero.receive(sim, BossDef.dmg(b, TABLE["bite"][3]), 0.0, a["ex"], a["ey"], "Biss des Chors"):
+				elif hero.receive(sim, BossDef.dmg(b, TABLE["bite"][3]), 0.0, a["ex"], a["ey"], "Biss des Chors", false, Hero.BOSS_MOST):
 					a["landed"] = true
 		"bite_after":                              # a roll begun just before the bite from inside its line counts too
 			var k: Dictionary = H["necks"][e["n"]]

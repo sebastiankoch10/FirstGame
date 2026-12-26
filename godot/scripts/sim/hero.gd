@@ -34,6 +34,8 @@ const HURT_NORMAL := 0.07
 const HURT_BULLET := 0.10
 const HURT_HEAVY := 0.25
 const HURT_BOSS := 0.20           # a single blow of a boss (hurt_config().boss_strike)
+const BOSS_MOST := 0.90           # and the most of her life they take within BOSS_WINDOW: only the Vernichtungsangriff
+const BOSS_WINDOW := 0.3          # kills at once (user, click 26.12.2026); two blows in one moment count as one
 # loot_config: ordinary enemies together take at most this share of her life per window
 const CONTACT_INTERVAL := 0.65
 const BURST_SHARE := 0.3
@@ -125,6 +127,8 @@ var roll_x := 0.0
 var roll_y := 0.0
 var burst_until := -10.0
 var burst_left := 0.0
+var blow_until := -INF            # the moment of a blow of a boss and what is left of BOSS_MOST in it
+var blow_left := 0.0
 var bullet_guard_until := -10.0   # after a shot hit further shots fly through for half a second
 var hp_trail := MAX_HP            # the gold trail of the life globe
 var trail_hold := 0.0
@@ -370,7 +374,7 @@ func _status(sim, dt: float) -> void:
 		poison_time = maxf(0.0, poison_time - dt)
 		poison_tick -= dt
 		if poison_tick <= 0.0:
-			receive(sim, poison_dps * 0.5, 0.0, x, y, "Gift")
+			receive(sim, poison_dps * 0.5, 0.0, x, y, "Gift", false, BOSS_MOST)      # no last push right after a great blow
 			poison_tick = 0.5
 	else:
 		poison_dps = 0.0
@@ -385,8 +389,10 @@ func burst(sim) -> float:
 
 ## Damage on her (player_receive_damage). floor: the least share of her life the hit takes. Returns whether it landed.
 ## Ordinary hits give no invulnerability: every attacker keeps its own pause; she only blinks.
-## sure: nothing turns it aside (the Vernichtungsangriff of a boss).
-func receive(sim, amount: float, floor_share: float, from_x: float, from_y: float, src: String = "Treffer", sure: bool = false) -> bool:
+## sure: nothing turns it aside (the Vernichtungsangriff of a boss). most: the greatest share of her life it takes
+## (BOSS_MOST for every other blow of a boss, Bosses.most).
+func receive(sim, amount: float, floor_share: float, from_x: float, from_y: float, src: String = "Treffer", sure: bool = false,
+		most: float = INF) -> bool:
 	if sim.over or hp <= 0.0 or amount <= 0.0 or sim.test_invulnerable or sim.cheat_god:
 		return false
 	if protected() and not sure:
@@ -402,7 +408,14 @@ func receive(sim, amount: float, floor_share: float, from_x: float, from_y: floa
 		dealt *= 1.0 - after_hit_dr                           # Zweite Haut
 	if floor_share > 0.0:
 		dealt = maxf(dealt, max_hp * floor_share)
+	if most < INF:
+		if sim.time >= blow_until or sim.time < blow_until - BOSS_WINDOW:
+			blow_until = sim.time + BOSS_WINDOW
+			blow_left = max_hp * most
+		dealt = minf(dealt, blow_left)
 	var taken: float = sim.abilities.absorb(sim, dealt)       # a shield takes first what would reach her life (pv3_absorb)
+	if most < INF:
+		blow_left = maxf(0.0, blow_left - taken)
 	hp_trail = maxf(hp_trail, hp)
 	trail_hold = 0.25
 	hp = maxf(0.0, hp - taken)

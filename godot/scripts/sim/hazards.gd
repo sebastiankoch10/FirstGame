@@ -443,7 +443,8 @@ func _touch(sim, h: Dictionary) -> void:
 			h["hit"] = true                      # the Gegenwind sends it back, the Bollwerk stops it, as they do with a shot
 			return
 	sim.hit_by = by                                # the shield abilities answer who strikes (fm_hit_by)
-	var struck := hero.receive(sim, h["dmg"], h["floor"], h["x"], h["y"], h["name"], h.get("sure", false))
+	var sure: bool = h.get("sure", false)
+	var struck := hero.receive(sim, h["dmg"], h["floor"], h["x"], h["y"], h["name"], sure, INF if sure else sim.bosses.most(int(h["owner"])))
 	sim.hit_by = 0
 	if struck:
 		if by != 0:

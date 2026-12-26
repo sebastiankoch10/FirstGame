@@ -95,7 +95,7 @@ func step(sim) -> void:
 				if sim.abilities.bullet(sim, own[i], vx[i], vy[i], dmg[i]):     # the Gegenwind sends it back (spell_bullet_intercept)
 					pass
 				else:
-					if hero.receive(sim, dmg[i], Hero.HURT_BULLET, x[i], y[i] + Hero.CORE_H, THINGS.get(fam[i], "Geschoss")):
+					if hero.receive(sim, dmg[i], Hero.HURT_BULLET, x[i], y[i] + Hero.CORE_H, THINGS.get(fam[i], "Geschoss"), false, sim.bosses.most(own[i])):
 						hero.bullet_guard_until = sim.time + GUARD
 						guard = true
 					sim.emit({"t": "shot_hit", "x": x[i], "y": y[i] + Hero.CORE_H, "fam": fam[i]})

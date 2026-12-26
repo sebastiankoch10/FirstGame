@@ -39,6 +39,7 @@ func run_all(runner) -> void:
 	T = runner
 	test_scaling()
 	test_force()
+	test_most()
 	test_spawn()
 	test_body()
 	test_flow_and_bar()
@@ -72,6 +73,36 @@ func test_force() -> void:
 		if not T.near(b["scaling"]["damage"], Bosses.scaling(600.0, s.level_hp, s.level_dmg)["damage"] * float(want.get(key, 1.0))):
 			wrong.append(key)
 	T.check("boss: five bosses strike harder, the others as the scaling says", wrong.is_empty(), str(wrong))
+
+## Only the Vernichtungsangriff takes all of her life at once; every other blow at most nine tenths (user, click 26.12.2026).
+func test_most() -> void:
+	var s := _sim()
+	var b := _boss(s)
+	var hero := s.hero
+	var hid: int = b["hid"]
+	var strike := func(o: Dictionary) -> void:
+		hero.hp = hero.max_hp
+		s.hazards.circle(hid, "t_most", hero.x, hero.y - Hazards.FEET, 60, 0.0, 0.1, hero.max_hp * 5.0, "Hieb", o)
+	var full := hero.max_hp
+	var lives := s.lives
+	strike.call({"hit_once": true})
+	s.hazards.step(s)
+	T.check("boss: a blow of five lives leaves her a tenth", T.near(hero.hp, full * 0.1, 0.5) and s.lives == lives, "%f" % hero.hp)
+	s.hazards.circle(hid, "t_most", hero.x, hero.y - Hazards.FEET, 60, 0.0, 0.1, full * 5.0, "Hieb", {"hit_once": true})
+	s.hazards.step(s)
+	T.check("boss: a second blow in the same moment takes no more", T.near(hero.hp, full * 0.1, 0.5) and s.lives == lives, "%f" % hero.hp)
+	s.hazards.list.clear()
+	s.time += Hero.BOSS_WINDOW + 0.01
+	s.hazards.circle(hid, "t_most", hero.x, hero.y - Hazards.FEET, 60, 0.0, 0.1, full * 5.0, "Hieb", {"hit_once": true})
+	s.hazards.step(s)
+	T.check("boss: the next blow after it does kill her", s.lives == lives - 1, "lives %d" % s.lives)
+	s = _sim()
+	b = _boss(s)
+	T.check("boss: a shot of a boss is bound too, one of the horde is not", T.near(s.bosses.most(b["hid"]), Hero.BOSS_MOST) and s.bosses.most(0) == INF
+		and s.bosses.most(987654) == INF)
+	var before := s.lives
+	s.hero.receive(s, s.hero.max_hp * 10.0, 1.0, 0.0, 0.0, "Testende", true)
+	T.check("boss: the Vernichtungsangriff still takes all of it", s.lives == before - 1)
 
 func test_scaling() -> void:
 	var c := Bosses.scaling(600.0, T.level_hp, T.level_dmg)
